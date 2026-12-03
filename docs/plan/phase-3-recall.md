@@ -1,6 +1,6 @@
 # Фаза 3 — Recall (Hindsight 1.3.0 → Go)
 
-Статус: план планировщика, 2026-12-03. Вход: brief.md, plan-brief.md (D1–D12), digest.md, заметки
+Статус: план планировщика, 2026-12-03. Вход: inputs/estimate-brief.md, inputs/planning-defaults.md (D1–D12), inputs/research-digest.md, заметки
 `docs/research/01–17`. Ссылки вида `05 §3.3` означают `docs/research/05-recall-search.md`, раздел 3.3;
 `17 F6` — факт F6 из `docs/research/17-prod-facts.md`.
 

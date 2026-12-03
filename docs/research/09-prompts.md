@@ -1,8 +1,8 @@
 # 09 — Prompt inventory (Hindsight 1.3.0, hindsight_api/)
 
-Status: complete for the kept scope. Scratch scripts (not part of the port): `.scratch/09/consts.py` (AST constant
-sizes), `.scratch/09/render.py` (renders consolidation/reflect prompts with stubbed imports and a frozen clock),
-`.scratch/09/measure.py` (static prompt bytes per area).
+Status: complete for the kept scope. Scratch scripts (not part of the port): `tools/spikes/prompts/consts.py` (AST constant
+sizes), `tools/spikes/prompts/render.py` (renders consolidation/reflect prompts with stubbed imports and a frozen clock),
+`tools/spikes/prompts/measure.py` (static prompt bytes per area).
 
 Paths below are relative to `reference/hindsight-api-slim/hindsight_api/` unless prefixed.
 
@@ -32,7 +32,7 @@ golden source: it returns the exact text the real call sends, split into blocks)
 
 ## 2. Prompt inventory
 
-Sizes are UTF-8 bytes of the *evaluated* Python constant (AST `literal_eval`, script `.scratch/09/consts.py`), not
+Sizes are UTF-8 bytes of the *evaluated* Python constant (AST `literal_eval`, script `tools/spikes/prompts/consts.py`), not
 source bytes. `══` rule lines are 74 x U+2550 (3 bytes each = 222 bytes per rule line), so byte counts are ~2x char
 counts in the retain prompts.
 
@@ -106,7 +106,7 @@ Times in consolidation prompts: `_prompt_time` (consolidator.py:1620-1637) =
 `dt.astimezone(bank_tz).isoformat(timespec="minutes").replace("+00:00","Z")` → `2026-10-21T09:48Z` /
 `2026-11-08T14:35+08:00`.
 
-Rendered sizes (defaults, `.scratch/09/render.py`): C.SYS = 13 334 bytes (no output language) / 12 973 (with one);
+Rendered sizes (defaults, `tools/spikes/prompts/render.py`): C.SYS = 13 334 bytes (no output language) / 12 973 (with one);
 minimal C.USER = 363 bytes.
 
 ### 2.3 Reflect agent (`engine/reflect/prompts.py`, `agent.py`, `tools_schema.py`), scope `reflect`
@@ -174,7 +174,7 @@ Request: `request_delta_operations` (delta_ops.py:518-604): `response_format=Del
 ### 2.6 Totals (verifies the brief's "~25-30 prompts, ~150 KB")
 
 * Static prompt text in kept scope, evaluated, literals >= 20 chars, docstrings/log/raise strings excluded
-  (`.scratch/09/measure.py`): retain 33 953 B, consolidation 15 152 B, reflect 30 919 B, mental-model delta
+  (`tools/spikes/prompts/measure.py`): retain 33 953 B, consolidation 15 152 B, reflect 30 919 B, mental-model delta
   25 805 B → **~106 KB**. Dead `DELTA_SYSTEM_PROMPT` adds 1 929 B. Dropped/deferred (decision model, T5, OCR,
   knowledge) ~2-3 KB more. The brief's ~150 KB is high: it matches source-file bytes of the prompt modules
   (reflect/prompts.py alone is 100 017 B with comments), not prompt text. Add per-request Pydantic schema text
@@ -270,7 +270,7 @@ Python-escaped braces, and the Python builders are code, not templates).
 ### 5.1 `tools/prompts/extract.py` (Python, runs in a uv venv of hindsight-api-slim 1.3.0)
 
 1. Import the modules for real (`uv sync --frozen` in `reference/hindsight-api-slim`; the stub-package loader in
-   `.scratch/09/render.py` shows reflect/consolidation prompts also load with light stubs, but the generator should
+   `tools/spikes/prompts/render.py` shows reflect/consolidation prompts also load with light stubs, but the generator should
    use the real venv so Pydantic and toktok match production).
 2. A hand-written manifest `prompts/manifest.yaml`: `id`, `python` (dotted path or expression, e.g.
    `hindsight_api.engine.retain.fact_extraction.CONCISE_FACT_EXTRACTION_PROMPT`), `kind`

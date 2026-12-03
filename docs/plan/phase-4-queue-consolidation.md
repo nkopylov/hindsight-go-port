@@ -432,7 +432,9 @@ Python не стартует (config.py:5039–5046), а при резерве 1
 - Выход: `POST/GET /webhooks`, `DELETE/PATCH /webhooks/{id}`, `GET …/deliveries` (cursor = `created_at`
   последнего, limit ≤ 200); 400 из `WebhookURLError`, 422 `"Invalid webhook ID"`, 422 пустого PATCH, 404.
 - Проверка: `tools/httpdiff` на корпусе `testdata/http/webhooks.jsonl` (≥ 80 запросов) — 0 расхождений; G1.5
-  `specdiff` для 5 операций — 0 структурных расхождений.
+  `specdiff` для 5 операций — 0 структурных расхождений. Корпус включает `GET /v1/default/banks/{bank}/operations/{id}?include_payload=true`
+  для строки `webhook_delivery` (id из списка deliveries): Python отдаёт `task_payload` с `secret` открытым текстом
+  (07 §2.3; memory_engine.py:22946 без фильтра по типу) — Go повторяет, кандидат FC4-14.
 
 ### Трек C — консолидация
 
@@ -797,7 +799,8 @@ HINDSIGHT_SYSTEST_SERVER_CMD="… hindsight-api serve" HINDSIGHT_SYSTEST_WORKER_
 
 Зелёное: множество тестов, прошедших на Go **во всех 3 прогонах**, ⊇ множества тестов, прошедших на Python во всех
 3 прогонах базовой линии (`systest-phase4.json`, P4.30; см. выше); тест, нестабильный и на Python, не гейтит, но его доля успехов
-на Go ≥ доли на Python; каждый skip — строка deviations.
+на Go ≥ доли на Python; каждый skip — строка deviations. Прогоны идут с хуком `HINDSIGHT_SYSTEST_INVARIANTS_CMD`
+(P0.18): набор `always` после каждого теста, нарушений у Go нет там, где их нет у Python (бриф, уровень 6).
 
 ### G4.8 Стресс смешанного парка (только G4-full; статистика + точные инварианты)
 ```
@@ -897,6 +900,7 @@ familyclaw (read-only, как 17 §3.7) — 0 строк по всем инва�
 | FC4-11 | потеря источника наблюдения при перекрывающихся scopes или группах тегов в режиме combined (06 §5.2) — в проде достижимо: факты без `observation_scopes` с наборами тегов `builtin-memory:*`/`seed:*`, параллелизм 4 (17 §3.2) | TLC K1, K3; репро P4.27k; C15 | исправить в Go слиянием под блокировкой (K6) — эквивалентно в exact-режиме, в проде убирает потерю источника; ждёт решения (§8 В1, В6) |
 | FC4-12 | `observation_history` читает глобальный флаг вместо банковского (06 §4.2, R6) | P4.21 | повторить |
 | FC4-13 | `_upgrade_queued_refresh_to_full` — read-modify-write без блокировки (12 §6.4) | фаза 5 | повторить |
+| FC4-14 | секрет подписи вебхука лежит в `task_payload` строки `webhook_delivery` открытым текстом и отдаётся любому читателю банка через `GET …/operations/{id}?include_payload=true` (deliveries-API его не показывает) | P4.16 корпус | повторить (в проде вебхуков нет, 17 §3.1); при включении вебхуков — исправить маскировкой `secret` в ответе (решение пользователя, README §4 в.7) |
 
 ### 6.4 Харнес
 

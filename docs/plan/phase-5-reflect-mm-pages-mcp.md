@@ -1,7 +1,7 @@
 # Фаза 5 — Reflect, mental models, pages, directives, шаблоны банка, MCP (Hindsight 1.3.0 → Go)
 
-Статус: план планировщика, 2026-12-03. Вход: brief.md, plan-brief.md (D1–D12),
-digest.md, заметки `docs/research/01–17`. Ссылки вида `06 §6.2` означают `docs/research/06-consolidation-reflect.md`,
+Статус: план планировщика, 2026-12-03. Вход: inputs/estimate-brief.md, inputs/planning-defaults.md (D1–D12),
+inputs/research-digest.md, заметки `docs/research/01–17`. Ссылки вида `06 §6.2` означают `docs/research/06-consolidation-reflect.md`,
 раздел 6.2; `17 F6` — факт F6 из `docs/research/17-prod-facts.md`.
 
 ## 1. Цель и граница фазы
@@ -755,7 +755,7 @@ P5.18 → P5.19 → P5.20 → P5.22/P5.29 → P5.31 → P5.32 → P5.35 ≈ **27
 | G5.6 | System-tests | дважды: `cd harness/systest && HINDSIGHT_SYSTEST_SERVER_CMD=… uv run pytest tests -q --junitxml=../../runs/systest-go-{1,2}.xml`; затем `go run ./tools/systestcmp --python baselines/python-1.3.0/systest.json --go runs/systest-go-1.xml,runs/systest-go-2.xml --scope harness/systest/scope.yaml --strict` | `scope.yaml` (ключ — id собранного элемента) покрывает все 501 элемент; каждый `out_of_scope` ссылается на D9, §1.2 или строку P5-D/P2-DV; `sha256(scope.yaml)` = `scope.lock`, закоммиченному до первого прогона Go (ревью P5.31); фиксированного числа нет; для каждого элемента `in_scope`, прошедшего в обоих прогонах Python, Go прошёл в обоих своих прогонах | множества: `pass_py ∩ in_scope ⊆ pass_go₁ ∩ pass_go₂` |
 | G5.7 | SDK-тесты | `scripts/p5/sdk.sh --server go` и `--server python` (стаб как живой апстрим, P5.33) | по каждому языку множество `passed` Go = множеству Python; Python-числа фиксированы в `baselines/python-1.3.0/sdk.json` | множества, по языкам |
 | G5.8 | MCP | `tools/mcpdiff --corpus testdata/mcp/calls.yaml` и `--profile audit`; `pytest tests/test_mcp_e2e.py` (копия integration-tests, `HINDSIGHT_API_URL` → Go, стаб по `scripts/p5/mcp-e2e.env`); system-тест 114; `go test ./internal/mcp/...`; `scripts/p5/mcp-ported-count.sh` | 0 различий (правила P5.29), включая строки `audit_log` без `response.result`; e2e 4/4; 114 4/4; юнит-тесты зелёные; «перенесено + исключено = 376» | multi-текст — точно (байты); single — `structuredContent` глубокое равенство + текст побайтно; протокольные мелочи — разобранный JSON (P5-D1…D4) |
-| G5.9 | Инварианты БД | шаг `invariants` после каждого шага G5.3–G5.4 и после каждого прогона G5.6 (фазы 0–4 + `harness/sql/invariants/phase5.sql`) | 0 строк по каждому инварианту (семантические самоссылки — ровно одна на не-observation единицу, 17 F4); в воротах только инварианты, пустые на Python (`runs/p5/invariants-python.json`, P5.22) | точно |
+| G5.9 | Инварианты БД | шаг `invariants` после каждого шага G5.3–G5.4, после каждого прогона G5.6 (фазы 0–4 + `harness/sql/invariants/phase5.sql`) и набор `always` после каждого теста G5.6 через хук `HINDSIGHT_SYSTEST_INVARIANTS_CMD` (P0.18; `runs/systest-invariants.jsonl` пуст для тестов, у которых он пуст на Python) | 0 строк по каждому инварианту (семантические самоссылки — ровно одна на не-observation единицу, 17 F4); в воротах только инварианты, пустые на Python (`runs/p5/invariants-python.json`, P5.22) | точно |
 | G5.10 | Сборка и гонки | `make lint && go test -race ./... -count=1` | всё зелёное | точно |
 | G5.11 | Прод-режим (обычная конкурентность) | `scripts/p5/prodmode.sh R01..R21 M01..M16` — оба сервера, стаб `harness/scripted` с рулбуком сценария как живой апстрим (`hsreplay` pass-through, §4.0) | инварианты пусты; множество исходов операций (`async_operations.status`, `result_metadata.outcome`) Go = Python; мультимножество сработавших шагов стаба (якорь шага + имя инструмента) Go = Python; ключи запросов не сравниваются | множественно: исходы и шаги стаба, не порядок и не байты |
 

@@ -1,6 +1,6 @@
 # Фаза 0 — Стенд проверки (harness)
 
-Статус: план (черновик планировщика, 2026-12-03; ревизия после состязательного ревью — раздел в конце). Вход: brief.md, plan-brief.md (D1–D12), digest.md, заметки docs/research/01–17.
+Статус: план (черновик планировщика, 2026-12-03; ревизия после состязательного ревью — раздел в конце). Вход: inputs/estimate-brief.md, inputs/planning-defaults.md (D1–D12), inputs/research-digest.md, заметки docs/research/01–17.
 
 ## 1. Цель и граница фазы
 
@@ -82,6 +82,7 @@ Python-сторона (`tools/pyoracle`) входит в фазу 0, Go-цели
 | Сабмодуль `reference/` на 47831d5 (только чтение; на нём цитаты заметок). Поведенческий эталон — тег `v1.3.0` того же репозитория и колесо PyPI; файлы с тега берутся `git -C reference archive v1.3.0 …` в `/.ref-v1.3.0/` (gitignored), сабмодуль не перепинивается | репозиторий | все |
 | Заметки 01–17 в `docs/research/` | репозиторий | все |
 | Linux-песочница: Go ≥ 1.25 c `GOTOOLCHAIN=auto` (подтянет 1.26, D1), `uv`, `faketime`/libfaketime, сеть до PyPI и GitHub | облако | CLOUD-OK задачи |
+| Тулчейны SDK и TLC для следующих фаз: Node.js ≥ 20 + npm (сеть до registry.npmjs.org; TS SDK — `jest`), Rust stable + cargo (сеть до crates.io; Rust SDK с `build.rs`), Java 17+ (TLC, фаза 4). Проверяет `doctor.sh` (P0.2) и записывает версии; нет сети до реестров — вендорить зависимости в `/.sdk-cache/` (gitignored) на Mac и переносить архивом | облако и Mac | G1.7, G3-K, G5.7 (SDK py/ts/go/rust), G4.4 |
 | Mac пользователя: libfaketime 0.9.13 (Homebrew; 14 §6.1, 15), OrbStack (необязательно), SSH-агент 1Password до familyclaw | Mac | MAC-ONLY задачи |
 | Ключ OpenRouter (запись), ключ Gemini (судья AMB) | Mac или секреты облака (вопрос Q2) | P0.19a/b, P0.24, P0.25a, P0.26 |
 | Бюджет на запись и оценки (вопрос Q3) | пользователь | P0.19a/b, P0.24, P0.26 |
@@ -554,7 +555,11 @@ Python/SQL/sh**. Вне этой оценки: фазы 4–5 записываю
   переустанавливается из прод-файлов и это строка H-5). `corpus/private/.text-hashes` для `guard-private.sh`.
   Ночной прогон: `scripts/harness/nightly-familyclaw.sh` (туннель, `hsrun invariants` read-only, отчёт только
   счётчиками в `~/Library/Logs/hindsight-harness/`) и launchd-задание `harness/launchd/*.plist`, устанавливаемое
-  на Mac пользователя (бриф, уровень 6). Анонимизация — по ответу на Q4 (по умолчанию нет:
+  на Mac пользователя (бриф, уровень 6). Тот же ночной прогон проверяет **дрейф эталона**: `alembic_version` =
+  `kbtok1a2b3c4`, sha256 `hindsight_api/**` прода = `harness/ref/hindsight_api.sha256`, `pip freeze` прод-venv =
+  17 Appendix A, версия плагина Hermes = 1.2.4; любое отличие — отдельная строка `drift` в отчёте (обновление
+  прода посреди проекта обесценивает записи и отпечаток схемы, README §4 в.34). Ночь, когда Mac спал или
+  1Password-агент не дал ключ, пишется как `skipped`, а не как зелёная. Анонимизация — по ответу на Q4 (по умолчанию нет:
   пользователь разрешил реальные данные вне git).
 * Вход: 17 (весь); 03 §4, §11 п.3; 07 §12; 13 §8; 14 §2.
 * Выход: `corpus/private/**` (gitignored), `scripts/harness/nightly-familyclaw.sh`, `harness/launchd/*.plist`,
@@ -606,7 +611,10 @@ Python/SQL/sh**. Вне этой оценки: фазы 4–5 записываю
   `../hindsight-clients/python` (editable; 13 §1.1) переписан на `../../.ref-v1.3.0/hindsight-clients/python`
   (клиент с того же тега); шим запуска:
   `server.py` читает `HINDSIGHT_SYSTEST_{SERVER,WORKER,ADMIN}_CMD` вместо `uv run --project …` (13 §1.5 п.1);
-  для эталона команда — прямой запуск прод-фриз venv; логгер тел запросов стаба в JSONL (13 §1.6); прогон
+  для эталона команда — прямой запуск прод-фриз venv; логгер тел запросов стаба в JSONL (13 §1.6); autouse-фикстура
+  в `conftest.py`: если задан `HINDSIGHT_SYSTEST_INVARIANTS_CMD`, после **каждого теста** она запускает набор `always`
+  инвариантов P0.9 (размерность из конфига прогона — 384, не 1536) против БД теста и пишет строки нарушений в
+  `runs/systest-invariants.jsonl` с id теста (бриф, уровень 6 «after each test»; фазы 4–5 включают её в G4.7, G5.6); прогон
   всего набора; базовый список `baselines/python-1.3.0/systest.json` (`{test_id: passed|failed|skipped, duration}`)
   и время прогона.
 * Вход: 13 §1, §9, §10; 17 F1 (прод-зависимости ≠ lock — часть историй может упасть уже на Python).

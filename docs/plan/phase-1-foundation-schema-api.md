@@ -1,6 +1,6 @@
 # Фаза 1 — Фундамент, схема, API, банки, документы
 
-Статус: план (планировщик, 2026-12-03), все разделы заполнены. Вход: brief.md, plan-brief.md (D1–D12), digest.md, заметки docs/research/01–17.
+Статус: план (планировщик, 2026-12-03), все разделы заполнены. Вход: inputs/estimate-brief.md, inputs/planning-defaults.md (D1–D12), inputs/research-digest.md, заметки docs/research/01–17.
 
 Сокращения ссылок: `NN §x` = `docs/research/NN-*.md`, раздел x. `ME` = `hindsight_api/engine/memory_engine.py`.
 Все пути к Python — относительно `reference/hindsight-api-slim/hindsight_api/`.
@@ -725,7 +725,8 @@ SDK-тестов G1.7.
 **P1.34 Прогон гейта и отчёт** CLOUD-OK (+ результат P1.33) — 0.5 дня.
 Сделать: две цели: `make gate-p1-cloud` (G1.1–G1.3, G1.5–G1.10; CLOUD-OK) и `make gate-p1-mac` (G1.4 =
 `scripts/gate/familyclaw-copy.sh`; MAC-ONLY). Отчёт `docs/reports/phase-1.md`: результат каждого гейта, число
-отклонений, расход токенов; сверка, что каждое принятое расхождение есть в `docs/deviations.md`. В облаке G1.4
+отклонений, расход токенов; сверка, что каждое принятое расхождение есть в `docs/deviations.md` (включая строку
+«уровень 1 брифа: `check_openapi_compatibility.py` заменён на G1.5 `specdiff` по наблюдениям», 13 §5.1). В облаке G1.4
 записывается как `pending-MAC`, фаза остаётся **открытой**.
 Проверка: `make gate-p1-cloud` → exit 0; закрытие фазы — ещё и `make gate-p1-mac` → exit 0 на Mac.
 

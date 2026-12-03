@@ -1,6 +1,6 @@
 # 15 — Go ecosystem, licenses, datasets, Hermes plugin
 
-Status: complete (first pass, 2026-12-03). Spikes: tokenizer differential and OpenAPI codegen, scripts under /Users/dev/.claude/jobs/27dae5ac/tmp/{tokspike,spike}/
+Status: complete (first pass, 2026-12-03). Spikes: tokenizer differential and OpenAPI codegen, scripts under tools/spikes/{tokenizer,openapi-codegen}/
 
 ## 1. Tokenizer used upstream
 
@@ -17,7 +17,7 @@ Facts (server code, paths relative to `hindsight_api/`):
 
 toktok is Vectorize's own project (PyPI `toktok-rs`, MIT, repo vectorize-io/toktok, v0.5.0 released 2026-11-16). Its Python wrapper NFC-normalizes only for `qwen3.5` and `hs-decide-1-flash` (toktok/__init__.py:32-33 in the installed wheel), not for o200k/cl100k.
 
-**Spike run 2026-12-03 (evidence, not assumption)** — `/Users/dev/.claude/jobs/27dae5ac/tmp/tokspike/`: 3,011 strings (11 hand-picked: emoji ZWJ, `<|endoftext|>`, Cyrillic, German, CJK, Arabic, combining marks, 5000×"x", whitespace runs; plus 3,000 random concatenations of those pools, seed 7). Compared o200k count, cl100k count, and o200k truncate-to-5:
+**Spike run 2026-12-03 (evidence, not assumption)** — `tools/spikes/tokenizer/`: 3,011 strings (11 hand-picked: emoji ZWJ, `<|endoftext|>`, Cyrillic, German, CJK, Arabic, combining marks, 5000×"x", whitespace runs; plus 3,000 random concatenations of those pools, seed 7). Compared o200k count, cl100k count, and o200k truncate-to-5:
 | Go library | o200k diffs | cl100k diffs | truncate diffs |
 |---|---|---|---|
 | `github.com/tiktoken-go/tokenizer` v0.10.0 | **25** | **25** | 4 |
@@ -71,7 +71,7 @@ Versions from `https://proxy.golang.org/<module>/@latest` and the module's `.mod
 
 **Toolchain:** local Go is **1.25.3**; oapi-codegen v2.9.0, ogen, tiktoken-go/tokenizer and go-dateparser declare `go 1.26.x`. In the spike `GOTOOLCHAIN=auto` fetched **go1.26.11** by itself ("requires go >= 1.26.0; switching to go1.26.11"). Put `go 1.26` + `toolchain go1.26.11` in go.mod (or `brew upgrade go`).
 
-**OpenAPI codegen spike (2026-12-03)** — script `/Users/dev/.claude/jobs/27dae5ac/tmp/spike/run.sh` on `reference/hindsight-docs/static/openapi.json` (`openapi: 3.1.0`, 103 paths, 132 operations, 235 schemas; 737 `anyOf`, 723 `{"type":"null"}` branches = pydantic `Optional`, 1 `oneOf`, 1 `discriminator`, 11 `const`):
+**OpenAPI codegen spike (2026-12-03)** — script `tools/spikes/openapi-codegen/run.sh` on `reference/hindsight-docs/static/openapi.json` (`openapi: 3.1.0`, 103 paths, 132 operations, 235 schemas; 737 `anyOf`, 723 `{"type":"null"}` branches = pydantic `Optional`, 1 `oneOf`, 1 `discriminator`, 11 `const`):
 - oapi-codegen v2.9.0 `models + std-http-server`: exit 0, **19,315 lines**, 531 types, `go build` OK, `ServerInterface` = **132** methods.
 - `anyOf[X, null]` -> `*X` with `json:"name"` (no omitempty), e.g. `RecallRequest.Types *[]string json:"types"`; fields with a default -> `*T json:"x,omitempty"` (e.g. `Budget *Budget json:"budget,omitempty"`). Fine for **request decoding** (presence visible). **Not fine for response encoding**: pydantic/FastAPI emit every field incl. defaults and `null` (unless a route sets `response_model_exclude_none`), so `omitempty` drops keys Python emits, and Go field order is alphabetical, not pydantic declaration order. Plan: generated types for requests + the OpenAPI-diff gate; response structs hand-written (or post-processed: no omitempty, declaration order), checked by golden JSON captured from Python.
 - Unions (e.g. `RecallRequest_TagGroups_Item`) become raw-JSON-backed types with `As*/From*`; pydantic validation messages / 422 bodies are still hand-written.
@@ -109,7 +109,7 @@ TODO
 
 ## 6. Hermes `hindsight` plugin 1.2.4 — exact HTTP surface
 
-Source: upstream monorepo, `reference/hindsight-integrations/hermes/` at release commit **f14cc1eb5** ("release(hermes): v1.2.4", 2026-11-03; `git log -- hindsight-integrations/hermes/pyproject.toml`). HEAD (47831d5) already has **2.0.0** (commit 0aca9f80e) — do not read the working tree for 1.2.4 behaviour. Extracted read-only with `git archive f14cc1eb5 hindsight-integrations/hermes` to `/Users/dev/.claude/jobs/27dae5ac/tmp/hermes-1.2.4/` (line refs below are into that copy's `__init__.py`, 2285 lines). Plugin license MIT (its pyproject). Deps: `hindsight-client>=0.10.1,<2`, `hindsight-embed>=0.10.1,<2` — **the installed hindsight-client version on familyclaw is UNVERIFIED** (check `pip show hindsight-client` in the Hermes venv in phase 0; request bodies below are from the 1.3.0 client in `reference/hindsight-clients/python`).
+Source: upstream monorepo, `reference/hindsight-integrations/hermes/` at release commit **f14cc1eb5** ("release(hermes): v1.2.4", 2026-11-03; `git log -- hindsight-integrations/hermes/pyproject.toml`). HEAD (47831d5) already has **2.0.0** (commit 0aca9f80e) — do not read the working tree for 1.2.4 behaviour. Extracted read-only with `git archive f14cc1eb5 hindsight-integrations/hermes` to `reference/hindsight-integrations/hermes/ at upstream commit f14cc1eb5 /` (line refs below are into that copy's `__init__.py`, 2285 lines). Plugin license MIT (its pyproject). Deps: `hindsight-client>=0.10.1,<2`, `hindsight-embed>=0.10.1,<2` — **the installed hindsight-client version on familyclaw is UNVERIFIED** (check `pip show hindsight-client` in the Hermes venv in phase 0; request bodies below are from the 1.3.0 client in `reference/hindsight-clients/python`).
 
 Mode `local_external` -> `_new_cloud_client()` = `hindsight_client.Hindsight(base_url=api_url, timeout, user_agent="hindsight-hermes/1.2.4", api_key?)` (:936-952, :994-997, :107). Auth header `Authorization: Bearer <key>` only if a key is configured (production: none, 127.0.0.1).
 
