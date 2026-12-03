@@ -1,0 +1,124 @@
+### multi initialize
+event: message
+data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true},"extensions":{"io.modelcontextprotocol/ui":{}}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.0"}}}
+
+
+### multi get_memory {'memory_id': 'x'} -> 200
+event: message
+data: {"jsonrpc":"2.0","id":10,"result":{"content":[{"type":"text","text":"{\n  \"id\": \"11111111-2222-3333-4444-555555555555\",\n  \"text\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\u2014 <b> & \\\"q\\\"\",\n  \"occurred_start\": \"2024-01-15 10:30:00+00:00\",\n  \"score\": 0.30000000000000004,\n  \"big\": 1e+20,\n  \"tags\": [],\n  \"none\": null\n}"}],"isError":false}}
+
+
+### multi get_memory {'memory_id': 'missing'} -> 200
+event: message
+data: {"jsonrpc":"2.0","id":11,"result":{"content":[{"type":"text","text":"{\"error\": \"Memory 'missing' not found\"}"}],"isError":false}}
+
+
+### multi get_memory {'memory_id': 'boom'} -> 200
+event: message
+data: {"jsonrpc":"2.0","id":12,"result":{"content":[{"type":"text","text":"{\"error\": \"relation \\\"memory_units\\\" does not exist\"}"}],"isError":false}}
+
+
+### multi get_memory {'memory_id': 'x', 'explanation': 'extra arg'} -> 200
+event: message
+data: {"jsonrpc":"2.0","id":13,"result":{"content":[{"type":"text","text":"{\n  \"id\": \"11111111-2222-3333-4444-555555555555\",\n  \"text\": \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\u2014 <b> & \\\"q\\\"\",\n  \"occurred_start\": \"2024-01-15 10:30:00+00:00\",\n  \"score\": 0.30000000000000004,\n  \"big\": 1e+20,\n  \"tags\": [],\n  \"none\": null\n}"}],"isError":false}}
+
+
+### multi get_memory {} -> 200
+event: message
+data: {"jsonrpc":"2.0","id":14,"result":{"content":[{"type":"text","text":"1 validation error for call[get_memory]\nmemory_id\n  Missing required argument [type=missing_argument, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing_argument"}],"isError":true}}
+
+
+### multi list_tags {'limit': -1} -> 200
+event: message
+data: {"jsonrpc":"2.0","id":15,"result":{"content":[{"type":"text","text":"1 validation error for call[list_tags]\nlimit\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal"}],"isError":true}}
+
+
+### multi list_tags {'limit': 5000} -> 200
+event: message
+data: {"jsonrpc":"2.0","id":16,"result":{"content":[{"type":"text","text":"{\n  \"items\": [\n    {\n      \"tag\": \"a\",\n      \"count\": 1\n    }\n  ],\n  \"total\": 1,\n  \"limit\": 1000,\n  \"offset\": 0\n}"}],"isError":false}}
+
+
+### multi list_tags {'limit': '7'} -> 200
+event: message
+data: {"jsonrpc":"2.0","id":17,"result":{"content":[{"type":"text","text":"{\n  \"items\": [\n    {\n      \"tag\": \"a\",\n      \"count\": 1\n    }\n  ],\n  \"total\": 1,\n  \"limit\": 7,\n  \"offset\": 0\n}"}],"isError":false}}
+
+
+### multi no_such_tool {} -> 200
+event: message
+data: {"jsonrpc":"2.0","id":18,"result":{"content":[{"type":"text","text":"Unknown tool: 'no_such_tool'"}],"isError":true}}
+
+
+### multi get_knowledge_base_tree {} -> 200
+event: message
+data: {"jsonrpc":"2.0","id":19,"result":{"content":[{"type":"text","text":"{\"error\": \"object MagicMock can't be used in 'await' expression\"}"}],"isError":false}}
+
+
+### single initialize
+event: message
+data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true},"extensions":{"io.modelcontextprotocol/ui":{}}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.0"}}}
+
+
+### single get_memory {'memory_id': 'x'} -> 200
+event: message
+data: {"jsonrpc":"2.0","id":10,"result":{"content":[{"type":"text","text":"{\"id\":\"11111111-2222-3333-4444-555555555555\",\"text\":\"Привет — <b> & \\\"q\\\"\",\"occurred_start\":\"2024-01-15T10:30:00Z\",\"score\":0.30000000000000004,\"big\":1e+20,\"tags\":[],\"none\":null}"}],"structuredContent":{"id":"11111111-2222-3333-4444-555555555555","text":"Привет — <b> & \"q\"","occurred_start":"2024-01-15T10:30:00Z","score":0.30000000000000004,"big":1e+20,"tags":[],"none":null},"isError":false}}
+
+
+### single get_memory {'memory_id': 'missing'} -> 200
+event: message
+data: {"jsonrpc":"2.0","id":11,"result":{"content":[{"type":"text","text":"{\"error\":\"Memory 'missing' not found\"}"}],"structuredContent":{"error":"Memory 'missing' not found"},"isError":false}}
+
+
+### single get_memory {'memory_id': 'boom'} -> 200
+event: message
+data: {"jsonrpc":"2.0","id":12,"result":{"content":[{"type":"text","text":"{\"error\":\"relation \\\"memory_units\\\" does not exist\"}"}],"structuredContent":{"error":"relation \"memory_units\" does not exist"},"isError":false}}
+
+
+### single get_memory {'memory_id': 'x', 'explanation': 'extra arg'} -> 200
+event: message
+data: {"jsonrpc":"2.0","id":13,"result":{"content":[{"type":"text","text":"{\"id\":\"11111111-2222-3333-4444-555555555555\",\"text\":\"Привет — <b> & \\\"q\\\"\",\"occurred_start\":\"2024-01-15T10:30:00Z\",\"score\":0.30000000000000004,\"big\":1e+20,\"tags\":[],\"none\":null}"}],"structuredContent":{"id":"11111111-2222-3333-4444-555555555555","text":"Привет — <b> & \"q\"","occurred_start":"2024-01-15T10:30:00Z","score":0.30000000000000004,"big":1e+20,"tags":[],"none":null},"isError":false}}
+
+
+### single get_memory {} -> 200
+event: message
+data: {"jsonrpc":"2.0","id":14,"result":{"content":[{"type":"text","text":"1 validation error for call[get_memory]\nmemory_id\n  Missing required argument [type=missing_argument, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing_argument"}],"isError":true}}
+
+
+### single list_tags {'limit': -1} -> 200
+event: message
+data: {"jsonrpc":"2.0","id":15,"result":{"content":[{"type":"text","text":"1 validation error for call[list_tags]\nlimit\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal"}],"isError":true}}
+
+
+### single list_tags {'limit': 5000} -> 200
+event: message
+data: {"jsonrpc":"2.0","id":16,"result":{"content":[{"type":"text","text":"{\"items\":[{\"tag\":\"a\",\"count\":1}],\"total\":1,\"limit\":1000,\"offset\":0}"}],"structuredContent":{"items":[{"tag":"a","count":1}],"total":1,"limit":1000,"offset":0},"isError":false}}
+
+
+### single list_tags {'limit': '7'} -> 200
+event: message
+data: {"jsonrpc":"2.0","id":17,"result":{"content":[{"type":"text","text":"{\"items\":[{\"tag\":\"a\",\"count\":1}],\"total\":1,\"limit\":7,\"offset\":0}"}],"structuredContent":{"items":[{"tag":"a","count":1}],"total":1,"limit":7,"offset":0},"isError":false}}
+
+
+### single no_such_tool {} -> 200
+event: message
+data: {"jsonrpc":"2.0","id":18,"result":{"content":[{"type":"text","text":"Unknown tool: 'no_such_tool'"}],"isError":true}}
+
+
+### single get_knowledge_base_tree {} -> 200
+event: message
+data: {"jsonrpc":"2.0","id":19,"result":{"content":[{"type":"text","text":"{\"error\":\"object MagicMock can't be used in 'await' expression\"}"}],"structuredContent":{"error":"object MagicMock can't be used in 'await' expression"},"isError":false}}
+
+
+### instr initialize
+event: message
+data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"experimental":{},"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true},"extensions":{"io.modelcontextprotocol/ui":{}}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.0"},"instructions":"Bank instr for withinstr"}}
+
+
+### GET probe -> 200 {'content-type': 'application/json'}
+{}
+### POST no-session no-accept -> 400 {'content-type': 'application/json', 'mcp-session-id': '8f52199cfe06480d892d3dc0a236c7e7', 'content-length': '105'}
+{"jsonrpc":"2.0","id":"server-error","error":{"code":-32600,"message":"Bad Request: Missing session ID"}}
+### POST /mcp no slash, unknown protocol -> 200 {'cache-control': 'no-cache, no-transform', 'connection': 'keep-alive', 'content-type': 'text/event-stream', 'mcp-session-id': '8efcb2fa1d8e43ac9ae7918522347311', 'x-accel-buffering': 'no'}
+event: message
+data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-11-25","capabilities":{"experimental":{},"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true},"extensions":{"io.modelcontextprotocol/ui":{}}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.0"}}}
+
+
