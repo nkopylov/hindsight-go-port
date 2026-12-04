@@ -1,7 +1,7 @@
-// Command hscheck runs the Go-driven phase-0 empirical checks of plan P0.17: C20 (HNSW exactness on
-// mental_models), C22 (Postgres and session settings), C23 (startup DDL and schema dump). Each check
-// writes runs/checks/<ID>/result.json; an unexpected result is data (exit 0), a check that could not
-// run exits 1.
+// Command hscheck runs the Go-driven phase-0 empirical checks: group A of plan P0.16 (C1-C6, C8, C14,
+// C17, C24: API and wire, see live.go) and group B of P0.17 (C20 HNSW exactness on mental_models, C22
+// Postgres and session settings, C23 startup DDL and schema dump). Each check writes
+// runs/checks/<ID>/result.json; an unexpected result is data (exit 0), a check that could not run exits 1.
 package main
 
 import (
@@ -27,7 +27,8 @@ func main() {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	checks := map[string]func(context.Context, *env) (*result, error){"c20": c20, "c22": c22, "c23": c23}
+	checks := map[string]func(context.Context, *env) (*result, error){"c20": c20, "c22": c22, "c23": c23,
+		"c1": c1, "c2": c2, "c3": c3, "c4": c4, "c5": c5, "c6": c6, "c8": c8, "c14": c14, "c17": c17, "c24": c24}
 	fn, ok := checks[os.Args[1]]
 	if !ok {
 		usage()
@@ -46,7 +47,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: hscheck c20 | c22 | c23")
+	fmt.Fprintln(os.Stderr, "usage: hscheck c1 | c2 | c3 | c4 | c5 | c6 | c8 | c14 | c17 | c24 | c20 | c22 | c23")
 	os.Exit(2)
 }
 
@@ -134,6 +135,12 @@ func (e *env) startPG(ctx context.Context, pre *proc.Preload, extra string) (*pg
 // startRef starts the Python reference (direct exec of .venv-ref) with a harness profile; upstream
 // is the base URL of the LLM/embeddings endpoint.
 func (e *env) startRef(ctx context.Context, profile, dbURL, upstream string, pre *proc.Preload) (*proc.Server, error) {
+	return e.startRefWith(ctx, "python", profile, dbURL, upstream, pre, nil)
+}
+
+// startRefWith is startRef with env overrides (KEY -> value; "" removes the key); name names the
+// log (<name>.log) and the working directory.
+func (e *env) startRefWith(ctx context.Context, name, profile, dbURL, upstream string, pre *proc.Preload, overrides map[string]string) (*proc.Server, error) {
 	prof, err := proc.LoadProfile(filepath.Join(e.root, "harness", "profiles"), profile)
 	if err != nil {
 		return nil, err
@@ -153,14 +160,15 @@ func (e *env) startRef(ctx context.Context, profile, dbURL, upstream string, pre
 	if err != nil {
 		return nil, err
 	}
+	vals = applyOverrides(vals, overrides)
 	envv := []string{"PATH=/usr/bin:/bin"}
 	if h, err := os.UserHomeDir(); err == nil {
 		envv = append(envv, "HOME="+h)
 	}
 	return proc.StartServer(ctx, proc.ServerSpec{
-		Name: "python", Path: e.refPy, Args: []string{"-m", "hindsight_api.main"},
-		Env: append(envv, vals...), WorkDir: filepath.Join(e.runDir, "python-cwd"), Port: port,
-		Preload: pre, LogPath: filepath.Join(e.runDir, "python.log"),
+		Name: name, Path: e.refPy, Args: []string{"-m", "hindsight_api.main"},
+		Env: append(envv, vals...), WorkDir: filepath.Join(e.runDir, name+"-cwd"), Port: port,
+		Preload: pre, LogPath: filepath.Join(e.runDir, name+".log"),
 	})
 }
 

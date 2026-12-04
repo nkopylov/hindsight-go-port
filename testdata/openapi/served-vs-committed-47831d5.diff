@@ -1,0 +1,49 @@
+--- reference/hindsight-docs/static/openapi.json (submodule 47831d5)
++++ GET /openapi.json (1.3.0 wheel, FastAPI 0.165.0)
+@@ -2059,7 +2059,7 @@
+           "files": {
+             "description": "Files to upload and convert",
+             "items": {
+-              "format": "binary",
++              "contentMediaType": "application/octet-stream",
+               "type": "string"
+             },
+             "title": "Files",
+@@ -2081,8 +2081,8 @@
+       "Body_import_bank_transfer": {
+         "properties": {
+           "file": {
++            "contentMediaType": "application/octet-stream",
+             "description": "Transfer ZIP archive",
+-            "format": "binary",
+             "title": "File",
+             "type": "string"
+           }
+@@ -2096,8 +2096,8 @@
+       "Body_import_documents": {
+         "properties": {
+           "file": {
++            "contentMediaType": "application/octet-stream",
+             "description": "Transfer ZIP archive",
+-            "format": "binary",
+             "title": "File",
+             "type": "string"
+           }
+@@ -2112,7 +2112,7 @@
+         "properties": {
+           "files": {
+             "items": {
+-              "format": "binary",
++              "contentMediaType": "application/octet-stream",
+               "type": "string"
+             },
+             "title": "Files",
+@@ -3963,7 +3963,7 @@
+               }
+             ],
+             "deprecated": true,
+-            "description": "Deprecated and ignored: real retain never primes a narrator, so neither does the dry run. Describe the speaker in `context` instead. Still accepted so old callers don't fail.",
++            "description": "Deprecated: describe the speaker in `context` instead. Narrator override (memory owner) primed in the prompt; still honored for backwards compatibility.",
+             "title": "Agent Name"
+           },
+           "content": {

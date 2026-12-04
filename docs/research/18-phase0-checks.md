@@ -462,3 +462,120 @@ Findings the notes did not have (each now handled in `harness/dump/tables.yaml`,
 4. Under the exact profile with `WORKER_MAX_SLOTS=1` each retain is followed by a consolidation and by one
    `webhook_delivery` per subscribed event, all inside the step's quiescence wait; delivery order was stable
    (retain.completed, then consolidation.completed).
+
+## P0.16 Empirical checks A: API and wire (C1–C6, C8, C14, C17, C24)
+
+`scripts/harness/run-checks.sh A` runs `harness/checks/{C1,C2,C3,C4,C5,C6,C8,C24,C14,C17}-*.sh`; all but C4
+and the C17 venv step are `go run ./cmd/hscheck <id>`. Each check starts its own cluster on the clock file
+(`2026-03-01 09:00:00`), the reference from `.venv-ref` under a profile, and a capturing sink as the
+embeddings/LLM upstream: it keeps every request body as sent and forwards embeddings to `harness/devstub`
+(chat: the fixed `ok` of hscheck's sink, or 403 where a check denies chat). No LLM or OpenRouter traffic.
+Host: macOS 26 arm64, 2026-12-04.
+
+### C1 `None` fields as `null` (01 §4.4, §8 G2)
+
+**As expected.** `POST …/memories/recall` with `trace:false` answers `"trace":null` in the raw bytes, both
+with the minimal body and with the Hermes body (`include` entities/chunks/source_facts set to null). All
+nullable fields are present as null: top level `trace`, `entities`, `chunks`, `source_facts`,
+`source_facts_truncated`; per result `occurred_start`, `occurred_end`, `source_fact_ids`, `attachments`,
+`scores.keyword`, `scores.reranker`, and `entities` when the request turned entities off. Other routes do the
+same: retain (`operation_id`, `operation_ids` null on a sync retain), `GET …/config` (23 null fields), the bank
+list (`display_alias`). Phase 1: plain structs, no `omitempty` on nullable fields; no exclude-none table.
+
+### C2 Semantic self-links (04 §8.3, 17 F4)
+
+**As expected.** Sync retain of two items plus an async Hermes-shaped retain (`observation_scopes:"shared"`,
+`event_date` with `+01:00`) under MockLLM: 16 world units, 16 semantic self-links (weight 1.0), every
+world/experience unit has exactly one, observations (16) have none, no temporal/causal self-link; 14 non-self
+semantic links. FC-1 stands: Go reproduces one semantic self-link per world/experience unit.
+
+### C3 Served `openapi.json` vs the committed one (13 §5.1, 17 F1, D3)
+
+**Unexpected.** Served (1.3.0 wheel, FastAPI 0.165.0; 439,121 bytes compact, JCS sha256
+`be6f699f…adfae`) vs `hindsight-docs/static/openapi.json` at v1.3.0 (written with the lock's FastAPI
+0.136.3): equal except the four multipart upload fields, where the committed `"format": "binary"` is served as
+`"contentMediaType": "application/octet-stream"` (`Body_file_retain.files.items`, `Body_import_bank_transfer.file`,
+`Body_import_documents.file`, `Body_ingest_knowledge_files.files.items`; in the two `file` fields the new key
+also sits first, before `description`). Download responses keep `format: binary`. Key order is otherwise the
+same, and the committed file is `json.dumps(indent=2)` of the same document (ASCII escapes, no final newline).
+Against the submodule's file (47831d5) one more hunk: the dry-run `agent_name` description of delta commit
+c494ba4d2. Diffs: `testdata/openapi/served-vs-committed.diff` (v1.3.0, 40 lines),
+`served-vs-committed-47831d5.diff`. Row H-C3; decision to revisit for phase 1 (G1): which bytes Go serves at
+`/openapi.json`.
+
+### C4 MCP goldens (02, 17 §1, F1)
+
+**As expected.** Results are in §P0.12 C4 above. This check reruns `dump_schemas.py --check --only mcp`
+(regenerates both variants from a live reference and compares bytes: equal) and counts the tools in the goldens:
+prod 49 / 36 / 8 (`/mcp/`, `/mcp/b1/`, `/mcp/kb/k1/`), kb-off 39 / 36 / 0. Differences from 02-mcp-goldens stay
+in `testdata/mcp/vs-02-goldens.txt` (H-9).
+
+### C5 `/embeddings` request bodies (05 §12, 14 §7.4, §13.1)
+
+**As expected.** Five bodies (startup probe, retain, recall), all
+`{"model":"openai/text-embedding-3-small","input":[…],"encoding_format":"base64"}` byte for byte in this key
+order and with compact separators; no `dimensions`, no `user`. The first one is the startup probe
+`input:["test"]` (the model id is not in `MODEL_DIMENSIONS`). openai 3.60.0 adds `encoding_format` itself when
+the caller passes none (`lib/_parsing/_embeddings.py`, key order `model, input, user, dimensions,
+encoding_format`) and, with numpy 2.5.5 present, decodes by `np.frombuffer(…, "float32").tolist()`: the same
+values as `array("f")`, i.e. exact float32→float64 widening (`c5_openai_sdk.py`).
+
+### C6 `embedding_model_id()` and `hindsight.embedding_model` (12, 14 §7.1, 17 §3.9)
+
+**As expected.** `openai:openai/text-embedding-3-small:1536` for both the harness provider (openai + base URL,
+H-1) and the prod provider (`openrouter`, which builds the same `OpenAIEmbeddings` with provider name `openai`):
+in-process (`create_embeddings_from_env()` + `initialize()` with the probe; for openrouter only the transport
+is pointed at the sink) and from a live server, as the `set_config('hindsight.embedding_model', …)` value in
+the Postgres log. The live openrouter server got `EMBEDDINGS_OPENAI_DIMENSIONS=1536` (no probe) and a dead
+`HTTPS_PROXY`, so nothing left the host. H-1 does not change the GUC; Go sets this value on every connection.
+
+### C8 Resolved configuration under `exact` and `exact-mock` (07 §3, 08 §3.3, §11.3, 14 §13.1)
+
+**As expected.** Both profiles start. Every `HINDSIGHT_API_*` variable with a same-named `HindsightConfig`
+field (41 per profile, secrets skipped) resolves to the profile value, `1000000000` intervals included
+(`c8_config.py`). Not same-named: `WORKER_CONSOLIDATION_RESERVED_SLOTS` (→ `worker_slot_reservations = {}`) and
+`RERANKER_FLASHRANK_CACHE_DIR` (reranker sub-config, H-14). Chat retries: `llm_max_retries = 3`, the per-operation
+fields are null and fall back to it (`fact_extraction.py:2160`). Worker: `starting polling loop (max_slots=1,
+reservations=[none], shared_pool=1)` and the first `[WORKER_STATS] … slots=0/1 | reserved: [none] | shared=0/1`.
+Bank config: `consolidation_llm_parallelism = 1`, text search and reranking off.
+
+### C14 Status codes the Hermes plugin relies on (15 Q, 01 §5)
+
+**As expected.** Recall on a never-written bank: **404** `{"detail":"Bank 'never-written' not found"}`, and
+the bank is not created. Async retain with the same `operation_id`: in the same bank again **200** (same
+operation id, idempotent); in another bank **409** `{"detail":"operation_id … is already in use"}`.
+Not in the notes: `GET …/operations/{id}` for an unknown id (unknown bank, or the id of another bank) is
+**200** with `"status":"not_found"` and all other fields null, not 404. The plugin's "404 = settled" branch is
+therefore never taken by 1.3.0; phase 4/5 Go copies the 200 body.
+
+### C17 Python client live tests on `exact-mock` (13 §2)
+
+**Unexpected.** v1.3.0 `hindsight-clients/python/tests/test_main_operations.py` (42 items), client from the
+tag, pytest 9.0.3 / pytest-asyncio 1.3.0 as in the v1.3.0 `uv.lock`, the client's ini options without xdist:
+**27 passed, 15 failed**. With `SEMANTIC_MIN_SIMILARITY=0` (diagnostic run on the same server): 37 passed, 5
+failed. Causes:
+
+* 10 recall tests (`test_recall_basic`, the four `TestTags` recalls, `test_retain_with_tags`,
+  `test_complete_workflow`, three `TestAsyncRecall`): the facts are stored (MockLLM keeps the item text as the
+  fact), but devstub's lexical vectors put paraphrased queries (`What does Alice like?` vs `Alice loves
+  programming in Python`) under `semantic_min_similarity` 0.3. All pass at 0.
+* 2 reflect structured-output tests: MockLLM answers `{"mock": true}`, not the requested schema.
+* 3 knowledge-bank tests: ingest needs the local embedder (`ModuleNotFoundError: torch`), which the prod freeze
+  does not have; knowledge banks are out of scope (D9).
+
+So MockLLM serves level 2 for retain, recall, list, documents, entities, operations, banks, mission and
+unstructured reflect; structured reflect and knowledge banks need recorded fixtures. Row H-C17.
+
+### C24 Bank import and consolidation (12 §7.2, 13 §4.1, 17 §3.3)
+
+**Unexpected (for P0.25 only).** `POST /v1/default/banks/{host}/transfer/import?target_bank_id={host}-beir` with
+the BEIR SciFact archive (500 documents, 1812 facts; blob identical at v1.3.0): 15 s, 30 embedding requests,
+`import_bank` on the host plus the archive's 31 completed `retain`/`batch_retain` rows restored on the target;
+**no consolidation queued and no chat call** in all four variants (MockLLM with default host config; host with
+observations off as the eval sets it; `exact` profile with chat denied after startup; and the same with
+`include_bank_config=false`). The archive's bank config (`enable_observations:false`,
+`enable_auto_consolidation:false`) is restored onto the target by default. All 1812 imported units keep
+`consolidated_at = NULL`, so with `include_bank_config=false` (target on default config) the next consolidation
+reconcile tick (every server start; every 300 s in prod) queues a consolidation for the target and it calls the
+chat model (one denied request, operation failed). The evals turn observations off themselves (`retrieval.py`
+`restore_bank`, `recall_capabilities.py` before `import_documents`), so their path costs no chat call. Row H-12.
