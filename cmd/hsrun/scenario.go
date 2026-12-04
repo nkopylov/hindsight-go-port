@@ -32,6 +32,7 @@ import (
 
 type runFlags struct {
 	profile, server, scenarios, out, mode, recordings, corpus, upstream, keyEnv, replyOrder, locale string
+	hashSeed, permuteInsert                                                                         string
 	delay, timeout                                                                                  time.Duration
 }
 
@@ -49,6 +50,27 @@ func (f *runFlags) register(fs *flag.FlagSet) {
 	fs.StringVar(&f.replyOrder, "reply-order", "", "hsreplay: reverse | perm:<seed>")
 	fs.DurationVar(&f.timeout, "quiesce-timeout", 10*time.Minute, "limit of one quiescence wait (monotonic clock)")
 	fs.StringVar(&f.locale, "pg-locale", "en_US.UTF-8", "initdb locale")
+	fs.StringVar(&f.hashSeed, "python-hash-seed", "", "refpatch proof only: PYTHONHASHSEED for the reference instead of the profile's (RP-1)")
+	fs.StringVar(&f.permuteInsert, "permute-insert-order", "", "refpatch proof only: reverse | perm:<seed> row order of every memory_units insert batch")
+}
+
+// perturbation is the server env of --python-hash-seed and --permute-insert-order (P0.21, G0.10).
+func (f *runFlags) perturbation(root string) (map[string]string, error) {
+	env := map[string]string{}
+	if f.hashSeed != "" {
+		if _, err := strconv.ParseUint(f.hashSeed, 10, 32); err != nil {
+			return nil, fmt.Errorf("--python-hash-seed %q: want 0..4294967295", f.hashSeed)
+		}
+		env["PYTHONHASHSEED"] = f.hashSeed
+	}
+	if f.permuteInsert != "" {
+		if _, err := replay.ParseReplyOrder(f.permuteInsert); err != nil {
+			return nil, fmt.Errorf("--permute-insert-order: %w", err)
+		}
+		env["HSRUN_PERMUTE_INSERT_ORDER"] = f.permuteInsert
+		env["PYTHONPATH"] = filepath.Join(root, "harness", "refpatch", "perturb")
+	}
+	return env, nil
 }
 
 // session is what every run of one hsrun invocation shares.
@@ -61,6 +83,7 @@ type session struct {
 	store    replay.Store
 	upstream replay.Upstream
 	order    replay.ReplyOrder
+	perturb  map[string]string
 	dumpCfg  *dump.Config
 	suite    *invariants.Suite
 	schema   string
@@ -133,6 +156,9 @@ func newSession(f runFlags) (*session, error) {
 		return nil, err
 	}
 	s.order.Window, s.order.Gap = 200*time.Millisecond, 50*time.Millisecond
+	if s.perturb, err = f.perturbation(tl.Root); err != nil {
+		return nil, err
+	}
 	if s.dumpCfg, err = dump.LoadConfig(filepath.Join(tl.Root, "harness", "dump", "tables.yaml")); err != nil {
 		return nil, err
 	}
@@ -209,7 +235,7 @@ func (s *session) close() {
 
 // execute runs one scenario into dir in mode and writes dir/run.json.
 func (s *session) execute(ctx context.Context, sc *scenario.Scenario, dir string, mode replay.Mode) *scenario.RunFile {
-	rf := &scenario.RunFile{Profile: s.flags.profile, Server: s.flags.server, Mode: string(mode)}
+	rf := &scenario.RunFile{Profile: s.flags.profile, Server: s.flags.server, Mode: string(mode), Perturbation: s.perturb}
 	rf.Scenario, rf.Corpus = sc.Name, sc.Corpus
 	fmt.Printf("== %s (%s, %s)\n", dir, sc.Name, mode)
 	res, proxy, err := s.executeInner(ctx, sc, dir, mode)
@@ -332,7 +358,7 @@ func (p *pyServer) Start(ctx context.Context, overrides map[string]string) (stri
 	if err != nil {
 		return "", err
 	}
-	env = applyOverrides(env, overrides)
+	env = applyOverrides(applyOverrides(env, p.s.perturb), overrides)
 	p.starts++
 	name := fmt.Sprintf("python-%d", p.starts)
 	p.proxy.ServerStart()

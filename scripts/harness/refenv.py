@@ -2,6 +2,9 @@
 
   refenv.py manifest <dir>            sha256 manifest of <dir>/hindsight_api/** (no __pycache__)
   refenv.py doctor [--expected FILE]  JSON report of the reference env; exit 1 if a check fails
+  refenv.py refpatch apply [--without NN]... [--update-lock]
+                                      restore pristine files, apply harness/refpatch/NN-*.patch (D5, P0.21)
+  refenv.py refpatch revert           restore every changed hindsight_api file from tag v1.3.0
 
 Run with the reference interpreter (`.venv-ref/bin/python -I`): doctor inspects its own environment.
 """
@@ -19,6 +22,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 REF = ROOT / "harness" / "ref"
+PATCHES = ROOT / "harness" / "refpatch"
+LOCK = PATCHES / "applied.lock"
+STATE = "refpatch-applied.json"  # in the venv root, outside the hindsight_api manifest
+TAG = "v1.3.0"
 PG_VERSION_DIR = "18.7.0"
 
 
@@ -129,6 +136,163 @@ def libfaketime() -> dict:
     return {"path": str(path) if path else None, "version": version}
 
 
+def sha256(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def site_dir() -> Path:
+    import sysconfig  # noqa: PLC0415
+
+    return Path(sysconfig.get_paths()["purelib"])
+
+
+def patch_paths() -> list[Path]:
+    return sorted(PATCHES.glob("[0-9][0-9]-*.patch"))
+
+
+HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
+
+
+def parse_patch(text: str) -> list[tuple[str, list[tuple[int, list[str]]]]]:
+    """Unified diff → [(rel path, [(old start, body lines)])]; text before the first '--- ' is a comment."""
+    files: list[tuple[str, list]] = []
+    lines = text.splitlines(keepends=True)
+    i = 0
+    while i < len(lines):
+        if lines[i].startswith("--- ") and i + 1 < len(lines) and lines[i + 1].startswith("+++ b/"):
+            files.append((lines[i + 1][6:].rstrip("\n").split("\t")[0], []))
+            i += 2
+            continue
+        m = HUNK_RE.match(lines[i])
+        if m and files:
+            old_n = int(m.group(2) or 1)
+            new_n = int(m.group(4) or 1)
+            body: list[str] = []
+            i += 1
+            while (old_n > 0 or new_n > 0) and i < len(lines):
+                ln = lines[i]
+                if ln.startswith("\\"):
+                    i += 1
+                    continue
+                if ln == "\n":
+                    ln = " \n"
+                body.append(ln)
+                if ln[0] in " -":
+                    old_n -= 1
+                if ln[0] in " +":
+                    new_n -= 1
+                i += 1
+            files[-1][1].append((int(m.group(1)), body))
+            continue
+        i += 1
+    return files
+
+
+def apply_hunks(old: str, hunks: list[tuple[int, list[str]]], name: str) -> str:
+    """Strict apply: every context and removed line must match at its stated position (no fuzz, no offset)."""
+    src = old.splitlines(keepends=True)
+    out: list[str] = []
+    pos = 0
+    for start, body in hunks:
+        at = start - 1
+        out.extend(src[pos:at])
+        pos = at
+        for ln in body:
+            tag, text = ln[0], ln[1:]
+            if tag in " -":
+                if pos >= len(src) or src[pos] != text:
+                    raise SystemExit(f"{name}: hunk @{start} does not apply at line {pos + 1}")
+                pos += 1
+                if tag == " ":
+                    out.append(text)
+            elif tag == "+":
+                out.append(text)
+    out.extend(src[pos:])
+    return "".join(out)
+
+
+def read_lock() -> dict[str, str]:
+    if not LOCK.exists():
+        return {}
+    return parse_manifest(ln for ln in LOCK.read_text().splitlines() if not ln.startswith("#"))
+
+
+def pristine_bytes(rel: str, want: str) -> bytes:
+    p = subprocess.run(["git", "-C", str(ROOT / "reference"), "show", f"{TAG}:hindsight-api-slim/{rel}"],
+                       capture_output=True, check=True)
+    if sha256(p.stdout) != want:
+        raise SystemExit(f"{rel}: {TAG} content does not match harness/ref/hindsight_api.sha256")
+    return p.stdout
+
+
+def restore_pristine(site: Path) -> list[str]:
+    pristine = parse_manifest((REF / "hindsight_api.sha256").read_text().splitlines())
+    diff = manifest_diff(pristine, parse_manifest(manifest_lines(site)))
+    if diff["missing"] or diff["extra"]:
+        raise SystemExit(f"installed hindsight_api has missing/extra files, reinstall: {diff}")
+    for rel in diff["changed"]:
+        (site / rel).write_bytes(pristine_bytes(rel, pristine[rel]))
+    return diff["changed"]
+
+
+def refpatch(args: list[str]) -> int:
+    site = site_dir()
+    state = Path(sys.prefix) / STATE
+    if args == ["revert"]:
+        restored = restore_pristine(site)
+        state.unlink(missing_ok=True)
+        print(f"restored {len(restored)} file(s) from {TAG}: {' '.join(restored) or '-'}")
+        return 0
+    if not args or args[0] != "apply":
+        sys.stderr.write(__doc__)
+        return 2
+    without: set[str] = set()
+    update_lock = False
+    rest = args[1:]
+    while rest:
+        if rest[0] == "--update-lock":
+            update_lock, rest = True, rest[1:]
+        elif rest[0] == "--without" and len(rest) > 1:
+            without.add(rest[1]); rest = rest[2:]  # noqa: E702
+        else:
+            sys.stderr.write(__doc__)
+            return 2
+    known = {p.name[:2] for p in patch_paths()}
+    if without - known:
+        raise SystemExit(f"--without: no patch {sorted(without - known)} in {PATCHES}")
+    restore_pristine(site)
+    applied: list[str] = []
+    contents: dict[str, str] = {}
+    for p in patch_paths():
+        if p.name[:2] in without:
+            continue
+        for rel, hunks in parse_patch(p.read_text()):
+            cur = contents.get(rel)
+            if cur is None:
+                cur = (site / rel).read_text()
+            contents[rel] = apply_hunks(cur, hunks, f"{p.name}: {rel}")
+        applied.append(p.name)
+    for rel, text in contents.items():
+        (site / rel).write_text(text)
+    state.write_text(json.dumps({"applied": applied, "without": sorted(without)}, indent=2) + "\n")
+    lines = [f"{sha256(p.read_bytes())}  harness/refpatch/{p.name}" for p in patch_paths() if p.name in applied]
+    lines += [f"{sha256((site / rel).read_bytes())}  {rel}" for rel in sorted(contents)]
+    print(f"applied {len(applied)} patch(es): {' '.join(applied) or '-'}"
+          + (f" (without {' '.join(sorted(without))})" if without else ""))
+    if without:
+        print("not the standard reference: doctor.sh fails until apply-refpatches.sh runs without --without")
+        return 0
+    want = parse_manifest(lines)
+    if update_lock:
+        LOCK.write_text("# sha256 of the refpatch files and of the patched hindsight_api files; written by\n"
+                        "# scripts/harness/apply-refpatches.sh --update-lock, checked by it and by doctor.sh (G0.3).\n"
+                        + "".join(ln + "\n" for ln in lines))
+        print(f"wrote {LOCK.relative_to(ROOT)}")
+    elif want != read_lock():
+        raise SystemExit(f"patched files differ from {LOCK.relative_to(ROOT)}: rerun with --update-lock after review")
+    return 0
+
+
 def doctor(expected_path: Path) -> int:
     exp = json.loads(expected_path.read_text())
     checks: dict[str, bool] = {}
@@ -144,7 +308,24 @@ def doctor(expected_path: Path) -> int:
     pkg_dir = Path(hindsight_api.__file__).parent
     site = pkg_dir.parent
     lock = parse_manifest((REF / "hindsight_api.sha256").read_text().splitlines())
+    applied_lock = read_lock()
+    lock.update({k: v for k, v in applied_lock.items() if k.startswith("hindsight_api/")})
     files_diff = manifest_diff(lock, parse_manifest(manifest_lines(site)))
+    locked_patches = {k.rsplit("/", 1)[1]: v for k, v in applied_lock.items() if k.startswith("harness/refpatch/")}
+    state_file = Path(sys.prefix) / STATE
+    state = json.loads(state_file.read_text()) if state_file.exists() else None
+    want_patches = exp.get("refpatches", [])
+    report["refpatches"] = {
+        "expected": want_patches,
+        "lock": sorted(locked_patches),
+        "files": [p.name for p in patch_paths()],
+        "state": state,
+    }
+    checks["refpatches"] = (
+        sorted(locked_patches) == sorted(want_patches) == [p.name for p in patch_paths()]
+        and all(sha256((PATCHES / n).read_bytes()) == h for n, h in locked_patches.items())
+        and state is not None and state["applied"] == want_patches and not state["without"]
+    )
     report["hindsight_api"] = {
         "version": hindsight_api.__version__,
         "dist_version": dist.version,
@@ -217,6 +398,8 @@ def main() -> int:
     if len(args) == 2 and args[0] == "manifest":
         sys.stdout.write("".join(line + "\n" for line in manifest_lines(Path(args[1]))))
         return 0
+    if args and args[0] == "refpatch":
+        return refpatch(args[1:])
     if args and args[0] == "doctor":
         expected = Path(args[2]) if len(args) == 3 and args[1] == "--expected" else REF / "doctor.expected.json"
         return doctor(expected)

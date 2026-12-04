@@ -1,0 +1,6 @@
+# sha256 of the refpatch files and of the patched hindsight_api files; written by
+# scripts/harness/apply-refpatches.sh --update-lock, checked by it and by doctor.sh (G0.3).
+3de732f3bc3270f421c5a67e8d7d9b9cd0bb1bba8226ee55c85084d38843be20  harness/refpatch/01-rp3-temporal-neighbour-ties.patch
+3bb79307069113e7dca6808a68e280369c50f7c9eadc0738f8aa47d60c958593  harness/refpatch/02-rp3-consolidation-candidate-ties.patch
+31be9fa11a05579ecc91b1f81711797e6e08d1c17bc218854d30133057a4412b  hindsight_api/engine/db/ops_postgresql.py
+51c8d6fd41d28004ae9ccc2355b18f624fd8537393e470695701751d5fbe2967  hindsight_api/engine/memories/pg/reads.py

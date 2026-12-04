@@ -25,6 +25,8 @@ type RunFile struct {
 	Misses  int           `json:"misses"`
 	Proxy   *replay.Stats `json:"proxy,omitempty"`
 	Error   string        `json:"error,omitempty"`
+	// Perturbation is the server env a refpatch proof run added (P0.21); empty otherwise.
+	Perturbation map[string]string `json:"perturbation,omitempty"`
 }
 
 // LoadRun reads dir/run.json.

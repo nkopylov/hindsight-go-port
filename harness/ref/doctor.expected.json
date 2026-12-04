@@ -5,6 +5,7 @@
   "postgres": "18.7",
   "vector": "0.8.7",
   "freeze_exceptions": [],
+  "refpatches": ["01-rp3-temporal-neighbour-ties.patch", "02-rp3-consolidation-candidate-ties.patch"],
   "toolchains_min": {
     "go": "1.25",
     "uv": "0.5",

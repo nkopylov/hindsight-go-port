@@ -21,5 +21,3 @@ steps:
       body: {query: "What was repaired at the reed beds below the weir?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
   - dump:
   - invariants:
-      expect_violations:
-        links_semantic_self_once: H-20

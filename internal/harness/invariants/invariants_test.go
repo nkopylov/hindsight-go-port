@@ -274,6 +274,11 @@ func negatives() []negCase {
 			`DELETE FROM memory_links WHERE from_unit_id = '{U2}' AND to_unit_id = '{U2}'`},
 		{"links_semantic_self_once", "observation with self-link", "public",
 			`INSERT INTO memory_links (from_unit_id, to_unit_id, link_type, weight, bank_id) VALUES ('{U3}', '{U3}', 'semantic', 1.0, 'b1')`},
+		{"links_semantic_self_once", "two self-links", "public",
+			`INSERT INTO entities (id, bank_id, canonical_name) VALUES ('{X}', 'b1', 'Self');
+			 INSERT INTO memory_links (from_unit_id, to_unit_id, link_type, entity_id, weight, bank_id) VALUES ('{U1}', '{U1}', 'semantic', '{X}', 1.0, 'b1')`},
+		{"links_semantic_self_once", "no self-link, 19 identical embeddings", "public",
+			dupUnits(19) + `DELETE FROM memory_links WHERE from_unit_id = '{U1}' AND to_unit_id = '{U1}'`},
 		{"obs_sources_exist", "missing source", "public",
 			`UPDATE memory_units SET source_memory_ids = source_memory_ids || '{X}'::uuid, proof_count = 3 WHERE id = '{U3}'`},
 		{"obs_proof_count", "proof_count off", "public",
@@ -441,6 +446,51 @@ func TestNegative(t *testing.T) {
 			}
 			if n != 1 {
 				t.Fatalf("rows = %d, want 1: %v", n, sample)
+			}
+		})
+	}
+}
+
+// dupUnits adds n world units of bank b1 with U1's embedding, each with its own self-link.
+func dupUnits(n int) string {
+	return fmt.Sprintf(`INSERT INTO memory_units (id, bank_id, text, fact_type, embedding)
+		 SELECT gen_random_uuid(), 'b1', 'dup ' || g, 'world', %s FROM generate_series(1, %d) g;
+		 INSERT INTO memory_links (from_unit_id, to_unit_id, link_type, weight, bank_id)
+		 SELECT id, id, 'semantic', 1.0, 'b1' FROM memory_units WHERE text LIKE 'dup %%';
+		 `, emb, n)
+}
+
+// TestSelfLinkExemptions: the two H-20 cases where the 1.3.0 reference writes no self-link.
+func TestSelfLinkExemptions(t *testing.T) {
+	s := suite(t)
+	var sql string
+	for _, inv := range s.Invariants {
+		if inv.Name == "links_semantic_self_once" {
+			sql = inv.SQL
+		}
+	}
+	conn, _ := newDB(t, true)
+	ctx := context.Background()
+	p := func(n int) string { return id("public", n) }
+	for name, mut := range map[string]string{
+		"delta-written chunk": `UPDATE chunks SET created_at = created_at + interval '1 hour' WHERE chunk_id = 'b1_d1_1';
+			 DELETE FROM memory_links WHERE from_unit_id = '` + p(2) + `' AND to_unit_id = '` + p(2) + `'`,
+		"20 identical embeddings": dupUnits(20) + `DELETE FROM memory_links WHERE from_unit_id = '` + p(1) + `' AND to_unit_id = '` + p(1) + `'`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			tx, err := conn.Begin(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer func() { _ = tx.Rollback(ctx) }()
+			if err := Configure(ctx, tx, "public", runOpts); err != nil {
+				t.Fatal(err)
+			}
+			if _, err := tx.Exec(ctx, mut); err != nil {
+				t.Fatal("mutation:", err)
+			}
+			if n, sample, err := Eval(ctx, tx, sql, 5); err != nil || n != 0 {
+				t.Fatalf("rows = %d, err = %v, want 0: %v", n, err, sample)
 			}
 		})
 	}

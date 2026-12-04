@@ -41,8 +41,10 @@ uvpip -r harness/ref/requirements-prod.txt
 uvpip --only-binary hindsight-api-slim "hindsight-api-slim==$API_VERSION"
 
 site=$("$py" -I -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
-"$py" -I scripts/harness/refenv.py manifest "$site" > "$scratch/installed.sha256"
 lock=harness/ref/hindsight_api.sha256
+# The pristine wheel is checked first; reference patches (D5) are applied again in step 2b.
+[ -f "$lock" ] && "$py" -I scripts/harness/refenv.py refpatch revert
+"$py" -I scripts/harness/refenv.py manifest "$site" > "$scratch/installed.sha256"
 if [ "$update_lock" = 1 ] || [ ! -f "$lock" ]; then
 	cp "$scratch/installed.sha256" "$lock"
 	log "wrote $lock ($(wc -l < "$lock" | tr -d ' ') files)"
@@ -63,6 +65,10 @@ if diff "$scratch/tag-v1.3.0.sha256" "$scratch/installed.sha256" > "$scratch/arc
 else
 	log "wheel differs from v1.3.0 tag; see $scratch/archive-diff.txt"
 fi
+
+# 2b. Reference patches (D5, P0.21) on the installed copy only; must equal harness/refpatch/applied.lock.
+log "reference patches"
+scripts/harness/apply-refpatches.sh
 
 # 3. Postgres 18.7 + pgvector 0.8.7: let pg0 unpack its bundle once, the harness runs bin/postgres itself.
 pgbin=$HOME/.pg0/installation/18.7.0/bin

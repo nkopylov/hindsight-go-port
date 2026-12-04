@@ -62,9 +62,9 @@ restarts) hsrun waits until the proxy, the queue and all table row counts are qu
 
 `invariants: {expect_violations: {<invariant>: <deviation id>}}` accepts rows of one invariant in one
 scenario: the step fails if that invariant returns no rows (stale entry) or any other gate invariant fails,
-and lint requires the id to be a row of `docs/deviations.md`. Only S19, S21a, S21g and S21h use it, for
-`links_semantic_self_once` (H-20: delta re-retains and > 20 identical embeddings leave units without a
-semantic self-link in the reference).
+and lint requires the id to be a row of `docs/deviations.md`. No scenario uses it now: the units that S19,
+S21a, S21g and S21h leave without a semantic self-link (delta re-retains, > 20 identical embeddings) are
+part of the rule `links_semantic_self_once` encodes (H-20).
 
 ## Hermes path
 

@@ -1,0 +1,16 @@
+RP-3 (docs/deviations.md, Reference patches): consolidation candidates that share created_at (one retain
+transaction, or a frozen clock) are taken in a content order stable across runs instead of heap order:
+(created_at, event_date, text COLLATE "C", chunk_id COLLATE "C"); 14 §5.
+Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, never to reference/.
+
+--- a/hindsight_api/engine/memories/pg/reads.py
++++ b/hindsight_api/engine/memories/pg/reads.py
+@@ -399,7 +399,7 @@
+         SELECT {_MEMORY_COLUMNS}
+         FROM {fq_table("memory_units")}
+         WHERE {" AND ".join(where)}
+-        ORDER BY created_at ASC
++        ORDER BY created_at ASC, event_date, text COLLATE "C", chunk_id COLLATE "C"
+         LIMIT ${len(params)}
+         """,
+         *params,

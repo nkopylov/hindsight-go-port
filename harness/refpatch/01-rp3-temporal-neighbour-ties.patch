@@ -1,0 +1,57 @@
+RP-3 (docs/deviations.md, Reference patches): temporal-neighbour ties broken by a content key that is
+stable across runs: (event_date, text COLLATE "C", chunk_id COLLATE "C"); 04 §8.2, §10 #5.
+Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, never to reference/.
+
+--- a/hindsight_api/engine/db/ops_postgresql.py
++++ b/hindsight_api/engine/db/ops_postgresql.py
+@@ -1004,6 +1004,7 @@
+                     WHERE input.unit_id ~ '^[0-9a-f]{{8}}-[0-9a-f]{{4}}-[0-9a-f]{{4}}-[0-9a-f]{{4}}-[0-9a-f]{{12}}$'
+                 )
+             )
++            ORDER BY event_date, text COLLATE "C", chunk_id COLLATE "C"
+             """,
+             unit_ids,
+         )
+@@ -1030,33 +1031,37 @@
+                     SELECT src.unit_id::text AS from_id, combined.*,
+                            ROW_NUMBER() OVER (
+                                PARTITION BY src.unit_id
+-                               ORDER BY combined.time_diff_hours
++                               ORDER BY combined.time_diff_hours, combined.event_date,
++                                        combined.tie_text, combined.tie_chunk
+                            ) AS rn
+                     FROM unnest($1::uuid[], $2::timestamptz[], $3::text[])
+                          AS src(unit_id, event_date, fact_type)
+                     CROSS JOIN LATERAL (
+                         (SELECT mu.id, mu.event_date,
+-                                ABS(EXTRACT(EPOCH FROM mu.event_date - src.event_date)) / 3600.0 AS time_diff_hours
++                                ABS(EXTRACT(EPOCH FROM mu.event_date - src.event_date)) / 3600.0 AS time_diff_hours,
++                                mu.text COLLATE "C" AS tie_text, mu.chunk_id COLLATE "C" AS tie_chunk
+                          FROM {mu_table} mu
+                          WHERE mu.bank_id = $4
+                            AND mu.fact_type = src.fact_type
+                            AND mu.event_date <= src.event_date
+                            AND mu.id != src.unit_id
+-                         ORDER BY mu.event_date DESC
++                         ORDER BY mu.event_date DESC, mu.text COLLATE "C", mu.chunk_id COLLATE "C"
+                          LIMIT $5)
+                         UNION ALL
+                         (SELECT mu.id, mu.event_date,
+-                                ABS(EXTRACT(EPOCH FROM mu.event_date - src.event_date)) / 3600.0 AS time_diff_hours
++                                ABS(EXTRACT(EPOCH FROM mu.event_date - src.event_date)) / 3600.0 AS time_diff_hours,
++                                mu.text COLLATE "C" AS tie_text, mu.chunk_id COLLATE "C" AS tie_chunk
+                          FROM {mu_table} mu
+                          WHERE mu.bank_id = $4
+                            AND mu.fact_type = src.fact_type
+                            AND mu.event_date > src.event_date
+                            AND mu.id != src.unit_id
+-                         ORDER BY mu.event_date ASC
++                         ORDER BY mu.event_date ASC, mu.text COLLATE "C", mu.chunk_id COLLATE "C"
+                          LIMIT $5)
+                     ) combined
+                 ) ranked
+                 WHERE rn <= $5
++                ORDER BY from_id, rn
+                 """,
+                 lateral_unit_ids[start:end],
+                 lateral_event_dates[start:end],
