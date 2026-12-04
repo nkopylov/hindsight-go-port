@@ -1,0 +1,24 @@
+# Smoke: bank lifecycle without memories. No chat; embeddings only at server start.
+name: S00-bank
+corpus: smoke
+steps:
+  - name: create-bank
+    http:
+      method: PUT
+      path: /v1/default/banks/smoke-s00
+      body: {mission: "Keep track of the smoke-test household."}
+  - name: config
+    http: {method: GET, path: /v1/default/banks/smoke-s00/config}
+  - name: update-config
+    http:
+      method: PATCH
+      path: /v1/default/banks/smoke-s00/config
+      body: {updates: {reflect_mission: "Answer questions about the smoke-test household.", disposition_empathy: 4}}
+  - name: config-after
+    http: {method: GET, path: /v1/default/banks/smoke-s00/config}
+  - name: list-banks
+    http: {method: GET, path: /v1/default/banks}
+  - name: stats
+    http: {method: GET, path: /v1/default/banks/smoke-s00/stats}
+  - dump:
+  - invariants:

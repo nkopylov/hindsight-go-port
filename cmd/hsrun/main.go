@@ -1,5 +1,6 @@
 // Command hsrun drives the harness: Postgres and the server under test on the harness clock
-// (research note 14 §7, §11, §12). This is the core from plan P0.3: doctor and check-clock.
+// (research note 14 §7, §11, §12): doctor and check-clock (P0.3), invariants (P0.9), scenario runs
+// run/repeat/compare (P0.8).
 package main
 
 import (
@@ -26,6 +27,12 @@ func main() {
 		err = checkClock(os.Args[2:])
 	case "invariants":
 		err = invariantsCmd(os.Args[2:])
+	case "run":
+		err = runCmd(os.Args[2:])
+	case "repeat":
+		err = repeatCmd(os.Args[2:])
+	case "compare":
+		err = compareCmd(os.Args[2:])
 	default:
 		usage()
 	}
@@ -36,7 +43,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: hsrun doctor | check-clock | invariants [flags]")
+	fmt.Fprintln(os.Stderr, "usage: hsrun doctor | check-clock | invariants | run | repeat | compare [flags]")
 	os.Exit(2)
 }
 

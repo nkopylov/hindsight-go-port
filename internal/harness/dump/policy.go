@@ -76,6 +76,7 @@ type Config struct {
 	Version            int               `yaml:"version"`
 	VolatileJSONKeys   []Reasoned        `yaml:"volatile_json_keys"`
 	ErrorClassJSONKeys []Reasoned        `yaml:"error_class_json_keys"`
+	UnorderedJSONLists []Reasoned        `yaml:"unordered_json_lists"` // "parent.child": a list of ids ordered by random id value, compared as a set
 	Tables             map[string]*Table `yaml:"tables"`
 	Responses          []ResponseRule    `yaml:"responses"`
 }
@@ -121,6 +122,11 @@ func (c *Config) Validate() error {
 	for _, e := range c.ErrorClassJSONKeys {
 		if e.Key == "" || blank(e.Reason) {
 			bad("error_class_json_keys %q: key and reason required", e.Key)
+		}
+	}
+	for _, e := range c.UnorderedJSONLists {
+		if p, child, ok := strings.Cut(e.Key, "."); !ok || p == "" || child == "" || strings.Contains(child, ".") || blank(e.Reason) {
+			bad("unordered_json_lists %q: key \"parent.child\" and reason required", e.Key)
 		}
 	}
 	for _, rr := range c.Responses {
@@ -209,6 +215,27 @@ func (c *Config) volatileKey(k string) bool {
 		}
 	}
 	return false
+}
+
+// sortUnordered sorts, for every "parent.child" entry of unordered_json_lists, the rendered list
+// v[child] (v the value under parent: an object, or a list of objects) so it compares as a multiset.
+func (c *Config) sortUnordered(parent string, v any) {
+	objs, _ := v.([]any)
+	if m, ok := v.(map[string]any); ok {
+		objs = []any{m}
+	}
+	for _, e := range c.UnorderedJSONLists {
+		p, child, _ := strings.Cut(e.Key, ".")
+		if p != parent {
+			continue
+		}
+		for _, o := range objs {
+			m, _ := o.(map[string]any)
+			if list, ok := m[child].([]any); ok {
+				slices.SortStableFunc(list, func(a, b any) int { return strings.Compare(fmt.Sprint(a), fmt.Sprint(b)) })
+			}
+		}
+	}
 }
 
 func (c *Config) errorClassKey(k string) bool {

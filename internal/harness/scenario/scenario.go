@@ -1,0 +1,396 @@
+// Package scenario runs YAML scenarios against the server under test on the harness clock, waits for
+// quiescence between steps and compares two runs (research note 14 §7.7, §11, §12; plan P0.8).
+package scenario
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"gopkg.in/yaml.v3"
+
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
+)
+
+// DefaultT0 is the clock-file value a scenario starts at unless it names its own.
+const DefaultT0 = "2026-03-01 09:00:00"
+
+// Step kinds.
+const (
+	KindHTTP                  = "http"
+	KindAdvanceClock          = "advance_clock"
+	KindAdvanceClockPastRetry = "advance_clock_past_retry"
+	KindWaitQuiescent         = "wait_quiescent"
+	KindRestartServer         = "restart_server"
+	KindAnalyze               = "analyze"
+	KindDump                  = "dump"
+	KindInvariants            = "invariants"
+)
+
+var kinds = []string{KindHTTP, KindAdvanceClock, KindAdvanceClockPastRetry, KindWaitQuiescent,
+	KindRestartServer, KindAnalyze, KindDump, KindInvariants}
+
+// Scenario is one corpus/**/*.yaml file.
+type Scenario struct {
+	Name        string    `yaml:"name"`
+	Corpus      string    `yaml:"corpus"` // fixture corpus under the recordings root
+	Description string    `yaml:"description"`
+	T0          time.Time `yaml:"-"`
+	Steps       []*Step   `yaml:"steps"`
+}
+
+// Step is one scenario step; exactly one kind field is set.
+type Step struct {
+	Name    string // directory name under steps/: "NN-<name or kind>"
+	Kind    string
+	Quiesce *bool // nil: wait for quiescence after mutating http steps and clock advances
+
+	HTTP    *HTTPStep
+	Advance *AdvanceStep
+	Restart *RestartStep
+}
+
+// HTTPStep sends one request to the server under test.
+type HTTPStep struct {
+	Method  string            `yaml:"method"`
+	Path    string            `yaml:"path"`
+	Body    *yaml.Node        `yaml:"-"`       // JSON in YAML; key order and number literals are kept
+	Expect  int               `yaml:"expect"`  // 0: any 2xx
+	Capture map[string]string `yaml:"capture"` // variable -> dotted path in the response body
+}
+
+// AdvanceStep moves the clock file forward by By or to To.
+type AdvanceStep struct {
+	By string `yaml:"by"` // Go duration, or "<n>d"
+	To string `yaml:"to"` // clock-file format
+}
+
+// RestartServer stops the server and starts it again; Env overrides profile values for this start only.
+type RestartStep struct {
+	Env map[string]string `yaml:"env"`
+}
+
+// Mutating reports whether hsrun waits for quiescence after the step unless told otherwise (07 §3.2,
+// §3.7: a recall racing a background retain, or two appends folding or not, depend on the 50 ms poll).
+func (s *Step) Mutating() bool {
+	switch s.Kind {
+	case KindHTTP:
+		switch s.HTTP.Method {
+		case "POST", "PUT", "PATCH", "DELETE":
+			return true
+		}
+		return false
+	case KindAdvanceClock, KindAdvanceClockPastRetry, KindRestartServer:
+		return true
+	}
+	return false
+}
+
+// WantsQuiescence applies the step's quiesce override to Mutating.
+func (s *Step) WantsQuiescence() bool {
+	if s.Quiesce != nil {
+		return *s.Quiesce
+	}
+	return s.Mutating()
+}
+
+// Load reads and validates a scenario file.
+func Load(path string) (*Scenario, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	sc, err := Parse(data)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	if sc.Name == "" {
+		sc.Name = strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
+	}
+	return sc, nil
+}
+
+var nameRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
+
+// Parse decodes and validates scenario YAML.
+func Parse(data []byte) (*Scenario, error) {
+	var raw struct {
+		Name        string      `yaml:"name"`
+		Corpus      string      `yaml:"corpus"`
+		Description string      `yaml:"description"`
+		T0          string      `yaml:"t0"`
+		Steps       []yaml.Node `yaml:"steps"`
+	}
+	dec := yaml.NewDecoder(bytes.NewReader(data))
+	dec.KnownFields(true)
+	if err := dec.Decode(&raw); err != nil {
+		return nil, err
+	}
+	sc := &Scenario{Name: raw.Name, Corpus: raw.Corpus, Description: raw.Description}
+	if sc.Name != "" && !nameRe.MatchString(sc.Name) {
+		return nil, fmt.Errorf("name %q: want %s", sc.Name, nameRe)
+	}
+	t0 := raw.T0
+	if t0 == "" {
+		t0 = DefaultT0
+	}
+	var err error
+	if sc.T0, err = clock.Parse(t0); err != nil {
+		return nil, fmt.Errorf("t0: %w", err)
+	}
+	if len(raw.Steps) == 0 {
+		return nil, errors.New("no steps")
+	}
+	for i := range raw.Steps {
+		st, err := parseStep(&raw.Steps[i])
+		if err != nil {
+			return nil, fmt.Errorf("step %d: %w", i+1, err)
+		}
+		label := st.Kind
+		if st.Name != "" {
+			label = st.Name
+		}
+		st.Name = fmt.Sprintf("%02d-%s", i+1, label)
+		sc.Steps = append(sc.Steps, st)
+	}
+	return sc, nil
+}
+
+func parseStep(n *yaml.Node) (*Step, error) {
+	if n.Kind != yaml.MappingNode {
+		return nil, fmt.Errorf("line %d: want a mapping", n.Line)
+	}
+	st := &Step{}
+	for i := 0; i+1 < len(n.Content); i += 2 {
+		k, v := n.Content[i].Value, n.Content[i+1]
+		switch k {
+		case "name":
+			if err := v.Decode(&st.Name); err != nil {
+				return nil, err
+			}
+			if !nameRe.MatchString(st.Name) {
+				return nil, fmt.Errorf("name %q: want %s", st.Name, nameRe)
+			}
+		case "quiesce":
+			var q bool
+			if err := v.Decode(&q); err != nil {
+				return nil, fmt.Errorf("quiesce: %w", err)
+			}
+			st.Quiesce = &q
+		default:
+			if !slices.Contains(kinds, k) {
+				return nil, fmt.Errorf("line %d: unknown key %q (kinds: %s)", n.Content[i].Line, k, strings.Join(kinds, ", "))
+			}
+			if st.Kind != "" {
+				return nil, fmt.Errorf("line %d: both %s and %s", n.Content[i].Line, st.Kind, k)
+			}
+			st.Kind = k
+			if err := st.decodeKind(v); err != nil {
+				return nil, fmt.Errorf("%s: %w", k, err)
+			}
+		}
+	}
+	if st.Kind == "" {
+		return nil, fmt.Errorf("line %d: no step kind (one of %s)", n.Line, strings.Join(kinds, ", "))
+	}
+	return st, nil
+}
+
+// strictDecode decodes v into out after checking that a mapping has only the allowed keys.
+func strictDecode(v *yaml.Node, out any, allowed ...string) error {
+	if v.Kind == 0 || v.Tag == "!!null" {
+		return nil
+	}
+	if v.Kind != yaml.MappingNode {
+		return fmt.Errorf("line %d: want a mapping", v.Line)
+	}
+	for i := 0; i < len(v.Content); i += 2 {
+		if !slices.Contains(allowed, v.Content[i].Value) {
+			return fmt.Errorf("line %d: unknown key %q (allowed: %s)", v.Content[i].Line, v.Content[i].Value, strings.Join(allowed, ", "))
+		}
+	}
+	return v.Decode(out)
+}
+
+func (s *Step) decodeKind(v *yaml.Node) error {
+	switch s.Kind {
+	case KindHTTP:
+		s.HTTP = &HTTPStep{}
+		if err := strictDecode(v, s.HTTP, "method", "path", "body", "expect", "capture"); err != nil {
+			return err
+		}
+		s.HTTP.Body = nil
+		for i := 0; i+1 < len(v.Content); i += 2 {
+			if v.Content[i].Value == "body" {
+				s.HTTP.Body = v.Content[i+1]
+			}
+		}
+		s.HTTP.Method = strings.ToUpper(s.HTTP.Method)
+		switch s.HTTP.Method {
+		case "GET", "POST", "PUT", "PATCH", "DELETE":
+		default:
+			return fmt.Errorf("method %q", s.HTTP.Method)
+		}
+		if !strings.HasPrefix(s.HTTP.Path, "/") {
+			return fmt.Errorf("path %q must start with /", s.HTTP.Path)
+		}
+		if s.HTTP.Body != nil {
+			if _, err := nodeJSON(s.HTTP.Body, nil); err != nil {
+				return fmt.Errorf("body: %w", err)
+			}
+		}
+		for name := range s.HTTP.Capture {
+			if !varRe.MatchString(name) {
+				return fmt.Errorf("capture %q: want %s", name, varRe)
+			}
+		}
+	case KindAdvanceClock:
+		s.Advance = &AdvanceStep{}
+		if err := strictDecode(v, s.Advance, "by", "to"); err != nil {
+			return err
+		}
+		if (s.Advance.By == "") == (s.Advance.To == "") {
+			return errors.New("want exactly one of by, to")
+		}
+		if s.Advance.By != "" {
+			if _, err := ParseDuration(s.Advance.By); err != nil {
+				return err
+			}
+		} else if _, err := clock.Parse(s.Advance.To); err != nil {
+			return err
+		}
+	case KindRestartServer:
+		s.Restart = &RestartStep{}
+		return strictDecode(v, s.Restart, "env")
+	default:
+		var empty struct{}
+		return strictDecode(v, &empty)
+	}
+	return nil
+}
+
+// ParseDuration accepts Go durations and a whole number of days ("1d").
+func ParseDuration(s string) (time.Duration, error) {
+	if d, ok := strings.CutSuffix(s, "d"); ok {
+		n, err := strconv.Atoi(d)
+		if err != nil {
+			return 0, fmt.Errorf("duration %q: %w", s, err)
+		}
+		return time.Duration(n) * 24 * time.Hour, nil
+	}
+	d, err := time.ParseDuration(s)
+	if err != nil {
+		return 0, err
+	}
+	if d <= 0 {
+		return 0, fmt.Errorf("duration %q: must be positive", s)
+	}
+	return d, nil
+}
+
+var (
+	varRe = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+	refRe = regexp.MustCompile(`\$\{([A-Za-z_][A-Za-z0-9_]*)\}`)
+)
+
+// Expand replaces ${name} with vars[name]; an unknown name is an error. vars == nil only validates syntax.
+func Expand(s string, vars map[string]string) (string, error) {
+	if vars == nil {
+		return s, nil
+	}
+	var missing []string
+	out := refRe.ReplaceAllStringFunc(s, func(m string) string {
+		name := refRe.FindStringSubmatch(m)[1]
+		v, ok := vars[name]
+		if !ok {
+			missing = append(missing, name)
+		}
+		return v
+	})
+	if len(missing) > 0 {
+		return "", fmt.Errorf("undefined variable(s) %s", strings.Join(missing, ", "))
+	}
+	return out, nil
+}
+
+// nodeJSON renders a YAML node as JSON, keeping mapping key order and number literals, with ${var}
+// expanded in string scalars.
+func nodeJSON(n *yaml.Node, vars map[string]string) ([]byte, error) {
+	var b bytes.Buffer
+	if err := writeNode(&b, n, vars); err != nil {
+		return nil, err
+	}
+	return b.Bytes(), nil
+}
+
+func writeNode(b *bytes.Buffer, n *yaml.Node, vars map[string]string) error {
+	switch n.Kind {
+	case yaml.DocumentNode:
+		return writeNode(b, n.Content[0], vars)
+	case yaml.AliasNode:
+		return writeNode(b, n.Alias, vars)
+	case yaml.MappingNode:
+		b.WriteByte('{')
+		for i := 0; i+1 < len(n.Content); i += 2 {
+			if i > 0 {
+				b.WriteByte(',')
+			}
+			k, err := Expand(n.Content[i].Value, vars)
+			if err != nil {
+				return err
+			}
+			kb, _ := json.Marshal(k)
+			b.Write(kb)
+			b.WriteByte(':')
+			if err := writeNode(b, n.Content[i+1], vars); err != nil {
+				return err
+			}
+		}
+		b.WriteByte('}')
+	case yaml.SequenceNode:
+		b.WriteByte('[')
+		for i, c := range n.Content {
+			if i > 0 {
+				b.WriteByte(',')
+			}
+			if err := writeNode(b, c, vars); err != nil {
+				return err
+			}
+		}
+		b.WriteByte(']')
+	case yaml.ScalarNode:
+		switch n.ShortTag() {
+		case "!!null":
+			b.WriteString("null")
+		case "!!bool":
+			var v bool
+			if err := n.Decode(&v); err != nil {
+				return err
+			}
+			b.WriteString(strconv.FormatBool(v))
+		case "!!int", "!!float":
+			if !json.Valid([]byte(n.Value)) {
+				return fmt.Errorf("line %d: number %q is not a JSON number; quote it", n.Line, n.Value)
+			}
+			b.WriteString(n.Value)
+		default:
+			s, err := Expand(n.Value, vars)
+			if err != nil {
+				return fmt.Errorf("line %d: %w", n.Line, err)
+			}
+			sb, _ := json.Marshal(s)
+			b.Write(sb)
+		}
+	default:
+		return fmt.Errorf("line %d: unsupported YAML node", n.Line)
+	}
+	return nil
+}

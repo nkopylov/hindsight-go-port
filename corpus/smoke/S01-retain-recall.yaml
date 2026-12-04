@@ -1,0 +1,54 @@
+# Smoke: retain (sync and async) and recall under MockLLM, with a webhook and a server restart.
+# restart_server runs before any memory exists, so the startup probes of a second start are part
+# of the recording (P0.8).
+name: S01-retain-recall
+corpus: smoke
+steps:
+  - name: create-bank
+    http:
+      method: PUT
+      path: /v1/default/banks/smoke-s01
+      body: {mission: "Remember facts about the smoke-test household."}
+  - name: webhook
+    http:
+      method: POST
+      path: /v1/default/banks/smoke-s01/webhooks
+      body: {url: "${webhook_url}", event_types: [retain.completed, consolidation.completed]}
+      expect: 201
+  - restart_server:
+  - name: retain-sync
+    http:
+      method: POST
+      path: /v1/default/banks/smoke-s01/memories
+      body:
+        items:
+          - content: "Alice moved to Berlin in March 2025 and opened a small bakery near the Spree."
+            timestamp: "2026-02-27T10:00:00+00:00"
+            document_id: doc-alice
+        async: false
+  - advance_clock: {by: 1h}
+  - name: retain-async
+    http:
+      method: POST
+      path: /v1/default/banks/smoke-s01/memories
+      body:
+        items:
+          - content: "Bob, Alice's brother, visits her bakery every Sunday and buys rye bread."
+            timestamp: "2026-02-28T10:00:00+00:00"
+            document_id: doc-bob
+        async: true
+      capture: {op: operation_id}
+  - name: operation
+    http: {method: GET, path: "/v1/default/banks/smoke-s01/operations/${op}"}
+  - name: recall
+    http:
+      method: POST
+      path: /v1/default/banks/smoke-s01/memories/recall
+      body:
+        query: "Where does Alice work?"
+        types: [world, experience]
+        query_timestamp: "2026-03-01T10:00:00+00:00"
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/smoke-s01/operations}
+  - dump:
+  - invariants:

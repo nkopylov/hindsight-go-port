@@ -438,3 +438,27 @@ job's own prompt.
 
 Nightly: `scripts/harness/nightly-familyclaw.sh` (launchd `org.alpenware.hindsight-harness.nightly-familyclaw`,
 03:30 local) writes counters to `~/Library/Logs/hindsight-harness/`; first run 2026-12-04 green, `drift: []`.
+
+## P0.8 Scenarios, quiescence, run comparison
+
+`go run ./cmd/hsrun repeat --runs 3 --profile exact-mock --scenario corpus/smoke/S01-retain-recall.yaml --out runs/smoke`
+(macOS 26 arm64, 2026-12-04): exit 0, `report.json` `identical: true`, `misses: 0`, 3 of 3 pairs equal, ~36 s for
+three runs. Run 1 records embeddings through `hsreplay` from `harness/devstub` (chat is MockLLM; `--chat=deny`
+catches any chat request that leaks to the proxy), runs 2–3 replay them: 33 embedding requests per run, 2 of them
+startup probes (one per server start). S01 has a sync and an async retain, a recall, a webhook registered on the
+`hsrun` receiver, a `restart_server` and a one-hour `advance_clock`; S00-bank (config read/patch, list, stats)
+is equal over two runs too.
+
+Findings the notes did not have (each now handled in `harness/dump/tables.yaml`, row H-18):
+
+1. `result_metadata.document_events[].observations_{created,updated,removed}.ids` is `sorted(set(ids))` over random
+   observation UUIDs (`document_history.ObservationIdSample.of`), so two Python runs list the same observations in
+   a different order; with more than `MAX_IDS = 100` ids even the kept subset depends on the UUID values.
+2. Recall `results[].entities` (entity names of a fact) has no stable order: `pg/graph._entity_rows_for_units_sql`
+   has no `ORDER BY`. Seen in the first repeat: `["Alice","Berlin","March"]` vs `["Berlin","March","Alice"]`.
+3. A sync retain's `retain.completed` webhook names its operation as `uuid.hex` without dashes, an id with no
+   `async_operations` row (the async path sends the dashed child operation id). It is stored in the delivery
+   row's `task_payload.payload`; hsdump now labels bare 32-hex ids.
+4. Under the exact profile with `WORKER_MAX_SLOTS=1` each retain is followed by a consolidation and by one
+   `webhook_delivery` per subscribed event, all inside the step's quiescence wait; delivery order was stable
+   (retain.completed, then consolidation.completed).

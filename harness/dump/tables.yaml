@@ -16,6 +16,12 @@ volatile_json_keys:
 error_class_json_keys:
   - {key: "last_retry_error", reason: "same text as async_operations.error_message on retry; Python tracebacks are not reproducible (07 F9)"}
 
+unordered_json_lists:
+  - {key: observations_created.ids, reason: "document_history.ObservationIdSample.of: sorted(set(ids)) orders observation ids by random UUID value (found by the P0.8 smoke repeat)"}
+  - {key: observations_updated.ids, reason: "document_history.ObservationIdSample.of: sorted(set(ids)) orders observation ids by random UUID value"}
+  - {key: observations_removed.ids, reason: "document_history.ObservationIdSample.of: sorted(set(ids)) orders observation ids by random UUID value"}
+  - {key: results.entities, reason: "recall: pg/graph._entity_rows_for_units_sql has no ORDER BY, the join order over random entity UUIDs decides a fact's entity-name order (found by the P0.8 smoke repeat)"}
+
 tables:
   alembic_version: {policy: exact}
   async_operations:

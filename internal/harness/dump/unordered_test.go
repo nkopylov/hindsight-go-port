@@ -1,0 +1,64 @@
+package dump
+
+import (
+	"reflect"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestUnorderedJSONLists(t *testing.T) {
+	cfg, err := ParseConfig([]byte(`version: 1
+unordered_json_lists:
+  - {key: observations_created.ids, reason: random UUID order}
+  - {key: results.entities, reason: no ORDER BY}
+tables: {a: {policy: exact}}
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, b := "aaaaaaaa-0000-4000-8000-000000000000", "bbbbbbbb-0000-4000-8000-000000000000"
+	labels := map[string]string{a: "OBS2", b: "OBS1"}
+	norm := func(body string) map[string]any {
+		v, err := NormalizeResponse([]byte(body), labels, time.Time{}, cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return v.(map[string]any)
+	}
+	tmpl := `{"observations_created":{"count":2,"ids":["X","Y"]},"other":{"ids":["A","B"]},"results":[{"entities":["E1","E2"]}]}`
+	x := norm(strings.NewReplacer("X", a, "Y", b, "A", a, "B", b, "E1", "Berlin", "E2", "Alice").Replace(tmpl))
+	y := norm(strings.NewReplacer("X", b, "Y", a, "A", a, "B", b, "E1", "Alice", "E2", "Berlin").Replace(tmpl))
+	if !reflect.DeepEqual(x, y) {
+		t.Fatalf("unordered list order leaks: %v vs %v", x, y)
+	}
+	if got := x["observations_created"].(map[string]any)["ids"]; !reflect.DeepEqual(got, []any{"OBS1", "OBS2"}) {
+		t.Errorf("ids = %v", got)
+	}
+	if got := x["results"].([]any)[0].(map[string]any)["entities"]; !reflect.DeepEqual(got, []any{"Alice", "Berlin"}) {
+		t.Errorf("entities = %v", got)
+	}
+	if got := x["other"].(map[string]any)["ids"]; !reflect.DeepEqual(got, []any{"OBS2", "OBS1"}) {
+		t.Errorf("unlisted key reordered: %v", got)
+	}
+	if _, err := ParseConfig([]byte("version: 1\nunordered_json_lists: [{key: ids, reason: r}]\ntables: {a: {policy: exact}}\n")); err == nil {
+		t.Error("key without parent accepted")
+	}
+}
+
+func TestHexIDsLabelled(t *testing.T) {
+	cfg := &Config{Version: 1}
+	known := "0e9f892d-84c5-4b9e-8704-ef2a699c714a"
+	labels := map[string]string{known: "OP3"}
+	body := `{"a":"0e9f892d84c54b9e8704ef2a699c714a","b":"5dd53c3778fc44ae97c9e96753e3aa11","c":"mm-5dd53c3778fc44ae97c9e96753e3aa11",` +
+		`"d":"x5dd53c3778fc44ae97c9e96753e3aa11","e":"` + strings.Repeat("ab", 32) + `"}`
+	v, err := NormalizeResponse([]byte(body), labels, time.Time{}, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := v.(map[string]any)
+	want := map[string]any{"a": "OP3", "b": "U?1", "c": "U?2", "d": "x5dd53c3778fc44ae97c9e96753e3aa11", "e": strings.Repeat("ab", 32)}
+	if !reflect.DeepEqual(m, want) {
+		t.Errorf("got %v, want %v", m, want)
+	}
+}

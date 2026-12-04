@@ -17,6 +17,7 @@ import (
 var (
 	// idPattern is the live-id pattern of hsreplay (14 §7.3); documents' retain_/file_ prefixes stay as text.
 	idPattern        = regexp.MustCompile(`[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|\b(?:mm|kp|kf)-[0-9a-f]{32}\b`)
+	hexIDPattern     = regexp.MustCompile(`[0-9a-f]{32}`)
 	bankIndexPattern = regexp.MustCompile(`idx_mu_emb_(worl|expr|obsv)_([0-9a-f]{16})`)
 	isoTimePattern   = regexp.MustCompile(`^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?)(Z|[+-]\d{2}(?::?\d{2})?)?$`)
 	errorClassLine   = regexp.MustCompile(`^((?:[A-Za-z_][A-Za-z0-9_]*\.)*[A-Z][A-Za-z0-9_]*)(?::(?:\s|$)|$)`)
@@ -105,7 +106,34 @@ func (r *renderer) str(s string) string {
 		sub := bankIndexPattern.FindStringSubmatch(m)
 		return "idx_mu_emb_" + sub[1] + "_" + r.ids(bankUIDKey(sub[2]))
 	})
-	return idPattern.ReplaceAllStringFunc(s, func(m string) string { return r.ids(strings.ToLower(m)) })
+	s = idPattern.ReplaceAllStringFunc(s, func(m string) string { return r.ids(strings.ToLower(m)) })
+	return r.hexIDs(s)
+}
+
+// hexIDs labels bare uuid.hex ids (32 hex digits outside a longer word or an "x-" prefix, e.g. a
+// sync retain's operation_id in a webhook payload) under their dashed key.
+func (r *renderer) hexIDs(s string) string {
+	locs := hexIDPattern.FindAllStringIndex(s, -1)
+	if locs == nil {
+		return s
+	}
+	word := func(c byte) bool {
+		return c == '_' || c == '-' || c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'
+	}
+	var b strings.Builder
+	last := 0
+	for _, m := range locs {
+		i, j := m[0], m[1]
+		if i > 0 && word(s[i-1]) || j < len(s) && word(s[j]) {
+			continue
+		}
+		h := s[i:j]
+		b.WriteString(s[last:i])
+		b.WriteString(r.ids(h[:8] + "-" + h[8:12] + "-" + h[12:16] + "-" + h[16:20] + "-" + h[20:]))
+		last = j
+	}
+	b.WriteString(s[last:])
+	return b.String()
 }
 
 func bankUIDKey(hex16 string) string { return "bankuid:" + hex16 }
@@ -175,7 +203,9 @@ func (r *renderer) json(v any) any {
 			if s, ok := e.(string); ok && r.cfg.errorClassKey(k) {
 				e = ErrorClass(s)
 			}
-			out[r.str(k)] = r.json(e)
+			rendered := r.json(e)
+			r.cfg.sortUnordered(k, rendered)
+			out[r.str(k)] = rendered
 		}
 		return out
 	default:

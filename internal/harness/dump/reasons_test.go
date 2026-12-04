@@ -24,6 +24,11 @@ func TestReasonsPresent(t *testing.T) {
 			missing("error_class_json_keys " + e.Key)
 		}
 	}
+	for _, e := range cfg.UnorderedJSONLists {
+		if blank(e.Reason) {
+			missing("unordered_json_lists " + e.Key)
+		}
+	}
 	for _, name := range slices.Sorted(maps.Keys(cfg.Tables)) {
 		tb := cfg.Tables[name]
 		if tb.Policy != Exact && blank(tb.Reason) {
@@ -47,6 +52,7 @@ func TestReasonsPresent(t *testing.T) {
 	base := `version: 1
 volatile_json_keys: [{pattern: "*_ms", reason: R1}]
 error_class_json_keys: [{key: last_retry_error, reason: R2}]
+unordered_json_lists: [{key: a.ids, reason: R11}]
 tables:
   a: {policy: excluded, reason: R3}
   b:
@@ -63,7 +69,7 @@ responses:
 	if _, err := ParseConfig([]byte(base)); err != nil {
 		t.Fatalf("base config: %v", err)
 	}
-	for i := 1; i <= 10; i++ {
+	for i := 1; i <= 11; i++ {
 		for _, blankReason := range []string{`""`, `"  "`} {
 			r := fmt.Sprintf("R%d", i)
 			bad := strings.Replace(base, "reason: "+r+"}", "reason: "+blankReason+"}", 1)
