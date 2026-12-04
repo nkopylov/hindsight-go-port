@@ -1,0 +1,23 @@
+{
+  "evals_emb": {
+    "model": "openai/text-embedding-3-small via OpenRouter",
+    "recorded_at": "2026-12-04T16:46:55.933731Z",
+    "suites": {
+      "recall-cases": {
+        "chat_requests_after_startup": 0,
+        "embedding_texts_upstream": 424,
+        "fixture_files": 424,
+        "prompt_tokens": 10006,
+        "usd": 0.00020012
+      },
+      "scifact": {
+        "chat_requests_after_startup": 0,
+        "embedding_texts_upstream": 1863,
+        "fixture_files": 1862,
+        "prompt_tokens": 113992,
+        "usd": 0.00227984
+      }
+    },
+    "usd": 0.00247996
+  }
+}
