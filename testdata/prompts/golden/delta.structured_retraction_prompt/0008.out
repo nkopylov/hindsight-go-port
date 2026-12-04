@@ -1,0 +1,53 @@
+## Topic
+Where does Anna work?
+
+## CURRENT DOCUMENT (apply ops to this; reference section ids as listed)
+```json
+{"version":2,"sections":[{"id":"s0","heading":"Section 0","level":2,"blocks":[{"id":"b0-0","text":"Retracted content block text for the budget fitter to cut down. 0.0"},{"id":"b0-1","text":"Retracted content block text for the budget fitter to cut down. 0.1"},{"id":"b0-2","text":"Retracted content block text for the budget fitter to cut down. 0.2"},{"id":"b0-3","text":"Retracted content block text for the budget fitter to cut down. 0.3"},{"id":"b0-4","text":"Retracted content block text for the budget fitter to cut down. 0.4"},{"id":"b0-5","text":"Retracted content block text for the budget fitter to cut down. 0.5"},{"id":"b0-6","text":"Retracted content block text for the budget fitter to cut down. 0.6"},{"id":"b0-7","text":"Retracted content block text for the budget fitter to cut down. 0.7"},{"id":"b0-8","text":"Retracted content block text for the budget fitter to cut down. 0.8"},{"id":"b0-9","text":"Retracted content block text for the budget fitter to cut down. 0.9"}]},{"id":"s1","heading":"Section 1","level":2,"blocks":[{"id":"b1-0","text":"Retracted content block text for the budget fitter to cut down. 1.0"},{"id":"b1-1","text":"Retracted content block text for the budget fitter to cut down. 1.1"},{"id":"b1-2","text":"Retracted content block text for the budget fitter to cut down. 1.2"},{"id":"b1-3","text":"Retracted content block text for the budget fitter to cut down. 1.3"},{"id":"b1-4","text":"Retracted content block text for the budget fitter to cut down. 1.4"},{"id":"b1-5","text":"Retracted content block text for the budget fitter to cut down. 1.5"},{"id":"b1-6","text":"Retracted content block text for the budget fitter to cut down. 1.6"},{"id":"b1-7","text":"Retracted content block text for the budget fitter to cut down. 1.7"},{"id":"b1-8","text":"Retracted content block text for the budget fitter to cut down. 1.8"},{"id":"b1-9","text":"Retracted content block text for the budget fitter to cut down. 1.9"}]},{"id":"s2","heading":"Section 2","level":2,"blocks":[{"id":"b2-0","text":"Retracted content block text for the budget fitter to cut down. 2.0"},{"id":"b2-1","text":"Retracted content block text for the budget fitter to cut down. 2.1"},{"id":"b2-2","text":"Retracted content block text for the budget fitter to cut down. 2.2"},{"id":"b2-3","text":"Retracted content block text for the budget fitter to cut down. 2.3"},{"id":"b2-4","text":"Retracted content block text for the budget fitter to cut down. 2.4"},{"id":"b2-5","text":"Retracted content block text for the budget fitter to cut down. 2.5"},{"id":"b2-6","text":"Retracted content block text for the budget fitter to cut down. 2.6"},{"id":"b2-7","text":"Retracted content block text for the budget fitter to cut down. 2.7"},{"id":"b2-8","text":"Retracted content block text for the budget fitter to cut down. 2.8"},{"id":"b2-9","text":"Retracted content block text for the budget fitter to cut down. 2.9"}]},{"id":"s3","heading":"Section 3","level":2,"blocks":[{"id":"b3-0","text":"Retracted content block text for the budget fitter to cut down. 3.0"},{"id":"b3-1","text":"Retracted content block text for the budget fitter to cut down. 3.1"},{"id":"b3-2","text":"Retracted content block text for the budget fitter to cut down. 3.2"},{"id":"b3-3","text":"Retracted content block text for the budget fitter to cut down. 3.3"},{"id":"b3-4","text":"Retracted content block text for the budget fitter to cut
+```
+
+## STILL-SUPPORTED FACTS (these remain valid — do not remove content resting on them)
+- [world] Surviving fact 0 with several words in it.
+- [world] Surviving fact 1 with several words in it.
+- [world] Surviving fact 2 with several words in it.
+- [world] Surviving fact 3 with several words in it.
+- [world] Surviving fact 4 with several words in it.
+- [world] Surviving fact 5 with several words in it.
+- [world] Surviving fact 6 with several words in it.
+- [world] Surviving fact 7 with several words in it.
+- [world] Surviving fact 8 with several words in it.
+- [world] Surviving fact 9 with several words in it.
+- [world] Surviving fact 10 with several words in it.
+- [world] Surviving fact 11 with several words in it.
+- [world] Surviving fact 12 with several words in it.
+- [world] Surviving fact 13 with several words in it.
+- [world] Surviving fact 14 with several words in it.
+- [world] Surviving fact 15 with several words in it.
+- [world] Surviving fact 16 with several words in it.
+- [world] Surviving fact 17 with several words in it.
+- [world] Surviving fact 18 with several words in it.
+- [world] Surviving fact 19 with several words in it.
+- [world] Surviving fact 20 with several words in it.
+- [world] Surviving fact 21 with several words in it.
+- [world] Surviving fact 22 with several words in it.
+- [world] Surviving fact 23 with several words in it.
+- [world] Surviving fact 24 with several words in it.
+- [world] Surviving fact 25 with several words in it.
+- [world] Surviving fact 26 with several words in it.
+- [world] Surviving fact 27 with several words in it.
+- [world] Surviving fact 28 with several words in it.
+- [world] Surviving fact 29 with several words in it.
+- [world] Surviving fact 30 with several words in it.
+- [world] Surviving fact 31 with several words in it.
+
+
+## RETRACTED FACTS (no longer in the memory bank — remove content resting on these)
+(none)
+
+## Output budget
+Your JSON response must fit within ~800 tokens. If more removals are needed than fit, prefer the highest-leverage ones first (``replace_section_blocks`` over many block-level ops) so the response always parses as valid JSON.
+
+*Note: Document or fact lists were truncated to fit the model context window. Prefer minimal, high-leverage operations, and keep anything you cannot confidently attribute to a retracted fact.*
+
+## Task
+Output a JSON object matching the operations schema, removing content that rests on the RETRACTED FACTS. Leave everything else untouched. Emit ``{"operations": []}`` if nothing in the document rests on them.

@@ -1,0 +1,1322 @@
+[
+ [
+  {
+   "tool": "search_observations",
+   "output": {
+    "note": "keep",
+    "observations": [
+     {
+      "id": "f0",
+      "text": "word0-0 word0-1 word0-2 word0-3 word0-4 word0-5 word0-6 word0-7 word0-8 word0-9 word0-10 word0-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 0.0
+     },
+     {
+      "id": "f1",
+      "text": "word1-0 word1-1 word1-2 word1-3 word1-4 word1-5 word1-6 word1-7 word1-8 word1-9 word1-10 word1-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 0.14285714285714285
+     },
+     {
+      "id": "f2",
+      "text": "word2-0 word2-1 word2-2 word2-3 word2-4 word2-5 word2-6 word2-7 word2-8 word2-9 word2-10 word2-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 0.2857142857142857
+     },
+     {
+      "id": "f3",
+      "text": "word3-0 word3-1 word3-2 word3-3 word3-4 word3-5 word3-6 word3-7 word3-8 word3-9 word3-10 word3-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 0.42857142857142855
+     },
+     {
+      "id": "f4",
+      "text": "word4-0 word4-1 word4-2 word4-3 word4-4 word4-5 word4-6 word4-7 word4-8 word4-9 word4-10 word4-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 0.5714285714285714
+     },
+     {
+      "id": "f5",
+      "text": "word5-0 word5-1 word5-2 word5-3 word5-4 word5-5 word5-6 word5-7 word5-8 word5-9 word5-10 word5-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 0.7142857142857143
+     },
+     {
+      "id": "f6",
+      "text": "word6-0 word6-1 word6-2 word6-3 word6-4 word6-5 word6-6 word6-7 word6-8 word6-9 word6-10 word6-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 0.8571428571428571
+     },
+     {
+      "id": "f7",
+      "text": "word7-0 word7-1 word7-2 word7-3 word7-4 word7-5 word7-6 word7-7 word7-8 word7-9 word7-10 word7-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 1.0
+     },
+     {
+      "id": "f8",
+      "text": "word8-0 word8-1 word8-2 word8-3 word8-4 word8-5 word8-6 word8-7 word8-8 word8-9 word8-10 word8-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 1.1428571428571428
+     },
+     {
+      "id": "f9",
+      "text": "word9-0 word9-1 word9-2 word9-3 word9-4 word9-5 word9-6 word9-7 word9-8 word9-9 word9-10 word9-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 1.2857142857142858
+     },
+     {
+      "id": "f10",
+      "text": "word10-0 word10-1 word10-2 word10-3 word10-4 word10-5 word10-6 word10-7 word10-8 word10-9 word10-10 word10-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 1.4285714285714286
+     },
+     {
+      "id": "f11",
+      "text": "word11-0 word11-1 word11-2 word11-3 word11-4 word11-5 word11-6 word11-7 word11-8 word11-9 word11-10 word11-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 1.5714285714285714
+     },
+     {
+      "id": "f12",
+      "text": "word12-0 word12-1 word12-2 word12-3 word12-4 word12-5 word12-6 word12-7 word12-8 word12-9 word12-10 word12-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 1.7142857142857142
+     },
+     {
+      "id": "f13",
+      "text": "word13-0 word13-1 word13-2 word13-3 word13-4 word13-5 word13-6 word13-7 word13-8 word13-9 word13-10 word13-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 1.8571428571428572
+     },
+     {
+      "id": "f14",
+      "text": "word14-0 word14-1 word14-2 word14-3 word14-4 word14-5 word14-6 word14-7 word14-8 word14-9 word14-10 word14-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 2.0
+     },
+     {
+      "id": "f15",
+      "text": "word15-0 word15-1 word15-2 word15-3 word15-4 word15-5 word15-6 word15-7 word15-8 word15-9 word15-10 word15-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 2.142857142857143
+     },
+     {
+      "id": "f16",
+      "text": "word16-0 word16-1 word16-2 word16-3 word16-4 word16-5 word16-6 word16-7 word16-8 word16-9 word16-10 word16-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 2.2857142857142856
+     }
+    ]
+   }
+  }
+ ],
+ [
+  {
+   "tool": "search_observations",
+   "output": {
+    "note": "keep",
+    "observations": [
+     {
+      "id": "f17",
+      "text": "word17-0 word17-1 word17-2 word17-3 word17-4 word17-5 word17-6 word17-7 word17-8 word17-9 word17-10 word17-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 2.4285714285714284
+     },
+     {
+      "id": "f18",
+      "text": "word18-0 word18-1 word18-2 word18-3 word18-4 word18-5 word18-6 word18-7 word18-8 word18-9 word18-10 word18-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 2.5714285714285716
+     },
+     {
+      "id": "f19",
+      "text": "word19-0 word19-1 word19-2 word19-3 word19-4 word19-5 word19-6 word19-7 word19-8 word19-9 word19-10 word19-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 2.7142857142857144
+     },
+     {
+      "id": "f20",
+      "text": "word20-0 word20-1 word20-2 word20-3 word20-4 word20-5 word20-6 word20-7 word20-8 word20-9 word20-10 word20-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 2.857142857142857
+     },
+     {
+      "id": "f21",
+      "text": "word21-0 word21-1 word21-2 word21-3 word21-4 word21-5 word21-6 word21-7 word21-8 word21-9 word21-10 word21-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 3.0
+     },
+     {
+      "id": "f22",
+      "text": "word22-0 word22-1 word22-2 word22-3 word22-4 word22-5 word22-6 word22-7 word22-8 word22-9 word22-10 word22-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 3.142857142857143
+     },
+     {
+      "id": "f23",
+      "text": "word23-0 word23-1 word23-2 word23-3 word23-4 word23-5 word23-6 word23-7 word23-8 word23-9 word23-10 word23-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 3.2857142857142856
+     },
+     {
+      "id": "f24",
+      "text": "word24-0 word24-1 word24-2 word24-3 word24-4 word24-5 word24-6 word24-7 word24-8 word24-9 word24-10 word24-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 3.4285714285714284
+     },
+     {
+      "id": "f25",
+      "text": "word25-0 word25-1 word25-2 word25-3 word25-4 word25-5 word25-6 word25-7 word25-8 word25-9 word25-10 word25-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 3.5714285714285716
+     },
+     {
+      "id": "f26",
+      "text": "word26-0 word26-1 word26-2 word26-3 word26-4 word26-5 word26-6 word26-7 word26-8 word26-9 word26-10 word26-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 3.7142857142857144
+     },
+     {
+      "id": "f27",
+      "text": "word27-0 word27-1 word27-2 word27-3 word27-4 word27-5 word27-6 word27-7 word27-8 word27-9 word27-10 word27-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 3.857142857142857
+     },
+     {
+      "id": "f28",
+      "text": "word28-0 word28-1 word28-2 word28-3 word28-4 word28-5 word28-6 word28-7 word28-8 word28-9 word28-10 word28-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 4.0
+     },
+     {
+      "id": "f29",
+      "text": "word29-0 word29-1 word29-2 word29-3 word29-4 word29-5 word29-6 word29-7 word29-8 word29-9 word29-10 word29-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 4.142857142857143
+     },
+     {
+      "id": "f30",
+      "text": "word30-0 word30-1 word30-2 word30-3 word30-4 word30-5 word30-6 word30-7 word30-8 word30-9 word30-10 word30-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 4.285714285714286
+     },
+     {
+      "id": "f31",
+      "text": "word31-0 word31-1 word31-2 word31-3 word31-4 word31-5 word31-6 word31-7 word31-8 word31-9 word31-10 word31-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 4.428571428571429
+     },
+     {
+      "id": "f32",
+      "text": "word32-0 word32-1 word32-2 word32-3 word32-4 word32-5 word32-6 word32-7 word32-8 word32-9 word32-10 word32-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 4.571428571428571
+     },
+     {
+      "id": "f33",
+      "text": "word33-0 word33-1 word33-2 word33-3 word33-4 word33-5 word33-6 word33-7 word33-8 word33-9 word33-10 word33-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 4.714285714285714
+     }
+    ]
+   }
+  }
+ ],
+ [
+  {
+   "tool": "search_observations",
+   "output": {
+    "note": "keep",
+    "observations": [
+     {
+      "id": "f34",
+      "text": "word34-0 word34-1 word34-2 word34-3 word34-4 word34-5 word34-6 word34-7 word34-8 word34-9 word34-10 word34-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 4.857142857142857
+     },
+     {
+      "id": "f35",
+      "text": "word35-0 word35-1 word35-2 word35-3 word35-4 word35-5 word35-6 word35-7 word35-8 word35-9 word35-10 word35-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 5.0
+     },
+     {
+      "id": "f36",
+      "text": "word36-0 word36-1 word36-2 word36-3 word36-4 word36-5 word36-6 word36-7 word36-8 word36-9 word36-10 word36-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 5.142857142857143
+     },
+     {
+      "id": "f37",
+      "text": "word37-0 word37-1 word37-2 word37-3 word37-4 word37-5 word37-6 word37-7 word37-8 word37-9 word37-10 word37-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 5.285714285714286
+     },
+     {
+      "id": "f38",
+      "text": "word38-0 word38-1 word38-2 word38-3 word38-4 word38-5 word38-6 word38-7 word38-8 word38-9 word38-10 word38-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 5.428571428571429
+     },
+     {
+      "id": "f39",
+      "text": "word39-0 word39-1 word39-2 word39-3 word39-4 word39-5 word39-6 word39-7 word39-8 word39-9 word39-10 word39-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 5.571428571428571
+     },
+     {
+      "id": "f40",
+      "text": "word40-0 word40-1 word40-2 word40-3 word40-4 word40-5 word40-6 word40-7 word40-8 word40-9 word40-10 word40-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 5.714285714285714
+     },
+     {
+      "id": "f41",
+      "text": "word41-0 word41-1 word41-2 word41-3 word41-4 word41-5 word41-6 word41-7 word41-8 word41-9 word41-10 word41-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 5.857142857142857
+     },
+     {
+      "id": "f42",
+      "text": "word42-0 word42-1 word42-2 word42-3 word42-4 word42-5 word42-6 word42-7 word42-8 word42-9 word42-10 word42-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 6.0
+     },
+     {
+      "id": "f43",
+      "text": "word43-0 word43-1 word43-2 word43-3 word43-4 word43-5 word43-6 word43-7 word43-8 word43-9 word43-10 word43-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 6.142857142857143
+     },
+     {
+      "id": "f44",
+      "text": "word44-0 word44-1 word44-2 word44-3 word44-4 word44-5 word44-6 word44-7 word44-8 word44-9 word44-10 word44-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 6.285714285714286
+     },
+     {
+      "id": "f45",
+      "text": "word45-0 word45-1 word45-2 word45-3 word45-4 word45-5 word45-6 word45-7 word45-8 word45-9 word45-10 word45-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 6.428571428571429
+     },
+     {
+      "id": "f46",
+      "text": "word46-0 word46-1 word46-2 word46-3 word46-4 word46-5 word46-6 word46-7 word46-8 word46-9 word46-10 word46-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 6.571428571428571
+     },
+     {
+      "id": "f47",
+      "text": "word47-0 word47-1 word47-2 word47-3 word47-4 word47-5 word47-6 word47-7 word47-8 word47-9 word47-10 word47-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 6.714285714285714
+     },
+     {
+      "id": "f48",
+      "text": "word48-0 word48-1 word48-2 word48-3 word48-4 word48-5 word48-6 word48-7 word48-8 word48-9 word48-10 word48-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 6.857142857142857
+     },
+     {
+      "id": "f49",
+      "text": "word49-0 word49-1 word49-2 word49-3 word49-4 word49-5 word49-6 word49-7 word49-8 word49-9 word49-10 word49-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 7.0
+     },
+     {
+      "id": "f50",
+      "text": "word50-0 word50-1 word50-2 word50-3 word50-4 word50-5 word50-6 word50-7 word50-8 word50-9 word50-10 word50-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 7.142857142857143
+     },
+     {
+      "id": "f51",
+      "text": "word51-0 word51-1 word51-2 word51-3 word51-4 word51-5 word51-6 word51-7 word51-8 word51-9 word51-10 word51-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 7.285714285714286
+     }
+    ]
+   }
+  }
+ ],
+ [
+  {
+   "tool": "search_observations",
+   "output": {
+    "note": "keep",
+    "observations": [
+     {
+      "id": "f52",
+      "text": "word52-0 word52-1 word52-2 word52-3 word52-4 word52-5 word52-6 word52-7 word52-8 word52-9 word52-10 word52-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 7.428571428571429
+     },
+     {
+      "id": "f53",
+      "text": "word53-0 word53-1 word53-2 word53-3 word53-4 word53-5 word53-6 word53-7 word53-8 word53-9 word53-10 word53-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 7.571428571428571
+     },
+     {
+      "id": "f54",
+      "text": "word54-0 word54-1 word54-2 word54-3 word54-4 word54-5 word54-6 word54-7 word54-8 word54-9 word54-10 word54-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 7.714285714285714
+     },
+     {
+      "id": "f55",
+      "text": "word55-0 word55-1 word55-2 word55-3 word55-4 word55-5 word55-6 word55-7 word55-8 word55-9 word55-10 word55-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 7.857142857142857
+     },
+     {
+      "id": "f56",
+      "text": "word56-0 word56-1 word56-2 word56-3 word56-4 word56-5 word56-6 word56-7 word56-8 word56-9 word56-10 word56-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 8.0
+     },
+     {
+      "id": "f57",
+      "text": "word57-0 word57-1 word57-2 word57-3 word57-4 word57-5 word57-6 word57-7 word57-8 word57-9 word57-10 word57-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 8.142857142857142
+     },
+     {
+      "id": "f58",
+      "text": "word58-0 word58-1 word58-2 word58-3 word58-4 word58-5 word58-6 word58-7 word58-8 word58-9 word58-10 word58-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 8.285714285714286
+     },
+     {
+      "id": "f59",
+      "text": "word59-0 word59-1 word59-2 word59-3 word59-4 word59-5 word59-6 word59-7 word59-8 word59-9 word59-10 word59-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 8.428571428571429
+     },
+     {
+      "id": "f60",
+      "text": "word60-0 word60-1 word60-2 word60-3 word60-4 word60-5 word60-6 word60-7 word60-8 word60-9 word60-10 word60-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 8.571428571428571
+     },
+     {
+      "id": "f61",
+      "text": "word61-0 word61-1 word61-2 word61-3 word61-4 word61-5 word61-6 word61-7 word61-8 word61-9 word61-10 word61-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 8.714285714285714
+     },
+     {
+      "id": "f62",
+      "text": "word62-0 word62-1 word62-2 word62-3 word62-4 word62-5 word62-6 word62-7 word62-8 word62-9 word62-10 word62-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 8.857142857142858
+     },
+     {
+      "id": "f63",
+      "text": "word63-0 word63-1 word63-2 word63-3 word63-4 word63-5 word63-6 word63-7 word63-8 word63-9 word63-10 word63-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 9.0
+     },
+     {
+      "id": "f64",
+      "text": "word64-0 word64-1 word64-2 word64-3 word64-4 word64-5 word64-6 word64-7 word64-8 word64-9 word64-10 word64-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 9.142857142857142
+     },
+     {
+      "id": "f65",
+      "text": "word65-0 word65-1 word65-2 word65-3 word65-4 word65-5 word65-6 word65-7 word65-8 word65-9 word65-10 word65-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 9.285714285714286
+     },
+     {
+      "id": "f66",
+      "text": "word66-0 word66-1 word66-2 word66-3 word66-4 word66-5 word66-6 word66-7 word66-8 word66-9 word66-10 word66-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 9.428571428571429
+     },
+     {
+      "id": "f67",
+      "text": "word67-0 word67-1 word67-2 word67-3 word67-4 word67-5 word67-6 word67-7 word67-8 word67-9 word67-10 word67-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 9.571428571428571
+     },
+     {
+      "id": "f68",
+      "text": "word68-0 word68-1 word68-2 word68-3 word68-4 word68-5 word68-6 word68-7 word68-8 word68-9 word68-10 word68-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 9.714285714285714
+     },
+     {
+      "id": "f69",
+      "text": "word69-0 word69-1 word69-2 word69-3 word69-4 word69-5 word69-6 word69-7 word69-8 word69-9 word69-10 word69-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 9.857142857142858
+     }
+    ]
+   }
+  }
+ ],
+ [
+  {
+   "tool": "search_observations",
+   "output": {
+    "note": "keep",
+    "observations": [
+     {
+      "id": "f70",
+      "text": "word70-0 word70-1 word70-2 word70-3 word70-4 word70-5 word70-6 word70-7 word70-8 word70-9 word70-10 word70-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 10.0
+     },
+     {
+      "id": "f71",
+      "text": "word71-0 word71-1 word71-2 word71-3 word71-4 word71-5 word71-6 word71-7 word71-8 word71-9 word71-10 word71-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 10.142857142857142
+     },
+     {
+      "id": "f72",
+      "text": "word72-0 word72-1 word72-2 word72-3 word72-4 word72-5 word72-6 word72-7 word72-8 word72-9 word72-10 word72-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 10.285714285714286
+     },
+     {
+      "id": "f73",
+      "text": "word73-0 word73-1 word73-2 word73-3 word73-4 word73-5 word73-6 word73-7 word73-8 word73-9 word73-10 word73-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 10.428571428571429
+     },
+     {
+      "id": "f74",
+      "text": "word74-0 word74-1 word74-2 word74-3 word74-4 word74-5 word74-6 word74-7 word74-8 word74-9 word74-10 word74-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 10.571428571428571
+     },
+     {
+      "id": "f75",
+      "text": "word75-0 word75-1 word75-2 word75-3 word75-4 word75-5 word75-6 word75-7 word75-8 word75-9 word75-10 word75-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 10.714285714285714
+     },
+     {
+      "id": "f76",
+      "text": "word76-0 word76-1 word76-2 word76-3 word76-4 word76-5 word76-6 word76-7 word76-8 word76-9 word76-10 word76-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 10.857142857142858
+     },
+     {
+      "id": "f77",
+      "text": "word77-0 word77-1 word77-2 word77-3 word77-4 word77-5 word77-6 word77-7 word77-8 word77-9 word77-10 word77-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 11.0
+     },
+     {
+      "id": "f78",
+      "text": "word78-0 word78-1 word78-2 word78-3 word78-4 word78-5 word78-6 word78-7 word78-8 word78-9 word78-10 word78-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 11.142857142857142
+     },
+     {
+      "id": "f79",
+      "text": "word79-0 word79-1 word79-2 word79-3 word79-4 word79-5 word79-6 word79-7 word79-8 word79-9 word79-10 word79-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 11.285714285714286
+     },
+     {
+      "id": "f80",
+      "text": "word80-0 word80-1 word80-2 word80-3 word80-4 word80-5 word80-6 word80-7 word80-8 word80-9 word80-10 word80-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 11.428571428571429
+     },
+     {
+      "id": "f81",
+      "text": "word81-0 word81-1 word81-2 word81-3 word81-4 word81-5 word81-6 word81-7 word81-8 word81-9 word81-10 word81-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 11.571428571428571
+     },
+     {
+      "id": "f82",
+      "text": "word82-0 word82-1 word82-2 word82-3 word82-4 word82-5 word82-6 word82-7 word82-8 word82-9 word82-10 word82-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 11.714285714285714
+     },
+     {
+      "id": "f83",
+      "text": "word83-0 word83-1 word83-2 word83-3 word83-4 word83-5 word83-6 word83-7 word83-8 word83-9 word83-10 word83-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 11.857142857142858
+     },
+     {
+      "id": "f84",
+      "text": "word84-0 word84-1 word84-2 word84-3 word84-4 word84-5 word84-6 word84-7 word84-8 word84-9 word84-10 word84-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 12.0
+     },
+     {
+      "id": "f85",
+      "text": "word85-0 word85-1 word85-2 word85-3 word85-4 word85-5 word85-6 word85-7 word85-8 word85-9 word85-10 word85-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 12.142857142857142
+     },
+     {
+      "id": "f86",
+      "text": "word86-0 word86-1 word86-2 word86-3 word86-4 word86-5 word86-6 word86-7 word86-8 word86-9 word86-10 word86-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 12.285714285714286
+     },
+     {
+      "id": "f87",
+      "text": "word87-0 word87-1 word87-2 word87-3 word87-4 word87-5 word87-6 word87-7 word87-8 word87-9 word87-10 word87-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 12.428571428571429
+     }
+    ]
+   }
+  }
+ ],
+ [
+  {
+   "tool": "search_observations",
+   "output": {
+    "note": "keep",
+    "observations": [
+     {
+      "id": "f88",
+      "text": "word88-0 word88-1 word88-2 word88-3 word88-4 word88-5 word88-6 word88-7 word88-8 word88-9 word88-10 word88-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 12.571428571428571
+     },
+     {
+      "id": "f89",
+      "text": "word89-0 word89-1 word89-2 word89-3 word89-4 word89-5 word89-6 word89-7 word89-8 word89-9 word89-10 word89-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 12.714285714285714
+     },
+     {
+      "id": "f90",
+      "text": "word90-0 word90-1 word90-2 word90-3 word90-4 word90-5 word90-6 word90-7 word90-8 word90-9 word90-10 word90-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 12.857142857142858
+     },
+     {
+      "id": "f91",
+      "text": "word91-0 word91-1 word91-2 word91-3 word91-4 word91-5 word91-6 word91-7 word91-8 word91-9 word91-10 word91-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 13.0
+     },
+     {
+      "id": "f92",
+      "text": "word92-0 word92-1 word92-2 word92-3 word92-4 word92-5 word92-6 word92-7 word92-8 word92-9 word92-10 word92-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 13.142857142857142
+     },
+     {
+      "id": "f93",
+      "text": "word93-0 word93-1 word93-2 word93-3 word93-4 word93-5 word93-6 word93-7 word93-8 word93-9 word93-10 word93-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 13.285714285714286
+     },
+     {
+      "id": "f94",
+      "text": "word94-0 word94-1 word94-2 word94-3 word94-4 word94-5 word94-6 word94-7 word94-8 word94-9 word94-10 word94-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 13.428571428571429
+     },
+     {
+      "id": "f95",
+      "text": "word95-0 word95-1 word95-2 word95-3 word95-4 word95-5 word95-6 word95-7 word95-8 word95-9 word95-10 word95-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 13.571428571428571
+     },
+     {
+      "id": "f96",
+      "text": "word96-0 word96-1 word96-2 word96-3 word96-4 word96-5 word96-6 word96-7 word96-8 word96-9 word96-10 word96-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 13.714285714285714
+     },
+     {
+      "id": "f97",
+      "text": "word97-0 word97-1 word97-2 word97-3 word97-4 word97-5 word97-6 word97-7 word97-8 word97-9 word97-10 word97-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 13.857142857142858
+     },
+     {
+      "id": "f98",
+      "text": "word98-0 word98-1 word98-2 word98-3 word98-4 word98-5 word98-6 word98-7 word98-8 word98-9 word98-10 word98-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 14.0
+     },
+     {
+      "id": "f99",
+      "text": "word99-0 word99-1 word99-2 word99-3 word99-4 word99-5 word99-6 word99-7 word99-8 word99-9 word99-10 word99-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 14.142857142857142
+     },
+     {
+      "id": "f100",
+      "text": "word100-0 word100-1 word100-2 word100-3 word100-4 word100-5 word100-6 word100-7 word100-8 word100-9 word100-10 word100-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 14.285714285714286
+     },
+     {
+      "id": "f101",
+      "text": "word101-0 word101-1 word101-2 word101-3 word101-4 word101-5 word101-6 word101-7 word101-8 word101-9 word101-10 word101-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 14.428571428571429
+     },
+     {
+      "id": "f102",
+      "text": "word102-0 word102-1 word102-2 word102-3 word102-4 word102-5 word102-6 word102-7 word102-8 word102-9 word102-10 word102-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 14.571428571428571
+     },
+     {
+      "id": "f103",
+      "text": "word103-0 word103-1 word103-2 word103-3 word103-4 word103-5 word103-6 word103-7 word103-8 word103-9 word103-10 word103-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 14.714285714285714
+     },
+     {
+      "id": "f104",
+      "text": "word104-0 word104-1 word104-2 word104-3 word104-4 word104-5 word104-6 word104-7 word104-8 word104-9 word104-10 word104-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 14.857142857142858
+     },
+     {
+      "id": "f105",
+      "text": "word105-0 word105-1 word105-2 word105-3 word105-4 word105-5 word105-6 word105-7 word105-8 word105-9 word105-10 word105-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 15.0
+     }
+    ]
+   }
+  }
+ ],
+ [
+  {
+   "tool": "search_observations",
+   "output": {
+    "note": "keep",
+    "observations": [
+     {
+      "id": "f106",
+      "text": "word106-0 word106-1 word106-2 word106-3 word106-4 word106-5 word106-6 word106-7 word106-8 word106-9 word106-10 word106-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 15.142857142857142
+     },
+     {
+      "id": "f107",
+      "text": "word107-0 word107-1 word107-2 word107-3 word107-4 word107-5 word107-6 word107-7 word107-8 word107-9 word107-10 word107-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 15.285714285714286
+     },
+     {
+      "id": "f108",
+      "text": "word108-0 word108-1 word108-2 word108-3 word108-4 word108-5 word108-6 word108-7 word108-8 word108-9 word108-10 word108-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 15.428571428571429
+     },
+     {
+      "id": "f109",
+      "text": "word109-0 word109-1 word109-2 word109-3 word109-4 word109-5 word109-6 word109-7 word109-8 word109-9 word109-10 word109-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 15.571428571428571
+     },
+     {
+      "id": "f110",
+      "text": "word110-0 word110-1 word110-2 word110-3 word110-4 word110-5 word110-6 word110-7 word110-8 word110-9 word110-10 word110-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 15.714285714285714
+     },
+     {
+      "id": "f111",
+      "text": "word111-0 word111-1 word111-2 word111-3 word111-4 word111-5 word111-6 word111-7 word111-8 word111-9 word111-10 word111-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 15.857142857142858
+     },
+     {
+      "id": "f112",
+      "text": "word112-0 word112-1 word112-2 word112-3 word112-4 word112-5 word112-6 word112-7 word112-8 word112-9 word112-10 word112-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 16.0
+     },
+     {
+      "id": "f113",
+      "text": "word113-0 word113-1 word113-2 word113-3 word113-4 word113-5 word113-6 word113-7 word113-8 word113-9 word113-10 word113-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 16.142857142857142
+     },
+     {
+      "id": "f114",
+      "text": "word114-0 word114-1 word114-2 word114-3 word114-4 word114-5 word114-6 word114-7 word114-8 word114-9 word114-10 word114-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 16.285714285714285
+     },
+     {
+      "id": "f115",
+      "text": "word115-0 word115-1 word115-2 word115-3 word115-4 word115-5 word115-6 word115-7 word115-8 word115-9 word115-10 word115-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 16.428571428571427
+     },
+     {
+      "id": "f116",
+      "text": "word116-0 word116-1 word116-2 word116-3 word116-4 word116-5 word116-6 word116-7 word116-8 word116-9 word116-10 word116-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 16.571428571428573
+     },
+     {
+      "id": "f117",
+      "text": "word117-0 word117-1 word117-2 word117-3 word117-4 word117-5 word117-6 word117-7 word117-8 word117-9 word117-10 word117-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 16.714285714285715
+     },
+     {
+      "id": "f118",
+      "text": "word118-0 word118-1 word118-2 word118-3 word118-4 word118-5 word118-6 word118-7 word118-8 word118-9 word118-10 word118-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 16.857142857142858
+     },
+     {
+      "id": "f119",
+      "text": "word119-0 word119-1 word119-2 word119-3 word119-4 word119-5 word119-6 word119-7 word119-8 word119-9 word119-10 word119-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 17.0
+     },
+     {
+      "id": "f120",
+      "text": "word120-0 word120-1 word120-2 word120-3 word120-4 word120-5 word120-6 word120-7 word120-8 word120-9 word120-10 word120-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 17.142857142857142
+     },
+     {
+      "id": "f121",
+      "text": "word121-0 word121-1 word121-2 word121-3 word121-4 word121-5 word121-6 word121-7 word121-8 word121-9 word121-10 word121-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 17.285714285714285
+     },
+     {
+      "id": "f122",
+      "text": "word122-0 word122-1 word122-2 word122-3 word122-4 word122-5 word122-6 word122-7 word122-8 word122-9 word122-10 word122-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 17.428571428571427
+     },
+     {
+      "id": "f123",
+      "text": "word123-0 word123-1 word123-2 word123-3 word123-4 word123-5 word123-6 word123-7 word123-8 word123-9 word123-10 word123-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 17.571428571428573
+     }
+    ]
+   }
+  }
+ ],
+ [
+  {
+   "tool": "search_observations",
+   "output": {
+    "note": "keep",
+    "observations": [
+     {
+      "id": "f124",
+      "text": "word124-0 word124-1 word124-2 word124-3 word124-4 word124-5 word124-6 word124-7 word124-8 word124-9 word124-10 word124-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 17.714285714285715
+     },
+     {
+      "id": "f125",
+      "text": "word125-0 word125-1 word125-2 word125-3 word125-4 word125-5 word125-6 word125-7 word125-8 word125-9 word125-10 word125-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 17.857142857142858
+     },
+     {
+      "id": "f126",
+      "text": "word126-0 word126-1 word126-2 word126-3 word126-4 word126-5 word126-6 word126-7 word126-8 word126-9 word126-10 word126-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 18.0
+     },
+     {
+      "id": "f127",
+      "text": "word127-0 word127-1 word127-2 word127-3 word127-4 word127-5 word127-6 word127-7 word127-8 word127-9 word127-10 word127-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 18.142857142857142
+     },
+     {
+      "id": "f128",
+      "text": "word128-0 word128-1 word128-2 word128-3 word128-4 word128-5 word128-6 word128-7 word128-8 word128-9 word128-10 word128-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 18.285714285714285
+     },
+     {
+      "id": "f129",
+      "text": "word129-0 word129-1 word129-2 word129-3 word129-4 word129-5 word129-6 word129-7 word129-8 word129-9 word129-10 word129-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 18.428571428571427
+     },
+     {
+      "id": "f130",
+      "text": "word130-0 word130-1 word130-2 word130-3 word130-4 word130-5 word130-6 word130-7 word130-8 word130-9 word130-10 word130-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 18.571428571428573
+     },
+     {
+      "id": "f131",
+      "text": "word131-0 word131-1 word131-2 word131-3 word131-4 word131-5 word131-6 word131-7 word131-8 word131-9 word131-10 word131-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 18.714285714285715
+     },
+     {
+      "id": "f132",
+      "text": "word132-0 word132-1 word132-2 word132-3 word132-4 word132-5 word132-6 word132-7 word132-8 word132-9 word132-10 word132-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 18.857142857142858
+     },
+     {
+      "id": "f133",
+      "text": "word133-0 word133-1 word133-2 word133-3 word133-4 word133-5 word133-6 word133-7 word133-8 word133-9 word133-10 word133-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 19.0
+     },
+     {
+      "id": "f134",
+      "text": "word134-0 word134-1 word134-2 word134-3 word134-4 word134-5 word134-6 word134-7 word134-8 word134-9 word134-10 word134-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 19.142857142857142
+     },
+     {
+      "id": "f135",
+      "text": "word135-0 word135-1 word135-2 word135-3 word135-4 word135-5 word135-6 word135-7 word135-8 word135-9 word135-10 word135-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 19.285714285714285
+     },
+     {
+      "id": "f136",
+      "text": "word136-0 word136-1 word136-2 word136-3 word136-4 word136-5 word136-6 word136-7 word136-8 word136-9 word136-10 word136-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 19.428571428571427
+     },
+     {
+      "id": "f137",
+      "text": "word137-0 word137-1 word137-2 word137-3 word137-4 word137-5 word137-6 word137-7 word137-8 word137-9 word137-10 word137-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 19.571428571428573
+     },
+     {
+      "id": "f138",
+      "text": "word138-0 word138-1 word138-2 word138-3 word138-4 word138-5 word138-6 word138-7 word138-8 word138-9 word138-10 word138-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 19.714285714285715
+     },
+     {
+      "id": "f139",
+      "text": "word139-0 word139-1 word139-2 word139-3 word139-4 word139-5 word139-6 word139-7 word139-8 word139-9 word139-10 word139-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 19.857142857142858
+     },
+     {
+      "id": "f140",
+      "text": "word140-0 word140-1 word140-2 word140-3 word140-4 word140-5 word140-6 word140-7 word140-8 word140-9 word140-10 word140-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 20.0
+     },
+     {
+      "id": "f141",
+      "text": "word141-0 word141-1 word141-2 word141-3 word141-4 word141-5 word141-6 word141-7 word141-8 word141-9 word141-10 word141-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 20.142857142857142
+     }
+    ]
+   }
+  }
+ ],
+ [
+  {
+   "tool": "search_observations",
+   "output": {
+    "note": "keep",
+    "observations": [
+     {
+      "id": "f142",
+      "text": "word142-0 word142-1 word142-2 word142-3 word142-4 word142-5 word142-6 word142-7 word142-8 word142-9 word142-10 word142-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 20.285714285714285
+     },
+     {
+      "id": "f143",
+      "text": "word143-0 word143-1 word143-2 word143-3 word143-4 word143-5 word143-6 word143-7 word143-8 word143-9 word143-10 word143-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 20.428571428571427
+     },
+     {
+      "id": "f144",
+      "text": "word144-0 word144-1 word144-2 word144-3 word144-4 word144-5 word144-6 word144-7 word144-8 word144-9 word144-10 word144-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 20.571428571428573
+     },
+     {
+      "id": "f145",
+      "text": "word145-0 word145-1 word145-2 word145-3 word145-4 word145-5 word145-6 word145-7 word145-8 word145-9 word145-10 word145-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 20.714285714285715
+     },
+     {
+      "id": "f146",
+      "text": "word146-0 word146-1 word146-2 word146-3 word146-4 word146-5 word146-6 word146-7 word146-8 word146-9 word146-10 word146-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 20.857142857142858
+     },
+     {
+      "id": "f147",
+      "text": "word147-0 word147-1 word147-2 word147-3 word147-4 word147-5 word147-6 word147-7 word147-8 word147-9 word147-10 word147-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 21.0
+     },
+     {
+      "id": "f148",
+      "text": "word148-0 word148-1 word148-2 word148-3 word148-4 word148-5 word148-6 word148-7 word148-8 word148-9 word148-10 word148-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 21.142857142857142
+     },
+     {
+      "id": "f149",
+      "text": "word149-0 word149-1 word149-2 word149-3 word149-4 word149-5 word149-6 word149-7 word149-8 word149-9 word149-10 word149-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 21.285714285714285
+     },
+     {
+      "id": "f150",
+      "text": "word150-0 word150-1 word150-2 word150-3 word150-4 word150-5 word150-6 word150-7 word150-8 word150-9 word150-10 word150-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 21.428571428571427
+     },
+     {
+      "id": "f151",
+      "text": "word151-0 word151-1 word151-2 word151-3 word151-4 word151-5 word151-6 word151-7 word151-8 word151-9 word151-10 word151-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 21.571428571428573
+     },
+     {
+      "id": "f152",
+      "text": "word152-0 word152-1 word152-2 word152-3 word152-4 word152-5 word152-6 word152-7 word152-8 word152-9 word152-10 word152-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 21.714285714285715
+     },
+     {
+      "id": "f153",
+      "text": "word153-0 word153-1 word153-2 word153-3 word153-4 word153-5 word153-6 word153-7 word153-8 word153-9 word153-10 word153-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 21.857142857142858
+     },
+     {
+      "id": "f154",
+      "text": "word154-0 word154-1 word154-2 word154-3 word154-4 word154-5 word154-6 word154-7 word154-8 word154-9 word154-10 word154-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 22.0
+     },
+     {
+      "id": "f155",
+      "text": "word155-0 word155-1 word155-2 word155-3 word155-4 word155-5 word155-6 word155-7 word155-8 word155-9 word155-10 word155-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 22.142857142857142
+     },
+     {
+      "id": "f156",
+      "text": "word156-0 word156-1 word156-2 word156-3 word156-4 word156-5 word156-6 word156-7 word156-8 word156-9 word156-10 word156-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 22.285714285714285
+     },
+     {
+      "id": "f157",
+      "text": "word157-0 word157-1 word157-2 word157-3 word157-4 word157-5 word157-6 word157-7 word157-8 word157-9 word157-10 word157-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 22.428571428571427
+     },
+     {
+      "id": "f158",
+      "text": "word158-0 word158-1 word158-2 word158-3 word158-4 word158-5 word158-6 word158-7 word158-8 word158-9 word158-10 word158-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 22.571428571428573
+     },
+     {
+      "id": "f159",
+      "text": "word159-0 word159-1 word159-2 word159-3 word159-4 word159-5 word159-6 word159-7 word159-8 word159-9 word159-10 word159-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 22.714285714285715
+     }
+    ]
+   }
+  }
+ ],
+ [
+  {
+   "tool": "search_observations",
+   "output": {
+    "note": "keep",
+    "observations": [
+     {
+      "id": "f160",
+      "text": "word160-0 word160-1 word160-2 word160-3 word160-4 word160-5 word160-6 word160-7 word160-8 word160-9 word160-10 word160-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 22.857142857142858
+     },
+     {
+      "id": "f161",
+      "text": "word161-0 word161-1 word161-2 word161-3 word161-4 word161-5 word161-6 word161-7 word161-8 word161-9 word161-10 word161-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 23.0
+     },
+     {
+      "id": "f162",
+      "text": "word162-0 word162-1 word162-2 word162-3 word162-4 word162-5 word162-6 word162-7 word162-8 word162-9 word162-10 word162-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 23.142857142857142
+     },
+     {
+      "id": "f163",
+      "text": "word163-0 word163-1 word163-2 word163-3 word163-4 word163-5 word163-6 word163-7 word163-8 word163-9 word163-10 word163-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 23.285714285714285
+     },
+     {
+      "id": "f164",
+      "text": "word164-0 word164-1 word164-2 word164-3 word164-4 word164-5 word164-6 word164-7 word164-8 word164-9 word164-10 word164-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 23.428571428571427
+     },
+     {
+      "id": "f165",
+      "text": "word165-0 word165-1 word165-2 word165-3 word165-4 word165-5 word165-6 word165-7 word165-8 word165-9 word165-10 word165-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 23.571428571428573
+     },
+     {
+      "id": "f166",
+      "text": "word166-0 word166-1 word166-2 word166-3 word166-4 word166-5 word166-6 word166-7 word166-8 word166-9 word166-10 word166-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 23.714285714285715
+     },
+     {
+      "id": "f167",
+      "text": "word167-0 word167-1 word167-2 word167-3 word167-4 word167-5 word167-6 word167-7 word167-8 word167-9 word167-10 word167-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 23.857142857142858
+     },
+     {
+      "id": "f168",
+      "text": "word168-0 word168-1 word168-2 word168-3 word168-4 word168-5 word168-6 word168-7 word168-8 word168-9 word168-10 word168-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 24.0
+     },
+     {
+      "id": "f169",
+      "text": "word169-0 word169-1 word169-2 word169-3 word169-4 word169-5 word169-6 word169-7 word169-8 word169-9 word169-10 word169-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 24.142857142857142
+     },
+     {
+      "id": "f170",
+      "text": "word170-0 word170-1 word170-2 word170-3 word170-4 word170-5 word170-6 word170-7 word170-8 word170-9 word170-10 word170-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 24.285714285714285
+     },
+     {
+      "id": "f171",
+      "text": "word171-0 word171-1 word171-2 word171-3 word171-4 word171-5 word171-6 word171-7 word171-8 word171-9 word171-10 word171-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 24.428571428571427
+     },
+     {
+      "id": "f172",
+      "text": "word172-0 word172-1 word172-2 word172-3 word172-4 word172-5 word172-6 word172-7 word172-8 word172-9 word172-10 word172-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 24.571428571428573
+     },
+     {
+      "id": "f173",
+      "text": "word173-0 word173-1 word173-2 word173-3 word173-4 word173-5 word173-6 word173-7 word173-8 word173-9 word173-10 word173-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 24.714285714285715
+     },
+     {
+      "id": "f174",
+      "text": "word174-0 word174-1 word174-2 word174-3 word174-4 word174-5 word174-6 word174-7 word174-8 word174-9 word174-10 word174-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 24.857142857142858
+     },
+     {
+      "id": "f175",
+      "text": "word175-0 word175-1 word175-2 word175-3 word175-4 word175-5 word175-6 word175-7 word175-8 word175-9 word175-10 word175-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 25.0
+     },
+     {
+      "id": "f176",
+      "text": "word176-0 word176-1 word176-2 word176-3 word176-4 word176-5 word176-6 word176-7 word176-8 word176-9 word176-10 word176-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 25.142857142857142
+     },
+     {
+      "id": "f177",
+      "text": "word177-0 word177-1 word177-2 word177-3 word177-4 word177-5 word177-6 word177-7 word177-8 word177-9 word177-10 word177-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 25.285714285714285
+     }
+    ]
+   }
+  }
+ ],
+ [
+  {
+   "tool": "search_observations",
+   "output": {
+    "note": "keep",
+    "observations": [
+     {
+      "id": "f178",
+      "text": "word178-0 word178-1 word178-2 word178-3 word178-4 word178-5 word178-6 word178-7 word178-8 word178-9 word178-10 word178-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 25.428571428571427
+     },
+     {
+      "id": "f179",
+      "text": "word179-0 word179-1 word179-2 word179-3 word179-4 word179-5 word179-6 word179-7 word179-8 word179-9 word179-10 word179-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 25.571428571428573
+     },
+     {
+      "id": "f180",
+      "text": "word180-0 word180-1 word180-2 word180-3 word180-4 word180-5 word180-6 word180-7 word180-8 word180-9 word180-10 word180-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 25.714285714285715
+     },
+     {
+      "id": "f181",
+      "text": "word181-0 word181-1 word181-2 word181-3 word181-4 word181-5 word181-6 word181-7 word181-8 word181-9 word181-10 word181-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 25.857142857142858
+     },
+     {
+      "id": "f182",
+      "text": "word182-0 word182-1 word182-2 word182-3 word182-4 word182-5 word182-6 word182-7 word182-8 word182-9 word182-10 word182-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 26.0
+     },
+     {
+      "id": "f183",
+      "text": "word183-0 word183-1 word183-2 word183-3 word183-4 word183-5 word183-6 word183-7 word183-8 word183-9 word183-10 word183-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 26.142857142857142
+     },
+     {
+      "id": "f184",
+      "text": "word184-0 word184-1 word184-2 word184-3 word184-4 word184-5 word184-6 word184-7 word184-8 word184-9 word184-10 word184-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 26.285714285714285
+     },
+     {
+      "id": "f185",
+      "text": "word185-0 word185-1 word185-2 word185-3 word185-4 word185-5 word185-6 word185-7 word185-8 word185-9 word185-10 word185-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 26.428571428571427
+     },
+     {
+      "id": "f186",
+      "text": "word186-0 word186-1 word186-2 word186-3 word186-4 word186-5 word186-6 word186-7 word186-8 word186-9 word186-10 word186-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 26.571428571428573
+     },
+     {
+      "id": "f187",
+      "text": "word187-0 word187-1 word187-2 word187-3 word187-4 word187-5 word187-6 word187-7 word187-8 word187-9 word187-10 word187-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 26.714285714285715
+     },
+     {
+      "id": "f188",
+      "text": "word188-0 word188-1 word188-2 word188-3 word188-4 word188-5 word188-6 word188-7 word188-8 word188-9 word188-10 word188-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 26.857142857142858
+     },
+     {
+      "id": "f189",
+      "text": "word189-0 word189-1 word189-2 word189-3 word189-4 word189-5 word189-6 word189-7 word189-8 word189-9 word189-10 word189-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 27.0
+     },
+     {
+      "id": "f190",
+      "text": "word190-0 word190-1 word190-2 word190-3 word190-4 word190-5 word190-6 word190-7 word190-8 word190-9 word190-10 word190-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 27.142857142857142
+     },
+     {
+      "id": "f191",
+      "text": "word191-0 word191-1 word191-2 word191-3 word191-4 word191-5 word191-6 word191-7 word191-8 word191-9 word191-10 word191-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 27.285714285714285
+     },
+     {
+      "id": "f192",
+      "text": "word192-0 word192-1 word192-2 word192-3 word192-4 word192-5 word192-6 word192-7 word192-8 word192-9 word192-10 word192-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 27.428571428571427
+     },
+     {
+      "id": "f193",
+      "text": "word193-0 word193-1 word193-2 word193-3 word193-4 word193-5 word193-6 word193-7 word193-8 word193-9 word193-10 word193-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 27.571428571428573
+     },
+     {
+      "id": "f194",
+      "text": "word194-0 word194-1 word194-2 word194-3 word194-4 word194-5 word194-6 word194-7 word194-8 word194-9 word194-10 word194-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 27.714285714285715
+     },
+     {
+      "id": "f195",
+      "text": "word195-0 word195-1 word195-2 word195-3 word195-4 word195-5 word195-6 word195-7 word195-8 word195-9 word195-10 word195-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 27.857142857142858
+     }
+    ]
+   }
+  }
+ ],
+ [
+  {
+   "tool": "search_observations",
+   "output": {
+    "note": "keep",
+    "observations": [
+     {
+      "id": "f196",
+      "text": "word196-0 word196-1 word196-2 word196-3 word196-4 word196-5 word196-6 word196-7 word196-8 word196-9 word196-10 word196-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 28.0
+     },
+     {
+      "id": "f197",
+      "text": "word197-0 word197-1 word197-2 word197-3 word197-4 word197-5 word197-6 word197-7 word197-8 word197-9 word197-10 word197-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 28.142857142857142
+     },
+     {
+      "id": "f198",
+      "text": "word198-0 word198-1 word198-2 word198-3 word198-4 word198-5 word198-6 word198-7 word198-8 word198-9 word198-10 word198-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 28.285714285714285
+     },
+     {
+      "id": "f199",
+      "text": "word199-0 word199-1 word199-2 word199-3 word199-4 word199-5 word199-6 word199-7 word199-8 word199-9 word199-10 word199-11",
+      "mentioned_at": "2026-11-01 10:00",
+      "score": 28.428571428571427
+     }
+    ]
+   }
+  }
+ ]
+]

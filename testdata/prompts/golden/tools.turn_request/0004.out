@@ -1,0 +1,1 @@
+Decide your next step: call exactly ONE of the functions this turn allows (`search_mental_models`, `read_mental_models`, `search_observations`, `recall`, `expand`, `answer_ready`, `done`). Reply with one JSON object, {"call": {"name": <function name>, "arguments": {...}}}.

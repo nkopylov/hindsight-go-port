@@ -1,0 +1,18 @@
+## MISSION
+
+Use {x} and {y} literally; JSON like {"a": 1}.
+
+## TIMEZONE
+
+Every time below is local time in UTC, offset included. When the text states a date or a time of day, write that local one as shown.
+
+## INPUT
+
+### New facts
+
+[F1] text with {facts_text} and {{braces}}
+  closest existing observations: O1, O2 (stated after this fact)
+
+### Existing observations
+
+[]

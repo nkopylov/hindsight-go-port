@@ -1,0 +1,50 @@
+{
+ "name": "done",
+ "schema": {
+  "type": "object",
+  "properties": {
+   "answer_found": {
+    "type": "boolean",
+    "description": "true if what you retrieved states the answer to the question. false if you are reporting that nothing (or not enough) is known about it."
+   },
+   "markdown": {
+    "type": "string",
+    "description": "Your response as a markdown document: a '## ' heading per section, then its paragraphs, lists, tables or code fences. NEVER cite memory IDs, UUIDs or result handles (f3, o12) in the text a reader sees - the supporting ids are tracked separately. Only include IDs in the text when the question explicitly asks for them."
+   },
+   "directive_compliance": {
+    "type": "string",
+    "description": "REQUIRED: Confirm your answer complies with ALL directives. List each directive and how your answer follows it:\n  1. Answer in Russian.\n\nFormat: 'Directive 1: [how answer complies]. Directive 2: [how answer complies]...'"
+   },
+   "memory_ids": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    },
+    "description": "Array of memory IDs that support your answer (put IDs here, NOT in answer text)"
+   },
+   "mental_model_ids": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    },
+    "description": "Array of mental model IDs that support your answer"
+   },
+   "observation_ids": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    },
+    "description": "Array of observation IDs that support your answer"
+   }
+  },
+  "required": [
+   "answer_found",
+   "markdown",
+   "directive_compliance",
+   "memory_ids",
+   "mental_model_ids",
+   "observation_ids"
+  ],
+  "additionalProperties": false
+ }
+}

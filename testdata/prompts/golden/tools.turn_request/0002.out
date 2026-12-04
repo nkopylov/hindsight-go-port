@@ -1,0 +1,1 @@
+Decide your next step: call exactly ONE of the functions this turn allows (`search_observations`, `recall`, `done`). Reply with one JSON object, {"call": {"name": <function name>, "arguments": {...}}}.

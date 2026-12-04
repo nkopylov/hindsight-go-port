@@ -1,0 +1,23 @@
+## Memory Bank Context
+Name: Семья
+Mission: Keep track {x}
+Disposition: skepticism=4, empathy=2
+
+## Retrieved Data (synthesize and reason from this data)
+
+### From done:
+```json
+"plain string output"
+```
+
+*Note: Some earlier tool results were omitted to stay within the context window.*
+
+## Question
+Where does Anna work?
+
+## Instructions
+Provide a thoughtful answer by synthesizing and reasoning from the retrieved data above. You can make reasonable inferences from the memories, but don't completely fabricate information. If the exact answer isn't stated, use what IS stated to give the best possible answer, within the inference rules in the system prompt.
+
+IMPORTANT: Output ONLY the final answer. Do NOT include meta-commentary like "I'll search..." or "Let me analyze...". Do NOT explain your reasoning process. Just provide the direct synthesized answer.
+
+IMPORTANT: Respond exclusively in German. Translate any source content into German. All output text — including fact text, observations, entity names, and the final response — must be in German.

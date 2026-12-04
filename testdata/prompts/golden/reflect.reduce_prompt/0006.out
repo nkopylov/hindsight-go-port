@@ -1,0 +1,32 @@
+## Memory Bank Context
+Name: x
+Mission: M
+Disposition: literalism=1
+
+## Retrieved Evidence (synthesize and reason from these claims)
+The retrieved data was processed in parallel passes; each section below holds one pass's extracted claims with provenance dates and memory ids. Treat the sections as ONE evidence pool: related and conflicting claims may appear in different sections.
+
+### Evidence pass 1:
+a
+
+### Evidence pass 2:
+б
+- c
+
+### Evidence pass 3:
+
+
+## Question
+Что у Маши?
+
+## Instructions
+When claims about the same fact conflict, the claim with the LATEST mentioned_at date is authoritative — later statements supersede earlier ones, regardless of which section they appear in. If equally-recent claims disagree and nothing resolves them, say so explicitly rather than picking one.
+
+Provide a thoughtful answer by synthesizing and reasoning from the retrieved data above. You can make reasonable inferences from the memories, but don't completely fabricate information. If the exact answer isn't stated, use what IS stated to give the best possible answer, within the inference rules in the system prompt.
+
+IMPORTANT: Output ONLY the final answer. Do NOT include meta-commentary like "I'll search..." or "Let me analyze...". Do NOT explain your reasoning process. Just provide the direct synthesized answer.
+
+## Length
+Aim for a complete, self-contained answer of approximately 300 tokens. Finishing cleanly matters more than length: end on a complete sentence and NEVER stop mid-word, mid-list, or mid-code-fence. If you near the budget, wrap up gracefully rather than cutting off.
+
+IMPORTANT: Respond exclusively in German. Translate any source content into German. All output text — including fact text, observations, entity names, and the final response — must be in German.

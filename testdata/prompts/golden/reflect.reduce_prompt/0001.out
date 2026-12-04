@@ -1,0 +1,18 @@
+## Memory Bank Context
+Name: family
+
+## Retrieved Evidence (synthesize and reason from these claims)
+The retrieved data was processed in parallel passes; each section below holds one pass's extracted claims with provenance dates and memory ids. Treat the sections as ONE evidence pool: related and conflicting claims may appear in different sections.
+
+### Evidence pass 1:
+- Anna works at Siemens (mentioned_at: 2026-11-01; memory_ids: f1)
+
+## Question
+Where does Anna work?
+
+## Instructions
+When claims about the same fact conflict, the claim with the LATEST mentioned_at date is authoritative — later statements supersede earlier ones, regardless of which section they appear in. If equally-recent claims disagree and nothing resolves them, say so explicitly rather than picking one.
+
+Provide a thoughtful answer by synthesizing and reasoning from the retrieved data above. You can make reasonable inferences from the memories, but don't completely fabricate information. If the exact answer isn't stated, use what IS stated to give the best possible answer, within the inference rules in the system prompt.
+
+IMPORTANT: Output ONLY the final answer. Do NOT include meta-commentary like "I'll search..." or "Let me analyze...". Do NOT explain your reasoning process. Just provide the direct synthesized answer.
