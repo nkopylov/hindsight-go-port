@@ -1,0 +1,17 @@
+{
+  "python": "3.12.3",
+  "pip": "26.3",
+  "hindsight_api_slim": "1.3.0",
+  "postgres": "18.7",
+  "vector": "0.8.7",
+  "freeze_exceptions": [],
+  "toolchains_min": {
+    "go": "1.25",
+    "uv": "0.5",
+    "node": "20",
+    "npm": "9",
+    "rustc": "1.80",
+    "cargo": "1.80",
+    "java": "17"
+  }
+}
