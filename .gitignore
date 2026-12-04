@@ -20,3 +20,6 @@ __pycache__/
 baselines/**/private*
 # prompt goldens are named *.out
 !testdata/prompts/golden/**
+# system-tests copy (P0.18): its own venv and pytest cache
+/harness/systest/.venv/
+/harness/systest/.pytest_cache/

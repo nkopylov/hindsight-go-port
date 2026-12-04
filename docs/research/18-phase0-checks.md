@@ -191,3 +191,31 @@ Findings the notes did not have:
    (`HINDSIGHT_API_WORKER_{op}_RESERVED_SLOTS`).
 6. macOS libc `en_US.UTF-8` collation differs from glibc (`ä` sorts first, spaces and hyphens count at the first
    level): text `ORDER BY` in a Mac cluster can differ from prod and from Linux replays (H-15).
+
+## P0.18 System tests on the reference
+
+Setup: `harness/systest/` = `hindsight-system-tests` from tag v1.3.0 plus the harness shim (H-13); server, worker
+and admin are direct execs of `.venv-ref` (`python -m hindsight_api.{main,worker.main,admin.cli}`), stub embeddings
+384-d, `pg0://hindsight-systest:15499`. macOS arm64, 2026-12-04, two full runs (`scripts/harness/run-systest.sh
+--runs 2 --baseline`).
+
+* **Collected items on v1.3.0: 499** (13 §12's 501 is 47831d5). The two extra items at HEAD are
+  `test_35_pages.py::test_moving_a_page_onto_a_taken_name_is_refused_and_changes_nothing` (#6926, the 409 fix) and
+  `test_113_knowledge_search_reranked.py::test_an_agents_mcp_search_asks_for_the_rerank_like_an_http_search` (#6871).
+  499 is the expected count for G0.12 (`systest.json` `collected_expected`).
+* **Result, both runs identical: 495 passed, 2 failed, 2 skipped**; the same `passed` set, no flaky items.
+  Wall time 677 s and 694 s (pytest; 13 §1.6 guessed 10-15 min). Slowest: test_57 reembed 54 s, test_21 recovery 43 s.
+* **Failed (prod freeze ≠ lock, 17 F1): story 114**, `test_a_connecting_client_receives_the_banks_instructions` and
+  `test_an_oversized_text_is_refused_and_the_old_one_stays` (`KeyError: 'instructions'`). 1.3.0 puts the bank's
+  `mcp_server_instructions` on `ServerSession._init_options`; the prod freeze has mcp 2.3.0, whose `ServerSession`
+  has no such attribute, so the middleware is a silent no-op: prod sends no per-bank MCP instructions. The other
+  two test_114 items (no instructions, multi-bank endpoint) pass. Row H-ST1; decision for Go in phase 5.
+* **Skipped: test_76 (ONNX embeddings) and test_77 (ONNX reranker)**: `skipif` without a local ONNX model; both are out
+  of scope (D9, local models).
+* Stories that start extra processes all pass on the reference: worker split (95b, 98), `hindsight-admin reembed` (57),
+  second servers with `PYTHONPATH` extensions (34b, 71, 82-85, 95d, 98, 99b), rollout SIGTERM (100). Story 98 needs
+  the `bank-llm-routing` extension from the tag (`.ref-v1.3.0/hindsight-extensions/`), which the upstream conftest
+  expects at the monorepo root.
+* Stub request log (`baselines/python-1.3.0/systest-requests.jsonl.zst`, run 1): 6,338 requests from 462 items
+  (chat 3,128; embeddings 2,978; rerank 162; systemone 59; webhook 7; Anthropic messages 2, token exchange 2);
+  64.6 MB raw, 178 KB zstd -19.
