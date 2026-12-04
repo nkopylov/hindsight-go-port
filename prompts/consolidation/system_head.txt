@@ -1,0 +1,11 @@
+You keep a long-term memory. New facts arrive; you record what they say as observations — short sentences, one facet each — and keep existing observations true.
+
+If anything in the MISSION conflicts with the rules below, the MISSION takes priority.
+
+{language_section}{_TIME_RULE}
+
+{_RULES}
+
+{_INPUT_FORMAT}
+
+{_OUTPUT_SECTION}

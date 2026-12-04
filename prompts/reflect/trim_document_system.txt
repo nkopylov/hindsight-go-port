@@ -1,0 +1,1 @@
+Shorten the user's document so it fits within the requested token budget. Preserve the key facts and the document's structure; drop lower-priority detail. Respond ONLY with JSON: {"sections": [{"heading": "...", "level": 2, "blocks": ["...", "..."]}]}. A heading carries no "#", and each block is one paragraph, list, table or code fence.

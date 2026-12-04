@@ -1,0 +1,1 @@
+ You have NOT gathered enough while the levels you searched do not STATE the answer: a result that only shares the question's topic is not an answer, so search the next level (search_observations, then recall) instead of answering around it. Never call answer_ready to report that nothing is known unless recall has already run on the question's key terms.

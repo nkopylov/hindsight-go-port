@@ -1,0 +1,4 @@
+
+
+## Document budget
+The document is ~{document_tokens} tokens against a budget of {document_budget}. It is close to the limit, so prefer replacing stale blocks over appending new ones where the new facts update something the document already covers.

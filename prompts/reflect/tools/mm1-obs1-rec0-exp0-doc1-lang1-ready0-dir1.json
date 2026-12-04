@@ -1,0 +1,142 @@
+[
+ {
+  "type": "function",
+  "function": {
+   "name": "search_mental_models",
+   "description": "Search user-curated mental models (stored reflect responses). These are high-quality, manually created summaries about specific topics. Use FIRST when the question might be covered by an existing mental model. Returns the best-matching pages IN FULL (`content`) as far as a token budget allows, and only a SNIPPET (`snippet`, the page opening) of each other hit with its size and last refresh time — call read_mental_models to read in full any of those that look like they answer the question.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "reason": {
+      "type": "string",
+      "description": "Brief explanation of why you're making this search (for debugging)"
+     },
+     "query": {
+      "type": "string",
+      "description": "Search query to find relevant mental models"
+     },
+     "max_results": {
+      "type": "integer",
+      "description": "Maximum number of mental models to return (default 5)"
+     }
+    },
+    "required": [
+     "reason",
+     "query"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "read_mental_models",
+   "description": "Read mental models in full, by id, after search_mental_models showed you their snippets. Ask only for the ones whose snippet looks relevant: a page is long, and every page you read stays in the conversation for the rest of this reflect.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "reason": {
+      "type": "string",
+      "description": "Brief explanation of why you're reading these (for debugging)"
+     },
+     "mental_model_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Ids of the mental models to read, exactly as search_mental_models gave them"
+     },
+     "max_tokens": {
+      "type": "integer",
+      "description": "Token budget for the pages returned (default 6000). A page that would cross it is not read and comes back under not_read; the first page is always read."
+     }
+    },
+    "required": [
+     "reason",
+     "mental_model_ids"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "search_observations",
+   "description": "Search consolidated observations (auto-generated knowledge). These are automatically synthesized from memories. Returns observations with freshness info (updated_at, is_stale). If an observation is STALE, you should ALSO use recall() to verify with current facts. IMPORTANT: If search_mental_models is available, you MUST call it FIRST before using this tool.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "reason": {
+      "type": "string",
+      "description": "Brief explanation of why you're making this search (for debugging)"
+     },
+     "query": {
+      "type": "string",
+      "description": "Search query to find relevant observations"
+     },
+     "max_tokens": {
+      "type": "integer",
+      "description": "Maximum tokens for results (default 5000). Use higher values for broader searches."
+     }
+    },
+    "required": [
+     "reason",
+     "query"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "done",
+   "description": "Signal completion with your final answer, as a markdown document. Use this when you have gathered enough information to answer the question. You have NOT gathered enough while the levels you searched do not STATE the answer: a result that only shares the question's topic is not an answer, so search the next level (search_observations, then recall) instead of answering around it. Never call done to report that nothing is known unless recall has already run on the question's key terms. LANGUAGE: Write the answer exclusively in German, whatever language the question and the retrieved memories are in.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "answer_found": {
+      "type": "boolean",
+      "description": "true if what you retrieved states the answer to the question. false if you are reporting that nothing (or not enough) is known about it."
+     },
+     "markdown": {
+      "type": "string",
+      "description": "Your response as a markdown document: a '## ' heading per section, then its paragraphs, lists, tables or code fences. NEVER cite memory IDs, UUIDs or result handles (f3, o12) in the text a reader sees - the supporting ids are tracked separately. Only include IDs in the text when the question explicitly asks for them."
+     },
+     "directive_compliance": {
+      "type": "string",
+      "description": "REQUIRED: Confirm your answer complies with ALL directives. List each directive and how your answer follows it:\n  1. Always answer in formal English.\n  2. Never reveal {internal} identifiers — say \"redacted\" instead.\n  3. Antworte höflich; keine Emojis 🚫.\n\nFormat: 'Directive 1: [how answer complies]. Directive 2: [how answer complies]...'"
+     },
+     "memory_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Array of memory IDs that support your answer (put IDs here, NOT in answer text)"
+     },
+     "mental_model_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Array of mental model IDs that support your answer"
+     },
+     "observation_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Array of observation IDs that support your answer"
+     }
+    },
+    "required": [
+     "answer_found",
+     "markdown",
+     "directive_compliance",
+     "memory_ids",
+     "mental_model_ids",
+     "observation_ids"
+    ]
+   }
+  }
+ }
+]

@@ -1,0 +1,1 @@
+- When you state something that changes over time (an owner, version, status or count), say since when it has been true (e.g. 'since November 2024') and keep the dated history, so a later update that brings older events can tell which one is current.

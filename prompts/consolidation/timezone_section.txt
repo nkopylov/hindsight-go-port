@@ -1,0 +1,3 @@
+## TIMEZONE
+
+Every time below is local time in {timezone}, offset included. When the text states a date or a time of day, write that local one as shown.

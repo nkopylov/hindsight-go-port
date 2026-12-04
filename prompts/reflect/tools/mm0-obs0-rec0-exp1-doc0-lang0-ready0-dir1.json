@@ -1,0 +1,88 @@
+[
+ {
+  "type": "function",
+  "function": {
+   "name": "expand",
+   "description": "Get more context for one or more memories. Memory hierarchy: memory -> chunk -> document.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "reason": {
+      "type": "string",
+      "description": "Brief explanation of why you need more context (for debugging)"
+     },
+     "memory_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Array of memory IDs from recall results (batch multiple for efficiency)"
+     },
+     "depth": {
+      "type": "string",
+      "enum": [
+       "chunk",
+       "document"
+      ],
+      "description": "chunk: surrounding text chunk, document: full source document"
+     }
+    },
+    "required": [
+     "reason",
+     "memory_ids",
+     "depth"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "done",
+   "description": "Signal completion with your final answer. IMPORTANT: You must confirm directive compliance before submitting. Your answer will be REJECTED if it violates any directive.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "answer": {
+      "type": "string",
+      "description": "Your response as well-formatted markdown. Use headers, lists, bold/italic, and code blocks for clarity. NEVER include memory IDs, UUIDs, or 'Memory references' in this text - put IDs only in memory_ids array. MANDATORY: Your answer MUST comply with ALL directives:\n  1. Always answer in formal English.\n  2. Never reveal {internal} identifiers — say \"redacted\" instead.\n  3. Antworte höflich; keine Emojis 🚫."
+     },
+     "memory_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Array of memory IDs that support your answer (put IDs here, NOT in answer text)"
+     },
+     "mental_model_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Array of mental model IDs that support your answer"
+     },
+     "observation_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Array of observation IDs that support your answer"
+     },
+     "answer_found": {
+      "type": "boolean",
+      "description": "true if what you retrieved states the answer to the question. false if you are reporting that nothing (or not enough) is known about it."
+     },
+     "directive_compliance": {
+      "type": "string",
+      "description": "REQUIRED: Confirm your answer complies with ALL directives. List each directive and how your answer follows it:\n  1. Always answer in formal English.\n  2. Never reveal {internal} identifiers — say \"redacted\" instead.\n  3. Antworte höflich; keine Emojis 🚫.\n\nFormat: 'Directive 1: [how answer complies]. Directive 2: [how answer complies]...'"
+     }
+    },
+    "required": [
+     "answer",
+     "answer_found",
+     "directive_compliance"
+    ]
+   }
+  }
+ }
+]

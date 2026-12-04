@@ -1,0 +1,15 @@
+## Topic
+{source_query}
+
+## CURRENT DOCUMENT (apply ops to this; reference section ids as listed)
+```json
+{fitted.document_json}
+```
+
+## STILL-SUPPORTED FACTS (these remain valid — do not remove content resting on them)
+{fitted.candidate}
+
+## RETRACTED FACTS (no longer in the memory bank — remove content resting on these)
+{fitted.facts}{budget_hint}{truncation_note}
+
+{task_footer}

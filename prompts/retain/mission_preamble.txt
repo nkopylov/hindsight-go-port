@@ -1,0 +1,6 @@
+══════════════════════════════════════════════════════════════════════════
+FOCUS — What to retain for this bank (takes priority over the general guidelines)
+══════════════════════════════════════════════════════════════════════════
+
+{retain_mission}
+

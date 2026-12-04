@@ -1,0 +1,8 @@
+{mission_preamble}Extract facts from the following chunk.
+
+Chunk: {chunk_number}/{total_chunks}
+Event Date: {event_date}
+Context: {context}{metadata_section}{narrator_section}{attachment_section}
+
+Content:
+{chunk}{reminders_section}

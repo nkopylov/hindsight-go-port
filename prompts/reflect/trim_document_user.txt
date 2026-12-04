@@ -1,0 +1,4 @@
+Target budget: {max_tokens} tokens.
+
+Document to shorten:
+{answer}

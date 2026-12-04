@@ -1,0 +1,4 @@
+
+
+## Document budget (EXCEEDED)
+The document is ~{document_tokens} tokens against a budget of {document_budget}. As well as integrating the new facts, make room: remove or merge blocks that are superseded, duplicated, or no longer help answer the TOPIC, using remove_block, replace_block or replace_section_blocks. Reclaim space from stale content — never by dropping the facts you are integrating, and never by summarising a section that is still current into a sentence.

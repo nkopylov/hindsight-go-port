@@ -1,0 +1,4 @@
+
+
+## Output budget
+Your JSON response must fit within ~{max_output_tokens} tokens. If more removals are needed than fit, prefer the highest-leverage ones first (``replace_section_blocks`` over many block-level ops) so the response always parses as valid JSON.
