@@ -17,6 +17,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/dump"
+	"github.com/nkopylov/hindsight-go-port/internal/harness/invariants"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/pgctl"
 )
 
@@ -396,5 +397,26 @@ steps:
 	}
 	if rep.Identical {
 		t.Error("identical despite differences")
+	}
+}
+
+func TestCheckInvariants(t *testing.T) {
+	rep := invariants.Report{Results: []invariants.Result{
+		{Name: "links_semantic_self_once", Severity: invariants.Gate, Rows: 10},
+		{Name: "queue_i1", Severity: invariants.Gate},
+	}}
+	exp := map[string]string{"links_semantic_self_once": "H-20"}
+	if err := checkInvariants(rep, nil); err == nil || !strings.Contains(err.Error(), "links_semantic_self_once") {
+		t.Fatalf("unexpected violation: %v", err)
+	}
+	if err := checkInvariants(rep, exp); err != nil {
+		t.Fatalf("expected violation: %v", err)
+	}
+	rep.Results[0].Rows = 0
+	if err := checkInvariants(rep, exp); err == nil || !strings.Contains(err.Error(), "not seen") {
+		t.Fatalf("stale expectation: %v", err)
+	}
+	if err := checkInvariants(rep, map[string]string{"no_such_invariant": "H-20"}); err == nil {
+		t.Fatal("unknown invariant accepted")
 	}
 }

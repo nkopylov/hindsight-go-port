@@ -292,7 +292,7 @@ func (p *Proxy) handleEmbeddings(w http.ResponseWriter, r *http.Request) {
 	var misses []*Miss
 	var loadErr error
 	p.mu.Lock()
-	sc, step, session := p.route()
+	sc, step, session := p.route(len(req.texts) == 1 && req.texts[0] == "test") // the startup probe of embeddings.py
 	if inj, injMiss, injErr := p.injection(sc, step, "embeddings", req.keys); inj != nil || injMiss != nil || injErr != nil {
 		for i, k := range req.keys {
 			p.seq++

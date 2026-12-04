@@ -270,6 +270,8 @@ func negatives() []negCase {
 			`UPDATE memory_links SET weight = 0.9 WHERE link_type = 'caused_by'`},
 		{"links_no_self_nonsemantic", "temporal self-link", "public",
 			`INSERT INTO memory_links (from_unit_id, to_unit_id, link_type, weight, bank_id) VALUES ('{U1}', '{U1}', 'temporal', 1.0, 'b1')`},
+		{"links_semantic_self_once", "unit without self-link", "public",
+			`DELETE FROM memory_links WHERE from_unit_id = '{U2}' AND to_unit_id = '{U2}'`},
 		{"links_semantic_self_once", "observation with self-link", "public",
 			`INSERT INTO memory_links (from_unit_id, to_unit_id, link_type, weight, bank_id) VALUES ('{U3}', '{U3}', 'semantic', 1.0, 'b1')`},
 		{"obs_sources_exist", "missing source", "public",

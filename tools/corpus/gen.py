@@ -31,6 +31,11 @@ def q(s):
     return json.dumps(s, ensure_ascii=False)
 
 
+# The reference leaves units without a semantic self-link on the delta path and when > 20 units share one
+# embedding (streaming final ANN, top_k 20); the P0.9 invariant stays strict, H-20 records the exception.
+SELF_LINK_GAP = {"links_semantic_self_once": "H-20"}
+
+
 class Doc:
     def __init__(self, name, corpus, comment):
         self.lines = [HEADER] + [f"# {c}\n" for c in comment.split("\n")] + [f"name: {name}\n", f"corpus: {corpus}\n", "steps:\n"]
@@ -59,8 +64,12 @@ class Doc:
         self.lines.append(f"      path: /v1/default/banks/{bank}/memories/recall\n")
         self.lines.append(f"      body: {{query: {q(query)}, types: [{', '.join(types)}], query_timestamp: {q(qts)}}}\n")
 
-    def end(self):
+    def end(self, expect_violations=None):
         self.lines.append("  - dump:\n  - invariants:\n")
+        if expect_violations:
+            self.lines.append("      expect_violations:\n")
+            for name, dev in sorted(expect_violations.items()):
+                self.lines.append(f"        {name}: {dev}\n")
 
     def write(self, path):
         with open(os.path.join(ROOT, path), "w", encoding="utf-8") as f:
@@ -166,7 +175,7 @@ def s19():
     d.raw("  - advance_clock: {by: 1h}\n")
     d.retain("retain-edited-tail", "s19-delta", edited, "2026-02-26T09:00:00+01:00", "rauchfurt-chronicle")
     d.recall("recall-corrected", "s19-delta", "What does the corrected entry say?", "2026-03-01T12:00:00+01:00")
-    d.end()
+    d.end(SELF_LINK_GAP)
     d.write("corpus/synthetic/S19-reretain-delta.yaml")
 
 
@@ -180,7 +189,7 @@ def s21a():
             "engine sub-batches, chunk_index_offset, full_document_body (04 §9.1).")
     d.retain("retain-huge", "s21a-huge", text, "2026-02-20T08:00:00+01:00", "hagelstein-chronicle")
     d.recall("recall-weir", "s21a-huge", "What was repaired at the reed beds below the weir?", "2026-03-01T10:00:00+01:00")
-    d.end()
+    d.end(SELF_LINK_GAP)
     d.write("corpus/synthetic/S21a-huge-document.yaml")
 
 
@@ -213,7 +222,7 @@ def s21g():
     d.raw("  - advance_clock: {by: 1h}\n")
     d.retain("retain-with-preface", "s21g-prefix", prefixed, "2026-02-25T09:00:00+01:00", "mirlwick-ledger")
     d.recall("recall-preface", "s21g-prefix", "Who added the preface to the ledger?", "2026-03-01T10:00:00+01:00")
-    d.end()
+    d.end(SELF_LINK_GAP)
     d.write("corpus/synthetic/S21g-prefix-insert.yaml")
 
 
@@ -227,7 +236,7 @@ def s21h():
     d.raw("  - advance_clock: {by: 1h}\n")
     d.retain("retain-truncated", "s21h-shrink", cut, "2026-02-24T09:00:00+01:00", "ostergrund-chronicle")
     d.recall("recall", "s21h-shrink", "Which repairs are recorded in the Ostergrund chronicle?", "2026-03-01T10:00:00+01:00")
-    d.end()
+    d.end(SELF_LINK_GAP)
     d.write("corpus/synthetic/S21h-shrink.yaml")
 
 

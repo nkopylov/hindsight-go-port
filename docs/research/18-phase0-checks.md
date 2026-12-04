@@ -498,6 +498,30 @@ Observations made while building the corpus (`corpus/README.md`; runs under `exa
    have no `unit_ids_count`, and one consolidation follows. `tools/corpus/check_fold.py` asserts this; S15a
    (appends with quiescence between them) is the negative control (two retain passes).
 5. **metadata with non-string values** is a 422 (`metadata` is `dict[str, str]`); S21q pins the error body.
+6. **Semantic self-links are not universal (H-20, decision to revisit for FC-1 / G0.11).** Units without a
+   semantic self-link, from the dumps of `hsrun repeat --runs 2` on exact-mock (identical in both runs):
+   S19 10 of 30, S21g 10 of 30, S21h 10 of 20 — in each case exactly the units the second (delta) retain
+   created for the re-extracted chunk; S21a 6 of 220 — boilerplate facts of chunks 20-21 whose embedding 21
+   other units share (MockLLM turns the prompt's "Context: none" etc. into a fact per chunk), so the final
+   ANN's `top_k` 20 drops the unit's own row. Every other scenario has exactly one per unit. The P0.9
+   invariant stays strict; these four scenarios declare the violation (`expect_violations`, corpus/README.md).
+7. **Startup window race (harness bug, fixed).** After `restart_server` with the worker on, the poller claims
+   the pending appends before hsrun sees `/health` 200. hsreplay used to file every request of that window
+   under the shared `startup` pseudo-step, so the record run stored S15b's retain embeddings in `_startup` and
+   a replay where the work arrived after the window missed them (14 misses, `batch_retain` failed on the 403,
+   `GET /documents/session-s15b` 404; 2 of ~9 verifier runs). Now only the connection probes (embeddings
+   input `["test"]`, chat `Say 'ok'`) go to `startup`; other requests in the window belong to the current step.
+8. **Exact-mock repeat: the remaining dump differences are reference ties (input for P0.20).** With the
+   unpatched reference, `memory_links` of type `temporal` differ between two runs in S13, S14, S19, S21b,
+   S21g, S21h and L01: under MockLLM fact *i* of every chunk gets the same `mentioned_at` (offsets of 10 ms
+   per fact from the document date), so units of one multi-chunk document tie on `time_diff_hours`, and
+   `fetch_temporal_neighbors` (`ROW_NUMBER() … ORDER BY time_diff_hours`, `LIMIT 20` per side) plus
+   `_cap_links_per_unit` keep a tie set that depends on row order (04 §10 #5). Downstream, the graph arm and
+   consolidation see other neighbours: recall rank and score differences (beyond 1e-9) in those scenarios,
+   `llm_requests` input tokens of consolidation embeddings in S21g and S21h, and one consolidation embedding
+   request (`Context: none`, 3 vs 2) in S21h.
+   This is the RP-3 candidate the plan already lists; P0.14 cannot remove it without a reference patch, so
+   the P0.14 criterion "empty `hsdump diff`" holds only for the other 24 of 31 scenarios until P0.21.
 
 ## P0.16 Empirical checks A: API and wire (C1–C6, C8, C14, C17, C24)
 

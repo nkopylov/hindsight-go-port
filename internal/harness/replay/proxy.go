@@ -476,10 +476,12 @@ func (p *Proxy) end() {
 	p.lastDone = p.opts.Clock.Now()
 }
 
-// route picks the scope of a new request; p.mu must be held.
-func (p *Proxy) route() (sc *scope, step, session string) {
+// route picks the scope of a new request; p.mu must be held. Inside a startup window only the
+// server's connection probes go to _startup: a worker may claim queued work before the harness sees
+// the server healthy, and that work belongs to the current step.
+func (p *Proxy) route(probe bool) (sc *scope, step, session string) {
 	sc, step = p.startup, StepStartup
-	if !p.inStartup && p.session != nil {
+	if p.session != nil && (!p.inStartup || !probe) {
 		sc, step = p.session, p.step
 	}
 	if p.session != nil {
@@ -488,7 +490,19 @@ func (p *Proxy) route() (sc *scope, step, session string) {
 	return sc, step, session
 }
 
-// addMiss keeps m and appends it to misses.jsonl; p.mu must be held.
+// isChatProbe reports the LLM connection check a server makes at startup (verify_connection).
+func isChatProbe(body []byte) bool {
+	var b struct {
+		Messages []struct {
+			Role    string `json:"role"`
+			Content any    `json:"content"`
+		} `json:"messages"`
+	}
+	return json.Unmarshal(body, &b) == nil && len(b.Messages) == 1 && b.Messages[0].Role == "user" &&
+		b.Messages[0].Content == "Say 'ok'"
+}
+
+// addMiss keeps mand appends it to misses.jsonl; p.mu must be held.
 func (p *Proxy) addMiss(m *Miss) {
 	p.misses = append(p.misses, *m)
 	if p.missLog == nil {
@@ -520,7 +534,7 @@ func (p *Proxy) handleChat(w http.ResponseWriter, r *http.Request) {
 	}
 
 	p.mu.Lock()
-	sc, step, session := p.route()
+	sc, step, session := p.route(isChatProbe(body))
 	p.seq++
 	entry := &LogEntry{Seq: p.seq, Session: session, Step: step, Endpoint: "chat", Key: ck.Key, TStart: c.tStart}
 	if p.opts.DenyChat {

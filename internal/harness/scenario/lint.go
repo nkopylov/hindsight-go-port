@@ -137,6 +137,7 @@ func Lint(root string) (*LintReport, error) {
 		rep.Problems = append(rep.Problems, Problem{where, fmt.Sprintf(format, a...)})
 	}
 	names := map[string]string{}
+	var deviations string // docs/deviations.md, read on first use
 	for _, f := range files {
 		sc := f.Scenario
 		rep.Scenarios++
@@ -190,6 +191,19 @@ func Lint(root string) (*LintReport, error) {
 				}
 				if msg := lintHermes(st, templates, steps[st.Name], seen); msg != "" {
 					add(where, "%s", msg)
+				}
+			case KindInvariants:
+				for name, id := range st.Invariants.ExpectViolations {
+					if deviations == "" {
+						b, err := os.ReadFile(filepath.Join(root, "..", "docs", "deviations.md"))
+						if err != nil {
+							add(where, "expect_violations: %v", err)
+						}
+						deviations = "\n" + string(b)
+					}
+					if !strings.Contains(deviations, "\n| "+id+" |") {
+						add(where, "expect_violations %s: no row %s in docs/deviations.md", name, id)
+					}
 				}
 			}
 			for _, a := range st.LintAllow {

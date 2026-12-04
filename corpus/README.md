@@ -54,7 +54,17 @@ restarts) hsrun waits until the proxy, the queue and all table row counts are qu
   (07 §3.7). Proof in the dump: of the two `retain` rows only the primary carries `document_events`, the
   folded one keeps its submit-time `result_metadata`, its `batch_retain` parent has no `unit_ids_count`,
   and there is one consolidation. `tools/corpus/check_fold.py <run>/S15b-append-fold` asserts this;
-  S21f does the same with four appends.
+  S21f does the same with four appends. The restarted worker claims the pending retains while hsrun still
+  waits for `/health`; hsreplay files only the server's connection probes under the `startup` pseudo-step,
+  so that work belongs to the `restart_server` step on whichever side of the window it lands.
+
+## Expected invariant violations
+
+`invariants: {expect_violations: {<invariant>: <deviation id>}}` accepts rows of one invariant in one
+scenario: the step fails if that invariant returns no rows (stale entry) or any other gate invariant fails,
+and lint requires the id to be a row of `docs/deviations.md`. Only S19, S21a, S21g and S21h use it, for
+`links_semantic_self_once` (H-20: delta re-retains and > 20 identical embeddings leave units without a
+semantic self-link in the reference).
 
 ## Hermes path
 

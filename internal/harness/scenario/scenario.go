@@ -60,10 +60,18 @@ type Step struct {
 	// LintAllow lists the corpus rules (hsrun lint-corpus) this step is exempt from.
 	LintAllow []string
 
-	HTTP    *HTTPStep
-	Advance *AdvanceStep
-	Restart *RestartStep
-	Hermes  *HermesStep
+	HTTP       *HTTPStep
+	Advance    *AdvanceStep
+	Restart    *RestartStep
+	Hermes     *HermesStep
+	Invariants *InvariantsStep
+}
+
+// InvariantsStep checks the SQL invariants (P0.9) after quiescence.
+type InvariantsStep struct {
+	// ExpectViolations: invariant name -> docs/deviations.md row id. The invariant must return rows
+	// here (a stale entry fails the step), and they do not fail the step.
+	ExpectViolations map[string]string `yaml:"expect_violations"`
 }
 
 // HTTPStep sends one request to the server under test.
@@ -128,7 +136,10 @@ func Load(path string) (*Scenario, error) {
 	return sc, nil
 }
 
-var nameRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
+var (
+	nameRe        = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
+	deviationIDRe = regexp.MustCompile(`^[A-Z]+-[A-Z0-9]+$`)
+)
 
 // Parse decodes and validates scenario YAML.
 func Parse(data []byte) (*Scenario, error) {
@@ -294,6 +305,16 @@ func (s *Step) decodeKind(v *yaml.Node) error {
 		return strictDecode(v, s.Restart, "env")
 	case KindHermes:
 		return s.decodeHermes(v)
+	case KindInvariants:
+		s.Invariants = &InvariantsStep{}
+		if err := strictDecode(v, s.Invariants, "expect_violations"); err != nil {
+			return err
+		}
+		for name, id := range s.Invariants.ExpectViolations {
+			if !deviationIDRe.MatchString(id) {
+				return fmt.Errorf("expect_violations %s: deviation id %q, want %s", name, id, deviationIDRe)
+			}
+		}
 	default:
 		var empty struct{}
 		return strictDecode(v, &empty)

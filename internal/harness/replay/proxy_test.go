@@ -309,3 +309,40 @@ func TestStartupPseudoStep(t *testing.T) {
 		t.Fatalf("misses %+v", m)
 	}
 }
+
+// Work a restarted server's worker claims before the harness ends the startup window belongs to the
+// step, so record and replay agree whichever side of the window it lands on (S15b).
+func TestStartupWindowWork(t *testing.T) {
+	store := Store{Root: t.TempDir(), Corpus: "synthetic"}
+	restart := func(h *harness) {
+		h.ctl("/_ctl/step", map[string]string{"name": "06-restart"})
+		h.ctl("/_ctl/server-start", nil)
+	}
+	steps := func(h *harness) string {
+		var out []string
+		for _, e := range h.p.Log() {
+			out = append(out, fmt.Sprintf("%s:%s:%s", e.Endpoint, e.Step, e.Key[:4]))
+		}
+		return strings.Join(out, " ")
+	}
+
+	rec := newHarness(t, store, ModeRecord, &embUpstream{})
+	rec.ctl("/_ctl/session", map[string]string{"scenario": "S15b"})
+	restart(rec)
+	rec.post("/v1/embeddings", embBody("test"))
+	rec.post("/v1/embeddings", embBody("queued work"))
+	rec.ctl("/_ctl/step", map[string]string{"name": "06-restart"})
+
+	h := newHarness(t, store, ModeReplay, nil)
+	h.ctl("/_ctl/session", map[string]string{"scenario": "S15b"})
+	restart(h)
+	h.post("/v1/embeddings", embBody("test"))
+	h.ctl("/_ctl/step", map[string]string{"name": "06-restart"})
+	h.post("/v1/embeddings", embBody("queued work"))
+	if m := h.p.Misses(); len(m) != 0 {
+		t.Fatalf("misses %+v", m)
+	}
+	if a, b := steps(rec), steps(h); a != b || strings.Count(a, ":"+StepStartup+":") != 1 {
+		t.Fatalf("record %q, replay %q: want equal, probe alone in startup", a, b)
+	}
+}

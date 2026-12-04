@@ -504,13 +504,45 @@ func (r *Runner) invariants(ctx context.Context, st *Step) error {
 	if err != nil {
 		return err
 	}
-	if err := writeJSON(filepath.Join(r.Dir, "steps", st.Name, "invariants.json"), rep); err != nil {
+	var expect map[string]string
+	if st.Invariants != nil {
+		expect = st.Invariants.ExpectViolations
+	}
+	out := struct {
+		invariants.Report
+		ExpectedViolations map[string]string `json:"expected_violations,omitempty"`
+	}{rep, expect}
+	if err := writeJSON(filepath.Join(r.Dir, "steps", st.Name, "invariants.json"), out); err != nil {
 		return err
 	}
-	if !rep.OK {
+	return checkInvariants(rep, expect)
+}
+
+// checkInvariants fails on a gate violation not in expect, and on an expected violation that is absent.
+func checkInvariants(rep invariants.Report, expect map[string]string) error {
+	seen := map[string]bool{}
+	ok := true
+	for _, res := range rep.Results {
+		if _, exp := expect[res.Name]; exp {
+			seen[res.Name] = seen[res.Name] || res.Rows > 0
+			continue
+		}
+		ok = ok && res.Status() != "FAIL"
+	}
+	var stale []string
+	for name, id := range expect {
+		if !seen[name] {
+			stale = append(stale, fmt.Sprintf("%s (%s)", name, id))
+		}
+	}
+	slices.Sort(stale)
+	if !ok {
 		var b strings.Builder
 		_ = rep.WriteText(&b)
 		return fmt.Errorf("invariants violated:\n%s", b.String())
+	}
+	if len(stale) > 0 {
+		return fmt.Errorf("expected invariant violations not seen, remove them from the step: %s", strings.Join(stale, ", "))
 	}
 	return nil
 }

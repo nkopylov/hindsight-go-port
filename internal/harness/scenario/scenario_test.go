@@ -79,6 +79,8 @@ func TestParseErrors(t *testing.T) {
 		"dump with args": "steps: [{dump: {to: x}}]\n",
 		"top-level typo": "stepz: []\n",
 		"nan number":     "steps: [{http: {method: POST, path: /x, body: {v: .nan}}}]\n",
+		"invariants key": "steps: [{invariants: {allow: [x]}}]\n",
+		"deviation id":   "steps: [{invariants: {expect_violations: {x: because}}}]\n",
 	} {
 		if _, err := Parse([]byte(doc)); err == nil {
 			t.Errorf("%s: accepted", name)
