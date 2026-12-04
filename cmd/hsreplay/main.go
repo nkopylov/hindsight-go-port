@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 
@@ -30,6 +31,9 @@ func main() {
 	window := flag.Duration("reply-window", 200*time.Millisecond, "with --reply-order: a window of concurrent requests closes after this long without a new one")
 	gap := flag.Duration("reply-gap", 50*time.Millisecond, "with --reply-order: pause between two released answers")
 	chat := flag.String("chat", "allow", "allow | deny (every chat request is a 403 chat_denied miss)")
+	budgetUSD := flag.Float64("budget-usd", 0, "record modes: refuse upstream calls (HTTP 402) once the ledger total reaches this many USD; required unless the upstream is loopback")
+	ledger := flag.String("budget-ledger", replay.DefaultLedgerPath(), "spend ledger shared by all paid runs")
+	budgetRun := flag.String("budget-run", "", "run label in the ledger (default: hsreplay/<corpus>[/<run-dir name>])")
 	flag.Parse()
 	if *corpus == "" {
 		log.Fatal("hsreplay: --corpus is required")
@@ -55,6 +59,21 @@ func main() {
 			Client:      &http.Client{Timeout: 20 * time.Minute},
 			MaxAttempts: 5,
 			Backoff:     2 * time.Second,
+		}
+		switch {
+		case *budgetUSD > 0:
+			run := *budgetRun
+			if run == "" {
+				run = "hsreplay/" + *corpus
+				if *runDir != "" {
+					run += "/" + filepath.Base(*runDir)
+				}
+			}
+			opts.Upstream = &replay.BudgetUpstream{Inner: opts.Upstream, CapUSD: *budgetUSD,
+				Ledger: &replay.Ledger{Path: *ledger}, Run: run}
+			log.Printf("hsreplay: spend cap $%.2f, ledger %s, run %s", *budgetUSD, *ledger, run)
+		case !replay.IsLoopbackURL(*upstream):
+			log.Fatalf("hsreplay: mode %s against %s needs --budget-usd", m, *upstream)
 		}
 	}
 	p, err := replay.New(opts)

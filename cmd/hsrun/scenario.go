@@ -32,8 +32,9 @@ import (
 
 type runFlags struct {
 	profile, server, scenarios, out, mode, recordings, corpus, upstream, keyEnv, replyOrder, locale string
-	hashSeed, permuteInsert                                                                         string
+	hashSeed, permuteInsert, budgetLedger                                                           string
 	delay, timeout                                                                                  time.Duration
+	budgetUSD                                                                                       float64
 }
 
 func (f *runFlags) register(fs *flag.FlagSet) {
@@ -46,6 +47,9 @@ func (f *runFlags) register(fs *flag.FlagSet) {
 	fs.StringVar(&f.corpus, "corpus", "", "fixture corpus under the root (default: the scenario's corpus, else smoke)")
 	fs.StringVar(&f.upstream, "upstream", "", "upstream for record modes: devstub or an OpenAI-compatible base URL (default: devstub for a MockLLM profile, else https://openrouter.ai/api/v1)")
 	fs.StringVar(&f.keyEnv, "upstream-key-env", "OPENROUTER_API_KEY", "env var with the upstream API key")
+	budget, _ := strconv.ParseFloat(os.Getenv("HSRUN_BUDGET_USD"), 64)
+	fs.Float64Var(&f.budgetUSD, "budget-usd", budget, "record modes against a paid (non-loopback) upstream: spend cap in USD, required (default $HSRUN_BUDGET_USD)")
+	fs.StringVar(&f.budgetLedger, "budget-ledger", replay.DefaultLedgerPath(), "spend ledger shared by all paid runs")
 	fs.DurationVar(&f.delay, "llm-reply-delay", 150*time.Millisecond, "hsreplay chat reply delay (H-4)")
 	fs.StringVar(&f.replyOrder, "reply-order", "", "hsreplay: reverse | perm:<seed>")
 	fs.DurationVar(&f.timeout, "quiesce-timeout", 10*time.Minute, "limit of one quiescence wait (monotonic clock)")
@@ -99,6 +103,11 @@ func newSession(f runFlags) (*session, error) {
 	}
 	if f.scenarios == "" || f.out == "" {
 		return nil, errors.New("--scenario and --out are required")
+	}
+	if v := os.Getenv("HSRUN_BUDGET_USD"); v != "" {
+		if _, err := strconv.ParseFloat(v, 64); err != nil {
+			return nil, fmt.Errorf("HSRUN_BUDGET_USD=%q: %w", v, err)
+		}
 	}
 	tl, errs := findTools()
 	if len(errs) > 0 {
@@ -194,6 +203,16 @@ func (s *session) prepare(ctx context.Context) error {
 	}
 	s.upstream = &replay.HTTPUpstream{BaseURL: up, APIKey: os.Getenv(s.flags.keyEnv),
 		Client: &http.Client{Timeout: 20 * time.Minute}, MaxAttempts: 5, Backoff: 2 * time.Second}
+	if replay.IsLoopbackURL(up) {
+		return nil
+	}
+	if s.flags.budgetUSD <= 0 {
+		return fmt.Errorf("mode %s against %s needs a spend cap: --budget-usd or HSRUN_BUDGET_USD", s.mode, up)
+	}
+	run := "hsrun/" + filepath.Base(s.outDir)
+	s.upstream = &replay.BudgetUpstream{Inner: s.upstream, CapUSD: s.flags.budgetUSD,
+		Ledger: &replay.Ledger{Path: s.flags.budgetLedger}, Run: run}
+	fmt.Printf("spend cap $%.2f, ledger %s, run %s\n", s.flags.budgetUSD, s.flags.budgetLedger, run)
 	return nil
 }
 

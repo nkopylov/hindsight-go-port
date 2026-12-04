@@ -10,7 +10,9 @@ Usage (via guard-private.sh):
 Staged files are refused if they are under corpus/private/, recordings/private/, runs/,
 baselines/**/private*, or end in .dump. If the hash file exists (default
 corpus/private/.text-hashes, override with GUARD_PRIVATE_HASHES), every staged text blob is
-also cut into segments and refused when a segment hash is in that file.
+also cut into segments and refused when a segment hash is in that file. Every staged blob is
+refused when it holds the OpenRouter key prefix or the key value from the env file (default
+~/.config/hindsight-go-port/openrouter.env, override with GUARD_PRIVATE_KEY_ENV); neither is printed.
 """
 
 import hashlib
@@ -24,6 +26,7 @@ import tempfile
 import unicodedata
 
 MIN_WORDS = 5
+KEY_PREFIX = b"sk-" + b"or-"  # split so this file passes its own check
 
 FORBIDDEN_PATHS = [
     (re.compile(r"^corpus/private/"), "private corpus"),
@@ -82,6 +85,20 @@ def load_hashes(path):
     return hashes
 
 
+def load_key(path):
+    """OPENROUTER_API_KEY from a shell env file, or None."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                name, sep, value = line.strip().partition("=")
+                if sep and name.strip().removeprefix("export ").strip() == "OPENROUTER_API_KEY":
+                    value = value.strip().strip("'\"")
+                    return value.encode("utf-8") if len(value) >= 8 else None
+    except FileNotFoundError:
+        pass
+    return None
+
+
 def _git(args, cwd=None, env=None, check=True, data=None):
     return subprocess.run(
         ["git"] + args, cwd=cwd, env=env, input=data, check=check,
@@ -109,9 +126,13 @@ def _staged_blobs(cwd, env):
     return paths, blobs
 
 
-def check(cwd=None, env=None, hash_file=None):
+def check(cwd=None, env=None, hash_file=None, key_file=None):
     """Return a list of violation strings for the staged index of the repo at cwd."""
     top = _git(["rev-parse", "--show-toplevel"], cwd, env).stdout.decode().strip()
+    if key_file is None:
+        key_file = os.environ.get("GUARD_PRIVATE_KEY_ENV") or os.path.expanduser(
+            "~/.config/hindsight-go-port/openrouter.env")
+    key = load_key(key_file)
     if hash_file is None:
         hash_file = os.environ.get("GUARD_PRIVATE_HASHES") or os.path.join(top, "corpus/private/.text-hashes")
     hashes = load_hashes(hash_file) if os.path.exists(hash_file) else None
@@ -122,6 +143,11 @@ def check(cwd=None, env=None, hash_file=None):
             if rx.search(p):
                 problems.append("%s: %s must never be committed" % (p, what))
                 break
+    for p in sorted(blobs):
+        if key and key in blobs[p]:
+            problems.append("%s: contains the OpenRouter API key value" % p)
+        elif KEY_PREFIX in blobs[p]:
+            problems.append("%s: contains an OpenRouter key prefix" % p)
     if hashes:
         for p in sorted(blobs):
             data = blobs[p]
@@ -202,6 +228,7 @@ def _index_checks(top, failures):
     words = ru.split(" ")
     wrapped = " ".join(words[:3]) + "\n  " + " ".join(words[3:])
     escaped = json.dumps(ru)[1:-1]
+    fake_key = "selftest-fake-key-%d" % os.getpid()
     cases = [
         ("public file", {"docs/note.md": "Nothing private here, just public notes about the harness.\n"}, True),
         ("file under corpus/private/", {"corpus/private/a.yaml": "x\n"}, False),
@@ -212,8 +239,15 @@ def _index_checks(top, failures):
         ("private sentence verbatim", {"corpus/synthetic/a.yaml": "text: %s\n" % de}, False),
         ("private sentence wrapped", {"docs/a.md": "Intro.\n%s\nOutro.\n" % wrapped}, False),
         ("private sentence JSON-escaped", {"recordings/x/emb.json": '{"input": "%s"}\n' % escaped}, False),
+        ("OpenRouter key prefix", {"docs/k.md": "key: %s\n" % (KEY_PREFIX.decode() + "v1-0000")}, False),
+        ("literal key value", {"cmd/x/main.go": "var k = %s\n" % json.dumps(fake_key)}, False),
+        ("literal key value in binary", {"blob.bin": "\0" + fake_key}, False),
     ]
     env = _clean_env()
+    key_dir = tempfile.mkdtemp(prefix="guard-private-key-")
+    key_file = os.path.join(key_dir, "openrouter.env")
+    with open(key_file, "w", encoding="utf-8") as f:
+        f.write("OPENROUTER_API_KEY=%s\n" % fake_key)
     for name, files, want_ok in cases:
         tmp = tempfile.mkdtemp(prefix="guard-private-")
         try:
@@ -224,10 +258,12 @@ def _index_checks(top, failures):
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(content)
             _git(["add", "-f", "--"] + list(files), tmp, env)
-            problems = check(cwd=tmp, env=env, hash_file=hash_file)
+            problems = check(cwd=tmp, env=env, hash_file=hash_file, key_file=key_file)
             _expect((not problems) == want_ok, "%s -> %s" % (name, "accepted" if want_ok else "refused"), failures)
+            _expect(not any(fake_key in p for p in problems), "%s: key not printed" % name, failures)
         finally:
             shutil.rmtree(tmp)
+    shutil.rmtree(key_dir)
 
 
 def self_test():
