@@ -1,0 +1,18 @@
+--- recorded e12b3b4450cbfe043e5cdbc1b532acc1cb7beef0f9f2f76a551f1f1d4d83e62c
++++ request 3b1b3b8debb013ee9b173bc5a7cd4fd7dc8b57a21b5729b795b7fcd252245820
+@@ -10,13 +10,13 @@
+           2. Keep dates as written.
+           3. Use the speaker's names.
+           4. Never invent facts.
+-          5. Answer in JSON.
++          5. Answer in JSON only.
+         "role": "system"
+       }
+       {
+         "content": |
+           Alice moved to Berlin on ⟨U1⟩.
+-          Bob stayed.
++          Bob stayed home.
+         "role": "user"
+       }
+     ]

@@ -49,6 +49,11 @@ func newHarness(t *testing.T, store Store, mode Mode, up Upstream) *harness {
 	if up != nil {
 		opts.Upstream = up
 	}
+	return newHarnessOpts(t, opts)
+}
+
+func newHarnessOpts(t *testing.T, opts Options) *harness {
+	t.Helper()
 	p, err := New(opts)
 	if err != nil {
 		t.Fatal(err)

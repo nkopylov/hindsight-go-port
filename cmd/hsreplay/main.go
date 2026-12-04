@@ -1,4 +1,4 @@
-// Command hsreplay is the record/replay proxy for LLM chat traffic (research note 14 §7).
+// Command hsreplay is the record/replay proxy for LLM chat and embeddings traffic (research note 14 §7).
 package main
 
 import (
@@ -22,9 +22,14 @@ func main() {
 	root := flag.String("root", "recordings", "fixture root")
 	corpus := flag.String("corpus", "", "corpus directory under the root (e.g. synthetic, private/family)")
 	mode := flag.String("mode", "replay", "record | replay | replay-or-record")
-	upstream := flag.String("upstream", "https://openrouter.ai/api/v1", "OpenAI-compatible upstream base URL for record modes")
+	upstream := flag.String("upstream", "https://openrouter.ai/api/v1", "OpenAI-compatible upstream base URL for record modes (OpenRouter, or harness/devstub for embeddings)")
 	keyEnv := flag.String("upstream-key-env", "OPENROUTER_API_KEY", "env var holding the upstream API key")
-	runDir := flag.String("run-dir", "", "directory for this run's session.jsonl")
+	runDir := flag.String("run-dir", "", "directory for this run's session.jsonl and misses.jsonl")
+	delay := flag.Duration("llm-reply-delay", 0, "chat answers leave no earlier than arrival + this (e.g. 150ms)")
+	order := flag.String("reply-order", "", "reverse | perm:<seed>: release concurrent chat answers in this order")
+	window := flag.Duration("reply-window", 200*time.Millisecond, "with --reply-order: a window of concurrent requests closes after this long without a new one")
+	gap := flag.Duration("reply-gap", 50*time.Millisecond, "with --reply-order: pause between two released answers")
+	chat := flag.String("chat", "allow", "allow | deny (every chat request is a 403 chat_denied miss)")
 	flag.Parse()
 	if *corpus == "" {
 		log.Fatal("hsreplay: --corpus is required")
@@ -33,7 +38,16 @@ func main() {
 	if err != nil {
 		log.Fatalf("hsreplay: %v", err)
 	}
-	opts := replay.Options{Store: replay.Store{Root: *root, Corpus: *corpus}, Mode: m, RunDir: *runDir}
+	ro, err := replay.ParseReplyOrder(*order)
+	if err != nil {
+		log.Fatalf("hsreplay: %v", err)
+	}
+	ro.Window, ro.Gap = *window, *gap
+	if *chat != "allow" && *chat != "deny" {
+		log.Fatalf("hsreplay: --chat must be allow or deny, got %q", *chat)
+	}
+	opts := replay.Options{Store: replay.Store{Root: *root, Corpus: *corpus}, Mode: m, RunDir: *runDir,
+		ReplyDelay: *delay, ReplyOrder: ro, DenyChat: *chat == "deny"}
 	if m != replay.ModeReplay {
 		opts.Upstream = &replay.HTTPUpstream{
 			BaseURL:     *upstream,

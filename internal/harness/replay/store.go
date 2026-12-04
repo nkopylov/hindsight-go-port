@@ -6,8 +6,11 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 )
 
 // StartupScenario holds the requests made before /_ctl/session and while a
@@ -65,6 +68,35 @@ func (s Store) ScenarioDir(scenario string) (string, error) {
 		return "", fmt.Errorf("invalid corpus name %q", s.Corpus)
 	}
 	return filepath.Join(s.Root, s.Corpus, scenario), nil
+}
+
+// Private reports whether the corpus lives under private/ (texts are not written to emb/).
+func (s Store) Private() bool {
+	first, _, _ := strings.Cut(filepath.ToSlash(s.Corpus), "/")
+	return first == "private"
+}
+
+// fixtureKeys lists the <key>.json files of a fixture directory, sorted; a missing directory is empty.
+func fixtureKeys(dir string) ([]string, error) {
+	entries, err := os.ReadDir(dir)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var keys []string
+	for _, e := range entries {
+		name := e.Name()
+		if e.Type().IsRegular() && strings.HasSuffix(name, ".json") && !strings.HasPrefix(name, ".") {
+			keys = append(keys, strings.TrimSuffix(name, ".json"))
+		}
+	}
+	return keys, nil
+}
+
+func sortedKeys[V any](m map[string]V) []string {
+	return slices.Sorted(maps.Keys(m))
 }
 
 func chatPath(dir, key string) string { return filepath.Join(dir, "chat", key+".json") }

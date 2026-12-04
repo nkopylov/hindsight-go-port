@@ -1,0 +1,52 @@
+package replay
+
+import "encoding/json"
+
+// Usage is the token accounting of one answer, for the spend report.
+type Usage struct {
+	PromptTokens     int64   `json:"prompt_tokens"`
+	CompletionTokens int64   `json:"completion_tokens,omitempty"`
+	TotalTokens      int64   `json:"total_tokens"`
+	ReasoningTokens  int64   `json:"reasoning_tokens,omitempty"`
+	Cost             float64 `json:"cost,omitempty"` // OpenRouter's usage.cost, USD
+}
+
+func (u *Usage) add(o *Usage) {
+	u.PromptTokens += o.PromptTokens
+	u.CompletionTokens += o.CompletionTokens
+	u.TotalTokens += o.TotalTokens
+	u.ReasoningTokens += o.ReasoningTokens
+	u.Cost += o.Cost
+}
+
+// parseUsage reads an OpenAI-style usage object; nil if absent or malformed.
+func parseUsage(raw []byte) *Usage {
+	var u struct {
+		PromptTokens            int64   `json:"prompt_tokens"`
+		CompletionTokens        int64   `json:"completion_tokens"`
+		TotalTokens             int64   `json:"total_tokens"`
+		Cost                    float64 `json:"cost"`
+		CompletionTokensDetails *struct {
+			ReasoningTokens int64 `json:"reasoning_tokens"`
+		} `json:"completion_tokens_details"`
+	}
+	if len(raw) == 0 || string(raw) == "null" || json.Unmarshal(raw, &u) != nil {
+		return nil
+	}
+	out := &Usage{PromptTokens: u.PromptTokens, CompletionTokens: u.CompletionTokens, TotalTokens: u.TotalTokens, Cost: u.Cost}
+	if u.CompletionTokensDetails != nil {
+		out.ReasoningTokens = u.CompletionTokensDetails.ReasoningTokens
+	}
+	return out
+}
+
+// usageOfBody reads the usage member of a chat answer.
+func usageOfBody(body []byte) *Usage {
+	var r struct {
+		Usage json.RawMessage `json:"usage"`
+	}
+	if json.Unmarshal(body, &r) != nil {
+		return nil
+	}
+	return parseUsage(r.Usage)
+}
