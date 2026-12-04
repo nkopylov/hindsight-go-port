@@ -1,7 +1,8 @@
 """Builds baselines/python-1.3.0/systest.json from the results files of run-systest.sh (plan P0.18).
 
 A test whose status differs between runs is flaky; its reason comes from --flaky-reasons
-(JSON {nodeid: reason}). Exit 1 if a flaky test has no reason or the collected counts disagree.
+(JSON {nodeid: reason}). Exit 1 if a flaky test has no reason, the passed sets differ outside
+the flaky list, or the collected counts disagree.
 """
 
 from __future__ import annotations
@@ -53,16 +54,21 @@ def main() -> int:
         tests[nodeid] = entry
 
     passed = [{n for n, t in run["tests"].items() if t["status"] == "passed"} for run in runs]
+    for p in passed[1:]:
+        for nodeid in sorted((p ^ passed[0]) - reasons.keys()):
+            print(f"passed set differs without a flaky reason: {nodeid}", file=sys.stderr)
+            ok = False
     out = {
         "reference": "hindsight-api-slim==1.3.0 (PyPI wheel, .venv-ref); hindsight-system-tests from tag v1.3.0",
         "collected_expected": expected,
         "runs": summary,
         "same_passed_set": all(p == passed[0] for p in passed),
+        "same_passed_set_except_flaky": all(p - reasons.keys() == passed[0] - reasons.keys() for p in passed),
         "tests": tests,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
-    print(json.dumps({k: out[k] for k in ("collected_expected", "runs", "same_passed_set")}))
+    print(json.dumps({k: out[k] for k in ("collected_expected", "runs", "same_passed_set", "same_passed_set_except_flaky")}))
     return 0 if ok else 1
 
 

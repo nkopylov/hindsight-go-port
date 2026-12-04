@@ -196,15 +196,24 @@ Findings the notes did not have:
 
 Setup: `harness/systest/` = `hindsight-system-tests` from tag v1.3.0 plus the harness shim (H-13); server, worker
 and admin are direct execs of `.venv-ref` (`python -m hindsight_api.{main,worker.main,admin.cli}`), stub embeddings
-384-d, `pg0://hindsight-systest:15499`. macOS arm64, 2026-12-04, two full runs (`scripts/harness/run-systest.sh
---runs 2 --baseline`).
+384-d, `pg0://hindsight-systest:15499`. macOS arm64, 2026-12-04, six full runs (three pairs of
+`scripts/harness/run-systest.sh --runs 2`: implementer, verifier, fix round); `systest.json` is built from all six.
 
 * **Collected items on v1.3.0: 499** (13 §12's 501 is 47831d5). The two extra items at HEAD are
   `test_35_pages.py::test_moving_a_page_onto_a_taken_name_is_refused_and_changes_nothing` (#6926, the 409 fix) and
   `test_113_knowledge_search_reranked.py::test_an_agents_mcp_search_asks_for_the_rerank_like_an_http_search` (#6871).
   499 is the expected count for G0.12 (`systest.json` `collected_expected`).
-* **Result, both runs identical: 495 passed, 2 failed, 2 skipped**; the same `passed` set, no flaky items.
-  Wall time 677 s and 694 s (pytest; 13 §1.6 guessed 10-15 min). Slowest: test_57 reembed 54 s, test_21 recovery 43 s.
+* **Result: 495 passed, 2 failed, 2 skipped in 5 of 6 runs**; the `passed` set is the same in all six runs except
+  for one flaky item. Wall time 668-694 s (pytest; 13 §1.6 guessed 10-15 min). Slowest: test_57 reembed 54 s,
+  test_21 recovery 43 s.
+* **Flaky (1 of 6 runs failed): `test_95_model_call_traces.py::test_embedding_and_rerank_calls_are_in_request_history`**,
+  `StopIteration` at line 42. This is a race in the upstream test, not in the server. Trace rows are flushed in 0.5 s
+  batches. The poll lists embedding rows, then rerank rows, in two requests, and stops once any `embedding_query`
+  and any rerank row exist. The consolidation's own `embedding_query` row (operation `consolidation`,
+  `consolidator.py:2778`) satisfies the embedding check. So when the recall's batch commits between the two reads,
+  the loop exits with an embedding list that lacks the recall row. The reason is in
+  `baselines/python-1.3.0/systest-flaky.json` and in that item's `flaky` field; row H-ST2. `systest_baseline.py` now
+  exits 1 when the passed sets differ in an item without a reason (`same_passed_set_except_flaky`: true).
 * **Failed (prod freeze ≠ lock, 17 F1): story 114**, `test_a_connecting_client_receives_the_banks_instructions` and
   `test_an_oversized_text_is_refused_and_the_old_one_stays` (`KeyError: 'instructions'`). 1.3.0 puts the bank's
   `mcp_server_instructions` on `ServerSession._init_options`; the prod freeze has mcp 2.3.0, whose `ServerSession`
