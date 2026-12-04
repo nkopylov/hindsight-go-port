@@ -1,0 +1,90 @@
+{
+  "key": "fc1535c27449288c33d24351eec9725a59e29b97240b1b4cfb83da348936f0f4",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "Return valid json only.\n\n\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\n  \"description\": \"Focused 1-by-1 verdict for whether a new observation duplicates an existing one.\",\n  \"properties\": {\n    \"action\": {\n      \"default\": \"keep\",\n      \"enum\": [\n        \"merge\",\n        \"keep\"\n      ],\n      \"title\": \"Action\",\n      \"type\": \"string\"\n    },\n    \"text\": {\n      \"default\": \"\",\n      \"title\": \"Text\",\n      \"type\": \"string\"\n    },\n    \"reason\": {\n      \"default\": \"\",\n      \"title\": \"Reason\",\n      \"type\": \"string\"\n    }\n  },\n  \"title\": \"_DedupDecision\",\n  \"type\": \"object\"\n}\n\nYou reconcile long-term memory observations. A NEW observation is about to be stored, and it is highly similar to an EXISTING one:\n\n[NEW] The repair cost 98 silver marks from the school fund.\n[EXISTING] The repair cost 96 silver marks from the school fund.\n\nRespond with ONLY one valid JSON object matching one of these shapes:\n\nFor duplicate facts:\n{\"action\": \"merge\", \"text\": \"...\", \"reason\": \"...\"}\n\nFor distinct facts:\n{\"action\": \"keep\", \"text\": \"\", \"reason\": \"...\"}\n\nDo NOT use key=value lines, markdown fences, or any text outside the JSON object.\n\nIf they assert the SAME fact (wording aside), set \"action\" to \"merge\" and provide \"text\": a single observation that preserves EVERY detail from both. If they differ in ANY important detail — a number/quantity, a named entity or language, a negation, or a condition — set \"action\" to \"keep\" and \"text\" to an empty string.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796406121-kLfL42dfYl0XStT32wD4",
+        "object": "chat.completion",
+        "created": 1796406121,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"action\":\"keep\",\"text\":\"\",\"reason\":\"The repair costs differ: 98 silver marks versus 96 silver marks.\"}",
+              "refusal": null,
+              "reasoning": "**Distinguishing Numbers**\n\nI’m focusing on distinguishing the numbers 98 and 96, which seems important for wherever I’m headed with this. I want to make sure I remember to keep it clear and organized, possibly in JSON format. This clarity will help ensure that any further analysis or tasks I need to perform involving these numbers are done correctly. Keeping things structured should make it easier later on!",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Distinguishing Numbers**\n\nI’m focusing on distinguishing the numbers 98 and 96, which seems important for wherever I’m headed with this. I want to make sure I remember to keep it clear and organized, possibly in JSON format. This clarity will help ensure that any further analysis or tasks I need to perform involving these numbers are done correctly. Keeping things structured should make it easier later on!",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrEvtsJUXUvOHlt5hWN9Rys0gVK0B3ALlxvk5lxzJ9Zi_WYmfYjbFgcY7u7PUMYJJRSu9lsMJUnS5rQJ9VilgKYvVLhTQ_yD2tIVf2a-exW5dVye4vcx9WwCwb1SJ0hMlRiVcHHz1UNl8qUySVwFXU4PXjQ_SDjN8k0dtXFCUdXMG753_XCRafCBCbWhNGdvbn9FgvGufqrZdz00XtkWikCPNMtomqO3cGLehyglDrGcaKF-jlol7fLXIpadcCp_x3pikZjoEu4ZAY15tEW9x4NQ9EL7eqtkZNs0jmt6INmuTzxHeZIEqANgR2xux6kabgsGifLtpRCpObIpCRA4hWJseXzM0k7MVs18YIFnnnYLpGiR8Ja71gs3TmMXaI2TWPwoRQQ-RXNLSfSUZbhYFkYCpmxk87jCONJBtUOdcMSE9Aa-tQNT1NF8FcU3MR22TVmK4lP7sD4ulPI_0IMMV2Hi7Ms3Dw7GyorT3KCFF6iZWDE8fazRNwZLPEvPhhidadxoGOIbv-f4AeGv4emZcoIdVLznRLRSAk3y8tMrJcmqMuZ2Qq9CkhVB33Rokld9fEdCZJl4pwTaoV9_zfv4jdF3H7FINo7Qy52MgtiNILhT8N8Hlgh4R1Qmtt3xAxPLZD2uR2iLtxqzUdudvJdpJ0pwdAn7BJXkrSI8bodkBWcsf34jhqLb5ep2whSXjYAdBMKBOnNDdnb-CmWunn-4poYSRka9eQYSgiwRpBlDEMxmvC4CWctPE5HgYuHDsdDyi8FcUhOcgISAdM9st9lPUUR0GEimI7IWeYUv-VBsoR7WdtXHR8NT8Uk4WFCN7D4pb3AordHsXohWYw_3BWwvcjlNiVvoVIYhsYk5n2FyOKClzUFKy2aErzQDqfbJXdLzQr8jX_wrisBybtA_JuLadhxgKgnF3-FH5dgYYs-vb5KNmCaHBiqLsLq5mkyjDj2iLGrJ0iOFnB6hIh5ohP49KEZh0uPKdv6REIuLNqPrEWWSaSmE2OXL-Fe0WRbtYsLv-nu7XEBiRJf10L1tEVVtCGRuRp7rro0xeuNZ1XctFoVRwB-INFnZxEB0bYSw6VTHaK5K-4ugAFeaBCFj0a57c8uwWjFq63KikqwsWLBJw3XjdYgPSP5nJnc7Le14yOu3eORcrAvaF9EqydsoqXIsgql-oO_bH6fkj_XdJMzim0E5NXg4XFklkEiVg-FKuTx2hw6basTEN212SO74cCsw6ycyfAR8Bpbx12P3K_3ozJB87ykabhZhV2xmnNa_ATb00MOE2c-5GjvbrPcW_gWAb7CnS3UsUFHS7oWA3uALcTi0a_q8QQY_-Og9c2gG2x9_CtxCrjLzB4bqe973nDfUWlyX_e3OoJdanlVW6rmkUzmUAY5pPiJCE6votW0g7Z2VuPy8CBmHXoK50rCTL5RJ7kLGwd_Eq9mw3_wEzvjFefIy7ffyTASe79y9njkEr0sBf1d__OpTQsimglmbvLBawnwNP3oP7nnT0Oef-KKHkttfhpjAEjvAkK5SMYrMPaBkV4t_VZZmIX_WYt7Y73xazPG_edZwB_11XIbT8XONFrMFFITbqgvrJjnTaddfHDHcbptEoJFs6b0dkJMG86jk3-FjL-ivlw1gBmVcOrwlA0HnMY2o3LQU6Gs05_7nR2SbU3SGYSbKbGY7XyUDt1Oe3sKK7mJUibZSPBaZDx2-C_T9jhkVveaOWWdnKAurbpm6U8yTXeN3aT6MeBWM-s_BBcOE5p7Dy5HWT8c7roqmsX-lHz8FU1k5s7B161PNFN7f6Of1zOJkyvKU8XfINYLWJpXlE4EIjh5KrhIxZ3DwjbC0XXKF1dkFI_t1Flq2dkMMrR9DOfrTFP4fOUFgm7H9CgNPe0fkcEg9hbAhUHlPIc17T6dXz3lJbATLT2ggMeS5VR2wITKJjNmKnFWK8-jB-6IqqY9SW3clyNNcvfZIf9_vr6rlLHMCDVJkgrtsNmuTe1vPo4joLCpGfC6rtXWaBuVe33YoaYsjtKhbfc-oqxBvc9_qPo2_gdEjjGWbp4uWZYpGrMVvlb-aLGzvom73PiCpWL_5RXzkNkItxvbOQIrztbWu4BS91D4GvH3fMfao5wyE4o0vJlmp5FbtAxFc6qwEVk350_cvrtxX57WkQ5skYBhzvHinHNRScdllX72utVo-NxAU9rFRZrwReFSiAPFufEPY5fGcDPsXWZWX-fShtJZE8DpPBpaMkt5BEOKaKzLVhODQmDPGhB0rU5mJi8lnxU0f74UCXtYPqfB_hLRXk7nZu__cWFrUqbL0Nji8btKU6xoPFPiyLOmfKJeGwT4j4qsbB3HQLXAbK4nVETu_xNLvQ63W7eUXaM10-OktmEqWIBuEa3hDXNZ2-RUAK4em1b28zbJ01K-dXqidW0jkl2ml0nr3Lh0haPpecdmMN64TmMJ1QB3BeskjwRww0eTDW4fXL590zPdSCZNnwNoL2BFp9TDB4gYsf9Vsk4eplZNSAn31rE34mhYl19soQUsZis1BD03iYq4HUaFbJVPOgQmjca98G1-kZP6sjeypP8bV9x-N2rZ0dL2OHlSrnT1mgBcQcEZa0PBnc4qWrbgvk8I1csM4p0hdrnQtmnKxIxqTt9rxOWrurZkD68UesRbr9L6ZHU7EOTC2lKs7W_xgMOPneQQzaFOPFfIutmKBE7eJL3vdzVgie2Rd0EtSa4IKboM4Af7iAsueLHXtdAoPJ-FxmtstrHyKTUVDfwLyw_ZHHgtq094dYIVpdyEsdmuPj0P2dloTU-3OtGM5bd3829wf0=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_01e442f4494443a1016b12fb6b416087d2a1654e961db247e3",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 392,
+          "completion_tokens": 53,
+          "total_tokens": 445,
+          "cost": 0.0000657,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0000657,
+            "upstream_inference_prompt_cost": 0.0000392,
+            "upstream_inference_completions_cost": 0.0000265
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 19,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

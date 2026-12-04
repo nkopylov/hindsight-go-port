@@ -1,0 +1,84 @@
+{
+  "key": "df3c525e91a3a073691a2955b0e222a16e4f5ea495eba025be6a730b26e44d2d",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "Return valid json only.\n\n\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\n  \"description\": \"Focused 1-by-1 verdict for whether a new observation duplicates an existing one.\",\n  \"properties\": {\n    \"action\": {\n      \"default\": \"keep\",\n      \"enum\": [\n        \"merge\",\n        \"keep\"\n      ],\n      \"title\": \"Action\",\n      \"type\": \"string\"\n    },\n    \"text\": {\n      \"default\": \"\",\n      \"title\": \"Text\",\n      \"type\": \"string\"\n    },\n    \"reason\": {\n      \"default\": \"\",\n      \"title\": \"Reason\",\n      \"type\": \"string\"\n    }\n  },\n  \"title\": \"_DedupDecision\",\n  \"type\": \"object\"\n}\n\nYou reconcile long-term memory observations. A NEW observation is about to be stored, and it is highly similar to an EXISTING one:\n\n[NEW] The repair took place at the Schoolhouse on Copper Hill.\n[EXISTING] The repair took place at Schoolhouse on Copper Hill.\n\nRespond with ONLY one valid JSON object matching one of these shapes:\n\nFor duplicate facts:\n{\"action\": \"merge\", \"text\": \"...\", \"reason\": \"...\"}\n\nFor distinct facts:\n{\"action\": \"keep\", \"text\": \"\", \"reason\": \"...\"}\n\nDo NOT use key=value lines, markdown fences, or any text outside the JSON object.\n\nIf they assert the SAME fact (wording aside), set \"action\" to \"merge\" and provide \"text\": a single observation that preserves EVERY detail from both. If they differ in ANY important detail — a number/quantity, a named entity or language, a negation, or a condition — set \"action\" to \"keep\" and \"text\" to an empty string.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796405853-J6VNRtUrDIv5MjBiuPV0",
+        "object": "chat.completion",
+        "created": 1796405853,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"action\":\"merge\",\"text\":\"The repair took place at the Schoolhouse on Copper Hill.\",\"reason\":\"Both observations identify the same repair location; the added article does not change the fact.\"}",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrEvpf1Q8hpp6_i2gPbCyBmn4vkI9l_NprFox_ainjMRPqw0ZrqCGdB66_pusb2aow0aKEdaNZqGv5VCAYuhhkWzM7vWG1hSl94I9M8Hlg8ua2uCdfbIIKmx71KKjsQ5RyfcFyIMAX0_1pfqPMbFg2JVLI681e-AtWbBtAavnVy2lVgTeoKOeYxuG4OEKyVMrcRqk9W53JZUpCzLp0hPZ3tWOEgVGDxc75Vk_v_GZ4GDxxhz7yqOKcXOqTyYzwAE4uhN5x_oJXv2rhbxoaD4ItH4X9mPVRfYtecBKG5rPoXRQzKSEdXPPld_EFEHpbcZaBKfkzUbqDYvB7SY8fKsuTIRW-i8PJmqn-OyIZYUG6XishAyOCfQFvVJviVKvdG6abwM7HVd47gemVI4fw1RSzhJlbNYThGF83MWYV2HOEKyLDzY75a1Ef1JB5JWoO6ryZVba05EI6o1lqtBDN19zriK2BAjkaSh_JWKJk9M-qvaMghU8tCjAQorYkAbxHZL9ivmO9t2kQ2yT82Z4rJ6oNJyj3Prre8OtxbQZe4n7Sv3XwXwNHde6zX-DrFjgAqTDyMzcfea19S6t5jkebHcp3gR9KSweCR-vLpHTcgS-UmKy9aXwYEDQUysJPRIhENPWutQhYdX51JmfSi9qWkMKBglxZOYtpF7RDv58gLowZJek8v9orlDP2v8y0wuCIEpzmwwmtazRQR_iUTVn36YWSdx5dVKUF2yOqzvNjAxLcQTOQGApXLKPk_DY1NtYMaqv8bi9rfEpnK9v840mCsZwLVP_EqT8LR3ad17olQOuSqOwUPYwWh0rDNwKREyLJ0mTrG0n6croCCO7x9xjGuO018ABL6osV-h_CPWAK4sMonWCcX4zo4g9YboFiscPXJKm-e_aTdHRndqZAK_8GCE5iGv3rWbGFYxWfqt7j6kSmugS-E2SJxE-VfJ2cruauZzLzpDbzfzQg1oQqFix3MzPCGU9H7wiTABeggO9W5ilv1vSvzCt7XCDTc75YZH_73f28Xrvl429smtuIJ0CcSuJDQ1eyUag3C_YUpS5AUiNT8FIKL5VmsgX_etiTWs_l-EVpZPr6TTZ1MoWW6yIQyyNpB_vqMhGrGbrfHnF85S5Z2MYasJGzQCDJ9KRCJ8EbjI3FzxUqJ9fvWK_F9UttAdnKdqO3CwbOO_ylhbjbnxFGGy04HiwfEvUiREJgrGyrJNyAXJp5mDxgqeJJv3PBrBJegfmZAj95x1y23He3uAkjURBA5p3HtmoGawYYWjcAeYGEowREdwMopA9Cv-0J-Knt3VgBXCwwB56N0XFiFNLyEKOo97YH_ZFkyL-wdCWI1-_AuDjzyURq7nosX_UecBwJlDJD27kQWN0SI3R1DUPdh68CaVRG4kjqohAK7ypbCy3vL1qWd3TnI1hbrmmIbbe2_-QYGZBveZcdX21qJeyyJmx5sxvUTV0uod-7owMMsXo2jC3mDNAYIQgLMe8ETDOR3oM7-CUzb2D8cwRJYyunPnBfd4tPfwTFQAhXFihJRPBxc0jyNEEeaem2bn6J--FtPm3ac_ITEImL6XhZmFKzFUdzcXVUMEjq0ZjVAZAJBrg1ykqmHLfh8R8_JSZoCN6QEE3v1V2S1iA-r5AT2X3xyu1vHHu6gJjjS30QG-7LapZqkpsChgZjyfVKU7XLRra6drzfdW3tNGOgpwk5O9cY0yAqwimB8v5iZQWhbM2ujqP40No1hpMbDkdchky3S8T4xLctGmZ8Jq3LiB-eHcTB-o1KSmqL128l2ZMAEtbJ-IbpChD_mPgbRPVS4awjoaT_JPeaTXO8YtZtqZHNhlhoXwekJSSbUQDpYUPJVB_F8xquBkreEatDbuCV1VQunPajb30s7LVT0EZPeKmLROHg9G_9MGPJOahxU6eoRoBe27ZX39dbmW8Qu2oGxZ7v99Olb0Zrx6VWPRZlW3PIKd2U3Jj2Da4dy7QNZv_uahSPd-lgxpnru6Bjulbia4Xwe3ubb8J4kbNSKglX5LIAqWYRutchxVn9ihI2Xy6UTS8TeiuLfKEBZ7OM8QIW3RDN60AkCrSNE8SwHcgm8R7Z_JKDUdDBNX4YDAdLTuv6gWWqAKS2Z_Usvd3kN0MavljwqtBBl172x4uS6kOkLrNa16e-wSYvFod0WLJE2iC9QqR0xMgnAgHoV1qfdSMhtGDANfrp1LvnbN3UNnTEx-JwljuG6C7kV4Pufgs5Pli5c9Um-ixOVfsRVwKSCn2Mm0iE0v084Z6LgLybc5R0yZsiGajKkK-rYmT53vGFoH9huR6XNmcH-7p9x9QJtwxKByAEEfHx588ktcspYgnyG14vEqOA1O_kU2biZXEgcNqv7l11uj25wdUDqeXjwZ2tGxzkSnhQF5ec6WXjZAf8E0MXz6hV6jSP7hl_RUhfbtSyG8puCs63s4KgyCYf9QV-R5uVyHzdD9dkfyzVvXl7HdVwp1S1DTHB3mPU3QQRJ1U8q0JCJcq5HsGlU0XQ2Ns8CPtISjkzLrBfOFTCmJZtusNusjZcYcwQHoLFFL0fv55Vj-6kf47Nk7kSmFI6KPtDS4E5uXO1Y-xoJWtYrersXphFTjuzbz7ZGKiGEciixlnb5T4CRNA4z2WiGs5tP706HgjmdRwYNEwG7OAQLXeCi9K94egO61VM7zoiMFbsEZlK0uMUlMJnQLdj449Kca6R1pqBbK4cExfH2b7JjXZC3sC5qwABjAKr1tiuGMRmdQm6Gy3iqu3kLW07UazrFr1pT7wnkX258ufusL87sJHpPNNyoJmuAem47mZsYUt0lxYgmkc4yum2l9oBSdEhtHXJ35XH_knhoU60eFqDwmIdc_baGlZFJeYl_KNhbJsLRfQYeAJZYFqXX3EsaKqrdFZMmvr-30WRQ3H_WhWUOZV_TpDiVYlg9UaPNVAzUqN1QajWCXYghLruK3R6l9erxzAq1WubbjiIwcTEgQ==.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_0400d5c89693ae1c016b12fa5e489c87d2be844d46ac07f49c",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 391,
+          "completion_tokens": 78,
+          "total_tokens": 469,
+          "cost": 0.0000781,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0000781,
+            "upstream_inference_prompt_cost": 0.0000391,
+            "upstream_inference_completions_cost": 0.000039
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 30,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

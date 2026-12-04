@@ -1,0 +1,84 @@
+{
+  "key": "4c3f6ab98af841c96062886c4be7dda8cae9e41fe5847c1e607db3ce4ebd39d6",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "Return valid json only.\n\n\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\n  \"description\": \"Focused 1-by-1 verdict for whether a new observation duplicates an existing one.\",\n  \"properties\": {\n    \"action\": {\n      \"default\": \"keep\",\n      \"enum\": [\n        \"merge\",\n        \"keep\"\n      ],\n      \"title\": \"Action\",\n      \"type\": \"string\"\n    },\n    \"text\": {\n      \"default\": \"\",\n      \"title\": \"Text\",\n      \"type\": \"string\"\n    },\n    \"reason\": {\n      \"default\": \"\",\n      \"title\": \"Reason\",\n      \"type\": \"string\"\n    }\n  },\n  \"title\": \"_DedupDecision\",\n  \"type\": \"object\"\n}\n\nYou reconcile long-term memory observations. A NEW observation is about to be stored, and it is highly similar to an EXISTING one:\n\n[NEW] The repair cost 51 silver marks from the harvest fund.\n[EXISTING] The repair cost 47 silver marks from the harvest fund.\n\nRespond with ONLY one valid JSON object matching one of these shapes:\n\nFor duplicate facts:\n{\"action\": \"merge\", \"text\": \"...\", \"reason\": \"...\"}\n\nFor distinct facts:\n{\"action\": \"keep\", \"text\": \"\", \"reason\": \"...\"}\n\nDo NOT use key=value lines, markdown fences, or any text outside the JSON object.\n\nIf they assert the SAME fact (wording aside), set \"action\" to \"merge\" and provide \"text\": a single observation that preserves EVERY detail from both. If they differ in ANY important detail — a number/quantity, a named entity or language, a negation, or a condition — set \"action\" to \"keep\" and \"text\" to an empty string.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796405710-YEBGGFyz0z7m7EWiziM6",
+        "object": "chat.completion",
+        "created": 1796405710,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"action\":\"keep\",\"text\":\"\",\"reason\":\"The repair costs differ: the new observation says 51 silver marks, while the existing one says 47.\"}",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrEvnOL5XUvoNTW4vcFhuadjEIgZKFykKJUDUBEIHUWsH-R3gWJx5Zt9YeWRX2KcXonHqTL4V5DYgBSCsBEmc1QyhIqaqyXVcNvBxmjNMKWxShkkY-PKONLVyz6yzp_MhE-b4fUR_9yBrpuUnNVlnx2SHsXKbq6q7zpeVtGaw1rDh4IrXBP6sHDYYKabENewlf9HmO3FtFO4A4lMnGaKcaNr3flKv70CQRYCvAedADx0zwO-GCjfDkiZijlt0kEnMTanOS9O6XBZP_ZAmv32E8GTfbrHmWmBjdcWDeZLflvamFCB3fED0XiyouUqum-og8_JZwQb9X7HZYAuY2ZQEr_izN7Ki-s_AeuN5sNd3Gv96DJeKVL2thCV2nkVH3YImRZO2orbq_UATEn5GH9zdvf6HZXTUzGvQllwEJs8pIogOPwW0y6-sW4sDb9Zq8pp6wfaWzCnNRhSvq7So35XIzt93yl5jDrk21FEWM6l8tYrfdEe7AOUKvEqrTd_no1urewM5N8AYjNdgc0_U7gOfDdhgc6z0R2hoS5vqQyK6moTK3CKV5JIgK-uCVfZjg0-BjYuES-ogUOGoGL4GvyjDdACFB2hvKh9J5Me0f2PqkFv5C7ozx4WbKYZ-gDRjju4bRPEk3FM1Iwh27LL9eaWhYroWLJolsLg8NweAqC9MA7ZOmNzecM3XLS7jFyAKG0BhLnGurSFk0_9Z2qck5qJaVBdWPFc2ZTnB-Qs3hprlgEIalViJV3zlrkuyRmAN34t4vKk7MqtP3UxNfeA8rsrxlN0hhYkjHI2BjXiBJPMFSYbX7QT38193PVA1DSEsMEvz7ADh9Hk9d_FZYYRH2ipsWDDIJ96DfxKMLpbUtPLzKbShWiFphptJ325nMfDh3H57gEyWefzzCXJ9L5mqVvgKwbt8Ae4PfKTU8RkUYNCOL-JHRIGBrG_naYzrmZ4MmqrYII_gdb9RtNMplAJ7-2Uw2_wOTZyX0RjQ0StlHgo1qpZXS2e7fNIQVFYacA6Aanr8USZbafr-iShAFTBMWpcWSlCln868mMldLlFPMuFJKki04LOndil_fVxypo7EenlzsfeaZ_1iN-sNxXI5OghLGio0yKaJmrtISC4Hy6sV3FAuTy5q-EfxOqAlb6AT_zzTxPXMnj7dxtTYAyJ5UUMYK2ZYWI7H-b1YP1AolJ4TbATZFVDuOYBfTS8hh4yHAAn-KP7nc7wZuMljE3HidHbJVAXOdHCUQFjCrwGaTyHLizTDciNURzovTAfgjxJpHBCbHz_c5k0ICf9HwcEFDM6Awlla79CXuqQj861DQ4AOmBA02i3MiNRA3KCKEILQTtuCNTP9SgbPYIS3npY6sRNjMcZVgWUr5mp1tJ69smrvOwY3HtfDyg1LUZsexuAm222I2rUV9aiY0XOT6KA_TgqD01hyDeHnCPUVO48sYLB4HKUVZQPTzsqhUTkuwUKTyEYFFASdpVmCx8hqzqUrK5LIw3GbguHzlamKSGN25O2pn5gPdfSIihGN8wF5a77T-UeL9a67EDBl9RHIcVxYYKz9TmbWxPGP8u7088-lyWvqrX7FLEcCNCjQSX1RXVNwzZng0yiuFsfQXDGziLmzMgR1cSD57Mbw8ayF-4cncMgXcFypm8bfn5Jo0r0NrWnmCVgofs_ofo16DRH7n3dI0i9QpA12pi4WHSSmaLbO53oiBKkoKgHWejzxzmQ46T8zynP5uRSeWlD_JZO35M_jVzvzKjp45OSV87WaWwYuwAJqW7Ktzvt0yQ01L7e6CXQgfAp_gKUumHGv4ODPNXIcJROuc3toArPM484SuUhE6bxYMaXhRFNGHUHjGzxzhvvkuS1VISQPglz_-y-qixtsiOGqHQ0a5BIdhDJRyfWPJXy-adFZBpRcU5PMnnwU_yOZZ3kyYdS1KHKtgbke-D9bXlu8kWWasZm3pc0ApyDVFhI0rB-TVas_bC4SLyi9WmRj9mKV1qkbYTeBZUC2_a2xy9dfdgPE7Xb5NLGDWkCuZC-WfK-c5NvMqcpDXXKYgan3hjtuHbo4eY8X1b5-IXqObB5AIxqVXoMiLpH4fEeOCJ4O0CTxFSQ-zto-yTNJYdMzI2M-dDYsB63NZ68tobA6FdswiY8O43H5QMCAjfaOYqBthH8u3NMWwArlEDdED8aUWGtYjEFlLJHCTF-8mZhvPFi5te9lOQ8X8IV38hD-jT9JoZ7pLgeQ03OZr2KI3Q0meJmMvl85bvPvKaEOcqAJOkfb8w5m5BGkMfTmXalBjdjnByk2bu8srsyp_SLD5IndDdVt8CsX8IWUCisom6MRiuiPLmLlh0jr6V3yrQSjBLymXpibt39BQ5lNsQMmjtqhrbsa6sV4Gu_LODENpeIWalniKVZU2jA-cmnmI2iizKGQTvo07HHMs-nn0CgVVoVQaO3QYXZ_HZq6qt2AiW7DBTGZEXbt4-Ly_PCtTN17V2KSHXOlmhQVtUuiZsC4xbM4JtjyRKU665vSOzF3EDUjWFsXK6mb_WlhiTagiiydrkxD6cY1qW0ustVV6HWHlVYkBsIh4pMzlYeZji3d8-rmVVidwO6-K_NyEfHRDGXYKuZt0CU_nNg3uCnxTVQeHFerMxJuiyLBR3i0Rp5w7TymrZzCEXAitHpQXVilIjV7bMMzwhvKNiy-PKkzCd_yYYub3pl0yWm1ONgxP2EEznuKlAARIAg6PpkrPvXqpSbeW1AL9d2o6w01j7FTgjMW5zEZfCMZ_jwle.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_0e8d66157b57fbba016b12f9ce960c87d28a3459e6d0312709",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 392,
+          "completion_tokens": 55,
+          "total_tokens": 447,
+          "cost": 0.0000667,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0000667,
+            "upstream_inference_prompt_cost": 0.0000392,
+            "upstream_inference_completions_cost": 0.0000275
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 14,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

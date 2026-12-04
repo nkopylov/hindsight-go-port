@@ -677,3 +677,71 @@ chat model (one denied request, operation failed). The evals turn observations o
    - consolidation order in S19 (`llm_requests` embedding rows of the consolidation swap inputs).
    MockLLM makes these ties frequent: every chunk yields the same prompt-boilerplate facts ("Write each fact in
    the language the Content above ...", "Context: none") and their entities.
+
+## P0.19a Pilot recording (C7)
+
+The pilot was recorded against live OpenRouter on macOS 26 arm64 on 2026-12-04. It used profile `exact` on the
+**unpatched** reference: a clone of `.venv-ref` under `runs/pilot/venv-ref`, with the RP-3 files restored to
+v1.3.0. The hindsight_api manifest of that clone equals `harness/ref/hindsight_api.sha256`. The recording covers
+all 31 public scenarios (30 synthetic plus L01) and is stored in `recordings/pilot/`. It cost $0.30 (ledger) for
+401 chat and 2,696 embedding requests; `baselines/python-1.3.0/recording-cost.json` has the breakdown. H2
+(`hsrun check-clock --profile exact`, through a recording hsreplay) passed.
+
+### C7 chat wire shape on gpt-6-luna (08 §2.5, §3.2)
+
+**As expected, with three details that 08 did not pin.** `harness/checks/C7-chat-wire.sh` checked the 356
+distinct recorded chat bodies and found 0 violations. Each body is attributed to a prompt file by its first
+message.
+
+| Prompt (first message) | Bodies | `response_format` | `max_completion_tokens` | Schema |
+|---|---|---|---|---|
+| `retain/base_fact_extraction` | 117 | `json_object` | 64000 | soft, appended to system |
+| `consolidation/system_head` | 99 | `json_object` | **absent** | soft, appended to system |
+| `consolidation/dedup` | 126 | `json_object` | **absent** | soft, in the only (user) message, after the JSON hint |
+| `reflect/final_system_base`: tool steps | 9 | `json_schema` `response`, `strict: true` | 16000 | strict |
+| `reflect/final_system_base`: final answer | 3 | `json_schema` `response`, `strict: true` | **absent** | strict |
+| `other/probe` (`Say 'ok'`) | 2 | none | 16000 | none |
+
+The table only covers prompt kinds that this corpus reaches. Rules that held for every body:
+
+- No `temperature`, `seed` or `max_tokens`.
+- `model` is `openai/gpt-6-luna`.
+- Every body with a `response_format` carries `provider: {"require_parameters": true}`.
+
+All 368 recorded answers are HTTP 200 with `finish_reason: stop`. There are no `length` answers and no retries.
+
+The three details 08 did not pin:
+
+1. **The 16000 floor applies only when the caller passes a limit.** Consolidation and the reflect final answer
+   pass none, so their body has no `max_completion_tokens`. Retain passes 64000 (`RETAIN_MAX_COMPLETION_TOKENS`).
+2. **The JSON hint is prepended, not appended.** `_ensure_json_word_in_user_message` adds
+   `Return valid json only.` *before* the last user message. That message's content becomes
+   `Return valid json only.\n\n` + `\n\n<instruction>\n<schema>` + `\n\n` + prompt. The check for the word
+   `json` is case-sensitive, and the schema text only has `JSON`. This affects the consolidation dedup verdict,
+   which has no system message. The schema goes into the first message, which is that user message. 08 §3.2 says
+   "appends"; Go must prepend.
+3. **The reflect agent sends no `tools`.** Every step is a `json_schema` structured output, and the tool choice is
+   in the schema: `call` / `query, reason, max_tokens[, max_chunk_tokens]` / the `answer…` final schema.
+
+### Pilot replay (input to P0.20)
+
+The pilot was replayed once on a fresh DB on the same unpatched reference (`scripts/harness/pilot-replay.sh`,
+`hsrun compare` of record against replay). There is no gate here. Totals:
+
+- 13 of 31 scenarios are identical: S12, S15a, S15b, S17, S18, S21c–f, S21i, S21j, S21p, S21q.
+- 8 more differ only in recall responses (order ties): S10, S14, S16, S21k–o.
+- 10 scenarios have 20 chat `replay_miss` between them: L01 5, S19 3, S20 2, S21g 2, S21h 2, S30 2, S11 1, S13 1,
+  S21a 1, S21b 1. There are no embedding misses, no hallucinated ids and no broken recordings.
+- S20 and S30 fail at their reflect step, which gets a 500 on the miss.
+
+No miss is in retain extraction. Every first miss in a scenario is one of these candidate (c) causes:
+
+- **Consolidation neighbour context.** The order or choice of `closest existing observations` and of the
+  `Existing observations` list differs (L01, S11, S13, S19, S21a, S21b, S21g, S21h). These are recall ties inside
+  consolidation (05 §9 #1) plus the candidate order that RP-3b fixes.
+- **Consolidation batch fact order.** The `[F1]…` list differs (S19, S21g, S21h). This is RP-3b.
+- **Reflect tool results.** The `entities` order inside a recall observation differs (S20, S30). The order follows
+  random UUIDs, the same class as H-18, but here it reaches the LLM request body.
+
+A second replay of S10 had one consolidation miss, while the replay of all 31 had none, so these misses vary from
+run to run. Later misses in the same scenario cascade from the first.
