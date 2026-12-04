@@ -1,0 +1,197 @@
+// Package dump produces the canonical database dump of the harness (research note 14 §8):
+// table policies from tables.yaml, content-based labels for live ids, column transforms and
+// one sorted JCS line per row.
+package dump
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"maps"
+	"os"
+	"path"
+	"slices"
+
+	"gopkg.in/yaml.v3"
+)
+
+// Policy says how a table takes part in the dump.
+type Policy string
+
+// Table policies of 14 §8.1.
+const (
+	Exact        Policy = "exact"
+	DrainedEmpty Policy = "drained-empty"
+	Multiset     Policy = "multiset"
+	Excluded     Policy = "excluded"
+)
+
+// Column transforms applied before the generic ones.
+const (
+	TransformWorker     = "worker"      // non-NULL → "W"
+	TransformErrorClass = "error_class" // Python traceback/message → exception class
+)
+
+// Reasoned is a list entry that must say why it exists (H8).
+type Reasoned struct {
+	Column    string   `yaml:"column,omitempty"`
+	Transform string   `yaml:"transform,omitempty"`
+	Pattern   string   `yaml:"pattern,omitempty"`
+	Key       string   `yaml:"key,omitempty"`
+	Columns   []string `yaml:"columns,omitempty"`
+	Reason    string   `yaml:"reason"`
+}
+
+// Table is the policy of one table.
+type Table struct {
+	Policy     Policy     `yaml:"policy"`
+	Reason     string     `yaml:"reason,omitempty"`
+	Columns    []string   `yaml:"columns,omitempty"` // multiset: the reduced tuple
+	Volatile   []Reasoned `yaml:"volatile,omitempty"`
+	FloatTol   []Reasoned `yaml:"float_tol,omitempty"` // read by the differ
+	Transforms []Reasoned `yaml:"transforms,omitempty"`
+	// UnorderedPairs are two columns holding one unordered pair; the dump writes the pair in label order.
+	UnorderedPairs []Reasoned `yaml:"unordered_pairs,omitempty"`
+}
+
+// Config is harness/dump/tables.yaml.
+type Config struct {
+	Version            int               `yaml:"version"`
+	VolatileJSONKeys   []Reasoned        `yaml:"volatile_json_keys"`
+	ErrorClassJSONKeys []Reasoned        `yaml:"error_class_json_keys"`
+	Tables             map[string]*Table `yaml:"tables"`
+}
+
+// LoadConfig reads and validates tables.yaml; unknown keys are errors.
+func LoadConfig(file string) (*Config, error) {
+	data, err := os.ReadFile(file)
+	if err != nil {
+		return nil, err
+	}
+	return ParseConfig(data)
+}
+
+// ParseConfig parses and validates tables.yaml content.
+func ParseConfig(data []byte) (*Config, error) {
+	dec := yaml.NewDecoder(bytes.NewReader(data))
+	dec.KnownFields(true)
+	var c Config
+	if err := dec.Decode(&c); err != nil {
+		return nil, fmt.Errorf("tables.yaml: %w", err)
+	}
+	return &c, c.Validate()
+}
+
+// Validate checks policies, transforms and that every special entry has a reason.
+func (c *Config) Validate() error {
+	var errs []error
+	bad := func(format string, a ...any) { errs = append(errs, fmt.Errorf(format, a...)) }
+	if c.Version != 1 {
+		bad("version %d, want 1", c.Version)
+	}
+	if len(c.Tables) == 0 {
+		bad("no tables")
+	}
+	for _, e := range c.VolatileJSONKeys {
+		if _, err := path.Match(e.Pattern, ""); err != nil || e.Pattern == "" {
+			bad("volatile_json_keys: bad pattern %q", e.Pattern)
+		}
+		if e.Reason == "" {
+			bad("volatile_json_keys %q: empty reason", e.Pattern)
+		}
+	}
+	for _, e := range c.ErrorClassJSONKeys {
+		if e.Key == "" || e.Reason == "" {
+			bad("error_class_json_keys %q: key and reason required", e.Key)
+		}
+	}
+	for _, name := range slices.Sorted(maps.Keys(c.Tables)) {
+		t := c.Tables[name]
+		if t == nil {
+			bad("%s: empty entry", name)
+			continue
+		}
+		switch t.Policy {
+		case Exact:
+		case DrainedEmpty, Excluded:
+			if t.Reason == "" {
+				bad("%s: policy %s needs a reason", name, t.Policy)
+			}
+		case Multiset:
+			if t.Reason == "" {
+				bad("%s: policy %s needs a reason", name, t.Policy)
+			}
+			if len(t.Columns) == 0 {
+				bad("%s: multiset needs columns", name)
+			}
+		default:
+			bad("%s: unknown policy %q", name, t.Policy)
+		}
+		for _, group := range []struct {
+			what string
+			list []Reasoned
+		}{{"volatile", t.Volatile}, {"float_tol", t.FloatTol}, {"transforms", t.Transforms}} {
+			for _, e := range group.list {
+				if e.Column == "" {
+					bad("%s.%s: entry without column", name, group.what)
+				}
+				if e.Reason == "" {
+					bad("%s.%s %s: empty reason", name, group.what, e.Column)
+				}
+			}
+		}
+		for _, e := range t.UnorderedPairs {
+			if len(e.Columns) != 2 || e.Reason == "" {
+				bad("%s.unordered_pairs %v: two columns and a reason required", name, e.Columns)
+			}
+		}
+		for _, e := range t.Transforms {
+			if e.Transform != TransformWorker && e.Transform != TransformErrorClass {
+				bad("%s.transforms %s: unknown transform %q", name, e.Column, e.Transform)
+			}
+		}
+	}
+	return errors.Join(errs...)
+}
+
+// CheckComplete compares the tables present in the schema with the configured ones.
+func (c *Config) CheckComplete(present []string) error {
+	var errs []error
+	for _, t := range present {
+		if _, ok := c.Tables[t]; !ok {
+			errs = append(errs, fmt.Errorf("table %q is not listed in tables.yaml", t))
+		}
+	}
+	for _, t := range slices.Sorted(maps.Keys(c.Tables)) {
+		if !slices.Contains(present, t) {
+			errs = append(errs, fmt.Errorf("table %q from tables.yaml is missing in the schema", t))
+		}
+	}
+	return errors.Join(errs...)
+}
+
+func (c *Config) volatileKey(k string) bool {
+	for _, e := range c.VolatileJSONKeys {
+		if ok, _ := path.Match(e.Pattern, k); ok {
+			return true
+		}
+	}
+	return false
+}
+
+func (c *Config) errorClassKey(k string) bool {
+	return slices.ContainsFunc(c.ErrorClassJSONKeys, func(e Reasoned) bool { return e.Key == k })
+}
+
+func (t *Table) volatileColumn(col string) bool {
+	return slices.ContainsFunc(t.Volatile, func(e Reasoned) bool { return e.Column == col })
+}
+
+func (t *Table) transform(col string) string {
+	for _, e := range t.Transforms {
+		if e.Column == col {
+			return e.Transform
+		}
+	}
+	return ""
+}

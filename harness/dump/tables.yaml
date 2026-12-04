@@ -1,0 +1,62 @@
+# hsdump table policies for the 30 tables of Hindsight 1.3.0 (research note 14 §8.1).
+# Every table of the dumped schema must be listed here; an unlisted (or missing) table fails the dump.
+# Policies: exact | drained-empty | multiset | excluded. Every non-exact policy, every volatile
+# column or JSON key, every float_tol column, column transform and unordered pair carries a reason (H8).
+version: 1
+
+volatile_json_keys:
+  - {pattern: "*_ms", reason: "wall-clock durations in milliseconds; not frozen by libfaketime monotonic passthrough"}
+  - {pattern: "*duration*", reason: "wall-clock durations; depend on host speed"}
+  - {pattern: "elapsed*", reason: "wall-clock durations; depend on host speed"}
+  - {pattern: "worker_id", reason: "hostname/pid of the claiming worker process"}
+  - {pattern: "trace_id", reason: "random OpenTelemetry trace id"}
+  - {pattern: "span_id", reason: "random OpenTelemetry span id"}
+  - {pattern: "recorded_at", reason: "real time of the metric write, outside the frozen clock"}
+
+error_class_json_keys:
+  - {key: "last_retry_error", reason: "same text as async_operations.error_message on retry; Python tracebacks are not reproducible (07 F9)"}
+
+tables:
+  alembic_version: {policy: exact}
+  async_operations:
+    policy: exact
+    transforms:
+      - {column: worker_id, transform: worker, reason: "hostname/pid of the worker; only NULL vs non-NULL is behaviour"}
+      - {column: error_message, transform: error_class, reason: "engine failures append a Python traceback; Go cannot reproduce it (07 F9)"}
+  attachments: {policy: excluded, reason: "attachments are a deferred feature (D9)"}
+  audit_log: {policy: excluded, reason: "audit logging is off in production and in the harness profiles"}
+  bank_aliases: {policy: exact}
+  bank_stats_cache: {policy: excluded, reason: "TTL cache of derived counts (BANK_STATS_CACHE_TTL_SECONDS=0); not state"}
+  banks: {policy: exact}
+  chunks: {policy: exact}
+  directives: {policy: exact}
+  documents: {policy: exact}
+  entities: {policy: exact}
+  entity_cooccurrences:
+    policy: exact
+    unordered_pairs:
+      - {columns: [entity_id_1, entity_id_2], reason: "CHECK entity_id_1 < entity_id_2 orders the pair by random UUID value, not by content"}
+  entity_maintenance_queue: {policy: drained-empty, reason: "work queue; must be empty after quiescence"}
+  file_storage: {policy: excluded, reason: "file upload storage is a deferred feature (D9)"}
+  graph_maintenance_queue: {policy: drained-empty, reason: "work queue; must be empty after quiescence"}
+  invalidated_memory_units: {policy: exact}
+  kb_documents: {policy: excluded, reason: "knowledge banks are out of scope (D9)"}
+  kb_passage_vectors: {policy: excluded, reason: "knowledge banks are out of scope (D9)"}
+  kb_passages: {policy: excluded, reason: "knowledge banks are out of scope (D9)"}
+  kb_staged_passage_vectors: {policy: excluded, reason: "knowledge banks are out of scope (D9)"}
+  kb_staged_passages: {policy: excluded, reason: "knowledge banks are out of scope (D9)"}
+  knowledge_pages: {policy: exact}
+  llm_requests:
+    policy: multiset
+    reason: "ids, span/trace ids, times, duration_ms and input/output are excluded: the hsreplay log already proves request equality"
+    columns: [bank_id, operation, scope, status, provider, model, input_tokens, output_tokens, cached_tokens, thoughts_tokens]
+  memory_links:
+    policy: exact
+    float_tol:
+      - {column: weight, reason: "computed through libm (cosine/decay); last-ulp differences between runtimes (14 §8.3)"}
+  memory_units: {policy: exact}
+  mental_model_history: {policy: exact}
+  mental_models: {policy: exact}
+  observation_history: {policy: exact}
+  unit_entities: {policy: exact}
+  webhooks: {policy: exact}
