@@ -270,3 +270,111 @@ Expected 49 on prod multi: **as expected**. Differences against 02-mcp-goldens (
 
 Consequence for phase 5: note 02's statements on tool-object key order and capabilities are wrong for prod; Go
 serves the bytes of `testdata/mcp/kb-off/` (H-11) and not those of 02-mcp-goldens.
+
+## P0.17 Empirical checks B: dates, Postgres, exact search (C9, C10, C20, C22, C23)
+
+`scripts/harness/run-checks.sh B` runs `harness/checks/{C9,C10,C20,C22,C23}-*.sh`; each writes
+`runs/checks/<ID>/result.json`. Host: macOS 26 arm64, 2026-12-04; reference `.venv-ref` (prod freeze, wheel 1.3.0),
+PG 18.7 / pgvector 0.8.7 from pg0 0.18.1, libfaketime 0.9.13. No LLM traffic: C22 uses MockLLM (`exact-mock`),
+C23 `exact` against a local sink (sha256 embeddings, chat answers `ok` to the startup verification).
+
+### C9 Query analyzer: all locales (prod) vs `en,ru,de`
+
+`$REF_PY -I harness/checks/c9_query_analyzer.py`: `extract_temporal_constraint` (the recall entry point) with
+`DateparserQueryAnalyzer()` and `DateparserQueryAnalyzer(languages=["en","ru","de"])` on the v1.3.0
+`tests/data/query_analyzer_golden.json` without its 402 Han-script keys (H-10): 2,136 cases = 356 queries × 6
+reference dates (46 queries with Cyrillic, 4 with umlauts/ß). dateparser 1.5.1 (prod freeze).
+
+* **All locales vs the golden: 0 differences.** The golden (generated on the lock's dateparser 1.5.0) holds on the
+  prod freeze's 1.5.1 for every non-Han key, so phase 3 can use it as is for the all-locales behaviour.
+* **`en,ru,de` vs all locales: 60 of 2,136 cases differ = 10 queries × 6 dates; none of them Cyrillic or German.**
+  * lost (48): es/it/pt/fr dates — `10 de julio de 2026`, `reunión del 10 de julio de 2026`, `3 marzo 2025`,
+    `riunione del 3 marzo 2025`, `réunion du 3 mars 2025`, `hace 5 días`, `5 giorni fa`,
+    `o que aconteceu há 5 dias`: prod finds the date, the restricted analyzer finds none;
+  * changed (6): `il y a 5 jours` — prod: ref − 5 d; `en,ru,de`: the day 5 January of the reference year;
+  * gained (6): **`next week`** — prod detects the query as Dutch (`best_language` → `nl`) and finds no date;
+    with `en,ru,de` it is English and gives the single day ref + 7 d.
+* Corpus queries: 0 so far (`corpus/` is empty until P0.14); the script reads every `query` string under
+  `corpus/**/*.{yaml,yml,json,jsonl}` (`--private` adds `corpus/private`), so a rerun after P0.14 adds them.
+
+Data for Q1 (D7): on this corpus H-2 changes no ru/de/en-dated answer; it drops dates in other Latin-script
+languages and turns English "next week" from no constraint into a one-day window. The family bank's own queries
+(P0.15, `--private`) are the deciding input.
+
+### C10 pg0 postgres under libfaketime on Linux
+
+`harness/checks/C10-pg-linux.sh`: on Linux it probes the local pg0 install; on this Mac it ran in a fresh
+`ubuntu:24.04` container (OrbStack, `ubuntu@sha256:168a88cc61bd…`, Ubuntu 24.04.5 aarch64) with `faketime` from apt
+(libfaketime 0.9.10-2.1) and `pg0-embedded==0.18.1` from PyPI unpacking PG 18.7 / pgvector 0.8.7; postgres exec'd
+directly (`LD_PRELOAD`, `FAKETIME_TIMESTAMP_FILE`, `FAKETIME_NO_CACHE=1`, `FAKETIME_DONT_FAKE_MONOTONIC=1`,
+`TZ=UTC`), initdb locale `en_US.UTF-8`. **All 9 checks as expected**: `now()`, `clock_timestamp()`,
+`statement_timestamp()` = file (`2026-03-01 09:00:00`); after rewriting the file the next transaction's `now()` =
+the new value; `CREATE EXTENSION vector`, `vector(3)` round trip and `<=>`; a `DEFAULT now()` row gets the file
+time; `gen_random_uuid()` is v4 and distinct per call. Confirms 14 §6.1 #8 with the pg0 0.18.1 build instead of the
+PGDG image. Not covered: x86_64 (prod's architecture); the cloud sandbox runs the same probe natively.
+
+### C20 HNSW `idx_mental_models_embedding_hnsw` for < 1000 rows
+
+`go run ./cmd/hscheck c20`: schema = the committed 1.3.0 dump (C23: equal to a fresh start), rows inserted one by one
+into `mental_models` (index present, as in prod), 1536-d unit vectors from a seeded PRNG. Query = the reflect tool's
+`search_mental_models` (`WHERE bank_id = $1 AND embedding IS NOT NULL ORDER BY embedding <=> $2::vector LIMIT $3`,
+unnamed statement with bound values, as asyncpg). Oracle: the same query with index scans off. 5 layouts (1 bank ×
+999 rows gaussian / clustered, 4 banks × 249 gaussian / clustered, 1 bank × 100) × k ∈ {5, 10, 50} × 200 queries,
+under the two GUC sets C22 saw: pool `high_recall` (`ef_search=200`, `iterative_scan=strict_order`,
+`max_scan_tuples=4000`) and retain `low_latency` (`ef_search=60`, `iterative_scan=off`).
+
+* **The planner never picks the HNSW index at this size: 60/60 cells exact.** Without ANALYZE (the exact-mode state:
+  autovacuum off) it scans the btree `idx_mental_models_subtype (bank_id, subtype)` and sorts; after ANALYZE it uses a
+  seq scan (1 bank) or `idx_mental_models_bank_id` (4 banks) and sorts.
+* **When the HNSW scan is used (forced: `enable_seqscan/bitmapscan/sort=off`) it is not exact.** `high_recall`:
+  k = 5 exact in every layout; k = 10: 0–1 of 200 queries differ (4-bank layouts); k = 50: 2–8 of 200 differ (three runs)
+  (min recall 0.96–0.98); 100 rows: exact. `low_latency`: 55–200 of 200 differ for 999 or 4×249 rows; with 4 banks
+  and k = 50 every result is short (the filter removes most of the 60 candidates and the scan does not resume).
+* **The forced-HNSW counts change from run to run** (7 vs 8 at one cell, 3 vs 4 and 57 vs 55 at others): pgvector draws HNSW levels at random
+  per build, so even two Python runs would disagree whenever the planner chose the index.
+
+Result: the plan's expectation (index top-k = seq scan) does not hold, so the fallback applies: the exact-mode
+database runs without `idx_mental_models_embedding_hnsw` (row H-16). Python rebuilds the index on **every** start
+(`migrations.py:825-835`, C23 below), so `hsrun` must drop it after each server start and before the first step,
+for Python and Go alike (P0.8). With the planner choices above this changes no result at < 1000 rows; it removes
+the dependence on the cost model and on random HNSW builds.
+
+### C22 Postgres settings and the reference's session GUCs
+
+`go run ./cmd/hscheck c22`: cluster with `postgresql.exact.conf` + `log_statement=all`, reference under `exact-mock`,
+one bank and a two-item retain; GUCs parsed from the log (`set_config` parameters from the `DETAIL` lines,
+`SET LOCAL` statements), then each applied with `set_config` on a fresh connection and read back with
+`current_setting`.
+
+* All 16 `postgresql.exact.conf` settings read back as written (`timezone=UTC`, `log_timezone=UTC`,
+  `autovacuum=off`, `synchronize_seqscans=off`, `max_parallel_workers_per_gather=0`, `jit=off`, the five
+  timeouts `0`, `fsync/full_page_writes/synchronous_commit=off`, `shared_buffers=256MB`, `work_mem=64MB`).
+* Pool connections (asyncpg `init` and `setup`, i.e. **on every acquire**: 51 times in this run) send one statement,
+  in this order:
+  `SELECT set_config($1, $2, false), …, set_config($13, $14, false)` with
+  `hnsw.ef_search=200`, `hnsw.iterative_scan=strict_order`, `hnsw.max_scan_tuples=4000`,
+  `pg_trgm.similarity_threshold=0.3`, `jit=off`, `max_parallel_workers_per_gather=0`,
+  `hindsight.embedding_model=openai:openai/text-embedding-3-small:1536`. SHOW gives the same strings.
+  `statement_timeout` is absent (`DB_STATEMENT_TIMEOUT=0` skips it); `max_parallel_workers_per_gather` is there only
+  because the exact profile sets `DB_MAX_PARALLEL_WORKERS_PER_GATHER=0` (prod default: not sent).
+* Retain's link probe, inside its transaction: `SET LOCAL hnsw.ef_search = 60`, `SET LOCAL hnsw.iterative_scan = off`.
+* Startup migrations only: `SET LOCAL lock_timeout = '10s'` (alembic `e8c1a4f7b2d9`, `f2a6d8c4b1e9`) and
+  `set_config('search_path', …)` as plain statements.
+* Table for phase 1 (03 §11 item 8): the Go pool's `AfterConnect`/acquire hook sends exactly the seven pairs above in
+  this order (with `hindsight.embedding_model` from C6), and retain's probe the two `SET LOCAL`s.
+
+### C23 Startup DDL and schema dump under `exact.env`
+
+`go run ./cmd/hscheck c23`: empty database, `log_statement=ddl`, reference under `exact` (frozen clock, sink as
+upstream), stop, `pg_dump --schema-only --no-owner --no-privileges --exclude-schema=harness`, canonicalised per 03 §7.
+
+* **The canonical dump (1,913 lines) is byte-equal to `03-schema-public-1.3.0-dim1536.sql`**: the prod freeze and
+  pg0 0.18.1 (PG 18.7) create the same schema as the note's lock-environment run on PG 18.1.
+* First start: 122 migrations, **350 DDL statements**, sha256 `a7003bced94d…` identical in four runs
+  (`runs/checks/C23/ddl.sql`). It ends with the dimension reconcile: `DROP INDEX IF EXISTS
+  "public"."idx_mental_models_embedding"` and `CREATE INDEX IF NOT EXISTS idx_mental_models_embedding_hnsw …`.
+* **Restart on the same database (schema at head): 1 DDL statement**, `CREATE SCHEMA IF NOT EXISTS "public"`. A
+  phase-1 "zero DDL after startup" check (03 §7) must allow this one statement for Python.
+* **Restart after `DROP INDEX idx_mental_models_embedding_hnsw`: the index is back** (`CREATE INDEX IF NOT EXISTS …`
+  from `ensure_embedding_dimension`, 2 DDL statements). Hence the per-start drop in C20 / H-16; the Go port must
+  rebuild a missing index at startup the same way.
