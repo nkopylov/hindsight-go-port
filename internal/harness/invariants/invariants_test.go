@@ -160,7 +160,7 @@ func dropBankIndexes(internalID string) string {
 	return fmt.Sprintf("DROP INDEX idx_mu_emb_worl_%[1]s, idx_mu_emb_expr_%[1]s, idx_mu_emb_obsv_%[1]s", uid)
 }
 
-const emb ="array_fill(0.01::real, ARRAY[1536])::public.vector"
+const emb = "array_fill(0.01::real, ARRAY[1536])::public.vector"
 
 // baseline is a small consistent bank: every invariant returns no rows on it.
 func baseline(s string) string {
@@ -176,7 +176,7 @@ func baseline(s string) string {
 	return r.Replace(`
 SET search_path = {S}, public;
 INSERT INTO banks (bank_id, internal_id) VALUES ('b1', '{B1}'), ('b''2', '{B2}');
-`+bankIndexDDL(s, "b1", id(s, 0xb1))+bankIndexDDL(s, "b'2", id(s, 0xb2))+`
+` + bankIndexDDL(s, "b1", id(s, 0xb1)) + bankIndexDDL(s, "b'2", id(s, 0xb2)) + `
 INSERT INTO documents (id, bank_id, original_text, content_hash)
   VALUES ('d1', 'b1', E'hello\x01 world\t!\x7f', '{HASH}');
 INSERT INTO chunks (chunk_id, document_id, bank_id, chunk_index, chunk_text)
