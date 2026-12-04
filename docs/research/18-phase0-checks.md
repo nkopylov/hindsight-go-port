@@ -745,3 +745,88 @@ No miss is in retain extraction. Every first miss in a scenario is one of these 
 
 A second replay of S10 had one consolidation miss, while the replay of all 31 had none, so these misses vary from
 run to run. Later misses in the same scenario cascade from the first.
+
+## P0.20 Determinism on the pilot (H6, H7)
+
+The pilot recordings (`recordings/pilot`, unpatched, P0.19a) were replayed on macOS 26 arm64 on 2026-12-04, with no
+upstream calls. Each measurement ran on two references:
+
+- **unpatched**: the clone `runs/pilot/venv-ref`, whose hindsight_api manifest equals
+  `harness/ref/hindsight_api.sha256` (as the plan asks);
+- **patched**: the shared `.venv-ref` with RP-3a/3b.
+
+`scripts/harness/determinism-measure.sh` runs the measurements and `scripts/harness/determinism_report.py`
+classifies them into `runs/h6/report.json` and `runs/h7/report.json`. Every difference has a cause; the report's
+`unclassified` list is empty.
+
+- **H6** is `hsrun repeat --runs 10 --profile exact --mode replay --llm-reply-delay 150ms` over all 31 scenarios:
+  310 runs and 1,395 pairs per reference.
+- **H7** is `--runs 5 --llm-reply-delay 0` on S13 and S14.
+
+### Result
+
+**H6 is red on both references.** Only 11 of 31 scenarios have all 45 pairs identical: S15a, S15b, S17, S18,
+S21c–f, S21i, S21j, S21q.
+
+| | unpatched | patched |
+|---|---|---|
+| clean runs (no miss, no error) | 210 / 310 | 198 / 310 |
+| replay misses (first misses + cascades) | 200 (100 + 100) | 212 (112 + 100) |
+| runs with error (reflect 500 on a miss: S20, S30) | 20 | 20 |
+| clean pairs identical | 556 / 920 | 557 / 867 |
+| dump or request-multiset differences between two clean runs | 0 | 0 |
+
+No retain-extraction request ever missed. Between two clean runs, only API responses differed; no dump and no
+request multiset differed.
+
+### Classification
+
+| Cause | Class | Where (H6) | Evidence |
+|---|---|---|---|
+| Graph-arm ties inside the consolidation recall (05 §9 #1: `link_expansion` builds `score_map` from a `set` of random-UUID strings and sorts by score only; `tanh(0.5)=0.4621` ties are common). The "closest existing observations" line or the `Existing observations` list of the consolidation prompt differs. | (c) | first miss of L01, S10 (5/10 unpatched, 6/10 patched), S11 (5/10, 6/10), S13, S19 (7/10), S21a, S21b, S21g, S21h (unpatched 10/10 each). Patched: 49 first misses. | a diagnostic hook in a venv clone logged the per-arm trace of every consolidation recall. On S13, 4 of 4 runs differed only in `graph/observation` order among equal 0.4621 scores, at the recall whose prompt then missed. The missing observation was a different one in each run (O12, O14, …). |
+| Graph-arm ties in recall responses (same source) | (c) | S11 `06-recall-birthday`, S14 `02-recall-tools` (45/45 clean pairs) | recall `trace: true` in scenario copies: `graph/observation` order among 0.4621 ties, then RRF ranks and `scores.final` differ |
+| Temporal-arm spreading ties in recall responses (05 §9 #5: the LATERAL link query `ORDER BY weight DESC LIMIT` and the outer select have no tiebreak; `ranked_targets` is a stable sort by the propagated score). Neighbours reached over 0.3 links share 0.21. | (c) | S10 `08-recall-last-week`, S12 `08-recall-tomorrow`, S21p `12-recall` (4–24 of 45 pairs) | trace: `temporal/world` order among equal 0.21 scores; RRF ranks and `scores.final` change |
+| Reflect recall tool result: `entities` order per fact (05 §9 #7, H-18 class: `pg/graph._entity_rows_for_units_sql` has no ORDER BY). It is part of the next reflect request body. | (c) | S20 `03-reflect-saturday`, S30 `13-reflect`: 10/10 runs on both references, 500 on the miss | miss diff: the same names in another order, e.g. `["part","Fenna","oven","rye"]` vs `["Fenna","part","rye","oven"]` |
+| Consolidation candidate order (`find_unconsolidated`, RP-3b): the `[F1]…` list differs | (c), patched by RP-3b | unpatched S19 3/10 | miss diff |
+| RP-3b changes the consolidation batch order against the unpatched recording | explained (P0.19b re-records) | patched: S14 10/10, S19 3/10, S21a, S21b, S21g 10/10 | miss diff `[F…]` order; retain-phase embedding multisets are equal, only their order changes |
+| `GET /entities`: equal `(mention_count, last_seen)` come in `id` order (`pg/curation.list_entities … ORDER BY mention_count DESC, last_seen DESC, id ASC`). The id is a random UUID, and `last_seen` ties under the frozen clock. | (b) | S16, S21k–o: 36–45 of 45 pairs | output order only, not in any LLM request. A tie-group policy (`order: time`, `by: [mention_count, last_seen]`) on a temp copy of `tables.yaml` made every such pair identical. |
+| Later misses in a run that already missed | consequence | L01 (4 per run), S19 (2), S20/S30 (1), S21g/S21h (1); 100 per reference | the first miss's 403 fails that consolidation; leftover facts change later batches |
+| (a) harness defects | none | — | — |
+
+The plan expected some candidates that did not show up:
+
+- **Chunk commit order (04 §10 #1).** Retain-extraction chat calls came in the recorded order in 750 of 750
+  step-runs at 150 ms and in 10 of 10 at 0 ms. The recording had real OpenRouter latency.
+- **RP-3a temporal-neighbour ties.** On the unpatched reference, no clean pair differed in `memory_links`.
+  - S14, which RP-3a changed under MockLLM, was clean in 10 of 10 runs.
+  - The other RP-3a scenarios (S13, S19, S21b, S21g, S21h, L01) always missed first, so H6 cannot judge them.
+- **`document_unit_ids … ORDER BY created_at` (04 §10 #14).** No difference was seen.
+
+### H7: the delay is not needed (but it stays)
+
+At delay 0, S13 and S14 behave as they do at 150 ms:
+
+- Retain-extraction chat order and retain-phase embedding order equal the recording in 10 of 10 runs.
+- S13 misses at the same consolidation recall in every run, at both delays.
+- S14 is clean in 5 of 5 runs on the unpatched reference.
+
+`hsrun compare` of the delay-0 run k against the 150 ms run k (k = 1–3) shows no dump difference. The only
+differences are the known recall ties and S13's miss key.
+
+The order is fixed by `LLM_MAX_CONCURRENT=1` and the other concurrency-1 knobs of `exact.env`: at most one chat
+call is in flight (from the proxy log's `t_start`/`t_end` for S13 and S14), so chunks complete in submission order. Within a retain, the
+interleaving of chat and embedding calls does vary between runs, but per kind the order is fixed. The 150 ms delay
+(H-4) stays, as 14 §12 asks. It costs little, and it guards against record mode and any later change to the
+concurrency knobs.
+
+### Inputs for P0.21
+
+1. **Graph part of RP-3** (`graph_tie_key`, phase-3 §1.3 item 2). It is needed now: it causes most first misses
+   on the patched reference.
+2. **Reflect entity order.** This needs a content order of the per-fact entity names in the reflect recall tool
+   output, for example `canonical_name COLLATE "C"`. H-18 covers only the API side.
+3. **Temporal spreading ties.** These need a content tiebreak, or a decision that they stay. Phase-3 §1.3 item 4
+   leaves recall-SQL ties unpatched because Python and Go share one DB there, but H6 compares two DBs. P0.21 has
+   to decide whether H6 gets a `--without` exemption or a patch.
+4. **`GET /entities` tie-group policy** for `tables.yaml`, as shown above.
+5. **Re-measure after these patches.** Cascades hide later independent causes: S21h `03`, L01 `03–06`, S19 `05`.
