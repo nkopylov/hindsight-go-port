@@ -1,0 +1,22 @@
+version: "2"
+
+run:
+  relative-path-mode: cfg
+
+linters:
+  default: standard
+  enable:
+    - forbidigo
+  settings:
+    forbidigo:
+      analyze-types: true
+      forbid:
+        - pattern: ^time\.(Now|Since|Until)$
+          pkg: ^time$
+          msg: server code reads time only through internal/clock
+  exclusions:
+    rules:
+      # the harness needs real time (proxy log, LLM idle, run timeouts)
+      - path: ^(internal/clock|internal/harness|cmd/hs[^/]*)/
+        linters:
+          - forbidigo

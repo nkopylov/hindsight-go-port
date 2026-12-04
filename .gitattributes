@@ -1,0 +1,2 @@
+prompts/** -text
+testdata/**/golden/** -text

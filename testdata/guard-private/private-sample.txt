@@ -1,0 +1,4 @@
+# Fake "private" sentences for the guard-private.sh self-test; not real data.
+Вчера тётя Марина забрала посылку с почты на Ленинском проспекте.
+Der Termin beim Zahnarzt in Pasing wurde auf den nächsten Dienstag verschoben.
+The neighbour's cat stayed with us for the whole long weekend in October.

@@ -11,3 +11,12 @@ __pycache__/
 /corpus/private/
 /recordings/private/
 *.dump
+# harness scratch, reference venvs, the v1.3.0 tag export, SDK caches
+/runs/
+/.venv-ref/
+/.venv-client/
+/.ref-v1.3.0/
+/.sdk-cache/
+baselines/**/private*
+# prompt goldens are named *.out
+!testdata/prompts/golden/**
