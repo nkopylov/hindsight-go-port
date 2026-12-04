@@ -114,3 +114,40 @@ unchanged):
 | pg0.py | ≥121: −13 |
 
 Example: 04's `_build_user_message` FX:1918-2024 is fact_extraction.py:1864-1962 in 1.3.0.
+
+## P0.13 Python oracle
+
+### C19 `strftime` for years below 1000 (04 §14 question 7)
+
+Probe: `datetime(y, 3, 7, 4, 5).strftime(fmt)` for `%Y`, `%B %d %Y`, `%A, %B %d, %Y`, `f"{d:%Y-%m-%d %H:%M}"`
+(the forms in retain text signals and the reflect prompts), CPython 3.12.3 on both platforms; the oracle
+reports the platform bit as `strftime_pads_year` in `_ctl.info`, and `tools/pyoracle/selftest.py` prints it.
+
+| Year | macOS arm64 (`.venv-ref`, libSystem) | Linux aarch64 (`python:3.12.3-slim`, glibc 2.36) |
+|---|---|---|
+| 1 | `0001`, `March 07 0001`, `0001-03-07 04:05` | `1`, `March 07 1`, `1-03-07 04:05` |
+| 999 | `0999`, `March 07 0999`, `Thursday, March 07, 0999` | `999`, `March 07 999`, `Thursday, March 07, 999` |
+| 1000, 2026 | 4 digits | 4 digits (same as macOS) |
+
+`isoformat()` always gives 4 digits (`0999-03-07T04:05:00`) on both. `%C`/`%G` differ the same way. Prod is
+CPython 3.12.3 on Ubuntu (glibc), so **prod prints the year unpadded below 1000**; Go must do the same (a
+`strftime` port that zero-pads `%Y` is wrong for prod). The macOS reference venv is the odd one out: oracle
+answers for `strftime` with year < 1000 are only valid from a Linux oracle. Row H-C19 in `docs/deviations.md`.
+
+### Oracle surface (for phase 1)
+
+`tools/pyoracle/server.py` registers 42 functions: `pyfmt.*` (format, escape_for_prompt, repr, str, strip,
+isspace, char_props, split, splitlines, slice, len, title, isoformat, fromisoformat, strftime subset
+`aAbBdHIjmMpSyYzZf%`, round, str_float, format_spec), `pyjson.*` (dumps with every keyword mode, tagged
+datetime/UUID/float values for `default=str`; `model_dump_json` of `StructuredDocument`), `pyre.*` (re/regex
+match, search, fullmatch, findall, finditer, sub, split, per-code-point `\w \d \s` + `\b` positions,
+lower/upper/casefold), `tokenizer.*` (hindsight `count_tokens`/`truncate_to_tokens`/`truncate_many_to_tokens`,
+o200k_base by default), `render.call` (any sync builder of the prompt modules by name, clock pinned via
+`reflect.prompts.datetime`), `mock.*` (`_build_mock_facts`, `_build_mock_consolidation` with the prod
+`_build_fact_response_model`, `_compliant_tool_call`), and `_ctl.*`. Observations from the seeds:
+
+* `re` and `regex` disagree on combining marks: `\w` matches U+0301 under `regex`, not under `re`; trigram
+  (`[^\W_]+` with `re`) therefore splits `e\u0301` — Go `pyre` needs both tables.
+* `escape_for_prompt` + `str.format`: a mission `{x} {{y}} {{{z}}} }{` makes
+  `build_consolidation_system_prompt` raise `KeyError` (09 §6 p.2 confirmed through the oracle).
+* toktok `truncate("hello 🧠", 2)` = `"hello "` with `original_tokens` 4 (char-boundary cut, 04 §11).
