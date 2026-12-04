@@ -1,0 +1,31 @@
+# metadata is dict[str, str]: non-string values are a 422 with FastAPI's error list (01), then the
+# same item with the values as strings is accepted.
+name: S21q-metadata-nonstring
+corpus: synthetic
+steps:
+  - name: retain-nonstring
+    http:
+      method: POST
+      path: /v1/default/banks/s21q-meta/memories
+      expect: 422
+      body:
+        items:
+          - content: "The rowing club bought a second-hand four for 2300 euros."
+            timestamp: "2026-02-27T10:00:00+01:00"
+            document_id: meta-1
+            metadata: {price: 2300, used: true, seats: 4.0, extra: null}
+        async: true
+  - name: retain-strings
+    lint_allow: [duplicate_text]  # the 422 above stored nothing
+    http:
+      method: POST
+      path: /v1/default/banks/s21q-meta/memories
+      body:
+        items:
+          - content: "The rowing club bought a second-hand four for 2300 euros."
+            timestamp: "2026-02-27T10:00:00+01:00"
+            document_id: meta-1
+            metadata: {price: "2300", used: "true", seats: "4"}
+        async: true
+  - dump:
+  - invariants:

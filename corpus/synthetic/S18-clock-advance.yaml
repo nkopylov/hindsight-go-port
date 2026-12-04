@@ -1,0 +1,53 @@
+# The clock moves 3 days between retain and recall: recency scoring and temporal windows see the new
+# "now" (05; 14 §6). Recalls before and after the jump ask the same questions.
+name: S18-clock-advance
+corpus: synthetic
+steps:
+  - name: retain-roof
+    http:
+      method: POST
+      path: /v1/default/banks/s18-clock/memories
+      body:
+        items:
+          - content: "This morning the roofer Hollis Merriweather replaced four broken tiles on the Carrow cottage."
+            timestamp: "2026-03-01T08:00:00+01:00"
+            document_id: clock-roof
+        async: true
+  - name: retain-old
+    http:
+      method: POST
+      path: /v1/default/banks/s18-clock/memories
+      body:
+        items:
+          - content: "In early January the Carrow cottage got a new boiler from the plumber Wenna Ivers."
+            timestamp: "2026-01-08T14:00:00+01:00"
+            document_id: clock-boiler
+        async: true
+  - name: recall-before
+    http:
+      method: POST
+      path: /v1/default/banks/s18-clock/memories/recall
+      body: {query: "What work was done on the Carrow cottage recently?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - advance_clock: {by: 3d}
+  - name: retain-after
+    http:
+      method: POST
+      path: /v1/default/banks/s18-clock/memories
+      body:
+        items:
+          - content: "Today Hollis Merriweather sent the invoice for the cottage tiles: 312 euros."
+            timestamp: "2026-03-04T10:00:00+01:00"
+            document_id: clock-invoice
+        async: true
+  - name: recall-after
+    http:
+      method: POST
+      path: /v1/default/banks/s18-clock/memories/recall
+      body: {query: "What work was done on the Carrow cottage recently?", types: [world, experience, observation], query_timestamp: "2026-03-04T10:00:00+01:00"}
+  - name: recall-last-week
+    http:
+      method: POST
+      path: /v1/default/banks/s18-clock/memories/recall
+      body: {query: "What happened last week?", types: [world, experience, observation], query_timestamp: "2026-03-04T10:00:00+01:00"}
+  - dump:
+  - invariants:

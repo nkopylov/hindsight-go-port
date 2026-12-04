@@ -51,7 +51,8 @@ type Runner struct {
 	DumpConfig *dump.Config
 	Invariants *invariants.Suite
 	Dims       int
-	Timeout    time.Duration // per quiescence wait
+	Timeout    time.Duration        // per quiescence wait
+	Templates  map[string]*Template // corpus/sdk-bodies, for hermes steps
 	Log        func(format string, a ...any)
 
 	base       string
@@ -110,6 +111,16 @@ func (r *Runner) Run(ctx context.Context) (res *Result, err error) {
 		r.vars["webhook_url"] = r.Receiver.URL
 	}
 	r.stepByName = map[string]*StepResult{}
+	for _, st := range sc.Steps {
+		if st.Kind != KindHermes {
+			continue
+		}
+		t := r.Templates[st.Hermes.Call]
+		if t == nil {
+			return res, fmt.Errorf("step %s: no SDK capture template %q (run hsrun capture)", st.Name, st.Hermes.Call)
+		}
+		st.Hermes.method = t.Method
+	}
 	if r.ck, err = clock.NewFile(r.ClockFile); err != nil {
 		return res, err
 	}
@@ -140,6 +151,9 @@ func (r *Runner) Run(ctx context.Context) (res *Result, err error) {
 			return res, err
 		}
 		r.announce(st.Name)
+		if r.Proxy != nil {
+			r.Proxy.Inject(st.Inject)
+		}
 		r.logf("%s", st.Name)
 		if err := r.step(ctx, st, sr); err != nil {
 			return res, fmt.Errorf("step %s: %w", st.Name, err)
@@ -183,6 +197,26 @@ func (r *Runner) step(ctx context.Context, st *Step, sr *StepResult) error {
 	switch st.Kind {
 	case KindHTTP:
 		if err := r.http(ctx, st, sr); err != nil {
+			return err
+		}
+	case KindHermes:
+		h := st.Hermes
+		args, err := h.HermesArgs()
+		if err != nil {
+			return err
+		}
+		t := r.Templates[h.Call]
+		method, path, body, err := t.Request(args)
+		if err != nil {
+			return err
+		}
+		headers := map[string]string{}
+		for _, k := range SentHeaders {
+			if v, ok := t.Headers[k]; ok {
+				headers[k] = v
+			}
+		}
+		if err := r.send(ctx, st, sr, method, path, body, headers, h.Expect, h.Capture); err != nil {
 			return err
 		}
 	case KindAdvanceClock:
@@ -274,23 +308,35 @@ func (r *Runner) http(ctx context.Context, st *Step, sr *StepResult) error {
 	if err != nil {
 		return fmt.Errorf("path: %w", err)
 	}
-	ex := &exchange{step: sr, Method: h.Method, Path: path}
-	sr.Endpoint = h.Method + " " + path
-	var body io.Reader
+	var body []byte
 	if h.Body != nil {
-		b, err := nodeJSON(h.Body, r.vars)
-		if err != nil {
+		if body, err = nodeJSON(h.Body, r.vars); err != nil {
 			return fmt.Errorf("body: %w", err)
 		}
-		ex.Request = b
-		body = bytes.NewReader(b)
 	}
-	req, err := http.NewRequestWithContext(ctx, h.Method, r.base+path, body)
+	var headers map[string]string
+	if body != nil {
+		headers = map[string]string{"Content-Type": "application/json"}
+	}
+	return r.send(ctx, st, sr, h.Method, path, body, headers, h.Expect, h.Capture)
+}
+
+// send makes one request; body nil sends none.
+func (r *Runner) send(ctx context.Context, st *Step, sr *StepResult, method, path string, body []byte,
+	headers map[string]string, expect int, captures map[string]string) error {
+	ex := &exchange{step: sr, Method: method, Path: path}
+	sr.Endpoint = method + " " + path
+	var rd io.Reader
+	if body != nil {
+		ex.Request = body
+		rd = bytes.NewReader(body)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, r.base+path, rd)
 	if err != nil {
 		return err
 	}
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
+	for k, v := range headers {
+		req.Header.Set(k, v)
 	}
 	resp, err := httpClient.Do(req)
 	if err != nil {
@@ -311,14 +357,14 @@ func (r *Runner) http(ctx context.Context, st *Step, sr *StepResult) error {
 	if err := writeJSON(filepath.Join(r.Dir, "steps", st.Name, "exchange.json"), ex); err != nil {
 		return err
 	}
-	if h.Expect != 0 && resp.StatusCode != h.Expect || h.Expect == 0 && resp.StatusCode/100 != 2 {
+	if expect != 0 && resp.StatusCode != expect || expect == 0 && resp.StatusCode/100 != 2 {
 		want := "2xx"
-		if h.Expect != 0 {
-			want = fmt.Sprint(h.Expect)
+		if expect != 0 {
+			want = fmt.Sprint(expect)
 		}
 		return fmt.Errorf("%s: status %d, want %s: %.500s", sr.Endpoint, resp.StatusCode, want, raw)
 	}
-	for name, dotted := range h.Capture {
+	for name, dotted := range captures {
 		v, err := capture(raw, dotted)
 		if err != nil {
 			return fmt.Errorf("capture %s: %w", name, err)

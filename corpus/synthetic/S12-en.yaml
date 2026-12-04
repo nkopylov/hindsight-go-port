@@ -1,0 +1,73 @@
+# English: short documents with relative dates ("last Tuesday", "the day before yesterday", "tomorrow").
+# T0 = 2026-03-01 09:00 UTC.
+name: S12-en
+corpus: synthetic
+steps:
+  - name: retain-greyhound
+    http:
+      method: POST
+      path: /v1/default/banks/s12-en/memories
+      body:
+        items:
+          - content: "Last Tuesday, Marisol Quennell adopted a three-legged greyhound named Biscuit from the shelter on Harrow Street."
+            timestamp: "2026-03-01T09:30:00+01:00"
+            document_id: en-greyhound
+            context: "neighbourhood newsletter"
+        async: true
+  - name: retain-pottery
+    http:
+      method: POST
+      path: /v1/default/banks/s12-en/memories
+      body:
+        items:
+          - content: "The day before yesterday, Theo Wickersham signed the lease for a pottery studio in the old tannery building on Mill Row."
+            timestamp: "2026-03-01T09:35:00+01:00"
+            document_id: en-pottery
+        async: true
+  - name: retain-council
+    http:
+      method: POST
+      path: /v1/default/banks/s12-en/memories
+      body:
+        items:
+          - content: "Tomorrow morning, Priya Lanchester will present the flood-defence plan to the parish council at nine o'clock."
+            timestamp: "2026-03-01T09:40:00+01:00"
+            document_id: en-council
+        async: true
+  - name: retain-marathon
+    http:
+      method: POST
+      path: /v1/default/banks/s12-en/memories
+      body:
+        items:
+          - content: "Two weeks ago Marisol Quennell ran her first half marathon in 1:58:40 and raised 640 pounds for the greyhound shelter."
+            timestamp: "2026-03-01T09:45:00+01:00"
+            document_id: en-marathon
+        async: true
+  - name: retain-kiln
+    http:
+      method: POST
+      path: /v1/default/banks/s12-en/memories
+      body:
+        items:
+          - content: "Yesterday the second-hand kiln for Theo Wickersham's studio arrived from Ludlow; the electrician Fenna Rook will connect it next Friday."
+            timestamp: "2026-03-01T09:50:00+01:00"
+            document_id: en-kiln
+        async: true
+  - name: recall-dog
+    http:
+      method: POST
+      path: /v1/default/banks/s12-en/memories/recall
+      body: {query: "What is the name of Marisol's dog?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - name: recall-studio
+    http:
+      method: POST
+      path: /v1/default/banks/s12-en/memories/recall
+      body: {query: "When did Theo sign the studio lease?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - name: recall-tomorrow
+    http:
+      method: POST
+      path: /v1/default/banks/s12-en/memories/recall
+      body: {query: "What is planned for tomorrow?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - dump:
+  - invariants:

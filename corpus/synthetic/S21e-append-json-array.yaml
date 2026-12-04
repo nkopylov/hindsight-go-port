@@ -1,0 +1,37 @@
+# Append of JSON message arrays: the stored array and the new one are concatenated and re-serialised
+# with json.dumps(ensure_ascii=False) (04 §9.2, join_document_parts), as Hermes sends session turns.
+name: S21e-append-json-array
+corpus: synthetic
+steps:
+  - name: append-1
+    http:
+      method: POST
+      path: /v1/default/banks/s21e-json-append/memories
+      body:
+        items:
+          - content: "[{\"role\": \"user\", \"content\": \"User: Erinnere mich daran, dass Größl am 5. März den Schlüssel für die Gartenlaube zurückgibt.\"}, {\"role\": \"assistant\", \"content\": \"Assistant: Mache ich: Schlüsselrückgabe am 5. März.\"}]"
+            timestamp: "2026-03-01T09:40:00+01:00"
+            document_id: json-session
+            update_mode: append
+        async: true
+  - advance_clock: {by: 10m}
+  - name: append-2
+    http:
+      method: POST
+      path: /v1/default/banks/s21e-json-append/memories
+      body:
+        items:
+          - content: "[{\"role\": \"user\", \"content\": \"User: Und die Laube braucht vor Ostern einen neuen Anstrich, Farbe »Salbeigrün«.\"}, {\"role\": \"assistant\", \"content\": \"Assistant: Notiert: Anstrich in Salbeigrün vor Ostern.\"}]"
+            timestamp: "2026-03-01T09:50:00+01:00"
+            document_id: json-session
+            update_mode: append
+        async: true
+  - name: document
+    http: {method: GET, path: /v1/default/banks/s21e-json-append/documents/json-session}
+  - name: recall
+    http:
+      method: POST
+      path: /v1/default/banks/s21e-json-append/memories/recall
+      body: {query: "Welche Farbe bekommt die Gartenlaube?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - dump:
+  - invariants:

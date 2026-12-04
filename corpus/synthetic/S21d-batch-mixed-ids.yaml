@@ -1,0 +1,47 @@
+# A batch with mixed document ids: two items share one id, one has its own, one has none (04 §13 p.3).
+# An async batch with a repeated document_id is refused (400: parallel workers would race), so the
+# first step pins that answer and the second sends the same batch synchronously, as the error says.
+name: S21d-batch-mixed-ids
+corpus: synthetic
+steps:
+  - name: retain-batch-async-refused
+    lint_allow: [multi_item]
+    http:
+      method: POST
+      path: /v1/default/banks/s21d-mixed/memories
+      expect: 400
+      body:
+        items:
+          - {content: "Rope walk inventory: forty coils of hemp rope, twelve of them tarred for the ferry.", timestamp: "2026-02-25T09:00:00+01:00", document_id: ropewalk}
+          - {content: "Rope walk inventory, second page: six coils sold to the harbour office, invoice 2026-017.", timestamp: "2026-02-25T09:05:00+01:00", document_id: ropewalk}
+          - {content: "The watch tower keeper Lorcan Ivers reported a broken shutter on the north side.", timestamp: "2026-02-26T07:00:00+01:00", document_id: watchtower}
+          - {content: "A travelling knife grinder stayed two nights at the inn and left for Rauchfurt.", timestamp: "2026-02-26T12:00:00+01:00"}
+        async: true
+  - name: retain-batch-sync
+    lint_allow: [multi_item, duplicate_text]  # the 400 above stored nothing
+    http:
+      method: POST
+      path: /v1/default/banks/s21d-mixed/memories
+      body:
+        items:
+          - content: "Rope walk inventory: forty coils of hemp rope, twelve of them tarred for the ferry."
+            timestamp: "2026-02-25T09:00:00+01:00"
+            document_id: ropewalk
+          - content: "Rope walk inventory, second page: six coils sold to the harbour office, invoice 2026-017."
+            timestamp: "2026-02-25T09:05:00+01:00"
+            document_id: ropewalk
+          - content: "The watch tower keeper Lorcan Ivers reported a broken shutter on the north side."
+            timestamp: "2026-02-26T07:00:00+01:00"
+            document_id: watchtower
+          - content: "A travelling knife grinder stayed two nights at the inn and left for Rauchfurt."
+            timestamp: "2026-02-26T12:00:00+01:00"
+        async: false
+  - name: documents
+    http: {method: GET, path: /v1/default/banks/s21d-mixed/documents}
+  - name: recall
+    http:
+      method: POST
+      path: /v1/default/banks/s21d-mixed/memories/recall
+      body: {query: "How many coils of rope were sold to the harbour office?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - dump:
+  - invariants:

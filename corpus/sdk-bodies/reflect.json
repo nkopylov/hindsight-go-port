@@ -1,0 +1,16 @@
+{
+  "call": "reflect",
+  "method": "POST",
+  "path": "/v1/default/banks/__hs_bank__/reflect",
+  "headers": {
+    "Accept": "application/json",
+    "Accept-Encoding": "gzip, deflate",
+    "Content-Type": "application/json",
+    "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+  },
+  "body": "{\"query\": \"__hs_query__\", \"budget\": \"mid\", \"tags_match\": \"any\", \"reflect_search_observations_max_tokens\": null, \"reflect_search_observations_include_entities\": null, \"reflect_search_mental_models_max_tokens\": null, \"context\": null, \"response_schema\": null, \"tags\": null, \"tag_groups\": null, \"fact_types\": null, \"exclude_mental_model_ids\": null}",
+  "fields": [
+    "bank",
+    "query"
+  ]
+}

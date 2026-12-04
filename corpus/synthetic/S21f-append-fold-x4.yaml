@@ -1,0 +1,55 @@
+# As S15b with four appends: all four fold into one task at claim (07 §3.7, max_peers 16).
+name: S21f-append-fold-x4
+corpus: synthetic
+steps:
+  - restart_server:
+      env: {HINDSIGHT_API_WORKER_ENABLED: "false"}
+  - name: append-1
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/s21f-fold4/memories
+      body:
+        items:
+          - {content: "Choir log 1: Ysolde Marrow will conduct the spring concert on the 19th of April.", timestamp: "2026-03-01T09:10:00+01:00", document_id: choir-log, update_mode: append}
+        async: true
+  - quiesce: false
+    advance_clock: {by: 1m}
+  - name: append-2
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/s21f-fold4/memories
+      body:
+        items:
+          - {content: "Choir log 2: the alto section needs two more singers; Greta Hale offered to ask her neighbours.", timestamp: "2026-03-01T09:20:00+01:00", document_id: choir-log, update_mode: append}
+        async: true
+  - quiesce: false
+    advance_clock: {by: 1m}
+  - name: append-3
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/s21f-fold4/memories
+      body:
+        items:
+          - {content: "Choir log 3: rehearsals move from the schoolhouse to the chapel of Saint Odo in March.", timestamp: "2026-03-01T09:30:00+01:00", document_id: choir-log, update_mode: append}
+        async: true
+  - quiesce: false
+    advance_clock: {by: 1m}
+  - name: append-4
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/s21f-fold4/memories
+      body:
+        items:
+          - {content: "Choir log 4: Bastian Carrow will print forty programmes at cost price.", timestamp: "2026-03-01T09:40:00+01:00", document_id: choir-log, update_mode: append}
+        async: true
+  - restart_server:
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/s21f-fold4/operations}
+  - name: document
+    http: {method: GET, path: /v1/default/banks/s21f-fold4/documents/choir-log}
+  - dump:
+  - invariants:

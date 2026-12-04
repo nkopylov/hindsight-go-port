@@ -33,6 +33,10 @@ func main() {
 		err = repeatCmd(os.Args[2:])
 	case "compare":
 		err = compareCmd(os.Args[2:])
+	case "lint-corpus":
+		err = lintCorpusCmd(os.Args[2:])
+	case "capture":
+		err = captureCmd(os.Args[2:])
 	default:
 		usage()
 	}
@@ -43,7 +47,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: hsrun doctor | check-clock | invariants | run | repeat | compare [flags]")
+	fmt.Fprintln(os.Stderr, "usage: hsrun doctor | check-clock | invariants | run | repeat | compare | lint-corpus | capture [flags]")
 	os.Exit(2)
 }
 

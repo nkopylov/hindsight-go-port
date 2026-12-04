@@ -152,6 +152,7 @@ type Proxy struct {
 	missLog      *os.File
 	fixtureLog   *os.File
 	logErr       error // first log write failure, returned by Close
+	inj          injectState
 }
 
 // New creates a proxy; Close releases its log files.
@@ -240,7 +241,7 @@ func (p *Proxy) StartSession(scenario string, mode Mode) error {
 		p.fixtureLog = nil
 	}
 	if mode == ModeRecord {
-		for _, name := range []string{"chat", "emb", brokenFile} {
+		for _, name := range []string{"chat", "emb", brokenFile, injectedFile} {
 			if err := os.RemoveAll(filepath.Join(dir, name)); err != nil {
 				return err
 			}
@@ -255,6 +256,7 @@ func (p *Proxy) StartSession(scenario string, mode Mode) error {
 		p.fixtureLog = f
 	}
 	p.session = newScope(scenario, dir, mode)
+	p.inj = injectState{}
 	p.inStartup = false
 	p.step = ""
 	p.seq = 0
@@ -267,6 +269,7 @@ func (p *Proxy) SetStep(name string) {
 	defer p.mu.Unlock()
 	p.step = name
 	p.inStartup = false
+	p.inj.active, p.inj.used, p.inj.ordinals = nil, 0, nil
 }
 
 // ServerStart routes requests to the _startup fixture and restarts its occurrence count.
@@ -526,6 +529,25 @@ func (p *Proxy) handleChat(w http.ResponseWriter, r *http.Request) {
 		p.addMiss(m)
 		p.mu.Unlock()
 		p.respond(c, missReply(m), entry)
+		return
+	}
+	inj, injMiss, injErr := p.injection(sc, step, "chat", []string{ck.Key})
+	if inj != nil || injMiss != nil || injErr != nil {
+		var rep reply
+		switch {
+		case injErr != nil:
+			rep = failReply([]*LogEntry{entry}, http.StatusInternalServerError, injErr)
+		case injMiss != nil:
+			injMiss.Seq = entry.Seq
+			entry.Source, entry.Miss = "miss", injMiss.Type
+			p.addMiss(injMiss)
+			rep = missReply(injMiss)
+		default:
+			entry.Source = "injected"
+			rep = injectedReply(inj)
+		}
+		p.mu.Unlock()
+		p.respond(c, rep, entry)
 		return
 	}
 	sc.occ[ck.Key]++

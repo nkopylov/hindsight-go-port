@@ -38,7 +38,7 @@ type runFlags struct {
 func (f *runFlags) register(fs *flag.FlagSet) {
 	fs.StringVar(&f.profile, "profile", "exact-mock", "env profile in harness/profiles")
 	fs.StringVar(&f.server, "server", "python", "server under test (python; go once it exists)")
-	fs.StringVar(&f.scenarios, "scenario", "", "scenario file(s), comma-separated (required)")
+	fs.StringVar(&f.scenarios, "scenario", "", "scenario files or corpus names (S13 or S13-...), comma-separated (required)")
 	fs.StringVar(&f.out, "out", "", "output directory, recreated (required)")
 	fs.StringVar(&f.mode, "mode", "", "proxy mode: record | replay | replay-or-record (default: record for a MockLLM profile, else replay)")
 	fs.StringVar(&f.recordings, "recordings", "", "fixture root (default: <out>/fixtures for a MockLLM profile, else recordings)")
@@ -67,6 +67,7 @@ type session struct {
 	devstub  *proc.Process
 	outDir   string
 	scens    []*scenario.Scenario
+	tmpls    map[string]*scenario.Template
 }
 
 func newSession(f runFlags) (*session, error) {
@@ -96,12 +97,19 @@ func newSession(f runFlags) (*session, error) {
 	if s.outDir, err = filepath.Abs(f.out); err != nil {
 		return nil, err
 	}
-	for _, p := range strings.Split(f.scenarios, ",") {
-		sc, err := scenario.Load(strings.TrimSpace(p))
+	for _, ref := range strings.Split(f.scenarios, ",") {
+		p, err := scenario.FindScenario(filepath.Join(tl.Root, "corpus"), strings.TrimSpace(ref))
+		if err != nil {
+			return nil, err
+		}
+		sc, err := scenario.Load(p)
 		if err != nil {
 			return nil, err
 		}
 		s.scens = append(s.scens, sc)
+	}
+	if s.tmpls, err = scenario.LoadTemplates(filepath.Join(tl.Root, "corpus", "sdk-bodies")); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return nil, err
 	}
 	mode := f.mode
 	if mode == "" {
@@ -286,7 +294,8 @@ func (s *session) executeInner(ctx context.Context, sc *scenario.Scenario, dir s
 	srv := &pyServer{s: s, dir: dir, pre: pre, pg: pg, db: db, proxy: proxy, proxyURL: "http://" + ln.Addr().String(), clockFile: clockFile}
 	r := &scenario.Runner{Scenario: sc, Dir: dir, DB: db, Schema: s.schema, ClockFile: clockFile, Server: srv,
 		Proxy: proxy, Receiver: recv, DumpConfig: s.dumpCfg, Invariants: s.suite, Dims: 1536, Timeout: s.flags.timeout,
-		Log: func(format string, a ...any) { fmt.Printf("   "+format+"\n", a...) }}
+		Templates: s.tmpls,
+		Log:       func(format string, a ...any) { fmt.Printf("   "+format+"\n", a...) }}
 	res, err := r.Run(ctx)
 	return res, proxy, err
 }

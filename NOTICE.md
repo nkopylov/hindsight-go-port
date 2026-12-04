@@ -8,3 +8,14 @@ LLM prompts, schema and API contract are taken from it unchanged.
 
 Copyright (c) 2025 Vectorize AI, Inc. Licensed under the MIT License
 (full text in `LICENSE` and in `reference/LICENSE`).
+
+## LoCoMo
+
+`corpus/locomo/` and `corpus/queries/locomo.yaml` contain a slice of the LoCoMo dataset
+(https://github.com/snap-research/locomo): the sample conversation shipped as
+`hindsight-api-slim/tests/fixtures/locomo_conversation_sample.json`, sessions 1–6 and the qa items
+answerable from them. Changes: each session's turns are joined as `Speaker: text` lines into one
+document dated by the session's date; image fields are dropped; qa questions become recall queries.
+
+LoCoMo is by Maharana et al., "Evaluating Very Long-Term Conversational Memory of LLM Agents" (2024),
+licensed under CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/). Non-commercial use only.

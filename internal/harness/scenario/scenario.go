@@ -18,6 +18,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
+	"github.com/nkopylov/hindsight-go-port/internal/harness/replay"
 )
 
 // DefaultT0 is the clock-file value a scenario starts at unless it names its own.
@@ -33,10 +34,11 @@ const (
 	KindAnalyze               = "analyze"
 	KindDump                  = "dump"
 	KindInvariants            = "invariants"
+	KindHermes                = "hermes"
 )
 
 var kinds = []string{KindHTTP, KindAdvanceClock, KindAdvanceClockPastRetry, KindWaitQuiescent,
-	KindRestartServer, KindAnalyze, KindDump, KindInvariants}
+	KindRestartServer, KindAnalyze, KindDump, KindInvariants, KindHermes}
 
 // Scenario is one corpus/**/*.yaml file.
 type Scenario struct {
@@ -52,10 +54,16 @@ type Step struct {
 	Name    string // directory name under steps/: "NN-<name or kind>"
 	Kind    string
 	Quiesce *bool // nil: wait for quiescence after mutating http steps and clock advances
+	// Inject makes hsreplay answer the step's first requests to one endpoint with an error (record
+	// modes; replay serves the stored errors).
+	Inject *replay.Injection
+	// LintAllow lists the corpus rules (hsrun lint-corpus) this step is exempt from.
+	LintAllow []string
 
 	HTTP    *HTTPStep
 	Advance *AdvanceStep
 	Restart *RestartStep
+	Hermes  *HermesStep
 }
 
 // HTTPStep sends one request to the server under test.
@@ -90,6 +98,8 @@ func (s *Step) Mutating() bool {
 		return false
 	case KindAdvanceClock, KindAdvanceClockPastRetry, KindRestartServer:
 		return true
+	case KindHermes:
+		return s.Hermes.method != "GET"
 	}
 	return false
 }
@@ -178,6 +188,18 @@ func parseStep(n *yaml.Node) (*Step, error) {
 			}
 			if !nameRe.MatchString(st.Name) {
 				return nil, fmt.Errorf("name %q: want %s", st.Name, nameRe)
+			}
+		case "inject_error":
+			st.Inject = &replay.Injection{}
+			if err := strictDecode(v, st.Inject, "endpoint", "status", "times"); err != nil {
+				return nil, fmt.Errorf("inject_error: %w", err)
+			}
+			if err := st.Inject.Validate(); err != nil {
+				return nil, err
+			}
+		case "lint_allow":
+			if err := v.Decode(&st.LintAllow); err != nil {
+				return nil, fmt.Errorf("lint_allow: %w", err)
 			}
 		case "quiesce":
 			var q bool
@@ -270,6 +292,8 @@ func (s *Step) decodeKind(v *yaml.Node) error {
 	case KindRestartServer:
 		s.Restart = &RestartStep{}
 		return strictDecode(v, s.Restart, "env")
+	case KindHermes:
+		return s.decodeHermes(v)
 	default:
 		var empty struct{}
 		return strictDecode(v, &empty)

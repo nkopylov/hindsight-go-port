@@ -1,0 +1,40 @@
+# The same body retained again with other metadata and tags: the delta path finds no changed chunk and
+# takes the metadata-only branch (04 §9.3 step 5); then a tags-only PATCH of the document.
+name: S21i-metadata-only
+corpus: synthetic
+steps:
+  - name: retain
+    http:
+      method: POST
+      path: /v1/default/banks/s21i-meta/memories
+      body:
+        items:
+          - content: "The ferry winch was greased and its cable replaced; the ferryman Anselm Delacorte signed the log."
+            timestamp: "2026-02-28T16:00:00+01:00"
+            document_id: ferry-log
+            metadata: {source: logbook, revision: "1"}
+            tags: ["ferry"]
+        async: true
+  - advance_clock: {by: 1h}
+  - name: retain-new-metadata
+    lint_allow: [duplicate_text]
+    http:
+      method: POST
+      path: /v1/default/banks/s21i-meta/memories
+      body:
+        items:
+          - content: "The ferry winch was greased and its cable replaced; the ferryman Anselm Delacorte signed the log."
+            timestamp: "2026-02-28T16:00:00+01:00"
+            document_id: ferry-log
+            metadata: {source: logbook, revision: "2", checked_by: "Edric Lowe"}
+            tags: ["ferry", "maintenance"]
+        async: true
+  - name: patch-tags
+    http:
+      method: PATCH
+      path: /v1/default/banks/s21i-meta/documents/ferry-log
+      body: {add_tags: ["harbour"]}
+  - name: document
+    http: {method: GET, path: /v1/default/banks/s21i-meta/documents/ferry-log}
+  - dump:
+  - invariants:

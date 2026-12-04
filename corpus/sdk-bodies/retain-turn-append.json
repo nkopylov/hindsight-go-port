@@ -1,0 +1,20 @@
+{
+  "call": "retain-turn-append",
+  "method": "POST",
+  "path": "/v1/default/banks/__hs_bank__/memories",
+  "headers": {
+    "Accept": "application/json",
+    "Accept-Encoding": "gzip, deflate",
+    "Content-Type": "application/json",
+    "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+  },
+  "body": "{\"items\": [{\"content\": \"__hs_content__\", \"timestamp\": \"__hs_timestamp__\", \"context\": \"conversation between Hermes Agent and the User\", \"metadata\": {\"session_id\": \"__hs_session_id__\", \"platform\": \"telegram\"}, \"document_id\": \"__hs_document_id__\", \"resolve_entities\": true, \"tags\": [\"session:__hs_session_id__\"], \"observation_scopes\": \"shared\", \"update_mode\": \"append\", \"entities\": null, \"strategy\": null}], \"async\": true, \"operation_id\": \"__hs_operation_id__\", \"document_tags\": null}",
+  "fields": [
+    "bank",
+    "content",
+    "document_id",
+    "operation_id",
+    "session_id",
+    "timestamp"
+  ]
+}

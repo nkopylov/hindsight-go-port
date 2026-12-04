@@ -1,0 +1,80 @@
+# Tags, document_tags and observation_scopes (per_tag, combined, explicit scope lists), an explicit
+# consolidation run limited to one scope, tag-filtered recall (06; 17 F5 "shared").
+name: S17-tags-scopes
+corpus: synthetic
+steps:
+  - name: retain-family-per-tag
+    http:
+      method: POST
+      path: /v1/default/banks/s17-tags/memories
+      body:
+        items:
+          - content: "Leopold Ambry's daughter Marit starts violin lessons with the music teacher Anselm Rook in April."
+            timestamp: "2026-02-26T18:00:00+01:00"
+            document_id: tags-1
+            tags: ["family", "music"]
+            observation_scopes: per_tag
+        async: true
+  - name: retain-work-combined
+    http:
+      method: POST
+      path: /v1/default/banks/s17-tags/memories
+      body:
+        items:
+          - content: "Leopold Ambry moved the quarterly budget review with the harbour office to the 12th of March."
+            timestamp: "2026-02-27T09:00:00+01:00"
+            document_id: tags-2
+            tags: ["work", "harbour"]
+            observation_scopes: combined
+        async: true
+  - name: retain-travel-explicit
+    http:
+      method: POST
+      path: /v1/default/banks/s17-tags/memories
+      body:
+        items:
+          - content: "For the Easter trip the Ambry family reserved two rooms at the guesthouse Seeblick in Lindau."
+            timestamp: "2026-02-28T20:00:00+01:00"
+            document_id: tags-3
+            tags: ["family", "travel"]
+            observation_scopes: [["family"], ["travel"], ["family", "travel"]]
+        document_tags: ["source:chat"]
+        async: true
+  - name: retain-shared
+    http:
+      method: POST
+      path: /v1/default/banks/s17-tags/memories
+      body:
+        items:
+          - content: "Marit Ambry asked whether the violin can travel with them to Lindau at Easter."
+            timestamp: "2026-03-01T08:00:00+01:00"
+            document_id: tags-4
+            tags: ["family", "music", "travel"]
+            observation_scopes: shared
+        async: true
+  - name: consolidate-work
+    http:
+      method: POST
+      path: /v1/default/banks/s17-tags/consolidate
+      body: {observation_scopes: [["work"]]}
+  - name: consolidate-all
+    http:
+      method: POST
+      path: /v1/default/banks/s17-tags/consolidate
+      body: {}
+  - name: scopes
+    http: {method: GET, path: /v1/default/banks/s17-tags/observations/scopes}
+  - name: tags
+    http: {method: GET, path: /v1/default/banks/s17-tags/tags}
+  - name: recall-family-strict
+    http:
+      method: POST
+      path: /v1/default/banks/s17-tags/memories/recall
+      body: {query: "What is planned for the family at Easter?", types: [observation, world], tags: ["family"], tags_match: any_strict, query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - name: recall-work
+    http:
+      method: POST
+      path: /v1/default/banks/s17-tags/memories/recall
+      body: {query: "When is the budget review?", types: [observation, world], tags: ["work"], tags_match: all, query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - dump:
+  - invariants:

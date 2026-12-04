@@ -293,6 +293,30 @@ func (p *Proxy) handleEmbeddings(w http.ResponseWriter, r *http.Request) {
 	var loadErr error
 	p.mu.Lock()
 	sc, step, session := p.route()
+	if inj, injMiss, injErr := p.injection(sc, step, "embeddings", req.keys); inj != nil || injMiss != nil || injErr != nil {
+		for i, k := range req.keys {
+			p.seq++
+			entries[i] = &LogEntry{Seq: p.seq, Session: session, Step: step, Endpoint: "embeddings", Key: k,
+				TStart: c.tStart, Source: "injected"}
+		}
+		var rep reply
+		switch {
+		case injErr != nil:
+			rep = failReply(entries, http.StatusInternalServerError, injErr)
+		case injMiss != nil:
+			injMiss.Seq = entries[0].Seq
+			for _, e := range entries {
+				e.Source, e.Miss = "miss", injMiss.Type
+			}
+			p.addMiss(injMiss)
+			rep = missReply(injMiss)
+		default:
+			rep = injectedReply(inj)
+		}
+		p.mu.Unlock()
+		p.respond(c, rep, entries...)
+		return
+	}
 	for i, k := range req.keys {
 		p.seq++
 		sc.occ[k]++

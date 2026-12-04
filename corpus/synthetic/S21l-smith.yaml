@@ -1,0 +1,33 @@
+# Two people who share a surname must stay two entities (trigram similarity is high; 04 §6.2).
+name: S21l-smith
+corpus: synthetic
+steps:
+  - name: retain-john
+    http:
+      method: POST
+      path: /v1/default/banks/s21l-smith/memories
+      body:
+        items:
+          - content: "John Smith repairs bicycles in the shed behind the bakery and charges five euros per puncture."
+            timestamp: "2026-02-26T10:00:00+01:00"
+            document_id: smith-1
+        async: true
+  - name: retain-jane
+    http:
+      method: POST
+      path: /v1/default/banks/s21l-smith/memories
+      body:
+        items:
+          - content: "Jane Smith, no relation to John, is the new treasurer of the rowing club."
+            timestamp: "2026-02-27T10:00:00+01:00"
+            document_id: smith-2
+        async: true
+  - name: entities
+    http: {method: GET, path: /v1/default/banks/s21l-smith/entities}
+  - name: recall
+    http:
+      method: POST
+      path: /v1/default/banks/s21l-smith/memories/recall
+      body: {query: "Who is the treasurer of the rowing club?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - dump:
+  - invariants:

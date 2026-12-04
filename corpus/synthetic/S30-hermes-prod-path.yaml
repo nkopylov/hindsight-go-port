@@ -1,0 +1,85 @@
+# D10 production path as Hermes plugin 1.2.4 drives it (15 §6, 17 §2, F5): version probe, async
+# session appends, operation status, a failed retain retried with retry_operation, recall, reflect.
+# Retain/recall/reflect/status/retry bodies come from hindsight-client 1.3.0 (corpus/sdk-bodies).
+# The bank is never created explicitly: the first retain creates it, as in production.
+# The failure is injected on the embeddings endpoint so that it also fires under exact-mock, where
+# chat never reaches hsreplay (MockLLM); hsreplay stores it as injected_error and replays it.
+name: S30-hermes-prod-path
+corpus: synthetic
+steps:
+  # The plugin probes /v1/version, /version, /api/version and stops at the first JSON with a version;
+  # 1.3.0 answers /v1/version with 200 (01 §2, 17 §1; 15 §6 says 404, which is wrong).
+  - name: probe-v1-version
+    http: {method: GET, path: /v1/version}
+  - name: turn-1
+    hermes:
+      call: retain-turn-append
+      args:
+        bank: hermes-s30
+        session_id: "20260301_095500_a1b2c3"
+        document_id: "20260301_095500_a1b2c3"
+        operation_id: "3f0c1a52-0d4e-4b8a-9a51-000000000001"
+        timestamp: "2026-03-01T10:00:00+01:00"
+        content:
+          - {role: user, content: "User: Wir planen für Ostern einen Ausflug an den Tegernsee, kannst du dir das merken?", timestamp: "2026-03-01T10:00:00+01:00"}
+          - {role: assistant, content: "Assistant: Notiert: Osterausflug an den Tegernsee.", timestamp: "2026-03-01T10:00:00+01:00"}
+  - name: turn-1-status
+    hermes:
+      call: operation-status
+      args: {bank: hermes-s30, operation_id: "3f0c1a52-0d4e-4b8a-9a51-000000000001"}
+  - advance_clock: {by: 10m}
+  - name: turn-2-fails
+    inject_error: {endpoint: embeddings, status: 500, times: 1}
+    hermes:
+      call: retain-turn-append
+      args:
+        bank: hermes-s30
+        session_id: "20260301_095500_a1b2c3"
+        document_id: "20260301_095500_a1b2c3"
+        operation_id: "3f0c1a52-0d4e-4b8a-9a51-000000000002"
+        timestamp: "2026-03-01T10:10:00+01:00"
+        content:
+          - {role: user, content: "User: Für die Fahrt nehmen wir den Regionalzug um 8:12 ab München Hbf, Gleis 27.", timestamp: "2026-03-01T10:10:00+01:00"}
+          - {role: assistant, content: "Assistant: Verstanden, Abfahrt 8:12 von Gleis 27.", timestamp: "2026-03-01T10:10:00+01:00"}
+  - name: turn-2-status-failed
+    hermes:
+      call: operation-status
+      args: {bank: hermes-s30, operation_id: "3f0c1a52-0d4e-4b8a-9a51-000000000002"}
+  - name: turn-2-retry
+    hermes:
+      call: retry-operation
+      args: {bank: hermes-s30, operation_id: "3f0c1a52-0d4e-4b8a-9a51-000000000002"}
+  - name: turn-2-status-completed
+    hermes:
+      call: operation-status
+      args: {bank: hermes-s30, operation_id: "3f0c1a52-0d4e-4b8a-9a51-000000000002"}
+  - advance_clock: {by: 1h}
+  - name: old-server-turn
+    hermes:
+      call: retain-turn-replace
+      args:
+        bank: hermes-s30
+        session_id: "20260301_111500_d4e5f6"
+        document_id: "20260301_111500_d4e5f6-20260301_111500_000000"
+        operation_id: "3f0c1a52-0d4e-4b8a-9a51-000000000003"
+        retained_at: "2026-03-01T10:15:00.000Z"
+        message_count: "2"
+        turn_index: "1"
+        timestamp: "2026-03-01T11:15:00+01:00"
+        content:
+          - {role: user, content: "User: Моя сестра Алёна прилетает в субботу рейсом из Тбилиси.", timestamp: "2026-03-01T11:15:00+01:00"}
+          - {role: assistant, content: "Assistant: Запомнил: Алёна прилетает в субботу из Тбилиси.", timestamp: "2026-03-01T11:15:00+01:00"}
+  - name: recall
+    hermes:
+      call: recall
+      args: {bank: hermes-s30, query: "Wann fährt der Zug zum Tegernsee?"}
+  - name: recall-ru
+    hermes:
+      call: recall
+      args: {bank: hermes-s30, query: "Когда прилетает Алёна?"}
+  - name: reflect
+    hermes:
+      call: reflect
+      args: {bank: hermes-s30, query: "Was ist für Ostern geplant?"}
+  - dump:
+  - invariants:

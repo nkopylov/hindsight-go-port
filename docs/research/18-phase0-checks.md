@@ -463,6 +463,42 @@ Findings the notes did not have (each now handled in `harness/dump/tables.yaml`,
    `webhook_delivery` per subscribed event, all inside the step's quiescence wait; delivery order was stable
    (retain.completed, then consolidation.completed).
 
+## P0.14 Corpus: synthetic ru/de/en, D10 production path, LoCoMo slice
+
+Observations made while building the corpus (`corpus/README.md`; runs under `exact-mock`).
+
+1. **Hermes request bodies (hindsight-client 1.3.0 from PyPI, plugin 1.2.4 call shapes).** The SDK serialises
+   with Python `json.dumps` defaults (`ensure_ascii=True`, separators `", "` / `": "`), in model field order,
+   and sends every field the client sets explicitly, including nulls:
+   - retain item: `"resolve_entities": true`, `"entities": null`, `"strategy": null`; request `"document_tags": null`.
+     The plugin's fallback item (no append support) has no `update_mode` key in its dict, but the client passes
+     `update_mode=item.get("update_mode")`, so the body carries `"update_mode": null`.
+   - recall: `"trace": false`, `"include": {"entities": null, "chunks": null, "source_facts": null}`,
+     `"tags_match": "any"`, and `null` for `prefer_observations`, `rerank`, `query_timestamp`, `tags`,
+     `tag_groups`, `min_scores`, `temporal_window`.
+   - reflect: `"budget": "mid"`, `"tags_match": "any"`, nulls for the three `reflect_search_*` knobs,
+     `context`, `response_schema`, `tags`, `tag_groups`, `fact_types`, `exclude_mental_model_ids`.
+   - `retry_operation`: POST without a body but with `Content-Type: application/json`.
+   - headers: `User-Agent: hindsight-hermes/1.2.4 hindsight-client-python/1.3.0`, `Accept: application/json`,
+     `Accept-Encoding: gzip, deflate`.
+   The message array inside `content` is the plugin's `json.dumps(..., ensure_ascii=False)`, so non-ASCII text
+   is escaped once (outer body) and not in the inner JSON. `hsrun lint-corpus` checks every hermes step's
+   filled template against a concrete SDK capture byte for byte (10 steps of S30 equal).
+2. **Version probe.** The 1.3.0 wheel answers `GET /v1/version` with 200 and `api_version: "1.3.0"`, so the
+   plugin's probe stops at the first URL; 15 §6 ("404 on /v1/version") is wrong, as the phase-1 plan already
+   notes. S30 probes `/v1/version` only.
+3. **Failed retain and retry.** With `WORKER_MAX_RETRIES=0` and `EMBEDDINGS_MAX_RETRIES=0`, one injected
+   embeddings 500 in an async retain makes the operation `failed` at once (`error_message` "Exception: Failed
+   to generate batch embeddings: Error code: 500 ..."); `retry_operation` answers `{"success": true, "message":
+   "Operation … queued for retry"}`, the operation completes and keeps `retry_count` 0. No `next_retry_at` in the
+   future is left behind, so no `advance_clock_past_retry` is needed.
+4. **Claim-time fold (S15b, S21f).** With the worker off, appends to one document stay `pending`; after a
+   restart the poller folds them. In the dump only the primary `retain` row has `document_events` in
+   `result_metadata`, the folded rows keep their submit-time metadata, the folded rows' `batch_retain` parents
+   have no `unit_ids_count`, and one consolidation follows. `tools/corpus/check_fold.py` asserts this; S15a
+   (appends with quiescence between them) is the negative control (two retain passes).
+5. **metadata with non-string values** is a 422 (`metadata` is `dict[str, str]`); S21q pins the error body.
+
 ## P0.16 Empirical checks A: API and wire (C1–C6, C8, C14, C17, C24)
 
 `scripts/harness/run-checks.sh A` runs `harness/checks/{C1,C2,C3,C4,C5,C6,C8,C24,C14,C17}-*.sh`; all but C4
@@ -579,3 +615,30 @@ observations off as the eval sets it; `exact` profile with chat denied after sta
 reconcile tick (every server start; every 300 s in prod) queues a consolidation for the target and it calls the
 chat model (one denied request, operation failed). The evals turn observations off themselves (`retrieval.py`
 `restore_bank`, `recall_capabilities.py` before `import_documents`), so their path costs no chat call. Row H-12.
+6. **Semantic self-links are not "exactly one" on every path** (17 F4 / FC-1 hold only for the plain path).
+   - Delta re-retain (S19, S21g, S21h): every unit of the re-extracted chunk has no semantic self-link.
+     `_drop_committed_chunks` (retain/orchestrator.py) remaps only the source of each phase-1 ANN link to the
+     new placeholder index (`new_pos[lnk[0]]`); the target placeholder keeps its pre-drop index, so the in-batch
+     self-link turns into a link to another position or is lost.
+   - Streaming retain (S21a, > 20 identical MockLLM facts across chunks): the final ANN pass uses `top_k=20`,
+     so when more than 20 units share one embedding the self-link can fall outside the top 20 (3 units in
+     each of the last two chunks).
+   `links_semantic_self_once` now checks "at most one, none on observations or units without an embedding"
+   (P0.14). Fix candidate for the Go port (remap both ends); until then Go replicates both behaviours.
+7. **Async batch with a repeated `document_id` is a 400** ("Batch contains duplicate document_ids: ['ropewalk'] ...
+   send the batch synchronously (async=false)"). S21d pins the 400 and then sends the same batch with `async: false`,
+   which folds the two items into one document.
+8. **Repeat under exact-mock (`hsrun repeat --runs 2`, all 31 scenarios, misses 0).** 15 are identical
+   (S10–S12, S15a, S15b, S17, S20, S21c–e, S21f, S21i, S21j, S21q, S30; S15b and S21f after a 1-minute clock
+   advance between appends: peers fold in `ORDER BY created_at, operation_id`, so appends at one frozen instant
+   fold in random-UUID order and the document text differs). The other 16 differ only where the reference breaks
+   ties by random UUIDs, the P0.20 candidates (c) and output-order ties:
+   - temporal neighbours with equal `mentioned_at` inside one document (`memory_links` temporal rows with equal
+     weight and another target): S13, S14, S19, S21b, S21g, S21h, L01;
+   - recall rank ties (rank-based final scores; candidates reached only through the graph or temporal arm, or
+     tied in one arm, swap places): S13, S14, S16, S18, S19, S21a, S21g, S21h, S21p, L01;
+   - `GET /entities` (`ORDER BY mention_count DESC, last_seen DESC, id`): entities from one MockLLM sentence
+     tie on all three keys (S16, S21k–S21o);
+   - consolidation order in S19 (`llm_requests` embedding rows of the consolidation swap inputs).
+   MockLLM makes these ties frequent: every chunk yields the same prompt-boilerplate facts ("Write each fact in
+   the language the Content above ...", "Context: none") and their entities.

@@ -1,0 +1,32 @@
+# Caller-supplied entities with resolve_entities=false: stored exactly as written, not merged with
+# existing entities (04 §6), against a retain that resolves them.
+name: S21k-caller-entities
+corpus: synthetic
+steps:
+  - name: retain-resolved
+    http:
+      method: POST
+      path: /v1/default/banks/s21k-entities/memories
+      body:
+        items:
+          - content: "Hollis Ivers teaches woodwork at the Copper Hill school on Wednesdays."
+            timestamp: "2026-02-25T10:00:00+01:00"
+            document_id: ent-1
+            entities: [{text: "Hollis Ivers", type: PERSON}, {text: "Copper Hill School", type: ORG}]
+        async: true
+  - name: retain-unresolved
+    http:
+      method: POST
+      path: /v1/default/banks/s21k-entities/memories
+      body:
+        items:
+          - content: "H. Ivers asked the school for a new lathe for the woodwork room."
+            timestamp: "2026-02-26T10:00:00+01:00"
+            document_id: ent-2
+            entities: [{text: "H. Ivers", type: PERSON}, {text: "copper hill school"}]
+            resolve_entities: false
+        async: true
+  - name: entities
+    http: {method: GET, path: /v1/default/banks/s21k-entities/entities}
+  - dump:
+  - invariants:
