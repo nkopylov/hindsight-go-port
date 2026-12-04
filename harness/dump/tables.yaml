@@ -17,9 +17,10 @@ error_class_json_keys:
   - {key: "last_retry_error", reason: "same text as async_operations.error_message on retry; Python tracebacks are not reproducible (07 F9)"}
 
 unordered_json_lists:
-  - {key: observations_created.ids, reason: "document_history.ObservationIdSample.of: sorted(set(ids)) orders observation ids by random UUID value (found by the P0.8 smoke repeat)"}
-  - {key: observations_updated.ids, reason: "document_history.ObservationIdSample.of: sorted(set(ids)) orders observation ids by random UUID value"}
-  - {key: observations_removed.ids, reason: "document_history.ObservationIdSample.of: sorted(set(ids)) orders observation ids by random UUID value"}
+  - {key: observations_created.ids, total: count, reason: "document_history.ObservationIdSample.of: sorted(set(ids))[:MAX_IDS=100] orders observation ids by random UUID value, and above 100 that order also picks which ids are kept (H-25: length only) (found by the P0.8 smoke repeat)"}
+  - {key: observations_updated.ids, total: count, reason: "document_history.ObservationIdSample.of: sorted(set(ids))[:MAX_IDS=100] orders observation ids by random UUID value, and above 100 that order also picks which ids are kept (H-25: length only)"}
+  - {key: observations_removed.ids, total: count, reason: "document_history.ObservationIdSample.of: sorted(set(ids))[:MAX_IDS=100] orders observation ids by random UUID value, and above 100 that order also picks which ids are kept (H-25: length only)"}
+  - {key: result_metadata.document_events, reason: "H-26: document_history.ObservationChanges.by_document builds one event per document in the order the consolidation's batches wrote observations (gathered tasks under the prepare semaphore, so embedding latency decides it); each event is keyed by its document_id, the order has no meaning (found by P0.19b on the private corpus)"}
   - {key: results.entities, reason: "recall: pg/graph._entity_rows_for_units_sql has no ORDER BY, the join order over random entity UUIDs decides a fact's entity-name order (found by the P0.8 smoke repeat)"}
 
 tables:

@@ -11,6 +11,7 @@ import (
 	"os"
 	"path"
 	"slices"
+	"strconv"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -40,7 +41,9 @@ type Reasoned struct {
 	Pattern   string   `yaml:"pattern,omitempty"`
 	Key       string   `yaml:"key,omitempty"`
 	Columns   []string `yaml:"columns,omitempty"`
-	Reason    string   `yaml:"reason"`
+	// Total (unordered_json_lists): sibling key with the full count; a shorter list is a capped sample.
+	Total  string `yaml:"total,omitempty"`
+	Reason string `yaml:"reason"`
 }
 
 // Table is the policy of one table.
@@ -226,6 +229,9 @@ func (c *Config) volatileKey(k string) bool {
 
 // sortUnordered sorts, for every "parent.child" entry of unordered_json_lists, the rendered list
 // v[child] (v the value under parent: an object, or a list of objects) so it compares as a multiset.
+// With total set and v[total] > len(list), the members are a sample picked in random id order, so
+// only the length is kept (every member becomes "?"). With total set, ids gone from the dump ("U?<n>",
+// numbered in first-seen order, which here is random id order) become "U?".
 func (c *Config) sortUnordered(parent string, v any) {
 	objs, _ := v.([]any)
 	if m, ok := v.(map[string]any); ok {
@@ -238,9 +244,24 @@ func (c *Config) sortUnordered(parent string, v any) {
 		}
 		for _, o := range objs {
 			m, _ := o.(map[string]any)
-			if list, ok := m[child].([]any); ok {
-				slices.SortStableFunc(list, func(a, b any) int { return strings.Compare(fmt.Sprint(a), fmt.Sprint(b)) })
+			list, ok := m[child].([]any)
+			if !ok {
+				continue
 			}
+			if n, err := strconv.ParseFloat(fmt.Sprint(m[e.Total]), 64); e.Total != "" && err == nil && n > float64(len(list)) {
+				for i := range list {
+					list[i] = "?"
+				}
+				continue
+			}
+			if e.Total != "" {
+				for i, x := range list {
+					if s, ok := x.(string); ok && strings.HasPrefix(s, "U?") {
+						list[i] = "U?"
+					}
+				}
+			}
+			slices.SortStableFunc(list, func(a, b any) int { return strings.Compare(fmt.Sprint(a), fmt.Sprint(b)) })
 		}
 	}
 }

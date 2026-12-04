@@ -309,6 +309,9 @@ func renderRow(r *renderer, t *table, rw row, skip string) map[string]any {
 			continue
 		}
 		out[c.name] = r.value(t.pol.transform(c.name), rw[c.name])
+		if r.cfg != nil {
+			r.cfg.sortUnordered(c.name, out[c.name]) // a JSON column is the parent of its top-level keys
+		}
 	}
 	for _, p := range t.pol.UnorderedPairs {
 		a, aok := out[p.Columns[0]].(string)

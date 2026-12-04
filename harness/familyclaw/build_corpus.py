@@ -14,6 +14,7 @@ import json
 import subprocess
 import sys
 from collections import OrderedDict
+from datetime import datetime, timezone
 from pathlib import Path
 
 import yaml
@@ -42,6 +43,11 @@ _Dumper.add_representer(OrderedDict, lambda d, m: d.represent_dict(m.items()))
 def dump(path, obj, header):
     text = yaml.dump(obj, Dumper=_Dumper, allow_unicode=True, sort_keys=False, width=100000)
     path.write_text(f"# {header}\n# private: never committed (corpus/private is gitignored)\n{text}", encoding="utf-8")
+
+
+def clock_value(iso):
+    # Whole seconds: libfaketime's double loses a microsecond at 2026 epochs and hsrun's clock check fails.
+    return datetime.fromisoformat(iso).astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
 
 def retain_body(op):
@@ -81,31 +87,29 @@ def build_documents(exp, out):
         safe = doc["id"].replace("/", "_")
         dump(fam / f"{n:02d}-{safe}.yaml", rec, f"familyclaw document {n} of {len(exp['documents'])} (P0.15)")
 
+    # P0.8 scenario schema (internal/harness/scenario); prod ids and counts are kept in the step names only.
     steps = []
-    for op in exp["retain_ops"]:
-        steps.append(OrderedDict([("advance_clock", OrderedDict([("to", op["created_at"])]))]))
+    for n, op in enumerate(exp["retain_ops"], 1):
+        if n > 1:  # t0 is the first call's time
+            steps.append(OrderedDict([("advance_clock", OrderedDict([("to", clock_value(op["created_at"]))]))]))
         steps.append(
             OrderedDict(
                 [
+                    ("name", f"retain-{n}"),
                     ("http", OrderedDict([("method", "POST"), ("path", f"/v1/default/banks/{BANK}/memories"),
                                           ("body", retain_body(op))])),
-                    ("hermes", True),
-                    ("prod", OrderedDict([("operation_id", op["operation_id"]), ("document_ids", op["document_ids"]),
-                                          ("completed_at", op["completed_at"])])),
                 ]
             )
         )
     steps.append(OrderedDict([("dump", OrderedDict())]))
-    steps.append(OrderedDict([("invariants", OrderedDict([("phase", "after-quiescence")]))]))
+    steps.append(OrderedDict([("invariants", OrderedDict())]))
     scen = OrderedDict(
         [
             ("name", "F01-family-rebuild"),
-            ("description", "Recreate bank `family` with the prod retain calls in prod order (17 §3.5)."),
-            ("private", True),
-            ("profile", "exact"),
-            ("clock_start", exp["retain_ops"][0]["created_at"]),
-            ("expect", OrderedDict([("documents", len(exp["documents"])), ("retain_ops", len(exp["retain_ops"])),
-                                    ("prod_units", len(exp["units"]))])),
+            ("corpus", f"private/{BANK}"),
+            ("description", f"Recreate bank `family` with the {len(exp['retain_ops'])} prod retain calls in prod order "
+                            f"(17 §3.5); prod had {len(exp['documents'])} documents and {len(exp['units'])} units."),
+            ("t0", clock_value(exp["retain_ops"][0]["created_at"])),
             ("steps", steps),
         ]
     )

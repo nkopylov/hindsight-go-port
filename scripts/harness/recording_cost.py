@@ -3,7 +3,7 @@
   recording_cost.py --label pilot --runs 'runs/pilot/rec/pilot-*/*/run.json' --ledger-prefix hsrun/pilot- \
       --out baselines/python-1.3.0/recording-cost.json
 
-The label's section of --out is replaced; other sections are kept (P0.19b adds "final").
+The label's section of --out is replaced; other sections are kept (P0.19b adds "final" and "final_private").
 """
 
 import argparse
@@ -31,6 +31,7 @@ def main() -> int:
     ap.add_argument("--runs", required=True, help="glob of run.json files")
     ap.add_argument("--ledger", default=os.path.expanduser("~/.config/hindsight-go-port/spend.json"))
     ap.add_argument("--ledger-prefix", required=True)
+    ap.add_argument("--ledger-exclude", action="append", default=[], help="ledger run prefix left out (repeatable)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--note", action="append", default=[], help="free-text note kept in the section")
     a = ap.parse_args()
@@ -54,7 +55,8 @@ def main() -> int:
     for ep in total:
         total[ep]["cost"] = round(total[ep]["cost"], 9)
     ledger = json.loads(Path(a.ledger).read_text()) if Path(a.ledger).exists() else {}
-    led = {k: v for k, v in (ledger.get("runs") or {}).items() if k.startswith(a.ledger_prefix)}
+    led = {k: v for k, v in (ledger.get("runs") or {}).items() if k.startswith(a.ledger_prefix)
+           and not any(k.startswith(x) for x in a.ledger_exclude)}
     section = {
         "model": "openai/gpt-6-luna",
         "embedding_model": "openai/text-embedding-3-small",

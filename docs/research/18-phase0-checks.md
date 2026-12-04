@@ -918,3 +918,39 @@ recall-SQL ties, so H-24 compares that one response by length only.
   the same 15 facts at 0.21 in another order. A fact cut by one source's spreading `LIMIT 10` (a recall-SQL tie) in hop 1 comes back in hop 2.
   Exact-mock does not produce this shape; the final recording will, unless P0.19b exempts the step or the plan
   accepts a recall-SQL patch (see the P0.21 report).
+
+## P0.19b Final recording with the patches, H5 and H6
+
+Reference: shared `.venv-ref` with RP-3a–RP-3f (`applied.lock`), profile `exact`, record against OpenRouter
+(`scripts/harness/final-record.sh`, `--quiesce-timeout 60m`), 2026-12-04. All 31 public scenarios and the private
+F01 recorded on the first attempt: 0 broken, 0 misses, 0 hallucinated ids in every record run. S20 was recorded a
+second time (see below). C7 on `recordings/{synthetic,locomo}`: 312 chat bodies, 0 violations.
+
+### H5 (one replay on a fresh DB, `hsrun compare` record vs replay)
+
+| Result | Scenarios |
+|---|---|
+| identical (28 of 31) | 24 at once; S13, S21g, S21h after H-25 (capped id sample); S20 on its second recording |
+| response only | L01 `28-locomo-q031` (temporal spreading `LIMIT 10` tie, RP-3d remainder) |
+| chat miss | S19 `05-retain-edited-tail` (1), S21a `01-retain-huge` (1) |
+| private F01 | 0 misses, 0 hallucinated ids, final `hsdump diff` empty after H-25/H-26 |
+
+### H6 (`h6-repeat.sh --runs 10 --recordings recordings`, 150 ms)
+
+28 of 31 scenarios identical in all 45 pairs (S20 on its second recording). Red:
+
+- **L01**: `28-locomo-q031` response in 45/45 pairs, nothing else. The cause is the one P0.21 predicted (class c, recall SQL).
+- **S21a**: a consolidation miss in 10/10 runs, a different key in each. The "closest existing observations" of the
+  consolidation prompt differ: the consolidation-internal recall cuts equal-score candidates at its SQL `LIMIT`s
+  (H-24's cause, now inside consolidation, so it reaches the LLM body). Class (c), recall SQL.
+- **S19**: a miss in 8/10 runs at the same recorded request, permuting `source_memories` of observations with two or
+  more sources. Cause: `memories/pg/consolidation.py` stores observation sources as
+  `(SELECT array_agg(DISTINCT e) FROM unnest(source_memory_ids || $2::uuid[]) e)`, which orders them by random UUID
+  value; `consolidator._build_observations_for_llm` shows them in that order. Class (c), new: not covered by RP-3.
+  A Python-only fix would order each observation's `source_memories` by the tie key T in
+  `_build_observations_for_llm`. It changes consolidation bodies, so every scenario would need a new recording.
+
+The first S20 recording missed `03-reflect-saturday` in 10/10 replays with one fixed key (the reflect recall tool
+result had a different second memory). The replays agreed with each other, so the record run was the outlier. A
+second recording replays clean: H5 identical, 10/10 H6 pairs identical. The cause of the record-only divergence was
+not traced.

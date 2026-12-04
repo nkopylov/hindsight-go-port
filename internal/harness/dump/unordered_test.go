@@ -62,3 +62,59 @@ func TestHexIDsLabelled(t *testing.T) {
 		t.Errorf("got %v, want %v", m, want)
 	}
 }
+
+func TestUnorderedJSONListsColumnParent(t *testing.T) {
+	cfg, err := ParseConfig([]byte(`version: 1
+unordered_json_lists:
+  - {key: result_metadata.document_events, reason: write order of concurrent batches}
+tables: {a: {policy: exact}}
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	tb := &table{name: "a", pol: cfg.Tables["a"], cols: []column{{name: "result_metadata", kind: kJSON}}}
+	render := func(docs ...string) any {
+		evs := make([]any, len(docs))
+		for i, d := range docs {
+			evs[i] = map[string]any{"document_id": d}
+		}
+		r := &renderer{cfg: cfg, ids: func(k string) string { return k }}
+		out := renderRow(r, tb, row{"result_metadata": jsonValue{map[string]any{"document_events": evs}}}, "")
+		return out["result_metadata"]
+	}
+	if x, y := render("d1", "d2"), render("d2", "d1"); !reflect.DeepEqual(x, y) {
+		t.Errorf("column-level unordered list order leaks: %v vs %v", x, y)
+	}
+}
+
+func TestUnorderedJSONListsCappedSample(t *testing.T) {
+	cfg, err := ParseConfig([]byte(`version: 1
+unordered_json_lists:
+  - {key: observations_created.ids, total: count, reason: capped sample in random UUID order}
+tables: {a: {policy: exact}}
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, b, c := "aaaaaaaa-0000-4000-8000-000000000000", "bbbbbbbb-0000-4000-8000-000000000000", "cccccccc-0000-4000-8000-000000000000"
+	labels := map[string]string{a: "OBS1", b: "OBS2", c: "OBS3"}
+	norm := func(body string) any {
+		v, err := NormalizeResponse([]byte(body), labels, time.Time{}, cfg)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return v.(map[string]any)["observations_created"].(map[string]any)["ids"]
+	}
+	x := norm(`{"observations_created":{"count":3,"ids":["` + a + `","` + b + `"]}}`)
+	y := norm(`{"observations_created":{"count":3,"ids":["` + c + `","` + a + `"]}}`)
+	if !reflect.DeepEqual(x, []any{"?", "?"}) || !reflect.DeepEqual(x, y) {
+		t.Errorf("capped sample: %v vs %v", x, y)
+	}
+	if got := norm(`{"observations_created":{"count":2,"ids":["` + b + `","` + a + `"]}}`); !reflect.DeepEqual(got, []any{"OBS1", "OBS2"}) {
+		t.Errorf("full list = %v", got)
+	}
+	gone := "dddddddd-0000-4000-8000-000000000000"
+	if got := norm(`{"observations_created":{"count":2,"ids":["` + gone + `","` + a + `"]}}`); !reflect.DeepEqual(got, []any{"OBS1", "U?"}) {
+		t.Errorf("list with a gone id = %v", got)
+	}
+}

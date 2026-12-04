@@ -1,0 +1,84 @@
+{
+  "key": "c443f63a76a9b019c44d72c5e3fd6cfebb48fa119dcebf8e873a5bccc0535362",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "Return valid json only.\n\n\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\n  \"description\": \"Focused 1-by-1 verdict for whether a new observation duplicates an existing one.\",\n  \"properties\": {\n    \"action\": {\n      \"default\": \"keep\",\n      \"enum\": [\n        \"merge\",\n        \"keep\"\n      ],\n      \"title\": \"Action\",\n      \"type\": \"string\"\n    },\n    \"text\": {\n      \"default\": \"\",\n      \"title\": \"Text\",\n      \"type\": \"string\"\n    },\n    \"reason\": {\n      \"default\": \"\",\n      \"title\": \"Reason\",\n      \"type\": \"string\"\n    }\n  },\n  \"title\": \"_DedupDecision\",\n  \"type\": \"object\"\n}\n\nYou reconcile long-term memory observations. A NEW observation is about to be stored, and it is highly similar to an EXISTING one:\n\n[NEW] The granary roof had been out of use since the June storm.\n[EXISTING] The granary roof had been out of use since the December storm.\n\nRespond with ONLY one valid JSON object matching one of these shapes:\n\nFor duplicate facts:\n{\"action\": \"merge\", \"text\": \"...\", \"reason\": \"...\"}\n\nFor distinct facts:\n{\"action\": \"keep\", \"text\": \"\", \"reason\": \"...\"}\n\nDo NOT use key=value lines, markdown fences, or any text outside the JSON object.\n\nIf they assert the SAME fact (wording aside), set \"action\" to \"merge\" and provide \"text\": a single observation that preserves EVERY detail from both. If they differ in ANY important detail — a number/quantity, a named entity or language, a negation, or a condition — set \"action\" to \"keep\" and \"text\" to an empty string.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796421542-qalHU68RRuhsxEzkxqrA",
+        "object": "chat.completion",
+        "created": 1796421542,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"action\":\"keep\",\"text\":\"\",\"reason\":\"The observations specify different storms: June versus December.\"}",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrEzemo8bVoyuskMELYKGf-gC9DTMU2jmiiThz1BmfuvBlboNIvbr7J1r2wFmvSX5NyDP7064RnflNGJj__3qLktmchd3BXIDxMHq66ebBZZhFxRtLCvLoJ_YDQpD-THkPm14cYyXpX2Fzo2ARlz85zy2qKwDn_PNMsTevICxYTONVP1rbk-csA5uqUIylqff9MYB0eeUOm3-ZTVTcc6VUTXODQSMVu9423OkNILrhje73S0KchmsW5fadCh_peVSv6nPEkuuXGjobM84i2pxUzreYRmEZG4PK578p_nNzFlxGn98RwBmBVRKWwwv_LBtoY8n1GqCATMlHHlhXR1DG9MS1Ao54oE5tAYyZlk9bE34hNAUF3LEP6IPveQa7aC0HgL18EAi352CfuMYRU6vZYlZ1MeRWdbI0WwUY4Rs2LA--tCN5vsXFcJbnaDoE0_eHYXheDwN0IJEiU-ZeY8q3ajXWw4u71XqOu1BRpXTgTSz8Y3RUUf0_1nQZo6pu-Zp-fpOjPqLIxBI6YXMBdDDMDa7BTYEFdZgMq-nXBLTUKzQ0FWU8ifjsjDgBwbiWtcqMfRTE3l583F3W38Y8cRn7OZf7rFvk1HtGc930BaTfYBQO_se1OlHaFYMGiWsMBXBEpB_kQpAK4wg-Wa6CvZUFS0NJco-0eLzNPOt_ELhSdlqEYylR-J_h1hwdeHRhv_fV0nFBNNg1cwgFB4u76BB9UzYOqHiViY-obUzRyWJ8Ke7EOyRf7dqqwe40Qp1aSGaZm_72q7jzbn4TpjDKxQf3DelqUp5SJb5RZ-sIchEDQpPovYEVp0VVVXWAiu11UMWCTv9odhJP0SP6Pyv8iqZEL5-iNqgLRZfRlwXBHRlQRmJnOm0btdXuCwgjT_khd-CHRIdNiQmoSPFJ1kpl7QMdHrIToxBOmZZzEl_dbC9LLi1PxZZCnsC_vd5210dGO2_z2C8mNADveTnWT_TaMwqYTsNDGyjoHDq6UY8Zu_Owdft-EB5uUB-AEwo3L8CjpyPQPyGEfnQGE56N_BEyOSIJD8vksFlqCT4dazCjDp0O8TN8F5MSj892d8sGxHYhvhmfjJwECVxGAOuHlg_4U4uQo0KlEDKJoFnNg0-WaYNviQnKjX9SzugU4Gi4WQhdSMxHP7Z72vof6sdOTHPGJJtZcAI9fwz82WNazavVtYlm5vqQbnxGHCLVLWL_Nzab8lTyjdGXCfd9D2A2jXt4zvMLabxewXVjim_yez-PtpIfhTUOVX5dBdrkaQ7c4yqg0zz4Vq3jXG1i-R24cs-3hIATgWAI6esWqICOO7_qg64Ik7haCOgafuJK3yhBQ7Jagj980VMMW3H0JW2D2c8jagUbm0LJ_l977i-qDr3jYeQ5lLHuaCa8kZuXALael2DtBleh_x1mhadHdOtcUlUApTHIpAqopaVQ1_qp6fOnP4BS1Mcsd7hcgfz91mXxJfu14CDnH3ZeOFj9xdM95rCu7UW5B8HXYXyVDCmYgwYurNF6S-plr9cUZdRxVgG8I7_WYdJHxW9d087aXwOBxdbecA2ivdoJoJvPCIW_9_xvaaqz3OnOJXrsWvK_A0xk9o3j35VP-eFi5sAX1C5G_aC1rfUj_5WjxYEZfClCC4I8vaFVsxfJHbkiBzZxnSJ_r4tdWYQdT20XeDVhbdqeyYKf3R7UqAhrJGFjVMk2k8TwVTyp4EgJIzjPMZmnDn8ZUGzf2KIAqWsKD6CKT2AR0QC6pemzEvyoH2QeQ966ES0u7zICIvxzaZ0EftlYvKKtSxVwK3n5Ay4XJPdq1vC_yX_LCjW0zFlZ-m9Sr6vtVyyjAzGi1PflnEUuxCqbzfPFZqy3PaCAYZ8Pqci6dszwMDfWs-3jkaQNF73OzeD-P9Jmmo378yG7awRYfgb0OY5pgjnuAo-1CyYQLls7k12E4amIdhUg1lbNl5RTNrD7MOJyTJx7l89YlB1eO7CnyaKOVpllGTDW3hgZbEVHlyNEnxxdRAAeKoriEAOBp5R9hlSoC_zHLO_vxBnv-Tu2UVkhNmmv0jACQTZ90rkS5xKkPNELFK-1wZGXUz-a_FI3y-zpriXQXCEH-zk9HpQiVMufqinBjEC32Em-LR6CtPonQ5YdbxPtu_to-Gak6j7aS3EV-C8qzv15uTwKm2Uc_7viVMxrPpdNyOtbkEkauq1gSKFexhn_IPkDYy8eJSYu39AadzYwOu5s93KzVVDyMCKyqMuWEy5E7UHmSzU8ce7uh5angGHqLS2eVxvT8uMvsSMb4tAx8fSogPiiDQQ3nOIXpRyj1b38St5kELTB1o-WWhi4pwDlzokm6zoQMC5ZDtMYZkNpgFSqg2EI_sQbR2-QSmAOi8NP0tOMHQEE0y3pU75j_xDePOkcQ4PkVavRZpTZBuoGSxh9HL8D_0lUaGlP9O9awfXB7JVDRoOx_HY-OlejEmSdYMR_XpD9efb_XKGeOb2lE4TI5d0GZFo_3Jo4TfOJsClSFzcHz7cUeTwBxwextAcZi2hp1vfpHUE1mb897XIkUg23Gdu6xxspDAh31PHETYGzUNMrxViyL0UGNcdtTpepT6P5hpnfrNLsMiXa3knUOMHPvRsgZs6yqYC79lbhrMVdefFCbButLuF44oXpSabVcBGzd8eZ3hnzA-vUR6rSXAaEq26dPUDTiSQoyMouabiJXlBiuN88WZFGkd2Wj7wB00zP0g==.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_07699b94a0768727016b1337a6aa6487d2a6290bafd1f28e47",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 396,
+          "completion_tokens": 40,
+          "total_tokens": 436,
+          "cost": 0.0000596,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0000596,
+            "upstream_inference_prompt_cost": 0.0000396,
+            "upstream_inference_completions_cost": 0.00002
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 11,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}
