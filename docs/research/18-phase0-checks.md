@@ -954,3 +954,22 @@ The first S20 recording missed `03-reflect-saturday` in 10/10 replays with one f
 result had a different second memory). The replays agreed with each other, so the record run was the outlier. A
 second recording replays clean: H5 identical, 10/10 H6 pairs identical. The cause of the record-only divergence was
 not traced.
+
+## P0.22 Determinism on the private corpus (H5, H6)
+
+`scripts/harness/private-determinism.sh` replays `recordings/private/family/F01-family-rebuild` 10 times
+(`hsrun repeat`, exact, 150 ms, `--drop-pgdata`) and writes counts and hashes only. The recording that exists (P0.19b
+first pass) was made on RP-3a–f, so the runs used a clone of the reference with 07 and 08 reverted
+(`runs/p022/venv-ref-af`, `refpatch apply --without 07 --without 08`). The shared `.venv-ref` was not touched.
+
+| Check | Result |
+|---|---|
+| H5: misses, hallucinated ids, errors | 0, 0, 0 in all 10 runs |
+| H5: request multiset (step, endpoint, key, occurrence) = recording's `session.jsonl` (chat 54, embeddings 216) | 10/10 |
+| H6: pairs identical (`hsdump diff`, request multisets, responses, webhooks) | 45/45 |
+| canonical final dumps (without `labels.json`) | 1 distinct sha256 in 10 runs |
+| same recording on the shared reference (RP-3a–h), one replay | 7 chat misses, one per retain step 2–8 |
+
+The S19 cause (observation-source order, RP-3g) gave no miss in this corpus on RP-3a–f. The final-patch-set check
+needs F01 recorded again on RP-3a–h (P0.19b), then the same script with `--record` on the shared reference
+(`reports/phase0/P0.22.md`).
