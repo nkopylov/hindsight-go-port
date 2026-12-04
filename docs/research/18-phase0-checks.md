@@ -378,3 +378,54 @@ upstream), stop, `pg_dump --schema-only --no-owner --no-privileges --exclude-sch
 * **Restart after `DROP INDEX idx_mental_models_embedding_hnsw`: the index is back** (`CREATE INDEX IF NOT EXISTS …`
   from `ensure_embedding_dimension`, 2 DDL statements). Hence the per-start drop in C20 / H-16; the Go port must
   rebuild a missing index at startup the same way.
+
+## P0.15 familyclaw: private corpus, reference vs prod, read-only invariants
+
+Collected 2026-12-04 over SSH, read-only (`PGOPTIONS=-c default_transaction_read_only=on`, `BEGIN READ ONLY`,
+`transaction_read_only = on`; state.db opened `mode=ro`; prod venv run with `-I`, `PYTHONDONTWRITEBYTECODE=1`).
+Only counters, versions and hashes are listed here; the data is in `corpus/private/` (gitignored).
+
+### Reference vs prod
+
+| Check | Result |
+|---|---|
+| sha256 of `hindsight_api/**` in prod site-packages vs `harness/ref/hindsight_api.sha256` | **identical**: 399 files, 0 changed, 0 missing, 0 extra. The PyPI wheel = tag v1.3.0 = prod; H-5 stands, no reinstall from prod files |
+| `pip freeze` of the prod venv vs `harness/ref/requirements-prod.txt` + `hindsight-api-slim==1.3.0` | identical (187 packages) |
+| `alembic_version` | `kbtok1a2b3c4` |
+| Hermes plugin `hindsight` | 1.2.4 |
+
+### Unit and time zone (13 §8, 14 §2)
+
+* `systemctl cat hindsight`: `WorkingDirectory=/home/openclaw/.hindsight-server`, `EnvironmentFile=…/env`. The
+  working directory holds `env` and `venv/` only: **no `.env`**, so the `load_dotenv(override=True)` question of
+  13 §8 does not arise on prod.
+* Host `Etc/UTC` (`timedatectl`), `date +%Z` = UTC, the hindsight process has no `TZ` in its environment, and
+  `time.tzname` in the prod venv = `('UTC', 'UTC')`. Naive `datetime.now()` calls therefore give UTC on prod,
+  the same as the harness `TZ=UTC`.
+
+### Invariants on prod (`hsrun invariants --vector-indexes` through a tunnel)
+
+All 28 invariants of `harness/sql/invariants` return 0 rows, both without and with `--phase after-quiescence`
+(I9 and the future `next_retry_at` check included). `links_semantic_self_once` = 0: semantic self-links **45** =
+world+experience units **45** (17 F4 / FC-1 hold exactly). This matches 17 §3.7 except the old "no self-links"
+check, which the new invariant replaces.
+
+### Private corpus (`scripts/harness/familyclaw-export.sh`)
+
+| Artifact | Content (counts only) |
+|---|---|
+| `corpus/private/familyclaw-2026-12-04.dump` | `pg_dump -Fc` of database `hindsight` (PG 18.7, 30 table-data entries, 0.96 MB) |
+| `corpus/private/family/0N-<doc>.yaml` | 5 documents: `retain_params`, times, `content_hash`, chunk/unit counts, full text, the retain calls that built each |
+| `corpus/private/family/rebuild.yaml` | scenario F01: the **8** prod retain calls in prod order (1 seed batch of 34 items; 4 appends to one session document; 3 single items), each `async: true` after `advance_clock` to its prod time; items are `async_operations.task_payload.contents` |
+| `corpus/private/queries.yaml` | 133 recall queries: 1 cron + 23 chat (all 56 journal recalls on bank `family`, full text) + 103 fact questions with expected unit ids + 6 negatives |
+| `corpus/private/.text-hashes` | 296 segment hashes (documents, retain item contents, unit texts, chat and fact queries); 0 hits in the 1,714 tracked files |
+
+Journal recall texts: the journal keeps only 50 characters of a query. Full texts come from Hermes `state.db`
+(20 user messages, 6 `hindsight_recall` tool calls), 14 are shorter than the cut. **Every cron recall since
+2026-11-26 sends the same 800 characters**: the Hermes 0.23 cron hint (`_CRON_HINT`, 1,127 chars) cut at the
+plugin's `recall_max_input_chars=800` (10 of 10 cron runs found in state.db are byte-equal to it; the other 16
+cron runs are filled with it). This is why prod cron recalls return 0 facts (17 F6): the query never contains the
+job's own prompt.
+
+Nightly: `scripts/harness/nightly-familyclaw.sh` (launchd `org.alpenware.hindsight-harness.nightly-familyclaw`,
+03:30 local) writes counters to `~/Library/Logs/hindsight-harness/`; first run 2026-12-04 green, `drift: []`.
