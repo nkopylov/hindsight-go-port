@@ -148,6 +148,9 @@ func Lint(root string) (*LintReport, error) {
 		if sc.Corpus != f.Dir {
 			add(f.Path, "corpus %q, want the directory name %q", sc.Corpus, f.Dir)
 		}
+		if n := len(sc.Steps); n == 0 || sc.Steps[n-1].Kind != KindInvariants {
+			add(f.Path, "the last step must be invariants (G0.11)")
+		}
 		var steps map[string]capturedStep
 		texts := map[string]string{} // bank + text -> first step
 		for _, st := range sc.Steps {

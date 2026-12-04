@@ -81,7 +81,9 @@ func Start(opts Options) (*Pool, error) {
 	for range opts.Procs {
 		pr, err := p.spawn()
 		if err != nil {
-			p.Close()
+			for len(p.slots) > 0 {
+				(<-p.slots).stop()
+			}
 			return nil, err
 		}
 		p.slots <- pr

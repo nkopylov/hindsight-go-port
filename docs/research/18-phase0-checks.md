@@ -132,7 +132,7 @@ reports the platform bit as `strftime_pads_year` in `_ctl.info`, and `tools/pyor
 `isoformat()` always gives 4 digits (`0999-03-07T04:05:00`) on both. `%C`/`%G` differ the same way. Prod is
 CPython 3.12.3 on Ubuntu (glibc), so **prod prints the year unpadded below 1000**; Go must do the same (a
 `strftime` port that zero-pads `%Y` is wrong for prod). The macOS reference venv is the odd one out: oracle
-answers for `strftime` with year < 1000 are only valid from a Linux oracle. Row H-C19 in `docs/deviations.md`.
+answers for `strftime` with year < 1000 are only valid from a Linux oracle. Row H-21 in `docs/deviations.md`.
 
 ### Oracle surface (for phase 1)
 
@@ -303,12 +303,23 @@ reference dates (46 queries with Cyrillic, 4 with umlauts/ß). dateparser 1.5.1 
   * changed (6): `il y a 5 jours` — prod: ref − 5 d; `en,ru,de`: the day 5 January of the reference year;
   * gained (6): **`next week`** — prod detects the query as Dutch (`best_language` → `nl`) and finds no date;
     with `en,ru,de` it is English and gives the single day ref + 7 d.
-* Corpus queries: 0 so far (`corpus/` is empty until P0.14); the script reads every `query` string under
-  `corpus/**/*.{yaml,yml,json,jsonl}` (`--private` adds `corpus/private`), so a rerun after P0.14 adds them.
+* Corpus queries: 0 in the first run (`corpus/` was empty until P0.14); the script reads every `query` string
+  under `corpus/**/*.{yaml,yml,json,jsonl}` (`--private` adds `corpus/private`).
 
-Data for Q1 (D7): on this corpus H-2 changes no ru/de/en-dated answer; it drops dates in other Latin-script
-languages and turns English "next week" from no constraint into a one-day window. The family bank's own queries
-(P0.15, `--private`) are the deciding input.
+Rerun with the corpus (FIXUPS-A, 2026-12-04, same host and venv; `C9-query-analyzer.sh --out runs/checks/C9-public`
+and `--private --out runs/checks/C9-private`; private outputs stay under `runs/`, only counts here):
+
+| Run | Corpus queries (Cyrillic / umlaut / other) | Corpus cases | Corpus cases with a date (all locales) | Corpus cases `en,ru,de` ≠ all | Total cases | Total differ |
+|---|---|---|---|---|---|---|
+| public (P0.14 synthetic + LoCoMo) | 162 (25 / 14 / 123) | 972 | 90 | 0 | 3,108 | 60 |
+| `--private` (+ P0.15 family corpus) | 290 (134 / 18 / 138) | 1,740 | 174 | 0 | 3,876 | 60 |
+
+The private corpus adds 128 queries (109 Cyrillic), 84 of whose 768 cases carry a date. All 60 differing cases
+are still the 10 golden queries above.
+
+Data for Q1 (D7): **0 of 1,740 corpus cases (0 of 290 queries, public and family) change with `en,ru,de`**; on
+the v1.3.0 golden 60 of 2,136 cases (10 of 356 queries) change, all es/it/pt/fr dates plus English "next week".
+H-2 changes no answer on this project's own (ru/de/en) traffic.
 
 ### C10 pg0 postgres under libfaketime on Linux
 

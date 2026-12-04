@@ -132,6 +132,7 @@ steps:
 		"q1: bank \"nope\" is not retained into by scenario S90-x",
 		"q1: no_query_timestamp",
 		"coverage table names S99",
+		"S90.yaml: the last step must be invariants",
 	} {
 		if !strings.Contains(all, want) {
 			t.Errorf("missing problem %q in:\n%s", want, all)

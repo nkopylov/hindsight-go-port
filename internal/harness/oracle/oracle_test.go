@@ -217,3 +217,23 @@ func TestSeeds(t *testing.T) {
 	}
 	t.Logf("%d seeds", n)
 }
+
+func TestStartSpawnFailureReturnsPromptly(t *testing.T) {
+	t.Setenv("HS_REF_PY", "/nonexistent")
+	done := make(chan error, 1)
+	go func() {
+		p, err := Start(Options{Procs: 3})
+		if p != nil {
+			p.Close()
+		}
+		done <- err
+	}()
+	select {
+	case err := <-done:
+		if err == nil {
+			t.Fatal("Start with HS_REF_PY=/nonexistent: want an error, got nil")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("Start with HS_REF_PY=/nonexistent did not return within 5 s")
+	}
+}

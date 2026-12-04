@@ -502,7 +502,7 @@ func isChatProbe(body []byte) bool {
 		b.Messages[0].Content == "Say 'ok'"
 }
 
-// addMiss keeps mand appends it to misses.jsonl; p.mu must be held.
+// addMiss keeps m and appends it to misses.jsonl; p.mu must be held.
 func (p *Proxy) addMiss(m *Miss) {
 	p.misses = append(p.misses, *m)
 	if p.missLog == nil {
