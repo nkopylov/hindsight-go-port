@@ -24,6 +24,8 @@ func main() {
 		err = doctor(os.Args[2:])
 	case "check-clock":
 		err = checkClock(os.Args[2:])
+	case "invariants":
+		err = invariantsCmd(os.Args[2:])
 	default:
 		usage()
 	}
@@ -34,7 +36,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: hsrun doctor | check-clock [flags]")
+	fmt.Fprintln(os.Stderr, "usage: hsrun doctor | check-clock | invariants [flags]")
 	os.Exit(2)
 }
 
