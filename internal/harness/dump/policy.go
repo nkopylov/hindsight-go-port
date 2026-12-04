@@ -11,6 +11,7 @@ import (
 	"os"
 	"path"
 	"slices"
+	"strings"
 
 	"gopkg.in/yaml.v3"
 )
@@ -54,12 +55,29 @@ type Table struct {
 	UnorderedPairs []Reasoned `yaml:"unordered_pairs,omitempty"`
 }
 
+// Orders of response lists (14 §8.4).
+const (
+	OrderScore = "score" // ranked by a score: ties (≤1e-12) compared as multisets, scores within 1e-9
+	OrderTime  = "time"  // ordered by DB timestamps with a random-id tiebreak: equal-time runs compared as multisets
+)
+
+// ResponseRule names one ordered list in the response of an endpoint; everything else is compared exactly.
+type ResponseRule struct {
+	Endpoint  string   `yaml:"endpoint"`            // "METHOD /path/{param}/..."
+	List      string   `yaml:"list"`                // dotted path of the list from the body root
+	Order     string   `yaml:"order"`               // OrderScore | OrderTime
+	By        []string `yaml:"by"`                  // dotted keys inside an element that define the order
+	Tolerance []string `yaml:"tolerance,omitempty"` // dotted key prefixes inside an element compared within 1e-9
+	Reason    string   `yaml:"reason"`
+}
+
 // Config is harness/dump/tables.yaml.
 type Config struct {
 	Version            int               `yaml:"version"`
 	VolatileJSONKeys   []Reasoned        `yaml:"volatile_json_keys"`
 	ErrorClassJSONKeys []Reasoned        `yaml:"error_class_json_keys"`
 	Tables             map[string]*Table `yaml:"tables"`
+	Responses          []ResponseRule    `yaml:"responses"`
 }
 
 // LoadConfig reads and validates tables.yaml; unknown keys are errors.
@@ -96,13 +114,25 @@ func (c *Config) Validate() error {
 		if _, err := path.Match(e.Pattern, ""); err != nil || e.Pattern == "" {
 			bad("volatile_json_keys: bad pattern %q", e.Pattern)
 		}
-		if e.Reason == "" {
+		if blank(e.Reason) {
 			bad("volatile_json_keys %q: empty reason", e.Pattern)
 		}
 	}
 	for _, e := range c.ErrorClassJSONKeys {
-		if e.Key == "" || e.Reason == "" {
+		if e.Key == "" || blank(e.Reason) {
 			bad("error_class_json_keys %q: key and reason required", e.Key)
+		}
+	}
+	for _, rr := range c.Responses {
+		method, p, _ := strings.Cut(rr.Endpoint, " ")
+		if method == "" || !strings.HasPrefix(p, "/") {
+			bad("responses %q: endpoint must be \"METHOD /path\"", rr.Endpoint)
+		}
+		if rr.List == "" || len(rr.By) == 0 || (rr.Order != OrderScore && rr.Order != OrderTime) {
+			bad("responses %s %s: list, by and order (score|time) required", rr.Endpoint, rr.List)
+		}
+		if blank(rr.Reason) {
+			bad("responses %s %s: empty reason", rr.Endpoint, rr.List)
 		}
 	}
 	for _, name := range slices.Sorted(maps.Keys(c.Tables)) {
@@ -114,11 +144,11 @@ func (c *Config) Validate() error {
 		switch t.Policy {
 		case Exact:
 		case DrainedEmpty, Excluded:
-			if t.Reason == "" {
+			if blank(t.Reason) {
 				bad("%s: policy %s needs a reason", name, t.Policy)
 			}
 		case Multiset:
-			if t.Reason == "" {
+			if blank(t.Reason) {
 				bad("%s: policy %s needs a reason", name, t.Policy)
 			}
 			if len(t.Columns) == 0 {
@@ -135,13 +165,13 @@ func (c *Config) Validate() error {
 				if e.Column == "" {
 					bad("%s.%s: entry without column", name, group.what)
 				}
-				if e.Reason == "" {
+				if blank(e.Reason) {
 					bad("%s.%s %s: empty reason", name, group.what, e.Column)
 				}
 			}
 		}
 		for _, e := range t.UnorderedPairs {
-			if len(e.Columns) != 2 || e.Reason == "" {
+			if len(e.Columns) != 2 || blank(e.Reason) {
 				bad("%s.unordered_pairs %v: two columns and a reason required", name, e.Columns)
 			}
 		}
@@ -153,6 +183,8 @@ func (c *Config) Validate() error {
 	}
 	return errors.Join(errs...)
 }
+
+func blank(s string) bool { return strings.TrimSpace(s) == "" }
 
 // CheckComplete compares the tables present in the schema with the configured ones.
 func (c *Config) CheckComplete(present []string) error {

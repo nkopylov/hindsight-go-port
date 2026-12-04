@@ -22,17 +22,20 @@ func main() {
 	switch os.Args[1] {
 	case "dump":
 		err = dumpCmd(os.Args[2:])
+	case "diff":
+		err = diffCmd(os.Args[2:])
 	default:
 		usage()
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "hsdump:", err)
-		os.Exit(1)
+		os.Exit(2)
 	}
 }
 
 func usage() {
 	fmt.Fprintln(os.Stderr, "usage: hsdump dump --db URL --t0 RFC3339 --out DIR [--schema public] [--tables harness/dump/tables.yaml]")
+	fmt.Fprintln(os.Stderr, "       hsdump diff [--tables harness/dump/tables.yaml] DIR_A DIR_B   (exit 1 if the dumps differ)")
 	os.Exit(2)
 }
 
@@ -66,4 +69,34 @@ func dumpCmd(args []string) error {
 		return err
 	}
 	return res.Write(*out)
+}
+
+func diffCmd(args []string) error {
+	fs := flag.NewFlagSet("diff", flag.ExitOnError)
+	tablesFile := fs.String("tables", "harness/dump/tables.yaml", "table policies (float_tol columns)")
+	_ = fs.Parse(args)
+	if fs.NArg() != 2 {
+		return errors.New("diff: two dump directories required")
+	}
+	cfg, err := dump.LoadConfig(*tablesFile)
+	if err != nil {
+		return err
+	}
+	a, err := dump.LoadResult(fs.Arg(0))
+	if err != nil {
+		return err
+	}
+	b, err := dump.LoadResult(fs.Arg(1))
+	if err != nil {
+		return err
+	}
+	rep, err := dump.Diff(a, b, cfg)
+	if err != nil {
+		return err
+	}
+	if !rep.Empty() {
+		fmt.Print(rep.String())
+		os.Exit(1)
+	}
+	return nil
 }

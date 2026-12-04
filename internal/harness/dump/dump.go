@@ -64,8 +64,23 @@ type Result struct {
 	Vectors  map[string][]float32
 }
 
+// snapshot is the raw content of the dumped tables before canonicalisation.
+type snapshot struct {
+	present []string
+	tables  map[string]*table // non-excluded tables
+	vectors map[string][]float32
+}
+
 // Dump reads the schema in one read-only REPEATABLE READ transaction and canonicalises it.
 func Dump(ctx context.Context, conn *pgx.Conn, o Options) (*Result, error) {
+	snap, err := read(ctx, conn, o)
+	if err != nil {
+		return nil, err
+	}
+	return canonicalize(o, snap)
+}
+
+func read(ctx context.Context, conn *pgx.Conn, o Options) (*snapshot, error) {
 	tx, err := conn.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
 	if err != nil {
 		return nil, err
@@ -79,23 +94,32 @@ func Dump(ctx context.Context, conn *pgx.Conn, o Options) (*Result, error) {
 	if err := o.Config.CheckComplete(present); err != nil {
 		return nil, err
 	}
-	res := &Result{Schema: o.Schema, T0: o.T0.UTC(), Policies: map[string]Policy{}, Vectors: map[string][]float32{}}
-	tables := map[string]*table{}
-	var names []string
+	snap := &snapshot{present: present, tables: map[string]*table{}, vectors: map[string][]float32{}}
 	for _, name := range present {
 		pol := o.Config.Tables[name]
-		res.Policies[name] = pol.Policy
 		if pol.Policy == Excluded {
 			continue
 		}
-		t, err := readTable(ctx, tx, o.Schema, name, pol, res.Vectors)
+		t, err := readTable(ctx, tx, o.Schema, name, pol, snap.vectors)
 		if err != nil {
 			return nil, err
 		}
-		tables[name] = t
-		names = append(names, name)
+		snap.tables[name] = t
 	}
-	l := newLabeler(o.Config, o.T0, tables)
+	return snap, nil
+}
+
+func canonicalize(o Options, snap *snapshot) (*Result, error) {
+	res := &Result{Schema: o.Schema, T0: o.T0.UTC(), Policies: map[string]Policy{}, Vectors: snap.vectors}
+	var names []string
+	for _, name := range snap.present {
+		res.Policies[name] = o.Config.Tables[name].Policy
+		if _, ok := snap.tables[name]; ok {
+			names = append(names, name)
+		}
+	}
+	var err error
+	l := newLabeler(o.Config, o.T0, snap.tables)
 	if err := l.run(); err != nil {
 		return nil, err
 	}
