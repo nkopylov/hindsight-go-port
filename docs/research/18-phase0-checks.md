@@ -151,3 +151,43 @@ o200k_base by default), `render.call` (any sync builder of the prompt modules by
 * `escape_for_prompt` + `str.format`: a mission `{x} {{y}} {{{z}}} }{` makes
   `build_consolidation_system_prompt` raise `KeyError` (09 §6 p.2 confirmed through the oracle).
 * toktok `truncate("hello 🧠", 2)` = `"hello "` with `original_tokens` 4 (char-boundary cut, 04 §11).
+
+## P0.3 Clock and hsrun core (H1, H2)
+
+`go run ./cmd/hsrun check-clock --profile exact-mock --server python` (macOS 26 arm64, libfaketime 0.9.13,
+PG 18.7 from pg0, 2026-12-04): all 13 checks equal, 11 s wall. T0 = `2026-03-01 09:00:00`: `SELECT now()`,
+`hsclockprobe`, the Python HTTP `Date` header, `banks.created_at`, and the first `memory_units.event_date` of an
+undated retain all equal T0; after writing T0+1d to the clock file every reader shows T0+1d, including a pooled
+backend. Launching Python or Postgres through `/bin/sh -c` makes `hsrun` refuse with `clock mismatch` (Python
+`Date` and PG `now()` show real 2026-12-04). Report: `runs/check-clock/report.json`.
+
+Findings the notes did not have:
+
+1. **macOS CPython under libfaketime spins.** CPython 3.12 on macOS has no `pthread_condattr_setclock`, so every
+   timed wait (GIL hand-off, `Lock.acquire(timeout)`, `Event.wait`) takes its absolute deadline from
+   `CLOCK_REALTIME`, which libfaketime freezes in the past; the kernel sees an expired deadline. `Event.wait(0.5)`
+   returned after 0 s, an idle server burned 120% CPU in `_PyThread_cond_after → fake_clock_gettime →
+   read_config_file → open` (one clock-file read per call with `FAKETIME_NO_CACHE=1`), three CPU threads took
+   >120 s instead of 0.13 s, and an undated retain did not finish in 10 min. 14 §6.1 probes were single-threaded
+   and did not see it. Fix: `harness/faketime/darwin_condwait.c`, a second `DYLD_INSERT_LIBRARIES` entry that
+   `__interpose`s `pthread_cond_timedwait` and waits `deadline − faked now` with
+   `pthread_cond_timedwait_relative_np` (what libfaketime does itself only on Linux). Flat-namespace symbol
+   override was not enough: the shim's own `clock_gettime` then bound to the real clock. With it the three-thread
+   test takes 0.13 s and `Event.wait(0.3)` waits 0.3 s on the frozen clock. Linux CPython uses
+   `CLOCK_MONOTONIC` conds and needs no shim (`FAKETIME_DONT_FAKE_MONOTONIC=1`).
+2. **libfaketime caches never expire on a frozen clock.** With `FAKETIME_CACHE_DURATION=1` instead of
+   `FAKETIME_NO_CACHE=1`, a rewritten clock file was not seen after 2.3 s. Follow-file mode (`FAKETIME=%`,
+   `FAKETIME_FOLLOW_FILE`, mtime) is cheaper (3.3 µs vs 18 µs per call) but once served a `Date` 1 s before the
+   file's mtime (cause not found); not used. `FAKETIME_NO_CACHE=1` + timestamp file stays (14 §6.2).
+3. **FlashRank downloads its model at startup even with `ENABLE_RERANKING=false`** (`cross_encoder.py:1317`,
+   default cache `/tmp`); under the frozen clock TLS fails ("certificate is not yet valid") and startup exits 3.
+   `hsrun` pre-fetches `ms-marco-MiniLM-L-12-v2` on the real clock into `runs/cache/flashrank` and the profiles set
+   `RERANKER_FLASHRANK_CACHE_DIR` (H-14).
+4. **Python offsets fact times by 10 ms per fact** (`fact_extraction.py` `SECONDS_PER_FACT = 0.01`, applied to
+   `occurred_*`/`mentioned_at`); an undated retain stores fact i at `now() + i·10 ms`. H1's "Python time = DB
+   time" holds for fact 0 only; the Go port must reproduce the offsets.
+5. The exact profile names exist in the 1.3.0 `config.py` (`hsrun doctor`), except
+   `WORKER_CONSOLIDATION_RESERVED_SLOTS`, which `config.py:1199` builds at runtime
+   (`HINDSIGHT_API_WORKER_{op}_RESERVED_SLOTS`).
+6. macOS libc `en_US.UTF-8` collation differs from glibc (`ä` sorts first, spaces and hyphens count at the first
+   level): text `ORDER BY` in a Mac cluster can differ from prod and from Linux replays (H-15).
