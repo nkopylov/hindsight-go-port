@@ -1,0 +1,299 @@
+{
+  "$defs": {
+    "AppointmentEntity": {
+      "additionalProperties": false,
+      "properties": {
+        "who": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "person",
+          "title": "Who"
+        },
+        "where": {
+          "description": "place",
+          "items": {
+            "$ref": "#/$defs/AppointmentEntityWhere"
+          },
+          "title": "Where",
+          "type": "array"
+        },
+        "tags": {
+          "description": "tags",
+          "items": {
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        },
+        "status": {
+          "description": "status",
+          "items": {
+            "enum": [
+              "planned",
+              "done"
+            ],
+            "type": "string"
+          },
+          "title": "Status",
+          "type": "array"
+        }
+      },
+      "required": [
+        "who",
+        "where",
+        "tags",
+        "status"
+      ],
+      "title": "AppointmentEntity",
+      "type": "object"
+    },
+    "AppointmentEntityWhere": {
+      "additionalProperties": false,
+      "properties": {
+        "city": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "city",
+          "title": "City"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "clinic",
+                "school"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "kind",
+          "title": "Kind"
+        }
+      },
+      "required": [
+        "city",
+        "kind"
+      ],
+      "title": "AppointmentEntityWhere",
+      "type": "object"
+    },
+    "Labels": {
+      "additionalProperties": false,
+      "properties": {
+        "appointment": {
+          "description": "A scheduled appointment",
+          "items": {
+            "$ref": "#/$defs/AppointmentEntity"
+          },
+          "title": "Appointment",
+          "type": "array"
+        },
+        "place": {
+          "description": "place",
+          "items": {
+            "$ref": "#/$defs/PlaceEntity"
+          },
+          "title": "Place",
+          "type": "array"
+        }
+      },
+      "required": [
+        "appointment",
+        "place"
+      ],
+      "title": "Labels",
+      "type": "object"
+    },
+    "LabelsFact": {
+      "additionalProperties": false,
+      "properties": {
+        "what": {
+          "description": "WHAT happened - COMPLETE, DETAILED description with ALL specifics.",
+          "title": "What",
+          "type": "string"
+        },
+        "when": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "WHEN it happened - include temporal information if mentioned.",
+          "title": "When"
+        },
+        "where": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "WHERE it happened - SPECIFIC locations if applicable.",
+          "title": "Where"
+        },
+        "who": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "WHO is involved - ALL people/entities with relationships.",
+          "title": "Who"
+        },
+        "why": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "WHY it matters - emotional, contextual, and motivational details.",
+          "title": "Why"
+        },
+        "fact_kind": {
+          "default": "conversation",
+          "description": "'event' = specific datable occurrence, 'conversation' = general info",
+          "title": "Fact Kind",
+          "type": "string"
+        },
+        "occurred_start": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "WHEN the event happened (ISO timestamp).",
+          "title": "Occurred Start"
+        },
+        "occurred_end": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "WHEN the event ended (ISO timestamp).",
+          "title": "Occurred End"
+        },
+        "fact_type": {
+          "description": "'world' = about the user/others, including user preferences, rules, corrections, and constraints. 'assistant' = actions or experiences the assistant/agent actually performed.",
+          "enum": [
+            "world",
+            "assistant"
+          ],
+          "title": "Fact Type",
+          "type": "string"
+        },
+        "entities": {
+          "description": "Named entities, objects, and concepts from the fact, as plain strings (e.g. [\"Alice\", \"Kubernetes\"]).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Entities",
+          "type": "array"
+        },
+        "from_attachments": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Numbers of the attachments this fact's information came from, as listed under ATTACHMENTS. Leave empty for facts drawn from the surrounding text. Only list an attachment when the fact could not be stated without looking at it.",
+          "title": "From Attachments"
+        },
+        "labels": {
+          "$ref": "#/$defs/Labels"
+        }
+      },
+      "required": [
+        "what",
+        "when",
+        "where",
+        "who",
+        "why",
+        "fact_kind",
+        "occurred_start",
+        "occurred_end",
+        "fact_type",
+        "entities",
+        "from_attachments",
+        "labels"
+      ],
+      "title": "LabelsFact",
+      "type": "object"
+    },
+    "PlaceEntity": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Name",
+          "title": "Name"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "PlaceEntity",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "facts": {
+      "items": {
+        "$ref": "#/$defs/LabelsFact"
+      },
+      "title": "Facts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "facts"
+  ],
+  "title": "LabelsResponse",
+  "type": "object"
+}

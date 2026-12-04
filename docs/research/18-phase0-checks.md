@@ -219,3 +219,54 @@ and admin are direct execs of `.venv-ref` (`python -m hindsight_api.{main,worker
 * Stub request log (`baselines/python-1.3.0/systest-requests.jsonl.zst`, run 1): 6,338 requests from 462 items
   (chat 3,128; embeddings 2,978; rerank 162; systemone 59; webhook 7; Anthropic messages 2, token exchange 2);
   64.6 MB raw, 178 KB zstd -19.
+
+## P0.12 Schemas, tools, MCP (C4)
+
+Script: `tools/schemas/dump_schemas.py` (`$REF_PY -I … --check` regenerates into `runs/schemas/` and compares
+bytes; two consecutive `--check` runs: exit 0, tree unchanged).
+
+### Response-model schemas
+
+* 184 variants in `testdata/schemas/` (163 distinct files of 368): retain 160 = the 04 §13 p.2 matrix
+  (5 modes x causal x string pattern x optional dims x labels {none, enum, text, map}; the script prints and
+  checks the product), 3 labels-only retain extras, consolidation `facts-{0,1,8}` + dedup, `DeltaOperationList`,
+  12 reflect `done` turns (done variants default/directives/document/language x handles none/one-fact/mixed),
+  one reflect loop turn (`next_call`), 3 reflect structured-output models.
+* For every variant the script also captures the request of the real `OpenAICompatibleLLM` (openrouter) in both
+  modes: the strict `response_format.json_schema.schema` = `strict.json` and the soft-path text after
+  `_SCHEMA_INSTRUCTION` = `provider.json`, byte for byte. Production sends the soft path (`LLM_STRICT_SCHEMA`
+  default false, 17 §1), so `provider.json` is the schema text inside production retain/consolidation/reflect
+  system prompts.
+* Observed: `custom` and `chunks` modes give the concise schema (only the prompt differs; `chunks` makes no
+  LLM call); `verbatim` ignores the causal axis; any labels config switches the model to `LabelsResponse`,
+  whose `facts` field has no description (the plain models carry one).
+
+### C4: MCP `initialize` / `tools/list` on fastmcp 4.2.6 / mcp 2.3.0
+
+Captured from a running reference server (`-m hindsight_api.main`, 1.3.0 wheel, prod env of 17 §1 with DB on
+a scratch pg0, embeddings/LLM base URL on devstub, real clock). Goldens in `testdata/mcp/{prod,kb-off}/`,
+full diff in `testdata/mcp/vs-02-goldens.txt`.
+
+| Variant | `/mcp/` | `/mcp/b1/` | `/mcp/kb/k1/` |
+|---|---|---|---|
+| prod (KB on, default) | 49 | 36 | 8 |
+| `ENABLE_KB=false` | 39 | 36 | 0 (initialize and tools/list still answer 200) |
+
+Expected 49 on prod multi: **as expected**. Differences against 02-mcp-goldens (fastmcp 3.4.11 / mcp 1.30.0 on
+47831d5), all **unexpected for note 02** and now carried by H-9:
+
+1. Every tool gains `"title"` = name title-cased (`"retain"` → `"Retain"`, `"list_banks"` → `"List Banks"`).
+2. Tool object keys are alphabetical: `_meta, annotations, description, inputSchema, name, [outputSchema,] title`
+   (02: `name, description, inputSchema, [outputSchema,] annotations, _meta`). `annotations` keys alphabetical
+   too; `inputSchema` is `properties, [required,] type, additionalProperties` (02: `additionalProperties` first);
+   `outputSchema` is `{"type":"object","additionalProperties":true}`. Property order, property schemas and all
+   descriptions are unchanged.
+3. `initialize` capabilities are `{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}}`:
+   no `experimental`, no `extensions` (02 §1). `protocolVersion` echoes `2025-06-18`, `serverInfo` unchanged.
+4. `search_knowledge_bank` has no `enable_reranking` (delta commit 4bf1fdaa0, not the library).
+5. HTTP framing unchanged: one SSE event `event: message\r\ndata: <json>\r\n\r\n`, headers `cache-control: no-cache,
+   no-transform`, `connection: keep-alive`, `content-type: text/event-stream`, `mcp-session-id`,
+   `x-accel-buffering: no`, plus uvicorn's `date`, `server: uvicorn`, `transfer-encoding: chunked`.
+
+Consequence for phase 5: note 02's statements on tool-object key order and capabilities are wrong for prod; Go
+serves the bytes of `testdata/mcp/kb-off/` (H-11) and not those of 02-mcp-goldens.

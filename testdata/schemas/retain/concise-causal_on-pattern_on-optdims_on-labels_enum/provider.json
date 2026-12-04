@@ -1,0 +1,234 @@
+{
+  "$defs": {
+    "FactCausalRelation": {
+      "description": "Causal relationship from this fact to a PREVIOUS fact (embedded in each fact).\n\nUses index-based references but ONLY allows referencing facts that appear\nBEFORE this fact in the list. This prevents hallucination of invalid indices.",
+      "properties": {
+        "target_index": {
+          "description": "Index of the PREVIOUS fact this relates to (0-based). MUST be less than this fact's position in the list. Example: if this is fact #5, target_index can only be 0, 1, 2, 3, or 4.",
+          "title": "Target Index",
+          "type": "integer"
+        },
+        "relation_type": {
+          "const": "caused_by",
+          "description": "How this fact relates to the target fact: 'caused_by' = this fact was caused by the target fact",
+          "title": "Relation Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target_index",
+        "relation_type"
+      ],
+      "title": "FactCausalRelation",
+      "type": "object"
+    },
+    "Labels": {
+      "properties": {
+        "topic": {
+          "anyOf": [
+            {
+              "enum": [
+                "health",
+                "school"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What the fact is about",
+          "title": "Topic"
+        },
+        "mood": {
+          "description": "mood",
+          "items": {
+            "enum": [
+              "happy",
+              "sad"
+            ],
+            "type": "string"
+          },
+          "title": "Mood",
+          "type": "array"
+        }
+      },
+      "title": "Labels",
+      "type": "object"
+    },
+    "LabelsFact": {
+      "properties": {
+        "what": {
+          "description": "Core fact - concise but complete (1-2 sentences)",
+          "title": "What",
+          "type": "string"
+        },
+        "when": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "When it happened. null if unknown.",
+          "title": "When"
+        },
+        "where": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Location if relevant. null if none.",
+          "title": "Where"
+        },
+        "who": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "People involved with relationships. null if general.",
+          "title": "Who"
+        },
+        "why": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Context/significance if important. null if obvious.",
+          "title": "Why"
+        },
+        "fact_kind": {
+          "default": "conversation",
+          "description": "'event' or 'conversation'",
+          "title": "Fact Kind",
+          "type": "string"
+        },
+        "occurred_start": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9]{2}:[0-9]{2}(:[0-9]{2})?(\\.[0-9]+)?(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ISO timestamp for events",
+          "title": "Occurred Start"
+        },
+        "occurred_end": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9]{2}:[0-9]{2}(:[0-9]{2})?(\\.[0-9]+)?(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ISO timestamp for event end",
+          "title": "Occurred End"
+        },
+        "fact_type": {
+          "description": "'world' = objective/external facts, including user preferences, rules, corrections, and constraints even when stated during a conversation. 'assistant' = actions, experiences, or observations the assistant/agent actually performed.",
+          "enum": [
+            "world",
+            "assistant"
+          ],
+          "title": "Fact Type",
+          "type": "string"
+        },
+        "entities": {
+          "description": "People, places, concepts - plain strings, e.g. [\"Alice\", \"Kubernetes\"]",
+          "items": {
+            "type": "string"
+          },
+          "title": "Entities",
+          "type": "array"
+        },
+        "causal_relations": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/FactCausalRelation"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Links to previous facts (target_index < this fact's index)",
+          "title": "Causal Relations"
+        },
+        "from_attachments": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Numbers of the attachments this fact's information came from, as listed under ATTACHMENTS. Leave empty for facts drawn from the surrounding text. Only list an attachment when the fact could not be stated without looking at it.",
+          "title": "From Attachments"
+        },
+        "labels": {
+          "$ref": "#/$defs/Labels",
+          "description": "Classification labels for this fact. Fill each applicable field; leave others null/empty."
+        }
+      },
+      "required": [
+        "what",
+        "when",
+        "where",
+        "who",
+        "why",
+        "fact_type",
+        "labels"
+      ],
+      "title": "LabelsFact",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "facts": {
+      "items": {
+        "$ref": "#/$defs/LabelsFact"
+      },
+      "title": "Facts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "facts"
+  ],
+  "title": "LabelsResponse",
+  "type": "object"
+}

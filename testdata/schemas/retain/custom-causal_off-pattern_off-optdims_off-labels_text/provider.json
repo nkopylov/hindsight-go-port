@@ -1,0 +1,154 @@
+{
+  "$defs": {
+    "Labels": {
+      "properties": {
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Free note",
+          "title": "Note"
+        },
+        "people": {
+          "description": "Named people",
+          "items": {
+            "type": "string"
+          },
+          "title": "People",
+          "type": "array"
+        }
+      },
+      "title": "Labels",
+      "type": "object"
+    },
+    "LabelsFact": {
+      "properties": {
+        "what": {
+          "description": "WHAT happened - COMPLETE, DETAILED description with ALL specifics.",
+          "title": "What",
+          "type": "string"
+        },
+        "when": {
+          "description": "WHEN it happened - include temporal information if mentioned.",
+          "title": "When",
+          "type": "string"
+        },
+        "where": {
+          "description": "WHERE it happened - SPECIFIC locations if applicable.",
+          "title": "Where",
+          "type": "string"
+        },
+        "who": {
+          "description": "WHO is involved - ALL people/entities with relationships.",
+          "title": "Who",
+          "type": "string"
+        },
+        "why": {
+          "description": "WHY it matters - emotional, contextual, and motivational details.",
+          "title": "Why",
+          "type": "string"
+        },
+        "fact_kind": {
+          "default": "conversation",
+          "description": "'event' = specific datable occurrence, 'conversation' = general info",
+          "title": "Fact Kind",
+          "type": "string"
+        },
+        "occurred_start": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "WHEN the event happened (ISO timestamp).",
+          "title": "Occurred Start"
+        },
+        "occurred_end": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "WHEN the event ended (ISO timestamp).",
+          "title": "Occurred End"
+        },
+        "fact_type": {
+          "description": "'world' = about the user/others, including user preferences, rules, corrections, and constraints. 'assistant' = actions or experiences the assistant/agent actually performed.",
+          "enum": [
+            "world",
+            "assistant"
+          ],
+          "title": "Fact Type",
+          "type": "string"
+        },
+        "entities": {
+          "description": "Named entities, objects, and concepts from the fact, as plain strings (e.g. [\"Alice\", \"Kubernetes\"]).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Entities",
+          "type": "array"
+        },
+        "from_attachments": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Numbers of the attachments this fact's information came from, as listed under ATTACHMENTS. Leave empty for facts drawn from the surrounding text. Only list an attachment when the fact could not be stated without looking at it.",
+          "title": "From Attachments"
+        },
+        "labels": {
+          "$ref": "#/$defs/Labels",
+          "description": "Classification labels for this fact. Fill each applicable field; leave others null/empty."
+        }
+      },
+      "required": [
+        "what",
+        "when",
+        "where",
+        "who",
+        "why",
+        "fact_type",
+        "labels"
+      ],
+      "title": "LabelsFact",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "facts": {
+      "items": {
+        "$ref": "#/$defs/LabelsFact"
+      },
+      "title": "Facts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "facts"
+  ],
+  "title": "LabelsResponse",
+  "type": "object"
+}

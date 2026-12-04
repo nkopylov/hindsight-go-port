@@ -1,0 +1,81 @@
+{
+  "$defs": {
+    "StructuredResponse_peopleItem": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "age": {
+          "title": "Age",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "age"
+      ],
+      "title": "StructuredResponse_peopleItem",
+      "type": "object"
+    },
+    "StructuredResponse_place": {
+      "additionalProperties": false,
+      "properties": {
+        "city": {
+          "title": "City",
+          "type": "string"
+        }
+      },
+      "required": [
+        "city"
+      ],
+      "title": "StructuredResponse_place",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "people": {
+      "items": {
+        "$ref": "#/$defs/StructuredResponse_peopleItem"
+      },
+      "title": "People",
+      "type": "array"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Tags",
+      "type": "array"
+    },
+    "place": {
+      "$ref": "#/$defs/StructuredResponse_place"
+    },
+    "extra": {
+      "additionalProperties": true,
+      "title": "Extra",
+      "type": "object"
+    },
+    "anything": {
+      "title": "Anything",
+      "type": "string"
+    },
+    "list": {
+      "items": {},
+      "title": "List",
+      "type": "array"
+    }
+  },
+  "required": [
+    "people",
+    "tags",
+    "place",
+    "extra",
+    "anything",
+    "list"
+  ],
+  "title": "StructuredResponse",
+  "type": "object"
+}

@@ -1,0 +1,167 @@
+{
+  "$defs": {
+    "_Change": {
+      "properties": {
+        "observation_id": {
+          "title": "Observation Id",
+          "type": "string"
+        },
+        "observation_about": {
+          "default": "",
+          "title": "Observation About",
+          "type": "string"
+        },
+        "effect": {
+          "default": "",
+          "enum": [
+            "unrelated",
+            "repeats",
+            "changes",
+            "ends"
+          ],
+          "title": "Effect",
+          "type": "string"
+        },
+        "observation_text": {
+          "default": "",
+          "title": "Observation Text",
+          "type": "string"
+        },
+        "text": {
+          "default": "",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "observation_id",
+        "observation_about",
+        "effect"
+      ],
+      "title": "_Change",
+      "type": "object"
+    },
+    "_DeleteAction": {
+      "description": "One DELETE from an LLM response.\n\n``observation_id`` stays required — a delete naming no target has no defensible\nfallback, and guessing one would remove the wrong observation. But rejecting the\nentry rejects the ENTIRE ``_FactBatchResponse``, taking the batch's\nperfectly good creates and updates with it (#4152), so a near-miss is worth\nabsorbing rather than paying a bisected re-run for: models that copy the\nobservation's own field name emit ``id``, which is unambiguous here because a\ndelete entry has exactly one identifier. ``populate_by_name`` keeps the\ncanonical name working for in-process construction, and the generated JSON\nschema still advertises ``observation_id`` alone (pydantic emits the first\nof the ``AliasChoices``), so what a grammar-constrained provider is told to\nemit does not change — this only widens what a free-form one gets away with.",
+      "properties": {
+        "observation_id": {
+          "title": "Observation Id",
+          "type": "string"
+        },
+        "merged_into": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Merged Into"
+        },
+        "reason": {
+          "default": "",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "observation_id"
+      ],
+      "title": "_DeleteAction",
+      "type": "object"
+    },
+    "_Fact": {
+      "properties": {
+        "fact_id": {
+          "default": "",
+          "enum": [],
+          "title": "Fact Id",
+          "type": "string"
+        },
+        "about": {
+          "default": "",
+          "title": "About",
+          "type": "string"
+        },
+        "kind": {
+          "default": "",
+          "enum": [
+            "lasting",
+            "momentary"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "existing": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/_Change"
+          },
+          "title": "Existing",
+          "type": "array"
+        },
+        "adds": {
+          "default": "",
+          "enum": [
+            "yes",
+            "no"
+          ],
+          "title": "Adds",
+          "type": "string"
+        },
+        "new": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "New",
+          "type": "array"
+        },
+        "same_as_fact": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Same As Fact"
+        }
+      },
+      "required": [
+        "fact_id",
+        "about",
+        "kind",
+        "existing",
+        "adds",
+        "new"
+      ],
+      "title": "_Fact",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "facts": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/_Fact"
+      },
+      "title": "Facts",
+      "type": "array"
+    },
+    "deletes": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/_DeleteAction"
+      },
+      "title": "Deletes",
+      "type": "array"
+    }
+  },
+  "title": "_Constrained",
+  "type": "object"
+}

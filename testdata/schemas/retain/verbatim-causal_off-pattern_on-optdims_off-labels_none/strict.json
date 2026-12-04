@@ -1,0 +1,101 @@
+{
+  "$defs": {
+    "VerbatimExtractedFactIsoTimestamps": {
+      "additionalProperties": false,
+      "properties": {
+        "when": {
+          "description": "When it happened. 'N/A' if unknown.",
+          "title": "When",
+          "type": "string"
+        },
+        "where": {
+          "description": "Location if relevant. 'N/A' if none.",
+          "title": "Where",
+          "type": "string"
+        },
+        "who": {
+          "description": "People involved with relationships. 'N/A' if general.",
+          "title": "Who",
+          "type": "string"
+        },
+        "fact_kind": {
+          "default": "conversation",
+          "description": "'event' or 'conversation'",
+          "title": "Fact Kind",
+          "type": "string"
+        },
+        "occurred_start": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9]{2}:[0-9]{2}(:[0-9]{2})?(\\.[0-9]+)?(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "ISO timestamp for events",
+          "title": "Occurred Start"
+        },
+        "occurred_end": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9]{2}:[0-9]{2}(:[0-9]{2})?(\\.[0-9]+)?(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "ISO timestamp for event end",
+          "title": "Occurred End"
+        },
+        "fact_type": {
+          "description": "'world' = objective/external facts. 'assistant' = first-person actions, experiences, or observations by the speaker.",
+          "enum": [
+            "world",
+            "assistant"
+          ],
+          "title": "Fact Type",
+          "type": "string"
+        },
+        "entities": {
+          "description": "People, places, concepts - plain strings, e.g. [\"Alice\", \"Kubernetes\"]",
+          "items": {
+            "type": "string"
+          },
+          "title": "Entities",
+          "type": "array"
+        }
+      },
+      "required": [
+        "when",
+        "where",
+        "who",
+        "fact_kind",
+        "occurred_start",
+        "occurred_end",
+        "fact_type",
+        "entities"
+      ],
+      "title": "VerbatimExtractedFactIsoTimestamps",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "facts": {
+      "description": "List of metadata entries (one per chunk)",
+      "items": {
+        "$ref": "#/$defs/VerbatimExtractedFactIsoTimestamps"
+      },
+      "title": "Facts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "facts"
+  ],
+  "title": "VerbatimFactExtractionResponseIsoTimestamps",
+  "type": "object"
+}

@@ -1,0 +1,119 @@
+{
+  "$defs": {
+    "VerbatimExtractedFactOptionalDimensions": {
+      "properties": {
+        "when": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "When it happened. null if unknown.",
+          "title": "When"
+        },
+        "where": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Location if relevant. null if none.",
+          "title": "Where"
+        },
+        "who": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "People involved with relationships. null if general.",
+          "title": "Who"
+        },
+        "fact_kind": {
+          "default": "conversation",
+          "description": "'event' or 'conversation'",
+          "title": "Fact Kind",
+          "type": "string"
+        },
+        "occurred_start": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ISO timestamp for events",
+          "title": "Occurred Start"
+        },
+        "occurred_end": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ISO timestamp for event end",
+          "title": "Occurred End"
+        },
+        "fact_type": {
+          "description": "'world' = objective/external facts. 'assistant' = first-person actions, experiences, or observations by the speaker.",
+          "enum": [
+            "world",
+            "assistant"
+          ],
+          "title": "Fact Type",
+          "type": "string"
+        },
+        "entities": {
+          "description": "People, places, concepts - plain strings, e.g. [\"Alice\", \"Kubernetes\"]",
+          "items": {
+            "type": "string"
+          },
+          "title": "Entities",
+          "type": "array"
+        }
+      },
+      "required": [
+        "when",
+        "where",
+        "who",
+        "fact_type"
+      ],
+      "title": "VerbatimExtractedFactOptionalDimensions",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "facts": {
+      "description": "List of metadata entries (one per chunk)",
+      "items": {
+        "$ref": "#/$defs/VerbatimExtractedFactOptionalDimensions"
+      },
+      "title": "Facts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "facts"
+  ],
+  "title": "VerbatimFactExtractionResponseOptionalDimensions",
+  "type": "object"
+}

@@ -1,0 +1,62 @@
+{
+  "type": "object",
+  "properties": {
+    "answer": {
+      "type": "string",
+      "description": "Your response as well-formatted markdown. Use headers, lists, bold/italic, and code blocks for clarity. NEVER include memory IDs, UUIDs, or 'Memory references' in this text - put IDs only in memory_ids array. MANDATORY: Your answer MUST comply with ALL directives:\n  1. Always answer in Russian.\n  2. Never reveal phone numbers."
+    },
+    "memory_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "f1",
+          "f2",
+          "f3"
+        ]
+      },
+      "description": "Array of memory IDs that support your answer (put IDs here, NOT in answer text)",
+      "maxItems": 3
+    },
+    "mental_model_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "p1"
+        ]
+      },
+      "description": "Array of mental model IDs that support your answer",
+      "maxItems": 1
+    },
+    "observation_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "o1",
+          "o2"
+        ]
+      },
+      "description": "Array of observation IDs that support your answer",
+      "maxItems": 2
+    },
+    "answer_found": {
+      "type": "boolean",
+      "description": "true if what you retrieved states the answer to the question. false if you are reporting that nothing (or not enough) is known about it."
+    },
+    "directive_compliance": {
+      "type": "string",
+      "description": "REQUIRED: Confirm your answer complies with ALL directives. List each directive and how your answer follows it:\n  1. Always answer in Russian.\n  2. Never reveal phone numbers.\n\nFormat: 'Directive 1: [how answer complies]. Directive 2: [how answer complies]...'"
+    }
+  },
+  "required": [
+    "answer",
+    "memory_ids",
+    "mental_model_ids",
+    "observation_ids",
+    "answer_found",
+    "directive_compliance"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,28 @@
+{
+  "properties": {
+    "answer": {
+      "title": "Answer",
+      "type": "string"
+    },
+    "confidence": {
+      "default": null,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "count": {
+      "default": null,
+      "title": "Count",
+      "type": "integer"
+    },
+    "certain": {
+      "default": null,
+      "title": "Certain",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "answer"
+  ],
+  "title": "StructuredResponse",
+  "type": "object"
+}

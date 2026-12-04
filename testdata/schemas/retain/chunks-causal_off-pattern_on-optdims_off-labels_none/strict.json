@@ -1,0 +1,129 @@
+{
+  "$defs": {
+    "ExtractedFactNoCausalIsoTimestamps": {
+      "additionalProperties": false,
+      "properties": {
+        "what": {
+          "description": "WHAT happened - COMPLETE, DETAILED description with ALL specifics.",
+          "title": "What",
+          "type": "string"
+        },
+        "when": {
+          "description": "WHEN it happened - include temporal information if mentioned.",
+          "title": "When",
+          "type": "string"
+        },
+        "where": {
+          "description": "WHERE it happened - SPECIFIC locations if applicable.",
+          "title": "Where",
+          "type": "string"
+        },
+        "who": {
+          "description": "WHO is involved - ALL people/entities with relationships.",
+          "title": "Who",
+          "type": "string"
+        },
+        "why": {
+          "description": "WHY it matters - emotional, contextual, and motivational details.",
+          "title": "Why",
+          "type": "string"
+        },
+        "fact_kind": {
+          "default": "conversation",
+          "description": "'event' = specific datable occurrence, 'conversation' = general info",
+          "title": "Fact Kind",
+          "type": "string"
+        },
+        "occurred_start": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9]{2}:[0-9]{2}(:[0-9]{2})?(\\.[0-9]+)?(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "WHEN the event happened (ISO timestamp).",
+          "title": "Occurred Start"
+        },
+        "occurred_end": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9]{2}:[0-9]{2}(:[0-9]{2})?(\\.[0-9]+)?(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "WHEN the event ended (ISO timestamp).",
+          "title": "Occurred End"
+        },
+        "fact_type": {
+          "description": "'world' = about the user/others, including user preferences, rules, corrections, and constraints. 'assistant' = actions or experiences the assistant/agent actually performed.",
+          "enum": [
+            "world",
+            "assistant"
+          ],
+          "title": "Fact Type",
+          "type": "string"
+        },
+        "entities": {
+          "description": "Named entities, objects, and concepts from the fact, as plain strings (e.g. [\"Alice\", \"Kubernetes\"]).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Entities",
+          "type": "array"
+        },
+        "from_attachments": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Numbers of the attachments this fact's information came from, as listed under ATTACHMENTS. Leave empty for facts drawn from the surrounding text. Only list an attachment when the fact could not be stated without looking at it.",
+          "title": "From Attachments"
+        }
+      },
+      "required": [
+        "what",
+        "when",
+        "where",
+        "who",
+        "why",
+        "fact_kind",
+        "occurred_start",
+        "occurred_end",
+        "fact_type",
+        "entities",
+        "from_attachments"
+      ],
+      "title": "ExtractedFactNoCausalIsoTimestamps",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "facts": {
+      "description": "List of extracted factual statements",
+      "items": {
+        "$ref": "#/$defs/ExtractedFactNoCausalIsoTimestamps"
+      },
+      "title": "Facts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "facts"
+  ],
+  "title": "FactExtractionResponseNoCausalIsoTimestamps",
+  "type": "object"
+}
