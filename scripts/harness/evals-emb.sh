@@ -4,7 +4,7 @@
 # Fixtures: recordings/evals/{_startup,scifact,recall-cases}/emb/. Run scripts/harness/setup-evals.sh first.
 #
 #   evals-emb.sh --mode record --budget-usd 10 [--out DIR] [suite...]   (upstream key in the env)
-#   evals-emb.sh --mode replay [--out DIR] [--set KEY=VALUE]... [suite...]
+#   evals-emb.sh --mode replay [--profile prod|prod-py] [--out DIR] [--set KEY=VALUE]... [suite...]
 #
 # Suites: scifact, recall-cases (default both). A suite fails on any chat request after startup, any miss
 # in its session, or a pytest error other than failed assertions (exit 1: a quality result, not a harness one).
@@ -14,6 +14,7 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
 
 mode=replay
+profile=prod
 out=
 budget=()
 sets=()
@@ -22,6 +23,7 @@ while [ $# -gt 0 ]; do
 	case "$1" in
 	--mode) mode=$2; shift 2 ;;
 	--out) out=$2; shift 2 ;;
+	--profile) profile=$2; shift 2 ;;
 	--budget-usd) budget=(--budget-usd "$2"); shift 2 ;;
 	--set) sets+=(--set "$2"); shift 2 ;;
 	scifact | recall-cases) suites+=("$1"); shift ;;
@@ -47,7 +49,7 @@ for suite in "${suites[@]}"; do
 	esac
 	printf '==> %s (%s)\n' "$suite" "$mode"
 	# hsrun recreates the directory; pytest writes its outputs there after the server is up
-	runs/bin/hsrun serve --profile prod --corpus evals --session "$suite" --mode "$mode" --chat deny \
+	runs/bin/hsrun serve --profile "$profile" --corpus evals --session "$suite" --mode "$mode" --chat deny \
 		--out "$out/$suite" ${budget[@]+"${budget[@]}"} ${sets[@]+"${sets[@]}"} -- \
 		bash -c 'cd "$0" && exec env HINDSIGHT_EVAL_LLM_PROVIDER=none HINDSIGHT_EVAL_LLM_MODEL=none \
 			uv run --frozen --no-config pytest -p no:cacheprovider --api-url "$HSRUN_API_URL" "$@"' \
