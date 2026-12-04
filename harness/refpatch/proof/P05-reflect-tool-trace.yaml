@@ -1,0 +1,38 @@
+# Refpatch proof only (P0.21, patch 05): S20 with the reflect tool trace in the response, so the per-fact entity
+# order that reflect's recall tool hands the LLM is visible under MockLLM; the queries repeat the retained texts so
+# that devstub's lexical vectors clear the recall threshold. Not part of the corpus.
+name: P05-reflect-tool-trace
+corpus: synthetic
+steps:
+  - name: retain-bakery
+    http:
+      method: POST
+      path: /v1/default/banks/p05-reflect/memories
+      body:
+        items:
+          - content: "Fenna Okonkwo-Hart opened a bakery at the east gate in January; her rye loaf sells out by ten every Saturday."
+            timestamp: "2026-02-21T08:00:00+01:00"
+            document_id: reflect-1
+        async: true
+  - name: retain-oven
+    http:
+      method: POST
+      path: /v1/default/banks/p05-reflect/memories
+      body:
+        items:
+          - content: "Fenna's second oven failed last Thursday, so she bakes only half the usual rye until the part arrives."
+            timestamp: "2026-02-28T08:00:00+01:00"
+            document_id: reflect-2
+        async: true
+  - name: reflect-saturday
+    http:
+      method: POST
+      path: /v1/default/banks/p05-reflect/reflect
+      body: {query: "Fenna Okonkwo-Hart opened a bakery at the east gate in January; her rye loaf sells out by ten every Saturday.", budget: mid, include: {tool_calls: {}}}
+  - name: reflect-summary
+    http:
+      method: POST
+      path: /v1/default/banks/p05-reflect/reflect
+      body: {query: "Fenna's second oven failed last Thursday, so she bakes only half the usual rye until the part arrives.", budget: mid, include: {tool_calls: {}}}
+  - dump:
+  - invariants:

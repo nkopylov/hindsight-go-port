@@ -1,4 +1,4 @@
-RP-3 (docs/deviations.md, Reference patches): temporal-neighbour ties broken by a content key that is
+RP-3a (docs/deviations.md, Reference patches): temporal-neighbour ties broken by a content key that is
 stable across runs: (event_date, text COLLATE "C", chunk_id COLLATE "C"); 04 §8.2, §10 #5.
 Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, never to reference/.
 

@@ -1,0 +1,63 @@
+RP-3c (docs/deviations.md, Reference patches), graph arm of recall (05 §9 #1; phase-3 §1.3 item 2): seeds
+and the merged candidates are put in tie-key order = (text, fact_type, occurred_start ISO | "", mentioned_at
+ISO | "", sorted tags, id) before the stable sort by score, instead of set order over random UUID strings.
+Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, never to reference/.
+
+--- a/hindsight_api/engine/memories/pg/link_expansion.py
++++ b/hindsight_api/engine/memories/pg/link_expansion.py
+@@ -48,6 +48,18 @@
+ logger = logging.getLogger(__name__)
+ 
+ 
++def _graph_tie_key(text, fact_type, occurred_start, mentioned_at, tags, unit_id) -> tuple:
++    # RP-3 (harness patch): content order for equal graph scores, stable across runs and databases.
++    return (
++        text,
++        fact_type,
++        occurred_start.isoformat() if occurred_start else "",
++        mentioned_at.isoformat() if mentioned_at else "",
++        tuple(sorted(tags or ())),
++        str(unit_id),
++    )
++
++
+ async def _find_semantic_seeds(
+     conn,
+     query_embedding_str: str,
+@@ -200,7 +212,16 @@
+             if not all_seeds:
+                 return GraphRetrieval([], timings)
+ 
+-            seed_ids = list({s.id for s in all_seeds})
++            seed_by_id = {}
++            for s in all_seeds:
++                seed_by_id.setdefault(s.id, s)
++            seed_ids = [
++                s.id
++                for s in sorted(
++                    seed_by_id.values(),
++                    key=lambda s: _graph_tie_key(s.text, s.fact_type, s.occurred_start, s.mentioned_at, s.tags, s.id),
++                )
++            ]
+             timings.pattern_count = len(seed_ids)
+ 
+             query_start = time.perf_counter()
+@@ -259,7 +280,17 @@
+             causal_scores[fact_id] = max(causal_scores.get(fact_id, 0.0), row["score"])
+             row_map.setdefault(fact_id, dict(row))
+ 
+-        all_ids = set(entity_scores) | set(semantic_scores) | set(causal_scores)
++        all_ids = sorted(
++            set(entity_scores) | set(semantic_scores) | set(causal_scores),
++            key=lambda fid: _graph_tie_key(
++                row_map[fid]["text"],
++                row_map[fid]["fact_type"],
++                row_map[fid]["occurred_start"],
++                row_map[fid]["mentioned_at"],
++                row_map[fid]["tags"],
++                fid,
++            ),
++        )
+         score_map = {
+             fid: entity_scores.get(fid, 0.0) + semantic_scores.get(fid, 0.0) + causal_scores.get(fid, 0.0)
+             for fid in all_ids

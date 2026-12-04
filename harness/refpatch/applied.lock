@@ -1,6 +1,13 @@
 # sha256 of the refpatch files and of the patched hindsight_api files; written by
 # scripts/harness/apply-refpatches.sh --update-lock, checked by it and by doctor.sh (G0.3).
-3de732f3bc3270f421c5a67e8d7d9b9cd0bb1bba8226ee55c85084d38843be20  harness/refpatch/01-rp3-temporal-neighbour-ties.patch
-3bb79307069113e7dca6808a68e280369c50f7c9eadc0738f8aa47d60c958593  harness/refpatch/02-rp3-consolidation-candidate-ties.patch
+25c299d8e479e1341811eefb94ab672603711a1f3a31e9a5228b57a1b556a074  harness/refpatch/01-rp3-temporal-neighbour-ties.patch
+ca4ca11fd9920baf3b6544f5c91f9acaebbafcc0e976d743771d35cc06c56e06  harness/refpatch/02-rp3-consolidation-candidate-ties.patch
+9d5e488654b3f930655bae9cf7c7c03652cdaffa484150802dff7e356fec72e4  harness/refpatch/03-rp3-graph-arm-ties.patch
+679ef5bedf242f075d7cb602055f6113606bcb2b8c4ac9f5a6a0fc08ca48607d  harness/refpatch/04-rp3-temporal-spreading-ties.patch
+ced16cf0caf71704ca53dbbc46931beeff25c339b58fc061ff559d1959b32ebd  harness/refpatch/05-rp3-entity-name-order.patch
+cfd1079d83bfb715b8c9d975c91a31d9670675a93c248badab41b4fe11562503  harness/refpatch/06-rp3-semantic-arm-ties.patch
 31be9fa11a05579ecc91b1f81711797e6e08d1c17bc218854d30133057a4412b  hindsight_api/engine/db/ops_postgresql.py
+4b87a22cc79db3bb971b35db5a522909e3841172d352ec3cb6c0797f2eaaebe6  hindsight_api/engine/memories/pg/graph.py
+54d1b36b5c9369b41441d19fd45ac2d1201e6c5023a8e575d7d082cd55648c5e  hindsight_api/engine/memories/pg/link_expansion.py
 51c8d6fd41d28004ae9ccc2355b18f624fd8537393e470695701751d5fbe2967  hindsight_api/engine/memories/pg/reads.py
+77a3f91a94e60629323a688783f85b26f19059feef0dc8600de68ae358cbc98a  hindsight_api/engine/memories/pg/recall.py

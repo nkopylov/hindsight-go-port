@@ -2,8 +2,9 @@
 
 hsrun --permute-insert-order puts this directory on PYTHONPATH and sets HSRUN_PERMUTE_INSERT_ORDER to
 `reverse` or `perm:<seed>`. PostgreSQLOps.insert_facts_batch then inserts the rows of every batch in that
-order and hands the returned ids back in the caller's order: the data is the same, only the heap order of
-memory_units (and so every tie that falls back to physical row order) changes.
+order and hands the returned ids back in the caller's order, and PostgreSQLOps.bulk_insert_links inserts its
+links in that order: the data is the same, only the heap order of memory_units and memory_links (and so every
+tie that falls back to physical row order) changes.
 """
 
 import importlib.abc
@@ -38,6 +39,13 @@ def _wrap(module) -> None:
         return out
 
     cls.insert_facts_batch = insert_facts_batch
+    orig_links = cls.bulk_insert_links
+
+    async def bulk_insert_links(self, conn, table, sorted_links, *args, **kwargs):
+        perm = _permutation(len(sorted_links))
+        return await orig_links(self, conn, table, [sorted_links[i] for i in perm], *args, **kwargs)
+
+    cls.bulk_insert_links = bulk_insert_links
 
 
 class _Finder(importlib.abc.MetaPathFinder):

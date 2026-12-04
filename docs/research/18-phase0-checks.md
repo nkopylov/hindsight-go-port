@@ -830,3 +830,91 @@ concurrency knobs.
    to decide whether H6 gets a `--without` exemption or a patch.
 4. **`GET /entities` tie-group policy** for `tables.yaml`, as shown above.
 5. **Re-measure after these patches.** Cascades hide later independent causes: S21h `03`, L01 `03–06`, S19 `05`.
+
+## P0.21 Reference patches and H6 on exact-mock
+
+Host: macOS 26 arm64, 2026-12-04. No upstream call. The patches, their proofs and the Go rules are rows RP-3a–RP-3f
+and H-24 of `docs/deviations.md`; the report is `reports/phase0/P0.21.md`.
+
+### Patches (D5)
+
+| Patch | Row | Where | Shown by |
+|---|---|---|---|
+| `01-rp3-temporal-neighbour-ties` | RP-3a | retain temporal links | P0.14 (earlier part of P0.21) |
+| `02-rp3-consolidation-candidate-ties` | RP-3b | consolidation candidates | P0.14 (earlier part of P0.21) |
+| `03-rp3-graph-arm-ties` | RP-3c | recall graph arm, Python | P0.20: most first misses (consolidation recall) |
+| `04-rp3-temporal-spreading-ties` | RP-3d | recall temporal spreading, Python | P0.20: S10, S12, S21p responses |
+| `05-rp3-entity-name-order` | RP-3e | per-fact entity names | P0.20: S20, S30 reflect misses |
+| `06-rp3-semantic-arm-ties` | RP-3f | recall semantic arm, Python | P0.21 H6: S17, S21h responses |
+
+No recall SQL is changed (phase-3 §1.3 item 4). The tie key of 03, 04 and 06 is phase-3's `graph_tie_key` with the
+sorted tags inserted before `id`: S17 holds observations with the same text in two tag scopes, so the key did
+reach `id`. RP-2 (chunk commit order) and RP-4 (multi-document groups) are not added: P0.20 saw neither, and H6
+below is green without them.
+
+### Proofs (`runs/refpatch-proof/report.json`, proven: true)
+
+`scripts/harness/refpatch_proof.py` now runs on a clone of `.venv-ref` (the shared venv is never reverted), counts
+every `hsrun compare` difference as red (responses and webhooks too, the H6 criterion), and its
+`--permute-insert-order` perturbation also reverses the insert order of `memory_links` (it already reversed the
+`memory_units` batches). One run per patch, in parallel:
+
+| Patch | Scenarios | Without (red under) | With |
+|---|---|---|---|
+| 01 | L01, S13, S14, S19, S21b, S21g, S21h | `memory_links` dump, both perturbations | green |
+| 02 | L01, S21g, S21h | `memory_units`/`llm_requests`/`async_operations` dumps, request multisets (insert-reverse) | green |
+| 03 | L01, S13, S14, S19 | recall responses (hashseed-1; insert-reverse except S14) | green |
+| 04 | S12, S21p (pilot replay, exact profile) | recall responses, both perturbations | green |
+| 05 | `harness/refpatch/proof/P05-reflect-tool-trace.yaml` | reflect tool-trace entity order, both perturbations | green |
+| 06 | S14, S21h | recall responses (S14 insert-reverse; S21h both) | green |
+
+Some scenarios were dropped from a patch's proof set because they were not red without the patch under the
+deterministic perturbations:
+
+- S11 for 03: under MockLLM its graph ties do not reach a response.
+- S10 for 04: on exact-mock no spreading tie arises, which is why 04 is proven on the pilot.
+- S17 for 06: it was red in one attempt only. Its tied observations are written by consolidation, which the
+  insert perturbation does not reorder.
+
+Before `memory_links` was perturbed, 04 was red only by chance (S21p in one of two attempts), because link heap
+order otherwise follows the random-UUID sort of `bulk_insert_links`.
+
+### H6 on exact-mock
+
+`scripts/harness/h6-repeat.sh --runs 10 --jobs 8` (`hsrun repeat --runs 10 --profile exact-mock --drop-pgdata`
+over all 31 scenarios, sharded by scenario) on the shared `.venv-ref` with patches 01–06: 310 runs, 1,395 pairs,
+all identical (dumps by `hsdump diff`, per-step request multisets, normalised responses, webhooks), 0 misses,
+0 errors.
+
+Before patch 06, the same run had two scenarios with response differences only: S17 `09-recall-family-strict`
+(9 of 45 pairs) and S21h `04-recall` (43 of 45). Both were semantic-arm ties over identical embeddings, which led to
+RP-3f. Before H-24, S21a `02-recall-weir` differed in 2-run repeats. Recall `trace: true` showed what each arm kept:
+
+- graph/world and graph/observation differed in members (84 vs 83 items);
+- semantic/observation differed in tie order.
+
+The graph CTEs' `LIMIT budget` and the semantic fetch `LIMIT` cut among equal scores in heap order. Those are
+recall-SQL ties, so H-24 compares that one response by length only.
+
+`tables.yaml` calibration (H8):
+
+- `GET …/entities` gets a tie-group rule (`order: time`, `by: [mention_count, last_seen]`; P0.20 input 4).
+- The S21a recall gets the bank-scoped `order: unchecked` rule (H-24).
+- No volatile, `float_tol` or excluded entry was added or removed. H6 found no other value that differs between runs.
+- `go test ./internal/harness/dump -run TestReasonsPresent` passes.
+
+### Pilot recordings with the patches
+
+`h6-repeat.sh --runs 3 --recordings recordings/pilot` (exact profile, replay, 150 ms) on the patched reference:
+
+- 19 of 31 scenarios have no miss, and all their pairs are identical.
+- 12 scenarios miss: L01, S10, S11, S13, S14, S19, S20, S21a, S21b, S21g, S21h, S30. In each of them the miss keys
+  are identical in all three runs (`misses_same_in_every_run`), so each miss is a deterministic request body that
+  the patches changed against the unpatched pilot:
+  - 02 and 03 change the order of consolidation candidates and of observations;
+  - 05 changes the entity order in reflect tool results (S20, S30).
+- P0.19b re-records all of these.
+- L01 (one of the 12) also differs between runs in `28-locomo-q031`, in the response only: temporal/world holds
+  the same 15 facts at 0.21 in another order. A fact cut by one source's spreading `LIMIT 10` (a recall-SQL tie) in hop 1 comes back in hop 2.
+  Exact-mock does not produce this shape; the final recording will, unless P0.19b exempts the step or the plan
+  accepts a recall-SQL patch (see the P0.21 report).

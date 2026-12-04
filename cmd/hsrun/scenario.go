@@ -35,6 +35,7 @@ type runFlags struct {
 	hashSeed, permuteInsert, budgetLedger                                                           string
 	delay, timeout                                                                                  time.Duration
 	budgetUSD                                                                                       float64
+	dropPGData                                                                                      bool
 }
 
 func (f *runFlags) register(fs *flag.FlagSet) {
@@ -55,7 +56,8 @@ func (f *runFlags) register(fs *flag.FlagSet) {
 	fs.DurationVar(&f.timeout, "quiesce-timeout", 10*time.Minute, "limit of one quiescence wait (monotonic clock)")
 	fs.StringVar(&f.locale, "pg-locale", "en_US.UTF-8", "initdb locale")
 	fs.StringVar(&f.hashSeed, "python-hash-seed", "", "refpatch proof only: PYTHONHASHSEED for the reference instead of the profile's (RP-1)")
-	fs.StringVar(&f.permuteInsert, "permute-insert-order", "", "refpatch proof only: reverse | perm:<seed> row order of every memory_units insert batch")
+	fs.StringVar(&f.permuteInsert, "permute-insert-order", "", "refpatch proof only: reverse | perm:<seed> row order of every memory_units and memory_links insert batch")
+	fs.BoolVar(&f.dropPGData, "drop-pgdata", false, "delete each run's pgdata/ after its final dump (comparisons read only run.json, steps and dumps)")
 }
 
 // perturbation is the server env of --python-hash-seed and --permute-insert-order (P0.21, G0.10).
@@ -270,6 +272,11 @@ func (s *session) execute(ctx context.Context, sc *scenario.Scenario, dir string
 	if err != nil {
 		rf.Error = err.Error()
 		fmt.Printf("   FAILED: %v\n", err)
+	}
+	if s.flags.dropPGData {
+		if err := os.RemoveAll(filepath.Join(dir, "pgdata")); err != nil {
+			rf.Error = errors.Join(errors.New(rf.Error), err).Error()
+		}
 	}
 	if err := writeFile(filepath.Join(dir, "run.json"), rf); err != nil {
 		rf.Error = errors.Join(errors.New(rf.Error), err).Error()

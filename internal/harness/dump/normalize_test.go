@@ -92,6 +92,21 @@ func TestCompareResponsesScore(t *testing.T) {
 	}
 }
 
+func TestCompareResponsesUnchecked(t *testing.T) {
+	const s21a = "POST /v1/default/banks/s21a-huge/memories/recall"
+	a := recall(fact("MU1", 0.9), fact("MU2", 0.5))
+	other := recall(fact("MU7", 0.8), fact("MU2", 0.4))
+	if d := compare(t, s21a, a, other); d != "" {
+		t.Errorf("unchecked list: want only the length compared, got %s", d)
+	}
+	if d := compare(t, s21a, a, recall(fact("MU1", 0.9))); !strings.Contains(d, "2 items in A, 1 in B") {
+		t.Errorf("unchecked list, other length: got %q", d)
+	}
+	if d := compare(t, recallEP, a, other); d == "" {
+		t.Error("another bank's recall must stay under the score rule")
+	}
+}
+
 func TestCompareResponsesTime(t *testing.T) {
 	ep := "GET /v1/default/banks/alpha/operations?limit=20"
 	op := func(id, at string) string {

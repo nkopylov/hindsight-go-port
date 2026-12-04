@@ -168,6 +168,9 @@ func (c *respCompare) list(rule *ResponseRule, display string, a, b []any) {
 		c.add("%s: %d items in A, %d in B", display, len(a), len(b))
 		return
 	}
+	if rule.Order == OrderUnchecked {
+		return
+	}
 	for start := 0; start < len(a); {
 		end := start + 1
 		for end < len(a) && (tied(rule, a[end-1], a[end]) || tied(rule, b[end-1], b[end])) {

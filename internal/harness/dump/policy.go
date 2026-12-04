@@ -59,13 +59,16 @@ type Table struct {
 const (
 	OrderScore = "score" // ranked by a score: ties (≤1e-12) compared as multisets, scores within 1e-9
 	OrderTime  = "time"  // ordered by DB timestamps with a random-id tiebreak: equal-time runs compared as multisets
+	// OrderUnchecked: membership follows heap order at an untied SQL LIMIT (no content key may be patched in);
+	// only the length is compared. Must be scoped to a literal bank path.
+	OrderUnchecked = "unchecked"
 )
 
 // ResponseRule names one ordered list in the response of an endpoint; everything else is compared exactly.
 type ResponseRule struct {
 	Endpoint  string   `yaml:"endpoint"`            // "METHOD /path/{param}/..."
 	List      string   `yaml:"list"`                // dotted path of the list from the body root
-	Order     string   `yaml:"order"`               // OrderScore | OrderTime
+	Order     string   `yaml:"order"`               // OrderScore | OrderTime | OrderUnchecked
 	By        []string `yaml:"by"`                  // dotted keys inside an element that define the order
 	Tolerance []string `yaml:"tolerance,omitempty"` // dotted key prefixes inside an element compared within 1e-9
 	Reason    string   `yaml:"reason"`
@@ -134,8 +137,12 @@ func (c *Config) Validate() error {
 		if method == "" || !strings.HasPrefix(p, "/") {
 			bad("responses %q: endpoint must be \"METHOD /path\"", rr.Endpoint)
 		}
-		if rr.List == "" || len(rr.By) == 0 || (rr.Order != OrderScore && rr.Order != OrderTime) {
-			bad("responses %s %s: list, by and order (score|time) required", rr.Endpoint, rr.List)
+		if rr.Order == OrderUnchecked {
+			if rr.List == "" || len(rr.By) > 0 || strings.Contains(p, "{") {
+				bad("responses %s %s: order unchecked needs a list, no by, and a literal path", rr.Endpoint, rr.List)
+			}
+		} else if rr.List == "" || len(rr.By) == 0 || (rr.Order != OrderScore && rr.Order != OrderTime) {
+			bad("responses %s %s: list, by and order (score|time|unchecked) required", rr.Endpoint, rr.List)
 		}
 		if blank(rr.Reason) {
 			bad("responses %s %s: empty reason", rr.Endpoint, rr.List)
