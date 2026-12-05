@@ -16,7 +16,8 @@ container (OrbStack, 2 CPUs).
   - G0.8 compares the Linux replays with the Mac record runs in cross-platform mode (D-XPLAT, H-31), on 31/31
     scenarios.
   - The refpatch proofs 01–08 ran in the container too, and all are proven.
-- No gate result is faked. G0.12 is green with two baselines reduced by budget (AMB); its notes say so.
+- No gate result is faked. G0.12 is green. One baseline is still reduced by budget: AMB LoCoMo, 6 of 10
+  conversations. LongMemEval now has the plan-default scope. The G0.12 note says so; see "After the gate: AMB extension".
 
 ## Gates
 
@@ -33,7 +34,7 @@ container (OrbStack, 2 CPUs).
 | G0.9 10 identical runs (H6) | green / green; F01 45/45 | green / green | 310 runs, 1395/1395 pairs identical, 0 misses |
 | G0.10 H7, volatile reasons, refpatch proofs | green / green | green / green | proofs 01–08 proven (once per gate, before the passes); H7: the 150 ms delay is not needed for S13/S14; `TestReasonsPresent` ok |
 | G0.11 invariants | green / green; F01 11 runs, 0 | green / green | 341 scenario runs per pass, 0 violations |
-| G0.12 baselines and checks recorded | green / green | green / green | input: committed `baselines/python-1.3.0/check-results.json`; notes: AMB LoCoMo 3 of 10 conversations, LongMemEval 10 of 70 questions (reduced, budget) |
+| G0.12 baselines and checks recorded | green / green | green / green | input: committed `baselines/python-1.3.0/check-results.json`; notes at gate time: AMB LoCoMo 3 of 10 conversations, LongMemEval 10 of 70 questions. After the AMB extension (re-run of G0.12 alone, green): one note, LoCoMo 6 of 10 conversations (reduced, budget); LongMemEval at plan default, no note |
 | G0.13 twice in a row | green: 32/32 dumps equal (F01 included) | green: 31/31 dumps equal | misses 0/0; invariants and artifact sha256 equal between the passes |
 
 **Cross-platform mode (D-XPLAT).** On the Mac, G0.8 compares at 1e-9, as every same-platform comparison does (G0.9,
@@ -82,7 +83,7 @@ The first run (`bbffe34`, clone of `e68d2fc`) had G0.8, G0.9, G0.10 and G0.13 re
    - G0.13 no longer aborts a gate run without `--private` (`6babdfa`). Before that fix, the first two-pass Linux
      run had both passes green but stopped before its summary.
 
-## Spend (OpenRouter, production key, cap $10)
+## Spend (OpenRouter, production key, cap $10, raised to $14 on 2026-12-05)
 
 `scripts/harness/spend.sh` after both gates:
 
@@ -91,7 +92,14 @@ ledger total: $6.088110 (29499 calls, of it estimated $0.000000); cap $10.00, le
 key usage: $14.412647421, baseline $8.219890621, delta $6.192756800 (includes production traffic on the same key)
 ```
 
-The C1 and C2 gate runs are replays and make no paid calls; the ledger is unchanged since P0.27.
+The C1 and C2 gate runs are replays and make no paid calls; the ledger was unchanged since P0.27.
+
+After the AMB extension (`SPEND_CAP_USD=14 scripts/harness/spend.sh`):
+
+```
+ledger total: $12.397227 (37633 calls, of it estimated $0.000000); cap $14.00, left $1.602773
+key usage: $20.786285761, baseline $8.219890621, delta $12.566395140 (includes production traffic on the same key)
+```
 
 Phase 0 by task (ledger):
 
@@ -104,10 +112,11 @@ Phase 0 by task (ledger):
 | P0.23 prod-mode recall | 0.0001 | 254 |
 | P0.24 live-LLM variance (3 runs) | 0.7926 | 9,224 |
 | P0.25a eval embeddings | 0.0025 | 2,287 |
-| P0.26 AMB (reduced scope) | 4.4502 | 7,945 |
-| **Total** | **6.0881** | **29,499** |
+| P0.26 AMB, first pass (cap $10) | 4.4502 | 7,945 |
+| P0.26 AMB, extension (cap $14) | 6.3091 | 8,134 |
+| **Total** | **12.3972** | **37,633** |
 
-The key's usage delta is about $0.10 above the ledger. That difference is familyclaw production traffic on the same
+The key's usage delta is about $0.17 above the ledger. That difference is familyclaw production traffic on the same
 key.
 
 ## Deviations recorded in phase 0
@@ -121,11 +130,27 @@ All rows are in `docs/deviations.md` at HEAD (44 rows):
   - H-31 is the cross-platform float tolerance (C1).
 - The libfaketime fix is not a deviation: it is a harness bug, and the reference's behaviour is unchanged.
 
+## After the gate: AMB extension (cap $14, P0.26)
+
+The user raised the phase-0 cap to $14 (hard) for the plan-default AMB scope. Details are in `reports/phase0/P0.26.md`.
+
+- **Corrected estimate first.** It was committed in `db4dde3` before the first extension call, with Gemini answer and judge
+  x2.3 and retain x0.5. The plan default costs $15.25. The part not yet run cost $11.01 against $7.91 available, so it did
+  not fit. The earlier "about $7 more" was wrong.
+- **LongMemEval: plan default.** single-session-user `--query-limit 20`: 20 questions, accuracy **0.65** (95% CI
+  0.45–0.85). Spend $1.63 in all, 0.93x the corrected estimate.
+- **LoCoMo10: 6 of 10 conversations** (conv-26…44), 885 questions, accuracy **0.838** (95% CI 0.814–0.862).
+  Spend $9.08 in all, 1.17x corrected.
+  - AMB aborted conv-42 on one answer that stayed unparseable after every retry (Gemini ran away). Its result was
+    rebuilt from the recorded judge calls; the same rebuild reproduces AMB on 385/385 questions of the other conversations.
+  - From conv-43 on, a runtime fix scores such an answer as wrong instead of aborting (H-29).
+  - conv-47 did not fit under the cap with the 1.25x margin. conv-47…50 would need about $6 more.
+- `scripts/harness/phase0-gate.sh --gates G0.12` re-run after the extension: green, with one note (LoCoMo
+  reduced).
+
 ## Open questions for the user
 
-1. **AMB spend cap.** $3.91 of $10 is left. The plan's default AMB scope (LoCoMo conv-42…50, LongMemEval questions
-   11–20) needs about $7 more (P0.26). Until the cap is raised, the reduced AMB baseline is the accepted one (Q3).
-2. **OrbStack CPUs (optional speed-up).** The VM is capped at 2 CPUs (your setting; left as is). The two-pass Linux
+1. **OrbStack CPUs (optional speed-up).** The VM is capped at 2 CPUs (your setting; left as is). The two-pass Linux
    gate with proofs takes about 2 h 15 min: proofs 48 min, then about 45 min per pass (the Mac: about 76 min). More CPUs would make it faster. Nothing depends on it.
 
 For the planner (not a user question): the phase-6 threshold choice from P0.23.
