@@ -1,6 +1,7 @@
 // Command schemasnap migrates fresh databases with the reference venv for {dim 384, 1536} ×
 // {public alone, public then tenant_a}, writes their canonical dumps to testdata/schema/ and
-// derives the bootstrap templates internal/db/schema/ddl/*.sql.tmpl from them. It fails unless
+// derives the bootstrap templates internal/db/schema/ddl/*.sql.tmpl and the expected catalog
+// fingerprint internal/db/schema/expected.fingerprint from them. It fails unless
 // databases built from the templates dump exactly like the migrated ones and the public/1536 dump
 // equals the committed 03 dump.
 //
@@ -21,6 +22,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
+	"github.com/nkopylov/hindsight-go-port/internal/db/schema/catalog"
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema/ddl"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/pgctl"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/schemadump"
@@ -29,6 +32,7 @@ import (
 const (
 	committedDump = "docs/research/03-schema-public-1.3.0-dim1536.sql"
 	ddlDir        = "internal/db/schema/ddl"
+	schemaDir     = "internal/db/schema"
 	canonDir      = "testdata/schema"
 	tenant        = "tenant_a"
 	docFK         = "invalidated_memory_units invalidated_mu_document_fkey"
@@ -142,13 +146,20 @@ func run(runDir string, keep bool, hold string) (err error) {
 	if err := s.buildCheck(ctx, canon, objects, routines); err != nil {
 		return err
 	}
+	expected, err := s.expectedFingerprint(ctx)
+	if err != nil {
+		return err
+	}
 	for f, text := range map[string]string{ddl.ObjectsFile: objects, ddl.RoutinesFile: routines} {
 		if err := os.WriteFile(filepath.Join(s.root, ddlDir, f), []byte(text), 0o644); err != nil {
 			return err
 		}
 	}
-	fmt.Printf("schemasnap: %d dumps in %s; schemas built from the templates in %s dump identically; public/%d equals %s\n",
-		len(canon), canonDir, ddlDir, baseDim, committedDump)
+	if err := os.WriteFile(filepath.Join(s.root, schemaDir, schema.ExpectedFile), []byte(expected), 0o644); err != nil {
+		return err
+	}
+	fmt.Printf("schemasnap: %d dumps in %s; schemas built from the templates in %s dump identically; public/%d equals %s; %s written\n",
+		len(canon), canonDir, ddlDir, baseDim, committedDump, schema.ExpectedFile)
 	if hold == "" {
 		return nil
 	}
@@ -213,6 +224,29 @@ func (s *snap) migrate(ctx context.Context, db string, dim int, schemas []string
 		return nil, err
 	}
 	return schemadump.Canonical(raw, nil)
+}
+
+// expectedFingerprint is the expected catalog fingerprint built from the four migrated schemas
+// of the public + tenant_a databases.
+func (s *snap) expectedFingerprint(ctx context.Context) (string, error) {
+	fps := map[string]string{}
+	for _, dim := range dims {
+		db := fmt.Sprintf("py_%d_%s", dim, tenant)
+		conn, err := pgx.Connect(ctx, s.srv.URL(db))
+		if err != nil {
+			return "", err
+		}
+		for _, sc := range []string{"public", tenant} {
+			text, _, err := catalog.Fingerprint(ctx, conn, sc)
+			if err != nil {
+				_ = conn.Close(ctx)
+				return "", err
+			}
+			fps[fmt.Sprintf("%s/%s", db, sc)] = text
+		}
+		_ = conn.Close(ctx)
+	}
+	return schema.ExpectedFingerprint(fps)
 }
 
 // templates turns the dump of public + tenant_a at the base dimension into the two templates:

@@ -37,8 +37,26 @@ var queries = []struct{ kind, sql string }{
 	ORDER BY 1`},
 }
 
+// perBankIndexes are the per-bank HNSW indexes with the uid in each name replaced by <bank_id>
+// (via banks.internal_id; <BANKUID> when no bank has it), sorted by that canonical name.
+const perBankIndexes = `SELECT name, def FROM (SELECT regexp_replace(i.indexname, '_[0-9a-f]{16}$', '_<' || coalesce(b.bank_id, 'BANKUID') || '>') AS name,
+		regexp_replace(replace(i.indexdef, ' ON ' || quote_ident($1) || '.', ' ON '),
+			'^CREATE INDEX (idx_mu_emb_[a-z]{4})_[0-9a-f]{16} ', 'CREATE INDEX \1_<' || coalesce(b.bank_id, 'BANKUID') || '> ') AS def
+	FROM pg_indexes i LEFT JOIN banks b ON left(replace(b.internal_id::text, '-', ''), 16) = substring(i.indexname from '[0-9a-f]{16}$')
+	WHERE i.schemaname = $1 AND i.indexname ~ '^idx_mu_emb_(worl|expr|obsv)_[0-9a-f]{16}$') s ORDER BY name COLLATE "C"`
+
 // Fingerprint returns one line per catalog fact and the sha256 of those lines.
 func Fingerprint(ctx context.Context, conn *pgx.Conn, schema string) (text, sum string, err error) {
+	return fingerprint(ctx, conn, schema, false)
+}
+
+// FingerprintWithBanks is Fingerprint plus one "bankindex" line per per-bank HNSW index, named
+// after its bank; the schema must have a banks table.
+func FingerprintWithBanks(ctx context.Context, conn *pgx.Conn, schema string) (text, sum string, err error) {
+	return fingerprint(ctx, conn, schema, true)
+}
+
+func fingerprint(ctx context.Context, conn *pgx.Conn, schema string, banks bool) (text, sum string, err error) {
 	tx, err := conn.BeginTx(ctx, pgx.TxOptions{AccessMode: pgx.ReadOnly})
 	if err != nil {
 		return "", "", err
@@ -48,7 +66,11 @@ func Fingerprint(ctx context.Context, conn *pgx.Conn, schema string) (text, sum 
 		return "", "", err
 	}
 	var b strings.Builder
-	for _, q := range queries {
+	qs := queries
+	if banks {
+		qs = append(qs[:len(qs):len(qs)], struct{ kind, sql string }{"bankindex", perBankIndexes})
+	}
+	for _, q := range qs {
 		rows, err := tx.Query(ctx, q.sql, schema)
 		if err != nil {
 			return "", "", fmt.Errorf("%s: %w", q.kind, err)

@@ -1,0 +1,336 @@
+// Package schema brings each configured schema to the Hindsight 1.3.0 layout at startup: a
+// missing schema is bootstrapped from the embedded DDL, a schema at the head revision is
+// verified against the expected catalog fingerprint, and the embedding dimension and native
+// text-search indexes are reconciled. It also builds and drops the per-bank HNSW indexes.
+//
+//go:generate go run ./internal/genrevs
+package schema
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"errors"
+	"fmt"
+	"log/slog"
+	"strings"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
+	"github.com/nkopylov/hindsight-go-port/internal/config"
+	"github.com/nkopylov/hindsight-go-port/internal/db/dburl"
+	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
+	"github.com/nkopylov/hindsight-go-port/internal/db/schema/ddl"
+)
+
+const (
+	headRevision = ddl.Head
+
+	lockPollInterval   = 500 * time.Millisecond
+	lockReportAfter    = 5 * time.Second
+	lockReportInterval = 30 * time.Second
+
+	envMigrationDatabaseURL = "HINDSIGHT_API_MIGRATION_DATABASE_URL"
+)
+
+// Options configures Startup.
+type Options struct {
+	// Schemas are migrated in order; the server passes the configured schema only.
+	Schemas []string
+	// Configured is HINDSIGHT_API_DATABASE_SCHEMA: the one schema that carries the routines.
+	Configured string
+	// Dim is the embedding dimension of the model (P1.35).
+	Dim int
+	// RunMigrations is HINDSIGHT_API_RUN_MIGRATIONS_ON_STARTUP; false verifies only (DV-17).
+	RunMigrations bool
+}
+
+// OptionsFromConfig is the server's startup: the configured schema at the model's dimension.
+func OptionsFromConfig(s *config.StaticConfig, dim int) Options {
+	schema := s.DatabaseSchema
+	if schema == "" {
+		schema = "public"
+	}
+	return Options{Schemas: []string{schema}, Configured: schema, Dim: dim, RunMigrations: s.RunMigrationsOnStartup}
+}
+
+// URL is the database the startup steps connect to: MIGRATION_DATABASE_URL when set, else the
+// resolved server database URL.
+func URL(s *config.StaticConfig, resolved string) string {
+	if s.MigrationDatabaseURL != nil && *s.MigrationDatabaseURL != "" {
+		return *s.MigrationDatabaseURL
+	}
+	return resolved
+}
+
+// Action is what Startup did to one schema.
+type Action string
+
+const (
+	Bootstrapped Action = "bootstrap"
+	Verified     Action = "verify"
+)
+
+// RevisionError refuses a schema whose alembic_version is not missing and not the head.
+type RevisionError struct {
+	Schema   string
+	Versions []string
+}
+
+func (e *RevisionError) Error() string {
+	switch {
+	case len(e.Versions) == 1 && olderRevisions[e.Versions[0]]:
+		return fmt.Sprintf("schema %q is at alembic revision %s, older than hindsight-api 1.3.0 (%s); run hindsight-api 1.3.0 once to migrate it, then start the Go server",
+			e.Schema, e.Versions[0], headRevision)
+	case len(e.Versions) == 1:
+		return fmt.Sprintf("schema %q is at alembic revision %s, which hindsight-api 1.3.0 does not know (head %s); refusing to start",
+			e.Schema, e.Versions[0], headRevision)
+	default:
+		return fmt.Sprintf("schema %q has %d rows in alembic_version (%s); hindsight-api 1.3.0 expects exactly one (%s); refusing to start",
+			e.Schema, len(e.Versions), strings.Join(e.Versions, ", "), headRevision)
+	}
+}
+
+// Older reports whether the schema is at a known revision below the head (DV-01).
+func (e *RevisionError) Older() bool { return len(e.Versions) == 1 && olderRevisions[e.Versions[0]] }
+
+// NotMigratedError refuses an uninitialised schema when migrations are off (DV-17).
+type NotMigratedError struct{ Schema string }
+
+func (e *NotMigratedError) Error() string {
+	return fmt.Sprintf("schema %q has no Hindsight tables (no alembic_version) and HINDSIGHT_API_RUN_MIGRATIONS_ON_STARTUP=false; start once with it true (or run hindsight-api 1.3.0) to create the schema", e.Schema)
+}
+
+// LockID is the migration advisory lock of a schema, shared with the reference so the two never
+// change one schema at the same time.
+func LockID(schema string) int64 {
+	h := sha256.Sum256([]byte(schema))
+	return int64(binary.BigEndian.Uint64(h[:8]) % (1 << 31))
+}
+
+// Startup runs the schema steps for every schema in o.Schemas on one dedicated connection to url.
+func Startup(ctx context.Context, url string, o Options) ([]Action, error) {
+	libpq, err := dburl.ToLibpqURL(url)
+	if err != nil {
+		return nil, err
+	}
+	conn, err := pgx.Connect(ctx, libpq)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = conn.Close(context.WithoutCancel(ctx)) }()
+	var actions []Action
+	for _, s := range o.Schemas {
+		var a Action
+		if o.RunMigrations {
+			a, err = migrate(ctx, conn, s, o)
+		} else {
+			a, err = verifyOnly(ctx, conn, s, o.Dim)
+		}
+		if err != nil {
+			return actions, err
+		}
+		actions = append(actions, a)
+	}
+	return actions, nil
+}
+
+func migrate(ctx context.Context, conn *pgx.Conn, schema string, o Options) (a Action, err error) {
+	unlock, err := lock(ctx, conn, schema)
+	if err != nil {
+		return "", err
+	}
+	defer unlock()
+	slog.Debug("Migration advisory lock acquired")
+	if err := bootstrapVectorExtension(ctx, conn); err != nil {
+		return "", err
+	}
+	versions, exists, err := revision(ctx, conn, schema)
+	if err != nil {
+		return "", err
+	}
+	switch {
+	case !exists:
+		if err := bootstrap(ctx, conn, schema, o); err != nil {
+			return "", err
+		}
+		a = Bootstrapped
+	case len(versions) == 1 && versions[0] == headRevision:
+		if err := verify(ctx, conn, schema); err != nil {
+			return "", err
+		}
+		a = Verified
+	default:
+		return "", &RevisionError{Schema: schema, Versions: versions}
+	}
+	if err := ensureEmbeddingDimension(ctx, conn, schema, o.Dim); err != nil {
+		return "", err
+	}
+	if err := ensureTextSearch(ctx, conn, schema); err != nil {
+		return "", err
+	}
+	return a, nil
+}
+
+// verifyOnly is startup without migrations: a schema at head with the 1.3.0 catalog at the
+// model's dimension, nothing to rebuild; no DDL and no lock.
+func verifyOnly(ctx context.Context, conn *pgx.Conn, schema string, dim int) (Action, error) {
+	versions, exists, err := revision(ctx, conn, schema)
+	if err != nil {
+		return "", err
+	}
+	if !exists {
+		return "", &NotMigratedError{Schema: schema}
+	}
+	if len(versions) != 1 || versions[0] != headRevision {
+		return "", &RevisionError{Schema: schema, Versions: versions}
+	}
+	if err := verify(ctx, conn, schema); err != nil {
+		return "", err
+	}
+	if err := checkReconciled(ctx, conn, schema, dim); err != nil {
+		return "", err
+	}
+	return Verified, nil
+}
+
+func lock(ctx context.Context, conn *pgx.Conn, schema string) (func(), error) {
+	id := LockID(schema)
+	slog.Debug(fmt.Sprintf("Acquiring migration advisory lock for schema '%s' (id=%d)...", schema, id))
+	start := clock.MonoNow()
+	next := lockReportAfter
+	for {
+		var ok bool
+		if err := conn.QueryRow(ctx, fmt.Sprintf("SELECT pg_try_advisory_lock(%d)", id)).Scan(&ok); err != nil {
+			return nil, err
+		}
+		if ok {
+			break
+		}
+		if waited := clock.Since(start); waited >= next {
+			next = waited + lockReportInterval
+			holder := lockHolder(ctx, conn, id)
+			if holder == "" {
+				holder = "another session (holder not found in pg_locks)"
+			}
+			slog.Warn(fmt.Sprintf("Waiting for migration advisory lock (id=%d, schema=%s) held by %s; waited %.0fs so far, polling every %gs. If the holder is a stale pooled backend, point %s at the direct PostgreSQL endpoint to bypass the pooler.",
+				id, schema, holder, waited.Seconds(), lockPollInterval.Seconds(), envMigrationDatabaseURL))
+		}
+		if err := sleep(ctx, lockPollInterval); err != nil {
+			return nil, err
+		}
+	}
+	return func() {
+		if _, err := conn.Exec(context.WithoutCancel(ctx), fmt.Sprintf("SELECT pg_advisory_unlock(%d)", id)); err != nil {
+			slog.Error(fmt.Sprintf("Failed to release migration advisory lock (id=%d) — the lock may stay on the backend until the connection closes; close pooled connections or recycle the pooler backend manually: %v", id, err))
+			return
+		}
+		slog.Debug("Migration advisory lock released")
+	}, nil
+}
+
+func lockHolder(ctx context.Context, conn *pgx.Conn, id int64) string {
+	var pid int
+	var app, client, query string
+	err := conn.QueryRow(ctx, "SELECT a.pid, coalesce(a.application_name, ''), coalesce(a.client_addr::text, ''), "+
+		"coalesce(a.query, '') "+
+		"FROM pg_locks l "+
+		"LEFT JOIN pg_stat_activity a ON a.pid = l.pid "+
+		"WHERE l.locktype = 'advisory' AND l.classid = 0 AND l.objid = $1 "+
+		"AND l.objsubid = 1 AND l.granted "+
+		"LIMIT 1", id).Scan(&pid, &app, &client, &query)
+	if err != nil {
+		if !errors.Is(err, pgx.ErrNoRows) {
+			slog.Debug(fmt.Sprintf("Could not inspect pg_locks for the migration advisory lock holder: %v", err))
+		}
+		return ""
+	}
+	parts := []string{fmt.Sprintf("pid=%d", pid)}
+	if app != "" {
+		parts = append(parts, "app="+app)
+	}
+	if client != "" {
+		parts = append(parts, "client="+client)
+	}
+	if q := strings.TrimSpace(query); q != "" {
+		if r := []rune(q); len(r) > 120 {
+			q = string(r[:120])
+		}
+		parts = append(parts, "query="+q)
+	}
+	return strings.Join(parts, ", ")
+}
+
+func sleep(ctx context.Context, d time.Duration) error {
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-t.C:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+// revision returns the rows of the schema's alembic_version and whether that table exists.
+func revision(ctx context.Context, conn *pgx.Conn, schema string) ([]string, bool, error) {
+	var reg *string
+	if err := conn.QueryRow(ctx, "SELECT to_regclass($1)::text", fq.Quote(schema)+".alembic_version").Scan(&reg); err != nil {
+		return nil, false, err
+	}
+	if reg == nil {
+		return nil, false, nil
+	}
+	rows, err := conn.Query(ctx, "SELECT version_num FROM "+fq.Quote(schema)+".alembic_version ORDER BY version_num")
+	if err != nil {
+		return nil, true, err
+	}
+	versions, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	return versions, true, err
+}
+
+// bootstrap creates the schema from the embedded DDL in one transaction. A dimension over the
+// HNSW limit is created at the migrations' 384 so the dimension step fails as the reference does.
+func bootstrap(ctx context.Context, conn *pgx.Conn, schema string, o Options) error {
+	slog.Info(fmt.Sprintf("Bootstrapping schema '%s' at revision %s (dimension %d)", schema, headRevision, o.Dim))
+	for _, ext := range []string{"pg_trgm", "btree_gin"} {
+		if err := createExtension(ctx, conn, ext, false); err != nil {
+			return fmt.Errorf("schema %q: extension %s is required: %w", schema, ext, err)
+		}
+	}
+	var fkTaken bool
+	if err := conn.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'invalidated_mu_document_fkey')").Scan(&fkTaken); err != nil {
+		return err
+	}
+	dim := o.Dim
+	if dim > hnswMaxDim {
+		dim = migrationsDim
+	}
+	p := ddl.Params{Schema: fq.Quote(schema), Dim: dim, DocFK: !fkTaken}
+	var sql strings.Builder
+	sql.WriteString("CREATE SCHEMA IF NOT EXISTS " + p.Schema + ";\n")
+	if schema == o.Configured {
+		r, err := ddl.Routines(p)
+		if err != nil {
+			return err
+		}
+		sql.WriteString(r)
+	}
+	objs, err := ddl.Objects(p)
+	if err != nil {
+		return err
+	}
+	sql.WriteString(objs)
+	sql.WriteString("INSERT INTO " + p.Schema + ".alembic_version (version_num) VALUES ('" + headRevision + "');\n")
+	tx, err := conn.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback(context.WithoutCancel(ctx)) }()
+	if _, err := tx.Exec(ctx, sql.String()); err != nil {
+		return fmt.Errorf("schema %q: bootstrap: %w", schema, err)
+	}
+	return tx.Commit(ctx)
+}
