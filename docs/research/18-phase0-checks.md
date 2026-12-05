@@ -1002,3 +1002,26 @@ first pass) was made on RP-3a–f, so the runs used a clone of the reference wit
 The S19 cause (observation-source order, RP-3g) gave no miss in this corpus on RP-3a–f. The final-patch-set check
 needs F01 recorded again on RP-3a–h (P0.19b), then the same script with `--record` on the shared reference
 (`reports/phase0/P0.22.md`).
+
+## P0.27 Phase gate: fixes found by the gate runs
+
+The P0.19b fix-up (f8133ec: patches 07/08, all 31 public scenarios recorded again on RP-3a–h) checked before
+commit: every record run's `session.jsonl` equals its recording; one replay of each on the shared `.venv-ref`
+(01–08) has 0 misses, 0 hallucinated ids, and `hsrun compare` record vs replay identical for 31/31. F01 was
+recorded again on RP-3a–h ($0.033120); its replay is identical to its record run.
+
+| Gate finding | Cause | Fix |
+|---|---|---|
+| G0.8: no record run to compare with | record runs lived only in `runs/` and were overwritten | `recordings/record-runs/<scenario>/` (56 MB, no pgdata) from `scripts/harness/record_runs.py`; F01's under `recordings/private/record-runs` |
+| G0.9: S15b, S21f 1/10 runs without the `scope=verification` row of `llm_requests` | the startup LLM check's trace row waits for a 0.5 s flush that is skipped or fails before the migrations | H-30: `exclude_rows` in `tables.yaml` |
+| G0.10: proof of 04 unstable | with 08 the spreading SQL orders by content, so the old perturbations no longer move the tie | `hsrun --reverse-unordered spreading,obs-sources`; 04 is red without only under it, every run |
+| G0.9 (second run): S21p 1/10 runs miss at `09-retain-zulu` | libfaketime 0.9.13 thread race: `read_config_file` clears the static file name; a thread that checks it then reads no file and parses `+0`, i.e. real time. The query analyzer's `datetime.now()` gave 2026-12-05 06:08 instead of 2026-03-01 09:04, recall lost its temporal arm | the MT library (`PTHREAD_SINGLETHREADED_TIME`), built by `scripts/harness/build-faketime.sh`; S21p 3/96 → 0/96 runs on the same load |
+| Linux G0.1: `TestMissIs403AndNotRetried` flaky | the proxy logs the miss after the 403 is sent | the test waits for the log entry (200 runs, `-cpu 1,2`) |
+| Linux: reference hangs at startup | Ubuntu's libfaketime 0.9.10: `time.sleep` in a thread fails with EINVAL | 0.9.13 from source, sha256-pinned, in the container |
+| Linux G0.1: `TestReplyOrderReverse` control flaky | requests 2 ms apart, answers 300 ms after each, could reach the client in either order | 50 ms between arrivals |
+| Linux G0.8: record (Mac) vs replay (Linux) differ in 24/31 scenarios | pgvector cosine values differ by about 1e-7 between the platforms (`scores.semantic`, `memory_links.weight`); requests, ids and links are equal | open: cross-platform tolerance or Linux record runs (planner) |
+
+Refpatch proofs on the final recordings (red without under at least one perturbation, green with under all):
+01 (S13, S14, S19, S21b, S21g, S21h, L01), 02 (S21g, S21h, L01), 03 (L01, S13, S14, S19), 04 (S12, S21p:
+`unordered-reverse` only), 05 (P05 trace), 06 (S14, S21h), 07 (S21a, L01: the only public recordings with
+multi-source observations), 08 (S21a, L01).
