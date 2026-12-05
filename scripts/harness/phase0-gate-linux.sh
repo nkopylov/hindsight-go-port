@@ -34,7 +34,7 @@ uv_version=$(uv --version | awk '{print $2}')
 rc=0
 docker run --rm --platform linux/arm64 -e GATES="$gates" -e JOBS="$jobs" -e GATE_ARGS="$gate_args" \
 	-e GO_VERSION="$go_version" \
-	-e UV_VERSION="$uv_version" -v "$out/clone:/src:ro" -v "$src/runs/pilot/h2-fixtures:/h2:ro" -v "$out:/out" \
+	-e UV_VERSION="$uv_version" -v "$out/clone:/src:ro" -v "$out:/out" \
 	ubuntu:24.04 bash /src/scripts/harness/gate_linux_container.sh >"$out/docker.log" 2>&1 || rc=$?
 /bin/rm -rf "$out/clone"
 echo "linux gate rc $rc: $out/gate-summary.json"

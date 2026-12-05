@@ -4,7 +4,7 @@
 # as an unprivileged user. Ubuntu's libfaketime 0.9.10 makes time.sleep in a thread fail with EINVAL, which hangs
 # the reference at startup; the MT (thread-safe) library, because with the plain one a thread can read real time
 # (P0.27).
-# Mounts: /src (clean clone, read-only), /h2 (H2 startup fixtures), /out (results).
+# Mounts: /src (clean clone, read-only), /out (results).
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq >/dev/null
@@ -29,7 +29,6 @@ cd ~/work
 git submodule init -q
 git config submodule.reference.url /src/reference
 git -c protocol.file.allow=always submodule update -q reference
-mkdir -p runs/pilot && cp -R /h2 runs/pilot/h2-fixtures
 scripts/harness/setup-ref.sh >/out/setup-ref.log 2>&1
 rc=0
 # shellcheck disable=SC2086

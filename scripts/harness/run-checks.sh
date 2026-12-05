@@ -3,6 +3,7 @@
 # harness/checks/<ID>-*.sh and writes runs/checks/<ID>/result.json ({id, platform, expected, summary, details}).
 # Fails when a script fails, leaves no result, or has no "### <ID>" section in docs/research/18-phase0-checks.md.
 # An unexpected result does not fail the run: it needs its row in 18 (and in docs/deviations.md if accepted).
+# Then exports all results to baselines/python-1.3.0/check-results.json (commit it; G0.12 reads it).
 # Usage: run-checks.sh A|B [ID ...]
 set -uo pipefail
 
@@ -45,6 +46,9 @@ for id in "${ids[@]}"; do
 	[[ $status == FAIL* ]] && fail=1
 	summary+=("$id  $status")
 done
+
+# G0.12 reads the committed copy (gitignored runs/ is not in a clean clone)
+python3 -I scripts/harness/check_baselines.py --export-checks runs/checks || fail=1
 
 echo
 printf '%s\n' "${summary[@]}"

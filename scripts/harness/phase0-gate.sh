@@ -123,7 +123,7 @@ one_pass() {
 	fi
 	if want G0.2; then
 		# The exact profile needs a proxy: replay of the H2 startup fixtures recorded by P0.19a (no upstream).
-		cp -R "$src/runs/pilot/h2-fixtures" "$P/h2-fixtures"
+		cp -R "$clone/testdata/h2-fixtures" "$P/h2-fixtures"
 		"$gate/bin/hsreplay" --listen 127.0.0.1:0 --root "$P/h2-fixtures" --corpus h2 --mode replay \
 			--run-dir "$P/g02-proxy" >"$P/g02-proxy.log" 2>&1 &
 		local ppid=$! url=
@@ -174,7 +174,7 @@ one_pass() {
 			--drop-pgdata --scenario S13,S14 --out "$P/g10-h7" >"$P/g10-h7.log" 2>&1 || true
 		run g10-reasons "$P" go test -count=1 ./internal/harness/dump -run TestReasonsPresent
 	fi
-	want G0.12 && run g12 "$P" scripts/harness/check-baselines.sh --checks-dir "$src/runs/checks" --json "$P/g12.json"
+	want G0.12 && run g12 "$P" scripts/harness/check-baselines.sh --json "$P/g12.json"
 	if [ $private = 1 ]; then
 		log "private F01: replay and repeat x$runs"
 		mkdir -p "$P/private"
