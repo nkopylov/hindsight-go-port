@@ -85,5 +85,13 @@ internal/pyiso.FromISOFormatReplaceZ	engine/retain/orchestrator.py:492	P1.8
 internal/pyiso.ParseQueryTimestamp	api/http.py:5598	P1.8
 internal/pyiso.ValidateRetainTimestamp	api/http.py:1415	P1.8
 internal/pyiso.IsPlaceholderDate	engine/stored_dates.py:16	P1.8
+internal/tokenizer.Default	config.py:1907	P1.9
+internal/tokenizer.Get	engine/token_encoding.py:81	P1.9
+internal/tokenizer.UnknownEncodingError	engine/token_encoding.py:87	P1.9
+internal/tokenizer.Encoding.Count	engine/token_encoding.py:144	P1.9
+internal/tokenizer.Truncation	engine/token_encoding.py:164	P1.9
+internal/tokenizer.Encoding.Truncate	engine/token_encoding.py:171	P1.9
+internal/tokenizer.Encoding.TruncateMany	engine/token_encoding.py:195	P1.9
+internal/tokenizer.EmbeddingEncoding	engine/embeddings.py:1054	P1.9
 internal/pyre.TokenizeQuery	engine/search/retrieval.py:28	P1.7
 internal/pyre.SubNonWord	engine/search/retrieval.py:34	P1.7

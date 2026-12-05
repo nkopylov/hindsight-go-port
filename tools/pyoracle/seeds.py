@@ -242,6 +242,12 @@ def seeds():
     add("tokenizer", "tokenizer.truncate", {"text": "hello 🧠", "max_tokens": -1})
     add("tokenizer", "tokenizer.truncate_many", {"texts": STRINGS, "max_tokens": 3})
     add("tokenizer", "tokenizer.count", {"text": "x", "encoding": "nope"}, "ValueError")
+    # lone surrogates as surrogatepass UTF-8 (DV-12): one U+FFFD each, an adjacent pair joins
+    for h in ("eda0be", "61eda0be7a20646566", "616263eda0beedb080646566", "edb080eda080"):
+        add("tokenizer", "tokenizer.count", {"text_hex": h})
+        for n in (1, 2, 100):
+            add("tokenizer", "tokenizer.truncate", {"text_hex": h, "max_tokens": n})
+    add("tokenizer", "tokenizer.truncate_many", {"texts_hex": ["eda0be", "616263eda0beedb080646566"], "max_tokens": 3})
 
     # render (free-text slots of the builders, 09 §5.2)
     now = {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4, "tz": "utc"}
