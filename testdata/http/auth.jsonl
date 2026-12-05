@@ -254,3 +254,6 @@
 {"id":"auth-eng-wrong-bank-delete","method":"DELETE","path":"/v1/default/banks/auth-eng","headers":{"Authorization":"Bearer wrong"}}
 {"id":"auth-eng-prefix-key-bank-delete","method":"DELETE","path":"/v1/default/banks/auth-eng","headers":{"Authorization":"Bearer hs-test-keyx"}}
 {"id":"auth-eng-right-bank-delete","method":"DELETE","path":"/v1/default/banks/auth-eng","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-none-metrics","method":"GET","path":"/metrics","no_body":true,"note":"G8: unauthenticated; body excluded by DV-11"}
+{"id":"auth-raw-wrong-metrics","method":"GET","path":"/metrics","headers":{"Authorization":"wrong"},"no_body":true}
+{"id":"auth-bearer-metrics","method":"GET","path":"/metrics","headers":{"Authorization":"Bearer hs-test-key"},"no_body":true}

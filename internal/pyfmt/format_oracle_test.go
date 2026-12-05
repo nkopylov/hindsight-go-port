@@ -4,6 +4,7 @@ package pyfmt
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
 	"math/big"
@@ -25,7 +26,7 @@ func genFormatCase(r *rand.Rand, _ int) (string, any, func() (any, error)) {
 	g := &fmtGen{r: r}
 	args, kwargs := g.arguments()
 	tmpl := g.template(args, kwargs)
-	for allocatesHuge(tmpl) {
+	for allocatesHuge(tmpl) || goRefusesHuge(tmpl, args, kwargs) {
 		tmpl = g.template(args, kwargs)
 	}
 	return "pyfmt.format",
@@ -109,6 +110,13 @@ func allocatesHuge(tmpl string) bool {
 		}
 	}
 	return false
+}
+
+// goRefusesHuge catches widths that a nested replacement field builds at format time.
+func goRefusesHuge(tmpl string, args []any, kwargs map[string]any) bool {
+	var pe *Error
+	_, err := Format(tmpl, args, kwargs)
+	return errors.As(err, &pe) && pe.Class == "MemoryError"
 }
 
 var ndDigits = func() []rune {

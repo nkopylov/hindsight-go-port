@@ -3,12 +3,16 @@ package schema
 import (
 	"context"
 	_ "embed"
+	"errors"
 	"fmt"
+	"log/slog"
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema/catalog"
 )
@@ -223,12 +227,36 @@ func sortedDiff(want, got []string) []string {
 	return diff
 }
 
+const (
+	catalogAttempts   = 5
+	catalogRetryDelay = 100 * time.Millisecond
+)
+
+// readCatalog retries XX000: the reference reconciles the embedding indexes after releasing the
+// migration lock, and pg_get_indexdef fails on an index dropped while the read runs.
+func readCatalog(ctx context.Context, read func() (string, error)) (string, error) {
+	for i := 1; ; i++ {
+		fp, err := read()
+		var pgErr *pgconn.PgError
+		if err == nil || i == catalogAttempts || !errors.As(err, &pgErr) || pgErr.Code != "XX000" {
+			return fp, err
+		}
+		slog.Debug(fmt.Sprintf("Catalog changed while reading it, retrying: %v", err))
+		if err := sleep(ctx, catalogRetryDelay); err != nil {
+			return "", err
+		}
+	}
+}
+
 func verify(ctx context.Context, conn *pgx.Conn, schema string) error {
 	e, err := parseExpected(expectedText)
 	if err != nil {
 		return err
 	}
-	fp, _, err := catalog.Fingerprint(ctx, conn, schema)
+	fp, err := readCatalog(ctx, func() (string, error) {
+		fp, _, err := catalog.Fingerprint(ctx, conn, schema)
+		return fp, err
+	})
 	if err != nil {
 		return err
 	}

@@ -1,10 +1,38 @@
 package schema
 
 import (
+	"context"
+	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/jackc/pgx/v5/pgconn"
 )
+
+func TestReadCatalogRetriesCacheLookup(t *testing.T) {
+	xx := fmt.Errorf("index: %w", &pgconn.PgError{Code: "XX000", Message: "cache lookup failed for attribute 1 of relation 100071"})
+	calls := 0
+	fp, err := readCatalog(context.Background(), func() (string, error) {
+		if calls++; calls < 3 {
+			return "", xx
+		}
+		return "fp", nil
+	})
+	if err != nil || fp != "fp" || calls != 3 {
+		t.Errorf("got %q, %v after %d calls, want fp after 3", fp, err, calls)
+	}
+	calls = 0
+	if _, err := readCatalog(context.Background(), func() (string, error) { calls++; return "", xx }); !errors.Is(err, xx) || calls != catalogAttempts {
+		t.Errorf("persistent XX000: err %v after %d calls", err, calls)
+	}
+	calls = 0
+	other := &pgconn.PgError{Code: "42P01"}
+	if _, err := readCatalog(context.Background(), func() (string, error) { calls++; return "", other }); !errors.Is(err, other) || calls != 1 {
+		t.Errorf("other error: err %v after %d calls", err, calls)
+	}
+}
 
 func TestLockID(t *testing.T) {
 	if got := LockID("public"); got != 1466012922 {

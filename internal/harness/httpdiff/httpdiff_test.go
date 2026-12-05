@@ -175,6 +175,33 @@ func TestCorruptedAnswersAreCaught(t *testing.T) {
 	}
 }
 
+func TestNoBodyComparesStatusAndHeadersOnly(t *testing.T) {
+	const ct = "text/plain; version=1.0.0; charset=utf-8"
+	a := map[string]fakeAnswer{"GET /metrics": {200, ct, "# a\n", nil}}
+	for _, c := range []struct {
+		name   string
+		answer fakeAnswer
+		want   string
+	}{
+		{"other body", fakeAnswer{200, ct, "# b\nx 1\n", nil}, ""},
+		{"status", fakeAnswer{401, ct, "# a\n", nil}, "status: A 200, B 401"},
+		{"content type", fakeAnswer{200, "text/plain", "# a\n", nil}, "header content-type"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			sa, sb := fakeServer(t, a), fakeServer(t, map[string]fakeAnswer{"GET /metrics": c.answer})
+			cfg := &Config{A: &Side{Name: "A", BaseURL: sa.URL}, B: &Side{Name: "B", BaseURL: sb.URL},
+				Entries: entries(t, `{"id":"metrics","method":"GET","path":"/metrics","no_body":true}`)}
+			rep, err := Run(context.Background(), cfg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := rep.Text(); (c.want == "") != (rep.Differing == 0) || !strings.Contains(got, c.want) {
+				t.Fatalf("want diff %q, got %d differing:\n%s", c.want, rep.Differing, got)
+			}
+		})
+	}
+}
+
 func TestSaveAndSubstitute(t *testing.T) {
 	answers := func(id string) map[string]fakeAnswer {
 		return map[string]fakeAnswer{

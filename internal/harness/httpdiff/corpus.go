@@ -26,6 +26,8 @@ type Entry struct {
 	Ignore []string `json:"ignore,omitempty"`
 	// Bytes compares the bodies byte for byte (implied for /openapi.json and non-JSON content types).
 	Bytes bool `json:"bytes,omitempty"`
+	// NoBody compares status and headers only, for bodies a deviation leaves uncompared.
+	NoBody bool `json:"no_body,omitempty"`
 	// Save stores, per side, the value at a dotted path of the response for ${name} in later entries.
 	Save map[string]string `json:"save,omitempty"`
 	Note string            `json:"note,omitempty"`

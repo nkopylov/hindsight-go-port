@@ -283,6 +283,9 @@ func (cfg *Config) compare(e *Entry, a, b *answer, rep *Report) []string {
 			diffs = append(diffs, fmt.Sprintf("header %s: A %q, B %q", h, av, bv))
 		}
 	}
+	if e.NoBody {
+		return diffs
+	}
 	p, _, _ := strings.Cut(a.obs.Path, "?")
 	byBytes := e.Bytes || strings.HasSuffix(p, "/openapi.json") || len(a.body) == 0 || len(b.body) == 0 ||
 		!isJSONType(a.header.Get("Content-Type")) || !isJSONType(b.header.Get("Content-Type"))

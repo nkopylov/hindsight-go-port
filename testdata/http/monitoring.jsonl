@@ -12,6 +12,7 @@
 {"id":"mon-version-post","method":"POST","path":"/version","json":{}}
 {"id":"mon-health-delete","method":"DELETE","path":"/health"}
 {"id":"mon-health-live-put","method":"PUT","path":"/health/live"}
+{"id":"mon-metrics","method":"GET","path":"/metrics","no_body":true,"note":"DV-11: status and content type only"}
 {"id":"mon-metrics-post","method":"POST","path":"/metrics"}
 {"id":"mon-version-ignored","method":"GET","path":"/version?foo=1&bar=x&foo=2"}
 {"id":"mon-health-ignored","method":"GET","path":"/health?verbose=true","ignore":["db_acquire_ms","db_pool_*"]}

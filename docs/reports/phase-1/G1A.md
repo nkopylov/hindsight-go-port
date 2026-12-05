@@ -1,8 +1,47 @@
 # G1A: milestone-1A partial gate
 
 `make gate-p1a` is green. First round: three runs, once before the last two Makefile fixes (exit 0) and twice on the
-final Makefile (exit 0 both times, 2 min 48 s each). Fix round (G1.8 401 coverage, below): two more runs on the final
-tree, exit 0 both times (3 min 07 s and 2 min 57 s).
+final Makefile (exit 0 both times, 2 min 48 s each). Fix round 1 (G1.8 401 coverage, below): two more runs on the final
+tree, exit 0 both times (3 min 07 s and 2 min 57 s). Fix round 2 (flaky G1.1 and G1.3, `GET /metrics`): two runs on
+the final tree, exit 0 both times (3 min 01 s and 2 min 54 s).
+
+## Fix round 2: two intermittent failures and `GET /metrics`
+
+A verifier found two failures that occur only on some runs. Each one made a whole `gate-p1a` run red.
+
+- **G1.1 `pyfmt` Format, failed on 3 of 18 random seeds** (owner P1.4; a fix in the test generator only, no change
+  to the package code). `allocatesHuge` looked only at digit runs written in the template. A width that a nested
+  replacement field builds at format time slipped through. Examples: `{0!r:{mission}}` with `mission=1585595707.33`,
+  and `{ключ:^#03{ключ:6%}}`, where the `03` and the formatted value join into one huge width. Go answered
+  `MemoryError` (DV-21(a)), while Python allocated the string and then hit the next field's error. The generator now
+  also rejects a template for which Go's own `Format` returns `MemoryError` (`goRefusesHuge` in
+  `internal/pyfmt/format_oracle_test.go`). That is exactly the DV-21(a) set, because Go raises it only above 2^28.
+  The DV-21 row now names both filters.
+  - Reproduction first: `-oracle.seed=10347685219109435347` failed at case 35149 before the change. It gives
+    0 mismatches after the change.
+  - Then 30 random seeds at 100 000 cases each: 30/30 green, plus the two gate runs (seeds 7718047301810260667 and
+    2442954284995085690).
+- **G1.3 (д) concurrent start, about 1 failure in 30** (owner P1.12 `internal/db/schema`, fixed). Go failed with
+  `cache lookup failed for attribute 1 of relation N (SQLSTATE XX000)` while reading `pg_indexes`. The cause: the
+  reference runs `ensure_embedding_dimension` **after** it releases the migration advisory lock (research 03 §3.1
+  steps 2-4). At 1536 dimensions that step drops `idx_mental_models_embedding` and creates `…_hnsw`. Go, holding
+  the lock by then, verifies the catalog, and `pg_get_indexdef` reads the syscache, so an index dropped mid-query
+  raises XX000. The fix: `verify` now reads the fingerprint through `readCatalog`, which retries on XX000 only, up to
+  5 attempts 100 ms apart. A retried read that lands between the drop and the create is still accepted, because the
+  vector typmod is normalised and the missing mental-models index is an optional line (the reconcile step rebuilds
+  it).
+  - Test first: `TestReadCatalogRetriesCacheLookup` covers success on the third attempt, a persistent XX000 after
+    5 attempts, and no retry on any other SQLSTATE.
+  - Stress: 9 full `schemagate` runs, so 90 concurrent starts: 90/90 ok. The two gate runs added 20/20 more.
+- **`GET /metrics` compared with Python** (minor; G8 says unauthenticated). New corpus option `no_body` in
+  `internal/harness/httpdiff` (`Entry.NoBody`): it compares status and headers but not the body, which DV-11
+  excludes. Test first: `TestNoBodyComparesStatusAndHeadersOnly` (a different body is equal; a different status or
+  content type is caught). New requests:
+  - `monitoring.jsonl`: `mon-metrics`.
+  - `auth.jsonl`: `auth-none-metrics`, `auth-raw-wrong-metrics` and `auth-bearer-metrics`, under
+    `ApiKeyTenantExtension`.
+
+  All 4 give 200 `text/plain; version=1.0.0; charset=utf-8` on both sides.
 
 ## Fix round: G1.8 now checks 401
 
@@ -78,38 +117,37 @@ No task package needed a fix in this round either. Go agreed with Python on all 
 
 No task package needed a fix. Every gate was green on its first run against the existing code.
 
-## Results (fix-round runs 1 and 2, identical; G1.1-G1.7 also identical to the first round)
+## Results (fix-round-2 runs 1 and 2, identical apart from the G1.1 seeds)
 
 | Gate | Command | Result |
 |---|---|---|
-| G1.1 pyfmt/pyjson/pyiso | `make test-oracle ORACLE_PKGS="pyfmt pyjson pyiso"` (`-oracle.n=100000`) | `ok` ×3. 36 targets, each ≥ 100 000 cases (Unicode primitives 1 112 067), 0 mismatches, 28 seeds printed |
+| G1.1 pyfmt/pyjson/pyiso | `make test-oracle ORACLE_PKGS="pyfmt pyjson pyiso"` (`-oracle.n=100000`) | `ok` ×3. 36 targets, each ≥ 100 000 cases (Unicode primitives 1 112 067), 0 mismatches, 28 seeds printed; Format also 30/30 extra random seeds |
 | G1.2 config | `make gate-config` | `internal/config` ok, `internal/configresolver` ok, no skips |
-| G1.3 schema | `make gate-schema` (`schemagate -matrix full`) | `schemagate: 42 checks passed, 0 failed`. (а) 24 cells, (б) 12, (в)(г)(и) 13 tests, (д) 10/10 (5 bootstrapped by Go, 5 by Python), (е), (ж), (з) |
-| G1.6 HTTP | `hsrun pair --profile p1-ref -- httpdiff` over 6 corpora | `630 requests, 0 differing; 422 msg equal 57/57` |
-| G1.5 OpenAPI | `specdiff` on the G1.6 observations | `0 route-table violations; 1260 observations, 854 checked on 22 operations (536 bodies validated, 62 unrouted), 0 violations` |
+| G1.3 schema | `make gate-schema` (`schemagate -matrix full`) | `schemagate: 42 checks passed, 0 failed`. (а) 24 cells, (б) 12, (в)(г)(и) 13 tests, (д) 10/10 (5 bootstrapped by Go, 5 by Python; 90/90 over 9 extra runs), (е), (ж), (з) |
+| G1.6 HTTP | `hsrun pair --profile p1-ref -- httpdiff` over 6 corpora | `631 requests, 0 differing; 422 msg equal 57/57` (incl. `GET /metrics` status + content type) |
+| G1.5 OpenAPI | `specdiff` on the G1.6 observations | `0 route-table violations; 1262 observations, 856 checked on 23 operations (536 bodies validated, 62 unrouted), 0 violations` |
 | G1.5 BASE_PATH `/hs` | `make gate-http-hs` | `httpdiff: 11 requests, 0 differing`; `specdiff … 0 violations` |
 | G1.7 direct | `scripts/gate/sdk-p1.sh --direct` | `direct list green on Python and Go, 3 consecutive runs` (Go 4, Python 1, TS 2 + 41 skipped, both sides) |
-| G1.8 auth | `make gate-auth` | admission, apikey and handlers `TestAuthOrder` `ok` (uncached); `httpdiff: 256 requests, 0 differing; 422 msg equal 68/68`, 57 of them 401 per side, no `WWW-Authenticate` |
+| G1.8 auth | `make gate-auth` | admission, apikey and handlers `TestAuthOrder` `ok` (uncached); `httpdiff: 259 requests, 0 differing; 422 msg equal 68/68`, 57 of them 401 per side, no `WWW-Authenticate`; `GET /metrics` 200 without key, wrong key and right key |
 
 The 62 unrouted observations in G1.5 are the hidden routes (`/openapi.json`, `/docs*`, `/redoc`, `/v1/version`), the
 404 probes and the flag-off knowledge-bank paths, which are not in the schema. G1.5 compares their bytes through
 `httpdiff`.
 
-Tail of fix-round run 2:
+Tail of fix-round-2 run 2:
 
 ```
 schemagate: 42 checks passed, 0 failed
-httpdiff: 630 requests, 0 differing; 422 msg equal 57/57
-specdiff: 0 route-table violations; 1260 observations, 854 checked on 22 operations (536 bodies validated, 62 unrouted), 0 violations
+httpdiff: 631 requests, 0 differing; 422 msg equal 57/57
+specdiff: 0 route-table violations; 1262 observations, 856 checked on 23 operations (536 bodies validated, 62 unrouted), 0 violations
 httpdiff: 11 requests, 0 differing
 specdiff: 0 route-table violations; 22 observations, 6 checked on 3 operations (6 bodies validated, 16 unrouted), 0 violations
 sdk-p1: direct list green on Python and Go, 3 consecutive runs
-ok  	github.com/nkopylov/hindsight-go-port/internal/httpapi/admission	0.358s
-ok  	github.com/nkopylov/hindsight-go-port/internal/auth/apikey	0.493s
-ok  	github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers	0.322s
-httpdiff: 256 requests, 0 differing; 422 msg equal 68/68
-make gate-p1a HTTP_OUT=runs/g1a-scratch/run2  190.34s user 68.03s system 145% cpu 2:57.48 total
-exit=0
+ok  	github.com/nkopylov/hindsight-go-port/internal/httpapi/admission	0.276s
+ok  	github.com/nkopylov/hindsight-go-port/internal/auth/apikey	0.272s
+ok  	github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers	0.198s
+httpdiff: 259 requests, 0 differing; 422 msg equal 68/68
+run2 exit=0 174s
 ```
 
 ## Deviations
@@ -127,7 +165,8 @@ exit=0
   | Schema (G1.3) | DV-01, DV-02, DV-07, DV-09, DV-17, DV-27 |
   | Domain tasks P1.20–P1.23 | DV-10/11/32/33 (P1.20), DV-34 (P1.21), DV-35/36 (P1.22), DV-37/38/39 (P1.23) |
 
-- No mismatch was accepted without a row.
+- No mismatch was accepted without a row. Fix round 2 added no deviation: the `pyfmt` filter stays inside DV-21(a),
+  and the catalog retry is Go-only verification with no Python counterpart.
 
 ## LOC
 
@@ -137,6 +176,8 @@ exit=0
 - Makefile: +14/−6.
 - deviations: +2 rows (H1-04, H1-05).
 - Fix round: `auth.jsonl` +121 lines, `httpdiff` `run.go` +2/−1 and test +4, Makefile +1.
+- Fix round 2: `schema/verify.go` +29/−1 and test +28; `pyfmt` oracle generator +9/−1; `httpdiff` +5 and test +27;
+  corpora +4 lines; DV-21 row text.
 
 ## Open items for 1B
 
