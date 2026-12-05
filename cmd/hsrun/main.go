@@ -1,6 +1,6 @@
 // Command hsrun drives the harness: Postgres and the server under test on the harness clock
 // (research note 14 §7, §11, §12): doctor and check-clock (P0.3), invariants (P0.9), scenario runs
-// run/repeat/compare (P0.8).
+// run/repeat/compare (P0.8), Python-vs-Go pairs (P1.19).
 package main
 
 import (
@@ -41,6 +41,8 @@ func main() {
 		err = serveCmd(os.Args[2:])
 	case "pg-dump":
 		err = pgDumpCmd(os.Args[2:])
+	case "pair":
+		err = pairCmd(os.Args[2:])
 	default:
 		usage()
 	}
@@ -51,7 +53,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: hsrun doctor | check-clock | invariants | run | repeat | compare | lint-corpus | capture | serve | pg-dump [flags]")
+	fmt.Fprintln(os.Stderr, "usage: hsrun doctor | check-clock | invariants | run | repeat | compare | lint-corpus | capture | serve | pg-dump | pair [flags]")
 	os.Exit(2)
 }
 

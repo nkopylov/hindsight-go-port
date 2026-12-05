@@ -47,8 +47,12 @@ gate-schema:
 schema-snapshot:
 	go run ./tools/schemasnap
 
+comma := ,
+space := $(subst ,, )
+
+# one httpdiff run over every corpus: gate-spec reads its observations
 gate-http:
-	$(HSPAIR) sh -c 'for c in $(HTTP_CORPUS); do go run ./tools/httpdiff -corpus "$$c" -out $(HTTP_OUT) || exit 1; done'
+	$(HSPAIR) go run ./tools/httpdiff -corpus '$(subst $(space),$(comma),$(strip $(HTTP_CORPUS)))' -out $(HTTP_OUT)
 
 gate-spec:
 	go run ./tools/specdiff -spec testdata/openapi/served.json -routes docs/routes.tsv -observed $(HTTP_OUT)/
