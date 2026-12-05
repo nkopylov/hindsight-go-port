@@ -202,6 +202,8 @@ func arrive(t *testing.T, h *harness, bodies ...[]byte) []string {
 			mu.Unlock()
 		})
 		waitFor(t, func() bool { return h.p.Idle().InFlight == i+1 })
+		// answers released a few ms apart could reach got in either order on a loaded 2-CPU host
+		time.Sleep(50 * time.Millisecond)
 	}
 	wg.Wait()
 	return got
