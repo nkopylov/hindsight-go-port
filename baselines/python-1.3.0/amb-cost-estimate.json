@@ -2743,5 +2743,180 @@
         }
       ]
     }
+  },
+  "corrected": {
+    "source": "P0.26 reduced run: measured/estimated = retain 0.45-0.55, answer+judge 2.26-2.32",
+    "retain_factor": 0.5,
+    "qa_factor": 2.3,
+    "plan_default_total_usd": 15.2543,
+    "to_run_usd": 11.0066,
+    "ledger_usd": 6.08811,
+    "cap_usd": 14.0,
+    "available_usd": 7.91189,
+    "fits": false,
+    "splits": {
+      "locomo-locomo10": {
+        "plan_default_usd": 13.5091,
+        "to_run_usd": 10.1363,
+        "units": [
+          {
+            "unit": "conv-26",
+            "usd": 1.327473,
+            "done": true
+          },
+          {
+            "unit": "conv-30",
+            "usd": 0.709352,
+            "done": true
+          },
+          {
+            "unit": "conv-41",
+            "usd": 1.335959,
+            "done": true
+          },
+          {
+            "unit": "conv-42",
+            "usd": 1.744413,
+            "done": false
+          },
+          {
+            "unit": "conv-43",
+            "usd": 1.562353,
+            "done": false
+          },
+          {
+            "unit": "conv-44",
+            "usd": 1.091986,
+            "done": false
+          },
+          {
+            "unit": "conv-47",
+            "usd": 1.316932,
+            "done": false
+          },
+          {
+            "unit": "conv-48",
+            "usd": 1.670076,
+            "done": false
+          },
+          {
+            "unit": "conv-49",
+            "usd": 1.364741,
+            "done": false
+          },
+          {
+            "unit": "conv-50",
+            "usd": 1.385773,
+            "done": false
+          }
+        ]
+      },
+      "longmemeval-s-single-session-user": {
+        "plan_default_usd": 1.7452,
+        "to_run_usd": 0.8703,
+        "units": [
+          {
+            "unit": "e47becba",
+            "usd": 0.087198,
+            "done": true
+          },
+          {
+            "unit": "118b2229",
+            "usd": 0.085536,
+            "done": true
+          },
+          {
+            "unit": "51a45a95",
+            "usd": 0.088575,
+            "done": true
+          },
+          {
+            "unit": "58bf7951",
+            "usd": 0.087695,
+            "done": true
+          },
+          {
+            "unit": "1e043500",
+            "usd": 0.088303,
+            "done": true
+          },
+          {
+            "unit": "c5e8278d",
+            "usd": 0.087658,
+            "done": true
+          },
+          {
+            "unit": "6ade9755",
+            "usd": 0.087182,
+            "done": true
+          },
+          {
+            "unit": "6f9b354f",
+            "usd": 0.089234,
+            "done": true
+          },
+          {
+            "unit": "58ef2f1c",
+            "usd": 0.08663,
+            "done": true
+          },
+          {
+            "unit": "f8c5f88b",
+            "usd": 0.086942,
+            "done": true
+          },
+          {
+            "unit": "5d3d2817",
+            "usd": 0.089044,
+            "done": false
+          },
+          {
+            "unit": "7527f7e2",
+            "usd": 0.08852,
+            "done": false
+          },
+          {
+            "unit": "c960da58",
+            "usd": 0.088188,
+            "done": false
+          },
+          {
+            "unit": "3b6f954b",
+            "usd": 0.085655,
+            "done": false
+          },
+          {
+            "unit": "726462e0",
+            "usd": 0.086861,
+            "done": false
+          },
+          {
+            "unit": "94f70d80",
+            "usd": 0.088552,
+            "done": false
+          },
+          {
+            "unit": "66f24dbb",
+            "usd": 0.086377,
+            "done": false
+          },
+          {
+            "unit": "ad7109d1",
+            "usd": 0.085558,
+            "done": false
+          },
+          {
+            "unit": "af8d2e46",
+            "usd": 0.08515,
+            "done": false
+          },
+          {
+            "unit": "dccbc061",
+            "usd": 0.086386,
+            "done": false
+          }
+        ]
+      }
+    }
   }
 }

@@ -5,6 +5,9 @@
 #     scripts/harness/amb-run.sh --dataset locomo --split locomo10 --session conv-26 --out runs/p026/locomo/conv-26 \
 #       -- --unit conv-26
 #
+# --prior FILE (relative to the repo root) seeds AMB's result file, so `-- ... --skip-ingested` keeps its units.
+# --budget-usd defaults to $HSRUN_BUDGET_USD, else 10.
+#
 # - Server: `hsrun serve --profile prod --mode record`, fixtures in recordings/private/amb/amb-<dataset>/<session>
 #   (private only because of size), ledger label hsrun/serve/amb-<dataset>/<session>.
 # - AMB's answer and judge model: AMB's `openai` LLM pointed at a second hsreplay (record, same ledger, label
@@ -22,8 +25,8 @@ dataset= split= session= out=
 amb_ref=${AMB_REF_SHA:-8e44b88173ed4d88868a11f1ae3567b9b9c7747e}
 checkout=$root/runs/p026/amb
 qa_model=${AMB_QA_MODEL:-google/gemini-2.5-flash-lite}
-budget=10
-stop_usd=
+budget=${HSRUN_BUDGET_USD:-10}
+stop_usd= prior=
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--dataset) dataset=$2; shift 2 ;;
@@ -32,6 +35,7 @@ while [ $# -gt 0 ]; do
 	--out) out=$2; shift 2 ;;
 	--budget-usd) budget=$2; shift 2 ;;
 	--stop-usd) stop_usd=$2; shift 2 ;;
+	--prior) prior=$2; shift 2 ;;
 	--) shift; break ;;
 	*) echo "amb-run.sh: unknown argument $1" >&2; exit 2 ;;
 	esac
@@ -57,6 +61,10 @@ recs=$root/recordings/private/amb
 
 rm -rf "$out/qa" "$out/amb"
 mkdir -p "$out/qa" "$out/amb"
+if [ -n "$prior" ]; then
+	mkdir -p "$out/amb/$dataset/$session/rag"
+	cp "$prior" "$out/amb/$dataset/$session/rag/$split.json"
+fi
 runs/bin/hsreplay --listen 127.0.0.1:0 --root "$recs" --corpus "amb-qa-$dataset" --mode record \
 	--run-dir "$out/qa" --budget-usd "$budget" --budget-run "hsreplay/amb-qa/$dataset/$session" \
 	>"$out/qa/hsreplay.log" 2>&1 &

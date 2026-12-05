@@ -69,23 +69,29 @@ def main() -> int:
     ledger = json.loads(Path(LEDGER).read_text()).get("runs", {}) if Path(LEDGER).exists() else {}
 
     questions, runs, units_seen = [], [], []
-    manifest = {}
+    manifest, seen = {}, set()
     for run in a.runs:
         session = run.name
         res = json.loads((run / "amb" / a.dataset / session / "rag" / f"{a.split}.json").read_text())
+        # a run resumed with --skip-ingested also holds the earlier run's results: count each question once
+        results = [r for r in res["results"] if r["query_id"] not in seen]
+        seen.update(r["query_id"] for r in results)
+        correct = sum(1 for r in results if r.get("correct"))
         srv = json.loads((run / "server" / "run.json").read_text())
         for k in ("answer_llm", "judge_llm", "memory_provider", "mode"):
             manifest.setdefault(k, res.get(k))
         led = {lbl: ledger.get(lbl, {}).get("usd", 0.0) for lbl in
                (f"hsrun/serve/amb-{a.dataset}/{session}", f"hsreplay/amb-qa/{a.dataset}/{session}")}
         answered = defaultdict(int)
-        for r in res["results"]:
+        for r in results:
             answered[str(r.get("meta", {}).get("sample_id") or r["query_id"])] += 1
         units = sorted(answered)
         units_seen += units
         runs.append({
-            "session": session, "queries": res["total_queries"], "correct": res["correct"],
-            "accuracy": res["accuracy"], "ingested_docs": res.get("ingested_docs"),
+            "session": session, "units": units, "queries": len(results), "correct": correct,
+            "accuracy": correct / len(results),
+            **({"reused_questions": len(res["results"]) - len(results)} if len(results) < len(res["results"]) else {}),
+            "ingested_docs": res.get("ingested_docs"),
             "ingestion_time_ms": res.get("ingestion_time_ms"), "avg_context_tokens_cl100k": res.get("avg_context_tokens"),
             "server_exit": srv.get("exit_code"), "server_seconds": round(srv.get("seconds", 0), 1),
             "server_misses": srv.get("misses_by_session"), "server_chat_requests": srv.get("chat_requests"),
@@ -93,7 +99,7 @@ def main() -> int:
             "ledger_usd": {k: round(v, 6) for k, v in led.items()},
             "estimate_usd": round(sum(unit_estimate(est_units[u], answered[u]) for u in units if u in est_units), 6),
         })
-        for r in res["results"]:
+        for r in results:
             m = r.get("meta") or {}
             questions.append({"id": r["query_id"], "unit": str(m.get("sample_id") or r["query_id"]),
                               "category": m.get("category") or m.get("question_type"),
