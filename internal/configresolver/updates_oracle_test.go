@@ -221,6 +221,97 @@ func compareResolved(t *testing.T, ctx context.Context, o *oracle.Pool, r *Resol
 	return diffs
 }
 
+// TestOracleBatch runs get_bank_configs over several rows at once, so a row that fails to parse
+// ends the bulk load with the rows read before it kept.
+func TestOracleBatch(t *testing.T) {
+	o := seededPool(t)
+	ctx := context.Background()
+	db := openDB(t)
+	envList := envs(t)
+	cfg, err := config.Load(envList[1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := New(cfg, db, fq.Names{Configured: testSchema})
+	env := map[string]string{}
+	for _, kv := range envList[1] {
+		k, v, _ := strings.Cut(kv, "=")
+		env[k] = v
+	}
+	rnd := oracletest.Rand(t)
+	bad, partial := 0, 0
+	for i := range 200 {
+		var ids []string
+		for j := range 1 + rnd.IntN(6) {
+			id := fmt.Sprintf("batch-%d-%d", i, j)
+			ids = append(ids, id)
+			if rnd.IntN(6) != 0 {
+				insertBank(t, db, id, storedPool[rnd.IntN(len(storedPool))])
+			}
+		}
+		rows := bulkRows(t, db, ids)
+		for _, row := range rows {
+			if row[1] != nil && !strings.HasPrefix(*row[1].(*string), "{") {
+				partial++
+				break
+			}
+		}
+		var py map[string][][]string
+		if err := o.CallInto(ctx, "config.batch", map[string]any{"env": env, "bank_ids": ids, "rows": rows}, &py); err != nil {
+			t.Fatalf("case %d: %v", i, err)
+		}
+		got, err := r.BankConfigs(ctx, ids)
+		if err != nil {
+			t.Fatalf("case %d: %v", i, err)
+		}
+		for _, id := range ids {
+			if d := compareItems(id, py[id], got[id]); d != "" {
+				bad++
+				if bad <= 10 {
+					rj, _ := json.Marshal(rows)
+					t.Errorf("case %d rows %s: %s", i, rj, d)
+				}
+			}
+		}
+	}
+	t.Logf("batch: 200 cases (%d with a non-object row), %d differences", partial, bad)
+}
+
+// bulkRows is what the bulk query returns for ids, in its order: [bank_id, config text or nil].
+func bulkRows(t *testing.T, db *pool.Pool, ids []string) [][]any {
+	t.Helper()
+	c, err := db.Acquire(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Release()
+	rs, err := c.Query(context.Background(), `
+                    SELECT bank_id, config FROM `+fq.Quote(testSchema)+`.banks WHERE bank_id = ANY($1)
+                    `, ids)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rs.Close()
+	out := [][]any{}
+	for rs.Next() {
+		var id string
+		var raw []byte
+		if err := rs.Scan(&id, &raw); err != nil {
+			t.Fatal(err)
+		}
+		row := []any{id, nil}
+		if raw != nil {
+			s := string(raw)
+			row[1] = &s
+		}
+		out = append(out, row)
+	}
+	if err := rs.Err(); err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+
 func dumped(v any) []string { return []string{pyval.TypeName(v), pyval.Dumps(v, false)} }
 
 func compareItems(what string, py [][]string, m *pyjson.OrderedMap) string {
@@ -408,6 +499,7 @@ var storedPool = []string{
 	`{"retain_strategies": {"wide": {"retain_chunk_size": 1500}}}`, `{"recall_budget_adaptive_low": 1, "disposition_empathy": 4.0}`,
 	`{"entity_labels": {"attributes": []}, "mcp_enabled_tools": "recall", "reflect_mission": ["a", "b"]}`,
 	`{"retain_chunk_size": 1100}`,
+	`[1]`, `[]`, `null`, `"x"`, `0`,
 }
 
 var defaultTemplates = []string{`{"retain_chunk_size": 1500}`, `{"recall_budget_max": 5}`, `{"retain_mission": "tmpl", "recall_budget_min": null}`, `{}`}

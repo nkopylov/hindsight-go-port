@@ -90,13 +90,15 @@ def _config_for(env):
 
 
 class _Conn:
-    def __init__(self, bank_id, stored):
-        self.bank_id, self.stored, self.executed = bank_id, stored, None
+    def __init__(self, bank_id, stored, rows=None):
+        self.bank_id, self.stored, self.executed, self.rows = bank_id, stored, None, rows
 
     async def fetchrow(self, sql, *args):
         return None if self.stored is None else {"config": self.stored}
 
     async def fetch(self, sql, *args):
+        if self.rows is not None:
+            return [{"bank_id": b, "config": c} for b, c in self.rows]
         return [] if self.stored is None else [{"bank_id": self.bank_id, "config": self.stored}]
 
     async def execute(self, sql, *args):
@@ -116,10 +118,13 @@ class _Backend:
         yield self.conn
 
 
-def _resolver(env, bank_id, stored):
-    """A ConfigResolver over env whose banks table holds one row (bank_id, stored JSON text)."""
+def _resolver(env, bank_id, stored, rows=None):
+    """A ConfigResolver over env whose banks table holds one row (bank_id, stored JSON text).
+
+    rows, when given, is what the bulk query returns: [bank_id, stored JSON text or None] in order.
+    """
     cfg_mod = _hs("config")
-    conn = _Conn(bank_id, stored)
+    conn = _Conn(bank_id, stored, rows)
     saved = cfg_mod._config_cache
     cfg_mod._config_cache = _config_for(env)
     try:
@@ -224,6 +229,23 @@ def _resolve(a):
     return asyncio.run(run())
 
 
+@fn("config.batch")
+def _batch(a):
+    """get_bank_configs(bank_ids) over the bulk query's rows, in the order the query returned them."""
+    if sys.flags.hash_randomization:
+        return _seeded("config.batch", a)
+    env = _arg(a, "env", dict)
+    bank_ids = _arg(a, "bank_ids", list)
+    rows = _arg(a, "rows", list)
+
+    async def run():
+        r, _ = _resolver(env, "", None, [tuple(row) for row in rows])
+        batch = await r.get_bank_configs(bank_ids)
+        return {b: [[k, *_dumped(v)] for k, v in batch[b].items()] for b in bank_ids}
+
+    return asyncio.run(run())
+
+
 @fn("config.cron_valid")
 def _cron_valid(a):
     from croniter import croniter
@@ -257,6 +279,7 @@ def seeds():
         ("config.parse_policy", {"raw": '{"rules": [{"on": "x", "action": "nope"}]}'}, "ValueError"),
         ("config.parse_policy", {"raw": '{"enabled": true, "rules": [{"on": "sensitive_data", "action": "redact"}]}'}, "ok"),
         ("config.resolve", {"env": {}, "bank_id": "b", "stored": '{"retain_chunk_size": 900}'}, "ok"),
+        ("config.batch", {"env": {}, "bank_ids": ["a", "b"], "rows": [["a", '{"retain_mission": "m"}'], ["b", "[1]"]]}, "ok"),
         ("config.cron_valid", {"expr": "0 3 * * mon-fri"}, "ok"),
         ("config.zone_valid", {"key": "../etc/passwd"}, "ok"),
         (

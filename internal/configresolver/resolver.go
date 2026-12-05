@@ -189,27 +189,21 @@ func (r *Resolver) loadOverridesMany(ctx context.Context, bankIDs []string) (map
 		return rows.Err()
 	}()
 	if err != nil {
-		var exc *pyval.Exception
-		if errors.As(err, &exc) {
-			return nil, err
-		}
 		slog.ErrorContext(ctx, "Failed to bulk-load bank configs: "+err.Error())
 	}
 	return out, nil
 }
 
-// activeOverrides parses a stored banks.config value (JSON text, nil for none).
+// activeOverrides parses a stored banks.config value (JSON text, nil for none). Only a JSON
+// object is a config; any other stored value, falsy ones included, is an AttributeError.
 func (r *Resolver) activeOverrides(bankID string, raw []byte) (*pyjson.OrderedMap, error) {
 	out := pyjson.NewOrderedMap()
-	if raw == nil {
+	if len(raw) == 0 {
 		return out, nil
 	}
 	v, err := pyjson.Loads(raw)
 	if err != nil {
 		return nil, err
-	}
-	if !pyval.Truthy(v) {
-		return out, nil
 	}
 	m, ok := v.(*pyjson.OrderedMap)
 	if !ok {
