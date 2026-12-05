@@ -95,3 +95,16 @@ internal/tokenizer.Encoding.TruncateMany	engine/token_encoding.py:195	P1.9
 internal/tokenizer.EmbeddingEncoding	engine/embeddings.py:1054	P1.9
 internal/pyre.TokenizeQuery	engine/search/retrieval.py:28	P1.7
 internal/pyre.SubNonWord	engine/search/retrieval.py:34	P1.7
+internal/embeddings/dimension.modelDimensions	engine/embeddings.py:1001	P1.35
+internal/embeddings/dimension.KnownDimension	engine/embeddings.py:1001	P1.35
+internal/embeddings/dimension.Backend.ProviderName	engine/embeddings.py:1062	P1.35
+internal/embeddings/dimension.Backend.Dimension	engine/embeddings.py:1079	P1.35
+internal/embeddings/dimension.splitBaseURL	engine/embeddings.py:1105	P1.35
+internal/embeddings/dimension.Backend.ProbeBody	engine/embeddings.py:1124	P1.35
+internal/embeddings/dimension.FromConfig	engine/embeddings.py:2596	P1.35
+internal/embeddings/dimension.RetryPolicy	engine/remote_retry.py:61	P1.35
+internal/embeddings/dimension.isTransient	engine/remote_retry.py:137	P1.35
+internal/embeddings/dimension.callWithRetry	engine/remote_retry.py:252	P1.35
+internal/embeddings/dimension.Setting	engine/embeddings.py:2539	P1.35
+internal/embeddings/dimension.ModelID	engine/embeddings.py:2560	P1.35
+internal/embeddings/dimension.userAgent	engine/providers/openai_compatible_headers.py:5	P1.35
