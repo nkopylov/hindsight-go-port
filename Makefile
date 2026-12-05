@@ -35,7 +35,7 @@ gate-p1-mac:
 gate-p1a:
 	$(MAKE) test-oracle ORACLE_PKGS="pyfmt pyjson pyiso"
 	$(MAKE) gate-config gate-schema
-	$(MAKE) gate-http gate-spec HTTP_CORPUS="$(foreach c,monitoring banks config aliases operations flagoff hermes openapi,testdata/http/$(c).jsonl)"
+	$(MAKE) gate-http gate-spec HTTP_CORPUS="$(foreach c,monitoring banks banks2 operations flagoff hermes openapi,testdata/http/$(c).jsonl)"
 	$(MAKE) gate-sdk SDK_FLAGS=--direct
 	$(MAKE) gate-auth
 

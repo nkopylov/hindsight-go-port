@@ -1,0 +1,157 @@
+{"id": "fo-create-bank", "method": "PUT", "path": "/v1/default/banks/fo-bank", "json": {}}
+{"id": "fo-fo-bank-doc-export", "method": "POST", "path": "/v1/default/banks/fo-bank/document-transfer/export"}
+{"id": "fo-fo-bank-doc-export-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-bank/document-transfer/export", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-bank-doc-export-q", "method": "POST", "path": "/v1/default/banks/fo-bank/document-transfer/export?document_id=d1&include_observations=true"}
+{"id": "fo-fo-bank-doc-export-q-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-bank/document-transfer/export?document_id=d1&include_observations=true", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-bank-doc-export-422", "method": "POST", "path": "/v1/default/banks/fo-bank/document-transfer/export?include_observations=maybe"}
+{"id": "fo-fo-bank-doc-export-422-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-bank/document-transfer/export?include_observations=maybe", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-bank-doc-import", "method": "POST", "path": "/v1/default/banks/fo-bank/document-transfer", "headers": {"Content-Type": "multipart/form-data; boundary=hsboundary"}, "body": "--hsboundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.zip\"\r\nContent-Type: application/zip\r\n\r\nPK-not-really\r\n--hsboundary--\r\n"}
+{"id": "fo-fo-bank-doc-import-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-bank/document-transfer", "headers": {"Content-Type": "multipart/form-data; boundary=hsboundary", "Authorization": "Bearer wrong-key"}, "body": "--hsboundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.zip\"\r\nContent-Type: application/zip\r\n\r\nPK-not-really\r\n--hsboundary--\r\n"}
+{"id": "fo-fo-bank-doc-import-q", "method": "POST", "path": "/v1/default/banks/fo-bank/document-transfer?on_conflict=bogus", "headers": {"Content-Type": "multipart/form-data; boundary=hsboundary"}, "body": "--hsboundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.zip\"\r\nContent-Type: application/zip\r\n\r\nPK-not-really\r\n--hsboundary--\r\n"}
+{"id": "fo-fo-bank-doc-import-q-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-bank/document-transfer?on_conflict=bogus", "headers": {"Content-Type": "multipart/form-data; boundary=hsboundary", "Authorization": "Bearer wrong-key"}, "body": "--hsboundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.zip\"\r\nContent-Type: application/zip\r\n\r\nPK-not-really\r\n--hsboundary--\r\n"}
+{"id": "fo-fo-bank-doc-import-422", "method": "POST", "path": "/v1/default/banks/fo-bank/document-transfer"}
+{"id": "fo-fo-bank-doc-import-422-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-bank/document-transfer", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-bank-transfer-export", "method": "POST", "path": "/v1/default/banks/fo-bank/transfer/export"}
+{"id": "fo-fo-bank-transfer-export-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-bank/transfer/export", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-bank-transfer-export-none", "method": "POST", "path": "/v1/default/banks/fo-bank/transfer/export?include_data=false&include_bank_config=false"}
+{"id": "fo-fo-bank-transfer-export-none-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-bank/transfer/export?include_data=false&include_bank_config=false", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-bank-transfer-export-422", "method": "POST", "path": "/v1/default/banks/fo-bank/transfer/export?include_history=x"}
+{"id": "fo-fo-bank-transfer-export-422-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-bank/transfer/export?include_history=x", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-bank-transfer-import", "method": "POST", "path": "/v1/default/banks/fo-bank/transfer/import?mode=merge", "headers": {"Content-Type": "multipart/form-data; boundary=hsboundary"}, "body": "--hsboundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.zip\"\r\nContent-Type: application/zip\r\n\r\nPK-not-really\r\n--hsboundary--\r\n"}
+{"id": "fo-fo-bank-transfer-import-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-bank/transfer/import?mode=merge", "headers": {"Content-Type": "multipart/form-data; boundary=hsboundary", "Authorization": "Bearer wrong-key"}, "body": "--hsboundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.zip\"\r\nContent-Type: application/zip\r\n\r\nPK-not-really\r\n--hsboundary--\r\n"}
+{"id": "fo-fo-bank-transfer-import-bad-mode", "method": "POST", "path": "/v1/default/banks/fo-bank/transfer/import?mode=bogus", "headers": {"Content-Type": "multipart/form-data; boundary=hsboundary"}, "body": "--hsboundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.zip\"\r\nContent-Type: application/zip\r\n\r\nPK-not-really\r\n--hsboundary--\r\n"}
+{"id": "fo-fo-bank-transfer-import-bad-mode-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-bank/transfer/import?mode=bogus", "headers": {"Content-Type": "multipart/form-data; boundary=hsboundary", "Authorization": "Bearer wrong-key"}, "body": "--hsboundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.zip\"\r\nContent-Type: application/zip\r\n\r\nPK-not-really\r\n--hsboundary--\r\n"}
+{"id": "fo-fo-bank-transfer-import-422", "method": "POST", "path": "/v1/default/banks/fo-bank/transfer/import"}
+{"id": "fo-fo-bank-transfer-import-422-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-bank/transfer/import", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-bank-clone", "method": "POST", "path": "/v1/default/banks/fo-bank/clone?target_bank_id=fo-clone"}
+{"id": "fo-fo-bank-clone-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-bank/clone?target_bank_id=fo-clone", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-bank-clone-none", "method": "POST", "path": "/v1/default/banks/fo-bank/clone?target_bank_id=fo-clone&include_data=false&include_bank_config=false"}
+{"id": "fo-fo-bank-clone-none-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-bank/clone?target_bank_id=fo-clone&include_data=false&include_bank_config=false", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-bank-clone-422", "method": "POST", "path": "/v1/default/banks/fo-bank/clone"}
+{"id": "fo-fo-bank-clone-422-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-bank/clone", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-bank-files-retain", "method": "POST", "path": "/v1/default/banks/fo-bank/files/retain", "headers": {"Content-Type": "multipart/form-data; boundary=hsboundary"}, "body": "--hsboundary\r\nContent-Disposition: form-data; name=\"files\"; filename=\"a.txt\"\r\nContent-Type: text/plain\r\n\r\nhello\r\n--hsboundary\r\nContent-Disposition: form-data; name=\"request\"\r\n\r\n{}\r\n--hsboundary--\r\n"}
+{"id": "fo-fo-bank-files-retain-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-bank/files/retain", "headers": {"Content-Type": "multipart/form-data; boundary=hsboundary", "Authorization": "Bearer wrong-key"}, "body": "--hsboundary\r\nContent-Disposition: form-data; name=\"files\"; filename=\"a.txt\"\r\nContent-Type: text/plain\r\n\r\nhello\r\n--hsboundary\r\nContent-Disposition: form-data; name=\"request\"\r\n\r\n{}\r\n--hsboundary--\r\n"}
+{"id": "fo-fo-bank-files-retain-422", "method": "POST", "path": "/v1/default/banks/fo-bank/files/retain"}
+{"id": "fo-fo-bank-files-retain-422-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-bank/files/retain", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-bank-files-retain-json", "method": "POST", "path": "/v1/default/banks/fo-bank/files/retain", "json": {"request": "{}"}}
+{"id": "fo-fo-bank-files-retain-json-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-bank/files/retain", "headers": {"Authorization": "Bearer wrong-key"}, "json": {"request": "{}"}}
+{"id": "fo-fo-bank-attachment", "method": "GET", "path": "/v1/default/banks/fo-bank/attachments/abc123"}
+{"id": "fo-fo-bank-attachment-wrongkey", "method": "GET", "path": "/v1/default/banks/fo-bank/attachments/abc123", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-bank-attachment-ignored", "method": "GET", "path": "/v1/default/banks/fo-bank/attachments/abc123?size=1"}
+{"id": "fo-fo-bank-attachment-ignored-wrongkey", "method": "GET", "path": "/v1/default/banks/fo-bank/attachments/abc123?size=1", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-bank-health-llm", "method": "POST", "path": "/v1/default/banks/fo-bank/health/llm"}
+{"id": "fo-fo-bank-health-llm-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-bank/health/llm", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-bank-health-llm-ignored", "method": "POST", "path": "/v1/default/banks/fo-bank/health/llm?x=1"}
+{"id": "fo-fo-bank-health-llm-ignored-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-bank/health/llm?x=1", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-missing-doc-export", "method": "POST", "path": "/v1/default/banks/fo-missing/document-transfer/export"}
+{"id": "fo-fo-missing-doc-export-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-missing/document-transfer/export", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-missing-doc-export-q", "method": "POST", "path": "/v1/default/banks/fo-missing/document-transfer/export?document_id=d1&include_observations=true"}
+{"id": "fo-fo-missing-doc-export-q-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-missing/document-transfer/export?document_id=d1&include_observations=true", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-missing-doc-export-422", "method": "POST", "path": "/v1/default/banks/fo-missing/document-transfer/export?include_observations=maybe"}
+{"id": "fo-fo-missing-doc-export-422-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-missing/document-transfer/export?include_observations=maybe", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-missing-doc-import", "method": "POST", "path": "/v1/default/banks/fo-missing/document-transfer", "headers": {"Content-Type": "multipart/form-data; boundary=hsboundary"}, "body": "--hsboundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.zip\"\r\nContent-Type: application/zip\r\n\r\nPK-not-really\r\n--hsboundary--\r\n"}
+{"id": "fo-fo-missing-doc-import-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-missing/document-transfer", "headers": {"Content-Type": "multipart/form-data; boundary=hsboundary", "Authorization": "Bearer wrong-key"}, "body": "--hsboundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.zip\"\r\nContent-Type: application/zip\r\n\r\nPK-not-really\r\n--hsboundary--\r\n"}
+{"id": "fo-fo-missing-doc-import-q", "method": "POST", "path": "/v1/default/banks/fo-missing/document-transfer?on_conflict=bogus", "headers": {"Content-Type": "multipart/form-data; boundary=hsboundary"}, "body": "--hsboundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.zip\"\r\nContent-Type: application/zip\r\n\r\nPK-not-really\r\n--hsboundary--\r\n"}
+{"id": "fo-fo-missing-doc-import-q-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-missing/document-transfer?on_conflict=bogus", "headers": {"Content-Type": "multipart/form-data; boundary=hsboundary", "Authorization": "Bearer wrong-key"}, "body": "--hsboundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.zip\"\r\nContent-Type: application/zip\r\n\r\nPK-not-really\r\n--hsboundary--\r\n"}
+{"id": "fo-fo-missing-doc-import-422", "method": "POST", "path": "/v1/default/banks/fo-missing/document-transfer"}
+{"id": "fo-fo-missing-doc-import-422-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-missing/document-transfer", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-missing-transfer-export", "method": "POST", "path": "/v1/default/banks/fo-missing/transfer/export"}
+{"id": "fo-fo-missing-transfer-export-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-missing/transfer/export", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-missing-transfer-export-none", "method": "POST", "path": "/v1/default/banks/fo-missing/transfer/export?include_data=false&include_bank_config=false"}
+{"id": "fo-fo-missing-transfer-export-none-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-missing/transfer/export?include_data=false&include_bank_config=false", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-missing-transfer-export-422", "method": "POST", "path": "/v1/default/banks/fo-missing/transfer/export?include_history=x"}
+{"id": "fo-fo-missing-transfer-export-422-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-missing/transfer/export?include_history=x", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-missing-transfer-import", "method": "POST", "path": "/v1/default/banks/fo-missing/transfer/import?mode=merge", "headers": {"Content-Type": "multipart/form-data; boundary=hsboundary"}, "body": "--hsboundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.zip\"\r\nContent-Type: application/zip\r\n\r\nPK-not-really\r\n--hsboundary--\r\n"}
+{"id": "fo-fo-missing-transfer-import-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-missing/transfer/import?mode=merge", "headers": {"Content-Type": "multipart/form-data; boundary=hsboundary", "Authorization": "Bearer wrong-key"}, "body": "--hsboundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.zip\"\r\nContent-Type: application/zip\r\n\r\nPK-not-really\r\n--hsboundary--\r\n"}
+{"id": "fo-fo-missing-transfer-import-bad-mode", "method": "POST", "path": "/v1/default/banks/fo-missing/transfer/import?mode=bogus", "headers": {"Content-Type": "multipart/form-data; boundary=hsboundary"}, "body": "--hsboundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.zip\"\r\nContent-Type: application/zip\r\n\r\nPK-not-really\r\n--hsboundary--\r\n"}
+{"id": "fo-fo-missing-transfer-import-bad-mode-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-missing/transfer/import?mode=bogus", "headers": {"Content-Type": "multipart/form-data; boundary=hsboundary", "Authorization": "Bearer wrong-key"}, "body": "--hsboundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.zip\"\r\nContent-Type: application/zip\r\n\r\nPK-not-really\r\n--hsboundary--\r\n"}
+{"id": "fo-fo-missing-transfer-import-422", "method": "POST", "path": "/v1/default/banks/fo-missing/transfer/import"}
+{"id": "fo-fo-missing-transfer-import-422-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-missing/transfer/import", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-missing-clone", "method": "POST", "path": "/v1/default/banks/fo-missing/clone?target_bank_id=fo-clone"}
+{"id": "fo-fo-missing-clone-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-missing/clone?target_bank_id=fo-clone", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-missing-clone-none", "method": "POST", "path": "/v1/default/banks/fo-missing/clone?target_bank_id=fo-clone&include_data=false&include_bank_config=false"}
+{"id": "fo-fo-missing-clone-none-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-missing/clone?target_bank_id=fo-clone&include_data=false&include_bank_config=false", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-missing-clone-422", "method": "POST", "path": "/v1/default/banks/fo-missing/clone"}
+{"id": "fo-fo-missing-clone-422-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-missing/clone", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-missing-files-retain", "method": "POST", "path": "/v1/default/banks/fo-missing/files/retain", "headers": {"Content-Type": "multipart/form-data; boundary=hsboundary"}, "body": "--hsboundary\r\nContent-Disposition: form-data; name=\"files\"; filename=\"a.txt\"\r\nContent-Type: text/plain\r\n\r\nhello\r\n--hsboundary\r\nContent-Disposition: form-data; name=\"request\"\r\n\r\n{}\r\n--hsboundary--\r\n"}
+{"id": "fo-fo-missing-files-retain-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-missing/files/retain", "headers": {"Content-Type": "multipart/form-data; boundary=hsboundary", "Authorization": "Bearer wrong-key"}, "body": "--hsboundary\r\nContent-Disposition: form-data; name=\"files\"; filename=\"a.txt\"\r\nContent-Type: text/plain\r\n\r\nhello\r\n--hsboundary\r\nContent-Disposition: form-data; name=\"request\"\r\n\r\n{}\r\n--hsboundary--\r\n"}
+{"id": "fo-fo-missing-files-retain-422", "method": "POST", "path": "/v1/default/banks/fo-missing/files/retain"}
+{"id": "fo-fo-missing-files-retain-422-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-missing/files/retain", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-missing-files-retain-json", "method": "POST", "path": "/v1/default/banks/fo-missing/files/retain", "json": {"request": "{}"}}
+{"id": "fo-fo-missing-files-retain-json-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-missing/files/retain", "headers": {"Authorization": "Bearer wrong-key"}, "json": {"request": "{}"}}
+{"id": "fo-fo-missing-attachment", "method": "GET", "path": "/v1/default/banks/fo-missing/attachments/abc123"}
+{"id": "fo-fo-missing-attachment-wrongkey", "method": "GET", "path": "/v1/default/banks/fo-missing/attachments/abc123", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-missing-attachment-ignored", "method": "GET", "path": "/v1/default/banks/fo-missing/attachments/abc123?size=1"}
+{"id": "fo-fo-missing-attachment-ignored-wrongkey", "method": "GET", "path": "/v1/default/banks/fo-missing/attachments/abc123?size=1", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-missing-health-llm", "method": "POST", "path": "/v1/default/banks/fo-missing/health/llm"}
+{"id": "fo-fo-missing-health-llm-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-missing/health/llm", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-fo-missing-health-llm-ignored", "method": "POST", "path": "/v1/default/banks/fo-missing/health/llm?x=1"}
+{"id": "fo-fo-missing-health-llm-ignored-wrongkey", "method": "POST", "path": "/v1/default/banks/fo-missing/health/llm?x=1", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-download-tenant", "method": "GET", "path": "/v1/default/files/download/tenants/public/banks/fo-bank/x.zip"}
+{"id": "fo-download-legacy", "method": "GET", "path": "/v1/default/files/download/banks/fo-bank/x.zip"}
+{"id": "fo-download-dots", "method": "GET", "path": "/v1/default/files/download/banks/fo-bank/../x.zip"}
+{"id": "fo-download-empty", "method": "GET", "path": "/v1/default/files/download/"}
+{"id": "fo-download-tenant-wrongkey", "method": "GET", "path": "/v1/default/files/download/tenants/public/banks/fo-bank/x.zip", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-download-legacy-wrongkey", "method": "GET", "path": "/v1/default/files/download/banks/fo-bank/x.zip", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-download-dots-wrongkey", "method": "GET", "path": "/v1/default/files/download/banks/fo-bank/../x.zip", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-download-empty-wrongkey", "method": "GET", "path": "/v1/default/files/download/", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-kb-create", "method": "POST", "path": "/v1/default/knowledge-banks", "json": {"bank_id": "fo-kb"}}
+{"id": "fo-kb-create-wrongkey", "method": "POST", "path": "/v1/default/knowledge-banks", "headers": {"Authorization": "Bearer wrong-key"}, "json": {"bank_id": "fo-kb"}}
+{"id": "fo-kb-create-badjson", "method": "POST", "path": "/v1/default/knowledge-banks", "headers": {"Content-Type": "application/json"}, "body": "{"}
+{"id": "fo-kb-create-badjson-wrongkey", "method": "POST", "path": "/v1/default/knowledge-banks", "headers": {"Authorization": "Bearer wrong-key", "Content-Type": "application/json"}, "body": "{"}
+{"id": "fo-kb-create-422", "method": "POST", "path": "/v1/default/knowledge-banks", "json": {}}
+{"id": "fo-kb-create-422-wrongkey", "method": "POST", "path": "/v1/default/knowledge-banks", "headers": {"Authorization": "Bearer wrong-key"}, "json": {}}
+{"id": "fo-kb-list", "method": "GET", "path": "/v1/default/knowledge-banks"}
+{"id": "fo-kb-list-wrongkey", "method": "GET", "path": "/v1/default/knowledge-banks", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-kb-list-ignored", "method": "GET", "path": "/v1/default/knowledge-banks?x=1"}
+{"id": "fo-kb-list-ignored-wrongkey", "method": "GET", "path": "/v1/default/knowledge-banks?x=1", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-kb-get", "method": "GET", "path": "/v1/default/knowledge-banks/fo-bank"}
+{"id": "fo-kb-get-wrongkey", "method": "GET", "path": "/v1/default/knowledge-banks/fo-bank", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-kb-delete", "method": "DELETE", "path": "/v1/default/knowledge-banks/fo-bank"}
+{"id": "fo-kb-delete-wrongkey", "method": "DELETE", "path": "/v1/default/knowledge-banks/fo-bank", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-kb-config-get", "method": "GET", "path": "/v1/default/knowledge-banks/fo-bank/config"}
+{"id": "fo-kb-config-get-wrongkey", "method": "GET", "path": "/v1/default/knowledge-banks/fo-bank/config", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-kb-config-patch", "method": "PATCH", "path": "/v1/default/knowledge-banks/fo-bank/config", "json": {"updates": {}}}
+{"id": "fo-kb-config-patch-wrongkey", "method": "PATCH", "path": "/v1/default/knowledge-banks/fo-bank/config", "headers": {"Authorization": "Bearer wrong-key"}, "json": {"updates": {}}}
+{"id": "fo-kb-config-reset", "method": "DELETE", "path": "/v1/default/knowledge-banks/fo-bank/config"}
+{"id": "fo-kb-config-reset-wrongkey", "method": "DELETE", "path": "/v1/default/knowledge-banks/fo-bank/config", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-kb-timeseries", "method": "GET", "path": "/v1/default/knowledge-banks/fo-bank/stats/timeseries"}
+{"id": "fo-kb-timeseries-wrongkey", "method": "GET", "path": "/v1/default/knowledge-banks/fo-bank/stats/timeseries", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-kb-files-ingest", "method": "POST", "path": "/v1/default/knowledge-banks/fo-bank/files/ingest", "headers": {"Content-Type": "multipart/form-data; boundary=hsboundary"}, "body": "--hsboundary\r\nContent-Disposition: form-data; name=\"files\"; filename=\"a.txt\"\r\nContent-Type: text/plain\r\n\r\nhello\r\n--hsboundary\r\nContent-Disposition: form-data; name=\"request\"\r\n\r\n{}\r\n--hsboundary--\r\n"}
+{"id": "fo-kb-files-ingest-wrongkey", "method": "POST", "path": "/v1/default/knowledge-banks/fo-bank/files/ingest", "headers": {"Authorization": "Bearer wrong-key", "Content-Type": "multipart/form-data; boundary=hsboundary"}, "body": "--hsboundary\r\nContent-Disposition: form-data; name=\"files\"; filename=\"a.txt\"\r\nContent-Type: text/plain\r\n\r\nhello\r\n--hsboundary\r\nContent-Disposition: form-data; name=\"request\"\r\n\r\n{}\r\n--hsboundary--\r\n"}
+{"id": "fo-kb-files-ingest-empty", "method": "POST", "path": "/v1/default/knowledge-banks/fo-bank/files/ingest"}
+{"id": "fo-kb-files-ingest-empty-wrongkey", "method": "POST", "path": "/v1/default/knowledge-banks/fo-bank/files/ingest", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-kb-ingest", "method": "POST", "path": "/v1/default/knowledge-banks/fo-bank/ingest", "json": {"texts": ["a"]}}
+{"id": "fo-kb-ingest-wrongkey", "method": "POST", "path": "/v1/default/knowledge-banks/fo-bank/ingest", "headers": {"Authorization": "Bearer wrong-key"}, "json": {"texts": ["a"]}}
+{"id": "fo-kb-ingest-badjson", "method": "POST", "path": "/v1/default/knowledge-banks/fo-bank/ingest", "headers": {"Content-Type": "application/json"}, "body": "{"}
+{"id": "fo-kb-ingest-badjson-wrongkey", "method": "POST", "path": "/v1/default/knowledge-banks/fo-bank/ingest", "headers": {"Authorization": "Bearer wrong-key", "Content-Type": "application/json"}, "body": "{"}
+{"id": "fo-kb-docs", "method": "GET", "path": "/v1/default/knowledge-banks/fo-bank/documents"}
+{"id": "fo-kb-docs-wrongkey", "method": "GET", "path": "/v1/default/knowledge-banks/fo-bank/documents", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-kb-doc", "method": "GET", "path": "/v1/default/knowledge-banks/fo-bank/documents/d1"}
+{"id": "fo-kb-doc-wrongkey", "method": "GET", "path": "/v1/default/knowledge-banks/fo-bank/documents/d1", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-kb-doc-delete", "method": "DELETE", "path": "/v1/default/knowledge-banks/fo-bank/documents/d1"}
+{"id": "fo-kb-doc-delete-wrongkey", "method": "DELETE", "path": "/v1/default/knowledge-banks/fo-bank/documents/d1", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-kb-ops", "method": "GET", "path": "/v1/default/knowledge-banks/fo-bank/operations"}
+{"id": "fo-kb-ops-wrongkey", "method": "GET", "path": "/v1/default/knowledge-banks/fo-bank/operations", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-kb-op", "method": "GET", "path": "/v1/default/knowledge-banks/fo-bank/operations/00000000-0000-0000-0000-000000000000"}
+{"id": "fo-kb-op-wrongkey", "method": "GET", "path": "/v1/default/knowledge-banks/fo-bank/operations/00000000-0000-0000-0000-000000000000", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-kb-op-cancel", "method": "DELETE", "path": "/v1/default/knowledge-banks/fo-bank/operations/x"}
+{"id": "fo-kb-op-cancel-wrongkey", "method": "DELETE", "path": "/v1/default/knowledge-banks/fo-bank/operations/x", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-kb-op-retry", "method": "POST", "path": "/v1/default/knowledge-banks/fo-bank/operations/x/retry"}
+{"id": "fo-kb-op-retry-wrongkey", "method": "POST", "path": "/v1/default/knowledge-banks/fo-bank/operations/x/retry", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-kb-op-delete", "method": "DELETE", "path": "/v1/default/knowledge-banks/fo-bank/operations/x/delete"}
+{"id": "fo-kb-op-delete-wrongkey", "method": "DELETE", "path": "/v1/default/knowledge-banks/fo-bank/operations/x/delete", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-kb-tags", "method": "GET", "path": "/v1/default/knowledge-banks/fo-bank/tags"}
+{"id": "fo-kb-tags-wrongkey", "method": "GET", "path": "/v1/default/knowledge-banks/fo-bank/tags", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-kb-file", "method": "GET", "path": "/v1/default/knowledge-banks/fo-bank/documents/d1/file"}
+{"id": "fo-kb-file-wrongkey", "method": "GET", "path": "/v1/default/knowledge-banks/fo-bank/documents/d1/file", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-kb-media", "method": "GET", "path": "/v1/default/knowledge-banks/fo-bank/documents/d1/passages/0/media"}
+{"id": "fo-kb-media-wrongkey", "method": "GET", "path": "/v1/default/knowledge-banks/fo-bank/documents/d1/passages/0/media", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-kb-media-badindex", "method": "GET", "path": "/v1/default/knowledge-banks/fo-bank/documents/d1/passages/x/media"}
+{"id": "fo-kb-media-badindex-wrongkey", "method": "GET", "path": "/v1/default/knowledge-banks/fo-bank/documents/d1/passages/x/media", "headers": {"Authorization": "Bearer wrong-key"}}
+{"id": "fo-kb-search", "method": "POST", "path": "/v1/default/knowledge-banks/fo-bank/search", "json": {"query": "q"}}
+{"id": "fo-kb-search-wrongkey", "method": "POST", "path": "/v1/default/knowledge-banks/fo-bank/search", "headers": {"Authorization": "Bearer wrong-key"}, "json": {"query": "q"}}
+{"id": "fo-kb-search-422", "method": "POST", "path": "/v1/default/knowledge-banks/fo-bank/search", "json": {}}
+{"id": "fo-kb-search-422-wrongkey", "method": "POST", "path": "/v1/default/knowledge-banks/fo-bank/search", "headers": {"Authorization": "Bearer wrong-key"}, "json": {}}
+{"id": "fo-cleanup", "method": "DELETE", "path": "/v1/default/banks/fo-bank"}
+{"id": "fo-cleanup-list", "method": "GET", "path": "/v1/default/banks?q=fo-"}

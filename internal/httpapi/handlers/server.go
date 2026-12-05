@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net/http"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
@@ -31,9 +32,10 @@ type Deps struct {
 	Metrics *metrics.Registry
 	// Started is the process start on the monotonic clock (clock.MonoNow), for the uptime.
 	Started time.Time
-	// BankBefore runs on every route with a bank_id path parameter before anything is read: bank
-	// alias resolution and the knowledge-bank refusal. Nil runs nothing.
-	BankBefore func(r *http.Request, params map[string]string) error
+	// BankBefore runs on every API route with a bank_id path parameter before anything is read:
+	// bank alias resolution, and on memory-bank routes the knowledge-bank refusal. Nil uses the
+	// bank service's when the engine has a pool.
+	BankBefore func(r *http.Request, params map[string]string, memoryBankRoute bool) error
 }
 
 // Server is the router with every implemented route registered.
@@ -56,8 +58,11 @@ func New(d Deps) (*Server, error) {
 	s := &Server{rt: rt, d: d}
 	if d.Engine != nil && d.Engine.Pool != nil {
 		s.banks = banks.New(d.Engine)
+		if s.d.BankBefore == nil {
+			s.d.BankBefore = s.bankBefore
+		}
 	}
-	for _, reg := range []func() error{s.registerMonitoring, s.registerGone, s.registerBanks} {
+	for _, reg := range []func() error{s.registerMonitoring, s.registerGone, s.registerBanks, s.registerAliases, s.registerBankConfig, s.registerFlagOff} {
 		if err := reg(); err != nil {
 			return nil, err
 		}
@@ -73,6 +78,14 @@ func (s *Server) Handler() http.Handler {
 // Handle registers h for the route declared with method and path; binding (and BankBefore on
 // bank routes) runs first.
 func (s *Server) Handle(method, path string, h func(http.ResponseWriter, *http.Request, *binding.Bound)) error {
+	return s.handleWith(method, path, nil, h)
+}
+
+// memoryBankPath prefixes every route the knowledge-bank refusal applies to.
+const memoryBankPath = "/v1/default/banks/{bank_id}"
+
+// handleWith is Handle with a hook run on each of the route's dependencies.
+func (s *Server) handleWith(method, path string, dep binding.Hook, h func(http.ResponseWriter, *http.Request, *binding.Bound)) error {
 	idx := -1
 	for i := range httpapi.Routes {
 		r := &httpapi.Routes[i]
@@ -84,9 +97,11 @@ func (s *Server) Handle(method, path string, h func(http.ResponseWriter, *http.R
 	if idx < 0 {
 		return fmt.Errorf("no route %s %s", method, path)
 	}
-	var opts binding.Options
-	if s.d.BankBefore != nil && slices.Contains(httpapi.Routes[idx].PathParams, "bank_id") {
-		opts.Before = s.d.BankBefore
+	rt := &httpapi.Routes[idx]
+	opts := binding.Options{Dependency: dep}
+	if before := s.d.BankBefore; before != nil && rt.Kind == "UnknownParamsRoute" && slices.Contains(rt.PathParams, "bank_id") {
+		memoryBank := strings.HasPrefix(rt.Path, memoryBankPath)
+		opts.Before = func(r *http.Request, params map[string]string) error { return before(r, params, memoryBank) }
 	}
 	bh, err := binding.Handle(idx, opts, h)
 	if err != nil {

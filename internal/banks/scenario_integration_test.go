@@ -206,24 +206,6 @@ func canonicalJSON(b []byte) string {
 	return string(out)
 }
 
-func (p *pairEnv) send(t *testing.T, ctx context.Context, base, method, path, body string) (int, string) {
-	t.Helper()
-	req, err := http.NewRequestWithContext(ctx, method, base+path, strings.NewReader(body))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if body != "" {
-		req.Header.Set("Content-Type", "application/json")
-	}
-	resp, err := p.httpClient.Do(req)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() { _ = resp.Body.Close() }()
-	b, _ := io.ReadAll(resp.Body)
-	return resp.StatusCode, string(b)
-}
-
 // parallelPut sends n identical PUTs to one side at once and returns the answers, sorted.
 func (p *pairEnv) parallelPut(t *testing.T, ctx context.Context, base, path, body string, n int) []answer {
 	t.Helper()
@@ -383,24 +365,16 @@ func TestScenarioVsPython(t *testing.T) {
 		p.check(t, ctx, "delete-nonexistent")
 	})
 
-	// Side A refuses knowledge banks in a route hook before the handler runs (not ported yet), so
-	// the engine's own refusal is checked on side B alone.
-	t.Run("knowledge-bank-go", func(t *testing.T) {
+	t.Run("knowledge-bank", func(t *testing.T) {
 		p.advance(t, 10)
 		p.exec(t, ctx, `INSERT INTO public.banks (bank_id, name, kind) VALUES ('kb', 'kb', 'knowledge')`)
-		for _, c := range []struct{ method, path, body, want string }{
-			{"PUT", "/v1/default/banks/kb", `{}`, `{"detail":"'kb' is a knowledge bank; write to it through /v1/default/knowledge-banks"}`},
-			{"DELETE", "/v1/default/banks/kb", "", `{"detail":"'kb' is a knowledge bank; delete it through /v1/default/knowledge-banks"}`},
-			{"DELETE", "/v1/default/banks/kb/memories", "", `{"detail":"'kb' is a knowledge bank; delete it through /v1/default/knowledge-banks"}`},
-		} {
-			status, body := p.send(t, ctx, p.b.BaseURL, c.method, c.path, c.body)
-			if status != http.StatusBadRequest || body != c.want {
-				t.Errorf("%s %s: %d %s, want 400 %s", c.method, c.path, status, body, c.want)
-			}
-		}
-		p.replay(t, ctx, list("kb-list-excludes", ""), list("kb-list-limit-0", "?limit=0"))
+		p.replay(t, ctx,
+			entry("kb-put", "PUT", "/v1/default/banks/kb", `{}`),
+			entry("kb-delete", "DELETE", "/v1/default/banks/kb", ""),
+			entry("kb-clear", "DELETE", "/v1/default/banks/kb/memories", ""),
+			list("kb-list-excludes", ""), list("kb-list-limit-0", "?limit=0"))
 		p.exec(t, ctx, `DELETE FROM public.banks WHERE bank_id = 'kb'`)
-		p.check(t, ctx, "knowledge-bank-go")
+		p.check(t, ctx, "knowledge-bank")
 	})
 
 	t.Run("delete-all", func(t *testing.T) {

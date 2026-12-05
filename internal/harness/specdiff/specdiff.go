@@ -327,6 +327,15 @@ func (s *Spec) checkBody(where, key string, o *httpdiff.Observation) ([]string, 
 	if o.Status >= 500 {
 		return nil, false
 	}
+	if o.Status == 422 {
+		// A route's own HTTPException(422, "...") is not the declared validation document.
+		var body struct{ Detail any }
+		if json.Unmarshal(o.Body, &body) == nil {
+			if _, ok := body.Detail.(string); ok {
+				return nil, false
+			}
+		}
+	}
 	sch, declared := s.schemas[schemaKey(key, strconv.Itoa(o.Status))]
 	if !declared {
 		if o.Status >= 400 && o.Status != 422 {

@@ -80,6 +80,7 @@ func TestObservationsGood(t *testing.T) {
 		ignored,
 		obs("/v1/default/banks/b1/stats", 404, `{"detail":"Bank 'b1' not found"}`),
 		obs("/v1/default/banks", 422, `{"detail":[{"type":"int_parsing","loc":["query","limit"],"msg":"m","input":"x"}]}`, "limit"),
+		obs("/v1/default/banks", 422, `{"detail":"refused by the route"}`),
 		obs("/v1/default/banks", 500, `oops`),
 		obs("/nowhere", 404, `{"detail":"Not Found"}`),
 	}
@@ -87,7 +88,7 @@ func TestObservationsGood(t *testing.T) {
 	if len(v) > 0 {
 		t.Fatalf("violations:\n%s", strings.Join(v, "\n"))
 	}
-	if st.Checked != 5 || st.Unrouted != 1 || st.Validated != 3 {
+	if st.Checked != 6 || st.Unrouted != 1 || st.Validated != 3 {
 		t.Errorf("stats %+v", st)
 	}
 }
