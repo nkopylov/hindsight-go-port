@@ -203,7 +203,7 @@ if [ $twice = 1 ]; then
 		[ -f "$d/run.json" ] || continue
 		name=$(basename "$d")
 		other=$(find "$gate/pass-2/g08/run" "$gate/pass-2/private/g08/run" -mindepth 1 -maxdepth 2 -type d \
-			-name "$name" 2>/dev/null | head -1)
+			-name "$name" 2>/dev/null | head -1 || true)
 		[ -n "$other" ] || continue
 		(cd "$clone" && "$hsrun" compare --out "$gate/g13/$name.json" "$d" "$other" >/dev/null 2>&1) || true
 	done

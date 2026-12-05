@@ -33,7 +33,7 @@ scripts/harness/setup-ref.sh >/out/setup-ref.log 2>&1
 rc=0
 # shellcheck disable=SC2086
 scripts/harness/phase0-gate.sh --gates "$GATES" --jobs "$JOBS" $GATE_ARGS --out ~/gate >/out/gate.log 2>&1 || rc=$?
-cp ~/gate/gate-summary.json /out/gate-summary.json
+cp ~/gate/gate-summary.json /out/gate-summary.json || rc=1
 for p in ~/gate/pass-*/; do
 	n=$(basename "$p")
 	cp "$p/gate-summary.json" "/out/$n-summary.json"
