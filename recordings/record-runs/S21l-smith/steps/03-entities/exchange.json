@@ -1,0 +1,131 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/s21l-smith/entities",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "id": "393665e2-e874-4af6-acad-a30f360fa822",
+        "canonical_name": "Jane Smith",
+        "mention_count": 1,
+        "first_seen": "2026-02-27T09:00:00+00:00",
+        "last_seen": "2026-02-27T09:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "518a44e0-6eec-4d02-94c2-551206ecab2b",
+        "canonical_name": "John",
+        "mention_count": 1,
+        "first_seen": "2026-02-27T09:00:00+00:00",
+        "last_seen": "2026-02-27T09:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "b293f04c-f107-4507-b359-96694bbdead7",
+        "canonical_name": "rowing club",
+        "mention_count": 1,
+        "first_seen": "2026-02-27T09:00:00+00:00",
+        "last_seen": "2026-02-27T09:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "38145c11-9e15-4e67-b8e5-d163349c5906",
+        "canonical_name": "cobertizo",
+        "mention_count": 1,
+        "first_seen": "2026-02-26T09:00:00+00:00",
+        "last_seen": "2026-02-26T09:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "61e81c6c-d071-43f7-b76c-f4f7a8c73121",
+        "canonical_name": "John Smith",
+        "mention_count": 1,
+        "first_seen": "2026-02-26T09:00:00+00:00",
+        "last_seen": "2026-02-26T09:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "cde1e41f-9b3b-4042-8362-91b85ee507ce",
+        "canonical_name": "bicicletas",
+        "mention_count": 1,
+        "first_seen": "2026-02-26T09:00:00+00:00",
+        "last_seen": "2026-02-26T09:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "d4c3b0bf-7f9f-41c0-87dc-27b71b69f5e8",
+        "canonical_name": "panadería",
+        "mention_count": 1,
+        "first_seen": "2026-02-26T09:00:00+00:00",
+        "last_seen": "2026-02-26T09:00:00+00:00",
+        "metadata": {}
+      }
+    ],
+    "total": 7,
+    "limit": 100,
+    "offset": 0
+  },
+  "normalized_body": {
+    "items": [
+      {
+        "canonical_name": "Jane Smith",
+        "first_seen": "T0-172800.000000",
+        "id": "E1",
+        "last_seen": "T0-172800.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "John",
+        "first_seen": "T0-172800.000000",
+        "id": "E3",
+        "last_seen": "T0-172800.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "rowing club",
+        "first_seen": "T0-172800.000000",
+        "id": "E7",
+        "last_seen": "T0-172800.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "cobertizo",
+        "first_seen": "T0-259200.000000",
+        "id": "E5",
+        "last_seen": "T0-259200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "John Smith",
+        "first_seen": "T0-259200.000000",
+        "id": "E2",
+        "last_seen": "T0-259200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "bicicletas",
+        "first_seen": "T0-259200.000000",
+        "id": "E4",
+        "last_seen": "T0-259200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "panadería",
+        "first_seen": "T0-259200.000000",
+        "id": "E6",
+        "last_seen": "T0-259200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      }
+    ],
+    "limit": 100,
+    "offset": 0,
+    "total": 7
+  }
+}

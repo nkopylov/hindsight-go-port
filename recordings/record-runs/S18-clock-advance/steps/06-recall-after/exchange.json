@@ -1,0 +1,439 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s18-clock/memories/recall",
+  "request": {
+    "query": "What work was done on the Carrow cottage recently?",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ],
+    "query_timestamp": "2026-03-04T10:00:00+01:00"
+  },
+  "status": 200,
+  "body": {
+    "results": [
+      {
+        "id": "a1913217-0138-41c9-85b6-62516bd1f767",
+        "text": "The Carrow cottage got a new boiler from plumber Wenna Ivers in early January 2026.",
+        "type": "observation",
+        "entities": [
+          "Carrow cottage",
+          "Wenna Ivers",
+          "boiler"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-01-08T13:00:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.0699543378995433,
+          "reranker": null,
+          "semantic": 0.6119560412591174,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "94bb983a-4adf-409c-87ef-1cd204974d79",
+        "text": "Hollis Merriweather replaced four broken tiles on the Carrow cottage on March 1, 2026.",
+        "type": "observation",
+        "entities": [
+          "Carrow cottage",
+          "Hollis Merriweather",
+          "roof tiles"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-28T23:00:00+00:00",
+        "occurred_end": "2026-02-28T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T07:00:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9004648401826484,
+          "reranker": null,
+          "semantic": 0.5831088341853693,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "cf8c10b3-3eca-4e4f-8447-02d1ea60611e",
+        "text": "Roofer Hollis Merriweather replaced four broken tiles on the Carrow cottage. | When: March 1, 2026 | Where: Carrow cottage | Involving: Hollis Merriweather (roofer)",
+        "type": "world",
+        "entities": [
+          "Carrow cottage",
+          "Hollis Merriweather",
+          "roof tiles"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-28T23:00:00+00:00",
+        "occurred_end": "2026-02-28T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T07:00:00+00:00",
+        "document_id": "clock-roof",
+        "metadata": {},
+        "chunk_id": "s18-clock_clock-roof_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7028018264840182,
+          "reranker": null,
+          "semantic": 0.5826792483073799,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "83c95175-fa47-4c81-9e88-62173e01e838",
+        "text": "The Carrow cottage got a new boiler from plumber Wenna Ivers in early January 2026. | When: In early January 2026 | Where: The Carrow cottage | Involving: Wenna Ivers (plumber)",
+        "type": "world",
+        "entities": [
+          "Carrow cottage",
+          "Wenna Ivers",
+          "boiler"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-01-08T13:00:00+00:00",
+        "document_id": "clock-boiler",
+        "metadata": {},
+        "chunk_id": "s18-clock_clock-boiler_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4921789954337899,
+          "reranker": null,
+          "semantic": 0.5570462443074176,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "38021107-da68-426f-9b22-0afa9e852f67",
+        "text": "Hollis Merriweather sent an invoice for the cottage tiles for 312 euros on March 4, 2026.",
+        "type": "observation",
+        "entities": [
+          "312 euros",
+          "Hollis Merriweather",
+          "cottage tiles",
+          "invoice"
+        ],
+        "context": null,
+        "occurred_start": "2026-03-03T23:00:00+00:00",
+        "occurred_end": "2026-03-03T23:00:00+00:00",
+        "mentioned_at": "2026-03-04T09:00:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.30793607305936077,
+          "reranker": null,
+          "semantic": 0.39074310854202876,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "b72256a5-9087-4960-aa32-19a8333d1245",
+        "text": "Hollis Merriweather sent an invoice for the cottage tiles for 312 euros. | When: March 4, 2026 | Involving: Hollis Merriweather",
+        "type": "world",
+        "entities": [
+          "312 euros",
+          "Hollis Merriweather",
+          "cottage tiles",
+          "invoice"
+        ],
+        "context": "",
+        "occurred_start": "2026-03-03T23:00:00+00:00",
+        "occurred_end": "2026-03-03T23:00:00+00:00",
+        "mentioned_at": "2026-03-04T09:00:00+00:00",
+        "document_id": "clock-invoice",
+        "metadata": {},
+        "chunk_id": "s18-clock_clock-invoice_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.10997716894977168,
+          "reranker": null,
+          "semantic": 0.38212678923504684,
+          "keyword": null
+        },
+        "attachments": null
+      }
+    ],
+    "trace": null,
+    "entities": {
+      "Carrow cottage": {
+        "entity_id": "6ec2c0a0-982a-45a5-828a-c63fb2fb3aa7",
+        "canonical_name": "Carrow cottage",
+        "observations": []
+      },
+      "Wenna Ivers": {
+        "entity_id": "7311a557-5fec-4a94-8217-01a1fc2a2069",
+        "canonical_name": "Wenna Ivers",
+        "observations": []
+      },
+      "boiler": {
+        "entity_id": "625b1abd-0926-4b37-a62a-7df04a2cabef",
+        "canonical_name": "boiler",
+        "observations": []
+      },
+      "Hollis Merriweather": {
+        "entity_id": "79e86b12-24b3-4e04-9e49-c73a99cddda8",
+        "canonical_name": "Hollis Merriweather",
+        "observations": []
+      },
+      "roof tiles": {
+        "entity_id": "a1f65959-47fe-43f7-9221-012acb89022c",
+        "canonical_name": "roof tiles",
+        "observations": []
+      },
+      "312 euros": {
+        "entity_id": "9a144939-3185-46cf-beac-bcaf1fc452ba",
+        "canonical_name": "312 euros",
+        "observations": []
+      },
+      "cottage tiles": {
+        "entity_id": "aa1c3bdc-99dd-41b1-ac65-3c59cdc8bc30",
+        "canonical_name": "cottage tiles",
+        "observations": []
+      },
+      "invoice": {
+        "entity_id": "8aa5fd41-4e5a-4c7a-a96d-4b46ca48de6c",
+        "canonical_name": "invoice",
+        "observations": []
+      }
+    },
+    "chunks": null,
+    "source_facts": null,
+    "source_facts_truncated": null
+  },
+  "normalized_request": {
+    "query": "What work was done on the Carrow cottage recently?",
+    "query_timestamp": "T0+259200.000000",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ]
+  },
+  "normalized_body": {
+    "chunks": null,
+    "entities": {
+      "312 euros": {
+        "canonical_name": "312 euros",
+        "entity_id": "E1",
+        "observations": []
+      },
+      "Carrow cottage": {
+        "canonical_name": "Carrow cottage",
+        "entity_id": "E2",
+        "observations": []
+      },
+      "Hollis Merriweather": {
+        "canonical_name": "Hollis Merriweather",
+        "entity_id": "E3",
+        "observations": []
+      },
+      "Wenna Ivers": {
+        "canonical_name": "Wenna Ivers",
+        "entity_id": "E4",
+        "observations": []
+      },
+      "boiler": {
+        "canonical_name": "boiler",
+        "entity_id": "E5",
+        "observations": []
+      },
+      "cottage tiles": {
+        "canonical_name": "cottage tiles",
+        "entity_id": "E6",
+        "observations": []
+      },
+      "invoice": {
+        "canonical_name": "invoice",
+        "entity_id": "E7",
+        "observations": []
+      },
+      "roof tiles": {
+        "canonical_name": "roof tiles",
+        "entity_id": "E8",
+        "observations": []
+      }
+    },
+    "results": [
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Carrow cottage",
+          "Wenna Ivers",
+          "boiler"
+        ],
+        "id": "OBS2",
+        "mentioned_at": "T0-4478400.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 1.0699543378995433,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.6119560412591174
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The Carrow cottage got a new boiler from plumber Wenna Ivers in early January 2026.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Carrow cottage",
+          "Hollis Merriweather",
+          "roof tiles"
+        ],
+        "id": "OBS3",
+        "mentioned_at": "T0-7200.000000",
+        "metadata": {},
+        "occurred_end": "T0-36000.000000",
+        "occurred_start": "T0-36000.000000",
+        "scores": {
+          "final": 0.9004648401826484,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.5831088341853693
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Hollis Merriweather replaced four broken tiles on the Carrow cottage on March 1, 2026.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s18-clock_clock-roof_0",
+        "context": "",
+        "document_id": "clock-roof",
+        "entities": [
+          "Carrow cottage",
+          "Hollis Merriweather",
+          "roof tiles"
+        ],
+        "id": "MU3",
+        "mentioned_at": "T0-7200.000000",
+        "metadata": {},
+        "occurred_end": "T0-36000.000000",
+        "occurred_start": "T0-36000.000000",
+        "scores": {
+          "final": 0.7028018264840182,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.5826792483073799
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Roofer Hollis Merriweather replaced four broken tiles on the Carrow cottage. | When: March 1, 2026 | Where: Carrow cottage | Involving: Hollis Merriweather (roofer)",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s18-clock_clock-boiler_0",
+        "context": "",
+        "document_id": "clock-boiler",
+        "entities": [
+          "Carrow cottage",
+          "Wenna Ivers",
+          "boiler"
+        ],
+        "id": "MU1",
+        "mentioned_at": "T0-4478400.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.4921789954337899,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.5570462443074176
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The Carrow cottage got a new boiler from plumber Wenna Ivers in early January 2026. | When: In early January 2026 | Where: The Carrow cottage | Involving: Wenna Ivers (plumber)",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "312 euros",
+          "Hollis Merriweather",
+          "cottage tiles",
+          "invoice"
+        ],
+        "id": "OBS4",
+        "mentioned_at": "T0+259200.000000",
+        "metadata": {},
+        "occurred_end": "T0+223200.000000",
+        "occurred_start": "T0+223200.000000",
+        "scores": {
+          "final": 0.30793607305936077,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.39074310854202876
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Hollis Merriweather sent an invoice for the cottage tiles for 312 euros on March 4, 2026.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s18-clock_clock-invoice_0",
+        "context": "",
+        "document_id": "clock-invoice",
+        "entities": [
+          "312 euros",
+          "Hollis Merriweather",
+          "cottage tiles",
+          "invoice"
+        ],
+        "id": "MU2",
+        "mentioned_at": "T0+259200.000000",
+        "metadata": {},
+        "occurred_end": "T0+223200.000000",
+        "occurred_start": "T0+223200.000000",
+        "scores": {
+          "final": 0.10997716894977168,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.38212678923504684
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Hollis Merriweather sent an invoice for the cottage tiles for 312 euros. | When: March 4, 2026 | Involving: Hollis Merriweather",
+        "type": "world"
+      }
+    ],
+    "source_facts": null,
+    "source_facts_truncated": null,
+    "trace": null
+  }
+}

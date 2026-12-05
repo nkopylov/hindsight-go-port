@@ -1,0 +1,6 @@
+{"bank_id":"s21k-entities","canonical_name":"Copper Hill school","entity_kind":"regular","first_seen":"T0-345600.000000","id":"E1","last_seen":"T0-259200.000000","mention_count":2,"metadata":{}}
+{"bank_id":"s21k-entities","canonical_name":"H. Ivers","entity_kind":"regular","first_seen":"T0-259200.000000","id":"E2","last_seen":"T0-259200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21k-entities","canonical_name":"Hollis Ivers","entity_kind":"regular","first_seen":"T0-345600.000000","id":"E3","last_seen":"T0-345600.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21k-entities","canonical_name":"lathe","entity_kind":"regular","first_seen":"T0-259200.000000","id":"E4","last_seen":"T0-259200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21k-entities","canonical_name":"school","entity_kind":"regular","first_seen":"T0-259200.000000","id":"E5","last_seen":"T0-259200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21k-entities","canonical_name":"woodwork","entity_kind":"regular","first_seen":"T0-345600.000000","id":"E6","last_seen":"T0-259200.000000","mention_count":2,"metadata":{}}

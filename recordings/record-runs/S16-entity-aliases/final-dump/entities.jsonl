@@ -1,0 +1,14 @@
+{"bank_id":"s16-alias","canonical_name":"Apotheke","entity_kind":"regular","first_seen":"T0-169200.000000","id":"E1","last_seen":"T0-122400.000000","mention_count":2,"metadata":{}}
+{"bank_id":"s16-alias","canonical_name":"Dorf","entity_kind":"regular","first_seen":"T0-169200.000000","id":"E2","last_seen":"T0-169200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s16-alias","canonical_name":"Enkelkinder","entity_kind":"regular","first_seen":"T0-169200.000000","id":"E3","last_seen":"T0-169200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s16-alias","canonical_name":"Grete","entity_kind":"regular","first_seen":"T0-169200.000000","id":"E4","last_seen":"T0-169200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s16-alias","canonical_name":"Kunden","entity_kind":"regular","first_seen":"T0-169200.000000","id":"E5","last_seen":"T0-169200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s16-alias","canonical_name":"Lorcan Pellingham","entity_kind":"regular","first_seen":"T0-122400.000000","id":"E6","last_seen":"T0-122400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s16-alias","canonical_name":"M. Albers","entity_kind":"regular","first_seen":"T0-208800.000000","id":"E7","last_seen":"T0-208800.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s16-alias","canonical_name":"Margarete Albers","entity_kind":"regular","first_seen":"T0-169200.000000","id":"E8","last_seen":"T0-122400.000000","mention_count":2,"metadata":{}}
+{"bank_id":"s16-alias","canonical_name":"Marktplatz","entity_kind":"regular","first_seen":"T0-169200.000000","id":"E9","last_seen":"T0-169200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s16-alias","canonical_name":"Pellingham","entity_kind":"regular","first_seen":"T0-208799.990000","id":"E10","last_seen":"T0-208799.990000","mention_count":1,"metadata":{}}
+{"bank_id":"s16-alias","canonical_name":"Regale aus Eichenholz","entity_kind":"regular","first_seen":"T0-122400.000000","id":"E11","last_seen":"T0-122400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s16-alias","canonical_name":"Tobiah","entity_kind":"regular","first_seen":"T0-208799.990000","id":"E12","last_seen":"T0-208799.990000","mention_count":1,"metadata":{}}
+{"bank_id":"s16-alias","canonical_name":"delivery note","entity_kind":"regular","first_seen":"T0-208800.000000","id":"E13","last_seen":"T0-208800.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s16-alias","canonical_name":"shelves","entity_kind":"regular","first_seen":"T0-208800.000000","id":"E14","last_seen":"T0-208800.000000","mention_count":2,"metadata":{}}

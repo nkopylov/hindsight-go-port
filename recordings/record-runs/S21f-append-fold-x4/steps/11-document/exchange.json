@@ -1,0 +1,47 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/s21f-fold4/documents/choir-log",
+  "status": 200,
+  "body": {
+    "id": "choir-log",
+    "bank_id": "s21f-fold4",
+    "original_text": "Choir log 1: Ysolde Marrow will conduct the spring concert on the 19th of April.\nChoir log 2: the alto section needs two more singers; Greta Hale offered to ask her neighbours.\nChoir log 3: rehearsals move from the schoolhouse to the chapel of Saint Odo in March.\nChoir log 4: Bastian Carrow will print forty programmes at cost price.",
+    "content_hash": "055a6f371c217ffc2230d6c1c95c2c2f55eeff5b790fc2a37009e645f303173f",
+    "created_at": "2026-03-01T09:03:00+00:00",
+    "updated_at": "2026-03-01T09:03:00+00:00",
+    "memory_unit_count": 4,
+    "nodes_by_fact_type": {
+      "world": 4,
+      "experience": 0,
+      "observation": 5
+    },
+    "tags": [],
+    "document_metadata": null,
+    "retain_params": {
+      "event_date": "2026-03-01T09:10:00+01:00"
+    },
+    "observation_scopes": null,
+    "attachments": null
+  },
+  "normalized_body": {
+    "attachments": null,
+    "bank_id": "s21f-fold4",
+    "content_hash": "055a6f371c217ffc2230d6c1c95c2c2f55eeff5b790fc2a37009e645f303173f",
+    "created_at": "T0+180.000000",
+    "document_metadata": null,
+    "id": "choir-log",
+    "memory_unit_count": 4,
+    "nodes_by_fact_type": {
+      "experience": 0,
+      "observation": 5,
+      "world": 4
+    },
+    "observation_scopes": null,
+    "original_text": "Choir log 1: Ysolde Marrow will conduct the spring concert on the 19th of April.\nChoir log 2: the alto section needs two more singers; Greta Hale offered to ask her neighbours.\nChoir log 3: rehearsals move from the schoolhouse to the chapel of Saint Odo in March.\nChoir log 4: Bastian Carrow will print forty programmes at cost price.",
+    "retain_params": {
+      "event_date": "T0-3000.000000"
+    },
+    "tags": [],
+    "updated_at": "T0+180.000000"
+  }
+}

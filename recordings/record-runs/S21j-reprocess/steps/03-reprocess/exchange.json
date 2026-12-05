@@ -1,0 +1,15 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21j-reprocess/documents/clock-repair/reprocess",
+  "status": 200,
+  "body": {
+    "success": true,
+    "operation_id": "a851fa83-edfe-4cb9-8913-ce47110f70cb",
+    "items_count": 1
+  },
+  "normalized_body": {
+    "items_count": 1,
+    "operation_id": "OP7",
+    "success": true
+  }
+}

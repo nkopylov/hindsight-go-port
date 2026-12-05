@@ -1,16 +1,24 @@
 #!/usr/bin/env bash
-# Inside an ubuntu:24.04 linux/arm64 container (called by phase0-gate-linux.sh): Go, uv, faketime from the
-# network, a Linux .venv-ref from setup-ref.sh, then phase0-gate.sh --gates "$GATES" as an unprivileged user.
+# Inside an ubuntu:24.04 linux/arm64 container (called by phase0-gate-linux.sh): Go, uv and libfaketime 0.9.13
+# (source, as on the Mac) from the network, a Linux .venv-ref from setup-ref.sh, then phase0-gate.sh --gates "$GATES"
+# as an unprivileged user. Ubuntu's libfaketime 0.9.10 makes time.sleep in a thread fail with EINVAL, which hangs
+# the reference at startup (P0.27).
 # Mounts: /src (clean clone, read-only), /h2 (H2 startup fixtures), /out (results).
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq >/dev/null
-apt-get install -y -qq git curl ca-certificates build-essential faketime locales xz-utils python3 >/dev/null
+apt-get install -y -qq git curl ca-certificates build-essential locales xz-utils python3 >/dev/null
+lft=v0.9.13 lft_sha=8e56deeb805682b025107e095f1d94a6ea677472f05824cd475f5c5e6e1a5ddf
+curl -fsSL -o /tmp/lft.tgz "https://github.com/wolfcw/libfaketime/archive/refs/tags/$lft.tar.gz"
+echo "$lft_sha  /tmp/lft.tgz" | sha256sum -c - >/dev/null
+mkdir /tmp/lft && tar -xzf /tmp/lft.tgz -C /tmp/lft --strip-components=1
+make -C /tmp/lft -s PREFIX=/usr/local >/dev/null 2>&1 && make -C /tmp/lft -s install PREFIX=/usr/local >/dev/null 2>&1
 sed -i 's/^# *en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen && locale-gen >/dev/null
 useradd -m -s /bin/bash hs
 curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-arm64.tar.gz" | tar -xz -C /usr/local
 chown hs /out
-runuser -u hs -- env GATES="$GATES" JOBS="$JOBS" UV_VERSION="$UV_VERSION" HOME=/home/hs bash -s <<'INNER'
+runuser -u hs -- env GATES="$GATES" JOBS="$JOBS" UV_VERSION="$UV_VERSION" GATE_ARGS="${GATE_ARGS:-}" HOME=/home/hs \
+	HSRUN_FAKETIME_LIB=/usr/local/lib/faketime/libfaketime.so.1 bash -s <<'INNER'
 set -euo pipefail
 export PATH=/usr/local/go/bin:$HOME/.local/bin:$PATH GOTOOLCHAIN=local
 curl -LsSf "https://astral.sh/uv/$UV_VERSION/install.sh" | sh >/dev/null 2>&1
@@ -23,10 +31,14 @@ git -c protocol.file.allow=always submodule update -q reference
 mkdir -p runs/pilot && cp -R /h2 runs/pilot/h2-fixtures
 scripts/harness/setup-ref.sh >/out/setup-ref.log 2>&1
 rc=0
-scripts/harness/phase0-gate.sh --gates "$GATES" --jobs "$JOBS" --out ~/gate >/out/gate.log 2>&1 || rc=$?
+# shellcheck disable=SC2086
+scripts/harness/phase0-gate.sh --gates "$GATES" --jobs "$JOBS" $GATE_ARGS --out ~/gate >/out/gate.log 2>&1 || rc=$?
 cp ~/gate/gate-summary.json /out/gate-summary.json
-cp ~/gate/pass-1/gate-summary.json /out/pass-1-summary.json
-tar -C ~/gate/pass-1 --exclude="*/pgdata" -czf /out/pass-1.tgz .
-{ uname -a; go version; .venv-ref/bin/python -V; faketime --version 2>&1 | head -1; } >/out/platform.txt 2>&1
+for p in ~/gate/pass-*/; do
+	n=$(basename "$p")
+	cp "$p/gate-summary.json" "/out/$n-summary.json"
+	tar -C "$p" --exclude="*/pgdata" -czf "/out/$n.tgz" .
+done
+{ uname -a; nproc; go version; .venv-ref/bin/python -V; echo "libfaketime $HSRUN_FAKETIME_LIB"; } >/out/platform.txt 2>&1
 exit $rc
 INNER

@@ -1,0 +1,4317 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21a-huge/memories/recall",
+  "request": {
+    "query": "What was repaired at the reed beds below the weir?",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ],
+    "query_timestamp": "2026-03-01T10:00:00+01:00"
+  },
+  "status": 200,
+  "body": {
+    "results": [
+      {
+        "id": "6fd7dce6-4e24-4db6-8ec9-c9e5345c4ba0",
+        "text": "Fenna Ambry and Tamsin Tarr repaired a split water wheel, which had been out of use since the August storm; the work took 4 hours and cost 49 silver marks from the harvest fund. Tamsin told Rosalind Thistlewood it was done and promised to inspect it again on October 4, 2025. | When: September 23, 2025 | Where: Watch tower; Tamsin later went to the watch tower to tell Rosalind Thistlewood | Involving: Fenna Ambry, Tamsin Tarr, Rosalind Thistlewood",
+        "type": "world",
+        "entities": [
+          "Fenna Ambry",
+          "Rosalind Thistlewood",
+          "Tamsin Tarr",
+          "harvest fund",
+          "watch tower",
+          "water wheel"
+        ],
+        "context": "",
+        "occurred_start": "2025-09-22T23:00:00.040000+00:00",
+        "occurred_end": "2025-09-22T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.040000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_5",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.0065521909639608,
+          "reranker": null,
+          "semantic": 0.41200634629482447,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "2b5668cb-cd17-48c9-847b-3f9803bd0e47",
+        "text": "Hollis Lowe and Corvin Marrow repaired a warped cider press that had been unused since the June storm; the work took 2 hours and cost 59 silver marks from the harvest fund. Corvin then told Pim Tarr at the watch tower that the job was done and promised to inspect it again after 9 days. | When: September 9, 2025 | Where: Stone bridge over the Lisse; watch tower | Involving: Hollis Lowe, Corvin Marrow, Pim Tarr",
+        "type": "world",
+        "entities": [
+          "Corvin Marrow",
+          "Hollis Lowe",
+          "Pim Tarr",
+          "cider press",
+          "harvest fund",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "context": "",
+        "occurred_start": "2025-09-08T23:00:00.020000+00:00",
+        "occurred_end": "2025-09-08T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.020000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_17",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9959021244060194,
+          "reranker": null,
+          "semantic": 0.399693489776062,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "02997416-c7f8-427b-bd6c-ee4c2f2f73f5",
+        "text": "Lorcan Okonkwo-Hart and Ysolde Fenwright repaired the weather vane, which had been out of use since the May storm; the work took 7 hours and cost 100 silver marks from the chapel fund. Ysolde told Bastian Delacorte it was done and promised to inspect it again on August 28, 2025. | When: August 20, 2025 | Where: Lantern market; Ysolde later went to the reed beds below the weir to tell Bastian Delacorte | Involving: Lorcan Okonkwo-Hart, Ysolde Fenwright, Bastian Delacorte",
+        "type": "world",
+        "entities": [
+          "Bastian Delacorte",
+          "Lorcan Okonkwo-Hart",
+          "Ysolde Fenwright",
+          "chapel fund",
+          "lantern market",
+          "reed beds",
+          "weather vane",
+          "weir"
+        ],
+        "context": "",
+        "occurred_start": "2025-08-19T23:00:00.010000+00:00",
+        "occurred_end": "2025-08-19T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.010000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_5",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9940182649036022,
+          "reranker": null,
+          "semantic": 0.4274389452490621,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "fbe8d868-a058-45aa-9207-2d9deb32ebfd",
+        "text": "Fenna Quint and Tamsin Sallow repaired a leaking rowboat that had been unused since the May storm; the work took 7 hours and cost 46 silver marks from the harbour fund. Tamsin then told Rosalind Brennick at the lantern market that the job was done and promised to inspect it again after 8 days. | When: August 8, 2025 | Where: Orchard behind the inn; lantern market | Involving: Fenna Quint, Tamsin Sallow, Rosalind Brennick",
+        "type": "world",
+        "entities": [
+          "Fenna Quint",
+          "Rosalind Brennick",
+          "Tamsin Sallow",
+          "harbour fund",
+          "lantern market",
+          "orchard behind the inn",
+          "rowboat"
+        ],
+        "context": "",
+        "occurred_start": "2025-08-07T23:00:00.010000+00:00",
+        "occurred_end": "2025-08-07T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.010000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_17",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9844706862164639,
+          "reranker": null,
+          "semantic": 0.40634412263993336,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "36dca6fd-9b3d-4156-a838-b4d327368f40",
+        "text": "Wenna Brennick met Hollis Ivers at the lantern market and repaired the weather vane in 4 hours for 55 silver marks from the harvest fund. Hollis told Ilse Vey the job was done and promised to inspect it again after 8 days. | When: November 9, 2025 | Where: the lantern market | Involving: Wenna Brennick, Hollis Ivers, Ilse Vey | The weather vane had been out of use since the storm of February.",
+        "type": "world",
+        "entities": [
+          "Fenna Brennick",
+          "Hollis Ivers",
+          "Ilse Vey",
+          "harvest fund",
+          "lantern market",
+          "weather vane"
+        ],
+        "context": "",
+        "occurred_start": "2025-11-08T23:00:00.040000+00:00",
+        "occurred_end": "2025-11-08T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.040000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_12",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9821405906402028,
+          "reranker": null,
+          "semantic": 0.3587115909254589,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "41f8a365-0470-4581-baa9-35274054b04b",
+        "text": "Corvin Marrow met Rosalind Brennick at the watch tower and repaired a split water wheel, out of use since the November storm. The work took 7 hours, cost 34 silver marks from the market fund, and Rosalind promised to inspect it again on October 19, 2025; she told Greta Quell the job was done. | When: October 14, 2025 | Where: the watch tower | Involving: Corvin Marrow, Rosalind Brennick, Greta Quell | Repairing the split water wheel, which had been out of use.",
+        "type": "world",
+        "entities": [
+          "Corvin Marrow",
+          "Greta Quell",
+          "Rosalind Brennick",
+          "market fund",
+          "watch tower",
+          "water wheel"
+        ],
+        "context": "",
+        "occurred_start": "2025-10-13T23:00:00.010000+00:00",
+        "occurred_end": "2025-10-13T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.010000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_18",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9779141278228078,
+          "reranker": null,
+          "semantic": 0.4094801113868818,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "188cad30-806f-4f04-9498-4ac875ae7c94",
+        "text": "Ilse Ambry met Pim Tarr at the mill on Wren Lane and repaired a cracked bronze bell, out of use since the December storm. The work took 2 hours, cost 47 silver marks from the harbour fund, and Pim promised to inspect it again on November 21, 2025; he told Tobiah Thistlewood the job was done. | When: November 15, 2025 | Where: the mill on Wren Lane; the old granary | Involving: Ilse Ambry, Pim Tarr, Tobiah Thistlewood | Repairing the cracked bronze bell, which had been out of use.",
+        "type": "world",
+        "entities": [
+          "Ilse Ambry",
+          "Pim Tarr",
+          "Tobiah Thistlewood",
+          "bronze bell",
+          "harbour fund",
+          "mill on Wren Lane",
+          "old granary"
+        ],
+        "context": "",
+        "occurred_start": "2025-11-14T23:00:00.020000+00:00",
+        "occurred_end": "2025-11-14T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.020000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_18",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9758435730636452,
+          "reranker": null,
+          "semantic": 0.4243352540594396,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "db8c35c8-82d7-418c-ad5c-bf8222f5f708",
+        "text": "Greta Fenwright met Dorian Hale at the stone bridge over the Lisse and repaired a warped cider press in 2 hours for 29 silver marks from the market fund. Dorian told Tamsin Lowe the job was done and promised to inspect it again after 6 days. | When: November 7, 2025 | Where: the stone bridge over the Lisse | Involving: Greta Fenwright, Dorian Hale, Tamsin Lowe | The cider press had been out of use since the storm of December.",
+        "type": "world",
+        "entities": [
+          "Dorian Hale",
+          "Greta Fenwright",
+          "Tamsin Lowe",
+          "cider press",
+          "market fund",
+          "stone bridge over the Lisse"
+        ],
+        "context": "",
+        "occurred_start": "2025-11-06T23:00:00.020000+00:00",
+        "occurred_end": "2025-11-06T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.020000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_12",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9592477971882003,
+          "reranker": null,
+          "semantic": 0.36197224847383136,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "28d7c4a8-8aac-4474-b928-e065f282dda6",
+        "text": "Dorian Thistlewood and Orla Okonkwo-Hart repaired a fishing net that had been unused since the April storm; the work took 6 hours and cost 33 silver marks from the market fund. Orla then told Edric Carrow at the orchard behind the inn that the job was done and promised to inspect it again after 7 days. | When: August 7, 2025 | Where: Clockmaker's yard; orchard behind the inn | Involving: Dorian Thistlewood, Orla Okonkwo-Hart, Edric Carrow",
+        "type": "world",
+        "entities": [
+          "Dorian Thistlewood",
+          "Edric Carrow",
+          "Orla Okonkwo-Hart",
+          "clockmaker's yard",
+          "fishing net",
+          "market fund",
+          "orchard behind the inn"
+        ],
+        "context": "",
+        "occurred_start": "2025-08-06T23:00:00+00:00",
+        "occurred_end": "2025-08-06T23:00:00+00:00",
+        "mentioned_at": "2026-02-20T07:00:00+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_17",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9512479345153557,
+          "reranker": null,
+          "semantic": 0.411148485213537,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "0b1faa61-4bb5-471b-974a-0374312a551a",
+        "text": "Anselm Quint and Saskia Sallow repaired a torn fishing net in 3 hours for 48 silver marks from the harvest fund. Saskia told Orla Brennick the work was done and promised to inspect it again after 4 days. | When: July 16, 2025 | Where: Clockmaker's yard; orchard behind the inn | Involving: Anselm Quint, Saskia Sallow, Orla Brennick | The fishing net had been out of use since the January storm.",
+        "type": "world",
+        "entities": [
+          "Anselm Quint",
+          "Hagelstein chronicle",
+          "Orla Brennick",
+          "Saskia Sallow",
+          "clockmaker's yard",
+          "fishing net",
+          "harvest fund",
+          "orchard behind the inn"
+        ],
+        "context": "",
+        "occurred_start": "2025-07-15T23:00:00.030000+00:00",
+        "occurred_end": "2025-07-15T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.030000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_4",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9484314688554059,
+          "reranker": null,
+          "semantic": 0.401209780563192,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "b8cae94f-cdd2-4c06-9861-54add2d7180f",
+        "text": "Tamsin Ivers and Edric Pellingham repaired the granary roof at the dye works; the two-hour job cost 53 silver marks from the harvest fund. Edric told Anselm Merriweather at the orchard behind the inn and promised to inspect it again after 3 days; the roof had been out of use since the December storm. | When: July 23, 2025 | Where: Dye works; orchard behind the inn | Involving: Tamsin Ivers, Edric Pellingham, Anselm Merriweather | The granary roof had been out of use since the December storm.",
+        "type": "world",
+        "entities": [
+          "Anselm Merriweather",
+          "December storm",
+          "Edric Pellingham",
+          "Hagelstein chronicle",
+          "Tamsin Ivers",
+          "dye works",
+          "granary roof",
+          "harvest fund",
+          "inn",
+          "orchard"
+        ],
+        "context": "",
+        "occurred_start": "2025-07-22T23:00:00.020000+00:00",
+        "occurred_end": "2025-07-22T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.020000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_10",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9462714834536821,
+          "reranker": null,
+          "semantic": 0.4063467793648885,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "5edd11ca-3ffe-4cbd-82af-dec7ee65f3fc",
+        "text": "Greta Lowe and Dorian Marrow repaired a leaking rowboat in 4 hours for 61 silver marks from the festival fund. Dorian told Tamsin Tarr the work was done and promised to inspect it again after 5 days. | When: July 17, 2025 | Where: Orchard behind the inn; lantern market | Involving: Greta Lowe, Dorian Marrow, Tamsin Tarr | The rowboat had been out of use since the February storm.",
+        "type": "world",
+        "entities": [
+          "Dorian Carrow",
+          "Greta Lowe",
+          "Hagelstein chronicle",
+          "Tamsin Tarr",
+          "festival fund",
+          "lantern market",
+          "orchard behind the inn",
+          "rowboat"
+        ],
+        "context": "",
+        "occurred_start": "2025-07-16T23:00:00.040000+00:00",
+        "occurred_end": "2025-07-16T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.040000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_4",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9460286192347568,
+          "reranker": null,
+          "semantic": 0.41482647599940536,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "67fc2f44-387d-4ad8-8f67-43be173e5282",
+        "text": "Dorian Hale and Orla Quint repaired the split water wheel, out of use since the May storm; the work took 7 hours and cost 94 silver marks from the school fund. Orla told Edric Marrow the job was done and promised to inspect it again after 11 days. | When: December 12, 2025 | Where: Watch tower | Involving: Dorian Hale, Orla Quint, Edric Marrow",
+        "type": "world",
+        "entities": [
+          "Dorian Hale",
+          "Edric Marrow",
+          "Orla Quint",
+          "school fund",
+          "water wheel"
+        ],
+        "context": "",
+        "occurred_start": "2025-12-11T23:00:00.010000+00:00",
+        "occurred_end": "2025-12-11T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.010000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_13",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9420021380813179,
+          "reranker": null,
+          "semantic": 0.40198711207861026,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "8283a7a9-5e7a-45c0-b087-5a064d90b496",
+        "text": "Entry 160: Ysolde Rook and Ilse Thistlewood repaired a warped cider press, out of use since the September storm; the work took 5 hours and cost 104 silver marks from the chapel fund. Ilse told Yusra Sallow the job was done and promised to inspect it again after 9 days. | When: June 20, 2025 | Where: Stone bridge over the Lisse; watch tower | Involving: Ysolde Rook, Ilse Thistlewood, Yusra Sallow",
+        "type": "world",
+        "entities": [
+          "December storm",
+          "Hagelstein chronicle",
+          "Ilse Thistlewood",
+          "Ysolde Rook",
+          "Yusra Sallow",
+          "chapel fund",
+          "cider press",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "context": "",
+        "occurred_start": "2025-06-19T23:00:00.050000+00:00",
+        "occurred_end": "2025-06-19T23:00:00.050000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.050000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_9",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9374622565364593,
+          "reranker": null,
+          "semantic": 0.3843285967383323,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "594db85e-9053-4dd4-a401-9c5412d319a5",
+        "text": "Nadia Lowe and Leopold Marrow repaired the loom, out of use since the April storm; the work took 6 hours and cost 105 silver marks from the chapel fund. Leopold told Lorcan Tarr the job was done and promised to inspect it again after 7 days. | When: August 27, 2025 | Where: Ferry landing | Involving: Nadia Lowe, Leopold Marrow, Lorcan Tarr",
+        "type": "world",
+        "entities": [
+          "Leopold Marrow",
+          "Lorcan Tarr",
+          "Nadia Lowe",
+          "chapel fund",
+          "ferry landing",
+          "loom"
+        ],
+        "context": "",
+        "occurred_start": "2025-08-26T23:00:00+00:00",
+        "occurred_end": "2025-08-26T23:00:00+00:00",
+        "mentioned_at": "2026-02-20T07:00:00+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_11",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9287716894977169,
+          "reranker": null,
+          "semantic": 0.41323604794666335,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "a2e6074c-3e7d-4b66-99de-976467664ae9",
+        "text": "Saskia Quell and Casimir Vey repaired a well pump that had been unusable since the March storm; the work took 5 hours and cost 20 silver marks from the chapel fund. Casimir told Nadia Fenwright it was done and promised to inspect it again after 6 days. | When: August 6, 2025 | Where: Chapel of Saint Odo | Involving: Saskia Quell, Casimir Vey, Nadia Fenwright",
+        "type": "world",
+        "entities": [
+          "Casimir Vey",
+          "Hagelstein chronicle",
+          "Nadia Fenwright",
+          "Saskia Quell",
+          "chapel fund",
+          "well pump"
+        ],
+        "context": "",
+        "occurred_start": "2025-08-05T23:00:00.050000+00:00",
+        "occurred_end": "2025-08-05T23:00:00.050000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.050000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_16",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9210304060626576,
+          "reranker": null,
+          "semantic": 0.40708631482123203,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "4f360784-7f44-492a-8330-b3a1a53925a3",
+        "text": "Nadia Sallow and Leopold Carrow repaired a warped cider press, out of use since the March storm; the work took 5 hours and cost 44 silver marks from the harbour fund. Leopold told Lorcan Ivers the job was done and promised to inspect it again after 3 days. | When: April 22, 2025 | Where: Met at the stone bridge over the Lisse; repair location not specified. | Involving: Nadia Sallow, Leopold Carrow, Lorcan Ivers | The cider press had been out of use since the March storm.",
+        "type": "world",
+        "entities": [
+          "Hagelstein chronicle",
+          "Leopold Carrow",
+          "Lorcan Ivers",
+          "March storm",
+          "Nadia Sallow",
+          "harbour fund",
+          "stone bridge over the Lisse",
+          "warped cider press",
+          "watch tower"
+        ],
+        "context": "",
+        "occurred_start": "2025-04-21T23:00:00.050000+00:00",
+        "occurred_end": "2025-04-21T23:00:00.050000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.050000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_14",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9170884076375421,
+          "reranker": null,
+          "semantic": 0.41594657680723546,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "ed9aef0f-c8fa-402e-9a28-2da4ca376920",
+        "text": "Greta Rook and Dorian Thistlewood repaired a fence that had been unusable since the November storm; the work took 7 hours and cost 58 silver marks from the harvest fund. Dorian told Tamsin Sallow it was done and promised to inspect it again after 11 days. | When: June 2, 2025 | Where: Old granary | Involving: Greta Rook, Dorian Thistlewood, Tamsin Sallow",
+        "type": "world",
+        "entities": [
+          "Dorian Thistlewood",
+          "Greta Rook",
+          "Hagelstein chronicle",
+          "Tamsin Sallow",
+          "fence",
+          "harvest fund"
+        ],
+        "context": "",
+        "occurred_start": "2025-06-01T23:00:00.010000+00:00",
+        "occurred_end": "2025-06-01T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.010000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_16",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9106663612953037,
+          "reranker": null,
+          "semantic": 0.38755194031126705,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "d88d41f7-8324-4205-b74d-81f28103db31",
+        "text": "Ilse Vey and Pim Merriweather repaired a torn fishing net, out of use since the January storm; the work took 3 hours and cost 18 silver marks from the chapel fund. Pim told Tobiah Hale the job was done and promised to inspect it again after 10 days. | When: March 20, 2025 | Where: Met at the clockmaker's yard; repair location not specified. | Involving: Ilse Vey, Pim Merriweather, Tobiah Hale | The fishing net had been out of use since the January storm.",
+        "type": "world",
+        "entities": [
+          "Hagelstein chronicle",
+          "Ilse Vey",
+          "January storm",
+          "Pim Merriweather",
+          "Tobiah Hale",
+          "chapel fund",
+          "clockmaker's yard",
+          "orchard behind the inn",
+          "torn fishing net"
+        ],
+        "context": "",
+        "occurred_start": "2025-03-19T23:00:00.030000+00:00",
+        "occurred_end": "2025-03-19T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.030000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_14",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9061538461538461,
+          "reranker": null,
+          "semantic": 0.4264369991711694,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "306d01bb-08f1-4dec-b88c-cda70258f4de",
+        "text": "In Entry 117 of the Hagelstein chronicle, Tamsin Merriweather and Edric Rook repaired a weather vane that had been out of use since the February storm. The four-hour job cost 85 silver marks from the school fund; Edric told Anselm Quint it was done and promised to inspect it again on March 16, 2025. | When: March 5, 2025 | Where: Lantern market; reed beds below the weir | Involving: Tamsin Merriweather, Edric Rook, Anselm Quint",
+        "type": "world",
+        "entities": [
+          "Anselm Quint",
+          "Edric Rook",
+          "Hagelstein chronicle",
+          "Tamsin Merriweather",
+          "lantern market",
+          "reed beds below the weir",
+          "school fund",
+          "weather vane"
+        ],
+        "context": "",
+        "occurred_start": "2025-03-04T23:00:00.040000+00:00",
+        "occurred_end": "2025-03-04T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.040000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_2",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9033846153846152,
+          "reranker": null,
+          "semantic": 0.428535010076724,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "3be4a2d0-4feb-4078-967b-71b1a1be2d72",
+        "text": "Pim Merriweather and Greta Rook repaired the granary roof; the work took 2 hours and cost 83 silver marks from the bridge fund. Greta told Fenna Quint the job was done and promised to inspect it again on May 31, 2025. | When: May 25, 2025 | Where: the dye works | Involving: Pim Merriweather, Greta Rook, Fenna Quint | The granary roof had been out of use since the June storm.",
+        "type": "world",
+        "entities": [
+          "Fenna Quint",
+          "Greta Rook",
+          "Pim Merriweather",
+          "bridge fund",
+          "dye works",
+          "granary roof"
+        ],
+        "context": "",
+        "occurred_start": "2025-05-24T23:00:00.020000+00:00",
+        "occurred_end": "2025-05-24T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.020000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_15",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9007704526184016,
+          "reranker": null,
+          "semantic": 0.41571752496976844,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "e7ffbd28-0b93-4293-8c43-f475ec6bc5ff",
+        "text": "Bastian Okonkwo-Hart and Yusra Fenwright repaired a leaking rowboat, out of use since the February storm; the work took 4 hours and cost 31 silver marks from the market fund. Yusra told Wenna Delacorte the job was done and promised to inspect it again after 11 days. | When: March 21, 2025 | Where: Met at the orchard behind the inn; repair location not specified. | Involving: Bastian Okonkwo-Hart, Yusra Fenwright, Wenna Delacorte | The rowboat had been out of use since the February storm.",
+        "type": "world",
+        "entities": [
+          "Bastian Okonkwo-Hart",
+          "February storm",
+          "Hagelstein chronicle",
+          "Wenna Delacorte",
+          "Yusra Fenwright",
+          "lantern market",
+          "leaking rowboat",
+          "market fund",
+          "orchard behind the inn"
+        ],
+        "context": "",
+        "occurred_start": "2025-03-20T23:00:00.040000+00:00",
+        "occurred_end": "2025-03-20T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.040000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_14",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9006153846153846,
+          "reranker": null,
+          "semantic": 0.4056499767406083,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "de89687b-3f85-4b7d-bc3d-b02e7f563763",
+        "text": "The ferry-winch repair took place at the Reed beds below the weir.",
+        "type": "observation",
+        "entities": [
+          "Bastian Merriweather",
+          "Hagelstein chronicle",
+          "Hollis Ivers",
+          "Lorcan Ivers",
+          "Tobiah Carrow",
+          "Ysolde Pellingham",
+          "Yusra Sallow",
+          "ferry winch",
+          "festival fund",
+          "reed beds below the weir",
+          "school fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-07-04T23:00:00.040000+00:00",
+        "occurred_end": "2025-09-02T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8991824079994868,
+          "reranker": null,
+          "semantic": 0.796432775750388,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "f46d7010-1e8a-49bb-8796-b9cc8229ff70",
+        "text": "Anselm Tarr and Saskia Quell repaired a loom that had been unusable since the October storm; the work took 6 hours and cost 45 silver marks from the harbour fund. Saskia told Orla Okonkwo-Hart it was done and promised to inspect it again after 10 days. | When: June 1, 2025 | Where: Ferry landing | Involving: Anselm Tarr, Saskia Quell, Orla Okonkwo-Hart",
+        "type": "world",
+        "entities": [
+          "Anselm Tarr",
+          "Hagelstein chronicle",
+          "Orla Okonkwo-Hart",
+          "Saskia Quell",
+          "harbour fund",
+          "loom"
+        ],
+        "context": "",
+        "occurred_start": "2025-05-31T23:00:00+00:00",
+        "occurred_end": "2025-05-31T23:00:00+00:00",
+        "mentioned_at": "2026-02-20T07:00:00+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_16",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.895841098944732,
+          "reranker": null,
+          "semantic": 0.4138565801175904,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "5d40ca01-2371-48b5-9a07-345c79624d79",
+        "text": "Entry 159: Hollis Tarr and Corvin Quell repaired a leaking rowboat, out of use since the August storm; the work took 4 hours and cost 91 silver marks from the school fund. Corvin told Pim Okonkwo-Hart the job was done and promised to inspect it again after 8 days. | When: May 19, 2025 | Where: Orchard behind the inn; lantern market | Involving: Hollis Tarr, Corvin Quell, Pim Okonkwo-Hart",
+        "type": "world",
+        "entities": [
+          "August storm",
+          "Corvin Quell",
+          "Hagelstein chronicle",
+          "Hollis Tarr",
+          "Pim Okonkwo-Hart",
+          "lantern market",
+          "orchard behind the inn",
+          "rowboat",
+          "school fund"
+        ],
+        "context": "",
+        "occurred_start": "2025-05-18T23:00:00.040000+00:00",
+        "occurred_end": "2025-05-18T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.040000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_9",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8948024772951102,
+          "reranker": null,
+          "semantic": 0.40068759592634073,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "6a9ddc5b-276f-48f2-9a09-9ebf1592df2f",
+        "text": "The repair took place at the dye works.",
+        "type": "observation",
+        "entities": [
+          "Anselm Merriweather",
+          "Bastian Okonkwo-Hart",
+          "December storm",
+          "Edric Pellingham",
+          "Hagelstein chronicle",
+          "Lorcan Tarr",
+          "Tamsin Ivers",
+          "Ysolde Quell",
+          "dye works",
+          "festival fund",
+          "granary roof",
+          "harvest fund",
+          "inn",
+          "orchard"
+        ],
+        "context": null,
+        "occurred_start": "2025-07-22T23:00:00.020000+00:00",
+        "occurred_end": "2025-12-09T23:00:00.050000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.050000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8935052187235301,
+          "reranker": null,
+          "semantic": 0.46764857080858013,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "d64db372-289a-40e5-af33-44ceacf23485",
+        "text": "Bastian Quint and Yusra Sallow repaired a cracked bronze bell at the mill on Wren Lane; the five-hour job cost 92 silver marks from the school fund. Yusra told Wenna Brennick at the old granary and promised to inspect it again after 6 days; the bell had been out of use since the March storm. | When: August 26, 2025 | Where: Mill on Wren Lane; old granary | Involving: Bastian Quint, Yusra Sallow, Wenna Brennick | The bronze bell had been out of use since the March storm.",
+        "type": "world",
+        "entities": [
+          "Bastian Quint",
+          "Fenna Brennick",
+          "Hagelstein chronicle",
+          "March storm",
+          "Yusra Sallow",
+          "bronze bell",
+          "mill on Wren Lane",
+          "old granary",
+          "school fund"
+        ],
+        "context": "",
+        "occurred_start": "2025-08-25T23:00:00.050000+00:00",
+        "occurred_end": "2025-08-25T23:00:00.050000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.050000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_10",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8862347401299826,
+          "reranker": null,
+          "semantic": 0.38318389777673056,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "84e18721-63f1-4694-8d2a-e42e8bfa60ce",
+        "text": "In Entry 115 of the Hagelstein chronicle, Casimir Marrow and Bastian Brennick repaired a warped cider press that had been out of use since the December storm. The two-hour job cost 59 silver marks from the festival fund; Bastian told Leopold Quell it was done and promised to inspect it again on March 12, 2025. | When: March 3, 2025 | Where: Stone bridge over the Lisse; watch tower | Involving: Casimir Marrow, Bastian Brennick, Leopold Quell",
+        "type": "world",
+        "entities": [
+          "Bastian Brennick",
+          "Casimir Carrow",
+          "Hagelstein chronicle",
+          "Leopold Quell",
+          "cider press",
+          "festival fund",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "context": "",
+        "occurred_start": "2025-03-02T23:00:00.020000+00:00",
+        "occurred_end": "2025-03-02T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.020000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_2",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8839999999999999,
+          "reranker": null,
+          "semantic": 0.377632658482395,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "c678ab21-bc5d-4764-ae4d-1834016e786b",
+        "text": "Marit Ambry met Lorcan Tarr at the clockmaker's yard and repaired a torn fishing net in 6 hours for 93 silver marks from the school fund. Lorcan told Casimir Thistlewood the job was done and promised to inspect it again after 4 days. | When: October 5, 2025 | Where: the clockmaker's yard | Involving: Marit Ambry, Lorcan Tarr, Casimir Thistlewood | The net had been out of use since the storm of October.",
+        "type": "world",
+        "entities": [
+          "Casimir Thistlewood",
+          "Lorcan Tarr",
+          "Marit Ambry",
+          "clockmaker's yard",
+          "fishing net",
+          "school fund"
+        ],
+        "context": "",
+        "occurred_start": "2025-10-04T23:00:00+00:00",
+        "occurred_end": "2025-10-04T23:00:00+00:00",
+        "mentioned_at": "2026-02-20T07:00:00+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_12",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8811683541790748,
+          "reranker": null,
+          "semantic": 0.3686486995553946,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "bf2a2361-7a2d-4023-a49d-63d560447e61",
+        "text": "Dorian Marrow and Orla Brennick repaired the chapel organ, which had been out of use since the July storm; the work took 3 hours and cost 36 silver marks from the harbour fund. Orla told Edric Quell it was done and promised to inspect it again on October 2, 2025. | When: September 22, 2025 | Where: Lower meadow; Orla later went to the lantern market to tell Edric Quell | Involving: Dorian Marrow, Orla Brennick, Edric Quell",
+        "type": "world",
+        "entities": [
+          "Dorian Carrow",
+          "Edric Quell",
+          "Orla Brennick",
+          "chapel organ",
+          "harbour fund",
+          "lantern market",
+          "lower meadow"
+        ],
+        "context": "",
+        "occurred_start": "2025-09-21T23:00:00.030000+00:00",
+        "occurred_end": "2025-09-21T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.030000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_5",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8811028391570964,
+          "reranker": null,
+          "semantic": 0.3862135704233528,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "5d1d5493-6032-4c71-8a51-bf42293ce132",
+        "text": "Rosalind Ambry and Anselm Tarr repaired the weather vane; the work took 7 hours and cost 70 silver marks from the festival fund. Anselm told Dorian Thistlewood the job was done and promised to inspect it again on April 29, 2025. | When: April 24, 2025 | Where: the lantern market | Involving: Rosalind Ambry, Anselm Tarr, Dorian Thistlewood | The weather vane had been out of use since the May storm.",
+        "type": "world",
+        "entities": [
+          "Anselm Tarr",
+          "Dorian Thistlewood",
+          "Rosalind Ambry",
+          "festival fund",
+          "lantern market",
+          "weather vane"
+        ],
+        "context": "",
+        "occurred_start": "2025-04-23T23:00:00.010000+00:00",
+        "occurred_end": "2025-04-23T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.010000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_15",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8734125930255002,
+          "reranker": null,
+          "semantic": 0.31703193822424613,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "0c734757-5c90-4ca3-8622-fb9ac5ada910",
+        "text": "The well-pump repair took place at the Chapel of Saint Odo and the reed beds below the weir.",
+        "type": "observation",
+        "entities": [
+          "Casimir Carrow",
+          "Hagelstein chronicle",
+          "Lorcan Okonkwo-Hart",
+          "Marit Thistlewood",
+          "chapel of Saint Odo",
+          "harbour fund",
+          "reed beds below the weir",
+          "well pump"
+        ],
+        "context": null,
+        "occurred_start": "2025-07-14T23:00:00.020000+00:00",
+        "occurred_end": "2025-07-14T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8716494098659238,
+          "reranker": null,
+          "semantic": 0.7032243812282511,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "04aa4957-f3a9-44da-81c0-2fa1c3a58c88",
+        "text": "Leopold Carrow and Wenna Delacorte repaired a split water wheel; the work took 4 hours and cost 19 silver marks from the chapel fund. Wenna told Ysolde Pellingham the job was done and promised to inspect it again on June 4, 2025. | When: May 27, 2025 | Where: the watch tower | Involving: Leopold Carrow, Wenna Delacorte, Ysolde Pellingham | The water wheel had been out of use since the August storm.",
+        "type": "world",
+        "entities": [
+          "Leopold Carrow",
+          "Wenna Delacorte",
+          "Ysolde Pellingham",
+          "chapel fund",
+          "watch tower",
+          "water wheel"
+        ],
+        "context": "",
+        "occurred_start": "2025-05-26T23:00:00.040000+00:00",
+        "occurred_end": "2025-05-26T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.040000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_15",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.870443380755656,
+          "reranker": null,
+          "semantic": 0.4077130056215268,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "a62df246-a6e5-4a57-9d08-0b8ad21b9af6",
+        "text": "Hollis Merriweather and Corvin Rook repaired a cracked bronze bell, which had been out of use since the September storm; the work took 5 hours and cost 62 silver marks from the festival fund. Corvin told Pim Quint it was done and promised to inspect it again on October 27, 2025. | When: October 24, 2025 | Where: Mill on Wren Lane; Corvin later went to the old granary to tell Pim Quint | Involving: Hollis Merriweather, Corvin Rook, Pim Quint",
+        "type": "world",
+        "entities": [
+          "Corvin Rook",
+          "Hollis Merriweather",
+          "Pim Quint",
+          "bronze bell",
+          "festival fund",
+          "mill on Wren Lane",
+          "old granary"
+        ],
+        "context": "",
+        "occurred_start": "2025-10-23T23:00:00.050000+00:00",
+        "occurred_end": "2025-10-23T23:00:00.050000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.050000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_5",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8653752541569523,
+          "reranker": null,
+          "semantic": 0.3751233061580739,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "0e33b088-500e-4273-bc1f-682dbbeff5c3",
+        "text": "The repair was associated with the reed beds below the weir and the old granary.",
+        "type": "observation",
+        "entities": [
+          "Casimir Hale",
+          "Fenna Vey",
+          "Hagelstein chronicle",
+          "Leopold Quell",
+          "May storm",
+          "Nadia Lowe",
+          "Saskia Fenwright",
+          "Ysolde Fenwright",
+          "ferry winch",
+          "harvest fund",
+          "market fund",
+          "old granary",
+          "reed beds below the weir"
+        ],
+        "context": null,
+        "occurred_start": "2025-04-15T23:00:00.010000+00:00",
+        "occurred_end": "2025-06-13T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8641043605117644,
+          "reranker": null,
+          "semantic": 0.8219534587137992,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "01738725-11b4-4244-bc63-f1a98b507fd7",
+        "text": "Casimir Hale and Bastian Quint repaired the signal lantern at the rope walk; the six-hour job cost 27 silver marks from the market fund. Bastian told Leopold Marrow at the old granary and promised to inspect it again after 10 days; the lantern had been out of use since the October storm. | When: June 21, 2025 | Where: Rope walk; old granary | Involving: Casimir Hale, Bastian Quint, Leopold Marrow | The signal lantern had been out of use since the October storm.",
+        "type": "world",
+        "entities": [
+          "Bastian Quint",
+          "Casimir Hale",
+          "Hagelstein chronicle",
+          "Leopold Marrow",
+          "October storm",
+          "market fund",
+          "old granary",
+          "rope walk",
+          "signal lantern"
+        ],
+        "context": "",
+        "occurred_start": "2025-06-20T23:00:00+00:00",
+        "occurred_end": "2025-06-20T23:00:00+00:00",
+        "mentioned_at": "2026-02-20T07:00:00+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_10",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8627772330905148,
+          "reranker": null,
+          "semantic": 0.3186481572518397,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "92b73081-74b7-42ce-9caa-4e6c66daa86f",
+        "text": "Corvin Quell and Rosalind Vey repaired the chapel organ at the lower meadow; the three-hour job cost 66 silver marks from the festival fund. Rosalind told Greta Fenwright at the lantern market and promised to inspect it again after 4 days; the organ had been out of use since the January storm. | When: July 24, 2025 | Where: Lower meadow; lantern market | Involving: Corvin Quell, Rosalind Vey, Greta Fenwright | The chapel organ had been out of use since the January storm.",
+        "type": "world",
+        "entities": [
+          "Corvin Quell",
+          "Greta Fenwright",
+          "Hagelstein chronicle",
+          "January storm",
+          "Rosalind Vey",
+          "chapel organ",
+          "festival fund",
+          "lantern market",
+          "lower meadow"
+        ],
+        "context": "",
+        "occurred_start": "2025-07-23T23:00:00.030000+00:00",
+        "occurred_end": "2025-07-23T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.030000+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_10",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8613238956484832,
+          "reranker": null,
+          "semantic": 0.37771789815572654,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "19d1bf0c-7b77-453b-8413-e922ea7f3c6a",
+        "text": "Bastian Merriweather told Leopold Hale at the reed beds below the weir that the job was done.",
+        "type": "observation",
+        "entities": [
+          "Bastian Merriweather",
+          "Casimir Vey",
+          "Leopold Hale",
+          "bridge fund",
+          "lantern market",
+          "reed beds below the weir",
+          "weather vane"
+        ],
+        "context": null,
+        "occurred_start": "2025-09-10T23:00:00.040000+00:00",
+        "occurred_end": "2025-09-10T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8607140088607552,
+          "reranker": null,
+          "semantic": 0.5729179733199732,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "ec629ff5-d529-4485-bd00-61d0014d3027",
+        "text": "Corvin Marrow and Rosalind Brennick repaired a split water wheel on October 14, 2025.",
+        "type": "observation",
+        "entities": [
+          "Corvin Marrow",
+          "Greta Quell",
+          "Rosalind Brennick",
+          "market fund",
+          "watch tower",
+          "water wheel"
+        ],
+        "context": null,
+        "occurred_start": "2025-10-13T23:00:00.010000+00:00",
+        "occurred_end": "2025-10-13T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8576872070291806,
+          "reranker": null,
+          "semantic": 0.4722435671886359,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "3e3cdcdb-f8ce-4828-9f3d-2efa8a8afeda",
+        "text": "The repair was associated with the Chapel of Saint Odo and the reed beds below the weir.",
+        "type": "observation",
+        "entities": [
+          "Dorian Carrow",
+          "Edric Pellingham",
+          "Hagelstein chronicle",
+          "June storm",
+          "Orla Delacorte",
+          "chapel of Saint Odo",
+          "festival fund",
+          "reed beds below the weir",
+          "well pump"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-16T23:00:00.020000+00:00",
+        "occurred_end": "2025-05-16T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8512325408516296,
+          "reranker": null,
+          "semantic": 0.7660566460173959,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "4a9e9bec-a061-4184-bafe-ee4d4615234f",
+        "text": "Saskia Rook and Casimir Thistlewood repaired the chapel organ, out of use since the April storm; the work took 6 hours and cost 81 silver marks from the bridge fund. Casimir told Nadia Sallow the job was done and promised to inspect it again after 10 days. | When: December 11, 2025 | Where: Lower meadow; lantern market | Involving: Saskia Rook, Casimir Thistlewood, Nadia Sallow",
+        "type": "world",
+        "entities": [
+          "Casimir Thistlewood",
+          "Nadia Sallow",
+          "Saskia Rook",
+          "bridge fund",
+          "chapel organ"
+        ],
+        "context": "",
+        "occurred_start": "2025-12-10T23:00:00+00:00",
+        "occurred_end": "2025-12-10T23:00:00+00:00",
+        "mentioned_at": "2026-02-20T07:00:00+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_13",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8493398848520946,
+          "reranker": null,
+          "semantic": 0.36949774845872385,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "0f72c7ce-c50a-4954-821c-0c238bff3365",
+        "text": "Nadia told Marit Ambry the repair was done at the reed beds below the weir.",
+        "type": "observation",
+        "entities": [
+          "December storm",
+          "Hagelstein chronicle",
+          "Marit Ambry",
+          "Nadia Lowe",
+          "Orla Delacorte",
+          "harbour fund",
+          "lantern market",
+          "reed beds",
+          "weather vane",
+          "weir"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-21T23:00:00.010000+00:00",
+        "occurred_end": "2025-06-21T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8487955132582776,
+          "reranker": null,
+          "semantic": 0.6999579436543572,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "f05ff87c-9457-4630-85c2-19e5b969a192",
+        "text": "In Entry 113 of the Hagelstein chronicle, Hollis Okonkwo-Hart and Corvin Fenwright repaired a fishing net that had been out of use since the October storm. The six-hour job cost 33 silver marks from the harbour fund; Corvin told Pim Delacorte it was done and promised to inspect it again on February 8, 2025. | When: February 1, 2025 | Where: Clockmaker's yard; orchard behind the inn | Involving: Hollis Okonkwo-Hart, Corvin Fenwright, Pim Delacorte",
+        "type": "world",
+        "entities": [
+          "Corvin Fenwright",
+          "Hagelstein chronicle",
+          "Hollis Okonkwo-Hart",
+          "Pim Delacorte",
+          "clockmaker's yard",
+          "fishing net",
+          "harbour fund",
+          "orchard behind the inn"
+        ],
+        "context": "",
+        "occurred_start": "2025-01-31T23:00:00+00:00",
+        "occurred_end": "2025-01-31T23:00:00+00:00",
+        "mentioned_at": "2026-02-20T07:00:00+00:00",
+        "document_id": "hagelstein-chronicle",
+        "metadata": {},
+        "chunk_id": "s21a-huge_hagelstein-chronicle_2",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8424615384615384,
+          "reranker": null,
+          "semantic": 0.39037348178559805,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "086d6e86-d4e2-4eb6-b4e6-474431536cb8",
+        "text": "The split-water-wheel repair took place at the Watch tower.",
+        "type": "observation",
+        "entities": [
+          "Fenna Ambry",
+          "Rosalind Thistlewood",
+          "Tamsin Tarr",
+          "harvest fund",
+          "watch tower",
+          "water wheel"
+        ],
+        "context": null,
+        "occurred_start": "2025-09-22T23:00:00.040000+00:00",
+        "occurred_end": "2025-09-22T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8419544908265163,
+          "reranker": null,
+          "semantic": 0.5396877691932104,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "0c660230-56aa-46dc-9ed0-0e10d6311fd8",
+        "text": "The loom repair took place at the ferry landing and the reed beds below the weir.",
+        "type": "observation",
+        "entities": [
+          "Fenna Okonkwo-Hart",
+          "Hagelstein chronicle",
+          "Rosalind Delacorte",
+          "Tamsin Fenwright",
+          "ткацкий станок",
+          "фонд фестиваля"
+        ],
+        "context": null,
+        "occurred_start": "2025-04-02T23:00:00+00:00",
+        "occurred_end": "2025-04-02T23:00:00+00:00",
+        "mentioned_at": "2026-02-20T07:00:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8369230769230769,
+          "reranker": null,
+          "semantic": 0.7752778550183046,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "353c456e-9e1a-4fe4-baed-a1aa5cc5a332",
+        "text": "The chapel-organ repair took place at the Lower meadow.",
+        "type": "observation",
+        "entities": [
+          "Anselm Ivers",
+          "Dorian Carrow",
+          "Edric Carrow",
+          "Edric Quell",
+          "Orla Brennick",
+          "Tamsin Sallow",
+          "chapel fund",
+          "chapel organ",
+          "harbour fund",
+          "lantern market",
+          "lower meadow"
+        ],
+        "context": null,
+        "occurred_start": "2025-09-21T23:00:00.030000+00:00",
+        "occurred_end": "2025-10-12T23:00:00+00:00",
+        "mentioned_at": "2026-02-20T07:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8227911529957501,
+          "reranker": null,
+          "semantic": 0.4230018993183875,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "4d024f85-4bd3-475c-bd6f-a7fb8a90c77e",
+        "text": "The loom repair took place at the Ferry landing.",
+        "type": "observation",
+        "entities": [
+          "Leopold Marrow",
+          "Lorcan Tarr",
+          "Nadia Lowe",
+          "chapel fund",
+          "ferry landing",
+          "loom"
+        ],
+        "context": null,
+        "occurred_start": "2025-08-26T23:00:00+00:00",
+        "occurred_end": "2025-08-26T23:00:00+00:00",
+        "mentioned_at": "2026-02-20T07:00:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8206430414929522,
+          "reranker": null,
+          "semantic": 0.5342049578787341,
+          "keyword": null
+        },
+        "attachments": null
+      }
+    ],
+    "trace": null,
+    "entities": {
+      "Fenna Ambry": {
+        "entity_id": "da23202e-9aec-44fa-9b9b-4313dd683471",
+        "canonical_name": "Fenna Ambry",
+        "observations": []
+      },
+      "Rosalind Thistlewood": {
+        "entity_id": "e23f676e-8345-4f9d-ba7c-d716e07ac2e4",
+        "canonical_name": "Rosalind Thistlewood",
+        "observations": []
+      },
+      "Tamsin Tarr": {
+        "entity_id": "f4e3020b-142e-4ace-862e-934a5b422010",
+        "canonical_name": "Tamsin Tarr",
+        "observations": []
+      },
+      "harvest fund": {
+        "entity_id": "58d93fcc-d883-49d9-9532-c9ef97c8f76a",
+        "canonical_name": "harvest fund",
+        "observations": []
+      },
+      "watch tower": {
+        "entity_id": "2ca7e795-a04f-45c5-a330-83ebc24f9ce0",
+        "canonical_name": "watch tower",
+        "observations": []
+      },
+      "water wheel": {
+        "entity_id": "356b5d05-c0af-4542-927f-91e22da6c6c7",
+        "canonical_name": "water wheel",
+        "observations": []
+      },
+      "Corvin Marrow": {
+        "entity_id": "cb0e372a-1718-472d-a2f8-b5dd0b739220",
+        "canonical_name": "Corvin Marrow",
+        "observations": []
+      },
+      "Hollis Lowe": {
+        "entity_id": "139f84cb-7dac-44da-b7a2-943241e552ae",
+        "canonical_name": "Hollis Lowe",
+        "observations": []
+      },
+      "Pim Tarr": {
+        "entity_id": "08286324-4cd3-40be-85be-a8cecde24a65",
+        "canonical_name": "Pim Tarr",
+        "observations": []
+      },
+      "cider press": {
+        "entity_id": "a697a38f-a4e4-4f69-9d71-abdafe69255b",
+        "canonical_name": "cider press",
+        "observations": []
+      },
+      "stone bridge over the Lisse": {
+        "entity_id": "c3bce638-2ed4-4ef3-bb4b-0de5f743bde8",
+        "canonical_name": "stone bridge over the Lisse",
+        "observations": []
+      },
+      "Bastian Delacorte": {
+        "entity_id": "6c88891f-8cb9-485d-9101-f8e04254d6ca",
+        "canonical_name": "Bastian Delacorte",
+        "observations": []
+      },
+      "Lorcan Okonkwo-Hart": {
+        "entity_id": "abab2dfa-7556-4470-a2e8-82964dc1449d",
+        "canonical_name": "Lorcan Okonkwo-Hart",
+        "observations": []
+      },
+      "Ysolde Fenwright": {
+        "entity_id": "e63d0186-9e77-4977-b87f-f5a76bcb340f",
+        "canonical_name": "Ysolde Fenwright",
+        "observations": []
+      },
+      "chapel fund": {
+        "entity_id": "37709866-47a5-48d9-b5d9-0dce1509284f",
+        "canonical_name": "chapel fund",
+        "observations": []
+      },
+      "lantern market": {
+        "entity_id": "fcc95b73-fc23-4dba-a90c-1295aadfe95b",
+        "canonical_name": "lantern market",
+        "observations": []
+      },
+      "reed beds": {
+        "entity_id": "42e14656-3b97-445c-b912-ae83f22f696f",
+        "canonical_name": "reed beds",
+        "observations": []
+      },
+      "weather vane": {
+        "entity_id": "e7020e2a-ecbe-4160-ba95-cfcd440d34de",
+        "canonical_name": "weather vane",
+        "observations": []
+      },
+      "weir": {
+        "entity_id": "36225a4f-e908-412e-a9ca-6bbc23437877",
+        "canonical_name": "weir",
+        "observations": []
+      },
+      "Fenna Quint": {
+        "entity_id": "f735173a-87b1-40ad-9a73-ab8ece6b47b2",
+        "canonical_name": "Fenna Quint",
+        "observations": []
+      },
+      "Rosalind Brennick": {
+        "entity_id": "a021b23e-c660-4ee2-a17a-6433d8d64cf4",
+        "canonical_name": "Rosalind Brennick",
+        "observations": []
+      },
+      "Tamsin Sallow": {
+        "entity_id": "74831a66-569b-46c7-906f-5cc686e978b2",
+        "canonical_name": "Tamsin Sallow",
+        "observations": []
+      },
+      "harbour fund": {
+        "entity_id": "cb813add-80e9-44a0-a5b0-6c64392e54d0",
+        "canonical_name": "harbour fund",
+        "observations": []
+      },
+      "orchard behind the inn": {
+        "entity_id": "383d02c5-b3df-4196-900f-07906d876d02",
+        "canonical_name": "orchard behind the inn",
+        "observations": []
+      },
+      "rowboat": {
+        "entity_id": "1703c1e5-55b3-4573-afb3-35179b00d33c",
+        "canonical_name": "rowboat",
+        "observations": []
+      },
+      "Fenna Brennick": {
+        "entity_id": "43397fa6-9b27-4c7b-9065-3a8b61e54393",
+        "canonical_name": "Fenna Brennick",
+        "observations": []
+      },
+      "Hollis Ivers": {
+        "entity_id": "bf7a4f2d-88b8-470f-a772-8237c28679b9",
+        "canonical_name": "Hollis Ivers",
+        "observations": []
+      },
+      "Ilse Vey": {
+        "entity_id": "a77576c6-32b8-45ab-a17f-6dd2ed5ddc34",
+        "canonical_name": "Ilse Vey",
+        "observations": []
+      },
+      "Greta Quell": {
+        "entity_id": "653b9dfe-73b3-41dc-a528-c58a542bea06",
+        "canonical_name": "Greta Quell",
+        "observations": []
+      },
+      "market fund": {
+        "entity_id": "e573aacf-2c6e-4618-bf9e-88636a195a7d",
+        "canonical_name": "market fund",
+        "observations": []
+      },
+      "Ilse Ambry": {
+        "entity_id": "a69a3190-f285-4504-97ef-f12eac276caa",
+        "canonical_name": "Ilse Ambry",
+        "observations": []
+      },
+      "Tobiah Thistlewood": {
+        "entity_id": "a7d5f1f3-a8d8-4926-9d11-88c0552bf430",
+        "canonical_name": "Tobiah Thistlewood",
+        "observations": []
+      },
+      "bronze bell": {
+        "entity_id": "1e93ffde-3720-414d-a4b6-8a103a637faf",
+        "canonical_name": "bronze bell",
+        "observations": []
+      },
+      "mill on Wren Lane": {
+        "entity_id": "1e46c651-0d15-4c66-8a6d-864c8106c687",
+        "canonical_name": "mill on Wren Lane",
+        "observations": []
+      },
+      "old granary": {
+        "entity_id": "fa2318dd-1b4a-4bb2-936c-a316b42c8947",
+        "canonical_name": "old granary",
+        "observations": []
+      },
+      "Dorian Hale": {
+        "entity_id": "aa0c3c69-0e42-41b9-a4b6-43d239ae9a9d",
+        "canonical_name": "Dorian Hale",
+        "observations": []
+      },
+      "Greta Fenwright": {
+        "entity_id": "2cea1e54-38d6-49e0-98f6-be6c4df5f188",
+        "canonical_name": "Greta Fenwright",
+        "observations": []
+      },
+      "Tamsin Lowe": {
+        "entity_id": "8329fca3-e8cf-4c36-8387-9a8878d5b44f",
+        "canonical_name": "Tamsin Lowe",
+        "observations": []
+      },
+      "Dorian Thistlewood": {
+        "entity_id": "626f4060-73b2-47fb-8058-42f7473a0e16",
+        "canonical_name": "Dorian Thistlewood",
+        "observations": []
+      },
+      "Edric Carrow": {
+        "entity_id": "378c318f-5395-4572-a7ed-70b6464e0168",
+        "canonical_name": "Edric Carrow",
+        "observations": []
+      },
+      "Orla Okonkwo-Hart": {
+        "entity_id": "00140b49-d6d9-48a7-984b-8a0ea6eedff6",
+        "canonical_name": "Orla Okonkwo-Hart",
+        "observations": []
+      },
+      "clockmaker's yard": {
+        "entity_id": "d0670534-611b-492f-bbff-17efd13e57b0",
+        "canonical_name": "clockmaker's yard",
+        "observations": []
+      },
+      "fishing net": {
+        "entity_id": "bca689d3-1d9e-4fca-b053-e527b531426d",
+        "canonical_name": "fishing net",
+        "observations": []
+      },
+      "Anselm Quint": {
+        "entity_id": "278ee858-336c-43d3-a780-c4824f5cfe57",
+        "canonical_name": "Anselm Quint",
+        "observations": []
+      },
+      "Hagelstein chronicle": {
+        "entity_id": "86b1c991-9ef1-4c3b-9568-bb21d1b7b7a4",
+        "canonical_name": "Hagelstein chronicle",
+        "observations": []
+      },
+      "Orla Brennick": {
+        "entity_id": "8c097d1b-63c0-43f5-beab-d29a0592d23d",
+        "canonical_name": "Orla Brennick",
+        "observations": []
+      },
+      "Saskia Sallow": {
+        "entity_id": "d551a8e6-3495-40c5-a741-f0aca51805df",
+        "canonical_name": "Saskia Sallow",
+        "observations": []
+      },
+      "Anselm Merriweather": {
+        "entity_id": "b334a616-4ca3-49e0-b94a-b77920a554fa",
+        "canonical_name": "Anselm Merriweather",
+        "observations": []
+      },
+      "December storm": {
+        "entity_id": "cc1ae20f-9aa8-49bd-afea-8de2f1af6e1b",
+        "canonical_name": "December storm",
+        "observations": []
+      },
+      "Edric Pellingham": {
+        "entity_id": "5216cf50-8e87-4a70-a70e-b29b3c51e010",
+        "canonical_name": "Edric Pellingham",
+        "observations": []
+      },
+      "Tamsin Ivers": {
+        "entity_id": "be2c644e-2c52-4127-8a0e-4d83fc4b6a31",
+        "canonical_name": "Tamsin Ivers",
+        "observations": []
+      },
+      "dye works": {
+        "entity_id": "6b008a4c-31f8-41f0-92f2-d86c253bc50b",
+        "canonical_name": "dye works",
+        "observations": []
+      },
+      "granary roof": {
+        "entity_id": "5a91c216-87ce-4eaa-8293-6c66b7e42f1e",
+        "canonical_name": "granary roof",
+        "observations": []
+      },
+      "inn": {
+        "entity_id": "7fea840c-5fa6-485a-a8b6-bd5652e219d5",
+        "canonical_name": "inn",
+        "observations": []
+      },
+      "orchard": {
+        "entity_id": "6612670c-174b-4eb7-9bf2-10a134886c5a",
+        "canonical_name": "orchard",
+        "observations": []
+      },
+      "Dorian Carrow": {
+        "entity_id": "3e27e3f3-9ae7-4863-8904-9abf48f3a754",
+        "canonical_name": "Dorian Carrow",
+        "observations": []
+      },
+      "Greta Lowe": {
+        "entity_id": "0945d1af-3a0d-4418-9eca-8b0167270b13",
+        "canonical_name": "Greta Lowe",
+        "observations": []
+      },
+      "festival fund": {
+        "entity_id": "a46e4282-24c9-409c-97ca-cb35dcb85ec8",
+        "canonical_name": "festival fund",
+        "observations": []
+      },
+      "Edric Marrow": {
+        "entity_id": "fd047ae1-84f3-4f78-855c-4364ca702ddf",
+        "canonical_name": "Edric Marrow",
+        "observations": []
+      },
+      "Orla Quint": {
+        "entity_id": "f7a00295-50f4-461b-97f1-48ffd2f0ab54",
+        "canonical_name": "Orla Quint",
+        "observations": []
+      },
+      "school fund": {
+        "entity_id": "aca2e56d-1a27-466b-8d71-980d8b28d020",
+        "canonical_name": "school fund",
+        "observations": []
+      },
+      "Ilse Thistlewood": {
+        "entity_id": "f8506845-a1bf-4816-87a3-816712900cb0",
+        "canonical_name": "Ilse Thistlewood",
+        "observations": []
+      },
+      "Ysolde Rook": {
+        "entity_id": "802be6a0-4c2b-4ad9-8418-7c925c3d3518",
+        "canonical_name": "Ysolde Rook",
+        "observations": []
+      },
+      "Yusra Sallow": {
+        "entity_id": "95a2cb7d-5f98-4a3c-b006-ad04d8e26325",
+        "canonical_name": "Yusra Sallow",
+        "observations": []
+      },
+      "Leopold Marrow": {
+        "entity_id": "5158653e-77d8-4a06-a955-02fc22c1b011",
+        "canonical_name": "Leopold Marrow",
+        "observations": []
+      },
+      "Lorcan Tarr": {
+        "entity_id": "75bbca41-a552-469d-bbdf-d11a8ebe9716",
+        "canonical_name": "Lorcan Tarr",
+        "observations": []
+      },
+      "Nadia Lowe": {
+        "entity_id": "8ad1ef8d-6357-4a5f-8824-cdb9787295e8",
+        "canonical_name": "Nadia Lowe",
+        "observations": []
+      },
+      "ferry landing": {
+        "entity_id": "c1346897-c56e-4765-b44b-b46702305f99",
+        "canonical_name": "ferry landing",
+        "observations": []
+      },
+      "loom": {
+        "entity_id": "a1346536-749a-40be-b872-f82df7beec1a",
+        "canonical_name": "loom",
+        "observations": []
+      },
+      "Casimir Vey": {
+        "entity_id": "972fb918-1a4d-4eb9-b70c-dee9de8fec96",
+        "canonical_name": "Casimir Vey",
+        "observations": []
+      },
+      "Nadia Fenwright": {
+        "entity_id": "d4b9a5d1-cd5d-467d-8f61-9aeb9ff752e8",
+        "canonical_name": "Nadia Fenwright",
+        "observations": []
+      },
+      "Saskia Quell": {
+        "entity_id": "91f7e2ac-8a9f-43f3-85f7-28d2ea47b03c",
+        "canonical_name": "Saskia Quell",
+        "observations": []
+      },
+      "well pump": {
+        "entity_id": "bb84c43b-80af-4e40-82bd-fad2952f4792",
+        "canonical_name": "well pump",
+        "observations": []
+      },
+      "Leopold Carrow": {
+        "entity_id": "60720ebd-0a3d-4e5a-81c6-13e42a25daeb",
+        "canonical_name": "Leopold Carrow",
+        "observations": []
+      },
+      "Lorcan Ivers": {
+        "entity_id": "f99d6edb-3657-48a4-bbf3-39afcd6190d4",
+        "canonical_name": "Lorcan Ivers",
+        "observations": []
+      },
+      "March storm": {
+        "entity_id": "c3363b55-ee8d-4e4e-a97c-b3b48ba9ed72",
+        "canonical_name": "March storm",
+        "observations": []
+      },
+      "Nadia Sallow": {
+        "entity_id": "d4e0e296-83ee-4d96-b10f-0aa9126b9302",
+        "canonical_name": "Nadia Sallow",
+        "observations": []
+      },
+      "warped cider press": {
+        "entity_id": "54d997a5-b6fd-4716-8013-b8c9fd3affc7",
+        "canonical_name": "warped cider press",
+        "observations": []
+      },
+      "Greta Rook": {
+        "entity_id": "58699a03-0767-4ebb-97a4-ff8c797ed118",
+        "canonical_name": "Greta Rook",
+        "observations": []
+      },
+      "fence": {
+        "entity_id": "61b9bc9e-e584-412e-9e0e-7432ee5e3042",
+        "canonical_name": "fence",
+        "observations": []
+      },
+      "January storm": {
+        "entity_id": "b7897f4c-f602-4b26-9f04-9e51bb817a26",
+        "canonical_name": "January storm",
+        "observations": []
+      },
+      "Pim Merriweather": {
+        "entity_id": "d7faa7d1-460d-4f79-822f-a391b3b5a34c",
+        "canonical_name": "Pim Merriweather",
+        "observations": []
+      },
+      "Tobiah Hale": {
+        "entity_id": "efd70450-d92e-4193-94fd-8bd5971aab29",
+        "canonical_name": "Tobiah Hale",
+        "observations": []
+      },
+      "torn fishing net": {
+        "entity_id": "fd820b8d-7c22-49b6-a742-13beb3489465",
+        "canonical_name": "torn fishing net",
+        "observations": []
+      },
+      "Edric Rook": {
+        "entity_id": "f3c561c2-3c23-458c-a130-8d2d9079f661",
+        "canonical_name": "Edric Rook",
+        "observations": []
+      },
+      "Tamsin Merriweather": {
+        "entity_id": "1711b5fb-857e-4c0d-880b-5eb016bd8343",
+        "canonical_name": "Tamsin Merriweather",
+        "observations": []
+      },
+      "reed beds below the weir": {
+        "entity_id": "315d95ad-59b7-4275-9de3-eedf75b5b09b",
+        "canonical_name": "reed beds below the weir",
+        "observations": []
+      },
+      "bridge fund": {
+        "entity_id": "398dc6fb-23be-4595-9a83-36b873ea4ef4",
+        "canonical_name": "bridge fund",
+        "observations": []
+      },
+      "Bastian Okonkwo-Hart": {
+        "entity_id": "e8aefd37-a85a-489f-93f6-97c5e876737c",
+        "canonical_name": "Bastian Okonkwo-Hart",
+        "observations": []
+      },
+      "February storm": {
+        "entity_id": "b1bb97da-fa44-4a48-862f-cafcdfde393c",
+        "canonical_name": "February storm",
+        "observations": []
+      },
+      "Wenna Delacorte": {
+        "entity_id": "91a005b0-db41-4a2c-b215-adeb6394952a",
+        "canonical_name": "Wenna Delacorte",
+        "observations": []
+      },
+      "Yusra Fenwright": {
+        "entity_id": "57e9de3d-b0dc-43ae-8806-f12fb01b4206",
+        "canonical_name": "Yusra Fenwright",
+        "observations": []
+      },
+      "leaking rowboat": {
+        "entity_id": "bf9e124e-1a24-4610-b00e-501a6418a6b5",
+        "canonical_name": "leaking rowboat",
+        "observations": []
+      },
+      "Bastian Merriweather": {
+        "entity_id": "9718da5c-66f0-43bb-9620-e21a01803abd",
+        "canonical_name": "Bastian Merriweather",
+        "observations": []
+      },
+      "Tobiah Carrow": {
+        "entity_id": "29ee1f4f-40c0-47ef-a01b-da71b2cb2c44",
+        "canonical_name": "Tobiah Carrow",
+        "observations": []
+      },
+      "Ysolde Pellingham": {
+        "entity_id": "9224cdc3-8ecd-4d9f-8c62-66d4e8abda8f",
+        "canonical_name": "Ysolde Pellingham",
+        "observations": []
+      },
+      "ferry winch": {
+        "entity_id": "d8f76a6c-3883-4fad-b492-ed26b1c4573a",
+        "canonical_name": "ferry winch",
+        "observations": []
+      },
+      "Anselm Tarr": {
+        "entity_id": "537a8764-0d53-4e76-9fca-ba8b5aa26c7e",
+        "canonical_name": "Anselm Tarr",
+        "observations": []
+      },
+      "August storm": {
+        "entity_id": "c123821f-f45d-4d90-84dd-6c5a1dd11437",
+        "canonical_name": "August storm",
+        "observations": []
+      },
+      "Corvin Quell": {
+        "entity_id": "e56b0016-0d71-461f-932d-c085559364f1",
+        "canonical_name": "Corvin Quell",
+        "observations": []
+      },
+      "Hollis Tarr": {
+        "entity_id": "62f79bc2-2f74-4e06-8510-bb7e326ec916",
+        "canonical_name": "Hollis Tarr",
+        "observations": []
+      },
+      "Pim Okonkwo-Hart": {
+        "entity_id": "74ed6ae4-0af8-4d16-bfd7-bfe3622203ea",
+        "canonical_name": "Pim Okonkwo-Hart",
+        "observations": []
+      },
+      "Ysolde Quell": {
+        "entity_id": "2672e554-bf82-4ff0-8d01-f38b47e01dde",
+        "canonical_name": "Ysolde Quell",
+        "observations": []
+      },
+      "Bastian Quint": {
+        "entity_id": "4fb2fc1a-29b0-42c4-9dfa-c6de363b9406",
+        "canonical_name": "Bastian Quint",
+        "observations": []
+      },
+      "Bastian Brennick": {
+        "entity_id": "1c98f49a-f534-40a6-ac40-891628019bb1",
+        "canonical_name": "Bastian Brennick",
+        "observations": []
+      },
+      "Casimir Carrow": {
+        "entity_id": "7e807c86-7e82-4a75-be02-b8cdf418ab07",
+        "canonical_name": "Casimir Carrow",
+        "observations": []
+      },
+      "Leopold Quell": {
+        "entity_id": "760cf1ce-e21d-40d6-9636-bfb301e29514",
+        "canonical_name": "Leopold Quell",
+        "observations": []
+      },
+      "Casimir Thistlewood": {
+        "entity_id": "a2424b65-c0bf-4ec5-9eb1-46ea4436b5c1",
+        "canonical_name": "Casimir Thistlewood",
+        "observations": []
+      },
+      "Marit Ambry": {
+        "entity_id": "5eff9c17-cf16-4919-a36e-78a756d877f9",
+        "canonical_name": "Marit Ambry",
+        "observations": []
+      },
+      "Edric Quell": {
+        "entity_id": "d1cdf674-fe05-4041-9500-f34ea033f9d9",
+        "canonical_name": "Edric Quell",
+        "observations": []
+      },
+      "chapel organ": {
+        "entity_id": "6e8a4f49-05a3-44b0-bd58-0246cd569a17",
+        "canonical_name": "chapel organ",
+        "observations": []
+      },
+      "lower meadow": {
+        "entity_id": "bb239c8b-dbc8-49ed-ba33-8bba8430acec",
+        "canonical_name": "lower meadow",
+        "observations": []
+      },
+      "Rosalind Ambry": {
+        "entity_id": "a4d4233c-7a76-4e8b-bad6-dc031a4a8e3e",
+        "canonical_name": "Rosalind Ambry",
+        "observations": []
+      },
+      "Marit Thistlewood": {
+        "entity_id": "85e7e643-94b4-40f6-b6db-062d9c2895a7",
+        "canonical_name": "Marit Thistlewood",
+        "observations": []
+      },
+      "chapel of Saint Odo": {
+        "entity_id": "8d43d4c6-b99f-4d2d-9142-443ae3d7251a",
+        "canonical_name": "chapel of Saint Odo",
+        "observations": []
+      },
+      "Corvin Rook": {
+        "entity_id": "c22ecd04-3b8d-47c0-8ebc-77cb3fe7154d",
+        "canonical_name": "Corvin Rook",
+        "observations": []
+      },
+      "Hollis Merriweather": {
+        "entity_id": "c318d261-3b86-44c3-9387-d60b93592525",
+        "canonical_name": "Hollis Merriweather",
+        "observations": []
+      },
+      "Pim Quint": {
+        "entity_id": "41815822-6716-4ea5-8c89-b211f3f092d6",
+        "canonical_name": "Pim Quint",
+        "observations": []
+      },
+      "Casimir Hale": {
+        "entity_id": "117ce65e-97de-4b06-b076-a64942eec8bf",
+        "canonical_name": "Casimir Hale",
+        "observations": []
+      },
+      "Fenna Vey": {
+        "entity_id": "0879017c-9083-4f4a-b6c3-a45d2e522718",
+        "canonical_name": "Fenna Vey",
+        "observations": []
+      },
+      "May storm": {
+        "entity_id": "9fdf7213-7a11-47a5-a89c-561a9268ac9f",
+        "canonical_name": "May storm",
+        "observations": []
+      },
+      "Saskia Fenwright": {
+        "entity_id": "e575c61c-2440-471a-89a4-795fecf0aa6c",
+        "canonical_name": "Saskia Fenwright",
+        "observations": []
+      },
+      "October storm": {
+        "entity_id": "1471c41b-7d4f-4104-8d72-fa88cb3d7334",
+        "canonical_name": "October storm",
+        "observations": []
+      },
+      "rope walk": {
+        "entity_id": "d2dd3f11-a1bc-46ce-af83-6ec049836001",
+        "canonical_name": "rope walk",
+        "observations": []
+      },
+      "signal lantern": {
+        "entity_id": "ee957be8-f38a-4fb0-92d8-3b3d0f13c610",
+        "canonical_name": "signal lantern",
+        "observations": []
+      },
+      "Rosalind Vey": {
+        "entity_id": "70b3b401-d007-4e6c-be94-7013060631bc",
+        "canonical_name": "Rosalind Vey",
+        "observations": []
+      },
+      "Leopold Hale": {
+        "entity_id": "97e1d327-7eed-4560-9e20-a4215c5c6024",
+        "canonical_name": "Leopold Hale",
+        "observations": []
+      },
+      "June storm": {
+        "entity_id": "b207d020-e861-40e9-be2c-1a18e73f05b7",
+        "canonical_name": "June storm",
+        "observations": []
+      },
+      "Orla Delacorte": {
+        "entity_id": "a0858e91-ff13-4c35-884e-1ebf3df03bf0",
+        "canonical_name": "Orla Delacorte",
+        "observations": []
+      },
+      "Saskia Rook": {
+        "entity_id": "bbb67214-9854-4631-8f3c-2c74d4392fa5",
+        "canonical_name": "Saskia Rook",
+        "observations": []
+      },
+      "Corvin Fenwright": {
+        "entity_id": "e0360e95-eb85-4146-85a1-096a4c3878f3",
+        "canonical_name": "Corvin Fenwright",
+        "observations": []
+      },
+      "Hollis Okonkwo-Hart": {
+        "entity_id": "b568bc06-fa74-4d43-974c-735acf1e14c1",
+        "canonical_name": "Hollis Okonkwo-Hart",
+        "observations": []
+      },
+      "Pim Delacorte": {
+        "entity_id": "ab625377-3ab0-4754-bba5-5399741a2aef",
+        "canonical_name": "Pim Delacorte",
+        "observations": []
+      },
+      "Fenna Okonkwo-Hart": {
+        "entity_id": "fcea9e0d-c5ff-4f73-9f7d-42430bce42a4",
+        "canonical_name": "Fenna Okonkwo-Hart",
+        "observations": []
+      },
+      "Rosalind Delacorte": {
+        "entity_id": "e97c4073-ec47-4e3b-8a69-106895799bcc",
+        "canonical_name": "Rosalind Delacorte",
+        "observations": []
+      },
+      "Tamsin Fenwright": {
+        "entity_id": "95417149-08e1-4765-8c87-22117d602207",
+        "canonical_name": "Tamsin Fenwright",
+        "observations": []
+      },
+      "ткацкий станок": {
+        "entity_id": "a76da95b-741c-4dd3-93e5-a62f653d08f5",
+        "canonical_name": "ткацкий станок",
+        "observations": []
+      },
+      "фонд фестиваля": {
+        "entity_id": "697b84bd-0c92-48ce-a3ac-5f6fede4fd22",
+        "canonical_name": "фонд фестиваля",
+        "observations": []
+      },
+      "Anselm Ivers": {
+        "entity_id": "64da3140-455b-43f1-8eea-7cec427a0869",
+        "canonical_name": "Anselm Ivers",
+        "observations": []
+      }
+    },
+    "chunks": null,
+    "source_facts": null,
+    "source_facts_truncated": null
+  },
+  "normalized_request": {
+    "query": "What was repaired at the reed beds below the weir?",
+    "query_timestamp": "T0+0.000000",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ]
+  },
+  "normalized_body": {
+    "chunks": null,
+    "entities": {
+      "Anselm Ivers": {
+        "canonical_name": "Anselm Ivers",
+        "entity_id": "E2",
+        "observations": []
+      },
+      "Anselm Merriweather": {
+        "canonical_name": "Anselm Merriweather",
+        "entity_id": "E3",
+        "observations": []
+      },
+      "Anselm Quint": {
+        "canonical_name": "Anselm Quint",
+        "entity_id": "E5",
+        "observations": []
+      },
+      "Anselm Tarr": {
+        "canonical_name": "Anselm Tarr",
+        "entity_id": "E6",
+        "observations": []
+      },
+      "August storm": {
+        "canonical_name": "August storm",
+        "entity_id": "E8",
+        "observations": []
+      },
+      "Bastian Brennick": {
+        "canonical_name": "Bastian Brennick",
+        "entity_id": "E9",
+        "observations": []
+      },
+      "Bastian Delacorte": {
+        "canonical_name": "Bastian Delacorte",
+        "entity_id": "E10",
+        "observations": []
+      },
+      "Bastian Merriweather": {
+        "canonical_name": "Bastian Merriweather",
+        "entity_id": "E11",
+        "observations": []
+      },
+      "Bastian Okonkwo-Hart": {
+        "canonical_name": "Bastian Okonkwo-Hart",
+        "entity_id": "E12",
+        "observations": []
+      },
+      "Bastian Quint": {
+        "canonical_name": "Bastian Quint",
+        "entity_id": "E13",
+        "observations": []
+      },
+      "Casimir Carrow": {
+        "canonical_name": "Casimir Carrow",
+        "entity_id": "E16",
+        "observations": []
+      },
+      "Casimir Hale": {
+        "canonical_name": "Casimir Hale",
+        "entity_id": "E17",
+        "observations": []
+      },
+      "Casimir Thistlewood": {
+        "canonical_name": "Casimir Thistlewood",
+        "entity_id": "E18",
+        "observations": []
+      },
+      "Casimir Vey": {
+        "canonical_name": "Casimir Vey",
+        "entity_id": "E19",
+        "observations": []
+      },
+      "Corvin Fenwright": {
+        "canonical_name": "Corvin Fenwright",
+        "entity_id": "E21",
+        "observations": []
+      },
+      "Corvin Marrow": {
+        "canonical_name": "Corvin Marrow",
+        "entity_id": "E22",
+        "observations": []
+      },
+      "Corvin Quell": {
+        "canonical_name": "Corvin Quell",
+        "entity_id": "E24",
+        "observations": []
+      },
+      "Corvin Rook": {
+        "canonical_name": "Corvin Rook",
+        "entity_id": "E25",
+        "observations": []
+      },
+      "December storm": {
+        "canonical_name": "December storm",
+        "entity_id": "E26",
+        "observations": []
+      },
+      "Dorian Carrow": {
+        "canonical_name": "Dorian Carrow",
+        "entity_id": "E27",
+        "observations": []
+      },
+      "Dorian Hale": {
+        "canonical_name": "Dorian Hale",
+        "entity_id": "E28",
+        "observations": []
+      },
+      "Dorian Thistlewood": {
+        "canonical_name": "Dorian Thistlewood",
+        "entity_id": "E30",
+        "observations": []
+      },
+      "Edric Carrow": {
+        "canonical_name": "Edric Carrow",
+        "entity_id": "E32",
+        "observations": []
+      },
+      "Edric Marrow": {
+        "canonical_name": "Edric Marrow",
+        "entity_id": "E34",
+        "observations": []
+      },
+      "Edric Pellingham": {
+        "canonical_name": "Edric Pellingham",
+        "entity_id": "E35",
+        "observations": []
+      },
+      "Edric Quell": {
+        "canonical_name": "Edric Quell",
+        "entity_id": "E36",
+        "observations": []
+      },
+      "Edric Rook": {
+        "canonical_name": "Edric Rook",
+        "entity_id": "E37",
+        "observations": []
+      },
+      "February storm": {
+        "canonical_name": "February storm",
+        "entity_id": "E38",
+        "observations": []
+      },
+      "Fenna Ambry": {
+        "canonical_name": "Fenna Ambry",
+        "entity_id": "E39",
+        "observations": []
+      },
+      "Fenna Brennick": {
+        "canonical_name": "Fenna Brennick",
+        "entity_id": "E40",
+        "observations": []
+      },
+      "Fenna Okonkwo-Hart": {
+        "canonical_name": "Fenna Okonkwo-Hart",
+        "entity_id": "E42",
+        "observations": []
+      },
+      "Fenna Quint": {
+        "canonical_name": "Fenna Quint",
+        "entity_id": "E43",
+        "observations": []
+      },
+      "Fenna Vey": {
+        "canonical_name": "Fenna Vey",
+        "entity_id": "E44",
+        "observations": []
+      },
+      "Greta Fenwright": {
+        "canonical_name": "Greta Fenwright",
+        "entity_id": "E45",
+        "observations": []
+      },
+      "Greta Lowe": {
+        "canonical_name": "Greta Lowe",
+        "entity_id": "E47",
+        "observations": []
+      },
+      "Greta Quell": {
+        "canonical_name": "Greta Quell",
+        "entity_id": "E48",
+        "observations": []
+      },
+      "Greta Rook": {
+        "canonical_name": "Greta Rook",
+        "entity_id": "E49",
+        "observations": []
+      },
+      "Hagelstein chronicle": {
+        "canonical_name": "Hagelstein chronicle",
+        "entity_id": "E51",
+        "observations": []
+      },
+      "Hollis Ivers": {
+        "canonical_name": "Hollis Ivers",
+        "entity_id": "E53",
+        "observations": []
+      },
+      "Hollis Lowe": {
+        "canonical_name": "Hollis Lowe",
+        "entity_id": "E54",
+        "observations": []
+      },
+      "Hollis Merriweather": {
+        "canonical_name": "Hollis Merriweather",
+        "entity_id": "E55",
+        "observations": []
+      },
+      "Hollis Okonkwo-Hart": {
+        "canonical_name": "Hollis Okonkwo-Hart",
+        "entity_id": "E56",
+        "observations": []
+      },
+      "Hollis Tarr": {
+        "canonical_name": "Hollis Tarr",
+        "entity_id": "E58",
+        "observations": []
+      },
+      "Ilse Ambry": {
+        "canonical_name": "Ilse Ambry",
+        "entity_id": "E59",
+        "observations": []
+      },
+      "Ilse Thistlewood": {
+        "canonical_name": "Ilse Thistlewood",
+        "entity_id": "E63",
+        "observations": []
+      },
+      "Ilse Vey": {
+        "canonical_name": "Ilse Vey",
+        "entity_id": "E64",
+        "observations": []
+      },
+      "January storm": {
+        "canonical_name": "January storm",
+        "entity_id": "E65",
+        "observations": []
+      },
+      "June storm": {
+        "canonical_name": "June storm",
+        "entity_id": "E67",
+        "observations": []
+      },
+      "Leopold Carrow": {
+        "canonical_name": "Leopold Carrow",
+        "entity_id": "E68",
+        "observations": []
+      },
+      "Leopold Hale": {
+        "canonical_name": "Leopold Hale",
+        "entity_id": "E69",
+        "observations": []
+      },
+      "Leopold Marrow": {
+        "canonical_name": "Leopold Marrow",
+        "entity_id": "E70",
+        "observations": []
+      },
+      "Leopold Quell": {
+        "canonical_name": "Leopold Quell",
+        "entity_id": "E72",
+        "observations": []
+      },
+      "Lorcan Ivers": {
+        "canonical_name": "Lorcan Ivers",
+        "entity_id": "E75",
+        "observations": []
+      },
+      "Lorcan Okonkwo-Hart": {
+        "canonical_name": "Lorcan Okonkwo-Hart",
+        "entity_id": "E78",
+        "observations": []
+      },
+      "Lorcan Tarr": {
+        "canonical_name": "Lorcan Tarr",
+        "entity_id": "E80",
+        "observations": []
+      },
+      "March storm": {
+        "canonical_name": "March storm",
+        "entity_id": "E81",
+        "observations": []
+      },
+      "Marit Ambry": {
+        "canonical_name": "Marit Ambry",
+        "entity_id": "E82",
+        "observations": []
+      },
+      "Marit Thistlewood": {
+        "canonical_name": "Marit Thistlewood",
+        "entity_id": "E86",
+        "observations": []
+      },
+      "May storm": {
+        "canonical_name": "May storm",
+        "entity_id": "E88",
+        "observations": []
+      },
+      "Nadia Fenwright": {
+        "canonical_name": "Nadia Fenwright",
+        "entity_id": "E89",
+        "observations": []
+      },
+      "Nadia Lowe": {
+        "canonical_name": "Nadia Lowe",
+        "entity_id": "E91",
+        "observations": []
+      },
+      "Nadia Sallow": {
+        "canonical_name": "Nadia Sallow",
+        "entity_id": "E93",
+        "observations": []
+      },
+      "October storm": {
+        "canonical_name": "October storm",
+        "entity_id": "E96",
+        "observations": []
+      },
+      "Orla Brennick": {
+        "canonical_name": "Orla Brennick",
+        "entity_id": "E98",
+        "observations": []
+      },
+      "Orla Delacorte": {
+        "canonical_name": "Orla Delacorte",
+        "entity_id": "E99",
+        "observations": []
+      },
+      "Orla Okonkwo-Hart": {
+        "canonical_name": "Orla Okonkwo-Hart",
+        "entity_id": "E101",
+        "observations": []
+      },
+      "Orla Quint": {
+        "canonical_name": "Orla Quint",
+        "entity_id": "E102",
+        "observations": []
+      },
+      "Pim Delacorte": {
+        "canonical_name": "Pim Delacorte",
+        "entity_id": "E104",
+        "observations": []
+      },
+      "Pim Merriweather": {
+        "canonical_name": "Pim Merriweather",
+        "entity_id": "E106",
+        "observations": []
+      },
+      "Pim Okonkwo-Hart": {
+        "canonical_name": "Pim Okonkwo-Hart",
+        "entity_id": "E107",
+        "observations": []
+      },
+      "Pim Quint": {
+        "canonical_name": "Pim Quint",
+        "entity_id": "E108",
+        "observations": []
+      },
+      "Pim Tarr": {
+        "canonical_name": "Pim Tarr",
+        "entity_id": "E109",
+        "observations": []
+      },
+      "Rosalind Ambry": {
+        "canonical_name": "Rosalind Ambry",
+        "entity_id": "E110",
+        "observations": []
+      },
+      "Rosalind Brennick": {
+        "canonical_name": "Rosalind Brennick",
+        "entity_id": "E111",
+        "observations": []
+      },
+      "Rosalind Delacorte": {
+        "canonical_name": "Rosalind Delacorte",
+        "entity_id": "E112",
+        "observations": []
+      },
+      "Rosalind Thistlewood": {
+        "canonical_name": "Rosalind Thistlewood",
+        "entity_id": "E114",
+        "observations": []
+      },
+      "Rosalind Vey": {
+        "canonical_name": "Rosalind Vey",
+        "entity_id": "E115",
+        "observations": []
+      },
+      "Saskia Fenwright": {
+        "canonical_name": "Saskia Fenwright",
+        "entity_id": "E116",
+        "observations": []
+      },
+      "Saskia Quell": {
+        "canonical_name": "Saskia Quell",
+        "entity_id": "E118",
+        "observations": []
+      },
+      "Saskia Rook": {
+        "canonical_name": "Saskia Rook",
+        "entity_id": "E119",
+        "observations": []
+      },
+      "Saskia Sallow": {
+        "canonical_name": "Saskia Sallow",
+        "entity_id": "E120",
+        "observations": []
+      },
+      "Tamsin Fenwright": {
+        "canonical_name": "Tamsin Fenwright",
+        "entity_id": "E121",
+        "observations": []
+      },
+      "Tamsin Ivers": {
+        "canonical_name": "Tamsin Ivers",
+        "entity_id": "E122",
+        "observations": []
+      },
+      "Tamsin Lowe": {
+        "canonical_name": "Tamsin Lowe",
+        "entity_id": "E123",
+        "observations": []
+      },
+      "Tamsin Merriweather": {
+        "canonical_name": "Tamsin Merriweather",
+        "entity_id": "E124",
+        "observations": []
+      },
+      "Tamsin Sallow": {
+        "canonical_name": "Tamsin Sallow",
+        "entity_id": "E125",
+        "observations": []
+      },
+      "Tamsin Tarr": {
+        "canonical_name": "Tamsin Tarr",
+        "entity_id": "E126",
+        "observations": []
+      },
+      "Tobiah Carrow": {
+        "canonical_name": "Tobiah Carrow",
+        "entity_id": "E127",
+        "observations": []
+      },
+      "Tobiah Hale": {
+        "canonical_name": "Tobiah Hale",
+        "entity_id": "E128",
+        "observations": []
+      },
+      "Tobiah Thistlewood": {
+        "canonical_name": "Tobiah Thistlewood",
+        "entity_id": "E131",
+        "observations": []
+      },
+      "Wenna Delacorte": {
+        "canonical_name": "Wenna Delacorte",
+        "entity_id": "E132",
+        "observations": []
+      },
+      "Ysolde Fenwright": {
+        "canonical_name": "Ysolde Fenwright",
+        "entity_id": "E134",
+        "observations": []
+      },
+      "Ysolde Pellingham": {
+        "canonical_name": "Ysolde Pellingham",
+        "entity_id": "E136",
+        "observations": []
+      },
+      "Ysolde Quell": {
+        "canonical_name": "Ysolde Quell",
+        "entity_id": "E137",
+        "observations": []
+      },
+      "Ysolde Rook": {
+        "canonical_name": "Ysolde Rook",
+        "entity_id": "E138",
+        "observations": []
+      },
+      "Yusra Fenwright": {
+        "canonical_name": "Yusra Fenwright",
+        "entity_id": "E140",
+        "observations": []
+      },
+      "Yusra Sallow": {
+        "canonical_name": "Yusra Sallow",
+        "entity_id": "E145",
+        "observations": []
+      },
+      "bridge fund": {
+        "canonical_name": "bridge fund",
+        "entity_id": "E152",
+        "observations": []
+      },
+      "bronze bell": {
+        "canonical_name": "bronze bell",
+        "entity_id": "E154",
+        "observations": []
+      },
+      "chapel fund": {
+        "canonical_name": "chapel fund",
+        "entity_id": "E160",
+        "observations": []
+      },
+      "chapel of Saint Odo": {
+        "canonical_name": "chapel of Saint Odo",
+        "entity_id": "E161",
+        "observations": []
+      },
+      "chapel organ": {
+        "canonical_name": "chapel organ",
+        "entity_id": "E162",
+        "observations": []
+      },
+      "cider press": {
+        "canonical_name": "cider press",
+        "entity_id": "E163",
+        "observations": []
+      },
+      "clockmaker's yard": {
+        "canonical_name": "clockmaker's yard",
+        "entity_id": "E164",
+        "observations": []
+      },
+      "dye works": {
+        "canonical_name": "dye works",
+        "entity_id": "E166",
+        "observations": []
+      },
+      "fence": {
+        "canonical_name": "fence",
+        "entity_id": "E170",
+        "observations": []
+      },
+      "ferry landing": {
+        "canonical_name": "ferry landing",
+        "entity_id": "E171",
+        "observations": []
+      },
+      "ferry winch": {
+        "canonical_name": "ferry winch",
+        "entity_id": "E172",
+        "observations": []
+      },
+      "festival fund": {
+        "canonical_name": "festival fund",
+        "entity_id": "E173",
+        "observations": []
+      },
+      "fishing net": {
+        "canonical_name": "fishing net",
+        "entity_id": "E175",
+        "observations": []
+      },
+      "granary roof": {
+        "canonical_name": "granary roof",
+        "entity_id": "E185",
+        "observations": []
+      },
+      "harbour fund": {
+        "canonical_name": "harbour fund",
+        "entity_id": "E187",
+        "observations": []
+      },
+      "harvest fund": {
+        "canonical_name": "harvest fund",
+        "entity_id": "E188",
+        "observations": []
+      },
+      "inn": {
+        "canonical_name": "inn",
+        "entity_id": "E192",
+        "observations": []
+      },
+      "lantern market": {
+        "canonical_name": "lantern market",
+        "entity_id": "E197",
+        "observations": []
+      },
+      "leaking rowboat": {
+        "canonical_name": "leaking rowboat",
+        "entity_id": "E198",
+        "observations": []
+      },
+      "loom": {
+        "canonical_name": "loom",
+        "entity_id": "E199",
+        "observations": []
+      },
+      "lower meadow": {
+        "canonical_name": "lower meadow",
+        "entity_id": "E200",
+        "observations": []
+      },
+      "market fund": {
+        "canonical_name": "market fund",
+        "entity_id": "E202",
+        "observations": []
+      },
+      "mill on Wren Lane": {
+        "canonical_name": "mill on Wren Lane",
+        "entity_id": "E206",
+        "observations": []
+      },
+      "old granary": {
+        "canonical_name": "old granary",
+        "entity_id": "E207",
+        "observations": []
+      },
+      "orchard": {
+        "canonical_name": "orchard",
+        "entity_id": "E209",
+        "observations": []
+      },
+      "orchard behind the inn": {
+        "canonical_name": "orchard behind the inn",
+        "entity_id": "E208",
+        "observations": []
+      },
+      "reed beds": {
+        "canonical_name": "reed beds",
+        "entity_id": "E219",
+        "observations": []
+      },
+      "reed beds below the weir": {
+        "canonical_name": "reed beds below the weir",
+        "entity_id": "E218",
+        "observations": []
+      },
+      "rope walk": {
+        "canonical_name": "rope walk",
+        "entity_id": "E222",
+        "observations": []
+      },
+      "rowboat": {
+        "canonical_name": "rowboat",
+        "entity_id": "E223",
+        "observations": []
+      },
+      "school fund": {
+        "canonical_name": "school fund",
+        "entity_id": "E225",
+        "observations": []
+      },
+      "signal lantern": {
+        "canonical_name": "signal lantern",
+        "entity_id": "E227",
+        "observations": []
+      },
+      "stone bridge over the Lisse": {
+        "canonical_name": "stone bridge over the Lisse",
+        "entity_id": "E232",
+        "observations": []
+      },
+      "torn fishing net": {
+        "canonical_name": "torn fishing net",
+        "entity_id": "E237",
+        "observations": []
+      },
+      "warped cider press": {
+        "canonical_name": "warped cider press",
+        "entity_id": "E244",
+        "observations": []
+      },
+      "watch tower": {
+        "canonical_name": "watch tower",
+        "entity_id": "E245",
+        "observations": []
+      },
+      "water wheel": {
+        "canonical_name": "water wheel",
+        "entity_id": "E246",
+        "observations": []
+      },
+      "weather vane": {
+        "canonical_name": "weather vane",
+        "entity_id": "E247",
+        "observations": []
+      },
+      "weir": {
+        "canonical_name": "weir",
+        "entity_id": "E248",
+        "observations": []
+      },
+      "well pump": {
+        "canonical_name": "well pump",
+        "entity_id": "E249",
+        "observations": []
+      },
+      "ткацкий станок": {
+        "canonical_name": "ткацкий станок",
+        "entity_id": "E270",
+        "observations": []
+      },
+      "фонд фестиваля": {
+        "canonical_name": "фонд фестиваля",
+        "entity_id": "E275",
+        "observations": []
+      }
+    },
+    "results": [
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_5",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Fenna Ambry",
+          "Rosalind Thistlewood",
+          "Tamsin Tarr",
+          "harvest fund",
+          "watch tower",
+          "water wheel"
+        ],
+        "id": "MU101",
+        "mentioned_at": "T0-784799.960000",
+        "metadata": {},
+        "occurred_end": "T0-13773599.960000",
+        "occurred_start": "T0-13773599.960000",
+        "scores": {
+          "final": 1.0065521909639608,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.41200634629482447
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Fenna Ambry and Tamsin Tarr repaired a split water wheel, which had been out of use since the August storm; the work took 4 hours and cost 49 silver marks from the harvest fund. Tamsin told Rosalind Thistlewood it was done and promised to inspect it again on October 4, 2025. | When: September 23, 2025 | Where: Watch tower; Tamsin later went to the watch tower to tell Rosalind Thistlewood | Involving: Fenna Ambry, Tamsin Tarr, Rosalind Thistlewood",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_17",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Corvin Marrow",
+          "Hollis Lowe",
+          "Pim Tarr",
+          "cider press",
+          "harvest fund",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "id": "MU57",
+        "mentioned_at": "T0-784799.980000",
+        "metadata": {},
+        "occurred_end": "T0-14983199.980000",
+        "occurred_start": "T0-14983199.980000",
+        "scores": {
+          "final": 0.9959021244060194,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.399693489776062
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Hollis Lowe and Corvin Marrow repaired a warped cider press that had been unused since the June storm; the work took 2 hours and cost 59 silver marks from the harvest fund. Corvin then told Pim Tarr at the watch tower that the job was done and promised to inspect it again after 9 days. | When: September 9, 2025 | Where: Stone bridge over the Lisse; watch tower | Involving: Hollis Lowe, Corvin Marrow, Pim Tarr",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_5",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Bastian Delacorte",
+          "Lorcan Okonkwo-Hart",
+          "Ysolde Fenwright",
+          "chapel fund",
+          "lantern market",
+          "reed beds",
+          "weather vane",
+          "weir"
+        ],
+        "id": "MU105",
+        "mentioned_at": "T0-784799.990000",
+        "metadata": {},
+        "occurred_end": "T0-16711199.990000",
+        "occurred_start": "T0-16711199.990000",
+        "scores": {
+          "final": 0.9940182649036022,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4274389452490621
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Lorcan Okonkwo-Hart and Ysolde Fenwright repaired the weather vane, which had been out of use since the May storm; the work took 7 hours and cost 100 silver marks from the chapel fund. Ysolde told Bastian Delacorte it was done and promised to inspect it again on August 28, 2025. | When: August 20, 2025 | Where: Lantern market; Ysolde later went to the reed beds below the weir to tell Bastian Delacorte | Involving: Lorcan Okonkwo-Hart, Ysolde Fenwright, Bastian Delacorte",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_17",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Fenna Quint",
+          "Rosalind Brennick",
+          "Tamsin Sallow",
+          "harbour fund",
+          "lantern market",
+          "orchard behind the inn",
+          "rowboat"
+        ],
+        "id": "MU59",
+        "mentioned_at": "T0-784799.990000",
+        "metadata": {},
+        "occurred_end": "T0-17747999.990000",
+        "occurred_start": "T0-17747999.990000",
+        "scores": {
+          "final": 0.9844706862164639,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.40634412263993336
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Fenna Quint and Tamsin Sallow repaired a leaking rowboat that had been unused since the May storm; the work took 7 hours and cost 46 silver marks from the harbour fund. Tamsin then told Rosalind Brennick at the lantern market that the job was done and promised to inspect it again after 8 days. | When: August 8, 2025 | Where: Orchard behind the inn; lantern market | Involving: Fenna Quint, Tamsin Sallow, Rosalind Brennick",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_12",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Fenna Brennick",
+          "Hollis Ivers",
+          "Ilse Vey",
+          "harvest fund",
+          "lantern market",
+          "weather vane"
+        ],
+        "id": "MU26",
+        "mentioned_at": "T0-784799.960000",
+        "metadata": {},
+        "occurred_end": "T0-9712799.960000",
+        "occurred_start": "T0-9712799.960000",
+        "scores": {
+          "final": 0.9821405906402028,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3587115909254589
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Wenna Brennick met Hollis Ivers at the lantern market and repaired the weather vane in 4 hours for 55 silver marks from the harvest fund. Hollis told Ilse Vey the job was done and promised to inspect it again after 8 days. | When: November 9, 2025 | Where: the lantern market | Involving: Wenna Brennick, Hollis Ivers, Ilse Vey | The weather vane had been out of use since the storm of February.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_18",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Corvin Marrow",
+          "Greta Quell",
+          "Rosalind Brennick",
+          "market fund",
+          "watch tower",
+          "water wheel"
+        ],
+        "id": "MU65",
+        "mentioned_at": "T0-784799.990000",
+        "metadata": {},
+        "occurred_end": "T0-11959199.990000",
+        "occurred_start": "T0-11959199.990000",
+        "scores": {
+          "final": 0.9779141278228078,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4094801113868818
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Corvin Marrow met Rosalind Brennick at the watch tower and repaired a split water wheel, out of use since the November storm. The work took 7 hours, cost 34 silver marks from the market fund, and Rosalind promised to inspect it again on October 19, 2025; she told Greta Quell the job was done. | When: October 14, 2025 | Where: the watch tower | Involving: Corvin Marrow, Rosalind Brennick, Greta Quell | Repairing the split water wheel, which had been out of use.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_18",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Ilse Ambry",
+          "Pim Tarr",
+          "Tobiah Thistlewood",
+          "bronze bell",
+          "harbour fund",
+          "mill on Wren Lane",
+          "old granary"
+        ],
+        "id": "MU64",
+        "mentioned_at": "T0-784799.980000",
+        "metadata": {},
+        "occurred_end": "T0-9194399.980000",
+        "occurred_start": "T0-9194399.980000",
+        "scores": {
+          "final": 0.9758435730636452,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4243352540594396
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Ilse Ambry met Pim Tarr at the mill on Wren Lane and repaired a cracked bronze bell, out of use since the December storm. The work took 2 hours, cost 47 silver marks from the harbour fund, and Pim promised to inspect it again on November 21, 2025; he told Tobiah Thistlewood the job was done. | When: November 15, 2025 | Where: the mill on Wren Lane; the old granary | Involving: Ilse Ambry, Pim Tarr, Tobiah Thistlewood | Repairing the cracked bronze bell, which had been out of use.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_12",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Dorian Hale",
+          "Greta Fenwright",
+          "Tamsin Lowe",
+          "cider press",
+          "market fund",
+          "stone bridge over the Lisse"
+        ],
+        "id": "MU27",
+        "mentioned_at": "T0-784799.980000",
+        "metadata": {},
+        "occurred_end": "T0-9885599.980000",
+        "occurred_start": "T0-9885599.980000",
+        "scores": {
+          "final": 0.9592477971882003,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.36197224847383136
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Greta Fenwright met Dorian Hale at the stone bridge over the Lisse and repaired a warped cider press in 2 hours for 29 silver marks from the market fund. Dorian told Tamsin Lowe the job was done and promised to inspect it again after 6 days. | When: November 7, 2025 | Where: the stone bridge over the Lisse | Involving: Greta Fenwright, Dorian Hale, Tamsin Lowe | The cider press had been out of use since the storm of December.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_17",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Dorian Thistlewood",
+          "Edric Carrow",
+          "Orla Okonkwo-Hart",
+          "clockmaker's yard",
+          "fishing net",
+          "market fund",
+          "orchard behind the inn"
+        ],
+        "id": "MU55",
+        "mentioned_at": "T0-784800.000000",
+        "metadata": {},
+        "occurred_end": "T0-17834400.000000",
+        "occurred_start": "T0-17834400.000000",
+        "scores": {
+          "final": 0.9512479345153557,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.411148485213537
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Dorian Thistlewood and Orla Okonkwo-Hart repaired a fishing net that had been unused since the April storm; the work took 6 hours and cost 33 silver marks from the market fund. Orla then told Edric Carrow at the orchard behind the inn that the job was done and promised to inspect it again after 7 days. | When: August 7, 2025 | Where: Clockmaker's yard; orchard behind the inn | Involving: Dorian Thistlewood, Orla Okonkwo-Hart, Edric Carrow",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_4",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Anselm Quint",
+          "Hagelstein chronicle",
+          "Orla Brennick",
+          "Saskia Sallow",
+          "clockmaker's yard",
+          "fishing net",
+          "harvest fund",
+          "orchard behind the inn"
+        ],
+        "id": "MU95",
+        "mentioned_at": "T0-784799.970000",
+        "metadata": {},
+        "occurred_end": "T0-19735199.970000",
+        "occurred_start": "T0-19735199.970000",
+        "scores": {
+          "final": 0.9484314688554059,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.401209780563192
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Anselm Quint and Saskia Sallow repaired a torn fishing net in 3 hours for 48 silver marks from the harvest fund. Saskia told Orla Brennick the work was done and promised to inspect it again after 4 days. | When: July 16, 2025 | Where: Clockmaker's yard; orchard behind the inn | Involving: Anselm Quint, Saskia Sallow, Orla Brennick | The fishing net had been out of use since the January storm.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_10",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Anselm Merriweather",
+          "December storm",
+          "Edric Pellingham",
+          "Hagelstein chronicle",
+          "Tamsin Ivers",
+          "dye works",
+          "granary roof",
+          "harvest fund",
+          "inn",
+          "orchard"
+        ],
+        "id": "MU15",
+        "mentioned_at": "T0-784799.980000",
+        "metadata": {},
+        "occurred_end": "T0-19130399.980000",
+        "occurred_start": "T0-19130399.980000",
+        "scores": {
+          "final": 0.9462714834536821,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4063467793648885
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Tamsin Ivers and Edric Pellingham repaired the granary roof at the dye works; the two-hour job cost 53 silver marks from the harvest fund. Edric told Anselm Merriweather at the orchard behind the inn and promised to inspect it again after 3 days; the roof had been out of use since the December storm. | When: July 23, 2025 | Where: Dye works; orchard behind the inn | Involving: Tamsin Ivers, Edric Pellingham, Anselm Merriweather | The granary roof had been out of use since the December storm.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_4",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Dorian Carrow",
+          "Greta Lowe",
+          "Hagelstein chronicle",
+          "Tamsin Tarr",
+          "festival fund",
+          "lantern market",
+          "orchard behind the inn",
+          "rowboat"
+        ],
+        "id": "MU98",
+        "mentioned_at": "T0-784799.960000",
+        "metadata": {},
+        "occurred_end": "T0-19648799.960000",
+        "occurred_start": "T0-19648799.960000",
+        "scores": {
+          "final": 0.9460286192347568,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.41482647599940536
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Greta Lowe and Dorian Marrow repaired a leaking rowboat in 4 hours for 61 silver marks from the festival fund. Dorian told Tamsin Tarr the work was done and promised to inspect it again after 5 days. | When: July 17, 2025 | Where: Orchard behind the inn; lantern market | Involving: Greta Lowe, Dorian Marrow, Tamsin Tarr | The rowboat had been out of use since the February storm.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_13",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Dorian Hale",
+          "Edric Marrow",
+          "Orla Quint",
+          "school fund",
+          "water wheel"
+        ],
+        "id": "MU36",
+        "mentioned_at": "T0-784799.990000",
+        "metadata": {},
+        "occurred_end": "T0-6861599.990000",
+        "occurred_start": "T0-6861599.990000",
+        "scores": {
+          "final": 0.9420021380813179,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.40198711207861026
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Dorian Hale and Orla Quint repaired the split water wheel, out of use since the May storm; the work took 7 hours and cost 94 silver marks from the school fund. Orla told Edric Marrow the job was done and promised to inspect it again after 11 days. | When: December 12, 2025 | Where: Watch tower | Involving: Dorian Hale, Orla Quint, Edric Marrow",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_9",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "December storm",
+          "Hagelstein chronicle",
+          "Ilse Thistlewood",
+          "Ysolde Rook",
+          "Yusra Sallow",
+          "chapel fund",
+          "cider press",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "id": "MU130",
+        "mentioned_at": "T0-784799.950000",
+        "metadata": {},
+        "occurred_end": "T0-21981599.950000",
+        "occurred_start": "T0-21981599.950000",
+        "scores": {
+          "final": 0.9374622565364593,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3843285967383323
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Entry 160: Ysolde Rook and Ilse Thistlewood repaired a warped cider press, out of use since the September storm; the work took 5 hours and cost 104 silver marks from the chapel fund. Ilse told Yusra Sallow the job was done and promised to inspect it again after 9 days. | When: June 20, 2025 | Where: Stone bridge over the Lisse; watch tower | Involving: Ysolde Rook, Ilse Thistlewood, Yusra Sallow",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_11",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Leopold Marrow",
+          "Lorcan Tarr",
+          "Nadia Lowe",
+          "chapel fund",
+          "ferry landing",
+          "loom"
+        ],
+        "id": "MU19",
+        "mentioned_at": "T0-784800.000000",
+        "metadata": {},
+        "occurred_end": "T0-16106400.000000",
+        "occurred_start": "T0-16106400.000000",
+        "scores": {
+          "final": 0.9287716894977169,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.41323604794666335
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Nadia Lowe and Leopold Marrow repaired the loom, out of use since the April storm; the work took 6 hours and cost 105 silver marks from the chapel fund. Leopold told Lorcan Tarr the job was done and promised to inspect it again after 7 days. | When: August 27, 2025 | Where: Ferry landing | Involving: Nadia Lowe, Leopold Marrow, Lorcan Tarr",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_16",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Casimir Vey",
+          "Hagelstein chronicle",
+          "Nadia Fenwright",
+          "Saskia Quell",
+          "chapel fund",
+          "well pump"
+        ],
+        "id": "MU53",
+        "mentioned_at": "T0-784799.950000",
+        "metadata": {},
+        "occurred_end": "T0-17920799.950000",
+        "occurred_start": "T0-17920799.950000",
+        "scores": {
+          "final": 0.9210304060626576,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.40708631482123203
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Saskia Quell and Casimir Vey repaired a well pump that had been unusable since the March storm; the work took 5 hours and cost 20 silver marks from the chapel fund. Casimir told Nadia Fenwright it was done and promised to inspect it again after 6 days. | When: August 6, 2025 | Where: Chapel of Saint Odo | Involving: Saskia Quell, Casimir Vey, Nadia Fenwright",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_14",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Hagelstein chronicle",
+          "Leopold Carrow",
+          "Lorcan Ivers",
+          "March storm",
+          "Nadia Sallow",
+          "harbour fund",
+          "stone bridge over the Lisse",
+          "warped cider press",
+          "watch tower"
+        ],
+        "id": "MU40",
+        "mentioned_at": "T0-784799.950000",
+        "metadata": {},
+        "occurred_end": "T0-27079199.950000",
+        "occurred_start": "T0-27079199.950000",
+        "scores": {
+          "final": 0.9170884076375421,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.41594657680723546
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Nadia Sallow and Leopold Carrow repaired a warped cider press, out of use since the March storm; the work took 5 hours and cost 44 silver marks from the harbour fund. Leopold told Lorcan Ivers the job was done and promised to inspect it again after 3 days. | When: April 22, 2025 | Where: Met at the stone bridge over the Lisse; repair location not specified. | Involving: Nadia Sallow, Leopold Carrow, Lorcan Ivers | The cider press had been out of use since the March storm.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_16",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Dorian Thistlewood",
+          "Greta Rook",
+          "Hagelstein chronicle",
+          "Tamsin Sallow",
+          "fence",
+          "harvest fund"
+        ],
+        "id": "MU49",
+        "mentioned_at": "T0-784799.990000",
+        "metadata": {},
+        "occurred_end": "T0-23536799.990000",
+        "occurred_start": "T0-23536799.990000",
+        "scores": {
+          "final": 0.9106663612953037,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.38755194031126705
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Greta Rook and Dorian Thistlewood repaired a fence that had been unusable since the November storm; the work took 7 hours and cost 58 silver marks from the harvest fund. Dorian told Tamsin Sallow it was done and promised to inspect it again after 11 days. | When: June 2, 2025 | Where: Old granary | Involving: Greta Rook, Dorian Thistlewood, Tamsin Sallow",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_14",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Hagelstein chronicle",
+          "Ilse Vey",
+          "January storm",
+          "Pim Merriweather",
+          "Tobiah Hale",
+          "chapel fund",
+          "clockmaker's yard",
+          "orchard behind the inn",
+          "torn fishing net"
+        ],
+        "id": "MU38",
+        "mentioned_at": "T0-784799.970000",
+        "metadata": {},
+        "occurred_end": "T0-29930399.970000",
+        "occurred_start": "T0-29930399.970000",
+        "scores": {
+          "final": 0.9061538461538461,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4264369991711694
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Ilse Vey and Pim Merriweather repaired a torn fishing net, out of use since the January storm; the work took 3 hours and cost 18 silver marks from the chapel fund. Pim told Tobiah Hale the job was done and promised to inspect it again after 10 days. | When: March 20, 2025 | Where: Met at the clockmaker's yard; repair location not specified. | Involving: Ilse Vey, Pim Merriweather, Tobiah Hale | The fishing net had been out of use since the January storm.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_2",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Anselm Quint",
+          "Edric Rook",
+          "Hagelstein chronicle",
+          "Tamsin Merriweather",
+          "lantern market",
+          "reed beds below the weir",
+          "school fund",
+          "weather vane"
+        ],
+        "id": "MU76",
+        "mentioned_at": "T0-784799.960000",
+        "metadata": {},
+        "occurred_end": "T0-31226399.960000",
+        "occurred_start": "T0-31226399.960000",
+        "scores": {
+          "final": 0.9033846153846152,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.428535010076724
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "In Entry 117 of the Hagelstein chronicle, Tamsin Merriweather and Edric Rook repaired a weather vane that had been out of use since the February storm. The four-hour job cost 85 silver marks from the school fund; Edric told Anselm Quint it was done and promised to inspect it again on March 16, 2025. | When: March 5, 2025 | Where: Lantern market; reed beds below the weir | Involving: Tamsin Merriweather, Edric Rook, Anselm Quint",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_15",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Fenna Quint",
+          "Greta Rook",
+          "Pim Merriweather",
+          "bridge fund",
+          "dye works",
+          "granary roof"
+        ],
+        "id": "MU44",
+        "mentioned_at": "T0-784799.980000",
+        "metadata": {},
+        "occurred_end": "T0-24227999.980000",
+        "occurred_start": "T0-24227999.980000",
+        "scores": {
+          "final": 0.9007704526184016,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.41571752496976844
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Pim Merriweather and Greta Rook repaired the granary roof; the work took 2 hours and cost 83 silver marks from the bridge fund. Greta told Fenna Quint the job was done and promised to inspect it again on May 31, 2025. | When: May 25, 2025 | Where: the dye works | Involving: Pim Merriweather, Greta Rook, Fenna Quint | The granary roof had been out of use since the June storm.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_14",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Bastian Okonkwo-Hart",
+          "February storm",
+          "Hagelstein chronicle",
+          "Wenna Delacorte",
+          "Yusra Fenwright",
+          "lantern market",
+          "leaking rowboat",
+          "market fund",
+          "orchard behind the inn"
+        ],
+        "id": "MU37",
+        "mentioned_at": "T0-784799.960000",
+        "metadata": {},
+        "occurred_end": "T0-29843999.960000",
+        "occurred_start": "T0-29843999.960000",
+        "scores": {
+          "final": 0.9006153846153846,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4056499767406083
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Bastian Okonkwo-Hart and Yusra Fenwright repaired a leaking rowboat, out of use since the February storm; the work took 4 hours and cost 31 silver marks from the market fund. Yusra told Wenna Delacorte the job was done and promised to inspect it again after 11 days. | When: March 21, 2025 | Where: Met at the orchard behind the inn; repair location not specified. | Involving: Bastian Okonkwo-Hart, Yusra Fenwright, Wenna Delacorte | The rowboat had been out of use since the February storm.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Bastian Merriweather",
+          "Hagelstein chronicle",
+          "Hollis Ivers",
+          "Lorcan Ivers",
+          "Tobiah Carrow",
+          "Ysolde Pellingham",
+          "Yusra Sallow",
+          "ferry winch",
+          "festival fund",
+          "reed beds below the weir",
+          "school fund"
+        ],
+        "id": "OBS114",
+        "mentioned_at": "T0-784799.960000",
+        "metadata": {},
+        "occurred_end": "T0-15501599.960000",
+        "occurred_start": "T0-20685599.960000",
+        "scores": {
+          "final": 0.8991824079994868,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.796432775750388
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The ferry-winch repair took place at the Reed beds below the weir.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_16",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Anselm Tarr",
+          "Hagelstein chronicle",
+          "Orla Okonkwo-Hart",
+          "Saskia Quell",
+          "harbour fund",
+          "loom"
+        ],
+        "id": "MU50",
+        "mentioned_at": "T0-784800.000000",
+        "metadata": {},
+        "occurred_end": "T0-23623200.000000",
+        "occurred_start": "T0-23623200.000000",
+        "scores": {
+          "final": 0.895841098944732,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4138565801175904
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Anselm Tarr and Saskia Quell repaired a loom that had been unusable since the October storm; the work took 6 hours and cost 45 silver marks from the harbour fund. Saskia told Orla Okonkwo-Hart it was done and promised to inspect it again after 10 days. | When: June 1, 2025 | Where: Ferry landing | Involving: Anselm Tarr, Saskia Quell, Orla Okonkwo-Hart",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_9",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "August storm",
+          "Corvin Quell",
+          "Hagelstein chronicle",
+          "Hollis Tarr",
+          "Pim Okonkwo-Hart",
+          "lantern market",
+          "orchard behind the inn",
+          "rowboat",
+          "school fund"
+        ],
+        "id": "MU127",
+        "mentioned_at": "T0-784799.960000",
+        "metadata": {},
+        "occurred_end": "T0-24746399.960000",
+        "occurred_start": "T0-24746399.960000",
+        "scores": {
+          "final": 0.8948024772951102,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.40068759592634073
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Entry 159: Hollis Tarr and Corvin Quell repaired a leaking rowboat, out of use since the August storm; the work took 4 hours and cost 91 silver marks from the school fund. Corvin told Pim Okonkwo-Hart the job was done and promised to inspect it again after 8 days. | When: May 19, 2025 | Where: Orchard behind the inn; lantern market | Involving: Hollis Tarr, Corvin Quell, Pim Okonkwo-Hart",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Merriweather",
+          "Bastian Okonkwo-Hart",
+          "December storm",
+          "Edric Pellingham",
+          "Hagelstein chronicle",
+          "Lorcan Tarr",
+          "Tamsin Ivers",
+          "Ysolde Quell",
+          "dye works",
+          "festival fund",
+          "granary roof",
+          "harvest fund",
+          "inn",
+          "orchard"
+        ],
+        "id": "OBS283",
+        "mentioned_at": "T0-784799.950000",
+        "metadata": {},
+        "occurred_end": "T0-7034399.950000",
+        "occurred_start": "T0-19130399.980000",
+        "scores": {
+          "final": 0.8935052187235301,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.46764857080858013
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The repair took place at the dye works.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_10",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Bastian Quint",
+          "Fenna Brennick",
+          "Hagelstein chronicle",
+          "March storm",
+          "Yusra Sallow",
+          "bronze bell",
+          "mill on Wren Lane",
+          "old granary",
+          "school fund"
+        ],
+        "id": "MU14",
+        "mentioned_at": "T0-784799.950000",
+        "metadata": {},
+        "occurred_end": "T0-16192799.950000",
+        "occurred_start": "T0-16192799.950000",
+        "scores": {
+          "final": 0.8862347401299826,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.38318389777673056
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Bastian Quint and Yusra Sallow repaired a cracked bronze bell at the mill on Wren Lane; the five-hour job cost 92 silver marks from the school fund. Yusra told Wenna Brennick at the old granary and promised to inspect it again after 6 days; the bell had been out of use since the March storm. | When: August 26, 2025 | Where: Mill on Wren Lane; old granary | Involving: Bastian Quint, Yusra Sallow, Wenna Brennick | The bronze bell had been out of use since the March storm.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_2",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Bastian Brennick",
+          "Casimir Carrow",
+          "Hagelstein chronicle",
+          "Leopold Quell",
+          "cider press",
+          "festival fund",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "id": "MU73",
+        "mentioned_at": "T0-784799.980000",
+        "metadata": {},
+        "occurred_end": "T0-31399199.980000",
+        "occurred_start": "T0-31399199.980000",
+        "scores": {
+          "final": 0.8839999999999999,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.377632658482395
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "In Entry 115 of the Hagelstein chronicle, Casimir Marrow and Bastian Brennick repaired a warped cider press that had been out of use since the December storm. The two-hour job cost 59 silver marks from the festival fund; Bastian told Leopold Quell it was done and promised to inspect it again on March 12, 2025. | When: March 3, 2025 | Where: Stone bridge over the Lisse; watch tower | Involving: Casimir Marrow, Bastian Brennick, Leopold Quell",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_12",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Casimir Thistlewood",
+          "Lorcan Tarr",
+          "Marit Ambry",
+          "clockmaker's yard",
+          "fishing net",
+          "school fund"
+        ],
+        "id": "MU25",
+        "mentioned_at": "T0-784800.000000",
+        "metadata": {},
+        "occurred_end": "T0-12736800.000000",
+        "occurred_start": "T0-12736800.000000",
+        "scores": {
+          "final": 0.8811683541790748,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3686486995553946
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Marit Ambry met Lorcan Tarr at the clockmaker's yard and repaired a torn fishing net in 6 hours for 93 silver marks from the school fund. Lorcan told Casimir Thistlewood the job was done and promised to inspect it again after 4 days. | When: October 5, 2025 | Where: the clockmaker's yard | Involving: Marit Ambry, Lorcan Tarr, Casimir Thistlewood | The net had been out of use since the storm of October.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_5",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Dorian Carrow",
+          "Edric Quell",
+          "Orla Brennick",
+          "chapel organ",
+          "harbour fund",
+          "lantern market",
+          "lower meadow"
+        ],
+        "id": "MU104",
+        "mentioned_at": "T0-784799.970000",
+        "metadata": {},
+        "occurred_end": "T0-13859999.970000",
+        "occurred_start": "T0-13859999.970000",
+        "scores": {
+          "final": 0.8811028391570964,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3862135704233528
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Dorian Marrow and Orla Brennick repaired the chapel organ, which had been out of use since the July storm; the work took 3 hours and cost 36 silver marks from the harbour fund. Orla told Edric Quell it was done and promised to inspect it again on October 2, 2025. | When: September 22, 2025 | Where: Lower meadow; Orla later went to the lantern market to tell Edric Quell | Involving: Dorian Marrow, Orla Brennick, Edric Quell",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_15",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Anselm Tarr",
+          "Dorian Thistlewood",
+          "Rosalind Ambry",
+          "festival fund",
+          "lantern market",
+          "weather vane"
+        ],
+        "id": "MU43",
+        "mentioned_at": "T0-784799.990000",
+        "metadata": {},
+        "occurred_end": "T0-26906399.990000",
+        "occurred_start": "T0-26906399.990000",
+        "scores": {
+          "final": 0.8734125930255002,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.31703193822424613
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Rosalind Ambry and Anselm Tarr repaired the weather vane; the work took 7 hours and cost 70 silver marks from the festival fund. Anselm told Dorian Thistlewood the job was done and promised to inspect it again on April 29, 2025. | When: April 24, 2025 | Where: the lantern market | Involving: Rosalind Ambry, Anselm Tarr, Dorian Thistlewood | The weather vane had been out of use since the May storm.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Casimir Carrow",
+          "Hagelstein chronicle",
+          "Lorcan Okonkwo-Hart",
+          "Marit Thistlewood",
+          "chapel of Saint Odo",
+          "harbour fund",
+          "reed beds below the weir",
+          "well pump"
+        ],
+        "id": "OBS728",
+        "mentioned_at": "T0-784799.980000",
+        "metadata": {},
+        "occurred_end": "T0-19821599.980000",
+        "occurred_start": "T0-19821599.980000",
+        "scores": {
+          "final": 0.8716494098659238,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.7032243812282511
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The well-pump repair took place at the Chapel of Saint Odo and the reed beds below the weir.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_15",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Leopold Carrow",
+          "Wenna Delacorte",
+          "Ysolde Pellingham",
+          "chapel fund",
+          "watch tower",
+          "water wheel"
+        ],
+        "id": "MU47",
+        "mentioned_at": "T0-784799.960000",
+        "metadata": {},
+        "occurred_end": "T0-24055199.960000",
+        "occurred_start": "T0-24055199.960000",
+        "scores": {
+          "final": 0.870443380755656,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4077130056215268
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Leopold Carrow and Wenna Delacorte repaired a split water wheel; the work took 4 hours and cost 19 silver marks from the chapel fund. Wenna told Ysolde Pellingham the job was done and promised to inspect it again on June 4, 2025. | When: May 27, 2025 | Where: the watch tower | Involving: Leopold Carrow, Wenna Delacorte, Ysolde Pellingham | The water wheel had been out of use since the August storm.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_5",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Corvin Rook",
+          "Hollis Merriweather",
+          "Pim Quint",
+          "bronze bell",
+          "festival fund",
+          "mill on Wren Lane",
+          "old granary"
+        ],
+        "id": "MU102",
+        "mentioned_at": "T0-784799.950000",
+        "metadata": {},
+        "occurred_end": "T0-11095199.950000",
+        "occurred_start": "T0-11095199.950000",
+        "scores": {
+          "final": 0.8653752541569523,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3751233061580739
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Hollis Merriweather and Corvin Rook repaired a cracked bronze bell, which had been out of use since the September storm; the work took 5 hours and cost 62 silver marks from the festival fund. Corvin told Pim Quint it was done and promised to inspect it again on October 27, 2025. | When: October 24, 2025 | Where: Mill on Wren Lane; Corvin later went to the old granary to tell Pim Quint | Involving: Hollis Merriweather, Corvin Rook, Pim Quint",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Casimir Hale",
+          "Fenna Vey",
+          "Hagelstein chronicle",
+          "Leopold Quell",
+          "May storm",
+          "Nadia Lowe",
+          "Saskia Fenwright",
+          "Ysolde Fenwright",
+          "ferry winch",
+          "harvest fund",
+          "market fund",
+          "old granary",
+          "reed beds below the weir"
+        ],
+        "id": "OBS427",
+        "mentioned_at": "T0-784799.990000",
+        "metadata": {},
+        "occurred_end": "T0-22499999.990000",
+        "occurred_start": "T0-27597599.990000",
+        "scores": {
+          "final": 0.8641043605117644,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.8219534587137992
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The repair was associated with the reed beds below the weir and the old granary.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_10",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Bastian Quint",
+          "Casimir Hale",
+          "Hagelstein chronicle",
+          "Leopold Marrow",
+          "October storm",
+          "market fund",
+          "old granary",
+          "rope walk",
+          "signal lantern"
+        ],
+        "id": "MU16",
+        "mentioned_at": "T0-784800.000000",
+        "metadata": {},
+        "occurred_end": "T0-21895200.000000",
+        "occurred_start": "T0-21895200.000000",
+        "scores": {
+          "final": 0.8627772330905148,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3186481572518397
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Casimir Hale and Bastian Quint repaired the signal lantern at the rope walk; the six-hour job cost 27 silver marks from the market fund. Bastian told Leopold Marrow at the old granary and promised to inspect it again after 10 days; the lantern had been out of use since the October storm. | When: June 21, 2025 | Where: Rope walk; old granary | Involving: Casimir Hale, Bastian Quint, Leopold Marrow | The signal lantern had been out of use since the October storm.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_10",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Corvin Quell",
+          "Greta Fenwright",
+          "Hagelstein chronicle",
+          "January storm",
+          "Rosalind Vey",
+          "chapel organ",
+          "festival fund",
+          "lantern market",
+          "lower meadow"
+        ],
+        "id": "MU18",
+        "mentioned_at": "T0-784799.970000",
+        "metadata": {},
+        "occurred_end": "T0-19043999.970000",
+        "occurred_start": "T0-19043999.970000",
+        "scores": {
+          "final": 0.8613238956484832,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.37771789815572654
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Corvin Quell and Rosalind Vey repaired the chapel organ at the lower meadow; the three-hour job cost 66 silver marks from the festival fund. Rosalind told Greta Fenwright at the lantern market and promised to inspect it again after 4 days; the organ had been out of use since the January storm. | When: July 24, 2025 | Where: Lower meadow; lantern market | Involving: Corvin Quell, Rosalind Vey, Greta Fenwright | The chapel organ had been out of use since the January storm.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Bastian Merriweather",
+          "Casimir Vey",
+          "Leopold Hale",
+          "bridge fund",
+          "lantern market",
+          "reed beds below the weir",
+          "weather vane"
+        ],
+        "id": "OBS32",
+        "mentioned_at": "T0-784799.960000",
+        "metadata": {},
+        "occurred_end": "T0-14810399.960000",
+        "occurred_start": "T0-14810399.960000",
+        "scores": {
+          "final": 0.8607140088607552,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.5729179733199732
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Bastian Merriweather told Leopold Hale at the reed beds below the weir that the job was done.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Marrow",
+          "Greta Quell",
+          "Rosalind Brennick",
+          "market fund",
+          "watch tower",
+          "water wheel"
+        ],
+        "id": "OBS359",
+        "mentioned_at": "T0-784799.990000",
+        "metadata": {},
+        "occurred_end": "T0-11959199.990000",
+        "occurred_start": "T0-11959199.990000",
+        "scores": {
+          "final": 0.8576872070291806,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4722435671886359
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Corvin Marrow and Rosalind Brennick repaired a split water wheel on October 14, 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Dorian Carrow",
+          "Edric Pellingham",
+          "Hagelstein chronicle",
+          "June storm",
+          "Orla Delacorte",
+          "chapel of Saint Odo",
+          "festival fund",
+          "reed beds below the weir",
+          "well pump"
+        ],
+        "id": "OBS797",
+        "mentioned_at": "T0-784799.980000",
+        "metadata": {},
+        "occurred_end": "T0-24919199.980000",
+        "occurred_start": "T0-24919199.980000",
+        "scores": {
+          "final": 0.8512325408516296,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.7660566460173959
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The repair was associated with the Chapel of Saint Odo and the reed beds below the weir.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_13",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Casimir Thistlewood",
+          "Nadia Sallow",
+          "Saskia Rook",
+          "bridge fund",
+          "chapel organ"
+        ],
+        "id": "MU35",
+        "mentioned_at": "T0-784800.000000",
+        "metadata": {},
+        "occurred_end": "T0-6948000.000000",
+        "occurred_start": "T0-6948000.000000",
+        "scores": {
+          "final": 0.8493398848520946,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.36949774845872385
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Saskia Rook and Casimir Thistlewood repaired the chapel organ, out of use since the April storm; the work took 6 hours and cost 81 silver marks from the bridge fund. Casimir told Nadia Sallow the job was done and promised to inspect it again after 10 days. | When: December 11, 2025 | Where: Lower meadow; lantern market | Involving: Saskia Rook, Casimir Thistlewood, Nadia Sallow",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "December storm",
+          "Hagelstein chronicle",
+          "Marit Ambry",
+          "Nadia Lowe",
+          "Orla Delacorte",
+          "harbour fund",
+          "lantern market",
+          "reed beds",
+          "weather vane",
+          "weir"
+        ],
+        "id": "OBS377",
+        "mentioned_at": "T0-784799.990000",
+        "metadata": {},
+        "occurred_end": "T0-21808799.990000",
+        "occurred_start": "T0-21808799.990000",
+        "scores": {
+          "final": 0.8487955132582776,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.6999579436543572
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Nadia told Marit Ambry the repair was done at the reed beds below the weir.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21a-huge_hagelstein-chronicle_2",
+        "context": "",
+        "document_id": "hagelstein-chronicle",
+        "entities": [
+          "Corvin Fenwright",
+          "Hagelstein chronicle",
+          "Hollis Okonkwo-Hart",
+          "Pim Delacorte",
+          "clockmaker's yard",
+          "fishing net",
+          "harbour fund",
+          "orchard behind the inn"
+        ],
+        "id": "MU77",
+        "mentioned_at": "T0-784800.000000",
+        "metadata": {},
+        "occurred_end": "T0-33991200.000000",
+        "occurred_start": "T0-33991200.000000",
+        "scores": {
+          "final": 0.8424615384615384,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.39037348178559805
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "In Entry 113 of the Hagelstein chronicle, Hollis Okonkwo-Hart and Corvin Fenwright repaired a fishing net that had been out of use since the October storm. The six-hour job cost 33 silver marks from the harbour fund; Corvin told Pim Delacorte it was done and promised to inspect it again on February 8, 2025. | When: February 1, 2025 | Where: Clockmaker's yard; orchard behind the inn | Involving: Hollis Okonkwo-Hart, Corvin Fenwright, Pim Delacorte",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Fenna Ambry",
+          "Rosalind Thistlewood",
+          "Tamsin Tarr",
+          "harvest fund",
+          "watch tower",
+          "water wheel"
+        ],
+        "id": "OBS585",
+        "mentioned_at": "T0-784799.960000",
+        "metadata": {},
+        "occurred_end": "T0-13773599.960000",
+        "occurred_start": "T0-13773599.960000",
+        "scores": {
+          "final": 0.8419544908265163,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.5396877691932104
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The split-water-wheel repair took place at the Watch tower.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Fenna Okonkwo-Hart",
+          "Hagelstein chronicle",
+          "Rosalind Delacorte",
+          "Tamsin Fenwright",
+          "ткацкий станок",
+          "фонд фестиваля"
+        ],
+        "id": "OBS758",
+        "mentioned_at": "T0-784800.000000",
+        "metadata": {},
+        "occurred_end": "T0-28720800.000000",
+        "occurred_start": "T0-28720800.000000",
+        "scores": {
+          "final": 0.8369230769230769,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.7752778550183046
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The loom repair took place at the ferry landing and the reed beds below the weir.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Ivers",
+          "Dorian Carrow",
+          "Edric Carrow",
+          "Edric Quell",
+          "Orla Brennick",
+          "Tamsin Sallow",
+          "chapel fund",
+          "chapel organ",
+          "harbour fund",
+          "lantern market",
+          "lower meadow"
+        ],
+        "id": "OBS278",
+        "mentioned_at": "T0-784799.970000",
+        "metadata": {},
+        "occurred_end": "T0-12045600.000000",
+        "occurred_start": "T0-13859999.970000",
+        "scores": {
+          "final": 0.8227911529957501,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4230018993183875
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The chapel-organ repair took place at the Lower meadow.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Leopold Marrow",
+          "Lorcan Tarr",
+          "Nadia Lowe",
+          "chapel fund",
+          "ferry landing",
+          "loom"
+        ],
+        "id": "OBS438",
+        "mentioned_at": "T0-784800.000000",
+        "metadata": {},
+        "occurred_end": "T0-16106400.000000",
+        "occurred_start": "T0-16106400.000000",
+        "scores": {
+          "final": 0.8206430414929522,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.5342049578787341
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The loom repair took place at the Ferry landing.",
+        "type": "observation"
+      }
+    ],
+    "source_facts": null,
+    "source_facts_truncated": null,
+    "trace": null
+  }
+}

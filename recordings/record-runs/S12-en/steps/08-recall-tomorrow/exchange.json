@@ -1,0 +1,377 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s12-en/memories/recall",
+  "request": {
+    "query": "What is planned for tomorrow?",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ],
+    "query_timestamp": "2026-03-01T10:00:00+01:00"
+  },
+  "status": 200,
+  "body": {
+    "results": [
+      {
+        "id": "1916f9cd-a961-46f1-b801-048f2567b95a",
+        "text": "Priya Lanchester will present the flood-defence plan to the parish council. | When: Monday, March 2, 2026, at 9:00 a.m. | Involving: Priya Lanchester; parish council",
+        "type": "world",
+        "entities": [
+          "Priya Lanchester",
+          "flood-defence plan",
+          "parish council"
+        ],
+        "context": "",
+        "occurred_start": "2026-03-02T08:00:00+00:00",
+        "occurred_end": "2026-03-02T08:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:40:00+00:00",
+        "document_id": "en-council",
+        "metadata": {},
+        "chunk_id": "s12-en_en-council_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.1,
+          "reranker": null,
+          "semantic": 0.36379796590754976,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "12671062-74e8-4c97-b385-b3bfe330de4f",
+        "text": "Priya Lanchester will present the flood-defence plan to the parish council on Monday, March 2, 2026, at 9:00 a.m.",
+        "type": "observation",
+        "entities": [
+          "Priya Lanchester",
+          "flood-defence plan",
+          "parish council"
+        ],
+        "context": null,
+        "occurred_start": "2026-03-02T08:00:00+00:00",
+        "occurred_end": "2026-03-02T08:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:40:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.77,
+          "reranker": null,
+          "semantic": 0.35127837705798026,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "22acd658-cd20-4a48-9fec-7500f7c50d09",
+        "text": "Marisol Quennell adopted Biscuit, a three-legged greyhound, from a shelter. | When: February 24, 2026 | Where: Shelter on Harrow Street | Involving: Marisol Quennell; Biscuit (her adopted greyhound)",
+        "type": "world",
+        "entities": [
+          "Biscuit",
+          "Harrow Street",
+          "Marisol Quennell",
+          "greyhound"
+        ],
+        "context": "neighbourhood newsletter",
+        "occurred_start": "2026-02-23T23:00:00+00:00",
+        "occurred_end": "2026-02-23T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:30:00+00:00",
+        "document_id": "en-greyhound",
+        "metadata": {},
+        "chunk_id": "s12-en_en-greyhound_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.39493150684931505,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "3f275c7a-fb7c-4127-b5d4-d03d51206f8e",
+        "text": "Theo Wickersham signed the lease for a pottery studio in the old tannery building on Mill Row. | When: February 27, 2026 | Where: Old tannery building on Mill Row | Involving: Theo Wickersham",
+        "type": "world",
+        "entities": [
+          "Mill Row",
+          "Theo Wickersham",
+          "lease",
+          "old tannery building",
+          "pottery studio"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-26T23:00:00+00:00",
+        "occurred_end": "2026-02-26T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:35:00+00:00",
+        "document_id": "en-pottery",
+        "metadata": {},
+        "chunk_id": "s12-en_en-pottery_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.0988808219178082,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      }
+    ],
+    "trace": null,
+    "entities": {
+      "Priya Lanchester": {
+        "entity_id": "061d9191-9d57-4bf2-9748-ddf06bb5ce3e",
+        "canonical_name": "Priya Lanchester",
+        "observations": []
+      },
+      "flood-defence plan": {
+        "entity_id": "500fe8ba-ba28-4ca9-b401-2fb11b441309",
+        "canonical_name": "flood-defence plan",
+        "observations": []
+      },
+      "parish council": {
+        "entity_id": "6c36bf03-0db0-48ce-b849-66fa73123de3",
+        "canonical_name": "parish council",
+        "observations": []
+      },
+      "Biscuit": {
+        "entity_id": "4efd533b-37f6-415c-816a-449ce7de438d",
+        "canonical_name": "Biscuit",
+        "observations": []
+      },
+      "Harrow Street": {
+        "entity_id": "b347d61b-82f1-4a3c-b172-ad0ae1f2ff2b",
+        "canonical_name": "Harrow Street",
+        "observations": []
+      },
+      "Marisol Quennell": {
+        "entity_id": "b249dec4-480b-4b85-97d5-2fb83b880612",
+        "canonical_name": "Marisol Quennell",
+        "observations": []
+      },
+      "greyhound": {
+        "entity_id": "150d317a-5c87-4eac-ae29-f50d0b623d89",
+        "canonical_name": "greyhound",
+        "observations": []
+      },
+      "Mill Row": {
+        "entity_id": "0d88279d-eccf-499f-9d32-127f54f70cab",
+        "canonical_name": "Mill Row",
+        "observations": []
+      },
+      "Theo Wickersham": {
+        "entity_id": "5e57badc-4058-4aa5-b9e2-ba168d31a148",
+        "canonical_name": "Theo Wickersham",
+        "observations": []
+      },
+      "lease": {
+        "entity_id": "c9d2c6f2-3544-4e89-86be-bc4c66b48117",
+        "canonical_name": "lease",
+        "observations": []
+      },
+      "old tannery building": {
+        "entity_id": "c98a0cc4-600a-4884-82c0-c64111053bf4",
+        "canonical_name": "old tannery building",
+        "observations": []
+      },
+      "pottery studio": {
+        "entity_id": "bf0c9ab1-6dfb-4172-bd0e-e0c96ca3287b",
+        "canonical_name": "pottery studio",
+        "observations": []
+      }
+    },
+    "chunks": null,
+    "source_facts": null,
+    "source_facts_truncated": null
+  },
+  "normalized_request": {
+    "query": "What is planned for tomorrow?",
+    "query_timestamp": "T0+0.000000",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ]
+  },
+  "normalized_body": {
+    "chunks": null,
+    "entities": {
+      "Biscuit": {
+        "canonical_name": "Biscuit",
+        "entity_id": "E1",
+        "observations": []
+      },
+      "Harrow Street": {
+        "canonical_name": "Harrow Street",
+        "entity_id": "E3",
+        "observations": []
+      },
+      "Marisol Quennell": {
+        "canonical_name": "Marisol Quennell",
+        "entity_id": "E5",
+        "observations": []
+      },
+      "Mill Row": {
+        "canonical_name": "Mill Row",
+        "entity_id": "E6",
+        "observations": []
+      },
+      "Priya Lanchester": {
+        "canonical_name": "Priya Lanchester",
+        "entity_id": "E7",
+        "observations": []
+      },
+      "Theo Wickersham": {
+        "canonical_name": "Theo Wickersham",
+        "entity_id": "E8",
+        "observations": []
+      },
+      "flood-defence plan": {
+        "canonical_name": "flood-defence plan",
+        "entity_id": "E9",
+        "observations": []
+      },
+      "greyhound": {
+        "canonical_name": "greyhound",
+        "entity_id": "E10",
+        "observations": []
+      },
+      "lease": {
+        "canonical_name": "lease",
+        "entity_id": "E12",
+        "observations": []
+      },
+      "old tannery building": {
+        "canonical_name": "old tannery building",
+        "entity_id": "E14",
+        "observations": []
+      },
+      "parish council": {
+        "canonical_name": "parish council",
+        "entity_id": "E15",
+        "observations": []
+      },
+      "pottery studio": {
+        "canonical_name": "pottery studio",
+        "entity_id": "E16",
+        "observations": []
+      }
+    },
+    "results": [
+      {
+        "attachments": null,
+        "chunk_id": "s12-en_en-council_0",
+        "context": "",
+        "document_id": "en-council",
+        "entities": [
+          "Priya Lanchester",
+          "flood-defence plan",
+          "parish council"
+        ],
+        "id": "MU1",
+        "mentioned_at": "T0-1200.000000",
+        "metadata": {},
+        "occurred_end": "T0+82800.000000",
+        "occurred_start": "T0+82800.000000",
+        "scores": {
+          "final": 1.1,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.36379796590754976
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Priya Lanchester will present the flood-defence plan to the parish council. | When: Monday, March 2, 2026, at 9:00 a.m. | Involving: Priya Lanchester; parish council",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Priya Lanchester",
+          "flood-defence plan",
+          "parish council"
+        ],
+        "id": "OBS5",
+        "mentioned_at": "T0-1200.000000",
+        "metadata": {},
+        "occurred_end": "T0+82800.000000",
+        "occurred_start": "T0+82800.000000",
+        "scores": {
+          "final": 0.77,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.35127837705798026
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Priya Lanchester will present the flood-defence plan to the parish council on Monday, March 2, 2026, at 9:00 a.m.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s12-en_en-greyhound_0",
+        "context": "neighbourhood newsletter",
+        "document_id": "en-greyhound",
+        "entities": [
+          "Biscuit",
+          "Harrow Street",
+          "Marisol Quennell",
+          "greyhound"
+        ],
+        "id": "MU2",
+        "mentioned_at": "T0-1800.000000",
+        "metadata": {},
+        "occurred_end": "T0-468000.000000",
+        "occurred_start": "T0-468000.000000",
+        "scores": {
+          "final": 0.39493150684931505,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Marisol Quennell adopted Biscuit, a three-legged greyhound, from a shelter. | When: February 24, 2026 | Where: Shelter on Harrow Street | Involving: Marisol Quennell; Biscuit (her adopted greyhound)",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s12-en_en-pottery_0",
+        "context": "",
+        "document_id": "en-pottery",
+        "entities": [
+          "Mill Row",
+          "Theo Wickersham",
+          "lease",
+          "old tannery building",
+          "pottery studio"
+        ],
+        "id": "MU6",
+        "mentioned_at": "T0-1500.000000",
+        "metadata": {},
+        "occurred_end": "T0-208800.000000",
+        "occurred_start": "T0-208800.000000",
+        "scores": {
+          "final": 0.0988808219178082,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Theo Wickersham signed the lease for a pottery studio in the old tannery building on Mill Row. | When: February 27, 2026 | Where: Old tannery building on Mill Row | Involving: Theo Wickersham",
+        "type": "world"
+      }
+    ],
+    "source_facts": null,
+    "source_facts_truncated": null,
+    "trace": null
+  }
+}

@@ -1,0 +1,391 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21p-dates/memories/recall",
+  "request": {
+    "query": "When does the last night bus leave?",
+    "types": [
+      "world",
+      "experience"
+    ],
+    "query_timestamp": "2026-03-01T10:00:00+01:00"
+  },
+  "status": 200,
+  "body": {
+    "results": [
+      {
+        "id": "8fa7cd70-4079-4b12-87d6-0a908391712b",
+        "text": "El último autobús nocturno sale ahora de la estación a las 00:40. | Where: la estación | El horario del autobús nocturno cambió.",
+        "type": "world",
+        "entities": [
+          "autobús nocturno",
+          "estación"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-02-28T23:10:00+00:00",
+        "document_id": "dates-zulu",
+        "metadata": {},
+        "chunk_id": "s21p-dates_dates-zulu_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.099775494672755,
+          "reranker": null,
+          "semantic": 0.6042848194833648,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "58ab2bff-a9dc-489e-9431-394ea1c13150",
+        "text": "Yusra Tarr said her flight lands Tuesday afternoon, February 17, 2026. | When: Tuesday afternoon, February 17, 2026 | Involving: Yusra Tarr",
+        "type": "world",
+        "entities": [
+          "Yusra Tarr",
+          "flight"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-16T18:30:00+00:00",
+        "occurred_end": "2026-02-16T18:30:00+00:00",
+        "mentioned_at": "2026-02-14T13:00:00+00:00",
+        "document_id": "dates-offset",
+        "metadata": {},
+        "chunk_id": "s21p-dates_dates-offset_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8471475456621005,
+          "reranker": null,
+          "semantic": 0.3100507098521408,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "7848627b-aace-4de8-8c04-babcbfea9764",
+        "text": "The swimming pool on Copper Hill reopens after the winter break. | When: March 1, 2026 | Where: Copper Hill",
+        "type": "world",
+        "entities": [
+          "Copper Hill",
+          "swimming pool",
+          "winter break"
+        ],
+        "context": "",
+        "occurred_start": "2026-03-01T00:00:00+00:00",
+        "occurred_end": "2026-03-01T00:00:00+00:00",
+        "mentioned_at": "2026-03-01T09:00:00+00:00",
+        "document_id": "dates-absent",
+        "metadata": {},
+        "chunk_id": "s21p-dates_dates-absent_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5443982876712329,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "2f124747-1c82-407a-a507-94395f6c93cf",
+        "text": "La biblioteca amplió su horario de los jueves hasta las ocho de la tarde.",
+        "type": "world",
+        "entities": [
+          "biblioteca"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-03-01T09:01:00+00:00",
+        "document_id": "dates-null",
+        "metadata": {},
+        "chunk_id": "s21p-dates_dates-null_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.32175,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "2e246b77-d335-4a6a-82c3-4f3f2067e4a8",
+        "text": "The harbour festival committee met in the back room of the inn. | When: February 14, 2026 | Where: The back room of the inn | Involving: The harbour festival committee",
+        "type": "world",
+        "entities": [
+          "harbour festival",
+          "inn"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-14T18:30:00+00:00",
+        "occurred_end": "2026-02-14T18:30:00+00:00",
+        "mentioned_at": "2026-02-14T18:30:00+00:00",
+        "document_id": "dates-naive",
+        "metadata": {},
+        "chunk_id": "s21p-dates_dates-naive_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.09827979452054793,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      }
+    ],
+    "trace": null,
+    "entities": {
+      "autobús nocturno": {
+        "entity_id": "040b4934-e404-4aff-81d0-23c0e28d1cfe",
+        "canonical_name": "autobús nocturno",
+        "observations": []
+      },
+      "estación": {
+        "entity_id": "c29ec18e-8cd5-4874-9d6d-ebb798ec574b",
+        "canonical_name": "estación",
+        "observations": []
+      },
+      "Yusra Tarr": {
+        "entity_id": "7ea3dea2-5ad8-4106-aa39-c249fcd3d876",
+        "canonical_name": "Yusra Tarr",
+        "observations": []
+      },
+      "flight": {
+        "entity_id": "5bdb8dd2-d520-4f31-8085-74e66b2d333c",
+        "canonical_name": "flight",
+        "observations": []
+      },
+      "Copper Hill": {
+        "entity_id": "b8084ca9-ae9e-4389-be4f-f18cbcdb5b90",
+        "canonical_name": "Copper Hill",
+        "observations": []
+      },
+      "swimming pool": {
+        "entity_id": "87a3e574-70f0-4319-9dfe-04f62d283b57",
+        "canonical_name": "swimming pool",
+        "observations": []
+      },
+      "winter break": {
+        "entity_id": "034495df-803c-4309-974b-32ae63b2723b",
+        "canonical_name": "winter break",
+        "observations": []
+      },
+      "biblioteca": {
+        "entity_id": "379880a5-e2f8-4f1e-acb3-4e12c23255e1",
+        "canonical_name": "biblioteca",
+        "observations": []
+      },
+      "harbour festival": {
+        "entity_id": "03532ab9-0581-4694-9393-ad0e9a7d938f",
+        "canonical_name": "harbour festival",
+        "observations": []
+      },
+      "inn": {
+        "entity_id": "61764302-c07d-460e-8c15-a7bd4e7e17cc",
+        "canonical_name": "inn",
+        "observations": []
+      }
+    },
+    "chunks": null,
+    "source_facts": null,
+    "source_facts_truncated": null
+  },
+  "normalized_request": {
+    "query": "When does the last night bus leave?",
+    "query_timestamp": "T0+0.000000",
+    "types": [
+      "world",
+      "experience"
+    ]
+  },
+  "normalized_body": {
+    "chunks": null,
+    "entities": {
+      "Copper Hill": {
+        "canonical_name": "Copper Hill",
+        "entity_id": "E1",
+        "observations": []
+      },
+      "Yusra Tarr": {
+        "canonical_name": "Yusra Tarr",
+        "entity_id": "E3",
+        "observations": []
+      },
+      "autobús nocturno": {
+        "canonical_name": "autobús nocturno",
+        "entity_id": "E4",
+        "observations": []
+      },
+      "biblioteca": {
+        "canonical_name": "biblioteca",
+        "entity_id": "E5",
+        "observations": []
+      },
+      "estación": {
+        "canonical_name": "estación",
+        "entity_id": "E6",
+        "observations": []
+      },
+      "flight": {
+        "canonical_name": "flight",
+        "entity_id": "E7",
+        "observations": []
+      },
+      "harbour festival": {
+        "canonical_name": "harbour festival",
+        "entity_id": "E8",
+        "observations": []
+      },
+      "inn": {
+        "canonical_name": "inn",
+        "entity_id": "E9",
+        "observations": []
+      },
+      "swimming pool": {
+        "canonical_name": "swimming pool",
+        "entity_id": "E11",
+        "observations": []
+      },
+      "winter break": {
+        "canonical_name": "winter break",
+        "entity_id": "E13",
+        "observations": []
+      }
+    },
+    "results": [
+      {
+        "attachments": null,
+        "chunk_id": "s21p-dates_dates-zulu_0",
+        "context": "",
+        "document_id": "dates-zulu",
+        "entities": [
+          "autobús nocturno",
+          "estación"
+        ],
+        "id": "MU6",
+        "mentioned_at": "T0-35400.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 1.099775494672755,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.6042848194833648
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "El último autobús nocturno sale ahora de la estación a las 00:40. | Where: la estación | El horario del autobús nocturno cambió.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21p-dates_dates-offset_0",
+        "context": "",
+        "document_id": "dates-offset",
+        "entities": [
+          "Yusra Tarr",
+          "flight"
+        ],
+        "id": "MU4",
+        "mentioned_at": "T0-1281600.000000",
+        "metadata": {},
+        "occurred_end": "T0-1089000.000000",
+        "occurred_start": "T0-1089000.000000",
+        "scores": {
+          "final": 0.8471475456621005,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3100507098521408
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Yusra Tarr said her flight lands Tuesday afternoon, February 17, 2026. | When: Tuesday afternoon, February 17, 2026 | Involving: Yusra Tarr",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21p-dates_dates-absent_0",
+        "context": "",
+        "document_id": "dates-absent",
+        "entities": [
+          "Copper Hill",
+          "swimming pool",
+          "winter break"
+        ],
+        "id": "MU1",
+        "mentioned_at": "T0+0.000000",
+        "metadata": {},
+        "occurred_end": "T0-32400.000000",
+        "occurred_start": "T0-32400.000000",
+        "scores": {
+          "final": 0.5443982876712329,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The swimming pool on Copper Hill reopens after the winter break. | When: March 1, 2026 | Where: Copper Hill",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21p-dates_dates-null_0",
+        "context": "",
+        "document_id": "dates-null",
+        "entities": [
+          "biblioteca"
+        ],
+        "id": "MU3",
+        "mentioned_at": "T0+60.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.32175,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "La biblioteca amplió su horario de los jueves hasta las ocho de la tarde.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21p-dates_dates-naive_0",
+        "context": "",
+        "document_id": "dates-naive",
+        "entities": [
+          "harbour festival",
+          "inn"
+        ],
+        "id": "MU2",
+        "mentioned_at": "T0-1261800.000000",
+        "metadata": {},
+        "occurred_end": "T0-1261800.000000",
+        "occurred_start": "T0-1261800.000000",
+        "scores": {
+          "final": 0.09827979452054793,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The harbour festival committee met in the back room of the inn. | When: February 14, 2026 | Where: The back room of the inn | Involving: The harbour festival committee",
+        "type": "world"
+      }
+    ],
+    "source_facts": null,
+    "source_facts_truncated": null,
+    "trace": null
+  }
+}

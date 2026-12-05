@@ -1,0 +1,41 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21p-dates/memories",
+  "request": {
+    "items": [
+      {
+        "content": "The swimming pool on Copper Hill reopens after the winter break.",
+        "document_id": "dates-absent"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s21p-dates",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "4090aa89-33b8-4600-a24b-6ebe4bf0bd75",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "The swimming pool on Copper Hill reopens after the winter break.",
+        "document_id": "dates-absent"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s21p-dates",
+    "items_count": 1,
+    "operation_id": "OP3",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

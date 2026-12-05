@@ -169,7 +169,17 @@ func readTable(ctx context.Context, tx pgx.Tx, schema, name string, pol *Table, 
 		}
 	}
 	q := "SELECT " + strings.Join(exprs, ", ") + " FROM " + pgx.Identifier{schema, name}.Sanitize()
-	rows, err := tx.Query(ctx, q)
+	var args []any
+	for i, e := range pol.ExcludeRows {
+		if i == 0 {
+			q += " WHERE "
+		} else {
+			q += " AND "
+		}
+		args = append(args, e.Value)
+		q += fmt.Sprintf("%s::text IS DISTINCT FROM $%d", pgx.Identifier{e.Column}.Sanitize(), len(args))
+	}
+	rows, err := tx.Query(ctx, q, args...)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", name, err)
 	}
@@ -335,7 +345,7 @@ func checkPolicyColumns(name string, pol *Table, cols []column) error {
 			}
 		}
 	}
-	for _, list := range [][]Reasoned{pol.Volatile, pol.FloatTol, pol.Transforms} {
+	for _, list := range [][]Reasoned{pol.Volatile, pol.FloatTol, pol.Transforms, pol.UnorderedArrays, pol.ExcludeRows} {
 		for _, e := range list {
 			if !has(e.Column) {
 				errs = append(errs, fmt.Errorf("%s: column %q from tables.yaml does not exist", name, e.Column))

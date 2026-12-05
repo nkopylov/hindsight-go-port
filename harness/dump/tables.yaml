@@ -57,11 +57,16 @@ tables:
     policy: multiset
     reason: "ids, span/trace ids, times, duration_ms and input/output are excluded: the hsreplay log already proves request equality"
     columns: [bank_id, operation, scope, status, provider, model, input_tokens, output_tokens, cached_tokens, thoughts_tokens]
+    exclude_rows:
+      - {column: scope, value: verification, reason: "H-30: the startup LLM check's row is written by a 0.5 s flush timer that skips or fails the INSERT while the pool or the migrations are not ready, so it is present or not by timing (P0.27, S15b/S21f); the startup request itself is still compared in the proxy's startup pseudo-step"}
   memory_links:
     policy: exact
     float_tol:
       - {column: weight, reason: "computed through libm (cosine/decay); last-ulp differences between runtimes (14 §8.3)"}
-  memory_units: {policy: exact}
+  memory_units:
+    policy: exact
+    unordered_arrays:
+      - {column: source_memory_ids, reason: "H-27: pg/consolidation.py writes `array_agg(DISTINCT e)`, which orders an observation's sources by random UUID value; the order has no meaning (RP-3g puts them in content order where they reach a prompt or a response) (found by P0.19b fix-up on S19)"}
   mental_model_history: {policy: exact}
   mental_models: {policy: exact}
   observation_history: {policy: exact}

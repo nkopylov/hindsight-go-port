@@ -188,13 +188,23 @@ def parse_patch(text: str) -> list[tuple[str, list[tuple[int, list[str]]]]]:
     return files
 
 
-def apply_hunks(old: str, hunks: list[tuple[int, list[str]]], name: str) -> str:
-    """Strict apply: every context and removed line must match at its stated position (no fuzz, no offset)."""
+def apply_hunks(old: str, hunks: list[tuple[int, list[str]]], name: str, offset_ok: bool = False) -> str:
+    """Strict apply: every context and removed line must match at its stated position (no fuzz, no offset).
+
+    offset_ok (only under --without, where a left-out earlier patch shifts lines): a hunk that does not match at
+    its position may match exactly at the nearest other one, as patch(1) does without fuzz."""
     src = old.splitlines(keepends=True)
     out: list[str] = []
     pos = 0
+    delta = 0
     for start, body in hunks:
-        at = start - 1
+        at = start - 1 + delta
+        want = [ln[1:] for ln in body if ln[0] in " -"]
+        if offset_ok and src[at:at + len(want)] != want:
+            cands = [i for i in range(pos, len(src) - len(want) + 1) if src[i:i + len(want)] == want]
+            if cands:
+                at = min(cands, key=lambda i: (abs(i - at), i))
+                delta = at - (start - 1)
         out.extend(src[pos:at])
         pos = at
         for ln in body:
@@ -270,7 +280,7 @@ def refpatch(args: list[str]) -> int:
             cur = contents.get(rel)
             if cur is None:
                 cur = (site / rel).read_text()
-            contents[rel] = apply_hunks(cur, hunks, f"{p.name}: {rel}")
+            contents[rel] = apply_hunks(cur, hunks, f"{p.name}: {rel}", offset_ok=bool(without))
         applied.append(p.name)
     for rel, text in contents.items():
         (site / rel).write_text(text)

@@ -1,0 +1,55 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21o-long-entity/memories",
+  "request": {
+    "items": [
+      {
+        "content": "The lantern makers' guild held its annual meeting in the chapel and elected Rosalind Fenwright as warden.",
+        "timestamp": "2026-02-22T19:00:00+01:00",
+        "document_id": "guild-1",
+        "entities": [
+          {
+            "text": "Grand Order of the Most Venerable and Ancient Guild of Lantern Makers, Candle Dippers, Wick Twisters, Tallow Renderers and Allied Illuminating Crafts of the Lower Lisse Valley and the Seven Parishes Beyond the Weir, Incorporated by Charter in the Year of the Great Frost and Confirmed by Every Council Since, Including the Council That Forgot to Meet, the Council That Met Twice, and the Council of the Long Winter, Together with Their Apprentices, Journeymen, Widows, Heirs and Assigns, and All Persons Lawfully Claiming Under Them in Perpetuity Without Exception",
+            "type": "ORG"
+          }
+        ]
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s21o-long-entity",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "da26de15-0bff-40dd-9113-28386c4ca2f4",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "The lantern makers' guild held its annual meeting in the chapel and elected Rosalind Fenwright as warden.",
+        "document_id": "guild-1",
+        "entities": [
+          {
+            "text": "Grand Order of the Most Venerable and Ancient Guild of Lantern Makers, Candle Dippers, Wick Twisters, Tallow Renderers and Allied Illuminating Crafts of the Lower Lisse Valley and the Seven Parishes Beyond the Weir, Incorporated by Charter in the Year of the Great Frost and Confirmed by Every Council Since, Including the Council That Forgot to Meet, the Council That Met Twice, and the Council of the Long Winter, Together with Their Apprentices, Journeymen, Widows, Heirs and Assigns, and All Persons Lawfully Claiming Under Them in Perpetuity Without Exception",
+            "type": "ORG"
+          }
+        ],
+        "timestamp": "T0-572400.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s21o-long-entity",
+    "items_count": 1,
+    "operation_id": "OP3",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

@@ -1,0 +1,3755 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21g-prefix/memories/recall",
+  "request": {
+    "query": "Who added the preface to the ledger?",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ],
+    "query_timestamp": "2026-03-01T10:00:00+01:00"
+  },
+  "status": 200,
+  "body": {
+    "results": [
+      {
+        "id": "f1adc96c-1072-4140-9b5a-d668ba39ebd8",
+        "text": "Archivist Ysolde Carrow added a preface to the Mirlwick chronicle entries.",
+        "type": "observation",
+        "entities": [
+          "Mirlwick chronicle",
+          "Ysolde Carrow",
+          "ledger"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-02-25T08:00:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.0977853881278539,
+          "reranker": null,
+          "semantic": 0.5212203003176421,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "6c01ff8d-c385-4900-a735-6b30b76f5077",
+        "text": "Archivist Ysolde Carrow added a preface noting that the following Mirlwick chronicle entries were copied from a water-damaged ledger. | Involving: Ysolde Carrow (archivist) | This establishes the entries’ archival provenance.",
+        "type": "world",
+        "entities": [
+          "Mirlwick chronicle",
+          "Ysolde Carrow",
+          "ledger"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-02-25T08:00:00+00:00",
+        "document_id": "mirlwick-ledger",
+        "metadata": {},
+        "chunk_id": "s21g-prefix_mirlwick-ledger_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.0605021107952097,
+          "reranker": null,
+          "semantic": 0.5161439001835038,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "547f09d5-86f3-4803-9e8b-ee093ab215e7",
+        "text": "The Mirlwick chronicle entries were copied from a water-damaged ledger.",
+        "type": "observation",
+        "entities": [
+          "Mirlwick chronicle",
+          "Ysolde Carrow",
+          "ledger"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-02-25T08:00:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.0232188334625656,
+          "reranker": null,
+          "semantic": 0.45892756578678284,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "7583988d-21aa-465f-b2b9-065f7180f335",
+        "text": "On June 25, 2025, Nadia Marrow and Leopold Brennick met at the bakery by the east gate and repaired the town clock. The work took 6 hours and cost 99 silver marks from the bridge fund; Leopold told Lorcan Quell it was finished and promised to inspect it again on July 5, 2025. | When: June 25, 2025 | Where: Bakery by the east gate | Involving: Nadia Marrow, Leopold Brennick, Lorcan Quell | The clock had been out of use since the storm of October.",
+        "type": "world",
+        "entities": [
+          "Leopold Brennick",
+          "Lorcan Quell",
+          "Mirlwick chronicle",
+          "Nadia Marrow",
+          "bakery by the east gate",
+          "bridge fund",
+          "town clock"
+        ],
+        "context": "",
+        "occurred_start": "2025-06-24T23:00:00.050000+00:00",
+        "occurred_end": "2025-06-24T23:00:00.050000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.050000+00:00",
+        "document_id": "mirlwick-ledger",
+        "metadata": null,
+        "chunk_id": "s21g-prefix_mirlwick-ledger_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9469748430790088,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "6a00b329-e6a2-4998-84b5-f34b4f9f7381",
+        "text": "On June 24, 2025, Bastian Sallow and Yusra Carrow met at the schoolhouse on Copper Hill and repaired the bakery oven. The work took 5 hours and cost 86 silver marks from the festival fund; Yusra told Wenna Ivers it was finished and promised to inspect it again on July 3, 2025. | When: June 24, 2025 | Where: Schoolhouse on Copper Hill | Involving: Bastian Sallow, Yusra Carrow, Wenna Ivers | The oven had been out of use since the storm of September.",
+        "type": "world",
+        "entities": [
+          "Bastian Sallow",
+          "Mirlwick chronicle",
+          "Wenna Ivers",
+          "Yusra Carrow",
+          "bakery oven",
+          "festival fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "context": "",
+        "occurred_start": "2025-06-23T23:00:00.040000+00:00",
+        "occurred_end": "2025-06-23T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.040000+00:00",
+        "document_id": "mirlwick-ledger",
+        "metadata": null,
+        "chunk_id": "s21g-prefix_mirlwick-ledger_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9137378308602089,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "56b9b16f-f248-4b6c-ace0-45944c73b252",
+        "text": "El 7 de septiembre de 2025, Wenna Ivers y Hollis Pellingham repararon una rueda hidráulica partida, inutilizada desde la tormenta de agosto; el trabajo duró 4 horas y costó 49 marcos de plata del fondo del mercado. Hollis informó a Ilse Merriweather y prometió inspeccionarla de nuevo el 18 de septiembre de 2025. | When: 7 de septiembre de 2025 | Where: torre de vigilancia de Mirlwick | Involving: Wenna Ivers, Hollis Pellingham e Ilse Merriweather | La rueda hidráulica estaba fuera de uso desde la tormenta de agosto.",
+        "type": "world",
+        "entities": [
+          "Hollis Pellingham",
+          "Ilse Merriweather",
+          "Mirlwick",
+          "Wenna Ivers",
+          "fondo del mercado",
+          "rueda hidráulica"
+        ],
+        "context": "",
+        "occurred_start": "2025-09-06T23:00:00.020000+00:00",
+        "occurred_end": "2025-09-06T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.020000+00:00",
+        "document_id": "mirlwick-ledger",
+        "metadata": null,
+        "chunk_id": "s21g-prefix_mirlwick-ledger_2",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8845519945978481,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "da1fe713-0424-4a69-b01b-b02fce646b7a",
+        "text": "Leopold Brennick and Wenna Ivers repaired a warped cider press, unused since the March storm; the work took 5 hours and cost 74 silver marks from the harvest fund. Wenna told Ysolde Vey the repair was complete and promised to inspect it again on August 8, 2025. | When: August 2, 2025 | Where: Stone bridge over the Lisse; Wenna later went to the watch tower | Involving: Leopold Brennick, Wenna Ivers, Ysolde Vey | The cider press had been out of use since the March storm.",
+        "type": "world",
+        "entities": [
+          "Leopold Brennick",
+          "Wenna Ivers",
+          "Ysolde Vey",
+          "cider press",
+          "harvest fund",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "context": "",
+        "occurred_start": "2025-08-01T23:00:00.030000+00:00",
+        "occurred_end": "2025-08-01T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.030000+00:00",
+        "document_id": "mirlwick-ledger",
+        "metadata": {},
+        "chunk_id": "s21g-prefix_mirlwick-ledger_1",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8838828294980041,
+          "reranker": null,
+          "semantic": 0.30878424487465983,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "90581e54-dc11-4c14-98c5-e43ae18c8251",
+        "text": "El 8 de octubre de 2025, Lorcan Quell y Ysolde Vey repararon una campana de bronce agrietada, inutilizada desde la tormenta de septiembre; el trabajo duró 5 horas y costó 62 marcos de plata del fondo del puerto. Ysolde informó a Bastian Fenwright y prometió inspeccionarla de nuevo el 11 de octubre de 2025. | When: 8 de octubre de 2025 | Where: molino de Wren Lane; granero viejo | Involving: Lorcan Quell, Ysolde Vey y Bastian Fenwright | La campana estaba fuera de uso desde la tormenta de septiembre.",
+        "type": "world",
+        "entities": [
+          "Bastian Fenwright",
+          "Lorcan Quell",
+          "Wren Lane",
+          "Ysolde Vey",
+          "campana de bronce",
+          "fondo del puerto"
+        ],
+        "context": "",
+        "occurred_start": "2025-10-07T23:00:00.030000+00:00",
+        "occurred_end": "2025-10-07T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.030000+00:00",
+        "document_id": "mirlwick-ledger",
+        "metadata": null,
+        "chunk_id": "s21g-prefix_mirlwick-ledger_2",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8821836824251171,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "c4d18e12-65c8-4cb1-b528-f3270472fc03",
+        "text": "On May 23, 2025, Ilse Okonkwo-Hart and Pim Fenwright met at the old granary and repaired a fallen fence. The work took 4 hours and cost 73 silver marks from the harvest fund; Pim told Tobiah Delacorte it was finished and promised to inspect it again on May 31, 2025. | When: May 23, 2025 | Where: Old granary | Involving: Ilse Okonkwo-Hart, Pim Fenwright, Tobiah Delacorte | The fence had been out of use since the storm of August.",
+        "type": "world",
+        "entities": [
+          "Ilse Okonkwo-Hart",
+          "Mirlwick chronicle",
+          "Pim Fenwright",
+          "Tobiah Delacorte",
+          "fallen fence",
+          "harvest fund",
+          "old granary"
+        ],
+        "context": "",
+        "occurred_start": "2025-05-22T23:00:00.030000+00:00",
+        "occurred_end": "2025-05-22T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.030000+00:00",
+        "document_id": "mirlwick-ledger",
+        "metadata": null,
+        "chunk_id": "s21g-prefix_mirlwick-ledger_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8649939693306482,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "40343787-d26c-4cc5-9b90-a7590eb27962",
+        "text": "On June 26, 2025, Edric Ambry and Marit Tarr met at the reed beds below the weir and repaired the ferry winch. The work took 7 hours and cost 22 silver marks from the school fund; Marit told Saskia Thistlewood it was finished and promised to inspect it again on July 7, 2025. | When: June 26, 2025 | Where: Reed beds below the weir | Involving: Edric Ambry, Marit Tarr, Saskia Thistlewood | The winch had been out of use since the storm of November.",
+        "type": "world",
+        "entities": [
+          "Edric Ambry",
+          "Marit Tarr",
+          "Mirlwick chronicle",
+          "Saskia Thistlewood",
+          "ferry winch",
+          "reed beds below the weir",
+          "school fund"
+        ],
+        "context": "",
+        "occurred_start": "2025-06-25T23:00:00.060000+00:00",
+        "occurred_end": "2025-06-25T23:00:00.060000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.060000+00:00",
+        "document_id": "mirlwick-ledger",
+        "metadata": null,
+        "chunk_id": "s21g-prefix_mirlwick-ledger_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8165711211976968,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "298b565e-0a70-4ce2-80fa-e9230277152b",
+        "text": "On May 21, 2025, Tamsin Pellingham and Edric Ambry met at the mill on Wren Lane and repaired a cracked bronze bell. The work took 2 hours and cost 47 silver marks from the market fund; Edric told Anselm Rook it was finished and promised to inspect it again on May 27, 2025. | When: May 21, 2025 | Where: Mill on Wren Lane | Involving: Tamsin Pellingham, Edric Ambry, Anselm Rook | The bell had been out of use since the storm of June.",
+        "type": "world",
+        "entities": [
+          "Anselm Rook",
+          "Edric Ambry",
+          "Mirlwick chronicle",
+          "Tamsin Pellingham",
+          "Wren Lane",
+          "bronze bell",
+          "market fund"
+        ],
+        "context": "",
+        "occurred_start": "2025-05-20T23:00:00.010000+00:00",
+        "occurred_end": "2025-05-20T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.010000+00:00",
+        "document_id": "mirlwick-ledger",
+        "metadata": null,
+        "chunk_id": "s21g-prefix_mirlwick-ledger_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7838270010003543,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "e9240a1a-e647-449c-95e5-24ccd01692df",
+        "text": "On May 22, 2025, Corvin Vey and Rosalind Merriweather met at the ferry landing and repaired a broken loom. The work took 3 hours and cost 60 silver marks from the harbour fund; Rosalind told Greta Hale it was finished and promised to inspect it again on May 29, 2025. | When: May 22, 2025 | Where: Ferry landing | Involving: Corvin Vey, Rosalind Merriweather, Greta Hale | The loom had been out of use since the storm of July.",
+        "type": "world",
+        "entities": [
+          "Corvin Vey",
+          "Greta Hale",
+          "Mirlwick chronicle",
+          "Rosalind Merriweather",
+          "broken loom",
+          "ferry landing",
+          "harbour fund"
+        ],
+        "context": "",
+        "occurred_start": "2025-05-21T23:00:00.020000+00:00",
+        "occurred_end": "2025-05-21T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.020000+00:00",
+        "document_id": "mirlwick-ledger",
+        "metadata": null,
+        "chunk_id": "s21g-prefix_mirlwick-ledger_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.768239769207997,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "dcebcaa9-7966-4886-a32a-e206e85f8ba2",
+        "text": "Edric Ambry promised to inspect the cracked bronze bell again on May 27, 2025.",
+        "type": "observation",
+        "entities": [
+          "Anselm Rook",
+          "Edric Ambry",
+          "Mirlwick chronicle",
+          "Tamsin Pellingham",
+          "Wren Lane",
+          "bronze bell",
+          "market fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-20T23:00:00.010000+00:00",
+        "occurred_end": "2025-05-20T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7517613509594306,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "82d6c8e8-a16f-4354-a982-4efb99ad0a2d",
+        "text": "Edric Ambry told Anselm Rook that the cracked bronze bell repair was finished.",
+        "type": "observation",
+        "entities": [
+          "Anselm Rook",
+          "Edric Ambry",
+          "Mirlwick chronicle",
+          "Tamsin Pellingham",
+          "Wren Lane",
+          "bronze bell",
+          "market fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-20T23:00:00.010000+00:00",
+        "occurred_end": "2025-05-20T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7357285259389688,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "e3e17e49-00f4-4bfb-941a-fe27504e0fba",
+        "text": "Leopold Brennick promised to inspect the town clock again on July 5, 2025.",
+        "type": "observation",
+        "entities": [
+          "Leopold Brennick",
+          "Lorcan Quell",
+          "Mirlwick chronicle",
+          "Nadia Marrow",
+          "bakery by the east gate",
+          "bridge fund",
+          "town clock"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-24T23:00:00.050000+00:00",
+        "occurred_end": "2025-06-24T23:00:00.050000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.050000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7343144656505175,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "0b514c2b-7460-40c6-ab9e-78c5e57b5104",
+        "text": "Leopold Brennick told Lorcan Quell that the town clock repair was finished.",
+        "type": "observation",
+        "entities": [
+          "Leopold Brennick",
+          "Lorcan Quell",
+          "Mirlwick chronicle",
+          "Nadia Marrow",
+          "bakery by the east gate",
+          "bridge fund",
+          "town clock"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-24T23:00:00.050000+00:00",
+        "occurred_end": "2025-06-24T23:00:00.050000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.050000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7179559750790949,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "fc20e63e-3ba2-4c90-ad85-8935ebb51fa2",
+        "text": "Marit Tarr promised to inspect the ferry winch again on July 7, 2025.",
+        "type": "observation",
+        "entities": [
+          "Edric Ambry",
+          "Marit Tarr",
+          "Mirlwick chronicle",
+          "Saskia Thistlewood",
+          "ferry winch",
+          "reed beds below the weir",
+          "school fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-25T23:00:00.060000+00:00",
+        "occurred_end": "2025-06-25T23:00:00.060000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.060000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7019965540808708,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "3a5cd89a-1022-45be-9143-63b2ff7e462c",
+        "text": "Marit Tarr told Saskia Thistlewood that the ferry winch repair was finished.",
+        "type": "observation",
+        "entities": [
+          "Edric Ambry",
+          "Marit Tarr",
+          "Mirlwick chronicle",
+          "Saskia Thistlewood",
+          "ferry winch",
+          "reed beds below the weir",
+          "school fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-25T23:00:00.060000+00:00",
+        "occurred_end": "2025-06-25T23:00:00.060000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.060000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.685628758778467,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "36759bd2-01c3-46c0-8931-0f540876a8ca",
+        "text": "On June 24, 2025, Bastian Sallow and Yusra Carrow repaired the bakery oven.",
+        "type": "observation",
+        "entities": [
+          "Bastian Sallow",
+          "Mirlwick chronicle",
+          "Wenna Ivers",
+          "Yusra Carrow",
+          "bakery oven",
+          "festival fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-23T23:00:00.040000+00:00",
+        "occurred_end": "2025-06-23T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6685000432535922,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "1048ff6b-90c0-427c-bb3d-28aa68482200",
+        "text": "On June 25, 2025, Nadia Marrow and Leopold Brennick repaired the town clock.",
+        "type": "observation",
+        "entities": [
+          "Leopold Brennick",
+          "Lorcan Quell",
+          "Mirlwick chronicle",
+          "Nadia Marrow",
+          "bakery by the east gate",
+          "bridge fund",
+          "town clock"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-24T23:00:00.050000+00:00",
+        "occurred_end": "2025-06-24T23:00:00.050000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.050000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6525220127934053,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "e722b1c6-54c8-4101-ab8a-5d1184869ad6",
+        "text": "On June 26, 2025, Edric Ambry and Marit Tarr repaired the ferry winch.",
+        "type": "observation",
+        "entities": [
+          "Edric Ambry",
+          "Marit Tarr",
+          "Mirlwick chronicle",
+          "Saskia Thistlewood",
+          "ferry winch",
+          "reed beds below the weir",
+          "school fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-25T23:00:00.060000+00:00",
+        "occurred_end": "2025-06-25T23:00:00.060000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.060000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6365253728712559,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "3d0276e9-02b3-4c75-85d5-f039e6d20530",
+        "text": "On May 21, 2025, Tamsin Pellingham and Edric Ambry repaired a cracked bronze bell.",
+        "type": "observation",
+        "entities": [
+          "Anselm Rook",
+          "Edric Ambry",
+          "Mirlwick chronicle",
+          "Tamsin Pellingham",
+          "Wren Lane",
+          "bronze bell",
+          "market fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-20T23:00:00.010000+00:00",
+        "occurred_end": "2025-05-20T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6074659257752745,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "2f4d7385-d631-4cb9-963e-faa4d79cc235",
+        "text": "On May 22, 2025, Corvin Vey and Rosalind Merriweather repaired a broken loom.",
+        "type": "observation",
+        "entities": [
+          "Corvin Vey",
+          "Greta Hale",
+          "Mirlwick chronicle",
+          "Rosalind Merriweather",
+          "broken loom",
+          "ferry landing",
+          "harbour fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-21T23:00:00.020000+00:00",
+        "occurred_end": "2025-05-21T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.591776341942123,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "15183d12-9501-4347-9c07-f73651d6c054",
+        "text": "On May 23, 2025, Ilse Okonkwo-Hart and Pim Fenwright repaired a fallen fence.",
+        "type": "observation",
+        "entities": [
+          "Ilse Okonkwo-Hart",
+          "Mirlwick chronicle",
+          "Pim Fenwright",
+          "Tobiah Delacorte",
+          "fallen fence",
+          "harvest fund",
+          "old granary"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-22T23:00:00.030000+00:00",
+        "occurred_end": "2025-05-22T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.576068148647009,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "eb721c55-affc-4063-8e6f-faf32729c056",
+        "text": "Pim Fenwright promised to inspect the fallen fence again on May 31, 2025.",
+        "type": "observation",
+        "entities": [
+          "Ilse Okonkwo-Hart",
+          "Mirlwick chronicle",
+          "Pim Fenwright",
+          "Tobiah Delacorte",
+          "fallen fence",
+          "harvest fund",
+          "old granary"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-22T23:00:00.030000+00:00",
+        "occurred_end": "2025-05-22T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5600167141645845,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "49ab5d6c-de73-4b15-9f7f-dc39d6cf0030",
+        "text": "Pim Fenwright told Tobiah Delacorte that the fallen fence repair was finished.",
+        "type": "observation",
+        "entities": [
+          "Ilse Okonkwo-Hart",
+          "Mirlwick chronicle",
+          "Pim Fenwright",
+          "Tobiah Delacorte",
+          "fallen fence",
+          "harvest fund",
+          "old granary"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-22T23:00:00.030000+00:00",
+        "occurred_end": "2025-05-22T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5439652796821601,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "b1c37cc5-7788-4148-ad92-f89e6211f8f9",
+        "text": "Rosalind Merriweather promised to inspect the broken loom again on May 29, 2025.",
+        "type": "observation",
+        "entities": [
+          "Corvin Vey",
+          "Greta Hale",
+          "Mirlwick chronicle",
+          "Rosalind Merriweather",
+          "broken loom",
+          "ferry landing",
+          "harbour fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-21T23:00:00.020000+00:00",
+        "occurred_end": "2025-05-21T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5276078229363507,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "9a3aa797-220e-4422-b5c1-7595941541d8",
+        "text": "Rosalind Merriweather told Greta Hale that the broken loom repair was finished.",
+        "type": "observation",
+        "entities": [
+          "Corvin Vey",
+          "Greta Hale",
+          "Mirlwick chronicle",
+          "Rosalind Merriweather",
+          "broken loom",
+          "ferry landing",
+          "harbour fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-21T23:00:00.020000+00:00",
+        "occurred_end": "2025-05-21T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5115656931849075,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "76df8159-bed3-4cc4-a180-31d091a4845f",
+        "text": "The bakery oven had been out of use since the storm of September.",
+        "type": "observation",
+        "entities": [
+          "Bastian Sallow",
+          "Mirlwick chronicle",
+          "Wenna Ivers",
+          "Yusra Carrow",
+          "bakery oven",
+          "festival fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-23T23:00:00.040000+00:00",
+        "occurred_end": "2025-06-23T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.505008184849181,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "8ae5f8fb-40d8-4c79-81cd-b7b4e8bda243",
+        "text": "The bakery oven repair cost 86 silver marks from the festival fund.",
+        "type": "observation",
+        "entities": [
+          "Bastian Sallow",
+          "Mirlwick chronicle",
+          "Wenna Ivers",
+          "Yusra Carrow",
+          "bakery oven",
+          "festival fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-23T23:00:00.040000+00:00",
+        "occurred_end": "2025-06-23T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4886589990087399,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "638d11d0-034e-4627-b7d9-b2d756c1e756",
+        "text": "The bakery oven repair took 5 hours.",
+        "type": "observation",
+        "entities": [
+          "Bastian Sallow",
+          "Mirlwick chronicle",
+          "Wenna Ivers",
+          "Yusra Carrow",
+          "bakery oven",
+          "festival fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-23T23:00:00.040000+00:00",
+        "occurred_end": "2025-06-23T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4723098131682988,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "ca865bad-8af1-4977-a61e-4b4518c8187a",
+        "text": "The bakery oven was repaired at the schoolhouse on Copper Hill.",
+        "type": "observation",
+        "entities": [
+          "Bastian Sallow",
+          "Mirlwick chronicle",
+          "Wenna Ivers",
+          "Yusra Carrow",
+          "bakery oven",
+          "festival fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-23T23:00:00.040000+00:00",
+        "occurred_end": "2025-06-23T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4559606273278577,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "fb572069-35b9-424a-9618-db6a5b5e44d7",
+        "text": "The broken loom had been out of use since the storm of July.",
+        "type": "observation",
+        "entities": [
+          "Corvin Vey",
+          "Greta Hale",
+          "Mirlwick chronicle",
+          "Rosalind Merriweather",
+          "broken loom",
+          "ferry landing",
+          "harbour fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-21T23:00:00.020000+00:00",
+        "occurred_end": "2025-05-21T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4313550444276921,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "8de55fbe-2325-4fd8-a875-eec0505f029f",
+        "text": "The broken loom repair cost 60 silver marks from the harbour fund.",
+        "type": "observation",
+        "entities": [
+          "Corvin Vey",
+          "Greta Hale",
+          "Mirlwick chronicle",
+          "Rosalind Merriweather",
+          "broken loom",
+          "ferry landing",
+          "harbour fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-21T23:00:00.020000+00:00",
+        "occurred_end": "2025-05-21T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.41531291467624903,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "788ffc32-bc67-4a4a-ab53-13dfc7c11552",
+        "text": "The broken loom repair took 3 hours.",
+        "type": "observation",
+        "entities": [
+          "Corvin Vey",
+          "Greta Hale",
+          "Mirlwick chronicle",
+          "Rosalind Merriweather",
+          "broken loom",
+          "ferry landing",
+          "harbour fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-21T23:00:00.020000+00:00",
+        "occurred_end": "2025-05-21T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.39927078492480594,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "aa9f2055-98f7-4a52-8256-1c2cfad3df3a",
+        "text": "The broken loom was repaired at the ferry landing.",
+        "type": "observation",
+        "entities": [
+          "Corvin Vey",
+          "Greta Hale",
+          "Mirlwick chronicle",
+          "Rosalind Merriweather",
+          "broken loom",
+          "ferry landing",
+          "harbour fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-21T23:00:00.020000+00:00",
+        "occurred_end": "2025-05-21T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.38322865517336285,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "1cb3215d-3aa9-4ee5-8539-c81c5106b4ee",
+        "text": "The cracked bronze bell had been out of use since the storm of June.",
+        "type": "observation",
+        "entities": [
+          "Anselm Rook",
+          "Edric Ambry",
+          "Mirlwick chronicle",
+          "Tamsin Pellingham",
+          "Wren Lane",
+          "bronze bell",
+          "market fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-20T23:00:00.010000+00:00",
+        "occurred_end": "2025-05-20T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.3669735504683477,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "5d1cb5b3-067b-4d28-b7fc-366c9a4d7829",
+        "text": "The cracked bronze bell repair cost 47 silver marks from the market fund.",
+        "type": "observation",
+        "entities": [
+          "Anselm Rook",
+          "Edric Ambry",
+          "Mirlwick chronicle",
+          "Tamsin Pellingham",
+          "Wren Lane",
+          "bronze bell",
+          "market fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-20T23:00:00.010000+00:00",
+        "occurred_end": "2025-05-20T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.3509407254478858,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "f216d647-77fb-4ff4-982d-8a5f4096f7e0",
+        "text": "The cracked bronze bell repair took 2 hours.",
+        "type": "observation",
+        "entities": [
+          "Anselm Rook",
+          "Edric Ambry",
+          "Mirlwick chronicle",
+          "Tamsin Pellingham",
+          "Wren Lane",
+          "bronze bell",
+          "market fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-20T23:00:00.010000+00:00",
+        "occurred_end": "2025-05-20T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.334907900427424,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "f17e4b24-2658-49ae-a803-3b2e7ef557cc",
+        "text": "The cracked bronze bell was repaired at the mill on Wren Lane.",
+        "type": "observation",
+        "entities": [
+          "Anselm Rook",
+          "Edric Ambry",
+          "Mirlwick chronicle",
+          "Tamsin Pellingham",
+          "Wren Lane",
+          "bronze bell",
+          "market fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-20T23:00:00.010000+00:00",
+        "occurred_end": "2025-05-20T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.3188750754069622,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "4af8133d-21f9-4e62-9951-d80e45726dce",
+        "text": "The fallen fence had been out of use since the storm of August.",
+        "type": "observation",
+        "entities": [
+          "Ilse Okonkwo-Hart",
+          "Mirlwick chronicle",
+          "Pim Fenwright",
+          "Tobiah Delacorte",
+          "fallen fence",
+          "harvest fund",
+          "old granary"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-22T23:00:00.030000+00:00",
+        "occurred_end": "2025-05-22T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.3031937624457942,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "0c70d5da-837e-4b9f-aba1-8cf2994cdc7c",
+        "text": "The fallen fence repair cost 73 silver marks from the harvest fund.",
+        "type": "observation",
+        "entities": [
+          "Ilse Okonkwo-Hart",
+          "Mirlwick chronicle",
+          "Pim Fenwright",
+          "Tobiah Delacorte",
+          "fallen fence",
+          "harvest fund",
+          "old granary"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-22T23:00:00.030000+00:00",
+        "occurred_end": "2025-05-22T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.28714232796336986,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "9806ff23-0606-469b-b4ab-7dca29d1b4e8",
+        "text": "The fallen fence repair took 4 hours.",
+        "type": "observation",
+        "entities": [
+          "Ilse Okonkwo-Hart",
+          "Mirlwick chronicle",
+          "Pim Fenwright",
+          "Tobiah Delacorte",
+          "fallen fence",
+          "harvest fund",
+          "old granary"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-22T23:00:00.030000+00:00",
+        "occurred_end": "2025-05-22T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.27109089348094534,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "f282d2d0-25f5-441c-8520-69f6aa3056b8",
+        "text": "The fallen fence was repaired at the old granary.",
+        "type": "observation",
+        "entities": [
+          "Ilse Okonkwo-Hart",
+          "Mirlwick chronicle",
+          "Pim Fenwright",
+          "Tobiah Delacorte",
+          "fallen fence",
+          "harvest fund",
+          "old granary"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-22T23:00:00.030000+00:00",
+        "occurred_end": "2025-05-22T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.25503945899852093,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "d6955e11-fbd9-4096-ba14-1161aa0ef228",
+        "text": "The ferry winch had been out of use since the storm of November.",
+        "type": "observation",
+        "entities": [
+          "Edric Ambry",
+          "Marit Tarr",
+          "Mirlwick chronicle",
+          "Saskia Thistlewood",
+          "ferry winch",
+          "reed beds below the weir",
+          "school fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-25T23:00:00.060000+00:00",
+        "occurred_end": "2025-06-25T23:00:00.060000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.060000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.24369828561356646,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "433c9e17-e821-46f0-b86a-c8e70241d386",
+        "text": "The ferry winch repair cost 22 silver marks from the school fund.",
+        "type": "observation",
+        "entities": [
+          "Edric Ambry",
+          "Marit Tarr",
+          "Mirlwick chronicle",
+          "Saskia Thistlewood",
+          "ferry winch",
+          "reed beds below the weir",
+          "school fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-25T23:00:00.060000+00:00",
+        "occurred_end": "2025-06-25T23:00:00.060000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.060000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.22733049031116276,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "fd447a6e-8731-4d9a-9ed7-fe18873d07ab",
+        "text": "The ferry winch repair took 7 hours.",
+        "type": "observation",
+        "entities": [
+          "Edric Ambry",
+          "Marit Tarr",
+          "Mirlwick chronicle",
+          "Saskia Thistlewood",
+          "ferry winch",
+          "reed beds below the weir",
+          "school fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-25T23:00:00.060000+00:00",
+        "occurred_end": "2025-06-25T23:00:00.060000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.060000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.21096269500875914,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "cf6e30c9-d2f8-49e3-920f-64d650e4d5d1",
+        "text": "The ferry winch was repaired at the reed beds below the weir.",
+        "type": "observation",
+        "entities": [
+          "Edric Ambry",
+          "Marit Tarr",
+          "Mirlwick chronicle",
+          "Saskia Thistlewood",
+          "ferry winch",
+          "reed beds below the weir",
+          "school fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-25T23:00:00.060000+00:00",
+        "occurred_end": "2025-06-25T23:00:00.060000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.060000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.19459489970635532,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "690991da-11c0-4b45-b5a6-407419480e1c",
+        "text": "The town clock had been out of use since the storm of October.",
+        "type": "observation",
+        "entities": [
+          "Leopold Brennick",
+          "Lorcan Quell",
+          "Mirlwick chronicle",
+          "Nadia Marrow",
+          "bakery by the east gate",
+          "bridge fund",
+          "town clock"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-24T23:00:00.050000+00:00",
+        "occurred_end": "2025-06-24T23:00:00.050000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.050000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.1781257862221552,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "4bb37857-c699-423a-b07c-6715f2609fb0",
+        "text": "The town clock repair cost 99 silver marks from the bridge fund.",
+        "type": "observation",
+        "entities": [
+          "Leopold Brennick",
+          "Lorcan Quell",
+          "Mirlwick chronicle",
+          "Nadia Marrow",
+          "bakery by the east gate",
+          "bridge fund",
+          "town clock"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-24T23:00:00.050000+00:00",
+        "occurred_end": "2025-06-24T23:00:00.050000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.050000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.16176729565073275,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "f5abf255-268f-4fba-b0e2-05cc2e978a90",
+        "text": "The town clock repair took 6 hours.",
+        "type": "observation",
+        "entities": [
+          "Leopold Brennick",
+          "Lorcan Quell",
+          "Mirlwick chronicle",
+          "Nadia Marrow",
+          "bakery by the east gate",
+          "bridge fund",
+          "town clock"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-24T23:00:00.050000+00:00",
+        "occurred_end": "2025-06-24T23:00:00.050000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.050000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.14540880507931034,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "92ffd758-3813-4699-83fb-448bd6b05d7f",
+        "text": "The town clock was repaired at the bakery by the east gate.",
+        "type": "observation",
+        "entities": [
+          "Leopold Brennick",
+          "Lorcan Quell",
+          "Mirlwick chronicle",
+          "Nadia Marrow",
+          "bakery by the east gate",
+          "bridge fund",
+          "town clock"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-24T23:00:00.050000+00:00",
+        "occurred_end": "2025-06-24T23:00:00.050000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.050000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.12905031450788804,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "850d8f4e-52ee-4c37-83ec-f4d50aaf59eb",
+        "text": "Yusra Carrow promised to inspect the bakery oven again on July 3, 2025.",
+        "type": "observation",
+        "entities": [
+          "Bastian Sallow",
+          "Mirlwick chronicle",
+          "Wenna Ivers",
+          "Yusra Carrow",
+          "bakery oven",
+          "festival fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-23T23:00:00.040000+00:00",
+        "occurred_end": "2025-06-23T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.1126277246785943,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "b1fff091-daa6-4d3a-bda5-517f300d768f",
+        "text": "Yusra Carrow told Wenna Ivers that the bakery oven repair was finished.",
+        "type": "observation",
+        "entities": [
+          "Bastian Sallow",
+          "Mirlwick chronicle",
+          "Wenna Ivers",
+          "Yusra Carrow",
+          "bakery oven",
+          "festival fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-23T23:00:00.040000+00:00",
+        "occurred_end": "2025-06-23T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-25T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.0962785388381532,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      }
+    ],
+    "trace": null,
+    "entities": {
+      "Mirlwick chronicle": {
+        "entity_id": "84eafbec-07d4-45f1-8c93-f36426a27285",
+        "canonical_name": "Mirlwick chronicle",
+        "observations": []
+      },
+      "Ysolde Carrow": {
+        "entity_id": "51a368ca-59a7-4c8e-a487-ba0bca963d77",
+        "canonical_name": "Ysolde Carrow",
+        "observations": []
+      },
+      "ledger": {
+        "entity_id": "d93fbef3-7acd-49fd-b683-353c6992cfb3",
+        "canonical_name": "ledger",
+        "observations": []
+      },
+      "Leopold Brennick": {
+        "entity_id": "b1d9466a-8ed0-40d2-aa4c-bcf7dfebd7f9",
+        "canonical_name": "Leopold Brennick",
+        "observations": []
+      },
+      "Lorcan Quell": {
+        "entity_id": "c6bdbdf4-51db-4ad8-adc5-f47d0d3e8660",
+        "canonical_name": "Lorcan Quell",
+        "observations": []
+      },
+      "Nadia Marrow": {
+        "entity_id": "0b14c6ee-b4dc-44c5-b268-d7c77755b928",
+        "canonical_name": "Nadia Marrow",
+        "observations": []
+      },
+      "bakery by the east gate": {
+        "entity_id": "1fb80a37-1a1a-422c-9473-737ca474cccb",
+        "canonical_name": "bakery by the east gate",
+        "observations": []
+      },
+      "bridge fund": {
+        "entity_id": "daf8e038-851d-42fc-832b-38bc94aeead6",
+        "canonical_name": "bridge fund",
+        "observations": []
+      },
+      "town clock": {
+        "entity_id": "5d6673db-1fdd-4b64-91ad-2fd5d3fe29a9",
+        "canonical_name": "town clock",
+        "observations": []
+      },
+      "Bastian Sallow": {
+        "entity_id": "35c2e0ae-5149-4a4c-b137-964cf17233b8",
+        "canonical_name": "Bastian Sallow",
+        "observations": []
+      },
+      "Wenna Ivers": {
+        "entity_id": "2eefdde2-55e8-43f0-9611-f97690a09a11",
+        "canonical_name": "Wenna Ivers",
+        "observations": []
+      },
+      "Yusra Carrow": {
+        "entity_id": "0b030630-dbb6-4f56-9c58-a73b0d43867f",
+        "canonical_name": "Yusra Carrow",
+        "observations": []
+      },
+      "bakery oven": {
+        "entity_id": "6a1325e0-0e2b-4f3b-a966-1b9ac727bafb",
+        "canonical_name": "bakery oven",
+        "observations": []
+      },
+      "festival fund": {
+        "entity_id": "78884f00-dd13-4560-a862-bfd7df74bddf",
+        "canonical_name": "festival fund",
+        "observations": []
+      },
+      "schoolhouse on Copper Hill": {
+        "entity_id": "bdf1b3ab-5da3-4e60-bd6d-31b848ad269f",
+        "canonical_name": "schoolhouse on Copper Hill",
+        "observations": []
+      },
+      "Hollis Pellingham": {
+        "entity_id": "9af60bb2-2aca-491e-b54c-22a9e77a420f",
+        "canonical_name": "Hollis Pellingham",
+        "observations": []
+      },
+      "Ilse Merriweather": {
+        "entity_id": "d4159048-1650-4e1e-bcde-8975af2aa65b",
+        "canonical_name": "Ilse Merriweather",
+        "observations": []
+      },
+      "Mirlwick": {
+        "entity_id": "9fa94eba-6dde-41aa-95d9-96efe2513af3",
+        "canonical_name": "Mirlwick",
+        "observations": []
+      },
+      "fondo del mercado": {
+        "entity_id": "87611da2-81f4-4691-a7b6-81b58a0fb37d",
+        "canonical_name": "fondo del mercado",
+        "observations": []
+      },
+      "rueda hidráulica": {
+        "entity_id": "02d6b683-6bd1-432a-8b06-e72f8d9d3a25",
+        "canonical_name": "rueda hidráulica",
+        "observations": []
+      },
+      "Ysolde Vey": {
+        "entity_id": "538a10e8-a6c5-470a-b85f-7800bfe678b0",
+        "canonical_name": "Ysolde Vey",
+        "observations": []
+      },
+      "cider press": {
+        "entity_id": "0295922e-4665-47f2-80e5-1ed3c290b7b5",
+        "canonical_name": "cider press",
+        "observations": []
+      },
+      "harvest fund": {
+        "entity_id": "ba48b32b-289e-482e-b124-6a3de6604949",
+        "canonical_name": "harvest fund",
+        "observations": []
+      },
+      "stone bridge over the Lisse": {
+        "entity_id": "5fdad515-96a4-4d29-b932-f08c3a170738",
+        "canonical_name": "stone bridge over the Lisse",
+        "observations": []
+      },
+      "watch tower": {
+        "entity_id": "30391c15-b4bc-4ca4-8197-8f426a6c3824",
+        "canonical_name": "watch tower",
+        "observations": []
+      },
+      "Bastian Fenwright": {
+        "entity_id": "fde3f9af-36f4-4a1a-b835-6ea661021d57",
+        "canonical_name": "Bastian Fenwright",
+        "observations": []
+      },
+      "Wren Lane": {
+        "entity_id": "e45d881d-7c2a-468b-bd60-cae500bb0a07",
+        "canonical_name": "Wren Lane",
+        "observations": []
+      },
+      "campana de bronce": {
+        "entity_id": "cf30eee6-d0b4-4239-9e7c-7f538aa9a43c",
+        "canonical_name": "campana de bronce",
+        "observations": []
+      },
+      "fondo del puerto": {
+        "entity_id": "a40e03e4-c28e-4e99-94e9-74bc8703f002",
+        "canonical_name": "fondo del puerto",
+        "observations": []
+      },
+      "Ilse Okonkwo-Hart": {
+        "entity_id": "dd059f50-0500-4b75-a8fe-4afb4f906e2f",
+        "canonical_name": "Ilse Okonkwo-Hart",
+        "observations": []
+      },
+      "Pim Fenwright": {
+        "entity_id": "3d32ebad-5b7c-485e-9b3a-a302111c8ebf",
+        "canonical_name": "Pim Fenwright",
+        "observations": []
+      },
+      "Tobiah Delacorte": {
+        "entity_id": "eae9e384-3c3e-4268-9376-4a9e8c380a08",
+        "canonical_name": "Tobiah Delacorte",
+        "observations": []
+      },
+      "fallen fence": {
+        "entity_id": "4a69de71-1e6d-4a73-95d7-f84605a287b7",
+        "canonical_name": "fallen fence",
+        "observations": []
+      },
+      "old granary": {
+        "entity_id": "00aa091d-7dac-46fd-a1a5-1e4a0b2152c8",
+        "canonical_name": "old granary",
+        "observations": []
+      },
+      "Edric Ambry": {
+        "entity_id": "f246c95e-89b5-4652-a5a8-99c4184c8d90",
+        "canonical_name": "Edric Ambry",
+        "observations": []
+      },
+      "Marit Tarr": {
+        "entity_id": "7f2cba69-0df6-40c6-bb68-c577d411a00c",
+        "canonical_name": "Marit Tarr",
+        "observations": []
+      },
+      "Saskia Thistlewood": {
+        "entity_id": "c35ed110-380b-4f77-a3e7-042afc2c5477",
+        "canonical_name": "Saskia Thistlewood",
+        "observations": []
+      },
+      "ferry winch": {
+        "entity_id": "0459ec52-8f97-4cb1-b82e-936ef3ab8993",
+        "canonical_name": "ferry winch",
+        "observations": []
+      },
+      "reed beds below the weir": {
+        "entity_id": "60ce6039-607f-4407-80dd-f2d38dc137d3",
+        "canonical_name": "reed beds below the weir",
+        "observations": []
+      },
+      "school fund": {
+        "entity_id": "c9585967-cfa9-4601-a722-d183c88343c2",
+        "canonical_name": "school fund",
+        "observations": []
+      },
+      "Anselm Rook": {
+        "entity_id": "ded2f538-5c77-4bbb-8b8d-2f0c39691abb",
+        "canonical_name": "Anselm Rook",
+        "observations": []
+      },
+      "Tamsin Pellingham": {
+        "entity_id": "6714f0d1-9cf4-4dd7-aeee-c07196b42958",
+        "canonical_name": "Tamsin Pellingham",
+        "observations": []
+      },
+      "bronze bell": {
+        "entity_id": "13e32758-d291-41de-b741-69120387216a",
+        "canonical_name": "bronze bell",
+        "observations": []
+      },
+      "market fund": {
+        "entity_id": "c6585668-311a-4569-a728-cd18140d8a96",
+        "canonical_name": "market fund",
+        "observations": []
+      },
+      "Corvin Vey": {
+        "entity_id": "b0e42245-a45d-43d7-ac86-b4b51d1d52d6",
+        "canonical_name": "Corvin Vey",
+        "observations": []
+      },
+      "Greta Hale": {
+        "entity_id": "98efa635-58ac-4867-845b-18b519cae19b",
+        "canonical_name": "Greta Hale",
+        "observations": []
+      },
+      "Rosalind Merriweather": {
+        "entity_id": "74bcd6ee-e986-4ab4-b9b0-749878c659b7",
+        "canonical_name": "Rosalind Merriweather",
+        "observations": []
+      },
+      "broken loom": {
+        "entity_id": "b684e806-9f2b-4709-9e13-d37a9706876c",
+        "canonical_name": "broken loom",
+        "observations": []
+      },
+      "ferry landing": {
+        "entity_id": "f1b3fba9-20aa-4b5a-8462-055f946ea1b4",
+        "canonical_name": "ferry landing",
+        "observations": []
+      },
+      "harbour fund": {
+        "entity_id": "667be595-81f4-4b16-a9f4-7c14ffa846e7",
+        "canonical_name": "harbour fund",
+        "observations": []
+      }
+    },
+    "chunks": null,
+    "source_facts": null,
+    "source_facts_truncated": null
+  },
+  "normalized_request": {
+    "query": "Who added the preface to the ledger?",
+    "query_timestamp": "T0+0.000000",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ]
+  },
+  "normalized_body": {
+    "chunks": null,
+    "entities": {
+      "Anselm Rook": {
+        "canonical_name": "Anselm Rook",
+        "entity_id": "E1",
+        "observations": []
+      },
+      "Bastian Fenwright": {
+        "canonical_name": "Bastian Fenwright",
+        "entity_id": "E2",
+        "observations": []
+      },
+      "Bastian Sallow": {
+        "canonical_name": "Bastian Sallow",
+        "entity_id": "E3",
+        "observations": []
+      },
+      "Corvin Vey": {
+        "canonical_name": "Corvin Vey",
+        "entity_id": "E7",
+        "observations": []
+      },
+      "Edric Ambry": {
+        "canonical_name": "Edric Ambry",
+        "entity_id": "E9",
+        "observations": []
+      },
+      "Greta Hale": {
+        "canonical_name": "Greta Hale",
+        "entity_id": "E11",
+        "observations": []
+      },
+      "Hollis Pellingham": {
+        "canonical_name": "Hollis Pellingham",
+        "entity_id": "E12",
+        "observations": []
+      },
+      "Ilse Merriweather": {
+        "canonical_name": "Ilse Merriweather",
+        "entity_id": "E13",
+        "observations": []
+      },
+      "Ilse Okonkwo-Hart": {
+        "canonical_name": "Ilse Okonkwo-Hart",
+        "entity_id": "E14",
+        "observations": []
+      },
+      "Leopold Brennick": {
+        "canonical_name": "Leopold Brennick",
+        "entity_id": "E15",
+        "observations": []
+      },
+      "Lorcan Quell": {
+        "canonical_name": "Lorcan Quell",
+        "entity_id": "E16",
+        "observations": []
+      },
+      "Marit Tarr": {
+        "canonical_name": "Marit Tarr",
+        "entity_id": "E17",
+        "observations": []
+      },
+      "Mirlwick": {
+        "canonical_name": "Mirlwick",
+        "entity_id": "E19",
+        "observations": []
+      },
+      "Mirlwick chronicle": {
+        "canonical_name": "Mirlwick chronicle",
+        "entity_id": "E18",
+        "observations": []
+      },
+      "Nadia Marrow": {
+        "canonical_name": "Nadia Marrow",
+        "entity_id": "E20",
+        "observations": []
+      },
+      "Pim Fenwright": {
+        "canonical_name": "Pim Fenwright",
+        "entity_id": "E22",
+        "observations": []
+      },
+      "Rosalind Merriweather": {
+        "canonical_name": "Rosalind Merriweather",
+        "entity_id": "E23",
+        "observations": []
+      },
+      "Saskia Thistlewood": {
+        "canonical_name": "Saskia Thistlewood",
+        "entity_id": "E24",
+        "observations": []
+      },
+      "Tamsin Pellingham": {
+        "canonical_name": "Tamsin Pellingham",
+        "entity_id": "E26",
+        "observations": []
+      },
+      "Tobiah Delacorte": {
+        "canonical_name": "Tobiah Delacorte",
+        "entity_id": "E27",
+        "observations": []
+      },
+      "Wenna Ivers": {
+        "canonical_name": "Wenna Ivers",
+        "entity_id": "E28",
+        "observations": []
+      },
+      "Wren Lane": {
+        "canonical_name": "Wren Lane",
+        "entity_id": "E29",
+        "observations": []
+      },
+      "Ysolde Carrow": {
+        "canonical_name": "Ysolde Carrow",
+        "entity_id": "E30",
+        "observations": []
+      },
+      "Ysolde Vey": {
+        "canonical_name": "Ysolde Vey",
+        "entity_id": "E31",
+        "observations": []
+      },
+      "Yusra Carrow": {
+        "canonical_name": "Yusra Carrow",
+        "entity_id": "E32",
+        "observations": []
+      },
+      "bakery by the east gate": {
+        "canonical_name": "bakery by the east gate",
+        "entity_id": "E33",
+        "observations": []
+      },
+      "bakery oven": {
+        "canonical_name": "bakery oven",
+        "entity_id": "E34",
+        "observations": []
+      },
+      "bridge fund": {
+        "canonical_name": "bridge fund",
+        "entity_id": "E35",
+        "observations": []
+      },
+      "broken loom": {
+        "canonical_name": "broken loom",
+        "entity_id": "E36",
+        "observations": []
+      },
+      "bronze bell": {
+        "canonical_name": "bronze bell",
+        "entity_id": "E37",
+        "observations": []
+      },
+      "campana de bronce": {
+        "canonical_name": "campana de bronce",
+        "entity_id": "E38",
+        "observations": []
+      },
+      "cider press": {
+        "canonical_name": "cider press",
+        "entity_id": "E40",
+        "observations": []
+      },
+      "fallen fence": {
+        "canonical_name": "fallen fence",
+        "entity_id": "E42",
+        "observations": []
+      },
+      "ferry landing": {
+        "canonical_name": "ferry landing",
+        "entity_id": "E43",
+        "observations": []
+      },
+      "ferry winch": {
+        "canonical_name": "ferry winch",
+        "entity_id": "E44",
+        "observations": []
+      },
+      "festival fund": {
+        "canonical_name": "festival fund",
+        "entity_id": "E45",
+        "observations": []
+      },
+      "fondo del mercado": {
+        "canonical_name": "fondo del mercado",
+        "entity_id": "E48",
+        "observations": []
+      },
+      "fondo del puerto": {
+        "canonical_name": "fondo del puerto",
+        "entity_id": "E49",
+        "observations": []
+      },
+      "harbour fund": {
+        "canonical_name": "harbour fund",
+        "entity_id": "E52",
+        "observations": []
+      },
+      "harvest fund": {
+        "canonical_name": "harvest fund",
+        "entity_id": "E53",
+        "observations": []
+      },
+      "ledger": {
+        "canonical_name": "ledger",
+        "entity_id": "E55",
+        "observations": []
+      },
+      "market fund": {
+        "canonical_name": "market fund",
+        "entity_id": "E56",
+        "observations": []
+      },
+      "old granary": {
+        "canonical_name": "old granary",
+        "entity_id": "E57",
+        "observations": []
+      },
+      "reed beds below the weir": {
+        "canonical_name": "reed beds below the weir",
+        "entity_id": "E59",
+        "observations": []
+      },
+      "rueda hidráulica": {
+        "canonical_name": "rueda hidráulica",
+        "entity_id": "E62",
+        "observations": []
+      },
+      "school fund": {
+        "canonical_name": "school fund",
+        "entity_id": "E63",
+        "observations": []
+      },
+      "schoolhouse on Copper Hill": {
+        "canonical_name": "schoolhouse on Copper Hill",
+        "entity_id": "E64",
+        "observations": []
+      },
+      "stone bridge over the Lisse": {
+        "canonical_name": "stone bridge over the Lisse",
+        "entity_id": "E66",
+        "observations": []
+      },
+      "town clock": {
+        "canonical_name": "town clock",
+        "entity_id": "E67",
+        "observations": []
+      },
+      "watch tower": {
+        "canonical_name": "watch tower",
+        "entity_id": "E68",
+        "observations": []
+      }
+    },
+    "results": [
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Mirlwick chronicle",
+          "Ysolde Carrow",
+          "ledger"
+        ],
+        "id": "OBS113",
+        "mentioned_at": "T0-349200.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 1.0977853881278539,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.5212203003176421
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Archivist Ysolde Carrow added a preface to the Mirlwick chronicle entries.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21g-prefix_mirlwick-ledger_0",
+        "context": "",
+        "document_id": "mirlwick-ledger",
+        "entities": [
+          "Mirlwick chronicle",
+          "Ysolde Carrow",
+          "ledger"
+        ],
+        "id": "MU5",
+        "mentioned_at": "T0-349200.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 1.0605021107952097,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.5161439001835038
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Archivist Ysolde Carrow added a preface noting that the following Mirlwick chronicle entries were copied from a water-damaged ledger. | Involving: Ysolde Carrow (archivist) | This establishes the entries’ archival provenance.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Mirlwick chronicle",
+          "Ysolde Carrow",
+          "ledger"
+        ],
+        "id": "OBS98",
+        "mentioned_at": "T0-349200.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 1.0232188334625656,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.45892756578678284
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The Mirlwick chronicle entries were copied from a water-damaged ledger.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21g-prefix_mirlwick-ledger_0",
+        "context": "",
+        "document_id": "mirlwick-ledger",
+        "entities": [
+          "Leopold Brennick",
+          "Lorcan Quell",
+          "Mirlwick chronicle",
+          "Nadia Marrow",
+          "bakery by the east gate",
+          "bridge fund",
+          "town clock"
+        ],
+        "id": "MU7",
+        "mentioned_at": "T0-349199.950000",
+        "metadata": null,
+        "occurred_end": "T0-21549599.950000",
+        "occurred_start": "T0-21549599.950000",
+        "scores": {
+          "final": 0.9469748430790088,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "On June 25, 2025, Nadia Marrow and Leopold Brennick met at the bakery by the east gate and repaired the town clock. The work took 6 hours and cost 99 silver marks from the bridge fund; Leopold told Lorcan Quell it was finished and promised to inspect it again on July 5, 2025. | When: June 25, 2025 | Where: Bakery by the east gate | Involving: Nadia Marrow, Leopold Brennick, Lorcan Quell | The clock had been out of use since the storm of October.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21g-prefix_mirlwick-ledger_0",
+        "context": "",
+        "document_id": "mirlwick-ledger",
+        "entities": [
+          "Bastian Sallow",
+          "Mirlwick chronicle",
+          "Wenna Ivers",
+          "Yusra Carrow",
+          "bakery oven",
+          "festival fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "id": "MU6",
+        "mentioned_at": "T0-349199.960000",
+        "metadata": null,
+        "occurred_end": "T0-21635999.960000",
+        "occurred_start": "T0-21635999.960000",
+        "scores": {
+          "final": 0.9137378308602089,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "On June 24, 2025, Bastian Sallow and Yusra Carrow met at the schoolhouse on Copper Hill and repaired the bakery oven. The work took 5 hours and cost 86 silver marks from the festival fund; Yusra told Wenna Ivers it was finished and promised to inspect it again on July 3, 2025. | When: June 24, 2025 | Where: Schoolhouse on Copper Hill | Involving: Bastian Sallow, Yusra Carrow, Wenna Ivers | The oven had been out of use since the storm of September.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21g-prefix_mirlwick-ledger_2",
+        "context": "",
+        "document_id": "mirlwick-ledger",
+        "entities": [
+          "Hollis Pellingham",
+          "Ilse Merriweather",
+          "Mirlwick",
+          "Wenna Ivers",
+          "fondo del mercado",
+          "rueda hidráulica"
+        ],
+        "id": "MU17",
+        "mentioned_at": "T0-349199.980000",
+        "metadata": null,
+        "occurred_end": "T0-15155999.980000",
+        "occurred_start": "T0-15155999.980000",
+        "scores": {
+          "final": 0.8845519945978481,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "El 7 de septiembre de 2025, Wenna Ivers y Hollis Pellingham repararon una rueda hidráulica partida, inutilizada desde la tormenta de agosto; el trabajo duró 4 horas y costó 49 marcos de plata del fondo del mercado. Hollis informó a Ilse Merriweather y prometió inspeccionarla de nuevo el 18 de septiembre de 2025. | When: 7 de septiembre de 2025 | Where: torre de vigilancia de Mirlwick | Involving: Wenna Ivers, Hollis Pellingham e Ilse Merriweather | La rueda hidráulica estaba fuera de uso desde la tormenta de agosto.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21g-prefix_mirlwick-ledger_1",
+        "context": "",
+        "document_id": "mirlwick-ledger",
+        "entities": [
+          "Leopold Brennick",
+          "Wenna Ivers",
+          "Ysolde Vey",
+          "cider press",
+          "harvest fund",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "id": "MU13",
+        "mentioned_at": "T0-349199.970000",
+        "metadata": {},
+        "occurred_end": "T0-18266399.970000",
+        "occurred_start": "T0-18266399.970000",
+        "scores": {
+          "final": 0.8838828294980041,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.30878424487465983
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Leopold Brennick and Wenna Ivers repaired a warped cider press, unused since the March storm; the work took 5 hours and cost 74 silver marks from the harvest fund. Wenna told Ysolde Vey the repair was complete and promised to inspect it again on August 8, 2025. | When: August 2, 2025 | Where: Stone bridge over the Lisse; Wenna later went to the watch tower | Involving: Leopold Brennick, Wenna Ivers, Ysolde Vey | The cider press had been out of use since the March storm.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21g-prefix_mirlwick-ledger_2",
+        "context": "",
+        "document_id": "mirlwick-ledger",
+        "entities": [
+          "Bastian Fenwright",
+          "Lorcan Quell",
+          "Wren Lane",
+          "Ysolde Vey",
+          "campana de bronce",
+          "fondo del puerto"
+        ],
+        "id": "MU16",
+        "mentioned_at": "T0-349199.970000",
+        "metadata": null,
+        "occurred_end": "T0-12477599.970000",
+        "occurred_start": "T0-12477599.970000",
+        "scores": {
+          "final": 0.8821836824251171,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "El 8 de octubre de 2025, Lorcan Quell y Ysolde Vey repararon una campana de bronce agrietada, inutilizada desde la tormenta de septiembre; el trabajo duró 5 horas y costó 62 marcos de plata del fondo del puerto. Ysolde informó a Bastian Fenwright y prometió inspeccionarla de nuevo el 11 de octubre de 2025. | When: 8 de octubre de 2025 | Where: molino de Wren Lane; granero viejo | Involving: Lorcan Quell, Ysolde Vey y Bastian Fenwright | La campana estaba fuera de uso desde la tormenta de septiembre.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21g-prefix_mirlwick-ledger_0",
+        "context": "",
+        "document_id": "mirlwick-ledger",
+        "entities": [
+          "Ilse Okonkwo-Hart",
+          "Mirlwick chronicle",
+          "Pim Fenwright",
+          "Tobiah Delacorte",
+          "fallen fence",
+          "harvest fund",
+          "old granary"
+        ],
+        "id": "MU4",
+        "mentioned_at": "T0-349199.970000",
+        "metadata": null,
+        "occurred_end": "T0-24400799.970000",
+        "occurred_start": "T0-24400799.970000",
+        "scores": {
+          "final": 0.8649939693306482,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "On May 23, 2025, Ilse Okonkwo-Hart and Pim Fenwright met at the old granary and repaired a fallen fence. The work took 4 hours and cost 73 silver marks from the harvest fund; Pim told Tobiah Delacorte it was finished and promised to inspect it again on May 31, 2025. | When: May 23, 2025 | Where: Old granary | Involving: Ilse Okonkwo-Hart, Pim Fenwright, Tobiah Delacorte | The fence had been out of use since the storm of August.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21g-prefix_mirlwick-ledger_0",
+        "context": "",
+        "document_id": "mirlwick-ledger",
+        "entities": [
+          "Edric Ambry",
+          "Marit Tarr",
+          "Mirlwick chronicle",
+          "Saskia Thistlewood",
+          "ferry winch",
+          "reed beds below the weir",
+          "school fund"
+        ],
+        "id": "MU1",
+        "mentioned_at": "T0-349199.940000",
+        "metadata": null,
+        "occurred_end": "T0-21463199.940000",
+        "occurred_start": "T0-21463199.940000",
+        "scores": {
+          "final": 0.8165711211976968,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "On June 26, 2025, Edric Ambry and Marit Tarr met at the reed beds below the weir and repaired the ferry winch. The work took 7 hours and cost 22 silver marks from the school fund; Marit told Saskia Thistlewood it was finished and promised to inspect it again on July 7, 2025. | When: June 26, 2025 | Where: Reed beds below the weir | Involving: Edric Ambry, Marit Tarr, Saskia Thistlewood | The winch had been out of use since the storm of November.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21g-prefix_mirlwick-ledger_0",
+        "context": "",
+        "document_id": "mirlwick-ledger",
+        "entities": [
+          "Anselm Rook",
+          "Edric Ambry",
+          "Mirlwick chronicle",
+          "Tamsin Pellingham",
+          "Wren Lane",
+          "bronze bell",
+          "market fund"
+        ],
+        "id": "MU3",
+        "mentioned_at": "T0-349199.990000",
+        "metadata": null,
+        "occurred_end": "T0-24573599.990000",
+        "occurred_start": "T0-24573599.990000",
+        "scores": {
+          "final": 0.7838270010003543,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "On May 21, 2025, Tamsin Pellingham and Edric Ambry met at the mill on Wren Lane and repaired a cracked bronze bell. The work took 2 hours and cost 47 silver marks from the market fund; Edric told Anselm Rook it was finished and promised to inspect it again on May 27, 2025. | When: May 21, 2025 | Where: Mill on Wren Lane | Involving: Tamsin Pellingham, Edric Ambry, Anselm Rook | The bell had been out of use since the storm of June.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21g-prefix_mirlwick-ledger_0",
+        "context": "",
+        "document_id": "mirlwick-ledger",
+        "entities": [
+          "Corvin Vey",
+          "Greta Hale",
+          "Mirlwick chronicle",
+          "Rosalind Merriweather",
+          "broken loom",
+          "ferry landing",
+          "harbour fund"
+        ],
+        "id": "MU2",
+        "mentioned_at": "T0-349199.980000",
+        "metadata": null,
+        "occurred_end": "T0-24487199.980000",
+        "occurred_start": "T0-24487199.980000",
+        "scores": {
+          "final": 0.768239769207997,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "On May 22, 2025, Corvin Vey and Rosalind Merriweather met at the ferry landing and repaired a broken loom. The work took 3 hours and cost 60 silver marks from the harbour fund; Rosalind told Greta Hale it was finished and promised to inspect it again on May 29, 2025. | When: May 22, 2025 | Where: Ferry landing | Involving: Corvin Vey, Rosalind Merriweather, Greta Hale | The loom had been out of use since the storm of July.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Rook",
+          "Edric Ambry",
+          "Mirlwick chronicle",
+          "Tamsin Pellingham",
+          "Wren Lane",
+          "bronze bell",
+          "market fund"
+        ],
+        "id": "OBS101",
+        "mentioned_at": "T0-349199.990000",
+        "metadata": null,
+        "occurred_end": "T0-24573599.990000",
+        "occurred_start": "T0-24573599.990000",
+        "scores": {
+          "final": 0.7517613509594306,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Edric Ambry promised to inspect the cracked bronze bell again on May 27, 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Rook",
+          "Edric Ambry",
+          "Mirlwick chronicle",
+          "Tamsin Pellingham",
+          "Wren Lane",
+          "bronze bell",
+          "market fund"
+        ],
+        "id": "OBS114",
+        "mentioned_at": "T0-349199.990000",
+        "metadata": null,
+        "occurred_end": "T0-24573599.990000",
+        "occurred_start": "T0-24573599.990000",
+        "scores": {
+          "final": 0.7357285259389688,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Edric Ambry told Anselm Rook that the cracked bronze bell repair was finished.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Leopold Brennick",
+          "Lorcan Quell",
+          "Mirlwick chronicle",
+          "Nadia Marrow",
+          "bakery by the east gate",
+          "bridge fund",
+          "town clock"
+        ],
+        "id": "OBS75",
+        "mentioned_at": "T0-349199.950000",
+        "metadata": null,
+        "occurred_end": "T0-21549599.950000",
+        "occurred_start": "T0-21549599.950000",
+        "scores": {
+          "final": 0.7343144656505175,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Leopold Brennick promised to inspect the town clock again on July 5, 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Leopold Brennick",
+          "Lorcan Quell",
+          "Mirlwick chronicle",
+          "Nadia Marrow",
+          "bakery by the east gate",
+          "bridge fund",
+          "town clock"
+        ],
+        "id": "OBS90",
+        "mentioned_at": "T0-349199.950000",
+        "metadata": null,
+        "occurred_end": "T0-21549599.950000",
+        "occurred_start": "T0-21549599.950000",
+        "scores": {
+          "final": 0.7179559750790949,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Leopold Brennick told Lorcan Quell that the town clock repair was finished.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Edric Ambry",
+          "Marit Tarr",
+          "Mirlwick chronicle",
+          "Saskia Thistlewood",
+          "ferry winch",
+          "reed beds below the weir",
+          "school fund"
+        ],
+        "id": "OBS96",
+        "mentioned_at": "T0-349199.940000",
+        "metadata": null,
+        "occurred_end": "T0-21463199.940000",
+        "occurred_start": "T0-21463199.940000",
+        "scores": {
+          "final": 0.7019965540808708,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Marit Tarr promised to inspect the ferry winch again on July 7, 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Edric Ambry",
+          "Marit Tarr",
+          "Mirlwick chronicle",
+          "Saskia Thistlewood",
+          "ferry winch",
+          "reed beds below the weir",
+          "school fund"
+        ],
+        "id": "OBS102",
+        "mentioned_at": "T0-349199.940000",
+        "metadata": null,
+        "occurred_end": "T0-21463199.940000",
+        "occurred_start": "T0-21463199.940000",
+        "scores": {
+          "final": 0.685628758778467,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Marit Tarr told Saskia Thistlewood that the ferry winch repair was finished.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Bastian Sallow",
+          "Mirlwick chronicle",
+          "Wenna Ivers",
+          "Yusra Carrow",
+          "bakery oven",
+          "festival fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "id": "OBS99",
+        "mentioned_at": "T0-349199.960000",
+        "metadata": null,
+        "occurred_end": "T0-21635999.960000",
+        "occurred_start": "T0-21635999.960000",
+        "scores": {
+          "final": 0.6685000432535922,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "On June 24, 2025, Bastian Sallow and Yusra Carrow repaired the bakery oven.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Leopold Brennick",
+          "Lorcan Quell",
+          "Mirlwick chronicle",
+          "Nadia Marrow",
+          "bakery by the east gate",
+          "bridge fund",
+          "town clock"
+        ],
+        "id": "OBS74",
+        "mentioned_at": "T0-349199.950000",
+        "metadata": null,
+        "occurred_end": "T0-21549599.950000",
+        "occurred_start": "T0-21549599.950000",
+        "scores": {
+          "final": 0.6525220127934053,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "On June 25, 2025, Nadia Marrow and Leopold Brennick repaired the town clock.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Edric Ambry",
+          "Marit Tarr",
+          "Mirlwick chronicle",
+          "Saskia Thistlewood",
+          "ferry winch",
+          "reed beds below the weir",
+          "school fund"
+        ],
+        "id": "OBS110",
+        "mentioned_at": "T0-349199.940000",
+        "metadata": null,
+        "occurred_end": "T0-21463199.940000",
+        "occurred_start": "T0-21463199.940000",
+        "scores": {
+          "final": 0.6365253728712559,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "On June 26, 2025, Edric Ambry and Marit Tarr repaired the ferry winch.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Rook",
+          "Edric Ambry",
+          "Mirlwick chronicle",
+          "Tamsin Pellingham",
+          "Wren Lane",
+          "bronze bell",
+          "market fund"
+        ],
+        "id": "OBS78",
+        "mentioned_at": "T0-349199.990000",
+        "metadata": null,
+        "occurred_end": "T0-24573599.990000",
+        "occurred_start": "T0-24573599.990000",
+        "scores": {
+          "final": 0.6074659257752745,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "On May 21, 2025, Tamsin Pellingham and Edric Ambry repaired a cracked bronze bell.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Vey",
+          "Greta Hale",
+          "Mirlwick chronicle",
+          "Rosalind Merriweather",
+          "broken loom",
+          "ferry landing",
+          "harbour fund"
+        ],
+        "id": "OBS94",
+        "mentioned_at": "T0-349199.980000",
+        "metadata": null,
+        "occurred_end": "T0-24487199.980000",
+        "occurred_start": "T0-24487199.980000",
+        "scores": {
+          "final": 0.591776341942123,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "On May 22, 2025, Corvin Vey and Rosalind Merriweather repaired a broken loom.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Ilse Okonkwo-Hart",
+          "Mirlwick chronicle",
+          "Pim Fenwright",
+          "Tobiah Delacorte",
+          "fallen fence",
+          "harvest fund",
+          "old granary"
+        ],
+        "id": "OBS86",
+        "mentioned_at": "T0-349199.970000",
+        "metadata": null,
+        "occurred_end": "T0-24400799.970000",
+        "occurred_start": "T0-24400799.970000",
+        "scores": {
+          "final": 0.576068148647009,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "On May 23, 2025, Ilse Okonkwo-Hart and Pim Fenwright repaired a fallen fence.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Ilse Okonkwo-Hart",
+          "Mirlwick chronicle",
+          "Pim Fenwright",
+          "Tobiah Delacorte",
+          "fallen fence",
+          "harvest fund",
+          "old granary"
+        ],
+        "id": "OBS108",
+        "mentioned_at": "T0-349199.970000",
+        "metadata": null,
+        "occurred_end": "T0-24400799.970000",
+        "occurred_start": "T0-24400799.970000",
+        "scores": {
+          "final": 0.5600167141645845,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Pim Fenwright promised to inspect the fallen fence again on May 31, 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Ilse Okonkwo-Hart",
+          "Mirlwick chronicle",
+          "Pim Fenwright",
+          "Tobiah Delacorte",
+          "fallen fence",
+          "harvest fund",
+          "old granary"
+        ],
+        "id": "OBS77",
+        "mentioned_at": "T0-349199.970000",
+        "metadata": null,
+        "occurred_end": "T0-24400799.970000",
+        "occurred_start": "T0-24400799.970000",
+        "scores": {
+          "final": 0.5439652796821601,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Pim Fenwright told Tobiah Delacorte that the fallen fence repair was finished.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Vey",
+          "Greta Hale",
+          "Mirlwick chronicle",
+          "Rosalind Merriweather",
+          "broken loom",
+          "ferry landing",
+          "harbour fund"
+        ],
+        "id": "OBS92",
+        "mentioned_at": "T0-349199.980000",
+        "metadata": null,
+        "occurred_end": "T0-24487199.980000",
+        "occurred_start": "T0-24487199.980000",
+        "scores": {
+          "final": 0.5276078229363507,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Rosalind Merriweather promised to inspect the broken loom again on May 29, 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Vey",
+          "Greta Hale",
+          "Mirlwick chronicle",
+          "Rosalind Merriweather",
+          "broken loom",
+          "ferry landing",
+          "harbour fund"
+        ],
+        "id": "OBS72",
+        "mentioned_at": "T0-349199.980000",
+        "metadata": null,
+        "occurred_end": "T0-24487199.980000",
+        "occurred_start": "T0-24487199.980000",
+        "scores": {
+          "final": 0.5115656931849075,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Rosalind Merriweather told Greta Hale that the broken loom repair was finished.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Bastian Sallow",
+          "Mirlwick chronicle",
+          "Wenna Ivers",
+          "Yusra Carrow",
+          "bakery oven",
+          "festival fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "id": "OBS85",
+        "mentioned_at": "T0-349199.960000",
+        "metadata": null,
+        "occurred_end": "T0-21635999.960000",
+        "occurred_start": "T0-21635999.960000",
+        "scores": {
+          "final": 0.505008184849181,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The bakery oven had been out of use since the storm of September.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Bastian Sallow",
+          "Mirlwick chronicle",
+          "Wenna Ivers",
+          "Yusra Carrow",
+          "bakery oven",
+          "festival fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "id": "OBS73",
+        "mentioned_at": "T0-349199.960000",
+        "metadata": null,
+        "occurred_end": "T0-21635999.960000",
+        "occurred_start": "T0-21635999.960000",
+        "scores": {
+          "final": 0.4886589990087399,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The bakery oven repair cost 86 silver marks from the festival fund.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Bastian Sallow",
+          "Mirlwick chronicle",
+          "Wenna Ivers",
+          "Yusra Carrow",
+          "bakery oven",
+          "festival fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "id": "OBS93",
+        "mentioned_at": "T0-349199.960000",
+        "metadata": null,
+        "occurred_end": "T0-21635999.960000",
+        "occurred_start": "T0-21635999.960000",
+        "scores": {
+          "final": 0.4723098131682988,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The bakery oven repair took 5 hours.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Bastian Sallow",
+          "Mirlwick chronicle",
+          "Wenna Ivers",
+          "Yusra Carrow",
+          "bakery oven",
+          "festival fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "id": "OBS87",
+        "mentioned_at": "T0-349199.960000",
+        "metadata": null,
+        "occurred_end": "T0-21635999.960000",
+        "occurred_start": "T0-21635999.960000",
+        "scores": {
+          "final": 0.4559606273278577,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The bakery oven was repaired at the schoolhouse on Copper Hill.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Vey",
+          "Greta Hale",
+          "Mirlwick chronicle",
+          "Rosalind Merriweather",
+          "broken loom",
+          "ferry landing",
+          "harbour fund"
+        ],
+        "id": "OBS88",
+        "mentioned_at": "T0-349199.980000",
+        "metadata": null,
+        "occurred_end": "T0-24487199.980000",
+        "occurred_start": "T0-24487199.980000",
+        "scores": {
+          "final": 0.4313550444276921,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The broken loom had been out of use since the storm of July.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Vey",
+          "Greta Hale",
+          "Mirlwick chronicle",
+          "Rosalind Merriweather",
+          "broken loom",
+          "ferry landing",
+          "harbour fund"
+        ],
+        "id": "OBS105",
+        "mentioned_at": "T0-349199.980000",
+        "metadata": null,
+        "occurred_end": "T0-24487199.980000",
+        "occurred_start": "T0-24487199.980000",
+        "scores": {
+          "final": 0.41531291467624903,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The broken loom repair cost 60 silver marks from the harbour fund.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Vey",
+          "Greta Hale",
+          "Mirlwick chronicle",
+          "Rosalind Merriweather",
+          "broken loom",
+          "ferry landing",
+          "harbour fund"
+        ],
+        "id": "OBS84",
+        "mentioned_at": "T0-349199.980000",
+        "metadata": null,
+        "occurred_end": "T0-24487199.980000",
+        "occurred_start": "T0-24487199.980000",
+        "scores": {
+          "final": 0.39927078492480594,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The broken loom repair took 3 hours.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Vey",
+          "Greta Hale",
+          "Mirlwick chronicle",
+          "Rosalind Merriweather",
+          "broken loom",
+          "ferry landing",
+          "harbour fund"
+        ],
+        "id": "OBS80",
+        "mentioned_at": "T0-349199.980000",
+        "metadata": null,
+        "occurred_end": "T0-24487199.980000",
+        "occurred_start": "T0-24487199.980000",
+        "scores": {
+          "final": 0.38322865517336285,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The broken loom was repaired at the ferry landing.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Rook",
+          "Edric Ambry",
+          "Mirlwick chronicle",
+          "Tamsin Pellingham",
+          "Wren Lane",
+          "bronze bell",
+          "market fund"
+        ],
+        "id": "OBS109",
+        "mentioned_at": "T0-349199.990000",
+        "metadata": null,
+        "occurred_end": "T0-24573599.990000",
+        "occurred_start": "T0-24573599.990000",
+        "scores": {
+          "final": 0.3669735504683477,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The cracked bronze bell had been out of use since the storm of June.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Rook",
+          "Edric Ambry",
+          "Mirlwick chronicle",
+          "Tamsin Pellingham",
+          "Wren Lane",
+          "bronze bell",
+          "market fund"
+        ],
+        "id": "OBS79",
+        "mentioned_at": "T0-349199.990000",
+        "metadata": null,
+        "occurred_end": "T0-24573599.990000",
+        "occurred_start": "T0-24573599.990000",
+        "scores": {
+          "final": 0.3509407254478858,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The cracked bronze bell repair cost 47 silver marks from the market fund.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Rook",
+          "Edric Ambry",
+          "Mirlwick chronicle",
+          "Tamsin Pellingham",
+          "Wren Lane",
+          "bronze bell",
+          "market fund"
+        ],
+        "id": "OBS107",
+        "mentioned_at": "T0-349199.990000",
+        "metadata": null,
+        "occurred_end": "T0-24573599.990000",
+        "occurred_start": "T0-24573599.990000",
+        "scores": {
+          "final": 0.334907900427424,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The cracked bronze bell repair took 2 hours.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Rook",
+          "Edric Ambry",
+          "Mirlwick chronicle",
+          "Tamsin Pellingham",
+          "Wren Lane",
+          "bronze bell",
+          "market fund"
+        ],
+        "id": "OBS103",
+        "mentioned_at": "T0-349199.990000",
+        "metadata": null,
+        "occurred_end": "T0-24573599.990000",
+        "occurred_start": "T0-24573599.990000",
+        "scores": {
+          "final": 0.3188750754069622,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The cracked bronze bell was repaired at the mill on Wren Lane.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Ilse Okonkwo-Hart",
+          "Mirlwick chronicle",
+          "Pim Fenwright",
+          "Tobiah Delacorte",
+          "fallen fence",
+          "harvest fund",
+          "old granary"
+        ],
+        "id": "OBS97",
+        "mentioned_at": "T0-349199.970000",
+        "metadata": null,
+        "occurred_end": "T0-24400799.970000",
+        "occurred_start": "T0-24400799.970000",
+        "scores": {
+          "final": 0.3031937624457942,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The fallen fence had been out of use since the storm of August.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Ilse Okonkwo-Hart",
+          "Mirlwick chronicle",
+          "Pim Fenwright",
+          "Tobiah Delacorte",
+          "fallen fence",
+          "harvest fund",
+          "old granary"
+        ],
+        "id": "OBS111",
+        "mentioned_at": "T0-349199.970000",
+        "metadata": null,
+        "occurred_end": "T0-24400799.970000",
+        "occurred_start": "T0-24400799.970000",
+        "scores": {
+          "final": 0.28714232796336986,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The fallen fence repair cost 73 silver marks from the harvest fund.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Ilse Okonkwo-Hart",
+          "Mirlwick chronicle",
+          "Pim Fenwright",
+          "Tobiah Delacorte",
+          "fallen fence",
+          "harvest fund",
+          "old granary"
+        ],
+        "id": "OBS104",
+        "mentioned_at": "T0-349199.970000",
+        "metadata": null,
+        "occurred_end": "T0-24400799.970000",
+        "occurred_start": "T0-24400799.970000",
+        "scores": {
+          "final": 0.27109089348094534,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The fallen fence repair took 4 hours.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Ilse Okonkwo-Hart",
+          "Mirlwick chronicle",
+          "Pim Fenwright",
+          "Tobiah Delacorte",
+          "fallen fence",
+          "harvest fund",
+          "old granary"
+        ],
+        "id": "OBS100",
+        "mentioned_at": "T0-349199.970000",
+        "metadata": null,
+        "occurred_end": "T0-24400799.970000",
+        "occurred_start": "T0-24400799.970000",
+        "scores": {
+          "final": 0.25503945899852093,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The fallen fence was repaired at the old granary.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Edric Ambry",
+          "Marit Tarr",
+          "Mirlwick chronicle",
+          "Saskia Thistlewood",
+          "ferry winch",
+          "reed beds below the weir",
+          "school fund"
+        ],
+        "id": "OBS81",
+        "mentioned_at": "T0-349199.940000",
+        "metadata": null,
+        "occurred_end": "T0-21463199.940000",
+        "occurred_start": "T0-21463199.940000",
+        "scores": {
+          "final": 0.24369828561356646,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The ferry winch had been out of use since the storm of November.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Edric Ambry",
+          "Marit Tarr",
+          "Mirlwick chronicle",
+          "Saskia Thistlewood",
+          "ferry winch",
+          "reed beds below the weir",
+          "school fund"
+        ],
+        "id": "OBS115",
+        "mentioned_at": "T0-349199.940000",
+        "metadata": null,
+        "occurred_end": "T0-21463199.940000",
+        "occurred_start": "T0-21463199.940000",
+        "scores": {
+          "final": 0.22733049031116276,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The ferry winch repair cost 22 silver marks from the school fund.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Edric Ambry",
+          "Marit Tarr",
+          "Mirlwick chronicle",
+          "Saskia Thistlewood",
+          "ferry winch",
+          "reed beds below the weir",
+          "school fund"
+        ],
+        "id": "OBS82",
+        "mentioned_at": "T0-349199.940000",
+        "metadata": null,
+        "occurred_end": "T0-21463199.940000",
+        "occurred_start": "T0-21463199.940000",
+        "scores": {
+          "final": 0.21096269500875914,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The ferry winch repair took 7 hours.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Edric Ambry",
+          "Marit Tarr",
+          "Mirlwick chronicle",
+          "Saskia Thistlewood",
+          "ferry winch",
+          "reed beds below the weir",
+          "school fund"
+        ],
+        "id": "OBS89",
+        "mentioned_at": "T0-349199.940000",
+        "metadata": null,
+        "occurred_end": "T0-21463199.940000",
+        "occurred_start": "T0-21463199.940000",
+        "scores": {
+          "final": 0.19459489970635532,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The ferry winch was repaired at the reed beds below the weir.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Leopold Brennick",
+          "Lorcan Quell",
+          "Mirlwick chronicle",
+          "Nadia Marrow",
+          "bakery by the east gate",
+          "bridge fund",
+          "town clock"
+        ],
+        "id": "OBS83",
+        "mentioned_at": "T0-349199.950000",
+        "metadata": null,
+        "occurred_end": "T0-21549599.950000",
+        "occurred_start": "T0-21549599.950000",
+        "scores": {
+          "final": 0.1781257862221552,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The town clock had been out of use since the storm of October.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Leopold Brennick",
+          "Lorcan Quell",
+          "Mirlwick chronicle",
+          "Nadia Marrow",
+          "bakery by the east gate",
+          "bridge fund",
+          "town clock"
+        ],
+        "id": "OBS95",
+        "mentioned_at": "T0-349199.950000",
+        "metadata": null,
+        "occurred_end": "T0-21549599.950000",
+        "occurred_start": "T0-21549599.950000",
+        "scores": {
+          "final": 0.16176729565073275,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The town clock repair cost 99 silver marks from the bridge fund.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Leopold Brennick",
+          "Lorcan Quell",
+          "Mirlwick chronicle",
+          "Nadia Marrow",
+          "bakery by the east gate",
+          "bridge fund",
+          "town clock"
+        ],
+        "id": "OBS91",
+        "mentioned_at": "T0-349199.950000",
+        "metadata": null,
+        "occurred_end": "T0-21549599.950000",
+        "occurred_start": "T0-21549599.950000",
+        "scores": {
+          "final": 0.14540880507931034,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The town clock repair took 6 hours.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Leopold Brennick",
+          "Lorcan Quell",
+          "Mirlwick chronicle",
+          "Nadia Marrow",
+          "bakery by the east gate",
+          "bridge fund",
+          "town clock"
+        ],
+        "id": "OBS106",
+        "mentioned_at": "T0-349199.950000",
+        "metadata": null,
+        "occurred_end": "T0-21549599.950000",
+        "occurred_start": "T0-21549599.950000",
+        "scores": {
+          "final": 0.12905031450788804,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The town clock was repaired at the bakery by the east gate.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Bastian Sallow",
+          "Mirlwick chronicle",
+          "Wenna Ivers",
+          "Yusra Carrow",
+          "bakery oven",
+          "festival fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "id": "OBS112",
+        "mentioned_at": "T0-349199.960000",
+        "metadata": null,
+        "occurred_end": "T0-21635999.960000",
+        "occurred_start": "T0-21635999.960000",
+        "scores": {
+          "final": 0.1126277246785943,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Yusra Carrow promised to inspect the bakery oven again on July 3, 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Bastian Sallow",
+          "Mirlwick chronicle",
+          "Wenna Ivers",
+          "Yusra Carrow",
+          "bakery oven",
+          "festival fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "id": "OBS76",
+        "mentioned_at": "T0-349199.960000",
+        "metadata": null,
+        "occurred_end": "T0-21635999.960000",
+        "occurred_start": "T0-21635999.960000",
+        "scores": {
+          "final": 0.0962785388381532,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Yusra Carrow told Wenna Ivers that the bakery oven repair was finished.",
+        "type": "observation"
+      }
+    ],
+    "source_facts": null,
+    "source_facts_truncated": null,
+    "trace": null
+  }
+}

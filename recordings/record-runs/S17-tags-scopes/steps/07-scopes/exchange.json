@@ -1,0 +1,79 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/s17-tags/observations/scopes",
+  "status": 200,
+  "body": {
+    "scopes": [
+      {
+        "tags": [
+          "family"
+        ],
+        "count": 3
+      },
+      {
+        "tags": [
+          "family",
+          "travel"
+        ],
+        "count": 3
+      },
+      {
+        "tags": [
+          "music"
+        ],
+        "count": 2
+      },
+      {
+        "tags": [],
+        "count": 1
+      },
+      {
+        "tags": [
+          "harbour",
+          "work"
+        ],
+        "count": 1
+      }
+    ],
+    "total": 5,
+    "limit": 100,
+    "offset": 0
+  },
+  "normalized_body": {
+    "limit": 100,
+    "offset": 0,
+    "scopes": [
+      {
+        "count": 3,
+        "tags": [
+          "family"
+        ]
+      },
+      {
+        "count": 3,
+        "tags": [
+          "family",
+          "travel"
+        ]
+      },
+      {
+        "count": 2,
+        "tags": [
+          "music"
+        ]
+      },
+      {
+        "count": 1,
+        "tags": []
+      },
+      {
+        "count": 1,
+        "tags": [
+          "harbour",
+          "work"
+        ]
+      }
+    ],
+    "total": 5
+  }
+}

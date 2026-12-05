@@ -1,0 +1,462 @@
+{
+  "scenario": "L01-locomo-sessions-1-6",
+  "corpus": "locomo",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-session-1",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories",
+      "status": 200
+    },
+    {
+      "name": "02-session-2",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories",
+      "status": 200
+    },
+    {
+      "name": "03-session-3",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories",
+      "status": 200
+    },
+    {
+      "name": "04-session-4",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories",
+      "status": 200
+    },
+    {
+      "name": "05-session-5",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories",
+      "status": 200
+    },
+    {
+      "name": "06-session-6",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories",
+      "status": 200
+    },
+    {
+      "name": "07-locomo-q000",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "08-locomo-q001",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "09-locomo-q002",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "10-locomo-q003",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "11-locomo-q004",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "12-locomo-q005",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "13-locomo-q006",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "14-locomo-q007",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "15-locomo-q008",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "16-locomo-q009",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "17-locomo-q010",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "18-locomo-q011",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "19-locomo-q012",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "20-locomo-q013",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "21-locomo-q014",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "22-locomo-q016",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "23-locomo-q017",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "24-locomo-q019",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "25-locomo-q020",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "26-locomo-q021",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "27-locomo-q022",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "28-locomo-q031",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "29-locomo-q033",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "30-locomo-q082",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "31-locomo-q083",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "32-locomo-q084",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "33-locomo-q085",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "34-locomo-q086",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "35-locomo-q087",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "36-locomo-q088",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "37-locomo-q089",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "38-locomo-q090",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "39-locomo-q091",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "40-locomo-q092",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "41-locomo-q093",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "42-locomo-q094",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "43-locomo-q095",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "44-locomo-q096",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "45-locomo-q097",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "46-locomo-q098",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "47-locomo-q099",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "48-locomo-q100",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "49-locomo-q101",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "50-locomo-q102",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "51-locomo-q103",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "52-locomo-q152",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "53-locomo-q153",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "54-locomo-q154",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "55-locomo-q155",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "56-locomo-q156",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "57-locomo-q157",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "58-locomo-q158",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "59-locomo-q159",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "60-locomo-q160",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "61-locomo-q161",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "62-locomo-q162",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "63-locomo-q163",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "64-locomo-q164",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "65-locomo-q165",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "66-locomo-q166",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "67-locomo-q167",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-1/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "68-dump",
+      "kind": "dump",
+      "dump": "steps/68-dump/dump"
+    },
+    {
+      "name": "69-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 15,
+      "embeddings": 223
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 10,
+          "completion_tokens": 5,
+          "total_tokens": 15,
+          "cost": 0.0000035
+        },
+        "upstream": {
+          "prompt_tokens": 90557,
+          "completion_tokens": 21143,
+          "total_tokens": 111700,
+          "reasoning_tokens": 12273,
+          "cost": 0.01804827
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 141,
+          "total_tokens": 141,
+          "cost": 0.0000028199999999999997
+        },
+        "upstream": {
+          "prompt_tokens": 5838,
+          "total_tokens": 5838,
+          "cost": 0.00011675999999999997
+        }
+      }
+    }
+  }
+}

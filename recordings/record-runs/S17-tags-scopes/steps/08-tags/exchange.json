@@ -1,0 +1,67 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/s17-tags/tags",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "tag": "family",
+        "count": 9
+      },
+      {
+        "tag": "travel",
+        "count": 5
+      },
+      {
+        "tag": "music",
+        "count": 4
+      },
+      {
+        "tag": "harbour",
+        "count": 2
+      },
+      {
+        "tag": "work",
+        "count": 2
+      },
+      {
+        "tag": "source:chat",
+        "count": 1
+      }
+    ],
+    "total": 6,
+    "limit": 100,
+    "offset": 0
+  },
+  "normalized_body": {
+    "items": [
+      {
+        "count": 9,
+        "tag": "family"
+      },
+      {
+        "count": 5,
+        "tag": "travel"
+      },
+      {
+        "count": 4,
+        "tag": "music"
+      },
+      {
+        "count": 2,
+        "tag": "harbour"
+      },
+      {
+        "count": 2,
+        "tag": "work"
+      },
+      {
+        "count": 1,
+        "tag": "source:chat"
+      }
+    ],
+    "limit": 100,
+    "offset": 0,
+    "total": 6
+  }
+}

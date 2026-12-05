@@ -6,7 +6,7 @@
 The proof runs on a clone of .venv-ref (`cp -cR`, made if missing); the shared .venv-ref is never touched. For
 each patch NN, "without" (refpatch apply --without NN) and "with" (all patches), it runs every scenario once
 unperturbed and once under each perturbation (`hsrun run --permute-insert-order reverse`,
-`--python-hash-seed 1`) on exact-mock (with --recordings: a replay of those recordings on the exact profile),
+`--python-hash-seed 1`, `--reverse-unordered spreading,obs-sources`) on exact-mock (with --recordings: a replay of those recordings on the exact profile),
 compares each perturbed run with the unperturbed one (`hsrun compare`) and writes <out>/report.json (one entry
 per patch). A comparison is red on any `hsrun compare` difference: `hsdump diff`, per-step request multisets,
 normalised responses (the H6 criterion), webhooks, statuses or misses. A scenario may be a corpus name or a
@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PERTURBATIONS = {
     "insert-reverse": ["--permute-insert-order", "reverse"],
     "hashseed-1": ["--python-hash-seed", "1"],
+    "unordered-reverse": ["--reverse-unordered", "spreading,obs-sources"],
 }
 COUNTED = {"dump", "requests", "request", "response", "webhooks", "misses", "status", "steps", "run"}
 SHARED_VENV = ROOT / ".venv-ref"

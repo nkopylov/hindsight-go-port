@@ -1,0 +1,41 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s20-reflect/reflect",
+  "request": {
+    "query": "Should I go early to Fenna's bakery this Saturday to get rye bread?",
+    "budget": "mid"
+  },
+  "status": 200,
+  "body": {
+    "text": "Yes—going early is a good idea. Fenna’s rye loaf usually sells out by 10 on Saturdays, and as of February 28 she was baking only half her usual amount while waiting for a replacement oven part, so there may be even less available this Saturday.",
+    "based_on": null,
+    "structured_output": null,
+    "structured_output_error": null,
+    "usage": {
+      "input_tokens": 18992,
+      "output_tokens": 235,
+      "total_tokens": 19227,
+      "cached_tokens": 0,
+      "thoughts_tokens": 254
+    },
+    "trace": null
+  },
+  "normalized_request": {
+    "budget": "mid",
+    "query": "Should I go early to Fenna's bakery this Saturday to get rye bread?"
+  },
+  "normalized_body": {
+    "based_on": null,
+    "structured_output": null,
+    "structured_output_error": null,
+    "text": "Yes—going early is a good idea. Fenna’s rye loaf usually sells out by 10 on Saturdays, and as of February 28 she was baking only half her usual amount while waiting for a replacement oven part, so there may be even less available this Saturday.",
+    "trace": null,
+    "usage": {
+      "cached_tokens": 0,
+      "input_tokens": 18992,
+      "output_tokens": 235,
+      "thoughts_tokens": 254,
+      "total_tokens": 19227
+    }
+  }
+}

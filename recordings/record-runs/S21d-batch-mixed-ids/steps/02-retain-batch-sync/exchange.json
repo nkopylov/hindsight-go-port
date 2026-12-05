@@ -1,0 +1,83 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21d-mixed/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Rope walk inventory: forty coils of hemp rope, twelve of them tarred for the ferry.",
+        "timestamp": "2026-02-25T09:00:00+01:00",
+        "document_id": "ropewalk"
+      },
+      {
+        "content": "Rope walk inventory, second page: six coils sold to the harbour office, invoice 2026-017.",
+        "timestamp": "2026-02-25T09:05:00+01:00",
+        "document_id": "ropewalk"
+      },
+      {
+        "content": "The watch tower keeper Lorcan Ivers reported a broken shutter on the north side.",
+        "timestamp": "2026-02-26T07:00:00+01:00",
+        "document_id": "watchtower"
+      },
+      {
+        "content": "A travelling knife grinder stayed two nights at the inn and left for Rauchfurt.",
+        "timestamp": "2026-02-26T12:00:00+01:00"
+      }
+    ],
+    "async": false
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s21d-mixed",
+    "items_count": 4,
+    "async": false,
+    "operation_id": null,
+    "operation_ids": null,
+    "usage": {
+      "input_tokens": 11760,
+      "output_tokens": 487,
+      "total_tokens": 12247,
+      "cached_tokens": 11384,
+      "thoughts_tokens": 437
+    }
+  },
+  "normalized_request": {
+    "async": false,
+    "items": [
+      {
+        "content": "Rope walk inventory: forty coils of hemp rope, twelve of them tarred for the ferry.",
+        "document_id": "ropewalk",
+        "timestamp": "T0-349200.000000"
+      },
+      {
+        "content": "Rope walk inventory, second page: six coils sold to the harbour office, invoice 2026-017.",
+        "document_id": "ropewalk",
+        "timestamp": "T0-348900.000000"
+      },
+      {
+        "content": "The watch tower keeper Lorcan Ivers reported a broken shutter on the north side.",
+        "document_id": "watchtower",
+        "timestamp": "T0-270000.000000"
+      },
+      {
+        "content": "A travelling knife grinder stayed two nights at the inn and left for Rauchfurt.",
+        "timestamp": "T0-252000.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": false,
+    "bank_id": "s21d-mixed",
+    "items_count": 4,
+    "operation_id": null,
+    "operation_ids": null,
+    "success": true,
+    "usage": {
+      "cached_tokens": 11384,
+      "input_tokens": 11760,
+      "output_tokens": 487,
+      "thoughts_tokens": 437,
+      "total_tokens": 12247
+    }
+  }
+}

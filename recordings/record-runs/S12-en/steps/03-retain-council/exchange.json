@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s12-en/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Tomorrow morning, Priya Lanchester will present the flood-defence plan to the parish council at nine o'clock.",
+        "timestamp": "2026-03-01T09:40:00+01:00",
+        "document_id": "en-council"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s12-en",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "270403b9-4222-478c-8a6e-22ae8bef156a",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Tomorrow morning, Priya Lanchester will present the flood-defence plan to the parish council at nine o'clock.",
+        "document_id": "en-council",
+        "timestamp": "T0-1200.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s12-en",
+    "items_count": 1,
+    "operation_id": "OP7",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

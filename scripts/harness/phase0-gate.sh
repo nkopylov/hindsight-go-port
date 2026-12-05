@@ -6,7 +6,8 @@
 #   - The clone gets its own .venv-ref (APFS clone of the shared one, then the clone's apply-refpatches.sh, so its
 #     patches match the clone's applied.lock); the shared .venv-ref is never touched.
 #   - G0.8 compares each replay with a record run only if one under --record-dirs has a session.jsonl equal to
-#     the committed recording (default runs/p019b/rec); without one G0.8 is at best "incomplete".
+#     the committed recording (default the clone's recordings/record-runs and recordings/private/record-runs, kept
+#     by scripts/harness/record_runs.py); without one G0.8 is at best "incomplete".
 #   - --proof reruns the refpatch proofs (G0.10) in the clone, one process per patch; otherwise --proof-report
 #     (default runs/refpatch-proof/report.json of this worktree) is checked.
 #   - --private adds F01 (corpus/private/family, recordings/private/family, copied from this worktree, gitignored).
@@ -17,7 +18,7 @@ cd "$src"
 unset OPENROUTER_API_KEY || true
 
 twice=0 private=0 proof=0 jobs=8 runs=10 gates=all out=
-record_dirs=$src/runs/p019b/rec proof_report=$src/runs/refpatch-proof/report.json linux_summary=
+record_dirs='' proof_report=$src/runs/refpatch-proof/report.json linux_summary=
 while [ $# -gt 0 ]; do
 	case $1 in
 	--twice) twice=1; shift; continue ;;
@@ -52,6 +53,7 @@ mkdir -p "$gate"
 gate=$(cd "$gate" && pwd)
 clone=$gate/clone
 log "gate dir $gate"
+record_dirs=${record_dirs:-$clone/recordings/record-runs:$clone/recordings/private/record-runs}
 
 # --- clean clone and its environment ---------------------------------------------------------------------
 git clone -q "$src" "$clone"
@@ -78,20 +80,20 @@ log "scenarios: $scen"
 if [ $proof = 1 ] && want G0.10; then
 	pdir=$gate/proof
 	mkdir -p "$pdir"
-	git -C "$clone" archive a1458dd recordings/pilot | tar -x -C "$clone"
 	pids=()
+	# 01-03, 05, 06 on exact-mock; 04, 07, 08 replay the final recordings (their ties need real-LLM facts)
 	for spec in "01=S13,S14,S19,S21b,S21g,S21h,L01" "02=S21g,S21h,L01" "03=L01,S13,S14,S19" \
-		"05=harness/refpatch/proof/P05-reflect-tool-trace.yaml" "06=S14,S21h" "04=S12,S21p"; do
+		"05=harness/refpatch/proof/P05-reflect-tool-trace.yaml" "06=S14,S21h" "04=S12,S21p" "07=S21a,L01" "08=S21a,L01"; do
 		nn=${spec%%=*}
 		extra=()
-		[ "$nn" != 04 ] || extra=(--recordings recordings/pilot)
+		case $nn in 04 | 07 | 08) extra=(--recordings recordings) ;; esac
 		log "proof $nn"
 		(cd "$clone" && python3 -I scripts/harness/refpatch_proof.py --patch "$spec" --hsrun "$hsrun" \
 			--out "$pdir/p$nn" ${extra[@]+"${extra[@]}"}) >"$pdir/p$nn.log" 2>&1 &
 		pids+=($!)
 	done
 	for p in "${pids[@]}"; do wait "$p" || true; done
-	python3 -I - "$pdir" <<'EOF'
+	(cd "$clone" && python3 -I - "$pdir") <<'EOF'
 import json, sys
 from pathlib import Path
 d = Path(sys.argv[1])
@@ -99,12 +101,12 @@ reps = [json.loads(f.read_text()) for f in sorted(d.glob("p*/report.json"))]
 m = {"criterion": reps[0]["criterion"] if reps else None, "perturbations": reps[0]["perturbations"] if reps else {},
      "patches": sorted((p for r in reps for p in r["patches"]), key=lambda p: p["patch"]),
      "merged_from": sorted(str(f.parent.name) for f in d.glob("p*/report.json"))}
-m["proven"] = len(m["patches"]) == 6 and all(p["proven"] for p in m["patches"])
+m["proven"] = len(m["patches"]) == len(list(Path("harness/refpatch").glob("[0-9][0-9]-*.patch"))) \
+    and all(p["proven"] for p in m["patches"])
 (d / "report.json").write_text(json.dumps(m, indent=2, sort_keys=True) + "\n")
 print(json.dumps({p["patch"]: p["proven"] for p in m["patches"]}))
 EOF
 	proof_report=$pdir/report.json
-	rm -rf "$clone/recordings/pilot"
 fi
 
 # --- one pass of G0.1-G0.12 -------------------------------------------------------------------------------
@@ -174,7 +176,9 @@ one_pass() {
 		log "private F01: replay and repeat x$runs"
 		mkdir -p "$P/private"
 		"$hsrun" run --profile exact --mode replay --recordings recordings --drop-pgdata \
-			--scenario corpus/private/family/rebuild.yaml --out "$P/private/g08" >"$P/private/g08.log" 2>&1 || true
+			--scenario corpus/private/family/rebuild.yaml --out "$P/private/g08/run" >"$P/private/g08.log" 2>&1 || true
+		python3 -I "$src/scripts/harness/phase0_gate.py" records "$P/private/g08" "$clone" "$hsrun" \
+			--record-dirs "$record_dirs"
 		"$hsrun" repeat --runs "$runs" --profile exact --mode replay --recordings recordings --drop-pgdata \
 			--scenario corpus/private/family/rebuild.yaml --out "$P/private/g09" >"$P/private/g09.log" 2>&1 || true
 	fi
@@ -187,10 +191,10 @@ if [ $twice = 1 ]; then
 	one_pass "$gate/pass-2"
 	log "G0.13"
 	mkdir -p "$gate/g13"
-	for d in "$gate"/pass-1/g08/run/shard-*/*/ "$gate"/pass-1/private/g08/*/; do
+	for d in "$gate"/pass-1/g08/run/shard-*/*/ "$gate"/pass-1/private/g08/run/*/; do
 		[ -f "$d/run.json" ] || continue
 		name=$(basename "$d")
-		other=$(find "$gate/pass-2/g08/run" "$gate/pass-2/private/g08" -mindepth 1 -maxdepth 2 -type d \
+		other=$(find "$gate/pass-2/g08/run" "$gate/pass-2/private/g08/run" -mindepth 1 -maxdepth 2 -type d \
 			-name "$name" 2>/dev/null | head -1)
 		[ -n "$other" ] || continue
 		(cd "$clone" && "$hsrun" compare --out "$gate/g13/$name.json" "$d" "$other" >/dev/null 2>&1) || true

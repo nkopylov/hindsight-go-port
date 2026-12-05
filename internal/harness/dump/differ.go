@@ -168,10 +168,12 @@ func Diff(a, b *Result, cfg *Config) (*Report, error) {
 			continue
 		}
 		var tol []string
+		var excl []Reasoned
 		if t := cfg.Tables[name]; t != nil {
 			for _, e := range t.FloatTol {
 				tol = append(tol, e.Column)
 			}
+			excl = t.ExcludeRows
 		}
 		td := &tableDiff{r: r, name: name, tol: tol, va: a.Vectors, vb: b.Vectors}
 		rowsA, err := decodeRows(la, ra)
@@ -182,6 +184,8 @@ func Diff(a, b *Result, cfg *Config) (*Report, error) {
 		if err != nil {
 			return nil, fmt.Errorf("B %s: %w", name, err)
 		}
+		// a dump written before an exclude_rows entry existed still carries those rows
+		rowsA, rowsB = excludeRows(rowsA, excl), excludeRows(rowsB, excl)
 		td.run(rowsA, rowsB)
 	}
 	return r, nil
@@ -311,6 +315,15 @@ func decodeRows(lines []string, g *groupReplacer) ([]drow, error) {
 	}
 	slices.SortStableFunc(out, func(x, y drow) int { return strings.Compare(x.line, y.line) })
 	return out, nil
+}
+
+func excludeRows(rows []drow, excl []Reasoned) []drow {
+	if len(excl) == 0 {
+		return rows
+	}
+	return slices.DeleteFunc(rows, func(r drow) bool {
+		return slices.ContainsFunc(excl, func(e Reasoned) bool { v, ok := r.obj[e.Column].(string); return ok && v == e.Value })
+	})
 }
 
 type tableDiff struct {

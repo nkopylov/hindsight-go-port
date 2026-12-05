@@ -312,6 +312,9 @@ func renderRow(r *renderer, t *table, rw row, skip string) map[string]any {
 		if r.cfg != nil {
 			r.cfg.sortUnordered(c.name, out[c.name]) // a JSON column is the parent of its top-level keys
 		}
+		if list, ok := out[c.name].([]any); ok && t.pol.unorderedArray(c.name) {
+			sortArray(list)
+		}
 	}
 	for _, p := range t.pol.UnorderedPairs {
 		a, aok := out[p.Columns[0]].(string)

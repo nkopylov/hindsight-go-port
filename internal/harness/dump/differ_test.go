@@ -446,3 +446,18 @@ func TestDiffMultisetAndPresence(t *testing.T) {
 		t.Errorf("unrelated rows must not be paired:\n%s", d)
 	}
 }
+
+func TestDiffExcludeRows(t *testing.T) {
+	m := map[string]Policy{"llm_requests": Multiset}
+	r := `{"bank_id":"a","scope":"fact_extraction"}`
+	v := `{"bank_id":null,"scope":"verification"}`
+	with := result(map[string][]string{"llm_requests": {r, v}}, m)
+	without := result(map[string][]string{"llm_requests": {r}}, m)
+	if d := diffText(t, with, without); d != "" {
+		t.Errorf("excluded verification row reported:\n%s", d)
+	}
+	other := result(map[string][]string{"llm_requests": {r, `{"bank_id":null,"scope":"consolidation"}`}}, m)
+	if d := diffText(t, other, without); !strings.Contains(d, "1 only in A") {
+		t.Errorf("row not listed in exclude_rows dropped:\n%s", d)
+	}
+}

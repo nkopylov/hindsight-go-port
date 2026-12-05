@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s12-en/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Two weeks ago Marisol Quennell ran her first half marathon in 1:58:40 and raised 640 pounds for the greyhound shelter.",
+        "timestamp": "2026-03-01T09:45:00+01:00",
+        "document_id": "en-marathon"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s12-en",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "49aa349d-7b7c-4ef8-91ad-379de4a85dcd",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Two weeks ago Marisol Quennell ran her first half marathon in 1:58:40 and raised 640 pounds for the greyhound shelter.",
+        "document_id": "en-marathon",
+        "timestamp": "T0-900.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s12-en",
+    "items_count": 1,
+    "operation_id": "OP11",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

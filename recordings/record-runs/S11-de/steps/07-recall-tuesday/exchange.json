@@ -1,0 +1,327 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s11-de/memories/recall",
+  "request": {
+    "query": "Was ist letzten Dienstag passiert?",
+    "types": [
+      "world",
+      "experience"
+    ],
+    "query_timestamp": "2026-03-01T10:00:00+01:00"
+  },
+  "status": 200,
+  "body": {
+    "results": [
+      {
+        "id": "a842ac10-4900-4807-8fff-3c30bf7a4a00",
+        "text": "Bei Jürgen Weißgerbers Transporter riss der Keilriemen; die Werkstatt Häußler repariert ihn bis Mittwoch, dem 4. März 2026. | When: Am Nachmittag des 28. Februar 2026; Reparatur bis zum 4. März 2026 geplant | Where: B31 bei Friedrichshafen | Involving: Jürgen Weißgerber; Werkstatt Häußler",
+        "type": "world",
+        "entities": [
+          "B31",
+          "Friedrichshafen",
+          "Jürgen Weißgerber",
+          "Keilriemen",
+          "Transporter",
+          "Werkstatt Häußler"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-27T23:00:00+00:00",
+        "occurred_end": "2026-02-27T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:50:00+00:00",
+        "document_id": "de-auto",
+        "metadata": {},
+        "chunk_id": "s11-de_de-auto_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.0992237442922375,
+          "reranker": null,
+          "semantic": 0.3285100824865286,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "405e6903-f2e2-4038-812d-70f42696aa76",
+        "text": "Hildegard Größl singt im Kirchenchor von St. Märgen; die Proben finden jeden Donnerstag um 19:30 Uhr statt. | When: Seit Anfang Februar 2026; Proben jeden Donnerstag | Where: St. Märgen | Involving: Hildegard Größl",
+        "type": "world",
+        "entities": [
+          "Hildegard Größl",
+          "Kirchenchor",
+          "St. Märgen"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-03-01T08:45:00+00:00",
+        "document_id": "de-chor",
+        "metadata": null,
+        "chunk_id": "s11-de_de-chor_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6049968607305936,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "11a975fb-8dc6-44d0-af89-6ef8cfe1fb63",
+        "text": "Jürgen Weißgerber säte drei Reihen Möhren im Gemüsegarten hinter der Mühle; seine Nachbarin Hildegard Größl half ihm beim Gießen. | When: Dienstag, 24. Februar 2026 | Where: Gemüsegarten hinter der Mühle | Involving: Jürgen Weißgerber und seine Nachbarin Hildegard Größl",
+        "type": "world",
+        "entities": [
+          "Gemüsegarten",
+          "Hildegard Größl",
+          "Jürgen Weißgerber",
+          "Möhren",
+          "Mühle"
+        ],
+        "context": "Familienchat",
+        "occurred_start": "2026-02-23T23:00:00+00:00",
+        "occurred_end": "2026-02-23T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:30:00+00:00",
+        "document_id": "de-garten",
+        "metadata": {},
+        "chunk_id": "s11-de_de-garten_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.10970319634703193,
+          "reranker": null,
+          "semantic": 0.3003294885643846,
+          "keyword": null
+        },
+        "attachments": null
+      }
+    ],
+    "trace": null,
+    "entities": {
+      "B31": {
+        "entity_id": "5380c662-7c6a-47d2-b7e4-265cef076a25",
+        "canonical_name": "B31",
+        "observations": []
+      },
+      "Friedrichshafen": {
+        "entity_id": "a8359f8e-4b73-4616-96cd-e02e47b66a30",
+        "canonical_name": "Friedrichshafen",
+        "observations": []
+      },
+      "Jürgen Weißgerber": {
+        "entity_id": "bbf02212-fcdf-477b-8fbf-66ed912237e5",
+        "canonical_name": "Jürgen Weißgerber",
+        "observations": []
+      },
+      "Keilriemen": {
+        "entity_id": "466cfe32-858f-4348-af74-9ea17469d2fe",
+        "canonical_name": "Keilriemen",
+        "observations": []
+      },
+      "Transporter": {
+        "entity_id": "73091698-3bf0-4974-b50a-fe91700fe6b6",
+        "canonical_name": "Transporter",
+        "observations": []
+      },
+      "Werkstatt Häußler": {
+        "entity_id": "5ad4864a-7834-4e66-ae68-d0af7f9b2cdf",
+        "canonical_name": "Werkstatt Häußler",
+        "observations": []
+      },
+      "Hildegard Größl": {
+        "entity_id": "0ec94069-c3f7-40a8-873f-1ce07066b369",
+        "canonical_name": "Hildegard Größl",
+        "observations": []
+      },
+      "Kirchenchor": {
+        "entity_id": "41599922-3a77-4897-a685-7ed572e437f2",
+        "canonical_name": "Kirchenchor",
+        "observations": []
+      },
+      "St. Märgen": {
+        "entity_id": "393d2dd7-e58f-4ead-b21a-c85f094fb9bd",
+        "canonical_name": "St. Märgen",
+        "observations": []
+      },
+      "Gemüsegarten": {
+        "entity_id": "2bf1cceb-da3d-4766-afb4-ee8a537b36b8",
+        "canonical_name": "Gemüsegarten",
+        "observations": []
+      },
+      "Möhren": {
+        "entity_id": "b7f3ce15-ef06-4787-a676-2ef4225d1aad",
+        "canonical_name": "Möhren",
+        "observations": []
+      },
+      "Mühle": {
+        "entity_id": "a5318173-3c5a-49ba-8c0a-8d76ad19f83f",
+        "canonical_name": "Mühle",
+        "observations": []
+      }
+    },
+    "chunks": null,
+    "source_facts": null,
+    "source_facts_truncated": null
+  },
+  "normalized_request": {
+    "query": "Was ist letzten Dienstag passiert?",
+    "query_timestamp": "T0+0.000000",
+    "types": [
+      "world",
+      "experience"
+    ]
+  },
+  "normalized_body": {
+    "chunks": null,
+    "entities": {
+      "B31": {
+        "canonical_name": "B31",
+        "entity_id": "E3",
+        "observations": []
+      },
+      "Friedrichshafen": {
+        "canonical_name": "Friedrichshafen",
+        "entity_id": "E6",
+        "observations": []
+      },
+      "Gemüsegarten": {
+        "canonical_name": "Gemüsegarten",
+        "entity_id": "E8",
+        "observations": []
+      },
+      "Hildegard Größl": {
+        "canonical_name": "Hildegard Größl",
+        "entity_id": "E10",
+        "observations": []
+      },
+      "Jürgen Weißgerber": {
+        "canonical_name": "Jürgen Weißgerber",
+        "entity_id": "E11",
+        "observations": []
+      },
+      "Keilriemen": {
+        "canonical_name": "Keilriemen",
+        "entity_id": "E12",
+        "observations": []
+      },
+      "Kirchenchor": {
+        "canonical_name": "Kirchenchor",
+        "entity_id": "E13",
+        "observations": []
+      },
+      "Möhren": {
+        "canonical_name": "Möhren",
+        "entity_id": "E16",
+        "observations": []
+      },
+      "Mühle": {
+        "canonical_name": "Mühle",
+        "entity_id": "E17",
+        "observations": []
+      },
+      "St. Märgen": {
+        "canonical_name": "St. Märgen",
+        "entity_id": "E18",
+        "observations": []
+      },
+      "Transporter": {
+        "canonical_name": "Transporter",
+        "entity_id": "E19",
+        "observations": []
+      },
+      "Werkstatt Häußler": {
+        "canonical_name": "Werkstatt Häußler",
+        "entity_id": "E20",
+        "observations": []
+      }
+    },
+    "results": [
+      {
+        "attachments": null,
+        "chunk_id": "s11-de_de-auto_0",
+        "context": "",
+        "document_id": "de-auto",
+        "entities": [
+          "B31",
+          "Friedrichshafen",
+          "Jürgen Weißgerber",
+          "Keilriemen",
+          "Transporter",
+          "Werkstatt Häußler"
+        ],
+        "id": "MU1",
+        "mentioned_at": "T0-600.000000",
+        "metadata": {},
+        "occurred_end": "T0-122400.000000",
+        "occurred_start": "T0-122400.000000",
+        "scores": {
+          "final": 1.0992237442922375,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3285100824865286
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Bei Jürgen Weißgerbers Transporter riss der Keilriemen; die Werkstatt Häußler repariert ihn bis Mittwoch, dem 4. März 2026. | When: Am Nachmittag des 28. Februar 2026; Reparatur bis zum 4. März 2026 geplant | Where: B31 bei Friedrichshafen | Involving: Jürgen Weißgerber; Werkstatt Häußler",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s11-de_de-chor_0",
+        "context": "",
+        "document_id": "de-chor",
+        "entities": [
+          "Hildegard Größl",
+          "Kirchenchor",
+          "St. Märgen"
+        ],
+        "id": "MU2",
+        "mentioned_at": "T0-900.000000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.6049968607305936,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Hildegard Größl singt im Kirchenchor von St. Märgen; die Proben finden jeden Donnerstag um 19:30 Uhr statt. | When: Seit Anfang Februar 2026; Proben jeden Donnerstag | Where: St. Märgen | Involving: Hildegard Größl",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s11-de_de-garten_0",
+        "context": "Familienchat",
+        "document_id": "de-garten",
+        "entities": [
+          "Gemüsegarten",
+          "Hildegard Größl",
+          "Jürgen Weißgerber",
+          "Möhren",
+          "Mühle"
+        ],
+        "id": "MU3",
+        "mentioned_at": "T0-1800.000000",
+        "metadata": {},
+        "occurred_end": "T0-468000.000000",
+        "occurred_start": "T0-468000.000000",
+        "scores": {
+          "final": 0.10970319634703193,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3003294885643846
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Jürgen Weißgerber säte drei Reihen Möhren im Gemüsegarten hinter der Mühle; seine Nachbarin Hildegard Größl half ihm beim Gießen. | When: Dienstag, 24. Februar 2026 | Where: Gemüsegarten hinter der Mühle | Involving: Jürgen Weißgerber und seine Nachbarin Hildegard Größl",
+        "type": "world"
+      }
+    ],
+    "source_facts": null,
+    "source_facts_truncated": null,
+    "trace": null
+  }
+}

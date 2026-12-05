@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s11-de/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Seit Anfang Februar singt Hildegard Größl im Kirchenchor von St. Märgen; die Proben sind jeden Donnerstag um halb acht.",
+        "timestamp": "2026-03-01T09:45:00+01:00",
+        "document_id": "de-chor"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s11-de",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "28252e10-44d4-4975-bf68-8e00fe56df65",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Seit Anfang Februar singt Hildegard Größl im Kirchenchor von St. Märgen; die Proben sind jeden Donnerstag um halb acht.",
+        "document_id": "de-chor",
+        "timestamp": "T0-900.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s11-de",
+    "items_count": 1,
+    "operation_id": "OP9",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

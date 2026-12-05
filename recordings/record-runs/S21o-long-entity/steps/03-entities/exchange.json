@@ -1,0 +1,115 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/s21o-long-entity/entities",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "id": "7ea276f7-73c5-4c06-9e8e-a935eda51e92",
+        "canonical_name": "Rosalind Fenwright",
+        "mention_count": 2,
+        "first_seen": "2026-02-21T23:00:00+00:00",
+        "last_seen": "2026-02-22T23:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "a9b47925-f107-4331-9b91-45f510caa7cd",
+        "canonical_name": "lantern",
+        "mention_count": 1,
+        "first_seen": "2026-02-22T23:00:00+00:00",
+        "last_seen": "2026-02-22T23:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "d15173c8-7373-4e18-807e-de980acb9edf",
+        "canonical_name": "spring festival",
+        "mention_count": 1,
+        "first_seen": "2026-02-22T23:00:00+00:00",
+        "last_seen": "2026-02-22T23:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "e7b61547-ec89-4fd0-b68b-d3f1a708730c",
+        "canonical_name": "guild members",
+        "mention_count": 1,
+        "first_seen": "2026-02-22T23:00:00+00:00",
+        "last_seen": "2026-02-22T23:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "55d4aac2-f255-4bc3-9ff6-bf76eb026808",
+        "canonical_name": "lantern makers' guild",
+        "mention_count": 1,
+        "first_seen": "2026-02-21T23:00:00+00:00",
+        "last_seen": "2026-02-21T23:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "c45c7bf3-c01b-4fbf-adc7-67ecbb4e149d",
+        "canonical_name": "chapel",
+        "mention_count": 1,
+        "first_seen": "2026-02-21T23:00:00+00:00",
+        "last_seen": "2026-02-21T23:00:00+00:00",
+        "metadata": {}
+      }
+    ],
+    "total": 6,
+    "limit": 100,
+    "offset": 0
+  },
+  "normalized_body": {
+    "items": [
+      {
+        "canonical_name": "Rosalind Fenwright",
+        "first_seen": "T0-640800.000000",
+        "id": "E1",
+        "last_seen": "T0-554400.000000",
+        "mention_count": 2,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "lantern",
+        "first_seen": "T0-554400.000000",
+        "id": "E5",
+        "last_seen": "T0-554400.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "spring festival",
+        "first_seen": "T0-554400.000000",
+        "id": "E6",
+        "last_seen": "T0-554400.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "guild members",
+        "first_seen": "T0-554400.000000",
+        "id": "E3",
+        "last_seen": "T0-554400.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "lantern makers' guild",
+        "first_seen": "T0-640800.000000",
+        "id": "E4",
+        "last_seen": "T0-640800.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "chapel",
+        "first_seen": "T0-640800.000000",
+        "id": "E2",
+        "last_seen": "T0-640800.000000",
+        "mention_count": 1,
+        "metadata": {}
+      }
+    ],
+    "limit": 100,
+    "offset": 0,
+    "total": 6
+  }
+}

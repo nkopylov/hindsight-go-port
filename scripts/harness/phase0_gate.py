@@ -207,26 +207,7 @@ def artifacts_sha(clone: Path) -> dict:
 def private(p: Path, clone: Path) -> dict | None:
     if not (p / "private").exists():
         return None
-    h5 = p / "private" / "g08"
-    rf = load(next(iter(sorted(h5.rglob("run.json"))), Path("/nonexistent")))
-    rec = recording_dir(clone, rf) if rf else None
-    h6 = g09(p / "private", "g09")
-    out = {"g08": {"misses": rf.get("misses"), "error": rf.get("error") or None,
-                   "hallucinated_ids": (rf.get("proxy") or {}).get("hallucinated_ids") or 0,
-                   "requests_equal_recording": bool(rec) and session_keys(h5 / rf.get("scenario", "") /
-                                                                          "session.jsonl")
-                   == session_keys(rec / "session.jsonl"),
-                   "record_run": None} if rf else {"status": "red", "reason": "no run"},
-           "g09": h6}
-    g = out["g08"]
-    if rf:
-        g["status"] = "red" if g["misses"] or g["error"] or g["hallucinated_ids"] or not g[
-            "requests_equal_recording"] else "incomplete"
-        if g["status"] == "incomplete":
-            g["reason"] = "no record run dir for the private recording: dump/response comparison not possible"
-    inv = g11_private(p / "private")
-    out["g11"] = inv
-    return out
+    return {"g08": g08(p / "private", clone), "g09": g09(p / "private", "g09"), "g11": g11_private(p / "private")}
 
 
 def g11_private(p: Path) -> dict:
@@ -320,6 +301,10 @@ def cmd_final(a) -> int:
         out["linux"] = load(Path(a.linux)) or {"status": "not_run", "reason": f"{a.linux} unreadable"}
     out["gates"] = gates
     out["ok"] = all(v["status"] == "green" for v in gates.values())
+    if "private" in out:
+        out["private_ok"] = all(pr and all(pr[g]["status"] == "green" for g in ("g08", "g09", "g11"))
+                                for pr in out["private"])
+        out["ok"] = out["ok"] and out["private_ok"]
     (gate / "gate-summary.json").write_text(json.dumps(out, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
     print(json.dumps({k: v["status"] for k, v in gates.items()}, indent=1))
     return 0 if out["ok"] else 1

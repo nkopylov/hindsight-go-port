@@ -1,0 +1,579 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s12-en/memories/recall",
+  "request": {
+    "query": "What is the name of Marisol's dog?",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ],
+    "query_timestamp": "2026-03-01T10:00:00+01:00"
+  },
+  "status": 200,
+  "body": {
+    "results": [
+      {
+        "id": "22acd658-cd20-4a48-9fec-7500f7c50d09",
+        "text": "Marisol Quennell adopted Biscuit, a three-legged greyhound, from a shelter. | When: February 24, 2026 | Where: Shelter on Harrow Street | Involving: Marisol Quennell; Biscuit (her adopted greyhound)",
+        "type": "world",
+        "entities": [
+          "Biscuit",
+          "Harrow Street",
+          "Marisol Quennell",
+          "greyhound"
+        ],
+        "context": "neighbourhood newsletter",
+        "occurred_start": "2026-02-23T23:00:00+00:00",
+        "occurred_end": "2026-02-23T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:30:00+00:00",
+        "document_id": "en-greyhound",
+        "metadata": {},
+        "chunk_id": "s12-en_en-greyhound_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.0970319634703196,
+          "reranker": null,
+          "semantic": 0.47145118086352666,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "7911a859-8079-4cc2-8eb8-4ada2595941d",
+        "text": "Marisol Quennell adopted Biscuit on February 24, 2026.",
+        "type": "observation",
+        "entities": [
+          "Biscuit",
+          "Harrow Street",
+          "Marisol Quennell",
+          "greyhound"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-23T23:00:00+00:00",
+        "occurred_end": "2026-02-23T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:30:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9736158675799086,
+          "reranker": null,
+          "semantic": 0.46458248765215737,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "0c11c7cf-3930-4b85-8aa5-dc09d5e24564",
+        "text": "Marisol Quennell adopted Biscuit from a shelter on Harrow Street.",
+        "type": "observation",
+        "entities": [
+          "Biscuit",
+          "Harrow Street",
+          "Marisol Quennell",
+          "greyhound"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-23T23:00:00+00:00",
+        "occurred_end": "2026-02-23T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:30:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8501997716894977,
+          "reranker": null,
+          "semantic": 0.45295626138440737,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "cf7bf048-9613-4fb5-9300-8ece5a48ac7d",
+        "text": "Marisol Quennell corrió su primera media maratón en 1:58:40 y recaudó 640 libras para el refugio de galgos. | When: 15 de febrero de 2026 | Involving: Marisol Quennell",
+        "type": "world",
+        "entities": [
+          "Marisol Quennell",
+          "media maratón",
+          "refugio de galgos"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-14T23:00:00+00:00",
+        "occurred_end": "2026-02-14T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:45:00+00:00",
+        "document_id": "en-marathon",
+        "metadata": {},
+        "chunk_id": "s12-en_en-marathon_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7235165525114156,
+          "reranker": null,
+          "semantic": 0.4451123412534519,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "ec2821cd-18e0-42a1-9433-c377cd21fb56",
+        "text": "Marisol Quennell recaudó fondos para el refugio de galgos.",
+        "type": "observation",
+        "entities": [
+          "Marisol Quennell",
+          "media maratón",
+          "refugio de galgos"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-14T23:00:00+00:00",
+        "occurred_end": "2026-02-14T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:45:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6006552511415526,
+          "reranker": null,
+          "semantic": 0.44299470333584035,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "d4329c5f-0653-4dee-b2e1-c4f7a296ddf9",
+        "text": "Biscuit is a greyhound.",
+        "type": "observation",
+        "entities": [
+          "Biscuit",
+          "Harrow Street",
+          "Marisol Quennell",
+          "greyhound"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-23T23:00:00+00:00",
+        "occurred_end": "2026-02-23T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:30:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4799514840182648,
+          "reranker": null,
+          "semantic": 0.34856615576023464,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "796fe6ba-30cb-42ed-ab8b-bd9aedc7172a",
+        "text": "Marisol Quennell completó la media maratón en 1:58:40.",
+        "type": "observation",
+        "entities": [
+          "Marisol Quennell",
+          "media maratón",
+          "refugio de galgos"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-14T23:00:00+00:00",
+        "occurred_end": "2026-02-14T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:45:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.3549326484018265,
+          "reranker": null,
+          "semantic": 0.34500188103751317,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "2b0624f1-2dfc-4015-8788-faee4c8f9d4d",
+        "text": "Marisol Quennell corrió su primera media maratón el 15 de febrero de 2026.",
+        "type": "observation",
+        "entities": [
+          "Marisol Quennell",
+          "media maratón",
+          "refugio de galgos"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-14T23:00:00+00:00",
+        "occurred_end": "2026-02-14T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:45:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.2320713470319635,
+          "reranker": null,
+          "semantic": 0.31113020749725817,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "5caa9ae7-f996-4519-b898-8863eb598701",
+        "text": "Marisol Quennell recaudó 640 libras.",
+        "type": "observation",
+        "entities": [
+          "Marisol Quennell",
+          "media maratón",
+          "refugio de galgos"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-14T23:00:00+00:00",
+        "occurred_end": "2026-02-14T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:45:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.10921004566210044,
+          "reranker": null,
+          "semantic": 0.30951247757906386,
+          "keyword": null
+        },
+        "attachments": null
+      }
+    ],
+    "trace": null,
+    "entities": {
+      "Biscuit": {
+        "entity_id": "4efd533b-37f6-415c-816a-449ce7de438d",
+        "canonical_name": "Biscuit",
+        "observations": []
+      },
+      "Harrow Street": {
+        "entity_id": "b347d61b-82f1-4a3c-b172-ad0ae1f2ff2b",
+        "canonical_name": "Harrow Street",
+        "observations": []
+      },
+      "Marisol Quennell": {
+        "entity_id": "b249dec4-480b-4b85-97d5-2fb83b880612",
+        "canonical_name": "Marisol Quennell",
+        "observations": []
+      },
+      "greyhound": {
+        "entity_id": "150d317a-5c87-4eac-ae29-f50d0b623d89",
+        "canonical_name": "greyhound",
+        "observations": []
+      },
+      "media maratón": {
+        "entity_id": "81ca81ae-8577-4748-8cc9-f6900f0dab31",
+        "canonical_name": "media maratón",
+        "observations": []
+      },
+      "refugio de galgos": {
+        "entity_id": "14840355-b612-4e2a-b750-f87fed56c1aa",
+        "canonical_name": "refugio de galgos",
+        "observations": []
+      }
+    },
+    "chunks": null,
+    "source_facts": null,
+    "source_facts_truncated": null
+  },
+  "normalized_request": {
+    "query": "What is the name of Marisol's dog?",
+    "query_timestamp": "T0+0.000000",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ]
+  },
+  "normalized_body": {
+    "chunks": null,
+    "entities": {
+      "Biscuit": {
+        "canonical_name": "Biscuit",
+        "entity_id": "E1",
+        "observations": []
+      },
+      "Harrow Street": {
+        "canonical_name": "Harrow Street",
+        "entity_id": "E3",
+        "observations": []
+      },
+      "Marisol Quennell": {
+        "canonical_name": "Marisol Quennell",
+        "entity_id": "E5",
+        "observations": []
+      },
+      "greyhound": {
+        "canonical_name": "greyhound",
+        "entity_id": "E10",
+        "observations": []
+      },
+      "media maratón": {
+        "canonical_name": "media maratón",
+        "entity_id": "E13",
+        "observations": []
+      },
+      "refugio de galgos": {
+        "canonical_name": "refugio de galgos",
+        "entity_id": "E17",
+        "observations": []
+      }
+    },
+    "results": [
+      {
+        "attachments": null,
+        "chunk_id": "s12-en_en-greyhound_0",
+        "context": "neighbourhood newsletter",
+        "document_id": "en-greyhound",
+        "entities": [
+          "Biscuit",
+          "Harrow Street",
+          "Marisol Quennell",
+          "greyhound"
+        ],
+        "id": "MU2",
+        "mentioned_at": "T0-1800.000000",
+        "metadata": {},
+        "occurred_end": "T0-468000.000000",
+        "occurred_start": "T0-468000.000000",
+        "scores": {
+          "final": 1.0970319634703196,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.47145118086352666
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Marisol Quennell adopted Biscuit, a three-legged greyhound, from a shelter. | When: February 24, 2026 | Where: Shelter on Harrow Street | Involving: Marisol Quennell; Biscuit (her adopted greyhound)",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Biscuit",
+          "Harrow Street",
+          "Marisol Quennell",
+          "greyhound"
+        ],
+        "id": "OBS3",
+        "mentioned_at": "T0-1800.000000",
+        "metadata": {},
+        "occurred_end": "T0-468000.000000",
+        "occurred_start": "T0-468000.000000",
+        "scores": {
+          "final": 0.9736158675799086,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.46458248765215737
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Marisol Quennell adopted Biscuit on February 24, 2026.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Biscuit",
+          "Harrow Street",
+          "Marisol Quennell",
+          "greyhound"
+        ],
+        "id": "OBS6",
+        "mentioned_at": "T0-1800.000000",
+        "metadata": {},
+        "occurred_end": "T0-468000.000000",
+        "occurred_start": "T0-468000.000000",
+        "scores": {
+          "final": 0.8501997716894977,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.45295626138440737
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Marisol Quennell adopted Biscuit from a shelter on Harrow Street.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s12-en_en-marathon_0",
+        "context": "",
+        "document_id": "en-marathon",
+        "entities": [
+          "Marisol Quennell",
+          "media maratón",
+          "refugio de galgos"
+        ],
+        "id": "MU5",
+        "mentioned_at": "T0-900.000000",
+        "metadata": {},
+        "occurred_end": "T0-1245600.000000",
+        "occurred_start": "T0-1245600.000000",
+        "scores": {
+          "final": 0.7235165525114156,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4451123412534519
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Marisol Quennell corrió su primera media maratón en 1:58:40 y recaudó 640 libras para el refugio de galgos. | When: 15 de febrero de 2026 | Involving: Marisol Quennell",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Marisol Quennell",
+          "media maratón",
+          "refugio de galgos"
+        ],
+        "id": "OBS9",
+        "mentioned_at": "T0-900.000000",
+        "metadata": {},
+        "occurred_end": "T0-1245600.000000",
+        "occurred_start": "T0-1245600.000000",
+        "scores": {
+          "final": 0.6006552511415526,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.44299470333584035
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Marisol Quennell recaudó fondos para el refugio de galgos.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Biscuit",
+          "Harrow Street",
+          "Marisol Quennell",
+          "greyhound"
+        ],
+        "id": "OBS7",
+        "mentioned_at": "T0-1800.000000",
+        "metadata": {},
+        "occurred_end": "T0-468000.000000",
+        "occurred_start": "T0-468000.000000",
+        "scores": {
+          "final": 0.4799514840182648,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.34856615576023464
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Biscuit is a greyhound.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Marisol Quennell",
+          "media maratón",
+          "refugio de galgos"
+        ],
+        "id": "OBS12",
+        "mentioned_at": "T0-900.000000",
+        "metadata": {},
+        "occurred_end": "T0-1245600.000000",
+        "occurred_start": "T0-1245600.000000",
+        "scores": {
+          "final": 0.3549326484018265,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.34500188103751317
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Marisol Quennell completó la media maratón en 1:58:40.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Marisol Quennell",
+          "media maratón",
+          "refugio de galgos"
+        ],
+        "id": "OBS10",
+        "mentioned_at": "T0-900.000000",
+        "metadata": {},
+        "occurred_end": "T0-1245600.000000",
+        "occurred_start": "T0-1245600.000000",
+        "scores": {
+          "final": 0.2320713470319635,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.31113020749725817
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Marisol Quennell corrió su primera media maratón el 15 de febrero de 2026.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Marisol Quennell",
+          "media maratón",
+          "refugio de galgos"
+        ],
+        "id": "OBS2",
+        "mentioned_at": "T0-900.000000",
+        "metadata": {},
+        "occurred_end": "T0-1245600.000000",
+        "occurred_start": "T0-1245600.000000",
+        "scores": {
+          "final": 0.10921004566210044,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.30951247757906386
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Marisol Quennell recaudó 640 libras.",
+        "type": "observation"
+      }
+    ],
+    "source_facts": null,
+    "source_facts_truncated": null,
+    "trace": null
+  }
+}

@@ -1,0 +1,13 @@
+{"bank_id":"s21p-dates","canonical_name":"Copper Hill","entity_kind":"regular","first_seen":"T0-32400.000000","id":"E1","last_seen":"T0-32400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21p-dates","canonical_name":"Lisse","entity_kind":"regular","first_seen":"T0+300.000000","id":"E2","last_seen":"T0+300.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21p-dates","canonical_name":"Yusra Tarr","entity_kind":"regular","first_seen":"T0-1089000.000000","id":"E3","last_seen":"T0-1089000.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21p-dates","canonical_name":"autobús nocturno","entity_kind":"regular","first_seen":"T0-35400.000000","id":"E4","last_seen":"T0-35400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21p-dates","canonical_name":"biblioteca","entity_kind":"regular","first_seen":"T0+60.000000","id":"E5","last_seen":"T0+60.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21p-dates","canonical_name":"estación","entity_kind":"regular","first_seen":"T0-35400.000000","id":"E6","last_seen":"T0-35400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21p-dates","canonical_name":"flight","entity_kind":"regular","first_seen":"T0-1089000.000000","id":"E7","last_seen":"T0-1089000.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21p-dates","canonical_name":"harbour festival","entity_kind":"regular","first_seen":"T0-1261800.000000","id":"E8","last_seen":"T0-1261800.000000","mention_count":2,"metadata":{}}
+{"bank_id":"s21p-dates","canonical_name":"inn","entity_kind":"regular","first_seen":"T0-1261800.000000","id":"E9","last_seen":"T0-1261800.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21p-dates","canonical_name":"rivier","entity_kind":"regular","first_seen":"T0+300.000000","id":"E10","last_seen":"T0+300.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21p-dates","canonical_name":"swimming pool","entity_kind":"regular","first_seen":"T0-32400.000000","id":"E11","last_seen":"T0-32400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21p-dates","canonical_name":"vorst","entity_kind":"regular","first_seen":"T0+300.000000","id":"E12","last_seen":"T0+300.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21p-dates","canonical_name":"winter break","entity_kind":"regular","first_seen":"T0-32400.000000","id":"E13","last_seen":"T0-32400.000000","mention_count":1,"metadata":{}}

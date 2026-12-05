@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21p-dates/memories",
+  "request": {
+    "items": [
+      {
+        "content": "The library extended its Thursday opening hours until eight in the evening.",
+        "timestamp": null,
+        "document_id": "dates-null"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s21p-dates",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "83eee323-7eaf-4c6b-8d63-68f881d59bce",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "The library extended its Thursday opening hours until eight in the evening.",
+        "document_id": "dates-null",
+        "timestamp": null
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s21p-dates",
+    "items_count": 1,
+    "operation_id": "OP6",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

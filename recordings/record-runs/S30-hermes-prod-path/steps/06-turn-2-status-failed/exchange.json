@@ -1,0 +1,71 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/hermes-s30/operations/3f0c1a52-0d4e-4b8a-9a51-000000000002",
+  "status": 200,
+  "body": {
+    "operation_id": "3f0c1a52-0d4e-4b8a-9a51-000000000002",
+    "status": "failed",
+    "operation_type": "batch_retain",
+    "id": "3f0c1a52-0d4e-4b8a-9a51-000000000002",
+    "task_type": "batch_retain",
+    "mental_model_id": null,
+    "created_at": "2026-03-01T09:10:00+00:00",
+    "updated_at": "2026-03-01T09:10:00+00:00",
+    "completed_at": null,
+    "error_message": "Exception: Failed to generate batch embeddings: Error code: 500 - hsreplay injected_error: embeddings status 500",
+    "retry_count": 0,
+    "next_retry_at": null,
+    "progress": null,
+    "result_metadata": {
+      "is_parent": true,
+      "document_id": "20260301_095500_a1b2c3",
+      "items_count": 1,
+      "total_tokens": 106,
+      "num_sub_batches": 1
+    },
+    "details": null,
+    "child_operations": [
+      {
+        "operation_id": "8e05a746-5b8f-4640-bc77-0efc154f5913",
+        "status": "failed",
+        "sub_batch_index": 1,
+        "items_count": 1,
+        "error_message": "Exception: Failed to generate batch embeddings: Error code: 500 - hsreplay injected_error: embeddings status 500"
+      }
+    ],
+    "task_payload": null
+  },
+  "normalized_body": {
+    "child_operations": [
+      {
+        "error_message": "Exception: Failed to generate batch embeddings: Error code: 500 - hsreplay injected_error: embeddings status 500",
+        "items_count": 1,
+        "operation_id": "OP3",
+        "status": "failed",
+        "sub_batch_index": 1
+      }
+    ],
+    "completed_at": null,
+    "created_at": "T0+600.000000",
+    "details": null,
+    "error_message": "Exception: Failed to generate batch embeddings: Error code: 500 - hsreplay injected_error: embeddings status 500",
+    "id": "OP5",
+    "mental_model_id": null,
+    "next_retry_at": null,
+    "operation_id": "OP5",
+    "operation_type": "batch_retain",
+    "progress": null,
+    "result_metadata": {
+      "document_id": "20260301_095500_a1b2c3",
+      "is_parent": true,
+      "items_count": 1,
+      "num_sub_batches": 1,
+      "total_tokens": 106
+    },
+    "retry_count": 0,
+    "status": "failed",
+    "task_payload": null,
+    "task_type": "batch_retain",
+    "updated_at": "T0+600.000000"
+  }
+}

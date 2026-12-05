@@ -1,0 +1,45 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s10-ru/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Позавчера Пётр Ильич Соколов отвёз дочь Ёлку на соревнования по фигурному катанию в Тверь. Ёлка заняла второе место и получила серебряную медаль.",
+        "timestamp": "2026-03-01T09:30:00+01:00",
+        "document_id": "ru-skating",
+        "context": "семейный чат"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s10-ru",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "a3800b92-d088-439a-ba2e-56f1ddd1bfa0",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Позавчера Пётр Ильич Соколов отвёз дочь Ёлку на соревнования по фигурному катанию в Тверь. Ёлка заняла второе место и получила серебряную медаль.",
+        "context": "семейный чат",
+        "document_id": "ru-skating",
+        "timestamp": "T0-1800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s10-ru",
+    "items_count": 1,
+    "operation_id": "OP3",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

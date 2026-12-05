@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21n-turkish/memories",
+  "request": {
+    "items": [
+      {
+        "content": "İlkay Işıklar moved from İzmir to the village in January and opened a tailoring shop next to the inn.",
+        "timestamp": "2026-02-20T10:00:00+01:00",
+        "document_id": "tr-1"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s21n-turkish",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "8d75d711-d3a7-47e0-bb6d-249b0d7619e3",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "İlkay Işıklar moved from İzmir to the village in January and opened a tailoring shop next to the inn.",
+        "document_id": "tr-1",
+        "timestamp": "T0-777600.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s21n-turkish",
+    "items_count": 1,
+    "operation_id": "OP3",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

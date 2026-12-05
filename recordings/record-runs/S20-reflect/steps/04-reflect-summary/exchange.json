@@ -1,0 +1,41 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s20-reflect/reflect",
+  "request": {
+    "query": "Summarise what is known about Fenna's bakery.",
+    "budget": "mid"
+  },
+  "status": 200,
+  "body": {
+    "text": "Fenna Okonkwo-Hart opened her bakery at the east gate in January 2026. Her rye loaf regularly sells out by 10 a.m. every Saturday. Her second oven failed on Thursday, February 26, 2026; as of February 28, she was baking only half her usual amount of rye until a replacement part arrives.",
+    "based_on": null,
+    "structured_output": null,
+    "structured_output_error": null,
+    "usage": {
+      "input_tokens": 18899,
+      "output_tokens": 252,
+      "total_tokens": 19151,
+      "cached_tokens": 16071,
+      "thoughts_tokens": 291
+    },
+    "trace": null
+  },
+  "normalized_request": {
+    "budget": "mid",
+    "query": "Summarise what is known about Fenna's bakery."
+  },
+  "normalized_body": {
+    "based_on": null,
+    "structured_output": null,
+    "structured_output_error": null,
+    "text": "Fenna Okonkwo-Hart opened her bakery at the east gate in January 2026. Her rye loaf regularly sells out by 10 a.m. every Saturday. Her second oven failed on Thursday, February 26, 2026; as of February 28, she was baking only half her usual amount of rye until a replacement part arrives.",
+    "trace": null,
+    "usage": {
+      "cached_tokens": 16071,
+      "input_tokens": 18899,
+      "output_tokens": 252,
+      "thoughts_tokens": 291,
+      "total_tokens": 19151
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21p-dates/memories",
+  "request": {
+    "items": [
+      {
+        "content": "The river Lisse freezes only when the frost lasts longer than a week.",
+        "timestamp": "unset",
+        "document_id": "dates-unset"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s21p-dates",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "7aeb4c83-e3e8-4342-80d2-1d029275dc43",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "The river Lisse freezes only when the frost lasts longer than a week.",
+        "document_id": "dates-unset",
+        "timestamp": "unset"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s21p-dates",
+    "items_count": 1,
+    "operation_id": "OP17",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

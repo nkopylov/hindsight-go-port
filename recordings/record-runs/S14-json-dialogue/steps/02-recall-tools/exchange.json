@@ -1,0 +1,1179 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s14-dialogue/memories/recall",
+  "request": {
+    "query": "Who lends the tools for the allotment?",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ],
+    "query_timestamp": "2026-03-01T10:00:00+01:00"
+  },
+  "status": 200,
+  "body": {
+    "results": [
+      {
+        "id": "0c4bdecd-f33f-4ece-9f14-b8ffd9cee5a7",
+        "text": "The assistant suggested allotment-log entries with plot numbers and work durations, and asking Hollis Ivers for tools.",
+        "type": "observation",
+        "entities": [
+          "Hollis Ivers",
+          "Wenna",
+          "allotment",
+          "assistant",
+          "market"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-02-28T19:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.0996803653602232,
+          "reranker": null,
+          "semantic": 0.5347367999525595,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "a890ea4d-bd41-427b-a16a-46c496cde735",
+        "text": "Wenna is managing a bird feeder as an allotment and garden task.",
+        "type": "observation",
+        "entities": [
+          "Wenna",
+          "allotment",
+          "apple tree",
+          "bird feeder",
+          "compost heap",
+          "greenhouse door",
+          "hedge",
+          "market",
+          "pond",
+          "shed roof",
+          "tomatoes"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-02-28T19:00:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9759663242009132,
+          "reranker": null,
+          "semantic": 0.4369488587426884,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "fbdb9236-fea9-490c-aaef-9cbef87dbe45",
+        "text": "Wenna reported that the tomatoes went wrong in September 2025. | When: September 2025 | Involving: Wenna (user)",
+        "type": "world",
+        "entities": [
+          "Wenna",
+          "tomatoes",
+          "user"
+        ],
+        "context": "",
+        "occurred_start": "2025-08-31T23:00:00.030000+00:00",
+        "occurred_end": "2025-09-29T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-28T19:00:00.030000+00:00",
+        "document_id": "allotment-chat",
+        "metadata": null,
+        "chunk_id": "s14-dialogue_allotment-chat_2",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9443102170745338,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "2fa1965d-66bd-4331-a074-17b09487131a",
+        "text": "Wenna reported that the bird feeder went wrong in November 2025. | When: November 2025 | Involving: Wenna (user)",
+        "type": "world",
+        "entities": [
+          "Wenna",
+          "bird feeder",
+          "user"
+        ],
+        "context": "",
+        "occurred_start": "2025-10-31T23:00:00.020000+00:00",
+        "occurred_end": "2025-11-29T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-28T19:00:00.020000+00:00",
+        "document_id": "allotment-chat",
+        "metadata": null,
+        "chunk_id": "s14-dialogue_allotment-chat_2",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8595276827538368,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "5594edba-9abe-4365-9c74-ebf59b1af47e",
+        "text": "The assistant repeatedly advised doing unrelated tasks before the market rather than addressing the items Wenna asked about, and suggested allotment-log entries with plot numbers, work durations, and asking Hollis Ivers for tools. | Involving: Assistant; Hollis Ivers | The recommendations did not correspond to Wenna’s questions.",
+        "type": "experience",
+        "entities": [
+          "Hollis Ivers",
+          "Wenna",
+          "allotment",
+          "assistant",
+          "market"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-02-28T19:00:00.010000+00:00",
+        "document_id": "allotment-chat",
+        "metadata": {},
+        "chunk_id": "s14-dialogue_allotment-chat_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.852252283154173,
+          "reranker": null,
+          "semantic": 0.42159982954003017,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "51f57fbc-acb7-4fab-a64f-9efc1720fcae",
+        "text": "Wenna reported allotment and garden tasks going wrong in various months of 2025, including January, March, May, July, September, and November.",
+        "type": "observation",
+        "entities": [
+          "Wenna",
+          "allotment",
+          "apple tree",
+          "bird feeder",
+          "compost heap",
+          "greenhouse door",
+          "hedge",
+          "market",
+          "pond",
+          "shed roof",
+          "tomatoes"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-02-28T19:00:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7285382420091324,
+          "reranker": null,
+          "semantic": 0.3897990800365132,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "e7a61c4a-3bc2-48b1-81c6-5890bcf7d6d9",
+        "text": "Wenna reported that the compost heap went wrong in July 2025. | When: July 2025 | Involving: Wenna (user)",
+        "type": "world",
+        "entities": [
+          "Wenna",
+          "compost heap",
+          "user"
+        ],
+        "context": "",
+        "occurred_start": "2025-06-30T23:00:00.040000+00:00",
+        "occurred_end": "2025-07-30T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-28T19:00:00.040000+00:00",
+        "document_id": "allotment-chat",
+        "metadata": null,
+        "chunk_id": "s14-dialogue_allotment-chat_2",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7065739157074454,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "4c6169b2-870f-45f5-9f3e-88f25d600e86",
+        "text": "Wenna is managing allotment and garden tasks, including a bird feeder, tomatoes, compost heap, apple tree, greenhouse door, hedge, pond, and shed roof; she asks whether to handle them before or after market and reports they went wrong in 2025 in various months (January, March, May, July, September, and November). | Involving: Wenna",
+        "type": "world",
+        "entities": [
+          "Wenna",
+          "allotment",
+          "apple tree",
+          "bird feeder",
+          "compost heap",
+          "greenhouse door",
+          "hedge",
+          "market",
+          "pond",
+          "shed roof",
+          "tomatoes"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-02-28T19:00:00+00:00",
+        "document_id": "allotment-chat",
+        "metadata": {},
+        "chunk_id": "s14-dialogue_allotment-chat_1",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6048242009132421,
+          "reranker": null,
+          "semantic": 0.38945351280723195,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "d3ee1d75-ecb5-4a9a-ae4a-9ba65a934267",
+        "text": "Wenna reported that the gate hinge went wrong in March 2025. | When: March 2025 | Involving: Wenna (user)",
+        "type": "world",
+        "entities": [
+          "Wenna",
+          "gate hinge",
+          "user"
+        ],
+        "context": "",
+        "occurred_start": "2025-02-28T23:00:00+00:00",
+        "occurred_end": "2025-03-30T23:00:00+00:00",
+        "mentioned_at": "2026-02-28T19:00:00+00:00",
+        "document_id": "allotment-chat",
+        "metadata": null,
+        "chunk_id": "s14-dialogue_allotment-chat_2",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.55775,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "d9a68282-1afb-45bf-9c80-e3a089d5cfda",
+        "text": "Wenna asked whether to handle tomatoes, the compost heap, apple tree, greenhouse door, hedge, pond, shed roof, gate hinge, and water butt before or after their respective market days.",
+        "type": "observation",
+        "entities": [
+          "Wenna",
+          "apple tree",
+          "compost heap",
+          "gate hinge",
+          "greenhouse door",
+          "hedge",
+          "market",
+          "pond",
+          "shed roof",
+          "tomatoes",
+          "user",
+          "water butt"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-02-28T19:00:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4811101598173516,
+          "reranker": null,
+          "semantic": 0.3583250395525558,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "7cf5a8b9-be26-40dc-9310-0cefc30c93f4",
+        "text": "Wenna reported that the water butt went wrong in January 2025. | When: January 2025 | Involving: Wenna (user)",
+        "type": "world",
+        "entities": [
+          "Wenna",
+          "user",
+          "water butt"
+        ],
+        "context": "",
+        "occurred_start": "2024-12-31T23:00:00.010000+00:00",
+        "occurred_end": "2025-01-30T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-28T19:00:00.010000+00:00",
+        "document_id": "allotment-chat",
+        "metadata": null,
+        "chunk_id": "s14-dialogue_allotment-chat_2",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.45425,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "daf8beee-0087-43d3-b3d2-0f319536cc81",
+        "text": "Wenna reported that the bird feeder went wrong in November 2025.",
+        "type": "observation",
+        "entities": [
+          "Wenna",
+          "bird feeder",
+          "user"
+        ],
+        "context": null,
+        "occurred_start": "2025-10-31T23:00:00.020000+00:00",
+        "occurred_end": "2025-11-29T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-28T19:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.39421946351867704,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "6953b6fb-b410-4a6b-b075-5894850e2612",
+        "text": "Wenna asked whether to handle tomatoes (last went wrong in January), the compost heap (November), apple tree (September), greenhouse door (July), hedge (May), pond (March), shed roof (January), gate hinge (November), and water butt (September) before or after their respective market days. | Involving: Wenna (user)",
+        "type": "world",
+        "entities": [
+          "Wenna",
+          "apple tree",
+          "compost heap",
+          "gate hinge",
+          "greenhouse door",
+          "hedge",
+          "market",
+          "pond",
+          "shed roof",
+          "tomatoes",
+          "user",
+          "water butt"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-02-28T19:00:00+00:00",
+        "document_id": "allotment-chat",
+        "metadata": {},
+        "chunk_id": "s14-dialogue_allotment-chat_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.35739611872146115,
+          "reranker": null,
+          "semantic": 0.32243200663530014,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "feb59a1a-ced4-44b8-a73e-887dfc646ff0",
+        "text": "Wenna reported that the compost heap went wrong in July 2025.",
+        "type": "observation",
+        "entities": [
+          "Wenna",
+          "compost heap",
+          "user"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-30T23:00:00.040000+00:00",
+        "occurred_end": "2025-07-30T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-28T19:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.264197203264523,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "1275ddba-67d8-43d5-b652-b940f469b22f",
+        "text": "Wenna reported that the gate hinge went wrong in March 2025.",
+        "type": "observation",
+        "entities": [
+          "Wenna",
+          "gate hinge",
+          "user"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-28T23:00:00+00:00",
+        "occurred_end": "2025-03-30T23:00:00+00:00",
+        "mentioned_at": "2026-02-28T19:00:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.1955,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "25037a57-50b7-44ba-930a-e5e2913dd387",
+        "text": "Wenna reported that the tomatoes went wrong in September 2025.",
+        "type": "observation",
+        "entities": [
+          "Wenna",
+          "tomatoes",
+          "user"
+        ],
+        "context": null,
+        "occurred_start": "2025-08-31T23:00:00.030000+00:00",
+        "occurred_end": "2025-09-29T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-28T19:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.15634275117128044,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "3938e111-9cd8-4f2c-9fc7-0620d5d9abfd",
+        "text": "Wenna reported that the water butt went wrong in January 2025.",
+        "type": "observation",
+        "entities": [
+          "Wenna",
+          "user",
+          "water butt"
+        ],
+        "context": null,
+        "occurred_start": "2024-12-31T23:00:00.010000+00:00",
+        "occurred_end": "2025-01-30T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-28T19:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.09199999999999997,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      }
+    ],
+    "trace": null,
+    "entities": {
+      "Hollis Ivers": {
+        "entity_id": "d1108b40-b9e1-44c1-a008-cf2a21e88301",
+        "canonical_name": "Hollis Ivers",
+        "observations": []
+      },
+      "Wenna": {
+        "entity_id": "145b543f-bcab-42e3-9f4f-49146ba72bd4",
+        "canonical_name": "Wenna",
+        "observations": []
+      },
+      "allotment": {
+        "entity_id": "1977285f-81d4-41f2-8946-aef24c6bab83",
+        "canonical_name": "allotment",
+        "observations": []
+      },
+      "assistant": {
+        "entity_id": "70c91de4-ca25-48e2-9569-f831f8e098b7",
+        "canonical_name": "assistant",
+        "observations": []
+      },
+      "market": {
+        "entity_id": "8c1742fc-bffc-44e6-88cd-23d86885e9b8",
+        "canonical_name": "market",
+        "observations": []
+      },
+      "apple tree": {
+        "entity_id": "8ef9b9fc-13fe-40c0-8e8e-cebd4c797051",
+        "canonical_name": "apple tree",
+        "observations": []
+      },
+      "bird feeder": {
+        "entity_id": "464a9d4f-3cb4-4eb9-a1b5-478cd83e22f4",
+        "canonical_name": "bird feeder",
+        "observations": []
+      },
+      "compost heap": {
+        "entity_id": "b1e67ac4-59f4-4f1a-9611-517d150ba156",
+        "canonical_name": "compost heap",
+        "observations": []
+      },
+      "greenhouse door": {
+        "entity_id": "6fab4f02-d740-4b63-83c4-7b0dc418f2d6",
+        "canonical_name": "greenhouse door",
+        "observations": []
+      },
+      "hedge": {
+        "entity_id": "80dc505c-2046-497a-8554-e0446f6fc043",
+        "canonical_name": "hedge",
+        "observations": []
+      },
+      "pond": {
+        "entity_id": "c8f7f637-d110-4d40-a68f-b97af5107359",
+        "canonical_name": "pond",
+        "observations": []
+      },
+      "shed roof": {
+        "entity_id": "ff65e969-1b6a-4be3-aadf-693a2cf1d87a",
+        "canonical_name": "shed roof",
+        "observations": []
+      },
+      "tomatoes": {
+        "entity_id": "4b047f37-95b7-46d9-bd8e-2c48050b7731",
+        "canonical_name": "tomatoes",
+        "observations": []
+      },
+      "user": {
+        "entity_id": "0336fef6-3ff0-4e06-8312-4d6826c5e16d",
+        "canonical_name": "user",
+        "observations": []
+      },
+      "gate hinge": {
+        "entity_id": "f7b9895e-92de-47b4-8059-967891e9fd48",
+        "canonical_name": "gate hinge",
+        "observations": []
+      },
+      "water butt": {
+        "entity_id": "e7b23e25-bcd3-49a1-900a-7813145c6858",
+        "canonical_name": "water butt",
+        "observations": []
+      }
+    },
+    "chunks": null,
+    "source_facts": null,
+    "source_facts_truncated": null
+  },
+  "normalized_request": {
+    "query": "Who lends the tools for the allotment?",
+    "query_timestamp": "T0+0.000000",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ]
+  },
+  "normalized_body": {
+    "chunks": null,
+    "entities": {
+      "Hollis Ivers": {
+        "canonical_name": "Hollis Ivers",
+        "entity_id": "E1",
+        "observations": []
+      },
+      "Wenna": {
+        "canonical_name": "Wenna",
+        "entity_id": "E2",
+        "observations": []
+      },
+      "allotment": {
+        "canonical_name": "allotment",
+        "entity_id": "E3",
+        "observations": []
+      },
+      "apple tree": {
+        "canonical_name": "apple tree",
+        "entity_id": "E4",
+        "observations": []
+      },
+      "assistant": {
+        "canonical_name": "assistant",
+        "entity_id": "E5",
+        "observations": []
+      },
+      "bird feeder": {
+        "canonical_name": "bird feeder",
+        "entity_id": "E6",
+        "observations": []
+      },
+      "compost heap": {
+        "canonical_name": "compost heap",
+        "entity_id": "E7",
+        "observations": []
+      },
+      "gate hinge": {
+        "canonical_name": "gate hinge",
+        "entity_id": "E8",
+        "observations": []
+      },
+      "greenhouse door": {
+        "canonical_name": "greenhouse door",
+        "entity_id": "E9",
+        "observations": []
+      },
+      "hedge": {
+        "canonical_name": "hedge",
+        "entity_id": "E10",
+        "observations": []
+      },
+      "market": {
+        "canonical_name": "market",
+        "entity_id": "E11",
+        "observations": []
+      },
+      "pond": {
+        "canonical_name": "pond",
+        "entity_id": "E12",
+        "observations": []
+      },
+      "shed roof": {
+        "canonical_name": "shed roof",
+        "entity_id": "E13",
+        "observations": []
+      },
+      "tomatoes": {
+        "canonical_name": "tomatoes",
+        "entity_id": "E14",
+        "observations": []
+      },
+      "user": {
+        "canonical_name": "user",
+        "entity_id": "E15",
+        "observations": []
+      },
+      "water butt": {
+        "canonical_name": "water butt",
+        "entity_id": "E16",
+        "observations": []
+      }
+    },
+    "results": [
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Hollis Ivers",
+          "Wenna",
+          "allotment",
+          "assistant",
+          "market"
+        ],
+        "id": "OBS12",
+        "mentioned_at": "T0-50399.990000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 1.0996803653602232,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.5347367999525595
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The assistant suggested allotment-log entries with plot numbers and work durations, and asking Hollis Ivers for tools.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Wenna",
+          "allotment",
+          "apple tree",
+          "bird feeder",
+          "compost heap",
+          "greenhouse door",
+          "hedge",
+          "market",
+          "pond",
+          "shed roof",
+          "tomatoes"
+        ],
+        "id": "OBS8",
+        "mentioned_at": "T0-50400.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.9759663242009132,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4369488587426884
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Wenna is managing a bird feeder as an allotment and garden task.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s14-dialogue_allotment-chat_2",
+        "context": "",
+        "document_id": "allotment-chat",
+        "entities": [
+          "Wenna",
+          "tomatoes",
+          "user"
+        ],
+        "id": "MU5",
+        "mentioned_at": "T0-50399.970000",
+        "metadata": null,
+        "occurred_end": "T0-13168799.970000",
+        "occurred_start": "T0-15674399.970000",
+        "scores": {
+          "final": 0.9443102170745338,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Wenna reported that the tomatoes went wrong in September 2025. | When: September 2025 | Involving: Wenna (user)",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s14-dialogue_allotment-chat_2",
+        "context": "",
+        "document_id": "allotment-chat",
+        "entities": [
+          "Wenna",
+          "bird feeder",
+          "user"
+        ],
+        "id": "MU8",
+        "mentioned_at": "T0-50399.980000",
+        "metadata": null,
+        "occurred_end": "T0-7898399.980000",
+        "occurred_start": "T0-10403999.980000",
+        "scores": {
+          "final": 0.8595276827538368,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Wenna reported that the bird feeder went wrong in November 2025. | When: November 2025 | Involving: Wenna (user)",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s14-dialogue_allotment-chat_0",
+        "context": "",
+        "document_id": "allotment-chat",
+        "entities": [
+          "Hollis Ivers",
+          "Wenna",
+          "allotment",
+          "assistant",
+          "market"
+        ],
+        "id": "MU2",
+        "mentioned_at": "T0-50399.990000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.852252283154173,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.42159982954003017
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The assistant repeatedly advised doing unrelated tasks before the market rather than addressing the items Wenna asked about, and suggested allotment-log entries with plot numbers, work durations, and asking Hollis Ivers for tools. | Involving: Assistant; Hollis Ivers | The recommendations did not correspond to Wenna’s questions.",
+        "type": "experience"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Wenna",
+          "allotment",
+          "apple tree",
+          "bird feeder",
+          "compost heap",
+          "greenhouse door",
+          "hedge",
+          "market",
+          "pond",
+          "shed roof",
+          "tomatoes"
+        ],
+        "id": "OBS16",
+        "mentioned_at": "T0-50400.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.7285382420091324,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3897990800365132
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Wenna reported allotment and garden tasks going wrong in various months of 2025, including January, March, May, July, September, and November.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s14-dialogue_allotment-chat_2",
+        "context": "",
+        "document_id": "allotment-chat",
+        "entities": [
+          "Wenna",
+          "compost heap",
+          "user"
+        ],
+        "id": "MU6",
+        "mentioned_at": "T0-50399.960000",
+        "metadata": null,
+        "occurred_end": "T0-18439199.960000",
+        "occurred_start": "T0-21031199.960000",
+        "scores": {
+          "final": 0.7065739157074454,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Wenna reported that the compost heap went wrong in July 2025. | When: July 2025 | Involving: Wenna (user)",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s14-dialogue_allotment-chat_1",
+        "context": "",
+        "document_id": "allotment-chat",
+        "entities": [
+          "Wenna",
+          "allotment",
+          "apple tree",
+          "bird feeder",
+          "compost heap",
+          "greenhouse door",
+          "hedge",
+          "market",
+          "pond",
+          "shed roof",
+          "tomatoes"
+        ],
+        "id": "MU3",
+        "mentioned_at": "T0-50400.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.6048242009132421,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.38945351280723195
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Wenna is managing allotment and garden tasks, including a bird feeder, tomatoes, compost heap, apple tree, greenhouse door, hedge, pond, and shed roof; she asks whether to handle them before or after market and reports they went wrong in 2025 in various months (January, March, May, July, September, and November). | Involving: Wenna",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s14-dialogue_allotment-chat_2",
+        "context": "",
+        "document_id": "allotment-chat",
+        "entities": [
+          "Wenna",
+          "gate hinge",
+          "user"
+        ],
+        "id": "MU4",
+        "mentioned_at": "T0-50400.000000",
+        "metadata": null,
+        "occurred_end": "T0-28980000.000000",
+        "occurred_start": "T0-31572000.000000",
+        "scores": {
+          "final": 0.55775,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Wenna reported that the gate hinge went wrong in March 2025. | When: March 2025 | Involving: Wenna (user)",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Wenna",
+          "apple tree",
+          "compost heap",
+          "gate hinge",
+          "greenhouse door",
+          "hedge",
+          "market",
+          "pond",
+          "shed roof",
+          "tomatoes",
+          "user",
+          "water butt"
+        ],
+        "id": "OBS6",
+        "mentioned_at": "T0-50400.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.4811101598173516,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3583250395525558
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Wenna asked whether to handle tomatoes, the compost heap, apple tree, greenhouse door, hedge, pond, shed roof, gate hinge, and water butt before or after their respective market days.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s14-dialogue_allotment-chat_2",
+        "context": "",
+        "document_id": "allotment-chat",
+        "entities": [
+          "Wenna",
+          "user",
+          "water butt"
+        ],
+        "id": "MU7",
+        "mentioned_at": "T0-50399.990000",
+        "metadata": null,
+        "occurred_end": "T0-34077599.990000",
+        "occurred_start": "T0-36669599.990000",
+        "scores": {
+          "final": 0.45425,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Wenna reported that the water butt went wrong in January 2025. | When: January 2025 | Involving: Wenna (user)",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Wenna",
+          "bird feeder",
+          "user"
+        ],
+        "id": "OBS2",
+        "mentioned_at": "T0-50399.980000",
+        "metadata": null,
+        "occurred_end": "T0-7898399.980000",
+        "occurred_start": "T0-10403999.980000",
+        "scores": {
+          "final": 0.39421946351867704,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Wenna reported that the bird feeder went wrong in November 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s14-dialogue_allotment-chat_0",
+        "context": "",
+        "document_id": "allotment-chat",
+        "entities": [
+          "Wenna",
+          "apple tree",
+          "compost heap",
+          "gate hinge",
+          "greenhouse door",
+          "hedge",
+          "market",
+          "pond",
+          "shed roof",
+          "tomatoes",
+          "user",
+          "water butt"
+        ],
+        "id": "MU1",
+        "mentioned_at": "T0-50400.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.35739611872146115,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.32243200663530014
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Wenna asked whether to handle tomatoes (last went wrong in January), the compost heap (November), apple tree (September), greenhouse door (July), hedge (May), pond (March), shed roof (January), gate hinge (November), and water butt (September) before or after their respective market days. | Involving: Wenna (user)",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Wenna",
+          "compost heap",
+          "user"
+        ],
+        "id": "OBS3",
+        "mentioned_at": "T0-50399.960000",
+        "metadata": null,
+        "occurred_end": "T0-18439199.960000",
+        "occurred_start": "T0-21031199.960000",
+        "scores": {
+          "final": 0.264197203264523,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Wenna reported that the compost heap went wrong in July 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Wenna",
+          "gate hinge",
+          "user"
+        ],
+        "id": "OBS1",
+        "mentioned_at": "T0-50400.000000",
+        "metadata": null,
+        "occurred_end": "T0-28980000.000000",
+        "occurred_start": "T0-31572000.000000",
+        "scores": {
+          "final": 0.1955,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Wenna reported that the gate hinge went wrong in March 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Wenna",
+          "tomatoes",
+          "user"
+        ],
+        "id": "OBS17",
+        "mentioned_at": "T0-50399.970000",
+        "metadata": null,
+        "occurred_end": "T0-13168799.970000",
+        "occurred_start": "T0-15674399.970000",
+        "scores": {
+          "final": 0.15634275117128044,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Wenna reported that the tomatoes went wrong in September 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Wenna",
+          "user",
+          "water butt"
+        ],
+        "id": "OBS11",
+        "mentioned_at": "T0-50399.990000",
+        "metadata": null,
+        "occurred_end": "T0-34077599.990000",
+        "occurred_start": "T0-36669599.990000",
+        "scores": {
+          "final": 0.09199999999999997,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Wenna reported that the water butt went wrong in January 2025.",
+        "type": "observation"
+      }
+    ],
+    "source_facts": null,
+    "source_facts_truncated": null,
+    "trace": null
+  }
+}

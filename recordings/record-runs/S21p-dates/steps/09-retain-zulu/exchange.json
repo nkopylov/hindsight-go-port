@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21p-dates/memories",
+  "request": {
+    "items": [
+      {
+        "content": "The night bus timetable changed: the last bus now leaves the station at 00:40.",
+        "timestamp": "2026-02-28T23:10:00Z",
+        "document_id": "dates-zulu"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s21p-dates",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "e5657520-be25-4963-b896-b8162e10f907",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "The night bus timetable changed: the last bus now leaves the station at 00:40.",
+        "document_id": "dates-zulu",
+        "timestamp": "T0-35400.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s21p-dates",
+    "items_count": 1,
+    "operation_id": "OP14",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

@@ -114,6 +114,8 @@ func TestMissIs403AndNotRetried(t *testing.T) {
 	h := newHarness(t, Store{Root: t.TempDir(), Corpus: "synthetic"}, ModeReplay, nil)
 	h.ctl("/_ctl/session", map[string]string{"scenario": "S01"})
 	attempts, status := providerCall(t, h.srv.URL+"/v1/chat/completions", chatBody("never recorded", ""), 3)
+	// the proxy logs the miss after the 403 is on the wire
+	waitFor(t, func() bool { return h.p.Idle().InFlight == 0 && len(h.p.Log()) >= 1 })
 	if attempts != 1 || status != http.StatusForbidden || len(h.p.Log()) != 1 || len(h.p.Misses()) != 1 {
 		t.Fatalf("attempts %d status %d log %d", attempts, status, len(h.p.Log()))
 	}

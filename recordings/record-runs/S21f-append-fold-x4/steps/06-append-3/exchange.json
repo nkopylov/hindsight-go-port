@@ -1,0 +1,45 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21f-fold4/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Choir log 3: rehearsals move from the schoolhouse to the chapel of Saint Odo in March.",
+        "timestamp": "2026-03-01T09:30:00+01:00",
+        "document_id": "choir-log",
+        "update_mode": "append"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s21f-fold4",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "6854b579-5869-47da-ad5b-e7b772b4948d",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Choir log 3: rehearsals move from the schoolhouse to the chapel of Saint Odo in March.",
+        "document_id": "choir-log",
+        "timestamp": "T0-1800.000000",
+        "update_mode": "append"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s21f-fold4",
+    "items_count": 1,
+    "operation_id": "OP7",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

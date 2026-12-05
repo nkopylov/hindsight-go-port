@@ -1,0 +1,195 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21c-batch/memories/recall",
+  "request": {
+    "query": "Who sells candles at the lantern market?",
+    "types": [
+      "world",
+      "experience"
+    ],
+    "query_timestamp": "2026-03-01T10:00:00+01:00"
+  },
+  "status": 200,
+  "body": {
+    "results": [
+      {
+        "id": "69974a11-7027-4d46-a529-ae02080800ca",
+        "text": "The lantern market opens at dusk on Fridays and closes when the last candle seller leaves. | When: Every Friday",
+        "type": "world",
+        "entities": [
+          "candle seller",
+          "lantern market"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-02-27T18:00:00+00:00",
+        "document_id": "0f13e9ff-41bd-4cc8-89f1-6ad65e791c72",
+        "metadata": {},
+        "chunk_id": "s21c-batch_0f13e9ff-41bd-4cc8-89f1-6ad65e791c72_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.0991095890410958,
+          "reranker": null,
+          "semantic": 0.6678763774503997,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "d97910e3-81c9-4b48-8bec-9d328575a033",
+        "text": "Pim Quell продаёт свечи из пчелиного воска на lantern market и принимает заказы на церковные свечи. | Where: lantern market | Involving: Pim Quell",
+        "type": "world",
+        "entities": [
+          "Pim Quell",
+          "lantern market",
+          "свечи из пчелиного воска",
+          "церковные свечи"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-02-27T18:30:00+00:00",
+        "document_id": "0f13e9ff-41bd-4cc8-89f1-6ad65e791c72",
+        "metadata": {},
+        "chunk_id": "s21c-batch_0f13e9ff-41bd-4cc8-89f1-6ad65e791c72_1",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.10991210045662099,
+          "reranker": null,
+          "semantic": 0.5528582371182532,
+          "keyword": null
+        },
+        "attachments": null
+      }
+    ],
+    "trace": null,
+    "entities": {
+      "candle seller": {
+        "entity_id": "4f238661-3f9f-4699-bfa5-1eb9e00c186a",
+        "canonical_name": "candle seller",
+        "observations": []
+      },
+      "lantern market": {
+        "entity_id": "e39a3425-9150-4ad6-bf41-c7b7a7e6cd61",
+        "canonical_name": "lantern market",
+        "observations": []
+      },
+      "Pim Quell": {
+        "entity_id": "ee3d95fe-9b00-430d-9506-1111cec22871",
+        "canonical_name": "Pim Quell",
+        "observations": []
+      },
+      "свечи из пчелиного воска": {
+        "entity_id": "4dffa651-71a8-4f55-8937-59fc3978dce1",
+        "canonical_name": "свечи из пчелиного воска",
+        "observations": []
+      },
+      "церковные свечи": {
+        "entity_id": "580e764c-2c1e-4634-ad57-b4cec6c043b2",
+        "canonical_name": "церковные свечи",
+        "observations": []
+      }
+    },
+    "chunks": null,
+    "source_facts": null,
+    "source_facts_truncated": null
+  },
+  "normalized_request": {
+    "query": "Who sells candles at the lantern market?",
+    "query_timestamp": "T0+0.000000",
+    "types": [
+      "world",
+      "experience"
+    ]
+  },
+  "normalized_body": {
+    "chunks": null,
+    "entities": {
+      "Pim Quell": {
+        "canonical_name": "Pim Quell",
+        "entity_id": "E1",
+        "observations": []
+      },
+      "candle seller": {
+        "canonical_name": "candle seller",
+        "entity_id": "E2",
+        "observations": []
+      },
+      "lantern market": {
+        "canonical_name": "lantern market",
+        "entity_id": "E5",
+        "observations": []
+      },
+      "свечи из пчелиного воска": {
+        "canonical_name": "свечи из пчелиного воска",
+        "entity_id": "E7",
+        "observations": []
+      },
+      "церковные свечи": {
+        "canonical_name": "церковные свечи",
+        "entity_id": "E8",
+        "observations": []
+      }
+    },
+    "results": [
+      {
+        "attachments": null,
+        "chunk_id": "s21c-batch_DOC1_0",
+        "context": "",
+        "document_id": "DOC1",
+        "entities": [
+          "candle seller",
+          "lantern market"
+        ],
+        "id": "MU1",
+        "mentioned_at": "T0-140400.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 1.0991095890410958,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.6678763774503997
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The lantern market opens at dusk on Fridays and closes when the last candle seller leaves. | When: Every Friday",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21c-batch_DOC1_1",
+        "context": "",
+        "document_id": "DOC1",
+        "entities": [
+          "Pim Quell",
+          "lantern market",
+          "свечи из пчелиного воска",
+          "церковные свечи"
+        ],
+        "id": "MU2",
+        "mentioned_at": "T0-138600.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.10991210045662099,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.5528582371182532
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Pim Quell продаёт свечи из пчелиного воска на lantern market и принимает заказы на церковные свечи. | Where: lantern market | Involving: Pim Quell",
+        "type": "world"
+      }
+    ],
+    "source_facts": null,
+    "source_facts_truncated": null,
+    "trace": null
+  }
+}

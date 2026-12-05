@@ -1,0 +1,108 @@
+{
+  "scenario": "S10-ru",
+  "corpus": "synthetic",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain-skating",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s10-ru/memories",
+      "status": 200
+    },
+    {
+      "name": "02-retain-spanish",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s10-ru/memories",
+      "status": 200
+    },
+    {
+      "name": "03-retain-washer",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s10-ru/memories",
+      "status": 200
+    },
+    {
+      "name": "04-retain-dacha",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s10-ru/memories",
+      "status": 200
+    },
+    {
+      "name": "05-retain-doctor",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s10-ru/memories",
+      "status": 200
+    },
+    {
+      "name": "06-recall-medal",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s10-ru/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "07-recall-washer",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s10-ru/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "08-recall-last-week",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s10-ru/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "09-dump",
+      "kind": "dump",
+      "dump": "steps/09-dump/dump"
+    },
+    {
+      "name": "10-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 11,
+      "embeddings": 33
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 10,
+          "completion_tokens": 5,
+          "total_tokens": 15,
+          "cost": 0.0000035
+        },
+        "upstream": {
+          "prompt_tokens": 40980,
+          "completion_tokens": 4149,
+          "total_tokens": 45129,
+          "reasoning_tokens": 1917,
+          "cost": 0.003830315
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1,
+          "cost": 2e-8
+        },
+        "upstream": {
+          "prompt_tokens": 2541,
+          "total_tokens": 2541,
+          "cost": 0.00005082
+        }
+      }
+    }
+  }
+}

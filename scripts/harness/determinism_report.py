@@ -178,7 +178,7 @@ def analyse(repeat_dir: Path, recordings: Path, heads, patched: bool) -> dict:
                 s["miss_groups"][(m["step"], m["endpoint"], prompt, m["type"], cause)] += 1
             if first:
                 s["first_miss_by_run"][run.name] = first
-            rec_dirs = list(recordings.glob(f"*/{rf['scenario']}"))
+            rec_dirs = [p for p in recordings.glob(f"*/{rf['scenario']}") if p.parent.name != "record-runs"]
             if rec_dirs:
                 if "rec_order" not in s:
                     s["rec_order"] = retain_order(rec_dirs[0] / "session.jsonl", rec_dirs[0], heads, cache)

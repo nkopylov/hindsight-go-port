@@ -1,0 +1,5 @@
+{"bank_id":"s21q-meta","cached_tokens":2846,"input_tokens":2955,"model":"openai/gpt-6-luna","operation":"retain","output_tokens":115,"provider":"openrouter","scope":"retain_extract_facts","status":"success","thoughts_tokens":37}
+{"bank_id":"s21q-meta","cached_tokens":4470,"input_tokens":4647,"model":"openai/gpt-6-luna","operation":"consolidation","output_tokens":77,"provider":"openrouter","scope":"consolidation","status":"success","thoughts_tokens":108}
+{"bank_id":"s21q-meta","cached_tokens":null,"input_tokens":28,"model":"openai/text-embedding-3-small","operation":"consolidation","output_tokens":null,"provider":"openai","scope":"embedding_document","status":"success","thoughts_tokens":null}
+{"bank_id":"s21q-meta","cached_tokens":null,"input_tokens":40,"model":"openai/text-embedding-3-small","operation":"consolidation","output_tokens":null,"provider":"openai","scope":"embedding_query","status":"success","thoughts_tokens":null}
+{"bank_id":"s21q-meta","cached_tokens":null,"input_tokens":58,"model":"openai/text-embedding-3-small","operation":"retain","output_tokens":null,"provider":"openai","scope":"embedding_document","status":"success","thoughts_tokens":null}

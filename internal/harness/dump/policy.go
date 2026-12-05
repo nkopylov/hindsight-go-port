@@ -42,7 +42,9 @@ type Reasoned struct {
 	Key       string   `yaml:"key,omitempty"`
 	Columns   []string `yaml:"columns,omitempty"`
 	// Total (unordered_json_lists): sibling key with the full count; a shorter list is a capped sample.
-	Total  string `yaml:"total,omitempty"`
+	Total string `yaml:"total,omitempty"`
+	// Value (exclude_rows): rows whose Column equals it (as text) are left out of the dump.
+	Value  string `yaml:"value,omitempty"`
 	Reason string `yaml:"reason"`
 }
 
@@ -56,6 +58,11 @@ type Table struct {
 	Transforms []Reasoned `yaml:"transforms,omitempty"`
 	// UnorderedPairs are two columns holding one unordered pair; the dump writes the pair in label order.
 	UnorderedPairs []Reasoned `yaml:"unordered_pairs,omitempty"`
+	// UnorderedArrays are array columns whose element order carries no meaning; the dump sorts them,
+	// and ids gone from the dump ("U?<n>", numbered in that order) become "U?".
+	UnorderedArrays []Reasoned `yaml:"unordered_arrays,omitempty"`
+	// ExcludeRows leaves out rows whose column equals the entry's value.
+	ExcludeRows []Reasoned `yaml:"exclude_rows,omitempty"`
 }
 
 // Orders of response lists (14 §8.4).
@@ -176,7 +183,7 @@ func (c *Config) Validate() error {
 		for _, group := range []struct {
 			what string
 			list []Reasoned
-		}{{"volatile", t.Volatile}, {"float_tol", t.FloatTol}, {"transforms", t.Transforms}} {
+		}{{"volatile", t.Volatile}, {"float_tol", t.FloatTol}, {"transforms", t.Transforms}, {"unordered_arrays", t.UnorderedArrays}, {"exclude_rows", t.ExcludeRows}} {
 			for _, e := range group.list {
 				if e.Column == "" {
 					bad("%s.%s: entry without column", name, group.what)
@@ -184,6 +191,11 @@ func (c *Config) Validate() error {
 				if blank(e.Reason) {
 					bad("%s.%s %s: empty reason", name, group.what, e.Column)
 				}
+			}
+		}
+		for _, e := range t.ExcludeRows {
+			if e.Value == "" {
+				bad("%s.exclude_rows %s: value required", name, e.Column)
 			}
 		}
 		for _, e := range t.UnorderedPairs {
@@ -201,6 +213,20 @@ func (c *Config) Validate() error {
 }
 
 func blank(s string) bool { return strings.TrimSpace(s) == "" }
+
+func (t *Table) unorderedArray(col string) bool {
+	return slices.ContainsFunc(t.UnorderedArrays, func(e Reasoned) bool { return e.Column == col })
+}
+
+// sortArray sorts a rendered array column in place; gone ids lose their first-seen number.
+func sortArray(list []any) {
+	for i, x := range list {
+		if s, ok := x.(string); ok && strings.HasPrefix(s, "U?") {
+			list[i] = "U?"
+		}
+	}
+	slices.SortStableFunc(list, func(a, b any) int { return strings.Compare(fmt.Sprint(a), fmt.Sprint(b)) })
+}
 
 // CheckComplete compares the tables present in the schema with the configured ones.
 func (c *Config) CheckComplete(present []string) error {

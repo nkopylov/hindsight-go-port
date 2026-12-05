@@ -1,0 +1,45 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21e-json-append/memories",
+  "request": {
+    "items": [
+      {
+        "content": "[{\"role\": \"user\", \"content\": \"User: Und die Laube braucht vor Ostern einen neuen Anstrich, Farbe »Salbeigrün«.\"}, {\"role\": \"assistant\", \"content\": \"Assistant: Notiert: Anstrich in Salbeigrün vor Ostern.\"}]",
+        "timestamp": "2026-03-01T09:50:00+01:00",
+        "document_id": "json-session",
+        "update_mode": "append"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s21e-json-append",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "c471ef7b-d66c-405f-8726-bf839b75f3fb",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "[{\"role\": \"user\", \"content\": \"User: Und die Laube braucht vor Ostern einen neuen Anstrich, Farbe »Salbeigrün«.\"}, {\"role\": \"assistant\", \"content\": \"Assistant: Notiert: Anstrich in Salbeigrün vor Ostern.\"}]",
+        "document_id": "json-session",
+        "timestamp": "T0-600.000000",
+        "update_mode": "append"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s21e-json-append",
+    "items_count": 1,
+    "operation_id": "OP7",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

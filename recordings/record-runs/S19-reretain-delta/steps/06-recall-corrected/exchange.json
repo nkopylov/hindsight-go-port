@@ -1,0 +1,5995 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s19-delta/memories/recall",
+  "request": {
+    "query": "What does the corrected entry say?",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ],
+    "query_timestamp": "2026-03-01T12:00:00+01:00"
+  },
+  "status": 200,
+  "body": {
+    "results": [
+      {
+        "id": "f41a8721-45b6-4344-bcd9-e052d57c54f2",
+        "text": "Corrected entry 56 records Rosalind Carrow and Anselm Delacorte repairing a warped cider press.",
+        "type": "observation",
+        "entities": [
+          "Anselm Delacorte",
+          "Dorian Pellingham",
+          "Rauchfurt chronicle",
+          "Rosalind Carrow",
+          "cider press",
+          "harvest fund",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "context": null,
+        "occurred_start": "2025-10-15T23:00:00.030000+00:00",
+        "occurred_end": "2025-10-15T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.0252054796423136,
+          "reranker": null,
+          "semantic": 0.5016417824495053,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "9cf569a7-4bc2-4f49-928d-19930145a0ec",
+        "text": "In the corrected entry 56, Rosalind Carrow and Anselm Delacorte repaired a warped cider press that had been out of use since the September storm; the five-hour job cost 44 silver marks from the harvest fund. Anselm told Dorian Pellingham it was done and promised to inspect it again after 3 days. | When: October 16, 2025 | Where: Stone bridge over the Lisse; watch tower | Involving: Rosalind Carrow, Anselm Delacorte, Dorian Pellingham",
+        "type": "world",
+        "entities": [
+          "Anselm Delacorte",
+          "Dorian Pellingham",
+          "Rauchfurt chronicle",
+          "Rosalind Carrow",
+          "cider press",
+          "harvest fund",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "context": "",
+        "occurred_start": "2025-10-15T23:00:00.030000+00:00",
+        "occurred_end": "2025-10-15T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.030000+00:00",
+        "document_id": "rauchfurt-chronicle",
+        "metadata": {},
+        "chunk_id": "s19-delta_rauchfurt-chronicle_2",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.0047013700494674,
+          "reranker": null,
+          "semantic": 0.37065866289101135,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "31f320ed-f0bf-476a-a581-5aad1cae1125",
+        "text": "Pim Vey and Greta Merriweather repaired a warped cider press that had been out of use since the December storm; the two-hour job cost 89 silver marks from the chapel fund. Greta told Fenna Hale it was done and promised to inspect it again after 3 days. | When: July 27, 2025 | Where: Stone bridge over the Lisse; watch tower | Involving: Pim Vey, Greta Merriweather, Fenna Hale",
+        "type": "world",
+        "entities": [
+          "Fenna Hale",
+          "Greta Merriweather",
+          "Pim Vey",
+          "Rauchfurt chronicle",
+          "chapel fund",
+          "cider press",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "context": "",
+        "occurred_start": "2025-07-26T23:00:00.020000+00:00",
+        "occurred_end": "2025-07-26T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.020000+00:00",
+        "document_id": "rauchfurt-chronicle",
+        "metadata": null,
+        "chunk_id": "s19-delta_rauchfurt-chronicle_2",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9710136987557078,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "9be9bc11-3d1e-4946-bcee-cac8e49ad4ee",
+        "text": "Anselm Delacorte told Dorian Pellingham the repair was done.",
+        "type": "observation",
+        "entities": [
+          "Anselm Delacorte",
+          "Dorian Pellingham",
+          "Rauchfurt chronicle",
+          "Rosalind Carrow",
+          "cider press",
+          "harvest fund",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "context": null,
+        "occurred_start": "2025-10-15T23:00:00.030000+00:00",
+        "occurred_end": "2025-10-15T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9636931508637747,
+          "reranker": null,
+          "semantic": 0.31747306717858503,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "4525415f-a9f0-47a0-9421-2b76a202840e",
+        "text": "The repair was paid for from the harvest fund.",
+        "type": "observation",
+        "entities": [
+          "Anselm Delacorte",
+          "Dorian Pellingham",
+          "Rauchfurt chronicle",
+          "Rosalind Carrow",
+          "cider press",
+          "harvest fund",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "context": null,
+        "occurred_start": "2025-10-15T23:00:00.030000+00:00",
+        "occurred_end": "2025-10-15T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9431890412709285,
+          "reranker": null,
+          "semantic": 0.31707774899560215,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "7554564f-91de-4f02-8b62-136aa9e9e4ad",
+        "text": "The repair was paid for from the chapel fund.",
+        "type": "observation",
+        "entities": [
+          "Fenna Hale",
+          "Greta Merriweather",
+          "Pim Vey",
+          "Rauchfurt chronicle",
+          "chapel fund",
+          "cider press",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "context": null,
+        "occurred_start": "2025-07-26T23:00:00.020000+00:00",
+        "occurred_end": "2025-07-26T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.941589041217656,
+          "reranker": null,
+          "semantic": 0.3225994488693258,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "da3795c1-ef7a-4cff-bc51-b8da9c22b1ec",
+        "text": "Rosalind Pellingham and Anselm Ambry repaired a leaking rowboat that had been out of use since the November storm; the seven-hour job cost 76 silver marks from the school fund. Anselm told Dorian Rook it was done and promised to inspect it again after 11 days. | When: June 26, 2025 | Where: Orchard behind the inn; lantern market | Involving: Rosalind Pellingham, Anselm Ambry, Dorian Rook",
+        "type": "world",
+        "entities": [
+          "Anselm Ambry",
+          "Dorian Rook",
+          "Rauchfurt chronicle",
+          "Rosalind Pellingham",
+          "lantern market",
+          "orchard behind the inn",
+          "rowboat",
+          "school fund"
+        ],
+        "context": "",
+        "occurred_start": "2025-06-25T23:00:00.010000+00:00",
+        "occurred_end": "2025-06-25T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.010000+00:00",
+        "document_id": "rauchfurt-chronicle",
+        "metadata": null,
+        "chunk_id": "s19-delta_rauchfurt-chronicle_2",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9349205480067224,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "27371f94-2f5a-4bd0-a43f-cddba53a6015",
+        "text": "The cider press was repaired on October 16, 2025.",
+        "type": "observation",
+        "entities": [
+          "Anselm Delacorte",
+          "Dorian Pellingham",
+          "Rauchfurt chronicle",
+          "Rosalind Carrow",
+          "cider press",
+          "harvest fund",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "context": null,
+        "occurred_start": "2025-10-15T23:00:00.030000+00:00",
+        "occurred_end": "2025-10-15T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8816767124923897,
+          "reranker": null,
+          "semantic": 0.3128101797900552,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "838ed156-86ff-4559-b8f9-99d217d665e4",
+        "text": "Tamsin Delacorte and Edric Lowe repaired a fallen fence in 7 hours for 88 silver marks from the chapel fund; Edric told Anselm Ambry the job was done and promised to inspect it again after 5 days. | When: April 20, 2025 | Where: Old granary | Involving: Tamsin Delacorte, Edric Lowe, Anselm Ambry | The fence had been out of use since the storm of May.",
+        "type": "world",
+        "entities": [
+          "Anselm Ambry",
+          "Edric Lowe",
+          "Tamsin Delacorte",
+          "chapel fund",
+          "fallen fence",
+          "old granary"
+        ],
+        "context": "",
+        "occurred_start": "2025-04-19T23:00:00.010000+00:00",
+        "occurred_end": "2025-04-19T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.010000+00:00",
+        "document_id": "rauchfurt-chronicle",
+        "metadata": null,
+        "chunk_id": "s19-delta_rauchfurt-chronicle_1",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8807671233479198,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "1b9c014b-b8df-42ee-a1ff-f1cc3db9787e",
+        "text": "Bastian Thistlewood and Yusra Okonkwo-Hart repaired the ferry winch in 4 hours for 37 silver marks from the harvest fund; Yusra told Wenna Carrow the job was done and promised to inspect it again after 8 days. | When: May 23, 2025 | Where: Reed beds below the weir | Involving: Bastian Thistlewood, Yusra Okonkwo-Hart, Wenna Carrow | The ferry winch had been out of use since the storm of August.",
+        "type": "world",
+        "entities": [
+          "Bastian Thistlewood",
+          "Fenna Carrow",
+          "Yusra Okonkwo-Hart",
+          "ferry winch",
+          "harvest fund",
+          "reed beds below the weir"
+        ],
+        "context": "",
+        "occurred_start": "2025-05-22T23:00:00.040000+00:00",
+        "occurred_end": "2025-05-22T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.040000+00:00",
+        "document_id": "rauchfurt-chronicle",
+        "metadata": null,
+        "chunk_id": "s19-delta_rauchfurt-chronicle_1",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8790410961263319,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "fed0284f-8b30-4e4c-bf71-bc3615c755d1",
+        "text": "Edric Lowe and Marit Marrow repaired a torn fishing net that had been out of use since the October storm; the six-hour job cost 63 silver marks from the bridge fund. Marit told Saskia Tarr it was done and promised to inspect it again after 10 days. | When: June 25, 2025 | Where: Clockmaker's yard; orchard behind the inn | Involving: Edric Lowe, Marit Marrow, Saskia Tarr",
+        "type": "world",
+        "entities": [
+          "Edric Lowe",
+          "Marit Marrow",
+          "Rauchfurt chronicle",
+          "Saskia Tarr",
+          "bridge fund",
+          "clockmaker's yard",
+          "fishing net",
+          "orchard behind the inn"
+        ],
+        "context": "",
+        "occurred_start": "2025-06-24T23:00:00+00:00",
+        "occurred_end": "2025-06-24T23:00:00+00:00",
+        "mentioned_at": "2026-02-26T08:00:00+00:00",
+        "document_id": "rauchfurt-chronicle",
+        "metadata": null,
+        "chunk_id": "s19-delta_rauchfurt-chronicle_2",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8765917808219178,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "fd899800-03af-456f-b564-e937da04ab7e",
+        "text": "The repair took place at Clockmaker's yard and the orchard behind the inn.",
+        "type": "observation",
+        "entities": [
+          "Edric Lowe",
+          "Marit Marrow",
+          "Rauchfurt chronicle",
+          "Saskia Tarr",
+          "bridge fund",
+          "clockmaker's yard",
+          "fishing net",
+          "orchard behind the inn"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-24T23:00:00+00:00",
+        "occurred_end": "2025-06-24T23:00:00+00:00",
+        "mentioned_at": "2026-02-26T08:00:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8669589041095891,
+          "reranker": null,
+          "semantic": 0.3163811215772159,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "ab695ab9-f3cf-4819-ba9f-63be3329f4d0",
+        "text": "The repair cost 89 silver marks.",
+        "type": "observation",
+        "entities": [
+          "Fenna Hale",
+          "Greta Merriweather",
+          "Pim Vey",
+          "Rauchfurt chronicle",
+          "chapel fund",
+          "cider press",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "context": null,
+        "occurred_start": "2025-07-26T23:00:00.020000+00:00",
+        "occurred_end": "2025-07-26T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8631232877828513,
+          "reranker": null,
+          "semantic": 0.3128861317776199,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "b799a237-85cf-4abc-9cba-0d15be5005a7",
+        "text": "Bastian Thistlewood and Yusra Okonkwo-Hart repaired the ferry winch.",
+        "type": "observation",
+        "entities": [
+          "Bastian Thistlewood",
+          "Fenna Carrow",
+          "Yusra Okonkwo-Hart",
+          "ferry winch",
+          "harvest fund",
+          "reed beds below the weir"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-22T23:00:00.040000+00:00",
+        "occurred_end": "2025-05-22T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8412328769381024,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "da792555-91b4-45e6-9290-de66dbd43248",
+        "text": "Corvin Ivers and Rosalind Pellingham repaired the bakery oven.",
+        "type": "observation",
+        "entities": [
+          "Corvin Ivers",
+          "Greta Merriweather",
+          "Rosalind Pellingham",
+          "bakery oven",
+          "market fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-20T23:00:00.020000+00:00",
+        "occurred_end": "2025-05-20T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8213753425761036,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "7e224b15-2c4b-40f0-9cd4-1db28fe6d2b4",
+        "text": "The repair cost 44 silver marks.",
+        "type": "observation",
+        "entities": [
+          "Anselm Delacorte",
+          "Dorian Pellingham",
+          "Rauchfurt chronicle",
+          "Rosalind Carrow",
+          "cider press",
+          "harvest fund",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "context": null,
+        "occurred_start": "2025-10-15T23:00:00.030000+00:00",
+        "occurred_end": "2025-10-15T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8201643837138509,
+          "reranker": null,
+          "semantic": 0.30440329924182685,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "d40c5ff7-a671-474c-8110-688b12b554b2",
+        "text": "The repair took place at the Bakery by the east gate.",
+        "type": "observation",
+        "entities": [
+          "Ilse Quell",
+          "Pim Vey",
+          "Tobiah Fenwright",
+          "bakery by the east gate",
+          "harbour fund",
+          "town clock"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-21T23:00:00.030000+00:00",
+        "occurred_end": "2025-05-21T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7935123289269406,
+          "reranker": null,
+          "semantic": 0.30517449761583526,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "851f6110-a14d-44f2-b3e2-7936508087fe",
+        "text": "The repair cost 63 silver marks.",
+        "type": "observation",
+        "entities": [
+          "Edric Lowe",
+          "Marit Marrow",
+          "Rauchfurt chronicle",
+          "Saskia Tarr",
+          "bridge fund",
+          "clockmaker's yard",
+          "fishing net",
+          "orchard behind the inn"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-24T23:00:00+00:00",
+        "occurred_end": "2025-06-24T23:00:00+00:00",
+        "mentioned_at": "2026-02-26T08:00:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.789895890410959,
+          "reranker": null,
+          "semantic": 0.30461300963742954,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "cb80497d-2bb5-4e06-abcc-0cd6b0fd144a",
+        "text": "Corvin Ivers пообещал повторно осмотреть орган через 10 дней.",
+        "type": "observation",
+        "entities": [
+          "Corvin Ivers",
+          "Hollis Brennick",
+          "Pim Vey",
+          "нижний луг",
+          "фонд урожая",
+          "церковный орган"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-15T23:00:00.030000+00:00",
+        "occurred_end": "2025-03-15T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7819999999999999,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "3bdb4f4f-7542-4cd0-af2b-0b6a8cf2eb81",
+        "text": "Corvin Ivers сообщил Pim Vey о завершении работы.",
+        "type": "observation",
+        "entities": [
+          "Corvin Ivers",
+          "Hollis Brennick",
+          "Pim Vey",
+          "нижний луг",
+          "фонд урожая",
+          "церковный орган"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-15T23:00:00.030000+00:00",
+        "occurred_end": "2025-03-15T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7636,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "45ed8181-4387-47cc-929b-d44a634b2c08",
+        "text": "The repair was paid for from the bridge fund.",
+        "type": "observation",
+        "entities": [
+          "Edric Lowe",
+          "Marit Marrow",
+          "Rauchfurt chronicle",
+          "Saskia Tarr",
+          "bridge fund",
+          "clockmaker's yard",
+          "fishing net",
+          "orchard behind the inn"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-24T23:00:00+00:00",
+        "occurred_end": "2025-06-24T23:00:00+00:00",
+        "mentioned_at": "2026-02-26T08:00:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7513643835616439,
+          "reranker": null,
+          "semantic": 0.30403392128818174,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "43266438-c8f6-4658-b12f-c2d1416bcbbd",
+        "text": "The cider press was repaired on July 27, 2025.",
+        "type": "observation",
+        "entities": [
+          "Fenna Hale",
+          "Greta Merriweather",
+          "Pim Vey",
+          "Rauchfurt chronicle",
+          "chapel fund",
+          "cider press",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "context": null,
+        "occurred_start": "2025-07-26T23:00:00.020000+00:00",
+        "occurred_end": "2025-07-26T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7454246576306444,
+          "reranker": null,
+          "semantic": 0.3026526554694764,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "65852537-7e74-4363-bcae-8ccc23b620fd",
+        "text": "Dorian Fenwright и Orla Hale отремонтировали флюгер.",
+        "type": "observation",
+        "entities": [
+          "Dorian Fenwright",
+          "Edric Lowe",
+          "Orla Hale",
+          "рынок фонарей",
+          "рыночный фонд",
+          "флюгер"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-13T23:00:00.010000+00:00",
+        "occurred_end": "2025-02-13T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7452,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "9df067d0-d793-436f-96af-0f50c43f9e2b",
+        "text": "Edric Lowe promised to inspect the fence again after 5 days.",
+        "type": "observation",
+        "entities": [
+          "Anselm Ambry",
+          "Edric Lowe",
+          "Tamsin Delacorte",
+          "chapel fund",
+          "fallen fence",
+          "old granary"
+        ],
+        "context": null,
+        "occurred_start": "2025-04-19T23:00:00.010000+00:00",
+        "occurred_end": "2025-04-19T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7324273973103754,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "20f41fe2-4941-401e-9bc0-72af716d7274",
+        "text": "Edric Lowe told Anselm Ambry the job was done.",
+        "type": "observation",
+        "entities": [
+          "Anselm Ambry",
+          "Edric Lowe",
+          "Tamsin Delacorte",
+          "chapel fund",
+          "fallen fence",
+          "old granary"
+        ],
+        "context": null,
+        "occurred_start": "2025-04-19T23:00:00.010000+00:00",
+        "occurred_end": "2025-04-19T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7138849315556824,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "bacfae40-d58a-421a-8e75-9ecdc4262256",
+        "text": "The repair cost 76 silver marks.",
+        "type": "observation",
+        "entities": [
+          "Anselm Ambry",
+          "Dorian Rook",
+          "Rauchfurt chronicle",
+          "Rosalind Pellingham",
+          "lantern market",
+          "orchard behind the inn",
+          "rowboat",
+          "school fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-06-25T23:00:00.010000+00:00",
+        "occurred_end": "2025-06-25T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.713238356211314,
+          "reranker": null,
+          "semantic": 0.3011786860000414,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "e46d84c9-3fac-48bd-a332-74754d8beba8",
+        "text": "Fenna Carrow и Tamsin Delacorte отремонтировали крышу амбара.",
+        "type": "observation",
+        "entities": [
+          "Fenna Carrow",
+          "Rosalind Pellingham",
+          "Tamsin Delacorte",
+          "красильня",
+          "крыша амбара",
+          "портовый фонд"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-14T23:00:00.020000+00:00",
+        "occurred_end": "2025-03-14T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.69,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "a995a7d6-f7c3-4eef-a06e-fcdebe23446e",
+        "text": "Hollis Brennick и Corvin Ivers отремонтировали церковный орган.",
+        "type": "observation",
+        "entities": [
+          "Corvin Ivers",
+          "Hollis Brennick",
+          "Pim Vey",
+          "нижний луг",
+          "фонд урожая",
+          "церковный орган"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-15T23:00:00.030000+00:00",
+        "occurred_end": "2025-03-15T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6716,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "95c2b18b-649a-4b2f-aea9-16191a810735",
+        "text": "Ilse Quell пообещала повторно осмотреть колесо через 11 дней.",
+        "type": "observation",
+        "entities": [
+          "Ilse Quell",
+          "Ysolde Tarr",
+          "Yusra Okonkwo-Hart",
+          "водяное колесо",
+          "сторожевая башня",
+          "фестивальный фонд"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-16T23:00:00.040000+00:00",
+        "occurred_end": "2025-03-16T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6623999999999999,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "3c738b0e-f54c-4b3a-9755-db9d71a4de12",
+        "text": "Ilse Quell сообщила Yusra Okonkwo-Hart о завершении работы.",
+        "type": "observation",
+        "entities": [
+          "Ilse Quell",
+          "Ysolde Tarr",
+          "Yusra Okonkwo-Hart",
+          "водяное колесо",
+          "сторожевая башня",
+          "фестивальный фонд"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-16T23:00:00.040000+00:00",
+        "occurred_end": "2025-03-16T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6531999999999999,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "912f18e9-7a41-4f5f-8367-1dd34c2e73b8",
+        "text": "Nadia Quint promised to inspect the loom again after 4 days.",
+        "type": "observation",
+        "entities": [
+          "Marit Marrow",
+          "Nadia Quint",
+          "Orla Hale",
+          "broken loom",
+          "ferry landing",
+          "school fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-04-18T23:00:00+00:00",
+        "occurred_end": "2025-04-18T23:00:00+00:00",
+        "mentioned_at": "2026-02-26T08:00:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6486027397260273,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "6a6aca00-6c8b-4311-8d60-6d61a911f95a",
+        "text": "Nadia Quint told Marit Marrow the job was done.",
+        "type": "observation",
+        "entities": [
+          "Marit Marrow",
+          "Nadia Quint",
+          "Orla Hale",
+          "broken loom",
+          "ferry landing",
+          "school fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-04-18T23:00:00+00:00",
+        "occurred_end": "2025-04-18T23:00:00+00:00",
+        "mentioned_at": "2026-02-26T08:00:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6393369863013698,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "4a346550-54b9-4b56-a326-aa73db5f1d7e",
+        "text": "Orla Hale and Nadia Quint repaired a broken loom.",
+        "type": "observation",
+        "entities": [
+          "Marit Marrow",
+          "Nadia Quint",
+          "Orla Hale",
+          "broken loom",
+          "ferry landing",
+          "school fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-04-18T23:00:00+00:00",
+        "occurred_end": "2025-04-18T23:00:00+00:00",
+        "mentioned_at": "2026-02-26T08:00:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6300712328767123,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "effd60db-0f97-4d15-964b-d08936ab8f7a",
+        "text": "Orla Hale пообещала повторно осмотреть флюгер через 8 дней.",
+        "type": "observation",
+        "entities": [
+          "Dorian Fenwright",
+          "Edric Lowe",
+          "Orla Hale",
+          "рынок фонарей",
+          "рыночный фонд",
+          "флюгер"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-13T23:00:00.010000+00:00",
+        "occurred_end": "2025-02-13T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6163999999999998,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "ea5223d6-1215-4b74-9d9d-754875d630e1",
+        "text": "Repairing the bakery oven took 2 hours.",
+        "type": "observation",
+        "entities": [
+          "Corvin Ivers",
+          "Greta Merriweather",
+          "Rosalind Pellingham",
+          "bakery oven",
+          "market fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-20T23:00:00.020000+00:00",
+        "occurred_end": "2025-05-20T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6136712329591578,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "74ee5f75-a067-4b7e-af86-0fc004cba8ab",
+        "text": "Orla Hale сообщила Edric Lowe о завершении работы.",
+        "type": "observation",
+        "entities": [
+          "Dorian Fenwright",
+          "Edric Lowe",
+          "Orla Hale",
+          "рынок фонарей",
+          "рыночный фонд",
+          "флюгер"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-13T23:00:00.010000+00:00",
+        "occurred_end": "2025-02-13T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6071999999999999,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "3acbb035-cd54-41f9-ba32-3a7c40ab71f4",
+        "text": "Repairing the ferry winch took 4 hours.",
+        "type": "observation",
+        "entities": [
+          "Bastian Thistlewood",
+          "Fenna Carrow",
+          "Yusra Okonkwo-Hart",
+          "ferry winch",
+          "harvest fund",
+          "reed beds below the weir"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-22T23:00:00.040000+00:00",
+        "occurred_end": "2025-05-22T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5954794522146117,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "858a43d9-7f2d-4118-90ec-5ee226d379f1",
+        "text": "Repairing the fence took 7 hours.",
+        "type": "observation",
+        "entities": [
+          "Anselm Ambry",
+          "Edric Lowe",
+          "Tamsin Delacorte",
+          "chapel fund",
+          "fallen fence",
+          "old granary"
+        ],
+        "context": null,
+        "occurred_start": "2025-04-19T23:00:00.010000+00:00",
+        "occurred_end": "2025-04-19T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5933589041501776,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "ceaeb793-6d12-4409-973f-065de1358a7e",
+        "text": "Rosalind Pellingham promised to inspect the bakery oven again after 6 days.",
+        "type": "observation",
+        "entities": [
+          "Corvin Ivers",
+          "Greta Merriweather",
+          "Rosalind Pellingham",
+          "bakery oven",
+          "market fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-20T23:00:00.020000+00:00",
+        "occurred_end": "2025-05-20T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5759068493924404,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "16dec818-2d9a-44a0-a67e-865f11ecc3c9",
+        "text": "Repairing the loom took 6 hours.",
+        "type": "observation",
+        "entities": [
+          "Marit Marrow",
+          "Nadia Quint",
+          "Orla Hale",
+          "broken loom",
+          "ferry landing",
+          "school fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-04-18T23:00:00+00:00",
+        "occurred_end": "2025-04-18T23:00:00+00:00",
+        "mentioned_at": "2026-02-26T08:00:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5744767123287672,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "bf671980-b00d-4d15-8252-d5b5c5d2f431",
+        "text": "Rosalind Pellingham told Greta Merriweather the job was done.",
+        "type": "observation",
+        "entities": [
+          "Corvin Ivers",
+          "Greta Merriweather",
+          "Rosalind Pellingham",
+          "bakery oven",
+          "market fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-20T23:00:00.020000+00:00",
+        "occurred_end": "2025-05-20T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.566465753500761,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "55071304-fd49-4400-a574-a5d76f7c0ece",
+        "text": "Tamsin Delacorte and Edric Lowe repaired a fallen fence.",
+        "type": "observation",
+        "entities": [
+          "Anselm Ambry",
+          "Edric Lowe",
+          "Tamsin Delacorte",
+          "chapel fund",
+          "fallen fence",
+          "old granary"
+        ],
+        "context": null,
+        "occurred_start": "2025-04-19T23:00:00.010000+00:00",
+        "occurred_end": "2025-04-19T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.547002739763445,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "19421a6a-c076-4490-9c16-f8c96eb9320d",
+        "text": "Tamsin Delacorte пообещала повторно осмотреть крышу через 9 дней.",
+        "type": "observation",
+        "entities": [
+          "Fenna Carrow",
+          "Rosalind Pellingham",
+          "Tamsin Delacorte",
+          "красильня",
+          "крыша амбара",
+          "портовый фонд"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-14T23:00:00.020000+00:00",
+        "occurred_end": "2025-03-14T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5336,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "bab7ecc2-28c4-43f8-8721-bf47a78ab00d",
+        "text": "The bakery oven was repaired on May 21, 2025.",
+        "type": "observation",
+        "entities": [
+          "Corvin Ivers",
+          "Greta Merriweather",
+          "Rosalind Pellingham",
+          "bakery oven",
+          "market fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-20T23:00:00.020000+00:00",
+        "occurred_end": "2025-05-20T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5287013699340437,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "74dd0fb8-1b4a-4a93-a7bd-a91eed0bbeef",
+        "text": "Tamsin Delacorte сообщила Rosalind Pellingham о завершении работы.",
+        "type": "observation",
+        "entities": [
+          "Fenna Carrow",
+          "Rosalind Pellingham",
+          "Tamsin Delacorte",
+          "красильня",
+          "крыша амбара",
+          "портовый фонд"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-14T23:00:00.020000+00:00",
+        "occurred_end": "2025-03-14T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5243999999999999,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "9e6a8958-5888-49d2-833b-328bf3e632ac",
+        "text": "The fence had been out of use since the storm of May.",
+        "type": "observation",
+        "entities": [
+          "Anselm Ambry",
+          "Edric Lowe",
+          "Tamsin Delacorte",
+          "chapel fund",
+          "fallen fence",
+          "old granary"
+        ],
+        "context": null,
+        "occurred_start": "2025-04-19T23:00:00.010000+00:00",
+        "occurred_end": "2025-04-19T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5099178082540589,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "d99774e3-ea0f-4ebe-8881-79c2c49694d5",
+        "text": "The fence was repaired at the Old granary.",
+        "type": "observation",
+        "entities": [
+          "Anselm Ambry",
+          "Edric Lowe",
+          "Tamsin Delacorte",
+          "chapel fund",
+          "fallen fence",
+          "old granary"
+        ],
+        "context": null,
+        "occurred_start": "2025-04-19T23:00:00.010000+00:00",
+        "occurred_end": "2025-04-19T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5006465753767123,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "2b9a308b-e598-4716-8ca1-a1a8cf014e86",
+        "text": "The ferry winch had been out of use since the storm of August.",
+        "type": "observation",
+        "entities": [
+          "Bastian Thistlewood",
+          "Fenna Carrow",
+          "Yusra Okonkwo-Hart",
+          "ferry winch",
+          "harvest fund",
+          "reed beds below the weir"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-22T23:00:00.040000+00:00",
+        "occurred_end": "2025-05-22T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.49150684944698125,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "18982a1b-3c83-457c-beab-7fb2d1799467",
+        "text": "The fence was repaired on April 20, 2025.",
+        "type": "observation",
+        "entities": [
+          "Anselm Ambry",
+          "Edric Lowe",
+          "Tamsin Delacorte",
+          "chapel fund",
+          "fallen fence",
+          "old granary"
+        ],
+        "context": null,
+        "occurred_start": "2025-04-19T23:00:00.010000+00:00",
+        "occurred_end": "2025-04-19T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4913753424993658,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "9f511a9e-1ad7-4ca1-8c7a-af025758d234",
+        "text": "The ferry winch was repaired on May 23, 2025.",
+        "type": "observation",
+        "entities": [
+          "Bastian Thistlewood",
+          "Fenna Carrow",
+          "Yusra Okonkwo-Hart",
+          "ferry winch",
+          "harvest fund",
+          "reed beds below the weir"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-22T23:00:00.040000+00:00",
+        "occurred_end": "2025-05-22T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4820547946499239,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "1a2c0014-0195-4459-bb75-1842d91b77be",
+        "text": "The loom had been out of use since the storm of April.",
+        "type": "observation",
+        "entities": [
+          "Marit Marrow",
+          "Nadia Quint",
+          "Orla Hale",
+          "broken loom",
+          "ferry landing",
+          "school fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-04-18T23:00:00+00:00",
+        "occurred_end": "2025-04-18T23:00:00+00:00",
+        "mentioned_at": "2026-02-26T08:00:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.46328767123287673,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "c154d160-f688-4de3-bc49-7a321546d466",
+        "text": "The loom was repaired at the Ferry landing.",
+        "type": "observation",
+        "entities": [
+          "Marit Marrow",
+          "Nadia Quint",
+          "Orla Hale",
+          "broken loom",
+          "ferry landing",
+          "school fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-04-18T23:00:00+00:00",
+        "occurred_end": "2025-04-18T23:00:00+00:00",
+        "mentioned_at": "2026-02-26T08:00:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4540219178082192,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "0f8b0044-7fd1-4a17-87b3-35e66921cc86",
+        "text": "The loom was repaired on April 19, 2025.",
+        "type": "observation",
+        "entities": [
+          "Marit Marrow",
+          "Nadia Quint",
+          "Orla Hale",
+          "broken loom",
+          "ferry landing",
+          "school fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-04-18T23:00:00+00:00",
+        "occurred_end": "2025-04-18T23:00:00+00:00",
+        "mentioned_at": "2026-02-26T08:00:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.44475616438356164,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "032ebad8-6b76-4e9e-85b1-0ae2c45c57dd",
+        "text": "The oven had been out of use since the storm of June.",
+        "type": "observation",
+        "entities": [
+          "Corvin Ivers",
+          "Greta Merriweather",
+          "Rosalind Pellingham",
+          "bakery oven",
+          "market fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-20T23:00:00.020000+00:00",
+        "occurred_end": "2025-05-20T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4437315069089295,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "f67c03fc-3fc1-47a7-9c62-d3b4bf20fccd",
+        "text": "The repair took place at the Reed beds below the weir.",
+        "type": "observation",
+        "entities": [
+          "Bastian Thistlewood",
+          "Fenna Carrow",
+          "Yusra Okonkwo-Hart",
+          "ferry winch",
+          "harvest fund",
+          "reed beds below the weir"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-22T23:00:00.040000+00:00",
+        "occurred_end": "2025-05-22T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4347945206646372,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "86d248aa-1669-41b4-ae47-9e29b0532255",
+        "text": "The repair took place at the Schoolhouse on Copper Hill.",
+        "type": "observation",
+        "entities": [
+          "Corvin Ivers",
+          "Greta Merriweather",
+          "Rosalind Pellingham",
+          "bakery oven",
+          "market fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-20T23:00:00.020000+00:00",
+        "occurred_end": "2025-05-20T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4248493151255707,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "797ee5fc-8e1e-4ff8-85f2-c2039b735855",
+        "text": "The work cost 101 silver marks.",
+        "type": "observation",
+        "entities": [
+          "Corvin Ivers",
+          "Greta Merriweather",
+          "Rosalind Pellingham",
+          "bakery oven",
+          "market fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-20T23:00:00.020000+00:00",
+        "occurred_end": "2025-05-20T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4154082192338915,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "0531cb42-43d4-421e-8feb-8bbf5f662802",
+        "text": "The work cost 37 silver marks.",
+        "type": "observation",
+        "entities": [
+          "Bastian Thistlewood",
+          "Fenna Carrow",
+          "Yusra Okonkwo-Hart",
+          "ferry winch",
+          "harvest fund",
+          "reed beds below the weir"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-22T23:00:00.040000+00:00",
+        "occurred_end": "2025-05-22T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4064383562734652,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "d1c5a961-deae-4c00-8a9c-17730640336a",
+        "text": "The work cost 75 silver marks.",
+        "type": "observation",
+        "entities": [
+          "Marit Marrow",
+          "Nadia Quint",
+          "Orla Hale",
+          "broken loom",
+          "ferry landing",
+          "school fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-04-18T23:00:00+00:00",
+        "occurred_end": "2025-04-18T23:00:00+00:00",
+        "mentioned_at": "2026-02-26T08:00:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.3891616438356164,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "bdc62444-1902-45ff-9386-8aa66fe7eda7",
+        "text": "The work cost 88 silver marks.",
+        "type": "observation",
+        "entities": [
+          "Anselm Ambry",
+          "Edric Lowe",
+          "Tamsin Delacorte",
+          "chapel fund",
+          "fallen fence",
+          "old granary"
+        ],
+        "context": null,
+        "occurred_start": "2025-04-19T23:00:00.010000+00:00",
+        "occurred_end": "2025-04-19T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.38012054797120753,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "17cd3c7d-bdf6-4a82-b3d7-f820104a90d8",
+        "text": "The work was paid for from the chapel fund.",
+        "type": "observation",
+        "entities": [
+          "Anselm Ambry",
+          "Edric Lowe",
+          "Tamsin Delacorte",
+          "chapel fund",
+          "fallen fence",
+          "old granary"
+        ],
+        "context": null,
+        "occurred_start": "2025-04-19T23:00:00.010000+00:00",
+        "occurred_end": "2025-04-19T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.370849315093861,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "19cb8812-7ebf-411e-b271-10dc853c26ac",
+        "text": "The work was paid for from the harvest fund.",
+        "type": "observation",
+        "entities": [
+          "Bastian Thistlewood",
+          "Fenna Carrow",
+          "Yusra Okonkwo-Hart",
+          "ferry winch",
+          "harvest fund",
+          "reed beds below the weir"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-22T23:00:00.040000+00:00",
+        "occurred_end": "2025-05-22T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.3686301370852359,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "0610a2db-3f1d-40f4-9186-37d255be4c74",
+        "text": "The work was paid for from the market fund.",
+        "type": "observation",
+        "entities": [
+          "Corvin Ivers",
+          "Greta Merriweather",
+          "Rosalind Pellingham",
+          "bakery oven",
+          "market fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-20T23:00:00.020000+00:00",
+        "occurred_end": "2025-05-20T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.3587616438838153,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "56abf740-ed7c-458d-896e-922b092eb648",
+        "text": "The work was paid for from the school fund.",
+        "type": "observation",
+        "entities": [
+          "Marit Marrow",
+          "Nadia Quint",
+          "Orla Hale",
+          "broken loom",
+          "ferry landing",
+          "school fund"
+        ],
+        "context": null,
+        "occurred_start": "2025-04-18T23:00:00+00:00",
+        "occurred_end": "2025-04-18T23:00:00+00:00",
+        "mentioned_at": "2026-02-26T08:00:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.34283287671232876,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "169af9ae-2038-4b42-b564-1c4f2db03d39",
+        "text": "Ysolde Tarr и Ilse Quell отремонтировали расколотое водяное колесо.",
+        "type": "observation",
+        "entities": [
+          "Ilse Quell",
+          "Ysolde Tarr",
+          "Yusra Okonkwo-Hart",
+          "водяное колесо",
+          "сторожевая башня",
+          "фестивальный фонд"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-16T23:00:00.040000+00:00",
+        "occurred_end": "2025-03-16T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.33119999999999994,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "a8828dbe-6cce-4797-a9cb-da0bda8c22e3",
+        "text": "Yusra Okonkwo-Hart promised to inspect the ferry winch again after 8 days.",
+        "type": "observation",
+        "entities": [
+          "Bastian Thistlewood",
+          "Fenna Carrow",
+          "Yusra Okonkwo-Hart",
+          "ferry winch",
+          "harvest fund",
+          "reed beds below the weir"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-22T23:00:00.040000+00:00",
+        "occurred_end": "2025-05-22T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.33082191789700655,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "47712e8c-9383-4617-98e3-6b7f91bd83d3",
+        "text": "Yusra Okonkwo-Hart told Wenna Carrow the job was done.",
+        "type": "observation",
+        "entities": [
+          "Bastian Thistlewood",
+          "Fenna Carrow",
+          "Yusra Okonkwo-Hart",
+          "ferry winch",
+          "harvest fund",
+          "reed beds below the weir"
+        ],
+        "context": null,
+        "occurred_start": "2025-05-22T23:00:00.040000+00:00",
+        "occurred_end": "2025-05-22T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.32136986309994925,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "9adab1d1-1050-4c7d-a343-e69f93d24bc2",
+        "text": "Водяное колесо не работало после шторма в феврале.",
+        "type": "observation",
+        "entities": [
+          "Ilse Quell",
+          "Ysolde Tarr",
+          "Yusra Okonkwo-Hart",
+          "водяное колесо",
+          "сторожевая башня",
+          "фестивальный фонд"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-16T23:00:00.040000+00:00",
+        "occurred_end": "2025-03-16T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.3035999999999999,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "fdf45eec-c9c4-4efc-b27a-e7a321b4fe5c",
+        "text": "Водяное колесо отремонтировали 17 марта 2025 года.",
+        "type": "observation",
+        "entities": [
+          "Ilse Quell",
+          "Ysolde Tarr",
+          "Yusra Okonkwo-Hart",
+          "водяное колесо",
+          "сторожевая башня",
+          "фестивальный фонд"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-16T23:00:00.040000+00:00",
+        "occurred_end": "2025-03-16T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.29439999999999994,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "4b75598a-e877-4c6f-a0a4-d433513fb192",
+        "text": "Водяное колесо отремонтировали в сторожевой башне.",
+        "type": "observation",
+        "entities": [
+          "Ilse Quell",
+          "Ysolde Tarr",
+          "Yusra Okonkwo-Hart",
+          "водяное колесо",
+          "сторожевая башня",
+          "фестивальный фонд"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-16T23:00:00.040000+00:00",
+        "occurred_end": "2025-03-16T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.2851999999999999,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "eaba0754-09a2-4755-b2dd-827c7fd8d621",
+        "text": "Крыша амбара не использовалась после шторма в декабре.",
+        "type": "observation",
+        "entities": [
+          "Fenna Carrow",
+          "Rosalind Pellingham",
+          "Tamsin Delacorte",
+          "красильня",
+          "крыша амбара",
+          "портовый фонд"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-14T23:00:00.020000+00:00",
+        "occurred_end": "2025-03-14T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.276,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "4def0fba-e182-4ab6-a8bf-b1c761bdaeba",
+        "text": "Крышу амбара отремонтировали 15 марта 2025 года.",
+        "type": "observation",
+        "entities": [
+          "Fenna Carrow",
+          "Rosalind Pellingham",
+          "Tamsin Delacorte",
+          "красильня",
+          "крыша амбара",
+          "портовый фонд"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-14T23:00:00.020000+00:00",
+        "occurred_end": "2025-03-14T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.26680000000000004,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "ecae923f-39c5-4467-a383-f26a2eef19d5",
+        "text": "Крышу амбара отремонтировали в красильне.",
+        "type": "observation",
+        "entities": [
+          "Fenna Carrow",
+          "Rosalind Pellingham",
+          "Tamsin Delacorte",
+          "красильня",
+          "крыша амбара",
+          "портовый фонд"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-14T23:00:00.020000+00:00",
+        "occurred_end": "2025-03-14T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.2576,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "f56e65b9-19c7-454c-a3f6-18c7f3aec43e",
+        "text": "Орган не работал после шторма в январе.",
+        "type": "observation",
+        "entities": [
+          "Corvin Ivers",
+          "Hollis Brennick",
+          "Pim Vey",
+          "нижний луг",
+          "фонд урожая",
+          "церковный орган"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-15T23:00:00.030000+00:00",
+        "occurred_end": "2025-03-15T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.2484,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "2edce7f5-76ae-47d7-9876-f3be37dc2637",
+        "text": "Работа стоила 100 серебряных марок.",
+        "type": "observation",
+        "entities": [
+          "Dorian Fenwright",
+          "Edric Lowe",
+          "Orla Hale",
+          "рынок фонарей",
+          "рыночный фонд",
+          "флюгер"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-13T23:00:00.010000+00:00",
+        "occurred_end": "2025-02-13T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.23919999999999988,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "e67d324f-a1ef-43a4-a90c-241ce247a8ac",
+        "text": "Работа стоила 23 серебряные марки.",
+        "type": "observation",
+        "entities": [
+          "Fenna Carrow",
+          "Rosalind Pellingham",
+          "Tamsin Delacorte",
+          "красильня",
+          "крыша амбара",
+          "портовый фонд"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-14T23:00:00.020000+00:00",
+        "occurred_end": "2025-03-14T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.22999999999999998,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "7f3e5356-005c-4c84-8f82-533a4d61649b",
+        "text": "Работа стоила 36 серебряных марок.",
+        "type": "observation",
+        "entities": [
+          "Corvin Ivers",
+          "Hollis Brennick",
+          "Pim Vey",
+          "нижний луг",
+          "фонд урожая",
+          "церковный орган"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-15T23:00:00.030000+00:00",
+        "occurred_end": "2025-03-15T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.22079999999999997,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "471eb6d4-a765-49b9-b5b3-6742dce91dd9",
+        "text": "Работа стоила 49 серебряных марок.",
+        "type": "observation",
+        "entities": [
+          "Ilse Quell",
+          "Ysolde Tarr",
+          "Yusra Okonkwo-Hart",
+          "водяное колесо",
+          "сторожевая башня",
+          "фестивальный фонд"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-16T23:00:00.040000+00:00",
+        "occurred_end": "2025-03-16T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.21159999999999995,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "defe6c77-2ae7-49c9-a48b-3a8afc5c239a",
+        "text": "Работу оплатили из портового фонда.",
+        "type": "observation",
+        "entities": [
+          "Fenna Carrow",
+          "Rosalind Pellingham",
+          "Tamsin Delacorte",
+          "красильня",
+          "крыша амбара",
+          "портовый фонд"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-14T23:00:00.020000+00:00",
+        "occurred_end": "2025-03-14T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.20239999999999997,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "cd6e304d-72d4-4b8c-bb0c-823c3c6e7951",
+        "text": "Работу оплатили из рыночного фонда.",
+        "type": "observation",
+        "entities": [
+          "Dorian Fenwright",
+          "Edric Lowe",
+          "Orla Hale",
+          "рынок фонарей",
+          "рыночный фонд",
+          "флюгер"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-13T23:00:00.010000+00:00",
+        "occurred_end": "2025-02-13T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.19319999999999984,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "b93abd7b-a876-476d-a33e-92dd78c8531b",
+        "text": "Работу оплатили из фестивального фонда.",
+        "type": "observation",
+        "entities": [
+          "Ilse Quell",
+          "Ysolde Tarr",
+          "Yusra Okonkwo-Hart",
+          "водяное колесо",
+          "сторожевая башня",
+          "фестивальный фонд"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-16T23:00:00.040000+00:00",
+        "occurred_end": "2025-03-16T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.18399999999999994,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "e032aa84-18c2-4f58-a82a-cc28d7eda3e3",
+        "text": "Работу оплатили из фонда урожая.",
+        "type": "observation",
+        "entities": [
+          "Corvin Ivers",
+          "Hollis Brennick",
+          "Pim Vey",
+          "нижний луг",
+          "фонд урожая",
+          "церковный орган"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-15T23:00:00.030000+00:00",
+        "occurred_end": "2025-03-15T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.17479999999999993,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "cd593f43-f1d1-44ad-bb7b-5e322bc20cd2",
+        "text": "Ремонт водяного колеса занял 4 часа.",
+        "type": "observation",
+        "entities": [
+          "Ilse Quell",
+          "Ysolde Tarr",
+          "Yusra Okonkwo-Hart",
+          "водяное колесо",
+          "сторожевая башня",
+          "фестивальный фонд"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-16T23:00:00.040000+00:00",
+        "occurred_end": "2025-03-16T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.16560000000000002,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "450ae1e0-f6a5-45ce-afdd-730a0d0bda21",
+        "text": "Ремонт крыши амбара занял 2 часа.",
+        "type": "observation",
+        "entities": [
+          "Fenna Carrow",
+          "Rosalind Pellingham",
+          "Tamsin Delacorte",
+          "красильня",
+          "крыша амбара",
+          "портовый фонд"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-14T23:00:00.020000+00:00",
+        "occurred_end": "2025-03-14T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.15639999999999993,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "650dbc00-f5ea-4b2e-b8fa-5c8e46623143",
+        "text": "Ремонт флюгера занял 7 часов.",
+        "type": "observation",
+        "entities": [
+          "Dorian Fenwright",
+          "Edric Lowe",
+          "Orla Hale",
+          "рынок фонарей",
+          "рыночный фонд",
+          "флюгер"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-13T23:00:00.010000+00:00",
+        "occurred_end": "2025-02-13T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.14719999999999991,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "df4e8376-748d-4f2e-a59c-49063010b830",
+        "text": "Ремонт церковного органа занял 3 часа.",
+        "type": "observation",
+        "entities": [
+          "Corvin Ivers",
+          "Hollis Brennick",
+          "Pim Vey",
+          "нижний луг",
+          "фонд урожая",
+          "церковный орган"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-15T23:00:00.030000+00:00",
+        "occurred_end": "2025-03-15T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.138,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "914912fd-65b1-4f99-9ab8-8e088d59d45f",
+        "text": "Флюгер не работал после шторма в ноябре.",
+        "type": "observation",
+        "entities": [
+          "Dorian Fenwright",
+          "Edric Lowe",
+          "Orla Hale",
+          "рынок фонарей",
+          "рыночный фонд",
+          "флюгер"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-13T23:00:00.010000+00:00",
+        "occurred_end": "2025-02-13T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.1287999999999999,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "81557765-1e15-4e77-9811-a8dbfe09eaa7",
+        "text": "Флюгер отремонтировали 14 февраля 2025 года.",
+        "type": "observation",
+        "entities": [
+          "Dorian Fenwright",
+          "Edric Lowe",
+          "Orla Hale",
+          "рынок фонарей",
+          "рыночный фонд",
+          "флюгер"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-13T23:00:00.010000+00:00",
+        "occurred_end": "2025-02-13T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.1196,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "ddeead05-d574-4e8f-b412-606117955329",
+        "text": "Флюгер отремонтировали на рынке фонарей.",
+        "type": "observation",
+        "entities": [
+          "Dorian Fenwright",
+          "Edric Lowe",
+          "Orla Hale",
+          "рынок фонарей",
+          "рыночный фонд",
+          "флюгер"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-13T23:00:00.010000+00:00",
+        "occurred_end": "2025-02-13T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.11039999999999998,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "01f9daa2-366b-4d57-a641-931aaaba6baa",
+        "text": "Церковный орган отремонтировали 16 марта 2025 года.",
+        "type": "observation",
+        "entities": [
+          "Corvin Ivers",
+          "Hollis Brennick",
+          "Pim Vey",
+          "нижний луг",
+          "фонд урожая",
+          "церковный орган"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-15T23:00:00.030000+00:00",
+        "occurred_end": "2025-03-15T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.10119999999999987,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "e0e0534f-2ea3-435c-a6ab-6c6e487dee7f",
+        "text": "Церковный орган отремонтировали на нижнем лугу.",
+        "type": "observation",
+        "entities": [
+          "Corvin Ivers",
+          "Hollis Brennick",
+          "Pim Vey",
+          "нижний луг",
+          "фонд урожая",
+          "церковный орган"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-15T23:00:00.030000+00:00",
+        "occurred_end": "2025-03-15T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-26T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.09199999999999997,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      }
+    ],
+    "trace": null,
+    "entities": {
+      "Anselm Delacorte": {
+        "entity_id": "60b5aa90-96ef-49ec-962a-05f91ce27fb3",
+        "canonical_name": "Anselm Delacorte",
+        "observations": []
+      },
+      "Dorian Pellingham": {
+        "entity_id": "941b359b-e3d3-472b-b07c-3aad6c6fb34a",
+        "canonical_name": "Dorian Pellingham",
+        "observations": []
+      },
+      "Rauchfurt chronicle": {
+        "entity_id": "69a15d70-8265-4108-a9b6-7a5e68f484ef",
+        "canonical_name": "Rauchfurt chronicle",
+        "observations": []
+      },
+      "Rosalind Carrow": {
+        "entity_id": "0c6dfa5c-e307-4584-8b2c-60b051b2afb8",
+        "canonical_name": "Rosalind Carrow",
+        "observations": []
+      },
+      "cider press": {
+        "entity_id": "734d5fc7-9914-4059-894f-6ee076cde632",
+        "canonical_name": "cider press",
+        "observations": []
+      },
+      "harvest fund": {
+        "entity_id": "ead1307f-3f69-4519-aa7f-4ca5f500e2a1",
+        "canonical_name": "harvest fund",
+        "observations": []
+      },
+      "stone bridge over the Lisse": {
+        "entity_id": "7ea20201-20a8-4ebb-a053-4e0941b4ce06",
+        "canonical_name": "stone bridge over the Lisse",
+        "observations": []
+      },
+      "watch tower": {
+        "entity_id": "31d5de68-5b72-45ee-bc68-5a3d9fb54d5f",
+        "canonical_name": "watch tower",
+        "observations": []
+      },
+      "Fenna Hale": {
+        "entity_id": "585d0395-e8fd-4800-bfda-a935349f30e7",
+        "canonical_name": "Fenna Hale",
+        "observations": []
+      },
+      "Greta Merriweather": {
+        "entity_id": "c3351830-8337-47cd-92ac-b5927e5d3132",
+        "canonical_name": "Greta Merriweather",
+        "observations": []
+      },
+      "Pim Vey": {
+        "entity_id": "643ed741-133c-4488-a8f4-647f73f041bb",
+        "canonical_name": "Pim Vey",
+        "observations": []
+      },
+      "chapel fund": {
+        "entity_id": "fc806760-b71d-4653-ad15-3ddc9178e9e9",
+        "canonical_name": "chapel fund",
+        "observations": []
+      },
+      "Anselm Ambry": {
+        "entity_id": "3eb6df7e-805f-40a7-9f5e-b189d5333c39",
+        "canonical_name": "Anselm Ambry",
+        "observations": []
+      },
+      "Dorian Rook": {
+        "entity_id": "25974aee-729d-4fc7-b10c-a30715de39c4",
+        "canonical_name": "Dorian Rook",
+        "observations": []
+      },
+      "Rosalind Pellingham": {
+        "entity_id": "fd408981-420c-41ef-8298-3b404d7ab19d",
+        "canonical_name": "Rosalind Pellingham",
+        "observations": []
+      },
+      "lantern market": {
+        "entity_id": "d13b06cf-8be1-40e9-b54a-ccfcdf6d371a",
+        "canonical_name": "lantern market",
+        "observations": []
+      },
+      "orchard behind the inn": {
+        "entity_id": "34493f43-b1d8-4747-9eeb-704229f829ce",
+        "canonical_name": "orchard behind the inn",
+        "observations": []
+      },
+      "rowboat": {
+        "entity_id": "7d710ebb-dec8-47db-bdd3-9fb0b45340fe",
+        "canonical_name": "rowboat",
+        "observations": []
+      },
+      "school fund": {
+        "entity_id": "9ff3d821-8ee0-4088-8c0f-19f1c677eea5",
+        "canonical_name": "school fund",
+        "observations": []
+      },
+      "Edric Lowe": {
+        "entity_id": "760f6a5c-6bc4-48bf-9167-8ce18962be11",
+        "canonical_name": "Edric Lowe",
+        "observations": []
+      },
+      "Tamsin Delacorte": {
+        "entity_id": "9d856500-58c0-4818-bfeb-dd67e519a787",
+        "canonical_name": "Tamsin Delacorte",
+        "observations": []
+      },
+      "fallen fence": {
+        "entity_id": "2060d2d6-46f7-4383-9e99-282d3a52420c",
+        "canonical_name": "fallen fence",
+        "observations": []
+      },
+      "old granary": {
+        "entity_id": "d17d94a3-7e51-4e4f-a229-c8e2d6a81ca8",
+        "canonical_name": "old granary",
+        "observations": []
+      },
+      "Bastian Thistlewood": {
+        "entity_id": "09f19dde-b063-4c7f-857a-579a7d5ff163",
+        "canonical_name": "Bastian Thistlewood",
+        "observations": []
+      },
+      "Fenna Carrow": {
+        "entity_id": "05215626-4681-4b6d-a806-25dffe8d224e",
+        "canonical_name": "Fenna Carrow",
+        "observations": []
+      },
+      "Yusra Okonkwo-Hart": {
+        "entity_id": "c6943ec0-6c63-4e1b-a4d3-1558518d8071",
+        "canonical_name": "Yusra Okonkwo-Hart",
+        "observations": []
+      },
+      "ferry winch": {
+        "entity_id": "22e38fce-478b-4b0d-89c9-d3681eb906c6",
+        "canonical_name": "ferry winch",
+        "observations": []
+      },
+      "reed beds below the weir": {
+        "entity_id": "d2292cc3-c9bb-4d50-bbb6-86130e6212b6",
+        "canonical_name": "reed beds below the weir",
+        "observations": []
+      },
+      "Marit Marrow": {
+        "entity_id": "b58319be-7145-4c10-8efc-d48af4b05a55",
+        "canonical_name": "Marit Marrow",
+        "observations": []
+      },
+      "Saskia Tarr": {
+        "entity_id": "6eeef2f2-7e34-45ae-90f6-90c3413baee3",
+        "canonical_name": "Saskia Tarr",
+        "observations": []
+      },
+      "bridge fund": {
+        "entity_id": "bf7ad3df-6263-4796-8d15-b2e2acad1c26",
+        "canonical_name": "bridge fund",
+        "observations": []
+      },
+      "clockmaker's yard": {
+        "entity_id": "5dde117f-8669-41ae-8d74-ef58df0ac7bb",
+        "canonical_name": "clockmaker's yard",
+        "observations": []
+      },
+      "fishing net": {
+        "entity_id": "47af41ce-1908-4ae4-bb96-2b197a1aca16",
+        "canonical_name": "fishing net",
+        "observations": []
+      },
+      "Corvin Ivers": {
+        "entity_id": "d5efe1eb-9d95-474d-9fe0-224bc7167f77",
+        "canonical_name": "Corvin Ivers",
+        "observations": []
+      },
+      "bakery oven": {
+        "entity_id": "201a3015-774a-4bb5-b067-6dded32977fa",
+        "canonical_name": "bakery oven",
+        "observations": []
+      },
+      "market fund": {
+        "entity_id": "de46d63f-b218-4090-a17a-521368de1726",
+        "canonical_name": "market fund",
+        "observations": []
+      },
+      "schoolhouse on Copper Hill": {
+        "entity_id": "de7611f3-50a0-4569-a611-93f75e899df2",
+        "canonical_name": "schoolhouse on Copper Hill",
+        "observations": []
+      },
+      "Ilse Quell": {
+        "entity_id": "78cb8f10-1f33-4f26-a00d-9137090b1f35",
+        "canonical_name": "Ilse Quell",
+        "observations": []
+      },
+      "Tobiah Fenwright": {
+        "entity_id": "58747c0d-b235-4df5-8ce1-0ad7cfe728dd",
+        "canonical_name": "Tobiah Fenwright",
+        "observations": []
+      },
+      "bakery by the east gate": {
+        "entity_id": "7b1d5739-cf2a-45fe-8466-17087317e1cf",
+        "canonical_name": "bakery by the east gate",
+        "observations": []
+      },
+      "harbour fund": {
+        "entity_id": "63f8b095-c4af-4cce-b82a-6da50b62e24a",
+        "canonical_name": "harbour fund",
+        "observations": []
+      },
+      "town clock": {
+        "entity_id": "ce0c70e5-8b85-4304-83df-b40447661ad6",
+        "canonical_name": "town clock",
+        "observations": []
+      },
+      "Hollis Brennick": {
+        "entity_id": "83ebe2b0-ddb9-473e-97e1-9f8e30d13697",
+        "canonical_name": "Hollis Brennick",
+        "observations": []
+      },
+      "нижний луг": {
+        "entity_id": "a8b956be-0e44-4a37-96ea-511dc3850af3",
+        "canonical_name": "нижний луг",
+        "observations": []
+      },
+      "фонд урожая": {
+        "entity_id": "2c484866-7d33-447f-a513-4600b275b286",
+        "canonical_name": "фонд урожая",
+        "observations": []
+      },
+      "церковный орган": {
+        "entity_id": "d565f612-2fca-4af3-a964-66c7963014eb",
+        "canonical_name": "церковный орган",
+        "observations": []
+      },
+      "Dorian Fenwright": {
+        "entity_id": "0d3db2cc-2c53-4f9e-ab40-001a026467c3",
+        "canonical_name": "Dorian Fenwright",
+        "observations": []
+      },
+      "Orla Hale": {
+        "entity_id": "5fb650bc-f597-4a9a-9a43-273705ce4b82",
+        "canonical_name": "Orla Hale",
+        "observations": []
+      },
+      "рынок фонарей": {
+        "entity_id": "26e208ca-cb91-4cb2-ba1f-3c4cfd92017d",
+        "canonical_name": "рынок фонарей",
+        "observations": []
+      },
+      "рыночный фонд": {
+        "entity_id": "8594af38-b79b-40d0-bb18-52f83690d2aa",
+        "canonical_name": "рыночный фонд",
+        "observations": []
+      },
+      "флюгер": {
+        "entity_id": "1c75e08f-322a-4c37-93cb-164136460a48",
+        "canonical_name": "флюгер",
+        "observations": []
+      },
+      "красильня": {
+        "entity_id": "3643e885-22e4-4952-90c2-a48a559c1e99",
+        "canonical_name": "красильня",
+        "observations": []
+      },
+      "крыша амбара": {
+        "entity_id": "d4e4ea37-1698-467d-aba9-6ca1ef821777",
+        "canonical_name": "крыша амбара",
+        "observations": []
+      },
+      "портовый фонд": {
+        "entity_id": "fd22b96c-b667-45a0-9670-68f47bdd512b",
+        "canonical_name": "портовый фонд",
+        "observations": []
+      },
+      "Ysolde Tarr": {
+        "entity_id": "939d6daf-bc18-4a33-908e-0b1ad5054022",
+        "canonical_name": "Ysolde Tarr",
+        "observations": []
+      },
+      "водяное колесо": {
+        "entity_id": "29137b8f-64f9-40f7-a77a-aec7ca3aece6",
+        "canonical_name": "водяное колесо",
+        "observations": []
+      },
+      "сторожевая башня": {
+        "entity_id": "546bb67d-39b2-4aef-b3cc-b10fc7da47cc",
+        "canonical_name": "сторожевая башня",
+        "observations": []
+      },
+      "фестивальный фонд": {
+        "entity_id": "7793f382-0813-4f4a-a48a-1a0f233a1d30",
+        "canonical_name": "фестивальный фонд",
+        "observations": []
+      },
+      "Nadia Quint": {
+        "entity_id": "c83b9045-3f86-4feb-8c8a-e0663586029f",
+        "canonical_name": "Nadia Quint",
+        "observations": []
+      },
+      "broken loom": {
+        "entity_id": "00d6cc5c-861b-4c26-b535-b08b337c760f",
+        "canonical_name": "broken loom",
+        "observations": []
+      },
+      "ferry landing": {
+        "entity_id": "ce6fa899-c983-47de-b091-b2f22c89b7bf",
+        "canonical_name": "ferry landing",
+        "observations": []
+      }
+    },
+    "chunks": null,
+    "source_facts": null,
+    "source_facts_truncated": null
+  },
+  "normalized_request": {
+    "query": "What does the corrected entry say?",
+    "query_timestamp": "T0+7200.000000",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ]
+  },
+  "normalized_body": {
+    "chunks": null,
+    "entities": {
+      "Anselm Ambry": {
+        "canonical_name": "Anselm Ambry",
+        "entity_id": "E1",
+        "observations": []
+      },
+      "Anselm Delacorte": {
+        "canonical_name": "Anselm Delacorte",
+        "entity_id": "E2",
+        "observations": []
+      },
+      "Bastian Thistlewood": {
+        "canonical_name": "Bastian Thistlewood",
+        "entity_id": "E3",
+        "observations": []
+      },
+      "Corvin Ivers": {
+        "canonical_name": "Corvin Ivers",
+        "entity_id": "E5",
+        "observations": []
+      },
+      "Dorian Fenwright": {
+        "canonical_name": "Dorian Fenwright",
+        "entity_id": "E6",
+        "observations": []
+      },
+      "Dorian Pellingham": {
+        "canonical_name": "Dorian Pellingham",
+        "entity_id": "E7",
+        "observations": []
+      },
+      "Dorian Rook": {
+        "canonical_name": "Dorian Rook",
+        "entity_id": "E8",
+        "observations": []
+      },
+      "Edric Lowe": {
+        "canonical_name": "Edric Lowe",
+        "entity_id": "E9",
+        "observations": []
+      },
+      "Fenna Carrow": {
+        "canonical_name": "Fenna Carrow",
+        "entity_id": "E10",
+        "observations": []
+      },
+      "Fenna Hale": {
+        "canonical_name": "Fenna Hale",
+        "entity_id": "E11",
+        "observations": []
+      },
+      "Greta Merriweather": {
+        "canonical_name": "Greta Merriweather",
+        "entity_id": "E12",
+        "observations": []
+      },
+      "Hollis Brennick": {
+        "canonical_name": "Hollis Brennick",
+        "entity_id": "E13",
+        "observations": []
+      },
+      "Ilse Quell": {
+        "canonical_name": "Ilse Quell",
+        "entity_id": "E14",
+        "observations": []
+      },
+      "Marit Marrow": {
+        "canonical_name": "Marit Marrow",
+        "entity_id": "E17",
+        "observations": []
+      },
+      "Nadia Quint": {
+        "canonical_name": "Nadia Quint",
+        "entity_id": "E18",
+        "observations": []
+      },
+      "Orla Hale": {
+        "canonical_name": "Orla Hale",
+        "entity_id": "E19",
+        "observations": []
+      },
+      "Pim Vey": {
+        "canonical_name": "Pim Vey",
+        "entity_id": "E20",
+        "observations": []
+      },
+      "Rauchfurt chronicle": {
+        "canonical_name": "Rauchfurt chronicle",
+        "entity_id": "E21",
+        "observations": []
+      },
+      "Rosalind Carrow": {
+        "canonical_name": "Rosalind Carrow",
+        "entity_id": "E22",
+        "observations": []
+      },
+      "Rosalind Pellingham": {
+        "canonical_name": "Rosalind Pellingham",
+        "entity_id": "E23",
+        "observations": []
+      },
+      "Saskia Tarr": {
+        "canonical_name": "Saskia Tarr",
+        "entity_id": "E25",
+        "observations": []
+      },
+      "Tamsin Delacorte": {
+        "canonical_name": "Tamsin Delacorte",
+        "entity_id": "E26",
+        "observations": []
+      },
+      "Tobiah Fenwright": {
+        "canonical_name": "Tobiah Fenwright",
+        "entity_id": "E27",
+        "observations": []
+      },
+      "Ysolde Tarr": {
+        "canonical_name": "Ysolde Tarr",
+        "entity_id": "E29",
+        "observations": []
+      },
+      "Yusra Okonkwo-Hart": {
+        "canonical_name": "Yusra Okonkwo-Hart",
+        "entity_id": "E30",
+        "observations": []
+      },
+      "bakery by the east gate": {
+        "canonical_name": "bakery by the east gate",
+        "entity_id": "E31",
+        "observations": []
+      },
+      "bakery oven": {
+        "canonical_name": "bakery oven",
+        "entity_id": "E32",
+        "observations": []
+      },
+      "bridge fund": {
+        "canonical_name": "bridge fund",
+        "entity_id": "E33",
+        "observations": []
+      },
+      "broken loom": {
+        "canonical_name": "broken loom",
+        "entity_id": "E34",
+        "observations": []
+      },
+      "chapel fund": {
+        "canonical_name": "chapel fund",
+        "entity_id": "E35",
+        "observations": []
+      },
+      "cider press": {
+        "canonical_name": "cider press",
+        "entity_id": "E37",
+        "observations": []
+      },
+      "clockmaker's yard": {
+        "canonical_name": "clockmaker's yard",
+        "entity_id": "E38",
+        "observations": []
+      },
+      "fallen fence": {
+        "canonical_name": "fallen fence",
+        "entity_id": "E39",
+        "observations": []
+      },
+      "ferry landing": {
+        "canonical_name": "ferry landing",
+        "entity_id": "E40",
+        "observations": []
+      },
+      "ferry winch": {
+        "canonical_name": "ferry winch",
+        "entity_id": "E41",
+        "observations": []
+      },
+      "fishing net": {
+        "canonical_name": "fishing net",
+        "entity_id": "E43",
+        "observations": []
+      },
+      "harbour fund": {
+        "canonical_name": "harbour fund",
+        "entity_id": "E44",
+        "observations": []
+      },
+      "harvest fund": {
+        "canonical_name": "harvest fund",
+        "entity_id": "E45",
+        "observations": []
+      },
+      "lantern market": {
+        "canonical_name": "lantern market",
+        "entity_id": "E46",
+        "observations": []
+      },
+      "market fund": {
+        "canonical_name": "market fund",
+        "entity_id": "E47",
+        "observations": []
+      },
+      "old granary": {
+        "canonical_name": "old granary",
+        "entity_id": "E48",
+        "observations": []
+      },
+      "orchard behind the inn": {
+        "canonical_name": "orchard behind the inn",
+        "entity_id": "E49",
+        "observations": []
+      },
+      "reed beds below the weir": {
+        "canonical_name": "reed beds below the weir",
+        "entity_id": "E50",
+        "observations": []
+      },
+      "rowboat": {
+        "canonical_name": "rowboat",
+        "entity_id": "E51",
+        "observations": []
+      },
+      "school fund": {
+        "canonical_name": "school fund",
+        "entity_id": "E52",
+        "observations": []
+      },
+      "schoolhouse on Copper Hill": {
+        "canonical_name": "schoolhouse on Copper Hill",
+        "entity_id": "E53",
+        "observations": []
+      },
+      "stone bridge over the Lisse": {
+        "canonical_name": "stone bridge over the Lisse",
+        "entity_id": "E54",
+        "observations": []
+      },
+      "town clock": {
+        "canonical_name": "town clock",
+        "entity_id": "E55",
+        "observations": []
+      },
+      "watch tower": {
+        "canonical_name": "watch tower",
+        "entity_id": "E56",
+        "observations": []
+      },
+      "водяное колесо": {
+        "canonical_name": "водяное колесо",
+        "entity_id": "E59",
+        "observations": []
+      },
+      "красильня": {
+        "canonical_name": "красильня",
+        "entity_id": "E61",
+        "observations": []
+      },
+      "крыша амбара": {
+        "canonical_name": "крыша амбара",
+        "entity_id": "E62",
+        "observations": []
+      },
+      "нижний луг": {
+        "canonical_name": "нижний луг",
+        "entity_id": "E65",
+        "observations": []
+      },
+      "портовый фонд": {
+        "canonical_name": "портовый фонд",
+        "entity_id": "E66",
+        "observations": []
+      },
+      "рынок фонарей": {
+        "canonical_name": "рынок фонарей",
+        "entity_id": "E67",
+        "observations": []
+      },
+      "рыночный фонд": {
+        "canonical_name": "рыночный фонд",
+        "entity_id": "E68",
+        "observations": []
+      },
+      "сторожевая башня": {
+        "canonical_name": "сторожевая башня",
+        "entity_id": "E70",
+        "observations": []
+      },
+      "фестивальный фонд": {
+        "canonical_name": "фестивальный фонд",
+        "entity_id": "E71",
+        "observations": []
+      },
+      "флюгер": {
+        "canonical_name": "флюгер",
+        "entity_id": "E72",
+        "observations": []
+      },
+      "фонд урожая": {
+        "canonical_name": "фонд урожая",
+        "entity_id": "E73",
+        "observations": []
+      },
+      "церковный орган": {
+        "canonical_name": "церковный орган",
+        "entity_id": "E75",
+        "observations": []
+      }
+    },
+    "results": [
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Delacorte",
+          "Dorian Pellingham",
+          "Rauchfurt chronicle",
+          "Rosalind Carrow",
+          "cider press",
+          "harvest fund",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "id": "OBS134",
+        "mentioned_at": "T0-262799.970000",
+        "metadata": {},
+        "occurred_end": "T0-11786399.970000",
+        "occurred_start": "T0-11786399.970000",
+        "scores": {
+          "final": 1.0252054796423136,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.5016417824495053
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Corrected entry 56 records Rosalind Carrow and Anselm Delacorte repairing a warped cider press.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s19-delta_rauchfurt-chronicle_2",
+        "context": "",
+        "document_id": "rauchfurt-chronicle",
+        "entities": [
+          "Anselm Delacorte",
+          "Dorian Pellingham",
+          "Rauchfurt chronicle",
+          "Rosalind Carrow",
+          "cider press",
+          "harvest fund",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "id": "MU14",
+        "mentioned_at": "T0-262799.970000",
+        "metadata": {},
+        "occurred_end": "T0-11786399.970000",
+        "occurred_start": "T0-11786399.970000",
+        "scores": {
+          "final": 1.0047013700494674,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.37065866289101135
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "In the corrected entry 56, Rosalind Carrow and Anselm Delacorte repaired a warped cider press that had been out of use since the September storm; the five-hour job cost 44 silver marks from the harvest fund. Anselm told Dorian Pellingham it was done and promised to inspect it again after 3 days. | When: October 16, 2025 | Where: Stone bridge over the Lisse; watch tower | Involving: Rosalind Carrow, Anselm Delacorte, Dorian Pellingham",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s19-delta_rauchfurt-chronicle_2",
+        "context": "",
+        "document_id": "rauchfurt-chronicle",
+        "entities": [
+          "Fenna Hale",
+          "Greta Merriweather",
+          "Pim Vey",
+          "Rauchfurt chronicle",
+          "chapel fund",
+          "cider press",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "id": "MU13",
+        "mentioned_at": "T0-262799.980000",
+        "metadata": null,
+        "occurred_end": "T0-18784799.980000",
+        "occurred_start": "T0-18784799.980000",
+        "scores": {
+          "final": 0.9710136987557078,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Pim Vey and Greta Merriweather repaired a warped cider press that had been out of use since the December storm; the two-hour job cost 89 silver marks from the chapel fund. Greta told Fenna Hale it was done and promised to inspect it again after 3 days. | When: July 27, 2025 | Where: Stone bridge over the Lisse; watch tower | Involving: Pim Vey, Greta Merriweather, Fenna Hale",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Delacorte",
+          "Dorian Pellingham",
+          "Rauchfurt chronicle",
+          "Rosalind Carrow",
+          "cider press",
+          "harvest fund",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "id": "OBS132",
+        "mentioned_at": "T0-262799.970000",
+        "metadata": {},
+        "occurred_end": "T0-11786399.970000",
+        "occurred_start": "T0-11786399.970000",
+        "scores": {
+          "final": 0.9636931508637747,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.31747306717858503
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Anselm Delacorte told Dorian Pellingham the repair was done.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Delacorte",
+          "Dorian Pellingham",
+          "Rauchfurt chronicle",
+          "Rosalind Carrow",
+          "cider press",
+          "harvest fund",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "id": "OBS115",
+        "mentioned_at": "T0-262799.970000",
+        "metadata": {},
+        "occurred_end": "T0-11786399.970000",
+        "occurred_start": "T0-11786399.970000",
+        "scores": {
+          "final": 0.9431890412709285,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.31707774899560215
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The repair was paid for from the harvest fund.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Fenna Hale",
+          "Greta Merriweather",
+          "Pim Vey",
+          "Rauchfurt chronicle",
+          "chapel fund",
+          "cider press",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "id": "OBS143",
+        "mentioned_at": "T0-262799.980000",
+        "metadata": {},
+        "occurred_end": "T0-18784799.980000",
+        "occurred_start": "T0-18784799.980000",
+        "scores": {
+          "final": 0.941589041217656,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3225994488693258
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The repair was paid for from the chapel fund.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s19-delta_rauchfurt-chronicle_2",
+        "context": "",
+        "document_id": "rauchfurt-chronicle",
+        "entities": [
+          "Anselm Ambry",
+          "Dorian Rook",
+          "Rauchfurt chronicle",
+          "Rosalind Pellingham",
+          "lantern market",
+          "orchard behind the inn",
+          "rowboat",
+          "school fund"
+        ],
+        "id": "MU16",
+        "mentioned_at": "T0-262799.990000",
+        "metadata": null,
+        "occurred_end": "T0-21463199.990000",
+        "occurred_start": "T0-21463199.990000",
+        "scores": {
+          "final": 0.9349205480067224,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Rosalind Pellingham and Anselm Ambry repaired a leaking rowboat that had been out of use since the November storm; the seven-hour job cost 76 silver marks from the school fund. Anselm told Dorian Rook it was done and promised to inspect it again after 11 days. | When: June 26, 2025 | Where: Orchard behind the inn; lantern market | Involving: Rosalind Pellingham, Anselm Ambry, Dorian Rook",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Delacorte",
+          "Dorian Pellingham",
+          "Rauchfurt chronicle",
+          "Rosalind Carrow",
+          "cider press",
+          "harvest fund",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "id": "OBS128",
+        "mentioned_at": "T0-262799.970000",
+        "metadata": {},
+        "occurred_end": "T0-11786399.970000",
+        "occurred_start": "T0-11786399.970000",
+        "scores": {
+          "final": 0.8816767124923897,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3128101797900552
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The cider press was repaired on October 16, 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s19-delta_rauchfurt-chronicle_1",
+        "context": "",
+        "document_id": "rauchfurt-chronicle",
+        "entities": [
+          "Anselm Ambry",
+          "Edric Lowe",
+          "Tamsin Delacorte",
+          "chapel fund",
+          "fallen fence",
+          "old granary"
+        ],
+        "id": "MU12",
+        "mentioned_at": "T0-262799.990000",
+        "metadata": null,
+        "occurred_end": "T0-27251999.990000",
+        "occurred_start": "T0-27251999.990000",
+        "scores": {
+          "final": 0.8807671233479198,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Tamsin Delacorte and Edric Lowe repaired a fallen fence in 7 hours for 88 silver marks from the chapel fund; Edric told Anselm Ambry the job was done and promised to inspect it again after 5 days. | When: April 20, 2025 | Where: Old granary | Involving: Tamsin Delacorte, Edric Lowe, Anselm Ambry | The fence had been out of use since the storm of May.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s19-delta_rauchfurt-chronicle_1",
+        "context": "",
+        "document_id": "rauchfurt-chronicle",
+        "entities": [
+          "Bastian Thistlewood",
+          "Fenna Carrow",
+          "Yusra Okonkwo-Hart",
+          "ferry winch",
+          "harvest fund",
+          "reed beds below the weir"
+        ],
+        "id": "MU9",
+        "mentioned_at": "T0-262799.960000",
+        "metadata": null,
+        "occurred_end": "T0-24400799.960000",
+        "occurred_start": "T0-24400799.960000",
+        "scores": {
+          "final": 0.8790410961263319,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Bastian Thistlewood and Yusra Okonkwo-Hart repaired the ferry winch in 4 hours for 37 silver marks from the harvest fund; Yusra told Wenna Carrow the job was done and promised to inspect it again after 8 days. | When: May 23, 2025 | Where: Reed beds below the weir | Involving: Bastian Thistlewood, Yusra Okonkwo-Hart, Wenna Carrow | The ferry winch had been out of use since the storm of August.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s19-delta_rauchfurt-chronicle_2",
+        "context": "",
+        "document_id": "rauchfurt-chronicle",
+        "entities": [
+          "Edric Lowe",
+          "Marit Marrow",
+          "Rauchfurt chronicle",
+          "Saskia Tarr",
+          "bridge fund",
+          "clockmaker's yard",
+          "fishing net",
+          "orchard behind the inn"
+        ],
+        "id": "MU15",
+        "mentioned_at": "T0-262800.000000",
+        "metadata": null,
+        "occurred_end": "T0-21549600.000000",
+        "occurred_start": "T0-21549600.000000",
+        "scores": {
+          "final": 0.8765917808219178,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Edric Lowe and Marit Marrow repaired a torn fishing net that had been out of use since the October storm; the six-hour job cost 63 silver marks from the bridge fund. Marit told Saskia Tarr it was done and promised to inspect it again after 10 days. | When: June 25, 2025 | Where: Clockmaker's yard; orchard behind the inn | Involving: Edric Lowe, Marit Marrow, Saskia Tarr",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Edric Lowe",
+          "Marit Marrow",
+          "Rauchfurt chronicle",
+          "Saskia Tarr",
+          "bridge fund",
+          "clockmaker's yard",
+          "fishing net",
+          "orchard behind the inn"
+        ],
+        "id": "OBS110",
+        "mentioned_at": "T0-262800.000000",
+        "metadata": {},
+        "occurred_end": "T0-21549600.000000",
+        "occurred_start": "T0-21549600.000000",
+        "scores": {
+          "final": 0.8669589041095891,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3163811215772159
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The repair took place at Clockmaker's yard and the orchard behind the inn.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Fenna Hale",
+          "Greta Merriweather",
+          "Pim Vey",
+          "Rauchfurt chronicle",
+          "chapel fund",
+          "cider press",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "id": "OBS118",
+        "mentioned_at": "T0-262799.980000",
+        "metadata": {},
+        "occurred_end": "T0-18784799.980000",
+        "occurred_start": "T0-18784799.980000",
+        "scores": {
+          "final": 0.8631232877828513,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3128861317776199
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The repair cost 89 silver marks.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Bastian Thistlewood",
+          "Fenna Carrow",
+          "Yusra Okonkwo-Hart",
+          "ferry winch",
+          "harvest fund",
+          "reed beds below the weir"
+        ],
+        "id": "OBS20",
+        "mentioned_at": "T0-262799.960000",
+        "metadata": null,
+        "occurred_end": "T0-24400799.960000",
+        "occurred_start": "T0-24400799.960000",
+        "scores": {
+          "final": 0.8412328769381024,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Bastian Thistlewood and Yusra Okonkwo-Hart repaired the ferry winch.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Ivers",
+          "Greta Merriweather",
+          "Rosalind Pellingham",
+          "bakery oven",
+          "market fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "id": "OBS80",
+        "mentioned_at": "T0-262799.980000",
+        "metadata": null,
+        "occurred_end": "T0-24573599.980000",
+        "occurred_start": "T0-24573599.980000",
+        "scores": {
+          "final": 0.8213753425761036,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Corvin Ivers and Rosalind Pellingham repaired the bakery oven.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Delacorte",
+          "Dorian Pellingham",
+          "Rauchfurt chronicle",
+          "Rosalind Carrow",
+          "cider press",
+          "harvest fund",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "id": "OBS138",
+        "mentioned_at": "T0-262799.970000",
+        "metadata": {},
+        "occurred_end": "T0-11786399.970000",
+        "occurred_start": "T0-11786399.970000",
+        "scores": {
+          "final": 0.8201643837138509,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.30440329924182685
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The repair cost 44 silver marks.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Ilse Quell",
+          "Pim Vey",
+          "Tobiah Fenwright",
+          "bakery by the east gate",
+          "harbour fund",
+          "town clock"
+        ],
+        "id": "OBS90",
+        "mentioned_at": "T0-262799.970000",
+        "metadata": {},
+        "occurred_end": "T0-24487199.970000",
+        "occurred_start": "T0-24487199.970000",
+        "scores": {
+          "final": 0.7935123289269406,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.30517449761583526
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The repair took place at the Bakery by the east gate.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Edric Lowe",
+          "Marit Marrow",
+          "Rauchfurt chronicle",
+          "Saskia Tarr",
+          "bridge fund",
+          "clockmaker's yard",
+          "fishing net",
+          "orchard behind the inn"
+        ],
+        "id": "OBS119",
+        "mentioned_at": "T0-262800.000000",
+        "metadata": {},
+        "occurred_end": "T0-21549600.000000",
+        "occurred_start": "T0-21549600.000000",
+        "scores": {
+          "final": 0.789895890410959,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.30461300963742954
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The repair cost 63 silver marks.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Ivers",
+          "Hollis Brennick",
+          "Pim Vey",
+          "нижний луг",
+          "фонд урожая",
+          "церковный орган"
+        ],
+        "id": "OBS36",
+        "mentioned_at": "T0-262799.970000",
+        "metadata": null,
+        "occurred_end": "T0-30275999.970000",
+        "occurred_start": "T0-30275999.970000",
+        "scores": {
+          "final": 0.7819999999999999,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Corvin Ivers пообещал повторно осмотреть орган через 10 дней.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Ivers",
+          "Hollis Brennick",
+          "Pim Vey",
+          "нижний луг",
+          "фонд урожая",
+          "церковный орган"
+        ],
+        "id": "OBS102",
+        "mentioned_at": "T0-262799.970000",
+        "metadata": null,
+        "occurred_end": "T0-30275999.970000",
+        "occurred_start": "T0-30275999.970000",
+        "scores": {
+          "final": 0.7636,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Corvin Ivers сообщил Pim Vey о завершении работы.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Edric Lowe",
+          "Marit Marrow",
+          "Rauchfurt chronicle",
+          "Saskia Tarr",
+          "bridge fund",
+          "clockmaker's yard",
+          "fishing net",
+          "orchard behind the inn"
+        ],
+        "id": "OBS109",
+        "mentioned_at": "T0-262800.000000",
+        "metadata": {},
+        "occurred_end": "T0-21549600.000000",
+        "occurred_start": "T0-21549600.000000",
+        "scores": {
+          "final": 0.7513643835616439,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.30403392128818174
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The repair was paid for from the bridge fund.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Fenna Hale",
+          "Greta Merriweather",
+          "Pim Vey",
+          "Rauchfurt chronicle",
+          "chapel fund",
+          "cider press",
+          "stone bridge over the Lisse",
+          "watch tower"
+        ],
+        "id": "OBS122",
+        "mentioned_at": "T0-262799.980000",
+        "metadata": {},
+        "occurred_end": "T0-18784799.980000",
+        "occurred_start": "T0-18784799.980000",
+        "scores": {
+          "final": 0.7454246576306444,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3026526554694764
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The cider press was repaired on July 27, 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Dorian Fenwright",
+          "Edric Lowe",
+          "Orla Hale",
+          "рынок фонарей",
+          "рыночный фонд",
+          "флюгер"
+        ],
+        "id": "OBS52",
+        "mentioned_at": "T0-262799.990000",
+        "metadata": null,
+        "occurred_end": "T0-32867999.990000",
+        "occurred_start": "T0-32867999.990000",
+        "scores": {
+          "final": 0.7452,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Dorian Fenwright и Orla Hale отремонтировали флюгер.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Ambry",
+          "Edric Lowe",
+          "Tamsin Delacorte",
+          "chapel fund",
+          "fallen fence",
+          "old granary"
+        ],
+        "id": "OBS6",
+        "mentioned_at": "T0-262799.990000",
+        "metadata": null,
+        "occurred_end": "T0-27251999.990000",
+        "occurred_start": "T0-27251999.990000",
+        "scores": {
+          "final": 0.7324273973103754,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Edric Lowe promised to inspect the fence again after 5 days.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Ambry",
+          "Edric Lowe",
+          "Tamsin Delacorte",
+          "chapel fund",
+          "fallen fence",
+          "old granary"
+        ],
+        "id": "OBS29",
+        "mentioned_at": "T0-262799.990000",
+        "metadata": null,
+        "occurred_end": "T0-27251999.990000",
+        "occurred_start": "T0-27251999.990000",
+        "scores": {
+          "final": 0.7138849315556824,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Edric Lowe told Anselm Ambry the job was done.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Ambry",
+          "Dorian Rook",
+          "Rauchfurt chronicle",
+          "Rosalind Pellingham",
+          "lantern market",
+          "orchard behind the inn",
+          "rowboat",
+          "school fund"
+        ],
+        "id": "OBS125",
+        "mentioned_at": "T0-262799.990000",
+        "metadata": {},
+        "occurred_end": "T0-21463199.990000",
+        "occurred_start": "T0-21463199.990000",
+        "scores": {
+          "final": 0.713238356211314,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3011786860000414
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The repair cost 76 silver marks.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Fenna Carrow",
+          "Rosalind Pellingham",
+          "Tamsin Delacorte",
+          "красильня",
+          "крыша амбара",
+          "портовый фонд"
+        ],
+        "id": "OBS21",
+        "mentioned_at": "T0-262799.980000",
+        "metadata": null,
+        "occurred_end": "T0-30362399.980000",
+        "occurred_start": "T0-30362399.980000",
+        "scores": {
+          "final": 0.69,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Fenna Carrow и Tamsin Delacorte отремонтировали крышу амбара.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Ivers",
+          "Hollis Brennick",
+          "Pim Vey",
+          "нижний луг",
+          "фонд урожая",
+          "церковный орган"
+        ],
+        "id": "OBS99",
+        "mentioned_at": "T0-262799.970000",
+        "metadata": null,
+        "occurred_end": "T0-30275999.970000",
+        "occurred_start": "T0-30275999.970000",
+        "scores": {
+          "final": 0.6716,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Hollis Brennick и Corvin Ivers отремонтировали церковный орган.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Ilse Quell",
+          "Ysolde Tarr",
+          "Yusra Okonkwo-Hart",
+          "водяное колесо",
+          "сторожевая башня",
+          "фестивальный фонд"
+        ],
+        "id": "OBS27",
+        "mentioned_at": "T0-262799.960000",
+        "metadata": null,
+        "occurred_end": "T0-30189599.960000",
+        "occurred_start": "T0-30189599.960000",
+        "scores": {
+          "final": 0.6623999999999999,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Ilse Quell пообещала повторно осмотреть колесо через 11 дней.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Ilse Quell",
+          "Ysolde Tarr",
+          "Yusra Okonkwo-Hart",
+          "водяное колесо",
+          "сторожевая башня",
+          "фестивальный фонд"
+        ],
+        "id": "OBS49",
+        "mentioned_at": "T0-262799.960000",
+        "metadata": null,
+        "occurred_end": "T0-30189599.960000",
+        "occurred_start": "T0-30189599.960000",
+        "scores": {
+          "final": 0.6531999999999999,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Ilse Quell сообщила Yusra Okonkwo-Hart о завершении работы.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Marit Marrow",
+          "Nadia Quint",
+          "Orla Hale",
+          "broken loom",
+          "ferry landing",
+          "school fund"
+        ],
+        "id": "OBS62",
+        "mentioned_at": "T0-262800.000000",
+        "metadata": null,
+        "occurred_end": "T0-27338400.000000",
+        "occurred_start": "T0-27338400.000000",
+        "scores": {
+          "final": 0.6486027397260273,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Nadia Quint promised to inspect the loom again after 4 days.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Marit Marrow",
+          "Nadia Quint",
+          "Orla Hale",
+          "broken loom",
+          "ferry landing",
+          "school fund"
+        ],
+        "id": "OBS15",
+        "mentioned_at": "T0-262800.000000",
+        "metadata": null,
+        "occurred_end": "T0-27338400.000000",
+        "occurred_start": "T0-27338400.000000",
+        "scores": {
+          "final": 0.6393369863013698,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Nadia Quint told Marit Marrow the job was done.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Marit Marrow",
+          "Nadia Quint",
+          "Orla Hale",
+          "broken loom",
+          "ferry landing",
+          "school fund"
+        ],
+        "id": "OBS1",
+        "mentioned_at": "T0-262800.000000",
+        "metadata": null,
+        "occurred_end": "T0-27338400.000000",
+        "occurred_start": "T0-27338400.000000",
+        "scores": {
+          "final": 0.6300712328767123,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Orla Hale and Nadia Quint repaired a broken loom.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Dorian Fenwright",
+          "Edric Lowe",
+          "Orla Hale",
+          "рынок фонарей",
+          "рыночный фонд",
+          "флюгер"
+        ],
+        "id": "OBS64",
+        "mentioned_at": "T0-262799.990000",
+        "metadata": null,
+        "occurred_end": "T0-32867999.990000",
+        "occurred_start": "T0-32867999.990000",
+        "scores": {
+          "final": 0.6163999999999998,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Orla Hale пообещала повторно осмотреть флюгер через 8 дней.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Ivers",
+          "Greta Merriweather",
+          "Rosalind Pellingham",
+          "bakery oven",
+          "market fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "id": "OBS31",
+        "mentioned_at": "T0-262799.980000",
+        "metadata": null,
+        "occurred_end": "T0-24573599.980000",
+        "occurred_start": "T0-24573599.980000",
+        "scores": {
+          "final": 0.6136712329591578,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Repairing the bakery oven took 2 hours.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Dorian Fenwright",
+          "Edric Lowe",
+          "Orla Hale",
+          "рынок фонарей",
+          "рыночный фонд",
+          "флюгер"
+        ],
+        "id": "OBS38",
+        "mentioned_at": "T0-262799.990000",
+        "metadata": null,
+        "occurred_end": "T0-32867999.990000",
+        "occurred_start": "T0-32867999.990000",
+        "scores": {
+          "final": 0.6071999999999999,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Orla Hale сообщила Edric Lowe о завершении работы.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Bastian Thistlewood",
+          "Fenna Carrow",
+          "Yusra Okonkwo-Hart",
+          "ferry winch",
+          "harvest fund",
+          "reed beds below the weir"
+        ],
+        "id": "OBS23",
+        "mentioned_at": "T0-262799.960000",
+        "metadata": null,
+        "occurred_end": "T0-24400799.960000",
+        "occurred_start": "T0-24400799.960000",
+        "scores": {
+          "final": 0.5954794522146117,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Repairing the ferry winch took 4 hours.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Ambry",
+          "Edric Lowe",
+          "Tamsin Delacorte",
+          "chapel fund",
+          "fallen fence",
+          "old granary"
+        ],
+        "id": "OBS54",
+        "mentioned_at": "T0-262799.990000",
+        "metadata": null,
+        "occurred_end": "T0-27251999.990000",
+        "occurred_start": "T0-27251999.990000",
+        "scores": {
+          "final": 0.5933589041501776,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Repairing the fence took 7 hours.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Ivers",
+          "Greta Merriweather",
+          "Rosalind Pellingham",
+          "bakery oven",
+          "market fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "id": "OBS94",
+        "mentioned_at": "T0-262799.980000",
+        "metadata": null,
+        "occurred_end": "T0-24573599.980000",
+        "occurred_start": "T0-24573599.980000",
+        "scores": {
+          "final": 0.5759068493924404,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Rosalind Pellingham promised to inspect the bakery oven again after 6 days.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Marit Marrow",
+          "Nadia Quint",
+          "Orla Hale",
+          "broken loom",
+          "ferry landing",
+          "school fund"
+        ],
+        "id": "OBS37",
+        "mentioned_at": "T0-262800.000000",
+        "metadata": null,
+        "occurred_end": "T0-27338400.000000",
+        "occurred_start": "T0-27338400.000000",
+        "scores": {
+          "final": 0.5744767123287672,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Repairing the loom took 6 hours.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Ivers",
+          "Greta Merriweather",
+          "Rosalind Pellingham",
+          "bakery oven",
+          "market fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "id": "OBS4",
+        "mentioned_at": "T0-262799.980000",
+        "metadata": null,
+        "occurred_end": "T0-24573599.980000",
+        "occurred_start": "T0-24573599.980000",
+        "scores": {
+          "final": 0.566465753500761,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Rosalind Pellingham told Greta Merriweather the job was done.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Ambry",
+          "Edric Lowe",
+          "Tamsin Delacorte",
+          "chapel fund",
+          "fallen fence",
+          "old granary"
+        ],
+        "id": "OBS84",
+        "mentioned_at": "T0-262799.990000",
+        "metadata": null,
+        "occurred_end": "T0-27251999.990000",
+        "occurred_start": "T0-27251999.990000",
+        "scores": {
+          "final": 0.547002739763445,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Tamsin Delacorte and Edric Lowe repaired a fallen fence.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Fenna Carrow",
+          "Rosalind Pellingham",
+          "Tamsin Delacorte",
+          "красильня",
+          "крыша амбара",
+          "портовый фонд"
+        ],
+        "id": "OBS98",
+        "mentioned_at": "T0-262799.980000",
+        "metadata": null,
+        "occurred_end": "T0-30362399.980000",
+        "occurred_start": "T0-30362399.980000",
+        "scores": {
+          "final": 0.5336,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Tamsin Delacorte пообещала повторно осмотреть крышу через 9 дней.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Ivers",
+          "Greta Merriweather",
+          "Rosalind Pellingham",
+          "bakery oven",
+          "market fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "id": "OBS30",
+        "mentioned_at": "T0-262799.980000",
+        "metadata": null,
+        "occurred_end": "T0-24573599.980000",
+        "occurred_start": "T0-24573599.980000",
+        "scores": {
+          "final": 0.5287013699340437,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The bakery oven was repaired on May 21, 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Fenna Carrow",
+          "Rosalind Pellingham",
+          "Tamsin Delacorte",
+          "красильня",
+          "крыша амбара",
+          "портовый фонд"
+        ],
+        "id": "OBS25",
+        "mentioned_at": "T0-262799.980000",
+        "metadata": null,
+        "occurred_end": "T0-30362399.980000",
+        "occurred_start": "T0-30362399.980000",
+        "scores": {
+          "final": 0.5243999999999999,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Tamsin Delacorte сообщила Rosalind Pellingham о завершении работы.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Ambry",
+          "Edric Lowe",
+          "Tamsin Delacorte",
+          "chapel fund",
+          "fallen fence",
+          "old granary"
+        ],
+        "id": "OBS75",
+        "mentioned_at": "T0-262799.990000",
+        "metadata": null,
+        "occurred_end": "T0-27251999.990000",
+        "occurred_start": "T0-27251999.990000",
+        "scores": {
+          "final": 0.5099178082540589,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The fence had been out of use since the storm of May.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Ambry",
+          "Edric Lowe",
+          "Tamsin Delacorte",
+          "chapel fund",
+          "fallen fence",
+          "old granary"
+        ],
+        "id": "OBS43",
+        "mentioned_at": "T0-262799.990000",
+        "metadata": null,
+        "occurred_end": "T0-27251999.990000",
+        "occurred_start": "T0-27251999.990000",
+        "scores": {
+          "final": 0.5006465753767123,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The fence was repaired at the Old granary.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Bastian Thistlewood",
+          "Fenna Carrow",
+          "Yusra Okonkwo-Hart",
+          "ferry winch",
+          "harvest fund",
+          "reed beds below the weir"
+        ],
+        "id": "OBS34",
+        "mentioned_at": "T0-262799.960000",
+        "metadata": null,
+        "occurred_end": "T0-24400799.960000",
+        "occurred_start": "T0-24400799.960000",
+        "scores": {
+          "final": 0.49150684944698125,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The ferry winch had been out of use since the storm of August.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Ambry",
+          "Edric Lowe",
+          "Tamsin Delacorte",
+          "chapel fund",
+          "fallen fence",
+          "old granary"
+        ],
+        "id": "OBS42",
+        "mentioned_at": "T0-262799.990000",
+        "metadata": null,
+        "occurred_end": "T0-27251999.990000",
+        "occurred_start": "T0-27251999.990000",
+        "scores": {
+          "final": 0.4913753424993658,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The fence was repaired on April 20, 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Bastian Thistlewood",
+          "Fenna Carrow",
+          "Yusra Okonkwo-Hart",
+          "ferry winch",
+          "harvest fund",
+          "reed beds below the weir"
+        ],
+        "id": "OBS74",
+        "mentioned_at": "T0-262799.960000",
+        "metadata": null,
+        "occurred_end": "T0-24400799.960000",
+        "occurred_start": "T0-24400799.960000",
+        "scores": {
+          "final": 0.4820547946499239,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The ferry winch was repaired on May 23, 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Marit Marrow",
+          "Nadia Quint",
+          "Orla Hale",
+          "broken loom",
+          "ferry landing",
+          "school fund"
+        ],
+        "id": "OBS5",
+        "mentioned_at": "T0-262800.000000",
+        "metadata": null,
+        "occurred_end": "T0-27338400.000000",
+        "occurred_start": "T0-27338400.000000",
+        "scores": {
+          "final": 0.46328767123287673,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The loom had been out of use since the storm of April.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Marit Marrow",
+          "Nadia Quint",
+          "Orla Hale",
+          "broken loom",
+          "ferry landing",
+          "school fund"
+        ],
+        "id": "OBS50",
+        "mentioned_at": "T0-262800.000000",
+        "metadata": null,
+        "occurred_end": "T0-27338400.000000",
+        "occurred_start": "T0-27338400.000000",
+        "scores": {
+          "final": 0.4540219178082192,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The loom was repaired at the Ferry landing.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Marit Marrow",
+          "Nadia Quint",
+          "Orla Hale",
+          "broken loom",
+          "ferry landing",
+          "school fund"
+        ],
+        "id": "OBS82",
+        "mentioned_at": "T0-262800.000000",
+        "metadata": null,
+        "occurred_end": "T0-27338400.000000",
+        "occurred_start": "T0-27338400.000000",
+        "scores": {
+          "final": 0.44475616438356164,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The loom was repaired on April 19, 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Ivers",
+          "Greta Merriweather",
+          "Rosalind Pellingham",
+          "bakery oven",
+          "market fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "id": "OBS51",
+        "mentioned_at": "T0-262799.980000",
+        "metadata": null,
+        "occurred_end": "T0-24573599.980000",
+        "occurred_start": "T0-24573599.980000",
+        "scores": {
+          "final": 0.4437315069089295,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The oven had been out of use since the storm of June.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Bastian Thistlewood",
+          "Fenna Carrow",
+          "Yusra Okonkwo-Hart",
+          "ferry winch",
+          "harvest fund",
+          "reed beds below the weir"
+        ],
+        "id": "OBS69",
+        "mentioned_at": "T0-262799.960000",
+        "metadata": null,
+        "occurred_end": "T0-24400799.960000",
+        "occurred_start": "T0-24400799.960000",
+        "scores": {
+          "final": 0.4347945206646372,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The repair took place at the Reed beds below the weir.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Ivers",
+          "Greta Merriweather",
+          "Rosalind Pellingham",
+          "bakery oven",
+          "market fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "id": "OBS101",
+        "mentioned_at": "T0-262799.980000",
+        "metadata": null,
+        "occurred_end": "T0-24573599.980000",
+        "occurred_start": "T0-24573599.980000",
+        "scores": {
+          "final": 0.4248493151255707,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The repair took place at the Schoolhouse on Copper Hill.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Ivers",
+          "Greta Merriweather",
+          "Rosalind Pellingham",
+          "bakery oven",
+          "market fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "id": "OBS45",
+        "mentioned_at": "T0-262799.980000",
+        "metadata": null,
+        "occurred_end": "T0-24573599.980000",
+        "occurred_start": "T0-24573599.980000",
+        "scores": {
+          "final": 0.4154082192338915,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The work cost 101 silver marks.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Bastian Thistlewood",
+          "Fenna Carrow",
+          "Yusra Okonkwo-Hart",
+          "ferry winch",
+          "harvest fund",
+          "reed beds below the weir"
+        ],
+        "id": "OBS104",
+        "mentioned_at": "T0-262799.960000",
+        "metadata": null,
+        "occurred_end": "T0-24400799.960000",
+        "occurred_start": "T0-24400799.960000",
+        "scores": {
+          "final": 0.4064383562734652,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The work cost 37 silver marks.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Marit Marrow",
+          "Nadia Quint",
+          "Orla Hale",
+          "broken loom",
+          "ferry landing",
+          "school fund"
+        ],
+        "id": "OBS81",
+        "mentioned_at": "T0-262800.000000",
+        "metadata": null,
+        "occurred_end": "T0-27338400.000000",
+        "occurred_start": "T0-27338400.000000",
+        "scores": {
+          "final": 0.3891616438356164,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The work cost 75 silver marks.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Ambry",
+          "Edric Lowe",
+          "Tamsin Delacorte",
+          "chapel fund",
+          "fallen fence",
+          "old granary"
+        ],
+        "id": "OBS70",
+        "mentioned_at": "T0-262799.990000",
+        "metadata": null,
+        "occurred_end": "T0-27251999.990000",
+        "occurred_start": "T0-27251999.990000",
+        "scores": {
+          "final": 0.38012054797120753,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The work cost 88 silver marks.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Ambry",
+          "Edric Lowe",
+          "Tamsin Delacorte",
+          "chapel fund",
+          "fallen fence",
+          "old granary"
+        ],
+        "id": "OBS91",
+        "mentioned_at": "T0-262799.990000",
+        "metadata": null,
+        "occurred_end": "T0-27251999.990000",
+        "occurred_start": "T0-27251999.990000",
+        "scores": {
+          "final": 0.370849315093861,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The work was paid for from the chapel fund.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Bastian Thistlewood",
+          "Fenna Carrow",
+          "Yusra Okonkwo-Hart",
+          "ferry winch",
+          "harvest fund",
+          "reed beds below the weir"
+        ],
+        "id": "OBS100",
+        "mentioned_at": "T0-262799.960000",
+        "metadata": null,
+        "occurred_end": "T0-24400799.960000",
+        "occurred_start": "T0-24400799.960000",
+        "scores": {
+          "final": 0.3686301370852359,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The work was paid for from the harvest fund.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Ivers",
+          "Greta Merriweather",
+          "Rosalind Pellingham",
+          "bakery oven",
+          "market fund",
+          "schoolhouse on Copper Hill"
+        ],
+        "id": "OBS106",
+        "mentioned_at": "T0-262799.980000",
+        "metadata": null,
+        "occurred_end": "T0-24573599.980000",
+        "occurred_start": "T0-24573599.980000",
+        "scores": {
+          "final": 0.3587616438838153,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The work was paid for from the market fund.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Marit Marrow",
+          "Nadia Quint",
+          "Orla Hale",
+          "broken loom",
+          "ferry landing",
+          "school fund"
+        ],
+        "id": "OBS47",
+        "mentioned_at": "T0-262800.000000",
+        "metadata": null,
+        "occurred_end": "T0-27338400.000000",
+        "occurred_start": "T0-27338400.000000",
+        "scores": {
+          "final": 0.34283287671232876,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The work was paid for from the school fund.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Ilse Quell",
+          "Ysolde Tarr",
+          "Yusra Okonkwo-Hart",
+          "водяное колесо",
+          "сторожевая башня",
+          "фестивальный фонд"
+        ],
+        "id": "OBS93",
+        "mentioned_at": "T0-262799.960000",
+        "metadata": null,
+        "occurred_end": "T0-30189599.960000",
+        "occurred_start": "T0-30189599.960000",
+        "scores": {
+          "final": 0.33119999999999994,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Ysolde Tarr и Ilse Quell отремонтировали расколотое водяное колесо.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Bastian Thistlewood",
+          "Fenna Carrow",
+          "Yusra Okonkwo-Hart",
+          "ferry winch",
+          "harvest fund",
+          "reed beds below the weir"
+        ],
+        "id": "OBS41",
+        "mentioned_at": "T0-262799.960000",
+        "metadata": null,
+        "occurred_end": "T0-24400799.960000",
+        "occurred_start": "T0-24400799.960000",
+        "scores": {
+          "final": 0.33082191789700655,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Yusra Okonkwo-Hart promised to inspect the ferry winch again after 8 days.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Bastian Thistlewood",
+          "Fenna Carrow",
+          "Yusra Okonkwo-Hart",
+          "ferry winch",
+          "harvest fund",
+          "reed beds below the weir"
+        ],
+        "id": "OBS58",
+        "mentioned_at": "T0-262799.960000",
+        "metadata": null,
+        "occurred_end": "T0-24400799.960000",
+        "occurred_start": "T0-24400799.960000",
+        "scores": {
+          "final": 0.32136986309994925,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Yusra Okonkwo-Hart told Wenna Carrow the job was done.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Ilse Quell",
+          "Ysolde Tarr",
+          "Yusra Okonkwo-Hart",
+          "водяное колесо",
+          "сторожевая башня",
+          "фестивальный фонд"
+        ],
+        "id": "OBS22",
+        "mentioned_at": "T0-262799.960000",
+        "metadata": null,
+        "occurred_end": "T0-30189599.960000",
+        "occurred_start": "T0-30189599.960000",
+        "scores": {
+          "final": 0.3035999999999999,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Водяное колесо не работало после шторма в феврале.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Ilse Quell",
+          "Ysolde Tarr",
+          "Yusra Okonkwo-Hart",
+          "водяное колесо",
+          "сторожевая башня",
+          "фестивальный фонд"
+        ],
+        "id": "OBS48",
+        "mentioned_at": "T0-262799.960000",
+        "metadata": null,
+        "occurred_end": "T0-30189599.960000",
+        "occurred_start": "T0-30189599.960000",
+        "scores": {
+          "final": 0.29439999999999994,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Водяное колесо отремонтировали 17 марта 2025 года.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Ilse Quell",
+          "Ysolde Tarr",
+          "Yusra Okonkwo-Hart",
+          "водяное колесо",
+          "сторожевая башня",
+          "фестивальный фонд"
+        ],
+        "id": "OBS83",
+        "mentioned_at": "T0-262799.960000",
+        "metadata": null,
+        "occurred_end": "T0-30189599.960000",
+        "occurred_start": "T0-30189599.960000",
+        "scores": {
+          "final": 0.2851999999999999,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Водяное колесо отремонтировали в сторожевой башне.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Fenna Carrow",
+          "Rosalind Pellingham",
+          "Tamsin Delacorte",
+          "красильня",
+          "крыша амбара",
+          "портовый фонд"
+        ],
+        "id": "OBS86",
+        "mentioned_at": "T0-262799.980000",
+        "metadata": null,
+        "occurred_end": "T0-30362399.980000",
+        "occurred_start": "T0-30362399.980000",
+        "scores": {
+          "final": 0.276,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Крыша амбара не использовалась после шторма в декабре.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Fenna Carrow",
+          "Rosalind Pellingham",
+          "Tamsin Delacorte",
+          "красильня",
+          "крыша амбара",
+          "портовый фонд"
+        ],
+        "id": "OBS10",
+        "mentioned_at": "T0-262799.980000",
+        "metadata": null,
+        "occurred_end": "T0-30362399.980000",
+        "occurred_start": "T0-30362399.980000",
+        "scores": {
+          "final": 0.26680000000000004,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Крышу амбара отремонтировали 15 марта 2025 года.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Fenna Carrow",
+          "Rosalind Pellingham",
+          "Tamsin Delacorte",
+          "красильня",
+          "крыша амбара",
+          "портовый фонд"
+        ],
+        "id": "OBS61",
+        "mentioned_at": "T0-262799.980000",
+        "metadata": null,
+        "occurred_end": "T0-30362399.980000",
+        "occurred_start": "T0-30362399.980000",
+        "scores": {
+          "final": 0.2576,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Крышу амбара отремонтировали в красильне.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Ivers",
+          "Hollis Brennick",
+          "Pim Vey",
+          "нижний луг",
+          "фонд урожая",
+          "церковный орган"
+        ],
+        "id": "OBS107",
+        "mentioned_at": "T0-262799.970000",
+        "metadata": null,
+        "occurred_end": "T0-30275999.970000",
+        "occurred_start": "T0-30275999.970000",
+        "scores": {
+          "final": 0.2484,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Орган не работал после шторма в январе.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Dorian Fenwright",
+          "Edric Lowe",
+          "Orla Hale",
+          "рынок фонарей",
+          "рыночный фонд",
+          "флюгер"
+        ],
+        "id": "OBS85",
+        "mentioned_at": "T0-262799.990000",
+        "metadata": null,
+        "occurred_end": "T0-32867999.990000",
+        "occurred_start": "T0-32867999.990000",
+        "scores": {
+          "final": 0.23919999999999988,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Работа стоила 100 серебряных марок.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Fenna Carrow",
+          "Rosalind Pellingham",
+          "Tamsin Delacorte",
+          "красильня",
+          "крыша амбара",
+          "портовый фонд"
+        ],
+        "id": "OBS18",
+        "mentioned_at": "T0-262799.980000",
+        "metadata": null,
+        "occurred_end": "T0-30362399.980000",
+        "occurred_start": "T0-30362399.980000",
+        "scores": {
+          "final": 0.22999999999999998,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Работа стоила 23 серебряные марки.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Ivers",
+          "Hollis Brennick",
+          "Pim Vey",
+          "нижний луг",
+          "фонд урожая",
+          "церковный орган"
+        ],
+        "id": "OBS16",
+        "mentioned_at": "T0-262799.970000",
+        "metadata": null,
+        "occurred_end": "T0-30275999.970000",
+        "occurred_start": "T0-30275999.970000",
+        "scores": {
+          "final": 0.22079999999999997,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Работа стоила 36 серебряных марок.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Ilse Quell",
+          "Ysolde Tarr",
+          "Yusra Okonkwo-Hart",
+          "водяное колесо",
+          "сторожевая башня",
+          "фестивальный фонд"
+        ],
+        "id": "OBS65",
+        "mentioned_at": "T0-262799.960000",
+        "metadata": null,
+        "occurred_end": "T0-30189599.960000",
+        "occurred_start": "T0-30189599.960000",
+        "scores": {
+          "final": 0.21159999999999995,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Работа стоила 49 серебряных марок.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Fenna Carrow",
+          "Rosalind Pellingham",
+          "Tamsin Delacorte",
+          "красильня",
+          "крыша амбара",
+          "портовый фонд"
+        ],
+        "id": "OBS95",
+        "mentioned_at": "T0-262799.980000",
+        "metadata": null,
+        "occurred_end": "T0-30362399.980000",
+        "occurred_start": "T0-30362399.980000",
+        "scores": {
+          "final": 0.20239999999999997,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Работу оплатили из портового фонда.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Dorian Fenwright",
+          "Edric Lowe",
+          "Orla Hale",
+          "рынок фонарей",
+          "рыночный фонд",
+          "флюгер"
+        ],
+        "id": "OBS35",
+        "mentioned_at": "T0-262799.990000",
+        "metadata": null,
+        "occurred_end": "T0-32867999.990000",
+        "occurred_start": "T0-32867999.990000",
+        "scores": {
+          "final": 0.19319999999999984,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Работу оплатили из рыночного фонда.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Ilse Quell",
+          "Ysolde Tarr",
+          "Yusra Okonkwo-Hart",
+          "водяное колесо",
+          "сторожевая башня",
+          "фестивальный фонд"
+        ],
+        "id": "OBS72",
+        "mentioned_at": "T0-262799.960000",
+        "metadata": null,
+        "occurred_end": "T0-30189599.960000",
+        "occurred_start": "T0-30189599.960000",
+        "scores": {
+          "final": 0.18399999999999994,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Работу оплатили из фестивального фонда.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Ivers",
+          "Hollis Brennick",
+          "Pim Vey",
+          "нижний луг",
+          "фонд урожая",
+          "церковный орган"
+        ],
+        "id": "OBS103",
+        "mentioned_at": "T0-262799.970000",
+        "metadata": null,
+        "occurred_end": "T0-30275999.970000",
+        "occurred_start": "T0-30275999.970000",
+        "scores": {
+          "final": 0.17479999999999993,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Работу оплатили из фонда урожая.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Ilse Quell",
+          "Ysolde Tarr",
+          "Yusra Okonkwo-Hart",
+          "водяное колесо",
+          "сторожевая башня",
+          "фестивальный фонд"
+        ],
+        "id": "OBS71",
+        "mentioned_at": "T0-262799.960000",
+        "metadata": null,
+        "occurred_end": "T0-30189599.960000",
+        "occurred_start": "T0-30189599.960000",
+        "scores": {
+          "final": 0.16560000000000002,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Ремонт водяного колеса занял 4 часа.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Fenna Carrow",
+          "Rosalind Pellingham",
+          "Tamsin Delacorte",
+          "красильня",
+          "крыша амбара",
+          "портовый фонд"
+        ],
+        "id": "OBS26",
+        "mentioned_at": "T0-262799.980000",
+        "metadata": null,
+        "occurred_end": "T0-30362399.980000",
+        "occurred_start": "T0-30362399.980000",
+        "scores": {
+          "final": 0.15639999999999993,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Ремонт крыши амбара занял 2 часа.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Dorian Fenwright",
+          "Edric Lowe",
+          "Orla Hale",
+          "рынок фонарей",
+          "рыночный фонд",
+          "флюгер"
+        ],
+        "id": "OBS19",
+        "mentioned_at": "T0-262799.990000",
+        "metadata": null,
+        "occurred_end": "T0-32867999.990000",
+        "occurred_start": "T0-32867999.990000",
+        "scores": {
+          "final": 0.14719999999999991,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Ремонт флюгера занял 7 часов.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Ivers",
+          "Hollis Brennick",
+          "Pim Vey",
+          "нижний луг",
+          "фонд урожая",
+          "церковный орган"
+        ],
+        "id": "OBS32",
+        "mentioned_at": "T0-262799.970000",
+        "metadata": null,
+        "occurred_end": "T0-30275999.970000",
+        "occurred_start": "T0-30275999.970000",
+        "scores": {
+          "final": 0.138,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Ремонт церковного органа занял 3 часа.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Dorian Fenwright",
+          "Edric Lowe",
+          "Orla Hale",
+          "рынок фонарей",
+          "рыночный фонд",
+          "флюгер"
+        ],
+        "id": "OBS63",
+        "mentioned_at": "T0-262799.990000",
+        "metadata": null,
+        "occurred_end": "T0-32867999.990000",
+        "occurred_start": "T0-32867999.990000",
+        "scores": {
+          "final": 0.1287999999999999,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Флюгер не работал после шторма в ноябре.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Dorian Fenwright",
+          "Edric Lowe",
+          "Orla Hale",
+          "рынок фонарей",
+          "рыночный фонд",
+          "флюгер"
+        ],
+        "id": "OBS67",
+        "mentioned_at": "T0-262799.990000",
+        "metadata": null,
+        "occurred_end": "T0-32867999.990000",
+        "occurred_start": "T0-32867999.990000",
+        "scores": {
+          "final": 0.1196,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Флюгер отремонтировали 14 февраля 2025 года.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Dorian Fenwright",
+          "Edric Lowe",
+          "Orla Hale",
+          "рынок фонарей",
+          "рыночный фонд",
+          "флюгер"
+        ],
+        "id": "OBS46",
+        "mentioned_at": "T0-262799.990000",
+        "metadata": null,
+        "occurred_end": "T0-32867999.990000",
+        "occurred_start": "T0-32867999.990000",
+        "scores": {
+          "final": 0.11039999999999998,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Флюгер отремонтировали на рынке фонарей.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Ivers",
+          "Hollis Brennick",
+          "Pim Vey",
+          "нижний луг",
+          "фонд урожая",
+          "церковный орган"
+        ],
+        "id": "OBS28",
+        "mentioned_at": "T0-262799.970000",
+        "metadata": null,
+        "occurred_end": "T0-30275999.970000",
+        "occurred_start": "T0-30275999.970000",
+        "scores": {
+          "final": 0.10119999999999987,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Церковный орган отремонтировали 16 марта 2025 года.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Ivers",
+          "Hollis Brennick",
+          "Pim Vey",
+          "нижний луг",
+          "фонд урожая",
+          "церковный орган"
+        ],
+        "id": "OBS96",
+        "mentioned_at": "T0-262799.970000",
+        "metadata": null,
+        "occurred_end": "T0-30275999.970000",
+        "occurred_start": "T0-30275999.970000",
+        "scores": {
+          "final": 0.09199999999999997,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Церковный орган отремонтировали на нижнем лугу.",
+        "type": "observation"
+      }
+    ],
+    "source_facts": null,
+    "source_facts_truncated": null,
+    "trace": null
+  }
+}

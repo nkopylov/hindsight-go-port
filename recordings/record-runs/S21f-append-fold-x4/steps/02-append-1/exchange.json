@@ -1,0 +1,45 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21f-fold4/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Choir log 1: Ysolde Marrow will conduct the spring concert on the 19th of April.",
+        "timestamp": "2026-03-01T09:10:00+01:00",
+        "document_id": "choir-log",
+        "update_mode": "append"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s21f-fold4",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "eef37c71-3ded-4d18-8336-c38c4b97f7a4",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Choir log 1: Ysolde Marrow will conduct the spring concert on the 19th of April.",
+        "document_id": "choir-log",
+        "timestamp": "T0-3000.000000",
+        "update_mode": "append"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s21f-fold4",
+    "items_count": 1,
+    "operation_id": "OP6",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

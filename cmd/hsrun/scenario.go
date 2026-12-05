@@ -32,7 +32,7 @@ import (
 
 type runFlags struct {
 	profile, server, scenarios, out, mode, recordings, corpus, upstream, keyEnv, replyOrder, locale string
-	hashSeed, permuteInsert, budgetLedger, queries                                                  string
+	hashSeed, permuteInsert, budgetLedger, queries, reverseUnordered                                string
 	delay, timeout                                                                                  time.Duration
 	budgetUSD                                                                                       float64
 	dropPGData                                                                                      bool
@@ -57,6 +57,7 @@ func (f *runFlags) register(fs *flag.FlagSet) {
 	fs.StringVar(&f.locale, "pg-locale", "en_US.UTF-8", "initdb locale")
 	fs.StringVar(&f.hashSeed, "python-hash-seed", "", "refpatch proof only: PYTHONHASHSEED for the reference instead of the profile's (RP-1)")
 	fs.StringVar(&f.permuteInsert, "permute-insert-order", "", "refpatch proof only: reverse | perm:<seed> row order of every memory_units and memory_links insert batch")
+	fs.StringVar(&f.reverseUnordered, "reverse-unordered", "", "refpatch proof only: comma list of spreading (rows of recall's temporal spreading query) | obs-sources (each observation's source ids as recall reads them), handed to the reference reversed")
 	fs.StringVar(&f.queries, "queries", "", "recall query sets (corpus/queries/*.yaml, corpus/private/queries.yaml), comma-separated: their queries of each scenario run as extra steps at its end")
 	fs.BoolVar(&f.dropPGData, "drop-pgdata", false, "delete each run's pgdata/ after its final dump (comparisons read only run.json, steps and dumps)")
 }
@@ -75,6 +76,15 @@ func (f *runFlags) perturbation(root string) (map[string]string, error) {
 			return nil, fmt.Errorf("--permute-insert-order: %w", err)
 		}
 		env["HSRUN_PERMUTE_INSERT_ORDER"] = f.permuteInsert
+		env["PYTHONPATH"] = filepath.Join(root, "harness", "refpatch", "perturb")
+	}
+	if f.reverseUnordered != "" {
+		for _, x := range strings.Split(f.reverseUnordered, ",") {
+			if x != "spreading" && x != "obs-sources" {
+				return nil, fmt.Errorf("--reverse-unordered %q: want spreading and/or obs-sources", x)
+			}
+		}
+		env["HSRUN_REVERSE_UNORDERED"] = f.reverseUnordered
 		env["PYTHONPATH"] = filepath.Join(root, "harness", "refpatch", "perturb")
 	}
 	return env, nil

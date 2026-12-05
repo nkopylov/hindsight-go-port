@@ -1,0 +1,7 @@
+{"bank_id":"s21l-smith","canonical_name":"Jane Smith","entity_kind":"regular","first_seen":"T0-172800.000000","id":"E1","last_seen":"T0-172800.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21l-smith","canonical_name":"John Smith","entity_kind":"regular","first_seen":"T0-259200.000000","id":"E2","last_seen":"T0-259200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21l-smith","canonical_name":"John","entity_kind":"regular","first_seen":"T0-172800.000000","id":"E3","last_seen":"T0-172800.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21l-smith","canonical_name":"bicicletas","entity_kind":"regular","first_seen":"T0-259200.000000","id":"E4","last_seen":"T0-259200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21l-smith","canonical_name":"cobertizo","entity_kind":"regular","first_seen":"T0-259200.000000","id":"E5","last_seen":"T0-259200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21l-smith","canonical_name":"panadería","entity_kind":"regular","first_seen":"T0-259200.000000","id":"E6","last_seen":"T0-259200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s21l-smith","canonical_name":"rowing club","entity_kind":"regular","first_seen":"T0-172800.000000","id":"E7","last_seen":"T0-172800.000000","mention_count":1,"metadata":{}}

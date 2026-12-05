@@ -1,0 +1,61 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/hermes-s30/reflect",
+  "request": {
+    "query": "Was ist f\u00fcr Ostern geplant?",
+    "budget": "mid",
+    "tags_match": "any",
+    "reflect_search_observations_max_tokens": null,
+    "reflect_search_observations_include_entities": null,
+    "reflect_search_mental_models_max_tokens": null,
+    "context": null,
+    "response_schema": null,
+    "tags": null,
+    "tag_groups": null,
+    "fact_types": null,
+    "exclude_mental_model_ids": null
+  },
+  "status": 200,
+  "body": {
+    "text": "Für Ostern 2026 ist ein Ausflug an den Tegernsee geplant. Die Fahrt soll mit dem Regionalzug um 8:12 Uhr ab München Hauptbahnhof, Gleis 27, starten.",
+    "based_on": null,
+    "structured_output": null,
+    "structured_output_error": null,
+    "usage": {
+      "input_tokens": 19496,
+      "output_tokens": 242,
+      "total_tokens": 19738,
+      "cached_tokens": 0,
+      "thoughts_tokens": 169
+    },
+    "trace": null
+  },
+  "normalized_request": {
+    "budget": "mid",
+    "context": null,
+    "exclude_mental_model_ids": null,
+    "fact_types": null,
+    "query": "Was ist für Ostern geplant?",
+    "reflect_search_mental_models_max_tokens": null,
+    "reflect_search_observations_include_entities": null,
+    "reflect_search_observations_max_tokens": null,
+    "response_schema": null,
+    "tag_groups": null,
+    "tags": null,
+    "tags_match": "any"
+  },
+  "normalized_body": {
+    "based_on": null,
+    "structured_output": null,
+    "structured_output_error": null,
+    "text": "Für Ostern 2026 ist ein Ausflug an den Tegernsee geplant. Die Fahrt soll mit dem Regionalzug um 8:12 Uhr ab München Hauptbahnhof, Gleis 27, starten.",
+    "trace": null,
+    "usage": {
+      "cached_tokens": 0,
+      "input_tokens": 19496,
+      "output_tokens": 242,
+      "thoughts_tokens": 169,
+      "total_tokens": 19738
+    }
+  }
+}

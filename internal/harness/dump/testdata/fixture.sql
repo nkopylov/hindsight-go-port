@@ -106,6 +106,8 @@ INSERT INTO public.llm_requests (bank_id, operation, scope, trace_id, span_id, p
   ('alpha', 'retain', 'fact_extraction', md5(random()::text), md5(random()::text), 'openrouter', 'openai/gpt-6-luna', 'success',
    pg_temp.t(10), pg_temp.t(11), 812, 100, 20, 0, 120, '{"messages": []}', '{"text": "x"}'),
   ('alpha', 'retain', 'fact_extraction', md5(random()::text), md5(random()::text), 'openrouter', 'openai/gpt-6-luna', 'success',
-   pg_temp.t(10), pg_temp.t(12), 1490, 100, 20, 0, 120, '{"messages": []}', '{"text": "y"}');
+   pg_temp.t(10), pg_temp.t(12), 1490, 100, 20, 0, 120, '{"messages": []}', '{"text": "y"}'),
+  (NULL, NULL, 'verification', md5(random()::text), md5(random()::text), 'openrouter', 'openai/gpt-6-luna', 'success',
+   pg_temp.t(0), pg_temp.t(1), 300, 5, 1, 0, 6, '{"messages": []}', '{"text": "ok"}');
 
 INSERT INTO public.audit_log (action, transport) VALUES ('excluded', 'http');

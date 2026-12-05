@@ -35,7 +35,8 @@ func TestReasonsPresent(t *testing.T) {
 			missing(name + " policy " + string(tb.Policy))
 		}
 		for what, list := range map[string][]Reasoned{"volatile": tb.Volatile, "float_tol": tb.FloatTol,
-			"transforms": tb.Transforms, "unordered_pairs": tb.UnorderedPairs} {
+			"transforms": tb.Transforms, "unordered_pairs": tb.UnorderedPairs, "unordered_arrays": tb.UnorderedArrays,
+			"exclude_rows": tb.ExcludeRows} {
 			for _, e := range list {
 				if blank(e.Reason) {
 					missing(name + "." + what + " " + e.Column + strings.Join(e.Columns, ","))
@@ -61,6 +62,7 @@ tables:
     float_tol: [{column: c2, reason: R5}]
     transforms: [{column: c3, transform: worker, reason: R6}]
     unordered_pairs: [{columns: [c4, c5], reason: R7}]
+    exclude_rows: [{column: c6, value: v, reason: R12}]
   c: {policy: multiset, columns: [x], reason: R8}
   d: {policy: drained-empty, reason: R9}
 responses:
@@ -69,7 +71,7 @@ responses:
 	if _, err := ParseConfig([]byte(base)); err != nil {
 		t.Fatalf("base config: %v", err)
 	}
-	for i := 1; i <= 11; i++ {
+	for i := 1; i <= 12; i++ {
 		for _, blankReason := range []string{`""`, `"  "`} {
 			r := fmt.Sprintf("R%d", i)
 			bad := strings.Replace(base, "reason: "+r+"}", "reason: "+blankReason+"}", 1)

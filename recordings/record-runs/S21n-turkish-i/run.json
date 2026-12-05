@@ -1,0 +1,84 @@
+{
+  "scenario": "S21n-turkish-i",
+  "corpus": "synthetic",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain-izmir",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s21n-turkish/memories",
+      "status": 200
+    },
+    {
+      "name": "02-retain-ilkay",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s21n-turkish/memories",
+      "status": 200
+    },
+    {
+      "name": "03-entities",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/s21n-turkish/entities",
+      "status": 200
+    },
+    {
+      "name": "04-recall",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s21n-turkish/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "05-dump",
+      "kind": "dump",
+      "dump": "steps/05-dump/dump"
+    },
+    {
+      "name": "06-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 5,
+      "embeddings": 10
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 10,
+          "completion_tokens": 5,
+          "total_tokens": 15,
+          "cost": 0.0000035
+        },
+        "upstream": {
+          "prompt_tokens": 15666,
+          "completion_tokens": 1303,
+          "total_tokens": 16969,
+          "reasoning_tokens": 734,
+          "cost": 0.00092677
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1,
+          "cost": 2e-8
+        },
+        "upstream": {
+          "prompt_tokens": 493,
+          "total_tokens": 493,
+          "cost": 0.00000986
+        }
+      }
+    }
+  }
+}
