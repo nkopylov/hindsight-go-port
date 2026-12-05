@@ -17,6 +17,9 @@ linters:
         - pattern: ^uuid\.(New|NewString)$
           pkg: ^github\.com/google/uuid$
           msg: server code makes ids only through internal/ids
+        - pattern: ^uuid\.(NewRandom|NewRandomFromReader|NewUUID|NewV6|NewV7|NewV7FromReader)$
+          pkg: ^github\.com/google/uuid$
+          msg: server code makes ids only through internal/ids
   exclusions:
     rules:
       # the harness needs real time (proxy log, LLM idle, run timeouts)
