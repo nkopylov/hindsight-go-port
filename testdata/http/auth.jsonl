@@ -1,0 +1,135 @@
+{"id":"auth-none-health","method":"GET","path":"/health","ignore":["db_acquire_ms","db_pool_*"]}
+{"id":"auth-none-health-ready","method":"GET","path":"/health/ready","ignore":["db_acquire_ms","db_pool_*"]}
+{"id":"auth-none-health-live","method":"GET","path":"/health/live","ignore":["uptime_seconds"]}
+{"id":"auth-none-version","method":"GET","path":"/version"}
+{"id":"auth-none-version-v1","method":"GET","path":"/v1/version"}
+{"id":"auth-none-openapi","method":"GET","path":"/openapi.json"}
+{"id":"auth-none-docs","method":"GET","path":"/docs"}
+{"id":"auth-none-redoc","method":"GET","path":"/redoc"}
+{"id":"auth-none-profile-get","method":"GET","path":"/v1/default/banks/auth-bank/profile"}
+{"id":"auth-none-profile-put","method":"PUT","path":"/v1/default/banks/auth-bank/profile","json":{"disposition":{"skepticism":3,"literalism":2,"empathy":5}}}
+{"id":"auth-none-profile-put-422","method":"PUT","path":"/v1/default/banks/auth-bank/profile","json":{"disposition":{"skepticism":9}}}
+{"id":"auth-none-background","method":"POST","path":"/v1/default/banks/auth-bank/background","json":{"content":"x"}}
+{"id":"auth-none-background-422","method":"POST","path":"/v1/default/banks/auth-bank/background","json":{}}
+{"id":"auth-none-regenerate","method":"POST","path":"/v1/default/banks/auth-bank/entities/e1/regenerate"}
+{"id":"auth-none-export-removed","method":"GET","path":"/v1/default/banks/auth-bank/document-transfer?x=1"}
+{"id":"auth-bearer-wrong-health","method":"GET","path":"/health","headers":{"Authorization":"Bearer wrong"},"ignore":["db_acquire_ms","db_pool_*"]}
+{"id":"auth-bearer-wrong-health-ready","method":"GET","path":"/health/ready","headers":{"Authorization":"Bearer wrong"},"ignore":["db_acquire_ms","db_pool_*"]}
+{"id":"auth-bearer-wrong-health-live","method":"GET","path":"/health/live","headers":{"Authorization":"Bearer wrong"},"ignore":["uptime_seconds"]}
+{"id":"auth-bearer-wrong-version","method":"GET","path":"/version","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-bearer-wrong-version-v1","method":"GET","path":"/v1/version","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-bearer-wrong-openapi","method":"GET","path":"/openapi.json","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-bearer-wrong-docs","method":"GET","path":"/docs","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-bearer-wrong-redoc","method":"GET","path":"/redoc","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-bearer-wrong-profile-get","method":"GET","path":"/v1/default/banks/auth-bank/profile","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-bearer-wrong-profile-put","method":"PUT","path":"/v1/default/banks/auth-bank/profile","headers":{"Authorization":"Bearer wrong"},"json":{"disposition":{"skepticism":3,"literalism":2,"empathy":5}}}
+{"id":"auth-bearer-wrong-profile-put-422","method":"PUT","path":"/v1/default/banks/auth-bank/profile","headers":{"Authorization":"Bearer wrong"},"json":{"disposition":{"skepticism":9}}}
+{"id":"auth-bearer-wrong-background","method":"POST","path":"/v1/default/banks/auth-bank/background","headers":{"Authorization":"Bearer wrong"},"json":{"content":"x"}}
+{"id":"auth-bearer-wrong-background-422","method":"POST","path":"/v1/default/banks/auth-bank/background","headers":{"Authorization":"Bearer wrong"},"json":{}}
+{"id":"auth-bearer-wrong-regenerate","method":"POST","path":"/v1/default/banks/auth-bank/entities/e1/regenerate","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-bearer-wrong-export-removed","method":"GET","path":"/v1/default/banks/auth-bank/document-transfer?x=1","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-raw-wrong-health","method":"GET","path":"/health","headers":{"Authorization":"wrong"},"ignore":["db_acquire_ms","db_pool_*"]}
+{"id":"auth-raw-wrong-health-ready","method":"GET","path":"/health/ready","headers":{"Authorization":"wrong"},"ignore":["db_acquire_ms","db_pool_*"]}
+{"id":"auth-raw-wrong-health-live","method":"GET","path":"/health/live","headers":{"Authorization":"wrong"},"ignore":["uptime_seconds"]}
+{"id":"auth-raw-wrong-version","method":"GET","path":"/version","headers":{"Authorization":"wrong"}}
+{"id":"auth-raw-wrong-version-v1","method":"GET","path":"/v1/version","headers":{"Authorization":"wrong"}}
+{"id":"auth-raw-wrong-openapi","method":"GET","path":"/openapi.json","headers":{"Authorization":"wrong"}}
+{"id":"auth-raw-wrong-docs","method":"GET","path":"/docs","headers":{"Authorization":"wrong"}}
+{"id":"auth-raw-wrong-redoc","method":"GET","path":"/redoc","headers":{"Authorization":"wrong"}}
+{"id":"auth-raw-wrong-profile-get","method":"GET","path":"/v1/default/banks/auth-bank/profile","headers":{"Authorization":"wrong"}}
+{"id":"auth-raw-wrong-profile-put","method":"PUT","path":"/v1/default/banks/auth-bank/profile","headers":{"Authorization":"wrong"},"json":{"disposition":{"skepticism":3,"literalism":2,"empathy":5}}}
+{"id":"auth-raw-wrong-profile-put-422","method":"PUT","path":"/v1/default/banks/auth-bank/profile","headers":{"Authorization":"wrong"},"json":{"disposition":{"skepticism":9}}}
+{"id":"auth-raw-wrong-background","method":"POST","path":"/v1/default/banks/auth-bank/background","headers":{"Authorization":"wrong"},"json":{"content":"x"}}
+{"id":"auth-raw-wrong-background-422","method":"POST","path":"/v1/default/banks/auth-bank/background","headers":{"Authorization":"wrong"},"json":{}}
+{"id":"auth-raw-wrong-regenerate","method":"POST","path":"/v1/default/banks/auth-bank/entities/e1/regenerate","headers":{"Authorization":"wrong"}}
+{"id":"auth-raw-wrong-export-removed","method":"GET","path":"/v1/default/banks/auth-bank/document-transfer?x=1","headers":{"Authorization":"wrong"}}
+{"id":"auth-empty-health","method":"GET","path":"/health","headers":{"Authorization":""},"ignore":["db_acquire_ms","db_pool_*"]}
+{"id":"auth-empty-health-ready","method":"GET","path":"/health/ready","headers":{"Authorization":""},"ignore":["db_acquire_ms","db_pool_*"]}
+{"id":"auth-empty-health-live","method":"GET","path":"/health/live","headers":{"Authorization":""},"ignore":["uptime_seconds"]}
+{"id":"auth-empty-version","method":"GET","path":"/version","headers":{"Authorization":""}}
+{"id":"auth-empty-version-v1","method":"GET","path":"/v1/version","headers":{"Authorization":""}}
+{"id":"auth-empty-openapi","method":"GET","path":"/openapi.json","headers":{"Authorization":""}}
+{"id":"auth-empty-docs","method":"GET","path":"/docs","headers":{"Authorization":""}}
+{"id":"auth-empty-redoc","method":"GET","path":"/redoc","headers":{"Authorization":""}}
+{"id":"auth-empty-profile-get","method":"GET","path":"/v1/default/banks/auth-bank/profile","headers":{"Authorization":""}}
+{"id":"auth-empty-profile-put","method":"PUT","path":"/v1/default/banks/auth-bank/profile","headers":{"Authorization":""},"json":{"disposition":{"skepticism":3,"literalism":2,"empathy":5}}}
+{"id":"auth-empty-profile-put-422","method":"PUT","path":"/v1/default/banks/auth-bank/profile","headers":{"Authorization":""},"json":{"disposition":{"skepticism":9}}}
+{"id":"auth-empty-background","method":"POST","path":"/v1/default/banks/auth-bank/background","headers":{"Authorization":""},"json":{"content":"x"}}
+{"id":"auth-empty-background-422","method":"POST","path":"/v1/default/banks/auth-bank/background","headers":{"Authorization":""},"json":{}}
+{"id":"auth-empty-regenerate","method":"POST","path":"/v1/default/banks/auth-bank/entities/e1/regenerate","headers":{"Authorization":""}}
+{"id":"auth-empty-export-removed","method":"GET","path":"/v1/default/banks/auth-bank/document-transfer?x=1","headers":{"Authorization":""}}
+{"id":"auth-bearer-only-health","method":"GET","path":"/health","headers":{"Authorization":"Bearer "},"ignore":["db_acquire_ms","db_pool_*"]}
+{"id":"auth-bearer-only-health-ready","method":"GET","path":"/health/ready","headers":{"Authorization":"Bearer "},"ignore":["db_acquire_ms","db_pool_*"]}
+{"id":"auth-bearer-only-health-live","method":"GET","path":"/health/live","headers":{"Authorization":"Bearer "},"ignore":["uptime_seconds"]}
+{"id":"auth-bearer-only-version","method":"GET","path":"/version","headers":{"Authorization":"Bearer "}}
+{"id":"auth-bearer-only-version-v1","method":"GET","path":"/v1/version","headers":{"Authorization":"Bearer "}}
+{"id":"auth-bearer-only-openapi","method":"GET","path":"/openapi.json","headers":{"Authorization":"Bearer "}}
+{"id":"auth-bearer-only-docs","method":"GET","path":"/docs","headers":{"Authorization":"Bearer "}}
+{"id":"auth-bearer-only-redoc","method":"GET","path":"/redoc","headers":{"Authorization":"Bearer "}}
+{"id":"auth-bearer-only-profile-get","method":"GET","path":"/v1/default/banks/auth-bank/profile","headers":{"Authorization":"Bearer "}}
+{"id":"auth-bearer-only-profile-put","method":"PUT","path":"/v1/default/banks/auth-bank/profile","headers":{"Authorization":"Bearer "},"json":{"disposition":{"skepticism":3,"literalism":2,"empathy":5}}}
+{"id":"auth-bearer-only-profile-put-422","method":"PUT","path":"/v1/default/banks/auth-bank/profile","headers":{"Authorization":"Bearer "},"json":{"disposition":{"skepticism":9}}}
+{"id":"auth-bearer-only-background","method":"POST","path":"/v1/default/banks/auth-bank/background","headers":{"Authorization":"Bearer "},"json":{"content":"x"}}
+{"id":"auth-bearer-only-background-422","method":"POST","path":"/v1/default/banks/auth-bank/background","headers":{"Authorization":"Bearer "},"json":{}}
+{"id":"auth-bearer-only-regenerate","method":"POST","path":"/v1/default/banks/auth-bank/entities/e1/regenerate","headers":{"Authorization":"Bearer "}}
+{"id":"auth-bearer-only-export-removed","method":"GET","path":"/v1/default/banks/auth-bank/document-transfer?x=1","headers":{"Authorization":"Bearer "}}
+{"id":"auth-prefix-key-health","method":"GET","path":"/health","headers":{"Authorization":"Bearer hs-test-keyx"},"ignore":["db_acquire_ms","db_pool_*"]}
+{"id":"auth-prefix-key-health-ready","method":"GET","path":"/health/ready","headers":{"Authorization":"Bearer hs-test-keyx"},"ignore":["db_acquire_ms","db_pool_*"]}
+{"id":"auth-prefix-key-health-live","method":"GET","path":"/health/live","headers":{"Authorization":"Bearer hs-test-keyx"},"ignore":["uptime_seconds"]}
+{"id":"auth-prefix-key-version","method":"GET","path":"/version","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-prefix-key-version-v1","method":"GET","path":"/v1/version","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-prefix-key-openapi","method":"GET","path":"/openapi.json","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-prefix-key-docs","method":"GET","path":"/docs","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-prefix-key-redoc","method":"GET","path":"/redoc","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-prefix-key-profile-get","method":"GET","path":"/v1/default/banks/auth-bank/profile","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-prefix-key-profile-put","method":"PUT","path":"/v1/default/banks/auth-bank/profile","headers":{"Authorization":"Bearer hs-test-keyx"},"json":{"disposition":{"skepticism":3,"literalism":2,"empathy":5}}}
+{"id":"auth-prefix-key-profile-put-422","method":"PUT","path":"/v1/default/banks/auth-bank/profile","headers":{"Authorization":"Bearer hs-test-keyx"},"json":{"disposition":{"skepticism":9}}}
+{"id":"auth-prefix-key-background","method":"POST","path":"/v1/default/banks/auth-bank/background","headers":{"Authorization":"Bearer hs-test-keyx"},"json":{"content":"x"}}
+{"id":"auth-prefix-key-background-422","method":"POST","path":"/v1/default/banks/auth-bank/background","headers":{"Authorization":"Bearer hs-test-keyx"},"json":{}}
+{"id":"auth-prefix-key-regenerate","method":"POST","path":"/v1/default/banks/auth-bank/entities/e1/regenerate","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-prefix-key-export-removed","method":"GET","path":"/v1/default/banks/auth-bank/document-transfer?x=1","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-bearer-health","method":"GET","path":"/health","headers":{"Authorization":"Bearer hs-test-key"},"ignore":["db_acquire_ms","db_pool_*"]}
+{"id":"auth-bearer-health-ready","method":"GET","path":"/health/ready","headers":{"Authorization":"Bearer hs-test-key"},"ignore":["db_acquire_ms","db_pool_*"]}
+{"id":"auth-bearer-health-live","method":"GET","path":"/health/live","headers":{"Authorization":"Bearer hs-test-key"},"ignore":["uptime_seconds"]}
+{"id":"auth-bearer-version","method":"GET","path":"/version","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-bearer-version-v1","method":"GET","path":"/v1/version","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-bearer-openapi","method":"GET","path":"/openapi.json","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-bearer-docs","method":"GET","path":"/docs","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-bearer-redoc","method":"GET","path":"/redoc","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-bearer-profile-get","method":"GET","path":"/v1/default/banks/auth-bank/profile","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-bearer-profile-put","method":"PUT","path":"/v1/default/banks/auth-bank/profile","headers":{"Authorization":"Bearer hs-test-key"},"json":{"disposition":{"skepticism":3,"literalism":2,"empathy":5}}}
+{"id":"auth-bearer-profile-put-422","method":"PUT","path":"/v1/default/banks/auth-bank/profile","headers":{"Authorization":"Bearer hs-test-key"},"json":{"disposition":{"skepticism":9}}}
+{"id":"auth-bearer-background","method":"POST","path":"/v1/default/banks/auth-bank/background","headers":{"Authorization":"Bearer hs-test-key"},"json":{"content":"x"}}
+{"id":"auth-bearer-background-422","method":"POST","path":"/v1/default/banks/auth-bank/background","headers":{"Authorization":"Bearer hs-test-key"},"json":{}}
+{"id":"auth-bearer-regenerate","method":"POST","path":"/v1/default/banks/auth-bank/entities/e1/regenerate","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-bearer-export-removed","method":"GET","path":"/v1/default/banks/auth-bank/document-transfer?x=1","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-bearer-case-health","method":"GET","path":"/health","headers":{"Authorization":"bEaReR   hs-test-key  "},"ignore":["db_acquire_ms","db_pool_*"]}
+{"id":"auth-bearer-case-health-ready","method":"GET","path":"/health/ready","headers":{"Authorization":"bEaReR   hs-test-key  "},"ignore":["db_acquire_ms","db_pool_*"]}
+{"id":"auth-bearer-case-health-live","method":"GET","path":"/health/live","headers":{"Authorization":"bEaReR   hs-test-key  "},"ignore":["uptime_seconds"]}
+{"id":"auth-bearer-case-version","method":"GET","path":"/version","headers":{"Authorization":"bEaReR   hs-test-key  "}}
+{"id":"auth-bearer-case-version-v1","method":"GET","path":"/v1/version","headers":{"Authorization":"bEaReR   hs-test-key  "}}
+{"id":"auth-bearer-case-openapi","method":"GET","path":"/openapi.json","headers":{"Authorization":"bEaReR   hs-test-key  "}}
+{"id":"auth-bearer-case-docs","method":"GET","path":"/docs","headers":{"Authorization":"bEaReR   hs-test-key  "}}
+{"id":"auth-bearer-case-redoc","method":"GET","path":"/redoc","headers":{"Authorization":"bEaReR   hs-test-key  "}}
+{"id":"auth-bearer-case-profile-get","method":"GET","path":"/v1/default/banks/auth-bank/profile","headers":{"Authorization":"bEaReR   hs-test-key  "}}
+{"id":"auth-bearer-case-profile-put","method":"PUT","path":"/v1/default/banks/auth-bank/profile","headers":{"Authorization":"bEaReR   hs-test-key  "},"json":{"disposition":{"skepticism":3,"literalism":2,"empathy":5}}}
+{"id":"auth-bearer-case-profile-put-422","method":"PUT","path":"/v1/default/banks/auth-bank/profile","headers":{"Authorization":"bEaReR   hs-test-key  "},"json":{"disposition":{"skepticism":9}}}
+{"id":"auth-bearer-case-background","method":"POST","path":"/v1/default/banks/auth-bank/background","headers":{"Authorization":"bEaReR   hs-test-key  "},"json":{"content":"x"}}
+{"id":"auth-bearer-case-background-422","method":"POST","path":"/v1/default/banks/auth-bank/background","headers":{"Authorization":"bEaReR   hs-test-key  "},"json":{}}
+{"id":"auth-bearer-case-regenerate","method":"POST","path":"/v1/default/banks/auth-bank/entities/e1/regenerate","headers":{"Authorization":"bEaReR   hs-test-key  "}}
+{"id":"auth-bearer-case-export-removed","method":"GET","path":"/v1/default/banks/auth-bank/document-transfer?x=1","headers":{"Authorization":"bEaReR   hs-test-key  "}}
+{"id":"auth-raw-health","method":"GET","path":"/health","headers":{"Authorization":"  hs-test-key"},"ignore":["db_acquire_ms","db_pool_*"]}
+{"id":"auth-raw-health-ready","method":"GET","path":"/health/ready","headers":{"Authorization":"  hs-test-key"},"ignore":["db_acquire_ms","db_pool_*"]}
+{"id":"auth-raw-health-live","method":"GET","path":"/health/live","headers":{"Authorization":"  hs-test-key"},"ignore":["uptime_seconds"]}
+{"id":"auth-raw-version","method":"GET","path":"/version","headers":{"Authorization":"  hs-test-key"}}
+{"id":"auth-raw-version-v1","method":"GET","path":"/v1/version","headers":{"Authorization":"  hs-test-key"}}
+{"id":"auth-raw-openapi","method":"GET","path":"/openapi.json","headers":{"Authorization":"  hs-test-key"}}
+{"id":"auth-raw-docs","method":"GET","path":"/docs","headers":{"Authorization":"  hs-test-key"}}
+{"id":"auth-raw-redoc","method":"GET","path":"/redoc","headers":{"Authorization":"  hs-test-key"}}
+{"id":"auth-raw-profile-get","method":"GET","path":"/v1/default/banks/auth-bank/profile","headers":{"Authorization":"  hs-test-key"}}
+{"id":"auth-raw-profile-put","method":"PUT","path":"/v1/default/banks/auth-bank/profile","headers":{"Authorization":"  hs-test-key"},"json":{"disposition":{"skepticism":3,"literalism":2,"empathy":5}}}
+{"id":"auth-raw-profile-put-422","method":"PUT","path":"/v1/default/banks/auth-bank/profile","headers":{"Authorization":"  hs-test-key"},"json":{"disposition":{"skepticism":9}}}
+{"id":"auth-raw-background","method":"POST","path":"/v1/default/banks/auth-bank/background","headers":{"Authorization":"  hs-test-key"},"json":{"content":"x"}}
+{"id":"auth-raw-background-422","method":"POST","path":"/v1/default/banks/auth-bank/background","headers":{"Authorization":"  hs-test-key"},"json":{}}
+{"id":"auth-raw-regenerate","method":"POST","path":"/v1/default/banks/auth-bank/entities/e1/regenerate","headers":{"Authorization":"  hs-test-key"}}
+{"id":"auth-raw-export-removed","method":"GET","path":"/v1/default/banks/auth-bank/document-transfer?x=1","headers":{"Authorization":"  hs-test-key"}}

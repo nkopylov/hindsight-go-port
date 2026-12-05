@@ -13,6 +13,8 @@ HTTP_CORPUS ?= testdata/http/*.jsonl
 HTTP_OUT ?= out/httpdiff
 SDK_FLAGS ?=
 TENANT_EXTENSION := hindsight_api.extensions.builtin.tenant:ApiKeyTenantExtension
+# the key testdata/http/auth.jsonl sends
+TENANT_API_KEY := hs-test-key
 HSPAIR = go run ./cmd/hsrun pair --profile $(P1_PROFILE) --seed $(P1_SEED) --
 
 test:
@@ -62,7 +64,8 @@ gate-sdk:
 
 gate-auth:
 	go test ./internal/httpapi/admission/... ./internal/auth/...
-	HINDSIGHT_API_TENANT_EXTENSION=$(TENANT_EXTENSION) $(HSPAIR) go run ./tools/httpdiff -corpus testdata/http/auth.jsonl -out $(HTTP_OUT)
+	go run ./cmd/hsrun pair --profile $(P1_PROFILE) --set HINDSIGHT_API_TENANT_EXTENSION=$(TENANT_EXTENSION) \
+		--set HINDSIGHT_API_TENANT_API_KEY=$(TENANT_API_KEY) -- go run ./tools/httpdiff -corpus testdata/http/auth.jsonl -out $(HTTP_OUT)/auth
 
 gate-db:
 	go test -tags integration -count=1 ./internal/... -run 'TestScenarioVsPython|TestCascadePrimitivesVsPython'

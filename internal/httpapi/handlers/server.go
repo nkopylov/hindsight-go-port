@@ -1,0 +1,149 @@
+// Package handlers are the route handlers of the API and the assembly of the HTTP stack around
+// them: router, documentation routes, middleware.
+package handlers
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"net/http"
+	"slices"
+	"time"
+
+	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
+	"github.com/nkopylov/hindsight-go-port/internal/config"
+	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/httpapi"
+	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
+	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
+	"github.com/nkopylov/hindsight-go-port/internal/httpapi/docs"
+	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
+	"github.com/nkopylov/hindsight-go-port/internal/httpapi/middleware"
+	"github.com/nkopylov/hindsight-go-port/internal/httpapi/router"
+	"github.com/nkopylov/hindsight-go-port/internal/metrics"
+)
+
+// Deps is what the handlers need.
+type Deps struct {
+	Engine  *engine.Engine
+	Config  *config.Config
+	Metrics *metrics.Registry
+	// Started is the process start on the monotonic clock (clock.MonoNow), for the uptime.
+	Started time.Time
+	// BankBefore runs on every route with a bank_id path parameter before anything is read: bank
+	// alias resolution and the knowledge-bank refusal. Nil runs nothing.
+	BankBefore func(r *http.Request, params map[string]string) error
+}
+
+// Server is the router with every implemented route registered.
+type Server struct {
+	rt *router.Router
+	d  Deps
+}
+
+// New builds the router for the configured base path and registers the routes.
+func New(d Deps) (*Server, error) {
+	base := d.Config.Static.BasePath
+	rt, err := router.New(httpapi.Routes, base)
+	if err != nil {
+		return nil, err
+	}
+	if err := docs.Register(rt, base); err != nil {
+		return nil, err
+	}
+	s := &Server{rt: rt, d: d}
+	for _, reg := range []func() error{s.registerMonitoring, s.registerGone} {
+		if err := reg(); err != nil {
+			return nil, err
+		}
+	}
+	return s, nil
+}
+
+// Handler is the full HTTP stack: middleware around the router.
+func (s *Server) Handler() http.Handler {
+	return withRequestContext(middleware.Stack(s.rt, s.d.Config.Static.GzipMinSize, s.d.Metrics))
+}
+
+// Handle registers h for the route declared with method and path; binding (and BankBefore on
+// bank routes) runs first.
+func (s *Server) Handle(method, path string, h func(http.ResponseWriter, *http.Request, *binding.Bound)) error {
+	idx := -1
+	for i := range httpapi.Routes {
+		r := &httpapi.Routes[i]
+		if r.Path == path && slices.Contains(r.Methods, method) {
+			idx = i
+			break
+		}
+	}
+	if idx < 0 {
+		return fmt.Errorf("no route %s %s", method, path)
+	}
+	var opts binding.Options
+	if s.d.BankBefore != nil && slices.Contains(httpapi.Routes[idx].PathParams, "bank_id") {
+		opts.Before = s.d.BankBefore
+	}
+	bh, err := binding.Handle(idx, opts, h)
+	if err != nil {
+		return err
+	}
+	return s.rt.Handle(method, path, bh)
+}
+
+type rcHolder struct{ rc *engine.RequestContext }
+
+type rcKey struct{}
+
+func withRequestContext(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), rcKey{}, &rcHolder{})))
+	})
+}
+
+// RequestContext is the request's caller, made once per request from its Authorization header.
+func RequestContext(r *http.Request) *engine.RequestContext {
+	h, _ := r.Context().Value(rcKey{}).(*rcHolder)
+	if h != nil && h.rc != nil {
+		return h.rc
+	}
+	rc := &engine.RequestContext{}
+	if k, ok := middleware.APIKey(r.Context()); ok {
+		rc.APIKey = &k
+	}
+	if h != nil {
+		h.rc = rc
+	}
+	return rc
+}
+
+// WriteError answers an engine error the way every route does: invalid input 400, a refused
+// operation its own status, failed authentication 401, an HTTP error as is, anything else
+// through the catch-all (where names the route for the log).
+func WriteError(w http.ResponseWriter, err error, where string) {
+	var ve *engine.ErrValue
+	var ov *engine.ErrValidation
+	var ae *apikey.AuthenticationError
+	var he *errmap.HTTPError
+	switch {
+	case errors.As(err, &ve):
+		errmap.Write(w, errmap.New(http.StatusBadRequest, ve.Msg))
+	case errors.As(err, &ov):
+		errmap.Write(w, errmap.New(ov.Status, ov.Reason))
+	case errors.As(err, &ae):
+		errmap.Write(w, errmap.New(http.StatusUnauthorized, ae.Error()))
+	case errors.As(err, &he):
+		errmap.Write(w, he)
+	default:
+		errmap.Write(w, errmap.Internal(err, where))
+	}
+}
+
+// writeModel answers 200 with a response model.
+func writeModel(w http.ResponseWriter, v apiresp.Appender) {
+	b, err := apiresp.Marshal(v)
+	if err != nil {
+		errmap.WriteEscaped(w, err)
+		return
+	}
+	errmap.WriteBody(w, http.StatusOK, "application/json", b)
+}
