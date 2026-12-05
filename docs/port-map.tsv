@@ -1,0 +1,3 @@
+go_symbol	python_file:line	task_id
+internal/db/schema/ddl.Head	alembic/versions/kbtok1a2b3c4_add_content_tokens_to_kb_documents.py:20	P1.10
+internal/db/schema/ddl.MMIndex	migrations.py:723	P1.10

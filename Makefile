@@ -43,6 +43,10 @@ gate-config:
 gate-schema:
 	go run ./tools/schemagate -matrix full
 
+.PHONY: schema-snapshot
+schema-snapshot:
+	go run ./tools/schemasnap
+
 gate-http:
 	$(HSPAIR) sh -c 'for c in $(HTTP_CORPUS); do go run ./tools/httpdiff -corpus "$$c" -out $(HTTP_OUT) || exit 1; done'
 
