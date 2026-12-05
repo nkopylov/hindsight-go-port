@@ -39,6 +39,8 @@ for p in ~/gate/pass-*/; do
 	cp "$p/gate-summary.json" "/out/$n-summary.json"
 	tar -C "$p" --exclude="*/pgdata" -czf "/out/$n.tgz" .
 done
+[ ! -f ~/gate/proof/report.json ] || cp ~/gate/proof/report.json /out/proof-report.json
+[ ! -d ~/gate/g13 ] || cp -R ~/gate/g13 /out/g13
 { uname -a; nproc; go version; .venv-ref/bin/python -V; echo "libfaketime $HSRUN_FAKETIME_LIB"; } >/out/platform.txt 2>&1
 exit $rc
 INNER

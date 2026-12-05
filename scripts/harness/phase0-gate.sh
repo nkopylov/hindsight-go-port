@@ -84,12 +84,17 @@ if [ $proof = 1 ] && want G0.10; then
 	pdir=$gate/proof
 	mkdir -p "$pdir"
 	pids=()
-	# 01-03, 05, 06 on exact-mock; 04, 07, 08 replay the final recordings (their ties need real-LLM facts)
+	# 01-03, 05, 06 on exact-mock; 04, 07, 08 replay the final recordings (their ties need real-LLM facts).
+	# At most --jobs proofs at a time.
 	for spec in "01=S13,S14,S19,S21b,S21g,S21h,L01" "02=S21g,S21h,L01" "03=L01,S13,S14,S19" \
 		"05=harness/refpatch/proof/P05-reflect-tool-trace.yaml" "06=S14,S21h" "04=S12,S21p" "07=S21a,L01" "08=S21a,L01"; do
 		nn=${spec%%=*}
 		extra=()
 		case $nn in 04 | 07 | 08) extra=(--recordings recordings) ;; esac
+		if [ ${#pids[@]} -ge "$jobs" ]; then
+			for p in "${pids[@]}"; do wait "$p" || true; done
+			pids=()
+		fi
 		log "proof $nn"
 		(cd "$clone" && python3 -I scripts/harness/refpatch_proof.py --patch "$spec" --hsrun "$hsrun" \
 			--out "$pdir/p$nn" ${extra[@]+"${extra[@]}"}) >"$pdir/p$nn.log" 2>&1 &

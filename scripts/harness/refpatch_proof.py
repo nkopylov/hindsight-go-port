@@ -111,7 +111,7 @@ def main() -> int:
     if venv == SHARED_VENV.resolve():
         raise SystemExit("--venv: the proof reverts patches; use a clone, never the shared .venv-ref")
     if not venv.exists():
-        sh(["cp", "-cR", str(SHARED_VENV), str(venv)], log)
+        sh(["cp", "-cR" if sys.platform == "darwin" else "-a", str(SHARED_VENV), str(venv)], log)
     hsrun = a.hsrun or str(out / "hsrun")
     if not a.hsrun:
         sh(["go", "build", "-o", hsrun, "./cmd/hsrun"], log)

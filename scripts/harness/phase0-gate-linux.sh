@@ -1,7 +1,7 @@
 #!/bin/sh
 # Linux part of the phase-0 gate (plan phase 0 §5) in a local ubuntu:24.04 linux/arm64 container: a clean clone of
 # HEAD, a Linux .venv-ref built by setup-ref.sh in the container, then phase0-gate.sh --gates LIST there.
-#   phase0-gate-linux.sh [--gates G0.1,G0.2,G0.3,G0.4,G0.5,G0.6,G0.7,G0.12] [--jobs 2] [--twice]
+#   phase0-gate-linux.sh [--gates G0.1,G0.2,G0.3,G0.4,G0.5,G0.6,G0.7,G0.12|all] [--jobs 2] [--twice] [--proof]
 #                        [--out runs/gate-linux/<ts>]
 # Writes <out>/gate-summary.json (pass this to phase0-gate.sh --linux-summary). Needs docker and network
 # (go.dev, astral.sh, PyPI). No key, no upstream LLM.
@@ -11,7 +11,7 @@ cd "$src"
 gates=G0.1,G0.2,G0.3,G0.4,G0.5,G0.6,G0.7,G0.12 jobs=2 out='' gate_args=''
 while [ $# -gt 0 ]; do
 	case $1 in
-	--twice) gate_args=--twice; shift; continue ;;
+	--twice | --proof) gate_args="$gate_args $1"; shift; continue ;;
 	--gates) gates=$2 ;;
 	--jobs) jobs=$2 ;;
 	--out) out=$2 ;;
