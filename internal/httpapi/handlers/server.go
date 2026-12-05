@@ -70,8 +70,17 @@ func New(d Deps) (*Server, error) {
 			return nil, err
 		}
 	}
+	for _, reg := range registrars {
+		if err := reg(s); err != nil {
+			return nil, err
+		}
+	}
 	return s, nil
 }
+
+// registrars are route groups that add themselves from their own file's init, so parallel route
+// work does not edit New.
+var registrars []func(*Server) error
 
 // Handler is the full HTTP stack: middleware around the router.
 func (s *Server) Handler() http.Handler {
