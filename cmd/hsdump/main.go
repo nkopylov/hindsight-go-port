@@ -35,7 +35,7 @@ func main() {
 
 func usage() {
 	fmt.Fprintln(os.Stderr, "usage: hsdump dump --db URL --t0 RFC3339 --out DIR [--schema public] [--tables harness/dump/tables.yaml]")
-	fmt.Fprintln(os.Stderr, "       hsdump diff [--tables harness/dump/tables.yaml] DIR_A DIR_B   (exit 1 if the dumps differ)")
+	fmt.Fprintln(os.Stderr, "       hsdump diff [--tables harness/dump/tables.yaml] [--cross-platform] DIR_A DIR_B   (exit 1 if the dumps differ)")
 	os.Exit(2)
 }
 
@@ -74,6 +74,7 @@ func dumpCmd(args []string) error {
 func diffCmd(args []string) error {
 	fs := flag.NewFlagSet("diff", flag.ExitOnError)
 	tablesFile := fs.String("tables", "harness/dump/tables.yaml", "table policies (float_tol columns)")
+	cross := fs.Bool("cross-platform", false, "dumps from different platforms: float_tol columns within 1e-6 absolute (D-XPLAT)")
 	_ = fs.Parse(args)
 	if fs.NArg() != 2 {
 		return errors.New("diff: two dump directories required")
@@ -82,6 +83,7 @@ func diffCmd(args []string) error {
 	if err != nil {
 		return err
 	}
+	cfg.CrossPlatform = *cross
 	a, err := dump.LoadResult(fs.Arg(0))
 	if err != nil {
 		return err

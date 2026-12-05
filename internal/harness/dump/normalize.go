@@ -43,7 +43,10 @@ func NormalizeResponse(body []byte, labels map[string]string, t0 time.Time, cfg 
 // (a query string is ignored). Lists named by the endpoint's rules are compared by their order
 // (score or time) with tie groups as multisets; everything else exactly. No result means equal.
 func CompareResponses(endpoint string, a, b any, cfg *Config) []string {
-	c := &respCompare{}
+	c := &respCompare{tol: scoreTol}
+	if cfg.CrossPlatform {
+		c.tol = CrossPlatformTol
+	}
 	for i := range cfg.Responses {
 		if rr := &cfg.Responses[i]; matchEndpoint(rr.Endpoint, endpoint) {
 			c.rules = append(c.rules, rr)
@@ -78,6 +81,7 @@ func matchEndpoint(tmpl, endpoint string) bool {
 
 type respCompare struct {
 	rules []*ResponseRule
+	tol   float64
 	diffs []string
 }
 
@@ -139,8 +143,8 @@ func (c *respCompare) walk(dotted, display string, a, b any, rule *ResponseRule)
 			xf, okx := number(a)
 			yf, oky := number(b)
 			if okx && oky {
-				if math.Abs(xf-yf) > scoreTol {
-					c.add("%s: A %s, B %s (beyond %g)", display, show(a, true), show(b, true), scoreTol)
+				if math.Abs(xf-yf) > c.tol {
+					c.add("%s: A %s, B %s (beyond %g)", display, show(a, true), show(b, true), c.tol)
 				}
 				return
 			}
@@ -194,7 +198,7 @@ func (c *respCompare) group(rule *ResponseRule, display string, start int, a, b 
 			if used[j] {
 				continue
 			}
-			sub := &respCompare{rules: c.rules}
+			sub := &respCompare{rules: c.rules, tol: c.tol}
 			sub.walk(rule.List, "", x, y, rule)
 			if len(sub.diffs) == 0 {
 				used[j], found = true, true

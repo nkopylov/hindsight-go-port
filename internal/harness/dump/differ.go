@@ -20,8 +20,10 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/harness/jcs"
 )
 
-// floatClose is the float_tol comparison of 14 §8.3.
-func floatClose(a, b float64) bool { return math.Abs(a-b) <= 1e-12*math.Max(1, math.Abs(a)) }
+// floatClose is the float_tol comparison of 14 §8.3; cross-platform it also accepts CrossPlatformTol absolute.
+func floatClose(a, b float64, cross bool) bool {
+	return math.Abs(a-b) <= 1e-12*math.Max(1, math.Abs(a)) || cross && math.Abs(a-b) <= CrossPlatformTol
+}
 
 // maxPairing bounds the quadratic pairing of unmatched rows that only serves the report.
 const maxPairing = 2000
@@ -175,7 +177,7 @@ func Diff(a, b *Result, cfg *Config) (*Report, error) {
 			}
 			excl = t.ExcludeRows
 		}
-		td := &tableDiff{r: r, name: name, tol: tol, va: a.Vectors, vb: b.Vectors}
+		td := &tableDiff{r: r, name: name, tol: tol, cross: cfg.CrossPlatform, va: a.Vectors, vb: b.Vectors}
 		rowsA, err := decodeRows(la, ra)
 		if err != nil {
 			return nil, fmt.Errorf("A %s: %w", name, err)
@@ -330,6 +332,7 @@ type tableDiff struct {
 	r      *Report
 	name   string
 	tol    []string
+	cross  bool
 	va, vb map[string][]float32
 }
 
@@ -440,7 +443,7 @@ func (t *tableDiff) closeTol(x, y map[string]any) bool {
 		}
 		xf, okx := number(xv)
 		yf, oky := number(yv)
-		if !okx || !oky || !floatClose(xf, yf) {
+		if !okx || !oky || !floatClose(xf, yf, t.cross) {
 			return false
 		}
 	}

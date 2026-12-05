@@ -18,6 +18,9 @@ from collections import Counter
 from pathlib import Path
 
 ALL = [f"G0.{i}" for i in range(1, 13)]
+# Record runs are made on the Mac (Q2); elsewhere G0.8 compares in hsrun's cross-platform mode (D-XPLAT, H-31).
+RECORD_PLATFORM = "darwin"
+CROSS_PLATFORM = sys.platform != RECORD_PLATFORM
 ARTIFACTS = ["prompts/manifest.lock.json", "testdata/prompts/golden", "testdata/schemas", "testdata/mcp"]
 
 
@@ -105,7 +108,7 @@ def g08(p: Path, clone: Path) -> dict:
     red = sorted(n for n, v in per.items() if v["error"] or v["misses"] or v["hallucinated_ids"]
                  or not v["requests_equal_recording"] or v["record_compare_identical"] is False)
     no_rec = sorted(n for n, v in per.items() if v["record_compare_identical"] is None)
-    out = {"scenarios": len(per), "red": red, "without_record_run": no_rec,
+    out = {"scenarios": len(per), "red": red, "without_record_run": no_rec, "cross_platform": CROSS_PLATFORM,
            "misses": sum(v["misses"] for v in per.values()), "per_scenario": per}
     if not per:
         out.update(status="red", reason="no replay ran")
@@ -237,7 +240,8 @@ def cmd_records(a) -> int:
         if rec is None:
             continue
         (base / "compare" / f"{name}.record").write_text(str(rec) + "\n")
-        subprocess.run([a.hsrun, "compare", "--out", str(base / "compare" / f"{name}.json"), str(rec), str(d)],
+        subprocess.run([a.hsrun, "compare", *(["--cross-platform"] if CROSS_PLATFORM else []),
+                        "--out", str(base / "compare" / f"{name}.json"), str(rec), str(d)],
                        cwd=clone, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return 0
 

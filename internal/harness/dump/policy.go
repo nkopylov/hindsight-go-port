@@ -92,7 +92,13 @@ type Config struct {
 	UnorderedJSONLists []Reasoned        `yaml:"unordered_json_lists"` // "parent.child": a list of ids ordered by random id value, compared as a set
 	Tables             map[string]*Table `yaml:"tables"`
 	Responses          []ResponseRule    `yaml:"responses"`
+	// CrossPlatform (D-XPLAT, deviations H-31) widens float_tol columns and response tolerance fields to
+	// CrossPlatformTol absolute; set by --cross-platform, never by tables.yaml.
+	CrossPlatform bool `yaml:"-"`
 }
+
+// CrossPlatformTol bounds pgvector float differences between platforms (D-XPLAT).
+const CrossPlatformTol = 1e-6
 
 // LoadConfig reads and validates tables.yaml; unknown keys are errors.
 func LoadConfig(file string) (*Config, error) {
