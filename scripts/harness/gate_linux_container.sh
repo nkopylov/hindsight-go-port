@@ -5,7 +5,7 @@
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq >/dev/null
-apt-get install -y -qq git curl ca-certificates build-essential faketime locales xz-utils >/dev/null
+apt-get install -y -qq git curl ca-certificates build-essential faketime locales xz-utils python3 >/dev/null
 sed -i 's/^# *en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen && locale-gen >/dev/null
 useradd -m -s /bin/bash hs
 curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-arm64.tar.gz" | tar -xz -C /usr/local
