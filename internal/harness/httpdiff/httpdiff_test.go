@@ -52,6 +52,7 @@ func good() map[string]fakeAnswer {
 		"GET /v1/default/banks/":         {307, jsonCT, ``, map[string]string{"Location": "{self}/v1/default/banks"}},
 		"GET /bad?limit=x":               {422, jsonCT, `{"detail":[{"type":"int_parsing","loc":["query","limit"],"msg":"Input should be a valid integer","input":"x"}]}`, nil},
 		"GET /health":                    {200, jsonCT, `{"status":"healthy","db_acquire_ms":1.5}`, nil},
+		"GET /denied":                    {401, jsonCT, `{"detail":"Authentication failed: Invalid API key"}`, nil},
 	}
 }
 
@@ -77,6 +78,7 @@ var corpus = []string{
 	`{"id":"slash","method":"GET","path":"/v1/default/banks/"}`,
 	`{"id":"bad","method":"GET","path":"/bad?limit=x"}`,
 	`{"id":"health","method":"GET","path":"/health","ignore":["db_*_ms"]}`,
+	`{"id":"denied","method":"GET","path":"/denied"}`,
 }
 
 var rules = []Rule{
@@ -158,6 +160,8 @@ func TestCorruptedAnswersAreCaught(t *testing.T) {
 			"detail[0].loc"},
 		{"content type", "GET /health", fakeAnswer{200, "application/json; charset=utf-8", `{"status":"healthy","db_acquire_ms":1.5}`, nil},
 			"header content-type"},
+		{"www-authenticate on 401", "GET /denied", fakeAnswer{401, jsonCT, `{"detail":"Authentication failed: Invalid API key"}`,
+			map[string]string{"WWW-Authenticate": "Bearer"}}, "header www-authenticate"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -175,7 +179,7 @@ func TestSaveAndSubstitute(t *testing.T) {
 	answers := func(id string) map[string]fakeAnswer {
 		return map[string]fakeAnswer{
 			"POST /ops":                           {200, jsonCT, fmt.Sprintf(`{"operation_id":%q}`, id), nil},
-			"GET /ops/" + id:                     {200, jsonCT, fmt.Sprintf(`{"id":%q,"status":"pending"}`, id), nil},
+			"GET /ops/" + id:                      {200, jsonCT, fmt.Sprintf(`{"id":%q,"status":"pending"}`, id), nil},
 			"GET /v1/default/banks/b1/operations": {200, jsonCT, `{"operations":[]}`, nil},
 		}
 	}

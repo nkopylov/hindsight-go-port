@@ -133,3 +133,124 @@
 {"id":"auth-raw-background-422","method":"POST","path":"/v1/default/banks/auth-bank/background","headers":{"Authorization":"  hs-test-key"},"json":{}}
 {"id":"auth-raw-regenerate","method":"POST","path":"/v1/default/banks/auth-bank/entities/e1/regenerate","headers":{"Authorization":"  hs-test-key"}}
 {"id":"auth-raw-export-removed","method":"GET","path":"/v1/default/banks/auth-bank/document-transfer?x=1","headers":{"Authorization":"  hs-test-key"}}
+{"id":"auth-eng-setup-put","method":"PUT","path":"/v1/default/banks/auth-eng","headers":{"Authorization":"Bearer hs-test-key"},"json":{}}
+{"id":"auth-eng-none-list","method":"GET","path":"/v1/default/banks?q=auth-"}
+{"id":"auth-eng-none-list-422","method":"GET","path":"/v1/default/banks?limit=abc"}
+{"id":"auth-eng-none-put","method":"PUT","path":"/v1/default/banks/auth-eng","json":{}}
+{"id":"auth-eng-none-put-422","method":"PUT","path":"/v1/default/banks/auth-eng","json":{"disposition_empathy":0}}
+{"id":"auth-eng-none-patch","method":"PATCH","path":"/v1/default/banks/auth-eng","json":{"mission":"m"}}
+{"id":"auth-eng-none-patch-422","method":"PATCH","path":"/v1/default/banks/auth-eng","json":{"disposition_empathy":0}}
+{"id":"auth-eng-none-config-get","method":"GET","path":"/v1/default/banks/auth-eng/config"}
+{"id":"auth-eng-none-config-get-missing","method":"GET","path":"/v1/default/banks/auth-missing/config"}
+{"id":"auth-eng-none-config-patch","method":"PATCH","path":"/v1/default/banks/auth-eng/config","json":{"updates":{"retain_chunk_size":1500}}}
+{"id":"auth-eng-none-config-patch-422","method":"PATCH","path":"/v1/default/banks/auth-eng/config","json":{}}
+{"id":"auth-eng-none-config-reset","method":"DELETE","path":"/v1/default/banks/auth-eng/config"}
+{"id":"auth-eng-none-alias-create","method":"POST","path":"/v1/default/banks/auth-eng/aliases","json":{"alias":"auth-eng-al"}}
+{"id":"auth-eng-none-alias-create-422","method":"POST","path":"/v1/default/banks/auth-eng/aliases","json":{}}
+{"id":"auth-eng-none-alias-list","method":"GET","path":"/v1/default/banks/auth-eng/aliases"}
+{"id":"auth-eng-none-alias-patch","method":"PATCH","path":"/v1/default/banks/auth-eng/aliases/auth-eng-none","json":{"primary":true}}
+{"id":"auth-eng-none-alias-patch-422","method":"PATCH","path":"/v1/default/banks/auth-eng/aliases/auth-eng-none","json":{"primary":"x"}}
+{"id":"auth-eng-none-alias-delete","method":"DELETE","path":"/v1/default/banks/auth-eng/aliases/auth-eng-al"}
+{"id":"auth-eng-none-template-schema","method":"GET","path":"/v1/bank-template-schema"}
+{"id":"auth-eng-none-ops-list","method":"GET","path":"/v1/default/banks/auth-eng/operations"}
+{"id":"auth-eng-none-ops-list-422","method":"GET","path":"/v1/default/banks/auth-eng/operations?limit=abc"}
+{"id":"auth-eng-none-ops-get","method":"GET","path":"/v1/default/banks/auth-eng/operations/11111111-2222-4333-8444-555555555555"}
+{"id":"auth-eng-none-ops-get-malformed","method":"GET","path":"/v1/default/banks/auth-eng/operations/not-a-uuid"}
+{"id":"auth-eng-none-ops-cancel","method":"DELETE","path":"/v1/default/banks/auth-eng/operations/11111111-2222-4333-8444-555555555555"}
+{"id":"auth-eng-none-ops-retry","method":"POST","path":"/v1/default/banks/auth-eng/operations/11111111-2222-4333-8444-555555555555/retry"}
+{"id":"auth-eng-none-ops-delete","method":"DELETE","path":"/v1/default/banks/auth-eng/operations/11111111-2222-4333-8444-555555555555/delete"}
+{"id":"auth-eng-none-attachment","method":"GET","path":"/v1/default/banks/auth-eng/attachments/a1"}
+{"id":"auth-eng-none-transfer-export","method":"POST","path":"/v1/default/banks/auth-eng/transfer/export"}
+{"id":"auth-eng-none-clone","method":"POST","path":"/v1/default/banks/auth-eng/clone"}
+{"id":"auth-eng-none-memories-clear","method":"DELETE","path":"/v1/default/banks/auth-eng/memories"}
+{"id":"auth-eng-wrong-list","method":"GET","path":"/v1/default/banks?q=auth-","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-wrong-list-422","method":"GET","path":"/v1/default/banks?limit=abc","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-wrong-put","method":"PUT","path":"/v1/default/banks/auth-eng","headers":{"Authorization":"Bearer wrong"},"json":{}}
+{"id":"auth-eng-wrong-put-422","method":"PUT","path":"/v1/default/banks/auth-eng","headers":{"Authorization":"Bearer wrong"},"json":{"disposition_empathy":0}}
+{"id":"auth-eng-wrong-patch","method":"PATCH","path":"/v1/default/banks/auth-eng","headers":{"Authorization":"Bearer wrong"},"json":{"mission":"m"}}
+{"id":"auth-eng-wrong-patch-422","method":"PATCH","path":"/v1/default/banks/auth-eng","headers":{"Authorization":"Bearer wrong"},"json":{"disposition_empathy":0}}
+{"id":"auth-eng-wrong-config-get","method":"GET","path":"/v1/default/banks/auth-eng/config","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-wrong-config-get-missing","method":"GET","path":"/v1/default/banks/auth-missing/config","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-wrong-config-patch","method":"PATCH","path":"/v1/default/banks/auth-eng/config","headers":{"Authorization":"Bearer wrong"},"json":{"updates":{"retain_chunk_size":1500}}}
+{"id":"auth-eng-wrong-config-patch-422","method":"PATCH","path":"/v1/default/banks/auth-eng/config","headers":{"Authorization":"Bearer wrong"},"json":{}}
+{"id":"auth-eng-wrong-config-reset","method":"DELETE","path":"/v1/default/banks/auth-eng/config","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-wrong-alias-create","method":"POST","path":"/v1/default/banks/auth-eng/aliases","headers":{"Authorization":"Bearer wrong"},"json":{"alias":"auth-eng-al"}}
+{"id":"auth-eng-wrong-alias-create-422","method":"POST","path":"/v1/default/banks/auth-eng/aliases","headers":{"Authorization":"Bearer wrong"},"json":{}}
+{"id":"auth-eng-wrong-alias-list","method":"GET","path":"/v1/default/banks/auth-eng/aliases","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-wrong-alias-patch","method":"PATCH","path":"/v1/default/banks/auth-eng/aliases/auth-eng-none","headers":{"Authorization":"Bearer wrong"},"json":{"primary":true}}
+{"id":"auth-eng-wrong-alias-patch-422","method":"PATCH","path":"/v1/default/banks/auth-eng/aliases/auth-eng-none","headers":{"Authorization":"Bearer wrong"},"json":{"primary":"x"}}
+{"id":"auth-eng-wrong-alias-delete","method":"DELETE","path":"/v1/default/banks/auth-eng/aliases/auth-eng-al","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-wrong-template-schema","method":"GET","path":"/v1/bank-template-schema","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-wrong-ops-list","method":"GET","path":"/v1/default/banks/auth-eng/operations","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-wrong-ops-list-422","method":"GET","path":"/v1/default/banks/auth-eng/operations?limit=abc","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-wrong-ops-get","method":"GET","path":"/v1/default/banks/auth-eng/operations/11111111-2222-4333-8444-555555555555","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-wrong-ops-get-malformed","method":"GET","path":"/v1/default/banks/auth-eng/operations/not-a-uuid","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-wrong-ops-cancel","method":"DELETE","path":"/v1/default/banks/auth-eng/operations/11111111-2222-4333-8444-555555555555","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-wrong-ops-retry","method":"POST","path":"/v1/default/banks/auth-eng/operations/11111111-2222-4333-8444-555555555555/retry","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-wrong-ops-delete","method":"DELETE","path":"/v1/default/banks/auth-eng/operations/11111111-2222-4333-8444-555555555555/delete","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-wrong-attachment","method":"GET","path":"/v1/default/banks/auth-eng/attachments/a1","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-wrong-transfer-export","method":"POST","path":"/v1/default/banks/auth-eng/transfer/export","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-wrong-clone","method":"POST","path":"/v1/default/banks/auth-eng/clone","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-wrong-memories-clear","method":"DELETE","path":"/v1/default/banks/auth-eng/memories","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-prefix-key-list","method":"GET","path":"/v1/default/banks?q=auth-","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-eng-prefix-key-list-422","method":"GET","path":"/v1/default/banks?limit=abc","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-eng-prefix-key-put","method":"PUT","path":"/v1/default/banks/auth-eng","headers":{"Authorization":"Bearer hs-test-keyx"},"json":{}}
+{"id":"auth-eng-prefix-key-put-422","method":"PUT","path":"/v1/default/banks/auth-eng","headers":{"Authorization":"Bearer hs-test-keyx"},"json":{"disposition_empathy":0}}
+{"id":"auth-eng-prefix-key-patch","method":"PATCH","path":"/v1/default/banks/auth-eng","headers":{"Authorization":"Bearer hs-test-keyx"},"json":{"mission":"m"}}
+{"id":"auth-eng-prefix-key-patch-422","method":"PATCH","path":"/v1/default/banks/auth-eng","headers":{"Authorization":"Bearer hs-test-keyx"},"json":{"disposition_empathy":0}}
+{"id":"auth-eng-prefix-key-config-get","method":"GET","path":"/v1/default/banks/auth-eng/config","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-eng-prefix-key-config-get-missing","method":"GET","path":"/v1/default/banks/auth-missing/config","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-eng-prefix-key-config-patch","method":"PATCH","path":"/v1/default/banks/auth-eng/config","headers":{"Authorization":"Bearer hs-test-keyx"},"json":{"updates":{"retain_chunk_size":1500}}}
+{"id":"auth-eng-prefix-key-config-patch-422","method":"PATCH","path":"/v1/default/banks/auth-eng/config","headers":{"Authorization":"Bearer hs-test-keyx"},"json":{}}
+{"id":"auth-eng-prefix-key-config-reset","method":"DELETE","path":"/v1/default/banks/auth-eng/config","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-eng-prefix-key-alias-create","method":"POST","path":"/v1/default/banks/auth-eng/aliases","headers":{"Authorization":"Bearer hs-test-keyx"},"json":{"alias":"auth-eng-al"}}
+{"id":"auth-eng-prefix-key-alias-create-422","method":"POST","path":"/v1/default/banks/auth-eng/aliases","headers":{"Authorization":"Bearer hs-test-keyx"},"json":{}}
+{"id":"auth-eng-prefix-key-alias-list","method":"GET","path":"/v1/default/banks/auth-eng/aliases","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-eng-prefix-key-alias-patch","method":"PATCH","path":"/v1/default/banks/auth-eng/aliases/auth-eng-none","headers":{"Authorization":"Bearer hs-test-keyx"},"json":{"primary":true}}
+{"id":"auth-eng-prefix-key-alias-patch-422","method":"PATCH","path":"/v1/default/banks/auth-eng/aliases/auth-eng-none","headers":{"Authorization":"Bearer hs-test-keyx"},"json":{"primary":"x"}}
+{"id":"auth-eng-prefix-key-alias-delete","method":"DELETE","path":"/v1/default/banks/auth-eng/aliases/auth-eng-al","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-eng-prefix-key-template-schema","method":"GET","path":"/v1/bank-template-schema","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-eng-prefix-key-ops-list","method":"GET","path":"/v1/default/banks/auth-eng/operations","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-eng-prefix-key-ops-list-422","method":"GET","path":"/v1/default/banks/auth-eng/operations?limit=abc","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-eng-prefix-key-ops-get","method":"GET","path":"/v1/default/banks/auth-eng/operations/11111111-2222-4333-8444-555555555555","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-eng-prefix-key-ops-get-malformed","method":"GET","path":"/v1/default/banks/auth-eng/operations/not-a-uuid","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-eng-prefix-key-ops-cancel","method":"DELETE","path":"/v1/default/banks/auth-eng/operations/11111111-2222-4333-8444-555555555555","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-eng-prefix-key-ops-retry","method":"POST","path":"/v1/default/banks/auth-eng/operations/11111111-2222-4333-8444-555555555555/retry","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-eng-prefix-key-ops-delete","method":"DELETE","path":"/v1/default/banks/auth-eng/operations/11111111-2222-4333-8444-555555555555/delete","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-eng-prefix-key-attachment","method":"GET","path":"/v1/default/banks/auth-eng/attachments/a1","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-eng-prefix-key-transfer-export","method":"POST","path":"/v1/default/banks/auth-eng/transfer/export","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-eng-prefix-key-clone","method":"POST","path":"/v1/default/banks/auth-eng/clone","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-eng-prefix-key-memories-clear","method":"DELETE","path":"/v1/default/banks/auth-eng/memories","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-eng-right-list","method":"GET","path":"/v1/default/banks?q=auth-","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-eng-right-list-422","method":"GET","path":"/v1/default/banks?limit=abc","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-eng-right-put","method":"PUT","path":"/v1/default/banks/auth-eng","headers":{"Authorization":"Bearer hs-test-key"},"json":{}}
+{"id":"auth-eng-right-put-422","method":"PUT","path":"/v1/default/banks/auth-eng","headers":{"Authorization":"Bearer hs-test-key"},"json":{"disposition_empathy":0}}
+{"id":"auth-eng-right-patch","method":"PATCH","path":"/v1/default/banks/auth-eng","headers":{"Authorization":"Bearer hs-test-key"},"json":{"mission":"m"}}
+{"id":"auth-eng-right-patch-422","method":"PATCH","path":"/v1/default/banks/auth-eng","headers":{"Authorization":"Bearer hs-test-key"},"json":{"disposition_empathy":0}}
+{"id":"auth-eng-right-config-get","method":"GET","path":"/v1/default/banks/auth-eng/config","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-eng-right-config-get-missing","method":"GET","path":"/v1/default/banks/auth-missing/config","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-eng-right-config-patch","method":"PATCH","path":"/v1/default/banks/auth-eng/config","headers":{"Authorization":"Bearer hs-test-key"},"json":{"updates":{"retain_chunk_size":1500}}}
+{"id":"auth-eng-right-config-patch-422","method":"PATCH","path":"/v1/default/banks/auth-eng/config","headers":{"Authorization":"Bearer hs-test-key"},"json":{}}
+{"id":"auth-eng-right-config-reset","method":"DELETE","path":"/v1/default/banks/auth-eng/config","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-eng-right-alias-create","method":"POST","path":"/v1/default/banks/auth-eng/aliases","headers":{"Authorization":"Bearer hs-test-key"},"json":{"alias":"auth-eng-al"}}
+{"id":"auth-eng-right-alias-create-422","method":"POST","path":"/v1/default/banks/auth-eng/aliases","headers":{"Authorization":"Bearer hs-test-key"},"json":{}}
+{"id":"auth-eng-right-alias-list","method":"GET","path":"/v1/default/banks/auth-eng/aliases","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-eng-right-alias-patch","method":"PATCH","path":"/v1/default/banks/auth-eng/aliases/auth-eng-none","headers":{"Authorization":"Bearer hs-test-key"},"json":{"primary":true}}
+{"id":"auth-eng-right-alias-patch-422","method":"PATCH","path":"/v1/default/banks/auth-eng/aliases/auth-eng-none","headers":{"Authorization":"Bearer hs-test-key"},"json":{"primary":"x"}}
+{"id":"auth-eng-right-alias-delete","method":"DELETE","path":"/v1/default/banks/auth-eng/aliases/auth-eng-al","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-eng-right-template-schema","method":"GET","path":"/v1/bank-template-schema","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-eng-right-ops-list","method":"GET","path":"/v1/default/banks/auth-eng/operations","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-eng-right-ops-list-422","method":"GET","path":"/v1/default/banks/auth-eng/operations?limit=abc","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-eng-right-ops-get","method":"GET","path":"/v1/default/banks/auth-eng/operations/11111111-2222-4333-8444-555555555555","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-eng-right-ops-get-malformed","method":"GET","path":"/v1/default/banks/auth-eng/operations/not-a-uuid","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-eng-right-ops-cancel","method":"DELETE","path":"/v1/default/banks/auth-eng/operations/11111111-2222-4333-8444-555555555555","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-eng-right-ops-retry","method":"POST","path":"/v1/default/banks/auth-eng/operations/11111111-2222-4333-8444-555555555555/retry","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-eng-right-ops-delete","method":"DELETE","path":"/v1/default/banks/auth-eng/operations/11111111-2222-4333-8444-555555555555/delete","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-eng-right-attachment","method":"GET","path":"/v1/default/banks/auth-eng/attachments/a1","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-eng-right-transfer-export","method":"POST","path":"/v1/default/banks/auth-eng/transfer/export","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-eng-right-clone","method":"POST","path":"/v1/default/banks/auth-eng/clone","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-eng-right-memories-clear","method":"DELETE","path":"/v1/default/banks/auth-eng/memories","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-eng-none-bank-delete","method":"DELETE","path":"/v1/default/banks/auth-eng"}
+{"id":"auth-eng-wrong-bank-delete","method":"DELETE","path":"/v1/default/banks/auth-eng","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-prefix-key-bank-delete","method":"DELETE","path":"/v1/default/banks/auth-eng","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-eng-right-bank-delete","method":"DELETE","path":"/v1/default/banks/auth-eng","headers":{"Authorization":"Bearer hs-test-key"}}

@@ -70,6 +70,7 @@ gate-sdk:
 
 gate-auth:
 	go test -count=1 ./internal/httpapi/admission/... ./internal/auth/...
+	go test -count=1 ./internal/httpapi/handlers -run '^TestAuthOrder$$'
 	go run ./cmd/hsrun pair --profile $(P1_PROFILE) --set HINDSIGHT_API_TENANT_EXTENSION=$(TENANT_EXTENSION) \
 		--set HINDSIGHT_API_TENANT_API_KEY=$(TENANT_API_KEY) -- go run ./tools/httpdiff -corpus testdata/http/auth.jsonl -out $(HTTP_OUT)/auth
 

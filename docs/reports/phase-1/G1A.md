@@ -1,7 +1,37 @@
 # G1A: milestone-1A partial gate
 
-`make gate-p1a` is green. It was run three times: once before the last two Makefile fixes (exit 0) and twice on the
-final Makefile (exit 0 both times, 2 min 48 s each).
+`make gate-p1a` is green. First round: three runs, once before the last two Makefile fixes (exit 0) and twice on the
+final Makefile (exit 0 both times, 2 min 48 s each). Fix round (G1.8 401 coverage, below): two more runs on the final
+tree, exit 0 both times (3 min 07 s and 2 min 57 s).
+
+## Fix round: G1.8 now checks 401
+
+The first round's `auth.jsonl` held only unauthenticated routes (health, version, docs, 410 stubs), so the auth pair
+saw no 401 at all (200×72, 410×45, 422×18 per side) and the G1.8 criterion "401 with the exact body, no
+`WWW-Authenticate`" was not checked.
+
+- **`testdata/http/auth.jsonl`** +121 requests (now 256). It creates bank `auth-eng` with the right key, then sends 29
+  engine-route requests in four groups: no key, `Bearer wrong`, `Bearer hs-test-keyx` (key prefix) and the right key.
+  It ends with `DELETE` of the bank in each group. Routes: list banks; bank PUT/PATCH; config GET (also on a missing
+  bank), PATCH, DELETE; aliases POST/GET/PATCH/DELETE; the template schema; operations list/get/cancel/retry/delete,
+  plus a malformed id; attachments; flag-off `transfer/export` and `clone`; `DELETE /memories`. Each group also
+  carries 422 variants (`limit=abc`, `disposition_empathy: 0`, missing `updates`/`alias`, `primary: "x"`). They
+  check the order: validation runs before auth, so a wrong key with an invalid body gives 422 on both sides.
+  Per side: 401×57, 200×89, 422×50, 410×45, 404×10, 400×4, 201×1. Every 401 body is
+  `{"detail":"Authentication failed: Invalid API key"}`. Both sides answer without auth on the template schema (200),
+  the malformed operation id (400, checked before auth), flag-off export (404) and `clone` without
+  `target_bank_id` (422).
+- **`internal/harness/httpdiff`**: `www-authenticate` added to the compared headers (`run.go` `Headers`), so a
+  `WWW-Authenticate` on either side is a difference. The test came first: `TestCorruptedAnswersAreCaught` case
+  "www-authenticate on 401" failed before the change and passes after it.
+- **`gate-auth`** also runs `go test -count=1 ./internal/httpapi/handlers -run '^TestAuthOrder$'`, which asserts the
+  Go 401 has no `WWW-Authenticate`.
+- **New deviation H1-05**: a `stub-501` route answers 501 straight from the router, before binding and auth. So with
+  `ApiKeyTenantExtension` a wrong key gives 501 on Go and 401 on Python (e.g. `GET /v1/default/banks/nope/stats`).
+  This is temporary and ends route by route as the 1B handlers land, because handlers bind and authenticate first.
+  `auth.jsonl` sends requests only to routes that have a handler.
+
+No task package needed a fix in this round either. Go agreed with Python on all 121 new requests on the first run.
 
 ## What was built or fixed
 
@@ -48,7 +78,7 @@ final Makefile (exit 0 both times, 2 min 48 s each).
 
 No task package needed a fix. Every gate was green on its first run against the existing code.
 
-## Results (final runs 2 and 3, identical)
+## Results (fix-round runs 1 and 2, identical; G1.1-G1.7 also identical to the first round)
 
 | Gate | Command | Result |
 |---|---|---|
@@ -59,13 +89,13 @@ No task package needed a fix. Every gate was green on its first run against the 
 | G1.5 OpenAPI | `specdiff` on the G1.6 observations | `0 route-table violations; 1260 observations, 854 checked on 22 operations (536 bodies validated, 62 unrouted), 0 violations` |
 | G1.5 BASE_PATH `/hs` | `make gate-http-hs` | `httpdiff: 11 requests, 0 differing`; `specdiff … 0 violations` |
 | G1.7 direct | `scripts/gate/sdk-p1.sh --direct` | `direct list green on Python and Go, 3 consecutive runs` (Go 4, Python 1, TS 2 + 41 skipped, both sides) |
-| G1.8 auth | `make gate-auth` | admission and apikey `ok` (uncached); `httpdiff: 135 requests, 0 differing; 422 msg equal 36/36` |
+| G1.8 auth | `make gate-auth` | admission, apikey and handlers `TestAuthOrder` `ok` (uncached); `httpdiff: 256 requests, 0 differing; 422 msg equal 68/68`, 57 of them 401 per side, no `WWW-Authenticate` |
 
 The 62 unrouted observations in G1.5 are the hidden routes (`/openapi.json`, `/docs*`, `/redoc`, `/v1/version`), the
 404 probes and the flag-off knowledge-bank paths, which are not in the schema. G1.5 compares their bytes through
 `httpdiff`.
 
-Tail of run 3:
+Tail of fix-round run 2:
 
 ```
 schemagate: 42 checks passed, 0 failed
@@ -74,10 +104,11 @@ specdiff: 0 route-table violations; 1260 observations, 854 checked on 22 operati
 httpdiff: 11 requests, 0 differing
 specdiff: 0 route-table violations; 22 observations, 6 checked on 3 operations (6 bodies validated, 16 unrouted), 0 violations
 sdk-p1: direct list green on Python and Go, 3 consecutive runs
-ok  	github.com/nkopylov/hindsight-go-port/internal/httpapi/admission	0.268s
-ok  	github.com/nkopylov/hindsight-go-port/internal/auth/apikey	0.265s
-httpdiff: 135 requests, 0 differing; 422 msg equal 36/36
-make gate-p1a  179.38s user 65.41s system 145% cpu 2:47.96 total
+ok  	github.com/nkopylov/hindsight-go-port/internal/httpapi/admission	0.358s
+ok  	github.com/nkopylov/hindsight-go-port/internal/auth/apikey	0.493s
+ok  	github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers	0.322s
+httpdiff: 256 requests, 0 differing; 422 msg equal 68/68
+make gate-p1a HTTP_OUT=runs/g1a-scratch/run2  190.34s user 68.03s system 145% cpu 2:57.48 total
 exit=0
 ```
 
@@ -86,6 +117,7 @@ exit=0
 - **New: H1-04**, the SDK gate harness. The suites run from copies in `.sdk-cache/`. pytest's `addopts` are
   replaced by `--timeout 300 -v` (no xdist). Dependencies come from the package ranges, with no lock. jest runs only
   `main_operations.test.ts`. Side A of the same pair is the precondition.
+- **New: H1-05**, temporary. `stub-501` routes answer 501 before binding and auth (see the fix round).
 - **Accepted by the gates in this run (already recorded by their tasks):**
 
   | Group | Deviations |
@@ -103,8 +135,8 @@ exit=0
 - `sdk-p1.lst`: 7 lines.
 - Corpora: 29 lines.
 - Makefile: +14/−6.
-- deviations: +1 row.
-- No Go code.
+- deviations: +2 rows (H1-04, H1-05).
+- Fix round: `auth.jsonl` +121 lines, `httpdiff` `run.go` +2/−1 and test +4, Makefile +1.
 
 ## Open items for 1B
 
@@ -122,5 +154,8 @@ exit=0
    corpus list, as `gate-p1a` has.
 5. **`.sdk-cache/` (167 MB, gitignored)** stays as the gate's dependency cache. Delete it to force a fresh install.
    TS and Python test dependencies are resolved from ranges, so a new upstream release can change them (H1-04).
-6. **The G1.7 Go SDK tests name banks with `time.Now().UnixNano()`** in the test process. It runs on real time
+6. **Auth on stub routes (H1-05).** As each 1B handler replaces a `stub-501`, add its route to `auth.jsonl` (no key,
+   wrong key, wrong key with invalid input, right key). The alternative is to authenticate in the router before the
+   501.
+7. **The G1.7 Go SDK tests name banks with `time.Now().UnixNano()`** in the test process. It runs on real time
    outside the pair's clock, so this has no effect on the comparison.

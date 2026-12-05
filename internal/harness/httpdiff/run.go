@@ -20,9 +20,10 @@ import (
 	"time"
 )
 
-// Headers are the response headers compared exactly (G1.6), plus content-encoding for the gzip rule.
+// Headers are the response headers compared exactly (G1.6), plus content-encoding for the gzip rule
+// and www-authenticate for G1.8.
 var Headers = []string{"content-type", "retry-after", "x-ignored-params", "content-disposition", "allow",
-	"location", "content-encoding"}
+	"location", "content-encoding", "www-authenticate"}
 
 // Side is one server under comparison. Labels and saved values persist across the whole run.
 type Side struct {
