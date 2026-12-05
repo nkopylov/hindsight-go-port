@@ -23,6 +23,7 @@ amb_ref=${AMB_REF_SHA:-8e44b88173ed4d88868a11f1ae3567b9b9c7747e}
 checkout=$root/runs/p026/amb
 qa_model=${AMB_QA_MODEL:-google/gemini-2.5-flash-lite}
 budget=10
+stop_usd=
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--dataset) dataset=$2; shift 2 ;;
@@ -30,6 +31,7 @@ while [ $# -gt 0 ]; do
 	--session) session=$2; shift 2 ;;
 	--out) out=$2; shift 2 ;;
 	--budget-usd) budget=$2; shift 2 ;;
+	--stop-usd) stop_usd=$2; shift 2 ;;
 	--) shift; break ;;
 	*) echo "amb-run.sh: unknown argument $1" >&2; exit 2 ;;
 	esac
@@ -40,6 +42,12 @@ done
 evals=$root/.ref-v1.3.0/hindsight-system-evals
 [ -x "$evals/.venv/bin/python" ] || { echo "amb-run.sh: run scripts/harness/setup-evals.sh first" >&2; exit 2; }
 [ -d "$checkout/.git" ] || git clone -q --filter=blob:none https://github.com/vectorize-io/agent-memory-benchmark.git "$checkout"
+git -C "$checkout" fetch -q --filter=blob:none origin "$amb_ref"
+git -C "$checkout" checkout -q --detach FETCH_HEAD
+# H-29: AMB 8e44b881 calls get_answer_llm() in `amb run` without importing it (NameError on every answer run)
+sed -i '' 's/^from \.llm import REGISTRY as LLM_REGISTRY, get_llm$/from .llm import REGISTRY as LLM_REGISTRY, get_llm, get_answer_llm/' \
+	"$checkout/src/memory_bench/cli.py"
+grep -q 'get_llm, get_answer_llm$' "$checkout/src/memory_bench/cli.py"
 
 mkdir -p "$out" runs/bin
 out=$(cd "$out" && pwd)
@@ -63,7 +71,31 @@ done
 [ -n "$qa_url" ] || { echo "amb-run.sh: hsreplay did not start" >&2; cat "$out/qa/hsreplay.log" >&2; exit 1; }
 curl -fsS -X POST "$qa_url/_ctl/session" -d "{\"scenario\":\"$session\"}" >/dev/null
 
+labels="hsrun/serve/amb-$dataset/$session hsreplay/amb-qa/$dataset/$session"
+run_usd() {
+	python3 -I -c 'import json,os,sys
+p=os.path.expanduser("~/.config/hindsight-go-port/spend.json")
+r=json.load(open(p)).get("runs",{}) if os.path.exists(p) else {}
+print("%.6f" % sum(r.get(l,{}).get("usd",0) for l in sys.argv[1:]))' $labels
+}
+base_usd=$(run_usd)
+
 status=0
+if [ -n "$stop_usd" ]; then
+	# plan P0.26: stop when this run's own spend passes the threshold (2x its estimate)
+	(
+		while sleep 10; do
+			spent=$(python3 -I -c 'import sys; print(float(sys.argv[1]) - float(sys.argv[2]))' "$(run_usd)" "$base_usd")
+			if python3 -I -c 'import sys; sys.exit(0 if float(sys.argv[1]) > float(sys.argv[2]) else 1)' "$spent" "$stop_usd"; then
+				echo "amb-run.sh: STOP, run spend \$$spent > \$$stop_usd" >&2
+				pkill -TERM -f "hsrun serve --profile prod --corpus amb-$dataset --session $session " || true
+				exit 0
+			fi
+		done
+	) &
+	watch_pid=$!
+	trap 'kill "$qa_pid" "$watch_pid" 2>/dev/null || true; wait "$qa_pid" 2>/dev/null || true' EXIT
+fi
 runs/bin/hsrun serve --profile prod --corpus "amb-$dataset" --session "$session" --mode record \
 	--recordings "$recs" --out "$out/server" --budget-usd "$budget" \
 	--set HINDSIGHT_API_EMBEDDINGS_OPENAI_BATCH_SIZE=16 -- \
@@ -72,5 +104,5 @@ runs/bin/hsrun serve --profile prod --corpus "amb-$dataset" --session "$session"
 	bash -c 'cd "$0" && exec uv run --frozen --no-config run-amb --dataset "$1" --split "$2" \
 		--api-url "$HSRUN_API_URL" --amb-ref "$3" --checkout "$4" -- --output-dir "$5" --name "$6" "${@:7}"' \
 	"$evals" "$dataset" "$split" "$amb_ref" "$checkout" "$out/amb" "$session" "$@" || status=$?
-echo "amb-run.sh: $dataset/$session exit $status"
+echo "amb-run.sh: $dataset/$session exit $status, run spend \$$(python3 -I -c 'import sys; print(round(float(sys.argv[1]) - float(sys.argv[2]), 6))' "$(run_usd)" "$base_usd")"
 exit $status

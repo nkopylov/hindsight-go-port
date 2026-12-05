@@ -1,0 +1,2913 @@
+{
+  "task": "P0.26",
+  "dataset": "locomo",
+  "split": "locomo10",
+  "scope": "reduced (budget): first 3 of 10 conversations in AMB order (conv-26, conv-30, conv-41), every non-adversarial question of each (--unit per conversation); stopped before conv-42 when spend passed 2x the pre-run estimate",
+  "amb_sha": "8e44b88173ed4d88868a11f1ae3567b9b9c7747e",
+  "amb_runtime_fix": "H-29: cli.py imports get_answer_llm (NameError at 8e44b881 otherwise)",
+  "server": "hindsight-api-slim 1.3.0 reference, harness/profiles/prod.env (+ H-22 embeddings batch 16 in record)",
+  "models": {
+    "retain": "openai/gpt-6-luna",
+    "embeddings": "openai/text-embedding-3-small",
+    "answer": "google/gemini-2.5-flash-lite",
+    "judge": "google/gemini-2.5-flash-lite",
+    "answer_llm": "openai:google/gemini-2.5-flash-lite",
+    "judge_llm": "openai:google/gemini-2.5-flash-lite"
+  },
+  "memory_provider": "hindsight-http",
+  "mode": "rag",
+  "units": [
+    "conv-26",
+    "conv-30",
+    "conv-41"
+  ],
+  "overall": {
+    "questions": 385,
+    "correct": 335,
+    "accuracy": 0.8701,
+    "ci95_bootstrap": [
+      0.8364,
+      0.9039
+    ]
+  },
+  "by_category": {
+    "multi-hop": {
+      "questions": 21,
+      "correct": 19,
+      "accuracy": 0.9048,
+      "ci95_bootstrap": [
+        0.7619,
+        1.0
+      ]
+    },
+    "open-domain": {
+      "questions": 200,
+      "correct": 176,
+      "accuracy": 0.88,
+      "ci95_bootstrap": [
+        0.835,
+        0.925
+      ]
+    },
+    "single-hop": {
+      "questions": 74,
+      "correct": 57,
+      "accuracy": 0.7703,
+      "ci95_bootstrap": [
+        0.6757,
+        0.8649
+      ]
+    },
+    "temporal": {
+      "questions": 90,
+      "correct": 83,
+      "accuracy": 0.9222,
+      "ci95_bootstrap": [
+        0.8667,
+        0.9667
+      ]
+    }
+  },
+  "spend": {
+    "ledger_usd": 3.322032,
+    "estimate_usd": 1.555424,
+    "ratio_to_estimate": 2.136
+  },
+  "runs": [
+    {
+      "session": "conv-26",
+      "queries": 152,
+      "correct": 135,
+      "accuracy": 0.8881578947368421,
+      "ingested_docs": 19,
+      "ingestion_time_ms": 15100.0,
+      "avg_context_tokens_cl100k": 31001.5,
+      "server_exit": 0,
+      "server_seconds": 199.5,
+      "server_misses": {},
+      "server_chat_requests": {
+        "": 1,
+        "conv-26": 47
+      },
+      "usage_server": {
+        "chat": {
+          "prompt_tokens": 166217,
+          "completion_tokens": 30964,
+          "reasoning_tokens": 15531,
+          "cost": 0.017157,
+          "calls": 47
+        },
+        "embeddings": {
+          "prompt_tokens": 11992,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "cost": 0.00024,
+          "calls": 285
+        }
+      },
+      "usage_qa": {
+        "chat": {
+          "prompt_tokens": 10381592,
+          "completion_tokens": 132876,
+          "reasoning_tokens": 146,
+          "cost": 1.060059,
+          "calls": 308
+        }
+      },
+      "ledger_usd": {
+        "hsrun/serve/amb-locomo/conv-26": 0.017397,
+        "hsreplay/amb-qa/locomo/conv-26": 1.060059
+      },
+      "estimate_usd": 0.605235
+    },
+    {
+      "session": "conv-30",
+      "queries": 81,
+      "correct": 69,
+      "accuracy": 0.8518518518518519,
+      "ingested_docs": 19,
+      "ingestion_time_ms": 15084.4,
+      "avg_context_tokens_cl100k": 27837.1,
+      "server_exit": 0,
+      "server_seconds": 682.5,
+      "server_misses": {},
+      "server_chat_requests": {
+        "": 1,
+        "conv-30": 36
+      },
+      "usage_server": {
+        "chat": {
+          "prompt_tokens": 126588,
+          "completion_tokens": 21874,
+          "reasoning_tokens": 10939,
+          "cost": 0.014975,
+          "calls": 36
+        },
+        "embeddings": {
+          "prompt_tokens": 8173,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "cost": 0.000163,
+          "calls": 183
+        }
+      },
+      "usage_qa": {
+        "chat": {
+          "prompt_tokens": 4655002,
+          "completion_tokens": 149897,
+          "reasoning_tokens": 180,
+          "cost": 0.515908,
+          "calls": 164
+        }
+      },
+      "ledger_usd": {
+        "hsrun/serve/amb-locomo/conv-30": 0.015139,
+        "hsreplay/amb-qa/locomo/conv-30": 0.515908
+      },
+      "estimate_usd": 0.329309
+    },
+    {
+      "session": "conv-41",
+      "queries": 152,
+      "correct": 131,
+      "accuracy": 0.8618421052631579,
+      "ingested_docs": 32,
+      "ingestion_time_ms": 15093.2,
+      "avg_context_tokens_cl100k": 40631.8,
+      "server_exit": 0,
+      "server_seconds": 896.4,
+      "server_misses": {},
+      "server_chat_requests": {
+        "": 1,
+        "conv-41": 66
+      },
+      "usage_server": {
+        "chat": {
+          "prompt_tokens": 234144,
+          "completion_tokens": 44962,
+          "reasoning_tokens": 22489,
+          "cost": 0.030143,
+          "calls": 66
+        },
+        "embeddings": {
+          "prompt_tokens": 17934,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "cost": 0.000359,
+          "calls": 349
+        }
+      },
+      "usage_qa": {
+        "chat": {
+          "prompt_tokens": 15735707,
+          "completion_tokens": 493484,
+          "reasoning_tokens": 64,
+          "cost": 1.683027,
+          "calls": 312
+        }
+      },
+      "ledger_usd": {
+        "hsrun/serve/amb-locomo/conv-41": 0.030502,
+        "hsreplay/amb-qa/locomo/conv-41": 1.683027
+      },
+      "estimate_usd": 0.62088
+    }
+  ],
+  "questions": [
+    {
+      "id": "conv-26_q0",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 27830
+    },
+    {
+      "id": "conv-26_q1",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32796
+    },
+    {
+      "id": "conv-26_q10",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32801
+    },
+    {
+      "id": "conv-26_q100",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 30547
+    },
+    {
+      "id": "conv-26_q101",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 26370
+    },
+    {
+      "id": "conv-26_q102",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 29773
+    },
+    {
+      "id": "conv-26_q103",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 26172
+    },
+    {
+      "id": "conv-26_q104",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32812
+    },
+    {
+      "id": "conv-26_q105",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32809
+    },
+    {
+      "id": "conv-26_q106",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32790
+    },
+    {
+      "id": "conv-26_q107",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32813
+    },
+    {
+      "id": "conv-26_q108",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 27109
+    },
+    {
+      "id": "conv-26_q109",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32787
+    },
+    {
+      "id": "conv-26_q11",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 0,
+      "context_tokens_cl100k": 32797
+    },
+    {
+      "id": "conv-26_q110",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32779
+    },
+    {
+      "id": "conv-26_q111",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32794
+    },
+    {
+      "id": "conv-26_q112",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 31100
+    },
+    {
+      "id": "conv-26_q113",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32797
+    },
+    {
+      "id": "conv-26_q114",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32803
+    },
+    {
+      "id": "conv-26_q115",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 27389
+    },
+    {
+      "id": "conv-26_q116",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32800
+    },
+    {
+      "id": "conv-26_q117",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 25667
+    },
+    {
+      "id": "conv-26_q118",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32797
+    },
+    {
+      "id": "conv-26_q119",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32804
+    },
+    {
+      "id": "conv-26_q12",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 29127
+    },
+    {
+      "id": "conv-26_q120",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32806
+    },
+    {
+      "id": "conv-26_q121",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32807
+    },
+    {
+      "id": "conv-26_q122",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32775
+    },
+    {
+      "id": "conv-26_q123",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32807
+    },
+    {
+      "id": "conv-26_q124",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32801
+    },
+    {
+      "id": "conv-26_q125",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 0,
+      "context_tokens_cl100k": 0
+    },
+    {
+      "id": "conv-26_q126",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 30032
+    },
+    {
+      "id": "conv-26_q127",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 29570
+    },
+    {
+      "id": "conv-26_q128",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 29233
+    },
+    {
+      "id": "conv-26_q129",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32788
+    },
+    {
+      "id": "conv-26_q13",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32819
+    },
+    {
+      "id": "conv-26_q130",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 26052
+    },
+    {
+      "id": "conv-26_q131",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32791
+    },
+    {
+      "id": "conv-26_q132",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 27224
+    },
+    {
+      "id": "conv-26_q133",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 0,
+      "context_tokens_cl100k": 32798
+    },
+    {
+      "id": "conv-26_q134",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32805
+    },
+    {
+      "id": "conv-26_q135",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 0,
+      "context_tokens_cl100k": 32801
+    },
+    {
+      "id": "conv-26_q136",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32798
+    },
+    {
+      "id": "conv-26_q137",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32783
+    },
+    {
+      "id": "conv-26_q138",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32789
+    },
+    {
+      "id": "conv-26_q139",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28287
+    },
+    {
+      "id": "conv-26_q14",
+      "unit": "conv-26",
+      "category": "multi-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 28823
+    },
+    {
+      "id": "conv-26_q140",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 0,
+      "context_tokens_cl100k": 27079
+    },
+    {
+      "id": "conv-26_q141",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 29515
+    },
+    {
+      "id": "conv-26_q142",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32809
+    },
+    {
+      "id": "conv-26_q143",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 25552
+    },
+    {
+      "id": "conv-26_q144",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32814
+    },
+    {
+      "id": "conv-26_q145",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32804
+    },
+    {
+      "id": "conv-26_q146",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32815
+    },
+    {
+      "id": "conv-26_q147",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32809
+    },
+    {
+      "id": "conv-26_q148",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 26138
+    },
+    {
+      "id": "conv-26_q149",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32821
+    },
+    {
+      "id": "conv-26_q15",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32819
+    },
+    {
+      "id": "conv-26_q150",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32798
+    },
+    {
+      "id": "conv-26_q151",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32786
+    },
+    {
+      "id": "conv-26_q16",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32797
+    },
+    {
+      "id": "conv-26_q17",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32800
+    },
+    {
+      "id": "conv-26_q18",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32800
+    },
+    {
+      "id": "conv-26_q19",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 26168
+    },
+    {
+      "id": "conv-26_q2",
+      "unit": "conv-26",
+      "category": "multi-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 29450
+    },
+    {
+      "id": "conv-26_q20",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32790
+    },
+    {
+      "id": "conv-26_q21",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 0,
+      "context_tokens_cl100k": 32808
+    },
+    {
+      "id": "conv-26_q22",
+      "unit": "conv-26",
+      "category": "multi-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 29157
+    },
+    {
+      "id": "conv-26_q23",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32800
+    },
+    {
+      "id": "conv-26_q24",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 27011
+    },
+    {
+      "id": "conv-26_q25",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 27353
+    },
+    {
+      "id": "conv-26_q26",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32807
+    },
+    {
+      "id": "conv-26_q27",
+      "unit": "conv-26",
+      "category": "multi-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32813
+    },
+    {
+      "id": "conv-26_q28",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32783
+    },
+    {
+      "id": "conv-26_q29",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 0,
+      "context_tokens_cl100k": 32797
+    },
+    {
+      "id": "conv-26_q3",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 29317
+    },
+    {
+      "id": "conv-26_q30",
+      "unit": "conv-26",
+      "category": "multi-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32793
+    },
+    {
+      "id": "conv-26_q31",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32795
+    },
+    {
+      "id": "conv-26_q32",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 27270
+    },
+    {
+      "id": "conv-26_q33",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32798
+    },
+    {
+      "id": "conv-26_q34",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 0,
+      "context_tokens_cl100k": 29870
+    },
+    {
+      "id": "conv-26_q35",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32802
+    },
+    {
+      "id": "conv-26_q36",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32797
+    },
+    {
+      "id": "conv-26_q37",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32789
+    },
+    {
+      "id": "conv-26_q38",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 27950
+    },
+    {
+      "id": "conv-26_q39",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32787
+    },
+    {
+      "id": "conv-26_q4",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32807
+    },
+    {
+      "id": "conv-26_q40",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 0,
+      "context_tokens_cl100k": 32775
+    },
+    {
+      "id": "conv-26_q41",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32818
+    },
+    {
+      "id": "conv-26_q42",
+      "unit": "conv-26",
+      "category": "multi-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32797
+    },
+    {
+      "id": "conv-26_q43",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32794
+    },
+    {
+      "id": "conv-26_q44",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 26457
+    },
+    {
+      "id": "conv-26_q45",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32771
+    },
+    {
+      "id": "conv-26_q46",
+      "unit": "conv-26",
+      "category": "multi-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32808
+    },
+    {
+      "id": "conv-26_q47",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32811
+    },
+    {
+      "id": "conv-26_q48",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32816
+    },
+    {
+      "id": "conv-26_q49",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32805
+    },
+    {
+      "id": "conv-26_q5",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32788
+    },
+    {
+      "id": "conv-26_q50",
+      "unit": "conv-26",
+      "category": "multi-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32789
+    },
+    {
+      "id": "conv-26_q51",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32806
+    },
+    {
+      "id": "conv-26_q52",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32804
+    },
+    {
+      "id": "conv-26_q53",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32789
+    },
+    {
+      "id": "conv-26_q54",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32815
+    },
+    {
+      "id": "conv-26_q55",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32789
+    },
+    {
+      "id": "conv-26_q56",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 29195
+    },
+    {
+      "id": "conv-26_q57",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 28691
+    },
+    {
+      "id": "conv-26_q58",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32797
+    },
+    {
+      "id": "conv-26_q59",
+      "unit": "conv-26",
+      "category": "multi-hop",
+      "correct": 0,
+      "context_tokens_cl100k": 28391
+    },
+    {
+      "id": "conv-26_q6",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32799
+    },
+    {
+      "id": "conv-26_q60",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 0,
+      "context_tokens_cl100k": 32773
+    },
+    {
+      "id": "conv-26_q61",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 0,
+      "context_tokens_cl100k": 25479
+    },
+    {
+      "id": "conv-26_q62",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32813
+    },
+    {
+      "id": "conv-26_q63",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 28377
+    },
+    {
+      "id": "conv-26_q64",
+      "unit": "conv-26",
+      "category": "multi-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32795
+    },
+    {
+      "id": "conv-26_q65",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32797
+    },
+    {
+      "id": "conv-26_q66",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 0,
+      "context_tokens_cl100k": 25637
+    },
+    {
+      "id": "conv-26_q67",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32801
+    },
+    {
+      "id": "conv-26_q68",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 27601
+    },
+    {
+      "id": "conv-26_q69",
+      "unit": "conv-26",
+      "category": "multi-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32808
+    },
+    {
+      "id": "conv-26_q7",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32816
+    },
+    {
+      "id": "conv-26_q70",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32785
+    },
+    {
+      "id": "conv-26_q71",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32803
+    },
+    {
+      "id": "conv-26_q72",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32827
+    },
+    {
+      "id": "conv-26_q73",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 26259
+    },
+    {
+      "id": "conv-26_q74",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 0,
+      "context_tokens_cl100k": 32807
+    },
+    {
+      "id": "conv-26_q75",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 0,
+      "context_tokens_cl100k": 32808
+    },
+    {
+      "id": "conv-26_q76",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32792
+    },
+    {
+      "id": "conv-26_q77",
+      "unit": "conv-26",
+      "category": "multi-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32796
+    },
+    {
+      "id": "conv-26_q78",
+      "unit": "conv-26",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32793
+    },
+    {
+      "id": "conv-26_q79",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32780
+    },
+    {
+      "id": "conv-26_q8",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 0,
+      "context_tokens_cl100k": 27299
+    },
+    {
+      "id": "conv-26_q80",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 26257
+    },
+    {
+      "id": "conv-26_q81",
+      "unit": "conv-26",
+      "category": "multi-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 28983
+    },
+    {
+      "id": "conv-26_q82",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32787
+    },
+    {
+      "id": "conv-26_q83",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32804
+    },
+    {
+      "id": "conv-26_q84",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32814
+    },
+    {
+      "id": "conv-26_q85",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 0,
+      "context_tokens_cl100k": 32812
+    },
+    {
+      "id": "conv-26_q86",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32783
+    },
+    {
+      "id": "conv-26_q87",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32775
+    },
+    {
+      "id": "conv-26_q88",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32782
+    },
+    {
+      "id": "conv-26_q89",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32804
+    },
+    {
+      "id": "conv-26_q9",
+      "unit": "conv-26",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32808
+    },
+    {
+      "id": "conv-26_q90",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 25983
+    },
+    {
+      "id": "conv-26_q91",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 29349
+    },
+    {
+      "id": "conv-26_q92",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28428
+    },
+    {
+      "id": "conv-26_q93",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 29523
+    },
+    {
+      "id": "conv-26_q94",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32777
+    },
+    {
+      "id": "conv-26_q95",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 32794
+    },
+    {
+      "id": "conv-26_q96",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 29921
+    },
+    {
+      "id": "conv-26_q97",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28884
+    },
+    {
+      "id": "conv-26_q98",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 26994
+    },
+    {
+      "id": "conv-26_q99",
+      "unit": "conv-26",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 29692
+    },
+    {
+      "id": "conv-30_q0",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 25913
+    },
+    {
+      "id": "conv-30_q1",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 24691
+    },
+    {
+      "id": "conv-30_q10",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 28419
+    },
+    {
+      "id": "conv-30_q11",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 28425
+    },
+    {
+      "id": "conv-30_q12",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 25522
+    },
+    {
+      "id": "conv-30_q13",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 28434
+    },
+    {
+      "id": "conv-30_q14",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 28419
+    },
+    {
+      "id": "conv-30_q15",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 0,
+      "context_tokens_cl100k": 28432
+    },
+    {
+      "id": "conv-30_q16",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 28431
+    },
+    {
+      "id": "conv-30_q17",
+      "unit": "conv-30",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 24804
+    },
+    {
+      "id": "conv-30_q18",
+      "unit": "conv-30",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 28448
+    },
+    {
+      "id": "conv-30_q19",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 28441
+    },
+    {
+      "id": "conv-30_q2",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28419
+    },
+    {
+      "id": "conv-30_q20",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 28437
+    },
+    {
+      "id": "conv-30_q21",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 28442
+    },
+    {
+      "id": "conv-30_q22",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 28438
+    },
+    {
+      "id": "conv-30_q23",
+      "unit": "conv-30",
+      "category": "single-hop",
+      "correct": 0,
+      "context_tokens_cl100k": 28426
+    },
+    {
+      "id": "conv-30_q24",
+      "unit": "conv-30",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 28429
+    },
+    {
+      "id": "conv-30_q25",
+      "unit": "conv-30",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 28418
+    },
+    {
+      "id": "conv-30_q26",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 28423
+    },
+    {
+      "id": "conv-30_q27",
+      "unit": "conv-30",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 28426
+    },
+    {
+      "id": "conv-30_q28",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 28435
+    },
+    {
+      "id": "conv-30_q29",
+      "unit": "conv-30",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 25691
+    },
+    {
+      "id": "conv-30_q3",
+      "unit": "conv-30",
+      "category": "single-hop",
+      "correct": 0,
+      "context_tokens_cl100k": 28420
+    },
+    {
+      "id": "conv-30_q30",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 28415
+    },
+    {
+      "id": "conv-30_q31",
+      "unit": "conv-30",
+      "category": "single-hop",
+      "correct": 0,
+      "context_tokens_cl100k": 28414
+    },
+    {
+      "id": "conv-30_q32",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 24772
+    },
+    {
+      "id": "conv-30_q33",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 28425
+    },
+    {
+      "id": "conv-30_q34",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 24784
+    },
+    {
+      "id": "conv-30_q35",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 28417
+    },
+    {
+      "id": "conv-30_q36",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 28428
+    },
+    {
+      "id": "conv-30_q37",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 28418
+    },
+    {
+      "id": "conv-30_q38",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 28447
+    },
+    {
+      "id": "conv-30_q39",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28442
+    },
+    {
+      "id": "conv-30_q4",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28407
+    },
+    {
+      "id": "conv-30_q40",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28432
+    },
+    {
+      "id": "conv-30_q41",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28442
+    },
+    {
+      "id": "conv-30_q42",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28433
+    },
+    {
+      "id": "conv-30_q43",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 0,
+      "context_tokens_cl100k": 28426
+    },
+    {
+      "id": "conv-30_q44",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 0,
+      "context_tokens_cl100k": 28434
+    },
+    {
+      "id": "conv-30_q45",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28424
+    },
+    {
+      "id": "conv-30_q46",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28433
+    },
+    {
+      "id": "conv-30_q47",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 26182
+    },
+    {
+      "id": "conv-30_q48",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 24780
+    },
+    {
+      "id": "conv-30_q49",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28422
+    },
+    {
+      "id": "conv-30_q5",
+      "unit": "conv-30",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 28435
+    },
+    {
+      "id": "conv-30_q50",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28446
+    },
+    {
+      "id": "conv-30_q51",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28420
+    },
+    {
+      "id": "conv-30_q52",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28446
+    },
+    {
+      "id": "conv-30_q53",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28432
+    },
+    {
+      "id": "conv-30_q54",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28411
+    },
+    {
+      "id": "conv-30_q55",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28424
+    },
+    {
+      "id": "conv-30_q56",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 0,
+      "context_tokens_cl100k": 28443
+    },
+    {
+      "id": "conv-30_q57",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28439
+    },
+    {
+      "id": "conv-30_q58",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 25914
+    },
+    {
+      "id": "conv-30_q59",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28438
+    },
+    {
+      "id": "conv-30_q6",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 25592
+    },
+    {
+      "id": "conv-30_q60",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28422
+    },
+    {
+      "id": "conv-30_q61",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28436
+    },
+    {
+      "id": "conv-30_q62",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28428
+    },
+    {
+      "id": "conv-30_q63",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 0,
+      "context_tokens_cl100k": 28451
+    },
+    {
+      "id": "conv-30_q64",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 24870
+    },
+    {
+      "id": "conv-30_q65",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28434
+    },
+    {
+      "id": "conv-30_q66",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28417
+    },
+    {
+      "id": "conv-30_q67",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 24923
+    },
+    {
+      "id": "conv-30_q68",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28426
+    },
+    {
+      "id": "conv-30_q69",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28437
+    },
+    {
+      "id": "conv-30_q7",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 28418
+    },
+    {
+      "id": "conv-30_q70",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28437
+    },
+    {
+      "id": "conv-30_q71",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 0,
+      "context_tokens_cl100k": 28459
+    },
+    {
+      "id": "conv-30_q72",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28419
+    },
+    {
+      "id": "conv-30_q73",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28434
+    },
+    {
+      "id": "conv-30_q74",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 0,
+      "context_tokens_cl100k": 28419
+    },
+    {
+      "id": "conv-30_q75",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 0,
+      "context_tokens_cl100k": 28426
+    },
+    {
+      "id": "conv-30_q76",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28459
+    },
+    {
+      "id": "conv-30_q77",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 0,
+      "context_tokens_cl100k": 24434
+    },
+    {
+      "id": "conv-30_q78",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28423
+    },
+    {
+      "id": "conv-30_q8",
+      "unit": "conv-30",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 28412
+    },
+    {
+      "id": "conv-30_q80",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 25519
+    },
+    {
+      "id": "conv-30_q81",
+      "unit": "conv-30",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 28449
+    },
+    {
+      "id": "conv-30_q9",
+      "unit": "conv-30",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 28453
+    },
+    {
+      "id": "conv-41_q0",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 41538
+    },
+    {
+      "id": "conv-41_q1",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 41407
+    },
+    {
+      "id": "conv-41_q10",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 41362
+    },
+    {
+      "id": "conv-41_q100",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41186
+    },
+    {
+      "id": "conv-41_q101",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41574
+    },
+    {
+      "id": "conv-41_q102",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41372
+    },
+    {
+      "id": "conv-41_q103",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41395
+    },
+    {
+      "id": "conv-41_q104",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41374
+    },
+    {
+      "id": "conv-41_q105",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41130
+    },
+    {
+      "id": "conv-41_q106",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41077
+    },
+    {
+      "id": "conv-41_q107",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 33833
+    },
+    {
+      "id": "conv-41_q108",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41231
+    },
+    {
+      "id": "conv-41_q109",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41235
+    },
+    {
+      "id": "conv-41_q11",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41559
+    },
+    {
+      "id": "conv-41_q110",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 0,
+      "context_tokens_cl100k": 41598
+    },
+    {
+      "id": "conv-41_q111",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41214
+    },
+    {
+      "id": "conv-41_q112",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41202
+    },
+    {
+      "id": "conv-41_q113",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41046
+    },
+    {
+      "id": "conv-41_q114",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41170
+    },
+    {
+      "id": "conv-41_q115",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 0,
+      "context_tokens_cl100k": 41581
+    },
+    {
+      "id": "conv-41_q116",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41359
+    },
+    {
+      "id": "conv-41_q117",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 0,
+      "context_tokens_cl100k": 41369
+    },
+    {
+      "id": "conv-41_q118",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41261
+    },
+    {
+      "id": "conv-41_q119",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41342
+    },
+    {
+      "id": "conv-41_q12",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41063
+    },
+    {
+      "id": "conv-41_q120",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41367
+    },
+    {
+      "id": "conv-41_q121",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41036
+    },
+    {
+      "id": "conv-41_q122",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41547
+    },
+    {
+      "id": "conv-41_q123",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 0,
+      "context_tokens_cl100k": 41590
+    },
+    {
+      "id": "conv-41_q124",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 0,
+      "context_tokens_cl100k": 34083
+    },
+    {
+      "id": "conv-41_q125",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41047
+    },
+    {
+      "id": "conv-41_q126",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41035
+    },
+    {
+      "id": "conv-41_q127",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41392
+    },
+    {
+      "id": "conv-41_q128",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 38409
+    },
+    {
+      "id": "conv-41_q129",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41261
+    },
+    {
+      "id": "conv-41_q13",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 41246
+    },
+    {
+      "id": "conv-41_q130",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 0,
+      "context_tokens_cl100k": 41264
+    },
+    {
+      "id": "conv-41_q131",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41601
+    },
+    {
+      "id": "conv-41_q132",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41373
+    },
+    {
+      "id": "conv-41_q133",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41383
+    },
+    {
+      "id": "conv-41_q134",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41015
+    },
+    {
+      "id": "conv-41_q135",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41051
+    },
+    {
+      "id": "conv-41_q136",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41029
+    },
+    {
+      "id": "conv-41_q137",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41603
+    },
+    {
+      "id": "conv-41_q138",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41580
+    },
+    {
+      "id": "conv-41_q139",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41555
+    },
+    {
+      "id": "conv-41_q14",
+      "unit": "conv-41",
+      "category": "multi-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41073
+    },
+    {
+      "id": "conv-41_q140",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41055
+    },
+    {
+      "id": "conv-41_q141",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41378
+    },
+    {
+      "id": "conv-41_q142",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41372
+    },
+    {
+      "id": "conv-41_q143",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41338
+    },
+    {
+      "id": "conv-41_q144",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41418
+    },
+    {
+      "id": "conv-41_q145",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41390
+    },
+    {
+      "id": "conv-41_q146",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41066
+    },
+    {
+      "id": "conv-41_q147",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 0,
+      "context_tokens_cl100k": 41385
+    },
+    {
+      "id": "conv-41_q148",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41167
+    },
+    {
+      "id": "conv-41_q149",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41576
+    },
+    {
+      "id": "conv-41_q15",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41056
+    },
+    {
+      "id": "conv-41_q150",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41393
+    },
+    {
+      "id": "conv-41_q151",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41393
+    },
+    {
+      "id": "conv-41_q16",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 41068
+    },
+    {
+      "id": "conv-41_q17",
+      "unit": "conv-41",
+      "category": "multi-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41187
+    },
+    {
+      "id": "conv-41_q18",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41394
+    },
+    {
+      "id": "conv-41_q19",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41068
+    },
+    {
+      "id": "conv-41_q2",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41247
+    },
+    {
+      "id": "conv-41_q20",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 41042
+    },
+    {
+      "id": "conv-41_q21",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41165
+    },
+    {
+      "id": "conv-41_q22",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 41373
+    },
+    {
+      "id": "conv-41_q23",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 32783
+    },
+    {
+      "id": "conv-41_q24",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 41384
+    },
+    {
+      "id": "conv-41_q25",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 0,
+      "context_tokens_cl100k": 33200
+    },
+    {
+      "id": "conv-41_q26",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 33671
+    },
+    {
+      "id": "conv-41_q27",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 41362
+    },
+    {
+      "id": "conv-41_q28",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41386
+    },
+    {
+      "id": "conv-41_q29",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41572
+    },
+    {
+      "id": "conv-41_q3",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41561
+    },
+    {
+      "id": "conv-41_q30",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 0,
+      "context_tokens_cl100k": 41379
+    },
+    {
+      "id": "conv-41_q31",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 0,
+      "context_tokens_cl100k": 41181
+    },
+    {
+      "id": "conv-41_q32",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41409
+    },
+    {
+      "id": "conv-41_q33",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41251
+    },
+    {
+      "id": "conv-41_q34",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 41523
+    },
+    {
+      "id": "conv-41_q35",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 0,
+      "context_tokens_cl100k": 41449
+    },
+    {
+      "id": "conv-41_q36",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41281
+    },
+    {
+      "id": "conv-41_q37",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41384
+    },
+    {
+      "id": "conv-41_q38",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 32977
+    },
+    {
+      "id": "conv-41_q39",
+      "unit": "conv-41",
+      "category": "multi-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41024
+    },
+    {
+      "id": "conv-41_q4",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 41398
+    },
+    {
+      "id": "conv-41_q40",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 0,
+      "context_tokens_cl100k": 41208
+    },
+    {
+      "id": "conv-41_q41",
+      "unit": "conv-41",
+      "category": "multi-hop",
+      "correct": 0,
+      "context_tokens_cl100k": 41057
+    },
+    {
+      "id": "conv-41_q42",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 0,
+      "context_tokens_cl100k": 32188
+    },
+    {
+      "id": "conv-41_q43",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 41036
+    },
+    {
+      "id": "conv-41_q44",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 0,
+      "context_tokens_cl100k": 41568
+    },
+    {
+      "id": "conv-41_q45",
+      "unit": "conv-41",
+      "category": "multi-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41168
+    },
+    {
+      "id": "conv-41_q46",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 41568
+    },
+    {
+      "id": "conv-41_q47",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41376
+    },
+    {
+      "id": "conv-41_q48",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 0,
+      "context_tokens_cl100k": 41070
+    },
+    {
+      "id": "conv-41_q49",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41046
+    },
+    {
+      "id": "conv-41_q5",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 33029
+    },
+    {
+      "id": "conv-41_q50",
+      "unit": "conv-41",
+      "category": "multi-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41064
+    },
+    {
+      "id": "conv-41_q51",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 41571
+    },
+    {
+      "id": "conv-41_q52",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41555
+    },
+    {
+      "id": "conv-41_q53",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 41366
+    },
+    {
+      "id": "conv-41_q54",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 41526
+    },
+    {
+      "id": "conv-41_q55",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 41233
+    },
+    {
+      "id": "conv-41_q56",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 41175
+    },
+    {
+      "id": "conv-41_q57",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 0,
+      "context_tokens_cl100k": 35192
+    },
+    {
+      "id": "conv-41_q58",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 41025
+    },
+    {
+      "id": "conv-41_q59",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 41349
+    },
+    {
+      "id": "conv-41_q6",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41547
+    },
+    {
+      "id": "conv-41_q60",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41368
+    },
+    {
+      "id": "conv-41_q61",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 41062
+    },
+    {
+      "id": "conv-41_q62",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41248
+    },
+    {
+      "id": "conv-41_q63",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 41050
+    },
+    {
+      "id": "conv-41_q64",
+      "unit": "conv-41",
+      "category": "multi-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 33267
+    },
+    {
+      "id": "conv-41_q65",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41197
+    },
+    {
+      "id": "conv-41_q66",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41097
+    },
+    {
+      "id": "conv-41_q67",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41065
+    },
+    {
+      "id": "conv-41_q68",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41360
+    },
+    {
+      "id": "conv-41_q69",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 0,
+      "context_tokens_cl100k": 41570
+    },
+    {
+      "id": "conv-41_q7",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41070
+    },
+    {
+      "id": "conv-41_q70",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41196
+    },
+    {
+      "id": "conv-41_q71",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41375
+    },
+    {
+      "id": "conv-41_q72",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41355
+    },
+    {
+      "id": "conv-41_q73",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41570
+    },
+    {
+      "id": "conv-41_q74",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41559
+    },
+    {
+      "id": "conv-41_q75",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41355
+    },
+    {
+      "id": "conv-41_q76",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41182
+    },
+    {
+      "id": "conv-41_q77",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 34644
+    },
+    {
+      "id": "conv-41_q78",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 34449
+    },
+    {
+      "id": "conv-41_q79",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 34959
+    },
+    {
+      "id": "conv-41_q8",
+      "unit": "conv-41",
+      "category": "multi-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41174
+    },
+    {
+      "id": "conv-41_q80",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41019
+    },
+    {
+      "id": "conv-41_q81",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41028
+    },
+    {
+      "id": "conv-41_q82",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 0,
+      "context_tokens_cl100k": 41058
+    },
+    {
+      "id": "conv-41_q83",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41196
+    },
+    {
+      "id": "conv-41_q84",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 0,
+      "context_tokens_cl100k": 41553
+    },
+    {
+      "id": "conv-41_q85",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 0,
+      "context_tokens_cl100k": 41345
+    },
+    {
+      "id": "conv-41_q86",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41044
+    },
+    {
+      "id": "conv-41_q87",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41423
+    },
+    {
+      "id": "conv-41_q88",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41180
+    },
+    {
+      "id": "conv-41_q89",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41089
+    },
+    {
+      "id": "conv-41_q9",
+      "unit": "conv-41",
+      "category": "single-hop",
+      "correct": 1,
+      "context_tokens_cl100k": 41382
+    },
+    {
+      "id": "conv-41_q90",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41200
+    },
+    {
+      "id": "conv-41_q91",
+      "unit": "conv-41",
+      "category": "temporal",
+      "correct": 1,
+      "context_tokens_cl100k": 41353
+    },
+    {
+      "id": "conv-41_q92",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41404
+    },
+    {
+      "id": "conv-41_q93",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41377
+    },
+    {
+      "id": "conv-41_q94",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41215
+    },
+    {
+      "id": "conv-41_q95",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41553
+    },
+    {
+      "id": "conv-41_q96",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41353
+    },
+    {
+      "id": "conv-41_q97",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41534
+    },
+    {
+      "id": "conv-41_q98",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41560
+    },
+    {
+      "id": "conv-41_q99",
+      "unit": "conv-41",
+      "category": "open-domain",
+      "correct": 1,
+      "context_tokens_cl100k": 41348
+    }
+  ]
+}
