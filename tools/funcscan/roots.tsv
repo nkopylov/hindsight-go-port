@@ -1,0 +1,73 @@
+# Phase-1 route handlers (plan phase-1 §1 item 9): method \t path as written in the @app.<method> decorator.
+# monitoring
+GET	/health
+GET	/health/ready
+GET	/health/live
+GET	/version
+GET	/v1/version
+GET	/metrics
+# banks
+GET	/v1/default/banks
+PUT	/v1/default/banks/{bank_id}
+PATCH	/v1/default/banks/{bank_id}
+DELETE	/v1/default/banks/{bank_id}
+DELETE	/v1/default/banks/{bank_id}/memories
+GET	/v1/default/banks/{bank_id}/stats
+GET	/v1/default/banks/{bank_id}/stats/memories-timeseries
+GET	/v1/default/banks/{bank_id}/aliases
+POST	/v1/default/banks/{bank_id}/aliases
+PATCH	/v1/default/banks/{bank_id}/aliases/{alias}
+DELETE	/v1/default/banks/{bank_id}/aliases/{alias}
+GET	/v1/default/banks/{bank_id}/config
+PATCH	/v1/default/banks/{bank_id}/config
+DELETE	/v1/default/banks/{bank_id}/config
+GET	/v1/bank-template-schema
+GET	/v1/default/banks/{bank_id}/profile
+PUT	/v1/default/banks/{bank_id}/profile
+POST	/v1/default/banks/{bank_id}/background
+POST	/v1/default/banks/{bank_id}/health/llm
+# documents
+GET	/v1/default/banks/{bank_id}/documents
+GET	/v1/default/banks/{bank_id}/documents/{document_id:path}
+PATCH	/v1/default/banks/{bank_id}/documents/{document_id:path}
+DELETE	/v1/default/banks/{bank_id}/documents/{document_id:path}
+GET	/v1/default/banks/{bank_id}/documents/{document_id:path}/chunks
+GET	/v1/default/chunks/{chunk_id:path}
+GET	/v1/default/banks/{bank_id}/documents/{document_id:path}/history
+GET	/v1/default/banks/{bank_id}/tags
+# memories
+GET	/v1/default/banks/{bank_id}/memories/list
+GET	/v1/default/banks/{bank_id}/memories/{memory_id}
+GET	/v1/default/banks/{bank_id}/memories/{memory_id}/history
+GET	/v1/default/banks/{bank_id}/graph
+# entities
+GET	/v1/default/banks/{bank_id}/entities
+GET	/v1/default/banks/{bank_id}/entities/{entity_id}
+GET	/v1/default/banks/{bank_id}/entities/graph
+POST	/v1/default/banks/{bank_id}/entities/{entity_id}/regenerate
+# operations
+GET	/v1/default/banks/{bank_id}/operations
+GET	/v1/default/banks/{bank_id}/operations/{operation_id}
+DELETE	/v1/default/banks/{bank_id}/operations/{operation_id}
+POST	/v1/default/banks/{bank_id}/operations/{operation_id}/retry
+DELETE	/v1/default/banks/{bank_id}/operations/{operation_id}/delete
+# llm trace and audit
+GET	/v1/default/banks/{bank_id}/llm-requests
+GET	/v1/default/banks/{bank_id}/llm-requests/stats
+GET	/v1/default/banks/{bank_id}/audit-logs
+GET	/v1/default/banks/{bank_id}/audit-logs/stats
+GET	/v1/default/banks/{bank_id}/audit-logs/{log_id}
+# prompt preview scaffold
+POST	/v1/default/banks/{bank_id}/prompts/preview
+# transfer and files: 410 and flag-off answers
+GET	/v1/default/banks/{bank_id}/document-transfer
+POST	/v1/default/banks/{bank_id}/document-transfer
+POST	/v1/default/banks/{bank_id}/document-transfer/export
+POST	/v1/default/banks/{bank_id}/transfer/export
+POST	/v1/default/banks/{bank_id}/transfer/import
+POST	/v1/default/banks/{bank_id}/clone
+POST	/v1/default/banks/{bank_id}/files/retain
+GET	/v1/default/files/download/{key:path}
+GET	/v1/default/banks/{bank_id}/attachments/{attachment_id}
+# listed but not walked into
+STOP	engine/memory_engine.py	MemoryEngine.initialize

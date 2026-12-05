@@ -2,9 +2,66 @@ GOLANGCI_LINT_VERSION := v2.15.0
 GOLANGCI_LINT := $(CURDIR)/bin/golangci-lint
 
 .PHONY: test lint lint-selftest guard-selftest phase0-gate
+.PHONY: test-oracle test-integration gate-p1-cloud gate-p1-mac gate-p1a
+.PHONY: gate-config gate-schema gate-http gate-spec gate-sdk gate-auth gate-db gate-hygiene
+
+ORACLE_N ?= 100000
+ORACLE_PKGS ?= pyfmt pyjson pyre pyiso tokenizer tags graphview
+P1_PROFILE ?= p1-ref
+P1_SEED ?= testdata/seed/p1.dump
+HTTP_CORPUS ?= testdata/http/*.jsonl
+HTTP_OUT ?= out/httpdiff
+SDK_FLAGS ?=
+TENANT_EXTENSION := hindsight_api.extensions.builtin.tenant:ApiKeyTenantExtension
+HSPAIR = go run ./cmd/hsrun pair --profile $(P1_PROFILE) --seed $(P1_SEED) --
 
 test:
 	go test ./...
+
+test-oracle:
+	go test -tags oracle -count=1 $(foreach p,$(ORACLE_PKGS),./internal/$(p)/...) -oracle.n=$(ORACLE_N)
+
+test-integration:
+	go test -tags integration -count=1 ./...
+
+# Phase-1 gates (plan phase-1 §5). G1.4 is MAC-ONLY; everything else is CLOUD-OK.
+gate-p1-cloud: test-oracle gate-config gate-schema gate-http gate-spec gate-sdk gate-auth gate-db gate-hygiene
+
+gate-p1-mac:
+	scripts/gate/familyclaw-copy.sh
+
+gate-p1a:
+	$(MAKE) test-oracle ORACLE_PKGS="pyfmt pyjson pyiso"
+	$(MAKE) gate-config gate-schema
+	$(MAKE) gate-http gate-spec HTTP_CORPUS="$(foreach c,monitoring banks config aliases operations flagoff hermes openapi,testdata/http/$(c).jsonl)"
+	$(MAKE) gate-sdk SDK_FLAGS=--direct
+	$(MAKE) gate-auth
+
+gate-config:
+	go test -tags 'oracle integration' -count=1 ./internal/config/... ./internal/configresolver/...
+
+gate-schema:
+	go run ./tools/schemagate -matrix full
+
+gate-http:
+	$(HSPAIR) sh -c 'for c in $(HTTP_CORPUS); do go run ./tools/httpdiff -corpus "$$c" -out $(HTTP_OUT) || exit 1; done'
+
+gate-spec:
+	go run ./tools/specdiff -spec testdata/openapi/served.json -routes docs/routes.tsv -observed $(HTTP_OUT)/
+
+gate-sdk:
+	scripts/gate/sdk-p1.sh $(SDK_FLAGS)
+
+gate-auth:
+	go test ./internal/httpapi/admission/... ./internal/auth/...
+	HINDSIGHT_API_TENANT_EXTENSION=$(TENANT_EXTENSION) $(HSPAIR) go run ./tools/httpdiff -corpus testdata/http/auth.jsonl -out $(HTTP_OUT)
+
+gate-db:
+	go test -tags integration -count=1 ./internal/... -run 'TestScenarioVsPython|TestCascadePrimitivesVsPython'
+
+gate-hygiene: lint test
+	go run ./tools/devcheck
+	go run ./tools/funcscan --check
 
 lint: $(GOLANGCI_LINT)
 	$(GOLANGCI_LINT) run ./...
