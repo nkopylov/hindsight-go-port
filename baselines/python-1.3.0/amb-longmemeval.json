@@ -2,7 +2,7 @@
   "task": "P0.26",
   "dataset": "longmemeval",
   "split": "s",
-  "scope": "reduced (budget): category single-session-user, first 10 of 70 questions in AMB order (--query-limit 10); plan default was 20",
+  "scope": "plan default: category single-session-user, first 20 of 70 questions in AMB order (--query-limit 20); questions 1-10 from run ssu-q10, 11-20 from run ssu-q20 (resumed with --skip-ingested, ssu-q10's results seeded)",
   "amb_sha": "8e44b88173ed4d88868a11f1ae3567b9b9c7747e",
   "amb_runtime_fix": "H-29: cli.py imports get_answer_llm (NameError at 8e44b881 otherwise)",
   "server": "hindsight-api-slim 1.3.0 reference, harness/profiles/prod.env (+ H-22 embeddings batch 16 in record)",
@@ -19,43 +19,65 @@
   "units": [
     "118b2229",
     "1e043500",
+    "3b6f954b",
     "51a45a95",
     "58bf7951",
     "58ef2f1c",
+    "5d3d2817",
+    "66f24dbb",
     "6ade9755",
     "6f9b354f",
+    "726462e0",
+    "7527f7e2",
+    "94f70d80",
+    "ad7109d1",
+    "af8d2e46",
     "c5e8278d",
+    "c960da58",
+    "dccbc061",
     "e47becba",
     "f8c5f88b"
   ],
   "overall": {
-    "questions": 10,
-    "correct": 8,
-    "accuracy": 0.8,
+    "questions": 20,
+    "correct": 13,
+    "accuracy": 0.65,
     "ci95_bootstrap": [
-      0.5,
-      1.0
+      0.45,
+      0.85
     ]
   },
   "by_category": {
     "single-session-user": {
-      "questions": 10,
-      "correct": 8,
-      "accuracy": 0.8,
+      "questions": 20,
+      "correct": 13,
+      "accuracy": 0.65,
       "ci95_bootstrap": [
-        0.5,
-        1.0
+        0.45,
+        0.85
       ]
     }
   },
   "spend": {
-    "ledger_usd": 0.795408,
-    "estimate_usd": 1.589464,
-    "ratio_to_estimate": 0.5
+    "ledger_usd": 1.626578,
+    "estimate_usd": 3.169606,
+    "ratio_to_estimate": 0.513
   },
   "runs": [
     {
       "session": "ssu-q10",
+      "units": [
+        "118b2229",
+        "1e043500",
+        "51a45a95",
+        "58bf7951",
+        "58ef2f1c",
+        "6ade9755",
+        "6f9b354f",
+        "c5e8278d",
+        "e47becba",
+        "f8c5f88b"
+      ],
       "queries": 10,
       "correct": 8,
       "accuracy": 0.8,
@@ -99,6 +121,65 @@
         "hsreplay/amb-qa/longmemeval/ssu-q10": 0.103263
       },
       "estimate_usd": 1.589464
+    },
+    {
+      "session": "ssu-q20",
+      "units": [
+        "3b6f954b",
+        "5d3d2817",
+        "66f24dbb",
+        "726462e0",
+        "7527f7e2",
+        "94f70d80",
+        "ad7109d1",
+        "af8d2e46",
+        "c960da58",
+        "dccbc061"
+      ],
+      "queries": 10,
+      "correct": 5,
+      "accuracy": 0.5,
+      "reused_questions": 10,
+      "ingested_docs": 484,
+      "ingestion_time_ms": 331656.7,
+      "avg_context_tokens_cl100k": 37947.3,
+      "server_exit": 0,
+      "server_seconds": 570.3,
+      "server_misses": {},
+      "server_chat_requests": {
+        "": 1,
+        "ssu-q20": 2591
+      },
+      "usage_server": {
+        "chat": {
+          "prompt_tokens": 8827675,
+          "completion_tokens": 871327,
+          "reasoning_tokens": 497395,
+          "cost": 0.699977,
+          "calls": 2591
+        },
+        "embeddings": {
+          "prompt_tokens": 256319,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "cost": 0.005126,
+          "calls": 3128
+        }
+      },
+      "usage_qa": {
+        "chat": {
+          "prompt_tokens": 1097968,
+          "completion_tokens": 67361,
+          "reasoning_tokens": 0,
+          "cost": 0.126067,
+          "calls": 20
+        }
+      },
+      "ledger_usd": {
+        "hsrun/serve/amb-longmemeval/ssu-q20": 0.705103,
+        "hsreplay/amb-qa/longmemeval/ssu-q20": 0.126067
+      },
+      "estimate_usd": 1.580142
     }
   ],
   "questions": [
@@ -115,6 +196,13 @@
       "category": "single-session-user",
       "correct": 1,
       "context_tokens_cl100k": 39992
+    },
+    {
+      "id": "3b6f954b",
+      "unit": "3b6f954b",
+      "category": "single-session-user",
+      "correct": 0,
+      "context_tokens_cl100k": 40712
     },
     {
       "id": "51a45a95",
@@ -138,6 +226,20 @@
       "context_tokens_cl100k": 41647
     },
     {
+      "id": "5d3d2817",
+      "unit": "5d3d2817",
+      "category": "single-session-user",
+      "correct": 0,
+      "context_tokens_cl100k": 0
+    },
+    {
+      "id": "66f24dbb",
+      "unit": "66f24dbb",
+      "category": "single-session-user",
+      "correct": 0,
+      "context_tokens_cl100k": 41795
+    },
+    {
       "id": "6ade9755",
       "unit": "6ade9755",
       "category": "single-session-user",
@@ -152,11 +254,60 @@
       "context_tokens_cl100k": 38925
     },
     {
+      "id": "726462e0",
+      "unit": "726462e0",
+      "category": "single-session-user",
+      "correct": 0,
+      "context_tokens_cl100k": 39649
+    },
+    {
+      "id": "7527f7e2",
+      "unit": "7527f7e2",
+      "category": "single-session-user",
+      "correct": 1,
+      "context_tokens_cl100k": 40566
+    },
+    {
+      "id": "94f70d80",
+      "unit": "94f70d80",
+      "category": "single-session-user",
+      "correct": 0,
+      "context_tokens_cl100k": 39508
+    },
+    {
+      "id": "ad7109d1",
+      "unit": "ad7109d1",
+      "category": "single-session-user",
+      "correct": 1,
+      "context_tokens_cl100k": 40165
+    },
+    {
+      "id": "af8d2e46",
+      "unit": "af8d2e46",
+      "category": "single-session-user",
+      "correct": 1,
+      "context_tokens_cl100k": 40569
+    },
+    {
       "id": "c5e8278d",
       "unit": "c5e8278d",
       "category": "single-session-user",
       "correct": 1,
       "context_tokens_cl100k": 39568
+    },
+    {
+      "id": "c960da58",
+      "unit": "c960da58",
+      "category": "single-session-user",
+      "correct": 1,
+      "context_tokens_cl100k": 39717
+    },
+    {
+      "id": "dccbc061",
+      "unit": "dccbc061",
+      "category": "single-session-user",
+      "correct": 1,
+      "context_tokens_cl100k": 42615
     },
     {
       "id": "e47becba",

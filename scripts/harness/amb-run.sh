@@ -7,6 +7,7 @@
 #
 # --prior FILE (relative to the repo root) seeds AMB's result file, so `-- ... --skip-ingested` keeps its units.
 # --budget-usd defaults to $HSRUN_BUDGET_USD, else 10.
+# --mode replay-or-record (default record) reuses a session's fixtures and pays only for requests not in them.
 #
 # - Server: `hsrun serve --profile prod --mode record`, fixtures in recordings/private/amb/amb-<dataset>/<session>
 #   (private only because of size), ledger label hsrun/serve/amb-<dataset>/<session>.
@@ -26,7 +27,7 @@ amb_ref=${AMB_REF_SHA:-8e44b88173ed4d88868a11f1ae3567b9b9c7747e}
 checkout=$root/runs/p026/amb
 qa_model=${AMB_QA_MODEL:-google/gemini-2.5-flash-lite}
 budget=${HSRUN_BUDGET_USD:-10}
-stop_usd= prior=
+stop_usd= prior= mode=record
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--dataset) dataset=$2; shift 2 ;;
@@ -36,6 +37,7 @@ while [ $# -gt 0 ]; do
 	--budget-usd) budget=$2; shift 2 ;;
 	--stop-usd) stop_usd=$2; shift 2 ;;
 	--prior) prior=$2; shift 2 ;;
+	--mode) mode=$2; shift 2 ;;
 	--) shift; break ;;
 	*) echo "amb-run.sh: unknown argument $1" >&2; exit 2 ;;
 	esac
@@ -52,6 +54,20 @@ git -C "$checkout" checkout -q --detach FETCH_HEAD
 sed -i '' 's/^from \.llm import REGISTRY as LLM_REGISTRY, get_llm$/from .llm import REGISTRY as LLM_REGISTRY, get_llm, get_answer_llm/' \
 	"$checkout/src/memory_bench/cli.py"
 grep -q 'get_llm, get_answer_llm$' "$checkout/src/memory_bench/cli.py"
+# H-29: an answer that stays unparseable JSON after AMB's 6 tries (Gemini runaway output) is scored as a wrong,
+# empty answer instead of aborting the whole run
+python3 -I - "$checkout/src/memory_bench/modes/rag.py" <<'EOF'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+old = "        data = self._llm.generate(prompt, _OPEN_SCHEMA)\n"
+new = ("        try:\n            data = self._llm.generate(prompt, _OPEN_SCHEMA)\n"
+       "        except __import__('json').JSONDecodeError:\n"
+       "            data = {\"answer\": \"\", \"reasoning\": \"H-29: no parseable answer after retries\"}\n")
+if new not in s:
+    assert s.count(old) == 1, p
+    open(p, "w").write(s.replace(old, new))
+EOF
 
 mkdir -p "$out" runs/bin
 out=$(cd "$out" && pwd)
@@ -65,7 +81,7 @@ if [ -n "$prior" ]; then
 	mkdir -p "$out/amb/$dataset/$session/rag"
 	cp "$prior" "$out/amb/$dataset/$session/rag/$split.json"
 fi
-runs/bin/hsreplay --listen 127.0.0.1:0 --root "$recs" --corpus "amb-qa-$dataset" --mode record \
+runs/bin/hsreplay --listen 127.0.0.1:0 --root "$recs" --corpus "amb-qa-$dataset" --mode "$mode" \
 	--run-dir "$out/qa" --budget-usd "$budget" --budget-run "hsreplay/amb-qa/$dataset/$session" \
 	>"$out/qa/hsreplay.log" 2>&1 &
 qa_pid=$!
@@ -104,7 +120,7 @@ if [ -n "$stop_usd" ]; then
 	watch_pid=$!
 	trap 'kill "$qa_pid" "$watch_pid" 2>/dev/null || true; wait "$qa_pid" 2>/dev/null || true' EXIT
 fi
-runs/bin/hsrun serve --profile prod --corpus "amb-$dataset" --session "$session" --mode record \
+runs/bin/hsrun serve --profile prod --corpus "amb-$dataset" --session "$session" --mode "$mode" \
 	--recordings "$recs" --out "$out/server" --budget-usd "$budget" \
 	--set HINDSIGHT_API_EMBEDDINGS_OPENAI_BATCH_SIZE=16 -- \
 	env -u OPENROUTER_API_KEY OPENAI_BASE_URL="$qa_url/v1" OPENAI_API_KEY=dummy GEMINI_API_KEY=dummy \

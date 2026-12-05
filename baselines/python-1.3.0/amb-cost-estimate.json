@@ -2918,5 +2918,73 @@
         ]
       }
     }
+  },
+  "actual": {
+    "locomo": {
+      "questions": 885,
+      "units": 6,
+      "ledger_usd": 9.077534,
+      "estimate_usd": 3.60525,
+      "corrected_usd": 7.771536,
+      "runs": [
+        {
+          "session": "conv-26",
+          "ledger_usd": 1.077456,
+          "estimate_usd": 0.605235,
+          "corrected_usd": 1.327473
+        },
+        {
+          "session": "conv-30",
+          "ledger_usd": 0.531047,
+          "estimate_usd": 0.329309,
+          "corrected_usd": 0.709352
+        },
+        {
+          "session": "conv-41",
+          "ledger_usd": 1.713529,
+          "estimate_usd": 0.62088,
+          "corrected_usd": 1.335959
+        },
+        {
+          "session": "conv-42",
+          "ledger_usd": 2.887023,
+          "estimate_usd": 0.80458,
+          "corrected_usd": 1.744413
+        },
+        {
+          "session": "conv-43",
+          "ledger_usd": 1.741539,
+          "estimate_usd": 0.720978,
+          "corrected_usd": 1.562353
+        },
+        {
+          "session": "conv-44",
+          "ledger_usd": 1.12694,
+          "estimate_usd": 0.524268,
+          "corrected_usd": 1.091986
+        }
+      ]
+    },
+    "longmemeval": {
+      "questions": 20,
+      "units": 20,
+      "ledger_usd": 1.626578,
+      "estimate_usd": 3.169606,
+      "corrected_usd": 1.745244,
+      "runs": [
+        {
+          "session": "ssu-q10",
+          "ledger_usd": 0.795408,
+          "estimate_usd": 1.589464,
+          "corrected_usd": 0.874953
+        },
+        {
+          "session": "ssu-q20",
+          "ledger_usd": 0.83117,
+          "estimate_usd": 1.580142,
+          "corrected_usd": 0.870291
+        }
+      ]
+    }
   }
 }
