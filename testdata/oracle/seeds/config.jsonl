@@ -1,2 +1,10 @@
 {"fn": "config.configurable_fields", "args": {}, "expect": "ok"}
 {"fn": "config.from_env", "args": {"env": {}}, "expect": "ok"}
+{"fn": "config.resolver_facts", "args": {}, "expect": "ok"}
+{"fn": "config.parse_policy", "args": {"raw": "{\"rules\": [{\"on\": \"x\", \"action\": \"nope\"}]}"}, "expect": "ValueError"}
+{"fn": "config.parse_policy", "args": {"raw": "{\"enabled\": true, \"rules\": [{\"on\": \"sensitive_data\", \"action\": \"redact\"}]}"}, "expect": "ok"}
+{"fn": "config.resolve", "args": {"env": {}, "bank_id": "b", "stored": "{\"retain_chunk_size\": 900}"}, "expect": "ok"}
+{"fn": "config.cron_valid", "args": {"expr": "0 3 * * mon-fri"}, "expect": "ok"}
+{"fn": "config.zone_valid", "args": {"key": "../etc/passwd"}, "expect": "ok"}
+{"fn": "config.update_flow", "args": {"env": {}, "bank_id": "b", "updates": "{\"recall_budget_min\": 2}", "stored": "{}", "persist_stored": "{}", "bank_exists": true}, "expect": "ok"}
+{"fn": "config.update_flow", "args": {"env": {}, "bank_id": "b", "updates": "{\"llm_api_key\": \"k\"}", "stored": "{}", "persist_stored": "{}", "bank_exists": true}, "expect": "ValueError"}
