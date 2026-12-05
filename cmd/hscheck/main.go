@@ -28,7 +28,7 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	checks := map[string]func(context.Context, *env) (*result, error){"c20": c20, "c22": c22, "c23": c23,
-		"c1": c1, "c2": c2, "c3": c3, "c4": c4, "c5": c5, "c6": c6, "c8": c8, "c14": c14, "c17": c17, "c24": c24}
+		"c1": c1, "c2": c2, "c3": c3, "c3served": c3served, "c4": c4, "c5": c5, "c6": c6, "c8": c8, "c14": c14, "c17": c17, "c24": c24}
 	fn, ok := checks[os.Args[1]]
 	if !ok {
 		usage()
@@ -47,7 +47,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: hscheck c1 | c2 | c3 | c4 | c5 | c6 | c8 | c14 | c17 | c24 | c20 | c22 | c23")
+	fmt.Fprintln(os.Stderr, "usage: hscheck c1 | c2 | c3 | c3served | c4 | c5 | c6 | c8 | c14 | c17 | c24 | c20 | c22 | c23")
 	os.Exit(2)
 }
 

@@ -3,3 +3,10 @@
 {"fn": "routing.compile_path", "args": {"path": "/v1/default/files/download/{key:path}"}, "expect": "ok"}
 {"fn": "routing.compile_path", "args": {"path": "/x/{n:int}/{f:float}/{u:uuid}"}, "expect": "ok"}
 {"fn": "routing.compile_path", "args": {"path": "/x/{a}/{a}"}, "expect": "ValueError"}
+{"fn": "routing.match", "args": {"method": "GET", "raw_path": "/health", "root_path": ""}, "expect": "ok"}
+{"fn": "routing.match", "args": {"method": "POST", "raw_path": "/health", "root_path": ""}, "expect": "ok"}
+{"fn": "routing.match", "args": {"method": "GET", "raw_path": "/health/", "root_path": ""}, "expect": "ok"}
+{"fn": "routing.match", "args": {"method": "GET", "raw_path": "/v1/default/banks/b/documents/a/b/chunks", "root_path": ""}, "expect": "ok"}
+{"fn": "routing.match", "args": {"method": "GET", "raw_path": "/v1/default/banks/b%2Fc", "root_path": ""}, "expect": "ok"}
+{"fn": "routing.match", "args": {"method": "GET", "raw_path": "/hs/health", "root_path": "/hs"}, "expect": "ok"}
+{"fn": "routing.match", "args": {"method": "GET", "raw_path": "/nope", "root_path": ""}, "expect": "ok"}
