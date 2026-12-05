@@ -25,9 +25,9 @@
         "content-type": "application/json"
       },
       "body": {
-        "id": "gen-1796421331-YuqwXewbnxglozB62YYe",
+        "id": "gen-1796427523-ZbQdtKxWzs0m4Eei5BJE",
         "object": "chat.completion",
-        "created": 1796421331,
+        "created": 1796427523,
         "model": "openai/gpt-6-luna",
         "provider": "OpenAI",
         "system_fingerprint": null,
@@ -40,16 +40,22 @@
             "native_finish_reason": "completed",
             "message": {
               "role": "assistant",
-              "content": "{\"action\":\"keep\",\"text\":\"\",\"reason\":\"The observations specify different storm months: September versus June.\"}",
+              "content": "{\"action\":\"keep\",\"text\":\"\",\"reason\":\"The observations specify different storm months: June versus September.\"}",
               "refusal": null,
-              "reasoning": null,
+              "reasoning": "**Considering JSON requirements**\n\nI realize that we need to focus on JSON formatting for our task. It's interesting how the details, like the different months of June and September, can significantly change what we need to include. I’m keeping that in mind while I prepare everything. There’s definitely something important about how we represent data, especially when comparing these two months. Alright, I’ll make sure to handle it appropriately!",
               "reasoning_details": [
                 {
-                  "type": "reasoning.encrypted",
-                  "data": "gAAAAABrEzbUZJ3I2nCuzkBn3yS-sDK_NJh3TOiczKmKtNWGcp_YZBYMCr27OmOdRW96jXQgvwtX1gWq3afLaeIwiORtv9Iy6ODF0qe89J88cnGeFJKx4rpETYV0bNrO0XW1WMLtlw6m-OYl-rHRr3iuM_FMNXeVVEQ2DmogdEFocmsk6iRNzQEVK0Fh5r8PiJ8EyeSVPr-j2EH-CYMoMFRjSMfG2coyh7UHRU19wEgENyAzhmvmXrgSCRJWHk6sAxGFJDYFY6-Cz24PxQ3fDov9EXAz4uVjCUF_4zGgFjQCqy8nGAkodZMxp0zB8pTrGhTqgqdYqUBLmISzwH9oHhCeAexRX3jf9G0Uu2ekKGC8QUeb5MQpz0CcGCUD_uIryEBI4rLRzb0dEo4_t-sOxYuRpwTfy6R4PgXAado72XUVUluXuOxppOcdSBTsD5D9kpN5lq9DHOxP1VgHyermgfkPGXKqsOcnNcV-ZYBsRYLQmofCIbfC5XMqefd6pI3uze416Jz4ne4d4jx-4Zah6bblryRpQ3IX0S6VVOkJxr_wrG47RQupDgwbV2OmQScQ6R4pGIXULNWsQf5-yPWCCo1YwtY-ixQ8ITnT63jmgXawE6H5b5V6Wqk_KQBXUp3JTppF50fJ4CQdherPugNZGBNv4Bgj8Sb9h5ynK4xGH2pBLxC0lOu4XUjtbFgUNSgH64jWJBZO2Nwe1S-P9hCvpAif8QNNUGj8LseqnDrx5HsJ1LVPNxMfA4jYhpkcYd4dkPaIgUe7gKjtoFQdrHVVBvZ3wX-FcAyccFlUbBHMnCjymkeYqyuaTDtSOQDmHTwCumE6LJMLtMAuJd33LabO8A3cQFHbzbAmA930SwGdSetaYHFuz_Q1zY6YhinLITbETaSfApq79ubhOtJXSBLJKlWVzWDTl9qFm4FV-3khHVIJ0EcoZLAwJxlV9ZNbFn5K4aLgW4CTXYqH_9pJDeTXAo8kXk9_YQ-O6fALhGA9v75SWGbMI7F8HccQHHwRRjLAyAg6vLvK0jEi33dBd_6Syj7VjfH6W6cjhPSrcu3BVkfQMJe2KHNNYBSO5mq4ERX3EjT4wACDhcSOzYl9lXITUKVuTyG50MFqulo93TAqXYpEEu2GGDP7cm9tS2Qi95NmRm9HC6WWG1WR81btmN28cRRzXwT4-rKa_Z7K54bsogUFtG5CS6_Xy-vmpVDD7iQojAjrvnMRnn9UwK0NA_3qvhrLLunL9Fht6zaSzHhw8dUQNydCO7IxBxvDv7aS9tK4fg0-mKwcIZTOX4_J-av3Qei-vexawbnsjPjN2hpqaFpTQhaUdsuVNPCe9sB3lskE57JSXuplYHryrKBTA6BpMJEFKcjZeCqRcr4fW5V8yFNTyHDZrR9e8oimCOA75wAjG_f1SDdYURe3eFp98LkSxiTtF-z24cjzSSOgCpGy2FQey8dIgwmWMFOeWI6cg1hJfapkQBcLN4W5T5j8yHWiMubWttvzw73pkMDjy1g4z8PbKOGdIBe3xLzHTXS3Bg2Qime7R8yDUhbnETL4Q8kdig56ZixHb0TACicdxfhy1VHaRNO3ROT9vbnjlGT7tAHCOdOrL2kZlf9uMXCeBu8Q7pQySQ6be06siIBgrmLoNljHOqvGO3AzCsIj7UWpkNEVWekXWNnyWDIFqLGY-gILeleuy5iTFyyUYfLVG3MCuHHdYprZh5UqsuQruGuNiCllLXywizAeWYjoDDpaSCZKOheW5Mk1LSyQ-1hEfSUDy6NCbr1EKRRwm9_4Xh1_z3XKc9o-PygjMJ1kZGU4xoW7naBs6cjkQ_OQtUYCR3RKVl3XMJLwi7I2F9ReAM3TaxTTLHxWfwdZjulwNLfmBGUPp8TYSJJSxvF2GxBT1wfVJ-Evi4Fu7R8FIMad7uK00iWx_Li5QnZU-zzHTrvzvN2SeAF811n94bbvJAuFFNdbbkJwow-wl6Mty-iJszpHTrrF0f-e85eFDoZAJouik5YxJ6D5swZqGdWZNmT4wfIlcA-mSpVJgTQsNsEB-A27SX_XyjXiyKS_MekGVILBiDhAdnxXVWzfLOKQYYAD96DQlq1d9p3QgRXAXzGTsQrpiGVdYYXvznoGi2ZGWunjWYh4_vv7Sxkbdr3k01_6RrU-F3Vl32lLtoySu6JNQ566og1yCu3tqmBHAozCY77y0EBjZHm_z5munH3Y4QNHqWFgU_A1x-3D6_ZbAoyfEXqBHrFK7MVCUzUc8uKju-w92461lSFlW4RllT0OqKhpX8Jav1LNezzdyM-diwBBwvBqlRhQrUU6cwD6NhEAyDN8CKuT5SOG2TkoswY0L3DCSSBRaeAjTdJ5dxjXIBsF2enHObe8WrA3-EeTb9Toamsln9HJMhOAdGRQ9SA4_bomZO7WQqWt0rlSkspSwspvsXx7iixQn33pzijXG384E5-dIX88HxUDysVwoThH8gAu43kyWUXwY2p2UKWpMHFZ7LiROSCGCWMx7t40hnW87GES05KD-KWPiv1kzKMjRlk3BzqJNJtjkuVn36Ljk8w3261LWU4NAuCukcjDdDzxM-yGKgiD0WZrHjBiRNUErTX3y4-4fht8NsX_SPn80jDE2-rqANZVtYiFNNaz3k_3EmBgbuTxIScanWxSpDCR_JMjcKV3kDN3voKlcfuVWEX4zgDrUtSTFY_JHOAQxSfo06HscaoJ-JJfRBoEBfvW-qaokxMEaffuikaH-AQnz64=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "type": "reasoning.summary",
+                  "summary": "**Considering JSON requirements**\n\nI realize that we need to focus on JSON formatting for our task. It's interesting how the details, like the different months of June and September, can significantly change what we need to include. I’m keeping that in mind while I prepare everything. There’s definitely something important about how we represent data, especially when comparing these two months. Alright, I’ll make sure to handle it appropriately!",
                   "format": "openai-responses-v1",
-                  "id": "rs_0a95d7801c95ee52016b1336d407f487d2ba9ece67632a1b31",
                   "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE08E2EocFN48Wb4wcO1B3_Rwy-qEjzGmwk2vlTdwULyeha1LcNqxLmfewzJdLZcWLbtqoVkwG4PqCh2z7xG6Odrph5x1NynRk0mhlVz761C8l5x9sks2_vtadAI8y-921iTLbyj6BQY6taoD7sZTDkUKdEC8gCEuI_-PbmAy8Q1QHLBVSsAFkk6PusqyAnvUef-LCjDmRYFB1955pvsM8Ie-12vAY6QnS_zq_qTvwPXEQZGHps8eGP2d4k85s7vCzj-k6yYeRZu0MU2aV5Z72Dg_oui3bF1S_Qdfvyj7kSrg_kw6ojnFCrLWUDlw2HtDiWJzAIEQdE1WioqNp2QPz2mUxK5pqtqmCqFECGchq2jEwRhuEyMXlBGf81IyoWfMI9NMYhLy1oyhynkwB2F2v_F_FF18CwsJ7OiiE7PeJETx83p8I113fObZ-mWfJjRjhjesQEaY80Ul-fgpILDK3aKesG2qMSOCWKYFKy4EvR8gmvUOKY2IamKuPeXWDDZXwKGIBVcRd85RiVHd_Qf5LezcjH04Lzyq1PeUpeykLb1Yx_-d-uRYM4QWwowM6SNJElha4dTMT5pWIEMmGFCdhgMRz73eRKxZw3UysyPsKxq0XNXVpOjfWt94GjGWDEQRRJ7O-n12qXErbRLigjl3hFp1wic1kC-kQ6LmIfLBPSp_gyUDSeP_PWcXEV4ef8l3Dkxz_kCzmFX91Ly6n8qdI3_nGPfSTESI3dvLNZ1yBhUTgDy8He6-AGMVZWl2UWm_4cCswT0lkr8eAmXE_Ep0rNnmVO4xttUPE2iC4FRsX6PgDyRWi0_esTkreI2IgS0NtOxMpTS8jAqSlslz-Ul_lDyFJvFMbuGAQMVwdeuQ0dF94BTiKAvrZ9SSa3Tkd2-G64ZrIDMlCjR3cQmFjkRtaOgPyy2f4qUqIq9W8VWhlVCNRYdxPlJuGJ7hzdj0JgjIQrmhteaZoFQk4s9X8Y_eGkBorWQhg1Rl6SrfK-0YovgaBVh6Mja55hDK6O2wa75FvBxsS1YuCmE3NDn1pfEKTK1dLTHc__fVOgLIcuDvTcrgTrY1JaM_gi5nrww8-WpemyN1qALLrMcv7rMUhqqaugsFrYK9I7jWop4PXXACf51KZqQoCvwd7igZ1J3gQaH3rdrbVFn5mUsF1FSFrYwNdUXtNMgdBK-qjppY50Eou4CRDoOLevwiMGUSICxuP4z4eM8MxgEpW8mmgHUaIHmrqYIuv-otpfE0oLr0UfVoQKeNd4QviHZPfpuDORO1IJslnCY3SzBhBZKqSPu2Xo_r0GxbeNfh8TM0RMOqYEv7ONhUZy5pHPAhCw6k40jdV9Xjq6k-eN6NR9HtORhoyuaOmCQxY6Y5YbhaytjnM6M8ur829OUtzJWjiVAoLkRIDuXvzOeYQuuQG-WO-WisYSddGNWWCiz4YwL760dudzgjhOzE3uRbxx2PluxudFiolak1yeofUtt6fbbJHpQLyVfiN6Cv6Uba4KjeASiy_KcjFhwXK7FAM0ZHrEBVwIYzv9vQQ2KNjPODYIpjZapOBvxn4TGWb9-6OHwUcDZWTvht5yEbcikE3WdUlNJSkzsy2V1kaSGk_3tXMHWk0n9iZv8IB8CrWqOlztU-SQpnWVnZ3QoXasKo87AbGaWsb7KhiAbtEl5AMKr2xduIbybiavZ83SbzJTZfc9FY3kf7GB7EKnv95-qDLCyO1AVDxLp9I3X7b16Lvxa3ao2P7Hi-S5gtWKdFfDpoDsrAQv-ma8_6JQg1FkE6u0Tsxuw9PfUNjZGY6whjlusU8XuIDyBojV4UYUzA1bAptZogWN8_mdWHQLOurgN_fZGFTipKPvvXhtU0ZJDjurIAbP7m04trROH129aGkE0loAxtHHnqqSdeWdzq38LxNBqClg23rg_C7rPEBIe8d4QiEUgTJ2ApqyVYf9YXPhii9rFJKeqIbSRQjoqup6poETEIvpiEZAyJfYD3tOwZjoJkfmkgn2EG-SzDYCiqMfgGuX6PfRjG7wzQWZrRZUiknFKXMfWrfcXVMn5PukrEc8rKVzlPQ471IxhONh79ETGng9vvcCddlPL4e8lT0Ns8kMHmbtoQepPsgVYDiL85L-O_Xax-zUOKsV6eBzmtdL_vSRdG3oQJq3RbgCRrPimsyvhxd415NNQQyhR5BSmWwUlHEAp20b8HajpZlHc7zTh75i3KiYS7xnWHUwx_NPp7vqprxxfG-NEIjeavZVGBtBLEQ2WOoZlHFXL0whR-AranZAas97Ag6OiBIv7mZjuwFy9WIEG2ETAQf1dtLJpBjh1uJ_X7Trjkr_-3i7Bgfb-ngz8jFC8bbhQu0m447sJ-vn7zgV-XYwOIMZZ1HfSVOR77dbxdnQ3-kfsb3om_f_K6qm5_n-f9idERhTQI8yIQgRAPFI59c2O8R24O2fPzN4zN5GdNE7u_QWtHQXEkcANY51DLZUyAPIgkaaNtlWoExrYksS3h16XSCX5H2ajEg_la_qQ4WK3pb-PVW_WHTsO7jxL3UdLHcjjyIm9GzLIwSNYl96n8al7fiqtsi2rWzDe_nhbXR0KoiLTb1k4JStAzQtnxlJhQ_0k2dsykwoTlF10BQLJBH8FADyeqqFwUEJrRimf436RBWT06YBqk7iPUlboGzHgrKKwsCQCKzjl-d2ZUnn0Kxm0_ogmudyj9ckET_7eJiENElI3b8hyoGQ7WJeTPqMRfDubnNJifjvjVuQAEiTlDq8-ibhSxunwEhAQWsYHqtgXEBVqUWKdFiR-fsHvPqGFTJQlVEpMxlr4=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_00dc48d3e4cfa4c3016b134f03638087d286132e66c1ef1dc2",
+                  "index": 1
                 }
               ]
             }
@@ -57,9 +63,9 @@
         ],
         "usage": {
           "prompt_tokens": 394,
-          "completion_tokens": 42,
-          "total_tokens": 436,
-          "cost": 0.0000604,
+          "completion_tokens": 47,
+          "total_tokens": 441,
+          "cost": 0.0000629,
           "is_byok": false,
           "prompt_tokens_details": {
             "cached_tokens": 0,
@@ -68,12 +74,12 @@
             "video_tokens": 0
           },
           "cost_details": {
-            "upstream_inference_cost": 0.0000604,
+            "upstream_inference_cost": 0.0000629,
             "upstream_inference_prompt_cost": 0.0000394,
-            "upstream_inference_completions_cost": 0.000021
+            "upstream_inference_completions_cost": 0.0000235
           },
           "completion_tokens_details": {
-            "reasoning_tokens": 12,
+            "reasoning_tokens": 17,
             "image_tokens": 0,
             "audio_tokens": 0
           }

@@ -921,6 +921,8 @@ recall-SQL ties, so H-24 compares that one response by length only.
 
 ## P0.19b Final recording with the patches, H5 and H6
 
+First pass (superseded by the fix-up below; its recordings were replaced):
+
 Reference: shared `.venv-ref` with RP-3a–RP-3f (`applied.lock`), profile `exact`, record against OpenRouter
 (`scripts/harness/final-record.sh`, `--quiesce-timeout 60m`), 2026-12-04. All 31 public scenarios and the private
 F01 recorded on the first attempt: 0 broken, 0 misses, 0 hallucinated ids in every record run. S20 was recorded a
@@ -954,6 +956,33 @@ The first S20 recording missed `03-reflect-saturday` in 10/10 replays with one f
 result had a different second memory). The replays agreed with each other, so the record run was the outlier. A
 second recording replays clean: H5 identical, 10/10 H6 pairs identical. The cause of the record-only divergence was
 not traced.
+
+### Fix-up: RP-3g, RP-3h, H-27 and a second full recording
+
+The three red scenarios of the first pass, and S20, which a verifier saw miss in 2 of 11 replays, were taken up
+again (unattended; the decisions are in `reports/phase0/P0.19b.md`).
+
+- **S19 → RP-3g (patch 07).** The cause above is confirmed. The fix sits in recall, not in
+  `_build_observations_for_llm`: `memory_engine` reads each observation's sources in `array_agg(DISTINCT)` order
+  and uses that order for `source_fact_ids`, for the source-fact token budget and, through
+  `recall_result.source_facts`, for the consolidation prompt. Patch 07 sorts each observation's sources by `T`
+  after the rows are read. With 07 on the first-pass recording, S19 replayed with 0 misses in 3 of 3 runs, and every
+  pair was identical once the dump compared `source_memory_ids` as a set (H-27): the stored array keeps UUID order.
+- **S21a → RP-3h (patch 08).** The S21a misses differ in the observation pool of one consolidation prompt (`O70`
+  is one of two observations of the same source fact). A temporal-spreading tiebreak alone left the miss key varying
+  (4 of 4 runs, 3 different keys). With the graph-expansion CTE tiebreaks added, all 4 runs missed at one key (the
+  first-pass recording predates the patch), so the replay is deterministic. Neither of the UUID-ordered caps
+  (per-entity `LIMIT 200`, observation `connected_sources`) binds: S21a's largest entity has 58 units.
+- **L01 → RP-3h.** The spreading `LIMIT 10` tie P0.21 predicted; patch 08 orders it by content.
+- **S20.** On the first-pass recording, 85 more replays had no miss: 8 sequential, 3 under perturbations
+  (`--permute-insert-order reverse` and `perm:7`, `--reply-order reverse`), 2 with 2 s and 4 s reply delays
+  (whole run past the 30 s bank cache), 20 under load (10 parallel processes), 52 with a recall probe of the same
+  query (`trace: true`). The verifier's 2 misses are real: in them the reflect recall put `Fenna Okonkwo-Hart's rye
+  loaf…` second. The trace shows why that order is one step away: `half rye` scores RRF 1/62 + 1/61 = 0.032522,
+  `sells out` 1/61 + 1/63 = 0.032266; if `sells out` took temporal rank 2 (it ties `opened a bakery` at 0.21),
+  the two would tie exactly, and the first-seen order puts `sells out` first. What swaps the two 0.21 targets was
+  not found: same server log, same proxy sequence, autovacuum off, and the spreading ties are ordered by RP-3d.
+
 
 ## P0.22 Determinism on the private corpus (H5, H6)
 

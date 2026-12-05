@@ -30,9 +30,9 @@
         "content-type": "application/json"
       },
       "body": {
-        "id": "gen-1796423935-OBnedm2p33uT6fpHS53R",
+        "id": "gen-1796427106-PxUeO524u7QRtwuXPGjQ",
         "object": "chat.completion",
-        "created": 1796423935,
+        "created": 1796427106,
         "model": "openai/gpt-6-luna",
         "provider": "OpenAI",
         "system_fingerprint": null,
@@ -45,16 +45,22 @@
             "native_finish_reason": "completed",
             "message": {
               "role": "assistant",
-              "content": "{\"facts\":[{\"what\":\"Fenna's second oven failed.\",\"when\":\"Thursday, February 26, 2026\",\"where\":\"N/A\",\"who\":\"Fenna\",\"why\":\"N/A\",\"fact_kind\":\"event\",\"occurred_start\":\"2026-02-26\",\"occurred_end\":\"2026-02-26\",\"fact_type\":\"world\",\"entities\":[\"Fenna\",\"oven\"],\"causal_relations\":null,\"from_attachments\":null},{\"what\":\"Fenna is baking only half her usual amount of rye until the replacement part arrives.\",\"when\":\"N/A\",\"where\":\"N/A\",\"who\":\"Fenna\",\"why\":\"Her second oven failed and she is waiting for a part.\",\"fact_kind\":\"conversation\",\"occurred_start\":null,\"occurred_end\":null,\"fact_type\":\"world\",\"entities\":[\"Fenna\",\"rye\",\"oven\"],\"causal_relations\":[{\"target_index\":0,\"relation_type\":\"caused_by\"}],\"from_attachments\":null}]}",
+              "content": "{\"facts\":[{\"what\":\"Fenna's second oven failed.\",\"when\":\"Thursday, February 26, 2026\",\"where\":\"N/A\",\"who\":\"Fenna\",\"why\":\"N/A\",\"fact_kind\":\"event\",\"occurred_start\":\"2026-02-26\",\"occurred_end\":\"2026-02-26\",\"fact_type\":\"world\",\"entities\":[\"Fenna\",\"oven\"],\"causal_relations\":null,\"from_attachments\":null},{\"what\":\"Fenna is baking only half her usual amount of rye until the replacement part arrives.\",\"when\":\"N/A\",\"where\":\"N/A\",\"who\":\"Fenna\",\"why\":\"Her second oven failed.\",\"fact_kind\":\"conversation\",\"occurred_start\":null,\"occurred_end\":null,\"fact_type\":\"world\",\"entities\":[\"Fenna\",\"rye\",\"oven\"],\"causal_relations\":[{\"target_index\":0,\"relation_type\":\"caused_by\"}],\"from_attachments\":null}]}",
               "refusal": null,
-              "reasoning": null,
+              "reasoning": "**Resolving dates and baking plans**\n\nI need to clarify the date for \"last Thursday\" in relation to Saturday, February 28, 2026 — so that would be February 26. The oven has failed, which means I can only bake half the usual amount until the replacement part arrives. I wonder about combining the causal relationship here: the failure is affecting my ongoing baking behavior. I should gather the necessary information regarding Fenna and the oven, while keeping this plan in mind.",
               "reasoning_details": [
                 {
-                  "type": "reasoning.encrypted",
-                  "data": "gAAAAABrE0EAMQKHh8SCDsbV7bkah0OlAUA9XwGlDMgTthDqR92tkq-pI3X4TUFn8ZB1lida6nXGYJma00BR9XAWvrBHZy2m2_bXHW_spDToJjPd2iRtIITfpl81B6AUV_Abpbla9KOP7FUmbbFmggJCpPM6cG0wNJyR344YCxEvnU48ZvXJnCsaPv_RfvW3ffvcmq2hPew6p8wgliJhGpZ_dUxQ8fuEp5yWva8lkl4Me_iIghHfQy7FCjsGY28dA7P__WnJiQ-KvWTrlb6BYaVT1vm6InoOjrkjXK8oXfzeUc70xUivyIWlfEi7YLnU4Pv04kr3PDNn-1tGy7yHxhyihLilCku83lA51U28WJk8D1sRKImMMvYGHFnPlkjsLXBq26I7UkY_TmtHon7njx5LM-lD4jz8_EVqGxQa1C9VPQ0U7ARBFBcLNT2GxHy51Y-V0UnA0DjywRf9EbOo5Vmb1xDyXi6ucnGY_i_c7ZxqWL4MRtZ0yu5E8USTc1v8zSzxnUXse5DFZhSSqARksBswPrwaMpay3TGllnVt-QD-A1p9uLpwbOzjb21Dz8PkuMfwO-IXQxBpnMo5_m9p8UXUtBzsaLaIdXoYgRe9RnrlJHkR9VwyDUP5TOKLcwMQv1V6XCLop0mxCixFnRr33k77BJI0RwwntdFN0xssACOIED9-egwjbEbcJXKOVfYFiKFFiLIrHOrBm4Zf5wr9ujLJ7l52Vi0_CBkUd_yzGDf4f1C3vuOL4qe79YnnwM7kfe9f69cT8aibSFhgB0c1E-AnHIc5nJIvz4qynxxqtu9VF41dKFdyFH6rpU4a4RfdL0IVO13AAHuuOliRF3louSHKgIseFNrYLy_EL5CtNdr4nNPQMmtis8456zZ2ORzLHWOnh5sWWwK6BvswiiukbEZLDHGsrFMdhnAUXCj3qZe8T7WHruWYc0_HkLFnzbFDKCFzVob7emoBHLAdjvB81pg12A9c4CCEmz__AELafmFgQliC1BptznsmmwORg0gmsbBdBaOLwwsQbtxiJR1AP01kF0gOk2TRrPbO5taZeCfvwRffjqY6qrFv6uHwgEjuny2pjZyI-R-uewlX4yhpXhGlOEyJWNrJ2J3EVE4dz5dkH4CD4gzoXfZG4P1enyn7uCuqaYrgZ4uexV_J8WU_Hq0vqBPiB0bJNKWxw3LpsN1Vm4XrYjg7csEC9qeNqDNr__X1mDeNCG6m-bDpOl76R_8Rz0dqolRQVGPmASwxbHpsdBc5ehf4OJr-r5c_jyV056g_fPGsnIfcl48btggu2_kEa5HlBM1RqEQhlPYHspBrodtXiv3aO7EMSBmdtoSS7Ru8Wbn0LgDZBTc2qWkFfQZYRbfNQWnGuQ_k4Sq-03GJjjJwOp9aaO58wWPEhWTtsot4HF9plYxq895viD_mv5RHFvC0bTbClrhAuo8kb10xjFJiiFPpHCHfJ4615UAMh__enML2ti-cyt8oas8HVe2atZ82bDQfXbxmfRuhgCIY93IfSoNpzBrB7EuXB8GvxTG0aO3SM2AJ9mu1uEPdKUDY1jKzWqrIZ8-NijAwm_DbibuOJ7Dn5-qV6usZDWRZ1zGWvsz-QGhboKUF3cco5y9Vecig5eeI1aBcDb8zC76FUh7LMY9RTA1tjPBjB3MNUTYsWBZR4a6ix06o0FfZ4XPt5TKdt4oVvtMgmVr37VmAkHEFqUrsQjjU4set16TAM5FJVaa7-e3DVACMiHkxa7Qo6VsDbCvIB7SmWgFsxRa_zatAfM3gyNZ52ucJNYs2MF_JcTkG9l9X5xARdwfK541KL3WeZrwFNUrEAIicww1UDGVW-E6f7pM0QowXE9mOG12tHk_ZZDZ9iIzYq9dxlNASu1GK92K33qZnNGN3YXMA5yXGTULtRpU7gxb2Y8G5Vv5jHI1e0UmqoqqvJ-cv3QLpWNsXx2zZjadIWREBGJq1MnJ645oUSXNa28myFeJ579L09CTkHfYEiSmOY6mSqIjF_sOdd3wvD3C6zGhM_UTz6iuL9GP_aaZX-j_7BTfAh0SwohvmOOfhIFNtVnLXURkslGeTAo5apGa2Y1l4Mgopganh4IF6CV0epebeEsvpAXlLLKiCXfwXU9P0woT6uguSwEUpHJ2OAMxiy4FOIEatNYjIIPx9mfi1sUmSvL9Id1N4f0j-uPi0vr0wKEpAtsk2hZMlb5DZ1eHxb2Fwd0-SVtQnHMIuqBVKuP0oCZgij0yvYVCVhNKG63Y3koA-xPyUNlcKSwIqDK4DTCtCXVM6gjSyCVwg0h1Vj2C_K_h5UtYYHs-cBJYkNk3KIoZ4cy3mcEKzShr9mJgQIa1ocX7xZo_ZQIanD3nOhBR2K2LrXHL95fkRLvWrdq9ezR5Si6zfe8zgS1PY2Oo_C9q4F14ttFmQV-Z9BOjCSEuw-niN_9XjaF4EoshsNrPzsAoo_LWPL7L7p-5oFwoGeunzd5gpWKuUhq2Rou3W9HogEIqIYbnoeK5sfMBHJW7LW5CxRFx5YcgA5VSSry0xXEXAxM0N3FjwCvIK1kge5HGiuQgZ4dsJfGpe06Y6TykactqVHy-m5Xt2E4at3umA-U6cr6SH5HXqch4Z_IS7GR5HWD8uR9pH03TX1s9sIqiJcwpORUaaY9rbLA7LxG-9JjGDSuYz7RryQ-4HgtjUNJz-5hq30AjV4dboml3Gg2WfoURBd_qz6NgmWNYD5k3z9SMoAbDQ-5cq4NcHRUsse5J_-91BuAisRHNQMxxIeCCvjo6FUjD1Vi3LqxpYRd1UQuazrAeBb_TEMhhbK271XF3EBY4TzVoeKMhqqKemMmo8aArNbGYzTSxIvB8DfXuQjsGIgyJ3CefJnen_5iAZ6LRWdjPZt2hkXF74M43XqdkXyIfqDjWswFzVm7qlb1q5Z-aGQKLs_qtDDNoKXBXdsfin-Of1PFq62VUz4wYzL_C8Jcn3t2WNynF_KqI5wnckm_HsNFkbboAiC1PGW9eCEaEIjV-UlsCOMiMmtiTcOmeLZodnZQY5vX8NpHw4gBlQrY3xf96nQtDx1ON38c-F4yWXJIM6EooOZiJklLC3gfYUuDBuSvYU85qWWDiN69G_dVp8ElIGMgDVvanO4CJKH_toRV5D8Nr_mtY8_VmlgZAoHJTC7ZTppThKnnxeiUH9Gq7rUhAsqFE6vid_Hbx8tId30okoJjChwpgHZLloIc3pRztLreyWF_ykzVqpSl9C40CdloJ6tOOd-KHzwaII-VbtAW3gH9NfCYNsIRdxkJC7hhZBs-w9MTCbTCLQFrlVl-0KEoVYBeQj-aqwiWA1wjyFylVI4nC9nrIzHygPaP8t92r-94kIPSZzfbaxL1pQz2rObw3kGzZGs5r5-cYCQLuFdFbbtZ9v36tAW0fvcO1mxY4aW1GbVvLPN8xp9uLQf7kRkYEFiT2qa1acIo_CXs-vk9OT-wYD_jxzaP0bbI1SGJLNDW2-cGUvurQPg_abo_WP7aNIJyVLEhjSZtcHE1zCW38cgf-EbFUVAAdwleLklPWCPXXtUpKmdwoo3jQ_2CKJQlLU9kqhfRc9IStQfDGh7dwLqKpx8bTEaaoXR_VV0-qOVTJKRds-Lxkaf5bXm2YD7-NHV9m3QT96a5s7E66Fcn2uuEyC7wuS1HnrS4xpxmnxbbggO5gywtj8OnfNdoc6gViOIpbA95_MRXkdiDdiY1AP9zRCLBBETyr_VtGY1oye1W7y1-w6CARdcCyOJ026RakcLOMzu6iZ_Rs=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "type": "reasoning.summary",
+                  "summary": "**Resolving dates and baking plans**\n\nI need to clarify the date for \"last Thursday\" in relation to Saturday, February 28, 2026 — so that would be February 26. The oven has failed, which means I can only bake half the usual amount until the replacement part arrives. I wonder about combining the causal relationship here: the failure is affecting my ongoing baking behavior. I should gather the necessary information regarding Fenna and the oven, while keeping this plan in mind.",
                   "format": "openai-responses-v1",
-                  "id": "rs_0a5d9298fd6265fa016b1340ffe2f087d2bbe5beb2efd39f5c",
                   "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE01knM412hBYvy2o_kpR49awOZOZZfLpNY1NB2Mh5yzT3rlheEIgiArzQd6X9HkeR8Pkrt6ueMgs2l5mIpYM4Mlfy5BwGNJulHf2pTngXIBv2ciPtydIAMXFx93kE8qAMix2Mwn9Ds1SEKraaxbQASKQFZkWKDvus30i1HXj703Cc4-CwxiFPoKHPeD2NYXSetkv8W1QftEME5rXt2X7eWQCTPZxsmLKQac4zwdFuPn2IM2UMJlIXIPU40RSHad2I2QfK3axNjByyYHcmI6JCRNaFoBhSDTXusJVW8gjkH1SiVVQZP_bbzj_Q8R-j5WacnOIGrNsJBovJgM1hsunlC3v7VHBgNvzkSIzSfLod_n78dq-pISmmVDcfKVcodLY1DilJjCUN1ju9zi_OccGMIzSLfI9uuzj54r0BfJu2mvNFqgWitwv2YPkR4mCyzn8bG18Uglsf8ECldyly71uAeOr4vlakJTyM3BJX1aypPH_gclpN86Z6W_eIp4y2vDGD9Tx_XFZ7qxh7q1_m1YYv-xf0KKbOohhcX2zRYjFIIa4y0d_U8OUfOrgr35IdBoHX1UlAEEqyf99j05Qnbih-QXIFX2DN1TNXBCpX9CUPuhkpQ0UXhKs4xtmlKd9jyg5qVWiUw2K5Hk_ZNH8c4ed845Y4uRIhpUG6687vGdC6wud4KQSkf51IsacKrzFiIxjGiUEJmwDKsGSFEFwpKzYZ2rZEmKyDcFF2sRefOWxnSrm5ARq-_T1cAi5yr2HfD1CI8ZH9vEmip69Yv6GGeaRnTjs9piLGWcz-4cNtkQkUatCE10pF8oVgRqG0TXuydsrpzkkmsBBtnYejzaJECeDVLhvb4Q2inJUAr1_EKwiBwGTEtj0sXBkmZSt1hWL1wCLaWW-qE6wwODcu__zpP164BPZy3hJv1qkhDaNuj75g8mnt7bdivr8iL3_8RJ6iSkxKKvRPbqhbxmrpBpoujOe9LzHX6X3cMxu3Qi08WlN5tTCp94Of6cLMUUEVQPOCf-PaK8SjhIm6nwyusFXmFLgso2i3mg-YXavfg-ArdbzwEtc6JcBR3bKPJsibLLOkxLfaMdtG_pTVEvqJuNVaIrbr10fD1RrYfNUCHtjrgzDDep8ylKdIX1ua6Nr3gts-WhcBeTMWwTinNg19sm6NtZBbHLH_bIdq2sgfNLXQ6lv5-GsZXQU_0mTSnoKtGUWwZIHQitsdMIVLMf_uXCwF1fTKD4V-V5pTwjjh_CQV0lY5OIMYU3gdGUWbmCEk3c2pKz_ms-yNxjT6lxCSwBh7OqybMZYbNggUkVgHKMZxUs0XiAffzwmb_Jg5aheVKYW7ymGVZZJein7Qo0TQU8JRh6ONv-d-SLfnuq012qtDcHBNLiND6SQ2wD0MF2tfG-MYNr3IcJ_dGkOS1d1N9Vkq5RmBVy-KfTlSHruBOvHxhFf7n3O2Zh3mHd9HxkIc3TUXT7iKTuqpEQkurO6TGbZY2njZv-z5hs8oHOFD-gl6VUJvd3MuVG3NsJGmhonmbSVA_B_GiwQDnS4vQWOlFHA8D1ycZiSfv3hM7JfHHpLbN3PW6GrRJWRpwdj5ULt2G9pF9K9CKl-RJxzZZCbr7p_QKSZSvJP-HBN6rWx2psxatBcEWxRN6eAR1OkI8BGqO0xcGG7eEmFmVGnPwGXzZ2zPCabKSDkjS75bzKiAah74hVdt1bqQS0ohPcrfUk4fmn-TJRg8nhiA2ZXJAAwhrTYqTMGFGdxFOqlbXECwkFqeEFPnTLEaCnmR97XDPdytyYePiBXLo0UYT0BQRLbWR1tcSuvYPFYJD7SIUXyBS_q-1sAJ_BUxbKEQNjI-ZojAfOll4Im-1SphvV2q2MyyTd5DJ7J5oLd5c4FXEG_5tl1H_f9wcjRrrJELFF7nzJdhp1LLnVN706okkwiULhckAhE1tVwt8f3RRX9k-1OYxHzn9TZx7ylNmRAfeur_2OsluZMHhcWGzqUZ1pWsU2f8YgKIwkwk6avds2P814arEwgkYI3kZw-Xq2XocrAv_lzO93HXnBOZ2tzZiZ8teKtMXtTBHCHJ-ruY-92x3nqMkglV8raUdvX-fwQsjdkYFP111UU9vgiP325QPJw_vF5xTQ-WS904x-7lKfQPHx9kFUWTxpFU92J8kMCAmcg5oIwQ8l0pW1iFZ7-Yu8YhQL0jE8-tuNDJfuuldWqyhmZRKpK30JMkFf5PV6k1X2Lsu6dmvnMpVhe9PIlg7rz2IrABybbxwFyNb0XQdQvc4PNLrHVsLXyGtVWRvHUt8v7HoRn3UvAD16VrhpZTTZrju3SSb7woXwYmkMrv6Ykte5lwYeKtE19BVkEh868pFPHHrq2L2-Tn6lHb66DioEx0L9SjUK1ksQ5-Kd5osysfvPgjZIvl_xeneCGGM-nH83er-LG_KP_WsOG1u7XKofUOg3zRxKYiLctkleQ0CpS_4m2PUxO-P6Z0iUes1RM0XRmQXg0Xx9WxYWanvqq2tjfeiAHtBPrrmGtt0vsLa63p_9MegsKmB350PNblUQ1V-mSivKQZa3puKdibho4GukDEWrO9CDB6tWeuynasSafd0Iv54EEbroFx5qD7jP_UjTwSUq67jvtCFwtvyknHESDuR8RCobNsQlNsVY5HTHMDQ6DzPxwO35ZU1ApAudTtauq2Z8pW99h7vRaKR3REQXaCXIyAm5EidTyJmnvSsMpYhwjvC4dDdghbcoU5s2cWw_Qzu_f5AZcurjujfkYlAgWm28rwhLi8FRHGuuzuTxwTRrLyxeroQTBEwdz6ThTtxbPKy26sbmfuBy4C_fH-TbS0zAmeMBtuUiB8nHy8FYqDxoqVMNeHnr_0qu_0J1fAVVTFKZ6jUU7bW0KFEVQ5AUGeH8DOaxlT0feoHEbOWBGJLBWruib4n5A2gm2nzOZRMqrh2t66NhbDlC_IvkLN7jJXPtu74kjwNaoo7RSAG4soMDjLF1yDzpKu1f8N2ZdwP6qLOqWaiKYCus2dCSdMJoEMH23s47CowB2LjqnpeRyapH47RY1MIw7srve_WFDTHfk95uCFy1sc-CZ_MxXVoj51poYH_3JqOs3hwxbqbIBQFwcEEufdBdSEXYWFoZ0T1iRomdihITSZspT14PXSjsTbN4NYuz0Y1q1zy_JdhSurBTP3Au_2ouFcfllNTxonszskTNMhNc12qH8o0b8h5sHKPudUMKUWkXgvT9eAO0Nsa7lCCclbs9fceO-oKCkIWWEKcFbKWMTrVpHzRd46GDyneKoh2Lu2yAcWIgj66IU4rK1YmiF6zNyFCLRY_Pwg4Af0V9RzKNnTazmhw72HuJ6F_GD7Su0nKhXWLaHDj3xchvcUT1CvXulLa2zEXWqHFcbtu5EFBUM-WspZmYDwenAWrbsY1G1QVYyv9CpEwWDsJKsg6kVZaJAiIkd_u114zpparOdeQP1m2HzZFGA6a1AONKVlPIuei3le2LbJDPUEZIKE0hVfo4bub1zdGOjCasQAdCjy6LvsmrTab7aycf6Fi32g0G-VSNMlOSUMfhM2ReTxCrh_CbdJMhJKL9YyMdM-h-9EYq3s89l6MFhz8f2WRd1q-c3n6ueOXHmx3rghM-DwUgvLuwSyYoF1zmOEUcltfnOm2CPOBWLgO9CcIn9H4T92iB2dChPQx_jYFAISXZsQYFYFc8rxEzyGV-vqPIVAWnwwoRcq5j6ZwKM8uyu0ywwOF1Nhn4QcKC2IHR1PXlWFeNttKmOCIrPJacsdgRPGEm95L5LTTEKl2Vo1GLeu87JeHh8q1_bih0g3LoDxSZ74tSr8D3mpH63EYa33gypLuhjEj3w0-U0sb1eICIftU4YWvmAfp0lE1wu1f4Cqgy5GldEkc63WpXsjCzbehZkjRPmruqRvPFl5vt3HS-QPfCqSry3G92itESrbwy3ElhPI9yB3l6XC4MQ5pV0ICY05R93rsBKxNFtG3jrceGoq7rrdwEuU-jFbLeK_6ptlc7R-IA2A7ts9GQ2P6icrrw01G29zCnMPwX1KEHPLa0fbwV_8Qdvm7bPBsztJBArkLHCt9Y3wxjNV_5DDKghtScRAw4aWligYgR9H0cIWtuYPcGLhEAhNdZF9onJ59rv_7qC6zZY6KwHCYrLATx-30ZOTGw1tULwxJkPsQWktoo8u6YuvnmiaSqPcBqyulg2ViimZ06TV3odSTvj7WxjXUdU7_ZKcnDjY9Swp9FlicYYgNvqhw7AugnSdNXvyL5Mgim6LzhVcdkWtnFG5MebmWodZHd8OIpqIWfILxNqCZa1Gdze4D37xxMfDzP0FAU42njhHpcRGnb77DCS7j5lzH0_C0-psQz7AMX20sRhuEV2xTAIBl_RA20hkWCASJpWT63CWbKs3eDgu2WAsF42L6SnnYrAyJEdxgRV9r8ApsWOTDr6XMtgPix1_SF5gZauC52nGK_VwsMgIKiW045-mWTo92smhyaRHarwtzH9.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_05cfb83e857ae7d9016b134d62f94c87d2b8e4b54dd085adab",
+                  "index": 1
                 }
               ]
             }
@@ -62,9 +68,9 @@
         ],
         "usage": {
           "prompt_tokens": 2944,
-          "completion_tokens": 291,
-          "total_tokens": 3235,
-          "cost": 0.000186135,
+          "completion_tokens": 337,
+          "total_tokens": 3281,
+          "cost": 0.000209135,
           "is_byok": false,
           "prompt_tokens_details": {
             "cached_tokens": 2846,
@@ -73,12 +79,12 @@
             "video_tokens": 0
           },
           "cost_details": {
-            "upstream_inference_cost": 0.000186135,
+            "upstream_inference_cost": 0.000209135,
             "upstream_inference_prompt_cost": 0.000040635,
-            "upstream_inference_completions_cost": 0.0001455
+            "upstream_inference_completions_cost": 0.0001685
           },
           "completion_tokens_details": {
-            "reasoning_tokens": 82,
+            "reasoning_tokens": 135,
             "image_tokens": 0,
             "audio_tokens": 0
           }

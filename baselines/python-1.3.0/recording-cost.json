@@ -25,9 +25,698 @@
     "embedding_model": "openai/text-embedding-3-small",
     "source": "run.json proxy usage (OpenRouter usage.cost, upstream answers only)",
     "notes": [
+      "patched reference (D5: RP-3a..RP-3h, harness/refpatch/applied.lock), profile exact, hsrun run --mode record --quiesce-timeout 60m, 2026-12-05, macOS arm64; second full recording after RP-3g/RP-3h (P0.19b fix-up), up to 5 scenarios in parallel",
+      "the ledger figure counts both full passes (and S20's first attempt): every pass used the hsrun/final-<S> labels; the scenario rows and total are this pass only"
+    ],
+    "scenarios": {
+      "L01-locomo-sessions-1-6": {
+        "corpus": "locomo",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 90557,
+          "completion_tokens": 21143,
+          "reasoning_tokens": 12273,
+          "total_tokens": 111700,
+          "cost": 0.01804827,
+          "requests": 15
+        },
+        "embeddings": {
+          "prompt_tokens": 5838,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 5838,
+          "cost": 0.00011675999999999997,
+          "requests": 223
+        },
+        "cost_usd": 0.01816503
+      },
+      "S10-ru": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 40980,
+          "completion_tokens": 4149,
+          "reasoning_tokens": 1917,
+          "total_tokens": 45129,
+          "cost": 0.003830315,
+          "requests": 11
+        },
+        "embeddings": {
+          "prompt_tokens": 2541,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 2541,
+          "cost": 5.082e-05,
+          "requests": 33
+        },
+        "cost_usd": 0.003881135
+      },
+      "S11-de": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 43806,
+          "completion_tokens": 4091,
+          "reasoning_tokens": 2318,
+          "total_tokens": 47897,
+          "cost": 0.00364109,
+          "requests": 11
+        },
+        "embeddings": {
+          "prompt_tokens": 1509,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 1509,
+          "cost": 3.0180000000000006e-05,
+          "requests": 27
+        },
+        "cost_usd": 0.00367127
+      },
+      "S12-en": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 39433,
+          "completion_tokens": 3197,
+          "reasoning_tokens": 1709,
+          "total_tokens": 42630,
+          "cost": 0.0028336500000000005,
+          "requests": 11
+        },
+        "embeddings": {
+          "prompt_tokens": 1037,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 1037,
+          "cost": 2.074e-05,
+          "requests": 28
+        },
+        "cost_usd": 0.00285439
+      },
+      "S13-long-document": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 51946,
+          "completion_tokens": 11483,
+          "reasoning_tokens": 4408,
+          "total_tokens": 63429,
+          "cost": 0.010200905000000001,
+          "requests": 9
+        },
+        "embeddings": {
+          "prompt_tokens": 6984,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 6984,
+          "cost": 0.00013968000000000002,
+          "requests": 173
+        },
+        "cost_usd": 0.010340585
+      },
+      "S14-json-dialogue": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 16130,
+          "completion_tokens": 6367,
+          "reasoning_tokens": 4818,
+          "total_tokens": 22497,
+          "cost": 0.003699505,
+          "requests": 5
+        },
+        "embeddings": {
+          "prompt_tokens": 1290,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 1290,
+          "cost": 2.5800000000000017e-05,
+          "requests": 37
+        },
+        "cost_usd": 0.003725305
+      },
+      "S15a-append": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 15257,
+          "completion_tokens": 1311,
+          "reasoning_tokens": 834,
+          "total_tokens": 16568,
+          "cost": 0.000879645,
+          "requests": 5
+        },
+        "embeddings": {
+          "prompt_tokens": 395,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 395,
+          "cost": 7.9e-06,
+          "requests": 11
+        },
+        "cost_usd": 0.000887545
+      },
+      "S15b-append-fold": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 10637,
+          "completion_tokens": 1040,
+          "reasoning_tokens": 658,
+          "total_tokens": 11677,
+          "cost": 0.000680195,
+          "requests": 6
+        },
+        "embeddings": {
+          "prompt_tokens": 307,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 307,
+          "cost": 6.14e-06,
+          "requests": 11
+        },
+        "cost_usd": 0.000686335
+      },
+      "S16-entity-aliases": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 24248,
+          "completion_tokens": 2857,
+          "reasoning_tokens": 1644,
+          "total_tokens": 27105,
+          "cost": 0.001934455,
+          "requests": 7
+        },
+        "embeddings": {
+          "prompt_tokens": 707,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 707,
+          "cost": 1.4139999999999997e-05,
+          "requests": 18
+        },
+        "cost_usd": 0.001948595
+      },
+      "S17-tags-scopes": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 46153,
+          "completion_tokens": 4170,
+          "reasoning_tokens": 2933,
+          "total_tokens": 50323,
+          "cost": 0.002905195,
+          "requests": 12
+        },
+        "embeddings": {
+          "prompt_tokens": 719,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 719,
+          "cost": 1.438e-05,
+          "requests": 26
+        },
+        "cost_usd": 0.002919575
+      },
+      "S18-clock-advance": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 23527,
+          "completion_tokens": 2051,
+          "reasoning_tokens": 1310,
+          "total_tokens": 25578,
+          "cost": 0.0014419049999999998,
+          "requests": 7
+        },
+        "embeddings": {
+          "prompt_tokens": 444,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 444,
+          "cost": 8.88e-06,
+          "requests": 14
+        },
+        "cost_usd": 0.001450785
+      },
+      "S19-reretain-delta": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 60966,
+          "completion_tokens": 12992,
+          "reasoning_tokens": 4565,
+          "total_tokens": 73958,
+          "cost": 0.01125514,
+          "requests": 8
+        },
+        "embeddings": {
+          "prompt_tokens": 8553,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 8553,
+          "cost": 0.00017105999999999995,
+          "requests": 218
+        },
+        "cost_usd": 0.0114262
+      },
+      "S20-reflect": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 53509,
+          "completion_tokens": 2767,
+          "reasoning_tokens": 1484,
+          "total_tokens": 56276,
+          "cost": 0.00453923,
+          "requests": 13
+        },
+        "embeddings": {
+          "prompt_tokens": 488,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 488,
+          "cost": 9.759999999999998e-06,
+          "requests": 17
+        },
+        "cost_usd": 0.00454899
+      },
+      "S21a-huge-document": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 711976,
+          "completion_tokens": 97336,
+          "reasoning_tokens": 34791,
+          "total_tokens": 809312,
+          "cost": 0.12107251000000009,
+          "requests": 135
+        },
+        "embeddings": {
+          "prompt_tokens": 55638,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 55638,
+          "cost": 0.0011127599999999974,
+          "requests": 1157
+        },
+        "cost_usd": 0.12218527
+      },
+      "S21b-jsonl": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 47958,
+          "completion_tokens": 8709,
+          "reasoning_tokens": 2816,
+          "total_tokens": 56667,
+          "cost": 0.007795605,
+          "requests": 9
+        },
+        "embeddings": {
+          "prompt_tokens": 3722,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 3722,
+          "cost": 7.444000000000005e-05,
+          "requests": 97
+        },
+        "cost_usd": 0.007870045
+      },
+      "S21c-batch-no-ids": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 13578,
+          "completion_tokens": 1563,
+          "reasoning_tokens": 1012,
+          "total_tokens": 15141,
+          "cost": 0.00098138,
+          "requests": 5
+        },
+        "embeddings": {
+          "prompt_tokens": 415,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 415,
+          "cost": 8.3e-06,
+          "requests": 13
+        },
+        "cost_usd": 0.00098968
+      },
+      "S21d-batch-mixed-ids": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 16632,
+          "completion_tokens": 1646,
+          "reasoning_tokens": 885,
+          "total_tokens": 18278,
+          "cost": 0.001592465,
+          "requests": 6
+        },
+        "embeddings": {
+          "prompt_tokens": 558,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 558,
+          "cost": 1.1159999999999998e-05,
+          "requests": 19
+        },
+        "cost_usd": 0.001603625
+      },
+      "S21e-append-json-array": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 15443,
+          "completion_tokens": 1596,
+          "reasoning_tokens": 968,
+          "total_tokens": 17039,
+          "cost": 0.00104482,
+          "requests": 5
+        },
+        "embeddings": {
+          "prompt_tokens": 564,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 564,
+          "cost": 1.1279999999999999e-05,
+          "requests": 13
+        },
+        "cost_usd": 0.0010561
+      },
+      "S21f-append-fold-x4": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 16665,
+          "completion_tokens": 1605,
+          "reasoning_tokens": 912,
+          "total_tokens": 18270,
+          "cost": 0.001060315,
+          "requests": 8
+        },
+        "embeddings": {
+          "prompt_tokens": 507,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 507,
+          "cost": 1.014e-05,
+          "requests": 16
+        },
+        "cost_usd": 0.001070455
+      },
+      "S21g-prefix-insert": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 60386,
+          "completion_tokens": 15149,
+          "reasoning_tokens": 4990,
+          "total_tokens": 75535,
+          "cost": 0.01362228,
+          "requests": 8
+        },
+        "embeddings": {
+          "prompt_tokens": 9675,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 9675,
+          "cost": 0.00019350000000000001,
+          "requests": 205
+        },
+        "cost_usd": 0.01381578
+      },
+      "S21h-shrink": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 68058,
+          "completion_tokens": 14381,
+          "reasoning_tokens": 5835,
+          "total_tokens": 82439,
+          "cost": 0.012808539999999997,
+          "requests": 12
+        },
+        "embeddings": {
+          "prompt_tokens": 9347,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 9347,
+          "cost": 0.00018694000000000019,
+          "requests": 185
+        },
+        "cost_usd": 0.01299548
+      },
+      "S21i-metadata-only": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 16946,
+          "completion_tokens": 1485,
+          "reasoning_tokens": 994,
+          "total_tokens": 18431,
+          "cost": 0.00146159,
+          "requests": 5
+        },
+        "embeddings": {
+          "prompt_tokens": 190,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 190,
+          "cost": 3.8e-06,
+          "requests": 14
+        },
+        "cost_usd": 0.00146539
+      },
+      "S21j-reprocess": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 15203,
+          "completion_tokens": 1550,
+          "reasoning_tokens": 1092,
+          "total_tokens": 16753,
+          "cost": 0.00098147,
+          "requests": 5
+        },
+        "embeddings": {
+          "prompt_tokens": 346,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 346,
+          "cost": 6.919999999999999e-06,
+          "requests": 10
+        },
+        "cost_usd": 0.00098839
+      },
+      "S21k-caller-entities": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 15439,
+          "completion_tokens": 1053,
+          "reasoning_tokens": 606,
+          "total_tokens": 16492,
+          "cost": 0.0007733949999999999,
+          "requests": 5
+        },
+        "embeddings": {
+          "prompt_tokens": 248,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 248,
+          "cost": 4.96e-06,
+          "requests": 9
+        },
+        "cost_usd": 0.000778355
+      },
+      "S21l-smith": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 15218,
+          "completion_tokens": 1386,
+          "reasoning_tokens": 1031,
+          "total_tokens": 16604,
+          "cost": 0.00091227,
+          "requests": 5
+        },
+        "embeddings": {
+          "prompt_tokens": 224,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 224,
+          "cost": 4.48e-06,
+          "requests": 10
+        },
+        "cost_usd": 0.00091675
+      },
+      "S21m-rooms": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 15218,
+          "completion_tokens": 841,
+          "reasoning_tokens": 455,
+          "total_tokens": 16059,
+          "cost": 0.00063977,
+          "requests": 5
+        },
+        "embeddings": {
+          "prompt_tokens": 219,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 219,
+          "cost": 4.38e-06,
+          "requests": 9
+        },
+        "cost_usd": 0.00064415
+      },
+      "S21n-turkish-i": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 15666,
+          "completion_tokens": 1303,
+          "reasoning_tokens": 734,
+          "total_tokens": 16969,
+          "cost": 0.00092677,
+          "requests": 5
+        },
+        "embeddings": {
+          "prompt_tokens": 493,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 493,
+          "cost": 9.86e-06,
+          "requests": 10
+        },
+        "cost_usd": 0.00093663
+      },
+      "S21o-long-entity": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 15842,
+          "completion_tokens": 1641,
+          "reasoning_tokens": 1054,
+          "total_tokens": 17483,
+          "cost": 0.0011177700000000001,
+          "requests": 5
+        },
+        "embeddings": {
+          "prompt_tokens": 347,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 347,
+          "cost": 6.94e-06,
+          "requests": 10
+        },
+        "cost_usd": 0.00112471
+      },
+      "S21p-dates": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 45657,
+          "completion_tokens": 2616,
+          "reasoning_tokens": 1486,
+          "total_tokens": 48273,
+          "cost": 0.001966185,
+          "requests": 13
+        },
+        "embeddings": {
+          "prompt_tokens": 644,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 644,
+          "cost": 1.2879999999999999e-05,
+          "requests": 21
+        },
+        "cost_usd": 0.001979065
+      },
+      "S21q-metadata-nonstring": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 7602,
+          "completion_tokens": 337,
+          "reasoning_tokens": 145,
+          "total_tokens": 7939,
+          "cost": 0.00027726,
+          "requests": 3
+        },
+        "embeddings": {
+          "prompt_tokens": 126,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 126,
+          "cost": 2.52e-06,
+          "requests": 4
+        },
+        "cost_usd": 0.00027978
+      },
+      "S30-hermes-prod-path": {
+        "corpus": "synthetic",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 46078,
+          "completion_tokens": 2319,
+          "reasoning_tokens": 1233,
+          "total_tokens": 48397,
+          "cost": 0.004031695,
+          "requests": 12
+        },
+        "embeddings": {
+          "prompt_tokens": 702,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 702,
+          "cost": 1.4039999999999996e-05,
+          "requests": 19
+        },
+        "cost_usd": 0.004045735
+      }
+    },
+    "total": {
+      "chat": {
+        "prompt_tokens": 1676714,
+        "completion_tokens": 234134,
+        "reasoning_tokens": 101910,
+        "total_tokens": 1910848,
+        "cost": 0.23895559,
+        "requests": 371
+      },
+      "embeddings": {
+        "prompt_tokens": 114777,
+        "completion_tokens": 0,
+        "reasoning_tokens": 0,
+        "total_tokens": 114777,
+        "cost": 0.00229554,
+        "requests": 2657
+      },
+      "cost_usd": 0.24125113,
+      "scenarios": 31
+    },
+    "ledger": {
+      "usd": 0.48037042,
+      "calls": 5684,
+      "estimated_usd": 0,
+      "refused": 0
+    }
+  },
+  "final_pass1": {
+    "model": "openai/gpt-6-luna",
+    "embedding_model": "openai/text-embedding-3-small",
+    "source": "run.json proxy usage (OpenRouter usage.cost, upstream answers only)",
+    "notes": [
       "patched reference (D5: RP-3a..RP-3f, harness/refpatch/applied.lock), profile exact, hsrun run --mode record --quiesce-timeout 60m, 2026-12-04, macOS arm64; up to 5 scenarios recorded in parallel, each in its own hsrun",
       "S20 was recorded twice: the first recording missed in every replay; the scenario row and recordings/synthetic/S20-reflect are from the second (hsrun/final-S20-rerec), the ledger also counts the first (hsrun/final-S20)",
-      "first full pass: $0.234667 upstream, about 4% below the pilot's $0.243786"
+      "first full pass: $0.234667 upstream, about 4% below the pilot's $0.243786",
+      "superseded by section \"final\" (P0.19b fix-up: RP-3g/RP-3h changed consolidation and recall bodies, every scenario recorded again); the ledger figure here also counts the second pass, because both use the hsrun/final-<S> labels"
     ],
     "scenarios": {
       "L01-locomo-sessions-1-6": {
@@ -714,7 +1403,66 @@
     "embedding_model": "openai/text-embedding-3-small",
     "source": "run.json proxy usage (OpenRouter usage.cost, upstream answers only)",
     "notes": [
-      "private family corpus (P0.15 F01-family-rebuild, 8 prod retain calls), recordings/private/family (gitignored); counters only"
+      "private family corpus (P0.15 F01-family-rebuild, 8 prod retain calls), recordings/private/family (gitignored); counters only",
+      "recorded again on RP-3a..RP-3h (P0.27, finishing the P0.19b fix-up); the ledger figure counts both recordings (same label hsrun/final-rebuild)"
+    ],
+    "scenarios": {
+      "F01-family-rebuild": {
+        "corpus": "private/family",
+        "error": null,
+        "chat": {
+          "prompt_tokens": 241276,
+          "completion_tokens": 38796,
+          "reasoning_tokens": 23226,
+          "total_tokens": 280072,
+          "cost": 0.032848625,
+          "requests": 54
+        },
+        "embeddings": {
+          "prompt_tokens": 13563,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "total_tokens": 13563,
+          "cost": 0.00027126,
+          "requests": 223
+        },
+        "cost_usd": 0.033119885
+      }
+    },
+    "total": {
+      "chat": {
+        "prompt_tokens": 241276,
+        "completion_tokens": 38796,
+        "reasoning_tokens": 23226,
+        "total_tokens": 280072,
+        "cost": 0.032848625,
+        "requests": 54
+      },
+      "embeddings": {
+        "prompt_tokens": 13563,
+        "completion_tokens": 0,
+        "reasoning_tokens": 0,
+        "total_tokens": 13563,
+        "cost": 0.00027126,
+        "requests": 223
+      },
+      "cost_usd": 0.033119885,
+      "scenarios": 1
+    },
+    "ledger": {
+      "usd": 0.06195134,
+      "calls": 507,
+      "estimated_usd": 0,
+      "refused": 0
+    }
+  },
+  "final_private_pass1": {
+    "model": "openai/gpt-6-luna",
+    "embedding_model": "openai/text-embedding-3-small",
+    "source": "run.json proxy usage (OpenRouter usage.cost, upstream answers only)",
+    "notes": [
+      "private family corpus (P0.15 F01-family-rebuild, 8 prod retain calls), recordings/private/family (gitignored); counters only",
+      "superseded by section \"final_private\" (P0.19b fix-up)"
     ],
     "scenarios": {
       "F01-family-rebuild": {

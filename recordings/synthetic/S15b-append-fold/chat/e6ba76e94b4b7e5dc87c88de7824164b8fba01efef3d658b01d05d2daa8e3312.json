@@ -30,9 +30,9 @@
         "content-type": "application/json"
       },
       "body": {
-        "id": "gen-1796421486-lnWr3pW6h9vdHSiwgiSG",
+        "id": "gen-1796426893-3070HjybGIZDDwgWcFlW",
         "object": "chat.completion",
-        "created": 1796421486,
+        "created": 1796426893,
         "model": "openai/gpt-6-luna",
         "provider": "OpenAI",
         "system_fingerprint": null,
@@ -45,22 +45,16 @@
             "native_finish_reason": "completed",
             "message": {
               "role": "assistant",
-              "content": "{\"facts\":[{\"what\":\"Dorian Sallow llevará dos estaciones de soldadura y pidió a Casimir Quint que llevara la máquina de coser.\",\"when\":\"N/A\",\"where\":\"N/A\",\"who\":\"Dorian Sallow y Casimir Quint\",\"why\":\"N/A\",\"fact_kind\":\"conversation\",\"fact_type\":\"world\",\"entities\":[\"Dorian Sallow\",\"Casimir Quint\",\"estaciones de soldadura\",\"máquina de coser\"],\"causal_relations\":null,\"from_attachments\":null}]}",
+              "content": "{\"facts\":[{\"what\":\"Dorian Sallow traerá dos estaciones de soldadura y pidió a Casimir Quint que lleve la máquina de coser.\",\"when\":\"N/A\",\"where\":\"N/A\",\"who\":\"Dorian Sallow, Casimir Quint\",\"why\":\"N/A\",\"fact_kind\":\"conversation\",\"fact_type\":\"world\",\"entities\":[\"Dorian Sallow\",\"Casimir Quint\",\"estaciones de soldadura\",\"máquina de coser\"],\"causal_relations\":null,\"from_attachments\":null}]}",
               "refusal": null,
-              "reasoning": "**Clarifying event details**\n\nI need to extract the event information. The log hints at a future event on March 1, which might involve some coordination. Dorian is set to bring two soldering stations, and Casimir is asked to bring a sewing machine. I’m wondering if I should consolidate the information about distinct responsibilities into one concise statement. Is this a conversation about a specific event, or just intentions for the future? I’ll make sure to keep names and format everything as JSON.",
+              "reasoning": null,
               "reasoning_details": [
                 {
-                  "type": "reasoning.summary",
-                  "summary": "**Clarifying event details**\n\nI need to extract the event information. The log hints at a future event on March 1, which might involve some coordination. Dorian is set to bring two soldering stations, and Casimir is asked to bring a sewing machine. I’m wondering if I should consolidate the information about distinct responsibilities into one concise statement. Is this a conversation about a specific event, or just intentions for the future? I’ll make sure to keep names and format everything as JSON.",
-                  "format": "openai-responses-v1",
-                  "index": 0
-                },
-                {
                   "type": "reasoning.encrypted",
-                  "data": "gAAAAABrEzdwvzJPZ9pyvXk3TDcCGb1otWEJURhl8yKaOTImqYJJeGHGBr4hWwqHXwT4TnWgy_icZK7jLywhEjh80rAdl7QTmLhdtk-iInNFuat52nTN7TR6FSdYyJ2M1jvgmAOLjaRFKRZu3jveNgc9Pym1zx8EUpFhQgbRVPFyAb0XLvusH0WMmoPiyMUs3DCI_gWgpA4veqaBmcSGJUMWR9imqjQgiBpQ77n8Kp4hOHKV2FvS1R2UnheDJtkc1U9umcLfhqep3MeCjiPTd2t4EWae4R2tMM-IVj5yqGAkCcI13TqD2wWKjE8wqcOCxCOKjVkXnNrrXTfn5nwQT7X7QFaUfQwFriiXBDuKy6O7T_fJSdXDs7EpC37ddCTuc-5pMHWb2BoFOgVc4GD9hcVGUUl0tKNycaNQWYt6BtA3C8JpZrGHfaSRglRMw31wY40MqfnPdXHH4JiEvWNbecEaahS5iFXLlXjUyv7mNn0HyMT7NXPbZviU6kloG4u_T0f0qeXQIzSTVoc9EDMY0mfa-6ydix3vKjOHMmkN47OsevZKL1bffc3pqeFolRPc3bWEkowlnYlECEGembzJRc_-eGSwCkIda21EZwpO5nWGbpdV8i9zGho46e78XWSZU3HKZjOXjJUZ2J9m06iyhSE-t5-jh31xP7QAPG8vJFCgYasleXq7g3rPftnyBhF-V1pxZcAbKDoqEb3Lfk8dL7rAxQCDeto-PvBWCAkerCdqOG--6OyGJPlAZrWbpmpQUFLaVCn7WN9LWiHOC4mf8MnN5AOcLkqo75gpcTV3bHk9NtLhyl2DBkKeCsYe0FAurHrxV5rWof3jEpP4DeWUzoGVDvJxcpZtGxfIyxCoiZ5aA_RJgpxMXxPy_6rhA41bO7TPQYZ1UL1Hqfi8gZohUrTWX2uLpwg5td7_TClS6cbZp5ljWOV0MuPFqDpktRLGkzYpdpa762-p48mWLqeyCv32CqVhH_feOHUZ9Qg9Bbm9iRcLQk_yKJt3H6WMrt6vHmIbTmvQIqct6WuR4fcrBLhNMeScqN67L0CjwLReGgYlq6xb1BF4Cah1ZNrNmhN3hL_zuIIu2nSfteTTT10h4_RfDDC80drwmd-AAHEtMQrnv9bfHWygHGk1TH1PRLzBBoHYBrq6gsws3gYbGHZorNmMacZk4B-Kv9-jzzqRr-ajHJEspkYj8X_xByCE7nvqIYTiz8fV3zmpRsgqYS7omyZh4lI8JYq38-6osxV7_h7-36RnRChcu75j3BnPLYEEA3ibj49QfU7PSHRtmZoivniM8ef_u4SiBL45QQwG3cgFfqhP2Z_8ibySimFFaCMUV65DmU236b9jVmNh-JpMdfWTX5cOsM_bQR52_EoNmGJpckDWcNb2UU3xW_56ohECgkA2jmMh0xerG7iKTO5N8uicbg4kUPQpWlAJ9O6nh_uKFKtZaZQw57Y3WtkLxIWTrO6eW4Go5neRLdgwPkzzaZZ6W6hAPAAF8s4SBaSd8ojOwQyuQRhT4txBeqya35XfMFIv69KYW9c49lfzaZkowyJwsheMIuhUGTl74W8Lg3wigptoMqZQJWNF2l6jQiRLBTqn9Nj0jR8xBu1gfKMDbgaPwUhRFXucoctyFik75YtqrOtL9H4EWmooEuw8LqfxxVm2VHqPMIhoGYoROqfP6TEXGjV_ymjCJzL8sqM4Ogwt3U9ykPo9NKBVeI5lTJEhAqlNt9mzFzLLBUrF3BYSDi6zt1V2gYZe0cALJxycj1A1oxZCLqo-o_KTBmOKxn77P_yof80V2g63ukboYozgeRz1scsDbq8kCUr34Ym1ksr8JTVA73Rpf6vlJiYcojdptfrjOmDq8zmwKqVPtKvLd9kOD4jO4Fah5fYJiN5GuDZdXYGJO0mvv5zxckM2ugLNFEUsrR0CrNbb1CamQ3vEthcwPcEzzaAX0NN-_mVMlyCfLFEti8KarVAl9uBVSFtOx8cpr_6XTUI7Dd4C_kaQ8YGKabVxygOv40AyRWnKhKFSp-hEPnKaVLKChn2l4vWU2RV57fAINl_T0gvi5SdZNDwiNjULaJ3zQuRy-vtiE8MF8EJ4LwNtLbb_neqwy1AE9rGBMbg3LVio85Bu1_FQFi8F6iXkUNZMRJ1FKlYBTyHt61ca6wJYQonPVIDxdt76m83b9Sntez3VkF9amjRSR33C4VDwJQPcKUnQNfYbOdGqAU3O0lFhjVfW5s9wHMF5n7Bv6CdTGDmXRmoGfVb0ILhSSdItf9CaHBSqESJzUJlC7sZRZ9REqdFv0PjXZDeNgrSDJndqPtUjy3Qua-fjZtARbylff_ayP0QnKBaxpbJNIY6n3EJfhYcy72XFOvJMPt4PZv5dtL1YElxR9rzGBxgIpwtvcDU8iGtIOCD3G7zqymzATvdJHK0m2F4BxSmo6Z1V7bSFCw5uHXsaGlY6XCV0SrBqv3yAS6GRYIfAWxqjt5ktgteM1ojLN9ohVfBBLARYjFtguYV6gvGN1ok2rKiS97dlQbveDtTg72T0Ju21s-fRKLsJK-vSneJEjRYmwdllXnMS_24m5khbe4b6Pz5UcpFnGcQ8jiLBKSPszb2WyE7MIcSGLr2WIEhCe-AwuCB0xc0za_TJwV5kAd-EPDuD0866SvO_ntdP15_o9WC25paDOkt0LJHxuLAbHWiReXoqn40vDZlcWe3OXaj_u6LesN_m9jv8IjqtNDBNB3eXPbofOQan_9UImaxSaT11W2qA7LoexxOonQp51WG95xefIOutc8e_f-H-RfPNZ_ba7CRLWP1gyegGJl55sCJFiF2OPMOT7Vl7-Gns7DrQFDTSJX6YlKv-VMsI3_Q8bTeNVAHoRBQDpleKYtp139v799_-F2sKhjalIAcvwQ3yDoAtjmnsxglI9EFrqaNRdTwtHTAoQh44LbW1sRHBgQleaD4l1DAbPwg5PjGodcHYEmlwKP6Cbjnx3vf-GTWcv6XXF2RKTyO9zy__zPu0bgIEnNjXzqmtzZYWGDIcOy0Im3zHE2xJcy0Wn-L3MpAxWS5i0JwHUMI0Bymyfi62QUVdV4QNVma2x9gnbOtCLGZNGsyF38ovbZaVjKsFl6lytLe2oJVCkTYlXKNkiR5_JHvqi8-9TLA7I8q6wxqpHXEZatVHYcCxQdRXvRVk84EvfSbEjwZzhkkNbxi9tc7MAATKtN19oYYbmAqFAxTJh8xcLCgCcidOuKDmoHEIIrJGQ19rXvcrUev-ZzclrRVs_TsUklMirVyfVBz3N8OJ-KsPQKph1sCEG2Fi3M7YOfr5O-uGXQFnzzC4qctDQFMJApCLNkz8CaxcEqdjwA7-VEY9Qp0R_ejmIV9uhNGq8b-JxnxrEqDcteEqIbAG5Mpy2JpebdB_sJS2HsUqd0ZPVUBgD4WU6mfXi4_0pmlEnEVN-E88ZfvhbZcCJGayNDgkIwJKiUjzh6iVrWw6fNszZjvyo_6zKP81MMLfnxOzDzKCAAEn2iTXXg2jsCwweoWCPmgdDZhh-w3yawcrE-q1r_Ot1adMfYuRFbmC1UNhtfNFkD35FClgSqfg_nlm73J20ZzuwLN12W-K4JR0SZn5cbURFhBtH3CXJqgZFSKZNFsAsjy0dkV52-602c8noij9d1DBPIL7qwIQOXIZefcmdegh4E06r4Uj3R6zeiBDpEmZTKSrueFSw9F8KkVZ31yvcd0qihKXF95VKwDiWKCEIFlbRAP0hxfHFS26ESECSvT-KSmG05D6suyBUA6X-KFEh2VSeXAR93wx7FOiQKyrE7V59N3sOjWYM_mEbGh4UF-kBHikR3z--tayye9WvElyb3QqWnqxpU0EsP58PVj--kw2AVhgTM6ZW0L2OLnAuGG_EIKW2xKGKKMWC-sm2nengL0Xs34ssGU7edWPDP69Anqw6i7a8eg5nDEAurRih4JhynUOVIrjjiErlVdlJfc5Xzf8O6oupS1qcnnhZEWSwXGSilXrrEaXDssdd5wuM9WM6S_B412iTnCCHZ2lH87XmqFqAJaeI2JkBD0RQvNyqTwhybot9v3RzIYbHVuSWHeV_ZevfNZURQRRao8HY5OUcbl6DDHprCa0KzkUqHozXeU3ipuocfqdLYfAbG-wWZJYuvYlodQxQGt1H4767RKxhR_AHy1fPqVwiN2zGM_2l7P4j0Z69tODCp80v0AoJBC5xTwEIp0sXq1awjk=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "data": "gAAAAABrE0yO0wgPoMSoRNwqYhd50GQjDRcnQ3ouw2sqQfnAX_XzWhQzF57tq4KrWuHemsU0TwpX6mbzbN7desvRMt51fwu4U--fFjI007QaEbnQrjDXgLmic7k0cbxN6YEmR60Y1yLfJKU4ARXPuoA1ZoZNCnqUY7iJzfTRYVWaKb3lnBMCs1RiZB-oZ7pj0WDnqIBYDbftwfCHHamNjNkcrkN13TXZoaX20tuN-Tg7ij9WKCv7kNu-zc_uLioqsc5R25OddVgr8GrUYsvEeihUlnGOQvPlvsnyuIAc_tLqm-ZC_5ArU-rRWyp2dH1NZW5DTC1m4aLQQdMP6b883Xjvn-_GvlSrFZA1oWbXvfUfwqNUDrPX4-Gp13xG6B21wkdWb4uqb_0UqTmkmqcH81QwWg0PXYdvioqx7CnI9pSp5AOxbYS0LG1PZlmQ-HU41_SexV8eU8BG8TyMQS32PvJZ63p6q6DD4KGpgAF5JzjqKVNwczrlQsuLMkiTIOuzsTNjchXXmVCEb936RJ9D-dH5_er-oKtMUtWhdSOj_aOUdQC5MbkOrgcZfglFPukpZvO-fbxRxO5zAV0SKSxUUpbC8Vt-3EfbHHiDC7HRBV9cPBf3pI_xj1AhC5zBptJ16AeMy7qxeQWIC5Q7NU0WzCdmKrlQhVOU1DQqxYU6gjAz5kBdiU1-5Zm8TpOgRQ_xxRhoYUBjFwfUxqbMuqjSjq-tmsvKE-Pq2thvjIMzLzADo-Soo07LtMa10Oac0LeWOsHm39X8BYeDOk-o_v2cKnpRHmmZ9bTGzaLWJZ_do6-k0EhTjDWSjh9baws3JPzFQBxz0-lLcVrk3ZFk32CRgmNLASB7pg3fuBl6hzsxcFPvIV-lkxPGod-m7WMo1_9FSmiDd2dio3y_l2burn2pyGlsXx4Y7ChgymDNzEwmAejqtn1EpgPfEgxwSowd1jPHfa6Kp_850IPV-eQe3-QHoD_4BE8EWTxx6twzhRcWZXramW24JwpFY235nvRB-Q0l4l46hOKQOxVPOKuXqVYaEYJFJfZ6maBtzu3HpwAe_qzZc1HNoKYEHKxOrKUK_a0gZP81V_tSwj87AHTY66yuWQgugtdfSIPg2GuV1MrA4t-qJ9Pbc6vdxNz8zOrgnxPUklL1GEmRDC4TzvOVJHvJ8geX5hSPnjPdTbSaofkZH4ro1zdIbRZMIXhwpA2JObsSMF3aBMXiv0KXMrskNPopW-uLJd-oiAz6U0gDci-2it1SVLedmq_mzk1RzpEPj41-OUijal1kKO24mYbXzo5llP24Fg34mUEkdrkVX2JlNxFCpKt7KcWhZ6IUMcElqCENcEQGkm2u0fhhLNBkn75Hl6gErLVzFDb6bEyMHJgcQkrXJLBJ_Emo_F8IcSxu-NjxmjxII5KGfidm7SokDsf9w60WJz73JqZbbANgPlwZ1ao0Hbgo9qDT5IufR3-fZ-gJ7rutlc3XWVNbZcoUJJZqfPa5cmFv8unZnqHku5Hii1Zllc5sYbYYM1FKdE2zdWm82oCCDKSVu3LV9xQ4S29LSBrDDOtwPY7byfpRIVFTENIRb49Q0IP2VN8TOrfrobqQ3YzqQME-n2QdIQkwcx6VJ_60Xhkp6b9mSA3AhCd9TXIjdbAh_J9KJqWVWCPguvCly8s87UY9ouKlqce2snaRVJKKVMezZSby7plXJk4IkBHR-8dsQvseBsMCXWOEzToig71uWe_mSXQZ5mAjFD_Kx32EEBWia47PXMXhot4e5KUyV8z65wKCSd5m3w47rR9JWYCUJbxGY1ddZSSl3vR4J8YCUI5SSlkt3Xv17MjLNi0cVjheUsQn_Up0c370dmAIHyDB3rYk1_qRNvG4BmHz8wxVG4eJv-jq30ZSihs6upYHY9tCIB1sCHj6xONUbBg_z0gSYXpafyWeaV41-exIjr3jLdhh09iEvfa-jepGZPDl1aanoXPokOJzj4jxBGOqDuKUiUqrVoMMxOWfb5dKjt77w-Dpn-cBSAYeGR-4BOyEpuZSGL3UDte8TnKaz0XDZaZSPMIQyYAUkJoeO9WzV7GtNYPcyNCkDjOyH2jgo-yIkGMv3jdgtReKMyFcu7_ZJvjzBw06y-HdBh_lEPGIH5x7vzfOSeLMPvmPMVAnozAOkaT6OoBuo9_CDQ1NYSt4c0Gv-VsrpszrQ6vFUQHJ46jualnABFl_hhg4bwQrOycbe7HQrhBryGpdDhHApkmEXvUShiB4pKgMPxLmqFA5BoJpBJPNOMeGKrqOnt1qxGpBKHXaPfjezcA2rjzbJkU0XEnvfEbrlpf9nKQDOQ9jTfJHqLLG9VF7GQMVhYPEFoZTyr9QpqLnGtU8zBNUw-Tf3qpBSg7VBi1nu-N9mcbJZ7sS7wY9E_HYXZm_2wUzEnwQODRJ5PsmAXGzHT3JfMBmSAtYySNoqw2NhTpIbGoamLONv42dRcex578RMGdOguCg2ntZ8SRstq_wh5fdsTUqXu5J6kQ1B9DvbrP0UuERFetpkwGdhsCKxE468ym3RGFffO5raYavw41lLFNjTSFjumlDQusuMhHa0VP0pbX1ilhLIC7QigzpS5P9jroKlrJmSX5Ar_yzuGAE9wPOMtujpsfYAFk9VSFyXNYt7kYZPZVdBIm-wAWc4hdaZXpCH1XuZHQxdxbwOY8fgawVeSoBVBr6rk-Ijl0WvRWWG_Fesqf2cZ_baqTjYRwc4OhgKqrjSZ2Xmh20SragJZTqquUV2X38iyKVFUaUIQiZvnMuAaHub07yJe7UX8uFaWoxTrx0azn5QQ2rg0HLSAl73juX4vKKgpw8XRLfXuZ4NbZ6_xw_Mi7q2ZzDrxfZKO6PWk2JF3A2yProwMpIdqoM_dPQsdvEXJL1Bi5VxWh6AUQzWqVYkS7rFG_QISuCbZV01oGwMSFHgbpZK9CN2wJGzIZ8SqwJIUF4KRZptFLt6BVrxTFvqmwyizVWG7qdELJewHRcL6U5zfni8-9rYaR3GAwb0hKzwrGonKO8rqHh9GO7vvsA7a3lzIaBHGYAEOwTaS8AHL5_cygp7G_2KbSLx6CHBpKJ8A-2zVb0OevlaqqQnjkPFPgSyBxftr227M2XjhZ109stWoruGFB-eUV61FpCWA0Dk10l5QAaS2S09qnh2vzRJAS4WSMDwPHcD8rCaQ2Z8DbYwnR-3q4grdVHx_QJFRYhq3HJE35d2r5hN8PkVr_5x00w53LI7W3huPgj6BTOnYz5I90dYY6bv1nW37Ns8EggjbhtxFfKM4xOnw671r-_WA8YEpU_SeVpmIGLMsoP-kZOLlsoah4psPGz23A7ZNsitRuzoVc4clFsWPb0nFEUq6htOsm45mHsMWUsfYVUZMTDW7LB3O5KRxHfHFXLmNMmHsmbYfgS2qFNz4_Jgx-uwrVo_PQW0NQTVF1cYO41jLYVuS8MS1gboWOC7o_gJJQVqIN6iUaAoY_pII0Cdpfokq1Q4H2RDBFFcWIcv7Awo_1QdSL3vB4RqfD04FmKplJ1rtXyAe0H9TarBeeZAA4t23j3_8vYG85hMHAVlbGQx9LYr8-wFC1QEiHifVBjuYxbbwVGyPLjTr_IKeBpbADBUFl2XSx5EsVnln6mbMQ7Dl952SqdT3KMAsR0XB_1C_wFQK13FtMXCttdCl26QcssZQT9N77dbiMhMeYGr-ppGXEU63c1XBU4g5rxD5jTx-SaNaTf8fErkAgxk3AQ-8kUMWQ9wGcTW3sWOTtD4mEhmaDys6TZ0Iii_E3pSuch2deA_BTEUmYFimPSdqzKUqRg_3kezIrOKurrHN9odoiVSzj7D-sUwq9MPkZHHLJaZCHEG3IHCf8MguqjwVN3XV4RnfLyu2dwAkVLGFghIVDX0bF2--dk1VQZto9WEwc3URapVW-4YrqsUqF-kQQVMFj7FclH_jmMP4A_j67cJ5QTllSRaD5AS1dsN9CcTRs6WghlpU2op6g2NSpvo0NbHia0X3-XrKJU6hxwMgpcCeySBUq1pE-gopQo2VR8B1pfCBTeb3OhcuHp0Ratb3VVFvk4BKm8sx-WXElGRwb1tY66T6eefePkmIZfaO9KrsQOgt446v7V97Nc-offueGt_rVnuWLI9UCMtmh7VoeusLNp2zs4fEdoS_redUhiREcDTr6j698GH_YUa8PFUBMojw-_9nOGVn0U34Rt9_V-FO2KEcZOebdxsSfidw5w3Nub4BgukYMWp6O8wcsCkqXfz9er0AD7ahKxKrrashwRxqWWDXuDr8aitBtPRpptwPKpA3M3XqcqazNBrQwt3suoC32Y8QOC_sWkc3Ne6QPS9Q1Gd7DP0R30vbeKAkcog0JIKkfH7s-0HQE9kiAbDo8rI8Y88jJr4u8Oa31yFIGo1ItfOt67J_OUTgoqrpV4wWBwacJR008JJshWJwQmQzUp9YRCtEAJ_y6jNofpjuxJvwFux0RaWuzojTA=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
                   "format": "openai-responses-v1",
-                  "id": "rs_03683f9f5326ceb5016b13376ecfcc87d28de856c31c52b50a",
-                  "index": 1
+                  "id": "rs_0bebf0fbeee333eb016b134c8d760c87d2851e186a3d5a71fd",
+                  "index": 0
                 }
               ]
             }
@@ -68,9 +62,9 @@
         ],
         "usage": {
           "prompt_tokens": 2960,
-          "completion_tokens": 229,
-          "total_tokens": 3189,
-          "cost": 0.000157135,
+          "completion_tokens": 252,
+          "total_tokens": 3212,
+          "cost": 0.000168635,
           "is_byok": false,
           "prompt_tokens_details": {
             "cached_tokens": 2846,
@@ -79,12 +73,12 @@
             "video_tokens": 0
           },
           "cost_details": {
-            "upstream_inference_cost": 0.000157135,
+            "upstream_inference_cost": 0.000168635,
             "upstream_inference_prompt_cost": 0.000042635,
-            "upstream_inference_completions_cost": 0.0001145
+            "upstream_inference_completions_cost": 0.000126
           },
           "completion_tokens_details": {
-            "reasoning_tokens": 115,
+            "reasoning_tokens": 137,
             "image_tokens": 0,
             "audio_tokens": 0
           }

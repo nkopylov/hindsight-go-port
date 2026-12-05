@@ -30,9 +30,9 @@
         "content-type": "application/json"
       },
       "body": {
-        "id": "gen-1796421368-tFiStIp7tWokSdiwmGAo",
+        "id": "gen-1796426837-c8BGxK2Ilzci2OJFBIag",
         "object": "chat.completion",
-        "created": 1796421368,
+        "created": 1796426837,
         "model": "openai/gpt-6-luna",
         "provider": "OpenAI",
         "system_fingerprint": null,
@@ -45,16 +45,22 @@
             "native_finish_reason": "completed",
             "message": {
               "role": "assistant",
-              "content": "{\"facts\":[{\"what\":\"Jürgen Weißgerber säte drei Reihen Möhren im Gemüsegarten hinter der Mühle; seine Nachbarin Hildegard Größl half ihm beim Gießen.\",\"when\":\"Dienstag, 24. Februar 2026\",\"where\":\"Gemüsegarten hinter der Mühle\",\"who\":\"Jürgen Weißgerber; Hildegard Größl (seine Nachbarin)\",\"why\":\"N/A\",\"fact_kind\":\"event\",\"occurred_start\":\"2026-02-24\",\"occurred_end\":\"2026-02-24\",\"fact_type\":\"world\",\"entities\":[\"Jürgen Weißgerber\",\"Hildegard Größl\",\"Gemüsegarten\",\"Mühle\",\"Möhren\"],\"causal_relations\":null,\"from_attachments\":null}]}",
+              "content": "{\"facts\":[{\"what\":\"Jürgen Weißgerber säte drei Reihen Möhren im Gemüsegarten hinter der Mühle; seine Nachbarin Hildegard Größl half ihm beim Gießen.\",\"when\":\"Dienstag, 24. Februar 2026\",\"where\":\"Gemüsegarten hinter der Mühle\",\"who\":\"Jürgen Weißgerber und seine Nachbarin Hildegard Größl\",\"why\":\"N/A\",\"fact_kind\":\"event\",\"occurred_start\":\"2026-02-24\",\"occurred_end\":\"2026-02-24\",\"fact_type\":\"world\",\"entities\":[\"Jürgen Weißgerber\",\"Hildegard Größl\",\"Gemüsegarten\",\"Mühle\",\"Möhren\"],\"causal_relations\":null,\"from_attachments\":null}]}",
               "refusal": null,
-              "reasoning": null,
+              "reasoning": "**Gathering German facts**\n\nI need to gather some facts about an event related to February 24, which is the last Tuesday before March 1, 2026. It looks like there's a planting event where three rows of carrots were sown in a garden behind a mill, and a neighbor helped with watering. I should focus on the exact details, including the date formatted as \"Dienstag, 24. Februar 2026,\" and make sure to structure the facts concisely in a JSON format.",
               "reasoning_details": [
                 {
-                  "type": "reasoning.encrypted",
-                  "data": "gAAAAABrEzb6A-cVPUBVaQwHKbYPCJ_BmEj4pvhExBUXTASbFmYormzGjvQAkERnYGnM9D1bSlBue-EWFGcssq2G4eyvwivR6QITcVjsc_NmHRoGCISj2gI1jfZ3AVdAIVMhUok7CteQ34GOV_Xdl2fdyiKGPmUFqe_cw1UVlSijRduKgGWrPla_YCeDf2vFjxLjxXlXGZ20ItjNXAqLkQwhbpadDUiCutH6Zp6_IPyhSf-xk8PDhzjOBqmQm3YKqNbxgtR9jZkZveWvxFC8zKfSsJ35RwCK76lhTxnc8VB-81yvd7TmVSrWUUVhIjiphZwVCg5vaYQdtrjdNu0GcoOjHGsuJxEJL0oHEgdH5FPoLV8NJ0tCBVBY7GHYsCAIdyuYASjncCgTHCasU2HVZaEIy4Q1b-XDTSZDNaO996nwsNrq6fVReN3UfeS1gDKsGq-wEe5IhYE3WDckbkrutQ2kGCdlZng9D_2SqUnznaI7bN0gyPzNfOopOcp2LrkFubW9yBYq5ps48Qh7EnQTMI9UZ39NqGJr8P5MwwXsX9dpFldnzxmV2J_Pc21dOKiAOiq8XMNjQlldNLz_ZVtWZtqsEwsOV6HWXy_m4F09yvxy4HDGBFFyDBjSdN5dG86ueLzSxDEV3KI-OH6a_2jmdjzeqepJ5jrxod3Wg8RfVE1JQl3-vIpHBDheN6jTp_Ia3cNRLTAO2O6IVamwYxaqrz2uO0lG8Agwxojjtxmb2u29oSs2EmPzJGvbaZMjS6k7XIqWXyXcPIktvOfKTE4eZnEkc_6j8ty0tSZ_dkCLeqJXV3CkVLpZLRpNO6R8jWe7Aw7uRSI82uvgITLJK85Q7yd97z2ldmgpvka1cxfAtnIREwuES5W1r-E-jpOCwa7V-2d7TnhD44BzhMQzYhZtrHbeyQn3vlbX57x_cBenQL8mgZz4e3uG-XdUZhfZ4HfW7D97M8InYvvbh6c5-HxOO1GvGEviPElNO1i9gWSo7_DDzp9qce09B96UpEeFxkuiVHZJ3EIdko4ROoNsy02OJ8c9QfAWBiacBctMEgWO3piEsxOz8j_mUPlXelaWab-QHombfxb6dfgSuRR7Rv8Ep5X9q-7qYcyeCrnsy673KgWAuAGz3MHyATNypzlA4Ni-kV8iP8MNCf5g5RRVJZyp7UXOEiMG0q2riLF2uERZpCmhU5MqgQ0eTx9dD_HKA-HrBotDFgySsjKLdzmDIKMini4BCN3oOXMhjPvM4z4e8HFZMMVvFFP9AstL9QaUT7Wb_xILa9g1nlLG1khiHpva9bf74FPKOcA7iD3NtgOOvSDGZfKuXhhAC01131SInmRS4brzCPfO7WVWC8ezz0fY2HHhL7i_R1_XB5Gg1KcYHoQZ9MmqEF2sz5XRESp53-oktnoySEWWFNXsZibZEVzgT79QQC0svOI1bVRBEVmj0nYlWupN8VjS-8KJ4V_ABlIf-x5bdDCLi4C3z8VZDLLMEK2RVIpqPTD9YpYDquESZLC_qiHRkUbqRu5soQqssaVhJgVy1rK0uvOgSFmcURtdECtdpCOjGS8AlGTe6ZW2IKxiOytZ_DwV9Ww1Ypusj18fw7M8BlRtfDHFWzFX5p4X2gwV9RUqPOmqlsazuBFVxsAron7ClLFnA3VSAdP9mdkcn1YpKdJm1jwckBtSsv1HB-T8kjkzUdQ4k0vA5FTr_OvKD5_esJHD-4iaur-llwqQWxm5th0-7WV6ukqOYqQSWAkqd_xpSR7YdgJZDLmd2gsuCn6wqjXC2tv6z1NW9pFdSl5ORqQV64TdLOFUZ26IjVeorqMLuw88l00INeaLGz2274bL8G9N4FSTSmXuhdy_rubxnLkflJXqd-lL3o6ettB1m2t_nuF9C-ck8MRK0ct4z3kDO5pQfi1bq7OlHtAl0_VHUFnn6IrKp13a79B8YoIn7rFg7MbtFz-wB4IOSTLZsAAkz2g1nkpd_6YN9Tfb4JSEmU4dnl_wET-AiADHzZl4NchhT3TtHjlliiPvwz3Oa2AwJ5Aw6idkzKEGCnsxovIOoGXDK5TpVXSn2n1Pvude7voBRgb_gd6rG0e0Qg2WQoZdXXuvlJDRZmP67U__BB0S5qyUVCWAzgnhNj047dRQ9cqmzQzvisQSboseH7HcoCVlar4136TNG2hqnTsj26v21YmF5txRQziV_K2epbDNNlZ3Wcz2l4-XTFA5ZqGtybt7BugAbKhD7nR63F3Pg9ERpA1gwnasEGYxeOaSxFWSpcPGcVId4VAOz9VLE12gaJo4j80ZUKhcVGqeXCbirkU9JxyP2tT9o-wCAL10S8K6XezRwzjysWVfHf5gtNktlZSsXRyddbr00OZjlyZrKWbWQPTL1b8E0SkJ6vYxugX-nkXJJjloXZij1qpWTkYuD-_K7V_VnwyGzPEJVEwVVaXcn1QI0-RHa9GqiVJm9JBtl3Ab-7jeTdNnok7B3rUAjfpW0MBv_IHLkvEeTQqT2qBdAFR9Mar6X7DUp_PYP_LXuqbEUZnDjOrUWkOy9ljqqDhWbsAlSNoYWUhnL-UW606_6s7xc8o82PdBWkUJj9h4rA3b_6FqITfqsROc2RBkYHI6CF9rN1ePZU-OvIpDIfJHjm-ovPvhrwaVNCINhIiz7snSKBUQ3sP6WafT9qoisyUYCcIrn7xazJHtMOBdbNaNuBST2x33HgNemThwhqHIk4-i5cbojdkhaP75pIzwbzBl4_CBCo0RnxZrGfC30_dboPtky61n_JJDAfwGeqznlNDvg6-qr2qv7sCT28EpVgi2u9HWATUAgZTIlw7hW1N0iOYkVm7QtVBILMuvohmkaz1RfkpQaa9ta066vY7eIj2HV5krI8ie66fmgLSxETgpMrZeYINxnEohEn87hRE0knZ-EXJ0z0Gp-iKW8D4_fqsQuJFIgvQkmCBokT_SqRmb_BG7I-_-Y4mDao_02GH34oTCpms77wG2RiOw5HjcjjUf0V3lJgPR5-1yvtkvBRQWieyefNbAlr2ve9yJviBWtV465omnv0UnCpRh3h0EbDo6EaxwNBuOVDdLFD7ZzCn8AeWX7g68gVz19cvCXEycliWftNu4ln0qS5IeGAf4IAdSExCb73UwbycmzPUyMD4BUKcBdWB0bmqLoRSSzW6LboVIZsLPOFMVoTicL5X8XohetMdKgAFJ9M5G5PEnBzpDU-zQ8CaFyFJcUogUVunxZY-nmdGOz9fcTgpBbJp6BkcNCWbRPTVpFtf6_QVh28pOR47kaP1r1sord5gQGH2AVy07JS3VuHHoqr9HrpCuVOelUtoHMSYMtoG5cF7WKY2lNXEr7c1yQyrCyDUh_tcnZFD-mCsd1NY7UoyavU_Z1Actc9rs20ZqwYV2kzwg7v5hFpoW3-TfjVKz2_g3RmeUWBM0Dqc9KQJRXJOFwHuVxWM8rGhtjZJIb_TpyxhnbQxwxJE3e2T3EOfZrlmj6UcZN4puDO5Aa4khb6MTH4LyhlHKOLZt19l5kQCKA5_i6dL0HpStAbeFtfqm2uhxxzLK4ZB_VLmnpmWXfBKUwp2iiMtTnDL83C3cXguRA_HycZAByamO8Uom63FW8PCNrVMNeLoWLPmPPw==.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "type": "reasoning.summary",
+                  "summary": "**Gathering German facts**\n\nI need to gather some facts about an event related to February 24, which is the last Tuesday before March 1, 2026. It looks like there's a planting event where three rows of carrots were sown in a garden behind a mill, and a neighbor helped with watering. I should focus on the exact details, including the date formatted as \"Dienstag, 24. Februar 2026,\" and make sure to structure the facts concisely in a JSON format.",
                   "format": "openai-responses-v1",
-                  "id": "rs_04ddc369ce7dc38d016b1336f9a7a487d2a3148c635c52f504",
                   "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE0xXdfcceKNcmnnt2hb1Rx_2yJ0XTiV-ghzOP6teVrib_Xs3wh6fTx83LJ5nAMUvCO7ZX1dZzb_MlzcEDTJzimE0X88Wmr0V_Qo1yk1yAEl4HwKPpLh8bz-V37WSBJPAaMQZdAv-8X1qAzWS7iFFJgSxLtNqp6VLeNrQ7KpoQPCPwqq4L0QKkIAXCTK2lr0hGhqz7E7JG3LGVoyOR8C-ZaZte4HadEOU9Gw535lFzN74U0syulKKPtKrWI7_vnru_5izokDmXnQLz5-ZAK_xFjBXW0yyVYCokQAcWIVC6dTmc-cdb8XRLpEJ10kwli8Yl1klzotBtPscsJqpy3JHV-qIL2sI5BvPncPNt1kqwCRkABy5V4Untrq6eoRCSIswuSjs8byLfdfVYrbMfEKclOq0I6HQeot31iMsQLOWMhQYmg_Zln6Bkk62757jA3HA8YP3FNVBCsufV7cOGcnaoVryJa13fw_qbyCmySc_3t779BIlEfYACXb0p99qgPiwhGBpwGRy1c6Q7ZFbl_iT3pm8z2VS_z3jSpbTfPeolpU4IFQ8TkU4GIEPaXEKZH3OhNmqFIuagfhDzLNKmPFDvayFkaOw9U5WeKxxl4E9waI-6G9FArivm0rOynRup9gb7GMGiH_m4XbZrlHcQ_888Azuev7xjdGjSTv9hkSMuVqMXggVWz1pJ-svBR8FJyWSWjNb0JrdmIVs985gJXq_13pUJprBkw8lLFSwbun1RAdsJJWKgmnUV83bXgVL0D_kNkqOY2STM6LtXztgP465biCSoauRimuuB_zwI-Dtsq8LE9lwQzG-IG6tWgd3S2iifeDi47CVnCL7TT7w3k6RTNGBV7M8dHlpp1tJBK50OzdwptIp9VtcFoHj0awQtColbDgz9xT3wXGcLfOgL0I1qgvJBH6nM5_ulawffehOLOJvWaPzFsDzUH3EBLpGW2k3ItuVuSQt7Z87BZbWqHrFiaTXI_OLFMnd9ZeE18idcHVgE5MFYTtBHzZECL8SANe2AdyCKSPiKivCCnJQTmBwqh_NswyoAYbIdkZhmvjtBvC2K1cokFxp43VA_nnNQTxOWHNfGCMZ0GLWDNYiM8mrpMMbxwAGm042jPoQdaPtrHUNYHE3BvNddwYbGJhlPe_Q0X-GY6nYunwx40sFlEYdfXpQMa-lssb7S_3H83ZTof0HSuuiys8hJYs2doeu8zE21irfQyZFSEZRX1raeoTxYcvfvtaLM87lfrm-WxXS0_V-ptH_Jepi2hx0NHJOY2zodBNqAYhYbn6AY7TUQZcz3iMWA04mqno0NNsvxrVMx32okKAUqW4zJXTnCORXQBmuRx6HefxYgvE3JYKdHa1t4q_zH7iZ7-tzvW4R1FSU2mmWVNR-ifbd-dhFxEwcbEyEC8pRMAydNTr5r48UmhNQyHDf5cSeKHwSu_GE5oxGwJmotjDPnXVrKzxJnmWmijl57WtpL7D3Woj5WBtNiLpi-zXTrTXJRc-TODjC9IhMzjRz06ucM0hWuOD6-uDjGhxeHDE9Cjf6aK-tDjrOLDQdXPO_d66nkFQ62UU3wIg1iSBEndlR5nH2Dc1KS0GgsomW6e8mh_p2GXDAwuUxETjKC5RR4vQnwJA71zACFwOh7x7-WDk7RmBBiHHOpXqCApCmXo7jb-JREjr--sjCEpMJVj-tFe7k4A71vpaCPZfqRfGoQYzoanPSPRGsqs05jqjfAET-A2q377v6BpHOYlC7xRzQH4dzBZoP07atnlDs9JAXXbEHgm1dLCt2CbtlB4kfpWYFkquYQ-EfSeFjzwzjcs8jVEVy_qVNDLAsqoANxHjHLrsCZH9ccfVOe8X63DMWiTGQ_R8wE3DxiVVHqi9hCcVsyz8AE_Gf6Lzkiyw34bD4HWPuQ5bEYu1vW_i-FOCXbfiqX63DGtIgTBvuS70u6-ssQF-iJU5EHUxoRbFvcDY_b-3QSdRYDsAUErnyv0OwOYNSX7-DONGmjgBGrA2h8eyLeemM0Pd5AXo_G1S3DmggUqPAiYpEtmdOMyM4rm1E_xFJ7pSG99TexpgYaLn0P7pkQRr1Z7Lb1pfU45GIorhYKDct8zNWEE1ENNZHOzx8v-BLQqel5TV17P5h3fR44qVKKp-P-k7PdI_GmyPn10uhpPeSYi0Dli3Z8I8vvjcCZhTCF_qYui7HDs5SG2sEZtihAsnVVJOxWMYMRIZRWlR8qmnLZanOiw9iQXcWLGBL6z5mSqQtuT5H96WWjfSJAhoazFxWIf4kn8aezqS_QX6cl8UsWn1AwGiNRX0tvtDHBBaLpSMHiR4pl6eUaLbajOY7QoyLKwRHyn0Sl4nh1__1PcxmsMZMvmvp50aSqPLyW1PwBEXsBIg-6OQmIw-plQZ31kA-vq_IYxFIMQLm-EycfhBMp1Cy71I-BfXd71d5hWiw5Xk9AhIWNtaOUPgInEYaG9b7viqSjbrEU5gjVr6_8ANP0bgm3GS2PMa8icfBqTx32iVH6FRhnVV45zr5y-z1XfCsq8vR1qaPiQeYLfxVOCzmo4wI7N715hKyqTo3tc_M_uWb-ntdEOL5zyGVFtbXgGCk3AwBWBAVA03A34aqTTDKij7kR6ios5tSmLdmSMeJsxKJ-JOg_GeEDGNc8agTAOWMYEaFmIrg-ZJEuEcnU9d9cMNUtyC_9oGm25hgseaiz1aH1NxBe5mQFVxd-Nq2s8uVmI40GQDQTQ3-tOOGjBjiTeoiVlcGFl28RLiuhevlIvWANO6CmX7Cnh2hE4uVje6siZZjK2EvGZKLA3-J7ZHQw_lgZ7DPj_OGR19tXycJ-c1XqGsJYGEtfiHm59_CjjYOqFb_Y1fx2SnG1JE6kkSR1royY9W76BokA52LSZSWeu8sC5qWlBv8h2fZehHZpj95aGMVNn2Qo3v5bBvb0L39XTCCmEf4WfyEC87pC3U_UJdgIRSvrsP4Clydli_2ZsjQMfoBKRiIidWNeL7v4ldATIvxIUMxufywh3l4WzUGpN-D-NIQtwNBQ46VWpurgufj8_adZPoacYAM1tJcHH4InXj75DLhDSf2zPqW0IIioR-eFT3-cYTe0zxncWM1AJCU6rCbFad-iJ2Bo9aUw0bO-a-84TSYBurPJEBfrJagWd-tVzlsTZkOlz-1_2lwnbKpvQX8XXUDteMR97d6AI2uUeNSFht8FW-69SiQ0GbkKIl7_muj119ttD6pjhkkj8FgcGveb7WvPCMBRaYYFLBCohKwBJJK_ifXx0seAqQ7H5Kbt5T_6yiqJhwJEhMz3R9laS0zZKdTvneGCbpG0JtLxTu1kiXHdpj2cJjO_Au3acdFbrspUVsafXb1ASQ102an7eFn6JuODb4_qKqmeOu3WQ2xT2HF1yobU8DufsTxsYczyX_6HFBxuq5wMJkqm7wiuzrbddVps_7q4BD-fzguqDKZ8sTbesa7kgSTsJ3cDrYe8vNIu4uW4cn-Hn2wOlDlxY54h41gyNUrPWbLi5SBdrAj5YQ-aPn-k7gMu08xPV1FhCLhhBiY9V3gGJ-ZVzPeI34pGOPGA0TLHxHVeQ6Wekl0FAmSOimhbmmkLj7qPqOPhWCNDqpPFDHQEzu803plOZIdEBaFj4x5FKf6cA0-xiCj9MYS6uD6cghpO1ss1vyxTk-gslTz2oRhYD8DHKqD_bjhTKxJgXgfKi-VMD0jkvNTXZZG42qZzR0HpUSU0no82OEXKlFSn7f1ms9HxtEkA0NBnzaXPZ2NP5_G9p0n4GrrIk9ihjvOUM19sZNxFGb3FLH5r9Di794aFVWcG_KqqkB3K_DV7nRewsM-FU4Gr7EdwTzSElzOWDhjLAZHjxYVXfqeTM1LkrTYTH5V9sl-Lhjfkw9gmsBQSq9YCGuFYUdZwufTfRZErvp2jUDA8WsGgx3qls8TNBYR3T1EW1p_QpBQ2BaFKrURP9bHXJt02S1ke-cVa7CJhpnKB04gDFwLRlgSFQCcG2W4CgmiD61dhWSvZa0j0FC0kL7JqdyJFrBowIiveRloJqceEhGQyymEDiQVfcaFKYhNO3m5kV6zUFfaSpj62qXRM9rql1LDS2NYlOI07wCJQh2Q-1qpXcTJDuty-4wEH1w3Qjf8yOOUg3sdOONzXPhdyov6kjKQsGPWEWugseLSpjVIieEEzSrvxSoOdrWsIdvTGbDkMO_2cIZA08diyjUkStqDf0b-L7efx6XUCMAXh3frKQvg.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_0a54b4d01e8a6d87016b134c56240487d2917791e9f99f30f2",
+                  "index": 1
                 }
               ]
             }
@@ -62,23 +68,23 @@
         ],
         "usage": {
           "prompt_tokens": 2963,
-          "completion_tokens": 253,
-          "total_tokens": 3216,
-          "cost": 0.00016951,
+          "completion_tokens": 297,
+          "total_tokens": 3260,
+          "cost": 0.0005188,
           "is_byok": false,
           "prompt_tokens_details": {
-            "cached_tokens": 2846,
-            "cache_write_tokens": 114,
+            "cached_tokens": 0,
+            "cache_write_tokens": 2960,
             "audio_tokens": 0,
             "video_tokens": 0
           },
           "cost_details": {
-            "upstream_inference_cost": 0.00016951,
-            "upstream_inference_prompt_cost": 0.00004301,
-            "upstream_inference_completions_cost": 0.0001265
+            "upstream_inference_cost": 0.0005188,
+            "upstream_inference_prompt_cost": 0.0003703,
+            "upstream_inference_completions_cost": 0.0001485
           },
           "completion_tokens_details": {
-            "reasoning_tokens": 76,
+            "reasoning_tokens": 123,
             "image_tokens": 0,
             "audio_tokens": 0
           }

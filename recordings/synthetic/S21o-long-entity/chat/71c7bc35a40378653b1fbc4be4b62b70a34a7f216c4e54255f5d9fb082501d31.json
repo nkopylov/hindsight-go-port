@@ -30,9 +30,9 @@
         "content-type": "application/json"
       },
       "body": {
-        "id": "gen-1796421402-j8pBmANwlftMdMmMevKx",
+        "id": "gen-1796427779-PslYm3pd5SMKz2U3Tlic",
         "object": "chat.completion",
-        "created": 1796421402,
+        "created": 1796427779,
         "model": "openai/gpt-6-luna",
         "provider": "OpenAI",
         "system_fingerprint": null,
@@ -45,22 +45,16 @@
             "native_finish_reason": "completed",
             "message": {
               "role": "assistant",
-              "content": "{\"facts\":[{\"what\":\"The lantern makers' guild held its annual meeting and elected Rosalind Fenwright as warden.\",\"when\":\"February 22, 2026\",\"where\":\"the chapel\",\"who\":\"the lantern makers' guild; Rosalind Fenwright\",\"why\":\"N/A\",\"fact_kind\":\"event\",\"occurred_start\":\"2026-02-22\",\"occurred_end\":\"2026-02-22\",\"fact_type\":\"world\",\"entities\":[\"lantern makers' guild\",\"chapel\",\"Rosalind Fenwright\",\"warden\"],\"causal_relations\":null,\"from_attachments\":null}]}",
+              "content": "{\"facts\":[{\"what\":\"The lantern makers' guild held its annual meeting in the chapel and elected Rosalind Fenwright as warden.\",\"when\":\"February 22, 2026\",\"where\":\"the chapel\",\"who\":\"the lantern makers' guild; Rosalind Fenwright\",\"why\":\"N/A\",\"fact_kind\":\"event\",\"occurred_start\":\"2026-02-22\",\"occurred_end\":\"2026-02-22\",\"fact_type\":\"world\",\"entities\":[\"lantern makers' guild\",\"chapel\",\"Rosalind Fenwright\"],\"causal_relations\":null,\"from_attachments\":null}]}",
               "refusal": null,
-              "reasoning": "**Clarifying event details**\n\nI need to clarify the event's details since the exact date is unknown. It looks like the annual meeting was held and mentioned that something was elected. I’m leaning towards using the date 2026-02-22 for reference. The guild meeting and elections seem to be a single consolidated fact. I’m also noting the chapel and who represents the guild, which is Rosalind. I need to ensure all JSON fields are filled as required.",
+              "reasoning": null,
               "reasoning_details": [
                 {
-                  "type": "reasoning.summary",
-                  "summary": "**Clarifying event details**\n\nI need to clarify the event's details since the exact date is unknown. It looks like the annual meeting was held and mentioned that something was elected. I’m leaning towards using the date 2026-02-22 for reference. The guild meeting and elections seem to be a single consolidated fact. I’m also noting the chapel and who represents the guild, which is Rosalind. I need to ensure all JSON fields are filled as required.",
-                  "format": "openai-responses-v1",
-                  "index": 0
-                },
-                {
                   "type": "reasoning.encrypted",
-                  "data": "gAAAAABrEzccH8mqzdtA3U0Q920Dyn7qTBAihQCvbVgUFuNnG6COfWxc4IppLiKp0lp2nIxa3SBMsLgLz7qMPWkNJByLACXLRIJb4JWtsAhjnyhU-n0VBl4_ZFZeK3yUr33MB4n1LIIxELti_ISVLCgqr36zssZ-EomsMYuD6lDXbd-bLCbIUsnt9SUu-T3jR22dQJXQ3Yvrlzxns7LS6sOrGp8lJMsmu27qvAGBCryoW_pot25J0eOt6mdgEe1UmTY5yQqPpaAfTBqEeGd6reGKtuhqq5ZarH_S2UAgE7adbkAUHI-rYcCX0MhOVHOciOyzb07CWBHpwz6fk5gwtrKcLwoZrib-lJFPHkZY6Bz4KhyYHIgq5wIUCxstLXKwBHTDBeDIm_px7FNyHCvMoTLwN9xkJ9hu_yV2BvQgLYtVx9SBjv5KrEkOXvdXjoEKb4jkd3EaUa1meQjM0ww73sEEzJJ-Okvll6K3mYVrHaVjJLAWM8R0k_ez4VBCggywNY4j9gpmbjP7zyx9PGi83Az3wtBsXNviFmlmvknizg2N1uB2Pa3OwO0GBNMbjVNUQnFSxIMIGmb2CMUnGHoq0_b2OEvaUvu4S4WMhsWQhlpApXcX1Mb8SrElb5GIZVekC4DWAT94DH7Tk85i9164YZmKluy5np5uXQ1vIHHrl75OQAJZMLVojE81ACWJto_ycTSXuQMel5mHfvuEWTjU5ZNDTZq4Yy_n9BxNXBhW6S2MPVIb6VLy94KCHub-i2DaV2RGkp6JQcHIMgZwQzvjoL3z98eek7MpuNBzXPfPe6AzmrTAaoqLBRcLKY3Qecuby_7mKjpqQ3OBAC4Gvv5SM2gSmxSWe__s0rgtu2tdVOA3mqQbEtux33lf2sCRMuR86qIZMLru3Ku9rytwluHUlKOOqW2LezvYAmeuICtZaotUc4-WNWgWnwR7CJVAnk2MB7OtXyac5Ejn8JbyDD8OtE10bQDj4t00xFk1y4pAqQNE8Bkfde3CxDxwK3suJXy-daKhZDd-EVd1HuDAKZSz2fWtFdMRxV0xMYAsNVztD9W9HRTY8WBwxhglfNVzfLhTDlTjmanYhIJCx27Vz7oQap2YxnwzJtSXNoKExDKiYXgeaLmk-y_82cUPn42ubkq15WBSv9NXQUgYt1oAta9vZmtynz2JtVAF-NRcbbyLvybz6swWQzPpHYNNzFP3UYhczIAksD8mqG5XpZ94XfZkLqeP8rWqWtPTO5qDSKOhdeYs-g659awPgvlGBdsarqpYcj-nWUGwwpYBFj11rrdW46gHtjmH-0WJ_EB_SoxEDF5UbC1ZI2U570yGzDn-x0jlY3Jycte6IwPBkhB9r0XStpmI-D0B8BDLp7OmXtK1keYz1qomwGDalH_UqpW1Hy0A1rzadPovzpCQ1AieTbKs09LBoO7tAsZL4jQh8LQgWrxRaddgk-f0s0t9n8MvLjQEnkmY-NzKNpZbkV4a2-HVbCWaTU5Nx1ue39IjQlSX8p0VCQr8Gy_bq4nezsuPHIXECmQnJEhqkQyP-suWhseH6lYF24TV9mURWOD2BIwYzIUX0Pj1v2zjikdyMWsKgf6gfzHpBe978QmGo8TKA3CAfSBigQCB6s4cJjNFmCPKFDALFYy4lZjWMSXvjthSbJZ0ltw1W7YUIHNocXkYGqAn2BPIc1p8P9raHrcyFUIzMa9FIZ8RtFpFW1mM8CAUj-lkpuzb8Nj-Dz-itVJVYs-5OIS_odr5Z4lruvXhR3zyfrrT-4Jgf_4B4tXGp-fGrYDWjVGgGPQg-AU7HlaS4gbPGjr-xBadE35_higs8KVXEdQGxkazTn0SiuEe1_QVbtflea2BlPb_F8RxfNdVW2FxQLkxGf93JuZcSP4Nl5NgRJyzV0tULRfVYLP2Yz-YEcGLCvuIBSkrY9kLRQGjGW2ht3qhQJyMiU0i4Wr7EI_GiAm08IawwujWz-hDBxyhnbXYcegT3GRH4xsc52TCqqQz0vK5b-gtmlRQ5QQQs6pQPsMDv2ALDTPOcp3uGFGh_ymtnRo1PKZLGOLKQP71mfbRlIAdnxKsMxd23DHSOmMAaH0yAPT2UdNLxwZFTWxIrltIpSnnRxCSUmBhk_kOtSEpFM9wwrIDZP-0xOMw6wSc-cUL0T5wxJqV8v5CSnrIE90t-9pzkPlvt7fwcv63cuwq2ZQ0Nm58oal-xSK4zgwA5SbwZtkN6uxMBddwqAnMts5nCQx7nqHQk_bGmDaso_O6zJRHhekFt3txHP4GAdjKRWbjZfsdR0zqYWvLVWh4LK2sF7Bll4Tt9CDnOmksdgANCG003id0l5YHrzMhTzLFC3I5iJ4H0zWB9-L4ZGlAbOg3hNz1TsU7Z-189XowD9hGzq6MdCWzkgZu9osoxJZfm53UQugcsQ0YfRHIZk4fMevOz0VkKcvIeIIS98fTYdgbdbqkSahCad9b9iotujNCtVWMJt6uZPGhxSdAeKHGGzqx9cU091FIXK9VecfRDqkc6APrRklg-A459SPHKEAMMggSN79ynWO30xIk5bkm9jXFXMFHr401p2sTh02zlbsLFjd973yt7fLyPqlIqdrHEge3N3QALtL7iNnRawd2cZ6XEpS3wo0lqwy_IpnD-L3aV9wWx087GynZoo7O5z3LQUkbjgEvVS1F27BCszz1Qm-MwtSQLmFBPZ-UQyg9V1-tX_lINjIvnFe2YuA5dcO7FOcCvZaERn6zq6MhcKscOcrBj4CmSYzZg2Pl8QP5PJToLfb3_SzSMZAi0jaoCPm0ZQQqfXh1qS3Kt6FLJd6h-dpxTJHP37fXZ2AouLIDr6v7M-6errXetfbR4yefBqI6mUrWgPg9Hy6_cqEH8rBsSMrhUCQCwvwJ1dHKnayXV1l2KvuNsOOob75J9-HUny8ijPkXJegIVZf9Tu4iL-4_pEK9MG_41E5PSeGi_67ovjs8x1O4wCj9W9KPvcFiAj8sh2Q0mk45E71RkHizeMSo-ovPo3WbTNt-6EgO3ACSi70YBCw7EfKYvvv1n8L6htPJnfRctTR4uqojsOraUoAOfT3pKTerRAAe4yVvf2fkgvuc75spnGPvc1wCfEDXFZQ5oQFPnFdo_2PgqJ04-RTd1Z5F_7Qy0DcWlcpaLDNE-XKCJonaS3neYmHXJUGPSRgz02bLA3-a9y_jibLaniQRQcNxgZjEF2UQ7db7UBtqMS9Lfp6OUspJx_w13AYPvvMfAkOuIrH1VEtoGrGvWhutcFoWDEMJHnz4cjiRS3WAWFNR-UWTY7i7KnZUNciCaL7HoHu2iEHDZcmiWJIn4OhDzT76QmKEoQRvVxGz88-4qIfAMD2sJRzuLVWLQXVWYuBmRnQYohSrsgDfUIolWHOplaYcJhiOczAmhBiVg5xU9mTn_XulA991FnUpCXKhbCWyrrZGyGPFtdiPhiRZ_F31Tw9bAF4GYJw6CkD4nl2rc6RfjVjZFARNuz9pBh-EuZYCzEvSfk72B6FUUQA=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "data": "gAAAAABrE1AGaXsXkspWmk5PAF1JWI5Ks9-IOuBSK1N9emjpeBES_63pebF-j90f7X1oHWTHyWSVNoQ5tjGM1H4K3UO5LEfwF5oeDPa2i7jke7dIqS5iTES33abjmXcSpMcbMDx9yWJO9OAbKSEfnaIZK9J7h4ftyr542h-ZNSfhQ52tTAXy5bJcqMwFAhVUr7zKKBkTu-fegy2bfREgrayxf8u_U4u_yWEXdALe5ru4mm0rNE3dQ6YeY7-YJllVdES1EFewI_pE9J-Gaga_3Xj2f-aiC7BusKRRiCzdcWxL7osdb1qT97YV7JMVUE8YbnnR3nO_eOhzi4-PN3EyJIjHxbqO5qhyebQ9kGcEYXhAo6cn8ceTnpJ7iCtwhFIgNn2xTCe_9_wGI_fGt1oNeU6ebCS7IxbqNKLrGs2ju0b4xcZ6Ub4I88Y3tTP4YsAQ4cI3yu9JnjVGTOmh5vDjSudly7VkxJalGStp91aVzUgXzxMAHawwkJFpeQQdPdu2TUKsI-pCk-8b8GwgTGJnY8KMLUOKZDO8hStKh7QpaeeJntgK-ja-LxK-tDow2DvQ6BmqcWQPNTFk6DNLiuX4SHMJYITvmGILPC_opdJo9_uoGJebx7-1i1XZ4eBoZacjIieqNZWvcChqSIicHaP1x3qFnABA8NTvZEBP7_rl9vHzKo4EFkxS9TTz04mS57mFqQ7lMCu1HfNGRUTn86t_om9H4MRpZtAAaKMN51z6Mr1c-f5hUEqEukBxlQ9NGOCcQ_bCp6h-s3f0cCxj_vDncFGlbc1V2IEF8_eUWO0m6VgUBGeR1YRZ2nHdYiZksuOF9XKr6lz0HiBoG0NUiZGLxoyAxM0GGj1DbwNG7PvQ-EmvLZOWd1SraDwkF0UQzuAiwQYktTsVqkRy3EIAQzEb0lzvRp95KlcOvPr5i6XRj8-KLy5rLy8kEfFag1LR2njSXtDmC9Qk6LMtvsByQCPwmV77KjymF74Y0MMh_Q-Exn2aZk-ZRQJxfV5SauEFei0sJYmnaxxaW2pa0cnvc267rJN8jh2L8S5SDEjuoTHxdgUqnqwHpzrjRsWSdlly2P6-xQTsIbkEybvw_mymPuMetNGXe_nHWt-p8HNHaw19gHqJgr7M0yRKLy9uzGk4S0u_xr_XucQrNtl7kqPH_Ubhv8mSWsE7NKMglQYQXcjgGFY4AiRHrrY0s1uDxVSyzBIR7O9p1sQvNV7eFxO59HNLUG4jxUTRD3g00IR_dN-O2c8bWo5q0oUXMLgsNipOR31uEfppOpdw4UrRGjUeQELdC8joDpqlvdH1S3e2k8HoI0mqoIR6z3ZJnVHU-ywjUNP0GSpJWpPRiwQIU81c1PkgzZy_lB8Qf4UqCFS3JZeUscEtPNq2VIYXNu_xmgi3YU7b39r3iLF5gQsy9rFVvCGWABpDZZYvT7YjfYrZEXrJfKc3ZCEmLXP7wPcdKjBNltza9yLm9t6DoYY-6t3H_aiZSEMYleCmqjDaZ0Vckp8dvWW8eRBvMh7RvcsDLiZwGhHvaJ_ox5ZXwyyeTOHeIRbtA5uuquUNfPcJEVeBKVeT4OSNliawvWj2VCpDrlMw52O49vBpNZ1KGMNEoLfX1PNjhA7puu7JztMMFEUqqxPgwjtiJlubLgf5ztaVawlW45cETeDF_jWhoqGMDvABeQkopYiSzm_mkm5s4GXT7I36kVwl2r1D-66kwYaaxp2EIeHmGRDtXA-DcEPC4RpTwFlrokrbTJmkTI71YJncCEqk1Wdx5kLqlEwIkglHELho1GZSry7q02Q8jz4APT6LtyReZ9R0PVahWHfCMgnpUgREDFMvOu8AT8X-3eGrUkw2TaQkIQWQQVG_mBbHkWiFJRoFKfk4XCJlafKnph86wFklDZJYkVqBUt3Mbxc1jGChkYqchpm1M4Tgd0Uab-Nwf3fAhB29ZigxHrh0EpuJZptHNY-C3fVEMMWDrZtTQGXjpByPzMRaeKbHBmwt6a7dT_lz72hzBvbrxn4XAGjZbhbn4K4TzEjpt0jZ0TznpwTWRfdo6VsrShb9WvSiZr5nScQQ-ZeXcMZGW6RtVsp2052j0b0HSWwsLvPhAmOAt4QCuqvcbhmmNXm896vbfI3cwVd6GYo2nXETkAnIUiXdC0IQNru-roCYDVi1a8MEnWhiad8rlwWGwsBguQI4s46rmPmfiOmY5KWESKPxc_hNYKdHRASbRjzZ1P5eJk79CuXpoUvBm_bQwjqnSqryK5-v1mR3QL7L1wbuxSvenTFzUEfVUfdzAkPpw9JcuA4UxXCB4XgMhzrZLEUzEQYyuCnksAa24OjQnNrLfu45XzE8ak1ocEWdnqtUwXYjKkhkR5piw0T6E6k6uJBg_IogixR71ONhqyeazZuEGs2z6hhBO9e_HoVSzz4lrKqGv9PN6c33pxwDall7DjsWyU6kD43kzXmi1bYl9XVWBCtskF_nVMTQ7hKJzqpKw2J5JHlSa0jAtbjLB0QOKZSR2uMYV9BLQI3UzPnZ5QFbEnwOOjNh2xoHj7gZ5it3_8JWPcE2XYEmjWBewJMi6YIWqomgZXUK4UZ5c0D-q0QDrFuL_jg3aUfAemROvtSvU9Q4QwALqmeAWSciPlfzCdvqDNF_v1CmjCo6h25dk9SL7WUhi-7zPJYfRNXdvCe4A0tOyL4hPYOy6nn5tJAt081-6IYMLn01MZCBrqXT9Ko0PLFrrN3RxOCKiDN7We5fgThoz37palyVM7le4a1GGL5vbqYUqfuOvwhx7iV-aaYb6t3cChlHdznxOsrvXHyDSwxtxqSsm4OubY-IGQCB-0mL7KVW6hO06hhXM_oHtpcQRnp2F4Wz1K4GbktOI9491yPcLVdH4Y-EwjbsItOy4KiIHfhM9x-19YUTBaByYdgQY44DRDIg18IBY-jgbj8xN1wCCFlEACLZ_PyJtlqNeI9HELZR3hlya9syE3d2bFECU67aJnPINaKJ6KVLL_Js3iedfY5UwlDWUFN48mr77f0DeyVgobks5pHhHXIeTEYRpJkxcK4cdWGdKOhURe_yYKUos2lQ3vHqHvCZnX0xQeaMixFwh4yHFHBY547weqwdwFsPwoyEdCKpBxSPvluf3egxjRBSP0RYJRChbQpLSGAMcpIHRUNJH_H16ms_D8-X6svlupok30cxhYxN3y7bH1Zc5urjIfLvrTSUqBRxjxaHk5C6_5Ik-xJnmrTHwhGLanSjiCEDSflCB3Ye9pHD01_WLItYL1dAgvCEZHy_psipNBYULVCxvrjdLb_0IHlLPDc1e5LPOvO48yN-93-4WnOeMqJc8UGwR-hP7gVcvT2wM047OsneYYkXmntBsZITRZ7n7ZyElyu1ynZ1zCsaQ5t99QmbI6iy04wfsozEUIa3xRa3Qh3jDMMjt8m1lOWt0o9TmNRdAckJ3aW30L0ZVH6DFzRuZO9yBCtqz7QO2JjDbiYMqLfOJa77C3rvZZ0FDM2KXsPpN4O1RYlH7MGBsfOXgmohi4kncSpEg2jq7xTUm0XpxCBXd8PWVB0RhWtV14tN6m-8zG6l81iu9SMyvcrdm2RlP6Bzs8SCnVgfc10PYSEAqx6zvzZT21JiulSGaFiLRvORCFr1I2j2h6zmbkaX8QjJ5uiOkvD5fSD5C02Sdnsq.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
                   "format": "openai-responses-v1",
-                  "id": "rs_0d229f6145a67eb6016b13371ae1bc87d285037d5c4bfecde8",
-                  "index": 1
+                  "id": "rs_0e348c1b0c362e6a016b135005a6f487d2a234295bcdf6851f",
+                  "index": 0
                 }
               ]
             }
@@ -68,9 +62,9 @@
         ],
         "usage": {
           "prompt_tokens": 2943,
-          "completion_tokens": 201,
-          "total_tokens": 3144,
-          "cost": 0.00014101,
+          "completion_tokens": 212,
+          "total_tokens": 3155,
+          "cost": 0.00014651,
           "is_byok": false,
           "prompt_tokens_details": {
             "cached_tokens": 2846,
@@ -79,12 +73,12 @@
             "video_tokens": 0
           },
           "cost_details": {
-            "upstream_inference_cost": 0.00014101,
+            "upstream_inference_cost": 0.00014651,
             "upstream_inference_prompt_cost": 0.00004051,
-            "upstream_inference_completions_cost": 0.0001005
+            "upstream_inference_completions_cost": 0.000106
           },
           "completion_tokens_details": {
-            "reasoning_tokens": 68,
+            "reasoning_tokens": 78,
             "image_tokens": 0,
             "audio_tokens": 0
           }

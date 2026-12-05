@@ -30,9 +30,9 @@
         "content-type": "application/json"
       },
       "body": {
-        "id": "gen-1796421424-E6jIYQIiheNtohn0yFco",
+        "id": "gen-1796426980-zZy9cTdUg8dRMqT27ed3",
         "object": "chat.completion",
-        "created": 1796421424,
+        "created": 1796426980,
         "model": "openai/gpt-6-luna",
         "provider": "OpenAI",
         "system_fingerprint": null,
@@ -45,21 +45,21 @@
             "native_finish_reason": "completed",
             "message": {
               "role": "assistant",
-              "content": "{\"facts\":[{\"what\":\"The swimming pool on Copper Hill reopens after the winter break.\",\"when\":\"Sunday, March 1, 2026\",\"where\":\"Copper Hill\",\"who\":\"N/A\",\"why\":\"N/A\",\"fact_kind\":\"event\",\"occurred_start\":\"2026-03-01T00:00:00\",\"occurred_end\":\"2026-03-01T23:59:59\",\"fact_type\":\"world\",\"entities\":[\"swimming pool\",\"Copper Hill\"],\"causal_relations\":null,\"from_attachments\":null}]}",
+              "content": "{\"facts\":[{\"what\":\"The swimming pool on Copper Hill reopens after the winter break.\",\"when\":\"March 1, 2026\",\"where\":\"Copper Hill\",\"who\":\"N/A\",\"why\":\"N/A\",\"fact_kind\":\"event\",\"occurred_start\":\"2026-03-01\",\"occurred_end\":\"2026-03-01\",\"fact_type\":\"world\",\"entities\":[\"swimming pool\",\"Copper Hill\",\"winter break\"],\"causal_relations\":null,\"from_attachments\":null}]}",
               "refusal": null,
-              "reasoning": "**Evaluating event significance**\n\nI need to check if the event in Copper Hill is significant enough to be fact-checked. We should gather details, like dates and event specifics. The fact type is likely related to a world event, and I noticed that there are entities like a swimming pool involved. I'm feeling unsure about who is organizing it, which might complicate things, but I can keep working on clarifying those details!",
+              "reasoning": "**Providing event details**\n\nI need to output the event details, focusing on the reopening of the Copper Hill swimming pool after winter break. The event is presumably set for March 1, 2026. I’ll make sure the information aligns with a valid JSON format. I’m paying attention to include all necessary entities related to the pool and the specific reopening date. It's essential to present this in a clear and concise manner while ensuring I’m factual!",
               "reasoning_details": [
                 {
                   "type": "reasoning.summary",
-                  "summary": "**Evaluating event significance**\n\nI need to check if the event in Copper Hill is significant enough to be fact-checked. We should gather details, like dates and event specifics. The fact type is likely related to a world event, and I noticed that there are entities like a swimming pool involved. I'm feeling unsure about who is organizing it, which might complicate things, but I can keep working on clarifying those details!",
+                  "summary": "**Providing event details**\n\nI need to output the event details, focusing on the reopening of the Copper Hill swimming pool after winter break. The event is presumably set for March 1, 2026. I’ll make sure the information aligns with a valid JSON format. I’m paying attention to include all necessary entities related to the pool and the specific reopening date. It's essential to present this in a clear and concise manner while ensuring I’m factual!",
                   "format": "openai-responses-v1",
                   "index": 0
                 },
                 {
                   "type": "reasoning.encrypted",
-                  "data": "gAAAAABrEzcyRrJ9-6zdNdZ96_1E5njHuNYNShnshtj_vtKGMk4UxaZSjmXmv8LsdRspEUF5PLQCL8uWl7Knhg37668hp4ehVUlED25oXcrXh6jJEtk9DXJVetH6DyL9E2mYsbG-fFIs2gKQrj6K7I8U7-I6nGrRANAsznkvaVagOTKxOWeVa869FA3RrxamFMY1qab40xkfjRbj-EuBkWW9UTF09awjGg_pvv8BQynDdwjs4KVFVROit_tr5X3s1yKlMpzv2vn9iiU8vGf7PGbfOjoW7J1OeZD14Z7w2j33Uczy2EOY7OY-J_FU1cyE_i3Wn9dZHETRtUEjRdKXP5HoS1K2NQwXRiTUA0vlRsE6xeJXOdnjfRsXYJ1TL_ezE6D5SOYF42fJrIwJCiNvbYk4Yim7Ll-sAtqY9YDB64bY-du_xDHwl9xfm663dqcG3cFPtvgRTOaTqvcoQLlzB6cqntzzUvuVCSfDKJcP_vtx3qGbKvUJnJOBSu6sfm7gWnhiC1TqFzdFkwuZpYL002HMkhviYnMSMHcptskosOgdzRmaWjMaWo74VGa56v56D2LRAN7hDu5BkT60BgOz6McDJ51k33Efw8iCgPZ5WotGxIah6ZQVlcxTFxrww-nUHVYqTd7TG1cnLJtLvcnYIqYZciQ8BARDHLyuk7wdbmkmx7WtSlso3i3PkmtCgPWjO3C-9uPcOQJYIvbm6mzt57KHry_mXkbeH0d4qu-0uE1w-LSftt8HW5_aoyBFz176F6WkKminFSXayit93-rFUUVwxX_eHD98eW57MWHfgDuE3lTi2NwirQCW36o_gxw1lj1JxSfNVJNNjcETkH40z9CVeCaIPqR68RbjF8bnXPF5YCpVgWGqW1mdB58-ybOI4g_tk4oPEF7lr8dDEP5ejjepEGOSzX9JDCPs6IEwuG1bnyOIQC5e_2kk7JYW1vPA8wlTBBOxbfmnyPEEN7hpFEha0wN0jLl0P0GLf_eHgd1rhCs56oT1NwBnFsqCUFwePObR3noZIRBOGPkMxRMZQ_MANdE1Jamad3-1_NzuYOJja0qEVYDs_Yz2fx0MEcpMLmn6wVBWpoABVE4wdMxfJ82Kq3XhbGw1ZamDpoU7wDr5ETYIWoO2702ZVKNTy_jNPZGK4-yFVm-mwqCaigaDfCo2UN61bCHoczD5Ie-5i9G6CJ461jQLagpXogLk7cVF6BdMc9MCgkrRo1TthPua8nIR7DOYS9MEYLUkCREYYjZqgC1Z4LP2WcC_9btwy4P-BFENOxfgl0c51ROiWn_lGxK8wRvqBrHcdHsqyO-TTixsYzNpNC0-E2ANcdNCWR3viMHQD11GEI6FeZLlhKOGEU4Qrjl3d0x4gx27Fn6NXvQpB9xA23cxbZ0LKjOYXbdHARmLuKYKbsLTZYedRNHPJHEXoUiII5Uo-oIr4SUWFqu26uDZy0zooPbHoA2Jxutu-Wn665MAtRFPuT_mDqvrB9NeIBbSeAHTjRqthDZRpB4U2tIKe6jpAcDA5XcfPT_J5k-ZFFmhTHiAvsNLEnJ-qEQjrxD1NwnYWrQU4YpWhaCvEE4EoCSGiVeWYCJEKPhqTZcvJd9scaxHu11jX9gJcip8f6OwXxnw-9sZgRon4PcvVy3ScITzxr6KFveqDVWerXHQMda_9XejjFT22Om6bFgBIHrIP9PREOOf5AWuFXeqFbH6FuS0MoF5Pz4mGuoGAE9z57q5tKFpg4W71Aio5XOhrhKxtE2ZmFB8GvQZxJAmcepJ6oN-N536P8bEw3sRtR-Pib-fTJO4pXTUIaADMa0g4Q1QX-ebxSGjwyPu4voT_b34FMo95kkEl1O8g6_E1IayLKN8kMw5v7PV5k129YBSZWMLnEMjVinua8dZNIVX2xXO43Ev4jdYkdGz6e79Y-Loi7uEIZpC6TJGfCDqInpil2JHEsgRE4SDX9BzFcN8KEjujCBAU3mPOGi7vJzUQOstCORFNUlrQuB1SrkjneXrBT46LoVW1WOACjEe17KE92fDzHwUjjpBYxWdF7SkYnHnDHuKrrTdI0nbgt8eeFxWAw-ZQH9hurjgPnq0OdjmAn0j3hVIwJ4FWkM3kH1LhSZJoS0fqt8cCq4WxBgs6KGwl4ak2DQtyiYzR_LqqOEPBOA5JUnF1KFyoqEdx2jQf3D3RLG7bfhpYcm4HfbzhkJM25Fr-mBHZLmY-tS-szPtoO0frbXLNp5xdSmNn9KYPAtnxRgs4OLDwq-g1dP993hFumKunj_cA9Zz68s8t-E8vBKosr3V9CQJrmn5XMNYVWJDYUdpRv5t2mtMeIRvuZLkhBP4VULGAGP1omy-MISbgN_jZLdyqbqGqMROYSuwiCDsx80ZCsFiMyDe4_fldZfihzu1GCuZf6-UZl-ZMM4411JM9Z3z4bnIm6yaBRk9mtXsKbCEgCaw8D4HKK4ybEQx1bhPLwsd13QFgztXNXP2-W_68m2CSL6pMMxIcPLy3NNFf3rD4EzcAIj8l_xHdGhEviCK0afKZWK8zF8lTbnjIJ5JRlbSSEFuxYXXxRWS4VRXk9BBmTZi69F8FhO_AFha8Md1hpLOg4EAjvcPONJNVn4fRVlVGypIWzH_Pr1HWGdoM-awCUEGJ3o3xslFSuTwjQIZP0gZZrQdwRx_6_IinE8quicp0aaaEZZ6gw6BJdoLyarkbP9enblOuLAN6pAj7zg0zIXP2mbRWjSZ40kOpCxqEpkJISIQN2wfz3lquDOKQL__ZIQkCHFxJBWF38Bp12eSnw63PcMCenG1iQ1JUgtqRe3P01tSxzcqqSM39oVLNmk0L6na1HzJdY3woMk00e48bwMaYShQkI0b0vkveIYYF9xT6jxegzcn0jgyCgM3oDNWcHQ-78CexwiDLyrY4OjUQMYDlh8KHEGDQfvXJqKU3hiInh_G2uu8n-ESrGUHO-T2WtdswHmbXO5fogs3u1pCGYLa75tKs8ADa0qA4oVH0ldYaieNSDk9aFGmDFn-L7SIlS-dTrG1NkAuHVupqLoMc9xIooNXibVnZsKG1vmdlQtAnFhXlufPQl2ltrgTp5IKNTMeALsGHKwqVBp7jqyl11YG0BzxIvpK6Ae3GoEHI97c_HFODftcBxbtOi1GmLKoEY2_dCDYtNffUveAJpeB-VT2b1upJmaGuyaAMLlq6p67mTEw05ArHfOHx0MzeO3VC8Eb.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "data": "gAAAAABrE0zlqugU4S4h3Q35fwdFKHO7Hns5FYMmH59TsKc86QY5WgsSI_nLBeDBAbs7E2A5MedZSFqc4gSPiYbBa1wOqpUlt5-aiG9gZs53tnTH96JEP0heD8CVkdMoK6-rsfT1vaQmefsmXRxrbVrktR7S0kG2EnnOes9Fh-Z9ABULxWxSdR9_tAciP4fPkuEOi7pQB8968gZPxhcLqjw-1rBslW2vAPucR0KWURJZ2TjaktFjniFglHmOQvXcma54W5jbFO7JtrpC3lpbtXRkF-PAs_kl1Hz9dpgTLyEEMaoraPYBtq8vigLBvBKxgufxM7JAs57WnHXmmwgp7QKhimQNAdUnPftgt8AIs1piP01TG-3eGq7Bmb8luFb6D3tVqMSGWm1wh3VFXF7BVpXF2qVFHnSGUI0iCxclRvrT_Eij4buXuNkX0Ls6rlYIthLQhr6v3uJTQJfR8P917UpC6Jj6yyyld2OMW3-pVvndum3LazHXdi0PWZQ9WgQu5rKIGEkDx3n2ORabCM6hu3zAyaDZBnZC2MfWfb8zJ6EDJh8buf1GDiZ1DlIUxrG0wtef5_5-ZJF0jYvjU8x3T5Px9HJSxkpaqLZovjvXiapNlcDEm3NP1huRClhCrW6SntNFDScFX8S2psJLe4sUqf2cnxKqiCGs2inB3dRUTr4bjzldEXFDo_MyEnb9vt3Wt8hpjDrk1Uj3Tc2nZnH5uQFOvn860MvGXtEUGDhYWe8dl9xFPMmFik6abKKCDqQsnEzFrLzfJVAZTZkn-ZHy_fNTOd7RHdPARRYCvmxvGxPwHfAvaeNLiVhLa1aTyubHqfelc8zRXDDiOBRdSct6n8SwCrmEyeoal6cxa_PlR01bWNrGNmbAavP8HUjAcTSx1CT8jNiSfmWSVPucj1DLGxjk7Pv3iEj7hnEXZiVJuVhLQpYMVOnDuCAC6mHyxxrUN0xsqF7Le5AqsaXriYLdpvYBqEijSjFk6MBGB2WLBUqO7PHfj8QMNFQSPzlOOBLlspHhgmc5HDm0vzWRrA9r-VZsZLo9DSkDOGQtbvviUAnFnieseQvzIzah2ux7ewfjKyUCLce9ICLQKZvv0sclDmg3msr97aAF-EbjVu-2Dumy0on7XWX1xCyHucvvlQmRvMG9KPxDOHpnVlrBozAFtioXpMvzDIBg7RR2JWdoRlWpB6WHkdRpSeJl83mOfh1_MqjiczVL5hjlzQvwKGsChDNKISymV8aOD1GsBaq2bK9GZC9rsMc86maUy_MsjvU-fBXCy882L7n2YVL8V7Kl9TIVEjg0DC5ogDrZUOjzQ1opl8lLr_UBPXv9jHrUEyCc1C3KwiUYnkMakfe7hkimNTYjX6sk_oURwnNHgFT5VoZDKxR01iYZ4AxW-DpTRx1zWhzfBJir8kZs3cYM5FApfvCPY5-FT0rG0db82_eRX0IGgvvTxs0UJs4Og2Y6wcOAruL1DdUtbpKp96nP7-admGLS12PBy82zoGsS2UjnxsJdgaT45ipB6VvvrUhvUFD3hgzAyBGlkX4QbfiuAn93haMRM6hlpvTM3Zn4vtk8B0__-N1ykI5KD6IgCPNi37y1ATa4mGW5soEF5Z-n5Bdx8ELSSThbt84wWU2fc3srzzb5sB0stdOlO0uqN26EJfVVJNlNq-Db4-FybL5T4KSKEArq1qBMswQVnJkxh7px17JJbzd_jlNhpV_15Uo7N8ZuX5RitXCMbQV05GEmcc2WQIZMVPozmxmyG6Sl191AS1sUFpjz5FhBEbOQHQYmQMMiX1Q0bjhPh1sg9KyxxlscEJsxd7DdldGdI-YYiUvIu_B7LsdgR2Bp_ZdAWqmcwpJQFv2bDaooNfvU6Y6QuvimWLXeelQq2-5Cmo0OVju_Ne2oHovt_t8Bi4nTv8br9t-hKDTS0EgEfQo_g6uxpC95SXVWrJGsKzLDXW_1nWBbHrUn0O3bEe88CDK1gKLlYcJGFpVs3F51lmTyKcHhsPI2RvSm4QuDW5ffdD3i9RTG1rCOFWD-vM5FU5ZtewFYfIW5B8NRSXbGF7x58SVQEuAQdVjmo-KE3DAZKIcHMfEecAM8NFet_6mYEYC4KpMhz5KEWZTUQpTHnYTX3zIsD9QZoTSVSJct3Z3iyhlj-tknQh7AhVN9nBYmjZdzbJICTBTjEv--5smfctLMDSqjbSz2QXKaqm9BzLjtoBDD5RbbO-Z-Igc-4jfJDakAd0FZDKzp1LmeKc5EuiWwH_f1AXCYjk-2xtMs95mRg5aRIAW3AQuOgrQOKvfGPXUiwRXZo-popkEkWXYn6XsXTeQ0YVLWH7copdXe6OqJjINU7oLZJ2YuMu0HOUYS8uKwg9VOJrUMkIzXjfsyWhK0gljLT5K0dO4EsfIjbj6z2fw0t4uOUML7ZVIAf_VI0Z7Vdatxnvp2lVzrYot1YXzxCEgEgs6VHEAgw8FjwtP5CcgG9ZgpyCPdw7Q2ngR6Il2FjUJ_ZaO9GZD3Um7_m5fRHAerWbn_8uRkFOZq-J69cwjYM3FpLW68m7IJjUeErzwKSXkbNPsr6oD-eOBwbK2kBO4aOzBiYCRq0xVPPYzCfg9fIhGysZ-XGSG7Bwp7IS9cf6soSSSZZw1q86K1j6GO9WGMk_KGXJX9jpOvkoVeYIIHOhfS6GJv7fhsXruuLx95LSNZvWWhyWNzKmV-d9oiZQosSe39FVXCFRCVCOYaW3kh6y4MHr9q-HNYbTR6RRNPZ3wxPyPaI_Xz5CfS0E4JLRAXeGl1efT3ytZMBnWs7RIuovB5RtPJtut_YKwgA6rDhTOmgjxRz6RcwIYmBxBM6rn1V-4XCQwNfWy7KfUvcjs2u7oVXXpCj2IOcIYa_rOofDfw91hicXOk6ESqmWFlIacxx59acYrTRKrfGtHPDOhEQ5TQj0fIzLWU7Wdeshec4C_J5Ca1ft6uoIIPPBSxwKqDP42HbLWCAqmISbJNHubt38alM6HdvktCks22g6Qa393lr8-2iWGG5HLS2inUXIEZ8zoJmlhAr9J__dQtbawX0ToYeB7z09B5QsF5rtP8HVex1Jpg1ihU97BhrHtKbDSxVFo9SaPWLXH8a9UlzF2cKravDhQdXqkVG_g3Q9EdGFPO3uq9Hoyl5ZQNWkhqM0BT3G1BHfQ7oqk2FZ8D7faFJ3jRKfk7zjzxROOLSpe7-G9g1TX_Rgd1U16WzVNNG7E-LfwEjPylfBfOONJH9JdHMP4UZ7lT9hyfZj6tOzRWQ3lUjGWj1Pffta4Muf34.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
                   "format": "openai-responses-v1",
-                  "id": "rs_0a710e860dc60826016b133730eb6087d28a5c37b35058e3f6",
+                  "id": "rs_0f35230209f1984a016b134ce447d087d282384e11e83b71b8",
                   "index": 1
                 }
               ]
@@ -68,9 +68,9 @@
         ],
         "usage": {
           "prompt_tokens": 2934,
-          "completion_tokens": 167,
-          "total_tokens": 3101,
-          "cost": 0.000122885,
+          "completion_tokens": 162,
+          "total_tokens": 3096,
+          "cost": 0.000120385,
           "is_byok": false,
           "prompt_tokens_details": {
             "cached_tokens": 2846,
@@ -79,12 +79,12 @@
             "video_tokens": 0
           },
           "cost_details": {
-            "upstream_inference_cost": 0.000122885,
+            "upstream_inference_cost": 0.000120385,
             "upstream_inference_prompt_cost": 0.000039385,
-            "upstream_inference_completions_cost": 0.0000835
+            "upstream_inference_completions_cost": 0.000081
           },
           "completion_tokens_details": {
-            "reasoning_tokens": 44,
+            "reasoning_tokens": 50,
             "image_tokens": 0,
             "audio_tokens": 0
           }

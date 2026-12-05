@@ -25,9 +25,9 @@
         "content-type": "application/json"
       },
       "body": {
-        "id": "gen-1796421801-2eIxT4SiaPHVcosVxYdV",
+        "id": "gen-1796427541-JL65cIjaXDEfL8NiIiKY",
         "object": "chat.completion",
-        "created": 1796421801,
+        "created": 1796427541,
         "model": "openai/gpt-6-luna",
         "provider": "OpenAI",
         "system_fingerprint": null,
@@ -40,16 +40,22 @@
             "native_finish_reason": "completed",
             "message": {
               "role": "assistant",
-              "content": "{\"action\":\"keep\",\"text\":\"\",\"reason\":\"The observations specify different storm months: September versus June.\"}",
+              "content": "{\"action\":\"keep\",\"text\":\"\",\"reason\":\"The observations specify different storm months: June versus September.\"}",
               "refusal": null,
-              "reasoning": null,
+              "reasoning": "**Evaluating storm data requirements**\n\nI need to ensure the answer is in JSON format, focusing on storm months, especially comparing June and September. It's crucial to differentiate between these months for accurate data analysis. I want to keep track of all relevant storms and reasons behind the differences. I'll make sure to put in the necessary information and format correctly!",
               "reasoning_details": [
                 {
-                  "type": "reasoning.encrypted",
-                  "data": "gAAAAABrEzipT1-vbQ-wXleAdIEJVf0SHdS_PE1Zdou8SAyCaPKsYHiI3KyLU3xXRujT8LLSzWgx42Sak5Nmsw5kZkcitpApoXoZWtmIifKG6r01S96p7Cjt6ko0zDbyvqviHfwivbeuhDgFYjc9mIrLXMOJoXLxDag1yX1HeE1r2lqmy5lfZ7F_RXBtRofnILXx0v63u2Q_cwf7wCMKbIKE3Pc6qKlWd59Ik-xNyFIXmv-1bfq1AuxZruEkrNoxEPn5Yerf7EBCiDh9MFhwpOKNFCPca9ics9wednHvEtZohPVlvpuaIlm-RiysAlZi2izNk9TOZbpT3vHWELOskD1sHYIwAF0h8C75rcYXW5_onA517xQaEEgOACj9IeQYtlI_SOS3nKoJviK4G7GwbhZarX4bRyUHIyEBifxiAemUSl4WGw-n8kov51LdvO0Ywy786_AP_okE4OQVozesvO4e4H_pPiQq-uNy5sv2-s9oCSS8VghHmwZt0411yQjr804v4CMsfG8bvCZvDyToD3t8zpdvcQrmywPMYbF2-HEY5WRmItPg52KH0vhSKxIsSkGn6Z1QLTBXe1gQNbPKz410g1hkeX8afi8DDCJH4JD8ZNP_H85yYsTLI26hZdAVTxq6x5uEzM80Xwb2-SD1d34LUnJ3WRulOJtfMVusNOGev7VIYGETT3pv_at7KW1l93hmZlAlY8PxWxqLeUXRA6Nz2gE0Kkk8ZuHXIs-c7EHdw2f4liVBv_EMjjz4Q_kVZgYP6mhrVPkZWaLaJV1PDqMxDRbzpM5mWO-RUO12mOb-p0d9hhvNyPwcc44ISz-pePd8hcyQWFfjnbqPQyUrixecB9bROiQ8QvBV6UZt7VwXDLgc2P3t-Czx4DDXohLsUvB083Vfdv4UaZLNpWVYGgGdXmT1aW1hMGRlrQOV4DrJ2YrKVQF-ixRDsxvPXEH70cf89WTM3teCEnOCQZfB-DobgVYltliGc2CiY24LEq7H5-wQ_Buvkg32lb2UikIIRmvTXADNeHFPWdf7git76ffl9yRACi2WJs3IhFewsszxazsvSp0NJGxBPWQSxbCWi6wkTEVc1qeQC-TOs_LZTLSQt0kGbmybnS-WqvW_u9mmkU4AF3Tkl6ZdLSVYo28S7HBIsCNQ4gFDfAgapfrGBgCvHoHU314Z1MXWJuNuyVZWasPQE1OILB7JiQuhBoh4m-ZVoX6lHp5GfYgfcGQbP6jyC885ZyFbOq2J09xF0XWa7XucjlfK3eDI7qzwXRsJDVnnAKHWGKV9Val8iLvuex1bWPukWrJbzyeO88m2EMVageVa9zU4jHp9LenCPNRnZk7fJrJ4C_L7iM8N5dEIY63gelpsmmtZ7RY6q_738TVdwJEQSsdU_7xG_hjJYy91gvBPIkwm2WQTboUHnpMhnseliNVD5r4y3LNUagD-fiBUQTOTxtUVO3iXSRXpiZXRQCV4_RG60t7dUquOszhIy0X8ItPCnXuczmWB2kqU_v1no75RJSQimue2VnEf6xAP6rpVqf94bs-EmmGDXbUzA0d4o8dUN3QaWgcloWD0SXBQD2_cnEPnwn80pD_DM-ALfF9za9C267RdRQHZnWi7Suf5AeqcsZmVFennROUdcwHoNXcn9UnpRerDZqgm8NFmdZUzSGIIb9RdtPRy5m6dXhc_CuS1fE-I5pJIqteC_lRfHGAxwL5U6NozK7OqVMZ9auITgOZy2pDOE-06WAdh8MdEXyXFZ7iFjcciofanCs-wfBEJjmxa1u8PD1RLQughSE2oB_vHG7VGBirPj0ds92c3pmA_eJwrtgkigIotyaWk7yiaQZzLmRSB_RVv8PzToKmpNwepT6Ea__CjJZ5zioUSxSdk-NsPu9UyF1ZiHkyDoMjvEF0FRxmmXNMN4BtfNX5lH8Kvil4arQINMbj3su5b6w6Lr4QFEiXsIw_LAbYxNctLb0CH0I1kmEpwe2Bisgg_OqlWDNLgbNDGPVjkoKIyEXwuGyN-QKxDH6eXoHCeAUbKz227GP5EXe1IyLUXLr9NgEDgtCsSZP2_uws509o3Q95Cug2SW6AqnG2sZ7BJQl-aP51ToQt9J2s2SCZ5LvMfDbnuImG-5pb8wlvbYi3UiZK-wlrQDg42DNwhf5X0tzTm3L_RQRiyoGm39tXdyDYDAaqm_4ePJCBnYB6el42jrVNDlZrDoklO1ydaPknP2kDXBXQGwe7GGIuk2ozs70sEdraUl4p8jD5wVmSXXdco5nvdcl_wn9Xp6KrMppavZcfOGC7gEg5UWtxurgvgqWmSu5oPeztga1yhFJyxe1FsY546e4P_4D3rCOzTBfgI9PslcvNyzMgxi6js98Zjl_Y8eT6FRgjVzOSe3SjOQeR3npzPPUDV5NX1mq1LQ_5YqvrSpBaDffne8bzDGFZhBYafufkOSjGy9dwTEiSgJG66YPuFhrBW48wHGVuy-Qq8B_7xLXqlpD-i6Bh2MqjQVOAuJoo79Djd8ae79EZn5Veu1M9WjNA3snNRVNoElvqJF34W-Cjn-eIHD09IeFCKd73ng5vyvbE3AbH1di8u1tRnAlwSxZPPj4znVCejR5_cEyPlpktSVCrT0tMGtyDrX5d0u8q0AhKB3bO7y1q1DaXZNll6a3tu3CgXnqjoMtPrs3skNeImbPaYZIzDpY8ZWqUWTkwxVlEQM1ppmBckNJwIG_eBnuZ_NBps_eXwBjB6Ohr8E8YXrXElzIQNh__aLU2Sbv-wC4Oo.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "type": "reasoning.summary",
+                  "summary": "**Evaluating storm data requirements**\n\nI need to ensure the answer is in JSON format, focusing on storm months, especially comparing June and September. It's crucial to differentiate between these months for accurate data analysis. I want to keep track of all relevant storms and reasons behind the differences. I'll make sure to put in the necessary information and format correctly!",
                   "format": "openai-responses-v1",
-                  "id": "rs_088fb88b89aafc2e016b1338a9b02487d28811a15ad3134a14",
                   "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE08WtHXDi3fRKwyukJqf1mjqlM1w5H9qggl4rkUi71W0QYHwp_CBE1YwQemzZsw_1BbxVBCQQUUk5m6-SqpJdym9UQ8gpx5XF7RMX79f4OL6n7S6xpqsWHGeprTavrS-TrNqNAKlJ7YAM9ClmD55VW_8nJin7LAYjOELXjapP4yRMn0MVSeyYo_Uc9JAWIj7HBnIIVVj1jdX3bcSaJ0_-UZBLnF4RbJxCtN_Qf2ZMridJ403iR0VPlfqsnT6pH2Kyql334aLhubuUOFfffbOxCoMVIce_OU2cuLmvCVRnkciCy0QP3NwlB1g6Hf4aXtBec0nA7KU4wvvFWLCguhghVaVZBn9_XCw9v2YbIeALiC0iuS5F2GsMbYM4xjyGx7i46SbGAVqgzp32uZl5BRp86CrM_d3tzCiF7yV_iJnI9Bq1rnPqhZL7DZRrluqT5efKpj9BI4RiB9fCcG0LFIfL9Pci6onaYmqxOHaaJIdOzhtq07J8oyRx9uk2VU5LJwztpA8YKeelm1jSNZKlKAPowRLQU5jN7SHMDhB7O8lwLn6ht5X8UJkCZSK6qwbh9bRsw6wv3ELvpu8xkG_Ka9pDE7hs6zx9agi5WIwGZ4CJxEEekBju3geOuvFNud1FR2F68DXDdAW-JCQLVHO0RluI6TuqcNAJtIffkVlxYCC2tbuGO4wFNbPPf3SlV5RilgUAtpWvQ8kf1FKFi4NOXTf5wHa8vIARLfUU8X0vNzqLMOFR4MtUy2-PpqWbuSuBbCZXND12XBrI577EJDM-O54r3WNaoqxl_7PwhYPsnjskJoDBi1Zsk00CpU7nDfK8DNVU6_rCdxsJvVGgwSi1SDz0vPxDPAhaKRVJIvm1qiXRUM4x8k0QvB_PzgtIF2jPMyEVGgs4tTnIkmSItxRKFeSLlUjR9UoQdvnc3EnLtTOtb7wYgahaKdQQvy-AvEE0nN_JnbiDiExiUf6QiVDLtSF6t0dW__kHcmdZu_pTPt7KLROBJTsfcP9N2rhKOXRjV533KUtx3dkf2NKa9nmr_Mpp5ATknweXxEBhHmwatI1ZqCmW3d03fk1ZybWuqGY4aXJQrYi9Pgz0fF-oZT_oy0pk_njp4L30EZvp3zcN7wNryy0hTXmeT2rU0OT8tlrrwSWcAVSg_mScyuL4QhSaGVtV7lgO2xoFKPRI2EqrQk3-QGWnb8iMxhgq_u9embBCZd9xAjKeSs3zJ_0y1yG3mY8a3ez7k-M9MPQVjdpXnvmjVygrDD0FNTO3SeMNqYsL3MOrn75SgmUgU5t9t8BsTjxhSCn9CLeWNcyOcl1fdaoKLqY6Uf7uzGGFBKL_9wM3wVFl1ZJb89ULq_ax0jxM1DcKwNd7xZCysw3I5znuVdMUThH0T8Y3XLlWvRS_hLQ3av89zAX6UdYXT4rE9plTi2K9gsrBuJrGLv6l6YD34m1jGE1VC5YqrK1FdK9UwqI-kg1mnq17k8ts6rB_RONj_mMFZtM-XdHMrsKvNgcE8nsbL8u-b0ke_SbYWjNyIKJUx2N0ZeEalLZNn6cM0TZSWFbHYw7x5fN-LjUClatwdFbkeqlXnQsJvahw46P50OtCqWi9iuDsUhOU8Imzv37Gv4oCb3nrMAVNmOxZG3NsHSNfzz6iYmyQQXhrWM4wBHV6ZOF4KJJj6JpFYyMoZgM4RwrsmMGq2dvb6V_b_OxsQ_qao8N8VmJWvGZ3xP0hEjHW8yzm7xTki6IO0BqbEdlCoH85xRPabmet1IfQOXiTVhQa5ybPvxJ3vsb0f8kbUlZYj0QhRNr-SDko1S11aB65ytl2eDdMNTpIBtvzDFi6KLMf8H0-7zJmfgpDe7S3y8msXEC-vMFFO2Q3Y9WwX1U4R26RnB4Gxu6Uff27AsSpEiBQogyqI9YtPGL-Pl-LnXiokLbqdHxSwXF-0E-7Fxx1ek7BsTxvVObj1Uy34KfG8McxOLazWMzirbeySq3un3dTrb_wt2PU1GBf4Sh1wpq-1XNpeM5SarkEGAIO6AcdJvz1dHVM3HwxRrN163LJOhx-gH3Im26xriG28dSOhbGAKN2nME6J8WjPcHg1F5i_utwe3n8hfghsAmhb8O1ttK5GSykQFAmPQRvYoGWLir7ffoWIFkNhLHQVFp1HRQNbsngdx3p1yK3gML0S2RFzS4F0AXeZZkkENwLqxh75ISufHykif0YJK5LEXoOnz3iG4YA7ycBm6CaiesIorUgoy_KhFWQEELVfWtO3ts_Y2E3qMQlOoNubrUZ-qnIME2iSuCCxJsLQQSRNvshx4Kex26x7WspVpKCYAutCX48T9BFfXSdCPMi-HMGrmFsw5pdqenZdPxuutIhJZw4dKdhJcioGWIf--W0lRNrHd89o0kKrCPzvR6DfFcixDTdNxCXr30K-Tj4ldjiGHa2aQiSnvkFrBN7Soh807Q3yIP1Qps2EctGLghQwx9e24ZFWwrT96F6p1m0QTalxdssGAg00kaJ34GfKjCnmrUKzUb1Cfdnwtp-zEsQAwDwGYOBTNRan_LyAlinGlHxyqaBlBJDGWwpjKd3NT2Khsfiof1FepfqMeUEgo8Gty9Tf-LjeYCHULtIaMNfoNvmQiql32YbUKXVT0xA3wGBcoxBF4SMyQb_LKA99CPNWbqrBrq5X22DE-CUkMvMYg_-5dB4sjZ5iQ0iPzv-fot4KHjc7uYws3t7EkSAid0tPUJeCDqpH88dSCQw6DZ_PRIfhq5yiVlFmm3muOTc4HgytA3oZQjO2SVe1qQxnLzQi-FdRW5C6C_OUHesF9Ultl7FQVLzlLXR6WzoinM2OdLkAsHVECYEdiYzIWOk1uaCmg==.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_0589178db29f0baa016b134f161d6c87d296f4c34c6281d8fe",
+                  "index": 1
                 }
               ]
             }
@@ -57,9 +63,9 @@
         ],
         "usage": {
           "prompt_tokens": 396,
-          "completion_tokens": 45,
-          "total_tokens": 441,
-          "cost": 0.0000621,
+          "completion_tokens": 51,
+          "total_tokens": 447,
+          "cost": 0.0000651,
           "is_byok": false,
           "prompt_tokens_details": {
             "cached_tokens": 0,
@@ -68,12 +74,12 @@
             "video_tokens": 0
           },
           "cost_details": {
-            "upstream_inference_cost": 0.0000621,
+            "upstream_inference_cost": 0.0000651,
             "upstream_inference_prompt_cost": 0.0000396,
-            "upstream_inference_completions_cost": 0.0000225
+            "upstream_inference_completions_cost": 0.0000255
           },
           "completion_tokens_details": {
-            "reasoning_tokens": 15,
+            "reasoning_tokens": 21,
             "image_tokens": 0,
             "audio_tokens": 0
           }

@@ -1,0 +1,90 @@
+{
+  "key": "68e0e3820d786c9a457b12d698e8022353f72812d5da7c78b2cf95b96fb4a6a6",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "Return valid json only.\n\n\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\n  \"description\": \"Focused 1-by-1 verdict for whether a new observation duplicates an existing one.\",\n  \"properties\": {\n    \"action\": {\n      \"default\": \"keep\",\n      \"enum\": [\n        \"merge\",\n        \"keep\"\n      ],\n      \"title\": \"Action\",\n      \"type\": \"string\"\n    },\n    \"text\": {\n      \"default\": \"\",\n      \"title\": \"Text\",\n      \"type\": \"string\"\n    },\n    \"reason\": {\n      \"default\": \"\",\n      \"title\": \"Reason\",\n      \"type\": \"string\"\n    }\n  },\n  \"title\": \"_DedupDecision\",\n  \"type\": \"object\"\n}\n\nYou reconcile long-term memory observations. A NEW observation is about to be stored, and it is highly similar to an EXISTING one:\n\n[NEW] The ferry-winch repair took place at the Reed beds below the weir.\n[EXISTING] The ferry-winch repair took place at the reed beds below the weir.\n\nRespond with ONLY one valid JSON object matching one of these shapes:\n\nFor duplicate facts:\n{\"action\": \"merge\", \"text\": \"...\", \"reason\": \"...\"}\n\nFor distinct facts:\n{\"action\": \"keep\", \"text\": \"\", \"reason\": \"...\"}\n\nDo NOT use key=value lines, markdown fences, or any text outside the JSON object.\n\nIf they assert the SAME fact (wording aside), set \"action\" to \"merge\" and provide \"text\": a single observation that preserves EVERY detail from both. If they differ in ANY important detail — a number/quantity, a named entity or language, a negation, or a condition — set \"action\" to \"keep\" and \"text\" to an empty string.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796427479-JBh7Cpii7Qcexcep3zdE",
+        "object": "chat.completion",
+        "created": 1796427479,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"action\":\"merge\",\"text\":\"The ferry-winch repair took place at the Reed beds below the weir.\",\"reason\":\"Both observations state the same location and event; only capitalization differs.\"}",
+              "refusal": null,
+              "reasoning": "**Considering JSON output**\n\nI need to ensure the output is in JSON format. I'm noting the difference in capitalization for \"Reed\" versus \"reed.\" Is \"Reed beds\" a named entity? It seems like it’s a proper noun that might require consistent capitalization. I want to make sure I handle this variation properly in the output, so things are clear and precise. It's important that the formatting aligns with any standards we might be following.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Considering JSON output**\n\nI need to ensure the output is in JSON format. I'm noting the difference in capitalization for \"Reed\" versus \"reed.\" Is \"Reed beds\" a named entity? It seems like it’s a proper noun that might require consistent capitalization. I want to make sure I handle this variation properly in the output, so things are clear and precise. It's important that the formatting aligns with any standards we might be following.",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE07Ykp0PD5QekBj3vTPzWPM46fE1x05ypiExHlVCkOPoPtnT6FFgGcffYMyQiNuQ8ukOhfhcBA83mJPGQUcrNcFbHF-k8JqQ4tdkZO3cLB0MfsHdb4Am6jCPrpEtXQ5CqE1apv8F3f2SSoccQPECQq2-zAUYMbH1SHEB47ysrPWbt4u3aWBZgt1TIiF-YvjrQ6CnACbbbkTgoq_U9-C5-2Ms_lG6kMDcGwcd8bRP-1IWiiNAXQWV8ht07FhT70LN-Q9R8o3aN7uZ67rsJAz-zLpOA3xW4NtXjYYSmoMZvnnC2CEwhTEEzmcrwIpZhOkhHJUJwFyTe76mSsGM0BuNEKfOFSFdJXgd62OZZTBmA6n-KZVQw5NRW6Ny3sge1Oe-YcMMYEpX5kRsxSp3SEa2y6T_g46mJwzrmcjRCUnV7kzHs1vQBYtkUcrEUU0s_LU3zaiLIqfK551__As9gldVYyyj_BEBOZBhtvQ-y-A4_tvYrgPlLYUcoVGUHVc8FRI2v6C35SR_cky6RAqB9odxTe_yBbUdkkKitQxTDB2cZxt2RIpKXgUuXor4qLrpCLr1xUIcpIFwu7I2O6w8jnTf0eIb9vBvhLYXbRj79AWmFMQWUdpotFoZ87mXnQfaf7bCT-xjOr75LPu_7R_xDVop90QqdC-Fe1cMVfdGJy5NYIdsmg9tebUESRwwtV-93kw2GFtcQMpVaUUQGIXoN4ZUtyhot2dYbB4X9lptJY9b-c_5HF6TNp28gGhMR2zGl9UIyv5gFB65TvEWble7ER74o0GUb82zqhWk9vxFvxZIYi7nVVYjXRElRre_uiTHq9ZIQEz_XnkQ7C82fn2-5xEzhhH4cGBNqrvWT8PnylNnFHB1fD8UeIVAkpWkAdYq0duQ3wAJjJOxikIAv1oHdKsHpkALatEGQPsRM4mKWULpXI8oxiifLlVd9-zHs_YRtc85F1lSiQUfPjU4GRMLc3vGl-JTuSH-sueG9unA6Qhvq1aM3quehJpK0sp_0Vh9HM3rGXJafsJ_obxH0LA8DyoSawQ8M3475DRlPdQkeY_Fv_0ijlRqH1sBhYDZc-DZDTOE9wpbNzDl-4BWl1pvnkkpYs6ThxCUftSAVTWTWTAQSYJqeY3of5z6r1y4v87ZNlhDtf4ChrXjnXQY94NssRNBpXVF4Vsmt-tjVPOxETbwiP90aR1TWpeazmZDwqyQ9v8qZYRUjDmccgft1I_UCrcpp6dPTjL9B_vwURCZubTfYVU3CJvFe7Ws5LBr915rLu50QB_5e-rq6R6sOQIIcvJE2L2GoO3vM2JeKXUe8SGcRMhVU5deGgeteYNFaEM5snDh0Z6jNR2foPFJQePOld98lhHPgzYJgDIPLCb5ZpYwnWz-Y6aDA0XpABFOj4GJh_pXiAZzmOyuqqohPbrtNjEpUg0ndU8p0y6t709j-z8o9PV00nqhNj5_y_9HVOFwsurjKtzUsRLS3kPf6JoHB_xDz-mELH-N1cEeY5olsDFicJmKyyftP7tMigWmsM5rRDuDZSOohWtI45DUMXfC81aevHaSquntkV5rX3VvU4Z_9iYjVVV46ET_FXmDr25Mcg1SbxLr8euIlIepkb_AG10Rfk-vfB05bVojM__KE3fLRPZHNPA-b0O1cp9JztFTaJCahCyu6U0vo8hcmZaz5o0Hv0lnnP4YlP2m7xdkMiXvgmWcQaX6RqO5Hc5PerMdSCXYpFlr8FETEOX7zOsuWTBqezo9jEyuQ5uiIJ7DqTWnkAqtf9UA0wfrfV1MfmIy4VucHDt0wjKU6nvO8XEqcGXGBUzW6xOsxqdhMNDTZf_regUu-BHhzdyt0tYC-1XER4JcZxiJ8Pj6EPDJ-nKIfCUSWtHs7drzjTDMOzDH885cmkzhVsCCt-VDfXM3zUt73BbbXAYI1MlP4z2pN0qxsk_npGjF2yxfviFvkg9D7j_aGElSPz_0EWc8Istji4IpRQICDkxfDxOLN9XqHHD8uB2jWb6d30oce3qDfF6NXFMjU3cEnRkkes5Tb46l4mCtXN7ZE8MhXbc4-FmQOA5lly__GiVS_Ai8qAGn-I443BQukFCKzIBX6umGkpBLW0vGjNyi29Vvc5DPRGXV0c5dGB4gh7ngkllmyAfelzY37YH0ExdRvhk_LO6bGX5OmpJKYjV_5kfimTiINwkYQyUZdk-ogjR-NXTB4GQeSGzwlq8Fcji54zoXEUfqPY8yCLsVjR5qqSn_9ucm6GVC7Lx3BMsGQxk1vz88iBlw2k9m720nW6AxtFlJyuJsSdSoz98Svt7DfjHj5MdTZFoXlMPqrOQjj4u-jiH_Nm7ek05JlAX6UmcaBIaSgqXoXM-Lb8oBMrXQflvusa82KD5yLGQ886osx6E2TG2nsmp1CvXtoYYeuv2XNLfkbkYidoyhXEXcsQL9yG_OBE8YwEm7Vla79snxU5C-4peyacA-tzvtJe8MwCfbCgQa58nvRNWlp41M0nwD3ApeJ3h21SkooCfgealJGngtAbx7yGaOmKO4UgoXevEmXRudGM8ELxv9dlpk13-7lvJNzVkG_VFqj3ohZdB1e3sXwQoVBJiCUEeuD1wQXhES5HP0fTFjHEkq7uSJdDxsbtTcbe8U-IFHCz7_o_xUGHP4KRLh37WELc6IF5cFRRIADvK2E7gEQ6t1vz5D6hG4eFpBoFJZTUaIdpSK7AbsYPF2C8eIdmSC7vWanii1fQyhK4JDGJM6wSreVa66NuaxJZfwzCyNaBwjfUqOG0UhEl_9q8ljvlIHuChWjnSs7Gy64hp83DOOTjRKZM3xgwF5xpT5DV192TcAz9mtxVcetp-oyzsbK6tYxm5W7Hs-awRiNNZcVjclkCgThl_lU1SvBthRUemoEiAItVKhvOixc46pctDBfmZMuoTHUWoAaBAlkMtwRZQGdJJ5H5-HJ35dXa6NbG23yhh-8mVRDdot-9UWRQNFSpyH0KiXPGLMQj6Yv01vjdlCwFUdLXafMZHyGp4qxshz3QrYM7pBep6aWh53BLGsS6v2AP0JzY6MtY9rReHhySP--NgZLrJPwTO_NYEm2cPFtsRBrowOo3CQqQ4vQChCKBVWgWLxNhuP2mNqgbvW9wyiO3hCyV9CKs0IhiHFF__sSlwY6WcMJ1ZUMVMn_XN5PIcxomL0y5BrM62RxaIwCKwwOoKMzRy4-rXdaSRUeg2tJc60Ah7VSGSKFJNAb2UiGw2MLe4Sleqq9S6UgblehJOjhv4CaQBFV2AvBO7A0Df2-gTt9S9t3-qSkBeOdRpt6EQSzyDYjyw7ZCtGcrgScslQXjJ1w4zwhn2piS4HUGgR3iaGvgu3ZT3yWLamXg==.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_008ceb46e9ba7bf3016b134ed78e6487d2a36b36646799b5a5",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 400,
+          "completion_tokens": 104,
+          "total_tokens": 504,
+          "cost": 0.000092,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.000092,
+            "upstream_inference_prompt_cost": 0.00004,
+            "upstream_inference_completions_cost": 0.000052
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 56,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

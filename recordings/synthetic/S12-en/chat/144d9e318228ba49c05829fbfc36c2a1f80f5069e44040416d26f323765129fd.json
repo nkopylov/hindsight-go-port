@@ -30,9 +30,9 @@
         "content-type": "application/json"
       },
       "body": {
-        "id": "gen-1796421002-jQD8dvTUVCZaTilu9P5V",
+        "id": "gen-1796426857-JbmXY5V5SjGSPcd8scmr",
         "object": "chat.completion",
-        "created": 1796421002,
+        "created": 1796426857,
         "model": "openai/gpt-6-luna",
         "provider": "OpenAI",
         "system_fingerprint": null,
@@ -45,16 +45,22 @@
             "native_finish_reason": "completed",
             "message": {
               "role": "assistant",
-              "content": "{\"facts\":[{\"what\":\"Marisol Quennell ran her first half marathon in 1:58:40 and raised 640 pounds for the greyhound shelter.\",\"when\":\"February 15, 2026\",\"where\":\"N/A\",\"who\":\"Marisol Quennell\",\"why\":\"N/A\",\"fact_kind\":\"event\",\"occurred_start\":\"2026-02-15\",\"occurred_end\":\"2026-02-15\",\"fact_type\":\"world\",\"entities\":[\"Marisol Quennell\",\"half marathon\",\"greyhound shelter\"],\"causal_relations\":null,\"from_attachments\":null}]}",
+              "content": "{\"facts\":[{\"what\":\"Marisol Quennell corrió su primera media maratón en 1:58:40 y recaudó 640 libras para el refugio de galgos.\",\"when\":\"15 de febrero de 2026\",\"where\":\"N/A\",\"who\":\"Marisol Quennell\",\"why\":\"N/A\",\"fact_kind\":\"event\",\"occurred_start\":\"2026-02-15\",\"occurred_end\":\"2026-02-15\",\"fact_type\":\"world\",\"entities\":[\"Marisol Quennell\",\"media maratón\",\"refugio de galgos\"],\"causal_relations\":null,\"from_attachments\":null}]}",
               "refusal": null,
-              "reasoning": null,
+              "reasoning": "**Calculating event details**\n\nI need to determine the date two weeks before March 1, 2026, which is January 15, 2026, a Sunday. I want to combine the event achievement details with the fundraising aspect. I’m considering if I should specify USD or pounds for currency wording. It looks like I might need more context about location and the entities involved. The last thing to do is figure out how to structure this in JSON format.",
               "reasoning_details": [
                 {
-                  "type": "reasoning.encrypted",
-                  "data": "gAAAAABrEzWLdc11z6ptf-g56TViAKn8z0fJFWtULUNFjtu3liijXverRV7KlwY1DFQjvqM8ioF2Bo2yWvBUgPcCPM9eNMO5fP2GBpYdAQ8p1WKiHFA04ioAOKwiHynoYM3s-eGZDiiCsK3KrpivnlJzH70fvAbtw_AtZQQZGjXh-KK50klBZZrZ2E6_JjF8n4J-v4wJtZCMa-3YF_oykNv5iMtR6ALSeeTm-8f38LFlAGOLx5bLwvDNSjW-xitFKzrcmVuwAE25rbZNTnsexipd3awS0xzl8Fny26r9YlNHeNrMnC2-wKYQZAg7X1OFqmzgg8QBXhiBGzCijp9n9ge_GkgQ7RWqFGfvAZR4tTHJ3BSeg3xA7g4OFZBj9yl-yHF0BZFR6cph4XJV5mpzth2LJ1HIX6aTb15hXoKLcsATiZ3R_A9IgHIpNQ0uaLlYUwKgHQA6Vc156uQiFIvaRFlEgS9M3NIqAA__JCT0xfbG5Ow6DMFzJVbqUGTTSWiY0JE2tVtpOhHBGzIXicALgs-EhlzF0duUL4hBF2pXXuPNPzTXg7Zeuj0fbMHzVUO8N4SJjpqprzLPkF_9tt1MMfuq4pDYz5_HKR8nEtwZpjf8f8ERA79Siu07RjTxQ1ps01nky37E2tdt7oqTj3znLEOC4wYqUwzJ_nJMDi9MmS3GG89myySgEfhSK7mdNQjXI0DH9j1ajByliZVSTIChA1nNsqaiq2NAhmhoBXpVfEcLJFCTMAsZbgSuyVidJ20duSt6sZcaG3oRODF3xaTNm99bIR5gPKxJVSxyKoovrWnOHwWXUhcdn0D-OZ49mXM9sA2Ggs-RpQWdWYYVpuMIuberBHvkG_Qtw_GjBLljn0ET3e3GRouCrC7CpLbeq1yaCfse7h9MFbzKLyxQPDI4PhICADqOA47t7be8VwlzUyACXvd1v5sSPDA_1bfuMjvCfiFc_0Tlsw4RIEonjAbcZ1mIay1bhpULRc9Ex2i5keUU3aZFe_eKjHZp3adnUXyTTCXC01B9jqiSleitYTTNUL3lta35GZ57fLIn8CIZAmpPwbx24CQAClFVaIBP4r4gtlR6lMT0XpIC3lnDkLZQoWCkfO9v1hsdqcG-WiUXNXtSaqbpNzhCJkSy2luW2fhmjHgtllbmCGVFVNyVGLH-8bDc7_Swf7sHd2QQXsdDjDGoIOLrOVZqe3C0aPPCDhmGgYb6NAw_4tGSWkPuBOga7vCqN3USAnrX9-S8OXyhGFcL9UgqnO2ezfJ0G9nI7RJU9eygXVXMxX7mIZSDUbCEzK1FMT_poneGqBPf264zqfAhDv1PidjiUpxJwoWrrPIUK35A_iAxyhdWkfHMWpMDnjqKaqDkm9lMuTBb6pKOOoENBbz_3FjCe6pE_IDsv-Yd59aF9sVSVUG7_F9aQkqKpJckNrQEH1u9-AputnvOn7FYrxdBh4NeLTeML0sJw3cz_7pr5CmvuuIU0nG8OriLdmriL0CYzR82jAG9ukNm_gL7phN43a3UTdJl1ly-SAgNJn-3pCewhD5JX0v-0h6fwCaCxeDPMN9aO8Ce-maXvT-25qbV9h-x3Fa5F5iXfkNgivErdEs6WG17PjGfLRQ6wmujpLg1sHRcUM1XhUqC7ABjvnSxRp6lyH5O-bQ_TfRvZVOsL5l_cmaLw1wA-IZoznEJxXw4hk8-krg9bp5VoqvaDb9-1ZOxs5WZnMNb57fycGTq7ITwlswuOOcx8WgGep1-RJLUQms5yQKCVN_dQn_gJeqN-w3KE4nhnsuAcUnlJaen_ISsORgQW65dkjKaL8e0QU_aNFM6F7jMIAf7e-urv-gfYsHnTs6Z9HaD-VX4CZqKbr_1XGY35dF3SaFURQBIXWTs0oJSK5bqPNg2YLBdfbTHilOWcGmkSHYfPYsXZrUFIhVCx_WyJJDpcR4inWHym5msFQdnQsIc-5CPK8VOJQf5DTqiW0BWDs9rFxn98Xd-gFZcpDI7mwOzCbs16iPpdQajxTkcaj5WoVXqmQU_a-gmA7Op9S_K049oCLRFyAUfLxG4E_CeB0Q7fLnafs196NdFA11JPyJg5Ua_YJOdzZlVPgENWdpTfn3wqZbpiFZViSWXRdNL2lvki67ZA5ysP_DaIKL542cgH2Tq30RUlLNjHAslRjTVPGMkB3xcLcrJfzK6zHHpZfzOw5NLRxl8qTM8Ai1gTucpumNFVXiOu68kZ0UUbXgwMnkYPYz8dleXzHAlaIuaZ_UBStb5qhsdWw9ltJCm_iAkalWExu7i57FquqdPB6zO8_a3kMvo7RqxsfQR4JTPRUWv1tKXIEiAwB7Xhfsb7mf7_RVMT-zCnWe2aXg3yL3kG7_lPpuv2QAFOclr0erNg3J2NzVZFHKLO1xPVMXS2VoaUoZSEVv1qx0XTPGQqI6ptZalf7TkI69t0gkipvw65MtsLA5D_5InidmQkoie3UDI0zcD8NMBy3U-T9MsNyMJT4hr7E2mYJR90BvJRcgp_RaXTDVBdQYuunJeWZojwMSkPhuAjJmc9KfJlFX7c7DldxOEfyxxaxJ36vLt9NKmu7wbSQ3FW-LeKzL1AStndx2TGaFRx9AytuM4-OIHkBQWsW1fqRI_h58YqfWL7gBiGtuRVAbtn-xzqGW34Zeipz78dBmqR5hFh-F16d07uU4CFaS16WnHr3th8nXbqXvKaE4653_8zg5CZ7VQRJ71qkqavV1wz_XV_Ep7wkgPyZIrl2lUxI5xbCkd_D25D6tXjHuxuRfJfaZkOHK7WHJZyA4lGjgxcpuTlIe4VmcnciNBZpsUeJBUVZ39J5vatO6CZYk6l6rbflXIsHrDs_z_MpS6fIDKYvRQzNI_uNNqDtLD6iC-WyZGNWnkImYpRJN9Q22T4GlM0k0plvcUL2ZvwP2L6qs2Juo4REiZ9XS5AMn_3gOmGHJ2AhKHgBBuM69FNCB4HYXObKKvr53kT0zvqN9PTji0ax2w_pYt46K8B60no4WEF3-kkofvK73JZmBZs3qM5LFjw0kfoOu4el3FXyJvniaYJl-Jy1midnx9arZquuyOnHeHsZuBEMu6EpqhAxo9Ggs2fhmJTXk0ylXuMD9BSizcB8orM04cZxNem7devjIsfbZyrXUkXFte-cmZkSmyjBBJPGvvNxQG_enWXYpTY_r55oo_YQC5GnKD6OaqRxKsywrMLXtFIvC8n0xiV-F3XFTzxZIDUs1veVf-QzavSyUK6_YlV2w3z3tJrhtmB4HA9Zgn4CajpELW0bjyHqdxh3s9dDrT4CAI8iHwj_hkpdq5PyTLrKAcZfvc23MdUNwk-KOOXpnHEjqrgyIwDoFnXb3bUYAZOoYjZs7ulQ==.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "type": "reasoning.summary",
+                  "summary": "**Calculating event details**\n\nI need to determine the date two weeks before March 1, 2026, which is January 15, 2026, a Sunday. I want to combine the event achievement details with the fundraising aspect. I’m considering if I should specify USD or pounds for currency wording. It looks like I might need more context about location and the entities involved. The last thing to do is figure out how to structure this in JSON format.",
                   "format": "openai-responses-v1",
-                  "id": "rs_0be00ca322a23737016b13358b395c87d2b2e7196ee8fcb98b",
                   "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE0xrMlAcNV19wyjrVpWrekNyJ4EDmSw998724rFCRzmYWkJdrjC9y4Nu6CVCbYaMOzq6tUYlpUKigVJ-N219IQel2o2y-vgWTdk4h8mi8OFtCyGEQTc6TStBvpO0ATxpwpLG0j6VMXyFQaQvbt21nuUHpu73n-Oz9300xTMO1ydqdcaTJ4iFV9XT5QuC60mMW_Q-zvniW7csU3yHEIF6_voMIaUCkv_Bbm8lRKMHTwCUXAYfOwvmwHYjC3WprsyPQ_k_WkJ_TnDFSZ7YpbG5LzpuxuDF2pkh_WPLc6ltBdsjKvIikZJBnoP4MVrp6Yv-YiOjp7dmdOK0RtkoGoT77mNZ7lLkfmtzlHOcFSk0T12IpFhE-ExaAFZaxkfn90-fFagUcH6JQoJtKOsYfkkEtqiKeGRuo-hlyMi12p6YXYF_3tFGmlBeaoHzXVtmryWocEKTOMd7b-QBk5NsKsrE7qARHUW8p2CI7m0sXBji-ql6AOOyR9qB52p6UwDrSehoLVUUWlX5s1PQ_OWPcA93iOQxXq1uSvdK3SCqSLOrMDyqclq2tYnxJqEHYAMrn993Gp4eDRh-Q7c-1ra6xiy-x90nOovgdfoUSfUU9XipRr_pRxYyhv9gfF7ohjC6Cgu_aAMiK0ovO-nTor9qbSNnZQ6O_bQip2rzE4B8u_n-LdjdA5eBdGuu1GkhhD2vdgu3Xv6mRjZBc3oow2uEjK8v8MIsOmOvE71MeCvzG-bwrlyTDLeGEXCbiTDjQGlTMi_iOPGlYqOXUreHtk8O4nQuXiqIhWQlocOTb5ZOSOF-xb7pgxv4Li5NKUk1GayDLOROwjIfCGoZuiogo_3rNCGLKeutzrbC4RJN9Ip_ZqanmA3gg27JxXgtE5UJLHNHs-NIQqsDqPiTW5V0g_Axv0CT8W7eNhoO7GDSOoPAR0dzNyld8u5CNprS3M0oCAug6LuJgpffRg8d1-RmstUp0rZ91rZaycPLcjKxfI6el54VGphP4Aved7Jc4NWVU2gH9Er1rPQnEuJJvQNuYBWDkVbKX1nwLG9mcsL767UQ3opV5AAHjZ4G3PXJyYEbZChSz4Jc1ZUtyCHNvwg_WjNzUlgly-cLPEJnknAdtxEcXTB_OlWM3K8q3pENUM1b6leoypCFxkQ3O4bswmIj5zx1K2_dD6BEdmN4RsdeCOp7RUQPIhrulcWfw1tK5cPiuy7jogsld36DLqKaFslKLCzw1xEQFdEJon5AHRavZHv0Le8jIRLrcsmlQsOcDK8RmSLXNEjyYV016h87_Vu7wwKozeAv2glsUQ3g0B8uAMiAgmHuCsMMd8VUT02QC1oekoL-f7tsV3pvKb2XV_0LnkI0AtC39sR8Z2Gf9NG6djjgFphst8nNCVm5xsZiEt0tGNDkRm9dfItxHN_QbattmWjaWN46CeYnXZFTcYCR-5y48uBAdv3ThNqI_O8zWwSNLb85BfJLfxo9iRyrRBM42TaJ_19GLSSbamdN6ENXLlEhaDu4iQy_t1EmEYzxa0raY6wZPYatbLNsGJ3cKFURuFYwNvtm5Fy4TTQ2U3zWyVMBaPQ_dpM-JzH6hth6AVcIOMnhqDp9NikyXvGXEeU0qbxZVW6FAdSeHzbWDCMGbgwRvWxFj_4xuvAAorU52Tl0E0gskzN9qdk5KADQ6RUsjPdEedN4Ij75LWg8DCTBTjnpwDGEIuyOimhHLwCCd5a_mDx9ceLqyIGLJuAcVAfVWEutMnj_K9cBUanVvGqnD7-6frNB9bxVvapK_UQ9GwQCaA3yejtdwE5XkJ1hMi8H4cKBdGbFGDP2J618F1YxyQ2pPs_4rgUHd9MkJHD4X8HSMB_gGvrv6d8YIzW4hWdnYphE8ewuNPybkrhO-hX9v8zuOvMwwmOu3cp_Qvym57NUnUE_FkEIq9NKf_LjeR3wG-ifl8J4CHQM7GD1ZTdnjNWLqdhQ8VhtAvGFfGnL2euBtSNpF-vcfSm_htcEWdr5KRis-_AAjjL0MYGhhKoLGpMmqqpEc2UPVCTjdmSzmzy6IN540cOO9KX1Rtq71DCGeJimlwhQ_piG0BvXCsHD8gYpNlC8ROD34OBuxkT0PsE5nuA_xOzbfBCblpDas0JyLtknhcTuEyC_zTQo6ki4qCPfqJTgNyEVL4XgXmiexnebh_K0O1lDu8BwguxdKR0d2xExcOEM-BSGKpQYbmxa_XuFvTAtp-_mtkU2TMmu2izT4IpMn6Vw-zZKl7OChdXtE7mwXsbTObXIeTdNkUwPOeuzKLmgOkZ7knwZMlv5Es4CxqL_AwASzFX6ysZmGdbD7vPaofl4WJ5Cfvn3QOQIE8z9GuHPKAUjBN-rGZF3MzTJyaXJADSuVyDmO8ODlUTSck-tWN4PxnfwzPGLApolS6X9VPPFhTNc-3P-eojH2Tj55QsGJ9PTCvyAtNyJprqP3C9TVb6MFv_kYWAc6WnLFBk_L7Sy4u4pmNPuBbMRD67K3XwRPO5M8tf2X6u2h2fzpZTczuNbLiZbi7ai1aGPk6qDcZCJXYUoKedAadHa2qDlfxZsNs7J9xejBQOOgxIGzlgdSgpPapRXaVrm-cmzNUFq259PqH6cN37rmGVV_dAaJEU7xz13jvuR8eYrKqNmpj98H_VzEYslj75lXw2U46-4Pcbdmv0Zs34htaKGyAmXP6_qfbw33mNzP9MEGcOToo1Jn4nc-Tnl0GyTuqw-jdHVTcHtKJc3vF9GuFzrSfGJ3tHYNXB-9U1hpNtKxVKcMWWHgutDqIhbXzbG4Q5I8cSnejVO4hqRR6MyWJ_sQr0k_Xvpb2DzkJwfv3oUCGk48tpvm_FtrND8xNgbIFFB8r_t5V3UwVHuzNiuu4F-P2VEO777RZvM9IUh8YNILcyb7lhT3p9JCXMalYXKTZvgs-b5YRWEN9U79SRLt8JK613rcPiqR6pylnHKWC4QlBSk8eRMr_Qr4bo5sPINqexnHxfJambWWIfqtS9yUCntIV5lxD5EeTO09Uq2_C9Ikm1eqbJ9JWFWHfdkkAa3KXeq_V5t36UfepAcURbXICVRTq-6UXxh6QmQgG6pL2g9h45RbBvdh466NSLgsOgbQuXyKdOERS7-FIYKSWpOg1UkIE8Gm1p2hzWAml0YY02KsyVrFFFq0iXskQZSz8E07lUWC7AOoprjEk-SLIAKQ9_0WzKH2vcxhwvHkTDDgCYIUi2FXjMYg0l9FJPDzKWHC8yP1dSO2cjf6YlMlpM=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_0820a60222b1a9aa016b134c69f4c087d2ac98e127ebaf0084",
+                  "index": 1
                 }
               ]
             }
@@ -62,9 +68,9 @@
         ],
         "usage": {
           "prompt_tokens": 2952,
-          "completion_tokens": 194,
-          "total_tokens": 3146,
-          "cost": 0.000138635,
+          "completion_tokens": 198,
+          "total_tokens": 3150,
+          "cost": 0.000140635,
           "is_byok": false,
           "prompt_tokens_details": {
             "cached_tokens": 2846,
@@ -73,12 +79,12 @@
             "video_tokens": 0
           },
           "cost_details": {
-            "upstream_inference_cost": 0.000138635,
+            "upstream_inference_cost": 0.000140635,
             "upstream_inference_prompt_cost": 0.000041635,
-            "upstream_inference_completions_cost": 0.000097
+            "upstream_inference_completions_cost": 0.000099
           },
           "completion_tokens_details": {
-            "reasoning_tokens": 61,
+            "reasoning_tokens": 52,
             "image_tokens": 0,
             "audio_tokens": 0
           }

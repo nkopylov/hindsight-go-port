@@ -30,9 +30,9 @@
         "content-type": "application/json"
       },
       "body": {
-        "id": "gen-1796421188-coWrYbAprnXlpY0Q6GMt",
+        "id": "gen-1796427146-T0DgPh7bQiaFBHsTnuqD",
         "object": "chat.completion",
-        "created": 1796421188,
+        "created": 1796427146,
         "model": "openai/gpt-6-luna",
         "provider": "OpenAI",
         "system_fingerprint": null,
@@ -45,21 +45,21 @@
             "native_finish_reason": "completed",
             "message": {
               "role": "assistant",
-              "content": "{\"facts\":[{\"what\":\"The lantern market opens at dusk on Fridays and closes when the last candle seller leaves.\",\"when\":\"Fridays\",\"where\":\"N/A\",\"who\":\"N/A\",\"why\":\"N/A\",\"fact_kind\":\"conversation\",\"occurred_start\":null,\"occurred_end\":null,\"fact_type\":\"world\",\"entities\":[\"lantern market\",\"candle seller\"],\"causal_relations\":null,\"from_attachments\":null}]}",
+              "content": "{\"facts\":[{\"what\":\"The lantern market opens at dusk on Fridays and closes when the last candle seller leaves.\",\"when\":\"Every Friday\",\"where\":\"N/A\",\"who\":\"N/A\",\"why\":\"N/A\",\"fact_kind\":\"conversation\",\"fact_type\":\"world\",\"entities\":[\"lantern market\",\"candle seller\"],\"causal_relations\":null,\"from_attachments\":null}]}",
               "refusal": null,
-              "reasoning": "**Extracting external facts**\n\nI’m thinking about how to extract notable external facts, specifically related to a market schedule. It seems helpful to have general but specific observations about the conversation around it. Since there's no specific location, I should focus on recurring patterns, maybe considering how we can structure this in JSON format. The event date itself may not be that relevant; instead, I’ll focus on the general schedule and classify the conversation effectively. It all needs to be articulated clearly in English!",
+              "reasoning": "**Extracting market details**\n\nI’m thinking about producing a factual observation regarding the lantern market hours. It could be useful to recall significant facts, especially about a recurring schedule. I want to focus on details like when this market takes place, like \"Fridays at dusk,\" to keep our conversation flowing without any distractions. I'll ensure this information is clear and formatted correctly, possibly in JSON, to highlight key details without any unnecessary entities.",
               "reasoning_details": [
                 {
                   "type": "reasoning.summary",
-                  "summary": "**Extracting external facts**\n\nI’m thinking about how to extract notable external facts, specifically related to a market schedule. It seems helpful to have general but specific observations about the conversation around it. Since there's no specific location, I should focus on recurring patterns, maybe considering how we can structure this in JSON format. The event date itself may not be that relevant; instead, I’ll focus on the general schedule and classify the conversation effectively. It all needs to be articulated clearly in English!",
+                  "summary": "**Extracting market details**\n\nI’m thinking about producing a factual observation regarding the lantern market hours. It could be useful to recall significant facts, especially about a recurring schedule. I want to focus on details like when this market takes place, like \"Fridays at dusk,\" to keep our conversation flowing without any distractions. I'll ensure this information is clear and formatted correctly, possibly in JSON, to highlight key details without any unnecessary entities.",
                   "format": "openai-responses-v1",
                   "index": 0
                 },
                 {
                   "type": "reasoning.encrypted",
-                  "data": "gAAAAABrEzZGcmS5Cygz9SGF4hweHaLdo_Rmc2mdLPJb9CIh2UyhNBto6TmYMyNbFIrFTJb6G12PjBigAKX998cGWVGBiIezZ6ul-CCr159zoP02Iv1LVok4pNUR7CYMJWrvi6UAFg7-qJXKuwcTvXZbxObCHJBRBNUHkcZYNANarUAtWQiqLkxeaNCSFYzTxaEFLzDhteE5wtHBi2H8fbqWlMk7_la9GJ-5YnrlQz901nO8npGhydom8p2o44VEVMuadBObn8A4aQp-vPuUrW0d4newp8ah04j9_YTpIGv71QiTrGDi145nyA8LT0nY90gSFZjd3QbgauehqZYpquGQmDlzn4mredeuiCffOF5Dy3sPmbmUtmfENQFd6mG9kEpyl3qss29Ap4K9G0VNlLeFcabk4EOEN1bwz4fDYOl1wp7MC1kGQWG6Hes7Rry1aTv4FECSouxkH8f4LCrKkG-YbxbCsWRlLBFw2PJV7l8i1yyrS94E69GFqAyFrk-4neRsW3rwAy6-MzNi1KC_J-IGFd6O5DatYsYhBzG2b3gj4QQcsQkdexlKyOBWtELuh5NBkfBcYta27d1Ey_xjI-5vxJRUv-kq83Ooj2kpTNndOaqfajTdqZW0wf3BkdoI3Yd_CMty65qmfwnrCgFsrKau1C2dx-QSaW7LTD3Eu-NPpueY3CpDFZdhS_Xu-DuPUHD5GTcgy_EV4Pnf0A9uu04hjY54rGlgprOYo5yoaDhdsGqWK8yMQx9JbC8TGsA3dJBDS-f8N7kdrgzu243XaeOdfdcqVD9XKqHWT3gI-Yz4JechxVtLbQQqZbkr8graA-dlcUczVavoaslw-wwSkx8CAmj1vvKUctB5c3i-PVencMQ2NVMyUznMYeDiJNKhvyhqKqjRSEkuowXV3DaCW5Hl23vc18pIhos_SSaEPqRp2Tk-PI02TQS4BLhiTJgGhdiS2Zp9SaxOBGtQFhbnLQBiyHroVWgeZ34PQrY-3MdJNpi__A2I_r6RB1sjoyty1gvwb3nKi5VYLYiJQu8i78sUo4NMDuMlf5UHreR7hptMR-roqTE7PwBirT9TlQ8Dd5BdGyF7iNZSujAAVIV3dwVxOU6YsfqCHECA2Ff15xwSTEdxDjVU0s9D-3Xfwmqvf8zNLZSHwW8GtFuOwYW0HaPk5HscnrmKsk5rVmcu4Ti6gtMveVvRnlJOQED_nLAPkDZI11hmvTu_GOVUFxARpIdB0rKoXeSWW7JuOsXL0Mp9jP6tRFYgk177LVeHTSK3jRJug3tXiL_k_Imz2Isk8whQndiq5ClVH2xlj3JJqig9Ed4Z6w_Y2zs0aG6eKXFG9lUkR8DWdphcgle0njNs22gVkvfok1FQ0uYLTe_OBa8xPzmrRIM_I6yVJu0IawGHz3nj-b1ikp92fARW8TfUJp2gYNGTrByX5jp_af7W13VTNeXI_UgRw9kyuGOj0Lg3rjJbSkinT5t8RxyqzZ__fInTUG_Vrw_SK6pvf7Jvw5xeIJis1esWyc-mS6xuOojcuXwSkM1NxZtaZ4B44-eqYmk8bXaZ9bz_bUPr1xqkRnhvE5RP_U_nSRCi8Uo8vPYC6-F3QLKWnyIdYSS_Hfh50wEvvkT2TAVNXF0bibSrjpHIsbL5tJhGSIYr3WaIsx9v3LFDHt8e_2oFScAuFkXHu1mwHWDqw8vaAd_GMum8e41PM1tRFtAn-6Wk9dD9-XGGl0SYxBz4CZ8iQ1R1xAD0cB5BRrz8XfYzcIvUzWLVYNpzrzBjM0g0uiL6EdTahXEYpErK4VEBT9mu_-TIx9bnuJ3djrr6w9lJaDpd6GimiU9gjIoXhsejEdkjNAOOX0LXpk-M3kIzu2LmkqmaRTF53GFoJNpkOTz1I_Hg2Tv2u2ckKhPfj295LyXrmfqeWj4vFvng9cxb0xpN2aCmNlAG6E9t0u_XlYcCfjlmnSKU8OpcMYdqPGS6SCFarAjAzmtj15RBkxSvJRSrh9ZyztKJlSQ7Y6mmhmFUkwJnUAGiTmeNYOyRfuk-pws_D25VJXVDZucdui_ixfiFbzdie4e8uFlezU2cAfNARG2jrZXBfZzuhaPW7KYawwlmdV7y8ZlkrimOtEqFYehZpBwelvRpgFe-VBq4cthiOCeybDeA8kTis5P4IdheEuxU-SCoA5f6hjRkMVKJ6H_dTxMlc-8sZq2AAl-vgLMjWQIsO_AwS63wgNlV8UvtzGbm-47fqsbVDFjSnyjW2aFMeybucxk8_oweoSxpY-XZx0JDX4SjkvG_8ho6i35CwGBD23crO5vVhoxjjqbYW_H0UvQBOV2hi_NmVLJelQOaTgbGA1y8pZbshL8OjoIwEOqgyJW0p5bQZNAc2T0ukRNfaV70giRMtlYlN4JGSYGYgXO__eJIHQH_LhDSFmr9vZ6puIMQUnPLAZxwq0kJC-9QHKzOFacB53Rw1zQVbBxaX_nxDhMKdgUsleqwnY1zeDLJzTYmw1lxsPT9r8fHx8ZU0usxykgTnPqs9lV34vRSzZR4e5NlEBUunu8vg3L0KKE6GVJTMoSvRdsbb8-Nnyx1sE4XxL_5_AMfgL75UmqpBhhRL8_kWi6tY4q1dT9D9IuQjmeaemIgGaIe1DRV5z857_qataaJ8XTCn612-G_UzcT2GZ96fiQVWZ4zeDw7bDjXNxj_NtzbcKIIKkG3gwoNqkJ0Z3fpQ_OBgymI85nuF-kGksgwOr0hy5DOZi_0ZZKUhdR8p8imb4dpEFw7gpi6Wa6cwY7DfJAKDi9NEd8wWOEWYVQ7T4Nb0civa45k5f2E39Y3PSADs7mB6I-enbDosxAJz0iUbIErZWF9AJkwcmyx7Yqaoj56XhiFowE5irlN2fu7Qr39w5kdmEQOI3pXOlCG5hK5B2OBlBFbBvIebLawlpGlASFWe16QUys7dV4FlmvxlheAElmkvLkfvpVk-axXY5hCxFcngxFqgYFSmp2wKmrx1nFDPwIhR5lkzttq_JeHdCnjZSOaduZNNhON60d6PD302Gsc-bqE6ab8dFncQkyd2ui9jCvUZt897qvfZftEynqHgA3M5TxYcsQ4aEFzxmFAG0PQioRu-YT-xwcxjtMdBLQNOW9kqgxvQUm956gDlggdbFElbRpmTjSnyBJpqTaBAeRvJml2-znK7DT67QsTULZJ3qT7iTMzRa1IfsDgP66Jue7P0yaRlqtHz3amH2e2UouPE0BcncgfdHsx9jxgxRto8gQBAGhPs2agKh0Qrqs_jy7f8r0lPCSdT_1VzKa2PisYm58hjhoQySmpapqSSvzDKs53DNpcqhprmBeY4Bq_H63raqvTGrctRGbPw2DXca2ZvO9GgCndXrMr8Lcu91arpKypL7zAbR6eMjaHHjvbYTWVjd9Qc1ifxMox2h3J_tIOrvuXVGEmD-fa0eB4zOpAvCkkj0wS809Ta5lWv3PnDAov2uTYxBo9nLRknfq26YwhBPgWMERH14os-101cWOI7Pox0obWP0BfOWcT0qgnPu6sq_A2z4KCJ1zUg3mpz1_pc0KYA7kDZXR88mwKBOhvYqdqIL_oSaNPbAJZvh3g2LE7-IpusX5HuCsQYZSMFfqIx_33KDBG0nWaLbXaqkkho0GxfeURsE_8kIYUvHfHAUiXRszrPGiU2939FcNhjsGgqJIcekdwzA==.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "data": "gAAAAABrE02LfDPyao57Xjnfc5nxFW251VWAT6kKWSiWu2O8kXZ6LaX718ICYFYjMeYY5bkyDq1eChdQl_UavHHLcR7LOfWCds-ktIem31mDU8HthgQ4gBoikWqTmU917KW90_77FNuYi9X3cXQypmoktiqqTV5uRunmzEHKFMiOU1JCwy_DdBjEZTbvrzK-hE3iqGfyr9bG-yJOKgLHR5BwWSLMxL_ThHfHexXMt2M0RhHqiazTMPWSCjMjtLgad-IaBiW8Q4axXbvQIs5uewkvpeEXg8mhELvZLRTg08QFraXrFlSMQbpE8tccB_52SJX3fG8qQ1j7z0k57vJ_G6NrsBR2wOyqlsRGN9kNfkQ4NWEnF7SxZscgqfnW88CPPVFn3T3EzwTRf0PvMghIheHNLhnhTq4XnDsvT8axrko-FJ8MXzIJkqmrPT-7TfecvpM4nRDwHFdpx6rkZemagI0oPiAKZBGOTZuhDtUt_MfnbXQE3CJ1APkh4mJ_63aLgrLEjjoMnm92TD0aWPLVflEG02Q1XhbJb2J_Tk5fSlJMjjf_FyD70ccPFJNcbEGDLESsG3AIvW5lh7cEuNlUQkJb_J_VFFP85p76FUL86ETvuMXzSBhRRrHI_N3MV-mXZoKzVLJB5tGrEYpqjyWMoDxWunTG7yaZI5A6Aqp3wlF5VGVqvkhrWLzxSHi9sCHmhxszFPKmWsMrott4-PMwtRLHCTM1Mxbk73p0RaccDDeYmGQx2u7J_5B4d7Zyh_H1mZFFftJAm-VszBIwWsq5cNrx0i2hSxT97T8KVpT1JDtByT29ZbYs8X1NicnXbE_0ugYmqlq3rV4wWC_8MSwV5LdggM9AguyZ_abLyTSvHpb5gPdY7s6MkiJW2OtuY-VxuS0jFxNkJdxepsS9aUcpHRcoMggP36W2OTntLTQjb4j734Z3ubP_PZqavQwjd18q2LGSoGYIeHm_fFQCB_udU0rYRcCm4sXOqlED9WN6z4AFzWHXpPCswiTBSOk-OkyU0LXaHId0dwRUfYnBePuaUTD2gmBeOCuLL3KlxPVpr_jbTgerkx6jkOWbquim3zXnpbf5vgWrYXtfQpV662c6MYx_D-mJdUlqspzWfZDmzUqqJAz7ovfRhs8TWquUOEroSumGvF67u2hN5XdWPksyQZx5atelsCl9TXgrYbEdHp_RO6X_RMYvPrPCOMQ1PThZGzndlnclyoC1Vrt4TnABTt_CCo9qNVAmt9p73qnHU_EmvdmKboOyFD17sLmM4BBMyRA37vXGK4si7Aoa5-1l1884vTQsU8NdLhsfHLFM_iuF-CptCSKisjUgtYXEGSjY6neI-4gw-xL9EoU5twl-4LXZSrAIXtj9ftgoK3Dovld0Q2rypULpdQqRfitZFZ2ofipuJpNkbi2HpiebuO7sYTnsfXH_tQv44DOvCzQ5GFPnpzSaI7KMHAlvZXt98AJcISXRs-dhG2g_FmNkIzxfJXf0pzNFB8k1_CCxOltLdOwinC77-cLzEJvKhCp42dsCtbKSqDR4Hxnk_1tK2b4WJpxerlMABr5wSq5mHMsafHEyeVFqppntt4d9N28p0aPzRXMPeiPwhMmGk6KTbEl7ptpjykdfALZXfK59tkhAJsR0oa_IelSRFfNM7MxTzeHuf9mU32Mk-QeisGXD0mPXrX-6NulMEQVld-lHq40zJqz8yIj4rvUgw5d2cMWeL51xLgCPkIhspfBz4yN0HCGNWlUD6BLhFMkcRsZnW90vnENbCfXU5BhvDEwnfvwWE5E2TvxbXYlXI_83OHRK-LDe3Fy3-Jbb_6B02l5vZltD_lqSAy7Vp1jgqkNWKbTlCOwNj1cm0td-YGSBR_Kyk6wAWGI4urIVvjkJX77PMZ0SpNyoEdlh4agjmTivEdgYhTdistuKFl_eZXg0flxzhiNZs_rvprTlSQ5ayRUwOdvpMwjdOWCqpSN9eKcnTQbN-6SICAtSMIxJVQ4VVi6Z5fahPSYhNPqVrouKq-mPfZH3qwIUEpUevlAfmQynHbcdWUPGESZLGJWbYS15CWB8HGjulCsetEVRtknsNO0__jo5-pF0fbcUZ1Z2r782TiYnU1ygGkQGmrGNOwFqqpBUsEiPFQwpiYeGTG2FvzH_oT6X6rp5EaBAj_lksjj8TnBtvhfpMcoX4oa3bLbjlvRW3xUIt_5yDLHoQzxe7WfjG3LZwxGV1gDRQt5HyImOvhZsOhARBHF0X5GfRGAbHpemFE7Mp67vQw3wRNzditTLAJ_JcMzOFRBk5NAiq3agycCgBASoPBskd1Iw6aF_-Ilh2uKR8y4p5DaBcAVWyxWFhFzqu4Ou6vD1BSfkFooFyr8i7-7wjah-k3UO9WxjCRp9lTEp5BDpA-HxXoF9VzvauqxpqoL9740f77YeHlZO3CVvhFc3n69NO6IeHs7RIFM8nEhAnFbxFT0dJCDCCzQuTkNSnFUXi9PspgnCRAth16LCKhYo_h1YQ8Aog5fhzRQtXLU-yZkZjbCIleXRG2Zekix4sIxLOdhvSfd0Ni7wNSm8r0E23lmoJkO8of9Z6M5W27bGzszjMT3wdgzZ9LU_3sMPPzGSy6_-mbXocwoipyvGv6zNQuPUb7ZUHOAHEjaksZlE-qA5SRpk9wDoxhrczRW9jb5DUGjRFMYA9ma1tCaKJMM_E3VEHTQR18oefVH6mGEjcN_oO0_NxL_AcAxrMFsWsLy9HBNu6JwbqH0eYv6iO96wAaCEMVWEKD66ILnpVknj5qpaHMG2OiBuZbhQ6KS4zzkv43hUOarWsh_dQgorTNSbfey-kuVC-Y_RGwyvb9r4EPQ3qIFHbKS_6Q8lfip1lQ38rLxeEDqRWJSzWmy2RodNCAHH25ULqHyBbh_71ZmQ2fu6SdTmHzmC8naEbXnsIQmlccpAWJeEejqKNTBNpwKTndnOniOiy4vmp2EpFpH3rZDv66E09cCnkNjsXqvEjMvOkQQ0S_LdAnefE-ufcUfgmY8U86EPfU-Y-r69iVK5IoP-KPepyWJ7s73g9XVGbH9f0ilAu1bS78OY9m9yWqjPnzHkiogd83tk5LSObbdoVe2RKGgdfRYAvDl9ZCH6QiGiaVn6BU31RwRJyNd52ve16Dj2r-J6ai8w7GJtJnmQp69XFWxSL1tyZNw6gEKVKmLUpOtYM0Avmr_P8w-DJPEZNfbTRX6t9v8G4VyKYhNu8QDeLX9T-iGWy3ER8klO2-Clw8x18WT95VAhUQ4viicVRPkL08sQ6FLoahzBdeag9xa0bPxS3_Losh8DXEtrG141xTicN-57vsp6s4ltZUrS3lO96EzEUH1Sg6N6BfQ3iD65qPtrTIvEKk4fHYS-Ryo2Eli7YAWgRxv-U2AuWSSAOAiM3zb6MjBO39Ljf95IDk-0LlwMp7mKT7JUJCPK-4WN5eSrvirDvMP8dJOfe7idGnAQBCs8LLVVAwvSjAXDcWRqnc-oM5JkEjeI5vX8AC_MQu44DjGFCJ6tFadZnGKw6BMR5o0TsT48UWSDrGD5hmy3P-udh4xsiHyWJb0LDDxZyXhZ4WtDMvfBpjCAn7OeMEVGk_0BY1267v1YxUfnHoHg1h-IpJ0MkFd_Jw6zTehHUTvRAWcB6d6V_uPK7D0HhGnsXL3lfSGpGesDgkdSInCpO5_t89tp3Xtxr51hdmklrlG9a7fNQ9JLnSfP7STz9c5KpWnCFtX562IzwiWl4l4SYzZgcPOGa6BoUwntBbuUWRi9kZNiFzM=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
                   "format": "openai-responses-v1",
-                  "id": "rs_0c7a3d0e3c7f780b016b13364471b087d2854d702f25d4edd6",
+                  "id": "rs_0fc71050506caf42016b134d8a9c7c87d2a43e0c79d091cd6e",
                   "index": 1
                 }
               ]
@@ -68,9 +68,9 @@
         ],
         "usage": {
           "prompt_tokens": 2938,
-          "completion_tokens": 172,
-          "total_tokens": 3110,
-          "cost": 0.000125885,
+          "completion_tokens": 164,
+          "total_tokens": 3102,
+          "cost": 0.000121885,
           "is_byok": false,
           "prompt_tokens_details": {
             "cached_tokens": 2846,
@@ -79,12 +79,12 @@
             "video_tokens": 0
           },
           "cost_details": {
-            "upstream_inference_cost": 0.000125885,
+            "upstream_inference_cost": 0.000121885,
             "upstream_inference_prompt_cost": 0.000039885,
-            "upstream_inference_completions_cost": 0.000086
+            "upstream_inference_completions_cost": 0.000082
           },
           "completion_tokens_details": {
-            "reasoning_tokens": 73,
+            "reasoning_tokens": 77,
             "image_tokens": 0,
             "audio_tokens": 0
           }

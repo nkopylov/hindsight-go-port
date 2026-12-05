@@ -30,9 +30,9 @@
         "content-type": "application/json"
       },
       "body": {
-        "id": "gen-1796421258-qDFksa9TZcOgX9m712BC",
+        "id": "gen-1796426947-w1G6Xnara6neZNjtYJPz",
         "object": "chat.completion",
-        "created": 1796421258,
+        "created": 1796426947,
         "model": "openai/gpt-6-luna",
         "provider": "OpenAI",
         "system_fingerprint": null,
@@ -45,16 +45,22 @@
             "native_finish_reason": "completed",
             "message": {
               "role": "assistant",
-              "content": "{\"facts\":[{\"what\":\"Hollis Merriweather sent an invoice for the cottage tiles for 312 euros.\",\"when\":\"March 4, 2026\",\"where\":\"N/A\",\"who\":\"Hollis Merriweather\",\"why\":\"N/A\",\"fact_kind\":\"event\",\"occurred_start\":\"2026-03-04\",\"occurred_end\":\"2026-03-04\",\"fact_type\":\"world\",\"entities\":[\"Hollis Merriweather\",\"invoice\",\"cottage tiles\"],\"causal_relations\":null,\"from_attachments\":null}]}",
+              "content": "{\"facts\":[{\"what\":\"Hollis Merriweather sent an invoice for the cottage tiles for 312 euros.\",\"when\":\"March 4, 2026\",\"where\":\"N/A\",\"who\":\"Hollis Merriweather\",\"why\":\"N/A\",\"fact_kind\":\"event\",\"occurred_start\":\"2026-03-04\",\"occurred_end\":\"2026-03-04\",\"fact_type\":\"world\",\"entities\":[\"Hollis Merriweather\",\"invoice\",\"cottage tiles\",\"312 euros\"],\"causal_relations\":null,\"from_attachments\":null}]}",
               "refusal": null,
-              "reasoning": null,
+              "reasoning": "**Extracting invoice details**\n\nI need to pull the invoice sent by Hollis, focusing on the amount and item involved. The resolution date is set for March 4, 2026, and I’ll work with the English language and a JSON schema format. I'm wondering if there are any specific entities related to the user, but it doesn't seem like it's about them directly. So, I'll include details like the invoice, cottage tiles, euros, and Hollis for the event.",
               "reasoning_details": [
                 {
-                  "type": "reasoning.encrypted",
-                  "data": "gAAAAABrEzaLDUE0YA0dQnmmMXeaR8W0pF180nUvjnWQLs9G33aLxLas2UqV3umGNJYo9VwZ3NH5-ffM8oMzXwc4yRTIYVo1qil7_J2rwavGJrxysmrB6yzpSueVXukaEztXuwP253wdUl5LvuFSN8VtFh-nO34q7vv_5iqElk5Wctlv9ddkPirh6UCfbw_6_w3AHrEjwRxH3b0zewm2u3hkMzS8q98A3LK8GERkYmbIDiGohDruGusWWxDdwc5xWL9obGjjpcWuwPn8dkqxoWFz5uQ-zCpc84WiFANi6hp82oOX0hN-tW9Bi79E_hfjcx1N5Of1rOb388wplA2cIyNRwqfAnEPCqy5sRDjFr7cyXwJIv20FVvrveVA8ZC5TdIdXPGAXodHKKOdYzjl-bxngi_zO6TOgMH5oTrNtoAzM4g5VzTTdT_1ovQ8TxMEi8RMTDnL8v9Qdf1T2vDeGrnLGMvoBe0ipsgkhJmBotngmjW0UhaMlD2QBuN4LJzHCJ7cB-o33eAnh3eNoXvrixBihfsFtNrYjl38zBWlW5m9lETmkMBijk2HEScF_YVUBYCSeUqqQowtit6YlKylPwLp0I44eEDrOhPGIKJE-CLBgI6Zh6TZAfkvkfP0vTKnHOCRjW-A9CD2So1jAyxynAzI6Gqq9ifbkMvyhYOC1LHpxN-fS7xUU0YGOtk0j-RehgiMYCqe5NYtDvwowVucPPUkSr1uoq0fu1sX72JaPuCsfQT7j-9UryIOcci79T1wJ6upp1w4srcy7bznrG2grJVAYnbf5u3epV-4jxHg4aOB0VEQc-iFw3kfOSykoipSzGRLxd_0dQ81fyCgxu30unGSN_14lznREuPu74QNoy4qJZQetX7yXv3ob1E4zUXJZ0sf8iAC_x1Yw5zl_d3FI4Ql_10XaUMA0o_2ZFAgNwDH9RZP63HRSkSrTwuC0TPR_ZmgWGMfOFOD6Bs9qPSHG0i74-bXaXh2sexwuCc8OroZBTccYj2Y7ecWKtMYrDn1emkxwfuKCEdVM8NFIh-eVh9N_CoBdZQbKwaVLqlfyCIySbldN10Wr2OcJbKiBvEZ1ck12-sCOi2jd2VU5NXr_oauJtPiL95h4Z0WsdMOZygDwuB3aFw2bKbR1rmMMNoDaacZ7t9FiqKB9uApCx-LWlkU3D_fr1GCXvhvl5YtHohZVZ3mB2eg37UW8oL8PgJNXl5orTBKqbrs2_GNRSdJeRbhQmupxmznKJ3pOoPkkgKp31RNL5sNbC_-mBCPCW7akfQBgQEUhStSaW_qW6yLVDj7niSIZacpZzkL9pr4CeFj18fplVYc7nd-KctRpha02ubZ8qQZL8-oqHCZj1GL7e-4tKT-iV_ogvr9kMZ_tr_ZCKowJHVPngLvbAc3Y5mQeigYhpS6j4s4hwFB-YL7hsCXXCFPElnvvBMuDvsmTyNlgjGvUYUoealgBI3_6xUOkPPeqBxgzuu6TsDxlnVI2zQ_YG-RM-HKpryjQPWJAZ-TzmM4e6F2SbyJUS37bgzE0gWIWu4VDtvw7VDNGHBnd0osenoqyedEvtH5IdEQtHpyb70g1P65iPUeOyFsS9eCoJAFTyhQJo8bSiVYvHbBIbrh4UxdsfoqFXbd0-e-Y7DBCE4zFuEAcpX32bjEefVgimy3E4xFsOkPiwssyPt9rvkiXJsZQNi7c7RacU9XOS5Td_X0_WKs_Io9-sQ6Sr880z32IQJrFFnz46S0epiAf4yqehQLxGu0U9WakfIdRjOgdw-qK1v3sbtQR4gBoWl88_m-soikCc0mW39pzn0RNC5rmHwFbUiH1yLl33l_HXIAfAcam9R1We8G1_YRdXSUn2XPE32wgCGd6ouyIxkTVMRVktghLpjoIJIcY9qL6UG2JKsy-btEuosQgIB0HEhKoDAQF-oLIBqao21bHdxF1Qm8_FA_-DFgepbP3eVB5zyGMOJ7RDEjx5vSuACxdjjqHJ6TnSl2UKH2fcqyQT6hJRkzrlgAcfVVTX2h07zbKZbQnkt1H9g6AQSewNvg7b5GR18OXLK8Mctj0ftUJokpCKvcbZpw02vknJMlh0hB0EEpuOiZRfY6Qo3j3mSFHHgbdHKuEZgWQm-wR62tVMcsDx8L85SWHgZFlhcGLZEqq26FtNvATCmPeDSDX_raCJhFX2z0Mu32wd7dpCfHBdM1aAFZDveBdtnycOXUFSsRkte9gOBIyxGNeSeY-Sj1Bnx4EhR-yE9f9ogiz40OWG_NddNTQ14h-RRoKJIpQgpeuueEaqcTLFm0aKM5_MlARGxbV77dkuZKU5cinJarghgdwBXdCuA-0W96ySQoC5i5MpqH6IR4JynnhSaMB59qe7lPd_Fhso19GmcgJzZ6ZcRllwBl6gyoT6qEESUXTzpo0xSQbMFRhIxzN2Sqa6Jkvs43crTmiJ6iWQjnsgCvlYCFO7o8jgtp40XoLi4_IDb2p1O5kka9_QImpPkUa4o8XGHWYQSem0g_HcONHZ0NiXEzlMb5LC0Krqbn8cTfxsCRPDtnGSz5PAQNuxg8RrREGNu5e3Wg1gyXX157l2gSrHf1N95KRMMa2_FvYf9SDmMEUsPi_yfHarVLBDxF-VThvKGIMvvfLhnaom9CdpjEx9mzrAOB9tRk2hbBRbu2-SLP_AC7fHEuokJxS96_tobe_9VzMULZS1VCNyLJJv2vwxRaeSkzSvnKfgbK_69d5cADiabm788ZoGCmJF9fNQFfqQKquy7EoZAWKyTbYbkjyx9AwyIYA3J4QI5x6f3TJbA3mNA54GYrapo32nQl11nIQrTOj5FY3ujiyaid4W_WG-E3O-nZDuN2kVMhOXVbyEuMgUsBjYU2SauPaQmMxTFvDSbsMGzqsOVkAyX30KFGhljLGj04c7iAgntHGoIClA4ppp5P35SKNg5wWYOCqufEoxCwWhDars_jOGhrrMyqMWcPBNnvEOzML6i9fYZhEXgUIk3U-yw2ZufBqnZH8sBmoFclUI4m2T9yzbTF0OQLZipGvCtvz6ge2SW2y6hkn4NJuUelmFOV0FgLOzdL27cTFvpC_GbnHBeVzQ64bo2wJ3CHIgbl4Wjfus1UiiICd5MdiAZkESiRqmUGfCeKkm0vgdriZAP9ETsAY_xBuyI2CHgFS9i5_dVrS-iqCb6knDZUI4RV7NNR392672GfULwI9pVnmziYS0eXIB6fBR4qk8WnF5hsP6CFpv5BFgcqp3RLJl8FIBgFJbrcy_xxo30_zarYmXbehu_v2Qhc5LI599lShEzDtPTB4gZdlzxTJHh7grdnUbuAYPyWx6RlIHavvZ2PD97Ncd3p_gRTNJAYtOW-dD7ZfSs8WumYawC6CYLVRCVTjNoTvS3xyNCwH9xwQaATwkb6LB3UHghVNvR-5UaE8XdKgoa5An4Z_spiLcxti2oonzGHvAilVSvVLLXUZjXEofV7c7mYecAoZP2sA0S6wW1BMKDatQ7OiOA==.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "type": "reasoning.summary",
+                  "summary": "**Extracting invoice details**\n\nI need to pull the invoice sent by Hollis, focusing on the amount and item involved. The resolution date is set for March 4, 2026, and I’ll work with the English language and a JSON schema format. I'm wondering if there are any specific entities related to the user, but it doesn't seem like it's about them directly. So, I'll include details like the invoice, cottage tiles, euros, and Hollis for the event.",
                   "format": "openai-responses-v1",
-                  "id": "rs_0b021c3ed62f5d6f016b13368ac3fc87d2bc675d741cab32eb",
                   "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE0zERtjRw7QcP2Kaui62FTNe56awTVCcjrC2mFqJSjvQxLZzkXONQNkHir6ZCRB6LiGSvw4BBEIyA84gYmZlSZJnGrzzrFVrkpHmt9o0fE6GqppbJeY1Zsie2Ih2UFKVCQPocdl2nLR9TuEeX0rfhDHtsobEEdS114jJbNIBLxwHiZEOyVEqQsGn3HO7ArC7nKSMiJZHKOvyXRpEeoJzkwwFt-6Z8J7vkyjPfRN15F5ri4oJs5CQOsFSnyskoYZor95qTfOusb7HbmwxLU6dpFTESSpQcKciBx7QZgwjB0XbR293z3rnDWqKsauJZbA66hVoa5jItZk1hk9SNa8F-RkEr2ue8FqCQ6aguS7N4fhM7TAoHhTZPobrDdfDTbrQdAdW760RRRRxpYOsBZNxHeiriNpch16Zd4a2BtvXpDfUKU_vi2wH2-MnFB0nKgzAM0goznd6TZo0125V-cHWbdAios0c9pnjt15eZmxhGbrXEM33U14M387u7P5nK8FFt_Fq76a7imaGWAweJCab9J57RGkTHZow_xGLT71it4ZeRJixP9C6uyg15my0IZGhi_2oJ-DS9MFFBbGsXN1MgfPUf2Lupp845qExlspbS5sUb8splR-0dYwWHd2n5_2tPMnBiuLXqyg9xFz5OlT1Gwguea2ZrgdyKIPRHSSu_8X1PMOnzFWhlP_W7fBLS1rzoNKsYfzFbgAppmdopLdHYjyqmuw-4uvB1l7X7_ikqOlZSMJEa9gSKwFkABMr8AKucpE_XRO_vrzBTaZgwLh6VPLNgyjvvpPbgEi4ItPs_-urMKx4-WuJVVzur2erZHMnZmxdvm36bgezO8fU3XUS3fR51I-mdtwxrC8RfaMDPgkQn0e1PKDh3Hnz_2ZeNWDCMRzqsolYvwZsJeiG32_Q--S2IhvEcXIy1T9BnWZbvQMq80Vl1PF057gQazZe0zHir8WXQ3oj65SIJXVc7SPLa0jiFSHG6XZZRMvQW7HC1E50r0HzqA3GhgorfYRKUvFzpL2SaalP8JpCokK4EAi9xe29IBCmynKWNCPLCWpLbLCi5QCcz4RqYray_J06_EAyjbJW6gmWRzKmJjlUc7rRKLFquafVVebaypBLklPQZvRQyNRuKfhURPgnDJs6px3555MDGzaSNZlz254qG6Lq81WkfhaWd4DkjB3JnUV98smYrn26qOupidHI7UgQk0TE8hf39TKYP-7A1wTN5WhHseuV2CzgCCFZYsJ0VwiIq223u7K17xFvWcmBOmdv2W_yg_Cc-vZtwJ-69AiOhZ9gqGHe9Tag2KZN_ynMqaSbMpASLNNfHiBaF1QX3HcFP5zDr85eKIHngbxaC4EYO6glzqCRqFmj-opsKjaW04YgbL0T8NjA7jgxPyjvkpLAfW0bGGvuOee15ufzOeQKYCNq0FulpVRmJuiKrBz8BYbmub7Vmy9urFLMLtcNv1Xfu2X9WLjkbIKy1n3DvgxvunfnwL6sVVeTWx4YHxf6mzfMxal6qmuTvrH6Y117_-3_DRQFofabg_Y13IEzQAW4cwlqSiUNLW7hXzn70artAVu4GemAEi6x13SKR-HeBbvfrqxoCW5sEhjZEEytEGV76SuoIWw4y94JbgOv5u4VxcL0GxYrNM0QFBRQeIzeplK501RGik4wMeQQnh6nevbb4VLlIfIQVvtq9RIdqtfiNxYNfQxWHaBDsBPwCJ3uN9sUS6Jx2H7n9oSqthJIHao9IjQCM8-9-lxbvgKcODHisMS6uI3M6MQ3M6y4B9pXvm7ziSdIg5K5rNsbi3u93-Z1itYozo8oJO_Rs_4JI8BBxEJaZPCJQYBcZb_QISueUse16qKanU-wV7misRpTXfntoMYbsNVPNfFwU5bCmQRxiRtVCXictZNWEsel-QSCcpzgnhQVDmjt_xTn77uCtVKZr9LQ0K2zwVZHKWGR6s4iR154jw6Y77vWb1UstOaVH8FW_y8vc3g-y1Gf_0GismUWDta56Ot_qhwVTCH3nfst4gofaMq9fj8ZM3b7s0nQY7hBdajqXLdpMBxKKYnW2Fko5Ps9usnk0yX1_dBfY3wCRsnpWCu_ale1TIO7nuNAEwaN56jfD9gQlEoRFKwL4xABSkSmxapp59d0ysQAwzuwU5VC8GM2MNVyV3kt7XXn-XwXWAtUOaWLoWaM_8VLEYnTJMGDoIuMeE-dduhUCCazdpeLRN58jIK6sycZdXBRbRJ6kRAIFpAOY_XTd3-gREjA8-nw2nJpTraVzjHIEu0PE-UAZNZwGEFZJm66EOqcmVKh05pQ4ggjpVFLHezZ50TI397uq_GtleQ2xO_tykC0d5P5RHluVd7Hp3qPC13tNeoOKAIWg9gMLHE15RzJEJ2i_6A8K0qP-LzTEGylN7uBdUr-WxQ_sox7nn_-IB2YSLTDFe1UqfGATygSSsSvSImbU3Vs0VHJxaGXrXd-kXuVvVp0t1CReShtDwWVmK09kKOFNxn3NjLwiFbDrV_sFTeVHjiB-t83yfERez8HAZl9mf6jTUmbQMpmLKudiFSkQDozdrOf0bKF5HDsPc4YPZfW02NNVuffZ3AskWCnin0BqHZmUZ5nYR09n9VXWKUrpiQ9qZilT3Nf9j9JH3UuulsyqBhGanhDxlURmcf4axCGvO03jdxmhuddzRBlBNx8PiH9eYmjmy2YuiEQHOR0l3B6GuM8cPvNXlypAaHm-uT5V97jEOwmPSdC-LFqlAhOXBKjBCBBAu9aO7ZwicSHiZInUq-JsJeVnGxdxtRiOqLXFyFtLJZL6Z1rTc_Eue2gfwfZFS0ZAogy71D_bzChUgeX-d-x6SEml6kmOldd-z0wX6vLG8eekbg11fVK3lgqSUUk1lzK2uUEdWMSsTAjX3D4vxlmSWJQ81GMZwnHTUKFH6nLgjHmt8K2pjVmj_Dk2v0p0D-5VdjM43p_xlqnrppncuw9TNQ2J5nkbphRqXIPVkn6qACkjddXy6Nu_v312Q4m-cp9ovdusr34FiclVwEYPYuxhgMwwbEcTLdSMS8jU0hrgSDYSZCzMlCWErVfbvZH-cXSQOGjEVbypE2tpwwYDExOHTFlOpZRHp0rH1ozpW91S0ewBIjceYuGQP9JZzniztf9T-qIHMFFK9TyS9pzYIgzECHqaM0zk-7phHPkhl7kzCpdv7K9YQkSL3ZGdHbgO86_djC4QfOSrbjywojh7Z-zKzAb9zAkrjk7JRAncbyBwtFY3ImJUn0AIP8dfSI3oPQor2Q2vtlKrdXs2OpIr2thB7G2ZLmmKfXRi8n1ajMEH98K9nGpNkESANHCnPXHvhnqQzOZGAbvyMQIEQ2hQkBnY7xcsQXxT80Flyyps8sR3R_rRoBgo0Ct41aT6zwOcP6KBryD.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_0e2db29ffe3164b5016b134cc393e887d2993d2201a4b07aeb",
+                  "index": 1
                 }
               ]
             }
@@ -62,9 +68,9 @@
         ],
         "usage": {
           "prompt_tokens": 2939,
-          "completion_tokens": 194,
-          "total_tokens": 3133,
-          "cost": 0.00013701,
+          "completion_tokens": 191,
+          "total_tokens": 3130,
+          "cost": 0.00013551,
           "is_byok": false,
           "prompt_tokens_details": {
             "cached_tokens": 2846,
@@ -73,12 +79,12 @@
             "video_tokens": 0
           },
           "cost_details": {
-            "upstream_inference_cost": 0.00013701,
+            "upstream_inference_cost": 0.00013551,
             "upstream_inference_prompt_cost": 0.00004001,
-            "upstream_inference_completions_cost": 0.000097
+            "upstream_inference_completions_cost": 0.0000955
           },
           "completion_tokens_details": {
-            "reasoning_tokens": 70,
+            "reasoning_tokens": 64,
             "image_tokens": 0,
             "audio_tokens": 0
           }

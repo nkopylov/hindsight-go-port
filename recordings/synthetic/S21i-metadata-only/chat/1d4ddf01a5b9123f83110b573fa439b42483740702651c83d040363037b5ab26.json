@@ -30,9 +30,9 @@
         "content-type": "application/json"
       },
       "body": {
-        "id": "gen-1796421288-kQrySoO5AWHuglzuMXOS",
+        "id": "gen-1796427168-lqd3XW0ukc2oI2bYdKQ9",
         "object": "chat.completion",
-        "created": 1796421288,
+        "created": 1796427168,
         "model": "openai/gpt-6-luna",
         "provider": "OpenAI",
         "system_fingerprint": null,
@@ -45,21 +45,21 @@
             "native_finish_reason": "completed",
             "message": {
               "role": "assistant",
-              "content": "{\"facts\":[{\"what\":\"El cabrestante del ferry fue engrasado, se reemplazó su cable y el barquero Anselm Delacorte firmó el registro.\",\"when\":\"28 de febrero de 2026\",\"where\":\"N/A\",\"who\":\"Anselm Delacorte (barquero)\",\"why\":\"N/A\",\"fact_kind\":\"event\",\"occurred_start\":\"2026-02-28T16:00:00+01:00\",\"occurred_end\":\"2026-02-28T16:00:00+01:00\",\"fact_type\":\"world\",\"entities\":[\"Anselm Delacorte\",\"ferry\",\"cabrestante\",\"cable\",\"registro\"],\"causal_relations\":null,\"from_attachments\":null}]}",
+              "content": "{\"facts\":[{\"what\":\"The ferry winch was greased and its cable replaced; ferryman Anselm Delacorte signed the log.\",\"when\":\"Saturday, February 28, 2026\",\"where\":\"N/A\",\"who\":\"Anselm Delacorte (ferryman)\",\"why\":\"N/A\",\"fact_kind\":\"event\",\"occurred_start\":\"2026-02-28T16:00:00+01:00\",\"occurred_end\":\"2026-02-28T16:00:00+01:00\",\"fact_type\":\"world\",\"entities\":[\"ferry winch\",\"cable\",\"Anselm Delacorte\",\"log\"],\"causal_relations\":null,\"from_attachments\":null}]}",
               "refusal": null,
-              "reasoning": "**Organizing event maintenance logs**\n\nI need to output the event maintenance and signed logs, maybe consolidating them into one concise entry. Significant facts would include that the ferry winch was greased and the cable replaced, along with the ferryman's signature. I'll need to include the date and details about Anselm Delacorte in relation to the ferry. Overall, I want to ensure I meet the required JSON keys while keeping it all clear and straightforward.",
+              "reasoning": "**Consolidating maintenance logs**\n\nI need to output a consolidated maintenance log for the ferry. There are some significant facts to include: the ferry winch has been greased and the cable replaced, with Anselm signing the log. I should consider combining these into one event entry. The date of the event is necessary, and I need to ensure that the entities are correctly recorded: ferry winch, cable, Anselm Delacorte, and the log itself. It must also follow a valid JSON schema.",
               "reasoning_details": [
                 {
                   "type": "reasoning.summary",
-                  "summary": "**Organizing event maintenance logs**\n\nI need to output the event maintenance and signed logs, maybe consolidating them into one concise entry. Significant facts would include that the ferry winch was greased and the cable replaced, along with the ferryman's signature. I'll need to include the date and details about Anselm Delacorte in relation to the ferry. Overall, I want to ensure I meet the required JSON keys while keeping it all clear and straightforward.",
+                  "summary": "**Consolidating maintenance logs**\n\nI need to output a consolidated maintenance log for the ferry. There are some significant facts to include: the ferry winch has been greased and the cable replaced, with Anselm signing the log. I should consider combining these into one event entry. The date of the event is necessary, and I need to ensure that the entities are correctly recorded: ferry winch, cable, Anselm Delacorte, and the log itself. It must also follow a valid JSON schema.",
                   "format": "openai-responses-v1",
                   "index": 0
                 },
                 {
                   "type": "reasoning.encrypted",
-                  "data": "gAAAAABrEzaqAGXi8owQzrTUaRkxl8BlwkMAUu4lTvW3OjDtf13MSbJtMXaWODWBuJ1DU9TOm-D8C507M2OJbTmq1u-nK3cAeRdBOfBIIep-d2HhrbTkQ_zE8T9x3cozOzMCtQiTRQ3gmyQH4gLVBYwtDCbpxb4R2GJGzSCITsNAUppiwsqk80EpZlV4qEDHCCoa1ENuwPbXDry34xgO2HYDxg-lx5cFvagrnDVCGLVYAOdr2xE2vokVgqsYAmBxW94UgjOdscIdCN8vDkzC0ouR1L0xsIQqfOSvuhd-LT6nyUzBst15pFt1OeAgsmtAWa30UVYOsu4X2Sc8kJWWQff6-_FaAg6n3gA6zR3k7qemE0mm-_62V_se-2g1dJGmrPO7A9K3s9-LUFHkKTl-R2pj3SbyqaIUyok3etJijwCAAwG882NO0QLcacStCJ-JFdK5-VkqJqd78DHqSnfnlSVUpLd6PElWBi2NSR0jh3GzJ2OmW1V6LiJyW97Z08BUQ5vJyBtj9XAr49hYR1uulNQF-1F6yprAbmk1E2kedZGvH9P3Q7Pi-M1Wb27VBt60cwfzJvm2jaH7LDH43-7V8DRgmHPDbsKhEG7lakBn_GRUwptKPSwcn-PtoYbl3SmYs3NpcQ_QY4JfEKyMl6ue_lCBq0jExNr9rilAjBzX8s_nMK8QHsEmahrDTLP11RjWr_H4lGJVxPtSGweourxsCX7VpUsUGD7NufDIupjruKlQZpfY1dxhn8xHNySzrFOWSZ8z8P_KXoZatYe7qYla_5QUDcz-MZCq-TDsKYxR-Gocgp7up74T7qdGStOBEMFsDQ3gLrWpq_A6zqhbBddIQw5TD61bgFv9ruyuxXwSUTkIxbu-A-cf7HcwrRTTufd3vpivwkGLg0yMYm2ho2tXpBJv9kMGxLnmkbF2wwiEYh558kXb8JBs3EL_RpdgzOC-c6DE4xWVxxlMTMnWCEyUBD46p2LPmyE7AAAKUXHDAQIgXlxOSf_LFEAdjl8h_zNHVsA8PxY4pokMXpoKWgohv76oG4GkxKAY5-6Sxd2ELv-p__rbegLh43BH1rKpwIL-zI4zWYUZo9zpXN_xYr5WCXq507lcg-UtXwEpD0umHE0kci9U40MER8jC8NoAcb1ppW9ZAyab354J75Qg7XE8SnBh_ARTY9ZPNAcJsIiq5z4LcoD1zTNsgO0hri0ycfveZtMAsJBB4oXpWg8k_iKGdaNtYI7678M1nyq6CM5Tc7UjRW2Z8Mbr9NvYbp36rqtorLPGnFEJlYT5HZCTp6pJkW_EkMHnxMLwvGEmH57o6RA4ISymaQ6YDLNHAA_nkYWxDlbrZab2neSGVv35VaK7WeWno106JDkEFH_YyVAS_JJ95LvDxzTBTELN3HvKdoQyCPw7YbxLbCVEAqQqdkeGBkOVPSkk_xfR6dkLiPcKZe7EDUyb0tScttlXR491OQxysTdk35kwE7vRhTdoi21tTjJgvrA0MarvudLUD0ZuCIkAxmn5o3ybuU3QayIYPdyVdYCBXFAC95qGhavyfboAKhuo6Yi6jQjPJu-DNSCFxI5Q289P59S1SOmEjnWYIvnE3DMBLV9-G9ntdPWOyM_FNpmDSZslfSjdBJIsvyPVg0uZasuSskILbfpIrjQb6lbfcjw0kkRKlxOt6-7fbBZkdyFLFhghtPeC-GnMKCq4jAtDDMuglti2YcJ55aavbnDOpmyLvyl8QEBxPcK7LIP4h275XLWu19AV-PNeZn4ROPvFS3XL8smc4YxQVYM38DOWOyekqLg8bemsimGjWuL_PRQ_DmM5gjwD7cGXNwtvH6m2O_BZLpvHFNrbhkRlX-b6b5w8NlCcWYwrTcq-6masS4siB_YCHFui1diMcUL3ofLpZUDdedV6I-_pxZViVgm6YcxftCfBOP9SsZCrgqRWebCqhxdBTtD0VpULrVZnQrkWar_rQXpUWV9iObBNICBqgRlHqeF2Cok6OlEPh2B5mLvZEEJ27NjxDHOENv3vdMCE0vdLwyo_LUIc6CxZvYekU02l_wuxQV0Zatp1TFLIxHZXEzNzAYn_yfM8ty6Au8daj_duuZZcb94piQHMP2B2P_ymqhKqiujGL0etVqGXQy82KNoG4a_-uGMTdEghq1rw1TtmvWutkbsmWgLJdYa1dsgid36tCS4M4wjOJPrD8Hq5yIsZnAQ8NK4Z_1-I7AJjvl8ipgXljtzz8LJ4sJzVz9Qk29zGqD_YCkrzt9Dn_ts8yqyYsXh21dNTZPdV-EFVCcWZje0x4xl8dbHUQ2t9CHtlZyo5z6CF3TrsTWz5ImkLEU5MFGhroEsSJtKB1Ra6-szMehPCN_xYW2dBNXQB9zPtnRU6Rn-y3lkW7oS9Gekvxi-NymSWd4ZJbwx0gS3NryluLGsN5PMFK9-Qxg1FzMFoxWRw6XmqlSYC-M206ZgX1a2AN3DBQ57Te52nHhEN2prqN9LJ1_kLQnpw4Iq42POpmLbCDXTADBJdYUCmWwwZnx0UVBp_QbIRvPYYdmR_9zJg0UiH5KvPLUzLc-0xX9_kacd5aT0gqsm6LhfCFSVY6T8_j8EM4G5ouba3I_GlKEGfObkyghhxQS43DNP86td8kwDdqgEXDY_H53_8n0qBFNLDtsMMqPzPgzLZXDRluwHJniE-cIm9aTI8uFrfccmjr70kaQbGrGam9jxgt9ZZToELZSl3mwwNNGChdjSyZuKk1IOkoGdURFIafFnA-3IIOf-534mnNVV-KQkGhea5SaSq4Q3xtfkaGmDv0bssVQZjM2mzhyGQTcG_7iS9JOeHEfoYiNEGVj5txDpeeSoAsLJJkNa5Y3bxbvnvUAMEJFXJVwbQXJIclQy4O7sI4begSMi54E1q9ngFAVsukp79Aiwjkc85mzxlh-SuCeqLpDNFkpQOPyaxezgmUbKYH-5GPbyzOyfwUmuIJxcW9bgIrMHasyb-z8Leb6lGz1hgp3hpuA4iPazUA9rb4i7sGQilymwX8fLyamptZiAE91APsHF4lQqGOEUgYBfV5zWJ_4fquGl_Pni16RO5PKwEAqygiIzHPGwL5cWE90p2ql607Yz9-pZ6_qS4N0EkCxUqH9eVCZI75W7bpIkVEUI3hCmhldIYvZUi1gSbSoLQ5U3gkW3Y7A-bopVLOBdyhXEIAubXxhyzBfOEDYjRDr5rcWtQgqR0O5xo9IRgmLml2A0aE7SSl4WTMfcUdGH9YHsd5kC2Yrrn4naEZBbqGdkC3IRwV8cxiH9stTNAu3cy845kvywnwL0b6al1yOrKEDMTV8p95BiQ7a2cbDWxskU8BFZ0_5HbgAPDfFZHiFWhcJPYYU4eyaePc05QC20PWhiHfunbR1XmvOVKAaprtGOojdkg4FOWFu2PdCEH9uXetg3BDaeOmtR9igv_aYtGX6XmrlTnjvH6ljbz8SdIq173CRRScWjZXoEBBUXyuHeshyCu0ohvqXp48vsKeze_wW2EmpiWHVKHEHzJqV9E4BUqd6RYoXPIW0NW5JZNUEfMcEFkpMs-6xXTYA==.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "data": "gAAAAABrE02iiMnBc7C6SnrQO_24Cru7X9dHzLSYTGMQ-rxBkhiCl0RiglS7aB_ViKRZZV1EcaqEDKDeJGI3TAgbxxLYLNO_XSfx9WN18ppvKxF_EcsZSAjxBgRaO6-sz5fd280_BuH6ic6OYesJBxF2-cmijEUqNJ-ocSu74sYuagocInymi_qsTvnulBBP_ojVkUBgMYEWyoCMiHwENBkTEQKv_QS6T3TA87ThmMkO1t9fm64SGWZpEprlLlr-NPyr1FOZCJgLPOaWFVBN6auwYWVk_RcVHiofsDneDpcy2YJQIo_ZZTC3P9FCTiayZbdXcTeG7BBeu5urop7DpjK1WiMdsgFWiYYBhmIv91SVD8MUzPnaDBKYaUbrNYVBbN-qa_EYqHsuRtTaCJWIwzOQm6_ILcNROw6D9Bns6fUgdmQ-87AOarYV0e0GjDbgTQ7MGcJbm0ffpZ_OKzYSPJWJ1bbq89N5yMX_cC0JNXkJnhenf2INC7_YgXpi7KnPQXZoJW4rTjo6D5CCrMdLKKZlGpJ-TO_z0Kwv7gCV5c0PCaDxCPCN2Z_AiwewcVZcFkmih2Rvg5TYyl2AjeKLIOMVuvnqPHXiFs_OKB7KPhS6K-Ys0Xliwm7-sxGsP4Uy4eynb-zA7qeQXN54IE-OdFMWgn3T7dXd6p2VIhAbA3oq1HxWEMtGNo0pFHuu_LjkN29YEfUpdd5vv4jqLF7TW2L9auMEdZZLOUelcqWLGZVAvBKK7fnIsN1Y0a3HMpHGYr9QAy8MF8BZPwf3LxGN_SsgEMsKdsxmWcIjAsP9Iq8sLtN5QSMiWGFbUbrFpNcnCnp7Q5Et1cZF3rcApD8L2alChXkOdKgBTymE7DXKEfgj5SkO9TAYHU2YB1Oj_xyDNQclJx9GGIeTXqYt8NSxt6hs2uJe3g2Dtq71iXIhezGYlpX-x4ntFZ2vVYUuZRhRwmyBpFnb-JGd1scY3tBIPj7ugOp4fL5XVtslJlTfWO4BVgJFQXEN1dxc1yuAy60LCknLAsvjnfmjT60QBhYphhwXZCuZLwHuXSBZjF70WeincfiflFANQqAmVUEiWVmDUzhB7bKbb0rUk-ha7x8RcnZG0FA_rtkQ03W-kObU1zD0ojtP9X9aZkeRxDjg882AhQddZmj6O1w3-Ers-wSIgPIJ2WXWKU68-omTL1y9l9FKb0Rba5sU6dGL2BjFuUkgta9LGqPac0TWz6lbacIOdAXKv4N-1Q17yAVaMkAN_QOI_YEl_oMhjSDd5PrEvs0-qu69lF4-YptRd5wIDewBSkb5_koeGB0sdxCEYT3Kt2zMs5EkgnNET5qhVQMQg0bhhoLW9KSfOuvP7xWcmlLR9-1d1YhZYIIYx9CRfAyw-BPbXgLuR3wiZsuiIWPL4SdOW0GP_QzppMCn3zX6KES8iU8fX4iidgusEvVDb8kjWxGKUNe3qh75o7yl7a30TOvqSV6hHKHBdWSyFmrljX84V7AcpOpC664vbf38b8Y4MZ9e2ys7eCDp2t2VatLmX8ufR3pi8MSZk4rZv44snlIZftFRQcnVkrlHaaOnPdZxJgpMrdtaMJ7X26DL43HjBGPNDNobCw78AgaDOPWdk9ow95nR9ztx2dIpUEU62ln9GuWmSXnj8sbyfbBFg_uBTjVwYJ84shj58JfGKpFZgV9iLp26cgEYu5URxjckOfcPgxWuwQwSPUyBOxF7VOrcmUziOUFwcddvCfi7l8QAJ-zFUDNzHz1HqnarMN_9VtlMAH19XHjddMpEm9Obcq26oiIYs37Zqnl1yMfQONZmSSsm5hosOJA6cF4jgNGRG_GNdRI8s2em94aVA2ozDxNkvX7poNf_OGrt7MUtam3ziLJzAXj8loeaCK-6kQer5U8tL7pdT4YYFe8FxP7B1KgFRBdMMu7CM6UIbYUkUxdkN9iKCP7XFcwCPNsUHNwgyaBS33N73kMRQDRgHhrGPiqlFQo7eOsjLTFqE_xepeU_6d_aJl-JIhJRmCLD92Q4ZtbrM9LXgalkcpShyFyiHx5J8Y4yPc10y_JFCBTGNXOP-OwUrfT75rXlW6fo95TwAt__FtiFGKmgosYQwOrnz0OQwGq42lCSpX4D3lfkRw6_TJorewNpjvnNBXYfbqyWCBJJFquTh6cxeYQ2ScmF6dsuvP6zRhtK64S3Os19x9FvEAF9bq3Zr7uf-Ydhf3eRthFSoecnkKc_LP-DTU0010tFRiV4P_bwV0lXlsh3VxxnOQhPuExvRRvmpjltEl6WTpAlnUdV_KfAncr_fC9w4Ub4Y0-UatsbxHjh7QWuf2f6K_p15qagpMWIo5aUQLCwVpO9aTvaKb3Wlugk4b4ZPdS0WKp0AgVbXz62hSpRa8s825okEz3QYgSXcbANhGa1DESnnPWd-Vdy_pCOe8bKhPwbgWjnD5lLBzgq2HU01WWk6izHgZXEEBHQu7DqDOkqh3nb93BPqPkrR2gAgBERNQ9SGdJ6avKkYKcYS7ZnQtijGjMBybyHTox5ffMpsOLr63x18ukIdlKCsg7AmlKwj36ln5Lbcxxx3g6M1G4WuPKMDDrqgD7fbUJ0hkL8JXGE19accnGMaorq0s8AlPCBRQCIPlHgWKYDRwDhnHSRiaixOpr5Lx8t7B_mi7A1VFUfVseGeL42SCpiLiW_Pqzyi73LirnyOeXojzAkmWT_bvyGGrlUaYNQhQq5K626SShZcQZBLjXdarIYs-eg1KmbY7i5eeQZUcQGJ71JmX4bwcJkyAb89ysV9jjJVBVGLhMdt17h02vaAQ7fNi-NUctOsK1ck1ppUuIeGtM7p-4h2k4BZwrfnGq_lM-kC0XAGo_X2IViT32tbPbA2KR8_AsYn7d-zAZgn055rxVO371pURSG4rtzfyy28cC98UG-zPYxsnN6x-0mxGcKnKvV-uxf3eIHmhFjGPWRB5-316q2D-P5vXPb3AataAXHRR8Iz2Hhl_vA7RzJlbNZUBaNoxUxKlKNp7rtLESEDtHtb1MNrg7lNPKreHryjfonUiTx2ny57C10il-kUWJNQW3Q6sq2DBRmNf3Fhs3rxBBZVvTIT19PycBZ8LGCp41pTW6Y2kuzNYT0fRWkq3X3Vdqu59VrhWM6YGMvOJHIFC5hBlyxeXXtnL9nh1QZMoPxKbrbYhKuQbbzxJVjb3l9e_ZatnmhtvZqAINuP0WON2mLsOkQr_8lDVzKfQ7R218M0yCZSp0xsdeJBqftl80EyWiDT-q-CyUrgsvlyGQwFkuG6hJh1rtVYAb7yd3oY12NvwfbMPOWXbyt8U9FksKFuNWwHzoX0Og053FFe50LMAubCedAHK4avvLBYtOIkmFYp_xspqxdWsHLX8-3YUIE09Bx_BDpOL2T9fx4RAvps94PjVGRYMXS9FKNRqwNqMj3S0Vk-wUbuhwwYkNQi_HWRr5OPNhtkE56poT5vRnhoNPBM4IllrQClcH8PWS7OkSXLuwO3HESaM1ye3oC2_NS-lGuIDc=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
                   "format": "openai-responses-v1",
-                  "id": "rs_0c2330738a7176fc016b1336a8ddc087d29ce8a7d8292e7cfd",
+                  "id": "rs_07d5fa08cf55c0e1016b134da12dcc87d2afa3a54fc9a91051",
                   "index": 1
                 }
               ]
@@ -68,9 +68,9 @@
         ],
         "usage": {
           "prompt_tokens": 2960,
-          "completion_tokens": 239,
-          "total_tokens": 3199,
-          "cost": 0.000162135,
+          "completion_tokens": 230,
+          "total_tokens": 3190,
+          "cost": 0.000157635,
           "is_byok": false,
           "prompt_tokens_details": {
             "cached_tokens": 2846,
@@ -79,9 +79,9 @@
             "video_tokens": 0
           },
           "cost_details": {
-            "upstream_inference_cost": 0.000162135,
+            "upstream_inference_cost": 0.000157635,
             "upstream_inference_prompt_cost": 0.000042635,
-            "upstream_inference_completions_cost": 0.0001195
+            "upstream_inference_completions_cost": 0.000115
           },
           "completion_tokens_details": {
             "reasoning_tokens": 69,

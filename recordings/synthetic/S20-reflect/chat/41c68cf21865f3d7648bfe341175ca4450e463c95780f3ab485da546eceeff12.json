@@ -64,9 +64,9 @@
         "content-type": "application/json"
       },
       "body": {
-        "id": "gen-1796423944-ndNe9pOTu0puJyRHcZ9K",
+        "id": "gen-1796427116-DHBWyXhB9cb8ricvTe0v",
         "object": "chat.completion",
-        "created": 1796423944,
+        "created": 1796427116,
         "model": "openai/gpt-6-luna",
         "provider": "OpenAI",
         "system_fingerprint": null,
@@ -79,16 +79,22 @@
             "native_finish_reason": "completed",
             "message": {
               "role": "assistant",
-              "content": "{\"query\":\"Fenna's bakery rye bread availability or sellout timing on Saturdays; whether to arrive early\",\"max_tokens\":5000,\"reason\":\"Find consolidated observations relevant to whether arriving early is worthwhile for rye bread this Saturday.\"}",
+              "content": "{\"query\":\"Fenna's bakery rye bread Saturday early availability\",\"max_tokens\":5000,\"reason\":\"Check consolidated memories for whether rye bread at Fenna’s bakery sells out or requires an early visit on Saturday.\"}",
               "refusal": null,
-              "reasoning": null,
+              "reasoning": "**Considering tool usage**\n\nI need to adhere to the required response schema and provide the tool arguments in a specific format. The user is asking for search observations, so I'll focus on making sure I use the search observations tool correctly. It looks like I should emit the arguments as a single JSON object, with the query for something relevant like “Fenna bakery rye bread Saturday early.” This will help me maintain clarity and ensure I follow the guidelines properly!",
               "reasoning_details": [
                 {
-                  "type": "reasoning.encrypted",
-                  "data": "gAAAAABrE0EJrhEaFw8BNroV1wCjARBqFEEchZlPRR7Vjjvwcm9RmkHrdspDQpYrxRPorNzBhb5k2_g4PWUqM3Z_-UTuZZkECRB_jit2haYMQLgg2RKi-dBqdXHgXPPBlodVaUW3xImhVwUayiRYXb3OY152oZ0Vl-jUfQWAxuPk_x30PHyaq2pCNKHJ9cRt78XToW-UCGmJAzzifcHjdY9tLewEFwXipAjM4IOD9ve9ArnDO1kKI7_XFBwoSisMAEvWgspoxLHOHUdfT2rmaMrp5Z7GcR8cbsJqFhq_9f8JD--HsFCi03l5pFjU_gtNsQJxZTCtHJ4oFgervR9qwMnfGIXZh35CcwAlPoGChnKVfkS0pZbgMnmtGbntkPXpIwOSiFylpfKeRwyuaBX-vB5VtW7Gbe09htIfSiL1Zbno24sZUqSqTbMB_Il6nh9Ba95gW0noMcUYGLf-YPcSkDo-YsHLA6chARiT70DShWQ4O1t61T1h-4sAAOhh8Lf1BJIYKWrXyfvpdbalJ5qWqCHKkaR2-hdrXroezwNmiUikBBK5uDLYtGogtFwRrJ2sCW8c_gh5DcAKmkGgZcxUyCRNJb3PMvaSN_ER_FiVeJWlhrESWQoWjPA8ZAeIL_0VgdaD0OektQwIn_TqVfH5yk-BgHE6nHZtv1F-uO7ZBkMohO_a1fgci07YHRBYU8EirhhSmJF9IFasWzrJlcnk-isuYvirls78_4sgdk56kntw2LyNDjQH_vRKjmLljayzabIPc4y-95fygjMTfHjxnFpALczG7E2hPmAFJdGs3W06YJbVi93mxj2ujQb3DRKYtiywxkoz1bsvVEvv9zHPkEOsCTFpjCdycdS2QYbflfDHGPzbuy-6AGKK_65x8c9_Xs7HPLh7deq1M4wKRabIGF_gIXbXCNG3IQX2XZ73nM5ARvDDlItNM9jvrGKmchGDlhIXi3vDcSNa0L4xldXGrcWccAvnS6-QTbfItcP5myO0Ivp0aSpSNeQEJnJZoONO3xdBpcByd9Wojl9Oh723l7BsYKh0PoqNlqnTcptwwbxMFmP1kfqAgVAeAjMKNYm36gz8DfCSm0glY1eV6oTiHyAH2pENNrJiClx__qbPIAkQ35FNDef5JUwp5muimxJ-Y184sL7cEg_ayH5y5EmRDM3Ad5-ej9AOhVjTYcEEJjb4Dfyyz64o-9BiUbAKxzhYTgewRyr83S-zj9z39LRDBFdFM4Q5Qj1eGkXaLIHrHCzYysOll0rFvTmBemRO15TBPuzrWPEYyMBF0b182jJnnd43jqTAlZ-xs4GzsBUQDjspk_KLhvX06RwEGS0eUEJ5pjXR8B0MbB90n-keyZQJxG7iTTjZZzOwlpSy3iNFZLarwYkbzoNncdMbVSWABUjpWybf7MOYSFYCCC61psOD7EnQV-nr4G1thyiDmzJSBRP5Ce0PBLP3Uz84tlj9yy6pHkFs_RurDCg5aKWpPkQbkKNkKrgx7OTH_iBzlzkf8dYqKbPOLrUFrXFrNGbOaPBE5gzn1jmHm70GvxbllcLi5wFPncodrWfnIz8SYoxHEIxro7w02SwNLZc_eV8c0pr5YvLhWxtw5N7ckvPu_j1G1KSV5kJJ8llvYHk89GEbZWBTyryGJtQz4AaNrXoLvbbVj2zHtdbZ8I37AKEp_Ya1TUyfm3salg_wh8UhvyWIFcT1cncnQzVAV7JnMOAbuHLNp7aLeDFERXLvq-Im_1STT5xQCFjH14qYF2i0yQnaHCMbJ2P2e2AEHkfoqlzBIYduVlT01UuYiPFtVqJXc1GojXNHZPG4DqeltPp0JaljR92bUFoi_tvVknS2XMQ0dXhH58Z74w3LYYRDjHhQRwNGztrfm4dMIGFwvNXNe9r72i4pJ-ARK5F5-Gn9WPo50CYH8Hw7fYEybE3ayDJyskFQdr8UlQrAD4dM_tyChZTw1V_sNNFMP9bQrBxs_poY2aL5s6epY-yRm8UsmNnzW2RIuzWEz1Jgap44gYq8Rre7EnPKeNhDhQgOG7cwOZq-CljAwHMain-fxFFQSW69u3SsH4L1BGcuo0NN9vrl0ayrVJST7q0igXQVPDRCz3txNzOvIx_kPZxuPYVdEPhfwVziVrITH7v7CbTPxSn6l5W72GGTOfiNQx6Sn4YofGzYBe646Z2L_Eu8k-9anOjmu9YKcjnHKbNthNUakYyqtPwFK5XeCe-VxGcuhNnGPzwJ0rx75yznMj9E9UPi-rIi6S72qewPvvR9uQBd89BetPDY88Z_8OcHLEgClrgvUljuIUZTZDoJ3f4A1e23Q_X8T4BIbpMA_Pu9Yny8SxFEMKnbAb5lvxb0yL3rIY5Nfwx1SNeYk_30dADy5kbtZNilRH1z9zw6rYhNORwGspYGH3UMspyufVi3b91FcwdKN6BvXJh_WPi-kzRg5snh4Z4qWMDJWyWc8dku5SN_rxlk8ytxNGkhTnHEzAiPdhCI2VyjHYmdyEhISmVejenmxq_DLazaqYZALpJvdMjlcaMXI9zEiJ7rWE1MfHSEhrf2KQXlBiCtF2bPf3gLudLup49SIP0ljEGAJIHBHxT1S6SI-Nxdkk8xay34Eb1TgoNJCXuWyz5Hper4eiRtG9Tnn4BUN8xBbaqH7XGToNL3FEIoGLcaHA-ylh-koEh0hCh7CMNo9KE6sMDSXtdd8kNO3O0xwqOITH0CHfb4sjIqra2vwOLGxk7MW1IEEjOrTfajJaDOHzJiSUrER6Ky-qAGk4Op-F3wBufaNkwEieFytXUbkzn243AuCCtE1zQgAv-UzM1nWdWGRv0jwDRFYKq8ntEeqCTOf5S6c5SbSnTh5MHXx9HDe2Vu6oWJv8W0O0hIyN1Zw2CR1TpSMJY3l7CSZPlR0zx8Iu-Ry6NtXHHW10L14WLokSuKE3Wiy1rHm6xx7hWEk1PZ3_KBbYt31sezEvDuybfOmvkRqrnphM5GpMHrO9bD0WqYwue1Ulrp_q2y3h2YnRI8O8bggQPDDazD4aoKZnVA2NxhsDUkjVygn_R88kEevTqQogjcqV5eZkPsgKxxKvKX-MyWPJ1S8TACG3wk2dmTR_evv65mSAahDlJLOJEVCrAUUWqSB_It3MehTD1c-iUXyvlF8TCA10RSTCVYoQPmKxNe_rhX4-dQK_relRWH4JVmmUhWH_zR9pMP3hW5fq4Diif5TJ5JE3Oxd2j_lYsNVznyBcBYKPSC07cjUYilfNbLjm8hkOrppi3BtDS_9wJ0wpSIo6H2V3_NUHDH8lO2R8U_6XPeub7H3amBswcl9qrd86Ml7OiIAYTvh8gBhsQD_SnkTiOvL_8M4GIUzUjHPop62e79yObytlxwl49MG3rNsK6PBBRd_I1y5idb9FQi9Q2-Tq7ri18xQK4mFkv0Ae2zfY4aPWnDR7Y5RJhQUQIwJnGbQ9x2TTWzfYvcuFddcil8WIJo5CJU.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "type": "reasoning.summary",
+                  "summary": "**Considering tool usage**\n\nI need to adhere to the required response schema and provide the tool arguments in a specific format. The user is asking for search observations, so I'll focus on making sure I use the search observations tool correctly. It looks like I should emit the arguments as a single JSON object, with the query for something relevant like “Fenna bakery rye bread Saturday early.” This will help me maintain clarity and ensure I follow the guidelines properly!",
                   "format": "openai-responses-v1",
-                  "id": "rs_0b71429e305e9612016b134109514487d2a5c94325161187c8",
                   "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE01tgAaqQJ_7ewJpgX4ho858cK6jMjwOBusfDF1s6HAc9UXeBMk3jdpjf20s8XFF5hTFodT6rxKdlIo5HTD6oE60D1dqJPWZ4BnhgqV9ZE5sI9OHhEZROcf6oAXId5MPsU-Sw0bvR7m8uTqJlkwyrt5j4obK-kJmcD_NZFtpXyCd-LHr9wM90i1u7b6h5eFzfxu0R5498cOIymP6tMjv_M07zBBTq6G6_C0co-5eFmcDR7CHj3YDjbvXOxZxyl_aEUCH3Z2-ftIyrcmf_vAdzI5r8Mg0ZNsmxHe4dDW0QJXKraAmh8Xksy79zSfNK6xPtjg--reRb9n8lVpujTuvJQSNaRW6d4qhDpaBfucU5tjb5WRX9X-aqVxDK5K4SBknkkl-xTk7O9SeD_0_z9qmgFwugQ_Wu68lxASYAtXzgJIBSN5emHimRdzydSHwnARKuXTKmDdTnvnWRjKPZXPzwWJHiXkC24A_rhh4_-kumhcHu93fZwA1ea0F4MAa9KFsLRSWv-C38YnYneSunYkRyd5ml7OQAUQqq2ZAnev8aUjByCC5C_RV1U-O6BoGcRI1wg58eekR8b0aqdBn06fKIXk9YfdCm-Rtbvzh536Py7EeMUnmbNIefNP9nmDI6cdU1CnTPdTMKDO4VZbTUJ-28ca_BIWajORRB2YocYECNBP7BxgNYsg4BcnI1JwJBOdrZWOCOLfdlqTMviaozMeqlwYNP9Eybm7G8ddqVkEDKdKwzayxrBzp4A1PAcRzD0ALOwGMlzFtX6zca5X1A7ZSfr8EFuBKBeU3gf1ZyJ2lgqQLgwrTCoQ9mXh1MHlmGecq8dNhDJU5wghZwMNHpab0yXy680skFn87-gqcoXbdpyb-DvWnLcClLwb--m1hkC6XtITJs_fbrmnBhFlqEKFQfSu-CWEbOKWyKAIq2WZOGK_df0lngu0TtmRcDfIf9ZZ_Ryb07W2LN4iub6mHAxVaYFgTXRAohTOlCxBvKM4mQOeqsHSz0GARux9DyLHRVOB0bXJTcUPa2uUIhXYlhg4cAkyWLMX_T8tdCBXRzPT3fV4YiMrO-3HXc1Jpc6rrt86sdzMweTz-bk6b25-CvWvpIa_q7F0KOwUzNqA4ZKbLuLotrWgTel9-OaBEm1nXTjryBPEEELiTRyApoCarOaN7MeyL0ZSXpczjZn0c1WDoOmPjIoz1Bnfjli1oU_nIBc9V1JFD9mPERVPhIq_mQMCM2R9XxPEdlGZqY5U32DDrUi4fPC56MCFPREbHN7ITadvI7DreijC33L3Z3O6J7Est5danEqwNd9bUQYtRu3Ega1ACs8qyjVNSJqTvD5lOVgM7kSGGgRk49ygRU7uZIA5A7VGd9Zhi8V2-AFMJJ0fen10bSHaO5us-qA92VcNvl7LjerxPS5s2MpXcPha-6gqR8EMntOAj2em3B7oSZQv20c0HFmfGQKfCEYk5tvqvvTCOwcNGf0k7nUqfPj8dSl0ZZDL3P5ECDNuZKbxllndzzftL6w-DLb427G63S4GRoVUNYvlLr7aN0IGSEn8P2hDU-U6hqzsHzYOPtbd06cGYtmKqJG413mUt8oTEiMqdI6rerOTQoqWQbE3tlh0cYOzbZfbfTSFnluOj-dg83omciSAN6QudUSbV9151635oV5_KdW0vL3TRXEWfTmtJmJoaeL-Mg079v1u3ayzlOhtiEnmhMPMKiKpW6JnD7FIXJZgdZZgNnWjnP6TqUBC9LzQAEPqF2XRugY7eh_t5gS7iB1hKmqnpUJwXv1qtCFPXtUSOMBaQbgXGozTclVE1AlfS0ObzUHLelFFSmKijgWkW_OUNPP_sXJQ3-G2G_OMAZs5SsMNvL2-Dh53DIz5JAacZIfXgG9cOd3gngyxI7ZdAyHaeKwcWmbwRrF2ITzpcfFD-KXc0laN4xlE1Rr_fYG782BMcWAvZ0atiqkQrzSGyr_DFdJANluxUq_yQL6ZwGeJYmYXD-dkioIznCUtZsWzZ7NiWr_2FEHWuxj5PQ7wlrtnSVhMkbOuzcoLftRDmV8CcmxnRtuA9QSC4naGAGRFi1bdvwzhNkyhw-X55OmxKwP2ratVi7VNBam9-G4mHTJwCpIPW0tcSNO0G5dzUAawgSr4p5gH4a3vNltdWAyflRgN95tiZrIf4zEcTdVFWlO6_Pv0xY_Hg7b9ZCDDbE9SRJ5bZD_2ifjDsIY9rfWvm-GTb5ouOB4kPuF9Z7ZlY4jM2_qHebBs0EDL_xbfEUAjlx-1h3Dukzr_RNBkffCq06za1EeJuydgA6SgtqzKWWL0ARHZWx9looiv-N3fa7b_rAdycRAAmDD0b5-cZsYgsx0X7WyMz8FnH9HZM_eQ6fHh67-pjJy-RXaO6GIetmOTKGr3uJtAM145zL-X73odVyqucgdN6rV-Pqgk_uaRzN1c3KJUTHzWrC3A2yy3vByHA9voX_BlhASch3g7GgMJSjzsLN2mQuXzfND7iUCAK8sgp20qhPywgda0xr2akRsXZi5BtjVqLE8mop44EfwpZjlK4wiCzLmFVQbLPfu6a5VZ3CvhJTAN2ADx9VcDxscut30PcEqLzjQupS-6y5mD7qiTIujwyRm5sTttK-Koy__RfvbP9n8D5VWBQjAfnTKSAwtRorSFkUDYjczEpoOO9CUfF84AgSE1OzBlPHiEyC3L0FEA4VAcS2eonSJY7PonX3aXN_SvaD0du2pNaDWNXONF73o_kdcfku69uc7m6r4IW23BKM3iMLJYwm1sQia-V72QTuVtW8_NvMLBqj0b6nqOZRBLJpeSsg-7eYzVuze2oihqA2L6-ZS6qtjm-mcaWiweSB5crHjkLGBAl75omwOZ0u5kkBN8i7sW4MrUBTa5x_LbxdYLepZqLkH-m_a0yrA70923lgi1EPtUZLbq2v0dIfP9lfu4WrbgNdU12KDvOW4FntcgPCcRD66sQySJS6qVOqZvZYZLapAogGaQ5cBP0j-RYRPmUdKH2Tv9dmQVsyDP_ToXOeYe1LbhoWKldn-Wbfzm3FQoeAZWC7GR2JYo-W4ci0tJMEckKpnTdFR9JVOch2ZkuzIdXe9cQJNOT1d0d6w7DeZAfqGpiJsmubYqs6FGM-GMkq0tqTDIi19KHiRIy_HrQjtLF2Y9EoZubUQymZbstqf0OTC1yRyyzrK0A_A_0-JhTVc2O-tOS9GMdihbItaSO_4GxS6qrtzSlreZpIZN7wGc4YG-1__ZFQimcdQnmcxqDdPUmP1ExUUDiVvmGQSF7Y7rS670sYJRHqnxvJh7Vf9c4WXeYrGkYl4AihS0dGddAsDttelMlHPOAip0CgS0rBwSqAUMvv5i_v5itkbnMUbMImWYyj3TKtXxfuKZaw9ExlUnFxfBCRsfePPaeYQXBwR5b1j_LFW4y06ZrXDCdG_wBrbUWwhmpmiyXW5VAnLG_QCHFLWxxM0cK9eYGi_zF2TCC7STgzyDLIueW_qQRDx2_GtLn4wboxz76AocyqwHYJdKYxDJRX7TqLr3EQvOagi0pQDjohAgkg377dcpe-4Q_ADiyLBTNhodVd2G89gLUgUXpnmYJs6IGvPHUrEeCLoAywnIoCA2nCVuafHhQI3v7ErEaxpTAnNjzoslD2-xA72YUzvmgby4qkfv_IXZkLy43eSN9EWM_-XdnZV0opOQluAA7SIr42B-DCJI=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_08a176309dd6435d016b134d6c903887d28270cbe9cfc907d1",
+                  "index": 1
                 }
               ]
             }
@@ -96,9 +102,9 @@
         ],
         "usage": {
           "prompt_tokens": 3917,
-          "completion_tokens": 116,
-          "total_tokens": 4033,
-          "cost": 0.00054755,
+          "completion_tokens": 126,
+          "total_tokens": 4043,
+          "cost": 0.00055255,
           "is_byok": false,
           "prompt_tokens_details": {
             "cached_tokens": 0,
@@ -107,12 +113,12 @@
             "video_tokens": 0
           },
           "cost_details": {
-            "upstream_inference_cost": 0.00054755,
+            "upstream_inference_cost": 0.00055255,
             "upstream_inference_prompt_cost": 0.00048955,
-            "upstream_inference_completions_cost": 0.000058
+            "upstream_inference_completions_cost": 0.000063
           },
           "completion_tokens_details": {
-            "reasoning_tokens": 60,
+            "reasoning_tokens": 73,
             "image_tokens": 0,
             "audio_tokens": 0
           }

@@ -1,0 +1,36 @@
+RP-3g (docs/deviations.md, Reference patches), observation sources in recall (consolidation prompts, include_source_facts):
+each observation's source_fact_ids are put in tie-key order T (RP-3c) of their source rows before the source-fact
+budget, the response and the consolidation prompt, instead of the random-UUID order of array_agg(DISTINCT) that
+pg/consolidation.py writes. Unresolved ids keep their relative order at the end.
+Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, never to reference/.
+
+--- a/hindsight_api/engine/memory_engine.py
++++ b/hindsight_api/engine/memory_engine.py
+@@ -11437,6 +11437,27 @@
+                         if source_ids_ordered:
+                             source_row_by_id = await store.recall_source_facts(
+                                 conn=sf_conn, fq_table=fq_table, bank_id=request.bank_id, unit_ids=source_ids_ordered
++                            )
++                            # RP-3 (harness patch): each observation's sources in content order, not the
++                            # random-UUID order of array_agg(DISTINCT); unresolved ids keep their place at the end.
++                            def _source_tie_key(sid: str) -> tuple:
++                                r = source_row_by_id.get(sid)
++                                if r is None:
++                                    return (1,)
++                                return (
++                                    0,
++                                    r.text,
++                                    r.fact_type,
++                                    r.occurred_start.isoformat() if r.occurred_start else "",
++                                    r.mentioned_at.isoformat() if r.mentioned_at else "",
++                                    tuple(sorted(r.tags or ())),
++                                    sid,
++                                )
++
++                            for sids in source_fact_ids_by_obs.values():
++                                sids.sort(key=_source_tie_key)
++                            source_ids_ordered = list(
++                                dict.fromkeys(sid for sids in source_fact_ids_by_obs.values() for sid in sids)
+                             )
+ 
+                             def _make_source_fact(sid: str, r: "StoredMemory") -> MemoryFact:

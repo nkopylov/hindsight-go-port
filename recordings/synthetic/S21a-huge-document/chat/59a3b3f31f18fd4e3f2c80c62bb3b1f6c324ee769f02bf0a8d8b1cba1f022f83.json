@@ -25,9 +25,9 @@
         "content-type": "application/json"
       },
       "body": {
-        "id": "gen-1796421629-w7Y0LEudPDZ197csiuG4",
+        "id": "gen-1796427383-BFfO2ZfT0mif8mUHlVVr",
         "object": "chat.completion",
-        "created": 1796421629,
+        "created": 1796427383,
         "model": "openai/gpt-6-luna",
         "provider": "OpenAI",
         "system_fingerprint": null,
@@ -40,7 +40,7 @@
             "native_finish_reason": "completed",
             "message": {
               "role": "assistant",
-              "content": "{\"action\":\"merge\",\"text\":\"The well pump had been out of use since the December storm.\",\"reason\":\"The observations assert the same fact with identical wording.\"}",
+              "content": "{\"action\":\"merge\",\"text\":\"The well pump had been out of use since the December storm.\",\"reason\":\"Both observations state the same fact.\"}",
               "refusal": null,
               "reasoning": null
             }
@@ -48,9 +48,9 @@
         ],
         "usage": {
           "prompt_tokens": 394,
-          "completion_tokens": 40,
-          "total_tokens": 434,
-          "cost": 0.0000594,
+          "completion_tokens": 37,
+          "total_tokens": 431,
+          "cost": 0.0000579,
           "is_byok": false,
           "prompt_tokens_details": {
             "cached_tokens": 0,
@@ -59,9 +59,9 @@
             "video_tokens": 0
           },
           "cost_details": {
-            "upstream_inference_cost": 0.0000594,
+            "upstream_inference_cost": 0.0000579,
             "upstream_inference_prompt_cost": 0.0000394,
-            "upstream_inference_completions_cost": 0.00002
+            "upstream_inference_completions_cost": 0.0000185
           },
           "completion_tokens_details": {
             "reasoning_tokens": 0,

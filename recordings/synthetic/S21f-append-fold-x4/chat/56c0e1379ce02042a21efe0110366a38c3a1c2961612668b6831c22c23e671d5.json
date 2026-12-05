@@ -30,9 +30,9 @@
         "content-type": "application/json"
       },
       "body": {
-        "id": "gen-1796421266-4TX0XTKNrTSnm9XvpWRE",
+        "id": "gen-1796427144-q06bqKUl1F4rpH4l76ee",
         "object": "chat.completion",
-        "created": 1796421266,
+        "created": 1796427144,
         "model": "openai/gpt-6-luna",
         "provider": "OpenAI",
         "system_fingerprint": null,
@@ -45,22 +45,16 @@
             "native_finish_reason": "completed",
             "message": {
               "role": "assistant",
-              "content": "{\"facts\":[{\"what\":\"Ysolde Marrow conducirá el concierto de primavera el 19 de abril de 2026.\",\"when\":\"19 de abril de 2026\",\"where\":\"N/A\",\"who\":\"Ysolde Marrow\",\"why\":\"N/A\",\"fact_kind\":\"event\",\"occurred_start\":\"2026-04-19\",\"occurred_end\":\"2026-04-19\",\"fact_type\":\"world\",\"entities\":[\"Ysolde Marrow\",\"concierto de primavera\"],\"causal_relations\":null,\"from_attachments\":null}]}",
+              "content": "{\"facts\":[{\"what\":\"Ysolde Marrow will conduct the spring concert on April 19, 2026.\",\"when\":\"April 19, 2026\",\"where\":\"N/A\",\"who\":\"Ysolde Marrow\",\"why\":\"N/A\",\"fact_kind\":\"event\",\"occurred_start\":\"2026-04-19\",\"occurred_end\":\"2026-04-19\",\"fact_type\":\"world\",\"entities\":[\"Ysolde Marrow\",\"spring concert\"],\"causal_relations\":null,\"from_attachments\":null}]}",
               "refusal": null,
-              "reasoning": "**Planning a future event**\n\nI need to create a plan for an event happening on April 19, 2026 – it’s for a spring concert, which is significant. I’m trying to define the nature of the event and the exact date it will occur. It sounds like I should focus on structuring the details in a JSON format. Alright, that’s my goal: clearly outline the specifics while ensuring I capture the necessary information for this planned occurrence.",
+              "reasoning": null,
               "reasoning_details": [
                 {
-                  "type": "reasoning.summary",
-                  "summary": "**Planning a future event**\n\nI need to create a plan for an event happening on April 19, 2026 – it’s for a spring concert, which is significant. I’m trying to define the nature of the event and the exact date it will occur. It sounds like I should focus on structuring the details in a JSON format. Alright, that’s my goal: clearly outline the specifics while ensuring I capture the necessary information for this planned occurrence.",
-                  "format": "openai-responses-v1",
-                  "index": 0
-                },
-                {
                   "type": "reasoning.encrypted",
-                  "data": "gAAAAABrEzaUL_-w8XWa9DIQ7EuWFo3cd2Cmq6jE1GcsElFxHkscRM3qmMBeDtEMZAAscOxgWocotd24LVSYkQuZgal1d6OdNsFThrBrBF71u23UDNhGNW031K9XlOuNXeXuwhp3ZEsBWcLhpTDtzX7607b81oUZhbsf5cS1nFImKiltRsYA4_1FmfaycehGj-n66atXWrdLmpl_isJcQXQ5bAImPq1Ye_JzEgWXqF2RNVdJ46P4eiTAtqmbatJvFnXLy-5XHoFRtSb65OelAuCx8X-tBPqdn10OahvmGozko3bhVHzgZWD8ka_61BX1heQzsvCAT5xu_kZVbg4cyWUSOqUnkBGmG6xdDexMvUO3ovHFSmEz3qrcYAPe4V3aKnPVDMY8kZtElADeKSrDw5LgLmEeV6etq-rnT3hKGyFBuxMXLkbHBhmQR2Y8wqHIqfgDs1-RXzJ-964my0VLkdb3DBzK7bCct8eU49W7SS02sOh6AeR_8f0df5w_YiBFRCJ1i67w-iwbxzTt7UAMIj4SVlWq1cP7EKJJdjOVTn5rjpxDpaLJl7ZiRtWuhM3jxN_ThYSiI-Ae4hpDDlJ2bEND05WeYchsxD08cU44Endx-pb9qeuKXQDZ4GBEid6_lyXaenD-XAQcvsMcyeBM0nv54_0Iwl2WHGWS6M-ZKqB7aLLOQHSXSJ95Ygq8lKk63OkFkwVyfEDiZ2MnriLEBe1cLudxacbZXPVs3EnrIS5rNItCCSXDCmhn0Fsu3iTIJdNZXlg3dIT6KTvcmoqiZOuBdJWN002yyfqBORYcdylZURL327Pi4JIDEiTGFHK5tFoeBbmRG1U-kevNo5kUc1y7SZz68kHNktL2cR4QVKPunmHU9TdZkvNmHBarl9kFA9vXG6LwVynXrpSO4Hq6ke-szeFtMzVEDePo1Ih_ZkDJoAybRj19LScC5MSeIPtVhu9dnkTa3JTtHH05z81wOZ0PfEujU4i1aZzPa1Jv-oP7Ub9d3geoB2zPh12jZTjukJBViVAJL2WGhQx7RrKOJHMY_mq94bw24PtR7v0S_trl4gz8yDaS0-KsmsO2DYIqBhlav57ZWPWPDPflaG9UxDbrP-fG-zpm4sH01n09WMRGtC72avXjB34Ru0bXjKI7pV8-cnh6BsKOmGZ6fUHrUYbFJlW0cTFIQWLcmP5Wf0la6jkqIYmk7_V3Z18cHerydpJngAeOMr5YS_5yPuzCu3bkvNKe0lZ-l2cklexKAPNo9BOTATtAUMbhDc1gzWtDeWLmp4e_1eAVFgxPTJJIEo-0I1VlEqL5H9s-SsMNlhGhxDD0D0w9uXmbG92dhj-uvSbIsI-YNKTbIP3ohNBfOmGIpM1OJbP19MHRXVaYKXAcEYDYdxylz8DtH1yv2af9EV4fG6cu3PpsxEdmIxNNE74m4Li376x_QDf3kcVSaUzNe2lRM0fOUtGnQGf8hPF2fGKGdKrk6GermXVA6pBSK6LfOYxII3tznoggfCjrzdSCzy-_HjOT-UIprIodgJD04g3U7m0u0x3npU8xGu4_EV52m_UtOcamsp0A9oL5v2-lm3HzOS0qArGZPjAmlgixy-yhdZfGNjYYmfabzB3Bip02Vnc_NVMWmnN1Nxk3wl_lDZIMZYLCfAUvmD-8R08RMW8juYAm4sUpltKNnM06vXKhfmX_NJL61YMK55xM3HVHY3R05S9eDtibHOP6PYxKiix6xqjH0J2BsVVHjFInRpmjC2C2chgPaSAyN1zbDOeYEhdc7LugwGTrunkxhTFaFMyUL34qRrF0VETfkwxtsuSM06IAJ-QQPppdi8O2ehs1EAuZns39AfSDAu3N3OXZyJcyuscal8UuZww2RHGwXfMEsvGOnG1EV9LNeNk7eSvxkNAo7_Wr8zmCscT7oOl-xq5cp4Vk3cxupsGASj4Z3LPYSmAHDj36sRSr1malmvCZ5eELuLY6U3XY55eCNn-aDaDjiXSvH4FZyxKDFr-trNGGB4wC76BmIzQ5-F1G5r62f3DThx_OWLuK89H0PvUBhsn_d5IVE6aP6S8PdiO0SmBYwn2DRrGazc8EewqnLo0ZQZYe5mus0sx4u4sv_eL4sTDeIsMNOsKzsnfW5Q-59bhVpdJonRe7DS3ZM21kZc8NSGtIZn0T_DLuKTffLBNXz-muV3NC9r3ec1AiKlqdYcqvOu4RIIwaPWnBUl2YdpBeSA3rkY2UKA1j5ok8N3StLBCNqSkw--e3Z6Ric3azamPTOpfyBnsCmeZx0B8d0wXIkMIX3oyh09bn6Gesu_IA1XY-qFOzh4KF51XGjyZQyP3UsjgI9-RzbZHR7BEPvtM7m4yhJZ2W7V05oiiup58ugflAxcvzEyXEABu2UKCTucrbD2nxEYwa5mDWlZSV68X-mWpOyGGs1gjx7_pes9bPpX7PsU6TNF17rIkXooUbDx1_3psjb0Ysr-HbKbWCYRaMBvvrH_gcPvqONiK6GCSPO40zlCQaneoWmTZ_ByYFxtA0rBRxzhjHPP7i0WWho6y7QkJhbA0fm2EzXbyB5YpxNTrPmTYBlVmggh-gb3Zl29mIdvrYfCDG72Li8nbY6ITPL-cP7X-qoENErNQuJ6OttCZWRPGnfzihrsmZ7KXuFlbbCUy1FxLypTWpsRqAAyfbsM9HpwifihCfYd_S_REgwnF1tjCpfOQttxBsak9YrfMG2nUH6ZrkCf9hP0-_2-OCbCA1jGXnW96oXFhwczUm94YFmnnZCYGEfoQEgcKSg7G_xjhcgtfzaSfgutwJWjAcVrPtypTfRXtpw4DhJyz3_vbussCnBKtnbr018BSlks5C9JgAZ4ePguKucpU40DYK5ASDYD5yu-UKSa0z-XF9ksSEmmvmu4McnsxoU1eF092c_XGD5Mp7rmEj78xxkyRpdxd9ogURUvqv6vhT2R2JwVSuC0C33cE-ERFgqFx5ypZfVrU42MhtcUCcefoiT04I0xb_H0cqM_SNmEkte2i5SZdKgOoz4xGrzifB0s2xyxJ54DOeYX4zQEdDXVc_8R3IT99DpNXmXhI36sHKOa1lJNUerJsp-XaJIt6dAeQgi3lP51BcZNBDTOObTXB_l0ia0csPvTcF9Y_5-FSQ-fAVftxoNZ4nyTLF-BlRnptUTlxTA1pVBsYvgjnN8GHHzMYaTIIwuiLwkHUlFp88eAPuHtgFgpicpzZiO28Biz9C5uEbdD0w_OLCOSwn52ThIIX3p2icxYdqz5vBa0aajUHWnyQOdE4sf-Z5qvXYHOqTxGBK0H0fir4lADVRFhB6EjIYnm-82IUOzsoEWqIYrO1w4BenlA9sqYW36q5F_4aTz0s5oYtRZ8lWLmakOmS7OAz83e6pvYU-R2-X4HvMqq5pfPCeFDAfCq85mh5XhjpfaDmK2aKpo_MxClsoEv6YP2mUxf-fd838ClG1l8-l6yC1vP81HsOM2kms.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "data": "gAAAAABrE02KpUzSb7c2BHXakwabKYYGI1q-dAHPT5ExfkI8Q6qUvEPx0JpA0UKMgxLyayomuQqiV0RXDgmT3sW4DNECjLl1BcwvRimLbMW_JMKc8pXGtieEDCzbd12_Zic8pGlAeFf11CtxnrQGRQXifIxB2LcpOQayo4svWZfecnM9tVROM3OwglRv3aj-vImnugZ61olsp9ec8N4jOI451bGBghVwL5jwBDEMQYiBjBIXUVI5fl2bzG6Z19pxvElWcJoOeOywf_MBPuH46nmpMGET0TropdPx1kLXd3gnSPMVPs3u3B5Q956hUVjoNP9kjfAMZHJPqPKaPLIXzAxabkTrVuDMWeN9InouUT-XbM9RqLdRx-31ZP3Hq27yI_b67eaLVzw5lgvTFBYNFEkN2z-8u1DmgVJPk_IDDEbK6sq1Jl1yEmQY_mokzU7zMcpMjoPH5zg4BTIRt6PiKZTcVu7oHSKWYxlry7jZbx6cbx1niZiqw5ufWRoA-KLeDGkpr31geIUQMH60t-XBqnElj2LbX7HDkqSwc8b2In6cAuyzHg79wZtqSyDlICQgmtPKOjzuv8U176pgWwiR53x_-PmNY69JvVgQFGwNx8fKvhx85-pB-Bjw8Q6g_hVCxcqq0IasbhsHDe-glW-3HVI-M8yYo2xkUni0VEF4MuAXYxDBsYndS4mnOaZm5GzmmbdLNWad2ujPvxu04EVwuE5NTITr_3hx8q6QfookzQwBSCsgR6Drqe9C_UZ0uGxPPhrIdmaiiycOE21TU3DQWymyQGdaCZ7dA6qk9u3vdWjp1sZou8cei3TLXOLw_3j0Jjhwt4hm2jucKycuMYnhzDw5R3PR4rSZFNAo88zGDBdTQ3XpBkbuj7RcdgUXhFR6uudBly4ve0Ltj1mecsdLQJXVLI9OtFS9U4zYhqNJf2tx5tjbsmVOSM72vgMvZ2BhaPxbeKIdJH9rWcBIFMizPREQqe0ldA2BBneQrfXG1gFABQSUcvGJnMwj66FtOXpDF3gABCY6a9XEO2WyFFYl6h1iYATP4zCikJe_qensUlMoDM2v5dDaj8T8-BDwS3iVBVAPU6RWoQgpVau3mXL5FhqBLnhjctNwwhCuju3TRdIvmK-AOAXbkROi-Bsn87xbI9IiVbRYb2xzDZE6UPmLLQt-Eh7-4ly9dJzHbm6xwm6epvo3sPJZvG3EgG2UAILmXDuy1vUr4SOcy9aCGjiuYHjGRiuXwhZYVdIawiGFE63ES08LkTcH4f4Q9BPVAE5QP_n4ZPeR6QMOFJib7-9TRseyLPTrdekhJD9rWysXELPn6UvRDWlNSJaVCHwy5xcME-tJkZBfU0zOj5Vgv2E10DGSD5icJ90ZART9Q3PscbBv93C-jNHBh7MoAYfldtdPYskRW-CTxCCie_TzxiXPrniftIBJ-AJt5pyR_1wD8IrdR4ixm0oO7o3tb-z0uR11GG8YFjziVBCxG15-mzos-8PQeb45LU7p9wsuqKdtr4uy2kJiuGDMviLPZBGA4ty21Xi_UYqA4pjIi-h7fHSvmu1NqvBkKPrSsvTtz7d0Qnawf0Zo9muhRbyjYLnkD1heBzKdMrO4dCRZCehKDAclD4iUkjIKS_JnRbW70-zu5HjMw1AKfkwVgp_7_uCXTmqZkCMyfkNqYmxwxrbswCGLSJig3-FnXhOdJy08DaHbGsZ-SGD_9oSCfma1i51C8uhEyKJAMyfDH1tmZJOsk24zSGLxKP2tHF5crWBR-SB6h8WvkWgcocQ9aCxv2rEX28W6umcpoGXzKq5-q-wizgznt4_SwLv_eF_HtMI-zYwR6XaMDnmGZhxrWYmTpZG2S6ootx0vN77Pi8YPJshqxxE3njN6SKmUdoHtDEkStS1zrxN76OadInuz7cRB37myjq3UD9IFwkLosYFCPyVgvky-VHxJjcmdAo2PvhlEnxO4VwDkgh1_0Uz4VR2Ev86kg3KrzJsn03u7Io3H6wPmcWOSJTh-mO3_mIIi2SrlXZEh0I9ZQcFk44RGtPwiwPxfjaEQQ0psVg43mB4i79OLglOLKV-ZHNfhYmQdhhiCmwiSZ4WA69Q9SRwwQHUcTNwdjB3T9txYeApqB0uwgPBrJYTy8-_l6KaBu_Az8iuAxeog3twiWDXc-29Xxi66RRZUGoW3andPE8X0CDYVvo4SCmsX46pt6M__4LhhczP_C6-XWr-rf-93n8HQH_ur-OYlS4Phdm1h_-Wt_xWo0tuXepp7LN1fSJig5ixADDZ426Bd7ZD3GYpBdDGPG3Yf4hPfqna78UrSPyFI_Ao0sb0jdev6Vo7tVoX9v5Mcb9VVM3EjQLzuMtVtQplPw_h6kRqVHP0q2qookBfVj-K0uifEvpxS3j_lLs5v5lp3bCCbqgl4MljuJ-XzfjHyQg_cZnfd3lYtWtipJQirdS1-EvLWfb0q3ibepEiQ4V0drpmkGjL47dA3DnLePTDd26nXr0pC995kAhJ4csBOY61z7Fa-dcGsE8ULj4h3c090R3a-uDBgcQR3CzAefOMzBu5NTyeG7KZI0Ao3QGC_8oew-Kn2LuJwbWtpDQhmbGVr3RxZvZRHuzFkKncKBIsX3oENcZk029zb1SnJtz1CTOkprTTP1VIZouM14LfLQuX2naSAjXAmNIQ-ThQGVpXGSW3Ju6kGzxOe5tJW6E8lmO41-RXiW1aoSgENZDQS2dZgadtzzAYqbvi30mTPzZP8Es3DTUSBmSrSgjDQwY2Nl529cW2U0RlgjB-Qxdj-k-Hlvoi4ChkvqPOWxua93Hj98oiUpW98Jvi4ObBvzjE77c6jKFNAtTA9DZJyl_f86yIpxLeQhY63Iw9__SNfE8KQcZne9XeLZ-G-veKWcOTl6fkRb1faVS1AW_1H2ECaH68ds--L7Zw-Qq4YmqQ_jL85Q9pz32sMoDLvfIzLEtKEkV_5xMaEQBw3Z48mKV-jIyxNVK0Bsaqhr5R1w_07GouKM6YDtao9hC8YAGvglvCNKaAyhMxTJ6sbiSLV0y-K9a1R4Z6-eCaghwly0pJVVbDKSfPWhpG9mxIIun2vT5ETc82wQoSXVTRBtO5lptSTgp-VhST32LKfgSCI1S7CteIWVjTY5cfdE4aC76PXLlftbq7T3mqEPnufvXjt5IyN1Qdjdp_iE1cbxXCwVvbDvfcNUw3FGXiDcx_DnXdKbsYcKSYLWY3nkzHHajYo2vDxbRt-xoVPP-BvA1MoIPOi7xMwmVpVbNGHTP3Ifj2v4IClbJKmbt-t6BPM22Y_1r3BkjH9YHt2q6yW4y3HQxQYnS6WvdtkkZfds0cw_ht1qIfy-TcZCmeoBTgFLU7p7JldKr06GT5oIpP3Aszp_dwPWxv2gTKJAyZMgdG0tUHc1c4YdTIA5xAtO7MuTIfbMbE15K5FTJFwbyc8G9bjBJaX9XSpZTcF1JFzTo4_yG8W3GocrwESKUQriiojEpSaDsq7gyux8piShkjZ2E-zePWXj-jN_oVBWFx_JZCA8yh5LemBgqdDfzjycaoA8ev8n3gCfur-Qu1Avn2edaKkrAvz_jS2s3gQ6PwmvDwMbkDfkE_tvNiydNjQejAkYhA4q4-QeckyOZOTvXBUj-4RdR22sHdfPPfNA2dW2SxpmLvkchF7R3Rr6a88UGxH5-nYczHSIcArZI_3tqXBbpy2tbnv10cGSkdOnKUEi0nk2MfA9PEi07KZOjjX4fJrzn5P2EC7tt-KqCobhmhLhxJwbpALLlpzkTJ_obKtI6oJEZuQ9XCXHmEL-jOgSzGjkpLApv3WKFxOvlG56qxMO1eFo_jIWJjePgQhJufT_Y6sZ5PTyiwoGUDYODUM6TJTtLQYGknrRF4sp4MQC1Oumj-4U6W7Jv0_2LE=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
                   "format": "openai-responses-v1",
-                  "id": "rs_0c21c4a5fd47a77a016b133692d09c87d2a7600d5ee687047f",
-                  "index": 1
+                  "id": "rs_09ccbf4bd2061edd016b134d89527087d281322ce05ec7951c",
+                  "index": 0
                 }
               ]
             }
@@ -68,9 +62,9 @@
         ],
         "usage": {
           "prompt_tokens": 2945,
-          "completion_tokens": 191,
-          "total_tokens": 3136,
-          "cost": 0.00013626,
+          "completion_tokens": 221,
+          "total_tokens": 3166,
+          "cost": 0.00015126,
           "is_byok": false,
           "prompt_tokens_details": {
             "cached_tokens": 2846,
@@ -79,12 +73,12 @@
             "video_tokens": 0
           },
           "cost_details": {
-            "upstream_inference_cost": 0.00013626,
+            "upstream_inference_cost": 0.00015126,
             "upstream_inference_prompt_cost": 0.00004076,
-            "upstream_inference_completions_cost": 0.0000955
+            "upstream_inference_completions_cost": 0.0001105
           },
           "completion_tokens_details": {
-            "reasoning_tokens": 66,
+            "reasoning_tokens": 101,
             "image_tokens": 0,
             "audio_tokens": 0
           }

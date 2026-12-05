@@ -30,9 +30,9 @@
         "content-type": "application/json"
       },
       "body": {
-        "id": "gen-1796421376-9sQtYtO71hd16ROkkjh7",
+        "id": "gen-1796426845-F3cOjfVr3B3yH9KEDSPW",
         "object": "chat.completion",
-        "created": 1796421376,
+        "created": 1796426845,
         "model": "openai/gpt-6-luna",
         "provider": "OpenAI",
         "system_fingerprint": null,
@@ -45,22 +45,16 @@
             "native_finish_reason": "completed",
             "message": {
               "role": "assistant",
-              "content": "{\"facts\":[{\"what\":\"Bärbel Kühnapfel feierte ihren 60. Geburtstag im Gasthaus „Zur Grünen Aue“; serviert wurden Käsespätzle und Apfelstrudel.\",\"when\":\"Freitag, 27. Februar 2026\",\"where\":\"Gasthaus „Zur Grünen Aue“, Überlingen\",\"who\":\"Bärbel Kühnapfel\",\"why\":\"N/A\",\"fact_kind\":\"event\",\"occurred_start\":\"2026-02-27\",\"occurred_end\":\"2026-02-27\",\"fact_type\":\"world\",\"entities\":[\"Bärbel Kühnapfel\",\"Gasthaus „Zur Grünen Aue“\",\"Überlingen\",\"60. Geburtstag\",\"Käsespätzle\",\"Apfelstrudel\"],\"causal_relations\":null,\"from_attachments\":null}]}",
+              "content": "{\"facts\":[{\"what\":\"Bärbel Kühnapfel feierte ihren 60. Geburtstag im Gasthaus „Zur Grünen Aue“; es gab Käsespätzle und Apfelstrudel.\",\"when\":\"27. Februar 2026\",\"where\":\"Gasthaus „Zur Grünen Aue“, Überlingen\",\"who\":\"Bärbel Kühnapfel\",\"why\":\"N/A\",\"fact_kind\":\"event\",\"occurred_start\":\"2026-02-27\",\"occurred_end\":\"2026-02-27\",\"fact_type\":\"world\",\"entities\":[\"Bärbel Kühnapfel\",\"Gasthaus „Zur Grünen Aue“\",\"Überlingen\",\"60. Geburtstag\",\"Käsespätzle\",\"Apfelstrudel\"],\"causal_relations\":null,\"from_attachments\":null}]}",
               "refusal": null,
-              "reasoning": "**Planning a birthday event**\n\nI’m tasked with organizing a significant event on February 27, 2026, a Friday. It’s a 60th birthday celebration, so I need to think about the details that will make it memorable, especially concerning the meal and sensory experiences. I’ll also need to provide the required information in JSON format, including the event start and end dates. I’m curious about who Bärbel is, but I don’t have any specifics on that.",
+              "reasoning": null,
               "reasoning_details": [
                 {
-                  "type": "reasoning.summary",
-                  "summary": "**Planning a birthday event**\n\nI’m tasked with organizing a significant event on February 27, 2026, a Friday. It’s a 60th birthday celebration, so I need to think about the details that will make it memorable, especially concerning the meal and sensory experiences. I’ll also need to provide the required information in JSON format, including the event start and end dates. I’m curious about who Bärbel is, but I don’t have any specifics on that.",
-                  "format": "openai-responses-v1",
-                  "index": 0
-                },
-                {
                   "type": "reasoning.encrypted",
-                  "data": "gAAAAABrEzcC9vtXNgxgd7VmOKKcbCRdqorPuj7ya48eOy4kGgkWYj6Qw6ikq4IDX5FYmEmT6gVzxA9yVoQUcOo5UvB_EPhBtpKWGtpt9-3SIGGJqc5Y2IB9FDnXdfHgUa5u929gryErv48JCt6CkZ-xh3f0T2URLFe7j01ICU_fnXXOfnYWiqUiU2MK9ztxBCydMKb38xBXPNK3Dww5kLlf8LOg2-1smAl9oQN7flTaMty4iWzSEXZGZwFnhpEkxnVAMaKAGo8J_kjaEctAhb-1kljBoTbVgMWFG76dA2MDUwkYIzRVhapTMiViPOkW_FT1718z7cGZWqAHqxjfXIySNPGqL5A21DgMQnR2PlvLKZesCnfiIVnQlgUeVxVl8VUP45_QSwOZzeVWWR7BBrCjA9hLWtYI-MOuovChN1V2SpYzWy8zcUw2A_nC8beIjj4qnXlc8KuhXegUDbE-942hoKNbJ_6qf2fDN-oHn66YSjnFh88gqAmYLlPyEhblSaVnWNp6vBk_Zv3AD164svXM7UPPPMTPZrRk5Peqz3rq3cB3BAtQIBX57Pi7EYbGEFaWuwjPLwMwDaBAZO0gBKL-wZ11rFggobMJcRpA3esmvE0Z3d-4c6jDl01BmHE25h0lqHBtYHdHpGn3SgqfHgPjXxvPBaZVhiuvs2ch4aG5KDJuLk3EBeqWCD8dtITCwbBt8aTWxApb5escIXJOB4c79uaaSVroSd3rvFFlqJ8xj2jCakuMRKbiPz1ntgKCSB1yYQTEvobtJo1iyMxVcJK1Ef3zee6mHW_hfJoqL5PYfTjejHogAh2Jwq4xjGJ6epsm3ViwC1tWgBKZSoOeN3uAbnu5GM9do86J6e1WQjHXa-QfArliTjpvMSv2v-Tzp_h48bneNz_lePsdexZvTVkYwfkw9vZZL8SK2pklTOzIdg_ySzuBTyyMzwksvwuKOcDvPPJvmdRhgzp2YdsT1intc_eFNl9lzpR8hDEZwAV5mhLVB52JTeobcKuVWyFgHnQZz8XPFSm5aBrYgoSNZ8PH5_FO72ZHRGIFVEZVVK32I7CcocaVEYg72_X_3Tz91D_hlQrTZ75LQTvZfXa5zdoQSGrQWHGxZr0UMhncsWf5Zb5j7szJEIhmImobMRnaOwVXXmFhYZbTg_6fAP3Xnx9zmFyz90MiBH3obdHejuQWrkQ8KH6tLv_NxB9twgsRJ8hjPZ9IZNcMA_bV2v94mQNJM8i3nv3prN-XP3wnYuf3syfakd7gCCIURUZlXylSUFKoJb3zI7dP502wNCdOdByfA84tOmv8GFGPeeS9KYvg7mboa-J9kgqKIekpiDdbbsQqU8hoiXSFlHY_F8CeK1XvvB8tyzyadTqy7SS4tgTLILUs75JUoaZEZjj31iWnjkpD3jvo4fx3ufpk4souz4B4Isn30IaASK0sXQQvD9wTofiuVesmlhgpYaqm5L-TW-KbTfAHIhJcXd0EigNN_bDQ3qflAJFNucFeMIL_HRRU5d683mJ6OJOX2aMf9oiOp0BIMnEfNkr9gxvxPAotuYwT7uVf4TGNarCRli2Z14mQmIZn44vjMqqJZg0EZTfeMABkKmT70tVrLJ9unLXc5yolvGEsiDAxk2UIqp4jLC3dnqkCArGbYCy3blzD7VNBOmFjpWp49pITl_e2gq7C5qXpYmWfk40lykXfSYiHubverlEOEIxHLxXLO_iwQd7QPMx5oe_LwqOwzwTjfIe_SheicJ5TH6QZleLqaIGWwglru8bR_u9ywxHg_kQMQbri9pLFxO3aTdpGNgcdDUscbZhUzs5TCY-NFkqQvlVrHXyLVb_yeH5tQC4siDw8YkTIc-QX-DCvgHmEO7MY5GIJiNMNUh2PwIcTLQu5oqK2kdmfYoLQBA6gEGkykVm8i28JAkFLKDhvvsMfOfzFO54z1gLA5--_QxI_6oFM67zZa93Uisk2QVpaZHwNTvzAT-oWUDAlt-xk0LEeLEMz80JCkOmkfvQhcUnijhwSn3ShyJCsOuM40R_5GkI_Plz-Ao-UdEY9blZFYsjTzCLi5WQ4Jo4dfarmNiFrdDf2I5d4G0NiacYWp0wnz3fSu_Au5oV6Yr1WrCpTJ3uuVvazkgtYTPo1LSS75Xq3vvuvPOoXlS6LDrzI3O30LCLQNWfARkxMkJOso8Qqv9ZCVHt-GfX_bv8rskwtprx9K1aUwr0wiudq_IS_hL15aOWO3E2mivL1WHJlDuSn45bKW5XKGW0PTpBwVXL5mLDdfIBDbOI5lwYi6a0PViKo3dtDLnaN9yHr8tLHOn259g76Ti4_6npjXD3D1x09_GV3TneSqUixmZJy7O-aYaY6cHCJQYNHDdl0s903Y9mnn-q8SbSXJv1O6t-0ASAQQyRdll8Ld2yT1kzHfO44qQ6cRMSgMDt6t7DF9_h1BgxhWIF0twPyoMNHg1iOcogQholL4ZhZB3sGEa-5xlw7TBqymabbzdgHnB2oxLHn2ZW--KaZ9VoSHUSqwRUh34XQr_W9w4-nOkRbfp4bEJK9vQmS0PjHiFnW3ds3MG8mxJExsfo8NO9rfn4HmruTaVri0P3ahB8RN42Fs97Jlh_NdttGQDZozAOMxhozTqgg4dvrROEiT-nyB8LLPGh73J2C5r4gi47Aa5hS0tqDZHY5dVLp90ZGp9vntJUerQ9KBjD-CKiE8xn3mJVzGdlDit-0etlHwUvFy47xOI3nQU05cRZQUaIHNUkEARcCq6Y7Bff0pkHIXZK18-Qkc9eVEzJPPpgUDxYNHOamPUI6MQUVy_iYltQmOLyUqituLqJDZ_IsIfCMazlTNB7NKbiaaZLT7mKPHwZfpGPGn0qsYGpATDDvx9VB2F_rsRtXPHeBFj_eUolfz78qAFBeIrHtgnYi-SReJKilXAXjy3GBjl0ipCh7Ba9SmVhT2mgKbOhLSdJT5oIZI-L_cM58zyzOhVL-e2v393yQ0GqAGcgB_fc7eWTBEQSg2j_0MMCly_PiX0SQK6Z_s9LNY4f9PYkupJBjvZKS3YpPC5tvFtXyhiqOBGS7YuyjCzI2BGrR3RI5llHmOJAilQz9U1iAsek-b5uWHrm49OoMseWpCCCYNJBnXLMe-9zYnUsA-xirMlXfcX366qO2ygtyTzvqFVs2Y0n9ciJ7knM-INHqnPGuOR4seZ_aQy6UDOfOn-pSLfMKaRnNWf8WlJieeDfJz5IanTG2xTI-WkHFPkNcl91O9-KnlOIr-lgjbDeDVG3ypBuUhzMSgeMWtQBy31He87lY1L0t83OdZ4PwxCMLuhb0Eg-7ZL0YAvaDZASohGopFbvZVrc-NdAvu3QgHxwd2JyjNbPAW9L0su-pjPlj92l_a7JprXAT6aNWtkSR6pe2oQ1BULz8Ft_ZLaVtSNOiFQPhhuGEjPyVMoljvzp9lERvWd2cWzVqv3Y=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "data": "gAAAAABrE0xe2uQSV9U1ZG_ACHCg7MCVVDVinrXKsfJ7vgOx7VrD4xN7dXAZweoIDjJqbRu1vt86w23RagUm5-85tVwyrHNrJLUtVHquIvvneNiI_zJFIlnh1EqtlKFRE6aZqA0QhQiPfIVFLMc8loZ2nEfTBkAnO1J-TJwWCOzT_o2XtgCEPW2LqL8mccZ9cw3Vzna_dSkyb2PC6j4uzb2xzYMtpqCU3-AmXl2rZYymmUzJSVfDMrzky2_OH3eglKVmokuSkOHfUcOsECmNJlojd165DI4OW80z3_ysNCpFPXtRYFa-JxJK9GEPofevDwc9YOHywoOuP0GAzoSyIVB9WcDN2VpP0NwSi9YjiEMn0NcMUg_MyTpmbjCgtBE1nxtwKVuQZFBI_qQngiHYm0XZmCBa4HvCDvfvK4MDna6c7fZSHov9mRXYAjGCeTEjYAC5xkTQpudZbre5K9taEHZYghQ9_ueG5Sn2h0ZdI9CIROV9pOIorkulS1-IM9JUzlZvFOW-j_ND3fh71GilaC4_NYst_VppmIE8R53aPsiZfgiBFe55OU_gYG_RZC9PX3Ob6b9FT1kM3cT1NmZbC1GPV8U0mr6q1JPo1CpBMlNJzvm2a0vwXk0sQ71luBS7Ll7dh_zWQybaB_Y2372u6Q0jg-FLI0v1-9pYsUNfE9Yu-ELWCirCfQcepiQa2CogDMevH1ztI3ix06YMDCFg3_TtYWDrzlWPB3EM3P6NQBXQn1G35kgP0h8BYaA6gw65YX2zguU4uqF2D--yKn8xhpueKuhT5phhL3AFQdrN_esjpXd_kRh6R3Pdqj47gIYUFrqY82zyItbrDeoxjURJ1jVUw0nLL3RlV0YOw-jxxSfMvi0bc_6dYZU8_V0H4LcEtuVXeM71QcKn5BfUmBP-9guYAw2FjLJYq3p3NTb8GQ3SOySZ0uxN4lmzOy2vcfZR1A2T6cCeN9FvuGsBFPNmY7Gjtah5oOjWEn6UHduq5kCBCB6N7BJ9QyI85GA-BUocZJ8Pd0obhRAnZMQoyYtkATtvXg1jrzVon-LscJIby-JjBxAbqW82tv9qnei3GWCBFJ-Ecc58ZixLw8-iTR2Q0hI4t_IYX9gAn87pQaCE90WXXE1VPG2MLb7bFq8Xsqbfch8aIoBrBP7qTZ2q0Q25WraU8nJUoozk8Q-e7zHVtMc8RqGt5i6jJzEEsKiSinXIFAfXLBtQNmIq3Rca7Mh6iChTjFnmtdoG6xuWdwqjeX-C23b21O45yva035dFWkQ4J6fSoWk_KESDnyjJQqBilnOBXIJHsGCVgbUuQeuYEQek_fj1CUyDsB5OoI9Ixtueqlbc75IRpLalt50-oQgJAjhvgIYVUryJoZBTV2kwT3Zw_HYTvDyHciixMFjO34B3I8aBW0ERNGGcbTZmG44WKIELKr5Aa-4lYidoR1N_Y1VuznYWKRUsOMNf9qfNoRO5g7UA4iUATSDEwpImal1cXv1sXLPpFhjnaMo6AQmXBNVWrzgaeJOfuD5V_asHeWFXgmyUmxTIZKO1KbBnS9aa9UJcGaghYtCShUy7VrMhBIcglgwYn9ecqFN2L12vOuNuTLt_mQHSRcMlywypfyAQMQSju85iBstpYM38IJ9D3ChAPGVtvtG28aBBxIs0hTsuOsNAUq-Zwsp84Q60H8OXkml1k9VO5T5psOwBckp3fcN7_RPRUhJFyOxZmyo3N2r0eQ8wk4dg-RQnKJtpm_Dxbem8donkGpkjV9QFHeL204TiJbeUFGGo1awdjMtU-6fdMQM0zu3Raf8ukti6Vk3lEDRUSzHBfiFHzHHuYgD_yhbKnPjC_wVUjWBHXjKHa47vls8AZjKEL6fpOXu4EN6p-g7biMIlEQtYlSSRxyVnPXHEjtehvmp8s1VUi0TliQrGdR-tp5Fr2GNpxTgJDBv3rzMyjrLyN7KS42sTmysdCS6gfQSyn0Jxrctdm4A0Ld31WMXlS0XkhRSooruUKuElrZDeczlzwt1f0t5kfNegzwTJ5BGFXFi0o1lFyAKbCo5Yh8qQdhIbk_gr5_uDoAuNn6G4Q5B00EPpgpSel5rPSlUPPwZVOQkHKO5SjQgBc4HyZPTBxGfngKV13X6XkBeaFO1faIHPebd5IpjDf9e-Hgdgcjwh68AtEwCavHR4tVuFOl4FuYoSVl7pfX9Jmwe3w-cdOBie8qMJaOp-2zvv4udHDjKSNosZdFQttIFZbUON_lnTqZE_Lj2krcKX2OQXidSKLJmMVf_ta8PU9eBNxXHAGU8MnK4OMf_-PB55o2Brc3B5a-AM18z3U4M1bIFV5TXKT_3g3NNP2GLk0M-nUYjEuKY7-0R56nV1DZKVy0jI9Ge7TUu0DN9J4R0mncFkUVQ51WzIhIrb1_2SyvvaRVU1Ft0RxwLSsNz0Kaur9Vsh0ccbhFGl0sUW0-W-bnIPtMnlInbpASw6fdvQrSj3CMpMiTvIUf7ZT-t8B-nwOjO-TLbB-4leIvFfHeALzbpjQpADLF7doS-7JlqKrmtJrRidwWbTcWUB8SmsSasY4swmWAc4PUrqkKOsu3qDzYw8NSqSxnPfggFZceDDIDwBXAmuB-6tN9-rgoB43wtSY-b0pYiXokU9sNKT2IGNIdPOwCnHjM89SNeMNlJ_9j5yw-et7NWZxomzBZbUYU7YUoETCzsLjHaFeF_6veQuaNEmaSGcMZHVZ_gOpPSdp5dV0cTgIJwOYkySra_WwDngEvTpS0MXkm8veH3eHdpkGedZs3Jd5mPmFmKxOZlieybUuEDAnS3NF7UfkwHGHZYz05us0Y1ksAqoieTA_e9bOti1Ug8jgEEwNTidB1j02p9ZEIG1p23EYFiDff7nJshCgtKoyhDRo14vkdNjzhnZ6AaTECvpCg4Pxh_1fXy-ycG877Pm0toMhfL3f8XqSr0Wdcv9cUUOqoolz1eOq68k37vmh1Dzx4VOGIyrviFY6uuEaRsv_k4vcT0sEccUX6PfDrLZY5H0jCpQSheY3NkzZOVZtytbmGgIMFQ8A4pwDgR5wnFRoAyKzaTAiUWoBQZM31nnYhnPnawhibFMqYzqzX7rEjrnX_LuDTNnjQqi_MpyxtCpLyIIwtttwMhi1oPphblSdrzCKOVhOqME_LX2e7oneBKHUIl9TESkj3rqbKOL2cmjgzSgJCHJfqvrQDQwP6SbfHy8nUYHxTbNjBbZw12dxk1NzMQRmLesYUxW2CF1zZOFKJiVeH17L1akiRepPOgSZUfXjb9RfWy9IJpj6qgEolXom2D9BNOJo7AKGC1m5WpZ90RSF2abEXEhSvHe940bs6DuV8Ze5uApXzH568cNC6nA-Q85qpbwxiwVrlH6PgeenzdhNl5hKmCMepRX4tTWqRMVKBT01Gj9pOmI3mZKNrB90WhB6f25qjY4RJCnVSuzWyZTu-5ufqZ9Rvn-VD92fA7tFBzUphNuhd3wye6RQw-1PKjzKLcoW9yzoHyYssxD4X6mVz0HB9wflID9HQajdOz2GaC__sSs7VQzhaSByE378pb010-oxA==.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
                   "format": "openai-responses-v1",
-                  "id": "rs_02c6bc154b9cad64016b1337009eec87d2873855506a6fe039",
-                  "index": 1
+                  "id": "rs_05760d9735901388016b134c5dbbc887d28809c7552d457e96",
+                  "index": 0
                 }
               ]
             }
@@ -68,9 +62,9 @@
         ],
         "usage": {
           "prompt_tokens": 2965,
-          "completion_tokens": 244,
-          "total_tokens": 3209,
-          "cost": 0.00016526,
+          "completion_tokens": 247,
+          "total_tokens": 3212,
+          "cost": 0.00016676,
           "is_byok": false,
           "prompt_tokens_details": {
             "cached_tokens": 2846,
@@ -79,12 +73,12 @@
             "video_tokens": 0
           },
           "cost_details": {
-            "upstream_inference_cost": 0.00016526,
+            "upstream_inference_cost": 0.00016676,
             "upstream_inference_prompt_cost": 0.00004326,
-            "upstream_inference_completions_cost": 0.000122
+            "upstream_inference_completions_cost": 0.0001235
           },
           "completion_tokens_details": {
-            "reasoning_tokens": 66,
+            "reasoning_tokens": 74,
             "image_tokens": 0,
             "audio_tokens": 0
           }

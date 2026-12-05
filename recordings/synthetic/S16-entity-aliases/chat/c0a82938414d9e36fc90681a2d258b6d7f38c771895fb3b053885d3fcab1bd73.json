@@ -30,9 +30,9 @@
         "content-type": "application/json"
       },
       "body": {
-        "id": "gen-1796421180-Kpy4i8BO9t6V0VkUaiyk",
+        "id": "gen-1796426924-cLrkcBBmKrLlZPs0RaXp",
         "object": "chat.completion",
-        "created": 1796421180,
+        "created": 1796426924,
         "model": "openai/gpt-6-luna",
         "provider": "OpenAI",
         "system_fingerprint": null,
@@ -45,16 +45,22 @@
             "native_finish_reason": "completed",
             "message": {
               "role": "assistant",
-              "content": "{\"facts\":[{\"what\":\"M. Albers подписал накладную на полки, а ученик Пеллингема Тобиах занёс их.\",\"when\":\"пятница, 27 февраля 2026 года\",\"where\":\"N/A\",\"who\":\"M. Albers; Тобиах (ученик Пеллингема)\",\"why\":\"N/A\",\"fact_kind\":\"event\",\"occurred_start\":\"2026-02-27\",\"occurred_end\":\"2026-02-27\",\"fact_type\":\"world\",\"entities\":[\"M. Albers\",\"Пеллингем\",\"Тобиах\",\"полки\",\"накладная\"],\"causal_relations\":null,\"from_attachments\":null}]}",
+              "content": "{\"facts\":[{\"what\":\"M. Albers signed the delivery note for the shelves.\",\"when\":\"Friday, February 27, 2026\",\"where\":\"N/A\",\"who\":\"M. Albers\",\"why\":\"N/A\",\"fact_kind\":\"event\",\"occurred_start\":\"2026-02-27\",\"occurred_end\":\"2026-02-27\",\"fact_type\":\"world\",\"entities\":[\"M. Albers\",\"delivery note\",\"shelves\"],\"causal_relations\":null},{\"what\":\"Pellingham's apprentice Tobiah carried the shelves in.\",\"when\":\"Friday, February 27, 2026\",\"where\":\"N/A\",\"who\":\"Tobiah (Pellingham's apprentice)\",\"why\":\"N/A\",\"fact_kind\":\"event\",\"occurred_start\":\"2026-02-27\",\"occurred_end\":\"2026-02-27\",\"fact_type\":\"world\",\"entities\":[\"Pellingham\",\"Tobiah\",\"shelves\"],\"causal_relations\":null}]}",
               "refusal": null,
-              "reasoning": null,
+              "reasoning": "**Extracting event details**\n\nI need to gather the facts about an event that happens on February 27, 2026, a Friday, before March 1. M Albers signed a delivery note, and an apprentice, Tobiah, carried shelves. I’m thinking of consolidating these two actions under one event since they’re linked. It’s important to separate the significant details, perhaps mentioning the shelves and names clearly. I'll need to ensure the data is formatted correctly in valid JSON with all relevant fields included.",
               "reasoning_details": [
                 {
-                  "type": "reasoning.encrypted",
-                  "data": "gAAAAABrEzY-kCVzgxh0Dvcda1eWghgAoKR6pQRMfHTgYhMRO35PW5KyxDCD3hro6B1xluJonyQYQAYotipi83VjH4tzGuU_aDB-h_BlXWZfZ0U007wpXUF3xCZNxenXCfP-3HR_1umGtLZ8XhvVYdwZgw6Tl_eeVcxGYaMQCUKHFnbxJPgG6cRE2EPXpiYTLDh3S8GE7sr8S4-5uiNSZOVq_yr4MgXLKdKTw08_hHfHO2A6-ZZe_iFcuHT-Fpm0CfdTPD1szLdnH89HZUmrCVYPVrvythEavALS-FwkQioPZsLUXmrDn11ashddSkS-hUb21Dr-PlHG-DlA8xNktu6v8IWly9DhtCckZMfQb9VCPPZgYiOxBDgC7PfDPXydUjxAbalFt4GZRueDp0gubZZbtGVB75hRcqk7QIYQo3a-qad84qaBKQ1w-jBnxZrmNHT3dKpSc2FkRKpk7visySKNHWq6qfmv6NgAOzstq3tM9NCUGhI_wmzeNqHrd5_vUt2dbJEYVL9OYo0drQpUGc_DphIZcKaP2KQAkpTK0FxHaeHOxAGTXTXbpjDQHz2KaHMgI92Wggcc986skK4gYBBxC_QDYPaoUDc5jrtQlE8yWBypeoqx1rz3GuYdqXyq5CcavrLpIQTZ8PbJhR1CxXBdEkvyn-EVHLo8QOLsg396pWH_c-oc8ztpO-Z6MADartgC2b9K1R1JtaakhWpQ2YIhps30-_pBDzXaOuIkBFMWzDUkgk9rxAN7Rin3EtOsKRef-xPB5lFnzMiExdh2lk14EdSkJQYZpAAOzQq0S6sAFL3fzHHK5hDICOBZbxZMhAOBDnLHjl6B1c3tCThTLi5FyUDVz-b57oC4g8L9Xse6EB1yPTwU88ns_aIY33Mu83Lv_1-c_-BoSDJh3mkqax_uHvKY5cIcXvH5ljCDlqfVtrSxUQcMIws8NjgDAgs5iZhhYoiWoDL8HZtcPdWqp8OhYV1nSxTre_XWJtPBqMOHN2qpcg_DO7x6RR1RRVqhYgBuUqPjmYVsdxTTjZgWEWB228hram_mPE6ZsdeYfk00sNTlNQDT50TXcok0J0Lh95lsEsZiJU2NHqY2BC2xDov32ZZZMEC1g8lH_hUegZ9Y0PGaEgMdIjd4UG-MruLzfQMKh3bDjYfmhPkC0Mzy49dtrddUMjg2lyIP5L0Ll82IcArLSCBFX8na2lHRiOSS_zTND0yj7EoDfj-9w3jZY3Hvke0BHmjWfXuyhWuErBdDrAQ5cit_E2WTgga3V9cgjjZievMlwFMOGg20WZnVR5a73ajIFupM2S6Gu3VKFpmCIbG-cyBXYsTqx6QHWBbcXqdofwizkPom7syJYKG2CWjQ1P364-UHLXbu6uMRxlth0yQcGWtz61zehQYCvAWAz1Bop-tbrzJf_x0qDVwTAc7xnUdB2xtxePkT-G-_kf95cInJ_rpdPgnBuHtT7-HefjTGboF6S6T-SWthmKyStx-AD2QHc2mCHfr1fYIMW54IAyL-T88zI8B0C5RlxdY0IiMb8d6PvWqTfoA2qDnIXqV8_WA33B0SghC0VWZv-9Y2WNqGU4f0KdsuBfD26RKNXT-tIVo8jUcuwWfzH5X9HnZ6aB_m1gX_uJ8llpPtfStFjlWAfQ_oJbg1rFmls1kL5Y5YXkg_t-Hx4oC-Z5G9wYt-CC2bSkQGnBJECYaoJiGthHFKZFSIw5mIm3AjQCQaPgf8_n1FlijyAMmelLb2rMEJCzj9k2BTPf8vqaYzRzNeSthJY_mKdAujKtiIpqnR2lgpbdNPolQSL5HUAgEBLyNdgOQ7Tl1j9mUO_q1Rf4aBbyASgamxJsIVB5VPiczPdJSXZV5eLuSjq47wXni-s2LPwdIZN7NXUcEikL1C1T7RPvkSL65HEL_y7sQKxOF7jJV43fVDk9CCUUTC4aVokdSo9HAxbfkN3q2ZWorRCzdEMVPtLAqrpRW5pgy1ZxdyFqXcgr327H1sh9tDctPEtBY_AQODnDhU4SQb4DN2_wHtixuH3wptrRDlZze0XkoIMb4X7woZru4UmnmkKH1bQ9jKmdpUH-LWMB-cLCi5w8JgL_tk0DORvzDmHjBEk5ob-ClGxG7CC1HfVXYrX0cfck409KX40WTMghyJPq81hux7WvdFhWS4mNAdoNq_rjRx0KOeIPhOaIVn4YN33TXZXUE4ouK1jTNrMebR3H1un5I6Rfo6DjntniqhJBOoijjb7iseGXhKQ20BD7m-Mx2LUe05K9mMUCFq6MvBzEeZIJj5axDoLLYaLvDsM0hpXfpn1vbh2tsUIQW1FSNl4dqgnTFzWV2uNCnYW9-zqjdOs0Pc0iAXKqr-WjCYFd5O_j17y7Hrmpu7nRYZAFxc5Px6EzzX55s85miG9pkvaj0wErUqGgsqtpPYfZtcaSiFdyntYVitZkIcXkZE_NwXJ9nrDoq8jzwcz8HH_f01SZ7aGMQaYzYhjOOhDaR9X8Pnk1kRZ7V7nhJUFSfs_fzyu2vizc9nL8w04BbM2ztm6s5C2gLuAnNe1lVsD1cQ9x07C1QclcY9zsJqP8l8tRIwBsFJu_rctR_Y0T8nxEA4quTuqSDg5Ffuqw7Q8vv5pmMgWQzXWEG4DKMa_U4FxrbuZjufrHN7KLFwp7tH1pWdpSFNydVe9wEGZRZm6DPLhBX6W4T7W_J57OdHfxIgfv8ddV293kNdKDp28R7yyH-SA08qzPrxAeXDL3mHTKRT-HSc937W8yuExMjl_4haWKaOFrJZTrOlQymSjbTMePcqxlWr7eOJEApZeZ8x9mrGmSkeB2YR90SpnI6lmxcJaVA9XpOxsAFbv_DGiARYt4MDOLVtLsNzoZ7wpTsfPnZwre-MuKb796vAxyFYqOez3Bl61-bZvKotYJwtPZaxfk5pYPxAYunt2_AZ-JP5HoXXke-xrhUIxiFNzBWU_ncK5zXc3Y39GYCkHmznStM7C6EYwk1EZH1hFDMj9OsbUu9OYqcS5jK95hnKiEx9o1XXIelxeY5uNP1J1PqQ27RXK9oRKVCzcj33AAHazvoH1uMq9bn0LaNzbJxth7GunE1A0FoClCHTGrCrBssarhCDmnmavsOKRjjBcVdg_BDbbjPr6TFSwVTuv7J8v7cbYaRyw2bQFep_fn6eW12jctdfPcIaFPD6EGg6BFDWwLRDVAONcdONrJ-UOSJEhUeDhLGo0hXP8XMbM8pUMacR-BhjzQQtqqpJHVtTN0kq4ea8WFuv2kZGdE1vGCOir3Rgz4JXgazrBxq2fAIz0A0AI1Dm7Xt3ow_Gi_PuS2J-R_jRSUdC1bTMtcbCqzx_eRgNmD0Hij6Q0djazvg_wYZX2IrzPnk7YOYP5JNymt6ZK670mXdLapq97LTMJhFhTU2jpHmcJr18WnmvPaF1951tq7r17kobx4_X1-Q-znJNiloXwlm-d-ZuO8O2mIQ6l-Fy2oY--j2Jd3809RzdeacuG2iwGtrXHl-PBzKG7ThCVmjZm-XcYxfwnM9z-FFPY5e10UiAgLqm1aMgzFfEojPCEikvVdHP7YJxESCD8Y947cYeAZFQnsYP2q81V9SS9uDfDHivXafxW4IlUYvtVBKY7u-rcGKkfjAITplh2_tVgKhkX-YEQLpgMXnLcdg7-5C02qRkQZa1s-mR8e0wNIGJX3pYw7VQSPs0_GYxxrtDd4Er9AMuOmTFkQa3IhLVKGpeNuiSABQpuJO_H7NRTRDP7ORFEt39SR1whvikBJ_za6Ye-SA=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "type": "reasoning.summary",
+                  "summary": "**Extracting event details**\n\nI need to gather the facts about an event that happens on February 27, 2026, a Friday, before March 1. M Albers signed a delivery note, and an apprentice, Tobiah, carried shelves. I’m thinking of consolidating these two actions under one event since they’re linked. It’s important to separate the significant details, perhaps mentioning the shelves and names clearly. I'll need to ensure the data is formatted correctly in valid JSON with all relevant fields included.",
                   "format": "openai-responses-v1",
-                  "id": "rs_07e74a03ffd78fdd016b13363d596887d2a73f6f72cc9d9c0f",
                   "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE0yuGPNuu1tQesAZYn2SwyOAMnEUCgRlCZmkMKdfmS3hLqUqt1dlK90-7By_rewNZrGs2J1Mo4H2OEekKWBCqVo-wKAEZ0soVlGaMdHVT0PASrUy-E5E397UXiIt67bIowP2oz5634T5E5VeIqlWp-73kJ0ADB2aIjMLes9zSJZgnj_ai6oJR5QQsm7c0XWOXs6pIzmE1TRpxPstOpxfZX6wz3zi-zsUcXEBKv_M2Ptxkx660Ow71JPXVLOzUbAneHZUZl8ROxYw5hbFnetJBNs5PnhzQuVko6PqqCj4GH8_S3N98RskB__ECUvQs0OZchtsLHhko16UtbwaPvrv53aupNTmyohXFOWRwQL7Ud09_DF6ZLjwdSA0xulO3zULqduDVo-3L_erNz7GF8pcBDqDmYlbDsULMPmbc__jhRZV-F4D1VZIi_jCjtV_CClJoG9HisAgVPrx6ooEDPZ7B20h3EQDdZkroMbbnEs5JJvFrGW2LYSkzTVkUWQsVc7WOcK_S2HQgztuhN4PYjd4aAQpzv0GWfqCgXoZqBIt3ZVGxGLUdwWaB_iFp71ViyVhrW7T-8jKmq_OkOeAycRaaTiiCqnnqf1T3qe2bO0WtvUqRzKZwfWk_Cu7eX1NR5UF1GDkoz1dxWhQSecdgOn9-stw33rCfaScaXkJ6pL7hZJTWWuKP46EnlqIVTYz-FIy68QOhIqmjzc3aI26pZU7Cp1KsvY-e4_pjn5OUR1xmdn_I__aAgQL74cr18-fpYZF6Hl59auDvixyn-NYVvs0MO8uCPn6EkKqobWuDhbSLGpXSJKr3D4bhFYLTTYVgy-zyW6B0svAjN6_nU3xdWrW1vlyY4yO6cgUdyHREkV4LUpSvULqssU2hGkvAb29-4AXyU5EUPYJRTP2lvFa0r5BIax_UBwAoBoQV6fFYxxNyqYE1VySt5uoIRgWLTCYCN070_NaThUmnKZ1NWBXfbf9RuYnYyhdepitCvbDMHW7PBWT10H32gg-lFGMuJ3zeSZMOy_qbs2_jNMtDFbdggoRG155k_iyYhWZQ4QqWnDu3Iw6_u28Q30H7uzalOnUvpDS99-ntaDku99_eqVtaTSeS-TT05rplu_2NB1Tuv0ROAA2MCDvAuQP7oo9TtVLturt4oB6o6G4Kg1RCGvcInycmKqolR64OJWJJcMBSYYLPvxJKxuDryIOj5DKB4Hx0_kuU3gI4vIzhR_ZbYBGUV0UYxWS1PXwXffIIPfBQDRATw41d1TzFp6Pg63iZVDSCOaPMdOyYwe1yn71MGWLAQJU0BetjspPsqOHaQSPN0K9PXMlFQFJsst4wxYNNLL7iIsl00oKyJ_fMh7pIMspy_dByR99vRg6j7Z6MVc4sMOp2bhq53OLfb4_BAtcdG_hDKryzRXXzYM2yJWCBvaoGOBEinuKdcgChFuEHVM5YQMfyjOq3lUdqw0nYw4ousZ63LSnpDC-5oJkI7JF16yzqs4sA4yOZHhbJKGCgmlzdGgqd15PGkeedREdcQluLakn9qEN5B9VU1X5V27WAecUIzLp1Gqotynyqu1o70EUHveEQIP33q5-C5PMscpCOwPeMbmYE9xKK1dqNMLoYsdKlycq6CzgVk4T0leOVMIpD0sGduS-HniVAonuBOYiiidDukANZvWaq3iOM-k067335HR3z83fdam8v7O3ByN22wVs3Wmsyn6izR0nKQvh9V1rD6XspPNDiw58WNl0noS5RLsra-L7fLvV7k_c1XDImEJOXnErZcLtajHkWtRs6rl2tIjuPqy1SZrEKbPtyi_Q6ARVypZuYQdbIawpUE8yFaHX2H76vkZjzazSmQC4LUzi--UXXLFDfzpNUyift8qG5fCrauTdTYONqS0KJBOVpGP7sNIFizCTK5Zqi2P29ZSfkdQD7MSTrkFtVYKZwOv1DeULqA0f88RFKQiVuOYekTrycL8PvE4CE8h5vpISQSG8TG6jW0UJ9MFlt0pdZBP8WYzkZSa5xS1P9_XtwSG1AqBnYcRnjbJdkaYq72flb4PRmUHLcwlbYH8TOc8KpCKys9SkavmYnzUPnLb_DFUCzqVicehqyjCc_7b-sD2YnIpnlBIwP0v6hErAV-NDVZORzk24g6h2hGYoiVn200HFHvsukoxA3qN8efEMbiW5XdSo4jmm-xIHPxg1rn7-ycQ7I5IY-x06EsrJcjM8vb3k1Y5Z14Y7rHoUEREtJ3iaX2HOHl_JBWJkVCPGOp2_mvZUssQy97rx3iDBwxjQmpNjq_chbUgPQcjZT29SSwI81weIucrNKrmPY4mWXsI5tjfUnhwKLSiBSpLeqk0UKiaK6I6UG_kKS5IykPD9y8UWTRaAEojD_n6WpM07fFGRaZ_esz3uUdl8YpVqCEB_Kq-oIzD1ng4f_Iaql7OBirbH4cMwh9pNtWOQYwLfUk7UN7E2gFa0lfHOVethCL4UPjQ8FtMCgBke40rNT1mNcsnaZE4LorzQyiqg7EO7Jcww4-AGVQ8eo_zo6UgWjkhmGh3zC9KWIHehgmmlW9CvSYX-5Z9TPOfUGJ3Y8tVd3ZflHI9lgkVErVJyKG1OuA0uN9zHtBoka3tDtAMqXHnHiflZFZrbRwfvAYv0HEwdRjZdJnfUbDjxTwpceEUk1OH_XRYbmLXFBK3UD6cDPIdSbjpN5fAw66N2WY7RCoR91SNqbBfP-rJ6yFviMMqhA2UJ2O4Uc0HF87uiMNWnXYL_QvyiddqyW4mducIxbf3vKM3mxu_PrjYvLpP5iXsawu_xKVtYD4gZfUQTLKAtOgli6xHE4mfI8jVyN9OXwGkOmZVX5JQENlqNKywPd5NqfPUYnpxwv7dribSfuwgLZgm6cdIgJ-n85LYvo1CWH1lW2ZxuWq0qB_OtKQJak3_h7NPy4opW0Kftz3lVf_yvNV1J5NxtOmlBQYN6SfwytCRXfsatWaw6EEpHVobWOsHcSAYn_djr1WgwXsbRZU7C9U5uzjvcsG6fTmhq3kavrvibQTd0BZ4fupzgC-blrgz-JLYveFW44JqA2NaW8ofYf8ukcl2BCIVuCV8K6JvxZkXVkYer4ySJv4Q2KVNjU4T1GR136pN3jVSEqjtntdXm4pKDT7FFuAwZtyKAzr2CsYtLHwd5kvnByAJrcLMJ4S-_GdyEo8thZF58esTjK2KnEwbq31kiZVXDQmAKscZJUVdYqnoZvXT0aQTdIwAOqBKIzdAGPXPRbg6VYgS62tUhwXrG3rjduUNZKnwKRjAcq7tJk-wkXHOcC0JQ4TQadp7vDD5hZnHYIregg5Sl3VZabqCoVbGT_qf89PX9EFx-G47sGJE8CfEWSfyt7cHnm5JDpTbxCrWqx_hV2KJYTXBbOw8G8vmVr-yVt8Tm8G3IBwbD8DK0vS2x32IpCj-SR6sfPWR49wEG2RQ-MBedMe9KVBCvGUTCMVKDr6HoYMPuwrFLqXxaJ7RsIlejoCVwmqMGXbsb5O16kG37O3_P1YO-XS5L92X7Mahuat1_qh4Duvxupc24eQV08_nb3UWGkjL_SeBs2FX3eeqFmDU_6yxShRi2q2IHxIFF9HS37wDaL0sZaxgQ4aiIbQdRAFcutmK8QPxpsTsEhkfacT-eKMN6ReVfYthE0TunWqEHc0OkARYdkm3fcbrWLMmmUfQ0q5XwAOMlgwNfHJb0bpyxlt5i6f39kRbVM4smBA08AI1CbwaRhSj0Crf1a26_Oszal6pD1WsZbEych90YLRtNRlhchW6dfZbOvHtCflctnizqRTurU73eogDChwdi23s15kTogAJx_-GxDalobCrNP2HcJFHBiBOX4EZyoc9whsigQv5L0Jgvz-mUbvovkaIFYRrWAuyFUsPf_zh4NKrD42wQNmNs6aBeWXkYunwqDgPlCwrU_HEPkf8v_KjivS8svtcP6NRL4rOXfdQyEABBC0bv-xvEa4hx_-SSyzH08WNwh3gG87cLhyuCmCO8AkzYafViqigThn6_-B5Tuem2gldFart21X4bASqoHdOvVMDGjFjCt4WllKrwWsPrfkjjumiHeOCVm5cbLZrw3Xsyyxt-lwyyZEhzmmv-CdFUQ1c0oh0z_oEfv_EY3u8KQ88WrcrjVGrP4xK2kDfAGgO9k-FCpkjGryFXDo5EXxQgEnumM64HPefjBqRPkgcldfiJQp4EPpuJeoIm-H1KlRHAmwgYYrBHTsk-tt5M6abJ8O3mguOJvl9L1UBqp86eauohpg_ISrxnQx28oU46yfv-2Ag=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_07ba48d445f0913b016b134cac75a887d280b1eb6893941fa0",
+                  "index": 1
                 }
               ]
             }
@@ -62,9 +68,9 @@
         ],
         "usage": {
           "prompt_tokens": 2946,
-          "completion_tokens": 249,
-          "total_tokens": 3195,
-          "cost": 0.000165385,
+          "completion_tokens": 339,
+          "total_tokens": 3285,
+          "cost": 0.000210385,
           "is_byok": false,
           "prompt_tokens_details": {
             "cached_tokens": 2846,
@@ -73,12 +79,12 @@
             "video_tokens": 0
           },
           "cost_details": {
-            "upstream_inference_cost": 0.000165385,
+            "upstream_inference_cost": 0.000210385,
             "upstream_inference_prompt_cost": 0.000040885,
-            "upstream_inference_completions_cost": 0.0001245
+            "upstream_inference_completions_cost": 0.0001695
           },
           "completion_tokens_details": {
-            "reasoning_tokens": 90,
+            "reasoning_tokens": 127,
             "image_tokens": 0,
             "audio_tokens": 0
           }
