@@ -1,0 +1,6 @@
+package: apireq
+generate:
+  models: true
+output: models.gen.go
+output-options:
+  nullable-type: true

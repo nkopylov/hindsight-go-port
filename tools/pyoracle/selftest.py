@@ -19,7 +19,7 @@ import oracle_fns  # noqa: E402
 import seeds  # noqa: E402
 
 SERVER = os.path.join(HERE, "server.py")
-NAMESPACES = ("pyfmt", "pyjson", "pyre", "pyiso", "tokenizer", "tags", "config", "routing")
+NAMESPACES = ("pyfmt", "pyjson", "pyre", "pyiso", "tokenizer", "tags", "config", "routing", "binding")
 failures = []
 
 

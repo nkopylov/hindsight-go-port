@@ -1,0 +1,84 @@
+{
+ "route": 103,
+ "name": "api_delete_bank",
+ "methods": [
+  "DELETE"
+ ],
+ "path": "/v1/default/banks/{bank_id}",
+ "cases": [
+  {
+   "name": "valid",
+   "method": "DELETE",
+   "path": "/v1/default/banks/g4bank",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "unknown-query",
+   "method": "DELETE",
+   "path": "/v1/default/banks/g4bank",
+   "query": "zz_unknown=1\u0026zz_unknown=2\u0026zz_other",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json",
+     "x-ignored-params": "zz_unknown, zz_other"
+    }
+   }
+  },
+  {
+   "name": "path:bank_id=missing-bank",
+   "method": "DELETE",
+   "path": "/v1/default/banks/g4-missing",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "path:bank_id=encoded-slash",
+   "method": "DELETE",
+   "path": "/v1/default/banks/a%2Fb",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Not Found\"}"
+   }
+  },
+  {
+   "name": "routing:trailing-slash",
+   "method": "DELETE",
+   "path": "/v1/default/banks/g4bank/",
+   "routing": true,
+   "response": {
+    "status": 307,
+    "headers": {
+     "location": "http://testserver/v1/default/banks/g4bank"
+    },
+    "body": ""
+   }
+  },
+  {
+   "name": "routing:wrong-method",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank",
+   "routing": true,
+   "response": {
+    "status": 405,
+    "headers": {
+     "allow": "PUT",
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Method Not Allowed\"}"
+   }
+  }
+ ]
+}

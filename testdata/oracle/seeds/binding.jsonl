@@ -1,0 +1,5 @@
+{"fn": "binding.request", "args": {"method": "GET", "path": "/v1/default/banks/b/memories/list", "query": "limit=5&tags=a&tags=b", "body": ""}, "expect": "ok"}
+{"fn": "binding.request", "args": {"method": "GET", "path": "/v1/default/banks/b/memories/list", "query": "limit=x&offset=-1", "body": ""}, "expect": "ok"}
+{"fn": "binding.request", "args": {"method": "PUT", "path": "/v1/default/banks/b", "query": "", "body": "{\"disposition_skepticism\": \"9\", \"x\": 1}", "headers": [["content-type", "application/json"]]}, "expect": "ok"}
+{"fn": "binding.request", "args": {"method": "PUT", "path": "/v1/default/banks/b", "query": "", "body": "{\"name\": ", "headers": [["content-type", "application/json"]]}, "expect": "ok"}
+{"fn": "binding.request", "args": {"method": "PATCH", "path": "/v1/default/banks/b/aliases/a", "query": "", "body": "[]", "headers": [["content-type", "application/json"]]}, "expect": "ok"}
