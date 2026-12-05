@@ -23,6 +23,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/middleware"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/router"
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
+	"github.com/nkopylov/hindsight-go-port/internal/operations"
 )
 
 // Deps is what the handlers need.
@@ -43,6 +44,7 @@ type Server struct {
 	rt    *router.Router
 	d     Deps
 	banks *banks.Service
+	ops   *operations.Service
 }
 
 // New builds the router for the configured base path and registers the routes.
@@ -58,11 +60,12 @@ func New(d Deps) (*Server, error) {
 	s := &Server{rt: rt, d: d}
 	if d.Engine != nil && d.Engine.Pool != nil {
 		s.banks = banks.New(d.Engine)
+		s.ops = operations.New(d.Engine, s.banks)
 		if s.d.BankBefore == nil {
 			s.d.BankBefore = s.bankBefore
 		}
 	}
-	for _, reg := range []func() error{s.registerMonitoring, s.registerGone, s.registerBanks, s.registerAliases, s.registerBankConfig, s.registerFlagOff} {
+	for _, reg := range []func() error{s.registerMonitoring, s.registerGone, s.registerBanks, s.registerAliases, s.registerBankConfig, s.registerFlagOff, s.registerOperations} {
 		if err := reg(); err != nil {
 			return nil, err
 		}
