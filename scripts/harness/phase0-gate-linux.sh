@@ -24,6 +24,9 @@ git clone -q "$src" "$out/clone"
 git -C "$out/clone" submodule init -q
 git -C "$out/clone" config submodule.reference.url "$src/reference"
 git -C "$out/clone" -c protocol.file.allow=always submodule update -q reference
+# The container cannot follow alternates into this host's .git: make the submodule self-contained.
+git -C "$out/clone/reference" repack -a -d -q
+/bin/rm -f "$(git -C "$out/clone/reference" rev-parse --path-format=absolute --git-path objects/info/alternates)"
 go_version=$(go env GOVERSION | sed 's/^go//')
 uv_version=$(uv --version | awk '{print $2}')
 rc=0
