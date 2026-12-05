@@ -1,0 +1,246 @@
+package config
+
+import (
+	"fmt"
+	"slices"
+	"strings"
+)
+
+// prelude holds the values resolved before the field list; their errors come first.
+type prelude struct {
+	llmProvider                 string
+	llmModel                    string
+	workerSlotReservations      map[string]int
+	llmTemperatureConsolidation *float64
+}
+
+func (p *parser) readPrelude() {
+	p.pre.llmProvider = p.envOr(envLLMProvider, pyDefaultLLMProvider)
+	if m := p.env(envLLMModel); m != nil && *m != "" {
+		p.pre.llmModel = *m
+	} else {
+		p.pre.llmModel = defaultModelForProvider(p.pre.llmProvider)
+	}
+	p.pre.workerSlotReservations = p.parseWorkerSlotReservations()
+	p.pre.llmTemperatureConsolidation = p.resolveOperationTemperature(envLLMTemperatureConsolidation, pyDefaultLLMTemperatureConsolidation)
+}
+
+func (p *parser) parseWorkerSlotReservations() map[string]int {
+	out := map[string]int{}
+	for _, d := range pyWorkerSlotTypeDefaults {
+		reservedEnv := "HINDSIGHT_API_WORKER_" + strings.ToUpper(d.K) + "_RESERVED_SLOTS"
+		legacyEnv := "HINDSIGHT_API_WORKER_" + strings.ToUpper(d.K) + "_MAX_SLOTS"
+		rawReserved, rawLegacy := p.env(reservedEnv), p.env(legacyEnv)
+		if rawReserved != nil && rawLegacy != nil {
+			p.fail(fmt.Sprintf("Both %s and the deprecated %s are set; they configure the same value. Keep only %s.", reservedEnv, legacyEnv, reservedEnv))
+			return out
+		}
+		src := rawReserved
+		if src == nil {
+			src = rawLegacy
+		}
+		reserved := d.V
+		if src != nil {
+			reserved = p.pyInt(*src)
+		}
+		if p.failed() {
+			return out
+		}
+		if reserved < 0 {
+			p.fail(fmt.Sprintf("%s must be >= 0, got %d", reservedEnv, reserved))
+			return out
+		}
+		if reserved > 0 {
+			out[d.K] = reserved
+		}
+	}
+	return out
+}
+
+func (p *parser) customLLMProvider() string { return p.pre.llmProvider }
+
+func (p *parser) customLLMModel() string { return p.pre.llmModel }
+
+func (p *parser) customWorkerSlotReservations() map[string]int { return p.pre.workerSlotReservations }
+
+func (p *parser) customLLMTemperatureConsolidation() *float64 {
+	return p.pre.llmTemperatureConsolidation
+}
+
+func (p *parser) customLLMTemperatureMentalModelRefresh() *float64 {
+	raw := p.env(envLLMTemperatureMentalModelRefresh)
+	if raw == nil {
+		return p.pre.llmTemperatureConsolidation
+	}
+	return p.parseTemperature(*raw)
+}
+
+func (p *parser) customQueryAnalyzerLanguages() *[]string {
+	raw := pyStrip(p.envOr(envQueryAnalyzerLanguages, ""))
+	if raw == "" {
+		return nil
+	}
+	return orNoneList(splitStripLower(raw, ","))
+}
+
+func parseGeminiServiceTier(v *string) (*string, error) {
+	tier := orNone(v)
+	if tier != nil && *tier != "flex" {
+		return nil, cfgErr("Invalid HINDSIGHT_API_LLM_GEMINI_SERVICE_TIER: %s. Must be one of: flex.", pyRepr(*tier))
+	}
+	return tier, nil
+}
+
+func (p *parser) customLLMGeminiServiceTier() *string {
+	if pyLower(p.pre.llmProvider) != "gemini" {
+		return nil
+	}
+	tier, err := parseGeminiServiceTier(orNone(p.env(envLLMGeminiServiceTier)))
+	if err != nil {
+		p.fail(err.Error())
+	}
+	return tier
+}
+
+func (p *parser) customReflectLLMTimeout() *float64 {
+	if v := p.env(envReflectLLMTimeout); v != nil && *v != "" {
+		return ptr(p.pyFloat(*v))
+	}
+	if v := p.env(envLLMTimeout); v != nil && *v != "" {
+		return nil
+	}
+	return ptr(float64(pyDefaultReflectLLMTimeout))
+}
+
+func (p *parser) customEmbeddingsMaxInputTokens() *int {
+	v := orOptStr(orNone(p.env(envEmbeddingsMaxInputTokens)), p.env(envEmbeddingsLitellmSdkMaxInputTokens))
+	if v == nil || *v == "" {
+		return ptr(int(pyDefaultEmbeddingsMaxInputTokens))
+	}
+	n := p.pyInt(*v)
+	if n > 0 {
+		return &n
+	}
+	return nil
+}
+
+func (p *parser) customRerankerMaxTokensPerCandidate() *int {
+	v := orOptStr(orNone(p.env(envRerankerMaxTokensPerCandidate)), p.env(envRerankerLitellmMaxTokensPerDoc))
+	if v == nil || *v == "" {
+		return nil
+	}
+	return ptr(p.pyInt(*v))
+}
+
+func (p *parser) customRecallStrategyBoosts() JSON {
+	raw := p.envOr(envRecallStrategyBoosts, pyDefaultRecallStrategyBoosts)
+	var keys []string
+	boosts := map[string]string{}
+	if pyStrip(raw) != "" {
+		for _, entry := range strings.Split(raw, ",") {
+			entry = pyStrip(entry)
+			if entry == "" {
+				continue
+			}
+			name, level, _ := strings.Cut(entry, ":")
+			name = pyLower(pyStrip(name))
+			level = pyLower(pyStrip(level))
+			if level == "" {
+				level = pyDefaultRecallBoostLevel
+			}
+			if !slices.Contains(pyRecallStrategyNames, name) || !slices.Contains(pyRecallBoostLevels, level) {
+				continue
+			}
+			if _, seen := boosts[name]; !seen {
+				keys = append(keys, name)
+			}
+			boosts[name] = level
+		}
+	}
+	var b strings.Builder
+	b.WriteByte('{')
+	for i, k := range keys {
+		if i > 0 {
+			b.WriteByte(',')
+		}
+		fmt.Fprintf(&b, "%q:%q", k, boosts[k])
+	}
+	b.WriteByte('}')
+	return JSON(b.String())
+}
+
+func (p *parser) customDecisionModelTimeout() float64 {
+	if v := p.env(envDecisionModelTimeout); v != nil && *v != "" {
+		return p.pyFloat(*v)
+	}
+	return pyDefaultDecisionModelTimeout
+}
+
+func (p *parser) customDecisionModelMaxConcurrent() int {
+	if v := p.env(envDecisionModelMaxConcurrent); v != nil && *v != "" {
+		return p.pyInt(*v)
+	}
+	return pyDefaultDecisionModelMaxConcurrent
+}
+
+func (p *parser) customDecisionModelMaxRequestTokens() *int {
+	if v := p.env(envDecisionModelMaxRequestTokens); v != nil && *v != "" {
+		return ptr(p.pyInt(*v))
+	}
+	return nil
+}
+
+func (p *parser) customMCPEnabledTools() *[]string {
+	if v := p.env(envMCPEnabledTools); v != nil && *v != "" {
+		l := splitStrip(*v, ",")
+		return &l
+	}
+	return nil
+}
+
+func (p *parser) customReflectKBSearchMediaTypes() *[]string {
+	raw := ""
+	if v := p.env(envReflectKBSearchMediaTypes); v != nil {
+		raw = *v
+	}
+	seen := map[string]bool{}
+	var names, unknown []string
+	for _, part := range strings.Split(raw, ",") {
+		n := pyLower(pyStrip(part))
+		if n == "" || seen[n] {
+			continue
+		}
+		seen[n] = true
+		names = append(names, n)
+		if !slices.Contains(pyKBMediaTypes, n) {
+			unknown = append(unknown, n)
+		}
+	}
+	if len(unknown) > 0 {
+		slices.Sort(unknown)
+		p.fail(fmt.Sprintf("%s: unknown media types %s (expected some of %s)", envReflectKBSearchMediaTypes,
+			strings.Join(unknown, ", "), strings.Join(pyKBMediaTypes, ", ")))
+		return nil
+	}
+	if len(names) == 0 {
+		return nil
+	}
+	slices.Sort(names)
+	return &names
+}
+
+func (p *parser) customMentalModelMinRefreshIntervalSeconds() int {
+	raw := pyStrip(p.envOr(envMentalModelMinRefreshIntervalSeconds, ""))
+	if raw == "" {
+		return max(0, pyDefaultMentalModelMinRefreshIntervalSeconds)
+	}
+	return max(0, p.pyInt(raw))
+}
+
+func (p *parser) customMigrationIsolation() string {
+	raw := pyLower(pyStrip(p.envOr(envMigrationIsolation, pyDefaultMigrationIsolation)))
+	if !slices.Contains(pyMigrationIsolationChoices, raw) {
+		p.fail(fmt.Sprintf("%s must be one of %s, got %s", envMigrationIsolation, strings.Join(pyMigrationIsolationChoices, ", "), pyRepr(raw)))
+	}
+	return raw
+}

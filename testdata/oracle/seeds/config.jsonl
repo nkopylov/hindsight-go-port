@@ -1,1 +1,2 @@
 {"fn": "config.configurable_fields", "args": {}, "expect": "ok"}
+{"fn": "config.from_env", "args": {"env": {}}, "expect": "ok"}
