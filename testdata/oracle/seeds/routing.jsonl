@@ -1,0 +1,5 @@
+{"fn": "routing.compile_path", "args": {"path": "/health"}, "expect": "ok"}
+{"fn": "routing.compile_path", "args": {"path": "/v1/default/banks/{bank_id}"}, "expect": "ok"}
+{"fn": "routing.compile_path", "args": {"path": "/v1/default/files/download/{key:path}"}, "expect": "ok"}
+{"fn": "routing.compile_path", "args": {"path": "/x/{n:int}/{f:float}/{u:uuid}"}, "expect": "ok"}
+{"fn": "routing.compile_path", "args": {"path": "/x/{a}/{a}"}, "expect": "ValueError"}

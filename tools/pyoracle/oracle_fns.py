@@ -597,3 +597,7 @@ def _sleep(a):
 def _exit(a):
     sys.stdout.flush()
     os._exit(_arg(a, "code", int, 3))
+
+
+# Namespaces owned by later tasks live in ns_<name>.py, each with its functions and seeds().
+NAMESPACE_MODULES = [importlib.import_module("ns_" + n) for n in ("pyiso", "tags", "config", "routing")]

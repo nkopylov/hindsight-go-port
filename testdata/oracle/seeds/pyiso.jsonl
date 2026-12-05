@@ -1,0 +1,9 @@
+{"fn": "pyiso.parse_iso_datetime", "args": {"value": null}, "expect": "ok"}
+{"fn": "pyiso.parse_iso_datetime", "args": {"value": "2026-01-02T03:04:05Z"}, "expect": "ok"}
+{"fn": "pyiso.parse_iso_datetime", "args": {"value": "2026-01-02"}, "expect": "ok"}
+{"fn": "pyiso.parse_iso_datetime", "args": {"value": "2026-01-02T03:04:05.123456+05:30"}, "expect": "ok"}
+{"fn": "pyiso.parse_iso_datetime", "args": {"value": "2026-01-02 03:04"}, "expect": "ok"}
+{"fn": "pyiso.parse_iso_datetime", "args": {"value": "nope", "param": "end_date"}, "expect": "HTTPException"}
+{"fn": "pyiso.parse_iso_datetime", "args": {"value": "2026-01-02TZ", "param": "end_date"}, "expect": "HTTPException"}
+{"fn": "pyiso.parse_iso_datetime", "args": {"value": "2026-02-30", "param": "end_date"}, "expect": "HTTPException"}
+{"fn": "pyiso.parse_iso_datetime", "args": {"value": "", "param": "end_date"}, "expect": "HTTPException"}

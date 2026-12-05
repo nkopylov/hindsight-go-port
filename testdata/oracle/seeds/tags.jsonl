@@ -1,0 +1,31 @@
+{"fn": "tags.where_simple", "args": {"tags": null, "param_num": 3, "table_alias": "", "match": "any"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": null, "param_num": 3, "table_alias": "mu.", "match": "any"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": [], "param_num": 3, "table_alias": "", "match": "any"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": [], "param_num": 3, "table_alias": "mu.", "match": "any"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": ["a", "b"], "param_num": 3, "table_alias": "", "match": "any"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": ["a", "b"], "param_num": 3, "table_alias": "mu.", "match": "any"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": null, "param_num": 3, "table_alias": "", "match": "all"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": null, "param_num": 3, "table_alias": "mu.", "match": "all"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": [], "param_num": 3, "table_alias": "", "match": "all"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": [], "param_num": 3, "table_alias": "mu.", "match": "all"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": ["a", "b"], "param_num": 3, "table_alias": "", "match": "all"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": ["a", "b"], "param_num": 3, "table_alias": "mu.", "match": "all"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": null, "param_num": 3, "table_alias": "", "match": "any_strict"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": null, "param_num": 3, "table_alias": "mu.", "match": "any_strict"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": [], "param_num": 3, "table_alias": "", "match": "any_strict"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": [], "param_num": 3, "table_alias": "mu.", "match": "any_strict"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": ["a", "b"], "param_num": 3, "table_alias": "", "match": "any_strict"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": ["a", "b"], "param_num": 3, "table_alias": "mu.", "match": "any_strict"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": null, "param_num": 3, "table_alias": "", "match": "all_strict"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": null, "param_num": 3, "table_alias": "mu.", "match": "all_strict"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": [], "param_num": 3, "table_alias": "", "match": "all_strict"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": [], "param_num": 3, "table_alias": "mu.", "match": "all_strict"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": ["a", "b"], "param_num": 3, "table_alias": "", "match": "all_strict"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": ["a", "b"], "param_num": 3, "table_alias": "mu.", "match": "all_strict"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": null, "param_num": 3, "table_alias": "", "match": "exact"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": null, "param_num": 3, "table_alias": "mu.", "match": "exact"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": [], "param_num": 3, "table_alias": "", "match": "exact"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": [], "param_num": 3, "table_alias": "mu.", "match": "exact"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": ["a", "b"], "param_num": 3, "table_alias": "", "match": "exact"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": ["a", "b"], "param_num": 3, "table_alias": "mu.", "match": "exact"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": ["a"]}, "expect": "OracleArgError"}
