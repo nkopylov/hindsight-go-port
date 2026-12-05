@@ -80,3 +80,10 @@
 {"fn": "tags.groups_where", "args": {"groups": [{"tags": ["x"]}, {"and": [{"tags": ["a", "b"], "match": "all"}, {"not": {"tags": [], "match": "exact"}}]}, {"or": [{"tags": ["c"], "match": "any"}, {"filter": {"tags": ["d"], "match": "exact"}}]}], "param_offset": 4, "table_alias": "mu."}, "expect": "ok"}
 {"fn": "tags.groups_where", "args": {"groups": [], "param_offset": 4}, "expect": "ok"}
 {"fn": "tags.filter_clause", "args": {"tags": ["t"], "match": "any_strict", "groups": [{"tags": ["x"]}, {"and": [{"tags": ["a", "b"], "match": "all"}, {"not": {"tags": [], "match": "exact"}}]}, {"or": [{"tags": ["c"], "match": "any"}, {"filter": {"tags": ["d"], "match": "exact"}}]}], "param_offset": 2}, "expect": "ok"}
+{"fn": "tags.trigram_set", "args": {"text": "Wren \ud83d\udc26 it's_x \u0130"}, "expect": "ok"}
+{"fn": "tags.trigram_similarity", "args": {"a": "typescropt", "b": "typescript"}, "expect": "ok"}
+{"fn": "tags.expand_token", "args": {"token": " TYPESCRIPT ", "vocabulary": ["typescript", "TypeScript", "mongo", "mongoose", "user:alice", "user:alicia", "name:ts", "\u00df"]}, "expect": "ok"}
+{"fn": "tags.expand_token", "args": {"token": "user:alise", "vocabulary": ["typescript", "TypeScript", "mongo", "mongoose", "user:alice", "user:alicia", "name:ts", "\u00df"]}, "expect": "ok"}
+{"fn": "tags.needs_resolution", "args": {"groups": [{"not": {"tags": ["a"], "resolve": "fuzzy"}}]}, "expect": "ok"}
+{"fn": "tags.resolve_groups", "args": {"groups": [{"tags": ["typescropt", "mongp"], "match": "any", "resolve": "fuzzy"}, {"tags": ["typescropt", "mongp"], "match": "all", "resolve": "fuzzy"}, {"tags": ["typescropt", "mongp"], "match": "all_strict", "resolve": "fuzzy"}, {"tags": ["typescropt", "mongp"], "match": "exact", "resolve": "fuzzy"}], "vocabulary": ["typescript", "TypeScript", "mongo", "mongoose", "user:alice", "user:alicia", "name:ts", "\u00df"]}, "expect": "ok"}
+{"fn": "tags.resolve_groups", "args": {"groups": [{"tags": ["typescript", "typescriptx"], "match": "exact", "resolve": "fuzzy"}], "vocabulary": ["typescript0", "typescript1", "typescript2", "typescript3", "typescript4", "typescript5"]}, "expect": "TagResolutionError"}

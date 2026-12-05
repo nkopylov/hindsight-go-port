@@ -87,6 +87,40 @@ def _index_only(a):
     return _tags().tag_clause_is_index_only(_arg(a, "tags", list, None), _arg(a, "match", str))
 
 
+def _resolution():
+    return _hs("engine.search.tag_resolution")
+
+
+def _trigram():
+    return _hs("engine.trigram")
+
+
+@fn("tags.trigram_set")
+def _trigram_set(a):
+    return sorted(_trigram().trigram_set(_arg(a, "text", str)))
+
+
+@fn("tags.trigram_similarity")
+def _trigram_similarity(a):
+    return _trigram().trigram_similarity(_arg(a, "a", str), _arg(a, "b", str))
+
+
+@fn("tags.expand_token")
+def _expand_token(a):
+    return _resolution().expand_token(_arg(a, "token", str), _arg(a, "vocabulary", list))
+
+
+@fn("tags.needs_resolution")
+def _needs_resolution(a):
+    return _resolution().needs_resolution(_groups(_arg(a, "groups", list, None)))
+
+
+@fn("tags.resolve_groups")
+def _resolve_groups(a):
+    groups = _resolution().resolve_tag_groups(_groups(_arg(a, "groups", list)), _arg(a, "vocabulary", list))
+    return [g.model_dump(by_alias=True) for g in groups]
+
+
 @fn("store.time_clause")
 def _time_clause(a):
     """build_time_clause; start/end are ISO strings for datetime.fromisoformat, params come back as isoformat()."""
@@ -131,6 +165,17 @@ def seeds():
     out.append(("tags.groups_where", {"groups": tree, "param_offset": 4, "table_alias": "mu."}, "ok"))
     out.append(("tags.groups_where", {"groups": [], "param_offset": 4}, "ok"))
     out.append(("tags.filter_clause", {"tags": ["t"], "match": "any_strict", "groups": tree, "param_offset": 2}, "ok"))
+    vocab = ["typescript", "TypeScript", "mongo", "mongoose", "user:alice", "user:alicia", "name:ts", "ß"]
+    out.append(("tags.trigram_set", {"text": "Wren 🐦 it's_x İ"}, "ok"))
+    out.append(("tags.trigram_similarity", {"a": "typescropt", "b": "typescript"}, "ok"))
+    out.append(("tags.expand_token", {"token": " TYPESCRIPT ", "vocabulary": vocab}, "ok"))
+    out.append(("tags.expand_token", {"token": "user:alise", "vocabulary": vocab}, "ok"))
+    out.append(("tags.needs_resolution", {"groups": [{"not": {"tags": ["a"], "resolve": "fuzzy"}}]}, "ok"))
+    fuzzy = [{"tags": ["typescropt", "mongp"], "match": m, "resolve": "fuzzy"} for m in ("any", "all", "all_strict", "exact")]
+    out.append(("tags.resolve_groups", {"groups": fuzzy, "vocabulary": vocab}, "ok"))
+    wide = [f"typescript{i}" for i in range(6)]
+    out.append(("tags.resolve_groups", {"groups": [{"tags": ["typescript", "typescriptx"], "match": "exact", "resolve": "fuzzy"}],
+                                        "vocabulary": wide}, "TagResolutionError"))
     for field in (None, "created_at", "occurred_end"):
         out.append(("store.time_clause", {"surface": "memory", "time_field": field, "start_date": "2026-01-02T03:04:05+00:00",
                                           "end_date": "2026-02-01", "default_field": "created_at", "param_offset": 5}, "TypeError"))
