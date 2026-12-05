@@ -147,7 +147,9 @@ if response_format:
            first msg system & str → content += schema_msg ; else first msg content = schema_msg + "\n\n" + content
            enforce (LLM_OPENAI_COMPATIBLE_ENFORCE_SCHEMA and json mode) → json_schema strict:false
            elif json mode (off for lmstudio/ollama/volcano/zai unless overridden; retain override) →
-                _ensure_json_word_in_user_message (appends "Return valid json only." when no "json" word) ;
+                _ensure_json_word_in_user_message (no user message mentions "json": PREPENDS "Return valid json only.\n\n"
+                to the last user message's text (first text part of a multimodal turn); no user message at all:
+                appends a new user message with the hint; checked on the wire, P0.19a / 18 §C7) ;
                 response_format = {"type":"json_object"}
 openrouter and response_format → extra_body.provider = {"require_parameters": true, **operator provider}
 apply_bank_attribution (user=bank_id only if LLM_SEND_BANK_AS_USER, default false)
@@ -158,7 +160,7 @@ apply_opencode_session (opencode only)
 describes. The schema is a description, not the answer: never repeat it."`
 
 **Production wire shape (retain, default env)**: `{"model":"openai/gpt-6-luna","messages":[system+schema_msg, user
-(+json hint if needed)], "max_completion_tokens": >=16000 (if caller passes a limit), "response_format":
+(json hint prepended if needed)], "max_completion_tokens": >=16000 (if caller passes a limit), "response_format":
 {"type":"json_object"}, "provider":{"require_parameters":true}}` — no temperature (reasoning model), no seed.
 Reflect tool turns: strict `json_schema` named `response`.
 
