@@ -58,3 +58,5 @@ internal/config.cgroupAncestors	_thread_limits.py:72	P1.14
 internal/config.readCPUQuota	_thread_limits.py:78	P1.14
 internal/config.quotaToCPUs	_thread_limits.py:53	P1.14
 tools/configscan	config.py:3632	P1.14
+internal/pyfmt.Format	engine/consolidation/prompts.py:257	P1.4
+internal/pyfmt.EscapeForPrompt	engine/prompt_utils.py:14	P1.4
