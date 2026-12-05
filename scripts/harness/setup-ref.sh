@@ -94,7 +94,7 @@ fi
 # 4. libfaketime.
 if [ "$(uname)" = Darwin ]; then
 	[ -e "$(brew --prefix)/lib/faketime/libfaketime.1.dylib" ] || brew install libfaketime
-elif ! ls /usr/lib/*/faketime/libfaketime.so.1 /usr/lib/faketime/libfaketime.so.1 > /dev/null 2>&1; then
+elif ! ls /usr/lib/*/faketime/libfaketime.so.1 > /dev/null 2>&1 && [ ! -e /usr/lib/faketime/libfaketime.so.1 ]; then
 	sudo=$([ "$(id -u)" = 0 ] || echo sudo)
 	$sudo apt-get install -y faketime
 fi
