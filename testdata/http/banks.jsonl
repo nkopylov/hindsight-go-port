@@ -1,0 +1,29 @@
+{"id":"banks-list-empty","method":"GET","path":"/v1/default/banks?q=corpus-bank"}
+{"id":"banks-put-create","method":"PUT","path":"/v1/default/banks/corpus-bank-a","json":{}}
+{"id":"banks-put-existing","method":"PUT","path":"/v1/default/banks/corpus-bank-a","json":{"name":"Corpus A"}}
+{"id":"banks-put-mission","method":"PUT","path":"/v1/default/banks/corpus-bank-b","json":{"mission":"Answer briefly","disposition":{"skepticism":2,"literalism":4,"empathy":5}}}
+{"id":"banks-put-reflect-over-mission","method":"PUT","path":"/v1/default/banks/corpus-bank-b","json":{"reflect_mission":"Reflect first","mission":"m","background":"b"}}
+{"id":"banks-put-empty-background","method":"PUT","path":"/v1/default/banks/corpus-bank-b","json":{"reflect_mission":null,"mission":"","background":""}}
+{"id":"banks-put-settings","method":"PUT","path":"/v1/default/banks/corpus-bank-b","json":{"retain_extraction_mode":"verbose","enable_observations":false,"retain_chunk_size":2000}}
+{"id":"banks-put-bad-mode","method":"PUT","path":"/v1/default/banks/corpus-bank-b","json":{"retain_extraction_mode":"nonsense"}}
+{"id":"banks-put-bad-trait","method":"PUT","path":"/v1/default/banks/corpus-bank-b","json":{"disposition_empathy":0}}
+{"id":"banks-put-bad-body","method":"PUT","path":"/v1/default/banks/corpus-bank-b","body":"not json","headers":{"Content-Type":"application/json"}}
+{"id":"banks-put-reserved","method":"PUT","path":"/v1/default/banks/_corpus","json":{}}
+{"id":"banks-put-control-char","method":"PUT","path":"/v1/default/banks/corpus%07bank","json":{}}
+{"id":"banks-put-settings-new-bank","method":"PUT","path":"/v1/default/banks/corpus-bank-never","json":{"retain_extraction_mode":"nonsense"}}
+{"id":"banks-patch-name","method":"PATCH","path":"/v1/default/banks/corpus-bank-a","json":{"name":"Corpus A renamed"}}
+{"id":"banks-patch-config","method":"PATCH","path":"/v1/default/banks/corpus-bank-a","json":{"disposition_literalism":1,"reflect_mission":"Patched"}}
+{"id":"banks-patch-missing","method":"PATCH","path":"/v1/default/banks/corpus-bank-missing","json":{"name":"x"}}
+{"id":"banks-list-q","method":"GET","path":"/v1/default/banks?q=CORPUS-BANK"}
+{"id":"banks-list-q-name","method":"GET","path":"/v1/default/banks?q=renamed"}
+{"id":"banks-list-page","method":"GET","path":"/v1/default/banks?q=corpus-bank&limit=1&offset=1"}
+{"id":"banks-list-limit-zero","method":"GET","path":"/v1/default/banks?limit=0"}
+{"id":"banks-list-limit-bad","method":"GET","path":"/v1/default/banks?limit=abc"}
+{"id":"banks-list-offset-negative","method":"GET","path":"/v1/default/banks?offset=-1"}
+{"id":"banks-clear","method":"DELETE","path":"/v1/default/banks/corpus-bank-a/memories"}
+{"id":"banks-clear-missing","method":"DELETE","path":"/v1/default/banks/corpus-bank-missing/memories"}
+{"id":"banks-delete-a","method":"DELETE","path":"/v1/default/banks/corpus-bank-a"}
+{"id":"banks-delete-b","method":"DELETE","path":"/v1/default/banks/corpus-bank-b"}
+{"id":"banks-delete-settings-new-bank","method":"DELETE","path":"/v1/default/banks/corpus-bank-never"}
+{"id":"banks-delete-missing","method":"DELETE","path":"/v1/default/banks/corpus-bank-missing"}
+{"id":"banks-list-after-delete","method":"GET","path":"/v1/default/banks?q=corpus-bank"}

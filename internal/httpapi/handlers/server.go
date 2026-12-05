@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
+	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi"
@@ -37,8 +38,9 @@ type Deps struct {
 
 // Server is the router with every implemented route registered.
 type Server struct {
-	rt *router.Router
-	d  Deps
+	rt    *router.Router
+	d     Deps
+	banks *banks.Service
 }
 
 // New builds the router for the configured base path and registers the routes.
@@ -52,7 +54,10 @@ func New(d Deps) (*Server, error) {
 		return nil, err
 	}
 	s := &Server{rt: rt, d: d}
-	for _, reg := range []func() error{s.registerMonitoring, s.registerGone} {
+	if d.Engine != nil && d.Engine.Pool != nil {
+		s.banks = banks.New(d.Engine)
+	}
+	for _, reg := range []func() error{s.registerMonitoring, s.registerGone, s.registerBanks} {
 		if err := reg(); err != nil {
 			return nil, err
 		}
