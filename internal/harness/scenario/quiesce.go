@@ -35,6 +35,8 @@ type Quiescer struct {
 	Idle     time.Duration // default 300 ms
 	Timeout  time.Duration // default 10 min, on the monotonic clock (R5)
 	Progress func(string)  // optional: called with the busy state when it changes
+	// RealClock: a pending row with a future next_retry_at becomes ready by itself, so it is busy.
+	RealClock bool
 }
 
 // WaitOptions relax what counts as quiet.
@@ -108,7 +110,10 @@ func (q *Quiescer) Wait(ctx context.Context, o WaitOptions) error {
 		for _, op := range ops {
 			switch {
 			case op.Status == "pending" && op.NextRetryAt != nil && op.NextRetryAt.After(now):
-				if !o.AllowFutureRetry {
+				switch {
+				case q.RealClock && !o.AllowFutureRetry:
+					busy = append(busy, op.Type+"/pending-retry")
+				case !o.AllowFutureRetry:
 					future = append(future, op)
 				}
 			case op.Status == "pending" && o.AllowPending:

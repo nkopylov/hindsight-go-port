@@ -1,0 +1,84 @@
+{
+  "key": "ea0767bb597a22af1222216d60ab397cb4979e384a814406f6bfb96207f9bf0f",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "Return valid json only.\n\n\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\n  \"description\": \"Focused 1-by-1 verdict for whether a new observation duplicates an existing one.\",\n  \"properties\": {\n    \"action\": {\n      \"default\": \"keep\",\n      \"enum\": [\n        \"merge\",\n        \"keep\"\n      ],\n      \"title\": \"Action\",\n      \"type\": \"string\"\n    },\n    \"text\": {\n      \"default\": \"\",\n      \"title\": \"Text\",\n      \"type\": \"string\"\n    },\n    \"reason\": {\n      \"default\": \"\",\n      \"title\": \"Reason\",\n      \"type\": \"string\"\n    }\n  },\n  \"title\": \"_DedupDecision\",\n  \"type\": \"object\"\n}\n\nYou reconcile long-term memory observations. A NEW observation is about to be stored, and it is highly similar to an EXISTING one:\n\n[NEW] The chapel organ had been out of use since the July storm before the repair.\n[EXISTING] The chapel organ had been out of use since the July storm.\n\nRespond with ONLY one valid JSON object matching one of these shapes:\n\nFor duplicate facts:\n{\"action\": \"merge\", \"text\": \"...\", \"reason\": \"...\"}\n\nFor distinct facts:\n{\"action\": \"keep\", \"text\": \"\", \"reason\": \"...\"}\n\nDo NOT use key=value lines, markdown fences, or any text outside the JSON object.\n\nIf they assert the SAME fact (wording aside), set \"action\" to \"merge\" and provide \"text\": a single observation that preserves EVERY detail from both. If they differ in ANY important detail — a number/quantity, a named entity or language, a negation, or a condition — set \"action\" to \"keep\" and \"text\" to an empty string.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796429354-o2UKXbzDVeIxYWOqHPpz",
+        "object": "chat.completion",
+        "created": 1796429354,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"action\":\"merge\",\"text\":\"The chapel organ had been out of use since the July storm before the repair.\",\"reason\":\"Both observations describe the same period of disuse; the new observation adds that this was before the repair.\"}",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE1YrDUjw6ErQkRHPjdiVtxTZCoD69u0qtJWaegNKQIqvwbe6aIHV4LAjFvJAPOh7AHcqG8JZYUsh4i3lNOHAww7vP9gvxn9lv8jL6ELx4dh8BPAnkCgkPZH4PZ2MqbY3hV7DjyGRRZEmtWL68QdVIzs_CY7Xvs1ulrNpH5kH5cOtCM2AFkru5pGdbJLtOQqO2aop2qxMwnZt1K_RdYueBOvxvx6c2nJFulM-hcGFmq5YR10g5CJkgP_d93_Zh8wcLGxGqEEZ4d4X9UIOvSefjNldVMQldU28HplHafDS_y-zjxiS7cD0-M86kLRv81nsOaEUUSl6WCx9qJTLM7cO01otRzQogbXUZgjs3UVgDiH_yGCnB6mlQ9CfLZy3C0MZZeQrZmoXHdsV7h4sdZQNM5yQHRa9kmXUXC8D_qQ6LyJIHcfZjaj2h4qH78xCxbNq0kYQaAsjrHKnROfv2QdbT_NhnIluv_En-wL3lERC9UyfpWnOZfCsw4OwNNRrG70K3T8w7Jd93k1gm2IwiDKYXED1MyefHmqIVgdX7OK70NMQeHWqJ-H00JH-q7mEXqoPZq09Tc13jImKUVDksp4UGDz-EDUj2yuvM2B4Gbjd4yoTULYeBRPfoZMH7SMHsOPeUyFAucjp5O9b07xPd63rf2EWlDdBEiKRCxboiE-hexnCJBpXycPvCJUPlvZNloKo8eTDQpuU3ef-0HhLQR3gPb0zM1OjnjzU42JOxlH65EsjChYKu6UAEhoW_OnksXgbEthQ5boOKQdSPraOwjRpwZ8TEBO1Qz8kNPUdycq1bdldbaIDiVidfbZ3wIuPF0V1vLhnRoMhaC8vfGiteMRsDo0DSHNWr3SI5oqdUKOf912MaTsDz0_cdPSkFMUx4eOlNieiS-0sFnPtyCFQCydXKtv4NBMrroYrX-S3BLhEQ30vUvLyiTR9PTxM0rTvzgWYspLXIg8wZZfMxiUiVMIIM2Ph3cx0nIYC09J6r7lCr0w34kdzGq90DPNY9AwF0x-4gAVP8e7FxZUZk6gukFiFSsVO2X7TsWMHaf_aLEenATI_GCLI1_516ojOB-Vxta-n09aT8K6oLGkvvfrH1eDAZ9SxFSZRolIC1tS1PVQPg16d4mgURFOVniKfUM-nYBiRwwmE6Ulrsyk273kAD_cgjKUYXOzfYDmlF7-uODrBz48uE5K0Nkg2XbTrTzQx1gzZ3-_sik2ab396gEm3ctbLPp0DuenTglUWw4sz4aHtRN_xJv9d8Yh8n-8o6U1bGoNJ6wIzbO0ibx6HlELRZI82ITWBQUTJP0Ab609FcvRGdIGJOVmuVCF0gZVI8w9kJv__jxcd43fUetYxSq3LI3mp-1a7KXHdpO8RPWgCuhdFHTWaxY7x6xc30dw24ZFtp0q4Jqdi50QhdztNcnSVB46H49JnuaNQAii0vM6ql8tXvlkx9_hlYuSFUSIaxA5FlmteFSzXlMRJNcafAxDqIiAXHOtR4DUkFKd7hc1O69PaNAkObrTt5JlIum5G4HmZloumOhaMGjgho1qeCpHuuiqrJyaR0HUr-lb6I2iAHhbRd6550w2BfHADdLIUcsqCVFImhFGYC7VXBFnQao2LWv-BeSluG3iI52_Ow6Haz2ytpMIwi6sXn_5ePRG-F2aedxlzkPUVayrejiC7lKuZBsqsUvJ5up1Y9t9hl9Qt0xnaYlrkEhcPA7bgKCXvqfcIFTbtdlNTuhQzfNi9kvHCy1OROTLYVs_6T9ItKgdObKJgnePUPwjXOwuQy1Pd-BTn4MRgos6iQSOUroTKDzNiscM08mGZsVGZxriYMaIEg4PwB9evqp671d8i9Yd1QL5BEj_AIXMhRwrXwafP0gbhYGOZt_FnexMpLQqft_c7x29d7JSPGKQcT8A4A0DcP_zxzMzahzEyEk81-q35oJsQB3Uy9DP7_XQVv2X4Ld755fz-QjOl6uWrqcMrA2dtXGPttEA-XLznsUn2NfePz8177tmEQ0Va4ssQdOB6r69GrepyJQ5FXRGK4mO7r9u420_aMXnEkGCPBBtWrdTgObU52nG1rHff7yUL003sdJm7tdVl8Jfz7id_7j9oTCSaC_vi3Hsq5A6NiXCQXY3a5DmsjNILOR1lvXLEWKhv34usMk9Nj4Kqr4vqL8hTt6kIkA4IiaXsqTLJIDlFWa3UPeEF3RkzFFwGXd4-sXto2G0c8EfUx5lmfGap6DfwKZXsYPK1dkGb3J2r-_jfJ0rWtxGvHTXC-5KHXihuJYhmd2tFjUOPOewqFLrq07344RnAsTEXfHzIYzCkscU2eHOrtoZe8Y1QEMeo9ASl2tt-NQF-VRPmxo_kPHjA1MBMFj-pD_-IUQ6pMgNkHRCgFJNMIXtL0iYFK8umIBTIrrcQtrOoy1NBhBf45Kj9fikz4UjZ8rg8k-NaNTo1wQ5rKRNHX-fhjE0_leAD0T1ELsm0A8o-uVTutUzruUd0oRVvVUcjtL4V9jbZ6ZwMWlqOtz-GqYqHMbSTXD4ZZ3mDs6Xqt7_UA--a4k862uzLdnCB7EuAW74CR1u2h9rfxSwo6lrgXFtyPgNXiKphbeZNYUooosY_AOApOpM7rYKonJdqUGp_pEIs1L7gu3BA1YMangKFIH5_hQ_I_xzDvCoQTBAtKWzE1L9O4XeXqWtRiYak-2Kxxeit41oCj_CuUFk-ITsGfFECUthntHtV9bspLtbMZeA7-3nzOrMDKMeGSUTU6gm-ahQ5vIDY2ym03rHJ-gE1VocEPBK1_Wt0-9AoNUrKl6u8sEmXKctLozV8E5s3pvIowqBLky00vu1BTZeL8G_zePFGAZesvhq3028CXVMxGz7Ri--dapZ68Umx6RB_aMWkY3j20BJRKkCgbSY_cgeafDnlNoCkje-KqhigTXvT3HDNi-ii47HTkOjbaxFcon00iZnJFDmCATTVerQwyV2nKbqO6a--YkoTk6cE9qFLHalfTBQn9ldTgXpnk0vp_QgCPgZ4TtRyvKj2XhQYlEBSwEWhnGU_qOL8ai_cJrzJXIjEzLsCZAWP7VQwisakNwIXXaBl6fWG54G8hmBU9mnspaVcVDkIM8UTyoJEIw6yIJAFkMMGnFphCqpqvbe1Kpo44LCD_lyfdPuZt4Jn6ji6vTq22keSvLlc7Dnk2aDcVKcROzWMYdMzVRRW_P_36Aw6ACNeW9VTkCs_J6JqIEI6umeexKlWuSikDwg5WkEVfNpSiGCL2UZDvk0DC6TtFu4kKhKT640sSQYS7sy4AdFLEwYCkcM0RFCYg4Jj9Uk1jABi124axII0DVOeimVHhvIlJ_r3Map45DXRbJ6BFiPXBTCVTh9cyKjz4ASJwpSrR9p0Kx9lPei5IMN_FL6lKiLySojUBpeO4oZOw1QZTbpLOxdd2mHFU3yQf8EUoKOOrRadnjjl-immtBGwwYz_PUCciQCDND2UhmIqBcZpEnDvl52stksZBI5u8AApJC7iDwckYF7gUuZ0Uhd-AX5yoHScEVGTERPdIjUSCBImxVrMKP-x0S5H18qNejS_DwcuthHMvC3xnNPtUfb-N1O94wf-V8x90LeprU89EEEUXlCWP54B39VU6Zp_IiPvjQTUFs__IdR5M7x6oO2OPm6FvrBYZe4Zgt4xeAoIisaJg7b2WQajDmRvPAt5wxGqIySQbbEBmxNYGQ8oLLLbAdNMntxWBg-VVYOXnMTRdrma7YbZaBUnJhvR6Fx6mfKWBdPSG0EZGmOjc-YSD7PWsFnRPWx1z4AaU9JRAb-98VfSGy3KSAKzwBdMRnxUL1DbmPFzvtAu4gOQfAZ28PPPBgv2Dn5Llu79pcW5JNLroyAFXDdppxgryp9TSIKXPclSqok9qjcQFAIdnng-C1GTVpDzoU71xaPdR_ThO_aqrdKuRw6ghHAExsTICQNS5TmVEFZnmOL2U3m5cLiXZ-CzM2En1lE1Cwd1p48Zprw_kFI_19FGA43e3gynqwp7E6RdRoYrae36LDtAvfQz2ATiNUk1iDlzu6kYuWJzThpGrcLRp_pNkutWENbVEPzgg-mPXLP2xju81JfFWs3a2MyaydDQJkznYZudSrxzL_n7dyYAUX9GqK7RtILHZfCnIR51X3A8ss75c2JL8OX_cyJ5_AAOTH_5wojbE23EOj83iv8EA68f7Hb0L28kMQ3lllHs9cf_TITUQdHXNhfazh0yorecWJQ6_9NwJWPhlAp3eGc5rsSzBxNOlmTnb4xKsMMrBHJyl3zL3IlhKkcf4IeeeXz-balUWi2MEm1EDdtzPCtbRmJxQO74hLnYf1eSWurwlBPCgTBCTydj-p2qnwKXInzg3-wOc2Gp1h8feywXzFkFFJNbrEIFEI3PVJTPEcCA0gvFazVOATe6GRsduryvbhNyuak58KDQKZpS7bvj-JAaQdwoZufe4ogi8e6GhiKgEP5m8mocCcfNaZJcMfer-eNFWc8lHc_K-hkyPSKlcQ0sFBsQaYKOgoSwObU-FlAaS7qgeCE5IFRanDzHg8eDe6CAFhYx-W78s4JsNDZ0zhuI_Qm5wHK4FFmfrIZJTCE8QLpW1sFMVD3ZW_Bqq_WpH21hwweL0Ah1KlAHLCXarU-VCqEXaVkcKpXsILxn_Z2i-MNNuK6JtRx7XKO82XYjEcinwC9rWMJNawR9nosbEpBmWC9prla3oH4zHYhf8Qwzo36fky6c_Wog6pmtXc3XTvyn62E0fsgT_IWaZFH3IQCsKHjcGQmwnX854Nhma2g3NYVrTRsrLzdPLWyRTRN_ta05GBVeYmpyCcCsAgaOv38AT4emmDXnnQMJO3Uik6uDmK7q7CcAKjMUrt8hcxTYuKnRzlFbkra8khdkUDxHpIo909_qo7oPZf_ar84FT_sSyOD4UpC-UKao6h1uyH5B8n2Qgqbmf-snBe4Zspqq75_RGaOgqmCNddOT9uNkSZKahnMnzoGFdgMkSgwzmkdUpl7qWljK_dWUb6TCi_3FoGy9Q2znw3e8nePhlptY-2bcucQODPjqf7Z-JKOBNvaoKjjDAOJYtJgNZstE4dVyL5qaYsDaRGLarEbxhomuwYQee2-VNjAU03h84XBgiz_-hW4US2IFm73r78uk30uW.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_03ed44e3e81d75b8016b13562a90cc87d29d642349e57e4bfc",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 397,
+          "completion_tokens": 245,
+          "total_tokens": 642,
+          "cost": 0.0001622,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0001622,
+            "upstream_inference_prompt_cost": 0.0000397,
+            "upstream_inference_completions_cost": 0.0001225
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 189,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

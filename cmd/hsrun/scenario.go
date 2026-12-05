@@ -32,7 +32,7 @@ import (
 
 type runFlags struct {
 	profile, server, scenarios, out, mode, recordings, corpus, upstream, keyEnv, replyOrder, locale string
-	hashSeed, permuteInsert, budgetLedger                                                           string
+	hashSeed, permuteInsert, budgetLedger, queries                                                  string
 	delay, timeout                                                                                  time.Duration
 	budgetUSD                                                                                       float64
 	dropPGData                                                                                      bool
@@ -57,6 +57,7 @@ func (f *runFlags) register(fs *flag.FlagSet) {
 	fs.StringVar(&f.locale, "pg-locale", "en_US.UTF-8", "initdb locale")
 	fs.StringVar(&f.hashSeed, "python-hash-seed", "", "refpatch proof only: PYTHONHASHSEED for the reference instead of the profile's (RP-1)")
 	fs.StringVar(&f.permuteInsert, "permute-insert-order", "", "refpatch proof only: reverse | perm:<seed> row order of every memory_units and memory_links insert batch")
+	fs.StringVar(&f.queries, "queries", "", "recall query sets (corpus/queries/*.yaml, corpus/private/queries.yaml), comma-separated: their queries of each scenario run as extra steps at its end")
 	fs.BoolVar(&f.dropPGData, "drop-pgdata", false, "delete each run's pgdata/ after its final dump (comparisons read only run.json, steps and dumps)")
 }
 
@@ -85,6 +86,7 @@ type session struct {
 	tools    *tools
 	profile  *proc.Profile
 	mock     bool
+	real     bool // a real-clock profile (prod.env): production mode, P0.24
 	mode     replay.Mode
 	store    replay.Store
 	upstream replay.Upstream
@@ -120,8 +122,12 @@ func newSession(f runFlags) (*session, error) {
 	if s.profile, err = proc.LoadProfile(filepath.Join(tl.Root, "harness", "profiles"), f.profile); err != nil {
 		return nil, err
 	}
-	if s.profile.Meta("CLOCK") != "file" {
-		return nil, fmt.Errorf("profile %s runs on the real clock: scenario runs need an exact profile", f.profile)
+	switch s.profile.Meta("CLOCK") {
+	case "file":
+	case "real":
+		s.real = true
+	default:
+		return nil, fmt.Errorf("profile %s: HSRUN_CLOCK must be file or real", f.profile)
 	}
 	s.mock = s.profile.Vals["HINDSIGHT_API_LLM_PROVIDER"] == "mock"
 	s.schema = s.profile.Vals["HINDSIGHT_API_DATABASE_SCHEMA"]
@@ -141,6 +147,22 @@ func newSession(f runFlags) (*session, error) {
 			return nil, err
 		}
 		s.scens = append(s.scens, sc)
+	}
+	for _, qp := range strings.Split(f.queries, ",") {
+		if qp = strings.TrimSpace(qp); qp == "" {
+			continue
+		}
+		set, err := scenario.LoadRecallSet(qp)
+		if err != nil {
+			return nil, err
+		}
+		for _, sc := range s.scens {
+			steps, err := set.Steps(sc.Name, len(sc.Steps)+1)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", qp, err)
+			}
+			sc.Steps = append(sc.Steps, steps...)
+		}
 	}
 	if s.tmpls, err = scenario.LoadTemplates(filepath.Join(tl.Root, "corpus", "sdk-bodies")); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return nil, err
@@ -318,16 +340,21 @@ func (s *session) executeInner(ctx context.Context, sc *scenario.Scenario, dir s
 	defer func() { _ = recv.Close() }()
 
 	clockFile := filepath.Join(dir, "clock.txt")
-	if err := clock.WriteFile(clockFile, sc.T0); err != nil {
-		return nil, proxy, err
+	var pre *proc.Preload
+	pgConf := "postgresql.prod.conf"
+	if !s.real {
+		if err := clock.WriteFile(clockFile, sc.T0); err != nil {
+			return nil, proxy, err
+		}
+		pre = &proc.Preload{Lib: s.tools.Faketime, Shim: s.tools.Shim, ClockFile: clockFile}
+		pgConf = "postgresql.exact.conf"
 	}
-	pre := &proc.Preload{Lib: s.tools.Faketime, Shim: s.tools.Shim, ClockFile: clockFile}
 	pgPort, err := pgctl.FreePort()
 	if err != nil {
 		return nil, proxy, err
 	}
 	pgCfg := pgctl.Config{BinDir: s.tools.PGBin, DataDir: filepath.Join(dir, "pgdata"),
-		ConfFile: filepath.Join(s.tools.Root, "harness", "pg", "postgresql.exact.conf"),
+		ConfFile: filepath.Join(s.tools.Root, "harness", "pg", pgConf),
 		Port:     pgPort, Locale: s.flags.locale, LogPath: filepath.Join(dir, "postgres.log"), Preload: pre}
 	if err := pgctl.Initdb(ctx, pgCfg); err != nil {
 		return nil, proxy, err
@@ -346,8 +373,8 @@ func (s *session) executeInner(ctx context.Context, sc *scenario.Scenario, dir s
 	srv := &pyServer{s: s, dir: dir, pre: pre, pg: pg, db: db, proxy: proxy, proxyURL: "http://" + ln.Addr().String(), clockFile: clockFile}
 	r := &scenario.Runner{Scenario: sc, Dir: dir, DB: db, Schema: s.schema, ClockFile: clockFile, Server: srv,
 		Proxy: proxy, Receiver: recv, DumpConfig: s.dumpCfg, Invariants: s.suite, Dims: 1536, Timeout: s.flags.timeout,
-		Templates: s.tmpls,
-		Log:       func(format string, a ...any) { fmt.Printf("   "+format+"\n", a...) }}
+		Templates: s.tmpls, RealClock: s.real,
+		Log: func(format string, a ...any) { fmt.Printf("   "+format+"\n", a...) }}
 	res, err := r.Run(ctx)
 	return res, proxy, err
 }
@@ -397,8 +424,11 @@ func (p *pyServer) Start(ctx context.Context, overrides map[string]string) (stri
 		return "", err
 	}
 	// H-16: the global mental-model HNSW index is rebuilt on every start and is not exact (18 §C20).
-	if _, err := p.db.Exec(ctx, "DROP INDEX IF EXISTS "+pgx.Identifier{p.s.schema, "idx_mental_models_embedding_hnsw"}.Sanitize()); err != nil {
-		return "", fmt.Errorf("drop mental-model HNSW index: %w", err)
+	// Production mode keeps it, as prod does.
+	if !p.s.real {
+		if _, err := p.db.Exec(ctx, "DROP INDEX IF EXISTS "+pgx.Identifier{p.s.schema, "idx_mental_models_embedding_hnsw"}.Sanitize()); err != nil {
+			return "", fmt.Errorf("drop mental-model HNSW index: %w", err)
+		}
 	}
 	if !p.statusLog {
 		if err := invariants.InstallStatusLog(ctx, p.db, p.s.suite); err != nil {

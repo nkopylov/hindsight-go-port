@@ -125,6 +125,11 @@ func repoDumpConfig(t *testing.T) *dump.Config {
 // runFake runs a scenario against handler on a fresh database and returns the run dir and error.
 func runFake(t *testing.T, doc string, handler func(db *pgx.Conn, recv *Receiver, clockFile string) http.Handler) (string, error) {
 	t.Helper()
+	return runFakeClock(t, doc, handler, false)
+}
+
+func runFakeClock(t *testing.T, doc string, handler func(db *pgx.Conn, recv *Receiver, clockFile string) http.Handler, realClock bool) (string, error) {
+	t.Helper()
 	db := newDB(t)
 	sc, err := Parse([]byte(doc))
 	if err != nil {
@@ -153,7 +158,7 @@ func runFake(t *testing.T, doc string, handler func(db *pgx.Conn, recv *Receiver
 		}
 	})
 	r := &Runner{Scenario: sc, Dir: dir, DB: db, Schema: "public", ClockFile: clockFile, Server: fs,
-		Receiver: recv, DumpConfig: repoDumpConfig(t), Timeout: 20 * time.Second}
+		Receiver: recv, DumpConfig: repoDumpConfig(t), Timeout: 20 * time.Second, RealClock: realClock}
 	res, err := r.Run(context.Background())
 	rf := &RunFile{Profile: "fake", Server: "fake", Mode: "none"}
 	if res != nil {
@@ -260,6 +265,49 @@ steps:
 	}
 	if strings.TrimSpace(string(got)) != "2026-03-01 09:05:01.500000" {
 		t.Errorf("clock file %q, want 2026-03-01 09:05:01.500000", got)
+	}
+}
+
+// TestRealClockMode: in production mode clock steps are skipped, a pending row with a future
+// next_retry_at is waited for instead of failing, and a status mismatch is recorded, not fatal.
+func TestRealClockMode(t *testing.T) {
+	doc := `
+steps:
+  - name: enqueue
+    http: {method: POST, path: /enqueue, expect: 201}
+  - advance_clock: {by: 3d}
+  - advance_clock_past_retry:
+  - wait_quiescent:
+`
+	dir, err := runFakeClock(t, doc, func(db *pgx.Conn, _ *Receiver, _ string) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			_, _ = db.Exec(ctx, bankSQL)
+			_, err := db.Exec(ctx, `INSERT INTO async_operations (bank_id, operation_type, status, task_payload, next_retry_at)
+				VALUES ('b1', 'consolidation', 'pending', '{}', now() + interval '1 second')`)
+			if err != nil {
+				http.Error(w, err.Error(), 500)
+				return
+			}
+			go func() {
+				time.Sleep(1500 * time.Millisecond)
+				_, _ = db.Exec(context.Background(), `UPDATE async_operations SET status = 'completed', next_retry_at = NULL`)
+			}()
+			_, _ = w.Write([]byte(`{}`))
+		})
+	}, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rf, err := LoadRun(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rf.StatusMismatches) != 1 || !strings.Contains(rf.StatusMismatches[0], "status 200, want 201") {
+		t.Errorf("status_mismatches = %q", rf.StatusMismatches)
+	}
+	if got, _ := os.ReadFile(filepath.Join(dir, "clock.txt")); strings.TrimSpace(string(got)) != "2026-03-01 09:00:00" {
+		t.Errorf("clock file moved on the real clock: %q", got)
 	}
 }
 

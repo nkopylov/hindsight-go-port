@@ -1,0 +1,90 @@
+{
+  "key": "ea3901bb72c285640fc55812415037907c21fddcae198e0bf267c928a65bbbf4",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "Return valid json only.\n\n\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\n  \"description\": \"Focused 1-by-1 verdict for whether a new observation duplicates an existing one.\",\n  \"properties\": {\n    \"action\": {\n      \"default\": \"keep\",\n      \"enum\": [\n        \"merge\",\n        \"keep\"\n      ],\n      \"title\": \"Action\",\n      \"type\": \"string\"\n    },\n    \"text\": {\n      \"default\": \"\",\n      \"title\": \"Text\",\n      \"type\": \"string\"\n    },\n    \"reason\": {\n      \"default\": \"\",\n      \"title\": \"Reason\",\n      \"type\": \"string\"\n    }\n  },\n  \"title\": \"_DedupDecision\",\n  \"type\": \"object\"\n}\n\nYou reconcile long-term memory observations. A NEW observation is about to be stored, and it is highly similar to an EXISTING one:\n\n[NEW] The signal lantern had been out of use since the July storm before the repair.\n[EXISTING] The signal lantern had been out of use since the April storm before the repair.\n\nRespond with ONLY one valid JSON object matching one of these shapes:\n\nFor duplicate facts:\n{\"action\": \"merge\", \"text\": \"...\", \"reason\": \"...\"}\n\nFor distinct facts:\n{\"action\": \"keep\", \"text\": \"\", \"reason\": \"...\"}\n\nDo NOT use key=value lines, markdown fences, or any text outside the JSON object.\n\nIf they assert the SAME fact (wording aside), set \"action\" to \"merge\" and provide \"text\": a single observation that preserves EVERY detail from both. If they differ in ANY important detail — a number/quantity, a named entity or language, a negation, or a condition — set \"action\" to \"keep\" and \"text\" to an empty string.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796429418-CpwGkHEkcYT46Tg8Jvf2",
+        "object": "chat.completion",
+        "created": 1796429418,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"action\":\"keep\",\"text\":\"\",\"reason\":\"The observations specify different storms: April versus July.\"}",
+              "refusal": null,
+              "reasoning": "**Distinguishing storms**\n\nI need to focus on differentiating between April and July storms, as this is an important condition. It’s clear I should keep my answer concise and possibly formatted in JSON for clarity. \n\nLet’s aim to highlight the key factors that set these storms apart, like temperature, precipitation patterns, and wind conditions. I'll make sure the information is clear and organized properly in that JSON format. Keeping it straightforward is the goal!",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Distinguishing storms**\n\nI need to focus on differentiating between April and July storms, as this is an important condition. It’s clear I should keep my answer concise and possibly formatted in JSON for clarity. \n\nLet’s aim to highlight the key factors that set these storms apart, like temperature, precipitation patterns, and wind conditions. I'll make sure the information is clear and organized properly in that JSON format. Keeping it straightforward is the goal!",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE1ZsoCYMV3Ppygn04tIoycocMS9nUxf-e0N8aGGaI1-Jhw60pMqTkvqrKiglr8RhpWk1culmlGmeuPJvOAf7LTmwWK5t2XoOD1SxQbKvdd7Uo6Px-F8e_DXhxH-F83yG4_GO-zegQxaIiINub9KaP1aTK7WuckB1L7LS6Hms2C-lJ5-0hVs270hZXLt2JFMXyceccCggactgUToD0smK_gNfYXjqKjPjNHwj_-CrcjLAkUUKCvDnAGIXgTZFq6M88skTRDJTxHXuxugOxAYaiRUBKYJQI8F8z7166N_-1py_tdeO_HjhLfsaOrnARV0Y3MeYUd_8lMRFrtqP0rgjJ84X7c7gg6WZWCQChdR1cwmxQR0yu_ooD2Y8LO6ChtvlnUDwTYB3uCqUnC8jbREdSGWol9TxUW_bDc4KqkfYeXmn5AToJcmKpXGKUmOBj6pU20caZCmp3lEo_kHNo5ow_P-0r3kXMKssdqSqKWQfXyf2Js6-MHPNmf0EDEj779FOM88Yq1ir0inyV38iBUV2O-90twB1FyyOFnkZ1V9KYOKe3tjA652FAEASuXVYNc79_T7TJU1JS4csosplhgOnO50i3iK15PNuczkl1os7om6HSobRC9MRQVxDQqfbAfrc_BIgl3MVTw1C5D3Mzu_FBVcJYH0r5AW81wpcSgebl3WAvAdHBRrS4h0UxKFqqkM5U935tU0ewNDzoSbtv0toqYb6jAE3jXJRSVuKtsGxcd57NTIJhleeF5hBXPv4KWCmjM116_vT-SMRqPZl_PdF6-pWFn_SY8FBK3qwsRQ9yE_yhr7q1bzpmFU4QzEg2__yU9Uo2Bq62gRDuyhOkLi4i3iHeI8yXhRz65UU7euC83ZhtAaSTigFjeTaLl8PDWbHj2I2ajzlPzmTFw5sr5WlYMglRCtyIY7G-RdrKfppPt897j8-RBTZXuXdbadZXw1OkU7id-ZknFaibEVAA57Prss6PR3n_p_GuACMyNQPJeLNByAmsMfxxapefMyk2215D-TmVgBhlbGxQqube-K96Gyop13R5lSGCUNGLwZ-4CcPxSRCBPWEzBD_XNFOySE8EgUser4rW04KK8zbvoKJxLiSh5cuOy6uFCxbK9lowwusriOPq0tTeTwGyVxmFhZHc8M7pC2dn2wbJTVzW2rdjVthDglI02XNyXNS2iOxguWlBAh8HneMO-Ibahj4HlGAT-T1hdqs8eLnBIhQ7Fse8jT0Pbeb_DaIbBAy4x4BBXM7P8PpUHI5hpaClFqJr9PLTmCZ7mlspGX0lQkDlWf9C2ccNa2K9Admrm92tZwEUZfBAVha8_x47Bg72q5bN5kbf3u-ACxdDKRvZ5PT7pXYr8NWajYiTCTLQNvKq4VQ9_Ds2BpFny2R1hOy6lXsfDu8yzK9o31XFMdWcaB89KyhESUm_LE4IMucEwZTGzOW8JmbZHZZ3w5eiNwouDIBxBqvidJ15QyM-fu4dLDnbnushcytpkFEd3xZ5gH1Lbta36h84gXH0ep18XPGKqxKPqRHYpHWigatxfS9fSD6Yyf-1Il6pjr-UL492m5E5EqkXN3DUHyK30YT729dvl56cEa1TjacfJO6pFZhZZL0jo4aTvkMUkJQbGJFGBfZpfUsFfkYn0XRmnBVoPoAbx2mCxQVOlq_rxygBNirpcJhwQ_YXyT7_7Dn9RSr6Sou4nJeTzuz2KefR5bWqQq2nuEp3bvptctCPCVYhpxY-lSdMxYhRVY291bi9Lv2bWZpunWkEXgGmDBF-iKRW6xgMig2AeI3GQtUR6hLHimRyaJ82xvS1uomJvv_X8Vl0T90dil_FoQ0sRbBaMU2IF639DDakn5JD9YnZEdlQMf9pOUum_w7amUDzJBm8Tl9lXc5nUMTg8Mvq7ZnSRUh7OFP14gileU3HpW3BV38FtHLAXpiNCjVh46HMKG-3goLxIasKgUrLAgTXnAPZXu-s33QFO8E0YBUx5-njCg8RbebX388oK7m73mfZ7AUlMlXohcW-G7ez8FiKDue04bfFMFJ3pVbnhk07_IdNeYzSW5sYZ3Ja4pfrARX_zSFo0BZrIr6L6c0MLtpRHlQ_RQGFYOcOvG_QSkk8_JrE0Yjk1gTJjKe9Emckq0RWjjmGCD8hwKK0gbJc-0SxsoUmWwR_XyW8tzTAfPq4_Umuis8qL-jA2ezo7wUvmPPlwqz2McKAk598-cmJ8tVcoxx8aNbBGnATReMsYem4EGS15XjbtBhpI-D4IaS705X_G-v-4LBgALiQr6yqjyrf6rPpf4qyX9zBEZEeIV2uHHLBKWzRMjzqpjIv40KTQqiopT4p8McoyZ2M1Gmn3_Y_TLkVW0SSsJjlpfFdWx2i-_4ZFIVkbKvkuYn86lZmpn0WcmCghtHBDxc0akZcVZN3Tx-_qW6P-73y5M6W_ba6uo7TCutwIx975NfUeE590111QPsXRGvBOJ_yxPFnv-w9Xs0O85crgBI0iTJixkJyCNiba9cW9tudxsRqV5EAquEVEX2bCfAoQcPWJLyDmV4ue_6Us2zi1rVS3xgrn75E5AakzEgNhJtXZECw9l70xJvFG3IccoCAYFNo1STZDQ5UtOJ_y-t_Sginhyc3kUxsv4njRm4Pp5uUBlYbRFmMsieMfKvX4RH37iDoBiDcMkvK14-L_g34-Ctmsda0Fi-lvgX-O25ikQhwOlkeItOdO0VYZpn-cKrZBCHWNK-2EdffP-iidOSHOHD8QocP16m71LSP3oa0UbnwWLjvJnOMmilNPXcqn2w5PdcyTODJf2a1QgGom_iT1JqmDwUCzVTtkhFmgZv-MN5RJwVLs-r_-RmZA==.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_0bb8a95e9502beef016b13566aed9487d2b528f3957e0b0db6",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 400,
+          "completion_tokens": 49,
+          "total_tokens": 449,
+          "cost": 0.0000645,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0000645,
+            "upstream_inference_prompt_cost": 0.00004,
+            "upstream_inference_completions_cost": 0.0000245
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 20,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

@@ -54,6 +54,14 @@ type Runner struct {
 	Timeout    time.Duration        // per quiescence wait
 	Templates  map[string]*Template // corpus/sdk-bodies, for hermes steps
 	Log        func(format string, a ...any)
+	// RealClock: production mode (prod.env). No clock file; clock steps are skipped, future retries
+	// are waited for, and an unexpected status or invariant violation is recorded instead of failing
+	// the run.
+	RealClock bool
+
+	now        func() (time.Time, error)
+	mismatches []string
+	invFails   []string
 
 	base       string
 	vars       map[string]string
@@ -82,6 +90,9 @@ type Result struct {
 	T0        string        `json:"t0"`
 	Steps     []*StepResult `json:"steps"`
 	FinalDump string        `json:"final_dump"`
+	// StatusMismatches and InvariantFailures: RealClock runs only (see Runner.RealClock).
+	StatusMismatches  []string `json:"status_mismatches,omitempty"`
+	InvariantFailures []string `json:"invariant_failures,omitempty"`
 }
 
 // exchange is steps/<name>/exchange.json.
@@ -121,10 +132,15 @@ func (r *Runner) Run(ctx context.Context) (res *Result, err error) {
 		}
 		st.Hermes.method = t.Method
 	}
-	if r.ck, err = clock.NewFile(r.ClockFile); err != nil {
-		return res, err
+	defer func() { res.StatusMismatches, res.InvariantFailures = r.mismatches, r.invFails }()
+	r.now = func() (time.Time, error) { return clock.Real{}.Now(), nil }
+	if !r.RealClock {
+		if r.ck, err = clock.NewFile(r.ClockFile); err != nil {
+			return res, err
+		}
+		r.now = r.ck.Read
 	}
-	r.q = &Quiescer{DB: r.DB, Schema: r.Schema, Now: r.ck.Read, Timeout: r.Timeout,
+	r.q = &Quiescer{DB: r.DB, Schema: r.Schema, Now: r.now, Timeout: r.Timeout, RealClock: r.RealClock,
 		Progress: func(s string) { r.logf("  waiting: %s", s) }}
 	if r.Proxy != nil {
 		r.q.Proxy = r.Proxy.Idle
@@ -193,6 +209,13 @@ func (r *Runner) wait(ctx context.Context, o WaitOptions) error {
 func (r *Runner) step(ctx context.Context, st *Step, sr *StepResult) error {
 	if st.Mutating() {
 		r.quiescent = false
+	}
+	if r.RealClock && (st.Kind == KindAdvanceClock || st.Kind == KindAdvanceClockPastRetry) {
+		r.logf("  real clock: %s skipped", st.Kind)
+		if !st.WantsQuiescence() {
+			return nil
+		}
+		return r.wait(ctx, WaitOptions{})
 	}
 	switch st.Kind {
 	case KindHTTP:
@@ -362,6 +385,12 @@ func (r *Runner) send(ctx context.Context, st *Step, sr *StepResult, method, pat
 		if expect != 0 {
 			want = fmt.Sprint(expect)
 		}
+		if r.RealClock {
+			m := fmt.Sprintf("%s: %s: status %d, want %s", st.Name, sr.Endpoint, resp.StatusCode, want)
+			r.mismatches = append(r.mismatches, m)
+			r.logf("  status mismatch, recorded: %s", m)
+			return nil
+		}
 		return fmt.Errorf("%s: status %d, want %s: %.500s", sr.Endpoint, resp.StatusCode, want, raw)
 	}
 	for name, dotted := range captures {
@@ -495,7 +524,7 @@ func scrubTables(res *dump.Result, old, repl string) {
 }
 
 func (r *Runner) invariants(ctx context.Context, st *Step) error {
-	now, err := r.ck.Read()
+	now, err := r.now()
 	if err != nil {
 		return err
 	}
@@ -515,7 +544,13 @@ func (r *Runner) invariants(ctx context.Context, st *Step) error {
 	if err := writeJSON(filepath.Join(r.Dir, "steps", st.Name, "invariants.json"), out); err != nil {
 		return err
 	}
-	return checkInvariants(rep, expect)
+	err = checkInvariants(rep, expect)
+	if err != nil && r.RealClock {
+		r.invFails = append(r.invFails, st.Name+": "+err.Error())
+		r.logf("  invariant failure, recorded: %v", err)
+		return nil
+	}
+	return err
 }
 
 // checkInvariants fails on a gate violation not in expect, and on an expected violation that is absent.

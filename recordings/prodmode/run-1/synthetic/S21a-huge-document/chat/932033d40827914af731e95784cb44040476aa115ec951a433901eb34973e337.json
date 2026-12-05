@@ -1,0 +1,90 @@
+{
+  "key": "932033d40827914af731e95784cb44040476aa115ec951a433901eb34973e337",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "Return valid json only.\n\n\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\n  \"description\": \"Focused 1-by-1 verdict for whether a new observation duplicates an existing one.\",\n  \"properties\": {\n    \"action\": {\n      \"default\": \"keep\",\n      \"enum\": [\n        \"merge\",\n        \"keep\"\n      ],\n      \"title\": \"Action\",\n      \"type\": \"string\"\n    },\n    \"text\": {\n      \"default\": \"\",\n      \"title\": \"Text\",\n      \"type\": \"string\"\n    },\n    \"reason\": {\n      \"default\": \"\",\n      \"title\": \"Reason\",\n      \"type\": \"string\"\n    }\n  },\n  \"title\": \"_DedupDecision\",\n  \"type\": \"object\"\n}\n\nYou reconcile long-term memory observations. A NEW observation is about to be stored, and it is highly similar to an EXISTING one:\n\n[NEW] The cracked bronze bell repair took place at the mill on Wren Lane.\n[EXISTING] The cracked bronze bell was repaired at the mill on Wren Lane.\n\nRespond with ONLY one valid JSON object matching one of these shapes:\n\nFor duplicate facts:\n{\"action\": \"merge\", \"text\": \"...\", \"reason\": \"...\"}\n\nFor distinct facts:\n{\"action\": \"keep\", \"text\": \"\", \"reason\": \"...\"}\n\nDo NOT use key=value lines, markdown fences, or any text outside the JSON object.\n\nIf they assert the SAME fact (wording aside), set \"action\" to \"merge\" and provide \"text\": a single observation that preserves EVERY detail from both. If they differ in ANY important detail — a number/quantity, a named entity or language, a negation, or a condition — set \"action\" to \"keep\" and \"text\" to an empty string.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796429384-4NQCbD4KQzeFlk8SfPzQ",
+        "object": "chat.completion",
+        "created": 1796429384,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"action\":\"merge\",\"text\":\"The cracked bronze bell was repaired at the mill on Wren Lane.\",\"reason\":\"Both observations describe the same repair at the same location.\"}",
+              "refusal": null,
+              "reasoning": "**Maintaining details in JSON**\n\nI need to output JSON while ensuring that I preserve all relevant details. For example, I should mention that the cracked bronze bell was repaired at the mill on Wren Lane, keeping the phrase \"was repaired\" intact. It’s essential that I'm capturing the facts correctly while formatting it in JSON properly. I want to make sure that everything is clear and retains the original meaning for the user's understanding!",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Maintaining details in JSON**\n\nI need to output JSON while ensuring that I preserve all relevant details. For example, I should mention that the cracked bronze bell was repaired at the mill on Wren Lane, keeping the phrase \"was repaired\" intact. It’s essential that I'm capturing the facts correctly while formatting it in JSON properly. I want to make sure that everything is clear and retains the original meaning for the user's understanding!",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE1ZJMtxlDT1yGiIWIs07qrumZG6hFmGftIcPPABXRcATbXofbs3FRyiFS8dXkOoRb1ugbyk3pbIVID6ZtqTI7itposFePgjClShbxg09WL-lcRpD8blbpfld_EzVYPPj1JUbbhAWg-CAW9mEhDyuUYE5pzJkpJIoQdbAJhrjUgRMUn1OCIb-7-lK_0qq8ZrLPw41OdcgDUdI7r9tAxxZrxQYEntTkOyOlNl_Gf3zFG4JRSvYq3b8ziEtpv1VUL9tMeq7neBodtxHOIVZkEMS8QjHzCMKXNv0lbavEjcjTY2Jl8hphSiAB1k6yaVOcTnf7rCOdNNp5IThit4EYGsf3F5KVQUAilChXqGsG45ifFrsFM74CxtFKPrztdy4pUcqsD43Ad3U4OaMqAYZecJePzFrYEofX2dyeJxIbOqn6InKjbtfipVqT7ZYGUqyOa9qrQzpLYfwlLWSRJDYdXmBKCpcxyB8P7T0iFz7vLrUScUfFTjgHSvQTaRXg7DMwQ-pA2dH2v4P6tJ5jceHzUL5QSkobyyF9wmIo1wPboBj7MK_6mFQf4R2w_1D8OtbNU7h771J4-iwBLELxZL3Jcy3sBPK5rvcGk6iOfUCmCXO9MugAuEsf0wEbaAcJDyYUzlyj6aYn_RsXvEpI9ea6Qr-P6wfqshA06fjpuTv44KvGniuCwjO5BLVx_Zp7qyRmP3Wuh_cE5ujR6mbov1GL1QSsYhIOcxv7ne65HsZ-U2uLJX8KbjCraidMXPj5Lut39_w2CrAqB3lubSOL0jHZwhBFVFYmKlKsYYIhPuMNy7K3f2Y_I2wdmpa9L3Uqjvm2LklYWgPhm9zWepM48QljEx-I5O7h5EOC3ANnttcsUiaWV9jW47IcF5VqofHDvjjlJIdUEPDMXcMsHqnDdkHd58cT5hVh6ZK37JpjiJ98gqujF6cxMk76lxqLuEmGWZjrnMoUxlWE9JmPftXFxi6OXAGyW14oErE0OU3orqR3OSgGeFPpJ17yiwu5AJlCHCFEEqg96tvAIQW4maVlYPqSWlc4y4fq2-bcfM2Y_bVhkzzf_gld7Ji76JFwE6gIs1cclGp-R8iDCvXz4Ej96EpTycojeOFpBccbZAKWJnCcZOfxdmKSSqm870huQk49uWAHdLF_R0Q6Q-P1lTCOndePkYZNfxwelg4Fx-G8dhUEKBhht8F0DVeRIDW6dmO9puQIgyIi7xuV1q8Tb5Nf46DDm3DWqRI8pCQTgGiiEKvCwGREzOi9lUSVb26AKZN8PlZeNiyNWlxFvJKCZUoFXHNOdn9qbqD6J3yLG3-Dvma69qd8tO7Oh6wWRaxHq2VpzklvehTbF-iFvcI1S2IUFqy4qeXwdIoHTWwjXRgQxQ1QGGvdPMeH897iLS9kKmGABCuVEVKeSwy1niZwnYKj6KVyg5YOdPzlp7Qt6FoRNaPYfeIBUxF9DYmivVGo-fRXujE8v9ybkK1nfAuWmHcCjZ2dKhHqCvQQR1Bu49b8FSYkkRsOhBBPH2ycfHndJONJ5mvy45j6VL4thYDzQi-SyM9p-Tc_mRV_40FkWmZR2k8fhTAhhi3iAHS6_ZmOv2hhgTFO-g_9IR2LDBEsxFjMFyQL8iMdwu3F53NVMZFh0uVFXVctNSgUQ5YZmz9j-U_CFLTJq9-X8kjpCcGz7FNocsGuzsht_lBhoBqAqYJtu2kaz4Xb4Pm3SjfPRC8Yu1VdCCejmJa_c-LCABSu6C01BbIhZFirkCc_7TtlCwG1QsI-txRN4v06uKeakbDFkIuKFcWsPTYVDBFusnVvsOsIPLxV2YHP7YCPU30NVV5N_MDcOjiWe09mhQ28rCKC7BDEqlK-ZspTyCQF8wKLAKdK8i4--EodpsHPp8Xy5YSrizp6nvxLoF8N5w1OzeVxWzNe0UWaf0jwmav9eqHsQQYP59wl9sDl2-BJasOJaxOCPShSn30GfkRk9ABTpNjVmySAVLDdtUPEdEMgPZeAMkDjBnpueXmUfknsfDXPkcXMC4giwJwlz60eTawWm4EvaSz68X3jCdAYb1xh_coy8ahdB0LM6AdVoexPkSAhXI2QedyVvwcEeZXexUAmq1LNDikJM4Ajno0UTF1GUnrsVWsmBKqUiNeXqdsemab28J0AirLmE0b51eVFiy25jzaI1IS0aXjFL0m3B3ragVraykTM3q8gR_3de7INI7CMrv5ei4czjQaewMGHM_WSgxaRI6NHbM3IEcFMdo-gW_F1MY0Q4Iy0nFxPjaZX74m3S2-ekKUnfrpkjl8mafZ_nCHiA5QIwZtF1hEg0xXVkGnWWeztQ0j7HlgozTR0ctpkV1n-Gt0y9oEZJTfVmZdPzxzS35vVJXK-IePfU4XcCyyMNG4Mf18As7k-Cb8oItsg-CmhPDlaHEqac7GTmcYwpQJfMk23YcIZw9-MjUTerIsrq7TCFUkIyfXR4pERr1QwnHiYrBLdqyZTRdqcTRuMIYPzJJTExmIElA0agA1argDfrEEo21DiuNhM8Yg5LYQ-zeC0ciEutVVfuGggWBcZmWBlSGfaaFr5okK5aEQdnV6X8wOgAJ2aZNRskHReaV5prs2jswJsIXUdaCzay5MaJ1p9LOHMMstiXZKtdJGkelOkj0viJoDubeIqlnGncktexWsEHVMcG6qCAlBpC3Slj1RSNVRgtJ1yKwy3xXUp61p5LL7-a9HDLfQ0xpPgMXjiYgvmuZ3bDbPrLfgzqFGG0CNRkTOjeLqYkrw2K2cj96cBxYPI1eZU1OskQ_YfjwdTlR25ts4hKVw5v4-SLbRG_uMekE4dR8R2kz9YENvpYp3MNVO3WMpXUvp6p3mjl6kje4Kf8kYhq27grHIVDPxttRqDqnOXzFVdnCVx6CftPxnfPiX3biOaE0HkTY73eRs4NaA_22yNjTgPZKp2Y0cn1qBa5oE6pPmQoW2RoeZGv3i1zOco5ai043JnVaQ0DwU3s32QZLaytc4R23UT6RC8CQgyfh1DMlIchVLXQSu.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_073c301e927a62e3016b13564862b487d29797f64135506a8c",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 397,
+          "completion_tokens": 79,
+          "total_tokens": 476,
+          "cost": 0.0000792,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0000792,
+            "upstream_inference_prompt_cost": 0.0000397,
+            "upstream_inference_completions_cost": 0.0000395
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 35,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

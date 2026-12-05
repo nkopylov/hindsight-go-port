@@ -1,0 +1,90 @@
+{
+  "key": "0d6d89be61b253cf5a3475ca2bc00ceeb737b4e21021bb3c09b0b6ea8a7a88f6",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "Return valid json only.\n\n\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\n  \"description\": \"Focused 1-by-1 verdict for whether a new observation duplicates an existing one.\",\n  \"properties\": {\n    \"action\": {\n      \"default\": \"keep\",\n      \"enum\": [\n        \"merge\",\n        \"keep\"\n      ],\n      \"title\": \"Action\",\n      \"type\": \"string\"\n    },\n    \"text\": {\n      \"default\": \"\",\n      \"title\": \"Text\",\n      \"type\": \"string\"\n    },\n    \"reason\": {\n      \"default\": \"\",\n      \"title\": \"Reason\",\n      \"type\": \"string\"\n    }\n  },\n  \"title\": \"_DedupDecision\",\n  \"type\": \"object\"\n}\n\nYou reconcile long-term memory observations. A NEW observation is about to be stored, and it is highly similar to an EXISTING one:\n\n[NEW] The cracked bronze bell had been out of use since the September storm.\n[EXISTING] The cracked bronze bell had been out of use since the June storm.\n\nRespond with ONLY one valid JSON object matching one of these shapes:\n\nFor duplicate facts:\n{\"action\": \"merge\", \"text\": \"...\", \"reason\": \"...\"}\n\nFor distinct facts:\n{\"action\": \"keep\", \"text\": \"\", \"reason\": \"...\"}\n\nDo NOT use key=value lines, markdown fences, or any text outside the JSON object.\n\nIf they assert the SAME fact (wording aside), set \"action\" to \"merge\" and provide \"text\": a single observation that preserves EVERY detail from both. If they differ in ANY important detail — a number/quantity, a named entity or language, a negation, or a condition — set \"action\" to \"keep\" and \"text\" to an empty string.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796429076-Pevmz4yy1VFDovbDA24Q",
+        "object": "chat.completion",
+        "created": 1796429076,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"action\":\"keep\",\"text\":\"\",\"reason\":\"The storm months differ: June in the existing observation and September in the new one.\"}",
+              "refusal": null,
+              "reasoning": "**Clarifying data requirements**\n\nI need to remember that I’m only working with JSON format. Also, there’s a difference between details for June and September, which is important to note. I need to ensure I’m clear on why those details matter, especially if there’s any potential conflict. Keeping track of such nuances is crucial, and I want to make sure I handle any discrepancies effectively. Let’s keep everything organized and focused!",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Clarifying data requirements**\n\nI need to remember that I’m only working with JSON format. Also, there’s a difference between details for June and September, which is important to note. I need to ensure I’m clear on why those details matter, especially if there’s any potential conflict. Keeping track of such nuances is crucial, and I want to make sure I handle any discrepancies effectively. Let’s keep everything organized and focused!",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE1UWRbPWA7xqUWfP07Rhr_CFSeQVKHGMKrr4GL9htIffK6ExkQrcMoTOv0UG0NJztamzoMukfrc06rH4Z2uXBooOOvQ8LLZ913xAIisURO_X3cezDQLIuMbIttUTesoIFxkFeV4Wi0D4zwZpV1WHaQD5wSplo8bunf8HxZHisT4KI-JO7sOkApNyOflyzCql_1D8mMcVOhALfGl_QNHH2OnsbsIQgsh6nDxLCX90INdBnxgmidgpJEMDxQABi3cN28ygPeIToR5EoLij3Q7095sJIDeIqJ_6pSMHGIeJbhCE8Ep40OzXdlsAlZlHQo9r5g1YcWFneu3NFoOD_gsGs-AM8v-C376ko7BKYx_KkWDnOwMP3afQcU7OtcqBqkmjL3J39dl1V3WEKpvfld2-QDxY4THHhKAPCTbJhgtYtwH_lQXHTcnSktfMtoavQ6KKFooGT4LXuaERQM6fBG4vadyilzncdlDaoyEyaGFGIDQFglAWZJrX_gvVCGQTIfqZTQiOmuVI62IiidF8QZ3ktbcFKexR7XTWnz5bN5lApAd9Z5Yo6u4KoZNcTx2sbIMOwVqEqs09Oc3oZyrkezdob_CiXjSq6E1TYnBNllqMX3OjWBl-yhWArstQ0_k7HnTLGS0BgiJZ7AJERHbTi1v8qBFQ8PEdvECXg2esfYRTPC7KeOhvIpkZPhDQVuE44Wd8Eq4UcuAcM8el3SeBJvEl_N4V_FkSWqY_lGiQvjUjAbTYX9pIJ_6fX7of9h5gLYhDHeGbAHQEx6Obshe8tRg5aB3Hs_ELDstCsvVNMSXzTJlsfpLp49P6AkyF6d_wdGzAVJr0npKhYVVMz6zBh2XnGmce78Q_wTU1HtJaHMjFRiIkmH_OfHZ8LEeAAWwXwiHxhkxtm4hXXTGCl-Hc9H_OsP8REzY7QhFZc4rzpafpnF_5sS4GeuOKGCWl-qtiRRbQhxWQAoE__OC-n7HGY-fGyZo5aG-sJxWB4kxXnN3B0lCqCZK8EZl2PFq3WTQHeI3uyI5RM9KNNptzPHLgrpQhDX-1Qvr7WiNKffzorNdN6IE48my4kK9wHUaCsmABW0ZbvkA2JM33FdNYxaRpaUaLcP8P9qnn-r8r7ImCEZ7XbdNdWWhzrHQkRkNVekLX3WJrLQgcmfKfhzAE3PnFM8qaHg7x43Md60J93vdXEqoNvDbcgSYbuur6qZHnOdjbPKu3kHVWRWUKGOJPTnUpV0OAk3qC94uVZMm-rA6Tug5C9Gj2fi4xeqwTB0Qv34uGmHtRTlaNsEQyVoQuWxpv21Yl3ECcspc4eFujoxBOMsj1NEWKT9h8LYh6FjNdUxbCGrh5F0CUZKYbBLGQzY-QGDYF-Kv4SRf4Azr3ioIsQczFjrtxRXz9wemceygOclAXXm1dyMR8LLdH0Hf216F-FWXat-qVpbwRtfHHghWIlFVqC-Mtq-XSRVERlzok97e0oAZV8oHT1iTzrhxg9mwRDA5offCx6QjhUgA75lrkWXrbmlXOxml0qOp7SZAazK3UfYBb0jDw7ERB56Etp5ZxEXqAYT5iLgUDYtGTUR-HvRjmwRHWJsRFvLH59WJyL_23B9FQ2ue8bb4lw5MN57lSa80wNJSFgu6-8nm5JnJzElKeoNR_mgVDcFMFIEay5L8jYOUbWohIbtJ0MKLJu_Wxyl0mqYmvvzrcGJfaDKjY5IRzAfMS62l-stb4p5uRAMU7Z4Uq2LSyeTsqRd95GRoXy4HALHXryZ9pcemhXEw0ELBzANIxuS5Bj7Vu425v9C8_vAI66uTbt3pcYDBGbgwMdMwVRJEfNPudpzg4-snicRQFwPS0yADjnTEid-UxciKeXMw8f1PzKkWLZfq6sIZ2yoLyr2hZd_uFFfqbtISYhX_gQ08bHqgWVHQTzztxA36YQfgU2L2044WkBZYhCJGX0ydQyQ_uIT6VgaoZx4q9BiMJo44DoD45SKR_3pYzsMimLcwuiY2lIbi6CJ2SwaHYDzb5ZdrkmPUDGi6XvcfaS6lFVXiQh-dWfzVj_M-6WyCnveWlPy3ksWEVqRvfX7wrxoV0_2KbytdpxFOYr6xdv-H98j_MICE-8c4nabAgE5xO0d5hkmT-WbA-sYlJV6koY-0BFxPVHbFsr-e7biFT7PTpSnRHHY8oeZdGQjr4Xh2XBDR_0Xg7J6nVrbXgxyst9cSW5xdCBKqzwhszMzt1SlFz5kID9x7EskHOx3mfJuTI3-1aPprEKrXOeLpNrSgfQfR7ulg98hFW9tcwbgRO90np4pjdFELFOtfb5kyyNtR-q-vdU1u5nuXjgqBnDqHOPnoLgeZH3kS0iBfrylMEJgm6nJmHDGaUTrSXLw4ZjnUYWMK8cSIl6oS-r-36VI5vkypHY-YxyadPzp_Apk2jxKCWXe7dMfbSXXl6F2nCxrfN6c7EQSA24Ohsg1fvIrbdtQxrEG-NiP4LNIkdZNk0LAFvXqiFss6zpLgPwT-uGALz8NEr_-7nqAxBfxJUh1imHeclStXahRO7EaqrAkD3kVxzCq3CGgEhDkHIUyQR76ijDxep1oleQ5218PkPBLNEiZPqSkD6_fW870KmKIVb0pVsNcDzlScsxhXjCfsIRPu3UX62csbu-GZEJ7lP2s5Sk-KK3FkSbW5UCSCTJWaCY-MpwA0GDvmw6izeip9lLjtdT3Z-MCp_aICR0c-DVAqai8yQkiLQgaqgvoaqig0xFsFBVbEQ1UDNaIgwNd0cEWRTKoKwjG9CB6iL7BYnowJW8C1h5u-Npa-AXbGBhfe2arV7bTY5csGNeU9wHrgMW-wl6snKHIiI5GGlVUOi_dtDiWdh2rz8L2qDu8wrh5c3G3mXzMcXSFc=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_089de026a2094ebf016b13551528e087d2b1a82d01dde2ecda",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 396,
+          "completion_tokens": 58,
+          "total_tokens": 454,
+          "cost": 0.0000686,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0000686,
+            "upstream_inference_prompt_cost": 0.0000396,
+            "upstream_inference_completions_cost": 0.000029
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 22,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

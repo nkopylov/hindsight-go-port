@@ -1,0 +1,90 @@
+{
+  "key": "a3fb08a82b3f4b73299de85056f631cadfc571f1a63a4fcef853660c5299efe3",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "Return valid json only.\n\n\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\n  \"description\": \"Focused 1-by-1 verdict for whether a new observation duplicates an existing one.\",\n  \"properties\": {\n    \"action\": {\n      \"default\": \"keep\",\n      \"enum\": [\n        \"merge\",\n        \"keep\"\n      ],\n      \"title\": \"Action\",\n      \"type\": \"string\"\n    },\n    \"text\": {\n      \"default\": \"\",\n      \"title\": \"Text\",\n      \"type\": \"string\"\n    },\n    \"reason\": {\n      \"default\": \"\",\n      \"title\": \"Reason\",\n      \"type\": \"string\"\n    }\n  },\n  \"title\": \"_DedupDecision\",\n  \"type\": \"object\"\n}\n\nYou reconcile long-term memory observations. A NEW observation is about to be stored, and it is highly similar to an EXISTING one:\n\n[NEW] The loom repair was associated with the Ferry landing and the reed beds below the weir.\n[EXISTING] The loom repair was associated with the ferry landing and the reed beds below the weir.\n\nRespond with ONLY one valid JSON object matching one of these shapes:\n\nFor duplicate facts:\n{\"action\": \"merge\", \"text\": \"...\", \"reason\": \"...\"}\n\nFor distinct facts:\n{\"action\": \"keep\", \"text\": \"\", \"reason\": \"...\"}\n\nDo NOT use key=value lines, markdown fences, or any text outside the JSON object.\n\nIf they assert the SAME fact (wording aside), set \"action\" to \"merge\" and provide \"text\": a single observation that preserves EVERY detail from both. If they differ in ANY important detail — a number/quantity, a named entity or language, a negation, or a condition — set \"action\" to \"keep\" and \"text\" to an empty string.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796431610-w9zDufP3XSlxQGx3X6Gh",
+        "object": "chat.completion",
+        "created": 1796431610,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"action\":\"merge\",\"text\":\"The loom repair was associated with the ferry landing and the reed beds below the weir.\",\"reason\":\"Both observations assert the same fact; the only difference is capitalization.\"}",
+              "refusal": null,
+              "reasoning": "**Merging JSON details**\n\nI need to focus on using JSON format only while keeping the capitalization consistent. It's essential to merge the data in a normalized way, ensuring that I preserve every detail. I find it fascinating that a specific phrase like \"The loom repair was associated with the ferry landing and the reed beds below the weir\" can carry so much meaning. I wonder how it all ties together in the bigger picture!",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Merging JSON details**\n\nI need to focus on using JSON format only while keeping the capitalization consistent. It's essential to merge the data in a normalized way, ensuring that I preserve every detail. I find it fascinating that a specific phrase like \"The loom repair was associated with the ferry landing and the reed beds below the weir\" can carry so much meaning. I wonder how it all ties together in the bigger picture!",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE177IllzCGwLLACl8aThHNhk41OWuOX1Y3kzrE7Hcs0cJmu2OYvirHc9PjJSnbbt900fXzb7uOuGV7YfqWx25ers-2T8GVXNXWEbIS6u8yWxc3UYU37FWHA73-Ai55Huz9ynYJopBO1AsCuuJkUhvGU1y_8pWuCnpE-zB8DZF4suCPQ9tICleq0T8Iih_JJoaEkJLCimqYqbXyxQvSmVVO45kxNiAnjoI4BBQjqJnJ-Ws_ib5KZ9YaIqmliFUjjoa_26QZ4EXE6TL7POd-yHB36QBHtca9VkmSC27XIb2HioxVCbUHp_rMFyXXfhcZ-nOUqq_cRINNjP8T8QLdxTKVH4aP2BpZXAilaSCCTTJQ1gowaPUepdaA728kUFrMDUaHzluslX6ehJVhyeKFMcN7i1uAPupYElBO_F_Ojn0mnkQbEY9vOZVJMEeV2XCIT1W4iKSc_iEmCWY8NIAfLbVgUUCVXmyIvMORfiJ6mHaBNL8Qx5j71je-yyEuguMVd-QbpXdjfBQeUdFwOTRJ5TjwGLM-BBPLAbL9_NwiZACGy41Swg9X2vuzLOyq-M4MyDbaU4aPtsQmHkHCY3DZFagJd4-gs09OMenhP01B3YiWR5vT8dk0ZVIW21Kuz4n6EKUfWiaPqZwzfaMmoEjaPfbihCqD7sGj8fR955mWdYjEk0z4dXmOsKGkqEshvnPDc1Tj65PZFXbmUx2-b58-UDzNP1kJr62xypXsC7gqmMr-ql5Su6BHYWQgAtrt90liapCh0dhgjzd8IxS57v2mg9CFITlm-ALfzNebwSwy3d7ASZqFex_i78JX3x9f2NRJ6C3EVJe9yIB0HZDvYqpMJ1d7j7jKuGL07z4SYDwGtXndMcNpPOFl_BAPOkuEWAqmWhWBg99eSfBBvv0-GA8gbH0gn25Xp15t9V-jLwt8zYjxWpHlKDo05ZehrYPQvf0pfBuaIpbUJ6HZE5eLQkeEkNkN_gpmKr8LNIHeX5jwG-EMa5WY7FZ4HrIGffZN1vVqXEt2FYS5s4OPsZ1xB-Vc29Mq7m7qcGaK7NhZ-bHa5huNug6bopyEh4yQ2ZoOZWYVFm8S51SRnJSV8tzG_EyCdYaYLk-4sM_5Zo30LB39HOWX9RHeyp_CAbbqRO3DzgO85ZPosmN5oozzub-7f-290Em0XUvqsmMVBj-dKj8sxGDlLR9aWxSXsv5uRvLnXv262DFe3dECnyBArYKnhVs1wG2pldooVbksYYyesgxNirCfkRCfpm5lJW84WAqfPm9yg3jiWGPs2KfSFqXmqJkv3gGmnT8tWOyjPFdNfjKhXgDV29mONJxHPkuDAClwTnVE560dV6lKaN1_zpGmHvpBEjZPiVuRg7Q3TMkdY6rZ11OWlnFtr0WOg9Axiz2X70c0saWAesMIsrFsEA-PLzLUcmRhEDpg9xTbmhDO8-AL25XvV2oirdrYMjYMnYJcu4ofkTagViLxT7MYxbjQ43Oz-9KpgQL7er2cIXWYPwXiVEmpC7AUMAJT7it7NjiZETLqKahSHVQGIt7oakj8bUP_TIxgpbBmtq7QKAACWg2qSuGMnQA8Wa1CPaAcKlbAeCdSt49mn880It6rm2a8TecdBZGTSJ2HDT0EsZa1T5q9imtaCLyamOdyEotq8wBClEgYAHhBMyPNlVgQEd-Q9QYsGmFti2Zk5SOTEC3k2OcwMLSmJHxUZyR0LKM2PKxjlxFoeOzlDodFfxtZuX_WbSLpMZmZzWWm6jaNpv02Noduv6PESwYUbAl6QqEmrlzBecloeIK8MVYHvnA48uJpAmAdnu9bVJj1pYeowagwT4AUbsevW2HopiMttjxuKgfiT4-FhVNLfuf7amTiKE8jNioiXNodh15GFudZ2jwpCik6M0a7u_wBwaTReEOPE3NVj_Wjb-zYVU9tNq2sNwHO1B1uJZ0sUSR6t8AYR7BdJZOstnPNax2YydckmlvfMg8A6MZhvoyfxGLc1yIUAozuxJQUVMECebLKsJQ-0uHr_CUM9RGTlM-IfyR2o2inTbpv9quOxzSWtcO1IaBxyz3wDDTAZSaKuUIaxcpvtbFHEeU04A5pliMTce-LgF2FJfzuKpafu3d67FqTu5olDTUWpZQ4cNksk0ciq6onNVQE6hCZ1TOYWPVG5-JTWpuYMAPO8D6ueUvk9WMxLoRWXjy7xauSYX_CzRlHZheHx3yFjMw3p6rCLcczM32V-MEh2043SWIYEFhS0UmR4OBwwvtrwK30DUvbK-w625Wr9P8K1ulA2UUKvbbJAx27354SJci7UftZ1QsZLsFQJpmvyinbeTg7qKkYZ9SoOYvjfQRUn0LT3K1AHrEpW_Ji5Gc4BPZu0zX4UUkaFa95K0j1pm5XyFyzEhYzQqosXVTkMLZOXvIIx-I0QEY3-U9UyHsUYUAv3Gb7jAWk2L9wJOkU2SK0e3NmVrDD13PUZM_OhJSY7H6esE_vxW71sY7xgcTWLj9vAccFyzwNyfONg1KOQYT3OGEtrP7ZedhLM5Z34159-XBMOmky3zK7VjgzWWdb04_-oSZlQ1_Gh3XgLDzK4F8UW-gF-B64Fgd20qPawaAB1L-zOGABZHohnI6fXUJS-d53tqHSUS7W35uRDlbzQ3h-HNfTPZortcE6CughF-9_GoNlrfmgj5biVZ0z-LNa-FvtzxxcQ5MfcaSRfbmaIKPzU_bEpQuMeA9ZOn0uYW0KR1ttS1D4S3wC-D8UwoHsEceJ7qCVafdDJSLZmmClqCdhemZx9bPxE9nHEYIp1WF-C2Ryp87uRSUjq2585J1cqVvy4wFHwu_VZCIBtTVWIodpWhY-gz8dNI_SCKUffaL3lh3W3q1B-G0gfHzpi9tlDEA6LPXOu-6ElpulEOpNBlFk-V-pz2SRMWYfRT6G-Vl6Ob8HaXHzuBUyaT7tUs-lKcQ3Fmek0I4OQONEnm4fxl87Hotda0BfQaR5HxCM0SUwuXeL8Fx5fshN03QBiOCP4hKSaXG-6abmbUiqNN5yqSctBRUXAMoi6pWIrfQr1DWbUIW9KwVr-M9mC1aTKmhJt7Sp8zQtTnTT52VgnqiCY4Igl6Oa_1Ql4szYXYA8vjY6fZIHdmMcVOYi4=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_091def2df7d5f159016b135efa6a0887d2bb8a5f8f79a53c20",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 404,
+          "completion_tokens": 91,
+          "total_tokens": 495,
+          "cost": 0.0000859,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0000859,
+            "upstream_inference_prompt_cost": 0.0000404,
+            "upstream_inference_completions_cost": 0.0000455
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 41,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

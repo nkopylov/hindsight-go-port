@@ -1,0 +1,84 @@
+{
+  "key": "ee15e5ab5342c97ba655d2c0d93ffd6d59be20bc5afef4ea7db32289c75d067a",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "Return valid json only.\n\n\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\n  \"description\": \"Focused 1-by-1 verdict for whether a new observation duplicates an existing one.\",\n  \"properties\": {\n    \"action\": {\n      \"default\": \"keep\",\n      \"enum\": [\n        \"merge\",\n        \"keep\"\n      ],\n      \"title\": \"Action\",\n      \"type\": \"string\"\n    },\n    \"text\": {\n      \"default\": \"\",\n      \"title\": \"Text\",\n      \"type\": \"string\"\n    },\n    \"reason\": {\n      \"default\": \"\",\n      \"title\": \"Reason\",\n      \"type\": \"string\"\n    }\n  },\n  \"title\": \"_DedupDecision\",\n  \"type\": \"object\"\n}\n\nYou reconcile long-term memory observations. A NEW observation is about to be stored, and it is highly similar to an EXISTING one:\n\n[NEW] The fishing net repair took place at the Clockmaker's yard.\n[EXISTING] The fishing net repair took place at the clockmaker's yard.\n\nRespond with ONLY one valid JSON object matching one of these shapes:\n\nFor duplicate facts:\n{\"action\": \"merge\", \"text\": \"...\", \"reason\": \"...\"}\n\nFor distinct facts:\n{\"action\": \"keep\", \"text\": \"\", \"reason\": \"...\"}\n\nDo NOT use key=value lines, markdown fences, or any text outside the JSON object.\n\nIf they assert the SAME fact (wording aside), set \"action\" to \"merge\" and provide \"text\": a single observation that preserves EVERY detail from both. If they differ in ANY important detail — a number/quantity, a named entity or language, a negation, or a condition — set \"action\" to \"keep\" and \"text\" to an empty string.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796431428-lfQGTji7FremPtoYzf6N",
+        "object": "chat.completion",
+        "created": 1796431428,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"action\":\"merge\",\"text\":\"The fishing net repair took place at the Clockmaker's yard.\",\"reason\":\"Both observations state the same fact; the only difference is capitalization.\"}",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE15FeqkI9px_2qztBM7cJTm3mS9iA4AisXvDu-2kXBh1p5_bfaHWUakJ9mQuwurS1H_Kk7Brbj8N20AeeV4IFzzhDv2j31Q-_LuXwJEKZNN66MPelxmDrW-RdjQ49lEGkfrF6_bUoLx9V1GP1kNfGfeLg7D55pq1CFT-aO3Hy0NFPw-iGDS_-rxAeeuEBMSiTiXZ0YYpM_OxV8vDKcGxYZTHqTbufmq_a-hm0Cb1TPvHyFoKb_lyYDu3UQcrw0lCMtax7BCGQZG_QGLpckTHo7mKy_1t5ssaI1Laz-NsAMTeJ45GknFr2BlchICInyIlXCWUyXbAXL3X_-I0NNKA4OOI8ShIvMSOdL16m6iwFvYuq8m-D5cgBuYsIwC99muN2FL6_eevEDfo0botKiJqEVc_JAUIhrH9PdLv2AEQSS6baB-7SE3KXLqg6SoV3wxCz0EbKpVqR_bGaVNmu2mJewNF7ijYRmC6LlrxzgM7wHAcWw1k5wZPBSKsoToUoaVTGO4iy5mjqWOvOobzM70pT45UHw6H1GrTcLZ-NDcNLk5UMMii1wBekgorb5b0neQdwdXYQiXmlg6fT7ZEwP43TkS2DHyZl2jZNQwRtqkv09maZPQnkE0nI17OB9HwEzFz_hJxGKWV-bdcXGsCLI8l58zNzLjzmW8ioWLLOmVpw7L2jRQB_Zlu0hDVWqMOK4nMuy-R3ZrjvbLldX5_d8s1AgvaxpqItQa8UcoxNo2BcKfiUWbySiZDkFuQUlESaNcCxyaw1Xs7BQ1QstFtaxQrizRPPTzaFMPeM_W_fLziXj_HOSyODT-YTMDAazNKLORDiw1-YJ3qkXu3ovF1hXA57YBdnMBEJpWtMm8ng6qsvvoJg7rsp8MRZjXmw0Kh7gcN9JFQQoFkmaFPJ2ouVwN9Crq8Dq9JlBdkIcvZ4zSbhtzgOphKjYTL2Nmdnqec3RhVVvObQjKRExfo1XHK_JUFgp0EAPAQy4_7Or46DFYhgRz-S5DGkfoai8W_z8hrDS1gn5CDg-E89yWzKT4mMyPj5n2VcIJbk8VmNJcQXOcGE1zDT8bWXeoay4QIqPp9H2AJIpgXyRvz3RH5XwGrIFK5kocupVZyeO1G2vWiL89n2vZPsut7vRGiM2u3jkLSJZZ4Ym1nJM-StUc04-KGGQiJE-PcPIUGPEF0fCEs9ZCAANv5xtkB_AHZ8F_L7B7w-7IQZs3LLT2rJAeuVaEGAFytmEUTJ2HXq-RiJpernBSqfL5kJJwphHT90MMQda9rnBBBzAvVw6nld3P_q7h4M30sW7iLwKM5OYAks61owp_vMuAs4fdFvydz5zy2fh1_kCnTVpcPQhkmPjng4lCGOCv5zGscoue0QKx7aR9gugZO12g7matsBKyVEhmC-Q28yIOgth0TDgmtrviBWWlURMpJwQ0ahbd8bXeV1poyqch2YEEeVC0hRqvYiQfvB70GtQVYdvk5VaoUgdercjkiuXFZV_WZqbNrBPWDM-dKYxD2IQm-Z3YyGORsDYq8bsz6Ok5pmJxTBjpAwS2I-Y0BtJ0DP3CjLTDtqHBpgEIAD-8lGgTWRLAsu1C5nv9gIlzLw8-ZIrje43scovNk8h1U0kmt3sZtJrN9orTwVvS680MnUGsbf3jRkfEjq8tfCLr5g7s3CNG7vLUtlEzsh11o2Cc6bGGS061LpEcek6VPd8jL0UFmf0hUn-Lv8j3-BD5N5ExUb5rOtyDPlVyytgvk-dSP7wfDpMfbEgby_xUO3LQC-EeI5xu8Z0Xvi0cFYahl2XN3TDx7vX-bwb2QmrkftxIIj7S0Uk5iEe07iH7TkJplqUql24XCC1CwW2ypOxknhSLwBe7TIlw4Gjn_zHrlj3psSNLtD96NPNNCUxezMj7c7iiowCHrWWiwvt7F1IkNcCDedG6i-OC_ervudUxx3rCc4P7henJCvax8EJQkqDt_85RntGxmkz1Hq0eX_V_KPrNjd-VNc4cD6HeXcN3tH8Tm3n7PFOEQbVPxujKVsOaXuA8C3Fy56OrHdM_uxIt11BAqiOn1AHFdBlIqO9PiYjeHUO1g9RpgeKkXfd36KNnG4dnKoFU0eGTn5Mwpmm7rPY4OMbfZ3TR9tqJzW_cGJEhOZWK_DwrA5LHOA0MtZI0xDXx008yZFzzKw28FxR7a0N-WyfqWJu0xIFg-OPgtJAK5WIRBjdJgLIJBwUojIN57w7rZo6h7Y4MD_9uPJlfzuaWQpkvgmvEedSTS69jBvY8LMy0pxbCnqGIeVLgeVqDqncGuo4vrWQaq1mihxIlqoNONJvBMqWgIlpYy3w5-HVd3gkyTVvonsuQHQO6orUTAVLEHODWyjGfQweILJ_wBTZGsrkpFasCqxd-wznpjH0_zb2Q6f8Fvqac6kFCYIN1YKgKx5RjpUF9GnkfQM5_PahKEHszaz52Dxad4upvYDC3r-d5euOOluHCXKwapI6_GHzDg41-YoyKxx-0TGOoHuT3Z8mgVSlgLgP0madWAKlvFTuIu2J8NGYatCHtS5SzWRc5Od40zLUFbl0yXHwFKkeOSBp24a3GCK7r1qK21k_vgkCzyl8JZ6bleJoFmj81xdglGZDU9fTVrKQvGKRyexkTN6sRNZ7dU7sEppxPTnIX31DsXy_AsP8H0WhXD2L9aDrk0D03PjMPI4qgKth8iDmxRFNJJq_vNDf6hGe28teCDc9hWctjUAsxEANmu4SbHUaE2fsNMUbpxfKVw0sTfCdfQJ9M3LxSp5PLgsYN8W5CsUMFK_A==.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_0918b405b50d2c66016b135e45492887d2be778e0028c56bd7",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 394,
+          "completion_tokens": 60,
+          "total_tokens": 454,
+          "cost": 0.0000694,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0000694,
+            "upstream_inference_prompt_cost": 0.0000394,
+            "upstream_inference_completions_cost": 0.00003
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 15,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

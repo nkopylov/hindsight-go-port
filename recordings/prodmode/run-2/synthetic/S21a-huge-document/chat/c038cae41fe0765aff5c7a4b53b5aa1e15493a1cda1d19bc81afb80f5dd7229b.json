@@ -1,0 +1,84 @@
+{
+  "key": "c038cae41fe0765aff5c7a4b53b5aa1e15493a1cda1d19bc81afb80f5dd7229b",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "Return valid json only.\n\n\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\n  \"description\": \"Focused 1-by-1 verdict for whether a new observation duplicates an existing one.\",\n  \"properties\": {\n    \"action\": {\n      \"default\": \"keep\",\n      \"enum\": [\n        \"merge\",\n        \"keep\"\n      ],\n      \"title\": \"Action\",\n      \"type\": \"string\"\n    },\n    \"text\": {\n      \"default\": \"\",\n      \"title\": \"Text\",\n      \"type\": \"string\"\n    },\n    \"reason\": {\n      \"default\": \"\",\n      \"title\": \"Reason\",\n      \"type\": \"string\"\n    }\n  },\n  \"title\": \"_DedupDecision\",\n  \"type\": \"object\"\n}\n\nYou reconcile long-term memory observations. A NEW observation is about to be stored, and it is highly similar to an EXISTING one:\n\n[NEW] The cider press repair was associated with the stone bridge over the Lisse and the watch tower.\n[EXISTING] The cider press repair was associated with the Stone bridge over the Lisse and the watch tower.\n\nRespond with ONLY one valid JSON object matching one of these shapes:\n\nFor duplicate facts:\n{\"action\": \"merge\", \"text\": \"...\", \"reason\": \"...\"}\n\nFor distinct facts:\n{\"action\": \"keep\", \"text\": \"\", \"reason\": \"...\"}\n\nDo NOT use key=value lines, markdown fences, or any text outside the JSON object.\n\nIf they assert the SAME fact (wording aside), set \"action\" to \"merge\" and provide \"text\": a single observation that preserves EVERY detail from both. If they differ in ANY important detail — a number/quantity, a named entity or language, a negation, or a condition — set \"action\" to \"keep\" and \"text\" to an empty string.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796431834-THkYwggwoQg6lBeR2gjd",
+        "object": "chat.completion",
+        "created": 1796431834,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"action\":\"merge\",\"text\":\"The cider press repair was associated with the Stone bridge over the Lisse and the watch tower.\",\"reason\":\"The observations state the same fact; the only difference is capitalization.\"}",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE1_bMnP3mZUPWoVD4qFvE6ccu74tiMLhxP5cxlXQMRvRCnkdb7tGaoIUquL7BsIQ7Vz08XjuEM2bg2MZOPgxcEz7ZIIAnGBFucHdzcZ4Mh92cAa50IZ9Bmdp4p-pe_XS21fTzKAISIhKVIHThLH7AdvQR-19t86KuB4O87Y7R8kui7gNHohGgYwOSTMUJ8L4XXj1y9kp8HdUur39IsSRIF-KswNgXfvdbMxFMO7AH2MDjm_ftLs7pJt4_ayqwnh2Ud0O2xuNEMB_zmyut2b-rXOzdLHdCcRmkEfmCsx9-VwSWAyOTXNYmvnlq3zxY8KpkFDNY_ktuPqphCK5HdEVTuq53f9ZQ-NBKVzC3fbEC-OTK0xpSHJtzuF1d_eOA4_gwfzTTP8jPNXjdPQOWlBkEBv8YacZb5Uvxi5jZfgl5i4qAyuUWzHxdCQolvBwn8FJ1mBtnv-0CblGM0ZIMS7TycOLfQjwbHc8lhGVH5_L1V5ZcSusg52wLyuscW8Y4IkCgXKfZ6FGUw-EJRMuHRCrs8Uh4pkWF_7wsJMjN59znS8PAcsTboIegTSXphOuKN2hKqA7nxqWN_RUHfHukKeNBb5yBHvTKUPZiDRgdIzIXVKv2JilpvM-wkN3_ecj1Vv1tsEgBEbzaigPvu66s48uWNxsxZZ7XMD2e6ZVBEzYLiH9OU5IZPJ-BmSosQkDtZQoRAdPt_a6yyWrK04ow825w0oU4XfYsQrhaMr1xEYDo_pcGVWSM6gaq61RRMYbBeLIDXN3pZACLCrb2Z4IkcvpqIkmXuPbY_YPXJLVejOQIn4FyN4L-v9DysB7Bt8BJPs5GWUf4L3aByy6GJXZ3X6GqScB7iTQk6Yeb8U_hcpt2SwIqIT4jnv5bSpJRQLoGM2vVOoq-ygljt0QKR0sSdFKh5Mw79bNZXbqn9oS90kfEtdgVW0T-cIHG53-Pq3LxWCJwP2WQU_sjfRtDCMTLPdUARpsfkh3OmU_UK7x5poRkZDqXVSSuBJD1A43RRAwXKtu-sFkrm5_2hDKLopaFXPE5Of3QuIjn5QZpqhVepGDT9iC3X8L_jIoxhc_XKTnFaYl1iKlp-koZwI2HhluS-hZeSjyslSlggmwRSpVO1NUKmZOaGbKi0RiQcC0h7J5gcusZpRYEIiQbiQ5_v-8qfNpmnYX52nUcHTAzMk_EUp2o11Qkc1-GrF5nRM34-6MKoTl4Z3mNyNah4-QEHvl9G83qxuDPdWD_wBdOJt8VMX1cNNXLYNJFHOuQXppwy0zEwDuY82c9Wu24BBJ4c1bO7SKVRmyp2KS_U1WEgi-pG3qNp5qzwPF7dCy8ZSnchB7AvujPjygLAkrRX8VIGBWGk4BgRkwLH1qW8kCI-BZNSSpR7oTmi8hKyrxlRFiwZg0Kmqf0aZpEtkdOsMCM4w1n4eDFDaUldavws9RwKj7he2zFitFcgV7cOAhvbVTyw8ceAvf9xYymA0urLshFFdTOopsOfT8VZNEwpuGSk48sOWzG8kwaDI-x-Ark2I0dcVLvwYceEZlZ0frMhfmgpPzcNx8aPZ7L_Hl-xXgQtsm8rDEdxenj8LOnqNcDyue7k-lDte05drIY-xLnfAZrH1gfsFLqcPa65GkMNhzOdnvrFQgr_pCovAWo29rEWh5dAucQHZ-Ct-MSOu0wmu5RYM_uOQ-kTW7b4GfK9Qkz0IWkHJhQxuj23jSJIqRwRC0_H_kQmnqDgxWUCCvD2DMSbRNvcvKQudY3mGLUToNHXxC91zPMDRUYlwHVuPd9OfivwDzWFO_g7PtoBPNeFGJg1YFa7IXNfujmRMh03e57bXe81FwPE8EsDahZJ1aGf2VJPKYd84Ef1G0UqGurg8iwzFt6owOLoK33RUQUBEwvh-zZ5-u3ctzK86K9OeNrHBE3ub-81XeCWB2i4gH_MJp1vN6hZmN9gcLlRFHDx0au-RmIGDSimNiGDSk7Y2o7sdwkpLOokGKVz9GTJWgq4Sjw6jfboAI0HwZl5Eh3SsL3O1IGiYwgiP1DNUm-KBiw9ZRryLI2pjOnQXePb8IK1ZjpoKxUqfpyofONa2X3eUL4ApbTdLEDMJCxmjUlCVQCmFzKKyXMMyjaZeZFZ7Ycq_c8IgCDfZnWi_Gz9qhkNp_fUtJKmU7qqeZ3TXySKB-tYz1-V07n9YyM71WVwZf5IQlhxxnLQHhILH9mUyrs2l1n2PYDtM7u-gkhzCLWVPut5YnxztZvHvkxqTVPqnJyYkl5-T72pjM3-tIIHtRG8Y2wxuTjdWI_b6PO48addGyJ88WoJnFQaMenEd5GP7uHc5XUde6AbPuaXmZJqcR8p_N4mrla4vNl9Cs4oqzGQX5-b9mei0oPbaAaFJ0z3asa3SV52G8mc3sq3TKCVDTTWtJJmJdWbbxpKeXEr5smYoOI7gEDhrl41yw7d1Ic74pzNVZJRPw4wEkevg0lE2HFtO3oDgiNJH_MjfnAJz3dBGilZtAPNLcmNbI4zJ0rGWp9nG4ORdCqLdIe7EhaaO2izSvg6wmRq9wJi_OXOHyRPmgGW2SSgJd-YJ4ApCg1tBOpFhvCNso2jWcWGOmGe3WuhLL5Veyb4Dqd6u8wEdb5ROOjvZU8x3PG8ZuT9PPoE1n2L7HWHG0QAVr0Vuj-50LQcb-ZD_xhHRthE_p-m1187pfdJA42EKYdOYXlp4FWGTfPoVdsFkc57zMOqSW2kF8u30PTs3UsZb7Bt7SW6It11W8fZWIx0hIevHr3rQ_tQJG3EKwXVsD1pypg3FfVCxfAH4ojhuJXYQT61JvbgE=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_03f46512129b3b71016b135fdadf6c87d2abc8785199208aa1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 406,
+          "completion_tokens": 68,
+          "total_tokens": 474,
+          "cost": 0.0000746,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0000746,
+            "upstream_inference_prompt_cost": 0.0000406,
+            "upstream_inference_completions_cost": 0.000034
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 17,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

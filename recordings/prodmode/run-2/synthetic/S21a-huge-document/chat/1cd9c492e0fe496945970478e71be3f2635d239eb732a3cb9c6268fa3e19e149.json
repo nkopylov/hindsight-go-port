@@ -1,0 +1,90 @@
+{
+  "key": "1cd9c492e0fe496945970478e71be3f2635d239eb732a3cb9c6268fa3e19e149",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "Return valid json only.\n\n\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\n  \"description\": \"Focused 1-by-1 verdict for whether a new observation duplicates an existing one.\",\n  \"properties\": {\n    \"action\": {\n      \"default\": \"keep\",\n      \"enum\": [\n        \"merge\",\n        \"keep\"\n      ],\n      \"title\": \"Action\",\n      \"type\": \"string\"\n    },\n    \"text\": {\n      \"default\": \"\",\n      \"title\": \"Text\",\n      \"type\": \"string\"\n    },\n    \"reason\": {\n      \"default\": \"\",\n      \"title\": \"Reason\",\n      \"type\": \"string\"\n    }\n  },\n  \"title\": \"_DedupDecision\",\n  \"type\": \"object\"\n}\n\nYou reconcile long-term memory observations. A NEW observation is about to be stored, and it is highly similar to an EXISTING one:\n\n[NEW] The town clock had been out of use since the April storm before its repair on December 19, 2025.\n[EXISTING] The town clock had been out of use since the April storm before its repair on April 15, 2025.\n\nRespond with ONLY one valid JSON object matching one of these shapes:\n\nFor duplicate facts:\n{\"action\": \"merge\", \"text\": \"...\", \"reason\": \"...\"}\n\nFor distinct facts:\n{\"action\": \"keep\", \"text\": \"\", \"reason\": \"...\"}\n\nDo NOT use key=value lines, markdown fences, or any text outside the JSON object.\n\nIf they assert the SAME fact (wording aside), set \"action\" to \"merge\" and provide \"text\": a single observation that preserves EVERY detail from both. If they differ in ANY important detail — a number/quantity, a named entity or language, a negation, or a condition — set \"action\" to \"keep\" and \"text\" to an empty string.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796431933-pHhNUPTWRQxyh1fsiyt9",
+        "object": "chat.completion",
+        "created": 1796431933,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"action\":\"keep\",\"text\":\"\",\"reason\":\"The observations give different repair dates: December 19, 2025, versus April 15, 2025.\"}",
+              "refusal": null,
+              "reasoning": "**Fixing date conflicts**\n\nOkay, it looks like I need to work with just JSON for this. I’m seeing there are some conflicting dates, specifically Dec 19 and Apr 15. I should decide which one to keep or if I need to repair the conflict somehow. I think keeping both might not be the best move, so I’ll focus on figuring that out. Let’s simplify everything and ensure the dates align properly!",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Fixing date conflicts**\n\nOkay, it looks like I need to work with just JSON for this. I’m seeing there are some conflicting dates, specifically Dec 19 and Apr 15. I should decide which one to keep or if I need to repair the conflict somehow. I think keeping both might not be the best move, so I’ll focus on figuring that out. Let’s simplify everything and ensure the dates align properly!",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE2A-P3fzTl77HDvD-8-Q9fZe5pCw3Ezy-l9BQP4MMZbdZmT3Chn1owgUTujHybsIRQ3vMXD2L4WTOocmNnZ1t-g3YmrJeuLzX337YEmLUvmVcLh-iGBQ1GjdsyRoTwT9uMTsde0EkTIHGSBttwzlh0uREw1OI9slkszVP9jLcuody6cW_NDjIx4j8hH9yka_19BH26_mp0rGIgxVY2Zq2EpR2FcFt6DdOQts9tIiA9lN7F5Z-PeOxHOLQ5zXc_I0eqKw-Df-PoeOmawLSUW5dwXlbC1tPRWgcEicBzkENProYUZrrs6DVEx55kkkY02bylOE88z88WUsnoYIGB5APuYsiAxCcEAdcnIFoUy9rhkxJb4n2UKSvhX1vbRf2CM1Nnj8t6E-7sdp2pv71AcmYeNKuanTM0OqpPrS7fN-UPik_KQzqO0lmxZIa2p3caAvRf096epvtKC4qZhCOKzc2B4cS4cUNsoDrgHqoSnHD7pyJDAfOTXucE6-Nzswuaqry4cZRZAQgY7eejT5NjCZ9L8UQVmngz9FETnxIiJmP232JnceXMtLh1Ll6s1xg8D4bnhmIpbGlt9G9DFqG7h5VoYJY3q5Vm3HgShf7qVRbbhwPHrltYXCOmHYkAOLu-k8ALcPqAwCsu3_fd_kbHoFGtuPgyJovhb5_mxeA_z7FsfL5CXOQBYCu2EnsbuYtJ9W-fgbvY2N9w426vvzJFwlQ6G4gnSRgbabwZrzOe3zSqBEPiC3RkKTw15Y1Yzt-_t6oKszK_uQI_pNfERTd_DvkoBsBJZirKZtGnaRpn9tBcxOYb0Ls9Nzl24rt5uTIo8LEmC6LZOE5-vOrjXVSB324EXnlvNNqOmZF0ehQTqE-7Bli64V63nAZw9WTjdUkSORfMh4uYX6hnKeBhRFq_VjAByQVvwCZ47tYreM1pal3PBZuEoGvaSAHg-AkGYWkuWeQ_dUdyzaK4AUPoQMBsyJbNKPJEHVEZ-T50vzveWW27AhaXD3sRizXGJS3vbCsUD6rYOqwRdpUGSsbZ2KW-g4c1aaYuB0tlaglqMol0sGiwmuRNjhkvrvFdb11Vr7qRl52zqBpcyfvc6gywpykUKxeTDiZ3OyM_YiRv2DRPEcr2fzxyqB2zNXq1biWyZAqZoHkbckyr090YlNNLvf6mx8eRWLJmITrXQpkEA8kf0WRW_7Dzt06iu24snzFR6C8NQDml3UVyn_jWqS7REHkev_G-xt8M_V08Tl80oTCa2TvwWS94WD1w9OELC08pWqhmjdnZEE14Wla36jmbT5VVc075XV82GstVQXB6wJ-clslm6p7gQrgn2Ij6430uti6KqBsBkwn7H8u_sWSskVFYYYcdHsj6AoK36woGz6EeOV3LFTAMqqgjBavgeafvbxE60nYcg263I8TGVR7AkZ1FQGLPTQOMH_Zge4osdYr4Miw8De8_hNJoImeHvsZcK8dqAq8rHkxO9PnGX-yeWwOwJF8CbppIDU0SfhxOdgobE7Fj6b49aFFHuNArpNSvoio8DaIZcecn2m770nLZkKOoeb41ukuYCBT8d9rWhvTDFhB88DV2ZNslhYXUPsM82U5u7ym2wmiXiBoOu8lBX7WuzkVVrmuXWbicFhl_cViNhgX20ZKZUWVOkzHHglcGyeQ8Kmie8QWmBcn5SsOZ7kbfI3MZe96rUrMt0y_M42VuAXhFcQdVTKlE2yjsmswhtTEwz2q9pGy5UeIFfcTmkrV9attIzrEfi7ujht4ty9Vy8k74QBP08tRMLZeOjgEMIA1kFw1M9frsf8TQeeBDwDdXmjSY3qSVBsGHG7H2a0eNTBLKaIygMszHn8l-_psda0cmcwyCVSO-139_tnRU-nUjdJo28CERu3b7LcH6OT5Yse1od_5YwWKszFkE3_Oqz0vreyhfhmissf1GWb6UNiIISX6by4k-qeaMSruB1JnFY6DGp-rCRFoc34RXmMq2e2yxLYNGYxzpmzeb_F-NJZp5XBJu6h1YGB9WrIWboUMmS0mMyTeA2fi4yPGKBdOjsboj9amawiWO8evg8qUnLpGlkLTGHqmFXEmNgbWdpxmsVEOtaEkH4j-5gzmkPqgZo_q6ZFXG_Lbfoq0KBZDL4UAwLTNGmDZuAb7g0v9Bh1GChNSDR2zdKyGC4TJL6b3ypXKeVCHQcto4OV-On5rnYq7T9Wk1yfnOmbU3tmO6EeDg0TWn56E8S0JMVau5tW7vbPUkZYrcoD8mbviz3g8fBbJS4sFEqpxqMbv45ZVR33aQKx_quttHid_n_nF3BJ9YURqkNaUWs6eYR9CnLlmIuL37sg7pEkN0EVJ7XlVHadIqwyUvsg7wHQoo1ECbWZCIRnYPr6pKvtZF2zry1_FBrqRbxrBj7lFUogVFZZqb0PKH6Id2kcFFbT6oTy7iMt2Q-MaCRdH3b_osEtQ3oEXaVfbGp2aB0YhEbURoFo_RaoWCKktw4gBbI0byVEJ4E_nSZCVk6CEbNbV0VTLuXm36Ha0VoYfnwe7gYS-OKoLIyIzrCywhYhg7XJGYaOKFMBBCVz34Oj28P46SzVesTUw4nzAYu3BDcSMfwNJyku74K3fPz-iRmxCrzajEngLD8zbGym7rDY-we8xs-tFHMZwPrrlySDXoucXQwcp3jFlcsXwHyFPqAo_6D1BzPhxDsMPH5NUzxK99oV94KG0D9vts8XS95N5GB_uPeRpVQ8FP7Gf1bKAx-_g43vbnRDNwANYpbrDnxNfAun24E8nd3mKWuXodMmYBbfLsB3OvnB1RcBvcLOmxO2ymeyfDTUMdkngRLIqLhJCg9q.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_0e5f5118219669d9016b13603df78c87d2844da8e718f1bfc9",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 416,
+          "completion_tokens": 63,
+          "total_tokens": 479,
+          "cost": 0.0000731,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0000731,
+            "upstream_inference_prompt_cost": 0.0000416,
+            "upstream_inference_completions_cost": 0.0000315
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 20,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}
