@@ -248,3 +248,9 @@ internal/httpapi/binding.ValidationError.Detail	fastapi/exception_handlers.py:20
 internal/httpapi/binding.jsonableInput	fastapi/encoders.py:129	P1.17
 internal/httpapi/binding.trimTo	pagination.py:13	P1.17
 internal/httpapi/binding.uploadValidate	fastapi/datastructures.py:133	P1.17
+internal/httpapi/apiresp.Marshal	fastapi/_compat/v2.py:215	P1.18
+internal/httpapi/apiresp.appendFloat	pydantic/type_adapter.py:599	P1.18
+internal/httpapi/apiresp.PydanticTime.AppendJSON	pydantic/type_adapter.py:599	P1.18
+internal/httpapi/apiresp.appendString	pydantic/type_adapter.py:599	P1.18
+tools/genresp.openRows	api/http.py:105	P1.18
+internal/httpapi/apiresp.BankConfigResponse.AddDeprecatedPageTriggerKey	api/http.py:2350	P1.18
