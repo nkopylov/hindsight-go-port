@@ -211,3 +211,12 @@
 {"fn": "pyre.lower", "args": {"text": "Hello World. This is a test sentence. Another one here!"}, "expect": "ok"}
 {"fn": "pyre.upper", "args": {"text": "Hello World. This is a test sentence. Another one here!"}, "expect": "ok"}
 {"fn": "pyre.casefold", "args": {"text": "Hello World. This is a test sentence. Another one here!"}, "expect": "ok"}
+{"fn": "pyre.tokenize_query", "args": {"text": ""}, "expect": "ok"}
+{"fn": "pyre.tokenize_query", "args": {"text": "Hello, World!"}, "expect": "ok"}
+{"fn": "pyre.tokenize_query", "args": {"text": "\u041f\u0440\u0438\u0432\u0435\u0442, \u043c\u0438\u0440! Gr\u00fc\u00dfe_aus \u6771\u4eac \u2460\u2461"}, "expect": "ok"}
+{"fn": "pyre.tokenize_query", "args": {"text": "\u0130STANBUL \u00df \u03a3\u0391\u03a3"}, "expect": "ok"}
+{"fn": "pyre.tokenize_query", "args": {"text": "a\u001cb\u2028c"}, "expect": "ok"}
+{"fn": "pyre.tokenize_query", "args": {"text": "...!?"}, "expect": "ok"}
+{"fn": "pyre.tokenize_query", "args": {}, "expect": "OracleArgError"}
+{"fn": "pyre.sre_case", "args": {"text": "a\u0130\u0131\u017fK\u03c3\u03c2\u01c5\ud801\udc00"}, "expect": "ok"}
+{"fn": "pyre.extra_cases", "args": {}, "expect": "ok"}

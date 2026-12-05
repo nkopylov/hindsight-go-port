@@ -85,3 +85,5 @@ internal/pyiso.FromISOFormatReplaceZ	engine/retain/orchestrator.py:492	P1.8
 internal/pyiso.ParseQueryTimestamp	api/http.py:5598	P1.8
 internal/pyiso.ValidateRetainTimestamp	api/http.py:1415	P1.8
 internal/pyiso.IsPlaceholderDate	engine/stored_dates.py:16	P1.8
+internal/pyre.TokenizeQuery	engine/search/retrieval.py:28	P1.7
+internal/pyre.SubNonWord	engine/search/retrieval.py:34	P1.7
