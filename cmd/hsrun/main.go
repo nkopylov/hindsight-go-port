@@ -39,6 +39,8 @@ func main() {
 		err = captureCmd(os.Args[2:])
 	case "serve":
 		err = serveCmd(os.Args[2:])
+	case "pg-dump":
+		err = pgDumpCmd(os.Args[2:])
 	default:
 		usage()
 	}
@@ -49,7 +51,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: hsrun doctor | check-clock | invariants | run | repeat | compare | lint-corpus | capture | serve [flags]")
+	fmt.Fprintln(os.Stderr, "usage: hsrun doctor | check-clock | invariants | run | repeat | compare | lint-corpus | capture | serve | pg-dump [flags]")
 	os.Exit(2)
 }
 

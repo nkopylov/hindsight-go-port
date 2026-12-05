@@ -26,8 +26,8 @@ import (
 // serve: the reference under a real-clock profile (prod.env) with hsreplay in-process, for an
 // outside client such as the eval suites (plan P0.25, P0.23-P0.26). Postgres starts with
 // harness/pg/postgresql.prod.conf and no preload; requests before the session (the server's startup
-// probes) go to the corpus' _startup fixture. The command after "--" runs with HSRUN_API_URL set and
-// without the upstream key in its env; the server is stopped when it exits.
+// probes) go to the corpus' _startup fixture. The command after "--" runs with HSRUN_API_URL and
+// HSRUN_DATABASE_URL set and without the upstream key in its env; the server is stopped when it exits.
 
 type serveRun struct {
 	Profile   string            `json:"profile"`
@@ -36,6 +36,7 @@ type serveRun struct {
 	Mode      string            `json:"mode"`
 	Chat      string            `json:"chat"`
 	Overrides map[string]string `json:"overrides,omitempty"`
+	Restore   string            `json:"restore,omitempty"`
 	Command   []string          `json:"command"`
 	ExitCode  int               `json:"exit_code"`
 	Seconds   float64           `json:"seconds"`
@@ -73,6 +74,7 @@ func serveCmd(args []string) error {
 	budgetUSD := fs.Float64("budget-usd", budget, "record modes against a paid upstream: spend cap in USD, required (default $HSRUN_BUDGET_USD)")
 	ledger := fs.String("budget-ledger", replay.DefaultLedgerPath(), "spend ledger shared by all paid runs")
 	locale := fs.String("pg-locale", "en_US.UTF-8", "initdb locale")
+	restore := fs.String("restore", "", "pg_dump -Fc archive restored into the fresh database before the server starts (hsrun pg-dump)")
 	sets := setFlag{}
 	fs.Var(sets, "set", "server env override KEY=VALUE (repeatable; empty value removes the key)")
 	_ = fs.Parse(args)
@@ -132,11 +134,11 @@ func serveCmd(args []string) error {
 		return err
 	}
 	rec := &serveRun{Profile: *profile, Corpus: *corpus, Session: *sessionName, Mode: string(m), Chat: *chat,
-		Overrides: sets, Command: command, ExitCode: -1}
+		Overrides: sets, Restore: *restore, Command: command, ExitCode: -1}
 	start := clock.MonoNow()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	runErr := serveInner(ctx, tl, prof, proxy, rec, outDir, *sessionName, m, *locale, *keyEnv, sets)
+	runErr := serveInner(ctx, tl, prof, proxy, rec, outDir, *sessionName, m, *locale, *keyEnv, sets, *restore)
 	rec.Seconds = clock.Since(start).Seconds()
 	rec.Proxy = proxy.Stats()
 	rec.ChatRequests, rec.Misses = map[string]int{}, map[string]int{}
@@ -161,7 +163,7 @@ func serveCmd(args []string) error {
 }
 
 func serveInner(ctx context.Context, tl *tools, prof *proc.Profile, proxy *replay.Proxy, rec *serveRun, outDir,
-	sessionName string, m replay.Mode, locale, keyEnv string, sets map[string]string) error {
+	sessionName string, m replay.Mode, locale, keyEnv string, sets map[string]string, restore string) error {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return err
@@ -186,6 +188,11 @@ func serveInner(ctx context.Context, tl *tools, prof *proc.Profile, proxy *repla
 		return err
 	}
 	defer func() { _ = pg.Stop() }()
+	if restore != "" {
+		if err := pgRestore(ctx, tl.PGBin, pg.DatabaseURL(), restore, filepath.Join(outDir, "pg_restore.log")); err != nil {
+			return err
+		}
+	}
 
 	port, err := pgctl.FreePort()
 	if err != nil {
@@ -220,8 +227,9 @@ func serveInner(ctx context.Context, tl *tools, prof *proc.Profile, proxy *repla
 
 	cmd := exec.CommandContext(ctx, rec.Command[0], rec.Command[1:]...)
 	cmd.Env = append(slices.DeleteFunc(os.Environ(), func(e string) bool {
-		return strings.HasPrefix(e, keyEnv+"=") || strings.HasPrefix(e, "HSRUN_API_URL=")
-	}), "HSRUN_API_URL="+srv.BaseURL)
+		return strings.HasPrefix(e, keyEnv+"=") || strings.HasPrefix(e, "HSRUN_API_URL=") ||
+			strings.HasPrefix(e, "HSRUN_DATABASE_URL=")
+	}), "HSRUN_API_URL="+srv.BaseURL, "HSRUN_DATABASE_URL="+pg.DatabaseURL())
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
 	cmdErr := cmd.Run()
 	if cmd.ProcessState != nil {
