@@ -82,7 +82,7 @@ func findTools() (*tools, []error) {
 	if t.PGBin, err = pgctl.FindBinDir(); err != nil {
 		errs = append(errs, err)
 	}
-	if t.Faketime, err = proc.FindFaketime(); err != nil {
+	if t.Faketime, err = proc.FindFaketime(filepath.Join(root, "runs", "cache", "faketime")); err != nil {
 		errs = append(errs, err)
 	}
 	if runtime.GOOS == "darwin" {

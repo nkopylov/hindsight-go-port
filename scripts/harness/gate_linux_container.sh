@@ -2,7 +2,8 @@
 # Inside an ubuntu:24.04 linux/arm64 container (called by phase0-gate-linux.sh): Go, uv and libfaketime 0.9.13
 # (source, as on the Mac) from the network, a Linux .venv-ref from setup-ref.sh, then phase0-gate.sh --gates "$GATES"
 # as an unprivileged user. Ubuntu's libfaketime 0.9.10 makes time.sleep in a thread fail with EINVAL, which hangs
-# the reference at startup (P0.27).
+# the reference at startup; the MT (thread-safe) library, because with the plain one a thread can read real time
+# (P0.27).
 # Mounts: /src (clean clone, read-only), /h2 (H2 startup fixtures), /out (results).
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
@@ -18,7 +19,7 @@ useradd -m -s /bin/bash hs
 curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-arm64.tar.gz" | tar -xz -C /usr/local
 chown hs /out
 runuser -u hs -- env GATES="$GATES" JOBS="$JOBS" UV_VERSION="$UV_VERSION" GATE_ARGS="${GATE_ARGS:-}" HOME=/home/hs \
-	HSRUN_FAKETIME_LIB=/usr/local/lib/faketime/libfaketime.so.1 bash -s <<'INNER'
+	HSRUN_FAKETIME_LIB=/usr/local/lib/faketime/libfaketimeMT.so.1 bash -s <<'INNER'
 set -euo pipefail
 export PATH=/usr/local/go/bin:$HOME/.local/bin:$PATH GOTOOLCHAIN=local
 curl -LsSf "https://astral.sh/uv/$UV_VERSION/install.sh" | sh >/dev/null 2>&1

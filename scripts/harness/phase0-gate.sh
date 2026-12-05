@@ -65,6 +65,9 @@ cp -cR "$src/.venv-ref" "$clone/.venv-ref" 2>/dev/null || cp -R "$src/.venv-ref"
 (cd "$clone" && scripts/harness/apply-refpatches.sh) >"$gate/apply-refpatches.log" 2>&1
 mkdir -p "$clone/runs"
 [ ! -d "$src/runs/cache/flashrank" ] || cp -cR "$src/runs/cache" "$clone/runs/cache"
+[ -n "${HSRUN_FAKETIME_LIB:-}" ] || HSRUN_FAKETIME_LIB=$(cd "$clone" && scripts/harness/build-faketime.sh)
+export HSRUN_FAKETIME_LIB
+log "libfaketime $HSRUN_FAKETIME_LIB"
 if [ $private = 1 ]; then
 	cp -cR "$src/corpus/private" "$clone/corpus/private"
 	cp -cR "$src/recordings/private" "$clone/recordings/private"

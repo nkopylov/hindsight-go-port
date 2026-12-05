@@ -19,11 +19,11 @@ func TestClusterOnHarnessClock(t *testing.T) {
 	if err != nil {
 		t.Skip(err)
 	}
-	lib, err := proc.FindFaketime()
+	root, _ := filepath.Abs("../../..")
+	lib, err := proc.FindFaketime(filepath.Join(root, "runs", "cache", "faketime"))
 	if err != nil {
 		t.Skip(err)
 	}
-	root, _ := filepath.Abs("../../..")
 	dir := t.TempDir()
 	pre := &proc.Preload{Lib: lib, ClockFile: filepath.Join(dir, "clock.txt")}
 	if runtime.GOOS == "darwin" {

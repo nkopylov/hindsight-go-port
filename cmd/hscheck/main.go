@@ -90,7 +90,7 @@ func newEnv(id string) (*env, error) {
 // preload returns the libfaketime setup and a clock file at t0 (14 §6.2).
 func (e *env) preload(t0 string) (*proc.Preload, error) {
 	var err error
-	if e.faketime, err = proc.FindFaketime(); err != nil {
+	if e.faketime, err = proc.FindFaketime(filepath.Join(e.root, "runs", "cache", "faketime")); err != nil {
 		return nil, err
 	}
 	if runtime.GOOS == "darwin" {

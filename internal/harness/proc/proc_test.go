@@ -123,7 +123,7 @@ func harnessPreload(t *testing.T) (*Preload, string) {
 	if _, err := os.Stat(py); err != nil {
 		t.Skip("no .venv-ref (scripts/harness/setup-ref.sh)")
 	}
-	lib, err := FindFaketime()
+	lib, err := FindFaketime(filepath.Join(root, "runs", "cache", "faketime"))
 	if err != nil {
 		t.Skip(err)
 	}
