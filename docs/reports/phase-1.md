@@ -21,8 +21,8 @@ to skip every test, and now really runs them under both profiles. `tools/devchec
 | G1.6 HTTP differential | `make gate-http` | `TestGolden422` ok (G4 set, 1 369 golden cases). 13 corpora on the seed, one pair each: 1 440 requests, 0 differing |
 | G1.7 SDK | `make gate-sdk` | `direct list green on Python and Go, 3 consecutive runs`; `split list green on Python and Go, 3 consecutive runs` (counts equal `sdk-p1.lst`) |
 | G1.8 auth | `make gate-auth` | admission, apikey, `TestAuthOrder` ok. `auth.jsonl` under `ApiKeyTenantExtension`: 357 requests, 0 differing |
-| G1.9 DB state | `make gate-db` (`scripts/gate/db-p1.sh`) | `6 packages green under p1-ref and p1-ref-noindex`: audit, documents, store/pg on the seed; banks, operations, stats on an empty database |
-| G1.10 hygiene | `make gate-hygiene` | golangci-lint `0 issues`; `go test ./...` ok; `devcheck: 99 deviation rows, 54 cited ids, 8 unstable orders; port-map covers 246 of 246 phase-1 functions (78 excluded); 0 problems`; `funcscan: 324 functions … ok` |
+| G1.9 DB state | `make gate-db` (`scripts/gate/db-p1.sh`) | `6 packages green under p1-ref and p1-ref-noindex`: audit, documents, store/pg on the seed; banks, operations, stats on an empty database (H1-09) |
+| G1.10 hygiene | `make gate-hygiene` | golangci-lint `0 issues`; `go test ./...` ok; `devcheck: 100 deviation rows, 56 cited ids, 8 unstable orders; port-map covers 246 of 246 phase-1 functions (78 excluded); 0 problems`; `funcscan: 324 functions … ok` |
 
 Over the cloud gate, `httpdiff` compared 1 808 requests (1 440 + 11 + 357), with 0 differing. 422 messages were equal
 in 208 of 208 cases. G1.4 adds 263 requests.
@@ -38,7 +38,7 @@ in 208 of 208 cases. G1.4 adds 263 requests.
 
 ## Deviations
 
-`docs/deviations.md` has **99 rows**. Phase 1 recorded 55 of them: DV-01 to DV-47, and H1-01 to H1-08. The other 44
+`docs/deviations.md` has **100 rows**. Phase 1 recorded 56 of them: DV-01 to DV-47, and H1-01 to H1-09. The other 44
 are phase-0 rows: 35 H and 9 RP.
 
 **Cross-check: every accepted mismatch has a row.** `devcheck` makes this a gate check (G1.10). Every `DV-`/`H1-` id
@@ -55,13 +55,15 @@ cited by a corpus, script, profile, report or source file has a row, and every p
 | G1.6 | forced-off flags, 422 `msg`, 5xx text, unstable orders, health pool fields, gzip, temporary preview 501, `tag_groups` 400 text, attachments, stored-event validation | DV-04, DV-05, DV-06, DV-08, DV-13, DV-14, DV-24, DV-32, DV-40, DV-41, DV-42, DV-44, H1-03 |
 | G1.7 | SDK harness, split proxy, one Python-failing test excluded | H1-04, H1-06, DV-16 |
 | G1.8 | 501 before auth on stub routes | H1-05 |
-| G1.9 | synthetic mental-model rows in the seed, pending operations (no worker), metadata integers, temporary audit rows, default template, event append, retag scopes, label keys, audit writer | H1-02, DV-16, DV-34, DV-36, DV-37, DV-38, DV-43, DV-45, DV-46, DV-47 |
+| G1.9 | synthetic mental-model rows in the seed, pending operations (no worker), metadata integers, temporary audit rows, default template, event append, retag scopes, label keys, audit writer | H1-02, H1-09, DV-16, DV-34, DV-36, DV-37, DV-38, DV-43, DV-45, DV-46, DV-47 |
 | not compared by a gate | `--workers`, CLI flags, `.env`, `/metrics` body, embeddings startup, malformed request lines, form bodies, DB URL layer, bank LLM health, export archive delete | DV-10, DV-33, DV-18, DV-11, DV-23, DV-25, DV-28, DV-26, DV-35, DV-39 |
 
-This run added two rows:
+This run added three rows:
 
 - **DV-16**, the plan-§6 id. It was cited as recorded but had no row.
 - **H1-08**, the specdiff row.
+- **H1-09**, the G1.9 stand: three packages run on an empty database, and on the seed `bank_vector_indexes` is not
+  checked under `p1-ref`.
 
 Two rows (RP-3g, DV-40) had unescaped pipes inside code spans; these are now escaped. No mismatch that a gate
 accepts lacks a row. Plan §6 also names the reference profile **RP-01**; it is the phase-0 row **RP-1**, which is
@@ -87,12 +89,15 @@ routes or workers land.
   `familyclaw-2026-12-04.dump` belongs to P0.15 and stays.
 - `familyclaw-copy.sh` removes `runs/fc-copy` after each green run. Nothing private was committed:
   `guard-private.sh` passed before each commit.
-- Rerunning G1.4 needs a fresh read-only dump: `scripts/gate/familyclaw-copy.sh --fetch`.
+- **G1.4 cannot be rerun without a new dump.** Without `--dump`, `familyclaw-copy.sh` now takes the P0.15 dump of
+  2026-12-04, which has no fingerprint, so the gate fails its fingerprint check. A rerun needs
+  `scripts/gate/familyclaw-copy.sh --fetch` (a new read-only dump of production).
 
 ## Open items carried out of phase 1
 
 1. **The seed is built under `exact-mock`, without eager per-bank indexes.** So G1.9 runs banks, operations and
-   stats on an empty database rather than the seed. To fix this, re-record the seed under `p1-ref` (P1.34 report).
+   stats on an empty database rather than the seed (H1-09). To fix this, re-record the seed under `p1-ref` (P1.34
+   report).
 2. **DV-39**: deleting an export operation that Python created leaves its archive in storage. Check whether
    production has export rows with a `storage_key`.
 3. **`dburl.ToLibpqURL` encodes a space as `+`** (P1.33 open issue, owner P1.11).
