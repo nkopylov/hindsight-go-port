@@ -9,7 +9,9 @@ ORACLE_N ?= 100000
 ORACLE_PKGS ?= pyfmt pyjson pyre pyiso tokenizer tags graphview
 P1_PROFILE ?= p1-ref
 P1_SEED ?= testdata/seed/p1.dump
-HTTP_CORPUS ?= testdata/http/*.jsonl
+# auth.jsonl runs in gate-auth and openapi.jsonl in gate-http-hs, each under its own env
+HTTP_CORPUS ?= $(foreach c,monitoring p119-smoke banks banks2 operations flagoff hermes documents-read memories-read \
+	entities stats trace-audit preview,testdata/http/$(c).jsonl)
 HTTP_OUT ?= runs/httpdiff
 SDK_FLAGS ?=
 TENANT_EXTENSION := hindsight_api.extensions.builtin.tenant:ApiKeyTenantExtension
@@ -49,12 +51,15 @@ gate-schema:
 schema-snapshot:
 	go run ./tools/schemasnap
 
-comma := ,
-space := $(subst ,, )
-
-# one httpdiff run over every corpus: gate-spec reads its observations
+# G1.6: the G4 goldens, then a fresh pair per corpus (corpora reuse entry ids and bank names);
+# gate-spec reads the merged observations
+HTTP_RUNS = $(foreach c,$(HTTP_CORPUS),$(HTTP_OUT)/corpus/$(basename $(notdir $(c))))
 gate-http:
-	$(HSPAIR) go run ./tools/httpdiff -corpus '$(subst $(space),$(comma),$(strip $(HTTP_CORPUS)))' -out $(HTTP_OUT)
+	go test -count=1 ./internal/httpapi/binding -run '^TestGolden422$$'
+	set -e; for c in $(HTTP_CORPUS); do \
+		$(HSPAIR) go run ./tools/httpdiff -corpus $$c -out $(HTTP_OUT)/corpus/$$(basename $$c .jsonl); \
+	done
+	cat $(addsuffix /observations.jsonl,$(HTTP_RUNS)) > $(HTTP_OUT)/observations.jsonl
 
 gate-spec:
 	go run ./tools/specdiff -spec testdata/openapi/served.json -routes docs/routes.tsv -observed $(HTTP_OUT)/
@@ -75,7 +80,7 @@ gate-auth:
 		--set HINDSIGHT_API_TENANT_API_KEY=$(TENANT_API_KEY) -- go run ./tools/httpdiff -corpus testdata/http/auth.jsonl -out $(HTTP_OUT)/auth
 
 gate-db:
-	go test -tags integration -count=1 ./internal/... -run 'TestScenarioVsPython|TestCascadePrimitivesVsPython'
+	scripts/gate/db-p1.sh --seed $(P1_SEED)
 
 gate-hygiene: lint test
 	go run ./tools/devcheck
