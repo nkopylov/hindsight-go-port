@@ -239,6 +239,12 @@ func TestMatchPath(t *testing.T) {
 		{"/files/{key:path}", "/files/a/b/c", true},
 		{"/files/{key:path}", "/files/", true},
 		{"/files/{key:path}", "/files", false},
+		{"/d/{id:path}/chunks", "/d/trip/chunks", true},
+		{"/d/{id:path}/chunks", "/d/journal/2026/02/chunks", true},
+		{"/d/{id:path}/chunks", "/d/trip", false},
+		{"/d/{id:path}/chunks", "/d/trip/history", false},
+		{"/d/{id:path}/chunks", "/d//chunks", true},
+		{"/d/{id:path}", "/d/a/chunks", true},
 	} {
 		if got := MatchPath(c.tmpl, c.path); got != c.want {
 			t.Errorf("MatchPath(%q, %q) = %v", c.tmpl, c.path, got)

@@ -1,0 +1,213 @@
+package handlers
+
+import (
+	"math/big"
+	"net/http"
+	"time"
+
+	"github.com/nkopylov/hindsight-go-port/internal/documents"
+	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
+	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
+	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
+	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
+	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/tags"
+)
+
+func init() { registrars = append(registrars, (*Server).registerDocuments) }
+
+type documentRoutes struct{ svc *documents.Service }
+
+func (s *Server) registerDocuments() error {
+	if s.banks == nil {
+		return nil
+	}
+	d := documentRoutes{svc: documents.New(s.d.Engine, s.banks)}
+	const doc = "/v1/default/banks/{bank_id}/documents/{document_id:path}"
+	for _, r := range []struct {
+		path string
+		h    func(http.ResponseWriter, *http.Request, *binding.Bound)
+	}{
+		{"/v1/default/banks/{bank_id}/documents", d.list},
+		{doc + "/chunks", d.chunks},
+		{doc + "/history", d.history},
+		{doc, d.get},
+		{"/v1/default/chunks/{chunk_id:path}", d.chunk},
+	} {
+		if err := s.Handle(http.MethodGet, r.path, r.h); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func docInt(v any, def int64) int64 {
+	if n, ok := v.(int64); ok {
+		return n
+	}
+	return def
+}
+
+func docOffset(v any) *big.Int {
+	switch x := v.(type) {
+	case int64:
+		return big.NewInt(x)
+	case *big.Int:
+		return x
+	}
+	return big.NewInt(0)
+}
+
+func docOptStr(v any) *string {
+	if s, ok := v.(string); ok {
+		return &s
+	}
+	return nil
+}
+
+func docObject(m *pyjson.OrderedMap) *apiresp.Object {
+	if m == nil {
+		return nil
+	}
+	o := object(m)
+	return &o
+}
+
+// docDate parses a date-window parameter, or answers 400 and returns false.
+func docDate(w http.ResponseWriter, v any, param string) (*time.Time, bool) {
+	s, ok := v.(string)
+	if !ok {
+		return nil, true
+	}
+	d, err := pyiso.ParseISODatetime(s, param)
+	if err != nil {
+		he := err.(*pyiso.HTTPError)
+		errmap.Write(w, errmap.New(he.Status, he.Detail))
+		return nil, false
+	}
+	t := d.Time()
+	return &t, true
+}
+
+func (d documentRoutes) list(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
+	bankID, _ := b.Values["bank_id"].(string)
+	start, ok := docDate(w, b.Values["start_date"], "start_date")
+	if !ok {
+		return
+	}
+	end, ok := docDate(w, b.Values["end_date"], "end_date")
+	if !ok {
+		return
+	}
+	q := documents.ListQuery{BankID: bankID, SearchQuery: docOptStr(b.Values["q"]), TagsMatch: tags.AnyStrict,
+		TimeField: docOptStr(b.Values["time_field"]), Start: start, End: end,
+		Limit: docInt(b.Values["limit"], 100), Offset: docOffset(b.Values["offset"])}
+	if l, ok := b.Values["tags"].([]any); ok {
+		q.Tags = make([]string, len(l))
+		for i, x := range l {
+			q.Tags[i], _ = x.(string)
+		}
+	}
+	if m, ok := b.Values["tags_match"].(string); ok {
+		q.TagsMatch = tags.Match(m)
+	}
+	res, err := d.svc.List(r.Context(), RequestContext(r), q)
+	if err != nil {
+		WriteError(w, err, "/v1/default/banks/"+bankID+"/documents")
+		return
+	}
+	resp := apiresp.ListDocumentsResponse{Items: make([]apiresp.DocumentListItem, len(res.Items)), Total: int(res.Total),
+		Limit: int(q.Limit), Offset: int(q.Offset.Int64()), TotalIsEstimate: res.TotalIsEstimate}
+	for i, it := range res.Items {
+		resp.Items[i] = apiresp.DocumentListItem{ID: it.ID, BankID: it.BankID, ContentHash: it.ContentHash,
+			CreatedAt: it.CreatedAt, UpdatedAt: it.UpdatedAt, TextLength: int(it.TextLength),
+			MemoryUnitCount: int(it.MemoryUnitCount), RetainParams: docObject(it.RetainParams),
+			DocumentMetadata: docObject(it.DocumentMetadata), Tags: it.Tags, MatchedFields: it.MatchedFields}
+	}
+	writeModel(w, resp)
+}
+
+func (d documentRoutes) get(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
+	bankID, _ := b.Values["bank_id"].(string)
+	documentID, _ := b.Values["document_id"].(string)
+	doc, err := d.svc.Get(r.Context(), RequestContext(r), bankID, documentID)
+	if err == nil && doc == nil {
+		err = errmap.New(http.StatusNotFound, "Document not found")
+	}
+	if err != nil {
+		WriteError(w, err, "/v1/default/banks/"+bankID+"/documents/"+documentID)
+		return
+	}
+	var counts apiresp.Map[int]
+	counts.Set("world", int(doc.World))
+	counts.Set("experience", int(doc.Experience))
+	counts.Set("observation", int(doc.Observation))
+	writeModel(w, apiresp.DocumentResponse{ID: doc.ID, BankID: doc.BankID, OriginalText: doc.OriginalText,
+		ContentHash: doc.ContentHash, CreatedAt: doc.CreatedAt, UpdatedAt: doc.UpdatedAt,
+		MemoryUnitCount: int(doc.MemoryUnitCount), NodesByFactType: &counts, Tags: doc.Tags,
+		DocumentMetadata: docObject(doc.DocumentMetadata), RetainParams: docObject(doc.RetainParams),
+		ObservationScopes: apiresp.Any{V: doc.ObservationScopes}})
+}
+
+func chunkResp(c documents.Chunk) apiresp.ChunkResponse {
+	return apiresp.ChunkResponse{ChunkID: c.ChunkID, DocumentID: c.DocumentID, BankID: c.BankID,
+		ChunkIndex: int(c.ChunkIndex), ChunkText: c.ChunkText, CreatedAt: c.CreatedAt}
+}
+
+func (d documentRoutes) chunks(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
+	bankID, _ := b.Values["bank_id"].(string)
+	documentID, _ := b.Values["document_id"].(string)
+	limit, offset := docInt(b.Values["limit"], 100), docOffset(b.Values["offset"])
+	res, err := d.svc.ListChunks(r.Context(), RequestContext(r), bankID, documentID, limit, offset)
+	if err == nil && res == nil {
+		err = errmap.New(http.StatusNotFound, "Document not found")
+	}
+	if err != nil {
+		WriteError(w, err, "/v1/default/banks/"+bankID+"/documents/"+documentID+"/chunks")
+		return
+	}
+	resp := apiresp.ListChunksResponse{Items: make([]apiresp.ChunkResponse, len(res.Items)), Total: int(res.Total),
+		Limit: int(limit), Offset: int(offset.Int64())}
+	for i, c := range res.Items {
+		resp.Items[i] = chunkResp(c)
+	}
+	writeModel(w, resp)
+}
+
+func (d documentRoutes) chunk(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
+	chunkID, _ := b.Values["chunk_id"].(string)
+	c, err := d.svc.GetChunk(r.Context(), RequestContext(r), chunkID)
+	if err == nil && c == nil {
+		err = errmap.New(http.StatusNotFound, "Chunk not found")
+	}
+	if err != nil {
+		WriteError(w, err, "/v1/default/chunks/"+chunkID)
+		return
+	}
+	writeModel(w, chunkResp(*c))
+}
+
+func idSample(s documents.IDSample) apiresp.ObservationIdSample {
+	return apiresp.ObservationIdSample{Count: int(s.Count), IDs: s.IDs}
+}
+
+func (d documentRoutes) history(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
+	bankID, _ := b.Values["bank_id"].(string)
+	documentID, _ := b.Values["document_id"].(string)
+	limit, offset := docInt(b.Values["limit"], 100), docOffset(b.Values["offset"])
+	h, err := d.svc.History(r.Context(), RequestContext(r), bankID, documentID, limit, offset)
+	if err != nil {
+		WriteError(w, err, "/v1/default/banks/"+bankID+"/documents/"+documentID+"/history")
+		return
+	}
+	resp := apiresp.DocumentHistoryResponse{DocumentID: h.DocumentID, Total: int(h.Total), Limit: int(limit),
+		Offset: int(offset.Int64()), Items: make([]apiresp.DocumentEvent, len(h.Items))}
+	for i, e := range h.Items {
+		resp.Items[i] = apiresp.DocumentEvent{DocumentID: e.DocumentID, Kind: apiresp.DocumentEventKind(e.Kind),
+			CreatedAt: apiresp.PydanticTime{Time: e.CreatedAt, Naive: e.Naive}, OperationID: e.OperationID,
+			FactID: e.FactID, FactsAdded: int(e.FactsAdded), FactsRemoved: int(e.FactsRemoved),
+			ObservationsCreated: idSample(e.Created), ObservationsUpdated: idSample(e.Updated),
+			ObservationsRemoved: idSample(e.Removed)}
+	}
+	writeModel(w, resp)
+}

@@ -10,8 +10,10 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
+	"sync"
 )
 
 // Entry is one corpus line.
@@ -133,26 +135,40 @@ func LoadRules(path string) ([]Rule, error) {
 	return out, nil
 }
 
-// MatchPath reports whether a request path (no query) matches a route template: "{name}" is one
-// non-empty segment, "{name:path}" the rest of the path.
+// MatchPath reports whether a request path (no query) matches a route template as Starlette's
+// route regex does: "{name}" is [^/]+, "{name:path}" is .* (the template's suffix still has to match).
 func MatchPath(tmpl, path string) bool {
-	ts, ps := strings.Split(tmpl, "/"), strings.Split(path, "/")
-	for i, s := range ts {
-		if strings.HasPrefix(s, "{") && strings.HasSuffix(s, ":path}") {
-			return i < len(ps)
-		}
-		if i >= len(ps) {
-			return false
-		}
-		if strings.HasPrefix(s, "{") && strings.HasSuffix(s, "}") {
-			if ps[i] == "" {
-				return false
-			}
-		} else if s != ps[i] {
-			return false
-		}
+	pathRegexMu.Lock()
+	re, ok := pathRegexes[tmpl]
+	if !ok {
+		re = compilePathTemplate(tmpl)
+		pathRegexes[tmpl] = re
 	}
-	return len(ts) == len(ps)
+	pathRegexMu.Unlock()
+	return re.MatchString(path)
+}
+
+var (
+	pathRegexMu sync.Mutex
+	pathRegexes = map[string]*regexp.Regexp{}
+	paramRe     = regexp.MustCompile(`\{[^{}]*\}`)
+)
+
+func compilePathTemplate(tmpl string) *regexp.Regexp {
+	var b strings.Builder
+	b.WriteString("^")
+	last := 0
+	for _, m := range paramRe.FindAllStringIndex(tmpl, -1) {
+		b.WriteString(regexp.QuoteMeta(tmpl[last:m[0]]))
+		if strings.HasSuffix(tmpl[m[0]:m[1]], ":path}") {
+			b.WriteString(".*")
+		} else {
+			b.WriteString("[^/]+")
+		}
+		last = m[1]
+	}
+	b.WriteString(regexp.QuoteMeta(tmpl[last:]) + "$")
+	return regexp.MustCompile(b.String())
 }
 
 func rulesFor(rules []Rule, method, path string) []Rule {

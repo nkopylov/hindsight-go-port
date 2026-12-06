@@ -1,0 +1,197 @@
+# Phase-1 seed (plan P1.24): the reference with the worker on under exact-mock retains the
+# documents below and consolidates them; scripts/gate/make-p1-seed.sh dumps the result.
+# Banks: p1-docs (main), p1_under (underscore in the bank id: escaped chunk ids), p1-other
+# (a document id shared with p1-docs). All texts are invented.
+name: p1-seed
+corpus: seed
+t0: "2026-02-20 09:00:00"
+steps:
+  - name: bank
+    http: {method: PUT, path: /v1/default/banks/p1-docs, body: {name: "Phase one documents"}}
+  - name: audit-on
+    http:
+      method: PATCH
+      path: /v1/default/banks/p1-docs/config
+      body: {updates: {audit_log_enabled: true}}
+  - advance_clock: {by: 1h}
+  - name: retain-trip-notes
+    http:
+      method: POST
+      path: /v1/default/banks/p1-docs/memories
+      body:
+        items:
+          - content: |-
+              Trip notes, Lisbon, February. Wilhelmina Corvell landed at Humberto Delgado airport on Monday morning after a delayed connection through Frankfurt.
+              The taxi driver, a retired tram conductor named Abilio, recommended the custard tarts at a bakery near the Belem tower.
+              Wilhelmina checked into the Pensao Azulejo in the Alfama district, a narrow building with blue tiles and a creaking wooden staircase.
+              Her room on the third floor looked over the river Tagus and the red bridge that reminds everyone of San Francisco.
+              On Tuesday she walked up to the Sao Jorge castle and counted eleven peacocks in the gardens behind the outer walls.
+              At lunch she met her cousin Teodoro Corvell, who has lived in Lisbon for six years and works as a sound engineer for a jazz club.
+              Teodoro suggested taking tram number twenty-eight to Prazeres cemetery early in the morning, before the tourist crowds arrive.
+              The tram ride took forty minutes and the conductor rang the bell at every steep corner of the Graca hill.
+              On Wednesday it rained all day, so Wilhelmina visited the tile museum and bought a hand-painted tile with a sardine on it.
+              In the evening Teodoro played a recording of a fado singer from Coimbra and explained the difference between the Lisbon and Coimbra styles.
+              Wilhelmina wrote in her notebook that the Coimbra fado is sung by men in student capes and is quieter than the Lisbon kind.
+              On Thursday the two cousins took the train to Sintra and climbed to the Pena palace, which is painted yellow, red and grey.
+              The palace guide, a woman called Rosalinda, said that the king who built it collected armour and stuffed birds.
+              Back in Lisbon they ate grilled octopus at a family restaurant in the Bairro Alto run by a couple from the Azores.
+              The owner, Severino, insisted that the octopus had been caught that morning off the coast of Peniche.
+              On Friday Wilhelmina went alone to the Gulbenkian museum and spent two hours looking at the Lalique jewellery collection.
+              She noted that a dragonfly brooch with green enamel wings was the most unusual piece in the entire museum.
+              In the afternoon she bought a second-hand guidebook about Portuguese architecture in a shop on Rua do Carmo.
+              The bookseller, an elderly man with a grey beard, wrapped the book in brown paper and tied it with string.
+              Saturday was market day, and Wilhelmina and Teodoro bought cheese from Serra da Estrela and a jar of fig jam.
+              Teodoro mentioned that he plans to visit Wilhelmina in Rotterdam in May to record a harbour concert.
+              They agreed to meet at the Erasmus bridge on the second Saturday of May at four in the afternoon.
+              On Sunday morning Wilhelmina packed her suitcase and wrapped the sardine tile in two pairs of socks.
+              The flight back to Rotterdam left at noon, and the pilot announced strong headwinds over the Bay of Biscay.
+              Wilhelmina arrived home at six in the evening and fed her neighbour's cat, a ginger tom called Biscuit.
+              The next day she unpacked, hung the sardine tile in the kitchen and emailed Teodoro photos of the Pena palace.
+              She also made a note to renew her passport before the summer, because it expires in September.
+              Her plan for the summer is a week of hiking in the Picos de Europa with her friend Ottoline Varga.
+              Ottoline has already booked two beds in a mountain hut near Fuente De for the last week of July.
+              Wilhelmina still needs to buy new hiking boots, ideally waterproof ones with a stiff sole for the limestone trails.
+            timestamp: "2026-02-19T18:00:00+01:00"
+            document_id: trip-notes
+            tags: ["travel", "family"]
+            metadata: {source: notes, trip: lisbon}
+            observation_scopes: shared
+        async: true
+  - advance_clock: {by: 1h}
+  - name: retain-journal-ru
+    http:
+      method: POST
+      path: /v1/default/banks/p1-docs/memories
+      body:
+        items:
+          - content: "Вчера Ярослава Тимофеевна Белкина записалась в хор при районной библиотеке. Репетиции проходят по средам в семь вечера. Руководитель хора Аркадий Лунёв обещал к весне поставить кантату."
+            timestamp: "2026-02-19T20:00:00+01:00"
+            document_id: journal/2026/02
+            tags: ["journal"]
+            observation_scopes: per_tag
+        async: true
+  - advance_clock: {by: 1h}
+  - name: retain-rezept-de
+    http:
+      method: POST
+      path: /v1/default/banks/p1-docs/memories
+      body:
+        items:
+          - content: "Grete Hollenbach backt am Sonntag einen Zwetschgenkuchen nach dem Rezept ihrer Großmutter. Der Teig braucht zwei Stunden Ruhe im Kühlschrank. Ihr Nachbar Ludger Weißkopf bringt die Sahne mit."
+            timestamp: "2026-02-20T08:00:00+01:00"
+            document_id: rezept-kuchen
+            tags: ["kitchen"]
+            context: "Familienchat"
+        document_tags: ["source:chat"]
+        async: true
+  - advance_clock: {by: 1h}
+  - name: retain-notes-underscore
+    http:
+      method: POST
+      path: /v1/default/banks/p1-docs/memories
+      body:
+        items:
+          - content: "Ignatius Prewitt is 100% sure the server room key is in drawer a_b of the reception desk. The spare key hangs in the caretaker's office next to the fuse box."
+            timestamp: "2026-02-20T09:00:00+01:00"
+            document_id: notes_v2
+        async: true
+  - advance_clock: {by: 1h}
+  - name: retain-work-memo
+    http:
+      method: POST
+      path: /v1/default/banks/p1-docs/memories
+      body:
+        items:
+          - content: "The quarterly review with the Brightwater harbour office moved to the twelfth of March. Cornelius Abernethy will present the dredging budget and the new crane schedule."
+            timestamp: "2026-02-20T10:00:00+01:00"
+            document_id: work-memo
+            tags: ["work"]
+            metadata: {source: email}
+        async: true
+  - advance_clock: {by: 1h}
+  - name: append-1
+    http:
+      method: POST
+      path: /v1/default/banks/p1-docs/memories
+      body:
+        items:
+          - content: "Session log: Saskia Thistlewood asked for a reminder to renew the allotment lease before the end of March."
+            timestamp: "2026-02-20T11:00:00+01:00"
+            document_id: session-log
+            update_mode: append
+            tags: ["session:p1"]
+            metadata: {session_id: p1, platform: telegram}
+        async: true
+  - advance_clock: {by: 1h}
+  - name: append-2
+    http:
+      method: POST
+      path: /v1/default/banks/p1-docs/memories
+      body:
+        items:
+          - content: "Session log: Saskia Thistlewood added that the lease costs 48 euros and is paid at the town hall counter."
+            timestamp: "2026-02-20T12:00:00+01:00"
+            document_id: session-log
+            update_mode: append
+            tags: ["session:p1"]
+            metadata: {session_id: p1, platform: telegram}
+        async: true
+  - advance_clock: {by: 1h}
+  # a batch split into three sub-batches, retained in order (async children would race on the worker)
+  - restart_server:
+      env: {HINDSIGHT_API_RETAIN_BATCH_TOKENS: "40"}
+  - name: retain-batch
+    http:
+      method: POST
+      path: /v1/default/banks/p1-docs/memories
+      body:
+        items:
+          - content: "Batch note A: Florian Quaresma repaired the bicycle of his daughter Ines and replaced both brake cables and the rear tyre."
+            timestamp: "2026-02-20T13:00:00+01:00"
+            document_id: batch-a
+            tags: ["family"]
+          - content: "Batch note B: Ines Quaresma won the school chess tournament in Utrecht with five wins and one draw against her teacher."
+            timestamp: "2026-02-20T13:01:00+01:00"
+            document_id: batch-b
+            tags: ["family"]
+          - content: "Batch note C: The Quaresma family adopted a grey rabbit from the animal shelter and named it Pimentao after a spicy pepper."
+            timestamp: "2026-02-20T13:02:00+01:00"
+            document_id: batch-c
+        async: false
+  - restart_server:
+  - advance_clock: {by: 1h}
+  - name: retain-under-bank
+    http:
+      method: POST
+      path: /v1/default/banks/p1_under/memories
+      body:
+        items:
+          - content: "Under bank note: Philippa Ostrander keeps her sailing logbook in the blue folder on the second shelf of the boathouse."
+            timestamp: "2026-02-20T14:00:00+01:00"
+            document_id: x_y
+        async: true
+  - advance_clock: {by: 1h}
+  - name: retain-other-bank
+    http:
+      method: POST
+      path: /v1/default/banks/p1-other/memories
+      body:
+        items:
+          - content: "Other bank trip notes: Bartholomew Finch spent a weekend in Ghent and photographed the Gravensteen castle at dawn."
+            timestamp: "2026-02-20T15:00:00+01:00"
+            document_id: trip-notes
+            tags: ["travel"]
+        async: true
+  - advance_clock: {by: 1h}
+  - name: retag-work-memo
+    http:
+      method: PATCH
+      path: /v1/default/banks/p1-docs/documents/work-memo
+      body: {add_tags: ["urgent"]}
+  - advance_clock: {by: 1h}
+  - name: documents
+    http: {method: GET, path: /v1/default/banks/p1-docs/documents}
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/p1-docs/operations}
+  - dump:
+  - invariants:

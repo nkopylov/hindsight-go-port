@@ -8,9 +8,12 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
+	"github.com/nkopylov/hindsight-go-port/internal/harness/dump"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/pgctl"
 )
 
@@ -23,9 +26,17 @@ func pgDumpCmd(args []string) error {
 	out := fs.String("out", "", "archive to write (required)")
 	db := fs.String("db", "hindsight", "database to dump")
 	locale := fs.String("pg-locale", "en_US.UTF-8", "locale the cluster was created with")
+	var sqlFiles stringsFlag
+	fs.Var(&sqlFiles, "sql", "SQL file run on the dumped copy before pg_dump, in order (repeatable)")
+	hsdumpOut := fs.String("hsdump", "", "also write the canonical dump (hsdump) of the copy to this directory")
+	t0 := fs.String("t0", "", "--hsdump: the run's initial clock-file value")
+	uncompressed := fs.Bool("uncompressed", false, "pg_dump -Z0: table data stays readable to the private-data guard")
 	_ = fs.Parse(args)
+	if *hsdumpOut != "" && *t0 == "" {
+		return errors.New("--hsdump needs --t0")
+	}
 	if *pgdata == "" || *out == "" {
-		return errors.New("usage: hsrun pg-dump --pgdata DIR --out FILE")
+		return errors.New("usage: hsrun pg-dump --pgdata DIR --out FILE [--sql FILE]... [--hsdump DIR --t0 T]")
 	}
 	bin, err := pgctl.FindBinDir()
 	if err != nil {
@@ -65,12 +76,21 @@ func pgDumpCmd(args []string) error {
 		return err
 	}
 	_, err = cp.Exec(ctx, "DROP SCHEMA IF EXISTS harness CASCADE")
+	if err == nil {
+		err = applySQL(ctx, cp, sqlFiles)
+	}
+	if err == nil && *hsdumpOut != "" {
+		err = writeHsdump(ctx, cp, *t0, *hsdumpOut)
+	}
 	_ = cp.Close(ctx)
 	if err != nil {
 		return err
 	}
-	cmd := exec.CommandContext(ctx, filepath.Join(bin, "pg_dump"), "-Fc", "--no-owner", "--no-privileges",
-		"-f", *out, "-d", pg.URL(copyDB))
+	dumpArgs := []string{"-Fc", "--no-owner", "--no-privileges", "-f", *out, "-d", pg.URL(copyDB)}
+	if *uncompressed {
+		dumpArgs = append(dumpArgs, "-Z0")
+	}
+	cmd := exec.CommandContext(ctx, filepath.Join(bin, "pg_dump"), dumpArgs...)
 	cmd.Env = []string{"PATH=/usr/bin:/bin", "TZ=UTC"}
 	if b, err := cmd.CombinedOutput(); err != nil {
 		return fmt.Errorf("pg_dump: %w\n%s", err, b)
@@ -92,4 +112,51 @@ func pgRestore(ctx context.Context, bin, url, archive, logPath string) error {
 		return fmt.Errorf("pg_restore %s: %w (see %s)", archive, err, logPath)
 	}
 	return nil
+}
+
+type stringsFlag []string
+
+func (s *stringsFlag) String() string     { return strings.Join(*s, ",") }
+func (s *stringsFlag) Set(v string) error { *s = append(*s, v); return nil }
+
+// applySQL runs each file in one transaction of its own.
+func applySQL(ctx context.Context, conn *pgx.Conn, files []string) error {
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			return err
+		}
+		tx, err := conn.Begin(ctx)
+		if err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, string(b)); err != nil {
+			_ = tx.Rollback(ctx)
+			return fmt.Errorf("%s: %w", f, err)
+		}
+		if err := tx.Commit(ctx); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func writeHsdump(ctx context.Context, conn *pgx.Conn, t0s, out string) error {
+	t0, err := clock.Parse(t0s)
+	if err != nil {
+		return fmt.Errorf("--t0: %w", err)
+	}
+	root, err := repoRoot()
+	if err != nil {
+		return err
+	}
+	cfg, err := dump.LoadConfig(filepath.Join(root, "harness", "dump", "tables.yaml"))
+	if err != nil {
+		return err
+	}
+	res, err := dump.Dump(ctx, conn, dump.Options{Schema: "public", T0: t0, Config: cfg})
+	if err != nil {
+		return err
+	}
+	return res.Write(out)
 }

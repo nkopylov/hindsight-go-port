@@ -11,6 +11,8 @@ __pycache__/
 /corpus/private/
 /recordings/private/
 *.dump
+# synthetic phase-1 seed (scripts/gate/make-p1-seed.sh)
+!testdata/seed/p1.dump
 # harness scratch, reference venvs, the v1.3.0 tag export, SDK caches
 /runs/
 /.venv-ref/
