@@ -21,7 +21,7 @@ import (
 )
 
 // pair: two servers under test (plan phase 1 §4.0), each on its own Postgres restored from the same
-// pg_dump seed, all under one clock file; the command after "--" talks to both (httpdiff and the
+// pg_dump seed (or, with --shared-db, both on side A's Postgres), all under one clock file; the command after "--" talks to both (httpdiff and the
 // Python-vs-Go tests never start servers themselves). LLM calls are refused (mock provider only);
 // embeddings go to devstub on loopback.
 
@@ -39,6 +39,7 @@ type pairSide struct {
 type pairRun struct {
 	Profile   string            `json:"profile"`
 	Seed      string            `json:"seed,omitempty"`
+	SharedDB  bool              `json:"shared_db,omitempty"`
 	T0        string            `json:"t0,omitempty"`
 	Overrides map[string]string `json:"overrides,omitempty"`
 	Sides     []*pairSide       `json:"sides"`
@@ -58,6 +59,7 @@ func pairCmd(args []string) error {
 	t0 := fs.String("t0", scenario.DefaultT0, "clock-file start (harness-clock profiles)")
 	locale := fs.String("pg-locale", "en_US.UTF-8", "initdb locale")
 	keepPG := fs.Bool("keep-pgdata", false, "keep both pgdata directories")
+	sharedDB := fs.Bool("shared-db", false, "side B runs on side A's Postgres (A starts first and bootstraps the schema)")
 	sets := setFlag{}
 	fs.Var(sets, "set", "server env override KEY=VALUE for both sides (repeatable; empty value removes the key)")
 	_ = fs.Parse(args)
@@ -117,7 +119,7 @@ func pairCmd(args []string) error {
 			return err
 		}
 	}
-	rec := &pairRun{Profile: *profile, Seed: seedPath, Overrides: sets, Command: command, ExitCode: -1}
+	rec := &pairRun{Profile: *profile, Seed: seedPath, SharedDB: *sharedDB, Overrides: sets, Command: command, ExitCode: -1}
 	if !start.IsZero() {
 		rec.T0 = clock.Format(start)
 	}
@@ -180,29 +182,33 @@ func pairInner(ctx context.Context, tl *tools, prof *proc.Profile, rec *pairRun,
 		if err := os.MkdirAll(side.Dir, 0o755); err != nil {
 			return err
 		}
-		pgPort, err := pgctl.FreePort()
-		if err != nil {
-			return err
-		}
-		pgCfg := pgctl.Config{BinDir: tl.PGBin, DataDir: filepath.Join(side.Dir, "pgdata"),
-			ConfFile: filepath.Join(tl.Root, "harness", "pg", pgConf), Port: pgPort, Locale: locale,
-			LogPath: filepath.Join(side.Dir, "postgres.log"), Preload: pre}
-		if err := pgctl.Initdb(ctx, pgCfg); err != nil {
-			return err
-		}
-		if side.pg, err = pgctl.Start(ctx, pgCfg); err != nil {
-			return err
-		}
-		defer func() {
-			err = errors.Join(err, side.pg.Stop())
-			if !keepPG {
-				err = errors.Join(err, os.RemoveAll(pgCfg.DataDir))
-			}
-		}()
-		side.DatabaseURL = side.pg.DatabaseURL()
-		if rec.Seed != "" {
-			if err := pgRestore(ctx, tl.PGBin, side.DatabaseURL, rec.Seed, filepath.Join(side.Dir, "pg_restore.log")); err != nil {
+		if rec.SharedDB && i > 0 {
+			side.DatabaseURL = rec.Sides[0].DatabaseURL
+		} else {
+			pgPort, err := pgctl.FreePort()
+			if err != nil {
 				return err
+			}
+			pgCfg := pgctl.Config{BinDir: tl.PGBin, DataDir: filepath.Join(side.Dir, "pgdata"),
+				ConfFile: filepath.Join(tl.Root, "harness", "pg", pgConf), Port: pgPort, Locale: locale,
+				LogPath: filepath.Join(side.Dir, "postgres.log"), Preload: pre}
+			if err := pgctl.Initdb(ctx, pgCfg); err != nil {
+				return err
+			}
+			if side.pg, err = pgctl.Start(ctx, pgCfg); err != nil {
+				return err
+			}
+			defer func() {
+				err = errors.Join(err, side.pg.Stop())
+				if !keepPG {
+					err = errors.Join(err, os.RemoveAll(pgCfg.DataDir))
+				}
+			}()
+			side.DatabaseURL = side.pg.DatabaseURL()
+			if rec.Seed != "" {
+				if err := pgRestore(ctx, tl.PGBin, side.DatabaseURL, rec.Seed, filepath.Join(side.Dir, "pg_restore.log")); err != nil {
+					return err
+				}
 			}
 		}
 		port, err := pgctl.FreePort()

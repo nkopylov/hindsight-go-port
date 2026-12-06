@@ -3,5 +3,9 @@
 go	direct	4	0
 py	direct	1	0
 ts	direct	2	41
-# Tests excluded because they fail on Python under p1-ref (precondition, plan §5 "Состав G1.7"):
-# exclude	suite	test	reason
+go	split	9	0
+py	split	12	0
+ts	split	9	34
+# Tests excluded because they fail on Python under p1-ref (precondition, plan §5 "Состав G1.7"); suite py or go:
+# exclude	suite	list	test	reason
+exclude	py	split	test_retain_with_tags	recall "What did Frank deploy?" with tags any_strict returns 0 results on Python under p1-ref: the devstub lexical embedding of the question scores below the semantic threshold and keyword retrieval is off, so the fact retained just before is not found (the same recall with the fact text as query finds it)

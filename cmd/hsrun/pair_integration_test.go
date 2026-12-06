@@ -42,6 +42,26 @@ test "$HSRUN_T0" = "2026-03-01 09:00:00"`
 	}
 }
 
+// --shared-db: side B runs on side A's Postgres (the split-proxy lists, P1.32); one pgdata only.
+func TestPairSharedDB(t *testing.T) {
+	bin := buildFakeGo(t)
+	out := filepath.Join(t.TempDir(), "pair")
+	check := `set -e
+test -n "$HSRUN_A_DATABASE_URL"
+test "$HSRUN_A_DATABASE_URL" = "$HSRUN_B_DATABASE_URL"
+/usr/bin/curl -sf "$HSRUN_A_URL/health" >/dev/null; /usr/bin/curl -sf "$HSRUN_B_URL/health" >/dev/null`
+	if err := pairCmd([]string{"--server", "go,go", "--go-bin", bin, "--out", out, "--shared-db", "--keep-pgdata",
+		"--", "/bin/sh", "-c", check}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(out, "a-go", "pgdata")); err != nil {
+		t.Errorf("side A pgdata: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(out, "b-go", "pgdata")); !os.IsNotExist(err) {
+		t.Errorf("side B has its own pgdata: %v", err)
+	}
+}
+
 // A Go server whose Date header is not the clock file is refused (gate H2 for the Go side).
 func TestPairRefusesGoOffTheClock(t *testing.T) {
 	bin := buildFakeGo(t)
