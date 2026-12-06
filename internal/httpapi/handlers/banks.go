@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"fmt"
 	"math"
 	"math/big"
@@ -9,16 +10,22 @@ import (
 	"github.com/oapi-codegen/nullable"
 
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
+	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apireq"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
+	"github.com/nkopylov/hindsight-go-port/internal/operations/submit"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 )
 
 func (s *Server) registerBanks() error {
 	if s.banks == nil {
 		return nil
+	}
+	s.banks.SubmitConsolidation = func(ctx context.Context, rc *engine.RequestContext, bankID string) error {
+		_, err := submit.Consolidation(ctx, s.d.Engine, rc, bankID, submit.ConsolidationOptions{})
+		return err
 	}
 	routes := []struct {
 		method, path string
@@ -193,16 +200,23 @@ func (s *Server) deleteBank(w http.ResponseWriter, r *http.Request, b *binding.B
 
 func (s *Server) clearBankMemories(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
 	bankID, _ := b.Values["bank_id"].(string)
+	var n int
+	scope := ""
 	if t, _ := b.Values["type"].(string); t != "" {
-		errmap.Write(w, errmap.New(http.StatusNotImplemented, "Not implemented yet"))
-		return
+		cleared, err := s.banks.ClearMemoriesOfType(r.Context(), RequestContext(r), bankID, t)
+		if err != nil {
+			WriteError(w, err, "/v1/default/banks/"+bankID+"/memories")
+			return
+		}
+		n, scope = int(cleared), fmt.Sprintf(" of type '%s'", t)
+	} else {
+		res, err := s.banks.DeleteBank(r.Context(), RequestContext(r), bankID, false)
+		if err != nil {
+			WriteError(w, err, "/v1/default/banks/"+bankID+"/memories")
+			return
+		}
+		n = int(res.MemoryUnitsDeleted)
 	}
-	res, err := s.banks.DeleteBank(r.Context(), RequestContext(r), bankID, false)
-	if err != nil {
-		WriteError(w, err, "/v1/default/banks/"+bankID+"/memories")
-		return
-	}
-	n := int(res.MemoryUnitsDeleted)
-	msg := fmt.Sprintf("Cleared %d memory unit(s) from bank '%s'", n, bankID)
+	msg := fmt.Sprintf("Cleared %d memory unit(s)%s from bank '%s'", n, scope, bankID)
 	writeModel(w, apiresp.DeleteResponse{Success: true, Message: &msg, DeletedCount: &n})
 }

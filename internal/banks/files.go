@@ -32,9 +32,9 @@ func likePattern(prefix string) string {
 	return strings.NewReplacer("!", "!!", "%", "!%", "_", "!_").Replace(prefix)
 }
 
-// deleteFilesQuietly removes stored files whose rows are already gone: every key under the
+// DeleteFilesQuietly removes stored files whose rows are already gone: every key under the
 // prefixes, then each key with its chunk rows. Failures are logged, never returned.
-func (s *Service) deleteFilesQuietly(ctx context.Context, keys, prefixes []string) {
+func (s *Service) DeleteFilesQuietly(ctx context.Context, keys, prefixes []string) {
 	if s.e.Config.Static.FileStorageType != "native" {
 		return
 	}

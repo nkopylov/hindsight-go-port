@@ -342,3 +342,16 @@
 {"id":"auth-ta-right-llm-stats-422","method":"GET","path":"/v1/default/banks/auth-ta/llm-requests/stats?split_by=bogus","headers":{"Authorization":"Bearer hs-test-key"}}
 {"id":"auth-ta-right-missing","method":"GET","path":"/v1/default/banks/auth-ta-missing/llm-requests","headers":{"Authorization":"Bearer hs-test-key"}}
 {"id":"auth-ta-teardown-delete","method":"DELETE","path":"/v1/default/banks/auth-ta","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-eng-none-doc-patch","method":"PATCH","path":"/v1/default/banks/auth-eng/documents/d1","json":{"tags":["x"]}}
+{"id":"auth-eng-none-doc-patch-empty","method":"PATCH","path":"/v1/default/banks/auth-eng/documents/d1","json":{}}
+{"id":"auth-eng-none-doc-patch-invalid","method":"PATCH","path":"/v1/default/banks/auth-eng/documents/d1","json":{"tags":"x"}}
+{"id":"auth-eng-none-doc-delete","method":"DELETE","path":"/v1/default/banks/auth-eng/documents/d1"}
+{"id":"auth-eng-none-memories-clear-typed","method":"DELETE","path":"/v1/default/banks/auth-eng/memories?type=world"}
+{"id":"auth-eng-wrong-doc-patch","method":"PATCH","path":"/v1/default/banks/auth-eng/documents/d1","json":{"tags":["x"]},"headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-wrong-doc-patch-empty","method":"PATCH","path":"/v1/default/banks/auth-eng/documents/d1","json":{},"headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-wrong-doc-patch-invalid","method":"PATCH","path":"/v1/default/banks/auth-eng/documents/d1","json":{"tags":"x"},"headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-wrong-doc-delete","method":"DELETE","path":"/v1/default/banks/auth-eng/documents/d1","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-wrong-memories-clear-typed","method":"DELETE","path":"/v1/default/banks/auth-eng/memories?type=world","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-eng-right-doc-patch","method":"PATCH","path":"/v1/default/banks/auth-eng/documents/d1","json":{"tags":["x"]},"headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-eng-right-doc-delete","method":"DELETE","path":"/v1/default/banks/auth-eng/documents/d1","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-eng-right-memories-clear-typed","method":"DELETE","path":"/v1/default/banks/auth-eng/memories?type=world","headers":{"Authorization":"Bearer hs-test-key"}}

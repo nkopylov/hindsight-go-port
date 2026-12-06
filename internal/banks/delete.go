@@ -45,17 +45,9 @@ func errorTypeName(err error) string {
 // its LLM request history, the bank row and its vector indexes. Without deleteProfile (a clear)
 // the bank row, config and aliases stay.
 func (s *Service) DeleteBank(ctx context.Context, rc *engine.RequestContext, bankID string, deleteProfile bool) (*DeleteResult, error) {
-	ctx, err := s.e.Authenticate(ctx, rc)
+	ctx, err := s.beginDelete(ctx, rc, bankID)
 	if err != nil {
 		return nil, err
-	}
-	kind, err := s.Kind(ctx, bankID)
-	if err != nil {
-		return nil, err
-	}
-	if kind != nil && *kind == "knowledge" {
-		return nil, &engine.ErrValidation{Status: 400,
-			Reason: fmt.Sprintf("'%s' is a knowledge bank; delete it through /v1/default/knowledge-banks", bankID)}
 	}
 	c, err := s.acquire(ctx)
 	if err != nil {
@@ -88,8 +80,8 @@ func (s *Service) DeleteBank(ctx context.Context, rc *engine.RequestContext, ban
 	if !deleteProfile {
 		prefixes = []string{prefix + "documents/", prefix + "attachments/", prefix + "files/"}
 	}
-	s.deleteFilesQuietly(ctx, del.legacyKeys, prefixes)
-	s.invalidateStats(ctx, bankID)
+	s.DeleteFilesQuietly(ctx, del.legacyKeys, prefixes)
+	s.InvalidateStats(ctx, bankID)
 	if deleteProfile {
 		s.Info.Invalidate(ctx, bankID)
 		for _, a := range del.freedAliases {
@@ -100,6 +92,23 @@ func (s *Service) DeleteBank(ctx context.Context, rc *engine.RequestContext, ban
 		s.SubmitVectorIndexMaintenance(ctx, rc, bankID)
 	}
 	return res, nil
+}
+
+// beginDelete authenticates and refuses knowledge banks, which have their own delete route.
+func (s *Service) beginDelete(ctx context.Context, rc *engine.RequestContext, bankID string) (context.Context, error) {
+	ctx, err := s.e.Authenticate(ctx, rc)
+	if err != nil {
+		return ctx, err
+	}
+	kind, err := s.Kind(ctx, bankID)
+	if err != nil {
+		return ctx, err
+	}
+	if kind != nil && *kind == "knowledge" {
+		return ctx, &engine.ErrValidation{Status: 400,
+			Reason: fmt.Sprintf("'%s' is a knowledge bank; delete it through /v1/default/knowledge-banks", bankID)}
+	}
+	return ctx, nil
 }
 
 type deletedBank struct {
@@ -148,7 +157,8 @@ func (s *Service) deleteBankRows(ctx context.Context, c *tx.Conn, bankID string,
 	return nil
 }
 
-func (s *Service) invalidateStats(ctx context.Context, bankID string) {
+// InvalidateStats drops the bank's cached stats; a failure is logged.
+func (s *Service) InvalidateStats(ctx context.Context, bankID string) {
 	if s.e.Config.Static.BankStatsCacheTTLSeconds <= 0 {
 		return
 	}

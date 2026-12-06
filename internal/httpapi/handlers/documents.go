@@ -1,11 +1,15 @@
 package handlers
 
 import (
+	"fmt"
 	"math/big"
 	"net/http"
 	"time"
 
+	"github.com/oapi-codegen/nullable"
+
 	"github.com/nkopylov/hindsight-go-port/internal/documents"
+	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apireq"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
@@ -38,7 +42,72 @@ func (s *Server) registerDocuments() error {
 			return err
 		}
 	}
-	return nil
+	if err := s.Handle(http.MethodPatch, doc, d.update); err != nil {
+		return err
+	}
+	return s.Handle(http.MethodDelete, doc, d.delete)
+}
+
+func (d documentRoutes) update(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
+	bankID, _ := b.Values["bank_id"].(string)
+	documentID, _ := b.Values["document_id"].(string)
+	var req apireq.UpdateDocumentRequest
+	if err := b.DecodeModel("body", &req); err != nil {
+		errmap.WriteEscaped(w, err)
+		return
+	}
+	list := func(n nullable.Nullable[[]string]) []string {
+		v, ok := set(n)
+		if ok && v == nil {
+			v = []string{}
+		}
+		return v
+	}
+	u := documents.Update{Tags: list(req.Tags), AddTags: list(req.AddTags), RemoveTags: list(req.RemoveTags)}
+	if sc, ok := set(req.ObservationScopes); ok {
+		if mode, err := sc.AsUpdateDocumentRequestObservationScopes0(); err == nil {
+			u.ObservationScopes = string(mode)
+		} else if l, err := sc.AsUpdateDocumentRequestObservationScopes1(); err == nil {
+			if l == nil {
+				l = [][]string{}
+			}
+			for i := range l {
+				if l[i] == nil {
+					l[i] = []string{}
+				}
+			}
+			u.ObservationScopes = l
+		}
+	}
+	if u.Tags == nil && u.AddTags == nil && u.RemoveTags == nil && u.ObservationScopes == nil {
+		errmap.Write(w, errmap.New(http.StatusUnprocessableEntity, "At least one field (tags, add_tags, remove_tags, observation_scopes) must be provided"))
+		return
+	}
+	found, err := d.svc.Update(r.Context(), RequestContext(r), bankID, documentID, u)
+	if err == nil && !found {
+		err = errmap.New(http.StatusNotFound, "Document not found")
+	}
+	if err != nil {
+		WriteError(w, err, "PATCH /v1/default/banks/"+bankID+"/documents/"+documentID)
+		return
+	}
+	writeModel(w, apiresp.UpdateDocumentResponse{Success: true})
+}
+
+func (d documentRoutes) delete(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
+	bankID, _ := b.Values["bank_id"].(string)
+	documentID, _ := b.Values["document_id"].(string)
+	res, err := d.svc.Delete(r.Context(), RequestContext(r), bankID, documentID)
+	if err == nil && !res.DocumentDeleted {
+		err = errmap.New(http.StatusNotFound, "Document not found")
+	}
+	if err != nil {
+		WriteError(w, err, "/v1/default/banks/"+bankID+"/documents/"+documentID)
+		return
+	}
+	writeModel(w, apiresp.DeleteDocumentResponse{Success: true,
+		Message:    fmt.Sprintf("Document '%s' and %d associated memory units deleted successfully", documentID, res.MemoryUnitsDeleted),
+		DocumentID: documentID, MemoryUnitsDeleted: int(res.MemoryUnitsDeleted)})
 }
 
 func docInt(v any, def int64) int64 {

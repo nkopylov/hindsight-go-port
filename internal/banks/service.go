@@ -28,6 +28,9 @@ type Service struct {
 	// SubmitVectorIndexMaintenance, when set, is asked to reconcile a bank's vector indexes after
 	// its memories were cleared; failures are its own to log.
 	SubmitVectorIndexMaintenance func(ctx context.Context, rc *engine.RequestContext, bankID string)
+	// SubmitConsolidation, when set, queues a consolidation run after a clear invalidated
+	// observations; its error is logged, never returned.
+	SubmitConsolidation func(ctx context.Context, rc *engine.RequestContext, bankID string) error
 }
 
 // New returns the service and makes its config cache the resolver's.
