@@ -1,0 +1,20 @@
+{"id":"pv-missing-default","method":"POST","path":"/v1/default/banks/pv-missing/prompts/preview","json":{},"note":"P1.31: only non-2xx; a rendered preview is 501 on Go until phases 2/4/5 (DV-14)"}
+{"id":"pv-missing-retain","method":"POST","path":"/v1/default/banks/pv-missing/prompts/preview","json":{"operation":"retain","strategy":"deep"}}
+{"id":"pv-missing-consolidation","method":"POST","path":"/v1/default/banks/pv-missing/prompts/preview","json":{"operation":"consolidation"}}
+{"id":"pv-missing-reflect","method":"POST","path":"/v1/default/banks/pv-missing/prompts/preview","json":{"operation":"reflect","strategy":null}}
+{"id":"pv-missing-encoded","method":"POST","path":"/v1/default/banks/pv%20missing/prompts/preview","json":{"operation":"reflect"}}
+{"id":"pv-missing-not-created","method":"GET","path":"/v1/default/banks/pv-missing/config"}
+{"id":"pv-create","method":"PUT","path":"/v1/default/banks/pv-a","json":{"name":"Preview A"}}
+{"id":"pv-422-operation","method":"POST","path":"/v1/default/banks/pv-a/prompts/preview","json":{"operation":"recall"}}
+{"id":"pv-422-operation-case","method":"POST","path":"/v1/default/banks/pv-a/prompts/preview","json":{"operation":"Retain"}}
+{"id":"pv-422-strategy","method":"POST","path":"/v1/default/banks/pv-a/prompts/preview","json":{"operation":"retain","strategy":{"name":"deep"}}}
+{"id":"pv-422-both","method":"POST","path":"/v1/default/banks/pv-a/prompts/preview","json":{"operation":[],"strategy":1.5}}
+{"id":"pv-422-body-list","method":"POST","path":"/v1/default/banks/pv-a/prompts/preview","json":[{"operation":"retain"}]}
+{"id":"pv-422-missing-body","method":"POST","path":"/v1/default/banks/pv-missing/prompts/preview"}
+{"id":"pv-422-missing-bank-invalid","method":"POST","path":"/v1/default/banks/pv-missing/prompts/preview","json":{"operation":"bogus"}}
+{"id":"pv-405","method":"GET","path":"/v1/default/banks/pv-a/prompts/preview"}
+{"id":"pv-307","method":"POST","path":"/v1/default/banks/pv-a/prompts/preview/","json":{}}
+{"id":"pv-delete","method":"DELETE","path":"/v1/default/banks/pv-a"}
+{"id":"pv-deleted-retain","method":"POST","path":"/v1/default/banks/pv-a/prompts/preview","json":{"operation":"retain"}}
+{"id":"pv-deleted-reflect","method":"POST","path":"/v1/default/banks/pv-a/prompts/preview","json":{"operation":"reflect"}}
+{"id":"pv-g4-missing","method":"POST","path":"/v1/default/banks/g4-missing/prompts/preview","json":{}}

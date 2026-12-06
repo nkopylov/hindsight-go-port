@@ -1,0 +1,132 @@
+{
+ "name": "strategies-retain-strategy-raw",
+ "bank": "pv-strategies",
+ "setup": [
+  {
+   "method": "PUT",
+   "path": "",
+   "json": {}
+  },
+  {
+   "method": "PATCH",
+   "path": "/config",
+   "json": {
+    "updates": {
+     "retain_strategies": {
+      "deep": {
+       "retain_extraction_mode": "verbose",
+       "retain_mission": "Keep every technical decision."
+      },
+      "raw": {
+       "retain_extraction_mode": "chunks",
+       "retain_chunk_size": 1200
+      },
+      "labels": {
+       "entity_labels": [
+        {
+         "key": "topic",
+         "description": "What the text is about",
+         "type": "multi-values",
+         "values": [
+          {
+           "value": "work",
+           "description": "jobs and projects"
+          },
+          {
+           "value": "family"
+          },
+          {
+           "value": "travel"
+          }
+         ]
+        },
+        {
+         "key": "mood",
+         "type": "value",
+         "optional": false,
+         "values": [
+          {
+           "value": "positive"
+          },
+          {
+           "value": "negative"
+          }
+         ]
+        },
+        {
+         "key": "place",
+         "type": "text",
+         "tag": true
+        }
+       ],
+       "entities_allow_free_form": false
+      },
+      "sized": {
+       "retain_chunk_size": 2000,
+       "retain_structured_chunk_size": 900
+      },
+      "inert": {
+       "llm_provider": "none"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "request": {
+  "operation": "retain",
+  "strategy": "raw"
+ },
+ "status": 200,
+ "response": {
+  "messages": [
+   {
+    "role": "system",
+    "blocks": [
+     {
+      "text": "",
+      "source": "config",
+      "field": "retain_extraction_mode",
+      "section": "",
+      "heading": "",
+      "active": false,
+      "value": "chunks",
+      "kind": "choice",
+      "choices": [
+       "concise",
+       "verbose",
+       "custom",
+       "verbatim",
+       "chunks"
+      ],
+      "editable": true
+     }
+    ]
+   }
+  ],
+  "strategy": "raw",
+  "strategies": [
+   "deep",
+   "inert",
+   "labels",
+   "raw",
+   "sized"
+  ],
+  "run_settings": [
+   {
+    "field": "retain_chunk_size",
+    "value": "1200",
+    "kind": "text",
+    "editable": true
+   },
+   {
+    "field": "retain_structured_chunk_size",
+    "value": null,
+    "kind": "text",
+    "editable": true
+   }
+  ],
+  "response_schema": null,
+  "skipped_reason": "Chunks mode stores each chunk verbatim as its own memory and never calls an LLM, so retain sends no prompt at all. Entity labels, the mission and the custom instructions have no effect in this mode. Switch to concise, verbose, verbatim or custom to see a prompt."
+ }
+}

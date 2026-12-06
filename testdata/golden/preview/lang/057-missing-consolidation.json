@@ -1,0 +1,12 @@
+{
+ "name": "missing-consolidation",
+ "bank": "pv-missing",
+ "setup": null,
+ "request": {
+  "operation": "consolidation"
+ },
+ "status": 404,
+ "response": {
+  "detail": "Bank 'pv-missing' not found"
+ }
+}

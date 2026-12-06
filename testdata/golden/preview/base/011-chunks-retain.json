@@ -1,0 +1,69 @@
+{
+ "name": "chunks-retain",
+ "bank": "pv-chunks",
+ "setup": [
+  {
+   "method": "PUT",
+   "path": "",
+   "json": {}
+  },
+  {
+   "method": "PATCH",
+   "path": "/config",
+   "json": {
+    "updates": {
+     "retain_extraction_mode": "chunks"
+    }
+   }
+  }
+ ],
+ "request": {
+  "operation": "retain"
+ },
+ "status": 200,
+ "response": {
+  "messages": [
+   {
+    "role": "system",
+    "blocks": [
+     {
+      "text": "",
+      "source": "config",
+      "field": "retain_extraction_mode",
+      "section": "",
+      "heading": "",
+      "active": false,
+      "value": "chunks",
+      "kind": "choice",
+      "choices": [
+       "concise",
+       "verbose",
+       "custom",
+       "verbatim",
+       "chunks"
+      ],
+      "editable": true
+     }
+    ]
+   }
+  ],
+  "strategy": null,
+  "strategies": [],
+  "run_settings": [
+   {
+    "field": "retain_chunk_size",
+    "value": "3000",
+    "kind": "text",
+    "editable": true
+   },
+   {
+    "field": "retain_structured_chunk_size",
+    "value": null,
+    "kind": "text",
+    "editable": true
+   }
+  ],
+  "response_schema": null,
+  "skipped_reason": "Chunks mode stores each chunk verbatim as its own memory and never calls an LLM, so retain sends no prompt at all. Entity labels, the mission and the custom instructions have no effect in this mode. Switch to concise, verbose, verbatim or custom to see a prompt."
+ }
+}

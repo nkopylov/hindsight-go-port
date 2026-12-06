@@ -1,0 +1,28 @@
+{
+ "name": "errors-bad-strategy",
+ "bank": "pv-errors",
+ "setup": [
+  {
+   "method": "PUT",
+   "path": "",
+   "json": {}
+  }
+ ],
+ "request": {
+  "strategy": 7
+ },
+ "status": 422,
+ "response": {
+  "detail": [
+   {
+    "type": "string_type",
+    "loc": [
+     "body",
+     "strategy"
+    ],
+    "msg": "Input should be a valid string",
+    "input": 7
+   }
+  ]
+ }
+}

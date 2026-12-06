@@ -283,3 +283,19 @@
 {"id":"auth-st-right-tags-422","method":"GET","path":"/v1/default/banks/auth-st/tags?source=bogus","headers":{"Authorization":"Bearer hs-test-key"}}
 {"id":"auth-st-right-tags-mm","method":"GET","path":"/v1/default/banks/auth-st/tags?source=mental_models","headers":{"Authorization":"Bearer hs-test-key"}}
 {"id":"auth-st-teardown-delete","method":"DELETE","path":"/v1/default/banks/auth-st","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-pv-setup-put","method":"PUT","path":"/v1/default/banks/auth-pv","headers":{"Authorization":"Bearer hs-test-key"},"json":{}}
+{"id":"auth-pv-none-retain","method":"POST","path":"/v1/default/banks/auth-pv/prompts/preview","json":{"operation":"retain"}}
+{"id":"auth-pv-none-reflect","method":"POST","path":"/v1/default/banks/auth-pv/prompts/preview","json":{"operation":"reflect"}}
+{"id":"auth-pv-none-422","method":"POST","path":"/v1/default/banks/auth-pv/prompts/preview","json":{"operation":"bogus"}}
+{"id":"auth-pv-none-missing","method":"POST","path":"/v1/default/banks/auth-pv-missing/prompts/preview","json":{}}
+{"id":"auth-pv-wrong-retain","method":"POST","path":"/v1/default/banks/auth-pv/prompts/preview","headers":{"Authorization":"Bearer wrong"},"json":{"operation":"retain"}}
+{"id":"auth-pv-wrong-reflect","method":"POST","path":"/v1/default/banks/auth-pv/prompts/preview","headers":{"Authorization":"Bearer wrong"},"json":{"operation":"reflect"}}
+{"id":"auth-pv-wrong-422","method":"POST","path":"/v1/default/banks/auth-pv/prompts/preview","headers":{"Authorization":"Bearer wrong"},"json":{"operation":"bogus"}}
+{"id":"auth-pv-wrong-missing","method":"POST","path":"/v1/default/banks/auth-pv-missing/prompts/preview","headers":{"Authorization":"Bearer wrong"},"json":{}}
+{"id":"auth-pv-prefix-key-retain","method":"POST","path":"/v1/default/banks/auth-pv/prompts/preview","headers":{"Authorization":"Bearer hs-test-keyx"},"json":{"operation":"retain"}}
+{"id":"auth-pv-prefix-key-reflect","method":"POST","path":"/v1/default/banks/auth-pv/prompts/preview","headers":{"Authorization":"Bearer hs-test-keyx"},"json":{"operation":"reflect"}}
+{"id":"auth-pv-prefix-key-422","method":"POST","path":"/v1/default/banks/auth-pv/prompts/preview","headers":{"Authorization":"Bearer hs-test-keyx"},"json":{"operation":"bogus"}}
+{"id":"auth-pv-prefix-key-missing","method":"POST","path":"/v1/default/banks/auth-pv-missing/prompts/preview","headers":{"Authorization":"Bearer hs-test-keyx"},"json":{}}
+{"id":"auth-pv-right-422","method":"POST","path":"/v1/default/banks/auth-pv/prompts/preview","headers":{"Authorization":"Bearer hs-test-key"},"json":{"operation":"bogus"}}
+{"id":"auth-pv-right-missing","method":"POST","path":"/v1/default/banks/auth-pv-missing/prompts/preview","headers":{"Authorization":"Bearer hs-test-key"},"json":{}}
+{"id":"auth-pv-teardown-delete","method":"DELETE","path":"/v1/default/banks/auth-pv","headers":{"Authorization":"Bearer hs-test-key"}}

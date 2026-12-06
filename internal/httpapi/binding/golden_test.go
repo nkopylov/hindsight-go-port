@@ -47,45 +47,47 @@ func TestGolden422(t *testing.T) {
 	handlerStatus := map[int]int{}
 	msgTotal, msgSame := map[string]int{}, map[string]int{}
 	for _, p := range paths {
-		data, err := os.ReadFile(p)
-		if err != nil {
-			t.Fatal(err)
-		}
-		var g goldenFile
-		if err := json.Unmarshal(data, &g); err != nil {
-			t.Fatalf("%s: %v", p, err)
-		}
-		for _, e := range g.Cases {
-			cases++
-			py := response{Status: e.Response.Status, Headers: e.Response.Headers}
-			if e.Response.Body != nil {
-				py.Body = *e.Response.Body
+		t.Run(strings.TrimSuffix(filepath.Base(p), ".json"), func(t *testing.T) {
+			data, err := os.ReadFile(p)
+			if err != nil {
+				t.Fatal(err)
 			}
-			gor := serveGo(h, e.Case)
-			v := compare(py, gor)
-			if gor.Status == reached {
-				reachedN++
-				if py.Status/100 != 2 {
-					handlerStatus[py.Status]++
+			var g goldenFile
+			if err := json.Unmarshal(data, &g); err != nil {
+				t.Fatalf("%s: %v", p, err)
+			}
+			for _, e := range g.Cases {
+				cases++
+				py := response{Status: e.Response.Status, Headers: e.Response.Headers}
+				if e.Response.Body != nil {
+					py.Body = *e.Response.Body
+				}
+				gor := serveGo(h, e.Case)
+				v := compare(py, gor)
+				if gor.Status == reached {
+					reachedN++
+					if py.Status/100 != 2 {
+						handlerStatus[py.Status]++
+					}
+				}
+				if v.listDetail {
+					lists++
+					if v.fullOK {
+						full++
+					}
+				}
+				for i, typ := range v.types {
+					msgTotal[typ]++
+					if v.msgSame[i] {
+						msgSame[typ]++
+					}
+				}
+				if !v.ok {
+					mismatches++
+					t.Errorf("%s %s %s %s?%s: %s", filepath.Base(p), e.Name, e.Method, e.Path, e.Query, v.why)
 				}
 			}
-			if v.listDetail {
-				lists++
-				if v.fullOK {
-					full++
-				}
-			}
-			for i, typ := range v.types {
-				msgTotal[typ]++
-				if v.msgSame[i] {
-					msgSame[typ]++
-				}
-			}
-			if !v.ok {
-				mismatches++
-				t.Errorf("%s %s %s %s?%s: %s", filepath.Base(p), e.Name, e.Method, e.Path, e.Query, v.why)
-			}
-		}
+		})
 	}
 	types := make([]string, 0, len(msgTotal))
 	for k := range msgTotal {

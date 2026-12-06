@@ -511,3 +511,9 @@ internal/httpapi/handlers.TagGroupsQuery	api/http.py:273	P1.28
 internal/httpapi/handlers.listEntities	api/http.py:6151	P1.28
 internal/httpapi/handlers.entityGraph	api/http.py:6251	P1.28
 internal/httpapi/handlers.getEntity	api/http.py:6299	P1.28
+internal/configresolver.Resolver.ApplyStrategy	config_resolver.py:1057	P1.31
+internal/configresolver.Configurable	config.py:4615	P1.31
+internal/prompts/preview.Service.Preview	engine/memory_engine.py:13907	P1.31
+internal/prompts/preview.finish	engine/prompt_preview.py:582	P1.31
+internal/httpapi/handlers.Server.previewPrompt	api/http.py:5356	P1.31
+internal/httpapi/handlers.previewResponse	api/http.py:5383	P1.31
