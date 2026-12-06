@@ -508,6 +508,6 @@ internal/entities.Service.Get	engine/memory_engine.py:17739	P1.28
 internal/httpapi/handlers.metadataObject	api/http.py:54	P1.28
 internal/httpapi/handlers.TagGroupsQuery	api/http.py:258	P1.28
 internal/httpapi/handlers.TagGroupsQuery	api/http.py:273	P1.28
-internal/httpapi/handlers.Server.listEntities	api/http.py:6151	P1.28
-internal/httpapi/handlers.Server.entityGraph	api/http.py:6251	P1.28
-internal/httpapi/handlers.Server.getEntity	api/http.py:6299	P1.28
+internal/httpapi/handlers.listEntities	api/http.py:6151	P1.28
+internal/httpapi/handlers.entityGraph	api/http.py:6251	P1.28
+internal/httpapi/handlers.getEntity	api/http.py:6299	P1.28

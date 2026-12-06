@@ -206,7 +206,7 @@ func resolveLeaf(g Group, vocabulary []string) (Group, error) {
 	return Group{Kind: Or, Filters: branchesOut}, nil
 }
 
-// product is the branch count as Python's arbitrary-precision math.prod prints it.
+// product is the exact branch count in decimal, without overflow.
 func product(expanded [][]string) string {
 	n := []uint64{1}
 	for _, tags := range expanded {

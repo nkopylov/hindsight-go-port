@@ -95,8 +95,8 @@ func intArg(v any, def int64) *big.Int {
 	return big.NewInt(def)
 }
 
-// metadataObject is a metadata dict field; any other JSON value fails the model's validation
-// (str(ValidationError) for model).
+// metadataObject is a metadata object field; any other JSON value fails validation
+// with the model's dict_type error text.
 func metadataObject(v any, model string) (*apiresp.Object, error) {
 	switch m := v.(type) {
 	case nil:
