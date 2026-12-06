@@ -2,14 +2,16 @@
 
 **Phase 1 is green.** Plan §5 asks for both targets to exit 0, and they did on the Mac on 2026-12-06:
 
-- `make gate-p1-cloud` (G1.1–G1.3, G1.5–G1.10): exit 0 twice, 522 s and 525 s.
-- `make gate-p1-mac` (G1.4): exit 0 twice, 13 s each, on the read-only familyclaw dump of 2026-12-06 (P1.33).
+- `make gate-p1-cloud` (G1.1–G1.3, G1.5–G1.10): exit 0 twice, 522 s and 525 s. After the rework that added H1-09
+  and fixed a report that cited an id with no row, exit 0 twice again on commit 24cbdaf, 520 s and 517 s.
+- `make gate-p1-mac` (G1.4): exit 0 twice, 13 s each, on the read-only familyclaw dump of 2026-12-06 (P1.33). It
+  cannot be rerun now that the dump is deleted (see Data handling). The rework did not touch anything G1.4 reads.
 - `make gate-p1a`, rerun to confirm milestone 1A is still green: exit 0, 204 s.
 
 Gate fixes made in this run are listed in `docs/reports/phase-1/P1.34.md`. G1.6 now uses one pair per corpus. G1.9 used
 to skip every test, and now really runs them under both profiles. `tools/devcheck` is new. No task package changed.
 
-## Gate results (cloud run 2; run 1 matches line for line, apart from the random oracle seeds)
+## Gate results (rework cloud run 2; the other three cloud runs match line for line, apart from the random oracle seeds)
 
 | Gate | Command | Result |
 |---|---|---|
