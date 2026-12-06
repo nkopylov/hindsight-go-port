@@ -621,4 +621,4 @@ def _exit(a):
 
 
 # Namespaces owned by later tasks live in ns_<name>.py, each with its functions and seeds().
-NAMESPACE_MODULES = [importlib.import_module("ns_" + n) for n in ("pyiso", "tags", "config", "routing", "pyjson", "pyre", "binding", "apiresp", "operations")]
+NAMESPACE_MODULES = [importlib.import_module("ns_" + n) for n in ("pyiso", "tags", "config", "routing", "pyjson", "pyre", "binding", "apiresp", "operations", "graphview")]

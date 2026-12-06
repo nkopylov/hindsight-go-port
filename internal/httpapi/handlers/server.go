@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/audit"
 	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
@@ -45,6 +46,7 @@ type Server struct {
 	d     Deps
 	banks *banks.Service
 	ops   *operations.Service
+	audit *audit.Logger
 }
 
 // New builds the router for the configured base path and registers the routes.
@@ -61,6 +63,7 @@ func New(d Deps) (*Server, error) {
 	if d.Engine != nil && d.Engine.Pool != nil {
 		s.banks = banks.New(d.Engine)
 		s.ops = operations.New(d.Engine, s.banks)
+		s.audit = audit.NewLogger(d.Engine)
 		if s.d.BankBefore == nil {
 			s.d.BankBefore = s.bankBefore
 		}
@@ -85,6 +88,13 @@ var registrars []func(*Server) error
 // Handler is the full HTTP stack: middleware around the router.
 func (s *Server) Handler() http.Handler {
 	return withRequestContext(middleware.Stack(s.rt, s.d.Config.Static.GzipMinSize, s.d.Metrics))
+}
+
+// Drain waits (bounded) for the audit log writes still running; call before the pool closes.
+func (s *Server) Drain() {
+	if s.audit != nil {
+		s.audit.Drain()
+	}
 }
 
 // Handle registers h for the route declared with method and path; binding (and BankBefore on
@@ -115,7 +125,7 @@ func (s *Server) handleWith(method, path string, dep binding.Hook, h func(http.R
 		memoryBank := strings.HasPrefix(rt.Path, memoryBankPath)
 		opts.Before = func(r *http.Request, params map[string]string) error { return before(r, params, memoryBank) }
 	}
-	bh, err := binding.Handle(idx, opts, h)
+	bh, err := binding.Handle(idx, opts, s.withAudit(method, path, h))
 	if err != nil {
 		return err
 	}

@@ -132,6 +132,7 @@ func run(args, environ []string, stderr io.Writer) int {
 	if err := httpSrv.Shutdown(sctx); err != nil {
 		_ = httpSrv.Close()
 	}
+	srv.Drain()
 	return 0
 }
 

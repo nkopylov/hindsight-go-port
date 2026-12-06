@@ -299,3 +299,46 @@
 {"id":"auth-pv-right-422","method":"POST","path":"/v1/default/banks/auth-pv/prompts/preview","headers":{"Authorization":"Bearer hs-test-key"},"json":{"operation":"bogus"}}
 {"id":"auth-pv-right-missing","method":"POST","path":"/v1/default/banks/auth-pv-missing/prompts/preview","headers":{"Authorization":"Bearer hs-test-key"},"json":{}}
 {"id":"auth-pv-teardown-delete","method":"DELETE","path":"/v1/default/banks/auth-pv","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-ta-setup-put","method":"PUT","path":"/v1/default/banks/auth-ta","headers":{"Authorization":"Bearer hs-test-key"},"json":{}}
+{"id":"auth-ta-none-audit","method":"GET","path":"/v1/default/banks/auth-ta/audit-logs"}
+{"id":"auth-ta-none-audit-422","method":"GET","path":"/v1/default/banks/auth-ta/audit-logs?limit=0"}
+{"id":"auth-ta-none-audit-bad-date","method":"GET","path":"/v1/default/banks/auth-ta/audit-logs?start_date=bogus"}
+{"id":"auth-ta-none-audit-stats","method":"GET","path":"/v1/default/banks/auth-ta/audit-logs/stats?period=30d"}
+{"id":"auth-ta-none-audit-get","method":"GET","path":"/v1/default/banks/auth-ta/audit-logs/00000000-0000-4000-8000-000000000000"}
+{"id":"auth-ta-none-audit-get-bad-id","method":"GET","path":"/v1/default/banks/auth-ta/audit-logs/not-a-uuid"}
+{"id":"auth-ta-none-llm","method":"GET","path":"/v1/default/banks/auth-ta/llm-requests?group=true"}
+{"id":"auth-ta-none-llm-422","method":"GET","path":"/v1/default/banks/auth-ta/llm-requests?call_type=bogus"}
+{"id":"auth-ta-none-llm-stats","method":"GET","path":"/v1/default/banks/auth-ta/llm-requests/stats?split_by=model"}
+{"id":"auth-ta-none-llm-stats-422","method":"GET","path":"/v1/default/banks/auth-ta/llm-requests/stats?split_by=bogus"}
+{"id":"auth-ta-wrong-audit","method":"GET","path":"/v1/default/banks/auth-ta/audit-logs","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-ta-wrong-audit-422","method":"GET","path":"/v1/default/banks/auth-ta/audit-logs?limit=0","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-ta-wrong-audit-bad-date","method":"GET","path":"/v1/default/banks/auth-ta/audit-logs?start_date=bogus","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-ta-wrong-audit-stats","method":"GET","path":"/v1/default/banks/auth-ta/audit-logs/stats?period=30d","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-ta-wrong-audit-get","method":"GET","path":"/v1/default/banks/auth-ta/audit-logs/00000000-0000-4000-8000-000000000000","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-ta-wrong-audit-get-bad-id","method":"GET","path":"/v1/default/banks/auth-ta/audit-logs/not-a-uuid","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-ta-wrong-llm","method":"GET","path":"/v1/default/banks/auth-ta/llm-requests?group=true","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-ta-wrong-llm-422","method":"GET","path":"/v1/default/banks/auth-ta/llm-requests?call_type=bogus","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-ta-wrong-llm-stats","method":"GET","path":"/v1/default/banks/auth-ta/llm-requests/stats?split_by=model","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-ta-wrong-llm-stats-422","method":"GET","path":"/v1/default/banks/auth-ta/llm-requests/stats?split_by=bogus","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-ta-prefix-key-audit","method":"GET","path":"/v1/default/banks/auth-ta/audit-logs","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-ta-prefix-key-audit-422","method":"GET","path":"/v1/default/banks/auth-ta/audit-logs?limit=0","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-ta-prefix-key-audit-bad-date","method":"GET","path":"/v1/default/banks/auth-ta/audit-logs?start_date=bogus","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-ta-prefix-key-audit-stats","method":"GET","path":"/v1/default/banks/auth-ta/audit-logs/stats?period=30d","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-ta-prefix-key-audit-get","method":"GET","path":"/v1/default/banks/auth-ta/audit-logs/00000000-0000-4000-8000-000000000000","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-ta-prefix-key-audit-get-bad-id","method":"GET","path":"/v1/default/banks/auth-ta/audit-logs/not-a-uuid","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-ta-prefix-key-llm","method":"GET","path":"/v1/default/banks/auth-ta/llm-requests?group=true","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-ta-prefix-key-llm-422","method":"GET","path":"/v1/default/banks/auth-ta/llm-requests?call_type=bogus","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-ta-prefix-key-llm-stats","method":"GET","path":"/v1/default/banks/auth-ta/llm-requests/stats?split_by=model","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-ta-prefix-key-llm-stats-422","method":"GET","path":"/v1/default/banks/auth-ta/llm-requests/stats?split_by=bogus","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-ta-right-audit","method":"GET","path":"/v1/default/banks/auth-ta/audit-logs","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-ta-right-audit-422","method":"GET","path":"/v1/default/banks/auth-ta/audit-logs?limit=0","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-ta-right-audit-bad-date","method":"GET","path":"/v1/default/banks/auth-ta/audit-logs?start_date=bogus","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-ta-right-audit-stats","method":"GET","path":"/v1/default/banks/auth-ta/audit-logs/stats?period=30d","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-ta-right-audit-get","method":"GET","path":"/v1/default/banks/auth-ta/audit-logs/00000000-0000-4000-8000-000000000000","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-ta-right-audit-get-bad-id","method":"GET","path":"/v1/default/banks/auth-ta/audit-logs/not-a-uuid","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-ta-right-llm","method":"GET","path":"/v1/default/banks/auth-ta/llm-requests?group=true","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-ta-right-llm-422","method":"GET","path":"/v1/default/banks/auth-ta/llm-requests?call_type=bogus","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-ta-right-llm-stats","method":"GET","path":"/v1/default/banks/auth-ta/llm-requests/stats?split_by=model","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-ta-right-llm-stats-422","method":"GET","path":"/v1/default/banks/auth-ta/llm-requests/stats?split_by=bogus","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-ta-right-missing","method":"GET","path":"/v1/default/banks/auth-ta-missing/llm-requests","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-ta-teardown-delete","method":"DELETE","path":"/v1/default/banks/auth-ta","headers":{"Authorization":"Bearer hs-test-key"}}
