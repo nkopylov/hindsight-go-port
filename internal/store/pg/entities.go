@@ -3,6 +3,7 @@ package pg
 import (
 	"context"
 	"fmt"
+	"math/big"
 	"strings"
 
 	"github.com/google/uuid"
@@ -42,6 +43,14 @@ type EntityListItem struct {
 type EntityList struct {
 	Items                []EntityListItem
 	Total, Limit, Offset int64
+}
+
+// int64Arg is n for a bigint query argument; one outside int64 fails like the driver does.
+func int64Arg(n *big.Int, argNum int) (int64, error) {
+	if n == nil || !n.IsInt64() {
+		return 0, fmt.Errorf("invalid input for query argument $%d: %v (value out of int64 range)", argNum, n)
+	}
+	return n.Int64(), nil
 }
 
 func isoStr(v any) *string {
@@ -148,7 +157,7 @@ func (s *Store) VisibleEntityStatsSQL(ctx context.Context, tagClauseSQL, fewEnti
 // ListEntities is one page of the bank's entities by mention count; with an active tag filter
 // only entities a matching memory mentions, with counts and dates from those memories. search
 // (empty: none) is a case-insensitive substring of the canonical name.
-func (s *Store) ListEntities(ctx context.Context, c *tx.Conn, bankID, search string, f TagFilter, limit, offset int64) (*EntityList, error) {
+func (s *Store) ListEntities(ctx context.Context, c *tx.Conn, bankID, search string, f TagFilter, limit int64, offset *big.Int) (*EntityList, error) {
 	if f.active() {
 		return s.listEntitiesTagFiltered(ctx, c, bankID, search, f, limit, offset)
 	}
@@ -168,17 +177,21 @@ func (s *Store) ListEntities(ctx context.Context, c *tx.Conn, bankID, search str
         `, table, where), params...).Scan(&total); err != nil {
 		return nil, err
 	}
+	off, err := int64Arg(offset, len(params)+2)
+	if err != nil {
+		return nil, err
+	}
 	rows, err := c.Query(ctx, fmt.Sprintf(`
         SELECT id, canonical_name, entity_kind, mention_count, first_seen, last_seen, metadata
         FROM %s
         WHERE %s
         ORDER BY mention_count DESC, last_seen DESC, id ASC
         LIMIT $%d OFFSET $%d
-        `, table, where, len(params)+1, len(params)+2), append(params, limit, offset)...)
+        `, table, where, len(params)+1, len(params)+2), append(params, limit, off)...)
 	if err != nil {
 		return nil, err
 	}
-	return entityPage(rows, total, limit, offset)
+	return entityPage(rows, total, limit, off)
 }
 
 func entityPage(rows pgx.Rows, total, limit, offset int64) (*EntityList, error) {
@@ -193,7 +206,7 @@ func entityPage(rows pgx.Rows, total, limit, offset int64) (*EntityList, error) 
 	return out, nil
 }
 
-func (s *Store) listEntitiesTagFiltered(ctx context.Context, c *tx.Conn, bankID, search string, f TagFilter, limit, offset int64) (*EntityList, error) {
+func (s *Store) listEntitiesTagFiltered(ctx context.Context, c *tx.Conn, bankID, search string, f TagFilter, limit int64, offset *big.Int) (*EntityList, error) {
 	built, err := f.clause()
 	if err != nil {
 		return nil, err
@@ -214,16 +227,20 @@ func (s *Store) listEntitiesTagFiltered(ctx context.Context, c *tx.Conn, bankID,
 	if err := c.QueryRow(ctx, "SELECT COUNT(*) AS total "+from, params...).Scan(&total); err != nil {
 		return nil, err
 	}
+	off, err := int64Arg(offset, len(params)+2)
+	if err != nil {
+		return nil, err
+	}
 	rows, err := c.Query(ctx, fmt.Sprintf(`
         SELECT e.id, e.canonical_name, e.entity_kind, s.mention_count, s.first_seen, s.last_seen, e.metadata
         %s
         ORDER BY s.mention_count DESC, s.last_seen DESC, e.id ASC
         LIMIT $%d OFFSET $%d
-        `, from, len(params)+1, len(params)+2), append(params, limit, offset)...)
+        `, from, len(params)+1, len(params)+2), append(params, limit, off)...)
 	if err != nil {
 		return nil, err
 	}
-	return entityPage(rows, total, limit, offset)
+	return entityPage(rows, total, limit, off)
 }
 
 // EntityDetail is one entity's registry row for the detail view.
@@ -301,7 +318,7 @@ type EntityGraph struct {
 
 // EntityGraph is the bank's strongest co-occurrence edges (at most limit, count at least
 // minCount); with an active tag filter recomputed from the matching memories.
-func (s *Store) EntityGraph(ctx context.Context, c *tx.Conn, bankID string, limit, minCount int64, f TagFilter) (*EntityGraph, error) {
+func (s *Store) EntityGraph(ctx context.Context, c *tx.Conn, bankID string, limit int64, minCount *big.Int, f TagFilter) (*EntityGraph, error) {
 	var rows pgx.Rows
 	var err error
 	entities := s.Table(ctx, "entities")
@@ -310,7 +327,11 @@ func (s *Store) EntityGraph(ctx context.Context, c *tx.Conn, bankID string, limi
 		if cerr != nil {
 			return nil, cerr
 		}
-		params := append(append([]any{bankID}, built.Params...), minCount, limit)
+		mc, merr := int64Arg(minCount, len(built.Params)+2)
+		if merr != nil {
+			return nil, merr
+		}
+		params := append(append([]any{bankID}, built.Params...), mc, limit)
 		rows, err = c.Query(ctx, fmt.Sprintf(`
         WITH ve AS (%s),
         pairs AS (
@@ -346,6 +367,10 @@ func (s *Store) EntityGraph(ctx context.Context, c *tx.Conn, bankID string, limi
         LIMIT $%d
         `, s.VisibleEntityMentionsSQL(ctx, built.SQL, ""), len(params)-1, entities, entities, len(params)), params...)
 	} else {
+		mc, merr := int64Arg(minCount, 2)
+		if merr != nil {
+			return nil, merr
+		}
 		rows, err = c.Query(ctx, fmt.Sprintf(`
         SELECT ec.entity_id_1,
                ec.entity_id_2,
@@ -363,7 +388,7 @@ func (s *Store) EntityGraph(ctx context.Context, c *tx.Conn, bankID string, limi
           AND ec.cooccurrence_count >= $2
         ORDER BY ec.cooccurrence_count DESC, ec.last_cooccurred DESC
         LIMIT $3
-        `, s.Table(ctx, "entity_cooccurrences"), entities, entities), bankID, minCount, limit)
+        `, s.Table(ctx, "entity_cooccurrences"), entities, entities), bankID, mc, limit)
 	}
 	if err != nil {
 		return nil, err
