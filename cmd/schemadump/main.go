@@ -3,7 +3,7 @@
 //
 //	schemadump --url URL [--schema S]... [--exclude-schema S]...
 //	schemadump --file dump.sql
-//	schemadump --url URL --fingerprint [--schema S]
+//	schemadump --url URL --fingerprint [--with-banks] [--schema S]
 package main
 
 import (
@@ -37,6 +37,7 @@ func run() error {
 	url := flag.String("url", "", "libpq URL of the database")
 	file := flag.String("file", "", "canonicalise this plain pg_dump instead (per-bank uids → <BANKUID>)")
 	fp := flag.Bool("fingerprint", false, "print the catalog fingerprint of --schema (default public)")
+	withBanks := flag.Bool("with-banks", false, "--fingerprint: add the per-bank HNSW index lines (testdata/schema/familyclaw.fingerprint)")
 	pgBin := flag.String("pg-bin", "", "Postgres bin directory (default: the harness PG 18.7)")
 	flag.Var(&schemas, "schema", "dump only this schema (repeatable)")
 	flag.Var(&excludes, "exclude-schema", "do not dump this schema (repeatable)")
@@ -71,7 +72,11 @@ func run() error {
 		} else if len(schemas) == 1 {
 			s = schemas[0]
 		}
-		text, sum, err := catalog.Fingerprint(ctx, conn, s)
+		fingerprint := catalog.Fingerprint
+		if *withBanks {
+			fingerprint = catalog.FingerprintWithBanks
+		}
+		text, sum, err := fingerprint(ctx, conn, s)
 		if err != nil {
 			return err
 		}
