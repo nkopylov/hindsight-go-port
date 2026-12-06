@@ -30,7 +30,7 @@ func (s *Service) acquire(ctx context.Context) (*pool.Conn, error) {
 	return s.e.Pool.AcquireWithRetry(ctx, time.Duration(s.e.Config.Static.DBPoolSlowAcquireThresholdSeconds*float64(time.Second)))
 }
 
-// asList is list(v) for a truthy JSON value, else []; a value list() refuses fails like Python.
+// asList iterates a truthy JSON value and returns [] for a falsy one; a non-iterable value is an error.
 func asList(v any) ([]any, error) {
 	if !pyval.Truthy(v) {
 		return []any{}, nil
