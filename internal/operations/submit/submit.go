@@ -43,10 +43,13 @@ type Request struct {
 	SerializationKey *string
 }
 
-// Result is the queued operation, or the existing one that already covers the request.
+// Result is the queued operation, or the existing one that already covers the request. NoWork
+// and Paused results queue nothing and carry no OperationID.
 type Result struct {
 	OperationID  string
 	Deduplicated bool
+	NoWork       bool
+	Paused       bool
 }
 
 // Submit enqueues req in one transaction. A missing bank is a 404 error. When a dedupe rule
