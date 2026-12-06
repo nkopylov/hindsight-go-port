@@ -257,3 +257,29 @@
 {"id":"auth-none-metrics","method":"GET","path":"/metrics","no_body":true,"note":"G8: unauthenticated; body excluded by DV-11"}
 {"id":"auth-raw-wrong-metrics","method":"GET","path":"/metrics","headers":{"Authorization":"wrong"},"no_body":true}
 {"id":"auth-bearer-metrics","method":"GET","path":"/metrics","headers":{"Authorization":"Bearer hs-test-key"},"no_body":true}
+{"id":"auth-st-setup-put","method":"PUT","path":"/v1/default/banks/auth-st","headers":{"Authorization":"Bearer hs-test-key"},"json":{}}
+{"id":"auth-st-none-stats","method":"GET","path":"/v1/default/banks/auth-st/stats"}
+{"id":"auth-st-none-stats-422","method":"GET","path":"/v1/default/banks/auth-st/stats?refresh=maybe"}
+{"id":"auth-st-none-ts","method":"GET","path":"/v1/default/banks/auth-st/stats/memories-timeseries?period=1d"}
+{"id":"auth-st-none-tags","method":"GET","path":"/v1/default/banks/auth-st/tags?q=a*"}
+{"id":"auth-st-none-tags-422","method":"GET","path":"/v1/default/banks/auth-st/tags?source=bogus"}
+{"id":"auth-st-none-tags-mm","method":"GET","path":"/v1/default/banks/auth-st/tags?source=mental_models"}
+{"id":"auth-st-wrong-stats","method":"GET","path":"/v1/default/banks/auth-st/stats","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-st-wrong-stats-422","method":"GET","path":"/v1/default/banks/auth-st/stats?refresh=maybe","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-st-wrong-ts","method":"GET","path":"/v1/default/banks/auth-st/stats/memories-timeseries?period=1d","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-st-wrong-tags","method":"GET","path":"/v1/default/banks/auth-st/tags?q=a*","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-st-wrong-tags-422","method":"GET","path":"/v1/default/banks/auth-st/tags?source=bogus","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-st-wrong-tags-mm","method":"GET","path":"/v1/default/banks/auth-st/tags?source=mental_models","headers":{"Authorization":"Bearer wrong"}}
+{"id":"auth-st-prefix-key-stats","method":"GET","path":"/v1/default/banks/auth-st/stats","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-st-prefix-key-stats-422","method":"GET","path":"/v1/default/banks/auth-st/stats?refresh=maybe","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-st-prefix-key-ts","method":"GET","path":"/v1/default/banks/auth-st/stats/memories-timeseries?period=1d","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-st-prefix-key-tags","method":"GET","path":"/v1/default/banks/auth-st/tags?q=a*","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-st-prefix-key-tags-422","method":"GET","path":"/v1/default/banks/auth-st/tags?source=bogus","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-st-prefix-key-tags-mm","method":"GET","path":"/v1/default/banks/auth-st/tags?source=mental_models","headers":{"Authorization":"Bearer hs-test-keyx"}}
+{"id":"auth-st-right-stats","method":"GET","path":"/v1/default/banks/auth-st/stats","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-st-right-stats-422","method":"GET","path":"/v1/default/banks/auth-st/stats?refresh=maybe","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-st-right-ts","method":"GET","path":"/v1/default/banks/auth-st/stats/memories-timeseries?period=1d","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-st-right-tags","method":"GET","path":"/v1/default/banks/auth-st/tags?q=a*","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-st-right-tags-422","method":"GET","path":"/v1/default/banks/auth-st/tags?source=bogus","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-st-right-tags-mm","method":"GET","path":"/v1/default/banks/auth-st/tags?source=mental_models","headers":{"Authorization":"Bearer hs-test-key"}}
+{"id":"auth-st-teardown-delete","method":"DELETE","path":"/v1/default/banks/auth-st","headers":{"Authorization":"Bearer hs-test-key"}}
