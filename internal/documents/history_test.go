@@ -6,8 +6,8 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 )
 
-// The expected texts are pydantic 2.14.4's model_dump_json of a datetime field validated from
-// the input string (reference venv).
+// The expected texts are the reference server's JSON for a datetime field read from the input
+// string, captured from the reference venv.
 func TestParsePydanticDatetime(t *testing.T) {
 	for _, c := range []struct{ in, want string }{
 		{"2026-02-20T21:34:00+00:00", `"2026-02-20T21:34:00Z"`},

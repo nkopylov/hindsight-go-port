@@ -313,7 +313,7 @@ func metadataOf(rp *pyjson.OrderedMap) (*pyjson.OrderedMap, error) {
 	return m, nil
 }
 
-// truthy is Python truthiness of a decoded JSON value.
+// truthy reports whether a decoded JSON value is non-empty: null, false, 0, "", [] and {} are false.
 func truthy(v any) bool {
 	switch x := v.(type) {
 	case nil:

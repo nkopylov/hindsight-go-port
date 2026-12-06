@@ -135,8 +135,8 @@ func LoadRules(path string) ([]Rule, error) {
 	return out, nil
 }
 
-// MatchPath reports whether a request path (no query) matches a route template as Starlette's
-// route regex does: "{name}" is [^/]+, "{name:path}" is .* (the template's suffix still has to match).
+// MatchPath reports whether a request path (no query) matches a route template the way the
+// reference router does: "{name}" is [^/]+, "{name:path}" is .* (the template's suffix still has to match).
 func MatchPath(tmpl, path string) bool {
 	pathRegexMu.Lock()
 	re, ok := pathRegexes[tmpl]

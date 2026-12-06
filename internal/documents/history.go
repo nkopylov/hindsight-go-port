@@ -231,7 +231,7 @@ func intField(m *pyjson.OrderedMap, key, field string) (int64, error) {
 
 var datetimeRe = regexp.MustCompile(`^(\d{4})-(\d{2})-(\d{2})[T t](\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,6}))?(Z|z|[+-]\d{2}:\d{2})?$`)
 
-// parsePydanticDatetime reads the RFC 3339 forms pydantic writes and accepts: a zero offset is
+// parsePydanticDatetime reads the RFC 3339 forms stored document events use: a zero offset is
 // UTC; without an offset the value is naive.
 func parsePydanticDatetime(s string) (time.Time, bool, error) {
 	g := datetimeRe.FindStringSubmatch(s)

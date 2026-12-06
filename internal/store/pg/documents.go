@@ -74,7 +74,7 @@ type DocumentsPageQuery struct {
 	Start, End  *time.Time
 	Limit       int64
 	// Offset is the requested offset; Huge marks one beyond int64, which the page query refuses
-	// after the count, as asyncpg does.
+	// only after the count has run.
 	Offset int64
 	Huge   bool
 }
