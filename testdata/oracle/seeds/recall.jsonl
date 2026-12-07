@@ -1,3 +1,19 @@
+{"fn": "recall.reciprocal_rank_fusion", "args": {"lists": [[{"id": "a", "similarity": {"f64": "3fe0000000000000"}}, {"id": "b"}], [], [{"id": "b"}, {"id": "a", "similarity": {"f64": "3fe0000000000000"}}, {"id": "a"}]]}, "expect": "ok"}
+{"fn": "recall.reciprocal_rank_fusion", "args": {"lists": [[], [], [], [], [{"id": "x"}]], "k": 1}, "expect": "ok"}
+{"fn": "recall.reciprocal_rank_fusion", "args": {"lists": [[{"id": 1}]]}, "expect": "OracleArgError"}
+{"fn": "recall.interleave_fusion", "args": {"lists": [[{"id": "a", "similarity": {"f64": "3fe0000000000000"}}, {"id": "s2"}], [{"id": "b1"}, {"id": "a", "similarity": {"f64": "3fe0000000000000"}}]]}, "expect": "ok"}
+{"fn": "recall.interleave_fusion", "args": {"lists": []}, "expect": "ok"}
+{"fn": "recall.cap_per_source", "args": {"n": 5, "cap": 2}, "expect": "ok"}
+{"fn": "recall.cap_per_source", "args": {"n": 5, "cap": -1}, "expect": "ok"}
+{"fn": "recall.boosted_rrf_score", "args": {"id": "x", "rrf_score": 0.5, "source_ranks": [["graph_rank", 8]], "boosts": [["graph", "high"]]}, "expect": "ok"}
+{"fn": "recall.boosted_rrf_score", "args": {"id": "x", "rrf_score": 0.5, "source_ranks": [["graph_rank", 8]], "boosts": [["graph", "huge"]]}, "expect": "KeyError"}
+{"fn": "recall.additive_strategy_boost", "args": {"source_ranks": [["temporal_rank", 9]], "boosts": [["temporal", "low"]]}, "expect": "ok"}
+{"fn": "recall.additive_strategy_boost", "args": {"source_ranks": "x", "boosts": []}, "expect": "OracleArgError"}
+{"fn": "recall.trim_merged_candidates", "args": {"candidates": [{"id": "s1", "rrf_score": 0.01639344262295082, "source_ranks": [["semantic_rank", 1]]}, {"id": "g3", "rrf_score": 0.015873015873015872, "source_ranks": [["graph_rank", 3]]}, {"id": "s2", "rrf_score": 0.016129032258064516, "source_ranks": [["semantic_rank", 2]]}], "max_candidates": 2, "boosts": [["graph", "high"]]}, "expect": "ok"}
+{"fn": "recall.trim_merged_candidates", "args": {"candidates": [], "max_candidates": 0, "boosts": []}, "expect": "ok"}
+{"fn": "recall.parse_strategy_boosts", "args": {"raw": " GRAPH : HIGH , BM25:Low ,graph:,x:y"}, "expect": "ok"}
+{"fn": "recall.parse_strategy_boosts", "args": {"raw": null}, "expect": "ok"}
+{"fn": "recall.parse_strategy_boosts", "args": {"raw": 3}, "expect": "OracleArgError"}
 {"fn": "recall.planned", "args": {}, "expect": "ok"}
 {"fn": "recall.default_fact_types", "args": {}, "expect": "ok"}
 {"fn": "recall.default_fact_types", "args": {"hash_seed": 0}, "expect": "ok"}

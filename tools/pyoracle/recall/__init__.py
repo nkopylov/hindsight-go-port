@@ -14,14 +14,9 @@ import sys
 
 from oracle_fns import OracleArgError, _arg, fn
 
+from . import fusion
+
 PLANNED = {
-    "recall.reciprocal_rank_fusion": ("P3.1", "engine.search.fusion:reciprocal_rank_fusion"),
-    "recall.interleave_fusion": ("P3.1", "engine.search.fusion:interleave_fusion"),
-    "recall.cap_per_source": ("P3.1", "engine.search.fusion:cap_per_source"),
-    "recall.boosted_rrf_score": ("P3.1", "engine.search.recall_boost:boosted_rrf_score"),
-    "recall.additive_strategy_boost": ("P3.1", "engine.search.recall_boost:additive_strategy_boost"),
-    "recall.trim_merged_candidates": ("P3.1", "engine.search.recall_boost:trim_merged_candidates"),
-    "recall.parse_strategy_boosts": ("P3.1", "config:_parse_strategy_boosts"),
     "recall.compute_recency_decay": ("P3.2", "engine.search.reranking:compute_recency_decay"),
     "recall.spans_calendar_period": ("P3.2", "engine.search.reranking:_spans_calendar_period"),
     "recall.recency_for_unit": ("P3.2", "engine.search.reranking:_recency_for_unit"),
@@ -87,7 +82,7 @@ def _default_fact_types(a):
 
 
 def seeds():
-    return [
+    return fusion.seeds() + [
         ("recall.planned", {}, "ok"),
         ("recall.default_fact_types", {}, "ok"),
         ("recall.default_fact_types", {"hash_seed": 0}, "ok"),
