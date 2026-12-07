@@ -12,9 +12,12 @@ import (
 )
 
 type acceptedRow struct {
-	ID    string `json:"id"`
-	Class string `json:"class"`
-	Note  string `json:"note"`
+	ID        string `json:"id"`
+	Query     string `json:"query"`
+	Ref       string `json:"ref"`
+	Class     string `json:"class"`
+	Deviation string `json:"deviation"`
+	Note      string `json:"note"`
 }
 
 // selectedSpan is the span SelectWindow takes the window from, or "".
