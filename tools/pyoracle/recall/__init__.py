@@ -14,12 +14,11 @@ import sys
 
 from oracle_fns import OracleArgError, _arg, fn
 
-from . import arms, fusion, pgexec, rerank, scoring
+from . import arms, consolidation, fusion, pgexec, rerank, scoring
 
 PLANNED = {
     "recall.graph_merge": ("P3.11", "engine.memories.pg.link_expansion:LinkExpansionRetriever.retrieve"),
     "recall.sanitize_text": ("P3.17", "engine.llm_wrapper:sanitize_text"),
-    "recall.entity_map_from_results": ("P3.18", "engine.memory_engine:_entity_map_from_results"),
 }
 
 _FACT_TYPES = (
@@ -61,7 +60,7 @@ def _default_fact_types(a):
 
 
 def seeds():
-    return fusion.seeds() + scoring.seeds() + arms.seeds() + pgexec.seeds() + rerank.seeds() + [
+    return fusion.seeds() + scoring.seeds() + arms.seeds() + pgexec.seeds() + rerank.seeds() + consolidation.seeds() + [
         ("recall.planned", {}, "ok"),
         ("recall.default_fact_types", {}, "ok"),
         ("recall.default_fact_types", {"hash_seed": 0}, "ok"),
