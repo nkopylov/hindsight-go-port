@@ -1132,7 +1132,7 @@ internal/pyiso.Zoned.SubMicros	CPython 3.12 Modules/_datetimemodule.c datetime_s
 internal/store/pg.Store.RecallUnified	engine/memories/postgres.py:126	P3.10
 internal/store/pg.Store.searchSemanticBM25	engine/memories/pg/recall.py:29	P3.10
 internal/store/pg.Store.bm25Text	engine/search/bm25_term_selection.py:121	P3.10
-internal/store/pg.compareContent	harness/refpatch/06-rp3-semantic-arm-ties.patch (RP-3c tie key)	P3.10
+internal/recall.CompareTieKey	harness/refpatch/03-rp3-graph-arm-ties.patch (RP-3c tie key)	P3.11
 internal/store/pg.retrievalFromRecord	engine/search/types.py:110	P3.10
 internal/store/pg.coalesceDate	engine/memories/pg/recall.py:316	P3.10
 internal/store/pg.bestDate	engine/memories/pg/recall.py:321	P3.10
@@ -1220,3 +1220,13 @@ internal/retain/store.PersistOperationDocumentID	engine/retain/orchestrator.py:1
 internal/retain/store.PersistFactsCommittedCheckpoint	engine/retain/orchestrator.py:111	P2.22
 internal/retain/store.PriorChunkDates	engine/retain/orchestrator.py:2679	P2.22
 internal/retain/store.Store.LoadPriorChunkDates	engine/retain/orchestrator.py:2692	P2.22
+internal/recall.OrderSeedIDs	engine/memories/pg/link_expansion.py:203	P3.11
+internal/recall.ExpansionRow	engine/db/ops.py:325	P3.11
+internal/recall.Expansion	engine/db/ops.py:325	P3.11
+internal/recall.MergeGraph	engine/memories/pg/link_expansion.py:233	P3.11
+internal/store/pg.LinkExpansion	engine/memories/pg/link_expansion.py:114	P3.11
+internal/store/pg.LinkExpansion.Retrieve	engine/memories/pg/link_expansion.py:133	P3.11
+internal/store/pg.LinkExpansion.expand	engine/memories/pg/link_expansion.py:169	P3.11
+internal/store/pg.LinkExpansion.findSeeds	engine/memories/pg/link_expansion.py:51	P3.11
+internal/store/pg.LinkExpansion.fetchExpansion	engine/memories/pg/link_expansion.py:348	P3.11
+internal/store/pg.splitExpansion	engine/memories/pg/link_expansion.py:367	P3.11

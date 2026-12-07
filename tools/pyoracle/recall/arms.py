@@ -10,9 +10,12 @@ text recall binds), "limit", "tags", "tags_match", "tag_groups" (RecallRequest J
 "created_before" (ISO or null), "min_semantic", "min_keyword", "enable_text_search", "enable_graph",
 "window": null | [start ISO, end ISO] | {"analyze": reference ISO}}.
 The config is HindsightConfig.from_env() under exactly env. {"analyze": ref} takes the window from
-extract_temporal_constraint with the en/ru/de dateparser analyzer and reference date ref. The graph arm is a stub
-that records the seeds it is handed and returns nothing (its own oracle is P3.11). The answer is
-{"window": [ISO, ISO] | null, "temporal_threshold", "by_type": {ft: {"semantic", "bm25", "temporal"}},
+extract_temporal_constraint with the en/ru/de dateparser analyzer and reference date ref. "graph": "stub" (default)
+makes the graph arm a stub that records the seeds it is handed and returns nothing; "graph": "link_expansion" records
+the seeds and runs the reference LinkExpansionRetriever (P3.11) on a pool that logs its fetches as "graph_sql":
+[{"sql", "args"}] (args encoded as in gen_recall_sql, datetimes in UTC). "graph_timeout": true makes the
+retriever's expansion wait_for time out before the query is sent. The answer is
+{"window": [ISO, ISO] | null, "temporal_threshold", "by_type": {ft: {"semantic", "bm25", "temporal", "graph"}},
 "graph_calls": [{"fact_type", "seeds": [ids] | null}], "combined": {"semantic", "bm25", "graph", "temporal"}};
 "combined" is the engine's per-arm concatenation in request order and stable sort (memory_engine.py:10579-10613),
 transcribed because it is inline in _search_with_retries. Each result is a RetrievalResult with dates as ISO,
@@ -20,8 +23,10 @@ floats as {"f64"} and metadata as json.dumps(json.loads(text)).
 """
 
 import asyncio
+import contextlib
 import datetime as _dt
 import json
+import logging
 import os
 import types as _types
 
@@ -182,14 +187,91 @@ def _opt_num(a, key):
     return None if v is None else _float(v)
 
 
+def _encode(v):
+    if v is None or isinstance(v, (bool, int, str)):
+        return v
+    if isinstance(v, float):
+        return {"float": repr(v)}
+    if isinstance(v, _dt.datetime):
+        v = v.replace(tzinfo=_dt.timezone.utc) if v.tzinfo is None else v.astimezone(_dt.timezone.utc)
+        return {"datetime": v.isoformat()}
+    if isinstance(v, (list, tuple)):
+        return [_encode(x) for x in v]
+    return str(v)
+
+
+class _RecConn:
+    def __init__(self, inner, log):
+        self._inner = inner
+        self._log = log
+
+    async def fetch(self, sql, *args):
+        self._log.append({"sql": sql, "args": [_encode(a) for a in args]})
+        return await self._inner.fetch(sql, *args)
+
+    def __getattr__(self, name):
+        return getattr(self._inner, name)
+
+
+class _RecPool:
+    _wraps_backend = True
+
+    def __init__(self, inner, log):
+        self._inner = inner
+        self._log = log
+
+    @contextlib.asynccontextmanager
+    async def acquire(self):
+        async with self._inner.acquire() as conn:
+            yield _RecConn(conn, self._log)
+
+    def __getattr__(self, name):
+        return getattr(self._inner, name)
+
+
 class _GraphStub:
-    def __init__(self):
+    def __init__(self, inner=None):
         self.calls = []
+        self.sql = []
+        self._inner = inner
 
     async def retrieve(self, **kw):
         seeds = kw.get("preselected_semantic_seeds")
         self.calls.append({"fact_type": kw["fact_type"], "seeds": None if seeds is None else [s.id for s in seeds]})
-        return _types.SimpleNamespace(results=[])
+        if self._inner is None:
+            return _types.SimpleNamespace(results=[])
+        return await self._inner.retrieve(**{**kw, "pool": _RecPool(kw["pool"], self.sql)})
+
+
+class _TimeoutAsyncio:
+    """asyncio for link_expansion whose wait_for times out before the awaitable runs."""
+
+    TimeoutError = asyncio.TimeoutError
+
+    @staticmethod
+    async def wait_for(aw, timeout):
+        aw.close()
+        raise asyncio.TimeoutError
+
+    def __getattr__(self, name):
+        return getattr(asyncio, name)
+
+
+@contextlib.contextmanager
+def _graph_timeout(on):
+    if not on:
+        yield
+        return
+    le = _hs("engine.memories.pg.link_expansion")
+    log = logging.getLogger(le.__name__)
+    level = log.level
+    le.asyncio = _TimeoutAsyncio()
+    log.setLevel(logging.ERROR)
+    try:
+        yield
+    finally:
+        le.asyncio = asyncio
+        log.setLevel(level)
 
 
 async def _run_arms(a, groups, window, threshold):
@@ -198,7 +280,13 @@ async def _run_arms(a, groups, window, threshold):
     from hindsight_api.engine.search import retrieval
 
     backend = await _backend(_arg(a, "dsn", str, None))
-    stub = _GraphStub()
+    graph = _arg(a, "graph", str, "stub")
+    if graph not in ("stub", "link_expansion"):
+        raise OracleArgError("graph must be 'stub' or 'link_expansion'")
+    inner = None
+    if graph == "link_expansion":
+        inner = _hs("engine.memories.pg.link_expansion").LinkExpansionRetriever()
+    stub = _GraphStub(inner)
     retrieval.set_default_graph_retriever(stub)
     fact_types = list(_arg(a, "fact_types", list))
     try:
@@ -229,10 +317,14 @@ async def _run_arms(a, groups, window, threshold):
             "semantic": [_result(r) for r in arms.semantic],
             "bm25": [_result(r) for r in arms.bm25],
             "temporal": [_result(r) for r in arms.temporal],
+            "graph": [_result(r) for r in arms.graph],
         }
         for ft, arms in unified.items()
     }
-    return {"by_type": by_type, "graph_calls": stub.calls, "combined": _combine(fact_types, unified)}
+    out = {"by_type": by_type, "graph_calls": stub.calls, "combined": _combine(fact_types, unified)}
+    if inner is not None:
+        out["graph_sql"] = stub.sql
+    return out
 
 
 @fn("recall.arms")
@@ -254,7 +346,8 @@ def _arms(a):
     try:
         threshold = cfg.get_config().temporal_semantic_min_similarity
         window = _window(a)
-        out = _loop().run_until_complete(_run_arms(a, groups, window, threshold))
+        with _graph_timeout(_arg(a, "graph_timeout", bool, False)):
+            out = _loop().run_until_complete(_run_arms(a, groups, window, threshold))
     finally:
         for k in [k for k in os.environ if k.startswith("HINDSIGHT_API_")]:
             del os.environ[k]
@@ -313,4 +406,21 @@ def seeds():
             },
             "ok",
         ),
+        (
+            "recall.arms",
+            {
+                "dsn": None,
+                "bank_id": "b",
+                "fact_types": ["world", "observation"],
+                "query_text": "graph",
+                "query_embedding": "[0.1, 0.2]",
+                "limit": 100,
+                "enable_text_search": False,
+                "enable_graph": True,
+                "graph": "link_expansion",
+                "graph_timeout": True,
+            },
+            "ok",
+        ),
+        ("recall.arms", {"dsn": None, "graph": "other"}, "OracleArgError"),
     ]

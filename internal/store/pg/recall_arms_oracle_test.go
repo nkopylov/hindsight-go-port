@@ -261,6 +261,7 @@ func armsCases(t *testing.T, root string, max int) []armsCase {
 			"tags_match":         "any",
 			"enable_text_search": r.IntN(5) < 3,
 			"enable_graph":       r.IntN(5) < 4,
+			"graph":              "link_expansion",
 		}
 		if body.TagsMatch != nil {
 			args["tags_match"] = *body.TagsMatch
@@ -330,11 +331,12 @@ type graphCall struct {
 }
 
 type recordingGraph struct {
+	inner recall.GraphRetriever
 	mu    sync.Mutex
 	calls []graphCall
 }
 
-func (g *recordingGraph) Retrieve(_ context.Context, _ recall.Conns, q recall.GraphQuery) ([]*recall.RetrievalResult, error) {
+func (g *recordingGraph) Retrieve(ctx context.Context, conns recall.Conns, q recall.GraphQuery) ([]*recall.RetrievalResult, error) {
 	call := graphCall{FactType: q.FactType}
 	if q.SeedsPreselected {
 		call.Seeds = make([]string, len(q.Seeds))
@@ -345,7 +347,10 @@ func (g *recordingGraph) Retrieve(_ context.Context, _ recall.Conns, q recall.Gr
 	g.mu.Lock()
 	g.calls = append(g.calls, call)
 	g.mu.Unlock()
-	return nil, nil
+	if g.inner == nil {
+		return nil, nil
+	}
+	return g.inner.Retrieve(ctx, conns, q)
 }
 
 func f64Arg(p *float64) any {
@@ -409,6 +414,7 @@ type armsAnswer struct {
 	ByType   map[string]map[string]json.RawMessage `json:"by_type"`
 	Graph    []graphCall                           `json:"graph_calls"`
 	Combined map[string]json.RawMessage            `json:"combined"`
+	GraphSQL []json.RawMessage                     `json:"graph_sql"`
 }
 
 type armsRun struct {
@@ -417,6 +423,7 @@ type armsRun struct {
 	goTyp  map[string]*recall.Arms
 	goComb recall.CombinedArms
 	goGrph []graphCall
+	goSQL  []string
 	err    error
 }
 
@@ -447,7 +454,7 @@ func optTimeArg(t *testing.T, v any) *time.Time {
 	return &tm
 }
 
-func runGoArms(t *testing.T, s *Store, p *pool.Pool, run *armsRun) {
+func runGoArms(t *testing.T, s *Store, p *pool.Pool, run *armsRun, log *graphSQLLog) {
 	a := run.c.Args
 	var env []string
 	for k, v := range run.c.Env {
@@ -491,11 +498,21 @@ func runGoArms(t *testing.T, s *Store, p *pool.Pool, run *armsRun) {
 		q.MinKeyword = v
 	}
 	graph := &recordingGraph{}
+	if a["graph"] == "link_expansion" {
+		le := NewLinkExpansion(s, st)
+		if a["graph_timeout"] == true {
+			le.forceTimeout = func() bool { return true }
+		}
+		graph.inner = le
+	}
 	run.goTyp, run.err = s.RecallUnified(context.Background(), recall.NewBudgetedPool(p, recall.DefaultConnectionBudget), st, q, graph)
 	if run.err == nil {
 		run.goComb = recall.CombineArms(q.FactTypes, run.goTyp)
 	}
 	run.goGrph = graph.calls
+	if log != nil {
+		run.goSQL = log.take()
+	}
 }
 
 var (
@@ -509,6 +526,11 @@ func armsOracleRuns(t *testing.T) []*armsRun {
 			return
 		}
 		url := restoreSnapshot(t)
+		armsURL = url
+		permURL := ""
+		if os.Getenv("HS_SNAPSHOT_URL") == "" {
+			permURL = permutedCopy(t, url)
+		}
 		root := dbtest.RepoRoot()
 		max := 1400
 		if os.Getenv("HS_ORACLE_CASES") != "" {
@@ -520,36 +542,42 @@ func armsOracleRuns(t *testing.T) []*armsRun {
 			raw, _ := json.Marshal(cases)
 			t.Logf("case: %s", raw)
 		}
-		calls := make([]oracle.BatchCall, len(cases))
-		for i, c := range cases {
-			args := map[string]any{"dsn": url, "env": c.Env}
-			for k, v := range c.Args {
-				args[k] = v
-			}
-			calls[i] = oracle.BatchCall{Fn: "recall.arms", Args: args}
-		}
 		orc := oracletest.Pool(t, oracle.Options{Procs: 4, Timeout: 10 * time.Minute})
-		res, err := orc.CallMany(context.Background(), calls, 10)
-		if err != nil {
-			t.Fatalf("oracle: %v", err)
+		runPython := func(cases []armsCase) []armsAnswer {
+			calls := make([]oracle.BatchCall, len(cases))
+			for i, c := range cases {
+				args := map[string]any{"dsn": url, "env": c.Env}
+				for k, v := range c.Args {
+					args[k] = v
+				}
+				calls[i] = oracle.BatchCall{Fn: "recall.arms", Args: args}
+			}
+			res, err := orc.CallMany(context.Background(), calls, 10)
+			if err != nil {
+				t.Fatalf("oracle: %v", err)
+			}
+			out := make([]armsAnswer, len(cases))
+			for i, c := range cases {
+				if res[i].Err != nil {
+					t.Fatalf("%s: python: %v", c.ID, res[i].Err)
+				}
+				if err := json.Unmarshal(res[i].Raw, &out[i]); err != nil {
+					t.Fatalf("%s: %v", c.ID, err)
+				}
+			}
+			return out
 		}
-		p, err := pool.Open(context.Background(), pool.Options{URL: url, MinSize: 1, MaxSize: 8})
-		if err != nil {
-			t.Fatal(err)
-		}
+		answers := runPython(cases)
+		log := &graphSQLLog{}
+		p := openArmsPool(t, url, log)
 		defer p.Close()
 		s := New(fq.Names{Configured: "public"})
 		for i, c := range cases {
-			run := &armsRun{c: c}
-			if res[i].Err != nil {
-				t.Fatalf("%s: python: %v", c.ID, res[i].Err)
-			}
-			if err := json.Unmarshal(res[i].Raw, &run.py); err != nil {
-				t.Fatalf("%s: %v", c.ID, err)
-			}
-			runGoArms(t, s, p, run)
+			run := &armsRun{c: c, py: answers[i]}
+			runGoArms(t, s, p, run, log)
 			armsRuns = append(armsRuns, run)
 		}
+		graphExtraRuns(t, s, permURL, runPython, cases)
 	})
 	if os.Getenv("HS_ORACLE") != "1" {
 		t.Skip("HS_ORACLE=1 runs it against tools/pyoracle")
@@ -662,6 +690,8 @@ func armsOfType(a *recall.Arms, arm string) []*recall.RetrievalResult {
 		return a.Semantic
 	case "bm25":
 		return a.BM25
+	case "graph":
+		return a.Graph
 	}
 	return a.Temporal
 }
@@ -672,15 +702,17 @@ func combinedArm(c recall.CombinedArms, arm string) []*recall.RetrievalResult {
 		return c.Semantic
 	case "bm25":
 		return c.BM25
+	case "graph":
+		return c.Graph
 	}
 	return c.Temporal
 }
 
 func TestArmsOracle(t *testing.T) {
-	for _, arm := range []string{"semantic", "bm25", "temporal"} {
+	for _, arm := range []string{"semantic", "bm25", "temporal", "graph"} {
 		t.Run(arm, func(t *testing.T) {
 			runs := armsOracleRuns(t)
-			var cases, nonEmpty, rows, exact, approx, mismatches int
+			var cases, nonEmpty, rows, exact, approx, mismatches, stmts, seedStmts int
 			fail := func(id, format string, a ...any) {
 				mismatches++
 				if mismatches <= 20 {
@@ -701,6 +733,19 @@ func TestArmsOracle(t *testing.T) {
 				case "temporal":
 					if run.py.Window == nil {
 						continue
+					}
+				case "graph":
+					if !run.c.Args["enable_graph"].(bool) {
+						continue
+					}
+					stmts += len(run.goSQL)
+					for _, st := range run.goSQL {
+						if strings.Contains(st, "AND fact_type = $3") {
+							seedStmts++
+						}
+					}
+					if msg := sqlDiff(pyGraphSQL(t, run.py.GraphSQL), run.goSQL); msg != "" {
+						fail(id, "graph statements: %s", msg)
 					}
 				}
 				cases++
@@ -752,6 +797,9 @@ func TestArmsOracle(t *testing.T) {
 			}
 			t.Logf("%s: %d cases, %d with rows, %d rows, %d scores exact, %d within %g, %d mismatches",
 				arm, cases, nonEmpty, rows, exact, approx, armsScoreTol, mismatches)
+			if arm == "graph" {
+				t.Logf("graph: %d statements equal in text and arguments, %d of them the arm's own seed search", stmts, seedStmts)
+			}
 			if cases < armsMinCases && os.Getenv("HS_ORACLE_CASES") == "" {
 				t.Errorf("%d %s cases, want >= %d", cases, arm, armsMinCases)
 			}

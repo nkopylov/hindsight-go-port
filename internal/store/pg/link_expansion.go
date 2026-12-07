@@ -2,9 +2,20 @@ package pg
 
 import (
 	"context"
+	"errors"
+	"fmt"
+	"log/slog"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
+
+	"github.com/jackc/pgx/v5/pgconn"
+
+	"github.com/nkopylov/hindsight-go-port/internal/config"
+	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
+	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
+	"github.com/nkopylov/hindsight-go-port/internal/recall"
 )
 
 var memoryUnitColumnList = []string{
@@ -319,4 +330,151 @@ func (s *Store) observationExpansionSQL(ctx context.Context, q GraphExpansionQue
             SELECT * FROM causal_expanded
             `
 	return Statement{SQL: sql, Args: append([]any{q.SeedIDs, q.Budget}, q.window().windowParams()...)}
+}
+
+const sqlstateQueryCanceled = "57014"
+
+// LinkExpansion is the graph arm: seeds, one expansion query over entity, semantic and causal
+// links, and the additive merge.
+type LinkExpansion struct {
+	store *Store
+	st    *config.StaticConfig
+	// forceTimeout, when set and true, makes the expansion query time out without running.
+	forceTimeout func() bool
+}
+
+func NewLinkExpansion(s *Store, st *config.StaticConfig) *LinkExpansion {
+	return &LinkExpansion{store: s, st: st}
+}
+
+// Retrieve returns at most q.Budget expanded units of q.FactType with their activation.
+func (g *LinkExpansion) Retrieve(ctx context.Context, conns recall.Conns, q recall.GraphQuery) ([]*recall.RetrievalResult, error) {
+	exp, seeded, err := g.expand(ctx, conns, q)
+	if err != nil {
+		return nil, err
+	}
+	if !seeded {
+		return []*recall.RetrievalResult{}, nil
+	}
+	return recall.MergeGraph(exp, q.Budget, q.Filter)
+}
+
+func (g *LinkExpansion) expand(ctx context.Context, conns recall.Conns, q recall.GraphQuery) (recall.Expansion, bool, error) {
+	c, release, err := conns.Acquire(ctx)
+	if err != nil {
+		return recall.Expansion{}, false, err
+	}
+	defer release()
+	seeds := q.Seeds
+	if !q.SeedsPreselected {
+		if seeds, err = g.findSeeds(ctx, c, q); err != nil {
+			return recall.Expansion{}, false, err
+		}
+	}
+	if len(seeds) == 0 {
+		return recall.Expansion{}, false, nil
+	}
+	eq := GraphExpansionQuery{
+		SeedIDs:        recall.OrderSeedIDs(seeds),
+		FactType:       q.FactType,
+		Budget:         q.Budget,
+		PerEntityLimit: g.st.LinkExpansionPerEntityLimit,
+		CreatedAfter:   q.CreatedAfter,
+		CreatedBefore:  q.CreatedBefore,
+	}
+	recs, timedOut, err := g.fetchExpansion(ctx, c, g.store.GraphExpansionSQL(ctx, eq))
+	if err != nil {
+		return recall.Expansion{}, false, err
+	}
+	if timedOut {
+		timeout := pyfmt.FloatRepr(g.st.LinkExpansionTimeout)
+		if q.FactType == "observation" {
+			slog.Warn(fmt.Sprintf("[LinkExpansion] Observation expansion timed out after %ss, skipping graph results for fact_type=observation", timeout))
+			return recall.Expansion{}, true, nil
+		}
+		slog.Warn(fmt.Sprintf("[LinkExpansion] Entity expansion timed out after %ss for fact_type=%s, falling back to semantic+causal only", timeout, q.FactType))
+		if recs, err = fetchRecall(ctx, c, g.store.GraphExpansionFallbackSQL(ctx, eq)); err != nil {
+			return recall.Expansion{}, false, err
+		}
+	}
+	exp, err := splitExpansion(recs)
+	return exp, true, err
+}
+
+func (g *LinkExpansion) findSeeds(ctx context.Context, c *tx.Conn, q recall.GraphQuery) ([]*recall.RetrievalResult, error) {
+	stmt, err := g.store.GraphSeedsSQL(ctx, GraphSeedsQuery{
+		QueryEmbedding: q.QueryEmbedding,
+		BankID:         q.BankID,
+		FactType:       q.FactType,
+		Threshold:      g.st.GraphSeedMinSimilarity,
+		Limit:          GraphSeedLimit,
+		RecallFilter:   RecallFilter(q.Filter),
+	})
+	if err != nil {
+		return nil, err
+	}
+	recs, err := fetchRecall(ctx, c, stmt)
+	if err != nil {
+		return nil, err
+	}
+	seeds := make([]*recall.RetrievalResult, len(recs))
+	for i, r := range recs {
+		if seeds[i], err = retrievalFromRecord(r); err != nil {
+			return nil, err
+		}
+	}
+	return seeds, nil
+}
+
+// fetchExpansion runs the expansion query and has the server cancel it once the configured
+// timeout passes, which keeps the connection usable for the fallback; timedOut reports a query
+// that the deadline cancelled or a timeout of zero or less.
+func (g *LinkExpansion) fetchExpansion(ctx context.Context, c *tx.Conn, st Statement) (recs []Record, timedOut bool, err error) {
+	if g.forceTimeout != nil && g.forceTimeout() {
+		return nil, true, nil
+	}
+	timeout := time.Duration(g.st.LinkExpansionTimeout * float64(time.Second))
+	if timeout <= 0 {
+		return nil, true, nil
+	}
+	var fired atomic.Bool
+	done := make(chan struct{})
+	timer := time.AfterFunc(timeout, func() {
+		defer close(done)
+		fired.Store(true)
+		_ = c.Raw().PgConn().CancelRequest(context.WithoutCancel(ctx))
+	})
+	recs, err = fetchRecall(ctx, c, st)
+	if !timer.Stop() {
+		<-done
+	}
+	var pgErr *pgconn.PgError
+	if fired.Load() && errors.As(err, &pgErr) && pgErr.Code == sqlstateQueryCanceled {
+		return nil, true, nil
+	}
+	return recs, false, err
+}
+
+func splitExpansion(recs []Record) (recall.Expansion, error) {
+	var exp recall.Expansion
+	for _, r := range recs {
+		res, err := retrievalFromRecord(r)
+		if err != nil {
+			return recall.Expansion{}, err
+		}
+		score, ok := recallField(r, "score").(float64)
+		if !ok {
+			return recall.Expansion{}, fmt.Errorf("store/pg: link expansion score is %T", recallField(r, "score"))
+		}
+		row := recall.ExpansionRow{Result: res, Score: score}
+		switch recallField(r, "source") {
+		case "entity":
+			exp.Entity = append(exp.Entity, row)
+		case "semantic":
+			exp.Semantic = append(exp.Semantic, row)
+		case "causal":
+			exp.Causal = append(exp.Causal, row)
+		}
+	}
+	return exp, nil
 }

@@ -263,25 +263,6 @@ func retrievalFromRecord(r Record) (*recall.RetrievalResult, error) {
 	return out, nil
 }
 
-func isoOrEmpty(t *time.Time) string {
-	if t == nil {
-		return ""
-	}
-	return pyfmt.Isoformat(*t)
-}
-
-// compareContent is the RP-3c tie key: text, fact type, occurred_start, mentioned_at, sorted tags, id.
-func compareContent(a, b *recall.RetrievalResult) int {
-	return cmp.Or(
-		strings.Compare(a.Text, b.Text),
-		strings.Compare(a.FactType, b.FactType),
-		strings.Compare(isoOrEmpty(a.OccurredStart), isoOrEmpty(b.OccurredStart)),
-		strings.Compare(isoOrEmpty(a.MentionedAt), isoOrEmpty(b.MentionedAt)),
-		slices.Compare(slices.Sorted(slices.Values(a.Tags)), slices.Sorted(slices.Values(b.Tags))),
-		strings.Compare(a.ID, b.ID),
-	)
-}
-
 // pyHead is xs[:n] with Python's slice bounds.
 func pyHead[T any](xs []T, n int) []T {
 	if n < 0 {
@@ -375,7 +356,7 @@ func (s *Store) searchSemanticBM25(ctx context.Context, c *tx.Conn, st *config.S
 	}
 	for ft, group := range out {
 		cands := candidates[ft]
-		slices.SortFunc(cands, compareContent)
+		slices.SortFunc(cands, recall.CompareTieKey)
 		slices.SortStableFunc(cands, func(a, b *recall.RetrievalResult) int { return cmp.Compare(*b.Similarity, *a.Similarity) })
 		group.Semantic = append(group.Semantic, pyHead(cands, q.Limit)...)
 		if threshold == nil {
