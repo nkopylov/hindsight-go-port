@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"math"
 	"slices"
 	"strings"
@@ -27,6 +28,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/recall/budget"
 	"github.com/nkopylov/hindsight-go-port/internal/recall/fusion"
 	"github.com/nkopylov/hindsight-go-port/internal/recall/scoring"
+	"github.com/nkopylov/hindsight-go-port/internal/recall/trace"
 	"github.com/nkopylov/hindsight-go-port/internal/rerank"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
 	"github.com/nkopylov/hindsight-go-port/internal/temporal"
@@ -75,6 +77,7 @@ type Request struct {
 	TemporalWindow     *temporal.Window
 	// Reranking "" is cross_encoder.
 	Reranking string
+	Trace     bool
 }
 
 // Scores are a fact's per-stage scores; Reranker is nil when no cross-encoder scored it.
@@ -253,6 +256,7 @@ type settings struct {
 	enableTemporal        bool
 	enableGraph           bool
 	reranking             string
+	tracer                *trace.Tracer
 }
 
 // Recall runs one recall.
@@ -296,6 +300,7 @@ func (s *Service) Recall(ctx context.Context, req Request) (*Result, error) {
 		enableTemporal:        configBool(cfg, "enable_temporal_retrieval", true),
 		enableGraph:           configBool(cfg, "enable_graph_retrieval", true),
 		reranking:             ResolveReranking(cfg, req.Reranking),
+		tracer:                trace.New(req.Trace),
 	}
 	if req.PreferObservations == nil {
 		v := configBool(cfg, "recall_prefer_observations", false)
@@ -313,6 +318,7 @@ func (s *Service) Recall(ctx context.Context, req Request) (*Result, error) {
 		return nil, ctx.Err()
 	}
 	defer func() { <-s.sem }()
+	started := clock.MonoNow()
 	var res *Result
 	for attempt := 0; ; attempt++ {
 		if attempt > maxSearchRetries {
@@ -335,6 +341,9 @@ func (s *Service) Recall(ctx context.Context, req Request) (*Result, error) {
 			return nil, gone
 		}
 		return nil, err
+	}
+	if lines := st.tracer.LogLines(clock.Since(started)); len(lines) > 0 {
+		slog.InfoContext(ctx, "\n"+strings.Join(lines, "\n"))
 	}
 	if len(res.Facts) == 0 {
 		if gone := s.d.Banks.RaiseIfBankDeleted(ctx, req.BankID); gone != nil {
@@ -393,8 +402,13 @@ func (s *Service) search(ctx context.Context, st settings) (*Result, error) {
 }
 
 func (s *Service) searchStages(ctx context.Context, st settings) (*Result, error) {
-	req, cfg := st.req, s.d.Static
+	req, cfg, tr := st.req, s.d.Static, st.tracer
 	now := scoring.ScoringNow(req.QuestionDate, s.d.Clock)
+	mark := clock.MonoNow()
+	phase := func(name string, details map[string]any) {
+		tr.AddPhase(name, clock.Since(mark), details)
+		mark = clock.MonoNow()
+	}
 
 	var embedding []float64
 	var window *temporal.Window
@@ -411,6 +425,7 @@ func (s *Service) searchStages(ctx context.Context, st settings) (*Result, error
 	if err := g.Wait(); err != nil {
 		return nil, err
 	}
+	phase("generate_query_embedding", nil)
 
 	q := recall.UnifiedQuery{
 		BankID: req.BankID, FactTypes: st.factTypes, QueryEmbedding: pyfmt.ReprFloatList(embedding),
@@ -429,6 +444,7 @@ func (s *Service) searchStages(ctx context.Context, st settings) (*Result, error
 	if err != nil {
 		return nil, err
 	}
+	phase("parallel_retrieval", nil)
 	if c := cfg.RecallMaxCandidatesPerSource; c > 0 {
 		arms.Semantic = fusion.CapPerSource(arms.Semantic, c)
 		arms.BM25 = fusion.CapPerSource(arms.BM25, c)
@@ -448,6 +464,7 @@ func (s *Service) searchStages(ctx context.Context, st settings) (*Result, error
 		merged = fusion.ReciprocalRankFusion(lists, fusion.DefaultK)
 	}
 	boosts := strategyBoosts(cfg.RecallStrategyBoosts)
+	phase("rrf_merge", map[string]any{"candidates_merged": len(merged)})
 	merged = fusion.TrimMergedCandidates(merged, st.rerankerMaxCandidates, boosts).Kept
 
 	var scored []*recall.ScoredResult
@@ -475,6 +492,7 @@ func (s *Service) searchStages(ctx context.Context, st settings) (*Result, error
 		}
 	}
 
+	phase("reranking", nil)
 	switch {
 	case len(scored) == 0:
 	case st.reranking == Interleave:
@@ -494,6 +512,7 @@ func (s *Service) searchStages(ctx context.Context, st settings) (*Result, error
 		scored, _ = scoring.FilterMinScores(scored, req.MinScores.Reranker, req.MinScores.Final, served)
 	}
 
+	phase("combined_scoring", nil)
 	top := scored[:min(len(scored), st.thinkingBudget*2)]
 	ids := make([]string, len(top))
 	textByID := make(map[string]string, len(top))
@@ -519,5 +538,6 @@ func (s *Service) searchStages(ctx context.Context, st settings) (*Result, error
 		}
 		out.Facts = append(out.Facts, Fact{RetrievalResult: sr.Retrieval(), Scores: sc})
 	}
+	phase("token_filtering", nil)
 	return out, nil
 }

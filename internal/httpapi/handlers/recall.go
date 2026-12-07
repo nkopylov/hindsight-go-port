@@ -176,8 +176,8 @@ func (rc *recaller) recall(w http.ResponseWriter, r *http.Request, b *binding.Bo
 			Reranker: floatField(ms, "reranker"), Final: floatField(ms, "final")}
 	}
 	inc := modelField(m, "include")
-	trace, _ := get("trace").(bool)
-	if trace || get("tag_groups") != nil || get("temporal_window") != nil ||
+	req.Trace, _ = get("trace").(bool)
+	if get("tag_groups") != nil || get("temporal_window") != nil ||
 		(inc != nil && (modelField(inc, "entities") != nil || modelField(inc, "chunks") != nil || modelField(inc, "source_facts") != nil)) {
 		notImplemented(w)
 		return

@@ -1370,3 +1370,7 @@ internal/retain/pipeline.IsStale	engine/retain/orchestrator.py:2097	P2.26
 internal/retain/store.Store.RecoveredDocumentID	engine/retain/orchestrator.py:1942	P2.26
 internal/retain/store.Store.ReadDocumentBase	engine/memories/postgres.py:1183	P2.26
 internal/retain/store.Store.DocumentUpdatedAt	engine/memories/postgres.py:1188	P2.26
+internal/recall/trace.Tracer	engine/search/tracer.py:32	P3.20
+internal/recall/trace.Tracer.AddPhase	engine/search/tracer.py:212	P3.20
+internal/recall/trace.Tracer.LogLines	engine/memory_engine.py:11652	P3.20
+internal/recall/trace.Phase.Diagnostic	engine/memory_engine.py:11655	P3.20
