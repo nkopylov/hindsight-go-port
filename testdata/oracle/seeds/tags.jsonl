@@ -1,0 +1,89 @@
+{"fn": "tags.where_simple", "args": {"tags": null, "param_num": 3, "table_alias": "", "match": "any"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": null, "param_offset": 2, "table_alias": "", "match": "any"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": null, "param_num": 3, "table_alias": "mu.", "match": "any"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": null, "param_offset": 2, "table_alias": "mu.", "match": "any"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": [], "param_num": 3, "table_alias": "", "match": "any"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": [], "param_offset": 2, "table_alias": "", "match": "any"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": [], "param_num": 3, "table_alias": "mu.", "match": "any"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": [], "param_offset": 2, "table_alias": "mu.", "match": "any"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": ["a", "b"], "param_num": 3, "table_alias": "", "match": "any"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": ["a", "b"], "param_offset": 2, "table_alias": "", "match": "any"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": ["a", "b"], "param_num": 3, "table_alias": "mu.", "match": "any"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": ["a", "b"], "param_offset": 2, "table_alias": "mu.", "match": "any"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": ["a"], "match": "any", "value_expr": "s.tags"}, "expect": "ok"}
+{"fn": "tags.index_only", "args": {"tags": ["a"], "match": "any"}, "expect": "ok"}
+{"fn": "tags.filter_active", "args": {"tags": [], "match": "any", "groups": null}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": null, "param_num": 3, "table_alias": "", "match": "all"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": null, "param_offset": 2, "table_alias": "", "match": "all"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": null, "param_num": 3, "table_alias": "mu.", "match": "all"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": null, "param_offset": 2, "table_alias": "mu.", "match": "all"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": [], "param_num": 3, "table_alias": "", "match": "all"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": [], "param_offset": 2, "table_alias": "", "match": "all"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": [], "param_num": 3, "table_alias": "mu.", "match": "all"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": [], "param_offset": 2, "table_alias": "mu.", "match": "all"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": ["a", "b"], "param_num": 3, "table_alias": "", "match": "all"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": ["a", "b"], "param_offset": 2, "table_alias": "", "match": "all"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": ["a", "b"], "param_num": 3, "table_alias": "mu.", "match": "all"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": ["a", "b"], "param_offset": 2, "table_alias": "mu.", "match": "all"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": ["a"], "match": "all", "value_expr": "s.tags"}, "expect": "ok"}
+{"fn": "tags.index_only", "args": {"tags": ["a"], "match": "all"}, "expect": "ok"}
+{"fn": "tags.filter_active", "args": {"tags": [], "match": "all", "groups": null}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": null, "param_num": 3, "table_alias": "", "match": "any_strict"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": null, "param_offset": 2, "table_alias": "", "match": "any_strict"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": null, "param_num": 3, "table_alias": "mu.", "match": "any_strict"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": null, "param_offset": 2, "table_alias": "mu.", "match": "any_strict"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": [], "param_num": 3, "table_alias": "", "match": "any_strict"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": [], "param_offset": 2, "table_alias": "", "match": "any_strict"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": [], "param_num": 3, "table_alias": "mu.", "match": "any_strict"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": [], "param_offset": 2, "table_alias": "mu.", "match": "any_strict"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": ["a", "b"], "param_num": 3, "table_alias": "", "match": "any_strict"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": ["a", "b"], "param_offset": 2, "table_alias": "", "match": "any_strict"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": ["a", "b"], "param_num": 3, "table_alias": "mu.", "match": "any_strict"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": ["a", "b"], "param_offset": 2, "table_alias": "mu.", "match": "any_strict"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": ["a"], "match": "any_strict", "value_expr": "s.tags"}, "expect": "ok"}
+{"fn": "tags.index_only", "args": {"tags": ["a"], "match": "any_strict"}, "expect": "ok"}
+{"fn": "tags.filter_active", "args": {"tags": [], "match": "any_strict", "groups": null}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": null, "param_num": 3, "table_alias": "", "match": "all_strict"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": null, "param_offset": 2, "table_alias": "", "match": "all_strict"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": null, "param_num": 3, "table_alias": "mu.", "match": "all_strict"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": null, "param_offset": 2, "table_alias": "mu.", "match": "all_strict"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": [], "param_num": 3, "table_alias": "", "match": "all_strict"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": [], "param_offset": 2, "table_alias": "", "match": "all_strict"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": [], "param_num": 3, "table_alias": "mu.", "match": "all_strict"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": [], "param_offset": 2, "table_alias": "mu.", "match": "all_strict"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": ["a", "b"], "param_num": 3, "table_alias": "", "match": "all_strict"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": ["a", "b"], "param_offset": 2, "table_alias": "", "match": "all_strict"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": ["a", "b"], "param_num": 3, "table_alias": "mu.", "match": "all_strict"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": ["a", "b"], "param_offset": 2, "table_alias": "mu.", "match": "all_strict"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": ["a"], "match": "all_strict", "value_expr": "s.tags"}, "expect": "ok"}
+{"fn": "tags.index_only", "args": {"tags": ["a"], "match": "all_strict"}, "expect": "ok"}
+{"fn": "tags.filter_active", "args": {"tags": [], "match": "all_strict", "groups": null}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": null, "param_num": 3, "table_alias": "", "match": "exact"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": null, "param_offset": 2, "table_alias": "", "match": "exact"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": null, "param_num": 3, "table_alias": "mu.", "match": "exact"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": null, "param_offset": 2, "table_alias": "mu.", "match": "exact"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": [], "param_num": 3, "table_alias": "", "match": "exact"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": [], "param_offset": 2, "table_alias": "", "match": "exact"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": [], "param_num": 3, "table_alias": "mu.", "match": "exact"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": [], "param_offset": 2, "table_alias": "mu.", "match": "exact"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": ["a", "b"], "param_num": 3, "table_alias": "", "match": "exact"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": ["a", "b"], "param_offset": 2, "table_alias": "", "match": "exact"}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": ["a", "b"], "param_num": 3, "table_alias": "mu.", "match": "exact"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": ["a", "b"], "param_offset": 2, "table_alias": "mu.", "match": "exact"}, "expect": "ok"}
+{"fn": "tags.where", "args": {"tags": ["a"], "match": "exact", "value_expr": "s.tags"}, "expect": "ok"}
+{"fn": "tags.index_only", "args": {"tags": ["a"], "match": "exact"}, "expect": "ok"}
+{"fn": "tags.filter_active", "args": {"tags": [], "match": "exact", "groups": null}, "expect": "ok"}
+{"fn": "tags.where_simple", "args": {"tags": ["a"]}, "expect": "OracleArgError"}
+{"fn": "tags.where", "args": {"tags": ["a"], "match": "bogus"}, "expect": "ValueError"}
+{"fn": "tags.parse_groups", "args": {"groups": [{"tags": ["x"]}, {"and": [{"tags": ["a", "b"], "match": "all"}, {"not": {"tags": [], "match": "exact"}}]}, {"or": [{"tags": ["c"], "match": "any"}, {"filter": {"tags": ["d"], "match": "exact"}}]}]}, "expect": "ok"}
+{"fn": "tags.parse_groups", "args": {"groups": [{"tags": "x"}]}, "expect": "ValidationError"}
+{"fn": "tags.groups_where", "args": {"groups": [{"tags": ["x"]}, {"and": [{"tags": ["a", "b"], "match": "all"}, {"not": {"tags": [], "match": "exact"}}]}, {"or": [{"tags": ["c"], "match": "any"}, {"filter": {"tags": ["d"], "match": "exact"}}]}], "param_offset": 4, "table_alias": "mu."}, "expect": "ok"}
+{"fn": "tags.groups_where", "args": {"groups": [], "param_offset": 4}, "expect": "ok"}
+{"fn": "tags.filter_clause", "args": {"tags": ["t"], "match": "any_strict", "groups": [{"tags": ["x"]}, {"and": [{"tags": ["a", "b"], "match": "all"}, {"not": {"tags": [], "match": "exact"}}]}, {"or": [{"tags": ["c"], "match": "any"}, {"filter": {"tags": ["d"], "match": "exact"}}]}], "param_offset": 2}, "expect": "ok"}
+{"fn": "tags.trigram_set", "args": {"text": "Wren \ud83d\udc26 it's_x \u0130"}, "expect": "ok"}
+{"fn": "tags.trigram_similarity", "args": {"a": "typescropt", "b": "typescript"}, "expect": "ok"}
+{"fn": "tags.expand_token", "args": {"token": " TYPESCRIPT ", "vocabulary": ["typescript", "TypeScript", "mongo", "mongoose", "user:alice", "user:alicia", "name:ts", "\u00df"]}, "expect": "ok"}
+{"fn": "tags.expand_token", "args": {"token": "user:alise", "vocabulary": ["typescript", "TypeScript", "mongo", "mongoose", "user:alice", "user:alicia", "name:ts", "\u00df"]}, "expect": "ok"}
+{"fn": "tags.needs_resolution", "args": {"groups": [{"not": {"tags": ["a"], "resolve": "fuzzy"}}]}, "expect": "ok"}
+{"fn": "tags.resolve_groups", "args": {"groups": [{"tags": ["typescropt", "mongp"], "match": "any", "resolve": "fuzzy"}, {"tags": ["typescropt", "mongp"], "match": "all", "resolve": "fuzzy"}, {"tags": ["typescropt", "mongp"], "match": "all_strict", "resolve": "fuzzy"}, {"tags": ["typescropt", "mongp"], "match": "exact", "resolve": "fuzzy"}], "vocabulary": ["typescript", "TypeScript", "mongo", "mongoose", "user:alice", "user:alicia", "name:ts", "\u00df"]}, "expect": "ok"}
+{"fn": "tags.resolve_groups", "args": {"groups": [{"tags": ["typescript", "typescriptx"], "match": "exact", "resolve": "fuzzy"}], "vocabulary": ["typescript0", "typescript1", "typescript2", "typescript3", "typescript4", "typescript5"]}, "expect": "TagResolutionError"}

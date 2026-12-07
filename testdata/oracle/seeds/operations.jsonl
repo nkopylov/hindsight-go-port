@@ -1,0 +1,16 @@
+{"fn": "operations.parse_uuid", "args": {"value": "12345678-1234-5678-1234-567812345678"}, "expect": "ok"}
+{"fn": "operations.parse_uuid", "args": {"value": "{urn:uuid:12345678123456781234567812345678}"}, "expect": "ok"}
+{"fn": "operations.parse_uuid", "args": {"value": "0x345678123456781234567812345678"}, "expect": "ok"}
+{"fn": "operations.parse_uuid", "args": {"value": " 2345678_1234567812345678123456 "}, "expect": "ok"}
+{"fn": "operations.parse_uuid", "args": {"value": "+2345678123456781234567812345678"}, "expect": "ok"}
+{"fn": "operations.parse_uuid", "args": {"value": "\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663"}, "expect": "ok"}
+{"fn": "operations.parse_uuid", "args": {"value": ""}, "expect": "ValueError"}
+{"fn": "operations.parse_uuid", "args": {"value": "-2345678123456781234567812345678"}, "expect": "ValueError"}
+{"fn": "operations.parse_uuid", "args": {"value": "1234"}, "expect": "ValueError"}
+{"fn": "operations.parse_uuid", "args": {"value": "gggggggggggggggggggggggggggggggg"}, "expect": "ValueError"}
+{"fn": "operations.parse_uuid", "args": {"value": "__345678123456781234567812345678"}, "expect": "ValueError"}
+{"fn": "operations.summarise_child_errors", "args": {"siblings": [["failed", " a "], ["failed", "b"], ["completed", "a"]]}, "expect": "ok"}
+{"fn": "operations.summarise_child_errors", "args": {"siblings": [["failed", null]]}, "expect": "ok"}
+{"fn": "operations.maybe_update_parent", "args": {"child_id": "12345678-1234-5678-1234-567812345679", "child": {"result_metadata": "{\"parent_operation_id\": \"12345678-1234-5678-1234-567812345678\"}", "bank_id": "b"}, "parent_exists": true, "siblings": [{"status": "completed", "error_message": null, "result_metadata": "{\"unit_ids_count\": 2}"}]}, "expect": "ok"}
+{"fn": "operations.details", "args": {"operation_type": "refresh_mental_model", "result_metadata": {"outcome": "content_written"}}, "expect": "ok"}
+{"fn": "operations.metadata", "args": {"cls": "RetainOutcomeMetadata", "kwargs": {"unit_ids_count": 1}}, "expect": "ok"}

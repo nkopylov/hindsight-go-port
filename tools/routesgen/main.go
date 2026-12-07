@@ -1,0 +1,226 @@
+// Command routesgen writes internal/httpapi/routes.gen.go and docs/routes.tsv from the routes of
+// the reference app, in matching order.
+//
+//	go run ./tools/routesgen          # rewrite both files
+//	go run ./tools/routesgen --check  # fail unless both match byte for byte
+//
+// dump_routes.py is run with $HS_REF_PY (default .venv-ref/bin/python) and PYTHONHASHSEED=0;
+// phase and status per route come from the hand-kept tools/routesgen/scope.tsv.
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"go/format"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+)
+
+type pyRoute struct {
+	Kind           string            `json:"kind"`
+	Name           string            `json:"name"`
+	Path           string            `json:"path"`
+	PathFormat     string            `json:"path_format"`
+	Regex          string            `json:"regex"`
+	Methods        []string          `json:"methods"`
+	Allow          string            `json:"allow"`
+	Convertors     map[string]string `json:"convertors"`
+	InSchema       bool              `json:"include_in_schema"`
+	OperationID    string            `json:"operation_id"`
+	StatusCode     int               `json:"status_code"`
+	ResponseModel  string            `json:"response_model"`
+	BodyModel      string            `json:"body_model"`
+	Query          []string          `json:"query"`
+	PathParams     []string          `json:"path_params"`
+	Body           *[]string         `json:"body"`
+	ReportsUnknown bool              `json:"reports_unknown"`
+	Admission      string            `json:"admission"`
+	Precheck       string            `json:"precheck"`
+}
+
+type scope struct{ phase, status string }
+
+var statuses = map[string]bool{"implemented": true, "partial": true, "stub-501": true, "flag-off": true,
+	"deferred-404": true, "gone-410": true}
+
+func main() {
+	check := flag.Bool("check", false, "compare instead of writing")
+	goOut := flag.String("out", "internal/httpapi/routes.gen.go", "generated Go file")
+	tsvOut := flag.String("tsv", "docs/routes.tsv", "generated route table")
+	scopeFile := flag.String("scope", "tools/routesgen/scope.tsv", "phase and status per route")
+	flag.Parse()
+	if err := run(*check, *goOut, *tsvOut, *scopeFile); err != nil {
+		fmt.Fprintln(os.Stderr, "routesgen:", err)
+		os.Exit(1)
+	}
+}
+
+func run(check bool, goOut, tsvOut, scopeFile string) error {
+	if err := chdirRoot(); err != nil {
+		return err
+	}
+	routes, err := dump()
+	if err != nil {
+		return err
+	}
+	scopes, err := readScope(scopeFile)
+	if err != nil {
+		return err
+	}
+	used := map[string]bool{}
+	sc := make([]scope, len(routes))
+	for i, r := range routes {
+		k := r.Allow + "\t" + r.Path
+		s, ok := scopes[k]
+		if !ok {
+			return fmt.Errorf("%s: no row for %s %s", scopeFile, r.Allow, r.Path)
+		}
+		used[k] = true
+		sc[i] = s
+	}
+	for k := range scopes {
+		if !used[k] {
+			return fmt.Errorf("%s: row %q matches no route", scopeFile, k)
+		}
+	}
+	src, err := format.Source(renderGo(routes, sc))
+	if err != nil {
+		return fmt.Errorf("gofmt generated source: %w", err)
+	}
+	tsv := renderTSV(routes, sc)
+	for _, f := range []struct {
+		path string
+		data []byte
+	}{{goOut, src}, {tsvOut, tsv}} {
+		if check {
+			want, err := os.ReadFile(f.path)
+			if err != nil {
+				return err
+			}
+			if !bytes.Equal(want, f.data) {
+				return fmt.Errorf("%s is stale; regenerate with go run ./tools/routesgen", f.path)
+			}
+		} else if err := os.WriteFile(f.path, f.data, 0o644); err != nil {
+			return err
+		}
+	}
+	fmt.Printf("routesgen: %d routes ok\n", len(routes))
+	return nil
+}
+
+func dump() ([]pyRoute, error) {
+	py := os.Getenv("HS_REF_PY")
+	if py == "" {
+		py = ".venv-ref/bin/python"
+	}
+	// -P -s instead of -I: -I implies -E, which would drop PYTHONHASHSEED and shuffle the Allow order.
+	cmd := exec.Command(py, "-P", "-s", "tools/routesgen/dump_routes.py")
+	cmd.Env = []string{"PATH=/usr/bin:/bin", "PYTHONHASHSEED=0", "TZ=UTC"}
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	out, err := cmd.Output()
+	if err != nil {
+		return nil, fmt.Errorf("dump_routes.py: %w\n%s", err, stderr.String())
+	}
+	var routes []pyRoute
+	if err := json.Unmarshal(out, &routes); err != nil {
+		return nil, err
+	}
+	return routes, nil
+}
+
+func readScope(path string) (map[string]scope, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]scope{}
+	for i, line := range strings.Split(strings.TrimRight(string(data), "\n"), "\n") {
+		if i == 0 {
+			continue
+		}
+		f := strings.Split(line, "\t")
+		if len(f) != 4 {
+			return nil, fmt.Errorf("%s:%d: want 4 columns", path, i+1)
+		}
+		if !statuses[f[3]] {
+			return nil, fmt.Errorf("%s:%d: unknown status %q", path, i+1, f[3])
+		}
+		k := f[0] + "\t" + f[1]
+		if _, dup := out[k]; dup {
+			return nil, fmt.Errorf("%s:%d: duplicate row", path, i+1)
+		}
+		out[k] = scope{phase: f[2], status: f[3]}
+	}
+	return out, nil
+}
+
+func renderGo(routes []pyRoute, sc []scope) []byte {
+	var b bytes.Buffer
+	b.WriteString("// Code generated by tools/routesgen; DO NOT EDIT.\n\npackage httpapi\n\n")
+	b.WriteString("// Routes is the reference app's route list in matching order.\nvar Routes = []Route{\n")
+	for i, r := range routes {
+		fmt.Fprintf(&b, "{Index: %d, Kind: %q, Name: %q, OperationID: %q, Methods: %s, Allow: %q,\n", i, r.Kind, r.Name,
+			r.OperationID, strs(r.Methods), r.Allow)
+		fmt.Fprintf(&b, "Path: %q, Template: %q, Regex: %q, InSchema: %t, StatusCode: %d,\n", r.Path, r.PathFormat,
+			r.Regex, r.InSchema, r.StatusCode)
+		fmt.Fprintf(&b, "ResponseModel: %q, BodyModel: %q, Query: %s, PathParams: %s,\n", r.ResponseModel, r.BodyModel,
+			strs(r.Query), strs(r.PathParams))
+		body, hasBody := "nil", r.Body != nil
+		if hasBody {
+			body = strs(*r.Body)
+		}
+		fmt.Fprintf(&b, "Body: %s, HasBodyModel: %t, ReportsUnknown: %t, Admission: %q, Precheck: %q,\n", body, hasBody,
+			r.ReportsUnknown, r.Admission, r.Precheck)
+		fmt.Fprintf(&b, "Phase: %q, Status: %q},\n", sc[i].phase, sc[i].status)
+	}
+	b.WriteString("}\n")
+	return b.Bytes()
+}
+
+func strs(v []string) string {
+	if len(v) == 0 {
+		return "nil"
+	}
+	q := make([]string, len(v))
+	for i, s := range v {
+		q[i] = fmt.Sprintf("%q", s)
+	}
+	return "[]string{" + strings.Join(q, ", ") + "}"
+}
+
+func renderTSV(routes []pyRoute, sc []scope) []byte {
+	var b bytes.Buffer
+	b.WriteString("index\tmethod\tpath\thandler\toperation_id\tin_schema\tstatus_code\tresponse_model\tphase\tstatus\n")
+	for i, r := range routes {
+		code := r.StatusCode
+		if code == 0 && r.Kind != "Route" {
+			code = 200
+		}
+		fmt.Fprintf(&b, "%d\t%s\t%s\t%s\t%s\t%t\t%d\t%s\t%s\t%s\n", i, r.Allow, r.Path, r.Name, r.OperationID, r.InSchema,
+			code, r.ResponseModel, sc[i].phase, sc[i].status)
+	}
+	return b.Bytes()
+}
+
+func chdirRoot() error {
+	dir, err := os.Getwd()
+	if err != nil {
+		return err
+	}
+	for {
+		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
+			return os.Chdir(dir)
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return errors.New("go.mod not found above the working directory")
+		}
+		dir = parent
+	}
+}

@@ -180,11 +180,11 @@ func Diff(a, b *Result, cfg *Config) (*Report, error) {
 		td := &tableDiff{r: r, name: name, tol: tol, cross: cfg.CrossPlatform, va: a.Vectors, vb: b.Vectors}
 		rowsA, err := decodeRows(la, ra)
 		if err != nil {
-			return nil, fmt.Errorf("A %s: %w", name, err)
+			return nil, fmt.Errorf("dump A %s: %w", name, err)
 		}
 		rowsB, err := decodeRows(lb, rb)
 		if err != nil {
-			return nil, fmt.Errorf("B %s: %w", name, err)
+			return nil, fmt.Errorf("dump B %s: %w", name, err)
 		}
 		// a dump written before an exclude_rows entry existed still carries those rows
 		rowsA, rowsB = excludeRows(rowsA, excl), excludeRows(rowsB, excl)

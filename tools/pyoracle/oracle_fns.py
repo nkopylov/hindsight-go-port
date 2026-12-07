@@ -449,25 +449,46 @@ def _casefold(a):
 # ---- tokenizer (hindsight token_encoding via toktok) --------------------------------------
 
 
+def _tok_text(a, key):
+    """``key`` as str, or ``key + "_hex"`` as surrogatepass UTF-8 (lone surrogates, DV-12)."""
+    hexed = _arg(a, key + "_hex", None, None)
+    if hexed is None:
+        return _arg(a, key), False
+    if isinstance(hexed, list):
+        return [bytes.fromhex(h).decode("utf-8", "surrogatepass") for h in hexed], True
+    return bytes.fromhex(hexed).decode("utf-8", "surrogatepass"), True
+
+
+def _tok_out(text, hexed):
+    return text.encode("utf-8", "surrogatepass").hex() if hexed else text
+
+
 @fn("tokenizer.count")
 def _tok_count(a):
-    return _hs("engine.token_encoding").count_tokens(_arg(a, "text", str), _arg(a, "encoding", str, "o200k_base"))
+    text, _ = _tok_text(a, "text")
+    if not isinstance(text, str):
+        raise OracleArgError("text must be a string")
+    return _hs("engine.token_encoding").count_tokens(text, _arg(a, "encoding", str, "o200k_base"))
 
 
 @fn("tokenizer.truncate")
 def _tok_truncate(a):
     te = _hs("engine.token_encoding")
-    r = te.truncate_to_tokens(_arg(a, "text", str), _arg(a, "max_tokens", int), _arg(a, "encoding", str, "o200k_base"))
-    return {"text": r.text, "original_tokens": r.original_tokens}
+    text, hexed = _tok_text(a, "text")
+    if not isinstance(text, str):
+        raise OracleArgError("text must be a string")
+    r = te.truncate_to_tokens(text, _arg(a, "max_tokens", int), _arg(a, "encoding", str, "o200k_base"))
+    return {"text": _tok_out(r.text, hexed), "original_tokens": r.original_tokens}
 
 
 @fn("tokenizer.truncate_many")
 def _tok_truncate_many(a):
     te = _hs("engine.token_encoding")
-    rs = te.truncate_many_to_tokens(
-        _arg(a, "texts", list), _arg(a, "max_tokens", int), _arg(a, "encoding", str, "o200k_base")
-    )
-    return [{"text": r.text, "original_tokens": r.original_tokens} for r in rs]
+    texts, hexed = _tok_text(a, "texts")
+    if not isinstance(texts, list):
+        raise OracleArgError("texts must be a list")
+    rs = te.truncate_many_to_tokens(texts, _arg(a, "max_tokens", int), _arg(a, "encoding", str, "o200k_base"))
+    return [{"text": _tok_out(r.text, hexed), "original_tokens": r.original_tokens} for r in rs]
 
 
 # ---- render (prompt builders by name, 09 §5.2) --------------------------------------------
@@ -597,3 +618,7 @@ def _sleep(a):
 def _exit(a):
     sys.stdout.flush()
     os._exit(_arg(a, "code", int, 3))
+
+
+# Namespaces owned by later tasks live in ns_<name>.py, each with its functions and seeds().
+NAMESPACE_MODULES = [importlib.import_module("ns_" + n) for n in ("pyiso", "tags", "config", "routing", "pyjson", "pyre", "binding", "apiresp", "operations", "graphview")]

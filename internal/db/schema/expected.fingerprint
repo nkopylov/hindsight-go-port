@@ -1,0 +1,643 @@
+# required
+column	alembic_version	version_num	character varying(32)	not null	default=	generated= identity=
+column	async_operations	operation_id	uuid	not null	default=gen_random_uuid()	generated= identity=
+column	async_operations	bank_id	text	not null	default=	generated= identity=
+column	async_operations	operation_type	text	not null	default=	generated= identity=
+column	async_operations	status	text	not null	default='pending'::text	generated= identity=
+column	async_operations	created_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	async_operations	updated_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	async_operations	completed_at	timestamp with time zone	null	default=	generated= identity=
+column	async_operations	error_message	text	null	default=	generated= identity=
+column	async_operations	result_metadata	jsonb	not null	default='{}'::jsonb	generated= identity=
+column	async_operations	worker_id	text	null	default=	generated= identity=
+column	async_operations	claimed_at	timestamp with time zone	null	default=	generated= identity=
+column	async_operations	retry_count	integer	not null	default=0	generated= identity=
+column	async_operations	task_payload	jsonb	null	default=	generated= identity=
+column	async_operations	next_retry_at	timestamp with time zone	null	default=	generated= identity=
+column	async_operations	serialization_key	text	null	default=	generated= identity=
+column	attachments	bank_id	text	not null	default=	generated= identity=
+column	attachments	attachment_hash	character varying(64)	not null	default=	generated= identity=
+column	attachments	short_id	character varying(12)	not null	default=	generated= identity=
+column	attachments	media_type	text	not null	default=	generated= identity=
+column	attachments	byte_size	bigint	not null	default=	generated= identity=
+column	attachments	storage_key	text	not null	default=	generated= identity=
+column	attachments	kind	text	not null	default='image'::text	generated= identity=
+column	attachments	created_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	attachments	document_id	text	not null	default=	generated= identity=
+column	attachments	filename	text	null	default=	generated= identity=
+column	audit_log	id	uuid	not null	default=gen_random_uuid()	generated= identity=
+column	audit_log	action	text	not null	default=	generated= identity=
+column	audit_log	transport	text	not null	default=	generated= identity=
+column	audit_log	bank_id	text	null	default=	generated= identity=
+column	audit_log	started_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	audit_log	ended_at	timestamp with time zone	null	default=	generated= identity=
+column	audit_log	request	jsonb	null	default=	generated= identity=
+column	audit_log	response	jsonb	null	default=	generated= identity=
+column	audit_log	metadata	jsonb	null	default='{}'::jsonb	generated= identity=
+column	bank_aliases	alias	text	not null	default=	generated= identity=
+column	bank_aliases	bank_id	text	not null	default=	generated= identity=
+column	bank_aliases	created_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	bank_aliases	is_primary	boolean	not null	default=false	generated= identity=
+column	bank_stats_cache	bank_id	text	not null	default=	generated= identity=
+column	bank_stats_cache	payload	jsonb	not null	default=	generated= identity=
+column	bank_stats_cache	computed_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	banks	bank_id	text	not null	default=	generated= identity=
+column	banks	name	text	null	default=	generated= identity=
+column	banks	disposition	jsonb	not null	default='{"empathy": 3, "literalism": 3, "skepticism": 3}'::jsonb	generated= identity=
+column	banks	created_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	banks	updated_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	banks	mission	text	null	default=	generated= identity=
+column	banks	last_consolidated_at	timestamp with time zone	null	default=	generated= identity=
+column	banks	mission_changed_at	timestamp with time zone	null	default=	generated= identity=
+column	banks	config	jsonb	not null	default='{}'::jsonb	generated= identity=
+column	banks	internal_id	uuid	not null	default=gen_random_uuid()	generated= identity=
+column	banks	kind	text	not null	default='memory'::text	generated= identity=
+column	chunks	chunk_id	text	not null	default=	generated= identity=
+column	chunks	document_id	text	not null	default=	generated= identity=
+column	chunks	bank_id	text	not null	default=	generated= identity=
+column	chunks	chunk_index	integer	not null	default=	generated= identity=
+column	chunks	chunk_text	text	not null	default=	generated= identity=
+column	chunks	created_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	chunks	content_hash	text	null	default=	generated= identity=
+column	directives	id	uuid	not null	default=gen_random_uuid()	generated= identity=
+column	directives	bank_id	text	not null	default=	generated= identity=
+column	directives	name	character varying(256)	not null	default=	generated= identity=
+column	directives	content	text	not null	default=	generated= identity=
+column	directives	priority	integer	not null	default=0	generated= identity=
+column	directives	is_active	boolean	not null	default=true	generated= identity=
+column	directives	tags	character varying[]	null	default=ARRAY[]::character varying[]	generated= identity=
+column	directives	created_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	directives	updated_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	documents	id	text	not null	default=	generated= identity=
+column	documents	bank_id	text	not null	default=	generated= identity=
+column	documents	original_text	text	null	default=	generated= identity=
+column	documents	content_hash	text	null	default=	generated= identity=
+column	documents	created_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	documents	updated_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	documents	retain_params	jsonb	null	default=	generated= identity=
+column	documents	tags	character varying[]	not null	default='{}'::character varying[]	generated= identity=
+column	documents	file_storage_key	text	null	default=	generated= identity=
+column	documents	file_original_name	text	null	default=	generated= identity=
+column	documents	file_content_type	text	null	default=	generated= identity=
+column	entities	id	uuid	not null	default=gen_random_uuid()	generated= identity=
+column	entities	canonical_name	text	not null	default=	generated= identity=
+column	entities	bank_id	text	not null	default=	generated= identity=
+column	entities	metadata	jsonb	not null	default='{}'::jsonb	generated= identity=
+column	entities	first_seen	timestamp with time zone	not null	default=now()	generated= identity=
+column	entities	last_seen	timestamp with time zone	not null	default=now()	generated= identity=
+column	entities	mention_count	integer	not null	default=1	generated= identity=
+column	entities	entity_kind	text	not null	default='regular'::text	generated= identity=
+column	entity_cooccurrences	entity_id_1	uuid	not null	default=	generated= identity=
+column	entity_cooccurrences	entity_id_2	uuid	not null	default=	generated= identity=
+column	entity_cooccurrences	cooccurrence_count	integer	not null	default=1	generated= identity=
+column	entity_cooccurrences	last_cooccurred	timestamp with time zone	not null	default=now()	generated= identity=
+column	entity_maintenance_queue	bank_id	text	not null	default=	generated= identity=
+column	entity_maintenance_queue	entity_id	uuid	not null	default=	generated= identity=
+column	entity_maintenance_queue	enqueued_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	file_storage	storage_key	text	not null	default=	generated= identity=
+column	file_storage	data	bytea	not null	default=	generated= identity=
+column	graph_maintenance_queue	bank_id	text	not null	default=	generated= identity=
+column	graph_maintenance_queue	unit_id	uuid	not null	default=	generated= identity=
+column	graph_maintenance_queue	enqueued_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	graph_maintenance_queue	claimed_at	timestamp with time zone	null	default=	generated= identity=
+column	invalidated_memory_units	id	uuid	not null	default=gen_random_uuid()	generated= identity=
+column	invalidated_memory_units	bank_id	text	not null	default=	generated= identity=
+column	invalidated_memory_units	document_id	text	null	default=	generated= identity=
+column	invalidated_memory_units	text	text	not null	default=	generated= identity=
+column	invalidated_memory_units	context	text	null	default=	generated= identity=
+column	invalidated_memory_units	event_date	timestamp with time zone	null	default=	generated= identity=
+column	invalidated_memory_units	occurred_start	timestamp with time zone	null	default=	generated= identity=
+column	invalidated_memory_units	occurred_end	timestamp with time zone	null	default=	generated= identity=
+column	invalidated_memory_units	mentioned_at	timestamp with time zone	null	default=	generated= identity=
+column	invalidated_memory_units	fact_type	text	not null	default='world'::text	generated= identity=
+column	invalidated_memory_units	metadata	jsonb	not null	default='{}'::jsonb	generated= identity=
+column	invalidated_memory_units	created_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	invalidated_memory_units	updated_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	invalidated_memory_units	chunk_id	text	null	default=	generated= identity=
+column	invalidated_memory_units	tags	character varying[]	not null	default='{}'::character varying[]	generated= identity=
+column	invalidated_memory_units	proof_count	integer	null	default=1	generated= identity=
+column	invalidated_memory_units	source_memory_ids	uuid[]	null	default=ARRAY[]::uuid[]	generated= identity=
+column	invalidated_memory_units	consolidated_at	timestamp with time zone	null	default=	generated= identity=
+column	invalidated_memory_units	observation_scopes	jsonb	null	default=	generated= identity=
+column	invalidated_memory_units	text_signals	text	null	default=	generated= identity=
+column	invalidated_memory_units	consolidation_failed_at	timestamp with time zone	null	default=	generated= identity=
+column	invalidated_memory_units	edited_at	timestamp with time zone	null	default=	generated= identity=
+column	invalidated_memory_units	invalidation_reason	text	null	default=	generated= identity=
+column	invalidated_memory_units	invalidated_at	timestamp with time zone	null	default=now()	generated= identity=
+column	invalidated_memory_units	entity_ids	uuid[]	null	default=	generated= identity=
+column	invalidated_memory_units	causal_links	jsonb	not null	default='[]'::jsonb	generated= identity=
+column	invalidated_memory_units	attachment_ids	text[]	not null	default='{}'::text[]	generated= identity=
+column	kb_documents	bank_id	text	not null	default=	generated= identity=
+column	kb_documents	document_id	text	not null	default=	generated= identity=
+column	kb_documents	filename	text	null	default=	generated= identity=
+column	kb_documents	content_type	text	not null	default=	generated= identity=
+column	kb_documents	media_type	text	not null	default=	generated= identity=
+column	kb_documents	size_bytes	bigint	not null	default=0	generated= identity=
+column	kb_documents	storage_key	text	null	default=	generated= identity=
+column	kb_documents	content_hash	text	not null	default=	generated= identity=
+column	kb_documents	status	text	not null	default='pending'::text	generated= identity=
+column	kb_documents	error	text	null	default=	generated= identity=
+column	kb_documents	passage_count	integer	not null	default=0	generated= identity=
+column	kb_documents	tags	text[]	not null	default='{}'::text[]	generated= identity=
+column	kb_documents	source_document_id	text	null	default=	generated= identity=
+column	kb_documents	created_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	kb_documents	updated_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	kb_documents	content_tokens	bigint	not null	default=0	generated= identity=
+column	kb_passage_vectors	bank_id	text	not null	default=	generated= identity=
+column	kb_passage_vectors	document_id	text	not null	default=	generated= identity=
+column	kb_passage_vectors	idx	integer	not null	default=	generated= identity=
+column	kb_passage_vectors	role	text	not null	default=	generated= identity=
+column	kb_passage_vectors	n	integer	not null	default=	generated= identity=
+column	kb_passage_vectors	embedding	vector	not null	default=	generated= identity=
+column	kb_passages	bank_id	text	not null	default=	generated= identity=
+column	kb_passages	document_id	text	not null	default=	generated= identity=
+column	kb_passages	idx	integer	not null	default=	generated= identity=
+column	kb_passages	modality	text	not null	default=	generated= identity=
+column	kb_passages	text	text	null	default=	generated= identity=
+column	kb_passages	page	integer	null	default=	generated= identity=
+column	kb_passages	start_ms	integer	null	default=	generated= identity=
+column	kb_passages	end_ms	integer	null	default=	generated= identity=
+column	kb_passages	media_key	text	null	default=	generated= identity=
+column	kb_passages	embedding	vector	not null	default=	generated= identity=
+column	kb_passages	search_vector	tsvector	null	default=	generated= identity=
+column	kb_staged_passage_vectors	bank_id	text	not null	default=	generated= identity=
+column	kb_staged_passage_vectors	document_id	text	not null	default=	generated= identity=
+column	kb_staged_passage_vectors	idx	integer	not null	default=	generated= identity=
+column	kb_staged_passage_vectors	role	text	not null	default=	generated= identity=
+column	kb_staged_passage_vectors	n	integer	not null	default=	generated= identity=
+column	kb_staged_passage_vectors	embedding	vector	not null	default=	generated= identity=
+column	kb_staged_passages	bank_id	text	not null	default=	generated= identity=
+column	kb_staged_passages	document_id	text	not null	default=	generated= identity=
+column	kb_staged_passages	idx	integer	not null	default=	generated= identity=
+column	kb_staged_passages	modality	text	not null	default=	generated= identity=
+column	kb_staged_passages	text	text	null	default=	generated= identity=
+column	kb_staged_passages	page	integer	null	default=	generated= identity=
+column	kb_staged_passages	start_ms	integer	null	default=	generated= identity=
+column	kb_staged_passages	end_ms	integer	null	default=	generated= identity=
+column	kb_staged_passages	media_key	text	null	default=	generated= identity=
+column	kb_staged_passages	embedding	vector	not null	default=	generated= identity=
+column	knowledge_pages	id	character varying(64)	not null	default=	generated= identity=
+column	knowledge_pages	bank_id	text	not null	default=	generated= identity=
+column	knowledge_pages	parent_id	character varying(64)	null	default=	generated= identity=
+column	knowledge_pages	kind	character varying(16)	not null	default=	generated= identity=
+column	knowledge_pages	name	text	not null	default=	generated= identity=
+column	knowledge_pages	mental_model_id	text	null	default=	generated= identity=
+column	knowledge_pages	sort_order	integer	not null	default=0	generated= identity=
+column	knowledge_pages	managed	boolean	not null	default=false	generated= identity=
+column	knowledge_pages	created_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	knowledge_pages	updated_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	llm_requests	id	uuid	not null	default=gen_random_uuid()	generated= identity=
+column	llm_requests	bank_id	text	null	default=	generated= identity=
+column	llm_requests	operation	text	null	default=	generated= identity=
+column	llm_requests	scope	text	null	default=	generated= identity=
+column	llm_requests	trace_id	text	null	default=	generated= identity=
+column	llm_requests	span_id	text	null	default=	generated= identity=
+column	llm_requests	parent_span_id	text	null	default=	generated= identity=
+column	llm_requests	provider	text	null	default=	generated= identity=
+column	llm_requests	model	text	null	default=	generated= identity=
+column	llm_requests	status	text	not null	default=	generated= identity=
+column	llm_requests	started_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	llm_requests	ended_at	timestamp with time zone	null	default=	generated= identity=
+column	llm_requests	duration_ms	integer	null	default=	generated= identity=
+column	llm_requests	input_tokens	integer	null	default=	generated= identity=
+column	llm_requests	output_tokens	integer	null	default=	generated= identity=
+column	llm_requests	cached_tokens	integer	null	default=	generated= identity=
+column	llm_requests	total_tokens	integer	null	default=	generated= identity=
+column	llm_requests	input	jsonb	null	default=	generated= identity=
+column	llm_requests	output	jsonb	null	default=	generated= identity=
+column	llm_requests	error	text	null	default=	generated= identity=
+column	llm_requests	llm_info	jsonb	null	default='{}'::jsonb	generated= identity=
+column	llm_requests	metadata	jsonb	null	default='{}'::jsonb	generated= identity=
+column	llm_requests	thoughts_tokens	integer	null	default=	generated= identity=
+column	memory_links	from_unit_id	uuid	not null	default=	generated= identity=
+column	memory_links	to_unit_id	uuid	not null	default=	generated= identity=
+column	memory_links	link_type	text	not null	default=	generated= identity=
+column	memory_links	entity_id	uuid	null	default=	generated= identity=
+column	memory_links	weight	double precision	not null	default='1'::double precision	generated= identity=
+column	memory_links	created_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	memory_links	bank_id	text	not null	default=	generated= identity=
+column	memory_units	id	uuid	not null	default=gen_random_uuid()	generated= identity=
+column	memory_units	bank_id	text	not null	default=	generated= identity=
+column	memory_units	document_id	text	null	default=	generated= identity=
+column	memory_units	text	text	not null	default=	generated= identity=
+column	memory_units	embedding	vector(N)	null	default=	generated= identity=
+column	memory_units	context	text	null	default=	generated= identity=
+column	memory_units	event_date	timestamp with time zone	null	default=	generated= identity=
+column	memory_units	occurred_start	timestamp with time zone	null	default=	generated= identity=
+column	memory_units	occurred_end	timestamp with time zone	null	default=	generated= identity=
+column	memory_units	mentioned_at	timestamp with time zone	null	default=	generated= identity=
+column	memory_units	fact_type	text	not null	default='world'::text	generated= identity=
+column	memory_units	metadata	jsonb	not null	default='{}'::jsonb	generated= identity=
+column	memory_units	created_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	memory_units	updated_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	memory_units	chunk_id	text	null	default=	generated= identity=
+column	memory_units	tags	character varying[]	not null	default='{}'::character varying[]	generated= identity=
+column	memory_units	proof_count	integer	null	default=1	generated= identity=
+column	memory_units	source_memory_ids	uuid[]	null	default=ARRAY[]::uuid[]	generated= identity=
+column	memory_units	consolidated_at	timestamp with time zone	null	default=	generated= identity=
+column	memory_units	observation_scopes	jsonb	null	default=	generated= identity=
+column	memory_units	text_signals	text	null	default=	generated= identity=
+column	memory_units	search_vector	tsvector	null	default=	generated= identity=
+column	memory_units	consolidation_failed_at	timestamp with time zone	null	default=	generated= identity=
+column	memory_units	edited_at	timestamp with time zone	null	default=	generated= identity=
+column	memory_units	attachment_ids	text[]	not null	default='{}'::text[]	generated= identity=
+column	mental_model_history	id	bigint	not null	default=	generated= identity=d
+column	mental_model_history	mental_model_id	text	not null	default=	generated= identity=
+column	mental_model_history	bank_id	text	not null	default=	generated= identity=
+column	mental_model_history	content	jsonb	not null	default=	generated= identity=
+column	mental_model_history	changed_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	mental_models	id	text	not null	default=gen_random_uuid()	generated= identity=
+column	mental_models	bank_id	text	not null	default=	generated= identity=
+column	mental_models	name	character varying(256)	not null	default=	generated= identity=
+column	mental_models	source_query	text	not null	default=	generated= identity=
+column	mental_models	content	text	not null	default=	generated= identity=
+column	mental_models	embedding	vector(N)	null	default=	generated= identity=
+column	mental_models	tags	character varying[]	null	default=ARRAY[]::character varying[]	generated= identity=
+column	mental_models	last_refreshed_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	mental_models	created_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	mental_models	search_vector	tsvector	null	default=to_tsvector('english'::regconfig, (((COALESCE(name, ''::character varying))::text || ' '::text) || content))	generated=s identity=
+column	mental_models	reflect_response	jsonb	null	default=	generated= identity=
+column	mental_models	max_tokens	integer	not null	default=2048	generated= identity=
+column	mental_models	trigger	jsonb	not null	default='{"refresh_after_consolidation": false}'::jsonb	generated= identity=
+column	mental_models	last_refreshed_source_query	text	null	default=	generated= identity=
+column	mental_models	structured_content	jsonb	null	default=	generated= identity=
+column	mental_models	subtype	character varying(32)	not null	default='structural'::character varying	generated= identity=
+column	mental_models	description	text	not null	default=''::text	generated= identity=
+column	mental_models	entity_id	uuid	null	default=	generated= identity=
+column	mental_models	observations	jsonb	null	default='{"observations": []}'::jsonb	generated= identity=
+column	mental_models	links	character varying[]	null	default=	generated= identity=
+column	mental_models	last_updated	timestamp with time zone	null	default=	generated= identity=
+column	mental_models	last_memory_seen_at	timestamp with time zone	null	default=	generated= identity=
+column	mental_models	last_refresh_failed_at	timestamp with time zone	null	default=	generated= identity=
+column	mental_models	last_full_refreshed_at	timestamp with time zone	null	default=	generated= identity=
+column	observation_history	id	bigint	not null	default=	generated= identity=d
+column	observation_history	observation_id	uuid	not null	default=	generated= identity=
+column	observation_history	bank_id	text	not null	default=	generated= identity=
+column	observation_history	content	jsonb	not null	default=	generated= identity=
+column	observation_history	changed_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	unit_entities	unit_id	uuid	not null	default=	generated= identity=
+column	unit_entities	entity_id	uuid	not null	default=	generated= identity=
+column	webhooks	id	uuid	not null	default=gen_random_uuid()	generated= identity=
+column	webhooks	bank_id	text	null	default=	generated= identity=
+column	webhooks	url	text	not null	default=	generated= identity=
+column	webhooks	secret	text	null	default=	generated= identity=
+column	webhooks	event_types	text[]	not null	default='{}'::text[]	generated= identity=
+column	webhooks	enabled	boolean	not null	default=true	generated= identity=
+column	webhooks	created_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	webhooks	updated_at	timestamp with time zone	not null	default=now()	generated= identity=
+column	webhooks	http_config	jsonb	not null	default='{}'::jsonb	generated= identity=
+constraint	alembic_version	alembic_version_pkc	PRIMARY KEY (version_num)
+constraint	alembic_version	alembic_version_version_num_not_null	NOT NULL version_num
+constraint	async_operations	async_operations_bank_id_not_null	NOT NULL bank_id
+constraint	async_operations	async_operations_created_at_not_null	NOT NULL created_at
+constraint	async_operations	async_operations_operation_id_not_null	NOT NULL operation_id
+constraint	async_operations	async_operations_operation_type_not_null	NOT NULL operation_type
+constraint	async_operations	async_operations_result_metadata_not_null	NOT NULL result_metadata
+constraint	async_operations	async_operations_retry_count_not_null	NOT NULL retry_count
+constraint	async_operations	async_operations_status_check	CHECK ((status = ANY (ARRAY['pending'::text, 'processing'::text, 'completed'::text, 'failed'::text, 'cancelled'::text])))
+constraint	async_operations	async_operations_status_not_null	NOT NULL status
+constraint	async_operations	async_operations_updated_at_not_null	NOT NULL updated_at
+constraint	async_operations	fk_async_operations_bank_id	FOREIGN KEY (bank_id) REFERENCES banks(bank_id) ON DELETE CASCADE
+constraint	async_operations	pk_async_operations	PRIMARY KEY (operation_id)
+constraint	attachments	attachments_attachment_hash_not_null	NOT NULL attachment_hash
+constraint	attachments	attachments_bank_id_not_null	NOT NULL bank_id
+constraint	attachments	attachments_byte_size_not_null	NOT NULL byte_size
+constraint	attachments	attachments_created_at_not_null	NOT NULL created_at
+constraint	attachments	attachments_document_id_not_null	NOT NULL document_id
+constraint	attachments	attachments_kind_not_null	NOT NULL kind
+constraint	attachments	attachments_media_type_not_null	NOT NULL media_type
+constraint	attachments	attachments_short_id_not_null	NOT NULL short_id
+constraint	attachments	attachments_storage_key_not_null	NOT NULL storage_key
+constraint	attachments	fk_attachments_bank	FOREIGN KEY (bank_id) REFERENCES banks(bank_id) ON DELETE CASCADE
+constraint	attachments	pk_attachments	PRIMARY KEY (bank_id, document_id, attachment_hash)
+constraint	audit_log	audit_log_action_not_null	NOT NULL action
+constraint	audit_log	audit_log_id_not_null	NOT NULL id
+constraint	audit_log	audit_log_pkey	PRIMARY KEY (id)
+constraint	audit_log	audit_log_started_at_not_null	NOT NULL started_at
+constraint	audit_log	audit_log_transport_not_null	NOT NULL transport
+constraint	bank_aliases	bank_aliases_alias_not_null	NOT NULL alias
+constraint	bank_aliases	bank_aliases_bank_id_fkey	FOREIGN KEY (bank_id) REFERENCES banks(bank_id) ON DELETE CASCADE
+constraint	bank_aliases	bank_aliases_bank_id_not_null	NOT NULL bank_id
+constraint	bank_aliases	bank_aliases_created_at_not_null	NOT NULL created_at
+constraint	bank_aliases	bank_aliases_is_primary_not_null	NOT NULL is_primary
+constraint	bank_aliases	bank_aliases_pkey	PRIMARY KEY (alias)
+constraint	bank_stats_cache	bank_stats_cache_bank_id_not_null	NOT NULL bank_id
+constraint	bank_stats_cache	bank_stats_cache_computed_at_not_null	NOT NULL computed_at
+constraint	bank_stats_cache	bank_stats_cache_payload_not_null	NOT NULL payload
+constraint	bank_stats_cache	bank_stats_cache_pkey	PRIMARY KEY (bank_id)
+constraint	banks	banks_bank_id_not_null	NOT NULL bank_id
+constraint	banks	banks_config_not_null	NOT NULL config
+constraint	banks	banks_created_at_not_null	NOT NULL created_at
+constraint	banks	banks_internal_id_not_null	NOT NULL internal_id
+constraint	banks	banks_internal_id_unique	UNIQUE (internal_id)
+constraint	banks	banks_kind_not_null	NOT NULL kind
+constraint	banks	banks_personality_not_null	NOT NULL disposition
+constraint	banks	banks_updated_at_not_null	NOT NULL updated_at
+constraint	banks	pk_banks	PRIMARY KEY (bank_id)
+constraint	chunks	chunks_bank_id_not_null	NOT NULL bank_id
+constraint	chunks	chunks_chunk_id_not_null	NOT NULL chunk_id
+constraint	chunks	chunks_chunk_index_not_null	NOT NULL chunk_index
+constraint	chunks	chunks_chunk_text_not_null	NOT NULL chunk_text
+constraint	chunks	chunks_created_at_not_null	NOT NULL created_at
+constraint	chunks	chunks_document_fkey	FOREIGN KEY (document_id, bank_id) REFERENCES documents(id, bank_id) ON DELETE CASCADE
+constraint	chunks	chunks_document_id_not_null	NOT NULL document_id
+constraint	chunks	pk_chunks	PRIMARY KEY (chunk_id)
+constraint	directives	directives_bank_id_not_null	NOT NULL bank_id
+constraint	directives	directives_content_not_null	NOT NULL content
+constraint	directives	directives_created_at_not_null	NOT NULL created_at
+constraint	directives	directives_id_not_null	NOT NULL id
+constraint	directives	directives_is_active_not_null	NOT NULL is_active
+constraint	directives	directives_name_not_null	NOT NULL name
+constraint	directives	directives_pkey	PRIMARY KEY (id)
+constraint	directives	directives_priority_not_null	NOT NULL priority
+constraint	directives	directives_updated_at_not_null	NOT NULL updated_at
+constraint	directives	fk_directives_bank_id	FOREIGN KEY (bank_id) REFERENCES banks(bank_id) ON DELETE CASCADE
+constraint	documents	documents_bank_id_not_null	NOT NULL bank_id
+constraint	documents	documents_created_at_not_null	NOT NULL created_at
+constraint	documents	documents_id_not_null	NOT NULL id
+constraint	documents	documents_tags_not_null	NOT NULL tags
+constraint	documents	documents_updated_at_not_null	NOT NULL updated_at
+constraint	documents	pk_documents	PRIMARY KEY (id, bank_id)
+constraint	entities	chk_entities_entity_kind	CHECK ((entity_kind = ANY (ARRAY['regular'::text, 'label'::text])))
+constraint	entities	entities_bank_id_not_null	NOT NULL bank_id
+constraint	entities	entities_canonical_name_not_null	NOT NULL canonical_name
+constraint	entities	entities_entity_kind_not_null	NOT NULL entity_kind
+constraint	entities	entities_first_seen_not_null	NOT NULL first_seen
+constraint	entities	entities_id_not_null	NOT NULL id
+constraint	entities	entities_last_seen_not_null	NOT NULL last_seen
+constraint	entities	entities_mention_count_not_null	NOT NULL mention_count
+constraint	entities	entities_metadata_not_null	NOT NULL metadata
+constraint	entities	pk_entities	PRIMARY KEY (id)
+constraint	entity_cooccurrences	entity_cooccurrence_order_check	CHECK ((entity_id_1 < entity_id_2))
+constraint	entity_cooccurrences	entity_cooccurrences_cooccurrence_count_not_null	NOT NULL cooccurrence_count
+constraint	entity_cooccurrences	entity_cooccurrences_entity_id_1_not_null	NOT NULL entity_id_1
+constraint	entity_cooccurrences	entity_cooccurrences_entity_id_2_not_null	NOT NULL entity_id_2
+constraint	entity_cooccurrences	entity_cooccurrences_last_cooccurred_not_null	NOT NULL last_cooccurred
+constraint	entity_cooccurrences	fk_entity_cooccurrences_entity_id_1_entities	FOREIGN KEY (entity_id_1) REFERENCES entities(id) ON DELETE CASCADE
+constraint	entity_cooccurrences	fk_entity_cooccurrences_entity_id_2_entities	FOREIGN KEY (entity_id_2) REFERENCES entities(id) ON DELETE CASCADE
+constraint	entity_cooccurrences	pk_entity_cooccurrences	PRIMARY KEY (entity_id_1, entity_id_2)
+constraint	entity_maintenance_queue	entity_maintenance_queue_bank_id_not_null	NOT NULL bank_id
+constraint	entity_maintenance_queue	entity_maintenance_queue_enqueued_at_not_null	NOT NULL enqueued_at
+constraint	entity_maintenance_queue	entity_maintenance_queue_entity_id_not_null	NOT NULL entity_id
+constraint	entity_maintenance_queue	entity_maintenance_queue_pkey	PRIMARY KEY (bank_id, entity_id)
+constraint	file_storage	file_storage_data_not_null	NOT NULL data
+constraint	file_storage	file_storage_pkey	PRIMARY KEY (storage_key)
+constraint	file_storage	file_storage_storage_key_not_null	NOT NULL storage_key
+constraint	graph_maintenance_queue	graph_maintenance_queue_bank_id_not_null	NOT NULL bank_id
+constraint	graph_maintenance_queue	graph_maintenance_queue_enqueued_at_not_null	NOT NULL enqueued_at
+constraint	graph_maintenance_queue	graph_maintenance_queue_pkey	PRIMARY KEY (bank_id, unit_id)
+constraint	graph_maintenance_queue	graph_maintenance_queue_unit_id_not_null	NOT NULL unit_id
+constraint	invalidated_memory_units	invalidated_memory_units_attachment_ids_not_null	NOT NULL attachment_ids
+constraint	invalidated_memory_units	invalidated_memory_units_causal_links_not_null	NOT NULL causal_links
+constraint	invalidated_memory_units	memory_units_bank_id_not_null	NOT NULL bank_id
+constraint	invalidated_memory_units	memory_units_created_at_not_null	NOT NULL created_at
+constraint	invalidated_memory_units	memory_units_fact_type_not_null	NOT NULL fact_type
+constraint	invalidated_memory_units	memory_units_id_not_null	NOT NULL id
+constraint	invalidated_memory_units	memory_units_metadata_not_null	NOT NULL metadata
+constraint	invalidated_memory_units	memory_units_tags_not_null	NOT NULL tags
+constraint	invalidated_memory_units	memory_units_text_not_null	NOT NULL text
+constraint	invalidated_memory_units	memory_units_updated_at_not_null	NOT NULL updated_at
+constraint	kb_documents	kb_documents_bank_id_fkey	FOREIGN KEY (bank_id) REFERENCES banks(bank_id) ON DELETE CASCADE
+constraint	kb_documents	kb_documents_bank_id_not_null	NOT NULL bank_id
+constraint	kb_documents	kb_documents_content_hash_not_null	NOT NULL content_hash
+constraint	kb_documents	kb_documents_content_tokens_not_null	NOT NULL content_tokens
+constraint	kb_documents	kb_documents_content_type_not_null	NOT NULL content_type
+constraint	kb_documents	kb_documents_created_at_not_null	NOT NULL created_at
+constraint	kb_documents	kb_documents_document_id_not_null	NOT NULL document_id
+constraint	kb_documents	kb_documents_media_type_not_null	NOT NULL media_type
+constraint	kb_documents	kb_documents_passage_count_not_null	NOT NULL passage_count
+constraint	kb_documents	kb_documents_pkey	PRIMARY KEY (bank_id, document_id)
+constraint	kb_documents	kb_documents_size_bytes_not_null	NOT NULL size_bytes
+constraint	kb_documents	kb_documents_status_not_null	NOT NULL status
+constraint	kb_documents	kb_documents_tags_not_null	NOT NULL tags
+constraint	kb_documents	kb_documents_updated_at_not_null	NOT NULL updated_at
+constraint	kb_passage_vectors	kb_passage_vectors_bank_id_document_id_idx_fkey	FOREIGN KEY (bank_id, document_id, idx) REFERENCES kb_passages(bank_id, document_id, idx) ON DELETE CASCADE
+constraint	kb_passage_vectors	kb_passage_vectors_bank_id_not_null	NOT NULL bank_id
+constraint	kb_passage_vectors	kb_passage_vectors_document_id_not_null	NOT NULL document_id
+constraint	kb_passage_vectors	kb_passage_vectors_embedding_not_null	NOT NULL embedding
+constraint	kb_passage_vectors	kb_passage_vectors_idx_not_null	NOT NULL idx
+constraint	kb_passage_vectors	kb_passage_vectors_n_not_null	NOT NULL n
+constraint	kb_passage_vectors	kb_passage_vectors_pkey	PRIMARY KEY (bank_id, document_id, idx, role, n)
+constraint	kb_passage_vectors	kb_passage_vectors_role_not_null	NOT NULL role
+constraint	kb_passages	kb_passages_bank_id_document_id_fkey	FOREIGN KEY (bank_id, document_id) REFERENCES kb_documents(bank_id, document_id) ON DELETE CASCADE
+constraint	kb_passages	kb_passages_bank_id_not_null	NOT NULL bank_id
+constraint	kb_passages	kb_passages_document_id_not_null	NOT NULL document_id
+constraint	kb_passages	kb_passages_embedding_not_null	NOT NULL embedding
+constraint	kb_passages	kb_passages_idx_not_null	NOT NULL idx
+constraint	kb_passages	kb_passages_modality_not_null	NOT NULL modality
+constraint	kb_passages	kb_passages_pkey	PRIMARY KEY (bank_id, document_id, idx)
+constraint	kb_staged_passage_vectors	kb_staged_passage_vectors_bank_id_document_id_idx_fkey	FOREIGN KEY (bank_id, document_id, idx) REFERENCES kb_staged_passages(bank_id, document_id, idx) ON DELETE CASCADE
+constraint	kb_staged_passage_vectors	kb_staged_passage_vectors_bank_id_not_null	NOT NULL bank_id
+constraint	kb_staged_passage_vectors	kb_staged_passage_vectors_document_id_not_null	NOT NULL document_id
+constraint	kb_staged_passage_vectors	kb_staged_passage_vectors_embedding_not_null	NOT NULL embedding
+constraint	kb_staged_passage_vectors	kb_staged_passage_vectors_idx_not_null	NOT NULL idx
+constraint	kb_staged_passage_vectors	kb_staged_passage_vectors_n_not_null	NOT NULL n
+constraint	kb_staged_passage_vectors	kb_staged_passage_vectors_pkey	PRIMARY KEY (bank_id, document_id, idx, role, n)
+constraint	kb_staged_passage_vectors	kb_staged_passage_vectors_role_not_null	NOT NULL role
+constraint	kb_staged_passages	kb_staged_passages_bank_id_document_id_fkey	FOREIGN KEY (bank_id, document_id) REFERENCES kb_documents(bank_id, document_id) ON DELETE CASCADE
+constraint	kb_staged_passages	kb_staged_passages_bank_id_not_null	NOT NULL bank_id
+constraint	kb_staged_passages	kb_staged_passages_document_id_not_null	NOT NULL document_id
+constraint	kb_staged_passages	kb_staged_passages_embedding_not_null	NOT NULL embedding
+constraint	kb_staged_passages	kb_staged_passages_idx_not_null	NOT NULL idx
+constraint	kb_staged_passages	kb_staged_passages_modality_not_null	NOT NULL modality
+constraint	kb_staged_passages	kb_staged_passages_pkey	PRIMARY KEY (bank_id, document_id, idx)
+constraint	knowledge_pages	ck_knowledge_pages_kind	CHECK (((kind)::text = ANY ((ARRAY['folder'::character varying, 'page'::character varying])::text[])))
+constraint	knowledge_pages	fk_kp_bank	FOREIGN KEY (bank_id) REFERENCES banks(bank_id) ON DELETE CASCADE
+constraint	knowledge_pages	fk_kp_mm	FOREIGN KEY (mental_model_id, bank_id) REFERENCES mental_models(id, bank_id) ON DELETE CASCADE
+constraint	knowledge_pages	fk_kp_parent	FOREIGN KEY (parent_id) REFERENCES knowledge_pages(id) ON DELETE CASCADE
+constraint	knowledge_pages	knowledge_pages_bank_id_not_null	NOT NULL bank_id
+constraint	knowledge_pages	knowledge_pages_created_at_not_null	NOT NULL created_at
+constraint	knowledge_pages	knowledge_pages_id_not_null	NOT NULL id
+constraint	knowledge_pages	knowledge_pages_kind_not_null	NOT NULL kind
+constraint	knowledge_pages	knowledge_pages_managed_not_null	NOT NULL managed
+constraint	knowledge_pages	knowledge_pages_name_not_null	NOT NULL name
+constraint	knowledge_pages	knowledge_pages_sort_order_not_null	NOT NULL sort_order
+constraint	knowledge_pages	knowledge_pages_updated_at_not_null	NOT NULL updated_at
+constraint	knowledge_pages	pk_knowledge_pages	PRIMARY KEY (id)
+constraint	llm_requests	llm_requests_id_not_null	NOT NULL id
+constraint	llm_requests	llm_requests_pkey	PRIMARY KEY (id)
+constraint	llm_requests	llm_requests_started_at_not_null	NOT NULL started_at
+constraint	llm_requests	llm_requests_status_not_null	NOT NULL status
+constraint	memory_links	fk_memory_links_entity_id_entities	FOREIGN KEY (entity_id) REFERENCES entities(id) ON DELETE CASCADE
+constraint	memory_links	fk_memory_links_from_unit_id_memory_units	FOREIGN KEY (from_unit_id) REFERENCES memory_units(id) ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED
+constraint	memory_links	fk_memory_links_to_unit_id_memory_units	FOREIGN KEY (to_unit_id) REFERENCES memory_units(id) ON DELETE CASCADE DEFERRABLE INITIALLY DEFERRED
+constraint	memory_links	memory_links_bank_id_not_null	NOT NULL bank_id
+constraint	memory_links	memory_links_created_at_not_null	NOT NULL created_at
+constraint	memory_links	memory_links_from_unit_id_not_null	NOT NULL from_unit_id
+constraint	memory_links	memory_links_link_type_check	CHECK ((link_type = ANY (ARRAY['temporal'::text, 'semantic'::text, 'entity'::text, 'causes'::text, 'caused_by'::text, 'enables'::text, 'prevents'::text])))
+constraint	memory_links	memory_links_link_type_not_null	NOT NULL link_type
+constraint	memory_links	memory_links_to_unit_id_not_null	NOT NULL to_unit_id
+constraint	memory_links	memory_links_weight_check	CHECK (((weight >= (0.0)::double precision) AND (weight <= (1.0)::double precision)))
+constraint	memory_links	memory_links_weight_not_null	NOT NULL weight
+constraint	memory_units	memory_units_attachment_ids_not_null	NOT NULL attachment_ids
+constraint	memory_units	memory_units_bank_id_not_null	NOT NULL bank_id
+constraint	memory_units	memory_units_chunk_fkey	FOREIGN KEY (chunk_id) REFERENCES chunks(chunk_id) ON DELETE CASCADE
+constraint	memory_units	memory_units_created_at_not_null	NOT NULL created_at
+constraint	memory_units	memory_units_document_fkey	FOREIGN KEY (document_id, bank_id) REFERENCES documents(id, bank_id) ON DELETE CASCADE
+constraint	memory_units	memory_units_fact_type_check	CHECK ((fact_type = ANY (ARRAY['world'::text, 'experience'::text, 'observation'::text])))
+constraint	memory_units	memory_units_fact_type_not_null	NOT NULL fact_type
+constraint	memory_units	memory_units_id_not_null	NOT NULL id
+constraint	memory_units	memory_units_metadata_not_null	NOT NULL metadata
+constraint	memory_units	memory_units_tags_not_null	NOT NULL tags
+constraint	memory_units	memory_units_text_not_null	NOT NULL text
+constraint	memory_units	memory_units_updated_at_not_null	NOT NULL updated_at
+constraint	memory_units	pk_memory_units	PRIMARY KEY (id)
+constraint	mental_model_history	mental_model_history_bank_id_not_null	NOT NULL bank_id
+constraint	mental_model_history	mental_model_history_changed_at_not_null	NOT NULL changed_at
+constraint	mental_model_history	mental_model_history_content_not_null	NOT NULL content
+constraint	mental_model_history	mental_model_history_id_not_null	NOT NULL id
+constraint	mental_model_history	mental_model_history_mental_model_id_bank_id_fkey	FOREIGN KEY (mental_model_id, bank_id) REFERENCES mental_models(id, bank_id) ON DELETE CASCADE
+constraint	mental_model_history	mental_model_history_mental_model_id_not_null	NOT NULL mental_model_id
+constraint	mental_model_history	mental_model_history_pkey	PRIMARY KEY (id)
+constraint	mental_models	ck_mental_models_subtype	CHECK (((subtype)::text = ANY ((ARRAY['structural'::character varying, 'emergent'::character varying, 'pinned'::character varying, 'learned'::character varying])::text[])))
+constraint	mental_models	fk_mental_models_bank_id	FOREIGN KEY (bank_id) REFERENCES banks(bank_id) ON DELETE CASCADE
+constraint	mental_models	mental_models_description_not_null	NOT NULL description
+constraint	mental_models	mental_models_max_tokens_not_null	NOT NULL max_tokens
+constraint	mental_models	mental_models_pkey	PRIMARY KEY (bank_id, id)
+constraint	mental_models	mental_models_subtype_not_null	NOT NULL subtype
+constraint	mental_models	mental_models_trigger_not_null	NOT NULL trigger
+constraint	mental_models	pinned_reflections_bank_id_not_null	NOT NULL bank_id
+constraint	mental_models	pinned_reflections_content_not_null	NOT NULL content
+constraint	mental_models	pinned_reflections_created_at_not_null	NOT NULL created_at
+constraint	mental_models	pinned_reflections_id_not_null	NOT NULL id
+constraint	mental_models	pinned_reflections_last_refreshed_at_not_null	NOT NULL last_refreshed_at
+constraint	mental_models	pinned_reflections_name_not_null	NOT NULL name
+constraint	mental_models	pinned_reflections_source_query_not_null	NOT NULL source_query
+constraint	observation_history	observation_history_bank_id_not_null	NOT NULL bank_id
+constraint	observation_history	observation_history_changed_at_not_null	NOT NULL changed_at
+constraint	observation_history	observation_history_content_not_null	NOT NULL content
+constraint	observation_history	observation_history_id_not_null	NOT NULL id
+constraint	observation_history	observation_history_observation_id_not_null	NOT NULL observation_id
+constraint	observation_history	observation_history_pkey	PRIMARY KEY (id)
+constraint	unit_entities	fk_unit_entities_entity_id_entities	FOREIGN KEY (entity_id) REFERENCES entities(id) ON DELETE CASCADE
+constraint	unit_entities	fk_unit_entities_unit_id_memory_units	FOREIGN KEY (unit_id) REFERENCES memory_units(id) ON DELETE CASCADE
+constraint	unit_entities	pk_unit_entities	PRIMARY KEY (unit_id, entity_id)
+constraint	unit_entities	unit_entities_entity_id_not_null	NOT NULL entity_id
+constraint	unit_entities	unit_entities_unit_id_not_null	NOT NULL unit_id
+constraint	webhooks	fk_webhooks_bank_id	FOREIGN KEY (bank_id) REFERENCES banks(bank_id) ON DELETE CASCADE
+constraint	webhooks	webhooks_created_at_not_null	NOT NULL created_at
+constraint	webhooks	webhooks_enabled_not_null	NOT NULL enabled
+constraint	webhooks	webhooks_event_types_not_null	NOT NULL event_types
+constraint	webhooks	webhooks_http_config_not_null	NOT NULL http_config
+constraint	webhooks	webhooks_id_not_null	NOT NULL id
+constraint	webhooks	webhooks_pkey	PRIMARY KEY (id)
+constraint	webhooks	webhooks_updated_at_not_null	NOT NULL updated_at
+constraint	webhooks	webhooks_url_not_null	NOT NULL url
+index	alembic_version_pkc	CREATE UNIQUE INDEX alembic_version_pkc ON alembic_version USING btree (version_num)
+index	audit_log_pkey	CREATE UNIQUE INDEX audit_log_pkey ON audit_log USING btree (id)
+index	bank_aliases_pkey	CREATE UNIQUE INDEX bank_aliases_pkey ON bank_aliases USING btree (alias)
+index	bank_stats_cache_pkey	CREATE UNIQUE INDEX bank_stats_cache_pkey ON bank_stats_cache USING btree (bank_id)
+index	banks_internal_id_unique	CREATE UNIQUE INDEX banks_internal_id_unique ON banks USING btree (internal_id)
+index	directives_pkey	CREATE UNIQUE INDEX directives_pkey ON directives USING btree (id)
+index	entities_bank_lower_name_trgm_nonlabel_idx	CREATE INDEX entities_bank_lower_name_trgm_nonlabel_idx ON entities USING gin (bank_id, lower(canonical_name) gin_trgm_ops) WHERE (entity_kind <> 'label'::text)
+index	entity_maintenance_queue_pkey	CREATE UNIQUE INDEX entity_maintenance_queue_pkey ON entity_maintenance_queue USING btree (bank_id, entity_id)
+index	file_storage_pkey	CREATE UNIQUE INDEX file_storage_pkey ON file_storage USING btree (storage_key)
+index	graph_maintenance_queue_pkey	CREATE UNIQUE INDEX graph_maintenance_queue_pkey ON graph_maintenance_queue USING btree (bank_id, unit_id)
+index	idx_async_operations_bank_created_desc	CREATE INDEX idx_async_operations_bank_created_desc ON async_operations USING btree (bank_id, created_at DESC)
+index	idx_async_operations_bank_id	CREATE INDEX idx_async_operations_bank_id ON async_operations USING btree (bank_id)
+index	idx_async_operations_bank_status	CREATE INDEX idx_async_operations_bank_status ON async_operations USING btree (bank_id, status)
+index	idx_async_operations_pending_claim	CREATE INDEX idx_async_operations_pending_claim ON async_operations USING btree (status, created_at) WHERE ((status = 'pending'::text) AND (task_payload IS NOT NULL))
+index	idx_async_operations_result_metadata	CREATE INDEX idx_async_operations_result_metadata ON async_operations USING gin (result_metadata)
+index	idx_async_operations_serialization_key	CREATE INDEX idx_async_operations_serialization_key ON async_operations USING btree (bank_id, serialization_key) WHERE ((serialization_key IS NOT NULL) AND (status = ANY (ARRAY['pending'::text, 'processing'::text])))
+index	idx_async_operations_status	CREATE INDEX idx_async_operations_status ON async_operations USING btree (status)
+index	idx_async_operations_status_retry	CREATE INDEX idx_async_operations_status_retry ON async_operations USING btree (status, next_retry_at)
+index	idx_async_operations_terminal_cleanup	CREATE INDEX idx_async_operations_terminal_cleanup ON async_operations USING btree (updated_at, operation_id) WHERE (status = ANY (ARRAY['completed'::text, 'failed'::text, 'cancelled'::text]))
+index	idx_async_operations_worker_id	CREATE INDEX idx_async_operations_worker_id ON async_operations USING btree (worker_id) WHERE (worker_id IS NOT NULL)
+index	idx_audit_log_action_started	CREATE INDEX idx_audit_log_action_started ON audit_log USING btree (action, started_at DESC)
+index	idx_audit_log_bank_started	CREATE INDEX idx_audit_log_bank_started ON audit_log USING btree (bank_id, started_at DESC)
+index	idx_audit_log_started	CREATE INDEX idx_audit_log_started ON audit_log USING btree (started_at DESC)
+index	idx_bank_aliases_bank	CREATE INDEX idx_bank_aliases_bank ON bank_aliases USING btree (bank_id)
+index	idx_bank_aliases_one_primary	CREATE UNIQUE INDEX idx_bank_aliases_one_primary ON bank_aliases USING btree (bank_id) WHERE is_primary
+index	idx_banks_config	CREATE INDEX idx_banks_config ON banks USING gin (config)
+index	idx_chunks_bank_id	CREATE INDEX idx_chunks_bank_id ON chunks USING btree (bank_id)
+index	idx_chunks_document_id	CREATE INDEX idx_chunks_document_id ON chunks USING btree (document_id)
+index	idx_directives_bank_active	CREATE INDEX idx_directives_bank_active ON directives USING btree (bank_id, is_active)
+index	idx_directives_bank_id	CREATE INDEX idx_directives_bank_id ON directives USING btree (bank_id)
+index	idx_directives_tags	CREATE INDEX idx_directives_tags ON directives USING gin (tags)
+index	idx_documents_bank_id	CREATE INDEX idx_documents_bank_id ON documents USING btree (bank_id)
+index	idx_entities_bank_id	CREATE INDEX idx_entities_bank_id ON entities USING btree (bank_id)
+index	idx_entities_bank_lower_name	CREATE UNIQUE INDEX idx_entities_bank_lower_name ON entities USING btree (bank_id, lower(canonical_name))
+index	idx_entities_bank_name	CREATE INDEX idx_entities_bank_name ON entities USING btree (bank_id, canonical_name)
+index	idx_entity_cooccurrences_count	CREATE INDEX idx_entity_cooccurrences_count ON entity_cooccurrences USING btree (cooccurrence_count DESC)
+index	idx_entity_cooccurrences_entity1	CREATE INDEX idx_entity_cooccurrences_entity1 ON entity_cooccurrences USING btree (entity_id_1)
+index	idx_entity_cooccurrences_entity2	CREATE INDEX idx_entity_cooccurrences_entity2 ON entity_cooccurrences USING btree (entity_id_2)
+index	idx_entity_maintenance_queue_bank_enqueued	CREATE INDEX idx_entity_maintenance_queue_bank_enqueued ON entity_maintenance_queue USING btree (bank_id, enqueued_at)
+index	idx_graph_maintenance_queue_bank_enqueued	CREATE INDEX idx_graph_maintenance_queue_bank_enqueued ON graph_maintenance_queue USING btree (bank_id, enqueued_at)
+index	idx_invalidated_mu_bank	CREATE INDEX idx_invalidated_mu_bank ON invalidated_memory_units USING btree (bank_id, invalidated_at)
+index	idx_invalidated_mu_id	CREATE UNIQUE INDEX idx_invalidated_mu_id ON invalidated_memory_units USING btree (id)
+index	idx_kb_documents_source	CREATE INDEX idx_kb_documents_source ON kb_documents USING btree (bank_id, source_document_id) WHERE (source_document_id IS NOT NULL)
+index	idx_kb_documents_tags	CREATE INDEX idx_kb_documents_tags ON kb_documents USING gin (tags)
+index	idx_kb_documents_updated	CREATE INDEX idx_kb_documents_updated ON kb_documents USING btree (bank_id, updated_at DESC)
+index	idx_kb_passages_bank	CREATE INDEX idx_kb_passages_bank ON kb_passages USING btree (bank_id)
+index	idx_kb_passages_search	CREATE INDEX idx_kb_passages_search ON kb_passages USING gin (search_vector)
+index	idx_kp_bank_parent	CREATE INDEX idx_kp_bank_parent ON knowledge_pages USING btree (bank_id, parent_id, sort_order)
+index	idx_llm_requests_bank_started	CREATE INDEX idx_llm_requests_bank_started ON llm_requests USING btree (bank_id, started_at DESC)
+index	idx_llm_requests_started	CREATE INDEX idx_llm_requests_started ON llm_requests USING btree (started_at DESC)
+index	idx_llm_requests_status_started	CREATE INDEX idx_llm_requests_status_started ON llm_requests USING btree (status, started_at DESC)
+index	idx_llm_requests_trace	CREATE INDEX idx_llm_requests_trace ON llm_requests USING btree (bank_id, trace_id, started_at)
+index	idx_memory_links_bank_id_link_type	CREATE INDEX idx_memory_links_bank_id_link_type ON memory_links USING btree (bank_id, link_type)
+index	idx_memory_links_entity	CREATE INDEX idx_memory_links_entity ON memory_links USING btree (entity_id)
+index	idx_memory_links_from_type_weight	CREATE INDEX idx_memory_links_from_type_weight ON memory_links USING btree (from_unit_id, link_type, weight DESC)
+index	idx_memory_links_to_type_weight	CREATE INDEX idx_memory_links_to_type_weight ON memory_links USING btree (to_unit_id, link_type, weight DESC)
+index	idx_memory_links_unique	CREATE UNIQUE INDEX idx_memory_links_unique ON memory_links USING btree (from_unit_id, to_unit_id, link_type, COALESCE(entity_id, '00000000-0000-0000-0000-000000000000'::uuid))
+index	idx_memory_units_bank_date	CREATE INDEX idx_memory_units_bank_date ON memory_units USING btree (bank_id, event_date DESC)
+index	idx_memory_units_bank_fact_type	CREATE INDEX idx_memory_units_bank_fact_type ON memory_units USING btree (bank_id, fact_type)
+index	idx_memory_units_bank_id	CREATE INDEX idx_memory_units_bank_id ON memory_units USING btree (bank_id)
+index	idx_memory_units_bank_mentioned_at	CREATE INDEX idx_memory_units_bank_mentioned_at ON memory_units USING btree (bank_id, fact_type, mentioned_at) WHERE (mentioned_at IS NOT NULL)
+index	idx_memory_units_bank_occurred_end	CREATE INDEX idx_memory_units_bank_occurred_end ON memory_units USING btree (bank_id, fact_type, occurred_end) WHERE (occurred_end IS NOT NULL)
+index	idx_memory_units_bank_occurred_start	CREATE INDEX idx_memory_units_bank_occurred_start ON memory_units USING btree (bank_id, fact_type, occurred_start) WHERE (occurred_start IS NOT NULL)
+index	idx_memory_units_bank_type_date	CREATE INDEX idx_memory_units_bank_type_date ON memory_units USING btree (bank_id, fact_type, event_date DESC)
+index	idx_memory_units_bank_updated_at	CREATE INDEX idx_memory_units_bank_updated_at ON memory_units USING btree (bank_id, updated_at DESC)
+index	idx_memory_units_chunk_id	CREATE INDEX idx_memory_units_chunk_id ON memory_units USING btree (chunk_id)
+index	idx_memory_units_consolidation_failed	CREATE INDEX idx_memory_units_consolidation_failed ON memory_units USING btree (bank_id, consolidation_failed_at) WHERE ((consolidation_failed_at IS NOT NULL) AND (fact_type = ANY (ARRAY['experience'::text, 'world'::text])))
+index	idx_memory_units_document_id	CREATE INDEX idx_memory_units_document_id ON memory_units USING btree (document_id)
+index	idx_memory_units_event_date	CREATE INDEX idx_memory_units_event_date ON memory_units USING btree (event_date DESC)
+index	idx_memory_units_fact_type	CREATE INDEX idx_memory_units_fact_type ON memory_units USING btree (fact_type)
+index	idx_memory_units_observations	CREATE INDEX idx_memory_units_observations ON memory_units USING btree (bank_id, fact_type) WHERE (fact_type = 'observation'::text)
+index	idx_memory_units_source_memory_ids	CREATE INDEX idx_memory_units_source_memory_ids ON memory_units USING gin (source_memory_ids) WITH (fastupdate=off) WHERE (source_memory_ids IS NOT NULL)
+index	idx_memory_units_tags	CREATE INDEX idx_memory_units_tags ON memory_units USING gin (tags)
+index	idx_memory_units_unconsolidated	CREATE INDEX idx_memory_units_unconsolidated ON memory_units USING btree (bank_id, created_at) WHERE ((consolidated_at IS NULL) AND (fact_type = ANY (ARRAY['experience'::text, 'world'::text])))
+index	idx_mental_models_bank_id	CREATE INDEX idx_mental_models_bank_id ON mental_models USING btree (bank_id)
+index	idx_mental_models_cron	CREATE INDEX idx_mental_models_cron ON mental_models USING btree (bank_id) WHERE (COALESCE((trigger ->> 'refresh_cron'::text), ''::text) <> ''::text)
+index	idx_mental_models_full_refresh_cron	CREATE INDEX idx_mental_models_full_refresh_cron ON mental_models USING btree (bank_id) WHERE (COALESCE((trigger ->> 'full_refresh_cron'::text), ''::text) <> ''::text)
+index	idx_mental_models_subtype	CREATE INDEX idx_mental_models_subtype ON mental_models USING btree (bank_id, subtype)
+index	idx_mental_models_tags	CREATE INDEX idx_mental_models_tags ON mental_models USING gin (tags)
+index	idx_mm_history_model	CREATE INDEX idx_mm_history_model ON mental_model_history USING btree (bank_id, mental_model_id, changed_at DESC, id DESC)
+index	idx_observation_history_obs	CREATE INDEX idx_observation_history_obs ON observation_history USING btree (observation_id, changed_at DESC, id DESC)
+index	idx_unit_entities_entity_unit	CREATE INDEX idx_unit_entities_entity_unit ON unit_entities USING btree (entity_id, unit_id)
+index	idx_unit_entities_unit	CREATE INDEX idx_unit_entities_unit ON unit_entities USING btree (unit_id)
+index	idx_webhooks_bank_id	CREATE INDEX idx_webhooks_bank_id ON webhooks USING btree (bank_id)
+index	kb_documents_pkey	CREATE UNIQUE INDEX kb_documents_pkey ON kb_documents USING btree (bank_id, document_id)
+index	kb_passage_vectors_pkey	CREATE UNIQUE INDEX kb_passage_vectors_pkey ON kb_passage_vectors USING btree (bank_id, document_id, idx, role, n)
+index	kb_passages_pkey	CREATE UNIQUE INDEX kb_passages_pkey ON kb_passages USING btree (bank_id, document_id, idx)
+index	kb_staged_passage_vectors_pkey	CREATE UNIQUE INDEX kb_staged_passage_vectors_pkey ON kb_staged_passage_vectors USING btree (bank_id, document_id, idx, role, n)
+index	kb_staged_passages_pkey	CREATE UNIQUE INDEX kb_staged_passages_pkey ON kb_staged_passages USING btree (bank_id, document_id, idx)
+index	llm_requests_pkey	CREATE UNIQUE INDEX llm_requests_pkey ON llm_requests USING btree (id)
+index	mental_model_history_pkey	CREATE UNIQUE INDEX mental_model_history_pkey ON mental_model_history USING btree (id)
+index	mental_models_pkey	CREATE UNIQUE INDEX mental_models_pkey ON mental_models USING btree (bank_id, id)
+index	observation_history_pkey	CREATE UNIQUE INDEX observation_history_pkey ON observation_history USING btree (id)
+index	pk_async_operations	CREATE UNIQUE INDEX pk_async_operations ON async_operations USING btree (operation_id)
+index	pk_attachments	CREATE UNIQUE INDEX pk_attachments ON attachments USING btree (bank_id, document_id, attachment_hash)
+index	pk_banks	CREATE UNIQUE INDEX pk_banks ON banks USING btree (bank_id)
+index	pk_chunks	CREATE UNIQUE INDEX pk_chunks ON chunks USING btree (chunk_id)
+index	pk_documents	CREATE UNIQUE INDEX pk_documents ON documents USING btree (id, bank_id)
+index	pk_entities	CREATE UNIQUE INDEX pk_entities ON entities USING btree (id)
+index	pk_entity_cooccurrences	CREATE UNIQUE INDEX pk_entity_cooccurrences ON entity_cooccurrences USING btree (entity_id_1, entity_id_2)
+index	pk_knowledge_pages	CREATE UNIQUE INDEX pk_knowledge_pages ON knowledge_pages USING btree (id)
+index	pk_memory_units	CREATE UNIQUE INDEX pk_memory_units ON memory_units USING btree (id)
+index	pk_unit_entities	CREATE UNIQUE INDEX pk_unit_entities ON unit_entities USING btree (unit_id, entity_id)
+index	uq_attachments_short_id	CREATE UNIQUE INDEX uq_attachments_short_id ON attachments USING btree (bank_id, document_id, short_id)
+index	uq_kp_folder_pagename	CREATE UNIQUE INDEX uq_kp_folder_pagename ON knowledge_pages USING btree (bank_id, COALESCE(parent_id, ''::character varying), lower(name)) WHERE ((kind)::text = 'page'::text)
+index	webhooks_pkey	CREATE UNIQUE INDEX webhooks_pkey ON webhooks USING btree (id)
+# optional
+constraint	invalidated_memory_units	invalidated_mu_document_fkey	FOREIGN KEY (document_id, bank_id) REFERENCES documents(id, bank_id) ON DELETE CASCADE
+index	idx_memory_units_text_search	CREATE INDEX idx_memory_units_text_search ON memory_units USING gin (search_vector)
+index	idx_mental_models_embedding	CREATE INDEX idx_mental_models_embedding ON mental_models USING hnsw (embedding vector_cosine_ops)
+index	idx_mental_models_embedding_hnsw	CREATE INDEX idx_mental_models_embedding_hnsw ON mental_models USING hnsw (embedding vector_cosine_ops)
+index	idx_mental_models_text_search	CREATE INDEX idx_mental_models_text_search ON mental_models USING gin (search_vector)
+# routines
+routine	banks_needing_consolidation()	05e81a93cb56124ec001a2e800d67ba5
+routine	banks_with_attachments_in_window(p_after timestamp with time zone, p_before timestamp with time zone)	cef47515f8f64ab359ea3a7e506d2af1
+routine	mental_models_with_cron()	0b4f8d1122d58e9f282cca0fb4b453cf
+routine	schemas_with_expired_operations(p_days integer)	1b1e711a6890f781bba31acfa59f2678
+routine	schemas_with_expired_rows(p_table text, p_ts_col text, p_days integer)	de64bf9da9ea47f6e26a899200a25e55

@@ -1,0 +1,136 @@
+{"id": "setup-put-ent-fx", "method": "PUT", "path": "/v1/default/banks/ent-fx", "json": {}}
+{"id": "setup-put-ent-empty", "method": "PUT", "path": "/v1/default/banks/ent-empty", "json": {}}
+{"id": "setup-put-ent-bad", "method": "PUT", "path": "/v1/default/banks/ent-bad", "json": {}}
+{"id": "setup-put-ent-fz", "method": "PUT", "path": "/v1/default/banks/ent-fz", "json": {}}
+{"id": "setup-put-ent-busy", "method": "PUT", "path": "/v1/default/banks/ent-busy", "json": {}}
+{"id": "setup-alias", "method": "POST", "path": "/v1/default/banks/ent-fx/aliases", "json": {"alias": "ent-fx-alias"}}
+{"id": "ent-list-missing-bank", "method": "GET", "path": "/v1/default/banks/ent-missing/entities"}
+{"id": "ent-list-empty", "method": "GET", "path": "/v1/default/banks/ent-empty/entities"}
+{"id": "ent-list", "method": "GET", "path": "/v1/default/banks/ent-fx/entities"}
+{"id": "ent-list-alias", "method": "GET", "path": "/v1/default/banks/ent-fx-alias/entities"}
+{"id": "ent-list-limit=2", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?limit=2"}
+{"id": "ent-list-limit=2&offset=2", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?limit=2&offset=2"}
+{"id": "ent-list-limit=0", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?limit=0"}
+{"id": "ent-list-offset=100", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?offset=100"}
+{"id": "ent-list-limit=2000", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?limit=2000"}
+{"id": "ent-list-limit=-1", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?limit=-1"}
+{"id": "ent-list-limit=abc", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?limit=abc"}
+{"id": "ent-list-offset=-1", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?offset=-1"}
+{"id": "ent-list-offset=1180591620717411303424", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?offset=1180591620717411303424"}
+{"id": "ent-list-limit=1&offset=9223372036854775807", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?limit=1&offset=9223372036854775807"}
+{"id": "ent-list-offset-huge-missing-bank", "method": "GET", "path": "/v1/default/banks/ent-missing/entities?offset=1180591620717411303424"}
+{"id": "ent-list-tags-tags=team%3Aalpha", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tags=team%3Aalpha"}
+{"id": "ent-list-tags-tags=team%3Aalpha&tags_match=any_strict", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tags=team%3Aalpha&tags_match=any_strict"}
+{"id": "ent-list-tags-tags=team%3Aalpha&tags=team%3Abeta&tags_match=all", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tags=team%3Aalpha&tags=team%3Abeta&tags_match=all"}
+{"id": "ent-list-tags-tags=team%3Aalpha&tags=typescript&tags_match=all_strict", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tags=team%3Aalpha&tags=typescript&tags_match=all_strict"}
+{"id": "ent-list-tags-tags=team%3Aalpha&tags=typescript&tags_match=exact", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tags=team%3Aalpha&tags=typescript&tags_match=exact"}
+{"id": "ent-list-tags-none", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?"}
+{"id": "ent-list-tags-tags=nodate&tags_match=any_strict", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tags=nodate&tags_match=any_strict"}
+{"id": "ent-list-tags-tags=typescript&tags_match=any", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tags=typescript&tags_match=any"}
+{"id": "ent-list-tags-tags=nope&tags_match=any_strict", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tags=nope&tags_match=any_strict"}
+{"id": "ent-list-tags-tags=", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tags="}
+{"id": "ent-list-tags-tags=team%3Aalpha&tags_match=bogus", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tags=team%3Aalpha&tags_match=bogus"}
+{"id": "ent-list-exact-untagged", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tags_match=exact"}
+{"id": "ent-list-tags-page", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tags=team:alpha&limit=1&offset=1"}
+{"id": "ent-list-tags-offset-huge", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tags=team:alpha&offset=1180591620717411303424"}
+{"id": "ent-list-groups-leaf", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tag_groups=%5B%7B%22tags%22%3A%20%5B%22team%3Abeta%22%5D%2C%20%22match%22%3A%20%22any_strict%22%7D%5D"}
+{"id": "ent-list-groups-or", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tag_groups=%5B%7B%22or%22%3A%20%5B%7B%22tags%22%3A%20%5B%22team%3Abeta%22%5D%2C%20%22match%22%3A%20%22any_strict%22%7D%2C%20%7B%22tags%22%3A%20%5B%22nodate%22%5D%2C%20%22match%22%3A%20%22any_strict%22%7D%5D%7D%5D"}
+{"id": "ent-list-groups-not", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tag_groups=%5B%7B%22not%22%3A%20%7B%22tags%22%3A%20%5B%22team%3Aalpha%22%5D%2C%20%22match%22%3A%20%22any_strict%22%7D%7D%5D"}
+{"id": "ent-list-groups-and2", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tag_groups=%5B%7B%22tags%22%3A%20%5B%22team%3Aalpha%22%5D%7D%2C%20%7B%22tags%22%3A%20%5B%22typescript%22%5D%2C%20%22match%22%3A%20%22all_strict%22%7D%5D"}
+{"id": "ent-list-groups-empty-list", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tag_groups=%5B%5D"}
+{"id": "ent-list-groups-fuzzy-typo", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tag_groups=%5B%7B%22tags%22%3A%20%5B%22typescropt%22%5D%2C%20%22resolve%22%3A%20%22fuzzy%22%7D%5D"}
+{"id": "ent-list-groups-fuzzy-case", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tag_groups=%5B%7B%22tags%22%3A%20%5B%22TYPESCRIPT%22%5D%2C%20%22resolve%22%3A%20%22fuzzy%22%2C%20%22match%22%3A%20%22exact%22%7D%5D"}
+{"id": "ent-list-groups-fuzzy-ns", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tag_groups=%5B%7B%22tags%22%3A%20%5B%22team%3Aalpah%22%2C%20%22team%3Abetta%22%5D%2C%20%22resolve%22%3A%20%22fuzzy%22%2C%20%22match%22%3A%20%22all%22%7D%5D"}
+{"id": "ent-list-groups-fuzzy-none", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tag_groups=%5B%7B%22tags%22%3A%20%5B%22zzzz%22%5D%2C%20%22resolve%22%3A%20%22fuzzy%22%7D%5D"}
+{"id": "ent-list-groups-fuzzy-not", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tag_groups=%5B%7B%22not%22%3A%20%7B%22tags%22%3A%20%5B%22team%3Aalpah%22%5D%2C%20%22resolve%22%3A%20%22fuzzy%22%2C%20%22match%22%3A%20%22any_strict%22%7D%7D%5D"}
+{"id": "ent-list-groups-fuzzy-exact-empty", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tag_groups=%5B%7B%22tags%22%3A%20%5B%5D%2C%20%22resolve%22%3A%20%22fuzzy%22%2C%20%22match%22%3A%20%22exact%22%7D%5D"}
+{"id": "ent-list-groups-extra-key", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tag_groups=%5B%7B%22tags%22%3A%20%5B%22team%3Abeta%22%5D%2C%20%22match%22%3A%20%22any_strict%22%2C%20%22x%22%3A%201%7D%5D"}
+{"id": "ent-list-groups-invalid-not-json", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tag_groups=nope", "ignore": ["detail"]}
+{"id": "ent-list-groups-invalid-object", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tag_groups=%7B%7D", "ignore": ["detail"]}
+{"id": "ent-list-groups-invalid-list-int", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tag_groups=%5B1%5D", "ignore": ["detail"]}
+{"id": "ent-list-groups-invalid-bad-match", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tag_groups=%5B%7B%22tags%22%3A%5B%22a%22%5D%2C%22match%22%3A%22x%22%7D%5D", "ignore": ["detail"]}
+{"id": "ent-list-groups-invalid-null", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tag_groups=null", "ignore": ["detail"]}
+{"id": "ent-list-groups-invalid-blank", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tag_groups=%20%20"}
+{"id": "ent-list-groups-and-tags", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tags=a&tag_groups=%5B%7B%22tags%22%3A%20%5B%22team%3Abeta%22%5D%2C%20%22match%22%3A%20%22any_strict%22%7D%5D"}
+{"id": "ent-list-groups-empty-and-tags", "method": "GET", "path": "/v1/default/banks/ent-fx/entities?tags=a&tag_groups=%5B%5D"}
+{"id": "ent-list-groups-missing-bank", "method": "GET", "path": "/v1/default/banks/ent-missing/entities?tag_groups=%5B%7B%22tags%22%3A%20%5B%22typescropt%22%5D%2C%20%22resolve%22%3A%20%22fuzzy%22%7D%5D"}
+{"id": "ent-list-groups-bad-missing-bank", "method": "GET", "path": "/v1/default/banks/ent-missing/entities?tag_groups=nope", "ignore": ["detail"]}
+{"id": "ent-fz-list", "method": "GET", "path": "/v1/default/banks/ent-fz/entities"}
+{"id": "ent-fz-any", "method": "GET", "path": "/v1/default/banks/ent-fz/entities?tag_groups=%5B%7B%22tags%22%3A%20%5B%22typescript%22%5D%2C%20%22resolve%22%3A%20%22fuzzy%22%7D%5D"}
+{"id": "ent-fz-exact-422", "method": "GET", "path": "/v1/default/banks/ent-fz/entities?tag_groups=%5B%7B%22tags%22%3A%20%5B%22typescript%22%2C%20%22typescriptx%22%5D%2C%20%22resolve%22%3A%20%22fuzzy%22%2C%20%22match%22%3A%20%22exact%22%7D%5D"}
+{"id": "ent-fz-exact-ok", "method": "GET", "path": "/v1/default/banks/ent-fz/entities?tag_groups=%5B%7B%22tags%22%3A%20%5B%22typescript1%22%2C%20%22mango%22%5D%2C%20%22resolve%22%3A%20%22fuzzy%22%2C%20%22match%22%3A%20%22exact%22%7D%5D"}
+{"id": "ent-fz-graph-422", "method": "GET", "path": "/v1/default/banks/ent-fz/entities/graph?tag_groups=%5B%7B%22tags%22%3A%20%5B%22typescript%22%2C%20%22typescriptx%22%5D%2C%20%22resolve%22%3A%20%22fuzzy%22%2C%20%22match%22%3A%20%22exact%22%7D%5D"}
+{"id": "ent-busy-vocab-422", "method": "GET", "path": "/v1/default/banks/ent-busy/entities?tag_groups=%5B%7B%22tags%22%3A%20%5B%22t1%22%5D%2C%20%22resolve%22%3A%20%22fuzzy%22%7D%5D"}
+{"id": "ent-busy-vocab-exact-ok", "method": "GET", "path": "/v1/default/banks/ent-busy/entities?tag_groups=%5B%7B%22tags%22%3A%20%5B%22t1%22%5D%7D%5D"}
+{"id": "ent-busy-list", "method": "GET", "path": "/v1/default/banks/ent-busy/entities"}
+{"id": "ent-busy-tags", "method": "GET", "path": "/v1/default/banks/ent-busy/entities?tags=t2&tags_match=any_strict"}
+{"id": "ent-bad-list", "method": "GET", "path": "/v1/default/banks/ent-bad/entities"}
+{"id": "ent-bad-detail-broken", "method": "GET", "path": "/v1/default/banks/ent-bad/entities/00000000-0000-4000-8028-000000000b01"}
+{"id": "ent-bad-detail-fine", "method": "GET", "path": "/v1/default/banks/ent-bad/entities/00000000-0000-4000-8028-000000000b02"}
+{"id": "ent-bad-detail-long", "method": "GET", "path": "/v1/default/banks/ent-bad/entities/00000000-0000-4000-8028-000000000b03"}
+{"id": "ent-bad-detail-plain", "method": "GET", "path": "/v1/default/banks/ent-bad/entities/00000000-0000-4000-8028-000000000b04"}
+{"id": "ent-bad-graph", "method": "GET", "path": "/v1/default/banks/ent-bad/entities/graph"}
+{"id": "ent-detail-alice", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/00000000-0000-4000-8028-000000000e01"}
+{"id": "ent-detail-dave-null-metadata", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/00000000-0000-4000-8028-000000000e05"}
+{"id": "ent-detail-eve-no-postings", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/00000000-0000-4000-8028-000000000e06"}
+{"id": "ent-detail-upper", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/00000000-0000-4000-8028-000000000E01"}
+{"id": "ent-detail-braces", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/{00000000-0000-4000-8028-000000000e01}"}
+{"id": "ent-detail-urn", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/urn:uuid:00000000-0000-4000-8028-000000000e01"}
+{"id": "ent-detail-nohyphen", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/00000000000040008028000000000e01"}
+{"id": "ent-detail-missing", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/11111111-2222-4333-8444-555555555555"}
+{"id": "ent-detail-not-uuid", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/nope"}
+{"id": "ent-detail-short", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/00000000-0000-4000-8028-000000000e0"}
+{"id": "ent-detail-busy-other-bank", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/00000000-0000-4000-8028-000000000a01"}
+{"id": "ent-detail-missing-bank", "method": "GET", "path": "/v1/default/banks/ent-missing/entities/00000000-0000-4000-8028-000000000e01"}
+{"id": "ent-detail-missing-bank-bad-uuid", "method": "GET", "path": "/v1/default/banks/ent-missing/entities/nope"}
+{"id": "ent-detail-alias", "method": "GET", "path": "/v1/default/banks/ent-fx-alias/entities/00000000-0000-4000-8028-000000000e01"}
+{"id": "ent-detail-tags-alpha", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/00000000-0000-4000-8028-000000000e01?tags=team:alpha"}
+{"id": "ent-detail-tags-hidden", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/00000000-0000-4000-8028-000000000e01?tags=team:beta&tags_match=any_strict"}
+{"id": "ent-detail-tags-eve", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/00000000-0000-4000-8028-000000000e06?tags=team:alpha"}
+{"id": "ent-detail-tags-nodate", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/00000000-0000-4000-8028-000000000e07?tags=nodate&tags_match=any_strict"}
+{"id": "ent-detail-groups-fuzzy", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/00000000-0000-4000-8028-000000000e01?tag_groups=%5B%7B%22tags%22%3A%20%5B%22typescropt%22%5D%2C%20%22resolve%22%3A%20%22fuzzy%22%7D%5D"}
+{"id": "ent-detail-groups-bad", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/00000000-0000-4000-8028-000000000e01?tag_groups=nope", "ignore": ["detail"]}
+{"id": "ent-detail-groups-and-tags", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/00000000-0000-4000-8028-000000000e01?tags=a&tag_groups=%5B%7B%22tags%22%3A%20%5B%22team%3Abeta%22%5D%2C%20%22match%22%3A%20%22any_strict%22%7D%5D"}
+{"id": "ent-detail-match-bogus", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/00000000-0000-4000-8028-000000000e01?tags_match=bogus"}
+{"id": "ent-detail-groups-bad-uuid-bad", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/nope?tag_groups=nope", "ignore": ["detail"]}
+{"id": "ent-detail-groups-fuzzy-uuid-bad", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/nope?tag_groups=%5B%7B%22tags%22%3A%20%5B%22typescropt%22%5D%2C%20%22resolve%22%3A%20%22fuzzy%22%7D%5D"}
+{"id": "ent-detail-busy-tags-everything", "method": "GET", "path": "/v1/default/banks/ent-busy/entities/00000000-0000-4000-8028-000000000a01?tags=t2&tags_match=any_strict"}
+{"id": "ent-detail-busy-tags-narrowed", "method": "GET", "path": "/v1/default/banks/ent-busy/entities/00000000-0000-4000-8028-000000000a02?tags=t2&tags_match=any_strict"}
+{"id": "ent-detail-busy-tags-hidden", "method": "GET", "path": "/v1/default/banks/ent-busy/entities/00000000-0000-4000-8028-000000000a02?tags=t9&tags_match=any_strict"}
+{"id": "ent-detail-busy-vocab-422", "method": "GET", "path": "/v1/default/banks/ent-busy/entities/00000000-0000-4000-8028-000000000a01?tag_groups=%5B%7B%22tags%22%3A%20%5B%22t1%22%5D%2C%20%22resolve%22%3A%20%22fuzzy%22%7D%5D"}
+{"id": "ent-graph-missing-bank", "method": "GET", "path": "/v1/default/banks/ent-missing/entities/graph"}
+{"id": "ent-graph-empty", "method": "GET", "path": "/v1/default/banks/ent-empty/entities/graph"}
+{"id": "ent-graph", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph"}
+{"id": "ent-graph-alias", "method": "GET", "path": "/v1/default/banks/ent-fx-alias/entities/graph"}
+{"id": "ent-graph-min_count=2", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?min_count=2"}
+{"id": "ent-graph-min_count=3", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?min_count=3"}
+{"id": "ent-graph-min_count=0", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?min_count=0"}
+{"id": "ent-graph-min_count=-5", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?min_count=-5"}
+{"id": "ent-graph-min_count=100", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?min_count=100"}
+{"id": "ent-graph-limit=1", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?limit=1"}
+{"id": "ent-graph-limit=0", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?limit=0"}
+{"id": "ent-graph-limit=9999", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?limit=9999"}
+{"id": "ent-graph-limit=-1", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?limit=-1"}
+{"id": "ent-graph-min_count=abc", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?min_count=abc"}
+{"id": "ent-graph-min_count=3000000000", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?min_count=3000000000"}
+{"id": "ent-graph-min_count=1180591620717411303424", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?min_count=1180591620717411303424"}
+{"id": "ent-graph-limit=2&min_count=1", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?limit=2&min_count=1"}
+{"id": "ent-graph-tags=team:alpha", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?tags=team:alpha"}
+{"id": "ent-graph-tags=team:alpha&tags_match=any_strict", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?tags=team:alpha&tags_match=any_strict"}
+{"id": "ent-graph-tags=team:alpha&tags=typescript&tags_match=all", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?tags=team:alpha&tags=typescript&tags_match=all"}
+{"id": "ent-graph-tags_match=exact", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?tags_match=exact"}
+{"id": "ent-graph-tags=nodate&tags_match=any_strict", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?tags=nodate&tags_match=any_strict"}
+{"id": "ent-graph-tags=team:alpha&min_count=2", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?tags=team:alpha&min_count=2"}
+{"id": "ent-graph-tags=team:alpha&min_count=3000000000", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?tags=team:alpha&min_count=3000000000"}
+{"id": "ent-graph-tags=team:alpha&min_count=1180591620717411303424", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?tags=team:alpha&min_count=1180591620717411303424"}
+{"id": "ent-graph-tags=team:alpha&limit=1", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?tags=team:alpha&limit=1"}
+{"id": "ent-graph-tags_match=bogus", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?tags_match=bogus"}
+{"id": "ent-graph-groups-leaf", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?tag_groups=%5B%7B%22tags%22%3A%20%5B%22team%3Abeta%22%5D%2C%20%22match%22%3A%20%22any_strict%22%7D%5D"}
+{"id": "ent-graph-groups-not", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?tag_groups=%5B%7B%22not%22%3A%20%7B%22tags%22%3A%20%5B%22team%3Aalpha%22%5D%2C%20%22match%22%3A%20%22any_strict%22%7D%7D%5D"}
+{"id": "ent-graph-groups-fuzzy-typo", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?tag_groups=%5B%7B%22tags%22%3A%20%5B%22typescropt%22%5D%2C%20%22resolve%22%3A%20%22fuzzy%22%7D%5D"}
+{"id": "ent-graph-groups-fuzzy-ns", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?tag_groups=%5B%7B%22tags%22%3A%20%5B%22team%3Aalpah%22%2C%20%22team%3Abetta%22%5D%2C%20%22resolve%22%3A%20%22fuzzy%22%2C%20%22match%22%3A%20%22all%22%7D%5D"}
+{"id": "ent-graph-groups-empty-list", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?tag_groups=%5B%5D"}
+{"id": "ent-graph-groups-bad", "method": "GET", "path": "/v1/default/banks/ent-fx/entities/graph?tag_groups=nope", "ignore": ["detail"]}
+{"id": "ent-graph-busy", "method": "GET", "path": "/v1/default/banks/ent-busy/entities/graph"}
+{"id": "ent-graph-busy-tags", "method": "GET", "path": "/v1/default/banks/ent-busy/entities/graph?tags=t2&tags_match=any_strict"}
+{"id": "ent-regenerate", "method": "POST", "path": "/v1/default/banks/ent-fx/entities/00000000-0000-4000-8028-000000000e01/regenerate"}

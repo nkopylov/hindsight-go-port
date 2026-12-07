@@ -1,0 +1,144 @@
+package main
+
+import (
+	"errors"
+	"io"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
+	"github.com/nkopylov/hindsight-go-port/internal/config"
+)
+
+func loadCfg(t *testing.T, env ...string) *config.Config {
+	t.Helper()
+	c, err := config.Load(env)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c
+}
+
+func TestParseFlagsDefaults(t *testing.T) {
+	o, err := parseFlags(nil, loadCfg(t, "HINDSIGHT_API_PORT=9001", "HINDSIGHT_API_WORKERS=3"), io.Discard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if o.host != "0.0.0.0" || o.port != 9001 || o.workers != 3 || o.logLevel != "info" || o.accessLog {
+		t.Fatalf("%+v", o)
+	}
+	o, _ = parseFlags(nil, loadCfg(t, "HINDSIGHT_API_HOST=127.0.0.1", "HINDSIGHT_API_ACCESS_LOG=true", "HINDSIGHT_API_LOG_LEVEL=debug"), io.Discard)
+	if o.host != "127.0.0.1" || !o.accessLog || o.logLevel != "debug" {
+		t.Fatalf("%+v", o)
+	}
+}
+
+func TestParseFlagsOverrides(t *testing.T) {
+	var stderr strings.Builder
+	o, err := parseFlags([]string{"--host", "::1", "--port=9", "--workers", "4", "--access-log", "--no-access-log",
+		"--log-level", "trace", "--idle-timeout", "5", "--proxy-headers", "--forwarded-allow-ips", "*", "--reload"},
+		loadCfg(t, "HINDSIGHT_API_ACCESS_LOG=true"), &stderr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if o.host != "::1" || o.port != 9 || o.workers != 4 || o.accessLog || o.logLevel != "trace" {
+		t.Fatalf("%+v", o)
+	}
+	for _, want := range []string{
+		"--idle-timeout 5 is ignored: the daemon no longer auto-exits when idle.",
+		"--workers 4 is ignored: this server runs one process",
+	} {
+		if !strings.Contains(stderr.String(), want) {
+			t.Errorf("stderr lacks %q:\n%s", want, stderr.String())
+		}
+	}
+}
+
+func TestParseFlagsErrors(t *testing.T) {
+	for _, args := range [][]string{
+		{"--log-level", "verbose"},
+		{"--port", "abc"},
+		{"--workers", "1.5"},
+		{"--daemon"},
+		{"--bogus"},
+	} {
+		if _, err := parseFlags(args, loadCfg(t), io.Discard); err == nil {
+			t.Errorf("%v accepted", args)
+		}
+	}
+}
+
+func TestWaitForPort(t *testing.T) {
+	ln, err := net.Listen("tcp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	port := ln.Addr().(*net.TCPAddr).Port
+	start := clock.MonoNow()
+	err = waitForPort("127.0.0.1", port, 300*time.Millisecond, 100*time.Millisecond)
+	if !errors.Is(err, syscall.EADDRINUSE) || !strings.HasPrefix(err.Error(), "[Errno ") || !strings.Contains(err.Error(), "Address already in use") {
+		t.Fatalf("err %v", err)
+	}
+	if d := clock.Since(start); d < 300*time.Millisecond {
+		t.Fatalf("gave up after %s, before the grace period", d)
+	}
+	_ = ln.Close()
+	if err := waitForPort("127.0.0.1", port, time.Second, 100*time.Millisecond); err != nil {
+		t.Fatalf("free port: %v", err)
+	}
+	if err := waitForPort("::1", 0, 0, time.Millisecond); err != nil {
+		t.Fatalf("ipv6 loopback: %v", err)
+	}
+}
+
+func TestReleasedPortIsWaitedFor(t *testing.T) {
+	ln, err := net.Listen("tcp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	port := ln.Addr().(*net.TCPAddr).Port
+	go func() {
+		time.Sleep(200 * time.Millisecond)
+		_ = ln.Close()
+	}()
+	if err := waitForPort("127.0.0.1", port, 3*time.Second, 50*time.Millisecond); err != nil {
+		t.Fatalf("port released during the grace period: %v", err)
+	}
+}
+
+func TestDotEnvIsNotRead(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, ".env"), []byte("HINDSIGHT_API_PORT=1234\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(dir)
+	cfg, err := loadConfig([]string{"HINDSIGHT_API_LOG_LEVEL=info"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Static.Port != 8888 {
+		t.Fatalf("port %d: .env was read", cfg.Static.Port)
+	}
+}
+
+func TestDateHeaderFollowsClock(t *testing.T) {
+	at := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	h := dateHeader(clock.NewFixed(at), http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {}))
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest("GET", "/", nil))
+	if got := w.Header().Get("Date"); got != "Fri, 02 Jan 2026 03:04:05 GMT" {
+		t.Fatalf("Date %q", got)
+	}
+	w = httptest.NewRecorder()
+	dateHeader(clock.Real{}, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {})).ServeHTTP(w, httptest.NewRequest("GET", "/", nil))
+	if got := w.Header().Get("Date"); got != "" {
+		t.Fatalf("real clock: Date %q set by the middleware (net/http sets it)", got)
+	}
+}

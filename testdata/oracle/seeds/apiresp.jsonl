@@ -1,0 +1,6 @@
+{"fn": "apiresp.models", "args": {}, "expect": "ok"}
+{"fn": "apiresp.dump", "args": {"schema": "LivenessResponse", "value": {"status": "alive", "version": "1", "uptime_seconds": {"$f64": "3ff0000000000000"}}}, "expect": "ok"}
+{"fn": "apiresp.dump", "args": {"schema": "DocumentEvent", "value": {"document_id": "d", "kind": "retain", "created_at": {"$datetime": {"y": 2024, "mo": 5, "d": 6, "h": 7, "mi": 8, "s": 9, "us": 120000, "tz": "utc"}}}}, "expect": "ok"}
+{"fn": "apiresp.dump", "args": {"schema": "TagItem", "value": {"tag": "a", "count": 1, "extra": 2}, "via_route": false}, "expect": "ok"}
+{"fn": "apiresp.dump", "args": {"schema": "MemoryGraphNodeData", "value": {"id": "1", "label": "l", "text": "t", "date": "d", "context": "c", "entities": "None", "color": "#fff", "x": [1, null]}}, "expect": "ok"}
+{"fn": "apiresp.dump", "args": {"schema": "NoSuchResponse", "value": {}}, "expect": "OracleArgError"}

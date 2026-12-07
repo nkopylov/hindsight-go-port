@@ -1,0 +1,704 @@
+{
+ "route": 135,
+ "name": "api_list_llm_requests",
+ "methods": [
+  "GET"
+ ],
+ "path": "/v1/default/banks/{bank_id}/llm-requests",
+ "cases": [
+  {
+   "name": "valid",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "unknown-query",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "zz_unknown=1\u0026zz_unknown=2\u0026zz_other",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json",
+     "x-ignored-params": "zz_unknown, zz_other"
+    }
+   }
+  },
+  {
+   "name": "query:status=empty",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "status=",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:status=unicode",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "status=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82+%F0%9F%A7%A0",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:operation=empty",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "operation=",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:operation=unicode",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "operation=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82+%F0%9F%A7%A0",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:scope=empty",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "scope=",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:scope=unicode",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "scope=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82+%F0%9F%A7%A0",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:call_type=bogus",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "call_type=bogus",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"query\",\"call_type\"],\"msg\":\"Input should be 'llm', 'embedding', 'rerank' or 'decision'\",\"input\":\"bogus\",\"ctx\":{\"expected\":\"'llm', 'embedding', 'rerank' or 'decision'\"}}]}"
+   }
+  },
+  {
+   "name": "query:call_type=empty",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "call_type=",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"query\",\"call_type\"],\"msg\":\"Input should be 'llm', 'embedding', 'rerank' or 'decision'\",\"input\":\"\",\"ctx\":{\"expected\":\"'llm', 'embedding', 'rerank' or 'decision'\"}}]}"
+   }
+  },
+  {
+   "name": "query:call_type=upper",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "call_type=LLM",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"query\",\"call_type\"],\"msg\":\"Input should be 'llm', 'embedding', 'rerank' or 'decision'\",\"input\":\"LLM\",\"ctx\":{\"expected\":\"'llm', 'embedding', 'rerank' or 'decision'\"}}]}"
+   }
+  },
+  {
+   "name": "query:provider=empty",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "provider=",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:provider=unicode",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "provider=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82+%F0%9F%A7%A0",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:trace_id=empty",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "trace_id=",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:trace_id=unicode",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "trace_id=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82+%F0%9F%A7%A0",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:document_id=empty",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "document_id=",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:document_id=unicode",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "document_id=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82+%F0%9F%A7%A0",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:memory_id=empty",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "memory_id=",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:memory_id=unicode",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "memory_id=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82+%F0%9F%A7%A0",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:group=not-bool",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "group=maybe",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"query\",\"group\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"maybe\"}]}"
+   }
+  },
+  {
+   "name": "query:group=yes",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "group=YES",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:group=zero",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "group=0",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:group=two",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "group=2",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"query\",\"group\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"2\"}]}"
+   }
+  },
+  {
+   "name": "query:group=empty",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "group=",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"query\",\"group\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"\"}]}"
+   }
+  },
+  {
+   "name": "query:start_date=date-2024-13-01",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "start_date=2024-13-01",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Invalid start_date: '2024-13-01' is not an ISO-8601 datetime.\"}"
+   }
+  },
+  {
+   "name": "query:start_date=date-2024-01-01",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "start_date=2024-01-01",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:start_date=date-2024-01-01T00:00:00Z",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "start_date=2024-01-01T00%3A00%3A00Z",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:start_date=date-2024-01-01T00:00:00+02:00",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "start_date=2024-01-01T00%3A00%3A00%2B02%3A00",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:start_date=date-yesterday",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "start_date=yesterday",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Invalid start_date: 'yesterday' is not an ISO-8601 datetime.\"}"
+   }
+  },
+  {
+   "name": "query:end_date=date-2024-13-01",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "end_date=2024-13-01",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Invalid end_date: '2024-13-01' is not an ISO-8601 datetime.\"}"
+   }
+  },
+  {
+   "name": "query:end_date=date-2024-01-01",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "end_date=2024-01-01",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:end_date=date-2024-01-01T00:00:00Z",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "end_date=2024-01-01T00%3A00%3A00Z",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:end_date=date-2024-01-01T00:00:00+02:00",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "end_date=2024-01-01T00%3A00%3A00%2B02%3A00",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:end_date=date-yesterday",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "end_date=yesterday",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Invalid end_date: 'yesterday' is not an ISO-8601 datetime.\"}"
+   }
+  },
+  {
+   "name": "query:limit=not-int",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "limit=abc",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
+   }
+  },
+  {
+   "name": "query:limit=float",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "limit=1.5",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"1.5\"}]}"
+   }
+  },
+  {
+   "name": "query:limit=float-zero",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "limit=5.0",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:limit=spaces",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "limit=+7+",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:limit=empty",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "limit=",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"\"}]}"
+   }
+  },
+  {
+   "name": "query:limit=huge",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "limit=99999999999999999999999",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:limit=repeated",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "limit=abc\u0026limit=3",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:limit=below-ge",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "limit=0",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":\"0\",\"ctx\":{\"ge\":1}}]}"
+   }
+  },
+  {
+   "name": "query:limit=above-cap",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "limit=50000",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:offset=not-int",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "offset=abc",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"offset\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
+   }
+  },
+  {
+   "name": "query:offset=float",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "offset=1.5",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"offset\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"1.5\"}]}"
+   }
+  },
+  {
+   "name": "query:offset=float-zero",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "offset=5.0",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:offset=spaces",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "offset=+7+",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:offset=empty",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "offset=",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"offset\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"\"}]}"
+   }
+  },
+  {
+   "name": "query:offset=huge",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "offset=99999999999999999999999",
+   "response": {
+    "status": 500,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"invalid input for query argument $3: 99999999999999999999999 (value out of int64 range)\"}"
+   }
+  },
+  {
+   "name": "query:offset=repeated",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "offset=abc\u0026offset=3",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:offset=below-ge",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "offset=-1",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"offset\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":\"-1\",\"ctx\":{\"ge\":0}}]}"
+   }
+  },
+  {
+   "name": "query:all-invalid",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "query": "call_type=bogus\u0026group=maybe\u0026limit=abc\u0026offset=abc",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"literal_error\",\"loc\":[\"query\",\"call_type\"],\"msg\":\"Input should be 'llm', 'embedding', 'rerank' or 'decision'\",\"input\":\"bogus\",\"ctx\":{\"expected\":\"'llm', 'embedding', 'rerank' or 'decision'\"}},{\"type\":\"bool_parsing\",\"loc\":[\"query\",\"group\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"maybe\"},{\"type\":\"int_parsing\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"},{\"type\":\"int_parsing\",\"loc\":[\"query\",\"offset\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
+   }
+  },
+  {
+   "name": "path:bank_id=missing-bank",
+   "method": "GET",
+   "path": "/v1/default/banks/g4-missing/llm-requests",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "path:bank_id=encoded-slash",
+   "method": "GET",
+   "path": "/v1/default/banks/a%2Fb/llm-requests",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Not Found\"}"
+   }
+  },
+  {
+   "name": "routing:trailing-slash",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/llm-requests/",
+   "routing": true,
+   "response": {
+    "status": 307,
+    "headers": {
+     "location": "http://testserver/v1/default/banks/g4bank/llm-requests"
+    },
+    "body": ""
+   }
+  },
+  {
+   "name": "routing:wrong-method",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/llm-requests",
+   "routing": true,
+   "response": {
+    "status": 405,
+    "headers": {
+     "allow": "GET",
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Method Not Allowed\"}"
+   }
+  }
+ ]
+}

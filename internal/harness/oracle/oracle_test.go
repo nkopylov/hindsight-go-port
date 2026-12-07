@@ -90,6 +90,67 @@ func TestRoundTrip(t *testing.T) {
 	}
 	t.Logf("%d calls, 0 protocol failures, 0 restarts", calls)
 
+	t.Run("batch", func(t *testing.T) {
+		res, err := p.CallBatch(ctx, []BatchCall{
+			{Fn: "pyfmt.len", Args: map[string]string{"text": "日本"}},
+			{Fn: "pyfmt.format", Args: map[string]any{"template": "{x}"}},
+			{Fn: "no.such"},
+			{Fn: "pyfmt.len", Args: map[string]any{}},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(res) != 4 || res[0].Err != nil || string(res[0].Raw) != "2" {
+			t.Fatalf("batch: %+v", res)
+		}
+		for i, want := range []string{"", "KeyError", "UnknownFunction", "OracleArgError"} {
+			if i > 0 && (res[i].Err == nil || res[i].Err.Class != want || res[i].Raw != nil) {
+				t.Errorf("item %d: got %+v, want class %s", i, res[i], want)
+			}
+		}
+		if res, err := p.CallBatch(ctx, nil); err != nil || len(res) != 0 {
+			t.Fatalf("empty batch: %v, %v", res, err)
+		}
+
+		many := make([]BatchCall, calls)
+		strs := make([]string, len(many))
+		for i := range many {
+			strs[i] = randString(rand.New(rand.NewPCG(uint64(i), 17)))
+			many[i] = BatchCall{Fn: "pyfmt.len", Args: map[string]string{"text": strs[i]}}
+		}
+		res, err = p.CallMany(ctx, many, 333)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(res) != len(many) {
+			t.Fatalf("%d results for %d calls", len(res), len(many))
+		}
+		for i, r := range res {
+			var n int
+			if r.Err != nil || json.Unmarshal(r.Raw, &n) != nil || n != utf8.RuneCountInString(strs[i]) {
+				t.Fatalf("call %d (%q): %s %v", i, strs[i], r.Raw, r.Err)
+			}
+		}
+		if n := p.Restarts(); n != 0 {
+			t.Fatalf("%d restarts without a crash", n)
+		}
+		t.Logf("%d calls in batches of 333, 0 mismatches", len(many))
+
+		q := startPool(t, Options{Procs: 2})
+		if _, err := q.CallMany(ctx, []BatchCall{{Fn: "_ctl.exit"}}, 1); !errors.Is(err, ErrExited) {
+			t.Fatalf("CallMany with a crashing call: got %v, want ErrExited", err)
+		}
+		for range 2 {
+			res, err := q.CallBatch(ctx, []BatchCall{{Fn: "pyfmt.len", Args: map[string]string{"text": "x"}}})
+			if err != nil || string(res[0].Raw) != "1" {
+				t.Fatalf("after crash: %v %v", res, err)
+			}
+		}
+		if q.Restarts() != 1 {
+			t.Fatalf("restarts = %d, want 1", q.Restarts())
+		}
+	})
+
 	t.Run("restart after crash", func(t *testing.T) {
 		for range 4 { // every process of the pool
 			_, err := p.Call(ctx, "_ctl.exit", map[string]any{"code": 3})

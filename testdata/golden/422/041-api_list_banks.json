@@ -1,0 +1,310 @@
+{
+ "route": 41,
+ "name": "api_list_banks",
+ "methods": [
+  "GET"
+ ],
+ "path": "/v1/default/banks",
+ "cases": [
+  {
+   "name": "valid",
+   "method": "GET",
+   "path": "/v1/default/banks",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "unknown-query",
+   "method": "GET",
+   "path": "/v1/default/banks",
+   "query": "zz_unknown=1\u0026zz_unknown=2\u0026zz_other",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json",
+     "x-ignored-params": "zz_unknown, zz_other"
+    }
+   }
+  },
+  {
+   "name": "query:q=empty",
+   "method": "GET",
+   "path": "/v1/default/banks",
+   "query": "q=",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:q=unicode",
+   "method": "GET",
+   "path": "/v1/default/banks",
+   "query": "q=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82+%F0%9F%A7%A0",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:limit=not-int",
+   "method": "GET",
+   "path": "/v1/default/banks",
+   "query": "limit=abc",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
+   }
+  },
+  {
+   "name": "query:limit=float",
+   "method": "GET",
+   "path": "/v1/default/banks",
+   "query": "limit=1.5",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"1.5\"}]}"
+   }
+  },
+  {
+   "name": "query:limit=float-zero",
+   "method": "GET",
+   "path": "/v1/default/banks",
+   "query": "limit=5.0",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:limit=spaces",
+   "method": "GET",
+   "path": "/v1/default/banks",
+   "query": "limit=+7+",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:limit=empty",
+   "method": "GET",
+   "path": "/v1/default/banks",
+   "query": "limit=",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"\"}]}"
+   }
+  },
+  {
+   "name": "query:limit=huge",
+   "method": "GET",
+   "path": "/v1/default/banks",
+   "query": "limit=99999999999999999999999",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:limit=repeated",
+   "method": "GET",
+   "path": "/v1/default/banks",
+   "query": "limit=abc\u0026limit=3",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:limit=below-ge",
+   "method": "GET",
+   "path": "/v1/default/banks",
+   "query": "limit=-1",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":\"-1\",\"ctx\":{\"ge\":0}}]}"
+   }
+  },
+  {
+   "name": "query:limit=above-cap",
+   "method": "GET",
+   "path": "/v1/default/banks",
+   "query": "limit=100000",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:offset=not-int",
+   "method": "GET",
+   "path": "/v1/default/banks",
+   "query": "offset=abc",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"offset\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
+   }
+  },
+  {
+   "name": "query:offset=float",
+   "method": "GET",
+   "path": "/v1/default/banks",
+   "query": "offset=1.5",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"offset\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"1.5\"}]}"
+   }
+  },
+  {
+   "name": "query:offset=float-zero",
+   "method": "GET",
+   "path": "/v1/default/banks",
+   "query": "offset=5.0",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:offset=spaces",
+   "method": "GET",
+   "path": "/v1/default/banks",
+   "query": "offset=+7+",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:offset=empty",
+   "method": "GET",
+   "path": "/v1/default/banks",
+   "query": "offset=",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"offset\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"\"}]}"
+   }
+  },
+  {
+   "name": "query:offset=huge",
+   "method": "GET",
+   "path": "/v1/default/banks",
+   "query": "offset=99999999999999999999999",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:offset=repeated",
+   "method": "GET",
+   "path": "/v1/default/banks",
+   "query": "offset=abc\u0026offset=3",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:offset=below-ge",
+   "method": "GET",
+   "path": "/v1/default/banks",
+   "query": "offset=-1",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"offset\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":\"-1\",\"ctx\":{\"ge\":0}}]}"
+   }
+  },
+  {
+   "name": "query:all-invalid",
+   "method": "GET",
+   "path": "/v1/default/banks",
+   "query": "limit=abc\u0026offset=abc",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"},{\"type\":\"int_parsing\",\"loc\":[\"query\",\"offset\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
+   }
+  },
+  {
+   "name": "routing:trailing-slash",
+   "method": "GET",
+   "path": "/v1/default/banks/",
+   "routing": true,
+   "response": {
+    "status": 307,
+    "headers": {
+     "location": "http://testserver/v1/default/banks"
+    },
+    "body": ""
+   }
+  },
+  {
+   "name": "routing:wrong-method",
+   "method": "POST",
+   "path": "/v1/default/banks",
+   "routing": true,
+   "response": {
+    "status": 405,
+    "headers": {
+     "allow": "GET",
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Method Not Allowed\"}"
+   }
+  }
+ ]
+}

@@ -1,0 +1,255 @@
+// Command hindsight-api is the Hindsight API server. Startup order: configuration, the bind
+// probe, then (concurrently) the embedded Postgres and the embedding dimension, the schema, the
+// pool with its session settings, the engine and finally the HTTP listener.
+package main
+
+import (
+	"context"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"log/slog"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"strconv"
+	"sync"
+	"syscall"
+	"time"
+
+	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
+	"github.com/nkopylov/hindsight-go-port/internal/config"
+	"github.com/nkopylov/hindsight-go-port/internal/db/pg0"
+	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
+	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
+	"github.com/nkopylov/hindsight-go-port/internal/embeddings/dimension"
+	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
+	"github.com/nkopylov/hindsight-go-port/internal/metrics"
+)
+
+const (
+	portInUseGrace    = 5 * time.Second
+	portInUseInterval = 500 * time.Millisecond
+	keepAliveTimeout  = 30 * time.Second
+	shutdownTimeout   = 5 * time.Second
+	envModelInit      = "HINDSIGHT_API_MODEL_INIT_TIMEOUT"
+	exitStartup       = 3
+)
+
+func main() {
+	os.Exit(run(os.Args[1:], os.Environ(), os.Stderr))
+}
+
+// loadConfig reads the configuration from environ only; no .env file is consulted.
+func loadConfig(environ []string) (*config.Config, error) { return config.Load(environ) }
+
+func run(args, environ []string, stderr io.Writer) int {
+	started := clock.MonoNow()
+	cfg, err := loadConfig(environ)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
+		return 1
+	}
+	o, err := parseFlags(args, cfg, stderr)
+	if errors.Is(err, flag.ErrHelp) {
+		return 0
+	}
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "hindsight-api: error: %v\n", err)
+		return 2
+	}
+	slog.SetDefault(slog.New(slog.NewTextHandler(stderr, &slog.HandlerOptions{Level: slogLevel(o.logLevel)})))
+
+	if err := waitForPort(o.host, o.port, portInUseGrace, portInUseInterval); err != nil {
+		_, _ = fmt.Fprintf(stderr, "Error: cannot bind %s:%d: %v\n", o.host, o.port, err)
+		return 1
+	}
+	auth, err := apikey.FromEnv(environ, cfg.Static.DatabaseSchema)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
+		return 1
+	}
+	clk, err := clock.FromEnv()
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
+		return 1
+	}
+
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+	eng, pg, err := startEngine(ctx, cfg, environ, auth, clk)
+	if err != nil {
+		slog.Error("Application startup failed", "error", err)
+		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
+		return exitStartup
+	}
+	defer stopPg0(pg)
+	defer eng.Close()
+
+	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: metrics.New(), Started: started})
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
+		return exitStartup
+	}
+	h := srv.Handler()
+	if o.accessLog {
+		h = accessLog(h)
+	}
+	httpSrv := &http.Server{Handler: dateHeader(clk, h), IdleTimeout: keepAliveTimeout}
+	addr := net.JoinHostPort(o.host, strconv.Itoa(o.port))
+	ln, err := net.Listen("tcp", addr)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "Error: cannot bind %s:%d: %v\n", o.host, o.port, err)
+		return 1
+	}
+	serveErr := make(chan error, 1)
+	go func() {
+		if o.sslCertfile != "" || o.sslKeyfile != "" {
+			serveErr <- httpSrv.ServeTLS(ln, o.sslCertfile, o.sslKeyfile)
+			return
+		}
+		serveErr <- httpSrv.Serve(ln)
+	}()
+	scheme := "http"
+	if o.sslCertfile != "" {
+		scheme = "https"
+	}
+	slog.Info(fmt.Sprintf("Hindsight API running on %s://%s (Press CTRL+C to quit)", scheme, addr))
+
+	select {
+	case err := <-serveErr:
+		slog.Error("server stopped", "error", err)
+		return 1
+	case <-ctx.Done():
+	}
+	slog.Info("Shutting down")
+	sctx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
+	defer cancel()
+	if err := httpSrv.Shutdown(sctx); err != nil {
+		_ = httpSrv.Close()
+	}
+	srv.Drain()
+	return 0
+}
+
+// startEngine brings up the database and the engine: the embedded Postgres and the embedding
+// dimension concurrently under the model-init timeout, then the schema, then the pool.
+func startEngine(ctx context.Context, cfg *config.Config, environ []string, auth apikey.Authenticator, clk clock.Clock) (*engine.Engine, *pg0.Instance, error) {
+	s := &cfg.Static
+	timeout := time.Duration(s.ModelInitTimeout * float64(time.Second))
+	ictx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	var (
+		wg      sync.WaitGroup
+		uri     string
+		started *pg0.Instance
+		dim     dimension.Result
+		pgErr   error
+		dimErr  error
+	)
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		uri, started, pgErr = pg0.Resolve(ictx, s.DatabaseURL)
+	}()
+	go func() {
+		defer wg.Done()
+		dim, dimErr = dimension.Resolve(ictx, s, environ)
+	}()
+	wg.Wait()
+	if err := errors.Join(pgErr, dimErr); err != nil {
+		stopPg0(started)
+		if errors.Is(ictx.Err(), context.DeadlineExceeded) {
+			return nil, nil, &startupError{msg: fmt.Sprintf("Model/connection initialization did not complete within %gs. "+
+				"A model load (embeddings/cross-encoder) is likely blocked — e.g. an offline model download or an "+
+				"unreachable embeddings/reranker provider. Increase %s if the first-time model download legitimately "+
+				"needs more time.", s.ModelInitTimeout, envModelInit)}
+		}
+		return nil, nil, err
+	}
+	actions, err := schema.Startup(ctx, schema.URL(s, uri), schema.OptionsFromConfig(s, dim.Dimension))
+	if err != nil {
+		stopPg0(started)
+		return nil, nil, err
+	}
+	slog.Info(fmt.Sprintf("Schema startup: %v (dimension %d, %s)", actions, dim.Dimension, dim.ModelID))
+	p, err := pool.Open(ctx, pool.OptionsFromConfig(s, uri, dim.ModelID))
+	if err != nil {
+		stopPg0(started)
+		return nil, nil, err
+	}
+	return engine.New(cfg, p, auth, clk), started, nil
+}
+
+type startupError struct{ msg string }
+
+func (e *startupError) Error() string { return e.msg }
+
+func stopPg0(in *pg0.Instance) {
+	if in == nil {
+		return
+	}
+	if err := in.Stop(context.Background()); err != nil {
+		slog.Error(fmt.Sprintf("Error stopping pg0: %v", err))
+		return
+	}
+	slog.Info("pg0 stopped.")
+}
+
+// dateHeader stamps responses with the harness clock; with the real clock net/http does it.
+func dateHeader(c clock.Clock, next http.Handler) http.Handler {
+	if _, ok := c.(clock.Real); ok {
+		return next
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Date", c.Now().UTC().Format(http.TimeFormat))
+		next.ServeHTTP(w, r)
+	})
+}
+
+type statusRecorder struct {
+	http.ResponseWriter
+	status int
+}
+
+func (s *statusRecorder) WriteHeader(code int) {
+	if s.status == 0 {
+		s.status = code
+	}
+	s.ResponseWriter.WriteHeader(code)
+}
+
+func (s *statusRecorder) Write(b []byte) (int, error) {
+	if s.status == 0 {
+		s.status = http.StatusOK
+	}
+	return s.ResponseWriter.Write(b)
+}
+
+func (s *statusRecorder) Unwrap() http.ResponseWriter { return s.ResponseWriter }
+
+func accessLog(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		rec := &statusRecorder{ResponseWriter: w}
+		next.ServeHTTP(rec, r)
+		slog.Info(fmt.Sprintf("%s - \"%s %s %s\" %d", r.RemoteAddr, r.Method, r.RequestURI, r.Proto, rec.status))
+	})
+}
+
+func slogLevel(level string) slog.Level {
+	switch level {
+	case "critical":
+		return slog.LevelError + 4
+	case "error":
+		return slog.LevelError
+	case "warning":
+		return slog.LevelWarn
+	case "debug", "trace":
+		return slog.LevelDebug
+	}
+	return slog.LevelInfo
+}

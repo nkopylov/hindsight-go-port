@@ -1,0 +1,295 @@
+"""config.* oracle functions (internal/config, internal/configresolver, plan P1.14, P1.15)."""
+
+import asyncio
+import contextlib
+import dataclasses
+import json
+import os
+import subprocess
+import sys
+
+from oracle_fns import OracleArgError, _arg, _hs, fn, to_json
+
+
+@fn("config.configurable_fields")
+def _configurable_fields(a):
+    return sorted(_hs("config").HindsightConfig.get_configurable_fields())
+
+
+def _typed(v):
+    return {"t": type(v).__name__, "v": to_json(sorted(v) if isinstance(v, frozenset) else v)}
+
+
+@fn("config.from_env")
+def _from_env(a):
+    """HindsightConfig.from_env() with exactly {"env": {...}} as the process environment.
+
+    Returns {"fields": {name: {"t": type name, "v": value}}} in dataclass order, plus the
+    configurable and credential sets; a startup error propagates as the exception.
+    """
+    env = _arg(a, "env", dict)
+    if not all(isinstance(k, str) and isinstance(v, str) for k, v in env.items()):
+        raise OracleArgError("env must map str to str")
+    cfg_mod = _hs("config")
+    saved = dict(os.environ)
+    os.environ.clear()
+    os.environ.update(env)
+    try:
+        cfg = cfg_mod.HindsightConfig.from_env()
+    finally:
+        os.environ.clear()
+        os.environ.update(saved)
+    fields = {f.name: _typed(getattr(cfg, f.name)) for f in dataclasses.fields(cfg)}
+    return {
+        "fields": fields,
+        "configurable": sorted(cfg.get_configurable_fields()),
+        "credential": sorted(cfg.get_credential_fields()),
+    }
+
+
+_CONFIG_CACHE = {}
+_SEEDED = None
+
+
+def _seeded(name, a):
+    """Run name(a) in a child oracle server with PYTHONHASHSEED=0, as the reference server runs.
+
+    This server runs under -I, which ignores PYTHONHASHSEED; the resolver's messages and public
+    dict follow set iteration order, so they are produced where the seed applies.
+    """
+    global _SEEDED
+    if _SEEDED is None or _SEEDED.poll() is not None:
+        env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
+        env["PYTHONHASHSEED"] = "0"
+        server = os.path.join(os.path.dirname(os.path.abspath(__file__)), "server.py")
+        _SEEDED = subprocess.Popen([sys.executable, "-s", "-P", server], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env)
+    _SEEDED.stdin.write((json.dumps({"id": 0, "fn": name, "args": a}) + "\n").encode())
+    _SEEDED.stdin.flush()
+    resp = json.loads(_SEEDED.stdout.readline())
+    if resp["ok"]:
+        return resp["result"]
+    raise type(resp["error_class"], (Exception,), {})(resp["error_msg"])
+
+
+def _config_for(env):
+    """HindsightConfig.from_env() under exactly env, memoized per env."""
+    if not isinstance(env, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in env.items()):
+        raise OracleArgError("env must map str to str")
+    key = tuple(sorted(env.items()))
+    if key not in _CONFIG_CACHE:
+        cfg_mod = _hs("config")
+        saved = dict(os.environ)
+        os.environ.clear()
+        os.environ.update(env)
+        try:
+            _CONFIG_CACHE[key] = cfg_mod.HindsightConfig.from_env()
+        finally:
+            os.environ.clear()
+            os.environ.update(saved)
+    return _CONFIG_CACHE[key]
+
+
+class _Conn:
+    def __init__(self, bank_id, stored, rows=None):
+        self.bank_id, self.stored, self.executed, self.rows = bank_id, stored, None, rows
+
+    async def fetchrow(self, sql, *args):
+        return None if self.stored is None else {"config": self.stored}
+
+    async def fetch(self, sql, *args):
+        if self.rows is not None:
+            return [{"bank_id": b, "config": c} for b, c in self.rows]
+        return [] if self.stored is None else [{"bank_id": self.bank_id, "config": self.stored}]
+
+    async def execute(self, sql, *args):
+        self.executed = args
+
+
+class _Backend:
+    def __init__(self, conn):
+        self.conn = conn
+
+    @contextlib.asynccontextmanager
+    async def transaction(self):
+        yield self.conn
+
+    @contextlib.asynccontextmanager
+    async def acquire(self):
+        yield self.conn
+
+
+def _resolver(env, bank_id, stored, rows=None):
+    """A ConfigResolver over env whose banks table holds one row (bank_id, stored JSON text).
+
+    rows, when given, is what the bulk query returns: [bank_id, stored JSON text or None] in order.
+    """
+    cfg_mod = _hs("config")
+    conn = _Conn(bank_id, stored, rows)
+    saved = cfg_mod._config_cache
+    cfg_mod._config_cache = _config_for(env)
+    try:
+        r = _hs("config_resolver").ConfigResolver(_Backend(conn))
+    finally:
+        cfg_mod._config_cache = saved
+
+    async def load(bank, *, cached=True):
+        row = await conn.fetchrow("")
+        return r._active_bank_overrides(bank, row["config"]) if row and row["config"] else {}
+
+    r._load_bank_config = load
+    return r, conn
+
+
+def _dumped(v):
+    return [type(v).__name__, json.dumps(v, ensure_ascii=False)]
+
+
+@fn("config.resolver_facts")
+def _resolver_facts(a):
+    """What the Go resolver hardcodes: set orders (PYTHONHASHSEED=0), field types, names."""
+    if sys.flags.hash_randomization:
+        return _seeded("config.resolver_facts", a)
+    cfg = _hs("config").HindsightConfig
+    configurable = cfg.get_configurable_fields()
+    return {
+        "hash_order": list(configurable),
+        "public_order": list(frozenset(configurable - cfg.get_credential_fields())),
+        "field_types": [[k, [t.__name__ for t in v]] for k, v in _hs("config_resolver")._configurable_field_types().items()],
+        "static": sorted(cfg.get_static_fields()),
+        "redaction_labels": sorted(_hs("extensions.memory_defense").REDACTION_LABELS),
+        "trigger_fields": list(_hs("engine.response_models").MentalModelTrigger.model_fields),
+    }
+
+
+@fn("config.update_flow")
+def _update_flow(a):
+    """A bank config PATCH from validation to the UPDATE; returns the persisted JSON payload.
+
+    updates, stored, persist_stored and default_updates are JSON texts; stored is the bank row's
+    config at validation (None: no row), persist_stored the row at write time. An
+    OperationValidationError comes back as {"op_error": [status, reason]}; any other exception
+    propagates.
+    """
+    if sys.flags.hash_randomization:
+        return _seeded("config.update_flow", a)
+    env = _arg(a, "env", dict)
+    bank_id = _arg(a, "bank_id", str)
+    updates = json.loads(_arg(a, "updates", str))
+    default_updates = _arg(a, "default_updates", str, None)
+    bank_exists = _arg(a, "bank_exists", bool)
+    md = _hs("extensions.memory_defense")
+    ov = _hs("extensions.operation_validator")
+
+    async def run():
+        r, conn = _resolver(env, bank_id, _arg(a, "stored", str, None))
+        if "memory_defense" in updates and updates["memory_defense"] is not None:
+            try:
+                md.parse_policy(updates["memory_defense"])
+            except ValueError as exc:
+                raise ov.OperationValidationError(f"invalid memory_defense policy: {exc}", status_code=422) from exc
+        projected = None
+        if not bank_exists and default_updates is not None:
+            du = json.loads(default_updates)
+            if du:
+                projected = (
+                    await r.validate_bank_config_updates(bank_id, du, None, projected_bank_overrides={}, check_permissions=False)
+                ).updates
+        validated = await r.validate_bank_config_updates(bank_id, updates, None, projected_bank_overrides=projected)
+        conn.stored = _arg(a, "persist_stored", str, None)
+        await r._persist_bank_config(bank_id, validated)
+        return {"payload": conn.executed[0], "cross_field": validated.parent_config is not None}
+
+    try:
+        return asyncio.run(run())
+    except ov.OperationValidationError as e:
+        return {"op_error": [e.status_code, e.reason]}
+
+
+@fn("config.resolve")
+def _resolve(a):
+    """resolve_full_config, get_bank_config, the stored overrides and get_bank_configs for one bank row."""
+    if sys.flags.hash_randomization:
+        return _seeded("config.resolve", a)
+    env = _arg(a, "env", dict)
+    bank_id = _arg(a, "bank_id", str)
+
+    async def run():
+        r, _ = _resolver(env, bank_id, _arg(a, "stored", str, None))
+        cfg = await r.resolve_full_config(bank_id)
+        public = await r.get_bank_config(bank_id, cached=False)
+        overrides = await r._load_bank_config(bank_id, cached=False)
+        batch = await r.get_bank_configs([bank_id])
+        return {
+            "values": {k: _dumped(getattr(cfg, k)) for k in sorted(_hs("config").HindsightConfig.get_configurable_fields())},
+            "public": [[k, *_dumped(v)] for k, v in public.items()],
+            "overrides": [[k, *_dumped(v)] for k, v in overrides.items()],
+            "batch": [[k, *_dumped(v)] for k, v in batch[bank_id].items()],
+        }
+
+    return asyncio.run(run())
+
+
+@fn("config.batch")
+def _batch(a):
+    """get_bank_configs(bank_ids) over the bulk query's rows, in the order the query returned them."""
+    if sys.flags.hash_randomization:
+        return _seeded("config.batch", a)
+    env = _arg(a, "env", dict)
+    bank_ids = _arg(a, "bank_ids", list)
+    rows = _arg(a, "rows", list)
+
+    async def run():
+        r, _ = _resolver(env, "", None, [tuple(row) for row in rows])
+        batch = await r.get_bank_configs(bank_ids)
+        return {b: [[k, *_dumped(v)] for k, v in batch[b].items()] for b in bank_ids}
+
+    return asyncio.run(run())
+
+
+@fn("config.cron_valid")
+def _cron_valid(a):
+    from croniter import croniter
+
+    return croniter.is_valid(_arg(a, "expr", str))
+
+
+@fn("config.zone_valid")
+def _zone_valid(a):
+    """Whether the bank-config check accepts default_timezone=key."""
+    from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+    try:
+        ZoneInfo(_arg(a, "key", str))
+    except (ZoneInfoNotFoundError, ValueError, TypeError):
+        return False
+    return True
+
+
+@fn("config.parse_policy")
+def _parse_policy(a):
+    p = _hs("extensions.memory_defense").parse_policy(json.loads(_arg(a, "raw", str)))
+    return {"enabled": p.enabled, "rules": [[r.on, r.action.value, sorted(r.exclude)] for r in p.rules]}
+
+
+def seeds():
+    return [
+        ("config.configurable_fields", {}, "ok"),
+        ("config.from_env", {"env": {}}, "ok"),
+        ("config.resolver_facts", {}, "ok"),
+        ("config.parse_policy", {"raw": '{"rules": [{"on": "x", "action": "nope"}]}'}, "ValueError"),
+        ("config.parse_policy", {"raw": '{"enabled": true, "rules": [{"on": "sensitive_data", "action": "redact"}]}'}, "ok"),
+        ("config.resolve", {"env": {}, "bank_id": "b", "stored": '{"retain_chunk_size": 900}'}, "ok"),
+        ("config.batch", {"env": {}, "bank_ids": ["a", "b"], "rows": [["a", '{"retain_mission": "m"}'], ["b", "[1]"]]}, "ok"),
+        ("config.cron_valid", {"expr": "0 3 * * mon-fri"}, "ok"),
+        ("config.zone_valid", {"key": "../etc/passwd"}, "ok"),
+        (
+            "config.update_flow",
+            {"env": {}, "bank_id": "b", "updates": '{"recall_budget_min": 2}', "stored": "{}", "persist_stored": "{}", "bank_exists": True},
+            "ok",
+        ),
+        (
+            "config.update_flow",
+            {"env": {}, "bank_id": "b", "updates": '{"llm_api_key": "k"}', "stored": "{}", "persist_stored": "{}", "bank_exists": True},
+            "ValueError",
+        ),
+    ]

@@ -1,0 +1,22 @@
+{
+ "name": "deleted-reflect",
+ "bank": "pv-deleted",
+ "setup": [
+  {
+   "method": "PUT",
+   "path": "",
+   "json": {}
+  },
+  {
+   "method": "DELETE",
+   "path": ""
+  }
+ ],
+ "request": {
+  "operation": "reflect"
+ },
+ "status": 404,
+ "response": {
+  "detail": "Bank 'pv-deleted' not found"
+ }
+}

@@ -6,6 +6,10 @@ One request per line on stdin, one response per line on stdout, in order:
   {"id": <any>, "fn": "<name>", "args": {...}}
   -> {"id": <same>, "ok": true, "result": <json>}
   -> {"id": <same>, "ok": false, "error_class": "<type(e).__name__>", "error_msg": "<str(e)>"}
+A batch line carries many calls and gets one line back, items in order, each shaped like a single
+response without "id" (a malformed item is a ProtocolError item):
+  {"id": <any>, "batch": [{"fn": "<name>", "args": {...}}, ...]}
+  -> {"id": <same>, "ok": true, "results": [{"ok": true, "result": ...}, {"ok": false, ...}, ...]}
 Server-side classes: ProtocolError (bad line), UnknownFunction, OracleArgError (bad args),
 OracleEncodeError (result not encodable). Lone surrogates are refused in both directions (H-7).
 """
@@ -30,7 +34,24 @@ def handle(raw, registry, to_json, arg_error):
     if not isinstance(req, dict):
         return _error(None, "ProtocolError", "request is not an object")
     rid = req.get("id")
-    name, args = req.get("fn"), req.get("args", {})
+    if "batch" not in req:
+        return dispatch(rid, req, registry, to_json, arg_error)
+    calls = req["batch"]
+    if not isinstance(calls, list):
+        return _error(rid, "ProtocolError", "batch is not a list")
+    results = []
+    for call in calls:
+        if not isinstance(call, dict):
+            item = _error(None, "ProtocolError", "batch item is not an object")
+        else:
+            item = dispatch(None, call, registry, to_json, arg_error)
+        del item["id"]
+        results.append(_encodable(item))
+    return {"id": rid, "ok": True, "results": results}
+
+
+def dispatch(rid, call, registry, to_json, arg_error):
+    name, args = call.get("fn"), call.get("args", {})
     if not isinstance(name, str):
         return _error(rid, "ProtocolError", "fn is not a string")
     try:
@@ -47,6 +68,14 @@ def handle(raw, registry, to_json, arg_error):
     except Exception as e:
         return _error(rid, type(e).__name__, str(e))
     return {"id": rid, "ok": True, "result": result}
+
+
+def _encodable(item):
+    try:
+        json.dumps(item, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    except (UnicodeEncodeError, ValueError) as e:
+        return {"ok": False, "error_class": "OracleEncodeError", "error_msg": f"{type(e).__name__}: {e}"}
+    return item
 
 
 def encode(resp):

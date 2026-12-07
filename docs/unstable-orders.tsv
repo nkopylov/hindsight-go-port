@@ -1,0 +1,9 @@
+method	path	json_path	kind	source
+GET	/v1/default/banks/{bank_id}/operations	operations	multiset	12 §6.5: ORDER BY created_at DESC, no tie-break (DV-08)
+GET	/v1/default/banks/{bank_id}/llm-requests	items	multiset	11 §4 g: ORDER BY started_at DESC, no tie-break (DV-08)
+GET	/v1/default/banks/{bank_id}/audit-logs	items	multiset	11 §4 g: ORDER BY started_at DESC, no tie-break (DV-08)
+GET	/v1/default/banks	banks	multiset	11 §4 l, 16 §6: list_banks_page without ORDER BY (DV-08)
+GET	/v1/default/banks/{bank_id}/stats	links_by_link_type	keys	16 §6: link_counts key order follows an unordered GROUP BY (DV-08)
+GET	/v1/default/banks/{bank_id}/llm-requests/stats	buckets[].statuses	keys	11 §2.7 (c): statuses key order follows SQL rows within a bucket (ORDER BY bucket only) (DV-08)
+GET	/v1/default/banks/{bank_id}/llm-requests/stats	buckets[].series	keys	11 §2.7 (c): series key order follows SQL rows within a bucket (DV-08)
+GET	/v1/default/banks/{bank_id}/audit-logs/stats	buckets[].actions	keys	11 §2.7 (c): actions key order follows SQL rows within a bucket (DV-08)

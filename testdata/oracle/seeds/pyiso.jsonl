@@ -1,0 +1,31 @@
+{"fn": "pyiso.parse_iso_datetime", "args": {"value": null}, "expect": "ok"}
+{"fn": "pyiso.parse_iso_datetime", "args": {"value": "2026-01-02T03:04:05Z"}, "expect": "ok"}
+{"fn": "pyiso.parse_iso_datetime", "args": {"value": "2026-01-02"}, "expect": "ok"}
+{"fn": "pyiso.parse_iso_datetime", "args": {"value": "2026-01-02T03:04:05.123456+05:30"}, "expect": "ok"}
+{"fn": "pyiso.parse_iso_datetime", "args": {"value": "2026-01-02 03:04"}, "expect": "ok"}
+{"fn": "pyiso.parse_iso_datetime", "args": {"value": "nope", "param": "end_date"}, "expect": "HTTPException"}
+{"fn": "pyiso.parse_iso_datetime", "args": {"value": "2026-01-02TZ", "param": "end_date"}, "expect": "HTTPException"}
+{"fn": "pyiso.parse_iso_datetime", "args": {"value": "2026-02-30", "param": "end_date"}, "expect": "HTTPException"}
+{"fn": "pyiso.parse_iso_datetime", "args": {"value": "", "param": "end_date"}, "expect": "HTTPException"}
+{"fn": "pyiso.fromisoformat", "args": {"text": "2024-01-01T12:34:56:78"}, "expect": "ok"}
+{"fn": "pyiso.fromisoformat", "args": {"text": "2024-W01-1"}, "expect": "ok"}
+{"fn": "pyiso.fromisoformat", "args": {"text": "2024-01-01T00:00+00:00:00.5"}, "expect": "ok"}
+{"fn": "pyiso.fromisoformat", "args": {"text": "20240101T1234"}, "expect": "ok"}
+{"fn": "pyiso.fromisoformat", "args": {"text": "2024-01-01T00:00+24:00"}, "expect": "ValueError"}
+{"fn": "pyiso.fromisoformat", "args": {"text": "0000-W01-1"}, "expect": "ValueError"}
+{"fn": "pyiso.fromisoformat", "args": {"text": "9999-W52-7"}, "expect": "ValueError"}
+{"fn": "pyiso.fromisoformat", "args": {"text": "2024-01-01Z"}, "expect": "ValueError"}
+{"fn": "pyiso.retain_timestamp", "args": {"value": ""}, "expect": "ok"}
+{"fn": "pyiso.retain_timestamp", "args": {"value": "UNSET"}, "expect": "ok"}
+{"fn": "pyiso.retain_timestamp", "args": {"value": "2024-01-01Z"}, "expect": "ok"}
+{"fn": "pyiso.retain_timestamp", "args": {"value": "2024-01-01T10:00:00Z"}, "expect": "ok"}
+{"fn": "pyiso.retain_timestamp", "args": {"value": "x"}, "expect": "ValueError"}
+{"fn": "pyiso.retain_timestamp", "args": {"value": "0001-01-01"}, "expect": "ValueError"}
+{"fn": "pyiso.retain_timestamp", "args": {"value": "9999-12-31T00:00Z"}, "expect": "ValueError"}
+{"fn": "pyiso.query_timestamp", "args": {"value": ""}, "expect": "ok"}
+{"fn": "pyiso.query_timestamp", "args": {"value": "2023-05-30T23:40:00"}, "expect": "ok"}
+{"fn": "pyiso.query_timestamp", "args": {"value": "2023-05-30Z"}, "expect": "ok"}
+{"fn": "pyiso.query_timestamp", "args": {"value": "2023-02-30"}, "expect": "HTTPException"}
+{"fn": "pyiso.is_placeholder_date", "args": {"text": "0001-01-01"}, "expect": "ok"}
+{"fn": "pyiso.is_placeholder_date", "args": {"text": "2024-01-01"}, "expect": "ok"}
+{"fn": "pyiso.is_placeholder_date", "args": {"text": "9999-12-31T23:59:59+05:00"}, "expect": "ok"}

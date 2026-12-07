@@ -1,0 +1,22 @@
+{
+ "name": "deleted-retain",
+ "bank": "pv-deleted",
+ "setup": [
+  {
+   "method": "PUT",
+   "path": "",
+   "json": {}
+  },
+  {
+   "method": "DELETE",
+   "path": ""
+  }
+ ],
+ "request": {
+  "operation": "retain"
+ },
+ "status": 404,
+ "response": {
+  "detail": "Bank 'pv-deleted' not found"
+ }
+}

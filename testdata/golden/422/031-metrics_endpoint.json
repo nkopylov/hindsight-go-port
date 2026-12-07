@@ -1,0 +1,61 @@
+{
+ "route": 31,
+ "name": "metrics_endpoint",
+ "methods": [
+  "GET"
+ ],
+ "path": "/metrics",
+ "cases": [
+  {
+   "name": "valid",
+   "method": "GET",
+   "path": "/metrics",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "text/plain; version=1.0.0; charset=utf-8"
+    }
+   }
+  },
+  {
+   "name": "unknown-query",
+   "method": "GET",
+   "path": "/metrics",
+   "query": "zz_unknown=1\u0026zz_unknown=2\u0026zz_other",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "text/plain; version=1.0.0; charset=utf-8",
+     "x-ignored-params": "zz_unknown, zz_other"
+    }
+   }
+  },
+  {
+   "name": "routing:trailing-slash",
+   "method": "GET",
+   "path": "/metrics/",
+   "routing": true,
+   "response": {
+    "status": 307,
+    "headers": {
+     "location": "http://testserver/metrics"
+    },
+    "body": ""
+   }
+  },
+  {
+   "name": "routing:wrong-method",
+   "method": "POST",
+   "path": "/metrics",
+   "routing": true,
+   "response": {
+    "status": 405,
+    "headers": {
+     "allow": "GET",
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Method Not Allowed\"}"
+   }
+  }
+ ]
+}

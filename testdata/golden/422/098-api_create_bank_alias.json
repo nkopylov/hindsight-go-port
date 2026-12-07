@@ -1,0 +1,635 @@
+{
+ "route": 98,
+ "name": "api_create_bank_alias",
+ "methods": [
+  "POST"
+ ],
+ "path": "/v1/default/banks/{bank_id}/aliases",
+ "cases": [
+  {
+   "name": "valid",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"alias\": \"g4\"}",
+   "response": {
+    "status": 201,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "unknown-query",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "query": "zz_unknown=1\u0026zz_unknown=2\u0026zz_other",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"alias\": \"g4\"}",
+   "response": {
+    "status": 409,
+    "headers": {
+     "content-type": "application/json",
+     "x-ignored-params": "zz_unknown, zz_other"
+    },
+    "body": "{\"detail\":\"'g4' is already taken by another bank or alias\"}"
+   }
+  },
+  {
+   "name": "body:unknown-key",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"alias\": \"g4\", \"zz_unknown\": 1}",
+   "response": {
+    "status": 409,
+    "headers": {
+     "content-type": "application/json",
+     "x-ignored-params": "zz_unknown"
+    },
+    "body": "{\"detail\":\"'g4' is already taken by another bank or alias\"}"
+   }
+  },
+  {
+   "name": "body:malformed",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"a\": ",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"json_invalid\",\"loc\":[\"body\",6],\"msg\":\"JSON decode error\",\"input\":{},\"ctx\":{\"error\":\"Expecting value\"}}]}"
+   }
+  },
+  {
+   "name": "body:trailing-data",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"alias\": \"g4\"} x",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"json_invalid\",\"loc\":[\"body\",16],\"msg\":\"JSON decode error\",\"input\":{},\"ctx\":{\"error\":\"Extra data\"}}]}"
+   }
+  },
+  {
+   "name": "body:empty",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
+   }
+  },
+  {
+   "name": "body:no-content-type",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "body": "{\"alias\": \"g4\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"{\\\"alias\\\": \\\"g4\\\"}\"}]}"
+   }
+  },
+  {
+   "name": "body:text-plain",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "text/plain"
+    ]
+   ],
+   "body": "{\"alias\": \"g4\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"{\\\"alias\\\": \\\"g4\\\"}\"}]}"
+   }
+  },
+  {
+   "name": "body:vnd-json",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/vnd.api+json"
+    ]
+   ],
+   "body": "{\"alias\": \"g4\"}",
+   "response": {
+    "status": 409,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"'g4' is already taken by another bank or alias\"}"
+   }
+  },
+  {
+   "name": "body:json-charset",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=utf-8"
+    ]
+   ],
+   "body": "{\"alias\": \"g4\"}",
+   "response": {
+    "status": 409,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"'g4' is already taken by another bank or alias\"}"
+   }
+  },
+  {
+   "name": "body:array",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "[]",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":[]}]}"
+   }
+  },
+  {
+   "name": "body:string",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "\"x\"",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"x\"}]}"
+   }
+  },
+  {
+   "name": "body:null",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "null",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":null}]}"
+   }
+  },
+  {
+   "name": "body:number",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "5",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":5}]}"
+   }
+  },
+  {
+   "name": "body:invalid-utf8",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body_b64": "eyJhIjogIv8ifQ==",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"There was an error parsing the body\"}"
+   }
+  },
+  {
+   "name": "body:missing:alias",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"alias\"],\"msg\":\"Field required\",\"input\":{}}]}"
+   }
+  },
+  {
+   "name": "body:alias=null",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"alias\": null}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"alias\"],\"msg\":\"Input should be a valid string\",\"input\":null}]}"
+   }
+  },
+  {
+   "name": "body:alias=int",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"alias\": 5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"alias\"],\"msg\":\"Input should be a valid string\",\"input\":5}]}"
+   }
+  },
+  {
+   "name": "body:alias=bool",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"alias\": true}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"alias\"],\"msg\":\"Input should be a valid string\",\"input\":true}]}"
+   }
+  },
+  {
+   "name": "body:alias=list",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"alias\": [\"a\"]}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"alias\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"]}]}"
+   }
+  },
+  {
+   "name": "body:alias=empty",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"alias\": \"\"}",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Bank id must not be empty\"}"
+   }
+  },
+  {
+   "name": "body:primary=null",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"alias\": \"g4\", \"primary\": null}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_type\",\"loc\":[\"body\",\"primary\"],\"msg\":\"Input should be a valid boolean\",\"input\":null}]}"
+   }
+  },
+  {
+   "name": "body:primary=string-yes",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"alias\": \"g4\", \"primary\": \"yes\"}",
+   "response": {
+    "status": 409,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"'g4' is already taken by another bank or alias\"}"
+   }
+  },
+  {
+   "name": "body:primary=string-bad",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"alias\": \"g4\", \"primary\": \"maybe\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"body\",\"primary\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"maybe\"}]}"
+   }
+  },
+  {
+   "name": "body:primary=int-one",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"alias\": \"g4\", \"primary\": 1}",
+   "response": {
+    "status": 409,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"'g4' is already taken by another bank or alias\"}"
+   }
+  },
+  {
+   "name": "body:primary=int-two",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"alias\": \"g4\", \"primary\": 2}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"body\",\"primary\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":2}]}"
+   }
+  },
+  {
+   "name": "body:primary=float-half",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"alias\": \"g4\", \"primary\": 0.5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_type\",\"loc\":[\"body\",\"primary\"],\"msg\":\"Input should be a valid boolean\",\"input\":0.5}]}"
+   }
+  },
+  {
+   "name": "body:primary=dict",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"alias\": \"g4\", \"primary\": {}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_type\",\"loc\":[\"body\",\"primary\"],\"msg\":\"Input should be a valid boolean\",\"input\":{}}]}"
+   }
+  },
+  {
+   "name": "body:all-invalid",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"alias\": null, \"primary\": null}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"alias\"],\"msg\":\"Input should be a valid string\",\"input\":null},{\"type\":\"bool_type\",\"loc\":[\"body\",\"primary\"],\"msg\":\"Input should be a valid boolean\",\"input\":null}]}"
+   }
+  },
+  {
+   "name": "path:bank_id=missing-bank",
+   "method": "POST",
+   "path": "/v1/default/banks/g4-missing/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"alias\": \"g4\"}",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Bank 'g4-missing' not found\"}"
+   }
+  },
+  {
+   "name": "path:bank_id=encoded-slash",
+   "method": "POST",
+   "path": "/v1/default/banks/a%2Fb/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"alias\": \"g4\"}",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Not Found\"}"
+   }
+  },
+  {
+   "name": "routing:trailing-slash",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/aliases/",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"alias\": \"g4\"}",
+   "routing": true,
+   "response": {
+    "status": 307,
+    "headers": {
+     "location": "http://testserver/v1/default/banks/g4bank/aliases"
+    },
+    "body": ""
+   }
+  },
+  {
+   "name": "routing:wrong-method",
+   "method": "PUT",
+   "path": "/v1/default/banks/g4bank/aliases",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"alias\": \"g4\"}",
+   "routing": true,
+   "response": {
+    "status": 405,
+    "headers": {
+     "allow": "GET",
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Method Not Allowed\"}"
+   }
+  }
+ ]
+}

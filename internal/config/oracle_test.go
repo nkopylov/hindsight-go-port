@@ -1,0 +1,374 @@
+//go:build oracle
+
+package config
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"math/rand/v2"
+	"reflect"
+	"slices"
+	"sort"
+	"strings"
+	"testing"
+
+	"github.com/nkopylov/hindsight-go-port/internal/harness/oracle"
+	"github.com/nkopylov/hindsight-go-port/internal/harness/proc"
+)
+
+var (
+	oracleN    = flag.Int("oracle.n", 2000, "random env cases in TestOracleRandomEnv")
+	oracleSeed = flag.Uint64("oracle.seed", 0, "seed for TestOracleRandomEnv (0: fixed default)")
+)
+
+type pyConfig struct {
+	Fields       map[string]Value `json:"fields"`
+	Configurable []string         `json:"configurable"`
+	Credential   []string         `json:"credential"`
+}
+
+func startOracle(t *testing.T) *oracle.Pool {
+	t.Helper()
+	p, err := oracle.Start(oracle.Options{Procs: 4})
+	if err != nil {
+		t.Fatalf("start oracle: %v", err)
+	}
+	t.Cleanup(p.Close)
+	return p
+}
+
+func pyFromEnv(t *testing.T, o *oracle.Pool, env []string) (*pyConfig, error) {
+	t.Helper()
+	m := map[string]string{}
+	for _, kv := range env {
+		k, v, _ := strings.Cut(kv, "=")
+		m[k] = v
+	}
+	var out pyConfig
+	err := o.CallInto(context.Background(), "config.from_env", map[string]any{"env": m}, &out)
+	var oe *oracle.Error
+	if err != nil && !errors.As(err, &oe) {
+		t.Fatalf("oracle: %v", err)
+	}
+	return &out, err
+}
+
+var profileVars = map[string]string{
+	"HSRUN_PORT":            "18888",
+	"HSRUN_DATABASE_URL":    "postgresql://hs:hs@127.0.0.1:15432/hindsight",
+	"HSRUN_PROXY_URL":       "http://127.0.0.1:18999",
+	"HSRUN_FLASHRANK_CACHE": "/tmp/flashrank",
+}
+
+func repoProfile(t *testing.T, name string) []string {
+	t.Helper()
+	p, err := proc.LoadProfile("../../harness/profiles", name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	env, err := p.Expand(profileVars)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return env
+}
+
+// prodEnv is the production env file (17 §1, 12 variables), key replaced by a dummy.
+var prodEnv = []string{
+	"HINDSIGHT_API_HOST=127.0.0.1",
+	"HINDSIGHT_API_PORT=8888",
+	"HINDSIGHT_API_LLM_PROVIDER=openrouter",
+	"HINDSIGHT_API_LLM_API_KEY=dummy",
+	"HINDSIGHT_API_LLM_MODEL=openai/gpt-6-luna",
+	"HINDSIGHT_API_EMBEDDINGS_PROVIDER=openrouter",
+	"HINDSIGHT_API_EMBEDDINGS_OPENROUTER_MODEL=openai/text-embedding-3-small",
+	"HINDSIGHT_API_RERANKER_PROVIDER=flashrank",
+	"HINDSIGHT_API_ENABLE_RERANKING=false",
+	"HINDSIGHT_API_ENABLE_TEXT_SEARCH=false",
+	"HF_HOME=/home/openclaw/.hindsight-server/hf-cache",
+	"HINDSIGHT_API_QUERY_ANALYZER_LANGUAGES=en,ru,de",
+}
+
+// systestEnv is stub_environment of the system tests plus the server's own additions (13 §1.2).
+func systestEnv() []string {
+	const stub = "http://127.0.0.1:18777"
+	vals := map[string]string{
+		"LLM_PROVIDER": "openai", "LLM_MODEL": "stub-model", "LLM_API_KEY": "stub-key", "LLM_BASE_URL": stub + "/v1",
+		"EMBEDDINGS_PROVIDER": "openai", "EMBEDDINGS_OPENAI_API_KEY": "stub-key", "EMBEDDINGS_OPENAI_BASE_URL": stub + "/v1",
+		"EMBEDDINGS_OPENAI_MODEL": "stub-embed", "EMBEDDINGS_OPENAI_DIMENSIONS": "384",
+		"RERANKER_PROVIDER": "siliconflow", "RERANKER_SILICONFLOW_API_KEY": "stub-key",
+		"RERANKER_SILICONFLOW_BASE_URL": stub, "RERANKER_SILICONFLOW_MODEL": "stub-rerank",
+		"RECENCY_ALPHA":                         "0.2",
+		"CONSOLIDATION_DECISION_MODEL_PROVIDER": "typesafe", "CONSOLIDATION_DECISION_MODEL_API_KEY": "stub-key",
+		"CONSOLIDATION_DECISION_MODEL_BASE_URL": stub, "CONSOLIDATION_USE_DECISION_MODEL": "false",
+		"LLM_MAX_RETRIES": "0", "EMBEDDINGS_MAX_RETRIES": "0", "RERANKER_MAX_RETRIES": "0", "WORKER_MAX_RETRIES": "0",
+		"WORKER_POLL_INTERVAL_MS": "500", "BANK_STATS_CACHE_TTL_SECONDS": "0", "MAINTENANCE_START_JITTER_SECONDS": "0",
+		"CONSOLIDATION_RECONCILE_INTERVAL_SECONDS": "5", "WEBHOOK_ALLOWED_HOSTS": "127.0.0.1",
+		"KB_EMBEDDINGS_PROVIDER": "text", "DATABASE_URL": "pg0://hindsight-systest:15499", "LOG_LEVEL": "info",
+		"HOST": "127.0.0.1", "PORT": "18123",
+	}
+	var env []string
+	for k, v := range vals {
+		env = append(env, "HINDSIGHT_API_"+k+"="+v)
+	}
+	sort.Strings(env)
+	return env
+}
+
+func with(base []string, extra ...string) []string {
+	return append(slices.Clone(base), extra...)
+}
+
+// compareValues returns the field differences between the reference and Go, forced-off flags
+// excepted (they must be false in Go).
+func compareValues(py *pyConfig, c *Config, forced bool) []string {
+	var diffs []string
+	got := c.Values()
+	for _, f := range Fields {
+		g := got[f.Name]
+		if forced && slices.Contains(ForcedOff, f.Name) {
+			if g.T != "bool" || string(g.V) != "false" {
+				diffs = append(diffs, fmt.Sprintf("%s: forced-off flag is %s %s", f.Name, g.T, g.V))
+			}
+			continue
+		}
+		w, ok := py.Fields[f.Name]
+		if !ok {
+			diffs = append(diffs, f.Name+": not a reference field")
+			continue
+		}
+		if w.T != g.T || !jsonEqual(w.V, g.V) {
+			diffs = append(diffs, fmt.Sprintf("%s: python %s %s, go %s %s", f.Name, w.T, w.V, g.T, g.V))
+		}
+	}
+	return diffs
+}
+
+func jsonEqual(a, b json.RawMessage) bool {
+	var x, y any
+	if json.Unmarshal(a, &x) != nil || json.Unmarshal(b, &y) != nil {
+		return false
+	}
+	return reflect.DeepEqual(x, y)
+}
+
+func TestOracleProfiles(t *testing.T) {
+	o := startOracle(t)
+	profiles := []struct {
+		name string
+		env  []string
+	}{
+		{"empty", nil},
+		{"prod-17", prodEnv},
+		{"systest-stub", systestEnv()},
+		{"exact", repoProfile(t, "exact")},
+		{"exact-mock", repoProfile(t, "exact-mock")},
+		{"p1-ref", repoProfile(t, "p1-ref")},
+		{"p1-ref-noindex", repoProfile(t, "p1-ref-noindex")},
+		{"prod-flags-on", with(prodEnv, "HINDSIGHT_API_ENABLE_KB=true", "HINDSIGHT_API_MCP_ENABLED=true",
+			"HINDSIGHT_API_ENABLE_FILE_UPLOAD_API=true", "HINDSIGHT_API_ENABLE_DOCUMENT_EXPORT_API=true",
+			"HINDSIGHT_API_ENABLE_DOCUMENT_IMPORT_API=true")},
+		{"api-key-tenant", with(prodEnv, "HINDSIGHT_API_TENANT_EXTENSION="+apiKeyTenantExtension, "HINDSIGHT_API_TENANT_API_KEY=k")},
+		{"min-rows-ceiling", []string{"HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS=5000000000"}},
+	}
+	var first *pyConfig
+	for _, pr := range profiles {
+		py, err := pyFromEnv(t, o, pr.env)
+		if err != nil {
+			t.Errorf("%s: reference rejects the profile: %v", pr.name, err)
+			continue
+		}
+		if first == nil {
+			first = py
+		}
+		c, err := Load(pr.env)
+		if err != nil {
+			t.Errorf("%s: Go refuses the profile: %v", pr.name, err)
+			continue
+		}
+		diffs := compareValues(py, c, true)
+		for _, d := range diffs {
+			t.Errorf("%s: %s", pr.name, d)
+		}
+		t.Logf("profile %-16s fields %d, mismatches %d", pr.name, len(Fields), len(diffs))
+	}
+	if first == nil {
+		return
+	}
+	var goNames []string
+	for _, f := range Fields {
+		goNames = append(goNames, f.Name)
+	}
+	pyNames := slices.Sorted(func(yield func(string) bool) {
+		for k := range first.Fields {
+			if !yield(k) {
+				return
+			}
+		}
+	})
+	all := slices.Sorted(slices.Values(append(slices.Clone(goNames), Dropped...)))
+	if !slices.Equal(all, pyNames) {
+		t.Errorf("Fields+Dropped != reference fields:\n go %v\n py %v", all, pyNames)
+	}
+	var conf []string
+	for _, f := range Fields {
+		if f.Configurable {
+			conf = append(conf, f.Name)
+		}
+	}
+	slices.Sort(conf)
+	if !slices.Equal(conf, first.Configurable) || len(conf) != 64 {
+		t.Errorf("configurable fields: go %d %v, py %d %v", len(conf), conf, len(first.Configurable), first.Configurable)
+	}
+	if !slices.Equal(CredentialFields, first.Credential) {
+		t.Errorf("credential fields differ:\n go %v\n py %v", CredentialFields, first.Credential)
+	}
+	t.Logf("fields: %d ported (%d configurable, all compared), %d dropped, %d hand-written", len(Fields), len(conf), len(Dropped), len(CustomFields))
+}
+
+// TestOracleRefusals: the reference starts, Go parses the same values but refuses (DV-09, DV-19).
+func TestOracleRefusals(t *testing.T) {
+	o := startOracle(t)
+	for _, extra := range [][]string{
+		{"HINDSIGHT_API_VECTOR_EXTENSION=vchord"},
+		{"HINDSIGHT_API_VECTOR_EXTENSION=pgvectorscale"},
+		{"HINDSIGHT_API_TEXT_SEARCH_EXTENSION=pg_search"},
+		{"HINDSIGHT_API_TEXT_SEARCH_EXTENSION=vchord"},
+		{"HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS=1"},
+		{"HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS=999999999"},
+		{"HINDSIGHT_API_OPERATION_VALIDATOR_EXTENSION=mypkg.validators:MyValidator"},
+		{"HINDSIGHT_API_TENANT_EXTENSION=mypkg.tenant:Custom"},
+		{"HINDSIGHT_API_MEMORY_DEFENSE_EXTENSION=hindsight_api.extensions.builtin.memory_defense_regex:MemoryDefenseRegexExtension"},
+		{"HINDSIGHT_API_HTTP_EXTENSION=mypkg.http:Ext"},
+		{"HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES=mental_models_with_cron"},
+		{"HINDSIGHT_API_QUERY_EMBEDDINGS_OPENAI_MODEL=other-model"},
+	} {
+		env := with(prodEnv, extra...)
+		py, err := pyFromEnv(t, o, env)
+		if err != nil {
+			t.Errorf("%v: reference rejects it: %v", extra, err)
+			continue
+		}
+		if extra[0] != "HINDSIGHT_API_QUERY_EMBEDDINGS_OPENAI_MODEL=other-model" {
+			c, err := Parse(env)
+			if err != nil {
+				t.Errorf("%v: Parse: %v", extra, err)
+				continue
+			}
+			for _, d := range compareValues(py, c, false) {
+				t.Errorf("%v: %s", extra, d)
+			}
+		}
+		_, err = Load(env)
+		var ue *UnsupportedError
+		if !errors.As(err, &ue) {
+			t.Errorf("%v: Load = %v, want UnsupportedError", extra, err)
+			continue
+		}
+		t.Logf("refused %v: %v", extra, err)
+	}
+}
+
+// TestOracleStartupErrors: both sides refuse, with the same message.
+func TestOracleStartupErrors(t *testing.T) {
+	o := startOracle(t)
+	for _, extra := range []string{
+		"HINDSIGHT_API_LLM_MAX_RETRIES=abc",
+		"HINDSIGHT_API_LLM_TIMEOUT=fast",
+		"HINDSIGHT_API_ANN_ITERATIVE_SCAN=maybe",
+		"HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS=-1",
+		"HINDSIGHT_API_DB_POOL_MIN_SIZE=",
+		"HINDSIGHT_API_LLM_TEMPERATURE=3",
+		"HINDSIGHT_API_LLM_TEMPERATURE=hot",
+		"HINDSIGHT_API_RECENCY_ALPHA=1.5",
+		"HINDSIGHT_API_VECTOR_EXTENSION=faiss",
+		"HINDSIGHT_API_TEXT_SEARCH_EXTENSION=elastic",
+		"HINDSIGHT_API_TEXT_SEARCH_EXTENSION_NATIVE_LANGUAGE=en glish",
+		"HINDSIGHT_API_RETAIN_CHUNK_SIZE=0",
+		"HINDSIGHT_API_RETAIN_MAX_COMPLETION_TOKENS=100",
+		"HINDSIGHT_API_WORKER_CONSOLIDATION_RESERVED_SLOTS=-1",
+		"HINDSIGHT_API_WORKER_MAX_SLOTS=1",
+		"HINDSIGHT_API_OPERATION_RETENTION_DAYS=-2",
+		"HINDSIGHT_API_LLM_BEDROCK_SERVICE_TIER=standard",
+		"HINDSIGHT_API_MIGRATION_ISOLATION=maybe",
+		"HINDSIGHT_API_DECISION_MODEL_PROVIDER=acme",
+		"HINDSIGHT_API_REFLECT_DECISION_MODEL_PROVIDER=typesafe",
+		"HINDSIGHT_API_DEFAULT_OBSERVATION_SCOPES=everything",
+		"HINDSIGHT_API_WORKER_CONSOLIDATION_BANK_PRIORITY=family",
+		"HINDSIGHT_API_EMBEDDINGS_ONNX_MAX_TOKENS=0",
+		"HINDSIGHT_API_LLM_VISION=sometimes",
+	} {
+		env := with(prodEnv, extra)
+		_, perr := pyFromEnv(t, o, env)
+		_, gerr := Load(env)
+		var oe *oracle.Error
+		if perr == nil || !errors.As(perr, &oe) {
+			t.Errorf("%s: reference accepts it", extra)
+			continue
+		}
+		var ce *Error
+		if !errors.As(gerr, &ce) {
+			t.Errorf("%s: Go = %v, want a config error (python %s)", extra, gerr, oe.Msg)
+			continue
+		}
+		if ce.Msg != oe.Msg {
+			t.Errorf("%s: message differs\n python %q\n go     %q", extra, oe.Msg, ce.Msg)
+		}
+	}
+}
+
+var randomValues = []string{
+	"", " ", "0", "1", "-1", "2", "10", " 7 ", "1_000", "1__0", "_1", "+3", "-0", "１２", "٣",
+	"0.5", "1.0", "1e3", "1E-2", ".5", "5.", "inf", "-Infinity", "nan", "1_0.5", "0x10", "abc",
+	"true", "false", "TRUE", "False", " true ", "yes", "no", "on", "off", "None", "null", "unset",
+	"[]", "{}", "[1]", `{"a": 1}`, `[["topic:*"]]`, "shared", "per_tag", "en,ru", " a , ,b ", "x:1,y:2",
+	"concise", "VERBOSE", "fixed", "adaptive", "Europe/Berlin", "Mars/Base", "openai", "gemini", "flex",
+	"exponential", "linear", "image,pdf", "ngram(2,3)", "SIMPLE", "pgvector", "native",
+	"\u00a01\u00a0", "\x1c5\x1f", "1\u2009", "TRUE\u0085", "İ", "1 2", "--1", "+", ".", "e5", "1e", "١٢٣",
+	"𝟗", "-nan", "1_000.000_1", "1e1_0", "Infinity", `{"a": NaN}`, "[[\"x\"], []]", "[[1]]", "Etc/UTC", "UTC", "",
+}
+
+// TestOracleRandomEnv sets random values on random variables and compares accept/reject and values.
+func TestOracleRandomEnv(t *testing.T) {
+	o := startOracle(t)
+	seed := *oracleSeed
+	if seed == 0 {
+		seed = 20261205
+	}
+	r := rand.New(rand.NewPCG(seed, 1))
+	var envs []string
+	for _, f := range Fields {
+		if f.Env != "" && !slices.Contains(envs, f.Env) {
+			envs = append(envs, f.Env)
+		}
+	}
+	mismatch, refusedJSON := 0, 0
+	for i := range *oracleN {
+		env := slices.Clone(prodEnv)
+		for range 1 + r.IntN(3) {
+			env = append(env, envs[r.IntN(len(envs))]+"="+randomValues[r.IntN(len(randomValues))])
+		}
+		py, perr := pyFromEnv(t, o, env)
+		c, gerr := Parse(env)
+		var ue *UnsupportedError
+		switch {
+		case perr == nil && errors.As(gerr, &ue) && strings.Contains(ue.Msg, "NaN/Infinity"):
+			refusedJSON++
+		case (perr == nil) != (gerr == nil):
+			mismatch++
+			t.Errorf("case %d %v: python err %v, go err %v", i, env[len(prodEnv):], perr, gerr)
+		case perr == nil:
+			if d := compareValues(py, c, false); len(d) > 0 {
+				mismatch++
+				t.Errorf("case %d %v: %v", i, env[len(prodEnv):], d)
+			}
+		}
+		if mismatch > 20 {
+			t.Fatal("too many mismatches")
+		}
+	}
+	t.Logf("random env: seed %d, cases %d, mismatches %d, NaN/Infinity JSON refused (DV-20) %d", seed, *oracleN, mismatch, refusedJSON)
+}

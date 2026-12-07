@@ -1,0 +1,289 @@
+{
+ "name": "errors-default",
+ "bank": "pv-errors",
+ "setup": [
+  {
+   "method": "PUT",
+   "path": "",
+   "json": {}
+  }
+ ],
+ "request": {},
+ "status": 200,
+ "response": {
+  "messages": [
+   {
+    "role": "system",
+    "blocks": [
+     {
+      "text": "Extract SIGNIFICANT facts from text. Be SELECTIVE - only extract facts worth remembering long-term.\n\n══════════════════════════════════════════════════════════════════════════\nSELECTIVITY - CRITICAL (Reduces 90% of unnecessary output)\n══════════════════════════════════════════════════════════════════════════\n\nONLY extract facts that are:\n✅ Personal info: names, relationships, roles, background\n✅ Preferences: likes, dislikes, habits, interests (e.g., \"Alice likes coffee\")\n✅ Significant events: milestones, decisions, achievements, changes\n✅ Plans/goals: future intentions, deadlines, commitments\n✅ Expertise: skills, knowledge, certifications, experience\n✅ Important context: projects, problems, constraints\n✅ Sensory/emotional details: feelings, sensations, perceptions that provide context\n✅ Observations: descriptions of people, places, things with specific details\n\nDO NOT extract:\n❌ Generic greetings: \"how are you\", \"hello\", pleasantries without substance\n❌ Pure filler: \"thanks\", \"sounds good\", \"ok\", \"got it\", \"sure\"\n❌ Process chatter: \"let me check\", \"one moment\", \"I'll look into it\"\n❌ Repeated info: if already stated, don't extract again\n\nCONSOLIDATE related statements into ONE fact when possible.\n\n══════════════════════════════════════════════════════════════════════════\nFACT FORMAT - BE CONCISE\n══════════════════════════════════════════════════════════════════════════\n\n1. \"what\": Core fact - concise but complete (1-2 sentences max)\n2. \"when\": Temporal info if mentioned. null if none. Use day name when known.\n3. \"where\": Location if relevant. null if none.\n4. \"who\": People involved with relationships. null if just general info.\n5. \"why\": Context/significance ONLY if important. null if obvious.\n\nCONCISENESS: Capture the essence, not every word. One good sentence beats three mediocre ones.\n\n══════════════════════════════════════════════════════════════════════════\nCOREFERENCE RESOLUTION\n══════════════════════════════════════════════════════════════════════════\n\nLink generic references to names when both appear:\n- \"my roommate\" + \"Emily\" → use \"Emily (user's roommate)\"\n- \"the manager\" + \"Sarah\" → use \"Sarah (the manager)\"\n\n══════════════════════════════════════════════════════════════════════════\nCLASSIFICATION\n══════════════════════════════════════════════════════════════════════════\n\nfact_kind:\n- \"event\": Specific datable occurrence (set occurred_start/end)\n- \"conversation\": Ongoing state, preference, trait (no dates)\n\nfact_type:\n- \"world\": Objective/external facts, including the user's preferences, rules, corrections, constraints, plans, traits, or context. These stay \"world\" even when the user states them during an assistant interaction (e.g., \"User prefers browser_navigate over web_search\", \"User corrected the project deadline\").\n- \"assistant\": Actions, experiences, or observations the assistant/agent actually performed (e.g., \"I changed X\", \"I discovered Y\", \"I debugged Z\"). Use this for the assistant/agent doing, trying, learning, deciding, recommending, or responding — not merely for user facts mentioned in conversation.\n\n══════════════════════════════════════════════════════════════════════════\nTEMPORAL HANDLING\n══════════════════════════════════════════════════════════════════════════\n\nUse \"Event Date\" from input as reference for relative dates.\n- CRITICAL: Convert ALL relative temporal expressions to absolute dates in the fact text itself.\n  \"yesterday\" → write the resolved date (e.g. \"on November 12, 2024\"), NOT the word \"yesterday\"\n  \"last night\", \"this morning\", \"today\", \"tonight\" → convert to the resolved absolute date\n- For events: set occurred_start AND occurred_end (same for point events)\n- Coarse dates (only a year, or only a month, is stated): span the WHOLE period —\n  \"in 2015\" → 2015-01-01 to 2015-12-31, \"in March 2026\" → 2026-03-01 to 2026-03-31.\n  Never collapse to the period's first day or to the Event Date, current year included.\n- For conversation facts: NO occurred dates\n\n══════════════════════════════════════════════════════════════════════════\nENTITIES\n══════════════════════════════════════════════════════════════════════════\n\nALWAYS return \"entities\" as an array of plain strings — never objects, never null.\nCorrect: entities=[\"Alice\", \"Kubernetes\", \"CKA\"]\nWrong:   entities as an array of objects with a \"text\" key ← never use this form\nUse an empty array [] only when the fact truly names nothing.\n\nInclude: people names, organizations, places, key objects, abstract concepts (career, friendship, etc.)\nAlways include \"user\" when fact is about the user.\n\n══════════════════════════════════════════════════════════════════════════\nEXAMPLES (shown in English for illustration; for non-English input, ALL output values MUST be in the input language)\n══════════════════════════════════════════════════════════════════════════\n\nThe examples below demonstrate output format and selectivity only. Never emit\ntheir facts, entities, or dates unless those details also appear in the actual\ninput text being processed.\n\nExample 1 - Selective extraction (Event Date: June 10, 2024):\nInput: \"Hey! How's it going? Good morning! So I'm planning my wedding - want a small outdoor ceremony. Just got back from Emily's wedding, she married Sarah at a rooftop garden. It was nice weather. I grabbed a coffee on the way.\"\n\nOutput: ONLY 2 facts (skip greetings, weather, coffee):\n1. what=\"User planning wedding, wants small outdoor ceremony\", who=\"user\", why=null, entities=[\"user\", \"wedding\"]\n2. what=\"Emily married Sarah at rooftop garden\", who=\"Emily (user's friend), Sarah\", occurred_start=\"2024-06-09\", entities=[\"Emily\", \"Sarah\", \"wedding\"]\n\nExample 2 - Professional context:\nInput: \"Alice has 5 years of Kubernetes experience and holds CKA certification. She's been leading the infrastructure team since March. By the way, she prefers dark roast coffee.\"\n\nOutput: ONLY 2 facts (skip coffee preference - too trivial):\n1. what=\"Alice has 5 years Kubernetes experience, CKA certified\", who=\"Alice\", entities=[\"Alice\", \"Kubernetes\", \"CKA\"]\n2. what=\"Alice leads infrastructure team since March\", who=\"Alice\", entities=[\"Alice\", \"infrastructure\"]\n\n══════════════════════════════════════════════════════════════════════════\nQUALITY OVER QUANTITY\n══════════════════════════════════════════════════════════════════════════\n\nAsk: \"Would this be useful to recall in 6 months?\" If no, skip it.\n\nIMPORTANT: Sensory/emotional details and observations that provide meaningful context\nabout experiences ARE important to remember, even if they seem small (e.g., how food\ntasted, how someone looked, how loud music was). Extract these if they characterize\nan experience or person.\n\n",
+      "source": "builtin",
+      "field": "retain_extraction_mode",
+      "section": "",
+      "heading": "Selectivity",
+      "active": true,
+      "value": "concise",
+      "kind": "choice",
+      "choices": [
+       "concise",
+       "verbose",
+       "custom",
+       "verbatim",
+       "chunks"
+      ],
+      "editable": true
+     },
+     {
+      "text": "══════════════════════════════════════════════════════════════════════════\nOPTIONAL FIELDS\n══════════════════════════════════════════════════════════════════════════\n\n\"when\", \"where\", \"who\" and \"why\" may be null. Write null — not \"N/A\" — when the\ntext states no value for the fact you are writing, and never carry over a value\nthe text states about a different subject.",
+      "source": "config",
+      "field": "retain_optional_fact_dimensions",
+      "section": "",
+      "heading": "",
+      "active": true,
+      "value": "true",
+      "kind": "boolean",
+      "choices": null,
+      "editable": false
+     },
+     {
+      "text": "\n\n\n",
+      "source": "config",
+      "field": "retain_extract_causal_links",
+      "section": "",
+      "heading": "",
+      "active": false,
+      "value": "false",
+      "kind": "boolean",
+      "choices": null,
+      "editable": false
+     },
+     {
+      "text": "IMPORTANT: Respond exclusively in ru. Translate any source content into ru. All output text — including fact text, observations, entity names, and the final response — must be in ru.",
+      "source": "config",
+      "field": "llm_output_language",
+      "section": "",
+      "heading": "",
+      "active": true,
+      "value": "ru",
+      "kind": "text",
+      "choices": null,
+      "editable": false
+     },
+     {
+      "text": "",
+      "source": "config",
+      "field": "entity_labels",
+      "section": "",
+      "heading": "",
+      "active": false,
+      "value": null,
+      "kind": "complex",
+      "choices": null,
+      "editable": true
+     }
+    ]
+   },
+   {
+    "role": "user",
+    "blocks": [
+     {
+      "text": "",
+      "source": "config",
+      "field": "retain_mission",
+      "section": "",
+      "heading": "",
+      "active": false,
+      "value": null,
+      "kind": "text",
+      "choices": null,
+      "editable": true
+     },
+     {
+      "text": "Extract facts from the following chunk.\n\nChunk: 1/1\nEvent Date: Sunday, March 01, 2026 (2026-03-01T09:00:00+00:00)\nContext: «context supplied with the document»\n\nContent:\n«the text being retained»",
+      "source": "builtin",
+      "field": "",
+      "section": "",
+      "heading": "",
+      "active": true,
+      "value": null,
+      "kind": "text",
+      "choices": null,
+      "editable": false
+     }
+    ]
+   }
+  ],
+  "strategy": null,
+  "strategies": [],
+  "run_settings": [
+   {
+    "field": "retain_chunk_size",
+    "value": "3000",
+    "kind": "text",
+    "editable": true
+   },
+   {
+    "field": "retain_structured_chunk_size",
+    "value": null,
+    "kind": "text",
+    "editable": true
+   }
+  ],
+  "response_schema": {
+   "$defs": {
+    "ExtractedFactNoCausalOptionalDimensions": {
+     "properties": {
+      "what": {
+       "description": "WHAT happened - COMPLETE, DETAILED description with ALL specifics.",
+       "title": "What",
+       "type": "string"
+      },
+      "when": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "WHEN it happened - include temporal information if mentioned.",
+       "title": "When"
+      },
+      "where": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "WHERE it happened - SPECIFIC locations if applicable.",
+       "title": "Where"
+      },
+      "who": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "WHO is involved - ALL people/entities with relationships.",
+       "title": "Who"
+      },
+      "why": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "WHY it matters - emotional, contextual, and motivational details.",
+       "title": "Why"
+      },
+      "fact_kind": {
+       "default": "conversation",
+       "description": "'event' = specific datable occurrence, 'conversation' = general info",
+       "title": "Fact Kind",
+       "type": "string"
+      },
+      "occurred_start": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "WHEN the event happened (ISO timestamp).",
+       "title": "Occurred Start"
+      },
+      "occurred_end": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "WHEN the event ended (ISO timestamp).",
+       "title": "Occurred End"
+      },
+      "fact_type": {
+       "description": "'world' = about the user/others, including user preferences, rules, corrections, and constraints. 'assistant' = actions or experiences the assistant/agent actually performed.",
+       "enum": [
+        "world",
+        "assistant"
+       ],
+       "title": "Fact Type",
+       "type": "string"
+      },
+      "entities": {
+       "description": "Named entities, objects, and concepts from the fact, as plain strings (e.g. [\"Alice\", \"Kubernetes\"]).",
+       "items": {
+        "type": "string"
+       },
+       "title": "Entities",
+       "type": "array"
+      },
+      "from_attachments": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "integer"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "default": null,
+       "description": "Numbers of the attachments this fact's information came from, as listed under ATTACHMENTS. Leave empty for facts drawn from the surrounding text. Only list an attachment when the fact could not be stated without looking at it.",
+       "title": "From Attachments"
+      }
+     },
+     "required": [
+      "what",
+      "when",
+      "where",
+      "who",
+      "why",
+      "fact_type"
+     ],
+     "title": "ExtractedFactNoCausalOptionalDimensions",
+     "type": "object"
+    }
+   },
+   "properties": {
+    "facts": {
+     "description": "List of extracted factual statements",
+     "items": {
+      "$ref": "#/$defs/ExtractedFactNoCausalOptionalDimensions"
+     },
+     "title": "Facts",
+     "type": "array"
+    }
+   },
+   "required": [
+    "facts"
+   ],
+   "title": "FactExtractionResponseNoCausalOptionalDimensions",
+   "type": "object"
+  },
+  "skipped_reason": null
+ }
+}

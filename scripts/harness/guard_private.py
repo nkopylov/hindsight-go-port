@@ -8,7 +8,7 @@ Usage (via guard-private.sh):
   guard-private.sh --self-test   prove the checks and the .gitignore rules work
 
 Staged files are refused if they are under corpus/private/, recordings/private/, runs/,
-baselines/**/private*, or end in .dump. If the hash file exists (default
+baselines/**/private*, or end in .dump (except the synthetic seed in ALLOWED_PATHS). If the hash file exists (default
 corpus/private/.text-hashes, override with GUARD_PRIVATE_HASHES), every staged text blob is
 also cut into segments and refused when a segment hash is in that file. Every staged blob is
 refused when it holds the OpenRouter key prefix or the key value from the env file (default
@@ -35,6 +35,9 @@ FORBIDDEN_PATHS = [
     (re.compile(r"^baselines/(?:.*/)?private[^/]*(?:/|$)"), "private baseline"),
     (re.compile(r"\.dump$"), "database dump"),
 ]
+
+# Synthetic dumps built by a committed script from invented texts (plan P1.24); still text-checked.
+ALLOWED_PATHS = {"testdata/seed/p1.dump"}
 
 _WORD = re.compile(r"\w+")
 _BOUNDARY = re.compile(r"(?:[.!?…;:\"«»„“”\[\]{}()<>|\t\r\n]|\\[nrt])+")
@@ -139,6 +142,8 @@ def check(cwd=None, env=None, hash_file=None, key_file=None):
     paths, blobs = _staged_blobs(top, env)
     problems = []
     for p in paths:
+        if p in ALLOWED_PATHS:
+            continue
         for rx, what in FORBIDDEN_PATHS:
             if rx.search(p):
                 problems.append("%s: %s must never be committed" % (p, what))
@@ -235,6 +240,9 @@ def _index_checks(top, failures):
         ("file under recordings/private/", {"recordings/private/a.json": "{}\n"}, False),
         ("file under runs/", {"runs/r1/report.json": "{}\n"}, False),
         ("*.dump file", {"family.dump": "PGDMP\n"}, False),
+        ("*.dump under testdata/seed/", {"testdata/seed/other.dump": "PGDMP\n"}, False),
+        ("synthetic seed dump", {"testdata/seed/p1.dump": "PGDMP\n"}, True),
+        ("synthetic seed dump with a private sentence", {"testdata/seed/p1.dump": "PGDMP\n%s\n" % de}, False),
         ("baselines private file", {"baselines/q/private-x.json": "{}\n"}, False),
         ("private sentence verbatim", {"corpus/synthetic/a.yaml": "text: %s\n" % de}, False),
         ("private sentence wrapped", {"docs/a.md": "Intro.\n%s\nOutro.\n" % wrapped}, False),

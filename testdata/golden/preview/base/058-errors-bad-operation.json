@@ -1,0 +1,31 @@
+{
+ "name": "errors-bad-operation",
+ "bank": "pv-errors",
+ "setup": [
+  {
+   "method": "PUT",
+   "path": "",
+   "json": {}
+  }
+ ],
+ "request": {
+  "operation": "recall"
+ },
+ "status": 422,
+ "response": {
+  "detail": [
+   {
+    "type": "literal_error",
+    "loc": [
+     "body",
+     "operation"
+    ],
+    "msg": "Input should be 'retain', 'consolidation' or 'reflect'",
+    "input": "recall",
+    "ctx": {
+     "expected": "'retain', 'consolidation' or 'reflect'"
+    }
+   }
+  ]
+ }
+}

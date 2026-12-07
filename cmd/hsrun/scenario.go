@@ -32,7 +32,7 @@ import (
 
 type runFlags struct {
 	profile, server, scenarios, out, mode, recordings, corpus, upstream, keyEnv, replyOrder, locale string
-	hashSeed, permuteInsert, budgetLedger, queries, reverseUnordered                                string
+	hashSeed, permuteInsert, budgetLedger, queries, reverseUnordered, goBin                         string
 	delay, timeout                                                                                  time.Duration
 	budgetUSD                                                                                       float64
 	dropPGData                                                                                      bool
@@ -40,7 +40,8 @@ type runFlags struct {
 
 func (f *runFlags) register(fs *flag.FlagSet) {
 	fs.StringVar(&f.profile, "profile", "exact-mock", "env profile in harness/profiles")
-	fs.StringVar(&f.server, "server", "python", "server under test (python; go once it exists)")
+	fs.StringVar(&f.server, "server", "python", "server under test: python | go")
+	fs.StringVar(&f.goBin, "go-bin", "", "--server go: the server binary (default: go build ./cmd/hindsight-api)")
 	fs.StringVar(&f.scenarios, "scenario", "", "scenario files or corpus names (S13 or S13-...), comma-separated (required)")
 	fs.StringVar(&f.out, "out", "", "output directory, recreated (required)")
 	fs.StringVar(&f.mode, "mode", "", "proxy mode: record | replay | replay-or-record (default: record for a MockLLM profile, else replay)")
@@ -106,14 +107,15 @@ type session struct {
 	suite    *invariants.Suite
 	schema   string
 	devstub  *proc.Process
+	goBin    string
 	outDir   string
 	scens    []*scenario.Scenario
 	tmpls    map[string]*scenario.Template
 }
 
 func newSession(f runFlags) (*session, error) {
-	if f.server != "python" {
-		return nil, fmt.Errorf("--server %s: only python exists in phase 0", f.server)
+	if err := checkKind(f.server); err != nil {
+		return nil, err
 	}
 	if f.scenarios == "" || f.out == "" {
 		return nil, errors.New("--scenario and --out are required")
@@ -219,6 +221,12 @@ func (s *session) prepare(ctx context.Context) error {
 	if err := os.MkdirAll(s.outDir, 0o755); err != nil {
 		return err
 	}
+	if s.flags.server == kindGo {
+		var err error
+		if s.goBin, err = s.tools.goBinary(ctx, s.flags.goBin); err != nil {
+			return err
+		}
+	}
 	if s.mode == replay.ModeReplay {
 		return nil
 	}
@@ -251,33 +259,9 @@ func (s *session) prepare(ctx context.Context) error {
 }
 
 func (s *session) startDevstub(ctx context.Context) (string, error) {
-	port, err := pgctl.FreePort()
-	if err != nil {
-		return "", err
-	}
-	p, err := proc.Start(proc.Spec{Name: "devstub", Path: s.tools.RefPy,
-		Args: []string{"-I", filepath.Join(s.tools.Root, "harness", "devstub", "devstub.py"), "--port", strconv.Itoa(port)},
-		Env:  baseEnv(), Dir: s.outDir, LogPath: filepath.Join(s.outDir, "devstub.log")})
-	if err != nil {
-		return "", err
-	}
+	p, url, err := s.tools.startDevstub(ctx, s.outDir)
 	s.devstub = p
-	addr := "127.0.0.1:" + strconv.Itoa(port)
-	start := clock.MonoNow()
-	for {
-		if c, err := net.DialTimeout("tcp", addr, time.Second); err == nil {
-			_ = c.Close()
-			return "http://" + addr + "/v1", nil
-		}
-		if clock.Since(start) > 30*time.Second {
-			return "", fmt.Errorf("devstub did not listen on %s (see %s)", addr, filepath.Join(s.outDir, "devstub.log"))
-		}
-		select {
-		case <-ctx.Done():
-			return "", ctx.Err()
-		case <-time.After(100 * time.Millisecond):
-		}
-	}
+	return url, err
 }
 
 func (s *session) close() {
@@ -380,7 +364,7 @@ func (s *session) executeInner(ctx context.Context, sc *scenario.Scenario, dir s
 	}
 	defer func() { _ = db.Close(context.Background()) }()
 
-	srv := &pyServer{s: s, dir: dir, pre: pre, pg: pg, db: db, proxy: proxy, proxyURL: "http://" + ln.Addr().String(), clockFile: clockFile}
+	srv := &harnessServer{s: s, dir: dir, pre: pre, pg: pg, db: db, proxy: proxy, proxyURL: "http://" + ln.Addr().String(), clockFile: clockFile}
 	r := &scenario.Runner{Scenario: sc, Dir: dir, DB: db, Schema: s.schema, ClockFile: clockFile, Server: srv,
 		Proxy: proxy, Receiver: recv, DumpConfig: s.dumpCfg, Invariants: s.suite, Dims: 1536, Timeout: s.flags.timeout,
 		Templates: s.tmpls, RealClock: s.real,
@@ -389,8 +373,8 @@ func (s *session) executeInner(ctx context.Context, sc *scenario.Scenario, dir s
 	return res, proxy, err
 }
 
-// pyServer starts the Python reference under the preload (scenario.Server).
-type pyServer struct {
+// harnessServer starts the server under test on the harness clock (scenario.Server).
+type harnessServer struct {
 	s         *session
 	dir       string
 	pre       *proc.Preload
@@ -405,7 +389,7 @@ type pyServer struct {
 	statusLog bool
 }
 
-func (p *pyServer) Start(ctx context.Context, overrides map[string]string) (string, error) {
+func (p *harnessServer) Start(ctx context.Context, overrides map[string]string) (string, error) {
 	port, err := pgctl.FreePort()
 	if err != nil {
 		return "", err
@@ -423,13 +407,10 @@ func (p *pyServer) Start(ctx context.Context, overrides map[string]string) (stri
 	}
 	env = applyOverrides(applyOverrides(env, p.s.perturb), overrides)
 	p.starts++
-	name := fmt.Sprintf("python-%d", p.starts)
+	name := fmt.Sprintf("%s-%d", p.s.flags.server, p.starts)
 	p.proxy.ServerStart()
-	p.srv, err = proc.StartServer(ctx, proc.ServerSpec{
-		Name: name, Path: p.s.tools.RefPy, Args: []string{"-m", "hindsight_api.main"},
-		Env: append(baseEnv(), env...), WorkDir: filepath.Join(p.dir, "python-cwd"), Port: port,
-		Preload: p.pre, LogPath: filepath.Join(p.dir, name+".log"),
-	})
+	p.srv, err = p.s.tools.startSUT(ctx, sutSpec{Kind: p.s.flags.server, Name: name, Dir: p.dir, Env: env,
+		Port: port, Pre: p.pre, GoBin: p.s.goBin, Maintenance: p.s.profile.Meta("MAINTENANCE")})
 	if err != nil {
 		return "", err
 	}
@@ -449,7 +430,7 @@ func (p *pyServer) Start(ctx context.Context, overrides map[string]string) (stri
 	return p.srv.BaseURL, nil
 }
 
-func (p *pyServer) Stop() error {
+func (p *harnessServer) Stop() error {
 	if p.srv == nil {
 		return nil
 	}
@@ -458,7 +439,7 @@ func (p *pyServer) Stop() error {
 	return err
 }
 
-func (p *pyServer) ClockChanged(ctx context.Context) error {
+func (p *harnessServer) ClockChanged(ctx context.Context) error {
 	if err := p.pg.VerifyClock(ctx, p.clockFile); err != nil {
 		return err
 	}

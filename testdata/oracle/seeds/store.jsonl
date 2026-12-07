@@ -1,0 +1,9 @@
+{"fn": "store.time_clause", "args": {"surface": "memory", "time_field": null, "start_date": "2026-01-02T03:04:05+00:00", "end_date": "2026-02-01", "default_field": "created_at", "param_offset": 5}, "expect": "TypeError"}
+{"fn": "store.time_clause", "args": {"surface": "memory", "time_field": null, "start_date": "2026-01-02T03:04:05", "end_date": null, "default_field": "created_at", "param_offset": 5}, "expect": "ok"}
+{"fn": "store.time_clause", "args": {"surface": "memory", "time_field": "created_at", "start_date": "2026-01-02T03:04:05+00:00", "end_date": "2026-02-01", "default_field": "created_at", "param_offset": 5}, "expect": "TypeError"}
+{"fn": "store.time_clause", "args": {"surface": "memory", "time_field": "created_at", "start_date": "2026-01-02T03:04:05", "end_date": null, "default_field": "created_at", "param_offset": 5}, "expect": "ok"}
+{"fn": "store.time_clause", "args": {"surface": "memory", "time_field": "occurred_end", "start_date": "2026-01-02T03:04:05+00:00", "end_date": "2026-02-01", "default_field": "created_at", "param_offset": 5}, "expect": "TypeError"}
+{"fn": "store.time_clause", "args": {"surface": "memory", "time_field": "occurred_end", "start_date": "2026-01-02T03:04:05", "end_date": null, "default_field": "created_at", "param_offset": 5}, "expect": "ok"}
+{"fn": "store.time_clause", "args": {"surface": "memory", "default_field": "created_at"}, "expect": "ok"}
+{"fn": "store.time_clause", "args": {"surface": "document", "time_field": "mentioned_at", "default_field": "created_at"}, "expect": "ValueError"}
+{"fn": "store.time_clause", "args": {"surface": "document", "start_date": "2026-01-02", "end_date": "2026-01-02", "default_field": "created_at"}, "expect": "ValueError"}
