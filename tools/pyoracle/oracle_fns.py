@@ -624,3 +624,4 @@ def _exit(a):
 NAMESPACE_MODULES = [importlib.import_module("ns_" + n) for n in ("pyiso", "tags", "config", "routing", "pyjson", "pyre", "binding", "apiresp", "operations", "graphview", "retain", "llm")]
 NAMESPACE_MODULES.append(importlib.import_module("recall"))
 NAMESPACE_MODULES.append(importlib.import_module("temporal"))
+NAMESPACE_MODULES.append(importlib.import_module("ns_extract"))

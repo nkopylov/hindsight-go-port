@@ -776,3 +776,36 @@ internal/retain/links.SemanticWithinBatch	engine/memories/pg/links.py:752	P2.21
 internal/retain/links.MaxTemporalLinksPerUnit	engine/memories/pg/links.py:47	P2.21
 internal/retain/links.NilEntityUUID	engine/memories/pg/links.py:31	P2.21
 internal/retain/links.CanonicalCausalTypes	engine/causal_links.py:14	P2.21
+internal/pyiso.IsoParse	(dateutil 2.9.0) dateutil/parser/isoparser.py:60	P2.19
+internal/pyiso.Zoned	(CPython 3.12) zoneinfo/_zoneinfo.py ZoneInfo.utcoffset	P2.19
+internal/pyiso.Zoned.AddMicros	(CPython 3.12) datetime.__add__	P2.19
+internal/entitylabels.Parse	engine/retain/entity_labels.py:51	P2.19
+internal/entitylabels.Config.Lookup	engine/retain/entity_labels.py:293	P2.19
+internal/entitylabels.Config.IsLabelEntity	engine/retain/entity_labels.py:273	P2.19
+internal/entitylabels.isMapLabelEntity	engine/retain/entity_labels.py:261	P2.19
+internal/retain/extract.Fact	engine/retain/fact_extraction.py:177	P2.19
+internal/retain/extract.CausalRelation	engine/retain/fact_extraction.py:234	P2.19
+internal/retain/extract.ExtractedFact	engine/retain/types.py:331	P2.19
+internal/retain/extract.ChunkMetadata	engine/retain/types.py:213	P2.19
+internal/retain/extract.Content	engine/retain/types.py:169	P2.19
+internal/retain/extract.CoerceFactResponse	engine/retain/fact_extraction.py:2135	P2.19
+internal/retain/extract.HasFactEnvelope	engine/retain/fact_extraction.py:2130	P2.19
+internal/retain/extract.CoerceEntityStrings	engine/retain/fact_extraction.py:142	P2.19
+internal/retain/extract.ParseFacts	engine/retain/fact_extraction.py:2332	P2.19
+internal/retain/extract.applyLabels	engine/retain/fact_extraction.py:2441	P2.19
+internal/retain/extract.mapEntities	engine/retain/fact_extraction.py:56	P2.19
+internal/retain/extract.InferTemporalDate	engine/retain/fact_extraction.py:99	P2.19
+internal/retain/extract.ParseDatetime	engine/retain/fact_extraction.py:3875	P2.19
+internal/retain/extract.ParseDatetimeFlexible	engine/retain/orchestrator.py:471	P2.19
+internal/retain/extract.ContentTimezone	engine/retain/fact_extraction.py:3895	P2.19
+internal/retain/extract.ConvertCausalRelations	engine/retain/fact_extraction.py:3906	P2.19
+internal/retain/extract.TemporalOffsetMicros	engine/retain/fact_extraction.py:2989	P2.19
+internal/retain/extract.AddTemporalOffsets	engine/retain/fact_extraction.py:3931	P2.19
+internal/retain/extract.ApplyDefaultObservationScopes	engine/retain/fact_extraction.py:3958	P2.19
+internal/retain/extract.InjectLabelTags	engine/retain/fact_extraction.py:3972	P2.19
+internal/retain/extract.CollapseToVerbatim	engine/retain/fact_extraction.py:3840	P2.19
+internal/retain/extract.Assemble	engine/retain/fact_extraction.py:3771	P2.19
+internal/retain/extract.ExtractFactsChunks	engine/retain/fact_extraction.py:3617	P2.19
+internal/retain/extract.AttachmentIDsFor	engine/retain/fact_extraction.py:1845	P2.19
+internal/retain/extract.PlaceholderIDs	engine/retain/attachment_content.py:259	P2.19
+internal/retain/extract.DescribePlaceholders	engine/retain/attachment_content.py:265	P2.19
