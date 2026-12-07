@@ -1374,3 +1374,22 @@ internal/recall/trace.Tracer	engine/search/tracer.py:32	P3.20
 internal/recall/trace.Tracer.AddPhase	engine/search/tracer.py:212	P3.20
 internal/recall/trace.Tracer.LogLines	engine/memory_engine.py:11652	P3.20
 internal/recall/trace.Phase.Diagnostic	engine/memory_engine.py:11655	P3.20
+internal/recall/pipeline.Service.preferObservations	engine/memory_engine.py:11116	P3.18
+internal/recall/pipeline.Service.chunks	engine/memory_engine.py:11185	P3.18
+internal/recall/pipeline.Service.visibleDocuments	engine/source_scope.py:48	P3.18
+internal/recall/pipeline.Service.sourceFacts	engine/memory_engine.py:11391	P3.18
+internal/recall/pipeline.orderSources	harness/refpatch/07-rp3-observation-source-order.patch	P3.18
+internal/recall/pipeline.Service.entities	engine/memory_engine.py:11482	P3.18
+internal/recall/pipeline.Fact	engine/memory_engine.py:11567	P3.18
+internal/recall/pipeline.ConsolidationRequest	engine/consolidation/consolidator.py:3730	P3.18
+internal/recall/pipeline.ReflectOptions	engine/reflect/tools.py:439	P3.18
+internal/store/pg.Store.RecallObservationSourceIDs	engine/memories/pg/reads.py:147	P3.18
+internal/store/pg.Store.RecallObservationChunkIDs	engine/memories/pg/documents.py:120	P3.18
+internal/store/pg.Store.RecallChunks	engine/memories/pg/documents.py:159	P3.18
+internal/store/pg.Store.RecallDocumentsTags	engine/memories/pg/documents.py:367	P3.18
+internal/store/pg.Store.RecallObservationSources	engine/memories/pg/documents.py:177	P3.18
+internal/store/pg.Store.RecallSourceFacts	engine/memories/pg/documents.py:196	P3.18
+internal/store/pg.Store.RecallEntityMap	engine/memories/pg/graph.py:480	P3.18
+internal/httpapi/handlers.includeOptions	api/http.py:5608	P3.18
+internal/httpapi/handlers.includedResponse	api/http.py:1114	P3.18
+internal/httpapi/binding.defaultModel	pydantic-core default / default_factory of a model field	P3.18

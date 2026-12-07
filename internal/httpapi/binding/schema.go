@@ -764,6 +764,9 @@ func fieldDefault(s *Schema, in any) (any, bool, []ErrorDetail) {
 		case "builtins.dict":
 			return pyjson.NewOrderedMap(), true, nil
 		}
+		if m := defaultModel(s.Schema, s.DefaultFactory, ""); m != nil {
+			return m, true, nil
+		}
 		return nil, false, errUnsupported("default_factory "+s.DefaultFactory, in)
 	}
 	if s.Default == nil {
@@ -772,6 +775,14 @@ func fieldDefault(s *Schema, in any) (any, bool, []ErrorDetail) {
 	v, err := pyjson.Loads(s.Default)
 	if err != nil {
 		return nil, false, errUnsupported("default "+string(s.Default), in)
+	}
+	if o, ok := v.(*pyjson.OrderedMap); ok {
+		if r, ok := o.Get("repr"); ok && o.Len() == 1 {
+			if m := defaultModel(s.Schema, "", r.(string)); m != nil {
+				return m, true, nil
+			}
+			return nil, false, errUnsupported("default "+string(s.Default), in)
+		}
 	}
 	return v, true, nil
 }

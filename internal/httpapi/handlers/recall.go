@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"os"
+	"regexp"
 	"strings"
 	"time"
 
@@ -95,7 +96,7 @@ func (s *Server) registerRecall() error {
 			}
 			return v[0], nil
 		},
-		Analyzer: an, Reranker: ce, Encoding: enc,
+		Analyzer: an, Reranker: ce, Encoding: enc, Enrich: store,
 	})
 	s.drains = append(s.drains, trace.FlushOnShutdown)
 	return s.Handle(http.MethodPost, recallPath, rc.recall)
@@ -177,17 +178,13 @@ func (rc *recaller) recall(w http.ResponseWriter, r *http.Request, b *binding.Bo
 	}
 	inc := modelField(m, "include")
 	req.Trace, _ = get("trace").(bool)
-	if get("tag_groups") != nil || get("temporal_window") != nil ||
-		(inc != nil && (modelField(inc, "entities") != nil || modelField(inc, "chunks") != nil || modelField(inc, "source_facts") != nil)) {
+	if get("tag_groups") != nil || get("temporal_window") != nil {
 		notImplemented(w)
 		return
 	}
+	includeOptions(&req, inc)
 
 	res, err := rc.svc.Recall(r.Context(), req)
-	if errors.Is(err, pipeline.ErrNotImplemented) {
-		notImplemented(w)
-		return
-	}
 	if err != nil {
 		WriteError(w, err, recallPath)
 		return
@@ -197,6 +194,10 @@ func (rc *recaller) recall(w http.ResponseWriter, r *http.Request, b *binding.Bo
 		resp.Results = append(resp.Results, recallResult(f))
 	}
 	if err := rc.attachments(r.Context(), req.RC, bankID, res); err != nil {
+		WriteError(w, err, recallPath)
+		return
+	}
+	if err := includedResponse(&resp, req, res); err != nil {
 		WriteError(w, err, recallPath)
 		return
 	}
@@ -284,4 +285,86 @@ func optFloat(p *float64) *apiresp.Float {
 	}
 	v := apiresp.Float(*p)
 	return &v
+}
+
+func intField(m *binding.Model, key string, def int) int {
+	if v, ok := m.Fields.Get(key); ok {
+		if n, ok := v.(int64); ok {
+			return int(n)
+		}
+	}
+	return def
+}
+
+// includeOptions reads the request's include block: a present option turns its enrichment on with
+// its token limits, null (or absent) leaves it off.
+func includeOptions(req *pipeline.Request, inc *binding.Model) {
+	req.MaxEntityTokens, req.MaxChunkTokens, req.MaxSourceFactsTokens, req.MaxSourceFactsTokensPerObservation = 500, 8192, 4096, -1
+	if inc == nil {
+		return
+	}
+	if e := modelField(inc, "entities"); e != nil {
+		req.IncludeEntities, req.MaxEntityTokens = true, intField(e, "max_tokens", 500)
+	}
+	if c := modelField(inc, "chunks"); c != nil {
+		req.IncludeChunks, req.MaxChunkTokens = true, intField(c, "max_tokens", 8192)
+	}
+	if sf := modelField(inc, "source_facts"); sf != nil {
+		req.IncludeSourceFacts = true
+		req.MaxSourceFactsTokens = intField(sf, "max_tokens", 4096)
+		req.MaxSourceFactsTokensPerObservation = intField(sf, "max_tokens_per_observation", -1)
+	}
+}
+
+var attachmentPlaceholder = regexp.MustCompile(`⟦hs-att:[0-9a-f]{12}⟧`)
+
+// includedResponse adds the entities, chunks and source facts of res to resp, and the facts'
+// entity names and source fact ids. Resolving the attachments a chunk names is not ported.
+func includedResponse(resp *apiresp.RecallResponse, req pipeline.Request, res *pipeline.Result) error {
+	for i, f := range res.Facts {
+		if f.Entities != nil {
+			e := append([]string{}, f.Entities...)
+			resp.Results[i].Entities = &e
+		}
+		if f.SourceFactIDs != nil {
+			ids := append([]string{}, f.SourceFactIDs...)
+			resp.Results[i].SourceFactIDs = &ids
+		}
+	}
+	if len(res.Chunks) > 0 {
+		chunks := &apiresp.Map[apiresp.ChunkData]{}
+		for _, c := range res.Chunks {
+			if attachmentPlaceholder.MatchString(c.Text) {
+				return errors.New("recall: resolving chunk attachments is not implemented")
+			}
+			chunks.Set(c.ID, apiresp.ChunkData{ID: c.ID, Text: c.Text, ChunkIndex: c.Index, Truncated: c.Truncated})
+		}
+		resp.Chunks = chunks
+	}
+	if len(res.Entities) > 0 {
+		ents := &apiresp.Map[apiresp.EntityStateResponse]{}
+		for _, e := range res.Entities {
+			ents.Set(e.CanonicalName, apiresp.EntityStateResponse{EntityID: e.EntityID, CanonicalName: e.CanonicalName,
+				Observations: []apiresp.EntityObservationResponse{}})
+		}
+		resp.Entities = ents
+	}
+	if len(res.SourceFacts) > 0 {
+		sf := &apiresp.Map[apiresp.RecallResult]{}
+		for _, f := range res.SourceFacts {
+			sf.Set(f.ID, sourceFactResult(f))
+		}
+		resp.SourceFacts = sf
+	}
+	if req.IncludeSourceFacts {
+		t := res.SourceFactsTruncated
+		resp.SourceFactsTruncated = &t
+	}
+	return nil
+}
+
+func sourceFactResult(f pipeline.SourceFact) apiresp.RecallResult {
+	out := recallResult(pipeline.Fact{RetrievalResult: f.RetrievalResult})
+	out.Scores = nil
+	return out
 }

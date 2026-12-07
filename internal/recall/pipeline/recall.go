@@ -30,6 +30,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/recall/scoring"
 	"github.com/nkopylov/hindsight-go-port/internal/recall/trace"
 	"github.com/nkopylov/hindsight-go-port/internal/rerank"
+	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
 	"github.com/nkopylov/hindsight-go-port/internal/temporal"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
@@ -77,7 +78,23 @@ type Request struct {
 	TemporalWindow     *temporal.Window
 	// Reranking "" is cross_encoder.
 	Reranking string
-	Trace     bool
+
+	IncludeEntities    bool
+	MaxEntityTokens    int
+	IncludeChunks      bool
+	MaxChunkTokens     int
+	IncludeSourceFacts bool
+	// MaxSourceFactsTokens below 0 is unlimited; MaxSourceFactsTokensPerObservation at 0 or above
+	// gives each observation its own budget instead.
+	MaxSourceFactsTokens               int
+	MaxSourceFactsTokensPerObservation int
+
+	// ConnectionBudget nil takes the configured recall connection budget.
+	ConnectionBudget *int
+	Quiet            bool
+	// QueryEmbedding is the query already embedded for retrieval; nil embeds Query.
+	QueryEmbedding []float64
+	Trace          bool
 }
 
 // Scores are a fact's per-stage scores; Reranker is nil when no cross-encoder scored it.
@@ -88,15 +105,29 @@ type Scores struct {
 	Keyword  *float64
 }
 
-// Fact is one returned memory with its scores.
+// Fact is one returned memory with its scores. Entities (when entities were asked for) and
+// SourceFactIDs (when source facts were asked for) are nil for None.
 type Fact struct {
 	*recall.RetrievalResult
-	Scores Scores
+	Scores        Scores
+	Entities      []string
+	SourceFactIDs []string
 }
 
-// Result is a recall's facts, best first.
+// SourceFact is one entry of the source facts map.
+type SourceFact struct {
+	*recall.RetrievalResult
+}
+
+// Result is a recall's facts, best first, and what the request asked to include. Entities,
+// Chunks and SourceFacts are nil when there are none to return.
 type Result struct {
-	Facts []Fact
+	Facts                []Fact
+	Entities             []EntityState
+	Chunks               []budget.Chunk
+	SourceFacts          []SourceFact
+	SourceFactIDs        map[string][]string
+	SourceFactsTruncated bool
 }
 
 // Banks is the bank existence checks a recall makes.
@@ -120,6 +151,7 @@ type Deps struct {
 	Analyzer   *temporal.Analyzer
 	Reranker   *rerank.CrossEncoder
 	Encoding   *tokenizer.Encoding
+	Enrich     Enrichment
 }
 
 // Service runs recalls, at most RecallMaxConcurrent at once.
@@ -306,10 +338,6 @@ func (s *Service) Recall(ctx context.Context, req Request) (*Result, error) {
 		v := configBool(cfg, "recall_prefer_observations", false)
 		st.req.PreferObservations = &v
 	}
-	if *st.req.PreferObservations && slices.Contains(factTypes, "observation") &&
-		(slices.Contains(factTypes, "world") || slices.Contains(factTypes, "experience")) {
-		return nil, ErrNotImplemented
-	}
 	ctx = llm.OperationRun(ctx, &req.BankID, "recall")
 
 	select {
@@ -414,6 +442,10 @@ func (s *Service) searchStages(ctx context.Context, st settings) (*Result, error
 	var window *temporal.Window
 	g, gctx := errgroup.WithContext(ctx)
 	g.Go(func() error {
+		if req.QueryEmbedding != nil {
+			embedding = req.QueryEmbedding
+			return nil
+		}
 		var err error
 		embedding, err = s.d.EmbedQuery(gctx, req.Query)
 		return err
@@ -440,7 +472,7 @@ func (s *Service) searchStages(ctx context.Context, st settings) (*Result, error
 	if st.enableGraph {
 		graph = s.d.Graph
 	}
-	arms, err := recall.RetrieveAll(ctx, s.d.Memories, s.d.Pool, recall.ConnectionBudget(nil, cfg.RecallConnectionBudget), cfg, q, graph)
+	arms, err := recall.RetrieveAll(ctx, s.d.Memories, s.d.Pool, recall.ConnectionBudget(req.ConnectionBudget, cfg.RecallConnectionBudget), cfg, q, graph)
 	if err != nil {
 		return nil, err
 	}
@@ -513,7 +545,20 @@ func (s *Service) searchStages(ctx context.Context, st settings) (*Result, error
 	}
 
 	phase("combined_scoring", nil)
+	if *req.PreferObservations && slices.Contains(st.factTypes, "observation") &&
+		(slices.Contains(st.factTypes, "world") || slices.Contains(st.factTypes, "experience")) {
+		if scored, err = s.preferObservations(ctx, st, scored); err != nil {
+			return nil, err
+		}
+	}
+
 	top := scored[:min(len(scored), st.thinkingBudget*2)]
+	out := &Result{}
+	if req.IncludeChunks && len(top) > 0 {
+		if out.Chunks, err = s.chunks(ctx, st, top); err != nil {
+			return nil, err
+		}
+	}
 	ids := make([]string, len(top))
 	textByID := make(map[string]string, len(top))
 	for i, sr := range top {
@@ -525,19 +570,42 @@ func (s *Service) searchStages(ctx context.Context, st settings) (*Result, error
 	for _, id := range sel.IDs {
 		selected[id] = true
 	}
-	passthrough := st.reranking != CrossEncoder || served == "rrf" || slices.Contains(scoring.RankScoreProviders, served)
-	out := &Result{}
+	kept := make([]*recall.ScoredResult, 0, len(sel.IDs))
 	for _, sr := range top {
-		if !selected[sr.ID()] {
-			continue
+		if selected[sr.ID()] {
+			kept = append(kept, sr)
 		}
+	}
+	phase("token_filtering", nil)
+	if req.IncludeSourceFacts {
+		if err := s.sourceFacts(ctx, st, kept, out); err != nil {
+			return nil, err
+		}
+	}
+	var entityMap map[string][]pg.RecallEntity
+	if req.IncludeEntities && len(kept) > 0 {
+		if entityMap, err = s.entities(ctx, kept, out); err != nil {
+			return nil, err
+		}
+	}
+	passthrough := st.reranking != CrossEncoder || served == "rrf" || slices.Contains(scoring.RankScoreProviders, served)
+	for _, sr := range kept {
 		sc := Scores{Final: sr.Weight, Semantic: sr.Candidate.ArmScores.Semantic, Keyword: sr.Candidate.ArmScores.Keyword}
 		if !passthrough {
 			v := sr.CrossEncoderScoreNormalized
 			sc.Reranker = &v
 		}
-		out.Facts = append(out.Facts, Fact{RetrievalResult: sr.Retrieval(), Scores: sc})
+		f := Fact{RetrievalResult: sr.Retrieval(), Scores: sc}
+		if ents, ok := entityMap[sr.ID()]; ok {
+			f.Entities = make([]string, len(ents))
+			for i, e := range ents {
+				f.Entities[i] = e.CanonicalName
+			}
+		}
+		if req.IncludeSourceFacts {
+			f.SourceFactIDs = out.SourceFactIDs[sr.ID()]
+		}
+		out.Facts = append(out.Facts, f)
 	}
-	phase("token_filtering", nil)
 	return out, nil
 }
