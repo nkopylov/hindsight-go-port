@@ -1,0 +1,5 @@
+{"fn": "recall.planned", "args": {}, "expect": "ok"}
+{"fn": "recall.default_fact_types", "args": {}, "expect": "ok"}
+{"fn": "recall.default_fact_types", "args": {"hash_seed": 0}, "expect": "ok"}
+{"fn": "recall.default_fact_types", "args": {"hash_seed": 2}, "expect": "ok"}
+{"fn": "recall.default_fact_types", "args": {"hash_seed": -1}, "expect": "OracleArgError"}

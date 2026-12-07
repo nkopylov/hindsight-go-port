@@ -678,3 +678,5 @@ internal/store/pg.Store.GetEntityDetail	engine/memories/postgres.py:1160	P1.34
 internal/store/pg.Store.LockDocumentRow	engine/memories/postgres.py:1210	P1.34
 internal/store/pg.Store.VisibleEntityMentionsSQL	engine/memories/pg/curation.py:592	P1.34
 internal/store/pg.Store.VisibleEntityMentionsSQL	engine/memories/pg/curation.py:593	P1.34
+internal/recall.DefaultFactTypes	engine/response_models.py:22	P3.0
+internal/recall.DefaultFactTypes	engine/memory_engine.py:9875	P3.0
