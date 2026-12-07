@@ -1,6 +1,6 @@
 """Retain engine driver (plan P2.21b): executes the steps `hsrun drive` sends against a real MemoryEngine.
 
-Run by hsrun only: .venv-ref/bin/python -I tools/pyoracle/drivers/retain.py, with the profile env
+Run by hsrun only: .venv-ref/bin/python -s -P tools/pyoracle/drivers/retain.py, with the profile env
 (database, proxy, LLM provider) and under the harness clock preload.
 
 Protocol, one JSON object per line. After the engine initialized:
@@ -183,6 +183,8 @@ class Driver:
             f = getattr(self.engine, rest, None)
         elif head == "entity_resolver":
             f = getattr(self.engine.entity_resolver, rest, None)
+        elif head == "ops":
+            f = getattr(self.engine._backend.ops, rest, None)
         elif head == "store":
             from hindsight_api.engine.memories import get_memories
 

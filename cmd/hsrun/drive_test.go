@@ -4,12 +4,15 @@ import "testing"
 
 func TestDriveSQLCanon(t *testing.T) {
 	for in, want := range map[string]string{
-		"BEGIN;":                "BEGIN",
-		"begin":                 "BEGIN",
-		"commit":                "COMMIT",
-		"SAVEPOINT sp_1":        "SAVEPOINT SP_1",
-		"SELECT 1 FROM x WHERE": "SELECT 1 FROM x WHERE",
-		"BEGINNING":             "BEGINNING",
+		"BEGIN;":                             "BEGIN",
+		"begin":                              "BEGIN",
+		"commit":                             "COMMIT",
+		"SAVEPOINT sp_1":                     "SAVEPOINT",
+		"SAVEPOINT __asyncpg_savepoint_1__;": "SAVEPOINT",
+		"release savepoint sp_1":             "RELEASE SAVEPOINT",
+		"ROLLBACK TO SAVEPOINT __asyncpg_savepoint_2__": "ROLLBACK TO SAVEPOINT",
+		"SELECT 1 FROM x WHERE":                         "SELECT 1 FROM x WHERE",
+		"BEGINNING":                                     "BEGINNING",
 	} {
 		if got := sqlCanon(in); got != want {
 			t.Errorf("sqlCanon(%q) = %q, want %q", in, got, want)

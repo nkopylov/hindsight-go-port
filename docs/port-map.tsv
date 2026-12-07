@@ -1339,3 +1339,16 @@ internal/store/pg.Store.BulkReassertEntities	engine/db/ops_postgresql.py:485	P2.
 internal/store/pg.Store.BulkInsertUnitEntities	engine/db/ops_postgresql.py:523	P2.23
 internal/store/pg.Store.FlushEntityMentionStats	engine/memories/pg/entity_resolver.py:581	P2.23
 internal/store/pg.Store.FlushEntityCooccurrences	engine/memories/pg/entity_resolver.py:604	P2.23
+internal/store/pg.Store.BulkInsertLinks	engine/db/ops_postgresql.py:362	P2.24
+internal/store/pg.Store.FetchUnitDates	engine/db/ops_postgresql.py:986	P2.24
+internal/store/pg.Store.FetchTemporalNeighbors	engine/db/ops_postgresql.py:1011	P2.24
+internal/store/pg.Store.ANNRows	engine/memories/pg/links.py:662	P2.24
+internal/retain/links.InsertLinks	engine/memories/pg/links.py:169	P2.24
+internal/retain/links.CreateTemporalLinks	engine/memories/pg/links.py:446	P2.24
+internal/retain/links.ComputeSemanticLinksANN	engine/memories/pg/links.py:570	P2.24
+internal/retain/links.CreateSemanticLinks	engine/memories/pg/links.py:855	P2.24
+internal/retain/links.CreateCausalLinks	engine/memories/pg/links.py:935	P2.24
+internal/retain/links.ANNTuning	_vector_index.py:227	P2.24
+internal/retain/links.factTypeSetOrder	engine/memories/pg/links.py:704	P2.24
+internal/retain/links.DefaultTimeWindowHours	engine/memories/pg/links.py:450	P2.24
+internal/retain/links.InsertChunkSize	engine/db/ops_postgresql.py:369	P2.24

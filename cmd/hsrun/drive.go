@@ -378,7 +378,8 @@ func (d *driveSide) startDriver(ctx context.Context, proxyURL string, pre *proc.
 	switch d.kind {
 	case kindPython:
 		spec.Path, spec.Preload = d.s.tools.RefPy, pre
-		spec.Args = []string{"-I", filepath.Join(d.s.tools.Root, "tools", "pyoracle", "drivers", "retain.py")}
+		// -s -P rather than -I: -I also ignores the profile's PYTHONHASHSEED (RP-1).
+		spec.Args = []string{"-s", "-P", filepath.Join(d.s.tools.Root, "tools", "pyoracle", "drivers", "retain.py")}
 	case kindGo:
 		spec.Path, spec.Args = d.self, []string{"drive-go"}
 		spec.Env = append(spec.Env, clock.EnvFile+"="+d.clock, "TZ=UTC")
@@ -756,12 +757,18 @@ func sqlMultisets(dir string) (map[string]map[string]int, bool, error) {
 	return out, true, sc.Err()
 }
 
-// sqlCanon writes transaction control the same way for asyncpg ("BEGIN;") and pgx ("begin").
+// sqlCanon writes transaction control the same way for asyncpg ("BEGIN;", "SAVEPOINT
+// __asyncpg_savepoint_1__") and pgx ("begin", "savepoint sp_1"): savepoint names are dropped.
 func sqlCanon(q string) string {
 	u := strings.ToUpper(strings.TrimSuffix(strings.TrimSpace(q), ";"))
-	for _, w := range []string{"BEGIN", "COMMIT", "ROLLBACK", "SAVEPOINT ", "RELEASE SAVEPOINT ", "ROLLBACK TO SAVEPOINT "} {
-		if u == w || strings.HasSuffix(w, " ") && strings.HasPrefix(u, w) {
+	for _, w := range []string{"BEGIN", "COMMIT", "ROLLBACK"} {
+		if u == w {
 			return u
+		}
+	}
+	for _, w := range []string{"SAVEPOINT ", "RELEASE SAVEPOINT ", "ROLLBACK TO SAVEPOINT "} {
+		if strings.HasPrefix(u, w) {
+			return strings.TrimSpace(w)
 		}
 	}
 	return q
