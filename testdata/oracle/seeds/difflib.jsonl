@@ -1,0 +1,5 @@
+{"fn": "difflib.ratio", "args": {"a": "John Smith", "b": "Jane Smith"}, "expect": "ok"}
+{"fn": "difflib.ratio", "args": {"a": "", "b": ""}, "expect": "ok"}
+{"fn": "difflib.ratio", "args": {"a": "abc", "b": ""}, "expect": "ok"}
+{"fn": "difflib.ratio", "args": {"a": "Dr Waler", "b": "Dr Wall"}, "expect": "ok"}
+{"fn": "difflib.ratio", "args": {"a": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxy", "b": "yxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}, "expect": "ok"}

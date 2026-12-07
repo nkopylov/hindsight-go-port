@@ -1,0 +1,12 @@
+{"fn": "llm.sanitize_value", "args": {"json_text": "{\"a\": \"x\\ud800y\", \"k\\u0000\": [\"\\udc00\", 1.5, {\"n\": null}]}"}, "expect": "ok"}
+{"fn": "llm.sanitize_value", "args": {"json_text": "\"\\ud83d\\ude00 ok\""}, "expect": "ok"}
+{"fn": "llm.sanitize_value", "args": {"json_text": "[1, 2.0, true]"}, "expect": "ok"}
+{"fn": "llm.sanitize_value", "args": {"value": {"t": "a\u0000b\u0007c", "l": ["\ufffe", "ok"]}}, "expect": "ok"}
+{"fn": "llm.parse_llm_json", "args": {"raw": "{\"facts\": []}"}, "expect": "ok"}
+{"fn": "llm.parse_llm_json", "args": {"raw": "```json\n{\"facts\": [{\"what\": \"x\"}]}\n```"}, "expect": "ok"}
+{"fn": "llm.parse_llm_json", "args": {"raw": "{\"facts\": [{\"what\": \"line\nbreak\"}]}"}, "expect": "ok"}
+{"fn": "llm.parse_llm_json", "args": {"raw": "{\"facts\": [{\"what\": \"a\",}],}"}, "expect": "ok"}
+{"fn": "llm.parse_llm_json", "args": {"raw": "{'facts': [{'what': 'single'}]}"}, "expect": "ok"}
+{"fn": "llm.parse_llm_json", "args": {"raw": "{\"facts\": [{\"what\": \"unterminated"}, "expect": "ok"}
+{"fn": "llm.parse_llm_json", "args": {"raw": "{\"x\": \"\\ud83d\"}"}, "expect": "ok"}
+{"fn": "llm.parse_llm_json", "args": {"raw": ""}, "expect": "JSONDecodeError"}
