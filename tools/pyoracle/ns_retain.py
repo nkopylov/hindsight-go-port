@@ -16,7 +16,7 @@ import types
 from array import array
 
 from ns_config import _config_for, _seeded
-from oracle_fns import OracleArgError, _arg, _datetime, _float, _hs, _tz, fn
+from oracle_fns import OracleArgError, _arg, _datetime, _float, _hs, _tok_text, _tz, fn
 
 
 def _fx():
@@ -82,7 +82,8 @@ def _parse_llm_json(a):
 
 @fn("difflib.ratio")
 def _ratio(a):
-    return difflib.SequenceMatcher(None, _arg(a, "a", str), _arg(a, "b", str)).ratio()
+    """SequenceMatcher(None, a, b).ratio(); "a_hex"/"b_hex" give a side as surrogatepass UTF-8 (DV-12)."""
+    return difflib.SequenceMatcher(None, _tok_text(a, "a")[0], _tok_text(a, "b")[0]).ratio()
 
 
 @fn("defense.apply_redaction")

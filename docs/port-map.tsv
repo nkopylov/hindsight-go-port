@@ -749,3 +749,5 @@ internal/store/pg.NeedsTermSelection	engine/search/bm25_term_selection.py:154	P3
 internal/store/pg.Store.TermDFSQL	engine/search/bm25_term_selection.py:56	P3.4
 internal/store/pg.SelectSelectiveTokens	engine/search/bm25_term_selection.py:82	P3.4
 internal/store/pg.BM25QueryText	engine/sql/postgresql.py:475	P3.4
+internal/difflib.Ratio	engine/memories/pg/entity_resolver.py:1344	P2.15
+internal/difflib.Ratio	engine/memories/pg/entity_resolver.py:98	P2.15
