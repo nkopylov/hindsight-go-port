@@ -47,6 +47,8 @@ type Server struct {
 	banks *banks.Service
 	ops   *operations.Service
 	audit *audit.Logger
+	// drains run on Drain, before the pool closes.
+	drains []func()
 }
 
 // New builds the router for the configured base path and registers the routes.
@@ -92,6 +94,9 @@ func (s *Server) Handler() http.Handler {
 
 // Drain waits (bounded) for the audit log writes still running; call before the pool closes.
 func (s *Server) Drain() {
+	for _, d := range s.drains {
+		d()
+	}
 	if s.audit != nil {
 		s.audit.Drain()
 	}

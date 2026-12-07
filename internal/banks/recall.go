@@ -1,0 +1,13 @@
+package banks
+
+import (
+	"context"
+
+	"github.com/nkopylov/hindsight-go-port/internal/engine"
+)
+
+// GetProfile is get_bank_profile of an existing bank: the profile with the bank's config
+// overlaid, nil when the bank does not exist.
+func (s *Service) GetProfile(ctx context.Context, rc *engine.RequestContext, bankID string) (*Profile, error) {
+	return s.profileAuthenticated(ctx, rc, bankID, false)
+}

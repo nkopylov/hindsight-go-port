@@ -63,6 +63,12 @@ type Stmt struct {
 // recallTables are the tables recall reads; other statements (BEGIN, SET, set_config) are not compared.
 var recallTables = regexp.MustCompile(`\b(memory_units|memory_links|unit_entities|entities|chunks|documents|banks|bank_aliases|attachments|pg_stats)\b`)
 
+// quotedSchema is a quoted lowercase schema qualifier; unquoteSchema writes it the unquoted way
+// Python does for such a name (DV-07).
+var quotedSchema = regexp.MustCompile(`"([a-z_][a-z0-9_]*)"\.`)
+
+func unquoteSchema(sql string) string { return quotedSchema.ReplaceAllString(sql, "$1.") }
+
 var llmInsert = regexp.MustCompile(`(?i)^\s*INSERT\s+INTO\s+(?:"?[A-Za-z_][A-Za-z0-9_]*"?\.)?"?llm_requests"?\s`)
 
 // Log is a parsed statement log.
@@ -158,7 +164,7 @@ func parseLog(r io.Reader, name, database string, apps []string) (*Log, error) {
 			if ended || !recallTables.MatchString(text) {
 				continue
 			}
-			lg.add(cur, e.App, Stmt{SQL: text, Params: params})
+			lg.add(cur, e.App, Stmt{SQL: unquoteSchema(text), Params: params})
 		case "ERROR", "FATAL", "PANIC":
 			if !ended {
 				lg.add(cur, e.App, Stmt{SQL: e.Severity + ": " + e.Message, Params: e.Statement})
