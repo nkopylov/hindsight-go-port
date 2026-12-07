@@ -1,0 +1,13 @@
+/bin/
+/dist/
+*.test
+*.out
+coverage.*
+.env
+.env.*
+/.venv/
+__pycache__/
+# personal data never goes into git: real-bank corpus, its recordings and dumps
+/corpus/private/
+/recordings/private/
+*.dump
