@@ -17,6 +17,8 @@ type CallRecord struct {
 	ResponseContent any
 	Usage           TokenUsage
 	Duration        time.Duration
+	FinishReason    string
+	ToolCalls       []ToolCall
 	Err             error
 }
 
