@@ -1393,3 +1393,8 @@ internal/store/pg.Store.RecallEntityMap	engine/memories/pg/graph.py:480	P3.18
 internal/httpapi/handlers.includeOptions	api/http.py:5608	P3.18
 internal/httpapi/handlers.includedResponse	api/http.py:1114	P3.18
 internal/httpapi/binding.defaultModel	pydantic-core default / default_factory of a model field	P3.18
+internal/rerank.Pairs	engine/search/reranking.py:470	P3.23
+internal/rerank.CrossEncoder	engine/search/reranking.py:315	P3.23
+internal/rerank.TimeoutError	engine/cross_encoder.py:104	P3.23
+internal/rerank.SetServedProvider	engine/cross_encoder.py:87	P3.23
+internal/rerank.Pruner	engine/cross_encoder.py:196	P3.23

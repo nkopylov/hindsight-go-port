@@ -52,6 +52,15 @@
 {"fn": "recall.arms", "args": {"dsn": null, "graph": "other"}, "expect": "OracleArgError"}
 {"fn": "recall.param_oids", "args": {"dsn": null, "sqls": []}, "expect": "ok"}
 {"fn": "recall.param_oids", "args": {"sqls": [1]}, "expect": "OracleArgError"}
+{"fn": "recall.rerank_doc_text", "args": {"query": "q", "candidates": []}, "expect": "ok"}
+{"fn": "recall.rerank_doc_text", "args": {"query": "q", "candidates": [{"text": "hi", "context": "chat", "occurred_start": {"y": 2023, "mo": 5, "d": 8, "h": 13, "tz": "utc"}}, {"text": "x", "context": ""}]}, "expect": "ok"}
+{"fn": "recall.rerank_doc_text", "args": {"query": "q", "candidates": [{"text": "one two three four"}], "max_tokens": 2}, "expect": "ok"}
+{"fn": "recall.rerank_doc_text", "args": {"query": "q", "candidates": [{"text": "one", "mentioned_at": {"y": 2023, "mo": 5, "d": 8, "h": 13, "tz": "utc"}}], "max_tokens": -1}, "expect": "ok"}
+{"fn": "recall.rerank_wrapper", "args": {"scores": [0.5, 0.5], "n": 2, "provider": "rrf"}, "expect": "ok"}
+{"fn": "recall.rerank_wrapper", "args": {"scores": [2.0, -1.0, 0.0], "n": 3, "served": "cohere"}, "expect": "ok"}
+{"fn": "recall.rerank_wrapper", "args": {"scores": [0.4, null, 0.9], "n": 3, "timeout": true}, "expect": "ok"}
+{"fn": "recall.rerank_wrapper", "args": {"scores": [0.5, 0.0, 0.2], "n": 3, "prunes": true}, "expect": "ok"}
+{"fn": "recall.rerank_wrapper", "args": {"scores": [], "n": 0, "provider": "rrf", "served": "x"}, "expect": "ok"}
 {"fn": "recall.planned", "args": {}, "expect": "ok"}
 {"fn": "recall.default_fact_types", "args": {}, "expect": "ok"}
 {"fn": "recall.default_fact_types", "args": {"hash_seed": 0}, "expect": "ok"}
