@@ -1,0 +1,29 @@
+{
+ "results": [
+  {
+   "content": "mock response",
+   "usage": {
+    "input_tokens": 10,
+    "output_tokens": 5,
+    "total_tokens": 15,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0
+   }
+  }
+ ],
+ "calls": [
+  {
+   "provider": "mock",
+   "model": "mock-model",
+   "messages": [
+    {
+     "role": "user",
+     "content": "## New facts\n[F1] Anna works at Siemens.\n[F2]   Bob moved to Berlin.  \n[F10] Ten.\n"
+    }
+   ],
+   "response_format": "None",
+   "scope": "consolidation",
+   "temperature": null
+  }
+ ]
+}

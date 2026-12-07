@@ -20,6 +20,8 @@ Outputs (all generated, all byte-deterministic):
 The clock is pinned by replacing ``reflect.prompts.datetime`` (not libfaketime), so goldens do not depend on
 the host. Builders that only exist inline in an async LLM path (consolidation batch, delta re-ask, structured
 output, length rewrite) run for real against a fake LLM that records the messages of the call it is asked for.
+The ``mock.*`` builders are the MockLLM parity tables (P2.4): the real ``MockLLM`` (canned facts, canned
+consolidation, response precedence, sticky exception, tool calls) with its call log.
 """
 
 from __future__ import annotations
@@ -67,6 +69,7 @@ from hindsight_api.engine import llm_wrapper  # noqa: E402
 from hindsight_api.engine.consolidation import consolidator as cons  # noqa: E402
 from hindsight_api.engine.consolidation import prompts as cprompts  # noqa: E402
 from hindsight_api.engine.llm_interface import LLMToolChoice, LLMToolChoiceMode  # noqa: E402
+from hindsight_api.engine.providers.mock_llm import MockLLM  # noqa: E402
 from hindsight_api.engine.providers import tools_via_schema as tvs  # noqa: E402
 from hindsight_api.engine.reflect import agent as ragent  # noqa: E402
 from hindsight_api.engine.reflect import delta_ops  # noqa: E402
@@ -206,6 +209,85 @@ def b_retain_shape_repair(a: dict) -> str | None:
 
 def b_reask_messages(a: dict) -> list[dict]:
     return llm_wrapper.reask_messages(a["messages"], decode(a["reply"]), a["correction"])
+
+
+def _mock_response_format(spec: str | None) -> Any:
+    if spec is None:
+        return None
+    if spec == "retain":
+        return fe._build_extraction_prompt_and_schema(_retain_config({})).response_schema
+    if spec.startswith("consolidation:"):
+        ids = [x for x in spec.split(":", 1)[1].split(",") if x]
+        return cons._build_fact_response_model(ids)
+    if spec == "dedup":
+        return cons._DedupDecision
+    if spec == "delta":
+        return delta_ops.DeltaOperationList
+    if spec == "token_usage":
+        return TokenUsage
+    raise Fail(f"unknown mock response_format {spec}")
+
+
+def _mock_value(v: Any) -> Any:
+    if hasattr(v, "model_dump"):
+        return {"$model": type(v).__name__, "value": v.model_dump(mode="json")}
+    return v
+
+
+def b_mock_build_facts(a: dict) -> dict:
+    return MockLLM._build_mock_facts(a["messages"])
+
+
+def b_mock_build_consolidation(a: dict) -> Any:
+    return _mock_value(MockLLM._build_mock_consolidation(a["messages"], _mock_response_format(a["response_format"])))
+
+
+def _mock_llm(setup: dict) -> MockLLM:
+    llm = MockLLM(provider="mock", api_key="", base_url="", model="mock-model")
+    if setup.get("mock_response") is not None:
+        llm.set_mock_response(setup["mock_response"])
+    if setup.get("mock_exception"):
+        llm.set_mock_exception(RuntimeError(setup["mock_exception"]))
+    return llm
+
+
+def b_mock_call(a: dict) -> dict:
+    llm = _mock_llm(a["setup"])
+    results = []
+    for c in a["calls"]:
+        kwargs = dict(c)
+        kwargs["response_format"] = _mock_response_format(c.get("response_format"))
+        try:
+            r = asyncio.run(llm.call(**kwargs))
+        except Exception as exc:  # noqa: BLE001 -- the sticky exception is part of the contract
+            results.append({"error_class": type(exc).__name__, "message": str(exc)})
+        else:
+            results.append({"content": _mock_value(r.content), "usage": r.usage.model_dump(mode="json")})
+    return {"results": results, "calls": llm.get_mock_calls()}
+
+
+def b_mock_call_with_tools(a: dict) -> dict:
+    llm = _mock_llm(a["setup"])
+    tools = [{"type": "function", "function": {"name": n, "parameters": {"type": "object", "properties": {}}}} for n in a["tools"]]
+    results = []
+    for c in a["calls"]:
+        try:
+            r = asyncio.run(
+                llm.call_with_tools(messages=c["messages"], tools=tools, tool_choice=_choice(c["tool_choice"]), scope=c.get("scope", "tools"))
+            )
+        except Exception as exc:  # noqa: BLE001
+            results.append({"error_class": type(exc).__name__, "message": str(exc)})
+        else:
+            results.append(
+                {
+                    "content": r.content,
+                    "tool_calls": [{"id": t.id, "name": t.name, "arguments": t.arguments} for t in r.tool_calls],
+                    "finish_reason": r.finish_reason,
+                    "input_tokens": r.input_tokens,
+                    "output_tokens": r.output_tokens,
+                }
+            )
+    return {"results": results, "calls": llm.get_mock_calls()}
 
 
 def b_consolidation_system(a: dict) -> str:
@@ -451,6 +533,10 @@ BUILDERS: dict[str, tuple[Callable[[dict], Any], str]] = {
     "tools.turn_request": (b_tools_turn_request, "text"),
     "tools.response_schema": (b_tools_response_schema, "json"),
     "tools.reply_violation": (b_tools_reply_violation, "json"),
+    "mock.build_facts": (b_mock_build_facts, "json"),
+    "mock.build_consolidation": (b_mock_build_consolidation, "json"),
+    "mock.call": (b_mock_call, "json"),
+    "mock.call_with_tools": (b_mock_call_with_tools, "json"),
 }
 
 # The builders 09 §5.2 lists; each must have at least one case.
@@ -551,6 +637,23 @@ LABELS_MAP = {
         {"key": "place", "type": "map", "fields": {"name": {"type": "text", "description": "Name"}}},
     ]
 }
+LABELS_ENUM = {
+    "attributes": [
+        {
+            "key": "topic",
+            "description": "What the fact is about",
+            "type": "value",
+            "values": [{"value": "health", "description": "doctors, illness"}, {"value": "school"}],
+        },
+        {"key": "mood", "type": "multi-values", "values": [{"value": "happy"}, {"value": "sad", "description": "low mood"}]},
+    ]
+}
+LABELS_TEXT = {
+    "attributes": [
+        {"key": "note", "description": "Free note", "type": "text"},
+        {"key": "people", "description": "Named people", "type": "multi-text"},
+    ]
+}
 # name -> (entity_labels, entities_allow_free_form)
 LABEL_VARIANTS = {
     "none": (None, True),
@@ -630,6 +733,25 @@ def gen_retain_extraction_prompt() -> list[dict]:
     cases.append({"config": {"entity_labels": {"attributes": []}}})
     cases.append({"config": {"entity_labels": []}})
     cases.append({"config": {"llm_supports_string_pattern": True, "retain_optional_fact_dimensions": True}})
+    # Phase 2 (P2.4): labels split into enum and text, and labels-only over every mode and label kind.
+    for labels in (LABELS_ENUM, LABELS_TEXT):
+        for mode in RETAIN_MODES:
+            for causal in (True, False):
+                for optdims in (False, True):
+                    for lang in LANGS:
+                        cfg = dict(RETAIN_MODES[mode])
+                        cfg.update(
+                            retain_extract_causal_links=causal,
+                            retain_optional_fact_dimensions=optdims,
+                            entity_labels=labels,
+                            llm_output_language=lang,
+                        )
+                        cases.append({"config": cfg})
+    for i, mode in enumerate(RETAIN_MODES):
+        for labels in (LABELS_ENUM, LABELS_TEXT, LABELS_MAP):
+            cfg = dict(RETAIN_MODES[mode])
+            cfg.update(entity_labels=labels, entities_allow_free_form=False, retain_optional_fact_dimensions=bool(i % 2))
+            cases.append({"config": cfg})
     return cases
 
 
@@ -675,6 +797,73 @@ def gen_retain_chunk_parts() -> list[dict]:
                 "agent_name": agent,
             }
         )
+    return cases + _p2_chunk_parts()
+
+
+P2_MISSIONS = [
+    None,
+    "Track the family's appointments and who handles each one.",
+    "{x} {{y}}",
+    "Миссия: помнить всё о семье — врачи, школа, «Verein» ✅",
+]
+P2_EVENT_DATES = [
+    None,
+    {"$dt": "2026-11-08T14:35:00"},
+    {"$dt": "2026-11-08T14:35:00+01:00"},
+    {"$dt": "2026-03-29T01:59:59.000001+00:00"},
+    {"$dt": "2026-12-31T23:30:00-05:00"},
+    {"$dt": "2026-06-15T09:00:00+05:30"},
+]
+P2_METADATAS = [
+    None,
+    {},
+    {"source": "hermes", "session_id": "20261108_143500_abcd", "platform": "telegram"},
+    {"chat": "Семья", "note": "line one\nline two", "empty": ""},
+    {"k": "{braces} {{double}}"},
+]
+P2_CONTEXTS = ["", "Hermes conversation", "контекст с {скобками}", "Context\twith\ttabs and trailing space "]
+P2_CHUNKS = CHUNKS + [
+    '[{"role": "user", "content": "Мы едем в Берлин в пятницу."}, {"role": "assistant", "content": "Noted."}]',
+    "Termin beim Kinderarzt am 3. Dezember um 10:15 Uhr. Danach Elternabend.",
+]
+P2_LABELS = [
+    (None, True),
+    (LABELS_ENUM, True),
+    (LABELS_TEXT, True),
+    (LABELS_MAP, True),
+    (LABELS_ENUM, False),
+]
+
+
+def _p2_chunk_parts() -> list[dict]:
+    cases = []
+    j = 0
+    for mode in RETAIN_MODES:
+        for mission in P2_MISSIONS:
+            for lang in LANGS:
+                labels, free_form = P2_LABELS[j % len(P2_LABELS)]
+                cfg = dict(RETAIN_MODES[mode])
+                cfg.update(
+                    retain_mission=mission,
+                    llm_output_language=lang,
+                    retain_extract_causal_links=j % 3 != 0,
+                    retain_optional_fact_dimensions=j % 4 == 1,
+                    entity_labels=labels,
+                    entities_allow_free_form=free_form,
+                )
+                cases.append(
+                    {
+                        "config": cfg,
+                        "chunk": P2_CHUNKS[j % len(P2_CHUNKS)],
+                        "chunk_index": j % 4,
+                        "total_chunks": 4 if j % 3 else 1,
+                        "event_date": P2_EVENT_DATES[j % len(P2_EVENT_DATES)],
+                        "context": P2_CONTEXTS[j % len(P2_CONTEXTS)],
+                        "metadata": P2_METADATAS[j % len(P2_METADATAS)],
+                        "agent_name": AGENTS[(j // 2) % len(AGENTS)],
+                    }
+                )
+                j += 1
     return cases
 
 
@@ -689,7 +878,20 @@ def gen_retain_shape_repair() -> list[dict]:
         {"entity_labels": LABELS_CLASSIFICATION, "entities_allow_free_form": False},
     ]
     observed = [["fact", "when", "who"], ["Text", "text", "ü", "Ä"], []]
-    return [{"config": cfgs[i % len(cfgs)], "observed_keys": observed[i % len(observed)]} for i in range(10)]
+    cases = [{"config": cfgs[i % len(cfgs)], "observed_keys": observed[i % len(observed)]} for i in range(10)]
+    p2_cfgs = [
+        {"entity_labels": LABELS_ENUM},
+        {"entity_labels": LABELS_TEXT, "entities_allow_free_form": False},
+        {"entity_labels": LABELS_MAP},
+        {"entity_labels": LABELS_MAP, "entities_allow_free_form": False, "retain_extraction_mode": "verbose"},
+        {"retain_extraction_mode": "custom", "retain_custom_instructions": CUSTOM_INSTRUCTIONS},
+        {"retain_extraction_mode": "verbatim", "retain_optional_fact_dimensions": True},
+        {"retain_extract_causal_links": False, "retain_optional_fact_dimensions": True, "llm_supports_string_pattern": True},
+        {"retain_extraction_mode": "chunks"},
+    ]
+    p2_observed = [["what", "when", "fact"], ["facts"], ["Who", "who", "z", "a", "_x"]]
+    cases += [{"config": c, "observed_keys": p2_observed[i % len(p2_observed)]} for i, c in enumerate(p2_cfgs)]
+    return cases
 
 
 def gen_reask_messages() -> list[dict]:
@@ -1256,6 +1458,176 @@ def gen_tools_reply_violation() -> list[dict]:
     return [{"tools": TOOLSETS[i % 2], "tool_choice": ch, "content": c} for i, (c, ch) in enumerate(contents)]
 
 
+def _retain_user_message(chunk: str, **kw: Any) -> str:
+    return fe.build_chunk_prompt_parts(
+        _retain_config(kw.get("config", {})),
+        chunk=chunk,
+        chunk_index=kw.get("chunk_index", 0),
+        total_chunks=kw.get("total_chunks", 1),
+        event_date=decode(kw.get("event_date")),
+        context=kw.get("context", ""),
+        metadata=kw.get("metadata"),
+        agent_name=kw.get("agent_name"),
+    ).user_message
+
+
+MOCK_TEXTS = [
+    "Dr. Smith went to St. Louis. He met Mr. Brown at 3.30 p.m. They talked about Anna and Anna again.",
+    "Version 1.5 is out.  Price: 3.50 EUR.\nNext line here, long enough.\n\n\nAfter blank lines, still long.",
+    "Élan Vital met Ärzte in München. Ölpreis stieg stark heute. İstanbul and Zürich are cities. McDonald and O'Brien.",
+    "First sentence is long enough. Second after NBSP is long too. Third after LS is long too.　Fourth after ideographic space.",
+    "Short. Tiny. Hi.",
+    "",
+    "   \n\n   ",
+    "One Two Three Four Five Six Seven Eight. Alpha Beta Gamma Delta Epsilon Zeta.",
+    "我们明天去北京。他们在上海工作了三年。Anna Müller lives in Köln.",
+    "Line with CRLF ending here\r\nNext line after CRLF here\r\n\tTabbed line is here too.",
+    "s1 is a sentence. s2 is a sentence. s3 is a sentence. s4 is a sentence. s5 is a sentence. "
+    "s6 is a sentence. s7 is a sentence. s8 is a sentence. s9 is a sentence. s10 is a sentence. s11 is a sentence.",
+    "No period at all but a long enough single line of text without any terminator",
+    "Ends with dot.Then no space after dot. Then Space After Dot. 1.2.3 numbers. e.g. abbreviations.",
+    "x" * 250,
+    "ÀÉÎ Õü ÿ. Hello World Again! Is This Split? Yes. Ångström Ärger Øre Æble.",
+    "Tab\tbefore. Vertical\x0btab.\x0cForm feed. File\x1cseparator. Next\x85line char here.",
+]
+
+
+def gen_mock_build_facts() -> list[dict]:
+    cases = []
+    for t in MOCK_TEXTS:
+        cases.append({"messages": [{"role": "system", "content": "S"}, {"role": "user", "content": t}]})
+    for i, chunk in enumerate(P2_CHUNKS):
+        cfg = {"retain_mission": P2_MISSIONS[i % len(P2_MISSIONS)], "llm_output_language": LANGS[i % 2]}
+        user = _retain_user_message(
+            chunk,
+            config=cfg,
+            event_date=P2_EVENT_DATES[i % len(P2_EVENT_DATES)],
+            context=P2_CONTEXTS[i % len(P2_CONTEXTS)],
+            metadata=P2_METADATAS[i % len(P2_METADATAS)],
+            agent_name=AGENTS[i % len(AGENTS)],
+            total_chunks=2,
+        )
+        cases.append({"messages": [{"role": "system", "content": "S"}, {"role": "user", "content": user}]})
+    cases.append({"messages": [{"role": "system", "content": "Only a system message here, long enough."}]})
+    cases.append(
+        {
+            "messages": [
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": "Anna sent a photo. It shows Berlin."},
+                        {"type": "image_url", "image_url": {"url": "data:image/png;base64,AAAA"}},
+                        {"type": "text", "text": "Second part names Paris."},
+                        {"text": "untyped part is skipped"},
+                    ],
+                },
+                {"role": "user", "content": "Second user message is ignored entirely."},
+            ]
+        }
+    )
+    cases.append(
+        {
+            "messages": [
+                {"role": "assistant", "content": "Not a user. Ignored text here."},
+                {"role": "user", "content": "Bob met Carol. Carol met Dave."},
+            ]
+        }
+    )
+    return cases
+
+
+CONS_TEXTS = [
+    "## New facts\n[F1] Anna works at Siemens.\n[F2]   Bob moved to Berlin.  \n[F10] Ten.\n",
+    "[F1] only one fact without newline",
+    "[F3]\n[F4] y\n[F5]    \n",
+    "prefix [F1] not at line start\n [F2] indented\n[F2] dup id one\n[F2] dup id two",
+    "[F1] Карина → Wien ✅\r\n[F2] crlf line",
+    "no facts at all",
+    "",
+]
+CONS_SPECS = [
+    "consolidation:F1,F2,F10",
+    "consolidation:F1",
+    "consolidation:F3,F4,F5",
+    "consolidation:F1,F2",
+    "consolidation:F1,F2",
+    "consolidation:F1",
+    "consolidation:",
+]
+
+
+def gen_mock_build_consolidation() -> list[dict]:
+    cases: list[dict] = []
+    for text, spec in zip(CONS_TEXTS, CONS_SPECS):
+        msgs = [{"role": "system", "content": "[F9] system lines are ignored"}, {"role": "user", "content": text}]
+        cases.append({"messages": msgs, "response_format": spec})
+    # The fact-id enum is schema-only: ids outside it still validate.
+    cases.append({"messages": [{"role": "user", "content": CONS_TEXTS[0]}], "response_format": "consolidation:F1"})
+    cases.append({"messages": [{"role": "user", "content": CONS_TEXTS[2]}], "response_format": "consolidation:F4"})
+    return cases
+
+
+_RETAIN_MSGS = [
+    {"role": "system", "content": "S"},
+    {"role": "user", "content": "Anna started at Siemens in Munich. She takes the S-Bahn daily."},
+]
+
+
+def _mock_call_args(scope: str, rf: str | None = None, skip: bool = False, temp: float | None = None, msgs: list | None = None) -> dict:
+    c: dict[str, Any] = {"messages": msgs or _RETAIN_MSGS, "scope": scope, "skip_validation": skip, "response_format": rf}
+    if temp is not None:
+        c["temperature"] = temp
+    return c
+
+
+def gen_mock_call() -> list[dict]:
+    call = _mock_call_args
+    cons_msgs = [{"role": "user", "content": CONS_TEXTS[0]}]
+    return [
+        {"setup": {}, "calls": [call("retain_extract_facts", "retain", True, 0.1)]},
+        {"setup": {}, "calls": [call("retain_extract_facts", "retain", False)]},
+        {"setup": {}, "calls": [call("retain_extract_facts", None, True)]},
+        {"setup": {}, "calls": [call("consolidation", "consolidation:F1,F2,F10", msgs=cons_msgs, temp=0.0)]},
+        {"setup": {}, "calls": [call("consolidation", None, msgs=cons_msgs)]},
+        {"setup": {}, "calls": [call("consolidation_dedup", "dedup")]},
+        {"setup": {}, "calls": [call("consolidation_dedup", None)]},
+        {"setup": {}, "calls": [call("memory_think", None, temp=0.9), call("memory_think", "token_usage")]},
+        {"setup": {}, "calls": [call("memory", "token_usage"), call("memory", "delta"), call("memory", "dedup")]},
+        {"setup": {}, "calls": [call("memory"), call("verification")]},
+        {"setup": {"mock_response": {"facts": [{"what": "canned"}]}}, "calls": [call("retain_extract_facts", "retain", True), call("memory")]},
+        {"setup": {"mock_response": ""}, "calls": [call("memory", "token_usage")]},
+        {"setup": {"mock_exception": "boom"}, "calls": [call("retain_extract_facts", "retain", True), call("memory")]},
+        {"setup": {"mock_exception": "boom", "mock_response": "unused"}, "calls": [call("memory_think")]},
+        {"setup": {}, "calls": [call("retain_extract_facts", "retain", True, msgs=[{"role": "system", "content": "no user"}])]},
+    ]
+
+
+def gen_mock_call_with_tools() -> list[dict]:
+    reflect = ["recall", "search_observations", "search_mental_models", "expand", "done"]
+    no_done = ["recall", "expand"]
+    long_q = "Q" * 150 + " Ü" * 40
+
+    def user(t: Any) -> dict:
+        return {"role": "user", "content": t}
+
+    def one(choice: str, msgs: list) -> dict:
+        return {"messages": msgs, "tool_choice": choice}
+
+    return [
+        {"setup": {}, "tools": reflect, "calls": [one("named:recall", [user("Where does Anna work?")])]},
+        {"setup": {}, "tools": reflect, "calls": [one("named:search_observations", [user("first question"), {"role": "assistant", "content": "x"}, user("   ")])]},
+        {"setup": {}, "tools": reflect, "calls": [one("named:search_mental_models", [user([{"type": "text", "text": "parts"}])])]},
+        {"setup": {}, "tools": reflect, "calls": [one("named:recall", [user(long_q)])]},
+        {"setup": {}, "tools": reflect, "calls": [one("named:expand", [user("q")])]},
+        {"setup": {}, "tools": reflect, "calls": [one("named:done", [user("q")])]},
+        {"setup": {}, "tools": reflect, "calls": [one("auto", [user("q")]), one("required", [user("q")])]},
+        {"setup": {}, "tools": no_done, "calls": [one("auto", [user("q")]), one("named:recall", [])]},
+        {"setup": {"mock_response": [{"name": "recall", "arguments": {"query": "a"}}, {"name": "done"}]}, "tools": reflect, "calls": [one("auto", [user("q")])]},
+        {"setup": {"mock_response": {"not": "a list"}}, "tools": reflect, "calls": [one("auto", [user("q")])]},
+        {"setup": {"mock_exception": "tool boom"}, "tools": reflect, "calls": [one("auto", [user("q")]), one("auto", [user("q")])]},
+    ]
+
+
 GENERATORS: dict[str, Callable[[], list[dict]]] = {
     "retain.extraction_prompt": gen_retain_extraction_prompt,
     "retain.chunk_parts": gen_retain_chunk_parts,
@@ -1287,6 +1659,10 @@ GENERATORS: dict[str, Callable[[], list[dict]]] = {
     "tools.turn_request": gen_tools_turn_request,
     "tools.response_schema": gen_tools_response_schema,
     "tools.reply_violation": gen_tools_reply_violation,
+    "mock.build_facts": gen_mock_build_facts,
+    "mock.build_consolidation": gen_mock_build_consolidation,
+    "mock.call": gen_mock_call,
+    "mock.call_with_tools": gen_mock_call_with_tools,
 }
 
 # ---------------------------------------------------------------- matrix flags (coverage)
@@ -1313,6 +1689,8 @@ FLAGS: dict[str, dict[str, Callable[[dict], bool]]] = {
         "labels.map": lambda a: _cfg(a, "entity_labels") == LABELS_MAP,
         "free_form_entities": lambda a: _cfg(a, "entities_allow_free_form", True),
         "output_language": lambda a: _truthy(_cfg(a, "llm_output_language")),
+        "labels.enum": lambda a: _cfg(a, "entity_labels") == LABELS_ENUM,
+        "labels.text": lambda a: _cfg(a, "entity_labels") == LABELS_TEXT,
     },
     "retain.chunk_parts": {
         "mission": lambda a: _truthy(_cfg(a, "retain_mission")),
@@ -1326,8 +1704,38 @@ FLAGS: dict[str, dict[str, Callable[[dict], bool]]] = {
         "context": lambda a: _truthy(a["context"]),
         "attachments": lambda a: "⟦hs-att:" in a["chunk"],
         "multi_chunk": lambda a: a["total_chunks"] > 1,
+        "mission.braces": lambda a: "{" in (_cfg(a, "retain_mission") or ""),
+        "mission.non_ascii": lambda a: not (_cfg(a, "retain_mission") or "").isascii(),
+        "event_date.nonzero_offset": lambda a: a["event_date"] is not None
+        and bool(datetime.fromisoformat(a["event_date"]["$dt"]).utcoffset()),
+        "mode=verbose": lambda a: _cfg(a, "retain_extraction_mode") == "verbose",
+        "mode=verbatim": lambda a: _cfg(a, "retain_extraction_mode") == "verbatim",
+        "causal": lambda a: _cfg(a, "retain_extract_causal_links", True),
+        "optional_dims": lambda a: _truthy(_cfg(a, "retain_optional_fact_dimensions")),
+        "labels": lambda a: _truthy(_cfg(a, "entity_labels")),
+        "free_form_entities": lambda a: _cfg(a, "entities_allow_free_form", True),
+        "metadata.empty_dict": lambda a: a["metadata"] == {},
     },
-    "retain.shape_repair": {"observed_keys": lambda a: _truthy(a["observed_keys"])},
+    "retain.shape_repair": {
+        "observed_keys": lambda a: _truthy(a["observed_keys"]),
+        "labels": lambda a: _truthy(_cfg(a, "entity_labels")),
+        "free_form_entities": lambda a: _cfg(a, "entities_allow_free_form", True),
+    },
+    "mock.build_facts": {
+        "user_message": lambda a: any(m.get("role") == "user" for m in a["messages"]),
+        "multimodal": lambda a: any(isinstance(m.get("content"), list) for m in a["messages"]),
+    },
+    "mock.call": {
+        "mock_response": lambda a: "mock_response" in a["setup"],
+        "mock_exception": lambda a: "mock_exception" in a["setup"],
+        "skip_validation": lambda a: any(c["skip_validation"] for c in a["calls"]),
+        "response_format": lambda a: any(c["response_format"] for c in a["calls"]),
+    },
+    "mock.call_with_tools": {
+        "named": lambda a: any(c["tool_choice"].startswith("named:") for c in a["calls"]),
+        "done_offered": lambda a: "done" in a["tools"],
+        "mock_response": lambda a: "mock_response" in a["setup"],
+    },
     "llm.reask_messages": {
         "reply.dict_or_list": lambda a: isinstance(a["reply"], (dict, list)),
         "reply.str": lambda a: isinstance(a["reply"], str),

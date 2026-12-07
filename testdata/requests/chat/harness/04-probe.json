@@ -1,0 +1,20 @@
+{
+ "method": "POST",
+ "url": "http://127.0.0.1:18080/v1/chat/completions",
+ "headers": {
+  "accept": "application/json",
+  "authorization": "Bearer <key>",
+  "content-type": "application/json",
+  "user-agent": "hindsight/openai-compatible/1.3.0"
+ },
+ "body": {
+  "model": "openai/gpt-6-luna",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Say 'ok'"
+   }
+  ],
+  "max_completion_tokens": 16000
+ }
+}

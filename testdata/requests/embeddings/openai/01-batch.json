@@ -1,0 +1,18 @@
+{
+ "method": "POST",
+ "url": "https://api.openai.com/v1/embeddings",
+ "headers": {
+  "accept": "application/json",
+  "authorization": "Bearer <key>",
+  "content-type": "application/json",
+  "user-agent": "hindsight/openai-compatible/1.3.0"
+ },
+ "body": {
+  "model": "text-embedding-3-small",
+  "input": [
+   "Anna started at Siemens in Munich.",
+   "Вчера Маша записалась к стоматологу на 14 ноября."
+  ],
+  "encoding_format": "base64"
+ }
+}

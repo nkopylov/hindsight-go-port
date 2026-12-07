@@ -1,0 +1,30 @@
+{
+ "$model": "_Constrained",
+ "value": {
+  "facts": [
+   {
+    "fact_id": "F1",
+    "about": "",
+    "kind": "lasting",
+    "existing": [],
+    "adds": "yes",
+    "new": [
+     "Карина → Wien ✅"
+    ],
+    "same_as_fact": null
+   },
+   {
+    "fact_id": "F2",
+    "about": "",
+    "kind": "lasting",
+    "existing": [],
+    "adds": "yes",
+    "new": [
+     "crlf line"
+    ],
+    "same_as_fact": null
+   }
+  ],
+  "deletes": []
+ }
+}

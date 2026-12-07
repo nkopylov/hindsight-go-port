@@ -1,0 +1,108 @@
+{
+ "results": [
+  {
+   "content": {
+    "$model": "TokenUsage",
+    "value": {
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "total_tokens": 0,
+     "cached_tokens": 0,
+     "thoughts_tokens": 0
+    }
+   },
+   "usage": {
+    "input_tokens": 10,
+    "output_tokens": 5,
+    "total_tokens": 15,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0
+   }
+  },
+  {
+   "content": {
+    "$model": "DeltaOperationList",
+    "value": {
+     "operations": []
+    }
+   },
+   "usage": {
+    "input_tokens": 10,
+    "output_tokens": 5,
+    "total_tokens": 15,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0
+   }
+  },
+  {
+   "content": {
+    "$model": "_DedupDecision",
+    "value": {
+     "action": "keep",
+     "text": "",
+     "reason": ""
+    }
+   },
+   "usage": {
+    "input_tokens": 10,
+    "output_tokens": 5,
+    "total_tokens": 15,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0
+   }
+  }
+ ],
+ "calls": [
+  {
+   "provider": "mock",
+   "model": "mock-model",
+   "messages": [
+    {
+     "role": "system",
+     "content": "S"
+    },
+    {
+     "role": "user",
+     "content": "Anna started at Siemens in Munich. She takes the S-Bahn daily."
+    }
+   ],
+   "response_format": "TokenUsage",
+   "scope": "memory",
+   "temperature": null
+  },
+  {
+   "provider": "mock",
+   "model": "mock-model",
+   "messages": [
+    {
+     "role": "system",
+     "content": "S"
+    },
+    {
+     "role": "user",
+     "content": "Anna started at Siemens in Munich. She takes the S-Bahn daily."
+    }
+   ],
+   "response_format": "DeltaOperationList",
+   "scope": "memory",
+   "temperature": null
+  },
+  {
+   "provider": "mock",
+   "model": "mock-model",
+   "messages": [
+    {
+     "role": "system",
+     "content": "S"
+    },
+    {
+     "role": "user",
+     "content": "Anna started at Siemens in Munich. She takes the S-Bahn daily."
+    }
+   ],
+   "response_format": "_DedupDecision",
+   "scope": "memory",
+   "temperature": null
+  }
+ ]
+}

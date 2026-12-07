@@ -1,0 +1,18 @@
+{
+ "facts": [
+  {
+   "what": "No period at all but a long enough single line of text without any terminator",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "No"
+    }
+   ]
+  }
+ ]
+}

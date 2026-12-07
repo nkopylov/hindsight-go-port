@@ -1,0 +1,30 @@
+{
+ "$model": "_Constrained",
+ "value": {
+  "facts": [
+   {
+    "fact_id": "F2",
+    "about": "",
+    "kind": "lasting",
+    "existing": [],
+    "adds": "yes",
+    "new": [
+     "dup id one"
+    ],
+    "same_as_fact": null
+   },
+   {
+    "fact_id": "F2",
+    "about": "",
+    "kind": "lasting",
+    "existing": [],
+    "adds": "yes",
+    "new": [
+     "dup id two"
+    ],
+    "same_as_fact": null
+   }
+  ],
+  "deletes": []
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "results": [
+  {
+   "error_class": "RuntimeError",
+   "message": "boom"
+  }
+ ],
+ "calls": [
+  {
+   "provider": "mock",
+   "model": "mock-model",
+   "messages": [
+    {
+     "role": "system",
+     "content": "S"
+    },
+    {
+     "role": "user",
+     "content": "Anna started at Siemens in Munich. She takes the S-Bahn daily."
+    }
+   ],
+   "response_format": "None",
+   "scope": "memory_think",
+   "temperature": null
+  }
+ ]
+}

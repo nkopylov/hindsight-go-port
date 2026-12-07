@@ -1,0 +1,154 @@
+{
+ "facts": [
+  {
+   "what": "══════════════════════════════════════════════════════════════════════════",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": []
+  },
+  {
+   "what": "FOCUS — What to retain for this bank (takes priority over the general guidelines)",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "What"
+    }
+   ]
+  },
+  {
+   "what": "══════════════════════════════════════════════════════════════════════════",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": []
+  },
+  {
+   "what": "Extract facts from the following chunk.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Extract"
+    }
+   ]
+  },
+  {
+   "what": "Event Date: Unknown",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Event"
+    },
+    {
+     "text": "Date"
+    },
+    {
+     "text": "Unknown"
+    }
+   ]
+  },
+  {
+   "what": "Context: контекст с {скобками}",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Context"
+    }
+   ]
+  },
+  {
+   "what": "Termin beim Kinderarzt am 3.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Termin"
+    },
+    {
+     "text": "Kinderarzt"
+    }
+   ]
+  },
+  {
+   "what": "Dezember um 10:15 Uhr.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Dezember"
+    },
+    {
+     "text": "Uhr"
+    }
+   ]
+  },
+  {
+   "what": "Danach Elternabend.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Danach"
+    },
+    {
+     "text": "Elternabend"
+    }
+   ]
+  },
+  {
+   "what": "Write each fact in the language the Content above is written in.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Write"
+    },
+    {
+     "text": "Content"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "facts": [
+  {
+   "what": "Version 1.5 is out.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Version"
+    }
+   ]
+  },
+  {
+   "what": "Price: 3.50 EUR.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Price"
+    }
+   ]
+  },
+  {
+   "what": "Next line here, long enough.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Next"
+    }
+   ]
+  },
+  {
+   "what": "After blank lines, still long.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "After"
+    }
+   ]
+  }
+ ]
+}

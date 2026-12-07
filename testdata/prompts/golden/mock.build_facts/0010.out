@@ -1,0 +1,46 @@
+{
+ "facts": [
+  {
+   "what": "Line with CRLF ending here",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Line"
+    }
+   ]
+  },
+  {
+   "what": "Next line after CRLF here",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Next"
+    }
+   ]
+  },
+  {
+   "what": "Tabbed line is here too.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Tabbed"
+    }
+   ]
+  }
+ ]
+}

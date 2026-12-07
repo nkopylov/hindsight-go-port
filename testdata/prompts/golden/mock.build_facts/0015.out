@@ -1,0 +1,40 @@
+{
+ "facts": [
+  {
+   "what": "Hello World Again! Is This Split? Yes.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Hello"
+    },
+    {
+     "text": "World"
+    },
+    {
+     "text": "Again"
+    },
+    {
+     "text": "Is"
+    },
+    {
+     "text": "This"
+    }
+   ]
+  },
+  {
+   "what": "Ångström Ärger Øre Æble.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": []
+  }
+ ]
+}

@@ -7694,6 +7694,533 @@
     "provider.json": "543037c066e5fb71a5c8476897af1a8a64141aa58f09ee2dedafe6b718153d71"
   },
   {
+    "id": "retain-extra/labels-only-verbose-enum",
+    "model": "LabelsResponse",
+    "config": {
+      "retain_extraction_mode": "verbose",
+      "retain_custom_instructions": "",
+      "entity_labels": {
+        "attributes": [
+          {
+            "key": "topic",
+            "description": "What the fact is about",
+            "type": "value",
+            "values": [
+              {
+                "value": "health",
+                "description": "doctors, illness"
+              },
+              {
+                "value": "school"
+              }
+            ]
+          },
+          {
+            "key": "mood",
+            "type": "multi-values",
+            "values": [
+              {
+                "value": "happy"
+              },
+              {
+                "value": "sad",
+                "description": "low mood"
+              }
+            ]
+          }
+        ]
+      },
+      "entities_allow_free_form": false
+    },
+    "strict.json": "f47fa9cb07a683ca5a854c18f54d80d196267fe91eb730794f8a6751a4342c95",
+    "provider.json": "f00331ea7b9b4f23f99d1dc822c3b78cad2c1a314b9952656860f7f9a4f04905"
+  },
+  {
+    "id": "retain-extra/labels-only-verbose-text",
+    "model": "LabelsResponse",
+    "config": {
+      "retain_extraction_mode": "verbose",
+      "retain_custom_instructions": "",
+      "entity_labels": {
+        "attributes": [
+          {
+            "key": "note",
+            "description": "Free note",
+            "type": "text"
+          },
+          {
+            "key": "people",
+            "description": "Named people",
+            "type": "multi-text"
+          }
+        ]
+      },
+      "entities_allow_free_form": false
+    },
+    "strict.json": "dc25a593ed34941535cec04b96d55ae26d57f4d907219d1fb3597084a82a5741",
+    "provider.json": "2e00090581587af05a20268613089daa1844f08d0b60b3cafc38956bfadaf124"
+  },
+  {
+    "id": "retain-extra/labels-only-verbose-map",
+    "model": "LabelsResponse",
+    "config": {
+      "retain_extraction_mode": "verbose",
+      "retain_custom_instructions": "",
+      "entity_labels": {
+        "attributes": [
+          {
+            "key": "appointment",
+            "description": "A scheduled appointment",
+            "type": "map",
+            "fields": {
+              "who": {
+                "type": "text",
+                "description": "person"
+              },
+              "where": {
+                "type": "map",
+                "description": "place",
+                "fields": {
+                  "city": {
+                    "type": "text"
+                  },
+                  "kind": {
+                    "type": "value",
+                    "values": [
+                      {
+                        "value": "clinic"
+                      },
+                      {
+                        "value": "school"
+                      }
+                    ]
+                  }
+                }
+              },
+              "tags": {
+                "type": "multi-text"
+              },
+              "status": {
+                "type": "multi-values",
+                "values": [
+                  {
+                    "value": "planned"
+                  },
+                  {
+                    "value": "done"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "key": "place",
+            "type": "map",
+            "fields": {
+              "name": {
+                "type": "text",
+                "description": "Name"
+              }
+            }
+          }
+        ]
+      },
+      "entities_allow_free_form": false
+    },
+    "strict.json": "a38309e15a14fa1d3a2cc1c36a082794b15b2b5b0411a481f3310c875c27413a",
+    "provider.json": "94a076285ad4669823ecb7967b3b68e9c9c145a35f36a4e83ecb1c6cc3f9170d"
+  },
+  {
+    "id": "retain-extra/labels-only-verbatim-enum",
+    "model": "LabelsResponse",
+    "config": {
+      "retain_extraction_mode": "verbatim",
+      "retain_custom_instructions": "",
+      "entity_labels": {
+        "attributes": [
+          {
+            "key": "topic",
+            "description": "What the fact is about",
+            "type": "value",
+            "values": [
+              {
+                "value": "health",
+                "description": "doctors, illness"
+              },
+              {
+                "value": "school"
+              }
+            ]
+          },
+          {
+            "key": "mood",
+            "type": "multi-values",
+            "values": [
+              {
+                "value": "happy"
+              },
+              {
+                "value": "sad",
+                "description": "low mood"
+              }
+            ]
+          }
+        ]
+      },
+      "entities_allow_free_form": false
+    },
+    "strict.json": "8717d036a316366f475282ca050fe67d7f6674ffdf338617e5f25560e7f54f01",
+    "provider.json": "23105bef60c8c8c7d1d1801c36a097473e750d4e508d65bbdb7cfd78bc8111db"
+  },
+  {
+    "id": "retain-extra/labels-only-verbatim-text",
+    "model": "LabelsResponse",
+    "config": {
+      "retain_extraction_mode": "verbatim",
+      "retain_custom_instructions": "",
+      "entity_labels": {
+        "attributes": [
+          {
+            "key": "note",
+            "description": "Free note",
+            "type": "text"
+          },
+          {
+            "key": "people",
+            "description": "Named people",
+            "type": "multi-text"
+          }
+        ]
+      },
+      "entities_allow_free_form": false
+    },
+    "strict.json": "c41f589e7848d8c8b51dfdff96dd03844674b06b9f0503140cdd3565b3777f8f",
+    "provider.json": "ec6e2399ab5bed59d4f4758829c130a6e6dab369e809d610397736f5f487ccc4"
+  },
+  {
+    "id": "retain-extra/labels-only-verbatim-map",
+    "model": "LabelsResponse",
+    "config": {
+      "retain_extraction_mode": "verbatim",
+      "retain_custom_instructions": "",
+      "entity_labels": {
+        "attributes": [
+          {
+            "key": "appointment",
+            "description": "A scheduled appointment",
+            "type": "map",
+            "fields": {
+              "who": {
+                "type": "text",
+                "description": "person"
+              },
+              "where": {
+                "type": "map",
+                "description": "place",
+                "fields": {
+                  "city": {
+                    "type": "text"
+                  },
+                  "kind": {
+                    "type": "value",
+                    "values": [
+                      {
+                        "value": "clinic"
+                      },
+                      {
+                        "value": "school"
+                      }
+                    ]
+                  }
+                }
+              },
+              "tags": {
+                "type": "multi-text"
+              },
+              "status": {
+                "type": "multi-values",
+                "values": [
+                  {
+                    "value": "planned"
+                  },
+                  {
+                    "value": "done"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "key": "place",
+            "type": "map",
+            "fields": {
+              "name": {
+                "type": "text",
+                "description": "Name"
+              }
+            }
+          }
+        ]
+      },
+      "entities_allow_free_form": false
+    },
+    "strict.json": "22651a29a6148a3784bf2da5dd084ab92456fa1debab93cc10fc2e0acfae0f26",
+    "provider.json": "da6f18cc1b4a9e16d7f2e11e11d56ff89c5b692655d9293f9a3edd037647bdae"
+  },
+  {
+    "id": "retain-extra/labels-only-custom-enum",
+    "model": "LabelsResponse",
+    "config": {
+      "retain_extraction_mode": "custom",
+      "retain_custom_instructions": "Always record prices in EUR; write \"N/A\" if unknown.",
+      "entity_labels": {
+        "attributes": [
+          {
+            "key": "topic",
+            "description": "What the fact is about",
+            "type": "value",
+            "values": [
+              {
+                "value": "health",
+                "description": "doctors, illness"
+              },
+              {
+                "value": "school"
+              }
+            ]
+          },
+          {
+            "key": "mood",
+            "type": "multi-values",
+            "values": [
+              {
+                "value": "happy"
+              },
+              {
+                "value": "sad",
+                "description": "low mood"
+              }
+            ]
+          }
+        ]
+      },
+      "entities_allow_free_form": false
+    },
+    "strict.json": "0cb3489f130b99bccccd5e351a7c98ae0ddb08625fda3477573e711b0a1afce8",
+    "provider.json": "a43850fc2378d078bce9798c19980611488a9f6caae61a5c686f2d2003398444"
+  },
+  {
+    "id": "retain-extra/labels-only-custom-text",
+    "model": "LabelsResponse",
+    "config": {
+      "retain_extraction_mode": "custom",
+      "retain_custom_instructions": "Always record prices in EUR; write \"N/A\" if unknown.",
+      "entity_labels": {
+        "attributes": [
+          {
+            "key": "note",
+            "description": "Free note",
+            "type": "text"
+          },
+          {
+            "key": "people",
+            "description": "Named people",
+            "type": "multi-text"
+          }
+        ]
+      },
+      "entities_allow_free_form": false
+    },
+    "strict.json": "aa92b00b2ee311da3ac22203cf07236b6b29869faea2546f8598b975d4faafa7",
+    "provider.json": "2cd35211ad081486f40ef80a5afe80c79a0c4976eded4090cb824436b0e74447"
+  },
+  {
+    "id": "retain-extra/labels-only-custom-map",
+    "model": "LabelsResponse",
+    "config": {
+      "retain_extraction_mode": "custom",
+      "retain_custom_instructions": "Always record prices in EUR; write \"N/A\" if unknown.",
+      "entity_labels": {
+        "attributes": [
+          {
+            "key": "appointment",
+            "description": "A scheduled appointment",
+            "type": "map",
+            "fields": {
+              "who": {
+                "type": "text",
+                "description": "person"
+              },
+              "where": {
+                "type": "map",
+                "description": "place",
+                "fields": {
+                  "city": {
+                    "type": "text"
+                  },
+                  "kind": {
+                    "type": "value",
+                    "values": [
+                      {
+                        "value": "clinic"
+                      },
+                      {
+                        "value": "school"
+                      }
+                    ]
+                  }
+                }
+              },
+              "tags": {
+                "type": "multi-text"
+              },
+              "status": {
+                "type": "multi-values",
+                "values": [
+                  {
+                    "value": "planned"
+                  },
+                  {
+                    "value": "done"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "key": "place",
+            "type": "map",
+            "fields": {
+              "name": {
+                "type": "text",
+                "description": "Name"
+              }
+            }
+          }
+        ]
+      },
+      "entities_allow_free_form": false
+    },
+    "strict.json": "4f385e8c8419cc252ea17df43ab15a647a8f91b9e464d833a44474d6ac24ea88",
+    "provider.json": "543037c066e5fb71a5c8476897af1a8a64141aa58f09ee2dedafe6b718153d71"
+  },
+  {
+    "id": "retain-extra/labels-only-causal_off-pattern_on-optdims_on-enum",
+    "model": "LabelsResponse",
+    "config": {
+      "retain_extraction_mode": "concise",
+      "retain_extract_causal_links": false,
+      "retain_optional_fact_dimensions": true,
+      "llm_supports_string_pattern": true,
+      "entity_labels": {
+        "attributes": [
+          {
+            "key": "topic",
+            "description": "What the fact is about",
+            "type": "value",
+            "values": [
+              {
+                "value": "health",
+                "description": "doctors, illness"
+              },
+              {
+                "value": "school"
+              }
+            ]
+          },
+          {
+            "key": "mood",
+            "type": "multi-values",
+            "values": [
+              {
+                "value": "happy"
+              },
+              {
+                "value": "sad",
+                "description": "low mood"
+              }
+            ]
+          }
+        ]
+      },
+      "entities_allow_free_form": false
+    },
+    "strict.json": "5e908dfa5d6dd8dca54368c6e4a367be1ee3cef7e784724b05177e58aff85ee9",
+    "provider.json": "ffcc4c701d376a21e93c5242fc838d79be85515b344877285355ce739157e41a"
+  },
+  {
+    "id": "retain-extra/labels-only-causal_off-pattern_on-optdims_on-map",
+    "model": "LabelsResponse",
+    "config": {
+      "retain_extraction_mode": "concise",
+      "retain_extract_causal_links": false,
+      "retain_optional_fact_dimensions": true,
+      "llm_supports_string_pattern": true,
+      "entity_labels": {
+        "attributes": [
+          {
+            "key": "appointment",
+            "description": "A scheduled appointment",
+            "type": "map",
+            "fields": {
+              "who": {
+                "type": "text",
+                "description": "person"
+              },
+              "where": {
+                "type": "map",
+                "description": "place",
+                "fields": {
+                  "city": {
+                    "type": "text"
+                  },
+                  "kind": {
+                    "type": "value",
+                    "values": [
+                      {
+                        "value": "clinic"
+                      },
+                      {
+                        "value": "school"
+                      }
+                    ]
+                  }
+                }
+              },
+              "tags": {
+                "type": "multi-text"
+              },
+              "status": {
+                "type": "multi-values",
+                "values": [
+                  {
+                    "value": "planned"
+                  },
+                  {
+                    "value": "done"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "key": "place",
+            "type": "map",
+            "fields": {
+              "name": {
+                "type": "text",
+                "description": "Name"
+              }
+            }
+          }
+        ]
+      },
+      "entities_allow_free_form": false
+    },
+    "strict.json": "9507ff1b59a32de1d52b307f81cd11e8b369e022a2dd91aaeb93f66c8143776d",
+    "provider.json": "567f841d37e10da875b868e212002566814d9915910557030472cf944971b732"
+  },
+  {
     "id": "consolidation/facts-0",
     "model": "_Constrained",
     "fact_ids": [],

@@ -16,7 +16,8 @@ Groups:
 * `retain/`: the 04 §13 p.2 matrix, mode {concise, verbose, verbatim, custom, chunks} x causal x
   `llm_supports_string_pattern` x optional dimensions x entity labels {none, enum, text, map} = 160. `chunks` mode
   makes no LLM call; its file is what the schema builder returns. `retain-extra/`: labels-only banks
-  (`entities_allow_free_form=false`).
+  (`entities_allow_free_form=false`): concise x {enum, text, map}, {verbose, verbatim, custom} x {enum, text, map}
+  (P2.4), and concise with causal off, string pattern and optional dimensions on x {enum, map} (P2.4).
 * `consolidation/facts-N`: the per-batch model with N pinned fact ids `F1..FN`; `consolidation/dedup`.
 * `delta/operations`: `DeltaOperationList` (delta and retraction passes).
 * `reflect/done-*`: the closing `done` turn: `get_reflect_tools(...)` with the cited-handle enums

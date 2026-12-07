@@ -1,0 +1,45 @@
+{
+ "results": [
+  {
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "mock_0",
+     "name": "recall",
+     "arguments": {
+      "query": "a"
+     }
+    },
+    {
+     "id": "mock_1",
+     "name": "done",
+     "arguments": {}
+    }
+   ],
+   "finish_reason": "tool_calls",
+   "input_tokens": 10,
+   "output_tokens": 5
+  }
+ ],
+ "calls": [
+  {
+   "provider": "mock",
+   "model": "mock-model",
+   "messages": [
+    {
+     "role": "user",
+     "content": "q"
+    }
+   ],
+   "tools": [
+    "recall",
+    "search_observations",
+    "search_mental_models",
+    "expand",
+    "done"
+   ],
+   "scope": "tools",
+   "temperature": null
+  }
+ ]
+}
