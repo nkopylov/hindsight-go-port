@@ -1103,3 +1103,29 @@ internal/retain/fold.Plan	engine/retain/fold.py:117	P2.17
 internal/retain/fold.MaxFoldPeersForRetry	engine/retain/fold.py:132	P2.17
 internal/retain/fold.PlanRetainFold	engine/retain/fold.py:151	P2.17
 internal/retain/fold.MergeFoldContents	engine/retain/fold.py:219	P2.17
+internal/retain/entities.NormalizeName	engine/retain/entity_processing.py:57	P2.20
+internal/retain/entities.StoreEntityNames	engine/retain/entity_processing.py:70	P2.20
+internal/retain/entities.PrepareForResolution	engine/memories/pg/links.py:239	P2.20
+internal/retain/entities.TrgmWords	engine/trigram.py:13 (TRGM_WORD)	P2.20
+internal/retain/entities.TrigramSet	engine/trigram.py:15 (via internal/tags.TrigramSet)	P2.20
+internal/retain/entities.TrigramSetSimilarity	engine/trigram.py:26 (via internal/tags.TrigramSetSimilarity)	P2.20
+internal/retain/entities.TokensMatch	engine/memories/pg/entity_resolver.py:89	P2.20
+internal/retain/entities.NumbersIn	engine/memories/pg/entity_resolver.py:105	P2.20
+internal/retain/entities.TokensAreCompatible	engine/memories/pg/entity_resolver.py:122	P2.20
+internal/retain/entities.BuildCooccurrenceIndex	engine/memories/pg/entity_resolver.py:163	P2.20
+internal/retain/entities.cooccurrenceWeight	engine/memories/pg/entity_resolver.py:190	P2.20
+internal/retain/entities.FindIntrabatchSimilarPairs	engine/memories/pg/entity_resolver.py:219	P2.20
+internal/retain/entities.intSet	CPython 3.12 Objects/setobject.c set_add_entry/set_table_resize (iteration order of the candidate position set)	P2.20
+internal/retain/entities.ClusterNewEntityNames	engine/memories/pg/entity_resolver.py:311	P2.20
+internal/retain/entities.cheapRankLess	engine/memories/pg/entity_resolver.py:435	P2.20
+internal/retain/entities.IntrabatchCanonicalMap	engine/memories/pg/entity_resolver.py:1117	P2.20
+internal/retain/entities.ResolveFromCandidates	engine/memories/pg/entity_resolver.py:1169	P2.20
+internal/retain/entities.neumaierSum	CPython 3.12 Python/bltinmodule.c builtin_sum_impl (float path)	P2.20
+internal/retain/embed.FormatReadableDate	engine/retain/embedding_processing.py:16	P2.20
+internal/retain/embed.AugmentText	engine/retain/embedding_processing.py:21	P2.20
+internal/retain/embed.AugmentTextsWithDates	engine/retain/embedding_processing.py:21	P2.20
+internal/retain/embed.TextSignals	engine/memories/pg/writes.py:101	P2.20
+internal/retain/embed.ToPgvector	engine/retain/types.py:80 (_format_literal :64, _repr_literal :48)	P2.20
+internal/pyiso.Zoned.Equal	CPython 3.12 Modules/_datetimemodule.c datetime_richcompare, pep495_eq_exception	P2.20
+internal/pyiso.Zoned.Compare	CPython 3.12 Modules/_datetimemodule.c datetime_richcompare	P2.20
+internal/pyiso.Zoned.SubMicros	CPython 3.12 Modules/_datetimemodule.c datetime_subtract	P2.20
