@@ -49,12 +49,14 @@ func main() {
 	lower := mapJoined(pool, "pyre.lower", self)
 	upper := mapJoined(pool, "pyre.upper", self)
 	fold := mapJoined(pool, "pyre.casefold", self)
+	title := mapJoined(pool, "pyfmt.title", self)
+	titleNext := mapJoined(pool, "pyfmt.title", segs(func(r rune) string { return "1" + string(r) + "a" }))
 	afterDigit := mapJoined(pool, "pyre.lower", segs(func(r rune) string { return "1" + string(r) + "Σ" }))
 	afterLetter := mapJoined(pool, "pyre.lower", segs(func(r rune) string { return "A" + string(r) + "Σ" }))
 	props := charProps(pool)
 
-	lowerX, upperX, foldX := map[rune]string{}, map[rune]string{}, map[rune]string{}
-	var space, ignorable, cased []rune
+	lowerX, upperX, foldX, titleX := map[rune]string{}, map[rune]string{}, map[rune]string{}, map[rune]string{}
+	var space, ignorable, cased, casedIgnorable []rune
 	for i, r := range cps {
 		simpleLower, simpleUpper := string(unicode.ToLower(r)), string(unicode.ToUpper(r))
 		if lower[i] != simpleLower && r != 'Σ' {
@@ -66,7 +68,13 @@ func main() {
 		if fold[i] != simpleLower {
 			foldX[r] = fold[i]
 		}
+		if title[i] != string(unicode.ToTitle(r)) {
+			titleX[r] = title[i]
+		}
 		d, l := lastRune(afterDigit[i]), lastRune(afterLetter[i])
+		if lastRune(titleNext[i]) == 'a' && d != 'ς' {
+			casedIgnorable = append(casedIgnorable, r)
+		}
 		switch {
 		case d == 'ς':
 			cased = append(cased, r)
@@ -88,9 +96,11 @@ func main() {
 	writeMap(&b, "lowerSpecial", lowerX)
 	writeMap(&b, "upperSpecial", upperX)
 	writeMap(&b, "foldSpecial", foldX)
+	writeMap(&b, "titleSpecial", titleX)
 	writeTable(&b, "pySpace", space)
 	writeTable(&b, "pyCaseIgnorable", ignorable)
 	writeTable(&b, "pyCased", cased)
+	writeTable(&b, "pyCasedIgnorable", casedIgnorable)
 	src, err := format.Source(b.Bytes())
 	if err != nil {
 		log.Fatal(err)
@@ -98,8 +108,8 @@ func main() {
 	if err := os.WriteFile(*out, src, 0o644); err != nil {
 		log.Fatal(err)
 	}
-	log.Printf("%s: %d lower, %d upper, %d fold specials; %d space, %d case-ignorable, %d cased",
-		*out, len(lowerX), len(upperX), len(foldX), len(space), len(ignorable), len(cased))
+	log.Printf("%s: %d lower, %d upper, %d fold, %d title specials; %d space, %d case-ignorable, %d cased, %d both",
+		*out, len(lowerX), len(upperX), len(foldX), len(titleX), len(space), len(ignorable), len(cased), len(casedIgnorable))
 }
 
 // mapJoined applies fn to every segment, sending them NUL-joined so one call covers many segments.

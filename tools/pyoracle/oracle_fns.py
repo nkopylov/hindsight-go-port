@@ -285,6 +285,11 @@ def _title(a):
     return _arg(a, "text", str).title()
 
 
+@fn("pyfmt.capitalize")
+def _capitalize(a):
+    return _arg(a, "text", str).capitalize()
+
+
 @fn("pyfmt.isoformat")
 def _isoformat(a):
     d = _datetime(_arg(a, "dt"))
@@ -626,3 +631,4 @@ NAMESPACE_MODULES.append(importlib.import_module("recall"))
 NAMESPACE_MODULES.append(importlib.import_module("temporal"))
 NAMESPACE_MODULES.append(importlib.import_module("ns_extract"))
 NAMESPACE_MODULES.append(importlib.import_module("ns_jsonparse"))
+NAMESPACE_MODULES.append(importlib.import_module("ns_jsonschema"))

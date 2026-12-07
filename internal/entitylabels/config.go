@@ -16,19 +16,22 @@ type Config struct {
 
 // Group is one label group (dimension).
 type Group struct {
-	Key    string
-	Type   string
-	Tag    bool
-	Values []string
-	Fields []Field
+	Key         string
+	Description string
+	Type        string
+	Optional    bool
+	Tag         bool
+	Values      []string
+	Fields      []Field
 }
 
 // Field is a field of a map-type group, in config order; a "map" field may nest further fields.
 type Field struct {
-	Name   string
-	Type   string
-	Values []string
-	Fields []Field
+	Name        string
+	Description string
+	Type        string
+	Values      []string
+	Fields      []Field
 }
 
 // Parse reads a stored entity_labels value: nil when there is no non-empty group list. Legacy
@@ -97,12 +100,20 @@ func parseGroup(v any) (Group, error) {
 		return Group{}, fmt.Errorf("entity label group key %s is not a string", pyval.Repr(k))
 	}
 	g.Key = key
-	t, _ := m.Get("tag")
-	tag, err := laxBool(t)
-	if err != nil {
+	var err error
+	if g.Description, err = description(m); err != nil {
 		return Group{}, err
 	}
-	g.Tag = tag
+	g.Optional = true
+	if o, ok := m.Get("optional"); ok {
+		if g.Optional, err = laxBool(o); err != nil || o == nil {
+			return Group{}, fmt.Errorf("entity label group optional %s is not a boolean", pyval.Repr(o))
+		}
+	}
+	t, _ := m.Get("tag")
+	if g.Tag, err = laxBool(t); err != nil {
+		return Group{}, err
+	}
 	if g.Values, err = parseValues(m); err != nil {
 		return Group{}, err
 	}
@@ -110,6 +121,18 @@ func parseGroup(v any) (Group, error) {
 		return Group{}, err
 	}
 	return g, nil
+}
+
+func description(m *pyjson.OrderedMap) (string, error) {
+	v, ok := m.Get("description")
+	if !ok {
+		return "", nil
+	}
+	s, ok := v.(string)
+	if !ok {
+		return "", fmt.Errorf("entity label description %s is not a string", pyval.Repr(v))
+	}
+	return s, nil
 }
 
 func parseValues(m *pyjson.OrderedMap) ([]string, error) {
@@ -161,6 +184,9 @@ func parseFields(m *pyjson.OrderedMap) ([]Field, error) {
 			fld.Type = s
 		}
 		var err error
+		if fld.Description, err = description(f); err != nil {
+			return nil, err
+		}
 		if fld.Values, err = parseValues(f); err != nil {
 			return nil, err
 		}
