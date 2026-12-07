@@ -294,6 +294,11 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
   остаются в записях фазы 0 (`recordings/private/family`, P0.15), живая перезапись отложена.
 - Проверка: как в P2.2; до записи прогон на Python даёт 38 чанков (34 у seed-документа) и 1 append, как в 17 §3.5;
   `git check-ignore corpus/private/family` возвращает путь.
+- Факт (2026-12-07): сценарий `corpus/private/family/F02-family-rebuild.yaml` (генератор
+  `harness/familyclaw/rebuild_scenario.py` из архива `corpus/private/familyclaw-*.dump`; `event_date` из
+  `task_payload` уходит в поле API `timestamp` — F01 фазы 0 слал `event_date`, и API его отбрасывал); записи —
+  `--recordings recordings --corpus private/family/fake` (не пересекаются с `_startup` настоящих записей фазы 0);
+  проверка сценария и дампов — `harness/familyclaw/check_rebuild.py`. Отчёт `docs/reports/phase-2/P2.3.md`.
 
 **P2.4 — Голдены промптов, схем и тел запросов из Python (расширение P0.11/P0.12)** [P2.0] [CLOUD-OK, 1]
 - Вход: 09 §5.1–5.2, 08 §8 и §14.3, 04 §4.2; venv из прод-фриза.
