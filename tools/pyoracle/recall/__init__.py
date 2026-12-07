@@ -14,19 +14,9 @@ import sys
 
 from oracle_fns import OracleArgError, _arg, fn
 
-from . import fusion
+from . import fusion, scoring
 
 PLANNED = {
-    "recall.compute_recency_decay": ("P3.2", "engine.search.reranking:compute_recency_decay"),
-    "recall.spans_calendar_period": ("P3.2", "engine.search.reranking:_spans_calendar_period"),
-    "recall.recency_for_unit": ("P3.2", "engine.search.reranking:_recency_for_unit"),
-    "recall.apply_combined_scoring": ("P3.2", "engine.search.reranking:apply_combined_scoring"),
-    "recall.apply_post_rerank_boost": ("P3.2", "engine.search.recall_boost:apply_post_rerank_boost"),
-    "recall.select_facts_within_budget": ("P3.2", "engine.fact_budget:select_facts_within_budget"),
-    "recall.select_source_facts_within_budget": ("P3.2", "engine.source_facts:select_source_facts_within_budget"),
-    "recall.resolve_thinking_budget": ("P3.2", "engine.memory_engine:_resolve_thinking_budget"),
-    "recall.resolve_reranker_max_candidates": ("P3.2", "engine.memory_engine:_resolve_reranker_max_candidates"),
-    "recall.recall_scoring_now": ("P3.2", "engine.memory_engine:_recall_scoring_now"),
     "recall.select_with_temporal_coverage": ("P3.10", "engine.memories.pg.recall:_select_with_temporal_coverage"),
     "recall.temporal_spreading": ("P3.10", "engine.memories.pg.recall:retrieve_temporal_combined_sql"),
     "recall.graph_merge": ("P3.11", "engine.memories.pg.link_expansion:LinkExpansionRetriever.retrieve"),
@@ -78,7 +68,7 @@ def _default_fact_types(a):
 
 
 def seeds():
-    return fusion.seeds() + [
+    return fusion.seeds() + scoring.seeds() + [
         ("recall.planned", {}, "ok"),
         ("recall.default_fact_types", {}, "ok"),
         ("recall.default_fact_types", {"hash_seed": 0}, "ok"),

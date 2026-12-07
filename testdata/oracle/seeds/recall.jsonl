@@ -14,6 +14,34 @@
 {"fn": "recall.parse_strategy_boosts", "args": {"raw": " GRAPH : HIGH , BM25:Low ,graph:,x:y"}, "expect": "ok"}
 {"fn": "recall.parse_strategy_boosts", "args": {"raw": null}, "expect": "ok"}
 {"fn": "recall.parse_strategy_boosts", "args": {"raw": 3}, "expect": "OracleArgError"}
+{"fn": "recall.compute_recency_decay", "args": {"days_ago": 182.5}, "expect": "ok"}
+{"fn": "recall.compute_recency_decay", "args": {"days_ago": -92160, "function": "exponential", "halflife_days": 90}, "expect": "ok"}
+{"fn": "recall.compute_recency_decay", "args": {"days_ago": 30, "function": "exponential", "halflife_days": 0}, "expect": "ok"}
+{"fn": "recall.compute_recency_decay", "args": {"days_ago": 10, "function": "none"}, "expect": "ok"}
+{"fn": "recall.compute_recency_decay", "args": {"days_ago": "x"}, "expect": "OracleArgError"}
+{"fn": "recall.spans_calendar_period", "args": {"start": {"y": 2024, "tz": "utc"}, "end": {"y": 2025, "tz": "utc"}}, "expect": "ok"}
+{"fn": "recall.spans_calendar_period", "args": {"start": {"y": 2015, "mo": 2}, "end": {"y": 2015, "mo": 2, "d": 28}}, "expect": "ok"}
+{"fn": "recall.spans_calendar_period", "args": {"start": {"y": 2015, "tz": "utc"}, "end": {"y": 2015}}, "expect": "TypeError"}
+{"fn": "recall.recency_for_unit", "args": {"occurred_start": {"y": 2015, "tz": "utc"}, "occurred_end": {"y": 2015, "mo": 12, "d": 31, "tz": "utc"}, "now": {"y": 2024, "mo": 6, "d": 1, "tz": "utc"}}, "expect": "ok"}
+{"fn": "recall.recency_for_unit", "args": {"mentioned_at": {"y": 2024, "mo": 5, "d": 30}, "now": {"y": 2024, "mo": 6, "d": 1, "tz": "utc"}}, "expect": "ok"}
+{"fn": "recall.recency_for_unit", "args": {"now": {"y": 2024, "mo": 6, "d": 1, "tz": "utc"}}, "expect": "ok"}
+{"fn": "recall.apply_combined_scoring", "args": {"results": [{"occurred_start": {"y": 2015, "tz": "utc"}, "occurred_end": {"y": 2015, "mo": 12, "d": 31, "tz": "utc"}, "ce_norm": 0.5, "rrf_score": 0.01639344262295082}, {"ce_norm": 0.9, "rrf_score": 0.016129032258064516, "temporal_proximity": 1.0, "proof_count": 3}], "now": {"y": 2024, "mo": 6, "d": 1, "tz": "utc"}, "passthrough": true}, "expect": "ok"}
+{"fn": "recall.apply_combined_scoring", "args": {"results": [], "now": {"y": 2024}}, "expect": "ok"}
+{"fn": "recall.apply_post_rerank_boost", "args": {"results": [{"weight": 0.5, "source_ranks": [["graph_rank", 2]]}], "boosts": [["graph", "high"]], "passthrough": false}, "expect": "ok"}
+{"fn": "recall.apply_post_rerank_boost", "args": {"results": [], "boosts": [], "passthrough": true}, "expect": "ok"}
+{"fn": "recall.rerank_scores", "args": {"scores": [2.0, -1.0, 0.0], "n": 3}, "expect": "ok"}
+{"fn": "recall.rerank_scores", "args": {"scores": [1.0, 5.0, null, null], "n": 4, "timeout": true}, "expect": "ok"}
+{"fn": "recall.rerank_scores", "args": {"scores": [0.5, 0.0, 0.2], "n": 3, "prunes": true}, "expect": "ok"}
+{"fn": "recall.select_facts_within_budget", "args": {"ids": ["a", "b", "x"], "texts": [["a", "one two"], ["b", "three"]], "max_tokens": 2}, "expect": "ok"}
+{"fn": "recall.select_facts_within_budget", "args": {"ids": ["a"], "texts": [["a", "one two three"]], "max_tokens": 1}, "expect": "ok"}
+{"fn": "recall.select_source_facts_within_budget", "args": {"source_ids": ["s1", "s2"], "by_obs": [["o1", ["s1", "s2"]], ["o2", ["s2"]]], "texts": [["s1", "alpha beta"], ["s2", "gamma"]], "max_total_tokens": -1, "max_tokens_per_observation": 1}, "expect": "ok"}
+{"fn": "recall.resolve_thinking_budget", "args": {"config": {"recall_budget_function": "adaptive"}, "budget": "mid", "max_tokens": 4096}, "expect": "ok"}
+{"fn": "recall.resolve_thinking_budget", "args": {"config": {}, "budget": null, "max_tokens": 1}, "expect": "ok"}
+{"fn": "recall.resolve_thinking_budget", "args": {"config": {"recall_budget_fixed_mid": null}, "budget": "mid", "max_tokens": 1}, "expect": "TypeError"}
+{"fn": "recall.resolve_reranker_max_candidates", "args": {"flat": 300, "low": 0, "mid": 50, "high": 0, "budget": "mid"}, "expect": "ok"}
+{"fn": "recall.recall_scoring_now", "args": {"question_date": {"y": 2023, "mo": 5, "d": 30, "h": 21, "tz": "fixed:+08:00"}, "utcnow": {"y": 2024, "mo": 6, "d": 1, "tz": "utc"}}, "expect": "ok"}
+{"fn": "recall.recall_scoring_now", "args": {"question_date": null, "utcnow": {"y": 2024, "mo": 6, "d": 1, "tz": "utc"}}, "expect": "ok"}
+{"fn": "recall.chunk_budget", "args": {"top": [{"id": "f1", "chunk_id": "c1", "fact_type": "world"}, {"id": "o1", "fact_type": "observation", "source_memory_ids": ["f1"]}, {"id": "f2", "chunk_id": "c1", "fact_type": "world"}], "obs_chunks": [["o1", ["c1", "c2"]]], "chunks": [["c1", "one two three", 0], ["c2", "four five six", 1]], "max_chunk_tokens": 4}, "expect": "ok"}
 {"fn": "recall.planned", "args": {}, "expect": "ok"}
 {"fn": "recall.default_fact_types", "args": {}, "expect": "ok"}
 {"fn": "recall.default_fact_types", "args": {"hash_seed": 0}, "expect": "ok"}
