@@ -203,6 +203,9 @@ func (s *Store) DeleteUnitLinks(ctx context.Context, c *tx.Conn, bankID string, 
                     GREATEST(ml.from_unit_id, ml.to_unit_id),
                     ml.link_type,
                     COALESCE(ml.entity_id, '00000000-0000-0000-0000-000000000000'::uuid),
+                    -- Without this the key ties for a pair written both ways (x->y and
+                    -- y->x), so two writers could lock the pair's rows in opposite
+                    -- orders and deadlock (#6051). Must stay in step with retain.py.
                     ml.from_unit_id
                 FOR UPDATE OF ml
             )

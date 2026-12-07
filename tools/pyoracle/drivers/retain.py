@@ -199,6 +199,8 @@ class Driver:
         e = self.engine
         if name == "pool" or name == "backend":
             return e._backend
+        if name == "ops":
+            return e._backend.ops
         if name == "fq_table":
             return fq_store_table
         if name == "entity_resolver":

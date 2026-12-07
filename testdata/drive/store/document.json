@@ -1,0 +1,323 @@
+{
+ "name": "store-document",
+ "description": "P2.22: the document row SQL of the retain store: lock/upsert-and-lock, pending lock, hash lock, upsert (new, update, NULL text, preserved created_at), base/updated_at/hash/text reads, chunk state loads.",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "store"
+   }
+  },
+  {
+   "name": "02-lock-new",
+   "op": "memories.pg.retain.lock_document_for_write",
+   "args": {
+    "bank_id": "store",
+    "document_id": "doc-a"
+   },
+   "tx": true,
+   "dump": true
+  },
+  {
+   "name": "03-lock-again",
+   "op": "memories.pg.retain.lock_document_for_write",
+   "args": {
+    "bank_id": "store",
+    "document_id": "doc-a"
+   },
+   "tx": true
+  },
+  {
+   "name": "04-hash-locks",
+   "op": "tx",
+   "calls": [
+    {
+     "op": "memories.pg.retain.lock_document_hash",
+     "args": {
+      "bank_id": "store",
+      "document_id": "doc-a"
+     }
+    },
+    {
+     "op": "memories.pg.retain.lock_document_hash",
+     "args": {
+      "bank_id": "store",
+      "document_id": "doc-missing"
+     }
+    }
+   ]
+  },
+  {
+   "name": "05-pending",
+   "op": "tx",
+   "calls": [
+    {
+     "op": "memories.pg.retain.lock_pending_document",
+     "args": {
+      "bank_id": "store",
+      "document_id": "doc-b"
+     }
+    },
+    {
+     "op": "memories.pg.retain.lock_pending_document",
+     "args": {
+      "bank_id": "store",
+      "document_id": "doc-b"
+     }
+    },
+    {
+     "op": "memories.pg.retain.lock_pending_document",
+     "args": {
+      "bank_id": "store",
+      "document_id": "doc-a"
+     }
+    }
+   ],
+   "dump": true
+  },
+  {
+   "name": "06-upsert-update",
+   "op": "memories.pg.retain.upsert_document_row",
+   "args": {
+    "bank_id": "store",
+    "document_id": "doc-a",
+    "original_text": "Alice met Bob.",
+    "content_hash": "h-a",
+    "retain_params": {
+     "context": "chat",
+     "event_date": null
+    },
+    "document_tags": [
+     "t1",
+     "t2"
+    ],
+    "preserved_created_at": null
+   },
+   "tx": true
+  },
+  {
+   "name": "07-upsert-new",
+   "op": "memories.pg.retain.upsert_document_row",
+   "args": {
+    "bank_id": "store",
+    "document_id": "doc-c",
+    "original_text": null,
+    "content_hash": "h-c",
+    "retain_params": {},
+    "document_tags": null,
+    "preserved_created_at": {
+     "$dt": "2023-01-02T03:04:05.123456+00:00"
+    }
+   },
+   "tx": true,
+   "dump": true
+  },
+  {
+   "name": "08-base",
+   "op": "tx",
+   "calls": [
+    {
+     "op": "memories.pg.retain.read_document_base",
+     "args": {
+      "bank_id": "store",
+      "document_id": "doc-a"
+     }
+    },
+    {
+     "op": "memories.pg.retain.read_document_base",
+     "args": {
+      "bank_id": "store",
+      "document_id": "doc-c"
+     }
+    },
+    {
+     "op": "memories.pg.retain.read_document_base",
+     "args": {
+      "bank_id": "store",
+      "document_id": "doc-missing"
+     }
+    }
+   ]
+  },
+  {
+   "name": "09-updated-at",
+   "op": "memories.pg.retain.document_updated_at",
+   "args": {
+    "bank_id": "store",
+    "document_id": "doc-a"
+   },
+   "capture": {
+    "a_updated": ""
+   }
+  },
+  {
+   "name": "10-updated-at-missing",
+   "op": "memories.pg.retain.document_updated_at",
+   "args": {
+    "bank_id": "store",
+    "document_id": "doc-missing"
+   }
+  },
+  {
+   "name": "11-hash",
+   "op": "memories.pg.retain.current_document_hash",
+   "args": {
+    "bank_id": "store",
+    "document_id": "doc-a"
+   }
+  },
+  {
+   "name": "12-hash-missing",
+   "op": "memories.pg.retain.current_document_hash",
+   "args": {
+    "bank_id": "store",
+    "document_id": "doc-missing"
+   }
+  },
+  {
+   "name": "13-text",
+   "op": "tx",
+   "calls": [
+    {
+     "op": "memories.pg.retain.document_original_text",
+     "args": {
+      "bank_id": "store",
+      "document_id": "doc-a"
+     }
+    },
+    {
+     "op": "memories.pg.retain.document_original_text",
+     "args": {
+      "bank_id": "store",
+      "document_id": "doc-c"
+     }
+    },
+    {
+     "op": "memories.pg.retain.document_original_text",
+     "args": {
+      "bank_id": "store",
+      "document_id": "doc-missing"
+     }
+    }
+   ]
+  },
+  {
+   "name": "14-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1h"
+   }
+  },
+  {
+   "name": "15-upsert-again",
+   "op": "memories.pg.retain.upsert_document_row",
+   "args": {
+    "bank_id": "store",
+    "document_id": "doc-a",
+    "original_text": "Alice met Bob again.",
+    "content_hash": "h-a2",
+    "retain_params": null,
+    "document_tags": [],
+    "preserved_created_at": {
+     "$dt": "2020-01-01T00:00:00+00:00"
+    }
+   },
+   "tx": true,
+   "dump": true
+  },
+  {
+   "name": "16-chunks",
+   "op": "retain.chunk_storage.store_chunks_batch",
+   "args": {
+    "bank_id": "store",
+    "document_id": "doc-a",
+    "chunks": [
+     {
+      "$type": "retain.types.ChunkMetadata",
+      "fields": {
+       "chunk_text": "Alice met",
+       "fact_count": 1,
+       "content_index": 0,
+       "chunk_index": 0
+      }
+     },
+     {
+      "$type": "retain.types.ChunkMetadata",
+      "fields": {
+       "chunk_text": "Bob again.",
+       "fact_count": 1,
+       "content_index": 0,
+       "chunk_index": 1
+      }
+     }
+    ],
+    "store_document_text": true
+   },
+   "tx": true
+  },
+  {
+   "name": "17-chunk-state",
+   "op": "memories.pg.retain.load_document_chunks",
+   "args": {
+    "bank_id": "store",
+    "document_id": "doc-a",
+    "include_text": true
+   }
+  },
+  {
+   "name": "18-chunk-state-no-text",
+   "op": "memories.pg.retain.load_document_chunks",
+   "args": {
+    "bank_id": "store",
+    "document_id": "doc-a",
+    "include_text": false
+   }
+  },
+  {
+   "name": "19-chunk-state-missing",
+   "op": "memories.pg.retain.load_document_chunks",
+   "args": {
+    "bank_id": "store",
+    "document_id": "doc-missing",
+    "include_text": true
+   }
+  },
+  {
+   "name": "20-lock-existing",
+   "op": "memories.pg.retain.lock_document_for_write",
+   "args": {
+    "bank_id": "store",
+    "document_id": "doc-a"
+   },
+   "tx": true
+  },
+  {
+   "name": "21-doc-content",
+   "op": "tx",
+   "calls": [
+    {
+     "op": "retain.fact_storage.get_document_content",
+     "args": {
+      "bank_id": "store",
+      "document_id": "doc-a"
+     }
+    },
+    {
+     "op": "retain.fact_storage.count_document_memory_units",
+     "args": {
+      "bank_id": "store",
+      "document_id": "doc-a"
+     }
+    },
+    {
+     "op": "memories.pg.retain.count_document_memories",
+     "args": {
+      "bank_id": "store",
+      "document_id": "doc-missing"
+     }
+    }
+   ]
+  }
+ ]
+}
