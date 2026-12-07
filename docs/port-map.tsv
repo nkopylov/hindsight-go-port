@@ -1398,3 +1398,7 @@ internal/rerank.CrossEncoder	engine/search/reranking.py:315	P3.23
 internal/rerank.TimeoutError	engine/cross_encoder.py:104	P3.23
 internal/rerank.SetServedProvider	engine/cross_encoder.py:87	P3.23
 internal/rerank.Pruner	engine/cross_encoder.py:196	P3.23
+internal/recall/trace.RecallID	engine/memory_engine.py:9996	P3.20
+internal/recall/trace.QueryLine	engine/memory_engine.py:10322	P3.20
+internal/recall/trace.Summary	engine/memory_engine.py:11625	P3.20
+internal/recall/trace.CompleteLine	engine/memory_engine.py:11685	P3.20

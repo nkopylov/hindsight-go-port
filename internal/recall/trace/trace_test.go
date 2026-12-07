@@ -2,6 +2,7 @@ package trace_test
 
 import (
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -44,6 +45,31 @@ func TestPhasesEmptyAndDiagnosticOnly(t *testing.T) {
 	tr.AddPhase("semaphore_wait", time.Millisecond, map[string]any{"diagnostic": true})
 	if got := tr.LogLines(time.Second); len(got) != 0 {
 		t.Fatalf("diagnostic only: got %q", got)
+	}
+}
+
+func TestRecallLogLines(t *testing.T) {
+	now := time.Date(2026, 12, 7, 10, 0, 12, 345678000, time.UTC)
+	id := trace.RecallID("bänk-abcdefgh", now, "0123456789abcdef")
+	if want := "bänk-abc-12345-012345"; id != want {
+		t.Fatalf("id %q want %q", id, want)
+	}
+	q := trace.QueryLine(id, "Ⅰ"+strings.Repeat("q", 60), 100, 4096, nil, "any")
+	if want := "[RECALL " + id + "] Query: 'Ⅰ" + strings.Repeat("q", 49) + "...' (budget=100, max_tokens=4096)"; q != want {
+		t.Fatalf("query %q\nwant %q", q, want)
+	}
+	q = trace.QueryLine("x", "hi", 50, 10, []string{"a", "it's"}, "all_strict")
+	if want := `[RECALL x] Query: 'hi...' (budget=50, max_tokens=10, tags=['a', "it's"], tags_match=all_strict)`; q != want {
+		t.Fatalf("query %q\nwant %q", q, want)
+	}
+	c := trace.CompleteLine("x", trace.Summary{Facts: 3, FactTokens: 40, Chunks: 1, ChunkTokens: 7,
+		FactTypes: []string{"world", "observation", "world"}, Total: 1234567 * time.Microsecond,
+		SemaphoreWait: 20 * time.Millisecond})
+	if want := "[RECALL x] Complete: 3 facts (40 tok), 1 chunks (7 tok), 0 entities (0 tok) | observation=1, world=2 | 1.235s | waits: sem=0.020s"; c != want {
+		t.Fatalf("complete %q\nwant %q", c, want)
+	}
+	if c := trace.CompleteLine("x", trace.Summary{}); c != "[RECALL x] Complete: 0 facts (0 tok), 0 chunks (0 tok), 0 entities (0 tok) |  | 0.000s" {
+		t.Fatalf("empty complete %q", c)
 	}
 }
 

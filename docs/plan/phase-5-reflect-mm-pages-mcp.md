@@ -98,6 +98,9 @@ pydantic `to_json`/`model_dump_json`), `internal/pyre`, `internal/pyiso` (`fromi
 Из фазы 3: `recall.Recall(ctx, Request, Options)` с опциями reflect (`_connection_budget=1`, `_quiet`, fact types,
 `include_entities`, `include_chunks`, `include_source_facts`, `created_after/before`) (phase-3 §1.1), `internal/tags`
 fuzzy-резолюция.
+Долг фазы 3 (ответ на Q4, P3-D15): payload `trace=true` (`SearchTracer.finalize()`/`SearchTrace`, детали фаз) не
+перенесён — `internal/recall/trace` пишет только тайминги фаз и строки лога. Порт payload'а, снятие ключа `trace`
+из `harness/recall/volatile.yaml` и закрытие P3-D15 — в этой фазе (проверка P3.20: `recall-compare --filter trace=true`).
 
 Из фазы 4: очередь и воркер со всеми типами задач (диспетчер знает тип `refresh_mental_model` и вызывает
 интерфейс-заглушку, DV4-13), `on_task_wall_timeout` с точкой регистрации обратного вызова по типу задачи,

@@ -4,6 +4,7 @@ import (
 	"context"
 	"slices"
 
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/recall"
 	"github.com/nkopylov/hindsight-go-port/internal/recall/budget"
@@ -51,6 +52,7 @@ func (s *Service) preferObservations(ctx context.Context, st settings, scored []
 	if len(observations) == 0 {
 		return scored, nil
 	}
+	dedupStart := clock.MonoNow()
 	carried := true
 	ids := make([]string, len(observations))
 	for i, sr := range observations {
@@ -74,6 +76,7 @@ func (s *Service) preferObservations(ctx context.Context, st settings, scored []
 			}
 		}
 	}
+	st.tracer.AddPhase("prefer_observations_dedup", clock.Since(dedupStart), map[string]any{"observations_considered": len(observations)})
 	superseded := map[string]bool{}
 	for _, sr := range observations {
 		for _, id := range sr.Retrieval().SourceMemoryIDs {
@@ -93,8 +96,9 @@ func (s *Service) preferObservations(ctx context.Context, st settings, scored []
 }
 
 // chunks fills the chunk budget from the top results in rank order, an observation's source
-// chunks standing in its place; with a tag filter only chunks of visible documents count.
-func (s *Service) chunks(ctx context.Context, st settings, top []*recall.ScoredResult) ([]budget.Chunk, error) {
+// chunks standing in its place; with a tag filter only chunks of visible documents count. It
+// returns the chunks and the tokens they hold.
+func (s *Service) chunks(ctx context.Context, st settings, top []*recall.ScoredResult) ([]budget.Chunk, int, error) {
 	plan := budget.PlanChunks(top)
 	var byObs []budget.ObservationChunks
 	if len(plan.ObservationIDs) > 0 {
@@ -103,12 +107,12 @@ func (s *Service) chunks(ctx context.Context, st settings, top []*recall.ScoredR
 			byObs, err = s.d.Enrich.RecallObservationChunkIDs(ctx, c, plan.ObservationIDs)
 			return err
 		}); err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 	}
 	ids := plan.ChunkIDs(byObs)
 	if len(ids) == 0 {
-		return nil, nil
+		return nil, 0, nil
 	}
 	var lookup map[string]pg.RecallChunk
 	if err := s.withConn(ctx, func(c *tx.Conn) error {
@@ -116,13 +120,13 @@ func (s *Service) chunks(ctx context.Context, st settings, top []*recall.ScoredR
 		lookup, err = s.d.Enrich.RecallChunks(ctx, c, ids)
 		return err
 	}); err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	req := st.req
 	if len(lookup) > 0 && tags.FilterActive(req.Tags, req.TagsMatch, req.TagGroups) {
 		visible, err := s.visibleDocuments(ctx, req, ids, lookup)
 		if err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 		for id, row := range lookup {
 			if row.DocumentID == nil || !visible[*row.DocumentID] {
@@ -134,9 +138,9 @@ func (s *Service) chunks(ctx context.Context, st settings, top []*recall.ScoredR
 	for id, row := range lookup {
 		rows[id] = row.ChunkRow
 	}
-	out, _ := budget.SelectChunksWithinBudget(ids, rows, req.MaxChunkTokens, s.d.Encoding.Count,
+	out, tokens := budget.SelectChunksWithinBudget(ids, rows, req.MaxChunkTokens, s.d.Encoding.Count,
 		func(text string, n int) string { return s.d.Encoding.Truncate(text, n).Text })
-	return out, nil
+	return out, tokens, nil
 }
 
 type taggedID struct {

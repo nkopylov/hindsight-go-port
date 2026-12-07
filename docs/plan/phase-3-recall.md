@@ -620,6 +620,10 @@ P3.21 ← P3.24 (и всё, кроме P3.8); P3.22 ← {P3.8, P3.21}.
 - Выход: `internal/recall/trace/*.go`.
 - Проверка: `recall-compare --profile recall-E1 --filter trace=true` → 0 расхождений с учётом
   `volatile.yaml` (только длительности; каждое добавление — с причиной и строкой P3-D10).
+- Поправка (2026-12-07, ответ пользователя на Q4): payload перенесён в фазу 5 (P3-D15, §«Из фазы 3» плана фазы 5).
+  В фазе 3 задача — трейсер фаз для каждого recall и строки лога (`Query`, `[phases]`, `[phases:subsets]`,
+  `Complete`); `trace=true` отвечает `trace: null`. Ключ `trace` (P3-D15) в `volatile.yaml` — единственное
+  исключение из «только длительности»; снимается вместе с P3-D15 в фазе 5.
 
 ### P3.23 Обёртка `CrossEncoderReranker._rerank` для E4 — CLOUD-OK, 1 агент-день
 - Что: порт `search/reranking.py:323-599` без веток decision-model (prune/dedup отключаются так же, как в

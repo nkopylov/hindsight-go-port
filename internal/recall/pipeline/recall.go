@@ -20,6 +20,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
@@ -288,6 +289,8 @@ type settings struct {
 	enableTemporal        bool
 	enableGraph           bool
 	reranking             string
+	recallID              string
+	semaphoreWait         time.Duration
 	tracer                *trace.Tracer
 }
 
@@ -332,21 +335,22 @@ func (s *Service) Recall(ctx context.Context, req Request) (*Result, error) {
 		enableTemporal:        configBool(cfg, "enable_temporal_retrieval", true),
 		enableGraph:           configBool(cfg, "enable_graph_retrieval", true),
 		reranking:             ResolveReranking(cfg, req.Reranking),
-		tracer:                trace.New(req.Trace),
 	}
 	if req.PreferObservations == nil {
 		v := configBool(cfg, "recall_prefer_observations", false)
 		st.req.PreferObservations = &v
 	}
 	ctx = llm.OperationRun(ctx, &req.BankID, "recall")
+	st.recallID = trace.RecallID(req.BankID, s.d.Clock.Now(), ids.NewHex())
 
+	semStart := clock.MonoNow()
 	select {
 	case s.sem <- struct{}{}:
 	case <-ctx.Done():
 		return nil, ctx.Err()
 	}
 	defer func() { <-s.sem }()
-	started := clock.MonoNow()
+	st.semaphoreWait = clock.Since(semStart)
 	var res *Result
 	for attempt := 0; ; attempt++ {
 		if attempt > maxSearchRetries {
@@ -369,9 +373,6 @@ func (s *Service) Recall(ctx context.Context, req Request) (*Result, error) {
 			return nil, gone
 		}
 		return nil, err
-	}
-	if lines := st.tracer.LogLines(clock.Since(started)); len(lines) > 0 {
-		slog.InfoContext(ctx, "\n"+strings.Join(lines, "\n"))
 	}
 	if len(res.Facts) == 0 {
 		if gone := s.d.Banks.RaiseIfBankDeleted(ctx, req.BankID); gone != nil {
@@ -422,6 +423,7 @@ func strategyBoosts(raw config.JSON) fusion.Boosts {
 }
 
 func (s *Service) search(ctx context.Context, st settings) (*Result, error) {
+	st.tracer = trace.New(st.req.Trace)
 	res, err := s.searchStages(ctx, st)
 	if err != nil && ctx.Err() == nil {
 		return nil, &SearchError{Class: pyClass(err), Err: err}
@@ -432,7 +434,9 @@ func (s *Service) search(ctx context.Context, st settings) (*Result, error) {
 func (s *Service) searchStages(ctx context.Context, st settings) (*Result, error) {
 	req, cfg, tr := st.req, s.d.Static, st.tracer
 	now := scoring.ScoringNow(req.QuestionDate, s.d.Clock)
-	mark := clock.MonoNow()
+	tr.AddPhase("backend_acquisition", 0, nil)
+	started := clock.MonoNow()
+	mark := started
 	phase := func(name string, details map[string]any) {
 		tr.AddPhase(name, clock.Since(mark), details)
 		mark = clock.MonoNow()
@@ -459,6 +463,7 @@ func (s *Service) searchStages(ctx context.Context, st settings) (*Result, error
 	}
 	phase("generate_query_embedding", nil)
 
+	extractStart := clock.MonoNow()
 	q := recall.UnifiedQuery{
 		BankID: req.BankID, FactTypes: st.factTypes, QueryEmbedding: pyfmt.ReprFloatList(embedding),
 		QueryText: req.Query, Limit: st.thinkingBudget, TemporalWindow: window,
@@ -472,11 +477,13 @@ func (s *Service) searchStages(ctx context.Context, st settings) (*Result, error
 	if st.enableGraph {
 		graph = s.d.Graph
 	}
+	extraction := clock.Since(extractStart)
+	storeStart := clock.MonoNow()
 	arms, err := recall.RetrieveAll(ctx, s.d.Memories, s.d.Pool, recall.ConnectionBudget(req.ConnectionBudget, cfg.RecallConnectionBudget), cfg, q, graph)
 	if err != nil {
 		return nil, err
 	}
-	phase("parallel_retrieval", nil)
+	storeRecall := clock.Since(storeStart)
 	if c := cfg.RecallMaxCandidatesPerSource; c > 0 {
 		arms.Semantic = fusion.CapPerSource(arms.Semantic, c)
 		arms.BM25 = fusion.CapPerSource(arms.BM25, c)
@@ -484,6 +491,17 @@ func (s *Service) searchStages(ctx context.Context, st settings) (*Result, error
 		if len(arms.Temporal) > 0 {
 			arms.Temporal = fusion.CapPerSource(arms.Temporal, c)
 		}
+	}
+	if storeRecall > 0 {
+		tr.AddPhase("store_recall", storeRecall, map[string]any{"diagnostic": true, "note": "subset of parallel_retrieval"})
+	}
+	phase("parallel_retrieval", map[string]any{"semantic_count": len(arms.Semantic), "bm25_count": len(arms.BM25),
+		"graph_count": len(arms.Graph), "temporal_count": len(arms.Temporal)})
+	if extraction > 0 {
+		tr.AddPhase("retrieval_temporal_extraction", extraction, map[string]any{"diagnostic": true})
+	}
+	if storeRecall > 0 {
+		tr.AddPhase("retrieval_store_recall", storeRecall, map[string]any{"diagnostic": true})
 	}
 	lists := [][]*recall.RetrievalResult{arms.Semantic, arms.BM25, arms.Graph}
 	if len(arms.Temporal) > 0 {
@@ -497,7 +515,13 @@ func (s *Service) searchStages(ctx context.Context, st settings) (*Result, error
 	}
 	boosts := strategyBoosts(cfg.RecallStrategyBoosts)
 	phase("rrf_merge", map[string]any{"candidates_merged": len(merged)})
-	merged = fusion.TrimMergedCandidates(merged, st.rerankerMaxCandidates, boosts).Kept
+	trimmed := fusion.TrimMergedCandidates(merged, st.rerankerMaxCandidates, boosts)
+	merged = trimmed.Kept
+	if trimmed.Dropped > 0 {
+		tr.AddPhase("rerank_prefilter", 0, map[string]any{"kept": len(merged), "dropped": trimmed.Dropped,
+			"max_candidates": st.rerankerMaxCandidates})
+	}
+	tr.AddPhase("hydrate_results", 0, map[string]any{"candidates": len(merged)})
 
 	var scored []*recall.ScoredResult
 	served := ""
@@ -524,7 +548,11 @@ func (s *Service) searchStages(ctx context.Context, st settings) (*Result, error
 		}
 	}
 
-	phase("reranking", nil)
+	rerankKind := "cross-encoder"
+	if st.reranking != CrossEncoder {
+		rerankKind = st.reranking + "-passthrough"
+	}
+	phase("reranking", map[string]any{"reranker_type": rerankKind, "candidates_reranked": len(scored)})
 	switch {
 	case len(scored) == 0:
 	case st.reranking == Interleave:
@@ -544,7 +572,7 @@ func (s *Service) searchStages(ctx context.Context, st settings) (*Result, error
 		scored, _ = scoring.FilterMinScores(scored, req.MinScores.Reranker, req.MinScores.Final, served)
 	}
 
-	phase("combined_scoring", nil)
+	phase("combined_scoring", map[string]any{"candidates_scored": len(scored)})
 	if *req.PreferObservations && slices.Contains(st.factTypes, "observation") &&
 		(slices.Contains(st.factTypes, "world") || slices.Contains(st.factTypes, "experience")) {
 		if scored, err = s.preferObservations(ctx, st, scored); err != nil {
@@ -554,11 +582,17 @@ func (s *Service) searchStages(ctx context.Context, st settings) (*Result, error
 
 	top := scored[:min(len(scored), st.thinkingBudget*2)]
 	out := &Result{}
+	chunkTokens := 0
+	chunkStart := clock.MonoNow()
 	if req.IncludeChunks && len(top) > 0 {
-		if out.Chunks, err = s.chunks(ctx, st, top); err != nil {
+		if out.Chunks, chunkTokens, err = s.chunks(ctx, st, top); err != nil {
 			return nil, err
 		}
 	}
+	if req.IncludeChunks {
+		tr.AddPhase("chunk_fetch", clock.Since(chunkStart), map[string]any{"chunks_returned": len(out.Chunks), "chunk_tokens": chunkTokens})
+	}
+	mark = clock.MonoNow()
 	ids := make([]string, len(top))
 	textByID := make(map[string]string, len(top))
 	for i, sr := range top {
@@ -576,12 +610,24 @@ func (s *Service) searchStages(ctx context.Context, st settings) (*Result, error
 			kept = append(kept, sr)
 		}
 	}
-	phase("token_filtering", nil)
+	phase("token_filtering", map[string]any{"results_selected": len(kept), "tokens_used": sel.TotalTokens,
+		"max_tokens": req.MaxTokens, "truncated": sel.Truncated})
+	factTypes := make([]string, len(kept))
+	for i, sr := range kept {
+		factTypes[i] = sr.Retrieval().FactType
+	}
+	serialized := 0
+	if tr.Enabled() {
+		serialized = len(kept)
+	}
+	phase("result_serialization", map[string]any{"results_serialized": serialized})
 	if req.IncludeSourceFacts {
 		if err := s.sourceFacts(ctx, st, kept, out); err != nil {
 			return nil, err
 		}
+		phase("source_fact_fetch", map[string]any{"source_facts_returned": len(out.SourceFacts)})
 	}
+	mark = clock.MonoNow()
 	var entityMap map[string][]pg.RecallEntity
 	if req.IncludeEntities && len(kept) > 0 {
 		if entityMap, err = s.entities(ctx, kept, out); err != nil {
@@ -606,6 +652,19 @@ func (s *Service) searchStages(ctx context.Context, st settings) (*Result, error
 			f.SourceFactIDs = out.SourceFactIDs[sr.ID()]
 		}
 		out.Facts = append(out.Facts, f)
+	}
+	phase("entity_build", map[string]any{"entities_returned": len(out.Entities)})
+	if st.semaphoreWait > 0 {
+		tr.AddPhase("semaphore_wait", st.semaphoreWait, map[string]any{"diagnostic": true})
+	}
+	if !req.Quiet {
+		total := clock.Since(started)
+		lines := []string{trace.QueryLine(st.recallID, req.Query, st.thinkingBudget, req.MaxTokens, req.Tags, string(req.TagsMatch))}
+		lines = append(lines, tr.LogLines(total)...)
+		lines = append(lines, trace.CompleteLine(st.recallID, trace.Summary{Facts: len(kept), FactTokens: sel.TotalTokens,
+			Chunks: len(out.Chunks), ChunkTokens: chunkTokens, Entities: len(out.Entities), FactTypes: factTypes,
+			Total: total, SemaphoreWait: st.semaphoreWait}))
+		slog.InfoContext(ctx, "\n"+strings.Join(lines, "\n"))
 	}
 	return out, nil
 }
