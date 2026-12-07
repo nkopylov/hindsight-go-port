@@ -1,0 +1,22 @@
+# Response keys hsrun recall-compare leaves out of the JSON comparison (plan phase 3 P3.9, G3-D).
+# Path segments are object keys, "[]" for any array element, "*" for any key. Every key needs a
+# reason and the docs/deviations.md row that accepts it (G3-J: TestAcceptedHaveDeviation).
+keys:
+  - path: trace.summary.total_duration_seconds
+    reason: wall-clock duration of the whole search (time.perf_counter), different in every run
+    deviation: P3-D10
+  - path: trace.summary.phase_metrics[].duration_seconds
+    reason: wall-clock duration of each search phase
+    deviation: P3-D10
+  - path: trace.retrieval_results[].duration_seconds
+    reason: wall-clock duration of each retrieval arm
+    deviation: P3-D10
+# Array elements whose presence is volatile: dropped on both sides before the array is compared.
+drop_elements:
+  - path: trace.summary.phase_metrics
+    key: phase_name
+    pattern: ^retrieval_
+    reason: the per-arm diagnostic phases (retrieval_semantic, retrieval_temporal_extraction, ...) are added
+      only when the arm's measured duration is > 0, so whether one is there depends on wall time
+      (seen in --self E1, tp-0128.v0611 and en-0055.v0807)
+    deviation: P3-D10
