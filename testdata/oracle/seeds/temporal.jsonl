@@ -1,0 +1,10 @@
+{"fn": "temporal.analyze_staged", "args": {"query": "what happened last week", "ref": "2026-08-12T14:30:45.123456"}, "expect": "ok"}
+{"fn": "temporal.analyze_staged", "args": {"query": "\u0432\u0441\u0442\u0440\u0435\u0447\u0430 3 \u043c\u0430\u0440\u0442\u0430 2025", "ref": "2026-08-12T14:30:45.123456"}, "expect": "ok"}
+{"fn": "temporal.analyze_staged", "args": {"query": "Besprechung am 3. M\u00e4rz 2025", "ref": "2026-08-12T14:30:45+01:00"}, "expect": "ok"}
+{"fn": "temporal.analyze_staged", "args": {"query": "what did I do on 2026-06-10", "ref": "2026-08-12T14:30:45.123456", "languages": null}, "expect": "ok"}
+{"fn": "temporal.analyze_staged", "args": {"query": "hello world", "ref": "2026-08-12T14:30:45.123456"}, "expect": "ok"}
+{"fn": "temporal.analyze_staged", "args": {"query": "june 0000", "ref": "2026-08-12T14:30:45.123456"}, "expect": "ok"}
+{"fn": "temporal.analyze_staged", "args": {"query": "\u4e0a\u6d77\u7684\u5929\u6c14", "ref": "2026-08-12T14:30:45.123456"}, "expect": "ok"}
+{"fn": "temporal.analyze_staged", "args": {"query": "x", "ref": "not a date"}, "expect": "OracleArgError"}
+{"fn": "temporal.analyze_staged", "args": {"query": "x", "ref": "2026-08-12T14:30:45.123456", "languages": []}, "expect": "OracleArgError"}
+{"fn": "temporal.analyze_staged", "args": {"query": "x", "ref": "2026-08-12T14:30:45.123456", "languages": ["xx"]}, "expect": "ValueError"}
