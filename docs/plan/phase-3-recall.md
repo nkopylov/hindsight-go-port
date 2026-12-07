@@ -564,8 +564,10 @@ P3.21 ← P3.24 (и всё, кроме P3.8); P3.22 ← {P3.8, P3.21}.
   `test_recall_pipeline_toggles.py`, `test_recall_invalid_fact_types.py`, `test_recall_query_token_cap.py`,
   `test_recall_error_propagation.py`, `test_recall_config.py`); `go run ./cmd/hsrun recall-compare --profile
   recall-E1 --snapshot public-noindex --queries testdata/recall/queries/public.jsonl --filter profile=hermes
-  --exclude analyzer_path=dateparser --out out/p3/E1-hermes` → все счётчики расхождений 0 (`deviated_requests`
-  = 0: строки пути dateparser исключены).
+  --exclude analyzer_path=dateparser --out out/p3/E1-hermes` → все счётчики расхождений 0, кроме
+  `deviated_requests`: в нём допускаются только CJK-запросы P3-D2 (как в G3-D), `deviated_mismatch = 0`
+  (поправка 2026-12-07: проверка требовала `deviated_requests = 0`, хотя P3-D2 делает такие запросы
+  `deviated` и без пути dateparser).
 
 ### P3.18 Обогащение и внутренние опции — CLOUD-OK, 1.5 агент-дня
 - Что: `prefer_observations` (только `scored[:2·budget]`, перечитывание `source_memory_ids`, удаление из всего

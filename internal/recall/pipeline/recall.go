@@ -201,7 +201,7 @@ func ResolveReranking(cfg *pyjson.OrderedMap, reranking string) string {
 	return reranking
 }
 
-// SearchError is the 500 of a failed search: the failure's Python class and text.
+// SearchError is the 500 of a failed search: the failure class name and its text.
 type SearchError struct {
 	Class string
 	Err   error
