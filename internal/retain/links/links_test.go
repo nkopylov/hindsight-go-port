@@ -50,7 +50,7 @@ func TestMicrosToSecondsRoundsOnce(t *testing.T) {
 }
 
 func TestCausalLinksIndexError(t *testing.T) {
-	_, err := CausalLinks([]string{"u0"}, [][]CausalRelation{nil, {{CausedBy, 0}}}, CanonicalCausalTypes)
+	_, err := CausalLinks([]string{"u0"}, [][]CausalRelation{nil, {{RelationType: CausedBy, TargetFactIndex: 0}}}, CanonicalCausalTypes)
 	var ie *IndexError
 	if !errors.As(err, &ie) {
 		t.Fatalf("err = %v", err)

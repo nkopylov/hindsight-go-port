@@ -9,6 +9,8 @@ import (
 	"slices"
 	"sort"
 	"time"
+
+	"github.com/nkopylov/hindsight-go-port/internal/retain/extract"
 )
 
 const (
@@ -41,11 +43,7 @@ type Unit struct {
 	FactType  string
 }
 
-// CausalRelation points from a fact to another fact of the same batch by index.
-type CausalRelation struct {
-	RelationType    string
-	TargetFactIndex int
-}
+type CausalRelation = extract.CausalRelation
 
 // pyStop resolves the stop bound of a Python slice [start:stop] over n items.
 func pyStop(stop, n int) int {

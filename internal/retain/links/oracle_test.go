@@ -431,7 +431,7 @@ func TestOracleCausalLinks(t *testing.T) {
 // ---- semantic (P2-DV-9) ------------------------------------------------------------------------
 
 // dv9Tol is the P2-DV-9 weight tolerance: float32 BLAS accumulation over 1536 dimensions is off
-// by up to about 3e-6 from the float64 value.
+// by up to about 2e-6 from the float64 value.
 const dv9Tol = 1e-5
 
 var (
@@ -523,8 +523,8 @@ func genSemantic(r *rand.Rand) ocase {
 	}}
 }
 
-// compareDV9 compares link sets per source unit: weights within 1e-6; a pair on one side only is
-// accepted when its weight is within 1e-6 of the threshold, or of the lowest kept weight of a side
+// compareDV9 compares link sets per source unit: weights within dv9Tol; a pair on one side only is
+// accepted when its weight is within dv9Tol of the threshold, or of the lowest kept weight of a side
 // that hit top_k.
 func compareDV9(want, got []Link, topK int, threshold float64) string {
 	type side map[string]map[string]float64
