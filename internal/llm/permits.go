@@ -1,0 +1,116 @@
+package llm
+
+import (
+	"context"
+	"fmt"
+	"strings"
+
+	"github.com/nkopylov/hindsight-go-port/internal/config"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/semaphore"
+)
+
+var mentalModelRefreshScopes = []string{"refresh_mental_model", "dry_run_refresh_mental_model", "mental_model_delta_ops"}
+
+func hasAnyPrefix(s string, prefixes []string) bool {
+	for _, p := range prefixes {
+		if strings.HasPrefix(s, p) {
+			return true
+		}
+	}
+	return false
+}
+
+// ScopeOperation is the per-operation concurrency bucket of a call scope, "" for none. A call
+// running under a mental-model refresh operation belongs to the refresh bucket whatever its scope.
+func ScopeOperation(scope, operation string) string {
+	if operation != "" && hasAnyPrefix(operation, mentalModelRefreshScopes) {
+		return "mental_model_refresh"
+	}
+	switch {
+	case hasAnyPrefix(scope, mentalModelRefreshScopes):
+		return "mental_model_refresh"
+	case strings.HasPrefix(scope, "retain"):
+		return "retain"
+	case strings.HasPrefix(scope, "reflect"):
+		return "reflect"
+	case strings.HasPrefix(scope, "consolidation"):
+		return "consolidation"
+	}
+	return ""
+}
+
+// CallSite is where a call comes from: the semaphore lane it queues in and the operation it runs
+// under.
+type CallSite struct {
+	Lane      semaphore.Lane
+	Operation string
+}
+
+type callSiteKey struct{}
+
+func WithCallSite(ctx context.Context, cs CallSite) context.Context {
+	return context.WithValue(ctx, callSiteKey{}, cs)
+}
+
+func CallSiteFrom(ctx context.Context) CallSite {
+	cs, _ := ctx.Value(callSiteKey{}).(CallSite)
+	return cs
+}
+
+// Permits is the global LLM cap plus the optional per-operation caps composed with it.
+type Permits struct {
+	global *semaphore.Semaphore
+	perOp  map[string]*semaphore.Semaphore
+}
+
+// NewPermits builds the caps from the static config; a per-operation cap must be positive.
+func NewPermits(c *config.StaticConfig) (*Permits, error) {
+	p := &Permits{global: semaphore.New(c.LLMMaxConcurrent), perOp: map[string]*semaphore.Semaphore{}}
+	for _, op := range []struct {
+		name, env string
+		value     *int
+	}{
+		{"retain", "HINDSIGHT_API_RETAIN_LLM_MAX_CONCURRENT", c.RetainLLMMaxConcurrent},
+		{"reflect", "HINDSIGHT_API_REFLECT_LLM_MAX_CONCURRENT", c.ReflectLLMMaxConcurrent},
+		{"consolidation", "HINDSIGHT_API_CONSOLIDATION_LLM_MAX_CONCURRENT", c.ConsolidationLLMMaxConcurrent},
+		{"mental_model_refresh", "HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_MAX_CONCURRENT", c.MentalModelRefreshLLMMaxConcurrent},
+	} {
+		if op.value == nil {
+			continue
+		}
+		if *op.value <= 0 {
+			return nil, fmt.Errorf("%s must be a positive integer, got %d", op.env, *op.value)
+		}
+		p.perOp[op.name] = semaphore.New(*op.value)
+	}
+	return p, nil
+}
+
+// For is the semaphores a call takes, per-operation first.
+func (p *Permits) For(scope, operation string) []*semaphore.Semaphore {
+	if s, ok := p.perOp[ScopeOperation(scope, operation)]; ok {
+		return []*semaphore.Semaphore{s, p.global}
+	}
+	return []*semaphore.Semaphore{p.global}
+}
+
+// Acquire takes the scope's permits in order for the call site in ctx; release returns them in
+// reverse order.
+func (p *Permits) Acquire(ctx context.Context, scope string) (release func(), err error) {
+	cs := CallSiteFrom(ctx)
+	sems := p.For(scope, cs.Operation)
+	held := make([]*semaphore.Semaphore, 0, len(sems))
+	release = func() {
+		for i := len(held) - 1; i >= 0; i-- {
+			held[i].Release()
+		}
+	}
+	for _, s := range sems {
+		if err := s.Acquire(ctx, cs.Lane); err != nil {
+			release()
+			return nil, err
+		}
+		held = append(held, s)
+	}
+	return release, nil
+}

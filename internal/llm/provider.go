@@ -1,0 +1,91 @@
+package llm
+
+import (
+	"context"
+
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
+)
+
+// Provider wraps one implementation with the operation's retry defaults, the server-level
+// strict-schema flag, the shared concurrency permits, failure tracing and output sanitizing.
+type Provider struct {
+	Name     string
+	Model    string
+	Impl     Interface
+	Defaults CallDefaults
+	// StrictSchema is HINDSIGHT_API_LLM_STRICT_SCHEMA, used when a request leaves it unset.
+	StrictSchema bool
+	Permits      *Permits
+	Recorder     Recorder
+}
+
+// Params resolves a request: per-call values win, then the provider defaults, then 10 retries,
+// 1 s initial and 60 s maximum backoff.
+func (p *Provider) Params(r Request) CallParams {
+	strict := p.StrictSchema
+	if r.StrictSchema != nil {
+		strict = *r.StrictSchema
+	}
+	return CallParams{
+		Messages:            r.Messages,
+		ResponseFormat:      r.ResponseFormat,
+		MaxCompletionTokens: r.MaxCompletionTokens,
+		Temperature:         r.Temperature,
+		Scope:               r.Scope,
+		MaxRetries:          resolve(r.MaxRetries, p.Defaults.MaxRetries, DefaultMaxRetries),
+		InitialBackoff:      resolve(r.InitialBackoff, p.Defaults.InitialBackoff, DefaultInitialBackoff),
+		MaxBackoff:          resolve(r.MaxBackoff, p.Defaults.MaxBackoff, DefaultMaxBackoff),
+		SkipValidation:      r.SkipValidation,
+		StrictSchema:        strict,
+	}
+}
+
+// Call runs one request. Providers with attempt-scoped concurrency take the permits per upstream
+// attempt; for the others the permits cover the whole call. A failed call is traced here with
+// the usage the provider reported before failing (a provider traces its own successes); the
+// result is sanitized.
+func (p *Provider) Call(ctx context.Context, r Request) (Result, error) {
+	if r.Scope == "" {
+		r.Scope = "memory"
+	}
+	start := clock.MonoNow()
+	sink := &usageSink{}
+	ctx = context.WithValue(ctx, usageKey{}, sink)
+	ctx = context.WithValue(ctx, requestParamsKey{}, RequestParams(r))
+	res, err := p.call(ctx, r)
+	if err != nil {
+		if p.Recorder != nil {
+			p.Recorder.RecordLLMCall(ctx, CallRecord{
+				Provider: p.Name, Model: p.Model, Scope: r.Scope, Messages: r.Messages,
+				Usage: sink.get(), Duration: clock.Since(start), Err: err,
+			})
+		}
+		return Result{}, err
+	}
+	res.Content = SanitizeValue(res.Content)
+	return res, nil
+}
+
+func (p *Provider) call(ctx context.Context, r Request) (Result, error) {
+	params := p.Params(r)
+	if p.Impl.SupportsAttemptScopedConcurrency() {
+		params.AttemptPermits = func(ctx context.Context) (func(), error) { return p.acquire(ctx, r.Scope) }
+	} else {
+		release, err := p.acquire(ctx, r.Scope)
+		if err != nil {
+			return Result{}, err
+		}
+		defer release()
+	}
+	return p.Impl.Call(ctx, params)
+}
+
+func (p *Provider) acquire(ctx context.Context, scope string) (func(), error) {
+	if p.Permits == nil {
+		return func() {}, nil
+	}
+	return p.Permits.Acquire(ctx, scope)
+}
+
+// VerifyConnection runs the implementation's startup probe.
+func (p *Provider) VerifyConnection(ctx context.Context) error { return p.Impl.VerifyConnection(ctx) }
