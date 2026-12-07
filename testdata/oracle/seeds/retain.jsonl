@@ -152,6 +152,11 @@
 {"fn": "retain.merge_json_array_parts", "args": {"texts": ["[1]", "[2]"]}, "expect": "ok"}
 {"fn": "retain.join_document_parts", "args": {"texts": ["[{\"a\": 1}]", "[]"]}, "expect": "ok"}
 {"fn": "retain.merge_json_array_parts", "args": {"texts": ["[{\"a\": 1}]", "[]"]}, "expect": "ok"}
+{"fn": "retain.same_fields_but_content", "args": {"contents": [{"content": "a", "tags": ["x"]}, {"content": "b", "tags": ["x"], "attachment_filenames": {"k": "f"}}]}, "expect": "ok"}
+{"fn": "retain.same_fields_but_content", "args": {"contents": [{"content": "a", "metadata": {"n": 1}}, {"content": "b", "metadata": {"n": 1.0}}]}, "expect": "ok"}
+{"fn": "retain.same_fields_but_content", "args": {"contents": [{"content": "a", "event_date": "2024-01-01"}, {"content": "b"}]}, "expect": "ok"}
+{"fn": "retain.is_strict_append_of_stored_document", "args": {"stored_original_text": "abc", "full_document_body": "abc\u0001d"}, "expect": "ok"}
+{"fn": "retain.is_strict_append_of_stored_document", "args": {"stored_original_text": "abc", "full_document_body": "abc"}, "expect": "ok"}
 {"fn": "retain.assert_append_extends_stored_body", "args": {"stored_original_text": "abc", "new_body": "abc\ndef"}, "expect": "ok"}
 {"fn": "retain.assert_append_extends_stored_body", "args": {"stored_original_text": null, "new_body": "x"}, "expect": "ok"}
 {"fn": "retain.assert_append_extends_stored_body", "args": {"stored_original_text": "[{\"a\": 1}]", "new_body": "[{\"a\": 1}, {\"b\": 2}]"}, "expect": "ok"}

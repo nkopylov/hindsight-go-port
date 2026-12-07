@@ -616,6 +616,18 @@ def _merge_json_parts(a):
     return _orc().merge_json_array_parts(_arg(a, "texts", list))
 
 
+@fn("retain.same_fields_but_content")
+def _same_fields_but_content(a):
+    return _orc()._same_fields_but_content(_items_with_dates(_arg(a, "contents", list)))
+
+
+@fn("retain.is_strict_append_of_stored_document")
+def _is_strict_append(a):
+    return _orc()._is_strict_append_of_stored_document(
+        _arg(a, "stored_original_text", str, None), _arg(a, "full_document_body", str, None)
+    )
+
+
 @fn("retain.assert_append_extends_stored_body")
 def _assert_append(a):
     _orc().assert_append_extends_stored_body(
@@ -1070,6 +1082,11 @@ def seeds():
     for texts in ([], ["a"], ["a", "b"], ['[{"r": "u"}]', '[{"r": "a", "c": "ü"}]'], ['[{"r": "u"}]', "tail"], ["[1]", "[2]"], ['[{"a": 1}]', "[]"]):
         add("retain.join_document_parts", {"texts": texts})
         add("retain.merge_json_array_parts", {"texts": texts})
+    add("retain.same_fields_but_content", {"contents": [{"content": "a", "tags": ["x"]}, {"content": "b", "tags": ["x"], "attachment_filenames": {"k": "f"}}]})
+    add("retain.same_fields_but_content", {"contents": [{"content": "a", "metadata": {"n": 1}}, {"content": "b", "metadata": {"n": 1.0}}]})
+    add("retain.same_fields_but_content", {"contents": [{"content": "a", "event_date": "2024-01-01"}, {"content": "b"}]})
+    add("retain.is_strict_append_of_stored_document", {"stored_original_text": "abc", "full_document_body": "abc\x01d"})
+    add("retain.is_strict_append_of_stored_document", {"stored_original_text": "abc", "full_document_body": "abc"})
     add("retain.assert_append_extends_stored_body", {"stored_original_text": "abc", "new_body": "abc\ndef"})
     add("retain.assert_append_extends_stored_body", {"stored_original_text": None, "new_body": "x"})
     add("retain.assert_append_extends_stored_body", {"stored_original_text": '[{"a": 1}]', "new_body": '[{"a": 1}, {"b": 2}]'})
