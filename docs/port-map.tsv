@@ -725,3 +725,7 @@ internal/recall/fusion.TrimMergedCandidates	engine/search/recall_boost.py:195	P3
 internal/recall/fusion.StrategyNames	config.py:1604	P3.1
 internal/recall/fusion.BoostLevelNames	config.py:1608	P3.1
 internal/recall/fusion.ParseStrategyBoosts	config.py:1660	P3.1
+internal/tags.FilterByTags	engine/search/tags.py:242	P3.3
+internal/tags.MatchGroup	engine/search/tags.py:503	P3.3
+internal/tags.FilterByGroups	engine/search/tags.py:547	P3.3
+internal/tags.SatisfyGroups	engine/search/tags.py:570	P3.3

@@ -87,3 +87,46 @@
 {"fn": "tags.needs_resolution", "args": {"groups": [{"not": {"tags": ["a"], "resolve": "fuzzy"}}]}, "expect": "ok"}
 {"fn": "tags.resolve_groups", "args": {"groups": [{"tags": ["typescropt", "mongp"], "match": "any", "resolve": "fuzzy"}, {"tags": ["typescropt", "mongp"], "match": "all", "resolve": "fuzzy"}, {"tags": ["typescropt", "mongp"], "match": "all_strict", "resolve": "fuzzy"}, {"tags": ["typescropt", "mongp"], "match": "exact", "resolve": "fuzzy"}], "vocabulary": ["typescript", "TypeScript", "mongo", "mongoose", "user:alice", "user:alicia", "name:ts", "\u00df"]}, "expect": "ok"}
 {"fn": "tags.resolve_groups", "args": {"groups": [{"tags": ["typescript", "typescriptx"], "match": "exact", "resolve": "fuzzy"}], "vocabulary": ["typescript0", "typescript1", "typescript2", "typescript3", "typescript4", "typescript5"]}, "expect": "TagResolutionError"}
+{"fn": "tags.filter_results_by_tags", "args": {"results": [["a"], ["a", "b"], ["b", "a", "a"], ["c"], [], null], "tags": null, "match": "any"}, "expect": "ok"}
+{"fn": "tags.filter_results_by_tags", "args": {"results": [["a"], ["a", "b"], ["b", "a", "a"], ["c"], [], null], "tags": [], "match": "any"}, "expect": "ok"}
+{"fn": "tags.filter_results_by_tags", "args": {"results": [["a"], ["a", "b"], ["b", "a", "a"], ["c"], [], null], "tags": ["a", "b"], "match": "any"}, "expect": "ok"}
+{"fn": "tags.filter_results_by_tags", "args": {"results": [["a"], ["a", "b"], ["b", "a", "a"], ["c"], [], null], "tags": null, "match": "all"}, "expect": "ok"}
+{"fn": "tags.filter_results_by_tags", "args": {"results": [["a"], ["a", "b"], ["b", "a", "a"], ["c"], [], null], "tags": [], "match": "all"}, "expect": "ok"}
+{"fn": "tags.filter_results_by_tags", "args": {"results": [["a"], ["a", "b"], ["b", "a", "a"], ["c"], [], null], "tags": ["a", "b"], "match": "all"}, "expect": "ok"}
+{"fn": "tags.filter_results_by_tags", "args": {"results": [["a"], ["a", "b"], ["b", "a", "a"], ["c"], [], null], "tags": null, "match": "any_strict"}, "expect": "ok"}
+{"fn": "tags.filter_results_by_tags", "args": {"results": [["a"], ["a", "b"], ["b", "a", "a"], ["c"], [], null], "tags": [], "match": "any_strict"}, "expect": "ok"}
+{"fn": "tags.filter_results_by_tags", "args": {"results": [["a"], ["a", "b"], ["b", "a", "a"], ["c"], [], null], "tags": ["a", "b"], "match": "any_strict"}, "expect": "ok"}
+{"fn": "tags.filter_results_by_tags", "args": {"results": [["a"], ["a", "b"], ["b", "a", "a"], ["c"], [], null], "tags": null, "match": "all_strict"}, "expect": "ok"}
+{"fn": "tags.filter_results_by_tags", "args": {"results": [["a"], ["a", "b"], ["b", "a", "a"], ["c"], [], null], "tags": [], "match": "all_strict"}, "expect": "ok"}
+{"fn": "tags.filter_results_by_tags", "args": {"results": [["a"], ["a", "b"], ["b", "a", "a"], ["c"], [], null], "tags": ["a", "b"], "match": "all_strict"}, "expect": "ok"}
+{"fn": "tags.filter_results_by_tags", "args": {"results": [["a"], ["a", "b"], ["b", "a", "a"], ["c"], [], null], "tags": null, "match": "exact"}, "expect": "ok"}
+{"fn": "tags.filter_results_by_tags", "args": {"results": [["a"], ["a", "b"], ["b", "a", "a"], ["c"], [], null], "tags": [], "match": "exact"}, "expect": "ok"}
+{"fn": "tags.filter_results_by_tags", "args": {"results": [["a"], ["a", "b"], ["b", "a", "a"], ["c"], [], null], "tags": ["a", "b"], "match": "exact"}, "expect": "ok"}
+{"fn": "tags.filter_results_by_tags", "args": {"results": [["a"], ["a", "b"], ["b", "a", "a"], ["c"], [], null], "tags": ["a"], "match": "bogus"}, "expect": "ValueError"}
+{"fn": "tags.filter_results_by_tags", "args": {"results": [], "tags": ["a"], "match": "bogus"}, "expect": "ValueError"}
+{"fn": "tags.filter_results_by_tags", "args": {"results": [["a"], ["a", "b"], ["b", "a", "a"], ["c"], [], null], "tags": [], "match": "bogus"}, "expect": "ok"}
+{"fn": "tags.filter_results_by_tags", "args": {"results": [1], "tags": ["a"]}, "expect": "OracleArgError"}
+{"fn": "tags.filter_results_by_tag_groups", "args": {"results": [["a"], ["a", "b"], ["b", "a", "a"], ["c"], [], null], "groups": [{"tags": ["x"]}, {"and": [{"tags": ["a", "b"], "match": "all"}, {"not": {"tags": [], "match": "exact"}}]}, {"or": [{"tags": ["c"], "match": "any"}, {"filter": {"tags": ["d"], "match": "exact"}}]}]}, "expect": "ok"}
+{"fn": "tags.filter_results_by_tag_groups", "args": {"results": [["a"], ["a", "b"], ["b", "a", "a"], ["c"], [], null], "groups": null}, "expect": "ok"}
+{"fn": "tags.filter_results_by_tag_groups", "args": {"results": [["a"], ["a", "b"], ["b", "a", "a"], ["c"], [], null], "groups": [{"and": []}, {"not": {"or": []}}]}, "expect": "ok"}
+{"fn": "tags.match_group", "args": {"tags": null, "group": {"tags": ["x"]}}, "expect": "ok"}
+{"fn": "tags.match_group", "args": {"tags": [], "group": {"tags": ["x"]}}, "expect": "ok"}
+{"fn": "tags.match_group", "args": {"tags": ["a", "b"], "group": {"tags": ["x"]}}, "expect": "ok"}
+{"fn": "tags.match_group", "args": {"tags": ["d"], "group": {"tags": ["x"]}}, "expect": "ok"}
+{"fn": "tags.match_group", "args": {"tags": null, "group": {"and": [{"tags": ["a", "b"], "match": "all"}, {"not": {"tags": [], "match": "exact"}}]}}, "expect": "ok"}
+{"fn": "tags.match_group", "args": {"tags": [], "group": {"and": [{"tags": ["a", "b"], "match": "all"}, {"not": {"tags": [], "match": "exact"}}]}}, "expect": "ok"}
+{"fn": "tags.match_group", "args": {"tags": ["a", "b"], "group": {"and": [{"tags": ["a", "b"], "match": "all"}, {"not": {"tags": [], "match": "exact"}}]}}, "expect": "ok"}
+{"fn": "tags.match_group", "args": {"tags": ["d"], "group": {"and": [{"tags": ["a", "b"], "match": "all"}, {"not": {"tags": [], "match": "exact"}}]}}, "expect": "ok"}
+{"fn": "tags.match_group", "args": {"tags": null, "group": {"or": [{"tags": ["c"], "match": "any"}, {"filter": {"tags": ["d"], "match": "exact"}}]}}, "expect": "ok"}
+{"fn": "tags.match_group", "args": {"tags": [], "group": {"or": [{"tags": ["c"], "match": "any"}, {"filter": {"tags": ["d"], "match": "exact"}}]}}, "expect": "ok"}
+{"fn": "tags.match_group", "args": {"tags": ["a", "b"], "group": {"or": [{"tags": ["c"], "match": "any"}, {"filter": {"tags": ["d"], "match": "exact"}}]}}, "expect": "ok"}
+{"fn": "tags.match_group", "args": {"tags": ["d"], "group": {"or": [{"tags": ["c"], "match": "any"}, {"filter": {"tags": ["d"], "match": "exact"}}]}}, "expect": "ok"}
+{"fn": "tags.match_group", "args": {"tags": null, "group": {"tags": [], "match": "exact"}}, "expect": "ok"}
+{"fn": "tags.match_group", "args": {"tags": [], "group": {"tags": [], "match": "exact"}}, "expect": "ok"}
+{"fn": "tags.match_group", "args": {"tags": ["a", "b"], "group": {"tags": [], "match": "exact"}}, "expect": "ok"}
+{"fn": "tags.match_group", "args": {"tags": ["d"], "group": {"tags": [], "match": "exact"}}, "expect": "ok"}
+{"fn": "tags.match_group", "args": {"tags": null, "group": {"or": []}}, "expect": "ok"}
+{"fn": "tags.match_group", "args": {"tags": [], "group": {"or": []}}, "expect": "ok"}
+{"fn": "tags.match_group", "args": {"tags": ["a", "b"], "group": {"or": []}}, "expect": "ok"}
+{"fn": "tags.match_group", "args": {"tags": ["d"], "group": {"or": []}}, "expect": "ok"}
+{"fn": "tags.match_group", "args": {"tags": ["a"], "group": {"tags": "x"}}, "expect": "ValidationError"}

@@ -1,6 +1,8 @@
-"""tags.* oracle functions (internal/tags, plan P1.13, P1.28) and store.time_clause (internal/store/pg, P1.13)."""
+"""tags.* oracle functions (internal/tags, plan P1.13, P1.28, P3.3) and store.time_clause (internal/store/pg, P1.13)."""
 
-from oracle_fns import _arg, _datetime, _hs, fn
+from types import SimpleNamespace
+
+from oracle_fns import OracleArgError, _arg, _datetime, _hs, fn
 
 _ADAPTER = {}
 
@@ -18,6 +20,22 @@ def _groups(v):
 
         _ADAPTER["groups"] = TypeAdapter(list[_tags().TagGroup])
     return _ADAPTER["groups"].validate_python(v)
+
+
+def _group(v):
+    if "group" not in _ADAPTER:
+        from pydantic import TypeAdapter
+
+        _ADAPTER["group"] = TypeAdapter(_tags().TagGroup)
+    return _ADAPTER["group"].validate_python(v)
+
+
+def _results(a):
+    """Result rows from a list of tag lists (null = no tags); a row's index comes back to name it."""
+    rows = _arg(a, "results", list)
+    if not all(r is None or (isinstance(r, list) and all(isinstance(t, str) for t in r)) for r in rows):
+        raise OracleArgError("results must hold lists of strings or null")
+    return [SimpleNamespace(tags=r, i=i) for i, r in enumerate(rows)]
 
 
 def _clause(c):
@@ -121,6 +139,23 @@ def _resolve_groups(a):
     return [g.model_dump(by_alias=True) for g in groups]
 
 
+@fn("tags.filter_results_by_tags")
+def _filter_results_by_tags(a):
+    rows = _tags().filter_results_by_tags(_results(a), _arg(a, "tags", list, None), _arg(a, "match", str, "any"))
+    return [r.i for r in rows]
+
+
+@fn("tags.filter_results_by_tag_groups")
+def _filter_results_by_tag_groups(a):
+    rows = _tags().filter_results_by_tag_groups(_results(a), _groups(_arg(a, "groups", list, None)))
+    return [r.i for r in rows]
+
+
+@fn("tags.match_group")
+def _match_group(a):
+    return _tags()._match_group(_arg(a, "tags", list, None), _group(_arg(a, "group", dict)))
+
+
 @fn("store.time_clause")
 def _time_clause(a):
     """build_time_clause; start/end are ISO strings for datetime.fromisoformat, params come back as isoformat()."""
@@ -176,6 +211,21 @@ def seeds():
     wide = [f"typescript{i}" for i in range(6)]
     out.append(("tags.resolve_groups", {"groups": [{"tags": ["typescript", "typescriptx"], "match": "exact", "resolve": "fuzzy"}],
                                         "vocabulary": wide}, "TagResolutionError"))
+    rows = [["a"], ["a", "b"], ["b", "a", "a"], ["c"], [], None]
+    for match in ("any", "all", "any_strict", "all_strict", "exact"):
+        for tags in (None, [], ["a", "b"]):
+            out.append(("tags.filter_results_by_tags", {"results": rows, "tags": tags, "match": match}, "ok"))
+    out.append(("tags.filter_results_by_tags", {"results": rows, "tags": ["a"], "match": "bogus"}, "ValueError"))
+    out.append(("tags.filter_results_by_tags", {"results": [], "tags": ["a"], "match": "bogus"}, "ValueError"))
+    out.append(("tags.filter_results_by_tags", {"results": rows, "tags": [], "match": "bogus"}, "ok"))
+    out.append(("tags.filter_results_by_tags", {"results": [1], "tags": ["a"]}, "OracleArgError"))
+    out.append(("tags.filter_results_by_tag_groups", {"results": rows, "groups": tree}, "ok"))
+    out.append(("tags.filter_results_by_tag_groups", {"results": rows, "groups": None}, "ok"))
+    out.append(("tags.filter_results_by_tag_groups", {"results": rows, "groups": [{"and": []}, {"not": {"or": []}}]}, "ok"))
+    for g in tree + [{"tags": [], "match": "exact"}, {"or": []}]:
+        for tags in (None, [], ["a", "b"], ["d"]):
+            out.append(("tags.match_group", {"tags": tags, "group": g}, "ok"))
+    out.append(("tags.match_group", {"tags": ["a"], "group": {"tags": "x"}}, "ValidationError"))
     for field in (None, "created_at", "occurred_end"):
         out.append(("store.time_clause", {"surface": "memory", "time_field": field, "start_date": "2026-01-02T03:04:05+00:00",
                                           "end_date": "2026-02-01", "default_field": "created_at", "param_offset": 5}, "TypeError"))
