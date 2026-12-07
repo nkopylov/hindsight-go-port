@@ -77,7 +77,7 @@ func newLocale(code string) *locale {
 			repl: s[1],
 		})
 	}
-	l.splitter = rxCompile("(?i)" + strings.ReplaceAll(d.SentenceSplitter, "(?i:", "(?:"))
+	l.splitter = rxCompile(foldScoped(d.SentenceSplitter))
 	for _, w := range d.SortedWords {
 		l.words = append(l.words, []rune(w))
 	}

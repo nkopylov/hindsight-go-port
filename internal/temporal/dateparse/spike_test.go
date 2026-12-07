@@ -66,6 +66,8 @@ type expectedRow struct {
 	BestLanguage *string         `json:"best_language"`
 	Matches      []expectedMatch `json:"matches"`
 	Window       []string        `json:"window"`
+
+	DateparserError *string `json:"dateparser_error"`
 }
 
 func readJSONL[T any](t *testing.T, path string) []T {

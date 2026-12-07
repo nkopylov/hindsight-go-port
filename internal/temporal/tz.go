@@ -102,6 +102,10 @@ func popTZ(s string) string {
 	if !ok {
 		return s
 	}
+	return popExtraTZ(out, offset)
+}
+
+func popExtraTZ(out string, offset int) string {
 	for range 2 {
 		next, off, ok := searchAndPopTZ(pyfmt.RStrip(out))
 		if !ok || off != offset {

@@ -1,0 +1,2455 @@
+{
+ "locales": {
+  "de": {
+   "date_order": "DMY",
+   "dictionary": [
+    [
+     "etwa",
+     null
+    ],
+    [
+     "uhr",
+     null
+    ],
+    [
+     "um",
+     null
+    ],
+    [
+     "und",
+     null
+    ],
+    [
+     " ",
+     " "
+    ],
+    [
+     "'",
+     null
+    ],
+    [
+     ",",
+     null
+    ],
+    [
+     "-",
+     "-"
+    ],
+    [
+     ".",
+     "."
+    ],
+    [
+     "/",
+     "/"
+    ],
+    [
+     ";",
+     null
+    ],
+    [
+     "@",
+     null
+    ],
+    [
+     "[",
+     null
+    ],
+    [
+     "]",
+     null
+    ],
+    [
+     "|",
+     null
+    ],
+    [
+     "mo",
+     "monday"
+    ],
+    [
+     "montag",
+     "monday"
+    ],
+    [
+     "mon",
+     "monday"
+    ],
+    [
+     "di",
+     "tuesday"
+    ],
+    [
+     "dienstag",
+     "tuesday"
+    ],
+    [
+     "die",
+     "tuesday"
+    ],
+    [
+     "mi",
+     "wednesday"
+    ],
+    [
+     "mittwoch",
+     "wednesday"
+    ],
+    [
+     "mit",
+     "wednesday"
+    ],
+    [
+     "do",
+     "thursday"
+    ],
+    [
+     "donnerstag",
+     "thursday"
+    ],
+    [
+     "don",
+     "thursday"
+    ],
+    [
+     "fr",
+     "friday"
+    ],
+    [
+     "freitag",
+     "friday"
+    ],
+    [
+     "fre",
+     "friday"
+    ],
+    [
+     "sa",
+     "saturday"
+    ],
+    [
+     "samstag",
+     "saturday"
+    ],
+    [
+     "sam",
+     "saturday"
+    ],
+    [
+     "so",
+     "sunday"
+    ],
+    [
+     "sonntag",
+     "sunday"
+    ],
+    [
+     "son",
+     "sunday"
+    ],
+    [
+     "jan",
+     "january"
+    ],
+    [
+     "januar",
+     "january"
+    ],
+    [
+     "janner",
+     "january"
+    ],
+    [
+     "feb",
+     "february"
+    ],
+    [
+     "februar",
+     "february"
+    ],
+    [
+     "feber",
+     "february"
+    ],
+    [
+     "mar",
+     "march"
+    ],
+    [
+     "marz",
+     "march"
+    ],
+    [
+     "mrz",
+     "march"
+    ],
+    [
+     "apr",
+     "april"
+    ],
+    [
+     "april",
+     "april"
+    ],
+    [
+     "mai",
+     "may"
+    ],
+    [
+     "jun",
+     "june"
+    ],
+    [
+     "juni",
+     "june"
+    ],
+    [
+     "jul",
+     "july"
+    ],
+    [
+     "juli",
+     "july"
+    ],
+    [
+     "aug",
+     "august"
+    ],
+    [
+     "august",
+     "august"
+    ],
+    [
+     "sep",
+     "september"
+    ],
+    [
+     "sept",
+     "september"
+    ],
+    [
+     "september",
+     "september"
+    ],
+    [
+     "okt",
+     "october"
+    ],
+    [
+     "oktober",
+     "october"
+    ],
+    [
+     "nov",
+     "november"
+    ],
+    [
+     "november",
+     "november"
+    ],
+    [
+     "dez",
+     "december"
+    ],
+    [
+     "dezember",
+     "december"
+    ],
+    [
+     "j",
+     "year"
+    ],
+    [
+     "jahr",
+     "year"
+    ],
+    [
+     "jahre",
+     "year"
+    ],
+    [
+     "jahren",
+     "year"
+    ],
+    [
+     "m",
+     "month"
+    ],
+    [
+     "monat",
+     "month"
+    ],
+    [
+     "monate",
+     "month"
+    ],
+    [
+     "monaten",
+     "month"
+    ],
+    [
+     "w",
+     "week"
+    ],
+    [
+     "woche",
+     "week"
+    ],
+    [
+     "wochen",
+     "week"
+    ],
+    [
+     "tag",
+     "day"
+    ],
+    [
+     "tage",
+     "day"
+    ],
+    [
+     "tagen",
+     "day"
+    ],
+    [
+     "std",
+     "hour"
+    ],
+    [
+     "stunde",
+     "hour"
+    ],
+    [
+     "stunden",
+     "hour"
+    ],
+    [
+     "min",
+     "minute"
+    ],
+    [
+     "minute",
+     "minute"
+    ],
+    [
+     "minuten",
+     "minute"
+    ],
+    [
+     "sek",
+     "second"
+    ],
+    [
+     "sekunde",
+     "second"
+    ],
+    [
+     "sekunden",
+     "second"
+    ],
+    [
+     "vor",
+     "ago"
+    ],
+    [
+     "in",
+     "in"
+    ],
+    [
+     "im",
+     "in"
+    ],
+    [
+     "am",
+     "am"
+    ],
+    [
+     "vorm",
+     "am"
+    ],
+    [
+     "pm",
+     "pm"
+    ],
+    [
+     "nachm",
+     "pm"
+    ],
+    [
+     "+",
+     "+"
+    ],
+    [
+     ":",
+     ":"
+    ],
+    [
+     "utc",
+     "UTC"
+    ],
+    [
+     "gmt",
+     "GMT"
+    ],
+    [
+     "z",
+     "Z"
+    ],
+    [
+     "early_morning",
+     "early_morning"
+    ],
+    [
+     "heute",
+     "0 day ago"
+    ],
+    [
+     "in dieser stunde",
+     "0 hour ago"
+    ],
+    [
+     "in dieser minute",
+     "0 minute ago"
+    ],
+    [
+     "diesen monat",
+     "0 month ago"
+    ],
+    [
+     "jetzt",
+     "0 second ago"
+    ],
+    [
+     "diese woche",
+     "0 week ago"
+    ],
+    [
+     "dieses jahr",
+     "0 year ago"
+    ],
+    [
+     "gestern",
+     "1 day ago"
+    ],
+    [
+     "letzten monat",
+     "1 month ago"
+    ],
+    [
+     "letzte woche",
+     "1 week ago"
+    ],
+    [
+     "letztes jahr",
+     "1 year ago"
+    ],
+    [
+     "morgen",
+     "in 1 day"
+    ],
+    [
+     "nachsten monat",
+     "in 1 month"
+    ],
+    [
+     "nachste woche",
+     "in 1 week"
+    ],
+    [
+     "nachstes jahr",
+     "in 1 year"
+    ],
+    [
+     "vorgestern",
+     "2 day ago"
+    ],
+    [
+     "ubermorgen",
+     "in 2 day"
+    ]
+   ],
+   "meanings": {},
+   "month_translations": [
+    "apr",
+    "april",
+    "aug",
+    "august",
+    "dez",
+    "dezember",
+    "feb",
+    "feber",
+    "februar",
+    "jan",
+    "januar",
+    "jul",
+    "juli",
+    "jun",
+    "juni",
+    "jänner",
+    "mai",
+    "mrz",
+    "mär",
+    "märz",
+    "nov",
+    "november",
+    "okt",
+    "oktober",
+    "sep",
+    "sept",
+    "september"
+   ],
+   "relative_strings": [
+    "vor \\d++[.,]?\\d*+ sekunden",
+    "vor \\d++[.,]?\\d*+ stunden",
+    "vor \\d++[.,]?\\d*+ minuten",
+    "vor \\d++[.,]?\\d*+ monaten",
+    "vor \\d++[.,]?\\d*+ sekunde",
+    "in \\d++[.,]?\\d*+ sekunden",
+    "vor \\d++[.,]?\\d*+ stunde",
+    "vor \\d++[.,]?\\d*+ minute",
+    "vor \\d++[.,]?\\d*+ wochen",
+    "vor \\d++[.,]?\\d*+ jahren",
+    "in \\d++[.,]?\\d*+ stunden",
+    "in \\d++[.,]?\\d*+ minuten",
+    "in \\d++[.,]?\\d*+ monaten",
+    "in \\d++[.,]?\\d*+ sekunde",
+    "vor \\d++[.,]?\\d*+ tagen",
+    "vor \\d++[.,]?\\d*+ monat",
+    "vor \\d++[.,]?\\d*+ woche",
+    "in \\d++[.,]?\\d*+ stunde",
+    "in \\d++[.,]?\\d*+ minute",
+    "in \\d++[.,]?\\d*+ wochen",
+    "in \\d++[.,]?\\d*+ jahren",
+    "vor \\d++[.,]?\\d*+ jahr",
+    "in \\d++[.,]?\\d*+ tagen",
+    "in \\d++[.,]?\\d*+ monat",
+    "in \\d++[.,]?\\d*+ woche",
+    "vor \\d++[.,]?\\d*+ tag",
+    "vor \\d++[.,]?\\d*+ std",
+    "vor \\d++[.,]?\\d*+\\s*h",
+    "vor \\d++[.,]?\\d*+ min",
+    "vor \\d++[.,]?\\d*+\\s*m",
+    "vor \\d++[.,]?\\d*+ sek",
+    "vor \\d++[.,]?\\d*+\\s*s",
+    "in \\d++[.,]?\\d*+ jahr",
+    "vor \\d++[.,]?\\d*+ wo",
+    "in \\d++[.,]?\\d*+ tag",
+    "in \\d++[.,]?\\d*+ std",
+    "in \\d++[.,]?\\d*+ min",
+    "in \\d++[.,]?\\d*+ sek",
+    "vor \\d++[.,]?\\d*+ m",
+    "vor \\d++[.,]?\\d*+ s",
+    "in \\d++[.,]?\\d*+ wo",
+    "in \\d++[.,]?\\d*+ m",
+    "in \\d++[.,]?\\d*+ s"
+   ],
+   "relative_translations": [
+    [
+     "^(?:vor (\\d++[.,]?\\d*+) tagen|vor (\\d++[.,]?\\d*+) tag)$",
+     "\\1 day ago"
+    ],
+    [
+     "^(?:vor (\\d++[.,]?\\d*+) stunden|vor (\\d++[.,]?\\d*+) stunde|vor (\\d++[.,]?\\d*+) std|vor (\\d++[.,]?\\d*+)\\s*h)$",
+     "\\1 hour ago"
+    ],
+    [
+     "^(?:vor (\\d++[.,]?\\d*+) minuten|vor (\\d++[.,]?\\d*+) minute|vor (\\d++[.,]?\\d*+) min|vor (\\d++[.,]?\\d*+)\\s*m|vor (\\d++[.,]?\\d*+) m)$",
+     "\\1 minute ago"
+    ],
+    [
+     "^(?:vor (\\d++[.,]?\\d*+) monaten|vor (\\d++[.,]?\\d*+) monat)$",
+     "\\1 month ago"
+    ],
+    [
+     "^(?:vor (\\d++[.,]?\\d*+) sekunden|vor (\\d++[.,]?\\d*+) sekunde|vor (\\d++[.,]?\\d*+) sek|vor (\\d++[.,]?\\d*+)\\s*s|vor (\\d++[.,]?\\d*+) s)$",
+     "\\1 second ago"
+    ],
+    [
+     "^(?:vor (\\d++[.,]?\\d*+) wochen|vor (\\d++[.,]?\\d*+) woche|vor (\\d++[.,]?\\d*+) wo)$",
+     "\\1 week ago"
+    ],
+    [
+     "^(?:vor (\\d++[.,]?\\d*+) jahren|vor (\\d++[.,]?\\d*+) jahr)$",
+     "\\1 year ago"
+    ],
+    [
+     "^(?:in (\\d++[.,]?\\d*+) tagen|in (\\d++[.,]?\\d*+) tag)$",
+     "in \\1 day"
+    ],
+    [
+     "^(?:in (\\d++[.,]?\\d*+) stunden|in (\\d++[.,]?\\d*+) stunde|in (\\d++[.,]?\\d*+) std)$",
+     "in \\1 hour"
+    ],
+    [
+     "^(?:in (\\d++[.,]?\\d*+) minuten|in (\\d++[.,]?\\d*+) minute|in (\\d++[.,]?\\d*+) min|in (\\d++[.,]?\\d*+) m)$",
+     "in \\1 minute"
+    ],
+    [
+     "^(?:in (\\d++[.,]?\\d*+) monaten|in (\\d++[.,]?\\d*+) monat)$",
+     "in \\1 month"
+    ],
+    [
+     "^(?:in (\\d++[.,]?\\d*+) sekunden|in (\\d++[.,]?\\d*+) sekunde|in (\\d++[.,]?\\d*+) sek|in (\\d++[.,]?\\d*+) s)$",
+     "in \\1 second"
+    ],
+    [
+     "^(?:in (\\d++[.,]?\\d*+) wochen|in (\\d++[.,]?\\d*+) woche|in (\\d++[.,]?\\d*+) wo)$",
+     "in \\1 week"
+    ],
+    [
+     "^(?:in (\\d++[.,]?\\d*+) jahren|in (\\d++[.,]?\\d*+) jahr)$",
+     "in \\1 year"
+    ]
+   ],
+   "skip": [
+    "etwa",
+    "uhr",
+    "um",
+    "und",
+    " ",
+    "'",
+    ",",
+    "-",
+    ".",
+    "/",
+    ";",
+    "@",
+    "[",
+    "]",
+    "|",
+    "，"
+   ],
+   "weekday_month_conflicts": {}
+  },
+  "en": {
+   "date_order": "MDY",
+   "dictionary": [
+    [
+     "about",
+     null
+    ],
+    [
+     "ad",
+     null
+    ],
+    [
+     "and",
+     null
+    ],
+    [
+     "at",
+     null
+    ],
+    [
+     "by",
+     null
+    ],
+    [
+     "from",
+     null
+    ],
+    [
+     "just",
+     null
+    ],
+    [
+     "m",
+     "minute"
+    ],
+    [
+     "nd",
+     null
+    ],
+    [
+     "of",
+     null
+    ],
+    [
+     "on",
+     null
+    ],
+    [
+     "rd",
+     null
+    ],
+    [
+     "st",
+     null
+    ],
+    [
+     "th",
+     "thursday"
+    ],
+    [
+     "the",
+     null
+    ],
+    [
+     " ",
+     " "
+    ],
+    [
+     "'",
+     null
+    ],
+    [
+     ",",
+     null
+    ],
+    [
+     "-",
+     "-"
+    ],
+    [
+     ".",
+     "."
+    ],
+    [
+     "/",
+     "/"
+    ],
+    [
+     ";",
+     null
+    ],
+    [
+     "@",
+     null
+    ],
+    [
+     "[",
+     null
+    ],
+    [
+     "]",
+     null
+    ],
+    [
+     "|",
+     null
+    ],
+    [
+     "mon",
+     "monday"
+    ],
+    [
+     "monday",
+     "monday"
+    ],
+    [
+     "mo",
+     "month"
+    ],
+    [
+     "tue",
+     "tuesday"
+    ],
+    [
+     "tuesday",
+     "tuesday"
+    ],
+    [
+     "tu",
+     "tuesday"
+    ],
+    [
+     "tues",
+     "tuesday"
+    ],
+    [
+     "wed",
+     "wednesday"
+    ],
+    [
+     "wednesday",
+     "wednesday"
+    ],
+    [
+     "we",
+     "wednesday"
+    ],
+    [
+     "thu",
+     "thursday"
+    ],
+    [
+     "thursday",
+     "thursday"
+    ],
+    [
+     "fri",
+     "friday"
+    ],
+    [
+     "friday",
+     "friday"
+    ],
+    [
+     "fr",
+     "friday"
+    ],
+    [
+     "sat",
+     "saturday"
+    ],
+    [
+     "saturday",
+     "saturday"
+    ],
+    [
+     "sa",
+     "saturday"
+    ],
+    [
+     "sun",
+     "sunday"
+    ],
+    [
+     "sunday",
+     "sunday"
+    ],
+    [
+     "su",
+     "sunday"
+    ],
+    [
+     "jan",
+     "january"
+    ],
+    [
+     "january",
+     "january"
+    ],
+    [
+     "feb",
+     "february"
+    ],
+    [
+     "february",
+     "february"
+    ],
+    [
+     "mar",
+     "march"
+    ],
+    [
+     "march",
+     "march"
+    ],
+    [
+     "apr",
+     "april"
+    ],
+    [
+     "april",
+     "april"
+    ],
+    [
+     "may",
+     "may"
+    ],
+    [
+     "jun",
+     "june"
+    ],
+    [
+     "june",
+     "june"
+    ],
+    [
+     "jul",
+     "july"
+    ],
+    [
+     "july",
+     "july"
+    ],
+    [
+     "aug",
+     "august"
+    ],
+    [
+     "august",
+     "august"
+    ],
+    [
+     "sep",
+     "september"
+    ],
+    [
+     "september",
+     "september"
+    ],
+    [
+     "sept",
+     "september"
+    ],
+    [
+     "oct",
+     "october"
+    ],
+    [
+     "october",
+     "october"
+    ],
+    [
+     "nov",
+     "november"
+    ],
+    [
+     "november",
+     "november"
+    ],
+    [
+     "dec",
+     "december"
+    ],
+    [
+     "december",
+     "december"
+    ],
+    [
+     "century",
+     "century"
+    ],
+    [
+     "centuries",
+     "century"
+    ],
+    [
+     "decade",
+     "decade"
+    ],
+    [
+     "decades",
+     "decade"
+    ],
+    [
+     "fortnight",
+     "fortnight"
+    ],
+    [
+     "fortnights",
+     "fortnight"
+    ],
+    [
+     "year",
+     "year"
+    ],
+    [
+     "yr",
+     "year"
+    ],
+    [
+     "y",
+     "year"
+    ],
+    [
+     "years",
+     "year"
+    ],
+    [
+     "month",
+     "month"
+    ],
+    [
+     "months",
+     "month"
+    ],
+    [
+     "week",
+     "week"
+    ],
+    [
+     "wk",
+     "week"
+    ],
+    [
+     "weeks",
+     "week"
+    ],
+    [
+     "day",
+     "day"
+    ],
+    [
+     "d",
+     "day"
+    ],
+    [
+     "days",
+     "day"
+    ],
+    [
+     "hour",
+     "hour"
+    ],
+    [
+     "hours",
+     "hour"
+    ],
+    [
+     "hr",
+     "hour"
+    ],
+    [
+     "h",
+     "hour"
+    ],
+    [
+     "hrs",
+     "hour"
+    ],
+    [
+     "min",
+     "minute"
+    ],
+    [
+     "minute",
+     "minute"
+    ],
+    [
+     "minutes",
+     "minute"
+    ],
+    [
+     "mins",
+     "minute"
+    ],
+    [
+     "sec",
+     "second"
+    ],
+    [
+     "second",
+     "second"
+    ],
+    [
+     "s",
+     "second"
+    ],
+    [
+     "seconds",
+     "second"
+    ],
+    [
+     "secs",
+     "second"
+    ],
+    [
+     "ago",
+     "ago"
+    ],
+    [
+     "before",
+     "ago"
+    ],
+    [
+     "in",
+     "in"
+    ],
+    [
+     "from now",
+     "in"
+    ],
+    [
+     "after",
+     "in"
+    ],
+    [
+     "am",
+     "am"
+    ],
+    [
+     "pm",
+     "pm"
+    ],
+    [
+     "early morning",
+     "early_morning"
+    ],
+    [
+     "small hours",
+     "early_morning"
+    ],
+    [
+     "wee hours",
+     "early_morning"
+    ],
+    [
+     "morning",
+     "morning"
+    ],
+    [
+     "afternoon",
+     "afternoon"
+    ],
+    [
+     "evening",
+     "evening"
+    ],
+    [
+     "night",
+     "night"
+    ],
+    [
+     "+",
+     "+"
+    ],
+    [
+     ":",
+     ":"
+    ],
+    [
+     "utc",
+     "UTC"
+    ],
+    [
+     "gmt",
+     "GMT"
+    ],
+    [
+     "z",
+     "Z"
+    ],
+    [
+     "early_morning",
+     "early_morning"
+    ],
+    [
+     "today",
+     "0 day ago"
+    ],
+    [
+     "till date",
+     "0 day ago"
+    ],
+    [
+     "this hour",
+     "0 hour ago"
+    ],
+    [
+     "this minute",
+     "0 minute ago"
+    ],
+    [
+     "this mo",
+     "0 month ago"
+    ],
+    [
+     "this month",
+     "0 month ago"
+    ],
+    [
+     "now",
+     "0 second ago"
+    ],
+    [
+     "this week",
+     "0 week ago"
+    ],
+    [
+     "this wk",
+     "0 week ago"
+    ],
+    [
+     "this year",
+     "0 year ago"
+    ],
+    [
+     "this yr",
+     "0 year ago"
+    ],
+    [
+     "yesterday",
+     "1 day ago"
+    ],
+    [
+     "last mo",
+     "1 month ago"
+    ],
+    [
+     "last month",
+     "1 month ago"
+    ],
+    [
+     "last week",
+     "1 week ago"
+    ],
+    [
+     "last wk",
+     "1 week ago"
+    ],
+    [
+     "last year",
+     "1 year ago"
+    ],
+    [
+     "last yr",
+     "1 year ago"
+    ],
+    [
+     "tomorrow",
+     "in 1 day"
+    ],
+    [
+     "next mo",
+     "in 1 month"
+    ],
+    [
+     "next month",
+     "in 1 month"
+    ],
+    [
+     "next week",
+     "in 1 week"
+    ],
+    [
+     "next wk",
+     "in 1 week"
+    ],
+    [
+     "next year",
+     "in 1 year"
+    ],
+    [
+     "next yr",
+     "in 1 year"
+    ],
+    [
+     "day before yesterday",
+     "2 day ago"
+    ],
+    [
+     "last century",
+     "1 century ago"
+    ],
+    [
+     "this century",
+     "1 century ago"
+    ],
+    [
+     "next century",
+     "in 1 century"
+    ],
+    [
+     "last decade",
+     "1 decade ago"
+    ],
+    [
+     "this decade",
+     "1 decade ago"
+    ],
+    [
+     "next decade",
+     "in 1 decade"
+    ],
+    [
+     "last fortnight",
+     "1 fortnight ago"
+    ],
+    [
+     "this fortnight",
+     "1 fortnight ago"
+    ],
+    [
+     "next fortnight",
+     "in 1 fortnight"
+    ],
+    [
+     "day after tomorrow",
+     "in 2 day"
+    ],
+    [
+     "last monday",
+     "last monday"
+    ],
+    [
+     "last mon",
+     "last monday"
+    ],
+    [
+     "last tuesday",
+     "last tuesday"
+    ],
+    [
+     "last tue",
+     "last tuesday"
+    ],
+    [
+     "last tues",
+     "last tuesday"
+    ],
+    [
+     "last wednesday",
+     "last wednesday"
+    ],
+    [
+     "last thursday",
+     "last thursday"
+    ],
+    [
+     "last thu",
+     "last thursday"
+    ],
+    [
+     "last friday",
+     "last friday"
+    ],
+    [
+     "last fri",
+     "last friday"
+    ],
+    [
+     "last saturday",
+     "last saturday"
+    ],
+    [
+     "last sunday",
+     "last sunday"
+    ],
+    [
+     "this monday",
+     "this monday"
+    ],
+    [
+     "this mon",
+     "this monday"
+    ],
+    [
+     "this tuesday",
+     "this tuesday"
+    ],
+    [
+     "this tue",
+     "this tuesday"
+    ],
+    [
+     "this tues",
+     "this tuesday"
+    ],
+    [
+     "this wednesday",
+     "this wednesday"
+    ],
+    [
+     "this thursday",
+     "this thursday"
+    ],
+    [
+     "this thu",
+     "this thursday"
+    ],
+    [
+     "this friday",
+     "this friday"
+    ],
+    [
+     "this fri",
+     "this friday"
+    ],
+    [
+     "this saturday",
+     "this saturday"
+    ],
+    [
+     "this sunday",
+     "this sunday"
+    ],
+    [
+     "next monday",
+     "next monday"
+    ],
+    [
+     "next mon",
+     "next monday"
+    ],
+    [
+     "next tuesday",
+     "next tuesday"
+    ],
+    [
+     "next tue",
+     "next tuesday"
+    ],
+    [
+     "next tues",
+     "next tuesday"
+    ],
+    [
+     "next wednesday",
+     "next wednesday"
+    ],
+    [
+     "next thursday",
+     "next thursday"
+    ],
+    [
+     "next thu",
+     "next thursday"
+    ],
+    [
+     "next friday",
+     "next friday"
+    ],
+    [
+     "next fri",
+     "next friday"
+    ],
+    [
+     "next saturday",
+     "next saturday"
+    ],
+    [
+     "next sunday",
+     "next sunday"
+    ]
+   ],
+   "meanings": {
+    "mo": [
+     "monday",
+     "month"
+    ]
+   },
+   "month_translations": [
+    "apr",
+    "april",
+    "aug",
+    "august",
+    "dec",
+    "december",
+    "feb",
+    "february",
+    "jan",
+    "january",
+    "jul",
+    "july",
+    "jun",
+    "june",
+    "mar",
+    "march",
+    "may",
+    "nov",
+    "november",
+    "oct",
+    "october",
+    "sep",
+    "sept",
+    "september"
+   ],
+   "relative_strings": [
+    "\\d++[.,]?\\d*+ fortnights? ago",
+    "in \\d++[.,]?\\d*+ weeks' time",
+    "in \\d++[.,]?\\d*+ fortnights?",
+    "in \\d++[.,]?\\d*+ weeks time",
+    "\\d++[.,]?\\d*+ centuries ago",
+    "in \\d++[.,]?\\d*+ centuries",
+    "\\d++[.,]?\\d*+ decades? ago",
+    "\\d++[.,]?\\d*+ minutes ago",
+    "\\d++[.,]?\\d*+ seconds ago",
+    "\\d++[.,]?\\d*+ century ago",
+    "in \\d++[.,]?\\d*+ decades?",
+    "\\d++[.,]?\\d*+ minute ago",
+    "\\d++[.,]?\\d*+ months ago",
+    "\\d++[.,]?\\d*+ second ago",
+    "in \\d++[.,]?\\d*+ minutes",
+    "in \\d++[.,]?\\d*+ seconds",
+    "in \\d++[.,]?\\d*+ century",
+    "\\d++[.,]?\\d*+ hours ago",
+    "\\d++[.,]?\\d*+ month ago",
+    "\\d++[.,]?\\d*+ weeks ago",
+    "\\d++[.,]?\\d*+ years ago",
+    "in \\d++[.,]?\\d*+ minute",
+    "in \\d++[.,]?\\d*+ months",
+    "in \\d++[.,]?\\d*+ second",
+    "\\d++[.,]?\\d*+ days ago",
+    "\\d++[.,]?\\d*+ hour ago",
+    "\\d++[.,]?\\d*+ week ago",
+    "\\d++[.,]?\\d*+ year ago",
+    "in \\d++[.,]?\\d*+ hours",
+    "in \\d++[.,]?\\d*+ month",
+    "in \\d++[.,]?\\d*+ weeks",
+    "in \\d++[.,]?\\d*+ years",
+    "\\d++[.,]?\\d*+ day ago",
+    "\\d++[.,]?\\d*+ min ago",
+    "\\d++[.,]?\\d*+ sec ago",
+    "in \\d++[.,]?\\d*+ days",
+    "in \\d++[.,]?\\d*+ hour",
+    "in \\d++[.,]?\\d*+ week",
+    "in \\d++[.,]?\\d*+ year",
+    "\\d++[.,]?\\d*+ hr ago",
+    "\\d++[.,]?\\d*+ mo ago",
+    "\\d++[.,]?\\d*+ wk ago",
+    "\\d++[.,]?\\d*+ yr ago",
+    "in \\d++[.,]?\\d*+ day",
+    "in \\d++[.,]?\\d*+ min",
+    "in \\d++[.,]?\\d*+ sec",
+    "\\d++[.,]?\\d*+mo ago",
+    "in \\d++[.,]?\\d*+ hr",
+    "in \\d++[.,]?\\d*+ mo",
+    "in \\d++[.,]?\\d*+ wk",
+    "in \\d++[.,]?\\d*+ yr",
+    "\\d++[.,]?\\d*+d ago",
+    "\\d++[.,]?\\d*+h ago",
+    "\\d++[.,]?\\d*+m ago",
+    "\\d++[.,]?\\d*+s ago",
+    "\\d++[.,]?\\d*+w ago",
+    "\\d++[.,]?\\d*+y ago",
+    "in \\d++[.,]?\\d*+mo",
+    "in \\d++[.,]?\\d*+d",
+    "in \\d++[.,]?\\d*+h",
+    "in \\d++[.,]?\\d*+m",
+    "in \\d++[.,]?\\d*+s",
+    "in \\d++[.,]?\\d*+w",
+    "in \\d++[.,]?\\d*+y"
+   ],
+   "relative_translations": [
+    [
+     "^(?:(\\d++[.,]?\\d*+) days ago|(\\d++[.,]?\\d*+) day ago|(\\d++[.,]?\\d*+)d ago)$",
+     "\\1 day ago"
+    ],
+    [
+     "^(?:(\\d++[.,]?\\d*+) hours ago|(\\d++[.,]?\\d*+) hour ago|(\\d++[.,]?\\d*+) hr ago|(\\d++[.,]?\\d*+)h ago)$",
+     "\\1 hour ago"
+    ],
+    [
+     "^(?:(\\d++[.,]?\\d*+) minutes ago|(\\d++[.,]?\\d*+) minute ago|(\\d++[.,]?\\d*+) min ago|(\\d++[.,]?\\d*+)m ago)$",
+     "\\1 minute ago"
+    ],
+    [
+     "^(?:(\\d++[.,]?\\d*+) months ago|(\\d++[.,]?\\d*+) month ago|(\\d++[.,]?\\d*+) mo ago|(\\d++[.,]?\\d*+)mo ago)$",
+     "\\1 month ago"
+    ],
+    [
+     "^(?:(\\d++[.,]?\\d*+) seconds ago|(\\d++[.,]?\\d*+) second ago|(\\d++[.,]?\\d*+) sec ago|(\\d++[.,]?\\d*+)s ago)$",
+     "\\1 second ago"
+    ],
+    [
+     "^(?:(\\d++[.,]?\\d*+) weeks ago|(\\d++[.,]?\\d*+) week ago|(\\d++[.,]?\\d*+) wk ago|(\\d++[.,]?\\d*+)w ago)$",
+     "\\1 week ago"
+    ],
+    [
+     "^(?:(\\d++[.,]?\\d*+) years ago|(\\d++[.,]?\\d*+) year ago|(\\d++[.,]?\\d*+) yr ago|(\\d++[.,]?\\d*+)y ago)$",
+     "\\1 year ago"
+    ],
+    [
+     "^(?:in (\\d++[.,]?\\d*+) days|in (\\d++[.,]?\\d*+) day|in (\\d++[.,]?\\d*+)d)$",
+     "in \\1 day"
+    ],
+    [
+     "^(?:in (\\d++[.,]?\\d*+) hours|in (\\d++[.,]?\\d*+) hour|in (\\d++[.,]?\\d*+) hr|in (\\d++[.,]?\\d*+)h)$",
+     "in \\1 hour"
+    ],
+    [
+     "^(?:in (\\d++[.,]?\\d*+) minutes|in (\\d++[.,]?\\d*+) minute|in (\\d++[.,]?\\d*+) min|in (\\d++[.,]?\\d*+)m)$",
+     "in \\1 minute"
+    ],
+    [
+     "^(?:in (\\d++[.,]?\\d*+) months|in (\\d++[.,]?\\d*+) month|in (\\d++[.,]?\\d*+) mo|in (\\d++[.,]?\\d*+)mo)$",
+     "in \\1 month"
+    ],
+    [
+     "^(?:in (\\d++[.,]?\\d*+) seconds|in (\\d++[.,]?\\d*+) second|in (\\d++[.,]?\\d*+) sec|in (\\d++[.,]?\\d*+)s)$",
+     "in \\1 second"
+    ],
+    [
+     "^(?:in (\\d++[.,]?\\d*+) weeks' time|in (\\d++[.,]?\\d*+) weeks time|in (\\d++[.,]?\\d*+) weeks|in (\\d++[.,]?\\d*+) week|in (\\d++[.,]?\\d*+) wk|in (\\d++[.,]?\\d*+)w)$",
+     "in \\1 week"
+    ],
+    [
+     "^(?:in (\\d++[.,]?\\d*+) years|in (\\d++[.,]?\\d*+) year|in (\\d++[.,]?\\d*+) yr|in (\\d++[.,]?\\d*+)y)$",
+     "in \\1 year"
+    ],
+    [
+     "^(?:in (\\d++[.,]?\\d*+) centuries|in (\\d++[.,]?\\d*+) century)$",
+     "in \\1 century"
+    ],
+    [
+     "^(?:(\\d++[.,]?\\d*+) centuries ago|(\\d++[.,]?\\d*+) century ago)$",
+     "\\1 century ago"
+    ],
+    [
+     "^(?:in (\\d++[.,]?\\d*+) decades?)$",
+     "in \\1 decade"
+    ],
+    [
+     "^(?:(\\d++[.,]?\\d*+) decades? ago)$",
+     "\\1 decade ago"
+    ],
+    [
+     "^(?:in (\\d++[.,]?\\d*+) fortnights?)$",
+     "in \\1 fortnight"
+    ],
+    [
+     "^(?:(\\d++[.,]?\\d*+) fortnights? ago)$",
+     "\\1 fortnight ago"
+    ]
+   ],
+   "skip": [
+    "about",
+    "ad",
+    "and",
+    "at",
+    "by",
+    "from",
+    "just",
+    "m",
+    "nd",
+    "of",
+    "on",
+    "rd",
+    "st",
+    "th",
+    "the",
+    " ",
+    "'",
+    ",",
+    "-",
+    ".",
+    "/",
+    ";",
+    "@",
+    "[",
+    "]",
+    "|",
+    "，"
+   ],
+   "weekday_month_conflicts": {}
+  },
+  "ru": {
+   "date_order": "DMY",
+   "dictionary": [
+    [
+     "в",
+     null
+    ],
+    [
+     "во",
+     null
+    ],
+    [
+     "и",
+     null
+    ],
+    [
+     "около",
+     null
+    ],
+    [
+     "примерно",
+     null
+    ],
+    [
+     " ",
+     " "
+    ],
+    [
+     "'",
+     null
+    ],
+    [
+     ",",
+     null
+    ],
+    [
+     "-",
+     "-"
+    ],
+    [
+     ".",
+     "."
+    ],
+    [
+     "/",
+     "/"
+    ],
+    [
+     ";",
+     null
+    ],
+    [
+     "@",
+     null
+    ],
+    [
+     "[",
+     null
+    ],
+    [
+     "]",
+     null
+    ],
+    [
+     "|",
+     null
+    ],
+    [
+     "пн",
+     "monday"
+    ],
+    [
+     "понедельник",
+     "monday"
+    ],
+    [
+     "пнд",
+     "monday"
+    ],
+    [
+     "вт",
+     "tuesday"
+    ],
+    [
+     "вторник",
+     "tuesday"
+    ],
+    [
+     "втр",
+     "tuesday"
+    ],
+    [
+     "ср",
+     "wednesday"
+    ],
+    [
+     "среда",
+     "wednesday"
+    ],
+    [
+     "срд",
+     "wednesday"
+    ],
+    [
+     "среду",
+     "wednesday"
+    ],
+    [
+     "четверг",
+     "thursday"
+    ],
+    [
+     "чт",
+     "thursday"
+    ],
+    [
+     "чтв",
+     "thursday"
+    ],
+    [
+     "пт",
+     "friday"
+    ],
+    [
+     "пятница",
+     "friday"
+    ],
+    [
+     "птн",
+     "friday"
+    ],
+    [
+     "пятницу",
+     "friday"
+    ],
+    [
+     "сб",
+     "saturday"
+    ],
+    [
+     "суббота",
+     "saturday"
+    ],
+    [
+     "сбт",
+     "saturday"
+    ],
+    [
+     "субботу",
+     "saturday"
+    ],
+    [
+     "воскресенье",
+     "sunday"
+    ],
+    [
+     "вс",
+     "sunday"
+    ],
+    [
+     "воскресение",
+     "sunday"
+    ],
+    [
+     "вск",
+     "sunday"
+    ],
+    [
+     "янв",
+     "january"
+    ],
+    [
+     "январь",
+     "january"
+    ],
+    [
+     "января",
+     "january"
+    ],
+    [
+     "февр",
+     "february"
+    ],
+    [
+     "февраль",
+     "february"
+    ],
+    [
+     "февраля",
+     "february"
+    ],
+    [
+     "фев",
+     "february"
+    ],
+    [
+     "мар",
+     "march"
+    ],
+    [
+     "март",
+     "march"
+    ],
+    [
+     "марта",
+     "march"
+    ],
+    [
+     "апр",
+     "april"
+    ],
+    [
+     "апрель",
+     "april"
+    ],
+    [
+     "апреля",
+     "april"
+    ],
+    [
+     "маи",
+     "may"
+    ],
+    [
+     "мая",
+     "may"
+    ],
+    [
+     "июн",
+     "june"
+    ],
+    [
+     "июнь",
+     "june"
+    ],
+    [
+     "июня",
+     "june"
+    ],
+    [
+     "июл",
+     "july"
+    ],
+    [
+     "июль",
+     "july"
+    ],
+    [
+     "июля",
+     "july"
+    ],
+    [
+     "авг",
+     "august"
+    ],
+    [
+     "август",
+     "august"
+    ],
+    [
+     "августа",
+     "august"
+    ],
+    [
+     "сент",
+     "september"
+    ],
+    [
+     "сентябрь",
+     "september"
+    ],
+    [
+     "сентября",
+     "september"
+    ],
+    [
+     "сен",
+     "september"
+    ],
+    [
+     "окт",
+     "october"
+    ],
+    [
+     "октябрь",
+     "october"
+    ],
+    [
+     "октября",
+     "october"
+    ],
+    [
+     "нояб",
+     "november"
+    ],
+    [
+     "ноябрь",
+     "november"
+    ],
+    [
+     "ноября",
+     "november"
+    ],
+    [
+     "ноя",
+     "november"
+    ],
+    [
+     "дек",
+     "december"
+    ],
+    [
+     "декабрь",
+     "december"
+    ],
+    [
+     "декабря",
+     "december"
+    ],
+    [
+     "г",
+     "year"
+    ],
+    [
+     "год",
+     "year"
+    ],
+    [
+     "года",
+     "year"
+    ],
+    [
+     "году",
+     "year"
+    ],
+    [
+     "лет",
+     "year"
+    ],
+    [
+     "мес",
+     "month"
+    ],
+    [
+     "месяц",
+     "month"
+    ],
+    [
+     "месяца",
+     "month"
+    ],
+    [
+     "месяцев",
+     "month"
+    ],
+    [
+     "нед",
+     "week"
+    ],
+    [
+     "неделя",
+     "week"
+    ],
+    [
+     "недели",
+     "week"
+    ],
+    [
+     "недель",
+     "week"
+    ],
+    [
+     "неделю",
+     "week"
+    ],
+    [
+     "день",
+     "day"
+    ],
+    [
+     "дн",
+     "day"
+    ],
+    [
+     "дня",
+     "day"
+    ],
+    [
+     "днеи",
+     "day"
+    ],
+    [
+     "сутки",
+     "day"
+    ],
+    [
+     "суток",
+     "day"
+    ],
+    [
+     "ч",
+     "hour"
+    ],
+    [
+     "час",
+     "hour"
+    ],
+    [
+     "часы",
+     "hour"
+    ],
+    [
+     "часа",
+     "hour"
+    ],
+    [
+     "часов",
+     "hour"
+    ],
+    [
+     "мин",
+     "minute"
+    ],
+    [
+     "минута",
+     "minute"
+    ],
+    [
+     "минуты",
+     "minute"
+    ],
+    [
+     "минут",
+     "minute"
+    ],
+    [
+     "минуту",
+     "minute"
+    ],
+    [
+     "с",
+     "second"
+    ],
+    [
+     "сек",
+     "second"
+    ],
+    [
+     "секунда",
+     "second"
+    ],
+    [
+     "секунды",
+     "second"
+    ],
+    [
+     "секунд",
+     "second"
+    ],
+    [
+     "секунду",
+     "second"
+    ],
+    [
+     "назад",
+     "ago"
+    ],
+    [
+     "в течение",
+     "in"
+    ],
+    [
+     "спустя",
+     "in"
+    ],
+    [
+     "через",
+     "in"
+    ],
+    [
+     "am",
+     "am"
+    ],
+    [
+     "дп",
+     "am"
+    ],
+    [
+     "pm",
+     "pm"
+    ],
+    [
+     "пп",
+     "pm"
+    ],
+    [
+     "+",
+     "+"
+    ],
+    [
+     ":",
+     ":"
+    ],
+    [
+     "utc",
+     "UTC"
+    ],
+    [
+     "gmt",
+     "GMT"
+    ],
+    [
+     "z",
+     "Z"
+    ],
+    [
+     "early_morning",
+     "early_morning"
+    ],
+    [
+     "сегодня",
+     "0 day ago"
+    ],
+    [
+     "в этот час",
+     "0 hour ago"
+    ],
+    [
+     "в этом часе",
+     "0 hour ago"
+    ],
+    [
+     "в эту минуту",
+     "0 minute ago"
+    ],
+    [
+     "в эт мес",
+     "0 month ago"
+    ],
+    [
+     "в этом мес",
+     "0 month ago"
+    ],
+    [
+     "в этом месяце",
+     "0 month ago"
+    ],
+    [
+     "сеичас",
+     "0 second ago"
+    ],
+    [
+     "на эт нед",
+     "0 week ago"
+    ],
+    [
+     "на этои нед",
+     "0 week ago"
+    ],
+    [
+     "на этои неделе",
+     "0 week ago"
+    ],
+    [
+     "в эт г",
+     "0 year ago"
+    ],
+    [
+     "в этом г",
+     "0 year ago"
+    ],
+    [
+     "в этом году",
+     "0 year ago"
+    ],
+    [
+     "вчера",
+     "1 day ago"
+    ],
+    [
+     "в пр мес",
+     "1 month ago"
+    ],
+    [
+     "в прошлом мес",
+     "1 month ago"
+    ],
+    [
+     "в прошлом месяце",
+     "1 month ago"
+    ],
+    [
+     "на пр нед",
+     "1 week ago"
+    ],
+    [
+     "на прошлои нед",
+     "1 week ago"
+    ],
+    [
+     "на прошлои неделе",
+     "1 week ago"
+    ],
+    [
+     "в пр г",
+     "1 year ago"
+    ],
+    [
+     "в прошлом г",
+     "1 year ago"
+    ],
+    [
+     "в прошлом году",
+     "1 year ago"
+    ],
+    [
+     "завтра",
+     "in 1 day"
+    ],
+    [
+     "в след мес",
+     "in 1 month"
+    ],
+    [
+     "в следующем мес",
+     "in 1 month"
+    ],
+    [
+     "в следующем месяце",
+     "in 1 month"
+    ],
+    [
+     "на след нед",
+     "in 1 week"
+    ],
+    [
+     "на следующеи нед",
+     "in 1 week"
+    ],
+    [
+     "на следующеи неделе",
+     "in 1 week"
+    ],
+    [
+     "в сл г",
+     "in 1 year"
+    ],
+    [
+     "в след г",
+     "in 1 year"
+    ],
+    [
+     "в следующем году",
+     "in 1 year"
+    ],
+    [
+     "позавчера",
+     "2 day ago"
+    ],
+    [
+     "послезавтра",
+     "in 2 day"
+    ],
+    [
+     "послепослезавтра",
+     "in 3 day"
+    ]
+   ],
+   "meanings": {},
+   "month_translations": [
+    "авг",
+    "август",
+    "августа",
+    "апр",
+    "апрель",
+    "апреля",
+    "дек",
+    "декабрь",
+    "декабря",
+    "июл",
+    "июль",
+    "июля",
+    "июн",
+    "июнь",
+    "июня",
+    "май",
+    "мар",
+    "март",
+    "марта",
+    "мая",
+    "ноя",
+    "нояб",
+    "ноябрь",
+    "ноября",
+    "окт",
+    "октябрь",
+    "октября",
+    "сен",
+    "сент",
+    "сентябрь",
+    "сентября",
+    "фев",
+    "февр",
+    "февраль",
+    "февраля",
+    "янв",
+    "январь",
+    "января"
+   ],
+   "relative_strings": [
+    "\\d++[.,]?\\d*+ секунду назад",
+    "\\d++[.,]?\\d*+ секунды назад",
+    "через \\d++[.,]?\\d*+ секунду",
+    "через \\d++[.,]?\\d*+ секунды",
+    "\\d++[.,]?\\d*+ минуту назад",
+    "\\d++[.,]?\\d*+ минуты назад",
+    "\\d++[.,]?\\d*+ месяца назад",
+    "\\d++[.,]?\\d*+ недели назад",
+    "\\d++[.,]?\\d*+ неделю назад",
+    "через \\d++[.,]?\\d*+ минуту",
+    "через \\d++[.,]?\\d*+ минуты",
+    "через \\d++[.,]?\\d*+ месяца",
+    "через \\d++[.,]?\\d*+ недели",
+    "через \\d++[.,]?\\d*+ неделю",
+    "\\d++[.,]?\\d*+ месяц назад",
+    "через \\d++[.,]?\\d*+ месяц",
+    "\\d++[.,]?\\d*+ день назад",
+    "\\d++[.,]?\\d*+ часа назад",
+    "\\d++[.,]?\\d*+ года назад",
+    "через \\d++[.,]?\\d*+ день",
+    "через \\d++[.,]?\\d*+ часа",
+    "через \\d++[.,]?\\d*+ года",
+    "\\d++[.,]?\\d*+ дня назад",
+    "\\d++[.,]?\\d*+ час назад",
+    "\\d++[.,]?\\d*+ мин назад",
+    "\\d++[.,]?\\d*+ мес назад",
+    "\\d++[.,]?\\d*+ сек назад",
+    "\\d++[.,]?\\d*+ нед назад",
+    "\\d++[.,]?\\d*+ год назад",
+    "через \\d++[.,]?\\d*+ дня",
+    "через \\d++[.,]?\\d*+ час",
+    "через \\d++[.,]?\\d*+ мин",
+    "через \\d++[.,]?\\d*+ мес",
+    "через \\d++[.,]?\\d*+ сек",
+    "через \\d++[.,]?\\d*+ нед",
+    "через \\d++[.,]?\\d*+ год",
+    "\\d++[.,]?\\d*+ дн назад",
+    "через \\d++[.,]?\\d*+ дн",
+    "\\d++[.,]?\\d*+ д назад",
+    "\\d++[.,]?\\d*+ ч назад",
+    "\\d++[.,]?\\d*+ г назад",
+    "через \\d++[.,]?\\d*+ д",
+    "через \\d++[.,]?\\d*+ ч",
+    "через \\d++[.,]?\\d*+ г"
+   ],
+   "relative_translations": [
+    [
+     "^(?:(\\d++[.,]?\\d*+) день назад|(\\d++[.,]?\\d*+) дня назад|(\\d++[.,]?\\d*+) дн назад|(\\d++[.,]?\\d*+) д назад)$",
+     "\\1 day ago"
+    ],
+    [
+     "^(?:(\\d++[.,]?\\d*+) часа назад|(\\d++[.,]?\\d*+) час назад|(\\d++[.,]?\\d*+) ч назад)$",
+     "\\1 hour ago"
+    ],
+    [
+     "^(?:(\\d++[.,]?\\d*+) минуту назад|(\\d++[.,]?\\d*+) минуты назад|(\\d++[.,]?\\d*+) мин назад)$",
+     "\\1 minute ago"
+    ],
+    [
+     "^(?:(\\d++[.,]?\\d*+) месяца назад|(\\d++[.,]?\\d*+) месяц назад|(\\d++[.,]?\\d*+) мес назад)$",
+     "\\1 month ago"
+    ],
+    [
+     "^(?:(\\d++[.,]?\\d*+) секунду назад|(\\d++[.,]?\\d*+) секунды назад|(\\d++[.,]?\\d*+) сек назад)$",
+     "\\1 second ago"
+    ],
+    [
+     "^(?:(\\d++[.,]?\\d*+) недели назад|(\\d++[.,]?\\d*+) неделю назад|(\\d++[.,]?\\d*+) нед назад)$",
+     "\\1 week ago"
+    ],
+    [
+     "^(?:(\\d++[.,]?\\d*+) года назад|(\\d++[.,]?\\d*+) год назад|(\\d++[.,]?\\d*+) г назад)$",
+     "\\1 year ago"
+    ],
+    [
+     "^(?:через (\\d++[.,]?\\d*+) день|через (\\d++[.,]?\\d*+) дня|через (\\d++[.,]?\\d*+) дн|через (\\d++[.,]?\\d*+) д)$",
+     "in \\1 day"
+    ],
+    [
+     "^(?:через (\\d++[.,]?\\d*+) часа|через (\\d++[.,]?\\d*+) час|через (\\d++[.,]?\\d*+) ч)$",
+     "in \\1 hour"
+    ],
+    [
+     "^(?:через (\\d++[.,]?\\d*+) минуту|через (\\d++[.,]?\\d*+) минуты|через (\\d++[.,]?\\d*+) мин)$",
+     "in \\1 minute"
+    ],
+    [
+     "^(?:через (\\d++[.,]?\\d*+) месяца|через (\\d++[.,]?\\d*+) месяц|через (\\d++[.,]?\\d*+) мес)$",
+     "in \\1 month"
+    ],
+    [
+     "^(?:через (\\d++[.,]?\\d*+) секунду|через (\\d++[.,]?\\d*+) секунды|через (\\d++[.,]?\\d*+) сек)$",
+     "in \\1 second"
+    ],
+    [
+     "^(?:через (\\d++[.,]?\\d*+) недели|через (\\d++[.,]?\\d*+) неделю|через (\\d++[.,]?\\d*+) нед)$",
+     "in \\1 week"
+    ],
+    [
+     "^(?:через (\\d++[.,]?\\d*+) года|через (\\d++[.,]?\\d*+) год|через (\\d++[.,]?\\d*+) г)$",
+     "in \\1 year"
+    ]
+   ],
+   "skip": [
+    "в",
+    "во",
+    "и",
+    "около",
+    "примерно",
+    " ",
+    "'",
+    ",",
+    "-",
+    ".",
+    "/",
+    ";",
+    "@",
+    "[",
+    "]",
+    "|",
+    "，"
+   ],
+   "weekday_month_conflicts": {}
+  }
+ },
+ "tz_names": "UTC\\-12:00|UTC\\-12:00|UTC\\-12:00|(?:UTC|GMT)\\-12|(?:UTC|GMT)\\-12:?00.*|(?<=\\s)\\-12|\\-12:00|UTC\\-1200|\\-1200|GMT\\-12:00|UTC\\-11:00|UTC\\-11:00|UTC\\-11:00|(?:UTC|GMT)\\-11|(?:UTC|GMT)\\-11:?00.*|(?<=\\s)\\-11|\\-11:00|UTC\\-1100|\\-1100|GMT\\-11:00|UTC\\-10:00|UTC\\-10:00|UTC\\-10:00|(?:UTC|GMT)\\-10|(?:UTC|GMT)\\-10:?00.*|(?<=\\s)\\-10|\\-10:00|UTC\\-1000|\\-1000|GMT\\-10:00|UTC\\-09:30|UTC\\-09:30|(?:UTC|GMT)\\-9:30|UTC\\-09:30|(?:UTC|GMT)\\-09:?30.*|UTC\\-09:30|\\-09:30|UTC\\-0930|\\-0930|GMT\\-09:30|UTC\\-09:00|(?:UTC|GMT)\\-9|(?:UTC|GMT)\\-9:00|(?:UTC|GMT)\\-09|(?:UTC|GMT)\\-09:?00.*|(?<=\\s)\\-09|\\-09:00|UTC\\-0900|\\-0900|GMT\\-09:00|UTC\\-08:00|(?:UTC|GMT)\\-8|(?:UTC|GMT)\\-8:00|(?:UTC|GMT)\\-08|(?:UTC|GMT)\\-08:?00.*|(?<=\\s)\\-08|\\-08:00|UTC\\-0800|\\-0800|GMT\\-08:00|UTC\\-07:00|(?:UTC|GMT)\\-7|(?:UTC|GMT)\\-7:00|(?:UTC|GMT)\\-07|(?:UTC|GMT)\\-07:?00.*|(?<=\\s)\\-07|\\-07:00|UTC\\-0700|\\-0700|GMT\\-07:00|UTC\\-06:00|(?:UTC|GMT)\\-6|(?:UTC|GMT)\\-6:00|(?:UTC|GMT)\\-06|(?:UTC|GMT)\\-06:?00.*|(?<=\\s)\\-06|\\-06:00|UTC\\-0600|\\-0600|GMT\\-06:00|UTC\\-05:00|(?:UTC|GMT)\\-5|(?:UTC|GMT)\\-5:00|(?:UTC|GMT)\\-05|(?:UTC|GMT)\\-05:?00.*|(?<=\\s)\\-05|\\-05:00|UTC\\-0500|\\-0500|GMT\\-05:00|UTC\\-04:30|UTC\\-04:30|(?:UTC|GMT)\\-4:30|UTC\\-04:30|(?:UTC|GMT)\\-04:?30.*|UTC\\-04:30|\\-04:30|UTC\\-0430|\\-0430|GMT\\-04:30|UTC\\-04:00|(?:UTC|GMT)\\-4|(?:UTC|GMT)\\-4:00|(?:UTC|GMT)\\-04|(?:UTC|GMT)\\-04:?00.*|(?<=\\s)\\-04|\\-04:00|UTC\\-0400|\\-0400|GMT\\-04:00|UTC\\-03:30|UTC\\-03:30|(?:UTC|GMT)\\-3:30|UTC\\-03:30|(?:UTC|GMT)\\-03:?30.*|UTC\\-03:30|\\-03:30|UTC\\-0330|\\-0330|GMT\\-03:30|UTC\\-03:00|(?:UTC|GMT)\\-3|(?:UTC|GMT)\\-3:00|(?:UTC|GMT)\\-03|(?:UTC|GMT)\\-03:?00.*|(?<=\\s)\\-03|\\-03:00|UTC\\-0300|\\-0300|GMT\\-03:00|UTC\\-02:30|UTC\\-02:30|(?:UTC|GMT)\\-2:30|UTC\\-02:30|(?:UTC|GMT)\\-02:?30.*|UTC\\-02:30|\\-02:30|UTC\\-0230|\\-0230|GMT\\-02:30|UTC\\-02:00|(?:UTC|GMT)\\-2|(?:UTC|GMT)\\-2:00|(?:UTC|GMT)\\-02|(?:UTC|GMT)\\-02:?00.*|(?<=\\s)\\-02|\\-02:00|UTC\\-0200|\\-0200|GMT\\-02:00|UTC\\-01:00|(?:UTC|GMT)\\-1|(?:UTC|GMT)\\-1:00|(?:UTC|GMT)\\-01|(?:UTC|GMT)\\-01:?00.*|(?<=\\s)\\-01|\\-01:00|UTC\\-0100|\\-0100|GMT\\-01:00|UTC\\-00:00|(?:UTC|GMT)\\-0|(?:UTC|GMT)\\-0:00|(?:UTC|GMT)\\-00|(?:UTC|GMT)\\-00:?00.*|(?<=\\s)\\-00|\\-00:00|UTC\\-0000|\\-0000|GMT\\-00:00|UTC\\+00:00|(?:UTC|GMT)\\+0|(?:UTC|GMT)\\+0:00|(?:UTC|GMT)\\+00|(?:UTC|GMT)\\+00:?00.*|(?<=\\s)\\+00|\\+00:00|UTC\\+0000|\\+0000|GMT\\+00:00|UTC\\+01:00|(?:UTC|GMT)\\+1|(?:UTC|GMT)\\+1:00|(?:UTC|GMT)\\+01|(?:UTC|GMT)\\+01:?00.*|(?<=\\s)\\+01|\\+01:00|UTC\\+0100|\\+0100|GMT\\+01:00|UTC\\+02:00|(?:UTC|GMT)\\+2|(?:UTC|GMT)\\+2:00|(?:UTC|GMT)\\+02|(?:UTC|GMT)\\+02:?00.*|(?<=\\s)\\+02|\\+02:00|UTC\\+0200|\\+0200|GMT\\+02:00|UTC\\+03:00|(?:UTC|GMT)\\+3|(?:UTC|GMT)\\+3:00|(?:UTC|GMT)\\+03|(?:UTC|GMT)\\+03:?00.*|(?<=\\s)\\+03|\\+03:00|UTC\\+0300|\\+0300|GMT\\+03:00|UTC\\+03:30|UTC\\+03:30|(?:UTC|GMT)\\+3:30|UTC\\+03:30|(?:UTC|GMT)\\+03:?30.*|UTC\\+03:30|\\+03:30|UTC\\+0330|\\+0330|GMT\\+03:30|UTC\\+04:00|(?:UTC|GMT)\\+4|(?:UTC|GMT)\\+4:00|(?:UTC|GMT)\\+04|(?:UTC|GMT)\\+04:?00.*|(?<=\\s)\\+04|\\+04:00|UTC\\+0400|\\+0400|GMT\\+04:00|UTC\\+04:30|UTC\\+04:30|(?:UTC|GMT)\\+4:30|UTC\\+04:30|(?:UTC|GMT)\\+04:?30.*|UTC\\+04:30|\\+04:30|UTC\\+0430|\\+0430|GMT\\+04:30|UTC\\+05:00|(?:UTC|GMT)\\+5|(?:UTC|GMT)\\+5:00|(?:UTC|GMT)\\+05|(?:UTC|GMT)\\+05:?00.*|(?<=\\s)\\+05|\\+05:00|UTC\\+0500|\\+0500|GMT\\+05:00|UTC\\+05:30|UTC\\+05:30|(?:UTC|GMT)\\+5:30|UTC\\+05:30|(?:UTC|GMT)\\+05:?30.*|UTC\\+05:30|\\+05:30|UTC\\+0530|\\+0530|GMT\\+05:30|UTC\\+05:45|UTC\\+05:45|(?:UTC|GMT)\\+5:45|UTC\\+05:45|(?:UTC|GMT)\\+05:?45.*|UTC\\+05:45|\\+05:45|UTC\\+0545|\\+0545|GMT\\+05:45|UTC\\+06:00|(?:UTC|GMT)\\+6|(?:UTC|GMT)\\+6:00|(?:UTC|GMT)\\+06|(?:UTC|GMT)\\+06:?00.*|(?<=\\s)\\+06|\\+06:00|UTC\\+0600|\\+0600|GMT\\+06:00|UTC\\+06:30|UTC\\+06:30|(?:UTC|GMT)\\+6:30|UTC\\+06:30|(?:UTC|GMT)\\+06:?30.*|UTC\\+06:30|\\+06:30|UTC\\+0630|\\+0630|GMT\\+06:30|UTC\\+07:00|(?:UTC|GMT)\\+7|(?:UTC|GMT)\\+7:00|(?:UTC|GMT)\\+07|(?:UTC|GMT)\\+07:?00.*|(?<=\\s)\\+07|\\+07:00|UTC\\+0700|\\+0700|GMT\\+07:00|UTC\\+08:00|(?:UTC|GMT)\\+8|(?:UTC|GMT)\\+8:00|(?:UTC|GMT)\\+08|(?:UTC|GMT)\\+08:?00.*|(?<=\\s)\\+08|\\+08:00|UTC\\+0800|\\+0800|GMT\\+08:00|UTC\\+08:45|UTC\\+08:45|(?:UTC|GMT)\\+8:45|UTC\\+08:45|(?:UTC|GMT)\\+08:?45.*|UTC\\+08:45|\\+08:45|UTC\\+0845|\\+0845|GMT\\+08:45|UTC\\+09:00|(?:UTC|GMT)\\+9|(?:UTC|GMT)\\+9:00|(?:UTC|GMT)\\+09|(?:UTC|GMT)\\+09:?00.*|(?<=\\s)\\+09|\\+09:00|UTC\\+0900|\\+0900|GMT\\+09:00|UTC\\+09:30|UTC\\+09:30|(?:UTC|GMT)\\+9:30|UTC\\+09:30|(?:UTC|GMT)\\+09:?30.*|UTC\\+09:30|\\+09:30|UTC\\+0930|\\+0930|GMT\\+09:30|UTC\\+10:00|UTC\\+10:00|UTC\\+10:00|(?:UTC|GMT)\\+10|(?:UTC|GMT)\\+10:?00.*|(?<=\\s)\\+10|\\+10:00|UTC\\+1000|\\+1000|GMT\\+10:00|UTC\\+10:30|UTC\\+10:30|UTC\\+10:30|UTC\\+10:30|(?:UTC|GMT)\\+10:?30.*|UTC\\+10:30|\\+10:30|UTC\\+1030|\\+1030|GMT\\+10:30|UTC\\+11:00|UTC\\+11:00|UTC\\+11:00|(?:UTC|GMT)\\+11|(?:UTC|GMT)\\+11:?00.*|(?<=\\s)\\+11|\\+11:00|UTC\\+1100|\\+1100|GMT\\+11:00|UTC\\+11:30|UTC\\+11:30|UTC\\+11:30|UTC\\+11:30|(?:UTC|GMT)\\+11:?30.*|UTC\\+11:30|\\+11:30|UTC\\+1130|\\+1130|GMT\\+11:30|UTC\\+12:00|UTC\\+12:00|UTC\\+12:00|(?:UTC|GMT)\\+12|(?:UTC|GMT)\\+12:?00.*|(?<=\\s)\\+12|\\+12:00|UTC\\+1200|\\+1200|GMT\\+12:00|UTC\\+12:45|UTC\\+12:45|UTC\\+12:45|UTC\\+12:45|(?:UTC|GMT)\\+12:?45.*|UTC\\+12:45|\\+12:45|UTC\\+1245|\\+1245|GMT\\+12:45|UTC\\+13:00|UTC\\+13:00|UTC\\+13:00|(?:UTC|GMT)\\+13|(?:UTC|GMT)\\+13:?00.*|(?<=\\s)\\+13|\\+13:00|UTC\\+1300|\\+1300|GMT\\+13:00|UTC\\+14:00|UTC\\+14:00|UTC\\+14:00|(?:UTC|GMT)\\+14|(?:UTC|GMT)\\+14:?00.*|(?<=\\s)\\+14|\\+14:00|UTC\\+1400|\\+1400|GMT\\+14:00|ACDT|ACST|ACT|ACWDT|ACWST|ADDT|ADMT|ADT|AEDT|AEST|AFT|AHDT|AHST|AKDT|AKST|AKTST|AKTT|ALMST|ALMT|AMST|AMT|ANAST|ANAT|ANT|APT|AQTST|AQTT|ARST|ART|ASHST|ASHT|AST|AWDT|AWST|AWT|AZOMT|AZOST|AZOT|AZST|AZT|BAKST|BAKT|BDST|BDT|BEAT|BEAUT|BIOT|BMT|BNT|BORT|BOST|BOT|BRST|BRT|BST|BTT|BURT|CANT|CAPT|CAST|CAT|CAWT|CCT|CDDT|CDT|CEDT|CEMT|CEST|CET|CGST|CGT|CHADT|CHAST|CHDT|CHOST|CHOT|CIST|CKHST|CKT|CLST|CLT|CMT|COST|COT|CPT|CST|CUT|CVST|CVT|CWT|CXT|ChST|DACT|DAVT|DDUT|DFT|DMT|DUSST|DUST|EASST|EAST|EAT|ECT|EDDT|EDT|EEDT|EEST|EET|EGST|EGT|EHDT|EMT|EPT|EST|ET|EWT|FET|FFMT|FJST|FJT|FKST|FKT|FMT|FNST|FNT|FORT|FRUST|FRUT|GALT|GAMT|GBGT|GEST|GET|GFT|GHST|GILT|GIT|GMT|GST|GYT|HAA|HAC|HADT|HAE|HAP|HAR|HAST|HAT|HAY|HDT|HKST|HKT|HLV|HMT|HNA|HNC|HNE|HNP|HNR|HNT|HNY|HOVST|HOVT|HST|ICT|IDDT|IDT|IHST|IMT|IOT|IRDT|IRKST|IRKT|IRST|ISST|IST|JAVT|JCST|JDT|JMT|JST|JWST|KART|KDT|KGST|KGT|KIZST|KIZT|KMT|KOST|KRAST|KRAT|KST|KUYST|KUYT|KWAT|LHDT|LHST|LINT|LKT|LMT|LMT|LMT|LMT|LRT|LST|MADMT|MADST|MADT|MAGST|MAGT|MALST|MALT|MART|MAWT|MDDT|MDST|MDT|MEST|MESZ|MET|MEZ|MHT|MIST|MIT|MMT|MOST|MOT|MPT|MSD|MSK|MSM|MST|MUST|MUT|MVT|MWT|MYT|NCST|NCT|NDDT|NDT|NEGT|NEST|NET|NFT|NMT|NOVST|NOVT|NPT|NRT|NST|NT|NUT|NWT|NZDT|NZMT|NZST|OMSST|OMST|ORAST|ORAT|PDDT|PDT|PEST|PET|PETST|PETT|PGT|PHOT|PHST|PHT|PKST|PKT|PLMT|PMDT|PMMT|PMST|PMT|PNT|PONT|PPMT|PPT|PST|PT|PWT|PYST|PYT|QMT|QYZST|QYZT|RET|RMT|ROTT|SAKST|SAKT|SAMT|SAST|SBT|SCT|SDMT|SDT|SEČ|SET|SELČ|SGT|SHEST|SHET|SJMT|SLT|SMT|SRET|SRT|SST|STAT|SVEST|SVET|SWAT|SYOT|TAHT|TASST|TAST|TBIST|TBIT|TBMT|TFT|THA|TJT|TKT|TLT|TMT|TOST|TOT|TRST|TRT|TSAT|TVT|ULAST|ULAT|URAST|URAT|UT|UTC|UYHST|UYST|UYT|UZST|UZT|VEČ|VET|VLAST|VLAT|VOLST|VOLT|VOST|VUST|VUT|WARST|WART|WAST|WAT|WDT|WEDT|WEMT|WEST|WET|WFT|WGST|WGT|WIB|WIT|WITA|WMT|WSDT|WSST|WST|WT|XJT|YAKST|YAKT|YAPT|YDDT|YDT|YEKST|YEKST|YEKT|YEKT|YERST|YERT|YPT|YST|YWT|zzz|Z|ZEČ"
+}

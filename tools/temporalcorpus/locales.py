@@ -5,7 +5,10 @@ Writes internal/temporal/dateparser_data.json from the reference venv (dateparse
 de the detection word characters, the normalized simplifications, the sentence splitter, the known words in
 split order, the cleaned split dictionary and the weekday-modifier entries; the two timezone pattern families
 of pop_tz_offset_from_string; and the code point classes of the regex module (\\w \\d \\s) and of str.isdigit.
---check regenerates into memory and fails if the file on disk differs.
+Also writes internal/temporal/dateparse/locales.json for the date search (P3.15): per locale the date order, skip
+words, the normalized dictionary in order, ambiguous meanings, weekday/month conflicts, month translations and
+the relative-expression patterns with their translations; and the timezone-name pattern.
+--check regenerates both into memory and fails if a file on disk differs.
 """
 
 import argparse
@@ -15,6 +18,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "internal", "temporal", "dateparser_data.json")
+SEARCH_OUT = os.path.join(ROOT, "internal", "temporal", "dateparse", "locales.json")
 LOCALES = ("en", "ru", "de")
 
 
@@ -71,6 +75,41 @@ def _tz():
     }
 
 
+def _search_locale(loc, settings):
+    import regex
+
+    info = loc.info
+    dictionary = loc._get_dictionary(settings)
+    assert list(settings.SKIP_TOKENS) == ["t"] and "t" not in dictionary._dictionary
+    relative = []
+    for pattern, repl in loc._get_relative_translations(settings).items():
+        assert regex.fullmatch(r"(?:in )?\\1 [a-z]+(?: ago)?", repl), repl
+        relative.append([pattern.pattern.replace("(?P<n>", "("), repl])
+    return {
+        "date_order": info["date_order"],
+        "skip": info.get("skip", []),
+        "dictionary": [[k, v] for k, v in dictionary._dictionary.items()],
+        "meanings": {k: v for k, v in dictionary._meanings.items() if len(v) > 1},
+        "weekday_month_conflicts": dictionary._weekday_month_conflicts,
+        "month_translations": sorted(dictionary._month_translations),
+        "relative_strings": dictionary._get_sorted_relative_strings_from_cache(),
+        "relative_translations": relative,
+    }
+
+
+def build_search():
+    from dateparser.conf import settings
+    from dateparser.search import _search_with_detection as search
+    from dateparser.timezone_parser import _tz_regexes
+
+    available = search.available_language_map
+    data = {
+        "locales": {code: _search_locale(available[code], settings) for code in LOCALES},
+        "tz_names": _tz_regexes().names.pattern,
+    }
+    return json.dumps(data, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
+
+
 def build():
     import regex
     from dateparser.conf import settings
@@ -97,16 +136,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
-    text = build()
-    if args.check:
-        with open(OUT, encoding="utf-8") as f:
-            if f.read() != text:
-                sys.exit(f"{os.path.relpath(OUT, ROOT)} is stale: run tools/temporalcorpus/locales.py")
-        print("up to date")
-        return
-    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
-        f.write(text)
-    print(f"wrote {os.path.relpath(OUT, ROOT)}")
+    for out, text in ((OUT, build()), (SEARCH_OUT, build_search())):
+        if args.check:
+            with open(out, encoding="utf-8") as f:
+                if f.read() != text:
+                    sys.exit(f"{os.path.relpath(out, ROOT)} is stale: run tools/temporalcorpus/locales.py")
+            print(f"{os.path.relpath(out, ROOT)} up to date")
+            continue
+        with open(out, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+        print(f"wrote {os.path.relpath(out, ROOT)}")
 
 
 if __name__ == "__main__":
