@@ -108,6 +108,7 @@ Hermes пишет только async (`retain_async`, 17 §2), а дамп ср�
 | схемы | `testdata/schemas/` (`tools/schemas/dump_schemas.py`) | P2.4 |
 | профили | `harness/profiles/exact-retain.env`, `exact-retain-mock.env` (= `exact.env`/`exact-mock.env` + `HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION=false` + `HSRUN_SQL_LOG=all`) | P2.0 |
 | эмбеддинги без ключа | `harness/devstub/devstub.py` (апстрим по умолчанию для профилей с MockLLM) | — |
+| LLM без ключа (D13) | `cmd/hsfakellm`, `internal/harness/fakellm`; профили `exact-fake.env` (= `exact-retain` + `HSRUN_UPSTREAM=fake`), `exact-fake-consolidation.env` (= `exact` + fake); `hsrun --upstream fake` поднимает его в процессе | P2.F |
 | патчи референса | `harness/refpatch/NN-*.patch` + `applied.lock`, применяются к `.venv-ref` скриптом `scripts/harness/apply-refpatches.sh` (флага на прогон нет) | P2.23 (RP-5) |
 | инварианты | `harness/sql/invariants/*.sql` (по файлу на запрос; заголовки `-- source/phase/severity/requires`) | P2.31, P2.35 |
 | гейт-скрипты | `scripts/gate/` (в ранней редакции плана — `scripts/gates/`) | P2.35, P2.36, P2.39 |
@@ -234,6 +235,16 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
 
 ### Трек A — корпус, фикстуры, голдены (без серверного Go)
 
+**P2.F — Тестирование без LLM: `hsfakellm`** [P2.0] [CLOUD-OK, 1] (добавлена 2026-12-07, решение D13)
+- Выход: `cmd/hsfakellm` + `internal/harness/fakellm` (OpenAI-совместимые `/v1/chat/completions` и
+  `/v1/embeddings`, детерминированные; извлечение фактов, консолидация, dedup, проба, минимальный ответ по схеме
+  для остального; сбои маркером/заголовком/флагом; эмбеддинги devstub побайтно); профили `exact-fake.env`,
+  `exact-fake-consolidation.env`; `hsrun --upstream fake`; D13 в README §3; правки P2.2, P2.3, P2.34, P2.34b, P2.36
+  и P3.7b/P3.8.
+- Проверка: `go test ./internal/harness/fakellm/` (детерминизм на всех записанных запросах фазы 0, все golden-схемы,
+  каждый режим сбоя, побайтное равенство с devstub); 3 сценария фазы 0 записаны Python против fake и дважды
+  воспроизведены на свежих БД: 0 промахов, дампы идентичны. Отчёт `docs/reports/phase-2/P2.F.md`.
+
 **P2.1 — Корпус сценариев retain** [P2.0] [CLOUD-OK, 1]
 - Вход: 04 §13 п.3, 14 §9 (правила корпуса: один документ на вызов в exact-гейтах, всегда `event_date`, нет
   дублирующихся текстов), 17 F5 (форма запросов Hermes).
@@ -260,14 +271,18 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
   выше; `webhook` — профиль с `WORKER_ENABLED=false`; запрет имён сущностей с совпадающими lower-триграммными
   множествами в одном банке, кроме сценариев с тегом `entity-tie`); число новых сценариев ≥ 40.
 
-**P2.2 — Запись фикстур синтетики и LoCoMo** [P2.1] [MAC-ONLY (ключ OpenRouter), 1]
-- Вход: P2.1, прод-модель `openai/gpt-6-luna`, эмбеддинги `openai/text-embedding-3-small` через провайдер
-  `openai` + base URL (14 §7.1). Бюджет (время и токены) считается до старта по замерам P0.19 на сценарий;
-  если он больше 1 дня — задача делится по семействам сценариев.
-- Выход: `recordings/retain/<scenario>/` (коммитится).
-- Проверка: `hsrun run --server python --profile exact-retain --mode record --recordings recordings --corpus retain …`
-  затем `hsrun repeat --server python --profile exact-retain --mode replay --runs 3 …`: 0 промахов, три дампа и множества запросов
-  идентичны записи. Сценарии, которые не стабилизируются, помечаются и разбираются, а не исключаются молча.
+**P2.2 — Запись фикстур синтетики и LoCoMo** [P2.1, P2.F] [CLOUD-OK (D13: без ключа), 1]
+- Вход: P2.1; апстрим — `hsfakellm` (D13, P2.F): Python пишет через настоящий провайдер openrouter
+  (OpenAICompatibleLLM) профилем `exact-fake` (= `exact-retain` + `HSRUN_UPSTREAM=fake`), эмбеддинги — devstub
+  из того же `hsfakellm`. Сценарии фазы 0 (S10–S21q, L01), уже записанные с настоящими ответами `gpt-6-luna`
+  (`recordings/{synthetic,locomo}`), не перезаписываются: G2.4 идёт и на них.
+- Выход: `recordings/retain/<scenario>/` (fake-записи, коммитятся; ключи — ключи `exact-retain`).
+- Проверка: `hsrun run --server python --profile exact-fake --mode record --recordings recordings --corpus retain …`
+  затем `hsrun repeat --server python --profile exact-fake --mode replay --runs 3 …`: 0 промахов, три дампа и
+  множества запросов идентичны записи. Сценарии, которые не стабилизируются, помечаются и разбираются, а не
+  исключаются молча.
+- Отложено (необязательно, решение пользователя по бюджету): живая подтверждающая запись `gpt-6-luna` профилем
+  `exact-retain` с `--budget-usd`; бюджет считается до старта по замерам P0.19.
 
 **P2.3 — Приватный корпус `family`** [P2.1] [MAC-ONLY, 0.5]
 - Вход: выгрузка P0.15 (`corpus/private/`), `task_payload` 8 дочерних операций `retain` банка `family`
@@ -275,7 +290,8 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
 - Выход: `corpus/private/family/` (gitignored) — сценарий «пересоздать банк»: 8 POST в порядке `created_at`
   дочерних операций, каждый с теми же items, `document_id`, `update_mode`, `event_date`, `observation_scopes`
   и metadata, что в `task_payload` (границы items и история append сохраняются); записи в
-  `recordings/private/family/`.
+  `recordings/private/family/` — против `hsfakellm` профилем `exact-fake` (D13); настоящие ответы `family`
+  остаются в записях фазы 0 (`recordings/private/family`, P0.15), живая перезапись отложена.
 - Проверка: как в P2.2; до записи прогон на Python даёт 38 чанков (34 у seed-документа) и 1 append, как в 17 §3.5;
   `git check-ignore corpus/private/family` возвращает путь.
 
@@ -583,14 +599,18 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
   `store_document_text=false`).
 - Выход: сценарии `corpus/retain-modes/` (verbose, verbatim, custom с фигурными скобками в
   инструкциях, chunks, provider `none`, strict schema, causal off, optional dims, labels enum/text/map, соседи,
-  без текста документа) и их фикстуры.
+  без текста документа) и их фикстуры — записаны против `hsfakellm` (D13: он строит ответ по схеме каждого
+  варианта, тест `TestGoldenSchemas` покрывает все 390 вариантов golden-схем); запись CLOUD-OK. Живая запись — отложена.
 - Проверка: replay-гейт G2.4 на этом наборе (в P2.36b).
 
 **P2.34b — Сценарии сбоев извлечения** [P2.31] [CLOUD-OK, 1]
 - Вход: 04 §4.1–4.2 (повторы, `_ENVELOPE_CORRECTION`, `_shape_repair_message`, auto-split, классификация ошибок,
   P2-FC-4), 14 §7.5 (упорядоченный список ответов на ключ), 14 §9 (ретраи — отдельным сценарием), P2-DV-8.
 - Выход: `corpus/retain-faults/` и `recordings/retain-faults/`: записи снимает Python в режиме `record` против
-  скриптового апстрима (`harness/devstub`, режим fault: ответ по номеру вызова), без ключей. Случаи: нет
+  `hsfakellm` (D13, P2.F) профилем `exact-fake`, без ключей; сбой задаёт маркер `[[fake-fault:<mode>[:N|:always]]]`
+  в тексте элемента (режимы `malformed`, `truncated` с `finish_reason=length`, `wrong_schema`, `drifted_keys`,
+  `empty`, `prose`, `context_length`, `http401`/`http403`/`429`/`http5xx`, `slow`, `timeout`; без параметра сбой
+  бьёт только первую попытку, re-ask получает нормальный ответ; `:N` — первые N одинаковых запросов). Случаи: нет
   конверта; ключи «уплыли» (меньше 80% совпадения); `finish_reason=length` (`OutputTooLong`, auto-split); 400 с
   текстом про лимит токенов (`ValueError`); 401/403; неисправимый ответ (операция `failed`); сбой одного из
   2–3 детей batch-родителя (свёртка родителя).
@@ -607,6 +627,10 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
 - Проверка: G2.3.
 
 **P2.36 — Replay-гейт G2-prod: синтетика, LoCoMo, сбои** [P2.2, P2.28, P2.31, P2.32, P2.34b] [CLOUD-OK, 2]
+- Вход (D13): настоящие записи фазы 0 (`recordings/{synthetic,locomo}`, корпус фазы 0 S10–S21q, L01) и
+  fake-записи P2.2/P2.34b (`recordings/retain`, `recordings/retain-faults`). Каждый сценарий из
+  `recordings/retain` гоняется профилем `exact-retain` (ключи те же, что у `exact-fake`). Отчёт отмечает, что
+  живая подтверждающая запись `gpt-6-luna` отложена.
 - Цикл отладки до 0 промахов и пустых диффов. Каждый найденный источник различий: исправление Go, или строка в
   `docs/deviations.md`, или патч референса (D5) с последствием для прода. Ведётся `out/triage/phase2.md` (класс
   расхождения, сценарии, решение); на один класс не больше 0.5 дня, дальше — отдельная задача или строка в
@@ -900,7 +924,8 @@ hsrun repeat --server go --runs 5 … --out out/prod/<s>/go
 - SQL переносится дословно; golden SQL — захват `log_statement=all` по шагам. Postgres в харнесе под libfaketime.
 - Любое расхождение с Python принимается гейтом только после строки в docs/deviations.md (§6 плана).
   Если не уверен, что расхождение допустимо, — воспроизводи оригинал.
-- MAC-ONLY задачи (P2.2, P2.3, P2.34-запись, P2.37) не делай в облаке; отметь их как ожидающие.
+- MAC-ONLY задачи (P2.3, P2.37) не делай в облаке; отметь их как ожидающие. P2.2 и запись P2.34 по D13 идут против
+  hsfakellm (профиль exact-fake) без ключа; платных вызовов LLM нет.
 - G2-prod = синтетика + LoCoMo + retain-faults в облаке; приватный P2.37 — подпись на Mac, не блокирует
   начало фазы 3, но обязательна до тени фазы 6.
 - Фаза закрыта, когда scripts/gate/phase2.sh --full зелёный дважды подряд и P2.37 выполнена. После G2-prod и

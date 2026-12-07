@@ -21,6 +21,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/dump"
+	"github.com/nkopylov/hindsight-go-port/internal/harness/fakellm"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/invariants"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/pgctl"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/proc"
@@ -44,10 +45,10 @@ func (f *runFlags) register(fs *flag.FlagSet) {
 	fs.StringVar(&f.goBin, "go-bin", "", "--server go: the server binary (default: go build ./cmd/hindsight-api)")
 	fs.StringVar(&f.scenarios, "scenario", "", "scenario files or corpus names (S13 or S13-...), comma-separated (required)")
 	fs.StringVar(&f.out, "out", "", "output directory, recreated (required)")
-	fs.StringVar(&f.mode, "mode", "", "proxy mode: record | replay | replay-or-record (default: record for a MockLLM profile, else replay)")
-	fs.StringVar(&f.recordings, "recordings", "", "fixture root (default: <out>/fixtures for a MockLLM profile, else recordings)")
+	fs.StringVar(&f.mode, "mode", "", "proxy mode: record | replay | replay-or-record (default: record for a MockLLM or fake-upstream profile, else replay)")
+	fs.StringVar(&f.recordings, "recordings", "", "fixture root (default: <out>/fixtures for a MockLLM or fake-upstream profile, else recordings)")
 	fs.StringVar(&f.corpus, "corpus", "", "fixture corpus under the root (default: the scenario's corpus, else smoke)")
-	fs.StringVar(&f.upstream, "upstream", "", "upstream for record modes: devstub or an OpenAI-compatible base URL (default: devstub for a MockLLM profile, else https://openrouter.ai/api/v1)")
+	fs.StringVar(&f.upstream, "upstream", "", "upstream for record modes: fake (in-process hsfakellm), devstub or an OpenAI-compatible base URL (default: the profile's HSRUN_UPSTREAM, devstub for a MockLLM profile, else https://openrouter.ai/api/v1)")
 	fs.StringVar(&f.keyEnv, "upstream-key-env", "OPENROUTER_API_KEY", "env var with the upstream API key")
 	budget, _ := strconv.ParseFloat(os.Getenv("HSRUN_BUDGET_USD"), 64)
 	fs.Float64Var(&f.budgetUSD, "budget-usd", budget, "record modes against a paid (non-loopback) upstream: spend cap in USD, required (default $HSRUN_BUDGET_USD)")
@@ -97,6 +98,7 @@ type session struct {
 	tools    *tools
 	profile  *proc.Profile
 	mock     bool
+	fakeUp   bool // the upstream is the in-process hsfakellm (D13): keyless like mock, chat allowed
 	real     bool // a real-clock profile (prod.env): production mode, P0.24
 	sqlLog   bool // HSRUN_SQL_LOG=all: per-step statement capture into sql.jsonl
 	lazyIdx  bool // VECTOR_INDEX_MIN_ROWS >= 1e9
@@ -109,6 +111,7 @@ type session struct {
 	suite    *invariants.Suite
 	schema   string
 	devstub  *proc.Process
+	fake     *fakellm.Running
 	goBin    string
 	outDir   string
 	scens    []*scenario.Scenario
@@ -144,6 +147,11 @@ func newSession(f runFlags) (*session, error) {
 		return nil, fmt.Errorf("profile %s: HSRUN_CLOCK must be file or real", f.profile)
 	}
 	s.mock = s.profile.Vals["HINDSIGHT_API_LLM_PROVIDER"] == "mock"
+	if f.upstream == "" {
+		f.upstream = s.profile.Meta("UPSTREAM")
+		s.flags.upstream = f.upstream
+	}
+	s.fakeUp = f.upstream == "fake"
 	switch v := s.profile.Meta("SQL_LOG"); v {
 	case "":
 	case "all":
@@ -194,7 +202,7 @@ func newSession(f runFlags) (*session, error) {
 	mode := f.mode
 	if mode == "" {
 		mode = string(replay.ModeReplay)
-		if s.mock {
+		if s.mock || s.fakeUp {
 			mode = string(replay.ModeRecord)
 		}
 	}
@@ -204,7 +212,7 @@ func newSession(f runFlags) (*session, error) {
 	root := f.recordings
 	if root == "" {
 		root = filepath.Join(tl.Root, "recordings")
-		if s.mock {
+		if s.mock || s.fakeUp {
 			root = filepath.Join(s.outDir, "fixtures")
 		}
 	}
@@ -249,11 +257,19 @@ func (s *session) prepare(ctx context.Context) error {
 			up = "devstub"
 		}
 	}
-	if up == "devstub" {
+	switch up {
+	case "devstub":
 		var err error
 		if up, err = s.startDevstub(ctx); err != nil {
 			return err
 		}
+	case "fake":
+		var err error
+		if s.fake, err = fakellm.Start(fakellm.Options{}, 0); err != nil {
+			return err
+		}
+		up = s.fake.URL
+		fmt.Printf("hsfakellm (in-process) on %s\n", up)
 	}
 	s.upstream = &replay.HTTPUpstream{BaseURL: up, APIKey: os.Getenv(s.flags.keyEnv),
 		Client: &http.Client{Timeout: 20 * time.Minute}, MaxAttempts: 5, Backoff: 2 * time.Second}
@@ -279,6 +295,9 @@ func (s *session) startDevstub(ctx context.Context) (string, error) {
 func (s *session) close() {
 	if s.devstub != nil {
 		_ = s.devstub.Stop(syscall.SIGTERM, 5*time.Second)
+	}
+	if s.fake != nil {
+		_ = s.fake.Close()
 	}
 }
 
