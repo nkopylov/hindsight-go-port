@@ -107,6 +107,7 @@
   "hindsight_api.engine.search.tags.TagGroupAnd": {
    "cls": "TagGroupAnd",
    "config": {
+    "serialize_by_alias": true,
     "title": "TagGroupAnd",
     "validate_by_alias": true,
     "validate_by_name": true
@@ -219,6 +220,7 @@
   "hindsight_api.engine.search.tags.TagGroupNot": {
    "cls": "TagGroupNot",
    "config": {
+    "serialize_by_alias": true,
     "title": "TagGroupNot",
     "validate_by_alias": true,
     "validate_by_name": true
@@ -271,6 +273,7 @@
   "hindsight_api.engine.search.tags.TagGroupOr": {
    "cls": "TagGroupOr",
    "config": {
+    "serialize_by_alias": true,
     "title": "TagGroupOr",
     "validate_by_alias": true,
     "validate_by_name": true

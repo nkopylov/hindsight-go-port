@@ -31,12 +31,17 @@ type Model struct {
 	Class  string
 	Fields *pyjson.OrderedMap
 	Set    []string
+	// DumpKeys are the field names a dump writes under another key (serialize_by_alias).
+	DumpKeys map[string]string
 }
 
 // Dump is model_dump(mode="json") for the value kinds a request model holds.
 func (m *Model) Dump() *pyjson.OrderedMap {
 	out := pyjson.NewOrderedMap()
 	for k, v := range m.Fields.All() {
+		if a, ok := m.DumpKeys[k]; ok {
+			k = a
+		}
 		out.Set(k, dumpValue(v))
 	}
 	return out
@@ -68,6 +73,8 @@ func dumpValue(v any) any {
 			out.Set(k, dumpValue(e))
 		}
 		return out
+	case DateTime:
+		return x.JSON()
 	}
 	return v
 }
@@ -139,6 +146,8 @@ func (v *validator) validate(s *Schema, in any) (any, []ErrorDetail) {
 		return v.union(s, in)
 	case "model":
 		return v.model(s, in)
+	case "datetime":
+		return v.datetime(s, in)
 	case "function-after", "function-before", "function-plain", "function-wrap":
 		return v.function(s, in)
 	}
@@ -682,6 +691,16 @@ func (v *validator) model(s *Schema, in any) (any, []ErrorDetail) {
 		}
 	}
 	out := &Model{Class: s.Cls, Fields: pyjson.NewOrderedMap()}
+	if b, ok := s.Config["serialize_by_alias"].(bool); ok && b {
+		for _, f := range fields.Fields {
+			if f.SerializationAlias != "" {
+				if out.DumpKeys == nil {
+					out.DumpKeys = map[string]string{}
+				}
+				out.DumpKeys[f.Name] = f.SerializationAlias
+			}
+		}
+	}
 	used := map[string]bool{}
 	var errs []ErrorDetail
 	for _, f := range fields.Fields {

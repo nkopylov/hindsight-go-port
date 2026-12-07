@@ -55,6 +55,8 @@ type Field struct {
 	Type            string  `json:"type"`
 	Schema          *Schema `json:"schema"`
 	ValidationAlias any     `json:"validation_alias"`
+	// SerializationAlias is the dump key when the model's config serializes by alias.
+	SerializationAlias string `json:"serialization_alias"`
 }
 
 // Choice is a union member and its optional label.
