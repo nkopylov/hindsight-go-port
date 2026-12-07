@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21m-rooms/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Room 102 of the town hall has a working projector and seats thirty people.",
+        "timestamp": "2026-02-26T11:00:00+01:00",
+        "document_id": "rooms-2"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s21m-rooms",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "098291b7-8e75-40b0-bf4a-f540b72be494",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Room 102 of the town hall has a working projector and seats thirty people.",
+        "document_id": "rooms-2",
+        "timestamp": "T0-255600.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s21m-rooms",
+    "items_count": 1,
+    "operation_id": "OP6",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

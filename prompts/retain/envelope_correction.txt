@@ -1,0 +1,1 @@
+Your reply was not a JSON object with a top-level "facts" array. Reply again with exactly {"facts": [...]} following the schema, with no wrapper object around it. If the text holds no facts, reply {"facts": []}.

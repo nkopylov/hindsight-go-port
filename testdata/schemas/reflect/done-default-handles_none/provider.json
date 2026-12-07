@@ -1,0 +1,45 @@
+{
+  "type": "object",
+  "properties": {
+    "answer": {
+      "type": "string",
+      "description": "Your response as well-formatted markdown. Use headers, lists, bold/italic, and code blocks for clarity. NEVER include memory IDs, UUIDs, or 'Memory references' in this text - put IDs only in memory_ids array. LANGUAGE: By default, write in the SAME language as the user's question. However, if a language directive in the system prompt specifies a different language, follow that directive instead."
+    },
+    "memory_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Array of memory IDs that support your answer (put IDs here, NOT in answer text)",
+      "maxItems": 0
+    },
+    "mental_model_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Array of mental model IDs that support your answer",
+      "maxItems": 0
+    },
+    "observation_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Array of observation IDs that support your answer",
+      "maxItems": 0
+    },
+    "answer_found": {
+      "type": "boolean",
+      "description": "true if what you retrieved states the answer to the question. false if you are reporting that nothing (or not enough) is known about it."
+    }
+  },
+  "required": [
+    "answer",
+    "memory_ids",
+    "mental_model_ids",
+    "observation_ids",
+    "answer_found"
+  ],
+  "additionalProperties": false
+}

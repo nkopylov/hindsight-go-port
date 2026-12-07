@@ -1,0 +1,53 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s17-tags/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Leopold Ambry's daughter Marit starts violin lessons with the music teacher Anselm Rook in April.",
+        "timestamp": "2026-02-26T18:00:00+01:00",
+        "document_id": "tags-1",
+        "tags": [
+          "family",
+          "music"
+        ],
+        "observation_scopes": "per_tag"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s17-tags",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "4813bae5-6878-4e18-8653-7c3bf9584b6b",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Leopold Ambry's daughter Marit starts violin lessons with the music teacher Anselm Rook in April.",
+        "document_id": "tags-1",
+        "observation_scopes": "per_tag",
+        "tags": [
+          "family",
+          "music"
+        ],
+        "timestamp": "T0-230400.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s17-tags",
+    "items_count": 1,
+    "operation_id": "OP3",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

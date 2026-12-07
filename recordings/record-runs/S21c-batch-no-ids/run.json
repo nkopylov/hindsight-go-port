@@ -1,0 +1,78 @@
+{
+  "scenario": "S21c-batch-no-ids",
+  "corpus": "synthetic",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain-batch",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s21c-batch/memories",
+      "status": 200
+    },
+    {
+      "name": "02-documents",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/s21c-batch/documents",
+      "status": 200
+    },
+    {
+      "name": "03-recall",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s21c-batch/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "04-dump",
+      "kind": "dump",
+      "dump": "steps/04-dump/dump"
+    },
+    {
+      "name": "05-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 5,
+      "embeddings": 13
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 10,
+          "completion_tokens": 5,
+          "total_tokens": 15,
+          "cost": 0.0000035
+        },
+        "upstream": {
+          "prompt_tokens": 13578,
+          "completion_tokens": 1563,
+          "total_tokens": 15141,
+          "reasoning_tokens": 1012,
+          "cost": 0.00098138
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1,
+          "cost": 2e-8
+        },
+        "upstream": {
+          "prompt_tokens": 415,
+          "total_tokens": 415,
+          "cost": 0.0000083
+        }
+      }
+    }
+  }
+}

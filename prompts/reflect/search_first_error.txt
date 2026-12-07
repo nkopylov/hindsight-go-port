@@ -1,0 +1,1 @@
+You must search for information first. Use search_mental_models(), search_observations(), or recall() before providing your final answer.

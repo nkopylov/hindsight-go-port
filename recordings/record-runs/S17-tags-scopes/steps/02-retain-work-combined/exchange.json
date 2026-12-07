@@ -1,0 +1,53 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s17-tags/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Leopold Ambry moved the quarterly budget review with the harbour office to the 12th of March.",
+        "timestamp": "2026-02-27T09:00:00+01:00",
+        "document_id": "tags-2",
+        "tags": [
+          "work",
+          "harbour"
+        ],
+        "observation_scopes": "combined"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s17-tags",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "b5b064f3-2ac8-4105-a66c-26f0aab995bc",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Leopold Ambry moved the quarterly budget review with the harbour office to the 12th of March.",
+        "document_id": "tags-2",
+        "observation_scopes": "combined",
+        "tags": [
+          "work",
+          "harbour"
+        ],
+        "timestamp": "T0-176400.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s17-tags",
+    "items_count": 1,
+    "operation_id": "OP6",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

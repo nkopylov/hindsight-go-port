@@ -1,0 +1,73 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/s21i-meta/documents/ferry-log",
+  "status": 200,
+  "body": {
+    "id": "ferry-log",
+    "bank_id": "s21i-meta",
+    "original_text": "The ferry winch was greased and its cable replaced; the ferryman Anselm Delacorte signed the log.",
+    "content_hash": "a6361fe54b2eb24b57b5d9502a2de59855e3e88b6b7d94b5e2d071117e7590d1",
+    "created_at": "2026-03-01T09:00:00+00:00",
+    "updated_at": "2026-03-01T10:00:00+00:00",
+    "memory_unit_count": 1,
+    "nodes_by_fact_type": {
+      "world": 1,
+      "experience": 0,
+      "observation": 3
+    },
+    "tags": [
+      "ferry",
+      "maintenance",
+      "harbour"
+    ],
+    "document_metadata": {
+      "source": "logbook",
+      "revision": "2",
+      "checked_by": "Edric Lowe"
+    },
+    "retain_params": {
+      "metadata": {
+        "source": "logbook",
+        "revision": "2",
+        "checked_by": "Edric Lowe"
+      },
+      "event_date": "2026-02-28T16:00:00+01:00"
+    },
+    "observation_scopes": null,
+    "attachments": null
+  },
+  "normalized_body": {
+    "attachments": null,
+    "bank_id": "s21i-meta",
+    "content_hash": "a6361fe54b2eb24b57b5d9502a2de59855e3e88b6b7d94b5e2d071117e7590d1",
+    "created_at": "T0+0.000000",
+    "document_metadata": {
+      "checked_by": "Edric Lowe",
+      "revision": "2",
+      "source": "logbook"
+    },
+    "id": "ferry-log",
+    "memory_unit_count": 1,
+    "nodes_by_fact_type": {
+      "experience": 0,
+      "observation": 3,
+      "world": 1
+    },
+    "observation_scopes": null,
+    "original_text": "The ferry winch was greased and its cable replaced; the ferryman Anselm Delacorte signed the log.",
+    "retain_params": {
+      "event_date": "T0-64800.000000",
+      "metadata": {
+        "checked_by": "Edric Lowe",
+        "revision": "2",
+        "source": "logbook"
+      }
+    },
+    "tags": [
+      "ferry",
+      "maintenance",
+      "harbour"
+    ],
+    "updated_at": "T0+3600.000000"
+  }
+}

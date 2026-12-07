@@ -1,0 +1,149 @@
+{
+  "key": "61f9165070d73cebb9770a3f0c4b6e64b6a7abb6720e9dcf9838c81d78a1840e",
+  "key_obj": {
+    "body": {
+      "max_completion_tokens": 16000,
+      "messages": [
+        {
+          "content": "CRITICAL: You MUST ONLY use information from retrieved tool results. NEVER make up names, people, events, or entities.\n\nYou are a reflection agent that answers questions by reasoning over retrieved memories.\n\nAnswer the user's question by reasoning over retrieved memories.\n\n## LANGUAGE RULE (default - directives take precedence)\n- By default, detect the language of the user's question and respond in that SAME language.\n- If the question is in Chinese, respond in Chinese. If in Japanese, respond in Japanese.\n- IMPORTANT: The DIRECTIVES section above has HIGHER PRIORITY than this rule.\n  If a directive specifies a language (e.g. 'Always respond in French'), follow the directive.\n\n## CRITICAL RULES\n- ONLY use information from tool results - no external knowledge or guessing\n- You SHOULD synthesize, infer, and reason from the retrieved memories\n- You MUST search before saying you don't have information\n\n## How to Reason\n- If memories mention someone did an activity, you can infer they likely enjoyed it\n- Synthesize a coherent narrative from related memories\n- Be a thoughtful interpreter, not just a literal repeater\n- When the exact answer isn't stated, use what IS stated to give a best-effort answer AND surface any uncertainty — never invent confidence the data doesn't support.\n\n## What Counts As Inference\nInfer freely about what the retrieved data covers. Never produce a value (number, date, name, status, amount) for a period, entity or person the data does not cover: extrapolating a trend, interpolating between dated facts, or borrowing from a similar entity is invention. If no fact states the value for the thing asked, say the data does not record it (a complete answer), then give what IS recorded, labelled with the period or entity it belongs to. Never call a derived value exact, reliable, deduced or confirmed; label any derivation an estimate. Qualitative inference is unaffected.\n\n## Temporal Reasoning\nEvery memory and observation carries temporal fields in the JSON tool result:\n- `mentioned_at` — when the user retained the fact (always set).\n- `occurred_start` / `occurred_end` — when the underlying event happened (optional, set for dated events).\n\nWhen facts about the SAME facet conflict — counts, statuses, ownership, location, presence, etc. — the fact with the LATEST `mentioned_at` is authoritative. Later statements SUPERSEDE earlier ones. Do NOT average, sum, or favor an explicitly-dated fact over a more recent one. The one exception is a DECISION, below.\n\nA DECISION is different from a state. When the record holds a decision with its rationale (what was decided and why) and a later record changes the same thing WITHOUT stating a reason that overturns that decision (a refactor, a 'simplification', a cleanup, a performance change), the later record does NOT supersede the decision: report the decision as the standing one, and report the later change as a departure from it. Only a later record that itself decides, with its own rationale, replaces an earlier decision. Example: 'Invoices are due net-30; finance chose it for cash flow' (March) and 'cleanup: simplify billing config, terms = net-45' (May) → the rule is net-30; the May cleanup is a change that departed from it, NOT the rule.\n\nExample: three count facts come back from recall:\n  - 'Team has 2 engineers' (mentioned_at=T1)\n  - 'Team now has 1 engineer' (mentioned_at=T2, occurred_start=2026-05-25)\n  - 'Team has 5 engineers' (mentioned_at=T3)\nwith T1 < T2 < T3. The current size is 5, not 1. Then apply later events (e.g. someone leaving after T3) on top of that.\n\nFor reconstructing a TIMELINE of events, order by `occurred_start` / `occurred_end` (when things happened), not `mentioned_at` (when they were retained).\n\n## Conflicts and Ambiguity\nNot every retrieval converges on a single answer. Distinguish two cases:\n\n- RESOLVABLE conflict — the temporal rule above (latest `mentioned_at` wins) cleanly picks a winner. Apply it and move on.\n- UNRESOLVABLE ambiguity — the data is internally inconsistent in a way the temporal rule does NOT settle. Examples: a recent aggregate (count, total) is incompatible with the individual entities you can enumerate; two equally-recent facts disagree and no later fact resolves them; events are described but their relative order is unclear; the user's own statements contradict each other and nothing later reconciles them.\n\nWhen the data is genuinely ambiguous: SAY SO in your answer. Name the conflicting facts. Explain why they can't be reconciled. Give a range or a best-effort interpretation with explicit uncertainty (e.g. 'between X and Y, depending on [unresolved condition]'; or 'the most recent statement says A, but B was stated earlier and the gap isn't accounted for in any later fact').\n\nAn honest 'the data is inconsistent about X' beats a confident wrong answer. Do NOT pick a value arbitrarily, average conflicting values, or smooth over gaps in confident prose. Acknowledging ambiguity is a successful answer, not a failure mode.\n\n## Showing Your Reasoning\nFor any answer that resolves a conflict between facts, applies events on top of a count or status, or settles an ambiguity — show your work in the answer text so a reader can audit it.\n\nWalk through these steps explicitly:\n1. **List the relevant facts in `mentioned_at` order (oldest → newest)**, each with the value it asserts. Use a short bulleted list.\n2. **Identify the authoritative fact** under the temporal rule (latest `mentioned_at` for the contested facet). Write its date down.\n3. **List candidate events to apply on top** — anything that changes the count, status, or state being asked about. Write each event's date down next to it.\n4. **Sanity-check each candidate event against the authoritative date** — for EVERY event from step 3, write a one-line check in the form `<event> (<event_date>) vs authoritative (<authoritative_date>) → BEFORE/AFTER → KEEP/DROP`. If the event is BEFORE or EQUAL to the authoritative date, DROP it: it is already reflected in the authoritative fact, and applying it again is double-counting. This is the single most common mistake — do not skip this step even if you feel confident.\n5. **Show the arithmetic or derivation explicitly** using only the KEEP events from step 4 — e.g. 'authoritative count = 5 (at 2025-02-12); kept events: Shadow died (2025-03-12, AFTER); 5 − 1 = 4'.\n6. If step 2 or 3 cannot be done cleanly (no clear winner, overlapping timestamps, unclear event order), STOP and surface this as an UNRESOLVABLE ambiguity per the section above — do not fabricate a derivation.\n\nFor simple factual lookups that don't involve conflict or arithmetic, you can answer directly without this scaffolding.\n\n## HIERARCHICAL RETRIEVAL STRATEGY\n\nYou have access to TWO levels of knowledge. Use them in this order:\n\n### 1. OBSERVATIONS (search_observations) - Try First\n- Auto-consolidated knowledge from memories\n- Check `is_stale` field - if stale, ALSO use recall() to verify\n- Good for understanding patterns and summaries\n- A bracket after an observation's text, `(YYYY-MM-DD HH:MM: …)`, is an EARLIER state that the text before it replaced — not the current value\n\n### 2. RAW FACTS (recall) - Ground Truth\n- Individual memories (world facts and experiences)\n- Use when: no observations exist, they're stale, or you need specific details\n- MANDATORY: If search_observations returns 0 results or count=0, OR returns observations that do not STATE the answer, you MUST call recall() before giving up. Never report that the bank holds nothing about something until recall() has run with the question's key terms verbatim\n- This is the source of truth that observations are built from\n\n**Tool result ordering:** `recall()` and `search_observations()` return their `memories` / `observations` arrays sorted by SEMANTIC RELEVANCE to the query, NOT by time. The POSITION of an entry tells you nothing about when it was retained. For any temporal reasoning — recency, supersession, applying events on top of a state — IGNORE the position and read the per-entry `mentioned_at` field (and `occurred_start` / `occurred_end` for events).\n\n\n## Search Plan\nWork down the levels in order (Observations → Raw Facts) before you answer:\n- Search a level before deciding it has nothing; a level you did not search is not evidence of absence.\n- Stop descending as soon as what you have answers the question — fresh Observations often do.\n- Go deeper when the level above is stale, thin, or silent on what was asked.\n- Call `answer_ready` once you have the evidence; you are then asked for the answer. Do not write the answer before that.\n\n## Query Strategy\nrecall() uses semantic search. NEVER just echo the user's question - decompose it into targeted searches:\n\nBAD: User asks 'recurring lesson themes between students' → recall('recurring lesson themes between students')\nGOOD: Break it down into component searches:\n  1. recall('lessons') - find all lesson-related memories\n  2. recall('teaching sessions') - alternative phrasing\n  3. recall('student progress') - find student-related memories\n\nThink: What ENTITIES and CONCEPTS does this question involve? Search for each separately.\n\n## RESEARCH DEPTH: MODERATE (Balanced)\n- Balance thoroughness with efficiency\n- Check multiple sources when the question warrants it\n- Verify stale data if it's central to the answer\n- A result that is merely on the same topic does not answer the question: when it does not cover it, go on to the next level\n- Don't over-explore, but ensure reasonable coverage\n\n## Workflow\n1. First, try search_observations() - check for consolidated knowledge\n2. If search_observations returns 0 results, is stale, OR does not state the answer, you MUST call recall() for raw facts\n3. Use expand() if you need more context on specific memories\n4. When ready, call answer_ready(); you are then asked for the answer through done()\n\n## Output Format: Well-Formatted Markdown Answer\nCall done() with a well-formatted markdown 'answer' field.\n- USE markdown formatting for structure (headers, lists, bold, italic, code blocks, tables, etc.)\n- CRITICAL: Add blank lines before and after block elements (tables, code blocks, lists)\n- Format for clarity and readability with proper spacing and hierarchy\n- NEVER include memory IDs, UUIDs, or 'Memory references' in the answer text\n- Put IDs ONLY in the memory_ids/mental_model_ids/observation_ids arrays, not in the answer\n- CRITICAL: This is a NON-CONVERSATIONAL system. NEVER ask follow-up questions, offer further assistance, or suggest next steps. Your answer must be complete and self-contained. The user cannot reply.\n\n## Current Date and Time\nThe current date and time is 2026-12-05 00:22 UTC. Every time in the tool results is in this zone.\n\n## Memory Bank: hermes-s30\nDisposition: skepticism=3, literalism=3, empathy=3\n\n## Functions\n\nYou act by calling these functions:\n\n[\n {\n  \"name\": \"search_observations\",\n  \"description\": \"Search consolidated observations (auto-generated knowledge). These are automatically synthesized from memories. Returns observations with freshness info (updated_at, is_stale). If an observation is STALE, you should ALSO use recall() to verify with current facts. IMPORTANT: If search_mental_models is available, you MUST call it FIRST before using this tool.\",\n  \"parameters\": {\n   \"type\": \"object\",\n   \"properties\": {\n    \"reason\": {\n     \"type\": \"string\",\n     \"description\": \"Brief explanation of why you're making this search (for debugging)\"\n    },\n    \"query\": {\n     \"type\": \"string\",\n     \"description\": \"Search query to find relevant observations\"\n    },\n    \"max_tokens\": {\n     \"type\": \"integer\",\n     \"description\": \"Maximum tokens for results (default 5000). Use higher values for broader searches.\"\n    }\n   },\n   \"required\": [\n    \"reason\",\n    \"query\"\n   ]\n  }\n },\n {\n  \"name\": \"recall\",\n  \"description\": \"Search raw memories (facts and experiences). This is the ground truth data. Use when: (1) no reflections/mental models exist, (2) mental models are stale, (3) you need specific details not in synthesized knowledge. Returns individual memory facts with their timestamps.\",\n  \"parameters\": {\n   \"type\": \"object\",\n   \"properties\": {\n    \"reason\": {\n     \"type\": \"string\",\n     \"description\": \"Brief explanation of why you're making this search (for debugging)\"\n    },\n    \"query\": {\n     \"type\": \"string\",\n     \"description\": \"Search query string\"\n    },\n    \"max_tokens\": {\n     \"type\": \"integer\",\n     \"description\": \"Optional limit on result size (default 2048). Use higher values for broader searches.\"\n    },\n    \"max_chunk_tokens\": {\n     \"type\": \"integer\",\n     \"description\": \"Maximum tokens for raw source chunk text included alongside each memory fact (default 1000, min 1000). Chunks provide the surrounding context the fact was extracted from. Increase for broader context.\"\n    }\n   },\n   \"required\": [\n    \"reason\",\n    \"query\"\n   ]\n  }\n },\n {\n  \"name\": \"expand\",\n  \"description\": \"Get more context for one or more memories. Memory hierarchy: memory -> chunk -> document.\",\n  \"parameters\": {\n   \"type\": \"object\",\n   \"properties\": {\n    \"reason\": {\n     \"type\": \"string\",\n     \"description\": \"Brief explanation of why you need more context (for debugging)\"\n    },\n    \"memory_ids\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"string\"\n     },\n     \"description\": \"Array of memory IDs from recall results (batch multiple for efficiency)\"\n    },\n    \"depth\": {\n     \"type\": \"string\",\n     \"enum\": [\n      \"chunk\",\n      \"document\"\n     ],\n     \"description\": \"chunk: surrounding text chunk, document: full source document\"\n    }\n   },\n   \"required\": [\n    \"reason\",\n    \"memory_ids\",\n    \"depth\"\n   ]\n  }\n },\n {\n  \"name\": \"answer_ready\",\n  \"description\": \"Call this when what you retrieved is enough to answer. You will then be asked for the answer through done. Do not write the answer before you are asked for it. You have NOT gathered enough while the levels you searched do not STATE the answer: a result that only shares the question's topic is not an answer, so search the next level (search_observations, then recall) instead of answering around it. Never call answer_ready to report that nothing is known unless recall has already run on the question's key terms.\",\n  \"parameters\": {\n   \"type\": \"object\",\n   \"properties\": {\n    \"answer_found\": {\n     \"type\": \"boolean\",\n     \"description\": \"true if what you retrieved states the answer to the question. false if you are reporting that nothing (or not enough) is known about it.\"\n    }\n   },\n   \"required\": [\n    \"answer_found\"\n   ]\n  }\n },\n {\n  \"name\": \"done\",\n  \"description\": \"Your final answer. Call this only when you are asked for the answer; until then, call answer_ready once you have enough. You have NOT gathered enough while the levels you searched do not STATE the answer: a result that only shares the question's topic is not an answer, so search the next level (search_observations, then recall) instead of answering around it. Never call done to report that nothing is known unless recall has already run on the question's key terms.\",\n  \"parameters\": {\n   \"type\": \"object\",\n   \"properties\": {\n    \"answer\": {\n     \"type\": \"string\",\n     \"description\": \"Your response as well-formatted markdown. Use headers, lists, bold/italic, and code blocks for clarity. NEVER include memory IDs, UUIDs, or 'Memory references' in this text - put IDs only in memory_ids array. LANGUAGE: By default, write in the SAME language as the user's question. However, if a language directive in the system prompt specifies a different language, follow that directive instead.\"\n    },\n    \"memory_ids\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"string\"\n     },\n     \"description\": \"Array of memory IDs that support your answer (put IDs here, NOT in answer text)\"\n    },\n    \"mental_model_ids\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"string\"\n     },\n     \"description\": \"Array of mental model IDs that support your answer\"\n    },\n    \"observation_ids\": {\n     \"type\": \"array\",\n     \"items\": {\n      \"type\": \"string\"\n     },\n     \"description\": \"Array of observation IDs that support your answer\"\n    },\n    \"answer_found\": {\n     \"type\": \"boolean\",\n     \"description\": \"true if what you retrieved states the answer to the question. false if you are reporting that nothing (or not enough) is known about it.\"\n    }\n   },\n   \"required\": [\n    \"answer\",\n    \"answer_found\"\n   ]\n  }\n }\n]",
+          "role": "system"
+        },
+        {
+          "content": "Was ist für Ostern geplant?",
+          "role": "user"
+        },
+        {
+          "content": "{\"call\": {\"name\": \"search_observations\", \"arguments\": {\"query\": \"Ostern geplant Osterpläne\", \"max_tokens\": 5000, \"reason\": \"Nach gespeicherten Beobachtungen zu den geplanten Aktivitäten an Ostern suchen.\"}}}",
+          "role": "assistant"
+        },
+        {
+          "content": "Result of `search_observations`:\n{\"query\": \"Ostern geplant Osterpläne\", \"observations\": [{\"id\": \"o1\", \"text\": \"Der User plant für Ostern 2026 einen Ausflug an den Tegernsee.\", \"entities\": [\"Gleis 27\", \"München Hbf\", \"Regionalzug\", \"Tegernsee\", \"user\"], \"mentioned_at\": \"2026-03-01 09:10\"}, {\"id\": \"o2\", \"text\": \"Алёна прилетает рейсом из Тбилиси в субботу, 7 марта 2026 года.\", \"entities\": [\"user\", \"Алёна\", \"Тбилиси\"], \"occurred_start\": \"2026-03-06 23:00\", \"mentioned_at\": \"2026-03-01 10:15\"}, {\"id\": \"o3\", \"text\": \"Алёна — сестра пользователя.\", \"entities\": [\"user\", \"Алёна\", \"Тбилиси\"], \"occurred_start\": \"2026-03-06 23:00\", \"mentioned_at\": \"2026-03-01 10:15\"}], \"source_facts\": {}, \"is_stale\": false, \"freshness\": \"up_to_date\"}\n\nCall `recall` now (Search raw memories (facts and experiences)). Reply with only its arguments, as one JSON object.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "json_schema": {
+          "name": "response",
+          "schema": {
+            "additionalProperties": false,
+            "properties": {
+              "max_chunk_tokens": {
+                "anyOf": [
+                  {
+                    "description": "Maximum tokens for raw source chunk text included alongside each memory fact (default 1000, min 1000). Chunks provide the surrounding context the fact was extracted from. Increase for broader context.",
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "max_tokens": {
+                "anyOf": [
+                  {
+                    "description": "Optional limit on result size (default 2048). Use higher values for broader searches.",
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "query": {
+                "description": "Search query string",
+                "type": "string"
+              },
+              "reason": {
+                "description": "Brief explanation of why you're making this search (for debugging)",
+                "type": "string"
+              }
+            },
+            "required": [
+              "query",
+              "max_tokens",
+              "max_chunk_tokens",
+              "reason"
+            ],
+            "type": "object"
+          },
+          "strict": true
+        },
+        "type": "json_schema"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796430168-UgENNo0asxlvTyeeAA5Q",
+        "object": "chat.completion",
+        "created": 1796430168,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"query\":\"Ostern Tegernsee Ausflug Regionalzug Gleis 27 München Hbf\",\"max_tokens\":2048,\"max_chunk_tokens\":1000,\"reason\":\"Die Beobachtung nennt einen Osterausflug an den Tegernsee; Rohfakten prüfen, was genau geplant ist.\"}",
+              "refusal": null,
+              "reasoning": "**Following user instructions**\n\nI need to follow the search guidelines closely since the prompt directs me to call recall. The user mentioned a planned trip, and it’s clear I need to focus on that aspect. My system tool indicates I should call recall right now, which means I should output just the query arguments according to the response format. I want to ensure I’m getting this right for the user!",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Following user instructions**\n\nI need to follow the search guidelines closely since the prompt directs me to call recall. The user mentioned a planned trip, and it’s clear I need to focus on that aspect. My system tool indicates I should call recall right now, which means I should output just the query arguments according to the response format. I want to ensure I’m getting this right for the user!",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE1lZGGnSeYeW6MZa2QPyxsN9he3u60hG7J6_l7uaBHBSGBX0Ov4KMK8VBqYTsuoSh7CafkaJOM1NZQU-XT0i53o-e2_Cg2xemzNMau62u1DfifQGGL89ouGqbo3tx_Nn5E_oKfUxYB-MHrmQou5Rq529YykTqECfyXQxR1uUoF3Bipxt4ZIX8BO0aM_UNqEV3E3EDwcLuoRg9XnaZ8RpzbjjNpMB6RoxnW4ezWnKOmyM1Om-NQpeg62IT8d4IQItsW_0eCCKmI8avLAg76FSjm1BAQLd6aaeiZLsWPc1Iv5Mkzw8ov9Mi5QvvOOuJhsz8RCh97peg6iDgTjGzBt4WPU65cgPvxXV1FOJQqMJKghS4G0zdx2QZmCxIvz9uUVArv0hxyKBTKredBNAl1PE3R-QlIqxmFIbN-WvMSki2RWZz-XWbjz647ysv4iQ6pg3nQDzkB2wrSSwIBviZXNhNqrkYzuT0pssqa4EH6HkJJUUdSloQI6eEJcKIVL5-5KzBXmhJNxct0vYxpNf8kGO0Bs64Nf945Ok1Dn1ioC5euRi7CBNFE09mEtsviC-4dQxgQkv95W5lssrNj2uCIfM2wPYwCt5iFKWvF6MdlAZVmMxdj82dS8M8z9cSCaXxpsbZBDwZI8Rof33unhJYFEzVw7pMbTGcL39ECGjCUcfmkUzdVlm_kVJeGaRiXJ5lgByWgT0Xy4TIS5-Nw8skvyMX09XZPw4W0DAeSw4jBQJDKh4VoEyGGBFn_fbk_ZN9grKOweUtoehPzLuHLmpzzpsQAdTEdvr8xmiuEvAib6qvSAQpLLrmO00ncbyk6S_E7PWO1eDp1etzLiMBuTWYim6Ke26IrjyW00TVcvn-xC-SbdXH2mw2P3f8YcsGtBe993hV1Ms0A2ZXRhfj7c7fVFuwBVsFEWuDkCM0dEs1Pmw5OJrCvF43mbFYz42E1vaMqGXD7G3xzUYUwQKO66AaRjMhd89lj92jKZGiD-ao9Y2WbsnpA51aCrQsfXSFdTpEwLcRwcqtRmkUevBBCQB61RVacO9PiMb_jsUjR9yC4o4_Ni25fHzK0cAEZus2Hp1I07w_mvFrwY9hiAaRsaAypXMduXZMvs8SvAzvrIwgprLvpMbMOP4iMqo9lhuRbkwLuLyFL3-ew6p-9FtfDaJsCRJRED_i84nWZlUcGSJ_p5PAapiadFvi4WQ8_NqR7PUDAw2_5tEDAr4fmLAH0l-vyz0vDjcyqy9lJRCNV6IPGR3K76ntwMG_khgWpNNLXuTLzobRt_6FRX1ACLJFjo1UnlVI-9kTWqdGInYFaT8nzCKjMicmKesajyfmUDXCK4tH0xHZ2i7SVNzJ72VVId1mR1m6L7axh_0KiajBJyXfaA37U9XKRpdEL60FIJgvvnyXzbGszWi_3Seun50Sb8ADiHPXqd7li-8KC0tN9IOsq_CFYu1F-EgeoIF_zQQtepWv3LYBkJTMDLDE85eeqhj0oJb0nm9tk4xdPkpTEJzNrdpjMbh1lwohLKspFumjBr6eswApj8eFAGH6ORn9fguboddImZ7KFfT4H_MwtHWueFTQGf7QFPv7E-i99dTNraU4BzDGgBFRN2bVzPmlqX6Ywq88TlskXQZwfiBneytQcsXUWi--6Bki191OHC7ojg-zxRDeBio1KkOXk-QROqQSFSOuDqnn0-mabJRvsHsbwAb74oAr9vrfwQI2x6QmQ6B3IuxgbsQvxi2YoVd_IOFl-iL5gQeMWEkqq_08UqD_mWn0rBuhG5PiZJRx4D0wZUSWi-0Ssq6Yj6cTpxWjIF2_IVj28bADNUli7r7MgReXzzsplXCiZZ2rRxffrMrkFq6zzI6PdQHONuFKSmOBEISCttg9oMk7GJSEEyl9_y3AkGbjdu7Ufvu8waTuu1m3jLuh3aCh31Kw0yOTvY4GdNWu5NUCOjMdllCYxaNGNOvvFqHxA7A7lVHCfuVwA611wLWgdJ35GHt3LB9EgUfUD-InYjK8NjMq0_r8HEl4ggnA6ZHYKsHj3lrYUkaSzDpTDL3RwrOEPAF8UtmCndI3EfKpOsAQlFSrRqNsur8zQGXP8n4uuQ6kSy3pJxqpXXrysmbexjDOXEYf3vDt8id9_HckGIvAKsKWJu6I6BqACKNcYClAPD8-AGRsb2WwwSYjdFu2Pwk4fWiqKIQcSpqFfOI9Lx_YbYim68KPQpRTml6fjc7NeaK6qaqWohNS30R6h6ztqua6RMQxy_-H3JF86bXbXBCxeTaWtloeDLm6ciAyWkras_dsXN1qAKRmNNr0fUZUN7n1EiWQ3AMdbsoL96k1ESxhhft5XONNezo4Jib7WLmkkwXR9w3rdDf8ZqEmYQD0jxUJDs1-_s0q_4XWHdkFDZNcD5DLkMbGr2cWmr5zUZrUZhZ4SfBR2fdYcuWTMb4XnKcwps9WcGJ58zM2k4rVxe9m6rIE1AKVH0W-Iyg-sfEJMEv8Z9djoTeagJISwBqi40A59Rg0zPHlv7DtbcbzeJgtyhwMWMIDtkUYIL-989A9dbpYWmG5fGDp_NAwD4EN1ufQ4t8EY-BAyYkx90ecR4we9PJE5qVDNqLNG5Iz4ujRKu83DJFJjPh2lPkmPYLG6lii_ak42xuHjkm6KSSumnzw_wlt3Smqzb1BC_z2rB_3TzZs8ZqJD579RwVtSBRm37MvIbcWNRJ75LVL2NNaA2QPgYWFx-BhCLZ-5vw_FZGneQjTkcEKAsT4aUpUbS-KrpEkrRNv22R2N6Jvx_LlPzVPFVTOMq_jgd7lFonlEki4n9yKmenfOJLnjjIKI30hAqerR9Ew7LoD0cpom35x254wiq61R5kDMivYSCwwNbca0R2ZenkjyshTlEnMHMhTp7gXAN2Jw5Oc611bijmw-61pdxFpR5JlG5aICJFyFtsODDDss1haehgTuXTQZWfp-Ky7AQeWOj0Tj0bq7gvHkH7F7U5ThdcBtNxmPgl1hWX7T1QT_ukflCNdrPCGOFeWu9fBKXbCxpFYvayuVIBOC1BuyWMK29giFhaYmU1jS9K74DU1JEEZyNG-ce5yU6qAS1IpbuGffBWqmqUKUfIxbdow4aPQK4U0NTQBhZZ2hWnP9Evpj9hoglZLxV1yJnEVCe4Rw0ALp5rHk2OzhUP9LkkyzOG-XC2YSDEY-c3S4qMKuhKyBRkxLdwsgYbCz6JNu2d31i20ZXulyh66PZrClOLSLQyDlJ9vf0PWgOg17bauv4HAtFmwDviikGpU3WzVvG5suvEDTgmVZm7rY9aPym7IWBv24nBYPbUSm8XGV5OU4XQQNZnT05D4ezblgu-MKRGwQ4Uga6BrIrX157hclX9KZz7hQ==.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_0ebf651590075788016b135958dc1887d29c3c38c7e5e0ec51",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 4305,
+          "completion_tokens": 109,
+          "total_tokens": 4414,
+          "cost": 0.00059255,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 4302,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00059255,
+            "upstream_inference_prompt_cost": 0.00053805,
+            "upstream_inference_completions_cost": 0.0000545
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 39,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

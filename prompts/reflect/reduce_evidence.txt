@@ -1,0 +1,3 @@
+
+## Retrieved Evidence (synthesize and reason from these claims)
+The retrieved data was processed in parallel passes; each section below holds one pass's extracted claims with provenance dates and memory ids. Treat the sections as ONE evidence pool: related and conflicting claims may appear in different sections.

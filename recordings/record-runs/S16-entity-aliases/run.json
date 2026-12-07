@@ -1,0 +1,90 @@
+{
+  "scenario": "S16-entity-aliases",
+  "corpus": "synthetic",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain-aliases-one-doc",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s16-alias/memories",
+      "status": 200
+    },
+    {
+      "name": "02-retain-alias-2",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s16-alias/memories",
+      "status": 200
+    },
+    {
+      "name": "03-retain-alias-3",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s16-alias/memories",
+      "status": 200
+    },
+    {
+      "name": "04-entities",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/s16-alias/entities",
+      "status": 200
+    },
+    {
+      "name": "05-recall",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s16-alias/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "06-dump",
+      "kind": "dump",
+      "dump": "steps/06-dump/dump"
+    },
+    {
+      "name": "07-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 7,
+      "embeddings": 18
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 10,
+          "completion_tokens": 5,
+          "total_tokens": 15,
+          "cost": 0.0000035
+        },
+        "upstream": {
+          "prompt_tokens": 24248,
+          "completion_tokens": 2857,
+          "total_tokens": 27105,
+          "reasoning_tokens": 1644,
+          "cost": 0.001934455
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1,
+          "cost": 2e-8
+        },
+        "upstream": {
+          "prompt_tokens": 707,
+          "total_tokens": 707,
+          "cost": 0.000014139999999999997
+        }
+      }
+    }
+  }
+}

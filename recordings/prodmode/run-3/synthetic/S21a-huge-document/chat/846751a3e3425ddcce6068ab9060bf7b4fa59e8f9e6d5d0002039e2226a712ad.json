@@ -1,0 +1,90 @@
+{
+  "key": "846751a3e3425ddcce6068ab9060bf7b4fa59e8f9e6d5d0002039e2226a712ad",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "Return valid json only.\n\n\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\n  \"description\": \"Focused 1-by-1 verdict for whether a new observation duplicates an existing one.\",\n  \"properties\": {\n    \"action\": {\n      \"default\": \"keep\",\n      \"enum\": [\n        \"merge\",\n        \"keep\"\n      ],\n      \"title\": \"Action\",\n      \"type\": \"string\"\n    },\n    \"text\": {\n      \"default\": \"\",\n      \"title\": \"Text\",\n      \"type\": \"string\"\n    },\n    \"reason\": {\n      \"default\": \"\",\n      \"title\": \"Reason\",\n      \"type\": \"string\"\n    }\n  },\n  \"title\": \"_DedupDecision\",\n  \"type\": \"object\"\n}\n\nYou reconcile long-term memory observations. A NEW observation is about to be stored, and it is highly similar to an EXISTING one:\n\n[NEW] La reparación de la cerca caída duró 4 horas.\n[EXISTING] La reparación de la cerca duró 4 horas.\n\nRespond with ONLY one valid JSON object matching one of these shapes:\n\nFor duplicate facts:\n{\"action\": \"merge\", \"text\": \"...\", \"reason\": \"...\"}\n\nFor distinct facts:\n{\"action\": \"keep\", \"text\": \"\", \"reason\": \"...\"}\n\nDo NOT use key=value lines, markdown fences, or any text outside the JSON object.\n\nIf they assert the SAME fact (wording aside), set \"action\" to \"merge\" and provide \"text\": a single observation that preserves EVERY detail from both. If they differ in ANY important detail — a number/quantity, a named entity or language, a negation, or a condition — set \"action\" to \"keep\" and \"text\" to an empty string.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796432003-txPm3ZwTRVvv2EUwwBPs",
+        "object": "chat.completion",
+        "created": 1796432003,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"action\":\"merge\",\"text\":\"La reparación de la cerca caída duró 4 horas.\",\"reason\":\"Ambas observaciones indican que la reparación de la cerca duró 4 horas; la nueva precisa que la cerca estaba caída.\"}",
+              "refusal": null,
+              "reasoning": "**Merging Spanish outputs**\n\nI need to merge the Spanish output about the fence repair since they both mention a duration of 4 hours. One specifies that the fence has fallen, while the other is more generic. So, I'll preserve every detail from both and combine them into a single coherent statement: \"La reparación de la cerca caída duró 4 horas.\" This way, I add the condition of the fallen fence while still being compatible with the existing elaboration.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Merging Spanish outputs**\n\nI need to merge the Spanish output about the fence repair since they both mention a duration of 4 hours. One specifies that the fence has fallen, while the other is more generic. So, I'll preserve every detail from both and combine them into a single coherent statement: \"La reparación de la cerca caída duró 4 horas.\" This way, I add the condition of the fallen fence while still being compatible with the existing elaboration.",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE2CF21d4rG6LJ_tSksSe7MamRR035uA66uhx5e__PVkTMvXd3RTeRL2BIc1WFZ-Fh1cqiPkPHLj1PmVic4CJqGDkQqKOuMVGUXqfnssID6veb24RBGhmKqXhPRp_CYEU09DctQMRHrlALCF7DD-AdxVGOFOUCRUblg6ya0g2HCUMXtXWmjaXHGMPS_WytyHBblBlYnkZoMmeis6pJlTjmYYtPkODK1rON4ZNkDpTW-Y0JFjWGE1pDje6k5PUVEWyVWrIXqIcqQBqGJl-Pg_nrSSTZAA94o6oIXXtZAifv8EZzpHXYX90bRXPgER3yNX_WdxfOjTSkZJu7BgcqQTP5Szbkvp-gLTeHg2hZXHAuzzftT3aNpfI0-8x5QrVQMik3qV7QlAJAv5LZnPiXAl7N1drZOdj5rdWPgogsHEavIIHLBoixgWH049XYK8QIEgOMBykcKHhyUDmetUj870xdNNtYbNDjmuLnU512u8jTW99_SCxSgDlENZsL5VLt37BXhpQ05FxjltVl5IukGquVGX5BfYHa1aqi7i9rD_f3nSjFvBn1K0YLUacIMTWcKWA_Ilg8SMkIoFnYp1Y5EROtgKyPNW1UYE31RTtNIuHI5v91klEt7zmT8m1NqNNzOLvKSW7C2dKOTKAMQf1VJoCm9kckvC7fDGvgEcSBo5ekBS3rb13phu7-RAe1vCCc5vSGpbsOoJZcSoejDldxJgOzpwVtwA1B79msNoyB93xdaSRnQmMN0aN6XOa1tsEjUINXpJXXSwoNMPKBIg4NwtJVcHcd-Zp2-NkxpxpC6BCnzwH_uyp3trRrlc5CECoXwGoh4JKrQxfYGOEL-xzIG1fY9fb8RAcDeRrJKaBdXVZZkU7SsnjnLM_mbIO_WNUDQo6pAJ0FNdT682Fu5-cuSXyGwC61qzUWrStS2GIGBSloHkBvvHnmeTq-183Db3aJj79PBJZt98q5GtI5cYO8PdyEWvslJu_DG1oFKAsfWuPDt4p8dt2ljiVsonhgjgTFeKRfsdf9lzJaE9CBLldwciqqI39NHUhTWzylBpqsvXSeGxrra6pf-Joh4ymOm3C7Ll96MdKnnYVhhhvvHt2h6ksqCGggEd2s1k9Ulr4XuLM3Ok8-P7auqVfDY1R2MTBbGW6nDA927cJHztgL_gtUUACRGkw9Eb_S6KpHCZ6Et7RHTflOUxPV-cWEI9mvkAN7ISzCSSaJcf_x8WTOwWC4Kc3-OGg6J-zFHsjPqHvxhZ9PQzMbNsTz3fipQ6XXH64Yv99Sy2hSybhYghxxwzTurEIpo_zDFXMz8j-b9CTw8Z-3ra_GjP1_EBaFP7oJG3MxykKEkF7IJHNBJQkZnMAQRqBvImjDBVpx4j4Vo4wzfgfu2Z6viQGKf2bgp1g_FDzdt4aAWKq2-7BjdEMkJhfHQ4SIGrNNcY1wvK8D7El8EmfP4br9TQGOvMkNlSBB_CFbmwdIBG1yS55DaoT2pWXLV1mQeokDchzvdTSjE2TYLkYC8f8Zfi684r4GUx1pEjzAJQQ7bpumsf3B31h2YFrraAH5ZIWda1vzt_ps3uXuwOCuX3Q0ojrSVk-NooQUQ7XPG9ShWx9i10OBvtsDzyKeX_AdZKS-wJcHGmFid6jLmpoFHCxROtFBOBLv9f1bycsHFKzfB3GxHe1Vwms1z6jQAG7u5YOIMBkLIjIWdsRgL6NGSKO4x9qcij2xfrynCE2Q-b_NWfKB2Q7XDEwgpvEZMYjznsBLo9zb95hnBb-nIgwSKZOXSuKHe2ltsieBm96WR2cgtSeGCGFix2oJJEoGZSiEXuPCxpsDUWuR_B2YGtjNl-UT8zAZdD9lr7rnCskuETgFXo2qm1D-AF3DKAXf9ubmfSRlV5AastR-k5t7nrpbmXOf_3CF0BYsRzSMu4igWjGnvOp-8LCH3huJMYDZeJLnMk5adQ-l0-1GGKIt1sfMOR3q_9cLEF_eZ-HyMVwuhfl5kYLilnm9kKL1bgH-2-XIQmyaT8GD4crd7CZegqLe7F5uXbfgbE-rCSbjqGzVg7s1fxVnzixks6kfiShD8tZkn0hTS8u-GyBGQTViQi1wXAsZtUGTtzt9Sy1wXXO4vbcRR91yBsQvlLvdWgWWUI1GZS0W6qFjE9aDiPYUjOLfgRi2tFaZL7gMoP1St_n3WUHjFJLOF-Dy8zGKo5Kq1ZJEYrkaWtZhzvUv2Y33MHIHAsshJBqHmTFBbjLMx6jM8TUu9ju1_Rayl2HqirHENBLG2VjEtFDP7j0H_T0wYNMEiFG3BUlBLTGYP2DQdOOUx-56dMTpEIV7N8aYzWHEj6utWxXewa5Ytm1gBHahYVWcHeYe9CJofsVKiHcuevmaBehNrM-H97_3J244HFK_P1NC81SydHhn4vXPJeFx75IHe-zdz-xQjTmz74489cVQG-dhbUbFAtS8EJIwmS19NYb3WvaAXRZjmRiM-u7sGYeaLM1BFyW8j8vWKJGJLLDuK-qjnCUQ35nLvshAzb0HDNkMA5eWQEDpOT6mAiIzP89VoEgyrJ031ZonGDeReWpjLHxkzoCznOuVMtD9ZcuHnynAbD8Qh2lYGXzwz9jTFvNvbhW_SgcWftwo5XF9NLAH5SuWwYQ-zKw_mFKIuqGWTovMffzyw6RrVQO1MY8vnvnzeMQPPeFB39DEs4SZNwxPafFFeL_byXCzZs32LvZrVQxG1nzQs5-nsPQndpf9HJ4NyOrgPlym19xsoPtmBwB99k39EggdPyrYuZSIFVPpDpdHRmeGQ0ebmmR8js7HN1I8aIc9hLgeW7mLsFrvlL47U3CavCuTiNfxTmmYBPZZru33h2IZMI6DP-G4FAKRUlJB8jyyhWS8U1LhCowaLGx-znMBXXyZm2xOlk-tv-YfIWVOIo1iY4JOSK4k7fxD2jDhPsJko7Id8NWOZEHk7cVqLhrAne4rMsgmzAFrV-KCIb-IpLOpV78cHA2ZgRyoTVBFi9xb3cC9NxrupttlD5uaGnSXsbiUv9LppmX_1XyCt7ueelqe3b8segPJK_gaHoqByNe5ZXO1lM4F9YvwEc2pu424LdSSzYRJn232J915TkttBfKfiRMrX6_IxEc17K5ARKApPwYHAdZwi6rDRWg674boKGUUPX_F1wAOtzianoTG76hIt445vRSNJkw9S3fxF7Njfqcd8CdGh6ijxnnsIlt7p-apefwEFj6yhn74NQn_ViwOhS3W-5nhy4RGsPlJUIfSy0VX5Fb-IEKACsP7aVQqAsl.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_0ba87c3a55632cb4016b136084c2e887d2a7f788f0aeaa3c75",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 391,
+          "completion_tokens": 110,
+          "total_tokens": 501,
+          "cost": 0.0000941,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0000941,
+            "upstream_inference_prompt_cost": 0.0000391,
+            "upstream_inference_completions_cost": 0.000055
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 53,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

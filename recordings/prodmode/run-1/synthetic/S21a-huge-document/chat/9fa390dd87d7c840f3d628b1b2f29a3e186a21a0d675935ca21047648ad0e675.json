@@ -1,0 +1,90 @@
+{
+  "key": "9fa390dd87d7c840f3d628b1b2f29a3e186a21a0d675935ca21047648ad0e675",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "Return valid json only.\n\n\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\n  \"description\": \"Focused 1-by-1 verdict for whether a new observation duplicates an existing one.\",\n  \"properties\": {\n    \"action\": {\n      \"default\": \"keep\",\n      \"enum\": [\n        \"merge\",\n        \"keep\"\n      ],\n      \"title\": \"Action\",\n      \"type\": \"string\"\n    },\n    \"text\": {\n      \"default\": \"\",\n      \"title\": \"Text\",\n      \"type\": \"string\"\n    },\n    \"reason\": {\n      \"default\": \"\",\n      \"title\": \"Reason\",\n      \"type\": \"string\"\n    }\n  },\n  \"title\": \"_DedupDecision\",\n  \"type\": \"object\"\n}\n\nYou reconcile long-term memory observations. A NEW observation is about to be stored, and it is highly similar to an EXISTING one:\n\n[NEW] The cracked bronze bell was repaired at the mill on Wren Lane.\n[EXISTING] The cracked bronze bell repair took place at the mill on Wren Lane.\n\nRespond with ONLY one valid JSON object matching one of these shapes:\n\nFor duplicate facts:\n{\"action\": \"merge\", \"text\": \"...\", \"reason\": \"...\"}\n\nFor distinct facts:\n{\"action\": \"keep\", \"text\": \"\", \"reason\": \"...\"}\n\nDo NOT use key=value lines, markdown fences, or any text outside the JSON object.\n\nIf they assert the SAME fact (wording aside), set \"action\" to \"merge\" and provide \"text\": a single observation that preserves EVERY detail from both. If they differ in ANY important detail — a number/quantity, a named entity or language, a negation, or a condition — set \"action\" to \"keep\" and \"text\" to an empty string.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796429191-2Ag2BIRKsyj8e3PiXqjC",
+        "object": "chat.completion",
+        "created": 1796429191,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"action\":\"merge\",\"text\":\"The cracked bronze bell was repaired at the mill on Wren Lane.\",\"reason\":\"Both observations state the same repair and location.\"}",
+              "refusal": null,
+              "reasoning": "**Formatting output as JSON**\n\nI need to output the information as JSON, which means keeping all the relevant details intact. So, I'll focus on the specifics: the cracked bronze bell and how it was repaired at the mill on Wren Lane. It's important to ensure that the output preserves the necessary facts. I must structure it in a way that clearly represents those details while adhering to the proper JSON format.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Formatting output as JSON**\n\nI need to output the information as JSON, which means keeping all the relevant details intact. So, I'll focus on the specifics: the cracked bronze bell and how it was repaired at the mill on Wren Lane. It's important to ensure that the output preserves the necessary facts. I must structure it in a way that clearly represents those details while adhering to the proper JSON format.",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE1WIONs9okHiW5Y6ujrCc-JFDqDOBw7Wf0VhtSRyt56nyiIIhDQQB-NZk7K4L7V7KdVhrckRGXLipK5GEDEGP5yu9pWCivGJd_7o59Xw5GmY0jJQdqZbS_RBihExQP6R0hOYxf1P_zaJLz8F7aKnDfiC8lDUwVVeClwlEqPhJ7-GffxEUr2YCxOr7ukhWfTDajZM9mxCNoWLTOq_2vSDdp3gypE4J3xmUds_BG0VskBCuiFgLtWqOWpbMSKP47bdosHn92XjISOJGWDseH92kXLC9EloSghqoI96XGuucrV7G_oVUKpO4-l_8MeWDd5wPreGUigfOr7MdYTyeUHCoHzQbRrN36LOPh1fjxS0F4E1A7UQEaVc15VQk6T2gQgqawIQ4Eo5M-uGDEh4SLCyHe_ZqIwHndI_TgH6MeHHDYgsIuoMUp2fPb-hXYT5r4kVjxZPOjBi3FkHByTBLAp0zCNwRLichx2Rv2p5yrGw5RhllEyavE4jVchlXvpIriOtGrxGaXcM2eJfBYTh_UConCwBhvtj0n0AvDQ02Wj1H4zWiPfduW72hejqWPrh6a0TtfXlbUto_GoR74jvHL2tzVl0V2BxLAXpKXClXCNmqPiLVH073FjLbxGO0std-6pgOeJkWbWW1uckDl8yVbYhVmEM_sZkdq_2_FJvU25pL3T5JcOqeyifPSiQGp3MpR1et2wqHsrS3wkskSCZWhN99618ruiJ3jeD4HIGp5lZwScbzdC__fVMM8REkl8H2eLkn8XAfStkGSmLq-upSbyl6uiPMlttjGaz9wgXYsyAt1jxMc4YUDYvT0lgJXnJKgldQ3ZLVQhBS2vHBYOGjP9ObKYOxOlys4qSO_kmRqpIPVuxB3zW1oVkW1nkaRg9RFr3qR8t4sFWnqv8JFRrBmM8xaSqBJgBtsu8hiOSq-oMspswCmJDXyjFV9a3IeN9Ai9xljIP7NQFFMtTdf3YdNLnd9ymZ80LmAdvxVa1bItbbgvxiPKx2SypGsfMALTIxNvmVSBOKRrHySKe5JwCJQaHzWi6iwmnC7JH-3z7tPTLzHpBz4iyjjXqfn5FRmZubOgQuKdGC3nKsrqjcVbut-N1pCu8WXBJjqUsLcigmAAMmXcnJOJmnaLWvkNnG0c9wiJjQmYsxgQ2bdLk7H8yzhkS5xhRJoXJ01sBnUx8VvjyEBmfP84CRkFBsh6LBHtuHrWW_j9GFiOX4Lnu9o-0ONS3nhu_YC1pjiL57VjrOwwFEPAFIZVaQkQrvFIXBAXTUe1qTamYjwciUZclfvF-3q92UXqzgXeP0nXyHpGrHtHEfxC5FMDkqdgVSFUkJCODj0Q3SbYE28TsXygCmda5-CtkRLGbSGxdAWLCWFZkjdQYFlj-xLi2gtGY1L_Taj61hy4DNm5GHUpP0SsbZUjEJAt7dOlkMVDq5f_98xd490EMnG9viNtuQtX6qZr9MjwJ5nh0Tb0MuNV5X7lngcosQkbmdCktxSb0yaiqH3BRkgTCw0wwEngxdbmRUliImn6XhDfNcwn0-LgIdPB_cqsT-nAIH3neHbcHPzKOnTH4MT3aB82BK-IDclslfy5kLFHKiKSX0pLLpoIqDOAmKEoInSqqdr4mkZ-YkXzdkCmkP2CZKXNtDtrbHLft75STA3NQca0yxvCiCJNLov0z5yrn8kUuVT_1ad5ky6DUM9m-VaIjbFbMKj1mYlZY36oZRcH_jNCL7COsLdoIMISAYQDpxauYiCaeDm47Z_SwERm-QBSzXgyFMZ-kv5PrtKTMQgHuFbvCFrkiNKMwr_t39XjaoCoCmnpIcQMMrqnGQZAD1pwKFsWdEK0h4dVu9htzQr_kP60ySf-a_6KsuBPgEUSeb88JI6wM71s1ToWyHcmBAwLb2BUzdfFDAwjgw1ptVDPwaB4sTIg5nyVsKPXGlTeVlTWpGNTWqBE-0KqG6IkwkEvDj36JlZbjB52cXGTjrssO_UjGwhZ7ijoiiYNe8-Kd4miCExKgzYL9sz2a6uFYwFzd-G7_-azJmaVB2T3ZHLbraShgHBT26i5laMwciU4-jQxb_BfIjbhhpk3u6dSlbv-1TNuQrdqOtHzQaRcp4B2hY_wq-aZBlSPHsCPfWm7FaZjnunzhT3OBaF2fD6-OeqPEfsooGZ_38U2BLvtJUlcW5ygULd4ZeEHLDpoL_fvlbIf9y5ilnuSc62unoXydT5ruoX7JfS57sOm_5Zw45A7c4vFsP-1UjHw3_3wgh2wvMWeLknNWbX4dMFO2qLM8jcNzTDkmE7-wJ_6FMDJCf7ib8D0AITsRjByNd2-MTgGPMk0c91lp1yqi7vcg4Lsah_vWrSZjpjlt82b7_zoCSuuCI3Kbx2XU0N9PEF3vcGlv4F1ff79RuRNJzEHgsGD_zV4N3PcFCx_RXtIo-1hCC5SGVHFvrU3ECM_ZwIw2S2Bn91YHkyJl2EIa7_U9VJ_pJKzr3uFMRxah727h3G2_r-XBwnLNJhBzb0l1gHHfeKTaC_vzxECqzGJVWIZ2WE2sOwkk9Vw6FQ3DPCvnzya5WnGv4DN9pzLucI8p78-h6ls9rbysbt8Cc-m2MRRT_ohjCCk9lihCZceSYXNwFsbGM1XLXzII6FP5i5FVNWhFpMdyofJ7PaHp7hIxIilvUDHFMWimz3sKSwY4y0gnjyd9bD46LPiWrpE4GQAXMagFoL8Ord8SNGwxXIdIVM1jrA1udci9BBeDcBVWHoBiKvjWG_E_NSTaeMxk0iXbxPynFkfUTjI7Nkw7Wif5ChXlc0mbawF-LC2zDQ3JVRS07yNtrpNZAcWNQyTVyVoReXnsQVMe_T55D2pYRhdJyUYMXdPwfHC9KcKeJEqO0sCCjHjTUZtoTunjQYqSmkrqKVWTU1medFcdct-GRw==.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_0d889a0c4bc2d567016b1355876b2887d2be5e9377ce4e631e",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 397,
+          "completion_tokens": 69,
+          "total_tokens": 466,
+          "cost": 0.0000742,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0000742,
+            "upstream_inference_prompt_cost": 0.0000397,
+            "upstream_inference_completions_cost": 0.0000345
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 27,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

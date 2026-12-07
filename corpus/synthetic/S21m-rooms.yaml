@@ -1,0 +1,33 @@
+# Entity names that differ only in a number ("Room 101" / "Room 102") must not merge (04 §6.2).
+name: S21m-rooms
+corpus: synthetic
+steps:
+  - name: retain-101
+    http:
+      method: POST
+      path: /v1/default/banks/s21m-rooms/memories
+      body:
+        items:
+          - content: "The projector in Room 101 of the town hall is broken and waits for a new lamp."
+            timestamp: "2026-02-26T10:00:00+01:00"
+            document_id: rooms-1
+        async: true
+  - name: retain-102
+    http:
+      method: POST
+      path: /v1/default/banks/s21m-rooms/memories
+      body:
+        items:
+          - content: "Room 102 of the town hall has a working projector and seats thirty people."
+            timestamp: "2026-02-26T11:00:00+01:00"
+            document_id: rooms-2
+        async: true
+  - name: entities
+    http: {method: GET, path: /v1/default/banks/s21m-rooms/entities}
+  - name: recall
+    http:
+      method: POST
+      path: /v1/default/banks/s21m-rooms/memories/recall
+      body: {query: "Which room has a working projector?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - dump:
+  - invariants:

@@ -1,0 +1,343 @@
+{
+  "corpora": {
+    "private": {
+      "invariants_zero_in_all_runs": true,
+      "metrics": {
+        "entity_jaccard": {
+          "aggregate_formula": "median over the corpus >= worst pair median observed, rounded down to 0.05",
+          "formula": "per bank: Jaccard(entity names) >= min observed, rounded down to 0.05",
+          "max": 0.7624,
+          "median": 0.7212,
+          "min": 0.6827,
+          "n": 3,
+          "p5": 0.6827,
+          "p95": 0.7624,
+          "pair_median": {
+            "max": 0.7624,
+            "min": 0.6827
+          },
+          "suggested_aggregate_tolerance": 0.65,
+          "suggested_tolerance": 0.65
+        },
+        "fact_text_jaccard": {
+          "aggregate_formula": "median over the corpus >= worst pair median observed, rounded down to 0.05",
+          "formula": "per document: Jaccard(normalised fact texts) >= min observed, rounded down to 0.05",
+          "max": 0.1,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 15,
+          "p5": 0.0,
+          "p95": 0.0857,
+          "pair_median": {
+            "max": 0.0,
+            "min": 0.0
+          },
+          "suggested_aggregate_tolerance": 0.0,
+          "suggested_tolerance": 0.0
+        },
+        "facts_rel_diff": {
+          "aggregate_formula": "median over the corpus <= worst pair median observed, rounded up to 0.05",
+          "formula": "per document: |n_go - n_py| / max(n_go, n_py) <= max observed, rounded up to 0.05",
+          "max": 0.5,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 15,
+          "p5": 0.0,
+          "p95": 0.5,
+          "pair_median": {
+            "max": 0.0,
+            "min": 0.0
+          },
+          "suggested_aggregate_tolerance": 0.0,
+          "suggested_tolerance": 0.5
+        },
+        "failed_query_pairs": 0,
+        "obs_rel_diff": {
+          "aggregate_formula": "median over the corpus <= worst pair median observed, rounded up to 0.05",
+          "formula": "per bank: |obs_go - obs_py| / max(obs_go, obs_py) <= max observed, rounded up to 0.05",
+          "max": 0.1739,
+          "median": 0.1618,
+          "min": 0.0145,
+          "n": 3,
+          "p5": 0.0145,
+          "p95": 0.1739,
+          "pair_median": {
+            "max": 0.1739,
+            "min": 0.0145
+          },
+          "suggested_aggregate_tolerance": 0.2,
+          "suggested_tolerance": 0.2
+        },
+        "top10_chunk_overlap": {
+          "aggregate_formula": "median over the corpus >= worst pair median observed, rounded down to 0.05",
+          "formula": "per query: overlap of source chunk ids in top-10 >= min(p5, 0.95), rounded down to 0.05",
+          "max": 1.0,
+          "median": 0.5,
+          "min": 0.0,
+          "n": 365,
+          "p5": 0.0,
+          "p95": 1.0,
+          "pair_median": {
+            "max": 0.6,
+            "min": 0.5
+          },
+          "suggested_aggregate_tolerance": 0.5,
+          "suggested_tolerance": 0.0
+        },
+        "top10_text_overlap": {
+          "aggregate_formula": "median over the corpus >= worst pair median observed, rounded down to 0.05",
+          "formula": "per query: |top10_go ∩ top10_py| / 10 (normalised texts) >= min(p5, 0.95), rounded down to 0.05",
+          "max": 0.4,
+          "median": 0.1,
+          "min": 0.0,
+          "n": 382,
+          "p5": 0.0,
+          "p95": 0.3,
+          "pair_median": {
+            "max": 0.1,
+            "min": 0.1
+          },
+          "suggested_aggregate_tolerance": 0.1,
+          "suggested_tolerance": 0.0
+        }
+      },
+      "per_run": [
+        {
+          "cost": {
+            "calls": 382,
+            "usd": 0.028567
+          },
+          "documents": 5,
+          "entities": 88,
+          "errors": 0,
+          "facts": 44,
+          "invariant_failures": 0,
+          "invariant_gate_failures": 0,
+          "invariant_gate_rows": 0,
+          "observations": 68,
+          "queries": 133,
+          "queries_failed": 0,
+          "run": 1,
+          "scenarios": 1,
+          "status_mismatches": 0
+        },
+        {
+          "cost": {
+            "calls": 368,
+            "usd": 0.028496
+          },
+          "documents": 5,
+          "entities": 91,
+          "errors": 0,
+          "facts": 45,
+          "invariant_failures": 0,
+          "invariant_gate_failures": 0,
+          "invariant_gate_rows": 0,
+          "observations": 57,
+          "queries": 133,
+          "queries_failed": 0,
+          "run": 2,
+          "scenarios": 1,
+          "status_mismatches": 0
+        },
+        {
+          "cost": {
+            "calls": 382,
+            "usd": 0.030626
+          },
+          "documents": 5,
+          "entities": 87,
+          "errors": 0,
+          "facts": 45,
+          "invariant_failures": 0,
+          "invariant_gate_failures": 0,
+          "invariant_gate_rows": 0,
+          "observations": 69,
+          "queries": 133,
+          "queries_failed": 0,
+          "run": 3,
+          "scenarios": 1,
+          "status_mismatches": 0
+        }
+      ]
+    },
+    "synthetic": {
+      "invariants_zero_in_all_runs": true,
+      "metrics": {
+        "entity_jaccard": {
+          "aggregate_formula": "median over the corpus >= worst pair median observed, rounded down to 0.05",
+          "formula": "per bank: Jaccard(entity names) >= min observed, rounded down to 0.05",
+          "max": 1.0,
+          "median": 0.6389,
+          "min": 0.0,
+          "n": 90,
+          "p5": 0.2,
+          "p95": 1.0,
+          "pair_median": {
+            "max": 0.7582,
+            "min": 0.5615
+          },
+          "suggested_aggregate_tolerance": 0.55,
+          "suggested_tolerance": 0.0
+        },
+        "fact_text_jaccard": {
+          "aggregate_formula": "median over the corpus >= worst pair median observed, rounded down to 0.05",
+          "formula": "per document: Jaccard(normalised fact texts) >= min observed, rounded down to 0.05",
+          "max": 1.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 189,
+          "p5": 0.0,
+          "p95": 1.0,
+          "pair_median": {
+            "max": 0.0,
+            "min": 0.0
+          },
+          "suggested_aggregate_tolerance": 0.0,
+          "suggested_tolerance": 0.0
+        },
+        "facts_rel_diff": {
+          "aggregate_formula": "median over the corpus <= worst pair median observed, rounded up to 0.05",
+          "formula": "per document: |n_go - n_py| / max(n_go, n_py) <= max observed, rounded up to 0.05",
+          "max": 0.75,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 189,
+          "p5": 0.0,
+          "p95": 0.5,
+          "pair_median": {
+            "max": 0.0,
+            "min": 0.0
+          },
+          "suggested_aggregate_tolerance": 0.0,
+          "suggested_tolerance": 0.75
+        },
+        "failed_query_pairs": 0,
+        "obs_rel_diff": {
+          "aggregate_formula": "median over the corpus <= worst pair median observed, rounded up to 0.05",
+          "formula": "per bank: |obs_go - obs_py| / max(obs_go, obs_py) <= max observed, rounded up to 0.05",
+          "max": 0.63,
+          "median": 0.1484,
+          "min": 0.0,
+          "n": 90,
+          "p5": 0.0,
+          "p95": 0.5,
+          "pair_median": {
+            "max": 0.1938,
+            "min": 0.1381
+          },
+          "suggested_aggregate_tolerance": 0.2,
+          "suggested_tolerance": 0.65
+        },
+        "top10_chunk_overlap": {
+          "aggregate_formula": "median over the corpus >= worst pair median observed, rounded down to 0.05",
+          "formula": "per query: overlap of source chunk ids in top-10 >= min(p5, 0.95), rounded down to 0.05",
+          "max": 1.0,
+          "median": 1.0,
+          "min": 0.0,
+          "n": 176,
+          "p5": 0.5,
+          "p95": 1.0,
+          "pair_median": {
+            "max": 1.0,
+            "min": 1.0
+          },
+          "suggested_aggregate_tolerance": 1.0,
+          "suggested_tolerance": 0.5
+        },
+        "top10_text_overlap": {
+          "aggregate_formula": "median over the corpus >= worst pair median observed, rounded down to 0.05",
+          "formula": "per query: |top10_go ∩ top10_py| / 10 (normalised texts) >= min(p5, 0.95), rounded down to 0.05",
+          "max": 0.6667,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 185,
+          "p5": 0.0,
+          "p95": 0.5,
+          "pair_median": {
+            "max": 0.0,
+            "min": 0.0
+          },
+          "suggested_aggregate_tolerance": 0.0,
+          "suggested_tolerance": 0.0
+        }
+      },
+      "per_run": [
+        {
+          "cost": {
+            "calls": 2615,
+            "usd": 0.233312
+          },
+          "documents": 63,
+          "entities": 846,
+          "errors": [],
+          "facts": 279,
+          "invariant_failures": 0,
+          "invariant_gate_failures": 0,
+          "invariant_gate_rows": 0,
+          "observations": 1440,
+          "queries": 65,
+          "queries_failed": 0,
+          "run": 1,
+          "scenarios": 30,
+          "status_mismatches": 1
+        },
+        {
+          "cost": {
+            "calls": 2656,
+            "usd": 0.231869
+          },
+          "documents": 63,
+          "entities": 804,
+          "errors": [],
+          "facts": 278,
+          "invariant_failures": 0,
+          "invariant_gate_failures": 0,
+          "invariant_gate_rows": 0,
+          "observations": 1493,
+          "queries": 65,
+          "queries_failed": 0,
+          "run": 2,
+          "scenarios": 30,
+          "status_mismatches": 1
+        },
+        {
+          "cost": {
+            "calls": 2821,
+            "usd": 0.239721
+          },
+          "documents": 63,
+          "entities": 873,
+          "errors": [],
+          "facts": 294,
+          "invariant_failures": 0,
+          "invariant_gate_failures": 0,
+          "invariant_gate_rows": 0,
+          "observations": 1619,
+          "queries": 65,
+          "queries_failed": 0,
+          "run": 3,
+          "scenarios": 30,
+          "status_mismatches": 1
+        }
+      ]
+    }
+  },
+  "model": "openai/gpt-6-luna via OpenRouter, embeddings openai/text-embedding-3-small",
+  "notes": [
+    "Each metric is computed over every pair of runs and every document, bank or query of the corpus.",
+    "rel_diff = |a-b|/max(a,b); Jaccard over casefolded, NFC, whitespace-collapsed strings.",
+    "top10_* use the first 10 results of the scenario's recall queries (corpus/queries/synthetic.yaml, corpus/private/queries.yaml), run at the end of each scenario.",
+    "Private corpus: aggregates only."
+  ],
+  "pairs": 3,
+  "profile": "harness/profiles/prod.env (real clock, default concurrency, HNSW on)",
+  "reference": ".venv-ref (hindsight-api-slim 1.3.0 + refpatch applied.lock)",
+  "runs": [
+    1,
+    2,
+    3
+  ],
+  "schema": "prodmode-e2e-variance/1",
+  "task": "P0.24"
+}

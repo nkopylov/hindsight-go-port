@@ -1,0 +1,373 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21e-json-append/memories/recall",
+  "request": {
+    "query": "Welche Farbe bekommt die Gartenlaube?",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ],
+    "query_timestamp": "2026-03-01T10:00:00+01:00"
+  },
+  "status": 200,
+  "body": {
+    "results": [
+      {
+        "id": "d4424adb-d110-4941-88f7-69e4b1dbd6ad",
+        "text": "Die Gartenlaube soll vor Ostern 2026 salbeigrün gestrichen werden.",
+        "type": "observation",
+        "entities": [
+          "Gartenlaube",
+          "Ostern",
+          "Salbeigrün",
+          "user"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-03-01T08:50:00.010000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.0999961948883816,
+          "reranker": null,
+          "semantic": 0.6507558656430471,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "1a97519f-1997-426d-a3ba-9727173a03e7",
+        "text": "Die Gartenlaube soll vor Ostern 2026 in »Salbeigrün« neu gestrichen werden. | When: Vor Ostern 2026 | Where: Gartenlaube | Involving: Nutzer",
+        "type": "world",
+        "entities": [
+          "Gartenlaube",
+          "Ostern",
+          "Salbeigrün",
+          "user"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-03-01T08:50:00.010000+00:00",
+        "document_id": "json-session",
+        "metadata": {},
+        "chunk_id": "s21e-json-append_json-session_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8524970510384958,
+          "reranker": null,
+          "semantic": 0.6192734835961845,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "3f14af8e-8ef9-4224-b211-52da3a2a9c5e",
+        "text": "Größl gibt am 5. März 2026 den Schlüssel für die Gartenlaube zurück.",
+        "type": "observation",
+        "entities": [
+          "Gartenlaube",
+          "Größl",
+          "Schlüssel",
+          "user"
+        ],
+        "context": null,
+        "occurred_start": "2026-03-04T23:00:00+00:00",
+        "occurred_end": "2026-03-04T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:50:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6050000000000001,
+          "reranker": null,
+          "semantic": 0.5108074477438604,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "325da831-02f8-41bb-803a-22061bcb4acf",
+        "text": "Größl gibt am 5. März 2026 den Schlüssel für die Gartenlaube zurück; der Nutzer bat um eine Erinnerung. | When: 5. März 2026 | Involving: Größl; Nutzer",
+        "type": "world",
+        "entities": [
+          "Gartenlaube",
+          "Größl",
+          "Schlüssel",
+          "user"
+        ],
+        "context": "",
+        "occurred_start": "2026-03-04T23:00:00+00:00",
+        "occurred_end": "2026-03-04T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:50:00+00:00",
+        "document_id": "json-session",
+        "metadata": {},
+        "chunk_id": "s21e-json-append_json-session_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.3575,
+          "reranker": null,
+          "semantic": 0.45844798147512233,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "3373a40e-d762-4a85-89cf-db30c8cc15a7",
+        "text": "Der Nutzer bat um eine Erinnerung daran, dass Größl am 5. März 2026 den Schlüssel für die Gartenlaube zurückgibt.",
+        "type": "observation",
+        "entities": [
+          "Gartenlaube",
+          "Größl",
+          "Schlüssel",
+          "user"
+        ],
+        "context": null,
+        "occurred_start": "2026-03-04T23:00:00+00:00",
+        "occurred_end": "2026-03-04T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:50:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.10999999999999999,
+          "reranker": null,
+          "semantic": 0.43826128169823886,
+          "keyword": null
+        },
+        "attachments": null
+      }
+    ],
+    "trace": null,
+    "entities": {
+      "Gartenlaube": {
+        "entity_id": "a0af6db4-d671-4df7-b97e-ef913e4ad4dc",
+        "canonical_name": "Gartenlaube",
+        "observations": []
+      },
+      "Ostern": {
+        "entity_id": "406b01f5-5f4f-4998-8195-fcffcc5cf391",
+        "canonical_name": "Ostern",
+        "observations": []
+      },
+      "Salbeigrün": {
+        "entity_id": "52feee4d-9525-4ea4-ab9d-822fff0706a4",
+        "canonical_name": "Salbeigrün",
+        "observations": []
+      },
+      "user": {
+        "entity_id": "51f3bbec-2d4e-4edb-8de0-fe0ae7ed00cb",
+        "canonical_name": "user",
+        "observations": []
+      },
+      "Größl": {
+        "entity_id": "2e77869d-a618-4eaa-b53f-8f1877e5898f",
+        "canonical_name": "Größl",
+        "observations": []
+      },
+      "Schlüssel": {
+        "entity_id": "18d6accd-fef3-4d54-89b5-782c54cf9249",
+        "canonical_name": "Schlüssel",
+        "observations": []
+      }
+    },
+    "chunks": null,
+    "source_facts": null,
+    "source_facts_truncated": null
+  },
+  "normalized_request": {
+    "query": "Welche Farbe bekommt die Gartenlaube?",
+    "query_timestamp": "T0+0.000000",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ]
+  },
+  "normalized_body": {
+    "chunks": null,
+    "entities": {
+      "Gartenlaube": {
+        "canonical_name": "Gartenlaube",
+        "entity_id": "E1",
+        "observations": []
+      },
+      "Größl": {
+        "canonical_name": "Größl",
+        "entity_id": "E2",
+        "observations": []
+      },
+      "Ostern": {
+        "canonical_name": "Ostern",
+        "entity_id": "E3",
+        "observations": []
+      },
+      "Salbeigrün": {
+        "canonical_name": "Salbeigrün",
+        "entity_id": "E4",
+        "observations": []
+      },
+      "Schlüssel": {
+        "canonical_name": "Schlüssel",
+        "entity_id": "E5",
+        "observations": []
+      },
+      "user": {
+        "canonical_name": "user",
+        "entity_id": "E6",
+        "observations": []
+      }
+    },
+    "results": [
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Gartenlaube",
+          "Ostern",
+          "Salbeigrün",
+          "user"
+        ],
+        "id": "OBS3",
+        "mentioned_at": "T0-599.990000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 1.0999961948883816,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.6507558656430471
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Die Gartenlaube soll vor Ostern 2026 salbeigrün gestrichen werden.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21e-json-append_json-session_0",
+        "context": "",
+        "document_id": "json-session",
+        "entities": [
+          "Gartenlaube",
+          "Ostern",
+          "Salbeigrün",
+          "user"
+        ],
+        "id": "MU2",
+        "mentioned_at": "T0-599.990000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.8524970510384958,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.6192734835961845
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Die Gartenlaube soll vor Ostern 2026 in »Salbeigrün« neu gestrichen werden. | When: Vor Ostern 2026 | Where: Gartenlaube | Involving: Nutzer",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Gartenlaube",
+          "Größl",
+          "Schlüssel",
+          "user"
+        ],
+        "id": "OBS2",
+        "mentioned_at": "T0-600.000000",
+        "metadata": {},
+        "occurred_end": "T0+309600.000000",
+        "occurred_start": "T0+309600.000000",
+        "scores": {
+          "final": 0.6050000000000001,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.5108074477438604
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Größl gibt am 5. März 2026 den Schlüssel für die Gartenlaube zurück.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21e-json-append_json-session_0",
+        "context": "",
+        "document_id": "json-session",
+        "entities": [
+          "Gartenlaube",
+          "Größl",
+          "Schlüssel",
+          "user"
+        ],
+        "id": "MU1",
+        "mentioned_at": "T0-600.000000",
+        "metadata": {},
+        "occurred_end": "T0+309600.000000",
+        "occurred_start": "T0+309600.000000",
+        "scores": {
+          "final": 0.3575,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.45844798147512233
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Größl gibt am 5. März 2026 den Schlüssel für die Gartenlaube zurück; der Nutzer bat um eine Erinnerung. | When: 5. März 2026 | Involving: Größl; Nutzer",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Gartenlaube",
+          "Größl",
+          "Schlüssel",
+          "user"
+        ],
+        "id": "OBS1",
+        "mentioned_at": "T0-600.000000",
+        "metadata": {},
+        "occurred_end": "T0+309600.000000",
+        "occurred_start": "T0+309600.000000",
+        "scores": {
+          "final": 0.10999999999999999,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.43826128169823886
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Der Nutzer bat um eine Erinnerung daran, dass Größl am 5. März 2026 den Schlüssel für die Gartenlaube zurückgibt.",
+        "type": "observation"
+      }
+    ],
+    "source_facts": null,
+    "source_facts_truncated": null,
+    "trace": null
+  }
+}

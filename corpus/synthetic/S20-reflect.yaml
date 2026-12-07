@@ -1,0 +1,36 @@
+# Reflect twice on a small bank (D10: on the Hermes path, though production has never called it, 17 F6).
+name: S20-reflect
+corpus: synthetic
+steps:
+  - name: retain-bakery
+    http:
+      method: POST
+      path: /v1/default/banks/s20-reflect/memories
+      body:
+        items:
+          - content: "Fenna Okonkwo-Hart opened a bakery at the east gate in January; her rye loaf sells out by ten every Saturday."
+            timestamp: "2026-02-21T08:00:00+01:00"
+            document_id: reflect-1
+        async: true
+  - name: retain-oven
+    http:
+      method: POST
+      path: /v1/default/banks/s20-reflect/memories
+      body:
+        items:
+          - content: "Fenna's second oven failed last Thursday, so she bakes only half the usual rye until the part arrives."
+            timestamp: "2026-02-28T08:00:00+01:00"
+            document_id: reflect-2
+        async: true
+  - name: reflect-saturday
+    http:
+      method: POST
+      path: /v1/default/banks/s20-reflect/reflect
+      body: {query: "Should I go early to Fenna's bakery this Saturday to get rye bread?", budget: mid}
+  - name: reflect-summary
+    http:
+      method: POST
+      path: /v1/default/banks/s20-reflect/reflect
+      body: {query: "Summarise what is known about Fenna's bakery.", budget: mid}
+  - dump:
+  - invariants:

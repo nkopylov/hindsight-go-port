@@ -1,0 +1,81 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s17-tags/memories",
+  "request": {
+    "items": [
+      {
+        "content": "For the Easter trip the Ambry family reserved two rooms at the guesthouse Seeblick in Lindau.",
+        "timestamp": "2026-02-28T20:00:00+01:00",
+        "document_id": "tags-3",
+        "tags": [
+          "family",
+          "travel"
+        ],
+        "observation_scopes": [
+          [
+            "family"
+          ],
+          [
+            "travel"
+          ],
+          [
+            "family",
+            "travel"
+          ]
+        ]
+      }
+    ],
+    "document_tags": [
+      "source:chat"
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s17-tags",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "1775e472-b3a4-48a2-ac79-5172c2a6fb52",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "document_tags": [
+      "source:chat"
+    ],
+    "items": [
+      {
+        "content": "For the Easter trip the Ambry family reserved two rooms at the guesthouse Seeblick in Lindau.",
+        "document_id": "tags-3",
+        "observation_scopes": [
+          [
+            "family"
+          ],
+          [
+            "travel"
+          ],
+          [
+            "family",
+            "travel"
+          ]
+        ],
+        "tags": [
+          "family",
+          "travel"
+        ],
+        "timestamp": "T0-50400.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s17-tags",
+    "items_count": 1,
+    "operation_id": "OP9",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

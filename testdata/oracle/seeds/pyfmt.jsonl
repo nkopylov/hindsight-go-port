@@ -1,0 +1,513 @@
+{"fn": "pyfmt.format", "args": {"template": "{a} and {b}", "kwargs": {"a": "x", "b": "y"}}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "{{literal}} {a}", "kwargs": {"a": "{x}"}}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "{a!r} {a!s} {a:>8}", "kwargs": {"a": "\u00fc"}}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "{n:.2f} {n:e} {i:05d}", "kwargs": {"n": 3.14159, "i": 42}}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "{d[k]} {l[0]}", "kwargs": {"d": {"k": "v"}, "l": ["z"]}}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "{missing}", "kwargs": {}}, "expect": "KeyError"}
+{"fn": "pyfmt.format", "args": {"template": "{{{c}}}", "kwargs": {}}, "expect": "KeyError"}
+{"fn": "pyfmt.format", "args": {"template": "{0}", "kwargs": {}}, "expect": "IndexError"}
+{"fn": "pyfmt.format", "args": {"template": "{", "kwargs": {}}, "expect": "ValueError"}
+{"fn": "pyfmt.format", "args": {"template": "}", "kwargs": {}}, "expect": "ValueError"}
+{"fn": "pyfmt.format", "args": {"template": "{a:%Y}", "kwargs": {"a": "x"}}, "expect": "ValueError"}
+{"fn": "pyfmt.format", "args": {"template": "{a!x}", "kwargs": {"a": "x"}}, "expect": "ValueError"}
+{"fn": "pyfmt.format", "args": {"template": "{a.b}", "kwargs": {"a": "x"}}, "expect": "AttributeError"}
+{"fn": "pyfmt.format", "args": {"template": "{0}-{1}", "args": ["a", "b"]}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "{now:%Y-%m-%d %H:%M}", "kwargs": {"now": {"$datetime": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4}}}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": ""}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": ""}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": ""}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": ""}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": ""}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": ""}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": ""}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": ""}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "{v}", "kwargs": {"v": ""}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "a"}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "a"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "a"}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "a"}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "a"}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "a"}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "a", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "a", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "a"}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "a"}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "a{v}", "kwargs": {"v": "a"}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "Hello, World! It's 3.14."}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "Hello, World! It's 3.14."}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "Hello, World! It's 3.14."}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "Hello, World! It's 3.14."}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "Hello, World! It's 3.14."}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "Hello, World! It's 3.14."}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "Hello, World! It's 3.14.", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "Hello, World! It's 3.14.", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "Hello, World! It's 3.14."}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "Hello, World! It's 3.14."}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "Hello, World! It's 3.14.{v}", "kwargs": {"v": "Hello, World! It's 3.14."}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "  padded\t \n"}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "  padded\t \n"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "  padded\t \n"}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "  padded\t \n"}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "  padded\t \n"}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "  padded\t \n"}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "  padded\t \n", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "  padded\t \n", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "  padded\t \n"}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "  padded\t \n"}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "  padded\t \n{v}", "kwargs": {"v": "  padded\t \n"}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8\u3002\u6771\u4eac"}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8\u3002\u6771\u4eac"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8\u3002\u6771\u4eac"}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8\u3002\u6771\u4eac"}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8\u3002\u6771\u4eac"}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8\u3002\u6771\u4eac"}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8\u3002\u6771\u4eac", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8\u3002\u6771\u4eac", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8\u3002\u6771\u4eac"}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8\u3002\u6771\u4eac"}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8\u3002\u6771\u4eac{v}", "kwargs": {"v": "\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8\u3002\u6771\u4eac"}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "\u4e2d\u6587 \u6c49\u5b57\uff0c\u6807\u70b9"}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "\u4e2d\u6587 \u6c49\u5b57\uff0c\u6807\u70b9"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "\u4e2d\u6587 \u6c49\u5b57\uff0c\u6807\u70b9"}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "\u4e2d\u6587 \u6c49\u5b57\uff0c\u6807\u70b9"}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "\u4e2d\u6587 \u6c49\u5b57\uff0c\u6807\u70b9"}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "\u4e2d\u6587 \u6c49\u5b57\uff0c\u6807\u70b9"}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "\u4e2d\u6587 \u6c49\u5b57\uff0c\u6807\u70b9", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "\u4e2d\u6587 \u6c49\u5b57\uff0c\u6807\u70b9", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "\u4e2d\u6587 \u6c49\u5b57\uff0c\u6807\u70b9"}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "\u4e2d\u6587 \u6c49\u5b57\uff0c\u6807\u70b9"}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "\u4e2d\u6587 \u6c49\u5b57\uff0c\u6807\u70b9{v}", "kwargs": {"v": "\u4e2d\u6587 \u6c49\u5b57\uff0c\u6807\u70b9"}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 family"}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 family"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 family"}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 family"}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 family"}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 family"}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 family", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 family", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 family"}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 family"}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 family{v}", "kwargs": {"v": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 family"}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "\ud83e\udde0 na\u00efve caf\u00e9"}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "\ud83e\udde0 na\u00efve caf\u00e9"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "\ud83e\udde0 na\u00efve caf\u00e9"}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "\ud83e\udde0 na\u00efve caf\u00e9"}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "\ud83e\udde0 na\u00efve caf\u00e9"}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "\ud83e\udde0 na\u00efve caf\u00e9"}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "\ud83e\udde0 na\u00efve caf\u00e9", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "\ud83e\udde0 na\u00efve caf\u00e9", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "\ud83e\udde0 na\u00efve caf\u00e9"}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "\ud83e\udde0 na\u00efve caf\u00e9"}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "\ud83e\udde0 na\u00efve caf\u00e9{v}", "kwargs": {"v": "\ud83e\udde0 na\u00efve caf\u00e9"}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "\ud83d\ude00\ud83c\udde9\ud83c\uddea flags"}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "\ud83d\ude00\ud83c\udde9\ud83c\uddea flags"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "\ud83d\ude00\ud83c\udde9\ud83c\uddea flags"}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "\ud83d\ude00\ud83c\udde9\ud83c\uddea flags"}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "\ud83d\ude00\ud83c\udde9\ud83c\uddea flags"}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "\ud83d\ude00\ud83c\udde9\ud83c\uddea flags"}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "\ud83d\ude00\ud83c\udde9\ud83c\uddea flags", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "\ud83d\ude00\ud83c\udde9\ud83c\uddea flags", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "\ud83d\ude00\ud83c\udde9\ud83c\uddea flags"}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "\ud83d\ude00\ud83c\udde9\ud83c\uddea flags"}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "\ud83d\ude00\ud83c\udde9\ud83c\uddea flags{v}", "kwargs": {"v": "\ud83d\ude00\ud83c\udde9\ud83c\uddea flags"}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "e\u0301 combining a\u0308o\u0308"}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "e\u0301 combining a\u0308o\u0308"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "e\u0301 combining a\u0308o\u0308"}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "e\u0301 combining a\u0308o\u0308"}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "e\u0301 combining a\u0308o\u0308"}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "e\u0301 combining a\u0308o\u0308"}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "e\u0301 combining a\u0308o\u0308", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "e\u0301 combining a\u0308o\u0308", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "e\u0301 combining a\u0308o\u0308"}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "e\u0301 combining a\u0308o\u0308"}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "e\u0301 combining a\u0308o\u0308{v}", "kwargs": {"v": "e\u0301 combining a\u0308o\u0308"}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "\u0130stanbul \u0131 I i"}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "\u0130stanbul \u0131 I i"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "\u0130stanbul \u0131 I i"}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "\u0130stanbul \u0131 I i"}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "\u0130stanbul \u0131 I i"}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "\u0130stanbul \u0131 I i"}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "\u0130stanbul \u0131 I i", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "\u0130stanbul \u0131 I i", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "\u0130stanbul \u0131 I i"}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "\u0130stanbul \u0131 I i"}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "\u0130stanbul \u0131 I i{v}", "kwargs": {"v": "\u0130stanbul \u0131 I i"}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "\u00df stra\u00dfe STRASSE \ufb01"}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "\u00df stra\u00dfe STRASSE \ufb01"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "\u00df stra\u00dfe STRASSE \ufb01"}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "\u00df stra\u00dfe STRASSE \ufb01"}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "\u00df stra\u00dfe STRASSE \ufb01"}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "\u00df stra\u00dfe STRASSE \ufb01"}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "\u00df stra\u00dfe STRASSE \ufb01", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "\u00df stra\u00dfe STRASSE \ufb01", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "\u00df stra\u00dfe STRASSE \ufb01"}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "\u00df stra\u00dfe STRASSE \ufb01"}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "\u00df stra\u00dfe STRASSE \ufb01{v}", "kwargs": {"v": "\u00df stra\u00dfe STRASSE \ufb01"}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "\u03a3\u038a\u03a3\u03a5\u03a6\u039f\u03a3 \u1f48\u0394\u03a5\u03a3\u03a3\u0395\u038e\u03a3 \u03c3\u03c2"}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "\u03a3\u038a\u03a3\u03a5\u03a6\u039f\u03a3 \u1f48\u0394\u03a5\u03a3\u03a3\u0395\u038e\u03a3 \u03c3\u03c2"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "\u03a3\u038a\u03a3\u03a5\u03a6\u039f\u03a3 \u1f48\u0394\u03a5\u03a3\u03a3\u0395\u038e\u03a3 \u03c3\u03c2"}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "\u03a3\u038a\u03a3\u03a5\u03a6\u039f\u03a3 \u1f48\u0394\u03a5\u03a3\u03a3\u0395\u038e\u03a3 \u03c3\u03c2"}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "\u03a3\u038a\u03a3\u03a5\u03a6\u039f\u03a3 \u1f48\u0394\u03a5\u03a3\u03a3\u0395\u038e\u03a3 \u03c3\u03c2"}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "\u03a3\u038a\u03a3\u03a5\u03a6\u039f\u03a3 \u1f48\u0394\u03a5\u03a3\u03a3\u0395\u038e\u03a3 \u03c3\u03c2"}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "\u03a3\u038a\u03a3\u03a5\u03a6\u039f\u03a3 \u1f48\u0394\u03a5\u03a3\u03a3\u0395\u038e\u03a3 \u03c3\u03c2", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "\u03a3\u038a\u03a3\u03a5\u03a6\u039f\u03a3 \u1f48\u0394\u03a5\u03a3\u03a3\u0395\u038e\u03a3 \u03c3\u03c2", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "\u03a3\u038a\u03a3\u03a5\u03a6\u039f\u03a3 \u1f48\u0394\u03a5\u03a3\u03a3\u0395\u038e\u03a3 \u03c3\u03c2"}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "\u03a3\u038a\u03a3\u03a5\u03a6\u039f\u03a3 \u1f48\u0394\u03a5\u03a3\u03a3\u0395\u038e\u03a3 \u03c3\u03c2"}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "\u03a3\u038a\u03a3\u03a5\u03a6\u039f\u03a3 \u1f48\u0394\u03a5\u03a3\u03a3\u0395\u038e\u03a3 \u03c3\u03c2{v}", "kwargs": {"v": "\u03a3\u038a\u03a3\u03a5\u03a6\u039f\u03a3 \u1f48\u0394\u03a5\u03a3\u03a3\u0395\u038e\u03a3 \u03c3\u03c2"}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "\u00a0nbsp\u00a0"}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "\u00a0nbsp\u00a0"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "\u00a0nbsp\u00a0"}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "\u00a0nbsp\u00a0"}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "\u00a0nbsp\u00a0"}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "\u00a0nbsp\u00a0"}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "\u00a0nbsp\u00a0", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "\u00a0nbsp\u00a0", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "\u00a0nbsp\u00a0"}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "\u00a0nbsp\u00a0"}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "\u00a0nbsp\u00a0{v}", "kwargs": {"v": "\u00a0nbsp\u00a0"}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "\u001c\u001d\u001e\u001f separators"}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "\u001c\u001d\u001e\u001f separators"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "\u001c\u001d\u001e\u001f separators"}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "\u001c\u001d\u001e\u001f separators"}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "\u001c\u001d\u001e\u001f separators"}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "\u001c\u001d\u001e\u001f separators"}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "\u001c\u001d\u001e\u001f separators", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "\u001c\u001d\u001e\u001f separators", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "\u001c\u001d\u001e\u001f separators"}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "\u001c\u001d\u001e\u001f separators"}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "\u001c\u001d\u001e\u001f separators{v}", "kwargs": {"v": "\u001c\u001d\u001e\u001f separators"}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "\u0085 next line"}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "\u0085 next line"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "\u0085 next line"}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "\u0085 next line"}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "\u0085 next line"}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "\u0085 next line"}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "\u0085 next line", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "\u0085 next line", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "\u0085 next line"}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "\u0085 next line"}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "\u0085 next line{v}", "kwargs": {"v": "\u0085 next line"}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "line\u2028sep\u2029para"}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "line\u2028sep\u2029para"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "line\u2028sep\u2029para"}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "line\u2028sep\u2029para"}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "line\u2028sep\u2029para"}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "line\u2028sep\u2029para"}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "line\u2028sep\u2029para", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "line\u2028sep\u2029para", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "line\u2028sep\u2029para"}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "line\u2028sep\u2029para"}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "line\u2028sep\u2029para{v}", "kwargs": {"v": "line\u2028sep\u2029para"}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "tab\tcr\r\nlf\nvt\u000bff\f"}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "tab\tcr\r\nlf\nvt\u000bff\f"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "tab\tcr\r\nlf\nvt\u000bff\f"}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "tab\tcr\r\nlf\nvt\u000bff\f"}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "tab\tcr\r\nlf\nvt\u000bff\f"}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "tab\tcr\r\nlf\nvt\u000bff\f"}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "tab\tcr\r\nlf\nvt\u000bff\f", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "tab\tcr\r\nlf\nvt\u000bff\f", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "tab\tcr\r\nlf\nvt\u000bff\f"}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "tab\tcr\r\nlf\nvt\u000bff\f"}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "tab\tcr\r\nlf\nvt\u000bff\f{v}", "kwargs": {"v": "tab\tcr\r\nlf\nvt\u000bff\f"}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "\u0000\u0007\u007f\u009f controls"}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "\u0000\u0007\u007f\u009f controls"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "\u0000\u0007\u007f\u009f controls"}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "\u0000\u0007\u007f\u009f controls"}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "\u0000\u0007\u007f\u009f controls"}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "\u0000\u0007\u007f\u009f controls"}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "\u0000\u0007\u007f\u009f controls", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "\u0000\u0007\u007f\u009f controls", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "\u0000\u0007\u007f\u009f controls"}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "\u0000\u0007\u007f\u009f controls"}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "\u0000\u0007\u007f\u009f controls{v}", "kwargs": {"v": "\u0000\u0007\u007f\u009f controls"}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "{x} {{y}} {{{z}}} }{"}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "{x} {{y}} {{{z}}} }{"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "{x} {{y}} {{{z}}} }{"}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "{x} {{y}} {{{z}}} }{"}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "{x} {{y}} {{{z}}} }{"}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "{x} {{y}} {{{z}}} }{"}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "{x} {{y}} {{{z}}} }{", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "{x} {{y}} {{{z}}} }{", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "{x} {{y}} {{{z}}} }{"}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "{x} {{y}} {{{z}}} }{"}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "{{x}} {{{{y}}}} {{{{{{z}}}}}} }}{{{v}", "kwargs": {"v": "{x} {{y}} {{{z}}} }{"}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "\u041f\u0440\u0438\u0432\u0435\u0442, \u043c\u0438\u0440! \u0401\u0436\u0438\u043a \u0432 \u0442\u0443\u043c\u0430\u043d\u0435."}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "\u041f\u0440\u0438\u0432\u0435\u0442, \u043c\u0438\u0440! \u0401\u0436\u0438\u043a \u0432 \u0442\u0443\u043c\u0430\u043d\u0435."}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "\u041f\u0440\u0438\u0432\u0435\u0442, \u043c\u0438\u0440! \u0401\u0436\u0438\u043a \u0432 \u0442\u0443\u043c\u0430\u043d\u0435."}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "\u041f\u0440\u0438\u0432\u0435\u0442, \u043c\u0438\u0440! \u0401\u0436\u0438\u043a \u0432 \u0442\u0443\u043c\u0430\u043d\u0435."}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "\u041f\u0440\u0438\u0432\u0435\u0442, \u043c\u0438\u0440! \u0401\u0436\u0438\u043a \u0432 \u0442\u0443\u043c\u0430\u043d\u0435."}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "\u041f\u0440\u0438\u0432\u0435\u0442, \u043c\u0438\u0440! \u0401\u0436\u0438\u043a \u0432 \u0442\u0443\u043c\u0430\u043d\u0435."}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "\u041f\u0440\u0438\u0432\u0435\u0442, \u043c\u0438\u0440! \u0401\u0436\u0438\u043a \u0432 \u0442\u0443\u043c\u0430\u043d\u0435.", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "\u041f\u0440\u0438\u0432\u0435\u0442, \u043c\u0438\u0440! \u0401\u0436\u0438\u043a \u0432 \u0442\u0443\u043c\u0430\u043d\u0435.", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "\u041f\u0440\u0438\u0432\u0435\u0442, \u043c\u0438\u0440! \u0401\u0436\u0438\u043a \u0432 \u0442\u0443\u043c\u0430\u043d\u0435."}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "\u041f\u0440\u0438\u0432\u0435\u0442, \u043c\u0438\u0440! \u0401\u0436\u0438\u043a \u0432 \u0442\u0443\u043c\u0430\u043d\u0435."}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "\u041f\u0440\u0438\u0432\u0435\u0442, \u043c\u0438\u0440! \u0401\u0436\u0438\u043a \u0432 \u0442\u0443\u043c\u0430\u043d\u0435.{v}", "kwargs": {"v": "\u041f\u0440\u0438\u0432\u0435\u0442, \u043c\u0438\u0440! \u0401\u0436\u0438\u043a \u0432 \u0442\u0443\u043c\u0430\u043d\u0435."}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "Gr\u00fc\u00dfe aus M\u00fcnchen, \u00dcbermorgen"}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "Gr\u00fc\u00dfe aus M\u00fcnchen, \u00dcbermorgen"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "Gr\u00fc\u00dfe aus M\u00fcnchen, \u00dcbermorgen"}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "Gr\u00fc\u00dfe aus M\u00fcnchen, \u00dcbermorgen"}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "Gr\u00fc\u00dfe aus M\u00fcnchen, \u00dcbermorgen"}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "Gr\u00fc\u00dfe aus M\u00fcnchen, \u00dcbermorgen"}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "Gr\u00fc\u00dfe aus M\u00fcnchen, \u00dcbermorgen", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "Gr\u00fc\u00dfe aus M\u00fcnchen, \u00dcbermorgen", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "Gr\u00fc\u00dfe aus M\u00fcnchen, \u00dcbermorgen"}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "Gr\u00fc\u00dfe aus M\u00fcnchen, \u00dcbermorgen"}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "Gr\u00fc\u00dfe aus M\u00fcnchen, \u00dcbermorgen{v}", "kwargs": {"v": "Gr\u00fc\u00dfe aus M\u00fcnchen, \u00dcbermorgen"}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "\ufeffBOM\u200bZWSP"}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "\ufeffBOM\u200bZWSP"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "\ufeffBOM\u200bZWSP"}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "\ufeffBOM\u200bZWSP"}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "\ufeffBOM\u200bZWSP"}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "\ufeffBOM\u200bZWSP"}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "\ufeffBOM\u200bZWSP", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "\ufeffBOM\u200bZWSP", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "\ufeffBOM\u200bZWSP"}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "\ufeffBOM\u200bZWSP"}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "\ufeffBOM\u200bZWSP{v}", "kwargs": {"v": "\ufeffBOM\u200bZWSP"}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "'quote' \"mix\" back\\slash"}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "'quote' \"mix\" back\\slash"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "'quote' \"mix\" back\\slash"}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "'quote' \"mix\" back\\slash"}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "'quote' \"mix\" back\\slash"}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "'quote' \"mix\" back\\slash"}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "'quote' \"mix\" back\\slash", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "'quote' \"mix\" back\\slash", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "'quote' \"mix\" back\\slash"}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "'quote' \"mix\" back\\slash"}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "'quote' \"mix\" back\\slash{v}", "kwargs": {"v": "'quote' \"mix\" back\\slash"}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "\u0661\u0662\u0663 \u0664\u0665 Arabic-Indic \u00bd \u00b2 \u216b"}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "\u0661\u0662\u0663 \u0664\u0665 Arabic-Indic \u00bd \u00b2 \u216b"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "\u0661\u0662\u0663 \u0664\u0665 Arabic-Indic \u00bd \u00b2 \u216b"}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "\u0661\u0662\u0663 \u0664\u0665 Arabic-Indic \u00bd \u00b2 \u216b"}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "\u0661\u0662\u0663 \u0664\u0665 Arabic-Indic \u00bd \u00b2 \u216b"}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "\u0661\u0662\u0663 \u0664\u0665 Arabic-Indic \u00bd \u00b2 \u216b"}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "\u0661\u0662\u0663 \u0664\u0665 Arabic-Indic \u00bd \u00b2 \u216b", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "\u0661\u0662\u0663 \u0664\u0665 Arabic-Indic \u00bd \u00b2 \u216b", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "\u0661\u0662\u0663 \u0664\u0665 Arabic-Indic \u00bd \u00b2 \u216b"}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "\u0661\u0662\u0663 \u0664\u0665 Arabic-Indic \u00bd \u00b2 \u216b"}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "\u0661\u0662\u0663 \u0664\u0665 Arabic-Indic \u00bd \u00b2 \u216b{v}", "kwargs": {"v": "\u0661\u0662\u0663 \u0664\u0665 Arabic-Indic \u00bd \u00b2 \u216b"}}, "expect": "ok"}
+{"fn": "pyfmt.escape_for_prompt", "args": {"text": "Hello World. This is a test sentence. Another one here!"}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": "Hello World. This is a test sentence. Another one here!"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "Hello World. This is a test sentence. Another one here!"}, "expect": "ok"}
+{"fn": "pyfmt.isspace", "args": {"text": "Hello World. This is a test sentence. Another one here!"}, "expect": "ok"}
+{"fn": "pyfmt.char_props", "args": {"text": "Hello World. This is a test sentence. Another one here!"}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "Hello World. This is a test sentence. Another one here!"}, "expect": "ok"}
+{"fn": "pyfmt.splitlines", "args": {"text": "Hello World. This is a test sentence. Another one here!", "keepends": true}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "Hello World. This is a test sentence. Another one here!", "stop": 5}, "expect": "ok"}
+{"fn": "pyfmt.len", "args": {"text": "Hello World. This is a test sentence. Another one here!"}, "expect": "ok"}
+{"fn": "pyfmt.title", "args": {"text": "Hello World. This is a test sentence. Another one here!"}, "expect": "ok"}
+{"fn": "pyfmt.format", "args": {"template": "Hello World. This is a test sentence. Another one here!{v}", "kwargs": {"v": "Hello World. This is a test sentence. Another one here!"}}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": " \u001c\u0085x\u3000 ", "side": "left"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": " \u001c\u0085x\u3000 ", "side": "right"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "xxhixx", "chars": "x"}, "expect": "ok"}
+{"fn": "pyfmt.strip", "args": {"text": "x", "side": "middle"}, "expect": "OracleArgError"}
+{"fn": "pyfmt.splitlines", "args": {"text": "a\rb\u001cc\u001dd\u001ee\u0085f\u2028g\u000bh\fi"}, "expect": "ok"}
+{"fn": "pyfmt.split", "args": {"text": "a,b,,c", "sep": ",", "maxsplit": 2}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 family", "start": -3}, "expect": "ok"}
+{"fn": "pyfmt.slice", "args": {"text": "e\u0301 combining a\u0308o\u0308", "start": 1, "stop": 600, "step": 2}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": true}, "expect": "ok"}
+{"fn": "pyfmt.str", "args": {"value": true}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": false}, "expect": "ok"}
+{"fn": "pyfmt.str", "args": {"value": false}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": null}, "expect": "ok"}
+{"fn": "pyfmt.str", "args": {"value": null}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": 1}, "expect": "ok"}
+{"fn": "pyfmt.str", "args": {"value": 1}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": 1.0}, "expect": "ok"}
+{"fn": "pyfmt.str", "args": {"value": 1.0}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": -0.0}, "expect": "ok"}
+{"fn": "pyfmt.str", "args": {"value": -0.0}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": 1e-05}, "expect": "ok"}
+{"fn": "pyfmt.str", "args": {"value": 1e-05}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": 1e+16}, "expect": "ok"}
+{"fn": "pyfmt.str", "args": {"value": 1e+16}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": [1, "a"]}, "expect": "ok"}
+{"fn": "pyfmt.str", "args": {"value": [1, "a"]}, "expect": "ok"}
+{"fn": "pyfmt.repr", "args": {"value": {"a": 1, "b": [null, true]}}, "expect": "ok"}
+{"fn": "pyfmt.str", "args": {"value": {"a": 1, "b": [null, true]}}, "expect": "ok"}
+{"fn": "pyfmt.str", "args": {"value": {"$datetime": {"y": 2024, "mo": 2, "d": 29, "us": 1, "tz": "utc"}}}, "expect": "ok"}
+{"fn": "pyfmt.str", "args": {"value": {"$uuid": "6F9619FF-8B86-D011-B42D-00C04FC964FF"}}, "expect": "ok"}
+{"fn": "pyfmt.isoformat", "args": {"dt": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4}}, "expect": "ok"}
+{"fn": "pyfmt.isoformat", "args": {"dt": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4}, "sep": " ", "timespec": "minutes"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4}, "format": "%A, %B %d, %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4}, "format": "%B %d %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4}, "format": "%B %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4}, "format": "%Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4}, "format": "%Y-%m-%d %H:%M"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4}, "format": "%z"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4}, "format": "%Y-%m-%dT%H:%M:%S.%f%z"}, "expect": "ok"}
+{"fn": "pyfmt.isoformat", "args": {"dt": {"y": 2026, "mo": 12, "d": 31, "h": 23, "mi": 59, "s": 59, "us": 999999}}, "expect": "ok"}
+{"fn": "pyfmt.isoformat", "args": {"dt": {"y": 2026, "mo": 12, "d": 31, "h": 23, "mi": 59, "s": 59, "us": 999999}, "sep": " ", "timespec": "minutes"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 12, "d": 31, "h": 23, "mi": 59, "s": 59, "us": 999999}, "format": "%A, %B %d, %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 12, "d": 31, "h": 23, "mi": 59, "s": 59, "us": 999999}, "format": "%B %d %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 12, "d": 31, "h": 23, "mi": 59, "s": 59, "us": 999999}, "format": "%B %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 12, "d": 31, "h": 23, "mi": 59, "s": 59, "us": 999999}, "format": "%Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 12, "d": 31, "h": 23, "mi": 59, "s": 59, "us": 999999}, "format": "%Y-%m-%d %H:%M"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 12, "d": 31, "h": 23, "mi": 59, "s": 59, "us": 999999}, "format": "%z"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 12, "d": 31, "h": 23, "mi": 59, "s": 59, "us": 999999}, "format": "%Y-%m-%dT%H:%M:%S.%f%z"}, "expect": "ok"}
+{"fn": "pyfmt.isoformat", "args": {"dt": {"y": 2024, "mo": 2, "d": 29, "us": 1, "tz": "utc"}}, "expect": "ok"}
+{"fn": "pyfmt.isoformat", "args": {"dt": {"y": 2024, "mo": 2, "d": 29, "us": 1, "tz": "utc"}, "sep": " ", "timespec": "minutes"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2024, "mo": 2, "d": 29, "us": 1, "tz": "utc"}, "format": "%A, %B %d, %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2024, "mo": 2, "d": 29, "us": 1, "tz": "utc"}, "format": "%B %d %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2024, "mo": 2, "d": 29, "us": 1, "tz": "utc"}, "format": "%B %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2024, "mo": 2, "d": 29, "us": 1, "tz": "utc"}, "format": "%Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2024, "mo": 2, "d": 29, "us": 1, "tz": "utc"}, "format": "%Y-%m-%d %H:%M"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2024, "mo": 2, "d": 29, "us": 1, "tz": "utc"}, "format": "%z"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2024, "mo": 2, "d": 29, "us": 1, "tz": "utc"}, "format": "%Y-%m-%dT%H:%M:%S.%f%z"}, "expect": "ok"}
+{"fn": "pyfmt.isoformat", "args": {"dt": {"y": 2026, "mo": 3, "d": 29, "h": 2, "mi": 30, "tz": "zone:Europe/Berlin"}}, "expect": "ok"}
+{"fn": "pyfmt.isoformat", "args": {"dt": {"y": 2026, "mo": 3, "d": 29, "h": 2, "mi": 30, "tz": "zone:Europe/Berlin"}, "sep": " ", "timespec": "minutes"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 3, "d": 29, "h": 2, "mi": 30, "tz": "zone:Europe/Berlin"}, "format": "%A, %B %d, %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 3, "d": 29, "h": 2, "mi": 30, "tz": "zone:Europe/Berlin"}, "format": "%B %d %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 3, "d": 29, "h": 2, "mi": 30, "tz": "zone:Europe/Berlin"}, "format": "%B %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 3, "d": 29, "h": 2, "mi": 30, "tz": "zone:Europe/Berlin"}, "format": "%Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 3, "d": 29, "h": 2, "mi": 30, "tz": "zone:Europe/Berlin"}, "format": "%Y-%m-%d %H:%M"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 3, "d": 29, "h": 2, "mi": 30, "tz": "zone:Europe/Berlin"}, "format": "%z"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 3, "d": 29, "h": 2, "mi": 30, "tz": "zone:Europe/Berlin"}, "format": "%Y-%m-%dT%H:%M:%S.%f%z"}, "expect": "ok"}
+{"fn": "pyfmt.isoformat", "args": {"dt": {"y": 2026, "mo": 6, "d": 15, "h": 12, "tz": "zone:Asia/Shanghai"}}, "expect": "ok"}
+{"fn": "pyfmt.isoformat", "args": {"dt": {"y": 2026, "mo": 6, "d": 15, "h": 12, "tz": "zone:Asia/Shanghai"}, "sep": " ", "timespec": "minutes"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 6, "d": 15, "h": 12, "tz": "zone:Asia/Shanghai"}, "format": "%A, %B %d, %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 6, "d": 15, "h": 12, "tz": "zone:Asia/Shanghai"}, "format": "%B %d %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 6, "d": 15, "h": 12, "tz": "zone:Asia/Shanghai"}, "format": "%B %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 6, "d": 15, "h": 12, "tz": "zone:Asia/Shanghai"}, "format": "%Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 6, "d": 15, "h": 12, "tz": "zone:Asia/Shanghai"}, "format": "%Y-%m-%d %H:%M"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 6, "d": 15, "h": 12, "tz": "zone:Asia/Shanghai"}, "format": "%z"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 6, "d": 15, "h": 12, "tz": "zone:Asia/Shanghai"}, "format": "%Y-%m-%dT%H:%M:%S.%f%z"}, "expect": "ok"}
+{"fn": "pyfmt.isoformat", "args": {"dt": {"y": 2026, "mo": 7, "d": 1, "tz": "fixed:+05:45"}}, "expect": "ok"}
+{"fn": "pyfmt.isoformat", "args": {"dt": {"y": 2026, "mo": 7, "d": 1, "tz": "fixed:+05:45"}, "sep": " ", "timespec": "minutes"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 7, "d": 1, "tz": "fixed:+05:45"}, "format": "%A, %B %d, %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 7, "d": 1, "tz": "fixed:+05:45"}, "format": "%B %d %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 7, "d": 1, "tz": "fixed:+05:45"}, "format": "%B %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 7, "d": 1, "tz": "fixed:+05:45"}, "format": "%Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 7, "d": 1, "tz": "fixed:+05:45"}, "format": "%Y-%m-%d %H:%M"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 7, "d": 1, "tz": "fixed:+05:45"}, "format": "%z"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 7, "d": 1, "tz": "fixed:+05:45"}, "format": "%Y-%m-%dT%H:%M:%S.%f%z"}, "expect": "ok"}
+{"fn": "pyfmt.isoformat", "args": {"dt": {"y": 2026, "mo": 7, "d": 1, "tz": "fixed:-03:30:15"}}, "expect": "ok"}
+{"fn": "pyfmt.isoformat", "args": {"dt": {"y": 2026, "mo": 7, "d": 1, "tz": "fixed:-03:30:15"}, "sep": " ", "timespec": "minutes"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 7, "d": 1, "tz": "fixed:-03:30:15"}, "format": "%A, %B %d, %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 7, "d": 1, "tz": "fixed:-03:30:15"}, "format": "%B %d %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 7, "d": 1, "tz": "fixed:-03:30:15"}, "format": "%B %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 7, "d": 1, "tz": "fixed:-03:30:15"}, "format": "%Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 7, "d": 1, "tz": "fixed:-03:30:15"}, "format": "%Y-%m-%d %H:%M"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 7, "d": 1, "tz": "fixed:-03:30:15"}, "format": "%z"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 7, "d": 1, "tz": "fixed:-03:30:15"}, "format": "%Y-%m-%dT%H:%M:%S.%f%z"}, "expect": "ok"}
+{"fn": "pyfmt.isoformat", "args": {"dt": {"y": 1, "mo": 1, "d": 1}}, "expect": "ok"}
+{"fn": "pyfmt.isoformat", "args": {"dt": {"y": 1, "mo": 1, "d": 1}, "sep": " ", "timespec": "minutes"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 1, "mo": 1, "d": 1}, "format": "%A, %B %d, %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 1, "mo": 1, "d": 1}, "format": "%B %d %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 1, "mo": 1, "d": 1}, "format": "%B %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 1, "mo": 1, "d": 1}, "format": "%Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 1, "mo": 1, "d": 1}, "format": "%Y-%m-%d %H:%M"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 1, "mo": 1, "d": 1}, "format": "%z"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 1, "mo": 1, "d": 1}, "format": "%Y-%m-%dT%H:%M:%S.%f%z"}, "expect": "ok"}
+{"fn": "pyfmt.isoformat", "args": {"dt": {"y": 999, "mo": 3, "d": 7, "h": 4, "mi": 5}}, "expect": "ok"}
+{"fn": "pyfmt.isoformat", "args": {"dt": {"y": 999, "mo": 3, "d": 7, "h": 4, "mi": 5}, "sep": " ", "timespec": "minutes"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 999, "mo": 3, "d": 7, "h": 4, "mi": 5}, "format": "%A, %B %d, %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 999, "mo": 3, "d": 7, "h": 4, "mi": 5}, "format": "%B %d %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 999, "mo": 3, "d": 7, "h": 4, "mi": 5}, "format": "%B %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 999, "mo": 3, "d": 7, "h": 4, "mi": 5}, "format": "%Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 999, "mo": 3, "d": 7, "h": 4, "mi": 5}, "format": "%Y-%m-%d %H:%M"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 999, "mo": 3, "d": 7, "h": 4, "mi": 5}, "format": "%z"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 999, "mo": 3, "d": 7, "h": 4, "mi": 5}, "format": "%Y-%m-%dT%H:%M:%S.%f%z"}, "expect": "ok"}
+{"fn": "pyfmt.isoformat", "args": {"dt": {"y": 9999, "mo": 12, "d": 31, "h": 23, "mi": 59, "s": 59, "us": 999999, "tz": "utc"}}, "expect": "ok"}
+{"fn": "pyfmt.isoformat", "args": {"dt": {"y": 9999, "mo": 12, "d": 31, "h": 23, "mi": 59, "s": 59, "us": 999999, "tz": "utc"}, "sep": " ", "timespec": "minutes"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 9999, "mo": 12, "d": 31, "h": 23, "mi": 59, "s": 59, "us": 999999, "tz": "utc"}, "format": "%A, %B %d, %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 9999, "mo": 12, "d": 31, "h": 23, "mi": 59, "s": 59, "us": 999999, "tz": "utc"}, "format": "%B %d %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 9999, "mo": 12, "d": 31, "h": 23, "mi": 59, "s": 59, "us": 999999, "tz": "utc"}, "format": "%B %Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 9999, "mo": 12, "d": 31, "h": 23, "mi": 59, "s": 59, "us": 999999, "tz": "utc"}, "format": "%Y"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 9999, "mo": 12, "d": 31, "h": 23, "mi": 59, "s": 59, "us": 999999, "tz": "utc"}, "format": "%Y-%m-%d %H:%M"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 9999, "mo": 12, "d": 31, "h": 23, "mi": 59, "s": 59, "us": 999999, "tz": "utc"}, "format": "%z"}, "expect": "ok"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 9999, "mo": 12, "d": 31, "h": 23, "mi": 59, "s": 59, "us": 999999, "tz": "utc"}, "format": "%Y-%m-%dT%H:%M:%S.%f%z"}, "expect": "ok"}
+{"fn": "pyfmt.isoformat", "args": {"dt": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4}, "timespec": "hours"}, "expect": "ok"}
+{"fn": "pyfmt.isoformat", "args": {"dt": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4}, "timespec": "nanoseconds"}, "expect": "ValueError"}
+{"fn": "pyfmt.strftime", "args": {"dt": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4}, "format": "%G-W%V"}, "expect": "OracleArgError"}
+{"fn": "pyfmt.strftime", "args": {"dt": "2026-01-02T03:04:05+00:00", "format": "%Z %z"}, "expect": "ok"}
+{"fn": "pyfmt.isoformat", "args": {"dt": {"y": 2026, "mo": 2, "d": 30}}, "expect": "ValueError"}
+{"fn": "pyfmt.fromisoformat", "args": {"text": "2026-01-02"}, "expect": "ok"}
+{"fn": "pyfmt.fromisoformat", "args": {"text": "2026-01-02T03:04:05"}, "expect": "ok"}
+{"fn": "pyfmt.fromisoformat", "args": {"text": "2026-01-02 03:04:05.123"}, "expect": "ok"}
+{"fn": "pyfmt.fromisoformat", "args": {"text": "2026-01-02T03:04:05.123456+08:00"}, "expect": "ok"}
+{"fn": "pyfmt.fromisoformat", "args": {"text": "2026-01-02T03:04:05Z"}, "expect": "ok"}
+{"fn": "pyfmt.fromisoformat", "args": {"text": "20260102T030405"}, "expect": "ok"}
+{"fn": "pyfmt.fromisoformat", "args": {"text": "2026-W01-1"}, "expect": "ok"}
+{"fn": "pyfmt.fromisoformat", "args": {"text": "2026-01-02T03:04:05,5"}, "expect": "ok"}
+{"fn": "pyfmt.fromisoformat", "args": {"text": "0001-01-01T00:00:00-23:59"}, "expect": "ok"}
+{"fn": "pyfmt.fromisoformat", "args": {"text": "2026-13-01"}, "expect": "ValueError"}
+{"fn": "pyfmt.fromisoformat", "args": {"text": "2026-02-30"}, "expect": "ValueError"}
+{"fn": "pyfmt.fromisoformat", "args": {"text": ""}, "expect": "ValueError"}
+{"fn": "pyfmt.fromisoformat", "args": {"text": "yesterday"}, "expect": "ValueError"}
+{"fn": "pyfmt.str_float", "args": {"x": 0.0}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 0.0, "ndigits": 2}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 0.0, "ndigits": null}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 0.0, "ndigits": 6}, "expect": "ok"}
+{"fn": "pyfmt.format_spec", "args": {"x": 0.0, "spec": ".9g"}, "expect": "ok"}
+{"fn": "pyfmt.str_float", "args": {"x": -0.0}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": -0.0, "ndigits": 2}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": -0.0, "ndigits": null}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": -0.0, "ndigits": 6}, "expect": "ok"}
+{"fn": "pyfmt.format_spec", "args": {"x": -0.0, "spec": ".9g"}, "expect": "ok"}
+{"fn": "pyfmt.str_float", "args": {"x": 0.1}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 0.1, "ndigits": 2}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 0.1, "ndigits": null}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 0.1, "ndigits": 6}, "expect": "ok"}
+{"fn": "pyfmt.format_spec", "args": {"x": 0.1, "spec": ".9g"}, "expect": "ok"}
+{"fn": "pyfmt.str_float", "args": {"x": 1.0}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 1.0, "ndigits": 2}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 1.0, "ndigits": null}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 1.0, "ndigits": 6}, "expect": "ok"}
+{"fn": "pyfmt.format_spec", "args": {"x": 1.0, "spec": ".9g"}, "expect": "ok"}
+{"fn": "pyfmt.str_float", "args": {"x": 2.5}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 2.5, "ndigits": 2}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 2.5, "ndigits": null}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 2.5, "ndigits": 6}, "expect": "ok"}
+{"fn": "pyfmt.format_spec", "args": {"x": 2.5, "spec": ".9g"}, "expect": "ok"}
+{"fn": "pyfmt.str_float", "args": {"x": 3.5}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 3.5, "ndigits": 2}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 3.5, "ndigits": null}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 3.5, "ndigits": 6}, "expect": "ok"}
+{"fn": "pyfmt.format_spec", "args": {"x": 3.5, "spec": ".9g"}, "expect": "ok"}
+{"fn": "pyfmt.str_float", "args": {"x": -2.5}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": -2.5, "ndigits": 2}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": -2.5, "ndigits": null}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": -2.5, "ndigits": 6}, "expect": "ok"}
+{"fn": "pyfmt.format_spec", "args": {"x": -2.5, "spec": ".9g"}, "expect": "ok"}
+{"fn": "pyfmt.str_float", "args": {"x": 2.675}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 2.675, "ndigits": 2}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 2.675, "ndigits": null}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 2.675, "ndigits": 6}, "expect": "ok"}
+{"fn": "pyfmt.format_spec", "args": {"x": 2.675, "spec": ".9g"}, "expect": "ok"}
+{"fn": "pyfmt.str_float", "args": {"x": 1e-05}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 1e-05, "ndigits": 2}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 1e-05, "ndigits": null}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 1e-05, "ndigits": 6}, "expect": "ok"}
+{"fn": "pyfmt.format_spec", "args": {"x": 1e-05, "spec": ".9g"}, "expect": "ok"}
+{"fn": "pyfmt.str_float", "args": {"x": 1e+16}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 1e+16, "ndigits": 2}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 1e+16, "ndigits": null}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 1e+16, "ndigits": 6}, "expect": "ok"}
+{"fn": "pyfmt.format_spec", "args": {"x": 1e+16, "spec": ".9g"}, "expect": "ok"}
+{"fn": "pyfmt.str_float", "args": {"x": 123456789.12345679}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 123456789.12345679, "ndigits": 2}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 123456789.12345679, "ndigits": null}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 123456789.12345679, "ndigits": 6}, "expect": "ok"}
+{"fn": "pyfmt.format_spec", "args": {"x": 123456789.12345679, "spec": ".9g"}, "expect": "ok"}
+{"fn": "pyfmt.str_float", "args": {"x": 0.30000000000000004}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 0.30000000000000004, "ndigits": 2}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 0.30000000000000004, "ndigits": null}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": 0.30000000000000004, "ndigits": 6}, "expect": "ok"}
+{"fn": "pyfmt.format_spec", "args": {"x": 0.30000000000000004, "spec": ".9g"}, "expect": "ok"}
+{"fn": "pyfmt.str_float", "args": {"x": {"f64": "7ff8000000000000"}}, "expect": "ok"}
+{"fn": "pyfmt.format_spec", "args": {"x": {"f64": "7ff8000000000000"}, "spec": ".9g"}, "expect": "ok"}
+{"fn": "pyfmt.str_float", "args": {"x": {"f64": "7ff0000000000000"}}, "expect": "ok"}
+{"fn": "pyfmt.format_spec", "args": {"x": {"f64": "7ff0000000000000"}, "spec": ".9g"}, "expect": "ok"}
+{"fn": "pyfmt.str_float", "args": {"x": {"f64": "fff0000000000000"}}, "expect": "ok"}
+{"fn": "pyfmt.format_spec", "args": {"x": {"f64": "fff0000000000000"}, "spec": ".9g"}, "expect": "ok"}
+{"fn": "pyfmt.str_float", "args": {"x": {"f64": "0000000000000001"}}, "expect": "ok"}
+{"fn": "pyfmt.format_spec", "args": {"x": {"f64": "0000000000000001"}, "spec": ".9g"}, "expect": "ok"}
+{"fn": "pyfmt.str_float", "args": {"x": {"f64": "7fefffffffffffff"}}, "expect": "ok"}
+{"fn": "pyfmt.format_spec", "args": {"x": {"f64": "7fefffffffffffff"}, "spec": ".9g"}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": {"f64": "7ff8000000000000"}, "ndigits": null}, "expect": "ValueError"}
+{"fn": "pyfmt.round", "args": {"x": {"f64": "7ff0000000000000"}, "ndigits": null}, "expect": "OverflowError"}
+{"fn": "pyfmt.round", "args": {"x": {"f64": "7ff0000000000000"}, "ndigits": 2}, "expect": "ok"}
+{"fn": "pyfmt.round", "args": {"x": true}, "expect": "OracleArgError"}

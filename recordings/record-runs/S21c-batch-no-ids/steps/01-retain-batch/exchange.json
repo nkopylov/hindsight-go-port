@@ -1,0 +1,57 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21c-batch/memories",
+  "request": {
+    "items": [
+      {
+        "content": "The lantern market opens at dusk on Fridays and closes when the last candle seller leaves.",
+        "timestamp": "2026-02-27T19:00:00+01:00"
+      },
+      {
+        "content": "Pim Quell sells beeswax candles at the lantern market and takes orders for church candles.",
+        "timestamp": "2026-02-27T19:30:00+01:00"
+      },
+      {
+        "content": "The dye works by the river were closed for a week in February after the indigo vat cracked.",
+        "timestamp": "2026-02-20T10:00:00+01:00"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s21c-batch",
+    "items_count": 3,
+    "async": true,
+    "operation_id": "5936e8a5-972e-4d89-8d3e-9126275bc110",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "The lantern market opens at dusk on Fridays and closes when the last candle seller leaves.",
+        "timestamp": "T0-140400.000000"
+      },
+      {
+        "content": "Pim Quell sells beeswax candles at the lantern market and takes orders for church candles.",
+        "timestamp": "T0-138600.000000"
+      },
+      {
+        "content": "The dye works by the river were closed for a week in February after the indigo vat cracked.",
+        "timestamp": "T0-777600.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s21c-batch",
+    "items_count": 3,
+    "operation_id": "OP3",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

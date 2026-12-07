@@ -1,0 +1,61 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s15a-append/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Session log: Saskia Thistlewood asked for a reminder to renew the allotment lease before the end of March.",
+        "timestamp": "2026-03-01T09:50:00+01:00",
+        "document_id": "session-s15a",
+        "update_mode": "append",
+        "tags": [
+          "session:s15a"
+        ],
+        "observation_scopes": "shared",
+        "metadata": {
+          "session_id": "s15a",
+          "platform": "telegram"
+        }
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s15a-append",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "8efdc755-0739-4639-9655-10baaeb2b809",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Session log: Saskia Thistlewood asked for a reminder to renew the allotment lease before the end of March.",
+        "document_id": "session-s15a",
+        "metadata": {
+          "platform": "telegram",
+          "session_id": "s15a"
+        },
+        "observation_scopes": "shared",
+        "tags": [
+          "session:s15a"
+        ],
+        "timestamp": "T0-600.000000",
+        "update_mode": "append"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s15a-append",
+    "items_count": 1,
+    "operation_id": "OP3",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

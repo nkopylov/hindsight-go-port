@@ -1,0 +1,84 @@
+{
+  "scenario": "S20-reflect",
+  "corpus": "synthetic",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain-bakery",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s20-reflect/memories",
+      "status": 200
+    },
+    {
+      "name": "02-retain-oven",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s20-reflect/memories",
+      "status": 200
+    },
+    {
+      "name": "03-reflect-saturday",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s20-reflect/reflect",
+      "status": 200
+    },
+    {
+      "name": "04-reflect-summary",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s20-reflect/reflect",
+      "status": 200
+    },
+    {
+      "name": "05-dump",
+      "kind": "dump",
+      "dump": "steps/05-dump/dump"
+    },
+    {
+      "name": "06-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 13,
+      "embeddings": 17
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 10,
+          "completion_tokens": 5,
+          "total_tokens": 15,
+          "cost": 0.0000035
+        },
+        "upstream": {
+          "prompt_tokens": 53509,
+          "completion_tokens": 2767,
+          "total_tokens": 56276,
+          "reasoning_tokens": 1484,
+          "cost": 0.00453923
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1,
+          "cost": 2e-8
+        },
+        "upstream": {
+          "prompt_tokens": 488,
+          "total_tokens": 488,
+          "cost": 0.000009759999999999998
+        }
+      }
+    }
+  }
+}

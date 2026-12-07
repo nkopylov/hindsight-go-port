@@ -1,0 +1,90 @@
+{
+  "key": "5cadd94c9c20ddcafa220cfdc1f99d24683ec55637cfc70a471fbcec83985237",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "Return valid json only.\n\n\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\n  \"description\": \"Focused 1-by-1 verdict for whether a new observation duplicates an existing one.\",\n  \"properties\": {\n    \"action\": {\n      \"default\": \"keep\",\n      \"enum\": [\n        \"merge\",\n        \"keep\"\n      ],\n      \"title\": \"Action\",\n      \"type\": \"string\"\n    },\n    \"text\": {\n      \"default\": \"\",\n      \"title\": \"Text\",\n      \"type\": \"string\"\n    },\n    \"reason\": {\n      \"default\": \"\",\n      \"title\": \"Reason\",\n      \"type\": \"string\"\n    }\n  },\n  \"title\": \"_DedupDecision\",\n  \"type\": \"object\"\n}\n\nYou reconcile long-term memory observations. A NEW observation is about to be stored, and it is highly similar to an EXISTING one:\n\n[NEW] The signal lantern had been out of use since the April storm.\n[EXISTING] The signal lantern had been out of use since the October storm.\n\nRespond with ONLY one valid JSON object matching one of these shapes:\n\nFor duplicate facts:\n{\"action\": \"merge\", \"text\": \"...\", \"reason\": \"...\"}\n\nFor distinct facts:\n{\"action\": \"keep\", \"text\": \"\", \"reason\": \"...\"}\n\nDo NOT use key=value lines, markdown fences, or any text outside the JSON object.\n\nIf they assert the SAME fact (wording aside), set \"action\" to \"merge\" and provide \"text\": a single observation that preserves EVERY detail from both. If they differ in ANY important detail — a number/quantity, a named entity or language, a negation, or a condition — set \"action\" to \"keep\" and \"text\" to an empty string.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796429004-5k2dr04OG87MjImT31hR",
+        "object": "chat.completion",
+        "created": 1796429004,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"action\":\"keep\",\"text\":\"\",\"reason\":\"The observations specify different storms: April versus October.\"}",
+              "refusal": null,
+              "reasoning": "**Considering month distinctions**\n\nI need to figure out how to differentiate between April and October since it's an important detail. I think it’s crucial to maintain clarity in the data, so keeping it in JSON format sounds like the best way to go. I’ll focus on making sure all relevant information is structured clearly so that it’s easily accessible later. This distinction could really make a difference in how the data is interpreted, so I’ll give it the attention it deserves!",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Considering month distinctions**\n\nI need to figure out how to differentiate between April and October since it's an important detail. I think it’s crucial to maintain clarity in the data, so keeping it in JSON format sounds like the best way to go. I’ll focus on making sure all relevant information is structured clearly so that it’s easily accessible later. This distinction could really make a difference in how the data is interpreted, so I’ll give it the attention it deserves!",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE1TNNuoOZkhQyQ5MAEm1jqi2W9Msp18ieZ-_LF0h_nTTxXeJyukU3QOeSGjL5g3BITnXqsodEMh6neTsq1vinG9EcKPh-56AlMFl4AEEKlOmrbnSArpygJq9vHd2-piC9fubeOrQwZfiawx0xfP5Y7AjolWaEgXB_p7GgyDuMeBi0dGLUVxa29A7HH5NQOU7raRqNfOE_vE_u8EitNCXBg9qVimXxTDI5ibGcTwUO5Ab-vxKP78ynoOC3uTNtnK8ji9syQQDvGsuyk_WYsneVoM5Lh-Ep0aFuC9m8i_1GuJQOL5gldk8twPVxUPJKoLFrfZpdR2gyKiz0Y4rYSV-Lm00YFJ7kJtZ_SREum4-okxntj-tUiebfBGLQVaxFa3tpd9lb6luOzxrYAyN--NrM3fnMTl1RhD0YKseEI-2BFlXCSma98D58wN6XxmMNONX0g-s7kWYIuMr1sSiHzk0KMxwPrPC6SGwZrZsdcfIpzVY85xOTlCgHte2ANGnCrnFqtt0zn3vf8zclPcvKWTz78R_ghcpXok3S4Q2Kvq5O3PW4unDp7ccqV8I1UpVWRI92gc0wcve6fY45MDnkhgHZZYDjWfyH5tEnWO_DSwPk5YLhFNnblQnFTD7VpR1V3DOymHuGxjou2hgASXlvZ1afzLSwKvjwkMsP-LFakTbOtjOLnBC8NnOIiB4BahtaI0ZlOEdwOgEyb9BLWPx9pIdrV1EYwQOegv5KcwesCleDrAi5ecotSzoxNrKerDxAFDMIw--L8bfWM35MfnAvoBpr7OaMLzzp9AAyUYzeeBqdIfQZMaeAYL5klSy9AfPIvLPldVsgqL_FKcHhEOyn0zkXNBByi25Q-MMz123c8mu9wG2c1aCz_aw7NejGlWfQ-znx9Fs_66nJ3cvREkXDqrlqZFyCm5KipqAB2Wx9gzrw3AElW-M66IDZH38oujbkUGk0ikjMHf6VGPfJP0PFE6rxBZuzz1KY9-hh_0qRqyVFDCIVhnuNsENGO6V30-sAT2DLuoAMB-O2e-JB7YoL7DtbCCvawqphW-F0F5mbTKwMzQyttzWUcMalq_BrI5zCq_q_UR6sixuIB-x90F5P4SkGRLsLmT2y4LwF_jR3-QfyAkV1u6z8a8h6lfYCsnwwvia1AHp3YnU0y79mppVCrzSSz_k-Z8_kTu96wHY4t1NvTbZt5j77jI9jXjo37bBwhb7feX_41XInGfnoiIUQBhQX-rNyMppGbDt9kOXyHo7H35jrlK91UFWhFQjphpRU-MfHu9vu_iD2hU3xLGuhHHLvWem6XjB92ihma3_6TpLyDpZMFAjnJmWxh-dvVUx1-prn65GsvnUbpgIdoVLr1BbHM_AmX2HJNkKpZBL4iEE7pVUu4JveTxhpIWZJjkiMKciVlG-CIoE-eAbwjD9ur9Ytt36jEBAZz-iEwRRq8BkC1qYzjMsYHRzOJJCKcgxpb1ZLQ9NsBAGYpYr5uT1pLo95IuqjoeE8rnvCwt3mRnk-JVM7yiu63-tLOz9NlBdgtG0HKmdCvMJ1u3G9cW8iDikD43rUdJDA4rd8ZgBMtS8RINleG1CLN18Tws7pn8cANfnu_W7Xeh3p2ceuvM008z9sfT2fbT8sKYwX7_ORhLo7PK-BzlDb9WKro_gl01ALwaxVALigWHJjb8kXrS_XXCULHSP6kz8oV3oZwUYb8ZUXBmg_nvt3D2DKygxGbWIgKAP_brJ5blnxyXM5mAEHxuolq8kilh73X_JqzClvTB4AtpUFvIBPiXEN2S0dxXX6lRmeJt88aMTK4H9HfzF2DUbiNyoXSde1-ptOYLl-Fj3d428a-iExr4Cj6o4dk7GtsUhs0xqliPnn-RCoG7XFi78P0fHBXRZntHQX6_l1Gb5O7cBmgaytTBEZ3k76dxjJ8xXCFySnnqmjpilVBzANnfz3VwALj1_Xu1rqWskUoXrbmUfxojUdpN9ahkAyFoAVWYfdyvZGNKmiKaOgMtNIhwJWXVIvOSmkxOxmlUx6lfIaepx3CaKIC5a-cPmWmM4nWxzdN3DZCaa_uhQTr5UNkQqqFChN22WCH-EH4Vs9ZjMxL1QtETLKnYSINPLl3BmxB-k9tJ22Gm7l0wTYnADTUoQGtuSQgTFATh4Z7YGxFXaD5-j83UKiskBTpc33RhT0GioZkvP5TpmOkZDQM8oIGSjKrRXdS2al8a7j7KOY2bKEiXEJMAIzDMt2L9P739RzNWWHLgtvbVrxtlH3eGbY36xQuDNmy0mTUSi7ke04Ux-FtkNqjk8-C2Je2s6J6330Oprli866MO2gmLFvTdtMUQLtEfxWfw9l9eCwg1NrNSCYlZfZs-OeA41Qz_QJuZaq7wTDyJNtYf9PENJ-2SAQ5-PKSAg9PYWxAJF_UgzOyVWqXknWaqPz5x_9OIH5LeVCGoGBr-KaoLRyWa70JjtC5SnqOgy-AScmL4u_hQxxd4sCq1jmSPPHmod7-9UmdY_kgVNZOGupENXXpJT1OhYpN46jwNsdFNgKJWTwlOKchAyKQ5Zf8xW_mfZr1Vb07Jgavegoje5E4vOkCFSYl2kawz5ObITRQwGwOxzLHP3AUZOWxBig6ATefyPtDQ3GvCRavnJ56BhDDyU_EGJhX_NO95M7ci0QQBI7JghIkRX0Aq4eZ4cy7UnhBRUQUIdV4dOY8ThmzrvEcW5qRKxJC3r5dkifY-07uT1iIRMPwt0iSZPBDRsCxEWtiBqclsPxwNIY6c3pGlmNX2-JGW89ixOS2XnycXcg2bISNEVNI_VT66541gIu_4q0jhcv7u0MighqoeiUYrx.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_0207429a424ee59f016b1354ccfab087d2bdddd7c3139ec27d",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 394,
+          "completion_tokens": 47,
+          "total_tokens": 441,
+          "cost": 0.0000629,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0000629,
+            "upstream_inference_prompt_cost": 0.0000394,
+            "upstream_inference_completions_cost": 0.0000235
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 18,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

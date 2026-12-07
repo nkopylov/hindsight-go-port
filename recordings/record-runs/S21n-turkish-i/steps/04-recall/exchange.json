@@ -1,0 +1,37 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21n-turkish/memories/recall",
+  "request": {
+    "query": "Who painted the sign of the tailoring shop?",
+    "types": [
+      "world",
+      "experience"
+    ],
+    "query_timestamp": "2026-03-01T10:00:00+01:00"
+  },
+  "status": 200,
+  "body": {
+    "results": [],
+    "trace": null,
+    "entities": null,
+    "chunks": null,
+    "source_facts": null,
+    "source_facts_truncated": null
+  },
+  "normalized_request": {
+    "query": "Who painted the sign of the tailoring shop?",
+    "query_timestamp": "T0+0.000000",
+    "types": [
+      "world",
+      "experience"
+    ]
+  },
+  "normalized_body": {
+    "chunks": null,
+    "entities": null,
+    "results": [],
+    "source_facts": null,
+    "source_facts_truncated": null,
+    "trace": null
+  }
+}

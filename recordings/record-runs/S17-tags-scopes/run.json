@@ -1,0 +1,120 @@
+{
+  "scenario": "S17-tags-scopes",
+  "corpus": "synthetic",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain-family-per-tag",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s17-tags/memories",
+      "status": 200
+    },
+    {
+      "name": "02-retain-work-combined",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s17-tags/memories",
+      "status": 200
+    },
+    {
+      "name": "03-retain-travel-explicit",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s17-tags/memories",
+      "status": 200
+    },
+    {
+      "name": "04-retain-shared",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s17-tags/memories",
+      "status": 200
+    },
+    {
+      "name": "05-consolidate-work",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s17-tags/consolidate",
+      "status": 200
+    },
+    {
+      "name": "06-consolidate-all",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s17-tags/consolidate",
+      "status": 200
+    },
+    {
+      "name": "07-scopes",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/s17-tags/observations/scopes",
+      "status": 200
+    },
+    {
+      "name": "08-tags",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/s17-tags/tags",
+      "status": 200
+    },
+    {
+      "name": "09-recall-family-strict",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s17-tags/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "10-recall-work",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s17-tags/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "11-dump",
+      "kind": "dump",
+      "dump": "steps/11-dump/dump"
+    },
+    {
+      "name": "12-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 12,
+      "embeddings": 26
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 10,
+          "completion_tokens": 5,
+          "total_tokens": 15,
+          "cost": 0.0000035
+        },
+        "upstream": {
+          "prompt_tokens": 46153,
+          "completion_tokens": 4170,
+          "total_tokens": 50323,
+          "reasoning_tokens": 2933,
+          "cost": 0.002905195
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 195,
+          "total_tokens": 195,
+          "cost": 0.0000039
+        },
+        "upstream": {
+          "prompt_tokens": 719,
+          "total_tokens": 719,
+          "cost": 0.00001438
+        }
+      }
+    }
+  }
+}

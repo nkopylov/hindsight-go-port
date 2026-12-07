@@ -1,0 +1,787 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s11-de/memories/recall",
+  "request": {
+    "query": "Wo hat Bärbel Kühnapfel Geburtstag gefeiert?",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ],
+    "query_timestamp": "2026-03-01T10:00:00+01:00"
+  },
+  "status": 200,
+  "body": {
+    "results": [
+      {
+        "id": "cb4c947b-41e7-4af0-b39d-721ba5043c2a",
+        "text": "Bärbel Kühnapfel feierte am 27. Februar 2026 ihren 60. Geburtstag im Gasthaus „Zur Grünen Aue“ in Überlingen.",
+        "type": "observation",
+        "entities": [
+          "60. Geburtstag",
+          "Apfelstrudel",
+          "Bärbel Kühnapfel",
+          "Gasthaus „Zur Grünen Aue“",
+          "Käsespätzle",
+          "Überlingen"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-26T23:00:00+00:00",
+        "occurred_end": "2026-02-26T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:35:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.098675799086758,
+          "reranker": null,
+          "semantic": 0.7394572236905597,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "fd5f0228-d948-4e68-835d-a1ac9cbb8aca",
+        "text": "Am Nachmittag des 28. Februar 2026 riss bei Jürgen Weißgerbers Transporter der Keilriemen.",
+        "type": "observation",
+        "entities": [
+          "B31",
+          "Friedrichshafen",
+          "Jürgen Weißgerber",
+          "Keilriemen",
+          "Transporter",
+          "Werkstatt Häußler"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-27T23:00:00+00:00",
+        "occurred_end": "2026-02-27T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:50:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9893013698630138,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "23af6d03-e493-4c9c-8196-6471f87ffeef",
+        "text": "Bärbel Kühnapfel feierte ihren 60. Geburtstag im Gasthaus „Zur Grünen Aue“; es gab Käsespätzle und Apfelstrudel. | When: 27. Februar 2026 | Where: Gasthaus „Zur Grünen Aue“, Überlingen | Involving: Bärbel Kühnapfel",
+        "type": "world",
+        "entities": [
+          "60. Geburtstag",
+          "Apfelstrudel",
+          "Bärbel Kühnapfel",
+          "Gasthaus „Zur Grünen Aue“",
+          "Käsespätzle",
+          "Überlingen"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-26T23:00:00+00:00",
+        "occurred_end": "2026-02-26T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:35:00+00:00",
+        "document_id": "de-geburtstag",
+        "metadata": {},
+        "chunk_id": "s11-de_de-geburtstag_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8789406392694064,
+          "reranker": null,
+          "semantic": 0.724109873115185,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "be703736-5aaa-4eea-adcb-e7c4925d2eec",
+        "text": "Der Vorfall ereignete sich auf der B31 bei Friedrichshafen.",
+        "type": "observation",
+        "entities": [
+          "B31",
+          "Friedrichshafen",
+          "Jürgen Weißgerber",
+          "Keilriemen",
+          "Transporter",
+          "Werkstatt Häußler"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-27T23:00:00+00:00",
+        "occurred_end": "2026-02-27T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:50:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7694566210045661,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "b11c9d80-3cb4-4403-b830-fbb46815e1d1",
+        "text": "Bei Bärbel Kühnapfels Geburtstagsfeier gab es Käsespätzle und Apfelstrudel.",
+        "type": "observation",
+        "entities": [
+          "60. Geburtstag",
+          "Apfelstrudel",
+          "Bärbel Kühnapfel",
+          "Gasthaus „Zur Grünen Aue“",
+          "Käsespätzle",
+          "Überlingen"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-26T23:00:00+00:00",
+        "occurred_end": "2026-02-26T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:35:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6592054794520548,
+          "reranker": null,
+          "semantic": 0.7035000402846712,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "9cdc069b-c463-4ca8-8547-c2b38dd4dbd1",
+        "text": "Die Proben des Kirchenchors von St. Märgen finden jeden Donnerstag um 19:30 Uhr statt.",
+        "type": "observation",
+        "entities": [
+          "Hildegard Größl",
+          "Kirchenchor",
+          "St. Märgen"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-03-01T08:45:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5499971461187214,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "4d4712f4-224a-471d-b82c-be6d3ceb9a55",
+        "text": "Hildegard Größl ist Jürgen Weißgerbers Nachbarin.",
+        "type": "observation",
+        "entities": [
+          "Gemüsegarten",
+          "Hildegard Größl",
+          "Jürgen Weißgerber",
+          "Möhren",
+          "Mühle"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-23T23:00:00+00:00",
+        "occurred_end": "2026-02-23T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:30:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.43881278538812774,
+          "reranker": null,
+          "semantic": 0.3032328366979036,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "26b70670-95d6-4e1c-8933-36ead23d0bd9",
+        "text": "Die Werkstatt Häußler repariert den Transporter bis Mittwoch, dem 4. März 2026.",
+        "type": "observation",
+        "entities": [
+          "B31",
+          "Friedrichshafen",
+          "Jürgen Weißgerber",
+          "Keilriemen",
+          "Transporter",
+          "Werkstatt Häußler"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-27T23:00:00+00:00",
+        "occurred_end": "2026-02-27T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:50:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.32976712328767127,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "45f96ef0-33ca-48c0-b1e3-bcdac544c65e",
+        "text": "Am Dienstag, 24. Februar 2026, säte Jürgen Weißgerber drei Reihen Möhren im Gemüsegarten hinter der Mühle.",
+        "type": "observation",
+        "entities": [
+          "Gemüsegarten",
+          "Hildegard Größl",
+          "Jürgen Weißgerber",
+          "Möhren",
+          "Mühle"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-23T23:00:00+00:00",
+        "occurred_end": "2026-02-23T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:30:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.21940639269406387,
+          "reranker": null,
+          "semantic": 0.3004310148318602,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "971370fc-6f4a-466f-a5f9-337482a6cf34",
+        "text": "Hildegard Größl singt seit Anfang Februar 2026 im Kirchenchor von St. Märgen.",
+        "type": "observation",
+        "entities": [
+          "Hildegard Größl",
+          "Kirchenchor",
+          "St. Märgen"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-03-01T08:45:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.10999942922374438,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      }
+    ],
+    "trace": null,
+    "entities": {
+      "60. Geburtstag": {
+        "entity_id": "13a97f8d-7acd-4992-ae4e-bb5bb95113a8",
+        "canonical_name": "60. Geburtstag",
+        "observations": []
+      },
+      "Apfelstrudel": {
+        "entity_id": "0ec1cea4-80b8-4c1b-9306-5686aa308e1b",
+        "canonical_name": "Apfelstrudel",
+        "observations": []
+      },
+      "Bärbel Kühnapfel": {
+        "entity_id": "be4da9dd-b722-4f7d-b78c-11de05f67695",
+        "canonical_name": "Bärbel Kühnapfel",
+        "observations": []
+      },
+      "Gasthaus „Zur Grünen Aue“": {
+        "entity_id": "903b74ed-7fd3-465f-87c5-c55d0e53dbe7",
+        "canonical_name": "Gasthaus „Zur Grünen Aue“",
+        "observations": []
+      },
+      "Käsespätzle": {
+        "entity_id": "ed9b5794-0ed3-4aed-8faa-95b3b12a4b1c",
+        "canonical_name": "Käsespätzle",
+        "observations": []
+      },
+      "Überlingen": {
+        "entity_id": "45a521ae-021e-4e34-8808-96af5dc97ae8",
+        "canonical_name": "Überlingen",
+        "observations": []
+      },
+      "B31": {
+        "entity_id": "5380c662-7c6a-47d2-b7e4-265cef076a25",
+        "canonical_name": "B31",
+        "observations": []
+      },
+      "Friedrichshafen": {
+        "entity_id": "a8359f8e-4b73-4616-96cd-e02e47b66a30",
+        "canonical_name": "Friedrichshafen",
+        "observations": []
+      },
+      "Jürgen Weißgerber": {
+        "entity_id": "bbf02212-fcdf-477b-8fbf-66ed912237e5",
+        "canonical_name": "Jürgen Weißgerber",
+        "observations": []
+      },
+      "Keilriemen": {
+        "entity_id": "466cfe32-858f-4348-af74-9ea17469d2fe",
+        "canonical_name": "Keilriemen",
+        "observations": []
+      },
+      "Transporter": {
+        "entity_id": "73091698-3bf0-4974-b50a-fe91700fe6b6",
+        "canonical_name": "Transporter",
+        "observations": []
+      },
+      "Werkstatt Häußler": {
+        "entity_id": "5ad4864a-7834-4e66-ae68-d0af7f9b2cdf",
+        "canonical_name": "Werkstatt Häußler",
+        "observations": []
+      },
+      "Hildegard Größl": {
+        "entity_id": "0ec94069-c3f7-40a8-873f-1ce07066b369",
+        "canonical_name": "Hildegard Größl",
+        "observations": []
+      },
+      "Kirchenchor": {
+        "entity_id": "41599922-3a77-4897-a685-7ed572e437f2",
+        "canonical_name": "Kirchenchor",
+        "observations": []
+      },
+      "St. Märgen": {
+        "entity_id": "393d2dd7-e58f-4ead-b21a-c85f094fb9bd",
+        "canonical_name": "St. Märgen",
+        "observations": []
+      },
+      "Gemüsegarten": {
+        "entity_id": "2bf1cceb-da3d-4766-afb4-ee8a537b36b8",
+        "canonical_name": "Gemüsegarten",
+        "observations": []
+      },
+      "Möhren": {
+        "entity_id": "b7f3ce15-ef06-4787-a676-2ef4225d1aad",
+        "canonical_name": "Möhren",
+        "observations": []
+      },
+      "Mühle": {
+        "entity_id": "a5318173-3c5a-49ba-8c0a-8d76ad19f83f",
+        "canonical_name": "Mühle",
+        "observations": []
+      }
+    },
+    "chunks": null,
+    "source_facts": null,
+    "source_facts_truncated": null
+  },
+  "normalized_request": {
+    "query": "Wo hat Bärbel Kühnapfel Geburtstag gefeiert?",
+    "query_timestamp": "T0+0.000000",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ]
+  },
+  "normalized_body": {
+    "chunks": null,
+    "entities": {
+      "60. Geburtstag": {
+        "canonical_name": "60. Geburtstag",
+        "entity_id": "E1",
+        "observations": []
+      },
+      "Apfelstrudel": {
+        "canonical_name": "Apfelstrudel",
+        "entity_id": "E2",
+        "observations": []
+      },
+      "B31": {
+        "canonical_name": "B31",
+        "entity_id": "E3",
+        "observations": []
+      },
+      "Bärbel Kühnapfel": {
+        "canonical_name": "Bärbel Kühnapfel",
+        "entity_id": "E4",
+        "observations": []
+      },
+      "Friedrichshafen": {
+        "canonical_name": "Friedrichshafen",
+        "entity_id": "E6",
+        "observations": []
+      },
+      "Gasthaus „Zur Grünen Aue“": {
+        "canonical_name": "Gasthaus „Zur Grünen Aue“",
+        "entity_id": "E7",
+        "observations": []
+      },
+      "Gemüsegarten": {
+        "canonical_name": "Gemüsegarten",
+        "entity_id": "E8",
+        "observations": []
+      },
+      "Hildegard Größl": {
+        "canonical_name": "Hildegard Größl",
+        "entity_id": "E10",
+        "observations": []
+      },
+      "Jürgen Weißgerber": {
+        "canonical_name": "Jürgen Weißgerber",
+        "entity_id": "E11",
+        "observations": []
+      },
+      "Keilriemen": {
+        "canonical_name": "Keilriemen",
+        "entity_id": "E12",
+        "observations": []
+      },
+      "Kirchenchor": {
+        "canonical_name": "Kirchenchor",
+        "entity_id": "E13",
+        "observations": []
+      },
+      "Käsespätzle": {
+        "canonical_name": "Käsespätzle",
+        "entity_id": "E14",
+        "observations": []
+      },
+      "Möhren": {
+        "canonical_name": "Möhren",
+        "entity_id": "E16",
+        "observations": []
+      },
+      "Mühle": {
+        "canonical_name": "Mühle",
+        "entity_id": "E17",
+        "observations": []
+      },
+      "St. Märgen": {
+        "canonical_name": "St. Märgen",
+        "entity_id": "E18",
+        "observations": []
+      },
+      "Transporter": {
+        "canonical_name": "Transporter",
+        "entity_id": "E19",
+        "observations": []
+      },
+      "Werkstatt Häußler": {
+        "canonical_name": "Werkstatt Häußler",
+        "entity_id": "E20",
+        "observations": []
+      },
+      "Überlingen": {
+        "canonical_name": "Überlingen",
+        "entity_id": "E23",
+        "observations": []
+      }
+    },
+    "results": [
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "60. Geburtstag",
+          "Apfelstrudel",
+          "Bärbel Kühnapfel",
+          "Gasthaus „Zur Grünen Aue“",
+          "Käsespätzle",
+          "Überlingen"
+        ],
+        "id": "OBS5",
+        "mentioned_at": "T0-1500.000000",
+        "metadata": {},
+        "occurred_end": "T0-208800.000000",
+        "occurred_start": "T0-208800.000000",
+        "scores": {
+          "final": 1.098675799086758,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.7394572236905597
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Bärbel Kühnapfel feierte am 27. Februar 2026 ihren 60. Geburtstag im Gasthaus „Zur Grünen Aue“ in Überlingen.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "B31",
+          "Friedrichshafen",
+          "Jürgen Weißgerber",
+          "Keilriemen",
+          "Transporter",
+          "Werkstatt Häußler"
+        ],
+        "id": "OBS9",
+        "mentioned_at": "T0-600.000000",
+        "metadata": null,
+        "occurred_end": "T0-122400.000000",
+        "occurred_start": "T0-122400.000000",
+        "scores": {
+          "final": 0.9893013698630138,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Am Nachmittag des 28. Februar 2026 riss bei Jürgen Weißgerbers Transporter der Keilriemen.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s11-de_de-geburtstag_0",
+        "context": "",
+        "document_id": "de-geburtstag",
+        "entities": [
+          "60. Geburtstag",
+          "Apfelstrudel",
+          "Bärbel Kühnapfel",
+          "Gasthaus „Zur Grünen Aue“",
+          "Käsespätzle",
+          "Überlingen"
+        ],
+        "id": "MU4",
+        "mentioned_at": "T0-1500.000000",
+        "metadata": {},
+        "occurred_end": "T0-208800.000000",
+        "occurred_start": "T0-208800.000000",
+        "scores": {
+          "final": 0.8789406392694064,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.724109873115185
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Bärbel Kühnapfel feierte ihren 60. Geburtstag im Gasthaus „Zur Grünen Aue“; es gab Käsespätzle und Apfelstrudel. | When: 27. Februar 2026 | Where: Gasthaus „Zur Grünen Aue“, Überlingen | Involving: Bärbel Kühnapfel",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "B31",
+          "Friedrichshafen",
+          "Jürgen Weißgerber",
+          "Keilriemen",
+          "Transporter",
+          "Werkstatt Häußler"
+        ],
+        "id": "OBS1",
+        "mentioned_at": "T0-600.000000",
+        "metadata": null,
+        "occurred_end": "T0-122400.000000",
+        "occurred_start": "T0-122400.000000",
+        "scores": {
+          "final": 0.7694566210045661,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Der Vorfall ereignete sich auf der B31 bei Friedrichshafen.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "60. Geburtstag",
+          "Apfelstrudel",
+          "Bärbel Kühnapfel",
+          "Gasthaus „Zur Grünen Aue“",
+          "Käsespätzle",
+          "Überlingen"
+        ],
+        "id": "OBS4",
+        "mentioned_at": "T0-1500.000000",
+        "metadata": {},
+        "occurred_end": "T0-208800.000000",
+        "occurred_start": "T0-208800.000000",
+        "scores": {
+          "final": 0.6592054794520548,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.7035000402846712
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Bei Bärbel Kühnapfels Geburtstagsfeier gab es Käsespätzle und Apfelstrudel.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Hildegard Größl",
+          "Kirchenchor",
+          "St. Märgen"
+        ],
+        "id": "OBS8",
+        "mentioned_at": "T0-900.000000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.5499971461187214,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Die Proben des Kirchenchors von St. Märgen finden jeden Donnerstag um 19:30 Uhr statt.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Gemüsegarten",
+          "Hildegard Größl",
+          "Jürgen Weißgerber",
+          "Möhren",
+          "Mühle"
+        ],
+        "id": "OBS13",
+        "mentioned_at": "T0-1800.000000",
+        "metadata": {},
+        "occurred_end": "T0-468000.000000",
+        "occurred_start": "T0-468000.000000",
+        "scores": {
+          "final": 0.43881278538812774,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3032328366979036
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Hildegard Größl ist Jürgen Weißgerbers Nachbarin.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "B31",
+          "Friedrichshafen",
+          "Jürgen Weißgerber",
+          "Keilriemen",
+          "Transporter",
+          "Werkstatt Häußler"
+        ],
+        "id": "OBS2",
+        "mentioned_at": "T0-600.000000",
+        "metadata": null,
+        "occurred_end": "T0-122400.000000",
+        "occurred_start": "T0-122400.000000",
+        "scores": {
+          "final": 0.32976712328767127,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Die Werkstatt Häußler repariert den Transporter bis Mittwoch, dem 4. März 2026.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Gemüsegarten",
+          "Hildegard Größl",
+          "Jürgen Weißgerber",
+          "Möhren",
+          "Mühle"
+        ],
+        "id": "OBS12",
+        "mentioned_at": "T0-1800.000000",
+        "metadata": {},
+        "occurred_end": "T0-468000.000000",
+        "occurred_start": "T0-468000.000000",
+        "scores": {
+          "final": 0.21940639269406387,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3004310148318602
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Am Dienstag, 24. Februar 2026, säte Jürgen Weißgerber drei Reihen Möhren im Gemüsegarten hinter der Mühle.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Hildegard Größl",
+          "Kirchenchor",
+          "St. Märgen"
+        ],
+        "id": "OBS10",
+        "mentioned_at": "T0-900.000000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.10999942922374438,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Hildegard Größl singt seit Anfang Februar 2026 im Kirchenchor von St. Märgen.",
+        "type": "observation"
+      }
+    ],
+    "source_facts": null,
+    "source_facts_truncated": null,
+    "trace": null
+  }
+}

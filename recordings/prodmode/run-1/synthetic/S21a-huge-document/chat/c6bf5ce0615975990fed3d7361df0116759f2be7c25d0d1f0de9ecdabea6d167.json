@@ -1,0 +1,90 @@
+{
+  "key": "c6bf5ce0615975990fed3d7361df0116759f2be7c25d0d1f0de9ecdabea6d167",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "Return valid json only.\n\n\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\n  \"description\": \"Focused 1-by-1 verdict for whether a new observation duplicates an existing one.\",\n  \"properties\": {\n    \"action\": {\n      \"default\": \"keep\",\n      \"enum\": [\n        \"merge\",\n        \"keep\"\n      ],\n      \"title\": \"Action\",\n      \"type\": \"string\"\n    },\n    \"text\": {\n      \"default\": \"\",\n      \"title\": \"Text\",\n      \"type\": \"string\"\n    },\n    \"reason\": {\n      \"default\": \"\",\n      \"title\": \"Reason\",\n      \"type\": \"string\"\n    }\n  },\n  \"title\": \"_DedupDecision\",\n  \"type\": \"object\"\n}\n\nYou reconcile long-term memory observations. A NEW observation is about to be stored, and it is highly similar to an EXISTING one:\n\n[NEW] The cider press had been out of use since the September storm.\n[EXISTING] The cider press had been out of use since the June storm.\n\nRespond with ONLY one valid JSON object matching one of these shapes:\n\nFor duplicate facts:\n{\"action\": \"merge\", \"text\": \"...\", \"reason\": \"...\"}\n\nFor distinct facts:\n{\"action\": \"keep\", \"text\": \"\", \"reason\": \"...\"}\n\nDo NOT use key=value lines, markdown fences, or any text outside the JSON object.\n\nIf they assert the SAME fact (wording aside), set \"action\" to \"merge\" and provide \"text\": a single observation that preserves EVERY detail from both. If they differ in ANY important detail — a number/quantity, a named entity or language, a negation, or a condition — set \"action\" to \"keep\" and \"text\" to an empty string.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796428935-ZiibyvieVYsGXi4MvkBQ",
+        "object": "chat.completion",
+        "created": 1796428935,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"action\":\"keep\",\"text\":\"\",\"reason\":\"They specify different storms: June versus September.\"}",
+              "refusal": null,
+              "reasoning": "**Considering JSON Distinctions**\n\nI need to make sure our answer is in JSON format because distinguishing between June and September is really important. I’m thinking about how the differences in conditions during those months could impact the information we provide. Each month might require specific details that I have to address accurately. So, presenting our findings in a well-structured JSON format is necessary to clarify those distinctions effectively. Let's think through how to set that up properly!",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Considering JSON Distinctions**\n\nI need to make sure our answer is in JSON format because distinguishing between June and September is really important. I’m thinking about how the differences in conditions during those months could impact the information we provide. Each month might require specific details that I have to address accurately. So, presenting our findings in a well-structured JSON format is necessary to clarify those distinctions effectively. Let's think through how to set that up properly!",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE1SIo1MXrFIm9l5e5QmhAYj22dINe3-7vXdpUdEk8UW4oyT1loXTkPGmnKqm4L4C2zBKjT0gJ4GjHfc0-GySxsms2cDJRKquzRxD9Ci_vV3qj54fyBOaQDpQiu7W8HZjdcplGESh0xx1x19ufGbpVrkj4y9wt_PI4m9KUFB99l634dEj7WavATk1V3iJcEVamqwvm0w13snNspJcWk3ATq_RgFs6a0G0b71t7MP4oiO7inLxOP6dnxhyA4Rd5O53mVV3FqV8GygqSvDa92Tm4LFS2qxxKFuYJyvW5h1snjgkPdtnBXsQAuhgBGJCddZP4Uvk14q-92KmC9-qsmMoZbd1qhrWcIx8mXb5u07grMlXe63E0TTr3uqwLPXy3L37DCLhdOmXtuPb8a4Afq9qryV0F1zfYfwf-tWnhbEYhBpa18jumtWl11BqmdocuuuSSP4zSt4dG6dqfbIDIob1ljiuxdNlTF_8xlgWEL3hInwV74JfNoQOnKg93aTPJ3Yaz-S6zBRKX-fYl6y-DftKwLiws9ch0UKhod40C6wWQnLckCB2WlG9g5ViPoV5HMw8xHASPoCBKS5w-VPo7axZ4whIb4glhQTjdfbYd_q2mpFgUpI5iG-afAbXeUMD0hDMi7B1rbBVwU6O_TTU867PrP_c-ti3nom8rczDWMQsHL4liCybMJW5jagi02yHzC5qbmWjqIffSfCGkxoLq6Xjb453sc0Iagol8ByBEuh1RpTzH4r82lYxsBZqcnpLam32LDYVJss9Ly2Q841kcjd1s96sm1cjKTvEsRcZMo5D5XS4efgLQZ-aSxKx99ipkSIMvl12AzVqLPGKrGa7NsYJhZVoCXXrN-ua1JMhBaHe_MuOyRfmcBoSE7An1A3KoALlrG_tS1ubOaPw0saf-hUvK5D0wEkV2hgd_Vu84CfdYi4PLVAHG0iJ2i5MhOJ7EoHlHuOFyBQQP-zMDf5UPytZCvKenNq-suuSGuYNopNtSpCk1a4_4dv0HcUa-IJzM04FGygKRU7P4gRdfa_9ErUZaF3cLQXS5PbOw9Se4AvZgznnN17OS9-4oCzpH_STI2ghPTih1N5BP-cRp_oAhM3GdG5rwZdnXDdjnMxU5R2fqaNNO6GDZLUiswIUFO-bbsPAQgTuOIamREJpcakyyyizuJ37kRAJoUARbbC-pK7xnwXN1xen0mP1tHv2q3hJzcnjAenH7lCJIsJbHCz2n2hIyskrTS4wLYNytBaoYsWTYOOi0TzABXefUAphwi9F9Ej3yl5rIaHetDItCmALtfIdSubP8644kJXXzG1OyvSnO2fHFP8UFhfWvdUDL-7b1-01t0wsUFNGQ0VmsU2sQS2dyrFWLsE_isVqWrfXAcJf90VLv-aH2N_BJkKckBmaOocDGa0WtdZZLpBhSExlw8eoEcXdvVvP0epDXXqlk8T1b6nFs9bPKEfRorZSyYF6fr29uelrBPV33wGEYMtSVlTVsoGvcQik8rLqdt9MbJ2ObxqBJwdeN7eFhCWruZwPVJNZudo2P8DdZeyc9YOWd1kFiftFTmEKYg0j-HOF5fZM_kW82tNC3_5s6tzsbW1x4GTQT9zV3_x-hsmhNR1gGbVQwYwgmBkmm3ko2MPvyAfKMp2V-740OKAzTHE2c1lvZ60rAd5Zz_ph2OWWgtEiZZn2c-xEud68Yx86aFMRshMuRKuUeoNpEvvxDwzLU7jcYmTzYUZP-CkCjrVOuL_jajpOhVlzq-vbYrUuEeag_Ph0DHfYyMfP9Up51NrsG8bEnkCDNe16yVNMkbS4MGZm7VRKKinlHFTEUY_503UpJfygi2kbpbBI-VcHZNJ_912jxsPUm_ESmy4t7RMijeCGoAc8WIDOZBquUbaCw6RMFRu-xiSUEZyrYykHQsciSp31tg9xZZMMFG1wo818L5Uqi0U8da_PY0g64GiZ9-dCpHPVwUU6xxYhK_gsxdHVnAdBaW12tPm06o1ERKAkxW0_rgUBhDhXlTv638tZwemNjJyrhTEVA1Nq6B9l59yj12npBp-fp_HPzVMQhJmziVNZjVe2IqKE21X13K_B0G5dY9ovhglqWayGskXRIHfaA98Zoc9f6rCXy7WFIKLOJ7OLWYT_6yWIyt3nI0ga9dp-kNJFR29T6HsY3xFPQ11LSCp2DDFc2t6G3W4K4EjLn9cKOofGA3XBItmaigBPK7tdlaDJ8cfidbbHQ6rm-b12v68nSw1zlRH_IvSnk_8_uIwhbPTQ3WOXiWw87EuymHIr1F-zdJuffpzqhIhlclHb3_FxLX6CGa3XQeef28cTUdZSY8FElLWy4UqWoXFl8NYFcWiSb_TalVrHQ_KjeYk1879z_tsDQQIAR9rYnBiE2UosVLPFSAeARLsh8oZh_OD_jqNXAVf74qDIrukjE1WlvlepWHMKCyYXTtushK5Jvk16pD7fXu4RJKusLBHg8_pq736QslTlZAJG3qWDUziN2QSgRYNux35UfxFVBMaNGqxauSJp1PCmdWoBsEt8AlBAfO5hFq4TVlEck46xbldX_RMry45YEv3tkfBiZtdGcAdShr0gM5QwIWOPN5jJME9mft77scwgOUrL0VsUU1wl3_U_fczbLX1F3brjRl4BFjauoImc9KVny6ToItMHaQ5dajtg1N1qIbd-CovSbGZohmCKd0si-SzXMmrwMTLhYx0mWgV0Uaa9-pDDSBDEfUPnmDbs_k7vwalvsJZdo0jtcmWn_-0EmRCz-OYeAh6URYlKJDwe3wJ8kvdPaLh4TyIqWL7i1rKACgY=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_0bddeeb67ce689c4016b135487882887d2b95b080907c1ec4b",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 394,
+          "completion_tokens": 44,
+          "total_tokens": 438,
+          "cost": 0.0000614,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0000614,
+            "upstream_inference_prompt_cost": 0.0000394,
+            "upstream_inference_completions_cost": 0.000022
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 16,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

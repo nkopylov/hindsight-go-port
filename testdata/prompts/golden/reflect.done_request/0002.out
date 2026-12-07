@@ -1,0 +1,16 @@
+## Answer now
+Stop retrieving. Call the `done` tool with your final answer, built from the tool results above.
+This is the ANSWER, not a summary of it: carry over every relevant fact, date and number from the tool results, at the same depth you would write for a reader who cannot see them.
+
+## Question
+Where does Anna work?
+
+## Instructions
+Provide a thoughtful answer by synthesizing and reasoning from the retrieved data above. You can make reasonable inferences from the memories, but don't completely fabricate information. If the exact answer isn't stated, use what IS stated to give the best possible answer, within the inference rules in the system prompt.
+
+IMPORTANT: Output ONLY the final answer. Do NOT include meta-commentary like "I'll search..." or "Let me analyze...". Do NOT explain your reasoning process. Just provide the direct synthesized answer.
+
+## Document shape
+- Only an opening summary may come before the first heading. Everything after it sits under a real '## ' heading.
+- Items of one kind (bugs, releases, customers, components) go under ONE heading together — never a heading per item, and never items left after the summary without a heading.
+- Write a list with no blank lines between its items ('- a\n- b\n- c'): a blank line splits it into separate lists.

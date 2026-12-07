@@ -1,0 +1,55 @@
+# Deterministic claim-time fold (07 §3.7, retain/fold.py): with the worker off, two async appends to one
+# document stay pending (quiesce: false), then a restart with the worker on claims the first and folds
+# the second into the same task. The clock moves 1m between appends: peers fold in (created_at,
+# operation_id) order, so equal created_at would order them by random UUID. Proof: corpus/README.md.
+name: S15b-append-fold
+corpus: synthetic
+steps:
+  - restart_server:
+      env: {HINDSIGHT_API_WORKER_ENABLED: "false"}
+  - name: append-1
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/s15b-fold/memories
+      body:
+        items:
+          - content: "Session log: Dorian Sallow booked the village hall for the repair café on the second Saturday of April."
+            timestamp: "2026-03-01T09:50:00+01:00"
+            document_id: session-s15b
+            update_mode: append
+            tags: ["session:s15b"]
+            observation_scopes: shared
+            metadata: {session_id: s15b, platform: telegram}
+        async: true
+  - quiesce: false
+    advance_clock: {by: 1m}
+  - name: append-2
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/s15b-fold/memories
+      body:
+        items:
+          - content: "Session log: Dorian Sallow will bring two soldering stations and asked Casimir Quint to bring the sewing machine."
+            timestamp: "2026-03-01T09:52:00+01:00"
+            document_id: session-s15b
+            update_mode: append
+            tags: ["session:s15b"]
+            observation_scopes: shared
+            metadata: {session_id: s15b, platform: telegram}
+        async: true
+  - name: pending
+    http: {method: GET, path: /v1/default/banks/s15b-fold/operations}
+  - restart_server:
+  - name: document
+    http: {method: GET, path: /v1/default/banks/s15b-fold/documents/session-s15b}
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/s15b-fold/operations}
+  - name: recall
+    http:
+      method: POST
+      path: /v1/default/banks/s15b-fold/memories/recall
+      body: {query: "Who brings the sewing machine to the repair café?", types: [observation, world], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - dump:
+  - invariants:

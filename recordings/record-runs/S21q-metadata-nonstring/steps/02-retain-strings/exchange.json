@@ -1,0 +1,53 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21q-meta/memories",
+  "request": {
+    "items": [
+      {
+        "content": "The rowing club bought a second-hand four for 2300 euros.",
+        "timestamp": "2026-02-27T10:00:00+01:00",
+        "document_id": "meta-1",
+        "metadata": {
+          "price": "2300",
+          "used": "true",
+          "seats": "4"
+        }
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s21q-meta",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "01de8404-a834-418a-b362-f6bb9d90d494",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "The rowing club bought a second-hand four for 2300 euros.",
+        "document_id": "meta-1",
+        "metadata": {
+          "price": "2300",
+          "seats": "4",
+          "used": "true"
+        },
+        "timestamp": "T0-172800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s21q-meta",
+    "items_count": 1,
+    "operation_id": "OP3",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

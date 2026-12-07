@@ -1,0 +1,19 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "имя": {
+      "title": "Имя",
+      "type": "string"
+    },
+    "Straße": {
+      "title": "Straße",
+      "type": "string"
+    }
+  },
+  "required": [
+    "имя",
+    "Straße"
+  ],
+  "title": "StructuredResponse",
+  "type": "object"
+}

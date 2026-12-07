@@ -1,0 +1,21 @@
+# reprocess_document: the stored body is extracted again with force_reextract (04 §9.3 gate).
+name: S21j-reprocess
+corpus: synthetic
+steps:
+  - name: retain
+    http:
+      method: POST
+      path: /v1/default/banks/s21j-reprocess/memories
+      body:
+        items:
+          - content: "The clockmaker Casimir Thistlewood adjusted the town clock, which had run four minutes slow since the frost."
+            timestamp: "2026-02-27T15:00:00+01:00"
+            document_id: clock-repair
+        async: true
+  - advance_clock: {by: 1h}
+  - name: reprocess
+    http: {method: POST, path: /v1/default/banks/s21j-reprocess/documents/clock-repair/reprocess}
+  - name: document
+    http: {method: GET, path: /v1/default/banks/s21j-reprocess/documents/clock-repair}
+  - dump:
+  - invariants:

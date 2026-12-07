@@ -1,0 +1,67 @@
+# MCP wire: fastmcp 4.2.6 / mcp 2.3.0 on the 1.3.0 wheel (this capture)
+# vs fastmcp 3.4.11 / mcp 1.30.0 on reference/ at 47831d5 (docs/research/02-mcp-goldens, 02 §1)
+
+## prod/multi: 49 tools (02: 49)
+  every common tool gains "title" = name title-cased (49 tools)
+  order of common keys at tool.* (47x): ['name', 'description', 'inputSchema', 'annotations', '_meta'] -> ['_meta', 'annotations', 'description', 'inputSchema', 'name']
+  order of common keys at tool.* (2x): ['name', 'description', 'inputSchema', 'outputSchema', 'annotations', '_meta'] -> ['_meta', 'annotations', 'description', 'inputSchema', 'name', 'outputSchema']
+  order of common keys at tool.*.annotations (25x): ['readOnlyHint', 'destructiveHint', 'openWorldHint'] -> ['destructiveHint', 'openWorldHint', 'readOnlyHint']
+  order of common keys at tool.*.annotations (24x): ['readOnlyHint', 'openWorldHint'] -> ['openWorldHint', 'readOnlyHint']
+  order of common keys at tool.*.inputSchema (31x): ['additionalProperties', 'properties', 'required', 'type'] -> ['properties', 'required', 'type', 'additionalProperties']
+  order of common keys at tool.*.inputSchema (18x): ['additionalProperties', 'properties', 'type'] -> ['properties', 'type', 'additionalProperties']
+  order of common keys at tool.*.outputSchema (2x): ['additionalProperties', 'type'] -> ['type', 'additionalProperties']
+  initialize.capabilities.experimental removed
+  initialize.capabilities.extensions removed
+  tool.search_knowledge_bank.inputSchema.properties.enable_reranking removed
+
+## prod/single: 36 tools (02: 36)
+  every common tool gains "title" = name title-cased (36 tools)
+  order of common keys at tool.* (36x): ['name', 'description', 'inputSchema', 'outputSchema', 'annotations', '_meta'] -> ['_meta', 'annotations', 'description', 'inputSchema', 'name', 'outputSchema']
+  order of common keys at tool.*.annotations (20x): ['readOnlyHint', 'destructiveHint', 'openWorldHint'] -> ['destructiveHint', 'openWorldHint', 'readOnlyHint']
+  order of common keys at tool.*.annotations (16x): ['readOnlyHint', 'openWorldHint'] -> ['openWorldHint', 'readOnlyHint']
+  order of common keys at tool.*.inputSchema (25x): ['additionalProperties', 'properties', 'required', 'type'] -> ['properties', 'required', 'type', 'additionalProperties']
+  order of common keys at tool.*.inputSchema (11x): ['additionalProperties', 'properties', 'type'] -> ['properties', 'type', 'additionalProperties']
+  order of common keys at tool.*.outputSchema (36x): ['additionalProperties', 'type'] -> ['type', 'additionalProperties']
+  initialize.capabilities.experimental removed
+  initialize.capabilities.extensions removed
+
+## prod/kb: 8 tools (02: 8)
+  every common tool gains "title" = name title-cased (8 tools)
+  order of common keys at tool.* (8x): ['name', 'description', 'inputSchema', 'outputSchema', 'annotations', '_meta'] -> ['_meta', 'annotations', 'description', 'inputSchema', 'name', 'outputSchema']
+  order of common keys at tool.*.annotations (3x): ['readOnlyHint', 'destructiveHint', 'openWorldHint'] -> ['destructiveHint', 'openWorldHint', 'readOnlyHint']
+  order of common keys at tool.*.annotations (5x): ['readOnlyHint', 'openWorldHint'] -> ['openWorldHint', 'readOnlyHint']
+  order of common keys at tool.*.inputSchema (4x): ['additionalProperties', 'properties', 'required', 'type'] -> ['properties', 'required', 'type', 'additionalProperties']
+  order of common keys at tool.*.inputSchema (4x): ['additionalProperties', 'properties', 'type'] -> ['properties', 'type', 'additionalProperties']
+  order of common keys at tool.*.outputSchema (8x): ['additionalProperties', 'type'] -> ['type', 'additionalProperties']
+  initialize.capabilities.experimental removed
+  initialize.capabilities.extensions removed
+  tool.search_knowledge_bank.inputSchema.properties.enable_reranking removed
+
+## kb-off/multi: 39 tools (02: 49)
+  tools missing vs 02: list_knowledge_banks, create_knowledge_bank, get_knowledge_bank, delete_knowledge_bank, search_knowledge_bank, ingest_knowledge_text, list_knowledge_documents, get_knowledge_document, delete_knowledge_document, list_knowledge_tags
+  every common tool gains "title" = name title-cased (39 tools)
+  order of common keys at tool.* (37x): ['name', 'description', 'inputSchema', 'annotations', '_meta'] -> ['_meta', 'annotations', 'description', 'inputSchema', 'name']
+  order of common keys at tool.* (2x): ['name', 'description', 'inputSchema', 'outputSchema', 'annotations', '_meta'] -> ['_meta', 'annotations', 'description', 'inputSchema', 'name', 'outputSchema']
+  order of common keys at tool.*.annotations (21x): ['readOnlyHint', 'destructiveHint', 'openWorldHint'] -> ['destructiveHint', 'openWorldHint', 'readOnlyHint']
+  order of common keys at tool.*.annotations (18x): ['readOnlyHint', 'openWorldHint'] -> ['openWorldHint', 'readOnlyHint']
+  order of common keys at tool.*.inputSchema (26x): ['additionalProperties', 'properties', 'required', 'type'] -> ['properties', 'required', 'type', 'additionalProperties']
+  order of common keys at tool.*.inputSchema (13x): ['additionalProperties', 'properties', 'type'] -> ['properties', 'type', 'additionalProperties']
+  order of common keys at tool.*.outputSchema (2x): ['additionalProperties', 'type'] -> ['type', 'additionalProperties']
+  initialize.capabilities.experimental removed
+  initialize.capabilities.extensions removed
+
+## kb-off/single: 36 tools (02: 36)
+  every common tool gains "title" = name title-cased (36 tools)
+  order of common keys at tool.* (36x): ['name', 'description', 'inputSchema', 'outputSchema', 'annotations', '_meta'] -> ['_meta', 'annotations', 'description', 'inputSchema', 'name', 'outputSchema']
+  order of common keys at tool.*.annotations (20x): ['readOnlyHint', 'destructiveHint', 'openWorldHint'] -> ['destructiveHint', 'openWorldHint', 'readOnlyHint']
+  order of common keys at tool.*.annotations (16x): ['readOnlyHint', 'openWorldHint'] -> ['openWorldHint', 'readOnlyHint']
+  order of common keys at tool.*.inputSchema (25x): ['additionalProperties', 'properties', 'required', 'type'] -> ['properties', 'required', 'type', 'additionalProperties']
+  order of common keys at tool.*.inputSchema (11x): ['additionalProperties', 'properties', 'type'] -> ['properties', 'type', 'additionalProperties']
+  order of common keys at tool.*.outputSchema (36x): ['additionalProperties', 'type'] -> ['type', 'additionalProperties']
+  initialize.capabilities.experimental removed
+  initialize.capabilities.extensions removed
+
+## kb-off/kb: 0 tools (02: 8)
+  tools missing vs 02: get_knowledge_bank, delete_knowledge_bank, search_knowledge_bank, ingest_knowledge_text, list_knowledge_documents, get_knowledge_document, delete_knowledge_document, list_knowledge_tags
+  initialize.capabilities.experimental removed
+  initialize.capabilities.extensions removed

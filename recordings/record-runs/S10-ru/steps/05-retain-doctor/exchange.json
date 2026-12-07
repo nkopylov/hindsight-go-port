@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s10-ru/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Три дня назад у Анастасии Кравчук был приём у стоматолога Юрия Михайловича Белоусова; следующий визит назначен на 17 марта в 9:20.",
+        "timestamp": "2026-03-01T09:50:00+01:00",
+        "document_id": "ru-doctor"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s10-ru",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "0d0d2bca-2753-42d3-a1f7-81298fa6143b",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Три дня назад у Анастасии Кравчук был приём у стоматолога Юрия Михайловича Белоусова; следующий визит назначен на 17 марта в 9:20.",
+        "document_id": "ru-doctor",
+        "timestamp": "T0-600.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s10-ru",
+    "items_count": 1,
+    "operation_id": "OP12",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

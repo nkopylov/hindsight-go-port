@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s11-de/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Vorgestern feierte Bärbel Kühnapfel ihren 60. Geburtstag im Gasthaus „Zur Grünen Aue“ in Überlingen; es gab Käsespätzle und Apfelstrudel.",
+        "timestamp": "2026-03-01T09:35:00+01:00",
+        "document_id": "de-geburtstag"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s11-de",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "7d43f9c5-bef7-42f4-a394-f4e40496b815",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Vorgestern feierte Bärbel Kühnapfel ihren 60. Geburtstag im Gasthaus „Zur Grünen Aue“ in Überlingen; es gab Käsespätzle und Apfelstrudel.",
+        "document_id": "de-geburtstag",
+        "timestamp": "T0-1500.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s11-de",
+    "items_count": 1,
+    "operation_id": "OP6",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

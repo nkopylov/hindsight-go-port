@@ -1,0 +1,207 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21m-rooms/memories/recall",
+  "request": {
+    "query": "Which room has a working projector?",
+    "types": [
+      "world",
+      "experience"
+    ],
+    "query_timestamp": "2026-03-01T10:00:00+01:00"
+  },
+  "status": 200,
+  "body": {
+    "results": [
+      {
+        "id": "c0535326-07d5-43cd-9046-d852e93dffc3",
+        "text": "Room 102 of the town hall has a working projector and seats thirty people. | Where: Room 102, town hall",
+        "type": "world",
+        "entities": [
+          "Room 102",
+          "proyector",
+          "town hall"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-02-26T10:00:00+00:00",
+        "document_id": "rooms-2",
+        "metadata": {},
+        "chunk_id": "s21m-rooms_rooms-2_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.09837899543379,
+          "reranker": null,
+          "semantic": 0.6237700716455994,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "68490a24-fe97-4177-a545-14bcde36c879",
+        "text": "El proyector de la sala 101 del ayuntamiento está averiado y espera una lámpara nueva. | Where: Sala 101 del ayuntamiento",
+        "type": "world",
+        "entities": [
+          "ayuntamiento",
+          "lámpara",
+          "proyector",
+          "sala 101"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-02-26T09:00:00+00:00",
+        "document_id": "rooms-1",
+        "metadata": {},
+        "chunk_id": "s21m-rooms_rooms-1_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.10983561643835615,
+          "reranker": null,
+          "semantic": 0.49707571575331233,
+          "keyword": null
+        },
+        "attachments": null
+      }
+    ],
+    "trace": null,
+    "entities": {
+      "Room 102": {
+        "entity_id": "c3311d18-44fc-443e-96f0-666ba3f4a6f4",
+        "canonical_name": "Room 102",
+        "observations": []
+      },
+      "proyector": {
+        "entity_id": "68440cb9-b1fe-452b-b6be-68a369014c5b",
+        "canonical_name": "proyector",
+        "observations": []
+      },
+      "town hall": {
+        "entity_id": "3675b1d3-c792-4756-9900-06a53041212c",
+        "canonical_name": "town hall",
+        "observations": []
+      },
+      "ayuntamiento": {
+        "entity_id": "378095d6-7ab0-4922-aecc-042c314a6366",
+        "canonical_name": "ayuntamiento",
+        "observations": []
+      },
+      "lámpara": {
+        "entity_id": "02dd1379-466e-481a-aeee-d70c4a359924",
+        "canonical_name": "lámpara",
+        "observations": []
+      },
+      "sala 101": {
+        "entity_id": "4d3e1c8a-fd5f-4aa8-aa43-87e21b9c8dec",
+        "canonical_name": "sala 101",
+        "observations": []
+      }
+    },
+    "chunks": null,
+    "source_facts": null,
+    "source_facts_truncated": null
+  },
+  "normalized_request": {
+    "query": "Which room has a working projector?",
+    "query_timestamp": "T0+0.000000",
+    "types": [
+      "world",
+      "experience"
+    ]
+  },
+  "normalized_body": {
+    "chunks": null,
+    "entities": {
+      "Room 102": {
+        "canonical_name": "Room 102",
+        "entity_id": "E1",
+        "observations": []
+      },
+      "ayuntamiento": {
+        "canonical_name": "ayuntamiento",
+        "entity_id": "E2",
+        "observations": []
+      },
+      "lámpara": {
+        "canonical_name": "lámpara",
+        "entity_id": "E3",
+        "observations": []
+      },
+      "proyector": {
+        "canonical_name": "proyector",
+        "entity_id": "E4",
+        "observations": []
+      },
+      "sala 101": {
+        "canonical_name": "sala 101",
+        "entity_id": "E5",
+        "observations": []
+      },
+      "town hall": {
+        "canonical_name": "town hall",
+        "entity_id": "E6",
+        "observations": []
+      }
+    },
+    "results": [
+      {
+        "attachments": null,
+        "chunk_id": "s21m-rooms_rooms-2_0",
+        "context": "",
+        "document_id": "rooms-2",
+        "entities": [
+          "Room 102",
+          "proyector",
+          "town hall"
+        ],
+        "id": "MU2",
+        "mentioned_at": "T0-255600.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 1.09837899543379,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.6237700716455994
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Room 102 of the town hall has a working projector and seats thirty people. | Where: Room 102, town hall",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21m-rooms_rooms-1_0",
+        "context": "",
+        "document_id": "rooms-1",
+        "entities": [
+          "ayuntamiento",
+          "lámpara",
+          "proyector",
+          "sala 101"
+        ],
+        "id": "MU1",
+        "mentioned_at": "T0-259200.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.10983561643835615,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.49707571575331233
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "El proyector de la sala 101 del ayuntamiento está averiado y espera una lámpara nueva. | Where: Sala 101 del ayuntamiento",
+        "type": "world"
+      }
+    ],
+    "source_facts": null,
+    "source_facts_truncated": null,
+    "trace": null
+  }
+}

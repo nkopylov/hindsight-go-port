@@ -1,0 +1,28 @@
+# A batch of several items without document_id: each becomes its own random-id document, retained
+# in groups (04 §10 #2; RP-4 candidate). Breaks the one-document-per-call rule on purpose.
+name: S21c-batch-no-ids
+corpus: synthetic
+steps:
+  - name: retain-batch
+    lint_allow: [multi_item]
+    http:
+      method: POST
+      path: /v1/default/banks/s21c-batch/memories
+      body:
+        items:
+          - content: "The lantern market opens at dusk on Fridays and closes when the last candle seller leaves."
+            timestamp: "2026-02-27T19:00:00+01:00"
+          - content: "Pim Quell sells beeswax candles at the lantern market and takes orders for church candles."
+            timestamp: "2026-02-27T19:30:00+01:00"
+          - content: "The dye works by the river were closed for a week in February after the indigo vat cracked."
+            timestamp: "2026-02-20T10:00:00+01:00"
+        async: true
+  - name: documents
+    http: {method: GET, path: /v1/default/banks/s21c-batch/documents}
+  - name: recall
+    http:
+      method: POST
+      path: /v1/default/banks/s21c-batch/memories/recall
+      body: {query: "Who sells candles at the lantern market?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - dump:
+  - invariants:

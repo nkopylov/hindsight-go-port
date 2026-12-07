@@ -1,0 +1,67 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/s15a-append/documents/session-s15a",
+  "status": 200,
+  "body": {
+    "id": "session-s15a",
+    "bank_id": "s15a-append",
+    "original_text": "Session log: Saskia Thistlewood asked for a reminder to renew the allotment lease before the end of March.\nSession log: Saskia Thistlewood added that the lease costs 48 euros and is paid at the town hall counter.",
+    "content_hash": "0dc2cbba6cf17e06bbca90f6a76ffbee7f5a97544cf15dc7f40976b17a87aab2",
+    "created_at": "2026-03-01T09:00:00+00:00",
+    "updated_at": "2026-03-01T09:05:00+00:00",
+    "memory_unit_count": 1,
+    "nodes_by_fact_type": {
+      "world": 1,
+      "experience": 0,
+      "observation": 4
+    },
+    "tags": [
+      "session:s15a"
+    ],
+    "document_metadata": {
+      "platform": "telegram",
+      "session_id": "s15a"
+    },
+    "retain_params": {
+      "metadata": {
+        "platform": "telegram",
+        "session_id": "s15a"
+      },
+      "event_date": "2026-03-01T09:55:00+01:00",
+      "observation_scopes": "shared"
+    },
+    "observation_scopes": "shared",
+    "attachments": null
+  },
+  "normalized_body": {
+    "attachments": null,
+    "bank_id": "s15a-append",
+    "content_hash": "0dc2cbba6cf17e06bbca90f6a76ffbee7f5a97544cf15dc7f40976b17a87aab2",
+    "created_at": "T0+0.000000",
+    "document_metadata": {
+      "platform": "telegram",
+      "session_id": "s15a"
+    },
+    "id": "session-s15a",
+    "memory_unit_count": 1,
+    "nodes_by_fact_type": {
+      "experience": 0,
+      "observation": 4,
+      "world": 1
+    },
+    "observation_scopes": "shared",
+    "original_text": "Session log: Saskia Thistlewood asked for a reminder to renew the allotment lease before the end of March.\nSession log: Saskia Thistlewood added that the lease costs 48 euros and is paid at the town hall counter.",
+    "retain_params": {
+      "event_date": "T0-300.000000",
+      "metadata": {
+        "platform": "telegram",
+        "session_id": "s15a"
+      },
+      "observation_scopes": "shared"
+    },
+    "tags": [
+      "session:s15a"
+    ],
+    "updated_at": "T0+300.000000"
+  }
+}

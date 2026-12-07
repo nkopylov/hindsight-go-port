@@ -1,0 +1,106 @@
+# hsdump table policies for the 30 tables of Hindsight 1.3.0 (research note 14 §8.1).
+# Every table of the dumped schema must be listed here; an unlisted (or missing) table fails the dump.
+# Policies: exact | drained-empty | multiset | excluded. Every non-exact policy, every volatile
+# column or JSON key, every float_tol column, column transform and unordered pair carries a reason (H8).
+version: 1
+
+volatile_json_keys:
+  - {pattern: "*_ms", reason: "wall-clock durations in milliseconds; not frozen by libfaketime monotonic passthrough"}
+  - {pattern: "*duration*", reason: "wall-clock durations; depend on host speed"}
+  - {pattern: "elapsed*", reason: "wall-clock durations; depend on host speed"}
+  - {pattern: "worker_id", reason: "hostname/pid of the claiming worker process"}
+  - {pattern: "trace_id", reason: "random OpenTelemetry trace id"}
+  - {pattern: "span_id", reason: "random OpenTelemetry span id"}
+  - {pattern: "recorded_at", reason: "real time of the metric write, outside the frozen clock"}
+
+error_class_json_keys:
+  - {key: "last_retry_error", reason: "same text as async_operations.error_message on retry; Python tracebacks are not reproducible (07 F9)"}
+
+unordered_json_lists:
+  - {key: observations_created.ids, total: count, reason: "document_history.ObservationIdSample.of: sorted(set(ids))[:MAX_IDS=100] orders observation ids by random UUID value, and above 100 that order also picks which ids are kept (H-25: length only) (found by the P0.8 smoke repeat)"}
+  - {key: observations_updated.ids, total: count, reason: "document_history.ObservationIdSample.of: sorted(set(ids))[:MAX_IDS=100] orders observation ids by random UUID value, and above 100 that order also picks which ids are kept (H-25: length only)"}
+  - {key: observations_removed.ids, total: count, reason: "document_history.ObservationIdSample.of: sorted(set(ids))[:MAX_IDS=100] orders observation ids by random UUID value, and above 100 that order also picks which ids are kept (H-25: length only)"}
+  - {key: result_metadata.document_events, reason: "H-26: document_history.ObservationChanges.by_document builds one event per document in the order the consolidation's batches wrote observations (gathered tasks under the prepare semaphore, so embedding latency decides it); each event is keyed by its document_id, the order has no meaning (found by P0.19b on the private corpus)"}
+  - {key: results.entities, reason: "recall: pg/graph._entity_rows_for_units_sql has no ORDER BY, the join order over random entity UUIDs decides a fact's entity-name order (found by the P0.8 smoke repeat)"}
+
+tables:
+  alembic_version: {policy: exact}
+  async_operations:
+    policy: exact
+    transforms:
+      - {column: worker_id, transform: worker, reason: "hostname/pid of the worker; only NULL vs non-NULL is behaviour"}
+      - {column: error_message, transform: error_class, reason: "engine failures append a Python traceback; Go cannot reproduce it (07 F9)"}
+  attachments: {policy: excluded, reason: "attachments are a deferred feature (D9)"}
+  audit_log: {policy: excluded, reason: "audit logging is off in production and in the harness profiles"}
+  bank_aliases: {policy: exact}
+  bank_stats_cache: {policy: excluded, reason: "TTL cache of derived counts (BANK_STATS_CACHE_TTL_SECONDS=0); not state"}
+  banks: {policy: exact}
+  chunks: {policy: exact}
+  directives: {policy: exact}
+  documents: {policy: exact}
+  entities: {policy: exact}
+  entity_cooccurrences:
+    policy: exact
+    unordered_pairs:
+      - {columns: [entity_id_1, entity_id_2], reason: "CHECK entity_id_1 < entity_id_2 orders the pair by random UUID value, not by content"}
+  entity_maintenance_queue: {policy: drained-empty, reason: "work queue; must be empty after quiescence"}
+  file_storage: {policy: excluded, reason: "file upload storage is a deferred feature (D9)"}
+  graph_maintenance_queue: {policy: drained-empty, reason: "work queue; must be empty after quiescence"}
+  invalidated_memory_units: {policy: exact}
+  kb_documents: {policy: excluded, reason: "knowledge banks are out of scope (D9)"}
+  kb_passage_vectors: {policy: excluded, reason: "knowledge banks are out of scope (D9)"}
+  kb_passages: {policy: excluded, reason: "knowledge banks are out of scope (D9)"}
+  kb_staged_passage_vectors: {policy: excluded, reason: "knowledge banks are out of scope (D9)"}
+  kb_staged_passages: {policy: excluded, reason: "knowledge banks are out of scope (D9)"}
+  knowledge_pages: {policy: exact}
+  llm_requests:
+    policy: multiset
+    reason: "ids, span/trace ids, times, duration_ms and input/output are excluded: the hsreplay log already proves request equality"
+    columns: [bank_id, operation, scope, status, provider, model, input_tokens, output_tokens, cached_tokens, thoughts_tokens]
+    exclude_rows:
+      - {column: scope, value: verification, reason: "H-30: the startup LLM check's row is written by a 0.5 s flush timer that skips or fails the INSERT while the pool or the migrations are not ready, so it is present or not by timing (P0.27, S15b/S21f); the startup request itself is still compared in the proxy's startup pseudo-step"}
+  memory_links:
+    policy: exact
+    float_tol:
+      - {column: weight, reason: "computed through libm (cosine/decay); last-ulp differences between runtimes (14 §8.3)"}
+  memory_units:
+    policy: exact
+    unordered_arrays:
+      - {column: source_memory_ids, reason: "H-27: pg/consolidation.py writes `array_agg(DISTINCT e)`, which orders an observation's sources by random UUID value; the order has no meaning (RP-3g puts them in content order where they reach a prompt or a response) (found by P0.19b fix-up on S19)"}
+  mental_model_history: {policy: exact}
+  mental_models: {policy: exact}
+  observation_history: {policy: exact}
+  unit_entities: {policy: exact}
+  webhooks: {policy: exact}
+
+# Ordered lists in API responses (14 §8.4), compared by hsdump's response normaliser. Lists not named here
+# are compared exactly (same items, same order). order: score → same length and label order, numbers under
+# `tolerance` within 1e-9, runs with `by` within 1e-12 as multisets; order: time → runs with equal `by`
+# values as multisets; order: unchecked → length only (bank-scoped literal path; the first matching rule wins).
+# Seeded from the 1.3.0 queries; P0.20/P0.21 calibration adds what the runs show.
+responses:
+  - endpoint: "POST /v1/default/banks/s21a-huge/memories/recall"
+    list: results
+    order: unchecked
+    reason: "H-24: S21a has more same-score candidates than the recall SQL LIMITs keep (graph CTEs `ORDER BY score DESC LIMIT budget`, semantic fetch over identical embeddings) and those have no tiebreak; the kept set follows heap order, which page pruning after observation updates makes timing-dependent. Phase-3 §1.3 item 4 keeps recall SQL unpatched, so only the length is compared"
+  - endpoint: "POST /v1/default/banks/{bank_id}/memories/recall"
+    list: results
+    order: score
+    by: [scores.final]
+    tolerance: [scores]
+    reason: "ranked by scores.final; libm vs Go math differ by <=1 ULP (05 §9 #12) and Python breaks equal-score ties by set/UUID order (05 §9 #1, 14 §5)"
+  - endpoint: "GET /v1/default/banks/{bank_id}/operations"
+    list: operations
+    order: time
+    by: [created_at]
+    reason: "ORDER BY created_at DESC without a tiebreak (memory_engine.list_operations); operations of one step share the frozen time"
+  - endpoint: "GET /v1/default/banks/{bank_id}/documents"
+    list: items
+    order: time
+    by: [updated_at, created_at]
+    reason: "default ORDER BY updated_at DESC, created_at DESC, id (pg/documents.list_documents); the id tiebreak is a random UUID for server-generated ids"
+  - endpoint: "GET /v1/default/banks/{bank_id}/entities"
+    list: items
+    order: time
+    by: [mention_count, last_seen]
+    reason: "ORDER BY mention_count DESC, last_seen DESC, id (pg/curation.list_entities); the id tiebreak is a random UUID and last_seen ties under the frozen clock (P0.20: S16, S21k-o)"

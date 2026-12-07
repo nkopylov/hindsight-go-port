@@ -1,0 +1,14 @@
+## Topic
+{source_query}
+
+## CURRENT DOCUMENT (apply ops to this; copy section and block ids from it verbatim)
+```json
+
+```
+
+## CANDIDATE SLOT (the retraction prompt's still-supported facts)
+
+## SUPPORTING FACTS (recorded since last refresh — integrate what the document does not already say)
+{budget_hint}
+
+{task_footer}

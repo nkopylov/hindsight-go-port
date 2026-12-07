@@ -1,0 +1,90 @@
+{
+  "key": "5cadd94c9c20ddcafa220cfdc1f99d24683ec55637cfc70a471fbcec83985237",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "Return valid json only.\n\n\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\n  \"description\": \"Focused 1-by-1 verdict for whether a new observation duplicates an existing one.\",\n  \"properties\": {\n    \"action\": {\n      \"default\": \"keep\",\n      \"enum\": [\n        \"merge\",\n        \"keep\"\n      ],\n      \"title\": \"Action\",\n      \"type\": \"string\"\n    },\n    \"text\": {\n      \"default\": \"\",\n      \"title\": \"Text\",\n      \"type\": \"string\"\n    },\n    \"reason\": {\n      \"default\": \"\",\n      \"title\": \"Reason\",\n      \"type\": \"string\"\n    }\n  },\n  \"title\": \"_DedupDecision\",\n  \"type\": \"object\"\n}\n\nYou reconcile long-term memory observations. A NEW observation is about to be stored, and it is highly similar to an EXISTING one:\n\n[NEW] The signal lantern had been out of use since the April storm.\n[EXISTING] The signal lantern had been out of use since the October storm.\n\nRespond with ONLY one valid JSON object matching one of these shapes:\n\nFor duplicate facts:\n{\"action\": \"merge\", \"text\": \"...\", \"reason\": \"...\"}\n\nFor distinct facts:\n{\"action\": \"keep\", \"text\": \"\", \"reason\": \"...\"}\n\nDo NOT use key=value lines, markdown fences, or any text outside the JSON object.\n\nIf they assert the SAME fact (wording aside), set \"action\" to \"merge\" and provide \"text\": a single observation that preserves EVERY detail from both. If they differ in ANY important detail — a number/quantity, a named entity or language, a negation, or a condition — set \"action\" to \"keep\" and \"text\" to an empty string.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796427234-4GW9tDMPAvCMrpN3sd7u",
+        "object": "chat.completion",
+        "created": 1796427234,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"action\":\"keep\",\"text\":\"\",\"reason\":\"The observations specify different storms: April versus October.\"}",
+              "refusal": null,
+              "reasoning": "**Considering output conditions**\n\nI realize I need to prepare output in JSON format. It's important to highlight how conditions differ between April and October. I should keep the focus on those distinctions to ensure clarity and relevance. I wonder if there are specific characteristics in the data that I should emphasize for each month. Let's clarify those important factors as I work on structuring the output correctly. Keeping the differences clear will help convey the necessary information better.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Considering output conditions**\n\nI realize I need to prepare output in JSON format. It's important to highlight how conditions differ between April and October. I should keep the focus on those distinctions to ensure clarity and relevance. I wonder if there are specific characteristics in the data that I should emphasize for each month. Let's clarify those important factors as I work on structuring the output correctly. Keeping the differences clear will help convey the necessary information better.",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE03jNijuCHQuqSzo2L2pMbXw3MWCa5KStG-8tyTnWTYMBTanWJYGuDZKyoKb9hYn1HQh5TdanphhLOukawN3Aiiam2Gy1m4O-4tRivBrR-N5ea3fFlLS5u3CNCaWVMiQu81ABeyqkMz1XTG-MTh1P0vFiUJdQMRQbD0B_OtWNnSu-CG3CdJSInJdq-9vNBLLugGYLkQsVOX3gnXoWQf7GPKUG52CzyUG8mSzq_RnHl-CCvWeD0hdA8iCZAsNXC93Lyi8oaeoXZGzVXKhPN3V7rPs1d37sDpgCnqrjEBlLPHFhUC8O5Ei99S_aqlCA_SCrodUvjSi2fV1o_vAUJrNmUXJVIjuHXGdHJiwlJwgHRP2dhBhtjWkZQonmZuxGTMsBizRw2RdOzeKMczEm3kfbITJXctqq3YvaRrl8ztC-GFkj_UjlCoueR5ULL-8Rxf2mG_-fdNdmaPkBVRqYJBMhnWtpIzz8nhaJfrbZUcDiRPyjPShhhJedub_0QkqAscsyk4LjQNuzay3cTt3SyM5GA2uBb_T2dKmUguf5RdvEC7TMBrS8YpOSjnkDkid34O7GB_9PlJEu3DtBgfHpSAqPg49nXIpkoU4Y1BXFH7w-3Z2D9Hm8h7w4_WhV01EpSSGL1KfkcKbQJ-B77yEj2EzbWGp4VAaIhJkXiKLWfMpi2UEOtWlxsVkeK5jDJpvIlsNG7hsHFtLsmbR5y97fHRkWl3VBcL_agGBRivSXahrBw_Qw486OeM8YdE2qZ7gQplHHtbND6JiJTgg2kB6hQVs1MDsPo8g44R4pZ6O-xTJYJ9-Q-LbxSbmwZHVj3KdXz7yxgxbwPUQOMMduB9BArZFaQ2T_Y83H4LRm7nuRt_kOgYBjNRxSOQCsX8YO4yeShf_Mu-fA2Uzs5MXKcZai1qsYMTbS4KU2bAuBiv5kO0OWbLUArgE9RnEcB0xS0Uas-UhzEa4ja2luhPwqEU4IW_AfGCcAKg8auqlA3XQDuWvqcSTHZlu-2m-jCDgnoOYgZUqm5uN3hAd7jryExEQfMhx8DBdGkM7jO66hJVHb_yT36mK21EspifWv6oNJL-Yd28PZYDSxGc_bCb4hYYiN5HA2kFz1QE4EONuH-E306_kJMj6wP4iJJDe_MTsxfdSRcsU1XSEPJ-lBOCgzGlMn6QbjDQXOY-tNEBLs88qvpsIWkWdkNhvQIUZ6AtDa_CKRSfI4RKXE8m_MqZM6PUXz65j4HrQ5jv7JaVG5O9lPg-voObUIHTdyX_A_sl-1svPzfB4BEp_KFEeNgJi5r7vexsd2n-edfOuFPvOVkWtqbisFo0U_CXc4b43-YuohIh_Gpq-fM5X5yu_EqBzMLaNWrgr4iFE1iKtZzPxuBJfoq-uS8Ropvh2ZmFsNvsenQ7IcspCl4Jw0Vv2lJV4SISRUAIEfnoxyF55b-XrsPBDnXNn98D9pUBn7K96GPsYPhImBkyZzPfCOrrv95i8TgdIV7AFWJz-Ml-pphK9WHhA7vb0InRu5pm0ub-C1HJuBOsZM3MPpI9cAjsBP4luGbT9nkeQCbBSZZXMTuWfyZGh-aI1I11h-6L54ERn0X0fZ8jcJBPApMA80iSsi6GNGFTqyo4lN5OcFRfXd7Y4ZbyfmTDZsz53CtoAvRue8GGjSV_G9Oa4fKqH3Y-4QG0kWhBofQI4HCwLk2lkeeS7pAW0uDqh-4Au86pQ9zd-s_pFOAwXsXpPk2fB0TYhN__80kuhq-PqVNwoVlm0FXU9VEujC8wJ0qGAFkXSR4Yr2PO3OTdmbDn5ZjorqMEB7yFqV4i3Wc6Wackn9PNuqTbeKLjIf0S-eJTUKoGA5BMnJBNOFk6lEcXpn0wzj8UIuOom8IJpnuRoXi16iUtZF2cZiOIKF-wj0NkkF0HLuOGCbTlG0KOV8jZIhkq0F5CaggRChaktlZgdrFUAacrsUlC-OduNWkPxuCaN3bvs7t3zKkj82AoUb_PZYEX1kevnuRLKXaYDX9bl17ECat5p7PqvEuztKMVBgcS2S2v5S1fCdpjQle-t5QFhn143U0kPJSqczxtE0gkEL1pRopjuMOp4xsq5c91USpyJdWMiJMfBzf6YQlvTyCVEpWYi_IWjTgDAJbehdNNLaS4tzHVdITHHPhYZ3gvi9MC7VlhzByUlRcKyAjAZ3G1IjM-Gur4Q2_rMgmp0EadYHah3u_YkS3sFSpHctXzO9FYOotl5WL0J0AvQme_df6OaBgfOkDEh4O8aXDDXhUBxlnxv1uf3TvdoT-M4tfsJAPuK7MWHIHhPUJ_W6gFZwH5gOuTQGNOcN6f5c7oeG4BxpMSjFKELHlkiwNVJpOQcc7qVaJ3DWarvIypaRq9JHQ2TnweSG-WKG803mHNXFr7F4TQAdWp58rGKqUNHDzZ314A60zJ7wEL2u8gHLLbOsaNubd7F23qey_z_fC-h-M4OoyQ2qWe6uj2GBEOsG6yOeHxauShcM85e_m99CHvY_aUxgBHFizU10FzxFICV1nNtnuvaJHUxEtPm5HKJcLyeO7v8WUL_6bLImENv0XuvZeZtcDqrZSJx3_a-F3mxmlHq0_8htxHWv7LIcqWmQh6c5uIJZ5NDiWoT39OWoXne6dlqzEGJEjg8EIh58ZSuUY1AD-bAXYicgzJCLp5-FTDoWdtSpU738pCDJ0hSyktLdGHw_uWzb8DbsoQhOmCJXw1449_IkAuCXQG2x6AeDMQ6wgS8KVsb7RzDcbw2QxfMbr3A0G5aM5NaG_T-eJjMGY9BjZLWD3Uw3AvIjh55BQLERNoQ1oiLv0yz00yJsWEw_IR1j987.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_057ef85e58909489016b134de2aadc87d2a35795d9ef2c686c",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 394,
+          "completion_tokens": 47,
+          "total_tokens": 441,
+          "cost": 0.0000629,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0000629,
+            "upstream_inference_prompt_cost": 0.0000394,
+            "upstream_inference_completions_cost": 0.0000235
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 18,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

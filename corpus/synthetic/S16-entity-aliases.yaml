@@ -1,0 +1,43 @@
+# One person under several surface forms, within one retain and across retains (04 §13 p.3, §6.2).
+name: S16-entity-aliases
+corpus: synthetic
+steps:
+  - name: retain-aliases-one-doc
+    http:
+      method: POST
+      path: /v1/default/banks/s16-alias/memories
+      body:
+        items:
+          - content: "Margarete Albers, known in the village as Grete, runs the pharmacy on the market square. Customers call her Frau Albers at the counter, and her grandchildren say Oma Grete."
+            timestamp: "2026-02-27T11:00:00+01:00"
+            document_id: albers-1
+        async: true
+  - name: retain-alias-2
+    http:
+      method: POST
+      path: /v1/default/banks/s16-alias/memories
+      body:
+        items:
+          - content: "Grete Albers ordered new oak shelves for the pharmacy from the carpenter Lorcan Pellingham."
+            timestamp: "2026-02-28T11:00:00+01:00"
+            document_id: albers-2
+        async: true
+  - name: retain-alias-3
+    http:
+      method: POST
+      path: /v1/default/banks/s16-alias/memories
+      body:
+        items:
+          - content: "M. Albers signed the delivery note for the shelves on Friday; Pellingham's apprentice Tobiah carried them in."
+            timestamp: "2026-03-01T09:00:00+01:00"
+            document_id: albers-3
+        async: true
+  - name: entities
+    http: {method: GET, path: /v1/default/banks/s16-alias/entities}
+  - name: recall
+    http:
+      method: POST
+      path: /v1/default/banks/s16-alias/memories/recall
+      body: {query: "Who runs the pharmacy and what did she order?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - dump:
+  - invariants:

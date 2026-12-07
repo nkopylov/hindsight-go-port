@@ -1,0 +1,31 @@
+RP-3d (docs/deviations.md, Reference patches), temporal arm of recall (05 §9 #5): spreading targets with
+equal propagated scores are ranked in tie-key order (as RP-3c) instead of the row order of the LATERAL link
+query, which has no tiebreak. The SQL is unchanged.
+Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, never to reference/.
+
+--- a/hindsight_api/engine/memories/pg/recall.py
++++ b/hindsight_api/engine/memories/pg/recall.py
+@@ -663,7 +663,22 @@
+ 
+             # Strongest path first, so the `budget_remaining <= 0` cutoff below drops the
+             # weakest targets rather than whichever ones the planner happened to return last.
+-            ranked_targets = sorted(best_by_target.items(), key=lambda kv: propagated_temporal(kv[1]), reverse=True)
++            # RP-3 (harness patch): equal propagated scores in content order, stable across runs and databases.
++            ranked_targets = sorted(
++                sorted(
++                    best_by_target.items(),
++                    key=lambda kv: (
++                        kv[1]["text"],
++                        kv[1]["fact_type"],
++                        kv[1]["occurred_start"].isoformat() if kv[1]["occurred_start"] else "",
++                        kv[1]["mentioned_at"].isoformat() if kv[1]["mentioned_at"] else "",
++                        tuple(sorted(kv[1]["tags"] or ())),
++                        kv[0],
++                    ),
++                ),
++                key=lambda kv: propagated_temporal(kv[1]),
++                reverse=True,
++            )
+             for neighbor_id, n in ranked_targets:
+                 visited.add(neighbor_id)
+                 budget_remaining -= 1

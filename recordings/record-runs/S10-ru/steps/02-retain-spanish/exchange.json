@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s10-ru/memories",
+  "request": {
+    "items": [
+      {
+        "content": "На прошлой неделе Анастасия Кравчук из Екатеринбурга начала учить испанский язык. Занятия проходят по вторникам и четвергам в библиотеке на улице Малышева.",
+        "timestamp": "2026-03-01T09:35:00+01:00",
+        "document_id": "ru-spanish"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s10-ru",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "0a331436-232f-482f-84d4-c2da00379180",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "На прошлой неделе Анастасия Кравчук из Екатеринбурга начала учить испанский язык. Занятия проходят по вторникам и четвергам в библиотеке на улице Малышева.",
+        "document_id": "ru-spanish",
+        "timestamp": "T0-1500.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s10-ru",
+    "items_count": 1,
+    "operation_id": "OP6",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "key": "ea0767bb597a22af1222216d60ab397cb4979e384a814406f6bfb96207f9bf0f",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "Return valid json only.\n\n\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\n  \"description\": \"Focused 1-by-1 verdict for whether a new observation duplicates an existing one.\",\n  \"properties\": {\n    \"action\": {\n      \"default\": \"keep\",\n      \"enum\": [\n        \"merge\",\n        \"keep\"\n      ],\n      \"title\": \"Action\",\n      \"type\": \"string\"\n    },\n    \"text\": {\n      \"default\": \"\",\n      \"title\": \"Text\",\n      \"type\": \"string\"\n    },\n    \"reason\": {\n      \"default\": \"\",\n      \"title\": \"Reason\",\n      \"type\": \"string\"\n    }\n  },\n  \"title\": \"_DedupDecision\",\n  \"type\": \"object\"\n}\n\nYou reconcile long-term memory observations. A NEW observation is about to be stored, and it is highly similar to an EXISTING one:\n\n[NEW] The chapel organ had been out of use since the July storm before the repair.\n[EXISTING] The chapel organ had been out of use since the July storm.\n\nRespond with ONLY one valid JSON object matching one of these shapes:\n\nFor duplicate facts:\n{\"action\": \"merge\", \"text\": \"...\", \"reason\": \"...\"}\n\nFor distinct facts:\n{\"action\": \"keep\", \"text\": \"\", \"reason\": \"...\"}\n\nDo NOT use key=value lines, markdown fences, or any text outside the JSON object.\n\nIf they assert the SAME fact (wording aside), set \"action\" to \"merge\" and provide \"text\": a single observation that preserves EVERY detail from both. If they differ in ANY important detail — a number/quantity, a named entity or language, a negation, or a condition — set \"action\" to \"keep\" and \"text\" to an empty string.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796431764-6XfgERA0GF2pzgGQxLPD",
+        "object": "chat.completion",
+        "created": 1796431764,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"action\":\"merge\",\"text\":\"The chapel organ had been out of use since the July storm before it was repaired.\",\"reason\":\"The new observation adds that the organ's period out of use preceded the repair, without changing the existing fact.\"}",
+              "refusal": null,
+              "reasoning": "**Evaluating organ status**\n\nI need to assess the situation with the organ. It was out of use since the July storm, and the new info gives clarity with the phrase \"before the repair.\" This helps specify the duration until the repair event. So, merging the information could lead to a clearer statement: \"The chapel organ had been out of use since the July storm until it was repaired.\" I wonder if the original implies that the repair happened. The new phrase helps confirm that. JSON format is necessary.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Evaluating organ status**\n\nI need to assess the situation with the organ. It was out of use since the July storm, and the new info gives clarity with the phrase \"before the repair.\" This helps specify the duration until the repair event. So, merging the information could lead to a clearer statement: \"The chapel organ had been out of use since the July storm until it was repaired.\" I wonder if the original implies that the repair happened. The new phrase helps confirm that. JSON format is necessary.",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE1-WwWRmHJLMq3nRREvQgQLzNlIsIMypNlFaMvLwAE9NtRtk1DnraZDkY08qpWoNZeQwr2yCg9Zkrr4KKa8hf4_P4W1x1PSdw40ObzRQeiKNfw4Vm_j0qCw--zinBLPUnhzFBjMvalz5kZoRZKjVkjCFd6S6ZoVanYT_nl79WphpTi19A71yv-ByhZP4KgGFDy4RiGX2bxXR9jfv-__CukGTkqiAIdCc-I8PAkqXpGe3ZvN-uXAyuOgCu_QxEbvnZCy7qY96Zpoaz2mg2rz_n8cSqYf4DOb1Vx0UAoifRXhiEkevlGRbTYXjHz2W_jtNf-KfygVXUwuU1f9wuHIA6pniBdP1UCgOP2ps-7XZ9yd2EnHa0bb_B3ZeH7bC964tFOYKtVYJoqhpj7R5n6QX_PbKVVlDSvwjuhMhd1v2qanhwugIdQac0xP7bCoyJqKBWcsmoKeE6qGe1kzr-SJKmUyCXa-Gor4E3RP-KHvwguMrFCLk5zXQVKpiVhheLEM8woR22my8oGCvRLCifYJCvlc5lboaZC6yD-pBOpCmA1ZYi4_qoG8d860gVNvGShYL2qB2KOgfBsLAOrzD8O-5hupJ9aBJeRxauD5Cd-5zqwKMsN8hitlKBEo6Azp2SSrsfVQjOvP2leWs_x63-9o-FiYDbqoTEQKksnHIuyc1InSrNGeIsNeJzxtAWLWwhB3CLA-i8IguHH_DjE-rp8_3nVrMi68RWX4GyiebBsI8NqGVht10oxt9dVHTPTmfWKoGXI4MUcp54RVYGn9x8hs_NgmDY6xAnJrmcXld_pqUUhJ0JcnXQdiQM0SL8rOLDm_2SXCIbwscZPLWpecyLXSQ22PSL_lbuFPoT6OqurPZihTbUyN8lueO28g1qXhNPGhYaw58rBU4pu7n7Uc3h9xz-u-Hm7kW4uV5B1pdm-T4_iXc8RqJF2CVz053QCJ4EKBDeeIhKno1kfAxBcowlcsz6hft7SF24JfE4911K6zBbHskoCsv2Kr8MIG4XDrBDIcFOKp-264K4VKNfk6q8EV0WH7ozOBxR4LTeS33U42d78-FMlzz2kFef07fdcuunxsvTKGxUWfpYwa8x0ONYQUBc4HDVro4gbXzpw_aeTrfpZ4_HdCg6yYKBYKcTUIJxRTW_G8Bwqwe_wmCt6ziqhLu_v_9V2yOGXKtlqd7XLLIEPCT0_QtUpncuq4nyRr914qej0TGEm9ZylLAOJKzGH1IfFgHjYDMu96WWyom1v-9-H7VZkbxIw_u4IjJzuxZy09XuCCbRZRgVsY1VD9V-RSSJ_KldmbBg5nNd2ohNYpjJkLmRg2gaGFrtqeW88HUw-MMTeGNZ9ba9f1Lx3nPLFXquy3DZQZdLkcXPxgO9iGWjhnUtkveyn7XB9MKuVu99F4z9gMygNuKP0MezoD9bRPxEga7rug_dDBstUS1KJ-clwBEJtR98v1431CFfuk6z36y0EUoQJTNkqhOrqRwi9c_9GN-TYD7JHJq72guCwN_NKpFXZErSnEaflLwQlE_LXP_WWaU7B1NwbewFpuyxf9LR_0xzmyk0ZODQmhu61pgMF9g7_nkMq8fTTjflj-HkfmXMA05mNqZUrsjU7lQ_7pVQ-ZboT3qL6IWeIBNQG94m_0u1eP40LPYExCRYdKuZZVNS4EzJxbB1O5nu3SWrnI6POW2Ah8eHA9fvGns63yCDQoPzewn9OOyOzQiiFXrW59R6mdv2sKVxp-dNb_5tjDu3iET454BbmPXZH4-_lBxvN6TsgwPAum8j-4VQxYZu8EpkQdxTCe3nXNYEhq17QNpDFRqf4yYg7gGWO1oelrMg7-ujtXca771m_7nUE0eCWSEpUNvDzBdsqcZAFbshcVOFqlvNVijB-ri3gDjlclFDPvwtvanNhGJz0DVk7Rs4MmAichK_DPyJDqDH-eghGZOXSqcmyva2dRqF8wBrAu32rhkHLHP7ZdzfHfsolkaqPfm1P945eOFL3hc1yn7pGokZmgx9KARLFEJWp8_Q_maGubzDmUl5CLthfiglzuHJxnQ7-aK7xbWdS1isV4fumC8haecFqmIE9hil1nqOdxBMCnMvexx0X6OIPz7AAFSmscS-3DKXqK3NHqZst39sPPWRi5usg53OJsI6Abmgvg-g9nMB0kdAHXIkmiSn4-18C4GGITX5OEroXnJlASSS9olW89cVTX5zbOLHOjgAyn28q9Jb3EXslBEQ9hLFsNL3Pam-i2c4JiQirnXAm4PYgZscdBVNT7h2MgrU9q28Um8aYZjWd32vlDzCvbzSt-FkhOdZqMRTCMh98YgvV6GZHv96bONW5z4OibI9xKn1yHAvwBZb2PF5UZ9M3PWImUx4EgbGsvgSQMKwU0P9GKBRU2bMVyxDSWphs_9CrVxAheOXDTISAB6A2imNgRDO5dddIudTghphl_oDUb6lhSYbMY-Q6sDlw-7LefZTs7KqmKmKrWf6W6rwt20ODJNbbH_ZgSXRklHhpGnm4Yk-_C643cI9i9zlxQWBVlYzTV_C6v18xy9hBw_8VAoMZmDwR2nAg0hGeALUHfX7nnIvz9Q88DjXi7ZzaQ9rDSsiPcBOIYWDqNOLhOUh1ReORyozH_jKZ2Eq9Cc8fnpnX-O7bcf73Aky01Z7HdzAUZv2l3MYA6BFLsiy8BbV9yU05jhPdpM9xqESGwuEkvjAbq56x9alO2Q6xqNjSd47jzpcoThG1YLzu_Yz6RDPGNf4odZCUTdAywvkGnXNTqSvih-oUVF0GPvyuq95gzu-ze0KNWV8Ybrx1yzLXP6CGqXefQHSOk9SSapIgi1miLHl0epRsI8tAy1u2ua-nlb3hcmMh-wSblq4tSi8GQwQH7A2Zvu8HE0_O6mZaGzSDf5pg8_iZ-kIUPbwQ5tTOvVeA0ki13_vHVFZJvb9wjRTPHY49jqA-ahjFzCH9lr7Z131VWkGvlqqgohvjjlJgw0bajX6A0Y_n19uH3n6npfxHhMuE9dQNfHRQzpR-gy8Qmso9zm18b8OxSwrmH5ySILOojFtSxle0AxHvEvRV-kdhf9ujmkeOHOa-YO8LvVkt8XvwJaoIurPqVAJ-zXDt-qQFHRug8p5MqjMI_3KtfYRz6iyw92SZqe2ThTSJBsBS_EyL1ecxHvYKXNXUMwK1HHSCvBsGWQgjZMAHvMSXP0yWi08-CASiyVj9EirmVlZ6M3_PiIS9hOov7b3dOTgRYQY3goala-9Q73CFt5IrdAlgr7vFM0E1DVSoI3QaPtOsbt0a1mMIngLSSmt7M4GZzJT5XADw-WxUwTTWFHquq9P5k9Bj5vzElSt0yR28I3MLImZMF0PHZoly2_HFGRerFbwxYflIZpjP7KHTKAzFB9kwglTsUCzmj88D8a-gzdWAoCMaL5Tdx25aWquSVo-Jjj5lXLYqSBI9cvzFMSOZDFFr-cqZqgfI01csTdEfFPaVMdo3HxKme_vHI5xFMpT4xbjF1VRwYq3wkk1m9iEVqdBPa3mWhHX2q3gbfaN-Y_9oTeCGDZbP8KNoA4DAfINkOelsrCTS7MwkMMgJXzCRR6sV4PFgt4nhjeiRLrO_APWREz8r93yHZ799899RVuWFSfOAhzULQLLsbLdAw3FmzfNhHehGizbNLAemd8ln29Dr_0bsdP-xRsexgP-smYCbCeWqu2Y266uYmVX-9gp2tfagn0765fbl77xlCrIH6O.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_00b78d970684ba10016b135f956e2c87d29e2926c1dd19bccc",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 397,
+          "completion_tokens": 145,
+          "total_tokens": 542,
+          "cost": 0.0001122,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0001122,
+            "upstream_inference_prompt_cost": 0.0000397,
+            "upstream_inference_completions_cost": 0.0000725
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 87,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

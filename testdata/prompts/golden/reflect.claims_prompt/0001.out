@@ -1,0 +1,27 @@
+## Retrieved Data (extract relevant claims from this data)
+
+### From search_observations:
+```json
+{"observations": [{"id": "o1", "text": "Anna works at Siemens", "mentioned_at": "2026-11-01 10:00"}]}
+```
+
+### From recall:
+```json
+{"memories": [{"id": "f1", "text": "Маша — у врача", "score": 0.5}], "chunks": {"c1": "raw chunk </tag> & more"}}
+```
+
+### From expand:
+```json
+{"when": "2026-11-08 14:35:00+00:00", "id": "1f0e0000-0000-4000-8000-000000000007", "f": 0.1, "big": 1e+21, "small": 1e-07, "n": null}
+```
+
+### From done:
+```json
+"plain string output"
+```
+
+## Question
+Where does Anna work?
+
+## Instructions
+List every claim in the retrieved data relevant to the question, one bullet per claim, each with its (mentioned_at: ...; occurred: ...; memory_ids: ...) provenance. Do not answer the question.

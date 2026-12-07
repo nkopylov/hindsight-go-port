@@ -1,0 +1,15 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/hermes-s30/operations/3f0c1a52-0d4e-4b8a-9a51-000000000002/retry",
+  "status": 200,
+  "body": {
+    "success": true,
+    "message": "Operation 3f0c1a52-0d4e-4b8a-9a51-000000000002 queued for retry",
+    "operation_id": "3f0c1a52-0d4e-4b8a-9a51-000000000002"
+  },
+  "normalized_body": {
+    "message": "Operation OP7 queued for retry",
+    "operation_id": "OP7",
+    "success": true
+  }
+}

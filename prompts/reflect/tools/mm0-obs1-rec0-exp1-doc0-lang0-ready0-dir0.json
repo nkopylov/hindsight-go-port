@@ -1,0 +1,111 @@
+[
+ {
+  "type": "function",
+  "function": {
+   "name": "search_observations",
+   "description": "Search consolidated observations (auto-generated knowledge). These are automatically synthesized from memories. Returns observations with freshness info (updated_at, is_stale). If an observation is STALE, you should ALSO use recall() to verify with current facts. IMPORTANT: If search_mental_models is available, you MUST call it FIRST before using this tool.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "reason": {
+      "type": "string",
+      "description": "Brief explanation of why you're making this search (for debugging)"
+     },
+     "query": {
+      "type": "string",
+      "description": "Search query to find relevant observations"
+     },
+     "max_tokens": {
+      "type": "integer",
+      "description": "Maximum tokens for results (default 5000). Use higher values for broader searches."
+     }
+    },
+    "required": [
+     "reason",
+     "query"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "expand",
+   "description": "Get more context for one or more memories. Memory hierarchy: memory -> chunk -> document.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "reason": {
+      "type": "string",
+      "description": "Brief explanation of why you need more context (for debugging)"
+     },
+     "memory_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Array of memory IDs from recall results (batch multiple for efficiency)"
+     },
+     "depth": {
+      "type": "string",
+      "enum": [
+       "chunk",
+       "document"
+      ],
+      "description": "chunk: surrounding text chunk, document: full source document"
+     }
+    },
+    "required": [
+     "reason",
+     "memory_ids",
+     "depth"
+    ]
+   }
+  }
+ },
+ {
+  "type": "function",
+  "function": {
+   "name": "done",
+   "description": "Signal completion with your final answer. Use this when you have gathered enough information to answer the question. You have NOT gathered enough while the levels you searched do not STATE the answer: a result that only shares the question's topic is not an answer, so search the next level (search_observations, then recall) instead of answering around it. Never call done to report that nothing is known unless recall has already run on the question's key terms.",
+   "parameters": {
+    "type": "object",
+    "properties": {
+     "answer": {
+      "type": "string",
+      "description": "Your response as well-formatted markdown. Use headers, lists, bold/italic, and code blocks for clarity. NEVER include memory IDs, UUIDs, or 'Memory references' in this text - put IDs only in memory_ids array. LANGUAGE: By default, write in the SAME language as the user's question. However, if a language directive in the system prompt specifies a different language, follow that directive instead."
+     },
+     "memory_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Array of memory IDs that support your answer (put IDs here, NOT in answer text)"
+     },
+     "mental_model_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Array of mental model IDs that support your answer"
+     },
+     "observation_ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "Array of observation IDs that support your answer"
+     },
+     "answer_found": {
+      "type": "boolean",
+      "description": "true if what you retrieved states the answer to the question. false if you are reporting that nothing (or not enough) is known about it."
+     }
+    },
+    "required": [
+     "answer",
+     "answer_found"
+    ]
+   }
+  }
+ }
+]

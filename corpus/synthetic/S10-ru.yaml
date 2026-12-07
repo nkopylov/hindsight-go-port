@@ -1,0 +1,73 @@
+# Russian: short documents with relative dates in the text, Cyrillic entity names with ё/й (05 §9;
+# system-tests do not cover ru, 13 §1.3). T0 is 2026-03-01 09:00 UTC = 10:00+01:00.
+name: S10-ru
+corpus: synthetic
+steps:
+  - name: retain-skating
+    http:
+      method: POST
+      path: /v1/default/banks/s10-ru/memories
+      body:
+        items:
+          - content: "Позавчера Пётр Ильич Соколов отвёз дочь Ёлку на соревнования по фигурному катанию в Тверь. Ёлка заняла второе место и получила серебряную медаль."
+            timestamp: "2026-03-01T09:30:00+01:00"
+            document_id: ru-skating
+            context: "семейный чат"
+        async: true
+  - name: retain-spanish
+    http:
+      method: POST
+      path: /v1/default/banks/s10-ru/memories
+      body:
+        items:
+          - content: "На прошлой неделе Анастасия Кравчук из Екатеринбурга начала учить испанский язык. Занятия проходят по вторникам и четвергам в библиотеке на улице Малышева."
+            timestamp: "2026-03-01T09:35:00+01:00"
+            document_id: ru-spanish
+        async: true
+  - name: retain-washer
+    http:
+      method: POST
+      path: /v1/default/banks/s10-ru/memories
+      body:
+        items:
+          - content: "Вчера вечером Фёдор Шайхутдинов починил стиральную машину у соседки Людмилы Гариповой и отказался брать деньги, попросил только банку малинового варенья."
+            timestamp: "2026-03-01T09:40:00+01:00"
+            document_id: ru-washer
+        async: true
+  - name: retain-dacha
+    http:
+      method: POST
+      path: /v1/default/banks/s10-ru/memories
+      body:
+        items:
+          - content: "Через две недели семья Соколовых поедет на дачу под Звенигородом сажать картошку; Ёлка обещала взять с собой подругу Василису Огнёву."
+            timestamp: "2026-03-01T09:45:00+01:00"
+            document_id: ru-dacha
+        async: true
+  - name: retain-doctor
+    http:
+      method: POST
+      path: /v1/default/banks/s10-ru/memories
+      body:
+        items:
+          - content: "Три дня назад у Анастасии Кравчук был приём у стоматолога Юрия Михайловича Белоусова; следующий визит назначен на 17 марта в 9:20."
+            timestamp: "2026-03-01T09:50:00+01:00"
+            document_id: ru-doctor
+        async: true
+  - name: recall-medal
+    http:
+      method: POST
+      path: /v1/default/banks/s10-ru/memories/recall
+      body: {query: "Когда Ёлка выступала на соревнованиях и какое место заняла?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - name: recall-washer
+    http:
+      method: POST
+      path: /v1/default/banks/s10-ru/memories/recall
+      body: {query: "Кто починил стиральную машину?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - name: recall-last-week
+    http:
+      method: POST
+      path: /v1/default/banks/s10-ru/memories/recall
+      body: {query: "Что произошло на прошлой неделе?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - dump:
+  - invariants:

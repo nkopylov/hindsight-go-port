@@ -1,0 +1,195 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s17-tags/memories/recall",
+  "request": {
+    "query": "When is the budget review?",
+    "types": [
+      "observation",
+      "world"
+    ],
+    "tags": [
+      "work"
+    ],
+    "tags_match": "all",
+    "query_timestamp": "2026-03-01T10:00:00+01:00"
+  },
+  "status": 200,
+  "body": {
+    "results": [
+      {
+        "id": "d5568859-dbfd-414d-bea3-9b6ea77e437a",
+        "text": "Leopold Ambry moved the quarterly budget review with the harbour office to March 12, 2026.",
+        "type": "observation",
+        "entities": [
+          "Leopold Ambry",
+          "harbour office",
+          "quarterly budget review"
+        ],
+        "context": null,
+        "occurred_start": "2026-03-11T23:00:00+00:00",
+        "occurred_end": "2026-03-11T23:00:00+00:00",
+        "mentioned_at": "2026-02-27T08:00:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [
+          "harbour",
+          "work"
+        ],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.1,
+          "reranker": null,
+          "semantic": 0.5996792503253062,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "52883c99-10eb-4b85-a3c7-a98643ebf4f5",
+        "text": "Leopold Ambry moved the quarterly budget review with the harbour office to March 12, 2026. | When: March 12, 2026 | Involving: Leopold Ambry; harbour office",
+        "type": "world",
+        "entities": [
+          "Leopold Ambry",
+          "harbour office",
+          "quarterly budget review"
+        ],
+        "context": "",
+        "occurred_start": "2026-03-11T23:00:00+00:00",
+        "occurred_end": "2026-03-11T23:00:00+00:00",
+        "mentioned_at": "2026-02-27T08:00:00+00:00",
+        "document_id": "tags-2",
+        "metadata": {},
+        "chunk_id": "s17-tags_tags-2_0",
+        "tags": [
+          "harbour",
+          "work"
+        ],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.10999999999999999,
+          "reranker": null,
+          "semantic": 0.5839053611931657,
+          "keyword": null
+        },
+        "attachments": null
+      }
+    ],
+    "trace": null,
+    "entities": {
+      "Leopold Ambry": {
+        "entity_id": "1532ae3e-a188-4070-940d-50656e3853af",
+        "canonical_name": "Leopold Ambry",
+        "observations": []
+      },
+      "harbour office": {
+        "entity_id": "20274e3f-8080-4f7b-aca7-bfbda25c88ea",
+        "canonical_name": "harbour office",
+        "observations": []
+      },
+      "quarterly budget review": {
+        "entity_id": "c37c96f9-3488-4fe7-9870-c5aa38b07d00",
+        "canonical_name": "quarterly budget review",
+        "observations": []
+      }
+    },
+    "chunks": null,
+    "source_facts": null,
+    "source_facts_truncated": null
+  },
+  "normalized_request": {
+    "query": "When is the budget review?",
+    "query_timestamp": "T0+0.000000",
+    "tags": [
+      "work"
+    ],
+    "tags_match": "all",
+    "types": [
+      "observation",
+      "world"
+    ]
+  },
+  "normalized_body": {
+    "chunks": null,
+    "entities": {
+      "Leopold Ambry": {
+        "canonical_name": "Leopold Ambry",
+        "entity_id": "E4",
+        "observations": []
+      },
+      "harbour office": {
+        "canonical_name": "harbour office",
+        "entity_id": "E10",
+        "observations": []
+      },
+      "quarterly budget review": {
+        "canonical_name": "quarterly budget review",
+        "entity_id": "E11",
+        "observations": []
+      }
+    },
+    "results": [
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Leopold Ambry",
+          "harbour office",
+          "quarterly budget review"
+        ],
+        "id": "OBS1",
+        "mentioned_at": "T0-176400.000000",
+        "metadata": {},
+        "occurred_end": "T0+914400.000000",
+        "occurred_start": "T0+914400.000000",
+        "scores": {
+          "final": 1.1,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.5996792503253062
+        },
+        "source_fact_ids": null,
+        "tags": [
+          "harbour",
+          "work"
+        ],
+        "text": "Leopold Ambry moved the quarterly budget review with the harbour office to March 12, 2026.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s17-tags_tags-2_0",
+        "context": "",
+        "document_id": "tags-2",
+        "entities": [
+          "Leopold Ambry",
+          "harbour office",
+          "quarterly budget review"
+        ],
+        "id": "MU2",
+        "mentioned_at": "T0-176400.000000",
+        "metadata": {},
+        "occurred_end": "T0+914400.000000",
+        "occurred_start": "T0+914400.000000",
+        "scores": {
+          "final": 0.10999999999999999,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.5839053611931657
+        },
+        "source_fact_ids": null,
+        "tags": [
+          "harbour",
+          "work"
+        ],
+        "text": "Leopold Ambry moved the quarterly budget review with the harbour office to March 12, 2026. | When: March 12, 2026 | Involving: Leopold Ambry; harbour office",
+        "type": "world"
+      }
+    ],
+    "source_facts": null,
+    "source_facts_truncated": null,
+    "trace": null
+  }
+}

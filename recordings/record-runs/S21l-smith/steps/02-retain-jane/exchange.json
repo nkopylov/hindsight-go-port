@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21l-smith/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Jane Smith, no relation to John, is the new treasurer of the rowing club.",
+        "timestamp": "2026-02-27T10:00:00+01:00",
+        "document_id": "smith-2"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s21l-smith",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "0f0f04b9-877d-4710-83a3-f22cad86d008",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Jane Smith, no relation to John, is the new treasurer of the rowing club.",
+        "document_id": "smith-2",
+        "timestamp": "T0-172800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s21l-smith",
+    "items_count": 1,
+    "operation_id": "OP6",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

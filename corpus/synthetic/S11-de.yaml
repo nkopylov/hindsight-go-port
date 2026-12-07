@@ -1,0 +1,73 @@
+# German: short documents with relative dates ("letzten Dienstag", "vorgestern"), umlauts and ß in
+# entity names (05 §9; system-tests do not cover de, 13 §1.3). T0 = 2026-03-01 10:00+01:00 (a Sunday).
+name: S11-de
+corpus: synthetic
+steps:
+  - name: retain-garden
+    http:
+      method: POST
+      path: /v1/default/banks/s11-de/memories
+      body:
+        items:
+          - content: "Letzten Dienstag hat Jürgen Weißgerber im Gemüsegarten hinter der Mühle drei Reihen Möhren gesät. Seine Nachbarin Hildegard Größl half ihm beim Gießen."
+            timestamp: "2026-03-01T09:30:00+01:00"
+            document_id: de-garten
+            context: "Familienchat"
+        async: true
+  - name: retain-birthday
+    http:
+      method: POST
+      path: /v1/default/banks/s11-de/memories
+      body:
+        items:
+          - content: "Vorgestern feierte Bärbel Kühnapfel ihren 60. Geburtstag im Gasthaus „Zur Grünen Aue“ in Überlingen; es gab Käsespätzle und Apfelstrudel."
+            timestamp: "2026-03-01T09:35:00+01:00"
+            document_id: de-geburtstag
+        async: true
+  - name: retain-train
+    http:
+      method: POST
+      path: /v1/default/banks/s11-de/memories
+      body:
+        items:
+          - content: "Übermorgen fährt Ömer Schätzle mit dem Zug nach Lörrach, um seinen Bruder Günther vom Flughafen Basel abzuholen."
+            timestamp: "2026-03-01T09:40:00+01:00"
+            document_id: de-zug
+        async: true
+  - name: retain-choir
+    http:
+      method: POST
+      path: /v1/default/banks/s11-de/memories
+      body:
+        items:
+          - content: "Seit Anfang Februar singt Hildegard Größl im Kirchenchor von St. Märgen; die Proben sind jeden Donnerstag um halb acht."
+            timestamp: "2026-03-01T09:45:00+01:00"
+            document_id: de-chor
+        async: true
+  - name: retain-car
+    http:
+      method: POST
+      path: /v1/default/banks/s11-de/memories
+      body:
+        items:
+          - content: "Gestern Nachmittag ist bei Jürgen Weißgerbers Transporter auf der B31 bei Friedrichshafen der Keilriemen gerissen; die Werkstatt Häußler repariert ihn bis Mittwoch."
+            timestamp: "2026-03-01T09:50:00+01:00"
+            document_id: de-auto
+        async: true
+  - name: recall-birthday
+    http:
+      method: POST
+      path: /v1/default/banks/s11-de/memories/recall
+      body: {query: "Wo hat Bärbel Kühnapfel Geburtstag gefeiert?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - name: recall-tuesday
+    http:
+      method: POST
+      path: /v1/default/banks/s11-de/memories/recall
+      body: {query: "Was ist letzten Dienstag passiert?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - name: recall-garage
+    http:
+      method: POST
+      path: /v1/default/banks/s11-de/memories/recall
+      body: {query: "Welche Werkstatt repariert den Transporter?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - dump:
+  - invariants:

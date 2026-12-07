@@ -1,0 +1,361 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s16-alias/memories/recall",
+  "request": {
+    "query": "Who runs the pharmacy and what did she order?",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ],
+    "query_timestamp": "2026-03-01T10:00:00+01:00"
+  },
+  "status": 200,
+  "body": {
+    "results": [
+      {
+        "id": "0515c871-922f-4f9d-919d-01ea27be063b",
+        "text": "Grete Albers bestellte am Samstag, 28. Februar 2026, beim Tischler Lorcan Pellingham neue Regale aus Eichenholz für die Apotheke.",
+        "type": "observation",
+        "entities": [
+          "Apotheke",
+          "Lorcan Pellingham",
+          "Margarete Albers",
+          "Regale aus Eichenholz"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-27T23:00:00+00:00",
+        "occurred_end": "2026-02-27T23:00:00+00:00",
+        "mentioned_at": "2026-02-28T10:00:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.0992237442922375,
+          "reranker": null,
+          "semantic": 0.4259873272246463,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "62e333e5-b912-443d-8874-0fb143de3022",
+        "text": "Grete Albers bestellte beim Tischler Lorcan Pellingham neue Regale aus Eichenholz für die Apotheke. | When: Samstag, 28. Februar 2026 | Where: Apotheke | Involving: Grete Albers; Lorcan Pellingham (Tischler)",
+        "type": "world",
+        "entities": [
+          "Apotheke",
+          "Lorcan Pellingham",
+          "Margarete Albers",
+          "Regale aus Eichenholz"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-27T23:00:00+00:00",
+        "occurred_end": "2026-02-27T23:00:00+00:00",
+        "mentioned_at": "2026-02-28T10:00:00+00:00",
+        "document_id": "albers-2",
+        "metadata": {},
+        "chunk_id": "s16-alias_albers-2_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7694566210045661,
+          "reranker": null,
+          "semantic": 0.41834614991583463,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "72be4bf8-353e-4049-8287-636166bf1c6c",
+        "text": "Margarete Albers führt die Apotheke am Marktplatz.",
+        "type": "observation",
+        "entities": [
+          "Apotheke",
+          "Dorf",
+          "Enkelkinder",
+          "Grete",
+          "Kunden",
+          "Margarete Albers",
+          "Marktplatz"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-02-27T10:00:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4395707762557078,
+          "reranker": null,
+          "semantic": 0.3689894257998605,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "4b118656-6487-4d00-aa99-ca32433bce24",
+        "text": "Margarete Albers, im Dorf als Grete bekannt, führt die Apotheke am Marktplatz. Kunden nennen sie am Verkaufstresen Frau Albers, ihre Enkelkinder Oma Grete. | Where: Dorf; Marktplatz | Involving: Margarete Albers",
+        "type": "world",
+        "entities": [
+          "Apotheke",
+          "Dorf",
+          "Enkelkinder",
+          "Grete",
+          "Kunden",
+          "Margarete Albers",
+          "Marktplatz"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-02-27T10:00:00+00:00",
+        "document_id": "albers-1",
+        "metadata": {},
+        "chunk_id": "s16-alias_albers-1_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.10989269406392692,
+          "reranker": null,
+          "semantic": 0.3403861771218961,
+          "keyword": null
+        },
+        "attachments": null
+      }
+    ],
+    "trace": null,
+    "entities": {
+      "Apotheke": {
+        "entity_id": "489ba38b-be6b-4e4a-99b3-b6935ff69a17",
+        "canonical_name": "Apotheke",
+        "observations": []
+      },
+      "Lorcan Pellingham": {
+        "entity_id": "b02f8929-e685-49ac-be21-fe45d8ce9629",
+        "canonical_name": "Lorcan Pellingham",
+        "observations": []
+      },
+      "Margarete Albers": {
+        "entity_id": "c5e5ba41-5b3b-4e3b-8e6a-20802b404b74",
+        "canonical_name": "Margarete Albers",
+        "observations": []
+      },
+      "Regale aus Eichenholz": {
+        "entity_id": "2f2af4c3-84ed-471d-a7b3-7973c916d0a0",
+        "canonical_name": "Regale aus Eichenholz",
+        "observations": []
+      },
+      "Dorf": {
+        "entity_id": "099bfb69-7ceb-4ab2-8300-0b182b0034cf",
+        "canonical_name": "Dorf",
+        "observations": []
+      },
+      "Enkelkinder": {
+        "entity_id": "599056fd-6fc4-428e-bf38-c45cdd86126a",
+        "canonical_name": "Enkelkinder",
+        "observations": []
+      },
+      "Grete": {
+        "entity_id": "62cf68e4-38a3-4f62-b3d5-a8f58675a90f",
+        "canonical_name": "Grete",
+        "observations": []
+      },
+      "Kunden": {
+        "entity_id": "239ef955-2a4e-49e2-998f-8dafc332eacb",
+        "canonical_name": "Kunden",
+        "observations": []
+      },
+      "Marktplatz": {
+        "entity_id": "ba4732e9-5d05-4c72-bef0-6e8092b42ede",
+        "canonical_name": "Marktplatz",
+        "observations": []
+      }
+    },
+    "chunks": null,
+    "source_facts": null,
+    "source_facts_truncated": null
+  },
+  "normalized_request": {
+    "query": "Who runs the pharmacy and what did she order?",
+    "query_timestamp": "T0+0.000000",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ]
+  },
+  "normalized_body": {
+    "chunks": null,
+    "entities": {
+      "Apotheke": {
+        "canonical_name": "Apotheke",
+        "entity_id": "E1",
+        "observations": []
+      },
+      "Dorf": {
+        "canonical_name": "Dorf",
+        "entity_id": "E2",
+        "observations": []
+      },
+      "Enkelkinder": {
+        "canonical_name": "Enkelkinder",
+        "entity_id": "E3",
+        "observations": []
+      },
+      "Grete": {
+        "canonical_name": "Grete",
+        "entity_id": "E4",
+        "observations": []
+      },
+      "Kunden": {
+        "canonical_name": "Kunden",
+        "entity_id": "E5",
+        "observations": []
+      },
+      "Lorcan Pellingham": {
+        "canonical_name": "Lorcan Pellingham",
+        "entity_id": "E6",
+        "observations": []
+      },
+      "Margarete Albers": {
+        "canonical_name": "Margarete Albers",
+        "entity_id": "E8",
+        "observations": []
+      },
+      "Marktplatz": {
+        "canonical_name": "Marktplatz",
+        "entity_id": "E9",
+        "observations": []
+      },
+      "Regale aus Eichenholz": {
+        "canonical_name": "Regale aus Eichenholz",
+        "entity_id": "E11",
+        "observations": []
+      }
+    },
+    "results": [
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Apotheke",
+          "Lorcan Pellingham",
+          "Margarete Albers",
+          "Regale aus Eichenholz"
+        ],
+        "id": "OBS7",
+        "mentioned_at": "T0-82800.000000",
+        "metadata": {},
+        "occurred_end": "T0-122400.000000",
+        "occurred_start": "T0-122400.000000",
+        "scores": {
+          "final": 1.0992237442922375,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4259873272246463
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Grete Albers bestellte am Samstag, 28. Februar 2026, beim Tischler Lorcan Pellingham neue Regale aus Eichenholz für die Apotheke.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s16-alias_albers-2_0",
+        "context": "",
+        "document_id": "albers-2",
+        "entities": [
+          "Apotheke",
+          "Lorcan Pellingham",
+          "Margarete Albers",
+          "Regale aus Eichenholz"
+        ],
+        "id": "MU2",
+        "mentioned_at": "T0-82800.000000",
+        "metadata": {},
+        "occurred_end": "T0-122400.000000",
+        "occurred_start": "T0-122400.000000",
+        "scores": {
+          "final": 0.7694566210045661,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.41834614991583463
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Grete Albers bestellte beim Tischler Lorcan Pellingham neue Regale aus Eichenholz für die Apotheke. | When: Samstag, 28. Februar 2026 | Where: Apotheke | Involving: Grete Albers; Lorcan Pellingham (Tischler)",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Apotheke",
+          "Dorf",
+          "Enkelkinder",
+          "Grete",
+          "Kunden",
+          "Margarete Albers",
+          "Marktplatz"
+        ],
+        "id": "OBS5",
+        "mentioned_at": "T0-169200.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.4395707762557078,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3689894257998605
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Margarete Albers führt die Apotheke am Marktplatz.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s16-alias_albers-1_0",
+        "context": "",
+        "document_id": "albers-1",
+        "entities": [
+          "Apotheke",
+          "Dorf",
+          "Enkelkinder",
+          "Grete",
+          "Kunden",
+          "Margarete Albers",
+          "Marktplatz"
+        ],
+        "id": "MU1",
+        "mentioned_at": "T0-169200.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.10989269406392692,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3403861771218961
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Margarete Albers, im Dorf als Grete bekannt, führt die Apotheke am Marktplatz. Kunden nennen sie am Verkaufstresen Frau Albers, ihre Enkelkinder Oma Grete. | Where: Dorf; Marktplatz | Involving: Margarete Albers",
+        "type": "world"
+      }
+    ],
+    "source_facts": null,
+    "source_facts_truncated": null,
+    "trace": null
+  }
+}

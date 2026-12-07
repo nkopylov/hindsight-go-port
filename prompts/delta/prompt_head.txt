@@ -1,0 +1,12 @@
+## Topic
+{source_query}
+
+## CURRENT DOCUMENT (apply ops to this; copy section and block ids from it verbatim)
+```json
+{fitted.document_json}
+```
+
+## SUPPORTING FACTS (recorded since last refresh — integrate what the document does not already say)
+{fitted.facts}{document_hint}{budget_hint}{truncation_note}
+
+{task_footer}

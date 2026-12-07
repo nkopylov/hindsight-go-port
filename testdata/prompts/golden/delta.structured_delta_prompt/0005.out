@@ -1,0 +1,18 @@
+## Topic
+Where does Anna work?
+
+## CURRENT DOCUMENT (apply ops to this; copy section and block ids from it verbatim)
+```json
+{"version":2,"sections":[{"id":"work","heading":"Work","level":2,"blocks":[{"id":"b1","text":"Anna works at Siemens."},{"id":"b2","text":"It's \"Maša's\" — a 'quoted'\nline\twith\u0001ctl and ünïcödé and a long tail zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"}]},{"id":"home","heading":"Дом","level":3,"blocks":[{"id":"b3","text":"Она живёт в Мюнхене."},{"id":"b4","text":"only 'single'"},{"id":"b5","text":"only \"double\""}]}]}
+```
+
+## SUPPORTING FACTS (recorded since last refresh — integrate what the document does not already say)
+(no supporting facts retrieved)
+
+## Document budget
+The document is ~800 tokens against a budget of 1000. It is close to the limit, so prefer replacing stale blocks over appending new ones where the new facts update something the document already covers.
+
+## Task
+Output a JSON object matching the operations schema. Integrate the new supporting facts into CURRENT DOCUMENT. Add, update, or remove content as needed. Preserve unchanged sections and blocks by not mentioning them.
+Then re-read CURRENT DOCUMENT from its FIRST block to its last — the untitled opening summary (section id 'preamble'), every 'Sources' / 'Dated changes' / 'Information gaps' block, and every table. The opening summary restates the page's key values, so it is almost always affected when a value changes. For each block that still presents an old value as current (or as the only value), or says a change has not happened / no change was recorded / an old source is the only one, emit a replace_block that corrects just that part and keeps the rest. Dated history stays.
+Facts arrive out of date order. Before changing what the document says is current (an owner, version, status or count), put the dated events from the document and the new facts on one timeline: the latest-dated event is the current state, wherever it came from. A new fact dated earlier than the document's current state only adds history.

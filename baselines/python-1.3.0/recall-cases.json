@@ -1,0 +1,2024 @@
+{
+ "fixtures": "recordings/evals/{_startup,recall-cases}/emb (replay, chat denied); valid in December 2026 UTC only (undated decoys embed the current month, P0.25a)",
+ "plan": "P0.25b",
+ "runs": [
+  {
+   "by_category": {
+    "currency": {
+     "correct": 1,
+     "total": 2
+    },
+    "keyword": {
+     "correct": 1,
+     "total": 3
+    },
+    "language": {
+     "correct": 1,
+     "total": 2
+    },
+    "multi_hop": {
+     "correct": 1,
+     "total": 3
+    },
+    "precision": {
+     "correct": 1,
+     "total": 2
+    },
+    "semantic": {
+     "correct": 1,
+     "total": 3
+    },
+    "temporal": {
+     "correct": 1,
+     "total": 4
+    }
+   },
+   "cases": {
+    "cause-chain": {
+     "category": "multi_hop",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "chinese-last-week": {
+     "category": "language",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'\u738b|Wang' not in the top 2"
+    },
+    "current-job": {
+     "category": "currency",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "employer-headquarters": {
+     "category": "multi_hop",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Oslo' not in the top 4"
+    },
+    "error-code": {
+     "category": "keyword",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'7731' not in the top 1"
+    },
+    "intent-over-keywords": {
+     "category": "semantic",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'30 days|30-day|thirty' not in the top 3"
+    },
+    "italian": {
+     "category": "language",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "last-month": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Lisbon' not in the top 1"
+    },
+    "latest-decision": {
+     "category": "currency",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'MySQL' (#2) ranked above 'Postgres' (#3)"
+    },
+    "named-week": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'billing' not in the top 1"
+    },
+    "negation-kept": {
+     "category": "precision",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "no-shared-words": {
+     "category": "semantic",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Denver' not in the top 3"
+    },
+    "number-among-numbers": {
+     "category": "precision",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'12,500|12500|12.5' not in the top 1"
+    },
+    "order-id": {
+     "category": "keyword",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'damaged' (#4) ranked above 'Rotterdam' (#14)"
+    },
+    "paraphrase-dislike": {
+     "category": "semantic",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "rare-surname": {
+     "category": "keyword",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "relative-and-pet": {
+     "category": "multi_hop",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Mochi' not in the top 4"
+    },
+    "year-only-event": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Nairobi' not in the top 1"
+    },
+    "yesterday": {
+     "category": "temporal",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    }
+   },
+   "chat_requests_after_startup": 0,
+   "correct": 7,
+   "correct_rate": 0.3684210526315789,
+   "misses_in_session": 0,
+   "pytest_exit_code": 1,
+   "run": "prod-1",
+   "seconds": 96,
+   "startup_chat_misses": 1,
+   "total": 19,
+   "upstream_embeddings": false,
+   "variant": "prod"
+  },
+  {
+   "by_category": {
+    "currency": {
+     "correct": 1,
+     "total": 2
+    },
+    "keyword": {
+     "correct": 1,
+     "total": 3
+    },
+    "language": {
+     "correct": 1,
+     "total": 2
+    },
+    "multi_hop": {
+     "correct": 1,
+     "total": 3
+    },
+    "precision": {
+     "correct": 1,
+     "total": 2
+    },
+    "semantic": {
+     "correct": 1,
+     "total": 3
+    },
+    "temporal": {
+     "correct": 2,
+     "total": 4
+    }
+   },
+   "cases": {
+    "cause-chain": {
+     "category": "multi_hop",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "chinese-last-week": {
+     "category": "language",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'\u738b|Wang' not in the top 2"
+    },
+    "current-job": {
+     "category": "currency",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "employer-headquarters": {
+     "category": "multi_hop",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Oslo' not in the top 4"
+    },
+    "error-code": {
+     "category": "keyword",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'7731' not in the top 1"
+    },
+    "intent-over-keywords": {
+     "category": "semantic",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'30 days|30-day|thirty' not in the top 3"
+    },
+    "italian": {
+     "category": "language",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "last-month": {
+     "category": "temporal",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "latest-decision": {
+     "category": "currency",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'MySQL' (#2) ranked above 'Postgres' (#3)"
+    },
+    "named-week": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'billing' not in the top 1"
+    },
+    "negation-kept": {
+     "category": "precision",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "no-shared-words": {
+     "category": "semantic",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Denver' not in the top 3"
+    },
+    "number-among-numbers": {
+     "category": "precision",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'12,500|12500|12.5' not in the top 1"
+    },
+    "order-id": {
+     "category": "keyword",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'damaged' (#4) ranked above 'Rotterdam' (#14)"
+    },
+    "paraphrase-dislike": {
+     "category": "semantic",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "rare-surname": {
+     "category": "keyword",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "relative-and-pet": {
+     "category": "multi_hop",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Mochi' not in the top 4"
+    },
+    "year-only-event": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Nairobi' not in the top 1"
+    },
+    "yesterday": {
+     "category": "temporal",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    }
+   },
+   "chat_requests_after_startup": 0,
+   "correct": 8,
+   "correct_rate": 0.42105263157894735,
+   "misses_in_session": 0,
+   "pytest_exit_code": 1,
+   "run": "prod-2",
+   "seconds": 96,
+   "startup_chat_misses": 1,
+   "total": 19,
+   "upstream_embeddings": false,
+   "variant": "prod"
+  },
+  {
+   "by_category": {
+    "currency": {
+     "correct": 1,
+     "total": 2
+    },
+    "keyword": {
+     "correct": 1,
+     "total": 3
+    },
+    "language": {
+     "correct": 1,
+     "total": 2
+    },
+    "multi_hop": {
+     "correct": 1,
+     "total": 3
+    },
+    "precision": {
+     "correct": 1,
+     "total": 2
+    },
+    "semantic": {
+     "correct": 1,
+     "total": 3
+    },
+    "temporal": {
+     "correct": 1,
+     "total": 4
+    }
+   },
+   "cases": {
+    "cause-chain": {
+     "category": "multi_hop",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "chinese-last-week": {
+     "category": "language",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'\u738b|Wang' not in the top 2"
+    },
+    "current-job": {
+     "category": "currency",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "employer-headquarters": {
+     "category": "multi_hop",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Oslo' not in the top 4"
+    },
+    "error-code": {
+     "category": "keyword",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'7731' not in the top 1"
+    },
+    "intent-over-keywords": {
+     "category": "semantic",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'30 days|30-day|thirty' not in the top 3"
+    },
+    "italian": {
+     "category": "language",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "last-month": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Lisbon' not in the top 1"
+    },
+    "latest-decision": {
+     "category": "currency",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'MySQL' (#2) ranked above 'Postgres' (#3)"
+    },
+    "named-week": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'billing' not in the top 1"
+    },
+    "negation-kept": {
+     "category": "precision",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "no-shared-words": {
+     "category": "semantic",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Denver' not in the top 3"
+    },
+    "number-among-numbers": {
+     "category": "precision",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'12,500|12500|12.5' not in the top 1"
+    },
+    "order-id": {
+     "category": "keyword",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'damaged' (#4) ranked above 'Rotterdam' (#14)"
+    },
+    "paraphrase-dislike": {
+     "category": "semantic",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "rare-surname": {
+     "category": "keyword",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "relative-and-pet": {
+     "category": "multi_hop",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Mochi' not in the top 4"
+    },
+    "year-only-event": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Nairobi' not in the top 1"
+    },
+    "yesterday": {
+     "category": "temporal",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    }
+   },
+   "chat_requests_after_startup": 0,
+   "correct": 7,
+   "correct_rate": 0.3684210526315789,
+   "misses_in_session": 0,
+   "pytest_exit_code": 1,
+   "run": "prod-3",
+   "seconds": 95,
+   "startup_chat_misses": 1,
+   "total": 19,
+   "upstream_embeddings": false,
+   "variant": "prod"
+  },
+  {
+   "by_category": {
+    "currency": {
+     "correct": 1,
+     "total": 2
+    },
+    "keyword": {
+     "correct": 1,
+     "total": 3
+    },
+    "language": {
+     "correct": 1,
+     "total": 2
+    },
+    "multi_hop": {
+     "correct": 1,
+     "total": 3
+    },
+    "precision": {
+     "correct": 1,
+     "total": 2
+    },
+    "semantic": {
+     "correct": 2,
+     "total": 3
+    },
+    "temporal": {
+     "correct": 1,
+     "total": 4
+    }
+   },
+   "cases": {
+    "cause-chain": {
+     "category": "multi_hop",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "chinese-last-week": {
+     "category": "language",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'\u738b|Wang' not in the top 2"
+    },
+    "current-job": {
+     "category": "currency",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "employer-headquarters": {
+     "category": "multi_hop",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Oslo' not in the top 4"
+    },
+    "error-code": {
+     "category": "keyword",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'7731' not in the top 1"
+    },
+    "intent-over-keywords": {
+     "category": "semantic",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'30 days|30-day|thirty' not in the top 3"
+    },
+    "italian": {
+     "category": "language",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "last-month": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Lisbon' not in the top 1"
+    },
+    "latest-decision": {
+     "category": "currency",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'MySQL' (#2) ranked above 'Postgres' (#3)"
+    },
+    "named-week": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'billing' not in the top 1"
+    },
+    "negation-kept": {
+     "category": "precision",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "no-shared-words": {
+     "category": "semantic",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "number-among-numbers": {
+     "category": "precision",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'12,500|12500|12.5' not in the top 1"
+    },
+    "order-id": {
+     "category": "keyword",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'damaged' (#4) ranked above 'Rotterdam' (#14)"
+    },
+    "paraphrase-dislike": {
+     "category": "semantic",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "rare-surname": {
+     "category": "keyword",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "relative-and-pet": {
+     "category": "multi_hop",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Mochi' not in the top 4"
+    },
+    "year-only-event": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Nairobi' not in the top 1"
+    },
+    "yesterday": {
+     "category": "temporal",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    }
+   },
+   "chat_requests_after_startup": 0,
+   "correct": 8,
+   "correct_rate": 0.42105263157894735,
+   "misses_in_session": 0,
+   "pytest_exit_code": 1,
+   "run": "prod-4",
+   "seconds": 94,
+   "startup_chat_misses": 1,
+   "total": 19,
+   "upstream_embeddings": false,
+   "variant": "prod"
+  },
+  {
+   "by_category": {
+    "currency": {
+     "correct": 1,
+     "total": 2
+    },
+    "keyword": {
+     "correct": 1,
+     "total": 3
+    },
+    "language": {
+     "correct": 1,
+     "total": 2
+    },
+    "multi_hop": {
+     "correct": 1,
+     "total": 3
+    },
+    "precision": {
+     "correct": 1,
+     "total": 2
+    },
+    "semantic": {
+     "correct": 1,
+     "total": 3
+    },
+    "temporal": {
+     "correct": 2,
+     "total": 4
+    }
+   },
+   "cases": {
+    "cause-chain": {
+     "category": "multi_hop",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "chinese-last-week": {
+     "category": "language",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'\u738b|Wang' not in the top 2"
+    },
+    "current-job": {
+     "category": "currency",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "employer-headquarters": {
+     "category": "multi_hop",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Oslo' not in the top 4"
+    },
+    "error-code": {
+     "category": "keyword",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'7731' not in the top 1"
+    },
+    "intent-over-keywords": {
+     "category": "semantic",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'30 days|30-day|thirty' not in the top 3"
+    },
+    "italian": {
+     "category": "language",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "last-month": {
+     "category": "temporal",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "latest-decision": {
+     "category": "currency",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'MySQL' (#2) ranked above 'Postgres' (#3)"
+    },
+    "named-week": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'billing' not in the top 1"
+    },
+    "negation-kept": {
+     "category": "precision",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "no-shared-words": {
+     "category": "semantic",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Denver' not in the top 3"
+    },
+    "number-among-numbers": {
+     "category": "precision",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'12,500|12500|12.5' not in the top 1"
+    },
+    "order-id": {
+     "category": "keyword",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'damaged' (#4) ranked above 'Rotterdam' (#14)"
+    },
+    "paraphrase-dislike": {
+     "category": "semantic",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "rare-surname": {
+     "category": "keyword",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "relative-and-pet": {
+     "category": "multi_hop",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Mochi' not in the top 4"
+    },
+    "year-only-event": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Nairobi' not in the top 1"
+    },
+    "yesterday": {
+     "category": "temporal",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    }
+   },
+   "chat_requests_after_startup": 0,
+   "correct": 8,
+   "correct_rate": 0.42105263157894735,
+   "misses_in_session": 0,
+   "pytest_exit_code": 1,
+   "run": "prod-5",
+   "seconds": 94,
+   "startup_chat_misses": 1,
+   "total": 19,
+   "upstream_embeddings": false,
+   "variant": "prod"
+  },
+  {
+   "by_category": {
+    "currency": {
+     "correct": 1,
+     "total": 2
+    },
+    "keyword": {
+     "correct": 1,
+     "total": 3
+    },
+    "language": {
+     "correct": 1,
+     "total": 2
+    },
+    "multi_hop": {
+     "correct": 1,
+     "total": 3
+    },
+    "precision": {
+     "correct": 1,
+     "total": 2
+    },
+    "semantic": {
+     "correct": 2,
+     "total": 3
+    },
+    "temporal": {
+     "correct": 1,
+     "total": 4
+    }
+   },
+   "cases": {
+    "cause-chain": {
+     "category": "multi_hop",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "chinese-last-week": {
+     "category": "language",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'\u738b|Wang' not in the top 2"
+    },
+    "current-job": {
+     "category": "currency",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "employer-headquarters": {
+     "category": "multi_hop",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Oslo' not in the top 4"
+    },
+    "error-code": {
+     "category": "keyword",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'7731' not in the top 1"
+    },
+    "intent-over-keywords": {
+     "category": "semantic",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'30 days|30-day|thirty' not in the top 3"
+    },
+    "italian": {
+     "category": "language",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "last-month": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Lisbon' not in the top 1"
+    },
+    "latest-decision": {
+     "category": "currency",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'MySQL' (#2) ranked above 'Postgres' (#3)"
+    },
+    "named-week": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'billing' not in the top 1"
+    },
+    "negation-kept": {
+     "category": "precision",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "no-shared-words": {
+     "category": "semantic",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "number-among-numbers": {
+     "category": "precision",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'12,500|12500|12.5' not in the top 1"
+    },
+    "order-id": {
+     "category": "keyword",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'damaged' (#4) ranked above 'Rotterdam' (#14)"
+    },
+    "paraphrase-dislike": {
+     "category": "semantic",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "rare-surname": {
+     "category": "keyword",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "relative-and-pet": {
+     "category": "multi_hop",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Mochi' not in the top 4"
+    },
+    "year-only-event": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Nairobi' not in the top 1"
+    },
+    "yesterday": {
+     "category": "temporal",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    }
+   },
+   "chat_requests_after_startup": 0,
+   "correct": 8,
+   "correct_rate": 0.42105263157894735,
+   "misses_in_session": 0,
+   "pytest_exit_code": 1,
+   "run": "prod-exact-1",
+   "seconds": 98,
+   "startup_chat_misses": 1,
+   "total": 19,
+   "upstream_embeddings": false,
+   "variant": "prod-exact"
+  },
+  {
+   "by_category": {
+    "currency": {
+     "correct": 1,
+     "total": 2
+    },
+    "keyword": {
+     "correct": 1,
+     "total": 3
+    },
+    "language": {
+     "correct": 1,
+     "total": 2
+    },
+    "multi_hop": {
+     "correct": 1,
+     "total": 3
+    },
+    "precision": {
+     "correct": 1,
+     "total": 2
+    },
+    "semantic": {
+     "correct": 2,
+     "total": 3
+    },
+    "temporal": {
+     "correct": 2,
+     "total": 4
+    }
+   },
+   "cases": {
+    "cause-chain": {
+     "category": "multi_hop",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "chinese-last-week": {
+     "category": "language",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'\u738b|Wang' not in the top 2"
+    },
+    "current-job": {
+     "category": "currency",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "employer-headquarters": {
+     "category": "multi_hop",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Oslo' not in the top 4"
+    },
+    "error-code": {
+     "category": "keyword",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'7731' not in the top 1"
+    },
+    "intent-over-keywords": {
+     "category": "semantic",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'30 days|30-day|thirty' not in the top 3"
+    },
+    "italian": {
+     "category": "language",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "last-month": {
+     "category": "temporal",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "latest-decision": {
+     "category": "currency",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'MySQL' (#2) ranked above 'Postgres' (#3)"
+    },
+    "named-week": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'billing' not in the top 1"
+    },
+    "negation-kept": {
+     "category": "precision",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "no-shared-words": {
+     "category": "semantic",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "number-among-numbers": {
+     "category": "precision",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'12,500|12500|12.5' not in the top 1"
+    },
+    "order-id": {
+     "category": "keyword",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'damaged' (#4) ranked above 'Rotterdam' (#14)"
+    },
+    "paraphrase-dislike": {
+     "category": "semantic",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "rare-surname": {
+     "category": "keyword",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "relative-and-pet": {
+     "category": "multi_hop",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Mochi' not in the top 4"
+    },
+    "year-only-event": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Nairobi' not in the top 1"
+    },
+    "yesterday": {
+     "category": "temporal",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    }
+   },
+   "chat_requests_after_startup": 0,
+   "correct": 9,
+   "correct_rate": 0.47368421052631576,
+   "misses_in_session": 0,
+   "pytest_exit_code": 1,
+   "run": "prod-exact-2",
+   "seconds": 96,
+   "startup_chat_misses": 1,
+   "total": 19,
+   "upstream_embeddings": false,
+   "variant": "prod-exact"
+  },
+  {
+   "by_category": {
+    "currency": {
+     "correct": 1,
+     "total": 2
+    },
+    "keyword": {
+     "correct": 1,
+     "total": 3
+    },
+    "language": {
+     "correct": 1,
+     "total": 2
+    },
+    "multi_hop": {
+     "correct": 1,
+     "total": 3
+    },
+    "precision": {
+     "correct": 1,
+     "total": 2
+    },
+    "semantic": {
+     "correct": 1,
+     "total": 3
+    },
+    "temporal": {
+     "correct": 1,
+     "total": 4
+    }
+   },
+   "cases": {
+    "cause-chain": {
+     "category": "multi_hop",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "chinese-last-week": {
+     "category": "language",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'\u738b|Wang' not in the top 2"
+    },
+    "current-job": {
+     "category": "currency",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "employer-headquarters": {
+     "category": "multi_hop",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Oslo' not in the top 4"
+    },
+    "error-code": {
+     "category": "keyword",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'7731' not in the top 1"
+    },
+    "intent-over-keywords": {
+     "category": "semantic",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'30 days|30-day|thirty' not in the top 3"
+    },
+    "italian": {
+     "category": "language",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "last-month": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Lisbon' not in the top 1"
+    },
+    "latest-decision": {
+     "category": "currency",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'MySQL' (#2) ranked above 'Postgres' (#3)"
+    },
+    "named-week": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'billing' not in the top 1"
+    },
+    "negation-kept": {
+     "category": "precision",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "no-shared-words": {
+     "category": "semantic",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Denver' not in the top 3"
+    },
+    "number-among-numbers": {
+     "category": "precision",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'12,500|12500|12.5' not in the top 1"
+    },
+    "order-id": {
+     "category": "keyword",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'damaged' (#4) ranked above 'Rotterdam' (#14)"
+    },
+    "paraphrase-dislike": {
+     "category": "semantic",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "rare-surname": {
+     "category": "keyword",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "relative-and-pet": {
+     "category": "multi_hop",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Mochi' not in the top 4"
+    },
+    "year-only-event": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Nairobi' not in the top 1"
+    },
+    "yesterday": {
+     "category": "temporal",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    }
+   },
+   "chat_requests_after_startup": 0,
+   "correct": 7,
+   "correct_rate": 0.3684210526315789,
+   "misses_in_session": 0,
+   "pytest_exit_code": 1,
+   "run": "prod-py-1",
+   "seconds": 97,
+   "startup_chat_misses": 1,
+   "total": 19,
+   "upstream_embeddings": false,
+   "variant": "prod-py"
+  },
+  {
+   "by_category": {
+    "currency": {
+     "correct": 1,
+     "total": 2
+    },
+    "keyword": {
+     "correct": 1,
+     "total": 3
+    },
+    "language": {
+     "correct": 1,
+     "total": 2
+    },
+    "multi_hop": {
+     "correct": 1,
+     "total": 3
+    },
+    "precision": {
+     "correct": 1,
+     "total": 2
+    },
+    "semantic": {
+     "correct": 2,
+     "total": 3
+    },
+    "temporal": {
+     "correct": 1,
+     "total": 4
+    }
+   },
+   "cases": {
+    "cause-chain": {
+     "category": "multi_hop",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "chinese-last-week": {
+     "category": "language",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'\u738b|Wang' not in the top 2"
+    },
+    "current-job": {
+     "category": "currency",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "employer-headquarters": {
+     "category": "multi_hop",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Oslo' not in the top 4"
+    },
+    "error-code": {
+     "category": "keyword",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'7731' not in the top 1"
+    },
+    "intent-over-keywords": {
+     "category": "semantic",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'30 days|30-day|thirty' not in the top 3"
+    },
+    "italian": {
+     "category": "language",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "last-month": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Lisbon' not in the top 1"
+    },
+    "latest-decision": {
+     "category": "currency",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'MySQL' (#2) ranked above 'Postgres' (#3)"
+    },
+    "named-week": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'billing' not in the top 1"
+    },
+    "negation-kept": {
+     "category": "precision",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "no-shared-words": {
+     "category": "semantic",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "number-among-numbers": {
+     "category": "precision",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'12,500|12500|12.5' not in the top 1"
+    },
+    "order-id": {
+     "category": "keyword",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'damaged' (#4) ranked above 'Rotterdam' (#14)"
+    },
+    "paraphrase-dislike": {
+     "category": "semantic",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "rare-surname": {
+     "category": "keyword",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "relative-and-pet": {
+     "category": "multi_hop",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Mochi' not in the top 4"
+    },
+    "year-only-event": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Nairobi' not in the top 1"
+    },
+    "yesterday": {
+     "category": "temporal",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    }
+   },
+   "chat_requests_after_startup": 0,
+   "correct": 8,
+   "correct_rate": 0.42105263157894735,
+   "misses_in_session": 0,
+   "pytest_exit_code": 1,
+   "run": "prod-py-2",
+   "seconds": 96,
+   "startup_chat_misses": 1,
+   "total": 19,
+   "upstream_embeddings": false,
+   "variant": "prod-py"
+  },
+  {
+   "by_category": {
+    "currency": {
+     "correct": 1,
+     "total": 2
+    },
+    "keyword": {
+     "correct": 1,
+     "total": 3
+    },
+    "language": {
+     "correct": 1,
+     "total": 2
+    },
+    "multi_hop": {
+     "correct": 1,
+     "total": 3
+    },
+    "precision": {
+     "correct": 1,
+     "total": 2
+    },
+    "semantic": {
+     "correct": 2,
+     "total": 3
+    },
+    "temporal": {
+     "correct": 1,
+     "total": 4
+    }
+   },
+   "cases": {
+    "cause-chain": {
+     "category": "multi_hop",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "chinese-last-week": {
+     "category": "language",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'\u738b|Wang' not in the top 2"
+    },
+    "current-job": {
+     "category": "currency",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "employer-headquarters": {
+     "category": "multi_hop",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Oslo' not in the top 4"
+    },
+    "error-code": {
+     "category": "keyword",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'7731' not in the top 1"
+    },
+    "intent-over-keywords": {
+     "category": "semantic",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'30 days|30-day|thirty' not in the top 3"
+    },
+    "italian": {
+     "category": "language",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "last-month": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Lisbon' not in the top 1"
+    },
+    "latest-decision": {
+     "category": "currency",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'MySQL' (#2) ranked above 'Postgres' (#3)"
+    },
+    "named-week": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'billing' not in the top 1"
+    },
+    "negation-kept": {
+     "category": "precision",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "no-shared-words": {
+     "category": "semantic",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "number-among-numbers": {
+     "category": "precision",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'12,500|12500|12.5' not in the top 1"
+    },
+    "order-id": {
+     "category": "keyword",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'damaged' (#4) ranked above 'Rotterdam' (#14)"
+    },
+    "paraphrase-dislike": {
+     "category": "semantic",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "rare-surname": {
+     "category": "keyword",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "relative-and-pet": {
+     "category": "multi_hop",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Mochi' not in the top 4"
+    },
+    "year-only-event": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Nairobi' not in the top 1"
+    },
+    "yesterday": {
+     "category": "temporal",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    }
+   },
+   "chat_requests_after_startup": 0,
+   "correct": 8,
+   "correct_rate": 0.42105263157894735,
+   "misses_in_session": 0,
+   "pytest_exit_code": 1,
+   "run": "prod-py-3",
+   "seconds": 97,
+   "startup_chat_misses": 1,
+   "total": 19,
+   "upstream_embeddings": false,
+   "variant": "prod-py"
+  },
+  {
+   "by_category": {
+    "currency": {
+     "correct": 1,
+     "total": 2
+    },
+    "keyword": {
+     "correct": 1,
+     "total": 3
+    },
+    "language": {
+     "correct": 1,
+     "total": 2
+    },
+    "multi_hop": {
+     "correct": 1,
+     "total": 3
+    },
+    "precision": {
+     "correct": 1,
+     "total": 2
+    },
+    "semantic": {
+     "correct": 2,
+     "total": 3
+    },
+    "temporal": {
+     "correct": 2,
+     "total": 4
+    }
+   },
+   "cases": {
+    "cause-chain": {
+     "category": "multi_hop",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "chinese-last-week": {
+     "category": "language",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'\u738b|Wang' not in the top 2"
+    },
+    "current-job": {
+     "category": "currency",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "employer-headquarters": {
+     "category": "multi_hop",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Oslo' not in the top 4"
+    },
+    "error-code": {
+     "category": "keyword",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'7731' not in the top 1"
+    },
+    "intent-over-keywords": {
+     "category": "semantic",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'30 days|30-day|thirty' not in the top 3"
+    },
+    "italian": {
+     "category": "language",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "last-month": {
+     "category": "temporal",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "latest-decision": {
+     "category": "currency",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'MySQL' (#2) ranked above 'Postgres' (#3)"
+    },
+    "named-week": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'billing' not in the top 1"
+    },
+    "negation-kept": {
+     "category": "precision",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "no-shared-words": {
+     "category": "semantic",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "number-among-numbers": {
+     "category": "precision",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'12,500|12500|12.5' not in the top 1"
+    },
+    "order-id": {
+     "category": "keyword",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'damaged' (#4) ranked above 'Rotterdam' (#14)"
+    },
+    "paraphrase-dislike": {
+     "category": "semantic",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "rare-surname": {
+     "category": "keyword",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "relative-and-pet": {
+     "category": "multi_hop",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Mochi' not in the top 4"
+    },
+    "year-only-event": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Nairobi' not in the top 1"
+    },
+    "yesterday": {
+     "category": "temporal",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    }
+   },
+   "chat_requests_after_startup": 0,
+   "correct": 9,
+   "correct_rate": 0.47368421052631576,
+   "misses_in_session": 0,
+   "pytest_exit_code": 1,
+   "run": "prod-py-4",
+   "seconds": 97,
+   "startup_chat_misses": 1,
+   "total": 19,
+   "upstream_embeddings": false,
+   "variant": "prod-py"
+  },
+  {
+   "by_category": {
+    "currency": {
+     "correct": 1,
+     "total": 2
+    },
+    "keyword": {
+     "correct": 1,
+     "total": 3
+    },
+    "language": {
+     "correct": 1,
+     "total": 2
+    },
+    "multi_hop": {
+     "correct": 1,
+     "total": 3
+    },
+    "precision": {
+     "correct": 1,
+     "total": 2
+    },
+    "semantic": {
+     "correct": 2,
+     "total": 3
+    },
+    "temporal": {
+     "correct": 2,
+     "total": 4
+    }
+   },
+   "cases": {
+    "cause-chain": {
+     "category": "multi_hop",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "chinese-last-week": {
+     "category": "language",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'\u738b|Wang' not in the top 2"
+    },
+    "current-job": {
+     "category": "currency",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "employer-headquarters": {
+     "category": "multi_hop",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Oslo' not in the top 4"
+    },
+    "error-code": {
+     "category": "keyword",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'7731' not in the top 1"
+    },
+    "intent-over-keywords": {
+     "category": "semantic",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'30 days|30-day|thirty' not in the top 3"
+    },
+    "italian": {
+     "category": "language",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "last-month": {
+     "category": "temporal",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "latest-decision": {
+     "category": "currency",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'MySQL' (#2) ranked above 'Postgres' (#3)"
+    },
+    "named-week": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'billing' not in the top 1"
+    },
+    "negation-kept": {
+     "category": "precision",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "no-shared-words": {
+     "category": "semantic",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "number-among-numbers": {
+     "category": "precision",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'12,500|12500|12.5' not in the top 1"
+    },
+    "order-id": {
+     "category": "keyword",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'damaged' (#4) ranked above 'Rotterdam' (#14)"
+    },
+    "paraphrase-dislike": {
+     "category": "semantic",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "rare-surname": {
+     "category": "keyword",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    },
+    "relative-and-pet": {
+     "category": "multi_hop",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Mochi' not in the top 4"
+    },
+    "year-only-event": {
+     "category": "temporal",
+     "correct": false,
+     "hit_trap": false,
+     "reason": "'Nairobi' not in the top 1"
+    },
+    "yesterday": {
+     "category": "temporal",
+     "correct": true,
+     "hit_trap": false,
+     "reason": "ok"
+    }
+   },
+   "chat_requests_after_startup": 0,
+   "correct": 9,
+   "correct_rate": 0.47368421052631576,
+   "misses_in_session": 0,
+   "pytest_exit_code": 1,
+   "run": "prod-py-5",
+   "seconds": 97,
+   "startup_chat_misses": 1,
+   "total": 19,
+   "upstream_embeddings": false,
+   "variant": "prod-py"
+  }
+ ],
+ "summary": {
+  "prod": {
+   "always_fail": [
+    "chinese-last-week",
+    "employer-headquarters",
+    "error-code",
+    "intent-over-keywords",
+    "latest-decision",
+    "named-week",
+    "number-among-numbers",
+    "order-id",
+    "relative-and-pet",
+    "year-only-event"
+   ],
+   "always_pass": [
+    "cause-chain",
+    "current-job",
+    "italian",
+    "negation-kept",
+    "paraphrase-dislike",
+    "rare-surname",
+    "yesterday"
+   ],
+   "correct": {
+    "distinct": 2,
+    "max": 8,
+    "median": 8,
+    "min": 7
+   },
+   "flaky": {
+    "last-month": 2,
+    "no-shared-words": 1
+   },
+   "runs": 5
+  },
+  "prod-exact": {
+   "always_fail": [
+    "chinese-last-week",
+    "employer-headquarters",
+    "error-code",
+    "intent-over-keywords",
+    "latest-decision",
+    "named-week",
+    "number-among-numbers",
+    "order-id",
+    "relative-and-pet",
+    "year-only-event"
+   ],
+   "always_pass": [
+    "cause-chain",
+    "current-job",
+    "italian",
+    "negation-kept",
+    "no-shared-words",
+    "paraphrase-dislike",
+    "rare-surname",
+    "yesterday"
+   ],
+   "correct": {
+    "distinct": 2,
+    "max": 9,
+    "median": 8.5,
+    "min": 8
+   },
+   "flaky": {
+    "last-month": 1
+   },
+   "runs": 2
+  },
+  "prod-py": {
+   "always_fail": [
+    "chinese-last-week",
+    "employer-headquarters",
+    "error-code",
+    "intent-over-keywords",
+    "latest-decision",
+    "named-week",
+    "number-among-numbers",
+    "order-id",
+    "relative-and-pet",
+    "year-only-event"
+   ],
+   "always_pass": [
+    "cause-chain",
+    "current-job",
+    "italian",
+    "negation-kept",
+    "paraphrase-dislike",
+    "rare-surname",
+    "yesterday"
+   ],
+   "correct": {
+    "distinct": 3,
+    "max": 9,
+    "median": 8,
+    "min": 7
+   },
+   "flaky": {
+    "last-month": 2,
+    "no-shared-words": 4
+   },
+   "runs": 5
+  }
+ },
+ "test": "evals/recall/test_recall.py::test_recall --full (hindsight-system-evals v1.3.0)",
+ "variants": {
+  "prod": "harness/profiles/prod.env",
+  "prod-exact": "harness/profiles/prod.env + HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS=1000000000 (no per-bank HNSW)",
+  "prod-py": "harness/profiles/prod-py.env (prod.env without H-2: QUERY_ANALYZER_LANGUAGES unset)"
+ }
+}

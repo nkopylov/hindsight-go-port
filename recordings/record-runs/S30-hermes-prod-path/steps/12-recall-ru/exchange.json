@@ -1,0 +1,397 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/hermes-s30/memories/recall",
+  "request": {
+    "query": "\u041a\u043e\u0433\u0434\u0430 \u043f\u0440\u0438\u043b\u0435\u0442\u0430\u0435\u0442 \u0410\u043b\u0451\u043d\u0430?",
+    "types": [
+      "observation",
+      "world"
+    ],
+    "budget": "mid",
+    "max_tokens": 4096,
+    "trace": false,
+    "include": {
+      "entities": null,
+      "chunks": null,
+      "source_facts": null
+    },
+    "tags_match": "any",
+    "prefer_observations": null,
+    "rerank": null,
+    "query_timestamp": null,
+    "tags": null,
+    "tag_groups": null,
+    "min_scores": null,
+    "temporal_window": null
+  },
+  "status": 200,
+  "body": {
+    "results": [
+      {
+        "id": "89b80365-93ba-408b-8e67-bcbd72c131af",
+        "text": "Сестра пользователя Алёна прилетает в субботу, 7 марта 2026 года, рейсом из Тбилиси. | When: 7 марта 2026 года | Where: Из Тбилиси | Involving: Алёна (сестра пользователя)",
+        "type": "world",
+        "entities": null,
+        "context": "conversation between Hermes Agent and the User",
+        "occurred_start": "2026-03-06T23:00:00+00:00",
+        "occurred_end": "2026-03-06T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T10:15:00+00:00",
+        "document_id": "20260301_111500_d4e5f6-20260301_111500_000000",
+        "metadata": {
+          "platform": "telegram",
+          "session_id": "20260301_111500_d4e5f6",
+          "turn_index": "1",
+          "retained_at": "2026-03-01T10:15:00.000Z",
+          "message_count": "2"
+        },
+        "chunk_id": "hermes-s30_20260301~5F111500~5Fd4e5f6-20260301~5F111500~5F000000_0",
+        "tags": [
+          "session:20260301_111500_d4e5f6"
+        ],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.1,
+          "reranker": null,
+          "semantic": 0.6166629374292224,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "a8e5b768-875f-4d8d-bab3-4b364c6e5d75",
+        "text": "Der Nutzer möchte ab Gleis 27 fahren.",
+        "type": "observation",
+        "entities": null,
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-03-01T09:10:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9349805936073059,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "3cffe2c5-dffb-4907-ab35-df01abb73171",
+        "text": "Сестра пользователя Алёна прилетает из Тбилиси в субботу, 7 марта 2026 года.",
+        "type": "observation",
+        "entities": null,
+        "context": null,
+        "occurred_start": "2026-03-06T23:00:00+00:00",
+        "occurred_end": "2026-03-06T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T10:15:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.77,
+          "reranker": null,
+          "semantic": 0.616623475108944,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "e82ff683-b795-42eb-95db-2e6fa210b753",
+        "text": "Der Nutzer möchte ab München Hbf fahren.",
+        "type": "observation",
+        "entities": null,
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-03-01T09:10:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6049874429223745,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "3546aaba-b897-4e07-b25e-d666c2e27674",
+        "text": "Der Nutzer möchte um 8:12 Uhr mit dem Regionalzug fahren.",
+        "type": "observation",
+        "entities": null,
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-03-01T09:10:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4399908675799087,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "697537e4-1999-431d-a4e3-a90a82aca2c0",
+        "text": "Der Nutzer plant für Ostern 2026 einen Ausflug an den Tegernsee.",
+        "type": "observation",
+        "entities": null,
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-03-01T09:10:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.2749942922374429,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "4a02c42a-eda3-4a25-8a3b-426b4e580af1",
+        "text": "Der Nutzer plant für Ostern 2026 einen Ausflug an den Tegernsee und möchte mit dem Regionalzug um 8:12 Uhr ab München Hbf, Gleis 27, fahren. | When: Ostern 2026; Abfahrt um 8:12 Uhr | Where: Tegernsee; Abfahrt ab München Hbf, Gleis 27 | Involving: user",
+        "type": "world",
+        "entities": null,
+        "context": "conversation between Hermes Agent and the User",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-03-01T09:10:00+00:00",
+        "document_id": "20260301_095500_a1b2c3",
+        "metadata": null,
+        "chunk_id": "hermes-s30_20260301~5F095500~5Fa1b2c3_0",
+        "tags": [
+          "session:20260301_095500_a1b2c3"
+        ],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.10999771689497714,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      }
+    ],
+    "trace": null,
+    "entities": null,
+    "chunks": null,
+    "source_facts": null,
+    "source_facts_truncated": null
+  },
+  "normalized_request": {
+    "budget": "mid",
+    "include": {
+      "chunks": null,
+      "entities": null,
+      "source_facts": null
+    },
+    "max_tokens": 4096,
+    "min_scores": null,
+    "prefer_observations": null,
+    "query": "Когда прилетает Алёна?",
+    "query_timestamp": null,
+    "rerank": null,
+    "tag_groups": null,
+    "tags": null,
+    "tags_match": "any",
+    "temporal_window": null,
+    "trace": false,
+    "types": [
+      "observation",
+      "world"
+    ]
+  },
+  "normalized_body": {
+    "chunks": null,
+    "entities": null,
+    "results": [
+      {
+        "attachments": null,
+        "chunk_id": "hermes-s30_20260301~5F111500~5Fd4e5f6-20260301~5F111500~5F000000_0",
+        "context": "conversation between Hermes Agent and the User",
+        "document_id": "20260301_111500_d4e5f6-20260301_111500_000000",
+        "entities": null,
+        "id": "MU2",
+        "mentioned_at": "T0+4500.000000",
+        "metadata": {
+          "message_count": "2",
+          "platform": "telegram",
+          "retained_at": "T0+4500.000000",
+          "session_id": "20260301_111500_d4e5f6",
+          "turn_index": "1"
+        },
+        "occurred_end": "T0+482400.000000",
+        "occurred_start": "T0+482400.000000",
+        "scores": {
+          "final": 1.1,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.6166629374292224
+        },
+        "source_fact_ids": null,
+        "tags": [
+          "session:20260301_111500_d4e5f6"
+        ],
+        "text": "Сестра пользователя Алёна прилетает в субботу, 7 марта 2026 года, рейсом из Тбилиси. | When: 7 марта 2026 года | Where: Из Тбилиси | Involving: Алёна (сестра пользователя)",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": null,
+        "id": "OBS5",
+        "mentioned_at": "T0+600.000000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.9349805936073059,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Der Nutzer möchte ab Gleis 27 fahren.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": null,
+        "id": "OBS1",
+        "mentioned_at": "T0+4500.000000",
+        "metadata": {},
+        "occurred_end": "T0+482400.000000",
+        "occurred_start": "T0+482400.000000",
+        "scores": {
+          "final": 0.77,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.616623475108944
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Сестра пользователя Алёна прилетает из Тбилиси в субботу, 7 марта 2026 года.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": null,
+        "id": "OBS4",
+        "mentioned_at": "T0+600.000000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.6049874429223745,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Der Nutzer möchte ab München Hbf fahren.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": null,
+        "id": "OBS3",
+        "mentioned_at": "T0+600.000000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.4399908675799087,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Der Nutzer möchte um 8:12 Uhr mit dem Regionalzug fahren.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": null,
+        "id": "OBS2",
+        "mentioned_at": "T0+600.000000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.2749942922374429,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Der Nutzer plant für Ostern 2026 einen Ausflug an den Tegernsee.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "hermes-s30_20260301~5F095500~5Fa1b2c3_0",
+        "context": "conversation between Hermes Agent and the User",
+        "document_id": "20260301_095500_a1b2c3",
+        "entities": null,
+        "id": "MU1",
+        "mentioned_at": "T0+600.000000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.10999771689497714,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [
+          "session:20260301_095500_a1b2c3"
+        ],
+        "text": "Der Nutzer plant für Ostern 2026 einen Ausflug an den Tegernsee und möchte mit dem Regionalzug um 8:12 Uhr ab München Hbf, Gleis 27, fahren. | When: Ostern 2026; Abfahrt um 8:12 Uhr | Where: Tegernsee; Abfahrt ab München Hbf, Gleis 27 | Involving: user",
+        "type": "world"
+      }
+    ],
+    "source_facts": null,
+    "source_facts_truncated": null,
+    "trace": null
+  }
+}

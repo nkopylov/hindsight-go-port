@@ -1,0 +1,18 @@
+[
+  {
+    "step": "05-turn-2-fails",
+    "endpoint": "embeddings",
+    "ordinal": 1,
+    "keys": [
+      "ff9ff297acf62f5ce63e53037080a9cb05c8fcb531d7ad629c78f3b8ccdc4737"
+    ],
+    "status": 500,
+    "body": {
+      "error": {
+        "code": 500,
+        "message": "hsreplay injected_error: embeddings status 500",
+        "type": "injected_error"
+      }
+    }
+  }
+]

@@ -1,0 +1,121 @@
+{"fn": "render.call", "args": {"builder": "consolidation.build_consolidation_system_prompt", "args": [null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_mission_section", "args": [""]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_final_system_prompt", "args": ["", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_agent_user_prompt", "args": ["", null, ""]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_done_request_prompt", "args": ["", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "prompt_utils.output_language_directive", "args": [""]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_system_prompt_for_tools", "args": [{"name": "", "mission": "", "disposition": {"skepticism": 3, "literalism": 3, "empathy": 3}}, null, null, true, true, "mid"], "now": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4, "tz": "utc"}}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_consolidation_system_prompt", "args": ["a"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_mission_section", "args": ["a"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_final_system_prompt", "args": ["a", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_agent_user_prompt", "args": ["a", null, "a"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_done_request_prompt", "args": ["a", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "prompt_utils.output_language_directive", "args": ["a"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_system_prompt_for_tools", "args": [{"name": "a", "mission": "a", "disposition": {"skepticism": 3, "literalism": 3, "empathy": 3}}, null, null, true, true, "mid"], "now": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4, "tz": "utc"}}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_consolidation_system_prompt", "args": ["Hello, World! It's 3.14."]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_mission_section", "args": ["Hello, World! It's 3.14."]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_final_system_prompt", "args": ["Hello, World! It's 3.14.", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_agent_user_prompt", "args": ["Hello, World! It's 3.14.", null, "Hello, World! It's 3.14."]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_done_request_prompt", "args": ["Hello, World! It's 3.14.", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "prompt_utils.output_language_directive", "args": ["Hello, World! It's 3.14."]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_system_prompt_for_tools", "args": [{"name": "Hello, World! It's 3.14.", "mission": "Hello, World! It's 3.14.", "disposition": {"skepticism": 3, "literalism": 3, "empathy": 3}}, null, null, true, true, "mid"], "now": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4, "tz": "utc"}}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_consolidation_system_prompt", "args": ["  padded\t \n"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_mission_section", "args": ["  padded\t \n"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_final_system_prompt", "args": ["  padded\t \n", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_agent_user_prompt", "args": ["  padded\t \n", null, "  padded\t \n"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_done_request_prompt", "args": ["  padded\t \n", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "prompt_utils.output_language_directive", "args": ["  padded\t \n"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_system_prompt_for_tools", "args": [{"name": "  padded\t \n", "mission": "  padded\t \n", "disposition": {"skepticism": 3, "literalism": 3, "empathy": 3}}, null, null, true, true, "mid"], "now": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4, "tz": "utc"}}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_consolidation_system_prompt", "args": ["\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8\u3002\u6771\u4eac"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_mission_section", "args": ["\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8\u3002\u6771\u4eac"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_final_system_prompt", "args": ["\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8\u3002\u6771\u4eac", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_agent_user_prompt", "args": ["\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8\u3002\u6771\u4eac", null, "\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8\u3002\u6771\u4eac"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_done_request_prompt", "args": ["\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8\u3002\u6771\u4eac", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "prompt_utils.output_language_directive", "args": ["\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8\u3002\u6771\u4eac"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_system_prompt_for_tools", "args": [{"name": "\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8\u3002\u6771\u4eac", "mission": "\u65e5\u672c\u8a9e\u306e\u30c6\u30ad\u30b9\u30c8\u3002\u6771\u4eac", "disposition": {"skepticism": 3, "literalism": 3, "empathy": 3}}, null, null, true, true, "mid"], "now": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4, "tz": "utc"}}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_consolidation_system_prompt", "args": ["\u4e2d\u6587 \u6c49\u5b57\uff0c\u6807\u70b9"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_mission_section", "args": ["\u4e2d\u6587 \u6c49\u5b57\uff0c\u6807\u70b9"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_final_system_prompt", "args": ["\u4e2d\u6587 \u6c49\u5b57\uff0c\u6807\u70b9", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_agent_user_prompt", "args": ["\u4e2d\u6587 \u6c49\u5b57\uff0c\u6807\u70b9", null, "\u4e2d\u6587 \u6c49\u5b57\uff0c\u6807\u70b9"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_done_request_prompt", "args": ["\u4e2d\u6587 \u6c49\u5b57\uff0c\u6807\u70b9", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "prompt_utils.output_language_directive", "args": ["\u4e2d\u6587 \u6c49\u5b57\uff0c\u6807\u70b9"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_system_prompt_for_tools", "args": [{"name": "\u4e2d\u6587 \u6c49\u5b57\uff0c\u6807\u70b9", "mission": "\u4e2d\u6587 \u6c49\u5b57\uff0c\u6807\u70b9", "disposition": {"skepticism": 3, "literalism": 3, "empathy": 3}}, null, null, true, true, "mid"], "now": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4, "tz": "utc"}}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_consolidation_system_prompt", "args": ["\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 family"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_mission_section", "args": ["\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 family"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_final_system_prompt", "args": ["\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 family", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_agent_user_prompt", "args": ["\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 family", null, "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 family"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_done_request_prompt", "args": ["\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 family", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "prompt_utils.output_language_directive", "args": ["\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 family"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_system_prompt_for_tools", "args": [{"name": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 family", "mission": "\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\u200d\ud83d\udc66 family", "disposition": {"skepticism": 3, "literalism": 3, "empathy": 3}}, null, null, true, true, "mid"], "now": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4, "tz": "utc"}}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_consolidation_system_prompt", "args": ["\ud83e\udde0 na\u00efve caf\u00e9"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_mission_section", "args": ["\ud83e\udde0 na\u00efve caf\u00e9"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_final_system_prompt", "args": ["\ud83e\udde0 na\u00efve caf\u00e9", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_agent_user_prompt", "args": ["\ud83e\udde0 na\u00efve caf\u00e9", null, "\ud83e\udde0 na\u00efve caf\u00e9"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_done_request_prompt", "args": ["\ud83e\udde0 na\u00efve caf\u00e9", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "prompt_utils.output_language_directive", "args": ["\ud83e\udde0 na\u00efve caf\u00e9"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_system_prompt_for_tools", "args": [{"name": "\ud83e\udde0 na\u00efve caf\u00e9", "mission": "\ud83e\udde0 na\u00efve caf\u00e9", "disposition": {"skepticism": 3, "literalism": 3, "empathy": 3}}, null, null, true, true, "mid"], "now": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4, "tz": "utc"}}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_consolidation_system_prompt", "args": ["\u00a0nbsp\u00a0"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_mission_section", "args": ["\u00a0nbsp\u00a0"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_final_system_prompt", "args": ["\u00a0nbsp\u00a0", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_agent_user_prompt", "args": ["\u00a0nbsp\u00a0", null, "\u00a0nbsp\u00a0"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_done_request_prompt", "args": ["\u00a0nbsp\u00a0", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "prompt_utils.output_language_directive", "args": ["\u00a0nbsp\u00a0"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_system_prompt_for_tools", "args": [{"name": "\u00a0nbsp\u00a0", "mission": "\u00a0nbsp\u00a0", "disposition": {"skepticism": 3, "literalism": 3, "empathy": 3}}, null, null, true, true, "mid"], "now": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4, "tz": "utc"}}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_consolidation_system_prompt", "args": ["\u001c\u001d\u001e\u001f separators"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_mission_section", "args": ["\u001c\u001d\u001e\u001f separators"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_final_system_prompt", "args": ["\u001c\u001d\u001e\u001f separators", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_agent_user_prompt", "args": ["\u001c\u001d\u001e\u001f separators", null, "\u001c\u001d\u001e\u001f separators"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_done_request_prompt", "args": ["\u001c\u001d\u001e\u001f separators", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "prompt_utils.output_language_directive", "args": ["\u001c\u001d\u001e\u001f separators"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_system_prompt_for_tools", "args": [{"name": "\u001c\u001d\u001e\u001f separators", "mission": "\u001c\u001d\u001e\u001f separators", "disposition": {"skepticism": 3, "literalism": 3, "empathy": 3}}, null, null, true, true, "mid"], "now": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4, "tz": "utc"}}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_consolidation_system_prompt", "args": ["\u0085 next line"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_mission_section", "args": ["\u0085 next line"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_final_system_prompt", "args": ["\u0085 next line", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_agent_user_prompt", "args": ["\u0085 next line", null, "\u0085 next line"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_done_request_prompt", "args": ["\u0085 next line", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "prompt_utils.output_language_directive", "args": ["\u0085 next line"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_system_prompt_for_tools", "args": [{"name": "\u0085 next line", "mission": "\u0085 next line", "disposition": {"skepticism": 3, "literalism": 3, "empathy": 3}}, null, null, true, true, "mid"], "now": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4, "tz": "utc"}}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_consolidation_system_prompt", "args": ["line\u2028sep\u2029para"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_mission_section", "args": ["line\u2028sep\u2029para"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_final_system_prompt", "args": ["line\u2028sep\u2029para", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_agent_user_prompt", "args": ["line\u2028sep\u2029para", null, "line\u2028sep\u2029para"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_done_request_prompt", "args": ["line\u2028sep\u2029para", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "prompt_utils.output_language_directive", "args": ["line\u2028sep\u2029para"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_system_prompt_for_tools", "args": [{"name": "line\u2028sep\u2029para", "mission": "line\u2028sep\u2029para", "disposition": {"skepticism": 3, "literalism": 3, "empathy": 3}}, null, null, true, true, "mid"], "now": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4, "tz": "utc"}}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_consolidation_system_prompt", "args": ["tab\tcr\r\nlf\nvt\u000bff\f"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_mission_section", "args": ["tab\tcr\r\nlf\nvt\u000bff\f"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_final_system_prompt", "args": ["tab\tcr\r\nlf\nvt\u000bff\f", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_agent_user_prompt", "args": ["tab\tcr\r\nlf\nvt\u000bff\f", null, "tab\tcr\r\nlf\nvt\u000bff\f"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_done_request_prompt", "args": ["tab\tcr\r\nlf\nvt\u000bff\f", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "prompt_utils.output_language_directive", "args": ["tab\tcr\r\nlf\nvt\u000bff\f"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_system_prompt_for_tools", "args": [{"name": "tab\tcr\r\nlf\nvt\u000bff\f", "mission": "tab\tcr\r\nlf\nvt\u000bff\f", "disposition": {"skepticism": 3, "literalism": 3, "empathy": 3}}, null, null, true, true, "mid"], "now": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4, "tz": "utc"}}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_consolidation_system_prompt", "args": ["\u0000\u0007\u007f\u009f controls"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_mission_section", "args": ["\u0000\u0007\u007f\u009f controls"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_final_system_prompt", "args": ["\u0000\u0007\u007f\u009f controls", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_agent_user_prompt", "args": ["\u0000\u0007\u007f\u009f controls", null, "\u0000\u0007\u007f\u009f controls"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_done_request_prompt", "args": ["\u0000\u0007\u007f\u009f controls", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "prompt_utils.output_language_directive", "args": ["\u0000\u0007\u007f\u009f controls"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_system_prompt_for_tools", "args": [{"name": "\u0000\u0007\u007f\u009f controls", "mission": "\u0000\u0007\u007f\u009f controls", "disposition": {"skepticism": 3, "literalism": 3, "empathy": 3}}, null, null, true, true, "mid"], "now": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4, "tz": "utc"}}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_consolidation_system_prompt", "args": ["{x} {{y}} {{{z}}} }{"]}, "expect": "KeyError"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_mission_section", "args": ["{x} {{y}} {{{z}}} }{"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_final_system_prompt", "args": ["{x} {{y}} {{{z}}} }{", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_agent_user_prompt", "args": ["{x} {{y}} {{{z}}} }{", null, "{x} {{y}} {{{z}}} }{"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_done_request_prompt", "args": ["{x} {{y}} {{{z}}} }{", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "prompt_utils.output_language_directive", "args": ["{x} {{y}} {{{z}}} }{"]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_system_prompt_for_tools", "args": [{"name": "{x} {{y}} {{{z}}} }{", "mission": "{x} {{y}} {{{z}}} }{", "disposition": {"skepticism": 3, "literalism": 3, "empathy": 3}}, null, null, true, true, "mid"], "now": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4, "tz": "utc"}}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_consolidation_system_prompt", "args": ["\u041f\u0440\u0438\u0432\u0435\u0442, \u043c\u0438\u0440! \u0401\u0436\u0438\u043a \u0432 \u0442\u0443\u043c\u0430\u043d\u0435."]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_mission_section", "args": ["\u041f\u0440\u0438\u0432\u0435\u0442, \u043c\u0438\u0440! \u0401\u0436\u0438\u043a \u0432 \u0442\u0443\u043c\u0430\u043d\u0435."]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_final_system_prompt", "args": ["\u041f\u0440\u0438\u0432\u0435\u0442, \u043c\u0438\u0440! \u0401\u0436\u0438\u043a \u0432 \u0442\u0443\u043c\u0430\u043d\u0435.", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_agent_user_prompt", "args": ["\u041f\u0440\u0438\u0432\u0435\u0442, \u043c\u0438\u0440! \u0401\u0436\u0438\u043a \u0432 \u0442\u0443\u043c\u0430\u043d\u0435.", null, "\u041f\u0440\u0438\u0432\u0435\u0442, \u043c\u0438\u0440! \u0401\u0436\u0438\u043a \u0432 \u0442\u0443\u043c\u0430\u043d\u0435."]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_done_request_prompt", "args": ["\u041f\u0440\u0438\u0432\u0435\u0442, \u043c\u0438\u0440! \u0401\u0436\u0438\u043a \u0432 \u0442\u0443\u043c\u0430\u043d\u0435.", null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "prompt_utils.output_language_directive", "args": ["\u041f\u0440\u0438\u0432\u0435\u0442, \u043c\u0438\u0440! \u0401\u0436\u0438\u043a \u0432 \u0442\u0443\u043c\u0430\u043d\u0435."]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_system_prompt_for_tools", "args": [{"name": "\u041f\u0440\u0438\u0432\u0435\u0442, \u043c\u0438\u0440! \u0401\u0436\u0438\u043a \u0432 \u0442\u0443\u043c\u0430\u043d\u0435.", "mission": "\u041f\u0440\u0438\u0432\u0435\u0442, \u043c\u0438\u0440! \u0401\u0436\u0438\u043a \u0432 \u0442\u0443\u043c\u0430\u043d\u0435.", "disposition": {"skepticism": 3, "literalism": 3, "empathy": 3}}, null, null, true, true, "mid"], "now": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4, "tz": "utc"}}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect._current_datetime", "args": [{"$tz": "utc"}], "now": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4, "tz": "utc"}}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect._current_datetime", "args": [{"$tz": "zone:Asia/Shanghai"}], "now": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4, "tz": "utc"}}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect._current_datetime", "args": [{"$tz": "fixed:+08:00"}], "now": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4, "tz": "utc"}}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect._current_datetime", "args": [{"$tz": "zone:UTC"}], "now": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4, "tz": "utc"}}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "consolidation.build_consolidation_input", "args": ["[F1] x", "[]", null, null, null]}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "reflect.build_mental_model_refresh_context", "args": ["Team"], "kwargs": {"delta": true}}, "expect": "ok"}
+{"fn": "render.call", "args": {"builder": "nope.fn"}, "expect": "OracleArgError"}
+{"fn": "render.call", "args": {"builder": "reflect.datetime"}, "expect": "OracleArgError"}
+{"fn": "render.call", "args": {"builder": "reflect.build_agent_user_prompt"}, "expect": "TypeError"}

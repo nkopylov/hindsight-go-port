@@ -1,0 +1,61 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s15a-append/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Session log: Saskia Thistlewood added that the lease costs 48 euros and is paid at the town hall counter.",
+        "timestamp": "2026-03-01T09:55:00+01:00",
+        "document_id": "session-s15a",
+        "update_mode": "append",
+        "tags": [
+          "session:s15a"
+        ],
+        "observation_scopes": "shared",
+        "metadata": {
+          "session_id": "s15a",
+          "platform": "telegram"
+        }
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s15a-append",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "621157f2-53d7-431f-9dd1-a387ac08a650",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Session log: Saskia Thistlewood added that the lease costs 48 euros and is paid at the town hall counter.",
+        "document_id": "session-s15a",
+        "metadata": {
+          "platform": "telegram",
+          "session_id": "s15a"
+        },
+        "observation_scopes": "shared",
+        "tags": [
+          "session:s15a"
+        ],
+        "timestamp": "T0-300.000000",
+        "update_mode": "append"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s15a-append",
+    "items_count": 1,
+    "operation_id": "OP7",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

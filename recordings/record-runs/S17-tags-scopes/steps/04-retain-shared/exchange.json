@@ -1,0 +1,55 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s17-tags/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Marit Ambry asked whether the violin can travel with them to Lindau at Easter.",
+        "timestamp": "2026-03-01T08:00:00+01:00",
+        "document_id": "tags-4",
+        "tags": [
+          "family",
+          "music",
+          "travel"
+        ],
+        "observation_scopes": "shared"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s17-tags",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "34c1c7f6-6e76-4a21-9190-d6dd1a042fec",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Marit Ambry asked whether the violin can travel with them to Lindau at Easter.",
+        "document_id": "tags-4",
+        "observation_scopes": "shared",
+        "tags": [
+          "family",
+          "music",
+          "travel"
+        ],
+        "timestamp": "T0-7200.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s17-tags",
+    "items_count": 1,
+    "operation_id": "OP12",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

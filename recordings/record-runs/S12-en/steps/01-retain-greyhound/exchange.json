@@ -1,0 +1,45 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s12-en/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Last Tuesday, Marisol Quennell adopted a three-legged greyhound named Biscuit from the shelter on Harrow Street.",
+        "timestamp": "2026-03-01T09:30:00+01:00",
+        "document_id": "en-greyhound",
+        "context": "neighbourhood newsletter"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s12-en",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "6cb69163-58eb-47fe-aa03-83a6d0bd46e7",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Last Tuesday, Marisol Quennell adopted a three-legged greyhound named Biscuit from the shelter on Harrow Street.",
+        "context": "neighbourhood newsletter",
+        "document_id": "en-greyhound",
+        "timestamp": "T0-1800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s12-en",
+    "items_count": 1,
+    "operation_id": "OP3",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/s21k-entities/entities",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "id": "37de5088-44ff-416f-ac92-ae2ea278aefa",
+        "canonical_name": "Copper Hill school",
+        "mention_count": 2,
+        "first_seen": "2026-02-25T09:00:00+00:00",
+        "last_seen": "2026-02-26T09:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "47e3ee5f-4212-41c2-acd2-befc07e3bda1",
+        "canonical_name": "woodwork",
+        "mention_count": 2,
+        "first_seen": "2026-02-25T09:00:00+00:00",
+        "last_seen": "2026-02-26T09:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "0bd06e00-1dd0-4cdd-9b99-b228c72829fe",
+        "canonical_name": "H. Ivers",
+        "mention_count": 1,
+        "first_seen": "2026-02-26T09:00:00+00:00",
+        "last_seen": "2026-02-26T09:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "146236a8-7012-4d70-90b9-205d0cad5e1a",
+        "canonical_name": "school",
+        "mention_count": 1,
+        "first_seen": "2026-02-26T09:00:00+00:00",
+        "last_seen": "2026-02-26T09:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "afd59240-be7a-4c83-a3f0-d0bd9973902c",
+        "canonical_name": "lathe",
+        "mention_count": 1,
+        "first_seen": "2026-02-26T09:00:00+00:00",
+        "last_seen": "2026-02-26T09:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "2ee6d32f-9b1a-4bfc-8d30-a6f21375535d",
+        "canonical_name": "Hollis Ivers",
+        "mention_count": 1,
+        "first_seen": "2026-02-25T09:00:00+00:00",
+        "last_seen": "2026-02-25T09:00:00+00:00",
+        "metadata": {}
+      }
+    ],
+    "total": 6,
+    "limit": 100,
+    "offset": 0
+  },
+  "normalized_body": {
+    "items": [
+      {
+        "canonical_name": "Copper Hill school",
+        "first_seen": "T0-345600.000000",
+        "id": "E1",
+        "last_seen": "T0-259200.000000",
+        "mention_count": 2,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "woodwork",
+        "first_seen": "T0-345600.000000",
+        "id": "E6",
+        "last_seen": "T0-259200.000000",
+        "mention_count": 2,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "H. Ivers",
+        "first_seen": "T0-259200.000000",
+        "id": "E2",
+        "last_seen": "T0-259200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "school",
+        "first_seen": "T0-259200.000000",
+        "id": "E5",
+        "last_seen": "T0-259200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "lathe",
+        "first_seen": "T0-259200.000000",
+        "id": "E4",
+        "last_seen": "T0-259200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Hollis Ivers",
+        "first_seen": "T0-345600.000000",
+        "id": "E3",
+        "last_seen": "T0-345600.000000",
+        "mention_count": 1,
+        "metadata": {}
+      }
+    ],
+    "limit": 100,
+    "offset": 0,
+    "total": 6
+  }
+}

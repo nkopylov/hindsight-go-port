@@ -1,0 +1,141 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21q-meta/memories",
+  "request": {
+    "items": [
+      {
+        "content": "The rowing club bought a second-hand four for 2300 euros.",
+        "timestamp": "2026-02-27T10:00:00+01:00",
+        "document_id": "meta-1",
+        "metadata": {
+          "price": 2300,
+          "used": true,
+          "seats": 4.0,
+          "extra": null
+        }
+      }
+    ],
+    "async": true
+  },
+  "status": 422,
+  "body": {
+    "detail": [
+      {
+        "type": "string_type",
+        "loc": [
+          "body",
+          "items",
+          0,
+          "metadata",
+          "price"
+        ],
+        "msg": "Input should be a valid string",
+        "input": 2300
+      },
+      {
+        "type": "string_type",
+        "loc": [
+          "body",
+          "items",
+          0,
+          "metadata",
+          "used"
+        ],
+        "msg": "Input should be a valid string",
+        "input": true
+      },
+      {
+        "type": "string_type",
+        "loc": [
+          "body",
+          "items",
+          0,
+          "metadata",
+          "seats"
+        ],
+        "msg": "Input should be a valid string",
+        "input": 4.0
+      },
+      {
+        "type": "string_type",
+        "loc": [
+          "body",
+          "items",
+          0,
+          "metadata",
+          "extra"
+        ],
+        "msg": "Input should be a valid string",
+        "input": null
+      }
+    ]
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "The rowing club bought a second-hand four for 2300 euros.",
+        "document_id": "meta-1",
+        "metadata": {
+          "extra": null,
+          "price": 2300,
+          "seats": 4.0,
+          "used": true
+        },
+        "timestamp": "T0-172800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "detail": [
+      {
+        "input": 2300,
+        "loc": [
+          "body",
+          "items",
+          0,
+          "metadata",
+          "price"
+        ],
+        "msg": "Input should be a valid string",
+        "type": "string_type"
+      },
+      {
+        "input": true,
+        "loc": [
+          "body",
+          "items",
+          0,
+          "metadata",
+          "used"
+        ],
+        "msg": "Input should be a valid string",
+        "type": "string_type"
+      },
+      {
+        "input": 4.0,
+        "loc": [
+          "body",
+          "items",
+          0,
+          "metadata",
+          "seats"
+        ],
+        "msg": "Input should be a valid string",
+        "type": "string_type"
+      },
+      {
+        "input": null,
+        "loc": [
+          "body",
+          "items",
+          0,
+          "metadata",
+          "extra"
+        ],
+        "msg": "Input should be a valid string",
+        "type": "string_type"
+      }
+    ]
+  }
+}

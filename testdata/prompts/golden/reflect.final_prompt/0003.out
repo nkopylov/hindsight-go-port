@@ -1,0 +1,23 @@
+## Memory Bank Context
+Name: Assistant
+
+## Additional Context
+Extra {ctx}
+
+## Retrieved Data (synthesize and reason from this data)
+
+### From search_observations:
+```json
+{"observations": [{"id": "o1", "text": "Anna works at Siemens", "mentioned_at": "2026-11-01 10:00"}]}
+```
+
+## Question
+Where does Anna work?
+
+## Instructions
+Provide a thoughtful answer by synthesizing and reasoning from the retrieved data above. You can make reasonable inferences from the memories, but don't completely fabricate information. If the exact answer isn't stated, use what IS stated to give the best possible answer, within the inference rules in the system prompt.
+
+IMPORTANT: Output ONLY the final answer. Do NOT include meta-commentary like "I'll search..." or "Let me analyze...". Do NOT explain your reasoning process. Just provide the direct synthesized answer.
+
+## Length
+Aim for a complete, self-contained answer of approximately 700 tokens. Finishing cleanly matters more than length: end on a complete sentence and NEVER stop mid-word, mid-list, or mid-code-fence. If you near the budget, wrap up gracefully rather than cutting off.

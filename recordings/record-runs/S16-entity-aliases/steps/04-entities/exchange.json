@@ -1,0 +1,243 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/s16-alias/entities",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "id": "489ba38b-be6b-4e4a-99b3-b6935ff69a17",
+        "canonical_name": "Apotheke",
+        "mention_count": 2,
+        "first_seen": "2026-02-27T10:00:00+00:00",
+        "last_seen": "2026-02-27T23:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "c5e5ba41-5b3b-4e3b-8e6a-20802b404b74",
+        "canonical_name": "Margarete Albers",
+        "mention_count": 2,
+        "first_seen": "2026-02-27T10:00:00+00:00",
+        "last_seen": "2026-02-27T23:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "4a63f0d1-90ca-49cd-a023-bc7e31c571a3",
+        "canonical_name": "shelves",
+        "mention_count": 2,
+        "first_seen": "2026-02-26T23:00:00+00:00",
+        "last_seen": "2026-02-26T23:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "2f2af4c3-84ed-471d-a7b3-7973c916d0a0",
+        "canonical_name": "Regale aus Eichenholz",
+        "mention_count": 1,
+        "first_seen": "2026-02-27T23:00:00+00:00",
+        "last_seen": "2026-02-27T23:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "b02f8929-e685-49ac-be21-fe45d8ce9629",
+        "canonical_name": "Lorcan Pellingham",
+        "mention_count": 1,
+        "first_seen": "2026-02-27T23:00:00+00:00",
+        "last_seen": "2026-02-27T23:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "099bfb69-7ceb-4ab2-8300-0b182b0034cf",
+        "canonical_name": "Dorf",
+        "mention_count": 1,
+        "first_seen": "2026-02-27T10:00:00+00:00",
+        "last_seen": "2026-02-27T10:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "239ef955-2a4e-49e2-998f-8dafc332eacb",
+        "canonical_name": "Kunden",
+        "mention_count": 1,
+        "first_seen": "2026-02-27T10:00:00+00:00",
+        "last_seen": "2026-02-27T10:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "599056fd-6fc4-428e-bf38-c45cdd86126a",
+        "canonical_name": "Enkelkinder",
+        "mention_count": 1,
+        "first_seen": "2026-02-27T10:00:00+00:00",
+        "last_seen": "2026-02-27T10:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "62cf68e4-38a3-4f62-b3d5-a8f58675a90f",
+        "canonical_name": "Grete",
+        "mention_count": 1,
+        "first_seen": "2026-02-27T10:00:00+00:00",
+        "last_seen": "2026-02-27T10:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "ba4732e9-5d05-4c72-bef0-6e8092b42ede",
+        "canonical_name": "Marktplatz",
+        "mention_count": 1,
+        "first_seen": "2026-02-27T10:00:00+00:00",
+        "last_seen": "2026-02-27T10:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "9be0ad06-895a-4013-9e46-c04fe335a21a",
+        "canonical_name": "Tobiah",
+        "mention_count": 1,
+        "first_seen": "2026-02-26T23:00:00.010000+00:00",
+        "last_seen": "2026-02-26T23:00:00.010000+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "dd100cd9-d95d-4b5e-ad5e-85cd01b7e600",
+        "canonical_name": "Pellingham",
+        "mention_count": 1,
+        "first_seen": "2026-02-26T23:00:00.010000+00:00",
+        "last_seen": "2026-02-26T23:00:00.010000+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "15dc80ab-e322-4a82-8d41-1bd2012562b3",
+        "canonical_name": "M. Albers",
+        "mention_count": 1,
+        "first_seen": "2026-02-26T23:00:00+00:00",
+        "last_seen": "2026-02-26T23:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "a79bce5b-a618-4c13-b325-0ed2d9c60f9f",
+        "canonical_name": "delivery note",
+        "mention_count": 1,
+        "first_seen": "2026-02-26T23:00:00+00:00",
+        "last_seen": "2026-02-26T23:00:00+00:00",
+        "metadata": {}
+      }
+    ],
+    "total": 14,
+    "limit": 100,
+    "offset": 0
+  },
+  "normalized_body": {
+    "items": [
+      {
+        "canonical_name": "Apotheke",
+        "first_seen": "T0-169200.000000",
+        "id": "E1",
+        "last_seen": "T0-122400.000000",
+        "mention_count": 2,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Margarete Albers",
+        "first_seen": "T0-169200.000000",
+        "id": "E8",
+        "last_seen": "T0-122400.000000",
+        "mention_count": 2,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "shelves",
+        "first_seen": "T0-208800.000000",
+        "id": "E14",
+        "last_seen": "T0-208800.000000",
+        "mention_count": 2,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Regale aus Eichenholz",
+        "first_seen": "T0-122400.000000",
+        "id": "E11",
+        "last_seen": "T0-122400.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Lorcan Pellingham",
+        "first_seen": "T0-122400.000000",
+        "id": "E6",
+        "last_seen": "T0-122400.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Dorf",
+        "first_seen": "T0-169200.000000",
+        "id": "E2",
+        "last_seen": "T0-169200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Kunden",
+        "first_seen": "T0-169200.000000",
+        "id": "E5",
+        "last_seen": "T0-169200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Enkelkinder",
+        "first_seen": "T0-169200.000000",
+        "id": "E3",
+        "last_seen": "T0-169200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Grete",
+        "first_seen": "T0-169200.000000",
+        "id": "E4",
+        "last_seen": "T0-169200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Marktplatz",
+        "first_seen": "T0-169200.000000",
+        "id": "E9",
+        "last_seen": "T0-169200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Tobiah",
+        "first_seen": "T0-208799.990000",
+        "id": "E12",
+        "last_seen": "T0-208799.990000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Pellingham",
+        "first_seen": "T0-208799.990000",
+        "id": "E10",
+        "last_seen": "T0-208799.990000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "M. Albers",
+        "first_seen": "T0-208800.000000",
+        "id": "E7",
+        "last_seen": "T0-208800.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "delivery note",
+        "first_seen": "T0-208800.000000",
+        "id": "E13",
+        "last_seen": "T0-208800.000000",
+        "mention_count": 1,
+        "metadata": {}
+      }
+    ],
+    "limit": 100,
+    "offset": 0,
+    "total": 14
+  }
+}

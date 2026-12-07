@@ -1,0 +1,80 @@
+# event_date (item timestamp) absent, null, naive, with an offset, and "unset" for a fact without a
+# date (04 §13 p.3; 08). Absent and null default to "now" of the frozen clock.
+# The clock moves 1m between retains so the "now" dates differ (equal dates tie temporal neighbours).
+name: S21p-dates
+corpus: synthetic
+steps:
+  - name: retain-absent
+    lint_allow: [no_event_date]
+    http:
+      method: POST
+      path: /v1/default/banks/s21p-dates/memories
+      body:
+        items:
+          - content: "The swimming pool on Copper Hill reopens after the winter break."
+            document_id: dates-absent
+        async: true
+  - advance_clock: {by: 1m}
+  - name: retain-null
+    lint_allow: [no_event_date]
+    http:
+      method: POST
+      path: /v1/default/banks/s21p-dates/memories
+      body:
+        items:
+          - content: "The library extended its Thursday opening hours until eight in the evening."
+            timestamp: null
+            document_id: dates-null
+        async: true
+  - advance_clock: {by: 1m}
+  - name: retain-naive
+    http:
+      method: POST
+      path: /v1/default/banks/s21p-dates/memories
+      body:
+        items:
+          - content: "The harbour festival committee met in the back room of the inn."
+            timestamp: "2026-02-14T18:30:00"
+            document_id: dates-naive
+        async: true
+  - advance_clock: {by: 1m}
+  - name: retain-offset
+    http:
+      method: POST
+      path: /v1/default/banks/s21p-dates/memories
+      body:
+        items:
+          - content: "Yusra Tarr called from Pune to say her flight lands on Tuesday afternoon."
+            timestamp: "2026-02-14T18:30:00+05:30"
+            document_id: dates-offset
+        async: true
+  - advance_clock: {by: 1m}
+  - name: retain-zulu
+    http:
+      method: POST
+      path: /v1/default/banks/s21p-dates/memories
+      body:
+        items:
+          - content: "The night bus timetable changed: the last bus now leaves the station at 00:40."
+            timestamp: "2026-02-28T23:10:00Z"
+            document_id: dates-zulu
+        async: true
+  - advance_clock: {by: 1m}
+  - name: retain-undated
+    lint_allow: [no_event_date]
+    http:
+      method: POST
+      path: /v1/default/banks/s21p-dates/memories
+      body:
+        items:
+          - content: "The river Lisse freezes only when the frost lasts longer than a week."
+            timestamp: unset
+            document_id: dates-unset
+        async: true
+  - name: recall
+    http:
+      method: POST
+      path: /v1/default/banks/s21p-dates/memories/recall
+      body: {query: "When does the last night bus leave?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - dump:
+  - invariants:

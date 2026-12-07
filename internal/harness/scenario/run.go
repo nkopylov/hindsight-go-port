@@ -1,0 +1,606 @@
+package scenario
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
+	"github.com/nkopylov/hindsight-go-port/internal/harness/dump"
+	"github.com/nkopylov/hindsight-go-port/internal/harness/invariants"
+	"github.com/nkopylov/hindsight-go-port/internal/harness/jcs"
+	"github.com/nkopylov/hindsight-go-port/internal/harness/replay"
+)
+
+// Proxy steps outside the scenario's own: the wait after the first start, and the final wait.
+const (
+	StepBoot  = "00-boot"
+	StepFinal = "final"
+)
+
+// Server is the server under test as the runner sees it.
+type Server interface {
+	// Start launches the server with env overrides for this start only and returns its base URL.
+	Start(ctx context.Context, env map[string]string) (string, error)
+	Stop() error
+	// ClockChanged returns once every process on the harness clock sees the new clock-file value.
+	ClockChanged(ctx context.Context) error
+}
+
+// Runner executes one scenario into Dir.
+type Runner struct {
+	Scenario   *Scenario
+	Dir        string
+	DB         *pgx.Conn
+	Schema     string
+	ClockFile  string
+	Server     Server
+	Proxy      *replay.Proxy // nil: steps are not announced to a proxy
+	Receiver   *Receiver
+	DumpConfig *dump.Config
+	Invariants *invariants.Suite
+	Dims       int
+	Timeout    time.Duration        // per quiescence wait
+	Templates  map[string]*Template // corpus/sdk-bodies, for hermes steps
+	Log        func(format string, a ...any)
+	// RealClock: production mode (prod.env). No clock file; clock steps are skipped, future retries
+	// are waited for, and an unexpected status or invariant violation is recorded instead of failing
+	// the run.
+	RealClock bool
+
+	now        func() (time.Time, error)
+	mismatches []string
+	invFails   []string
+
+	base       string
+	vars       map[string]string
+	workerOff  bool
+	quiescent  bool
+	pending    []*exchange // http steps not yet normalised
+	stepByName map[string]*StepResult
+	q          *Quiescer
+	ck         *clock.File
+}
+
+// StepResult is one entry of run.json.
+type StepResult struct {
+	Name     string `json:"name"`
+	Kind     string `json:"kind"`
+	Endpoint string `json:"endpoint,omitempty"` // http: "METHOD /path" with variables expanded
+	Status   int    `json:"status,omitempty"`
+	Dump     string `json:"dump,omitempty"` // directory relative to the run dir
+	Webhooks int    `json:"webhooks,omitempty"`
+}
+
+// Result is what a run produced; hsrun writes it to run.json with the proxy summary.
+type Result struct {
+	Scenario  string        `json:"scenario"`
+	Corpus    string        `json:"corpus"`
+	T0        string        `json:"t0"`
+	Steps     []*StepResult `json:"steps"`
+	FinalDump string        `json:"final_dump"`
+	// StatusMismatches and InvariantFailures: RealClock runs only (see Runner.RealClock).
+	StatusMismatches  []string `json:"status_mismatches,omitempty"`
+	InvariantFailures []string `json:"invariant_failures,omitempty"`
+}
+
+// exchange is steps/<name>/exchange.json.
+type exchange struct {
+	step     *StepResult
+	Method   string          `json:"method"`
+	Path     string          `json:"path"`
+	Request  json.RawMessage `json:"request,omitempty"` // as sent
+	Status   int             `json:"status"`
+	Body     json.RawMessage `json:"body"` // as received (a JSON string if the body is not JSON)
+	NormReq  any             `json:"normalized_request,omitempty"`
+	NormBody any             `json:"normalized_body"`
+}
+
+func (r *Runner) logf(format string, a ...any) {
+	if r.Log != nil {
+		r.Log(format, a...)
+	}
+}
+
+// Run executes every step. The server is started first and stopped at the end.
+func (r *Runner) Run(ctx context.Context) (res *Result, err error) {
+	sc := r.Scenario
+	res = &Result{Scenario: sc.Name, Corpus: sc.Corpus, T0: clock.Format(sc.T0)}
+	r.vars = map[string]string{}
+	if r.Receiver != nil {
+		r.vars["webhook_url"] = r.Receiver.URL
+	}
+	r.stepByName = map[string]*StepResult{}
+	for _, st := range sc.Steps {
+		if st.Kind != KindHermes {
+			continue
+		}
+		t := r.Templates[st.Hermes.Call]
+		if t == nil {
+			return res, fmt.Errorf("step %s: no SDK capture template %q (run hsrun capture)", st.Name, st.Hermes.Call)
+		}
+		st.Hermes.method = t.Method
+	}
+	defer func() { res.StatusMismatches, res.InvariantFailures = r.mismatches, r.invFails }()
+	r.now = func() (time.Time, error) { return clock.Real{}.Now(), nil }
+	if !r.RealClock {
+		if r.ck, err = clock.NewFile(r.ClockFile); err != nil {
+			return res, err
+		}
+		r.now = r.ck.Read
+	}
+	r.q = &Quiescer{DB: r.DB, Schema: r.Schema, Now: r.now, Timeout: r.Timeout, RealClock: r.RealClock,
+		Progress: func(s string) { r.logf("  waiting: %s", s) }}
+	if r.Proxy != nil {
+		r.q.Proxy = r.Proxy.Idle
+	}
+	if err := os.MkdirAll(filepath.Join(r.Dir, "steps"), 0o755); err != nil {
+		return res, err
+	}
+
+	r.announce(StepBoot)
+	if r.base, err = r.Server.Start(ctx, nil); err != nil {
+		return res, err
+	}
+	r.announce(StepBoot)
+	defer func() { err = errors.Join(err, r.Server.Stop()) }()
+	if err := r.wait(ctx, WaitOptions{}); err != nil {
+		return res, fmt.Errorf("after startup: %w", err)
+	}
+
+	for _, st := range sc.Steps {
+		sr := &StepResult{Name: st.Name, Kind: st.Kind}
+		res.Steps = append(res.Steps, sr)
+		r.stepByName[st.Name] = sr
+		if err := os.MkdirAll(filepath.Join(r.Dir, "steps", st.Name), 0o755); err != nil {
+			return res, err
+		}
+		r.announce(st.Name)
+		if r.Proxy != nil {
+			r.Proxy.Inject(st.Inject)
+		}
+		r.logf("%s", st.Name)
+		if err := r.step(ctx, st, sr); err != nil {
+			return res, fmt.Errorf("step %s: %w", st.Name, err)
+		}
+		if r.quiescent {
+			if err := r.flush(ctx, ""); err != nil {
+				return res, err
+			}
+		}
+	}
+	r.announce(StepFinal)
+	if err := r.wait(ctx, WaitOptions{}); err != nil {
+		return res, fmt.Errorf("final: %w", err)
+	}
+	res.FinalDump = "final-dump"
+	return res, r.flush(ctx, filepath.Join(r.Dir, res.FinalDump))
+}
+
+func (r *Runner) announce(step string) {
+	if r.Proxy != nil {
+		r.Proxy.SetStep(step)
+	}
+	if r.Receiver != nil {
+		r.Receiver.SetStep(step)
+	}
+}
+
+func (r *Runner) wait(ctx context.Context, o WaitOptions) error {
+	o.AllowPending = o.AllowPending || r.workerOff
+	if err := r.q.Wait(ctx, o); err != nil {
+		return err
+	}
+	r.quiescent = !o.AllowFutureRetry
+	return nil
+}
+
+func (r *Runner) step(ctx context.Context, st *Step, sr *StepResult) error {
+	if st.Mutating() {
+		r.quiescent = false
+	}
+	if r.RealClock && (st.Kind == KindAdvanceClock || st.Kind == KindAdvanceClockPastRetry) {
+		r.logf("  real clock: %s skipped", st.Kind)
+		if !st.WantsQuiescence() {
+			return nil
+		}
+		return r.wait(ctx, WaitOptions{})
+	}
+	switch st.Kind {
+	case KindHTTP:
+		if err := r.http(ctx, st, sr); err != nil {
+			return err
+		}
+	case KindHermes:
+		h := st.Hermes
+		args, err := h.HermesArgs()
+		if err != nil {
+			return err
+		}
+		t := r.Templates[h.Call]
+		method, path, body, err := t.Request(args)
+		if err != nil {
+			return err
+		}
+		headers := map[string]string{}
+		for _, k := range SentHeaders {
+			if v, ok := t.Headers[k]; ok {
+				headers[k] = v
+			}
+		}
+		if err := r.send(ctx, st, sr, method, path, body, headers, h.Expect, h.Capture); err != nil {
+			return err
+		}
+	case KindAdvanceClock:
+		cur, err := r.ck.Read()
+		if err != nil {
+			return err
+		}
+		next := cur
+		if st.Advance.By != "" {
+			d, _ := ParseDuration(st.Advance.By)
+			next = cur.Add(d)
+		} else if next, err = clock.Parse(st.Advance.To); err != nil {
+			return err
+		}
+		if !next.After(cur) {
+			return fmt.Errorf("clock would not move forward: %s -> %s", clock.Format(cur), clock.Format(next))
+		}
+		if err := r.setClock(ctx, next); err != nil {
+			return err
+		}
+	case KindAdvanceClockPastRetry:
+		if err := r.wait(ctx, WaitOptions{AllowFutureRetry: true}); err != nil {
+			return err
+		}
+		cur, err := r.ck.Read()
+		if err != nil {
+			return err
+		}
+		t, ok, err := r.q.MaxPendingRetry(ctx)
+		if err != nil {
+			return err
+		}
+		if !ok || !t.After(cur) {
+			return errors.New("no pending operation waits for a next_retry_at after the clock file")
+		}
+		if err := r.setClock(ctx, t.Add(time.Second)); err != nil {
+			return err
+		}
+	case KindWaitQuiescent:
+		return r.wait(ctx, WaitOptions{})
+	case KindRestartServer:
+		if err := r.Server.Stop(); err != nil {
+			return err
+		}
+		var err error
+		if r.base, err = r.Server.Start(ctx, st.Restart.Env); err != nil {
+			return err
+		}
+		r.announce(st.Name) // ends the proxy's startup window
+		r.workerOff = strings.EqualFold(st.Restart.Env["HINDSIGHT_API_WORKER_ENABLED"], "false")
+	case KindAnalyze:
+		_, err := r.DB.Exec(ctx, "ANALYZE")
+		return err
+	case KindDump:
+		if !r.quiescent {
+			if err := r.wait(ctx, WaitOptions{}); err != nil {
+				return err
+			}
+		}
+		sr.Dump = filepath.Join("steps", st.Name, "dump")
+		return r.flush(ctx, filepath.Join(r.Dir, sr.Dump))
+	case KindInvariants:
+		if !r.quiescent {
+			if err := r.wait(ctx, WaitOptions{}); err != nil {
+				return err
+			}
+		}
+		return r.invariants(ctx, st)
+	}
+	if st.WantsQuiescence() {
+		return r.wait(ctx, WaitOptions{})
+	}
+	return nil
+}
+
+func (r *Runner) setClock(ctx context.Context, t time.Time) error {
+	r.logf("  clock -> %s", clock.Format(t))
+	if err := clock.WriteFile(r.ClockFile, t); err != nil {
+		return err
+	}
+	return r.Server.ClockChanged(ctx)
+}
+
+var httpClient = &http.Client{Timeout: 30 * time.Minute}
+
+func (r *Runner) http(ctx context.Context, st *Step, sr *StepResult) error {
+	h := st.HTTP
+	path, err := Expand(h.Path, r.vars)
+	if err != nil {
+		return fmt.Errorf("path: %w", err)
+	}
+	var body []byte
+	if h.Body != nil {
+		if body, err = nodeJSON(h.Body, r.vars); err != nil {
+			return fmt.Errorf("body: %w", err)
+		}
+	}
+	var headers map[string]string
+	if body != nil {
+		headers = map[string]string{"Content-Type": "application/json"}
+	}
+	return r.send(ctx, st, sr, h.Method, path, body, headers, h.Expect, h.Capture)
+}
+
+// send makes one request; body nil sends none.
+func (r *Runner) send(ctx context.Context, st *Step, sr *StepResult, method, path string, body []byte,
+	headers map[string]string, expect int, captures map[string]string) error {
+	ex := &exchange{step: sr, Method: method, Path: path}
+	sr.Endpoint = method + " " + path
+	var rd io.Reader
+	if body != nil {
+		ex.Request = body
+		rd = bytes.NewReader(body)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, r.base+path, rd)
+	if err != nil {
+		return err
+	}
+	for k, v := range headers {
+		req.Header.Set(k, v)
+	}
+	resp, err := httpClient.Do(req)
+	if err != nil {
+		return err
+	}
+	raw, err := io.ReadAll(resp.Body)
+	_ = resp.Body.Close()
+	if err != nil {
+		return err
+	}
+	ex.Status, sr.Status = resp.StatusCode, resp.StatusCode
+	if json.Valid(raw) && len(bytes.TrimSpace(raw)) > 0 {
+		ex.Body = raw
+	} else {
+		ex.Body, _ = json.Marshal(string(raw))
+	}
+	r.pending = append(r.pending, ex)
+	if err := writeJSON(filepath.Join(r.Dir, "steps", st.Name, "exchange.json"), ex); err != nil {
+		return err
+	}
+	if expect != 0 && resp.StatusCode != expect || expect == 0 && resp.StatusCode/100 != 2 {
+		want := "2xx"
+		if expect != 0 {
+			want = fmt.Sprint(expect)
+		}
+		if r.RealClock {
+			m := fmt.Sprintf("%s: %s: status %d, want %s", st.Name, sr.Endpoint, resp.StatusCode, want)
+			r.mismatches = append(r.mismatches, m)
+			r.logf("  status mismatch, recorded: %s", m)
+			return nil
+		}
+		return fmt.Errorf("%s: status %d, want %s: %.500s", sr.Endpoint, resp.StatusCode, want, raw)
+	}
+	for name, dotted := range captures {
+		v, err := capture(raw, dotted)
+		if err != nil {
+			return fmt.Errorf("capture %s: %w", name, err)
+		}
+		r.vars[name] = v
+	}
+	return nil
+}
+
+func capture(body []byte, dotted string) (string, error) {
+	var v any
+	if err := json.Unmarshal(body, &v); err != nil {
+		return "", err
+	}
+	for _, k := range strings.Split(dotted, ".") {
+		m, ok := v.(map[string]any)
+		if !ok {
+			return "", fmt.Errorf("%s: %q is not inside an object", dotted, k)
+		}
+		if v, ok = m[k]; !ok {
+			return "", fmt.Errorf("%s: no key %q", dotted, k)
+		}
+	}
+	if s, ok := v.(string); ok {
+		return s, nil
+	}
+	b, err := json.Marshal(v)
+	return string(b), err
+}
+
+// flush takes a dump of the quiescent database (written to dir if set), normalises the pending http
+// exchanges and webhook deliveries with its label map (14 §8.4) and writes them.
+func (r *Runner) flush(ctx context.Context, dir string) error {
+	deliveries := []Delivery(nil)
+	if r.Receiver != nil {
+		deliveries = r.Receiver.Take()
+	}
+	if dir == "" && len(r.pending) == 0 && len(deliveries) == 0 {
+		return nil
+	}
+	res, err := dump.Dump(ctx, r.DB, dump.Options{Schema: r.Schema, T0: r.Scenario.T0, Config: r.DumpConfig})
+	if err != nil {
+		return fmt.Errorf("dump: %w", err)
+	}
+	if r.Receiver != nil {
+		scrubTables(res, r.Receiver.URL, WebhookURLPlaceholder)
+	}
+	if dir != "" {
+		if err := res.Write(dir); err != nil {
+			return err
+		}
+	}
+	norm := func(raw []byte) (any, error) {
+		if r.Receiver != nil {
+			raw = bytes.ReplaceAll(raw, []byte(r.Receiver.URL), []byte(WebhookURLPlaceholder))
+		}
+		return dump.NormalizeResponse(raw, res.Labels, r.Scenario.T0, r.DumpConfig)
+	}
+	for _, ex := range r.pending {
+		if ex.Request != nil {
+			if ex.NormReq, err = norm(ex.Request); err != nil {
+				return err
+			}
+		}
+		if ex.NormBody, err = norm(ex.Body); err != nil {
+			return err
+		}
+		if err := writeJSON(filepath.Join(r.Dir, "steps", ex.step.Name, "exchange.json"), ex); err != nil {
+			return err
+		}
+	}
+	r.pending = nil
+	for _, d := range deliveries {
+		headers := map[string]any{}
+		for k, v := range d.Headers {
+			headers[k] = v
+		}
+		obj := map[string]any{"method": d.Method, "path": d.Path, "query": d.Query, "headers": headers}
+		var body any = d.Body
+		if v, err := jcs.Decode([]byte(d.Body)); err == nil {
+			body = v
+		}
+		obj["body"] = body
+		raw, err := jcs.Marshal(obj)
+		if err != nil {
+			return err
+		}
+		n, err := norm(raw)
+		if err != nil {
+			return err
+		}
+		line, err := jcs.Marshal(n)
+		if err != nil {
+			return err
+		}
+		step := d.Step
+		sr := r.stepByName[step]
+		if sr == nil {
+			step = "_unattributed"
+		} else {
+			sr.Webhooks++
+		}
+		if err := appendLine(filepath.Join(r.Dir, "steps", step, "webhooks.jsonl"), line); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// WebhookURLPlaceholder replaces the receiver URL (a free port per run) in dumps and bodies.
+const WebhookURLPlaceholder = "${webhook_url}"
+
+// scrubTables replaces old with repl in every dumped row and keeps each table's lines sorted.
+func scrubTables(res *dump.Result, old, repl string) {
+	for name, lines := range res.Tables {
+		changed := false
+		for i, l := range lines {
+			if strings.Contains(l, old) {
+				lines[i] = strings.ReplaceAll(l, old, repl)
+				changed = true
+			}
+		}
+		if changed {
+			slices.Sort(lines)
+			res.Tables[name] = lines
+		}
+	}
+}
+
+func (r *Runner) invariants(ctx context.Context, st *Step) error {
+	now, err := r.now()
+	if err != nil {
+		return err
+	}
+	rep, err := invariants.Run(ctx, r.DB, r.Invariants, invariants.Options{Phase: invariants.PhaseAfterQuiescence,
+		Now: now, Dims: r.Dims, Schemas: []string{r.Schema}})
+	if err != nil {
+		return err
+	}
+	var expect map[string]string
+	if st.Invariants != nil {
+		expect = st.Invariants.ExpectViolations
+	}
+	out := struct {
+		invariants.Report
+		ExpectedViolations map[string]string `json:"expected_violations,omitempty"`
+	}{rep, expect}
+	if err := writeJSON(filepath.Join(r.Dir, "steps", st.Name, "invariants.json"), out); err != nil {
+		return err
+	}
+	err = checkInvariants(rep, expect)
+	if err != nil && r.RealClock {
+		r.invFails = append(r.invFails, st.Name+": "+err.Error())
+		r.logf("  invariant failure, recorded: %v", err)
+		return nil
+	}
+	return err
+}
+
+// checkInvariants fails on a gate violation not in expect, and on an expected violation that is absent.
+func checkInvariants(rep invariants.Report, expect map[string]string) error {
+	seen := map[string]bool{}
+	ok := true
+	for _, res := range rep.Results {
+		if _, exp := expect[res.Name]; exp {
+			seen[res.Name] = seen[res.Name] || res.Rows > 0
+			continue
+		}
+		ok = ok && res.Status() != "FAIL"
+	}
+	var stale []string
+	for name, id := range expect {
+		if !seen[name] {
+			stale = append(stale, fmt.Sprintf("%s (%s)", name, id))
+		}
+	}
+	slices.Sort(stale)
+	if !ok {
+		var b strings.Builder
+		_ = rep.WriteText(&b)
+		return fmt.Errorf("invariants violated:\n%s", b.String())
+	}
+	if len(stale) > 0 {
+		return fmt.Errorf("expected invariant violations not seen, remove them from the step: %s", strings.Join(stale, ", "))
+	}
+	return nil
+}
+
+func writeJSON(path string, v any) error {
+	b, err := json.MarshalIndent(v, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(path, append(b, '\n'), 0o644)
+}
+
+func appendLine(path string, line []byte) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+	if err != nil {
+		return err
+	}
+	_, err = f.Write(append(line, '\n'))
+	return errors.Join(err, f.Close())
+}

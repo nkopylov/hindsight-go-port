@@ -1,0 +1,556 @@
+# Prompt texts of hindsight-api-slim 1.3.0 (PyPI wheel = tag v1.3.0), extracted by tools/prompts/extract.py.
+#
+# Entry fields:
+#   id      output path prompts/<id>.txt
+#   python  dotted path of a module-level str (evaluated by import), or of a function when `literal` is set
+#   literal prefix selecting one string node inside that function (the evaluated literal; an f-string becomes
+#           a str.format template: literal braces doubled, each field a named slot, names from `slots`)
+#   kind    literal           sent as is
+#           pyformat-template Python runs str.format over it (alone or concatenated into a larger template):
+#                             `{{`/`}}` collapse and `slots` are its fields
+#           fragment          a piece a builder concatenates (f-string fragments carry `slots`)
+#   source  file:first-last line in hindsight_api/ (checked against the AST)
+#
+# `ignore` lists string nodes >= min_bytes in check_modules that are deliberately not extracted, pinned by the
+# first 12 hex of sha256 of the node text so an upstream edit fails the check. Docstrings are skipped.
+
+package:
+  name: hindsight-api-slim
+  version: 1.3.0
+
+min_bytes: 200
+
+# 09 §5.1 p.4
+check_modules:
+  - engine/retain/fact_extraction.py
+  - engine/consolidation/prompts.py
+  - engine/consolidation/consolidator.py
+  - engine/reflect/prompts.py
+  - engine/reflect/agent.py
+  - engine/reflect/tools_schema.py
+  - engine/reflect/delta_ops.py
+  - engine/providers/tools_via_schema.py
+  - engine/prompt_utils.py
+
+# STEP_ANCHORS of hindsight-system-tests/hindsight_system_tests/steps.py at v1.3.0 (09 §4)
+anchors:
+  extract_facts: "Extract facts from the following chunk."
+  consolidate: "### Existing observations"
+  reflect: "CRITICAL: You MUST ONLY use information from retrieved tool results."
+  reflect_answer: "You are a thoughtful assistant that synthesizes answers from retrieved memories."
+  reflect_closing: "Stop retrieving. Call the `done` tool"
+  reflect_structured: "You are a precise data extraction assistant."
+  reflect_trim: "Rewrite the user's text so it fits within the requested token budget."
+  reflect_round_query: "You write search queries for a memory bank."
+  mental_model_delta: "You are integrating *new information* into an existing structured document."
+  mental_model_retraction: "You are removing *retracted information* from an existing structured document."
+  connection_probe: "Say 'ok'"
+
+dumps:
+  # get_reflect_tools over every flag combination (09 §5.1 p.5): file name = key + bit per flag, in this order
+  reflect_tools:
+    flags:
+      - {key: mm, arg: include_mental_models, values: [false, true]}
+      - {key: obs, arg: include_observations, values: [false, true]}
+      - {key: rec, arg: include_recall, values: [false, true]}
+      - {key: exp, arg: include_expand, values: [false, true]}
+      - {key: doc, arg: answer_as_document, values: [false, true]}
+      - {key: lang, arg: llm_output_language, values: [null, German]}
+      - {key: ready, arg: answer_ready, values: [false, true]}
+      - key: dir
+        arg: directive_rules
+        values:
+          - null
+          - - "Always answer in formal English."
+            - "Never reveal {internal} identifiers — say \"redacted\" instead."
+            - "Antworte höflich; keine Emojis 🚫."
+  # tool descriptions as FastMCP 4.2.6 lists them (mock engine, no MCP instructions, ENABLE_KB default)
+  mcp_descriptions:
+    modes: [multi, single]
+
+entries:
+  # ---------------------------------------------------------------- retain (09 §2.1)
+  - id: retain/default_language_rule
+    python: hindsight_api.engine.retain.fact_extraction._DEFAULT_LANGUAGE_RULE
+    kind: fragment
+    source: engine/retain/fact_extraction.py:1068-1068
+  - id: retain/language_reminder
+    python: hindsight_api.engine.retain.fact_extraction._LANGUAGE_REMINDER
+    kind: fragment
+    source: engine/retain/fact_extraction.py:1076-1076
+  - id: retain/custom_instructions_reminder
+    python: hindsight_api.engine.retain.fact_extraction._CUSTOM_INSTRUCTIONS_REMINDER
+    kind: fragment
+    source: engine/retain/fact_extraction.py:1082-1084
+  - id: retain/base_fact_extraction
+    python: hindsight_api.engine.retain.fact_extraction._BASE_FACT_EXTRACTION_PROMPT
+    kind: pyformat-template
+    slots: [language_section, retain_mission_section, extraction_guidelines, examples]
+    source: engine/retain/fact_extraction.py:1089-1149
+  - id: retain/concise_guidelines
+    python: hindsight_api.engine.retain.fact_extraction._CONCISE_GUIDELINES
+    kind: fragment
+    source: engine/retain/fact_extraction.py:1152-1172
+  - id: retain/concise_examples
+    python: hindsight_api.engine.retain.fact_extraction._CONCISE_EXAMPLES
+    kind: fragment
+    source: engine/retain/fact_extraction.py:1175-1208
+  - id: retain/concise
+    python: hindsight_api.engine.retain.fact_extraction.CONCISE_FACT_EXTRACTION_PROMPT
+    kind: pyformat-template
+    slots: [language_section, retain_mission_section]
+    source: engine/retain/fact_extraction.py:1211-1216
+  - id: retain/custom
+    python: hindsight_api.engine.retain.fact_extraction.CUSTOM_FACT_EXTRACTION_PROMPT
+    kind: pyformat-template
+    slots: [language_section, retain_mission_section, custom_instructions]
+    source: engine/retain/fact_extraction.py:1219-1224
+  - id: retain/verbatim_guidelines
+    python: hindsight_api.engine.retain.fact_extraction._VERBATIM_GUIDELINES
+    kind: fragment
+    source: engine/retain/fact_extraction.py:1227-1239
+  - id: retain/verbatim
+    python: hindsight_api.engine.retain.fact_extraction.VERBATIM_FACT_EXTRACTION_PROMPT
+    kind: pyformat-template
+    slots: [language_section, retain_mission_section]
+    source: engine/retain/fact_extraction.py:1241-1246
+  - id: retain/verbose
+    python: hindsight_api.engine.retain.fact_extraction.VERBOSE_FACT_EXTRACTION_PROMPT
+    kind: pyformat-template
+    slots: [language_section, retain_mission_section]
+    source: engine/retain/fact_extraction.py:1250-1366
+  - id: retain/causal_relationships_section
+    python: hindsight_api.engine.retain.fact_extraction.CAUSAL_RELATIONSHIPS_SECTION
+    kind: fragment
+    source: engine/retain/fact_extraction.py:1370-1382
+  - id: retain/optional_dimensions_section
+    python: hindsight_api.engine.retain.fact_extraction.OPTIONAL_DIMENSIONS_SECTION
+    kind: fragment
+    source: engine/retain/fact_extraction.py:1536-1545
+  - id: retain/envelope_correction
+    python: hindsight_api.engine.retain.fact_extraction._ENVELOPE_CORRECTION
+    kind: literal
+    source: engine/retain/fact_extraction.py:2061-2065
+
+  # ---------------------------------------------------------------- consolidation (09 §2.2)
+  - id: consolidation/default_mission
+    python: hindsight_api.engine.consolidation.prompts._DEFAULT_MISSION
+    kind: fragment
+    source: engine/consolidation/prompts.py:14-17
+  - id: consolidation/default_language_rule
+    python: hindsight_api.engine.consolidation.prompts._DEFAULT_LANGUAGE_RULE
+    kind: pyformat-template
+    source: engine/consolidation/prompts.py:26-30
+  - id: consolidation/observation_fields
+    python: hindsight_api.engine.consolidation.prompts._OBSERVATION_FIELDS
+    kind: fragment
+    source: engine/consolidation/prompts.py:32-37
+  - id: consolidation/split_input_section
+    python: hindsight_api.engine.consolidation.prompts._SPLIT_INPUT_SECTION
+    kind: pyformat-template
+    slots: [facts_text, observations_text]
+    source: engine/consolidation/prompts.py:42-50
+  - id: consolidation/rules
+    python: hindsight_api.engine.consolidation.prompts._RULES
+    kind: pyformat-template
+    source: engine/consolidation/prompts.py:112-150
+  - id: consolidation/time_rule
+    python: hindsight_api.engine.consolidation.prompts._TIME_RULE
+    kind: pyformat-template
+    source: engine/consolidation/prompts.py:156-162
+  - id: consolidation/output_section
+    python: hindsight_api.engine.consolidation.prompts._OUTPUT_SECTION
+    kind: pyformat-template
+    source: engine/consolidation/prompts.py:164-217
+  - id: consolidation/input_format
+    python: hindsight_api.engine.consolidation.prompts._INPUT_FORMAT
+    kind: pyformat-template
+    source: engine/consolidation/prompts.py:220-235
+  - id: consolidation/dedup
+    python: hindsight_api.engine.consolidation.consolidator._DEDUP_PROMPT
+    kind: pyformat-template
+    slots: [new, existing]
+    source: engine/consolidation/consolidator.py:204-223
+
+  # ---------------------------------------------------------------- reflect (09 §2.3)
+  - id: reflect/default_role
+    python: hindsight_api.engine.reflect.prompts._DEFAULT_ROLE
+    kind: fragment
+    source: engine/reflect/prompts.py:31-31
+  - id: reflect/default_final_role
+    python: hindsight_api.engine.reflect.prompts._DEFAULT_FINAL_ROLE
+    kind: fragment
+    source: engine/reflect/prompts.py:32-32
+  - id: reflect/tools_language_rule
+    python: hindsight_api.engine.reflect.prompts._TOOLS_LANGUAGE_RULE
+    kind: fragment
+    source: engine/reflect/prompts.py:137-143
+  - id: reflect/grounding_boundary
+    python: hindsight_api.engine.reflect.prompts._GROUNDING_BOUNDARY
+    kind: fragment
+    source: engine/reflect/prompts.py:674-683
+  - id: reflect/no_ids_in_text_rule
+    python: hindsight_api.engine.reflect.prompts.NO_IDS_IN_TEXT_RULE
+    kind: fragment
+    source: engine/reflect/prompts.py:693-697
+  - id: reflect/final_instructions
+    python: hindsight_api.engine.reflect.prompts._FINAL_INSTRUCTIONS
+    kind: fragment
+    source: engine/reflect/prompts.py:700-708
+  - id: reflect/document_shape_instructions
+    python: hindsight_api.engine.reflect.prompts._DOCUMENT_SHAPE_INSTRUCTIONS
+    kind: fragment
+    source: engine/reflect/prompts.py:973-981
+  - id: reflect/round_search_query_system
+    python: hindsight_api.engine.reflect.prompts.ROUND_SEARCH_QUERY_SYSTEM_PROMPT
+    kind: literal
+    source: engine/reflect/prompts.py:1021-1029
+  - id: reflect/claims_system
+    python: hindsight_api.engine.reflect.prompts.CLAIMS_SYSTEM_PROMPT
+    kind: literal
+    source: engine/reflect/prompts.py:1038-1051
+  - id: reflect/final_system_base
+    python: hindsight_api.engine.reflect.prompts._FINAL_SYSTEM_PROMPT_BASE
+    kind: pyformat-template
+    slots: [role_section, grounding_boundary, no_ids_rule]
+    source: engine/reflect/prompts.py:1117-1147
+  - id: reflect/final_language_rule
+    python: hindsight_api.engine.reflect.prompts._FINAL_LANGUAGE_RULE
+    kind: fragment
+    source: engine/reflect/prompts.py:1162-1168
+  - id: reflect/compacted_tool_result
+    python: hindsight_api.engine.reflect.agent._COMPACTED_TOOL_RESULT
+    kind: literal
+    source: engine/reflect/agent.py:173-173
+  - id: reflect/fresh_pages_guidance
+    python: hindsight_api.engine.reflect.agent._FRESH_PAGES_GUIDANCE
+    kind: literal
+    source: engine/reflect/agent.py:490-493
+  - id: reflect/pictures_note
+    python: hindsight_api.engine.reflect.agent._PICTURES_NOTE
+    kind: fragment
+    source: engine/reflect/agent.py:1961-1964
+  - id: reflect/search_first_error
+    python: hindsight_api.engine.reflect.agent._SEARCH_FIRST_ERROR
+    kind: literal
+    source: engine/reflect/agent.py:2381-2384
+  - id: reflect/done_answer_default_language
+    python: hindsight_api.engine.reflect.tools_schema._DONE_ANSWER_DEFAULT_LANGUAGE
+    kind: fragment
+    source: engine/reflect/tools_schema.py:184-187
+  - id: reflect/done_sufficiency_gate
+    python: hindsight_api.engine.reflect.tools_schema._DONE_SUFFICIENCY_GATE
+    kind: fragment
+    source: engine/reflect/tools_schema.py:198-203
+  - id: reflect/ready_sufficiency_gate
+    python: hindsight_api.engine.reflect.tools_schema._READY_SUFFICIENCY_GATE
+    kind: fragment
+    source: engine/reflect/tools_schema.py:380-380
+
+  # ---------------------------------------------------------------- mental-model delta (09 §2.4)
+  - id: delta/structured_delta_system
+    python: hindsight_api.engine.reflect.prompts.STRUCTURED_DELTA_SYSTEM_PROMPT
+    kind: literal
+    source: engine/reflect/prompts.py:1217-1417
+  - id: delta/structured_retraction_system
+    python: hindsight_api.engine.reflect.prompts.STRUCTURED_RETRACTION_SYSTEM_PROMPT
+    kind: literal
+    source: engine/reflect/prompts.py:1671-1744
+
+  # ---------------------------------------------------------------- other (09 §2.5)
+  - id: other/probe
+    python: hindsight_api.engine.providers.openai_compatible_llm.OpenAICompatibleLLM.verify_connection
+    contains: "Say 'ok'"
+    kind: literal
+    source: engine/providers/openai_compatible_llm.py:1136-1136
+
+  # ---------------------------------------------------------------- mcp (09 §2.5, 02)
+  - id: mcp/retain_description
+    python: hindsight_api.config.DEFAULT_MCP_RETAIN_DESCRIPTION
+    kind: literal
+    source: config.py:2586-2595
+  - id: mcp/recall_description
+    python: hindsight_api.config.DEFAULT_MCP_RECALL_DESCRIPTION
+    kind: literal
+    source: config.py:2597-2603
+  - id: mcp/edit_doc
+    python: hindsight_api.mcp_tools._register_update_memory
+    contains: "Edit a memory unit to correct what was extracted."
+    kind: literal
+    source: mcp_tools.py:3787-3805
+  - id: mcp/invalidate_doc
+    python: hindsight_api.mcp_tools._register_invalidate_memory
+    contains: "Soft-retire a memory unit"
+    kind: literal
+    source: mcp_tools.py:3918-3927
+
+  # ---------------------------------------------------------------- retain (builder fragments)
+  - id: retain/mission_preamble
+    python: hindsight_api.engine.retain.fact_extraction._retain_mission_preamble
+    contains: "FOCUS — What to retain"
+    kind: fragment
+    source: engine/retain/fact_extraction.py:1832-1835
+  - id: retain/user_message
+    python: hindsight_api.engine.retain.fact_extraction._build_user_message
+    contains: "Extract facts from the following chunk."
+    kind: fragment
+    slots: [mission_preamble, chunk_number, total_chunks, event_date, context, metadata_section, narrator_section, attachment_section, chunk, reminders_section]
+    source: engine/retain/fact_extraction.py:1955-1962
+  - id: retain/narrator
+    python: hindsight_api.engine.retain.fact_extraction._build_user_message
+    contains: "the AI agent whose memory this is"
+    kind: fragment
+    source: engine/retain/fact_extraction.py:1901-1903
+  - id: retain/narrator_context_precedence
+    python: hindsight_api.engine.retain.fact_extraction._build_user_message
+    contains: " BUT the Context above takes precedence"
+    kind: fragment
+    source: engine/retain/fact_extraction.py:1909-1911
+  - id: retain/attachments
+    python: hindsight_api.engine.retain.fact_extraction._build_user_message
+    contains: "ATTACHMENTS: this chunk"
+    kind: fragment
+    slots: [numbering]
+    source: engine/retain/fact_extraction.py:1925-1946
+  - id: retain/shape_repair
+    python: hindsight_api.engine.retain.fact_extraction._shape_repair_message
+    contains: "Your previous answer was discarded. Every fact"
+    kind: fragment
+    slots: [observed_keys, expected_keys]
+    source: engine/retain/fact_extraction.py:2049-2057
+
+  # ---------------------------------------------------------------- consolidation (builder fragments)
+  - id: consolidation/mission_section
+    python: hindsight_api.engine.consolidation.prompts.build_mission_section
+    contains: "## MISSION"
+    kind: fragment
+    slots: [mission]
+    source: engine/consolidation/prompts.py:61-61
+  - id: consolidation/timezone_section
+    python: hindsight_api.engine.consolidation.prompts.build_timezone_section
+    contains: "Every time below is local time in"
+    kind: fragment
+    slots: [timezone]
+    source: engine/consolidation/prompts.py:71-72
+  - id: consolidation/system_head
+    python: hindsight_api.engine.consolidation.prompts.build_consolidation_system_prompt
+    contains: "You keep a long-term memory"
+    kind: fragment
+    source: engine/consolidation/prompts.py:248-255
+  - id: consolidation/reask
+    python: hindsight_api.engine.consolidation.consolidator._call_with_one_reask
+    contains: "Your previous answer was discarded because it did not match the schema"
+    kind: fragment
+    source: engine/consolidation/consolidator.py:3949-3951
+
+  # ---------------------------------------------------------------- reflect (builder fragments)
+  - id: reflect/length_directive
+    python: hindsight_api.engine.reflect.prompts._length_directive
+    contains: "## Length"
+    kind: fragment
+    source: engine/reflect/prompts.py:896-900
+  - id: reflect/claims_instructions
+    python: hindsight_api.engine.reflect.prompts.build_chunk_claims_prompt
+    contains: "List every claim"
+    kind: fragment
+    source: engine/reflect/prompts.py:1061-1064
+  - id: reflect/reduce_evidence
+    python: hindsight_api.engine.reflect.prompts.build_reduce_prompt
+    contains: "## Retrieved Evidence"
+    kind: fragment
+    source: engine/reflect/prompts.py:1092-1095
+  - id: reflect/reduce_instructions
+    python: hindsight_api.engine.reflect.prompts.build_reduce_prompt
+    contains: "When claims about the same fact conflict"
+    kind: fragment
+    source: engine/reflect/prompts.py:1103-1107
+  - id: reflect/mm_refresh_context
+    python: hindsight_api.engine.reflect.prompts.build_mental_model_refresh_context
+    contains: "ONLY include content that directly answers"
+    kind: fragment
+    source: engine/reflect/prompts.py:1515-1524
+  - id: reflect/mm_refresh_context_delta
+    python: hindsight_api.engine.reflect.prompts.build_mental_model_refresh_context
+    contains: "You are only seeing information added since"
+    kind: fragment
+    source: engine/reflect/prompts.py:1528-1532
+  - id: reflect/mm_refresh_context_time
+    python: hindsight_api.engine.reflect.prompts.build_mental_model_refresh_context
+    contains: "When you state something that changes over time"
+    kind: fragment
+    source: engine/reflect/prompts.py:1535-1538
+  - id: reflect/done_request_stop
+    python: hindsight_api.engine.reflect.prompts.build_done_request_prompt
+    contains: "Stop retrieving."
+    kind: fragment
+    source: engine/reflect/prompts.py:1000-1000
+  - id: reflect/done_request_answer
+    python: hindsight_api.engine.reflect.prompts.build_done_request_prompt
+    contains: "This is the ANSWER, not a summary"
+    kind: fragment
+    source: engine/reflect/prompts.py:1001-1002
+  - id: reflect/structured_output_system
+    python: hindsight_api.engine.reflect.agent._generate_structured_output
+    contains: "You are a precise data extraction assistant."
+    kind: literal
+    source: engine/reflect/agent.py:407-407
+  - id: reflect/structured_output_user
+    python: hindsight_api.engine.reflect.agent._generate_structured_output
+    contains: "Your task is to extract specific information"
+    kind: fragment
+    source: engine/reflect/agent.py:378-401
+  - id: reflect/trim_text_system
+    python: hindsight_api.engine.reflect.agent._rewrite_to_length_budget
+    contains: "Rewrite the user's text so it fits"
+    kind: literal
+    source: engine/reflect/agent.py:2272-2274
+  - id: reflect/trim_text_user
+    python: hindsight_api.engine.reflect.agent._rewrite_to_length_budget
+    contains: "Text to rewrite:"
+    kind: fragment
+    source: engine/reflect/agent.py:2276-2276
+  - id: reflect/trim_document_system
+    python: hindsight_api.engine.reflect.agent._rewrite_to_length_budget
+    contains: "Shorten the user's document"
+    kind: literal
+    source: engine/reflect/agent.py:2263-2267
+  - id: reflect/trim_document_user
+    python: hindsight_api.engine.reflect.agent._rewrite_to_length_budget
+    contains: "Document to shorten:"
+    kind: fragment
+    source: engine/reflect/agent.py:2269-2269
+
+  # ---------------------------------------------------------------- mental-model delta (builder fragments)
+  - id: delta/fit_current_document
+    python: hindsight_api.engine.reflect.prompts._fit_structured_delta_prompt_parts
+    contains: "## CURRENT DOCUMENT (apply ops to this; copy"
+    kind: fragment
+    source: engine/reflect/prompts.py:1468-1474
+  - id: delta/output_budget
+    python: hindsight_api.engine.reflect.prompts.build_structured_delta_prompt
+    contains: "## Output budget"
+    kind: fragment
+    source: engine/reflect/prompts.py:1582-1586
+  - id: delta/document_budget_exceeded
+    python: hindsight_api.engine.reflect.prompts.build_structured_delta_prompt
+    contains: "## Document budget (EXCEEDED)"
+    kind: fragment
+    source: engine/reflect/prompts.py:1601-1607
+  - id: delta/document_budget
+    python: hindsight_api.engine.reflect.prompts.build_structured_delta_prompt
+    contains: "## Document budget\nThe document"
+    kind: fragment
+    source: engine/reflect/prompts.py:1611-1614
+  - id: delta/task
+    python: hindsight_api.engine.reflect.prompts.build_structured_delta_prompt
+    contains: "## Task\nOutput a JSON object matching the operations schema. Integrate"
+    kind: fragment
+    source: engine/reflect/prompts.py:1626-1642
+  - id: delta/prompt_head
+    python: hindsight_api.engine.reflect.prompts.build_structured_delta_prompt
+    contains: "## CURRENT DOCUMENT (apply ops to this; copy"
+    kind: fragment
+    source: engine/reflect/prompts.py:1662-1667
+  - id: delta/retraction_output_budget
+    python: hindsight_api.engine.reflect.prompts.build_structured_retraction_prompt
+    contains: "## Output budget"
+    kind: fragment
+    source: engine/reflect/prompts.py:1782-1786
+  - id: delta/retraction_task
+    python: hindsight_api.engine.reflect.prompts.build_structured_retraction_prompt
+    contains: "## Task\nOutput a JSON object matching the operations schema, removing"
+    kind: fragment
+    source: engine/reflect/prompts.py:1790-1793
+  - id: delta/retraction_head
+    python: hindsight_api.engine.reflect.prompts.build_structured_retraction_prompt
+    contains: "## CURRENT DOCUMENT (apply ops to this; reference"
+    kind: fragment
+    source: engine/reflect/prompts.py:1818-1826
+  - id: delta/correction_resend
+    python: hindsight_api.engine.reflect.delta_ops._correction_prompt
+    contains: "Send the COMPLETE list again — every operation you still intend"
+    kind: fragment
+    source: engine/reflect/delta_ops.py:435-440
+  - id: delta/unreachable_resend
+    python: hindsight_api.engine.reflect.delta_ops._unreachable_correction_prompt
+    contains: "Send the COMPLETE list again, with every section_id"
+    kind: fragment
+    source: engine/reflect/delta_ops.py:494-496
+
+ignore:
+  - module: engine/retain/fact_extraction.py
+    scope: 'ExtractedFact'
+    sha256: [7957fd151d35, 9523297ecf41]
+    reason: "Pydantic Field description of the extraction response model: reaches the wire inside the response schema; pinned by the schema goldens (P0.12)"
+  - module: engine/retain/fact_extraction.py
+    scope: 'ExtractedFactVerbose'
+    sha256: [3ab291d854b0, f4d546387ae0, f74f7ba295ba, 5cbb22323f6d, ec2fe0311345, a7c8bc60638c, 575b27735a63, 9523297ecf41]
+    reason: "Pydantic Field description of the extraction response model: reaches the wire inside the response schema; pinned by the schema goldens (P0.12)"
+  - module: engine/retain/fact_extraction.py
+    scope: 'ExtractedFactNoCausal'
+    sha256: [9523297ecf41]
+    reason: "Pydantic Field description of the extraction response model: reaches the wire inside the response schema; pinned by the schema goldens (P0.12)"
+  - module: engine/retain/fact_extraction.py
+    scope: '_build_labels_prompt_section'
+    sha256: [19f906d49ff3, 390baada172f, d89e28941137]
+    reason: "line of the labels section list (09 R.LABELS); Go mirrors the list, the labels cases of the P0.11 goldens pin the bytes"
+  - module: engine/retain/fact_extraction.py
+    scope: '_extract_facts_from_chunk'
+    sha256: [81e8762bf8fa, 6cd7a97c81d5]
+    reason: "exception text (operation error), not sent to an LLM"
+  - module: engine/retain/fact_extraction.py
+    scope: 'extract_facts_from_contents_batch_api'
+    sha256: [65cd0c89bc04]
+    reason: "exception text (operation error), not sent to an LLM"
+  - module: engine/consolidation/consolidator.py
+    scope: '_run_consolidation_job'
+    sha256: [988e7242f8ad]
+    reason: "log message"
+  - module: engine/consolidation/consolidator.py
+    scope: '_trigger_mental_model_refreshes'
+    sha256: [dc2f086092d7, 4679139f53c8]
+    reason: "SQL"
+  - module: engine/consolidation/consolidator.py
+    scope: '_append_observation_history'
+    sha256: [df55c261a811]
+    reason: "SQL"
+  - module: engine/reflect/prompts.py
+    scope: 'build_system_prompt_for_tools'
+    sha256: [395aa20cbf62, 9974a254c6ca, df743806892a, 50285d80671b, f00ec3a08f47, 9a6f413e64ac, 8da670cd3246, 2fd0dd6328b9, d6c7bbd36dbe, 02ad2dfb25e8, c275df7b1822, df50ae871f43, 7d2227440838, 31e36ce18ccb, 587bd66e34a2]
+    reason: "line of the F.TOOLS parts list; Go mirrors the list, the F.TOOLS cases of the P0.11 goldens (all flags) pin the bytes"
+  - module: engine/reflect/prompts.py
+    scope: '<module>.DELTA_SYSTEM_PROMPT'
+    sha256: [2f96fc7fe97d]
+    reason: "dead: only tests import it (09 §2.3); not ported"
+  - module: engine/reflect/prompts.py
+    scope: '<module>.FINAL_SYSTEM_PROMPT'
+    sha256: [622a5424478a]
+    reason: "dead: only tests import it (09 §2.3); not ported; built at import with the clock, so its source is pinned"
+  - module: engine/reflect/agent.py
+    scope: '_process_done_tool'
+    sha256: [2c4f91335b05]
+    reason: "log/exception text, not sent to an LLM"
+  - module: engine/reflect/tools_schema.py
+    scope: '<module>.TOOL_SEARCH_MENTAL_MODELS'
+    sha256: [5bc5ccd21ec1]
+    reason: "reflect tool declaration; pinned byte for byte by prompts/reflect/tools/*.json"
+  - module: engine/reflect/tools_schema.py
+    scope: '<module>.TOOL_SEARCH_OBSERVATIONS'
+    sha256: [915bd3c7ce5f]
+    reason: "reflect tool declaration; pinned byte for byte by prompts/reflect/tools/*.json"
+  - module: engine/reflect/tools_schema.py
+    scope: '<module>.TOOL_RECALL'
+    sha256: [68340ace3bb2, f7e422e52e06]
+    reason: "reflect tool declaration; pinned byte for byte by prompts/reflect/tools/*.json"
+  - module: engine/reflect/tools_schema.py
+    scope: '<module>.TOOL_READ_MENTAL_MODELS'
+    sha256: [d1173fddd0bb]
+    reason: "reflect tool declaration; pinned byte for byte by prompts/reflect/tools/*.json"
+  - module: engine/reflect/tools_schema.py
+    scope: '<module>.TOOL_DONE_ANSWER'
+    sha256: [7c6216786303]
+    reason: "reflect tool declaration; pinned byte for byte by prompts/reflect/tools/*.json"
+  - module: engine/reflect/tools_schema.py
+    scope: '_build_done_tool_with_directives'
+    sha256: [4c3cb29d6f24]
+    reason: "directive done-tool declaration; pinned byte for byte by prompts/reflect/tools/*-dir1.json"

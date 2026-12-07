@@ -1,0 +1,111 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/s21d-mixed/documents",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "id": "0da6b95f-e097-429a-a472-0f0a159f1be2",
+        "bank_id": "s21d-mixed",
+        "content_hash": "c48dce333cd6eddab777d5b155a2c5553d3902c5fc6135e1d156456cafb78a98",
+        "created_at": "2026-03-01T09:00:00+00:00",
+        "updated_at": "2026-03-01T09:00:00+00:00",
+        "text_length": 79,
+        "memory_unit_count": 1,
+        "retain_params": {
+          "event_date": "2026-02-26T12:00:00+01:00"
+        },
+        "document_metadata": null,
+        "tags": [],
+        "matched_fields": []
+      },
+      {
+        "id": "ropewalk",
+        "bank_id": "s21d-mixed",
+        "content_hash": "83e1f95e0ea7c789feac080f3ad785837a64392a3d040088796f8677ec5e80e3",
+        "created_at": "2026-03-01T09:00:00+00:00",
+        "updated_at": "2026-03-01T09:00:00+00:00",
+        "text_length": 173,
+        "memory_unit_count": 2,
+        "retain_params": {
+          "event_date": "2026-02-25T09:00:00+01:00"
+        },
+        "document_metadata": null,
+        "tags": [],
+        "matched_fields": []
+      },
+      {
+        "id": "watchtower",
+        "bank_id": "s21d-mixed",
+        "content_hash": "d461e8927c9535c828d950e90112e40dd96f29f4a18b0a515719cb50d5e44a2a",
+        "created_at": "2026-03-01T09:00:00+00:00",
+        "updated_at": "2026-03-01T09:00:00+00:00",
+        "text_length": 80,
+        "memory_unit_count": 1,
+        "retain_params": {
+          "event_date": "2026-02-26T07:00:00+01:00"
+        },
+        "document_metadata": null,
+        "tags": [],
+        "matched_fields": []
+      }
+    ],
+    "total": 3,
+    "limit": 100,
+    "offset": 0,
+    "total_is_estimate": false
+  },
+  "normalized_body": {
+    "items": [
+      {
+        "bank_id": "s21d-mixed",
+        "content_hash": "c48dce333cd6eddab777d5b155a2c5553d3902c5fc6135e1d156456cafb78a98",
+        "created_at": "T0+0.000000",
+        "document_metadata": null,
+        "id": "DOC1",
+        "matched_fields": [],
+        "memory_unit_count": 1,
+        "retain_params": {
+          "event_date": "T0-252000.000000"
+        },
+        "tags": [],
+        "text_length": 79,
+        "updated_at": "T0+0.000000"
+      },
+      {
+        "bank_id": "s21d-mixed",
+        "content_hash": "83e1f95e0ea7c789feac080f3ad785837a64392a3d040088796f8677ec5e80e3",
+        "created_at": "T0+0.000000",
+        "document_metadata": null,
+        "id": "ropewalk",
+        "matched_fields": [],
+        "memory_unit_count": 2,
+        "retain_params": {
+          "event_date": "T0-349200.000000"
+        },
+        "tags": [],
+        "text_length": 173,
+        "updated_at": "T0+0.000000"
+      },
+      {
+        "bank_id": "s21d-mixed",
+        "content_hash": "d461e8927c9535c828d950e90112e40dd96f29f4a18b0a515719cb50d5e44a2a",
+        "created_at": "T0+0.000000",
+        "document_metadata": null,
+        "id": "watchtower",
+        "matched_fields": [],
+        "memory_unit_count": 1,
+        "retain_params": {
+          "event_date": "T0-270000.000000"
+        },
+        "tags": [],
+        "text_length": 80,
+        "updated_at": "T0+0.000000"
+      }
+    ],
+    "limit": 100,
+    "offset": 0,
+    "total": 3,
+    "total_is_estimate": false
+  }
+}

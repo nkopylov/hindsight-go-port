@@ -1,0 +1,67 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/s15b-fold/documents/session-s15b",
+  "status": 200,
+  "body": {
+    "id": "session-s15b",
+    "bank_id": "s15b-fold",
+    "original_text": "Session log: Dorian Sallow booked the village hall for the repair café on the second Saturday of April.\nSession log: Dorian Sallow will bring two soldering stations and asked Casimir Quint to bring the sewing machine.",
+    "content_hash": "e840ccdee14d9c6d30505d2c4248781bec86493dc509f6d3191e945497edbb63",
+    "created_at": "2026-03-01T09:01:00+00:00",
+    "updated_at": "2026-03-01T09:01:00+00:00",
+    "memory_unit_count": 2,
+    "nodes_by_fact_type": {
+      "world": 2,
+      "experience": 0,
+      "observation": 3
+    },
+    "tags": [
+      "session:s15b"
+    ],
+    "document_metadata": {
+      "platform": "telegram",
+      "session_id": "s15b"
+    },
+    "retain_params": {
+      "metadata": {
+        "platform": "telegram",
+        "session_id": "s15b"
+      },
+      "event_date": "2026-03-01T09:50:00+01:00",
+      "observation_scopes": "shared"
+    },
+    "observation_scopes": "shared",
+    "attachments": null
+  },
+  "normalized_body": {
+    "attachments": null,
+    "bank_id": "s15b-fold",
+    "content_hash": "e840ccdee14d9c6d30505d2c4248781bec86493dc509f6d3191e945497edbb63",
+    "created_at": "T0+60.000000",
+    "document_metadata": {
+      "platform": "telegram",
+      "session_id": "s15b"
+    },
+    "id": "session-s15b",
+    "memory_unit_count": 2,
+    "nodes_by_fact_type": {
+      "experience": 0,
+      "observation": 3,
+      "world": 2
+    },
+    "observation_scopes": "shared",
+    "original_text": "Session log: Dorian Sallow booked the village hall for the repair café on the second Saturday of April.\nSession log: Dorian Sallow will bring two soldering stations and asked Casimir Quint to bring the sewing machine.",
+    "retain_params": {
+      "event_date": "T0-600.000000",
+      "metadata": {
+        "platform": "telegram",
+        "session_id": "s15b"
+      },
+      "observation_scopes": "shared"
+    },
+    "tags": [
+      "session:s15b"
+    ],
+    "updated_at": "T0+60.000000"
+  }
+}

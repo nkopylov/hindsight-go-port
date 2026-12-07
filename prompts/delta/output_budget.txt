@@ -1,0 +1,4 @@
+
+
+## Output budget
+Your JSON response must fit within ~{max_output_tokens} tokens. If you would need more than this to express every change, emit the highest-leverage edits first and drop the rest — a truncated response parses as nothing and loses every change, while a short one keeps the ones you sent.

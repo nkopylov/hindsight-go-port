@@ -1,0 +1,78 @@
+{
+  "scenario": "S13-long-document",
+  "corpus": "synthetic",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain-long",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s13-long/memories",
+      "status": 200
+    },
+    {
+      "name": "02-recall-bell",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s13-long/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "03-recall-ferry",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s13-long/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "04-dump",
+      "kind": "dump",
+      "dump": "steps/04-dump/dump"
+    },
+    {
+      "name": "05-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 9,
+      "embeddings": 173
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 10,
+          "completion_tokens": 5,
+          "total_tokens": 15,
+          "cost": 0.0000035
+        },
+        "upstream": {
+          "prompt_tokens": 51946,
+          "completion_tokens": 11483,
+          "total_tokens": 63429,
+          "reasoning_tokens": 4408,
+          "cost": 0.010200905000000001
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 8,
+          "total_tokens": 8,
+          "cost": 1.6e-7
+        },
+        "upstream": {
+          "prompt_tokens": 6984,
+          "total_tokens": 6984,
+          "cost": 0.00013968000000000002
+        }
+      }
+    }
+  }
+}

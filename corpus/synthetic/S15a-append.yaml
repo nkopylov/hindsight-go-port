@@ -1,0 +1,45 @@
+# Two update_mode=append retains to one document with quiescence between them (the default after a
+# mutating step): the second is claimed alone, so nothing folds (17 F5; 04 §9.2). Compare S15b.
+name: S15a-append
+corpus: synthetic
+steps:
+  - name: append-1
+    http:
+      method: POST
+      path: /v1/default/banks/s15a-append/memories
+      body:
+        items:
+          - content: "Session log: Saskia Thistlewood asked for a reminder to renew the allotment lease before the end of March."
+            timestamp: "2026-03-01T09:50:00+01:00"
+            document_id: session-s15a
+            update_mode: append
+            tags: ["session:s15a"]
+            observation_scopes: shared
+            metadata: {session_id: s15a, platform: telegram}
+        async: true
+  - advance_clock: {by: 5m}
+  - name: append-2
+    http:
+      method: POST
+      path: /v1/default/banks/s15a-append/memories
+      body:
+        items:
+          - content: "Session log: Saskia Thistlewood added that the lease costs 48 euros and is paid at the town hall counter."
+            timestamp: "2026-03-01T09:55:00+01:00"
+            document_id: session-s15a
+            update_mode: append
+            tags: ["session:s15a"]
+            observation_scopes: shared
+            metadata: {session_id: s15a, platform: telegram}
+        async: true
+  - name: document
+    http: {method: GET, path: /v1/default/banks/s15a-append/documents/session-s15a}
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/s15a-append/operations}
+  - name: recall
+    http:
+      method: POST
+      path: /v1/default/banks/s15a-append/memories/recall
+      body: {query: "How much does the allotment lease cost?", types: [observation, world], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - dump:
+  - invariants:

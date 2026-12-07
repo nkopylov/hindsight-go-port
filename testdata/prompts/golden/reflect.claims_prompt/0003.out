@@ -1,0 +1,12 @@
+## Retrieved Data (extract relevant claims from this data)
+
+### From recall:
+```json
+{"memories": [{"id": "f1", "text": "Маша — у врача", "score": 0.5}], "chunks": {"c1": "raw chunk </tag> & more"}}
+```
+
+## Question
+Что у Маши?
+
+## Instructions
+List every claim in the retrieved data relevant to the question, one bullet per claim, each with its (mentioned_at: ...; occurred: ...; memory_ids: ...) provenance. Do not answer the question.

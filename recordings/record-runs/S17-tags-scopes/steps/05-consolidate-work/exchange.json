@@ -1,0 +1,27 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s17-tags/consolidate",
+  "request": {
+    "observation_scopes": [
+      [
+        "work"
+      ]
+    ]
+  },
+  "status": 200,
+  "body": {
+    "operation_id": "b6ad3898-4fee-453f-a2e9-1d09a9af6787",
+    "deduplicated": false
+  },
+  "normalized_request": {
+    "observation_scopes": [
+      [
+        "work"
+      ]
+    ]
+  },
+  "normalized_body": {
+    "deduplicated": false,
+    "operation_id": "OP5"
+  }
+}

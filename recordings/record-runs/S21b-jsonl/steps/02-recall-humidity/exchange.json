@@ -1,0 +1,3345 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21b-jsonl/memories/recall",
+  "request": {
+    "query": "Which greenhouse had the highest humidity?",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ],
+    "query_timestamp": "2026-03-01T10:00:00+01:00"
+  },
+  "status": 200,
+  "body": {
+    "results": [
+      {
+        "id": "63a7dd12-2c18-4bca-af97-52c00f366635",
+        "text": "The humidity during the inspection was 51 percent.",
+        "type": "observation",
+        "entities": [
+          "Saskia Tarr",
+          "fence",
+          "festival committee",
+          "greenhouse-3"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-24T18:15:00.040000+00:00",
+        "occurred_end": "2026-02-24T18:15:00.040000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.097471461440893,
+          "reranker": null,
+          "semantic": 0.48471081561307816,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "13f21c5f-e110-4179-8a02-e0dbe213d4aa",
+        "text": "The humidity during the inspection was 59 percent.",
+        "type": "observation",
+        "entities": [
+          "Marit Marrow",
+          "bridge committee",
+          "greenhouse-3",
+          "rowboat"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-18T12:15:00.010000+00:00",
+        "occurred_end": "2026-02-18T12:15:00.010000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.0751113782674502,
+          "reranker": null,
+          "semantic": 0.485664574587639,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "96c4fb35-68bc-437f-bd7e-744b77661891",
+        "text": "The humidity during the inspection was 45 percent.",
+        "type": "observation",
+        "entities": [
+          "Yusra Okonkwo-Hart",
+          "bronze bell",
+          "greenhouse-1",
+          "harvest committee"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-16T02:15:00+00:00",
+        "occurred_end": "2026-02-16T02:15:00+00:00",
+        "mentioned_at": "2026-02-28T06:00:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.0548975895679664,
+          "reranker": null,
+          "semantic": 0.46446114550788486,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "5b1270a3-2e1f-4778-8cf2-cc9b101aaa78",
+        "text": "The humidity during the inspection was 46 percent.",
+        "type": "observation",
+        "entities": [
+          "Corvin Ivers",
+          "fence",
+          "greenhouse-3",
+          "harvest committee"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-09T15:15:00.080000+00:00",
+        "occurred_end": "2026-02-09T15:15:00.080000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.080000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.0326300167261835,
+          "reranker": null,
+          "semantic": 0.4668378049820683,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "b9d0043b-51d8-4079-9c12-2106ae1ce5a9",
+        "text": "The humidity during the inspection was 60 percent.",
+        "type": "observation",
+        "entities": [
+          "Bastian Thistlewood",
+          "bridge committee",
+          "greenhouse-2",
+          "signal lantern"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-11T01:15:00.100000+00:00",
+        "occurred_end": "2026-02-11T01:15:00.100000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.100000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.014501273860399,
+          "reranker": null,
+          "semantic": 0.4773602024106228,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "6a851ea3-a86c-478c-aa75-6a3a237bbb9d",
+        "text": "The inspection took place at greenhouse-3.",
+        "type": "observation",
+        "entities": [
+          "Fenna Carrow",
+          "festival committee",
+          "greenhouse-3",
+          "rowboat"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-03T09:15:00.020000+00:00",
+        "occurred_end": "2026-02-03T09:15:00.020000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9917992076149845,
+          "reranker": null,
+          "semantic": 0.5086224790621066,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "d7fbd13f-84da-4acc-9c1b-0fed063bc5b1",
+        "text": "Bastian Thistlewood checked the signal lantern on February 11, 2026.",
+        "type": "observation",
+        "entities": [
+          "Bastian Thistlewood",
+          "bridge committee",
+          "greenhouse-2",
+          "signal lantern"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-11T01:15:00.100000+00:00",
+        "occurred_end": "2026-02-11T01:15:00.100000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.100000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9767718876424503,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "25492486-ac53-4f0a-8d68-423fb86f74ee",
+        "text": "The inspection took place at greenhouse-3.",
+        "type": "observation",
+        "entities": [
+          "Casimir Rook",
+          "chapel committee",
+          "ferry winch",
+          "greenhouse-3"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-06T00:15:00.050000+00:00",
+        "occurred_end": "2026-02-06T00:15:00.050000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.050000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9554793315923438,
+          "reranker": null,
+          "semantic": 0.5086224790621066,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "67769812-3720-4081-ac6e-67b60ee7b245",
+        "text": "Corvin Ivers checked a fallen fence on February 9, 2026.",
+        "type": "observation",
+        "entities": [
+          "Corvin Ivers",
+          "fence",
+          "greenhouse-3",
+          "harvest committee"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-09T15:15:00.080000+00:00",
+        "occurred_end": "2026-02-09T15:15:00.080000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.080000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9383737271669984,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "45c73b87-e033-4611-95dd-e5154d600bfd",
+        "text": "The inspection took place at greenhouse-1.",
+        "type": "observation",
+        "entities": [
+          "Saskia Merriweather",
+          "bronze bell",
+          "greenhouse-1",
+          "harbour committee"
+        ],
+        "context": null,
+        "occurred_start": "2026-01-31T23:15:00+00:00",
+        "occurred_end": "2026-01-31T23:15:00+00:00",
+        "mentioned_at": "2026-02-28T06:00:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9155133364067439,
+          "reranker": null,
+          "semantic": 0.5076705398197693,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "903884ae-9c8b-49d7-9b0d-ee62cc54fe35",
+        "text": "Marit Marrow checked a leaking rowboat on February 18, 2026.",
+        "type": "observation",
+        "entities": [
+          "Marit Marrow",
+          "bridge committee",
+          "greenhouse-3",
+          "rowboat"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-18T12:15:00.010000+00:00",
+        "occurred_end": "2026-02-18T12:15:00.010000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9046925492270129,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "402aaa3e-12df-4bed-a631-c8493b70b96d",
+        "text": "The inspection took place at greenhouse-1.",
+        "type": "observation",
+        "entities": [
+          "Hollis Brennick",
+          "bridge committee",
+          "granary roof",
+          "greenhouse-1"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-04T14:15:00.030000+00:00",
+        "occurred_end": "2026-02-04T14:15:00.030000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8795833444638362,
+          "reranker": null,
+          "semantic": 0.5076705398197693,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "50808443-17ca-42a7-8c54-2c55d051cc39",
+        "text": "Saskia Tarr checked a fallen fence on February 24, 2026.",
+        "type": "observation",
+        "entities": [
+          "Saskia Tarr",
+          "fence",
+          "festival committee",
+          "greenhouse-3"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-24T18:15:00.040000+00:00",
+        "occurred_end": "2026-02-24T18:15:00.040000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8695350809877843,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "5c84f903-2899-4c41-ae0f-0c8f4df09a73",
+        "text": "The inspection took place at greenhouse-1.",
+        "type": "observation",
+        "entities": [
+          "Orla Hale",
+          "cider press",
+          "greenhouse-1",
+          "market committee"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-07T05:15:00.060000+00:00",
+        "occurred_end": "2026-02-07T05:15:00.060000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.060000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8430911818017504,
+          "reranker": null,
+          "semantic": 0.5076705398197693,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "6f4237ea-6005-4113-a32b-17c2b1d2d2da",
+        "text": "The humidity during the inspection was 73 percent.",
+        "type": "observation",
+        "entities": [
+          "Greta Merriweather",
+          "broken loom",
+          "chapel committee",
+          "greenhouse-2"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-20T22:15:00.020000+00:00",
+        "occurred_end": "2026-02-20T22:15:00.020000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.829954184325118,
+          "reranker": null,
+          "semantic": 0.4988842648913363,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "fa23ead0-e5a8-4926-b110-34ad78b81717",
+        "text": "The humidity during the inspection was 87 percent.",
+        "type": "observation",
+        "entities": [
+          "Fenna Carrow",
+          "cider press",
+          "greenhouse-1",
+          "harbour committee"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-22T08:15:00.030000+00:00",
+        "occurred_end": "2026-02-22T08:15:00.030000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8115705678437097,
+          "reranker": null,
+          "semantic": 0.49810884706751,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "f3fb36a9-7929-4fcb-8717-03998413f65d",
+        "text": "The humidity during the inspection was 72 percent.",
+        "type": "observation",
+        "entities": [
+          "Hollis Delacorte",
+          "chapel committee",
+          "greenhouse-3",
+          "water wheel"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-27T09:15:00.050000+00:00",
+        "occurred_end": "2026-02-27T09:15:00.050000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.050000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7945963296989033,
+          "reranker": null,
+          "semantic": 0.4974369962389775,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "11be0816-7dd2-4b28-8796-0ed15adc86ef",
+        "text": "The humidity during the inspection was 81 percent.",
+        "type": "observation",
+        "entities": [
+          "Rosalind Pellingham",
+          "fishing net",
+          "greenhouse-2",
+          "market committee"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-14T16:15:00.130000+00:00",
+        "occurred_end": "2026-02-14T16:15:00.130000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.130000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.770662133967895,
+          "reranker": null,
+          "semantic": 0.49538346409169387,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "e50566c6-5e1a-423b-9e7b-c026ca0e8857",
+        "text": "The inspection took place at greenhouse-2.",
+        "type": "observation",
+        "entities": [
+          "Dorian Fenwright",
+          "greenhouse-2",
+          "harvest committee",
+          "town clock"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-02T04:15:00.010000+00:00",
+        "occurred_end": "2026-02-02T04:15:00.010000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7470475720492818,
+          "reranker": null,
+          "semantic": 0.4945618281733154,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "911e8421-87ca-4f43-83e8-1b84968fa371",
+        "text": "Yusra Okonkwo-Hart checked a cracked bronze bell on February 16, 2026.",
+        "type": "observation",
+        "entities": [
+          "Yusra Okonkwo-Hart",
+          "bronze bell",
+          "greenhouse-1",
+          "harvest committee"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-16T02:15:00+00:00",
+        "occurred_end": "2026-02-16T02:15:00+00:00",
+        "mentioned_at": "2026-02-28T06:00:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7333849776080085,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "5d3cb62f-a91c-4cad-a718-c9272c805036",
+        "text": "The inspection took place at greenhouse-2.",
+        "type": "observation",
+        "entities": [
+          "Ysolde Tarr",
+          "greenhouse-2",
+          "loom",
+          "school committee"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-05T19:15:00.040000+00:00",
+        "occurred_end": "2026-02-05T19:15:00.040000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.710785256576123,
+          "reranker": null,
+          "semantic": 0.4945618281733154,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "3726153b-c97f-457d-80d7-fc66f98154c0",
+        "text": "The inspection took place at greenhouse-2.",
+        "type": "observation",
+        "entities": [
+          "Tamsin Delacorte",
+          "chapel organ",
+          "greenhouse-2",
+          "harbour committee"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-08T10:15:00.070000+00:00",
+        "occurred_end": "2026-02-08T10:15:00.070000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.070000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6928859218667067,
+          "reranker": null,
+          "semantic": 0.4945618281733154,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "dad18dbd-a25f-4d18-8a6e-a88d6e3a161b",
+        "text": "The humidity during the inspection was 54 percent.",
+        "type": "observation",
+        "entities": [
+          "Fenna Carrow",
+          "festival committee",
+          "greenhouse-3",
+          "rowboat"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-03T09:15:00.020000+00:00",
+        "occurred_end": "2026-02-03T09:15:00.020000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6723354628463685,
+          "reranker": null,
+          "semantic": 0.4943924568251472,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "3c39a572-8ae0-4fc3-a9ca-3988ee49450c",
+        "text": "The humidity during the inspection was 74 percent.",
+        "type": "observation",
+        "entities": [
+          "Edric Lowe",
+          "bakery oven",
+          "chapel committee",
+          "greenhouse-1"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-13T11:15:00.120000+00:00",
+        "occurred_end": "2026-02-13T11:15:00.120000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.120000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6568691719543965,
+          "reranker": null,
+          "semantic": 0.49398363945297397,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "cdd9b5f7-60a8-4696-a9e6-8d75a252736b",
+        "text": "The humidity during the inspection was 68 percent.",
+        "type": "observation",
+        "entities": [
+          "Ysolde Tarr",
+          "greenhouse-2",
+          "loom",
+          "school committee"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-05T19:15:00.040000+00:00",
+        "occurred_end": "2026-02-05T19:15:00.040000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6355256411739452,
+          "reranker": null,
+          "semantic": 0.491170369387543,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "d0f26b34-d7aa-423d-a5f7-e3181dda5043",
+        "text": "The humidity during the inspection was 82 percent.",
+        "type": "observation",
+        "entities": [
+          "Orla Hale",
+          "cider press",
+          "greenhouse-1",
+          "market committee"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-07T05:15:00.060000+00:00",
+        "occurred_end": "2026-02-07T05:15:00.060000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.060000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6171511132295692,
+          "reranker": null,
+          "semantic": 0.4900838592841381,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "673c5e22-d59b-44cc-90e7-c5193aedf2ca",
+        "text": "Hollis Delacorte checked a split water wheel; humidity was 72 percent and temperature was 15 degrees, logged for the chapel committee. | When: 2026-02-27 | Where: greenhouse-3 | Involving: Hollis Delacorte",
+        "type": "world",
+        "entities": [
+          "Hollis Delacorte",
+          "chapel committee",
+          "greenhouse-3",
+          "water wheel"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-27T09:15:00.050000+00:00",
+        "occurred_end": "2026-02-27T09:15:00.050000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.050000+00:00",
+        "document_id": "greenhouse-log",
+        "metadata": {},
+        "chunk_id": "s21b-jsonl_greenhouse-log_1",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6044003997177827,
+          "reranker": null,
+          "semantic": 0.48955528700923145,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "b6d4ed07-9365-4e39-aedf-8c31c6b5a80e",
+        "text": "The humidity during the inspection was 61 percent.",
+        "type": "observation",
+        "entities": [
+          "Hollis Brennick",
+          "bridge committee",
+          "granary roof",
+          "greenhouse-1"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-04T14:15:00.030000+00:00",
+        "occurred_end": "2026-02-04T14:15:00.030000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5787282337683674,
+          "reranker": null,
+          "semantic": 0.48865772175680755,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "8084e25c-e53b-4965-b91e-bf6df5f53df9",
+        "text": "The humidity during the inspection was 89 percent.",
+        "type": "observation",
+        "entities": [
+          "Tamsin Delacorte",
+          "chapel organ",
+          "greenhouse-2",
+          "harbour committee"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-08T10:15:00.070000+00:00",
+        "occurred_end": "2026-02-08T10:15:00.070000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.070000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5610073325083909,
+          "reranker": null,
+          "semantic": 0.48794271561767777,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "7f5ff70c-bb7a-4757-9e39-c3739bda1960",
+        "text": "The humidity during the inspection was 53 percent.",
+        "type": "observation",
+        "entities": [
+          "Ilse Quell",
+          "festival committee",
+          "greenhouse-1",
+          "well pump"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-10T20:15:00.090000+00:00",
+        "occurred_end": "2026-02-10T20:15:00.090000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.090000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5428270880082104,
+          "reranker": null,
+          "semantic": 0.4866927081790988,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "008368e4-3640-40d9-96b1-7278548dc0aa",
+        "text": "The humidity during the inspection was 67 percent.",
+        "type": "observation",
+        "entities": [
+          "Nadia Quint",
+          "greenhouse-3",
+          "school committee",
+          "water wheel"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-12T06:15:00.110000+00:00",
+        "occurred_end": "2026-02-12T06:15:00.110000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.110000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5243375705847773,
+          "reranker": null,
+          "semantic": 0.486465419104503,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "25576846-f99f-48e1-bbf9-e67a35c0416c",
+        "text": "The humidity during the inspection was 75 percent.",
+        "type": "observation",
+        "entities": [
+          "Casimir Rook",
+          "chapel committee",
+          "ferry winch",
+          "greenhouse-3"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-06T00:15:00.050000+00:00",
+        "occurred_end": "2026-02-06T00:15:00.050000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.050000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5038742208178442,
+          "reranker": null,
+          "semantic": 0.4834970723819587,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "58c4aa21-0d0b-4907-9e19-5fc4c884073c",
+        "text": "The humidity during the inspection was 47 percent.",
+        "type": "observation",
+        "entities": [
+          "Dorian Fenwright",
+          "greenhouse-2",
+          "harvest committee",
+          "town clock"
+        ],
+        "context": null,
+        "occurred_start": "2026-02-02T04:15:00.010000+00:00",
+        "occurred_end": "2026-02-02T04:15:00.010000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.48412021428892005,
+          "reranker": null,
+          "semantic": 0.4740971776769294,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "bbc13187-c7ac-4827-bc7a-538aa85bbf96",
+        "text": "Corvin Ivers checked a fallen fence; humidity was 46 percent and temperature was 21 degrees, and the inspection was logged for the harvest committee. | When: February 9, 2026 | Where: greenhouse-3 | Involving: Corvin Ivers | Logged for the harvest committee.",
+        "type": "world",
+        "entities": [
+          "Corvin Ivers",
+          "fence",
+          "greenhouse-3",
+          "harvest committee"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-09T15:15:00.080000+00:00",
+        "occurred_end": "2026-02-09T15:15:00.080000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.080000+00:00",
+        "document_id": "greenhouse-log",
+        "metadata": {},
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4670922793710729,
+          "reranker": null,
+          "semantic": 0.46725924741785485,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "753629b6-89e1-49fd-bbab-27eca4aaabb2",
+        "text": "The humidity during the inspection was 40 percent.",
+        "type": "observation",
+        "entities": [
+          "Saskia Merriweather",
+          "bronze bell",
+          "greenhouse-1",
+          "harbour committee"
+        ],
+        "context": null,
+        "occurred_start": "2026-01-31T23:15:00+00:00",
+        "occurred_end": "2026-01-31T23:15:00+00:00",
+        "mentioned_at": "2026-02-28T06:00:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.44628668335089566,
+          "reranker": null,
+          "semantic": 0.45710991631877995,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "130ce469-a46f-4792-976a-bc1417a8397d",
+        "text": "Greta Merriweather checked a broken loom; humidity was 73 percent and temperature was 24 degrees, logged for the chapel committee. | When: 2026-02-20 | Where: greenhouse-2 | Involving: Greta Merriweather",
+        "type": "world",
+        "entities": [
+          "Greta Merriweather",
+          "broken loom",
+          "chapel committee",
+          "greenhouse-2"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-20T22:15:00.020000+00:00",
+        "occurred_end": "2026-02-20T22:15:00.020000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.020000+00:00",
+        "document_id": "greenhouse-log",
+        "metadata": {},
+        "chunk_id": "s21b-jsonl_greenhouse-log_1",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.43182895377322134,
+          "reranker": null,
+          "semantic": 0.45644071183323687,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "6da5bdd8-be4e-4fb1-b674-f5136635d6e5",
+        "text": "Edric Lowe checked the bakery oven; humidity was 74 percent and temperature was 18 degrees, and the inspection was logged for the chapel committee. | When: February 13, 2026 | Where: greenhouse-1 | Involving: Edric Lowe | Logged for the chapel committee.",
+        "type": "world",
+        "entities": [
+          "Edric Lowe",
+          "bakery oven",
+          "chapel committee",
+          "greenhouse-1"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-13T11:15:00.120000+00:00",
+        "occurred_end": "2026-02-13T11:15:00.120000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.120000+00:00",
+        "document_id": "greenhouse-log",
+        "metadata": {},
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4113302163037115,
+          "reranker": null,
+          "semantic": 0.4519187372765151,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "8c56f286-9104-4ebb-a747-caef898d563c",
+        "text": "Hollis Brennick checked the granary roof; humidity was 61 percent and temperature was 21 degrees, and the inspection was logged for the bridge committee. | When: February 4, 2026 | Where: greenhouse-1 | Involving: Hollis Brennick | Logged for the bridge committee.",
+        "type": "world",
+        "entities": [
+          "Hollis Brennick",
+          "bridge committee",
+          "granary roof",
+          "greenhouse-1"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-04T14:15:00.030000+00:00",
+        "occurred_end": "2026-02-04T14:15:00.030000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.030000+00:00",
+        "document_id": "greenhouse-log",
+        "metadata": {},
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.39069378958369916,
+          "reranker": null,
+          "semantic": 0.4502406533957318,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "8dbdcc4e-34ad-4f81-8ee6-98803e2f90e8",
+        "text": "Marit Marrow checked a leaking rowboat; humidity was 59 percent and temperature was 18 degrees, logged for the bridge committee. | When: 2026-02-18 | Where: greenhouse-3 | Involving: Marit Marrow",
+        "type": "world",
+        "entities": [
+          "Marit Marrow",
+          "bridge committee",
+          "greenhouse-3",
+          "rowboat"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-18T12:15:00.010000+00:00",
+        "occurred_end": "2026-02-18T12:15:00.010000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.010000+00:00",
+        "document_id": "greenhouse-log",
+        "metadata": {},
+        "chunk_id": "s21b-jsonl_greenhouse-log_1",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.37450063665676336,
+          "reranker": null,
+          "semantic": 0.4437750362423061,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "d43fa6a8-7f11-49fb-95f2-d9739bbb0ead",
+        "text": "Rosalind Pellingham checked a torn fishing net; humidity was 81 percent and temperature was 21 degrees, and the inspection was logged for the market committee. | When: February 14, 2026 | Where: greenhouse-2 | Involving: Rosalind Pellingham | Logged for the market committee.",
+        "type": "world",
+        "entities": [
+          "Rosalind Pellingham",
+          "fishing net",
+          "greenhouse-2",
+          "market committee"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-14T16:15:00.130000+00:00",
+        "occurred_end": "2026-02-14T16:15:00.130000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.130000+00:00",
+        "document_id": "greenhouse-log",
+        "metadata": {},
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.3548825630533358,
+          "reranker": null,
+          "semantic": 0.4385599122481709,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "63b46bfe-776e-449a-91e2-da785a8b94aa",
+        "text": "Tamsin Delacorte checked the chapel organ; humidity was 89 percent and temperature was 18 degrees, and the inspection was logged for the harbour committee. | When: February 8, 2026 | Where: greenhouse-2 | Involving: Tamsin Delacorte | Logged for the harbour committee.",
+        "type": "world",
+        "entities": [
+          "Tamsin Delacorte",
+          "chapel organ",
+          "greenhouse-2",
+          "harbour committee"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-08T10:15:00.070000+00:00",
+        "occurred_end": "2026-02-08T10:15:00.070000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.070000+00:00",
+        "document_id": "greenhouse-log",
+        "metadata": {},
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.3349297507512782,
+          "reranker": null,
+          "semantic": 0.4370044881735142,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "ec1067ef-8b72-410e-9de7-c072c6852b1f",
+        "text": "Nadia Quint checked a split water wheel; humidity was 67 percent and temperature was 15 degrees, and the inspection was logged for the school committee. | When: February 12, 2026 | Where: greenhouse-3 | Involving: Nadia Quint | Logged for the school committee.",
+        "type": "world",
+        "entities": [
+          "Nadia Quint",
+          "greenhouse-3",
+          "school committee",
+          "water wheel"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-12T06:15:00.110000+00:00",
+        "occurred_end": "2026-02-12T06:15:00.110000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.110000+00:00",
+        "document_id": "greenhouse-log",
+        "metadata": {},
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.3166998926332056,
+          "reranker": null,
+          "semantic": 0.4303695383117041,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "93d5930f-eab5-4498-9647-ff541328b66c",
+        "text": "Wenna Carrow checked a warped cider press; humidity was 87 percent and temperature was 15 degrees, logged for the harbour committee. | When: 2026-02-22 | Where: greenhouse-1 | Involving: Wenna Carrow",
+        "type": "world",
+        "entities": [
+          "Fenna Carrow",
+          "cider press",
+          "greenhouse-1",
+          "harbour committee"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-22T08:15:00.030000+00:00",
+        "occurred_end": "2026-02-22T08:15:00.030000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.030000+00:00",
+        "document_id": "greenhouse-log",
+        "metadata": {},
+        "chunk_id": "s21b-jsonl_greenhouse-log_1",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.2993325211267708,
+          "reranker": null,
+          "semantic": 0.42783544891856296,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "9c2f00dc-c5a6-4705-9a45-9edaaaec73fd",
+        "text": "Dorian Fenwright checked the town clock; humidity was 47 percent and temperature was 15 degrees, and the inspection was logged for the harvest committee. | When: February 2, 2026 | Where: greenhouse-2 | Involving: Dorian Fenwright | Logged for the harvest committee.",
+        "type": "world",
+        "entities": [
+          "Dorian Fenwright",
+          "greenhouse-2",
+          "harvest committee",
+          "town clock"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-02T04:15:00.010000+00:00",
+        "occurred_end": "2026-02-02T04:15:00.010000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.010000+00:00",
+        "document_id": "greenhouse-log",
+        "metadata": {},
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.27753443319149296,
+          "reranker": null,
+          "semantic": 0.4245273253170685,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "2b433666-9613-41d3-b02a-c5f1a2159112",
+        "text": "Orla Hale checked a warped cider press; humidity was 82 percent and temperature was 15 degrees, and the inspection was logged for the market committee. | When: February 7, 2026 | Where: greenhouse-1 | Involving: Orla Hale | Logged for the market committee.",
+        "type": "world",
+        "entities": [
+          "Orla Hale",
+          "cider press",
+          "greenhouse-1",
+          "market committee"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-07T05:15:00.060000+00:00",
+        "occurred_end": "2026-02-07T05:15:00.060000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.060000+00:00",
+        "document_id": "greenhouse-log",
+        "metadata": {},
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.25941267132361545,
+          "reranker": null,
+          "semantic": 0.4236663459593396,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "d7dea02b-41db-4617-bdc2-8f05cbda73b1",
+        "text": "Ilse Quell checked the well pump; humidity was 53 percent and temperature was 24 degrees, and the inspection was logged for the festival committee. | When: February 10, 2026 | Where: greenhouse-1 | Involving: Ilse Quell | Logged for the festival committee.",
+        "type": "world",
+        "entities": [
+          "Ilse Quell",
+          "festival committee",
+          "greenhouse-1",
+          "well pump"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-10T20:15:00.090000+00:00",
+        "occurred_end": "2026-02-10T20:15:00.090000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.090000+00:00",
+        "document_id": "greenhouse-log",
+        "metadata": {},
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.24102361050557605,
+          "reranker": null,
+          "semantic": 0.4231460827128517,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "5072fe88-e26e-4a62-a12e-a9e9c106cecf",
+        "text": "Casimir Rook checked the ferry winch; humidity was 75 percent and temperature was 12 degrees, and the inspection was logged for the chapel committee. | When: February 6, 2026 | Where: greenhouse-3 | Involving: Casimir Rook | Logged for the chapel committee.",
+        "type": "world",
+        "entities": [
+          "Casimir Rook",
+          "chapel committee",
+          "ferry winch",
+          "greenhouse-3"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-06T00:15:00.050000+00:00",
+        "occurred_end": "2026-02-06T00:15:00.050000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.050000+00:00",
+        "document_id": "greenhouse-log",
+        "metadata": {},
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.2216210265837822,
+          "reranker": null,
+          "semantic": 0.41420107634193815,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "05d20814-b054-4b2d-97f0-daeac63e179a",
+        "text": "Saskia Tarr checked a fallen fence; humidity was 51 percent and temperature was 21 degrees, logged for the festival committee. | When: 2026-02-24 | Where: greenhouse-3 | Involving: Saskia Tarr",
+        "type": "world",
+        "entities": [
+          "Saskia Tarr",
+          "fence",
+          "festival committee",
+          "greenhouse-3"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-24T18:15:00.040000+00:00",
+        "occurred_end": "2026-02-24T18:15:00.040000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.040000+00:00",
+        "document_id": "greenhouse-log",
+        "metadata": {},
+        "chunk_id": "s21b-jsonl_greenhouse-log_1",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.20472063799955106,
+          "reranker": null,
+          "semantic": 0.4129844757439679,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "adf168d6-a1d3-4bfb-980f-5a0597a4a803",
+        "text": "Bastian Thistlewood checked the signal lantern; humidity was 60 percent and temperature was 12 degrees, and the inspection was logged for the bridge committee. | When: February 11, 2026 | Where: greenhouse-2 | Involving: Bastian Thistlewood | Logged for the bridge committee.",
+        "type": "world",
+        "entities": [
+          "Bastian Thistlewood",
+          "bridge committee",
+          "greenhouse-2",
+          "signal lantern"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-11T01:15:00.100000+00:00",
+        "occurred_end": "2026-02-11T01:15:00.100000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.100000+00:00",
+        "document_id": "greenhouse-log",
+        "metadata": {},
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.18445477706552704,
+          "reranker": null,
+          "semantic": 0.41091349754487616,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "92f50e7b-a7f2-47d6-a4f4-0c95f04a2ed1",
+        "text": "Yusra Okonkwo-Hart checked a cracked bronze bell; humidity was 45 percent and temperature was 12 degrees, logged for the harvest committee. | When: 2026-02-16 | Where: greenhouse-1 | Involving: Yusra Okonkwo-Hart",
+        "type": "world",
+        "entities": [
+          "Yusra Okonkwo-Hart",
+          "bronze bell",
+          "greenhouse-1",
+          "harvest committee"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-16T02:15:00+00:00",
+        "occurred_end": "2026-02-16T02:15:00+00:00",
+        "mentioned_at": "2026-02-28T06:00:00+00:00",
+        "document_id": "greenhouse-log",
+        "metadata": {},
+        "chunk_id": "s21b-jsonl_greenhouse-log_1",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.16600978003161226,
+          "reranker": null,
+          "semantic": 0.41040906499751784,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "9219c08b-df68-4d16-8fae-a403114250e4",
+        "text": "Ysolde Tarr checked a broken loom; humidity was 68 percent and temperature was 24 degrees, and the inspection was logged for the school committee. | When: February 5, 2026 | Where: greenhouse-2 | Involving: Ysolde Tarr | Logged for the school committee.",
+        "type": "world",
+        "entities": [
+          "Ysolde Tarr",
+          "greenhouse-2",
+          "loom",
+          "school committee"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-05T19:15:00.040000+00:00",
+        "occurred_end": "2026-02-05T19:15:00.040000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.040000+00:00",
+        "document_id": "greenhouse-log",
+        "metadata": {},
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.14633814105978998,
+          "reranker": null,
+          "semantic": 0.40973059745355167,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "5c644325-c28e-4d43-b93f-0aeeffec5431",
+        "text": "Saskia Merriweather checked a cracked bronze bell; humidity was 40 percent and temperature was 12 degrees, and the inspection was logged for the harbour committee. | When: February 1, 2026 | Where: greenhouse-1 | Involving: Saskia Merriweather | Logged for the harbour committee.",
+        "type": "world",
+        "entities": [
+          "Saskia Merriweather",
+          "bronze bell",
+          "greenhouse-1",
+          "harbour committee"
+        ],
+        "context": "",
+        "occurred_start": "2026-01-31T23:15:00+00:00",
+        "occurred_end": "2026-01-31T23:15:00+00:00",
+        "mentioned_at": "2026-02-28T06:00:00+00:00",
+        "document_id": "greenhouse-log",
+        "metadata": {},
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.12721255927291888,
+          "reranker": null,
+          "semantic": 0.40479973877512365,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "66ecfe69-d3c2-4d5c-8273-d06615827ad0",
+        "text": "Fenna Carrow checked a leaking rowboat; humidity was 54 percent and temperature was 18 degrees, and the inspection was logged for the festival committee. | When: February 3, 2026 | Where: greenhouse-3 | Involving: Fenna Carrow | Logged for the festival committee.",
+        "type": "world",
+        "entities": [
+          "Fenna Carrow",
+          "festival committee",
+          "greenhouse-3",
+          "rowboat"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-03T09:15:00.020000+00:00",
+        "occurred_end": "2026-02-03T09:15:00.020000+00:00",
+        "mentioned_at": "2026-02-28T06:00:00.020000+00:00",
+        "document_id": "greenhouse-log",
+        "metadata": {},
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.1085759132546929,
+          "reranker": null,
+          "semantic": 0.39136205389366285,
+          "keyword": null
+        },
+        "attachments": null
+      }
+    ],
+    "trace": null,
+    "entities": {
+      "Saskia Tarr": {
+        "entity_id": "1d721d14-c16f-40ab-87cf-129e816f6276",
+        "canonical_name": "Saskia Tarr",
+        "observations": []
+      },
+      "fence": {
+        "entity_id": "6b15f619-a0cc-4042-8923-76bc7bcba0d3",
+        "canonical_name": "fence",
+        "observations": []
+      },
+      "festival committee": {
+        "entity_id": "a8a27723-f5ef-4acc-89f9-5f1e0b003239",
+        "canonical_name": "festival committee",
+        "observations": []
+      },
+      "greenhouse-3": {
+        "entity_id": "a936d672-dc26-4930-a92e-bdc26e7d2c64",
+        "canonical_name": "greenhouse-3",
+        "observations": []
+      },
+      "Marit Marrow": {
+        "entity_id": "671500fa-6796-4f3d-b163-32e0767a617c",
+        "canonical_name": "Marit Marrow",
+        "observations": []
+      },
+      "bridge committee": {
+        "entity_id": "10e3db38-f8c7-4bef-bebb-7a2e22f0ae7b",
+        "canonical_name": "bridge committee",
+        "observations": []
+      },
+      "rowboat": {
+        "entity_id": "94daef17-3658-447a-b9cf-aec6eaf8c5dd",
+        "canonical_name": "rowboat",
+        "observations": []
+      },
+      "Yusra Okonkwo-Hart": {
+        "entity_id": "e695d9e9-54e2-403e-a385-106524ff3798",
+        "canonical_name": "Yusra Okonkwo-Hart",
+        "observations": []
+      },
+      "bronze bell": {
+        "entity_id": "2cb5dc10-0b55-4a02-b69d-6fe7820e2c30",
+        "canonical_name": "bronze bell",
+        "observations": []
+      },
+      "greenhouse-1": {
+        "entity_id": "8a78fa9e-179d-4aa5-965f-42f01fd91a3c",
+        "canonical_name": "greenhouse-1",
+        "observations": []
+      },
+      "harvest committee": {
+        "entity_id": "638b4dc4-6ec4-4ae3-af5e-8e7b452bae62",
+        "canonical_name": "harvest committee",
+        "observations": []
+      },
+      "Corvin Ivers": {
+        "entity_id": "772ccddb-e3c8-4a99-9076-df95b17e4232",
+        "canonical_name": "Corvin Ivers",
+        "observations": []
+      },
+      "Bastian Thistlewood": {
+        "entity_id": "f7251010-28ac-42de-bd9d-51313f37c32e",
+        "canonical_name": "Bastian Thistlewood",
+        "observations": []
+      },
+      "greenhouse-2": {
+        "entity_id": "c83276f2-1cf4-421b-9d0a-b9336dedc3c1",
+        "canonical_name": "greenhouse-2",
+        "observations": []
+      },
+      "signal lantern": {
+        "entity_id": "bf844b46-2161-434f-9aa2-ab636f955220",
+        "canonical_name": "signal lantern",
+        "observations": []
+      },
+      "Fenna Carrow": {
+        "entity_id": "c72e8853-fdbb-4064-a780-e89ccb7a8925",
+        "canonical_name": "Fenna Carrow",
+        "observations": []
+      },
+      "Casimir Rook": {
+        "entity_id": "a691c56e-7e81-44f3-9237-329a1bf6dfb9",
+        "canonical_name": "Casimir Rook",
+        "observations": []
+      },
+      "chapel committee": {
+        "entity_id": "0644c39b-4fdc-408d-9f14-e7f2f42c04b8",
+        "canonical_name": "chapel committee",
+        "observations": []
+      },
+      "ferry winch": {
+        "entity_id": "30e75622-87c1-4627-a9a5-50ba28e83944",
+        "canonical_name": "ferry winch",
+        "observations": []
+      },
+      "Saskia Merriweather": {
+        "entity_id": "898343a2-b31b-4568-9947-0b53187f8141",
+        "canonical_name": "Saskia Merriweather",
+        "observations": []
+      },
+      "harbour committee": {
+        "entity_id": "1d26e3d4-4b66-4cd0-afd9-68dac832bd9a",
+        "canonical_name": "harbour committee",
+        "observations": []
+      },
+      "Hollis Brennick": {
+        "entity_id": "c882ec24-3350-4985-a9ef-e4db243063cc",
+        "canonical_name": "Hollis Brennick",
+        "observations": []
+      },
+      "granary roof": {
+        "entity_id": "7020b296-5ebe-485b-874d-e7f66c9054d8",
+        "canonical_name": "granary roof",
+        "observations": []
+      },
+      "Orla Hale": {
+        "entity_id": "7446d39b-9ca8-4fb3-8fb6-19208951522c",
+        "canonical_name": "Orla Hale",
+        "observations": []
+      },
+      "cider press": {
+        "entity_id": "b35ff6f0-f213-4db0-bdf1-81c6e48c71b7",
+        "canonical_name": "cider press",
+        "observations": []
+      },
+      "market committee": {
+        "entity_id": "cafec9ed-3bec-44d6-a32a-e9bb114163f2",
+        "canonical_name": "market committee",
+        "observations": []
+      },
+      "Greta Merriweather": {
+        "entity_id": "e61d0061-36ca-43b9-ae2c-73e3172ffa29",
+        "canonical_name": "Greta Merriweather",
+        "observations": []
+      },
+      "broken loom": {
+        "entity_id": "74eed6e8-842d-48ac-b1f0-2354e77b411b",
+        "canonical_name": "broken loom",
+        "observations": []
+      },
+      "Hollis Delacorte": {
+        "entity_id": "2ada8e04-50e2-4129-a7ea-fdfd071db8b9",
+        "canonical_name": "Hollis Delacorte",
+        "observations": []
+      },
+      "water wheel": {
+        "entity_id": "181d8b9e-e8fb-4e06-a912-ac5294441cba",
+        "canonical_name": "water wheel",
+        "observations": []
+      },
+      "Rosalind Pellingham": {
+        "entity_id": "5112d555-6dd5-452c-9aab-7927015a34a2",
+        "canonical_name": "Rosalind Pellingham",
+        "observations": []
+      },
+      "fishing net": {
+        "entity_id": "f9f2227a-749d-451b-a854-3a4fa2053395",
+        "canonical_name": "fishing net",
+        "observations": []
+      },
+      "Dorian Fenwright": {
+        "entity_id": "03772636-357d-4962-813f-7dd81ccc7ae2",
+        "canonical_name": "Dorian Fenwright",
+        "observations": []
+      },
+      "town clock": {
+        "entity_id": "25797c34-1ae4-47b5-89f4-c568d136c0fd",
+        "canonical_name": "town clock",
+        "observations": []
+      },
+      "Ysolde Tarr": {
+        "entity_id": "a38bee50-0dc0-4f11-9a92-35281dbe9e66",
+        "canonical_name": "Ysolde Tarr",
+        "observations": []
+      },
+      "loom": {
+        "entity_id": "576592b0-2966-4228-9f38-d1b11b1dd62e",
+        "canonical_name": "loom",
+        "observations": []
+      },
+      "school committee": {
+        "entity_id": "e4b412ca-8faa-4c29-a093-49152f9e74b8",
+        "canonical_name": "school committee",
+        "observations": []
+      },
+      "Tamsin Delacorte": {
+        "entity_id": "a3e0904b-2a8c-4982-95d9-08dd8342ebb2",
+        "canonical_name": "Tamsin Delacorte",
+        "observations": []
+      },
+      "chapel organ": {
+        "entity_id": "ebe1332b-0248-4606-8aae-817d86168c0c",
+        "canonical_name": "chapel organ",
+        "observations": []
+      },
+      "Edric Lowe": {
+        "entity_id": "17975dba-9b49-44fb-a610-cae6cc7b95cd",
+        "canonical_name": "Edric Lowe",
+        "observations": []
+      },
+      "bakery oven": {
+        "entity_id": "03f93af1-344f-47dd-841f-92f7b9fa3efd",
+        "canonical_name": "bakery oven",
+        "observations": []
+      },
+      "Ilse Quell": {
+        "entity_id": "31fd060e-e58a-4ee1-9427-4a6647f81881",
+        "canonical_name": "Ilse Quell",
+        "observations": []
+      },
+      "well pump": {
+        "entity_id": "f9311473-6d61-4982-a235-39bc1886bafb",
+        "canonical_name": "well pump",
+        "observations": []
+      },
+      "Nadia Quint": {
+        "entity_id": "177a0316-8e1b-4682-a24c-8ccf998eba6a",
+        "canonical_name": "Nadia Quint",
+        "observations": []
+      }
+    },
+    "chunks": null,
+    "source_facts": null,
+    "source_facts_truncated": null
+  },
+  "normalized_request": {
+    "query": "Which greenhouse had the highest humidity?",
+    "query_timestamp": "T0+0.000000",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ]
+  },
+  "normalized_body": {
+    "chunks": null,
+    "entities": {
+      "Bastian Thistlewood": {
+        "canonical_name": "Bastian Thistlewood",
+        "entity_id": "E1",
+        "observations": []
+      },
+      "Casimir Rook": {
+        "canonical_name": "Casimir Rook",
+        "entity_id": "E2",
+        "observations": []
+      },
+      "Corvin Ivers": {
+        "canonical_name": "Corvin Ivers",
+        "entity_id": "E3",
+        "observations": []
+      },
+      "Dorian Fenwright": {
+        "canonical_name": "Dorian Fenwright",
+        "entity_id": "E4",
+        "observations": []
+      },
+      "Edric Lowe": {
+        "canonical_name": "Edric Lowe",
+        "entity_id": "E5",
+        "observations": []
+      },
+      "Fenna Carrow": {
+        "canonical_name": "Fenna Carrow",
+        "entity_id": "E6",
+        "observations": []
+      },
+      "Greta Merriweather": {
+        "canonical_name": "Greta Merriweather",
+        "entity_id": "E7",
+        "observations": []
+      },
+      "Hollis Brennick": {
+        "canonical_name": "Hollis Brennick",
+        "entity_id": "E8",
+        "observations": []
+      },
+      "Hollis Delacorte": {
+        "canonical_name": "Hollis Delacorte",
+        "entity_id": "E9",
+        "observations": []
+      },
+      "Ilse Quell": {
+        "canonical_name": "Ilse Quell",
+        "entity_id": "E10",
+        "observations": []
+      },
+      "Marit Marrow": {
+        "canonical_name": "Marit Marrow",
+        "entity_id": "E11",
+        "observations": []
+      },
+      "Nadia Quint": {
+        "canonical_name": "Nadia Quint",
+        "entity_id": "E12",
+        "observations": []
+      },
+      "Orla Hale": {
+        "canonical_name": "Orla Hale",
+        "entity_id": "E13",
+        "observations": []
+      },
+      "Rosalind Pellingham": {
+        "canonical_name": "Rosalind Pellingham",
+        "entity_id": "E14",
+        "observations": []
+      },
+      "Saskia Merriweather": {
+        "canonical_name": "Saskia Merriweather",
+        "entity_id": "E15",
+        "observations": []
+      },
+      "Saskia Tarr": {
+        "canonical_name": "Saskia Tarr",
+        "entity_id": "E16",
+        "observations": []
+      },
+      "Tamsin Delacorte": {
+        "canonical_name": "Tamsin Delacorte",
+        "entity_id": "E17",
+        "observations": []
+      },
+      "Ysolde Tarr": {
+        "canonical_name": "Ysolde Tarr",
+        "entity_id": "E18",
+        "observations": []
+      },
+      "Yusra Okonkwo-Hart": {
+        "canonical_name": "Yusra Okonkwo-Hart",
+        "entity_id": "E19",
+        "observations": []
+      },
+      "bakery oven": {
+        "canonical_name": "bakery oven",
+        "entity_id": "E20",
+        "observations": []
+      },
+      "bridge committee": {
+        "canonical_name": "bridge committee",
+        "entity_id": "E21",
+        "observations": []
+      },
+      "broken loom": {
+        "canonical_name": "broken loom",
+        "entity_id": "E22",
+        "observations": []
+      },
+      "bronze bell": {
+        "canonical_name": "bronze bell",
+        "entity_id": "E23",
+        "observations": []
+      },
+      "chapel committee": {
+        "canonical_name": "chapel committee",
+        "entity_id": "E24",
+        "observations": []
+      },
+      "chapel organ": {
+        "canonical_name": "chapel organ",
+        "entity_id": "E25",
+        "observations": []
+      },
+      "cider press": {
+        "canonical_name": "cider press",
+        "entity_id": "E26",
+        "observations": []
+      },
+      "fence": {
+        "canonical_name": "fence",
+        "entity_id": "E27",
+        "observations": []
+      },
+      "ferry winch": {
+        "canonical_name": "ferry winch",
+        "entity_id": "E28",
+        "observations": []
+      },
+      "festival committee": {
+        "canonical_name": "festival committee",
+        "entity_id": "E29",
+        "observations": []
+      },
+      "fishing net": {
+        "canonical_name": "fishing net",
+        "entity_id": "E30",
+        "observations": []
+      },
+      "granary roof": {
+        "canonical_name": "granary roof",
+        "entity_id": "E31",
+        "observations": []
+      },
+      "greenhouse-1": {
+        "canonical_name": "greenhouse-1",
+        "entity_id": "E32",
+        "observations": []
+      },
+      "greenhouse-2": {
+        "canonical_name": "greenhouse-2",
+        "entity_id": "E33",
+        "observations": []
+      },
+      "greenhouse-3": {
+        "canonical_name": "greenhouse-3",
+        "entity_id": "E34",
+        "observations": []
+      },
+      "harbour committee": {
+        "canonical_name": "harbour committee",
+        "entity_id": "E35",
+        "observations": []
+      },
+      "harvest committee": {
+        "canonical_name": "harvest committee",
+        "entity_id": "E36",
+        "observations": []
+      },
+      "loom": {
+        "canonical_name": "loom",
+        "entity_id": "E37",
+        "observations": []
+      },
+      "market committee": {
+        "canonical_name": "market committee",
+        "entity_id": "E38",
+        "observations": []
+      },
+      "rowboat": {
+        "canonical_name": "rowboat",
+        "entity_id": "E39",
+        "observations": []
+      },
+      "school committee": {
+        "canonical_name": "school committee",
+        "entity_id": "E40",
+        "observations": []
+      },
+      "signal lantern": {
+        "canonical_name": "signal lantern",
+        "entity_id": "E41",
+        "observations": []
+      },
+      "town clock": {
+        "canonical_name": "town clock",
+        "entity_id": "E42",
+        "observations": []
+      },
+      "water wheel": {
+        "canonical_name": "water wheel",
+        "entity_id": "E43",
+        "observations": []
+      },
+      "well pump": {
+        "canonical_name": "well pump",
+        "entity_id": "E44",
+        "observations": []
+      }
+    },
+    "results": [
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Saskia Tarr",
+          "fence",
+          "festival committee",
+          "greenhouse-3"
+        ],
+        "id": "OBS33",
+        "mentioned_at": "T0-97199.960000",
+        "metadata": {},
+        "occurred_end": "T0-398699.960000",
+        "occurred_start": "T0-398699.960000",
+        "scores": {
+          "final": 1.097471461440893,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.48471081561307816
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The humidity during the inspection was 51 percent.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Marit Marrow",
+          "bridge committee",
+          "greenhouse-3",
+          "rowboat"
+        ],
+        "id": "OBS10",
+        "mentioned_at": "T0-97199.990000",
+        "metadata": {},
+        "occurred_end": "T0-938699.990000",
+        "occurred_start": "T0-938699.990000",
+        "scores": {
+          "final": 1.0751113782674502,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.485664574587639
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The humidity during the inspection was 59 percent.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Yusra Okonkwo-Hart",
+          "bronze bell",
+          "greenhouse-1",
+          "harvest committee"
+        ],
+        "id": "OBS8",
+        "mentioned_at": "T0-97200.000000",
+        "metadata": {},
+        "occurred_end": "T0-1147500.000000",
+        "occurred_start": "T0-1147500.000000",
+        "scores": {
+          "final": 1.0548975895679664,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.46446114550788486
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The humidity during the inspection was 45 percent.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Ivers",
+          "fence",
+          "greenhouse-3",
+          "harvest committee"
+        ],
+        "id": "OBS41",
+        "mentioned_at": "T0-97199.920000",
+        "metadata": {},
+        "occurred_end": "T0-1705499.920000",
+        "occurred_start": "T0-1705499.920000",
+        "scores": {
+          "final": 1.0326300167261835,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4668378049820683
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The humidity during the inspection was 46 percent.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Bastian Thistlewood",
+          "bridge committee",
+          "greenhouse-2",
+          "signal lantern"
+        ],
+        "id": "OBS5",
+        "mentioned_at": "T0-97199.900000",
+        "metadata": {},
+        "occurred_end": "T0-1583099.900000",
+        "occurred_start": "T0-1583099.900000",
+        "scores": {
+          "final": 1.014501273860399,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4773602024106228
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The humidity during the inspection was 60 percent.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Fenna Carrow",
+          "festival committee",
+          "greenhouse-3",
+          "rowboat"
+        ],
+        "id": "OBS19",
+        "mentioned_at": "T0-97199.980000",
+        "metadata": {},
+        "occurred_end": "T0-2245499.980000",
+        "occurred_start": "T0-2245499.980000",
+        "scores": {
+          "final": 0.9917992076149845,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.5086224790621066
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The inspection took place at greenhouse-3.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Bastian Thistlewood",
+          "bridge committee",
+          "greenhouse-2",
+          "signal lantern"
+        ],
+        "id": "OBS24",
+        "mentioned_at": "T0-97199.900000",
+        "metadata": null,
+        "occurred_end": "T0-1583099.900000",
+        "occurred_start": "T0-1583099.900000",
+        "scores": {
+          "final": 0.9767718876424503,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Bastian Thistlewood checked the signal lantern on February 11, 2026.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Casimir Rook",
+          "chapel committee",
+          "ferry winch",
+          "greenhouse-3"
+        ],
+        "id": "OBS18",
+        "mentioned_at": "T0-97199.950000",
+        "metadata": {},
+        "occurred_end": "T0-2018699.950000",
+        "occurred_start": "T0-2018699.950000",
+        "scores": {
+          "final": 0.9554793315923438,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.5086224790621066
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The inspection took place at greenhouse-3.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Ivers",
+          "fence",
+          "greenhouse-3",
+          "harvest committee"
+        ],
+        "id": "OBS48",
+        "mentioned_at": "T0-97199.920000",
+        "metadata": null,
+        "occurred_end": "T0-1705499.920000",
+        "occurred_start": "T0-1705499.920000",
+        "scores": {
+          "final": 0.9383737271669984,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Corvin Ivers checked a fallen fence on February 9, 2026.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Saskia Merriweather",
+          "bronze bell",
+          "greenhouse-1",
+          "harbour committee"
+        ],
+        "id": "OBS51",
+        "mentioned_at": "T0-97200.000000",
+        "metadata": {},
+        "occurred_end": "T0-2454300.000000",
+        "occurred_start": "T0-2454300.000000",
+        "scores": {
+          "final": 0.9155133364067439,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.5076705398197693
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The inspection took place at greenhouse-1.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Marit Marrow",
+          "bridge committee",
+          "greenhouse-3",
+          "rowboat"
+        ],
+        "id": "OBS57",
+        "mentioned_at": "T0-97199.990000",
+        "metadata": null,
+        "occurred_end": "T0-938699.990000",
+        "occurred_start": "T0-938699.990000",
+        "scores": {
+          "final": 0.9046925492270129,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Marit Marrow checked a leaking rowboat on February 18, 2026.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Hollis Brennick",
+          "bridge committee",
+          "granary roof",
+          "greenhouse-1"
+        ],
+        "id": "OBS50",
+        "mentioned_at": "T0-97199.970000",
+        "metadata": {},
+        "occurred_end": "T0-2141099.970000",
+        "occurred_start": "T0-2141099.970000",
+        "scores": {
+          "final": 0.8795833444638362,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.5076705398197693
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The inspection took place at greenhouse-1.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Saskia Tarr",
+          "fence",
+          "festival committee",
+          "greenhouse-3"
+        ],
+        "id": "OBS59",
+        "mentioned_at": "T0-97199.960000",
+        "metadata": null,
+        "occurred_end": "T0-398699.960000",
+        "occurred_start": "T0-398699.960000",
+        "scores": {
+          "final": 0.8695350809877843,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Saskia Tarr checked a fallen fence on February 24, 2026.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Orla Hale",
+          "cider press",
+          "greenhouse-1",
+          "market committee"
+        ],
+        "id": "OBS49",
+        "mentioned_at": "T0-97199.940000",
+        "metadata": {},
+        "occurred_end": "T0-1914299.940000",
+        "occurred_start": "T0-1914299.940000",
+        "scores": {
+          "final": 0.8430911818017504,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.5076705398197693
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The inspection took place at greenhouse-1.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Greta Merriweather",
+          "broken loom",
+          "chapel committee",
+          "greenhouse-2"
+        ],
+        "id": "OBS37",
+        "mentioned_at": "T0-97199.980000",
+        "metadata": {},
+        "occurred_end": "T0-729899.980000",
+        "occurred_start": "T0-729899.980000",
+        "scores": {
+          "final": 0.829954184325118,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4988842648913363
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The humidity during the inspection was 73 percent.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Fenna Carrow",
+          "cider press",
+          "greenhouse-1",
+          "harbour committee"
+        ],
+        "id": "OBS60",
+        "mentioned_at": "T0-97199.970000",
+        "metadata": {},
+        "occurred_end": "T0-607499.970000",
+        "occurred_start": "T0-607499.970000",
+        "scores": {
+          "final": 0.8115705678437097,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.49810884706751
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The humidity during the inspection was 87 percent.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Hollis Delacorte",
+          "chapel committee",
+          "greenhouse-3",
+          "water wheel"
+        ],
+        "id": "OBS52",
+        "mentioned_at": "T0-97199.950000",
+        "metadata": {},
+        "occurred_end": "T0-171899.950000",
+        "occurred_start": "T0-171899.950000",
+        "scores": {
+          "final": 0.7945963296989033,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4974369962389775
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The humidity during the inspection was 72 percent.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Rosalind Pellingham",
+          "fishing net",
+          "greenhouse-2",
+          "market committee"
+        ],
+        "id": "OBS58",
+        "mentioned_at": "T0-97199.870000",
+        "metadata": {},
+        "occurred_end": "T0-1269899.870000",
+        "occurred_start": "T0-1269899.870000",
+        "scores": {
+          "final": 0.770662133967895,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.49538346409169387
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The humidity during the inspection was 81 percent.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Dorian Fenwright",
+          "greenhouse-2",
+          "harvest committee",
+          "town clock"
+        ],
+        "id": "OBS45",
+        "mentioned_at": "T0-97199.990000",
+        "metadata": {},
+        "occurred_end": "T0-2349899.990000",
+        "occurred_start": "T0-2349899.990000",
+        "scores": {
+          "final": 0.7470475720492818,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4945618281733154
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The inspection took place at greenhouse-2.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Yusra Okonkwo-Hart",
+          "bronze bell",
+          "greenhouse-1",
+          "harvest committee"
+        ],
+        "id": "OBS21",
+        "mentioned_at": "T0-97200.000000",
+        "metadata": null,
+        "occurred_end": "T0-1147500.000000",
+        "occurred_start": "T0-1147500.000000",
+        "scores": {
+          "final": 0.7333849776080085,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Yusra Okonkwo-Hart checked a cracked bronze bell on February 16, 2026.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Ysolde Tarr",
+          "greenhouse-2",
+          "loom",
+          "school committee"
+        ],
+        "id": "OBS44",
+        "mentioned_at": "T0-97199.960000",
+        "metadata": {},
+        "occurred_end": "T0-2036699.960000",
+        "occurred_start": "T0-2036699.960000",
+        "scores": {
+          "final": 0.710785256576123,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4945618281733154
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The inspection took place at greenhouse-2.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Tamsin Delacorte",
+          "chapel organ",
+          "greenhouse-2",
+          "harbour committee"
+        ],
+        "id": "OBS43",
+        "mentioned_at": "T0-97199.930000",
+        "metadata": {},
+        "occurred_end": "T0-1809899.930000",
+        "occurred_start": "T0-1809899.930000",
+        "scores": {
+          "final": 0.6928859218667067,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4945618281733154
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The inspection took place at greenhouse-2.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Fenna Carrow",
+          "festival committee",
+          "greenhouse-3",
+          "rowboat"
+        ],
+        "id": "OBS23",
+        "mentioned_at": "T0-97199.980000",
+        "metadata": {},
+        "occurred_end": "T0-2245499.980000",
+        "occurred_start": "T0-2245499.980000",
+        "scores": {
+          "final": 0.6723354628463685,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4943924568251472
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The humidity during the inspection was 54 percent.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Edric Lowe",
+          "bakery oven",
+          "chapel committee",
+          "greenhouse-1"
+        ],
+        "id": "OBS47",
+        "mentioned_at": "T0-97199.880000",
+        "metadata": {},
+        "occurred_end": "T0-1374299.880000",
+        "occurred_start": "T0-1374299.880000",
+        "scores": {
+          "final": 0.6568691719543965,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.49398363945297397
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The humidity during the inspection was 74 percent.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Ysolde Tarr",
+          "greenhouse-2",
+          "loom",
+          "school committee"
+        ],
+        "id": "OBS11",
+        "mentioned_at": "T0-97199.960000",
+        "metadata": {},
+        "occurred_end": "T0-2036699.960000",
+        "occurred_start": "T0-2036699.960000",
+        "scores": {
+          "final": 0.6355256411739452,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.491170369387543
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The humidity during the inspection was 68 percent.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Orla Hale",
+          "cider press",
+          "greenhouse-1",
+          "market committee"
+        ],
+        "id": "OBS53",
+        "mentioned_at": "T0-97199.940000",
+        "metadata": {},
+        "occurred_end": "T0-1914299.940000",
+        "occurred_start": "T0-1914299.940000",
+        "scores": {
+          "final": 0.6171511132295692,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4900838592841381
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The humidity during the inspection was 82 percent.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21b-jsonl_greenhouse-log_1",
+        "context": "",
+        "document_id": "greenhouse-log",
+        "entities": [
+          "Hollis Delacorte",
+          "chapel committee",
+          "greenhouse-3",
+          "water wheel"
+        ],
+        "id": "MU18",
+        "mentioned_at": "T0-97199.950000",
+        "metadata": {},
+        "occurred_end": "T0-171899.950000",
+        "occurred_start": "T0-171899.950000",
+        "scores": {
+          "final": 0.6044003997177827,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.48955528700923145
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Hollis Delacorte checked a split water wheel; humidity was 72 percent and temperature was 15 degrees, logged for the chapel committee. | When: 2026-02-27 | Where: greenhouse-3 | Involving: Hollis Delacorte",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Hollis Brennick",
+          "bridge committee",
+          "granary roof",
+          "greenhouse-1"
+        ],
+        "id": "OBS17",
+        "mentioned_at": "T0-97199.970000",
+        "metadata": {},
+        "occurred_end": "T0-2141099.970000",
+        "occurred_start": "T0-2141099.970000",
+        "scores": {
+          "final": 0.5787282337683674,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.48865772175680755
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The humidity during the inspection was 61 percent.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Tamsin Delacorte",
+          "chapel organ",
+          "greenhouse-2",
+          "harbour committee"
+        ],
+        "id": "OBS38",
+        "mentioned_at": "T0-97199.930000",
+        "metadata": {},
+        "occurred_end": "T0-1809899.930000",
+        "occurred_start": "T0-1809899.930000",
+        "scores": {
+          "final": 0.5610073325083909,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.48794271561767777
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The humidity during the inspection was 89 percent.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Ilse Quell",
+          "festival committee",
+          "greenhouse-1",
+          "well pump"
+        ],
+        "id": "OBS3",
+        "mentioned_at": "T0-97199.910000",
+        "metadata": {},
+        "occurred_end": "T0-1601099.910000",
+        "occurred_start": "T0-1601099.910000",
+        "scores": {
+          "final": 0.5428270880082104,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4866927081790988
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The humidity during the inspection was 53 percent.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Nadia Quint",
+          "greenhouse-3",
+          "school committee",
+          "water wheel"
+        ],
+        "id": "OBS42",
+        "mentioned_at": "T0-97199.890000",
+        "metadata": {},
+        "occurred_end": "T0-1478699.890000",
+        "occurred_start": "T0-1478699.890000",
+        "scores": {
+          "final": 0.5243375705847773,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.486465419104503
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The humidity during the inspection was 67 percent.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Casimir Rook",
+          "chapel committee",
+          "ferry winch",
+          "greenhouse-3"
+        ],
+        "id": "OBS2",
+        "mentioned_at": "T0-97199.950000",
+        "metadata": {},
+        "occurred_end": "T0-2018699.950000",
+        "occurred_start": "T0-2018699.950000",
+        "scores": {
+          "final": 0.5038742208178442,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4834970723819587
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The humidity during the inspection was 75 percent.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Dorian Fenwright",
+          "greenhouse-2",
+          "harvest committee",
+          "town clock"
+        ],
+        "id": "OBS46",
+        "mentioned_at": "T0-97199.990000",
+        "metadata": {},
+        "occurred_end": "T0-2349899.990000",
+        "occurred_start": "T0-2349899.990000",
+        "scores": {
+          "final": 0.48412021428892005,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4740971776769294
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The humidity during the inspection was 47 percent.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "context": "",
+        "document_id": "greenhouse-log",
+        "entities": [
+          "Corvin Ivers",
+          "fence",
+          "greenhouse-3",
+          "harvest committee"
+        ],
+        "id": "MU7",
+        "mentioned_at": "T0-97199.920000",
+        "metadata": {},
+        "occurred_end": "T0-1705499.920000",
+        "occurred_start": "T0-1705499.920000",
+        "scores": {
+          "final": 0.4670922793710729,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.46725924741785485
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Corvin Ivers checked a fallen fence; humidity was 46 percent and temperature was 21 degrees, and the inspection was logged for the harvest committee. | When: February 9, 2026 | Where: greenhouse-3 | Involving: Corvin Ivers | Logged for the harvest committee.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Saskia Merriweather",
+          "bronze bell",
+          "greenhouse-1",
+          "harbour committee"
+        ],
+        "id": "OBS25",
+        "mentioned_at": "T0-97200.000000",
+        "metadata": {},
+        "occurred_end": "T0-2454300.000000",
+        "occurred_start": "T0-2454300.000000",
+        "scores": {
+          "final": 0.44628668335089566,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.45710991631877995
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The humidity during the inspection was 40 percent.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21b-jsonl_greenhouse-log_1",
+        "context": "",
+        "document_id": "greenhouse-log",
+        "entities": [
+          "Greta Merriweather",
+          "broken loom",
+          "chapel committee",
+          "greenhouse-2"
+        ],
+        "id": "MU16",
+        "mentioned_at": "T0-97199.980000",
+        "metadata": {},
+        "occurred_end": "T0-729899.980000",
+        "occurred_start": "T0-729899.980000",
+        "scores": {
+          "final": 0.43182895377322134,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.45644071183323687
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Greta Merriweather checked a broken loom; humidity was 73 percent and temperature was 24 degrees, logged for the chapel committee. | When: 2026-02-20 | Where: greenhouse-2 | Involving: Greta Merriweather",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "context": "",
+        "document_id": "greenhouse-log",
+        "entities": [
+          "Edric Lowe",
+          "bakery oven",
+          "chapel committee",
+          "greenhouse-1"
+        ],
+        "id": "MU6",
+        "mentioned_at": "T0-97199.880000",
+        "metadata": {},
+        "occurred_end": "T0-1374299.880000",
+        "occurred_start": "T0-1374299.880000",
+        "scores": {
+          "final": 0.4113302163037115,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4519187372765151
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Edric Lowe checked the bakery oven; humidity was 74 percent and temperature was 18 degrees, and the inspection was logged for the chapel committee. | When: February 13, 2026 | Where: greenhouse-1 | Involving: Edric Lowe | Logged for the chapel committee.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "context": "",
+        "document_id": "greenhouse-log",
+        "entities": [
+          "Hollis Brennick",
+          "bridge committee",
+          "granary roof",
+          "greenhouse-1"
+        ],
+        "id": "MU10",
+        "mentioned_at": "T0-97199.970000",
+        "metadata": {},
+        "occurred_end": "T0-2141099.970000",
+        "occurred_start": "T0-2141099.970000",
+        "scores": {
+          "final": 0.39069378958369916,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4502406533957318
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Hollis Brennick checked the granary roof; humidity was 61 percent and temperature was 21 degrees, and the inspection was logged for the bridge committee. | When: February 4, 2026 | Where: greenhouse-1 | Involving: Hollis Brennick | Logged for the bridge committee.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21b-jsonl_greenhouse-log_1",
+        "context": "",
+        "document_id": "greenhouse-log",
+        "entities": [
+          "Marit Marrow",
+          "bridge committee",
+          "greenhouse-3",
+          "rowboat"
+        ],
+        "id": "MU17",
+        "mentioned_at": "T0-97199.990000",
+        "metadata": {},
+        "occurred_end": "T0-938699.990000",
+        "occurred_start": "T0-938699.990000",
+        "scores": {
+          "final": 0.37450063665676336,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4437750362423061
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Marit Marrow checked a leaking rowboat; humidity was 59 percent and temperature was 18 degrees, logged for the bridge committee. | When: 2026-02-18 | Where: greenhouse-3 | Involving: Marit Marrow",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "context": "",
+        "document_id": "greenhouse-log",
+        "entities": [
+          "Rosalind Pellingham",
+          "fishing net",
+          "greenhouse-2",
+          "market committee"
+        ],
+        "id": "MU8",
+        "mentioned_at": "T0-97199.870000",
+        "metadata": {},
+        "occurred_end": "T0-1269899.870000",
+        "occurred_start": "T0-1269899.870000",
+        "scores": {
+          "final": 0.3548825630533358,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4385599122481709
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Rosalind Pellingham checked a torn fishing net; humidity was 81 percent and temperature was 21 degrees, and the inspection was logged for the market committee. | When: February 14, 2026 | Where: greenhouse-2 | Involving: Rosalind Pellingham | Logged for the market committee.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "context": "",
+        "document_id": "greenhouse-log",
+        "entities": [
+          "Tamsin Delacorte",
+          "chapel organ",
+          "greenhouse-2",
+          "harbour committee"
+        ],
+        "id": "MU13",
+        "mentioned_at": "T0-97199.930000",
+        "metadata": {},
+        "occurred_end": "T0-1809899.930000",
+        "occurred_start": "T0-1809899.930000",
+        "scores": {
+          "final": 0.3349297507512782,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4370044881735142
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Tamsin Delacorte checked the chapel organ; humidity was 89 percent and temperature was 18 degrees, and the inspection was logged for the harbour committee. | When: February 8, 2026 | Where: greenhouse-2 | Involving: Tamsin Delacorte | Logged for the harbour committee.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "context": "",
+        "document_id": "greenhouse-log",
+        "entities": [
+          "Nadia Quint",
+          "greenhouse-3",
+          "school committee",
+          "water wheel"
+        ],
+        "id": "MU11",
+        "mentioned_at": "T0-97199.890000",
+        "metadata": {},
+        "occurred_end": "T0-1478699.890000",
+        "occurred_start": "T0-1478699.890000",
+        "scores": {
+          "final": 0.3166998926332056,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4303695383117041
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Nadia Quint checked a split water wheel; humidity was 67 percent and temperature was 15 degrees, and the inspection was logged for the school committee. | When: February 12, 2026 | Where: greenhouse-3 | Involving: Nadia Quint | Logged for the school committee.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21b-jsonl_greenhouse-log_1",
+        "context": "",
+        "document_id": "greenhouse-log",
+        "entities": [
+          "Fenna Carrow",
+          "cider press",
+          "greenhouse-1",
+          "harbour committee"
+        ],
+        "id": "MU20",
+        "mentioned_at": "T0-97199.970000",
+        "metadata": {},
+        "occurred_end": "T0-607499.970000",
+        "occurred_start": "T0-607499.970000",
+        "scores": {
+          "final": 0.2993325211267708,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.42783544891856296
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Wenna Carrow checked a warped cider press; humidity was 87 percent and temperature was 15 degrees, logged for the harbour committee. | When: 2026-02-22 | Where: greenhouse-1 | Involving: Wenna Carrow",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "context": "",
+        "document_id": "greenhouse-log",
+        "entities": [
+          "Dorian Fenwright",
+          "greenhouse-2",
+          "harvest committee",
+          "town clock"
+        ],
+        "id": "MU3",
+        "mentioned_at": "T0-97199.990000",
+        "metadata": {},
+        "occurred_end": "T0-2349899.990000",
+        "occurred_start": "T0-2349899.990000",
+        "scores": {
+          "final": 0.27753443319149296,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4245273253170685
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Dorian Fenwright checked the town clock; humidity was 47 percent and temperature was 15 degrees, and the inspection was logged for the harvest committee. | When: February 2, 2026 | Where: greenhouse-2 | Involving: Dorian Fenwright | Logged for the harvest committee.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "context": "",
+        "document_id": "greenhouse-log",
+        "entities": [
+          "Orla Hale",
+          "cider press",
+          "greenhouse-1",
+          "market committee"
+        ],
+        "id": "MU9",
+        "mentioned_at": "T0-97199.940000",
+        "metadata": {},
+        "occurred_end": "T0-1914299.940000",
+        "occurred_start": "T0-1914299.940000",
+        "scores": {
+          "final": 0.25941267132361545,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4236663459593396
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Orla Hale checked a warped cider press; humidity was 82 percent and temperature was 15 degrees, and the inspection was logged for the market committee. | When: February 7, 2026 | Where: greenhouse-1 | Involving: Orla Hale | Logged for the market committee.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "context": "",
+        "document_id": "greenhouse-log",
+        "entities": [
+          "Ilse Quell",
+          "festival committee",
+          "greenhouse-1",
+          "well pump"
+        ],
+        "id": "MU2",
+        "mentioned_at": "T0-97199.910000",
+        "metadata": {},
+        "occurred_end": "T0-1601099.910000",
+        "occurred_start": "T0-1601099.910000",
+        "scores": {
+          "final": 0.24102361050557605,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4231460827128517
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Ilse Quell checked the well pump; humidity was 53 percent and temperature was 24 degrees, and the inspection was logged for the festival committee. | When: February 10, 2026 | Where: greenhouse-1 | Involving: Ilse Quell | Logged for the festival committee.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "context": "",
+        "document_id": "greenhouse-log",
+        "entities": [
+          "Casimir Rook",
+          "chapel committee",
+          "ferry winch",
+          "greenhouse-3"
+        ],
+        "id": "MU14",
+        "mentioned_at": "T0-97199.950000",
+        "metadata": {},
+        "occurred_end": "T0-2018699.950000",
+        "occurred_start": "T0-2018699.950000",
+        "scores": {
+          "final": 0.2216210265837822,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.41420107634193815
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Casimir Rook checked the ferry winch; humidity was 75 percent and temperature was 12 degrees, and the inspection was logged for the chapel committee. | When: February 6, 2026 | Where: greenhouse-3 | Involving: Casimir Rook | Logged for the chapel committee.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21b-jsonl_greenhouse-log_1",
+        "context": "",
+        "document_id": "greenhouse-log",
+        "entities": [
+          "Saskia Tarr",
+          "fence",
+          "festival committee",
+          "greenhouse-3"
+        ],
+        "id": "MU19",
+        "mentioned_at": "T0-97199.960000",
+        "metadata": {},
+        "occurred_end": "T0-398699.960000",
+        "occurred_start": "T0-398699.960000",
+        "scores": {
+          "final": 0.20472063799955106,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4129844757439679
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Saskia Tarr checked a fallen fence; humidity was 51 percent and temperature was 21 degrees, logged for the festival committee. | When: 2026-02-24 | Where: greenhouse-3 | Involving: Saskia Tarr",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "context": "",
+        "document_id": "greenhouse-log",
+        "entities": [
+          "Bastian Thistlewood",
+          "bridge committee",
+          "greenhouse-2",
+          "signal lantern"
+        ],
+        "id": "MU12",
+        "mentioned_at": "T0-97199.900000",
+        "metadata": {},
+        "occurred_end": "T0-1583099.900000",
+        "occurred_start": "T0-1583099.900000",
+        "scores": {
+          "final": 0.18445477706552704,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.41091349754487616
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Bastian Thistlewood checked the signal lantern; humidity was 60 percent and temperature was 12 degrees, and the inspection was logged for the bridge committee. | When: February 11, 2026 | Where: greenhouse-2 | Involving: Bastian Thistlewood | Logged for the bridge committee.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21b-jsonl_greenhouse-log_1",
+        "context": "",
+        "document_id": "greenhouse-log",
+        "entities": [
+          "Yusra Okonkwo-Hart",
+          "bronze bell",
+          "greenhouse-1",
+          "harvest committee"
+        ],
+        "id": "MU15",
+        "mentioned_at": "T0-97200.000000",
+        "metadata": {},
+        "occurred_end": "T0-1147500.000000",
+        "occurred_start": "T0-1147500.000000",
+        "scores": {
+          "final": 0.16600978003161226,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.41040906499751784
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Yusra Okonkwo-Hart checked a cracked bronze bell; humidity was 45 percent and temperature was 12 degrees, logged for the harvest committee. | When: 2026-02-16 | Where: greenhouse-1 | Involving: Yusra Okonkwo-Hart",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "context": "",
+        "document_id": "greenhouse-log",
+        "entities": [
+          "Ysolde Tarr",
+          "greenhouse-2",
+          "loom",
+          "school committee"
+        ],
+        "id": "MU5",
+        "mentioned_at": "T0-97199.960000",
+        "metadata": {},
+        "occurred_end": "T0-2036699.960000",
+        "occurred_start": "T0-2036699.960000",
+        "scores": {
+          "final": 0.14633814105978998,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.40973059745355167
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Ysolde Tarr checked a broken loom; humidity was 68 percent and temperature was 24 degrees, and the inspection was logged for the school committee. | When: February 5, 2026 | Where: greenhouse-2 | Involving: Ysolde Tarr | Logged for the school committee.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "context": "",
+        "document_id": "greenhouse-log",
+        "entities": [
+          "Saskia Merriweather",
+          "bronze bell",
+          "greenhouse-1",
+          "harbour committee"
+        ],
+        "id": "MU4",
+        "mentioned_at": "T0-97200.000000",
+        "metadata": {},
+        "occurred_end": "T0-2454300.000000",
+        "occurred_start": "T0-2454300.000000",
+        "scores": {
+          "final": 0.12721255927291888,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.40479973877512365
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Saskia Merriweather checked a cracked bronze bell; humidity was 40 percent and temperature was 12 degrees, and the inspection was logged for the harbour committee. | When: February 1, 2026 | Where: greenhouse-1 | Involving: Saskia Merriweather | Logged for the harbour committee.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21b-jsonl_greenhouse-log_0",
+        "context": "",
+        "document_id": "greenhouse-log",
+        "entities": [
+          "Fenna Carrow",
+          "festival committee",
+          "greenhouse-3",
+          "rowboat"
+        ],
+        "id": "MU1",
+        "mentioned_at": "T0-97199.980000",
+        "metadata": {},
+        "occurred_end": "T0-2245499.980000",
+        "occurred_start": "T0-2245499.980000",
+        "scores": {
+          "final": 0.1085759132546929,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.39136205389366285
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Fenna Carrow checked a leaking rowboat; humidity was 54 percent and temperature was 18 degrees, and the inspection was logged for the festival committee. | When: February 3, 2026 | Where: greenhouse-3 | Involving: Fenna Carrow | Logged for the festival committee.",
+        "type": "world"
+      }
+    ],
+    "source_facts": null,
+    "source_facts_truncated": null,
+    "trace": null
+  }
+}

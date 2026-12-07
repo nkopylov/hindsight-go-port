@@ -1,0 +1,26 @@
+RP-3f (docs/deviations.md, Reference patches), semantic arm of recall (05 §9 #3): candidates with equal
+similarity (identical embeddings) are put in tie-key order (as RP-3c) before the graph-seed and limit cuts,
+instead of the SQL row order, which follows the heap. The SQL is unchanged. Applies after 04 (same file).
+Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, never to reference/.
+
+--- a/hindsight_api/engine/memories/pg/recall.py
++++ b/hindsight_api/engine/memories/pg/recall.py
+@@ -290,6 +290,18 @@
+             result_dict[ft].bm25.append(RetrievalResult.from_db_row(row))
+ 
+     for ft, candidates in semantic_candidates.items():
++        # RP-3 (harness patch): equal similarities in content order, not heap order; the SQL is unchanged.
++        candidates.sort(
++            key=lambda c: (
++                c.text,
++                c.fact_type,
++                c.occurred_start.isoformat() if c.occurred_start else "",
++                c.mentioned_at.isoformat() if c.mentioned_at else "",
++                tuple(sorted(c.tags or ())),
++                c.id,
++            )
++        )
++        candidates.sort(key=lambda c: c.similarity, reverse=True)
+         result_dict[ft].semantic.extend(candidates[:limit])
+         if graph_seed_threshold is not None:
+             result_dict[ft].graph_seeds = [

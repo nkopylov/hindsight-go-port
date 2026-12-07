@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s18-clock/memories",
+  "request": {
+    "items": [
+      {
+        "content": "In early January the Carrow cottage got a new boiler from the plumber Wenna Ivers.",
+        "timestamp": "2026-01-08T14:00:00+01:00",
+        "document_id": "clock-boiler"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s18-clock",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "3d57a6c3-18f5-4342-ac02-5e4f95ebde6c",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "In early January the Carrow cottage got a new boiler from the plumber Wenna Ivers.",
+        "document_id": "clock-boiler",
+        "timestamp": "T0-4478400.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s18-clock",
+    "items_count": 1,
+    "operation_id": "OP5",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

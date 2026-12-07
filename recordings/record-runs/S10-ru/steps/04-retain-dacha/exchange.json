@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s10-ru/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Через две недели семья Соколовых поедет на дачу под Звенигородом сажать картошку; Ёлка обещала взять с собой подругу Василису Огнёву.",
+        "timestamp": "2026-03-01T09:45:00+01:00",
+        "document_id": "ru-dacha"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s10-ru",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "b08f3afb-9a3c-4440-b3e9-92fcb5a2bab5",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Через две недели семья Соколовых поедет на дачу под Звенигородом сажать картошку; Ёлка обещала взять с собой подругу Василису Огнёву.",
+        "document_id": "ru-dacha",
+        "timestamp": "T0-900.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s10-ru",
+    "items_count": 1,
+    "operation_id": "OP9",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

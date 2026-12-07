@@ -1,0 +1,21 @@
+{
+  "method": "PATCH",
+  "path": "/v1/default/banks/s21i-meta/documents/ferry-log",
+  "request": {
+    "add_tags": [
+      "harbour"
+    ]
+  },
+  "status": 200,
+  "body": {
+    "success": true
+  },
+  "normalized_request": {
+    "add_tags": [
+      "harbour"
+    ]
+  },
+  "normalized_body": {
+    "success": true
+  }
+}

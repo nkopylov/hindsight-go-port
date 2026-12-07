@@ -16,7 +16,7 @@ psql prefix (abbreviated as `$PSQL`):
 | # | Fact | Consequence for the plan |
 |---|------|--------------------------|
 | F1 | Prod Python deps are **not** the `uv.lock` pins: fastapi 0.165.0 (lock 0.136.3), starlette 1.10.0 (1.3.1), pydantic 2.14.4 (2.12.5), **fastmcp 4.2.6 (3.4.11), mcp 2.3.0 (1.30.0)**, openai 3.60.0 (2.24.0), dateparser 1.5.1 (1.5.0), uvicorn 0.54.0 (0.38.0), pg0-embedded 0.18.1 (0.17.0), Python 3.12.3. Installed with `pip`, no lock. | The phase-0 reference venv must be built from the prod freeze (Appendix A as a constraints file), not from `uv.lock`. Goldens made from the lock env (422 shapes, OpenAPI, MCP tool schemas in 02-mcp-goldens) must be regenerated or diffed against a prod-pinned env; fastmcp/mcp are a major version apart. |
-| F2 | Only 11 env vars are set. Everything else is default: no tenant extension / API key (no auth), BASE_PATH "", WORKERS 1, MCP enabled stateful at `/mcp`, no MCP auth token, QUERY_ANALYZER_LANGUAGES unset (= all ~205 dateparser locales), LLM_TRACE on with 1-day retention, decision model provider `none`, STRICT_SCHEMA false, SEND_BANK_AS_USER false, VECTOR_INDEX_MIN_ROWS 0, consolidation parallelism 4. | API-key auth is not on the prod path (can move later). D7 (en,ru,de analyzer) is a real behaviour change for prod — user decision stays open. Decision-model `*_use_decision_model=true` in bank config is inert (provider `none`): D9 drop is safe. |
+| F2 | Only 11 env vars were set on 2026-12-03 (12 since 2026-12-04, see §1). Everything else is default: no tenant extension / API key (no auth), BASE_PATH "", WORKERS 1, MCP enabled stateful at `/mcp`, no MCP auth token, QUERY_ANALYZER_LANGUAGES unset until 2026-12-04 (= all ~205 dateparser locales; `en,ru,de` since then, Q1), LLM_TRACE on with 1-day retention, decision model provider `none`, STRICT_SCHEMA false, SEND_BANK_AS_USER false, VECTOR_INDEX_MIN_ROWS 0, consolidation parallelism 4. | API-key auth is not on the prod path (can move later). D7 (en,ru,de analyzer) was a real behaviour change for prod; the user made it on prod on 2026-12-04 (Q1), so prod now matches the reference (H-2). Decision-model `*_use_decision_model=true` in bank config is inert (provider `none`): D9 drop is safe. |
 | F3 | Bank `family` config row is `{}` (all defaults; no mission, no memory_defense, `retain_extraction_mode=concise`, `retain_chunk_size=3000`, `entity_labels=null`, `enable_text_search=false` and `enable_reranking=false` from env). | Only default config paths are exercised in prod. |
 | F4 | **Every non-observation unit has a semantic self-link** (45/45: 43 world + 2 experience, weight 1.0, `from_unit_id = to_unit_id`). Non-self semantic links: 14. | Invariant "no self-links" fails on the original. Per D12: replicate faithfully, list as fix candidate; the invariant must exclude `link_type='semantic'` self-links (or assert exactly one per unit). |
 | F5 | Retain from Hermes sends `observation_scopes: "shared"` and `event_date` with `+01:00` offset, plus string-valued metadata; one document was extended in append mode (updated_at > created_at). 5 world units carry `observation_scopes = "shared"`. | Observation scopes ("shared") and append mode are on the prod critical path (D10), not optional. |
@@ -49,6 +49,9 @@ matching KEY|TOKEN|SECRET|PASSWORD and any URL with credentials by `<set>`); cro
 | HINDSIGHT_API_ENABLE_RERANKING | false |
 | HINDSIGHT_API_ENABLE_TEXT_SEARCH | false |
 | HF_HOME (not HINDSIGHT_*) | /home/openclaw/.hindsight-server/hf-cache (directory does not exist) |
+| HINDSIGHT_API_QUERY_ANALYZER_LANGUAGES | en,ru,de — added 2026-12-04 16:31 UTC (Q1, user decision); not set when this note was collected |
+
+Since 2026-12-04 16:31 UTC the env file has 12 variables: the 11 above plus `HINDSIGHT_API_QUERY_ANALYZER_LANGUAGES`.
 
 Not set → defaults from `reference/hindsight-api-slim/hindsight_api/config.py`:
 
@@ -58,7 +61,7 @@ Not set → defaults from `reference/hindsight-api-slim/hindsight_api/config.py`
 | Embedding dimensions | auto-detected 1536 (column `vector(1536)`, all 119 rows `vector_dims=1536`) | DB |
 | ENABLE_TEXT_SEARCH | false (env); recall log still prints `bm25=0` arm | env, journal |
 | ENABLE_RERANKING / RERANKER_PROVIDER | false / flashrank; log shows `Reranking [rrf-passthrough]` | env, journal |
-| QUERY_ANALYZER_LANGUAGES | unset → `None` → all dateparser locales | config.py:5152-5156 |
+| QUERY_ANALYZER_LANGUAGES | until 2026-12-04: unset → `None` → all dateparser locales; since 2026-12-04 16:31 UTC set to `en,ru,de` (table above) | config.py:5152-5156 |
 | TENANT_EXTENSION / TENANT_API_KEY | unset → no auth | env |
 | DECISION_MODEL_* | unset → provider `none` (config.py:1815) | default |
 | LLM_TRACE_ENABLED / RETENTION_DAYS / MAX_CHARS | true / 1 / 50000 (config.py:2503-2507); `/v1/version` reports `llm_trace: true`; journal: `Retention sweep public.llm_requests: DELETE N` hourly | default |

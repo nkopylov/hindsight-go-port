@@ -1,0 +1,79 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/hermes-s30/memories",
+  "request": {
+    "items": [
+      {
+        "content": "[{\"role\": \"user\", \"content\": \"User: \u041c\u043e\u044f \u0441\u0435\u0441\u0442\u0440\u0430 \u0410\u043b\u0451\u043d\u0430 \u043f\u0440\u0438\u043b\u0435\u0442\u0430\u0435\u0442 \u0432 \u0441\u0443\u0431\u0431\u043e\u0442\u0443 \u0440\u0435\u0439\u0441\u043e\u043c \u0438\u0437 \u0422\u0431\u0438\u043b\u0438\u0441\u0438.\", \"timestamp\": \"2026-03-01T11:15:00+01:00\"}, {\"role\": \"assistant\", \"content\": \"Assistant: \u0417\u0430\u043f\u043e\u043c\u043d\u0438\u043b: \u0410\u043b\u0451\u043d\u0430 \u043f\u0440\u0438\u043b\u0435\u0442\u0430\u0435\u0442 \u0432 \u0441\u0443\u0431\u0431\u043e\u0442\u0443 \u0438\u0437 \u0422\u0431\u0438\u043b\u0438\u0441\u0438.\", \"timestamp\": \"2026-03-01T11:15:00+01:00\"}]",
+        "timestamp": "2026-03-01T11:15:00+01:00",
+        "context": "conversation between Hermes Agent and the User",
+        "metadata": {
+          "retained_at": "2026-03-01T10:15:00.000Z",
+          "message_count": "2",
+          "turn_index": "1",
+          "session_id": "20260301_111500_d4e5f6",
+          "platform": "telegram"
+        },
+        "document_id": "20260301_111500_d4e5f6-20260301_111500_000000",
+        "resolve_entities": true,
+        "tags": [
+          "session:20260301_111500_d4e5f6"
+        ],
+        "observation_scopes": "shared",
+        "entities": null,
+        "strategy": null,
+        "update_mode": null
+      }
+    ],
+    "async": true,
+    "operation_id": "3f0c1a52-0d4e-4b8a-9a51-000000000003",
+    "document_tags": null
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "hermes-s30",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "3f0c1a52-0d4e-4b8a-9a51-000000000003",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "document_tags": null,
+    "items": [
+      {
+        "content": "[{\"role\": \"user\", \"content\": \"User: Моя сестра Алёна прилетает в субботу рейсом из Тбилиси.\", \"timestamp\": \"2026-03-01T11:15:00+01:00\"}, {\"role\": \"assistant\", \"content\": \"Assistant: Запомнил: Алёна прилетает в субботу из Тбилиси.\", \"timestamp\": \"2026-03-01T11:15:00+01:00\"}]",
+        "context": "conversation between Hermes Agent and the User",
+        "document_id": "20260301_111500_d4e5f6-20260301_111500_000000",
+        "entities": null,
+        "metadata": {
+          "message_count": "2",
+          "platform": "telegram",
+          "retained_at": "T0+4500.000000",
+          "session_id": "20260301_111500_d4e5f6",
+          "turn_index": "1"
+        },
+        "observation_scopes": "shared",
+        "resolve_entities": true,
+        "strategy": null,
+        "tags": [
+          "session:20260301_111500_d4e5f6"
+        ],
+        "timestamp": "T0+4500.000000",
+        "update_mode": null
+      }
+    ],
+    "operation_id": "OP9"
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "hermes-s30",
+    "items_count": 1,
+    "operation_id": "OP9",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

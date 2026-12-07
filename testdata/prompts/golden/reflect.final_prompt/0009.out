@@ -1,0 +1,27 @@
+## Memory Bank Context
+Name: Assistant
+
+## Additional Context
+Extra {ctx}
+
+## Retrieved Data (synthesize and reason from this data)
+
+### From expand:
+```json
+{"when": "2026-11-08 14:35:00+00:00", "id": "1f0e0000-0000-4000-8000-000000000007", "f": 0.1, "big": 1e+21, "small": 1e-07, "n": null}
+```
+
+### From done:
+```json
+"plain string output"
+```
+
+*Note: Some earlier tool results were omitted to stay within the context window.*
+
+## Question
+Where does Anna work?
+
+## Instructions
+Provide a thoughtful answer by synthesizing and reasoning from the retrieved data above. You can make reasonable inferences from the memories, but don't completely fabricate information. If the exact answer isn't stated, use what IS stated to give the best possible answer, within the inference rules in the system prompt.
+
+IMPORTANT: Output ONLY the final answer. Do NOT include meta-commentary like "I'll search..." or "Let me analyze...". Do NOT explain your reasoning process. Just provide the direct synthesized answer.

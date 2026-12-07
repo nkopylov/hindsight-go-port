@@ -1,0 +1,34 @@
+# Turkish dotted capital İ and dotless ı: casefold/lower differ between languages and libraries
+# (entity canonical names, trigram lookup; 04 §6.2, 05 §9).
+name: S21n-turkish-i
+corpus: synthetic
+steps:
+  - name: retain-izmir
+    http:
+      method: POST
+      path: /v1/default/banks/s21n-turkish/memories
+      body:
+        items:
+          - content: "İlkay Işıklar moved from İzmir to the village in January and opened a tailoring shop next to the inn."
+            timestamp: "2026-02-20T10:00:00+01:00"
+            document_id: tr-1
+        async: true
+  - name: retain-ilkay
+    http:
+      method: POST
+      path: /v1/default/banks/s21n-turkish/memories
+      body:
+        items:
+          - content: "ILKAY IŞIKLAR is written on the new shop sign; her cousin Ilgın Iğdırlı painted it."
+            timestamp: "2026-02-27T10:00:00+01:00"
+            document_id: tr-2
+        async: true
+  - name: entities
+    http: {method: GET, path: /v1/default/banks/s21n-turkish/entities}
+  - name: recall
+    http:
+      method: POST
+      path: /v1/default/banks/s21n-turkish/memories/recall
+      body: {query: "Who painted the sign of the tailoring shop?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - dump:
+  - invariants:

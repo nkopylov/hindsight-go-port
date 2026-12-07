@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s16-alias/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Margarete Albers, known in the village as Grete, runs the pharmacy on the market square. Customers call her Frau Albers at the counter, and her grandchildren say Oma Grete.",
+        "timestamp": "2026-02-27T11:00:00+01:00",
+        "document_id": "albers-1"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s16-alias",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "2419cd7b-df67-4810-8675-704e2ca69e3b",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Margarete Albers, known in the village as Grete, runs the pharmacy on the market square. Customers call her Frau Albers at the counter, and her grandchildren say Oma Grete.",
+        "document_id": "albers-1",
+        "timestamp": "T0-169200.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s16-alias",
+    "items_count": 1,
+    "operation_id": "OP3",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

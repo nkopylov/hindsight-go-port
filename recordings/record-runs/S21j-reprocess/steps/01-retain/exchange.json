@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21j-reprocess/memories",
+  "request": {
+    "items": [
+      {
+        "content": "The clockmaker Casimir Thistlewood adjusted the town clock, which had run four minutes slow since the frost.",
+        "timestamp": "2026-02-27T15:00:00+01:00",
+        "document_id": "clock-repair"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s21j-reprocess",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "6f6ad82a-c6a3-4528-a9b4-8250a3236494",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "The clockmaker Casimir Thistlewood adjusted the town clock, which had run four minutes slow since the frost.",
+        "document_id": "clock-repair",
+        "timestamp": "T0-154800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s21j-reprocess",
+    "items_count": 1,
+    "operation_id": "OP3",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

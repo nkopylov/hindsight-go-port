@@ -1,0 +1,3211 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21h-shrink/memories/recall",
+  "request": {
+    "query": "Which repairs are recorded in the Ostergrund chronicle?",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ],
+    "query_timestamp": "2026-03-01T10:00:00+01:00"
+  },
+  "status": 200,
+  "body": {
+    "results": [
+      {
+        "id": "1a5bc598-5e15-4bd2-ba3a-6d74672f4587",
+        "text": "Lorcan Hale y Ysolde Quint repararon una valla caída que llevaba fuera de uso desde la tormenta de mayo; el trabajo duró 7 horas y costó 88 marcos de plata del fondo de la cosecha. Después, Ysolde informó a Bastian Marrow de que el trabajo estaba terminado y prometió inspeccionarlo de nuevo en 5 días. | When: 16 de abril de 2025 | Where: Granero viejo; huerto detrás de la posada | Involving: Lorcan Hale, Ysolde Quint y Bastian Marrow",
+        "type": "world",
+        "entities": [
+          "Bastian Marrow",
+          "Lorcan Hale",
+          "Ysolde Quint",
+          "fondo de la cosecha",
+          "granero viejo",
+          "huerto",
+          "posada",
+          "valla"
+        ],
+        "context": "",
+        "occurred_start": "2025-04-15T23:00:00.010000+00:00",
+        "occurred_end": "2025-04-15T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.010000+00:00",
+        "document_id": "ostergrund-chronicle",
+        "metadata": {},
+        "chunk_id": "s21h-shrink_ostergrund-chronicle_1",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9249771690131913,
+          "reranker": null,
+          "semantic": 0.4352622567247121,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "2d8e8f40-46c8-437c-a4cd-788349a34022",
+        "text": "Anselm Carrow y Saskia Delacorte repararon el órgano de la capilla el 12 de marzo de 2025.",
+        "type": "observation",
+        "entities": [
+          "Anselm Carrow",
+          "Orla Pellingham",
+          "Ostergrund",
+          "Saskia Delacorte",
+          "fondo de la escuela",
+          "mercado de linternas",
+          "prado bajo",
+          "órgano de la capilla"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-11T23:00:00.030000+00:00",
+        "occurred_end": "2025-03-11T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9002857142857141,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "f1d8e6c5-365d-476a-9c6b-1ff6d06bc927",
+        "text": "Greta Brennick y Dorian Ivers repararon una rueda hidráulica partida, fuera de uso desde la tormenta de febrero; el trabajo duró 4 horas y costó 49 marcos de plata del fondo de la capilla. Dorian informó a Tamsin Vey que estaba terminado y prometió inspeccionarla de nuevo el 24 de marzo de 2025. | When: 13 de marzo de 2025 | Where: La torre de vigilancia; Dorian también fue allí para informar a Tamsin Vey. | Involving: Greta Brennick, Dorian Ivers y Tamsin Vey | La rueda hidráulica llevaba fuera de uso desde la tormenta de febrero.",
+        "type": "world",
+        "entities": [
+          "Dorian Ivers",
+          "Greta Brennick",
+          "Ostergrund",
+          "Tamsin Vey",
+          "fondo de la capilla",
+          "rueda hidráulica",
+          "torre de vigilancia"
+        ],
+        "context": "",
+        "occurred_start": "2025-03-12T23:00:00.040000+00:00",
+        "occurred_end": "2025-03-12T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.040000+00:00",
+        "document_id": "ostergrund-chronicle",
+        "metadata": {},
+        "chunk_id": "s21h-shrink_ostergrund-chronicle_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8805714285714286,
+          "reranker": null,
+          "semantic": 0.4039212920008466,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "a0c76457-56c0-4350-a55a-d2413855fa4b",
+        "text": "El techo del granero llevaba fuera de uso desde la tormenta de diciembre.",
+        "type": "observation",
+        "entities": [
+          "Casimir Lowe",
+          "Lorcan Hale",
+          "Marit Fenwright",
+          "Ostergrund",
+          "fondo del puente",
+          "huerto",
+          "posada",
+          "techo del granero",
+          "tintorería"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-10T23:00:00.020000+00:00",
+        "occurred_end": "2025-03-10T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8608571428571428,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "4e7bcbc0-fcd4-4b9f-b5ae-1c2fa0a78b0f",
+        "text": "Marit Fenwright y Lorcan Hale repararon el techo del granero, fuera de uso desde la tormenta de diciembre; el trabajo duró 2 horas y costó 23 marcos de plata del fondo del puente. Lorcan informó a Casimir Lowe que estaba terminado y prometió inspeccionarlo de nuevo el 20 de marzo de 2025. | When: 11 de marzo de 2025 | Where: La tintorería; Lorcan fue al huerto detrás de la posada para informar a Casimir Lowe. | Involving: Marit Fenwright, Lorcan Hale y Casimir Lowe | El techo del granero llevaba fuera de uso desde la tormenta de diciembre.",
+        "type": "world",
+        "entities": [
+          "Casimir Lowe",
+          "Lorcan Hale",
+          "Marit Fenwright",
+          "Ostergrund",
+          "fondo del puente",
+          "huerto",
+          "posada",
+          "techo del granero",
+          "tintorería"
+        ],
+        "context": "",
+        "occurred_start": "2025-03-10T23:00:00.020000+00:00",
+        "occurred_end": "2025-03-10T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.020000+00:00",
+        "document_id": "ostergrund-chronicle",
+        "metadata": {},
+        "chunk_id": "s21h-shrink_ostergrund-chronicle_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8411428571428571,
+          "reranker": null,
+          "semantic": 0.3994490159251034,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "452f1119-dc65-4f8b-ae7a-21cbd0bd81fa",
+        "text": "El trabajo costó 100 marcos de plata del fondo del festival.",
+        "type": "observation",
+        "entities": [
+          "Leopold Merriweather",
+          "Ostergrund",
+          "Wenna Rook",
+          "Ysolde Quint",
+          "azud",
+          "fondo del festival",
+          "lechos de juncos",
+          "mercado de linternas",
+          "veleta"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-09T23:00:00.010000+00:00",
+        "occurred_end": "2025-02-09T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8214285714285714,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "16d6e55a-a907-4dd4-8c57-03d0fd6bbcc5",
+        "text": "Anselm Carrow y Saskia Delacorte repararon el órgano de la capilla, fuera de uso desde la tormenta de enero; el trabajo duró 3 horas y costó 36 marcos de plata del fondo de la escuela. Saskia informó a Orla Pellingham que estaba terminado y prometió inspeccionarlo de nuevo el 22 de marzo de 2025. | When: 12 de marzo de 2025 | Where: El prado bajo; Saskia fue al mercado de linternas para informar a Orla Pellingham. | Involving: Anselm Carrow, Saskia Delacorte y Orla Pellingham | El órgano de la capilla llevaba fuera de uso desde la tormenta de enero.",
+        "type": "world",
+        "entities": [
+          "Anselm Carrow",
+          "Orla Pellingham",
+          "Ostergrund",
+          "Saskia Delacorte",
+          "fondo de la escuela",
+          "mercado de linternas",
+          "prado bajo",
+          "órgano de la capilla"
+        ],
+        "context": "",
+        "occurred_start": "2025-03-11T23:00:00.030000+00:00",
+        "occurred_end": "2025-03-11T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.030000+00:00",
+        "document_id": "ostergrund-chronicle",
+        "metadata": {},
+        "chunk_id": "s21h-shrink_ostergrund-chronicle_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8017142857142857,
+          "reranker": null,
+          "semantic": 0.3952565368229264,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "6bc6caf7-0fc3-45a2-af22-1cb38daec08d",
+        "text": "El trabajo costó 23 marcos de plata del fondo del puente.",
+        "type": "observation",
+        "entities": [
+          "Casimir Lowe",
+          "Lorcan Hale",
+          "Marit Fenwright",
+          "Ostergrund",
+          "fondo del puente",
+          "huerto",
+          "posada",
+          "techo del granero",
+          "tintorería"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-10T23:00:00.020000+00:00",
+        "occurred_end": "2025-03-10T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7819999999999999,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "339b33d6-4606-41af-930f-319713ac5a8b",
+        "text": "Tobiah Tarr y Fenna Quell repararon una campana de bronce agrietada, fuera de uso desde la tormenta de marzo; el trabajo duró 5 horas y costó 62 marcos de plata del fondo del mercado. Fenna informó a Corvin Okonkwo-Hart que estaba terminado y prometió inspeccionarla de nuevo el 17 de abril de 2025. | When: 14 de abril de 2025 | Where: El molino de Wren Lane; Fenna fue al granero viejo para informar a Corvin Okonkwo-Hart. | Involving: Tobiah Tarr, Fenna Quell y Corvin Okonkwo-Hart | La campana de bronce llevaba fuera de uso desde la tormenta de marzo.",
+        "type": "world",
+        "entities": [
+          "Corvin Okonkwo-Hart",
+          "Fenna Quell",
+          "Ostergrund",
+          "Tobiah Tarr",
+          "campana de bronce",
+          "fondo del mercado",
+          "granero viejo",
+          "molino de Wren Lane"
+        ],
+        "context": "",
+        "occurred_start": "2025-04-13T23:00:00.050000+00:00",
+        "occurred_end": "2025-04-13T23:00:00.050000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.050000+00:00",
+        "document_id": "ostergrund-chronicle",
+        "metadata": {},
+        "chunk_id": "s21h-shrink_ostergrund-chronicle_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7655016310520403,
+          "reranker": null,
+          "semantic": 0.3940869270146803,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "be2c1a4a-3c45-44fb-aa6b-c0e027b818ff",
+        "text": "El trabajo costó 36 marcos de plata del fondo de la escuela.",
+        "type": "observation",
+        "entities": [
+          "Anselm Carrow",
+          "Orla Pellingham",
+          "Ostergrund",
+          "Saskia Delacorte",
+          "fondo de la escuela",
+          "mercado de linternas",
+          "prado bajo",
+          "órgano de la capilla"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-11T23:00:00.030000+00:00",
+        "occurred_end": "2025-03-11T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7425714285714285,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "d3d9d0a8-2561-4435-a8aa-e036216c0a0b",
+        "text": "Wenna Rook y Hollis Thistlewood repararon un telar roto que llevaba fuera de uso desde la tormenta de abril; el trabajo duró 6 horas y costó 75 marcos de plata del fondo del puerto. Después, Hollis informó a Ilse Sallow de que el trabajo estaba terminado y prometió inspeccionarlo de nuevo en 4 días. | When: 15 de abril de 2025 | Where: Desembarco del ferry; lechos de juncos bajo el azud | Involving: Wenna Rook, Hollis Thistlewood e Ilse Sallow",
+        "type": "world",
+        "entities": [
+          "Hollis Thistlewood",
+          "Ilse Sallow",
+          "Wenna Rook",
+          "azud",
+          "desembarco del ferry",
+          "fondo del puerto",
+          "lechos de juncos",
+          "telar"
+        ],
+        "context": "",
+        "occurred_start": "2025-04-14T23:00:00+00:00",
+        "occurred_end": "2025-04-14T23:00:00+00:00",
+        "mentioned_at": "2026-02-24T08:00:00+00:00",
+        "document_id": "ostergrund-chronicle",
+        "metadata": {},
+        "chunk_id": "s21h-shrink_ostergrund-chronicle_1",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7263372472276581,
+          "reranker": null,
+          "semantic": 0.34668179670869925,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "29072723-9890-43f2-aaa8-cc843045232d",
+        "text": "El trabajo costó 87 marcos de plata del fondo de la cosecha.",
+        "type": "observation",
+        "entities": [
+          "Hollis Thistlewood",
+          "Ostergrund",
+          "Tobiah Tarr",
+          "Yusra Ambry",
+          "fondo de la cosecha",
+          "granero viejo",
+          "linterna de señales"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-08T23:00:00+00:00",
+        "occurred_end": "2025-02-08T23:00:00+00:00",
+        "mentioned_at": "2026-02-24T08:00:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7031428571428571,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "b52e02f2-c82e-45aa-9d92-ec2e146b2409",
+        "text": "Leopold Merriweather y Wenna Rook repararon la veleta, fuera de uso desde la tormenta de noviembre; el trabajo duró 7 horas y costó 100 marcos de plata del fondo del festival. Wenna informó a Ysolde Quint que estaba terminado y prometió inspeccionarlo de nuevo el 18 de febrero de 2025. | When: 10 de febrero de 2025 | Where: El mercado de linternas; Wenna fue a los lechos de juncos bajo el azud para informar a Ysolde Quint. | Involving: Leopold Merriweather, Wenna Rook y Ysolde Quint | La veleta llevaba fuera de uso desde la tormenta de noviembre.",
+        "type": "world",
+        "entities": [
+          "Leopold Merriweather",
+          "Ostergrund",
+          "Wenna Rook",
+          "Ysolde Quint",
+          "azud",
+          "fondo del festival",
+          "lechos de juncos",
+          "mercado de linternas",
+          "veleta"
+        ],
+        "context": "",
+        "occurred_start": "2025-02-09T23:00:00.010000+00:00",
+        "occurred_end": "2025-02-09T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.010000+00:00",
+        "document_id": "ostergrund-chronicle",
+        "metadata": {},
+        "chunk_id": "s21h-shrink_ostergrund-chronicle_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6834285714285714,
+          "reranker": null,
+          "semantic": 0.33793229076805786,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "53801751-773b-4724-a026-0877660a095c",
+        "text": "El trabajo duró 2 horas.",
+        "type": "observation",
+        "entities": [
+          "Casimir Lowe",
+          "Lorcan Hale",
+          "Marit Fenwright",
+          "Ostergrund",
+          "fondo del puente",
+          "huerto",
+          "posada",
+          "techo del granero",
+          "tintorería"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-10T23:00:00.020000+00:00",
+        "occurred_end": "2025-03-10T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6637142857142857,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "70cbc5fa-d308-490e-8dff-81bfaacd200c",
+        "text": "Lorcan Hale y Ysolde Quint repararon una valla caída el 16 de abril de 2025.",
+        "type": "observation",
+        "entities": [
+          "Bastian Marrow",
+          "Lorcan Hale",
+          "Ysolde Quint",
+          "fondo de la cosecha",
+          "granero viejo",
+          "huerto",
+          "posada",
+          "valla"
+        ],
+        "context": null,
+        "occurred_start": "2025-04-15T23:00:00.010000+00:00",
+        "occurred_end": "2025-04-15T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6474840183092339,
+          "reranker": null,
+          "semantic": 0.33493588934505647,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "ff2dc682-e5c6-43a2-88cc-5816b31f1408",
+        "text": "El trabajo duró 3 horas.",
+        "type": "observation",
+        "entities": [
+          "Anselm Carrow",
+          "Orla Pellingham",
+          "Ostergrund",
+          "Saskia Delacorte",
+          "fondo de la escuela",
+          "mercado de linternas",
+          "prado bajo",
+          "órgano de la capilla"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-11T23:00:00.030000+00:00",
+        "occurred_end": "2025-03-11T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6242857142857142,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "40908aba-7bb2-4f6b-bf6d-a380c1c919c0",
+        "text": "Yusra Ambry y Tobiah Tarr repararon la linterna de señales, fuera de uso desde la tormenta de octubre; el trabajo duró 6 horas y costó 87 marcos de plata del fondo de la cosecha. Tobiah informó a Hollis Thistlewood que estaba terminado y prometió inspeccionarlo de nuevo el 16 de febrero de 2025. | When: 9 de febrero de 2025 | Where: El paseo de cuerda; Tobiah fue al granero viejo para informar a Hollis Thistlewood. | Involving: Yusra Ambry, Tobiah Tarr y Hollis Thistlewood | La linterna de señales llevaba fuera de uso desde la tormenta de octubre.",
+        "type": "world",
+        "entities": [
+          "Hollis Thistlewood",
+          "Ostergrund",
+          "Tobiah Tarr",
+          "Yusra Ambry",
+          "fondo de la cosecha",
+          "granero viejo",
+          "linterna de señales"
+        ],
+        "context": "",
+        "occurred_start": "2025-02-08T23:00:00+00:00",
+        "occurred_end": "2025-02-08T23:00:00+00:00",
+        "mentioned_at": "2026-02-24T08:00:00+00:00",
+        "document_id": "ostergrund-chronicle",
+        "metadata": {},
+        "chunk_id": "s21h-shrink_ostergrund-chronicle_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6045714285714285,
+          "reranker": null,
+          "semantic": 0.31595294149893716,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "011003e5-e6df-4f32-a2ec-8b3e20ebbcb6",
+        "text": "El trabajo duró 6 horas.",
+        "type": "observation",
+        "entities": [
+          "Hollis Thistlewood",
+          "Ilse Sallow",
+          "Ostergrund",
+          "Tobiah Tarr",
+          "Wenna Rook",
+          "Yusra Ambry",
+          "azud",
+          "desembarco del ferry",
+          "fondo de la cosecha",
+          "fondo del puerto",
+          "granero viejo",
+          "lechos de juncos",
+          "linterna de señales",
+          "telar"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-08T23:00:00+00:00",
+        "occurred_end": "2025-04-14T23:00:00+00:00",
+        "mentioned_at": "2026-02-24T08:00:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5889110636531605,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "ea9249e0-1f9f-4154-b23c-b639ecfaa94e",
+        "text": "Tobiah Tarr y Fenna Quell repararon una campana de bronce agrietada el 14 de abril de 2025.",
+        "type": "observation",
+        "entities": [
+          "Corvin Okonkwo-Hart",
+          "Fenna Quell",
+          "Ostergrund",
+          "Tobiah Tarr",
+          "campana de bronce",
+          "fondo del mercado",
+          "granero viejo",
+          "molino de Wren Lane"
+        ],
+        "context": null,
+        "occurred_start": "2025-04-13T23:00:00.050000+00:00",
+        "occurred_end": "2025-04-13T23:00:00.050000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.050000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5675270712972024,
+          "reranker": null,
+          "semantic": 0.3144541205629543,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "68bc830c-2e8d-4d38-8b34-4e7865bfda4d",
+        "text": "El trabajo duró 7 horas.",
+        "type": "observation",
+        "entities": [
+          "Bastian Marrow",
+          "Leopold Merriweather",
+          "Lorcan Hale",
+          "Ostergrund",
+          "Wenna Rook",
+          "Ysolde Quint",
+          "azud",
+          "fondo de la cosecha",
+          "fondo del festival",
+          "granero viejo",
+          "huerto",
+          "lechos de juncos",
+          "mercado de linternas",
+          "posada",
+          "valla",
+          "veleta"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-09T23:00:00.010000+00:00",
+        "occurred_end": "2025-04-15T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5492091941933969,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "46424dae-068b-4828-996c-1a832f2ed431",
+        "text": "Greta Brennick y Dorian Ivers repararon una rueda hidráulica partida el 13 de marzo de 2025.",
+        "type": "observation",
+        "entities": [
+          "Dorian Ivers",
+          "Greta Brennick",
+          "Ostergrund",
+          "Tamsin Vey",
+          "fondo de la capilla",
+          "rueda hidráulica",
+          "torre de vigilancia"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-12T23:00:00.040000+00:00",
+        "occurred_end": "2025-03-12T23:00:00.040000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.040000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5257142857142857,
+          "reranker": null,
+          "semantic": 0.3023251703299651,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "772af8d0-9a01-4c85-970c-f55a2752a3ae",
+        "text": "El trabajo se realizó en El mercado de linternas.",
+        "type": "observation",
+        "entities": [
+          "Leopold Merriweather",
+          "Ostergrund",
+          "Wenna Rook",
+          "Ysolde Quint",
+          "azud",
+          "fondo del festival",
+          "lechos de juncos",
+          "mercado de linternas",
+          "veleta"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-09T23:00:00.010000+00:00",
+        "occurred_end": "2025-02-09T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5059999999999999,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "78aeb1dc-ce7e-4f85-a821-08087dd0a5ea",
+        "text": "El trabajo se realizó en El paseo de cuerda.",
+        "type": "observation",
+        "entities": [
+          "Hollis Thistlewood",
+          "Ostergrund",
+          "Tobiah Tarr",
+          "Yusra Ambry",
+          "fondo de la cosecha",
+          "granero viejo",
+          "linterna de señales"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-08T23:00:00+00:00",
+        "occurred_end": "2025-02-08T23:00:00+00:00",
+        "mentioned_at": "2026-02-24T08:00:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.48628571428571427,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "f1ecba18-ea60-4699-b693-94b2431553e8",
+        "text": "El trabajo se realizó en El prado bajo.",
+        "type": "observation",
+        "entities": [
+          "Anselm Carrow",
+          "Orla Pellingham",
+          "Ostergrund",
+          "Saskia Delacorte",
+          "fondo de la escuela",
+          "mercado de linternas",
+          "prado bajo",
+          "órgano de la capilla"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-11T23:00:00.030000+00:00",
+        "occurred_end": "2025-03-11T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4665714285714285,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "c593ca06-5961-4c07-9ce9-f880c9fb3e41",
+        "text": "El trabajo se realizó en La tintorería.",
+        "type": "observation",
+        "entities": [
+          "Casimir Lowe",
+          "Lorcan Hale",
+          "Marit Fenwright",
+          "Ostergrund",
+          "fondo del puente",
+          "huerto",
+          "posada",
+          "techo del granero",
+          "tintorería"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-10T23:00:00.020000+00:00",
+        "occurred_end": "2025-03-10T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4468571428571428,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "ac47a0e3-0ec3-42e7-aadf-a78fd9f13fd8",
+        "text": "El órgano de la capilla llevaba fuera de uso desde la tormenta de enero.",
+        "type": "observation",
+        "entities": [
+          "Anselm Carrow",
+          "Orla Pellingham",
+          "Ostergrund",
+          "Saskia Delacorte",
+          "fondo de la escuela",
+          "mercado de linternas",
+          "prado bajo",
+          "órgano de la capilla"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-11T23:00:00.030000+00:00",
+        "occurred_end": "2025-03-11T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4271428571428571,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "63abea0d-6b87-4f26-b01a-ff6f4dd0db31",
+        "text": "La linterna de señales llevaba fuera de uso desde la tormenta de octubre.",
+        "type": "observation",
+        "entities": [
+          "Hollis Thistlewood",
+          "Ostergrund",
+          "Tobiah Tarr",
+          "Yusra Ambry",
+          "fondo de la cosecha",
+          "granero viejo",
+          "linterna de señales"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-08T23:00:00+00:00",
+        "occurred_end": "2025-02-08T23:00:00+00:00",
+        "mentioned_at": "2026-02-24T08:00:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.40742857142857136,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "f33a3840-cdf8-4f12-80e2-bc4c7d0e015c",
+        "text": "La veleta llevaba fuera de uso desde la tormenta de noviembre.",
+        "type": "observation",
+        "entities": [
+          "Leopold Merriweather",
+          "Ostergrund",
+          "Wenna Rook",
+          "Ysolde Quint",
+          "azud",
+          "fondo del festival",
+          "lechos de juncos",
+          "mercado de linternas",
+          "veleta"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-09T23:00:00.010000+00:00",
+        "occurred_end": "2025-02-09T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.3877142857142856,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "3e7b46e8-8470-43e4-95f8-5f3ca21542c0",
+        "text": "Leopold Merriweather y Wenna Rook repararon la veleta el 10 de febrero de 2025.",
+        "type": "observation",
+        "entities": [
+          "Leopold Merriweather",
+          "Ostergrund",
+          "Wenna Rook",
+          "Ysolde Quint",
+          "azud",
+          "fondo del festival",
+          "lechos de juncos",
+          "mercado de linternas",
+          "veleta"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-09T23:00:00.010000+00:00",
+        "occurred_end": "2025-02-09T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.368,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "885acca8-7793-42fb-8e2d-3f3331d45a62",
+        "text": "Lorcan fue al huerto detrás de la posada para informar a Casimir Lowe.",
+        "type": "observation",
+        "entities": [
+          "Casimir Lowe",
+          "Lorcan Hale",
+          "Marit Fenwright",
+          "Ostergrund",
+          "fondo del puente",
+          "huerto",
+          "posada",
+          "techo del granero",
+          "tintorería"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-10T23:00:00.020000+00:00",
+        "occurred_end": "2025-03-10T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.34828571428571425,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "8feb4dd2-d275-42cd-a2f5-e495d7afb432",
+        "text": "Lorcan informó a Casimir Lowe de que el trabajo había terminado.",
+        "type": "observation",
+        "entities": [
+          "Casimir Lowe",
+          "Lorcan Hale",
+          "Marit Fenwright",
+          "Ostergrund",
+          "fondo del puente",
+          "huerto",
+          "posada",
+          "techo del granero",
+          "tintorería"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-10T23:00:00.020000+00:00",
+        "occurred_end": "2025-03-10T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.3285714285714285,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "70ce17b0-2398-4094-8d11-24361e603b75",
+        "text": "Lorcan prometió volver a inspeccionar el techo del granero el 20 de marzo de 2025.",
+        "type": "observation",
+        "entities": [
+          "Casimir Lowe",
+          "Lorcan Hale",
+          "Marit Fenwright",
+          "Ostergrund",
+          "fondo del puente",
+          "huerto",
+          "posada",
+          "techo del granero",
+          "tintorería"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-10T23:00:00.020000+00:00",
+        "occurred_end": "2025-03-10T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.3088571428571428,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "b220c890-a169-47e9-9047-cd533773ba9b",
+        "text": "Marit Fenwright y Lorcan Hale repararon el techo del granero el 11 de marzo de 2025.",
+        "type": "observation",
+        "entities": [
+          "Casimir Lowe",
+          "Lorcan Hale",
+          "Marit Fenwright",
+          "Ostergrund",
+          "fondo del puente",
+          "huerto",
+          "posada",
+          "techo del granero",
+          "tintorería"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-10T23:00:00.020000+00:00",
+        "occurred_end": "2025-03-10T23:00:00.020000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.2891428571428571,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "20292ec0-c07f-4bd1-a39e-8dc87980e022",
+        "text": "Saskia fue al mercado de linternas para informar a Orla Pellingham.",
+        "type": "observation",
+        "entities": [
+          "Anselm Carrow",
+          "Orla Pellingham",
+          "Ostergrund",
+          "Saskia Delacorte",
+          "fondo de la escuela",
+          "mercado de linternas",
+          "prado bajo",
+          "órgano de la capilla"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-11T23:00:00.030000+00:00",
+        "occurred_end": "2025-03-11T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.26942857142857146,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "11273437-3e27-4c10-b195-f92e0b62a122",
+        "text": "Saskia informó a Orla Pellingham de que el trabajo había terminado.",
+        "type": "observation",
+        "entities": [
+          "Anselm Carrow",
+          "Orla Pellingham",
+          "Ostergrund",
+          "Saskia Delacorte",
+          "fondo de la escuela",
+          "mercado de linternas",
+          "prado bajo",
+          "órgano de la capilla"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-11T23:00:00.030000+00:00",
+        "occurred_end": "2025-03-11T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.24971428571428564,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "4bc834ed-3d90-4571-94fd-4169c354b102",
+        "text": "Saskia prometió volver a inspeccionar el órgano de la capilla el 22 de marzo de 2025.",
+        "type": "observation",
+        "entities": [
+          "Anselm Carrow",
+          "Orla Pellingham",
+          "Ostergrund",
+          "Saskia Delacorte",
+          "fondo de la escuela",
+          "mercado de linternas",
+          "prado bajo",
+          "órgano de la capilla"
+        ],
+        "context": null,
+        "occurred_start": "2025-03-11T23:00:00.030000+00:00",
+        "occurred_end": "2025-03-11T23:00:00.030000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.22999999999999998,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "4a35d252-0a6d-4e85-b4af-396e6d45231e",
+        "text": "Tobiah fue al granero viejo para informar a Hollis Thistlewood.",
+        "type": "observation",
+        "entities": [
+          "Hollis Thistlewood",
+          "Ostergrund",
+          "Tobiah Tarr",
+          "Yusra Ambry",
+          "fondo de la cosecha",
+          "granero viejo",
+          "linterna de señales"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-08T23:00:00+00:00",
+        "occurred_end": "2025-02-08T23:00:00+00:00",
+        "mentioned_at": "2026-02-24T08:00:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.21028571428571433,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "f8a934ce-a8f8-4c8a-a37c-3a281bb0d746",
+        "text": "Tobiah informó a Hollis Thistlewood de que el trabajo había terminado.",
+        "type": "observation",
+        "entities": [
+          "Hollis Thistlewood",
+          "Ostergrund",
+          "Tobiah Tarr",
+          "Yusra Ambry",
+          "fondo de la cosecha",
+          "granero viejo",
+          "linterna de señales"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-08T23:00:00+00:00",
+        "occurred_end": "2025-02-08T23:00:00+00:00",
+        "mentioned_at": "2026-02-24T08:00:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.1905714285714285,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "2404dade-f85c-432c-b81c-11d577fe7574",
+        "text": "Tobiah prometió volver a inspeccionar la linterna de señales el 16 de febrero de 2025.",
+        "type": "observation",
+        "entities": [
+          "Hollis Thistlewood",
+          "Ostergrund",
+          "Tobiah Tarr",
+          "Yusra Ambry",
+          "fondo de la cosecha",
+          "granero viejo",
+          "linterna de señales"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-08T23:00:00+00:00",
+        "occurred_end": "2025-02-08T23:00:00+00:00",
+        "mentioned_at": "2026-02-24T08:00:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.17085714285714274,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "d12ab24d-cef3-42a6-9169-ffc63bef8c58",
+        "text": "Wenna fue a los lechos de juncos bajo el azud para informar a Ysolde Quint.",
+        "type": "observation",
+        "entities": [
+          "Leopold Merriweather",
+          "Ostergrund",
+          "Wenna Rook",
+          "Ysolde Quint",
+          "azud",
+          "fondo del festival",
+          "lechos de juncos",
+          "mercado de linternas",
+          "veleta"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-09T23:00:00.010000+00:00",
+        "occurred_end": "2025-02-09T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.1511428571428571,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "7550b79d-a83a-4dd6-a342-59a55d4e31ac",
+        "text": "Wenna informó a Ysolde Quint de que el trabajo había terminado.",
+        "type": "observation",
+        "entities": [
+          "Leopold Merriweather",
+          "Ostergrund",
+          "Wenna Rook",
+          "Ysolde Quint",
+          "azud",
+          "fondo del festival",
+          "lechos de juncos",
+          "mercado de linternas",
+          "veleta"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-09T23:00:00.010000+00:00",
+        "occurred_end": "2025-02-09T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.13142857142857145,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "923e995a-62e3-445c-8a4f-8eedeb2a93c6",
+        "text": "Wenna prometió volver a inspeccionar la veleta el 18 de febrero de 2025.",
+        "type": "observation",
+        "entities": [
+          "Leopold Merriweather",
+          "Ostergrund",
+          "Wenna Rook",
+          "Ysolde Quint",
+          "azud",
+          "fondo del festival",
+          "lechos de juncos",
+          "mercado de linternas",
+          "veleta"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-09T23:00:00.010000+00:00",
+        "occurred_end": "2025-02-09T23:00:00.010000+00:00",
+        "mentioned_at": "2026-02-24T08:00:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.11171428571428571,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "f3ab526d-2c96-462b-8e75-05fe5006e7df",
+        "text": "Yusra Ambry y Tobiah Tarr repararon la linterna de señales el 9 de febrero de 2025.",
+        "type": "observation",
+        "entities": [
+          "Hollis Thistlewood",
+          "Ostergrund",
+          "Tobiah Tarr",
+          "Yusra Ambry",
+          "fondo de la cosecha",
+          "granero viejo",
+          "linterna de señales"
+        ],
+        "context": null,
+        "occurred_start": "2025-02-08T23:00:00+00:00",
+        "occurred_end": "2025-02-08T23:00:00+00:00",
+        "mentioned_at": "2026-02-24T08:00:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.09199999999999987,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      }
+    ],
+    "trace": null,
+    "entities": {
+      "Bastian Marrow": {
+        "entity_id": "43c6ec00-1fdd-44a8-9ae7-c2f8168b2831",
+        "canonical_name": "Bastian Marrow",
+        "observations": []
+      },
+      "Lorcan Hale": {
+        "entity_id": "69be88b0-ca14-4f9a-aac6-e4df5558cd9a",
+        "canonical_name": "Lorcan Hale",
+        "observations": []
+      },
+      "Ysolde Quint": {
+        "entity_id": "b6a4678e-f9ab-4e1d-8423-126b90d0f90f",
+        "canonical_name": "Ysolde Quint",
+        "observations": []
+      },
+      "fondo de la cosecha": {
+        "entity_id": "29fd52bc-a3a5-401a-a2e9-edfd0ff35c5c",
+        "canonical_name": "fondo de la cosecha",
+        "observations": []
+      },
+      "granero viejo": {
+        "entity_id": "ae48fdfb-9228-4aa5-a7b4-02f29e63b89b",
+        "canonical_name": "granero viejo",
+        "observations": []
+      },
+      "huerto": {
+        "entity_id": "a3256f49-339c-4255-a5e8-052f1012d6b0",
+        "canonical_name": "huerto",
+        "observations": []
+      },
+      "posada": {
+        "entity_id": "5decd0ca-4e3f-4d08-ba9c-1b00c4fc6f37",
+        "canonical_name": "posada",
+        "observations": []
+      },
+      "valla": {
+        "entity_id": "8a2bc28e-e55a-4a13-b21f-514ff7a201d4",
+        "canonical_name": "valla",
+        "observations": []
+      },
+      "Anselm Carrow": {
+        "entity_id": "1d004616-f822-4ea2-8be0-e102b2def578",
+        "canonical_name": "Anselm Carrow",
+        "observations": []
+      },
+      "Orla Pellingham": {
+        "entity_id": "4da92402-7ff9-4496-9892-fb0e2942420b",
+        "canonical_name": "Orla Pellingham",
+        "observations": []
+      },
+      "Ostergrund": {
+        "entity_id": "5d405748-ed45-41b9-9322-0b53157ecf07",
+        "canonical_name": "Ostergrund",
+        "observations": []
+      },
+      "Saskia Delacorte": {
+        "entity_id": "4069908c-40a6-4686-9012-b8ad51a1c2b9",
+        "canonical_name": "Saskia Delacorte",
+        "observations": []
+      },
+      "fondo de la escuela": {
+        "entity_id": "6ca68f58-6443-4151-98d7-3fb82f7dc82a",
+        "canonical_name": "fondo de la escuela",
+        "observations": []
+      },
+      "mercado de linternas": {
+        "entity_id": "fe82e3ef-bc5c-4c4f-97db-5e8dd6dfcf37",
+        "canonical_name": "mercado de linternas",
+        "observations": []
+      },
+      "prado bajo": {
+        "entity_id": "32c93850-01e0-4e07-ac9f-35a11ee14937",
+        "canonical_name": "prado bajo",
+        "observations": []
+      },
+      "órgano de la capilla": {
+        "entity_id": "2b661128-d797-438f-a8a4-098880b722de",
+        "canonical_name": "órgano de la capilla",
+        "observations": []
+      },
+      "Dorian Ivers": {
+        "entity_id": "43da1b94-ea41-4c45-ad57-0a3ba9a59500",
+        "canonical_name": "Dorian Ivers",
+        "observations": []
+      },
+      "Greta Brennick": {
+        "entity_id": "eca471de-8a0b-4300-b4d2-970e64f68ab7",
+        "canonical_name": "Greta Brennick",
+        "observations": []
+      },
+      "Tamsin Vey": {
+        "entity_id": "a7001152-b7b6-4451-b81c-60c26e8adda9",
+        "canonical_name": "Tamsin Vey",
+        "observations": []
+      },
+      "fondo de la capilla": {
+        "entity_id": "90108ab4-254d-4ebc-a342-19c4f492a5b1",
+        "canonical_name": "fondo de la capilla",
+        "observations": []
+      },
+      "rueda hidráulica": {
+        "entity_id": "bdd583b3-5b34-49ab-8257-60c9c50f3975",
+        "canonical_name": "rueda hidráulica",
+        "observations": []
+      },
+      "torre de vigilancia": {
+        "entity_id": "9fd05af0-f6a0-42c7-b842-d5e42faa2ffa",
+        "canonical_name": "torre de vigilancia",
+        "observations": []
+      },
+      "Casimir Lowe": {
+        "entity_id": "c7e9da3a-e30d-4dcf-852a-cbf71d7ed80f",
+        "canonical_name": "Casimir Lowe",
+        "observations": []
+      },
+      "Marit Fenwright": {
+        "entity_id": "66905a98-d5a2-446b-8b85-e04b4463a3d6",
+        "canonical_name": "Marit Fenwright",
+        "observations": []
+      },
+      "fondo del puente": {
+        "entity_id": "bfe5a38d-5de6-43a3-b94a-3943d0f3989e",
+        "canonical_name": "fondo del puente",
+        "observations": []
+      },
+      "techo del granero": {
+        "entity_id": "5f63267f-c431-4d5f-9a6b-b1008120e260",
+        "canonical_name": "techo del granero",
+        "observations": []
+      },
+      "tintorería": {
+        "entity_id": "9f362730-b9fe-4eff-875a-d79d952d8a8c",
+        "canonical_name": "tintorería",
+        "observations": []
+      },
+      "Leopold Merriweather": {
+        "entity_id": "c4ce371c-6490-4bc1-8a26-6ab8dc1c9bd5",
+        "canonical_name": "Leopold Merriweather",
+        "observations": []
+      },
+      "Wenna Rook": {
+        "entity_id": "acb7be55-725d-48ee-8628-b2c3f428f1dc",
+        "canonical_name": "Wenna Rook",
+        "observations": []
+      },
+      "azud": {
+        "entity_id": "b5b474d7-dddf-4a74-89f9-15ba7da58097",
+        "canonical_name": "azud",
+        "observations": []
+      },
+      "fondo del festival": {
+        "entity_id": "907fe429-5414-46e0-8948-72cbdf8f9bdc",
+        "canonical_name": "fondo del festival",
+        "observations": []
+      },
+      "lechos de juncos": {
+        "entity_id": "b2f989ab-70da-423b-aac7-62fd9ed8d258",
+        "canonical_name": "lechos de juncos",
+        "observations": []
+      },
+      "veleta": {
+        "entity_id": "ad608533-d023-4acd-abac-cebc8f4821d2",
+        "canonical_name": "veleta",
+        "observations": []
+      },
+      "Corvin Okonkwo-Hart": {
+        "entity_id": "c3d13b9b-e2b3-40c6-9465-f5c886a91f49",
+        "canonical_name": "Corvin Okonkwo-Hart",
+        "observations": []
+      },
+      "Fenna Quell": {
+        "entity_id": "0af7ae12-a8b4-4bbc-9db3-cb3fe9b694b9",
+        "canonical_name": "Fenna Quell",
+        "observations": []
+      },
+      "Tobiah Tarr": {
+        "entity_id": "f92c7783-aba7-4c5a-a537-335b918f5604",
+        "canonical_name": "Tobiah Tarr",
+        "observations": []
+      },
+      "campana de bronce": {
+        "entity_id": "1a664686-7c5a-4a5a-97ba-a5dd233c042d",
+        "canonical_name": "campana de bronce",
+        "observations": []
+      },
+      "fondo del mercado": {
+        "entity_id": "bb2d4bf0-121f-4432-988b-1cd7e1cd310d",
+        "canonical_name": "fondo del mercado",
+        "observations": []
+      },
+      "molino de Wren Lane": {
+        "entity_id": "61631453-8daf-4e44-9a66-bc19b85f4b80",
+        "canonical_name": "molino de Wren Lane",
+        "observations": []
+      },
+      "Hollis Thistlewood": {
+        "entity_id": "1018ce79-941e-45e2-9da8-5ae1f3f7e96c",
+        "canonical_name": "Hollis Thistlewood",
+        "observations": []
+      },
+      "Ilse Sallow": {
+        "entity_id": "0efafd06-ac4d-4729-ad3c-8950397fabd9",
+        "canonical_name": "Ilse Sallow",
+        "observations": []
+      },
+      "desembarco del ferry": {
+        "entity_id": "08c7f7d8-8638-41a7-96ca-0ac3110c0e1d",
+        "canonical_name": "desembarco del ferry",
+        "observations": []
+      },
+      "fondo del puerto": {
+        "entity_id": "b518e903-4f9b-4604-bcb7-91df20f30135",
+        "canonical_name": "fondo del puerto",
+        "observations": []
+      },
+      "telar": {
+        "entity_id": "f2e11c3f-0589-4f41-872a-057bc21b83f1",
+        "canonical_name": "telar",
+        "observations": []
+      },
+      "Yusra Ambry": {
+        "entity_id": "cbcaa71f-f1c0-4feb-9281-45b89bb79168",
+        "canonical_name": "Yusra Ambry",
+        "observations": []
+      },
+      "linterna de señales": {
+        "entity_id": "cd873f18-7ecd-4e18-8dcf-3d2c0dc3b84a",
+        "canonical_name": "linterna de señales",
+        "observations": []
+      }
+    },
+    "chunks": null,
+    "source_facts": null,
+    "source_facts_truncated": null
+  },
+  "normalized_request": {
+    "query": "Which repairs are recorded in the Ostergrund chronicle?",
+    "query_timestamp": "T0+0.000000",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ]
+  },
+  "normalized_body": {
+    "chunks": null,
+    "entities": {
+      "Anselm Carrow": {
+        "canonical_name": "Anselm Carrow",
+        "entity_id": "E1",
+        "observations": []
+      },
+      "Bastian Marrow": {
+        "canonical_name": "Bastian Marrow",
+        "entity_id": "E2",
+        "observations": []
+      },
+      "Casimir Lowe": {
+        "canonical_name": "Casimir Lowe",
+        "entity_id": "E3",
+        "observations": []
+      },
+      "Corvin Okonkwo-Hart": {
+        "canonical_name": "Corvin Okonkwo-Hart",
+        "entity_id": "E4",
+        "observations": []
+      },
+      "Dorian Ivers": {
+        "canonical_name": "Dorian Ivers",
+        "entity_id": "E5",
+        "observations": []
+      },
+      "Fenna Quell": {
+        "canonical_name": "Fenna Quell",
+        "entity_id": "E6",
+        "observations": []
+      },
+      "Greta Brennick": {
+        "canonical_name": "Greta Brennick",
+        "entity_id": "E7",
+        "observations": []
+      },
+      "Hollis Thistlewood": {
+        "canonical_name": "Hollis Thistlewood",
+        "entity_id": "E8",
+        "observations": []
+      },
+      "Ilse Sallow": {
+        "canonical_name": "Ilse Sallow",
+        "entity_id": "E9",
+        "observations": []
+      },
+      "Leopold Merriweather": {
+        "canonical_name": "Leopold Merriweather",
+        "entity_id": "E10",
+        "observations": []
+      },
+      "Lorcan Hale": {
+        "canonical_name": "Lorcan Hale",
+        "entity_id": "E11",
+        "observations": []
+      },
+      "Marit Fenwright": {
+        "canonical_name": "Marit Fenwright",
+        "entity_id": "E12",
+        "observations": []
+      },
+      "Orla Pellingham": {
+        "canonical_name": "Orla Pellingham",
+        "entity_id": "E13",
+        "observations": []
+      },
+      "Ostergrund": {
+        "canonical_name": "Ostergrund",
+        "entity_id": "E14",
+        "observations": []
+      },
+      "Saskia Delacorte": {
+        "canonical_name": "Saskia Delacorte",
+        "entity_id": "E15",
+        "observations": []
+      },
+      "Tamsin Vey": {
+        "canonical_name": "Tamsin Vey",
+        "entity_id": "E16",
+        "observations": []
+      },
+      "Tobiah Tarr": {
+        "canonical_name": "Tobiah Tarr",
+        "entity_id": "E17",
+        "observations": []
+      },
+      "Wenna Rook": {
+        "canonical_name": "Wenna Rook",
+        "entity_id": "E18",
+        "observations": []
+      },
+      "Ysolde Quint": {
+        "canonical_name": "Ysolde Quint",
+        "entity_id": "E19",
+        "observations": []
+      },
+      "Yusra Ambry": {
+        "canonical_name": "Yusra Ambry",
+        "entity_id": "E20",
+        "observations": []
+      },
+      "azud": {
+        "canonical_name": "azud",
+        "entity_id": "E21",
+        "observations": []
+      },
+      "campana de bronce": {
+        "canonical_name": "campana de bronce",
+        "entity_id": "E22",
+        "observations": []
+      },
+      "desembarco del ferry": {
+        "canonical_name": "desembarco del ferry",
+        "entity_id": "E23",
+        "observations": []
+      },
+      "fondo de la capilla": {
+        "canonical_name": "fondo de la capilla",
+        "entity_id": "E24",
+        "observations": []
+      },
+      "fondo de la cosecha": {
+        "canonical_name": "fondo de la cosecha",
+        "entity_id": "E25",
+        "observations": []
+      },
+      "fondo de la escuela": {
+        "canonical_name": "fondo de la escuela",
+        "entity_id": "E26",
+        "observations": []
+      },
+      "fondo del festival": {
+        "canonical_name": "fondo del festival",
+        "entity_id": "E27",
+        "observations": []
+      },
+      "fondo del mercado": {
+        "canonical_name": "fondo del mercado",
+        "entity_id": "E28",
+        "observations": []
+      },
+      "fondo del puente": {
+        "canonical_name": "fondo del puente",
+        "entity_id": "E29",
+        "observations": []
+      },
+      "fondo del puerto": {
+        "canonical_name": "fondo del puerto",
+        "entity_id": "E30",
+        "observations": []
+      },
+      "granero viejo": {
+        "canonical_name": "granero viejo",
+        "entity_id": "E31",
+        "observations": []
+      },
+      "huerto": {
+        "canonical_name": "huerto",
+        "entity_id": "E32",
+        "observations": []
+      },
+      "lechos de juncos": {
+        "canonical_name": "lechos de juncos",
+        "entity_id": "E33",
+        "observations": []
+      },
+      "linterna de señales": {
+        "canonical_name": "linterna de señales",
+        "entity_id": "E34",
+        "observations": []
+      },
+      "mercado de linternas": {
+        "canonical_name": "mercado de linternas",
+        "entity_id": "E35",
+        "observations": []
+      },
+      "molino de Wren Lane": {
+        "canonical_name": "molino de Wren Lane",
+        "entity_id": "E36",
+        "observations": []
+      },
+      "posada": {
+        "canonical_name": "posada",
+        "entity_id": "E37",
+        "observations": []
+      },
+      "prado bajo": {
+        "canonical_name": "prado bajo",
+        "entity_id": "E38",
+        "observations": []
+      },
+      "rueda hidráulica": {
+        "canonical_name": "rueda hidráulica",
+        "entity_id": "E39",
+        "observations": []
+      },
+      "techo del granero": {
+        "canonical_name": "techo del granero",
+        "entity_id": "E40",
+        "observations": []
+      },
+      "telar": {
+        "canonical_name": "telar",
+        "entity_id": "E41",
+        "observations": []
+      },
+      "tintorería": {
+        "canonical_name": "tintorería",
+        "entity_id": "E42",
+        "observations": []
+      },
+      "torre de vigilancia": {
+        "canonical_name": "torre de vigilancia",
+        "entity_id": "E43",
+        "observations": []
+      },
+      "valla": {
+        "canonical_name": "valla",
+        "entity_id": "E44",
+        "observations": []
+      },
+      "veleta": {
+        "canonical_name": "veleta",
+        "entity_id": "E45",
+        "observations": []
+      },
+      "órgano de la capilla": {
+        "canonical_name": "órgano de la capilla",
+        "entity_id": "E46",
+        "observations": []
+      }
+    },
+    "results": [
+      {
+        "attachments": null,
+        "chunk_id": "s21h-shrink_ostergrund-chronicle_1",
+        "context": "",
+        "document_id": "ostergrund-chronicle",
+        "entities": [
+          "Bastian Marrow",
+          "Lorcan Hale",
+          "Ysolde Quint",
+          "fondo de la cosecha",
+          "granero viejo",
+          "huerto",
+          "posada",
+          "valla"
+        ],
+        "id": "MU8",
+        "mentioned_at": "T0-435599.990000",
+        "metadata": {},
+        "occurred_end": "T0-27597599.990000",
+        "occurred_start": "T0-27597599.990000",
+        "scores": {
+          "final": 0.9249771690131913,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4352622567247121
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Lorcan Hale y Ysolde Quint repararon una valla caída que llevaba fuera de uso desde la tormenta de mayo; el trabajo duró 7 horas y costó 88 marcos de plata del fondo de la cosecha. Después, Ysolde informó a Bastian Marrow de que el trabajo estaba terminado y prometió inspeccionarlo de nuevo en 5 días. | When: 16 de abril de 2025 | Where: Granero viejo; huerto detrás de la posada | Involving: Lorcan Hale, Ysolde Quint y Bastian Marrow",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Carrow",
+          "Orla Pellingham",
+          "Ostergrund",
+          "Saskia Delacorte",
+          "fondo de la escuela",
+          "mercado de linternas",
+          "prado bajo",
+          "órgano de la capilla"
+        ],
+        "id": "OBS44",
+        "mentioned_at": "T0-435599.970000",
+        "metadata": null,
+        "occurred_end": "T0-30621599.970000",
+        "occurred_start": "T0-30621599.970000",
+        "scores": {
+          "final": 0.9002857142857141,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Anselm Carrow y Saskia Delacorte repararon el órgano de la capilla el 12 de marzo de 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21h-shrink_ostergrund-chronicle_0",
+        "context": "",
+        "document_id": "ostergrund-chronicle",
+        "entities": [
+          "Dorian Ivers",
+          "Greta Brennick",
+          "Ostergrund",
+          "Tamsin Vey",
+          "fondo de la capilla",
+          "rueda hidráulica",
+          "torre de vigilancia"
+        ],
+        "id": "MU6",
+        "mentioned_at": "T0-435599.960000",
+        "metadata": {},
+        "occurred_end": "T0-30535199.960000",
+        "occurred_start": "T0-30535199.960000",
+        "scores": {
+          "final": 0.8805714285714286,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4039212920008466
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Greta Brennick y Dorian Ivers repararon una rueda hidráulica partida, fuera de uso desde la tormenta de febrero; el trabajo duró 4 horas y costó 49 marcos de plata del fondo de la capilla. Dorian informó a Tamsin Vey que estaba terminado y prometió inspeccionarla de nuevo el 24 de marzo de 2025. | When: 13 de marzo de 2025 | Where: La torre de vigilancia; Dorian también fue allí para informar a Tamsin Vey. | Involving: Greta Brennick, Dorian Ivers y Tamsin Vey | La rueda hidráulica llevaba fuera de uso desde la tormenta de febrero.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Casimir Lowe",
+          "Lorcan Hale",
+          "Marit Fenwright",
+          "Ostergrund",
+          "fondo del puente",
+          "huerto",
+          "posada",
+          "techo del granero",
+          "tintorería"
+        ],
+        "id": "OBS30",
+        "mentioned_at": "T0-435599.980000",
+        "metadata": null,
+        "occurred_end": "T0-30707999.980000",
+        "occurred_start": "T0-30707999.980000",
+        "scores": {
+          "final": 0.8608571428571428,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "El techo del granero llevaba fuera de uso desde la tormenta de diciembre.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21h-shrink_ostergrund-chronicle_0",
+        "context": "",
+        "document_id": "ostergrund-chronicle",
+        "entities": [
+          "Casimir Lowe",
+          "Lorcan Hale",
+          "Marit Fenwright",
+          "Ostergrund",
+          "fondo del puente",
+          "huerto",
+          "posada",
+          "techo del granero",
+          "tintorería"
+        ],
+        "id": "MU4",
+        "mentioned_at": "T0-435599.980000",
+        "metadata": {},
+        "occurred_end": "T0-30707999.980000",
+        "occurred_start": "T0-30707999.980000",
+        "scores": {
+          "final": 0.8411428571428571,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3994490159251034
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Marit Fenwright y Lorcan Hale repararon el techo del granero, fuera de uso desde la tormenta de diciembre; el trabajo duró 2 horas y costó 23 marcos de plata del fondo del puente. Lorcan informó a Casimir Lowe que estaba terminado y prometió inspeccionarlo de nuevo el 20 de marzo de 2025. | When: 11 de marzo de 2025 | Where: La tintorería; Lorcan fue al huerto detrás de la posada para informar a Casimir Lowe. | Involving: Marit Fenwright, Lorcan Hale y Casimir Lowe | El techo del granero llevaba fuera de uso desde la tormenta de diciembre.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Leopold Merriweather",
+          "Ostergrund",
+          "Wenna Rook",
+          "Ysolde Quint",
+          "azud",
+          "fondo del festival",
+          "lechos de juncos",
+          "mercado de linternas",
+          "veleta"
+        ],
+        "id": "OBS27",
+        "mentioned_at": "T0-435599.990000",
+        "metadata": null,
+        "occurred_end": "T0-33213599.990000",
+        "occurred_start": "T0-33213599.990000",
+        "scores": {
+          "final": 0.8214285714285714,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "El trabajo costó 100 marcos de plata del fondo del festival.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21h-shrink_ostergrund-chronicle_0",
+        "context": "",
+        "document_id": "ostergrund-chronicle",
+        "entities": [
+          "Anselm Carrow",
+          "Orla Pellingham",
+          "Ostergrund",
+          "Saskia Delacorte",
+          "fondo de la escuela",
+          "mercado de linternas",
+          "prado bajo",
+          "órgano de la capilla"
+        ],
+        "id": "MU3",
+        "mentioned_at": "T0-435599.970000",
+        "metadata": {},
+        "occurred_end": "T0-30621599.970000",
+        "occurred_start": "T0-30621599.970000",
+        "scores": {
+          "final": 0.8017142857142857,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3952565368229264
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Anselm Carrow y Saskia Delacorte repararon el órgano de la capilla, fuera de uso desde la tormenta de enero; el trabajo duró 3 horas y costó 36 marcos de plata del fondo de la escuela. Saskia informó a Orla Pellingham que estaba terminado y prometió inspeccionarlo de nuevo el 22 de marzo de 2025. | When: 12 de marzo de 2025 | Where: El prado bajo; Saskia fue al mercado de linternas para informar a Orla Pellingham. | Involving: Anselm Carrow, Saskia Delacorte y Orla Pellingham | El órgano de la capilla llevaba fuera de uso desde la tormenta de enero.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Casimir Lowe",
+          "Lorcan Hale",
+          "Marit Fenwright",
+          "Ostergrund",
+          "fondo del puente",
+          "huerto",
+          "posada",
+          "techo del granero",
+          "tintorería"
+        ],
+        "id": "OBS18",
+        "mentioned_at": "T0-435599.980000",
+        "metadata": null,
+        "occurred_end": "T0-30707999.980000",
+        "occurred_start": "T0-30707999.980000",
+        "scores": {
+          "final": 0.7819999999999999,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "El trabajo costó 23 marcos de plata del fondo del puente.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21h-shrink_ostergrund-chronicle_0",
+        "context": "",
+        "document_id": "ostergrund-chronicle",
+        "entities": [
+          "Corvin Okonkwo-Hart",
+          "Fenna Quell",
+          "Ostergrund",
+          "Tobiah Tarr",
+          "campana de bronce",
+          "fondo del mercado",
+          "granero viejo",
+          "molino de Wren Lane"
+        ],
+        "id": "MU2",
+        "mentioned_at": "T0-435599.950000",
+        "metadata": {},
+        "occurred_end": "T0-27770399.950000",
+        "occurred_start": "T0-27770399.950000",
+        "scores": {
+          "final": 0.7655016310520403,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3940869270146803
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Tobiah Tarr y Fenna Quell repararon una campana de bronce agrietada, fuera de uso desde la tormenta de marzo; el trabajo duró 5 horas y costó 62 marcos de plata del fondo del mercado. Fenna informó a Corvin Okonkwo-Hart que estaba terminado y prometió inspeccionarla de nuevo el 17 de abril de 2025. | When: 14 de abril de 2025 | Where: El molino de Wren Lane; Fenna fue al granero viejo para informar a Corvin Okonkwo-Hart. | Involving: Tobiah Tarr, Fenna Quell y Corvin Okonkwo-Hart | La campana de bronce llevaba fuera de uso desde la tormenta de marzo.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Carrow",
+          "Orla Pellingham",
+          "Ostergrund",
+          "Saskia Delacorte",
+          "fondo de la escuela",
+          "mercado de linternas",
+          "prado bajo",
+          "órgano de la capilla"
+        ],
+        "id": "OBS7",
+        "mentioned_at": "T0-435599.970000",
+        "metadata": null,
+        "occurred_end": "T0-30621599.970000",
+        "occurred_start": "T0-30621599.970000",
+        "scores": {
+          "final": 0.7425714285714285,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "El trabajo costó 36 marcos de plata del fondo de la escuela.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21h-shrink_ostergrund-chronicle_1",
+        "context": "",
+        "document_id": "ostergrund-chronicle",
+        "entities": [
+          "Hollis Thistlewood",
+          "Ilse Sallow",
+          "Wenna Rook",
+          "azud",
+          "desembarco del ferry",
+          "fondo del puerto",
+          "lechos de juncos",
+          "telar"
+        ],
+        "id": "MU7",
+        "mentioned_at": "T0-435600.000000",
+        "metadata": {},
+        "occurred_end": "T0-27684000.000000",
+        "occurred_start": "T0-27684000.000000",
+        "scores": {
+          "final": 0.7263372472276581,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.34668179670869925
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Wenna Rook y Hollis Thistlewood repararon un telar roto que llevaba fuera de uso desde la tormenta de abril; el trabajo duró 6 horas y costó 75 marcos de plata del fondo del puerto. Después, Hollis informó a Ilse Sallow de que el trabajo estaba terminado y prometió inspeccionarlo de nuevo en 4 días. | When: 15 de abril de 2025 | Where: Desembarco del ferry; lechos de juncos bajo el azud | Involving: Wenna Rook, Hollis Thistlewood e Ilse Sallow",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Hollis Thistlewood",
+          "Ostergrund",
+          "Tobiah Tarr",
+          "Yusra Ambry",
+          "fondo de la cosecha",
+          "granero viejo",
+          "linterna de señales"
+        ],
+        "id": "OBS13",
+        "mentioned_at": "T0-435600.000000",
+        "metadata": null,
+        "occurred_end": "T0-33300000.000000",
+        "occurred_start": "T0-33300000.000000",
+        "scores": {
+          "final": 0.7031428571428571,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "El trabajo costó 87 marcos de plata del fondo de la cosecha.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21h-shrink_ostergrund-chronicle_0",
+        "context": "",
+        "document_id": "ostergrund-chronicle",
+        "entities": [
+          "Leopold Merriweather",
+          "Ostergrund",
+          "Wenna Rook",
+          "Ysolde Quint",
+          "azud",
+          "fondo del festival",
+          "lechos de juncos",
+          "mercado de linternas",
+          "veleta"
+        ],
+        "id": "MU5",
+        "mentioned_at": "T0-435599.990000",
+        "metadata": {},
+        "occurred_end": "T0-33213599.990000",
+        "occurred_start": "T0-33213599.990000",
+        "scores": {
+          "final": 0.6834285714285714,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.33793229076805786
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Leopold Merriweather y Wenna Rook repararon la veleta, fuera de uso desde la tormenta de noviembre; el trabajo duró 7 horas y costó 100 marcos de plata del fondo del festival. Wenna informó a Ysolde Quint que estaba terminado y prometió inspeccionarlo de nuevo el 18 de febrero de 2025. | When: 10 de febrero de 2025 | Where: El mercado de linternas; Wenna fue a los lechos de juncos bajo el azud para informar a Ysolde Quint. | Involving: Leopold Merriweather, Wenna Rook y Ysolde Quint | La veleta llevaba fuera de uso desde la tormenta de noviembre.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Casimir Lowe",
+          "Lorcan Hale",
+          "Marit Fenwright",
+          "Ostergrund",
+          "fondo del puente",
+          "huerto",
+          "posada",
+          "techo del granero",
+          "tintorería"
+        ],
+        "id": "OBS28",
+        "mentioned_at": "T0-435599.980000",
+        "metadata": null,
+        "occurred_end": "T0-30707999.980000",
+        "occurred_start": "T0-30707999.980000",
+        "scores": {
+          "final": 0.6637142857142857,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "El trabajo duró 2 horas.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Bastian Marrow",
+          "Lorcan Hale",
+          "Ysolde Quint",
+          "fondo de la cosecha",
+          "granero viejo",
+          "huerto",
+          "posada",
+          "valla"
+        ],
+        "id": "OBS51",
+        "mentioned_at": "T0-435599.990000",
+        "metadata": {},
+        "occurred_end": "T0-27597599.990000",
+        "occurred_start": "T0-27597599.990000",
+        "scores": {
+          "final": 0.6474840183092339,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.33493588934505647
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Lorcan Hale y Ysolde Quint repararon una valla caída el 16 de abril de 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Carrow",
+          "Orla Pellingham",
+          "Ostergrund",
+          "Saskia Delacorte",
+          "fondo de la escuela",
+          "mercado de linternas",
+          "prado bajo",
+          "órgano de la capilla"
+        ],
+        "id": "OBS31",
+        "mentioned_at": "T0-435599.970000",
+        "metadata": null,
+        "occurred_end": "T0-30621599.970000",
+        "occurred_start": "T0-30621599.970000",
+        "scores": {
+          "final": 0.6242857142857142,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "El trabajo duró 3 horas.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s21h-shrink_ostergrund-chronicle_0",
+        "context": "",
+        "document_id": "ostergrund-chronicle",
+        "entities": [
+          "Hollis Thistlewood",
+          "Ostergrund",
+          "Tobiah Tarr",
+          "Yusra Ambry",
+          "fondo de la cosecha",
+          "granero viejo",
+          "linterna de señales"
+        ],
+        "id": "MU1",
+        "mentioned_at": "T0-435600.000000",
+        "metadata": {},
+        "occurred_end": "T0-33300000.000000",
+        "occurred_start": "T0-33300000.000000",
+        "scores": {
+          "final": 0.6045714285714285,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.31595294149893716
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Yusra Ambry y Tobiah Tarr repararon la linterna de señales, fuera de uso desde la tormenta de octubre; el trabajo duró 6 horas y costó 87 marcos de plata del fondo de la cosecha. Tobiah informó a Hollis Thistlewood que estaba terminado y prometió inspeccionarlo de nuevo el 16 de febrero de 2025. | When: 9 de febrero de 2025 | Where: El paseo de cuerda; Tobiah fue al granero viejo para informar a Hollis Thistlewood. | Involving: Yusra Ambry, Tobiah Tarr y Hollis Thistlewood | La linterna de señales llevaba fuera de uso desde la tormenta de octubre.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Hollis Thistlewood",
+          "Ilse Sallow",
+          "Ostergrund",
+          "Tobiah Tarr",
+          "Wenna Rook",
+          "Yusra Ambry",
+          "azud",
+          "desembarco del ferry",
+          "fondo de la cosecha",
+          "fondo del puerto",
+          "granero viejo",
+          "lechos de juncos",
+          "linterna de señales",
+          "telar"
+        ],
+        "id": "OBS3",
+        "mentioned_at": "T0-435600.000000",
+        "metadata": null,
+        "occurred_end": "T0-27684000.000000",
+        "occurred_start": "T0-33300000.000000",
+        "scores": {
+          "final": 0.5889110636531605,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "El trabajo duró 6 horas.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Corvin Okonkwo-Hart",
+          "Fenna Quell",
+          "Ostergrund",
+          "Tobiah Tarr",
+          "campana de bronce",
+          "fondo del mercado",
+          "granero viejo",
+          "molino de Wren Lane"
+        ],
+        "id": "OBS12",
+        "mentioned_at": "T0-435599.950000",
+        "metadata": {},
+        "occurred_end": "T0-27770399.950000",
+        "occurred_start": "T0-27770399.950000",
+        "scores": {
+          "final": 0.5675270712972024,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3144541205629543
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Tobiah Tarr y Fenna Quell repararon una campana de bronce agrietada el 14 de abril de 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Bastian Marrow",
+          "Leopold Merriweather",
+          "Lorcan Hale",
+          "Ostergrund",
+          "Wenna Rook",
+          "Ysolde Quint",
+          "azud",
+          "fondo de la cosecha",
+          "fondo del festival",
+          "granero viejo",
+          "huerto",
+          "lechos de juncos",
+          "mercado de linternas",
+          "posada",
+          "valla",
+          "veleta"
+        ],
+        "id": "OBS46",
+        "mentioned_at": "T0-435599.990000",
+        "metadata": null,
+        "occurred_end": "T0-27597599.990000",
+        "occurred_start": "T0-33213599.990000",
+        "scores": {
+          "final": 0.5492091941933969,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "El trabajo duró 7 horas.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Dorian Ivers",
+          "Greta Brennick",
+          "Ostergrund",
+          "Tamsin Vey",
+          "fondo de la capilla",
+          "rueda hidráulica",
+          "torre de vigilancia"
+        ],
+        "id": "OBS35",
+        "mentioned_at": "T0-435599.960000",
+        "metadata": {},
+        "occurred_end": "T0-30535199.960000",
+        "occurred_start": "T0-30535199.960000",
+        "scores": {
+          "final": 0.5257142857142857,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3023251703299651
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Greta Brennick y Dorian Ivers repararon una rueda hidráulica partida el 13 de marzo de 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Leopold Merriweather",
+          "Ostergrund",
+          "Wenna Rook",
+          "Ysolde Quint",
+          "azud",
+          "fondo del festival",
+          "lechos de juncos",
+          "mercado de linternas",
+          "veleta"
+        ],
+        "id": "OBS32",
+        "mentioned_at": "T0-435599.990000",
+        "metadata": null,
+        "occurred_end": "T0-33213599.990000",
+        "occurred_start": "T0-33213599.990000",
+        "scores": {
+          "final": 0.5059999999999999,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "El trabajo se realizó en El mercado de linternas.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Hollis Thistlewood",
+          "Ostergrund",
+          "Tobiah Tarr",
+          "Yusra Ambry",
+          "fondo de la cosecha",
+          "granero viejo",
+          "linterna de señales"
+        ],
+        "id": "OBS41",
+        "mentioned_at": "T0-435600.000000",
+        "metadata": null,
+        "occurred_end": "T0-33300000.000000",
+        "occurred_start": "T0-33300000.000000",
+        "scores": {
+          "final": 0.48628571428571427,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "El trabajo se realizó en El paseo de cuerda.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Carrow",
+          "Orla Pellingham",
+          "Ostergrund",
+          "Saskia Delacorte",
+          "fondo de la escuela",
+          "mercado de linternas",
+          "prado bajo",
+          "órgano de la capilla"
+        ],
+        "id": "OBS24",
+        "mentioned_at": "T0-435599.970000",
+        "metadata": null,
+        "occurred_end": "T0-30621599.970000",
+        "occurred_start": "T0-30621599.970000",
+        "scores": {
+          "final": 0.4665714285714285,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "El trabajo se realizó en El prado bajo.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Casimir Lowe",
+          "Lorcan Hale",
+          "Marit Fenwright",
+          "Ostergrund",
+          "fondo del puente",
+          "huerto",
+          "posada",
+          "techo del granero",
+          "tintorería"
+        ],
+        "id": "OBS10",
+        "mentioned_at": "T0-435599.980000",
+        "metadata": null,
+        "occurred_end": "T0-30707999.980000",
+        "occurred_start": "T0-30707999.980000",
+        "scores": {
+          "final": 0.4468571428571428,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "El trabajo se realizó en La tintorería.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Carrow",
+          "Orla Pellingham",
+          "Ostergrund",
+          "Saskia Delacorte",
+          "fondo de la escuela",
+          "mercado de linternas",
+          "prado bajo",
+          "órgano de la capilla"
+        ],
+        "id": "OBS40",
+        "mentioned_at": "T0-435599.970000",
+        "metadata": null,
+        "occurred_end": "T0-30621599.970000",
+        "occurred_start": "T0-30621599.970000",
+        "scores": {
+          "final": 0.4271428571428571,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "El órgano de la capilla llevaba fuera de uso desde la tormenta de enero.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Hollis Thistlewood",
+          "Ostergrund",
+          "Tobiah Tarr",
+          "Yusra Ambry",
+          "fondo de la cosecha",
+          "granero viejo",
+          "linterna de señales"
+        ],
+        "id": "OBS14",
+        "mentioned_at": "T0-435600.000000",
+        "metadata": null,
+        "occurred_end": "T0-33300000.000000",
+        "occurred_start": "T0-33300000.000000",
+        "scores": {
+          "final": 0.40742857142857136,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "La linterna de señales llevaba fuera de uso desde la tormenta de octubre.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Leopold Merriweather",
+          "Ostergrund",
+          "Wenna Rook",
+          "Ysolde Quint",
+          "azud",
+          "fondo del festival",
+          "lechos de juncos",
+          "mercado de linternas",
+          "veleta"
+        ],
+        "id": "OBS2",
+        "mentioned_at": "T0-435599.990000",
+        "metadata": null,
+        "occurred_end": "T0-33213599.990000",
+        "occurred_start": "T0-33213599.990000",
+        "scores": {
+          "final": 0.3877142857142856,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "La veleta llevaba fuera de uso desde la tormenta de noviembre.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Leopold Merriweather",
+          "Ostergrund",
+          "Wenna Rook",
+          "Ysolde Quint",
+          "azud",
+          "fondo del festival",
+          "lechos de juncos",
+          "mercado de linternas",
+          "veleta"
+        ],
+        "id": "OBS22",
+        "mentioned_at": "T0-435599.990000",
+        "metadata": null,
+        "occurred_end": "T0-33213599.990000",
+        "occurred_start": "T0-33213599.990000",
+        "scores": {
+          "final": 0.368,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Leopold Merriweather y Wenna Rook repararon la veleta el 10 de febrero de 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Casimir Lowe",
+          "Lorcan Hale",
+          "Marit Fenwright",
+          "Ostergrund",
+          "fondo del puente",
+          "huerto",
+          "posada",
+          "techo del granero",
+          "tintorería"
+        ],
+        "id": "OBS25",
+        "mentioned_at": "T0-435599.980000",
+        "metadata": null,
+        "occurred_end": "T0-30707999.980000",
+        "occurred_start": "T0-30707999.980000",
+        "scores": {
+          "final": 0.34828571428571425,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Lorcan fue al huerto detrás de la posada para informar a Casimir Lowe.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Casimir Lowe",
+          "Lorcan Hale",
+          "Marit Fenwright",
+          "Ostergrund",
+          "fondo del puente",
+          "huerto",
+          "posada",
+          "techo del granero",
+          "tintorería"
+        ],
+        "id": "OBS1",
+        "mentioned_at": "T0-435599.980000",
+        "metadata": null,
+        "occurred_end": "T0-30707999.980000",
+        "occurred_start": "T0-30707999.980000",
+        "scores": {
+          "final": 0.3285714285714285,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Lorcan informó a Casimir Lowe de que el trabajo había terminado.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Casimir Lowe",
+          "Lorcan Hale",
+          "Marit Fenwright",
+          "Ostergrund",
+          "fondo del puente",
+          "huerto",
+          "posada",
+          "techo del granero",
+          "tintorería"
+        ],
+        "id": "OBS33",
+        "mentioned_at": "T0-435599.980000",
+        "metadata": null,
+        "occurred_end": "T0-30707999.980000",
+        "occurred_start": "T0-30707999.980000",
+        "scores": {
+          "final": 0.3088571428571428,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Lorcan prometió volver a inspeccionar el techo del granero el 20 de marzo de 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Casimir Lowe",
+          "Lorcan Hale",
+          "Marit Fenwright",
+          "Ostergrund",
+          "fondo del puente",
+          "huerto",
+          "posada",
+          "techo del granero",
+          "tintorería"
+        ],
+        "id": "OBS34",
+        "mentioned_at": "T0-435599.980000",
+        "metadata": null,
+        "occurred_end": "T0-30707999.980000",
+        "occurred_start": "T0-30707999.980000",
+        "scores": {
+          "final": 0.2891428571428571,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Marit Fenwright y Lorcan Hale repararon el techo del granero el 11 de marzo de 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Carrow",
+          "Orla Pellingham",
+          "Ostergrund",
+          "Saskia Delacorte",
+          "fondo de la escuela",
+          "mercado de linternas",
+          "prado bajo",
+          "órgano de la capilla"
+        ],
+        "id": "OBS23",
+        "mentioned_at": "T0-435599.970000",
+        "metadata": null,
+        "occurred_end": "T0-30621599.970000",
+        "occurred_start": "T0-30621599.970000",
+        "scores": {
+          "final": 0.26942857142857146,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Saskia fue al mercado de linternas para informar a Orla Pellingham.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Carrow",
+          "Orla Pellingham",
+          "Ostergrund",
+          "Saskia Delacorte",
+          "fondo de la escuela",
+          "mercado de linternas",
+          "prado bajo",
+          "órgano de la capilla"
+        ],
+        "id": "OBS45",
+        "mentioned_at": "T0-435599.970000",
+        "metadata": null,
+        "occurred_end": "T0-30621599.970000",
+        "occurred_start": "T0-30621599.970000",
+        "scores": {
+          "final": 0.24971428571428564,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Saskia informó a Orla Pellingham de que el trabajo había terminado.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Anselm Carrow",
+          "Orla Pellingham",
+          "Ostergrund",
+          "Saskia Delacorte",
+          "fondo de la escuela",
+          "mercado de linternas",
+          "prado bajo",
+          "órgano de la capilla"
+        ],
+        "id": "OBS39",
+        "mentioned_at": "T0-435599.970000",
+        "metadata": null,
+        "occurred_end": "T0-30621599.970000",
+        "occurred_start": "T0-30621599.970000",
+        "scores": {
+          "final": 0.22999999999999998,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Saskia prometió volver a inspeccionar el órgano de la capilla el 22 de marzo de 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Hollis Thistlewood",
+          "Ostergrund",
+          "Tobiah Tarr",
+          "Yusra Ambry",
+          "fondo de la cosecha",
+          "granero viejo",
+          "linterna de señales"
+        ],
+        "id": "OBS26",
+        "mentioned_at": "T0-435600.000000",
+        "metadata": null,
+        "occurred_end": "T0-33300000.000000",
+        "occurred_start": "T0-33300000.000000",
+        "scores": {
+          "final": 0.21028571428571433,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Tobiah fue al granero viejo para informar a Hollis Thistlewood.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Hollis Thistlewood",
+          "Ostergrund",
+          "Tobiah Tarr",
+          "Yusra Ambry",
+          "fondo de la cosecha",
+          "granero viejo",
+          "linterna de señales"
+        ],
+        "id": "OBS48",
+        "mentioned_at": "T0-435600.000000",
+        "metadata": null,
+        "occurred_end": "T0-33300000.000000",
+        "occurred_start": "T0-33300000.000000",
+        "scores": {
+          "final": 0.1905714285714285,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Tobiah informó a Hollis Thistlewood de que el trabajo había terminado.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Hollis Thistlewood",
+          "Ostergrund",
+          "Tobiah Tarr",
+          "Yusra Ambry",
+          "fondo de la cosecha",
+          "granero viejo",
+          "linterna de señales"
+        ],
+        "id": "OBS6",
+        "mentioned_at": "T0-435600.000000",
+        "metadata": null,
+        "occurred_end": "T0-33300000.000000",
+        "occurred_start": "T0-33300000.000000",
+        "scores": {
+          "final": 0.17085714285714274,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Tobiah prometió volver a inspeccionar la linterna de señales el 16 de febrero de 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Leopold Merriweather",
+          "Ostergrund",
+          "Wenna Rook",
+          "Ysolde Quint",
+          "azud",
+          "fondo del festival",
+          "lechos de juncos",
+          "mercado de linternas",
+          "veleta"
+        ],
+        "id": "OBS19",
+        "mentioned_at": "T0-435599.990000",
+        "metadata": null,
+        "occurred_end": "T0-33213599.990000",
+        "occurred_start": "T0-33213599.990000",
+        "scores": {
+          "final": 0.1511428571428571,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Wenna fue a los lechos de juncos bajo el azud para informar a Ysolde Quint.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Leopold Merriweather",
+          "Ostergrund",
+          "Wenna Rook",
+          "Ysolde Quint",
+          "azud",
+          "fondo del festival",
+          "lechos de juncos",
+          "mercado de linternas",
+          "veleta"
+        ],
+        "id": "OBS11",
+        "mentioned_at": "T0-435599.990000",
+        "metadata": null,
+        "occurred_end": "T0-33213599.990000",
+        "occurred_start": "T0-33213599.990000",
+        "scores": {
+          "final": 0.13142857142857145,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Wenna informó a Ysolde Quint de que el trabajo había terminado.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Leopold Merriweather",
+          "Ostergrund",
+          "Wenna Rook",
+          "Ysolde Quint",
+          "azud",
+          "fondo del festival",
+          "lechos de juncos",
+          "mercado de linternas",
+          "veleta"
+        ],
+        "id": "OBS8",
+        "mentioned_at": "T0-435599.990000",
+        "metadata": null,
+        "occurred_end": "T0-33213599.990000",
+        "occurred_start": "T0-33213599.990000",
+        "scores": {
+          "final": 0.11171428571428571,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Wenna prometió volver a inspeccionar la veleta el 18 de febrero de 2025.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Hollis Thistlewood",
+          "Ostergrund",
+          "Tobiah Tarr",
+          "Yusra Ambry",
+          "fondo de la cosecha",
+          "granero viejo",
+          "linterna de señales"
+        ],
+        "id": "OBS37",
+        "mentioned_at": "T0-435600.000000",
+        "metadata": null,
+        "occurred_end": "T0-33300000.000000",
+        "occurred_start": "T0-33300000.000000",
+        "scores": {
+          "final": 0.09199999999999987,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Yusra Ambry y Tobiah Tarr repararon la linterna de señales el 9 de febrero de 2025.",
+        "type": "observation"
+      }
+    ],
+    "source_facts": null,
+    "source_facts_truncated": null,
+    "trace": null
+  }
+}

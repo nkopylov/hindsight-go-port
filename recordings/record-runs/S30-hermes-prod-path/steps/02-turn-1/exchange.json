@@ -1,0 +1,73 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/hermes-s30/memories",
+  "request": {
+    "items": [
+      {
+        "content": "[{\"role\": \"user\", \"content\": \"User: Wir planen f\u00fcr Ostern einen Ausflug an den Tegernsee, kannst du dir das merken?\", \"timestamp\": \"2026-03-01T10:00:00+01:00\"}, {\"role\": \"assistant\", \"content\": \"Assistant: Notiert: Osterausflug an den Tegernsee.\", \"timestamp\": \"2026-03-01T10:00:00+01:00\"}]",
+        "timestamp": "2026-03-01T10:00:00+01:00",
+        "context": "conversation between Hermes Agent and the User",
+        "metadata": {
+          "session_id": "20260301_095500_a1b2c3",
+          "platform": "telegram"
+        },
+        "document_id": "20260301_095500_a1b2c3",
+        "resolve_entities": true,
+        "tags": [
+          "session:20260301_095500_a1b2c3"
+        ],
+        "observation_scopes": "shared",
+        "update_mode": "append",
+        "entities": null,
+        "strategy": null
+      }
+    ],
+    "async": true,
+    "operation_id": "3f0c1a52-0d4e-4b8a-9a51-000000000001",
+    "document_tags": null
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "hermes-s30",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "3f0c1a52-0d4e-4b8a-9a51-000000000001",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "document_tags": null,
+    "items": [
+      {
+        "content": "[{\"role\": \"user\", \"content\": \"User: Wir planen für Ostern einen Ausflug an den Tegernsee, kannst du dir das merken?\", \"timestamp\": \"2026-03-01T10:00:00+01:00\"}, {\"role\": \"assistant\", \"content\": \"Assistant: Notiert: Osterausflug an den Tegernsee.\", \"timestamp\": \"2026-03-01T10:00:00+01:00\"}]",
+        "context": "conversation between Hermes Agent and the User",
+        "document_id": "20260301_095500_a1b2c3",
+        "entities": null,
+        "metadata": {
+          "platform": "telegram",
+          "session_id": "20260301_095500_a1b2c3"
+        },
+        "observation_scopes": "shared",
+        "resolve_entities": true,
+        "strategy": null,
+        "tags": [
+          "session:20260301_095500_a1b2c3"
+        ],
+        "timestamp": "T0+0.000000",
+        "update_mode": "append"
+      }
+    ],
+    "operation_id": "OP3"
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "hermes-s30",
+    "items_count": 1,
+    "operation_id": "OP3",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

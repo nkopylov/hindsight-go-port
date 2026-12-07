@@ -1,0 +1,61 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21i-meta/memories",
+  "request": {
+    "items": [
+      {
+        "content": "The ferry winch was greased and its cable replaced; the ferryman Anselm Delacorte signed the log.",
+        "timestamp": "2026-02-28T16:00:00+01:00",
+        "document_id": "ferry-log",
+        "metadata": {
+          "source": "logbook",
+          "revision": "2",
+          "checked_by": "Edric Lowe"
+        },
+        "tags": [
+          "ferry",
+          "maintenance"
+        ]
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s21i-meta",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "a789b929-01ec-439d-84d2-837314f16177",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "The ferry winch was greased and its cable replaced; the ferryman Anselm Delacorte signed the log.",
+        "document_id": "ferry-log",
+        "metadata": {
+          "checked_by": "Edric Lowe",
+          "revision": "2",
+          "source": "logbook"
+        },
+        "tags": [
+          "ferry",
+          "maintenance"
+        ],
+        "timestamp": "T0-64800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s21i-meta",
+    "items_count": 1,
+    "operation_id": "OP6",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

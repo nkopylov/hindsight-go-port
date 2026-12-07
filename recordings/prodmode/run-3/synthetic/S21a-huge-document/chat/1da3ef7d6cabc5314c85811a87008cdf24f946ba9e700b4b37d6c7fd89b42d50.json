@@ -1,0 +1,90 @@
+{
+  "key": "1da3ef7d6cabc5314c85811a87008cdf24f946ba9e700b4b37d6c7fd89b42d50",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "Return valid json only.\n\n\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\n  \"description\": \"Focused 1-by-1 verdict for whether a new observation duplicates an existing one.\",\n  \"properties\": {\n    \"action\": {\n      \"default\": \"keep\",\n      \"enum\": [\n        \"merge\",\n        \"keep\"\n      ],\n      \"title\": \"Action\",\n      \"type\": \"string\"\n    },\n    \"text\": {\n      \"default\": \"\",\n      \"title\": \"Text\",\n      \"type\": \"string\"\n    },\n    \"reason\": {\n      \"default\": \"\",\n      \"title\": \"Reason\",\n      \"type\": \"string\"\n    }\n  },\n  \"title\": \"_DedupDecision\",\n  \"type\": \"object\"\n}\n\nYou reconcile long-term memory observations. A NEW observation is about to be stored, and it is highly similar to an EXISTING one:\n\n[NEW] La reparación del telar roto duró 3 horas.\n[EXISTING] La reparación del telar duró 3 horas.\n\nRespond with ONLY one valid JSON object matching one of these shapes:\n\nFor duplicate facts:\n{\"action\": \"merge\", \"text\": \"...\", \"reason\": \"...\"}\n\nFor distinct facts:\n{\"action\": \"keep\", \"text\": \"\", \"reason\": \"...\"}\n\nDo NOT use key=value lines, markdown fences, or any text outside the JSON object.\n\nIf they assert the SAME fact (wording aside), set \"action\" to \"merge\" and provide \"text\": a single observation that preserves EVERY detail from both. If they differ in ANY important detail — a number/quantity, a named entity or language, a negation, or a condition — set \"action\" to \"keep\" and \"text\" to an empty string.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796431954-9KTXOJz2yq3fMBGV9rri",
+        "object": "chat.completion",
+        "created": 1796431954,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"action\":\"merge\",\"text\":\"La reparación del telar roto duró 3 horas.\",\"reason\":\"Ambas observaciones indican que la reparación del telar duró 3 horas; la nueva precisa que el telar estaba roto.\"}",
+              "refusal": null,
+              "reasoning": "**Combining repair details in Spanish**\n\nI need to provide output in Spanish while keeping all the details intact. The new information says that the broken loom repair takes 3 hours, and the existing repair loom duration is also 3 hours. It's essentially the same fact, but I want to ensure that I include the detail about it being broken. So, I should structure this in a JSON format while preserving these crucial details.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Combining repair details in Spanish**\n\nI need to provide output in Spanish while keeping all the details intact. The new information says that the broken loom repair takes 3 hours, and the existing repair loom duration is also 3 hours. It's essentially the same fact, but I want to ensure that I include the detail about it being broken. So, I should structure this in a JSON format while preserving these crucial details.",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE2BTZuTaDoFZh8OOESGX9paSjwEDBQo5YhtOKplFfHQc3c8NIpqtnOcJKuTvu9BXbYz3PTDvz9Fev4Em6RjcRTf4yXlt9wouFu11bDOE_JoxuMocqvXejGslbLRJMd_EpK1vqBlfdsvdC9BmnwOYWS50N5s3Un2NCiPMML73YIpEPBAvuEl_mlmMLTLZ6IJ6XbNxrcU4OjjaoCj_U_8jm9tPK15-bMEQLGeYHFsGTC14agZkLWNTgANOGwIf8YyDGPHB9-4jxr3Pqpind6fxhXQY02j7w1WWl-la6w0-_Yf3twSPeFRpVqLyLORzt5v7M7H2uZ97X-xbO7hk4hGr5ULu7X0_hx37X5628CVOTndcwnLI6dj0-6UzMquHG1Q2BC3aAFOYgV4QUWa4YiKsW3OscvLFrYWYcr_C618VbI0IRRezNoam2xzx5f5lFrF7pglWpAc5EE1NsLfkb05X2_BuKp47tPD-fHkQN9n0MwByE4RIeeIau4VD5cHw9NDdl6pvec1ZZRns-eaXoub9M8mq1A3vWuYyHfO4UAVOtC0Q4ReGj-QNmRMEZGSmrf03BkIlgauSc6k9leJsmENqvDo-ndzJELNpbFMGfceiLnO83JPkeipWxB9UMiWRRkEdetvRhF_4LXvU5PlyaOJINS-sPFhCGAS0V8Wu4aSHPrGZZTnPK-PsabK8EMJUcKzSi_SmhSEU8kmXq0zxChVPxP31urK5cBvrWxaux4_c_ryATvZQZYECiZWhyPi5aNQHJXtMpQA5xaIkxeTFMwWRZ2UISEAHNyYiLOcG9CHAjSHC7GKc8G59XJ3dncwsac83g5PZUEoPGroLAAabWxgpq1J8TZS_2NPuyHLYY7WrIcl9QVXtNRl2fl-1QzmWxaZTJiK-6qTwcrFXQeFQpbO1fDwOwc1Cswj8VEpsW-id7RycPcihcuBsGQfxP5sDuI2oZs_QPDvUgrFhc6zoDpgkPODPBUriKXr_7T2ilhwAQVMZCdyu8L8vdigQ7OloYkoiQY3bmXfP4yGKZWCpwgOepVu-nkW5_HeXNVHaGdDoJEepyF_GzthtRNap5v8t5QvgyOTB9MQFF1FA5nrxXAzKijbdehVbBcNsoB5u_ABIir3YHqvxrY7ByKJ-yRGb-I9zKFBaHO-xGSp7b7uh6fRZ-TlS1RvDG5g4qeHMX2fKnUoeVYvcCTPgV0wxgh0jh8Ex9cpa1ThpVw6c4dj4w-gywIMz_DvktrEMeAO1ip8CmJz7T1-RDhtUme7udhjuUHWPA-8GM1y2ea90EVD5jfsFqIJIo3DBhjZRn93BNTrmsmJYOFAjg79LKNjrVIwniGTlHYQhwmh7ZID2cKEcLTkMhDS_zQJTeIaO6H6szNiyq1hmsEFcDs58BcPZI8e6chGbjFWK5H9WWy5i3cLYIr5z3BrOJTFIbfOhVD8DtNfC22QFhlciJ4i9rkjxKhtcck0zHwlOW8HeSzxFqNOWN12xRHlJqo77PUtGuR1s0yhz71M9dWklDZQYGsS-3Ao4wsknymio-13gA6dCrlFjNxN6z5EOJ7ns39DKxQE-JvpfulR1Qqzupud7u_1NF6cNnfJuMOBejVeKU2cyvqXKup8sETWQg8YTfdWMEVRm7cxCpamXh8Ocz3yRkNXEjSFmWMQy768EKQcOIaUWD1qBj8iSfgrgCKneeRJwhSOb9eMbTMwOjVqjh3PnkmswriPulwxPOZG4U44pVNW4yTcdBxHBcW8lBEmei5uyCwSTSrWxIBqv8X2BVf8XlTJ6rKk9yEYE2_bwgaeeBJ-WDgu4GcTo0Ll3y-SswHP3-YxcknJIblo_dHoZfef23DTsIhLriR_-6kzvGTUZiCyitx4M5NPDdGfrNXxeQQSbnfwk0PWXtqt3p9P82pRhZcVO1D8F8XaMme0fWZRutMBVVIi8f33w6o3-ZPAK9NbXlxY_jXRGLng__jrBdgIHcH8ddcNn4WKCurQD7JfIUarrUReioKqiqgIp68tlYQldl2gMdcoY1iNhQjOug_i93rrScRNQ1MbDYT9yoNLIDJrGciE4TW9K_7fwJ2EYcJD4SgLlGDRr3owYRByNcm-aAp3RXDN5g8RMQMIW3It_9k3SguqiY8OjDLGAc5N5VBw8CdX1G6vlYYAutGQNz_7ObHIG5oemC25-NjDZlxN3H_zKTNoqv8f9DefT1B9ayQO3Qglxe5G4lFHWDxt1tM-c8rX8PxBdJpDHOQoHB_VEO9xSijINcJXpc_kTcrFW3Ce-Cr5X_tJuNI9tAuR7arkQz-JC-MrkXjFeV6rVl27tHZYvRURGLBxML-y-GgUUo53Y1vyzEZ825MK4fH4dySPQRrR0yCKsoVe7UZhyy-asFZfnQYWGHa6Fm2vQMzg44EpbYLnvRiGqxTwjRdA8IjcoWDRMNM8iKKO4ZlUGcPTqrxMdVpqT6vrbbAdRI_Yg71xJ4oVDKVZIcGfkcp-yltNPZIj7OFaJSilLKW5l2beXrF9_U-Tuo5jwWi7aA6xw-9aTPSpxk5qVSjcvHvP6E4n1Mg1xOy6v8FuMo4mqGchVskSDXlxyWVN95CfV7dpQR6Utnaogf48hQ2DHoIrX-uMnp9AyOl7bVjI0ofA9YROARKN3w5eZ5Ru891WpuX-K1KtCLXB055fSJMlDZ6g4UQCKvu3nuKBlbvtIq7TX5G39FCaOHIEx_E08uBjmIwUs5PAtC9ZepKEcFiNpHTC7LTCc6FoV2qVWDYd7dcF1L-0YuLb_qO82izcQvp9tx_ZNrmx52LrVFXUQ7gDnrxwWyfmPi45g86P_A-RM6BOy1yiU6BZdBAJIEKhvBhnzYLSHNnQeqWT4V_o0BDvGFXudExDVwxVVHIwSE00OOKzerrAfdI8qXYKbdCTHD4HeumZZI6hbkx2gfcUsjdU2oWUzR9IfFy4VLlLmhn_upMMyh3csp1RgYn9WTmHbBsfpTg7It6S-XI5QhQn4yVIQbwDC4FRxpAE1W0YngVmH7i-n3TEzqGX0KqV69dXRr1jQT4jrN2KemCkGhgOyz5cSZwY=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_0ee360ce74a9a537016b136052eef087d2889078b73329a271",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 391,
+          "completion_tokens": 96,
+          "total_tokens": 487,
+          "cost": 0.0000871,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0000871,
+            "upstream_inference_prompt_cost": 0.0000391,
+            "upstream_inference_completions_cost": 0.000048
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 38,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

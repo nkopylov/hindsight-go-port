@@ -1,0 +1,4175 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/locomo-1/memories/recall",
+  "request": {
+    "query": "What was discussed in the LGBTQ+ counseling workshop?",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ],
+    "query_timestamp": "2023-07-06T23:00:00+00:00"
+  },
+  "status": 200,
+  "body": {
+    "results": [
+      {
+        "id": "b303aefe-e69b-4a37-ad30-a3e5d92233bb",
+        "text": "The workshop covered therapeutic methods and working effectively with trans people.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "LGBTQ+ counseling workshop",
+          "trans people"
+        ],
+        "context": null,
+        "occurred_start": "2023-06-23T00:00:00.040000+00:00",
+        "occurred_end": "2023-06-23T00:00:00.040000+00:00",
+        "mentioned_at": "2023-06-27T10:37:00.040000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.0923515984271943,
+          "reranker": null,
+          "semantic": 0.6635558936210204,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "5f9aee6f-29a2-4743-ab26-2ee17d13d797",
+        "text": "Caroline is transgender and began transitioning about three years before June 9, 2023; she has received substantial love and support throughout her journey. | Involving: Caroline | Her experiences inform her advocacy for understanding and acceptance.",
+        "type": "world",
+        "entities": [
+          "Caroline",
+          "trans community",
+          "transitioning"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-06-09T19:55:00.010000+00:00",
+        "document_id": "session_3",
+        "metadata": null,
+        "chunk_id": "locomo-1_session~5F3_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.0703377871803077,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "9771377e-eff6-471d-b1d7-5cc555d00fda",
+        "text": "Caroline attended an LGBTQ+ counseling workshop that covered therapeutic methods and working effectively with trans people; she found it enlightening and was moved by the professionals' dedication to creating safe spaces. | When: June 23, 2023 | Involving: Caroline; LGBTQ+ counseling workshop professionals | The workshop strengthened her understanding of counseling approaches and safe support for trans people.",
+        "type": "world",
+        "entities": [
+          "Caroline",
+          "LGBTQ+ counseling workshop",
+          "trans people"
+        ],
+        "context": "",
+        "occurred_start": "2023-06-23T00:00:00.040000+00:00",
+        "occurred_end": "2023-06-23T00:00:00.040000+00:00",
+        "mentioned_at": "2023-06-27T10:37:00.040000+00:00",
+        "document_id": "session_4",
+        "metadata": {},
+        "chunk_id": "locomo-1_session~5F4_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.062560191197362,
+          "reranker": null,
+          "semantic": 0.6516502492078156,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "bac2c3fd-88a4-41e5-9b62-b90d9cd2b16c",
+        "text": "Caroline works passionately and hard to help others, drawing on her own experience, and is pursuing what she cares about. | Involving: Caroline; Melanie (offering praise) | Melanie says Caroline is making a significant impact.",
+        "type": "world",
+        "entities": [
+          "Caroline",
+          "Melanie",
+          "helping others",
+          "personal experience"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-06-27T10:37:00+00:00",
+        "document_id": "session_4",
+        "metadata": null,
+        "chunk_id": "locomo-1_session~5F4_1",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.0499990781098658,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "95b993cc-7339-4f8f-b033-ffffdd2daac3",
+        "text": "Caroline attended an LGBTQ+ counseling workshop on June 23, 2023.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "LGBTQ+ counseling workshop",
+          "trans people"
+        ],
+        "context": null,
+        "occurred_start": "2023-06-23T00:00:00.040000+00:00",
+        "occurred_end": "2023-06-23T00:00:00.040000+00:00",
+        "mentioned_at": "2023-06-27T10:37:00.040000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.0327687839675292,
+          "reranker": null,
+          "semantic": 0.6404549624903055,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "4cb240f0-c54c-4af1-ac28-04e150b87d6d",
+        "text": "Caroline's friends and family have supported her throughout her transition with love, guidance, and acceptance; their encouragement has helped her accept and grow into her true self. | Involving: Caroline, her friends, and her family | Their support has been instrumental in her transition.",
+        "type": "world",
+        "entities": [
+          "Caroline",
+          "family",
+          "friends",
+          "transition"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-07-06T20:18:00.040000+00:00",
+        "document_id": "session_6",
+        "metadata": null,
+        "chunk_id": "locomo-1_session~5F6_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.0249425593895576,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "4e7d5cef-73fd-477a-924b-d5c742af6db4",
+        "text": "Caroline is building a library for her future children, including classics, stories from different cultures, and educational books, and looks forward to reading to them. | Involving: Caroline | She wants to open her future children's minds through reading.",
+        "type": "world",
+        "entities": [
+          "Caroline",
+          "books",
+          "children",
+          "library"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-07-06T20:18:00.020000+00:00",
+        "document_id": "session_6",
+        "metadata": null,
+        "chunk_id": "locomo-1_session~5F6_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9949442404634241,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "67533123-bfec-4acc-85e4-d43f4f2e4103",
+        "text": "Caroline encouraged students to get involved in the LGBTQ community.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "LGBTQ community",
+          "school event",
+          "trans community"
+        ],
+        "context": null,
+        "occurred_start": "2023-06-02T00:00:00+00:00",
+        "occurred_end": "2023-06-08T00:00:00+00:00",
+        "mentioned_at": "2023-06-09T19:55:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.99241199667912,
+          "reranker": null,
+          "semantic": 0.4891368338381429,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "87a016bf-d548-4dbd-b9e2-e809478d8739",
+        "text": "Caroline is considering a career in counseling and mental health, particularly supporting trans people with self-acceptance and mental health. Her own journey, the help she received from counseling and support groups, and her desire to create a safe, welcoming place for people motivate her. | Involving: Caroline | Counseling and support groups improved her life, and she wants to help others through similar experiences.",
+        "type": "world",
+        "entities": [
+          "Caroline",
+          "counseling",
+          "mental health",
+          "support groups",
+          "trans people"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-06-27T10:37:00.030000+00:00",
+        "document_id": "session_4",
+        "metadata": {},
+        "chunk_id": "locomo-1_session~5F4_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9753545940535491,
+          "reranker": null,
+          "semantic": 0.48056002050900015,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "d3dfd3a4-d8c9-4b56-bcf4-f6b597f0da95",
+        "text": "Caroline considers her friends, family, and mentors her main support.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "breakup",
+          "family",
+          "friends",
+          "home country",
+          "mentors",
+          "transition"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-07-06T20:18:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9716344172174088,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "5219496e-c349-4284-97ba-cac7924901c9",
+        "text": "Caroline has received substantial love and support throughout her journey, including love, guidance, and acceptance from her friends and family throughout her transition, which helped her accept and grow into her true self.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "family",
+          "friends",
+          "trans community",
+          "transition",
+          "transitioning"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-07-06T20:18:00.040000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9414281659049504,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "04cc8057-ab69-4800-b5be-2e32eca6dee4",
+        "text": "Caroline is considering a career in counseling and mental health, particularly supporting trans people with self-acceptance and mental health.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "community",
+          "counseling",
+          "education",
+          "mental health",
+          "support groups",
+          "trans people"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-07-06T20:18:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9327016367326825,
+          "reranker": null,
+          "semantic": 0.450261381873293,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "7654dbfc-d08c-4637-9d0f-5f17aacd1072",
+        "text": "Caroline attended an LGBTQ support group on May 7, 2023.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "LGBTQ support group",
+          "transgender"
+        ],
+        "context": null,
+        "occurred_start": "2023-05-07T00:00:00+00:00",
+        "occurred_end": "2023-05-07T00:00:00+00:00",
+        "mentioned_at": "2023-05-08T13:56:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.9211529680365297,
+          "reranker": null,
+          "semantic": 0.460912859171537,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "3636e518-e6d7-4b8d-8560-63dbdac10163",
+        "text": "Caroline considers her friends, family, and mentors her main support; she has known her friends for 4 years, since moving from her home country, and their support was especially important after a difficult breakup. | Involving: Caroline | Their support motivates her and gives her strength to carry on.",
+        "type": "world",
+        "entities": [
+          "Caroline",
+          "breakup",
+          "family",
+          "friends",
+          "home country",
+          "mentors"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-06-09T19:55:00+00:00",
+        "document_id": "session_3",
+        "metadata": null,
+        "chunk_id": "locomo-1_session~5F3_1",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8927702279645774,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "041d8274-2536-4a7a-a73e-4c0863b613f2",
+        "text": "Caroline is learning to play the piano. | Involving: Caroline",
+        "type": "world",
+        "entities": [
+          "Caroline",
+          "piano"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-07-03T13:36:00.020000+00:00",
+        "document_id": "session_5",
+        "metadata": null,
+        "chunk_id": "locomo-1_session~5F5_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8735216895986117,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "f9257123-46dd-41ed-b907-e2f1c80992c1",
+        "text": "Caroline's own journey, the help she received from counseling and support groups, and conversations with the community motivate her to pursue this work.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "community",
+          "counseling",
+          "mental health",
+          "support groups",
+          "trans people"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-07-03T13:36:00.010000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8644980265592324,
+          "reranker": null,
+          "semantic": 0.4060664928766762,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "9487339b-5229-4f06-9c9a-ad1469d626c8",
+        "text": "Caroline attended un LGBTQ support group on May 7, 2023; transgender stories inspired her, and the group has helped her feel accepted and given her courage to embrace herself. | When: May 7, 2023 | Involving: Caroline | The group’s support has had a meaningful positive effect on her self-acceptance.",
+        "type": "world",
+        "entities": [
+          "Caroline",
+          "LGBTQ support group",
+          "transgender"
+        ],
+        "context": "",
+        "occurred_start": "2023-05-07T00:00:00+00:00",
+        "occurred_end": "2023-05-07T00:00:00+00:00",
+        "mentioned_at": "2023-05-08T13:56:00+00:00",
+        "document_id": "session_1",
+        "metadata": {},
+        "chunk_id": "locomo-1_session~5F1_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8629748858447489,
+          "reranker": null,
+          "semantic": 0.43840175240449164,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "e2a3eb1b-eac9-4e33-aee3-c9f1d50c077a",
+        "text": "Caroline treasures a hand-painted bowl a friend made for her 18th birthday about ten years ago; its pattern and colors remind her of art and self-expression. | Involving: Caroline; her friend | The bowl has sentimental value and reminds her of art and self-expression.",
+        "type": "world",
+        "entities": [
+          "Caroline",
+          "art",
+          "friend",
+          "hand-painted bowl",
+          "self-expression"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-06-27T10:37:00.010000+00:00",
+        "document_id": "session_4",
+        "metadata": null,
+        "chunk_id": "locomo-1_session~5F4_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8409945223262879,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "c99e4a47-4d5e-40e7-9dd7-f55291577b94",
+        "text": "Caroline is exploring counseling or mental health work because she is passionate about helping people and making a positive impact. | Involving: Caroline | She finds the work challenging but rewarding.",
+        "type": "world",
+        "entities": [
+          "Caroline",
+          "counseling",
+          "mental health"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-07-06T20:18:00+00:00",
+        "document_id": "session_6",
+        "metadata": {},
+        "chunk_id": "locomo-1_session~5F6_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8299534869240349,
+          "reranker": null,
+          "semantic": 0.3909613418603989,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "0bac78d3-230c-4561-85fb-94ab13c719ff",
+        "text": "Caroline treasures a necklace her grandmother gave her when she was young in Sweden; it represents love, faith, strength, her roots, and her family's support. | Where: Sweden | Involving: Caroline; her grandmother | The necklace reminds Caroline of her roots and her family's love and support.",
+        "type": "world",
+        "entities": [
+          "Caroline",
+          "Sweden",
+          "family",
+          "grandmother",
+          "necklace"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-06-27T10:37:00+00:00",
+        "document_id": "session_4",
+        "metadata": null,
+        "chunk_id": "locomo-1_session~5F4_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.8111367285872424,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "464c7bd5-1e2b-4e9c-8c28-5d285af1dc3f",
+        "text": "Caroline spoke at a school event about her transgender journey, encouraged students to get involved in the LGBTQ community and become better allies, and felt powerful seeing the audience relate to and be inspired by her talk. | When: In the week before June 9, 2023 | Where: A school event | Involving: Caroline | She wants to promote understanding, acceptance, and support for the trans community.",
+        "type": "world",
+        "entities": [
+          "Caroline",
+          "LGBTQ community",
+          "school event",
+          "trans community"
+        ],
+        "context": "",
+        "occurred_start": "2023-06-02T00:00:00+00:00",
+        "occurred_end": "2023-06-08T00:00:00+00:00",
+        "mentioned_at": "2023-06-09T19:55:00+00:00",
+        "document_id": "session_3",
+        "metadata": {},
+        "chunk_id": "locomo-1_session~5F3_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.786068908260689,
+          "reranker": null,
+          "semantic": 0.3903184757388336,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "6dd3233a-a8c5-4d43-a95a-897ab8632058",
+        "text": "Melanie has a husband and children who motivate her, and she cherishes time with her family, which makes her feel alive and happy. | Involving: Melanie, her husband, and her children | Family time is a major source of happiness and meaning for her.",
+        "type": "world",
+        "entities": [
+          "Melanie",
+          "children",
+          "family",
+          "husband"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-06-09T19:55:00.010000+00:00",
+        "document_id": "session_3",
+        "metadata": null,
+        "chunk_id": "locomo-1_session~5F3_1",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.774391855241052,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "9b623734-cf89-4bf5-8e6e-a21c80d0da9f",
+        "text": "Caroline attended an LGBTQ+ pride parade and felt happy and a sense of belonging; seeing the community’s growth was amazing to her. | When: Last week, June 26–July 2, 2023 | Involving: Caroline | The experience strengthened her sense of belonging to the community.",
+        "type": "world",
+        "entities": [
+          "Caroline",
+          "LGBTQ+",
+          "community",
+          "pride parade"
+        ],
+        "context": "",
+        "occurred_start": "2023-06-26T00:00:00+00:00",
+        "occurred_end": "2023-07-02T00:00:00+00:00",
+        "mentioned_at": "2023-07-03T13:36:00+00:00",
+        "document_id": "session_5",
+        "metadata": {},
+        "chunk_id": "locomo-1_session~5F5_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7657968036529679,
+          "reranker": null,
+          "semantic": 0.38484605638851477,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "6eeb6640-d1ab-47e0-a901-81d7c8b7b915",
+        "text": "Caroline finds counseling or mental-health work challenging but rewarding.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "counseling",
+          "mental health"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-07-06T20:18:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7399585305105854,
+          "reranker": null,
+          "semantic": 0.37874587275061,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "3c04b615-3d40-497e-9481-93b5d6fbe780",
+        "text": "Melanie ran a charity race for mental health, which she found rewarding and thought-provoking. | When: May 20, 2023 | Involving: Melanie | The event prompted reflection on mental health and self-care.",
+        "type": "world",
+        "entities": [
+          "Melanie",
+          "charity race",
+          "mental health"
+        ],
+        "context": "",
+        "occurred_start": "2023-05-20T00:00:00+00:00",
+        "occurred_end": "2023-05-20T00:00:00+00:00",
+        "mentioned_at": "2023-05-25T13:14:00+00:00",
+        "document_id": "session_2",
+        "metadata": null,
+        "chunk_id": "locomo-1_session~5F2_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7369633665421337,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "ec4c6a29-0dc8-4357-8679-0884f18b8e4c",
+        "text": "Melanie took her children to a museum on July 5, 2023; they were excited by the dinosaur exhibit and enjoyed learning about animals and seeing the bones. | When: July 5, 2023 | Where: museum | Involving: Melanie and her children | Spending time with her children reminded Melanie why she loves being a mother.",
+        "type": "world",
+        "entities": [
+          "Melanie",
+          "children",
+          "dinosaur exhibit",
+          "museum"
+        ],
+        "context": "",
+        "occurred_start": "2023-07-05T00:00:00.010000+00:00",
+        "occurred_end": "2023-07-05T00:00:00.010000+00:00",
+        "mentioned_at": "2023-07-06T20:18:00.010000+00:00",
+        "document_id": "session_6",
+        "metadata": null,
+        "chunk_id": "locomo-1_session~5F6_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7242927563722269,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "27e81cea-b6a4-47eb-a3ae-4bb8715607a2",
+        "text": "Caroline wants to make a positive impact through counseling or mental-health work.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "counseling",
+          "mental health"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-07-06T20:18:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.7099602117061022,
+          "reranker": null,
+          "semantic": 0.3736629502001473,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "f304fa19-11b4-47a4-b842-fd08d247d6e6",
+        "text": "Caroline began transitioning about three years before June 9, 2023.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "trans community",
+          "transitioning"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-06-09T19:55:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6856080756592754,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "866b088d-abf4-40e8-b4b4-b954edfb08ad",
+        "text": "Caroline plans to continue her education and explore career options, especially counseling or mental-health work supporting people with similar issues. | Involving: Caroline | She wants to support people facing issues similar to her own.",
+        "type": "world",
+        "entities": [
+          "Caroline",
+          "counseling",
+          "education",
+          "mental health"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-05-08T13:56:00.010000+00:00",
+        "document_id": "session_1",
+        "metadata": {},
+        "chunk_id": "locomo-1_session~5F1_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6598869794220745,
+          "reranker": null,
+          "semantic": 0.3647252923605939,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "19598a6b-0ed6-4b94-bb7a-19a47c7a7993",
+        "text": "Caroline has known her friends for 4 years, since moving from her home country.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "breakup",
+          "family",
+          "friends",
+          "home country",
+          "mentors"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-06-09T19:55:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6560134824270099,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "ba5426ba-f91e-4b02-94aa-09fb4f3212ab",
+        "text": "Caroline was motivated to use her personal story to help others and is still considering counseling and mental health as a path; she is excited to give back. | Involving: Caroline | Her conversations with the community inspired this goal.",
+        "type": "world",
+        "entities": [
+          "Caroline",
+          "community",
+          "counseling",
+          "mental health"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-07-03T13:36:00.010000+00:00",
+        "document_id": "session_5",
+        "metadata": {},
+        "chunk_id": "locomo-1_session~5F5_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6489018265214933,
+          "reranker": null,
+          "semantic": 0.3543406629893133,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "2f6df7d5-906b-43a1-b723-8abce666549c",
+        "text": "Caroline is building a library for her future children with classics, stories from different cultures, and educational books, and looks forward to reading to them.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "books",
+          "children",
+          "library"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-07-06T20:18:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6349644147681147,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "08119a93-e193-40d3-a6f3-a86e1ef36319",
+        "text": "Caroline found the workshop enlightening.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "LGBTQ+ counseling workshop",
+          "trans people"
+        ],
+        "context": null,
+        "occurred_start": "2023-06-23T00:00:00.040000+00:00",
+        "occurred_end": "2023-06-23T00:00:00.040000+00:00",
+        "mentioned_at": "2023-06-27T10:37:00.040000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6156890827498731,
+          "reranker": null,
+          "semantic": 0.3515938828871813,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "9c5561bd-f39e-4311-81f9-35e5a53f8eab",
+        "text": "Caroline is learning to play the piano.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "piano"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-07-03T13:36:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6039778539510402,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "589f8779-1c2d-4c90-ab6c-ec12b1c0e571",
+        "text": "Caroline wants to promote understanding, acceptance, and support for the trans community.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "LGBTQ community",
+          "counseling",
+          "mental health",
+          "school event",
+          "support groups",
+          "trans community",
+          "trans people"
+        ],
+        "context": null,
+        "occurred_start": "2023-06-02T00:00:00+00:00",
+        "occurred_end": "2023-06-08T00:00:00+00:00",
+        "mentioned_at": "2023-06-27T10:37:00.030000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5837441730174728,
+          "reranker": null,
+          "semantic": 0.3435385659594128,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "9f353d8c-889b-401a-8fc9-436779554881",
+        "text": "Caroline is pursuing what she cares about.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "Melanie",
+          "helping others",
+          "personal experience"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-06-27T10:37:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5722743790646188,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "896a6965-1059-4e57-8fff-55f6c91a1a75",
+        "text": "Caroline chose an adoption agency because it supports LGBTQ+ people adopting.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "LGBTQ+",
+          "adoption",
+          "children",
+          "single parent"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-05-25T13:14:00.020000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5481704165582767,
+          "reranker": null,
+          "semantic": 0.3413707406408113,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "0585dec2-2070-4367-89dd-8a3ca69cec89",
+        "text": "Caroline is transgender.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "trans community",
+          "transitioning"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-06-09T19:55:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5376351096896476,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "9391519c-2b2e-4794-936d-e3044907494d",
+        "text": "Caroline wants to support trans people with self-acceptance and mental-health issues, drawing on her own experiences.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "community",
+          "counseling",
+          "education",
+          "mental health",
+          "support groups",
+          "trans people"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-07-03T13:36:00.010000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5349173740252257,
+          "reranker": null,
+          "semantic": 0.3399318698560938,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "b20a20c9-6e7b-4f78-a689-5934626eb43d",
+        "text": "Caroline treasures a hand-painted bowl her friend made for her 18th birthday about ten years ago.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "art",
+          "friend",
+          "hand-painted bowl",
+          "self-expression"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-06-27T10:37:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.5125587917136547,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "a38cb165-8eb5-48bb-9aa4-408eab2b279f",
+        "text": "Caroline plans to attend a transgender conference in July 2023; she is excited to meet other people in the community and learn more about advocacy. | When: July 2023 | Involving: Caroline | She wants to connect with the community and learn about advocacy.",
+        "type": "world",
+        "entities": [
+          "Caroline",
+          "advocacy",
+          "community",
+          "transgender conference"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-07-03T13:36:00.050000+00:00",
+        "document_id": "session_5",
+        "metadata": {},
+        "chunk_id": "locomo-1_session~5F5_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.499155251285688,
+          "reranker": null,
+          "semantic": 0.3270820167140477,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "6869456c-ce99-4ddb-b899-49e28cd465d2",
+        "text": "Caroline treasures a necklace her grandmother gave her when she was young in Sweden.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "Sweden",
+          "family",
+          "grandmother",
+          "necklace"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-06-27T10:37:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.482700997993635,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "c3b6bb28-8d52-4bc7-98e4-d0b0fc6b144d",
+        "text": "Caroline encouraged students to become better allies.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "LGBTQ community",
+          "school event",
+          "trans community"
+        ],
+        "context": null,
+        "occurred_start": "2023-06-02T00:00:00+00:00",
+        "occurred_end": "2023-06-08T00:00:00+00:00",
+        "mentioned_at": "2023-06-09T19:55:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4618154836031548,
+          "reranker": null,
+          "semantic": 0.3198508587432116,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "3039b44a-ee8c-4419-aa9f-2aafed61d923",
+        "text": "Caroline wants to open her future children's minds through reading.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "books",
+          "children",
+          "library"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-07-06T20:18:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4549745019204602,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "560ba4d3-e099-45f7-b72b-8838313d9400",
+        "text": "During the week before June 9, 2023, Caroline spoke at a school event about her transgender journey.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "LGBTQ community",
+          "school event",
+          "trans community"
+        ],
+        "context": null,
+        "occurred_start": "2023-06-02T00:00:00+00:00",
+        "occurred_end": "2023-06-08T00:00:00+00:00",
+        "mentioned_at": "2023-06-09T19:55:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.432337899543379,
+          "reranker": null,
+          "semantic": 0.30981228962068164,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "4177fd8a-9ce0-4e3a-afd0-d894f78ff3e7",
+        "text": "Caroline works passionately and hard to help others, drawing on her own experience.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "Melanie",
+          "counseling",
+          "helping others",
+          "mental health",
+          "personal experience"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-07-06T20:18:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4279218934944679,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "98065c92-3255-4ac1-aab6-d3f99d869434",
+        "text": "Caroline wants to learn more about advocacy at the conference.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "advocacy",
+          "community",
+          "transgender conference"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-07-03T13:36:00.050000+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.4093073060542642,
+          "reranker": null,
+          "semantic": 0.3096533408813329,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "a42a7b29-00e9-43e9-b67e-73c78b219054",
+        "text": "Caroline's experiences inform her advocacy for understanding and acceptance.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "counseling",
+          "mental health",
+          "support groups",
+          "trans community",
+          "trans people",
+          "transitioning"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-06-27T10:37:00.030000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.3958525699841467,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "c402516a-11d1-4cdd-8f89-85a3ebed1418",
+        "text": "Caroline attended an LGBTQ+ pride parade between June 26 and July 2, 2023.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "LGBTQ+",
+          "community",
+          "pride parade"
+        ],
+        "context": null,
+        "occurred_start": "2023-06-26T00:00:00+00:00",
+        "occurred_end": "2023-07-02T00:00:00+00:00",
+        "mentioned_at": "2023-07-03T13:36:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.3779256953092569,
+          "reranker": null,
+          "semantic": 0.30728118058620657,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "16a49844-2cbb-41b3-b84f-25ccf43d5403",
+        "text": "Caroline's support network motivates her and gives her strength to carry on.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "breakup",
+          "family",
+          "friends",
+          "home country",
+          "mentors"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-06-09T19:55:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.3600675505050505,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "623e1c21-ca33-4290-8450-a9be2837f330",
+        "text": "Caroline is pursuing her goal of giving children a loving, safe home through adoption. She chose an agency because it supports LGBTQ+ people with adoption, and she is hopeful despite anticipating the challenge of becoming a single parent. | Involving: Caroline | She has long dreamed of having a family and providing a loving home to children in need.",
+        "type": "world",
+        "entities": [
+          "Caroline",
+          "LGBTQ+",
+          "adoption",
+          "children",
+          "single parent"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-05-25T13:14:00.020000+00:00",
+        "document_id": "session_2",
+        "metadata": {},
+        "chunk_id": "locomo-1_session~5F2_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.34260651034892303,
+          "reranker": null,
+          "semantic": 0.3015930888357592,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "7b188255-972a-4199-9378-837a65966fd3",
+        "text": "Family time makes Melanie feel alive and happy.",
+        "type": "observation",
+        "entities": [
+          "Melanie",
+          "children",
+          "family",
+          "husband"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-06-09T19:55:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.33047295733216875,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "1083dd70-0320-4a45-a235-ce86b047fbe5",
+        "text": "Transgender stories inspired Caroline.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "LGBTQ support group",
+          "transgender"
+        ],
+        "context": null,
+        "occurred_start": "2023-05-07T00:00:00+00:00",
+        "occurred_end": "2023-05-07T00:00:00+00:00",
+        "mentioned_at": "2023-05-08T13:56:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.310283105022831,
+          "reranker": null,
+          "semantic": 0.3003926274385691,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "af61e41f-81ca-4420-8699-c068d87b10c6",
+        "text": "Her friends' support was especially important after a difficult breakup.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "breakup",
+          "family",
+          "friends",
+          "home country",
+          "mentors"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-06-09T19:55:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.3008783641206586,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "3d0fc0ca-fa8f-4cfe-9718-5301b6744ae2",
+        "text": "Melanie cherishes time with her family.",
+        "type": "observation",
+        "entities": [
+          "Melanie",
+          "camping",
+          "children",
+          "family",
+          "husband",
+          "mountains",
+          "nature"
+        ],
+        "context": null,
+        "occurred_start": "2023-06-19T00:00:00.020000+00:00",
+        "occurred_end": "2023-06-25T00:00:00.020000+00:00",
+        "mentioned_at": "2023-06-27T10:37:00.020000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.28939791505445195,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "6dd3a7f3-5f8d-4759-b8b5-117cd8fa4788",
+        "text": "Melanie found the race rewarding and thought-provoking.",
+        "type": "observation",
+        "entities": [
+          "Melanie",
+          "charity race",
+          "mental health"
+        ],
+        "context": null,
+        "occurred_start": "2023-05-20T00:00:00+00:00",
+        "occurred_end": "2023-05-20T00:00:00+00:00",
+        "mentioned_at": "2023-05-25T13:14:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.26843036529680364,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "4b35bf35-c804-4e88-a25f-d39c9becf356",
+        "text": "Melanie has a husband and children.",
+        "type": "observation",
+        "entities": [
+          "Melanie",
+          "children",
+          "family",
+          "husband"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-06-09T19:55:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.2564864743473548,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "64d86caf-8f2d-4990-9fec-fa2f27a4c8f9",
+        "text": "Melanie ran a charity race for mental health on May 20, 2023.",
+        "type": "observation",
+        "entities": [
+          "Melanie",
+          "charity race",
+          "mental health"
+        ],
+        "context": null,
+        "occurred_start": "2023-05-20T00:00:00+00:00",
+        "occurred_end": "2023-05-20T00:00:00+00:00",
+        "mentioned_at": "2023-05-25T13:14:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.23914705271897044,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "ef32297b-204f-46bd-81a7-4a5da0801e14",
+        "text": "Melanie says Caroline is making a significant impact.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "Melanie",
+          "helping others",
+          "personal experience"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-06-27T10:37:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.22890975162584742,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "f1f88abc-fe7c-4f22-9127-979320c03187",
+        "text": "Melanie took her children to a museum on July 5, 2023.",
+        "type": "observation",
+        "entities": [
+          "Melanie",
+          "children",
+          "dinosaur exhibit",
+          "museum"
+        ],
+        "context": null,
+        "occurred_start": "2023-07-05T00:00:00.010000+00:00",
+        "occurred_end": "2023-07-05T00:00:00.010000+00:00",
+        "mentioned_at": "2023-07-06T20:18:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.21479026568279827,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "0c7996f6-2dbb-434f-b25e-f56e41f6da17",
+        "text": "Melanie's children were excited by the dinosaur exhibit and enjoyed learning about animals and seeing the bones.",
+        "type": "observation",
+        "entities": [
+          "Melanie",
+          "children",
+          "dinosaur exhibit",
+          "museum"
+        ],
+        "context": null,
+        "occurred_start": "2023-07-05T00:00:00.010000+00:00",
+        "occurred_end": "2023-07-05T00:00:00.010000+00:00",
+        "mentioned_at": "2023-07-06T20:18:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.19980489830957976,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "ae41331a-f607-4111-aa94-0338686b924a",
+        "text": "Melanie's husband and children motivate her.",
+        "type": "observation",
+        "entities": [
+          "Melanie",
+          "children",
+          "family",
+          "husband"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-06-09T19:55:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.18249999136254097,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "c3512491-079a-4948-9792-6274ef6ee1af",
+        "text": "Spending time with her children reminded Melanie why she loves being a mother.",
+        "type": "observation",
+        "entities": [
+          "Melanie",
+          "children",
+          "dinosaur exhibit",
+          "museum"
+        ],
+        "context": null,
+        "occurred_start": "2023-07-05T00:00:00.010000+00:00",
+        "occurred_end": "2023-07-05T00:00:00.010000+00:00",
+        "mentioned_at": "2023-07-06T20:18:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.1698341635631427,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "da65a26c-e96f-4da1-9108-50facf50f248",
+        "text": "The bowl's pattern and colors remind Caroline of art and self-expression.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "art",
+          "friend",
+          "hand-painted bowl",
+          "self-expression"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-06-27T10:37:00.010000+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.154265267408964,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "e7352502-0131-43e3-b41d-ecee3d10d8cd",
+        "text": "The necklace reminds Caroline of her roots and her family's love and support.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "Sweden",
+          "family",
+          "grandmother",
+          "necklace"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-06-27T10:37:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.13933637055486364,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "9b9202ec-f68c-45f2-a3aa-cfad6a631393",
+        "text": "The necklace represents love, faith, strength, Caroline's roots, and her family's support.",
+        "type": "observation",
+        "entities": [
+          "Caroline",
+          "Sweden",
+          "family",
+          "grandmother",
+          "necklace"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2023-06-27T10:37:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.12440747370969975,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "fb0b19d0-4590-4977-b460-439a688b4d02",
+        "text": "The race prompted Melanie to reflect on mental health and self-care.",
+        "type": "observation",
+        "entities": [
+          "Melanie",
+          "charity race",
+          "mental health"
+        ],
+        "context": null,
+        "occurred_start": "2023-05-20T00:00:00+00:00",
+        "occurred_end": "2023-05-20T00:00:00+00:00",
+        "mentioned_at": "2023-05-25T13:14:00+00:00",
+        "document_id": null,
+        "metadata": null,
+        "chunk_id": null,
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.10737214611872144,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      }
+    ],
+    "trace": null,
+    "entities": {
+      "Caroline": {
+        "entity_id": "80801a81-6d72-4bdd-acaa-d6a8211d0903",
+        "canonical_name": "Caroline",
+        "observations": []
+      },
+      "LGBTQ+ counseling workshop": {
+        "entity_id": "5f89b9df-d0a8-4a53-ae95-9efc94ab60d4",
+        "canonical_name": "LGBTQ+ counseling workshop",
+        "observations": []
+      },
+      "trans people": {
+        "entity_id": "456128a3-4d3f-4681-91ab-c54778368a28",
+        "canonical_name": "trans people",
+        "observations": []
+      },
+      "trans community": {
+        "entity_id": "600057ac-3e4d-40d6-8221-7400886ae151",
+        "canonical_name": "trans community",
+        "observations": []
+      },
+      "transitioning": {
+        "entity_id": "da93d4be-fecf-4d78-921a-2a6e1860edcc",
+        "canonical_name": "transitioning",
+        "observations": []
+      },
+      "Melanie": {
+        "entity_id": "eaa9a7c1-09f5-46d8-981b-ba7728790a18",
+        "canonical_name": "Melanie",
+        "observations": []
+      },
+      "helping others": {
+        "entity_id": "e4f2e64c-40ac-4146-9de6-f1f9995a3d5c",
+        "canonical_name": "helping others",
+        "observations": []
+      },
+      "personal experience": {
+        "entity_id": "e4d15a92-8c14-4ada-a9c6-2e753682e043",
+        "canonical_name": "personal experience",
+        "observations": []
+      },
+      "family": {
+        "entity_id": "bd3fcea1-2572-4d5b-9349-a4983e2f24a3",
+        "canonical_name": "family",
+        "observations": []
+      },
+      "friends": {
+        "entity_id": "c4355fbc-8da5-4072-82da-a8519fea636a",
+        "canonical_name": "friends",
+        "observations": []
+      },
+      "transition": {
+        "entity_id": "d7e54e49-ef19-4acc-9234-f05d8e5e55bc",
+        "canonical_name": "transition",
+        "observations": []
+      },
+      "books": {
+        "entity_id": "4e2f1dd6-4798-44ff-af6c-c8536ec3ade1",
+        "canonical_name": "books",
+        "observations": []
+      },
+      "children": {
+        "entity_id": "b2b000b8-a8d0-402c-8be9-9dc03dfd69c9",
+        "canonical_name": "children",
+        "observations": []
+      },
+      "library": {
+        "entity_id": "24def267-708f-43e4-85ee-a6c6a966e50b",
+        "canonical_name": "library",
+        "observations": []
+      },
+      "LGBTQ community": {
+        "entity_id": "2f2b6e82-e5ee-42db-8eb8-d19bdb96273a",
+        "canonical_name": "LGBTQ community",
+        "observations": []
+      },
+      "school event": {
+        "entity_id": "8b06bb4d-9074-4aa1-aff6-2af0a20641d4",
+        "canonical_name": "school event",
+        "observations": []
+      },
+      "counseling": {
+        "entity_id": "295ae422-4d51-491c-8715-cb1d19f8d703",
+        "canonical_name": "counseling",
+        "observations": []
+      },
+      "mental health": {
+        "entity_id": "6a2cadd2-fb06-4b4f-bd92-cfcfac806815",
+        "canonical_name": "mental health",
+        "observations": []
+      },
+      "support groups": {
+        "entity_id": "fb955310-023c-4c30-b6fa-06f53363a90a",
+        "canonical_name": "support groups",
+        "observations": []
+      },
+      "breakup": {
+        "entity_id": "bfd6ce0d-55e0-4df1-8060-5f591e5fb9c7",
+        "canonical_name": "breakup",
+        "observations": []
+      },
+      "home country": {
+        "entity_id": "19207670-3499-4262-a746-34ab70f6882e",
+        "canonical_name": "home country",
+        "observations": []
+      },
+      "mentors": {
+        "entity_id": "fe5be0ce-d4b0-48ca-aa3e-0506441bfc4f",
+        "canonical_name": "mentors",
+        "observations": []
+      },
+      "community": {
+        "entity_id": "ba5c0fc8-f592-4e42-83cf-31df2c078a3f",
+        "canonical_name": "community",
+        "observations": []
+      },
+      "education": {
+        "entity_id": "8e6b09a8-1cf9-4195-a40d-0d4a81481ce7",
+        "canonical_name": "education",
+        "observations": []
+      },
+      "LGBTQ support group": {
+        "entity_id": "a9cc307a-2cad-4080-b8dd-930abfd85f2d",
+        "canonical_name": "LGBTQ support group",
+        "observations": []
+      },
+      "transgender": {
+        "entity_id": "af01f965-699a-49b1-bdd4-a1e5f95f58d9",
+        "canonical_name": "transgender",
+        "observations": []
+      },
+      "piano": {
+        "entity_id": "bc75a2d5-2f10-41bd-9699-f88a793a9b5e",
+        "canonical_name": "piano",
+        "observations": []
+      },
+      "art": {
+        "entity_id": "2bdf81af-a92b-4b9b-9e42-4e6e607ea10c",
+        "canonical_name": "art",
+        "observations": []
+      },
+      "friend": {
+        "entity_id": "665a27ea-b59a-4843-a8d1-a744f91af92b",
+        "canonical_name": "friend",
+        "observations": []
+      },
+      "hand-painted bowl": {
+        "entity_id": "c90ad0f2-05c0-4359-bf2b-b8812e0f5220",
+        "canonical_name": "hand-painted bowl",
+        "observations": []
+      },
+      "self-expression": {
+        "entity_id": "e81bf8d7-56f3-4390-86f1-237bd2498e47",
+        "canonical_name": "self-expression",
+        "observations": []
+      },
+      "Sweden": {
+        "entity_id": "842f4cdb-dbaf-4957-99d0-8be608ad71ab",
+        "canonical_name": "Sweden",
+        "observations": []
+      },
+      "grandmother": {
+        "entity_id": "c5f2d3d5-e1f3-4501-b06e-83ce5fe2c5bf",
+        "canonical_name": "grandmother",
+        "observations": []
+      },
+      "necklace": {
+        "entity_id": "a4786247-4fed-481e-8782-5275533964ee",
+        "canonical_name": "necklace",
+        "observations": []
+      },
+      "husband": {
+        "entity_id": "8cf1f369-1ad6-496a-afdb-5a93d28f895e",
+        "canonical_name": "husband",
+        "observations": []
+      },
+      "LGBTQ+": {
+        "entity_id": "fdf4086f-6f07-44d6-82ff-5dc1f8caaa21",
+        "canonical_name": "LGBTQ+",
+        "observations": []
+      },
+      "pride parade": {
+        "entity_id": "02450ef0-4328-41fd-98d6-17a76e6f38cd",
+        "canonical_name": "pride parade",
+        "observations": []
+      },
+      "charity race": {
+        "entity_id": "17c907cc-cfe1-4413-9228-e2e6d2c35d3f",
+        "canonical_name": "charity race",
+        "observations": []
+      },
+      "dinosaur exhibit": {
+        "entity_id": "557ce623-37e1-4060-a155-729bf3cacbd6",
+        "canonical_name": "dinosaur exhibit",
+        "observations": []
+      },
+      "museum": {
+        "entity_id": "76901003-85b1-452e-ab92-2e9d60315fe0",
+        "canonical_name": "museum",
+        "observations": []
+      },
+      "adoption": {
+        "entity_id": "f15d583f-c0f9-48a9-8ac4-fa3d2a5bddfd",
+        "canonical_name": "adoption",
+        "observations": []
+      },
+      "single parent": {
+        "entity_id": "de264c65-18fb-4fcc-ae6a-52bdf9e38861",
+        "canonical_name": "single parent",
+        "observations": []
+      },
+      "advocacy": {
+        "entity_id": "79d6791f-8ae2-4ff5-b18a-e95d4c0f9491",
+        "canonical_name": "advocacy",
+        "observations": []
+      },
+      "transgender conference": {
+        "entity_id": "f62fdd92-aa10-4f25-9389-77267f825a66",
+        "canonical_name": "transgender conference",
+        "observations": []
+      },
+      "camping": {
+        "entity_id": "61d704cc-0181-40bd-a2e8-20f721fc3d7e",
+        "canonical_name": "camping",
+        "observations": []
+      },
+      "mountains": {
+        "entity_id": "2a522d73-bc1f-4fb3-9883-ef07728f5d57",
+        "canonical_name": "mountains",
+        "observations": []
+      },
+      "nature": {
+        "entity_id": "eaa6078c-5202-4062-bbf7-cbd315530777",
+        "canonical_name": "nature",
+        "observations": []
+      }
+    },
+    "chunks": null,
+    "source_facts": null,
+    "source_facts_truncated": null
+  },
+  "normalized_request": {
+    "query": "What was discussed in the LGBTQ+ counseling workshop?",
+    "query_timestamp": "T0-83671200.000000",
+    "types": [
+      "world",
+      "experience",
+      "observation"
+    ]
+  },
+  "normalized_body": {
+    "chunks": null,
+    "entities": {
+      "Caroline": {
+        "canonical_name": "Caroline",
+        "entity_id": "E1",
+        "observations": []
+      },
+      "LGBTQ community": {
+        "canonical_name": "LGBTQ community",
+        "entity_id": "E3",
+        "observations": []
+      },
+      "LGBTQ support group": {
+        "canonical_name": "LGBTQ support group",
+        "entity_id": "E4",
+        "observations": []
+      },
+      "LGBTQ+": {
+        "canonical_name": "LGBTQ+",
+        "entity_id": "E6",
+        "observations": []
+      },
+      "LGBTQ+ counseling workshop": {
+        "canonical_name": "LGBTQ+ counseling workshop",
+        "entity_id": "E5",
+        "observations": []
+      },
+      "Melanie": {
+        "canonical_name": "Melanie",
+        "entity_id": "E7",
+        "observations": []
+      },
+      "Sweden": {
+        "canonical_name": "Sweden",
+        "entity_id": "E8",
+        "observations": []
+      },
+      "adoption": {
+        "canonical_name": "adoption",
+        "entity_id": "E9",
+        "observations": []
+      },
+      "advocacy": {
+        "canonical_name": "advocacy",
+        "entity_id": "E10",
+        "observations": []
+      },
+      "art": {
+        "canonical_name": "art",
+        "entity_id": "E11",
+        "observations": []
+      },
+      "books": {
+        "canonical_name": "books",
+        "entity_id": "E13",
+        "observations": []
+      },
+      "breakup": {
+        "canonical_name": "breakup",
+        "entity_id": "E15",
+        "observations": []
+      },
+      "camping": {
+        "canonical_name": "camping",
+        "entity_id": "E16",
+        "observations": []
+      },
+      "charity race": {
+        "canonical_name": "charity race",
+        "entity_id": "E17",
+        "observations": []
+      },
+      "children": {
+        "canonical_name": "children",
+        "entity_id": "E18",
+        "observations": []
+      },
+      "community": {
+        "canonical_name": "community",
+        "entity_id": "E19",
+        "observations": []
+      },
+      "counseling": {
+        "canonical_name": "counseling",
+        "entity_id": "E21",
+        "observations": []
+      },
+      "dinosaur exhibit": {
+        "canonical_name": "dinosaur exhibit",
+        "entity_id": "E22",
+        "observations": []
+      },
+      "education": {
+        "canonical_name": "education",
+        "entity_id": "E23",
+        "observations": []
+      },
+      "family": {
+        "canonical_name": "family",
+        "entity_id": "E24",
+        "observations": []
+      },
+      "friend": {
+        "canonical_name": "friend",
+        "entity_id": "E25",
+        "observations": []
+      },
+      "friends": {
+        "canonical_name": "friends",
+        "entity_id": "E26",
+        "observations": []
+      },
+      "grandmother": {
+        "canonical_name": "grandmother",
+        "entity_id": "E28",
+        "observations": []
+      },
+      "hand-painted bowl": {
+        "canonical_name": "hand-painted bowl",
+        "entity_id": "E29",
+        "observations": []
+      },
+      "helping others": {
+        "canonical_name": "helping others",
+        "entity_id": "E30",
+        "observations": []
+      },
+      "home country": {
+        "canonical_name": "home country",
+        "entity_id": "E31",
+        "observations": []
+      },
+      "husband": {
+        "canonical_name": "husband",
+        "entity_id": "E32",
+        "observations": []
+      },
+      "library": {
+        "canonical_name": "library",
+        "entity_id": "E34",
+        "observations": []
+      },
+      "mental health": {
+        "canonical_name": "mental health",
+        "entity_id": "E36",
+        "observations": []
+      },
+      "mentors": {
+        "canonical_name": "mentors",
+        "entity_id": "E37",
+        "observations": []
+      },
+      "mountains": {
+        "canonical_name": "mountains",
+        "entity_id": "E38",
+        "observations": []
+      },
+      "museum": {
+        "canonical_name": "museum",
+        "entity_id": "E39",
+        "observations": []
+      },
+      "nature": {
+        "canonical_name": "nature",
+        "entity_id": "E40",
+        "observations": []
+      },
+      "necklace": {
+        "canonical_name": "necklace",
+        "entity_id": "E41",
+        "observations": []
+      },
+      "personal experience": {
+        "canonical_name": "personal experience",
+        "entity_id": "E43",
+        "observations": []
+      },
+      "piano": {
+        "canonical_name": "piano",
+        "entity_id": "E44",
+        "observations": []
+      },
+      "pride parade": {
+        "canonical_name": "pride parade",
+        "entity_id": "E46",
+        "observations": []
+      },
+      "school event": {
+        "canonical_name": "school event",
+        "entity_id": "E49",
+        "observations": []
+      },
+      "self-expression": {
+        "canonical_name": "self-expression",
+        "entity_id": "E51",
+        "observations": []
+      },
+      "single parent": {
+        "canonical_name": "single parent",
+        "entity_id": "E52",
+        "observations": []
+      },
+      "support groups": {
+        "canonical_name": "support groups",
+        "entity_id": "E53",
+        "observations": []
+      },
+      "trans community": {
+        "canonical_name": "trans community",
+        "entity_id": "E54",
+        "observations": []
+      },
+      "trans people": {
+        "canonical_name": "trans people",
+        "entity_id": "E55",
+        "observations": []
+      },
+      "transgender": {
+        "canonical_name": "transgender",
+        "entity_id": "E57",
+        "observations": []
+      },
+      "transgender conference": {
+        "canonical_name": "transgender conference",
+        "entity_id": "E56",
+        "observations": []
+      },
+      "transition": {
+        "canonical_name": "transition",
+        "entity_id": "E58",
+        "observations": []
+      },
+      "transitioning": {
+        "canonical_name": "transitioning",
+        "entity_id": "E59",
+        "observations": []
+      }
+    },
+    "results": [
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "LGBTQ+ counseling workshop",
+          "trans people"
+        ],
+        "id": "OBS85",
+        "mentioned_at": "T0-84493379.960000",
+        "metadata": {},
+        "occurred_end": "T0-84877199.960000",
+        "occurred_start": "T0-84877199.960000",
+        "scores": {
+          "final": 1.0923515984271943,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.6635558936210204
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The workshop covered therapeutic methods and working effectively with trans people.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "locomo-1_session~5F3_0",
+        "context": "",
+        "document_id": "session_3",
+        "entities": [
+          "Caroline",
+          "trans community",
+          "transitioning"
+        ],
+        "id": "MU8",
+        "mentioned_at": "T0-86015099.990000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 1.0703377871803077,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline is transgender and began transitioning about three years before June 9, 2023; she has received substantial love and support throughout her journey. | Involving: Caroline | Her experiences inform her advocacy for understanding and acceptance.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "locomo-1_session~5F4_0",
+        "context": "",
+        "document_id": "session_4",
+        "entities": [
+          "Caroline",
+          "LGBTQ+ counseling workshop",
+          "trans people"
+        ],
+        "id": "MU15",
+        "mentioned_at": "T0-84493379.960000",
+        "metadata": {},
+        "occurred_end": "T0-84877199.960000",
+        "occurred_start": "T0-84877199.960000",
+        "scores": {
+          "final": 1.062560191197362,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.6516502492078156
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline attended an LGBTQ+ counseling workshop that covered therapeutic methods and working effectively with trans people; she found it enlightening and was moved by the professionals' dedication to creating safe spaces. | When: June 23, 2023 | Involving: Caroline; LGBTQ+ counseling workshop professionals | The workshop strengthened her understanding of counseling approaches and safe support for trans people.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "locomo-1_session~5F4_1",
+        "context": "",
+        "document_id": "session_4",
+        "entities": [
+          "Caroline",
+          "Melanie",
+          "helping others",
+          "personal experience"
+        ],
+        "id": "MU19",
+        "mentioned_at": "T0-84493380.000000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 1.0499990781098658,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline works passionately and hard to help others, drawing on her own experience, and is pursuing what she cares about. | Involving: Caroline; Melanie (offering praise) | Melanie says Caroline is making a significant impact.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "LGBTQ+ counseling workshop",
+          "trans people"
+        ],
+        "id": "OBS11",
+        "mentioned_at": "T0-84493379.960000",
+        "metadata": {},
+        "occurred_end": "T0-84877199.960000",
+        "occurred_start": "T0-84877199.960000",
+        "scores": {
+          "final": 1.0327687839675292,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.6404549624903055
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline attended an LGBTQ+ counseling workshop on June 23, 2023.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "locomo-1_session~5F6_0",
+        "context": "",
+        "document_id": "session_6",
+        "entities": [
+          "Caroline",
+          "family",
+          "friends",
+          "transition"
+        ],
+        "id": "MU26",
+        "mentioned_at": "T0-83680919.960000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 1.0249425593895576,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline's friends and family have supported her throughout her transition with love, guidance, and acceptance; their encouragement has helped her accept and grow into her true self. | Involving: Caroline, her friends, and her family | Their support has been instrumental in her transition.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "locomo-1_session~5F6_0",
+        "context": "",
+        "document_id": "session_6",
+        "entities": [
+          "Caroline",
+          "books",
+          "children",
+          "library"
+        ],
+        "id": "MU30",
+        "mentioned_at": "T0-83680919.980000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.9949442404634241,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline is building a library for her future children, including classics, stories from different cultures, and educational books, and looks forward to reading to them. | Involving: Caroline | She wants to open her future children's minds through reading.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "LGBTQ community",
+          "school event",
+          "trans community"
+        ],
+        "id": "OBS33",
+        "mentioned_at": "T0-86015100.000000",
+        "metadata": {},
+        "occurred_end": "T0-86173200.000000",
+        "occurred_start": "T0-86691600.000000",
+        "scores": {
+          "final": 0.99241199667912,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4891368338381429
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline encouraged students to get involved in the LGBTQ community.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "locomo-1_session~5F4_0",
+        "context": "",
+        "document_id": "session_4",
+        "entities": [
+          "Caroline",
+          "counseling",
+          "mental health",
+          "support groups",
+          "trans people"
+        ],
+        "id": "MU16",
+        "mentioned_at": "T0-84493379.970000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.9753545940535491,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.48056002050900015
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline is considering a career in counseling and mental health, particularly supporting trans people with self-acceptance and mental health. Her own journey, the help she received from counseling and support groups, and her desire to create a safe, welcoming place for people motivate her. | Involving: Caroline | Counseling and support groups improved her life, and she wants to help others through similar experiences.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "breakup",
+          "family",
+          "friends",
+          "home country",
+          "mentors",
+          "transition"
+        ],
+        "id": "OBS83",
+        "mentioned_at": "T0-83680919.960000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.9716344172174088,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline considers her friends, family, and mentors her main support.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "family",
+          "friends",
+          "trans community",
+          "transition",
+          "transitioning"
+        ],
+        "id": "OBS49",
+        "mentioned_at": "T0-83680919.960000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.9414281659049504,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline has received substantial love and support throughout her journey, including love, guidance, and acceptance from her friends and family throughout her transition, which helped her accept and grow into her true self.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "community",
+          "counseling",
+          "education",
+          "mental health",
+          "support groups",
+          "trans people"
+        ],
+        "id": "OBS32",
+        "mentioned_at": "T0-83680920.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.9327016367326825,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.450261381873293
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline is considering a career in counseling and mental health, particularly supporting trans people with self-acceptance and mental health.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "LGBTQ support group",
+          "transgender"
+        ],
+        "id": "OBS12",
+        "mentioned_at": "T0-88801440.000000",
+        "metadata": {},
+        "occurred_end": "T0-88938000.000000",
+        "occurred_start": "T0-88938000.000000",
+        "scores": {
+          "final": 0.9211529680365297,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.460912859171537
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline attended an LGBTQ support group on May 7, 2023.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "locomo-1_session~5F3_1",
+        "context": "",
+        "document_id": "session_3",
+        "entities": [
+          "Caroline",
+          "breakup",
+          "family",
+          "friends",
+          "home country",
+          "mentors"
+        ],
+        "id": "MU13",
+        "mentioned_at": "T0-86015100.000000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.8927702279645774,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline considers her friends, family, and mentors her main support; she has known her friends for 4 years, since moving from her home country, and their support was especially important after a difficult breakup. | Involving: Caroline | Their support motivates her and gives her strength to carry on.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "locomo-1_session~5F5_0",
+        "context": "",
+        "document_id": "session_5",
+        "entities": [
+          "Caroline",
+          "piano"
+        ],
+        "id": "MU24",
+        "mentioned_at": "T0-83964239.980000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.8735216895986117,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline is learning to play the piano. | Involving: Caroline",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "community",
+          "counseling",
+          "mental health",
+          "support groups",
+          "trans people"
+        ],
+        "id": "OBS42",
+        "mentioned_at": "T0-83964239.990000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.8644980265592324,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.4060664928766762
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline's own journey, the help she received from counseling and support groups, and conversations with the community motivate her to pursue this work.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "locomo-1_session~5F1_0",
+        "context": "",
+        "document_id": "session_1",
+        "entities": [
+          "Caroline",
+          "LGBTQ support group",
+          "transgender"
+        ],
+        "id": "MU1",
+        "mentioned_at": "T0-88801440.000000",
+        "metadata": {},
+        "occurred_end": "T0-88938000.000000",
+        "occurred_start": "T0-88938000.000000",
+        "scores": {
+          "final": 0.8629748858447489,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.43840175240449164
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline attended un LGBTQ support group on May 7, 2023; transgender stories inspired her, and the group has helped her feel accepted and given her courage to embrace herself. | When: May 7, 2023 | Involving: Caroline | The group’s support has had a meaningful positive effect on her self-acceptance.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "locomo-1_session~5F4_0",
+        "context": "",
+        "document_id": "session_4",
+        "entities": [
+          "Caroline",
+          "art",
+          "friend",
+          "hand-painted bowl",
+          "self-expression"
+        ],
+        "id": "MU17",
+        "mentioned_at": "T0-84493379.990000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.8409945223262879,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline treasures a hand-painted bowl a friend made for her 18th birthday about ten years ago; its pattern and colors remind her of art and self-expression. | Involving: Caroline; her friend | The bowl has sentimental value and reminds her of art and self-expression.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "locomo-1_session~5F6_0",
+        "context": "",
+        "document_id": "session_6",
+        "entities": [
+          "Caroline",
+          "counseling",
+          "mental health"
+        ],
+        "id": "MU31",
+        "mentioned_at": "T0-83680920.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.8299534869240349,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3909613418603989
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline is exploring counseling or mental health work because she is passionate about helping people and making a positive impact. | Involving: Caroline | She finds the work challenging but rewarding.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "locomo-1_session~5F4_0",
+        "context": "",
+        "document_id": "session_4",
+        "entities": [
+          "Caroline",
+          "Sweden",
+          "family",
+          "grandmother",
+          "necklace"
+        ],
+        "id": "MU14",
+        "mentioned_at": "T0-84493380.000000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.8111367285872424,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline treasures a necklace her grandmother gave her when she was young in Sweden; it represents love, faith, strength, her roots, and her family's support. | Where: Sweden | Involving: Caroline; her grandmother | The necklace reminds Caroline of her roots and her family's love and support.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "locomo-1_session~5F3_0",
+        "context": "",
+        "document_id": "session_3",
+        "entities": [
+          "Caroline",
+          "LGBTQ community",
+          "school event",
+          "trans community"
+        ],
+        "id": "MU10",
+        "mentioned_at": "T0-86015100.000000",
+        "metadata": {},
+        "occurred_end": "T0-86173200.000000",
+        "occurred_start": "T0-86691600.000000",
+        "scores": {
+          "final": 0.786068908260689,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3903184757388336
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline spoke at a school event about her transgender journey, encouraged students to get involved in the LGBTQ community and become better allies, and felt powerful seeing the audience relate to and be inspired by her talk. | When: In the week before June 9, 2023 | Where: A school event | Involving: Caroline | She wants to promote understanding, acceptance, and support for the trans community.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "locomo-1_session~5F3_1",
+        "context": "",
+        "document_id": "session_3",
+        "entities": [
+          "Melanie",
+          "children",
+          "family",
+          "husband"
+        ],
+        "id": "MU11",
+        "mentioned_at": "T0-86015099.990000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.774391855241052,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Melanie has a husband and children who motivate her, and she cherishes time with her family, which makes her feel alive and happy. | Involving: Melanie, her husband, and her children | Family time is a major source of happiness and meaning for her.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "locomo-1_session~5F5_0",
+        "context": "",
+        "document_id": "session_5",
+        "entities": [
+          "Caroline",
+          "LGBTQ+",
+          "community",
+          "pride parade"
+        ],
+        "id": "MU25",
+        "mentioned_at": "T0-83964240.000000",
+        "metadata": {},
+        "occurred_end": "T0-84099600.000000",
+        "occurred_start": "T0-84618000.000000",
+        "scores": {
+          "final": 0.7657968036529679,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.38484605638851477
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline attended an LGBTQ+ pride parade and felt happy and a sense of belonging; seeing the community’s growth was amazing to her. | When: Last week, June 26–July 2, 2023 | Involving: Caroline | The experience strengthened her sense of belonging to the community.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "counseling",
+          "mental health"
+        ],
+        "id": "OBS24",
+        "mentioned_at": "T0-83680920.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.7399585305105854,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.37874587275061
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline finds counseling or mental-health work challenging but rewarding.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "locomo-1_session~5F2_0",
+        "context": "",
+        "document_id": "session_2",
+        "entities": [
+          "Melanie",
+          "charity race",
+          "mental health"
+        ],
+        "id": "MU6",
+        "mentioned_at": "T0-87335160.000000",
+        "metadata": null,
+        "occurred_end": "T0-87814800.000000",
+        "occurred_start": "T0-87814800.000000",
+        "scores": {
+          "final": 0.7369633665421337,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Melanie ran a charity race for mental health, which she found rewarding and thought-provoking. | When: May 20, 2023 | Involving: Melanie | The event prompted reflection on mental health and self-care.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "locomo-1_session~5F6_0",
+        "context": "",
+        "document_id": "session_6",
+        "entities": [
+          "Melanie",
+          "children",
+          "dinosaur exhibit",
+          "museum"
+        ],
+        "id": "MU27",
+        "mentioned_at": "T0-83680919.990000",
+        "metadata": null,
+        "occurred_end": "T0-83840399.990000",
+        "occurred_start": "T0-83840399.990000",
+        "scores": {
+          "final": 0.7242927563722269,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Melanie took her children to a museum on July 5, 2023; they were excited by the dinosaur exhibit and enjoyed learning about animals and seeing the bones. | When: July 5, 2023 | Where: museum | Involving: Melanie and her children | Spending time with her children reminded Melanie why she loves being a mother.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "counseling",
+          "mental health"
+        ],
+        "id": "OBS22",
+        "mentioned_at": "T0-83680920.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.7099602117061022,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3736629502001473
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline wants to make a positive impact through counseling or mental-health work.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "trans community",
+          "transitioning"
+        ],
+        "id": "OBS43",
+        "mentioned_at": "T0-86015099.990000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.6856080756592754,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline began transitioning about three years before June 9, 2023.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "locomo-1_session~5F1_0",
+        "context": "",
+        "document_id": "session_1",
+        "entities": [
+          "Caroline",
+          "counseling",
+          "education",
+          "mental health"
+        ],
+        "id": "MU2",
+        "mentioned_at": "T0-88801439.990000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.6598869794220745,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3647252923605939
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline plans to continue her education and explore career options, especially counseling or mental-health work supporting people with similar issues. | Involving: Caroline | She wants to support people facing issues similar to her own.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "breakup",
+          "family",
+          "friends",
+          "home country",
+          "mentors"
+        ],
+        "id": "OBS41",
+        "mentioned_at": "T0-86015100.000000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.6560134824270099,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline has known her friends for 4 years, since moving from her home country.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "locomo-1_session~5F5_0",
+        "context": "",
+        "document_id": "session_5",
+        "entities": [
+          "Caroline",
+          "community",
+          "counseling",
+          "mental health"
+        ],
+        "id": "MU22",
+        "mentioned_at": "T0-83964239.990000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.6489018265214933,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3543406629893133
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline was motivated to use her personal story to help others and is still considering counseling and mental health as a path; she is excited to give back. | Involving: Caroline | Her conversations with the community inspired this goal.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "books",
+          "children",
+          "library"
+        ],
+        "id": "OBS21",
+        "mentioned_at": "T0-83680919.980000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.6349644147681147,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline is building a library for her future children with classics, stories from different cultures, and educational books, and looks forward to reading to them.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "LGBTQ+ counseling workshop",
+          "trans people"
+        ],
+        "id": "OBS63",
+        "mentioned_at": "T0-84493379.960000",
+        "metadata": {},
+        "occurred_end": "T0-84877199.960000",
+        "occurred_start": "T0-84877199.960000",
+        "scores": {
+          "final": 0.6156890827498731,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3515938828871813
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline found the workshop enlightening.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "piano"
+        ],
+        "id": "OBS72",
+        "mentioned_at": "T0-83964239.980000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.6039778539510402,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline is learning to play the piano.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "LGBTQ community",
+          "counseling",
+          "mental health",
+          "school event",
+          "support groups",
+          "trans community",
+          "trans people"
+        ],
+        "id": "OBS29",
+        "mentioned_at": "T0-84493379.970000",
+        "metadata": {},
+        "occurred_end": "T0-86173200.000000",
+        "occurred_start": "T0-86691600.000000",
+        "scores": {
+          "final": 0.5837441730174728,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3435385659594128
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline wants to promote understanding, acceptance, and support for the trans community.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "Melanie",
+          "helping others",
+          "personal experience"
+        ],
+        "id": "OBS56",
+        "mentioned_at": "T0-84493380.000000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.5722743790646188,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline is pursuing what she cares about.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "LGBTQ+",
+          "adoption",
+          "children",
+          "single parent"
+        ],
+        "id": "OBS44",
+        "mentioned_at": "T0-87335159.980000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.5481704165582767,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3413707406408113
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline chose an adoption agency because it supports LGBTQ+ people adopting.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "trans community",
+          "transitioning"
+        ],
+        "id": "OBS16",
+        "mentioned_at": "T0-86015099.990000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.5376351096896476,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline is transgender.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "community",
+          "counseling",
+          "education",
+          "mental health",
+          "support groups",
+          "trans people"
+        ],
+        "id": "OBS59",
+        "mentioned_at": "T0-83964239.990000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.5349173740252257,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3399318698560938
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline wants to support trans people with self-acceptance and mental-health issues, drawing on her own experiences.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "art",
+          "friend",
+          "hand-painted bowl",
+          "self-expression"
+        ],
+        "id": "OBS46",
+        "mentioned_at": "T0-84493379.990000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.5125587917136547,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline treasures a hand-painted bowl her friend made for her 18th birthday about ten years ago.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "locomo-1_session~5F5_0",
+        "context": "",
+        "document_id": "session_5",
+        "entities": [
+          "Caroline",
+          "advocacy",
+          "community",
+          "transgender conference"
+        ],
+        "id": "MU23",
+        "mentioned_at": "T0-83964239.950000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.499155251285688,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3270820167140477
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline plans to attend a transgender conference in July 2023; she is excited to meet other people in the community and learn more about advocacy. | When: July 2023 | Involving: Caroline | She wants to connect with the community and learn about advocacy.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "Sweden",
+          "family",
+          "grandmother",
+          "necklace"
+        ],
+        "id": "OBS68",
+        "mentioned_at": "T0-84493380.000000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.482700997993635,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline treasures a necklace her grandmother gave her when she was young in Sweden.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "LGBTQ community",
+          "school event",
+          "trans community"
+        ],
+        "id": "OBS15",
+        "mentioned_at": "T0-86015100.000000",
+        "metadata": {},
+        "occurred_end": "T0-86173200.000000",
+        "occurred_start": "T0-86691600.000000",
+        "scores": {
+          "final": 0.4618154836031548,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3198508587432116
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline encouraged students to become better allies.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "books",
+          "children",
+          "library"
+        ],
+        "id": "OBS23",
+        "mentioned_at": "T0-83680919.980000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.4549745019204602,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline wants to open her future children's minds through reading.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "LGBTQ community",
+          "school event",
+          "trans community"
+        ],
+        "id": "OBS65",
+        "mentioned_at": "T0-86015100.000000",
+        "metadata": {},
+        "occurred_end": "T0-86173200.000000",
+        "occurred_start": "T0-86691600.000000",
+        "scores": {
+          "final": 0.432337899543379,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.30981228962068164
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "During the week before June 9, 2023, Caroline spoke at a school event about her transgender journey.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "Melanie",
+          "counseling",
+          "helping others",
+          "mental health",
+          "personal experience"
+        ],
+        "id": "OBS75",
+        "mentioned_at": "T0-83680920.000000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.4279218934944679,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline works passionately and hard to help others, drawing on her own experience.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "advocacy",
+          "community",
+          "transgender conference"
+        ],
+        "id": "OBS70",
+        "mentioned_at": "T0-83964239.950000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.4093073060542642,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3096533408813329
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline wants to learn more about advocacy at the conference.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "counseling",
+          "mental health",
+          "support groups",
+          "trans community",
+          "trans people",
+          "transitioning"
+        ],
+        "id": "OBS60",
+        "mentioned_at": "T0-84493379.970000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.3958525699841467,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline's experiences inform her advocacy for understanding and acceptance.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "LGBTQ+",
+          "community",
+          "pride parade"
+        ],
+        "id": "OBS17",
+        "mentioned_at": "T0-83964240.000000",
+        "metadata": {},
+        "occurred_end": "T0-84099600.000000",
+        "occurred_start": "T0-84618000.000000",
+        "scores": {
+          "final": 0.3779256953092569,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.30728118058620657
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline attended an LGBTQ+ pride parade between June 26 and July 2, 2023.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "breakup",
+          "family",
+          "friends",
+          "home country",
+          "mentors"
+        ],
+        "id": "OBS9",
+        "mentioned_at": "T0-86015100.000000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.3600675505050505,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline's support network motivates her and gives her strength to carry on.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "locomo-1_session~5F2_0",
+        "context": "",
+        "document_id": "session_2",
+        "entities": [
+          "Caroline",
+          "LGBTQ+",
+          "adoption",
+          "children",
+          "single parent"
+        ],
+        "id": "MU7",
+        "mentioned_at": "T0-87335159.980000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.34260651034892303,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3015930888357592
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Caroline is pursuing her goal of giving children a loving, safe home through adoption. She chose an agency because it supports LGBTQ+ people with adoption, and she is hopeful despite anticipating the challenge of becoming a single parent. | Involving: Caroline | She has long dreamed of having a family and providing a loving home to children in need.",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Melanie",
+          "children",
+          "family",
+          "husband"
+        ],
+        "id": "OBS25",
+        "mentioned_at": "T0-86015099.990000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.33047295733216875,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Family time makes Melanie feel alive and happy.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "LGBTQ support group",
+          "transgender"
+        ],
+        "id": "OBS53",
+        "mentioned_at": "T0-88801440.000000",
+        "metadata": {},
+        "occurred_end": "T0-88938000.000000",
+        "occurred_start": "T0-88938000.000000",
+        "scores": {
+          "final": 0.310283105022831,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3003926274385691
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Transgender stories inspired Caroline.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "breakup",
+          "family",
+          "friends",
+          "home country",
+          "mentors"
+        ],
+        "id": "OBS50",
+        "mentioned_at": "T0-86015100.000000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.3008783641206586,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Her friends' support was especially important after a difficult breakup.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Melanie",
+          "camping",
+          "children",
+          "family",
+          "husband",
+          "mountains",
+          "nature"
+        ],
+        "id": "OBS13",
+        "mentioned_at": "T0-84493379.980000",
+        "metadata": null,
+        "occurred_end": "T0-84704399.980000",
+        "occurred_start": "T0-85222799.980000",
+        "scores": {
+          "final": 0.28939791505445195,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Melanie cherishes time with her family.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Melanie",
+          "charity race",
+          "mental health"
+        ],
+        "id": "OBS78",
+        "mentioned_at": "T0-87335160.000000",
+        "metadata": null,
+        "occurred_end": "T0-87814800.000000",
+        "occurred_start": "T0-87814800.000000",
+        "scores": {
+          "final": 0.26843036529680364,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Melanie found the race rewarding and thought-provoking.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Melanie",
+          "children",
+          "family",
+          "husband"
+        ],
+        "id": "OBS77",
+        "mentioned_at": "T0-86015099.990000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.2564864743473548,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Melanie has a husband and children.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Melanie",
+          "charity race",
+          "mental health"
+        ],
+        "id": "OBS69",
+        "mentioned_at": "T0-87335160.000000",
+        "metadata": null,
+        "occurred_end": "T0-87814800.000000",
+        "occurred_start": "T0-87814800.000000",
+        "scores": {
+          "final": 0.23914705271897044,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Melanie ran a charity race for mental health on May 20, 2023.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "Melanie",
+          "helping others",
+          "personal experience"
+        ],
+        "id": "OBS10",
+        "mentioned_at": "T0-84493380.000000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.22890975162584742,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Melanie says Caroline is making a significant impact.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Melanie",
+          "children",
+          "dinosaur exhibit",
+          "museum"
+        ],
+        "id": "OBS76",
+        "mentioned_at": "T0-83680919.990000",
+        "metadata": null,
+        "occurred_end": "T0-83840399.990000",
+        "occurred_start": "T0-83840399.990000",
+        "scores": {
+          "final": 0.21479026568279827,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Melanie took her children to a museum on July 5, 2023.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Melanie",
+          "children",
+          "dinosaur exhibit",
+          "museum"
+        ],
+        "id": "OBS57",
+        "mentioned_at": "T0-83680919.990000",
+        "metadata": null,
+        "occurred_end": "T0-83840399.990000",
+        "occurred_start": "T0-83840399.990000",
+        "scores": {
+          "final": 0.19980489830957976,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Melanie's children were excited by the dinosaur exhibit and enjoyed learning about animals and seeing the bones.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Melanie",
+          "children",
+          "family",
+          "husband"
+        ],
+        "id": "OBS54",
+        "mentioned_at": "T0-86015099.990000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.18249999136254097,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Melanie's husband and children motivate her.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Melanie",
+          "children",
+          "dinosaur exhibit",
+          "museum"
+        ],
+        "id": "OBS34",
+        "mentioned_at": "T0-83680919.990000",
+        "metadata": null,
+        "occurred_end": "T0-83840399.990000",
+        "occurred_start": "T0-83840399.990000",
+        "scores": {
+          "final": 0.1698341635631427,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Spending time with her children reminded Melanie why she loves being a mother.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "art",
+          "friend",
+          "hand-painted bowl",
+          "self-expression"
+        ],
+        "id": "OBS19",
+        "mentioned_at": "T0-84493379.990000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.154265267408964,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The bowl's pattern and colors remind Caroline of art and self-expression.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "Sweden",
+          "family",
+          "grandmother",
+          "necklace"
+        ],
+        "id": "OBS8",
+        "mentioned_at": "T0-84493380.000000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.13933637055486364,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The necklace reminds Caroline of her roots and her family's love and support.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Caroline",
+          "Sweden",
+          "family",
+          "grandmother",
+          "necklace"
+        ],
+        "id": "OBS80",
+        "mentioned_at": "T0-84493380.000000",
+        "metadata": null,
+        "occurred_end": null,
+        "occurred_start": null,
+        "scores": {
+          "final": 0.12440747370969975,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The necklace represents love, faith, strength, Caroline's roots, and her family's support.",
+        "type": "observation"
+      },
+      {
+        "attachments": null,
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
+        "entities": [
+          "Melanie",
+          "charity race",
+          "mental health"
+        ],
+        "id": "OBS66",
+        "mentioned_at": "T0-87335160.000000",
+        "metadata": null,
+        "occurred_end": "T0-87814800.000000",
+        "occurred_start": "T0-87814800.000000",
+        "scores": {
+          "final": 0.10737214611872144,
+          "keyword": null,
+          "reranker": null,
+          "semantic": null
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "The race prompted Melanie to reflect on mental health and self-care.",
+        "type": "observation"
+      }
+    ],
+    "source_facts": null,
+    "source_facts_truncated": null,
+    "trace": null
+  }
+}

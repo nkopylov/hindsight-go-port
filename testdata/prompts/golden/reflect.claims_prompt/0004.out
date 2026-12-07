@@ -1,0 +1,12 @@
+## Retrieved Data (extract relevant claims from this data)
+
+### From done:
+```json
+"plain string output"
+```
+
+## Question
+
+
+## Instructions
+List every claim in the retrieved data relevant to the question, one bullet per claim, each with its (mentioned_at: ...; occurred: ...; memory_ids: ...) provenance. Do not answer the question.

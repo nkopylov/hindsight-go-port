@@ -1,0 +1,108 @@
+{
+  "scenario": "S15b-append-fold",
+  "corpus": "synthetic",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-restart_server",
+      "kind": "restart_server"
+    },
+    {
+      "name": "02-append-1",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s15b-fold/memories",
+      "status": 200
+    },
+    {
+      "name": "03-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "04-append-2",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s15b-fold/memories",
+      "status": 200
+    },
+    {
+      "name": "05-pending",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/s15b-fold/operations",
+      "status": 200
+    },
+    {
+      "name": "06-restart_server",
+      "kind": "restart_server"
+    },
+    {
+      "name": "07-document",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/s15b-fold/documents/session-s15b",
+      "status": 200
+    },
+    {
+      "name": "08-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/s15b-fold/operations",
+      "status": 200
+    },
+    {
+      "name": "09-recall",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s15b-fold/memories/recall",
+      "status": 200
+    },
+    {
+      "name": "10-dump",
+      "kind": "dump",
+      "dump": "steps/10-dump/dump"
+    },
+    {
+      "name": "11-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 6,
+      "embeddings": 11
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 30,
+          "completion_tokens": 15,
+          "total_tokens": 45,
+          "cost": 0.0000105
+        },
+        "upstream": {
+          "prompt_tokens": 10637,
+          "completion_tokens": 1040,
+          "total_tokens": 11677,
+          "reasoning_tokens": 658,
+          "cost": 0.000680195
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 3,
+          "total_tokens": 3,
+          "cost": 6.000000000000001e-8
+        },
+        "upstream": {
+          "prompt_tokens": 307,
+          "total_tokens": 307,
+          "cost": 0.00000614
+        }
+      }
+    }
+  }
+}

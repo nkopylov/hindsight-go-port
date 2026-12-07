@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s10-ru/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Вчера вечером Фёдор Шайхутдинов починил стиральную машину у соседки Людмилы Гариповой и отказался брать деньги, попросил только банку малинового варенья.",
+        "timestamp": "2026-03-01T09:40:00+01:00",
+        "document_id": "ru-washer"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s10-ru",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "3fbeedba-96e9-4b0d-9f5a-6b9be077fb35",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Вчера вечером Фёдор Шайхутдинов починил стиральную машину у соседки Людмилы Гариповой и отказался брать деньги, попросил только банку малинового варенья.",
+        "document_id": "ru-washer",
+        "timestamp": "T0-1200.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s10-ru",
+    "items_count": 1,
+    "operation_id": "OP9",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

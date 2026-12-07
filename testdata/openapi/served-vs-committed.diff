@@ -1,0 +1,40 @@
+--- reference@v1.3.0:hindsight-docs/static/openapi.json
++++ GET /openapi.json (1.3.0 wheel, FastAPI 0.165.0)
+@@ -2059,7 +2059,7 @@
+           "files": {
+             "description": "Files to upload and convert",
+             "items": {
+-              "format": "binary",
++              "contentMediaType": "application/octet-stream",
+               "type": "string"
+             },
+             "title": "Files",
+@@ -2081,8 +2081,8 @@
+       "Body_import_bank_transfer": {
+         "properties": {
+           "file": {
++            "contentMediaType": "application/octet-stream",
+             "description": "Transfer ZIP archive",
+-            "format": "binary",
+             "title": "File",
+             "type": "string"
+           }
+@@ -2096,8 +2096,8 @@
+       "Body_import_documents": {
+         "properties": {
+           "file": {
++            "contentMediaType": "application/octet-stream",
+             "description": "Transfer ZIP archive",
+-            "format": "binary",
+             "title": "File",
+             "type": "string"
+           }
+@@ -2112,7 +2112,7 @@
+         "properties": {
+           "files": {
+             "items": {
+-              "format": "binary",
++              "contentMediaType": "application/octet-stream",
+               "type": "string"
+             },
+             "title": "Files",

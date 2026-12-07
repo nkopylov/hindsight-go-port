@@ -1,0 +1,21 @@
+{"bank_id":"s10-ru","canonical_name":"Ёлка","entity_kind":"regular","first_seen":"T0-208800.000000","id":"E1","last_seen":"T0+1173600.000000","mention_count":2,"metadata":{}}
+{"bank_id":"s10-ru","canonical_name":"Анастасия Кравчук","entity_kind":"regular","first_seen":"T0-640800.000000","id":"E2","last_seen":"T0+1380000.010000","mention_count":4,"metadata":{}}
+{"bank_id":"s10-ru","canonical_name":"Василиса Огнёва","entity_kind":"regular","first_seen":"T0+1173600.000000","id":"E3","last_seen":"T0+1173600.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s10-ru","canonical_name":"Екатеринбург","entity_kind":"regular","first_seen":"T0-640800.000000","id":"E4","last_seen":"T0-640800.000000","mention_count":2,"metadata":{}}
+{"bank_id":"s10-ru","canonical_name":"Звенигород","entity_kind":"regular","first_seen":"T0+1173600.000000","id":"E5","last_seen":"T0+1173600.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s10-ru","canonical_name":"Людмила Гарипова","entity_kind":"regular","first_seen":"T0-122400.000000","id":"E6","last_seen":"T0-122400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s10-ru","canonical_name":"Пётр Ильич Соколов","entity_kind":"regular","first_seen":"T0-208800.000000","id":"E7","last_seen":"T0-208800.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s10-ru","canonical_name":"Семья Соколовых","entity_kind":"regular","first_seen":"T0+1173600.000000","id":"E8","last_seen":"T0+1173600.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s10-ru","canonical_name":"Тверь","entity_kind":"regular","first_seen":"T0-208800.000000","id":"E9","last_seen":"T0-208800.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s10-ru","canonical_name":"Фёдор Шайхутдинов","entity_kind":"regular","first_seen":"T0-122400.000000","id":"E10","last_seen":"T0-122400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s10-ru","canonical_name":"Юрий Михайлович Белоусов","entity_kind":"regular","first_seen":"T0-295200.000000","id":"E11","last_seen":"T0-295200.000000","mention_count":2,"metadata":{}}
+{"bank_id":"s10-ru","canonical_name":"библиотека","entity_kind":"regular","first_seen":"T0-1499.990000","id":"E12","last_seen":"T0-1499.990000","mention_count":1,"metadata":{}}
+{"bank_id":"s10-ru","canonical_name":"дача","entity_kind":"regular","first_seen":"T0+1173600.000000","id":"E13","last_seen":"T0+1173600.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s10-ru","canonical_name":"испанский язык","entity_kind":"regular","first_seen":"T0-640800.000000","id":"E14","last_seen":"T0-640800.000000","mention_count":2,"metadata":{}}
+{"bank_id":"s10-ru","canonical_name":"картошка","entity_kind":"regular","first_seen":"T0+1173600.000000","id":"E15","last_seen":"T0+1173600.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s10-ru","canonical_name":"малиновое варенье","entity_kind":"regular","first_seen":"T0-122400.000000","id":"E16","last_seen":"T0-122400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s10-ru","canonical_name":"серебряная медаль","entity_kind":"regular","first_seen":"T0-208800.000000","id":"E17","last_seen":"T0-208800.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s10-ru","canonical_name":"стиральная машина","entity_kind":"regular","first_seen":"T0-122400.000000","id":"E18","last_seen":"T0-122400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s10-ru","canonical_name":"стоматолог","entity_kind":"regular","first_seen":"T0-295200.000000","id":"E19","last_seen":"T0-295200.000000","mention_count":2,"metadata":{}}
+{"bank_id":"s10-ru","canonical_name":"улица Малышева","entity_kind":"regular","first_seen":"T0-1499.990000","id":"E20","last_seen":"T0-1499.990000","mention_count":1,"metadata":{}}
+{"bank_id":"s10-ru","canonical_name":"фигурное катание","entity_kind":"regular","first_seen":"T0-208800.000000","id":"E21","last_seen":"T0-208800.000000","mention_count":1,"metadata":{}}

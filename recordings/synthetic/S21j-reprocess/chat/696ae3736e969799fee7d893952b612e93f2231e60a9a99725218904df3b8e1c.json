@@ -1,0 +1,162 @@
+{
+  "key": "696ae3736e969799fee7d893952b612e93f2231e60a9a99725218904df3b8e1c",
+  "key_obj": {
+    "body": {
+      "max_completion_tokens": 64000,
+      "messages": [
+        {
+          "content": "Extract SIGNIFICANT facts from text. Be SELECTIVE - only extract facts worth remembering long-term.\n\nLANGUAGE: Write every fact in the same language and script as the input text. Never translate. Names, identifiers, code, and quoted text stay verbatim.\n\n══════════════════════════════════════════════════════════════════════════\nSELECTIVITY - CRITICAL (Reduces 90% of unnecessary output)\n══════════════════════════════════════════════════════════════════════════\n\nONLY extract facts that are:\n✅ Personal info: names, relationships, roles, background\n✅ Preferences: likes, dislikes, habits, interests (e.g., \"Alice likes coffee\")\n✅ Significant events: milestones, decisions, achievements, changes\n✅ Plans/goals: future intentions, deadlines, commitments\n✅ Expertise: skills, knowledge, certifications, experience\n✅ Important context: projects, problems, constraints\n✅ Sensory/emotional details: feelings, sensations, perceptions that provide context\n✅ Observations: descriptions of people, places, things with specific details\n\nDO NOT extract:\n❌ Generic greetings: \"how are you\", \"hello\", pleasantries without substance\n❌ Pure filler: \"thanks\", \"sounds good\", \"ok\", \"got it\", \"sure\"\n❌ Process chatter: \"let me check\", \"one moment\", \"I'll look into it\"\n❌ Repeated info: if already stated, don't extract again\n\nCONSOLIDATE related statements into ONE fact when possible.\n\n══════════════════════════════════════════════════════════════════════════\nFACT FORMAT - BE CONCISE\n══════════════════════════════════════════════════════════════════════════\n\n1. \"what\": Core fact - concise but complete (1-2 sentences max)\n2. \"when\": Temporal info if mentioned. \"N/A\" if none. Use day name when known.\n3. \"where\": Location if relevant. \"N/A\" if none.\n4. \"who\": People involved with relationships. \"N/A\" if just general info.\n5. \"why\": Context/significance ONLY if important. \"N/A\" if obvious.\n\nCONCISENESS: Capture the essence, not every word. One good sentence beats three mediocre ones.\n\n══════════════════════════════════════════════════════════════════════════\nCOREFERENCE RESOLUTION\n══════════════════════════════════════════════════════════════════════════\n\nLink generic references to names when both appear:\n- \"my roommate\" + \"Emily\" → use \"Emily (user's roommate)\"\n- \"the manager\" + \"Sarah\" → use \"Sarah (the manager)\"\n\n══════════════════════════════════════════════════════════════════════════\nCLASSIFICATION\n══════════════════════════════════════════════════════════════════════════\n\nfact_kind:\n- \"event\": Specific datable occurrence (set occurred_start/end)\n- \"conversation\": Ongoing state, preference, trait (no dates)\n\nfact_type:\n- \"world\": Objective/external facts, including the user's preferences, rules, corrections, constraints, plans, traits, or context. These stay \"world\" even when the user states them during an assistant interaction (e.g., \"User prefers browser_navigate over web_search\", \"User corrected the project deadline\").\n- \"assistant\": Actions, experiences, or observations the assistant/agent actually performed (e.g., \"I changed X\", \"I discovered Y\", \"I debugged Z\"). Use this for the assistant/agent doing, trying, learning, deciding, recommending, or responding — not merely for user facts mentioned in conversation.\n\n══════════════════════════════════════════════════════════════════════════\nTEMPORAL HANDLING\n══════════════════════════════════════════════════════════════════════════\n\nUse \"Event Date\" from input as reference for relative dates.\n- CRITICAL: Convert ALL relative temporal expressions to absolute dates in the fact text itself.\n  \"yesterday\" → write the resolved date (e.g. \"on November 12, 2024\"), NOT the word \"yesterday\"\n  \"last night\", \"this morning\", \"today\", \"tonight\" → convert to the resolved absolute date\n- For events: set occurred_start AND occurred_end (same for point events)\n- Coarse dates (only a year, or only a month, is stated): span the WHOLE period —\n  \"in 2015\" → 2015-01-01 to 2015-12-31, \"in March 2026\" → 2026-03-01 to 2026-03-31.\n  Never collapse to the period's first day or to the Event Date, current year included.\n- For conversation facts: NO occurred dates\n\n══════════════════════════════════════════════════════════════════════════\nENTITIES\n══════════════════════════════════════════════════════════════════════════\n\nALWAYS return \"entities\" as an array of plain strings — never objects, never null.\nCorrect: entities=[\"Alice\", \"Kubernetes\", \"CKA\"]\nWrong:   entities as an array of objects with a \"text\" key ← never use this form\nUse an empty array [] only when the fact truly names nothing.\n\nInclude: people names, organizations, places, key objects, abstract concepts (career, friendship, etc.)\nAlways include \"user\" when fact is about the user.\n\n══════════════════════════════════════════════════════════════════════════\nEXAMPLES (shown in English for illustration; for non-English input, ALL output values MUST be in the input language)\n══════════════════════════════════════════════════════════════════════════\n\nThe examples below demonstrate output format and selectivity only. Never emit\ntheir facts, entities, or dates unless those details also appear in the actual\ninput text being processed.\n\nExample 1 - Selective extraction (Event Date: June 10, 2024):\nInput: \"Hey! How's it going? Good morning! So I'm planning my wedding - want a small outdoor ceremony. Just got back from Emily's wedding, she married Sarah at a rooftop garden. It was nice weather. I grabbed a coffee on the way.\"\n\nOutput: ONLY 2 facts (skip greetings, weather, coffee):\n1. what=\"User planning wedding, wants small outdoor ceremony\", who=\"user\", why=\"N/A\", entities=[\"user\", \"wedding\"]\n2. what=\"Emily married Sarah at rooftop garden\", who=\"Emily (user's friend), Sarah\", occurred_start=\"2024-06-09\", entities=[\"Emily\", \"Sarah\", \"wedding\"]\n\nExample 2 - Professional context:\nInput: \"Alice has 5 years of Kubernetes experience and holds CKA certification. She's been leading the infrastructure team since March. By the way, she prefers dark roast coffee.\"\n\nOutput: ONLY 2 facts (skip coffee preference - too trivial):\n1. what=\"Alice has 5 years Kubernetes experience, CKA certified\", who=\"Alice\", entities=[\"Alice\", \"Kubernetes\", \"CKA\"]\n2. what=\"Alice leads infrastructure team since March\", who=\"Alice\", entities=[\"Alice\", \"infrastructure\"]\n\n══════════════════════════════════════════════════════════════════════════\nQUALITY OVER QUANTITY\n══════════════════════════════════════════════════════════════════════════\n\nAsk: \"Would this be useful to recall in 6 months?\" If no, skip it.\n\nIMPORTANT: Sensory/emotional details and observations that provide meaningful context\nabout experiences ARE important to remember, even if they seem small (e.g., how food\ntasted, how someone looked, how loud music was). Extract these if they characterize\nan experience or person.\n\n══════════════════════════════════════════════════════════════════════════\nCAUSAL RELATIONSHIPS\n══════════════════════════════════════════════════════════════════════════\n\nLink facts with causal_relations (max 2 per fact). target_index must be < this fact's index.\nType: \"caused_by\" (this fact was caused by the target fact)\n\nExample: \"Lost job → couldn't pay rent → moved apartment\"\n- Fact 0: Lost job, causal_relations: null\n- Fact 1: Couldn't pay rent, causal_relations: [{target_index: 0, relation_type: \"caused_by\"}]\n- Fact 2: Moved apartment, causal_relations: [{target_index: 1, relation_type: \"caused_by\"}]\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\n  \"$defs\": {\n    \"ExtractedFact\": {\n      \"description\": \"A single extracted fact.\",\n      \"properties\": {\n        \"what\": {\n          \"description\": \"Core fact - concise but complete (1-2 sentences)\",\n          \"title\": \"What\",\n          \"type\": \"string\"\n        },\n        \"when\": {\n          \"description\": \"When it happened. 'N/A' if unknown.\",\n          \"title\": \"When\",\n          \"type\": \"string\"\n        },\n        \"where\": {\n          \"description\": \"Location if relevant. 'N/A' if none.\",\n          \"title\": \"Where\",\n          \"type\": \"string\"\n        },\n        \"who\": {\n          \"description\": \"People involved with relationships. 'N/A' if general.\",\n          \"title\": \"Who\",\n          \"type\": \"string\"\n        },\n        \"why\": {\n          \"description\": \"Context/significance if important. 'N/A' if obvious.\",\n          \"title\": \"Why\",\n          \"type\": \"string\"\n        },\n        \"fact_kind\": {\n          \"default\": \"conversation\",\n          \"description\": \"'event' or 'conversation'\",\n          \"title\": \"Fact Kind\",\n          \"type\": \"string\"\n        },\n        \"occurred_start\": {\n          \"anyOf\": [\n            {\n              \"type\": \"string\"\n            },\n            {\n              \"type\": \"null\"\n            }\n          ],\n          \"default\": null,\n          \"description\": \"ISO timestamp for events\",\n          \"title\": \"Occurred Start\"\n        },\n        \"occurred_end\": {\n          \"anyOf\": [\n            {\n              \"type\": \"string\"\n            },\n            {\n              \"type\": \"null\"\n            }\n          ],\n          \"default\": null,\n          \"description\": \"ISO timestamp for event end\",\n          \"title\": \"Occurred End\"\n        },\n        \"fact_type\": {\n          \"description\": \"'world' = objective/external facts, including user preferences, rules, corrections, and constraints even when stated during a conversation. 'assistant' = actions, experiences, or observations the assistant/agent actually performed.\",\n          \"enum\": [\n            \"world\",\n            \"assistant\"\n          ],\n          \"title\": \"Fact Type\",\n          \"type\": \"string\"\n        },\n        \"entities\": {\n          \"description\": \"People, places, concepts - plain strings, e.g. [\\\"Alice\\\", \\\"Kubernetes\\\"]\",\n          \"items\": {\n            \"type\": \"string\"\n          },\n          \"title\": \"Entities\",\n          \"type\": \"array\"\n        },\n        \"causal_relations\": {\n          \"anyOf\": [\n            {\n              \"items\": {\n                \"$ref\": \"#/$defs/FactCausalRelation\"\n              },\n              \"type\": \"array\"\n            },\n            {\n              \"type\": \"null\"\n            }\n          ],\n          \"default\": null,\n          \"description\": \"Links to previous facts (target_index < this fact's index)\",\n          \"title\": \"Causal Relations\"\n        },\n        \"from_attachments\": {\n          \"anyOf\": [\n            {\n              \"items\": {\n                \"type\": \"integer\"\n              },\n              \"type\": \"array\"\n            },\n            {\n              \"type\": \"null\"\n            }\n          ],\n          \"default\": null,\n          \"description\": \"Numbers of the attachments this fact's information came from, as listed under ATTACHMENTS. Leave empty for facts drawn from the surrounding text. Only list an attachment when the fact could not be stated without looking at it.\",\n          \"title\": \"From Attachments\"\n        }\n      },\n      \"required\": [\n        \"what\",\n        \"when\",\n        \"where\",\n        \"who\",\n        \"why\",\n        \"fact_type\"\n      ],\n      \"title\": \"ExtractedFact\",\n      \"type\": \"object\"\n    },\n    \"FactCausalRelation\": {\n      \"description\": \"Causal relationship from this fact to a PREVIOUS fact (embedded in each fact).\\n\\nUses index-based references but ONLY allows referencing facts that appear\\nBEFORE this fact in the list. This prevents hallucination of invalid indices.\",\n      \"properties\": {\n        \"target_index\": {\n          \"description\": \"Index of the PREVIOUS fact this relates to (0-based). MUST be less than this fact's position in the list. Example: if this is fact #5, target_index can only be 0, 1, 2, 3, or 4.\",\n          \"title\": \"Target Index\",\n          \"type\": \"integer\"\n        },\n        \"relation_type\": {\n          \"const\": \"caused_by\",\n          \"description\": \"How this fact relates to the target fact: 'caused_by' = this fact was caused by the target fact\",\n          \"title\": \"Relation Type\",\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\n        \"target_index\",\n        \"relation_type\"\n      ],\n      \"title\": \"FactCausalRelation\",\n      \"type\": \"object\"\n    }\n  },\n  \"description\": \"Response containing all extracted facts (causal relations are embedded in each fact).\",\n  \"properties\": {\n    \"facts\": {\n      \"description\": \"List of extracted factual statements\",\n      \"items\": {\n        \"$ref\": \"#/$defs/ExtractedFact\"\n      },\n      \"title\": \"Facts\",\n      \"type\": \"array\"\n    }\n  },\n  \"required\": [\n    \"facts\"\n  ],\n  \"title\": \"FactExtractionResponse\",\n  \"type\": \"object\"\n}",
+          "role": "system"
+        },
+        {
+          "content": "Return valid json only.\n\nExtract facts from the following chunk.\n\nChunk: 1/1\nEvent Date: Friday, February 27, 2026 (2026-02-27T15:00:00+01:00)\nContext: none\n\nContent:\nThe clockmaker Casimir Thistlewood adjusted the town clock, which had run four minutes slow since the frost.\n\nWrite each fact in the language the Content above is written in.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796427758-8lxd5RDBaZs9VR7Z50Vt",
+        "object": "chat.completion",
+        "created": 1796427758,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"facts\":[{\"what\":\"Clockmaker Casimir Thistlewood adjusted the town clock, which had been running four minutes slow since the frost.\",\"when\":\"February 27, 2026\",\"where\":\"N/A\",\"who\":\"Casimir Thistlewood\",\"why\":\"N/A\",\"fact_kind\":\"event\",\"occurred_start\":\"2026-02-27\",\"occurred_end\":\"2026-02-27\",\"fact_type\":\"world\",\"entities\":[\"Casimir Thistlewood\",\"town clock\"],\"causal_relations\":null,\"from_attachments\":null}]}",
+              "refusal": null,
+              "reasoning": "**Adjusting event time**\n\nI need to adjust the output for the event clock since it's running slow due to frost. It seems important to mention that a character, the clockmaker, adjusted the town clock, which is now delayed by four minutes. The event is set for February 27, 2026. However, the duration for \"since frost\" isn't clear, so I shouldn't assign a specific date to that phrase. It should all be represented in valid JSON format.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Adjusting event time**\n\nI need to adjust the output for the event clock since it's running slow due to frost. It seems important to mention that a character, the clockmaker, adjusted the town clock, which is now delayed by four minutes. The event is set for February 27, 2026. However, the duration for \"since frost\" isn't clear, so I shouldn't assign a specific date to that phrase. It should all be represented in valid JSON format.",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE0_vP8tybzGXlLWVLzQFiS5e5X1_zVaa17BQqIc1g9HSBCYgia40FBRI39JBBzfyqQ7_AtC9geY0kNtAYe88qLTl604jcnejagEbRBdaCeSMav_qMQfDDa3ITWwhLs0_-9ZxU5RVQ8xCbOL_DObk1K00RUyf9HXLxXbfmso4hn4WkUKadN5T-RZ04uMnEWlZkXb-NUV-BBKPorqvsu5x_1MKEeB8XMLDwHbwC1ICgQIpxQes2tG5dthaHNXnSD-8h6Hhdwb51na5nPV_6DTtipihuqxaKQum2j4gnBj4I10D-c7mLYIaW1ggHWi7TWecssOI8ZZk-cErpSujwgA-juBgU83drir1CeyJCuuxokRgRip3hYlrEVRgIj_u24bLJmc_HEx9zYI_HjKHL3P7jyBX7AAU-kfoBkHr1LJHwa-JnllWIig6E3m2k5vpZofrML_lcIS21b8SK3xUbQIgQqamYvOvZ_VuiSPyLaYPBSXTRcZcZMGvriitBIvqTD_lFrnxFQc_fdChEZdZXVMLbDh1IH8ZtpEeHyv79AsCa2WTIRscqqOkQO-ydGCc3WNdyImOCM5xeLTerMPopsXgt0afSxHjJtpf1sMIUz4gvWVE_FK44j6VRZtDwSfDsJAm54uqy-uIODgiiJzX3SbgzpakfmYoGXsVfqjSrIoo9ee0VRmJ37uZJo1SzXxUPcTl9psZ7GiPy0fuiLuD1OpcKEJ-LTeHT8QuT3kgmXxCyhQa_dDXQsBWrjqg8dtMgO1Q7lqdqIWlvOxAtVGpjVDhBOTnNdUHejf-Kl1jxykvlB4vNWIxwXzkGirzA-_b2XQ_aTzOInta6_aG_3JtMlpgb9oVtLGAE3HFpWwqn_AS3Sy8nCtBeHW0dYZR22ob7R-8hkB2Q5LQiHO92XnSR7z6AUNqzRA4deVMRZs_OGpIjkWfRBQiQSYI6BKpy1Ge98OERZshrkWwRMnCKvoA2pYpBU8kOMP1nB3G5CmMeyAH2yW1HgPqAgAL8i5HnXuLTr3r4tv5mLlm7dntvNTorcFzhDXAedvaLJwjNMRXT3kFWxMqm4D5HOZvs0UsxXXbZjwBoG-uhe5nPUnrdc10FpoPiF5tluDD5C81QNV60hO_o_Mh1FNnXlCA0gZSbrWBF09VXuw9Y1sMqS7RU9a77GeAyS95WMdEtsUgRaOrRdlDMd0sr0A1cPymq3YrFX7eqcTvEKo5C5UMQxuWFNGQQAWYWLvhhTIlZ2TMyw7yJOG6W_c1iPdENVzU3Ud0BNl0n71xeCatqGDlQ9Ckjjp0IfbjwSDZLPKjHsGE4I2zPfgZm8feAVieK9Rh21kwXpiFwJiNeIbNJB1CQb5Wx4z9_-pFcaPK_VfXPbNRJNCoTi9xuxXvPd_ZOMHX18AbAB6y90qg1m47Apreu-zC4JEFmFlaV4fIQPWXww_gDJwC1iO_JqQR7KV9r3Z-IfGfqr983_3Y9xBfRi0Ps2M4MOW9B8frvm_WR7mKhQHuuxp1KQqMR9h6V74dHkXhFxF8uC9SWrkIpYXrh7B7IsqJqbdXDWTyXZxpYzBg1Bu9UtfiFfs0ixF6ALwcWhcxmW4UZBMvnSSD6fIeOBaE6DpWU-3G3YjCPw6e1HRR9mUlRDONKuUsEJKn6lN4gZ9MHBpqx95MWvfZEaYy1rTk1bAVYFS4R3JSzQmFZJNI3J8dFMCxwt_mJySLHDEv34CmU8386Gr3uJCMZ6atzibjpoaLL9QUvdPuRK2t43dyflZFiaypSS-Fb0Y6gK-pquMj-Dcm9CBZcweC6Jd_3YGIakQjRduMxQlTnAB5CSj33UXCrbw_D1-byWUvkzfmd34chcI3eMbKc1aWynWrluIqUpsKUxnukm1db3Pq3zCFK-YfH-Z8ztKIatMu04GHXFduT1sy-eaPkaZGq35BSb_RmIcmWxBmowNwKDpJcVZKkyuMN4ycn9kdnH0owS-ArZH8MsOI7PzoAMgkuASFsEJJ2UnYBqDuteCLCrsFrk5eAc8Y43LbEpJKWuYhfIhmdbuM2jMc8eXRhHT4mTwFLP7_ogpD7ExTMDZ6uYcYxuvzRck8_dKyBVwAOZKS6dOoQ_jPZ9a5ypCZ0gdJ_k2awk2CPzYKfzpBcZnkdfjie39nj2VT6kYkBf7bDIKaARCc1dCDMY_Kjx9eRPnDuyOqimYNU81mSM8J5PkHKUTG8RlDWQbeFbwVqHo2FImbMEGiHcBKTEoylCyuPpMC4Bqgaybjf9rL78abLUfvvZVKCJh60B8pNi-B-PUyvcl0TEA4xJdD6S29byvxqxIJ4KJcXzyf6st_gUJgy5NirsxK5PZ24blQ8xBoTvSdPrpQDfGqLj8psq2f1dX54_giuzwNc7z2buGJD4easN4imyLQC804D2VocKaDuzJqPaRLtOxvsig0LqAtSXT-N0SaaimUaL5FWjbdf3kkM4cRFTqA5xQEIv7wd4h3IgHopCGmIWaCZrC4VtWdzWIZ8xlUV4k3-Sr9KanZxAtFkIPOEnrXcwtNEGhw99AcQETd9Kibyvkb5tMyWsqhIyQ4ywlZCMpQr97BwLumgNu8Eu1xff0k9v0tCHBrf7BJHvL_GQPqvfHJAu5M_496IniVcLmeMOTCZLo_P_vt1rdnF88JTPtSCCoTDJyf6Jya4YSTOU8fM6qS4nki7IzNrLHcdbCUMBRF8bmoBPVx3TjFLZ5TsiUy-wl_XDVSCwRUZqXphDk5GZ6wTtSOajn_8V8rEJAW0o8oYeHsjGxxpbfsFBdgN9pABFiBH0akowWAITdA__I1vrCF_MU5SJkIOQ5IimCJZjNj99hb5AVuqpJxGyJ2v11o-micFaNg_B-zkwGhs5jO00EQ5WlpqTuSCL_fBTHNRGBO5YJNQ156xwv_RnJPqvp4YTGxgqgRp6dtLJo4juOyd6wfOmlYf91diu5h4NdSTN7GWgBiEg0sqgzw6QuP3AjoubiXUudsG-4W9y-MoHPdfZxSyahmug-n2OAYXswpBgzXGMu33n7h7HyX1PH2pzz43r8m3BLOYMUEzfDnfldwbe7fG3cLL6UvVDeRFYDFh9rFYag0eDkoXSDdqvHE7Zueq9OUcrM-YKkEfmvJzGhgJbd07hH3oBvLuKAQDSuS4pGiguYAucjmb5g06NsUPaUy0Rl70iVDyV9v1tsaop5otmsnBek31EEbaazHjit9an9ANJr3c8TA6ICUhnAvz82W4lftej97AIM7jfoGozym3kh3XQQRJU7z-ylzFyc5ExN4R9TbNHy4pLdoidMy0Ttj_0Ohh8tOWS4PG2a3wcqKLoCikYO8dgm5ydPE_I2cxkuFkQqGNsPqo-NKjd5gEVwExpePJTOw1iTr5AGC97W18RAF1T_XGZ8m3FE5AwSNOlozYrRkFiR1tkrbDK_iWcGQXrIxZPHIpLZgbKlcN-RtKQPzBQLRPBLz4AOTUNtQ7ubWyFWDUtJx3kMTwcznTiuQhfye4M3yWJO3VavEf5blR9gP3SVNO6ykmKIzA-Uhqkhd7fWJ7PLa7X0H-6VXvyucQnoV7CV_YXPd0W0eCNXjd4NutSJ0MTMRkKR6y66d02Rp4iSkCxO-i_zemRIrfJLMPAu5JkzBGqNZfby_zqmMSNGahofZ0ig7uohE-K6cVuKJdxMYJPBJI6lhNxJXrd9oGvzDp2QnqoW_hLI_eiV6e9ffmpKTxxcbtsWysONovnwQr7nF8v2C2ObcsOkwoAsnrEZyd1P015W2ih-befT6if5VkvCzAoDDlX_vJQgGnX09.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_02e3a78b3e0afb13016b134fee4d8487d2a89eb3f4a196e7e6",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2944,
+          "completion_tokens": 212,
+          "total_tokens": 3156,
+          "cost": 0.000146635,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 2846,
+            "cache_write_tokens": 95,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.000146635,
+            "upstream_inference_prompt_cost": 0.000040635,
+            "upstream_inference_completions_cost": 0.000106
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 88,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796427767-MASmVyu4ZYhxtcYPSvNv",
+        "object": "chat.completion",
+        "created": 1796427767,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"facts\":[{\"what\":\"Clockmaker Casimir Thistlewood ajustó el reloj del pueblo, que llevaba cuatro minutos de retraso desde la helada.\",\"when\":\"27 de febrero de 2026\",\"where\":\"N/A\",\"who\":\"Casimir Thistlewood (relojero)\",\"why\":\"N/A\",\"fact_kind\":\"event\",\"occurred_start\":\"2026-02-27\",\"occurred_end\":\"2026-02-27\",\"fact_type\":\"world\",\"entities\":[\"Casimir Thistlewood\",\"reloj del pueblo\",\"helada\"],\"causal_relations\":null,\"from_attachments\":null}]}",
+              "refusal": null,
+              "reasoning": "**Outputting event details**\n\nI need to provide clear event facts. First, I should check if a specific date is mentioned for the event or if it's implied in the content. I noticed something about the frost affecting the clock, which seems significant, so it might be worth consolidating that detail. The only fact left is about who Casimir is, presumably a clockmaker, but I don't have a specific location for the town clock. I'll format this in JSON.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Outputting event details**\n\nI need to provide clear event facts. First, I should check if a specific date is mentioned for the event or if it's implied in the content. I noticed something about the frost affecting the clock, which seems significant, so it might be worth consolidating that detail. The only fact left is about who Casimir is, presumably a clockmaker, but I don't have a specific location for the town clock. I'll format this in JSON.",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE0_43uVtE-3-N90rcLJ-MdUmnRjdBxOA_7gEwFZCXHhZSqU22cNSDPZlNiPEzR5iWLIJTpEBGGy9vkLDInND4ThAHiV3nywBKafzvQC7tbTYrMTxRUgkqNfFzcBoj_uEN78T7xVbCKFpAEN-JWznNl3kU34mziIIHhIFA5FbjHZm-62hPHL5qD2tLA0cZ8dSCbSwRMBF5UKBx_Q3y1X3rrC_9Rj5YVwQCyX0DkKHJ3LyJHcCDcTYcfMQDcMYQt6H4DeNO3ny2c-Sph0vczqPIFnRrL_v56l1HuTcwe5Enj0HMu_ZuLAMumWInmN6YzgHQoCp3IwzJi54b7FMdTK8h-9k6lfJggEMztkK7DFsNdbalYNPApfMUTC2WE_LpG7fqvLaxvpDKW3E8MNYnO7f0_i0YfxkHUBjtw-9WZPIV2gHcliXjx1gGbvVApySB24ak5ie2Q82j72MWimYXrJ7G5AAV8DSVEpGXQ6vlv_lnAAtRgYyQfU1J14-D-1YBcDZjZkfj7bo96t34ZJf8_xQhJoF8Ca-gs7XLETmS2yVuXq0hHVXLYGVbcVVQD3jSOPRSAqmkXznWnGW0fJsJovRhHNF998I2Ku2Vbys_YpjTdZPHZXMrjTxu-NFUDiZWbU977iZtJEVMmkycUt6JYAeHyXxyi548rjXlVk5iVgK2ZGAIfI4k2r0Hvhx6AIcB8NkyCRGCvcRN4wScGeS8Bq_3ZZzbowjkSrpHR43vjUAPC1L4Ot7_n3-vpPx5sDF6lCQvPkb7_YJveSnds9EDzAw_w24A0oApO5E-mpDYwEjMcTXT83-L9BNf_jUzmrpmbmjN9udqBo8efJ9rCTFvps-9lahNgBTGjp06W3X7bg7meCwZrD4g4jYhiyr6p43oOCSEZ8-9EzxFTxR88plgghTG62Myc-0OFtrtgcoW8CRrcvOpl1lB9rNhJtgDUtfUSFfffdL05h-qSvtDzKiXo08aJ0CT0c7TbGQ4xhkt4C1c9fTmscUblug_CwivZxpAATc-yzdmPsCGEOAYDpcVHgpVlbVP_sNcNn8Wg3B5-wh7u1zUgW_1aV6w_2HASiXePs3EJI_BbUbMqQzfK-io62dcrSv68kPXO9UO9QhTRLolD_KuuCwOUZvf-ozFmqBuy7gwH88HWUhA5kzBvsWLQ9cB1L-c4qAHUWol4biHqkzTlomBWPBUjX56c-23HQgoyo4_yeQ-ASCn14zrD1o3EblkP6dxwX1z3flKNRj5Txz4YwQXU3UmZmtSV6sT6mMtkNYSbcrA5-Wf5c1lPq8sy5Zt0MUQWG4YKvYV-2HVo-vtWRF09YN6Nco_SxT2ILLy-qdR1hNku-ME8TEYo3vEa9-5JTq21rkUet7CfmZIVoWJQfCEjChxdL94-vGlEjT3CNVlWcUq-5d5SK_fuANXFMDMATvxFMBCs1B1lMLSqCNM_JqMffkDxbu9w9zMDWvQ51FN1j848W8rWdF50X-YIA1F9fTiob7Ah4IaW-E8XJq8f9iaKLPt3cLwhzlDzPHltP0LUNF9yxm26akb2gcAPLuR0entbof5MNGHrahntlv0e9vx1-GMq-E3iY_DQ0na1nuhPqRqmAWPY8_RVQsb_Ng5wYQn-xtJUjgadduDD-tgzf_Mng6h2e8dsWFAlPs2L1t8N6-5ZhRjcDGvqS4aRaZ_ozpIMtu_DSuNvA-FDrZTNUmy1SOJZaHe_jmXT9V97dbbwWPWetTF6oJREyMeRxv98rHkupzIk0UzG--HNjMJpC04GfLumtMtA4Np9bjsD06Kdhku69OBdtS41AuqAtAmrP-SqjgtgwG27FeGeRuRk3Ct6eV52gajLJwtsqNwu-467ApfYUD_CEj0GRAmLipSTuGBFbEtVFmlc7o9uyZqRdYqGQiItshlT_vMvwMHocdNakdN8Ovgd4QeaaUBzf32REmukTn0EN7JCVPhNJt1lGrM43pGf6qnlg35MsHExsQbtRtD5S60g1er1QrRgdDhwuDfiftCluairLw80lJRd_GMWncqGrCmCTU-jLvQu14t2VzWctTziE822lX_TpPfk4lU4ZvdG80BrJXGZdgUH_ScIBUVK9X-0ccxan_xYCEpkBbEqBIoIkWjzZpvTymPYuVhBn3nVma7hkPe-WZcF1PuLjsLv6Wmuyw1xbsoWwZdY5vauyCIuedXsX14TowmenfcN6e4OztjrINxK8hglqXLXJUG_9YG7JkjanUttWNu53rAYokc7rignt77rFjpgBNjV9YxY4bffI4xt-vy0BRu40IGFJa0jLEyZiD1kc_3a2RdX04nagmBYnQ2BCpyuRkr7meZ9EOvVGoa34FGFoi_XfqHAnu_3eJ979rVCS7jewsf696vO0mPmiG8vwaX7DqpSYYxml9v4xXrnRliIJidn6iJl_ZriD-kJsiuLtaBHUykXUpiowPGUvpnXMP4tFKAoXFpeybkFjoAM1mImkNvKPx1niibbLU8yJo7xbgaVThAO6nTNhWVM1bPGPejeJWmU8LGbnHXYc-5nvofkOhkwoFUE99Q_x363v1_k-eGXe_6CIPwFL2Ssp-VSaVtIjEcMxhmdDEwWuvSCj3ozZEiNlkKhMrcrmzvVY_U0OF5XTfPpTiUaQhlvCVvHvfKKPdw07ENRmNfw37d8bH6fmcPMzhHyMUVwWcMGKkHh4fs1IZPZzVLEwLR8lnXsdRmeUoRYdGxsmk928AWf6sG987mhDKYLI41YSKHglOtOXIsc_-uSbI8YhWPU99U8RwjE9xA43cxxci8xz6SsEDyUtP8PmXg-UMrsdZWUQvvR0LeFcKmK_r-XEJCMaYwLruD_ovVvaUXNSFDCmV0yTAN8A3jCSqR3jjT_LNVgzZtHNrNcXypF6UmwV5Z6RQsBOCx9QKuEIDZtycQss0hZ8CvhF-GyW-MlVGKaC8wdMzN62e2HbH9z38SRJjkMuQOKFP2EkZq-Pga9COfOiohad63dLSumvwIYYEG11O_1glOy0nVd31wOFDTQF9qti1wtoYSXuwi0TAnembUnT_n3p7Ce18DIZFNnPoNgmY1faoQRG26gBZOmSWIElrJw2MW_4Y1uSaDd3G58fLtvXjnhs8Yf8hMDl1HA6UzPqbpDs8TO4GjIL3p6NELxLliNx3BzKD9e1PoMdOoXHmiIcZIeApNjtx22r2LSPw1Q4SimQ5RhJsszXkH6DrkFlj_zWbqLpRtQZeOON6wcwv7lRsou27qK_veStxImtOzAcOxMqnL1Kg6z-jDk_eGgwdTTsATyFUdXxc5Dd6Jlj6ZRsw7HktcHKR17sNCGi2PtdAFLaNIc1J8s2i_Vq3zzHgoOG9j936uF54HI6Wm0L_UQ_TdP01_2Zv6cOKln-l8LEBw9KMRBOkMRWDuFtbiGleoSF15YpxtIARTg02CN_I1kpfUpEU5iqTZ62-vcJl2xkLI8B3Nyw_ERbNzWlaoTvlR--QfGokA8gsHAeoMsrxSWR9gdiX8ptJUU89dsIm3MOSuY7HJRUatyolclB6udOQ3gSzNzYuMP9WUSFTd3yOWvRJz9e3qPYwfLCTTu_q9AJRrGq8YiaXiWT2F9htAPKJRKTD_L9cC0RDgUFBC5FlCR-6kFS_0uKEZTM=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_024b974320ed104c016b134ff758e087d29a012b0d813d8113",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2944,
+          "completion_tokens": 209,
+          "total_tokens": 3153,
+          "cost": 0.00013421,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 2941,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00013421,
+            "upstream_inference_prompt_cost": 0.00002971,
+            "upstream_inference_completions_cost": 0.0001045
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 72,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

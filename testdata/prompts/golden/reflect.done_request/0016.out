@@ -1,0 +1,21 @@
+## Answer now
+Stop retrieving. Call the `done` tool with your final answer, built from the tool results above.
+This is the ANSWER, not a summary of it: carry over every relevant fact, date and number from the tool results, at the same depth you would write for a reader who cannot see them.
+
+## Question
+Wie heißt der Kassenwart? {x}
+
+## Instructions
+Provide a thoughtful answer by synthesizing and reasoning from the retrieved data above. You can make reasonable inferences from the memories, but don't completely fabricate information. If the exact answer isn't stated, use what IS stated to give the best possible answer, within the inference rules in the system prompt.
+
+IMPORTANT: Output ONLY the final answer. Do NOT include meta-commentary like "I'll search..." or "Let me analyze...". Do NOT explain your reasoning process. Just provide the direct synthesized answer.
+
+## Document shape
+- Only an opening summary may come before the first heading. Everything after it sits under a real '## ' heading.
+- Items of one kind (bugs, releases, customers, components) go under ONE heading together — never a heading per item, and never items left after the summary without a heading.
+- Write a list with no blank lines between its items ('- a\n- b\n- c'): a blank line splits it into separate lists.
+
+## Length
+Aim for a complete, self-contained answer of approximately 500 tokens. Finishing cleanly matters more than length: end on a complete sentence and NEVER stop mid-word, mid-list, or mid-code-fence. If you near the budget, wrap up gracefully rather than cutting off.
+
+IMPORTANT: Respond exclusively in German. Translate any source content into German. All output text — including fact text, observations, entity names, and the final response — must be in German.

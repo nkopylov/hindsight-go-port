@@ -1,0 +1,90 @@
+{
+  "key": "de5f677b1560cd0f270ac85280db5d9ea5cf30759bc5f10cddde861e5d1712d9",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "Return valid json only.\n\n\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\n  \"description\": \"Focused 1-by-1 verdict for whether a new observation duplicates an existing one.\",\n  \"properties\": {\n    \"action\": {\n      \"default\": \"keep\",\n      \"enum\": [\n        \"merge\",\n        \"keep\"\n      ],\n      \"title\": \"Action\",\n      \"type\": \"string\"\n    },\n    \"text\": {\n      \"default\": \"\",\n      \"title\": \"Text\",\n      \"type\": \"string\"\n    },\n    \"reason\": {\n      \"default\": \"\",\n      \"title\": \"Reason\",\n      \"type\": \"string\"\n    }\n  },\n  \"title\": \"_DedupDecision\",\n  \"type\": \"object\"\n}\n\nYou reconcile long-term memory observations. A NEW observation is about to be stored, and it is highly similar to an EXISTING one:\n\n[NEW] Ремонт пресса для сидра был связан с Каменным мостом через Лиссе.\n[EXISTING] Ремонт пресса для сидра был связан с Каменным мостом через Лиссе и сторожевой башней.\n\nRespond with ONLY one valid JSON object matching one of these shapes:\n\nFor duplicate facts:\n{\"action\": \"merge\", \"text\": \"...\", \"reason\": \"...\"}\n\nFor distinct facts:\n{\"action\": \"keep\", \"text\": \"\", \"reason\": \"...\"}\n\nDo NOT use key=value lines, markdown fences, or any text outside the JSON object.\n\nIf they assert the SAME fact (wording aside), set \"action\" to \"merge\" and provide \"text\": a single observation that preserves EVERY detail from both. If they differ in ANY important detail — a number/quantity, a named entity or language, a negation, or a condition — set \"action\" to \"keep\" and \"text\" to an empty string.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796431764-aPBNtBLlbLvEYTThkReb",
+        "object": "chat.completion",
+        "created": 1796431764,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"action\":\"merge\",\"text\":\"Ремонт пресса для сидра был связан с Каменным мостом через Лиссе и сторожевой башней.\",\"reason\":\"Обе записи описывают одну и ту же связь; существующая запись добавляет сторожевую башню.\"}",
+              "refusal": null,
+              "reasoning": "**Comparing repair press details**\n\nI need to compare the new repair press related to the Stone Bridge over Lisse with the existing information about it, including the watchtower. I want to check if these details align or if there's any extra information to merge while preserving every detail without conflict. Also, I should ensure that the Russian text is included in the merged version. Lastly, I’m focusing on producing this in JSON format only.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Comparing repair press details**\n\nI need to compare the new repair press related to the Stone Bridge over Lisse with the existing information about it, including the watchtower. I want to check if these details align or if there's any extra information to merge while preserving every detail without conflict. Also, I should ensure that the Russian text is included in the merged version. Lastly, I’m focusing on producing this in JSON format only.",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE1-W6-XYtswJ8vOcb0mwFScXp2Uau4paYCIiRL5Y9B8F1rlGDYZgcuKmBtw9rHumNyqj9kShwsfrw9t38XfuZ1DsNXomdXYlUYDqy5Cs19fuoKCWCUe4jLKnp_i63rlhoEbGSREWJPfYboxW184DQdcrwYCaUzjR2SAiQRZyGVSYwuT6PEPATtP-j_ok7R_adf1UPTSnWEyU3lNR1vid0xyuTFQojTsPGQrAtoNred7E6wpuuBtXWEEGZg-lurm4o3T00TRgyoukVjlCukiA941NyBmfvKf1jwH9856mEZPJTlrixAdG1Ld_alJvU1_WQKuruv_CVBSXY2shsTpHcLa4jyhTD2FqCX__Y7bwVeYIIPucyjyqYBMHSs7DWXLTjk2kvqIajM8rUwbDrWy7UI7YBrRgeuABPNJ9LbXB3aIFLo4p4PceorIFAUKTzgX23uhe97zF2dyO7BEv1W7NaW_euK93wwKIpZcQu76vBT0_4xVEEB23dHUpOhkHYwt8j5HxHXdYsok2NIkt0KS67_npHhnsbiZq2zlQeBXpTmRTSPnDlW7H-FdjIUuvlrJja0e7JnY7xomOb8G55WtWOC_3Z0luLz28irhLOihgplhMdBh_TFGlUNcl4yuTw7KQgL6s9_KGtXM0vpylg2ghJ_Sg9zWHgVg_ZleznqlONVsgQrNQQVmmohP_l3-PYkUYPpnx969zEqceRBxUUUkxh_xaBHm-E2hldm_IxuJPUUhKAY8wZ_dgTDwMa8z-gN8nWcxAkPF1T8HwS3cRtDiY0fNxtFHxNjmwYa1A5w9sJhFHxRDOCrAZ4MwYrGTDSx33Jymc7VcqqE4VP3SM9ArOUo0oaY7kF6OZ3rkY_eA9hiBY5Oln5Cn1pEVTdAXKgeRFGjzR8yXPpnqbQ5uxrOyrAjidHG59uEfq4xft-3aXO0bp8p7pEHLzgb4mGrqA1tg0zJzupH5DbVhEU44dNBJ53KAByFIw_w3fDQHzEyOhhrRaUB69zBTaoHM9tiPDHASy8fTT8NAQpaL41fC-6ZiSYEVL95Zt4uAHI7YPtOo9XvqZsyLWXG6jvFW7IPVIqFaSQAgZ0plVF8NtGlKr8LXoHeROb01P4-gZ8G1ruFSbZtFQtx7AbXBqBt6tiolyyYj8V79d2reUUvBaUaJf4YZygJJawXMNsj6f0QbRbFIhAdls-d2Fawwv1O3MoEhu6HxlK33IU1w71jYiK45nui5xKOIc_fKiuufUH2vOY6vywwnMSSq--vC_9p2-bg8RhdtkH2tl_7e0vpkFg4LqnTwqfr_fkz6tW_CuRx6eTHorzRSgTad11rW1qrG0EUxwPiMH8fwpjrz1Ab82WMwiDlpL2hKGJe7cCG9On50tNAUjSEooy13sZHCsYAOb0V1i04ypfp7KAO2QrUIhXpNCoQU0rT6OF2AKTmT6PqMokLUOH25ZdPpmtuQeQOHiKQw3okSxXd6wEFetiZhfs1kC1pJ0qLYYZ_yQ3TqZa4ZluUvE3RSWX4ZoLbEN679z9aagZM-AUeNNUvZSCEh37Wyu7FAOFC29cUgb-c07h3ErOiZozsuzJyL-5JAE47gJ0H8FBSc8-lhRhb2Hy_m-Bse3cqEkD9ryA9EoOidViEskMbN-UEG5cw4SdvHLMOK84iKIQQpSxCySB45M8Z75uFEDwzSicnVO0ZDHfYGxvu2N67Zlu2kUOOkZX-wf68ETjqC73mNpzK_IvNUOZA7t0-otBlpRuiAzLtskHBfmpdpRuIx3UvihSl4HAMMoTMJ12BVMwPdY04TisX8PnPOCeWbLgDKjrkHxGqq5zIdUi8CdzOdzxVTFezXKekDQiOPA2hlsrZyyTC4rewYD0d9DbGQkeSWnyxHiDstizZtXHHPf678XDZ22jfyo7AmyEo4-nM0DCD9P6W3ugGXxJSeyfnIKpTyPrIn7_Al4jI_7iRBIt_CF2pIn9TQLYcGSC-UuxfK4y40z_rY6-6WDQCkFXyhY-h5apzNMcF-9zWVwEFUIjyJgIBFY1vF8BEQ7zp2qtecbDgUXEV0SYQdvgeIfGhpCYCTEeFsMeDzbNopj2IM8lemj5gHnlf8f2ZxNE6Nns0WG0L5YIcXHBkWCtTph1aT5wG6lV3dsFPRCfu92Lfww-9zBgMlrnNk5xV-L-XxBvqIJr_hijvF6Ziz4sd4A3NiupRGnPuIh_QQKQocQ0GaJ2n8DCVj_e0MgNtRECIRkNbnqn6C7l1aEPxj8Iz05hVqSBb-7PhbdUJPfgkif-w5b3eCErE-Uc4j_sZVN2Kf0lCqBmkhknzMngOLe5jTLEZIdrnrDV4Arx2WOKEwyMMKiTo8rVltpHQ0QXxWdPXiExGS1hYq9sFShMeFsxjGo4cMdAXPkzwj33OszKLkSKow6Z2b2IVMXYouNlfY2NYCX1yV2fGmH3ACJ_pq_rx3Owh2MQa8L4pjLr1ANWetZn-Utr96yo9DmSBrovzfRInfdiRvcgrCNBQ4ftQpEv2BctFtuVpmJ08aBI6RvPci2CHo40fZHya9aj0JbQErnTZcdJOmtSx7y_lECz-OjuVYRtda5rrYDNJUcnjl8XkggSIREepRQ_b7wd6yxbiQfNrt4nenTDwQPd-QP9npe15gAldaRDAqbUAkwlRj3bBEVjBudyT3-ekVvDyTxeKbUnwDLjdU3_LpPZUwTdvXXmJv_dGxoXO8MsA_Xv0AwF7eJp3Vrc6BQSNjs0LAliV1MeXfeF7BUNUqSt-clACQp9IuvFNJyxSdW-SNODrwBu6iffozPfkoOMqtCqjX5YDTOMZgml6-iyjOpa4li4OUXmZI1HDdnhL7_qVuZWc-MQXrhryC-l2ZbE29rZXk0jtMLLe6IWp4dphzI3oc1rNevBo9bvcSFPthjxZcWlyrdV97uRXMCxBfDOpwohXucrt8lSsGbG3s-tx-FcUQUavc9_mZWqS6MiMBpWUxG2Yb14EDnRGLHFxmp46TKguX-Ub-HNsYNIy9zROfzVHeC5lJguygCkDbjvaAbQO-K11OrVXjU9piUPK1qVdtfIjAsy1C-c2vWr9STwY_M--Mp4o2pr3pjKNZ2lL_iUtP8HZhHhD6Hk8VJm1xSVMBzFhF17cuYxdUfzqESXgPeHfk0aAGuf2xtjXMl0Y7R5yPHlYRIe8blw4y5i7u3BRVb6q3DH5fmRqIOPtvdg0Ll-GNK.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_093a37bdeaa494ec016b135f95558887d2bf528ca905068fd1",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 414,
+          "completion_tokens": 118,
+          "total_tokens": 532,
+          "cost": 0.0001004,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0001004,
+            "upstream_inference_prompt_cost": 0.0000414,
+            "upstream_inference_completions_cost": 0.000059
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 49,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}

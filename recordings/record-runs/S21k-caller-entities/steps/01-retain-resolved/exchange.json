@@ -1,0 +1,63 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21k-entities/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Hollis Ivers teaches woodwork at the Copper Hill school on Wednesdays.",
+        "timestamp": "2026-02-25T10:00:00+01:00",
+        "document_id": "ent-1",
+        "entities": [
+          {
+            "text": "Hollis Ivers",
+            "type": "PERSON"
+          },
+          {
+            "text": "Copper Hill School",
+            "type": "ORG"
+          }
+        ]
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s21k-entities",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "71729492-07e3-4487-b183-9ac5ad23232a",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Hollis Ivers teaches woodwork at the Copper Hill school on Wednesdays.",
+        "document_id": "ent-1",
+        "entities": [
+          {
+            "text": "Hollis Ivers",
+            "type": "PERSON"
+          },
+          {
+            "text": "Copper Hill School",
+            "type": "ORG"
+          }
+        ],
+        "timestamp": "T0-345600.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s21k-entities",
+    "items_count": 1,
+    "operation_id": "OP3",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

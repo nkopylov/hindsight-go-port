@@ -1,0 +1,16 @@
+## Topic
+Where does Anna work?
+
+## CURRENT DOCUMENT (apply ops to this; reference section ids as listed)
+```json
+{"version":2,"sections":[{"id":"work","heading":"Work","level":2,"blocks":[{"id":"b1","text":"Anna works at Siemens."},{"id":"b2","text":"It's \"Maša's\" — a 'quoted'\nline\twith\u0001ctl and ünïcödé and a long tail zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"}]},{"id":"home","heading":"Дом","level":3,"blocks":[{"id":"b3","text":"Она живёт в Мюнхене."},{"id":"b4","text":"only 'single'"},{"id":"b5","text":"only \"double\""}]}]}
+```
+
+## STILL-SUPPORTED FACTS (these remain valid — do not remove content resting on them)
+(none listed)
+
+## RETRACTED FACTS (no longer in the memory bank — remove content resting on these)
+- [world] Anna works at Siemens.
+
+## Task
+Output a JSON object matching the operations schema, removing content that rests on the RETRACTED FACTS. Leave everything else untouched. Emit ``{"operations": []}`` if nothing in the document rests on them.

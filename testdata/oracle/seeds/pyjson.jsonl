@@ -1,0 +1,54 @@
+{"fn": "pyjson.dumps", "args": {"value": {"b": 1, "a": [1.0, 2.5, 1e-05, 1e+16, -0.0], "c": null, "d": true}}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"ensure_ascii": false, "value": {"b": 1, "a": [1.0, 2.5, 1e-05, 1e+16, -0.0], "c": null, "d": true}}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"ensure_ascii": false, "indent": 1, "value": {"b": 1, "a": [1.0, 2.5, 1e-05, 1e+16, -0.0], "c": null, "d": true}}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"ensure_ascii": false, "indent": 2, "value": {"b": 1, "a": [1.0, 2.5, 1e-05, 1e+16, -0.0], "c": null, "d": true}}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"ensure_ascii": true, "indent": 2, "value": {"b": 1, "a": [1.0, 2.5, 1e-05, 1e+16, -0.0], "c": null, "d": true}}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"separators": [",", ":"], "ensure_ascii": false, "value": {"b": 1, "a": [1.0, 2.5, 1e-05, 1e+16, -0.0], "c": null, "d": true}}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"sort_keys": true, "ensure_ascii": false, "value": {"b": 1, "a": [1.0, 2.5, 1e-05, 1e+16, -0.0], "c": null, "d": true}}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"indent": "\t", "value": {"b": 1, "a": [1.0, 2.5, 1e-05, 1e+16, -0.0], "c": null, "d": true}}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"value": {"text": "\ud83e\udde0 na\u00efve caf\u00e9"}}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"ensure_ascii": false, "value": {"text": "\ud83e\udde0 na\u00efve caf\u00e9"}}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"ensure_ascii": false, "indent": 1, "value": {"text": "\ud83e\udde0 na\u00efve caf\u00e9"}}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"ensure_ascii": false, "indent": 2, "value": {"text": "\ud83e\udde0 na\u00efve caf\u00e9"}}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"ensure_ascii": true, "indent": 2, "value": {"text": "\ud83e\udde0 na\u00efve caf\u00e9"}}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"separators": [",", ":"], "ensure_ascii": false, "value": {"text": "\ud83e\udde0 na\u00efve caf\u00e9"}}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"sort_keys": true, "ensure_ascii": false, "value": {"text": "\ud83e\udde0 na\u00efve caf\u00e9"}}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"indent": "\t", "value": {"text": "\ud83e\udde0 na\u00efve caf\u00e9"}}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"value": ["<tag>&amp;", "line\u2028sep", "\u007f\u001f", "\u00e9", "\ud83d\ude00", 12345678901234567890]}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"ensure_ascii": false, "value": ["<tag>&amp;", "line\u2028sep", "\u007f\u001f", "\u00e9", "\ud83d\ude00", 12345678901234567890]}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"ensure_ascii": false, "indent": 1, "value": ["<tag>&amp;", "line\u2028sep", "\u007f\u001f", "\u00e9", "\ud83d\ude00", 12345678901234567890]}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"ensure_ascii": false, "indent": 2, "value": ["<tag>&amp;", "line\u2028sep", "\u007f\u001f", "\u00e9", "\ud83d\ude00", 12345678901234567890]}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"ensure_ascii": true, "indent": 2, "value": ["<tag>&amp;", "line\u2028sep", "\u007f\u001f", "\u00e9", "\ud83d\ude00", 12345678901234567890]}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"separators": [",", ":"], "ensure_ascii": false, "value": ["<tag>&amp;", "line\u2028sep", "\u007f\u001f", "\u00e9", "\ud83d\ude00", 12345678901234567890]}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"sort_keys": true, "ensure_ascii": false, "value": ["<tag>&amp;", "line\u2028sep", "\u007f\u001f", "\u00e9", "\ud83d\ude00", 12345678901234567890]}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"indent": "\t", "value": ["<tag>&amp;", "line\u2028sep", "\u007f\u001f", "\u00e9", "\ud83d\ude00", 12345678901234567890]}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"value": {"nested": {"z": {"y": []}, "a": {}}, "": ""}}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"ensure_ascii": false, "value": {"nested": {"z": {"y": []}, "a": {}}, "": ""}}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"ensure_ascii": false, "indent": 1, "value": {"nested": {"z": {"y": []}, "a": {}}, "": ""}}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"ensure_ascii": false, "indent": 2, "value": {"nested": {"z": {"y": []}, "a": {}}, "": ""}}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"ensure_ascii": true, "indent": 2, "value": {"nested": {"z": {"y": []}, "a": {}}, "": ""}}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"separators": [",", ":"], "ensure_ascii": false, "value": {"nested": {"z": {"y": []}, "a": {}}, "": ""}}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"sort_keys": true, "ensure_ascii": false, "value": {"nested": {"z": {"y": []}, "a": {}}, "": ""}}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"indent": "\t", "value": {"nested": {"z": {"y": []}, "a": {}}, "": ""}}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"value": []}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"ensure_ascii": false, "value": []}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"ensure_ascii": false, "indent": 1, "value": []}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"ensure_ascii": false, "indent": 2, "value": []}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"ensure_ascii": true, "indent": 2, "value": []}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"separators": [",", ":"], "ensure_ascii": false, "value": []}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"sort_keys": true, "ensure_ascii": false, "value": []}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"indent": "\t", "value": []}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"value": "plain"}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"ensure_ascii": false, "value": "plain"}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"ensure_ascii": false, "indent": 1, "value": "plain"}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"ensure_ascii": false, "indent": 2, "value": "plain"}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"ensure_ascii": true, "indent": 2, "value": "plain"}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"separators": [",", ":"], "ensure_ascii": false, "value": "plain"}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"sort_keys": true, "ensure_ascii": false, "value": "plain"}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"indent": "\t", "value": "plain"}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"value": {"when": {"$datetime": {"y": 2024, "mo": 2, "d": 29, "us": 1, "tz": "utc"}}, "id": {"$uuid": "00000000-0000-4000-8000-00000000000a"}, "f": {"$f64": "7ff8000000000000"}}, "tags": true, "default_str": true, "ensure_ascii": false}, "expect": "ok"}
+{"fn": "pyjson.dumps", "args": {"value": {"when": {"$datetime": {"y": 2026, "mo": 1, "d": 2, "h": 3, "mi": 4}}}, "tags": true}, "expect": "TypeError"}
+{"fn": "pyjson.model_dump_json", "args": {"model": "StructuredDocument", "value": {"version": 2, "sections": [{"id": "preamble", "heading": "", "level": 2, "blocks": [{"id": "b1", "text": "Gr\u00fc\u00dfe \u2014 \u00ab\u0442\u0435\u0441\u0442\u00bb \u2028 {x}\n| a | b |"}]}]}}, "expect": "ok"}
+{"fn": "pyjson.model_dump_json", "args": {"model": "StructuredDocument", "value": {"version": 2, "sections": []}}, "expect": "ok"}
+{"fn": "pyjson.model_dump_json", "args": {"model": "StructuredDocument", "value": {"bogus": 1}}, "expect": "ValidationError"}
+{"fn": "pyjson.model_dump_json", "args": {"model": "Nope", "value": {}}, "expect": "OracleArgError"}

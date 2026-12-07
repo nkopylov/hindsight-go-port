@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s20-reflect/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Fenna Okonkwo-Hart opened a bakery at the east gate in January; her rye loaf sells out by ten every Saturday.",
+        "timestamp": "2026-02-21T08:00:00+01:00",
+        "document_id": "reflect-1"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s20-reflect",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "2ba16da5-e6e8-431b-a903-b8bc2a61dd30",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Fenna Okonkwo-Hart opened a bakery at the east gate in January; her rye loaf sells out by ten every Saturday.",
+        "document_id": "reflect-1",
+        "timestamp": "T0-698400.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s20-reflect",
+    "items_count": 1,
+    "operation_id": "OP3",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "call": "recall",
+  "method": "POST",
+  "path": "/v1/default/banks/__hs_bank__/memories/recall",
+  "headers": {
+    "Accept": "application/json",
+    "Accept-Encoding": "gzip, deflate",
+    "Content-Type": "application/json",
+    "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+  },
+  "body": "{\"query\": \"__hs_query__\", \"types\": [\"observation\", \"world\"], \"budget\": \"mid\", \"max_tokens\": 4096, \"trace\": false, \"include\": {\"entities\": null, \"chunks\": null, \"source_facts\": null}, \"tags_match\": \"any\", \"prefer_observations\": null, \"rerank\": null, \"query_timestamp\": null, \"tags\": null, \"tag_groups\": null, \"min_scores\": null, \"temporal_window\": null}",
+  "fields": [
+    "bank",
+    "query"
+  ]
+}

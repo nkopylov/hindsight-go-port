@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Template: scripts/harness/nightly-familyclaw.sh --install fills @REPO@ and @LOGDIR@ (plan P0.15). -->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>org.alpenware.hindsight-harness.nightly-familyclaw</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/bin/sh</string>
+		<string>@REPO@/scripts/harness/nightly-familyclaw.sh</string>
+	</array>
+	<key>WorkingDirectory</key>
+	<string>@REPO@</string>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>/opt/homebrew/bin:/usr/local/bin:/usr/local/go/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+		<key>HINDSIGHT_HARNESS_LOG_DIR</key>
+		<string>@LOGDIR@</string>
+	</dict>
+	<key>StartCalendarInterval</key>
+	<dict>
+		<key>Hour</key>
+		<integer>3</integer>
+		<key>Minute</key>
+		<integer>30</integer>
+	</dict>
+	<key>ProcessType</key>
+	<string>Background</string>
+	<key>StandardOutPath</key>
+	<string>@LOGDIR@/nightly-familyclaw.log</string>
+	<key>StandardErrorPath</key>
+	<string>@LOGDIR@/nightly-familyclaw.log</string>
+</dict>
+</plist>

@@ -1,0 +1,295 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s12-en/memories/recall",
+  "request": {
+    "query": "When did Theo sign the studio lease?",
+    "types": [
+      "world",
+      "experience"
+    ],
+    "query_timestamp": "2026-03-01T10:00:00+01:00"
+  },
+  "status": 200,
+  "body": {
+    "results": [
+      {
+        "id": "3f275c7a-fb7c-4127-b5d4-d03d51206f8e",
+        "text": "Theo Wickersham signed the lease for a pottery studio in the old tannery building on Mill Row. | When: February 27, 2026 | Where: Old tannery building on Mill Row | Involving: Theo Wickersham",
+        "type": "world",
+        "entities": [
+          "Mill Row",
+          "Theo Wickersham",
+          "lease",
+          "old tannery building",
+          "pottery studio"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-26T23:00:00+00:00",
+        "occurred_end": "2026-02-26T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:35:00+00:00",
+        "document_id": "en-pottery",
+        "metadata": {},
+        "chunk_id": "s12-en_en-pottery_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.098675799086758,
+          "reranker": null,
+          "semantic": 0.6483366480081894,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "e37e0d67-ea76-49a0-8479-e506b6b2cd6c",
+        "text": "Second-hand kiln for Theo Wickersham's studio arrived from Ludlow. | When: February 28, 2026 | Involving: Theo Wickersham",
+        "type": "world",
+        "entities": [
+          "Ludlow",
+          "Theo Wickersham",
+          "kiln",
+          "user"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-27T23:00:00+00:00",
+        "occurred_end": "2026-02-27T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:50:00+00:00",
+        "document_id": "en-kiln",
+        "metadata": {},
+        "chunk_id": "s12-en_en-kiln_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.6045730593607307,
+          "reranker": null,
+          "semantic": 0.5129776849166323,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "3c3adbf2-027a-402d-9e5a-9ed086fef8aa",
+        "text": "Electrician Fenna Rook will connect the kiln. | When: March 6, 2026 | Where: Theo Wickersham's studio | Involving: Fenna Rook; Theo Wickersham",
+        "type": "world",
+        "entities": [
+          "Fenna Rook",
+          "Theo Wickersham",
+          "kiln",
+          "user"
+        ],
+        "context": "",
+        "occurred_start": "2026-03-05T23:00:00.010000+00:00",
+        "occurred_end": "2026-03-05T23:00:00.010000+00:00",
+        "mentioned_at": "2026-03-01T08:50:00.010000+00:00",
+        "document_id": "en-kiln",
+        "metadata": {},
+        "chunk_id": "s12-en_en-kiln_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 0.10999999999999999,
+          "reranker": null,
+          "semantic": 0.43674994816533674,
+          "keyword": null
+        },
+        "attachments": null
+      }
+    ],
+    "trace": null,
+    "entities": {
+      "Mill Row": {
+        "entity_id": "0d88279d-eccf-499f-9d32-127f54f70cab",
+        "canonical_name": "Mill Row",
+        "observations": []
+      },
+      "Theo Wickersham": {
+        "entity_id": "5e57badc-4058-4aa5-b9e2-ba168d31a148",
+        "canonical_name": "Theo Wickersham",
+        "observations": []
+      },
+      "lease": {
+        "entity_id": "c9d2c6f2-3544-4e89-86be-bc4c66b48117",
+        "canonical_name": "lease",
+        "observations": []
+      },
+      "old tannery building": {
+        "entity_id": "c98a0cc4-600a-4884-82c0-c64111053bf4",
+        "canonical_name": "old tannery building",
+        "observations": []
+      },
+      "pottery studio": {
+        "entity_id": "bf0c9ab1-6dfb-4172-bd0e-e0c96ca3287b",
+        "canonical_name": "pottery studio",
+        "observations": []
+      },
+      "Ludlow": {
+        "entity_id": "a38ffbcf-b828-483d-b5b7-adbfac0aa056",
+        "canonical_name": "Ludlow",
+        "observations": []
+      },
+      "kiln": {
+        "entity_id": "b945a2b4-59f5-431d-9bf0-c08e9522d857",
+        "canonical_name": "kiln",
+        "observations": []
+      },
+      "user": {
+        "entity_id": "8b839c37-e4c6-481e-8d56-d9961ad23e0a",
+        "canonical_name": "user",
+        "observations": []
+      },
+      "Fenna Rook": {
+        "entity_id": "a8c73f3a-4fef-482f-adc8-226c30aad35c",
+        "canonical_name": "Fenna Rook",
+        "observations": []
+      }
+    },
+    "chunks": null,
+    "source_facts": null,
+    "source_facts_truncated": null
+  },
+  "normalized_request": {
+    "query": "When did Theo sign the studio lease?",
+    "query_timestamp": "T0+0.000000",
+    "types": [
+      "world",
+      "experience"
+    ]
+  },
+  "normalized_body": {
+    "chunks": null,
+    "entities": {
+      "Fenna Rook": {
+        "canonical_name": "Fenna Rook",
+        "entity_id": "E2",
+        "observations": []
+      },
+      "Ludlow": {
+        "canonical_name": "Ludlow",
+        "entity_id": "E4",
+        "observations": []
+      },
+      "Mill Row": {
+        "canonical_name": "Mill Row",
+        "entity_id": "E6",
+        "observations": []
+      },
+      "Theo Wickersham": {
+        "canonical_name": "Theo Wickersham",
+        "entity_id": "E8",
+        "observations": []
+      },
+      "kiln": {
+        "canonical_name": "kiln",
+        "entity_id": "E11",
+        "observations": []
+      },
+      "lease": {
+        "canonical_name": "lease",
+        "entity_id": "E12",
+        "observations": []
+      },
+      "old tannery building": {
+        "canonical_name": "old tannery building",
+        "entity_id": "E14",
+        "observations": []
+      },
+      "pottery studio": {
+        "canonical_name": "pottery studio",
+        "entity_id": "E16",
+        "observations": []
+      },
+      "user": {
+        "canonical_name": "user",
+        "entity_id": "E18",
+        "observations": []
+      }
+    },
+    "results": [
+      {
+        "attachments": null,
+        "chunk_id": "s12-en_en-pottery_0",
+        "context": "",
+        "document_id": "en-pottery",
+        "entities": [
+          "Mill Row",
+          "Theo Wickersham",
+          "lease",
+          "old tannery building",
+          "pottery studio"
+        ],
+        "id": "MU6",
+        "mentioned_at": "T0-1500.000000",
+        "metadata": {},
+        "occurred_end": "T0-208800.000000",
+        "occurred_start": "T0-208800.000000",
+        "scores": {
+          "final": 1.098675799086758,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.6483366480081894
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Theo Wickersham signed the lease for a pottery studio in the old tannery building on Mill Row. | When: February 27, 2026 | Where: Old tannery building on Mill Row | Involving: Theo Wickersham",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s12-en_en-kiln_0",
+        "context": "",
+        "document_id": "en-kiln",
+        "entities": [
+          "Ludlow",
+          "Theo Wickersham",
+          "kiln",
+          "user"
+        ],
+        "id": "MU4",
+        "mentioned_at": "T0-600.000000",
+        "metadata": {},
+        "occurred_end": "T0-122400.000000",
+        "occurred_start": "T0-122400.000000",
+        "scores": {
+          "final": 0.6045730593607307,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.5129776849166323
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Second-hand kiln for Theo Wickersham's studio arrived from Ludlow. | When: February 28, 2026 | Involving: Theo Wickersham",
+        "type": "world"
+      },
+      {
+        "attachments": null,
+        "chunk_id": "s12-en_en-kiln_0",
+        "context": "",
+        "document_id": "en-kiln",
+        "entities": [
+          "Fenna Rook",
+          "Theo Wickersham",
+          "kiln",
+          "user"
+        ],
+        "id": "MU3",
+        "mentioned_at": "T0-599.990000",
+        "metadata": {},
+        "occurred_end": "T0+396000.010000",
+        "occurred_start": "T0+396000.010000",
+        "scores": {
+          "final": 0.10999999999999999,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.43674994816533674
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Electrician Fenna Rook will connect the kiln. | When: March 6, 2026 | Where: Theo Wickersham's studio | Involving: Fenna Rook; Theo Wickersham",
+        "type": "world"
+      }
+    ],
+    "source_facts": null,
+    "source_facts_truncated": null,
+    "trace": null
+  }
+}

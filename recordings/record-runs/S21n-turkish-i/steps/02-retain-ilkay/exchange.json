@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21n-turkish/memories",
+  "request": {
+    "items": [
+      {
+        "content": "ILKAY IŞIKLAR is written on the new shop sign; her cousin Ilgın Iğdırlı painted it.",
+        "timestamp": "2026-02-27T10:00:00+01:00",
+        "document_id": "tr-2"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s21n-turkish",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "7e97e8f8-a587-4f7d-b20a-ff56b7ef4167",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "ILKAY IŞIKLAR is written on the new shop sign; her cousin Ilgın Iğdırlı painted it.",
+        "document_id": "tr-2",
+        "timestamp": "T0-172800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s21n-turkish",
+    "items_count": 1,
+    "operation_id": "OP6",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

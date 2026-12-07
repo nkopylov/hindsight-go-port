@@ -1,0 +1,115 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/s21m-rooms/entities",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "id": "68440cb9-b1fe-452b-b6be-68a369014c5b",
+        "canonical_name": "proyector",
+        "mention_count": 2,
+        "first_seen": "2026-02-26T09:00:00+00:00",
+        "last_seen": "2026-02-26T10:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "3675b1d3-c792-4756-9900-06a53041212c",
+        "canonical_name": "town hall",
+        "mention_count": 1,
+        "first_seen": "2026-02-26T10:00:00+00:00",
+        "last_seen": "2026-02-26T10:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "c3311d18-44fc-443e-96f0-666ba3f4a6f4",
+        "canonical_name": "Room 102",
+        "mention_count": 1,
+        "first_seen": "2026-02-26T10:00:00+00:00",
+        "last_seen": "2026-02-26T10:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "02dd1379-466e-481a-aeee-d70c4a359924",
+        "canonical_name": "lámpara",
+        "mention_count": 1,
+        "first_seen": "2026-02-26T09:00:00+00:00",
+        "last_seen": "2026-02-26T09:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "378095d6-7ab0-4922-aecc-042c314a6366",
+        "canonical_name": "ayuntamiento",
+        "mention_count": 1,
+        "first_seen": "2026-02-26T09:00:00+00:00",
+        "last_seen": "2026-02-26T09:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "4d3e1c8a-fd5f-4aa8-aa43-87e21b9c8dec",
+        "canonical_name": "sala 101",
+        "mention_count": 1,
+        "first_seen": "2026-02-26T09:00:00+00:00",
+        "last_seen": "2026-02-26T09:00:00+00:00",
+        "metadata": {}
+      }
+    ],
+    "total": 6,
+    "limit": 100,
+    "offset": 0
+  },
+  "normalized_body": {
+    "items": [
+      {
+        "canonical_name": "proyector",
+        "first_seen": "T0-259200.000000",
+        "id": "E4",
+        "last_seen": "T0-255600.000000",
+        "mention_count": 2,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "town hall",
+        "first_seen": "T0-255600.000000",
+        "id": "E6",
+        "last_seen": "T0-255600.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Room 102",
+        "first_seen": "T0-255600.000000",
+        "id": "E1",
+        "last_seen": "T0-255600.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "lámpara",
+        "first_seen": "T0-259200.000000",
+        "id": "E3",
+        "last_seen": "T0-259200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "ayuntamiento",
+        "first_seen": "T0-259200.000000",
+        "id": "E2",
+        "last_seen": "T0-259200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "sala 101",
+        "first_seen": "T0-259200.000000",
+        "id": "E5",
+        "last_seen": "T0-259200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      }
+    ],
+    "limit": 100,
+    "offset": 0,
+    "total": 6
+  }
+}

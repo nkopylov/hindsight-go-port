@@ -1,0 +1,45 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21f-fold4/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Choir log 2: the alto section needs two more singers; Greta Hale offered to ask her neighbours.",
+        "timestamp": "2026-03-01T09:20:00+01:00",
+        "document_id": "choir-log",
+        "update_mode": "append"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s21f-fold4",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "fe1d03c0-25d4-4dad-8ecd-72bbdbdc79e2",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Choir log 2: the alto section needs two more singers; Greta Hale offered to ask her neighbours.",
+        "document_id": "choir-log",
+        "timestamp": "T0-2400.000000",
+        "update_mode": "append"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s21f-fold4",
+    "items_count": 1,
+    "operation_id": "OP9",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

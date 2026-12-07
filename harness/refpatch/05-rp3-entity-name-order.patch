@@ -1,0 +1,17 @@
+RP-3e (docs/deviations.md, Reference patches), per-fact entity order (05 §9 #7, H-18): entity_map_for_units
+sorts each unit's entities by canonical_name instead of keeping the UNION row order (hash order over random
+entity UUIDs). Reflect recall-tool results carry this list into the next LLM request.
+Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, never to reference/.
+
+--- a/hindsight_api/engine/memories/pg/graph.py
++++ b/hindsight_api/engine/memories/pg/graph.py
+@@ -504,6 +504,9 @@
+         bucket = by_unit.setdefault(unit_key, [])
+         if not any(existing["entity_id"] == entity_id for existing in bucket):
+             bucket.append({"entity_id": entity_id, "canonical_name": row["canonical_name"]})
++    # RP-3 (harness patch): the UNION returns rows in random-UUID hash order; name order is content.
++    for bucket in by_unit.values():
++        bucket.sort(key=lambda e: e["canonical_name"])
+     return by_unit
+ 
+ 

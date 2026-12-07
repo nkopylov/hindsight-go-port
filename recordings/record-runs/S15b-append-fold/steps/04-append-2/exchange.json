@@ -1,0 +1,61 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s15b-fold/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Session log: Dorian Sallow will bring two soldering stations and asked Casimir Quint to bring the sewing machine.",
+        "timestamp": "2026-03-01T09:52:00+01:00",
+        "document_id": "session-s15b",
+        "update_mode": "append",
+        "tags": [
+          "session:s15b"
+        ],
+        "observation_scopes": "shared",
+        "metadata": {
+          "session_id": "s15b",
+          "platform": "telegram"
+        }
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s15b-fold",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "6011bd08-ca77-46ee-a64f-185491e4689c",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Session log: Dorian Sallow will bring two soldering stations and asked Casimir Quint to bring the sewing machine.",
+        "document_id": "session-s15b",
+        "metadata": {
+          "platform": "telegram",
+          "session_id": "s15b"
+        },
+        "observation_scopes": "shared",
+        "tags": [
+          "session:s15b"
+        ],
+        "timestamp": "T0-480.000000",
+        "update_mode": "append"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s15b-fold",
+    "items_count": 1,
+    "operation_id": "OP5",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

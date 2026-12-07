@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s21l-smith/memories",
+  "request": {
+    "items": [
+      {
+        "content": "John Smith repairs bicycles in the shed behind the bakery and charges five euros per puncture.",
+        "timestamp": "2026-02-26T10:00:00+01:00",
+        "document_id": "smith-1"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s21l-smith",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "e222bb31-b1e6-498c-b22b-81a4af9a88bd",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "John Smith repairs bicycles in the shed behind the bakery and charges five euros per puncture.",
+        "document_id": "smith-1",
+        "timestamp": "T0-259200.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s21l-smith",
+    "items_count": 1,
+    "operation_id": "OP3",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

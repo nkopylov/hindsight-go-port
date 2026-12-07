@@ -1,0 +1,2 @@
+
+Narrator: {agent_name} (the AI agent whose memory this is). By default, first-person statements like "I did X" are {agent_name}'s own actions → classify as "assistant".

@@ -1,0 +1,25 @@
+## Memory Bank Context
+Name: family
+
+## Retrieved Data (synthesize and reason from this data)
+
+### From recall:
+```json
+{"memories": [{"id": "f1", "text": "Маша — у врача", "score": 0.5}], "chunks": {"c1": "raw chunk </tag> & more"}}
+```
+
+### From expand:
+```json
+{"when": "2026-11-08 14:35:00+00:00", "id": "1f0e0000-0000-4000-8000-000000000007", "f": 0.1, "big": 1e+21, "small": 1e-07, "n": null}
+```
+
+## Question
+Что у Маши?
+
+## Instructions
+Provide a thoughtful answer by synthesizing and reasoning from the retrieved data above. You can make reasonable inferences from the memories, but don't completely fabricate information. If the exact answer isn't stated, use what IS stated to give the best possible answer, within the inference rules in the system prompt.
+
+IMPORTANT: Output ONLY the final answer. Do NOT include meta-commentary like "I'll search..." or "Let me analyze...". Do NOT explain your reasoning process. Just provide the direct synthesized answer.
+
+## Length
+Aim for a complete, self-contained answer of approximately 700 tokens. Finishing cleanly matters more than length: end on a complete sentence and NEVER stop mid-word, mid-list, or mid-code-fence. If you near the budget, wrap up gracefully rather than cutting off.

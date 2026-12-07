@@ -1,0 +1,16 @@
+{
+  "call": "operation-status",
+  "method": "GET",
+  "path": "/v1/default/banks/__hs_bank__/operations/__hs_operation_id__",
+  "headers": {
+    "Accept": "application/json",
+    "Accept-Encoding": "gzip, deflate",
+    "Content-Type": "application/json",
+    "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+  },
+  "body": null,
+  "fields": [
+    "bank",
+    "operation_id"
+  ]
+}

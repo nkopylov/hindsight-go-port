@@ -1,0 +1,88 @@
+{
+  "scenario": "S21i-metadata-only",
+  "corpus": "synthetic",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s21i-meta/memories",
+      "status": 200
+    },
+    {
+      "name": "02-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "03-retain-new-metadata",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/s21i-meta/memories",
+      "status": 200
+    },
+    {
+      "name": "04-patch-tags",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/s21i-meta/documents/ferry-log",
+      "status": 200
+    },
+    {
+      "name": "05-document",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/s21i-meta/documents/ferry-log",
+      "status": 200
+    },
+    {
+      "name": "06-dump",
+      "kind": "dump",
+      "dump": "steps/06-dump/dump"
+    },
+    {
+      "name": "07-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 5,
+      "embeddings": 14
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 10,
+          "completion_tokens": 5,
+          "total_tokens": 15,
+          "cost": 0.0000035
+        },
+        "upstream": {
+          "prompt_tokens": 16946,
+          "completion_tokens": 1485,
+          "total_tokens": 18431,
+          "reasoning_tokens": 994,
+          "cost": 0.00146159
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 225,
+          "total_tokens": 225,
+          "cost": 0.000004499999999999999
+        },
+        "upstream": {
+          "prompt_tokens": 190,
+          "total_tokens": 190,
+          "cost": 0.0000038
+        }
+      }
+    }
+  }
+}

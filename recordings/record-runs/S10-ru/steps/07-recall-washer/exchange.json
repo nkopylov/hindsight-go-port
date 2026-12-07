@@ -1,0 +1,135 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s10-ru/memories/recall",
+  "request": {
+    "query": "Кто починил стиральную машину?",
+    "types": [
+      "world",
+      "experience"
+    ],
+    "query_timestamp": "2026-03-01T10:00:00+01:00"
+  },
+  "status": 200,
+  "body": {
+    "results": [
+      {
+        "id": "70c3a4bd-98b9-4cf2-a0de-3caf670d749b",
+        "text": "Фёдор Шайхутдинов починил стиральную машину у соседки Людмилы Гариповой, отказался брать деньги и попросил только банку малинового варенья. | When: Вечером 28 февраля 2026 года | Where: У Людмилы Гариповой | Involving: Фёдор Шайхутдинов; Людмила Гарипова (его соседка)",
+        "type": "world",
+        "entities": [
+          "Людмила Гарипова",
+          "Фёдор Шайхутдинов",
+          "малиновое варенье",
+          "стиральная машина"
+        ],
+        "context": "",
+        "occurred_start": "2026-02-27T23:00:00+00:00",
+        "occurred_end": "2026-02-27T23:00:00+00:00",
+        "mentioned_at": "2026-03-01T08:40:00+00:00",
+        "document_id": "ru-washer",
+        "metadata": {},
+        "chunk_id": "s10-ru_ru-washer_0",
+        "tags": [],
+        "source_fact_ids": null,
+        "scores": {
+          "final": 1.0992237442922375,
+          "reranker": null,
+          "semantic": 0.3993622418967846,
+          "keyword": null
+        },
+        "attachments": null
+      }
+    ],
+    "trace": null,
+    "entities": {
+      "Людмила Гарипова": {
+        "entity_id": "5ed4f6ef-d3e5-41e2-82f5-f1602d1b9449",
+        "canonical_name": "Людмила Гарипова",
+        "observations": []
+      },
+      "Фёдор Шайхутдинов": {
+        "entity_id": "251baab6-7740-4f62-96a8-31bf4642d9b0",
+        "canonical_name": "Фёдор Шайхутдинов",
+        "observations": []
+      },
+      "малиновое варенье": {
+        "entity_id": "206967da-e396-40ee-bb07-ae353d8ba7bb",
+        "canonical_name": "малиновое варенье",
+        "observations": []
+      },
+      "стиральная машина": {
+        "entity_id": "90b95126-16ef-4f4e-951e-99bb6b0de461",
+        "canonical_name": "стиральная машина",
+        "observations": []
+      }
+    },
+    "chunks": null,
+    "source_facts": null,
+    "source_facts_truncated": null
+  },
+  "normalized_request": {
+    "query": "Кто починил стиральную машину?",
+    "query_timestamp": "T0+0.000000",
+    "types": [
+      "world",
+      "experience"
+    ]
+  },
+  "normalized_body": {
+    "chunks": null,
+    "entities": {
+      "Людмила Гарипова": {
+        "canonical_name": "Людмила Гарипова",
+        "entity_id": "E6",
+        "observations": []
+      },
+      "Фёдор Шайхутдинов": {
+        "canonical_name": "Фёдор Шайхутдинов",
+        "entity_id": "E10",
+        "observations": []
+      },
+      "малиновое варенье": {
+        "canonical_name": "малиновое варенье",
+        "entity_id": "E16",
+        "observations": []
+      },
+      "стиральная машина": {
+        "canonical_name": "стиральная машина",
+        "entity_id": "E18",
+        "observations": []
+      }
+    },
+    "results": [
+      {
+        "attachments": null,
+        "chunk_id": "s10-ru_ru-washer_0",
+        "context": "",
+        "document_id": "ru-washer",
+        "entities": [
+          "Людмила Гарипова",
+          "Фёдор Шайхутдинов",
+          "малиновое варенье",
+          "стиральная машина"
+        ],
+        "id": "MU7",
+        "mentioned_at": "T0-1200.000000",
+        "metadata": {},
+        "occurred_end": "T0-122400.000000",
+        "occurred_start": "T0-122400.000000",
+        "scores": {
+          "final": 1.0992237442922375,
+          "keyword": null,
+          "reranker": null,
+          "semantic": 0.3993622418967846
+        },
+        "source_fact_ids": null,
+        "tags": [],
+        "text": "Фёдор Шайхутдинов починил стиральную машину у соседки Людмилы Гариповой, отказался брать деньги и попросил только банку малинового варенья. | When: Вечером 28 февраля 2026 года | Where: У Людмилы Гариповой | Involving: Фёдор Шайхутдинов; Людмила Гарипова (его соседка)",
+        "type": "world"
+      }
+    ],
+    "source_facts": null,
+    "source_facts_truncated": null,
+    "trace": null
+  }
+}

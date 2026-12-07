@@ -1,0 +1,264 @@
+{
+  "$defs": {
+    "AppointmentEntity": {
+      "additionalProperties": false,
+      "properties": {
+        "who": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "person",
+          "title": "Who"
+        },
+        "where": {
+          "description": "place",
+          "items": {
+            "$ref": "#/$defs/AppointmentEntityWhere"
+          },
+          "title": "Where",
+          "type": "array"
+        },
+        "tags": {
+          "description": "tags",
+          "items": {
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        },
+        "status": {
+          "description": "status",
+          "items": {
+            "enum": [
+              "planned",
+              "done"
+            ],
+            "type": "string"
+          },
+          "title": "Status",
+          "type": "array"
+        }
+      },
+      "required": [
+        "who",
+        "where",
+        "tags",
+        "status"
+      ],
+      "title": "AppointmentEntity",
+      "type": "object"
+    },
+    "AppointmentEntityWhere": {
+      "additionalProperties": false,
+      "properties": {
+        "city": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "city",
+          "title": "City"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "clinic",
+                "school"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "kind",
+          "title": "Kind"
+        }
+      },
+      "required": [
+        "city",
+        "kind"
+      ],
+      "title": "AppointmentEntityWhere",
+      "type": "object"
+    },
+    "Labels": {
+      "additionalProperties": false,
+      "properties": {
+        "appointment": {
+          "description": "A scheduled appointment",
+          "items": {
+            "$ref": "#/$defs/AppointmentEntity"
+          },
+          "title": "Appointment",
+          "type": "array"
+        },
+        "place": {
+          "description": "place",
+          "items": {
+            "$ref": "#/$defs/PlaceEntity"
+          },
+          "title": "Place",
+          "type": "array"
+        }
+      },
+      "required": [
+        "appointment",
+        "place"
+      ],
+      "title": "Labels",
+      "type": "object"
+    },
+    "LabelsFact": {
+      "additionalProperties": false,
+      "properties": {
+        "when": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "When it happened. null if unknown.",
+          "title": "When"
+        },
+        "where": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Location if relevant. null if none.",
+          "title": "Where"
+        },
+        "who": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "People involved with relationships. null if general.",
+          "title": "Who"
+        },
+        "fact_kind": {
+          "default": "conversation",
+          "description": "'event' or 'conversation'",
+          "title": "Fact Kind",
+          "type": "string"
+        },
+        "occurred_start": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "ISO timestamp for events",
+          "title": "Occurred Start"
+        },
+        "occurred_end": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "ISO timestamp for event end",
+          "title": "Occurred End"
+        },
+        "fact_type": {
+          "description": "'world' = objective/external facts. 'assistant' = first-person actions, experiences, or observations by the speaker.",
+          "enum": [
+            "world",
+            "assistant"
+          ],
+          "title": "Fact Type",
+          "type": "string"
+        },
+        "entities": {
+          "description": "People, places, concepts - plain strings, e.g. [\"Alice\", \"Kubernetes\"]",
+          "items": {
+            "type": "string"
+          },
+          "title": "Entities",
+          "type": "array"
+        },
+        "labels": {
+          "$ref": "#/$defs/Labels"
+        }
+      },
+      "required": [
+        "when",
+        "where",
+        "who",
+        "fact_kind",
+        "occurred_start",
+        "occurred_end",
+        "fact_type",
+        "entities",
+        "labels"
+      ],
+      "title": "LabelsFact",
+      "type": "object"
+    },
+    "PlaceEntity": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Name",
+          "title": "Name"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "PlaceEntity",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "facts": {
+      "items": {
+        "$ref": "#/$defs/LabelsFact"
+      },
+      "title": "Facts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "facts"
+  ],
+  "title": "LabelsResponse",
+  "type": "object"
+}

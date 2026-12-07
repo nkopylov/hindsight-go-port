@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/s11-de/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Gestern Nachmittag ist bei Jürgen Weißgerbers Transporter auf der B31 bei Friedrichshafen der Keilriemen gerissen; die Werkstatt Häußler repariert ihn bis Mittwoch.",
+        "timestamp": "2026-03-01T09:50:00+01:00",
+        "document_id": "de-auto"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "s11-de",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "2df150f9-d692-45cd-bdc3-3053ea4d536b",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Gestern Nachmittag ist bei Jürgen Weißgerbers Transporter auf der B31 bei Friedrichshafen der Keilriemen gerissen; die Werkstatt Häußler repariert ihn bis Mittwoch.",
+        "document_id": "de-auto",
+        "timestamp": "T0-600.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "s11-de",
+    "items_count": 1,
+    "operation_id": "OP11",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

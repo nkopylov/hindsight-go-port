@@ -1,0 +1,76 @@
+# Recall queries in ru/de/en against the final state of the synthetic scenarios (plan P0.14): input of
+# the production-mode calibration (P0.23) and of the phase-3/phase-6 recall comparisons. Some ask for
+# dates or relative time, some for things the bank does not contain.
+description: synthetic ru/de/en recall queries
+min_queries: 60
+queries:
+  # --- ru: S10-ru ---
+  - {id: ru-01, lang: ru, scenario: S10-ru, bank: s10-ru, query: "Какое место заняла Ёлка на соревнованиях?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: ru-02, lang: ru, scenario: S10-ru, bank: s10-ru, query: "В каком городе проходили соревнования по фигурному катанию?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: ru-03, lang: ru, scenario: S10-ru, bank: s10-ru, query: "Что произошло 27 февраля?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00", note: "date query: the skating trip was two days before T0"}
+  - {id: ru-04, lang: ru, scenario: S10-ru, bank: s10-ru, query: "Какой язык учит Анастасия?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: ru-05, lang: ru, scenario: S10-ru, bank: s10-ru, query: "По каким дням проходят занятия испанским?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: ru-06, lang: ru, scenario: S10-ru, bank: s10-ru, query: "Кто такой Фёдор Шайхутдинов?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: ru-07, lang: ru, scenario: S10-ru, bank: s10-ru, query: "Что Фёдор попросил вместо денег?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: ru-08, lang: ru, scenario: S10-ru, bank: s10-ru, query: "Когда семья поедет на дачу?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: ru-09, lang: ru, scenario: S10-ru, bank: s10-ru, query: "Кого Ёлка возьмёт с собой на дачу?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: ru-10, lang: ru, scenario: S10-ru, bank: s10-ru, query: "Когда следующий визит к стоматологу?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: ru-11, lang: ru, scenario: S10-ru, bank: s10-ru, query: "Как зовут стоматолога Анастасии?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: ru-12, lang: ru, scenario: S10-ru, bank: s10-ru, query: "Что было вчера вечером?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: ru-13, lang: ru, scenario: S10-ru, bank: s10-ru, query: "Что случилось три дня назад?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: ru-14, lang: ru, scenario: S10-ru, bank: s10-ru, query: "Где находится дача Соколовых?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: ru-15, lang: ru, scenario: S10-ru, bank: s10-ru, query: "Сколько стоит абонемент в бассейн?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00", note: "not in the bank"}
+  - {id: ru-16, lang: ru, scenario: S10-ru, bank: s10-ru, query: "Что Людмила Гарипова знает о ремонте?", types: [observation, world], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: ru-17, lang: ru, scenario: S10-ru, bank: s10-ru, query: "Планы на середину марта", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  # --- ru: S30 (Hermes) ---
+  - {id: ru-18, lang: ru, scenario: S30-hermes-prod-path, bank: hermes-s30, query: "Когда прилетает Алёна и откуда?", types: [observation, world], query_timestamp: "2026-03-01T11:30:00+01:00"}
+  - {id: ru-19, lang: ru, scenario: S30-hermes-prod-path, bank: hermes-s30, query: "Кто прилетает в субботу?", types: [observation, world], query_timestamp: "2026-03-01T11:30:00+01:00"}
+  - {id: ru-20, lang: ru, scenario: S30-hermes-prod-path, bank: hermes-s30, query: "Куда семья поедет на Пасху?", types: [observation, world], query_timestamp: "2026-03-01T11:30:00+01:00"}
+  - {id: ru-21, lang: ru, scenario: S30-hermes-prod-path, bank: hermes-s30, query: "С какого пути отходит поезд?", types: [observation, world], query_timestamp: "2026-03-01T11:30:00+01:00"}
+  # --- de: S11-de ---
+  - {id: de-01, lang: de, scenario: S11-de, bank: s11-de, query: "Was hat Jürgen im Garten gesät?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: de-02, lang: de, scenario: S11-de, bank: s11-de, query: "Wer hat beim Gießen geholfen?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: de-03, lang: de, scenario: S11-de, bank: s11-de, query: "Wie alt ist Bärbel Kühnapfel geworden?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: de-04, lang: de, scenario: S11-de, bank: s11-de, query: "Was gab es beim Geburtstag zu essen?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: de-05, lang: de, scenario: S11-de, bank: s11-de, query: "Wann fährt Ömer nach Lörrach?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: de-06, lang: de, scenario: S11-de, bank: s11-de, query: "Wen holt Ömer Schätzle ab?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: de-07, lang: de, scenario: S11-de, bank: s11-de, query: "Wann sind die Chorproben?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: de-08, lang: de, scenario: S11-de, bank: s11-de, query: "In welchem Chor singt Hildegard?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: de-09, lang: de, scenario: S11-de, bank: s11-de, query: "Was ist mit dem Transporter passiert?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: de-10, lang: de, scenario: S11-de, bank: s11-de, query: "Bis wann ist die Reparatur fertig?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: de-11, lang: de, scenario: S11-de, bank: s11-de, query: "Was ist am 27. Februar passiert?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00", note: "date query: vorgestern"}
+  - {id: de-12, lang: de, scenario: S11-de, bank: s11-de, query: "Was ist gestern passiert?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: de-13, lang: de, scenario: S11-de, bank: s11-de, query: "Was steht nächste Woche an?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: de-14, lang: de, scenario: S11-de, bank: s11-de, query: "Wo liegt das Gasthaus Zur Grünen Aue?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: de-15, lang: de, scenario: S11-de, bank: s11-de, query: "Welche Medikamente nimmt Jürgen?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00", note: "not in the bank"}
+  # --- de: S21e, S30 ---
+  - {id: de-16, lang: de, scenario: S21e-append-json-array, bank: s21e-json-append, query: "Wann wird der Schlüssel für die Gartenlaube zurückgegeben?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: de-17, lang: de, scenario: S21e-append-json-array, bank: s21e-json-append, query: "Was muss vor Ostern an der Laube gemacht werden?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: de-18, lang: de, scenario: S30-hermes-prod-path, bank: hermes-s30, query: "Wann fährt der Zug zum Tegernsee ab?", types: [observation, world], query_timestamp: "2026-03-01T11:30:00+01:00"}
+  - {id: de-19, lang: de, scenario: S30-hermes-prod-path, bank: hermes-s30, query: "Was ist für Ostern geplant?", types: [observation, world], query_timestamp: "2026-03-01T11:30:00+01:00"}
+  - {id: de-20, lang: de, scenario: S30-hermes-prod-path, bank: hermes-s30, query: "Von welchem Gleis fährt der Regionalzug?", types: [observation, world], query_timestamp: "2026-03-01T11:30:00+01:00"}
+  - {id: de-21, lang: de, scenario: S30-hermes-prod-path, bank: hermes-s30, query: "Wer kommt am Samstag zu Besuch?", types: [observation, world], query_timestamp: "2026-03-01T11:30:00+01:00"}
+  # --- en ---
+  - {id: en-01, lang: en, scenario: S12-en, bank: s12-en, query: "When did Marisol adopt the greyhound?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: en-02, lang: en, scenario: S12-en, bank: s12-en, query: "Where is Theo's pottery studio?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: en-03, lang: en, scenario: S12-en, bank: s12-en, query: "Who presents the flood-defence plan and when?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: en-04, lang: en, scenario: S12-en, bank: s12-en, query: "How much money did Marisol raise?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: en-05, lang: en, scenario: S12-en, bank: s12-en, query: "What happened on February 24th?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00", note: "date query: last Tuesday"}
+  - {id: en-06, lang: en, scenario: S12-en, bank: s12-en, query: "Who will connect the kiln?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: en-07, lang: en, scenario: S13-long-document, bank: s13-long, query: "What did the work on the town clock cost?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: en-08, lang: en, scenario: S13-long-document, bank: s13-long, query: "Which repairs were paid from the chapel fund?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: en-09, lang: en, scenario: S14-json-dialogue, bank: s14-dialogue, query: "What should Wenna do about the slugs?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: en-10, lang: en, scenario: S16-entity-aliases, bank: s16-alias, query: "What did Oma Grete order from the carpenter?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: en-11, lang: en, scenario: S16-entity-aliases, bank: s16-alias, query: "Who carried the shelves in?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: en-12, lang: en, scenario: S17-tags-scopes, bank: s17-tags, query: "Where will the Ambry family stay at Easter?", types: [observation, world], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: en-13, lang: en, scenario: S17-tags-scopes, bank: s17-tags, query: "Who teaches Marit the violin?", types: [observation, world], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: en-14, lang: en, scenario: S18-clock-advance, bank: s18-clock, query: "How much was the invoice for the roof tiles?", types: [world, experience, observation], query_timestamp: "2026-03-04T10:00:00+01:00"}
+  - {id: en-15, lang: en, scenario: S18-clock-advance, bank: s18-clock, query: "What was installed in January?", types: [world, experience], query_timestamp: "2026-03-04T10:00:00+01:00"}
+  - {id: en-16, lang: en, scenario: S20-reflect, bank: s20-reflect, query: "Why is there less rye bread?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: en-17, lang: en, scenario: S21a-huge-document, bank: s21a-huge, query: "Who was told that the job at the watch tower was done?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: en-18, lang: en, scenario: S21a-huge-document, bank: s21a-huge, query: "Which repairs happened in October 2025?", types: [world, experience, observation], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: en-19, lang: en, scenario: S21b-jsonl, bank: s21b-jsonl, query: "What was checked in greenhouse 2?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: en-20, lang: en, scenario: S21l-smith, bank: s21l-smith, query: "What does John Smith charge for a puncture?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: en-21, lang: en, scenario: S21m-rooms, bank: s21m-rooms, query: "Which room's projector is broken?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: en-22, lang: en, scenario: S21n-turkish-i, bank: s21n-turkish, query: "Where did İlkay Işıklar move from?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}
+  - {id: en-23, lang: en, scenario: S21p-dates, bank: s21p-dates, query: "When does Yusra's flight land?", types: [world, experience], query_timestamp: "2026-03-01T10:00:00+01:00"}

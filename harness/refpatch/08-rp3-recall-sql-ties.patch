@@ -1,0 +1,62 @@
+RP-3h (docs/deviations.md, Reference patches), recall SQL LIMIT ties (05 §9 #4-5): the temporal spreading LATERAL
+(pg/recall.py, after 04/06) and the graph expansion CTEs (`entity_expanded`, `semantic_expanded`,
+`observation_entity_expanded` and the observation `semantic_expanded`, db/ops_postgresql.py, after 01) break equal
+weights/scores by content, K = (text COLLATE "C", [fact_type,] occurred_start NULLS FIRST, mentioned_at NULLS FIRST,
+id), before their LIMIT, instead of heap/plan order. This changes recall SQL text: phase 3 runs without it
+(phase-3 §1.3 item 4, apply-refpatches.sh --without 08).
+Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, never to reference/.
+
+--- a/hindsight_api/engine/db/ops_postgresql.py
++++ b/hindsight_api/engine/db/ops_postgresql.py
+@@ -1110,7 +1110,7 @@
+                 ) t
+                 JOIN {mu_table} mu ON mu.id = t.unit_id
+                 GROUP BY mu.id
+-                ORDER BY score DESC
++                ORDER BY score DESC, mu.text COLLATE "C", mu.occurred_start NULLS FIRST, mu.mentioned_at NULLS FIRST, mu.id
+                 LIMIT $3
+             )"""
+ 
+@@ -1152,7 +1152,7 @@
+                       {window.clause("mu")}
+                 ) sem_raw
+                 GROUP BY {memory_unit_columns(indent=25)}
+-                ORDER BY score DESC
++                ORDER BY score DESC, text COLLATE "C", occurred_start NULLS FIRST, mentioned_at NULLS FIRST, id
+                 LIMIT $3
+             ),
+             causal_expanded AS (
+@@ -1305,7 +1305,7 @@
+                     'entity'::text AS source
+                 FROM candidates c
+                 JOIN scored sc ON sc.id = c.id
+-                ORDER BY sc.score DESC
++                ORDER BY sc.score DESC, c.text COLLATE "C", c.occurred_start NULLS FIRST, c.mentioned_at NULLS FIRST, c.id
+                 LIMIT $2
+             ),
+             -- Exact v0.5.6 query shape: GROUP BY + MAX(weight) for semantic,
+@@ -1333,7 +1333,7 @@
+                       {window.clause("mu")}
+                 ) sem_raw
+                 GROUP BY {memory_unit_columns(indent=25)}
+-                ORDER BY score DESC LIMIT $2
++                ORDER BY score DESC, text COLLATE "C", occurred_start NULLS FIRST, mentioned_at NULLS FIRST, id LIMIT $2
+             ),
+             causal_expanded AS (
+                 SELECT DISTINCT ON (mu.id)
+--- a/hindsight_api/engine/memories/pg/recall.py
++++ b/hindsight_api/engine/memories/pg/recall.py
+@@ -639,10 +639,12 @@
+                 CROSS JOIN LATERAL (
+                     SELECT ml.to_unit_id, ml.weight, ml.link_type
+                     FROM {fq_table("memory_links")} ml
++                    JOIN {fq_table("memory_units")} mt ON mt.id = ml.to_unit_id
+                     WHERE ml.from_unit_id = src.from_unit_id
+                       AND ml.link_type IN ('temporal', 'causes', 'caused_by', 'enables', 'prevents')
+                       AND ml.weight >= 0.1
+-                    ORDER BY ml.weight DESC
++                    ORDER BY ml.weight DESC, mt.text COLLATE "C", mt.fact_type, mt.occurred_start NULLS FIRST,
++                             mt.mentioned_at NULLS FIRST, ml.link_type, ml.to_unit_id
+                     LIMIT $5
+                 ) l
+                 JOIN {fq_table("memory_units")} mu ON mu.id = l.to_unit_id

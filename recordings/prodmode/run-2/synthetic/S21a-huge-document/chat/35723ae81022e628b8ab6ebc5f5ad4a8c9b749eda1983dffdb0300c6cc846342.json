@@ -1,0 +1,90 @@
+{
+  "key": "35723ae81022e628b8ab6ebc5f5ad4a8c9b749eda1983dffdb0300c6cc846342",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "Return valid json only.\n\n\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\n  \"description\": \"Focused 1-by-1 verdict for whether a new observation duplicates an existing one.\",\n  \"properties\": {\n    \"action\": {\n      \"default\": \"keep\",\n      \"enum\": [\n        \"merge\",\n        \"keep\"\n      ],\n      \"title\": \"Action\",\n      \"type\": \"string\"\n    },\n    \"text\": {\n      \"default\": \"\",\n      \"title\": \"Text\",\n      \"type\": \"string\"\n    },\n    \"reason\": {\n      \"default\": \"\",\n      \"title\": \"Reason\",\n      \"type\": \"string\"\n    }\n  },\n  \"title\": \"_DedupDecision\",\n  \"type\": \"object\"\n}\n\nYou reconcile long-term memory observations. A NEW observation is about to be stored, and it is highly similar to an EXISTING one:\n\n[NEW] The weather vane had been out of use since the storm of August before the repair.\n[EXISTING] The weather vane had been out of use since the November storm before the repair.\n\nRespond with ONLY one valid JSON object matching one of these shapes:\n\nFor duplicate facts:\n{\"action\": \"merge\", \"text\": \"...\", \"reason\": \"...\"}\n\nFor distinct facts:\n{\"action\": \"keep\", \"text\": \"\", \"reason\": \"...\"}\n\nDo NOT use key=value lines, markdown fences, or any text outside the JSON object.\n\nIf they assert the SAME fact (wording aside), set \"action\" to \"merge\" and provide \"text\": a single observation that preserves EVERY detail from both. If they differ in ANY important detail — a number/quantity, a named entity or language, a negation, or a condition — set \"action\" to \"keep\" and \"text\" to an empty string.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "gen-1796431834-Ug4taAXAkIxTrgytNNwY",
+        "object": "chat.completion",
+        "created": 1796431834,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "{\"action\":\"keep\",\"text\":\"\",\"reason\":\"The observations specify different storms: August versus November.\"}",
+              "refusal": null,
+              "reasoning": "**Evaluating output format**\n\nI’m focusing on creating a JSON output, which is crucial here. I need to think about the differences between August and November—what's important to keep in mind and why. I should be clear on the reasons for those differences too. It’s essential to ensure that my output is structured correctly, so I’ll take the time to make sure everything aligns with the specified format! Let's get this right.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Evaluating output format**\n\nI’m focusing on creating a JSON output, which is crucial here. I need to think about the differences between August and November—what's important to keep in mind and why. I should be clear on the reasons for those differences too. It’s essential to ensure that my output is structured correctly, so I’ll take the time to make sure everything aligns with the specified format! Let's get this right.",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrE1_bfOBFnLTwXNgn83qUwjUipcSL0Xd8QPO0hSw1cLb7HJxwGbIOuRAbm7wjqMNmc4bwNnmYHXK0wJkNA4oNhJC2qq6TX59wURdjPDCtuQEhRX1KNMJOw7jlQ5XkJn2TYKAvcfMztE7CIVAgS4CoQeDHWlhuBNQ3P-_75PLSnvKjpq9p1r6LzmYqBM_bSrwv9mxkJtG8HCAgFLE_R1BQNUZBNSElim9OG024snySqAnmmSPoPWhkOo7wNjeFCAzuWfJSpnfCGh4TKdjqaEaTCflmCeGSoe157WFAdRf1bY3g-Wuko4l4rLiBAUQNf6cJyu0ypSXmKZMdVDQth9K8MeJ-Ir_QgJTKOHnkOr1ZZ7sBKweUYYouN3_woz11orKb7VtlkpGBvv6s4tu_KGoaG45QzOSmPEUJFO8tE0x4-ofdoTGrRfh0Sc_HHyrXm6v7-6baFD_kOOL33wdUYobNNadIK2N0o9idqSjyEAnaZBv-tQWNdplYMlLXbCFNemsPjNQAtI9YPKv7-Zx0kEWCrw5Z7wM7VmuzlsKa_-HBNr01i214mnDFtWytT0_d9jW2NWPj-hf-WTAEReA7lRNBwe1Y80q_BbnyO0iMWSPvYZ5ht-nn2xkC_j-nCpnc07iFPYCBWhC5tS-dEegh6uKZcvv1N91GoLDxlv2YqIuXMirqxTTsWomSN5hOH3151I6_suwjYAE8wp1W_entDEgq4YHsyoHG8BufOU_To2-ZqL1QFPLkuaDuAv7IHwPPKXc0mBFYT6rgmn7ZKgDKthu-iVsTodbC46GAU3K8kyHavnqHjg8DuWPdjFiWqTgbAK-Kp0lOqIkA1CN4nME0sYXEmkrIvlebUM0qvph5DcpFU5dtPGTqo7jM97xlnmzeaf3sPgAGnoEJ0X36mOYRYha2_F8nIOleuP-CEnT2-CZl2F24M-kcsVe3_Ge2ZDkm6OfUv8tD17XaVXTtjRLY3bKY8ZlXtnm7PBHQozmfr_Fu6igDzjIadf7Dd6vTcV7v2cr2OivkFa4ZfZKY3xxs_BIRa1sH-jR28PYcOxaadxnEyoJAkxgnSNyEjIucQ2nOvsaZpRmkfhqgzrlGyKijVfVGFQYcHqB7qEA5QXd92EN9hw6a7cMuY0LDQYeiPWHkzZhEhijAe5ioBl0sKUIg9KAqI9gx_FMVKXfFbUDF0ro3oonIbFyoXkQf-caYvgxrvkHl58i2Sf3kAUCBjQT__zo6DAMQbt8WWBQ1-I9aGMjbSWSlwFPk6obj3t7vmRo7TdxUGwzsF_v5PmxzvSZ0EGF2fdG46faMycHVw7Qe8ItWQw-v6NzFLylQ8ikKQ7Lv818kpenFbW_6qikB4z3gsw357y6ipSCBaTz9HLCZ1fVj0Y2MWOqk9oGh88BhdGKR3saEscz8G4DMan4MgsrNN45X-huYDuIg6eFE2OyoMzNNyw8_dUG9bTGG2HqHn_BGRNv7qWd3g2au1TtwWTylepxl5MKozBkPYyq4mMegp6h_t--whLnkRSs-8g1NyBouTqGS96DbaW9L0Cn8DZKT_Xg94sa39ULPKNyP2VplUIpJZv9KyETeKg566o_02F_tULhvqlQNSt6Rx-m4mhFzikJNQUrX5OWWW9AbNSPOnv7FQHITPvok_v5my8Mt6qm9yong2U8DI0jOufzL_2yipNE6xjKefh8VJW8GGO0MDIn3hgChUfHgGkGzeukybK2PS8XhcD55fLTXm7aX0fmzer1xYK2CL1VxvYU2D7qEbu8uwndvkSjisXFCqP9L8bj9W1U_3yNq8Fe7S64r_OyHiOK-chnMTAO7IbESTDXCvq-WI4dB2lAe5NmPIYNX0mNNdr1ubGASMRTGzYVPaCBA6oEt5r8lYnyPc1dCt9aHhRunQXLHj0sWGFFNsrZn6whIAF4Y-RbYRikyk4PhEG_yM7DBZpBXeSiS9uNAMLkCXFieKhXvOXDGuuuo04M7nyoMSC3miM5wIDlQkMd9ofcPDvnEFIx8yC3EWFj9rQWXMbMmlDefTaoFfnakmRdotOOxNM5wQSlqyFUmB_0Bh0782997MZ6udP6dqh-AKh5KvVhlM_ovRjl5SA_De2rjpzmiLjhjneaJ4HXMtTanNoVrtpcP86OEwN3FT0cz8SBg4n0yZRTUPUsceYX-4AAu-fsc0Hc8lMLpLZ9OTWr8x8Uf2CJD8l7BeS4nThkrb0zwDPBbI5NUyRGP616r2R2tI8m6ROhedD--dOvXwrKiOJs88iWRJA5Z6oYXROQ-Z1DGvnL8RTKkrfC08Yrg2s1W4VSeH_PRTJ42AmbMCi-tAniSxRwYyTaLVdETgEcd-VHGimAtiCeAaKNeaWCq9Iry3TdAaO_di29HXI5kyKZjLsqkzTnzjhzHoXj3FTeLKXShnr3tG1pMYdRP_EsDPFrULGIYb9N7Ir8UAfmAXnUVUC2nXMEL3tE0yEAD8kw0A0vWlwUa7KTDQ-txONEE6aTBbB8nBYESCmJTAs_9YC7an-22PArBgZ4L7ZzShup8599Nq1bYcRE9VzdOXZCbL1JoQDxb8flIIMkB1HnDIgwSjY9Uj205XlqqihhJSRYSD7Ud-0-1vvtk1huAgsfEsIbNIcd4unUy1twqQNTBeBj34OR97vJrpmGDefZY5ibDqlg_X8NvufApf-vkIeW_ftKZTqd1zMZPewcy4gAhKaTjuO2J7zyipBZ38XCjQ7mNdSbxbl1JH6LhxnOxjklRD0IqI7IDVkflfbqbvevnWQh1uApW_agF2SZRRhLIX39816kCZr3dLs2AcR5oQUbLDHGvhUCTf-UkFC0Y4JxSQG_ylQRmOw7IdCMsmA==.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_0a1681bdd2a6bf2a016b135fdace3c87d2b228d6d6125eb981",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 401,
+          "completion_tokens": 49,
+          "total_tokens": 450,
+          "cost": 0.0000646,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0000646,
+            "upstream_inference_prompt_cost": 0.0000401,
+            "upstream_inference_completions_cost": 0.0000245
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 20,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      }
+    }
+  ]
+}
