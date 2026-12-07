@@ -1053,6 +1053,44 @@ def r48():
 
 
 @scenario
+def r51():
+    sc = Scenario("R51-webhook-defense", "Memory Defense with the webhook outbox: the bank policy first redacts, then blocks\n"
+                  "sensitive data. Each non-allow decision writes a pending memory_defense.triggered row next to the\n"
+                  "retain.completed rows. A sync batch screens each document on its own: when one document is all\n"
+                  "blocked the call is a 422, yet the clean document of the same call is retained. Two items of one\n"
+                  "document with one blocked keep the other. Test card\n"
+                  "and advertising-sample SSN only.", ["webhook", "sync"])
+    b = "r51-defense"
+    env = dict(WEBHOOK_ENV, HINDSIGHT_API_WEBHOOK_EVENT_TYPES="retain.completed,memory_defense.triggered")
+    config = f"/v1/default/banks/{b}/config"
+
+    def policy(name, action):
+        sc.step("http", {"method": "PATCH", "path": config, "body": {"updates": {"memory_defense": {
+            "enabled": True, "rules": [{"on": "sensitive_data", "action": action}]}}}}, name=name)
+
+    sc.step("restart_server", {"env": env})
+    policy("policy-redact", "redact")
+    retain(sc, "retain-redact", b, [item("Gesa Imkamp paid the hall deposit with the club card 4111 1111 1111 1111 "
+                                         "on 9 February.", "2026-02-09T11:00:00+01:00", "hall-deposit")], sync=True)
+    advance(sc)
+    policy("policy-block", "block")
+    get(sc, "config-block", config)
+    retain(sc, "retain-block-split", b, [
+        item("Nils Rüther's volunteer form lists the number 219-09-9999.", "2026-02-09T11:30:00+01:00", "volunteer-form"),
+        item("Nils Rüther will run the cake stall at the flea market.", "2026-02-09T11:30:00+01:00", "cake-stall")],
+        sync=True, expect=422, lint_allow=["multi_item"])
+    advance(sc)
+    retain(sc, "retain-block-partial", b, [
+        item("The helper list repeats the number 219-09-9999 next to Nils Rüther.", "2026-02-09T11:40:00+01:00", "volunteers"),
+        item("Gesa Imkamp takes the morning shift at the entrance table.", "2026-02-09T11:40:00+01:00", "volunteers")],
+        sync=True)
+    advance(sc)
+    retain(sc, "retain-block-all", b, [item("The treasurer's card is 4111 1111 1111 1111.", "2026-02-09T12:00:00+01:00",
+                                            "treasurer-card")], sync=True, expect=422)
+    return end(sc, b, ["hall-deposit", "volunteers"], operations=False)
+
+
+@scenario
 def r49():
     with open(LOCOMO, encoding="utf-8") as f:
         conv = json.load(f)["conversation"]

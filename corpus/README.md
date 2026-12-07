@@ -9,7 +9,7 @@ dataset under CC BY-NC 4.0 (see `NOTICE.md`).
 | `smoke/` | S00, S01: harness smoke tests (P0.8) |
 | `synthetic/` | S10–S30: ru/de/en retain, chunking, append and fold, delta, entities, dates, tags, reflect, Hermes path |
 | `locomo/` | L01: LoCoMo sample, sessions 1–6, one session per document, its qa as recall steps |
-| `retain/` | R01–R50: phase-2 retain corpus (P2.1), retain only, no recall steps; see "Retain corpus" |
+| `retain/` | R01–R51: phase-2 retain corpus (P2.1), retain only, no recall steps; see "Retain corpus" |
 | `queries/` | recall query sets: `synthetic.yaml` (≥ 60, ru/de/en), `locomo.yaml` (qa of sessions 1–6) |
 | `sdk-bodies/` | requests captured from hindsight-client 1.3.0: templates per call shape and `steps/<scenario>.json` |
 | `private/` | familyclaw copy and private scenarios (gitignored, P0.15) |
@@ -43,7 +43,7 @@ Hermes steps are exempt from the `query_timestamp` rule: the plugin sends `"quer
 
 ## Retain corpus (phase 2)
 
-The retain gates (G2.3 MockLLM, G2.4 replay) run `retain/` R01–R50 plus the phase-0 scenarios by name:
+The retain gates (G2.3 MockLLM, G2.4 replay) run `retain/` R01–R51 plus the phase-0 scenarios by name:
 S10–S19, S21a–S21q, S30 and L01 (`--scenario S13` finds them in any directory, and their recordings stay
 under their own corpus). Retain scenarios have no recall steps, so the phase-2 gates do not depend on
 phase 3. `hsrun lint-corpus corpus/retain` lints the whole corpus and requires at least 40 scenarios in
@@ -54,7 +54,7 @@ Scenario `tags:` name families. Lint checks three of them:
 | Tag | Shape lint requires |
 |---|---|
 | `fold` | `restart_server` with `HINDSIGHT_API_WORKER_ENABLED=false`; at least two async appends to one document with `quiesce: false` (GETs and clock advances may sit between them); `wait_quiescent`; `restart_server` with the worker on (GETs may come first); `wait_quiescent`; a `dump` after it. S15b and S21f predate the rule, are untagged and keep their recorded steps |
-| `webhook` | the first step is `restart_server` with the worker off, `HINDSIGHT_API_WEBHOOK_URL: "${webhook_url}"` (the hsrun receiver) and `HINDSIGHT_API_WEBHOOK_ALLOWED_HOSTS=127.0.0.1`; every later restart keeps the worker off; every retain is `async: false`. The `retain.completed` outbox rows stay `pending` and are compared in the dump; so do the work queues, which are `drained-empty` only while a worker runs (H2-03). Setting the webhook URL without the tag is an error |
+| `webhook` | the first step is `restart_server` with the worker off, `HINDSIGHT_API_WEBHOOK_URL: "${webhook_url}"` (the hsrun receiver) and `HINDSIGHT_API_WEBHOOK_ALLOWED_HOSTS=127.0.0.1`; every later restart keeps the worker off; every retain is `async: false`. The `retain.completed` and `memory_defense.triggered` outbox rows stay `pending` and are compared in the dump; so do the work queues, which are `drained-empty` only while a worker runs (H2-03). Setting the webhook URL without the tag is an error |
 | `entity-tie` | names with equal lower-cased pg_trgm trigram sets in one bank are an error in every other scenario (the trigram probe orders such ties by random id, P2-DV-15); a tagged scenario must have such a pair. Names are caller `entities` and runs of capitalised words in the content |
 
 `sync` requires every retain to be `async: false`. `hermes`, `append`, `delta`, `entities`, `dates`,
@@ -168,3 +168,4 @@ Rows of 04 §13 p.3 and the P0.14 and P2.1 lists, with the scenarios that cover 
 | request validation errors (400/422) | R42, R41 |
 | client `operation_id`: a resubmission returns the original operation | R43 |
 | webhook outbox `retain.completed` pending in the dump (tag `webhook`) | R47 (sync), R48 (delta path, P2-FC-3) |
+| Memory Defense redact and block with `memory_defense.triggered` pending in the dump (tag `webhook`) | R51 |
