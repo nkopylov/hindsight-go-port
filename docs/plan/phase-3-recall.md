@@ -821,6 +821,23 @@ scripts/p3/gate.sh public и family дают код 0. В конце: отчёт
 
 (заполняется исполнителем: решение P3.14 с `match_rate`, классами и выбранным путём A/B.)
 
+**B1. P3.14, 2026-12-07: путь B.** Адаптер к `github.com/markusmobius/go-dateparser` v1.4.8 (один язык из
+`BestLanguage` P3.13, `CurrentTime` = стенные часы `ref`, `PreferredDateSource=Past`, результат — naive) на 3 022
+строках пути dateparser из `testdata/temporal/expected.en-ru-de.jsonl`: `match_rate` итогового окна **0.8746**
+(2 643 / 3 022; en 0.815, ru 0.944, de 0.990), списки совпадений равны на 2 588 строках. Порог пути A (≥ 0.95)
+не достигнут, поэтому решение B не зависит от числа классов (их 10). Классы расхождений (строк):
+`dotted-numeric-date` 168 (точки внутри дат, 1.5.1: `15.01.2024` → только `2024`; `DD.MM.YY` не находится),
+`day-part-words` 44 (`this morning`, `tonight`), `this-next-weekday` 40 (1.5.0: this/next + день недели без
+PREFER past), `am-pm-time` 35 (`at 11am` → месяц 11), `dates-joined-by-words` 28 (1.5.0: `between X and Y`),
+`number-words-13-99` 24 (1.5.0), `fortnight-century` 20 (1.5.0), `extra-match-not-a-date` 9 (1.5.0: числа, не
+дающие даты, → None; `year` в одиночку), `span-split` 8 (`31 february 2020`), `time-of-day-past` 3 (время с aware
+`ref`). Даже полный патч крупнейшего класса даёт 0.930 < 0.95. p50 0.14 мс, p99 4.1 мс, max 23 мс (Apple M5 Pro, один
+поток). Граф зависимостей: `go list -deps ./cmd/hindsight-api | grep -E 'go-git|cobra'` пуст; пакеты
+go-dateparser тянут только `go-dateutil/v2/relativedelta` (не go-git, cobra, go-re2, wazero). Дальше: P3.15 и
+P3.16 пишут собственный поиск en/ru/de в объёме 05 §6.4 (go-dateparser — справочник), классы выше — их чек-лист;
+go-dateparser остаётся тестовой зависимостью `spike_test.go` и в бинарь не попадает. Отчёт:
+`docs/reports/phase-3/P3.14.md`, `docs/reports/phase-3/P3.14-dateparse-spike.json`.
+
 ## Ревью: принятые и отклонённые замечания
 
 Источник: состязательное ревью плана фазы 3, 2026-12-03. Номера — порядок замечаний в ревью (F1–F19).
