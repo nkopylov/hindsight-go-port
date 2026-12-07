@@ -787,6 +787,28 @@ def _lock_order_key(a):
     return [{"link": r, "key": links._lock_order_key(r)} for r in rows]
 
 
+class _LinkCapturingOps:
+    def __init__(self):
+        self.links = None
+
+    async def bulk_insert_links(self, conn, table, links, bank_id, nil_entity, chunk_size):
+        self.links = list(links)
+
+
+@fn("retain.causal_links")
+def _causal_links(a):
+    """_write_causal_links_batch with a capturing ops: the count and the rows handed to the bulk insert."""
+    links = _links()
+    taxonomy = _arg(a, "taxonomy", str, "canonical")
+    if taxonomy not in ("canonical", "legacy"):
+        raise OracleArgError("taxonomy must be canonical or legacy")
+    allowed = links.CANONICAL_CAUSAL_LINK_TYPES if taxonomy == "canonical" else links.LEGACY_CAUSAL_LINK_TYPES
+    per_fact = [[_causal(r) for r in rels] for rels in _arg(a, "relations_per_fact", list)]
+    ops = _LinkCapturingOps()
+    count = asyncio.run(links._write_causal_links_batch(None, "b", _arg(a, "unit_ids", list), per_fact, allowed, ops=ops))
+    return {"count": count, "links": ops.links}
+
+
 @fn("retain.compute_semantic_links_within_batch")
 def _semantic_within_batch(a):
     """float32 BLAS in the reference; Go compares weights and the 0.7 band under P2-DV-9."""
@@ -1131,6 +1153,11 @@ def seeds():
     add("retain.compute_semantic_links_within_batch", {"unit_ids": ids, "embeddings": embs, "threshold": 0.7})
     add("retain.compute_semantic_links_within_batch", {"unit_ids": ids, "embeddings": embs, "threshold": 0.5, "top_k": 1})
     add("retain.compute_semantic_links_within_batch", {"unit_ids": ["a"], "embeddings": [[1.0]], "threshold": 0.7})
+    rel = lambda t, i: {"relation_type": t, "target_fact_index": i}  # noqa: E731
+    per_fact = [[rel("caused_by", 1), rel("causes", 2)], [], [rel("caused_by", 2), rel("caused_by", 0), rel("caused_by", 5), rel("caused_by", -1)]]
+    add("retain.causal_links", {"unit_ids": ["u2", "u1", "u0"], "relations_per_fact": per_fact})
+    add("retain.causal_links", {"unit_ids": ["u2", "u1", "u0"], "relations_per_fact": per_fact, "taxonomy": "legacy"})
+    add("retain.causal_links", {"unit_ids": ["u0"], "relations_per_fact": [[], [rel("caused_by", 0)]]}, expect="IndexError")
 
     # MockLLM fact tables on retain-shaped prompts (mock.build_mock_facts is registered in oracle_fns)
     for text in (_TEXTS[2], _TEXTS[3], _TEXTS[4], long_text[:2000]):
