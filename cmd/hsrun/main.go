@@ -43,6 +43,8 @@ func main() {
 		err = pgDumpCmd(os.Args[2:])
 	case "pair":
 		err = pairCmd(os.Args[2:])
+	case "snapshot":
+		err = snapshotCmd(os.Args[2:])
 	case "drive":
 		err = driveCmd(os.Args[2:])
 	case "drive-go":

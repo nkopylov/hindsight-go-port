@@ -1,0 +1,45 @@
+# Public recall snapshots (plan phase 3, P3.7): every phase-0 scenario replayed by the Python reference,
+# in this order, into one database (one bank per scenario name, unique across the corpus), with
+# consolidation on and the phase-0 recordings (real gpt-6-luna answers, real text-embedding-3-small
+# vectors) as the only LLM source (D13). hsrun snapshot build writes the pg_dump -Fc archive to the
+# snapshot cache and its sha256 and the canonical hsdump sha256 to testdata/recall/fixtures/snapshots.lock.
+#
+#   go run ./cmd/hsrun snapshot build --spec testdata/recall/scenarios/public-build.yaml --name public-noindex
+#   go run ./cmd/hsrun snapshot restore --name public-noindex --verify testdata/recall/fixtures/snapshots.lock
+t0: "2026-03-01 09:00:00"
+recordings: recordings
+snapshots:
+  public-noindex: {profile: exact}
+  public-hnsw: {profile: exact-hnsw}
+scenarios:
+  - L01-locomo-sessions-1-6
+  - S10-ru
+  - S11-de
+  - S12-en
+  - S13-long-document
+  - S14-json-dialogue
+  - S15a-append
+  - S15b-append-fold
+  - S16-entity-aliases
+  - S17-tags-scopes
+  - S18-clock-advance
+  - S19-reretain-delta
+  - S20-reflect
+  - S21a-huge-document
+  - S21b-jsonl
+  - S21c-batch-no-ids
+  - S21d-batch-mixed-ids
+  - S21e-append-json-array
+  - S21f-append-fold-x4
+  - S21g-prefix-insert
+  - S21h-shrink
+  - S21i-metadata-only
+  - S21j-reprocess
+  - S21k-caller-entities
+  - S21l-smith
+  - S21m-rooms
+  - S21n-turkish-i
+  - S21o-long-entity
+  - S21p-dates
+  - S21q-metadata-nonstring
+  - S30-hermes-prod-path
