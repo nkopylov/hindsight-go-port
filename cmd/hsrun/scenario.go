@@ -112,6 +112,7 @@ type session struct {
 	schema   string
 	devstub  *proc.Process
 	fake     *fakellm.Running
+	shared   *pgCluster // set: every scenario runs in this cluster (snapshot build)
 	goBin    string
 	outDir   string
 	scens    []*scenario.Scenario
@@ -364,39 +365,22 @@ func (s *session) executeInner(ctx context.Context, sc *scenario.Scenario, dir s
 	}
 	defer func() { _ = recv.Close() }()
 
-	clockFile := filepath.Join(dir, "clock.txt")
-	var pre *proc.Preload
-	pgConf := "postgresql.prod.conf"
-	if !s.real {
-		if err := clock.WriteFile(clockFile, sc.T0); err != nil {
+	var pc *pgCluster
+	if s.shared != nil {
+		pc = s.shared
+		if err := clock.WriteFile(pc.clockFile, sc.T0); err != nil {
 			return nil, proxy, err
 		}
-		pre = &proc.Preload{Lib: s.tools.Faketime, Shim: s.tools.Shim, ClockFile: clockFile}
-		pgConf = "postgresql.exact.conf"
+		if err := pc.pg.VerifyClock(ctx, pc.clockFile); err != nil {
+			return nil, proxy, err
+		}
+	} else {
+		if pc, err = s.startPG(ctx, dir, sc.T0); err != nil {
+			return nil, proxy, err
+		}
+		defer pc.close()
 	}
-	pgPort, err := pgctl.FreePort()
-	if err != nil {
-		return nil, proxy, err
-	}
-	pgCfg := pgctl.Config{BinDir: s.tools.PGBin, DataDir: filepath.Join(dir, "pgdata"),
-		ConfFile: filepath.Join(s.tools.Root, "harness", "pg", pgConf),
-		Port:     pgPort, Locale: s.flags.locale, LogPath: filepath.Join(dir, "postgres.log"), Preload: pre}
-	if s.sqlLog {
-		pgCfg.Settings = scenario.SQLLogSettings(dir)
-	}
-	if err := pgctl.Initdb(ctx, pgCfg); err != nil {
-		return nil, proxy, err
-	}
-	pg, err := pgctl.Start(ctx, pgCfg)
-	if err != nil {
-		return nil, proxy, err
-	}
-	defer func() { _ = pg.Stop() }()
-	db, err := pgx.Connect(ctx, pg.DatabaseURL()+"?application_name="+scenario.HarnessAppName)
-	if err != nil {
-		return nil, proxy, err
-	}
-	defer func() { _ = db.Close(context.Background()) }()
+	pg, db, pre, clockFile := pc.pg, pc.db, pc.pre, pc.clockFile
 
 	srv := &harnessServer{s: s, dir: dir, pre: pre, pg: pg, db: db, proxy: proxy, proxyURL: "http://" + ln.Addr().String(), clockFile: clockFile}
 	r := &scenario.Runner{Scenario: sc, Dir: dir, DB: db, Schema: s.schema, ClockFile: clockFile, Server: srv,
@@ -410,16 +394,68 @@ func (s *session) executeInner(ctx context.Context, sc *scenario.Scenario, dir s
 	return res, proxy, err
 }
 
+// pgCluster is the Postgres of a run: its own per scenario, or one shared by a snapshot build.
+type pgCluster struct {
+	pg        *pgctl.Server
+	db        *pgx.Conn
+	pre       *proc.Preload
+	clockFile string
+}
+
+func (c *pgCluster) close() {
+	_ = c.db.Close(context.Background())
+	_ = c.pg.Stop()
+}
+
+// startPG creates and starts a cluster in dir/pgdata, on the harness clock set to t0 unless the
+// profile runs on the real clock.
+func (s *session) startPG(ctx context.Context, dir string, t0 time.Time) (*pgCluster, error) {
+	c := &pgCluster{clockFile: filepath.Join(dir, "clock.txt")}
+	pgConf := "postgresql.prod.conf"
+	if !s.real {
+		if err := clock.WriteFile(c.clockFile, t0); err != nil {
+			return nil, err
+		}
+		c.pre = &proc.Preload{Lib: s.tools.Faketime, Shim: s.tools.Shim, ClockFile: c.clockFile}
+		pgConf = "postgresql.exact.conf"
+	}
+	pgPort, err := pgctl.FreePort()
+	if err != nil {
+		return nil, err
+	}
+	pgCfg := pgctl.Config{BinDir: s.tools.PGBin, DataDir: filepath.Join(dir, "pgdata"),
+		ConfFile: filepath.Join(s.tools.Root, "harness", "pg", pgConf),
+		Port:     pgPort, Locale: s.flags.locale, LogPath: filepath.Join(dir, "postgres.log"), Preload: c.pre}
+	if s.sqlLog {
+		pgCfg.Settings = scenario.SQLLogSettings(dir)
+	}
+	if err := pgctl.Initdb(ctx, pgCfg); err != nil {
+		return nil, err
+	}
+	if c.pg, err = pgctl.Start(ctx, pgCfg); err != nil {
+		return nil, err
+	}
+	if c.db, err = pgx.Connect(ctx, c.pg.DatabaseURL()+"?application_name="+scenario.HarnessAppName); err != nil {
+		_ = c.pg.Stop()
+		return nil, err
+	}
+	return c, nil
+}
+
 // writeSQL ends the statement log with the end marker and converts it to sql.jsonl once the log
 // collector has written the marker; the raw log is removed after a successful conversion.
 func (s *session) writeSQL(ctx context.Context, db *pgx.Conn, dir string) error {
+	return writeSQLLog(ctx, db, dir, s.schema)
+}
+
+func writeSQLLog(ctx context.Context, db *pgx.Conn, dir, schema string) error {
 	if _, err := db.Exec(ctx, scenario.StepMarkerSQL(scenario.SQLEndStep)); err != nil {
 		return fmt.Errorf("sql end marker: %w", err)
 	}
 	raw := filepath.Join(dir, scenario.SQLLogJSON)
 	deadline := clock.MonoNow().Add(30 * time.Second)
 	for {
-		n, err := scenario.ConvertSQLLog(raw, filepath.Join(dir, scenario.SQLFile), pgctl.DefaultDatabase, s.schema)
+		n, err := scenario.ConvertSQLLog(raw, filepath.Join(dir, scenario.SQLFile), pgctl.DefaultDatabase, schema)
 		if err == nil {
 			fmt.Printf("   sql.jsonl: %d statements\n", n)
 			return os.Remove(raw)
