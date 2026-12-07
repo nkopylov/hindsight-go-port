@@ -5,6 +5,7 @@ package proc
 import (
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -126,6 +127,8 @@ type Spec struct {
 	Preload  *Preload // nil: real clock
 	LogPath  string   // stdout+stderr; empty discards
 	Sabotage Sabotage
+	Stdin    io.Reader // nil: none
+	Stdout   io.Writer // nil: LogPath
 }
 
 var indirectLaunchers = map[string]bool{
@@ -204,6 +207,12 @@ func Start(s Spec) (*Process, error) {
 		}
 		p.log = f
 		cmd.Stdout, cmd.Stderr = f, f
+	}
+	if s.Stdin != nil {
+		cmd.Stdin = s.Stdin
+	}
+	if s.Stdout != nil {
+		cmd.Stdout = s.Stdout
 	}
 	if err := cmd.Start(); err != nil {
 		p.closeLog()

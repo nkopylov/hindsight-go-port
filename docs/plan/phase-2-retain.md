@@ -125,7 +125,7 @@ Hermes пишет только async (`retain_async`, 17 §2), а дамп ср�
 | `hsrun lint corpus/retain` | `hsrun lint-corpus corpus/retain` |
 | `hsrun invariants --sql …/phase2.sql` | шаг `invariants` сценария или `hsrun invariants --url … --phase after-quiescence --lazy-vector-indexes`; запросы — файлы в `harness/sql/invariants/` |
 | `--normalize-times`, `--only-explicit-event-date`, `--metrics` | пока нет; добавляет P2.38 |
-| `hsrun drive` | пока нет; добавляет P2.21b |
+| `hsrun drive` | `hsrun drive --a python [--b go] --steps testdata/drive/<group>/<file>.json --profile exact-retain-mock [--out D]` (P2.21b; шаги и теги — `internal/retain/drivertest/steps.go`) |
 
 Захват SQL: профиль с `HSRUN_SQL_LOG=all` запускает Postgres с `log_statement=all` (jsonlog через
 logging collector, `log_parameter_max_length=-1`); соединение харнеса (`application_name=hsrun`) пишет маркер
