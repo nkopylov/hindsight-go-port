@@ -28,9 +28,13 @@ const (
 type StatusError struct {
 	Code    int
 	Message string
+	ErrCode string // the string "code" of the error object in the body
 }
 
 func (e *StatusError) Error() string { return e.Message }
+
+// StatusCode is the HTTP status of the answer.
+func (e *StatusError) StatusCode() int { return e.Code }
 
 // ConnectionError is a transport failure (or timeout) after the transport's retries.
 type ConnectionError struct {
@@ -51,6 +55,14 @@ func (e *ConnectionError) Unwrap() error { return e.Err }
 type ResponseError struct{ Msg string }
 
 func (e *ResponseError) Error() string { return e.Msg }
+
+// IsTransient reports whether err is worth retrying: a 5xx, 408, 409, 425 or 429 answer, or a
+// transport failure.
+func IsTransient(err error) bool { return isTransient(err) }
+
+// Post sends body to the embeddings endpoint with the transport's own retries and returns the
+// body of the first 2xx answer.
+func (b *Backend) Post(ctx context.Context, body []byte) ([]byte, error) { return b.post(ctx, body) }
 
 func isTransient(err error) bool {
 	var se *StatusError
@@ -241,6 +253,7 @@ func (b *Backend) retryAfter(h http.Header) (float64, bool) {
 
 func statusError(code int, data []byte) *StatusError {
 	msg := fmt.Sprintf("Error code: %d", code)
+	var errCode string
 	var body any
 	if json.Unmarshal(bytes.TrimSpace(data), &body) == nil {
 		if m, ok := body.(map[string]any); ok {
@@ -252,10 +265,11 @@ func statusError(code int, data []byte) *StatusError {
 				if s, ok := im["message"].(string); ok && s != "" {
 					msg += " - " + s
 				}
+				errCode, _ = im["code"].(string)
 			}
 		}
 	}
-	return &StatusError{Code: code, Message: msg}
+	return &StatusError{Code: code, Message: msg, ErrCode: errCode}
 }
 
 func seconds(s float64) time.Duration { return time.Duration(s * float64(time.Second)) }
