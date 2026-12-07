@@ -303,8 +303,16 @@ func (r *Runner) step(ctx context.Context, st *Step, sr *StepResult) error {
 		if err := r.Server.Stop(); err != nil {
 			return err
 		}
+		env := make(map[string]string, len(st.Restart.Env))
+		for k, v := range st.Restart.Env {
+			x, err := Expand(v, r.vars)
+			if err != nil {
+				return fmt.Errorf("env %s: %w", k, err)
+			}
+			env[k] = x
+		}
 		var err error
-		if r.base, err = r.Server.Start(ctx, st.Restart.Env); err != nil {
+		if r.base, err = r.Server.Start(ctx, env); err != nil {
 			return err
 		}
 		if err := r.announce(ctx, st.Name); err != nil { // ends the proxy's startup window
@@ -461,6 +469,13 @@ func (r *Runner) flush(ctx context.Context, dir string) error {
 	}
 	if r.Receiver != nil {
 		scrubTables(res, r.Receiver.URL, WebhookURLPlaceholder)
+	}
+	if r.workerOff { // nothing drains the work queues, so their rows are compared instead
+		for name, p := range res.Policies {
+			if p == dump.DrainedEmpty {
+				res.Policies[name] = dump.Exact
+			}
+		}
 	}
 	if dir != "" {
 		if err := res.Write(dir); err != nil {
