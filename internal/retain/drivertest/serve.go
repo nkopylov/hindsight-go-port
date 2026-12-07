@@ -65,7 +65,12 @@ func start(ctx context.Context, environ []string) (*Env, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Env{Engine: engine.New(cfg, p, auth, clk), Clock: clk, RC: &engine.RequestContext{Internal: true}}, nil
+	env := &Env{Engine: engine.New(cfg, p, auth, clk), Clock: clk, RC: &engine.RequestContext{Internal: true}}
+	if err := verifyStartupLLM(ctx, env); err != nil {
+		env.Engine.Close()
+		return nil, err
+	}
+	return env, nil
 }
 
 // Loop answers requests from in until EOF.

@@ -1284,3 +1284,15 @@ internal/temporal/dateparse.tokenize	dateparser/parser.py:1026	P3.15
 internal/temporal/dateparse.timeParser	dateparser/parser.py:160	P3.15
 internal/temporal/dateparse.strptime	dateparser/utils/strptime.py:139	P3.15
 internal/temporal.PopTZOffset	dateparser/timezone_parser.py:87	P3.15
+internal/retain/extract.Extractor.FromContents	engine/retain/fact_extraction.py:3590	P2.25
+internal/retain/extract.ErrBatchAPI	engine/retain/fact_extraction.py:2943	P2.25
+internal/retain/extract.Extractor.fromText	engine/retain/fact_extraction.py:2719	P2.25
+internal/retain/extract.classifyChunkFailures	engine/retain/fact_extraction.py:2719	P2.25
+internal/retain/extract.Extractor.withAutoSplit	engine/retain/fact_extraction.py:2588	P2.25
+internal/retain/extract.Extractor.fromChunk	engine/retain/fact_extraction.py:2087	P2.25
+internal/retain/extract.SettingsFrom	engine/retain/fact_extraction.py:3590	P2.25
+internal/retain/embed.ExtractAndEmbed	engine/retain/orchestrator.py:1440	P2.25
+internal/retain/embed.RemapCausalRelations	engine/retain/orchestrator.py:1550	P2.25
+internal/retain/embed.ProcessExtractedFacts	engine/retain/orchestrator.py:1582	P2.25
+internal/retain/embed.IsDegenerateText	engine/retain/types.py:416	P2.25
+internal/retain/drivertest.verifyStartupLLM	engine/memory_engine.py:1048	P2.25
