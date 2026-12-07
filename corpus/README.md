@@ -61,6 +61,12 @@ Scenario `tags:` name families. Lint checks three of them:
 `chunking`, `batch`, `scopes` and `errors` only select families for gate scripts. `restart_server` env values
 expand `${var}` like request bodies.
 
+Recordings (P2.2, D13): R01–R51 are recorded by Python against `hsfakellm` (`exact-fake`) into
+`recordings/retain/`, with record runs in `recordings/record-runs/R*`. The phase-0 scenarios keep their live
+`gpt-6-luna` recordings. `recordings/retain-gate.tsv` (`scripts/harness/retain_recordings.py`) lists every
+gate scenario with its fixture corpus, source and replay profile. Run gates without `--corpus`. S17 and S30
+replay under `exact`, because their consolidate and reflect steps need auto-consolidation.
+
 ## Quiescence
 
 After every mutating step (POST/PUT/PATCH/DELETE, hermes calls other than GET, clock advances, server

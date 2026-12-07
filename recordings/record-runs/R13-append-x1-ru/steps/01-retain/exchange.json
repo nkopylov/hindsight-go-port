@@ -1,0 +1,49 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r13-append/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Дневник поездки: Дарья Гончар забронировала гостиницу в Суздале на майские праздники.",
+        "timestamp": "2026-02-20T21:00:00+03:00",
+        "document_id": "suzdal-trip",
+        "tags": [
+          "trip"
+        ]
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r13-append",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "2d31c4f0-77bd-449e-98ea-e6a12cf84f40",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Дневник поездки: Дарья Гончар забронировала гостиницу в Суздале на майские праздники.",
+        "document_id": "suzdal-trip",
+        "tags": [
+          "trip"
+        ],
+        "timestamp": "T0-745200.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r13-append",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

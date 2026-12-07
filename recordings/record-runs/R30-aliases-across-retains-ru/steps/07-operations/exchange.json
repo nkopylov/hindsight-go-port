@@ -1,0 +1,285 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r30-aliases/operations",
+  "status": 200,
+  "body": {
+    "bank_id": "r30-aliases",
+    "total": 6,
+    "limit": 20,
+    "offset": 0,
+    "operations": [
+      {
+        "id": "28126497-4bd1-4d59-8ae0-1de9ad22eb2f",
+        "task_type": "retain",
+        "operation_id": "28126497-4bd1-4d59-8ae0-1de9ad22eb2f",
+        "operation_type": "retain",
+        "items_count": 1,
+        "document_id": "honey-3",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:02:00+00:00",
+        "updated_at": "2026-03-01T09:02:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": {
+          "stage": "storing",
+          "at": "2026-03-01T09:02:00+00:00",
+          "processed": 1,
+          "total": 1,
+          "detail": {
+            "facts_committed": 1
+          }
+        }
+      },
+      {
+        "id": "eb2729a9-f432-49b8-946f-2171e1098dda",
+        "task_type": "batch_retain",
+        "operation_id": "eb2729a9-f432-49b8-946f-2171e1098dda",
+        "operation_type": "batch_retain",
+        "items_count": 1,
+        "document_id": "honey-3",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:02:00+00:00",
+        "updated_at": "2026-03-01T09:02:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": null
+      },
+      {
+        "id": "b563a4a9-35d5-496d-88f4-37d80d5296d0",
+        "task_type": "retain",
+        "operation_id": "b563a4a9-35d5-496d-88f4-37d80d5296d0",
+        "operation_type": "retain",
+        "items_count": 1,
+        "document_id": "honey-2",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:01:00+00:00",
+        "updated_at": "2026-03-01T09:01:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": {
+          "stage": "storing",
+          "at": "2026-03-01T09:01:00+00:00",
+          "processed": 1,
+          "total": 1,
+          "detail": {
+            "facts_committed": 1
+          }
+        }
+      },
+      {
+        "id": "20fee4fd-2a13-4340-8acb-243dd26fd3ec",
+        "task_type": "batch_retain",
+        "operation_id": "20fee4fd-2a13-4340-8acb-243dd26fd3ec",
+        "operation_type": "batch_retain",
+        "items_count": 1,
+        "document_id": "honey-2",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:01:00+00:00",
+        "updated_at": "2026-03-01T09:01:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": null
+      },
+      {
+        "id": "2f7656a1-82f7-42e9-bef5-224fc2c623c2",
+        "task_type": "batch_retain",
+        "operation_id": "2f7656a1-82f7-42e9-bef5-224fc2c623c2",
+        "operation_type": "batch_retain",
+        "items_count": 1,
+        "document_id": "honey-1",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:00:00+00:00",
+        "updated_at": "2026-03-01T09:00:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": null
+      },
+      {
+        "id": "1b7edaa4-af28-4452-95fc-50f6e0b56872",
+        "task_type": "retain",
+        "operation_id": "1b7edaa4-af28-4452-95fc-50f6e0b56872",
+        "operation_type": "retain",
+        "items_count": 1,
+        "document_id": "honey-1",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:00:00+00:00",
+        "updated_at": "2026-03-01T09:00:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": {
+          "stage": "storing",
+          "at": "2026-03-01T09:00:00+00:00",
+          "processed": 1,
+          "total": 1,
+          "detail": {
+            "facts_committed": 1
+          }
+        }
+      }
+    ]
+  },
+  "normalized_body": {
+    "bank_id": "r30-aliases",
+    "limit": 20,
+    "offset": 0,
+    "operations": [
+      {
+        "created_at": "T0+120.000000",
+        "details": null,
+        "document_id": "honey-3",
+        "error_message": null,
+        "filename": null,
+        "id": "OP2",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP2",
+        "operation_type": "retain",
+        "progress": {
+          "at": "T0+120.000000",
+          "detail": {
+            "facts_committed": 1
+          },
+          "processed": 1,
+          "stage": "storing",
+          "total": 1
+        },
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "retain",
+        "updated_at": "T0+120.000000"
+      },
+      {
+        "created_at": "T0+120.000000",
+        "details": null,
+        "document_id": "honey-3",
+        "error_message": null,
+        "filename": null,
+        "id": "OP5",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP5",
+        "operation_type": "batch_retain",
+        "progress": null,
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "batch_retain",
+        "updated_at": "T0+120.000000"
+      },
+      {
+        "created_at": "T0+60.000000",
+        "details": null,
+        "document_id": "honey-2",
+        "error_message": null,
+        "filename": null,
+        "id": "OP3",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP3",
+        "operation_type": "retain",
+        "progress": {
+          "at": "T0+60.000000",
+          "detail": {
+            "facts_committed": 1
+          },
+          "processed": 1,
+          "stage": "storing",
+          "total": 1
+        },
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "retain",
+        "updated_at": "T0+60.000000"
+      },
+      {
+        "created_at": "T0+60.000000",
+        "details": null,
+        "document_id": "honey-2",
+        "error_message": null,
+        "filename": null,
+        "id": "OP6",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP6",
+        "operation_type": "batch_retain",
+        "progress": null,
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "batch_retain",
+        "updated_at": "T0+60.000000"
+      },
+      {
+        "created_at": "T0+0.000000",
+        "details": null,
+        "document_id": "honey-1",
+        "error_message": null,
+        "filename": null,
+        "id": "OP4",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP4",
+        "operation_type": "batch_retain",
+        "progress": null,
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "batch_retain",
+        "updated_at": "T0+0.000000"
+      },
+      {
+        "created_at": "T0+0.000000",
+        "details": null,
+        "document_id": "honey-1",
+        "error_message": null,
+        "filename": null,
+        "id": "OP1",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP1",
+        "operation_type": "retain",
+        "progress": {
+          "at": "T0+0.000000",
+          "detail": {
+            "facts_committed": 1
+          },
+          "processed": 1,
+          "stage": "storing",
+          "total": 1
+        },
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "retain",
+        "updated_at": "T0+0.000000"
+      }
+    ],
+    "total": 6
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "scenario": "R18-append-carry-tags",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain-tagged",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r18-carry/memories",
+      "status": 200
+    },
+    {
+      "name": "02-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "03-append-untagged",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r18-carry/memories",
+      "status": 200
+    },
+    {
+      "name": "04-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "05-append-own-tags",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r18-carry/memories",
+      "status": 200
+    },
+    {
+      "name": "06-document-cat-sitting",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r18-carry/documents/cat-sitting",
+      "status": 200
+    },
+    {
+      "name": "07-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r18-carry/operations",
+      "status": 200
+    },
+    {
+      "name": "08-dump",
+      "kind": "dump",
+      "dump": "steps/08-dump/dump"
+    },
+    {
+      "name": "09-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 4,
+      "embeddings": 7
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 8846,
+          "completion_tokens": 540,
+          "total_tokens": 9386
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 74,
+          "total_tokens": 74
+        },
+        "upstream": {
+          "prompt_tokens": 63,
+          "total_tokens": 63
+        }
+      }
+    }
+  }
+}

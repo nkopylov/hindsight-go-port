@@ -1,0 +1,113 @@
+{
+  "scenario": "R39-observation-scopes",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain-per_tag",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r39-scopes/memories",
+      "status": 200
+    },
+    {
+      "name": "02-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "03-retain-combined",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r39-scopes/memories",
+      "status": 200
+    },
+    {
+      "name": "04-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "05-retain-all_combinations",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r39-scopes/memories",
+      "status": 200
+    },
+    {
+      "name": "06-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "07-retain-shared",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r39-scopes/memories",
+      "status": 200
+    },
+    {
+      "name": "08-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "09-retain-explicit",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r39-scopes/memories",
+      "status": 200
+    },
+    {
+      "name": "10-tags",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r39-scopes/tags",
+      "status": 200
+    },
+    {
+      "name": "11-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r39-scopes/operations",
+      "status": 200
+    },
+    {
+      "name": "12-dump",
+      "kind": "dump",
+      "dump": "steps/12-dump/dump"
+    },
+    {
+      "name": "13-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 6,
+      "embeddings": 6
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 14619,
+          "completion_tokens": 411,
+          "total_tokens": 15030
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1
+        },
+        "upstream": {
+          "prompt_tokens": 92,
+          "total_tokens": 92
+        }
+      }
+    }
+  }
+}

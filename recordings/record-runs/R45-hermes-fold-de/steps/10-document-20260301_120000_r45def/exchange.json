@@ -1,0 +1,69 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/hermes-r45/documents/20260301_120000_r45def",
+  "status": 200,
+  "body": {
+    "id": "20260301_120000_r45def",
+    "bank_id": "hermes-r45",
+    "original_text": "[{\"role\": \"user\", \"content\": \"User: Wir treffen uns am Sonntag um zehn am Bootshaus.\", \"timestamp\": \"2026-03-01T12:00:00+01:00\"}, {\"role\": \"assistant\", \"content\": \"Assistant: Notiert: Sonntag, 10 Uhr, Bootshaus.\", \"timestamp\": \"2026-03-01T12:00:00+01:00\"}, {\"role\": \"user\", \"content\": \"User: Sönke Pöppelmann bringt die Paddel mit.\", \"timestamp\": \"2026-03-01T12:01:00+01:00\"}, {\"role\": \"assistant\", \"content\": \"Assistant: Notiert: Paddel von Sönke.\", \"timestamp\": \"2026-03-01T12:01:00+01:00\"}, {\"role\": \"user\", \"content\": \"User: Bei Regen verschieben wir auf den nächsten Sonntag.\", \"timestamp\": \"2026-03-01T12:02:00+01:00\"}, {\"role\": \"assistant\", \"content\": \"Assistant: Notiert: Ausweichtermin eine Woche später.\", \"timestamp\": \"2026-03-01T12:02:00+01:00\"}]",
+    "content_hash": "3f8307f6f7286b25245d30dc231860099d1ca2341c12c3edaf2ebbb1f923d68d",
+    "created_at": "2026-03-01T09:02:00+00:00",
+    "updated_at": "2026-03-01T09:02:00+00:00",
+    "memory_unit_count": 6,
+    "nodes_by_fact_type": {
+      "world": 3,
+      "experience": 3,
+      "observation": 0
+    },
+    "tags": [
+      "session:20260301_120000_r45def"
+    ],
+    "document_metadata": {
+      "platform": "telegram",
+      "session_id": "20260301_120000_r45def"
+    },
+    "retain_params": {
+      "context": "conversation between Hermes Agent and the User",
+      "metadata": {
+        "platform": "telegram",
+        "session_id": "20260301_120000_r45def"
+      },
+      "event_date": "2026-03-01T12:00:00+01:00",
+      "observation_scopes": "shared"
+    },
+    "observation_scopes": "shared",
+    "attachments": null
+  },
+  "normalized_body": {
+    "attachments": null,
+    "bank_id": "hermes-r45",
+    "content_hash": "3f8307f6f7286b25245d30dc231860099d1ca2341c12c3edaf2ebbb1f923d68d",
+    "created_at": "T0+120.000000",
+    "document_metadata": {
+      "platform": "telegram",
+      "session_id": "20260301_120000_r45def"
+    },
+    "id": "20260301_120000_r45def",
+    "memory_unit_count": 6,
+    "nodes_by_fact_type": {
+      "experience": 3,
+      "observation": 0,
+      "world": 3
+    },
+    "observation_scopes": "shared",
+    "original_text": "[{\"role\": \"user\", \"content\": \"User: Wir treffen uns am Sonntag um zehn am Bootshaus.\", \"timestamp\": \"2026-03-01T12:00:00+01:00\"}, {\"role\": \"assistant\", \"content\": \"Assistant: Notiert: Sonntag, 10 Uhr, Bootshaus.\", \"timestamp\": \"2026-03-01T12:00:00+01:00\"}, {\"role\": \"user\", \"content\": \"User: Sönke Pöppelmann bringt die Paddel mit.\", \"timestamp\": \"2026-03-01T12:01:00+01:00\"}, {\"role\": \"assistant\", \"content\": \"Assistant: Notiert: Paddel von Sönke.\", \"timestamp\": \"2026-03-01T12:01:00+01:00\"}, {\"role\": \"user\", \"content\": \"User: Bei Regen verschieben wir auf den nächsten Sonntag.\", \"timestamp\": \"2026-03-01T12:02:00+01:00\"}, {\"role\": \"assistant\", \"content\": \"Assistant: Notiert: Ausweichtermin eine Woche später.\", \"timestamp\": \"2026-03-01T12:02:00+01:00\"}]",
+    "retain_params": {
+      "context": "conversation between Hermes Agent and the User",
+      "event_date": "T0+7200.000000",
+      "metadata": {
+        "platform": "telegram",
+        "session_id": "20260301_120000_r45def"
+      },
+      "observation_scopes": "shared"
+    },
+    "tags": [
+      "session:20260301_120000_r45def"
+    ],
+    "updated_at": "T0+120.000000"
+  }
+}

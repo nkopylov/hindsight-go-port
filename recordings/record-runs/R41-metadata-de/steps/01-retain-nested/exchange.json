@@ -1,0 +1,71 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r41-meta/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Der Kleingartenverein kauft einen gebrauchten Häcksler für 300 Euro.",
+        "timestamp": "2026-02-05T10:00:00+01:00",
+        "metadata": {
+          "preis": {
+            "betrag": "300"
+          }
+        },
+        "document_id": "haecksler"
+      }
+    ],
+    "async": true
+  },
+  "status": 422,
+  "body": {
+    "detail": [
+      {
+        "type": "string_type",
+        "loc": [
+          "body",
+          "items",
+          0,
+          "metadata",
+          "preis"
+        ],
+        "msg": "Input should be a valid string",
+        "input": {
+          "betrag": "300"
+        }
+      }
+    ]
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Der Kleingartenverein kauft einen gebrauchten Häcksler für 300 Euro.",
+        "document_id": "haecksler",
+        "metadata": {
+          "preis": {
+            "betrag": "300"
+          }
+        },
+        "timestamp": "T0-2073600.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "detail": [
+      {
+        "input": {
+          "betrag": "300"
+        },
+        "loc": [
+          "body",
+          "items",
+          0,
+          "metadata",
+          "preis"
+        ],
+        "msg": "Input should be a valid string",
+        "type": "string_type"
+      }
+    ]
+  }
+}

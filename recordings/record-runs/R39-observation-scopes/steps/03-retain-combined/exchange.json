@@ -1,0 +1,53 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r39-scopes/memories",
+  "request": {
+    "items": [
+      {
+        "content": "The chess club meets on Thursdays in the library annexe.",
+        "timestamp": "2026-02-02T18:00:00+00:00",
+        "document_id": "chess-2",
+        "tags": [
+          "family",
+          "chess"
+        ],
+        "observation_scopes": "combined"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r39-scopes",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "2c621f94-6653-4b9d-8913-17728a7c8e4a",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "The chess club meets on Thursdays in the library annexe.",
+        "document_id": "chess-2",
+        "observation_scopes": "combined",
+        "tags": [
+          "family",
+          "chess"
+        ],
+        "timestamp": "T0-2300400.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r39-scopes",
+    "items_count": 1,
+    "operation_id": "OP4",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

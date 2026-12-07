@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/locomo-r49/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Caroline: Hey Melanie! Just wanted to say hi!\nMelanie: Hey Caroline! Good to talk to you again. What's up? Anything new since last time?\nCaroline: Hey Mel! A lot's happened since we last chatted - I just joined a new LGBTQ activist group last Tues. I'm meeting so many cool people who are as passionate as I am about rights and community support. I'm giving my voice and making a real difference, plus it's fulfilling in so many ways. It's just great, you know?\nMelanie: That's awesome, Caroline! Glad to hear you found a great group where you can have an impact. Bet it feels great to be able to speak your truth and stand up for what's right. Want to tell me a bit more about it?\nCaroline: Thanks, Melanie! It's awesome to have our own platform to be ourselves and support others' rights. Our group, 'Connected LGBTQ Activists', is made of all kinds of people investing in positive changes. We have regular meetings, plan events and campaigns, to get together and support each other.\nMelanie: Wow, Caroline, your group sounds awesome! Supporting each other and making good things happen - that's so inspiring! Have you been part of any events or campaigns lately?\nCaroline: Last weekend our city held a pride parade! So many people marched through the streets waving flags, holding signs and celebrating love and diversity. I missed it but it was a powerful reminder that we are not alone in this fight for equality and inclusivity. Change is possible!\nMelanie: Wow, fantastic, Caroline! Bet the atmosphere was incredible. Oh yeah, we went to the beach recently. It was awesome! The kids had such a blast.\nCaroline: Sounds fun! What was the best part? Do you do it often with the kids?\nMelanie: Seeing my kids' faces so happy at the beach was the best! We don't go often, usually only once or twice a year. But those times are always special to spend time together and chill.\nCaroline: Sounds special, those beach trips! Do you have any other summer traditions you all do together? Create those memories!\nMelanie: We always look forward to our family camping trip. We roast marshmallows, tell stories around the campfire and just enjoy each other's company. It's the highlight of our summer!\nCaroline: Wow, Mel, that's awesome! What's your best camping memory?\nMelanie: I'll always remember our camping trip last year when we saw the Perseid meteor shower. It was so amazing lying there and watching the sky light up with streaks of light. We all made wishes and felt so at one with the universe. That's a memory I'll never forget.\nCaroline: Cool! What did it look like?\nMelanie: The sky was so clear and filled with stars, and the meteor shower was amazing - it felt like we were part of something huge and awe-inspiring.\nCaroline: Wow, Mel. That must've been breathtaking!\nMelanie: It was one of those moments where I felt tiny and in awe of the universe. Reminds me how awesome life is - so many little moments like that.\nCaroline: That's great, Mel! What other good memories do you have that make you feel thankful for life?\nMelanie: I'll never forget the day my youngest took her first steps. Seeing her wobble as she took those initial steps really put into perspective how fleeting life is and how lucky I am to be able to share these moments.\nCaroline: Aw, that's sweet, Mel! Those milestones are great reminders of how special our bonds are.\nMelanie: Yeah, they sure are. It's special moments like these that make me appreciate life and how lucky I am to be with my family and have our love.\nCaroline: Wow, Melanie, what a beautiful moment! Lucky you to have such an awesome family!\nMelanie: Thanks, Caroline! I'm really lucky to have my family; they bring so much joy and love.",
+        "timestamp": "2023-07-20T20:56:00+00:00",
+        "document_id": "session_10"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "locomo-r49",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "2710881d-50b3-4f37-b32e-3cdfa2a5d660",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Caroline: Hey Melanie! Just wanted to say hi!\nMelanie: Hey Caroline! Good to talk to you again. What's up? Anything new since last time?\nCaroline: Hey Mel! A lot's happened since we last chatted - I just joined a new LGBTQ activist group last Tues. I'm meeting so many cool people who are as passionate as I am about rights and community support. I'm giving my voice and making a real difference, plus it's fulfilling in so many ways. It's just great, you know?\nMelanie: That's awesome, Caroline! Glad to hear you found a great group where you can have an impact. Bet it feels great to be able to speak your truth and stand up for what's right. Want to tell me a bit more about it?\nCaroline: Thanks, Melanie! It's awesome to have our own platform to be ourselves and support others' rights. Our group, 'Connected LGBTQ Activists', is made of all kinds of people investing in positive changes. We have regular meetings, plan events and campaigns, to get together and support each other.\nMelanie: Wow, Caroline, your group sounds awesome! Supporting each other and making good things happen - that's so inspiring! Have you been part of any events or campaigns lately?\nCaroline: Last weekend our city held a pride parade! So many people marched through the streets waving flags, holding signs and celebrating love and diversity. I missed it but it was a powerful reminder that we are not alone in this fight for equality and inclusivity. Change is possible!\nMelanie: Wow, fantastic, Caroline! Bet the atmosphere was incredible. Oh yeah, we went to the beach recently. It was awesome! The kids had such a blast.\nCaroline: Sounds fun! What was the best part? Do you do it often with the kids?\nMelanie: Seeing my kids' faces so happy at the beach was the best! We don't go often, usually only once or twice a year. But those times are always special to spend time together and chill.\nCaroline: Sounds special, those beach trips! Do you have any other summer traditions you all do together? Create those memories!\nMelanie: We always look forward to our family camping trip. We roast marshmallows, tell stories around the campfire and just enjoy each other's company. It's the highlight of our summer!\nCaroline: Wow, Mel, that's awesome! What's your best camping memory?\nMelanie: I'll always remember our camping trip last year when we saw the Perseid meteor shower. It was so amazing lying there and watching the sky light up with streaks of light. We all made wishes and felt so at one with the universe. That's a memory I'll never forget.\nCaroline: Cool! What did it look like?\nMelanie: The sky was so clear and filled with stars, and the meteor shower was amazing - it felt like we were part of something huge and awe-inspiring.\nCaroline: Wow, Mel. That must've been breathtaking!\nMelanie: It was one of those moments where I felt tiny and in awe of the universe. Reminds me how awesome life is - so many little moments like that.\nCaroline: That's great, Mel! What other good memories do you have that make you feel thankful for life?\nMelanie: I'll never forget the day my youngest took her first steps. Seeing her wobble as she took those initial steps really put into perspective how fleeting life is and how lucky I am to be able to share these moments.\nCaroline: Aw, that's sweet, Mel! Those milestones are great reminders of how special our bonds are.\nMelanie: Yeah, they sure are. It's special moments like these that make me appreciate life and how lucky I am to be with my family and have our love.\nCaroline: Wow, Melanie, what a beautiful moment! Lucky you to have such an awesome family!\nMelanie: Thanks, Caroline! I'm really lucky to have my family; they bring so much joy and love.",
+        "document_id": "session_10",
+        "timestamp": "T0-82469040.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "locomo-r49",
+    "items_count": 1,
+    "operation_id": "OP5",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

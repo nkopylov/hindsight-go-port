@@ -1,0 +1,53 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r39-scopes/memories",
+  "request": {
+    "items": [
+      {
+        "content": "The tournament in Wexley starts at nine on Saturday the 14th.",
+        "timestamp": "2026-02-04T18:00:00+00:00",
+        "document_id": "chess-4",
+        "tags": [
+          "family",
+          "chess"
+        ],
+        "observation_scopes": "shared"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r39-scopes",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "1f534f3a-fdd2-4b18-9e65-dde4ec9857f2",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "The tournament in Wexley starts at nine on Saturday the 14th.",
+        "document_id": "chess-4",
+        "observation_scopes": "shared",
+        "tags": [
+          "family",
+          "chess"
+        ],
+        "timestamp": "T0-2127600.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r39-scopes",
+    "items_count": 1,
+    "operation_id": "OP7",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

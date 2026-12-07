@@ -1,0 +1,53 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r25-tags/documents/ladder",
+  "status": 200,
+  "body": {
+    "id": "ladder",
+    "bank_id": "r25-tags",
+    "original_text": "Ysolde Vey lent her ladder to the bakery so they could clean the gutters.",
+    "content_hash": "2c64061038c8a9153ce1c9c29874c8a713e30ec167ed2f75076718b730b9b225",
+    "created_at": "2026-03-01T09:00:00+00:00",
+    "updated_at": "2026-03-01T10:00:00+00:00",
+    "memory_unit_count": 1,
+    "nodes_by_fact_type": {
+      "world": 1,
+      "experience": 0,
+      "observation": 0
+    },
+    "tags": [
+      "neighbours",
+      "tools"
+    ],
+    "document_metadata": null,
+    "retain_params": {
+      "event_date": "2026-02-18T15:00:00+00:00"
+    },
+    "observation_scopes": null,
+    "attachments": null
+  },
+  "normalized_body": {
+    "attachments": null,
+    "bank_id": "r25-tags",
+    "content_hash": "2c64061038c8a9153ce1c9c29874c8a713e30ec167ed2f75076718b730b9b225",
+    "created_at": "T0+0.000000",
+    "document_metadata": null,
+    "id": "ladder",
+    "memory_unit_count": 1,
+    "nodes_by_fact_type": {
+      "experience": 0,
+      "observation": 0,
+      "world": 1
+    },
+    "observation_scopes": null,
+    "original_text": "Ysolde Vey lent her ladder to the bakery so they could clean the gutters.",
+    "retain_params": {
+      "event_date": "T0-928800.000000"
+    },
+    "tags": [
+      "neighbours",
+      "tools"
+    ],
+    "updated_at": "T0+3600.000000"
+  }
+}

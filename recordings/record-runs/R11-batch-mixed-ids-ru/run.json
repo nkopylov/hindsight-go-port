@@ -1,0 +1,79 @@
+{
+  "scenario": "R11-batch-mixed-ids-ru",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain-batch-async",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r11-batch/memories",
+      "status": 400
+    },
+    {
+      "name": "02-retain-batch-sync",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r11-batch/memories",
+      "status": 200
+    },
+    {
+      "name": "03-document-playground",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r11-batch/documents/playground",
+      "status": 200
+    },
+    {
+      "name": "04-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r11-batch/operations",
+      "status": 200
+    },
+    {
+      "name": "05-dump",
+      "kind": "dump",
+      "dump": "steps/05-dump/dump"
+    },
+    {
+      "name": "06-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 5,
+      "embeddings": 5
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 11713,
+          "completion_tokens": 353,
+          "total_tokens": 12066
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1
+        },
+        "upstream": {
+          "prompt_tokens": 62,
+          "total_tokens": 62
+        }
+      }
+    }
+  }
+}

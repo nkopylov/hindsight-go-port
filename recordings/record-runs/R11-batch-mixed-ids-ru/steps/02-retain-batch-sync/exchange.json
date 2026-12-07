@@ -1,0 +1,81 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r11-batch/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Нина Лысенко сдала отчёт о ремонте детской площадки в управу.",
+        "timestamp": "2026-02-23T09:00:00+03:00",
+        "document_id": "playground"
+      },
+      {
+        "content": "Управа выделила на ремонт площадки сорок тысяч рублей.",
+        "timestamp": "2026-02-23T09:30:00+03:00"
+      },
+      {
+        "content": "Подрядчик Олег Коваль обещал закончить качели к первому апреля.",
+        "timestamp": "2026-02-23T10:00:00+03:00",
+        "document_id": "playground"
+      },
+      {
+        "content": "Жители двора попросили поставить скамейку у песочницы.",
+        "timestamp": "2026-02-23T10:30:00+03:00"
+      }
+    ],
+    "async": false
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r11-batch",
+    "items_count": 4,
+    "async": false,
+    "operation_id": null,
+    "operation_ids": null,
+    "usage": {
+      "input_tokens": 11713,
+      "output_tokens": 353,
+      "total_tokens": 12066,
+      "cached_tokens": 0,
+      "thoughts_tokens": 0
+    }
+  },
+  "normalized_request": {
+    "async": false,
+    "items": [
+      {
+        "content": "Нина Лысенко сдала отчёт о ремонте детской площадки в управу.",
+        "document_id": "playground",
+        "timestamp": "T0-529200.000000"
+      },
+      {
+        "content": "Управа выделила на ремонт площадки сорок тысяч рублей.",
+        "timestamp": "T0-527400.000000"
+      },
+      {
+        "content": "Подрядчик Олег Коваль обещал закончить качели к первому апреля.",
+        "document_id": "playground",
+        "timestamp": "T0-525600.000000"
+      },
+      {
+        "content": "Жители двора попросили поставить скамейку у песочницы.",
+        "timestamp": "T0-523800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": false,
+    "bank_id": "r11-batch",
+    "items_count": 4,
+    "operation_id": null,
+    "operation_ids": null,
+    "success": true,
+    "usage": {
+      "cached_tokens": 0,
+      "input_tokens": 11713,
+      "output_tokens": 353,
+      "thoughts_tokens": 0,
+      "total_tokens": 12066
+    }
+  }
+}

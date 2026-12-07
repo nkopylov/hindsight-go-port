@@ -1,0 +1,73 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/hermes-r44/memories",
+  "request": {
+    "items": [
+      {
+        "content": "[{\"role\": \"user\", \"content\": \"\u041f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u0435\u043b\u044c: \u0417\u0430\u043f\u043e\u043c\u043d\u0438, \u0447\u0442\u043e \u0443 \u0410\u043b\u0438\u043d\u044b \u0434\u0435\u043d\u044c \u0440\u043e\u0436\u0434\u0435\u043d\u0438\u044f 14 \u043c\u0430\u0440\u0442\u0430.\", \"timestamp\": \"2026-03-01T10:15:00+01:00\"}, {\"role\": \"assistant\", \"content\": \"\u0410\u0441\u0441\u0438\u0441\u0442\u0435\u043d\u0442: \u0417\u0430\u043f\u043e\u043c\u043d\u0438\u043b: \u0434\u0435\u043d\u044c \u0440\u043e\u0436\u0434\u0435\u043d\u0438\u044f \u0410\u043b\u0438\u043d\u044b \u2014 14 \u043c\u0430\u0440\u0442\u0430.\", \"timestamp\": \"2026-03-01T10:15:00+01:00\"}]",
+        "timestamp": "2026-03-01T10:15:00+01:00",
+        "context": "conversation between Hermes Agent and the User",
+        "metadata": {
+          "session_id": "20260301_101500_r44abc",
+          "platform": "telegram"
+        },
+        "document_id": "20260301_101500_r44abc",
+        "resolve_entities": true,
+        "tags": [
+          "session:20260301_101500_r44abc"
+        ],
+        "observation_scopes": "shared",
+        "update_mode": "append",
+        "entities": null,
+        "strategy": null
+      }
+    ],
+    "async": true,
+    "operation_id": "3f0c1a52-0d4e-4b8a-9a51-000000004401",
+    "document_tags": null
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "hermes-r44",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "3f0c1a52-0d4e-4b8a-9a51-000000004401",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "document_tags": null,
+    "items": [
+      {
+        "content": "[{\"role\": \"user\", \"content\": \"Пользователь: Запомни, что у Алины день рождения 14 марта.\", \"timestamp\": \"2026-03-01T10:15:00+01:00\"}, {\"role\": \"assistant\", \"content\": \"Ассистент: Запомнил: день рождения Алины — 14 марта.\", \"timestamp\": \"2026-03-01T10:15:00+01:00\"}]",
+        "context": "conversation between Hermes Agent and the User",
+        "document_id": "20260301_101500_r44abc",
+        "entities": null,
+        "metadata": {
+          "platform": "telegram",
+          "session_id": "20260301_101500_r44abc"
+        },
+        "observation_scopes": "shared",
+        "resolve_entities": true,
+        "strategy": null,
+        "tags": [
+          "session:20260301_101500_r44abc"
+        ],
+        "timestamp": "T0+900.000000",
+        "update_mode": "append"
+      }
+    ],
+    "operation_id": "OP2"
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "hermes-r44",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

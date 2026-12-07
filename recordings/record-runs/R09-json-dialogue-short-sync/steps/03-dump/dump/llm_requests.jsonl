@@ -1,0 +1,2 @@
+{"bank_id":"r09-dialogue","cached_tokens":null,"input_tokens":2994,"model":"openai/gpt-6-luna","operation":"retain","output_tokens":257,"provider":"openrouter","scope":"retain_extract_facts","status":"success","thoughts_tokens":null}
+{"bank_id":"r09-dialogue","cached_tokens":null,"input_tokens":64,"model":"openai/text-embedding-3-small","operation":"retain","output_tokens":null,"provider":"openai","scope":"embedding_document","status":"success","thoughts_tokens":null}

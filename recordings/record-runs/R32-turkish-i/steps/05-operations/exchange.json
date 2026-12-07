@@ -1,0 +1,197 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r32-turkish/operations",
+  "status": 200,
+  "body": {
+    "bank_id": "r32-turkish",
+    "total": 4,
+    "limit": 20,
+    "offset": 0,
+    "operations": [
+      {
+        "id": "78da8f17-e5b9-4630-a55d-26028d447a92",
+        "task_type": "retain",
+        "operation_id": "78da8f17-e5b9-4630-a55d-26028d447a92",
+        "operation_type": "retain",
+        "items_count": 1,
+        "document_id": "ipek-2",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:01:00+00:00",
+        "updated_at": "2026-03-01T09:01:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": {
+          "stage": "storing",
+          "at": "2026-03-01T09:01:00+00:00",
+          "processed": 1,
+          "total": 1,
+          "detail": {
+            "facts_committed": 1
+          }
+        }
+      },
+      {
+        "id": "8b6a4537-e702-41fd-a758-e3c5bce60771",
+        "task_type": "batch_retain",
+        "operation_id": "8b6a4537-e702-41fd-a758-e3c5bce60771",
+        "operation_type": "batch_retain",
+        "items_count": 1,
+        "document_id": "ipek-2",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:01:00+00:00",
+        "updated_at": "2026-03-01T09:01:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": null
+      },
+      {
+        "id": "ce85b6b0-7838-4a4c-be7d-cc8e36e13823",
+        "task_type": "retain",
+        "operation_id": "ce85b6b0-7838-4a4c-be7d-cc8e36e13823",
+        "operation_type": "retain",
+        "items_count": 1,
+        "document_id": "ipek",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:00:00+00:00",
+        "updated_at": "2026-03-01T09:00:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": {
+          "stage": "storing",
+          "at": "2026-03-01T09:00:00+00:00",
+          "processed": 1,
+          "total": 1,
+          "detail": {
+            "facts_committed": 1
+          }
+        }
+      },
+      {
+        "id": "47de1821-c3da-48aa-8bc8-ac94efad9cf3",
+        "task_type": "batch_retain",
+        "operation_id": "47de1821-c3da-48aa-8bc8-ac94efad9cf3",
+        "operation_type": "batch_retain",
+        "items_count": 1,
+        "document_id": "ipek",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:00:00+00:00",
+        "updated_at": "2026-03-01T09:00:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": null
+      }
+    ]
+  },
+  "normalized_body": {
+    "bank_id": "r32-turkish",
+    "limit": 20,
+    "offset": 0,
+    "operations": [
+      {
+        "created_at": "T0+60.000000",
+        "details": null,
+        "document_id": "ipek-2",
+        "error_message": null,
+        "filename": null,
+        "id": "OP2",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP2",
+        "operation_type": "retain",
+        "progress": {
+          "at": "T0+60.000000",
+          "detail": {
+            "facts_committed": 1
+          },
+          "processed": 1,
+          "stage": "storing",
+          "total": 1
+        },
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "retain",
+        "updated_at": "T0+60.000000"
+      },
+      {
+        "created_at": "T0+60.000000",
+        "details": null,
+        "document_id": "ipek-2",
+        "error_message": null,
+        "filename": null,
+        "id": "OP4",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP4",
+        "operation_type": "batch_retain",
+        "progress": null,
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "batch_retain",
+        "updated_at": "T0+60.000000"
+      },
+      {
+        "created_at": "T0+0.000000",
+        "details": null,
+        "document_id": "ipek",
+        "error_message": null,
+        "filename": null,
+        "id": "OP1",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP1",
+        "operation_type": "retain",
+        "progress": {
+          "at": "T0+0.000000",
+          "detail": {
+            "facts_committed": 1
+          },
+          "processed": 1,
+          "stage": "storing",
+          "total": 1
+        },
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "retain",
+        "updated_at": "T0+0.000000"
+      },
+      {
+        "created_at": "T0+0.000000",
+        "details": null,
+        "document_id": "ipek",
+        "error_message": null,
+        "filename": null,
+        "id": "OP3",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP3",
+        "operation_type": "batch_retain",
+        "progress": null,
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "batch_retain",
+        "updated_at": "T0+0.000000"
+      }
+    ],
+    "total": 4
+  }
+}

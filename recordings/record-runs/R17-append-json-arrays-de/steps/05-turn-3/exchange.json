@@ -1,0 +1,45 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r17-append/memories",
+  "request": {
+    "items": [
+      {
+        "content": "[{\"role\": \"user\", \"content\": \"Der Umzug selbst beginnt Samstag um 8 Uhr in der Lindenstraße 4.\"}, {\"role\": \"assistant\", \"content\": \"Notiert: Samstag, 8 Uhr.\"}]",
+        "timestamp": "2026-02-27T20:20:00+01:00",
+        "document_id": "umzug-chat",
+        "update_mode": "append"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r17-append",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "268b8dfb-2b77-4146-9e60-efbb83bfe1ed",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "[{\"role\": \"user\", \"content\": \"Der Umzug selbst beginnt Samstag um 8 Uhr in der Lindenstraße 4.\"}, {\"role\": \"assistant\", \"content\": \"Notiert: Samstag, 8 Uhr.\"}]",
+        "document_id": "umzug-chat",
+        "timestamp": "T0-135600.000000",
+        "update_mode": "append"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r17-append",
+    "items_count": 1,
+    "operation_id": "OP7",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

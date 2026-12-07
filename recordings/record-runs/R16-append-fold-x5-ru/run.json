@@ -1,0 +1,129 @@
+{
+  "scenario": "R16-append-fold-x5-ru",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-restart_server",
+      "kind": "restart_server"
+    },
+    {
+      "name": "02-append-1",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r16-fold/memories",
+      "status": 200
+    },
+    {
+      "name": "03-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "04-append-2",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r16-fold/memories",
+      "status": 200
+    },
+    {
+      "name": "05-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "06-append-3",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r16-fold/memories",
+      "status": 200
+    },
+    {
+      "name": "07-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "08-append-4",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r16-fold/memories",
+      "status": 200
+    },
+    {
+      "name": "09-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "10-append-5",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r16-fold/memories",
+      "status": 200
+    },
+    {
+      "name": "11-wait_quiescent",
+      "kind": "wait_quiescent"
+    },
+    {
+      "name": "12-restart_server",
+      "kind": "restart_server"
+    },
+    {
+      "name": "13-wait_quiescent",
+      "kind": "wait_quiescent"
+    },
+    {
+      "name": "14-document-dacha-session",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r16-fold/documents/dacha-session",
+      "status": 200
+    },
+    {
+      "name": "15-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r16-fold/operations",
+      "status": 200
+    },
+    {
+      "name": "16-dump",
+      "kind": "dump",
+      "dump": "steps/16-dump/dump"
+    },
+    {
+      "name": "17-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 4,
+      "embeddings": 13
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 12,
+          "completion_tokens": 3,
+          "total_tokens": 15
+        },
+        "upstream": {
+          "prompt_tokens": 3199,
+          "completion_tokens": 887,
+          "total_tokens": 4086
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 3,
+          "total_tokens": 3
+        },
+        "upstream": {
+          "prompt_tokens": 165,
+          "total_tokens": 165
+        }
+      }
+    }
+  }
+}

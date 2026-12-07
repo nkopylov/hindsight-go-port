@@ -1,0 +1,59 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r42-errors/memories",
+  "request": {
+    "items": [
+      {
+        "content": "A retain with a malformed operation id.",
+        "timestamp": "2026-02-06T10:00:00+00:00",
+        "document_id": "bad-op"
+      }
+    ],
+    "operation_id": "not-a-uuid",
+    "async": true
+  },
+  "status": 422,
+  "body": {
+    "detail": [
+      {
+        "type": "value_error",
+        "loc": [
+          "body",
+          "operation_id"
+        ],
+        "msg": "Value error, operation_id must be a valid UUID",
+        "input": "not-a-uuid",
+        "ctx": {
+          "error": {}
+        }
+      }
+    ]
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "A retain with a malformed operation id.",
+        "document_id": "bad-op",
+        "timestamp": "T0-1983600.000000"
+      }
+    ],
+    "operation_id": "not-a-uuid"
+  },
+  "normalized_body": {
+    "detail": [
+      {
+        "ctx": {
+          "error": {}
+        },
+        "input": "not-a-uuid",
+        "loc": [
+          "body",
+          "operation_id"
+        ],
+        "msg": "Value error, operation_id must be a valid UUID",
+        "type": "value_error"
+      }
+    ]
+  }
+}

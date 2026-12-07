@@ -1,0 +1,53 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r39-scopes/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Corvin Hale signed the twins up for the junior chess club.",
+        "timestamp": "2026-02-01T18:00:00+00:00",
+        "document_id": "chess-1",
+        "tags": [
+          "family",
+          "chess"
+        ],
+        "observation_scopes": "per_tag"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r39-scopes",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "b1543df8-4f74-4295-91f4-2cc54eed5e0b",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Corvin Hale signed the twins up for the junior chess club.",
+        "document_id": "chess-1",
+        "observation_scopes": "per_tag",
+        "tags": [
+          "family",
+          "chess"
+        ],
+        "timestamp": "T0-2386800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r39-scopes",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

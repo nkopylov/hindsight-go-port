@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r38-dates/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Автобус номер семь теперь ходит до новой больницы.",
+        "timestamp": "",
+        "document_id": "bus-empty"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r38-dates",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "ea460a5f-01ab-44f6-8bf4-144cabec6ea0",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Автобус номер семь теперь ходит до новой больницы.",
+        "document_id": "bus-empty",
+        "timestamp": ""
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r38-dates",
+    "items_count": 1,
+    "operation_id": "OP5",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

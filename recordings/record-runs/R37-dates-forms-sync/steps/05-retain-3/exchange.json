@@ -1,0 +1,55 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r37-dates/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Saskia Ivers called from Halifax about the shipping crate.",
+        "timestamp": "2026-02-03T16:45:00-05:00",
+        "document_id": "date-3"
+      }
+    ],
+    "async": false
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r37-dates",
+    "items_count": 1,
+    "async": false,
+    "operation_id": null,
+    "operation_ids": null,
+    "usage": {
+      "input_tokens": 2924,
+      "output_tokens": 92,
+      "total_tokens": 3016,
+      "cached_tokens": 0,
+      "thoughts_tokens": 0
+    }
+  },
+  "normalized_request": {
+    "async": false,
+    "items": [
+      {
+        "content": "Saskia Ivers called from Halifax about the shipping crate.",
+        "document_id": "date-3",
+        "timestamp": "T0-2200500.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": false,
+    "bank_id": "r37-dates",
+    "items_count": 1,
+    "operation_id": null,
+    "operation_ids": null,
+    "success": true,
+    "usage": {
+      "cached_tokens": 0,
+      "input_tokens": 2924,
+      "output_tokens": 92,
+      "thoughts_tokens": 0,
+      "total_tokens": 3016
+    }
+  }
+}

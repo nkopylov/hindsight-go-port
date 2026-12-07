@@ -1,0 +1,59 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r50-carry/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Шапочку и очки нужно купить до первого занятия.",
+        "timestamp": "2026-02-09T18:10:00+03:00",
+        "document_id": "swimming",
+        "tags": [],
+        "update_mode": "append"
+      }
+    ],
+    "async": false
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r50-carry",
+    "items_count": 1,
+    "async": false,
+    "operation_id": null,
+    "operation_ids": null,
+    "usage": {
+      "input_tokens": 2957,
+      "output_tokens": 244,
+      "total_tokens": 3201,
+      "cached_tokens": 0,
+      "thoughts_tokens": 0
+    }
+  },
+  "normalized_request": {
+    "async": false,
+    "items": [
+      {
+        "content": "Шапочку и очки нужно купить до первого занятия.",
+        "document_id": "swimming",
+        "tags": [],
+        "timestamp": "T0-1705800.000000",
+        "update_mode": "append"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": false,
+    "bank_id": "r50-carry",
+    "items_count": 1,
+    "operation_id": null,
+    "operation_ids": null,
+    "success": true,
+    "usage": {
+      "cached_tokens": 0,
+      "input_tokens": 2957,
+      "output_tokens": 244,
+      "thoughts_tokens": 0,
+      "total_tokens": 3201
+    }
+  }
+}

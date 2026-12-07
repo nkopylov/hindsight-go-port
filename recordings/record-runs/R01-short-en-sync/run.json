@@ -1,0 +1,58 @@
+{
+  "scenario": "R01-short-en-sync",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r01-short/memories",
+      "status": 200
+    },
+    {
+      "name": "02-document-footbridge",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r01-short/documents/footbridge",
+      "status": 200
+    },
+    {
+      "name": "03-dump",
+      "kind": "dump",
+      "dump": "steps/03-dump/dump"
+    },
+    {
+      "name": "04-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 2,
+      "embeddings": 2
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "upstream": {
+          "prompt_tokens": 2945,
+          "completion_tokens": 105,
+          "total_tokens": 3050
+        }
+      },
+      "embeddings": {
+        "upstream": {
+          "prompt_tokens": 31,
+          "total_tokens": 31
+        }
+      }
+    }
+  }
+}

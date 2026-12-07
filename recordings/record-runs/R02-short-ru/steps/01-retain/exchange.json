@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r02-short/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Вера Мельник договорилась с соседом Глебом Ткачом, что он будет поливать её помидоры, пока она в отпуске в Казани.",
+        "timestamp": "2026-02-26T19:05:00+03:00",
+        "document_id": "garden-ru"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r02-short",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "3c91bcfc-cd1b-45c2-a481-79c11ca6daa1",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Вера Мельник договорилась с соседом Глебом Ткачом, что он будет поливать её помидоры, пока она в отпуске в Казани.",
+        "document_id": "garden-ru",
+        "timestamp": "T0-233700.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r02-short",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r36-dates/memories",
+  "request": {
+    "items": [
+      {
+        "content": "In drei Wochen fängt sie an; Ende des Monats kündigt sie ihre alte Stelle.",
+        "timestamp": "2026-02-26T18:20:00+01:00",
+        "document_id": "job-3"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r36-dates",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "b8e23b97-8a33-4128-b418-2d1aa7042fbe",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "In drei Wochen fängt sie an; Ende des Monats kündigt sie ihre alte Stelle.",
+        "document_id": "job-3",
+        "timestamp": "T0-229200.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r36-dates",
+    "items_count": 1,
+    "operation_id": "OP5",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

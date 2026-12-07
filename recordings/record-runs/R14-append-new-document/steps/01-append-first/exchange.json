@@ -1,0 +1,45 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r14-append/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Session note: Imke Jaspers starts the evening pottery course on 10 March.",
+        "timestamp": "2026-02-26T18:00:00+01:00",
+        "document_id": "pottery",
+        "update_mode": "append"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r14-append",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "a9a316ac-41f2-412f-924f-2a3064c3c829",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Session note: Imke Jaspers starts the evening pottery course on 10 March.",
+        "document_id": "pottery",
+        "timestamp": "T0-230400.000000",
+        "update_mode": "append"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r14-append",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r17-append/memories",
+  "request": {
+    "items": [
+      {
+        "content": "[{\"role\": \"user\", \"content\": \"Erinnere mich: Paul Kötter leiht uns am Freitag seinen Anhänger.\"}, {\"role\": \"assistant\", \"content\": \"Notiert: Anhänger am Freitag.\"}]",
+        "timestamp": "2026-02-27T20:00:00+01:00",
+        "document_id": "umzug-chat",
+        "update_mode": null
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r17-append",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "1d973a1a-130d-41d5-97d3-286436127507",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "[{\"role\": \"user\", \"content\": \"Erinnere mich: Paul Kötter leiht uns am Freitag seinen Anhänger.\"}, {\"role\": \"assistant\", \"content\": \"Notiert: Anhänger am Freitag.\"}]",
+        "document_id": "umzug-chat",
+        "timestamp": "T0-136800.000000",
+        "update_mode": null
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r17-append",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

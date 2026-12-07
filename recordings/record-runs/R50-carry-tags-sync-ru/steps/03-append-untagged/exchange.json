@@ -1,0 +1,57 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r50-carry/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Тренировки по вторникам и четвергам в семь вечера.",
+        "timestamp": "2026-02-09T18:05:00+03:00",
+        "document_id": "swimming",
+        "update_mode": "append"
+      }
+    ],
+    "async": false
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r50-carry",
+    "items_count": 1,
+    "async": false,
+    "operation_id": null,
+    "operation_ids": null,
+    "usage": {
+      "input_tokens": 2945,
+      "output_tokens": 172,
+      "total_tokens": 3117,
+      "cached_tokens": 0,
+      "thoughts_tokens": 0
+    }
+  },
+  "normalized_request": {
+    "async": false,
+    "items": [
+      {
+        "content": "Тренировки по вторникам и четвергам в семь вечера.",
+        "document_id": "swimming",
+        "timestamp": "T0-1706100.000000",
+        "update_mode": "append"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": false,
+    "bank_id": "r50-carry",
+    "items_count": 1,
+    "operation_id": null,
+    "operation_ids": null,
+    "success": true,
+    "usage": {
+      "cached_tokens": 0,
+      "input_tokens": 2945,
+      "output_tokens": 172,
+      "thoughts_tokens": 0,
+      "total_tokens": 3117
+    }
+  }
+}

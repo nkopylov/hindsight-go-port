@@ -1,0 +1,109 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r04-chunks/operations",
+  "status": 200,
+  "body": {
+    "bank_id": "r04-chunks",
+    "total": 2,
+    "limit": 20,
+    "offset": 0,
+    "operations": [
+      {
+        "id": "e22eba16-a428-411c-8eeb-0fdfb5427f46",
+        "task_type": "retain",
+        "operation_id": "e22eba16-a428-411c-8eeb-0fdfb5427f46",
+        "operation_type": "retain",
+        "items_count": 1,
+        "document_id": "zarechye-chronicle",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:00:00+00:00",
+        "updated_at": "2026-03-01T09:00:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": {
+          "stage": "storing",
+          "at": "2026-03-01T09:00:00+00:00",
+          "processed": 3,
+          "total": 3,
+          "detail": {
+            "facts_committed": 30
+          }
+        }
+      },
+      {
+        "id": "74006771-f376-4da1-a75b-1ddc934947f1",
+        "task_type": "batch_retain",
+        "operation_id": "74006771-f376-4da1-a75b-1ddc934947f1",
+        "operation_type": "batch_retain",
+        "items_count": 1,
+        "document_id": "zarechye-chronicle",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:00:00+00:00",
+        "updated_at": "2026-03-01T09:00:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": null
+      }
+    ]
+  },
+  "normalized_body": {
+    "bank_id": "r04-chunks",
+    "limit": 20,
+    "offset": 0,
+    "operations": [
+      {
+        "created_at": "T0+0.000000",
+        "details": null,
+        "document_id": "zarechye-chronicle",
+        "error_message": null,
+        "filename": null,
+        "id": "OP1",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP1",
+        "operation_type": "retain",
+        "progress": {
+          "at": "T0+0.000000",
+          "detail": {
+            "facts_committed": 30
+          },
+          "processed": 3,
+          "stage": "storing",
+          "total": 3
+        },
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "retain",
+        "updated_at": "T0+0.000000"
+      },
+      {
+        "created_at": "T0+0.000000",
+        "details": null,
+        "document_id": "zarechye-chronicle",
+        "error_message": null,
+        "filename": null,
+        "id": "OP2",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP2",
+        "operation_type": "batch_retain",
+        "progress": null,
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "batch_retain",
+        "updated_at": "T0+0.000000"
+      }
+    ],
+    "total": 2
+  }
+}

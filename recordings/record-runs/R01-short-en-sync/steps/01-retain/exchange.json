@@ -1,0 +1,57 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r01-short/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Hollis Okafor replaced the rotten planks of the footbridge behind the school and asked the parish for a tin of tar.",
+        "timestamp": "2026-02-27T16:20:00+01:00",
+        "context": "parish council notes",
+        "document_id": "footbridge"
+      }
+    ],
+    "async": false
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r01-short",
+    "items_count": 1,
+    "async": false,
+    "operation_id": null,
+    "operation_ids": null,
+    "usage": {
+      "input_tokens": 2941,
+      "output_tokens": 104,
+      "total_tokens": 3045,
+      "cached_tokens": 0,
+      "thoughts_tokens": 0
+    }
+  },
+  "normalized_request": {
+    "async": false,
+    "items": [
+      {
+        "content": "Hollis Okafor replaced the rotten planks of the footbridge behind the school and asked the parish for a tin of tar.",
+        "context": "parish council notes",
+        "document_id": "footbridge",
+        "timestamp": "T0-150000.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": false,
+    "bank_id": "r01-short",
+    "items_count": 1,
+    "operation_id": null,
+    "operation_ids": null,
+    "success": true,
+    "usage": {
+      "cached_tokens": 0,
+      "input_tokens": 2941,
+      "output_tokens": 104,
+      "thoughts_tokens": 0,
+      "total_tokens": 3045
+    }
+  }
+}

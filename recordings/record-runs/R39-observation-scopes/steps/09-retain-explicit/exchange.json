@@ -1,0 +1,69 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r39-scopes/memories",
+  "request": {
+    "items": [
+      {
+        "content": "The twins need new chess clocks before the tournament.",
+        "timestamp": "2026-02-05T18:00:00+00:00",
+        "document_id": "chess-5",
+        "tags": [
+          "family",
+          "chess"
+        ],
+        "observation_scopes": [
+          [
+            "family"
+          ],
+          [
+            "chess",
+            "family"
+          ]
+        ]
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r39-scopes",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "54eaa7a1-f741-4049-8cac-2f0fe34c3493",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "The twins need new chess clocks before the tournament.",
+        "document_id": "chess-5",
+        "observation_scopes": [
+          [
+            "family"
+          ],
+          [
+            "chess",
+            "family"
+          ]
+        ],
+        "tags": [
+          "family",
+          "chess"
+        ],
+        "timestamp": "T0-2041200.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r39-scopes",
+    "items_count": 1,
+    "operation_id": "OP9",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

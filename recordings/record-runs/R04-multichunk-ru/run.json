@@ -1,0 +1,73 @@
+{
+  "scenario": "R04-multichunk-ru",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r04-chunks/memories",
+      "status": 200
+    },
+    {
+      "name": "02-document-zarechye-chronicle",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r04-chunks/documents/zarechye-chronicle",
+      "status": 200
+    },
+    {
+      "name": "03-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r04-chunks/operations",
+      "status": 200
+    },
+    {
+      "name": "04-dump",
+      "kind": "dump",
+      "dump": "steps/04-dump/dump"
+    },
+    {
+      "name": "05-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 4,
+      "embeddings": 31
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 10887,
+          "completion_tokens": 2727,
+          "total_tokens": 13614
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 12,
+          "total_tokens": 12
+        },
+        "upstream": {
+          "prompt_tokens": 518,
+          "total_tokens": 518
+        }
+      }
+    }
+  }
+}

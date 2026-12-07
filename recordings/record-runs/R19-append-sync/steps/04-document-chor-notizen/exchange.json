@@ -1,0 +1,47 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r19-append/documents/chor-notizen",
+  "status": 200,
+  "body": {
+    "id": "chor-notizen",
+    "bank_id": "r19-append",
+    "original_text": "Thea Möllenbeck übernimmt ab März die Kasse des Chors.\nDie Chorprobe am 6. März fällt wegen der Orgelreparatur aus.",
+    "content_hash": "3c161afdfa9bb6a2ce9cdbc778ce69ad15960cf826507b8710957d78e8a8ff48",
+    "created_at": "2026-03-01T09:00:00+00:00",
+    "updated_at": "2026-03-01T09:05:00+00:00",
+    "memory_unit_count": 2,
+    "nodes_by_fact_type": {
+      "world": 2,
+      "experience": 0,
+      "observation": 0
+    },
+    "tags": [],
+    "document_metadata": null,
+    "retain_params": {
+      "event_date": "2026-02-21T20:05:00+01:00"
+    },
+    "observation_scopes": null,
+    "attachments": null
+  },
+  "normalized_body": {
+    "attachments": null,
+    "bank_id": "r19-append",
+    "content_hash": "3c161afdfa9bb6a2ce9cdbc778ce69ad15960cf826507b8710957d78e8a8ff48",
+    "created_at": "T0+0.000000",
+    "document_metadata": null,
+    "id": "chor-notizen",
+    "memory_unit_count": 2,
+    "nodes_by_fact_type": {
+      "experience": 0,
+      "observation": 0,
+      "world": 2
+    },
+    "observation_scopes": null,
+    "original_text": "Thea Möllenbeck übernimmt ab März die Kasse des Chors.\nDie Chorprobe am 6. März fällt wegen der Orgelreparatur aus.",
+    "retain_params": {
+      "event_date": "T0-654900.000000"
+    },
+    "tags": [],
+    "updated_at": "T0+300.000000"
+  }
+}

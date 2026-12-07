@@ -1,0 +1,35 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r39-scopes/tags",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "tag": "chess",
+        "count": 5
+      },
+      {
+        "tag": "family",
+        "count": 5
+      }
+    ],
+    "total": 2,
+    "limit": 100,
+    "offset": 0
+  },
+  "normalized_body": {
+    "items": [
+      {
+        "count": 5,
+        "tag": "chess"
+      },
+      {
+        "count": 5,
+        "tag": "family"
+      }
+    ],
+    "limit": 100,
+    "offset": 0,
+    "total": 2
+  }
+}

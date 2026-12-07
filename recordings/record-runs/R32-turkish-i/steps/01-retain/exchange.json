@@ -1,0 +1,63 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r32-turkish/memories",
+  "request": {
+    "items": [
+      {
+        "content": "İpek Işıklar moved from İzmir to Ilsenburg and now teaches Turkish at the adult education centre.",
+        "timestamp": "2026-02-11T09:00:00+01:00",
+        "document_id": "ipek",
+        "entities": [
+          {
+            "text": "İpek Işıklar",
+            "type": "PERSON"
+          },
+          {
+            "text": "İzmir",
+            "type": "LOCATION"
+          }
+        ]
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r32-turkish",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "47de1821-c3da-48aa-8bc8-ac94efad9cf3",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "İpek Işıklar moved from İzmir to Ilsenburg and now teaches Turkish at the adult education centre.",
+        "document_id": "ipek",
+        "entities": [
+          {
+            "text": "İpek Işıklar",
+            "type": "PERSON"
+          },
+          {
+            "text": "İzmir",
+            "type": "LOCATION"
+          }
+        ],
+        "timestamp": "T0-1558800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r32-turkish",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

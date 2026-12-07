@@ -1,0 +1,45 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r41-meta/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Der Häcksler wird im Geräteschuppen neben dem Rasenmäher stehen.",
+        "timestamp": "2026-02-05T11:00:00+01:00",
+        "metadata": {},
+        "document_id": "schuppen"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r41-meta",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "4890c131-7225-43ab-8130-445f2abb4c0b",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Der Häcksler wird im Geräteschuppen neben dem Rasenmäher stehen.",
+        "document_id": "schuppen",
+        "metadata": {},
+        "timestamp": "T0-2070000.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r41-meta",
+    "items_count": 1,
+    "operation_id": "OP4",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r43-opid/operations/6c1d2a7e-1111-4b8a-9a51-00000000a001",
+  "status": 200,
+  "body": {
+    "operation_id": "6c1d2a7e-1111-4b8a-9a51-00000000a001",
+    "status": "completed",
+    "operation_type": "batch_retain",
+    "id": "6c1d2a7e-1111-4b8a-9a51-00000000a001",
+    "task_type": "batch_retain",
+    "mental_model_id": null,
+    "created_at": "2026-03-01T09:00:00+00:00",
+    "updated_at": "2026-03-01T09:00:00+00:00",
+    "completed_at": "2026-03-01T09:00:00+00:00",
+    "error_message": null,
+    "retry_count": 0,
+    "next_retry_at": null,
+    "progress": null,
+    "result_metadata": {
+      "is_parent": true,
+      "document_id": "choir-bus",
+      "items_count": 1,
+      "total_tokens": 16,
+      "unit_ids_count": 1,
+      "num_sub_batches": 1,
+      "extraction_errors_count": 0
+    },
+    "details": null,
+    "child_operations": [
+      {
+        "operation_id": "eb7256c8-9b79-4953-9502-22248195a460",
+        "status": "completed",
+        "sub_batch_index": 1,
+        "items_count": 1,
+        "error_message": null
+      }
+    ],
+    "task_payload": null
+  },
+  "normalized_body": {
+    "child_operations": [
+      {
+        "error_message": null,
+        "items_count": 1,
+        "operation_id": "OP1",
+        "status": "completed",
+        "sub_batch_index": 1
+      }
+    ],
+    "completed_at": "T0+0.000000",
+    "created_at": "T0+0.000000",
+    "details": null,
+    "error_message": null,
+    "id": "OP2",
+    "mental_model_id": null,
+    "next_retry_at": null,
+    "operation_id": "OP2",
+    "operation_type": "batch_retain",
+    "progress": null,
+    "result_metadata": {
+      "document_id": "choir-bus",
+      "extraction_errors_count": 0,
+      "is_parent": true,
+      "items_count": 1,
+      "num_sub_batches": 1,
+      "total_tokens": 16,
+      "unit_ids_count": 1
+    },
+    "retry_count": 0,
+    "status": "completed",
+    "task_payload": null,
+    "task_type": "batch_retain",
+    "updated_at": "T0+0.000000"
+  }
+}

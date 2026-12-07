@@ -1,0 +1,4 @@
+{"bank_id":"r32-turkish","cached_tokens":null,"input_tokens":15,"model":"openai/text-embedding-3-small","operation":"retain","output_tokens":null,"provider":"openai","scope":"embedding_document","status":"success","thoughts_tokens":null}
+{"bank_id":"r32-turkish","cached_tokens":null,"input_tokens":2926,"model":"openai/gpt-6-luna","operation":"retain","output_tokens":80,"provider":"openrouter","scope":"retain_extract_facts","status":"success","thoughts_tokens":null}
+{"bank_id":"r32-turkish","cached_tokens":null,"input_tokens":2934,"model":"openai/gpt-6-luna","operation":"retain","output_tokens":119,"provider":"openrouter","scope":"retain_extract_facts","status":"success","thoughts_tokens":null}
+{"bank_id":"r32-turkish","cached_tokens":null,"input_tokens":40,"model":"openai/text-embedding-3-small","operation":"retain","output_tokens":null,"provider":"openai","scope":"embedding_document","status":"success","thoughts_tokens":null}

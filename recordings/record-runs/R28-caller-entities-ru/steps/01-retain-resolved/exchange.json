@@ -1,0 +1,63 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r28-entities/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Светлана Остапенко ведёт кружок керамики в доме культуры «Заря».",
+        "timestamp": "2026-02-15T10:00:00+03:00",
+        "document_id": "ceramics-1",
+        "entities": [
+          {
+            "text": "Светлана Остапенко",
+            "type": "PERSON"
+          },
+          {
+            "text": "Дом культуры «Заря»",
+            "type": "ORG"
+          }
+        ]
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r28-entities",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "97ee559d-657c-4971-a6e8-eae4eed8aca1",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Светлана Остапенко ведёт кружок керамики в доме культуры «Заря».",
+        "document_id": "ceramics-1",
+        "entities": [
+          {
+            "text": "Светлана Остапенко",
+            "type": "PERSON"
+          },
+          {
+            "text": "Дом культуры «Заря»",
+            "type": "ORG"
+          }
+        ],
+        "timestamp": "T0-1216800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r28-entities",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

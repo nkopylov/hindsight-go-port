@@ -1,0 +1,111 @@
+{
+  "scenario": "R37-dates-forms-sync",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain-1",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r37-dates/memories",
+      "status": 200
+    },
+    {
+      "name": "02-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "03-retain-2",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r37-dates/memories",
+      "status": 200
+    },
+    {
+      "name": "04-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "05-retain-3",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r37-dates/memories",
+      "status": 200
+    },
+    {
+      "name": "06-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "07-retain-4",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r37-dates/memories",
+      "status": 200
+    },
+    {
+      "name": "08-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "09-retain-5",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r37-dates/memories",
+      "status": 200
+    },
+    {
+      "name": "10-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "11-retain-6",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r37-dates/memories",
+      "status": 200
+    },
+    {
+      "name": "12-dump",
+      "kind": "dump",
+      "dump": "steps/12-dump/dump"
+    },
+    {
+      "name": "13-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 7,
+      "embeddings": 7
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 17541,
+          "completion_tokens": 479,
+          "total_tokens": 18020
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1
+        },
+        "upstream": {
+          "prompt_tokens": 99,
+          "total_tokens": 99
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/hermes-r44/memories",
+  "request": {
+    "items": [
+      {
+        "content": "[{\"role\": \"user\", \"content\": \"\u041f\u043e\u043b\u044c\u0437\u043e\u0432\u0430\u0442\u0435\u043b\u044c: \u041e\u043d\u0430 \u043b\u044e\u0431\u0438\u0442 \u0440\u043e\u043c\u0430\u0448\u043a\u0438, \u0430 \u043d\u0435 \u0440\u043e\u0437\u044b.\", \"timestamp\": \"2026-03-01T10:20:00+01:00\"}, {\"role\": \"assistant\", \"content\": \"\u0410\u0441\u0441\u0438\u0441\u0442\u0435\u043d\u0442: \u041f\u043e\u043d\u044f\u043b, \u0440\u043e\u043c\u0430\u0448\u043a\u0438 \u0432\u043c\u0435\u0441\u0442\u043e \u0440\u043e\u0437.\", \"timestamp\": \"2026-03-01T10:20:00+01:00\"}]",
+        "timestamp": "2026-03-01T10:20:00+01:00",
+        "context": "conversation between Hermes Agent and the User",
+        "metadata": {
+          "session_id": "20260301_101500_r44abc",
+          "platform": "telegram"
+        },
+        "document_id": "20260301_101500_r44abc",
+        "resolve_entities": true,
+        "tags": [
+          "session:20260301_101500_r44abc"
+        ],
+        "observation_scopes": "shared",
+        "update_mode": "append",
+        "entities": null,
+        "strategy": null
+      }
+    ],
+    "async": true,
+    "operation_id": "3f0c1a52-0d4e-4b8a-9a51-000000004402",
+    "document_tags": null
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "hermes-r44",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "3f0c1a52-0d4e-4b8a-9a51-000000004402",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "document_tags": null,
+    "items": [
+      {
+        "content": "[{\"role\": \"user\", \"content\": \"Пользователь: Она любит ромашки, а не розы.\", \"timestamp\": \"2026-03-01T10:20:00+01:00\"}, {\"role\": \"assistant\", \"content\": \"Ассистент: Понял, ромашки вместо роз.\", \"timestamp\": \"2026-03-01T10:20:00+01:00\"}]",
+        "context": "conversation between Hermes Agent and the User",
+        "document_id": "20260301_101500_r44abc",
+        "entities": null,
+        "metadata": {
+          "platform": "telegram",
+          "session_id": "20260301_101500_r44abc"
+        },
+        "observation_scopes": "shared",
+        "resolve_entities": true,
+        "strategy": null,
+        "tags": [
+          "session:20260301_101500_r44abc"
+        ],
+        "timestamp": "T0+1200.000000",
+        "update_mode": "append"
+      }
+    ],
+    "operation_id": "OP5"
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "hermes-r44",
+    "items_count": 1,
+    "operation_id": "OP5",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

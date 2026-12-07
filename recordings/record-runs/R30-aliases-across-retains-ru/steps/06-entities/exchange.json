@@ -1,0 +1,51 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r30-aliases/entities",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "id": "46a8f680-9079-4c24-ba79-fe71fbc1d8c7",
+        "canonical_name": "Пасечник Ульяны",
+        "mention_count": 1,
+        "first_seen": "2026-02-13T09:00:00+00:00",
+        "last_seen": "2026-02-13T09:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "e591bb07-3b7f-4d6d-8e43-f21749f68df8",
+        "canonical_name": "Ульяна Пасечник",
+        "mention_count": 1,
+        "first_seen": "2026-02-11T09:00:00+00:00",
+        "last_seen": "2026-02-11T09:00:00+00:00",
+        "metadata": {}
+      }
+    ],
+    "total": 2,
+    "limit": 100,
+    "offset": 0
+  },
+  "normalized_body": {
+    "items": [
+      {
+        "canonical_name": "Пасечник Ульяны",
+        "first_seen": "T0-1382400.000000",
+        "id": "E1",
+        "last_seen": "T0-1382400.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Ульяна Пасечник",
+        "first_seen": "T0-1555200.000000",
+        "id": "E2",
+        "last_seen": "T0-1555200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      }
+    ],
+    "limit": 100,
+    "offset": 0,
+    "total": 2
+  }
+}

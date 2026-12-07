@@ -1,0 +1,125 @@
+{
+  "scenario": "R51-webhook-defense",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-restart_server",
+      "kind": "restart_server"
+    },
+    {
+      "name": "02-policy-redact",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/r51-defense/config",
+      "status": 200
+    },
+    {
+      "name": "03-retain-redact",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r51-defense/memories",
+      "status": 200
+    },
+    {
+      "name": "04-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "05-policy-block",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/r51-defense/config",
+      "status": 200
+    },
+    {
+      "name": "06-config-block",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r51-defense/config",
+      "status": 200
+    },
+    {
+      "name": "07-retain-block-split",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r51-defense/memories",
+      "status": 422
+    },
+    {
+      "name": "08-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "09-retain-block-partial",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r51-defense/memories",
+      "status": 200
+    },
+    {
+      "name": "10-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "11-retain-block-all",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r51-defense/memories",
+      "status": 422
+    },
+    {
+      "name": "12-document-hall-deposit",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r51-defense/documents/hall-deposit",
+      "status": 200
+    },
+    {
+      "name": "13-document-volunteers",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r51-defense/documents/volunteers",
+      "status": 200
+    },
+    {
+      "name": "14-dump",
+      "kind": "dump",
+      "dump": "steps/14-dump/dump"
+    },
+    {
+      "name": "15-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 5,
+      "embeddings": 5
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 8,
+          "completion_tokens": 2,
+          "total_tokens": 10
+        },
+        "upstream": {
+          "prompt_tokens": 8787,
+          "completion_tokens": 281,
+          "total_tokens": 9068
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 2,
+          "total_tokens": 2
+        },
+        "upstream": {
+          "prompt_tokens": 65,
+          "total_tokens": 65
+        }
+      }
+    }
+  }
+}

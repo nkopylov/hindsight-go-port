@@ -1,0 +1,45 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r17-append/memories",
+  "request": {
+    "items": [
+      {
+        "content": "[{\"role\": \"user\", \"content\": \"Und Rieke Lammers bringt die Umzugskartons schon am Donnerstag.\"}, {\"role\": \"assistant\", \"content\": \"Notiert: Kartons am Donnerstag.\"}]",
+        "timestamp": "2026-02-27T20:10:00+01:00",
+        "document_id": "umzug-chat",
+        "update_mode": "append"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r17-append",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "b8792f9b-c486-4df0-87e2-c573e899cc99",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "[{\"role\": \"user\", \"content\": \"Und Rieke Lammers bringt die Umzugskartons schon am Donnerstag.\"}, {\"role\": \"assistant\", \"content\": \"Notiert: Kartons am Donnerstag.\"}]",
+        "document_id": "umzug-chat",
+        "timestamp": "T0-136200.000000",
+        "update_mode": "append"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r17-append",
+    "items_count": 1,
+    "operation_id": "OP5",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

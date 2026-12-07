@@ -1,0 +1,89 @@
+{
+  "scenario": "R41-metadata-de",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain-nested",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r41-meta/memories",
+      "status": 422
+    },
+    {
+      "name": "02-retain-strings",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r41-meta/memories",
+      "status": 200
+    },
+    {
+      "name": "03-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "04-retain-empty-map",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r41-meta/memories",
+      "status": 200
+    },
+    {
+      "name": "05-document-haecksler",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r41-meta/documents/haecksler",
+      "status": 200
+    },
+    {
+      "name": "06-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r41-meta/operations",
+      "status": 200
+    },
+    {
+      "name": "07-dump",
+      "kind": "dump",
+      "dump": "steps/07-dump/dump"
+    },
+    {
+      "name": "08-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 3,
+      "embeddings": 3
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 5877,
+          "completion_tokens": 219,
+          "total_tokens": 6096
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1
+        },
+        "upstream": {
+          "prompt_tokens": 42,
+          "total_tokens": 42
+        }
+      }
+    }
+  }
+}

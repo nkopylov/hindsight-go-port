@@ -1,0 +1,45 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r18-carry/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Biscuit gets half a pouch of wet food twice a day and no milk.",
+        "timestamp": "2026-02-25T18:00:00+00:00",
+        "document_id": "cat-sitting",
+        "update_mode": "append"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r18-carry",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "0b05ea19-b230-4936-b006-46d99001f02c",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Biscuit gets half a pouch of wet food twice a day and no milk.",
+        "document_id": "cat-sitting",
+        "timestamp": "T0-313200.000000",
+        "update_mode": "append"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r18-carry",
+    "items_count": 1,
+    "operation_id": "OP5",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

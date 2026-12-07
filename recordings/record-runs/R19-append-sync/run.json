@@ -1,0 +1,77 @@
+{
+  "scenario": "R19-append-sync",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r19-append/memories",
+      "status": 200
+    },
+    {
+      "name": "02-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "03-append",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r19-append/memories",
+      "status": 200
+    },
+    {
+      "name": "04-document-chor-notizen",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r19-append/documents/chor-notizen",
+      "status": 200
+    },
+    {
+      "name": "05-dump",
+      "kind": "dump",
+      "dump": "steps/05-dump/dump"
+    },
+    {
+      "name": "06-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 3,
+      "embeddings": 4
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 5872,
+          "completion_tokens": 303,
+          "total_tokens": 6175
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 23,
+          "total_tokens": 23
+        },
+        "upstream": {
+          "prompt_tokens": 41,
+          "total_tokens": 41
+        }
+      }
+    }
+  }
+}

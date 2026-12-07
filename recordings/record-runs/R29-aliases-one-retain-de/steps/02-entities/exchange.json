@@ -1,0 +1,131 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r29-aliases/entities",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "id": "c363cfc0-a44a-4afc-965a-9c97ba1bb9b0",
+        "canonical_name": "Dr. Schürmann",
+        "mention_count": 2,
+        "first_seen": "2026-02-14T08:00:00+00:00",
+        "last_seen": "2026-02-14T08:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "71c22372-7926-4a00-9340-23302e6b10ba",
+        "canonical_name": "Patienten",
+        "mention_count": 1,
+        "first_seen": "2026-02-14T08:00:00.010000+00:00",
+        "last_seen": "2026-02-14T08:00:00.010000+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "b3ee45b0-feff-4084-9f43-a3d186c0c837",
+        "canonical_name": "Henrik",
+        "mention_count": 1,
+        "first_seen": "2026-02-14T08:00:00.010000+00:00",
+        "last_seen": "2026-02-14T08:00:00.010000+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "bec387c3-a5d4-4578-b4d8-0ec164c3b452",
+        "canonical_name": "Kreiskrankenhaus",
+        "mention_count": 1,
+        "first_seen": "2026-02-14T08:00:00.010000+00:00",
+        "last_seen": "2026-02-14T08:00:00.010000+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "d92a89ee-b59d-4e09-b2a9-705a2c1becae",
+        "canonical_name": "Jahre",
+        "mention_count": 1,
+        "first_seen": "2026-02-14T08:00:00.010000+00:00",
+        "last_seen": "2026-02-14T08:00:00.010000+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "5c758d63-540b-4db2-9579-8acb7b8e3fca",
+        "canonical_name": "Praxis",
+        "mention_count": 1,
+        "first_seen": "2026-02-14T08:00:00+00:00",
+        "last_seen": "2026-02-14T08:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "80b92158-46a8-45c0-bce0-29cfa01b04d9",
+        "canonical_name": "Marktplatz",
+        "mention_count": 1,
+        "first_seen": "2026-02-14T08:00:00+00:00",
+        "last_seen": "2026-02-14T08:00:00+00:00",
+        "metadata": {}
+      }
+    ],
+    "total": 7,
+    "limit": 100,
+    "offset": 0
+  },
+  "normalized_body": {
+    "items": [
+      {
+        "canonical_name": "Dr. Schürmann",
+        "first_seen": "T0-1299600.000000",
+        "id": "E1",
+        "last_seen": "T0-1299600.000000",
+        "mention_count": 2,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Patienten",
+        "first_seen": "T0-1299599.990000",
+        "id": "E6",
+        "last_seen": "T0-1299599.990000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Henrik",
+        "first_seen": "T0-1299599.990000",
+        "id": "E2",
+        "last_seen": "T0-1299599.990000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Kreiskrankenhaus",
+        "first_seen": "T0-1299599.990000",
+        "id": "E4",
+        "last_seen": "T0-1299599.990000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Jahre",
+        "first_seen": "T0-1299599.990000",
+        "id": "E3",
+        "last_seen": "T0-1299599.990000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Praxis",
+        "first_seen": "T0-1299600.000000",
+        "id": "E7",
+        "last_seen": "T0-1299600.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Marktplatz",
+        "first_seen": "T0-1299600.000000",
+        "id": "E5",
+        "last_seen": "T0-1299600.000000",
+        "mention_count": 1,
+        "metadata": {}
+      }
+    ],
+    "limit": 100,
+    "offset": 0,
+    "total": 7
+  }
+}

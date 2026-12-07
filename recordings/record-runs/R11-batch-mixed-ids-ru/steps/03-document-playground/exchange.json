@@ -1,0 +1,47 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r11-batch/documents/playground",
+  "status": 200,
+  "body": {
+    "id": "playground",
+    "bank_id": "r11-batch",
+    "original_text": "Нина Лысенко сдала отчёт о ремонте детской площадки в управу.\nПодрядчик Олег Коваль обещал закончить качели к первому апреля.",
+    "content_hash": "a55460f1d875cd8d88141b1d6757fa38b477701631bb0c66f4851195e575f218",
+    "created_at": "2026-03-01T09:00:00+00:00",
+    "updated_at": "2026-03-01T09:00:00+00:00",
+    "memory_unit_count": 2,
+    "nodes_by_fact_type": {
+      "world": 2,
+      "experience": 0,
+      "observation": 0
+    },
+    "tags": [],
+    "document_metadata": null,
+    "retain_params": {
+      "event_date": "2026-02-23T09:00:00+03:00"
+    },
+    "observation_scopes": null,
+    "attachments": null
+  },
+  "normalized_body": {
+    "attachments": null,
+    "bank_id": "r11-batch",
+    "content_hash": "a55460f1d875cd8d88141b1d6757fa38b477701631bb0c66f4851195e575f218",
+    "created_at": "T0+0.000000",
+    "document_metadata": null,
+    "id": "playground",
+    "memory_unit_count": 2,
+    "nodes_by_fact_type": {
+      "experience": 0,
+      "observation": 0,
+      "world": 2
+    },
+    "observation_scopes": null,
+    "original_text": "Нина Лысенко сдала отчёт о ремонте детской площадки в управу.\nПодрядчик Олег Коваль обещал закончить качели к первому апреля.",
+    "retain_params": {
+      "event_date": "T0-529200.000000"
+    },
+    "tags": [],
+    "updated_at": "T0+0.000000"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r31-similar/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Johanna Schmidt leitet am Dienstag die Übung in Raum 102.",
+        "timestamp": "2026-02-12T10:00:00+01:00",
+        "document_id": "vortrag-2"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r31-similar",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "3e911db5-1bf7-4150-a68a-40933452dad1",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Johanna Schmidt leitet am Dienstag die Übung in Raum 102.",
+        "document_id": "vortrag-2",
+        "timestamp": "T0-1468800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r31-similar",
+    "items_count": 1,
+    "operation_id": "OP4",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

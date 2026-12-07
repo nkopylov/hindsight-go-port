@@ -1,0 +1,4 @@
+{"bank_id":"r28-entities","cached_tokens":null,"input_tokens":12,"model":"openai/text-embedding-3-small","operation":"retain","output_tokens":null,"provider":"openai","scope":"embedding_document","status":"success","thoughts_tokens":null}
+{"bank_id":"r28-entities","cached_tokens":null,"input_tokens":20,"model":"openai/text-embedding-3-small","operation":"retain","output_tokens":null,"provider":"openai","scope":"embedding_document","status":"success","thoughts_tokens":null}
+{"bank_id":"r28-entities","cached_tokens":null,"input_tokens":2930,"model":"openai/gpt-6-luna","operation":"retain","output_tokens":83,"provider":"openrouter","scope":"retain_extract_facts","status":"success","thoughts_tokens":null}
+{"bank_id":"r28-entities","cached_tokens":null,"input_tokens":2931,"model":"openai/gpt-6-luna","operation":"retain","output_tokens":103,"provider":"openrouter","scope":"retain_extract_facts","status":"success","thoughts_tokens":null}

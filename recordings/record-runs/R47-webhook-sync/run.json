@@ -1,0 +1,75 @@
+{
+  "scenario": "R47-webhook-sync",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-restart_server",
+      "kind": "restart_server"
+    },
+    {
+      "name": "02-retain-1",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r47-webhook/memories",
+      "status": 200
+    },
+    {
+      "name": "03-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "04-retain-2",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r47-webhook/memories",
+      "status": 200
+    },
+    {
+      "name": "05-dump",
+      "kind": "dump",
+      "dump": "steps/05-dump/dump"
+    },
+    {
+      "name": "06-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 4,
+      "embeddings": 4
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 8,
+          "completion_tokens": 2,
+          "total_tokens": 10
+        },
+        "upstream": {
+          "prompt_tokens": 5856,
+          "completion_tokens": 180,
+          "total_tokens": 6036
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 2,
+          "total_tokens": 2
+        },
+        "upstream": {
+          "prompt_tokens": 43,
+          "total_tokens": 43
+        }
+      }
+    }
+  }
+}

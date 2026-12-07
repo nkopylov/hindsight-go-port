@@ -1,0 +1,51 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r40-tags/tags",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "tag": "boats",
+        "count": 2
+      },
+      {
+        "tag": "harbour",
+        "count": 1
+      },
+      {
+        "tag": "school",
+        "count": 1
+      },
+      {
+        "tag": "source:noticeboard",
+        "count": 1
+      }
+    ],
+    "total": 4,
+    "limit": 100,
+    "offset": 0
+  },
+  "normalized_body": {
+    "items": [
+      {
+        "count": 2,
+        "tag": "boats"
+      },
+      {
+        "count": 1,
+        "tag": "harbour"
+      },
+      {
+        "count": 1,
+        "tag": "school"
+      },
+      {
+        "count": 1,
+        "tag": "source:noticeboard"
+      }
+    ],
+    "limit": 100,
+    "offset": 0,
+    "total": 4
+  }
+}

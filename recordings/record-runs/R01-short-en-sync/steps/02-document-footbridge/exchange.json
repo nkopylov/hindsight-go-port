@@ -1,0 +1,49 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r01-short/documents/footbridge",
+  "status": 200,
+  "body": {
+    "id": "footbridge",
+    "bank_id": "r01-short",
+    "original_text": "Hollis Okafor replaced the rotten planks of the footbridge behind the school and asked the parish for a tin of tar.",
+    "content_hash": "6ebed30d64de36a78085c61420ca0b8d22b3ad23c73d9bc71650554aa440131e",
+    "created_at": "2026-03-01T09:00:00+00:00",
+    "updated_at": "2026-03-01T09:00:00+00:00",
+    "memory_unit_count": 1,
+    "nodes_by_fact_type": {
+      "world": 1,
+      "experience": 0,
+      "observation": 0
+    },
+    "tags": [],
+    "document_metadata": null,
+    "retain_params": {
+      "context": "parish council notes",
+      "event_date": "2026-02-27T16:20:00+01:00"
+    },
+    "observation_scopes": null,
+    "attachments": null
+  },
+  "normalized_body": {
+    "attachments": null,
+    "bank_id": "r01-short",
+    "content_hash": "6ebed30d64de36a78085c61420ca0b8d22b3ad23c73d9bc71650554aa440131e",
+    "created_at": "T0+0.000000",
+    "document_metadata": null,
+    "id": "footbridge",
+    "memory_unit_count": 1,
+    "nodes_by_fact_type": {
+      "experience": 0,
+      "observation": 0,
+      "world": 1
+    },
+    "observation_scopes": null,
+    "original_text": "Hollis Okafor replaced the rotten planks of the footbridge behind the school and asked the parish for a tin of tar.",
+    "retain_params": {
+      "context": "parish council notes",
+      "event_date": "T0-150000.000000"
+    },
+    "tags": [],
+    "updated_at": "T0+0.000000"
+  }
+}

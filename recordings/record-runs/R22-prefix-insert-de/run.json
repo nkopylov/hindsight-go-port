@@ -1,0 +1,83 @@
+{
+  "scenario": "R22-prefix-insert-de",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r22-prefix/memories",
+      "status": 200
+    },
+    {
+      "name": "02-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "03-retain-with-preface",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r22-prefix/memories",
+      "status": 200
+    },
+    {
+      "name": "04-document-wolfsried-buch",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r22-prefix/documents/wolfsried-buch",
+      "status": 200
+    },
+    {
+      "name": "05-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r22-prefix/operations",
+      "status": 200
+    },
+    {
+      "name": "06-dump",
+      "kind": "dump",
+      "dump": "steps/06-dump/dump"
+    },
+    {
+      "name": "07-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 5,
+      "embeddings": 41
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 14147,
+          "completion_tokens": 4435,
+          "total_tokens": 18582
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1
+        },
+        "upstream": {
+          "prompt_tokens": 1104,
+          "total_tokens": 1104
+        }
+      }
+    }
+  }
+}

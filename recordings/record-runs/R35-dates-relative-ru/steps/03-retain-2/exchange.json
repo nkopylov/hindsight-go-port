@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r35-dates/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Позавчера он подписал договор, а в прошлую пятницу смотрел ещё два варианта.",
+        "timestamp": "2026-02-27T20:10:00+03:00",
+        "document_id": "flat-2"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r35-dates",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "e289f866-ad11-406f-b179-344176226094",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Позавчера он подписал договор, а в прошлую пятницу смотрел ещё два варианта.",
+        "document_id": "flat-2",
+        "timestamp": "T0-143400.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r35-dates",
+    "items_count": 1,
+    "operation_id": "OP4",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

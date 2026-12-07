@@ -1,0 +1,57 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r11-batch/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Нина Лысенко сдала отчёт о ремонте детской площадки в управу.",
+        "timestamp": "2026-02-23T09:00:00+03:00",
+        "document_id": "playground"
+      },
+      {
+        "content": "Управа выделила на ремонт площадки сорок тысяч рублей.",
+        "timestamp": "2026-02-23T09:30:00+03:00"
+      },
+      {
+        "content": "Подрядчик Олег Коваль обещал закончить качели к первому апреля.",
+        "timestamp": "2026-02-23T10:00:00+03:00",
+        "document_id": "playground"
+      },
+      {
+        "content": "Жители двора попросили поставить скамейку у песочницы.",
+        "timestamp": "2026-02-23T10:30:00+03:00"
+      }
+    ],
+    "async": true
+  },
+  "status": 400,
+  "body": {
+    "detail": "Batch contains duplicate document_ids: ['playground']. Each content item in an async batch must have a unique document_id to avoid races between the parallel workers that process them. To fold several items into one document, send the batch synchronously (async=false), which processes them sequentially."
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Нина Лысенко сдала отчёт о ремонте детской площадки в управу.",
+        "document_id": "playground",
+        "timestamp": "T0-529200.000000"
+      },
+      {
+        "content": "Управа выделила на ремонт площадки сорок тысяч рублей.",
+        "timestamp": "T0-527400.000000"
+      },
+      {
+        "content": "Подрядчик Олег Коваль обещал закончить качели к первому апреля.",
+        "document_id": "playground",
+        "timestamp": "T0-525600.000000"
+      },
+      {
+        "content": "Жители двора попросили поставить скамейку у песочницы.",
+        "timestamp": "T0-523800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "detail": "Batch contains duplicate document_ids: ['playground']. Each content item in an async batch must have a unique document_id to avoid races between the parallel workers that process them. To fold several items into one document, send the batch synchronously (async=false), which processes them sequentially."
+  }
+}

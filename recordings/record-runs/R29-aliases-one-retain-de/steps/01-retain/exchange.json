@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r29-aliases/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Dr. Henrik Schürmann eröffnet im April eine Praxis am Marktplatz. Henrik hat vorher zehn Jahre im Kreiskrankenhaus gearbeitet, und Dr. Schürmann nimmt ab sofort neue Patienten an.",
+        "timestamp": "2026-02-14T09:00:00+01:00",
+        "document_id": "praxis"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r29-aliases",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "e31ce719-38aa-416d-a1c5-14a58ef96426",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Dr. Henrik Schürmann eröffnet im April eine Praxis am Marktplatz. Henrik hat vorher zehn Jahre im Kreiskrankenhaus gearbeitet, und Dr. Schürmann nimmt ab sofort neue Patienten an.",
+        "document_id": "praxis",
+        "timestamp": "T0-1299600.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r29-aliases",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

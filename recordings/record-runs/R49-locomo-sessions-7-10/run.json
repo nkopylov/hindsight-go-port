@@ -1,0 +1,85 @@
+{
+  "scenario": "R49-locomo-sessions-7-10",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-session-7",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-r49/memories",
+      "status": 200
+    },
+    {
+      "name": "02-session-8",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-r49/memories",
+      "status": 200
+    },
+    {
+      "name": "03-session-9",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-r49/memories",
+      "status": 200
+    },
+    {
+      "name": "04-session-10",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/locomo-r49/memories",
+      "status": 200
+    },
+    {
+      "name": "05-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/locomo-r49/operations",
+      "status": 200
+    },
+    {
+      "name": "06-dump",
+      "kind": "dump",
+      "dump": "steps/06-dump/dump"
+    },
+    {
+      "name": "07-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 8,
+      "embeddings": 71
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 23634,
+          "completion_tokens": 5722,
+          "total_tokens": 29356
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1
+        },
+        "upstream": {
+          "prompt_tokens": 1328,
+          "total_tokens": 1328
+        }
+      }
+    }
+  }
+}

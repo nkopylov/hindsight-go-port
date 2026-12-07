@@ -1,0 +1,53 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r39-scopes/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Corvin Hale offered to drive the twins to the regional tournament.",
+        "timestamp": "2026-02-03T18:00:00+00:00",
+        "document_id": "chess-3",
+        "tags": [
+          "family",
+          "chess"
+        ],
+        "observation_scopes": "all_combinations"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r39-scopes",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "cece3476-2798-46ca-8755-a70eee0a3f86",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Corvin Hale offered to drive the twins to the regional tournament.",
+        "document_id": "chess-3",
+        "observation_scopes": "all_combinations",
+        "tags": [
+          "family",
+          "chess"
+        ],
+        "timestamp": "T0-2214000.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r39-scopes",
+    "items_count": 1,
+    "operation_id": "OP5",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

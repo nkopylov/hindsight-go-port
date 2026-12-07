@@ -1,0 +1,55 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r37-dates/memories",
+  "request": {
+    "items": [
+      {
+        "content": "The night train from Basel arrived eleven minutes late.",
+        "timestamp": "2026-02-04T23:59:59Z",
+        "document_id": "date-4"
+      }
+    ],
+    "async": false
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r37-dates",
+    "items_count": 1,
+    "async": false,
+    "operation_id": null,
+    "operation_ids": null,
+    "usage": {
+      "input_tokens": 2921,
+      "output_tokens": 78,
+      "total_tokens": 2999,
+      "cached_tokens": 0,
+      "thoughts_tokens": 0
+    }
+  },
+  "normalized_request": {
+    "async": false,
+    "items": [
+      {
+        "content": "The night train from Basel arrived eleven minutes late.",
+        "document_id": "date-4",
+        "timestamp": "T0-2106001.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": false,
+    "bank_id": "r37-dates",
+    "items_count": 1,
+    "operation_id": null,
+    "operation_ids": null,
+    "success": true,
+    "usage": {
+      "cached_tokens": 0,
+      "input_tokens": 2921,
+      "output_tokens": 78,
+      "thoughts_tokens": 0,
+      "total_tokens": 2999
+    }
+  }
+}

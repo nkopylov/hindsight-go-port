@@ -1,0 +1,87 @@
+{
+  "scenario": "R50-carry-tags-sync-ru",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain-tagged",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r50-carry/memories",
+      "status": 200
+    },
+    {
+      "name": "02-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "03-append-untagged",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r50-carry/memories",
+      "status": 200
+    },
+    {
+      "name": "04-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "05-append-empty-tags",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r50-carry/memories",
+      "status": 200
+    },
+    {
+      "name": "06-document-swimming",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r50-carry/documents/swimming",
+      "status": 200
+    },
+    {
+      "name": "07-dump",
+      "kind": "dump",
+      "dump": "steps/07-dump/dump"
+    },
+    {
+      "name": "08-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 4,
+      "embeddings": 7
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 8833,
+          "completion_tokens": 514,
+          "total_tokens": 9347
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 53,
+          "total_tokens": 53
+        },
+        "upstream": {
+          "prompt_tokens": 44,
+          "total_tokens": 44
+        }
+      }
+    }
+  }
+}

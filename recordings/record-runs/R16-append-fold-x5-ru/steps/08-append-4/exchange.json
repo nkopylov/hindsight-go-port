@@ -1,0 +1,61 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r16-fold/memories",
+  "request": {
+    "items": [
+      {
+        "content": "[{\"role\": \"user\", \"content\": \"Ход 4: напомни, что Полина Савчук везёт на дачу гамак.\"}, {\"role\": \"assistant\", \"content\": \"Запомнил, ход 4.\"}]",
+        "timestamp": "2026-03-01T10:03:00+03:00",
+        "metadata": {
+          "session_id": "dacha",
+          "platform": "telegram"
+        },
+        "document_id": "dacha-session",
+        "tags": [
+          "session:dacha"
+        ],
+        "observation_scopes": "shared",
+        "update_mode": "append"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r16-fold",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "5630b895-d825-46c3-824c-e3b080ba1842",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "[{\"role\": \"user\", \"content\": \"Ход 4: напомни, что Полина Савчук везёт на дачу гамак.\"}, {\"role\": \"assistant\", \"content\": \"Запомнил, ход 4.\"}]",
+        "document_id": "dacha-session",
+        "metadata": {
+          "platform": "telegram",
+          "session_id": "dacha"
+        },
+        "observation_scopes": "shared",
+        "tags": [
+          "session:dacha"
+        ],
+        "timestamp": "T0-7020.000000",
+        "update_mode": "append"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r16-fold",
+    "items_count": 1,
+    "operation_id": "OP5",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

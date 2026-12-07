@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r38-dates/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Река Сежа замерзает только в долгие морозы.",
+        "timestamp": "unset",
+        "document_id": "river-unset"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r38-dates",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "a171847d-cb2d-4e75-a1f3-bf7e1d22eaeb",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Река Сежа замерзает только в долгие морозы.",
+        "document_id": "river-unset",
+        "timestamp": "unset"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r38-dates",
+    "items_count": 1,
+    "operation_id": "OP7",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}
