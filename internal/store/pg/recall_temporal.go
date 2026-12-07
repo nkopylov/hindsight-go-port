@@ -1,12 +1,19 @@
 package pg
 
 import (
+	"cmp"
 	"context"
+	"math"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
+
+	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
+	"github.com/nkopylov/hindsight-go-port/internal/recall"
 )
 
 const (
@@ -14,7 +21,21 @@ const (
 	TemporalPoolSize = 60
 	// TemporalPerSourceLimit caps the links spreading follows from one source unit.
 	TemporalPerSourceLimit = 10
+	// TemporalEntryPoints is how many pool rows per fact type start the spreading.
+	TemporalEntryPoints = 10
+	// TemporalCoverageBuckets is how many equal slices of the window entry points are spread over.
+	TemporalCoverageBuckets = 8
+
+	temporalBatchSize     = 20
+	temporalMaxIterations = 5
+	temporalDecay         = 0.7
+	temporalContinueAbove = 0.2
+	entryNoDateProximity  = 0.5
+	spreadNoDateProximity = 0.3
+	parentDefaultTemporal = 0.5
 )
+
+var temporalCausalBoost = map[string]float64{"causes": 2.0, "caused_by": 2.0, "enables": 1.5, "prevents": 1.5}
 
 const temporalPoolCols = "id, text, context, event_date, occurred_start, occurred_end, mentioned_at, " +
 	"fact_type, proof_count, document_id, chunk_id, tags, metadata"
@@ -117,4 +138,286 @@ func (s *Store) TemporalNeighborsSQL(ctx context.Context, q TemporalQuery, factT
                 `
 	args := append([]any{q.QueryEmbedding, batchIDs, factType, q.Threshold, TemporalPerSourceLimit, q.BankID}, filterArgs...)
 	return Statement{SQL: sql, Args: args}, nil
+}
+
+func unixMicros(t time.Time) int64 { return t.Unix()*1_000_000 + int64(t.Nanosecond()/1000) }
+
+// finiteMicros is the value in microseconds, false when unset or a year-1/9999 placeholder.
+func finiteMicros(t *time.Time) (int64, bool) {
+	if t == nil || t.Year() == 1 || t.Year() == 9999 {
+		return 0, false
+	}
+	return unixMicros(*t), true
+}
+
+// coalesceDate is the unit's effective time: occurred_start, else mentioned_at, else occurred_end.
+func coalesceDate(r *recall.RetrievalResult) (int64, bool) {
+	for _, t := range []*time.Time{r.OccurredStart, r.MentionedAt, r.OccurredEnd} {
+		if us, ok := finiteMicros(t); ok {
+			return us, true
+		}
+	}
+	return 0, false
+}
+
+// bestDate is the time a unit is scored at: the midpoint of its occurred range when both ends are
+// known, else either end, else when it was mentioned.
+func bestDate(r *recall.RetrievalResult) (int64, bool) {
+	start, okStart := finiteMicros(r.OccurredStart)
+	end, okEnd := finiteMicros(r.OccurredEnd)
+	switch {
+	case okStart && okEnd:
+		return start + pyfmt.DivTimedelta(end-start, 2), true
+	case okStart:
+		return start, true
+	case okEnd:
+		return end, true
+	}
+	return finiteMicros(r.MentionedAt)
+}
+
+func similarityOf(r *recall.RetrievalResult) float64 {
+	if r.Similarity == nil {
+		return 0
+	}
+	return *r.Similarity
+}
+
+func sortBySimilarityDesc(rs []*recall.RetrievalResult) {
+	slices.SortStableFunc(rs, func(a, b *recall.RetrievalResult) int { return cmp.Compare(similarityOf(b), similarityOf(a)) })
+}
+
+// SelectWithTemporalCoverage picks limit entry points from a similarity-ranked pool: the window
+// is cut into nBuckets equal slices, and the best row of every populated slice is taken before
+// any slice gives a second, each tier strongest first.
+func SelectWithTemporalCoverage(pool []*recall.RetrievalResult, start, end time.Time, limit, nBuckets int) []*recall.RetrievalResult {
+	if len(pool) <= limit {
+		return slices.Clone(pool)
+	}
+	ranked := slices.Clone(pool)
+	sortBySimilarityDesc(ranked)
+	startUS := unixMicros(start)
+	span := pyfmt.TotalSeconds(unixMicros(end) - startUS)
+	bucket := func(r *recall.RetrievalResult) int {
+		d, ok := coalesceDate(r)
+		if !ok || span <= 0 {
+			return 0
+		}
+		f := pyfmt.TotalSeconds(d-startUS) / span * float64(nBuckets)
+		switch {
+		case f >= float64(nBuckets-1):
+			return nBuckets - 1
+		case f < 0:
+			return 0
+		}
+		return int(f)
+	}
+	var order []int
+	buckets := map[int][]*recall.RetrievalResult{}
+	for _, r := range ranked {
+		b := bucket(r)
+		if _, ok := buckets[b]; !ok {
+			order = append(order, b)
+		}
+		buckets[b] = append(buckets[b], r)
+	}
+	var selected []*recall.RetrievalResult
+	for tier := 0; len(selected) < limit; tier++ {
+		var tierRows []*recall.RetrievalResult
+		for _, b := range order {
+			if len(buckets[b]) > tier {
+				tierRows = append(tierRows, buckets[b][tier])
+			}
+		}
+		if len(tierRows) == 0 {
+			break
+		}
+		sortBySimilarityDesc(tierRows)
+		for _, r := range tierRows {
+			if len(selected) < limit {
+				selected = append(selected, r)
+			}
+		}
+	}
+	return selected
+}
+
+// temporalProximity is 1 at the window's midpoint falling to 0 at its ends; noDate when the
+// unit has no date, 1 for a window of no length.
+func temporalProximity(best int64, ok bool, midUS int64, totalDays, noDate float64) float64 {
+	if !ok {
+		return noDate
+	}
+	if !(totalDays > 0) {
+		return 1.0
+	}
+	daysFromMid := math.Abs(pyfmt.TotalSeconds(best-midUS) / 86400)
+	return 1.0 - min(daysFromMid/(totalDays/2), 1.0)
+}
+
+// orderedScores is the spreading's temporal score per unit id, in insertion order.
+type orderedScores struct {
+	ids   []string
+	score map[string]float64
+}
+
+func (o *orderedScores) set(id string, v float64) {
+	if _, ok := o.score[id]; !ok {
+		o.ids = append(o.ids, id)
+	}
+	o.score[id] = v
+}
+
+type spreadTarget struct {
+	rec        Record
+	res        *recall.RetrievalResult
+	propagated float64
+}
+
+// searchTemporal runs the temporal arm: the window-filtered pool, coverage-spread entry points per
+// fact type, then up to temporalMaxIterations rounds of spreading over temporal and causal links
+// while budget lasts.
+func (s *Store) searchTemporal(ctx context.Context, c *tx.Conn, q TemporalQuery, budget int) (map[string][]*recall.RetrievalResult, error) {
+	out := map[string][]*recall.RetrievalResult{}
+	if len(q.FactTypes) == 0 {
+		return out, nil
+	}
+	stmt, err := s.TemporalPoolSQL(ctx, q)
+	if err != nil {
+		return nil, err
+	}
+	recs, err := fetchRecall(ctx, c, stmt)
+	if err != nil {
+		return nil, err
+	}
+	if len(recs) == 0 {
+		for _, ft := range q.FactTypes {
+			out[ft] = []*recall.RetrievalResult{}
+		}
+		return out, nil
+	}
+	poolByType := make(map[string][]*recall.RetrievalResult, len(q.FactTypes))
+	for _, ft := range q.FactTypes {
+		poolByType[ft] = nil
+	}
+	for _, r := range recs {
+		res, err := retrievalFromRecord(r)
+		if err != nil {
+			return nil, err
+		}
+		if rows, ok := poolByType[res.FactType]; ok {
+			poolByType[res.FactType] = append(rows, res)
+		}
+	}
+	start, end := q.Window()
+	startUS, endUS := unixMicros(start), unixMicros(end)
+	entries := make(map[string][]*recall.RetrievalResult, len(poolByType))
+	for ft, rows := range poolByType {
+		entries[ft] = SelectWithTemporalCoverage(rows, start, end, TemporalEntryPoints, TemporalCoverageBuckets)
+	}
+	totalDays := pyfmt.TotalSeconds(endUS-startUS) / 86400
+	midUS := startUS + pyfmt.DivTimedelta(endUS-startUS, 2)
+	for _, ft := range q.FactTypes {
+		results, err := s.spreadTemporal(ctx, c, q, ft, entries[ft], budget, midUS, totalDays)
+		if err != nil {
+			return nil, err
+		}
+		out[ft] = results
+	}
+	return out, nil
+}
+
+func (s *Store) spreadTemporal(ctx context.Context, c *tx.Conn, q TemporalQuery, ft string, entryPoints []*recall.RetrievalResult, budget int, midUS int64, totalDays float64) ([]*recall.RetrievalResult, error) {
+	results := []*recall.RetrievalResult{}
+	if len(entryPoints) == 0 {
+		return results, nil
+	}
+	visited := map[string]bool{}
+	scores := &orderedScores{score: map[string]float64{}}
+	for _, ep := range entryPoints {
+		visited[ep.ID] = true
+		best, ok := bestDate(ep)
+		prox := temporalProximity(best, ok, midUS, totalDays, entryNoDateProximity)
+		r := *ep
+		r.TemporalScore, r.TemporalProximity = &prox, &prox
+		results = append(results, &r)
+		scores.set(ep.ID, 1.0)
+	}
+	propagated := func(rec Record) float64 {
+		parent := parentDefaultTemporal
+		if from, ok := recallField(rec, "from_unit_id").(uuid.UUID); ok {
+			if v, ok := scores.score[from.String()]; ok {
+				parent = v
+			}
+		}
+		boost := 1.0
+		if lt, ok := recallField(rec, "link_type").(string); ok {
+			if b, ok := temporalCausalBoost[lt]; ok {
+				boost = b
+			}
+		}
+		weight, _ := recallField(rec, "weight").(float64)
+		return parent * weight * boost * temporalDecay
+	}
+	frontier := slices.Clone(scores.ids)
+	budgetRemaining := budget - len(entryPoints)
+	for iteration := 0; len(frontier) > 0 && budgetRemaining > 0 && iteration < temporalMaxIterations; iteration++ {
+		n := min(temporalBatchSize, len(frontier))
+		batch := frontier[:n:n]
+		frontier = frontier[n:]
+		stmt, err := s.TemporalNeighborsSQL(ctx, q, ft, batch)
+		if err != nil {
+			return nil, err
+		}
+		neighbors, err := fetchRecall(ctx, c, stmt)
+		if err != nil {
+			return nil, err
+		}
+		var targetIDs []string
+		best := map[string]spreadTarget{}
+		for _, rec := range neighbors {
+			id, ok := recallField(rec, "id").(uuid.UUID)
+			if !ok || visited[id.String()] {
+				continue
+			}
+			nid, p := id.String(), propagated(rec)
+			incumbent, seen := best[nid]
+			if !seen {
+				targetIDs = append(targetIDs, nid)
+			}
+			if !seen || p > incumbent.propagated {
+				best[nid] = spreadTarget{rec: rec, propagated: p}
+			}
+		}
+		ranked := make([]spreadTarget, len(targetIDs))
+		for i, nid := range targetIDs {
+			ranked[i] = best[nid]
+			if ranked[i].res, err = retrievalFromRecord(ranked[i].rec); err != nil {
+				return nil, err
+			}
+		}
+		slices.SortFunc(ranked, func(a, b spreadTarget) int { return compareContent(a.res, b.res) })
+		slices.SortStableFunc(ranked, func(a, b spreadTarget) int { return cmp.Compare(b.propagated, a.propagated) })
+		for _, target := range ranked {
+			res, nid := target.res, target.res.ID
+			visited[nid] = true
+			budgetRemaining--
+			bd, ok := bestDate(res)
+			prox := temporalProximity(bd, ok, midUS, totalDays, spreadNoDateProximity)
+			combined := prox
+			if target.propagated > prox {
+				combined = target.propagated
+			}
+			res.TemporalScore, res.TemporalProximity = &combined, &prox
+			results = append(results, res)
+			if budgetRemaining > 0 && combined > temporalContinueAbove {
+				scores.set(nid, combined)
+				frontier = append(frontier, nid)
+			}
+			if budgetRemaining <= 0 {
+				break
+			}
+		}
+	}
+	return results, nil
 }

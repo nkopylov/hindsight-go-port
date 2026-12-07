@@ -1,12 +1,23 @@
 package pg
 
 import (
+	"cmp"
 	"context"
+	"errors"
 	"fmt"
+	"log/slog"
+	"slices"
 	"strings"
+	"sync"
 	"time"
 
+	"github.com/google/uuid"
+
+	"github.com/nkopylov/hindsight-go-port/internal/config"
+	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
+	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/recall"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
 )
 
@@ -183,4 +194,294 @@ func bm25Arm(table, factType string, index int, language string, minScore float6
 		return arm
 	}
 	return fmt.Sprintf("(SELECT * FROM %s AS bm25_arm_%d WHERE bm25_score >= %s)", arm, index, pyfmt.FloatRepr(minScore))
+}
+
+// fetchRecall runs one recall statement and returns its rows as asyncpg would.
+func fetchRecall(ctx context.Context, c *tx.Conn, st Statement) ([]Record, error) {
+	rows, err := c.Query(ctx, st.SQL, st.Args...)
+	if err != nil {
+		return nil, err
+	}
+	return CollectRecords(rows)
+}
+
+func recallField(r Record, name string) any {
+	for i, n := range r.names {
+		if n == name {
+			return r.values[i]
+		}
+	}
+	return nil
+}
+
+func recallOptTime(v any) *time.Time {
+	if t, ok := v.(time.Time); ok {
+		return &t
+	}
+	return nil
+}
+
+func recallOptFloat(v any) *float64 {
+	if f, ok := v.(float64); ok {
+		return &f
+	}
+	return nil
+}
+
+// retrievalFromRecord is RetrievalResult.from_db_row; metadata arrives as its JSON text.
+func retrievalFromRecord(r Record) (*recall.RetrievalResult, error) {
+	id, ok := recallField(r, "id").(uuid.UUID)
+	if !ok {
+		return nil, fmt.Errorf("store/pg: recall row id is %T", recallField(r, "id"))
+	}
+	text, _ := recallField(r, "text").(string)
+	factType, _ := recallField(r, "fact_type").(string)
+	out := &recall.RetrievalResult{
+		ID:                id.String(),
+		Text:              text,
+		FactType:          factType,
+		Context:           optString(recallField(r, "context")),
+		EventDate:         recallOptTime(recallField(r, "event_date")),
+		OccurredStart:     recallOptTime(recallField(r, "occurred_start")),
+		OccurredEnd:       recallOptTime(recallField(r, "occurred_end")),
+		MentionedAt:       recallOptTime(recallField(r, "mentioned_at")),
+		DocumentID:        optString(recallField(r, "document_id")),
+		ChunkID:           optString(recallField(r, "chunk_id")),
+		Similarity:        recallOptFloat(recallField(r, "similarity")),
+		BM25Score:         recallOptFloat(recallField(r, "bm25_score")),
+		Activation:        recallOptFloat(recallField(r, "activation")),
+		TemporalScore:     recallOptFloat(recallField(r, "temporal_score")),
+		TemporalProximity: recallOptFloat(recallField(r, "temporal_proximity")),
+	}
+	if n, ok := recallField(r, "proof_count").(int64); ok {
+		out.ProofCount = &n
+	}
+	if list, ok := recallField(r, "tags").([]any); ok {
+		out.Tags = make([]string, len(list))
+		for i, t := range list {
+			out.Tags[i], _ = t.(string)
+		}
+	}
+	if s, ok := recallField(r, "metadata").(string); ok {
+		v, err := pyjson.LoadsString(s)
+		if err != nil {
+			return nil, fmt.Errorf("store/pg: recall row metadata: %w", err)
+		}
+		out.Metadata, _ = v.(*pyjson.OrderedMap)
+	}
+	return out, nil
+}
+
+func isoOrEmpty(t *time.Time) string {
+	if t == nil {
+		return ""
+	}
+	return pyfmt.Isoformat(*t)
+}
+
+// compareContent is the RP-3c tie key: text, fact type, occurred_start, mentioned_at, sorted tags, id.
+func compareContent(a, b *recall.RetrievalResult) int {
+	return cmp.Or(
+		strings.Compare(a.Text, b.Text),
+		strings.Compare(a.FactType, b.FactType),
+		strings.Compare(isoOrEmpty(a.OccurredStart), isoOrEmpty(b.OccurredStart)),
+		strings.Compare(isoOrEmpty(a.MentionedAt), isoOrEmpty(b.MentionedAt)),
+		slices.Compare(slices.Sorted(slices.Values(a.Tags)), slices.Sorted(slices.Values(b.Tags))),
+		strings.Compare(a.ID, b.ID),
+	)
+}
+
+// pyHead is xs[:n] with Python's slice bounds.
+func pyHead[T any](xs []T, n int) []T {
+	if n < 0 {
+		n = max(len(xs)+n, 0)
+	}
+	return xs[:min(n, len(xs))]
+}
+
+// semanticBM25 is one fact type's dense and keyword candidates and the graph arm's seeds; Seeds
+// is meaningful only when SeedsSet.
+type semanticBM25 struct {
+	Semantic []*recall.RetrievalResult
+	BM25     []*recall.RetrievalResult
+	Seeds    []*recall.RetrievalResult
+	SeedsSet bool
+}
+
+// bm25Text is the tsquery text of tokens: term selection by document frequency when there are
+// more than the configured cap (the first ones when the lookup fails), OR-joined.
+func (s *Store) bm25Text(ctx context.Context, c *tx.Conn, st *config.StaticConfig, tokens []string) string {
+	selected := tokens
+	if st.TextSearchExtension == "native" && NeedsTermSelection(tokens, st.Bm25MaxQueryTerms, st.Bm25SelectiveTerms) {
+		var rows []TermDF
+		if recs, err := fetchRecall(ctx, c, s.TermDFSQL(ctx, tokens, "memory_units", st.TextSearchExtensionNativeLanguage)); err == nil {
+			rows = termDFRows(recs)
+		} else {
+			slog.Debug("BM25 term-df lookup failed; falling back to first-N cap", "error", err)
+		}
+		selected = SelectSelectiveTokens(tokens, rows, st.Bm25MaxQueryTerms)
+	}
+	return BM25QueryText(selected, st.Bm25MaxQueryTerms)
+}
+
+// searchSemanticBM25 runs the dense + keyword UNION and groups its rows per fact type.
+func (s *Store) searchSemanticBM25(ctx context.Context, c *tx.Conn, st *config.StaticConfig, q recall.UnifiedQuery, seedMin *float64) (map[string]*semanticBM25, error) {
+	out := make(map[string]*semanticBM25, len(q.FactTypes))
+	for _, ft := range q.FactTypes {
+		out[ft] = &semanticBM25{}
+	}
+	tokens := BM25Tokens(q.QueryText, q.EnableTextSearch)
+	semMin := st.SemanticMinSimilarity
+	if q.MinSemantic != nil {
+		semMin = *q.MinSemantic
+	}
+	bm25Min := st.Bm25MinScore
+	if q.MinKeyword != nil {
+		bm25Min = *q.MinKeyword
+	}
+	threshold := GraphSeedThreshold(seedMin, semMin)
+	fetch := SemanticFetch(q.Limit, threshold)
+	sq := SemanticBM25Query{
+		QueryEmbedding: q.QueryEmbedding,
+		BankID:         q.BankID,
+		FactTypes:      q.FactTypes,
+		Limit:          q.Limit,
+		RecallFilter:   RecallFilter(q.Filter),
+		MinSimilarity:  semMin,
+		MinKeyword:     bm25Min,
+		SemanticFetch:  fetch,
+		BM25:           len(tokens) > 0,
+		BM25Language:   st.TextSearchExtensionNativeLanguage,
+	}
+	if sq.BM25 {
+		sq.BM25Text = s.bm25Text(ctx, c, st, tokens)
+	}
+	stmt, err := s.SemanticBM25SQL(ctx, sq)
+	if err != nil {
+		return nil, err
+	}
+	recs, err := fetchRecall(ctx, c, stmt)
+	if err != nil {
+		return nil, err
+	}
+	candidates := make(map[string][]*recall.RetrievalResult, len(out))
+	for _, r := range recs {
+		res, err := retrievalFromRecord(r)
+		if err != nil {
+			return nil, err
+		}
+		group := out[res.FactType]
+		if group == nil {
+			continue
+		}
+		if recallField(r, "source") == "semantic" {
+			if len(candidates[res.FactType]) < fetch {
+				candidates[res.FactType] = append(candidates[res.FactType], res)
+			}
+		} else {
+			group.BM25 = append(group.BM25, res)
+		}
+	}
+	for ft, group := range out {
+		cands := candidates[ft]
+		slices.SortFunc(cands, compareContent)
+		slices.SortStableFunc(cands, func(a, b *recall.RetrievalResult) int { return cmp.Compare(*b.Similarity, *a.Similarity) })
+		group.Semantic = append(group.Semantic, pyHead(cands, q.Limit)...)
+		if threshold == nil {
+			continue
+		}
+		group.SeedsSet = true
+		group.Seeds = []*recall.RetrievalResult{}
+		for _, cand := range cands {
+			if cand.Similarity != nil && *cand.Similarity >= *threshold {
+				group.Seeds = append(group.Seeds, cand)
+			}
+		}
+		group.Seeds = pyHead(group.Seeds, GraphSeedLimit)
+	}
+	return out, nil
+}
+
+// RecallUnified runs every recall arm: the dense + keyword UNION and then the temporal arm on one
+// connection, released before the graph arm runs once per fact type, in parallel, on conns.
+func (s *Store) RecallUnified(ctx context.Context, conns recall.Conns, st *config.StaticConfig, q recall.UnifiedQuery, graph recall.GraphRetriever) (map[string]*recall.Arms, error) {
+	var seedMin *float64
+	if q.EnableGraph {
+		if graph == nil {
+			return nil, errors.New("store/pg: graph arm on without a graph retriever")
+		}
+		seedMin = &st.GraphSeedMinSimilarity
+	}
+	sem, temporalByType, err := s.denseAndTemporal(ctx, conns, st, q, seedMin)
+	if err != nil {
+		return nil, err
+	}
+	graphByType := make(map[string][]*recall.RetrievalResult, len(q.FactTypes))
+	if q.EnableGraph {
+		lists := make([][]*recall.RetrievalResult, len(q.FactTypes))
+		errs := make([]error, len(q.FactTypes))
+		var wg sync.WaitGroup
+		for i, ft := range q.FactTypes {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				seeds := sem[ft]
+				lists[i], errs[i] = graph.Retrieve(ctx, conns, recall.GraphQuery{
+					QueryEmbedding:   q.QueryEmbedding,
+					QueryText:        q.QueryText,
+					BankID:           q.BankID,
+					FactType:         ft,
+					Budget:           q.Limit,
+					Filter:           q.Filter,
+					Seeds:            seeds.Seeds,
+					SeedsPreselected: seeds.SeedsSet,
+				})
+			}()
+		}
+		wg.Wait()
+		if err := errors.Join(errs...); err != nil {
+			return nil, err
+		}
+		for i, ft := range q.FactTypes {
+			graphByType[ft] = lists[i]
+		}
+	}
+	out := make(map[string]*recall.Arms, len(q.FactTypes))
+	for _, ft := range q.FactTypes {
+		out[ft] = &recall.Arms{
+			Semantic: sem[ft].Semantic,
+			BM25:     sem[ft].BM25,
+			Graph:    graphByType[ft],
+			Temporal: temporalByType[ft],
+		}
+	}
+	return out, nil
+}
+
+func (s *Store) denseAndTemporal(ctx context.Context, conns recall.Conns, st *config.StaticConfig, q recall.UnifiedQuery, seedMin *float64) (map[string]*semanticBM25, map[string][]*recall.RetrievalResult, error) {
+	c, release, err := conns.Acquire(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer release()
+	sem, err := s.searchSemanticBM25(ctx, c, st, q, seedMin)
+	if err != nil {
+		return nil, nil, err
+	}
+	if q.TemporalWindow == nil {
+		return sem, nil, nil
+	}
+	temporalByType, err := s.searchTemporal(ctx, c, TemporalQuery{
+		QueryEmbedding: q.QueryEmbedding,
+		BankID:         q.BankID,
+		FactTypes:      q.FactTypes,
+		Start:          q.TemporalWindow.Start,
+		End:            q.TemporalWindow.End,
+		Threshold:      q.TemporalSemanticThreshold,
+		RecallFilter:   RecallFilter(q.Filter),
+	}, q.Limit)
+	if err != nil {
+		return nil, nil, err
+	}
+	return sem, temporalByType, nil
 }

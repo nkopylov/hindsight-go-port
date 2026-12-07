@@ -14,11 +14,9 @@ import sys
 
 from oracle_fns import OracleArgError, _arg, fn
 
-from . import fusion, scoring
+from . import arms, fusion, scoring
 
 PLANNED = {
-    "recall.select_with_temporal_coverage": ("P3.10", "engine.memories.pg.recall:_select_with_temporal_coverage"),
-    "recall.temporal_spreading": ("P3.10", "engine.memories.pg.recall:retrieve_temporal_combined_sql"),
     "recall.graph_merge": ("P3.11", "engine.memories.pg.link_expansion:LinkExpansionRetriever.retrieve"),
     "recall.sanitize_text": ("P3.17", "engine.llm_wrapper:sanitize_text"),
     "recall.entity_map_from_results": ("P3.18", "engine.memory_engine:_entity_map_from_results"),
@@ -63,7 +61,7 @@ def _default_fact_types(a):
 
 
 def seeds():
-    return fusion.seeds() + scoring.seeds() + [
+    return fusion.seeds() + scoring.seeds() + arms.seeds() + [
         ("recall.planned", {}, "ok"),
         ("recall.default_fact_types", {}, "ok"),
         ("recall.default_fact_types", {"hash_seed": 0}, "ok"),

@@ -61,6 +61,17 @@ type TermDF struct {
 	DF        float64
 }
 
+func termDFRows(recs []Record) []TermDF {
+	out := make([]TermDF, len(recs))
+	for i, r := range recs {
+		ord, _ := recallField(r, "ord").(int64)
+		has, _ := recallField(r, "has_lexeme").(bool)
+		df, _ := recallField(r, "df").(float64)
+		out[i] = TermDF{Ord: int(ord), HasLexeme: has, DF: df}
+	}
+	return out
+}
+
 // SelectSelectiveTokens keeps the maxTerms lexeme-bearing tokens with the lowest document
 // frequency (ties by position), in query order. It falls back to the first maxTerms tokens when
 // rows is empty or has no lexeme-bearing token.
