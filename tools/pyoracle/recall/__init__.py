@@ -20,11 +20,6 @@ PLANNED = {
     "recall.select_with_temporal_coverage": ("P3.10", "engine.memories.pg.recall:_select_with_temporal_coverage"),
     "recall.temporal_spreading": ("P3.10", "engine.memories.pg.recall:retrieve_temporal_combined_sql"),
     "recall.graph_merge": ("P3.11", "engine.memories.pg.link_expansion:LinkExpansionRetriever.retrieve"),
-    "temporal.extract_period": ("P3.13", "engine.temporal_periods:extract_period"),
-    "temporal.query_can_score": ("P3.13", "engine.query_analyzer:_query_can_score"),
-    "temporal.date_match_score": ("P3.13", "engine.query_analyzer:_date_match_score"),
-    "temporal.is_embedded_cjk_dateparser_match": ("P3.13", "engine.temporal_periods:is_embedded_cjk_dateparser_match"),
-    "temporal.best_language": ("P3.13", "engine.temporal_language_detection:best_language"),
     "recall.sanitize_text": ("P3.17", "engine.llm_wrapper:sanitize_text"),
     "recall.entity_map_from_results": ("P3.18", "engine.memory_engine:_entity_map_from_results"),
 }

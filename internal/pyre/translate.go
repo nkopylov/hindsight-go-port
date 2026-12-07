@@ -11,18 +11,36 @@ import (
 
 type rset [][2]rune
 
+// Classes are the code point sets \w, \d and \s stand for in a pattern, and the \b and \B built on \w.
+type Classes struct {
+	categories                 map[rune]rset
+	wordBoundary, wordNonBound string
+}
+
+// NewClasses builds Classes from tables, for patterns of another engine (the regex module) whose
+// classes differ from re's.
+func NewClasses(word, digit, space *unicode.RangeTable) *Classes {
+	return newClasses(tableSet(word), tableSet(digit), tableSet(space))
+}
+
+func newClasses(wordSet, digitSet, spaceSet rset) *Classes {
+	wordClass := "[" + wordSet.body() + "]"
+	return &Classes{
+		categories: map[rune]rset{
+			'w': wordSet, 'W': wordSet.complement(),
+			'd': digitSet, 'D': digitSet.complement(),
+			's': spaceSet, 'S': spaceSet.complement(),
+		},
+		wordBoundary: "(?:(?<=" + wordClass + ")(?!" + wordClass + ")|(?<!" + wordClass + ")(?=" + wordClass + "))",
+		wordNonBound: `(?:(?<=[\s\S])|(?=[\s\S]))(?:(?<=` + wordClass + ")(?=" + wordClass + ")|(?<!" + wordClass + ")(?!" + wordClass + "))",
+	}
+}
+
 var (
 	wordSet, digitSet, spaceSet = tableSet(pyWord), tableSet(pyDigit), tableSet(pySpace)
 
-	wordClass    = "[" + wordSet.body() + "]"
-	wordBoundary = "(?:(?<=" + wordClass + ")(?!" + wordClass + ")|(?<!" + wordClass + ")(?=" + wordClass + "))"
-	wordNonBound = `(?:(?<=[\s\S])|(?=[\s\S]))(?:(?<=` + wordClass + ")(?=" + wordClass + ")|(?<!" + wordClass + ")(?!" + wordClass + "))"
+	reClasses = newClasses(wordSet, digitSet, spaceSet)
 
-	categories = map[rune]rset{
-		'w': wordSet, 'W': wordSet.complement(),
-		'd': digitSet, 'D': digitSet.complement(),
-		's': spaceSet, 'S': spaceSet.complement(),
-	}
 	controlEscapes = map[rune]rune{'n': '\n', 't': '\t', 'r': '\r', 'f': '\f', 'v': '\v', 'a': '\a'}
 )
 
@@ -151,10 +169,11 @@ type translator struct {
 	names  map[string]int
 	groups int
 	fold   bool
+	cls    *Classes
 }
 
-func translate(p string) (string, map[string]int, error) {
-	t := &translator{rs: []rune(p), names: map[string]int{}}
+func translate(p string, cls *Classes) (string, map[string]int, error) {
+	t := &translator{rs: []rune(p), names: map[string]int{}, cls: cls}
 	if err := t.run(); err != nil {
 		return "", nil, err
 	}
@@ -297,16 +316,16 @@ func (t *translator) escape() error {
 		return t.errorf("bad escape (end of pattern)")
 	}
 	t.i += 2
-	if s, ok := categories[e]; ok {
+	if s, ok := t.cls.categories[e]; ok {
 		t.b.WriteString(s.class())
 		return nil
 	}
 	switch e {
 	case 'b':
-		t.b.WriteString(wordBoundary)
+		t.b.WriteString(t.cls.wordBoundary)
 		return nil
 	case 'B':
-		t.b.WriteString(wordNonBound)
+		t.b.WriteString(t.cls.wordNonBound)
 		return nil
 	case 'A':
 		t.b.WriteString(`\A`)
@@ -350,7 +369,7 @@ func (t *translator) classAtom() (r rune, cat rset, err error) {
 		return 0, nil, t.errorf("bad escape (end of pattern)")
 	}
 	t.i += 2
-	if s, ok := categories[e]; ok {
+	if s, ok := t.cls.categories[e]; ok {
 		return 0, s, nil
 	}
 	if e == 'b' {
