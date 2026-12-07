@@ -1,7 +1,7 @@
 #!/bin/sh
 # Phase-3 preflight (plan phase 3 P3.0, §2): exit 0 when the recall work can start.
 #   preflight.sh [--strict]
-# Fails on: the reference venv (doctor.sh: Python 3.12.3, prod freeze, refpatches 01-08 incl. RP-3c, PG 18.7,
+# Fails on: the reference venv (doctor.sh: Python 3.12.3, prod freeze, refpatches 01-09 incl. RP-3c, PG 18.7,
 # pgvector 0.8.7, libfaketime) and the library versions recall depends on (dateparser 1.5.1, regex 2026.11.25,
 # toktok-rs 0.5.0); the FlashRank model in $HS_CACHE/flashrank (scripts/p3/fetch-flashrank.sh); the phase-0/1
 # packages of §2 (they must build) and harness inputs; the recall oracle namespace; a recall-E* profile without
@@ -27,7 +27,7 @@ fi
 
 doctor=$(mktemp)
 if scripts/harness/doctor.sh >"$doctor" 2>/dev/null; then
-	ok "reference doctor (python, freeze, refpatches 01-08, postgres, pgvector, libfaketime)"
+	ok "reference doctor (python, freeze, refpatches 01-09, postgres, pgvector, libfaketime)"
 else
 	fail "reference doctor: $("$py" -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(", ".join(k for k, v in sorted(d["checks"].items()) if not v))' "$doctor" 2>/dev/null || echo "no report")"
 fi
