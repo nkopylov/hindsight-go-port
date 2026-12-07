@@ -31,8 +31,12 @@ const (
 // PhaseAfterQuiescence enables the invariants that only hold once the queue is idle.
 const PhaseAfterQuiescence = "after-quiescence"
 
-// RequireVectorIndexes marks invariants that hold only with VECTOR_INDEX_MIN_ROWS=0.
-const RequireVectorIndexes = "vector-indexes"
+// RequireVectorIndexes marks invariants that hold only with VECTOR_INDEX_MIN_ROWS=0;
+// RequireLazyVectorIndexes those that hold only with VECTOR_INDEX_MIN_ROWS >= 1e9 (DV-09).
+const (
+	RequireVectorIndexes     = "vector-indexes"
+	RequireLazyVectorIndexes = "lazy-vector-indexes"
+)
 
 // StatusLogName is the result name of the transition check.
 const StatusLogName = "status_log_transitions"
@@ -121,7 +125,7 @@ func loadFile(path string) (Invariant, error) {
 		return inv, fmt.Errorf("%s: unknown phase %q", path, inv.Phase)
 	}
 	for _, r := range inv.Requires {
-		if r != RequireVectorIndexes {
+		if r != RequireVectorIndexes && r != RequireLazyVectorIndexes {
 			return inv, fmt.Errorf("%s: unknown requirement %q", path, r)
 		}
 	}
@@ -134,8 +138,10 @@ type Options struct {
 	Now           time.Time // harness.now for the queries; zero means the database's now()
 	Dims          int       // embedding dimension of the profile; 0 means 1536
 	VectorIndexes bool      // the server ran with VECTOR_INDEX_MIN_ROWS=0
-	Schemas       []string  // empty: every schema holding Hindsight tables
-	Samples       int       // rows kept per result; 0 means 5
+	// LazyVectorIndexes: the server ran with VECTOR_INDEX_MIN_ROWS >= 1e9
+	LazyVectorIndexes bool
+	Schemas           []string // empty: every schema holding Hindsight tables
+	Samples           int      // rows kept per result; 0 means 5
 }
 
 func (o Options) withDefaults() Options {
@@ -260,6 +266,9 @@ func skipReason(inv Invariant, opts Options) string {
 	for _, r := range inv.Requires {
 		if r == RequireVectorIndexes && !opts.VectorIndexes {
 			return "needs VECTOR_INDEX_MIN_ROWS=0"
+		}
+		if r == RequireLazyVectorIndexes && !opts.LazyVectorIndexes {
+			return "needs VECTOR_INDEX_MIN_ROWS >= 1e9"
 		}
 	}
 	return ""

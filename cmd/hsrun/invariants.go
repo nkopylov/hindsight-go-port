@@ -23,6 +23,7 @@ func invariantsCmd(args []string) error {
 	clockFile := fs.String("clock-file", "", "harness clock file for harness.now (default: the database's now())")
 	dims := fs.Int("dims", 1536, "embedding dimension of the profile")
 	vecIdx := fs.Bool("vector-indexes", false, "the server ran with VECTOR_INDEX_MIN_ROWS=0 (production default)")
+	lazyIdx := fs.Bool("lazy-vector-indexes", false, "the server ran with VECTOR_INDEX_MIN_ROWS >= 1e9 (exact profiles)")
 	schemas := fs.String("schema", "", "comma-separated schemas (default: every schema with Hindsight tables)")
 	jsonOut := fs.String("json", "", "also write the report as JSON to this file")
 	violations := fs.Bool("violations", false, "print only FAIL and WARN results, one JSON object per line (systest hook)")
@@ -48,7 +49,7 @@ func invariantsCmd(args []string) error {
 	if *install {
 		return invariants.InstallStatusLog(ctx, conn, suite)
 	}
-	opts := invariants.Options{Phase: *phase, Dims: *dims, VectorIndexes: *vecIdx}
+	opts := invariants.Options{Phase: *phase, Dims: *dims, VectorIndexes: *vecIdx, LazyVectorIndexes: *lazyIdx}
 	if *phase != "" && *phase != invariants.PhaseAfterQuiescence {
 		return errors.New("invariants: --phase must be empty or " + invariants.PhaseAfterQuiescence)
 	}

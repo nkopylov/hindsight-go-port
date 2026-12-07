@@ -98,6 +98,8 @@ type session struct {
 	profile  *proc.Profile
 	mock     bool
 	real     bool // a real-clock profile (prod.env): production mode, P0.24
+	sqlLog   bool // HSRUN_SQL_LOG=all: per-step statement capture into sql.jsonl
+	lazyIdx  bool // VECTOR_INDEX_MIN_ROWS >= 1e9
 	mode     replay.Mode
 	store    replay.Store
 	upstream replay.Upstream
@@ -142,6 +144,16 @@ func newSession(f runFlags) (*session, error) {
 		return nil, fmt.Errorf("profile %s: HSRUN_CLOCK must be file or real", f.profile)
 	}
 	s.mock = s.profile.Vals["HINDSIGHT_API_LLM_PROVIDER"] == "mock"
+	switch v := s.profile.Meta("SQL_LOG"); v {
+	case "":
+	case "all":
+		s.sqlLog = true
+	default:
+		return nil, fmt.Errorf("profile %s: HSRUN_SQL_LOG=%q, want all or unset", f.profile, v)
+	}
+	if n, err := strconv.ParseInt(s.profile.Vals["HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS"], 10, 64); err == nil && n >= 1_000_000_000 {
+		s.lazyIdx = true
+	}
 	s.schema = s.profile.Vals["HINDSIGHT_API_DATABASE_SCHEMA"]
 	if s.schema == "" {
 		s.schema = "public"
@@ -350,6 +362,9 @@ func (s *session) executeInner(ctx context.Context, sc *scenario.Scenario, dir s
 	pgCfg := pgctl.Config{BinDir: s.tools.PGBin, DataDir: filepath.Join(dir, "pgdata"),
 		ConfFile: filepath.Join(s.tools.Root, "harness", "pg", pgConf),
 		Port:     pgPort, Locale: s.flags.locale, LogPath: filepath.Join(dir, "postgres.log"), Preload: pre}
+	if s.sqlLog {
+		pgCfg.Settings = scenario.SQLLogSettings(dir)
+	}
 	if err := pgctl.Initdb(ctx, pgCfg); err != nil {
 		return nil, proxy, err
 	}
@@ -358,7 +373,7 @@ func (s *session) executeInner(ctx context.Context, sc *scenario.Scenario, dir s
 		return nil, proxy, err
 	}
 	defer func() { _ = pg.Stop() }()
-	db, err := pgx.Connect(ctx, pg.DatabaseURL())
+	db, err := pgx.Connect(ctx, pg.DatabaseURL()+"?application_name="+scenario.HarnessAppName)
 	if err != nil {
 		return nil, proxy, err
 	}
@@ -367,10 +382,38 @@ func (s *session) executeInner(ctx context.Context, sc *scenario.Scenario, dir s
 	srv := &harnessServer{s: s, dir: dir, pre: pre, pg: pg, db: db, proxy: proxy, proxyURL: "http://" + ln.Addr().String(), clockFile: clockFile}
 	r := &scenario.Runner{Scenario: sc, Dir: dir, DB: db, Schema: s.schema, ClockFile: clockFile, Server: srv,
 		Proxy: proxy, Receiver: recv, DumpConfig: s.dumpCfg, Invariants: s.suite, Dims: 1536, Timeout: s.flags.timeout,
-		Templates: s.tmpls, RealClock: s.real,
+		Templates: s.tmpls, RealClock: s.real, SQLMarkers: s.sqlLog, LazyVectorIndexes: s.lazyIdx,
 		Log: func(format string, a ...any) { fmt.Printf("   "+format+"\n", a...) }}
 	res, err := r.Run(ctx)
+	if s.sqlLog {
+		err = errors.Join(err, s.writeSQL(ctx, db, dir))
+	}
 	return res, proxy, err
+}
+
+// writeSQL ends the statement log with the end marker and converts it to sql.jsonl once the log
+// collector has written the marker; the raw log is removed after a successful conversion.
+func (s *session) writeSQL(ctx context.Context, db *pgx.Conn, dir string) error {
+	if _, err := db.Exec(ctx, scenario.StepMarkerSQL(scenario.SQLEndStep)); err != nil {
+		return fmt.Errorf("sql end marker: %w", err)
+	}
+	raw := filepath.Join(dir, scenario.SQLLogJSON)
+	deadline := clock.MonoNow().Add(30 * time.Second)
+	for {
+		n, err := scenario.ConvertSQLLog(raw, filepath.Join(dir, scenario.SQLFile), pgctl.DefaultDatabase, s.schema)
+		if err == nil {
+			fmt.Printf("   sql.jsonl: %d statements\n", n)
+			return os.Remove(raw)
+		}
+		if !errors.Is(err, scenario.ErrNoEndMarker) || clock.Since(deadline) > 0 {
+			return fmt.Errorf("sql log: %w", err)
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(100 * time.Millisecond):
+		}
+	}
 }
 
 // harnessServer starts the server under test on the harness clock (scenario.Server).

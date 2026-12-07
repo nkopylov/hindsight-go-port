@@ -51,7 +51,7 @@ func TestProfile(t *testing.T) {
 
 func TestRepoProfiles(t *testing.T) {
 	vars := map[string]string{"HSRUN_PORT": "1", "HSRUN_DATABASE_URL": "postgresql://x", "HSRUN_PROXY_URL": "http://p", "HSRUN_FLASHRANK_CACHE": "/c"}
-	for _, name := range []string{"exact", "exact-mock", "prod"} {
+	for _, name := range []string{"exact", "exact-mock", "prod", "exact-retain", "exact-retain-mock"} {
 		p, err := LoadProfile("../../../harness/profiles", name)
 		if err != nil {
 			t.Fatal(err)
@@ -68,9 +68,18 @@ func TestRepoProfiles(t *testing.T) {
 		if m["TZ"] != "UTC" || m["PYTHONHASHSEED"] != "0" || m["HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL"] != "http://p/v1" {
 			t.Errorf("%s: TZ/PYTHONHASHSEED/embeddings base URL wrong: %v", name, m)
 		}
-		wantClock := map[string]string{"exact": "file", "exact-mock": "file", "prod": "real"}[name]
+		wantClock := map[string]string{"exact": "file", "exact-mock": "file", "prod": "real", "exact-retain": "file", "exact-retain-mock": "file"}[name]
 		if p.Meta("CLOCK") != wantClock {
 			t.Errorf("%s: HSRUN_CLOCK = %q", name, p.Meta("CLOCK"))
+		}
+		if retain := strings.HasPrefix(name, "exact-retain"); retain != (m["HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION"] == "false") || retain != (p.Meta("SQL_LOG") == "all") {
+			t.Errorf("%s: ENABLE_AUTO_CONSOLIDATION = %q, HSRUN_SQL_LOG = %q", name, m["HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION"], p.Meta("SQL_LOG"))
+		}
+		if wantMock := strings.HasSuffix(name, "-mock"); wantMock != (m["HINDSIGHT_API_LLM_PROVIDER"] == "mock") {
+			t.Errorf("%s: LLM provider %q", name, m["HINDSIGHT_API_LLM_PROVIDER"])
+		}
+		if _, leaked := m["HSRUN_SQL_LOG"]; leaked {
+			t.Errorf("%s: HSRUN_SQL_LOG reaches the server env", name)
 		}
 	}
 }

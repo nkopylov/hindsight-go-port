@@ -58,6 +58,10 @@ type Runner struct {
 	// are waited for, and an unexpected status or invariant violation is recorded instead of failing
 	// the run.
 	RealClock bool
+	// SQLMarkers: write StepMarkerSQL on DB at each step boundary (Postgres logs statements, sqllog.go).
+	SQLMarkers bool
+	// LazyVectorIndexes: the profile's VECTOR_INDEX_MIN_ROWS is at least 1e9 (invariants option).
+	LazyVectorIndexes bool
 
 	now        func() (time.Time, error)
 	mismatches []string
@@ -149,11 +153,15 @@ func (r *Runner) Run(ctx context.Context) (res *Result, err error) {
 		return res, err
 	}
 
-	r.announce(StepBoot)
+	if err := r.announce(ctx, StepBoot); err != nil {
+		return res, err
+	}
 	if r.base, err = r.Server.Start(ctx, nil); err != nil {
 		return res, err
 	}
-	r.announce(StepBoot)
+	if err := r.announce(ctx, StepBoot); err != nil {
+		return res, err
+	}
 	defer func() { err = errors.Join(err, r.Server.Stop()) }()
 	if err := r.wait(ctx, WaitOptions{}); err != nil {
 		return res, fmt.Errorf("after startup: %w", err)
@@ -166,7 +174,9 @@ func (r *Runner) Run(ctx context.Context) (res *Result, err error) {
 		if err := os.MkdirAll(filepath.Join(r.Dir, "steps", st.Name), 0o755); err != nil {
 			return res, err
 		}
-		r.announce(st.Name)
+		if err := r.announce(ctx, st.Name); err != nil {
+			return res, err
+		}
 		if r.Proxy != nil {
 			r.Proxy.Inject(st.Inject)
 		}
@@ -180,7 +190,9 @@ func (r *Runner) Run(ctx context.Context) (res *Result, err error) {
 			}
 		}
 	}
-	r.announce(StepFinal)
+	if err := r.announce(ctx, StepFinal); err != nil {
+		return res, err
+	}
 	if err := r.wait(ctx, WaitOptions{}); err != nil {
 		return res, fmt.Errorf("final: %w", err)
 	}
@@ -188,13 +200,20 @@ func (r *Runner) Run(ctx context.Context) (res *Result, err error) {
 	return res, r.flush(ctx, filepath.Join(r.Dir, res.FinalDump))
 }
 
-func (r *Runner) announce(step string) {
+func (r *Runner) announce(ctx context.Context, step string) error {
 	if r.Proxy != nil {
 		r.Proxy.SetStep(step)
 	}
 	if r.Receiver != nil {
 		r.Receiver.SetStep(step)
 	}
+	if !r.SQLMarkers {
+		return nil
+	}
+	if _, err := r.DB.Exec(ctx, StepMarkerSQL(step)); err != nil {
+		return fmt.Errorf("sql step marker: %w", err)
+	}
+	return nil
 }
 
 func (r *Runner) wait(ctx context.Context, o WaitOptions) error {
@@ -288,7 +307,9 @@ func (r *Runner) step(ctx context.Context, st *Step, sr *StepResult) error {
 		if r.base, err = r.Server.Start(ctx, st.Restart.Env); err != nil {
 			return err
 		}
-		r.announce(st.Name) // ends the proxy's startup window
+		if err := r.announce(ctx, st.Name); err != nil { // ends the proxy's startup window
+			return err
+		}
 		r.workerOff = strings.EqualFold(st.Restart.Env["HINDSIGHT_API_WORKER_ENABLED"], "false")
 	case KindAnalyze:
 		_, err := r.DB.Exec(ctx, "ANALYZE")
@@ -529,7 +550,7 @@ func (r *Runner) invariants(ctx context.Context, st *Step) error {
 		return err
 	}
 	rep, err := invariants.Run(ctx, r.DB, r.Invariants, invariants.Options{Phase: invariants.PhaseAfterQuiescence,
-		Now: now, Dims: r.Dims, Schemas: []string{r.Schema}})
+		Now: now, Dims: r.Dims, Schemas: []string{r.Schema}, LazyVectorIndexes: r.LazyVectorIndexes})
 	if err != nil {
 		return err
 	}

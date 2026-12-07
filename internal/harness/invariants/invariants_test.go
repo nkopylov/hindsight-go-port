@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"sync/atomic"
@@ -313,6 +314,10 @@ func negatives() []negCase {
 			 DROP INDEX idx_mu_emb_worl_` + strings.ReplaceAll(p(0xb3), "-", "")[:16] + `;
 			 DROP INDEX idx_mu_emb_expr_` + strings.ReplaceAll(p(0xb3), "-", "")[:16] + `;
 			 DELETE FROM banks WHERE bank_id = 'b3'`},
+		{"bank_vector_indexes_lazy", "per-bank index", "public",
+			bankIndexDDL("public", "b1", id("public", 0xb1))[:strings.Index(bankIndexDDL("public", "b1", id("public", 0xb1)), "\n")]},
+		{"bank_vector_indexes_lazy", "vector_index_maintenance operation", "public",
+			`INSERT INTO async_operations (operation_id, bank_id, operation_type, status, task_payload) VALUES ('` + op(20) + `', 'b1', 'vector_index_maintenance', 'pending', '{}')`},
 		{"invalidated_fk_presence", "FK missing", "public",
 			`ALTER TABLE invalidated_memory_units DROP CONSTRAINT invalidated_mu_document_fkey`},
 		{"documents_content_hash", "hash of another text", "public",
@@ -381,6 +386,9 @@ func TestPositive(t *testing.T) {
 		if res.Name == "invalidated_fk_presence" && res.Schema == "tenant_b" {
 			want = "INFO"
 		}
+		if res.Name == "bank_vector_indexes_lazy" {
+			want = "SKIP"
+		}
 		if res.Status() != want {
 			t.Errorf("%s/%s: %s, want %s\n%s", res.Schema, res.Name, res.Status(), want, strings.Join(res.Sample, "\n"))
 		}
@@ -402,6 +410,30 @@ func TestPositive(t *testing.T) {
 	for _, name := range []string{"queue_i9_parent_terminal", "queue_no_future_retry", "bank_vector_indexes"} {
 		if !skipped[name] {
 			t.Errorf("%s not skipped without --phase/--vector-indexes", name)
+		}
+	}
+}
+
+func TestLazyVectorIndexes(t *testing.T) {
+	s := suite(t)
+	conn, _ := newDB(t, false)
+	ctx := context.Background()
+	if _, err := conn.Exec(ctx, dropBankIndexes(id("public", 0xb1))+"; "+dropBankIndexes(id("public", 0xb2))); err != nil {
+		t.Fatal(err)
+	}
+	opts := runOpts
+	opts.VectorIndexes, opts.LazyVectorIndexes = false, true
+	rep, err := Run(ctx, conn, s, opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, res := range rep.Results {
+		want := "PASS"
+		if res.Name == "bank_vector_indexes" {
+			want = "SKIP"
+		}
+		if res.Status() != want {
+			t.Errorf("%s: %s, want %s\n%s", res.Name, res.Status(), want, strings.Join(res.Sample, "\n"))
 		}
 	}
 }
@@ -432,6 +464,11 @@ func TestNegative(t *testing.T) {
 			defer func() { _ = tx.Rollback(ctx) }()
 			if err := Configure(ctx, tx, c.schema, runOpts); err != nil {
 				t.Fatal(err)
+			}
+			if slices.Contains(byName[c.inv].Requires, RequireLazyVectorIndexes) {
+				if _, err := tx.Exec(ctx, dropBankIndexes(id("public", 0xb1))+"; "+dropBankIndexes(id("public", 0xb2))); err != nil {
+					t.Fatal(err)
+				}
 			}
 			before, _, err := Eval(ctx, tx, byName[c.inv].SQL, 5)
 			if err != nil || before != 0 {
