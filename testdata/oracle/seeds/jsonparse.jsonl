@@ -1,0 +1,19 @@
+{"fn": "jsonparse.parse_llm_json", "args": {"raw": "{\"a\": 1}"}, "expect": "ok"}
+{"fn": "jsonparse.repair_json", "args": {"raw": "{\"a\": 1}"}, "expect": "ok"}
+{"fn": "jsonparse.parse_llm_json", "args": {"raw": "```json\n{\"facts\": [{\"what\": \"x\"}]}\n```"}, "expect": "ok"}
+{"fn": "jsonparse.repair_json", "args": {"raw": "```json\n{\"facts\": [{\"what\": \"x\"}]}\n```"}, "expect": "ok"}
+{"fn": "jsonparse.parse_llm_json", "args": {"raw": "{\"a\": \"line\nbreak\"}"}, "expect": "ok"}
+{"fn": "jsonparse.repair_json", "args": {"raw": "{\"a\": \"line\nbreak\"}"}, "expect": "ok"}
+{"fn": "jsonparse.parse_llm_json", "args": {"raw": "{\"a\": \"x\u0001y\", \"b\": [1, 2,]}"}, "expect": "ok"}
+{"fn": "jsonparse.repair_json", "args": {"raw": "{\"a\": \"x\u0001y\", \"b\": [1, 2,]}"}, "expect": "ok"}
+{"fn": "jsonparse.parse_llm_json", "args": {"raw": "{'a': 'single', b: tru}"}, "expect": "ok"}
+{"fn": "jsonparse.repair_json", "args": {"raw": "{'a': 'single', b: tru}"}, "expect": "ok"}
+{"fn": "jsonparse.parse_llm_json", "args": {"raw": "{\"facts\": [{\"what\": \"unterminated"}, "expect": "ok"}
+{"fn": "jsonparse.repair_json", "args": {"raw": "{\"facts\": [{\"what\": \"unterminated"}, "expect": "ok"}
+{"fn": "jsonparse.parse_llm_json", "args": {"raw": ""}, "expect": "JSONDecodeError"}
+{"fn": "jsonparse.repair_json", "args": {"raw": ""}, "expect": "ok"}
+{"fn": "jsonparse.parse_llm_json", "args": {"raw": "not json at all"}, "expect": "JSONDecodeError"}
+{"fn": "jsonparse.repair_json", "args": {"raw": "not json at all"}, "expect": "ok"}
+{"fn": "jsonparse.parse_llm_json", "args": {"raw": "{\"a\": 1e999, \"b\": 01, \"c\": 1_000}"}, "expect": "ok"}
+{"fn": "jsonparse.repair_json", "args": {"raw": "{\"a\": 1e999, \"b\": 01, \"c\": 1_000}"}, "expect": "ok"}
+{"fn": "jsonparse.parse_llm_json", "args": {"raw_hex": "7b2261223a2022eda0bd22"}, "expect": "ok"}

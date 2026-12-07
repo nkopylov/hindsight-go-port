@@ -625,3 +625,4 @@ NAMESPACE_MODULES = [importlib.import_module("ns_" + n) for n in ("pyiso", "tags
 NAMESPACE_MODULES.append(importlib.import_module("recall"))
 NAMESPACE_MODULES.append(importlib.import_module("temporal"))
 NAMESPACE_MODULES.append(importlib.import_module("ns_extract"))
+NAMESPACE_MODULES.append(importlib.import_module("ns_jsonparse"))
