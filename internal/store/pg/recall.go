@@ -196,15 +196,6 @@ func bm25Arm(table, factType string, index int, language string, minScore float6
 	return fmt.Sprintf("(SELECT * FROM %s AS bm25_arm_%d WHERE bm25_score >= %s)", arm, index, pyfmt.FloatRepr(minScore))
 }
 
-// fetchRecall runs one recall statement and returns its rows as asyncpg would.
-func fetchRecall(ctx context.Context, c *tx.Conn, st Statement) ([]Record, error) {
-	rows, err := c.Query(ctx, st.SQL, st.Args...)
-	if err != nil {
-		return nil, err
-	}
-	return CollectRecords(rows)
-}
-
 func recallField(r Record, name string) any {
 	for i, n := range r.names {
 		if n == name {

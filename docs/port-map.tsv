@@ -1180,3 +1180,6 @@ internal/llm/openaicompat.retryAt	engine/providers/openai_compatible_llm.py:827	
 internal/llm/openaicompat.LLM.quotaDefer	engine/providers/openai_compatible_llm.py:891	P2.9
 internal/llm/openaicompat.LLM.Call	engine/providers/openai_compatible_llm.py:1243	P2.9
 internal/llm/openaicompat.LLM.recordRetried	engine/providers/openai_compatible_llm.py:407	P2.9
+internal/store/pg.RecallExecMode	engine/memory_engine.py:6759	P3.6
+internal/store/pg.queryRecall	engine/db/postgresql.py:131	P3.6
+internal/store/pg.fetchRecall	engine/db/postgresql.py:131	P3.6

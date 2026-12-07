@@ -48,6 +48,8 @@
 {"fn": "recall.select_with_temporal_coverage", "args": {"pool": "x", "start": {"y": 2024, "mo": 1, "d": 1, "tz": "utc"}, "end": {"y": 2024, "mo": 12, "d": 31, "tz": "utc"}, "limit": 4, "n_buckets": 8}, "expect": "OracleArgError"}
 {"fn": "recall.arms", "args": {"env": {"PATH": "/bin"}}, "expect": "OracleArgError"}
 {"fn": "recall.arms", "args": {"dsn": null, "bank_id": "b", "fact_types": ["world", "observation"], "query_text": "what happened in May", "query_embedding": "[0.1, 0.2]", "limit": 300, "enable_text_search": true, "enable_graph": true, "window": ["2024-05-01T00:00:00", "2024-05-31T23:59:59.999999"]}, "expect": "ok"}
+{"fn": "recall.param_oids", "args": {"dsn": null, "sqls": []}, "expect": "ok"}
+{"fn": "recall.param_oids", "args": {"sqls": [1]}, "expect": "OracleArgError"}
 {"fn": "recall.planned", "args": {}, "expect": "ok"}
 {"fn": "recall.default_fact_types", "args": {}, "expect": "ok"}
 {"fn": "recall.default_fact_types", "args": {"hash_seed": 0}, "expect": "ok"}
