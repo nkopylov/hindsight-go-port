@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/temporal"
@@ -99,6 +100,7 @@ func TestAnalyzerCorpus(t *testing.T) {
 	var exact, dp, dpSame, dpMatches, cjk, cjkDiff int
 	classes := map[string]int{}
 	var lat []time.Duration
+	clk := clock.Real{}
 	for i, r := range rows {
 		w := want[i]
 		if w.ID != r.ID {
@@ -108,9 +110,9 @@ func TestAnalyzerCorpus(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		start := time.Now()
+		start := clk.Now()
 		a := an.Analyze(r.Query, ref.Time())
-		el := time.Since(start)
+		el := clk.Now().Sub(start)
 		gotWin := windowStrings(a.Window)
 		sameWin := slices.Equal(gotWin, w.Window)
 		if temporal.HasCJK(r.Query) {
