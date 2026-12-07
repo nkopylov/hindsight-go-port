@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
-	"strings"
 	"testing"
 	"time"
 
@@ -28,6 +28,8 @@ var goldenGrids = []struct {
 	check    func(t *testing.T, s *Store, c goldenCase)
 }{
 	{"a", 1000, checkGridA},
+	{"b", 1000, checkGridB},
+	{"c", 100, checkGridC},
 }
 
 type goldenStatement struct {
@@ -35,8 +37,9 @@ type goldenStatement struct {
 	SQL      string          `json:"sql"`
 	Args     json.RawMessage `json:"args"`
 	Response *struct {
-		Error string `json:"error"`
-		Rows  []struct {
+		Error    string `json:"error"`
+		RowCount *int   `json:"row_count"`
+		Rows     []struct {
 			Ord       int             `json:"ord"`
 			HasLexeme bool            `json:"has_lexeme"`
 			DF        json.RawMessage `json:"df"`
@@ -85,12 +88,15 @@ func TestRecallSQLGolden(t *testing.T) {
 	}
 }
 
-// dv07 maps Go's always-quoted schema back to the unquoted form 1.3.0 writes for "public".
-func dv07(sql string) string { return strings.ReplaceAll(sql, `"public".`, "public.") }
+var quotedSchema = regexp.MustCompile(`"([a-z_][a-z0-9_]*)"\.`)
+
+// dv07 maps Go's always-quoted schema back to the unquoted form 1.3.0 writes for a lowercase
+// schema name.
+func dv07(sql string) string { return quotedSchema.ReplaceAllString(sql, "$1.") }
 
 func encodeArg(v any) any {
 	switch x := v.(type) {
-	case nil, bool, int, string:
+	case nil, bool, int, int64, string:
 		return x
 	case float64:
 		return map[string]string{"float": pyfmt.FloatRepr(x)}

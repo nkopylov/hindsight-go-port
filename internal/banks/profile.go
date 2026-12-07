@@ -12,6 +12,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
+	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 )
 
 // Disposition are the bank's traits, each 1–5.
@@ -78,10 +79,7 @@ func parseDisposition(text string) (Disposition, error) {
 func (s *Service) profileOnConn(ctx context.Context, c *tx.Conn, bankID string) (*Profile, error) {
 	var name, mission *string
 	var disposition string
-	err := c.QueryRow(ctx, `
-        SELECT name, disposition, mission
-        FROM `+s.e.Names.Table(ctx, "banks")+` WHERE bank_id = $1
-        `, bankID).Scan(&name, &disposition, &mission)
+	err := c.QueryRow(ctx, pg.BankProfileSQL(s.e.Names.Table(ctx, "banks")), bankID).Scan(&name, &disposition, &mission)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
@@ -151,7 +149,7 @@ func (s *Service) Exists(ctx context.Context, bankID string) (bool, error) {
 	}
 	defer c.Release()
 	var one int
-	err = c.QueryRow(ctx, "SELECT 1 FROM "+s.e.Names.Table(ctx, "banks")+" WHERE bank_id = $1", bankID).Scan(&one)
+	err = c.QueryRow(ctx, pg.BankExistsSQL(s.e.Names.Table(ctx, "banks")), bankID).Scan(&one)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return false, nil
 	}

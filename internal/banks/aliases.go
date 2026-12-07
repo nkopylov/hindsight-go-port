@@ -9,6 +9,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 )
 
 // refuseAliasAsBankID is the 409 for creating a bank under a name that is already an alias;
@@ -89,7 +90,7 @@ func (s *Service) ResolveAlias(ctx context.Context, rc *engine.RequestContext, b
 		}
 		defer c.Release()
 		var target string
-		err = c.QueryRow(ctx, "SELECT bank_id FROM "+s.e.Names.Table(ctx, "bank_aliases")+" WHERE alias = $1", bankID).Scan(&target)
+		err = c.QueryRow(ctx, pg.BankAliasTargetSQL(s.e.Names.Table(ctx, "bank_aliases")), bankID).Scan(&target)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return "", nil
 		}

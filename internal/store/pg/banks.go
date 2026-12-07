@@ -56,3 +56,21 @@ func (s *Store) BankFactCounts(ctx context.Context, c *tx.Conn, bankIDs []string
 	}
 	return out, rows.Err()
 }
+
+// BankProfileSQL reads one bank's name, disposition and mission from the banks table.
+func BankProfileSQL(banks string) string {
+	return `
+        SELECT name, disposition, mission
+        FROM ` + banks + ` WHERE bank_id = $1
+        `
+}
+
+// BankExistsSQL probes the banks table for one bank row.
+func BankExistsSQL(banks string) string {
+	return "SELECT 1 FROM " + banks + " WHERE bank_id = $1"
+}
+
+// BankAliasTargetSQL reads the bank an alias names from the bank_aliases table.
+func BankAliasTargetSQL(aliases string) string {
+	return "SELECT bank_id FROM " + aliases + " WHERE alias = $1"
+}

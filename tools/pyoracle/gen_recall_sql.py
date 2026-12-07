@@ -5,14 +5,18 @@ Run: .venv-ref/bin/python -I tools/pyoracle/gen_recall_sql.py --grid a --out tes
 
 The real recall functions run against a fake asyncpg pool that records every (sql, args) pair and
 answers from canned rows, so both the pure arm builders and the f-strings inside pg/recall.py are
-captured. Each grid is a fixed-seed sample of request shapes; a case file holds the inputs, the
+captured. Grid a: semantic/BM25 UNION, term selection, temporal pool and spreading; grid b: graph
+seeds and link expansion (with the timeout fallback) and the enrichment reads; grid c: the bank
+existence, alias, config, deleted-bank and tag-vocabulary statements recall runs. Each grid is a
+fixed-seed sample of request shapes; a case file holds the inputs, the
 environment overrides the config was built from, and the statements in execution order. Args are
 encoded as {"float": repr}, {"datetime": isoformat()} or plain JSON values.
 
 --pristine imports the unpatched package of tag v1.3.0 (git archive of reference/, checked against
 harness/ref/hindsight_api.sha256) instead of the refpatched venv;
 --pristine-check generates both and requires them to differ only where refpatch 08 (RP-3h) edits
-the SQL text (plan section 1.3 item 4).
+the SQL text (plan section 1.3 item 4) and, for graph expansion, in the seed id order refpatch 03
+(RP-3c) fixes.
 """
 
 import argparse
@@ -22,9 +26,11 @@ import datetime as dt
 import hashlib
 import io
 import json
+import logging
 import os
 import pathlib
 import random
+import re
 import subprocess
 import sys
 import tarfile
@@ -84,6 +90,8 @@ def _encode(v):
         return str(v)
     if isinstance(v, (list, tuple)):
         return [_encode(x) for x in v]
+    if isinstance(v, dict):
+        return {k: _encode(x) for k, x in v.items()}
     raise TypeError(f"cannot encode {type(v).__name__}")
 
 
@@ -103,19 +111,54 @@ class _Conn:
         self.calls.append(call)
         return self._respond(kind, args, call)
 
+    async def fetchrow(self, sql, *args):
+        rows = await self.fetch(sql, *args)
+        return rows[0] if rows else None
+
+    async def fetchval(self, sql, *args):
+        row = await self.fetchrow(sql, *args)
+        return next(iter(row.values())) if row else None
+
 
 class _Pool:
     _wraps_backend = True
 
     def __init__(self, conn):
+        from hindsight_api.engine.db.ops_postgresql import PostgreSQLOps
+
         self._conn = conn
+        self.ops = PostgreSQLOps()
 
     @contextlib.asynccontextmanager
     async def acquire(self):
         yield self._conn
 
 
+_KINDS_BC = [
+    ("observation_entity_expanded AS (", "graph_expand_observation"),
+    ("entity_expanded AS (", "graph_expand"),
+    ("semantic_expanded AS (", "graph_expand_fallback"),
+    ("tags, proof_count,\n               1 - (embedding <=> $1::vector) AS similarity", "graph_seeds"),
+    ("SELECT chunk_id, chunk_text, chunk_index, document_id", "recall_chunks"),
+    ("SELECT obs.id AS obs_id, mu.chunk_id", "observation_chunk_ids"),
+    ("SELECT id, source_memory_ids FROM", "observation_sources"),
+    ("SELECT id, text, fact_type, context, occurred_start", "source_facts"),
+    ("e.canonical_name", "entity_map"),
+    ("consolidated_at, observation_scopes", "get_memories"),
+    ("SELECT id, tags FROM", "documents_tags"),
+    ("SELECT name, disposition, mission", "bank_profile"),
+    ("SELECT bank_id FROM", "bank_alias"),
+    ("SELECT config FROM", "bank_config"),
+    ("SELECT 1 FROM", "bank_exists"),
+    ("COUNT(DISTINCT tag) as total", "list_tags_total"),
+    ("GROUP BY tag", "list_tags_page"),
+]
+
+
 def _kind(sql):
+    for needle, kind in _KINDS_BC:
+        if needle in sql:
+            return kind
     if "FROM pg_stats" in sql:
         return "bm25_term_df"
     if "'semantic' AS source" in sql:
@@ -417,7 +460,294 @@ def _grid_a(n=1200):
     return out
 
 
-GRIDS = {"a": _grid_a}
+# ---- grid B: graph expansion, its own seeds, enrichment reads -----------------------------------
+
+GRAPH_ENVS = [
+    {},
+    {},
+    {},
+    {"HINDSIGHT_API_GRAPH_SEED_MIN_SIMILARITY": "0.2"},
+    {"HINDSIGHT_API_GRAPH_SEED_MIN_SIMILARITY": "1e-05"},
+    {"HINDSIGHT_API_LINK_EXPANSION_PER_ENTITY_LIMIT": "50"},
+    {"HINDSIGHT_API_LINK_EXPANSION_PER_ENTITY_LIMIT": "1"},
+    {"HINDSIGHT_API_LINK_EXPANSION_PER_ENTITY_LIMIT": "0", "HINDSIGHT_API_GRAPH_SEED_MIN_SIMILARITY": "0.35"},
+]
+SCHEMAS = ["public", "public", "tenant_a", "hs_t2"]
+BUDGETS = [0, 1, 5, 20, 21, 100, 300, 1000]
+READS = ["chunks", "obs_chunk_ids", "obs_sources", "source_facts", "entity_map", "get_memories", "visible_docs"]
+DOC_IDS = ["doc-1", "doc-2", "Ärger.txt", "доклад", "a'b", "", None, "doc-1", "x" * 300]
+
+
+def _seed_rows(rng, ft, n):
+    window = (dt.datetime(2024, 3, 1, tzinfo=UTC), dt.datetime(2024, 3, 31, tzinfo=UTC))
+    rows = [_unit_row(rng, ft, window) for _ in range(n)]
+    if n > 2 and rng.random() < 0.3:
+        rows.append(dict(rows[0]))
+    return rows
+
+
+def _grid_b_cases(n):
+    rng = random.Random(20261208)
+    cases = []
+    for i in range(n):
+        op = "graph" if rng.random() < 0.65 else rng.choice(READS)
+        inp = {
+            "op": op,
+            "schema": rng.choice(SCHEMAS),
+            "bank_id": rng.choice(["bank-1", "hermes", "Bank 'quoted'", "банк"]),
+        }
+        canned = {"seed": rng.getrandbits(32)}
+        env = {}
+        if op == "graph":
+            emb = [round(rng.uniform(-1, 1), rng.choice([3, 6, 17])) for _ in range(rng.choice([3, 4]))]
+            preselected = rng.random() < 0.6
+            inp.update(
+                {
+                    "fact_type": rng.choice(["world", "experience", "observation", "observation"]),
+                    "query_embedding": str(emb),
+                    "budget": rng.choice(BUDGETS),
+                    "tags": rng.choice(TAG_SETS),
+                    "tags_match": rng.choice(MATCHES),
+                    "tag_groups": rng.choice(GROUP_SETS),
+                    "created_after": rng.choice(CREATED_BOUNDS) if rng.random() < 0.35 else None,
+                    "created_before": rng.choice(CREATED_BOUNDS) if rng.random() < 0.35 else None,
+                    "preselected": preselected,
+                }
+            )
+            canned["seeds"] = rng.choice([0, 1, 3, 5, 20]) if preselected or rng.random() < 0.85 else 0
+            canned["timeout"] = rng.random() < 0.2
+            env = rng.choice(GRAPH_ENVS)
+        elif op == "visible_docs":
+            if rng.random() < 0.03:
+                inp["document_ids"] = [f"d{j:05d}" for j in range(rng.choice([1000, 1001, 2345]))]
+            else:
+                inp["document_ids"] = [rng.choice(DOC_IDS) for _ in range(rng.choice([0, 1, 1, 3, 10]))]
+            inp["tags"] = rng.choice(TAG_SETS)
+            inp["tags_match"] = rng.choice(MATCHES)
+            inp["tag_groups"] = rng.choice(GROUP_SETS)
+        elif op == "chunks":
+            inp["ids"] = [
+                f"{rng.choice(['doc-1', 'bank-1_doc', 'доклад'])}_{rng.randrange(40)}"
+                for _ in range(rng.choice([0, 1, 1, 3, 10]))
+            ]
+        else:
+            inp["ids"] = [_uuid(rng) for _ in range(rng.choice([0, 1, 1, 3, 10]))]
+        cases.append({"id": f"b{i:04d}", "env": env, "input": inp, "canned": canned})
+    return cases
+
+
+def _responder_b(case):
+    canned = case["canned"]
+    rng = random.Random(canned["seed"])
+
+    def respond(kind, args, call):
+        if kind == "graph_seeds":
+            rows = _seed_rows(rng, args[2], canned["seeds"])
+            call["response"] = {"row_count": len(rows)}
+            return rows
+        if kind in ("graph_expand", "graph_expand_observation") and canned.get("timeout"):
+            call["response"] = {"error": "TimeoutError"}
+            raise TimeoutError()
+        return []
+
+    return respond
+
+
+def _groups(raw):
+    from hindsight_api.engine.search.tags import TagGroup
+    from pydantic import TypeAdapter
+
+    return None if raw is None else TypeAdapter(list[TagGroup]).validate_python(raw)
+
+
+async def _run_graph(case, conn, pool):
+    from hindsight_api.engine.memories.pg.link_expansion import LinkExpansionRetriever
+    from hindsight_api.engine.search.types import RetrievalResult
+
+    inp = case["input"]
+    seeds = None
+    if inp["preselected"]:
+        rows = _seed_rows(random.Random(case["canned"]["seed"] ^ 0x5EED), inp["fact_type"], case["canned"]["seeds"])
+        seeds = [RetrievalResult.from_db_row(r) for r in rows]
+        inp["seed_rows"] = rows
+    await LinkExpansionRetriever().retrieve(
+        pool,
+        inp["query_embedding"],
+        inp["bank_id"],
+        inp["fact_type"],
+        inp["budget"],
+        tags=inp["tags"],
+        tags_match=inp["tags_match"],
+        tag_groups=_groups(inp["tag_groups"]),
+        created_after=inp["created_after"],
+        created_before=inp["created_before"],
+        preselected_semantic_seeds=seeds,
+    )
+
+
+async def _run_b(case):
+    from hindsight_api.engine.memories.pg import documents
+    from hindsight_api.engine.memories.postgres import PostgresMemories
+    from hindsight_api.engine.schema import fq_store_table
+    from hindsight_api.engine.source_scope import visible_document_ids
+    from hindsight_api.schema_context import _current_schema
+
+    inp = case["input"]
+    conn = _Conn(_responder_b(case))
+    pool = _Pool(conn)
+    _current_schema.set(inp["schema"])
+    op = inp["op"]
+    store = PostgresMemories({})
+    if op == "graph":
+        await _run_graph(case, conn, pool)
+    elif op == "chunks":
+        await documents.recall_chunks(backend=pool, fq_table=fq_store_table, chunk_ids=inp["ids"])
+    elif op == "obs_chunk_ids":
+        await documents.recall_observation_chunk_ids(
+            backend=pool, ops=pool.ops, fq_table=fq_store_table, observation_ids=[uuid.UUID(x) for x in inp["ids"]]
+        )
+    elif op == "obs_sources":
+        await documents.recall_observation_sources(
+            conn=conn, fq_table=fq_store_table, observation_ids=[uuid.UUID(x) for x in inp["ids"]]
+        )
+    elif op == "source_facts":
+        await documents.recall_source_facts(
+            conn=conn, fq_table=fq_store_table, bank_id=inp["bank_id"], unit_ids=inp["ids"]
+        )
+    elif op == "entity_map":
+        await store.entity_map_for_units(conn=conn, fq_table=None, bank_id=inp["bank_id"], unit_ids=inp["ids"])
+    elif op == "get_memories":
+        await store.get_memories(conn=conn, fq_table=None, bank_id=inp["bank_id"], unit_ids=inp["ids"])
+    else:
+        await visible_document_ids(
+            conn,
+            fq_store_table,
+            inp["bank_id"],
+            inp["document_ids"],
+            tags=inp["tags"],
+            tags_match=inp["tags_match"],
+            tag_groups=_groups(inp["tag_groups"]),
+        )
+    return conn.calls
+
+
+def _grid_config(env):
+    from hindsight_api import config as cfg
+
+    for k in [k for k in os.environ if k.startswith("HINDSIGHT_API_")]:
+        del os.environ[k]
+    os.environ.update(env)
+    cfg.clear_config_cache()
+    c = cfg.get_config()
+    return {
+        "graph_seed_min_similarity": _encode(c.graph_seed_min_similarity),
+        "link_expansion_per_entity_limit": c.link_expansion_per_entity_limit,
+        "database_schema": c.database_schema,
+    }
+
+
+def _run_grid(cases, run):
+    out = []
+    for case in cases:
+        config = _grid_config(case["env"])
+        calls = asyncio.run(run(case))
+        out.append(
+            {
+                "id": case["id"],
+                "env": case["env"],
+                "config": config,
+                "input": _encode(case["input"]),
+                "statements": calls,
+            }
+        )
+    return out
+
+
+def _grid_b(n=1200):
+    return _run_grid(_grid_b_cases(n), _run_b)
+
+
+# ---- grid C: bank statements recall runs (existence, alias, config, deleted probe, tag vocabulary)
+
+BANK_IDS = ["bank-1", "hermes", "Bank 'quoted'", "банк", "", "a" * 200, "x;DROP", "user:bob/notes", "ünïcode-🎉"]
+LIST_PATTERNS = [None, None, "", "work", "*", "proj*", "*:семья", "a'b*", "100%_*"]
+
+
+def _grid_c_cases(n):
+    rng = random.Random(20261209)
+    cases = []
+    for i in range(n):
+        inp = {
+            "schema": rng.choice(SCHEMAS),
+            "bank_id": rng.choice(BANK_IDS),
+            "profile_found": rng.random() < 0.6,
+            "fuzzy": rng.random() < 0.5,
+            "empty_result": rng.random() < 0.4,
+            "list_tags": None,
+        }
+        if rng.random() < 0.5:
+            inp["list_tags"] = {
+                "pattern": rng.choice(LIST_PATTERNS),
+                "limit": rng.choice([1, 100, 5000]),
+                "offset": rng.choice([0, 0, 7, 100000]),
+                "tag_groups": rng.choice(GROUP_SETS),
+            }
+        cases.append({"id": f"c{i:04d}", "env": {}, "input": inp, "canned": {"total": rng.choice([0, 3, 5001])}})
+    return cases
+
+
+def _responder_c(case):
+    inp = case["input"]
+
+    def respond(kind, args, call):
+        if kind == "bank_profile" and inp["profile_found"]:
+            return [{"name": "n", "disposition": '{"skepticism": 3, "literalism": 3, "empathy": 3}', "mission": None}]
+        if kind == "list_tags_total":
+            return [{"total": case["canned"]["total"]}]
+        return []
+
+    return respond
+
+
+async def _run_c(case):
+    from hindsight_api.config_resolver import ConfigResolver
+    from hindsight_api.engine import bank_aliases
+    from hindsight_api.engine.memories.postgres import PostgresMemories
+    from hindsight_api.engine.retain import bank_utils
+    from hindsight_api.schema_context import _current_schema
+
+    inp = case["input"]
+    conn = _Conn(_responder_c(case))
+    pool = _Pool(conn)
+    _current_schema.set(inp["schema"])
+    store = PostgresMemories({})
+    if await bank_utils.get_bank_profile_if_exists_on_conn(conn, inp["bank_id"]) is None:
+        await bank_aliases._lookup(pool, inp["bank_id"])
+    await bank_utils.get_bank_profile_if_exists_on_conn(conn, inp["bank_id"])
+    if inp["fuzzy"]:
+        await store.list_tags(conn=conn, fq_table=None, bank_id=inp["bank_id"], limit=5000)
+    await ConfigResolver(pool)._load_bank_config(inp["bank_id"], cached=False)
+    if inp["empty_result"]:
+        await bank_utils.bank_exists(pool, inp["bank_id"])
+    lt = inp["list_tags"]
+    if lt:
+        await store.list_tags(
+            conn=conn,
+            fq_table=None,
+            bank_id=inp["bank_id"],
+            pattern=lt["pattern"],
+            limit=lt["limit"],
+            offset=lt["offset"],
+            tag_groups=_groups(lt["tag_groups"]),
+        )
+    return conn.calls
+
+
+def _grid_c(n=160):
+    return _run_grid(_grid_c_cases(n), _run_c)
+
+
+GRIDS = {"a": _grid_a, "b": _grid_b, "c": _grid_c}
 
 
 # ---- output -------------------------------------------------------------------------------------
@@ -441,9 +771,46 @@ def _generate(grids):
     return {g: GRIDS[g]() for g in grids}
 
 
+RP3H_GRAPH = [
+    (
+        "GROUP BY mu.id\n                ORDER BY score DESC\n",
+        'GROUP BY mu.id\n                ORDER BY score DESC, mu.text COLLATE "C", mu.occurred_start NULLS FIRST,'
+        " mu.mentioned_at NULLS FIRST, mu.id\n",
+    ),
+    (
+        "ORDER BY score DESC\n                LIMIT $3",
+        'ORDER BY score DESC, text COLLATE "C", occurred_start NULLS FIRST, mentioned_at NULLS FIRST, id\n'
+        "                LIMIT $3",
+    ),
+    (
+        "ORDER BY sc.score DESC\n",
+        'ORDER BY sc.score DESC, c.text COLLATE "C", c.occurred_start NULLS FIRST, c.mentioned_at NULLS FIRST, c.id\n',
+    ),
+    (
+        "ORDER BY score DESC LIMIT $2",
+        'ORDER BY score DESC, text COLLATE "C", occurred_start NULLS FIRST, mentioned_at NULLS FIRST, id LIMIT $2',
+    ),
+]
+GRAPH_EXPANSIONS = ("graph_expand", "graph_expand_fallback", "graph_expand_observation")
+
+
 def _rp3h(sql):
-    links, units = "public.memory_links", "public.memory_units"
-    return sql.replace(RP3H_PRISTINE.format(links=links), RP3H_PATCHED.format(links=links, units=units))
+    schema = re.search(r"(\w+)\.memory_(?:links|units)", sql)
+    if schema:
+        links, units = f"{schema[1]}.memory_links", f"{schema[1]}.memory_units"
+        sql = sql.replace(RP3H_PRISTINE.format(links=links), RP3H_PATCHED.format(links=links, units=units))
+    for old, new in RP3H_GRAPH:
+        sql = sql.replace(old, new)
+    return sql
+
+
+def _rp3_equal(kind, pristine, patched):
+    """Whether two statements differ only by RP-3h text and, for graph expansion, the RP-3c seed order."""
+    fixed = dict(pristine, sql=_rp3h(pristine["sql"]))
+    if kind in GRAPH_EXPANSIONS:
+        fixed["args"] = [sorted(fixed["args"][0]), *fixed["args"][1:]]
+        patched = dict(patched, args=[sorted(patched["args"][0]), *patched["args"][1:]])
+    return kind in ("temporal_neighbors", *GRAPH_EXPANSIONS) and fixed == patched
 
 
 def _pristine_check(grids, patched):
@@ -452,7 +819,7 @@ def _pristine_check(grids, patched):
             subprocess.run(
                 [sys.executable, "-I", __file__, "--grid", g, "--out", os.path.join(tmp, g), "--pristine"], check=True
             )
-        same = rewritten = 0
+        same, rewritten = 0, {}
         for g in grids:
             pristine = []
             for f in sorted(pathlib.Path(tmp, g).glob("*.json")):
@@ -466,11 +833,10 @@ def _pristine_check(grids, patched):
                     if sp == sq:
                         same += 1
                         continue
-                    fixed = dict(sp, sql=_rp3h(sp["sql"]))
-                    if sp["kind"] != "temporal_neighbors" or fixed != sq:
-                        sys.exit(f"pristine-check: {q['id']}: {sp['kind']} differs beyond RP-3h")
-                    rewritten += 1
-    print(f"pristine-check: ok ({same} statements equal, {rewritten} temporal_neighbors differ only by RP-3h)")
+                    if not _rp3_equal(sp["kind"], sp, sq):
+                        sys.exit(f"pristine-check: {q['id']}: {sp['kind']} differs beyond RP-3h/RP-3c")
+                    rewritten[sp["kind"]] = rewritten.get(sp["kind"], 0) + 1
+    print(f"pristine-check: ok ({same} statements equal; differing only by RP-3h/RP-3c: {rewritten})")
 
 
 def main():
@@ -480,6 +846,7 @@ def main():
     ap.add_argument("--pristine", action="store_true")
     ap.add_argument("--pristine-check", action="store_true")
     a = ap.parse_args()
+    logging.getLogger("hindsight_api").setLevel(logging.ERROR)
     if a.pristine:
         tmp = tempfile.TemporaryDirectory(prefix="gen_recall_sql.v130.")
         sys.path.insert(0, str(_pristine_tree(tmp.name)))
