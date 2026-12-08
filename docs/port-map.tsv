@@ -1424,3 +1424,10 @@ internal/httpapi/handlers.writeRecallError	api/http.py:5772	P3.19
 internal/recall/pipeline.checkMetadata	engine/response_models.py:528	P3.19
 internal/recall/pipeline.Deps.ResolveTagGroups	engine/memory_engine.py:9958	P3.19
 internal/recall/pipeline.pyClass	engine/memory_engine.py:11713	P3.19
+internal/retain/pipeline.streamRun.run	engine/retain/orchestrator.py:3058	P2.27b
+internal/retain/pipeline.streamRun.next	engine/retain/memory_budget.py:179	P2.27b
+internal/retain/pipeline.memoryBudget	engine/retain/memory_budget.py:92	P2.27b
+internal/retain/pipeline.memoryBudget.reserve	engine/retain/memory_budget.py:135	P2.27b
+internal/retain/pipeline.memoryBudget.release	engine/retain/memory_budget.py:159	P2.27b
+internal/retain/pipeline.memoryBudget.shouldFlush	engine/retain/memory_budget.py:167	P2.27b
+internal/retain/pipeline.estimateChunkBytes	engine/retain/memory_budget.py:64	P2.27b

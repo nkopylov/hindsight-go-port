@@ -39,6 +39,10 @@ type Settings struct {
 	StoreDocumentText bool
 	SemanticThreshold float64
 	EntityLabels      *entitylabels.Config
+	// ExtractConcurrency bounds the chunks extracted at once (0: no bound); the retain LLM cap.
+	ExtractConcurrency int
+	// MemoryBudgetBytes bounds the extracted but unwritten chunks (<= 0: no bound).
+	MemoryBudgetBytes int64
 }
 
 // stream is the state of one streaming retain of one document.
@@ -177,7 +181,8 @@ type extracted struct {
 }
 
 // streamRetain is the streaming write of one document: recovery probe, prior chunk dates, then
-// extraction of every pre-chunk not already stored and the consumer batches in chunk order.
+// the concurrent extraction of every pre-chunk not already stored and the consumer batches in
+// chunk order.
 func (p *Pipeline) streamRetain(ctx context.Context, req Request, prep *Prep, changes *history.ObservationChanges) (Result, error) {
 	set := req.Settings
 	x := set.Extractor
@@ -245,26 +250,33 @@ func (p *Pipeline) streamRetain(ctx context.Context, req Request, prep *Prep, ch
 	var usage llm.TokenUsage
 	extractedTokens := 0
 	if !committed {
-		var items []extracted
+		var jobs []int
 		for i, ch := range preChunks {
 			if existing[chunking.ComputeChunkHash(ch)] {
 				continue
 			}
-			source := Content{}
-			if len(contents) > 0 {
-				source = contents[chunkToContent[i]]
-			}
 			if s.isRecovery {
-				extractedTokens += p.Tokens.Count(ch) + p.Tokens.Count(source.Context)
+				extractedTokens += p.Tokens.Count(ch) + p.Tokens.Count(sourceOf(contents, chunkToContent, i).Context)
 			}
-			it, err := p.extractChunk(ctx, s, req, x, i, ch, source, prior)
-			if err != nil {
-				return Result{}, err
-			}
-			items = append(items, it)
+			jobs = append(jobs, i)
 		}
-		var err error
-		if usage, err = p.consume(ctx, s, req, items); err != nil {
+		run := &streamRun{
+			batchSize: set.ChunkBatchSize,
+			fanOut:    set.ExtractConcurrency,
+			budget:    newMemoryBudget(set.MemoryBudgetBytes),
+			extract: func(ctx context.Context, j int) (extracted, error) {
+				i := jobs[j]
+				return p.extractChunk(ctx, s, req, x, i, preChunks[i], sourceOf(contents, chunkToContent, i), prior)
+			},
+			aborted: func() bool { return s.aborted },
+			write: func(ctx context.Context, items []extracted, isLast bool) error {
+				b, u := p.assemble(req, items)
+				usage = usage.Add(u)
+				s.batchesWritten++
+				return p.writeBatch(ctx, s, b, isLast)
+			},
+		}
+		if err := run.run(ctx, len(jobs)); err != nil {
 			return Result{}, err
 		}
 		if !s.docTrackingDone && !s.aborted {
@@ -350,36 +362,11 @@ func (p *Pipeline) extractChunk(ctx context.Context, s *stream, req Request, x *
 	return extracted{globalIdx: i, content: c, ext: ext}, nil
 }
 
-// consume writes the extracted chunks in chunk order, ChunkBatchSize to a batch; only the batch
-// the input ends on is the last one.
-func (p *Pipeline) consume(ctx context.Context, s *stream, req Request, items []extracted) (llm.TokenUsage, error) {
-	var total llm.TokenUsage
-	size := max(s.set.ChunkBatchSize, 1)
-	var open []extracted
-	flush := func(isLast bool) error {
-		b, usage := p.assemble(req, open)
-		total = total.Add(usage)
-		open = nil
-		if s.aborted {
-			return nil
-		}
-		s.batchesWritten++
-		return p.writeBatch(ctx, s, b, isLast)
+func sourceOf(contents []Content, chunkToContent []int, i int) Content {
+	if len(contents) == 0 {
+		return Content{}
 	}
-	for _, it := range items {
-		open = append(open, it)
-		if len(open) >= size {
-			if err := flush(false); err != nil {
-				return total, err
-			}
-		}
-	}
-	if len(open) > 0 {
-		if err := flush(true); err != nil {
-			return total, err
-		}
-	}
-	return total, nil
+	return contents[chunkToContent[i]]
 }
 
 // assemble joins a batch's chunks: each chunk's facts take the chunk's position in the batch as

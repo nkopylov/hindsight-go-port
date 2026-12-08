@@ -257,6 +257,34 @@ class Driver:
     async def op_retain_batch_async(self, bank_id, contents, **kw):
         return await self.engine.retain_batch_async(bank_id, contents, request_context=self.rc, **kw)
 
+    def _retain_mock(self):
+        from hindsight_api.engine.providers.mock_llm import MockLLM
+
+        impl = getattr(self.engine._retain_llm_config, "_provider_impl", None)
+        if not isinstance(impl, MockLLM):
+            raise NotImplementedOp("the retain LLM is not a MockLLM")
+        return impl
+
+    async def op_mock_llm_fail_on(self, marker, message):
+        """From the first retain LLM call whose messages contain marker on, every call raises RuntimeError(message)."""
+        mock = self._retain_mock()
+        call = type(mock).call
+
+        async def failing(*a, **kw):
+            messages = kw.get("messages", a[0] if a else [])
+            if any(marker in str(m.get("content", "")) for m in messages):
+                mock.set_mock_exception(RuntimeError(message))
+            return await call(mock, *a, **kw)
+
+        mock.call = failing
+        return None
+
+    async def op_mock_llm_reset(self):
+        mock = self._retain_mock()
+        mock.__dict__.pop("call", None)
+        mock._mock_exception = None
+        return None
+
     async def op_extract_facts_from_contents(self, bank_id, contents, strategy=None):
         from hindsight_api.config_resolver import apply_strategy
         from hindsight_api.engine.retain.fact_extraction import extract_facts_from_contents

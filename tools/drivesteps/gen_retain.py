@@ -123,10 +123,112 @@ def append_file():
     }
 
 
+CHRONICLE = [
+    "Olga Berg restored the old mill on the Wupper river in the spring",
+    "Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen",
+    "The village council under mayor Hans Kremer granted the mill a heritage permit",
+    "In summer the mill hosted a market where Clara Novak sold rye bread",
+    "By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz",
+    "A storm in November damaged the roof and Felix Berg repaired it within a week",
+    "The regional paper Rheinische Post wrote a long article about the mill",
+]
+
+
+def paragraph(lines, start, tag, size=1400):
+    out, i = [], start
+    while sum(len(s) + 1 for s in out) < size:
+        out.append(f"{lines[i % len(lines)]} ({tag} {i + 1}).")
+        i += 1
+    return " ".join(out), i
+
+
+def long_text(lines, chunks, tag, mark=None):
+    """Two ~1400-character paragraphs per 3000-character chunk; mark opens the paragraphs of chunk 1."""
+    paras, i = [], 0
+    for c in range(chunks):
+        for _ in range(2):
+            p, i = paragraph(lines, i, tag)
+            if mark is not None and c == 1:
+                p = f"{mark}. {p}"
+            paras.append(p)
+    return "\n\n".join(paras)
+
+
+def dialog_text(turns):
+    speakers = ["Lena Hoffmann", "Tom Richter"]
+    out = []
+    for i in range(turns):
+        out.append({"role": "user" if i % 2 == 0 else "assistant",
+                    "content": f"{speakers[i % 2]}: {CHRONICLE[i % len(CHRONICLE)]}, and we talked about it again on "
+                    f"day {i + 1} of the trip while walking from the station to the harbour past the old warehouses."})
+    return json.dumps(out, ensure_ascii=False)
+
+
+def batch_size(name, bank, n):
+    return sql(name, f"UPDATE banks SET config = '{{\"retain_chunk_batch_size\": {n}}}'::jsonb WHERE bank_id = '{bank}'")
+
+
+def multichunk_file():
+    bank = "rb-multi"
+    return {
+        "name": "retain-multichunk",
+        "description": "P2.27b: streaming retain of documents longer than one chunk with retain_chunk_batch_size=2, "
+        "so the consumer writes several batches in chunk order: 5 chunks (batches 2+2+1, the last one is_last), "
+        "a JSON dialog split into conversation chunks, and 4 chunks (the last batch lands on the boundary, so "
+        "document tracking and the outbox run in their own transactions after the consumer).",
+        "steps": [
+            step("01-bank", "ensure_bank", bank_id=bank),
+            batch_size("02-batch-size", bank, 2),
+            retain("03-five-chunks", bank, [{
+                "content": long_text(CHRONICLE, 5, "entry"), "event_date": dt("2026-03-10T09:00:00+01:00"),
+                "document_id": "mill-chronicle", "tags": ["mill"], "context": "chronicle"}]),
+            clock("04-clock", "1h"),
+            retain("05-dialog", bank, [{
+                "content": dialog_text(40), "event_date": dt("2026-03-11T18:00:00+01:00"),
+                "document_id": "trip-dialog", "context": "conversation"}]),
+            clock("06-clock", "1h"),
+            retain("07-four-chunks", bank, [{
+                "content": long_text(CHRONICLE[3:] + CHRONICLE[:3], 4, "note"),
+                "event_date": dt("2026-03-12T07:30:00+01:00"), "document_id": "mill-notes"}]),
+        ],
+    }
+
+
+def chunkfail_file():
+    bank = "rb-fail"
+    failing = retain("06-replace-fails", bank, [{
+        "content": long_text(CHRONICLE[2:] + CHRONICLE[:2], 5, "rev", mark="MARKER-FAIL"),
+        "event_date": dt("2026-04-02T10:00:00+02:00"), "document_id": "mill", "tags": ["mill"]}])
+    failing["expect"] = "error"
+    return {
+        "name": "retain-chunkfail",
+        "description": "P2.27b: a chunk that fails to extract (MockLLM sticky exception from the call whose prompt "
+        "carries the marker, chunk 1 of 5, batch size 2) fails the retain and no batch is written after it: the "
+        "replaced document keeps its previous version; after the mock is reset the same replace goes through.",
+        "steps": [
+            step("01-bank", "ensure_bank", bank_id=bank),
+            batch_size("02-batch-size", bank, 2),
+            retain("03-retain", bank, [{
+                "content": long_text(CHRONICLE, 3, "entry"), "event_date": dt("2026-04-01T10:00:00+02:00"),
+                "document_id": "mill", "tags": ["mill"]}]),
+            clock("04-clock", "1h"),
+            step("05-fail-on", "mock_llm_fail_on", marker="MARKER-FAIL", message="mock: extraction failed"),
+            failing,
+            step("07-reset", "mock_llm_reset"),
+            clock("08-clock", "1h"),
+            retain("09-replace", bank, [{
+                "content": long_text(CHRONICLE[2:] + CHRONICLE[:2], 5, "rev"),
+                "event_date": dt("2026-04-02T10:00:00+02:00"), "document_id": "mill", "tags": ["mill"]}]),
+        ],
+    }
+
+
 FILES = {
     "short.json": short_file,
     "recovery.json": recovery_file,
     "append.json": append_file,
+    "multichunk.json": multichunk_file,
+    "chunkfail.json": chunkfail_file,
 }
 
 

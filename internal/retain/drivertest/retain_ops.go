@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/entitylabels"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
@@ -171,11 +172,13 @@ func retainBatch(ctx context.Context, e *Env, raw map[string]any) (any, error) {
 		return nil, err
 	}
 	set := &pipeline.Settings{
-		Extractor:         &extract.Extractor{LLM: rl.provider, Provider: rl.provider.Name, Model: rl.provider.Model, Settings: xs},
-		ChunkBatchSize:    int(batchSize),
-		StoreDocumentText: storeText,
-		SemanticThreshold: res.Static.SemanticLinkMinSimilarity,
-		EntityLabels:      labels,
+		Extractor:          &extract.Extractor{LLM: rl.provider, Provider: rl.provider.Name, Model: rl.provider.Model, Settings: xs},
+		ChunkBatchSize:     int(batchSize),
+		StoreDocumentText:  storeText,
+		SemanticThreshold:  res.Static.SemanticLinkMinSimilarity,
+		EntityLabels:       labels,
+		ExtractConcurrency: retainLLMCap(res.Static),
+		MemoryBudgetBytes:  int64(res.Static.RetainMemoryBudgetMb) * 1024 * 1024,
 	}
 	isFirst := true
 	if b, ok := raw["is_first_batch"].(bool); ok {
@@ -235,6 +238,16 @@ func retainBatch(ctx context.Context, e *Env, raw map[string]any) (any, error) {
 	rl.recorder.AttachMemoryIDs(ctx, tc, created, nil)
 	rl.recorder.Flush()
 	return retainResultJSON(out)
+}
+
+// retainLLMCap is how many retain LLM calls may run at once: the global cap, or the retain cap
+// when that is lower.
+func retainLLMCap(s *config.StaticConfig) int {
+	n := s.LLMMaxConcurrent
+	if s.RetainLLMMaxConcurrent != nil && *s.RetainLLMMaxConcurrent < n {
+		n = *s.RetainLLMMaxConcurrent
+	}
+	return max(n, 0)
 }
 
 func cloneItems(items []pipeline.Item) []pipeline.Item {
