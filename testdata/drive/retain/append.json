@@ -1,0 +1,79 @@
+{
+ "name": "retain-append",
+ "description": "P2.27a: append x1 (R13): the stored text is prepended, the single chunk changes so delta falls back to streaming, and the first write checks the append base under the row lock; then an append to a document that does not exist yet (R14, base __pending__).",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "rb-app"
+   }
+  },
+  {
+   "name": "02-retain",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "rb-app",
+    "contents": [
+     {
+      "content": "Дневник поездки: Дарья Гончар забронировала гостиницу в Суздале на майские праздники.",
+      "event_date": {
+       "$dt": "2026-02-20T21:00:00+03:00"
+      },
+      "document_id": "suzdal-trip",
+      "tags": [
+       "trip"
+      ]
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "03-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1h"
+   }
+  },
+  {
+   "name": "04-append",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "rb-app",
+    "contents": [
+     {
+      "content": "Дневник поездки: Егор Марчук поедет с ней и возьмёт машину у брата.",
+      "event_date": {
+       "$dt": "2026-02-20T22:00:00+03:00"
+      },
+      "document_id": "suzdal-trip",
+      "tags": [
+       "trip"
+      ],
+      "update_mode": "append"
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "05-append-new",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "rb-app",
+    "contents": [
+     {
+      "content": "Packing list: Lena Hoffmann brings the tent and the stove.",
+      "event_date": {
+       "$dt": "2026-02-21T09:00:00+01:00"
+      },
+      "document_id": "packing",
+      "update_mode": "append"
+     }
+    ]
+   },
+   "dump": true
+  }
+ ]
+}

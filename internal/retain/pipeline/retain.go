@@ -1,0 +1,512 @@
+package pipeline
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"log/slog"
+	"strings"
+
+	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
+	"github.com/nkopylov/hindsight-go-port/internal/documents/history"
+	"github.com/nkopylov/hindsight-go-port/internal/entitylabels"
+	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/chunking"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/embed"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/extract"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/links"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/store"
+)
+
+const (
+	annChunkSize = 1000
+	annTopK      = 20
+)
+
+// Embedder embeds fact texts and, before a retain spends LLM tokens, fails fast while the
+// backend is known to be down (*embeddings.Client).
+type Embedder interface {
+	embed.Embedder
+	EnsureReachable(ctx context.Context) error
+}
+
+// Settings is the resolved bank configuration the write path reads.
+type Settings struct {
+	Extractor         *extract.Extractor
+	ChunkBatchSize    int
+	StoreDocumentText bool
+	SemanticThreshold float64
+	EntityLabels      *entitylabels.Config
+}
+
+// stream is the state of one streaming retain of one document.
+type stream struct {
+	bankID, docID   string
+	isFirstBatch    bool
+	set             *Settings
+	combined        string
+	contentHash     string
+	isRecovery      bool
+	retainParams    *pyjson.OrderedMap
+	mergedTags      []string
+	filenames       [][2]string
+	appendBaseHash  *string
+	outbox          OutboxFunc
+	changes         *history.ObservationChanges
+	docTrackingDone bool
+	aborted         bool
+	outboxFired     bool
+	batchesWritten  int
+	unitIDs         []string
+}
+
+func (s *stream) assertAppendBaseUnchanged(existing *string) error {
+	if s.appendBaseHash == nil || existing == nil {
+		return nil
+	}
+	expected := *s.appendBaseHash
+	if expected == AppendBaseAbsent {
+		expected = "__pending__"
+	}
+	if *existing == expected {
+		return nil
+	}
+	return &ConcurrentAppendConflictError{Msg: "Document " + s.docID +
+		" was updated by a concurrent retain while this append was extracting"}
+}
+
+// attachmentFilenames merges the contents' filename maps, a later content winning a clash; a key
+// keeps the position of its first appearance.
+func attachmentFilenames(contents []Content) [][2]string {
+	var out [][2]string
+	at := map[string]int{}
+	for _, c := range contents {
+		if c.AttachmentFilenames == nil {
+			continue
+		}
+		for k, v := range c.AttachmentFilenames.All() {
+			name, _ := v.(string)
+			if i, ok := at[k]; ok {
+				out[i][1] = name
+				continue
+			}
+			at[k] = len(out)
+			out = append(out, [2]string{k, name})
+		}
+	}
+	return out
+}
+
+func sha256Hex(s string) string {
+	sum := sha256.Sum256([]byte(s))
+	return hex.EncodeToString(sum[:])
+}
+
+// RetainBatch is retain_batch on the Postgres store: preparation, the document fan-out (groups in
+// order, P2-DV-3), the stale check, the delta gate, the streaming write, the final semantic ANN
+// pass and the document's change event.
+func (p *Pipeline) RetainBatch(ctx context.Context, req Request) (Result, error) {
+	if err := p.Embedder.EnsureReachable(ctx); err != nil {
+		return Result{}, err
+	}
+	prep, err := p.Prepare(ctx, req)
+	if err != nil {
+		return Result{}, err
+	}
+	if prep.Groups != nil {
+		results := make([]Result, len(prep.Groups))
+		for i, g := range prep.Groups {
+			sub := req
+			sub.Items, sub.DocumentID, sub.DocumentBodyHash = g.Items, g.DocumentID, nil
+			if req.OutboxFactory != nil {
+				sub.Outbox = req.OutboxFactory(g.Items)
+			}
+			if results[i], err = p.RetainBatch(ctx, sub); err != nil {
+				return Result{}, err
+			}
+		}
+		return MergeGroups(len(req.Items), prep.Groups, results), nil
+	}
+	if prep.Stale {
+		return StaleResult(len(prep.Contents)), nil
+	}
+	if !prep.ForceReextract && req.IsFirstBatch {
+		if err := p.tryDelta(ctx, req, prep); err != nil {
+			return Result{}, err
+		}
+	}
+	changes := history.NewObservationChanges()
+	res, err := p.streamRetain(ctx, req, prep, changes)
+	if err != nil {
+		return Result{}, err
+	}
+	p.recordEvent(ctx, req, prep, res, changes)
+	return res, nil
+}
+
+func (p *Pipeline) recordEvent(ctx context.Context, req Request, prep *Prep, res Result, changes *history.ObservationChanges) {
+	kind := history.KindRetain
+	switch {
+	case prep.ForceReextract:
+		kind = history.KindReprocess
+	case prep.UpdateMode == "append":
+		kind = history.KindAppend
+	}
+	ev := history.NewEvent(p.Clock, prep.DocumentID, kind)
+	for _, ids := range res.MemoryIDs {
+		ev.FactsAdded += len(ids)
+	}
+	ev.FactsRemoved = len(changes.SweptFactIDs())
+	ev.ObservationsRemoved = history.SampleOf(changes.Removed.IDs())
+	history.AppendOperationEvents(ctx, p.Engine, req.OperationID, []history.Event{ev})
+}
+
+// chunkOptions are the chunker limits of the resolved configuration.
+func chunkOptions(x *extract.Extractor) chunking.Options {
+	maxAtt := x.Settings.MaxAttachmentsPerChunk
+	return chunking.Options{StructuredChunkSize: x.Settings.StructuredChunkSize, MaxAttachmentsPerChunk: &maxAtt}
+}
+
+// extracted is one pre-chunk after extraction and embedding.
+type extracted struct {
+	globalIdx int
+	content   Content
+	ext       embed.Extraction
+}
+
+// streamRetain is the streaming write of one document: recovery probe, prior chunk dates, then
+// extraction of every pre-chunk not already stored and the consumer batches in chunk order.
+func (p *Pipeline) streamRetain(ctx context.Context, req Request, prep *Prep, changes *history.ObservationChanges) (Result, error) {
+	set := req.Settings
+	x := set.Extractor
+	contents := prep.Contents
+	var preChunks []string
+	var chunkToContent []int
+	opt := chunkOptions(x)
+	for ci, c := range contents {
+		for ch := range chunking.IterChunks(c.Content, x.Settings.ChunkSize, opt) {
+			preChunks = append(preChunks, ch)
+			chunkToContent = append(chunkToContent, ci)
+		}
+	}
+
+	s := &stream{bankID: req.BankID, docID: prep.DocumentID, isFirstBatch: req.IsFirstBatch, set: set,
+		appendBaseHash: prep.AppendBaseHash, outbox: req.Outbox, changes: changes,
+		filenames: attachmentFilenames(contents)}
+	if req.FullDocumentBody != nil {
+		s.combined = *req.FullDocumentBody
+	} else {
+		parts := make([]string, len(prep.Items))
+		for i, it := range prep.Items {
+			parts[i] = contentOf(it)
+		}
+		s.combined = strings.Join(parts, "\n")
+	}
+	if req.DocumentBodyHash != nil {
+		s.contentHash = *req.DocumentBodyHash
+	} else {
+		s.contentHash = sha256Hex(llm.SanitizeText(s.combined))
+	}
+
+	existing := map[string]bool{}
+	if !prep.ForceReextract {
+		if hashes, err := p.recoveryChunkHashes(ctx, s); err == nil && len(hashes) > 0 {
+			for _, h := range hashes {
+				existing[h] = true
+			}
+			s.isRecovery = true
+		}
+	}
+	var prior *store.PriorChunkDates
+	if req.IsFirstBatch && !s.isRecovery {
+		for _, c := range contents {
+			if c.EventDateDefaulted {
+				var err error
+				if prior, err = p.Store.LoadPriorChunkDates(ctx, s.bankID, s.docID, s.contentHash); err != nil {
+					return Result{}, err
+				}
+				break
+			}
+		}
+	}
+	s.retainParams, s.mergedTags = BuildRetainParams(prep.Items, req.DocumentTags)
+
+	committed := false
+	if req.OperationID != "" && req.ChunkIndexOffset == 0 {
+		var err error
+		if committed, err = p.Store.FactsAlreadyCommitted(ctx, req.OperationID, s.docID); err != nil {
+			slog.WarnContext(ctx, "Failed to check operation recovery state", "error", err)
+			committed = false
+		}
+	}
+
+	var usage llm.TokenUsage
+	extractedTokens := 0
+	if !committed {
+		var items []extracted
+		for i, ch := range preChunks {
+			if existing[chunking.ComputeChunkHash(ch)] {
+				continue
+			}
+			source := Content{}
+			if len(contents) > 0 {
+				source = contents[chunkToContent[i]]
+			}
+			if s.isRecovery {
+				extractedTokens += p.Tokens.Count(ch) + p.Tokens.Count(source.Context)
+			}
+			it, err := p.extractChunk(ctx, s, req, x, i, ch, source, prior)
+			if err != nil {
+				return Result{}, err
+			}
+			items = append(items, it)
+		}
+		var err error
+		if usage, err = p.consume(ctx, s, req, items); err != nil {
+			return Result{}, err
+		}
+		if !s.docTrackingDone && !s.aborted {
+			if err := p.Engine.Pool.Transaction(ctx, func(ctx context.Context, c *tx.Conn) error {
+				if err := p.Store.PG.LockPendingDocument(ctx, c, s.bankID, s.docID); err != nil {
+					return err
+				}
+				if err := p.trackDocument(ctx, c, s); err != nil {
+					return err
+				}
+				s.docTrackingDone = true
+				return nil
+			}); err != nil {
+				return Result{}, err
+			}
+		}
+		if s.outbox != nil && !s.outboxFired && !s.aborted {
+			if err := p.Engine.Pool.Transaction(ctx, func(ctx context.Context, c *tx.Conn) error {
+				return s.outbox(ctx, c)
+			}); err != nil {
+				return Result{}, err
+			}
+			s.outboxFired = true
+		}
+		if req.OperationID != "" && len(s.unitIDs) > 0 {
+			if err := p.persistCheckpoint(ctx, req.OperationID, s); err != nil {
+				slog.WarnContext(ctx, "Failed to save facts_committed checkpoint", "error", err)
+			}
+		}
+	} else {
+		ids, err := p.documentUnitIDs(ctx, s)
+		if err != nil {
+			return Result{}, err
+		}
+		s.unitIDs = ids
+	}
+
+	if len(s.unitIDs) > 0 && !s.aborted {
+		if err := p.finalSemanticANN(ctx, s); err != nil {
+			slog.WarnContext(ctx, "[streaming] Final ANN pass failed for document "+s.docID+
+				" (units may have been superseded by concurrent retain)", "error", err)
+		}
+	}
+	if !s.aborted && len(s.unitIDs) == 0 {
+		p.countDocumentUnits(ctx, s)
+	}
+
+	ids := make([][]string, max(len(contents), 1))
+	ids[0] = s.unitIDs
+	if ids[0] == nil {
+		ids[0] = []string{}
+	}
+	for i := 1; i < len(ids); i++ {
+		ids[i] = []string{}
+	}
+	res := Result{MemoryIDs: ids, Usage: usage}
+	if s.isRecovery {
+		res.ProcessedContentTokens = &extractedTokens
+	}
+	return res, nil
+}
+
+// extractChunk extracts and embeds pre-chunk i as a content of its own, dated by its source
+// content (or, on a re-extraction of an undated source, by when its text was first retained).
+func (p *Pipeline) extractChunk(ctx context.Context, s *stream, req Request, x *extract.Extractor, i int, text string,
+	source Content, prior *store.PriorChunkDates) (extracted, error) {
+	eventDate := source.EventDate
+	if prior != nil && source.EventDateDefaulted && eventDate != nil {
+		if first := prior.ForChunk(chunking.ComputeChunkHash(text)); first != nil {
+			tz, _ := eventDate.TZ()
+			z := NowIn(*first, tz)
+			eventDate = &z
+		}
+	}
+	c := source
+	c.Content, c.EventDate = text, eventDate
+	meta := pyjson.NewOrderedMap()
+	meta.Set("document_id", s.docID)
+	ext, err := embed.ExtractAndEmbed(llm.WithCallMetadata(ctx, meta), x, p.Embedder, []extract.Content{c.Extract()}, req.FactTypeOverride)
+	if err != nil {
+		return extracted{}, err
+	}
+	return extracted{globalIdx: i, content: c, ext: ext}, nil
+}
+
+// consume writes the extracted chunks in chunk order, ChunkBatchSize to a batch; only the batch
+// the input ends on is the last one.
+func (p *Pipeline) consume(ctx context.Context, s *stream, req Request, items []extracted) (llm.TokenUsage, error) {
+	var total llm.TokenUsage
+	size := max(s.set.ChunkBatchSize, 1)
+	var open []extracted
+	flush := func(isLast bool) error {
+		b, usage := p.assemble(req, open)
+		total = total.Add(usage)
+		open = nil
+		if s.aborted {
+			return nil
+		}
+		s.batchesWritten++
+		return p.writeBatch(ctx, s, b, isLast)
+	}
+	for _, it := range items {
+		open = append(open, it)
+		if len(open) >= size {
+			if err := flush(false); err != nil {
+				return total, err
+			}
+		}
+	}
+	if len(open) > 0 {
+		if err := flush(true); err != nil {
+			return total, err
+		}
+	}
+	return total, nil
+}
+
+// assemble joins a batch's chunks: each chunk's facts take the chunk's position in the batch as
+// content index and its document chunk index, and their causal targets move past the facts of
+// the chunks before it.
+func (p *Pipeline) assemble(req Request, items []extracted) (*batch, llm.TokenUsage) {
+	b := &batch{}
+	var usage llm.TokenUsage
+	for _, it := range items {
+		contentIdx := len(b.contents)
+		docChunk := it.globalIdx + req.ChunkIndexOffset
+		offset := len(b.processed)
+		for j, f := range it.ext.Facts {
+			f.ContentIndex = contentIdx
+			f.ChunkIndex = docChunk
+			rels := make([]extract.CausalRelation, len(f.CausalRelations))
+			for k, r := range f.CausalRelations {
+				rels[k] = extract.CausalRelation{RelationType: r.RelationType, TargetFactIndex: r.TargetFactIndex + offset}
+			}
+			f.CausalRelations = rels
+			pf := processedFact(f, it.ext.Embeddings[j])
+			b.extracted = append(b.extracted, f)
+			b.processed = append(b.processed, pf)
+		}
+		for _, cm := range it.ext.Chunks {
+			cm.ChunkIndex = docChunk
+			b.chunks = append(b.chunks, cm)
+		}
+		b.contents = append(b.contents, it.content)
+		usage = usage.Add(it.ext.Usage)
+	}
+	return b, usage
+}
+
+func (p *Pipeline) recoveryChunkHashes(ctx context.Context, s *stream) ([]string, error) {
+	c, err := p.Store.Acquire(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer c.Release()
+	return p.Store.PG.RecoveryChunkHashes(ctx, c.Conn, s.bankID, s.docID, s.contentHash)
+}
+
+func (p *Pipeline) persistCheckpoint(ctx context.Context, operationID string, s *stream) error {
+	c, err := p.Store.Acquire(ctx)
+	if err != nil {
+		return err
+	}
+	defer c.Release()
+	return store.PersistFactsCommittedCheckpoint(ctx, c.Conn, p.Store.OperationsTable(ctx), operationID, s.docID, len(s.unitIDs))
+}
+
+func (p *Pipeline) documentUnitIDs(ctx context.Context, s *stream) ([]string, error) {
+	c, err := p.Store.Acquire(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer c.Release()
+	return p.Store.PG.DocumentUnitIDs(ctx, c.Conn, s.bankID, s.docID)
+}
+
+// countDocumentUnits is the read behind the retain outcome metric of a call that created no units.
+func (p *Pipeline) countDocumentUnits(ctx context.Context, s *stream) {
+	c, err := p.Store.Acquire(ctx)
+	if err != nil {
+		return
+	}
+	defer c.Release()
+	_, _ = p.Store.PG.CountDocumentMemories(ctx, c.Conn, s.bankID, s.docID)
+}
+
+// finalSemanticANN links every committed unit to its nearest units of the same fact type, from
+// the embeddings as stored, annChunkSize seeds per probe.
+func (p *Pipeline) finalSemanticANN(ctx context.Context, s *stream) error {
+	c, err := p.Store.Acquire(ctx)
+	if err != nil {
+		return err
+	}
+	rows, err := p.Store.PG.UnitEmbeddings(ctx, c.Conn, s.bankID, s.unitIDs)
+	c.Release()
+	if err != nil || len(rows) == 0 {
+		return err
+	}
+	type unit struct {
+		emb      *string
+		factType string
+	}
+	byID := map[string]unit{}
+	for _, r := range rows {
+		id, _ := r.Get("id").(string)
+		u := unit{}
+		if e, ok := r.Get("embedding").(string); ok {
+			u.emb = &e
+		}
+		u.factType, _ = r.Get("fact_type").(string)
+		byID[id] = u
+	}
+	var ids, embs, types []string
+	for _, id := range s.unitIDs {
+		if u, ok := byID[id]; ok && u.emb != nil {
+			ids, embs, types = append(ids, id), append(embs, *u.emb), append(types, u.factType)
+		}
+	}
+	st := &p.Engine.Config.Static
+	tuning := links.ANNTuning(st.VectorExtension, st.AnnIterativeScan, p.Engine.Pool.SettingRejected)
+	for start := 0; start < len(ids); start += annChunkSize {
+		end := min(start+annChunkSize, len(ids))
+		if err := p.annChunk(ctx, s, ids[start:end], embs[start:end], types[start:end], tuning); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (p *Pipeline) annChunk(ctx context.Context, s *stream, ids, embs, types []string, tuning [][2]string) error {
+	c, err := p.Store.Acquire(ctx)
+	if err != nil {
+		return err
+	}
+	defer c.Release()
+	found, err := links.ComputeSemanticLinksANNText(ctx, p.Store.PG, c.Conn, s.bankID, ids, embs, types, annTopK,
+		s.set.SemanticThreshold, tuning)
+	if err != nil || len(found) == 0 {
+		return err
+	}
+	return links.InsertLinks(ctx, p.Store.PG, c.Conn, found, s.bankID, links.InsertChunkSize)
+}
+
+// ErrDeltaNotPorted is a retain whose stored document makes the delta path apply (P2.28).
+var ErrDeltaNotPorted = errors.New("retain: the delta path (unchanged stored chunks) is not ported yet")

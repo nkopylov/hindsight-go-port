@@ -16,7 +16,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
-	"github.com/nkopylov/hindsight-go-port/internal/embeddings/dimension"
+	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 )
 
@@ -52,20 +52,21 @@ func start(ctx context.Context, environ []string) (*Env, error) {
 	if err != nil {
 		return nil, err
 	}
-	dim, err := dimension.Resolve(ctx, s, environ)
+	emb, err := embeddings.Open(ctx, s, environ)
 	if err != nil {
 		return nil, err
 	}
-	actions, err := schema.Startup(ctx, schema.URL(s, s.DatabaseURL), schema.OptionsFromConfig(s, dim.Dimension))
+	actions, err := schema.Startup(ctx, schema.URL(s, s.DatabaseURL), schema.OptionsFromConfig(s, emb.Dimension()))
 	if err != nil {
 		return nil, err
 	}
-	slog.Info(fmt.Sprintf("Schema startup: %v (dimension %d, %s)", actions, dim.Dimension, dim.ModelID))
-	p, err := pool.Open(ctx, pool.OptionsFromConfig(s, s.DatabaseURL, dim.ModelID))
+	slog.Info(fmt.Sprintf("Schema startup: %v (dimension %d, %s)", actions, emb.Dimension(), emb.ModelID()))
+	p, err := pool.Open(ctx, pool.OptionsFromConfig(s, s.DatabaseURL, emb.ModelID()))
 	if err != nil {
 		return nil, err
 	}
-	env := &Env{Engine: engine.New(cfg, p, auth, clk), Clock: clk, RC: &engine.RequestContext{Internal: true}}
+	env := &Env{Engine: engine.New(cfg, p, auth, clk), Clock: clk, RC: &engine.RequestContext{Internal: true},
+		Embeddings: emb}
 	if err := verifyStartupLLM(ctx, env); err != nil {
 		env.Engine.Close()
 		return nil, err

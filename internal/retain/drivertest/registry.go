@@ -10,6 +10,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
+	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 )
 
@@ -20,6 +21,8 @@ type Env struct {
 	RC     *engine.RequestContext
 	// Conn is the open transaction of an OpTx step (or a Tx step); nil otherwise.
 	Conn *tx.Conn
+	// Embeddings is the engine's embeddings client, its dimension settled at startup.
+	Embeddings *embeddings.Client
 }
 
 // Op executes one operation; args are decoded (Decode). The result must marshal to the JSON the

@@ -164,6 +164,20 @@ func factTypeSetOrder(factTypes []string) []string {
 // the shortest of unitIDs, embeddings and factTypes bounds them.
 func ComputeSemanticLinksANN(ctx context.Context, s *pg.Store, c *tx.Conn, bankID string, unitIDs []string, embeddings [][]float32,
 	factTypes []string, topK int, threshold float64, tuning [][2]string) ([]Link, error) {
+	if len(unitIDs) == 0 || len(embeddings) == 0 {
+		return []Link{}, nil
+	}
+	texts := make([]string, len(embeddings))
+	for i, e := range embeddings {
+		texts[i] = embed.ToPgvector(e)
+	}
+	return ComputeSemanticLinksANNText(ctx, s, c, bankID, unitIDs, texts, factTypes, topK, threshold, tuning)
+}
+
+// ComputeSemanticLinksANNText is ComputeSemanticLinksANN with the seed embeddings already in
+// pgvector text form (as read back from the database).
+func ComputeSemanticLinksANNText(ctx context.Context, s *pg.Store, c *tx.Conn, bankID string, unitIDs []string, embeddings []string,
+	factTypes []string, topK int, threshold float64, tuning [][2]string) ([]Link, error) {
 	links := []Link{}
 	if len(unitIDs) == 0 || len(embeddings) == 0 {
 		return links, nil
@@ -174,7 +188,7 @@ func ComputeSemanticLinksANN(ctx context.Context, s *pg.Store, c *tx.Conn, bankI
 	n := min(len(unitIDs), len(embeddings), len(factTypes))
 	seeds := make([]pg.ANNSeed, n)
 	for i := range n {
-		seeds[i] = pg.ANNSeed{UnitID: unitIDs[i], Embedding: embed.ToPgvector(embeddings[i]), FactType: factTypes[i]}
+		seeds[i] = pg.ANNSeed{UnitID: unitIDs[i], Embedding: embeddings[i], FactType: factTypes[i]}
 	}
 	rows, err := s.ANNRows(ctx, c, bankID, seeds, factTypeSetOrder(factTypes), topK, tuning)
 	if err != nil {

@@ -16,6 +16,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
+	"github.com/nkopylov/hindsight-go-port/internal/documents/history"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
@@ -104,6 +105,8 @@ type DocumentTracking struct {
 	DocumentTags       []string
 	StoreDocumentText  bool
 	Filenames          [][2]string
+	// Changes notes the observations the replace sweeps (nil: not tracked).
+	Changes *history.ObservationChanges
 }
 
 // HandleDocumentTracking writes the document row. On the first batch it first sweeps the
@@ -135,7 +138,7 @@ func (s *Store) HandleDocumentTracking(ctx context.Context, c *tx.Conn, d Docume
 			return err
 		}
 		if len(outgoing) > 0 {
-			n, err := s.PG.DeleteStaleObservationsForMemories(ctx, c, d.BankID, outgoing, nil)
+			n, err := s.PG.DeleteStaleObservationsForMemories(ctx, c, d.BankID, outgoing, d.Changes)
 			if err != nil {
 				return err
 			}

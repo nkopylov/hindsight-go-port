@@ -2,10 +2,14 @@ package store
 
 import (
 	"context"
+	"errors"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 )
 
@@ -77,4 +81,48 @@ func (s *Store) DocumentUpdatedAt(ctx context.Context, bankID, documentID string
 	}
 	defer c.Release()
 	return s.PG.DocumentUpdatedAt(ctx, c.Conn, bankID, documentID)
+}
+
+// FactsAlreadyCommitted reports whether an earlier attempt of the operation committed the facts of
+// documentID: listed in facts_committed_document_ids, or the legacy facts_committed flag of an
+// operation with at most this one document.
+func (s *Store) FactsAlreadyCommitted(ctx context.Context, operationID, documentID string) (bool, error) {
+	op, err := operationUUID(operationID)
+	if err != nil {
+		return false, err
+	}
+	c, err := s.Acquire(ctx)
+	if err != nil {
+		return false, err
+	}
+	defer c.Release()
+	var raw *string
+	err = c.QueryRow(ctx, "SELECT result_metadata FROM "+s.OperationsTable(ctx)+" WHERE operation_id = $1", op.String()).Scan(&raw)
+	if errors.Is(err, pgx.ErrNoRows) || err == nil && raw == nil {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	meta, err := pyjson.LoadsString(*raw)
+	if err != nil {
+		return false, err
+	}
+	m, isMap := meta.(*pyjson.OrderedMap)
+	if !isMap || m.Len() == 0 {
+		return false, nil
+	}
+	list := func(key string) []any {
+		v, _ := m.Get(key)
+		l, _ := v.([]any)
+		return l
+	}
+	committed, docs := list("facts_committed_document_ids"), list("document_ids")
+	for _, d := range committed {
+		if d == documentID {
+			return true, nil
+		}
+	}
+	flag, _ := m.Get("facts_committed")
+	return pyval.Truthy(flag) && len(committed) == 0 && len(docs) <= 1, nil
 }

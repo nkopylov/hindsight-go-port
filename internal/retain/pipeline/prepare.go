@@ -6,12 +6,15 @@ import (
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
+	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/entities"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/split"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/store"
+	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
 
 // AppendBaseAbsent is the append base of an append whose document had no row; a nil base is
@@ -28,6 +31,16 @@ type Request struct {
 	OperationID      string
 	FullDocumentBody *string
 	DefaultTimezone  string
+
+	// The write path (RetainBatch) reads the rest.
+	Settings         *Settings
+	FactTypeOverride string
+	DocumentBodyHash *string
+	ChunkIndexOffset int
+	// Outbox is written once, on the transaction that commits the retain's last facts.
+	Outbox OutboxFunc
+	// OutboxFactory, when set, gives each document of a fanned-out call its own outbox.
+	OutboxFactory func(items []Item) OutboxFunc
 }
 
 // Group is one document of a call that carries several: its items in call order and their
@@ -102,6 +115,11 @@ type Pipeline struct {
 	Store *store.Store
 	Clock clock.Clock
 	IDs   *ids.Generator
+
+	Engine   *engine.Engine
+	Entities *entities.Resolver
+	Embedder Embedder
+	Tokens   *tokenizer.Encoding
 }
 
 func docID(it Item) string {
