@@ -636,6 +636,9 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
   они дают настоящие semantic-связи выше 0.7, в отличие от случайных векторов); RP-2 на стороне Python включён
   всегда (MockLLM работает в процессе, задержка прокси на него не действует).
 - Выход: `scripts/gate/phase2-mock.sh`.
+  Допущенные различия — `scripts/gate/phase2-mock.accepted.tsv`, по строке на различие со ссылкой на id
+  в `docs/deviations.md`. Сценарии вне G2-prod (`retain-modes`, memory defense, curation/reprocess) —
+  `scripts/gate/phase2-mock.pending.tsv` с задачей, которая их закрывает; `--full` (G2-full) гоняет и их.
 - Проверка: G2.3.
 
 **P2.36 — Replay-гейт G2-prod: синтетика, LoCoMo, сбои** [P2.2, P2.28, P2.31, P2.32, P2.34b] [CLOUD-OK, 2]
