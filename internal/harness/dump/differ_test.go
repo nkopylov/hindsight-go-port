@@ -464,14 +464,15 @@ func TestDiffExcludeRows(t *testing.T) {
 
 func TestDiffSumRows(t *testing.T) {
 	m := map[string]Policy{"llm_requests": Multiset}
-	emb := func(bank string, n int) string {
-		return fmt.Sprintf(`{"bank_id":%q,"cached_tokens":null,"input_tokens":%d,"model":"e","operation":"retain","output_tokens":null,"provider":"openai","scope":"embedding_document","status":"success","thoughts_tokens":null}`, bank, n)
+	embc := func(bank string, n, count int) string {
+		return fmt.Sprintf(`{"bank_id":%q,"cached_tokens":null,"input_tokens":%d,"llm_info":%d,"model":"e","operation":"retain","output_tokens":null,"provider":"openai","scope":"embedding_document","status":"success","thoughts_tokens":null}`, bank, n, count)
 	}
+	emb := func(bank string, n int) string { return embc(bank, n, 1) }
 	chat := func(n int) string {
-		return fmt.Sprintf(`{"bank_id":"a","cached_tokens":null,"input_tokens":%d,"model":"m","operation":"retain","output_tokens":5,"provider":"mock","scope":"retain_extract_facts","status":"success","thoughts_tokens":null}`, n)
+		return fmt.Sprintf(`{"bank_id":"a","cached_tokens":null,"input_tokens":%d,"llm_info":null,"model":"m","operation":"retain","output_tokens":5,"provider":"mock","scope":"retain_extract_facts","status":"success","thoughts_tokens":null}`, n)
 	}
 	rows := func(l ...string) *Result { return result(map[string][]string{"llm_requests": l}, m) }
-	coalesced := rows(emb("a", 359), chat(10), chat(10))
+	coalesced := rows(embc("a", 359, 2), chat(10), chat(10))
 	if d := diffText(t, coalesced, rows(emb("a", 177), emb("a", 182), chat(10), chat(10))); d != "" {
 		t.Errorf("embedding rows with equal sums reported:\n%s", d)
 	}
@@ -481,10 +482,48 @@ func TestDiffSumRows(t *testing.T) {
 	if d := diffText(t, coalesced, rows(emb("a", 177), emb("b", 182), chat(10), chat(10))); !strings.Contains(d, "only in B") {
 		t.Errorf("sums of another bank merged:\n%s", d)
 	}
-	if d := diffText(t, coalesced, rows(emb("a", 359), chat(10))); !strings.Contains(d, "1 only in A") {
+	if d := diffText(t, coalesced, rows(embc("a", 359, 2), chat(10))); !strings.Contains(d, "1 only in A") {
 		t.Errorf("non-embedding rows summed:\n%s", d)
 	}
 	if d := diffText(t, rows(chat(10), chat(10)), rows(chat(20))); !strings.Contains(d, "only in A") {
 		t.Errorf("non-embedding rows summed:\n%s", d)
+	}
+	if d := diffText(t, rows(embc("a", 359, 4)), rows(embc("a", 177, 2), embc("a", 182, 1))); !strings.Contains(d, "1 changed") {
+		t.Errorf("different input_count sum not reported:\n%s", d)
+	}
+	if d := diffText(t, rows(embc("a", 359, 3)), rows(embc("a", 177, 2), embc("a", 182, 1))); d != "" {
+		t.Errorf("equal input_count sums reported:\n%s", d)
+	}
+}
+
+func TestDiffColumnMissingFromOldDump(t *testing.T) {
+	m := map[string]Policy{"llm_requests": Multiset}
+	old := `{"bank_id":"a","cached_tokens":null,"input_tokens":359,"model":"e","operation":"retain","output_tokens":null,"provider":"openai","scope":"embedding_document","status":"success","thoughts_tokens":null}`
+	cur := func(n int) string {
+		return fmt.Sprintf(`{"bank_id":"a","cached_tokens":null,"input_tokens":%d,"llm_info":3,"model":"e","operation":"retain","output_tokens":null,"provider":"openai","scope":"embedding_document","status":"success","thoughts_tokens":null}`, n)
+	}
+	for _, c := range []struct {
+		a, b *Result
+	}{
+		{result(map[string][]string{"llm_requests": {old}}, m), result(map[string][]string{"llm_requests": {cur(359)}}, m)},
+		{result(map[string][]string{"llm_requests": {cur(359)}}, m), result(map[string][]string{"llm_requests": {old}}, m)},
+	} {
+		rep, err := Diff(c.a, c.b, repoConfig(t))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !rep.Empty() {
+			t.Errorf("column absent from an older dump reported:\n%s", rep)
+		}
+		if len(rep.Notes) != 1 || !strings.Contains(rep.Notes[0], "llm_requests.llm_info") {
+			t.Errorf("notes = %q, want one note on llm_requests.llm_info", rep.Notes)
+		}
+	}
+	rep, err := Diff(result(map[string][]string{"llm_requests": {old}}, m), result(map[string][]string{"llm_requests": {cur(360)}}, m), repoConfig(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(rep.String(), "1 changed") {
+		t.Errorf("other columns no longer compared against an older dump:\n%s", rep)
 	}
 }

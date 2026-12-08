@@ -56,11 +56,13 @@ tables:
   llm_requests:
     policy: multiset
     reason: "ids, span/trace ids, times, duration_ms and input/output are excluded: the hsreplay log already proves request equality"
-    columns: [bank_id, operation, scope, status, provider, model, input_tokens, output_tokens, cached_tokens, thoughts_tokens]
+    columns: [bank_id, operation, scope, status, provider, model, input_tokens, output_tokens, cached_tokens, thoughts_tokens, llm_info]
+    transforms:
+      - {column: llm_info, transform: input_count, reason: "only llm_info.input_count (texts per embedding/rerank request) is state the policy compares; request params, finish_reason and tool names repeat what the hsreplay log already proves"}
     exclude_rows:
       - {column: scope, value: verification, reason: "H-30: the startup LLM check's row is written by a 0.5 s flush timer that skips or fails the INSERT while the pool or the migrations are not ready, so it is present or not by timing (P0.27, S15b/S21f); the startup request itself is still compared in the proxy's startup pseudo-step"}
     sum_rows:
-      - {column: scope, pattern: "embedding_*", columns: [input_tokens], reason: "P2-DV-2 (plan phase 2 §5 G2.4): Python's CoalescingEmbedder merges concurrent embedding calls into one request and one row, timing-dependent; Go writes a row per request. Rows equal outside input_tokens are compared as one row with the token sum; the texts themselves are compared per text in the proxy's request multiset"}
+      - {column: scope, pattern: "embedding_*", columns: [input_tokens, llm_info], reason: "P2-DV-2 (plan phase 2 §5 G2.4): Python's CoalescingEmbedder merges concurrent embedding calls into one request and one row, timing-dependent; Go writes a row per request. Rows equal outside input_tokens and llm_info (= input_count) are compared as one row with both sums; the texts themselves are compared per text in the proxy's request multiset"}
   memory_links:
     policy: exact
     float_tol:

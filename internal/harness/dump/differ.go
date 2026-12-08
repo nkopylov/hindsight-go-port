@@ -30,8 +30,10 @@ func floatClose(a, b float64, cross bool) bool {
 const maxPairing = 2000
 
 // Report lists the differences between two dumps; an empty report means equal under the policies.
+// Notes name the comparisons left out because one dump predates them; they do not make it non-empty.
 type Report struct {
 	Lines []string
+	Notes []string
 }
 
 // Empty reports whether the dumps are equal.
@@ -172,11 +174,15 @@ func Diff(a, b *Result, cfg *Config) (*Report, error) {
 		}
 		var tol []string
 		var excl, sums []Reasoned
+		var multisetCols []string
 		if t := cfg.Tables[name]; t != nil {
 			for _, e := range t.FloatTol {
 				tol = append(tol, e.Column)
 			}
 			excl, sums = t.ExcludeRows, t.SumRows
+			if t.Policy == Multiset {
+				multisetCols = t.Columns
+			}
 		}
 		td := &tableDiff{r: r, name: name, tol: tol, cross: cfg.CrossPlatform, va: a.Vectors, vb: b.Vectors}
 		rowsA, err := decodeRows(la, ra)
@@ -189,6 +195,19 @@ func Diff(a, b *Result, cfg *Config) (*Report, error) {
 		}
 		// a dump written before an exclude_rows entry existed still carries those rows
 		rowsA, rowsB = excludeRows(rowsA, excl), excludeRows(rowsB, excl)
+		for _, c := range multisetCols {
+			switch {
+			case lacksColumn(rowsA, c) && !lacksColumn(rowsB, c):
+				rowsB, err = dropColumn(rowsB, c)
+				r.Notes = append(r.Notes, fmt.Sprintf("%s.%s: not compared, dump A predates it", name, c))
+			case lacksColumn(rowsB, c) && !lacksColumn(rowsA, c):
+				rowsA, err = dropColumn(rowsA, c)
+				r.Notes = append(r.Notes, fmt.Sprintf("%s.%s: not compared, dump B predates it", name, c))
+			}
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", name, err)
+			}
+		}
 		if rowsA, err = sumRows(rowsA, sums); err != nil {
 			return nil, fmt.Errorf("dump A %s: %w", name, err)
 		}
@@ -333,6 +352,26 @@ func excludeRows(rows []drow, excl []Reasoned) []drow {
 	return slices.DeleteFunc(rows, func(r drow) bool {
 		return slices.ContainsFunc(excl, func(e Reasoned) bool { v, ok := r.obj[e.Column].(string); return ok && v == e.Value })
 	})
+}
+
+// lacksColumn reports whether rows is non-empty and no row has column c.
+func lacksColumn(rows []drow, c string) bool {
+	return len(rows) > 0 && !slices.ContainsFunc(rows, func(r drow) bool { _, ok := r.obj[c]; return ok })
+}
+
+func dropColumn(rows []drow, c string) ([]drow, error) {
+	out := make([]drow, len(rows))
+	for i, r := range rows {
+		obj := maps.Clone(r.obj)
+		delete(obj, c)
+		b, err := jcs.Marshal(obj)
+		if err != nil {
+			return nil, err
+		}
+		out[i] = drow{line: string(b), obj: obj}
+	}
+	slices.SortStableFunc(out, func(x, y drow) int { return strings.Compare(x.line, y.line) })
+	return out, nil
 }
 
 // sumRows replaces the rows matched by an entry with one row per group of rows equal outside the

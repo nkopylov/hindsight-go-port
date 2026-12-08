@@ -36,7 +36,7 @@ func TestPolicyRepoConfig(t *testing.T) {
 		}
 	}
 	if c := cfg.Tables["llm_requests"].Columns; !slices.Equal(c, []string{"bank_id", "operation", "scope", "status", "provider",
-		"model", "input_tokens", "output_tokens", "cached_tokens", "thoughts_tokens"}) {
+		"model", "input_tokens", "output_tokens", "cached_tokens", "thoughts_tokens", "llm_info"}) {
 		t.Errorf("llm_requests tuple %v", c)
 	}
 }

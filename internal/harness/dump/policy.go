@@ -32,6 +32,7 @@ const (
 const (
 	TransformWorker     = "worker"      // non-NULL → "W"
 	TransformErrorClass = "error_class" // Python traceback/message → exception class
+	TransformInputCount = "input_count" // JSON object → its input_count value, or null
 )
 
 // Reasoned is a list entry that must say why it exists (H8).
@@ -218,7 +219,7 @@ func (c *Config) Validate() error {
 			}
 		}
 		for _, e := range t.Transforms {
-			if e.Transform != TransformWorker && e.Transform != TransformErrorClass {
+			if e.Transform != TransformWorker && e.Transform != TransformErrorClass && e.Transform != TransformInputCount {
 				bad("%s.transforms %s: unknown transform %q", name, e.Column, e.Transform)
 			}
 		}
