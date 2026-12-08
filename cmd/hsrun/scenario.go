@@ -674,6 +674,7 @@ func compareCmd(args []string) error {
 	tables := fs.String("tables", "harness/dump/tables.yaml", "table and response policies")
 	out := fs.String("out", "", "write the report as JSON to this file")
 	cross := fs.Bool("cross-platform", false, "runs from different platforms: pgvector floats within 1e-6 absolute (D-XPLAT)")
+	sqlCompare := fs.Bool("compare-sql", true, "compare the per-step multisets of SQL texts (profiles with HSRUN_SQL_LOG=all)")
 	_ = fs.Parse(args)
 	if fs.NArg() != 2 {
 		return errors.New("compare: two scenario run directories required")
@@ -686,6 +687,11 @@ func compareCmd(args []string) error {
 	p, err := scenario.Compare(fs.Arg(0), fs.Arg(1), cfg)
 	if err != nil {
 		return err
+	}
+	if *sqlCompare {
+		if err := scenario.CompareSQL(p, fs.Arg(0), fs.Arg(1)); err != nil {
+			return err
+		}
 	}
 	sum := &scenario.Summary{Runs: []string{fs.Arg(0), fs.Arg(1)}, Pairs: []*scenario.PairReport{p}}
 	for _, d := range sum.Runs {

@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"strings"
 
+	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/documents/history"
 	"github.com/nkopylov/hindsight-go-port/internal/entitylabels"
@@ -114,6 +115,9 @@ func sha256Hex(s string) string {
 // order, P2-DV-3), the stale check, the delta gate, the streaming write, the final semantic ANN
 // pass and the document's change event.
 func (p *Pipeline) RetainBatch(ctx context.Context, req Request) (Result, error) {
+	if err := banks.AssertJobBankAliveOnPool(ctx, p.Engine, req.BankID); err != nil {
+		return Result{}, err
+	}
 	if err := p.Embedder.EnsureReachable(ctx); err != nil {
 		return Result{}, err
 	}

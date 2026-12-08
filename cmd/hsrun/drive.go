@@ -11,7 +11,6 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -728,24 +727,8 @@ func compareDrive(a, b string, cfg *dump.Config, sqlCompare bool) (*scenario.Pai
 		add(st.Name, "result", dump.CompareResponses("DRIVE "+st.Endpoint, xa.Normalized, xb.Normalized, cfg)...)
 	}
 	if sqlCompare {
-		ma, oka, err := sqlMultisets(a)
-		if err != nil {
+		if err := scenario.CompareSQL(rep, a, b); err != nil {
 			return nil, err
-		}
-		mb, okb, err := sqlMultisets(b)
-		if err != nil {
-			return nil, err
-		}
-		if oka && okb {
-			for _, step := range unionKeys(ma, mb) {
-				var lines []string
-				for _, q := range unionKeys(ma[step], mb[step]) {
-					if !sqlCountsEqual(q, ma[step][q], mb[step][q]) {
-						lines = append(lines, fmt.Sprintf("%d vs %d: %s", ma[step][q], mb[step][q], q))
-					}
-				}
-				add(step, "sql", lines...)
-			}
 		}
 	}
 	rep.Identical = len(rep.Diffs) == 0
@@ -761,93 +744,6 @@ func loadDriveResult(dir, step string) (*driveResult, error) {
 	dec := json.NewDecoder(strings.NewReader(string(b)))
 	dec.UseNumber()
 	return &r, dec.Decode(&r)
-}
-
-// sqlMultisets reads sql.jsonl: step -> SQL text -> count, without the statements whose number
-// depends on connection reuse rather than on the step (driver-independent noise).
-func sqlMultisets(dir string) (map[string]map[string]int, bool, error) {
-	f, err := os.Open(filepath.Join(dir, scenario.SQLFile))
-	if errors.Is(err, os.ErrNotExist) {
-		return nil, false, nil
-	}
-	if err != nil {
-		return nil, false, err
-	}
-	defer func() { _ = f.Close() }()
-	out := map[string]map[string]int{}
-	sc := bufio.NewScanner(f)
-	sc.Buffer(make([]byte, 1<<20), 1<<28)
-	for sc.Scan() {
-		var s scenario.SQLStatement
-		if err := json.Unmarshal(sc.Bytes(), &s); err != nil {
-			return nil, false, err
-		}
-		if s.Step == scenario.StepBoot || sqlNoise(s.SQL) {
-			continue
-		}
-		if out[s.Step] == nil {
-			out[s.Step] = map[string]int{}
-		}
-		out[s.Step][sqlCanon(s.SQL)]++
-	}
-	return out, true, sc.Err()
-}
-
-// sqlCanon writes transaction control the same way for asyncpg ("BEGIN;", "SAVEPOINT
-// __asyncpg_savepoint_1__") and pgx ("begin", "savepoint sp_1"): savepoint names are dropped.
-func sqlCanon(q string) string {
-	u := strings.ToUpper(strings.TrimSuffix(strings.TrimSpace(q), ";"))
-	for _, w := range []string{"BEGIN", "COMMIT", "ROLLBACK"} {
-		if u == w {
-			return u
-		}
-	}
-	for _, w := range []string{"SAVEPOINT ", "RELEASE SAVEPOINT ", "ROLLBACK TO SAVEPOINT "} {
-		if strings.HasPrefix(u, w) {
-			return strings.TrimSpace(w)
-		}
-	}
-	return q
-}
-
-var llmRequestsInsert = regexp.MustCompile(`(?i)^\s*INSERT\s+INTO\s+(?:\S+\.)?"?llm_requests"?\s`)
-
-// sqlCountsEqual compares how often a step ran a statement. The llm_requests insert runs once per
-// trace row, and the dump's sum_rows policy (P2-DV-2) owns the row count, so only its presence counts.
-func sqlCountsEqual(q string, a, b int) bool {
-	if a == b {
-		return true
-	}
-	return a > 0 && b > 0 && llmRequestsInsert.MatchString(q)
-}
-
-func sqlNoise(q string) bool {
-	if strings.Contains(q, "set_config(") || strings.TrimSpace(q) == "-- ping" {
-		return true
-	}
-	u := strings.ToUpper(q)
-	for _, p := range []string{"SET ", "RESET ", "SELECT SET_CONFIG(", "SHOW ", "DISCARD ", "CLOSE ALL", "UNLISTEN ", "SELECT PG_ADVISORY_UNLOCK_ALL"} {
-		if strings.HasPrefix(u, p) {
-			return true
-		}
-	}
-	return strings.Contains(q, "pg_catalog.pg_type") || strings.Contains(q, "FROM pg_type")
-}
-
-func unionKeys[V any](a, b map[string]V) []string {
-	keys := map[string]bool{}
-	for k := range a {
-		keys[k] = true
-	}
-	for k := range b {
-		keys[k] = true
-	}
-	out := make([]string, 0, len(keys))
-	for k := range keys {
-		out = append(out, k)
-	}
-	slices.Sort(out)
-	return out
 }
 
 // printStatuses writes one line per driver step: the status on each side.

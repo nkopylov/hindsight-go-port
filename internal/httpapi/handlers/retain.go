@@ -9,6 +9,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/admission"
@@ -69,10 +70,22 @@ func (s *Server) registerRetain() error {
 	}
 	preview.Register("retain", promptpreview.Renderer(e.Clock))
 	rr := &retainer{s: s, rt: rt, svc: svc, admission: admission.FromConfig(st)}
+	s.retain = rr
 	if err := rr.registerDryRun(); err != nil {
 		return err
 	}
 	return s.Handle(http.MethodPost, retainPath, rr.retain)
+}
+
+// Banks is the server's bank service; nil without a database.
+func (s *Server) Banks() *banks.Service { return s.banks }
+
+// RetainEntry is the server's retain entry; nil without a database.
+func (s *Server) RetainEntry() *entry.Service {
+	if s.retain == nil {
+		return nil
+	}
+	return s.retain.svc
 }
 
 // strategyGroup is the items of one strategy; nil is no strategy, distinct from "".

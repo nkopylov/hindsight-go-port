@@ -54,6 +54,7 @@ type Server struct {
 	// drains run on Drain, before the pool closes.
 	drains []func()
 	trace  *llmtrace.Recorder
+	retain *retainer
 }
 
 // New builds the router for the configured base path and registers the routes.

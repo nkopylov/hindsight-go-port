@@ -244,3 +244,12 @@ func (p *parser) customMigrationIsolation() string {
 	}
 	return raw
 }
+
+// WorkerSlotTypes is the order of the per-type reserved pools, the order the claim visits them in.
+func WorkerSlotTypes() []string {
+	out := make([]string, len(pyWorkerSlotTypeDefaults))
+	for i, d := range pyWorkerSlotTypeDefaults {
+		out[i] = d.K
+	}
+	return out
+}

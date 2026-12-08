@@ -587,7 +587,8 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
   replace-retain (ME:4590, 23777; сценарий с ретраем — фаза 4), исполнение, терминальные UPDATE, родитель;
   `WORKER_ENABLED`). Явный список недоделанного для фазы 4 — в начале `internal/worker/doc.go`.
 - Проверка: SQL захвата по шагам равен Python (`sql.jsonl`); G2.3 на async-сценариях (Hermes-форма, тег `fold`) —
-  дамп `async_operations` равен; инварианты I1, I2, I5–I9 (07 §12) пусты.
+  дамп `async_operations` равен; инварианты I1, I2, I5–I9 (07 §12) пусты. Async-сценарии с append, ставящие
+  `graph_maintenance` (R13, R44), проверяются в P2.32, не здесь (P2-DV-32).
 
 **P2.32 — Задача `graph_maintenance`** [P2.31] [CLOUD-OK, 1]
 - Вход: 16 §6, 04 §8.6 (relink pass, pg/graph.py:647–730, 856–923).
@@ -595,7 +596,7 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
   при исчерпании бюджета 240 s, результат с ключами в порядке Python).
 - Проверка: G2.3 на replace/delta сценариях: очереди пусты после затишья (политика drained-empty),
   `memory_links`/`entities`/`entity_cooccurrences` равны Python; в их числе sync-сценарии с append R19 и R50,
-  перенесённые из проверки P2.30 (P2-DV-29).
+  перенесённые из проверки P2.30 (P2-DV-29), и async-сценарии R13 и R44 из проверки P2.31 (P2-DV-32).
 
 **P2.33 — Memory defense** [P2.27c, P2.30] [CLOUD-OK, 1.5]
 - Вход: 16 §8; 01 §4.7 п.6 (422 с dict-detail).

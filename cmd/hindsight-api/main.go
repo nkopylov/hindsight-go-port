@@ -29,6 +29,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
+	"github.com/nkopylov/hindsight-go-port/internal/worker"
 )
 
 const (
@@ -95,6 +96,11 @@ func run(args, environ []string, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
 	}
+	poller, pollDone, err := startWorker(ctx, eng, &cfg.Static, srv)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
+		return exitStartup
+	}
 	h := srv.Handler()
 	if o.accessLog {
 		h = accessLog(h)
@@ -132,8 +138,43 @@ func run(args, environ []string, stderr io.Writer) int {
 	if err := httpSrv.Shutdown(sctx); err != nil {
 		_ = httpSrv.Close()
 	}
+	if poller != nil {
+		<-pollDone
+		poller.Shutdown(time.Duration(cfg.Static.WorkerShutdownDrainSeconds * float64(time.Second)))
+	}
 	srv.Drain()
 	return 0
+}
+
+// startWorker starts the worker when HINDSIGHT_API_WORKER_ENABLED; it stops claiming when ctx is
+// done, and pollDone closes then.
+func startWorker(ctx context.Context, eng *engine.Engine, st *config.StaticConfig, srv *handlers.Server) (*worker.Poller, chan struct{}, error) {
+	if !st.WorkerEnabled || srv.RetainEntry() == nil {
+		return nil, nil, nil
+	}
+	workerID, source := "", "HINDSIGHT_API_WORKER_ID"
+	if st.WorkerID != nil && *st.WorkerID != "" {
+		workerID = *st.WorkerID
+	} else {
+		host, err := os.Hostname()
+		if err != nil {
+			return nil, nil, err
+		}
+		workerID, source = host, "hostname (default)"
+	}
+	slog.Info(fmt.Sprintf("Worker id: %s (source: %s)", workerID, source))
+	x := &worker.Executor{Engine: eng, Banks: srv.Banks(), Retain: srv.RetainEntry()}
+	p, err := worker.New(eng, workerID, x.Execute)
+	if err != nil {
+		return nil, nil, err
+	}
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		_ = p.Run(ctx)
+	}()
+	slog.Info(fmt.Sprintf("Worker poller started (worker_id=%s)", workerID))
+	return p, done, nil
 }
 
 // startEngine brings up the database and the engine: the embedded Postgres and the embeddings

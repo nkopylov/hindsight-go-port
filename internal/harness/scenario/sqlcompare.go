@@ -1,0 +1,193 @@
+package scenario
+
+import (
+	"bufio"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+)
+
+// SQLMultisets reads dir/sql.jsonl as step -> SQL text -> count. Boot statements and SQLNoise are
+// left out, and so is a transaction left empty by that: its BEGIN and COMMIT/ROLLBACK are dropped
+// too. ok is false when the run has no sql.jsonl.
+func SQLMultisets(dir string) (out map[string]map[string]int, ok bool, err error) {
+	f, err := os.Open(filepath.Join(dir, SQLFile))
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, false, nil
+	}
+	if err != nil {
+		return nil, false, err
+	}
+	defer func() { _ = f.Close() }()
+	out = map[string]map[string]int{}
+	add := func(s SQLStatement) {
+		if s.Step == StepBoot {
+			return
+		}
+		if out[s.Step] == nil {
+			out[s.Step] = map[string]int{}
+		}
+		out[s.Step][sqlCanon(s.SQL)]++
+	}
+	open := map[string][]SQLStatement{}
+	sc := bufio.NewScanner(f)
+	sc.Buffer(make([]byte, 1<<20), 1<<28)
+	for sc.Scan() {
+		var s SQLStatement
+		if err := json.Unmarshal(sc.Bytes(), &s); err != nil {
+			return nil, false, err
+		}
+		txn, inTx := open[s.Session]
+		switch canon := sqlCanon(s.SQL); {
+		case isBegin(canon) && !inTx:
+			open[s.Session] = []SQLStatement{s}
+		case (canon == "COMMIT" || canon == "ROLLBACK") && inTx:
+			delete(open, s.Session)
+			if len(txn) > 1 {
+				for _, t := range txn {
+					add(t)
+				}
+				add(s)
+			}
+		case SQLNoise(s.SQL):
+		case inTx:
+			open[s.Session] = append(txn, s)
+		default:
+			add(s)
+		}
+	}
+	if err := sc.Err(); err != nil {
+		return nil, false, err
+	}
+	for _, txn := range open {
+		if len(txn) > 1 {
+			for _, t := range txn {
+				add(t)
+			}
+		}
+	}
+	return out, true, nil
+}
+
+func isBegin(q string) bool {
+	u := strings.ToUpper(q)
+	return u == "BEGIN" || strings.HasPrefix(u, "BEGIN ")
+}
+
+// sqlCanon writes transaction control the same way for asyncpg ("BEGIN;", "SAVEPOINT
+// __asyncpg_savepoint_1__") and pgx ("begin", "savepoint sp_1"): savepoint names are dropped.
+func sqlCanon(q string) string {
+	u := strings.ToUpper(strings.TrimSuffix(strings.TrimSpace(q), ";"))
+	for _, w := range []string{"BEGIN", "COMMIT", "ROLLBACK"} {
+		if u == w {
+			return u
+		}
+	}
+	for _, w := range []string{"SAVEPOINT ", "RELEASE SAVEPOINT ", "ROLLBACK TO SAVEPOINT "} {
+		if strings.HasPrefix(u, w) {
+			return strings.TrimSpace(w)
+		}
+	}
+	return q
+}
+
+var llmRequestsInsert = regexp.MustCompile(`(?i)^\s*INSERT\s+INTO\s+(?:\S+\.)?"?llm_requests"?\s`)
+
+// SQLCountsEqual compares how often a step ran a statement. The llm_requests insert runs once per
+// trace row, and the dump's sum_rows policy (P2-DV-2) owns the row count, so only its presence counts.
+func SQLCountsEqual(q string, a, b int) bool {
+	if a == b {
+		return true
+	}
+	return a > 0 && b > 0 && llmRequestsInsert.MatchString(q)
+}
+
+// Statements whose number depends on timing or on the server implementation rather than on the
+// step (H-33): pool session ceremony and type introspection, health pings, server startup
+// (schema bootstrap, migrations, extension and index probes, the schema fingerprint), the maintenance loop's discovery
+// routines (not ported, phase 4), the worker's idle poll and its periodic stats queries.
+var (
+	noisePrefixes = []string{"SET ", "RESET ", "SELECT SET_CONFIG(", "SHOW ", "DISCARD ", "CLOSE ALL", "UNLISTEN ",
+		"SELECT PG_ADVISORY_UNLOCK_ALL", "SELECT PG_TRY_ADVISORY_LOCK(", "SELECT PG_ADVISORY_UNLOCK(",
+		"SELECT PG_CATALOG.", "SELECT CURRENT_SCHEMA()", "SELECT CURRENT_SETTING(", "SELECT TO_REGCLASS(",
+		"CREATE EXTENSION ", "CREATE SCHEMA ", "CREATE INDEX IF NOT EXISTS ", "SELECT ATTTYPMOD FROM PG_ATTRIBUTE ",
+		"SELECT DATA_TYPE, UDT_NAME FROM INFORMATION_SCHEMA.", "SELECT OPERATION_TYPE, COUNT(*) AS TOTAL, SUM(CASE WHEN TASK_PAYLOAD IS NULL ",
+		"SELECT WORKER_ID, COUNT(*) AS COUNT FROM "}
+	noiseContains = []string{"set_config(", "pg_catalog.pg_type", "FROM pg_type", "pg_extension",
+		"information_schema.tables", "pg_constraint WHERE conname", "FROM pg_class t JOIN pg_namespace n ON n.oid = t.relnamespace",
+		"FROM pg_stat_activity", "<schema>.schemas_with_expired_rows(", "<schema>.banks_needing_consolidation()",
+		"<schema>.mental_models_with_cron()", "<schema>.banks_with_attachments_in_window(",
+		"<schema>.alembic_version", "pg_get_expr(", "pg_get_constraintdef(", "FROM pg_indexes", "pg_get_function_identity_arguments("}
+	noiseExact = []string{"-- ping", "SELECT 1",
+		"SELECT COUNT(*) FROM <schema>.memory_units WHERE embedding IS NOT NULL",
+		"SELECT COUNT(*) FROM <schema>.mental_models WHERE embedding IS NOT NULL"}
+	idlePoll = regexp.MustCompile(`^SELECT EXISTS\(SELECT 1 FROM (?:<schema>\.)?async_operations WHERE status = 'pending' AND task_payload IS NOT NULL LIMIT 1\)$`)
+)
+
+// SQLNoise reports a statement the per-step comparison leaves out.
+func SQLNoise(q string) bool {
+	q = strings.TrimSpace(q)
+	if slices.Contains(noiseExact, q) || idlePoll.MatchString(q) {
+		return true
+	}
+	for _, c := range noiseContains {
+		if strings.Contains(q, c) {
+			return true
+		}
+	}
+	u := strings.ToUpper(q)
+	for _, p := range noisePrefixes {
+		if strings.HasPrefix(u, p) {
+			return true
+		}
+	}
+	return false
+}
+
+// CompareSQL adds to rep the per-step differences of the SQL multisets of a and b; runs without
+// sql.jsonl are not compared.
+func CompareSQL(rep *PairReport, a, b string) error {
+	ma, oka, err := SQLMultisets(a)
+	if err != nil {
+		return err
+	}
+	mb, okb, err := SQLMultisets(b)
+	if err != nil {
+		return err
+	}
+	if !oka || !okb {
+		return nil
+	}
+	for _, step := range unionKeys(ma, mb) {
+		var lines []string
+		for _, q := range unionKeys(ma[step], mb[step]) {
+			if !SQLCountsEqual(q, ma[step][q], mb[step][q]) {
+				lines = append(lines, fmt.Sprintf("%d vs %d: %s", ma[step][q], mb[step][q], q))
+			}
+		}
+		rep.add(step, "sql", lines...)
+	}
+	rep.Identical = len(rep.Diffs) == 0
+	return nil
+}
+
+func unionKeys[V any](a, b map[string]V) []string {
+	keys := map[string]bool{}
+	for k := range a {
+		keys[k] = true
+	}
+	for k := range b {
+		keys[k] = true
+	}
+	out := make([]string, 0, len(keys))
+	for k := range keys {
+		out = append(out, k)
+	}
+	slices.Sort(out)
+	return out
+}
