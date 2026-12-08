@@ -1,0 +1,55 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r52-payload/memories",
+  "request": {
+    "items": [
+      {
+        "content": "A different payload under the same id.",
+        "timestamp": "2026-02-11T12:05:00Z",
+        "document_id": "caller-2"
+      },
+      {
+        "content": "Second item.",
+        "timestamp": "2026-02-11T12:06:00Z",
+        "document_id": "caller-3"
+      }
+    ],
+    "operation_id": "52520000000040008000000000000001",
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r52-payload",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "52520000-0000-4000-8000-000000000001",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "A different payload under the same id.",
+        "document_id": "caller-2",
+        "timestamp": "T0-1544100.000000"
+      },
+      {
+        "content": "Second item.",
+        "document_id": "caller-3",
+        "timestamp": "T0-1544040.000000"
+      }
+    ],
+    "operation_id": "OP1"
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r52-payload",
+    "items_count": 1,
+    "operation_id": "OP1",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

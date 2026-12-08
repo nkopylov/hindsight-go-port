@@ -1,0 +1,84 @@
+{
+  "scenario": "R53-replace-prune-en",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain-work",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r53-prune/memories",
+      "status": 200
+    },
+    {
+      "name": "02-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "03-retain-trip",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r53-prune/memories",
+      "status": 200
+    },
+    {
+      "name": "04-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "05-retain-trip-replaced",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r53-prune/memories",
+      "status": 200
+    },
+    {
+      "name": "06-document-trip",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r53-prune/documents/trip",
+      "status": 200
+    },
+    {
+      "name": "07-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r53-prune/operations",
+      "status": 200
+    },
+    {
+      "name": "08-dump",
+      "kind": "dump",
+      "dump": "steps/08-dump/dump"
+    },
+    {
+      "name": "09-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 4,
+      "embeddings": 5
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "upstream": {
+          "prompt_tokens": 8777,
+          "completion_tokens": 366,
+          "total_tokens": 9143
+        }
+      },
+      "embeddings": {
+        "upstream": {
+          "prompt_tokens": 99,
+          "total_tokens": 99
+        }
+      }
+    }
+  }
+}

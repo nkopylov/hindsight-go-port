@@ -1,0 +1,87 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r52-payload/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Fast strategy item.",
+        "timestamp": "2026-02-11T11:00:00+01:00",
+        "document_id": "fast-1",
+        "strategy": "fast"
+      },
+      {
+        "content": "No strategy item.",
+        "timestamp": "2026-02-11T11:01:00+01:00",
+        "document_id": "plain-1"
+      },
+      {
+        "content": "Empty strategy item.",
+        "timestamp": "2026-02-11T11:02:00+01:00",
+        "document_id": "empty-1",
+        "strategy": ""
+      },
+      {
+        "content": "Fast again.",
+        "timestamp": "2026-02-11T11:03:00+01:00",
+        "document_id": "fast-2",
+        "strategy": "fast"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r52-payload",
+    "items_count": 4,
+    "async": true,
+    "operation_id": "84e2d36c-001f-4978-9041-a0b49a31f468",
+    "operation_ids": [
+      "84e2d36c-001f-4978-9041-a0b49a31f468",
+      "257a6472-d93f-4692-a799-329c3ea6ff6a",
+      "c0741d2b-da0e-4a73-9834-96af62403368"
+    ],
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Fast strategy item.",
+        "document_id": "fast-1",
+        "strategy": "fast",
+        "timestamp": "T0-1551600.000000"
+      },
+      {
+        "content": "No strategy item.",
+        "document_id": "plain-1",
+        "timestamp": "T0-1551540.000000"
+      },
+      {
+        "content": "Empty strategy item.",
+        "document_id": "empty-1",
+        "strategy": "",
+        "timestamp": "T0-1551480.000000"
+      },
+      {
+        "content": "Fast again.",
+        "document_id": "fast-2",
+        "strategy": "fast",
+        "timestamp": "T0-1551420.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r52-payload",
+    "items_count": 4,
+    "operation_id": "OP3",
+    "operation_ids": [
+      "OP3",
+      "OP2",
+      "OP1"
+    ],
+    "success": true,
+    "usage": null
+  }
+}

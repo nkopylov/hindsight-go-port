@@ -27,8 +27,10 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/graphmaint"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
+	storepg "github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/worker"
 )
 
@@ -163,7 +165,8 @@ func startWorker(ctx context.Context, eng *engine.Engine, st *config.StaticConfi
 		workerID, source = host, "hostname (default)"
 	}
 	slog.Info(fmt.Sprintf("Worker id: %s (source: %s)", workerID, source))
-	x := &worker.Executor{Engine: eng, Banks: srv.Banks(), Retain: srv.RetainEntry()}
+	x := &worker.Executor{Engine: eng, Banks: srv.Banks(), Retain: srv.RetainEntry(),
+		GraphMaint: &graphmaint.Job{Engine: eng, Store: storepg.New(eng.Names)}}
 	p, err := worker.New(eng, workerID, x.Execute)
 	if err != nil {
 		return nil, nil, err

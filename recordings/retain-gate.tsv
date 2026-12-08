@@ -50,6 +50,8 @@ R48-webhook-delta	retain	hsfakellm	exact-fake	exact-retain	recordings/retain/R48
 R49-locomo-sessions-7-10	retain	hsfakellm	exact-fake	exact-retain	recordings/retain/R49-locomo-sessions-7-10	recordings/record-runs/R49-locomo-sessions-7-10	7	70
 R50-carry-tags-sync-ru	retain	hsfakellm	exact-fake	exact-retain	recordings/retain/R50-carry-tags-sync-ru	recordings/record-runs/R50-carry-tags-sync-ru	3	3
 R51-webhook-defense	retain	hsfakellm	exact-fake	exact-retain	recordings/retain/R51-webhook-defense	recordings/record-runs/R51-webhook-defense	3	3
+R52-async-payload	retain	hsfakellm	exact-fake	exact-retain	recordings/retain/R52-async-payload	recordings/record-runs/R52-async-payload	0	0
+R53-replace-prune-en	retain	hsfakellm	exact-fake	exact-retain	recordings/retain/R53-replace-prune-en	recordings/record-runs/R53-replace-prune-en	3	4
 S10-ru	synthetic	gpt-6-luna	exact	exact-retain	recordings/synthetic/S10-ru	recordings/record-runs/S10-ru	10	32
 S11-de	synthetic	gpt-6-luna	exact	exact-retain	recordings/synthetic/S11-de	recordings/record-runs/S11-de	10	26
 S12-en	synthetic	gpt-6-luna	exact	exact-retain	recordings/synthetic/S12-en	recordings/record-runs/S12-en	10	27

@@ -1159,6 +1159,21 @@ def r52():
     return end(sc, b)
 
 
+@scenario
+def r53():
+    sc = Scenario("R53-replace-prune-en", "A replace that strands entities and cooccurrences: graph_maintenance prunes the\n"
+                  "orphan entities and the cooccurrences no unit witnesses any more (16 §6).", ["delta"])
+    b = "r53-prune"
+    retain(sc, "retain-work", b, [item("Alice Brown works at Acme in Berlin today. Bob Stone works at Globex in Madrid today.",
+                                       "2026-03-02T09:00:00Z", "work")])
+    advance(sc, "10m")
+    retain(sc, "retain-trip", b, [item("Alice Brown and Bob Stone visited Paris with Dana Frost in March.",
+                                       "2026-03-02T09:10:00Z", "trip")])
+    advance(sc, "1h")
+    retain(sc, "retain-trip-replaced", b, [item("Carol White visited Rome in April.", "2026-03-02T10:10:00Z", "trip")])
+    return end(sc, b, ["trip"])
+
+
 # ---------------------------------------------------------------- main
 
 

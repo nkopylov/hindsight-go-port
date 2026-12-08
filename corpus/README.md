@@ -9,7 +9,7 @@ dataset under CC BY-NC 4.0 (see `NOTICE.md`).
 | `smoke/` | S00, S01: harness smoke tests (P0.8) |
 | `synthetic/` | S10–S30: ru/de/en retain, chunking, append and fold, delta, entities, dates, tags, reflect, Hermes path |
 | `locomo/` | L01: LoCoMo sample, sessions 1–6, one session per document, its qa as recall steps |
-| `retain/` | R01–R51: phase-2 retain corpus (P2.1), retain only, no recall steps; see "Retain corpus" |
+| `retain/` | R01–R53: phase-2 retain corpus (P2.1), retain only, no recall steps; see "Retain corpus" |
 | `queries/` | recall query sets: `synthetic.yaml` (≥ 60, ru/de/en), `locomo.yaml` (qa of sessions 1–6) |
 | `sdk-bodies/` | requests captured from hindsight-client 1.3.0: templates per call shape and `steps/<scenario>.json` |
 | `private/` | familyclaw copy and private scenarios (gitignored, P0.15) |
@@ -43,7 +43,7 @@ Hermes steps are exempt from the `query_timestamp` rule: the plugin sends `"quer
 
 ## Retain corpus (phase 2)
 
-The retain gates (G2.3 MockLLM, G2.4 replay) run `retain/` R01–R51 plus the phase-0 scenarios by name:
+The retain gates (G2.3 MockLLM, G2.4 replay) run `retain/` R01–R53 plus the phase-0 scenarios by name:
 S10–S19, S21a–S21q, S30 and L01 (`--scenario S13` finds them in any directory, and their recordings stay
 under their own corpus). Retain scenarios have no recall steps, so the phase-2 gates do not depend on
 phase 3. `hsrun lint-corpus corpus/retain` lints the whole corpus and requires at least 40 scenarios in
@@ -61,7 +61,7 @@ Scenario `tags:` name families. Lint checks three of them:
 `chunking`, `batch`, `scopes` and `errors` only select families for gate scripts. `restart_server` env values
 expand `${var}` like request bodies.
 
-Recordings (P2.2, D13): R01–R51 are recorded by Python against `hsfakellm` (`exact-fake`) into
+Recordings (P2.2, D13): R01–R53 are recorded by Python against `hsfakellm` (`exact-fake`) into
 `recordings/retain/`, with record runs in `recordings/record-runs/R*`. The phase-0 scenarios keep their live
 `gpt-6-luna` recordings. `recordings/retain-gate.tsv` (`scripts/harness/retain_recordings.py`) lists every
 gate scenario with its fixture corpus, source and replay profile. Run gates without `--corpus`. S17 and S30
@@ -170,6 +170,7 @@ Rows of 04 §13 p.3 and the P0.14 and P2.1 lists, with the scenarios that cover 
 | append without tags carries the document's tags (#6551) | R18 (async), R50 (sync, then an explicit empty list) |
 | one document from several items of one call | R12 (sync) |
 | replace a one-chunk document with another body | R26 (ru) |
+| replace that strands entities: `graph_maintenance` prunes orphan entities and unwitnessed cooccurrences | R53 (en) |
 | entity names with equal trigram sets (tag `entity-tie`) | R34 |
 | request validation errors (400/422) | R42, R41 |
 | client `operation_id`: a resubmission returns the original operation | R43 |

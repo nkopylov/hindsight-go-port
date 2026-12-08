@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r53-prune/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Alice Brown and Bob Stone visited Paris with Dana Frost in March.",
+        "timestamp": "2026-03-02T09:10:00Z",
+        "document_id": "trip"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r53-prune",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "04dfffc4-d64e-43c6-92e4-72da4596fb31",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Alice Brown and Bob Stone visited Paris with Dana Frost in March.",
+        "document_id": "trip",
+        "timestamp": "T0+87000.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r53-prune",
+    "items_count": 1,
+    "operation_id": "OP4",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

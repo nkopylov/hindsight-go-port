@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r53-prune/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Alice Brown works at Acme in Berlin today. Bob Stone works at Globex in Madrid today.",
+        "timestamp": "2026-03-02T09:00:00Z",
+        "document_id": "work"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r53-prune",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "dcadc706-4cfe-4747-b589-0207b0e66ec8",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Alice Brown works at Acme in Berlin today. Bob Stone works at Globex in Madrid today.",
+        "document_id": "work",
+        "timestamp": "T0+86400.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r53-prune",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

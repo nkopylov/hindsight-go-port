@@ -18,6 +18,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/graphmaint"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
@@ -32,7 +33,7 @@ var tasksBoundToBank = []string{"batch_retain", "file_convert_retain", "import_d
 
 // notPorted are the task types the engine runs that this port does not run yet (phase 4).
 var notPorted = []string{"file_convert_retain", "import_documents", "export_documents", "export_bank", "import_bank",
-	"clone_bank", "consolidation", "graph_maintenance", "vector_index_maintenance", "refresh_mental_model",
+	"clone_bank", "consolidation", "vector_index_maintenance", "refresh_mental_model",
 	"knowledge_ingest", "webhook_delivery"}
 
 // NotPortedError is a claimed task of a type this port does not run yet.
@@ -43,9 +44,10 @@ func (e *NotPortedError) PyClass() string { return "NotImplementedError" }
 
 // Executor runs claimed tasks on the engine.
 type Executor struct {
-	Engine *engine.Engine
-	Banks  *banks.Service
-	Retain *entry.Service
+	Engine     *engine.Engine
+	Banks      *banks.Service
+	Retain     *entry.Service
+	GraphMaint *graphmaint.Job
 }
 
 func (x *Executor) acquire(ctx context.Context) (*pool.Conn, error) {
@@ -116,6 +118,8 @@ func (x *Executor) dispatch(ctx context.Context, t *Task, taskType, opID string)
 	switch {
 	case taskType == "batch_retain":
 		err = x.batchRetain(ctx, t, opID)
+	case taskType == "graph_maintenance":
+		err = x.graphMaintenance(ctx, t, opID)
 	case slices.Contains(notPorted, taskType):
 		err = &NotPortedError{Type: taskType}
 	default:
@@ -311,4 +315,17 @@ func (x *Executor) supersedeByNewerRetain(ctx context.Context, opID string) (str
 		return "", err
 	}
 	return newer.String(), nil
+}
+
+func (x *Executor) graphMaintenance(ctx context.Context, t *Task, opID string) error {
+	bankID := payloadString(t, "bank_id")
+	if bankID == "" {
+		return errors.New("bank_id is required for graph_maintenance task")
+	}
+	var op *string
+	if opID != "" {
+		op = &opID
+	}
+	_, err := x.GraphMaint.Run(ctx, bankID, &engine.RequestContext{Internal: true}, op)
+	return err
 }

@@ -1,0 +1,8 @@
+{"bank_id":"r53-prune","canonical_name":"Acme","entity_kind":"regular","first_seen":"T0+54000.000000","id":"E1","last_seen":"T0+54000.000000","mention_count":1,"metadata":{}}
+{"bank_id":"r53-prune","canonical_name":"Alice Brown","entity_kind":"regular","first_seen":"T0+54000.000000","id":"E2","last_seen":"T0+87000.000000","mention_count":1,"metadata":{}}
+{"bank_id":"r53-prune","canonical_name":"Berlin","entity_kind":"regular","first_seen":"T0+54000.000000","id":"E3","last_seen":"T0+54000.000000","mention_count":1,"metadata":{}}
+{"bank_id":"r53-prune","canonical_name":"Bob Stone","entity_kind":"regular","first_seen":"T0+54000.010000","id":"E4","last_seen":"T0+87000.000000","mention_count":1,"metadata":{}}
+{"bank_id":"r53-prune","canonical_name":"Carol White","entity_kind":"regular","first_seen":"T0+90600.000000","id":"E5","last_seen":"T0+90600.000000","mention_count":1,"metadata":{}}
+{"bank_id":"r53-prune","canonical_name":"Globex","entity_kind":"regular","first_seen":"T0+54000.010000","id":"E6","last_seen":"T0+54000.010000","mention_count":1,"metadata":{}}
+{"bank_id":"r53-prune","canonical_name":"Madrid","entity_kind":"regular","first_seen":"T0+54000.010000","id":"E7","last_seen":"T0+54000.010000","mention_count":1,"metadata":{}}
+{"bank_id":"r53-prune","canonical_name":"Rome","entity_kind":"regular","first_seen":"T0+90600.000000","id":"E8","last_seen":"T0+90600.000000","mention_count":1,"metadata":{}}
