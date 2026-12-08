@@ -28,6 +28,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/temporal"
+	"github.com/nkopylov/hindsight-go-port/internal/temporal/dateparse"
 )
 
 // recall-compare (plan phase 3 P3.9): a snapshot restored into one fresh cluster under
@@ -277,7 +278,7 @@ func analyzerWindows(ctx context.Context, rows []*recallcmp.Row, now time.Time, 
 	}
 	var an *temporal.Analyzer
 	if withGo {
-		if an, err = temporal.NewAnalyzer(langs, nil); err != nil {
+		if an, err = temporal.NewAnalyzer(langs, dateparse.Searcher{}); err != nil {
 			return nil, err
 		}
 	}
