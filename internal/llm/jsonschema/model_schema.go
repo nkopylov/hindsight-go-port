@@ -2,7 +2,7 @@ package jsonschema
 
 import "github.com/nkopylov/hindsight-go-port/internal/pyjson"
 
-// RetainModelSchema is the extraction response model's model_json_schema(): the non-strict schema
+// RetainModelSchema is the extraction response model's own JSON schema: the non-strict schema
 // with its numeric bounds kept.
 func RetainModelSchema(c RetainConfig) (*pyjson.OrderedMap, error) {
 	m, err := retainModel(c)

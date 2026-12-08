@@ -566,6 +566,10 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
 - Проверка: таблица валидации (timestamp-формы, `"unset"`, теги-строка, observation_scopes, operation_id в 4
   формах UUID) — ответы равны Python по статусу и телу (422 в форме FastAPI); `task_payload` дочерних операций
   равен Python в дампе; sync-сценарии G2.3 (без воркера) зелёные.
+- Поправка (P2.30): рендерер retain живёт в `internal/retain/promptpreview` и регистрируется в каркасе
+  `internal/prompts/preview` через `preview.Register` (каркас P1.31 так и задуман: рендеринг приходит из фаз,
+  портирующих билдеры промптов). Sync-сценарии с шагом append (R19, R50) ставят `graph_maintenance` и без воркера
+  не затихают: они проверяются в P2.32, не здесь (P2-DV-29).
 
 **P2.30b — `PATCH /memories/{id}` и `POST /documents/{id}/reprocess`** [P2.23, P2.31] [CLOUD-OK, 1.5]
 - Вход: 11 §2.5 (`update_memory_unit`: edit/invalidate/reason/revert, двухфазность, резолюция сущностей с
@@ -590,7 +594,8 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
 - Выход: `internal/graphmaint` (relink до лимитов, prune сиротских сущностей и устаревших cooccurrence, hand-off
   при исчерпании бюджета 240 s, результат с ключами в порядке Python).
 - Проверка: G2.3 на replace/delta сценариях: очереди пусты после затишья (политика drained-empty),
-  `memory_links`/`entities`/`entity_cooccurrences` равны Python.
+  `memory_links`/`entities`/`entity_cooccurrences` равны Python; в их числе sync-сценарии с append R19 и R50,
+  перенесённые из проверки P2.30 (P2-DV-29).
 
 **P2.33 — Memory defense** [P2.27c, P2.30] [CLOUD-OK, 1.5]
 - Вход: 16 §8; 01 §4.7 п.6 (422 с dict-detail).

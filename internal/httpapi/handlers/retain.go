@@ -257,7 +257,7 @@ func (rr *retainer) retain(w http.ResponseWriter, r *http.Request, b *binding.Bo
 }
 
 // writeError maps a failed retain: 409 for an operation_id in use, 503 when embeddings are down,
-// 400 for any ValueError, otherwise as any handler error.
+// 400 for an invalid request or value, otherwise as any handler error.
 func (rr *retainer) writeError(w http.ResponseWriter, err error) {
 	var conflict *entry.RetainOperationConflictError
 	var invalid *entry.InvalidRetainRequestError

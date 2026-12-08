@@ -1503,5 +1503,8 @@ internal/retain/promptpreview.partition	engine/prompt_preview.py:180	P2.30
 internal/retain/promptpreview.heading	engine/prompt_preview.py:162	P2.30
 internal/retain/promptpreview.labelsPieces	engine/prompt_preview.py:292	P2.30
 internal/retain/promptpreview.render	engine/prompt_preview.py:274	P2.30
+internal/retain/promptpreview.setting	engine/prompt_preview.py:249	P2.30
+internal/retain/promptpreview.runSettings	engine/prompt_preview.py:322	P2.30
+internal/retain/promptpreview.asText	engine/prompt_preview.py:330	P2.30
 internal/prompts/retain.DefaultLanguageRule	engine/retain/fact_extraction.py:1069	P2.30
 internal/prompts/retain.CausalSection	engine/retain/fact_extraction.py:1372	P2.30

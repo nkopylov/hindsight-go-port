@@ -78,8 +78,8 @@ func retainOperationID(_ *Function, in any) (any, []ErrorDetail) {
 	return id, nil
 }
 
-// parsePyUUID is str(uuid.UUID(s)): "urn:" and "uuid:" removed anywhere, braces stripped from
-// both ends, hyphens removed, then 32 code points that int(…, 16) accepts.
+// parsePyUUID normalizes s to the hyphenated lowercase form: "urn:" and "uuid:" removed anywhere,
+// braces stripped from both ends, hyphens removed, then 32 code points that pyIntBase16 accepts.
 func parsePyUUID(s string) (string, bool) {
 	h := strings.ReplaceAll(strings.ReplaceAll(s, "urn:", ""), "uuid:", "")
 	h = strings.ReplaceAll(strings.Trim(h, "{}"), "-", "")
@@ -94,8 +94,8 @@ func parsePyUUID(s string) (string, bool) {
 	return x[:8] + "-" + x[8:12] + "-" + x[12:16] + "-" + x[16:20] + "-" + x[20:], true
 }
 
-// pyIntBase16 is int(s, 16): surrounding whitespace, a sign, an optional 0x prefix, single
-// underscores between digits, and any Unicode decimal digit.
+// pyIntBase16 parses a base-16 integer allowing surrounding whitespace, a sign, an optional 0x
+// prefix, single underscores between digits, and any Unicode decimal digit.
 func pyIntBase16(s string) (*big.Int, bool) {
 	s = strings.TrimFunc(s, pyre.IsSpace)
 	neg := false
@@ -193,7 +193,8 @@ func mediaType(_ *Function, in any) (any, []ErrorDetail) {
 	return in, nil
 }
 
-// mediaTypeOK is re.match(r"^[\w.+-]+/[\w.+-]+$", s): "$" also matches before a final newline.
+// mediaTypeOK is "type/subtype", each part of word characters, ".", "+" or "-"; one final newline
+// is allowed.
 func mediaTypeOK(s string) bool {
 	s = strings.TrimSuffix(s, "\n")
 	typ, sub, ok := strings.Cut(s, "/")
@@ -239,7 +240,7 @@ func (v *validator) taggedUnion(s *Schema, in any) (any, []ErrorDetail) {
 		ctx("discriminator", disc, "tag", pyStr(tag), "expected_tags", strings.Join(tags, ", ")))}
 }
 
-// pyStr is str(v) of a JSON value.
+// pyStr is a JSON value as text: a string as is, anything else as pyRepr.
 func pyStr(v any) string {
 	if s, ok := v.(string); ok {
 		return s

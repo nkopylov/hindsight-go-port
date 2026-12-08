@@ -298,7 +298,7 @@ func (s *Service) resolveRetainReplay(ctx context.Context, id, bankID string) (*
 	return &AsyncResult{OperationID: id, ItemsCount: n}, nil
 }
 
-// payloadItem is the item as the task payload carries it: datetimes in isoformat.
+// payloadItem is the item as the task payload carries it: datetimes as ISO 8601 text.
 func payloadItem(it pipeline.Item) *pyjson.OrderedMap {
 	out := pyjson.NewOrderedMap()
 	for k, v := range it.All() {

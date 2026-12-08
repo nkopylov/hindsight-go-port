@@ -153,7 +153,7 @@ func LLMCap(s *config.StaticConfig) int {
 	return max(n, 0)
 }
 
-// EntityLabels parses a stored entity_labels value; a falsy one is none.
+// EntityLabels parses a stored entity_labels value; one that is not pyval.Truthy is none.
 func EntityLabels(v any) (*entitylabels.Config, error) {
 	if !pyval.Truthy(v) {
 		return nil, nil
