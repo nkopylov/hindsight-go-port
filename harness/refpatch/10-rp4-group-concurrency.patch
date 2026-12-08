@@ -1,0 +1,18 @@
+RP-4 (docs/deviations.md, Reference patches; plan phase 2 §6.2, P2.27c), documents of one retain call (04 §10 #2):
+retain_batch runs one recursive retain_batch per document group concurrently (_GROUP_CONCURRENCY = 8), so the
+groups' entity resolution, link building and final semantic ANN interleave in scheduler order: the ANN of one
+group sees the units another group committed meanwhile. The patch runs the groups one at a time in first-appearance
+order, as the Go port always does (P2-DV-3).
+Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, never to reference/.
+
+--- a/hindsight_api/engine/retain/orchestrator.py
++++ b/hindsight_api/engine/retain/orchestrator.py
+@@ -1773,7 +1773,7 @@
+             # store-owned one: a token-cut sub-batch of short documents holds dozens of groups, and
+             # on SQL each in-flight group holds a pool connection while acquiring another, so an
+             # unbounded fan-out wider than the pool deadlocks it (#5442).
+-            _GROUP_CONCURRENCY = 8
++            _GROUP_CONCURRENCY = 1
+             _group_sem = asyncio.Semaphore(_GROUP_CONCURRENCY)
+
+             async def _run_group(doc_key, group_dicts, group_contents):

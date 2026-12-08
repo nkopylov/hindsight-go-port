@@ -88,6 +88,24 @@ func PersistFactsCommittedCheckpoint(ctx context.Context, c *tx.Conn, table, ope
 	return err
 }
 
+// WriteOperationProgress merges {"progress": snapshot} into the operation's result_metadata.
+func WriteOperationProgress(ctx context.Context, c *tx.Conn, table, operationID string, snapshot *pyjson.OrderedMap) error {
+	op, err := operationUUID(operationID)
+	if err != nil {
+		return err
+	}
+	m := pyjson.NewOrderedMap()
+	m.Set("progress", snapshot)
+	body, err := dumps(m)
+	if err != nil {
+		return err
+	}
+	_, err = c.Exec(ctx, "UPDATE "+table+" "+
+		"SET result_metadata = COALESCE(result_metadata, '{}'::jsonb) || $2::jsonb, "+
+		"updated_at = now() WHERE operation_id = $1", op.String(), body)
+	return err
+}
+
 // PriorChunkDates is when each of a document's chunk texts was first retained, read before a
 // re-extraction: ByHash maps a chunk content hash to the earliest mentioned_at of its facts;
 // Fallback is for a chunk matching no stored text.

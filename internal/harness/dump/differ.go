@@ -10,6 +10,7 @@ import (
 	"maps"
 	"math"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -170,12 +171,12 @@ func Diff(a, b *Result, cfg *Config) (*Report, error) {
 			continue
 		}
 		var tol []string
-		var excl []Reasoned
+		var excl, sums []Reasoned
 		if t := cfg.Tables[name]; t != nil {
 			for _, e := range t.FloatTol {
 				tol = append(tol, e.Column)
 			}
-			excl = t.ExcludeRows
+			excl, sums = t.ExcludeRows, t.SumRows
 		}
 		td := &tableDiff{r: r, name: name, tol: tol, cross: cfg.CrossPlatform, va: a.Vectors, vb: b.Vectors}
 		rowsA, err := decodeRows(la, ra)
@@ -188,6 +189,12 @@ func Diff(a, b *Result, cfg *Config) (*Report, error) {
 		}
 		// a dump written before an exclude_rows entry existed still carries those rows
 		rowsA, rowsB = excludeRows(rowsA, excl), excludeRows(rowsB, excl)
+		if rowsA, err = sumRows(rowsA, sums); err != nil {
+			return nil, fmt.Errorf("dump A %s: %w", name, err)
+		}
+		if rowsB, err = sumRows(rowsB, sums); err != nil {
+			return nil, fmt.Errorf("dump B %s: %w", name, err)
+		}
 		td.run(rowsA, rowsB)
 	}
 	return r, nil
@@ -326,6 +333,56 @@ func excludeRows(rows []drow, excl []Reasoned) []drow {
 	return slices.DeleteFunc(rows, func(r drow) bool {
 		return slices.ContainsFunc(excl, func(e Reasoned) bool { v, ok := r.obj[e.Column].(string); return ok && v == e.Value })
 	})
+}
+
+// sumRows replaces the rows matched by an entry with one row per group of rows equal outside the
+// entry's columns; each summed column holds the sum of its numbers, or null when it has none.
+func sumRows(rows []drow, sums []Reasoned) ([]drow, error) {
+	for _, e := range sums {
+		var out []drow
+		var keys []string
+		groups := map[string]map[string]any{}
+		for _, r := range rows {
+			v, _ := r.obj[e.Column].(string)
+			if ok, _ := path.Match(e.Pattern, v); !ok {
+				out = append(out, r)
+				continue
+			}
+			key := maps.Clone(r.obj)
+			for _, c := range e.Columns {
+				delete(key, c)
+			}
+			b, err := jcs.Marshal(key)
+			if err != nil {
+				return nil, err
+			}
+			g := groups[string(b)]
+			if g == nil {
+				g = key
+				for _, c := range e.Columns {
+					g[c] = nil
+				}
+				groups[string(b)] = g
+				keys = append(keys, string(b))
+			}
+			for _, c := range e.Columns {
+				if n, ok := number(r.obj[c]); ok {
+					s, _ := g[c].(float64)
+					g[c] = s + n
+				}
+			}
+		}
+		for _, k := range keys {
+			b, err := jcs.Marshal(groups[k])
+			if err != nil {
+				return nil, err
+			}
+			out = append(out, drow{line: string(b), obj: groups[k]})
+		}
+		slices.SortStableFunc(out, func(x, y drow) int { return strings.Compare(x.line, y.line) })
+		rows = out
+	}
+	return rows, nil
 }
 
 type tableDiff struct {

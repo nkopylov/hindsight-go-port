@@ -1,0 +1,59 @@
+{
+ "name": "retain-corpus-R47-webhook-sync",
+ "description": "P2.27c: the accepted retain requests of corpus/retain/R47-webhook-sync.yaml as retain_batch calls (api_retain's content dicts; an async request gets a processing operation row so the facts_committed checkpoint lands), then the invariants.",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "r47-webhook"
+   }
+  },
+  {
+   "name": "02-retain-1",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r47-webhook",
+    "contents": [
+     {
+      "content": "Gesa Imkamp booked the village hall for the spring flea market on 21 March.",
+      "event_date": {
+       "$dt": "2026-02-08T10:00:00+01:00"
+      },
+      "document_id": "flea-market"
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "03-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1m"
+   }
+  },
+  {
+   "name": "04-retain-2",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r47-webhook",
+    "contents": [
+     {
+      "content": "Twenty-four stalls are planned; Nils Rüther collects the stall fees.",
+      "event_date": {
+       "$dt": "2026-02-08T10:30:00+01:00"
+      },
+      "document_id": "flea-stalls"
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "05-invariants",
+   "op": "invariants",
+   "args": {}
+  }
+ ]
+}

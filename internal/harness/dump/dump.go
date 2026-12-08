@@ -345,7 +345,14 @@ func checkPolicyColumns(name string, pol *Table, cols []column) error {
 			}
 		}
 	}
-	for _, list := range [][]Reasoned{pol.Volatile, pol.FloatTol, pol.Transforms, pol.UnorderedArrays, pol.ExcludeRows} {
+	for _, e := range pol.SumRows {
+		for _, c := range e.Columns {
+			if !has(c) {
+				errs = append(errs, fmt.Errorf("%s: column %q from tables.yaml does not exist", name, c))
+			}
+		}
+	}
+	for _, list := range [][]Reasoned{pol.Volatile, pol.FloatTol, pol.Transforms, pol.UnorderedArrays, pol.ExcludeRows, pol.SumRows} {
 		for _, e := range list {
 			if !has(e.Column) {
 				errs = append(errs, fmt.Errorf("%s: column %q from tables.yaml does not exist", name, e.Column))

@@ -6,8 +6,10 @@ The recovery document is longer than one 3000-character chunk, so the files are 
 by hand. --check fails when a file on disk differs from what this writes.
 """
 
+import datetime
 import json
 import pathlib
+import re
 import sys
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "testdata" / "drive" / "retain"
@@ -223,22 +225,167 @@ def chunkfail_file():
     }
 
 
+def ann_parallel_file():
+    bank = "rb-ann"
+    return {
+        "name": "retain-ann-parallel",
+        "description": "P2.27c: one document of 110 chunks, more than 1000 committed units, so the final semantic ANN "
+        "runs its seeds in two probes (1000 + the rest) at once, each on its own connection.",
+        "steps": [
+            step("01-bank", "ensure_bank", bank_id=bank),
+            retain("02-retain", bank, [{
+                "content": long_text(CHRONICLE, 110, "log"), "event_date": dt("2026-05-04T08:00:00+02:00"),
+                "document_id": "mill-log"}]),
+            step("03-invariants", "invariants"),
+        ],
+    }
+
+
+ROOT = OUT.parents[2]
+# P2.27c: every P2.1 scenario without the append and delta families, except R51 (Memory Defense,
+# P2.33). R47 runs without its webhook restart: the drive op has no outbox callback (P2.29).
+CORPUS_SKIP_TAGS = {"append", "delta"}
+CORPUS_SKIP = {"R51-webhook-defense"}
+MEMORIES = re.compile(r"^/v1/default/banks/([^/]+)/memories$")
+
+
+def coerce_tags(v):
+    if isinstance(v, str):
+        try:
+            parsed = json.loads(v)
+            if isinstance(parsed, list):
+                return parsed
+        except ValueError:
+            pass
+        return [v]
+    return v
+
+
+def event_date(ts):
+    """MemoryItem.timestamp as api_retain hands it to the engine; a naive one stays a string,
+    which the engine reads in the bank timezone as it reads the naive datetime."""
+    if ts == "unset":
+        return None
+    ts = ts.replace("Z", "+00:00")
+    parsed = datetime.datetime.fromisoformat(ts)
+    return ts if parsed.tzinfo is None else dt(ts)
+
+
+def content_dicts(items):
+    """api_retain's content dict of each item (one strategy group: the corpus sets no strategy)."""
+    out = []
+    for it in items:
+        c = {"content": it["content"]}
+        ts = it.get("timestamp")
+        if ts is not None and ts != "":
+            c["event_date"] = event_date(ts)
+        for k in ("context", "metadata", "document_id"):
+            if it.get(k):
+                c[k] = it[k]
+        if it.get("entities"):
+            c["entities"] = [{"text": e["text"], "type": e.get("type") or "CONCEPT"} for e in it["entities"]]
+            c["resolve_entities"] = it.get("resolve_entities", True)
+        tags = coerce_tags(it.get("tags"))
+        if tags:
+            c["tags"] = tags
+        for k in ("observation_scopes", "update_mode"):
+            if it.get(k) is not None:
+                c[k] = it[k]
+        if it.get("strategy"):
+            raise ValueError("strategy groups are not converted")
+        out.append(c)
+    return out
+
+
+def corpus_retains(sc):
+    """(step name, bank, body) of each accepted retain request of a corpus scenario, plus clock steps."""
+    captures = ROOT / "corpus" / "sdk-bodies" / "steps" / (sc["name"] + ".json")
+    hermes = json.loads(captures.read_text(encoding="utf-8")) if captures.exists() else {}
+    for i, st in enumerate(sc["steps"], 1):
+        if "advance_clock" in st:
+            yield "clock", None, st["advance_clock"]["by"]
+            continue
+        if "hermes" in st:
+            cap = hermes[f"{i:02d}-{st['name']}"]
+            http = {"method": cap["method"], "path": cap["path"], "body": json.loads(cap["body"])}
+        else:
+            http = st.get("http")
+        if not http or http["method"] != "POST" or http.get("expect", 200) >= 300:
+            continue
+        m = MEMORIES.match(http["path"])
+        if m:
+            yield st["name"], m.group(1), http["body"]
+
+
+def corpus_file(path):
+    import yaml
+
+    sc = yaml.safe_load(path.read_text(encoding="utf-8"))
+    steps, banks, n = [], [], 0
+
+    def add(s):
+        nonlocal n
+        n += 1
+        s["name"] = f"{n:02d}-{s['name']}"
+        steps.append(s)
+
+    for name, bank, body in corpus_retains(sc):
+        if name == "clock":
+            add(clock("clock", body))
+            continue
+        if bank not in banks:
+            banks.append(bank)
+            add(step("bank", "ensure_bank", bank_id=bank))
+        kw = {}
+        if body.get("document_tags") is not None:
+            kw["document_tags"] = body["document_tags"]
+        if body.get("async"):
+            op = body.get("operation_id") or f"00000000-0000-4000-8000-{int(sc['name'][1:3]) * 1000 + n:012d}"
+            add(sql("operation", "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, "
+                    f"worker_id, claimed_at, task_payload) VALUES ('{op}', '{bank}', 'retain', 'processing', "
+                    "'drive', now(), '{}'::jsonb)"))
+            kw["operation_id"] = op
+        add(retain(name, bank, content_dicts(body["items"]), **kw))
+    add(step("invariants", "invariants"))
+    return {
+        "name": "retain-corpus-" + sc["name"],
+        "description": f"P2.27c: the accepted retain requests of corpus/retain/{path.name} as retain_batch calls "
+        "(api_retain's content dicts; an async request gets a processing operation row so the facts_committed "
+        "checkpoint lands), then the invariants.",
+        "steps": steps,
+    }
+
+
+def corpus_files():
+    out = {}
+    for path in sorted((ROOT / "corpus" / "retain").glob("R*.yaml")):
+        import yaml
+
+        sc = yaml.safe_load(path.read_text(encoding="utf-8"))
+        if CORPUS_SKIP_TAGS & set(sc.get("tags") or []) or sc["name"] in CORPUS_SKIP:
+            continue
+        out[f"corpus/{sc['name'][:3]}.json"] = lambda p=path: corpus_file(p)
+    return out
+
+
 FILES = {
     "short.json": short_file,
     "recovery.json": recovery_file,
     "append.json": append_file,
     "multichunk.json": multichunk_file,
     "chunkfail.json": chunkfail_file,
+    "annparallel.json": ann_parallel_file,
+    **corpus_files(),
 }
 
 
 def main():
     check = "--check" in sys.argv[1:]
-    OUT.mkdir(parents=True, exist_ok=True)
     stale = []
     for name, build in FILES.items():
         text = json.dumps(build(), ensure_ascii=False, indent=1) + "\n"
         path = OUT / name
+        path.parent.mkdir(parents=True, exist_ok=True)
         if check:
             if not path.exists() or path.read_text(encoding="utf-8") != text:
                 stale.append(name)

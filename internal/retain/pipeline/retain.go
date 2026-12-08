@@ -12,17 +12,20 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/documents/history"
 	"github.com/nkopylov/hindsight-go-port/internal/entitylabels"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/chunking"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/embed"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/extract"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/links"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/store"
+	"golang.org/x/sync/errgroup"
 )
 
 const (
-	annChunkSize = 1000
-	annTopK      = 20
+	annChunkSize   = 1000
+	annTopK        = 20
+	annParallelism = 4
 )
 
 // Embedder embeds fact texts and, before a retain spends LLM tokens, fails fast while the
@@ -260,6 +263,7 @@ func (p *Pipeline) streamRetain(ctx context.Context, req Request, prep *Prep, ch
 			}
 			jobs = append(jobs, i)
 		}
+		chunksCommitted := 0
 		run := &streamRun{
 			batchSize: set.ChunkBatchSize,
 			fanOut:    set.ExtractConcurrency,
@@ -273,7 +277,12 @@ func (p *Pipeline) streamRetain(ctx context.Context, req Request, prep *Prep, ch
 				b, u := p.assemble(req, items)
 				usage = usage.Add(u)
 				s.batchesWritten++
-				return p.writeBatch(ctx, s, b, isLast)
+				if err := p.writeBatch(ctx, s, b, isLast); err != nil {
+					return err
+				}
+				chunksCommitted += len(items)
+				p.chunkProgress(ctx, req.OperationID, chunksCommitted, len(preChunks), len(s.unitIDs))
+				return nil
 			},
 		}
 		if err := run.run(ctx, len(jobs)); err != nil {
@@ -419,6 +428,30 @@ func (p *Pipeline) persistCheckpoint(ctx context.Context, operationID string, s 
 	return store.PersistFactsCommittedCheckpoint(ctx, c.Conn, p.Store.OperationsTable(ctx), operationID, s.docID, len(s.unitIDs))
 }
 
+// chunkProgress records the "storing" progress of an operation after a consumer batch; a failed
+// write is only logged.
+func (p *Pipeline) chunkProgress(ctx context.Context, operationID string, processed, total, factsCommitted int) {
+	if operationID == "" {
+		return
+	}
+	snap := pyjson.NewOrderedMap()
+	snap.Set("stage", "storing")
+	snap.Set("at", NowIn(p.Clock.Now(), pyiso.UTC).Isoformat())
+	snap.Set("processed", processed)
+	snap.Set("total", total)
+	detail := pyjson.NewOrderedMap()
+	detail.Set("facts_committed", factsCommitted)
+	snap.Set("detail", detail)
+	c, err := p.Store.Acquire(ctx)
+	if err == nil {
+		err = store.WriteOperationProgress(ctx, c.Conn, p.Store.OperationsTable(ctx), operationID, snap)
+		c.Release()
+	}
+	if err != nil {
+		slog.DebugContext(ctx, "Failed to write operation progress for "+operationID, "error", err)
+	}
+}
+
 func (p *Pipeline) documentUnitIDs(ctx context.Context, s *stream) ([]string, error) {
 	c, err := p.Store.Acquire(ctx)
 	if err != nil {
@@ -439,7 +472,8 @@ func (p *Pipeline) countDocumentUnits(ctx context.Context, s *stream) {
 }
 
 // finalSemanticANN links every committed unit to its nearest units of the same fact type, from
-// the embeddings as stored, annChunkSize seeds per probe.
+// the embeddings as stored, annChunkSize seeds per probe and up to annParallelism probes at once,
+// each on its own connection.
 func (p *Pipeline) finalSemanticANN(ctx context.Context, s *stream) error {
 	c, err := p.Store.Acquire(ctx)
 	if err != nil {
@@ -472,13 +506,15 @@ func (p *Pipeline) finalSemanticANN(ctx context.Context, s *stream) error {
 	}
 	st := &p.Engine.Config.Static
 	tuning := links.ANNTuning(st.VectorExtension, st.AnnIterativeScan, p.Engine.Pool.SettingRejected)
+	var g errgroup.Group
+	g.SetLimit(annParallelism)
 	for start := 0; start < len(ids); start += annChunkSize {
 		end := min(start+annChunkSize, len(ids))
-		if err := p.annChunk(ctx, s, ids[start:end], embs[start:end], types[start:end], tuning); err != nil {
-			return err
-		}
+		g.Go(func() error {
+			return p.annChunk(ctx, s, ids[start:end], embs[start:end], types[start:end], tuning)
+		})
 	}
-	return nil
+	return g.Wait()
 }
 
 func (p *Pipeline) annChunk(ctx context.Context, s *stream, ids, embs, types []string, tuning [][2]string) error {

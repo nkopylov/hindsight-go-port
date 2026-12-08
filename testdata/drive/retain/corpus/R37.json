@@ -1,0 +1,153 @@
+{
+ "name": "retain-corpus-R37-dates-forms-sync",
+ "description": "P2.27c: the accepted retain requests of corpus/retain/R37-dates-forms-sync.yaml as retain_batch calls (api_retain's content dicts; an async request gets a processing operation row so the facts_committed checkpoint lands), then the invariants.",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "r37-dates"
+   }
+  },
+  {
+   "name": "02-retain-1",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r37-dates",
+    "contents": [
+     {
+      "content": "The bell foundry cast the new chapel bell on a cold morning.",
+      "event_date": "2026-02-02T07:15:00",
+      "document_id": "date-1"
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "03-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1m"
+   }
+  },
+  {
+   "name": "04-retain-2",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r37-dates",
+    "contents": [
+     {
+      "content": "The ferry timetable switched to the spring schedule.",
+      "event_date": {
+       "$dt": "2026-02-03T06:00:00+01:00"
+      },
+      "document_id": "date-2"
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "05-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1m"
+   }
+  },
+  {
+   "name": "06-retain-3",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r37-dates",
+    "contents": [
+     {
+      "content": "Saskia Ivers called from Halifax about the shipping crate.",
+      "event_date": {
+       "$dt": "2026-02-03T16:45:00-05:00"
+      },
+      "document_id": "date-3"
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "07-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1m"
+   }
+  },
+  {
+   "name": "08-retain-4",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r37-dates",
+    "contents": [
+     {
+      "content": "The night train from Basel arrived eleven minutes late.",
+      "event_date": {
+       "$dt": "2026-02-04T23:59:59+00:00"
+      },
+      "document_id": "date-4"
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "09-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1m"
+   }
+  },
+  {
+   "name": "10-retain-5",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r37-dates",
+    "contents": [
+     {
+      "content": "The weather station logged the lowest pressure of the winter.",
+      "event_date": {
+       "$dt": "2026-02-05T12:00:00.123456+01:00"
+      },
+      "document_id": "date-5"
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "11-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1m"
+   }
+  },
+  {
+   "name": "12-retain-6",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r37-dates",
+    "contents": [
+     {
+      "content": "The chapel chronicle records that the first stone was laid in the spring.",
+      "event_date": {
+       "$dt": "1957-04-12T10:00:00+01:00"
+      },
+      "document_id": "date-6"
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "13-invariants",
+   "op": "invariants",
+   "args": {}
+  }
+ ]
+}

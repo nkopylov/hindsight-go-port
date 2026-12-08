@@ -461,3 +461,30 @@ func TestDiffExcludeRows(t *testing.T) {
 		t.Errorf("row not listed in exclude_rows dropped:\n%s", d)
 	}
 }
+
+func TestDiffSumRows(t *testing.T) {
+	m := map[string]Policy{"llm_requests": Multiset}
+	emb := func(bank string, n int) string {
+		return fmt.Sprintf(`{"bank_id":%q,"cached_tokens":null,"input_tokens":%d,"model":"e","operation":"retain","output_tokens":null,"provider":"openai","scope":"embedding_document","status":"success","thoughts_tokens":null}`, bank, n)
+	}
+	chat := func(n int) string {
+		return fmt.Sprintf(`{"bank_id":"a","cached_tokens":null,"input_tokens":%d,"model":"m","operation":"retain","output_tokens":5,"provider":"mock","scope":"retain_extract_facts","status":"success","thoughts_tokens":null}`, n)
+	}
+	rows := func(l ...string) *Result { return result(map[string][]string{"llm_requests": l}, m) }
+	coalesced := rows(emb("a", 359), chat(10), chat(10))
+	if d := diffText(t, coalesced, rows(emb("a", 177), emb("a", 182), chat(10), chat(10))); d != "" {
+		t.Errorf("embedding rows with equal sums reported:\n%s", d)
+	}
+	if d := diffText(t, coalesced, rows(emb("a", 177), emb("a", 183), chat(10), chat(10))); !strings.Contains(d, "1 changed") {
+		t.Errorf("different embedding sum not reported:\n%s", d)
+	}
+	if d := diffText(t, coalesced, rows(emb("a", 177), emb("b", 182), chat(10), chat(10))); !strings.Contains(d, "only in B") {
+		t.Errorf("sums of another bank merged:\n%s", d)
+	}
+	if d := diffText(t, coalesced, rows(emb("a", 359), chat(10))); !strings.Contains(d, "1 only in A") {
+		t.Errorf("non-embedding rows summed:\n%s", d)
+	}
+	if d := diffText(t, rows(chat(10), chat(10)), rows(chat(20))); !strings.Contains(d, "only in A") {
+		t.Errorf("non-embedding rows summed:\n%s", d)
+	}
+}

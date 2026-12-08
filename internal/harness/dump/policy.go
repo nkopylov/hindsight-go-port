@@ -63,6 +63,9 @@ type Table struct {
 	UnorderedArrays []Reasoned `yaml:"unordered_arrays,omitempty"`
 	// ExcludeRows leaves out rows whose column equals the entry's value.
 	ExcludeRows []Reasoned `yaml:"exclude_rows,omitempty"`
+	// SumRows (differ): rows whose Column matches Pattern compare as one row per group of equal
+	// other columns, with the entry's Columns summed.
+	SumRows []Reasoned `yaml:"sum_rows,omitempty"`
 }
 
 // Orders of response lists (14 §8.4).
@@ -189,7 +192,7 @@ func (c *Config) Validate() error {
 		for _, group := range []struct {
 			what string
 			list []Reasoned
-		}{{"volatile", t.Volatile}, {"float_tol", t.FloatTol}, {"transforms", t.Transforms}, {"unordered_arrays", t.UnorderedArrays}, {"exclude_rows", t.ExcludeRows}} {
+		}{{"volatile", t.Volatile}, {"float_tol", t.FloatTol}, {"transforms", t.Transforms}, {"unordered_arrays", t.UnorderedArrays}, {"exclude_rows", t.ExcludeRows}, {"sum_rows", t.SumRows}} {
 			for _, e := range group.list {
 				if e.Column == "" {
 					bad("%s.%s: entry without column", name, group.what)
@@ -202,6 +205,11 @@ func (c *Config) Validate() error {
 		for _, e := range t.ExcludeRows {
 			if e.Value == "" {
 				bad("%s.exclude_rows %s: value required", name, e.Column)
+			}
+		}
+		for _, e := range t.SumRows {
+			if _, err := path.Match(e.Pattern, ""); err != nil || e.Pattern == "" || len(e.Columns) == 0 {
+				bad("%s.sum_rows %s: pattern and columns required", name, e.Column)
 			}
 		}
 		for _, e := range t.UnorderedPairs {

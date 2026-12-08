@@ -1431,3 +1431,5 @@ internal/retain/pipeline.memoryBudget.reserve	engine/retain/memory_budget.py:135
 internal/retain/pipeline.memoryBudget.release	engine/retain/memory_budget.py:159	P2.27b
 internal/retain/pipeline.memoryBudget.shouldFlush	engine/retain/memory_budget.py:167	P2.27b
 internal/retain/pipeline.estimateChunkBytes	engine/retain/memory_budget.py:64	P2.27b
+internal/retain/store.WriteOperationProgress	engine/memory_engine.py:5874	P2.27c
+internal/retain/pipeline.Pipeline.chunkProgress	engine/retain/orchestrator.py:3203	P2.27c

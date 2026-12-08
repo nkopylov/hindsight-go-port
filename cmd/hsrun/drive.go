@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -21,6 +22,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/dump"
+	"github.com/nkopylov/hindsight-go-port/internal/harness/invariants"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/pgctl"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/proc"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/replay"
@@ -129,6 +131,9 @@ func driveCmd(args []string) error {
 	}
 	s.store = replay.Store{Root: root, Corpus: f.corpus}
 	if s.dumpCfg, err = dump.LoadConfig(filepath.Join(tl.Root, "harness", "dump", "tables.yaml")); err != nil {
+		return err
+	}
+	if s.suite, err = invariants.LoadSuite(filepath.Join(tl.Root, "harness", "sql")); err != nil {
 		return err
 	}
 	ctx, stop := signalContext()
@@ -497,6 +502,8 @@ func (d *driveSide) step(ctx context.Context, st *drivertest.Step, sr *scenario.
 	case drivertest.OpDump:
 		sr.Dump = filepath.Join("steps", st.Name, "dump")
 		return d.flush(ctx, filepath.Join(d.dir, sr.Dump))
+	case drivertest.OpInvariants:
+		return d.invariants(ctx, st)
 	}
 	req, subErr := d.request(st)
 	var resp *drivertest.Response
@@ -616,6 +623,35 @@ func (d *driveSide) advance(ctx context.Context, st *drivertest.Step) error {
 	}
 }
 
+// invariants runs harness/sql/invariants after quiescence (G2.5); a failed invariant fails the side.
+func (d *driveSide) invariants(ctx context.Context, st *drivertest.Step) error {
+	now, err := clock.NewFile(d.clock)
+	if err != nil {
+		return err
+	}
+	t, err := now.Read()
+	if err != nil {
+		return err
+	}
+	rep, err := invariants.Run(ctx, d.db, d.s.suite, invariants.Options{Phase: invariants.PhaseAfterQuiescence, Now: t,
+		Schemas: []string{d.s.schema}, LazyVectorIndexes: d.s.lazyIdx})
+	if err != nil {
+		return err
+	}
+	if err := writeFile(filepath.Join(d.dir, "steps", st.Name, "invariants.json"), rep); err != nil {
+		return err
+	}
+	for _, r := range rep.Results {
+		if r.Status() == "FAIL" {
+			var b strings.Builder
+			_ = rep.WriteText(&b)
+			return fmt.Errorf("invariants violated:\n%s", b.String())
+		}
+	}
+	fmt.Printf("     invariants: %d checked, none failed\n", len(rep.Results))
+	return nil
+}
+
 // flush dumps the database (into dir) and normalises the pending step results with its label map.
 func (d *driveSide) flush(ctx context.Context, dir string) error {
 	res, err := dump.Dump(ctx, d.db, dump.Options{Schema: d.s.schema, T0: d.t0, Config: d.s.dumpCfg})
@@ -704,7 +740,7 @@ func compareDrive(a, b string, cfg *dump.Config, sqlCompare bool) (*scenario.Pai
 			for _, step := range unionKeys(ma, mb) {
 				var lines []string
 				for _, q := range unionKeys(ma[step], mb[step]) {
-					if ma[step][q] != mb[step][q] {
+					if !sqlCountsEqual(q, ma[step][q], mb[step][q]) {
 						lines = append(lines, fmt.Sprintf("%d vs %d: %s", ma[step][q], mb[step][q], q))
 					}
 				}
@@ -774,8 +810,19 @@ func sqlCanon(q string) string {
 	return q
 }
 
+var llmRequestsInsert = regexp.MustCompile(`(?i)^\s*INSERT\s+INTO\s+(?:\S+\.)?"?llm_requests"?\s`)
+
+// sqlCountsEqual compares how often a step ran a statement. The llm_requests insert runs once per
+// trace row, and the dump's sum_rows policy (P2-DV-2) owns the row count, so only its presence counts.
+func sqlCountsEqual(q string, a, b int) bool {
+	if a == b {
+		return true
+	}
+	return a > 0 && b > 0 && llmRequestsInsert.MatchString(q)
+}
+
 func sqlNoise(q string) bool {
-	if strings.Contains(q, "set_config(") {
+	if strings.Contains(q, "set_config(") || strings.TrimSpace(q) == "-- ping" {
 		return true
 	}
 	u := strings.ToUpper(q)

@@ -1,0 +1,93 @@
+{
+ "name": "retain-corpus-R34-entity-tie",
+ "description": "P2.27c: the accepted retain requests of corpus/retain/R34-entity-tie.yaml as retain_batch calls (api_retain's content dicts; an async request gets a processing operation row so the facts_committed checkpoint lands), then the invariants.",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "r34-tie"
+   }
+  },
+  {
+   "name": "02-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload) VALUES ('00000000-0000-4000-8000-000000034001', 'r34-tie', 'retain', 'processing', 'drive', now(), '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "03-retain-pair",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r34-tie",
+    "contents": [
+     {
+      "content": "The parish register lists two people called Edric Sallow, one of them written surname first.",
+      "event_date": {
+       "$dt": "2026-02-09T09:00:00+00:00"
+      },
+      "document_id": "register",
+      "entities": [
+       {
+        "text": "Edric Sallow",
+        "type": "PERSON"
+       },
+       {
+        "text": "Sallow Edric",
+        "type": "PERSON"
+       }
+      ],
+      "resolve_entities": false
+     }
+    ],
+    "operation_id": "00000000-0000-4000-8000-000000034001"
+   },
+   "dump": true
+  },
+  {
+   "name": "04-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1m"
+   }
+  },
+  {
+   "name": "05-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload) VALUES ('00000000-0000-4000-8000-000000034004', 'r34-tie', 'retain', 'processing', 'drive', now(), '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "06-retain-mention",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r34-tie",
+    "contents": [
+     {
+      "content": "A letter for Edric arrived at the parish office.",
+      "event_date": {
+       "$dt": "2026-02-10T09:00:00+00:00"
+      },
+      "document_id": "letter",
+      "entities": [
+       {
+        "text": "Edric",
+        "type": "PERSON"
+       }
+      ],
+      "resolve_entities": true
+     }
+    ],
+    "operation_id": "00000000-0000-4000-8000-000000034004"
+   },
+   "dump": true
+  },
+  {
+   "name": "07-invariants",
+   "op": "invariants",
+   "args": {}
+  }
+ ]
+}

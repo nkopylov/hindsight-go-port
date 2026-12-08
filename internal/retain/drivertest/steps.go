@@ -20,11 +20,14 @@ const (
 	OpAdvanceClock = "advance_clock" // args {"by": "1h"} or {"to": "<time>"}
 	OpSQL          = "sql"           // args {"sql": "..."} on the harness connection (fixtures)
 	OpDump         = "dump"          // a dump only
+	OpInvariants   = "invariants"    // harness/sql/invariants after quiescence; a failure fails the side
 	OpTx           = "tx"            // calls inside one transaction of one connection
 )
 
 // HarnessOp reports whether hsrun executes op without the driver.
-func HarnessOp(op string) bool { return op == OpAdvanceClock || op == OpSQL || op == OpDump }
+func HarnessOp(op string) bool {
+	return op == OpAdvanceClock || op == OpSQL || op == OpDump || op == OpInvariants
+}
 
 // File is a steps file (testdata/drive/**/*.json).
 type File struct {
