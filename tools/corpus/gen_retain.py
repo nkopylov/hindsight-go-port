@@ -1124,6 +1124,41 @@ def r50():
     return end(sc, b, ["swimming"], operations=False)
 
 
+@scenario
+def r52():
+    sc = Scenario("R52-async-payload", "Async submission only (P2.30): worker off and a 40-token child budget, so the dump holds\n"
+                  "the parent and child async_operations rows with their task_payload as submitted: item fields, document\n"
+                  "tags, strategy groups, a caller operation_id and its replay, NUL and non-ASCII text, a split batch.",
+                  ["batch"])
+    b = "r52-payload"
+    sc.step("restart_server", {"env": {"HINDSIGHT_API_WORKER_ENABLED": "false", "HINDSIGHT_API_RETAIN_BATCH_TOKENS": "40"}})
+    retain(sc, "fields", b, [
+        item("Агата Ветрова переехала в Самару и работает в театре оперы.", "2026-02-11T09:30:00Z", "move",
+             context="письмо", metadata={"source": "mail", "лист": "1"}, tags='["family", "семья"]',
+             entities=[{"text": "Агата Ветрова", "type": "PERSON"}, {"text": "театр"}], resolve_entities=False,
+             observation_scopes=[["family"], ["семья", "family"]]),
+        item("Naive date and a NUL\u0000 byte in the text.", "2026-02-11 10:00:00", "naive", metadata={"k\u0000": "v\u0000"}),
+        item("Undated on purpose.", "UNSET", "unset", observation_scopes="shared", update_mode="replace"),
+        item("No timestamp, no document.", None),
+        item("Week date and an offset.", "2026-W07-3T08:15:00.123456+05:30", "week", tags="solo"),
+    ], body_extra={"document_tags": ["batch", "партия"]})
+    retain(sc, "strategies", b, [
+        item("Fast strategy item.", "2026-02-11T11:00:00+01:00", "fast-1", strategy="fast"),
+        item("No strategy item.", "2026-02-11T11:01:00+01:00", "plain-1"),
+        item("Empty strategy item.", "2026-02-11T11:02:00+01:00", "empty-1", strategy=""),
+        item("Fast again.", "2026-02-11T11:03:00+01:00", "fast-2", strategy="fast"),
+    ])
+    opid = {"operation_id": "urn:uuid:{52520000-0000-4000-8000-000000000001}"}
+    retain(sc, "caller-id", b, [item("Caller-chosen operation id.", "2026-02-11T12:00:00Z", "caller", strategy="deep")],
+           body_extra=opid)
+    retain(sc, "caller-id-replay", b, [item("A different payload under the same id.", "2026-02-11T12:05:00Z", "caller-2"),
+                                       item("Second item.", "2026-02-11T12:06:00Z", "caller-3")],
+           body_extra={"operation_id": "52520000000040008000000000000001"})
+    retain(sc, "split", b, [item(" ".join([f"Абзац {i}: Тимур Белов чинит велосипед во дворе дома номер {i}."] * 2),
+                                 f"2026-02-11T13:{i:02d}:00+03:00", f"split-{i}") for i in range(5)])
+    return end(sc, b)
+
+
 # ---------------------------------------------------------------- main
 
 

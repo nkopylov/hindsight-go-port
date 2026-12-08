@@ -142,6 +142,8 @@ var messages = map[string]string{
 	"datetime_parsing":           "Input should be a valid datetime, {error}",
 	"datetime_from_date_parsing": "Input should be a valid datetime or date, {error}",
 	"none_required":              "Input should be None",
+	"union_tag_invalid":          "Input tag '{tag}' found using {discriminator} does not match any of the expected tags: {expected_tags}",
+	"union_tag_not_found":        "Unable to extract tag using discriminator {discriminator}",
 }
 
 // message renders pydantic's message template for the error type with its context.

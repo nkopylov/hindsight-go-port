@@ -8,13 +8,13 @@ import (
 	"log/slog"
 	"sync"
 
-	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/entry"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/extract"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/pipeline"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/runtime"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/store"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 	"github.com/nkopylov/hindsight-go-port/internal/webhooks/outbox"
@@ -160,37 +160,11 @@ func retainBatchAsync(ctx context.Context, e *Env, raw map[string]any) (any, err
 	return json.RawMessage(text), nil
 }
 
-// runInternal is one internal retain pass: the bank's resolved configuration and strategy,
-// the retain LLM and its trace, the append retry, the pipeline, the created units mapped onto
-// the trace.
+// runInternal is one internal retain pass over the driver's retain LLM and pipeline.
 func runInternal(ctx context.Context, e *Env, r entry.InternalRequest) (pipeline.Result, error) {
-	res, err := e.Engine.Resolver.Resolve(ctx, r.BankID, true)
-	if err != nil {
-		return pipeline.Result{}, err
-	}
 	if e.Engine.Config.Static.LLMProvider == "none" {
 		return pipeline.Result{}, fmt.Errorf("%w: LLM provider none (forced chunks mode, P2.34)", ErrNotImplemented)
 	}
-	strategy := r.Strategy
-	if strategy == "" {
-		strategy, _ = res.Get("retain_default_strategy").(string)
-	}
-	if strategy != "" {
-		if res, err = e.Engine.Resolver.ApplyStrategy(res, strategy); err != nil {
-			return pipeline.Result{}, err
-		}
-	}
-	xs, err := extract.SettingsFrom(res.Static, res.Get)
-	if err != nil {
-		return pipeline.Result{}, err
-	}
-	labels, err := entityLabelsOf(res.Get("entity_labels"))
-	if err != nil {
-		return pipeline.Result{}, err
-	}
-	batchSize, _ := res.Get("retain_chunk_batch_size").(int64)
-	storeText, _ := res.Get("store_document_text").(bool)
-	tz, _ := res.Get("default_timezone").(string)
 	rl, err := retainLLMOf(e)
 	if err != nil {
 		return pipeline.Result{}, err
@@ -199,48 +173,6 @@ func runInternal(ctx context.Context, e *Env, r entry.InternalRequest) (pipeline
 	if err != nil {
 		return pipeline.Result{}, err
 	}
-	set := &pipeline.Settings{
-		Extractor:          &extract.Extractor{LLM: rl.provider, Provider: rl.provider.Name, Model: rl.provider.Model, Settings: xs},
-		ChunkBatchSize:     int(batchSize),
-		StoreDocumentText:  storeText,
-		SemanticThreshold:  res.Static.SemanticLinkMinSimilarity,
-		EntityLabels:       labels,
-		ExtractConcurrency: retainLLMCap(res.Static),
-		MemoryBudgetBytes:  int64(res.Static.RetainMemoryBudgetMb) * 1024 * 1024,
-	}
-	req := pipeline.Request{BankID: r.BankID, DocumentID: r.DocumentID, IsFirstBatch: r.IsFirstBatch, DocumentTags: r.DocumentTags,
-		OperationID: r.OperationID, FullDocumentBody: r.FullDocumentBody, DefaultTimezone: tz, Settings: set,
-		FactTypeOverride: r.FactTypeOverride, DocumentBodyHash: r.DocumentBodyHash, ChunkIndexOffset: r.ChunkIndexOffset,
-		Outbox: r.Outbox, OutboxFactory: r.OutboxFactory}
-
-	bankID := r.BankID
-	op := "retain"
-	tc := llm.OperationTraceContext(ctx, &bankID, &op, nil)
-	ctx = llm.WithTraceContext(ctx, tc)
-	attempts := 1
-	for _, it := range r.Items {
-		if v, _ := it.Get("update_mode"); v == "append" {
-			attempts = appendConflictAttempts
-		}
-	}
-	var out pipeline.Result
-	for attempt := 1; ; attempt++ {
-		req.Items = cloneItems(r.Items)
-		out, err = p.RetainBatch(ctx, req)
-		var conflict *pipeline.ConcurrentAppendConflictError
-		if err == nil || !errors.As(err, &conflict) || attempt >= attempts {
-			break
-		}
-	}
-	if err != nil {
-		rl.recorder.Flush()
-		return pipeline.Result{}, err
-	}
-	var created []string
-	for _, l := range out.MemoryIDs {
-		created = append(created, l...)
-	}
-	rl.recorder.AttachMemoryIDs(ctx, tc, created, nil)
-	rl.recorder.Flush()
-	return out, nil
+	rt := &runtime.Runtime{Engine: e.Engine, LLM: rl.provider, Recorder: rl.recorder, Pipeline: p}
+	return rt.Run(ctx, r)
 }

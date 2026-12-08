@@ -5,6 +5,8 @@ import (
 	"math"
 	"strconv"
 	"time"
+
+	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 )
 
 // DateTime is a validated datetime: Python's naive or fixed-offset aware datetime. T carries the
@@ -12,6 +14,9 @@ import (
 type DateTime struct {
 	T     time.Time
 	Aware bool
+	// Py is the exact value when a validator function produced it (T cannot hold an offset with
+	// a fraction of a second).
+	Py *pyiso.DateTime
 }
 
 // JSON is the value's pydantic JSON form: ISO 8601, six fraction digits when there are
@@ -62,6 +67,8 @@ const (
 
 func (v *validator) datetime(s *Schema, in any) (any, []ErrorDetail) {
 	switch x := in.(type) {
+	case DateTime:
+		return x, nil
 	case string:
 		v.seen(lax)
 		if d, ok := parseDateTime(x); ok {

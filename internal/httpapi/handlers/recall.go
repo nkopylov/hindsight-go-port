@@ -5,12 +5,10 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"os"
 	"regexp"
 	"strings"
 	"time"
 
-	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/entities"
@@ -18,8 +16,6 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
-	"github.com/nkopylov/hindsight-go-port/internal/llm"
-	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
@@ -57,20 +53,9 @@ func (s *Server) registerRecall() error {
 	if err != nil {
 		return err
 	}
-	emb, err := embeddings.FromConfig(st, os.Environ())
+	emb, err := s.embeddings()
 	if err != nil {
 		return err
-	}
-	if err := emb.Initialize(context.Background()); err != nil {
-		return err
-	}
-	trace := llmtrace.NewRecorder(st, func() *pool.Pool { return e.Pool }, e.Names, e.Clock)
-	emb.Recorder = llmtrace.Embeddings{R: trace}
-	emb.BankID = func(ctx context.Context) string {
-		if tc := llm.TraceContextFrom(ctx); tc != nil && tc.BankID != nil {
-			return *tc.BankID
-		}
-		return ""
 	}
 	langs := defaultAnalyzerLanguages
 	if st.QueryAnalyzerLanguages != nil {
@@ -102,7 +87,6 @@ func (s *Server) registerRecall() error {
 		Analyzer: an, Reranker: ce, Encoding: enc, Enrich: store,
 		ResolveTagGroups: entities.New(e, s.banks).ResolveFuzzyTagGroups,
 	})
-	s.drains = append(s.drains, trace.FlushOnShutdown)
 	return s.Handle(http.MethodPost, recallPath, rc.recall)
 }
 

@@ -45,6 +45,7 @@ type Schema struct {
 	Members         []any           `json:"members"`
 	SubType         string          `json:"sub_type"`
 	Choices         []Choice        `json:"choices"`
+	Discriminator   any             `json:"discriminator"`
 	Mode            string          `json:"mode"`
 	Function        *Function       `json:"function"`
 }
@@ -59,10 +60,11 @@ type Field struct {
 	SerializationAlias string `json:"serialization_alias"`
 }
 
-// Choice is a union member and its optional label.
+// Choice is a union member and its optional label; Tag is a tagged-union member's tag.
 type Choice struct {
 	Label  string  `json:"label"`
 	Schema *Schema `json:"schema"`
+	Tag    any     `json:"tag"`
 }
 
 // Function names a validator function; Cap is trim_to's cap.

@@ -5,19 +5,16 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"log/slog"
 	"sync"
 	"time"
 
-	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
-	"github.com/nkopylov/hindsight-go-port/internal/llm/mock"
-	"github.com/nkopylov/hindsight-go-port/internal/llm/openaicompat"
 	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/extract"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/runtime"
 )
 
 // OpExtractFactsFromContents runs fact extraction on given contents under the bank's resolved
@@ -38,81 +35,22 @@ var (
 	retainLLMFor = map[*Env]*retainLLM{}
 )
 
-// llmImpl builds the configured LLM implementation as the server does, with the retain
-// timeout; rec traces its calls (nil: untraced).
-func llmImpl(e *Env, rec llm.Recorder) (impl llm.Interface, name, model string, err error) {
-	s := &e.Engine.Config.Static
-	if s.LLMProvider == "mock" {
-		m := mock.New("mock", s.LLMModel)
-		if rec != nil {
-			m.Recorder = rec
-		}
-		return m, "mock", s.LLMModel, nil
-	}
-	o, err := openaicompat.OptionsFromConfig(s)
-	if err != nil {
-		return nil, "", "", err
-	}
-	if s.RetainLLMProvider != nil || s.RetainLLMModel != nil || s.RetainLLMBaseURL != nil || s.RetainLLMAPIKey != nil {
-		return nil, "", "", errors.New("drive: a separate retain LLM (HINDSIGHT_API_RETAIN_LLM_PROVIDER/MODEL/BASE_URL/API_KEY) is not wired")
-	}
-	if t := llm.ResolveOperationDefaults(s).Retain.Timeout; t != nil {
-		o.Timeout = *t
-	}
-	l, err := openaicompat.New(o)
-	if err != nil {
-		return nil, "", "", err
-	}
-	if rec != nil {
-		l.Recorder = rec
-	}
-	l.Clock = e.Clock
-	return l, o.Provider, o.Model, nil
-}
-
-// verifyStartupLLM is the engine's startup probe of the LLM, unless SKIP_LLM_VERIFICATION: a
-// failure is logged and the engine starts anyway.
+// verifyStartupLLM is the engine's startup probe of the LLM.
 func verifyStartupLLM(ctx context.Context, e *Env) error {
-	if e.Engine.Config.Static.SkipLLMVerification {
-		return nil
-	}
-	impl, _, _, err := llmImpl(e, nil)
-	if err != nil {
-		return err
-	}
-	pctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
-	if err := impl.VerifyConnection(pctx); err != nil {
-		reason := err.Error()
-		if errors.Is(err, context.DeadlineExceeded) {
-			reason = "no answer within 10s"
-		}
-		slog.Warn(fmt.Sprintf("LLM connection verification failed for 'default' config: %s. Server will start but "+
-			"LLM-dependent operations may fail until the provider is available.", reason))
-	}
-	return nil
+	return runtime.VerifyStartupLLM(ctx, e.Engine, e.Clock)
 }
 
-// retainLLMOf is the driver process's retain LLM, built once: the retain call defaults, the
-// permits and the llm_requests recorder around the configured implementation.
+// retainLLMOf is the driver process's retain LLM, built once.
 func retainLLMOf(e *Env) (*retainLLM, error) {
 	retainLLMMu.Lock()
 	defer retainLLMMu.Unlock()
 	if r := retainLLMFor[e]; r != nil {
 		return r, nil
 	}
-	s := &e.Engine.Config.Static
-	rec := llmtrace.NewRecorder(s, func() *pool.Pool { return e.Engine.Pool }, e.Engine.Names, e.Clock)
-	permits, err := llm.NewPermits(s)
+	p, rec, err := runtime.RetainLLM(e.Engine, e.Clock, nil)
 	if err != nil {
 		return nil, err
 	}
-	impl, name, model, err := llmImpl(e, rec)
-	if err != nil {
-		return nil, err
-	}
-	p := &llm.Provider{Name: name, Model: model, Impl: impl, Defaults: llm.ResolveOperationDefaults(s).Retain,
-		StrictSchema: s.LLMStrictSchema, Permits: permits, Recorder: rec}
 	r := &retainLLM{provider: p, recorder: rec}
 	retainLLMFor[e] = r
 	return r, nil

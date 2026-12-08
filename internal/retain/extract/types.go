@@ -34,6 +34,8 @@ type Content struct {
 	Metadata          *pyjson.OrderedMap
 	Tags              []string
 	ObservationScopes any
+	// AgentName primes a narrator; retain never sets it, the dry run's deprecated field does.
+	AgentName string
 }
 
 // ChunkMetadata describes one extracted chunk; ChunkIndex is global across the contents.

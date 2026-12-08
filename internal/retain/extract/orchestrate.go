@@ -152,7 +152,8 @@ func (x *Extractor) badRequest(err error) error {
 // without a facts envelope or with mostly malformed facts.
 func (x *Extractor) fromChunk(ctx context.Context, p *prepared, text string, in chunkInput) ([]Fact, llm.TokenUsage, error) {
 	var usage llm.TokenUsage
-	ch := prompts.Chunk{Text: text, Index: in.index, Total: in.total, Context: in.content.Context, Metadata: in.metadata}
+	ch := prompts.Chunk{Text: text, Index: in.index, Total: in.total, Context: in.content.Context, Metadata: in.metadata,
+		AgentName: in.content.AgentName}
 	if in.content.EventDate != nil {
 		ch.EventDate = &in.content.EventDate.DateTime
 	}

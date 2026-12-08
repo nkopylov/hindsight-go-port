@@ -144,6 +144,8 @@ func (v *validator) validate(s *Schema, in any) (any, []ErrorDetail) {
 		return v.enum(s, in)
 	case "union":
 		return v.union(s, in)
+	case "tagged-union":
+		return v.taggedUnion(s, in)
 	case "model":
 		return v.model(s, in)
 	case "datetime":
@@ -655,6 +657,12 @@ func schemaName(s *Schema) string {
 		return "literal[" + strings.Join(reprs, ",") + "]"
 	case "nullable":
 		return "nullable[" + schemaName(s.Schema) + "]"
+	case "tagged-union":
+		names := make([]string, len(s.Choices))
+		for i, c := range s.Choices {
+			names[i] = schemaName(c.Schema)
+		}
+		return "tagged-union[" + strings.Join(names, ",") + "]"
 	case "default":
 		return schemaName(s.Schema)
 	case "model":

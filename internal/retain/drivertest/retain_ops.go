@@ -9,26 +9,18 @@ import (
 	"sync"
 	"time"
 
-	"github.com/nkopylov/hindsight-go-port/internal/config"
-	"github.com/nkopylov/hindsight-go-port/internal/entitylabels"
-	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
-	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/extract"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/pipeline"
-	"github.com/nkopylov/hindsight-go-port/internal/retain/store"
-	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/runtime"
 )
 
 // OpRetainBatch runs retain_batch the way the engine's internal sync entry does: the bank's
 // resolved configuration and strategy, the retain LLM, one trace for the call, the append retry,
 // and the created units mapped onto the trace.
 const OpRetainBatch = "retain_batch"
-
-// appendConflictAttempts is how often an append that lost its race is redone.
-const appendConflictAttempts = 3
 
 func init() {
 	Register(OpRetainBatch, retainBatch)
@@ -45,25 +37,10 @@ func pipelineOf(e *Env, rec *llmtrace.Recorder) (*pipeline.Pipeline, error) {
 	if p := pipelineFor[e]; p != nil {
 		return p, nil
 	}
-	s := &e.Engine.Config.Static
-	emb := e.Embeddings
-	if emb == nil {
-		return nil, errors.New("drive: no embeddings client")
-	}
-	emb.Recorder = llmtrace.Embeddings{R: rec}
-	emb.Clock = e.Clock
-	emb.BankID = func(ctx context.Context) string {
-		if tc := llm.TraceContextFrom(ctx); tc != nil && tc.BankID != nil {
-			return *tc.BankID
-		}
-		return ""
-	}
-	enc, err := tokenizer.Get(s.TokenizerEncoding)
+	p, err := runtime.NewPipeline(e.Engine, e.Clock, e.Embeddings, rec, entityStateOf(e).r)
 	if err != nil {
 		return nil, err
 	}
-	p := &pipeline.Pipeline{Store: store.New(e.Engine), Clock: e.Clock, IDs: ids.Default, Engine: e.Engine,
-		Entities: entityStateOf(e).r, Embedder: emb, Tokens: enc}
 	pipelineFor[e] = p
 	return p, nil
 }
@@ -119,13 +96,6 @@ func optString(a map[string]any, key string) *string {
 	return nil
 }
 
-func entityLabelsOf(v any) (*entitylabels.Config, error) {
-	if !pyval.Truthy(v) {
-		return nil, nil
-	}
-	return entitylabels.Parse(v)
-}
-
 func retainBatch(ctx context.Context, e *Env, raw map[string]any) (any, error) {
 	a := args(raw)
 	bankID, err := String(raw, "bank_id")
@@ -156,7 +126,7 @@ func retainBatch(ctx context.Context, e *Env, raw map[string]any) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	labels, err := entityLabelsOf(res.Get("entity_labels"))
+	labels, err := runtime.EntityLabels(res.Get("entity_labels"))
 	if err != nil {
 		return nil, err
 	}
@@ -177,7 +147,7 @@ func retainBatch(ctx context.Context, e *Env, raw map[string]any) (any, error) {
 		StoreDocumentText:  storeText,
 		SemanticThreshold:  res.Static.SemanticLinkMinSimilarity,
 		EntityLabels:       labels,
-		ExtractConcurrency: retainLLMCap(res.Static),
+		ExtractConcurrency: runtime.LLMCap(res.Static),
 		MemoryBudgetBytes:  int64(res.Static.RetainMemoryBudgetMb) * 1024 * 1024,
 	}
 	isFirst := true
@@ -212,11 +182,11 @@ func retainBatch(ctx context.Context, e *Env, raw map[string]any) (any, error) {
 	}
 	attempts := 1
 	if isAppend {
-		attempts = appendConflictAttempts
+		attempts = runtime.AppendConflictAttempts
 	}
 	var out pipeline.Result
 	for attempt := 1; ; attempt++ {
-		req.Items = cloneItems(items)
+		req.Items = runtime.CloneItems(items)
 		out, err = p.RetainBatch(ctx, req)
 		var conflict *pipeline.ConcurrentAppendConflictError
 		if err == nil || !errors.As(err, &conflict) || attempt >= attempts {
@@ -234,28 +204,6 @@ func retainBatch(ctx context.Context, e *Env, raw map[string]any) (any, error) {
 	rl.recorder.AttachMemoryIDs(ctx, tc, created, nil)
 	rl.recorder.Flush()
 	return retainResultJSON(out)
-}
-
-// retainLLMCap is how many retain LLM calls may run at once: the global cap, or the retain cap
-// when that is lower.
-func retainLLMCap(s *config.StaticConfig) int {
-	n := s.LLMMaxConcurrent
-	if s.RetainLLMMaxConcurrent != nil && *s.RetainLLMMaxConcurrent < n {
-		n = *s.RetainLLMMaxConcurrent
-	}
-	return max(n, 0)
-}
-
-func cloneItems(items []pipeline.Item) []pipeline.Item {
-	out := make([]pipeline.Item, len(items))
-	for i, it := range items {
-		c := pyjson.NewOrderedMap()
-		for k, v := range it.All() {
-			c.Set(k, v)
-		}
-		out[i] = c
-	}
-	return out
 }
 
 // retainResultJSON is the Python driver's encoding of a RetainBatchResult.
