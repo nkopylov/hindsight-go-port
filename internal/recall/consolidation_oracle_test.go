@@ -48,6 +48,11 @@ const (
 	consNow      = "2026-03-01T09:00:00"
 )
 
+// consSettings are the consolidation recall settings the plan names: the reference defaults,
+// which recall-E1 does not override.
+var consSettings = pipeline.ConsolidationSettings{RecallBudget: "low", MaxTokens: 512, SourceFactsMaxTokens: 4096,
+	SourceFactsMaxTokensPerObservation: 256}
+
 // consKwargs are the keyword arguments of consolidation's recall call, in source order, with the
 // literal values ConsolidationRequest must carry ("" for a value taken from the call's inputs).
 var consKwargs = [][2]string{
@@ -205,10 +210,11 @@ type consCase struct {
 
 // consolidationCases are built from the snapshot's embedded memory units in md5(id) order.
 // Untagged: consPerKind world/experience facts of banks with observations, each in its own bank.
-// Tagged: the snapshot has few tagged facts, so each distinct (bank, tags) of a tagged unit in a
-// bank with observations is a scope, and a scope takes the text and vector of units of its own
-// bank first, then of the others, until consPerKind cases in all.
-func consolidationCases(t *testing.T, ctx context.Context, dsn string) []consCase {
+// Tagged: every tagged world/experience fact of a bank with observations, with its own tags; the
+// snapshot has too few of them, so each distinct (bank, tags) of a tagged unit in such a bank is
+// also a scope that takes the text and vector of units of its own bank first, then of the
+// others, until about consPerKind tagged cases in all. own counts the first kind.
+func consolidationCases(t *testing.T, ctx context.Context, dsn string) (cases []consCase, own int) {
 	t.Helper()
 	conn, err := pgx.Connect(ctx, dsn)
 	if err != nil {
@@ -225,7 +231,7 @@ ORDER BY md5(mu.id::text)`
 	if err != nil {
 		t.Fatal(err)
 	}
-	var units, scopes, untagged []consCase
+	var units, scopes, untagged, owned []consCase
 	seen := map[string]bool{}
 	for rows.Next() {
 		var c consCase
@@ -235,6 +241,9 @@ ORDER BY md5(mu.id::text)`
 		}
 		units = append(units, c)
 		key := c.Bank + "\x00" + strings.Join(c.Tags, "\x00")
+		if len(c.Tags) > 0 && raw && hasObs {
+			owned = append(owned, c)
+		}
 		switch {
 		case len(c.Tags) > 0 && hasObs && !seen[key]:
 			seen[key] = true
@@ -249,7 +258,7 @@ ORDER BY md5(mu.id::text)`
 	if len(scopes) == 0 || len(untagged) < consMinKind {
 		t.Fatalf("%d tag scopes, %d untagged facts in banks with observations", len(scopes), len(untagged))
 	}
-	var tagged []consCase
+	tagged := slices.Clone(owned)
 	per := (consPerKind + len(scopes) - 1) / len(scopes)
 	for i, s := range scopes {
 		donors := slices.Clone(units)
@@ -262,7 +271,9 @@ ORDER BY md5(mu.id::text)`
 			}
 			return 0
 		})
-		tagged = append(tagged, s)
+		if !slices.ContainsFunc(owned, func(o consCase) bool { return o.FactID == s.FactID }) {
+			tagged = append(tagged, s)
+		}
 		for k, n := 0, 0; n < per-1 && k < len(donors); k++ {
 			f := donors[k]
 			if f.Bank != s.Bank {
@@ -276,7 +287,7 @@ ORDER BY md5(mu.id::text)`
 			n++
 		}
 	}
-	return append(tagged, untagged...)
+	return append(tagged, untagged...), len(owned)
 }
 
 type pyFact struct {
@@ -471,7 +482,7 @@ func TestOracleConsolidationRecall(t *testing.T) {
 		Analyzer: an, Reranker: ce, Encoding: enc, Enrich: store,
 	})
 
-	cases := consolidationCases(t, ctx, dsn)
+	cases, own := consolidationCases(t, ctx, dsn)
 	byBank := map[string][]int{}
 	var bankOrder []string
 	for i, c := range cases {
@@ -514,6 +525,9 @@ func TestOracleConsolidationRecall(t *testing.T) {
 			s.SourceFactsMaxTokensPerObservation != ws.SourceFactsMaxTokensPerObservation {
 			t.Fatalf("%s: settings go %+v python %+v", c.FactID, s, ws)
 		}
+		if s != consSettings {
+			t.Fatalf("%s: settings %+v, the plan names %+v", c.FactID, s, consSettings)
+		}
 		var vec []float64
 		if err := json.Unmarshal([]byte(c.Embedding), &vec); err != nil {
 			t.Fatal(err)
@@ -526,6 +540,9 @@ func TestOracleConsolidationRecall(t *testing.T) {
 			continue
 		}
 		req := pipeline.ConsolidationRequest(&engine.RequestContext{Internal: true}, c.Bank, c.Query, c.Tags, s, vec)
+		if req.ConnectionBudget == nil || *req.ConnectionBudget != 1 {
+			t.Fatalf("%s: _connection_budget %v", c.FactID, req.ConnectionBudget)
+		}
 		got, err := svc.Recall(ctx, req)
 		if err != nil {
 			t.Errorf("%s: %v", c.FactID, err)
@@ -550,6 +567,15 @@ func TestOracleConsolidationRecall(t *testing.T) {
 	if windowDeviations*100 > len(cases) {
 		t.Errorf("%d of %d cases have a different temporal window (more than 1%%)", windowDeviations, len(cases))
 	}
-	t.Logf("%d cases (%d banks): %d with observations (%d tagged), %d with source facts, %d truncated, %d window deviations",
-		len(cases), len(bankOrder), nonEmpty, nonEmptyTagged, withSources, truncated, windowDeviations)
+	var nTagged int
+	for _, c := range cases {
+		if len(c.Tags) > 0 {
+			nTagged++
+		}
+	}
+	if nTagged < consMinKind || len(cases)-nTagged < consMinKind {
+		t.Errorf("%d tagged and %d untagged cases, want at least %d each", nTagged, len(cases)-nTagged, consMinKind)
+	}
+	t.Logf("%d cases (%d banks): %d tagged (%d with the fact's own tags), %d untagged; %d with observations (%d tagged), %d with source facts, %d truncated, %d window deviations",
+		len(cases), len(bankOrder), nTagged, own, len(cases)-nTagged, nonEmpty, nonEmptyTagged, withSources, truncated, windowDeviations)
 }
