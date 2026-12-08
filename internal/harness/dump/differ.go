@@ -172,13 +172,11 @@ func Diff(a, b *Result, cfg *Config) (*Report, error) {
 			}
 			continue
 		}
-		var tol []string
+		var tol []Reasoned
 		var excl, sums []Reasoned
 		var multisetCols []string
 		if t := cfg.Tables[name]; t != nil {
-			for _, e := range t.FloatTol {
-				tol = append(tol, e.Column)
-			}
+			tol = t.FloatTol
 			excl, sums = t.ExcludeRows, t.SumRows
 			if t.Policy == Multiset {
 				multisetCols = t.Columns
@@ -427,7 +425,7 @@ func sumRows(rows []drow, sums []Reasoned) ([]drow, error) {
 type tableDiff struct {
 	r      *Report
 	name   string
-	tol    []string
+	tol    []Reasoned
 	cross  bool
 	va, vb map[string][]float32
 }
@@ -458,6 +456,7 @@ func (t *tableDiff) run(a, b []drow) {
 	}
 	if len(t.tol) > 0 {
 		restA, restB = t.matchTolerant(restA, restB)
+		restA, restB = t.dropBand(restA), t.dropBand(restB)
 	}
 	changed, onlyA, onlyB := t.pair(restA, restB)
 	if len(changed)+len(onlyA)+len(onlyB) == 0 {
@@ -492,7 +491,7 @@ func (t *tableDiff) matchTolerant(a, b []drow) ([]drow, []drow) {
 	key := func(x drow) string {
 		o := maps.Clone(x.obj)
 		for _, c := range t.tol {
-			delete(o, c)
+			delete(o, c.Column)
 		}
 		k, _ := jcs.Marshal(o)
 		return string(k)
@@ -529,8 +528,8 @@ func (t *tableDiff) matchTolerant(a, b []drow) ([]drow, []drow) {
 }
 
 func (t *tableDiff) closeTol(x, y map[string]any) bool {
-	for _, c := range t.tol {
-		xv, yv := x[c], y[c]
+	for _, e := range t.tol {
+		xv, yv := x[e.Column], y[e.Column]
 		if xv == nil || yv == nil {
 			if xv != yv {
 				return false
@@ -539,11 +538,38 @@ func (t *tableDiff) closeTol(x, y map[string]any) bool {
 		}
 		xf, okx := number(xv)
 		yf, oky := number(yv)
-		if !okx || !oky || !floatClose(xf, yf, t.cross) {
+		if !okx || !oky {
+			return false
+		}
+		if e.Tol > 0 && keyed(x, e) {
+			if math.Abs(xf-yf) > e.Tol {
+				return false
+			}
+		} else if !floatClose(xf, yf, t.cross) {
 			return false
 		}
 	}
 	return true
+}
+
+func keyed(row map[string]any, e Reasoned) bool {
+	s, ok := row[e.Key].(string)
+	return ok && s == e.Value
+}
+
+// dropBand leaves out rows whose float_tol Band entry accepts them on one side only.
+func (t *tableDiff) dropBand(rows []drow) []drow {
+	return slices.DeleteFunc(rows, func(x drow) bool {
+		for _, e := range t.tol {
+			if e.Tol <= 0 || !keyed(x.obj, e) {
+				continue
+			}
+			if f, ok := number(x.obj[e.Column]); ok && math.Abs(f-e.Band) <= e.Tol {
+				return true
+			}
+		}
+		return false
+	})
 }
 
 // pair matches leftover rows for the report: each A row with the B row sharing the most column values

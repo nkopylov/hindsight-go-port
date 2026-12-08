@@ -45,8 +45,12 @@ type Reasoned struct {
 	// Total (unordered_json_lists): sibling key with the full count; a shorter list is a capped sample.
 	Total string `yaml:"total,omitempty"`
 	// Value (exclude_rows): rows whose Column equals it (as text) are left out of the dump.
-	Value  string `yaml:"value,omitempty"`
-	Reason string `yaml:"reason"`
+	Value string `yaml:"value,omitempty"`
+	// Tol, Band (float_tol): rows whose Key column equals Value compare within Tol absolute, and such a row
+	// present on one side only is accepted when its Column lies within Tol of Band.
+	Tol    float64 `yaml:"tol,omitempty"`
+	Band   float64 `yaml:"band,omitempty"`
+	Reason string  `yaml:"reason"`
 }
 
 // Table is the policy of one table.
@@ -201,6 +205,11 @@ func (c *Config) Validate() error {
 				if blank(e.Reason) {
 					bad("%s.%s %s: empty reason", name, group.what, e.Column)
 				}
+			}
+		}
+		for _, e := range t.FloatTol {
+			if (e.Tol != 0 || e.Band != 0) && (e.Tol <= 0 || e.Key == "" || e.Value == "") {
+				bad("%s.float_tol %s: tol needs a positive value, key and value", name, e.Column)
 			}
 		}
 		for _, e := range t.ExcludeRows {

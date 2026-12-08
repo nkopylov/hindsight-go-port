@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"errors"
 	"log/slog"
 	"strings"
 
@@ -140,8 +139,14 @@ func (p *Pipeline) RetainBatch(ctx context.Context, req Request) (Result, error)
 		return StaleResult(len(prep.Contents)), nil
 	}
 	if !prep.ForceReextract && req.IsFirstBatch {
-		if err := p.tryDelta(ctx, req, prep); err != nil {
+		changes := history.NewObservationChanges()
+		res, err := p.tryDelta(ctx, req, prep, changes)
+		if err != nil {
 			return Result{}, err
+		}
+		if res != nil {
+			p.recordEvent(ctx, req, prep, *res, changes)
+			return *res, nil
 		}
 	}
 	changes := history.NewObservationChanges()
@@ -530,6 +535,3 @@ func (p *Pipeline) annChunk(ctx context.Context, s *stream, ids, embs, types []s
 	}
 	return links.InsertLinks(ctx, p.Store.PG, c.Conn, found, s.bankID, links.InsertChunkSize)
 }
-
-// ErrDeltaNotPorted is a retain whose stored document makes the delta path apply (P2.28).
-var ErrDeltaNotPorted = errors.New("retain: the delta path (unchanged stored chunks) is not ported yet")

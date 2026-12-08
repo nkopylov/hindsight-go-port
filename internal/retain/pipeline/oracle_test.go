@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"math/rand/v2"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -20,6 +21,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/split"
+	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 )
 
 type raised struct{ class, msg string }
@@ -496,8 +498,10 @@ func arg(a *pyjson.OrderedMap, k string) any {
 
 var targets = []target{
 	{
-		fn:  "retain.build_retain_params",
-		gen: func(r *rand.Rand) *pyjson.OrderedMap { return om("contents", genItems(r, 3), "document_tags", genDocTags(r)) },
+		fn: "retain.build_retain_params",
+		gen: func(r *rand.Rand) *pyjson.OrderedMap {
+			return om("contents", genItems(r, 3), "document_tags", genDocTags(r))
+		},
 		local: func(a *pyjson.OrderedMap) any {
 			items := itemsOf(arg(a, "contents"))
 			if dc, ok := a.Get("doc_contents"); ok && dc != nil {
@@ -590,6 +594,91 @@ var targets = []target{
 		},
 		local: func(a *pyjson.OrderedMap) any {
 			return IsStrictAppendOfStoredDocument(strPtr(a, "stored_original_text"), strPtr(a, "full_document_body"))
+		},
+	},
+	{
+		fn: "retain.delta_batches",
+		gen: func(r *rand.Rand) *pyjson.OrderedMap {
+			return om("indices", anyInts(genIndices(r)), "batch_size", int64(r.IntN(7)-1))
+		},
+		local: func(a *pyjson.OrderedMap) any {
+			out := []any{}
+			for _, b := range DeltaBatches(intsOf(arg(a, "indices")), int(arg(a, "batch_size").(int64))) {
+				out = append(out, anyInts(b))
+			}
+			return out
+		},
+	},
+	{
+		fn: "retain.chunks_moved_since_plan",
+		gen: func(r *rand.Rand) *pyjson.OrderedMap {
+			return om("stored", genHashPairs(r), "planned", genHashPairs(r), "written", genHashPairs(r))
+		},
+		local: func(a *pyjson.OrderedMap) any {
+			written := map[int]string{}
+			for k, v := range hashMap(arg(a, "written")) {
+				if v != nil {
+					written[k] = *v
+				}
+			}
+			return anyInts(ChunksMovedSincePlan(hashMap(arg(a, "stored")), hashMap(arg(a, "planned")), written))
+		},
+	},
+	{
+		fn: "retain.classify_chunk_diff",
+		gen: func(r *rand.Rand) *pyjson.OrderedMap {
+			var hashes []any
+			for range r.IntN(7) {
+				hashes = append(hashes, []string{"a", "b", "c", "d"}[r.IntN(4)])
+			}
+			return om("stored", genHashPairs(r), "new_hashes", hashes)
+		},
+		local: func(a *pyjson.OrderedMap) any {
+			var stored []pg.ExistingChunk
+			for k, v := range hashMap(arg(a, "stored")) {
+				stored = append(stored, pg.ExistingChunk{ChunkIndex: k, ContentHash: v})
+			}
+			slices.SortFunc(stored, func(x, y pg.ExistingChunk) int { return x.ChunkIndex - y.ChunkIndex })
+			var hashes []string
+			for _, h := range arg(a, "new_hashes").([]any) {
+				hashes = append(hashes, h.(string))
+			}
+			d := ClassifyChunkDiff(stored, hashes)
+			return []any{anyInts(d.Unchanged), anyInts(d.Changed), anyInts(d.New), anyInts(d.Removed)}
+		},
+	},
+	{
+		fn: "retain.build_delta_contents",
+		gen: func(r *rand.Rand) *pyjson.OrderedMap {
+			var contents, chunks []any
+			for i := range r.IntN(3) {
+				contents = append(contents, []any{fmt.Sprintf("content %d", i), []string{"", "ctx", "другой"}[r.IntN(3)]})
+			}
+			for i := range r.IntN(6) {
+				chunks = append(chunks, []string{"", fmt.Sprintf("chunk %d", i)}[min(r.IntN(4), 1)])
+			}
+			return om("contents", contents, "chunks", chunks, "to_process", anyInts(genIndices(r)))
+		},
+		local: func(a *pyjson.OrderedMap) any {
+			var contents []Content
+			for _, c := range listOf(arg(a, "contents")) {
+				p := c.([]any)
+				contents = append(contents, Content{Content: p[0].(string), Context: p[1].(string)})
+			}
+			var chunks []string
+			for _, c := range listOf(arg(a, "chunks")) {
+				chunks = append(chunks, c.(string))
+			}
+			out, m := BuildDeltaContents(contents, chunks, intsOf(arg(a, "to_process")))
+			items := []any{}
+			for _, c := range out {
+				items = append(items, []any{c.Content, c.Context})
+			}
+			pairs := []any{}
+			for i := range len(out) {
+				pairs = append(pairs, []any{int64(i), int64(m[i])})
+			}
+			return []any{items, pairs}
 		},
 	},
 	{
@@ -731,3 +820,60 @@ func FuzzDiffAssertAppendExtends(f *testing.F) {
 	fuzzBySeed(f, "retain.assert_append_extends_stored_body")
 }
 func FuzzDiffSameFieldsButContent(f *testing.F) { fuzzBySeed(f, "retain.same_fields_but_content") }
+func FuzzDiffDeltaBatches(f *testing.F)         { fuzzBySeed(f, "retain.delta_batches") }
+func FuzzDiffChunksMovedSincePlan(f *testing.F) { fuzzBySeed(f, "retain.chunks_moved_since_plan") }
+
+func anyInts(l []int) []any {
+	out := []any{}
+	for _, x := range l {
+		out = append(out, int64(x))
+	}
+	return out
+}
+
+func listOf(v any) []any {
+	l, _ := v.([]any)
+	return l
+}
+
+func intsOf(v any) []int {
+	out := []int{}
+	for _, x := range listOf(v) {
+		out = append(out, int(x.(int64)))
+	}
+	return out
+}
+
+func genIndices(r *rand.Rand) []int {
+	out := []int{}
+	for range r.IntN(8) {
+		out = append(out, r.IntN(9)-1)
+	}
+	return out
+}
+
+// genHashPairs are [index, hash or null] pairs with distinct indices.
+func genHashPairs(r *rand.Rand) []any {
+	out := []any{}
+	for _, i := range r.Perm(7)[:r.IntN(6)] {
+		var h any = []string{"a", "b", "c"}[r.IntN(3)]
+		if r.IntN(5) == 0 {
+			h = nil
+		}
+		out = append(out, []any{int64(i), h})
+	}
+	return out
+}
+
+func hashMap(v any) map[int]*string {
+	out := map[int]*string{}
+	for _, p := range listOf(v) {
+		pair := p.([]any)
+		var h *string
+		if s, ok := pair[1].(string); ok {
+			h = &s
+		}
+		out[int(pair[0].(int64))] = h
+	}
+	return out
+}

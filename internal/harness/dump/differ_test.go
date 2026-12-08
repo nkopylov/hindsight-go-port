@@ -353,7 +353,10 @@ func TestDiffFloatTol(t *testing.T) {
 	if d := diffText(t, links("0.873456789012345"), links("0.8734567890123451")); d != "" {
 		t.Errorf("1 ULP on a float_tol column reported:\n%s", d)
 	}
-	if d := diffText(t, links("0.873456789012345"), links("0.87345678901")); !strings.Contains(d, "weight: A 0.873456789012345, B 0.87345678901") {
+	temporal := func(w string) *Result {
+		return result(map[string][]string{"memory_links": {strings.Replace(line(w), "semantic", "temporal", 1)}}, nil)
+	}
+	if d := diffText(t, temporal("0.873456789012345"), temporal("0.87345678901")); !strings.Contains(d, "weight: A 0.873456789012345, B 0.87345678901") {
 		t.Errorf("weight change not reported:\n%s", d)
 	}
 	if d := diffText(t, links("1"), links("null")); d == "" {
@@ -444,6 +447,37 @@ func TestDiffMultisetAndPresence(t *testing.T) {
 	}
 	if d := diffText(t, result(map[string][]string{"banks": {`{"x":1}`}}, nil), result(map[string][]string{"banks": {`{"y":2}`}}, nil)); !strings.Contains(d, "1 only in A, 1 only in B") {
 		t.Errorf("unrelated rows must not be paired:\n%s", d)
+	}
+}
+
+// TestDiffSemanticDV9 is the P2-DV-9 rule: semantic weights within 1e-5, a one-sided semantic pair
+// accepted only within 1e-5 of 0.7; other link types keep the 1e-12 tolerance.
+func TestDiffSemanticDV9(t *testing.T) {
+	link := func(typ, to, w string) string {
+		return `{"from_unit_id":"MU1","link_type":"` + typ + `","to_unit_id":"` + to + `","weight":` + w + `}`
+	}
+	links := func(l ...string) *Result { return result(map[string][]string{"memory_links": l}, nil) }
+	if d := diffText(t, links(link("semantic", "MU2", "0.9634144902229309")), links(link("semantic", "MU2", "0.9634146341463415"))); d != "" {
+		t.Errorf("float32 weight difference reported:\n%s", d)
+	}
+	if d := diffText(t, links(link("semantic", "MU2", "0.96341")), links(link("semantic", "MU2", "0.96343"))); !strings.Contains(d, "1 changed") {
+		t.Errorf("semantic weight 2e-5 apart not reported:\n%s", d)
+	}
+	if d := diffText(t, links(link("temporal", "MU2", "0.9634144902229309")), links(link("temporal", "MU2", "0.9634146341463415"))); !strings.Contains(d, "1 changed") {
+		t.Errorf("temporal weight 1.4e-7 apart not reported:\n%s", d)
+	}
+	base := link("semantic", "MU2", "0.9")
+	if d := diffText(t, links(base, link("semantic", "MU3", "0.700004")), links(base)); d != "" {
+		t.Errorf("one-sided pair at the threshold reported:\n%s", d)
+	}
+	if d := diffText(t, links(base), links(base, link("semantic", "MU3", "0.69999"))); d != "" {
+		t.Errorf("one-sided pair at the threshold (B) reported:\n%s", d)
+	}
+	if d := diffText(t, links(base, link("semantic", "MU3", "0.70002")), links(base)); !strings.Contains(d, "1 only in A") {
+		t.Errorf("one-sided pair off the threshold not reported:\n%s", d)
+	}
+	if d := diffText(t, links(base, link("temporal", "MU3", "0.7")), links(base)); !strings.Contains(d, "1 only in A") {
+		t.Errorf("one-sided temporal pair at 0.7 not reported:\n%s", d)
 	}
 }
 

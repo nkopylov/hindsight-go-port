@@ -223,10 +223,6 @@ func retainBatch(ctx context.Context, e *Env, raw map[string]any) (any, error) {
 			break
 		}
 	}
-	if errors.Is(err, pipeline.ErrDeltaNotPorted) {
-		rl.recorder.Flush()
-		return nil, fmt.Errorf("%w: %v", ErrNotImplemented, err)
-	}
 	if err != nil {
 		rl.recorder.Flush()
 		return nil, err

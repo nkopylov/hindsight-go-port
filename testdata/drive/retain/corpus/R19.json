@@ -1,0 +1,60 @@
+{
+ "name": "retain-corpus-R19-append-sync",
+ "description": "P2.27c: the accepted retain requests of corpus/retain/R19-append-sync.yaml as retain_batch calls (api_retain's content dicts; an async request gets a processing operation row so the facts_committed checkpoint lands), then the invariants.",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "r19-append"
+   }
+  },
+  {
+   "name": "02-retain",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r19-append",
+    "contents": [
+     {
+      "content": "Thea Möllenbeck übernimmt ab März die Kasse des Chors.",
+      "event_date": {
+       "$dt": "2026-02-21T20:00:00+01:00"
+      },
+      "document_id": "chor-notizen"
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "03-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "5m"
+   }
+  },
+  {
+   "name": "04-append",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r19-append",
+    "contents": [
+     {
+      "content": "Die Chorprobe am 6. März fällt wegen der Orgelreparatur aus.",
+      "event_date": {
+       "$dt": "2026-02-21T20:05:00+01:00"
+      },
+      "document_id": "chor-notizen",
+      "update_mode": "append"
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "05-invariants",
+   "op": "invariants",
+   "args": {}
+  }
+ ]
+}

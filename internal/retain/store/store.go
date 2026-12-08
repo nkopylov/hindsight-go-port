@@ -229,8 +229,8 @@ func (s *Store) StoreChunksBatch(ctx context.Context, c *tx.Conn, bankID, docume
 
 // DeleteChunksByIDs deletes the bank's named chunks with the facts and links they own, after
 // sweeping the facts' observations and queueing their entity prune candidates and relink
-// victims; it returns the number of observations deleted.
-func (s *Store) DeleteChunksByIDs(ctx context.Context, c *tx.Conn, chunkIDs []string, bankID string) (int, error) {
+// victims; it returns the number of observations deleted (noted on changes when non-nil).
+func (s *Store) DeleteChunksByIDs(ctx context.Context, c *tx.Conn, chunkIDs []string, bankID string, changes *history.ObservationChanges) (int, error) {
 	if len(chunkIDs) == 0 {
 		return 0, nil
 	}
@@ -244,7 +244,7 @@ func (s *Store) DeleteChunksByIDs(ctx context.Context, c *tx.Conn, chunkIDs []st
 		if err != nil {
 			return 0, err
 		}
-		if invalidated, err = s.PG.DeleteStaleObservationsForMemories(ctx, c, bankID, outgoing, nil); err != nil {
+		if invalidated, err = s.PG.DeleteStaleObservationsForMemories(ctx, c, bankID, outgoing, changes); err != nil {
 			return 0, err
 		}
 		if _, err := s.PG.EnqueueEntityPruneCandidates(ctx, c, bankID, outgoing); err != nil {

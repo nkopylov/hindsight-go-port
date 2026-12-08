@@ -149,7 +149,7 @@ func init() {
 		return out, err
 	})
 	connOp(chunkStorage+"delete_chunks_by_ids", func(ctx context.Context, s *store.Store, c *tx.Conn, a args) (any, error) {
-		return s.DeleteChunksByIDs(ctx, c, a.strs("chunk_ids"), a.str("bank_id"))
+		return s.DeleteChunksByIDs(ctx, c, a.strs("chunk_ids"), a.str("bank_id"), nil)
 	})
 
 	connOp(orchestrator+"_persist_operation_document_id", func(ctx context.Context, s *store.Store, c *tx.Conn, a args) (any, error) {

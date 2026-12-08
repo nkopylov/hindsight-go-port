@@ -2,10 +2,27 @@ package pipeline
 
 import (
 	"context"
+	"fmt"
+	"log/slog"
+	"slices"
 
+	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
+	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
+	"github.com/nkopylov/hindsight-go-port/internal/documents/history"
+	"github.com/nkopylov/hindsight-go-port/internal/entitylabels"
+	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/chunking"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/embed"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/entities"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/extract"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/links"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/store"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 )
+
+// deltaANNTopK is how many stored neighbours a delta fact's semantic ANN probe keeps.
+const deltaANNTopK = 50
 
 // ChunkDiff classifies chunk positions of a new body against the stored chunks.
 type ChunkDiff struct {
@@ -42,18 +59,119 @@ func ClassifyChunkDiff(stored []pg.ExistingChunk, newHashes []string) ChunkDiff 
 	return d
 }
 
-// tryDelta is the delta gate: it reads the stored document and returns nil when the call goes on
-// to the streaming write. A plan that would rewrite only some chunks, or only the document's
-// metadata, is the delta path proper and returns ErrDeltaNotPorted.
-func (p *Pipeline) tryDelta(ctx context.Context, req Request, prep *Prep) error {
+// DeltaBatches splits the chunks to process into the batches a delta commits one by one: one
+// batch when they fit (or batchSize <= 0), so a delta that only removes chunks still has one.
+func DeltaBatches(indices []int, batchSize int) [][]int {
+	if batchSize <= 0 || len(indices) <= batchSize {
+		return [][]int{indices}
+	}
+	var out [][]int
+	for i := 0; i < len(indices); i += batchSize {
+		out = append(out, indices[i:min(i+batchSize, len(indices))])
+	}
+	return out
+}
+
+// ChunksMovedSincePlan are the chunk indices, sorted, whose stored hash is neither the planned
+// one nor the one being written; an absent chunk counts as nil on every side.
+func ChunksMovedSincePlan(stored, planned map[int]*string, written map[int]string) []int {
+	keys := map[int]bool{}
+	for k := range stored {
+		keys[k] = true
+	}
+	for k := range planned {
+		keys[k] = true
+	}
+	var out []int
+	for k := range keys {
+		s := stored[k]
+		w, hasW := written[k]
+		if eqHash(s, planned[k]) || (hasW && s != nil && *s == w) || (!hasW && s == nil) {
+			continue
+		}
+		out = append(out, k)
+	}
+	slices.Sort(out)
+	return out
+}
+
+func eqHash(a, b *string) bool {
+	if a == nil || b == nil {
+		return a == nil && b == nil
+	}
+	return *a == *b
+}
+
+// BuildDeltaContents turns the chunks to process (in index order, empty chunks skipped) into
+// contents carrying the first content's context, date, metadata, entities, tags and scopes, and
+// maps each delta content's position to its document chunk index.
+func BuildDeltaContents(contents []Content, chunks []string, toProcess []int) ([]Content, map[int]int) {
+	out := []Content{}
+	m := map[int]int{}
+	if len(toProcess) == 0 || len(contents) == 0 {
+		return out, m
+	}
+	t := contents[0]
+	idx := slices.Clone(toProcess)
+	slices.Sort(idx)
+	for _, i := range idx {
+		if i < 0 || i >= len(chunks) || chunks[i] == "" {
+			continue
+		}
+		m[len(out)] = i
+		out = append(out, Content{Content: chunks[i], Context: t.Context, EventDate: t.EventDate, Metadata: t.Metadata,
+			Entities: t.Entities, ResolveEntities: t.ResolveEntities, Tags: t.Tags, ObservationScopes: t.ObservationScopes})
+	}
+	return out, m
+}
+
+// delta is the state of one delta retain of one document.
+type delta struct {
+	req       Request
+	prep      *Prep
+	changes   *history.ObservationChanges
+	hashAt    *string
+	tagsAt    []string
+	existing  map[int]pg.ExistingChunk
+	chunks    []string
+	newHashes []string
+	diff      ChunkDiff
+}
+
+func (d *delta) emptyResult() *Result {
+	ids := make([][]string, len(d.prep.Contents))
+	for i := range ids {
+		ids[i] = []string{}
+	}
+	zero := 0
+	return &Result{MemoryIDs: ids, ProcessedContentTokens: &zero}
+}
+
+func (d *delta) combinedContent() string {
+	if d.req.FullDocumentBody != nil {
+		return *d.req.FullDocumentBody
+	}
+	s := ""
+	for i, it := range d.prep.Items {
+		if i > 0 {
+			s += "\n"
+		}
+		s += contentOf(it)
+	}
+	return s
+}
+
+// tryDelta is the delta retain: it rewrites only the chunks of the stored document that changed,
+// or only the document's labels. A nil result sends the call on to the streaming write.
+func (p *Pipeline) tryDelta(ctx context.Context, req Request, prep *Prep, changes *history.ObservationChanges) (*Result, error) {
 	c, err := p.Store.Acquire(ctx)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	state, err := p.Store.PG.LoadDocumentChunks(ctx, c.Conn, req.BankID, prep.DocumentID, req.FullDocumentBody != nil)
 	c.Release()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if prep.AppendBaseHash != nil {
 		expected := *prep.AppendBaseHash
@@ -61,17 +179,24 @@ func (p *Pipeline) tryDelta(ctx context.Context, req Request, prep *Prep) error 
 			expected = "__pending__"
 		}
 		if state.ContentHash != nil && *state.ContentHash != expected {
-			return &ConcurrentAppendConflictError{Msg: "Document " + prep.DocumentID +
+			return nil, &ConcurrentAppendConflictError{Msg: "Document " + prep.DocumentID +
 				" was updated by a concurrent retain between this append's read and its delta plan"}
 		}
 	}
 	if len(state.Chunks) == 0 {
-		return nil
+		return nil, nil
 	}
 	for _, ch := range state.Chunks {
 		if ch.ContentHash == nil {
-			return nil
+			slog.InfoContext(ctx, "Delta retain skipped for "+prep.DocumentID+": existing chunks lack content_hash (pre-migration)")
+			return nil, nil
 		}
+	}
+
+	d := &delta{req: req, prep: prep, changes: changes, hashAt: state.ContentHash, tagsAt: state.Tags,
+		existing: map[int]pg.ExistingChunk{}}
+	for _, ch := range state.Chunks {
+		d.existing[ch.ChunkIndex] = ch
 	}
 	texts := []string{}
 	if prep.DeltaFullBody != nil {
@@ -82,22 +207,329 @@ func (p *Pipeline) tryDelta(ctx context.Context, req Request, prep *Prep) error 
 		}
 	}
 	x := req.Settings.Extractor
-	var hashes []string
 	for _, t := range texts {
 		for _, ch := range chunking.ChunkText(t, x.Settings.ChunkSize, chunkOptions(x)) {
-			hashes = append(hashes, chunking.ComputeChunkHash(ch))
+			d.chunks = append(d.chunks, ch)
+			d.newHashes = append(d.newHashes, chunking.ComputeChunkHash(ch))
 		}
 	}
-	d := ClassifyChunkDiff(state.Chunks, hashes)
-	if len(d.Unchanged) == 0 {
+	d.diff = ClassifyChunkDiff(state.Chunks, d.newHashes)
+
+	if len(d.diff.Unchanged) == 0 {
 		if IsStrictAppendOfStoredDocument(state.OriginalText, prep.DeltaFullBody) {
-			return ErrDeltaNotPorted
+			return p.deltaMetadataOnly(ctx, d, d.hashAt, d.tagsAt)
 		}
-		return nil
+		slog.InfoContext(ctx, "Delta retain: no unchanged chunks for "+prep.DocumentID+", falling back to full retain")
+		return nil, nil
 	}
-	toProcess := len(d.Changed) + len(d.New)
-	if toProcess > 0 && req.DocumentBodyHash != nil && state.ContentHash != nil && *state.ContentHash == *req.DocumentBodyHash {
-		return nil
+	toProcess := append(slices.Clone(d.diff.Changed), d.diff.New...)
+	if len(toProcess) > 0 && req.DocumentBodyHash != nil && d.hashAt != nil && *d.hashAt == *req.DocumentBodyHash {
+		return nil, nil
 	}
-	return ErrDeltaNotPorted
+	if len(toProcess) == 0 && len(d.diff.Removed) == 0 {
+		return p.deltaMetadataOnly(ctx, d, d.hashAt, d.tagsAt)
+	}
+	deltaContents, chunkMap := BuildDeltaContents(prep.Contents, d.chunks, toProcess)
+	if len(deltaContents) == 0 && len(d.diff.Removed) == 0 {
+		return p.deltaMetadataOnly(ctx, d, d.hashAt, d.tagsAt)
+	}
+
+	if c, err = p.Store.Acquire(ctx); err != nil {
+		return nil, err
+	}
+	recheck, err := p.Store.PG.CurrentDocumentHash(ctx, c.Conn, req.BankID, prep.DocumentID)
+	c.Release()
+	if err != nil {
+		return nil, err
+	}
+	if recheck != nil && d.hashAt != nil && *recheck != *d.hashAt {
+		if c, err = p.Store.Acquire(ctx); err != nil {
+			return nil, err
+		}
+		current, err := p.Store.PG.LoadExistingChunks(ctx, c.Conn, req.BankID, prep.DocumentID, nil)
+		c.Release()
+		if err != nil {
+			return nil, err
+		}
+		if len(current) == 0 || slices.ContainsFunc(current, func(ch pg.ExistingChunk) bool { return ch.ContentHash == nil }) {
+			return nil, nil
+		}
+		r := ClassifyChunkDiff(current, d.newHashes)
+		if len(r.Changed) == 0 && len(r.New) == 0 && len(r.Removed) == 0 {
+			return p.deltaMetadataOnly(ctx, d, recheck, nil)
+		}
+		return nil, nil
+	}
+
+	groups := DeltaBatches(toProcess, req.Settings.ChunkBatchSize)
+	allIDs := [][]string{}
+	var usage llm.TokenUsage
+	processed := 0
+	for g, group := range groups {
+		isFinal := g == len(groups)-1
+		if len(groups) > 1 {
+			deltaContents, chunkMap = BuildDeltaContents(prep.Contents, d.chunks, group)
+		}
+		meta := pyjson.NewOrderedMap()
+		meta.Set("document_id", prep.DocumentID)
+		ecs := make([]extract.Content, len(deltaContents))
+		for i, ct := range deltaContents {
+			ecs[i] = ct.Extract()
+		}
+		ext, err := embed.ExtractAndEmbed(llm.WithCallMetadata(ctx, meta), x, p.Embedder, ecs, req.FactTypeOverride)
+		if err != nil {
+			return nil, err
+		}
+		usage = usage.Add(ext.Usage)
+		b := &batch{contents: deltaContents, chunks: ext.Chunks}
+		for j, f := range ext.Facts {
+			b.extracted = append(b.extracted, f)
+			b.processed = append(b.processed, processedFact(f, ext.Embeddings[j]))
+		}
+		ids, ok, err := p.deltaWrite(ctx, d, b, chunkMap, group, isFinal)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			return nil, nil
+		}
+		for _, ct := range deltaContents {
+			processed += p.Tokens.Count(ct.Content) + p.Tokens.Count(ct.Context)
+		}
+		allIDs = append(allIDs, ids...)
+	}
+	total := 0
+	for _, l := range allIDs {
+		total += len(l)
+	}
+	if total == 0 {
+		p.countDocumentUnits(ctx, &stream{bankID: req.BankID, docID: prep.DocumentID})
+	}
+	return &Result{MemoryIDs: allIDs, Usage: usage, ProcessedContentTokens: &processed}, nil
+}
+
+// deltaWrite writes one delta batch: phase 1 (entities and the semantic ANN against the bank),
+// then the transaction that checks the document has not moved, drops chunks a concurrent retain
+// already stored, moves the document on the final batch, deletes the replaced chunks, relabels
+// the survivors (final batch), stores the new chunks, facts and links with the outbox. ok is
+// false when the document moved since the plan.
+func (p *Pipeline) deltaWrite(ctx context.Context, d *delta, b *batch, chunkMap map[int]int, group []int, isFinal bool) ([][]string, bool, error) {
+	req, prep := d.req, d.prep
+	set := req.Settings
+	stats := &entities.Stats{}
+	ph, err := p.phase1(ctx, req.BankID, b, set, stats)
+	if err != nil {
+		return nil, false, err
+	}
+	if len(b.processed) > 0 {
+		if ph.SemanticANN, err = p.deltaANN(ctx, req.BankID, b, set.SemanticThreshold); err != nil {
+			return nil, false, err
+		}
+	}
+
+	var ids [][]string
+	ok := false
+	err = p.Engine.Pool.Transaction(ctx, func(ctx context.Context, c *tx.Conn) error {
+		current, err := p.Store.PG.LockDocumentHash(ctx, c, req.BankID, prep.DocumentID)
+		if err != nil {
+			return err
+		}
+		if current != nil && d.hashAt != nil && *current != *d.hashAt {
+			slog.InfoContext(ctx, "[delta] Document "+prep.DocumentID+" was modified by concurrent request "+
+				"since chunks were loaded — aborting delta, falling back to full retain")
+			return nil
+		}
+		storedRows, err := p.Store.PG.LoadExistingChunks(ctx, c, req.BankID, prep.DocumentID, nil)
+		if err != nil {
+			return err
+		}
+		stored := map[int]*string{}
+		for _, ch := range storedRows {
+			stored[ch.ChunkIndex] = ch.ContentHash
+		}
+		planned := map[int]*string{}
+		for i, ch := range d.existing {
+			planned[i] = ch.ContentHash
+		}
+		written := map[int]string{}
+		for i, h := range d.newHashes {
+			written[i] = h
+		}
+		if moved := ChunksMovedSincePlan(stored, planned, written); len(moved) > 0 {
+			slog.InfoContext(ctx, fmt.Sprintf("[delta] Document %s: %d chunks were changed by a concurrent retain since "+
+				"they were loaded — falling back to full retain", prep.DocumentID, len(moved)))
+			return nil
+		}
+
+		docIndex := func(i int) int {
+			if o, found := chunkMap[i]; found {
+				return o
+			}
+			return i
+		}
+		already := map[int]bool{}
+		for _, cm := range b.chunks {
+			if h := stored[docIndex(cm.ChunkIndex)]; h != nil && *h == chunking.ComputeChunkHash(cm.ChunkText) {
+				already[cm.ChunkIndex] = true
+			}
+		}
+		kept := map[int]bool{}
+		if len(already) > 0 {
+			ph = DropCommittedChunks(already, &b.chunks, &b.extracted, &b.processed, ph, stats)
+			for i := range already {
+				kept[docIndex(i)] = true
+			}
+		}
+
+		retainParams, mergedTags := BuildRetainParams(prep.Items, req.DocumentTags)
+		if isFinal {
+			if err := p.Store.UpsertDocumentMetadata(ctx, c, store.DocumentTracking{BankID: req.BankID,
+				DocumentID: prep.DocumentID, Content: d.combinedContent(), RetainParams: retainParams,
+				DocumentTags: mergedTags, StoreDocumentText: set.StoreDocumentText,
+				Filenames: attachmentFilenames(prep.Contents)}); err != nil {
+				return err
+			}
+		}
+
+		var toDelete []int
+		for _, i := range d.diff.Changed {
+			if slices.Contains(group, i) {
+				toDelete = append(toDelete, i)
+			}
+		}
+		if isFinal {
+			toDelete = append(toDelete, d.diff.Removed...)
+		}
+		var chunkIDs []string
+		for _, i := range toDelete {
+			if ch, found := d.existing[i]; found && !kept[i] {
+				chunkIDs = append(chunkIDs, ch.ChunkID)
+			}
+		}
+		if _, err := p.Store.DeleteChunksByIDs(ctx, c, chunkIDs, req.BankID, d.changes); err != nil {
+			return err
+		}
+
+		if isFinal {
+			if _, err := p.relabel(ctx, c, d, retainParams, mergedTags, d.tagsAt); err != nil {
+				return err
+			}
+		}
+
+		chunkIDByIndex := map[int]string{}
+		if len(b.chunks) > 0 {
+			remapped := make([]extract.ChunkMetadata, len(b.chunks))
+			for i, cm := range b.chunks {
+				cm.ChunkIndex = docIndex(cm.ChunkIndex)
+				remapped[i] = cm
+			}
+			if chunkIDByIndex, err = p.Store.StoreChunksBatch(ctx, c, req.BankID, prep.DocumentID, remapped, set.StoreDocumentText); err != nil {
+				return err
+			}
+		}
+		for i := range b.processed {
+			doc := prep.DocumentID
+			b.processed[i].DocumentID = &doc
+			b.processed[i].ChunkID = nil
+			if id, found := chunkIDByIndex[docIndex(b.extracted[i].ChunkIndex)]; found && id != "" {
+				b.processed[i].ChunkID = &id
+			}
+		}
+		if ids, err = p.insertFactsAndLinks(ctx, c, req.BankID, b, ph, stats, req.Outbox, true, set.SemanticThreshold); err != nil {
+			return err
+		}
+		ok = true
+		return nil
+	})
+	if err != nil || !ok {
+		return nil, false, err
+	}
+	if err := p.Entities.FlushPendingStats(ctx, nil, stats); err != nil {
+		slog.WarnContext(ctx, "Entity stats flush failed — retrieval unaffected", "error", err)
+	}
+	return ids, true, nil
+}
+
+// deltaANN probes the bank for each delta fact's nearest stored units (placeholder seeds, so a
+// fact cannot find itself) on a connection of its own.
+func (p *Pipeline) deltaANN(ctx context.Context, bankID string, b *batch, threshold float64) ([]links.Link, error) {
+	embs := make([][]float32, len(b.processed))
+	types := make([]string, len(b.processed))
+	for i, f := range b.processed {
+		embs[i], types[i] = f.Embedding, f.FactType
+	}
+	st := &p.Engine.Config.Static
+	tuning := links.ANNTuning(st.VectorExtension, st.AnnIterativeScan, p.Engine.Pool.SettingRejected)
+	c, err := p.Store.Acquire(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer c.Release()
+	return links.ComputeSemanticLinksANN(ctx, p.Store.PG, c.Conn, bankID, placeholders(len(b.processed)), embs, types,
+		deltaANNTopK, threshold, tuning)
+}
+
+// relabel writes the document's tags, metadata and observation scopes (the request's, else the
+// bank default) onto the document's units.
+func (p *Pipeline) relabel(ctx context.Context, c *tx.Conn, d *delta, retainParams *pyjson.OrderedMap, mergedTags, previous []string) (int, error) {
+	x := d.req.Settings.Extractor
+	scopes, _ := retainParams.Get("observation_scopes")
+	if scopes == nil {
+		scopes = x.Settings.DefaultObservationScopes
+	}
+	metadata, found := retainParams.Get("metadata")
+	if !found {
+		metadata = pyjson.NewOrderedMap()
+	}
+	keys, err := entitylabels.TagKeys(x.Settings.EntityLabels)
+	if err != nil {
+		return 0, err
+	}
+	return p.Store.UpdateMemoryUnitsMetadataAndTags(ctx, c, store.Relabel{BankID: d.req.BankID, DocumentID: d.prep.DocumentID,
+		Tags: mergedTags, Metadata: metadata, Scopes: scopes, LabelKeys: keys, PreviousDocumentTags: previous,
+		Changes: d.changes})
+}
+
+// deltaMetadataOnly moves the document to the new body's labels without touching its chunks:
+// under the document row lock (and only while its hash is still expected), the document row,
+// the units' labels and the outbox, retried whole on a deadlock. A nil result means the
+// document moved.
+func (p *Pipeline) deltaMetadataOnly(ctx context.Context, d *delta, expected *string, previousTags []string) (*Result, error) {
+	req, prep := d.req, d.prep
+	moved := false
+	err := pool.Retry(ctx, pool.DefaultMaxRetries, func(ctx context.Context) error {
+		moved = false
+		return p.Engine.Pool.Transaction(ctx, func(ctx context.Context, c *tx.Conn) error {
+			current, err := p.Store.PG.LockDocumentHash(ctx, c, req.BankID, prep.DocumentID)
+			if err != nil {
+				return err
+			}
+			if expected != nil && !eqHash(current, expected) {
+				moved = true
+				return nil
+			}
+			retainParams, mergedTags := BuildRetainParams(prep.Items, req.DocumentTags)
+			if err := p.Store.UpsertDocumentMetadata(ctx, c, store.DocumentTracking{BankID: req.BankID,
+				DocumentID: prep.DocumentID, Content: d.combinedContent(), RetainParams: retainParams,
+				DocumentTags: mergedTags, StoreDocumentText: req.Settings.StoreDocumentText,
+				Filenames: attachmentFilenames(prep.Contents)}); err != nil {
+				return err
+			}
+			if _, err := p.relabel(ctx, c, d, retainParams, mergedTags, previousTags); err != nil {
+				return err
+			}
+			if req.Outbox != nil {
+				return req.Outbox(ctx, c)
+			}
+			return nil
+		})
+	})
+	if err != nil {
+		return nil, err
+	}
+	if moved {
+		slog.InfoContext(ctx, "[delta] Document "+prep.DocumentID+" changed before metadata update — falling back to full retain")
+		return nil, nil
+	}
+	return d.emptyResult(), nil
 }

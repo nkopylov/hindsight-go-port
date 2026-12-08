@@ -1,0 +1,75 @@
+{
+ "name": "retain-corpus-R26-replace-short-ru",
+ "description": "P2.27c: the accepted retain requests of corpus/retain/R26-replace-short-ru.yaml as retain_batch calls (api_retain's content dicts; an async request gets a processing operation row so the facts_committed checkpoint lands), then the invariants.",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "r26-replace"
+   }
+  },
+  {
+   "name": "02-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload) VALUES ('00000000-0000-4000-8000-000000026001', 'r26-replace', 'retain', 'processing', 'drive', now(), '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "03-retain",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r26-replace",
+    "contents": [
+     {
+      "content": "Кирилл Руденко записался на курсы вождения в автошколу «Старт».",
+      "event_date": {
+       "$dt": "2026-02-17T18:00:00+03:00"
+      },
+      "document_id": "driving"
+     }
+    ],
+    "operation_id": "00000000-0000-4000-8000-000000026001"
+   },
+   "dump": true
+  },
+  {
+   "name": "04-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1h"
+   }
+  },
+  {
+   "name": "05-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload) VALUES ('00000000-0000-4000-8000-000000026004', 'r26-replace', 'retain', 'processing', 'drive', now(), '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "06-retain-replaced",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r26-replace",
+    "contents": [
+     {
+      "content": "Кирилл Руденко перевёлся в автошколу «Магистраль», занятия по вторникам.",
+      "event_date": {
+       "$dt": "2026-02-17T19:00:00+03:00"
+      },
+      "document_id": "driving"
+     }
+    ],
+    "operation_id": "00000000-0000-4000-8000-000000026004"
+   },
+   "dump": true
+  },
+  {
+   "name": "07-invariants",
+   "op": "invariants",
+   "args": {}
+  }
+ ]
+}

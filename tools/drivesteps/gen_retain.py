@@ -241,10 +241,62 @@ def ann_parallel_file():
     }
 
 
+def delta_text(chunks, edited=(), tag="entry"):
+    """Two ~1400-character paragraphs per 3000-character chunk; the paragraphs of the chunks in edited are
+    rewritten, so those chunks change and the others keep their text."""
+    paras, i = [], 0
+    for c in range(chunks):
+        for _ in range(2):
+            p, i = paragraph(CHRONICLE, i, tag)
+            if c in edited:
+                p, _ = paragraph(CHRONICLE[3:] + CHRONICLE[:3], i, "rev")
+            paras.append(p)
+    return "\n\n".join(paras)
+
+
+def delta_file():
+    bank = "rb-delta"
+    base = {"event_date": dt("2026-06-01T09:00:00+02:00"), "document_id": "mill-ledger", "tags": ["mill"],
+            "context": "ledger"}
+    relabelled = {**base, "tags": ["mill", "ledger"], "observation_scopes": "per_tag"}
+    short = "Hanna Vogt repaired the sluice gate of the mill pond in June."
+    tail = "Hanna Vogt also oiled the wheel bearings."
+    return {
+        "name": "retain-delta",
+        "description": "P2.28: the delta path with retain_chunk_batch_size=2. A 4-chunk document, then the same with "
+        "chunks 1 and 3 rewritten and two chunks added (changed [1, 3], new [4, 5]: two delta batches that each "
+        "commit their chunks and facts, the last one moving the document); the same body with other tags, metadata "
+        "and observation scopes (metadata-only: the survivors are relabelled and rescoped); the last chunk dropped "
+        "(removed only: one empty batch that deletes it); a one-chunk document retained as the first slice of an "
+        "oversized body that strictly appends it (no chunk unchanged: metadata-only, the stored chunk kept).",
+        "steps": [
+            step("01-bank", "ensure_bank", bank_id=bank),
+            batch_size("02-batch-size", bank, 2),
+            retain("03-retain", bank, [{"content": delta_text(4), **base}]),
+            clock("04-clock", "1h"),
+            retain("05-delta-two-batches", bank, [{"content": delta_text(6, edited=(1, 3)), **base}]),
+            clock("06-clock", "1h"),
+            retain("07-metadata-only", bank, [{"content": delta_text(6, edited=(1, 3)), **relabelled,
+                                               "metadata": {"source": "scan", "gap": None}}]),
+            clock("08-clock", "1h"),
+            retain("09-shrink", bank, [{"content": delta_text(5, edited=(1, 3)), **relabelled}]),
+            clock("10-clock", "1h"),
+            retain("11-short", bank, [{"content": short, "event_date": dt("2026-06-02T09:00:00+02:00"),
+                                       "document_id": "sluice"}]),
+            clock("12-clock", "1h"),
+            retain("13-oversized-strict-append", bank, [{"content": tail, "event_date": dt("2026-06-02T10:00:00+02:00"),
+                                                         "document_id": "sluice"}],
+                   full_document_body=short + "\n" + tail),
+            step("14-invariants", "invariants"),
+        ],
+    }
+
+
 ROOT = OUT.parents[2]
-# P2.27c: every P2.1 scenario without the append and delta families, except R51 (Memory Defense,
-# P2.33). R47 runs without its webhook restart: the drive op has no outbox callback (P2.29).
-CORPUS_SKIP_TAGS = {"append", "delta"}
+# Every P2.1 scenario except R51 (Memory Defense, P2.33). R47 and R48 run without their webhook
+# restart: the drive op has no outbox callback (P2.29); R27's reprocess call is not a retain
+# request (P2.30b); the fold scenarios run each append as its own call (the fold is P2.31's).
+CORPUS_SKIP_TAGS = set()
 CORPUS_SKIP = {"R51-webhook-defense"}
 MEMORIES = re.compile(r"^/v1/default/banks/([^/]+)/memories$")
 
@@ -307,7 +359,8 @@ def corpus_retains(sc):
             continue
         if "hermes" in st:
             cap = hermes[f"{i:02d}-{st['name']}"]
-            http = {"method": cap["method"], "path": cap["path"], "body": json.loads(cap["body"])}
+            body = json.loads(cap["body"]) if cap["body"] is not None else None
+            http = {"method": cap["method"], "path": cap["path"], "body": body}
         else:
             http = st.get("http")
         if not http or http["method"] != "POST" or http.get("expect", 200) >= 300:
@@ -329,10 +382,16 @@ def corpus_file(path):
         s["name"] = f"{n:02d}-{s['name']}"
         steps.append(s)
 
+    ops = set()
     for name, bank, body in corpus_retains(sc):
         if name == "clock":
             add(clock("clock", body))
             continue
+        if body.get("operation_id") is not None:
+            # A resubmitted operation_id is answered from the stored operation and runs nothing.
+            if body["operation_id"] in ops:
+                continue
+            ops.add(body["operation_id"])
         if bank not in banks:
             banks.append(bank)
             add(step("bank", "ensure_bank", bank_id=bank))
@@ -375,6 +434,7 @@ FILES = {
     "multichunk.json": multichunk_file,
     "chunkfail.json": chunkfail_file,
     "annparallel.json": ann_parallel_file,
+    "delta.json": delta_file,
     **corpus_files(),
 }
 

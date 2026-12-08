@@ -1,0 +1,89 @@
+{
+ "name": "retain-corpus-R50-carry-tags-sync-ru",
+ "description": "P2.27c: the accepted retain requests of corpus/retain/R50-carry-tags-sync-ru.yaml as retain_batch calls (api_retain's content dicts; an async request gets a processing operation row so the facts_committed checkpoint lands), then the invariants.",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "r50-carry"
+   }
+  },
+  {
+   "name": "02-retain-tagged",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r50-carry",
+    "contents": [
+     {
+      "content": "Захар Шевчук записал сына в секцию плавания при школе номер три.",
+      "event_date": {
+       "$dt": "2026-02-09T18:00:00+03:00"
+      },
+      "document_id": "swimming",
+      "tags": [
+       "kids",
+       "sport"
+      ]
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "03-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1m"
+   }
+  },
+  {
+   "name": "04-append-untagged",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r50-carry",
+    "contents": [
+     {
+      "content": "Тренировки по вторникам и четвергам в семь вечера.",
+      "event_date": {
+       "$dt": "2026-02-09T18:05:00+03:00"
+      },
+      "document_id": "swimming",
+      "update_mode": "append"
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "05-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1m"
+   }
+  },
+  {
+   "name": "06-append-empty-tags",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r50-carry",
+    "contents": [
+     {
+      "content": "Шапочку и очки нужно купить до первого занятия.",
+      "event_date": {
+       "$dt": "2026-02-09T18:10:00+03:00"
+      },
+      "document_id": "swimming",
+      "update_mode": "append"
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "07-invariants",
+   "op": "invariants",
+   "args": {}
+  }
+ ]
+}

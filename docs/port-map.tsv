@@ -1463,3 +1463,16 @@ internal/db/schema.cappedMemoryCounts	engine/vector_index_health.py:188	P2.29
 internal/operations/submit.VectorIndexMaintenance	engine/memory_engine.py:7662	P2.29
 internal/db/fq.CurrentSchema	schema_context.py:13	P2.29
 internal/operations/submit.Submit	engine/task_backend.py:189	P2.29
+internal/retain/pipeline.ChunkDiff	engine/retain/orchestrator.py:4030	P2.28
+internal/retain/pipeline.DeltaBatches	engine/retain/orchestrator.py:4039	P2.28
+internal/retain/pipeline.ChunksMovedSincePlan	engine/retain/orchestrator.py:4047	P2.28
+internal/retain/pipeline.Pipeline.deltaWrite	engine/retain/orchestrator.py:4464	P2.28
+internal/retain/pipeline.Pipeline.deltaANN	engine/retain/orchestrator.py:777	P2.28
+internal/retain/pipeline.Pipeline.relabel	engine/retain/orchestrator.py:658	P2.28
+internal/retain/pipeline.Pipeline.deltaMetadataOnly	engine/retain/orchestrator.py:4767	P2.28
+internal/retain/pipeline.BuildDeltaContents	engine/retain/orchestrator.py:4987	P2.28
+internal/retain/store.Store.UpdateMemoryUnitsMetadataAndTags	engine/retain/fact_storage.py:478	P2.28
+internal/store/pg.Store.DocumentUnitLabels	engine/memories/pg/retain.py:287	P2.28
+internal/store/pg.Store.RelabelUnits	engine/memories/pg/retain.py:354	P2.28
+internal/store/pg.Store.RelabelUnread	engine/memories/pg/retain.py:375	P2.28
+internal/store/pg.Store.MarkConsolidated	engine/memories/pg/reads.py:462	P2.28

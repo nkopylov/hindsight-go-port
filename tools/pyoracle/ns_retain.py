@@ -628,6 +628,42 @@ def _is_strict_append(a):
     )
 
 
+@fn("retain.delta_batches")
+def _delta_batches(a):
+    return _orc()._delta_batches(_arg(a, "indices", list), _arg(a, "batch_size", int))
+
+
+def _int_keyed(pairs):
+    return {int(k): v for k, v in pairs}
+
+
+@fn("retain.chunks_moved_since_plan")
+def _chunks_moved(a):
+    return _orc()._chunks_moved_since_plan(
+        _int_keyed(_arg(a, "stored", list)), _int_keyed(_arg(a, "planned", list)), _int_keyed(_arg(a, "written", list))
+    )
+
+
+@fn("retain.classify_chunk_diff")
+def _classify_chunk_diff(a):
+    from types import SimpleNamespace
+
+    # The stored chunks are read ORDER BY chunk_index.
+    existing = {c[0]: SimpleNamespace(content_hash=c[1]) for c in sorted(_arg(a, "stored", list), key=lambda c: c[0])}
+    d = _orc()._classify_chunk_diff(existing, dict(enumerate(_arg(a, "new_hashes", list))))
+    return [d.unchanged, d.changed, d.new, d.removed]
+
+
+@fn("retain.build_delta_contents")
+def _build_delta_contents(a):
+    from hindsight_api.engine.retain.types import RetainContent
+
+    contents = [RetainContent(content=c[0], context=c[1]) for c in _arg(a, "contents", list)]
+    chunks = dict(enumerate(_arg(a, "chunks", list)))
+    out, m = _orc()._build_delta_contents(contents, chunks, _arg(a, "to_process", list))
+    return [[[c.content, c.context] for c in out], sorted(m.items())]
+
+
 @fn("retain.assert_append_extends_stored_body")
 def _assert_append(a):
     _orc().assert_append_extends_stored_body(
@@ -1087,6 +1123,13 @@ def seeds():
     add("retain.same_fields_but_content", {"contents": [{"content": "a", "event_date": "2024-01-01"}, {"content": "b"}]})
     add("retain.is_strict_append_of_stored_document", {"stored_original_text": "abc", "full_document_body": "abc\x01d"})
     add("retain.is_strict_append_of_stored_document", {"stored_original_text": "abc", "full_document_body": "abc"})
+    for idx, size in (([], 2), ([1, 3, 4, 5], 2), ([1, 3, 4], 2), ([0, 1], 0), ([2, 0, 1], -1), ([4, 5], 3)):
+        add("retain.delta_batches", {"indices": idx, "batch_size": size})
+    add("retain.chunks_moved_since_plan", {"stored": [[0, "a"], [1, "x"], [2, None], [3, "n"]], "planned": [[0, "a"], [1, "b"], [2, "c"]], "written": [[0, "a"], [1, "x"], [2, "y"], [3, "n"]]})
+    add("retain.chunks_moved_since_plan", {"stored": [[5, None]], "planned": [], "written": []})
+    add("retain.classify_chunk_diff", {"stored": [[0, "a"], [1, "b"], [3, "d"], [4, None]], "new_hashes": ["a", "x", "c"]})
+    add("retain.build_delta_contents", {"contents": [["first", "ctx"], ["second", "other"]], "chunks": ["c0", "", "c2", "c3"], "to_process": [3, 1, 0]})
+    add("retain.build_delta_contents", {"contents": [], "chunks": ["c0"], "to_process": [0]})
     add("retain.assert_append_extends_stored_body", {"stored_original_text": "abc", "new_body": "abc\ndef"})
     add("retain.assert_append_extends_stored_body", {"stored_original_text": None, "new_body": "x"})
     add("retain.assert_append_extends_stored_body", {"stored_original_text": '[{"a": 1}]', "new_body": '[{"a": 1}, {"b": 2}]'})

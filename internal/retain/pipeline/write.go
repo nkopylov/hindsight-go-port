@@ -21,12 +21,14 @@ import (
 // OutboxFunc writes a retain's outbox row on the transaction that commits it.
 type OutboxFunc func(ctx context.Context, c *tx.Conn) error
 
-// Phase1 is the entity resolution of a batch, keyed by placeholder unit ids ("0", "1", ...: the
-// fact positions).
+// Phase1 is the entity resolution of a batch and, on the delta path, its semantic ANN links
+// (from a placeholder to a stored unit), keyed by placeholder unit ids ("0", "1", ...: the fact
+// positions).
 type Phase1 struct {
 	Resolved     []entities.Resolved
 	EntityToUnit []entities.UnitRef
 	UnitEntities map[string][]string
+	SemanticANN  []links.Link
 }
 
 // batch is one consumer batch: its chunk contents, the facts that survived extraction (with their
@@ -176,6 +178,12 @@ func DropCommittedChunks(dropped map[int]bool, chunks *[]extract.ChunkMetadata, 
 			out.UnitEntities[np] = v
 		}
 	}
+	for _, l := range ph.SemanticANN {
+		if np, ok := newPos[l.From]; ok {
+			l.From = np
+			out.SemanticANN = append(out.SemanticANN, l)
+		}
+	}
 
 	perFact := make([][]extract.CausalRelation, len(*ext))
 	for i, f := range *ext {
@@ -219,10 +227,11 @@ func MapResultsToContents(nContents int, facts []store.ProcessedFact, unitIDs []
 }
 
 // insertFactsAndLinks is the write half of a batch on its transaction: the facts, then (when any
-// were stored) the re-asserted entities, the unit postings, the temporal and causal links; the
+// were stored) the re-asserted entities, the unit postings, the temporal links, the semantic links
+// when semantic is set (within the batch, then phase 1's ANN links) and the causal links; the
 // outbox, when given, last.
 func (p *Pipeline) insertFactsAndLinks(ctx context.Context, c *tx.Conn, bankID string, b *batch, ph *Phase1,
-	stats *entities.Stats, outbox OutboxFunc) ([][]string, error) {
+	stats *entities.Stats, outbox OutboxFunc, semantic bool, threshold float64) ([][]string, error) {
 	unitIDs, err := p.Store.InsertFactsBatch(ctx, c, bankID, b.processed, nil)
 	if err != nil {
 		return nil, err
@@ -248,6 +257,22 @@ func (p *Pipeline) insertFactsAndLinks(ctx context.Context, c *tx.Conn, bankID s
 		}
 		if _, err := links.CreateTemporalLinks(ctx, p.Store.PG, c, bankID, unitIDs, links.DefaultTimeWindowHours); err != nil {
 			return nil, err
+		}
+		if semantic {
+			ann := make([]links.Link, len(ph.SemanticANN))
+			for i, l := range ph.SemanticANN {
+				if a, ok := actual[l.From]; ok {
+					l.From = a
+				}
+				ann[i] = l
+			}
+			embs := make([][]float32, len(b.processed))
+			for i, f := range b.processed {
+				embs[i] = f.Embedding
+			}
+			if _, err := links.CreateSemanticLinks(ctx, p.Store.PG, c, bankID, unitIDs, embs, threshold, ann); err != nil {
+				return nil, err
+			}
 		}
 		rels := make([][]links.CausalRelation, len(b.processed))
 		for i, f := range b.processed {
@@ -368,7 +393,7 @@ func (p *Pipeline) writeBatch(ctx context.Context, s *stream, b *batch, isLast b
 		if isLast {
 			outbox = s.outbox
 		}
-		if ids, err = p.insertFactsAndLinks(ctx, c, s.bankID, b, ph, stats, outbox); err != nil {
+		if ids, err = p.insertFactsAndLinks(ctx, c, s.bankID, b, ph, stats, outbox, false, 0); err != nil {
 			return err
 		}
 		committed = true

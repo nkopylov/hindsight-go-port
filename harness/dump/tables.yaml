@@ -66,7 +66,7 @@ tables:
   memory_links:
     policy: exact
     float_tol:
-      - {column: weight, reason: "computed through libm (cosine/decay); last-ulp differences between runtimes (14 §8.3)"}
+      - {column: weight, key: link_type, value: semantic, tol: 0.00001, band: 0.7, reason: "computed through libm (cosine/decay); last-ulp differences between runtimes (14 §8.3). Semantic links follow P2-DV-9: the delta path's within-batch weights are float32 BLAS in Python and float64 in Go (up to ~2e-6 apart), so semantic weights compare within 1e-5 and a semantic pair present on one side only is accepted when its weight is within 1e-5 of the 0.7 threshold; hsdump cannot tell within-batch from ANN links, so the rule covers the whole link type"}
   memory_units:
     policy: exact
     unordered_arrays:

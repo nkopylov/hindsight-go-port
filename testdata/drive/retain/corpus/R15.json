@@ -1,0 +1,134 @@
+{
+ "name": "retain-corpus-R15-append-fold-x3-de",
+ "description": "P2.27c: the accepted retain requests of corpus/retain/R15-append-fold-x3-de.yaml as retain_batch calls (api_retain's content dicts; an async request gets a processing operation row so the facts_committed checkpoint lands), then the invariants.",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "r15-fold"
+   }
+  },
+  {
+   "name": "02-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload) VALUES ('00000000-0000-4000-8000-000000015001', 'r15-fold', 'retain', 'processing', 'drive', now(), '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "03-append-1",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r15-fold",
+    "contents": [
+     {
+      "content": "Sitzungsprotokoll: Clara Eschweiler leitet ab April die Theatergruppe der Gemeinde.",
+      "event_date": {
+       "$dt": "2026-03-01T09:50:00+01:00"
+      },
+      "metadata": {
+       "session_id": "theater",
+       "platform": "telegram"
+      },
+      "document_id": "theater-sitzung",
+      "tags": [
+       "session:theater"
+      ],
+      "observation_scopes": "shared",
+      "update_mode": "append"
+     }
+    ],
+    "operation_id": "00000000-0000-4000-8000-000000015001"
+   },
+   "dump": true
+  },
+  {
+   "name": "04-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1m"
+   }
+  },
+  {
+   "name": "05-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload) VALUES ('00000000-0000-4000-8000-000000015004', 'r15-fold', 'retain', 'processing', 'drive', now(), '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "06-append-2",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r15-fold",
+    "contents": [
+     {
+      "content": "Sitzungsprotokoll: Die erste Probe findet am 4. April im Gemeindesaal statt.",
+      "event_date": {
+       "$dt": "2026-03-01T09:51:00+01:00"
+      },
+      "metadata": {
+       "session_id": "theater",
+       "platform": "telegram"
+      },
+      "document_id": "theater-sitzung",
+      "tags": [
+       "session:theater"
+      ],
+      "observation_scopes": "shared",
+      "update_mode": "append"
+     }
+    ],
+    "operation_id": "00000000-0000-4000-8000-000000015004"
+   },
+   "dump": true
+  },
+  {
+   "name": "07-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1m"
+   }
+  },
+  {
+   "name": "08-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload) VALUES ('00000000-0000-4000-8000-000000015007', 'r15-fold', 'retain', 'processing', 'drive', now(), '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "09-append-3",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r15-fold",
+    "contents": [
+     {
+      "content": "Sitzungsprotokoll: Falk Frenking baut die Kulissen und braucht dafür Sperrholz.",
+      "event_date": {
+       "$dt": "2026-03-01T09:52:00+01:00"
+      },
+      "metadata": {
+       "session_id": "theater",
+       "platform": "telegram"
+      },
+      "document_id": "theater-sitzung",
+      "tags": [
+       "session:theater"
+      ],
+      "observation_scopes": "shared",
+      "update_mode": "append"
+     }
+    ],
+    "operation_id": "00000000-0000-4000-8000-000000015007"
+   },
+   "dump": true
+  },
+  {
+   "name": "10-invariants",
+   "op": "invariants",
+   "args": {}
+  }
+ ]
+}
