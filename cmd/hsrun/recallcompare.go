@@ -62,6 +62,8 @@ func recallCompareCmd(args []string) error {
 	t0 := fs.String("t0", "", "clock-file time (default: the snapshot's t0)")
 	dropIdx := fs.Bool("drop-vector-indexes", false, "drop the per-bank idx_mu_emb_* indexes after the restore (*-noindex variants)")
 	bytesMode := fs.Bool("bytes", false, "also compare the response bytes, after float normalisation (G3-E)")
+	record := fs.String("record-http", "", "write side A's answers as recall HTTP goldens to this file")
+	golden := fs.String("golden", "", "replay a recall HTTP golden file against the Go server (its profile, snapshot, t0 and env)")
 	limit := fs.Int("limit", 0, "send only the first N selected rows")
 	accepted := fs.String("accepted", "testdata/temporal/accepted.jsonl", "accepted analyzer windows (G3-C)")
 	volatilePath := fs.String("volatile", "harness/recall/volatile.yaml", "response keys left out of the JSON comparison")
@@ -79,12 +81,25 @@ func recallCompareCmd(args []string) error {
 	if *self && *goSelf {
 		return errors.New("--self and --go-self are exclusive")
 	}
+	var gold *RecallGolden
+	if *golden != "" {
+		if *self || *goSelf || *record != "" {
+			return errors.New("--golden excludes --self, --go-self and --record-http")
+		}
+		var err error
+		if gold, err = loadGolden(*golden); err != nil {
+			return err
+		}
+		*profile, *snapshot, *t0, *bytesMode = gold.Profile, gold.Snapshot, gold.T0, true
+	}
 	mode, sides := recallcmp.ModePythonGo, []*recallSide{{kind: kindPython, app: "hs-py"}, {kind: kindGo, app: "hs-go"}}
 	switch {
 	case *self:
 		mode, sides = recallcmp.ModeSelf, []*recallSide{{kind: kindPython, app: "hs-py"}, {kind: kindPython, app: "hs-py-b"}}
 	case *goSelf:
 		mode, sides = recallcmp.ModeGoSelf, []*recallSide{{kind: kindGo, app: "hs-go-a"}, {kind: kindGo, app: "hs-go-b"}}
+	case gold != nil:
+		mode, sides = recallcmp.ModeGolden, []*recallSide{{kind: kindGolden, app: "golden"}, {kind: kindGo, app: "hs-go"}}
 	}
 	var inc, exc []recallcmp.Filter
 	for _, s := range include {
@@ -141,8 +156,15 @@ func recallCompareCmd(args []string) error {
 	if err != nil {
 		return err
 	}
-	rows, err := recallcmp.LoadRows(*queries)
-	if err != nil {
+	var rows []*recallcmp.Row
+	if gold != nil {
+		rows, *queries = gold.rows(), *golden
+		for k, v := range gold.Set {
+			if _, ok := sets[k]; !ok {
+				sets[k] = v
+			}
+		}
+	} else if rows, err = recallcmp.LoadRows(*queries); err != nil {
 		return err
 	}
 	outDir, err := filepath.Abs(*out)
@@ -162,10 +184,14 @@ func recallCompareCmd(args []string) error {
 	env := prof.Vals
 	temporalOn := !strings.EqualFold(env["HINDSIGHT_API_ENABLE_TEMPORAL_RETRIEVAL"], "false")
 	langs := strings.Split(env["HINDSIGHT_API_QUERY_ANALYZER_LANGUAGES"], ",")
-	fmt.Printf("recall-compare: analyzer windows of %d rows (oracle, %d procs)\n", len(rows), *oracleProcs)
-	temps, err := analyzerWindows(ctx, rows, start, temporalOn, langs, mode == recallcmp.ModePythonGo, acc, *oracleProcs)
-	if err != nil {
-		return err
+	var temps map[string]*recallcmp.Temporal
+	if gold != nil {
+		temps = gold.temporals()
+	} else {
+		fmt.Printf("recall-compare: analyzer windows of %d rows (oracle, %d procs)\n", len(rows), *oracleProcs)
+		if temps, err = analyzerWindows(ctx, rows, start, temporalOn, langs, mode == recallcmp.ModePythonGo, acc, *oracleProcs); err != nil {
+			return err
+		}
 	}
 	sel := recallcmp.Select(rows, inc, exc)
 	if *limit > 0 && len(sel) > *limit {
@@ -180,7 +206,7 @@ func recallCompareCmd(args []string) error {
 	rep.Extra["t0"] = clock.Format(start)
 	rep.Extra["filters"] = map[string][]string{"filter": include, "exclude": exclude}
 	runErr := recallCompareInner(ctx, tl, prof, rep, sides, sel, temps, archive, outDir, start, *goBin,
-		*recordings, *corpus, *session, *locale, *dropIdx, sets, recallcmp.Options{Volatile: vol, Bytes: *bytesMode})
+		*recordings, *corpus, *session, *locale, *dropIdx, sets, recallcmp.Options{Volatile: vol, Bytes: *bytesMode}, *record, gold)
 	rep.Extra["seconds"] = clock.Since(began).Seconds()
 	if runErr != nil {
 		rep.Extra["error"] = runErr.Error()
@@ -229,7 +255,7 @@ func analyzerWindows(ctx context.Context, rows []*recallcmp.Row, now time.Time, 
 			continue
 		}
 		t := &recallcmp.Temporal{Ran: true, Ref: nowRef}
-		if b.QueryTimestamp != nil {
+		if b.QueryTimestamp != nil && *b.QueryTimestamp != "" {
 			t.Ref = *b.QueryTimestamp
 		}
 		temps[r.ID] = t
@@ -321,7 +347,8 @@ func writeExpectedDeviated(path string, rows []*recallcmp.Row, temps map[string]
 
 func recallCompareInner(ctx context.Context, tl *tools, prof *proc.Profile, rep *recallcmp.Report, sides []*recallSide,
 	rows []*recallcmp.Row, temps map[string]*recallcmp.Temporal, archive, outDir string, start time.Time, goBinFlag,
-	recordings, corpus, session, locale string, dropIdx bool, sets map[string]string, opts recallcmp.Options) (err error) {
+	recordings, corpus, session, locale string, dropIdx bool, sets map[string]string, opts recallcmp.Options, record string,
+	gold *RecallGolden) (err error) {
 	clockFile := filepath.Join(outDir, "clock.txt")
 	if err := clock.WriteFile(clockFile, start); err != nil {
 		return err
@@ -415,6 +442,9 @@ func recallCompareInner(ctx context.Context, tl *tools, prof *proc.Profile, rep 
 		return err
 	}
 	for _, s := range sides {
+		if s.kind == kindGolden {
+			continue
+		}
 		port, err := pgctl.FreePort()
 		if err != nil {
 			return err
@@ -460,15 +490,25 @@ func recallCompareInner(ctx context.Context, tl *tools, prof *proc.Profile, rep 
 	results := make([][2]*recallcmp.Side, len(rows))
 	progress := clock.MonoNow()
 	for i, r := range rows {
+		if err := execAll(ctx, db, r.Setup); err != nil {
+			return fmt.Errorf("setup %s: %w", r.ID, err)
+		}
 		if _, err := db.Exec(ctx, recallcmp.MarkerSQL(r.ID)); err != nil {
 			return fmt.Errorf("marker %s: %w", r.ID, err)
 		}
 		for k, s := range sides {
-			resp, err := postRecall(ctx, client, s.srv.BaseURL+r.RequestPath(), r.Body)
+			if s.kind == kindGolden {
+				results[i][k] = &recallcmp.Side{Resp: gold.response(r.ID)}
+				continue
+			}
+			resp, err := sendRow(ctx, client, pg.DatabaseURL(), schema, filepath.Join(outDir, s.app+".log"), s.srv.BaseURL, r)
 			if err != nil {
 				return fmt.Errorf("%s %s: %w", s.app, r.ID, err)
 			}
 			results[i][k] = &recallcmp.Side{Resp: resp}
+		}
+		if err := execAll(ctx, db, r.Teardown); err != nil {
+			return fmt.Errorf("teardown %s: %w", r.ID, err)
 		}
 		if clock.Since(progress) > 30*time.Second {
 			fmt.Printf("recall-compare: %d/%d requests\n", i+1, len(rows))
@@ -484,6 +524,9 @@ func recallCompareInner(ctx context.Context, tl *tools, prof *proc.Profile, rep 
 		}
 	}
 	for k, s := range sides {
+		if s.srv == nil {
+			continue
+		}
 		if exit := s.srv.ExitErr(); exit != nil {
 			return fmt.Errorf("side %d (%s) died during the run: %w", k, s.app, exit)
 		}
@@ -498,7 +541,14 @@ func recallCompareInner(ctx context.Context, tl *tools, prof *proc.Profile, rep 
 	if err != nil {
 		return err
 	}
-	return writeRecallResults(outDir, rep, rows, results, lg, temps, sides, opts)
+	if err := writeRecallResults(outDir, rep, rows, results, lg, temps, sides, opts); err != nil {
+		return err
+	}
+	if record != "" {
+		return recordHTTP(record, RecallGolden{Profile: prof.Name, Snapshot: rep.Snapshot, T0: clock.Format(start), Set: sets},
+			rows, results, temps)
+	}
+	return nil
 }
 
 func writeRecallResults(outDir string, rep *recallcmp.Report, rows []*recallcmp.Row, results [][2]*recallcmp.Side,
@@ -513,8 +563,10 @@ func writeRecallResults(outDir string, rep *recallcmp.Report, rows []*recallcmp.
 	diffDir := filepath.Join(outDir, "diffs")
 	for i, r := range rows {
 		a, b := results[i][0], results[i][1]
-		a.SQL = lg.Requests[r.ID][sides[0].app]
-		b.SQL = lg.Requests[r.ID][sides[1].app]
+		if rep.Mode != recallcmp.ModeGolden {
+			a.SQL = lg.Requests[r.ID][sides[0].app]
+			b.SQL = lg.Requests[r.ID][sides[1].app]
+		}
 		found := rep.Add(r, a, b, temps[r.ID], opts)
 		if err := enc.Encode(map[string]any{"id": r.ID, "status": [2]int{a.Resp.Status, b.Resp.Status},
 			"sql": [2]int{len(a.SQL), len(b.SQL)}, "analyzer_path": r.AnalyzerPath, "temporal": temps[r.ID],
@@ -529,7 +581,9 @@ func writeRecallResults(outDir string, rep *recallcmp.Report, rows []*recallcmp.
 			}
 		}
 	}
-	rep.AddLLM(lg.LLMRows[sides[0].app], lg.LLMRows[sides[1].app])
+	if rep.Mode != recallcmp.ModeGolden {
+		rep.AddLLM(lg.LLMRows[sides[0].app], lg.LLMRows[sides[1].app])
+	}
 	if err := w.Flush(); err != nil {
 		_ = f.Close()
 		return err

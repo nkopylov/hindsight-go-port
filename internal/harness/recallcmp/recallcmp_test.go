@@ -295,3 +295,12 @@ func TestVolatilePaths(t *testing.T) {
 		t.Errorf("splitPath %v", got)
 	}
 }
+
+func TestReportLockedRowSkipsSQL(t *testing.T) {
+	r := NewReport(ModeGolden, []string{"golden", "hs-go"})
+	r.Add(&Row{ID: "locked", Lock: "banks"}, side(baseBody, semantic), side(baseBody), nil, Options{})
+	r.Add(&Row{ID: "plain"}, side(baseBody, semantic), side(baseBody, bankRead), nil, Options{})
+	if r.SQLLogDiff != 1 || r.SQLStatements != [2]int{2, 1} {
+		t.Fatalf("sql diff %d, statements %v", r.SQLLogDiff, r.SQLStatements)
+	}
+}

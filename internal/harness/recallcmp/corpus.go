@@ -28,6 +28,16 @@ type Row struct {
 	EmbedText    *string  `json:"embed_text"`
 	Body         string   `json:"body"`
 
+	// Setup is SQL the harness runs before the request reaches either side; Teardown after both.
+	Setup    []string `json:"setup,omitempty"`
+	Teardown []string `json:"teardown,omitempty"`
+	// Lock is a table the harness holds in ACCESS EXCLUSIVE mode while each side answers; the
+	// row's SQL is not compared, since cancelled statements are logged differently (DV-26).
+	Lock string `json:"lock,omitempty"`
+	// DisconnectMS > 0: the client gives up after that many milliseconds; the side's status is
+	// read from its log.
+	DisconnectMS int `json:"disconnect_ms,omitempty"`
+
 	// AnalyzerPath is the reference analyzer stage for this request: extract_period, no_signal,
 	// dateparser, error, or none when the analyzer does not run.
 	AnalyzerPath string `json:"-"`

@@ -258,7 +258,11 @@ func retrievalFromRecord(r Record) (*recall.RetrievalResult, error) {
 		if err != nil {
 			return nil, fmt.Errorf("store/pg: recall row metadata: %w", err)
 		}
-		out.Metadata, _ = v.(*pyjson.OrderedMap)
+		if m, ok := v.(*pyjson.OrderedMap); ok {
+			out.Metadata = m
+		} else if v != nil {
+			out.OtherMetadata = v
+		}
 	}
 	return out, nil
 }

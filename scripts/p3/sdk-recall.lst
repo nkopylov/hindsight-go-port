@@ -1,0 +1,16 @@
+# G3-K expected counts per suite (scripts/p3/sdk-recall.sh). Tab-separated.
+# suite	passed	skipped
+go	3	0
+py	4	0
+ts	11	32
+# Tests excluded because they fail on Python under p1-ref (precondition):
+# exclude	suite	test	reason
+exclude	py	test_recall_basic	0 results on Python under p1-ref: the devstub lexical embedding of the question scores below the semantic threshold and keyword retrieval is off (as sdk-p1.lst test_retain_with_tags); Go through the proxy fails it the same way
+exclude	py	test_recall_with_tags_any	0 results on Python under p1-ref: the devstub lexical embedding of the question scores below the semantic threshold and keyword retrieval is off (as sdk-p1.lst test_retain_with_tags); Go through the proxy fails it the same way
+exclude	py	test_recall_with_tags_any_strict	0 results on Python under p1-ref: the devstub lexical embedding of the question scores below the semantic threshold and keyword retrieval is off (as sdk-p1.lst test_retain_with_tags); Go through the proxy fails it the same way
+exclude	py	test_recall_with_tags_all_strict	0 results on Python under p1-ref: the devstub lexical embedding of the question scores below the semantic threshold and keyword retrieval is off (as sdk-p1.lst test_retain_with_tags); Go through the proxy fails it the same way
+exclude	py	test_recall_with_multiple_tags_any	0 results on Python under p1-ref: the devstub lexical embedding of the question scores below the semantic threshold and keyword retrieval is off (as sdk-p1.lst test_retain_with_tags); Go through the proxy fails it the same way
+exclude	py	test_arecall_returns_recall_response	0 results on Python under p1-ref: the devstub lexical embedding of the question scores below the semantic threshold and keyword retrieval is off (as sdk-p1.lst test_retain_with_tags); Go through the proxy fails it the same way
+exclude	py	test_arecall_with_include_chunks	0 results on Python under p1-ref: the devstub lexical embedding of the question scores below the semantic threshold and keyword retrieval is off (as sdk-p1.lst test_retain_with_tags); Go through the proxy fails it the same way
+exclude	py	test_arecall_full_featured	0 results on Python under p1-ref: the devstub lexical embedding of the question scores below the semantic threshold and keyword retrieval is off (as sdk-p1.lst test_retain_with_tags); Go through the proxy fails it the same way
+exclude	ts	TestRecall recall basic	0 results on Python under p1-ref: the devstub lexical embedding of the question scores below the semantic threshold and keyword retrieval is off (as sdk-p1.lst test_retain_with_tags); Go through the proxy fails it the same way

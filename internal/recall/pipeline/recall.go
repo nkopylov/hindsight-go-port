@@ -129,6 +129,8 @@ type Result struct {
 	SourceFacts          []SourceFact
 	SourceFactIDs        map[string][]string
 	SourceFactsTruncated bool
+	// NoTypes is a recall that ran nothing: no fact type was left to search.
+	NoTypes bool
 }
 
 // Banks is the bank existence checks a recall makes.
@@ -153,6 +155,9 @@ type Deps struct {
 	Reranker   *rerank.CrossEncoder
 	Encoding   *tokenizer.Encoding
 	Enrich     Enrichment
+	// ResolveTagGroups rewrites fuzzy tag-group leaves against the bank's tags; nil leaves
+	// groups as given.
+	ResolveTagGroups func(ctx context.Context, bankID string, groups []tags.Group) ([]tags.Group, error)
 }
 
 // Service runs recalls, at most RecallMaxConcurrent at once.
@@ -244,6 +249,9 @@ type SearchError struct {
 }
 
 func (e *SearchError) Error() string {
+	if e.Class == "TimeoutError" {
+		return "Failed to search memories (TimeoutError): TimeoutError()"
+	}
 	return fmt.Sprintf("Failed to search memories (%s): %s", e.Class, e.Err.Error())
 }
 
@@ -257,6 +265,9 @@ func pyClass(err error) string {
 	var pe *pyval.Exception
 	if errors.As(err, &pe) {
 		return pe.Class
+	}
+	if errors.Is(err, context.DeadlineExceeded) {
+		return "TimeoutError"
 	}
 	var pg *pgconn.PgError
 	if errors.As(err, &pg) {
@@ -306,7 +317,7 @@ func (s *Service) Recall(ctx context.Context, req Request) (*Result, error) {
 		return nil, err
 	}
 	if len(factTypes) == 0 {
-		return &Result{}, nil
+		return &Result{NoTypes: true}, nil
 	}
 	if req.Reranking == "" {
 		req.Reranking = CrossEncoder
@@ -319,6 +330,11 @@ func (s *Service) Recall(ctx context.Context, req Request) (*Result, error) {
 	}
 	if err := s.d.Banks.RequireBankExists(ctx, req.BankID); err != nil {
 		return nil, err
+	}
+	if s.d.ResolveTagGroups != nil {
+		if req.TagGroups, err = s.d.ResolveTagGroups(ctx, req.BankID, req.TagGroups); err != nil {
+			return nil, err
+		}
 	}
 	cfg, err := s.d.BankConfig(ctx, req.BankID)
 	if err != nil {
@@ -641,6 +657,9 @@ func (s *Service) searchStages(ctx context.Context, st settings) (*Result, error
 			v := sr.CrossEncoderScoreNormalized
 			sc.Reranker = &v
 		}
+		if err := checkMetadata(sr.Retrieval()); err != nil {
+			return nil, err
+		}
 		f := Fact{RetrievalResult: sr.Retrieval(), Scores: sc}
 		if ents, ok := entityMap[sr.ID()]; ok {
 			f.Entities = make([]string, len(ents))
@@ -667,4 +686,16 @@ func (s *Service) searchStages(ctx context.Context, st settings) (*Result, error
 		slog.InfoContext(ctx, "\n"+strings.Join(lines, "\n"))
 	}
 	return out, nil
+}
+
+// checkMetadata refuses a fact whose stored metadata is not a JSON object, as building the
+// reference's MemoryFact does.
+func checkMetadata(r *recall.RetrievalResult) error {
+	if r.OtherMetadata == nil {
+		return nil
+	}
+	return &pyval.Exception{Class: "ValidationError", Msg: fmt.Sprintf(
+		"1 validation error for MemoryFact\nmetadata\n  Input should be a valid dictionary [type=dict_type, input_value=%s, input_type=%s]"+
+			"\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+		pyval.Repr(r.OtherMetadata), pyval.TypeName(r.OtherMetadata))}
 }

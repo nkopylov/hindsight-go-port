@@ -1420,3 +1420,7 @@ internal/retain/pipeline.ClassifyChunkDiff	engine/retain/orchestrator.py:4046	P2
 internal/retain/store.Store.FactsAlreadyCommitted	engine/retain/orchestrator.py:3780	P2.27a
 internal/retain/links.ComputeSemanticLinksANNText	engine/retain/orchestrator.py:2300	P2.27a
 internal/retain/drivertest.retainBatch	engine/memory_engine.py:8285	P2.27a
+internal/httpapi/handlers.writeRecallError	api/http.py:5772	P3.19
+internal/recall/pipeline.checkMetadata	engine/response_models.py:528	P3.19
+internal/recall/pipeline.Deps.ResolveTagGroups	engine/memory_engine.py:9958	P3.19
+internal/recall/pipeline.pyClass	engine/memory_engine.py:11713	P3.19

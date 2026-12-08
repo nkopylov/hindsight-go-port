@@ -20,6 +20,8 @@ type RetrievalResult struct {
 	ChunkID       *string
 	Tags          []string
 	Metadata      *pyjson.OrderedMap
+	// OtherMetadata is stored metadata that is neither a JSON object nor null.
+	OtherMetadata any
 	ProofCount    *int64
 
 	EntityIDs       []string

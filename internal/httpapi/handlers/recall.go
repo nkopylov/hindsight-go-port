@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"net/http"
 	"os"
 	"regexp"
@@ -12,6 +13,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/entities"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/admission"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
@@ -21,6 +23,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/recall/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/rerank"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
@@ -97,13 +100,10 @@ func (s *Server) registerRecall() error {
 			return v[0], nil
 		},
 		Analyzer: an, Reranker: ce, Encoding: enc, Enrich: store,
+		ResolveTagGroups: entities.New(e, s.banks).ResolveFuzzyTagGroups,
 	})
 	s.drains = append(s.drains, trace.FlushOnShutdown)
 	return s.Handle(http.MethodPost, recallPath, rc.recall)
-}
-
-func notImplemented(w http.ResponseWriter) {
-	errmap.Write(w, errmap.New(http.StatusNotImplemented, "Not implemented yet"))
 }
 
 func floatField(m *binding.Model, key string) *float64 {
@@ -178,15 +178,27 @@ func (rc *recaller) recall(w http.ResponseWriter, r *http.Request, b *binding.Bo
 	}
 	inc := modelField(m, "include")
 	req.Trace, _ = get("trace").(bool)
-	if get("tag_groups") != nil || get("temporal_window") != nil {
-		notImplemented(w)
-		return
+	if get("tag_groups") != nil {
+		raw, _ := m.Dump().Get("tag_groups")
+		groups, err := tags.ParseGroups(raw)
+		if err != nil {
+			errmap.WriteEscaped(w, err)
+			return
+		}
+		req.TagGroups = groups
+	}
+	if tw := modelField(m, "temporal_window"); tw != nil {
+		start, _ := tw.Fields.Get("start")
+		end, _ := tw.Fields.Get("end")
+		s, _ := start.(binding.DateTime)
+		e, _ := end.(binding.DateTime)
+		req.TemporalWindow = &temporal.Window{Start: s.T, End: e.T}
 	}
 	includeOptions(&req, inc)
 
 	res, err := rc.svc.Recall(r.Context(), req)
 	if err != nil {
-		WriteError(w, err, recallPath)
+		writeRecallError(w, r, bankID, err)
 		return
 	}
 	resp := apiresp.RecallResponse{Results: make([]apiresp.RecallResult, 0, len(res.Facts))}
@@ -194,11 +206,11 @@ func (rc *recaller) recall(w http.ResponseWriter, r *http.Request, b *binding.Bo
 		resp.Results = append(resp.Results, recallResult(f))
 	}
 	if err := rc.attachments(r.Context(), req.RC, bankID, res); err != nil {
-		WriteError(w, err, recallPath)
+		writeRecallError(w, r, bankID, err)
 		return
 	}
 	if err := includedResponse(&resp, req, res); err != nil {
-		WriteError(w, err, recallPath)
+		writeRecallError(w, r, bankID, err)
 		return
 	}
 	writeModel(w, resp)
@@ -262,8 +274,13 @@ func recallResult(f pipeline.Fact) apiresp.RecallResult {
 	if r.Metadata != nil {
 		md := &apiresp.Map[string]{}
 		for k, v := range r.Metadata.All() {
-			s, _ := v.(string)
-			md.Set(k, s)
+			switch x := v.(type) {
+			case nil:
+			case string:
+				md.Set(k, x)
+			default:
+				md.Set(k, pyval.Repr(x))
+			}
 		}
 		out.Metadata = md
 	}
@@ -356,7 +373,7 @@ func includedResponse(resp *apiresp.RecallResponse, req pipeline.Request, res *p
 		}
 		resp.SourceFacts = sf
 	}
-	if req.IncludeSourceFacts {
+	if req.IncludeSourceFacts && !res.NoTypes {
 		t := res.SourceFactsTruncated
 		resp.SourceFactsTruncated = &t
 	}
@@ -367,4 +384,19 @@ func sourceFactResult(f pipeline.SourceFact) apiresp.RecallResult {
 	out := recallResult(pipeline.Fact{RetrievalResult: f.RetrievalResult})
 	out.Scores = nil
 	return out
+}
+
+// writeRecallError answers a failed recall: 499 once the client is gone, 504 for a database
+// timeout outside the search stages, otherwise as any handler error.
+func writeRecallError(w http.ResponseWriter, r *http.Request, bankID string, err error) {
+	switch {
+	case r.Context().Err() != nil:
+		slog.Info("[RECALL CANCELLED] bank=" + bankID + " reason=client disconnected")
+		errmap.Write(w, errmap.New(499, "client disconnected"))
+	case errors.Is(err, context.DeadlineExceeded):
+		errmap.Write(w, errmap.New(http.StatusGatewayTimeout,
+			"Request timed out while searching memories. Try a shorter or more specific query."))
+	default:
+		WriteError(w, err, recallPath)
+	}
 }

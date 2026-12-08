@@ -1,6 +1,6 @@
 // Command splitproxy fronts two servers on one database for the G1.7 SDK lists (plan phase 1 P1.32):
-// retain (POST …/memories), recall (POST …/memories/recall) and reflect (POST …/reflect) go to the
-// Python server, every other request to the Go server. Each answered request is one JSON line in -log.
+// retain (POST …/memories) and reflect (POST …/reflect) go to the Python server, every other request
+// to the Go server. Each answered request is one JSON line in -log.
 package main
 
 import (
@@ -34,7 +34,7 @@ func main() {
 
 func run() error {
 	listen := flag.String("listen", "127.0.0.1:0", "listen address")
-	pyURL := flag.String("python", "", "Python server base URL (retain, recall, reflect)")
+	pyURL := flag.String("python", "", "Python server base URL (retain, reflect)")
 	goURL := flag.String("go", "", "Go server base URL (everything else)")
 	basePath := flag.String("base-path", "", "HINDSIGHT_API_BASE_PATH of both servers")
 	logPath := flag.String("log", "", "JSON-lines request log (default: none)")
@@ -91,7 +91,7 @@ func side(method, path, basePath string) string {
 		return sideGo
 	}
 	switch strings.Join(seg[3:], "/") {
-	case "memories", "memories/recall", "reflect":
+	case "memories", "reflect":
 		return sidePython
 	}
 	return sideGo

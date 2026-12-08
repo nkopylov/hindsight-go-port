@@ -246,6 +246,9 @@ func (s *Service) sourceFacts(ctx context.Context, st settings, top []*recall.Sc
 		out.SourceFacts = make([]SourceFact, 0, len(sel.IDs))
 		for _, id := range sel.IDs {
 			r := *rows[id]
+			if err := checkMetadata(&r); err != nil {
+				return err
+			}
 			r.ID = id
 			if len(r.Tags) == 0 {
 				r.Tags = nil

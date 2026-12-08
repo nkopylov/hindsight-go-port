@@ -13,6 +13,8 @@ const (
 	ModePythonGo Mode = "python-go"
 	ModeSelf     Mode = "self"    // two Python processes
 	ModeGoSelf   Mode = "go-self" // two Go processes
+	// ModeGolden compares recorded reference answers with a live Go server: responses only.
+	ModeGolden Mode = "golden-go"
 )
 
 // Example is one request of a counter.
@@ -78,7 +80,7 @@ func (r *Report) note(k Kind, id, detail string) {
 }
 
 // Add compares one request and counts its differences. Temporal classification applies to the
-// Python-vs-Go mode only.
+// Python-vs-Go and golden modes only.
 func (r *Report) Add(row *Row, a, b *Side, t *Temporal, opts Options) []Finding {
 	r.Requests++
 	r.Statuses[fmt.Sprintf("%d/%d", a.Resp.Status, b.Resp.Status)]++
@@ -87,7 +89,7 @@ func (r *Report) Add(row *Row, a, b *Side, t *Temporal, opts Options) []Finding 
 	r.SQLStatements[1] += len(b.SQL)
 	deviated := false
 	var found []Finding
-	if r.Mode == ModePythonGo {
+	if r.Mode == ModePythonGo || r.Mode == ModeGolden {
 		var diff bool
 		deviated, diff = t.Classify()
 		if deviated {
@@ -99,6 +101,9 @@ func (r *Report) Add(row *Row, a, b *Side, t *Temporal, opts Options) []Finding 
 		if deviated != t.ExpectedDeviated() {
 			found = append(found, Finding{KindDevMismatch, fmt.Sprintf("deviated %v, expected %v", deviated, t.ExpectedDeviated())})
 		}
+	}
+	if row.Lock != "" {
+		a, b = &Side{Resp: a.Resp}, &Side{Resp: b.Resp}
 	}
 	found = append(found, CompareRequest(a, b, deviated, opts)...)
 	seen := map[Kind]bool{}
