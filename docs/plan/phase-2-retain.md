@@ -646,6 +646,9 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
   fake-записи P2.2/P2.34b (`recordings/retain`, `recordings/retain-faults`). Каждый сценарий из
   `recordings/retain` гоняется профилем `exact-retain` (ключи те же, что у `exact-fake`). Отчёт отмечает, что
   живая подтверждающая запись `gpt-6-luna` отложена.
+- Выход: `scripts/gate/phase2-replay.sh` (реестр сценариев — `recordings/retain-gate.tsv`, профиль replay — из его
+  строки), допущенные различия — `scripts/gate/phase2-replay.accepted.tsv`, сценарии вне G2-prod —
+  `scripts/gate/phase2-replay.pending.tsv` (как в P2.35; `--full` гоняет и их).
 - Цикл отладки до 0 промахов и пустых диффов. Каждый найденный источник различий: исправление Go, или строка в
   `docs/deviations.md`, или патч референса (D5) с последствием для прода. Ведётся `out/triage/phase2.md` (класс
   расхождения, сценарии, решение); на один класс не больше 0.5 дня, дальше — отдельная задача или строка в

@@ -1,0 +1,9 @@
+# Scenarios outside G2-prod (plan phase 2 §5: no retain-modes, memory defense or curation/reprocess; no
+# consolidation or reflect before phases 4 and 5). scripts/gate/phase2-replay.sh reports them as pending
+# and runs them only with --full (G2-full). A row goes when its task lands. Columns are tab-separated.
+# scenario	task	reason
+R27-reprocess-ru	P2.30b	POST /documents/{id}/reprocess answers 501 until P2.30b
+R51-webhook-defense	P2.33	memory defense redact/block (regex redactor) is P2.33; Go retains the blocked item
+S21j-reprocess	P2.30b	POST /documents/{id}/reprocess answers 501 until P2.30b
+S17-tags-scopes	phase 4	explicit consolidate steps; replays under exact (consolidation on), Go has no consolidation before phase 4
+S30-hermes-prod-path	phase 5	reflect step; replays under exact (consolidation on), Go has no consolidation or reflect before phases 4 and 5

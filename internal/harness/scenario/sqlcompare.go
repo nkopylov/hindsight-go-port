@@ -12,9 +12,9 @@ import (
 	"strings"
 )
 
-// SQLMultisets reads dir/sql.jsonl as step -> SQL text -> count. Boot statements and SQLNoise are
-// left out, and so is a transaction left empty by that: its BEGIN and COMMIT/ROLLBACK are dropped
-// too. ok is false when the run has no sql.jsonl.
+// SQLMultisets reads dir/sql.jsonl as step -> SQL text -> count. Boot statements, SQLNoise and the
+// startup probe's trace row (H-30) are left out, and so is a transaction left empty by that: its
+// BEGIN and COMMIT/ROLLBACK are dropped too. ok is false when the run has no sql.jsonl.
 func SQLMultisets(dir string) (out map[string]map[string]int, ok bool, err error) {
 	f, err := os.Open(filepath.Join(dir, SQLFile))
 	if errors.Is(err, os.ErrNotExist) {
@@ -54,7 +54,7 @@ func SQLMultisets(dir string) (out map[string]map[string]int, ok bool, err error
 				}
 				add(s)
 			}
-		case SQLNoise(s.SQL):
+		case SQLNoise(s.SQL) || startupProbeRow(s):
 		case inTx:
 			open[s.Session] = append(txn, s)
 		default:
@@ -97,6 +97,10 @@ func sqlCanon(q string) string {
 }
 
 var llmRequestsInsert = regexp.MustCompile(`(?i)^\s*INSERT\s+INTO\s+(?:\S+\.)?"?llm_requests"?\s`)
+
+func startupProbeRow(s SQLStatement) bool {
+	return llmRequestsInsert.MatchString(s.SQL) && strings.Contains(s.Params, "$4 = 'verification'")
+}
 
 // SQLCountsEqual compares how often a step ran a statement. The llm_requests insert runs once per
 // trace row, and the dump's sum_rows policy (P2-DV-2) owns the row count, so only its presence counts.

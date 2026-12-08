@@ -86,3 +86,25 @@ func TestSQLMultisetsDropsEmptiedTransactions(t *testing.T) {
 		}
 	}
 }
+
+func TestSQLMultisetsDropsStartupProbeRow(t *testing.T) {
+	dir := t.TempDir()
+	ins := "INSERT INTO <schema>.llm_requests (id, bank_id, operation, scope) VALUES ($1, $2, $3, $4)"
+	lines := []string{
+		`{"step":"01-restart_server","session":"a","sql":"` + ins + `","params":"$1 = 'x', $2 = NULL, $3 = NULL, $4 = 'verification'"}`,
+		`{"step":"01-restart_server","session":"b","sql":"BEGIN"}`,
+		`{"step":"01-restart_server","session":"b","sql":"` + ins + `","params":"$1 = 'y', $2 = NULL, $3 = NULL, $4 = 'verification'"}`,
+		`{"step":"01-restart_server","session":"b","sql":"COMMIT"}`,
+		`{"step":"02","session":"a","sql":"` + ins + `","params":"$1 = 'z', $2 = 'b', $3 = 'retain', $4 = 'retain_extract_facts'"}`,
+	}
+	if err := os.WriteFile(filepath.Join(dir, SQLFile), []byte(strings.Join(lines, "\n")+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	m, ok, err := SQLMultisets(dir)
+	if err != nil || !ok {
+		t.Fatal(ok, err)
+	}
+	if len(m) != 1 || m["02"][ins] != 1 {
+		t.Fatalf("multisets = %v, want only step 02 with the retain row", m)
+	}
+}
