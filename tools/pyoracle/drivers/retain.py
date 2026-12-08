@@ -254,7 +254,12 @@ class Driver:
         await self.engine._authenticate_tenant(self.rc)
         return await self.engine._retain_batch_async_internal(bank_id, contents, self.rc, **kw)
 
-    async def op_retain_batch_async(self, bank_id, contents, **kw):
+    async def op_retain_batch_async(self, bank_id, contents, outbox=False, **kw):
+        """outbox: pass the retain.completed outbox factory the HTTP sync path and the worker build."""
+        if outbox:
+            kw["outbox_callback_factory"] = self.engine._build_retain_outbox_callback_factory(
+                bank_id=bank_id, operation_id=kw.get("operation_id")
+            )
         return await self.engine.retain_batch_async(bank_id, contents, request_context=self.rc, **kw)
 
     def _retain_mock(self):

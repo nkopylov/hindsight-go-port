@@ -389,7 +389,7 @@ func TestCascadePrimitivesVsPython(t *testing.T) {
 			pyV, pyErr := p.pyCall(t, ctx, "cascade.submit_vector_index_maintenance",
 				map[string]any{"bank_id": bank, "min_rows": minRows, "grew": grew})
 			p.e.Config.Static.VectorIndexMinRows = minRows
-			r, err := submit.VectorIndexMaintenance(ctx, p.e, rc, bank)
+			r, err := submit.VectorIndexMaintenance(ctx, p.e, rc, bank, grew)
 			same(t, fmt.Sprintf("vector-index-%d", minRows), pyV, pyErr, resultDict(r), err)
 		}
 	}

@@ -11,6 +11,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
+	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
@@ -91,13 +92,52 @@ func GraphMaintenance(ctx context.Context, e *engine.Engine, rc *engine.RequestC
 		DedupeByBank: true, DedupeByBankIncludesProcessing: true, DedupeExcludesOperationID: dedupeExcludesOperationID})
 }
 
-// VectorIndexMaintenance never has work: per-bank vector indexes are eager (threshold 0) or never
-// earned (threshold at or above 1e9), the only two settings the configuration accepts.
-func VectorIndexMaintenance(ctx context.Context, e *engine.Engine, rc *engine.RequestContext, bankID string) (*Result, error) {
-	if _, err := e.Authenticate(ctx, rc); err != nil {
+// VectorIndexMaintenance queues a reconcile of the bank's per-bank vector indexes after a write
+// that grew (or shrank) it. Eager indexes need no plan; otherwise the plan reads the catalog and
+// the capped partition counts, and only a non-empty plan outside the cooldown queues an operation.
+func VectorIndexMaintenance(ctx context.Context, e *engine.Engine, rc *engine.RequestContext, bankID string, grew bool) (*Result, error) {
+	ctx, err := e.Authenticate(ctx, rc)
+	if err != nil {
 		return nil, err
 	}
-	return &Result{NoWork: true}, nil
+	minRows := e.Config.Static.VectorIndexMinRows
+	if schema.PerBankIndexesEager(minRows) {
+		return &Result{NoWork: true}, nil
+	}
+	plan, err := withConn(ctx, e, func(c *pool.Conn) (*schema.BankIndexPlan, error) {
+		return schema.PlanBankVectorIndexes(ctx, c.Conn, e.Names, bankID, minRows, grew)
+	})
+	if err != nil {
+		slog.WarnContext(ctx, fmt.Sprintf("Vector index planning failed for bank %s: %v", bankID, err))
+		return &Result{NoWork: true}, nil
+	}
+	if plan.IsEmpty() {
+		return &Result{NoWork: true}, nil
+	}
+	interval := e.Config.Static.VectorIndexMaintenanceMinIntervalSeconds
+	since := e.Clock.Now().UTC().Add(-time.Duration(interval) * time.Second)
+	recent, err := withConn(ctx, e, func(c *pool.Conn) (bool, error) {
+		var one int
+		err := c.QueryRow(ctx, `
+                        SELECT 1 FROM `+e.Names.Table(ctx, "async_operations")+`
+                        WHERE bank_id = $1 AND operation_type = 'vector_index_maintenance'
+                          AND created_at > $2
+                        LIMIT 1
+                        `, bankID, since).Scan(&one)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return false, nil
+		}
+		return err == nil, err
+	})
+	if err != nil {
+		slog.WarnContext(ctx, fmt.Sprintf("Vector index cooldown check failed for bank %s: %v", bankID, err))
+	}
+	if recent {
+		slog.DebugContext(ctx, fmt.Sprintf("Vector index maintenance for bank %s deferred: reconciled within the last %ds", bankID, interval))
+		return &Result{NoWork: true}, nil
+	}
+	return Submit(ctx, e, Request{BankID: bankID, OperationType: "vector_index_maintenance", TaskType: "vector_index_maintenance",
+		DedupeByBank: true, DedupeByBankIncludesProcessing: true})
 }
 
 // RefreshOptions are the options of a mental model refresh submit; Mode is "" or "full".

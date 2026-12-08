@@ -1,0 +1,68 @@
+{
+ "name": "entry-corpus-R47-webhook-sync",
+ "description": "P2.29: the accepted retain requests of corpus/retain/R47-webhook-sync.yaml through retain_batch_async with the retain.completed outbox factory, as the worker (async: a processing operation row, then completion) and the sync HTTP path (return_usage) call it; then the invariants.",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "r47-webhook"
+   }
+  },
+  {
+   "name": "02-retain-1",
+   "op": "retain_batch_async",
+   "args": {
+    "bank_id": "r47-webhook",
+    "contents": [
+     {
+      "content": "Gesa Imkamp booked the village hall for the spring flea market on 21 March.",
+      "event_date": {
+       "$dt": "2026-02-08T10:00:00+01:00"
+      },
+      "document_id": "flea-market"
+     }
+    ],
+    "outbox": true,
+    "return_usage": true
+   },
+   "dump": true
+  },
+  {
+   "name": "03-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1m"
+   }
+  },
+  {
+   "name": "04-retain-2",
+   "op": "retain_batch_async",
+   "args": {
+    "bank_id": "r47-webhook",
+    "contents": [
+     {
+      "content": "Twenty-four stalls are planned; Nils Rüther collects the stall fees.",
+      "event_date": {
+       "$dt": "2026-02-08T10:30:00+01:00"
+      },
+      "document_id": "flea-stalls"
+     }
+    ],
+    "outbox": true,
+    "return_usage": true
+   },
+   "dump": true
+  },
+  {
+   "name": "05-invariants",
+   "op": "invariants",
+   "args": {}
+  }
+ ],
+ "env": {
+  "HINDSIGHT_API_WEBHOOK_URL": "http://127.0.0.1:9/hook",
+  "HINDSIGHT_API_WEBHOOK_EVENT_TYPES": "retain.completed",
+  "HINDSIGHT_API_WEBHOOK_ALLOWED_HOSTS": "127.0.0.1"
+ }
+}

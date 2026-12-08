@@ -21,6 +21,8 @@ func TestNames(t *testing.T) {
 		{TableExplicit("async_operations", "tenant_a"), `"tenant_a".async_operations`},
 		{TableExplicit("async_operations", ""), "async_operations"},
 		{StoreTableExplicit("chunks", "s"), `"s".chunks`},
+		{CurrentSchema(ctx), ""},
+		{CurrentSchema(tenant), `Ten"ant`},
 	} {
 		if c.got != c.want {
 			t.Errorf("got %s, want %s", c.got, c.want)

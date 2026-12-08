@@ -1,0 +1,900 @@
+{
+ "name": "entry-lifecycle-fail-on-errors",
+ "description": "P2.29: the lifecycle file with HINDSIGHT_API_FAIL_ON_EXTRACTION_ERRORS=true: a child or operation whose result_metadata counts extraction errors is marked failed (with completed_at) instead of completed.",
+ "steps": [
+  {
+   "name": "001-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "op-life"
+   }
+  },
+  {
+   "name": "002-seed",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, result_metadata, error_message, worker_id, claimed_at, completed_at) VALUES\n('00000000-0000-4000-8000-000000001000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 2, \"total_tokens\": 30, \"num_sub_batches\": 2, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000001001', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000001000\", \"sub_batch_index\": 1, \"total_sub_batches\": 2, \"unit_ids_count\": 2, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e0\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000001002', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000001000\", \"sub_batch_index\": 2, \"total_sub_batches\": 2, \"unit_ids_count\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"e1\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000002000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 2, \"total_tokens\": 30, \"num_sub_batches\": 2, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000002001', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000002000\", \"sub_batch_index\": 1, \"total_sub_batches\": 2, \"unit_ids_count\": 2, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e0\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000002002', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000002000\", \"sub_batch_index\": 2, \"total_sub_batches\": 2}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000003000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 2, \"total_tokens\": 30, \"num_sub_batches\": 2, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000003001', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000003000\", \"sub_batch_index\": 1, \"total_sub_batches\": 2, \"unit_ids_count\": 2, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e0\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000003002', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000003000\", \"sub_batch_index\": 2, \"total_sub_batches\": 2}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000004000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 2, \"total_tokens\": 30, \"num_sub_batches\": 2, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000004001', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000004000\", \"sub_batch_index\": 1, \"total_sub_batches\": 2, \"unit_ids_count\": 2, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e0\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000004002', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000004000\", \"sub_batch_index\": 2, \"total_sub_batches\": 2, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p1\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000005000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 2, \"total_tokens\": 30, \"num_sub_batches\": 2, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000005001', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000005000\", \"sub_batch_index\": 1, \"total_sub_batches\": 2}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000005002', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000005000\", \"sub_batch_index\": 2, \"total_sub_batches\": 2, \"unit_ids_count\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"e1\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000006000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 2, \"total_tokens\": 30, \"num_sub_batches\": 2, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000006001', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000006000\", \"sub_batch_index\": 1, \"total_sub_batches\": 2}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000006002', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000006000\", \"sub_batch_index\": 2, \"total_sub_batches\": 2}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000007000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 2, \"total_tokens\": 30, \"num_sub_batches\": 2, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000007001', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000007000\", \"sub_batch_index\": 1, \"total_sub_batches\": 2}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000007002', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000007000\", \"sub_batch_index\": 2, \"total_sub_batches\": 2}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000008000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 2, \"total_tokens\": 30, \"num_sub_batches\": 2, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000008001', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000008000\", \"sub_batch_index\": 1, \"total_sub_batches\": 2}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000008002', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000008000\", \"sub_batch_index\": 2, \"total_sub_batches\": 2, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p1\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000009000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 2, \"total_tokens\": 30, \"num_sub_batches\": 2, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000009001', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000009000\", \"sub_batch_index\": 1, \"total_sub_batches\": 2}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000009002', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000009000\", \"sub_batch_index\": 2, \"total_sub_batches\": 2, \"unit_ids_count\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"e1\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-00000000a000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 2, \"total_tokens\": 30, \"num_sub_batches\": 2, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000000a001', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000000a000\", \"sub_batch_index\": 1, \"total_sub_batches\": 2}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000000a002', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000000a000\", \"sub_batch_index\": 2, \"total_sub_batches\": 2}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-00000000b000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 2, \"total_tokens\": 30, \"num_sub_batches\": 2, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000000b001', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000000b000\", \"sub_batch_index\": 1, \"total_sub_batches\": 2}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000000b002', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000000b000\", \"sub_batch_index\": 2, \"total_sub_batches\": 2}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000000c000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 2, \"total_tokens\": 30, \"num_sub_batches\": 2, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000000c001', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000000c000\", \"sub_batch_index\": 1, \"total_sub_batches\": 2}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000000c002', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000000c000\", \"sub_batch_index\": 2, \"total_sub_batches\": 2, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p1\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000000d000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 2, \"total_tokens\": 30, \"num_sub_batches\": 2, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000000d001', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000000d000\", \"sub_batch_index\": 1, \"total_sub_batches\": 2, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p0\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000000d002', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000000d000\", \"sub_batch_index\": 2, \"total_sub_batches\": 2, \"unit_ids_count\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"e1\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-00000000e000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 2, \"total_tokens\": 30, \"num_sub_batches\": 2, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000000e001', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000000e000\", \"sub_batch_index\": 1, \"total_sub_batches\": 2, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p0\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000000e002', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000000e000\", \"sub_batch_index\": 2, \"total_sub_batches\": 2}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-00000000f000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 2, \"total_tokens\": 30, \"num_sub_batches\": 2, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000000f001', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000000f000\", \"sub_batch_index\": 1, \"total_sub_batches\": 2, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p0\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000000f002', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000000f000\", \"sub_batch_index\": 2, \"total_sub_batches\": 2}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000010000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 2, \"total_tokens\": 30, \"num_sub_batches\": 2, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000010001', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000010000\", \"sub_batch_index\": 1, \"total_sub_batches\": 2, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p0\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000010002', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000010000\", \"sub_batch_index\": 2, \"total_sub_batches\": 2, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p1\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000011000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000011001', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000011000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"unit_ids_count\": 2, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e0\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000011002', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000011000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"unit_ids_count\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"e1\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000011003', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000011000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"unit_ids_count\": 4, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e2\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000012000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000012001', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000012000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"unit_ids_count\": 2, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e0\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000012002', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000012000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"unit_ids_count\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"e1\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000012003', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000012000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000013000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000013001', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000013000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"unit_ids_count\": 2, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e0\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000013002', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000013000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"unit_ids_count\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"e1\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000013003', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000013000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000014000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000014001', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000014000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"unit_ids_count\": 2, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e0\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000014002', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000014000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"unit_ids_count\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"e1\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000014003', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000014000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p2\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000015000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000015001', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000015000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"unit_ids_count\": 2, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e0\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000015002', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000015000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000015003', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000015000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"unit_ids_count\": 4, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e2\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000016000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000016001', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000016000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"unit_ids_count\": 2, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e0\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000016002', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000016000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000016003', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000016000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000017000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000017001', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000017000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"unit_ids_count\": 2, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e0\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000017002', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000017000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000017003', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000017000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000018000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000018001', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000018000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"unit_ids_count\": 2, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e0\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000018002', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000018000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000018003', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000018000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p2\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000019000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000019001', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000019000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"unit_ids_count\": 2, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e0\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000019002', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000019000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000019003', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000019000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"unit_ids_count\": 4, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e2\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-00000001a000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000001a001', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000001a000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"unit_ids_count\": 2, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e0\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-00000001a002', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000001a000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000001a003', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000001a000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-00000001b000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000001b001', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000001b000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"unit_ids_count\": 2, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e0\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-00000001b002', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000001b000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000001b003', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000001b000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000001c000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000001c001', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000001c000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"unit_ids_count\": 2, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e0\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-00000001c002', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000001c000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000001c003', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000001c000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p2\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000001d000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000001d001', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000001d000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"unit_ids_count\": 2, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e0\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-00000001d002', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000001d000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p1\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000001d003', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000001d000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"unit_ids_count\": 4, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e2\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-00000001e000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000001e001', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000001e000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"unit_ids_count\": 2, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e0\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-00000001e002', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000001e000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p1\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000001e003', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000001e000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-00000001f000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000001f001', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000001f000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"unit_ids_count\": 2, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e0\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-00000001f002', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000001f000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p1\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000001f003', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000001f000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000020000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000020001', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000020000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"unit_ids_count\": 2, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e0\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000020002', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000020000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p1\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000020003', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000020000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p2\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000021000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000021001', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000021000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000021002', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000021000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"unit_ids_count\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"e1\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000021003', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000021000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"unit_ids_count\": 4, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e2\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000022000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000022001', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000022000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000022002', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000022000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"unit_ids_count\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"e1\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000022003', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000022000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000023000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000023001', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000023000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000023002', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000023000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"unit_ids_count\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"e1\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000023003', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000023000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000024000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000024001', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000024000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000024002', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000024000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"unit_ids_count\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"e1\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000024003', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000024000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p2\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000025000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000025001', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000025000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000025002', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000025000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000025003', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000025000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"unit_ids_count\": 4, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e2\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000026000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000026001', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000026000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000026002', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000026000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000026003', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000026000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000027000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000027001', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000027000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000027002', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000027000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000027003', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000027000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000028000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000028001', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000028000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000028002', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000028000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000028003', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000028000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p2\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000029000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000029001', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000029000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000029002', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000029000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000029003', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000029000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"unit_ids_count\": 4, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e2\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-00000002a000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000002a001', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000002a000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-00000002a002', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000002a000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000002a003', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000002a000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-00000002b000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000002b001', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000002b000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-00000002b002', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000002b000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000002b003', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000002b000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000002c000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000002c001', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000002c000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-00000002c002', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000002c000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000002c003', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000002c000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p2\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000002d000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000002d001', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000002d000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-00000002d002', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000002d000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p1\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000002d003', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000002d000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"unit_ids_count\": 4, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e2\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-00000002e000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000002e001', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000002e000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-00000002e002', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000002e000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p1\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000002e003', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000002e000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-00000002f000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000002f001', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000002f000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-00000002f002', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000002f000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p1\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000002f003', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000002f000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000030000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000030001', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000030000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000030002', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000030000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p1\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000030003', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000030000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p2\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000031000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000031001', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000031000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000031002', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000031000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"unit_ids_count\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"e1\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000031003', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000031000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"unit_ids_count\": 4, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e2\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000032000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000032001', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000032000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000032002', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000032000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"unit_ids_count\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"e1\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000032003', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000032000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000033000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000033001', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000033000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000033002', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000033000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"unit_ids_count\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"e1\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000033003', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000033000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000034000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000034001', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000034000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000034002', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000034000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"unit_ids_count\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"e1\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000034003', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000034000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p2\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000035000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000035001', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000035000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000035002', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000035000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000035003', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000035000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"unit_ids_count\": 4, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e2\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000036000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000036001', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000036000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000036002', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000036000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000036003', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000036000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000037000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000037001', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000037000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000037002', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000037000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000037003', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000037000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000038000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000038001', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000038000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000038002', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000038000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000038003', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000038000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p2\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000039000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000039001', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000039000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000039002', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000039000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000039003', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000039000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"unit_ids_count\": 4, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e2\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-00000003a000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000003a001', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000003a000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000003a002', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000003a000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000003a003', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000003a000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-00000003b000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000003b001', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000003b000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000003b002', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000003b000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000003b003', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000003b000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000003c000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000003c001', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000003c000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000003c002', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000003c000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000003c003', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000003c000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p2\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000003d000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000003d001', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000003d000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000003d002', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000003d000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p1\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000003d003', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000003d000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"unit_ids_count\": 4, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e2\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-00000003e000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000003e001', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000003e000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000003e002', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000003e000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p1\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000003e003', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000003e000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-00000003f000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000003f001', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000003f000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000003f002', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000003f000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p1\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000003f003', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000003f000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000040000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000040001', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000040000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000040002', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000040000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p1\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000040003', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000040000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p2\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000041000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000041001', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000041000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p0\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000041002', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000041000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"unit_ids_count\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"e1\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000041003', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000041000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"unit_ids_count\": 4, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e2\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000042000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000042001', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000042000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p0\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000042002', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000042000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"unit_ids_count\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"e1\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000042003', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000042000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000043000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000043001', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000043000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p0\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000043002', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000043000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"unit_ids_count\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"e1\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000043003', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000043000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000044000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000044001', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000044000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p0\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000044002', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000044000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"unit_ids_count\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"e1\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000044003', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000044000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p2\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000045000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000045001', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000045000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p0\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000045002', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000045000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000045003', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000045000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"unit_ids_count\": 4, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e2\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-000000046000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000046001', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000046000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p0\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000046002', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000046000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000046003', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000046000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000047000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000047001', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000047000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p0\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000047002', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000047000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000047003', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000047000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000048000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000048001', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000048000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p0\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000048002', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000048000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-000000048003', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000048000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p2\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000049000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000049001', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000049000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p0\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000049002', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000049000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000049003', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000049000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"unit_ids_count\": 4, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e2\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-00000004a000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000004a001', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000004a000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p0\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000004a002', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000004a000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000004a003', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000004a000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-00000004b000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000004b001', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000004b000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p0\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000004b002', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000004b000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000004b003', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000004b000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000004c000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000004c001', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000004c000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p0\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000004c002', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000004c000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000004c003', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000004c000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p2\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000004d000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000004d001', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000004d000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p0\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000004d002', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000004d000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p1\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000004d003', 'op-life', 'retain', 'completed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000004d000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"unit_ids_count\": 4, \"extraction_errors_count\": 0, \"extraction_errors_sample\": [\"e2\"]}', NULL, 'w', now(), now()),\n('00000000-0000-4000-8000-00000004e000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000004e001', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000004e000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p0\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000004e002', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000004e000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p1\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000004e003', 'op-life', 'retain', 'failed', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000004e000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', 'RuntimeError: boom\n\nTraceback:\nTraceback line', 'w', now(), NULL),\n('00000000-0000-4000-8000-00000004f000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-00000004f001', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000004f000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p0\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000004f002', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000004f000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p1\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-00000004f003', 'op-life', 'retain', 'cancelled', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-00000004f000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000050000', 'op-life', 'batch_retain', 'pending', '{\"items_count\": 3, \"total_tokens\": 30, \"num_sub_batches\": 3, \"is_parent\": true}', NULL, NULL, NULL, NULL),\n('00000000-0000-4000-8000-000000050001', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000050000\", \"sub_batch_index\": 1, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p0\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000050002', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000050000\", \"sub_batch_index\": 2, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p1\"]}', NULL, 'w', now(), NULL),\n('00000000-0000-4000-8000-000000050003', 'op-life', 'retain', 'processing', '{\"items_count\": 1, \"parent_operation_id\": \"00000000-0000-4000-8000-000000050000\", \"sub_batch_index\": 3, \"total_sub_batches\": 3, \"extraction_errors_count\": 1, \"extraction_errors_sample\": [\"p2\"]}', NULL, 'w', now(), NULL)"
+   },
+   "dump": true
+  },
+  {
+   "name": "003-c03-k1-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000004002"
+   }
+  },
+  {
+   "name": "004-c03-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000004002"
+   }
+  },
+  {
+   "name": "005-c07-k1-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000008002"
+   }
+  },
+  {
+   "name": "006-c07-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000008002"
+   }
+  },
+  {
+   "name": "007-c11-k1-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000000c002"
+   }
+  },
+  {
+   "name": "008-c11-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000000c002"
+   }
+  },
+  {
+   "name": "009-c12-k0-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000000d001"
+   }
+  },
+  {
+   "name": "010-c12-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000000d001"
+   }
+  },
+  {
+   "name": "011-c13-k0-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000000e001",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "012-c13-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000000e001"
+   }
+  },
+  {
+   "name": "013-c14-k0-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000000f001"
+   }
+  },
+  {
+   "name": "014-c14-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000000f001"
+   }
+  },
+  {
+   "name": "015-c15-k0-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000010001",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "016-c15-k1-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000010002"
+   }
+  },
+  {
+   "name": "017-c15-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000010001"
+   }
+  },
+  {
+   "name": "018-c19-k2-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000014003",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "019-c19-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000014003"
+   }
+  },
+  {
+   "name": "020-c23-k2-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000018003",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "021-c23-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000018003"
+   }
+  },
+  {
+   "name": "022-c27-k2-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000001c003",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "023-c27-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000001c003"
+   }
+  },
+  {
+   "name": "024-c28-k1-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000001d002",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "025-c28-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000001d002"
+   }
+  },
+  {
+   "name": "026-c29-k1-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000001e002"
+   }
+  },
+  {
+   "name": "027-c29-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000001e002"
+   }
+  },
+  {
+   "name": "028-c30-k1-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000001f002",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "029-c30-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000001f002"
+   }
+  },
+  {
+   "name": "030-c31-k1-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000020002"
+   }
+  },
+  {
+   "name": "031-c31-k2-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000020003",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "032-c31-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000020002"
+   }
+  },
+  {
+   "name": "033-c35-k2-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000024003",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "034-c35-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000024003"
+   }
+  },
+  {
+   "name": "035-c39-k2-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000028003",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "036-c39-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000028003"
+   }
+  },
+  {
+   "name": "037-c43-k2-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000002c003",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "038-c43-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000002c003"
+   }
+  },
+  {
+   "name": "039-c44-k1-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000002d002",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "040-c44-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000002d002"
+   }
+  },
+  {
+   "name": "041-c45-k1-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000002e002"
+   }
+  },
+  {
+   "name": "042-c45-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000002e002"
+   }
+  },
+  {
+   "name": "043-c46-k1-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000002f002",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "044-c46-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000002f002"
+   }
+  },
+  {
+   "name": "045-c47-k1-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000030002"
+   }
+  },
+  {
+   "name": "046-c47-k2-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000030003",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "047-c47-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000030002"
+   }
+  },
+  {
+   "name": "048-c51-k2-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000034003",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "049-c51-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000034003"
+   }
+  },
+  {
+   "name": "050-c55-k2-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000038003",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "051-c55-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000038003"
+   }
+  },
+  {
+   "name": "052-c59-k2-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000003c003",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "053-c59-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000003c003"
+   }
+  },
+  {
+   "name": "054-c60-k1-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000003d002",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "055-c60-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000003d002"
+   }
+  },
+  {
+   "name": "056-c61-k1-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000003e002"
+   }
+  },
+  {
+   "name": "057-c61-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000003e002"
+   }
+  },
+  {
+   "name": "058-c62-k1-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000003f002",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "059-c62-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000003f002"
+   }
+  },
+  {
+   "name": "060-c63-k1-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000040002"
+   }
+  },
+  {
+   "name": "061-c63-k2-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000040003",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "062-c63-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000040002"
+   }
+  },
+  {
+   "name": "063-c64-k0-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000041001"
+   }
+  },
+  {
+   "name": "064-c64-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000041001"
+   }
+  },
+  {
+   "name": "065-c65-k0-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000042001",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "066-c65-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000042001"
+   }
+  },
+  {
+   "name": "067-c66-k0-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000043001"
+   }
+  },
+  {
+   "name": "068-c66-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000043001"
+   }
+  },
+  {
+   "name": "069-c67-k0-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000044001",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "070-c67-k2-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000044003",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "071-c67-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000044001"
+   }
+  },
+  {
+   "name": "072-c68-k0-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000045001"
+   }
+  },
+  {
+   "name": "073-c68-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000045001"
+   }
+  },
+  {
+   "name": "074-c69-k0-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000046001",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "075-c69-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000046001"
+   }
+  },
+  {
+   "name": "076-c70-k0-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000047001"
+   }
+  },
+  {
+   "name": "077-c70-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000047001"
+   }
+  },
+  {
+   "name": "078-c71-k0-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000048001",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "079-c71-k2-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000048003",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "080-c71-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000048001"
+   }
+  },
+  {
+   "name": "081-c72-k0-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000049001"
+   }
+  },
+  {
+   "name": "082-c72-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000049001"
+   }
+  },
+  {
+   "name": "083-c73-k0-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000004a001",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "084-c73-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000004a001"
+   }
+  },
+  {
+   "name": "085-c74-k0-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000004b001"
+   }
+  },
+  {
+   "name": "086-c74-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000004b001"
+   }
+  },
+  {
+   "name": "087-c75-k0-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000004c001",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "088-c75-k2-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000004c003",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "089-c75-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000004c001"
+   }
+  },
+  {
+   "name": "090-c76-k0-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000004d001"
+   }
+  },
+  {
+   "name": "091-c76-k1-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000004d002",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "092-c76-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000004d001"
+   }
+  },
+  {
+   "name": "093-c77-k0-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000004e001",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "094-c77-k1-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000004e002"
+   }
+  },
+  {
+   "name": "095-c77-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000004e001"
+   }
+  },
+  {
+   "name": "096-c78-k0-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000004f001"
+   }
+  },
+  {
+   "name": "097-c78-k1-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000004f002",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "098-c78-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000004f001"
+   }
+  },
+  {
+   "name": "099-c79-k0-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000050001",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "100-c79-k1-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000050002"
+   }
+  },
+  {
+   "name": "101-c79-k2-fail",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000050003",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "102-c79-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000050001"
+   }
+  },
+  {
+   "name": "103-single-op",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload, result_metadata) VALUES ('00000000-0000-4000-8000-0000000f0001', 'op-life', 'retain', 'processing', 'drive', now(), '{}'::jsonb, '{\"items_count\": 2, \"extraction_errors_count\": 2, \"extraction_errors_sample\": [\"x\", \"y\"]}'::jsonb)"
+   }
+  },
+  {
+   "name": "104-single-progress",
+   "op": "engine._write_operation_progress",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-0000000f0001",
+    "stage": "storing",
+    "processed": 1,
+    "total": 2,
+    "detail": {
+     "facts_committed": 3
+    }
+   }
+  },
+  {
+   "name": "105-single-outcome",
+   "op": "engine._write_retain_outcome_metadata",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-0000000f0001",
+    "unit_ids": [
+     [
+      "00000000-0000-4000-8000-0000000a0001"
+     ],
+     []
+    ]
+   }
+  },
+  {
+   "name": "106-alive-processing",
+   "op": "engine._check_op_alive",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-0000000f0001"
+   }
+  },
+  {
+   "name": "107-single-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-0000000f0001"
+   }
+  },
+  {
+   "name": "108-single-complete-again",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-0000000f0001"
+   }
+  },
+  {
+   "name": "109-single-fail-after",
+   "op": "engine._mark_operation_failed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-0000000f0001",
+    "error_message": "RuntimeError: boom",
+    "error_traceback": "Traceback line"
+   }
+  },
+  {
+   "name": "110-alive-missing",
+   "op": "engine._check_op_alive",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-0000000fffff"
+   }
+  },
+  {
+   "name": "111-alive-cancelled",
+   "op": "engine._check_op_alive",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000003001"
+   }
+  },
+  {
+   "name": "112-alive-bad-id",
+   "op": "engine._check_op_alive",
+   "args": {
+    "operation_id": "not-a-uuid"
+   }
+  },
+  {
+   "name": "113-missing-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-0000000ffffe"
+   }
+  },
+  {
+   "name": "114-outcome-no-op",
+   "op": "engine._write_retain_outcome_metadata",
+   "args": {
+    "operation_id": null,
+    "unit_ids": [
+     [
+      "x"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "115-dump",
+   "op": "dump",
+   "args": {}
+  }
+ ],
+ "env": {
+  "HINDSIGHT_API_FAIL_ON_EXTRACTION_ERRORS": "true"
+ }
+}

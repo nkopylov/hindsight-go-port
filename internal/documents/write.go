@@ -126,7 +126,7 @@ func (s *Service) Delete(ctx context.Context, rc *engine.RequestContext, bankID,
 		if _, err := submit.GraphMaintenance(ctx, s.e, rc, bankID, nil, true); err != nil {
 			slog.WarnContext(ctx, fmt.Sprintf("Failed to submit graph maintenance after document deletion for bank %s: %v", bankID, err))
 		}
-		_, _ = submit.VectorIndexMaintenance(ctx, s.e, rc, bankID)
+		_, _ = submit.VectorIndexMaintenance(ctx, s.e, rc, bankID, false)
 	}
 	return &res, nil
 }

@@ -1,0 +1,320 @@
+{
+ "name": "entry-split",
+ "description": "P2.29 (10 §9.1-9.3, §15 p.6): retain_batch_tokens=300 so retain_batch_async splits. Packed multi-item sub-batches, an oversized single item sliced per chunk run under one operation (progress, checkpoints, outcome), an oversized append onto a stored document (append base, prepended chunk count), items sharing a document id (one pass per document, a webhook row per document), batch-level document_id and document_tags, sanitized items and blank caller entities, a cancelled operation (no writes, no outcome) in both paths, and an append without a document id (InvalidRetainRequestError).",
+ "env": {
+  "HINDSIGHT_API_RETAIN_BATCH_TOKENS": "300",
+  "HINDSIGHT_API_WEBHOOK_URL": "http://127.0.0.1:9/hook",
+  "HINDSIGHT_API_WEBHOOK_EVENT_TYPES": "retain.completed",
+  "HINDSIGHT_API_WEBHOOK_ALLOWED_HOSTS": "127.0.0.1"
+ },
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "en-split"
+   }
+  },
+  {
+   "name": "02-packed",
+   "op": "retain_batch_async",
+   "args": {
+    "bank_id": "en-split",
+    "outbox": true,
+    "return_usage": true,
+    "contents": [
+     {
+      "content": "Ilse Brandt repainted the fence of the allotment garden on Saturday. Ilse Brandt repainted the fence of the allotment garden on Saturday. Ilse Brandt repainted the fence of the allotment garden on Saturday. Ilse Brandt repainted the fence of the allotment garden on Saturday. Ilse Brandt repainted the fence of the allotment garden on Saturday. Ilse Brandt repainted the fence of the allotment garden on Saturday. ",
+      "event_date": {
+       "$dt": "2026-04-01T09:00:00+02:00"
+      },
+      "document_id": "note-0",
+      "tags": [
+       "garden"
+      ]
+     },
+     {
+      "content": "Jonas Weber borrowed the lawn mower from the allotment shed. Jonas Weber borrowed the lawn mower from the allotment shed. Jonas Weber borrowed the lawn mower from the allotment shed. Jonas Weber borrowed the lawn mower from the allotment shed. Jonas Weber borrowed the lawn mower from the allotment shed. Jonas Weber borrowed the lawn mower from the allotment shed. ",
+      "event_date": {
+       "$dt": "2026-04-02T09:00:00+02:00"
+      },
+      "document_id": "note-1",
+      "tags": [
+       "garden"
+      ]
+     },
+     {
+      "content": "The allotment club meets every first Monday in the community room. The allotment club meets every first Monday in the community room. The allotment club meets every first Monday in the community room. The allotment club meets every first Monday in the community room. The allotment club meets every first Monday in the community room. The allotment club meets every first Monday in the community room. ",
+      "event_date": {
+       "$dt": "2026-04-03T09:00:00+02:00"
+      },
+      "document_id": "note-2",
+      "tags": [
+       "garden"
+      ]
+     },
+     {
+      "content": "Mira Koch planted three rows of beans next to the compost heap. Mira Koch planted three rows of beans next to the compost heap. Mira Koch planted three rows of beans next to the compost heap. Mira Koch planted three rows of beans next to the compost heap. Mira Koch planted three rows of beans next to the compost heap. Mira Koch planted three rows of beans next to the compost heap. ",
+      "event_date": {
+       "$dt": "2026-04-04T09:00:00+02:00"
+      },
+      "document_id": "note-3",
+      "tags": [
+       "garden"
+      ]
+     },
+     {
+      "content": "Rainwater from the shed roof now fills two blue barrels. Rainwater from the shed roof now fills two blue barrels. Rainwater from the shed roof now fills two blue barrels. Rainwater from the shed roof now fills two blue barrels. Rainwater from the shed roof now fills two blue barrels. Rainwater from the shed roof now fills two blue barrels. ",
+      "event_date": {
+       "$dt": "2026-04-05T09:00:00+02:00"
+      },
+      "document_id": "note-4",
+      "tags": [
+       "garden"
+      ]
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "03-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1h"
+   }
+  },
+  {
+   "name": "04-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload, result_metadata) VALUES ('00000000-0000-4000-8000-0000000e0001', 'en-split', 'retain', 'processing', 'drive', now(), '{}'::jsonb, '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "05-oversized",
+   "op": "retain_batch_async",
+   "args": {
+    "bank_id": "en-split",
+    "outbox": true,
+    "operation_id": "00000000-0000-4000-8000-0000000e0001",
+    "contents": [
+     {
+      "content": "Olga Berg restored the old mill on the Wupper river in the spring (garden 1). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 2). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 3). In summer the mill hosted a market where Clara Novak sold rye bread (garden 4). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 5). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 6). The regional paper Rheinische Post wrote a long article about the mill (garden 7). Olga Berg restored the old mill on the Wupper river in the spring (garden 8). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 9). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 10). In summer the mill hosted a market where Clara Novak sold rye bread (garden 11). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 12). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 13). The regional paper Rheinische Post wrote a long article about the mill (garden 14). Olga Berg restored the old mill on the Wupper river in the spring (garden 15). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 16). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 17).\n\nIn summer the mill hosted a market where Clara Novak sold rye bread (garden 18). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 19). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 20). The regional paper Rheinische Post wrote a long article about the mill (garden 21). Olga Berg restored the old mill on the Wupper river in the spring (garden 22). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 23). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 24). In summer the mill hosted a market where Clara Novak sold rye bread (garden 25). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 26). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 27). The regional paper Rheinische Post wrote a long article about the mill (garden 28). Olga Berg restored the old mill on the Wupper river in the spring (garden 29). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 30). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 31). In summer the mill hosted a market where Clara Novak sold rye bread (garden 32). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 33). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 34).\n\nThe regional paper Rheinische Post wrote a long article about the mill (garden 35). Olga Berg restored the old mill on the Wupper river in the spring (garden 36). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 37). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 38). In summer the mill hosted a market where Clara Novak sold rye bread (garden 39). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 40). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 41). The regional paper Rheinische Post wrote a long article about the mill (garden 42). Olga Berg restored the old mill on the Wupper river in the spring (garden 43). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 44). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 45). In summer the mill hosted a market where Clara Novak sold rye bread (garden 46). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 47). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 48). The regional paper Rheinische Post wrote a long article about the mill (garden 49). Olga Berg restored the old mill on the Wupper river in the spring (garden 50). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 51).\n\nThe village council under mayor Hans Kremer granted the mill a heritage permit (garden 52). In summer the mill hosted a market where Clara Novak sold rye bread (garden 53). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 54). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 55). The regional paper Rheinische Post wrote a long article about the mill (garden 56). Olga Berg restored the old mill on the Wupper river in the spring (garden 57). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 58). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 59). In summer the mill hosted a market where Clara Novak sold rye bread (garden 60). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 61). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 62). The regional paper Rheinische Post wrote a long article about the mill (garden 63). Olga Berg restored the old mill on the Wupper river in the spring (garden 64). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 65). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 66). In summer the mill hosted a market where Clara Novak sold rye bread (garden 67). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 68).\n\nA storm in November damaged the roof and Felix Berg repaired it within a week (garden 69). The regional paper Rheinische Post wrote a long article about the mill (garden 70). Olga Berg restored the old mill on the Wupper river in the spring (garden 71). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 72). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 73). In summer the mill hosted a market where Clara Novak sold rye bread (garden 74). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 75). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 76). The regional paper Rheinische Post wrote a long article about the mill (garden 77). Olga Berg restored the old mill on the Wupper river in the spring (garden 78). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 79). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 80). In summer the mill hosted a market where Clara Novak sold rye bread (garden 81). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 82). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 83). The regional paper Rheinische Post wrote a long article about the mill (garden 84). Olga Berg restored the old mill on the Wupper river in the spring (garden 85).\n\nHer cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 86). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 87). In summer the mill hosted a market where Clara Novak sold rye bread (garden 88). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 89). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 90). The regional paper Rheinische Post wrote a long article about the mill (garden 91). Olga Berg restored the old mill on the Wupper river in the spring (garden 92). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 93). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 94). In summer the mill hosted a market where Clara Novak sold rye bread (garden 95). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 96). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 97). The regional paper Rheinische Post wrote a long article about the mill (garden 98). Olga Berg restored the old mill on the Wupper river in the spring (garden 99). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 100). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 101). In summer the mill hosted a market where Clara Novak sold rye bread (garden 102).",
+      "event_date": {
+       "$dt": "2026-04-10T09:00:00+02:00"
+      },
+      "document_id": "garden-log",
+      "context": "log"
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "06-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-0000000e0001"
+   }
+  },
+  {
+   "name": "07-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1h"
+   }
+  },
+  {
+   "name": "08-oversized-append",
+   "op": "retain_batch_async",
+   "args": {
+    "bank_id": "en-split",
+    "outbox": true,
+    "contents": [
+     {
+      "content": "Olga Berg restored the old mill on the Wupper river in the spring (garden 1). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 2). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 3). In summer the mill hosted a market where Clara Novak sold rye bread (garden 4). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 5). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 6). The regional paper Rheinische Post wrote a long article about the mill (garden 7). Olga Berg restored the old mill on the Wupper river in the spring (garden 8). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 9). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 10). In summer the mill hosted a market where Clara Novak sold rye bread (garden 11). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 12). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 13). The regional paper Rheinische Post wrote a long article about the mill (garden 14). Olga Berg restored the old mill on the Wupper river in the spring (garden 15). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 16). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 17).\n\nIn summer the mill hosted a market where Clara Novak sold rye bread (garden 18). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 19). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 20). The regional paper Rheinische Post wrote a long article about the mill (garden 21). Olga Berg restored the old mill on the Wupper river in the spring (garden 22). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 23). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 24). In summer the mill hosted a market where Clara Novak sold rye bread (garden 25). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 26). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 27). The regional paper Rheinische Post wrote a long article about the mill (garden 28). Olga Berg restored the old mill on the Wupper river in the spring (garden 29). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 30). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 31). In summer the mill hosted a market where Clara Novak sold rye bread (garden 32). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 33). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 34).\n\nThe regional paper Rheinische Post wrote a long article about the mill (garden 35). Olga Berg restored the old mill on the Wupper river in the spring (garden 36). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 37). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 38). In summer the mill hosted a market where Clara Novak sold rye bread (garden 39). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 40). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 41). The regional paper Rheinische Post wrote a long article about the mill (garden 42). Olga Berg restored the old mill on the Wupper river in the spring (garden 43). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 44). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 45). In summer the mill hosted a market where Clara Novak sold rye bread (garden 46). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 47). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 48). The regional paper Rheinische Post wrote a long article about the mill (garden 49). Olga Berg restored the old mill on the Wupper river in the spring (garden 50). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 51).\n\nThe village council under mayor Hans Kremer granted the mill a heritage permit (garden 52). In summer the mill hosted a market where Clara Novak sold rye bread (garden 53). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 54). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 55). The regional paper Rheinische Post wrote a long article about the mill (garden 56). Olga Berg restored the old mill on the Wupper river in the spring (garden 57). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 58). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 59). In summer the mill hosted a market where Clara Novak sold rye bread (garden 60). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 61). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 62). The regional paper Rheinische Post wrote a long article about the mill (garden 63). Olga Berg restored the old mill on the Wupper river in the spring (garden 64). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 65). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 66). In summer the mill hosted a market where Clara Novak sold rye bread (garden 67). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 68).",
+      "event_date": {
+       "$dt": "2026-04-11T09:00:00+02:00"
+      },
+      "document_id": "garden-log",
+      "update_mode": "append"
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "09-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1h"
+   }
+  },
+  {
+   "name": "10-shared-documents",
+   "op": "retain_batch_async",
+   "args": {
+    "bank_id": "en-split",
+    "outbox": true,
+    "contents": [
+     {
+      "content": "Ilse Brandt repainted the fence of the allotment garden on Saturday.",
+      "document_id": "shed"
+     },
+     {
+      "content": "Jonas Weber borrowed the lawn mower from the allotment shed."
+     },
+     {
+      "content": "The allotment club meets every first Monday in the community room.",
+      "document_id": "shed",
+      "tags": [
+       "club"
+      ]
+     },
+     {
+      "content": "Mira Koch planted three rows of beans next to the compost heap.",
+      "document_id": "beans"
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "11-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1h"
+   }
+  },
+  {
+   "name": "12-batch-document-id",
+   "op": "retain_batch_async",
+   "args": {
+    "bank_id": "en-split",
+    "outbox": true,
+    "document_id": "minutes",
+    "document_tags": [
+     "club"
+    ],
+    "contents": [
+     {
+      "content": "Minutes: Ilse\u0000 Brandt chairs the meeting.",
+      "entities": [
+       {
+        "text": "Ilse Brandt",
+        "type": null
+       },
+       {
+        "text": "  ",
+        "type": "PERSON"
+       },
+       {
+        "text": null
+       }
+      ]
+     },
+     {
+      "content": null,
+      "document_id": null
+     },
+     {
+      "content": "Rainwater from the shed roof now fills two blue barrels."
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "13-cancelled-op",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload, result_metadata) VALUES ('00000000-0000-4000-8000-0000000e0002', 'en-split', 'retain', 'processing', 'drive', now(), '{}'::jsonb, '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "14-cancel",
+   "op": "sql",
+   "args": {
+    "sql": "UPDATE async_operations SET status = 'cancelled' WHERE operation_id = '00000000-0000-4000-8000-0000000e0002'"
+   }
+  },
+  {
+   "name": "15-cancelled-split",
+   "op": "retain_batch_async",
+   "args": {
+    "bank_id": "en-split",
+    "outbox": true,
+    "operation_id": "00000000-0000-4000-8000-0000000e0002",
+    "contents": [
+     {
+      "content": "Olga Berg restored the old mill on the Wupper river in the spring (garden 1). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 2). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 3). In summer the mill hosted a market where Clara Novak sold rye bread (garden 4). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 5). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 6). The regional paper Rheinische Post wrote a long article about the mill (garden 7). Olga Berg restored the old mill on the Wupper river in the spring (garden 8). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 9). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 10). In summer the mill hosted a market where Clara Novak sold rye bread (garden 11). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 12). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 13). The regional paper Rheinische Post wrote a long article about the mill (garden 14). Olga Berg restored the old mill on the Wupper river in the spring (garden 15). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 16). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 17).\n\nIn summer the mill hosted a market where Clara Novak sold rye bread (garden 18). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 19). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 20). The regional paper Rheinische Post wrote a long article about the mill (garden 21). Olga Berg restored the old mill on the Wupper river in the spring (garden 22). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 23). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 24). In summer the mill hosted a market where Clara Novak sold rye bread (garden 25). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 26). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 27). The regional paper Rheinische Post wrote a long article about the mill (garden 28). Olga Berg restored the old mill on the Wupper river in the spring (garden 29). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 30). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 31). In summer the mill hosted a market where Clara Novak sold rye bread (garden 32). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 33). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 34).\n\nThe regional paper Rheinische Post wrote a long article about the mill (garden 35). Olga Berg restored the old mill on the Wupper river in the spring (garden 36). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 37). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 38). In summer the mill hosted a market where Clara Novak sold rye bread (garden 39). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 40). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 41). The regional paper Rheinische Post wrote a long article about the mill (garden 42). Olga Berg restored the old mill on the Wupper river in the spring (garden 43). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 44). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 45). In summer the mill hosted a market where Clara Novak sold rye bread (garden 46). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 47). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 48). The regional paper Rheinische Post wrote a long article about the mill (garden 49). Olga Berg restored the old mill on the Wupper river in the spring (garden 50). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 51).\n\nThe village council under mayor Hans Kremer granted the mill a heritage permit (garden 52). In summer the mill hosted a market where Clara Novak sold rye bread (garden 53). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 54). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 55). The regional paper Rheinische Post wrote a long article about the mill (garden 56). Olga Berg restored the old mill on the Wupper river in the spring (garden 57). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 58). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 59). In summer the mill hosted a market where Clara Novak sold rye bread (garden 60). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 61). A storm in November damaged the roof and Felix Berg repaired it within a week (garden 62). The regional paper Rheinische Post wrote a long article about the mill (garden 63). Olga Berg restored the old mill on the Wupper river in the spring (garden 64). Her cousin Felix Berg rebuilt the water wheel from oak he bought in Solingen (garden 65). The village council under mayor Hans Kremer granted the mill a heritage permit (garden 66). In summer the mill hosted a market where Clara Novak sold rye bread (garden 67). By autumn Olga Berg trained two apprentices, Jonas Weber and Mira Schulz (garden 68).",
+      "document_id": "never"
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "16-cancelled-op-2",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload, result_metadata) VALUES ('00000000-0000-4000-8000-0000000e0003', 'en-split', 'retain', 'processing', 'drive', now(), '{}'::jsonb, '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "17-cancel-2",
+   "op": "sql",
+   "args": {
+    "sql": "UPDATE async_operations SET status = 'cancelled' WHERE operation_id = '00000000-0000-4000-8000-0000000e0003'"
+   }
+  },
+  {
+   "name": "18-cancelled-groups",
+   "op": "retain_batch_async",
+   "args": {
+    "bank_id": "en-split",
+    "outbox": true,
+    "operation_id": "00000000-0000-4000-8000-0000000e0003",
+    "contents": [
+     {
+      "content": "Ilse Brandt repainted the fence of the allotment garden on Saturday.",
+      "document_id": "dup"
+     },
+     {
+      "content": "Jonas Weber borrowed the lawn mower from the allotment shed.",
+      "document_id": "dup"
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "19-append-without-id",
+   "op": "retain_batch_async",
+   "args": {
+    "bank_id": "en-split",
+    "contents": [
+     {
+      "content": "The allotment club meets every first Monday in the community room.",
+      "update_mode": "append"
+     }
+    ]
+   },
+   "expect": "error"
+  },
+  {
+   "name": "20-empty",
+   "op": "retain_batch_async",
+   "args": {
+    "bank_id": "en-split",
+    "contents": []
+   }
+  },
+  {
+   "name": "21-invariants",
+   "op": "invariants",
+   "args": {}
+  }
+ ]
+}

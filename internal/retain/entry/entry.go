@@ -1,0 +1,679 @@
+// Package entry is the engine's retain entry point: ingress normalization of the items, the
+// shared-document grouping, the token splitter over sub-batches, the operation's outcome metadata
+// and the maintenance a fact insert queues.
+package entry
+
+import (
+	"context"
+	"fmt"
+	"log/slog"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/nkopylov/hindsight-go-port/internal/banks"
+	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
+	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/operations"
+	"github.com/nkopylov/hindsight-go-port/internal/operations/submit"
+	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
+	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/pyval"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/chunking"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/pipeline"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/split"
+	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
+	"github.com/nkopylov/hindsight-go-port/internal/webhooks/outbox"
+)
+
+// InvalidRetainRequestError is a retain item that can never succeed as sent; the API answers 400.
+type InvalidRetainRequestError struct{ Msg string }
+
+func (e *InvalidRetainRequestError) Error() string   { return e.Msg }
+func (e *InvalidRetainRequestError) PyClass() string { return "InvalidRetainRequestError" }
+
+// InternalRequest is one engine-internal retain_batch call over items already sized to fit.
+type InternalRequest struct {
+	BankID           string
+	Items            []pipeline.Item
+	DocumentID       string
+	IsFirstBatch     bool
+	FactTypeOverride string
+	// DocumentTags nil is None.
+	DocumentTags     []string
+	OperationID      string
+	Strategy         string
+	Outbox           pipeline.OutboxFunc
+	OutboxFactory    func([]pipeline.Item) pipeline.OutboxFunc
+	FullDocumentBody *string
+	DocumentBodyHash *string
+	ChunkIndexOffset int
+}
+
+// Runner runs one engine-internal retain: the bank's resolved configuration and strategy, the
+// retain LLM and its trace, the append retry, the pipeline.
+type Runner func(ctx context.Context, r InternalRequest) (pipeline.Result, error)
+
+// Service runs retains against one engine.
+type Service struct {
+	Engine   *engine.Engine
+	Internal Runner
+	// Webhooks fires retain.completed; nil builds no outbox callbacks.
+	Webhooks *outbox.Manager
+	Tokens   *tokenizer.Encoding
+}
+
+// Request is one retain_batch_async call.
+type Request struct {
+	BankID string
+	Items  []pipeline.Item
+	RC     *engine.RequestContext
+	// DocumentID is the deprecated batch-level id, applied to items without the key.
+	DocumentID       string
+	FactTypeOverride string
+	// DocumentTags nil is None: appends without tags then carry the document's tags.
+	DocumentTags  []string
+	OperationID   string
+	Strategy      string
+	Outbox        pipeline.OutboxFunc
+	OutboxFactory func([]pipeline.Item) pipeline.OutboxFunc
+}
+
+// Result is the unit ids per submitted item, the LLM usage and the content tokens extraction
+// read (nil when unknown). A cancelled retain stops between documents or sub-batches and skips
+// the completion side effects.
+type Result struct {
+	MemoryIDs              [][]string
+	Usage                  llm.TokenUsage
+	ProcessedContentTokens *int
+	Cancelled              bool
+}
+
+func mergeProcessed(a, b *int) *int {
+	if a == nil || b == nil {
+		return nil
+	}
+	n := *a + *b
+	return &n
+}
+
+func (s *Service) acquire(ctx context.Context) (*pool.Conn, error) {
+	e := s.Engine
+	return e.Pool.AcquireWithRetry(ctx, time.Duration(e.Config.Static.DBPoolSlowAcquireThresholdSeconds*float64(time.Second)))
+}
+
+func get(it pipeline.Item, key string) any {
+	v, _ := it.Get(key)
+	return v
+}
+
+func has(it pipeline.Item, key string) bool {
+	_, ok := it.Get(key)
+	return ok
+}
+
+func (s *Service) countTokens(items []pipeline.Item) int {
+	n := 0
+	for _, it := range items {
+		c, _ := get(it, "content").(string)
+		n += s.Tokens.Count(c)
+	}
+	return n
+}
+
+// RetainBatchAsync stores the items as memory units: ingress normalization, then one pass per
+// shared document, or the token splitter over the whole batch, then the outcome metadata and the
+// post-insert maintenance.
+func (s *Service) RetainBatchAsync(ctx context.Context, req Request) (Result, error) {
+	if len(req.Items) == 0 {
+		return Result{MemoryIDs: [][]string{}}, nil
+	}
+	e := s.Engine
+	ctx, err := e.Authenticate(ctx, req.RC)
+	if err != nil {
+		return Result{}, err
+	}
+	if _, err := banks.New(e).EnsureBankExists(ctx, req.RC, req.BankID, nil); err != nil {
+		return Result{}, err
+	}
+	items := normalize(req.Items)
+	if req.DocumentID != "" {
+		for _, it := range items {
+			if !has(it, "document_id") {
+				it.Set("document_id", req.DocumentID)
+			}
+		}
+	}
+	if req.DocumentTags == nil {
+		if err := s.carryDocumentTagsOntoAppends(ctx, req.BankID, items); err != nil {
+			return Result{}, err
+		}
+	}
+	if err := s.ValidateRetainUpdateModes(ctx, req.BankID, items); err != nil {
+		return Result{}, err
+	}
+	var explicit []string
+	seen := map[string]bool{}
+	shared := false
+	for _, it := range items {
+		if d, ok := get(it, "document_id").(string); ok && d != "" {
+			explicit = append(explicit, d)
+			if seen[d] {
+				shared = true
+			}
+			seen[d] = true
+		}
+	}
+	if err := s.documentAttachmentKeys(ctx, req.BankID, explicit); err != nil {
+		return Result{}, err
+	}
+	var res Result
+	if !shared {
+		res, err = s.runExecution(ctx, req, items)
+	} else {
+		res, err = s.runGroups(ctx, req, items)
+	}
+	if err != nil || res.Cancelled {
+		return res, err
+	}
+	operations.WriteRetainOutcomeMetadata(ctx, e, req.OperationID, res.MemoryIDs)
+	if err := s.submitPostInsertMaintenance(ctx, req.BankID, req.RC); err != nil {
+		return Result{}, err
+	}
+	return res, nil
+}
+
+// normalize copies the items, sanitizes every string in them (keys included), turns a falsy
+// content into "" and drops caller entities without text, blanking their falsy values.
+func normalize(in []pipeline.Item) []pipeline.Item {
+	out := make([]pipeline.Item, len(in))
+	for i, it := range in {
+		c, _ := llm.SanitizeValue(it).(*pyjson.OrderedMap)
+		if v, ok := c.Get("content"); ok && !pyval.Truthy(v) {
+			c.Set("content", "")
+		}
+		if ents := get(c, "entities"); pyval.Truthy(ents) {
+			if l, ok := ents.([]any); ok {
+				kept := []any{}
+				for _, x := range l {
+					m, ok := x.(*pyjson.OrderedMap)
+					if !ok {
+						continue
+					}
+					text := get(m, "text")
+					if !pyval.Truthy(text) {
+						continue
+					}
+					if t, ok := text.(string); ok && pyfmt.Strip(t) == "" {
+						continue
+					}
+					ent := pyjson.NewOrderedMap()
+					for k, v := range m.All() {
+						if !pyval.Truthy(v) {
+							v = ""
+						}
+						ent.Set(k, v)
+					}
+					kept = append(kept, ent)
+				}
+				c.Set("entities", kept)
+			}
+		}
+		out[i] = c
+	}
+	return out
+}
+
+// carryDocumentTagsOntoAppends gives each append that omits "tags" its document's current tags.
+func (s *Service) carryDocumentTagsOntoAppends(ctx context.Context, bankID string, items []pipeline.Item) error {
+	var appends []pipeline.Item
+	var docs []string
+	for _, it := range items {
+		d, _ := get(it, "document_id").(string)
+		if get(it, "update_mode") == "append" && !has(it, "tags") && d != "" {
+			appends = append(appends, it)
+			if !slices.Contains(docs, d) {
+				docs = append(docs, d)
+			}
+		}
+	}
+	if len(appends) == 0 {
+		return nil
+	}
+	slices.Sort(docs)
+	c, err := s.acquire(ctx)
+	if err != nil {
+		return err
+	}
+	current, err := pg.New(s.Engine.Names).DocumentsTags(ctx, c.Conn, bankID, docs)
+	c.Release()
+	if err != nil {
+		return err
+	}
+	for _, it := range appends {
+		d, _ := get(it, "document_id").(string)
+		if tags := current[d]; len(tags) > 0 {
+			l := make([]any, len(tags))
+			for i, t := range tags {
+				l[i] = t
+			}
+			it.Set("tags", l)
+		}
+	}
+	return nil
+}
+
+// ValidateRetainUpdateModes refuses appends that can never succeed: one without a document id,
+// or any append to a bank that does not store document text.
+func (s *Service) ValidateRetainUpdateModes(ctx context.Context, bankID string, items []pipeline.Item) error {
+	anyAppend := false
+	for _, it := range items {
+		if get(it, "update_mode") == "append" {
+			anyAppend = true
+			if !pyval.Truthy(get(it, "document_id")) {
+				return &InvalidRetainRequestError{Msg: "update_mode='append' requires a document_id"}
+			}
+		}
+	}
+	if !anyAppend {
+		return nil
+	}
+	cfg, err := s.Engine.Resolver.BankConfig(ctx, bankID, true)
+	if err != nil {
+		return err
+	}
+	store, ok := cfg.Get("store_document_text")
+	if !ok {
+		store = true
+	}
+	if !pyval.Truthy(store) {
+		return &InvalidRetainRequestError{Msg: "update_mode='append' is not supported when document text storage " +
+			"(store_document_text / HINDSIGHT_API_STORE_DOCUMENT_TEXT) is disabled: the prior " +
+			"document text is not stored and cannot be appended to. Use update_mode='replace' instead."}
+	}
+	return nil
+}
+
+// documentAttachmentKeys reads where the documents' attachments are stored. Attachments are not
+// written by this port (D9), so the keys are only read, never reclaimed.
+func (s *Service) documentAttachmentKeys(ctx context.Context, bankID string, docs []string) error {
+	if len(docs) == 0 {
+		return nil
+	}
+	var unique []string
+	for _, d := range docs {
+		if !slices.Contains(unique, d) {
+			unique = append(unique, d)
+		}
+	}
+	c, err := s.Engine.Pool.Acquire(ctx)
+	if err != nil {
+		return err
+	}
+	defer c.Release()
+	_, err = pg.New(s.Engine.Names).AttachmentStorageKeys(ctx, c.Conn, bankID, unique)
+	return err
+}
+
+type group struct {
+	documentID *string
+	origins    []int
+	items      []pipeline.Item
+}
+
+// runGroups runs each shared document, and each item without a document id, as one pass in
+// first-appearance order, checking between documents that the operation is still alive.
+func (s *Service) runGroups(ctx context.Context, req Request, items []pipeline.Item) (Result, error) {
+	var groups []*group
+	byDoc := map[string]*group{}
+	for i, it := range items {
+		var doc *string
+		if d, ok := get(it, "document_id").(string); ok {
+			doc = &d
+			if g := byDoc[d]; g != nil {
+				g.origins = append(g.origins, i)
+				g.items = append(g.items, it)
+				continue
+			}
+		}
+		g := &group{documentID: doc, origins: []int{i}, items: []pipeline.Item{it}}
+		groups = append(groups, g)
+		if doc != nil {
+			byDoc[*doc] = g
+		}
+	}
+	res := Result{MemoryIDs: make([][]string, len(items))}
+	for i := range res.MemoryIDs {
+		res.MemoryIDs[i] = []string{}
+	}
+	zero := 0
+	res.ProcessedContentTokens = &zero
+	for gi, g := range groups {
+		if req.OperationID != "" && !operations.CheckOpAlive(ctx, s.Engine, req.OperationID) {
+			slog.InfoContext(ctx, fmt.Sprintf("[BATCH_RETAIN] bank=%s operation %s cancelled, stopping after %d/%d documents",
+				req.BankID, req.OperationID, gi, len(groups)))
+			res.Cancelled = true
+			break
+		}
+		var ob pipeline.OutboxFunc
+		if req.OutboxFactory != nil {
+			ob = req.OutboxFactory(g.items)
+		} else if gi == len(groups)-1 {
+			ob = req.Outbox
+		}
+		docID := ""
+		if g.documentID != nil {
+			docID = *g.documentID
+		}
+		out, err := s.Internal(ctx, InternalRequest{BankID: req.BankID, Items: g.items, DocumentID: docID, IsFirstBatch: true,
+			FactTypeOverride: req.FactTypeOverride, DocumentTags: req.DocumentTags, OperationID: req.OperationID,
+			Strategy: req.Strategy, Outbox: ob})
+		if err != nil {
+			return Result{}, err
+		}
+		for li, origin := range g.origins {
+			if li < len(out.MemoryIDs) {
+				res.MemoryIDs[origin] = out.MemoryIDs[li]
+			}
+		}
+		res.Usage = res.Usage.Add(out.Usage)
+		res.ProcessedContentTokens = mergeProcessed(res.ProcessedContentTokens, out.ProcessedContentTokens)
+	}
+	return res, nil
+}
+
+// runExecution is a batch without a shared document: one pass when it fits the token budget,
+// otherwise the splitter's sub-batches, the first alone and the rest at most
+// retain_subbatch_concurrency at a time, merged back in sub-batch order.
+func (s *Service) runExecution(ctx context.Context, req Request, items []pipeline.Item) (Result, error) {
+	ob := req.Outbox
+	if ob == nil && req.OutboxFactory != nil {
+		ob = req.OutboxFactory(items)
+	}
+	total := s.countTokens(items)
+	budget := s.Engine.Config.Static.RetainBatchTokens
+	if total <= budget {
+		out, err := s.Internal(ctx, InternalRequest{BankID: req.BankID, Items: items, DocumentID: req.DocumentID, IsFirstBatch: true,
+			FactTypeOverride: req.FactTypeOverride, DocumentTags: req.DocumentTags, OperationID: req.OperationID,
+			Strategy: req.Strategy, Outbox: ob, OutboxFactory: req.OutboxFactory})
+		if err != nil {
+			return Result{}, err
+		}
+		return Result{MemoryIDs: out.MemoryIDs, Usage: out.Usage, ProcessedContentTokens: out.ProcessedContentTokens}, nil
+	}
+	slog.InfoContext(ctx, fmt.Sprintf("Large batch detected (%s tokens from %d items). Splitting into sub-batches of ~%s tokens each...",
+		thousands(total), len(items), thousands(budget)))
+	return s.runSubBatches(ctx, req, items, ob, budget)
+}
+
+func (s *Service) chunkingOf(ctx context.Context, req Request) (split.Chunking, split.Screen, error) {
+	res, err := s.Engine.Resolver.Resolve(ctx, req.BankID, true)
+	if err != nil {
+		return split.Chunking{}, split.Screen{}, err
+	}
+	strategy := req.Strategy
+	if strategy == "" {
+		strategy, _ = res.Get("retain_default_strategy").(string)
+	}
+	if strategy != "" {
+		if res, err = s.Engine.Resolver.ApplyStrategy(res, strategy); err != nil {
+			return split.Chunking{}, split.Screen{}, err
+		}
+	}
+	size, err := intSetting(res.Get("retain_chunk_size"), "retain_chunk_size")
+	if err != nil {
+		return split.Chunking{}, split.Screen{}, err
+	}
+	maxAtt, err := intSetting(res.Get("retain_max_attachments_per_chunk"), "retain_max_attachments_per_chunk")
+	if err != nil {
+		return split.Chunking{}, split.Screen{}, err
+	}
+	c := split.Chunking{ChunkSize: size, MaxAttachmentsPerChunk: maxAtt}
+	if v := res.Get("retain_structured_chunk_size"); v != nil {
+		n, err := intSetting(v, "retain_structured_chunk_size")
+		if err != nil {
+			return split.Chunking{}, split.Screen{}, err
+		}
+		c.StructuredChunkSize = &n
+	}
+	return c, split.Screen{MemoryDefense: res.Get("memory_defense")}, nil
+}
+
+func intSetting(v any, name string) (int, error) {
+	switch x := v.(type) {
+	case int64:
+		return int(x), nil
+	case int:
+		return x, nil
+	}
+	return 0, fmt.Errorf("config: %s is %T, want an int", name, v)
+}
+
+type subOutcome struct {
+	index   int
+	origins []int
+	res     pipeline.Result
+}
+
+type subTask struct {
+	done bool
+	out  subOutcome
+	err  error
+}
+
+func (s *Service) runSubBatches(ctx context.Context, req Request, items []pipeline.Item, ob pipeline.OutboxFunc, budget int) (Result, error) {
+	c, screen, err := s.chunkingOf(ctx, req)
+	if err != nil {
+		return Result{}, err
+	}
+	prepend, base, err := s.appendBases(ctx, req.BankID, items, c)
+	if err != nil {
+		return Result{}, err
+	}
+	concurrency := max(1, s.Engine.Config.Static.RetainSubbatchConcurrency)
+	runCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	var mu sync.Mutex
+	cond := sync.NewCond(&mu)
+	var pending []*subTask
+	var collected []subOutcome
+	chunkOffsets := map[string]int{}
+	cancelled := false
+	start := func(sub split.SubBatch, offset int) *subTask {
+		t := &subTask{}
+		var body, hash *string
+		if sub.DocumentBody != nil {
+			body, hash = &sub.DocumentBody.Text, &sub.DocumentBody.ContentHash
+		}
+		r := InternalRequest{BankID: req.BankID, Items: sub.Contents, DocumentID: req.DocumentID, IsFirstBatch: sub.Index == 1,
+			FactTypeOverride: req.FactTypeOverride, DocumentTags: req.DocumentTags, OperationID: req.OperationID,
+			Strategy: req.Strategy, FullDocumentBody: body, DocumentBodyHash: hash, ChunkIndexOffset: offset}
+		if sub.IsLast {
+			r.Outbox, r.OutboxFactory = ob, req.OutboxFactory
+		}
+		go func() {
+			res, err := s.Internal(runCtx, r)
+			mu.Lock()
+			t.done, t.out, t.err = true, subOutcome{index: sub.Index, origins: sub.Origins, res: res}, err
+			cond.Broadcast()
+			mu.Unlock()
+		}()
+		return t
+	}
+	waitAll := func() {
+		mu.Lock()
+		for _, t := range pending {
+			for !t.done {
+				cond.Wait()
+			}
+		}
+		mu.Unlock()
+	}
+	abort := func(err error) (Result, error) {
+		cancel()
+		waitAll()
+		return Result{}, err
+	}
+	for sub, err := range split.IterSubBatches(items, budget, c, screen, base, s.Tokens.Count) {
+		if err != nil {
+			return abort(err)
+		}
+		if req.OperationID != "" && !operations.CheckOpAlive(ctx, s.Engine, req.OperationID) {
+			slog.InfoContext(ctx, fmt.Sprintf("[BATCH_RETAIN] bank=%s operation %s cancelled, stopping after %d sub-batches",
+				req.BankID, req.OperationID, sub.Index-1))
+			cancelled = true
+			cancel()
+			waitAll()
+			pending = nil
+			break
+		}
+		slog.InfoContext(ctx, fmt.Sprintf("Processing sub-batch %d: %d items, %s tokens", sub.Index, len(sub.Contents),
+			thousands(s.countTokens(sub.Contents))))
+		subDoc := req.DocumentID
+		if subDoc == "" && len(sub.Contents) == 1 {
+			subDoc, _ = get(sub.Contents[0], "document_id").(string)
+		}
+		offset := 0
+		if subDoc != "" {
+			offset = chunkOffsets[subDoc]
+			n := sub.ChunkCount
+			if sub.Index == 1 {
+				n += prepend[subDoc]
+			}
+			chunkOffsets[subDoc] = offset + n
+		}
+		t := start(sub, offset)
+		pending = append(pending, t)
+		if sub.Index == 1 {
+			waitAll()
+			pending = nil
+			if t.err != nil {
+				return Result{}, t.err
+			}
+			collected = append(collected, t.out)
+			continue
+		}
+		for len(pending) >= concurrency {
+			mu.Lock()
+			idx := -1
+			for idx < 0 {
+				for i, p := range pending {
+					if p.done {
+						idx = i
+						break
+					}
+				}
+				if idx < 0 {
+					cond.Wait()
+				}
+			}
+			mu.Unlock()
+			done := pending[idx]
+			pending = slices.Delete(pending, idx, idx+1)
+			if done.err != nil {
+				return abort(done.err)
+			}
+			collected = append(collected, done.out)
+		}
+	}
+	if len(pending) > 0 {
+		waitAll()
+		for _, t := range pending {
+			if t.err != nil {
+				return Result{}, t.err
+			}
+			collected = append(collected, t.out)
+		}
+	}
+	slices.SortStableFunc(collected, func(a, b subOutcome) int { return a.index - b.index })
+	res := Result{MemoryIDs: make([][]string, len(items)), Cancelled: cancelled}
+	for i := range res.MemoryIDs {
+		res.MemoryIDs[i] = []string{}
+	}
+	zero := 0
+	res.ProcessedContentTokens = &zero
+	for _, o := range collected {
+		for si, origin := range o.origins {
+			if si < len(o.res.MemoryIDs) {
+				res.MemoryIDs[origin] = append(res.MemoryIDs[origin], o.res.MemoryIDs[si]...)
+			}
+		}
+		res.Usage = res.Usage.Add(o.res.Usage)
+		res.ProcessedContentTokens = mergeProcessed(res.ProcessedContentTokens, o.res.ProcessedContentTokens)
+	}
+	return res, nil
+}
+
+// appendBases reads the stored text of each append's document: the body an oversized append
+// extends, and how many chunks it already holds.
+func (s *Service) appendBases(ctx context.Context, bankID string, items []pipeline.Item, c split.Chunking) (map[string]int, map[string]string, error) {
+	var docs []string
+	for _, it := range items {
+		d, _ := get(it, "document_id").(string)
+		if get(it, "update_mode") == "append" && d != "" && !slices.Contains(docs, d) {
+			docs = append(docs, d)
+		}
+	}
+	slices.Sort(docs)
+	prepend, base := map[string]int{}, map[string]string{}
+	store := pg.New(s.Engine.Names)
+	maxAtt := c.MaxAttachmentsPerChunk
+	for _, d := range docs {
+		conn, err := s.acquire(ctx)
+		if err != nil {
+			return nil, nil, err
+		}
+		text, err := store.DocumentOriginalText(ctx, conn.Conn, bankID, d)
+		conn.Release()
+		if err != nil {
+			return nil, nil, err
+		}
+		if text != nil && *text != "" {
+			base[d] = *text
+			prepend[d] = len(chunking.ChunkText(*text, c.ChunkSize,
+				chunking.Options{StructuredChunkSize: c.StructuredChunkSize, MaxAttachmentsPerChunk: &maxAtt}))
+		}
+	}
+	return prepend, base, nil
+}
+
+// thousands is n with comma digit groups, as format(n, ",").
+func thousands(n int) string {
+	s := strconv.Itoa(n)
+	neg := strings.HasPrefix(s, "-")
+	s = strings.TrimPrefix(s, "-")
+	for i := len(s) - 3; i > 0; i -= 3 {
+		s = s[:i] + "," + s[i:]
+	}
+	if neg {
+		return "-" + s
+	}
+	return s
+}
+
+// submitPostInsertMaintenance queues what every fact insert queues: consolidation when the bank
+// has observations and auto-consolidation on, graph maintenance, and the vector-index plan.
+// Submit failures are logged; only reading the configuration can fail the retain.
+func (s *Service) submitPostInsertMaintenance(ctx context.Context, bankID string, rc *engine.RequestContext) error {
+	e := s.Engine
+	res, err := e.Resolver.Resolve(ctx, bankID, true)
+	if err != nil {
+		return err
+	}
+	if pyval.Truthy(res.Get("enable_observations")) && pyval.Truthy(res.Get("enable_auto_consolidation")) {
+		if _, err := submit.Consolidation(ctx, e, rc, bankID, submit.ConsolidationOptions{}); err != nil {
+			slog.WarnContext(ctx, fmt.Sprintf("Failed to submit consolidation task for bank %s: %v", bankID, err))
+		}
+	}
+	if _, err := submit.GraphMaintenance(ctx, e, rc, bankID, nil, false); err != nil {
+		slog.WarnContext(ctx, fmt.Sprintf("Failed to submit graph maintenance task for bank %s: %v", bankID, err))
+	}
+	if _, err := submit.VectorIndexMaintenance(ctx, e, rc, bankID, true); err != nil {
+		slog.WarnContext(ctx, fmt.Sprintf("Failed to submit vector index maintenance after retain for bank %s: %v", bankID, err))
+	}
+	return nil
+}
