@@ -98,7 +98,7 @@ func (s *Store) EnqueueEntityPruneCandidates(ctx context.Context, c *tx.Conn, ba
 		return 0, nil
 	}
 	units := append([]uuid.UUID(nil), affectedUnitIDs...)
-	slices.SortFunc(units, compareUUID)
+	slices.SortStableFunc(units, compareUUID)
 	enqueued := 0
 	for start := 0; start < len(units); start += enqueueLookupChunk {
 		n, err := s.ReleaseEntityPostings(ctx, c, bankID, units[start:min(start+enqueueLookupChunk, len(units))])

@@ -388,7 +388,10 @@ func TestOracleScoringNow(t *testing.T) {
 			args["question_date"] = oracletest.DateTime(x)
 		}
 		cases[i] = oracletest.Case{Fn: "recall.recall_scoring_now", Args: args, Want: func() any {
-			got := ScoringNow(q, clock.NewFixed(utcnow))
+			got, err := ScoringNow(q, clock.NewFixed(utcnow))
+			if err != nil {
+				return oracletest.Raised{Class: "OverflowError"}
+			}
 			return map[string]any{"y": got.Year(), "mo": int(got.Month()), "d": got.Day(), "h": got.Hour(),
 				"mi": got.Minute(), "s": got.Second(), "us": got.Nanosecond() / 1000, "utcoffset_s": 0.0,
 				"tzname": "UTC", "iso": pyfmt.Isoformat(got)}

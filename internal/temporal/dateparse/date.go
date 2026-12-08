@@ -273,7 +273,7 @@ func replacePartOfDay(tr string) string {
 				minutes = ":00"
 			}
 			mer := "pm"
-			if part == "early_morning" || part == "morning" || part == "night" && !(6 <= hour && hour <= 11) {
+			if part == "early_morning" || part == "morning" || part == "night" && (hour < 6 || hour > 11) {
 				mer = "am"
 			}
 			return string([]rune(before)[:n.Start]) + itoa(hour) + minutes + " " + mer + " " + after

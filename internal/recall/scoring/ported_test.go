@@ -566,31 +566,40 @@ func TestPortedScoringNow(t *testing.T) {
 	want := time.Date(2023, 5, 30, 13, 53, 0, 0, time.UTC)
 	t.Run("uses_question_date", func(t *testing.T) {
 		portedCase(t)
-		if got := ScoringNow(&want, clock.NewFixed(nowTest)); !got.Equal(want) || got.Location() != time.UTC {
+		if got := mustScoringNow(t, &want, clock.NewFixed(nowTest)); !got.Equal(want) || got.Location() != time.UTC {
 			t.Error(got)
 		}
 	})
 	t.Run("normalizes_naive_question_date_to_utc", func(t *testing.T) {
 		portedCase(t)
 		q := time.Date(2023, 5, 30, 13, 53, 0, 0, pyfmt.Naive)
-		if got := ScoringNow(&q, clock.NewFixed(nowTest)); got != want {
+		if got := mustScoringNow(t, &q, clock.NewFixed(nowTest)); got != want {
 			t.Error(got)
 		}
 	})
 	t.Run("converts_aware_question_date_to_utc", func(t *testing.T) {
 		portedCase(t)
 		q := time.Date(2023, 5, 30, 21, 53, 0, 0, time.FixedZone("", 8*3600))
-		if got := ScoringNow(&q, clock.NewFixed(nowTest)); got != want {
+		if got := mustScoringNow(t, &q, clock.NewFixed(nowTest)); got != want {
 			t.Error(got)
 		}
 	})
 	t.Run("falls_back_to_current_time", func(t *testing.T) {
 		portedCase(t)
 		now := time.Date(2026, 5, 27, 12, 0, 0, 0, time.UTC)
-		if got := ScoringNow(nil, clock.NewFixed(now)); got != now {
+		if got := mustScoringNow(t, nil, clock.NewFixed(now)); got != now {
 			t.Error(got)
 		}
 	})
+}
+
+func mustScoringNow(t *testing.T, q *time.Time, c clock.Clock) time.Time {
+	t.Helper()
+	got, err := ScoringNow(q, c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return got
 }
 
 func boosted(weight float64, ranks recall.SourceRanks, id string) *recall.ScoredResult {

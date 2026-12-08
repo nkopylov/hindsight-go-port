@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
+	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/recall"
 )
 
@@ -76,10 +77,15 @@ func ApplyCombinedScoring(results []*recall.ScoredResult, now time.Time, passthr
 }
 
 // ScoringNow is the reference time of recall's scoring boosts: the question date in UTC (a naive
-// one read as UTC), else the clock's current time in UTC at microsecond precision.
-func ScoringNow(questionDate *time.Time, c clock.Clock) time.Time {
+// one read as UTC), else the clock's current time in UTC at microsecond precision. A question date
+// whose UTC year leaves 1..9999 is an OverflowError.
+func ScoringNow(questionDate *time.Time, c clock.Clock) (time.Time, error) {
 	if questionDate == nil {
-		return c.Now().UTC().Truncate(time.Microsecond)
+		return c.Now().UTC().Truncate(time.Microsecond), nil
 	}
-	return questionDate.UTC()
+	u := questionDate.UTC()
+	if y := u.Year(); y < 1 || y > 9999 {
+		return time.Time{}, &pyval.Exception{Class: "OverflowError", Msg: "date value out of range"}
+	}
+	return u, nil
 }

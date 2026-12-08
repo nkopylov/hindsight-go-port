@@ -88,7 +88,7 @@ func (s *Service) preferObservations(ctx context.Context, st settings, scored []
 	}
 	kept := make([]*recall.ScoredResult, 0, len(scored))
 	for _, sr := range scored {
-		if !(isRawType(sr.Retrieval().FactType) && superseded[sr.ID()]) {
+		if !isRawType(sr.Retrieval().FactType) || !superseded[sr.ID()] {
 			kept = append(kept, sr)
 		}
 	}

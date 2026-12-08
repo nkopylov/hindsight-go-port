@@ -152,7 +152,7 @@ func sortedUUIDSet(lists ...[]uuid.UUID) []uuid.UUID {
 	for _, l := range lists {
 		out = append(out, l...)
 	}
-	slices.SortFunc(out, compareUUID)
+	slices.SortStableFunc(out, compareUUID)
 	return slices.Compact(out)
 }
 

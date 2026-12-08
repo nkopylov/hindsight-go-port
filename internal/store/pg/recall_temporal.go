@@ -396,7 +396,7 @@ func (s *Store) spreadTemporal(ctx context.Context, c *tx.Conn, q TemporalQuery,
 				return nil, err
 			}
 		}
-		slices.SortFunc(ranked, func(a, b spreadTarget) int { return recall.CompareTieKey(a.res, b.res) })
+		slices.SortStableFunc(ranked, func(a, b spreadTarget) int { return recall.CompareTieKey(a.res, b.res) })
 		slices.SortStableFunc(ranked, func(a, b spreadTarget) int { return cmp.Compare(b.propagated, a.propagated) })
 		for _, target := range ranked {
 			res, nid := target.res, target.res.ID

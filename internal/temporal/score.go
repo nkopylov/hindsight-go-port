@@ -141,7 +141,7 @@ func IsEmbeddedCJKMatch(query, matched string) bool {
 		}
 		any = true
 		end := i + len(m)
-		if !(i > 0 && isCJK(q[i-1]) || end < len(q) && isCJK(q[end])) {
+		if (i == 0 || !isCJK(q[i-1])) && (end >= len(q) || !isCJK(q[end])) {
 			return false
 		}
 		i = end

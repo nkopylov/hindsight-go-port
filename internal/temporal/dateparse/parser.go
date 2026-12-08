@@ -194,7 +194,6 @@ func newAbsParser(tokens []token, dateOrder string) (*absParser, error) {
 						if nextOrig+1 < len(p.tokens) {
 							ok = p.tokens[nextOrig+1].text != "."
 						} else {
-							ok = false
 							goto doneHM
 						}
 					}
@@ -517,7 +516,7 @@ func addDays(t time.Time, n int) (time.Time, error) {
 var errOverflow = errDatetime("date value out of range")
 
 func (p *absParser) correctForTimeFrame(d time.Time, tzOffset int) (time.Time, error) {
-	if p.weekday != nil && !(p.tok["year"].set() || p.tok["month"].set() || p.tok["day"].set()) {
+	if p.weekday != nil && !p.tok["year"].set() && !p.tok["month"].set() && !p.tok["day"].set() {
 		target := slices.Index(weekdayAbbrs, strings.ToLower(string([]rune(p.weekday.s)[:min(3, pyfmt.Len(p.weekday.s))])))
 		wd := pyWeekday(d)
 		fwd := ((target-wd)%7 + 7) % 7
@@ -543,7 +542,7 @@ func (p *absParser) correctForTimeFrame(d time.Time, tzOffset int) (time.Time, e
 			return time.Time{}, err
 		}
 		p.tok["month"] = tokVal{kind: 3, n: int(d.Month())}
-	} else if p.modifier != "" && !(p.weekday != nil && p.tok["day"].set()) {
+	} else if p.modifier != "" && (p.weekday == nil || !p.tok["day"].set()) {
 		return time.Time{}, errValue
 	}
 	_, hasMonth := p.values["month"]
@@ -571,7 +570,7 @@ func (p *absParser) correctForTimeFrame(d time.Time, tzOffset int) (time.Time, e
 			d = nd
 		}
 	}
-	if p.tok["time"].set() && !(p.tok["year"].set() || p.tok["month"].set() || p.tok["day"].set() || p.weekday != nil) {
+	if p.tok["time"].set() && !p.tok["year"].set() && !p.tok["month"].set() && !p.tok["day"].set() && p.weekday == nil {
 		if before(p.now, d.Add(-time.Duration(tzOffset)*time.Second)) {
 			var err error
 			if d, err = addDays(d, -1); err != nil {

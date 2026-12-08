@@ -30,7 +30,7 @@ func TestPropSQLMatchesMirror(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer conn.Close(ctx)
+	defer func() { _ = conn.Close(ctx) }()
 	if _, err := conn.Exec(ctx, `CREATE TEMP TABLE mirror_rows (id integer PRIMARY KEY, tags character varying[] NOT NULL)`); err != nil {
 		t.Fatal(err)
 	}

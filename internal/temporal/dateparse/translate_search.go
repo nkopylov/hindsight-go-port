@@ -182,9 +182,9 @@ func (l *Locale) attachedGroupEnd(simp, orig []string, start int, known map[int]
 		tok := strings.TrimRight(simp[i], ",.;:")
 		bare := strings.Trim(tok, punctuation)
 		origBare := strings.Trim(orig[i], punctuation+";:")
-		if bare != "" && !(enclosedTime.Search(bare, 0) != nil ||
-			d.has(bare) && (d.get(bare) == "" || enclosedWords[d.get(bare)]) ||
-			isUpper(origBare) && isTimezoneToken(origBare)) {
+		if bare != "" && enclosedTime.Search(bare, 0) == nil &&
+			(!d.has(bare) || d.get(bare) != "" && !enclosedWords[d.get(bare)]) &&
+			(!isUpper(origBare) || !isTimezoneToken(origBare)) {
 			last = i
 			break
 		}

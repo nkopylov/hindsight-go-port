@@ -1,0 +1,122 @@
+{
+  "gates": [
+    {
+      "gate": "G3-A",
+      "status": "pass",
+      "detail": "20 top-level tests passed"
+    },
+    {
+      "gate": "G3-B",
+      "status": "pass",
+      "detail": "goldens regenerated unchanged; grid a: 1200 cases grid b: 1200 cases grid c: 160 cases "
+    },
+    {
+      "gate": "G3-C",
+      "status": "pass",
+      "detail": "1 top-level tests passed"
+    },
+    {
+      "gate": "G3-D-E1",
+      "status": "pass",
+      "detail": "python-go recall-E1/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 264 s"
+    },
+    {
+      "gate": "G3-D-E1-self",
+      "status": "pass",
+      "detail": "self recall-E1/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 368 s"
+    },
+    {
+      "gate": "G3-D-E2",
+      "status": "pass",
+      "detail": "python-go recall-E2/public-hnsw: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 259 s"
+    },
+    {
+      "gate": "G3-D-E2-self",
+      "status": "pass",
+      "detail": "self recall-E2/public-hnsw: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 265 s"
+    },
+    {
+      "gate": "G3-D-E3",
+      "status": "pass",
+      "detail": "python-go recall-E3/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 48613/48595, llm rows 4101/4101, 236 s"
+    },
+    {
+      "gate": "G3-D-E3-self",
+      "status": "pass",
+      "detail": "self recall-E3/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 48613/48613, llm rows 4101/4101, 336 s"
+    },
+    {
+      "gate": "G3-D-E4",
+      "status": "pass",
+      "detail": "python-go recall-E4/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 185 s"
+    },
+    {
+      "gate": "G3-D-E4-self",
+      "status": "pass",
+      "detail": "self recall-E4/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 253 s"
+    },
+    {
+      "gate": "G3-D-E5",
+      "status": "pass",
+      "detail": "python-go recall-E5/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 42404/42386, llm rows 4101/4101, 187 s"
+    },
+    {
+      "gate": "G3-D-E5-self",
+      "status": "pass",
+      "detail": "self recall-E5/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 42404/42404, llm rows 4101/4101, 235 s"
+    },
+    {
+      "gate": "G3-D-E5b",
+      "status": "pass",
+      "detail": "python-go recall-E5b/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 44219/44219, llm rows 4101/4101, 214 s"
+    },
+    {
+      "gate": "G3-D-E5b-self",
+      "status": "pass",
+      "detail": "self recall-E5b/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 44219/44219, llm rows 4101/4101, 276 s"
+    },
+    {
+      "gate": "G3-E",
+      "status": "pass",
+      "detail": "python-go recall-E1/public-noindex: 800 requests, deviated 1, bytes_diff_raw 0, sql 8930/8929, llm rows 781/781, 114 s"
+    },
+    {
+      "gate": "G3-F",
+      "status": "pass",
+      "detail": "4 top-level tests passed"
+    },
+    {
+      "gate": "G3-G",
+      "status": "pass",
+      "detail": "24 top-level tests passed"
+    },
+    {
+      "gate": "G3-H",
+      "status": "pass",
+      "detail": "7 top-level tests passed"
+    },
+    {
+      "gate": "G3-I",
+      "status": "pass",
+      "detail": "go-self recall-E1/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47140/47140, llm rows 4101/4101, 215 s"
+    },
+    {
+      "gate": "G3-J",
+      "status": "pass",
+      "detail": "1 top-level tests passed"
+    },
+    {
+      "gate": "G3-K",
+      "status": "pass",
+      "detail": "sdk-recall: proxy routed 9 requests to Python (retain/reflect), 14 to Go (12 recall), Python recall 0, Go 5xx 0"
+    },
+    {
+      "gate": "M3a-graph-order",
+      "status": "pass",
+      "detail": "1 top-level tests passed"
+    }
+  ],
+  "M3a": true,
+  "M3b_public": true,
+  "family": "P3.22 (MAC-ONLY)"
+}

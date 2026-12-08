@@ -360,7 +360,7 @@ func (s *Store) searchSemanticBM25(ctx context.Context, c *tx.Conn, st *config.S
 	}
 	for ft, group := range out {
 		cands := candidates[ft]
-		slices.SortFunc(cands, recall.CompareTieKey)
+		slices.SortStableFunc(cands, recall.CompareTieKey)
 		slices.SortStableFunc(cands, func(a, b *recall.RetrievalResult) int { return cmp.Compare(*b.Similarity, *a.Similarity) })
 		group.Semantic = append(group.Semantic, pyHead(cands, q.Limit)...)
 		if threshold == nil {

@@ -94,7 +94,7 @@ func MergeGraph(e Expansion, budget int, f Filter) ([]*RetrievalResult, error) {
 	for _, r := range rows {
 		ids = append(ids, r)
 	}
-	slices.SortFunc(ids, CompareTieKey)
+	slices.SortStableFunc(ids, CompareTieKey)
 	score := make(map[string]float64, len(ids))
 	for _, r := range ids {
 		score[r.ID] = entity[r.ID] + semantic[r.ID] + causal[r.ID]

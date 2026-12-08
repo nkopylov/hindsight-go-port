@@ -439,17 +439,20 @@ func strategyBoosts(raw config.JSON) fusion.Boosts {
 }
 
 func (s *Service) search(ctx context.Context, st settings) (*Result, error) {
+	now, err := scoring.ScoringNow(st.req.QuestionDate, s.d.Clock)
+	if err != nil {
+		return nil, err
+	}
 	st.tracer = trace.New(st.req.Trace)
-	res, err := s.searchStages(ctx, st)
+	res, err := s.searchStages(ctx, st, now)
 	if err != nil && ctx.Err() == nil {
 		return nil, &SearchError{Class: pyClass(err), Err: err}
 	}
 	return res, err
 }
 
-func (s *Service) searchStages(ctx context.Context, st settings) (*Result, error) {
+func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) (*Result, error) {
 	req, cfg, tr := st.req, s.d.Static, st.tracer
-	now := scoring.ScoringNow(req.QuestionDate, s.d.Clock)
 	tr.AddPhase("backend_acquisition", 0, nil)
 	started := clock.MonoNow()
 	mark := started
