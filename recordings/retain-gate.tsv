@@ -82,3 +82,13 @@ S21p-dates	synthetic	gpt-6-luna	exact	exact-retain	recordings/synthetic/S21p-dat
 S21q-metadata-nonstring	synthetic	gpt-6-luna	exact	exact-retain	recordings/synthetic/S21q-metadata-nonstring	recordings/record-runs/S21q-metadata-nonstring	2	3
 S30-hermes-prod-path	synthetic	gpt-6-luna	exact	exact	recordings/synthetic/S30-hermes-prod-path	recordings/record-runs/S30-hermes-prod-path	10	17
 L01-locomo-sessions-1-6	locomo	gpt-6-luna	exact	exact-retain	recordings/locomo/L01-locomo-sessions-1-6	recordings/record-runs/L01-locomo-sessions-1-6	14	214
+RF01-envelope-reask	retain-faults	hsfakellm	exact-fake	exact-retain	recordings/retain-faults/RF01-envelope-reask	recordings/record-runs/RF01-envelope-reask	4	6
+RF02-drifted-keys	retain-faults	hsfakellm	exact-fake	exact-retain	recordings/retain-faults/RF02-drifted-keys	recordings/record-runs/RF02-drifted-keys	2	2
+RF03-output-too-long	retain-faults	hsfakellm	exact-fake	exact-retain	recordings/retain-faults/RF03-output-too-long	recordings/record-runs/RF03-output-too-long	4	4
+RF04-context-length	retain-faults	hsfakellm	exact-fake	exact-retain	recordings/retain-faults/RF04-context-length	recordings/record-runs/RF04-context-length	1	0
+RF05-auth	retain-faults	hsfakellm	exact-fake	exact-retain	recordings/retain-faults/RF05-auth	recordings/record-runs/RF05-auth	2	0
+RF06-unrecoverable	retain-faults	hsfakellm	exact-fake	exact-retain	recordings/retain-faults/RF06-unrecoverable	recordings/record-runs/RF06-unrecoverable	6	1
+RF07-batch-child-fails	retain-faults	hsfakellm	exact-fake	exact-retain	recordings/retain-faults/RF07-batch-child-fails	recordings/record-runs/RF07-batch-child-fails	4	2
+RF08-retry-429-5xx	retain-faults	hsfakellm	exact-fake	exact-retain	recordings/retain-faults/RF08-retry-429-5xx	recordings/record-runs/RF08-retry-429-5xx	2	2
+RF09-sync-failure	retain-faults	hsfakellm	exact-fake	exact-retain	recordings/retain-faults/RF09-sync-failure	recordings/record-runs/RF09-sync-failure	3	0
+RF10-multichunk-chunk-fails	retain-faults	hsfakellm	exact-fake	exact-retain	recordings/retain-faults/RF10-multichunk-chunk-fails	recordings/record-runs/RF10-multichunk-chunk-fails	3	10

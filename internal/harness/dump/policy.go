@@ -97,6 +97,7 @@ type Config struct {
 	Version            int               `yaml:"version"`
 	VolatileJSONKeys   []Reasoned        `yaml:"volatile_json_keys"`
 	ErrorClassJSONKeys []Reasoned        `yaml:"error_class_json_keys"`
+	TracebackJSONKeys  []Reasoned        `yaml:"traceback_json_keys"`  // response strings compared up to "\n\nTraceback:\n"
 	UnorderedJSONLists []Reasoned        `yaml:"unordered_json_lists"` // "parent.child": a list of ids ordered by random id value, compared as a set
 	Tables             map[string]*Table `yaml:"tables"`
 	Responses          []ResponseRule    `yaml:"responses"`
@@ -149,6 +150,11 @@ func (c *Config) Validate() error {
 	for _, e := range c.ErrorClassJSONKeys {
 		if e.Key == "" || blank(e.Reason) {
 			bad("error_class_json_keys %q: key and reason required", e.Key)
+		}
+	}
+	for _, e := range c.TracebackJSONKeys {
+		if e.Key == "" || blank(e.Reason) {
+			bad("traceback_json_keys %q: key and reason required", e.Key)
 		}
 	}
 	for _, e := range c.UnorderedJSONLists {
@@ -314,6 +320,10 @@ func (c *Config) sortUnordered(parent string, v any) {
 			slices.SortStableFunc(list, func(a, b any) int { return strings.Compare(fmt.Sprint(a), fmt.Sprint(b)) })
 		}
 	}
+}
+
+func (c *Config) tracebackKey(k string) bool {
+	return slices.ContainsFunc(c.TracebackJSONKeys, func(e Reasoned) bool { return e.Key == k })
 }
 
 func (c *Config) errorClassKey(k string) bool {

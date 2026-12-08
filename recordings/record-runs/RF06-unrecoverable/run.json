@@ -1,0 +1,79 @@
+{
+  "scenario": "RF06-unrecoverable",
+  "corpus": "retain-faults",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-no-envelope",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rf06-broken/memories",
+      "status": 200
+    },
+    {
+      "name": "02-drifted",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rf06-broken/memories",
+      "status": 200
+    },
+    {
+      "name": "03-malformed",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rf06-broken/memories",
+      "status": 200
+    },
+    {
+      "name": "04-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/rf06-broken/operations",
+      "status": 200
+    },
+    {
+      "name": "05-dump",
+      "kind": "dump",
+      "dump": "steps/05-dump/dump"
+    },
+    {
+      "name": "06-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 25,
+      "embeddings": 2
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 75808,
+          "completion_tokens": 2948,
+          "total_tokens": 78756
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1
+        },
+        "upstream": {
+          "prompt_tokens": 12,
+          "total_tokens": 12
+        }
+      }
+    }
+  }
+}

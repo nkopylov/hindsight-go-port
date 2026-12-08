@@ -1,0 +1,19 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/rf10-chunks/documents",
+  "status": 200,
+  "body": {
+    "items": [],
+    "total": 0,
+    "limit": 100,
+    "offset": 0,
+    "total_is_estimate": false
+  },
+  "normalized_body": {
+    "items": [],
+    "limit": 100,
+    "offset": 0,
+    "total": 0,
+    "total_is_estimate": false
+  }
+}

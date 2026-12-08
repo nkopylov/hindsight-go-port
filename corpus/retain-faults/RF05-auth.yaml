@@ -1,0 +1,30 @@
+# 401 and 403 from the LLM fail fast without provider retries (ProviderAuthError, 04 §4.1); both
+# operations end failed.
+name: RF05-auth
+corpus: retain-faults
+tags: [errors]
+steps:
+  - name: unauthorized
+    http:
+      method: POST
+      path: /v1/default/banks/rf05-auth/memories
+      body:
+        items:
+          - content: "Priya Ramaswamy moved the book club meetings to the library annex. [[fake-fault:http401]] The first meeting there is on Thursday."
+            timestamp: "2026-04-01T19:00:00+00:00"
+            document_id: bookclub
+        async: true
+  - name: forbidden
+    http:
+      method: POST
+      path: /v1/default/banks/rf05-auth/memories
+      body:
+        items:
+          - content: "Priya Ramaswamy chose a novel by an Icelandic author for April. [[fake-fault:http403]] Copies are on hold at the front desk."
+            timestamp: "2026-04-02T19:00:00+00:00"
+            document_id: novel
+        async: true
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/rf05-auth/operations}
+  - dump:
+  - invariants:

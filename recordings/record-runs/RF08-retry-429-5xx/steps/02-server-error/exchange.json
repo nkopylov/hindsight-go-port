@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rf08-retry/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Joaquim Barreto fired his first glazed bowl in the kiln and gave it to his sister Inês.",
+        "timestamp": "2026-09-09T21:00:00+01:00",
+        "document_id": "bowl"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rf08-retry",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "0c59ba9b-6ecf-4b3d-b1a2-94b5ee7896c1",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Joaquim Barreto fired his first glazed bowl in the kiln and gave it to his sister Inês.",
+        "document_id": "bowl",
+        "timestamp": "T0+16628400.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rf08-retry",
+    "items_count": 1,
+    "operation_id": "OP3",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

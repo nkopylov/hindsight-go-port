@@ -1,0 +1,3 @@
+{"bank_id":"rf02-drift","cached_tokens":null,"input_tokens":2960,"llm_info":null,"model":"openai/gpt-6-luna","operation":"retain","output_tokens":17,"provider":"openrouter","scope":"retain_extract_facts","status":"success","thoughts_tokens":null}
+{"bank_id":"rf02-drift","cached_tokens":null,"input_tokens":3098,"llm_info":null,"model":"openai/gpt-6-luna","operation":"retain","output_tokens":198,"provider":"openrouter","scope":"retain_extract_facts","status":"success","thoughts_tokens":null}
+{"bank_id":"rf02-drift","cached_tokens":null,"input_tokens":41,"llm_info":2,"model":"openai/text-embedding-3-small","operation":"retain","output_tokens":null,"provider":"openai","scope":"embedding_document","status":"success","thoughts_tokens":null}

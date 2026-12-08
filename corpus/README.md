@@ -67,6 +67,16 @@ Recordings (P2.2, D13): R01–R53 are recorded by Python against `hsfakellm` (`e
 gate scenario with its fixture corpus, source and replay profile. Run gates without `--corpus`. S17 and S30
 replay under `exact`, because their consolidate and reflect steps need auto-consolidation.
 
+`retain-faults/` RF01–RF10 (P2.34b) are extraction failures, recorded by Python against `hsfakellm`
+(`exact-fake`) into `recordings/retain-faults/` and replayed under `exact-retain`. A
+`[[fake-fault:<mode>[:N|:always]]]` marker in an item's text makes the fake break its answer to that chunk:
+no envelope, drifted keys, prose, empty and malformed replies, `finish_reason=length` (RF03 puts the marker
+across the midpoint where the overflow split cuts the text, so both halves extract), a context-length 400,
+401/403, and a failing child of a split batch (RF07). Without a parameter only a first attempt is broken, so
+a re-ask succeeds; an identical provider retry is not a re-ask, hence `prose:1` and `empty:1`. 429 and 5xx
+come from `inject_error` (RF08): hsreplay's record mode retries those itself, so a fake 429 never reaches
+the server.
+
 ## Quiescence
 
 After every mutating step (POST/PUT/PATCH/DELETE, hermes calls other than GET, clock advances, server

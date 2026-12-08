@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rf08-retry/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Joaquim Barreto started a pottery course at the community centre in Porto on Wednesday evenings.",
+        "timestamp": "2026-09-02T19:00:00+01:00",
+        "document_id": "pottery"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rf08-retry",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "ec0b611e-6826-49d2-94dc-4fa2eab6c40e",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Joaquim Barreto started a pottery course at the community centre in Porto on Wednesday evenings.",
+        "document_id": "pottery",
+        "timestamp": "T0+16016400.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rf08-retry",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rf06-broken/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Зинаида Ковригина сварила варенье из крыжовника. [[fake-fault:malformed:always]] Две банки она отдала Тимофею.",
+        "timestamp": "2026-06-12T12:00:00+03:00",
+        "document_id": "jam"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rf06-broken",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "7f3d5191-9102-4d68-9298-fb1c7a0a7d9a",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Зинаида Ковригина сварила варенье из крыжовника. [[fake-fault:malformed:always]] Две банки она отдала Тимофею.",
+        "document_id": "jam",
+        "timestamp": "T0+8899200.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rf06-broken",
+    "items_count": 1,
+    "operation_id": "OP4",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

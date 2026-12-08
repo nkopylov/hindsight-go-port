@@ -29,7 +29,9 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/graphmaint"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
+	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
+	retainruntime "github.com/nkopylov/hindsight-go-port/internal/retain/runtime"
 	storepg "github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/worker"
 )
@@ -92,6 +94,10 @@ func run(args, environ []string, stderr io.Writer) int {
 	}
 	defer stopPg0(pg)
 	defer eng.Close()
+	probeTrace := llmtrace.NewRecorder(&cfg.Static, func() *pool.Pool { return eng.Pool }, eng.Names, clk)
+	if err := retainruntime.VerifyStartupLLM(ctx, eng, clk, probeTrace); err != nil {
+		slog.Warn(fmt.Sprintf("LLM connection verification skipped: %v", err))
+	}
 
 	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: metrics.New(), Started: started, Embeddings: emb})
 	if err != nil {

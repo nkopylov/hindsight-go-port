@@ -16,6 +16,9 @@ volatile_json_keys:
 error_class_json_keys:
   - {key: "last_retry_error", reason: "same text as async_operations.error_message on retry; Python tracebacks are not reproducible (07 F9)"}
 
+traceback_json_keys:
+  - {key: "error_message", reason: "P2-DV-8, H-34: the worker's generic failure path appends a Python traceback (absolute paths, cut at 5000 characters); Go writes the message without it, so API responses compare the text before the traceback"}
+
 unordered_json_lists:
   - {key: observations_created.ids, total: count, reason: "document_history.ObservationIdSample.of: sorted(set(ids))[:MAX_IDS=100] orders observation ids by random UUID value, and above 100 that order also picks which ids are kept (H-25: length only) (found by the P0.8 smoke repeat)"}
   - {key: observations_updated.ids, total: count, reason: "document_history.ObservationIdSample.of: sorted(set(ids))[:MAX_IDS=100] orders observation ids by random UUID value, and above 100 that order also picks which ids are kept (H-25: length only)"}

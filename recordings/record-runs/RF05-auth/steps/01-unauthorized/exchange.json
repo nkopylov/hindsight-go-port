@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rf05-auth/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Priya Ramaswamy moved the book club meetings to the library annex. [[fake-fault:http401]] The first meeting there is on Thursday.",
+        "timestamp": "2026-04-01T19:00:00+00:00",
+        "document_id": "bookclub"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rf05-auth",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "5c5aca30-7463-4340-982c-5c6da3769286",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Priya Ramaswamy moved the book club meetings to the library annex. [[fake-fault:http401]] The first meeting there is on Thursday.",
+        "document_id": "bookclub",
+        "timestamp": "T0+2714400.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rf05-auth",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

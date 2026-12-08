@@ -37,7 +37,7 @@ var (
 
 // verifyStartupLLM is the engine's startup probe of the LLM.
 func verifyStartupLLM(ctx context.Context, e *Env) error {
-	return runtime.VerifyStartupLLM(ctx, e.Engine, e.Clock)
+	return runtime.VerifyStartupLLM(ctx, e.Engine, e.Clock, nil)
 }
 
 // retainLLMOf is the driver process's retain LLM, built once.

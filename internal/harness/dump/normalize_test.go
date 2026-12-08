@@ -1,6 +1,7 @@
 package dump
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 
@@ -138,5 +139,35 @@ func TestMatchEndpoint(t *testing.T) {
 		if got := matchEndpoint(tmpl, ep); got != want {
 			t.Errorf("%s: %v, want %v", ep, got, want)
 		}
+	}
+}
+
+func TestCompareResponsesTraceback(t *testing.T) {
+	const ep = "GET /v1/default/banks/alpha/operations"
+	op := func(msg string) string {
+		b, _ := json.Marshal(msg)
+		return `{"operations":[{"id":"OP1","created_at":"T0","error_message":` + string(b) + `},` +
+			`{"id":"OP2","created_at":"T0","error_message":null}]}`
+	}
+	py := op("ProviderAuthError: rejected\n\nTraceback:\nTraceback (most recent call last):\n  File \"/x.py\", line 1, in f\n")
+	cases := []struct {
+		name, b string
+		want    string
+	}{
+		{"other traceback", op("ProviderAuthError: rejected\n\nTraceback:\nTraceback (most recent call last):\nProviderAuthError: rejected\n"), ""},
+		{"no traceback", op("ProviderAuthError: rejected"), ""},
+		{"other message", op("ProviderAuthError: refused\n\nTraceback:\n"), "tie group differs"},
+		{"other class", op("RuntimeError: rejected\n\nTraceback:\n"), "tie group differs"},
+	}
+	for _, c := range cases {
+		if d := compare(t, ep, py, c.b); c.want == "" && d != "" || c.want != "" && !strings.Contains(d, c.want) {
+			t.Errorf("%s: diff %q, want %q", c.name, d, c.want)
+		}
+	}
+	if d := compare(t, ep, `{"x":{"error_message":"a\n\nTraceback:\n1"}}`, `{"x":{"error_message":"a\n\nTraceback:\n2"}}`); d != "" {
+		t.Errorf("outside a list rule: %q", d)
+	}
+	if d := compare(t, ep, `{"x":{"error_message":"a"}}`, `{"x":{"error_message":"b"}}`); d == "" {
+		t.Error("different messages compared equal")
 	}
 }

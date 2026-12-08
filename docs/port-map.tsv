@@ -1575,3 +1575,4 @@ internal/store/pg.Store.ClaimEntityMaintenanceBatch	engine/db/ops_postgresql.py:
 internal/store/pg.Store.PruneOrphanEntities	engine/db/ops_postgresql.py:849	P2.32
 internal/store/pg.Store.PruneStaleCooccurrences	engine/db/ops_postgresql.py:889	P2.32
 internal/worker.Executor.graphMaintenance	engine/memory_engine.py:4915	P2.32
+internal/retain/runtime.VerifyStartupLLM	engine/memory_engine.py:1032	P2.34b

@@ -1,0 +1,30 @@
+# finish_reason=length (OutputTooLongError, 04 §4.1): a 637-character text is split at its midpoint, which
+# cuts the fault marker, so both halves extract normally; a short text cannot be split and the retain fails.
+name: RF03-output-too-long
+corpus: retain-faults
+tags: [errors]
+steps:
+  - name: split
+    http:
+      method: POST
+      path: /v1/default/banks/rf03-length/memories
+      body:
+        items:
+          - content: "Harriet Quill opened the riverside bakery on Elm Street in March 2026 after ten years of planning. Her first week brought a queue of neighbours, a flooded cellar that her brother Tobias pumped out overnight, a broken oven door that the landlord Mr Pemberton refused to fix until the insurer called him, [[fake-fault:truncated]] a stray cat the children named Biscuit, and a reporter from the Elmford Gazette who wrote that the rye loaves were the best in the county, which doubled the Saturday orders and forced Harriet to hire her cousin Maeve as a second baker. By May the bakery was open six days a week and the cellar had a new pump."
+            timestamp: "2026-05-20T08:00:00+01:00"
+            document_id: bakery
+        async: true
+  - name: too-small
+    http:
+      method: POST
+      path: /v1/default/banks/rf03-length/memories
+      body:
+        items:
+          - content: "Maeve Quill baked forty rye loaves for the Elmford fair. [[fake-fault:truncated]] She sold out by noon."
+            timestamp: "2026-05-23T08:00:00+01:00"
+            document_id: fair
+        async: true
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/rf03-length/operations}
+  - dump:
+  - invariants:

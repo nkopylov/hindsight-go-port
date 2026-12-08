@@ -1,0 +1,63 @@
+{
+  "scenario": "RF09-sync-failure",
+  "corpus": "retain-faults",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-no-envelope",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rf09-sync/memories",
+      "status": 500
+    },
+    {
+      "name": "02-unauthorized",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rf09-sync/memories",
+      "status": 500
+    },
+    {
+      "name": "03-dump",
+      "kind": "dump",
+      "dump": "steps/03-dump/dump"
+    },
+    {
+      "name": "04-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 6,
+      "embeddings": 1
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 11974,
+          "completion_tokens": 48,
+          "total_tokens": 12022
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1
+        }
+      }
+    }
+  }
+}

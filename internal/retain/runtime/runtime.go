@@ -252,12 +252,12 @@ func (r *Runtime) Run(ctx context.Context, in entry.InternalRequest) (pipeline.R
 }
 
 // VerifyStartupLLM is the engine's startup probe of the LLM, unless SKIP_LLM_VERIFICATION: a
-// failure is logged and the engine starts anyway.
-func VerifyStartupLLM(ctx context.Context, e *engine.Engine, clk clock.Clock) error {
+// failure is logged and the engine starts anyway. rec traces the probe (nil: untraced).
+func VerifyStartupLLM(ctx context.Context, e *engine.Engine, clk clock.Clock, rec llm.Recorder) error {
 	if e.Config.Static.SkipLLMVerification {
 		return nil
 	}
-	impl, _, _, err := LLMImpl(e, clk, nil)
+	impl, _, _, err := LLMImpl(e, clk, rec)
 	if err != nil {
 		return err
 	}

@@ -1,0 +1,31 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rf09-sync/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Gunnar Lindqvist fixed the jetty with new planks from the sawmill. [[fake-fault:http401]] Svea helped him carry them.",
+        "timestamp": "2026-06-16T09:00:00+02:00",
+        "document_id": "jetty"
+      }
+    ],
+    "async": false
+  },
+  "status": 500,
+  "body": {
+    "detail": "Fact extraction rejected by provider authentication: 1 of 1 failed chunks (1 total) got HTTP 401/403; retrying with the same credentials cannot succeed. First failures: chunk 0: AuthenticationError: Error code: 401 - fake: invalid API key"
+  },
+  "normalized_request": {
+    "async": false,
+    "items": [
+      {
+        "content": "Gunnar Lindqvist fixed the jetty with new planks from the sawmill. [[fake-fault:http401]] Svea helped him carry them.",
+        "document_id": "jetty",
+        "timestamp": "T0+9237600.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "detail": "Fact extraction rejected by provider authentication: 1 of 1 failed chunks (1 total) got HTTP 401/403; retrying with the same credentials cannot succeed. First failures: chunk 0: AuthenticationError: Error code: 401 - fake: invalid API key"
+  }
+}

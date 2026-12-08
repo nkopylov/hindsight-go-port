@@ -1,0 +1,20 @@
+# The first extraction reply keeps the envelope but its facts use keys outside the schema, so fewer
+# than 80% of them survive the lenient parse: re-ask with the shape-repair message (04 §4.2).
+name: RF02-drifted-keys
+corpus: retain-faults
+tags: [errors]
+steps:
+  - name: drifted
+    http:
+      method: POST
+      path: /v1/default/banks/rf02-drift/memories
+      body:
+        items:
+          - content: "Вероника Сазонова записалась в хор при доме культуры в Твери. [[fake-fault:drifted_keys]] Руководитель хора Аркадий Лунёв поставил её во вторые сопрано."
+            timestamp: "2026-03-05T18:00:00+03:00"
+            document_id: choir
+        async: true
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/rf02-drift/operations}
+  - dump:
+  - invariants:
