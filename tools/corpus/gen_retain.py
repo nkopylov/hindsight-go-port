@@ -1141,21 +1141,21 @@ def r52():
         item("Undated on purpose.", "UNSET", "unset", observation_scopes="shared", update_mode="replace"),
         item("No timestamp, no document.", None),
         item("Week date and an offset.", "2026-W07-3T08:15:00.123456+05:30", "week", tags="solo"),
-    ], body_extra={"document_tags": ["batch", "партия"]})
+    ], body_extra={"document_tags": ["batch", "партия"]}, lint_allow=["multi_item", "no_event_date"])
     retain(sc, "strategies", b, [
         item("Fast strategy item.", "2026-02-11T11:00:00+01:00", "fast-1", strategy="fast"),
         item("No strategy item.", "2026-02-11T11:01:00+01:00", "plain-1"),
         item("Empty strategy item.", "2026-02-11T11:02:00+01:00", "empty-1", strategy=""),
         item("Fast again.", "2026-02-11T11:03:00+01:00", "fast-2", strategy="fast"),
-    ])
+    ], lint_allow=["multi_item"])
     opid = {"operation_id": "urn:uuid:{52520000-0000-4000-8000-000000000001}"}
     retain(sc, "caller-id", b, [item("Caller-chosen operation id.", "2026-02-11T12:00:00Z", "caller", strategy="deep")],
            body_extra=opid)
     retain(sc, "caller-id-replay", b, [item("A different payload under the same id.", "2026-02-11T12:05:00Z", "caller-2"),
                                        item("Second item.", "2026-02-11T12:06:00Z", "caller-3")],
-           body_extra={"operation_id": "52520000000040008000000000000001"})
+           body_extra={"operation_id": "52520000000040008000000000000001"}, lint_allow=["multi_item"])
     retain(sc, "split", b, [item(" ".join([f"Абзац {i}: Тимур Белов чинит велосипед во дворе дома номер {i}."] * 2),
-                                 f"2026-02-11T13:{i:02d}:00+03:00", f"split-{i}") for i in range(5)])
+                                 f"2026-02-11T13:{i:02d}:00+03:00", f"split-{i}") for i in range(5)], lint_allow=["multi_item"])
     return end(sc, b)
 
 

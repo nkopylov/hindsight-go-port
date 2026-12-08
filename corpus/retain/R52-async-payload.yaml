@@ -8,6 +8,7 @@ tags: [batch]
 steps:
   - restart_server: {env: {HINDSIGHT_API_WORKER_ENABLED: "false", HINDSIGHT_API_RETAIN_BATCH_TOKENS: "40"}}
   - name: fields
+    lint_allow: [multi_item, no_event_date]
     http:
       method: POST
       path: /v1/default/banks/r52-payload/memories
@@ -39,6 +40,7 @@ steps:
         document_tags: [batch, "партия"]
         async: true
   - name: strategies
+    lint_allow: [multi_item]
     http:
       method: POST
       path: /v1/default/banks/r52-payload/memories
@@ -71,6 +73,7 @@ steps:
         operation_id: "urn:uuid:{52520000-0000-4000-8000-000000000001}"
         async: true
   - name: caller-id-replay
+    lint_allow: [multi_item]
     http:
       method: POST
       path: /v1/default/banks/r52-payload/memories
@@ -83,6 +86,7 @@ steps:
         operation_id: "52520000000040008000000000000001"
         async: true
   - name: split
+    lint_allow: [multi_item]
     http:
       method: POST
       path: /v1/default/banks/r52-payload/memories
