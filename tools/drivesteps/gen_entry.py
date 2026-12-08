@@ -237,7 +237,8 @@ def split_file():
         "checkpoints, outcome), an oversized append onto a stored document (append base, prepended chunk count), "
         "items sharing a document id (one pass per document, a webhook row per document), batch-level document_id "
         "and document_tags, sanitized items and blank caller entities, a cancelled operation (no writes, no outcome) "
-        "in both paths, and an append without a document id (InvalidRetainRequestError).",
+        "in both paths, an append without a document id (InvalidRetainRequestError), and malformed caller entities "
+        "(AttributeError, TypeError).",
         "env": {"HINDSIGHT_API_RETAIN_BATCH_TOKENS": "300", **WEBHOOK_ENV},
         "steps": [
             step("01-bank", "ensure_bank", bank_id=bank),
@@ -279,7 +280,13 @@ def split_file():
             {**step("19-append-without-id", "retain_batch_async", bank_id=bank, contents=[
                 {"content": NOTES[2], "update_mode": "append"}]), "expect": "error"},
             step("20-empty", "retain_batch_async", bank_id=bank, contents=[]),
-            step("21-invariants", "invariants"),
+            {**step("21-entity-not-object", "retain_batch_async", bank_id=bank, contents=[
+                {"content": NOTES[0], "entities": [{"text": "Ilse Brandt"}, "Ilse"]}]), "expect": "error"},
+            {**step("22-entity-text-not-string", "retain_batch_async", bank_id=bank, contents=[
+                {"content": NOTES[0], "entities": [{"text": 7}]}]), "expect": "error"},
+            {**step("23-entities-not-iterable", "retain_batch_async", bank_id=bank, contents=[
+                {"content": NOTES[0], "entities": 7}]), "expect": "error"},
+            step("24-invariants", "invariants"),
         ],
     }
 

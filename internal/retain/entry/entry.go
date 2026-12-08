@@ -36,14 +36,14 @@ type InvalidRetainRequestError struct{ Msg string }
 func (e *InvalidRetainRequestError) Error() string   { return e.Msg }
 func (e *InvalidRetainRequestError) PyClass() string { return "InvalidRetainRequestError" }
 
-// InternalRequest is one engine-internal retain_batch call over items already sized to fit.
+// InternalRequest is one engine-internal retain pass over items already sized to fit.
 type InternalRequest struct {
 	BankID           string
 	Items            []pipeline.Item
 	DocumentID       string
 	IsFirstBatch     bool
 	FactTypeOverride string
-	// DocumentTags nil is None.
+	// DocumentTags nil means no tags were given.
 	DocumentTags     []string
 	OperationID      string
 	Strategy         string
@@ -67,7 +67,7 @@ type Service struct {
 	Tokens   *tokenizer.Encoding
 }
 
-// Request is one retain_batch_async call.
+// Request is one batch retain call.
 type Request struct {
 	BankID string
 	Items  []pipeline.Item
@@ -75,7 +75,7 @@ type Request struct {
 	// DocumentID is the deprecated batch-level id, applied to items without the key.
 	DocumentID       string
 	FactTypeOverride string
-	// DocumentTags nil is None: appends without tags then carry the document's tags.
+	// DocumentTags nil means no tags were given: appends without tags then carry the document's tags.
 	DocumentTags  []string
 	OperationID   string
 	Strategy      string
@@ -140,7 +140,10 @@ func (s *Service) RetainBatchAsync(ctx context.Context, req Request) (Result, er
 	if _, err := banks.New(e).EnsureBankExists(ctx, req.RC, req.BankID, nil); err != nil {
 		return Result{}, err
 	}
-	items := normalize(req.Items)
+	items, err := normalize(req.Items)
+	if err != nil {
+		return Result{}, err
+	}
 	if req.DocumentID != "" {
 		for _, it := range items {
 			if !has(it, "document_id") {
@@ -188,8 +191,9 @@ func (s *Service) RetainBatchAsync(ctx context.Context, req Request) (Result, er
 }
 
 // normalize copies the items, sanitizes every string in them (keys included), turns a falsy
-// content into "" and drops caller entities without text, blanking their falsy values.
-func normalize(in []pipeline.Item) []pipeline.Item {
+// content into "" and drops caller entities without text, blanking their falsy values. Malformed
+// entities raise the AttributeError or TypeError the reference raises.
+func normalize(in []pipeline.Item) ([]pipeline.Item, error) {
 	out := make([]pipeline.Item, len(in))
 	for i, it := range in {
 		c, _ := llm.SanitizeValue(it).(*pyjson.OrderedMap)
@@ -197,35 +201,40 @@ func normalize(in []pipeline.Item) []pipeline.Item {
 			c.Set("content", "")
 		}
 		if ents := get(c, "entities"); pyval.Truthy(ents) {
-			if l, ok := ents.([]any); ok {
-				kept := []any{}
-				for _, x := range l {
-					m, ok := x.(*pyjson.OrderedMap)
-					if !ok {
-						continue
-					}
-					text := get(m, "text")
-					if !pyval.Truthy(text) {
-						continue
-					}
-					if t, ok := text.(string); ok && pyfmt.Strip(t) == "" {
-						continue
-					}
-					ent := pyjson.NewOrderedMap()
-					for k, v := range m.All() {
-						if !pyval.Truthy(v) {
-							v = ""
-						}
-						ent.Set(k, v)
-					}
-					kept = append(kept, ent)
-				}
-				c.Set("entities", kept)
+			l, err := pyval.Iter(ents)
+			if err != nil {
+				return nil, err
 			}
+			kept := []any{}
+			for _, x := range l {
+				text, err := pyval.Get(x, "text", nil)
+				if err != nil {
+					return nil, err
+				}
+				if !pyval.Truthy(text) {
+					continue
+				}
+				t, ok := text.(string)
+				if !ok {
+					return nil, &pyval.Exception{Class: "AttributeError", Msg: "'" + pyval.TypeName(text) + "' object has no attribute 'strip'"}
+				}
+				if pyfmt.Strip(t) == "" {
+					continue
+				}
+				ent := pyjson.NewOrderedMap()
+				for k, v := range x.(*pyjson.OrderedMap).All() {
+					if !pyval.Truthy(v) {
+						v = ""
+					}
+					ent.Set(k, v)
+				}
+				kept = append(kept, ent)
+			}
+			c.Set("entities", kept)
 		}
 		out[i] = c
 	}
-	return out
+	return out, nil
 }
 
 // carryDocumentTagsOntoAppends gives each append that omits "tags" its document's current tags.
@@ -641,7 +650,7 @@ func (s *Service) appendBases(ctx context.Context, bankID string, items []pipeli
 	return prepend, base, nil
 }
 
-// thousands is n with comma digit groups, as format(n, ",").
+// thousands is n with comma digit groups.
 func thousands(n int) string {
 	s := strconv.Itoa(n)
 	neg := strings.HasPrefix(s, "-")

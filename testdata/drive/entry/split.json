@@ -1,6 +1,6 @@
 {
  "name": "entry-split",
- "description": "P2.29 (10 §9.1-9.3, §15 p.6): retain_batch_tokens=300 so retain_batch_async splits. Packed multi-item sub-batches, an oversized single item sliced per chunk run under one operation (progress, checkpoints, outcome), an oversized append onto a stored document (append base, prepended chunk count), items sharing a document id (one pass per document, a webhook row per document), batch-level document_id and document_tags, sanitized items and blank caller entities, a cancelled operation (no writes, no outcome) in both paths, and an append without a document id (InvalidRetainRequestError).",
+ "description": "P2.29 (10 §9.1-9.3, §15 p.6): retain_batch_tokens=300 so retain_batch_async splits. Packed multi-item sub-batches, an oversized single item sliced per chunk run under one operation (progress, checkpoints, outcome), an oversized append onto a stored document (append base, prepended chunk count), items sharing a document id (one pass per document, a webhook row per document), batch-level document_id and document_tags, sanitized items and blank caller entities, a cancelled operation (no writes, no outcome) in both paths, an append without a document id (InvalidRetainRequestError), and malformed caller entities (AttributeError, TypeError).",
  "env": {
   "HINDSIGHT_API_RETAIN_BATCH_TOKENS": "300",
   "HINDSIGHT_API_WEBHOOK_URL": "http://127.0.0.1:9/hook",
@@ -312,7 +312,58 @@
    }
   },
   {
-   "name": "21-invariants",
+   "name": "21-entity-not-object",
+   "op": "retain_batch_async",
+   "args": {
+    "bank_id": "en-split",
+    "contents": [
+     {
+      "content": "Ilse Brandt repainted the fence of the allotment garden on Saturday.",
+      "entities": [
+       {
+        "text": "Ilse Brandt"
+       },
+       "Ilse"
+      ]
+     }
+    ]
+   },
+   "expect": "error"
+  },
+  {
+   "name": "22-entity-text-not-string",
+   "op": "retain_batch_async",
+   "args": {
+    "bank_id": "en-split",
+    "contents": [
+     {
+      "content": "Ilse Brandt repainted the fence of the allotment garden on Saturday.",
+      "entities": [
+       {
+        "text": 7
+       }
+      ]
+     }
+    ]
+   },
+   "expect": "error"
+  },
+  {
+   "name": "23-entities-not-iterable",
+   "op": "retain_batch_async",
+   "args": {
+    "bank_id": "en-split",
+    "contents": [
+     {
+      "content": "Ilse Brandt repainted the fence of the allotment garden on Saturday.",
+      "entities": 7
+     }
+    ]
+   },
+   "expect": "error"
+  },
+  {
+   "name": "24-invariants",
    "op": "invariants",
    "args": {}
   }

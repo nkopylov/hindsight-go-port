@@ -55,7 +55,7 @@ type Webhook struct {
 	HTTPConfig HTTPConfig
 }
 
-// Event is one webhook event. Data is the event's payload object, its None fields already left out.
+// Event is one webhook event. Data is the event's payload object, its null fields already left out.
 type Event struct {
 	EventID     string
 	Event       string
@@ -72,7 +72,7 @@ func NewEvent(event, bankID, operationID, status string, at time.Time, data *pyj
 		Status: status, Timestamp: at, Data: data}
 }
 
-// JSON is the event as the delivery body carries it: compact, non-ASCII kept, None fields left
+// JSON is the event as the delivery body carries it: compact, non-ASCII kept, null fields left
 // out, the timestamp in UTC with a Z suffix.
 func (ev Event) JSON() (string, error) {
 	m := pyjson.NewOrderedMap()

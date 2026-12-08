@@ -11,6 +11,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/entry"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/extract"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/pipeline"
@@ -19,7 +20,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/webhooks/outbox"
 )
 
-// OpRetainBatchAsync runs the engine's retain entry (retain_batch_async). With "outbox": true the
+// OpRetainBatchAsync runs the engine's retain entry. With "outbox": true the
 // call gets the retain.completed outbox factory the HTTP sync path and the worker build; with
 // "return_usage": true the result is [ids, usage].
 const OpRetainBatchAsync = "retain_batch_async"
@@ -136,6 +137,10 @@ func retainBatchAsync(ctx context.Context, e *Env, raw map[string]any) (any, err
 	}
 	res, err := s.RetainBatchAsync(ctx, req)
 	if err != nil {
+		var pe *pyval.Exception
+		if errors.As(err, &pe) {
+			return nil, &extract.Error{Class: pe.Class, Msg: pe.Msg}
+		}
 		return nil, err
 	}
 	ids := make([]any, len(res.MemoryIDs))
@@ -155,7 +160,7 @@ func retainBatchAsync(ctx context.Context, e *Env, raw map[string]any) (any, err
 	return json.RawMessage(text), nil
 }
 
-// runInternal is _retain_batch_async_internal: the bank's resolved configuration and strategy,
+// runInternal is one internal retain pass: the bank's resolved configuration and strategy,
 // the retain LLM and its trace, the append retry, the pipeline, the created units mapped onto
 // the trace.
 func runInternal(ctx context.Context, e *Env, r entry.InternalRequest) (pipeline.Result, error) {

@@ -1476,3 +1476,5 @@ internal/store/pg.Store.DocumentUnitLabels	engine/memories/pg/retain.py:287	P2.2
 internal/store/pg.Store.RelabelUnits	engine/memories/pg/retain.py:354	P2.28
 internal/store/pg.Store.RelabelUnread	engine/memories/pg/retain.py:375	P2.28
 internal/store/pg.Store.MarkConsolidated	engine/memories/pg/reads.py:462	P2.28
+internal/retain/drivertest.runInternal	engine/memory_engine.py:8285	P2.29
+internal/retain/entry.thousands	engine/memory_engine.py:7831	P2.29

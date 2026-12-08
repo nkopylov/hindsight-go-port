@@ -1,9 +1,11 @@
 package entry
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/pipeline"
 )
 
@@ -26,12 +28,15 @@ func TestMergeProcessed(t *testing.T) {
 }
 
 func TestNormalize(t *testing.T) {
-	in, err := pyjson.LoadsString(`{"content": null, "entities": [{"text": "Ilse", "type": null}, {"text": "  "}, {"text": null}, "x"]}`)
+	in, err := pyjson.LoadsString(`{"content": null, "entities": [{"text": "Ilse", "type": null}, {"text": "  "}, {"text": null}]}`)
 	if err != nil {
 		t.Fatal(err)
 	}
 	item := in.(*pyjson.OrderedMap)
-	out := normalize([]pipeline.Item{item})
+	out, err := normalize([]pipeline.Item{item})
+	if err != nil {
+		t.Fatal(err)
+	}
 	got, err := pyjson.Dumps(out[0], pyjson.Options{})
 	if err != nil {
 		t.Fatal(err)
@@ -42,5 +47,28 @@ func TestNormalize(t *testing.T) {
 	}
 	if v, _ := item.Get("content"); v != nil {
 		t.Fatal("normalize must not change the caller's item")
+	}
+}
+
+func TestNormalizeMalformedEntities(t *testing.T) {
+	for in, want := range map[string]string{
+		`{"entities": ["x"]}`:                "AttributeError: 'str' object has no attribute 'get'",
+		`{"entities": [null]}`:               "AttributeError: 'NoneType' object has no attribute 'get'",
+		`{"entities": [{"text": "a"}, [1]]}`: "AttributeError: 'list' object has no attribute 'get'",
+		`{"entities": [{"text": 5}]}`:        "AttributeError: 'int' object has no attribute 'strip'",
+		`{"entities": {"text": "a"}}`:        "AttributeError: 'str' object has no attribute 'get'",
+		`{"entities": "ab"}`:                 "AttributeError: 'str' object has no attribute 'get'",
+		`{"entities": 3}`:                    "TypeError: 'int' object is not iterable",
+		`{"entities": true}`:                 "TypeError: 'bool' object is not iterable",
+	} {
+		v, err := pyjson.LoadsString(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = normalize([]pipeline.Item{v.(*pyjson.OrderedMap)})
+		var pe *pyval.Exception
+		if !errors.As(err, &pe) || pe.Class+": "+pe.Msg != want {
+			t.Errorf("normalize(%s) error = %v, want %s", in, err, want)
+		}
 	}
 }
