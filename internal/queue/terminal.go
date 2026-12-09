@@ -2,9 +2,14 @@ package queue
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
+	"strconv"
+	"strings"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
@@ -139,4 +144,29 @@ func Defer(ctx context.Context, p *pool.Pool, table, operationID string, execAt 
 	}
 	slog.InfoContext(ctx, fmt.Sprintf("Task %s deferred until %s: %s", operationID, execAt, reason))
 	return nil
+}
+
+// DeferCountSQL reads the result_metadata counter key of one operation of table.
+func DeferCountSQL(table, key string) string {
+	return "SELECT result_metadata->>'" + key + "' FROM " + table + " WHERE operation_id = $1"
+}
+
+// DeferCount is result_metadata[key] of an operation of table as int(value or 0).
+func DeferCount(ctx context.Context, p *pool.Pool, table, operationID, key string) (int, error) {
+	c, err := p.Acquire(ctx)
+	if err != nil {
+		return 0, err
+	}
+	defer c.Release()
+	var v *string
+	if err := c.QueryRow(ctx, DeferCountSQL(table, key), operationID).Scan(&v); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return 0, nil
+		}
+		return 0, err
+	}
+	if v == nil || *v == "" {
+		return 0, nil
+	}
+	return strconv.Atoi(strings.TrimSpace(*v))
 }

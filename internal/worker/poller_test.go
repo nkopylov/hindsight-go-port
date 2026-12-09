@@ -9,6 +9,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/queue"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/entry"
+	"github.com/nkopylov/hindsight-go-port/internal/tasks"
 )
 
 func TestAvailableSlots(t *testing.T) {
@@ -75,7 +76,7 @@ func TestIsNonRetryable(t *testing.T) {
 		{errors.New("embedding 0 has dimension 0; expected 384"), true},
 		{errors.New("connection reset"), false},
 	} {
-		if got := isNonRetryable(c.err); got != c.want {
+		if got := tasks.IsNonRetryable(c.err); got != c.want {
 			t.Errorf("%v: %t", c.err, got)
 		}
 	}

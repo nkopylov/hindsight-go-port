@@ -2,7 +2,6 @@ package worker
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log/slog"
 	"os"
@@ -21,6 +20,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/queue"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/fold"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
+	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
 )
 
 // recoveryMaxRetries is the recovery cap: the embedded worker never passes the configured one.
@@ -47,22 +47,6 @@ type Task struct {
 // AllOperationIDs is the primary operation, then the folded ones.
 func (t *Task) AllOperationIDs() []string { return append([]string{t.OperationID}, t.Folded...) }
 
-// RetryAt asks the worker to put the task back to pending until At, counting a retry.
-type RetryAt struct {
-	At  time.Time
-	Msg string
-}
-
-func (e *RetryAt) Error() string { return e.Msg }
-
-// Defer asks the worker to put the task back to pending until At without counting a retry.
-type Defer struct {
-	At     time.Time
-	Reason string
-}
-
-func (e *Defer) Error() string { return e.Reason }
-
 // Poller claims operations of one schema and runs each on a goroutine of its own, up to
 // MaxSlots at once.
 type Poller struct {
@@ -79,6 +63,11 @@ type Poller struct {
 	Execute      func(ctx context.Context, t *Task) error
 	// Allow narrows the claim; nil claims every operation.
 	Allow *queue.Allow
+	// Uniform draws the jitter of deferrals; nil draws from math/rand.
+	Uniform           Uniform
+	BackpressureDefer time.Duration
+	// OnWallTimeout tells the engine about a task the worker failed without it seeing the error.
+	OnWallTimeout func(ctx context.Context, t *Task, message, stage string)
 
 	mu         sync.Mutex
 	inFlight   int
@@ -113,7 +102,7 @@ func New(e *engine.Engine, workerID string, exec func(ctx context.Context, t *Ta
 	return &Poller{Pool: e.Pool, Clock: e.Clock, WorkerID: workerID, Schema: schema,
 		PollInterval: time.Duration(s.WorkerPollIntervalMs) * time.Millisecond, MaxSlots: s.WorkerMaxSlots,
 		Reservations: res, Priority: s.WorkerConsolidationBankPriority, TokenBudget: s.RetainBatchTokens,
-		CountTokens: enc.Count, Execute: exec}, nil
+		CountTokens: enc.Count, Execute: exec, BackpressureDefer: time.Duration(s.BackpressureDeferSeconds) * time.Second}, nil
 }
 
 func (p *Poller) table() string { return fq.TableExplicit("async_operations", p.Schema) }
@@ -530,33 +519,59 @@ func (p *Poller) start(t *Task) {
 }
 
 // FormatTaskError is the stored error of a failed task: "<Class>: message", or the class alone.
-func FormatTaskError(err error) string {
-	class := pyClassOf(err)
-	if msg := err.Error(); msg != "" {
-		return class + ": " + msg
+func FormatTaskError(err error) string { return pyerrors.FormatTaskError(err) }
+
+func (p *Poller) deferCount(ctx context.Context, t *Task) func(string) int {
+	return func(key string) int {
+		n, err := queue.DeferCount(ctx, p.Pool, p.table(), t.OperationID, key)
+		if err != nil {
+			slog.DebugContext(ctx, fmt.Sprintf("Could not read defer count for %s: %v", t.OperationID, err))
+			return 0
+		}
+		return n
 	}
-	return class
 }
 
 func (p *Poller) run(ctx context.Context, t *Task) {
 	err := p.Execute(ctx, t)
-	var d *Defer
-	var r *RetryAt
-	switch {
-	case err == nil:
+	uniform := p.Uniform
+	if uniform == nil {
+		uniform = DefaultUniform
+	}
+	c := Classifier{Now: p.Clock.Now().UTC(), BackpressureDefer: p.BackpressureDefer, Uniform: uniform,
+		DeferCount: p.deferCount(ctx, t)}
+	taskType := payloadString(t, "type")
+	if taskType == "" {
+		taskType = "unknown"
+	}
+	a := c.Classify(ctx, taskType, err)
+	switch a.Kind {
+	case ActionNone:
+		return
+	case ActionCompleted:
 		p.writeTerminal(ctx, t, "completed", func(id string) error { return queue.MarkCompleted(ctx, p.Pool, p.table(), id) })
-	case errors.As(err, &d):
-		p.writeTerminal(ctx, t, "deferred", func(id string) error {
-			return queue.Defer(ctx, p.Pool, p.table(), id, d.At, d.Reason, nil)
-		})
-	case errors.As(err, &r):
+	case ActionDefer:
+		write := func(id string) error { return queue.Defer(ctx, p.Pool, p.table(), id, a.At, a.Message, a.Metadata) }
+		if a.Direct {
+			for _, id := range t.AllOperationIDs() {
+				if err := write(id); err != nil {
+					slog.ErrorContext(ctx, fmt.Sprintf("Could not defer task %s: %s", t.OperationID, FormatTaskError(err)))
+					return
+				}
+			}
+			return
+		}
+		p.writeTerminal(ctx, t, "deferred", write)
+	case ActionRetry:
 		p.writeTerminal(ctx, t, "retry", func(id string) error {
-			return queue.ScheduleRetry(ctx, p.Pool, p.table(), id, r.At, r.Msg)
+			return queue.ScheduleRetry(ctx, p.Pool, p.table(), id, a.At, a.Message)
 		})
-	default:
-		msg := FormatTaskError(err)
-		slog.ErrorContext(ctx, fmt.Sprintf("Task %s failed: %s", t.OperationID, msg))
-		p.writeTerminal(ctx, t, "failed", func(id string) error { return queue.MarkFailed(ctx, p.Pool, p.table(), id, msg) })
+	case ActionFailed:
+		slog.ErrorContext(ctx, fmt.Sprintf("Task %s failed: %s", t.OperationID, a.Message))
+		p.writeTerminal(ctx, t, "failed", func(id string) error { return queue.MarkFailed(ctx, p.Pool, p.table(), id, a.Message) })
+		if a.NotifyStage != "" && p.OnWallTimeout != nil {
+			p.OnWallTimeout(ctx, t, a.Message, a.NotifyStage)
+		}
 	}
 }
 

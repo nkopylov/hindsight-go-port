@@ -463,6 +463,17 @@ async def _(c, b):
     )
 
 
+@case("find_other_pending_consolidation", f"{ME}._find_other_pending_consolidation",
+      [("operation_type = 'consolidation'", OP2)])
+async def _(c, b):
+    await _engine(b)._find_other_pending_consolidation(bank_id=BANK, operation_id=str(OP))
+
+
+@case("mark_operation_superseded", f"{ME}._mark_operation_superseded")
+async def _(c, b):
+    await _engine(b)._mark_operation_superseded(str(OP), str(OP2), "RuntimeError: boom")
+
+
 @case("update_webhook_delivery_metadata", f"{ME}._update_webhook_delivery_metadata")
 async def _(c, b):
     await _engine(b)._update_webhook_delivery_metadata(str(OP), 500, "upstream error")

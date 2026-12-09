@@ -21,6 +21,12 @@ import (
 // EventRetainCompleted is the event a committed retain fires once per content item.
 const EventRetainCompleted = "retain.completed"
 
+// EventConsolidationCompleted and EventMentalModelRefreshed are the other engine events.
+const (
+	EventConsolidationCompleted = "consolidation.completed"
+	EventMentalModelRefreshed   = "mental_model.refreshed"
+)
+
 // HTTPConfig is a webhook's delivery request shape.
 type HTTPConfig struct {
 	Method         string
