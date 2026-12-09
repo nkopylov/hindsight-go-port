@@ -80,12 +80,19 @@ def gates() -> None:
         ok, detail = False, f"docs/reports/phase-3/P3.21-gate-public-summary.json unreadable: {e}"
     check("gate-M3a", ALL, "all", ok, detail)
 
-    p4 = read("docs/reports/phase-4/P4.34.md")
-    for gate, flag in (("G4-prod", "--prod"), ("G4-full", "--full")):
-        ok = p4 is not None and re.search(rf"phase4\.sh {flag}\b.*\bexit 0", p4) is not None
+    rel = "docs/reports/phase-4/gate-summary.json"
+    text = read(rel)
+    try:
+        g4 = json.loads(text)["gates"] if text is not None else {}
+    except (ValueError, KeyError, TypeError) as e:
+        g4, text = {}, f"unreadable: {e}"
+    for gate, passes in (("G4-prod", 1), ("G4-full", 2)):
+        g = g4.get(gate) or {}
+        per_pass = g.get("per_pass") or []
+        ok = g.get("status") == "green" and len(per_pass) >= passes and all(x == "green" for x in per_pass)
         check(f"gate-{gate}", ("5B", "5C"), "P5.19, P5.19b, phase gates P5.31-P5.35", ok,
-              f"docs/reports/phase-4/P4.34.md: a line `scripts/gates/phase4.sh {flag} ... exit 0`"
-              + ("" if p4 is not None else " (report not written yet)"))
+              f"{rel}: gates.{gate}.status green, per_pass {passes}x green; have status {g.get('status')}, "
+              f"per_pass {per_pass}" + (" (not written yet, P4.34)" if text is None else ""))
 
 
 def goldens() -> None:
@@ -150,6 +157,14 @@ def tooldefs() -> None:
           f"{len(files)} files in prompts/reflect/tools, want {expect}")
 
 
+GO_TOKENS = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|`[^`]*`|\'(?:\\.|[^\'\\\n])+\'', re.DOTALL)
+
+
+def go_code(src: str) -> str:
+    """Go source with comments blanked (newlines kept); string literals stay."""
+    return GO_TOKENS.sub(lambda m: re.sub(r"[^\n]", " ", m[0]) if m[0][:2] in ("//", "/*") else m[0], src)
+
+
 def go_side() -> None:
     pkgs = ["./internal/pyfmt", "./internal/pyjson", "./internal/pyre", "./internal/pyiso", "./internal/tokenizer",
             "./internal/ids", "./internal/clock", "./internal/banks", "./internal/configresolver", "./internal/tags",
@@ -161,7 +176,7 @@ def go_side() -> None:
     check("go-build", ALL, "all", rc == 0, "phases 0-3 packages of §2 build" if rc == 0 else out[-1500:])
 
     def grep(rel: str, pattern: str) -> bool:
-        return any(re.search(pattern, p.read_text(encoding="utf-8"), re.MULTILINE)
+        return any(re.search(pattern, go_code(p.read_text(encoding="utf-8")), re.MULTILINE)
                    for p in (REPO / rel).rglob("*.go") if not p.name.endswith("_test.go"))
 
     check("mockllm-call-with-tools", ("5A",), "P5.3", grep("internal/llm/mock", r"^func \(m \*LLM\) CallWithTools\("),
@@ -169,6 +184,8 @@ def go_side() -> None:
     check("recall-reflect-options", ("5A",), "P5.10", grep("internal/recall/pipeline", r"^func ReflectOptions\("),
           "internal/recall/pipeline.ReflectOptions (one connection, quiet)")
 
+    rc, out = run([str(PY), "-I", "scripts/p5/phase4_hooks_selftest.py"])
+    check("phase4-hooks-regex", ("5B",), "P5.19, P5.19b", rc == 0, out.splitlines()[-1] if out else f"exit {rc}")
     for line in (read("scripts/p5/phase4-hooks.tsv") or "").splitlines():
         if not line or line.startswith("#"):
             continue
@@ -194,7 +211,8 @@ def harness() -> None:
     try:
         b = json.loads(read("baselines/python-1.3.0/systest.json") or "")
         n = len(b["tests"])
-        ok = (REPO / "harness/systest").is_dir() and (REPO / "baselines/python-1.3.0/systest-requests.jsonl.zst").is_file() and n > 0
+        ok = ((REPO / "harness/systest").is_dir() and (REPO / "baselines/python-1.3.0/systest-requests.jsonl.zst").is_file()
+              and n > 0 and n == b.get("collected_expected"))
         detail = f"harness/systest, systest.json {n} tests (collected_expected {b.get('collected_expected')}), systest-requests.jsonl.zst"
     except (ValueError, KeyError) as e:
         ok, detail = False, f"baselines/python-1.3.0/systest.json unreadable: {e}"
