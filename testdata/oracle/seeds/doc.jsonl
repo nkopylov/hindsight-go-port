@@ -58,6 +58,10 @@
 {"fn": "doc.make_unique_id", "args": {"base": "overview", "existing": ["section-3", "overview", "a-2", "a-2-2", "section"]}, "expect": "ok"}
 {"fn": "doc.make_unique_id", "args": {"base": "overview", "existing": ["overview", "a-2", "section-2", "section"]}, "expect": "ok"}
 {"fn": "doc.make_unique_id", "args": {"base": "a-2", "existing": ["section", "a-2-2", "a-2", "section-2"]}, "expect": "ok"}
+{"fn": "doc.model_dump_json", "args": {"markdown": "\t\n#### 11111111-2222-4333-8444-555555555555 na\u00efve \u041f\u0440\u0438\u0432\u0435\u0442 x1\u000b#######\t0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d (f2) #\n| **bold** \t | f12\n* {{y}} the\n"}, "expect": "ok"}
+{"fn": "doc.model_dump_json", "args": {"markdown": ""}, "expect": "ok"}
+{"fn": "doc.model_dump_json", "args": {"markdown": "~~~\u000bback\\slash\n"}, "expect": "ok"}
+{"fn": "doc.model_dump_json", "args": {"document": {"version": 2, "sections": [{"id": "Overview", "heading": "", "level": 6, "blocks": []}, {"id": "section", "heading": "## Kept hashes", "level": 1, "blocks": [{"id": "b1234abcd-2", "text": "\t tra64-v1-c2-ui1 <b> <b> e\u0301 \u041f\u0440\u0438\u0432\u0435\u0442 \u4e2d\u6587 na\u00efve"}]}, {"id": "s2", "heading": "", "level": 6, "blocks": []}, {"id": "preamble", "heading": "Overview", "level": 2, "blocks": [{"id": "b1234abcd-2", "text": ""}]}]}}, "expect": "ok"}
 {"fn": "doc.normalize_block_text", "args": {"text": "| beta | 11111111-2222-4333-8444-555555555555 | x1 f2 |\r#######\taaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee tra64-v1-c2-ui1 {x} x1"}, "expect": "ok"}
 {"fn": "doc.normalize_block_text", "args": {"text": "  ```\u2028\u007f\n|-|\u001e| o1 f1 |  |  |\r\n|-|\n`code`"}, "expect": "ok"}
 {"fn": "doc.normalize_block_text", "args": {"text": "2) "}, "expect": "ok"}
