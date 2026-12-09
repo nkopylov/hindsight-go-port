@@ -1,0 +1,85 @@
+# G6.D1 (DF.4): one Hermes 1.2.4 session as hindsight-client 1.3.0 sends it, through the hybrid: version
+# probe, async appends in ru/de/en with their status polls (each retain queues the consolidation the Python
+# worker runs), recalls with types observation,world, reflect (not ported: Go 501, Python answers; under
+# hsfakellm Python's reflect agent ends with a 500 on both topologies) and two not-ported reads Python serves.
+name: D01-hermes-hybrid-session
+corpus: dogfood
+tags: [hermes, append]
+steps:
+  - name: probe-v1-version
+    http: {method: GET, path: /v1/version}
+  - name: turn-1
+    hermes:
+      call: retain-turn-append
+      args:
+        bank: hermes-d01
+        session_id: "20261209_090000_d01aaa"
+        document_id: "20261209_090000_d01aaa"
+        operation_id: "6d0f4c1e-5b1a-4c3e-9f00-00000000d101"
+        timestamp: "2026-12-09T09:00:00+01:00"
+        content:
+          - {role: user, content: "Пользователь: Запомни, что у Инес занятия по керамике каждую среду в 18:00.", timestamp: "2026-12-09T09:00:00+01:00"}
+          - {role: assistant, content: "Ассистент: Запомнил: керамика у Инес по средам в 18:00.", timestamp: "2026-12-09T09:00:00+01:00"}
+  - name: turn-1-status
+    hermes:
+      call: operation-status
+      args: {bank: hermes-d01, operation_id: "6d0f4c1e-5b1a-4c3e-9f00-00000000d101"}
+  - advance_clock: {by: 10m}
+  - name: turn-2
+    hermes:
+      call: retain-turn-append
+      args:
+        bank: hermes-d01
+        session_id: "20261209_090000_d01aaa"
+        document_id: "20261209_090000_d01aaa"
+        operation_id: "6d0f4c1e-5b1a-4c3e-9f00-00000000d102"
+        timestamp: "2026-12-09T09:10:00+01:00"
+        content:
+          - {role: user, content: "User: Der Elternabend in der Grundschule ist am Donnerstag um 19 Uhr, Raum 204.", timestamp: "2026-12-09T09:10:00+01:00"}
+          - {role: assistant, content: "Assistant: Notiert: Elternabend Donnerstag 19 Uhr, Raum 204.", timestamp: "2026-12-09T09:10:00+01:00"}
+  - name: turn-2-status
+    hermes:
+      call: operation-status
+      args: {bank: hermes-d01, operation_id: "6d0f4c1e-5b1a-4c3e-9f00-00000000d102"}
+  - advance_clock: {by: 10m}
+  - name: turn-3
+    hermes:
+      call: retain-turn-append
+      args:
+        bank: hermes-d01
+        session_id: "20261209_090000_d01aaa"
+        document_id: "20261209_090000_d01aaa"
+        operation_id: "6d0f4c1e-5b1a-4c3e-9f00-00000000d103"
+        timestamp: "2026-12-09T09:20:00+01:00"
+        content:
+          - {role: user, content: "User: Ines switched her ceramics class to Thursdays starting next month.", timestamp: "2026-12-09T09:20:00+01:00"}
+          - {role: assistant, content: "Assistant: Got it, ceramics moves to Thursdays next month.", timestamp: "2026-12-09T09:20:00+01:00"}
+  - name: turn-3-status
+    hermes:
+      call: operation-status
+      args: {bank: hermes-d01, operation_id: "6d0f4c1e-5b1a-4c3e-9f00-00000000d103"}
+  - name: recall-ru
+    hermes:
+      call: recall
+      args: {bank: hermes-d01, query: "Когда у Инес керамика?"}
+  - name: recall-de
+    hermes:
+      call: recall
+      args: {bank: hermes-d01, query: "Wann ist der Elternabend?"}
+  - name: recall-en
+    hermes:
+      call: recall
+      args: {bank: hermes-d01, query: "What changes next month?"}
+  - name: reflect
+    hermes:
+      call: reflect
+      args: {bank: hermes-d01, query: "Что запланировано на эту неделю?"}
+      expect: 500
+  - name: mental-models
+    http: {method: GET, path: /v1/default/banks/hermes-d01/mental-models}
+  - name: directives
+    http: {method: GET, path: /v1/default/banks/hermes-d01/directives}
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/hermes-d01/operations}
+  - dump:
+  - invariants:

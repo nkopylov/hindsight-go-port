@@ -37,6 +37,8 @@ type Quiescer struct {
 	Progress func(string)  // optional: called with the busy state when it changes
 	// RealClock: a pending row with a future next_retry_at becomes ready by itself, so it is busy.
 	RealClock bool
+	// Held operation types (Runner.Held): their pending rows are settled.
+	Held []string
 }
 
 // WaitOptions relax what counts as quiet.
@@ -109,6 +111,7 @@ func (q *Quiescer) Wait(ctx context.Context, o WaitOptions) error {
 		busy := []string{}
 		for _, op := range ops {
 			switch {
+			case op.Status == "pending" && slices.Contains(q.Held, op.Type):
 			case op.Status == "pending" && op.NextRetryAt != nil && op.NextRetryAt.After(now):
 				switch {
 				case q.RealClock && !o.AllowFutureRetry:
@@ -168,11 +171,11 @@ func (q *Quiescer) busyOps(ctx context.Context) ([]Op, error) {
 	})
 }
 
-// MaxPendingRetry returns the latest next_retry_at of pending rows, or false if there is none.
+// MaxPendingRetry returns the latest next_retry_at of pending rows not held, or false if there is none.
 func (q *Quiescer) MaxPendingRetry(ctx context.Context) (time.Time, bool, error) {
 	var t *time.Time
 	err := q.DB.QueryRow(ctx, `SELECT max(next_retry_at) FROM `+pgx.Identifier{q.Schema, "async_operations"}.Sanitize()+
-		` WHERE status = 'pending'`).Scan(&t)
+		` WHERE status = 'pending' AND operation_type <> ALL($1::text[])`, append([]string{}, q.Held...)).Scan(&t)
 	if err != nil || t == nil {
 		return time.Time{}, false, err
 	}

@@ -1,0 +1,52 @@
+#!/bin/sh
+# install.sh, rollback.sh and status.sh in --dry-run: no ssh/scp/docker runs (a PATH shim records any call),
+# and the printed plan has the required order: preflight, upload, backup, activation; inside the activation
+# Python restarts before Go and Go before hsfront, and the backup comes before any unit change.
+set -eu
+kit=$(cd "$(dirname "$0")/.." && pwd)
+root=$(cd "$kit/../.." && pwd)
+work=$root/out/df3-dry-run
+/bin/rm -rf "$work"
+mkdir -p "$work/shim"
+for c in ssh scp docker; do
+	printf '#!/bin/sh\necho "%s $*" >>"%s/calls"\nexit 99\n' "$c" "$work" >"$work/shim/$c"
+	chmod +x "$work/shim/$c"
+done
+fails=0
+check() {
+	if eval "$2"; then echo "PASS $1"; else
+		echo "FAIL $1"
+		fails=$((fails + 1))
+	fi
+}
+# line NEEDLE FILE: first line number of a fixed string
+line() { grep -nF -- "$1" "$2" | head -n 1 | cut -d: -f1; }
+before() { a=$(line "$1" "$3") && b=$(line "$2" "$3") && [ -n "$a" ] && [ -n "$b" ] && [ "$a" -lt "$b" ]; }
+
+PATH=$work/shim:$PATH "$kit/install.sh" --dry-run >"$work/install.txt" 2>&1
+PATH=$work/shim:$PATH "$kit/rollback.sh" --dry-run >"$work/rollback.txt" 2>&1
+PATH=$work/shim:$PATH "$kit/status.sh" --expect hybrid --dry-run >"$work/status.txt" 2>&1
+
+i=$work/install.txt
+check "no remote call was made" "[ ! -s '$work/calls' ]"
+check "build is linux/amd64" "grep -q 'go=go.* linux/amd64' '$root'/out/deploy/*/bin/VERSION"
+check "order: preflight < upload < backup < activate" \
+	"before '### preflight' '### upload stage' '$i' && before '### upload stage' '### backup before deploy' '$i' && before '### backup before deploy' '### activate' '$i'"
+check "backup runs pg_dump -Fc and pg_restore --list" "grep -q 'pg_dump\" -Fc' '$kit/remote/backup.sh' && grep -q 'hindsight-backup \"pre-' '$i'"
+check "restart order: Python < Go < hsfront" \
+	"before 'systemctl restart hindsight.service' 'systemctl restart hindsight-go.service' '$i' && before 'systemctl restart hindsight-go.service' 'systemctl restart hsfront.service' '$i'"
+check "units change only after the backup" "before '### backup before deploy' 'install -m 0644 -t \"\$UNITS\"' '$i'"
+check "health: /healthz and a recall on bank family" "grep -qF '8888/healthz' '$i' && grep -qF '/v1/default/banks/family/memories/recall' '$i'"
+check "staged files include both binaries, units and the drop-in" \
+	"grep -qF './bin/hindsight-api' '$i' && grep -qF './bin/hsfront' '$i' && grep -qF './units/hindsight.service.d/hybrid-port.conf' '$i'"
+r=$work/rollback.txt
+check "rollback: stop hsfront and Go before restarting Python" \
+	"before 'systemctl disable --now' 'systemctl restart hindsight.service' '$r' && before 'rm -f \"\$DROPIN/hybrid-port.conf\"' 'systemctl restart hindsight.service' '$r'"
+check "rollback: one psql call, read-only, a SELECT" \
+	"[ \"\$(grep -c 'psql' '$r')\" = 1 ] && grep 'PG_BIN/psql' '$r' | grep -q 'default_transaction_read_only=on' && grep -q '\"SELECT count(\*) FROM async_operations' '$r'"
+check "rollback: hindsight-admin only inside the printed hint" "[ \"\$(grep -c 'hindsight-admin' '$r')\" = 1 ] && grep 'hindsight-admin' '$r' | grep -q '^  | 		\"/home/openclaw'"
+s=$work/status.txt
+check "status: read-only SQL and the hsfront journal" "grep -q 'default_transaction_read_only=on' '$s' && grep -q 'journalctl -u hsfront.service' '$s'"
+echo "dry-run: $fails failed"
+[ "$fails" = 0 ] && /bin/rm -rf "$work" "$root/out/deploy"
+[ "$fails" = 0 ]

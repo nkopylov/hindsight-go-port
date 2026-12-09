@@ -130,6 +130,11 @@ func runFake(t *testing.T, doc string, handler func(db *pgx.Conn, recv *Receiver
 
 func runFakeClock(t *testing.T, doc string, handler func(db *pgx.Conn, recv *Receiver, clockFile string) http.Handler, realClock bool) (string, error) {
 	t.Helper()
+	return runFakeWith(t, doc, handler, func(r *Runner) { r.RealClock = realClock })
+}
+
+func runFakeWith(t *testing.T, doc string, handler func(db *pgx.Conn, recv *Receiver, clockFile string) http.Handler, set func(*Runner)) (string, error) {
+	t.Helper()
 	db := newDB(t)
 	sc, err := Parse([]byte(doc))
 	if err != nil {
@@ -158,7 +163,8 @@ func runFakeClock(t *testing.T, doc string, handler func(db *pgx.Conn, recv *Rec
 		}
 	})
 	r := &Runner{Scenario: sc, Dir: dir, DB: db, Schema: "public", ClockFile: clockFile, Server: fs,
-		Receiver: recv, DumpConfig: repoDumpConfig(t), Timeout: 20 * time.Second, RealClock: realClock}
+		Receiver: recv, DumpConfig: repoDumpConfig(t), Timeout: 20 * time.Second}
+	set(r)
 	res, err := r.Run(context.Background())
 	rf := &RunFile{Profile: "fake", Server: "fake", Mode: "none"}
 	if res != nil {
@@ -466,5 +472,97 @@ func TestCheckInvariants(t *testing.T) {
 	}
 	if err := checkInvariants(rep, map[string]string{"no_such_invariant": "H-20"}); err == nil {
 		t.Fatal("unknown invariant accepted")
+	}
+}
+
+// TestHeldOperations: rows of a held type get HeldRetryAt on insert, so no worker claims them; they
+// count as settled for quiescence, queue_no_future_retry and advance_clock_past_retry (H-37).
+func TestHeldOperations(t *testing.T) {
+	doc := `
+t0: "2026-03-01 09:00:00"
+steps:
+  - name: enqueue
+    http: {method: POST, path: /enqueue}
+    quiesce: false
+  - advance_clock_past_retry:
+  - wait_quiescent:
+  - invariants:
+`
+	suite, err := invariants.LoadSuite("../../../harness/sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+	retryAt := time.Date(2026, 3, 1, 9, 5, 0, 0, time.UTC)
+	var held *time.Time
+	dir, err := runFakeWith(t, doc, func(db *pgx.Conn, _ *Receiver, clockFile string) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			_, _ = db.Exec(ctx, bankSQL)
+			if err := db.QueryRow(ctx, `INSERT INTO async_operations (bank_id, operation_type, status, task_payload)
+				VALUES ('b1', 'consolidation', 'pending', '{}') RETURNING next_retry_at`).Scan(&held); err != nil {
+				http.Error(w, err.Error(), 500)
+				return
+			}
+			if _, err := db.Exec(ctx, `INSERT INTO async_operations (bank_id, operation_type, status, task_payload, next_retry_at)
+				VALUES ('b1', 'retain', 'pending', '{}', $1)`, retryAt); err != nil {
+				http.Error(w, err.Error(), 500)
+				return
+			}
+			go func() {
+				ck, _ := clock.NewFile(clockFile)
+				for range 200 {
+					time.Sleep(50 * time.Millisecond)
+					if now, err := ck.Read(); err == nil && now.After(retryAt) {
+						_, _ = db.Exec(context.Background(), `UPDATE async_operations SET status = 'completed', next_retry_at = NULL,
+							completed_at = now() WHERE operation_type = 'retain'`)
+						return
+					}
+				}
+			}()
+			_, _ = w.Write([]byte(`{}`))
+		})
+	}, func(r *Runner) { r.Held = []string{"consolidation"}; r.Invariants = suite })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if held == nil || !held.Equal(HeldRetryAt) {
+		t.Errorf("held row next_retry_at = %v, want %s", held, HeldRetryAt)
+	}
+	got, err := os.ReadFile(filepath.Join(dir, "clock.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.TrimSpace(string(got)) != "2026-03-01 09:05:01" {
+		t.Errorf("clock file %q, want 2026-03-01 09:05:01", got)
+	}
+}
+
+// TestHeldOffByDefault: without Held no trigger is installed and an inserted row keeps NULL.
+func TestHeldOffByDefault(t *testing.T) {
+	doc := `
+t0: "2026-03-01 09:00:00"
+steps:
+  - name: enqueue
+    http: {method: POST, path: /enqueue}
+    quiesce: false
+`
+	var next *time.Time
+	_, err := runFake(t, doc, func(db *pgx.Conn, _ *Receiver, _ string) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			_, _ = db.Exec(ctx, bankSQL)
+			if err := db.QueryRow(ctx, `INSERT INTO async_operations (bank_id, operation_type, status, task_payload)
+				VALUES ('b1', 'consolidation', 'completed', '{}') RETURNING next_retry_at`).Scan(&next); err != nil {
+				http.Error(w, err.Error(), 500)
+				return
+			}
+			_, _ = w.Write([]byte(`{}`))
+		})
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if next != nil {
+		t.Errorf("next_retry_at = %v, want NULL", next)
 	}
 }

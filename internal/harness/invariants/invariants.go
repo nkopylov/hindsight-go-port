@@ -141,6 +141,7 @@ type Options struct {
 	// LazyVectorIndexes: the server ran with VECTOR_INDEX_MIN_ROWS >= 1e9
 	LazyVectorIndexes bool
 	Schemas           []string // empty: every schema holding Hindsight tables
+	HeldOps           []string // harness.held_ops: operation types the harness holds pending (H-37)
 	Samples           int      // rows kept per result; 0 means 5
 }
 
@@ -296,7 +297,8 @@ type Querier interface {
 }
 
 // Configure points the transaction at schema (extensions stay reachable through public) and sets
-// harness.now and harness.embedding_dims for the queries. All settings are transaction-local.
+// harness.now, harness.embedding_dims and harness.held_ops for the queries. All settings are
+// transaction-local.
 func Configure(ctx context.Context, q Querier, schema string, opts Options) error {
 	opts = opts.withDefaults()
 	now := "now()::text"
@@ -306,8 +308,10 @@ func Configure(ctx context.Context, q Querier, schema string, opts Options) erro
 		args = append(args, opts.Now.UTC().Format(time.RFC3339Nano))
 	}
 	sql := fmt.Sprintf(`SELECT set_config('search_path', %s, true),
-		set_config('harness.now', %s, true), set_config('harness.embedding_dims', %s, true)`,
-		quoteLiteral(pgx.Identifier{schema}.Sanitize()+", public"), now, quoteLiteral(strconv.Itoa(opts.Dims)))
+		set_config('harness.now', %s, true), set_config('harness.embedding_dims', %s, true),
+		set_config('harness.held_ops', %s, true)`,
+		quoteLiteral(pgx.Identifier{schema}.Sanitize()+", public"), now, quoteLiteral(strconv.Itoa(opts.Dims)),
+		quoteLiteral(strings.Join(opts.HeldOps, ",")))
 	_, err := q.Exec(ctx, sql, args...)
 	return err
 }

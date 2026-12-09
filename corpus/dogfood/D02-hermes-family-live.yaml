@@ -1,0 +1,138 @@
+# G6.D2 live smoke (DF.4): a Hermes 1.2.4 session on a restored copy of the familyclaw database (hsrun --seed),
+# bank family: six async appends of made-up ru/de/en household facts in two sessions, each with its status
+# poll (each retain queues the consolidation the Python worker runs on the real bank), then six recalls with
+# types observation,world. Recorded on pure Python against OpenRouter, replayed and re-run live on the hybrid.
+name: D02-hermes-family-live
+corpus: dogfood
+tags: [hermes, append]
+t0: '2026-12-09 12:00:00'
+steps:
+  - name: probe-v1-version
+    http: {method: GET, path: /v1/version}
+  - name: turn-1
+    hermes:
+      call: retain-turn-append
+      args:
+        bank: family
+        session_id: "20261209_130000_df4aaa"
+        document_id: "20261209_130000_df4aaa"
+        operation_id: "8a1c2e40-7d3b-4f51-a0de-0000000df401"
+        timestamp: "2026-12-09T13:00:00+01:00"
+        content:
+          - {role: user, content: "Пользователь: Запомни, что новый робот-пылесос мы назвали Шуршик, он убирает по вторникам и пятницам.", timestamp: "2026-12-09T13:00:00+01:00"}
+          - {role: assistant, content: "Ассистент: Запомнил: робот-пылесос Шуршик убирает по вторникам и пятницам.", timestamp: "2026-12-09T13:00:00+01:00"}
+  - name: turn-1-status
+    hermes:
+      call: operation-status
+      args: {bank: family, operation_id: "8a1c2e40-7d3b-4f51-a0de-0000000df401"}
+  - advance_clock: {by: 5m}
+  - name: turn-2
+    hermes:
+      call: retain-turn-append
+      args:
+        bank: family
+        session_id: "20261209_130000_df4aaa"
+        document_id: "20261209_130000_df4aaa"
+        operation_id: "8a1c2e40-7d3b-4f51-a0de-0000000df402"
+        timestamp: "2026-12-09T13:05:00+01:00"
+        content:
+          - {role: user, content: "User: Die Papiertonne wird ab Januar immer am zweiten Montag im Monat geleert.", timestamp: "2026-12-09T13:05:00+01:00"}
+          - {role: assistant, content: "Assistant: Notiert: Papiertonne ab Januar jeden zweiten Montag im Monat.", timestamp: "2026-12-09T13:05:00+01:00"}
+  - name: turn-2-status
+    hermes:
+      call: operation-status
+      args: {bank: family, operation_id: "8a1c2e40-7d3b-4f51-a0de-0000000df402"}
+  - advance_clock: {by: 5m}
+  - name: turn-3
+    hermes:
+      call: retain-turn-append
+      args:
+        bank: family
+        session_id: "20261209_130000_df4aaa"
+        document_id: "20261209_130000_df4aaa"
+        operation_id: "8a1c2e40-7d3b-4f51-a0de-0000000df403"
+        timestamp: "2026-12-09T13:10:00+01:00"
+        content:
+          - {role: user, content: "User: The Wi-Fi router now sits on the hallway shelf next to the coat rack.", timestamp: "2026-12-09T13:10:00+01:00"}
+          - {role: assistant, content: "Assistant: Noted, the router is on the hallway shelf by the coat rack.", timestamp: "2026-12-09T13:10:00+01:00"}
+  - name: turn-3-status
+    hermes:
+      call: operation-status
+      args: {bank: family, operation_id: "8a1c2e40-7d3b-4f51-a0de-0000000df403"}
+  - advance_clock: {by: 2h}
+  - name: turn-4
+    hermes:
+      call: retain-turn-append
+      args:
+        bank: family
+        session_id: "20261209_151000_df4bbb"
+        document_id: "20261209_151000_df4bbb"
+        operation_id: "8a1c2e40-7d3b-4f51-a0de-0000000df404"
+        timestamp: "2026-12-09T15:10:00+01:00"
+        content:
+          - {role: user, content: "Пользователь: Для сырников по бабушкиному рецепту нужно 500 г творога, два яйца и ложку манки.", timestamp: "2026-12-09T15:10:00+01:00"}
+          - {role: assistant, content: "Ассистент: Записал рецепт сырников: 500 г творога, два яйца, ложка манки.", timestamp: "2026-12-09T15:10:00+01:00"}
+  - name: turn-4-status
+    hermes:
+      call: operation-status
+      args: {bank: family, operation_id: "8a1c2e40-7d3b-4f51-a0de-0000000df404"}
+  - advance_clock: {by: 5m}
+  - name: turn-5
+    hermes:
+      call: retain-turn-append
+      args:
+        bank: family
+        session_id: "20261209_151000_df4bbb"
+        document_id: "20261209_151000_df4bbb"
+        operation_id: "8a1c2e40-7d3b-4f51-a0de-0000000df405"
+        timestamp: "2026-12-09T15:15:00+01:00"
+        content:
+          - {role: user, content: "User: Der Wechsel auf Winterreifen ist für den 15. Dezember in der Werkstatt Sonnenhof gebucht.", timestamp: "2026-12-09T15:15:00+01:00"}
+          - {role: assistant, content: "Assistant: Notiert: Winterreifen am 15. Dezember in der Werkstatt Sonnenhof.", timestamp: "2026-12-09T15:15:00+01:00"}
+  - name: turn-5-status
+    hermes:
+      call: operation-status
+      args: {bank: family, operation_id: "8a1c2e40-7d3b-4f51-a0de-0000000df405"}
+  - advance_clock: {by: 5m}
+  - name: turn-6
+    hermes:
+      call: retain-turn-append
+      args:
+        bank: family
+        session_id: "20261209_151000_df4bbb"
+        document_id: "20261209_151000_df4bbb"
+        operation_id: "8a1c2e40-7d3b-4f51-a0de-0000000df406"
+        timestamp: "2026-12-09T15:20:00+01:00"
+        content:
+          - {role: user, content: "User: We agreed that movie night is every second Friday and the kids pick the film.", timestamp: "2026-12-09T15:20:00+01:00"}
+          - {role: assistant, content: "Assistant: Got it: movie night every second Friday, the kids choose.", timestamp: "2026-12-09T15:20:00+01:00"}
+  - name: turn-6-status
+    hermes:
+      call: operation-status
+      args: {bank: family, operation_id: "8a1c2e40-7d3b-4f51-a0de-0000000df406"}
+  - name: recall-1
+    hermes:
+      call: recall
+      args: {bank: family, query: "Как зовут робот-пылесос и когда он убирает?"}
+  - name: recall-2
+    hermes:
+      call: recall
+      args: {bank: family, query: "Wann wird die Papiertonne geleert?"}
+  - name: recall-3
+    hermes:
+      call: recall
+      args: {bank: family, query: "Where is the Wi-Fi router?"}
+  - name: recall-4
+    hermes:
+      call: recall
+      args: {bank: family, query: "Какой рецепт у сырников?"}
+  - name: recall-5
+    hermes:
+      call: recall
+      args: {bank: family, query: "Wann ist der Reifenwechsel?"}
+  - name: recall-6
+    hermes:
+      call: recall
+      args: {bank: family, query: "When is movie night?"}
+  - dump:
+  - invariants:

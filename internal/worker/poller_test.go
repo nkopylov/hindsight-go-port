@@ -2,6 +2,7 @@ package worker
 
 import (
 	"errors"
+	"slices"
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgconn"
@@ -33,6 +34,18 @@ func TestAvailableSlots(t *testing.T) {
 		}
 		if shared != c.shared {
 			t.Errorf("%v: shared %d, want %d", c.byType, shared, c.shared)
+		}
+	}
+}
+
+func TestPortedOnly(t *testing.T) {
+	a := PortedOnly()
+	if !slices.Equal(a.OperationTypes, []string{"retain", "graph_maintenance"}) || !slices.Equal(a.WithoutPayloadKeys, []string{"_file_metadata"}) {
+		t.Errorf("%+v", a)
+	}
+	for _, p := range ported {
+		if slices.Contains(notPorted, p.taskType) {
+			t.Errorf("%s is both ported and not ported", p.taskType)
 		}
 	}
 }

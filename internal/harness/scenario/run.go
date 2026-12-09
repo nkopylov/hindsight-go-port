@@ -62,6 +62,9 @@ type Runner struct {
 	SQLMarkers bool
 	// LazyVectorIndexes: the profile's VECTOR_INDEX_MIN_ROWS is at least 1e9 (invariants option).
 	LazyVectorIndexes bool
+	// Held operation types (HSRUN_HOLD_OPS, H-37): from the first boot on, their new rows get
+	// next_retry_at = HeldRetryAt, so no worker claims them; their pending rows count as settled.
+	Held []string
 
 	now        func() (time.Time, error)
 	mismatches []string
@@ -144,7 +147,7 @@ func (r *Runner) Run(ctx context.Context) (res *Result, err error) {
 		}
 		r.now = r.ck.Read
 	}
-	r.q = &Quiescer{DB: r.DB, Schema: r.Schema, Now: r.now, Timeout: r.Timeout, RealClock: r.RealClock,
+	r.q = &Quiescer{DB: r.DB, Schema: r.Schema, Now: r.now, Timeout: r.Timeout, RealClock: r.RealClock, Held: r.Held,
 		Progress: func(s string) { r.logf("  waiting: %s", s) }}
 	if r.Proxy != nil {
 		r.q.Proxy = r.Proxy.Idle
@@ -165,6 +168,11 @@ func (r *Runner) Run(ctx context.Context) (res *Result, err error) {
 	defer func() { err = errors.Join(err, r.Server.Stop()) }()
 	if err := r.wait(ctx, WaitOptions{}); err != nil {
 		return res, fmt.Errorf("after startup: %w", err)
+	}
+	if len(r.Held) > 0 {
+		if err := InstallHold(ctx, r.DB, r.Schema, r.Held); err != nil {
+			return res, fmt.Errorf("hold %v: %w", r.Held, err)
+		}
 	}
 
 	for _, st := range sc.Steps {
@@ -565,7 +573,7 @@ func (r *Runner) invariants(ctx context.Context, st *Step) error {
 		return err
 	}
 	rep, err := invariants.Run(ctx, r.DB, r.Invariants, invariants.Options{Phase: invariants.PhaseAfterQuiescence,
-		Now: now, Dims: r.Dims, Schemas: []string{r.Schema}, LazyVectorIndexes: r.LazyVectorIndexes})
+		Now: now, Dims: r.Dims, Schemas: []string{r.Schema}, LazyVectorIndexes: r.LazyVectorIndexes, HeldOps: r.Held})
 	if err != nil {
 		return err
 	}

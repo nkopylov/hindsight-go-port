@@ -1,0 +1,176 @@
+#!/usr/bin/env bash
+# G6.D1 hybrid parity (DF.4, plan phase 6 §0.6): every corpus/retain scenario plus the Hermes session
+# corpus/dogfood/D01-hermes-hybrid-session under hybrid-gate (in-process hsfakellm, auto-consolidation on, nothing held).
+# Per scenario:
+#   1. two pure-Python runs: run 1 records against hsfakellm, run 2 replays it; they must be identical;
+#   2. one hybrid run (hsfront -> Go with the ported-only claim, 501 -> Python, both workers on one DB)
+#      replaying run 1's fixtures: 0 misses;
+#   3. the Python-vs-hybrid compare, whose differences must all be rows of scripts/gate/hybrid.accepted.tsv
+#      (the startup pseudo-step must hold exactly twice Python's probes: two servers boot);
+#   4. the Go worker claimed only the types of worker.PortedOnly (hsrun's hybrid-workers.json);
+#   5. hsfront served a request from Python only after a Go 501, and only on a route docs/routes.tsv marks
+#      stub-501 or partial (a route marked implemented never falls back; routes.tsv lags behind the
+#      routes phases 2-3 ported, so it cannot say which stub-501 routes must fall back).
+# Scenarios of scripts/gate/phase2-mock.pending.tsv are reported as pending.
+#
+#   scripts/gate/hybrid.sh [--only R01,D01,...] [--keep]
+#
+# Output in out/hybrid/: <scenario>/{py,hy,control.json,compare.json,result.json} and summary.json.
+set -uo pipefail
+
+root=$(cd "$(dirname "$0")/../.." && pwd)
+cd "$root" || exit 1
+
+only=''
+keep=0
+while [ $# -gt 0 ]; do
+	case "$1" in
+	--only) only=$2; shift ;;
+	--keep) keep=1 ;;
+	*) echo "hybrid: unknown argument $1" >&2; exit 2 ;;
+	esac
+	shift
+done
+
+profile=hybrid-gate
+accepted=scripts/gate/hybrid.accepted.tsv
+pending=scripts/gate/phase2-mock.pending.tsv
+out=out/hybrid
+bin=runs/hybrid-bin
+mkdir -p "$out" "$bin"
+
+if ! go build -o "$bin/" ./cmd/hsrun ./cmd/hindsight-api ./cmd/hsfront >"$out/build.log" 2>&1; then
+	echo "hybrid: go build failed (log $out/build.log)" >&2
+	exit 1
+fi
+hsrun=$bin/hsrun
+
+rules=$(grep -v '^#' "$accepted" | jq -R -s -c '
+	split("\n") | map(select(length > 0) | split("\t") | {id: .[0], what: .[1], step: .[2], line: .[3]})')
+for id in $(jq -r '.[].id' <<<"$rules" | sort -u); do
+	grep -qF "| $id |" docs/deviations.md || { echo "hybrid: $accepted cites $id, not in docs/deviations.md" >&2; exit 1; }
+done
+
+# route status by "METHOD template" ({x:path} written {x}, as hsfront labels routes)
+routes=$(awk -F'\t' 'NR > 1 {n = split($2, m, ", "); for (i = 1; i <= n; i++) {p = $3; gsub(/:path}/, "}", p); print m[i] " " p "\t" $10}}' docs/routes.tsv |
+	jq -R -s -c 'split("\n") | map(select(length > 0) | split("\t") | {(.[0]): .[1]}) | add')
+
+scenarios=()
+if [ -n "$only" ]; then
+	IFS=, read -r -a want <<<"$only"
+	for w in "${want[@]}"; do
+		f=$(find corpus/retain corpus/dogfood -maxdepth 1 \( -name "$w.yaml" -o -name "$w-*.yaml" \) | sort | head -1)
+		[ -n "$f" ] || { echo "hybrid: no scenario $w in corpus/retain or corpus/dogfood" >&2; exit 2; }
+		scenarios+=("$(basename "$f" .yaml)")
+	done
+else
+	for f in corpus/retain/*.yaml; do scenarios+=("$(basename "$f" .yaml)"); done
+	scenarios+=(D01-hermes-hybrid-session)
+fi
+
+# result <scenario> <pass|fail|pending> <detail> [stats JSON]
+result() {
+	mkdir -p "$out/$1"
+	jq -n --arg s "$1" --arg st "$2" --arg d "$3" --argjson x "${4:-null}" \
+		'{scenario: $s, status: $st, detail: $d, stats: $x}' >"$out/$1/result.json"
+	printf 'hybrid: %-34s %s  %s\n' "$1" "$2" "$3"
+}
+
+# unaccepted <compare.json>: difference lines no rule accepts, plus startup lines that are not "n vs 2n".
+unaccepted() {
+	jq -r --argjson rules "$rules" '
+		.pairs[0].diffs // [] | .[] | . as $d | $d.lines[] | . as $l
+		| select(
+			([$rules[] | . as $r | select($r.what == $d.what and ($d.step | test($r.step)) and ($l | test($r.line)))] | length == 0)
+			or ($d.step == "startup" and ($l | capture(": (?<a>[0-9]+) vs (?<b>[0-9]+)$") | (.b | tonumber) != 2 * (.a | tonumber))))
+		| "\($d.step) [\($d.what)] \($l)"' "$1"
+}
+
+accepted_ids() {
+	jq -r --argjson rules "$rules" '
+		[.pairs[0].diffs // [] | .[] | . as $d | $d.lines[] | . as $l
+		 | $rules[] | . as $r | select($r.what == $d.what and ($d.step | test($r.step)) and ($l | test($r.line))) | $r.id]
+		| unique | join(",")' "$1"
+}
+
+# routing <hsfront.jsonl>: fallbacks without a Go 501 or on a route marked implemented, one per line.
+routing() {
+	jq -r --argjson routes "$routes" '
+		($routes["\(.method) \(.route)"] // "unknown") as $st
+		| select((.side == "python" and (.go_status != 501 or ($st != "stub-501" and $st != "partial")))
+			or (.side != "python" and .side != "go"))
+		| "\(.method) \(.route) (\($st)): side \(.side), status \(.status), go_status \(.go_status)"' "$1"
+}
+
+gate() {
+	local s=$1 d=$out/$1 bad ids py hy wrong stats
+	/bin/rm -rf "$d"
+	mkdir -p "$d"
+	if awk -F'\t' -v s="$s" '!/^#/ && $1 == s {f = 1} END {exit !f}' "$pending"; then
+		result "$s" pending "pending in $pending"
+		return 0
+	fi
+	if ! "$hsrun" repeat --server python --runs 2 --profile "$profile" --drop-pgdata --scenario "$s" --out "$d/py" >"$d/py.log" 2>&1; then
+		result "$s" fail "python control: runs differ or failed (log $d/py.log)"
+		return 1
+	fi
+	py=$d/py/run-01/$s
+	"$hsrun" compare --out "$d/control.json" "$py" "$d/py/run-02/$s" >"$d/control.log" 2>&1
+	if [ "$(jq -r '.identical' "$d/control.json" 2>/dev/null)" != true ]; then
+		result "$s" fail "python control: run-01 and run-02 differ (log $d/control.log)"
+		return 1
+	fi
+	if ! "$hsrun" run --server hybrid --go-bin "$bin/hindsight-api" --front-bin "$bin/hsfront" --profile "$profile" \
+		--mode replay --recordings "$d/py/fixtures" --drop-pgdata --scenario "$s" --out "$d/hy" >"$d/hy.log" 2>&1; then
+		result "$s" fail "hybrid run failed or missed (log $d/hy.log)"
+		return 1
+	fi
+	hy=$d/hy/$s
+	"$hsrun" compare --out "$d/compare.json" "$py" "$hy" >"$d/compare.log" 2>&1
+	if [ ! -s "$d/compare.json" ] || ! bad=$(unaccepted "$d/compare.json") || ! ids=$(accepted_ids "$d/compare.json"); then
+		result "$s" fail "compare failed (log $d/compare.log)"
+		return 1
+	fi
+	if [ -n "$bad" ]; then
+		result "$s" fail "$(wc -l <<<"$bad" | tr -d ' ') unaccepted difference lines (log $d/compare.log): $(head -c 600 <<<"$bad")"
+		return 1
+	fi
+	wrong=$(jq -r '.go_claims as $c | .rows[] | select(.worker == "go" and (.operation_type as $t | $c | index($t) | not)) | "\(.operation_type)/\(.status) x\(.n)"' "$hy/hybrid-workers.json")
+	if [ -n "$wrong" ]; then
+		result "$s" fail "the Go worker claimed unported types: $wrong"
+		return 1
+	fi
+	wrong=$(routing "$hy/hsfront.jsonl")
+	if [ -n "$wrong" ]; then
+		result "$s" fail "$(wc -l <<<"$wrong" | tr -d ' ') requests on the wrong side: $(head -c 600 <<<"$wrong")"
+		return 1
+	fi
+	stats=$(jq -s -c --slurpfile w "$hy/hybrid-workers.json" '{
+		requests: length, fallback: map(select(.side == "python")) | length,
+		go_retains: ([$w[0].rows[] | select(.worker == "go" and .operation_type == "retain") | .n] | add // 0),
+		python_retains: ([$w[0].rows[] | select(.worker == "python" and .operation_type == "retain") | .n] | add // 0),
+		consolidations: ([$w[0].rows[] | select(.worker == "python" and .operation_type == "consolidation" and .status == "completed") | .n] | add // 0),
+		failed: ([$w[0].rows[] | select(.status == "failed") | .n] | add // 0)}' "$hy/hsfront.jsonl")
+	result "$s" pass "python control identical; hybrid equal${ids:+ except accepted $ids}; $(jq -r '"retains go \(.go_retains)/python \(.python_retains), \(.consolidations) consolidation(s), \(.fallback)/\(.requests) requests to python, \(.failed) failed op(s)"' <<<"$stats")" "$stats"
+	[ "$keep" -eq 1 ] || /bin/rm -rf "$d/py" "$d/hy"
+}
+
+failed=0
+for s in "${scenarios[@]}"; do
+	gate "$s" || failed=$((failed + 1))
+done
+
+results=()
+for s in "${scenarios[@]}"; do results+=("$out/$s/result.json"); done
+jq -s --arg p "$profile" '{profile: $p, scenarios: length, passed: (map(select(.status == "pass")) | length),
+	failed: (map(select(.status == "fail")) | map(.scenario)),
+	pending: (map(select(.status == "pending")) | map(.scenario)),
+	totals: (map(.stats // {}) | {go_retains: (map(.go_retains // 0) | add), python_retains: (map(.python_retains // 0) | add),
+		consolidations: (map(.consolidations // 0) | add), fallback: (map(.fallback // 0) | add), requests: (map(.requests // 0) | add)}),
+	results: .}' "${results[@]}" >"$out/summary.json"
+echo "hybrid: $(jq -r '"\(.passed)/\(.scenarios) scenarios green, \(.failed | length) failed, \(.pending | length) pending; retains go \(.totals.go_retains)/python \(.totals.python_retains), \(.totals.consolidations) consolidations, \(.totals.fallback)/\(.totals.requests) requests to python"' "$out/summary.json") (summary $out/summary.json)"
+if [ "$failed" -eq 0 ] && [ "$(jq -r '.totals.go_retains > 0 and .totals.consolidations > 0' "$out/summary.json")" != true ]; then
+	echo "hybrid: no retain ran on the Go worker or no consolidation ran: the gate did not exercise the hybrid" >&2
+	exit 1
+fi
+[ "$failed" -eq 0 ]

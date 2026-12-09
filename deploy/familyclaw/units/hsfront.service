@@ -1,0 +1,18 @@
+[Unit]
+Description=Hindsight front (dogfood) on 127.0.0.1:8888: Go first, Python for what Go answers 501
+After=network-online.target hindsight.service hindsight-go.service
+Wants=hindsight-go.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=openclaw
+Group=openclaw
+ExecStart=/home/openclaw/.hindsight-go/current/hsfront -listen 127.0.0.1:8888 -go http://127.0.0.1:8890 -python http://127.0.0.1:8889 -log -
+Restart=always
+RestartSec=2
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -77,6 +77,8 @@ type Poller struct {
 	TokenBudget  int
 	CountTokens  func(string) int
 	Execute      func(ctx context.Context, t *Task) error
+	// Allow narrows the claim; nil claims every operation.
+	Allow *queue.Allow
 
 	mu         sync.Mutex
 	inFlight   int
@@ -343,7 +345,7 @@ func (p *Poller) claimForSchema(ctx context.Context, c *tx.Conn, reserved []queu
 	table := p.table()
 	var out []*Task
 	err := c.Transaction(ctx, func(ctx context.Context) error {
-		claimed, err := queue.ClaimTasks(ctx, c, table, p.WorkerID, reserved, shared, p.bankCursor, p.Priority)
+		claimed, err := queue.ClaimTasks(ctx, c, table, p.WorkerID, reserved, shared, p.bankCursor, p.Priority, p.Allow)
 		if err != nil {
 			return err
 		}
