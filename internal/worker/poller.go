@@ -2,6 +2,7 @@ package worker
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"sync"
@@ -20,6 +21,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/retain/fold"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
+	"github.com/nkopylov/hindsight-go-port/internal/worker/stage"
 )
 
 // recoveryMaxRetries is the recovery cap: the embedded worker never passes the configured one.
@@ -62,6 +64,8 @@ type Poller struct {
 	BackpressureDefer time.Duration
 	// OnWallTimeout tells the engine about a task the worker failed without it seeing the error.
 	OnWallTimeout func(ctx context.Context, t *Task, message, stage string)
+	// Config supplies the wall-clock ceilings of the task types; nil runs every task unbounded.
+	Config *config.StaticConfig
 
 	mu         sync.Mutex
 	inFlight   int
@@ -78,6 +82,34 @@ type Poller struct {
 	monoNow     func() time.Time
 	sleep       func(ctx context.Context, d time.Duration)
 	exitProcess func()
+	timers      clock.Timers
+	rows        rowWriter
+}
+
+// rowWriter is the poller's terminal statements on one operation row.
+type rowWriter interface {
+	completed(ctx context.Context, id string) error
+	failed(ctx context.Context, id, msg string) error
+	retry(ctx context.Context, id string, at time.Time, msg string) error
+	deferred(ctx context.Context, id string, at time.Time, msg string, metadata *pyjson.OrderedMap) error
+}
+
+type queueRows struct{ p *Poller }
+
+func (q queueRows) completed(ctx context.Context, id string) error {
+	return queue.MarkCompleted(ctx, q.p.Pool, q.p.table(), id)
+}
+
+func (q queueRows) failed(ctx context.Context, id, msg string) error {
+	return queue.MarkFailed(ctx, q.p.Pool, q.p.table(), id, msg)
+}
+
+func (q queueRows) retry(ctx context.Context, id string, at time.Time, msg string) error {
+	return queue.ScheduleRetry(ctx, q.p.Pool, q.p.table(), id, at, msg)
+}
+
+func (q queueRows) deferred(ctx context.Context, id string, at time.Time, msg string, metadata *pyjson.OrderedMap) error {
+	return queue.Defer(ctx, q.p.Pool, q.p.table(), id, at, msg, metadata)
 }
 
 // New is the worker of e's schema; exec runs a claimed task.
@@ -100,7 +132,8 @@ func New(e *engine.Engine, workerID string, exec func(ctx context.Context, t *Ta
 	return &Poller{Pool: e.Pool, Clock: e.Clock, WorkerID: workerID, Schema: schema,
 		PollInterval: time.Duration(s.WorkerPollIntervalMs) * time.Millisecond, MaxSlots: s.WorkerMaxSlots,
 		Reservations: res, Priority: s.WorkerConsolidationBankPriority, TokenBudget: s.RetainBatchTokens,
-		CountTokens: enc.Count, Execute: exec, BackpressureDefer: time.Duration(s.BackpressureDeferSeconds) * time.Second}, nil
+		CountTokens: enc.Count, Execute: exec, BackpressureDefer: time.Duration(s.BackpressureDeferSeconds) * time.Second,
+		Config: s}, nil
 }
 
 func (p *Poller) table() string { return fq.TableExplicit("async_operations", p.Schema) }
@@ -530,26 +563,43 @@ func (p *Poller) deferCount(ctx context.Context, t *Task) func(string) int {
 	}
 }
 
-func (p *Poller) run(ctx context.Context, t *Task) {
-	err := p.Execute(ctx, t)
-	uniform := p.Uniform
-	if uniform == nil {
-		uniform = DefaultUniform
+// notifyWallTimeout runs OnWallTimeout; it is never fatal to the poller.
+func (p *Poller) notifyWallTimeout(ctx context.Context, t *Task, msg, stageName string) {
+	if p.OnWallTimeout == nil {
+		return
 	}
-	c := Classifier{Now: p.Clock.Now().UTC(), BackpressureDefer: p.BackpressureDefer, Uniform: uniform,
-		DeferCount: p.deferCount(ctx, t)}
+	defer func() {
+		if r := recover(); r != nil {
+			slog.WarnContext(ctx, fmt.Sprintf("Wall-timeout notification failed for task %s: %v", t.OperationID, r))
+		}
+	}()
+	p.OnWallTimeout(ctx, t, msg, stageName)
+}
+
+func (p *Poller) run(ctx context.Context, t *Task) {
 	taskType := payloadString(t, "type")
 	if taskType == "" {
 		taskType = "unknown"
 	}
+	err := p.execute(ctx, t, taskType, stage.NewHolder("executor."+taskType))
+	uniform := p.Uniform
+	if uniform == nil {
+		uniform = DefaultUniform
+	}
+	rows := p.rows
+	if rows == nil {
+		rows = queueRows{p}
+	}
+	c := Classifier{Now: p.Clock.Now().UTC(), BackpressureDefer: p.BackpressureDefer, Uniform: uniform,
+		DeferCount: p.deferCount(ctx, t)}
 	a := c.Classify(ctx, taskType, err)
 	switch a.Kind {
 	case ActionNone:
 		return
 	case ActionCompleted:
-		p.writeTerminal(ctx, t, "completed", func(id string) error { return queue.MarkCompleted(ctx, p.Pool, p.table(), id) })
+		p.writeTerminal(ctx, t, "completed", func(id string) error { return rows.completed(ctx, id) })
 	case ActionDefer:
-		write := func(id string) error { return queue.Defer(ctx, p.Pool, p.table(), id, a.At, a.Message, a.Metadata) }
+		write := func(id string) error { return rows.deferred(ctx, id, a.At, a.Message, a.Metadata) }
 		if a.Direct {
 			for _, id := range t.AllOperationIDs() {
 				if err := write(id); err != nil {
@@ -561,14 +611,17 @@ func (p *Poller) run(ctx context.Context, t *Task) {
 		}
 		p.writeTerminal(ctx, t, "deferred", write)
 	case ActionRetry:
-		p.writeTerminal(ctx, t, "retry", func(id string) error {
-			return queue.ScheduleRetry(ctx, p.Pool, p.table(), id, a.At, a.Message)
-		})
+		p.writeTerminal(ctx, t, "retry", func(id string) error { return rows.retry(ctx, id, a.At, a.Message) })
 	case ActionFailed:
-		slog.ErrorContext(ctx, fmt.Sprintf("Task %s failed: %s", t.OperationID, a.Message))
-		p.writeTerminal(ctx, t, "failed", func(id string) error { return queue.MarkFailed(ctx, p.Pool, p.table(), id, a.Message) })
-		if a.NotifyStage != "" && p.OnWallTimeout != nil {
-			p.OnWallTimeout(ctx, t, a.Message, a.NotifyStage)
+		var wt *WallTimeoutError
+		if errors.As(err, &wt) {
+			slog.ErrorContext(ctx, fmt.Sprintf("Task %s timed out: %s", t.OperationID, a.Message))
+		} else {
+			slog.ErrorContext(ctx, fmt.Sprintf("Task %s failed: %s", t.OperationID, a.Message))
+		}
+		p.writeTerminal(ctx, t, "failed", func(id string) error { return rows.failed(ctx, id, a.Message) })
+		if a.NotifyStage != "" {
+			p.notifyWallTimeout(ctx, t, a.Message, a.NotifyStage)
 		}
 	}
 }

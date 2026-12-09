@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/nkopylov/hindsight-go-port/internal/config"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/permitwait"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/semaphore"
 )
 
@@ -95,8 +96,9 @@ func (p *Permits) For(scope, operation string) []*semaphore.Semaphore {
 }
 
 // Acquire takes the scope's permits in order for the call site in ctx; release returns them in
-// reverse order.
+// reverse order. The time spent queued is reported to the limits that exclude it.
 func (p *Permits) Acquire(ctx context.Context, scope string) (release func(), err error) {
+	defer permitwait.Waiting(ctx)()
 	cs := CallSiteFrom(ctx)
 	sems := p.For(scope, cs.Operation)
 	held := make([]*semaphore.Semaphore, 0, len(sems))

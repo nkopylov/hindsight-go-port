@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"math"
 	"net"
@@ -17,6 +18,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/jsonparse"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/worker/stage"
 )
 
 // Model is a response format that validates a decoded reply into its model value.
@@ -86,15 +88,22 @@ func (l *LLM) endpoint() string {
 	return u
 }
 
-// post sends one attempt, holding the attempt permits and the wall-clock cap for its duration.
-func (l *LLM) post(ctx context.Context, p llm.CallParams, req request, payload []byte) (any, error) {
+// post sends one attempt, holding the attempt permits and the wall-clock cap for its duration. An
+// attempt that fails with its permits held leaves the task's stage marked ".backoff".
+func (l *LLM) post(ctx context.Context, p llm.CallParams, req request, payload []byte, attempt int) (_ any, err error) {
 	if p.AttemptPermits != nil {
-		release, err := p.AttemptPermits(ctx)
-		if err != nil {
-			return nil, err
+		release, aerr := p.AttemptPermits(ctx)
+		if aerr != nil {
+			return nil, aerr
 		}
-		defer release()
+		defer func() {
+			if s, ok := stage.Get(ctx); err != nil && ok && !strings.HasSuffix(s, ".backoff") {
+				stage.Set(ctx, s+".backoff")
+			}
+			release()
+		}()
 	}
+	stage.Set(ctx, fmt.Sprintf("llm.%s.%s.attempt=%d/%d", l.opts.Provider, p.Scope, attempt+1, p.MaxRetries+1))
 	actx := ctx
 	if l.opts.Timeout > 0 {
 		var cancel context.CancelFunc
@@ -161,7 +170,7 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 	for attempt := 0; attempt <= p.MaxRetries; attempt++ {
 		attemptStart := clock.MonoNow()
 		last := attempt >= p.MaxRetries
-		resp, err := l.post(ctx, p, req, payload)
+		resp, err := l.post(ctx, p, req, payload, attempt)
 		if err != nil {
 			var te *llm.TransportError
 			var sf *statusFailure

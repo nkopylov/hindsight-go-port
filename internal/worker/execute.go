@@ -25,6 +25,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/tasks"
 	"github.com/nkopylov/hindsight-go-port/internal/webhooks/outbox"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
+	"github.com/nkopylov/hindsight-go-port/internal/worker/stage"
 )
 
 var tasksBoundToBank = []string{"batch_retain", "file_convert_retain", "import_documents", "consolidation",
@@ -143,6 +144,7 @@ func (x *Executor) operationLive(ctx context.Context, opID string) (bool, error)
 
 func (x *Executor) dispatch(ctx context.Context, t *Task, taskType, opID string) error {
 	var err error
+	stage.Set(ctx, "task."+taskType)
 	i := slices.IndexFunc(ported, func(p portedTask) bool { return p.taskType == taskType })
 	switch {
 	case i >= 0:
@@ -161,6 +163,10 @@ func (x *Executor) dispatch(ctx context.Context, t *Task, taskType, opID string)
 			operations.MarkCompleted(ctx, x.Engine, opID)
 		}
 		return nil
+	}
+	if ctx.Err() != nil {
+		// A cancelled task (wall-clock ceiling or shutdown) skips the engine's outcome handling.
+		return err
 	}
 	return x.classify(ctx, t, taskType, opID, err)
 }

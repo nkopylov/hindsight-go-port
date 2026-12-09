@@ -10,6 +10,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyre"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/extract"
+	"github.com/nkopylov/hindsight-go-port/internal/worker/stage"
 )
 
 var degeneratePatterns = []string{"...", "…", "-", "--", "---", ".", "..", "•", "·", "*", "**", "***", "_,_", "_, _, _"}
@@ -133,6 +134,7 @@ type Extraction struct {
 // ExtractAndEmbed extracts facts, applies factTypeOverride when set, embeds each fact's
 // date- and entity-augmented text and keeps the facts that are not degenerate.
 func ExtractAndEmbed(ctx context.Context, x *extract.Extractor, emb Embedder, contents []extract.Content, factTypeOverride string) (Extraction, error) {
+	stage.Set(ctx, "retain.extract_and_embed")
 	res, err := x.FromContents(ctx, contents)
 	if err != nil {
 		return Extraction{}, err

@@ -16,6 +16,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/retain/extract"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/links"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/store"
+	"github.com/nkopylov/hindsight-go-port/internal/worker/stage"
 )
 
 // OutboxFunc writes a retain's outbox row on the transaction that commits it.
@@ -127,6 +128,7 @@ func placeholders(n int) []string {
 // phase1 resolves the batch's entities outside the write transaction, each read on a connection
 // of its own.
 func (p *Pipeline) phase1(ctx context.Context, bankID string, b *batch, set *Settings, stats *entities.Stats) (*Phase1, error) {
+	stage.Set(ctx, "retain.phase1.resolve")
 	if len(b.processed) == 0 {
 		return &Phase1{UnitEntities: map[string][]string{}}, nil
 	}
@@ -232,6 +234,7 @@ func MapResultsToContents(nContents int, facts []store.ProcessedFact, unitIDs []
 // outbox, when given, last.
 func (p *Pipeline) insertFactsAndLinks(ctx context.Context, c *tx.Conn, bankID string, b *batch, ph *Phase1,
 	stats *entities.Stats, outbox OutboxFunc, semantic bool, threshold float64) ([][]string, error) {
+	stage.Set(ctx, "retain.phase2.insert_facts")
 	unitIDs, err := p.Store.InsertFactsBatch(ctx, c, bankID, b.processed, nil)
 	if err != nil {
 		return nil, err
