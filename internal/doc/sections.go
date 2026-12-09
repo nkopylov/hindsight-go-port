@@ -12,7 +12,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 )
 
-// SectionsInvalidError is DocumentSectionsInvalidError: the done tool's document had the wrong
+// SectionsInvalidError reports that the done tool's document had the wrong
 // shape. Errors has one line per offending field and goes back to the model.
 type SectionsInvalidError struct{ Errors []string }
 
@@ -122,7 +122,7 @@ func DocumentFromSections(payload *pyjson.OrderedMap) (Document, error) {
 
 func itoa(i int) string { return strconv.Itoa(i) }
 
-// pyStr is str(v) of a JSON value.
+// pyStr returns a string value as is and the repr of any other JSON value.
 func pyStr(v any) string {
 	if s, ok := v.(string); ok {
 		return s
@@ -130,7 +130,8 @@ func pyStr(v any) string {
 	return pyval.Repr(v)
 }
 
-// sectionLevel is min(6, max(1, int(v or 2))) with TypeError and ValueError falling back to 2.
+// sectionLevel converts v to an integer clamped to 1..6. Floats truncate; a falsy, NaN or
+// unparsable value gives 2; an infinite float is an OverflowError.
 func sectionLevel(v any) (int, error) {
 	if !pyval.Truthy(v) {
 		return 2, nil
@@ -167,8 +168,8 @@ func sectionLevel(v any) (int, error) {
 
 const maxIntStrDigits = 4300
 
-// pyIntFromString is int(s) in base 10: surrounding whitespace, one sign, Unicode decimal digits
-// and single underscores between digits.
+// pyIntFromString parses a base-10 integer allowing surrounding whitespace, one sign, Unicode
+// decimal digits and single underscores between digits.
 func pyIntFromString(s string) (*big.Int, bool) {
 	rs := []rune(strings.TrimFunc(s, intSpace))
 	i := 0
@@ -205,8 +206,8 @@ func pyIntFromString(s string) (*big.Int, bool) {
 	return n, true
 }
 
-// intSpace is the whitespace int() skips: ASCII " \t\n\v\f\r" and non-ASCII str.isspace code
-// points (so not U+001C..U+001F).
+// intSpace is the whitespace pyIntFromString trims: ASCII " \t\n\v\f\r" and non-ASCII
+// Unicode whitespace (so not U+001C..U+001F).
 func intSpace(r rune) bool {
 	if r < 0x80 {
 		return strings.ContainsRune(" \t\n\v\f\r", r)

@@ -17,7 +17,7 @@ func (e *ValidationError) Error() string { return "validation error: " + e.Msg }
 
 func invalid(format string, a ...any) error { return &ValidationError{fmt.Sprintf(format, a...)} }
 
-// laxInt is pydantic's lax-mode int: an int, a bool, an integral finite float, or a string of
+// laxInt accepts an int, a bool, an integral finite float, or a string of
 // ASCII digits with optional sign, surrounding Unicode whitespace and a ".000" tail.
 func laxInt(v any) (int64, bool) {
 	switch x := v.(type) {
@@ -92,8 +92,8 @@ func str(m *pyjson.OrderedMap, key, where string, required bool) (string, error)
 	return s, nil
 }
 
-// ValidateDocument is StructuredDocument.model_validate of a JSON value: unknown keys are
-// refused, fields take pydantic's lax coercions and level must be 1..6.
+// ValidateDocument builds a Document from a decoded JSON value: unknown keys are refused,
+// integer fields are coerced by laxInt, strings must be strings and level must be 1..6.
 func ValidateDocument(v any) (Document, error) {
 	m, err := object(v, "document", "version", "sections")
 	if err != nil {
@@ -193,7 +193,7 @@ func isSchemaVersion(v any) bool {
 	return false
 }
 
-// ModelDump is model_dump(mode="json") as an ordered dict.
+// ModelDump returns the document as an ordered map with keys in field order.
 func (d Document) ModelDump() *pyjson.OrderedMap {
 	sections := make([]any, len(d.Sections))
 	for i, s := range d.Sections {
@@ -217,7 +217,7 @@ func (d Document) ModelDump() *pyjson.OrderedMap {
 	return m
 }
 
-// ModelDump is model_dump(mode="json") as an ordered dict.
+// ModelDump returns the canonical pair as an ordered map with keys in field order.
 func (c Canonical) ModelDump() *pyjson.OrderedMap {
 	m := pyjson.NewOrderedMap()
 	m.Set("markdown", c.Markdown)
@@ -225,14 +225,14 @@ func (c Canonical) ModelDump() *pyjson.OrderedMap {
 	return m
 }
 
-// ModelDumpJSON is model_dump_json(): compact, UTF-8, keys in field order.
+// ModelDumpJSON encodes the document as compact UTF-8 JSON with keys in field order.
 func (d Document) ModelDumpJSON() string {
 	var b strings.Builder
 	d.writeJSON(&b)
 	return b.String()
 }
 
-// ModelDumpJSON is model_dump_json() of the canonical pair.
+// ModelDumpJSON encodes the canonical pair as compact UTF-8 JSON with keys in field order.
 func (c Canonical) ModelDumpJSON() string {
 	var b strings.Builder
 	b.WriteString(`{"markdown":`)

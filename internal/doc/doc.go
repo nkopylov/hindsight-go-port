@@ -42,7 +42,7 @@ type Canonical struct {
 	Structure Document
 }
 
-// NewDocument is StructuredDocument(sections=sections).
+// NewDocument returns a document of the current schema version holding sections.
 func NewDocument(sections []Section) Document {
 	return Document{Version: SchemaVersion, Sections: sections}
 }
