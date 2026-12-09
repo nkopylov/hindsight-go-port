@@ -91,7 +91,8 @@ usd1=$(spent)
 
 "$bin/hsrun" run --server hybrid --go-bin "$bin/hindsight-api" --front-bin "$bin/hsfront" --profile "$profile" --mode replay \
 	--seed "$dump" --recordings "$out/fixtures-py" --scenario "$scenario" --out "$out/replay" >"$out/replay.log" 2>&1
-check hybrid-replay "[ \$? = 0 ]" "hybrid replayed the Python recording, $(jq -r '.misses' "$out/replay/$scenario/run.json") misses"
+rc=$?
+check hybrid-replay "[ $rc = 0 ]" "hybrid replayed the Python recording, $(jq -r '.misses' "$out/replay/$scenario/run.json") misses"
 "$bin/hsrun" compare --out "$out/compare.json" "$out/py/$scenario" "$out/replay/$scenario" >/dev/null 2>&1
 rules=$(grep -v '^#' "$accepted" | jq -R -s -c 'split("\n") | map(select(length > 0) | split("\t") | {id: .[0], what: .[1], step: .[2], line: .[3]})')
 bad=$(jq -r --argjson rules "$rules" '
