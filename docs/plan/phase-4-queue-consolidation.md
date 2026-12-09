@@ -343,6 +343,10 @@ Python не стартует (config.py:5039–5046), а при резерве 1
   (4), `test_operation_retry_error_cleared.py` (2) — зелёные; сценарий Q08 (отмена retain в трёх точках, базовый
   профиль, точки задаются барьером P4.2) — дамп равен Python, в `_status_log` нет `X→{R,C,F}`; отмена в контрольной
   точке консолидации — Q08c в наборе «+consolidation» (после P4.23).
+- Уточнение после P4.9: контрольная точка консолидации готова как `consolidation.Cancelled` (Go-тест
+  `TestOpCancellationUpstream/ConsolidationCheckpoint`); её вызов после коммита каждого пакета и перенос
+  `test_op_cancellation.py::TestConsolidationCheckpoint` (тесту нужен `run_consolidation_job`) выполняет P4.22a.
+  Проверка P4.9 по `test_op_cancellation.py` — 14 из 15.
 
 **P4.10a — Триаж upstream-тестов воркера** [P4.4] [CLOUD-OK, 0.5]
 - Вход: 07 §15 п.3; `tests/test_worker.py` (143), `test_worker_retry_knobs.py` (4), `test_fk_violation_is_retryable.py`
@@ -357,7 +361,8 @@ Python не стартует (config.py:5039–5046), а при резерве 1
 **P4.10b — Перенос upstream-тестов воркера пакетами** [P4.10a, P4.6, P4.7, P4.8, P4.9] [CLOUD-OK, 2.5]
 - Выход: Go-тесты по пакетам TSV (одна сессия — один-два пакета); статусы в TSV переходят в `ported`.
 - Проверка: `go test -race -tags integration ./internal/worker/... ./internal/queue/... ./internal/graphmaint/...`
-  зелёный; в TSV нет строк в статусе `port`; доля `skip` ≤ 25% по `test_worker.py`, каждая с причиной.
+  зелёный; в TSV нет строк в статусе `port` (кроме `TestConsolidationCheckpoint` — её закрывает P4.22a); доля
+  `skip` ≤ 25% по `test_worker.py`, каждая с причиной.
 
 **P4.11 — Подкоманда `worker` и сигналы** [P4.8] [CLOUD-OK, 0.5]
 - Вход: 07 §10 (`worker/main.py`), 13 §1.5 (system-tests `_WORKER_CMD` с `--http-host/--http-port`).
