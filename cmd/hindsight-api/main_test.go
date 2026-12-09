@@ -26,6 +26,36 @@ func loadCfg(t *testing.T, env ...string) *config.Config {
 	return c
 }
 
+func TestClaimFilter(t *testing.T) {
+	id := "HINDSIGHT_API_WORKER_ID=go-1"
+	for _, c := range []struct {
+		env     []string
+		ported  bool
+		failure string
+	}{
+		{nil, false, ""},
+		{[]string{envClaimPortedOnly + "=false", id}, false, ""},
+		{[]string{envClaimPortedOnly + "=true", id}, true, ""},
+		{[]string{envClaimPortedOnly + "=1", id}, true, ""},
+		{[]string{envClaimPortedOnly + "=yes", id}, false, "not a boolean"},
+		{[]string{envClaimPortedOnly + "=true"}, false, "needs HINDSIGHT_API_WORKER_ID"},
+		{[]string{envClaimPortedOnly + "=true", "HINDSIGHT_API_WORKER_ENABLED=false"}, true, ""},
+	} {
+		cfg := loadCfg(t, c.env...)
+		a, err := claimFilter(c.env, &cfg.Static)
+		switch {
+		case c.failure != "":
+			if err == nil || !strings.Contains(err.Error(), c.failure) {
+				t.Errorf("%v: error %v, want %q", c.env, err, c.failure)
+			}
+		case err != nil:
+			t.Errorf("%v: %v", c.env, err)
+		case (a != nil) != c.ported:
+			t.Errorf("%v: filter %+v, want ported-only %t", c.env, a, c.ported)
+		}
+	}
+}
+
 func TestParseFlagsDefaults(t *testing.T) {
 	o, err := parseFlags(nil, loadCfg(t, "HINDSIGHT_API_PORT=9001", "HINDSIGHT_API_WORKERS=3"), io.Discard)
 	if err != nil {

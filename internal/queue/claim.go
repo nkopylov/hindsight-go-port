@@ -30,6 +30,37 @@ type Reservation struct {
 	Limit int
 }
 
+// Allow restricts a claim to rows of the listed operation types whose task payload has none of
+// the listed top-level keys; a nil *Allow claims every row.
+type Allow struct {
+	OperationTypes     []string
+	WithoutPayloadKeys []string
+}
+
+func (a *Allow) admits(opType string) bool {
+	return a == nil || slices.Contains(a.OperationTypes, opType)
+}
+
+func (a *Allow) sql() string {
+	if a == nil {
+		return ""
+	}
+	if len(a.OperationTypes) == 0 {
+		return " AND false"
+	}
+	types := make([]string, len(a.OperationTypes))
+	for i, t := range a.OperationTypes {
+		types[i] = literal(t)
+	}
+	s := " AND o.operation_type IN (" + strings.Join(types, ", ") + ")"
+	for _, k := range a.WithoutPayloadKeys {
+		s += " AND NOT (o.task_payload ? " + literal(k) + ")"
+	}
+	return s
+}
+
+func literal(s string) string { return "'" + strings.ReplaceAll(s, "'", "''") + "'" }
+
 // Claimed is one claim's rows, rotation row first, and where the bank rotation got to: the bank
 // it served, or "" when the round is over.
 type Claimed struct {
@@ -68,9 +99,10 @@ func placeholder(i int) string { return "$" + strconv.Itoa(i) }
 
 // ClaimTasks claims, in the caller's transaction, up to each reserved pool's limit of its type and
 // then up to sharedLimit from the shared pool (one row for the bank after bankCursor, the rest
-// oldest first, then consolidations), and marks them processing for workerID.
+// oldest first, then consolidations), and marks them processing for workerID; allow narrows every
+// part of the claim.
 func ClaimTasks(ctx context.Context, c *tx.Conn, table, workerID string, reserved []Reservation, sharedLimit int,
-	bankCursor string, priority map[string]int) (Claimed, error) {
+	bankCursor string, priority map[string]int, allow *Allow) (Claimed, error) {
 	var all []Row
 	var claimedIDs []uuid.UUID
 	collect := func(rows []Row) int {
@@ -82,7 +114,7 @@ func ClaimTasks(ctx context.Context, c *tx.Conn, table, workerID string, reserve
 	}
 	next := bankCursor
 	for _, r := range reserved {
-		if r.Limit <= 0 {
+		if r.Limit <= 0 || !allow.admits(r.Type) {
 			continue
 		}
 		var rows []Row
@@ -90,7 +122,7 @@ func ClaimTasks(ctx context.Context, c *tx.Conn, table, workerID string, reserve
 		if r.Type == "consolidation" {
 			rows, err = claimConsolidation(ctx, c, table, &claimedIDs, r.Limit, priority)
 		} else {
-			rows, err = claimReserved(ctx, c, table, r.Limit, r.Type)
+			rows, err = claimReserved(ctx, c, table, r.Limit, r.Type, allow)
 		}
 		if err != nil {
 			return Claimed{}, err
@@ -99,7 +131,7 @@ func ClaimTasks(ctx context.Context, c *tx.Conn, table, workerID string, reserve
 	}
 	remaining := sharedLimit
 	if remaining > 0 {
-		rows, err := claimShared(ctx, c, table, claimedIDs, remaining, bankCursor)
+		rows, err := claimShared(ctx, c, table, claimedIDs, remaining, bankCursor, allow)
 		if err != nil {
 			return Claimed{}, err
 		}
@@ -111,7 +143,7 @@ func ClaimTasks(ctx context.Context, c *tx.Conn, table, workerID string, reserve
 			}
 		}
 		remaining -= collect(rows)
-		if remaining > 0 {
+		if remaining > 0 && allow.admits("consolidation") {
 			rows, err := claimConsolidation(ctx, c, table, &claimedIDs, remaining, priority)
 			if err != nil {
 				return Claimed{}, err
@@ -153,7 +185,7 @@ func uuidStrings(ids []uuid.UUID) []string {
 	return out
 }
 
-func claimShared(ctx context.Context, c *tx.Conn, table string, claimedIDs []uuid.UUID, limit int, bankCursor string) ([]Row, error) {
+func claimShared(ctx context.Context, c *tx.Conn, table string, claimedIDs []uuid.UUID, limit int, bankCursor string, allow *Allow) ([]Row, error) {
 	params := []any{bankCursor}
 	exclusion := ""
 	idx := 2
@@ -168,7 +200,7 @@ func claimShared(ctx context.Context, c *tx.Conn, table string, claimedIDs []uui
               AND o.operation_type != 'consolidation'
               AND (o.next_retry_at IS NULL OR o.next_retry_at <= NOW())
               AND ` + BankSerializationSQL(table, "o", "") + `
-              AND ` + KeySerializationSQL(table, "o") + exclusion
+              AND ` + KeySerializationSQL(table, "o") + exclusion + allow.sql()
 	lim := placeholder(idx)
 	return scanRows(ctx, c, true, `
             WITH rot AS (
@@ -199,7 +231,7 @@ func claimShared(ctx context.Context, c *tx.Conn, table string, claimedIDs []uui
             `, params...)
 }
 
-func claimReserved(ctx context.Context, c *tx.Conn, table string, limit int, opType string) ([]Row, error) {
+func claimReserved(ctx context.Context, c *tx.Conn, table string, limit int, opType string, allow *Allow) ([]Row, error) {
 	return scanRows(ctx, c, false, `
             `+claimColumns+`
             FROM `+table+` o
@@ -208,7 +240,7 @@ func claimReserved(ctx context.Context, c *tx.Conn, table string, limit int, opT
               AND o.operation_type = $1
               AND (o.next_retry_at IS NULL OR o.next_retry_at <= NOW())
               AND `+BankSerializationSQL(table, "o", "")+`
-              AND `+KeySerializationSQL(table, "o")+`
+              AND `+KeySerializationSQL(table, "o")+allow.sql()+`
             ORDER BY o.created_at
             LIMIT $2
             FOR UPDATE SKIP LOCKED

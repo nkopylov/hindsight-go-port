@@ -15,6 +15,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -31,18 +32,20 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
 	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
+	"github.com/nkopylov/hindsight-go-port/internal/queue"
 	retainruntime "github.com/nkopylov/hindsight-go-port/internal/retain/runtime"
 	storepg "github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/worker"
 )
 
 const (
-	portInUseGrace    = 5 * time.Second
-	portInUseInterval = 500 * time.Millisecond
-	keepAliveTimeout  = 30 * time.Second
-	shutdownTimeout   = 5 * time.Second
-	envModelInit      = "HINDSIGHT_API_MODEL_INIT_TIMEOUT"
-	exitStartup       = 3
+	portInUseGrace     = 5 * time.Second
+	portInUseInterval  = 500 * time.Millisecond
+	keepAliveTimeout   = 30 * time.Second
+	shutdownTimeout    = 5 * time.Second
+	envModelInit       = "HINDSIGHT_API_MODEL_INIT_TIMEOUT"
+	envClaimPortedOnly = "HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY"
+	exitStartup        = 3
 )
 
 func main() {
@@ -55,6 +58,11 @@ func loadConfig(environ []string) (*config.Config, error) { return config.Load(e
 func run(args, environ []string, stderr io.Writer) int {
 	started := clock.MonoNow()
 	cfg, err := loadConfig(environ)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
+		return 1
+	}
+	allow, err := claimFilter(environ, &cfg.Static)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return 1
@@ -104,7 +112,7 @@ func run(args, environ []string, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
 	}
-	poller, pollDone, err := startWorker(ctx, eng, &cfg.Static, srv)
+	poller, pollDone, err := startWorker(ctx, eng, &cfg.Static, srv, allow)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
@@ -154,9 +162,35 @@ func run(args, environ []string, stderr io.Writer) int {
 	return 0
 }
 
+// claimFilter is the worker's claim filter: HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY=true narrows it
+// to the ported task types. The worker then shares the queue with another one, so its id must be
+// set explicitly: a shared hostname id would hand the other worker's rows back at startup.
+func claimFilter(environ []string, st *config.StaticConfig) (*queue.Allow, error) {
+	v := ""
+	for _, kv := range environ {
+		if k, val, ok := strings.Cut(kv, "="); ok && k == envClaimPortedOnly {
+			v = val
+		}
+	}
+	if v == "" {
+		return nil, nil
+	}
+	on, err := strconv.ParseBool(v)
+	if err != nil {
+		return nil, fmt.Errorf("%s=%q is not a boolean", envClaimPortedOnly, v)
+	}
+	if !on {
+		return nil, nil
+	}
+	if st.WorkerEnabled && (st.WorkerID == nil || *st.WorkerID == "") {
+		return nil, fmt.Errorf("%s=true needs HINDSIGHT_API_WORKER_ID set to an id no other worker uses", envClaimPortedOnly)
+	}
+	return worker.PortedOnly(), nil
+}
+
 // startWorker starts the worker when HINDSIGHT_API_WORKER_ENABLED; it stops claiming when ctx is
 // done, and pollDone closes then.
-func startWorker(ctx context.Context, eng *engine.Engine, st *config.StaticConfig, srv *handlers.Server) (*worker.Poller, chan struct{}, error) {
+func startWorker(ctx context.Context, eng *engine.Engine, st *config.StaticConfig, srv *handlers.Server, allow *queue.Allow) (*worker.Poller, chan struct{}, error) {
 	if !st.WorkerEnabled || srv.RetainEntry() == nil {
 		return nil, nil, nil
 	}
@@ -176,6 +210,11 @@ func startWorker(ctx context.Context, eng *engine.Engine, st *config.StaticConfi
 	p, err := worker.New(eng, workerID, x.Execute)
 	if err != nil {
 		return nil, nil, err
+	}
+	if allow != nil {
+		p.Allow = allow
+		slog.Info(fmt.Sprintf("Worker claims only operation types %s (payloads without %s)",
+			strings.Join(allow.OperationTypes, ", "), strings.Join(allow.WithoutPayloadKeys, ", ")))
 	}
 	done := make(chan struct{})
 	go func() {

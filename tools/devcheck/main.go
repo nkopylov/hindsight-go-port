@@ -25,7 +25,7 @@ type result struct {
 }
 
 var (
-	devIDRe   = regexp.MustCompile(`^(DV|H1|H|RP|P3)-[0-9A-Z]+[a-z]?$`)
+	devIDRe   = regexp.MustCompile(`^(DV|H1|H|RP|P3|DF-DV)-[0-9A-Z]+[a-z]?$`)
 	citedIDRe = regexp.MustCompile(`\b(?:DV|H1)-[0-9]+`)
 	planRowRe = regexp.MustCompile(`^\|\s*((?:DV|H1)-[0-9]+)\s*\|`)
 	defRe     = regexp.MustCompile(`^\s*(?:async\s+)?def\s`)

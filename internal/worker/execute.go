@@ -22,6 +22,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/queue"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/entry"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/pipeline"
 )
@@ -30,6 +31,35 @@ const embeddingsDownDefer = 60 * time.Second
 
 var tasksBoundToBank = []string{"batch_retain", "file_convert_retain", "import_documents", "consolidation",
 	"graph_maintenance", "refresh_mental_model"}
+
+type portedTask struct {
+	operationType string
+	taskType      string
+	// unportedPayloadKeys mark payloads whose extra step this port does not run yet.
+	unportedPayloadKeys []string
+	run                 func(x *Executor, ctx context.Context, t *Task, opID string) error
+}
+
+// ported are the task types this port runs, with the operation_type of their rows.
+var ported = []portedTask{
+	{operationType: "retain", taskType: "batch_retain", unportedPayloadKeys: []string{"_file_metadata"}, run: (*Executor).batchRetain},
+	{operationType: "graph_maintenance", taskType: "graph_maintenance", run: (*Executor).graphMaintenance},
+}
+
+// PortedOnly is the claim of a worker that shares the queue with one running every task type:
+// the rows of the ported task types, minus the payloads with a step this port does not run.
+func PortedOnly() *queue.Allow {
+	a := &queue.Allow{}
+	for _, p := range ported {
+		a.OperationTypes = append(a.OperationTypes, p.operationType)
+		for _, k := range p.unportedPayloadKeys {
+			if !slices.Contains(a.WithoutPayloadKeys, k) {
+				a.WithoutPayloadKeys = append(a.WithoutPayloadKeys, k)
+			}
+		}
+	}
+	return a
+}
 
 // notPorted are the task types the engine runs that this port does not run yet (phase 4).
 var notPorted = []string{"file_convert_retain", "import_documents", "export_documents", "export_bank", "import_bank",
@@ -115,11 +145,10 @@ func (x *Executor) operationLive(ctx context.Context, opID string) (bool, error)
 
 func (x *Executor) dispatch(ctx context.Context, t *Task, taskType, opID string) error {
 	var err error
+	i := slices.IndexFunc(ported, func(p portedTask) bool { return p.taskType == taskType })
 	switch {
-	case taskType == "batch_retain":
-		err = x.batchRetain(ctx, t, opID)
-	case taskType == "graph_maintenance":
-		err = x.graphMaintenance(ctx, t, opID)
+	case i >= 0:
+		err = ported[i].run(x, ctx, t, opID)
 	case slices.Contains(notPorted, taskType):
 		err = &NotPortedError{Type: taskType}
 	default:
