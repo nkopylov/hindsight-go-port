@@ -38,8 +38,13 @@ type File struct {
 	// T0 is the clock-file start; default the scenario default.
 	T0 string `json:"t0,omitempty"`
 	// Env overrides the profile's server env on both sides (an empty value removes the key).
-	Env   map[string]string `json:"env,omitempty"`
-	Steps []*Step           `json:"steps"`
+	Env map[string]string `json:"env,omitempty"`
+	// PyDriver is the Python driver script relative to the repository root; default
+	// tools/pyoracle/drivers/retain.py.
+	PyDriver string `json:"py_driver,omitempty"`
+	// Faults are the hsreplay fault rules the session starts with on both sides.
+	Faults json.RawMessage `json:"faults,omitempty"`
+	Steps  []*Step         `json:"steps"`
 }
 
 // Step is one operation. Args values may carry tags: {"$var": name} is replaced by hsrun with a

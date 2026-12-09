@@ -1,0 +1,2 @@
+bank_id,name,disposition,created_at,updated_at,mission,last_consolidated_at,mission_changed_at,config,internal_id,kind
+c05-globs,c05-globs,"{""empathy"": 3, ""literalism"": 3, ""skepticism"": 3}",2026-03-01 09:00:00+00,2026-03-01 09:00:00+00,"",,,{},3a7ef2a3-78f0-4e9f-8e8d-d761a9226908,memory

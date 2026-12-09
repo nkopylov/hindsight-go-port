@@ -1,0 +1,2 @@
+id,bank_id,original_text,content_hash,created_at,updated_at,retain_params,tags,file_storage_key,file_original_name,file_content_type
+pipeline,c05-globs,Lukas Brandauer switched the team's deployment pipeline to signed container images.,e922f3ad718e5660cd941841fdde1c8779d132275ae823ff8b61085d2b4761a3,2026-03-01 09:00:00+00,2026-03-01 09:00:00+00,"{""event_date"": ""2026-03-05T08:00:00+01:00"", ""observation_scopes"": [[""topic:*"", ""user:*""], [""topic:*""], [""nomatch:*""]]}","{session:s-77,source:slack,topic:devops,user:lukas}",,,

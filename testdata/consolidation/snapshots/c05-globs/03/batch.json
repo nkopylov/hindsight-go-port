@@ -1,0 +1,70 @@
+{
+  "bank_id": "c05-globs",
+  "memories": [
+    {
+      "id": "ee605918-a5ba-441f-81b2-6cdbbb4c5ec8",
+      "text": "Lukas Brandauer asked for the signing keys to rotate every ninety days. | Involving: Lukas Brandauer",
+      "fact_type": "world",
+      "occurred_start": null,
+      "occurred_end": null,
+      "event_date": {
+        "$dt": "2026-03-05T08:00:00+00:00"
+      },
+      "tags": [
+        "session:s-78",
+        "topic:security",
+        "user:lukas"
+      ],
+      "mentioned_at": {
+        "$dt": "2026-03-05T08:00:00+00:00"
+      },
+      "observation_scopes": [
+        [
+          "topic:*",
+          "user:*"
+        ]
+      ],
+      "updated_at": {
+        "$dt": "2026-03-01T09:00:00+00:00"
+      }
+    }
+  ],
+  "obs_tags_override": [
+    "topic:security",
+    "user:lukas"
+  ],
+  "mark_consolidated_ids": [
+    "ee605918-a5ba-441f-81b2-6cdbbb4c5ec8"
+  ],
+  "tables": [
+    "async_operations",
+    "attachments",
+    "audit_log",
+    "bank_aliases",
+    "bank_stats_cache",
+    "banks",
+    "chunks",
+    "directives",
+    "documents",
+    "entities",
+    "entity_cooccurrences",
+    "entity_maintenance_queue",
+    "file_storage",
+    "graph_maintenance_queue",
+    "invalidated_memory_units",
+    "kb_documents",
+    "kb_passage_vectors",
+    "kb_passages",
+    "kb_staged_passage_vectors",
+    "kb_staged_passages",
+    "knowledge_pages",
+    "llm_requests",
+    "memory_links",
+    "memory_units",
+    "mental_model_history",
+    "mental_models",
+    "observation_history",
+    "unit_entities",
+    "webhooks"
+  ]
+}

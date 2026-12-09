@@ -1,0 +1,2 @@
+bank_id,name,disposition,created_at,updated_at,mission,last_consolidated_at,mission_changed_at,config,internal_id,kind
+c03-per-tag,c03-per-tag,"{""empathy"": 3, ""literalism"": 3, ""skepticism"": 3}",2026-03-01 09:00:00+00,2026-03-01 09:00:00+00,"",,,{},31e394c6-8e8c-432f-b4e4-ac62cd34f4de,memory

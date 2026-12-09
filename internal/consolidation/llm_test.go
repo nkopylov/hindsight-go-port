@@ -1,0 +1,125 @@
+package consolidation
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"reflect"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/nkopylov/hindsight-go-port/internal/consolidation/core"
+	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
+)
+
+type statusErr struct{ code int }
+
+func (e statusErr) Error() string   { return fmt.Sprintf("status %d", e.code) }
+func (e statusErr) StatusCode() int { return e.code }
+func (e statusErr) PyClass() string { return "APIStatusError" }
+
+func TestClassifyBatchFailure(t *testing.T) {
+	for _, tc := range []struct {
+		err  error
+		want FailureClass
+	}{
+		{&llm.RateLimitResetError{Msg: "quota"}, Propagate},
+		{statusErr{401}, Propagate},
+		{statusErr{403}, Propagate},
+		{statusErr{500}, Retry},
+		{&pyerrors.Error{Class: "JSONDecodeError", Msg: "x"}, FailFast},
+		{&pyerrors.ValidationError{Title: "_Constrained"}, FailFast},
+		{&llm.OutputTooLongError{Msg: "x"}, FailFast},
+		{&llm.ResponseError{Msg: "x", Retryable: false}, FailFast},
+		{&llm.ResponseError{Msg: "x", Retryable: true}, Retry},
+		{errors.New("boom"), Retry},
+		{fmt.Errorf("wrapped: %w", statusErr{401}), Propagate},
+	} {
+		if got := ClassifyBatchFailure(tc.err); got != tc.want {
+			t.Errorf("%T %v: got %s, want %s", tc.err, tc.err, got, tc.want)
+		}
+	}
+}
+
+func TestCallWithOneReaskAsksOnceWithTheErrors(t *testing.T) {
+	valid := pyjson.NewOrderedMap()
+	valid.Set("facts", []any{})
+	valid.Set("deletes", []any{})
+	answer := &core.FactBatchResponse{Facts: []core.FactDecision{}, Deletes: []core.DeleteAction{}}
+	l := &fakeLLM{content: []any{[]any{valid}, answer}}
+	msgs := []llm.Message{{Role: "system", Content: "S"}, {Role: "user", Content: "U"}}
+	got, err := CallWithOneReask(context.Background(), l, llm.Request{Messages: msgs, Scope: "consolidation"})
+	if err != nil || got != answer {
+		t.Fatalf("got %v %v", got, err)
+	}
+	if len(l.reqs) != 2 || !l.reqs[0].SkipValidation || l.reqs[1].SkipValidation {
+		t.Fatalf("want a skip-validation call then a validated one, got %+v", l.reqs)
+	}
+	second := l.reqs[1].Messages
+	if len(second) != 4 || !reflect.DeepEqual(second[:2], msgs) || second[2].Role != "assistant" ||
+		second[2].Content != `[{"facts": [], "deletes": []}]` || second[3].Role != "user" ||
+		!strings.HasPrefix(second[3].Content, "Your previous answer was discarded because it did not match the schema:\n- (top level): ") {
+		t.Fatalf("re-ask %+v", second)
+	}
+}
+
+func TestCallWithOneReaskValidFirstReply(t *testing.T) {
+	valid := pyjson.NewOrderedMap()
+	valid.Set("facts", []any{})
+	l := &fakeLLM{content: []any{valid}}
+	got, err := CallWithOneReask(context.Background(), l, llm.Request{})
+	if err != nil || got == nil || len(l.reqs) != 1 {
+		t.Fatalf("got %v %v, %d calls", got, err, len(l.reqs))
+	}
+}
+
+type failingLLM struct {
+	err   error
+	calls int
+}
+
+func (f *failingLLM) Call(context.Context, llm.Request) (llm.Result, error) {
+	f.calls++
+	return llm.Result{}, f.err
+}
+
+func ladder(t *testing.T, err error) (*BatchLLMResult, error, *failingLLM, []time.Duration) {
+	t.Helper()
+	l := &failingLLM{err: err}
+	var slept []time.Duration
+	cfg := dedupConfig(1.0)
+	cfg.MaxAttempts = 3
+	b := &Batcher{LLM: l, Config: cfg, Sleep: func(_ context.Context, d time.Duration) error {
+		slept = append(slept, d)
+		return nil
+	}}
+	res, e := b.ConsolidateBatch(context.Background(), []BatchMemory{{ID: "m1", Text: "fact"}}, nil, nil, nil, -1, nil)
+	return res, e, l, slept
+}
+
+func TestConsolidateBatchRetriesWithBackoff(t *testing.T) {
+	res, err, l, slept := ladder(t, errors.New("connection reset"))
+	if err != nil || !res.Failed || res.FailedAttempts != 3 || l.calls != 3 {
+		t.Fatalf("res %+v err %v calls %d", res, err, l.calls)
+	}
+	if !reflect.DeepEqual(slept, []time.Duration{time.Second, 2 * time.Second}) {
+		t.Fatalf("slept %v", slept)
+	}
+}
+
+func TestConsolidateBatchFailFast(t *testing.T) {
+	res, err, l, slept := ladder(t, &pyerrors.Error{Class: "JSONDecodeError", Msg: "bad"})
+	if err != nil || !res.Failed || res.FailedAttempts != 1 || l.calls != 1 || len(slept) != 0 {
+		t.Fatalf("res %+v err %v calls %d", res, err, l.calls)
+	}
+}
+
+func TestConsolidateBatchPropagates(t *testing.T) {
+	_, err, l, _ := ladder(t, &llm.RateLimitResetError{Msg: "quota"})
+	if err == nil || l.calls != 1 {
+		t.Fatalf("err %v calls %d", err, l.calls)
+	}
+}

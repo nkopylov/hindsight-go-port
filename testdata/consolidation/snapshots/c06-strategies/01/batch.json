@@ -1,0 +1,102 @@
+{
+  "bank_id": "c06-strategies",
+  "memories": [
+    {
+      "id": "ba4961da-822d-450b-bc4d-ed052338ec4c",
+      "text": "Acme decided to move the billing service to Frankfurt. | Where: Frankfurt | Involving: Acme, Frankfurt",
+      "fact_type": "world",
+      "occurred_start": null,
+      "occurred_end": null,
+      "event_date": {
+        "$dt": "2026-03-06T07:00:00+00:00"
+      },
+      "tags": [
+        "company:acme"
+      ],
+      "mentioned_at": {
+        "$dt": "2026-03-06T07:00:00+00:00"
+      },
+      "observation_scopes": null,
+      "updated_at": {
+        "$dt": "2026-03-01T09:00:00+00:00"
+      }
+    },
+    {
+      "id": "4bbf6d91-5fc5-407c-a02a-7f660c224996",
+      "text": "Priya Raman owns the Acme billing migration. | Involving: Priya Raman, Acme",
+      "fact_type": "world",
+      "occurred_start": null,
+      "occurred_end": null,
+      "event_date": {
+        "$dt": "2026-03-06T07:00:00.010000+00:00"
+      },
+      "tags": [
+        "company:acme"
+      ],
+      "mentioned_at": {
+        "$dt": "2026-03-06T07:00:00.010000+00:00"
+      },
+      "observation_scopes": null,
+      "updated_at": {
+        "$dt": "2026-03-01T09:00:00+00:00"
+      }
+    },
+    {
+      "id": "484fb4b1-f207-4ad5-a3c1-e8d194c54ee9",
+      "text": "Acme freezes all deployments during the last week of March. | Involving: Acme",
+      "fact_type": "world",
+      "occurred_start": null,
+      "occurred_end": null,
+      "event_date": {
+        "$dt": "2026-03-06T07:00:00.020000+00:00"
+      },
+      "tags": [
+        "company:acme"
+      ],
+      "mentioned_at": {
+        "$dt": "2026-03-06T07:00:00.020000+00:00"
+      },
+      "observation_scopes": null,
+      "updated_at": {
+        "$dt": "2026-03-01T09:00:00+00:00"
+      }
+    }
+  ],
+  "obs_tags_override": null,
+  "mark_consolidated_ids": [
+    "ba4961da-822d-450b-bc4d-ed052338ec4c",
+    "4bbf6d91-5fc5-407c-a02a-7f660c224996",
+    "484fb4b1-f207-4ad5-a3c1-e8d194c54ee9"
+  ],
+  "tables": [
+    "async_operations",
+    "attachments",
+    "audit_log",
+    "bank_aliases",
+    "bank_stats_cache",
+    "banks",
+    "chunks",
+    "directives",
+    "documents",
+    "entities",
+    "entity_cooccurrences",
+    "entity_maintenance_queue",
+    "file_storage",
+    "graph_maintenance_queue",
+    "invalidated_memory_units",
+    "kb_documents",
+    "kb_passage_vectors",
+    "kb_passages",
+    "kb_staged_passage_vectors",
+    "kb_staged_passages",
+    "knowledge_pages",
+    "llm_requests",
+    "memory_links",
+    "memory_units",
+    "mental_model_history",
+    "mental_models",
+    "observation_history",
+    "unit_entities",
+    "webhooks"
+  ]
+}

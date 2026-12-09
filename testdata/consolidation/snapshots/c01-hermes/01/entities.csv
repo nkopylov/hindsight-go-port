@@ -1,0 +1,4 @@
+id,canonical_name,bank_id,metadata,first_seen,last_seen,mention_count,entity_kind
+1093f9e7-9222-43d1-87b1-1ed99a2dfe95,User,c01-hermes,{},2026-03-01 09:10:00+00,2026-03-01 09:10:00+00,1,regular
+815d26ab-76eb-4315-b014-a438ba0dfc33,Easter,c01-hermes,{},2026-03-01 09:10:00+00,2026-03-01 09:10:00+00,1,regular
+b7e522c2-12f3-4108-919a-6d2992343e67,Lake Tegernsee,c01-hermes,{},2026-03-01 09:10:00+00,2026-03-01 09:10:00+00,1,regular

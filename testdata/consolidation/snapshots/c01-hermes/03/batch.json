@@ -1,0 +1,102 @@
+{
+  "bank_id": "c01-hermes",
+  "memories": [
+    {
+      "id": "20c0e6d9-a6a1-47fe-8155-a65090abb353",
+      "text": "user: User: We are planning an Easter trip to Lake Tegernsee with the children, please remember it. | Where: Lake Tegernsee | Involving: User, Easter, Lake Tegernsee",
+      "fact_type": "world",
+      "occurred_start": null,
+      "occurred_end": null,
+      "event_date": {
+        "$dt": "2026-03-01T09:30:00+00:00"
+      },
+      "tags": [
+        "session:20260301_095500_a1b2c3"
+      ],
+      "mentioned_at": {
+        "$dt": "2026-03-01T09:30:00+00:00"
+      },
+      "observation_scopes": "shared",
+      "updated_at": {
+        "$dt": "2026-03-01T09:00:00+00:00"
+      }
+    },
+    {
+      "id": "837b97f6-d279-474a-9e04-a77598de858b",
+      "text": "user: User: For the journey we take the regional train at 8:12 from Munich central station, platform 27. | Where: Munich | Involving: User, Munich",
+      "fact_type": "world",
+      "occurred_start": null,
+      "occurred_end": null,
+      "event_date": {
+        "$dt": "2026-03-01T09:30:00.010000+00:00"
+      },
+      "tags": [
+        "session:20260301_095500_a1b2c3"
+      ],
+      "mentioned_at": {
+        "$dt": "2026-03-01T09:30:00.010000+00:00"
+      },
+      "observation_scopes": "shared",
+      "updated_at": {
+        "$dt": "2026-03-01T09:00:00+00:00"
+      }
+    },
+    {
+      "id": "3037f0af-d8c1-4695-8160-3030e1760d5d",
+      "text": "user: User: The guesthouse Seeblick in Gmund confirmed two rooms for the Easter weekend. | Where: Gmund | Involving: User, Seeblick, Gmund, Easter",
+      "fact_type": "world",
+      "occurred_start": null,
+      "occurred_end": null,
+      "event_date": {
+        "$dt": "2026-03-01T09:30:00.020000+00:00"
+      },
+      "tags": [
+        "session:20260301_095500_a1b2c3"
+      ],
+      "mentioned_at": {
+        "$dt": "2026-03-01T09:30:00.020000+00:00"
+      },
+      "observation_scopes": "shared",
+      "updated_at": {
+        "$dt": "2026-03-01T09:00:00+00:00"
+      }
+    }
+  ],
+  "obs_tags_override": [],
+  "mark_consolidated_ids": [
+    "20c0e6d9-a6a1-47fe-8155-a65090abb353",
+    "837b97f6-d279-474a-9e04-a77598de858b",
+    "3037f0af-d8c1-4695-8160-3030e1760d5d"
+  ],
+  "tables": [
+    "async_operations",
+    "attachments",
+    "audit_log",
+    "bank_aliases",
+    "bank_stats_cache",
+    "banks",
+    "chunks",
+    "directives",
+    "documents",
+    "entities",
+    "entity_cooccurrences",
+    "entity_maintenance_queue",
+    "file_storage",
+    "graph_maintenance_queue",
+    "invalidated_memory_units",
+    "kb_documents",
+    "kb_passage_vectors",
+    "kb_passages",
+    "kb_staged_passage_vectors",
+    "kb_staged_passages",
+    "knowledge_pages",
+    "llm_requests",
+    "memory_links",
+    "memory_units",
+    "mental_model_history",
+    "mental_models",
+    "observation_history",
+    "unit_entities",
+    "webhooks"
+  ]
+}

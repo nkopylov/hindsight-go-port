@@ -1,0 +1,61 @@
+{
+  "bank_id": "c02-combined",
+  "memories": [
+    {
+      "id": "70d197b2-0693-45b2-8cb6-2c8150ba2a8f",
+      "text": "Ines Carvalho bought a cargo bike for the school run and the weekly market in Braga. | Where: Braga | Involving: Ines Carvalho, Braga",
+      "fact_type": "world",
+      "occurred_start": null,
+      "occurred_end": null,
+      "event_date": {
+        "$dt": "2026-03-02T07:00:00+00:00"
+      },
+      "tags": [
+        "family",
+        "transport"
+      ],
+      "mentioned_at": {
+        "$dt": "2026-03-02T07:00:00+00:00"
+      },
+      "observation_scopes": "combined",
+      "updated_at": {
+        "$dt": "2026-03-01T09:00:00+00:00"
+      }
+    }
+  ],
+  "obs_tags_override": null,
+  "mark_consolidated_ids": [
+    "70d197b2-0693-45b2-8cb6-2c8150ba2a8f"
+  ],
+  "tables": [
+    "async_operations",
+    "attachments",
+    "audit_log",
+    "bank_aliases",
+    "bank_stats_cache",
+    "banks",
+    "chunks",
+    "directives",
+    "documents",
+    "entities",
+    "entity_cooccurrences",
+    "entity_maintenance_queue",
+    "file_storage",
+    "graph_maintenance_queue",
+    "invalidated_memory_units",
+    "kb_documents",
+    "kb_passage_vectors",
+    "kb_passages",
+    "kb_staged_passage_vectors",
+    "kb_staged_passages",
+    "knowledge_pages",
+    "llm_requests",
+    "memory_links",
+    "memory_units",
+    "mental_model_history",
+    "mental_models",
+    "observation_history",
+    "unit_entities",
+    "webhooks"
+  ]
+}

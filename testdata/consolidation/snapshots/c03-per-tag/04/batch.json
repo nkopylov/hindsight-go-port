@@ -1,0 +1,63 @@
+{
+  "bank_id": "c03-per-tag",
+  "memories": [
+    {
+      "id": "736ba4f3-48f2-4b32-a2cd-3786ee99bb92",
+      "text": "Tomasz Wierzbicki moved into a flat in the Kazimierz district of Krakow. | Involving: Tomasz Wierzbicki, Kazimierz, Krakow",
+      "fact_type": "world",
+      "occurred_start": null,
+      "occurred_end": null,
+      "event_date": {
+        "$dt": "2026-03-03T08:00:00+00:00"
+      },
+      "tags": [
+        "home",
+        "krakow"
+      ],
+      "mentioned_at": {
+        "$dt": "2026-03-03T08:00:00+00:00"
+      },
+      "observation_scopes": "per_tag",
+      "updated_at": {
+        "$dt": "2026-03-01T09:00:00+00:00"
+      }
+    }
+  ],
+  "obs_tags_override": [
+    "krakow"
+  ],
+  "mark_consolidated_ids": [
+    "736ba4f3-48f2-4b32-a2cd-3786ee99bb92"
+  ],
+  "tables": [
+    "async_operations",
+    "attachments",
+    "audit_log",
+    "bank_aliases",
+    "bank_stats_cache",
+    "banks",
+    "chunks",
+    "directives",
+    "documents",
+    "entities",
+    "entity_cooccurrences",
+    "entity_maintenance_queue",
+    "file_storage",
+    "graph_maintenance_queue",
+    "invalidated_memory_units",
+    "kb_documents",
+    "kb_passage_vectors",
+    "kb_passages",
+    "kb_staged_passage_vectors",
+    "kb_staged_passages",
+    "knowledge_pages",
+    "llm_requests",
+    "memory_links",
+    "memory_units",
+    "mental_model_history",
+    "mental_models",
+    "observation_history",
+    "unit_entities",
+    "webhooks"
+  ]
+}

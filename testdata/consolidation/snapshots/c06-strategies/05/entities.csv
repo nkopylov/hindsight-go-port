@@ -1,0 +1,5 @@
+id,canonical_name,bank_id,metadata,first_seen,last_seen,mention_count,entity_kind
+266e617a-9d37-4b0e-b165-98d7aab65a13,Acme,c06-strategies,{},2026-03-06 07:00:00+00,2026-03-06 07:00:00+00,3,regular
+753505bf-8d5a-458d-9744-fedee7d93d25,Frankfurt,c06-strategies,{},2026-03-06 07:00:00+00,2026-03-06 07:00:00+00,1,regular
+144a31c6-4050-4dab-a4fd-9eeb85b4eb99,Fridays,c06-strategies,{},2026-03-06 08:00:00+00,2026-03-06 08:00:00+00,1,regular
+237279ca-0d43-4db5-bc62-dafa2970b1d7,Priya Raman,c06-strategies,{},2026-03-06 07:00:00.01+00,2026-03-06 08:00:00+00,2,regular

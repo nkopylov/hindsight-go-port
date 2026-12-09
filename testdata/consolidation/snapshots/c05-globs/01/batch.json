@@ -1,0 +1,75 @@
+{
+  "bank_id": "c05-globs",
+  "memories": [
+    {
+      "id": "efa8b5af-d7ab-41b7-99e5-fc2ef55d2651",
+      "text": "Lukas Brandauer switched the team's deployment pipeline to signed container images. | Involving: Lukas Brandauer",
+      "fact_type": "world",
+      "occurred_start": null,
+      "occurred_end": null,
+      "event_date": {
+        "$dt": "2026-03-05T07:00:00+00:00"
+      },
+      "tags": [
+        "session:s-77",
+        "source:slack",
+        "topic:devops",
+        "user:lukas"
+      ],
+      "mentioned_at": {
+        "$dt": "2026-03-05T07:00:00+00:00"
+      },
+      "observation_scopes": [
+        [
+          "topic:*",
+          "user:*"
+        ],
+        [
+          "topic:*"
+        ],
+        [
+          "nomatch:*"
+        ]
+      ],
+      "updated_at": {
+        "$dt": "2026-03-01T09:00:00+00:00"
+      }
+    }
+  ],
+  "obs_tags_override": [
+    "topic:devops",
+    "user:lukas"
+  ],
+  "mark_consolidated_ids": null,
+  "tables": [
+    "async_operations",
+    "attachments",
+    "audit_log",
+    "bank_aliases",
+    "bank_stats_cache",
+    "banks",
+    "chunks",
+    "directives",
+    "documents",
+    "entities",
+    "entity_cooccurrences",
+    "entity_maintenance_queue",
+    "file_storage",
+    "graph_maintenance_queue",
+    "invalidated_memory_units",
+    "kb_documents",
+    "kb_passage_vectors",
+    "kb_passages",
+    "kb_staged_passage_vectors",
+    "kb_staged_passages",
+    "knowledge_pages",
+    "llm_requests",
+    "memory_links",
+    "memory_units",
+    "mental_model_history",
+    "mental_models",
+    "observation_history",
+    "unit_entities",
+    "webhooks"
+  ]
+}

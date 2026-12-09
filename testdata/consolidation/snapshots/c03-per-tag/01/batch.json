@@ -1,0 +1,61 @@
+{
+  "bank_id": "c03-per-tag",
+  "memories": [
+    {
+      "id": "e57003f5-7fe1-4f49-982a-9af0c416b6d1",
+      "text": "Tomasz Wierzbicki started rowing lessons on the Vistula with the club Wisla Krakow. | Involving: Tomasz Wierzbicki, Vistula, Wisla Krakow",
+      "fact_type": "world",
+      "occurred_start": null,
+      "occurred_end": null,
+      "event_date": {
+        "$dt": "2026-03-03T07:00:00+00:00"
+      },
+      "tags": [
+        "krakow",
+        "sport"
+      ],
+      "mentioned_at": {
+        "$dt": "2026-03-03T07:00:00+00:00"
+      },
+      "observation_scopes": "per_tag",
+      "updated_at": {
+        "$dt": "2026-03-01T09:00:00+00:00"
+      }
+    }
+  ],
+  "obs_tags_override": [
+    "krakow"
+  ],
+  "mark_consolidated_ids": null,
+  "tables": [
+    "async_operations",
+    "attachments",
+    "audit_log",
+    "bank_aliases",
+    "bank_stats_cache",
+    "banks",
+    "chunks",
+    "directives",
+    "documents",
+    "entities",
+    "entity_cooccurrences",
+    "entity_maintenance_queue",
+    "file_storage",
+    "graph_maintenance_queue",
+    "invalidated_memory_units",
+    "kb_documents",
+    "kb_passage_vectors",
+    "kb_passages",
+    "kb_staged_passage_vectors",
+    "kb_staged_passages",
+    "knowledge_pages",
+    "llm_requests",
+    "memory_links",
+    "memory_units",
+    "mental_model_history",
+    "mental_models",
+    "observation_history",
+    "unit_entities",
+    "webhooks"
+  ]
+}

@@ -497,6 +497,12 @@ Python не стартует (config.py:5039–5046), а при резерве 1
 - Проверка: драйвер на снимках C01–C06 под `hsreplay` (фикстуры P4.3): мультимножество `(endpoint, key)` равно
   Python; случай с невалидным ответом (P4.2) даёт тот же re-ask-запрос побайтно; перенос
   `test_consolidation_dedup.py` (37) — зелёные. Сквозной replay сценариев — в P4.29.
+- Уточнение после P4.20: драйвер проверяет подготовительную половину `_process_memory_batch` (recall по фактам,
+  пул, ёмкость, `_settle_skips`, prepared deletes/updates/creates, эмбеддинги действий, dedup) — она готова
+  как `consolidation.Pass.Prepare`; Python останавливается перед транзакцией записи. P4.21 добавляет к `Prepare`
+  транзакцию, историю и результат на факт; `ApplyDedupCreateFold` уже возвращает живые id источников для
+  `note_observation_written`. Тесты `test_process_batch_reports_{skipped,created}_*` проверяют результат записи и
+  переходят в P4.21 (DV4-27). Снимок C07 (31 МБ) не хранится: проверка требует C01–C06.
 
 **P4.21 — `_process_memory_batch` и транзакция записи** [P4.19, P4.20] [CLOUD-OK, 2]
 - Вход: 06 §3 п.1–12, §4.1–4.2, §5.1; 16 §2 (`assert_job_bank_alive`), §5 (`note_observation_written`).

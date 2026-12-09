@@ -1,0 +1,2 @@
+bank_id,name,disposition,created_at,updated_at,mission,last_consolidated_at,mission_changed_at,config,internal_id,kind
+c04-combos,c04-combos,"{""empathy"": 3, ""literalism"": 3, ""skepticism"": 3}",2026-03-01 09:00:00+00,2026-03-01 09:00:00+00,"",,,{},d89bfcb5-4d78-4645-82d8-9d4056137ca0,memory
