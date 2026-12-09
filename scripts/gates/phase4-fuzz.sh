@@ -21,20 +21,24 @@ while [ $# -gt 0 ]; do
 	shift
 done
 
-# area -> "<package> <test regexp>"
+# area -> "<package> <test regexp> [max cases]"
 areas=(
 	"consolidation ./internal/consolidation/core ^TestOracleCore$"
+	"consolidation-prompts ./internal/prompts/consolidation ^TestOracleBatch$"
+	"consolidation-reask ./internal/prompts/consolidation ^TestOracleReask$ 10000"
 )
 
 selected() { [ -z "$only" ] || [[ $only == *",$1,"* ]]; }
 
 status=0 ran=0
 for entry in "${areas[@]}"; do
-	read -r area pkg run <<<"$entry"
+	read -r area pkg run cap <<<"$entry"
 	selected "$area" || continue
 	ran=$((ran + 1))
-	echo "== $area ($pkg, $cases cases per target)"
-	HS_ORACLE=1 HS_ORACLE_CASES=$cases go test -tags oracle -count=1 -timeout 60m -v -run "$run" "$pkg" \
+	n=$cases
+	[ -n "$cap" ] && [ "$n" -gt "$cap" ] && n=$cap
+	echo "== $area ($pkg, $n cases per target)"
+	HS_ORACLE=1 HS_ORACLE_CASES=$n go test -tags oracle -count=1 -timeout 60m -v -run "$run" "$pkg" \
 		-args -oracle.seed="$seed" 2>&1 | grep -E '^(=== RUN|--- |    .*(cases|seed|mismatch)|ok|FAIL|panic)'
 	[ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 done

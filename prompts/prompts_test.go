@@ -45,7 +45,7 @@ func TestEmbeddedFilesMatchLock(t *testing.T) {
 		t.Fatal(err)
 	}
 	for path := range lock.Files {
-		if strings.HasPrefix(path, "prompts/retain/") {
+		if strings.HasPrefix(path, "prompts/retain/") || strings.HasPrefix(path, "prompts/consolidation/") {
 			if _, err := FS.ReadFile(strings.TrimPrefix(path, "prompts/")); err != nil {
 				t.Errorf("%s: in the lock but not embedded", path)
 			}

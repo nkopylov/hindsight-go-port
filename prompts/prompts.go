@@ -7,7 +7,7 @@ import (
 	"fmt"
 )
 
-//go:embed manifest.lock.json retain/*.txt
+//go:embed manifest.lock.json retain/*.txt consolidation/*.txt
 var FS embed.FS
 
 // Text returns prompts/<id>.txt. An id that is not embedded is a programming error.
