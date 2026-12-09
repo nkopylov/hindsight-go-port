@@ -26,6 +26,68 @@ func truncate(s string) string {
 	return s
 }
 
+// MarkCompletedSQL completes a processing operation of table: $1 operation_id.
+func MarkCompletedSQL(table string) string {
+	return `
+                    UPDATE ` + table + `
+                    SET status = 'completed', error_message = NULL, completed_at = now(), updated_at = now()
+                    WHERE operation_id = $1 AND status = 'processing'
+                    `
+}
+
+// MarkFailedSQL fails an operation of table that is not cancelled: $1 operation_id, $2 message.
+func MarkFailedSQL(table string) string {
+	return `
+                    UPDATE ` + table + `
+                    SET status = 'failed', error_message = $2, completed_at = now(), updated_at = now()
+                    WHERE operation_id = $1 AND status <> 'cancelled'
+                    `
+}
+
+// ScheduleRetrySQL puts an operation of table that is not cancelled back to pending, counting a
+// retry: $1 operation_id, $2 next_retry_at, $3 message, $4 metadata merged into result_metadata.
+func ScheduleRetrySQL(table string) string {
+	return `
+                UPDATE ` + table + `
+                SET status = 'pending', next_retry_at = $2, worker_id = NULL, claimed_at = NULL,
+                    retry_count = retry_count + 1, error_message = $3, updated_at = now(),
+                    result_metadata = COALESCE(result_metadata, '{}'::jsonb) || $4::jsonb
+                WHERE operation_id = $1 AND status <> 'cancelled'
+                `
+}
+
+// DeferSQL puts an operation of table that is not cancelled back to pending without counting a
+// retry: $1 operation_id, $2 next_retry_at, $3 metadata merged into result_metadata.
+func DeferSQL(table string) string {
+	return `
+                UPDATE ` + table + `
+                SET status = 'pending', next_retry_at = $2, worker_id = NULL, claimed_at = NULL,
+                    updated_at = now(),
+                    result_metadata = COALESCE(result_metadata, '{}'::jsonb) || $3::jsonb
+                WHERE operation_id = $1 AND status <> 'cancelled'
+                `
+}
+
+// OperationsTableProbeSQL reads nothing from table; it fails only when table cannot be reached.
+func OperationsTableProbeSQL(table string) string {
+	return "SELECT 1 FROM " + table + " WHERE 1 = 0"
+}
+
+// ProbeOperationsTable runs OperationsTableProbeSQL.
+func ProbeOperationsTable(ctx context.Context, p *pool.Pool, table string) error {
+	c, err := p.Acquire(ctx)
+	if err != nil {
+		return err
+	}
+	defer c.Release()
+	var one int
+	err = c.QueryRow(ctx, OperationsTableProbeSQL(table)).Scan(&one)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil
+	}
+	return err
+}
+
 // MarkCompleted completes a processing operation of table and rolls its parent up.
 func MarkCompleted(ctx context.Context, p *pool.Pool, table, operationID string) error {
 	c, err := p.Acquire(ctx)
@@ -34,11 +96,7 @@ func MarkCompleted(ctx context.Context, p *pool.Pool, table, operationID string)
 	}
 	defer c.Release()
 	return c.Transaction(ctx, func(ctx context.Context) error {
-		tag, err := c.Exec(ctx, `
-                    UPDATE `+table+`
-                    SET status = 'completed', error_message = NULL, completed_at = now(), updated_at = now()
-                    WHERE operation_id = $1 AND status = 'processing'
-                    `, operationID)
+		tag, err := c.Exec(ctx, MarkCompletedSQL(table), operationID)
 		if err != nil {
 			return err
 		}
@@ -59,11 +117,7 @@ func MarkFailed(ctx context.Context, p *pool.Pool, table, operationID, errorMess
 	}
 	defer c.Release()
 	return c.Transaction(ctx, func(ctx context.Context) error {
-		tag, err := c.Exec(ctx, `
-                    UPDATE `+table+`
-                    SET status = 'failed', error_message = $2, completed_at = now(), updated_at = now()
-                    WHERE operation_id = $1 AND status <> 'cancelled'
-                    `, operationID, errorMessage)
+		tag, err := c.Exec(ctx, MarkFailedSQL(table), operationID, errorMessage)
 		if err != nil {
 			return err
 		}
@@ -95,13 +149,7 @@ func ScheduleRetry(ctx context.Context, p *pool.Pool, table, operationID string,
 		return err
 	}
 	defer c.Release()
-	tag, err := c.Exec(ctx, `
-                UPDATE `+table+`
-                SET status = 'pending', next_retry_at = $2, worker_id = NULL, claimed_at = NULL,
-                    retry_count = retry_count + 1, error_message = $3, updated_at = now(),
-                    result_metadata = COALESCE(result_metadata, '{}'::jsonb) || $4::jsonb
-                WHERE operation_id = $1 AND status <> 'cancelled'
-                `, operationID, retryAt, errorMessage, mdText)
+	tag, err := c.Exec(ctx, ScheduleRetrySQL(table), operationID, retryAt, errorMessage, mdText)
 	if err != nil {
 		return err
 	}
@@ -128,13 +176,7 @@ func Defer(ctx context.Context, p *pool.Pool, table, operationID string, execAt 
 		return err
 	}
 	defer c.Release()
-	tag, err := c.Exec(ctx, `
-                UPDATE `+table+`
-                SET status = 'pending', next_retry_at = $2, worker_id = NULL, claimed_at = NULL,
-                    updated_at = now(),
-                    result_metadata = COALESCE(result_metadata, '{}'::jsonb) || $3::jsonb
-                WHERE operation_id = $1 AND status <> 'cancelled'
-                `, operationID, execAt, mdText)
+	tag, err := c.Exec(ctx, DeferSQL(table), operationID, execAt, mdText)
 	if err != nil {
 		return err
 	}

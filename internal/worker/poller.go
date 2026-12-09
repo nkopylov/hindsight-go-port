@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
-	"os"
 	"sync"
 	"time"
 
@@ -25,11 +24,6 @@ import (
 
 // recoveryMaxRetries is the recovery cap: the embedded worker never passes the configured one.
 const recoveryMaxRetries = 3
-
-const (
-	terminalWriteDeadline   = 300 * time.Second
-	terminalWriteMaxBackoff = 30 * time.Second
-)
 
 // Task is one claimed operation with the operations folded into its execution. Payload is the
 // task payload with the row's bank_id, operation_id, operation_type, _retry_count and
@@ -80,6 +74,10 @@ type Poller struct {
 	recovery   sync.WaitGroup
 	taskCtx    context.Context
 	cancelTask context.CancelFunc
+
+	monoNow     func() time.Time
+	sleep       func(ctx context.Context, d time.Duration)
+	exitProcess func()
 }
 
 // New is the worker of e's schema; exec runs a claimed task.
@@ -572,33 +570,5 @@ func (p *Poller) run(ctx context.Context, t *Task) {
 		if a.NotifyStage != "" && p.OnWallTimeout != nil {
 			p.OnWallTimeout(ctx, t, a.Message, a.NotifyStage)
 		}
-	}
-}
-
-// writeTerminal applies write to every operation of t, retrying with backoff until it lands; past
-// the deadline the process exits so that recovery on restart hands the rows back.
-func (p *Poller) writeTerminal(ctx context.Context, t *Task, status string, write func(id string) error) {
-	deadline := clock.MonoNow().Add(terminalWriteDeadline)
-	delay := time.Second
-	for {
-		err := func() error {
-			for _, id := range t.AllOperationIDs() {
-				if err := write(id); err != nil {
-					return err
-				}
-			}
-			return nil
-		}()
-		if err == nil {
-			return
-		}
-		if clock.MonoNow().Add(delay).After(deadline) {
-			slog.ErrorContext(ctx, fmt.Sprintf("Could not mark task %s %s for %s (%s); shutting worker %s down so the task is recovered on restart",
-				t.OperationID, status, terminalWriteDeadline, FormatTaskError(err), p.WorkerID))
-			os.Exit(1)
-		}
-		slog.WarnContext(ctx, fmt.Sprintf("Could not mark task %s %s (%s); retrying in %s", t.OperationID, status, FormatTaskError(err), delay))
-		wait(context.WithoutCancel(ctx), nil, delay)
-		delay = min(delay*2, terminalWriteMaxBackoff)
 	}
 }

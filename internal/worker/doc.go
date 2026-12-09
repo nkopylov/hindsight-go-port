@@ -6,7 +6,6 @@
 //     _file_metadata step of batch_retain, import/export/clone, consolidation, vector_index_maintenance,
 //     refresh_mental_model, knowledge_ingest, webhook_delivery;
 //   - wall-clock ceilings per task type (the outcome of a timeout is classified, nothing raises it yet);
-//   - the dropped-operations-table check of the terminal writes;
 //   - tenant schemas: one schema is polled, there is no schema rotation;
 //   - stage holders, progress and stats logging, pool and database-wait logging, metrics;
 //   - a standalone worker process;

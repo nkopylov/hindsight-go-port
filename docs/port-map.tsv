@@ -1747,3 +1747,13 @@ internal/doc.CanonicalDocument	engine/reflect/structured_doc.py:510	P5.4
 internal/doc.FromStored	engine/reflect/structured_doc.py:521	P5.4
 internal/doc.ValidateDocument	engine/reflect/structured_doc.py:101	P5.4
 internal/doc.Document.ModelDumpJSON	engine/reflect/structured_doc.py:101	P5.4
+internal/queue.MarkCompletedSQL	worker/poller.py:980	P4.5
+internal/queue.MarkFailedSQL	worker/poller.py:1006	P4.5
+internal/queue.ScheduleRetrySQL	worker/poller.py:1135	P4.5
+internal/queue.DeferSQL	worker/poller.py:1192	P4.5
+internal/queue.OperationsTableProbeSQL	worker/poller.py:1570	P4.5
+internal/queue.ProbeOperationsTable	worker/poller.py:1568	P4.5
+internal/worker.isMissingRelation	worker/poller.py:265	P4.5
+internal/worker.Poller.operationsTableDropped	worker/poller.py:1557	P4.5
+internal/worker.sigtermSelf	worker/poller.py:1576	P4.5
+internal/worker.Poller.writeTerminal	worker/poller.py:1507	P4.5
