@@ -33,12 +33,12 @@ GET	/version	1	implemented
 GET	/metrics	1	implemented
 GET	/v1/default/banks/{bank_id}/graph	1	implemented
 GET	/v1/default/banks/{bank_id}/memories/list	1	implemented
-POST	/v1/default/banks/{bank_id}/memories/dry-run-extract	2	stub-501
+POST	/v1/default/banks/{bank_id}/memories/dry-run-extract	2	implemented
 POST	/v1/default/banks/{bank_id}/prompts/preview	1	partial
 GET	/v1/default/banks/{bank_id}/memories/{memory_id}	1	implemented
 PATCH	/v1/default/banks/{bank_id}/memories/{memory_id}	2	stub-501
 GET	/v1/default/banks/{bank_id}/memories/{memory_id}/history	1	implemented
-POST	/v1/default/banks/{bank_id}/memories/recall	3	stub-501
+POST	/v1/default/banks/{bank_id}/memories/recall	3	implemented
 POST	/v1/default/banks/{bank_id}/reflect	5	stub-501
 GET	/v1/default/banks	1	implemented
 GET	/v1/default/banks/{bank_id}/stats	1	implemented
@@ -128,7 +128,7 @@ GET	/v1/default/banks/{bank_id}/webhooks	4	stub-501
 DELETE	/v1/default/banks/{bank_id}/webhooks/{webhook_id}	4	stub-501
 PATCH	/v1/default/banks/{bank_id}/webhooks/{webhook_id}	4	stub-501
 GET	/v1/default/banks/{bank_id}/webhooks/{webhook_id}/deliveries	4	stub-501
-POST	/v1/default/banks/{bank_id}/memories	2	stub-501
+POST	/v1/default/banks/{bank_id}/memories	2	implemented
 POST	/v1/default/banks/{bank_id}/files/retain	deferred	deferred-404
 DELETE	/v1/default/banks/{bank_id}/memories	1	implemented
 GET	/v1/default/banks/{bank_id}/audit-logs	1	implemented

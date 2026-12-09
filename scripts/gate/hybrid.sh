@@ -8,9 +8,10 @@
 #   3. the Python-vs-hybrid compare, whose differences must all be rows of scripts/gate/hybrid.accepted.tsv
 #      (the startup pseudo-step must hold exactly twice Python's probes: two servers boot);
 #   4. the Go worker claimed only the types of worker.PortedOnly (hsrun's hybrid-workers.json);
-#   5. hsfront served a request from Python only after a Go 501, and only on a route docs/routes.tsv marks
-#      stub-501 or partial (a route marked implemented never falls back; routes.tsv lags behind the
-#      routes phases 2-3 ported, so it cannot say which stub-501 routes must fall back).
+#   5. hsfront routing agrees with docs/routes.tsv both ways: every request on a stub-501 route fell back to
+#      Python after a Go 501, a partial route may fall back only after a Go 501, any other route never does.
+# Before the scenarios: routes.tsv is current (routesgen --check) and its stub-501 rows are exactly the routes
+# the Go server registers no handler for (TestRouteTableMatchesRegistration).
 # Scenarios of scripts/gate/phase2-mock.pending.tsv are reported as pending.
 #
 #   scripts/gate/hybrid.sh [--only R01,D01,...] [--keep]
@@ -44,6 +45,12 @@ if ! go build -o "$bin/" ./cmd/hsrun ./cmd/hindsight-api ./cmd/hsfront >"$out/bu
 	exit 1
 fi
 hsrun=$bin/hsrun
+
+if ! go run ./tools/routesgen --check >"$out/routes.log" 2>&1 ||
+	! go test -tags integration -count=1 -run '^TestRouteTableMatchesRegistration$' ./internal/httpapi/handlers >>"$out/routes.log" 2>&1; then
+	echo "hybrid: docs/routes.tsv disagrees with the Go router's registered handlers (log $out/routes.log)" >&2
+	exit 1
+fi
 
 rules=$(grep -v '^#' "$accepted" | jq -R -s -c '
 	split("\n") | map(select(length > 0) | split("\t") | {id: .[0], what: .[1], step: .[2], line: .[3]})')
@@ -93,11 +100,13 @@ accepted_ids() {
 		| unique | join(",")' "$1"
 }
 
-# routing <hsfront.jsonl>: fallbacks without a Go 501 or on a route marked implemented, one per line.
+# routing <hsfront.jsonl>: requests on the wrong side, one per line: a fallback without a Go 501 or on a route
+# neither stub-501 nor partial, a stub-501 route Go answered, a request hsfront answered itself.
 routing() {
 	jq -r --argjson routes "$routes" '
 		($routes["\(.method) \(.route)"] // "unknown") as $st
 		| select((.side == "python" and (.go_status != 501 or ($st != "stub-501" and $st != "partial")))
+			or (.side == "go" and $st == "stub-501")
 			or (.side != "python" and .side != "go"))
 		| "\(.method) \(.route) (\($st)): side \(.side), status \(.status), go_status \(.go_status)"' "$1"
 }
@@ -147,6 +156,7 @@ gate() {
 	fi
 	stats=$(jq -s -c --slurpfile w "$hy/hybrid-workers.json" '{
 		requests: length, fallback: map(select(.side == "python")) | length,
+		fallback_routes: (map(select(.side == "python") | "\(.method) \(.route)") | unique),
 		go_retains: ([$w[0].rows[] | select(.worker == "go" and .operation_type == "retain") | .n] | add // 0),
 		python_retains: ([$w[0].rows[] | select(.worker == "python" and .operation_type == "retain") | .n] | add // 0),
 		consolidations: ([$w[0].rows[] | select(.worker == "python" and .operation_type == "consolidation" and .status == "completed") | .n] | add // 0),
@@ -166,7 +176,8 @@ jq -s --arg p "$profile" '{profile: $p, scenarios: length, passed: (map(select(.
 	failed: (map(select(.status == "fail")) | map(.scenario)),
 	pending: (map(select(.status == "pending")) | map(.scenario)),
 	totals: (map(.stats // {}) | {go_retains: (map(.go_retains // 0) | add), python_retains: (map(.python_retains // 0) | add),
-		consolidations: (map(.consolidations // 0) | add), fallback: (map(.fallback // 0) | add), requests: (map(.requests // 0) | add)}),
+		consolidations: (map(.consolidations // 0) | add), fallback: (map(.fallback // 0) | add), requests: (map(.requests // 0) | add),
+		fallback_routes: (map(.fallback_routes // []) | add // [] | unique)}),
 	results: .}' "${results[@]}" >"$out/summary.json"
 echo "hybrid: $(jq -r '"\(.passed)/\(.scenarios) scenarios green, \(.failed | length) failed, \(.pending | length) pending; retains go \(.totals.go_retains)/python \(.totals.python_retains), \(.totals.consolidations) consolidations, \(.totals.fallback)/\(.totals.requests) requests to python"' "$out/summary.json") (summary $out/summary.json)"
 if [ "$failed" -eq 0 ] && [ "$(jq -r '.totals.go_retains > 0 and .totals.consolidations > 0' "$out/summary.json")" != true ]; then
