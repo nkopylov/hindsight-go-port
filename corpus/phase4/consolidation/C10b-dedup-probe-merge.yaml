@@ -1,0 +1,24 @@
+# Semantic dedup (06 §3.2): the answer to the second consolidation is pinned to create a reworded copy of the
+# first observation (same words, other order: devstub cosine above 0.97), so the dedup probe finds the twin,
+# asks the dedup prompt, and the merge folds the new fact into the existing observation.
+name: C10b-dedup-probe-merge
+corpus: phase4/consolidation
+faults:
+  - {"name": "reworded-create", "step": "02-lesson-routine", "scope": "llm", "match": "WHAT AN OBSERVATION IS", "times": 1, "response": {"status": 200, "headers": {"content-type": "application/json"}, "body": {"id": "chatcmpl-fault", "object": "chat.completion", "created": 0, "model": "fault", "choices": [{"index": 0, "message": {"role": "assistant", "content": "{\"facts\": [{\"fact_id\": \"F1\", \"about\": \"Rafael Quintero\", \"kind\": \"lasting\", \"existing\": [], \"adds\": \"yes\", \"new\": [\"Every Tuesday Rafael Quintero teaches flamenco guitar at the conservatory in Seville.\"], \"same_as_fact\": null}], \"deletes\": []}", "refusal": null}, "finish_reason": "stop", "logprobs": null}], "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}}}}
+steps:
+  - name: teacher
+    http:
+      method: POST
+      path: /v1/default/banks/c10b-dedup/memories
+      body: {"items": [{"content": "Rafael Quintero teaches flamenco guitar at the conservatory in Seville every Tuesday.", "timestamp": "2026-03-10T09:00:00+01:00", "document_id": "teacher"}], "async": true}
+  - name: lesson-routine
+    http:
+      method: POST
+      path: /v1/default/banks/c10b-dedup/memories
+      body: {"items": [{"content": "Rafael Quintero tunes the conservatory guitars before his Tuesday flamenco lessons in Seville.", "timestamp": "2026-03-10T10:00:00+01:00", "document_id": "routine"}], "async": true}
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/c10b-dedup/operations"
+  - dump:
+  - invariants:
