@@ -1,0 +1,112 @@
+{
+  "02-turn-1": {
+    "method": "POST",
+    "path": "/v1/default/banks/hermes-d01/memories",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": "{\"items\": [{\"content\": \"[{\\\"role\\\": \\\"user\\\", \\\"content\\\": \\\"\\u041f\\u043e\\u043b\\u044c\\u0437\\u043e\\u0432\\u0430\\u0442\\u0435\\u043b\\u044c: \\u0417\\u0430\\u043f\\u043e\\u043c\\u043d\\u0438, \\u0447\\u0442\\u043e \\u0443 \\u0418\\u043d\\u0435\\u0441 \\u0437\\u0430\\u043d\\u044f\\u0442\\u0438\\u044f \\u043f\\u043e \\u043a\\u0435\\u0440\\u0430\\u043c\\u0438\\u043a\\u0435 \\u043a\\u0430\\u0436\\u0434\\u0443\\u044e \\u0441\\u0440\\u0435\\u0434\\u0443 \\u0432 18:00.\\\", \\\"timestamp\\\": \\\"2026-12-09T09:00:00+01:00\\\"}, {\\\"role\\\": \\\"assistant\\\", \\\"content\\\": \\\"\\u0410\\u0441\\u0441\\u0438\\u0441\\u0442\\u0435\\u043d\\u0442: \\u0417\\u0430\\u043f\\u043e\\u043c\\u043d\\u0438\\u043b: \\u043a\\u0435\\u0440\\u0430\\u043c\\u0438\\u043a\\u0430 \\u0443 \\u0418\\u043d\\u0435\\u0441 \\u043f\\u043e \\u0441\\u0440\\u0435\\u0434\\u0430\\u043c \\u0432 18:00.\\\", \\\"timestamp\\\": \\\"2026-12-09T09:00:00+01:00\\\"}]\", \"timestamp\": \"2026-12-09T09:00:00+01:00\", \"context\": \"conversation between Hermes Agent and the User\", \"metadata\": {\"session_id\": \"20261209_090000_d01aaa\", \"platform\": \"telegram\"}, \"document_id\": \"20261209_090000_d01aaa\", \"resolve_entities\": true, \"tags\": [\"session:20261209_090000_d01aaa\"], \"observation_scopes\": \"shared\", \"update_mode\": \"append\", \"entities\": null, \"strategy\": null}], \"async\": true, \"operation_id\": \"6d0f4c1e-5b1a-4c3e-9f00-00000000d101\", \"document_tags\": null}"
+  },
+  "03-turn-1-status": {
+    "method": "GET",
+    "path": "/v1/default/banks/hermes-d01/operations/6d0f4c1e-5b1a-4c3e-9f00-00000000d101",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": null
+  },
+  "05-turn-2": {
+    "method": "POST",
+    "path": "/v1/default/banks/hermes-d01/memories",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": "{\"items\": [{\"content\": \"[{\\\"role\\\": \\\"user\\\", \\\"content\\\": \\\"User: Der Elternabend in der Grundschule ist am Donnerstag um 19 Uhr, Raum 204.\\\", \\\"timestamp\\\": \\\"2026-12-09T09:10:00+01:00\\\"}, {\\\"role\\\": \\\"assistant\\\", \\\"content\\\": \\\"Assistant: Notiert: Elternabend Donnerstag 19 Uhr, Raum 204.\\\", \\\"timestamp\\\": \\\"2026-12-09T09:10:00+01:00\\\"}]\", \"timestamp\": \"2026-12-09T09:10:00+01:00\", \"context\": \"conversation between Hermes Agent and the User\", \"metadata\": {\"session_id\": \"20261209_090000_d01aaa\", \"platform\": \"telegram\"}, \"document_id\": \"20261209_090000_d01aaa\", \"resolve_entities\": true, \"tags\": [\"session:20261209_090000_d01aaa\"], \"observation_scopes\": \"shared\", \"update_mode\": \"append\", \"entities\": null, \"strategy\": null}], \"async\": true, \"operation_id\": \"6d0f4c1e-5b1a-4c3e-9f00-00000000d102\", \"document_tags\": null}"
+  },
+  "06-turn-2-status": {
+    "method": "GET",
+    "path": "/v1/default/banks/hermes-d01/operations/6d0f4c1e-5b1a-4c3e-9f00-00000000d102",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": null
+  },
+  "08-turn-3": {
+    "method": "POST",
+    "path": "/v1/default/banks/hermes-d01/memories",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": "{\"items\": [{\"content\": \"[{\\\"role\\\": \\\"user\\\", \\\"content\\\": \\\"User: Ines switched her ceramics class to Thursdays starting next month.\\\", \\\"timestamp\\\": \\\"2026-12-09T09:20:00+01:00\\\"}, {\\\"role\\\": \\\"assistant\\\", \\\"content\\\": \\\"Assistant: Got it, ceramics moves to Thursdays next month.\\\", \\\"timestamp\\\": \\\"2026-12-09T09:20:00+01:00\\\"}]\", \"timestamp\": \"2026-12-09T09:20:00+01:00\", \"context\": \"conversation between Hermes Agent and the User\", \"metadata\": {\"session_id\": \"20261209_090000_d01aaa\", \"platform\": \"telegram\"}, \"document_id\": \"20261209_090000_d01aaa\", \"resolve_entities\": true, \"tags\": [\"session:20261209_090000_d01aaa\"], \"observation_scopes\": \"shared\", \"update_mode\": \"append\", \"entities\": null, \"strategy\": null}], \"async\": true, \"operation_id\": \"6d0f4c1e-5b1a-4c3e-9f00-00000000d103\", \"document_tags\": null}"
+  },
+  "09-turn-3-status": {
+    "method": "GET",
+    "path": "/v1/default/banks/hermes-d01/operations/6d0f4c1e-5b1a-4c3e-9f00-00000000d103",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": null
+  },
+  "10-recall-ru": {
+    "method": "POST",
+    "path": "/v1/default/banks/hermes-d01/memories/recall",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": "{\"query\": \"\\u041a\\u043e\\u0433\\u0434\\u0430 \\u0443 \\u0418\\u043d\\u0435\\u0441 \\u043a\\u0435\\u0440\\u0430\\u043c\\u0438\\u043a\\u0430?\", \"types\": [\"observation\", \"world\"], \"budget\": \"mid\", \"max_tokens\": 4096, \"trace\": false, \"include\": {\"entities\": null, \"chunks\": null, \"source_facts\": null}, \"tags_match\": \"any\", \"prefer_observations\": null, \"rerank\": null, \"query_timestamp\": null, \"tags\": null, \"tag_groups\": null, \"min_scores\": null, \"temporal_window\": null}"
+  },
+  "11-recall-de": {
+    "method": "POST",
+    "path": "/v1/default/banks/hermes-d01/memories/recall",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": "{\"query\": \"Wann ist der Elternabend?\", \"types\": [\"observation\", \"world\"], \"budget\": \"mid\", \"max_tokens\": 4096, \"trace\": false, \"include\": {\"entities\": null, \"chunks\": null, \"source_facts\": null}, \"tags_match\": \"any\", \"prefer_observations\": null, \"rerank\": null, \"query_timestamp\": null, \"tags\": null, \"tag_groups\": null, \"min_scores\": null, \"temporal_window\": null}"
+  },
+  "12-recall-en": {
+    "method": "POST",
+    "path": "/v1/default/banks/hermes-d01/memories/recall",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": "{\"query\": \"What changes next month?\", \"types\": [\"observation\", \"world\"], \"budget\": \"mid\", \"max_tokens\": 4096, \"trace\": false, \"include\": {\"entities\": null, \"chunks\": null, \"source_facts\": null}, \"tags_match\": \"any\", \"prefer_observations\": null, \"rerank\": null, \"query_timestamp\": null, \"tags\": null, \"tag_groups\": null, \"min_scores\": null, \"temporal_window\": null}"
+  },
+  "13-reflect": {
+    "method": "POST",
+    "path": "/v1/default/banks/hermes-d01/reflect",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": "{\"query\": \"\\u0427\\u0442\\u043e \\u0437\\u0430\\u043f\\u043b\\u0430\\u043d\\u0438\\u0440\\u043e\\u0432\\u0430\\u043d\\u043e \\u043d\\u0430 \\u044d\\u0442\\u0443 \\u043d\\u0435\\u0434\\u0435\\u043b\\u044e?\", \"budget\": \"mid\", \"tags_match\": \"any\", \"reflect_search_observations_max_tokens\": null, \"reflect_search_observations_include_entities\": null, \"reflect_search_mental_models_max_tokens\": null, \"context\": null, \"response_schema\": null, \"tags\": null, \"tag_groups\": null, \"fact_types\": null, \"exclude_mental_model_ids\": null}"
+  }
+}

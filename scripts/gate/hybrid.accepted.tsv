@@ -1,0 +1,6 @@
+# Differences G6.D1 accepts (scripts/gate/hybrid.sh). One row per accepted difference line of a pure-Python vs
+# hybrid `hsrun compare`; each id must be a row of docs/deviations.md. Tab-separated; step and line are jq
+# regexes (test/1) on the compare report's diff step and line.
+# id	what	step	line
+H-38	requests	^startup$	^(chat|embeddings) [0-9a-f]{64}: [0-9]+ vs [0-9]+$
+DV-04	response	version	^\$\.features\.(document_export_api|document_import_api|file_upload_api|knowledge_banks|mcp): A true, B false$

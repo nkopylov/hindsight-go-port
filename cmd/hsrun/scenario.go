@@ -33,7 +33,7 @@ import (
 
 type runFlags struct {
 	profile, server, scenarios, out, mode, recordings, corpus, upstream, keyEnv, replyOrder, locale string
-	hashSeed, permuteInsert, budgetLedger, queries, reverseUnordered, goBin                         string
+	hashSeed, permuteInsert, budgetLedger, queries, reverseUnordered, goBin, frontBin, seed         string
 	delay, timeout                                                                                  time.Duration
 	budgetUSD                                                                                       float64
 	dropPGData                                                                                      bool
@@ -41,8 +41,10 @@ type runFlags struct {
 
 func (f *runFlags) register(fs *flag.FlagSet) {
 	fs.StringVar(&f.profile, "profile", "exact-mock", "env profile in harness/profiles")
-	fs.StringVar(&f.server, "server", "python", "server under test: python | go")
-	fs.StringVar(&f.goBin, "go-bin", "", "--server go: the server binary (default: go build ./cmd/hindsight-api)")
+	fs.StringVar(&f.server, "server", "python", "server under test: python | go | hybrid (hsfront -> Go, 501 -> Python; both workers)")
+	fs.StringVar(&f.goBin, "go-bin", "", "--server go or hybrid: the server binary (default: go build ./cmd/hindsight-api)")
+	fs.StringVar(&f.frontBin, "front-bin", "", "--server hybrid: the hsfront binary (default: go build ./cmd/hsfront)")
+	fs.StringVar(&f.seed, "seed", "", "pg_dump -Fc archive restored into each run's database before the first server start")
 	fs.StringVar(&f.scenarios, "scenario", "", "scenario files or corpus names (S13 or S13-...), comma-separated (required)")
 	fs.StringVar(&f.out, "out", "", "output directory, recreated (required)")
 	fs.StringVar(&f.mode, "mode", "", "proxy mode: record | replay | replay-or-record (default: record for a MockLLM or fake-upstream profile, else replay)")
@@ -115,13 +117,14 @@ type session struct {
 	fake     *fakellm.Running
 	shared   *pgCluster // set: every scenario runs in this cluster (snapshot build)
 	goBin    string
+	frontBin string
 	outDir   string
 	scens    []*scenario.Scenario
 	tmpls    map[string]*scenario.Template
 }
 
 func newSession(f runFlags) (*session, error) {
-	if err := checkKind(f.server); err != nil {
+	if err := checkRunKind(f.server); err != nil {
 		return nil, err
 	}
 	if f.scenarios == "" || f.out == "" {
@@ -251,9 +254,15 @@ func (s *session) prepare(ctx context.Context) error {
 	if err := os.MkdirAll(s.outDir, 0o755); err != nil {
 		return err
 	}
-	if s.flags.server == kindGo {
+	if s.flags.server == kindGo || s.flags.server == kindHybrid {
 		var err error
 		if s.goBin, err = s.tools.goBinary(ctx, s.flags.goBin); err != nil {
+			return err
+		}
+	}
+	if s.flags.server == kindHybrid {
+		var err error
+		if s.frontBin, err = s.tools.frontBinary(ctx, s.flags.frontBin); err != nil {
 			return err
 		}
 	}
@@ -388,6 +397,9 @@ func (s *session) executeInner(ctx context.Context, sc *scenario.Scenario, dir s
 			return nil, proxy, err
 		}
 		defer pc.close()
+		if err := s.restoreSeed(ctx, pc, dir); err != nil {
+			return nil, proxy, err
+		}
 	}
 	pg, db, pre, clockFile := pc.pg, pc.db, pc.pre, pc.clockFile
 
@@ -492,6 +504,7 @@ type harnessServer struct {
 	clockFile string
 
 	srv       *proc.Server
+	hybrid    []*proc.Server // --server hybrid: Python, Go, hsfront
 	starts    int
 	statusLog bool
 }
@@ -514,12 +527,20 @@ func (p *harnessServer) Start(ctx context.Context, overrides map[string]string) 
 	}
 	env = applyOverrides(applyOverrides(env, p.s.perturb), overrides)
 	p.starts++
-	name := fmt.Sprintf("%s-%d", p.s.flags.server, p.starts)
-	p.proxy.ServerStart()
-	p.srv, err = p.s.tools.startSUT(ctx, sutSpec{Kind: p.s.flags.server, Name: name, Dir: p.dir, Env: env,
-		Port: port, Pre: p.pre, GoBin: p.s.goBin, Maintenance: p.s.profile.Meta("MAINTENANCE")})
-	if err != nil {
-		return "", err
+	var base string
+	if p.s.flags.server == kindHybrid {
+		if base, err = p.startHybrid(ctx, env, port); err != nil {
+			return "", err
+		}
+	} else {
+		name := fmt.Sprintf("%s-%d", p.s.flags.server, p.starts)
+		p.proxy.ServerStart()
+		p.srv, err = p.s.tools.startSUT(ctx, sutSpec{Kind: p.s.flags.server, Name: name, Dir: p.dir, Env: env,
+			Port: port, Pre: p.pre, GoBin: p.s.goBin, Maintenance: p.s.profile.Meta("MAINTENANCE")})
+		if err != nil {
+			return "", err
+		}
+		base = p.srv.BaseURL
 	}
 	// H-16: the global mental-model HNSW index is rebuilt on every start and is not exact (18 §C20).
 	// Production mode keeps it, as prod does.
@@ -534,10 +555,13 @@ func (p *harnessServer) Start(ctx context.Context, overrides map[string]string) 
 		}
 		p.statusLog = true
 	}
-	return p.srv.BaseURL, nil
+	return base, nil
 }
 
 func (p *harnessServer) Stop() error {
+	if p.hybrid != nil {
+		return p.stopHybrid()
+	}
 	if p.srv == nil {
 		return nil
 	}
@@ -549,6 +573,13 @@ func (p *harnessServer) Stop() error {
 func (p *harnessServer) ClockChanged(ctx context.Context) error {
 	if err := p.pg.VerifyClock(ctx, p.clockFile); err != nil {
 		return err
+	}
+	for i, srv := range p.hybrid {
+		if i < 2 {
+			if err := srv.VerifyClock(ctx, p.clockFile, 5*time.Second); err != nil {
+				return err
+			}
+		}
 	}
 	if p.srv == nil {
 		return nil

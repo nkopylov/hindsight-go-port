@@ -1,0 +1,200 @@
+{
+  "02-turn-1": {
+    "method": "POST",
+    "path": "/v1/default/banks/family/memories",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": "{\"items\": [{\"content\": \"[{\\\"role\\\": \\\"user\\\", \\\"content\\\": \\\"\\u041f\\u043e\\u043b\\u044c\\u0437\\u043e\\u0432\\u0430\\u0442\\u0435\\u043b\\u044c: \\u0417\\u0430\\u043f\\u043e\\u043c\\u043d\\u0438, \\u0447\\u0442\\u043e \\u043d\\u043e\\u0432\\u044b\\u0439 \\u0440\\u043e\\u0431\\u043e\\u0442-\\u043f\\u044b\\u043b\\u0435\\u0441\\u043e\\u0441 \\u043c\\u044b \\u043d\\u0430\\u0437\\u0432\\u0430\\u043b\\u0438 \\u0428\\u0443\\u0440\\u0448\\u0438\\u043a, \\u043e\\u043d \\u0443\\u0431\\u0438\\u0440\\u0430\\u0435\\u0442 \\u043f\\u043e \\u0432\\u0442\\u043e\\u0440\\u043d\\u0438\\u043a\\u0430\\u043c \\u0438 \\u043f\\u044f\\u0442\\u043d\\u0438\\u0446\\u0430\\u043c.\\\", \\\"timestamp\\\": \\\"2026-12-09T13:00:00+01:00\\\"}, {\\\"role\\\": \\\"assistant\\\", \\\"content\\\": \\\"\\u0410\\u0441\\u0441\\u0438\\u0441\\u0442\\u0435\\u043d\\u0442: \\u0417\\u0430\\u043f\\u043e\\u043c\\u043d\\u0438\\u043b: \\u0440\\u043e\\u0431\\u043e\\u0442-\\u043f\\u044b\\u043b\\u0435\\u0441\\u043e\\u0441 \\u0428\\u0443\\u0440\\u0448\\u0438\\u043a \\u0443\\u0431\\u0438\\u0440\\u0430\\u0435\\u0442 \\u043f\\u043e \\u0432\\u0442\\u043e\\u0440\\u043d\\u0438\\u043a\\u0430\\u043c \\u0438 \\u043f\\u044f\\u0442\\u043d\\u0438\\u0446\\u0430\\u043c.\\\", \\\"timestamp\\\": \\\"2026-12-09T13:00:00+01:00\\\"}]\", \"timestamp\": \"2026-12-09T13:00:00+01:00\", \"context\": \"conversation between Hermes Agent and the User\", \"metadata\": {\"session_id\": \"20261209_130000_df4aaa\", \"platform\": \"telegram\"}, \"document_id\": \"20261209_130000_df4aaa\", \"resolve_entities\": true, \"tags\": [\"session:20261209_130000_df4aaa\"], \"observation_scopes\": \"shared\", \"update_mode\": \"append\", \"entities\": null, \"strategy\": null}], \"async\": true, \"operation_id\": \"8a1c2e40-7d3b-4f51-a0de-0000000df401\", \"document_tags\": null}"
+  },
+  "03-turn-1-status": {
+    "method": "GET",
+    "path": "/v1/default/banks/family/operations/8a1c2e40-7d3b-4f51-a0de-0000000df401",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": null
+  },
+  "05-turn-2": {
+    "method": "POST",
+    "path": "/v1/default/banks/family/memories",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": "{\"items\": [{\"content\": \"[{\\\"role\\\": \\\"user\\\", \\\"content\\\": \\\"User: Die Papiertonne wird ab Januar immer am zweiten Montag im Monat geleert.\\\", \\\"timestamp\\\": \\\"2026-12-09T13:05:00+01:00\\\"}, {\\\"role\\\": \\\"assistant\\\", \\\"content\\\": \\\"Assistant: Notiert: Papiertonne ab Januar jeden zweiten Montag im Monat.\\\", \\\"timestamp\\\": \\\"2026-12-09T13:05:00+01:00\\\"}]\", \"timestamp\": \"2026-12-09T13:05:00+01:00\", \"context\": \"conversation between Hermes Agent and the User\", \"metadata\": {\"session_id\": \"20261209_130000_df4aaa\", \"platform\": \"telegram\"}, \"document_id\": \"20261209_130000_df4aaa\", \"resolve_entities\": true, \"tags\": [\"session:20261209_130000_df4aaa\"], \"observation_scopes\": \"shared\", \"update_mode\": \"append\", \"entities\": null, \"strategy\": null}], \"async\": true, \"operation_id\": \"8a1c2e40-7d3b-4f51-a0de-0000000df402\", \"document_tags\": null}"
+  },
+  "06-turn-2-status": {
+    "method": "GET",
+    "path": "/v1/default/banks/family/operations/8a1c2e40-7d3b-4f51-a0de-0000000df402",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": null
+  },
+  "08-turn-3": {
+    "method": "POST",
+    "path": "/v1/default/banks/family/memories",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": "{\"items\": [{\"content\": \"[{\\\"role\\\": \\\"user\\\", \\\"content\\\": \\\"User: The Wi-Fi router now sits on the hallway shelf next to the coat rack.\\\", \\\"timestamp\\\": \\\"2026-12-09T13:10:00+01:00\\\"}, {\\\"role\\\": \\\"assistant\\\", \\\"content\\\": \\\"Assistant: Noted, the router is on the hallway shelf by the coat rack.\\\", \\\"timestamp\\\": \\\"2026-12-09T13:10:00+01:00\\\"}]\", \"timestamp\": \"2026-12-09T13:10:00+01:00\", \"context\": \"conversation between Hermes Agent and the User\", \"metadata\": {\"session_id\": \"20261209_130000_df4aaa\", \"platform\": \"telegram\"}, \"document_id\": \"20261209_130000_df4aaa\", \"resolve_entities\": true, \"tags\": [\"session:20261209_130000_df4aaa\"], \"observation_scopes\": \"shared\", \"update_mode\": \"append\", \"entities\": null, \"strategy\": null}], \"async\": true, \"operation_id\": \"8a1c2e40-7d3b-4f51-a0de-0000000df403\", \"document_tags\": null}"
+  },
+  "09-turn-3-status": {
+    "method": "GET",
+    "path": "/v1/default/banks/family/operations/8a1c2e40-7d3b-4f51-a0de-0000000df403",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": null
+  },
+  "11-turn-4": {
+    "method": "POST",
+    "path": "/v1/default/banks/family/memories",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": "{\"items\": [{\"content\": \"[{\\\"role\\\": \\\"user\\\", \\\"content\\\": \\\"\\u041f\\u043e\\u043b\\u044c\\u0437\\u043e\\u0432\\u0430\\u0442\\u0435\\u043b\\u044c: \\u0414\\u043b\\u044f \\u0441\\u044b\\u0440\\u043d\\u0438\\u043a\\u043e\\u0432 \\u043f\\u043e \\u0431\\u0430\\u0431\\u0443\\u0448\\u043a\\u0438\\u043d\\u043e\\u043c\\u0443 \\u0440\\u0435\\u0446\\u0435\\u043f\\u0442\\u0443 \\u043d\\u0443\\u0436\\u043d\\u043e 500 \\u0433 \\u0442\\u0432\\u043e\\u0440\\u043e\\u0433\\u0430, \\u0434\\u0432\\u0430 \\u044f\\u0439\\u0446\\u0430 \\u0438 \\u043b\\u043e\\u0436\\u043a\\u0443 \\u043c\\u0430\\u043d\\u043a\\u0438.\\\", \\\"timestamp\\\": \\\"2026-12-09T15:10:00+01:00\\\"}, {\\\"role\\\": \\\"assistant\\\", \\\"content\\\": \\\"\\u0410\\u0441\\u0441\\u0438\\u0441\\u0442\\u0435\\u043d\\u0442: \\u0417\\u0430\\u043f\\u0438\\u0441\\u0430\\u043b \\u0440\\u0435\\u0446\\u0435\\u043f\\u0442 \\u0441\\u044b\\u0440\\u043d\\u0438\\u043a\\u043e\\u0432: 500 \\u0433 \\u0442\\u0432\\u043e\\u0440\\u043e\\u0433\\u0430, \\u0434\\u0432\\u0430 \\u044f\\u0439\\u0446\\u0430, \\u043b\\u043e\\u0436\\u043a\\u0430 \\u043c\\u0430\\u043d\\u043a\\u0438.\\\", \\\"timestamp\\\": \\\"2026-12-09T15:10:00+01:00\\\"}]\", \"timestamp\": \"2026-12-09T15:10:00+01:00\", \"context\": \"conversation between Hermes Agent and the User\", \"metadata\": {\"session_id\": \"20261209_151000_df4bbb\", \"platform\": \"telegram\"}, \"document_id\": \"20261209_151000_df4bbb\", \"resolve_entities\": true, \"tags\": [\"session:20261209_151000_df4bbb\"], \"observation_scopes\": \"shared\", \"update_mode\": \"append\", \"entities\": null, \"strategy\": null}], \"async\": true, \"operation_id\": \"8a1c2e40-7d3b-4f51-a0de-0000000df404\", \"document_tags\": null}"
+  },
+  "12-turn-4-status": {
+    "method": "GET",
+    "path": "/v1/default/banks/family/operations/8a1c2e40-7d3b-4f51-a0de-0000000df404",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": null
+  },
+  "14-turn-5": {
+    "method": "POST",
+    "path": "/v1/default/banks/family/memories",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": "{\"items\": [{\"content\": \"[{\\\"role\\\": \\\"user\\\", \\\"content\\\": \\\"User: Der Wechsel auf Winterreifen ist f\\u00fcr den 15. Dezember in der Werkstatt Sonnenhof gebucht.\\\", \\\"timestamp\\\": \\\"2026-12-09T15:15:00+01:00\\\"}, {\\\"role\\\": \\\"assistant\\\", \\\"content\\\": \\\"Assistant: Notiert: Winterreifen am 15. Dezember in der Werkstatt Sonnenhof.\\\", \\\"timestamp\\\": \\\"2026-12-09T15:15:00+01:00\\\"}]\", \"timestamp\": \"2026-12-09T15:15:00+01:00\", \"context\": \"conversation between Hermes Agent and the User\", \"metadata\": {\"session_id\": \"20261209_151000_df4bbb\", \"platform\": \"telegram\"}, \"document_id\": \"20261209_151000_df4bbb\", \"resolve_entities\": true, \"tags\": [\"session:20261209_151000_df4bbb\"], \"observation_scopes\": \"shared\", \"update_mode\": \"append\", \"entities\": null, \"strategy\": null}], \"async\": true, \"operation_id\": \"8a1c2e40-7d3b-4f51-a0de-0000000df405\", \"document_tags\": null}"
+  },
+  "15-turn-5-status": {
+    "method": "GET",
+    "path": "/v1/default/banks/family/operations/8a1c2e40-7d3b-4f51-a0de-0000000df405",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": null
+  },
+  "17-turn-6": {
+    "method": "POST",
+    "path": "/v1/default/banks/family/memories",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": "{\"items\": [{\"content\": \"[{\\\"role\\\": \\\"user\\\", \\\"content\\\": \\\"User: We agreed that movie night is every second Friday and the kids pick the film.\\\", \\\"timestamp\\\": \\\"2026-12-09T15:20:00+01:00\\\"}, {\\\"role\\\": \\\"assistant\\\", \\\"content\\\": \\\"Assistant: Got it: movie night every second Friday, the kids choose.\\\", \\\"timestamp\\\": \\\"2026-12-09T15:20:00+01:00\\\"}]\", \"timestamp\": \"2026-12-09T15:20:00+01:00\", \"context\": \"conversation between Hermes Agent and the User\", \"metadata\": {\"session_id\": \"20261209_151000_df4bbb\", \"platform\": \"telegram\"}, \"document_id\": \"20261209_151000_df4bbb\", \"resolve_entities\": true, \"tags\": [\"session:20261209_151000_df4bbb\"], \"observation_scopes\": \"shared\", \"update_mode\": \"append\", \"entities\": null, \"strategy\": null}], \"async\": true, \"operation_id\": \"8a1c2e40-7d3b-4f51-a0de-0000000df406\", \"document_tags\": null}"
+  },
+  "18-turn-6-status": {
+    "method": "GET",
+    "path": "/v1/default/banks/family/operations/8a1c2e40-7d3b-4f51-a0de-0000000df406",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": null
+  },
+  "19-recall-1": {
+    "method": "POST",
+    "path": "/v1/default/banks/family/memories/recall",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": "{\"query\": \"\\u041a\\u0430\\u043a \\u0437\\u043e\\u0432\\u0443\\u0442 \\u0440\\u043e\\u0431\\u043e\\u0442-\\u043f\\u044b\\u043b\\u0435\\u0441\\u043e\\u0441 \\u0438 \\u043a\\u043e\\u0433\\u0434\\u0430 \\u043e\\u043d \\u0443\\u0431\\u0438\\u0440\\u0430\\u0435\\u0442?\", \"types\": [\"observation\", \"world\"], \"budget\": \"mid\", \"max_tokens\": 4096, \"trace\": false, \"include\": {\"entities\": null, \"chunks\": null, \"source_facts\": null}, \"tags_match\": \"any\", \"prefer_observations\": null, \"rerank\": null, \"query_timestamp\": null, \"tags\": null, \"tag_groups\": null, \"min_scores\": null, \"temporal_window\": null}"
+  },
+  "20-recall-2": {
+    "method": "POST",
+    "path": "/v1/default/banks/family/memories/recall",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": "{\"query\": \"Wann wird die Papiertonne geleert?\", \"types\": [\"observation\", \"world\"], \"budget\": \"mid\", \"max_tokens\": 4096, \"trace\": false, \"include\": {\"entities\": null, \"chunks\": null, \"source_facts\": null}, \"tags_match\": \"any\", \"prefer_observations\": null, \"rerank\": null, \"query_timestamp\": null, \"tags\": null, \"tag_groups\": null, \"min_scores\": null, \"temporal_window\": null}"
+  },
+  "21-recall-3": {
+    "method": "POST",
+    "path": "/v1/default/banks/family/memories/recall",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": "{\"query\": \"Where is the Wi-Fi router?\", \"types\": [\"observation\", \"world\"], \"budget\": \"mid\", \"max_tokens\": 4096, \"trace\": false, \"include\": {\"entities\": null, \"chunks\": null, \"source_facts\": null}, \"tags_match\": \"any\", \"prefer_observations\": null, \"rerank\": null, \"query_timestamp\": null, \"tags\": null, \"tag_groups\": null, \"min_scores\": null, \"temporal_window\": null}"
+  },
+  "22-recall-4": {
+    "method": "POST",
+    "path": "/v1/default/banks/family/memories/recall",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": "{\"query\": \"\\u041a\\u0430\\u043a\\u043e\\u0439 \\u0440\\u0435\\u0446\\u0435\\u043f\\u0442 \\u0443 \\u0441\\u044b\\u0440\\u043d\\u0438\\u043a\\u043e\\u0432?\", \"types\": [\"observation\", \"world\"], \"budget\": \"mid\", \"max_tokens\": 4096, \"trace\": false, \"include\": {\"entities\": null, \"chunks\": null, \"source_facts\": null}, \"tags_match\": \"any\", \"prefer_observations\": null, \"rerank\": null, \"query_timestamp\": null, \"tags\": null, \"tag_groups\": null, \"min_scores\": null, \"temporal_window\": null}"
+  },
+  "23-recall-5": {
+    "method": "POST",
+    "path": "/v1/default/banks/family/memories/recall",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": "{\"query\": \"Wann ist der Reifenwechsel?\", \"types\": [\"observation\", \"world\"], \"budget\": \"mid\", \"max_tokens\": 4096, \"trace\": false, \"include\": {\"entities\": null, \"chunks\": null, \"source_facts\": null}, \"tags_match\": \"any\", \"prefer_observations\": null, \"rerank\": null, \"query_timestamp\": null, \"tags\": null, \"tag_groups\": null, \"min_scores\": null, \"temporal_window\": null}"
+  },
+  "24-recall-6": {
+    "method": "POST",
+    "path": "/v1/default/banks/family/memories/recall",
+    "headers": {
+      "Accept": "application/json",
+      "Accept-Encoding": "gzip, deflate",
+      "Content-Type": "application/json",
+      "User-Agent": "hindsight-hermes/1.2.4 hindsight-client-python/1.3.0"
+    },
+    "body": "{\"query\": \"When is movie night?\", \"types\": [\"observation\", \"world\"], \"budget\": \"mid\", \"max_tokens\": 4096, \"trace\": false, \"include\": {\"entities\": null, \"chunks\": null, \"source_facts\": null}, \"tags_match\": \"any\", \"prefer_observations\": null, \"rerank\": null, \"query_timestamp\": null, \"tags\": null, \"tag_groups\": null, \"min_scores\": null, \"temporal_window\": null}"
+  }
+}
