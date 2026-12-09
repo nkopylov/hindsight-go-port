@@ -1,7 +1,7 @@
 """Run TLC on the queue/consolidation models and compare with tla/expected.json.
 
   tools/tla/run.sh --all [--check-expected tla/expected.json]
-  tools/tla/run.sh --spec QueueTLA [--cfg Q1,Q2] [--workers 4] [--timeout-min 30]
+  tools/tla/run.sh --spec QueueTLA [--cfg Q1,Q2] [--workers auto|N] (env TLC_WORKERS) [--timeout-min 30]
 
 Each tla/cfg/<name>.cfg starts with a line "\\* spec: <Module>". Every
 INVARIANT and PROPERTY named in a cfg gets its own verdict (holds | violates):
@@ -256,7 +256,7 @@ def main():
     ap.add_argument("--cfg", help="comma-separated cfg names")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--check-expected")
-    ap.add_argument("--workers", default=os.environ.get("TLC_WORKERS", "4"))
+    ap.add_argument("--workers", default=os.environ.get("TLC_WORKERS", "auto"))
     ap.add_argument("--timeout-min", type=float, default=30)
     ap.add_argument("--out", default=os.path.join(ROOT, "out", "tla"))
     a = ap.parse_args()

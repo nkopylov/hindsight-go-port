@@ -29,7 +29,8 @@ CONSTANTS
     EnableShutdown,
     EnableETTR,           \* EngineTerminalThenRaise (07 sec. 6 row 14)
     EnableFold,
-    EnableSelfHeal        \* GET operation status heals stranded parents
+    EnableSelfHeal,       \* GET operation status heals stranded parents
+    History               \* FALSE: broken/doubleExec stay unrecorded (no guard reads them)
 
 -----------------------------------------------------------------------------
 (* Task sets.  Order in the tuple = (created_at, operation_id) rank.        *)
@@ -45,6 +46,8 @@ TaskList ==
     CASE Shape = "keys"   -> << Rk, Rk, Cs >>
       [] Shape = "banks"  -> << Cs, Cs, Wh >>
       [] Shape = "pair"   -> << Rk, Rk >>
+      [] Shape = "consol2"  -> << Cs, Cs >>
+      [] Shape = "webhook2" -> << Wh, Wh >>
       [] Shape = "one"    -> << Rk, Cs >>
       [] Shape = "parent" -> << Par, Ch(1), Ch(1) >>
       [] Shape = "cron"   -> << Rf, Rf, Rf >>
@@ -227,14 +230,14 @@ ClaimCommit(w) ==
        IN /\ status' = [t \in Tasks |-> IF t \in Rows THEN "R" ELSE status[t]]
           /\ owner' = [t \in Tasks |-> IF t \in Rows THEN Id(w) ELSE owner[t]]
           /\ stale' = [t \in Tasks |-> IF t \in Rows THEN FALSE ELSE stale[t]]
-          /\ broken' = broken
+          /\ broken' = IF ~History THEN broken ELSE broken
                 \cup (IF \E t \in Rows, u \in Tasks \ Rows :
                           Keyed(t) /\ Type(u) = Type(t) /\ KeyOf(u) = KeyOf(t) /\ status[u] = "R"
                       THEN {"key"} ELSE {})
                 \cup (IF \E t \in Rows, u \in Tasks \ Rows :
                           BankSer(t) /\ BankSer(u) /\ status[u] = "R"
                       THEN {"bank"} ELSE {})
-          /\ doubleExec' = (doubleExec \/ \E t \in Rows : Running(t))
+          /\ doubleExec' = (History /\ (doubleExec \/ \E t \in Rows : Running(t)))
           /\ ph' = [ph EXCEPT ![w] = [p \in Tasks |-> IF p \in Prims THEN "pre" ELSE ph[w][p]]]
           /\ grp' = [grp EXCEPT ![w] = [p \in Tasks |-> IF p \in Prims THEN G(p) ELSE grp[w][p]]]
           /\ rc' = [rc EXCEPT ![w] = [p \in Tasks |-> IF p \in Prims THEN retry[p] ELSE rc[w][p]]]

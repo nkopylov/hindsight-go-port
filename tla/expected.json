@@ -5,7 +5,7 @@
       "properties": {
         "TypeOK": "holds",
         "NoDoubleExecution": {"expect": "violates-unreproduced", "finding": "N1", "signed_off": null},
-        "KeySerial": {"expect": "violates-unreproduced", "finding": "N1", "signed_off": null},
+        "KeySerial": {"expect": "violates-unreproduced", "finding": "N1, N2", "signed_off": null},
         "BankSerial": "holds",
         "OwnedProcessing": "holds",
         "RetryBound": {"expect": "violates-unreproduced", "finding": "N1, N3", "signed_off": null},
@@ -14,17 +14,25 @@
         "AllowedTransitions": {"expect": "violates-unreproduced", "finding": "N1", "signed_off": null}
       }
     },
-    "Q1L": {
-      "properties": {
-        "Liveness": "holds"
-      }
-    },
-    "Q1b": {
+    "Q1c": {
       "properties": {
         "TypeOK": "holds",
         "NoDoubleExecution": {"expect": "violates-unreproduced", "finding": "N1", "signed_off": null},
         "KeySerial": "holds",
-        "BankSerial": {"expect": "violates-unreproduced", "finding": "N1", "signed_off": null},
+        "BankSerial": {"expect": "violates-unreproduced", "finding": "N1, N2", "signed_off": null},
+        "OwnedProcessing": "holds",
+        "RetryBound": "holds",
+        "CancelledStays": "holds",
+        "CancelledNeverClaimed": "holds",
+        "AllowedTransitions": {"expect": "violates-unreproduced", "finding": "N1", "signed_off": null}
+      }
+    },
+    "Q1w": {
+      "properties": {
+        "TypeOK": "holds",
+        "NoDoubleExecution": {"expect": "violates-unreproduced", "finding": "N1", "signed_off": null},
+        "KeySerial": "holds",
+        "BankSerial": "holds",
         "OwnedProcessing": "holds",
         "RetryBound": {"expect": "violates-unreproduced", "finding": "N1", "signed_off": null},
         "CancelledStays": "holds",
@@ -32,9 +40,17 @@
         "AllowedTransitions": {"expect": "violates-unreproduced", "finding": "N1", "signed_off": null}
       }
     },
-    "Q1bL": {
+    "Q1x": {
       "properties": {
-        "Liveness": "holds"
+        "TypeOK": "holds",
+        "NoDoubleExecution": {"expect": "violates-unreproduced", "finding": "N1", "signed_off": null},
+        "KeySerial": "holds",
+        "BankSerial": "holds",
+        "OwnedProcessing": "holds",
+        "RetryBound": {"expect": "violates-unreproduced", "finding": "N1", "signed_off": null},
+        "CancelledStays": "holds",
+        "CancelledNeverClaimed": "holds",
+        "AllowedTransitions": {"expect": "violates-unreproduced", "finding": "N1", "signed_off": null}
       }
     },
     "Q1n": {
@@ -47,6 +63,20 @@
         "AllowedTransitions": "holds"
       }
     },
+    "Q1cn": {
+      "properties": {
+        "NoDoubleExecution": "holds",
+        "KeySerial": "holds",
+        "BankSerial": {"expect": "violates-unreproduced", "finding": "N2", "signed_off": null},
+        "OwnedProcessing": "holds",
+        "RetryBound": "holds",
+        "AllowedTransitions": "holds"
+      }
+    },
+    "Q1L": {"properties": {"Liveness": "holds"}},
+    "Q1cL": {"properties": {"Liveness": "holds"}},
+    "Q1wL": {"properties": {"Liveness": "holds"}},
+    "Q1xL": {"properties": {"Liveness": "holds"}},
     "Q2": {"properties": {"KeySerialRunning": "violates"}},
     "Q2b": {"properties": {"BankSerialRunning": "violates"}},
     "Q3": {"properties": {"KeyFIFO": "violates"}},

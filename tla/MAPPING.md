@@ -56,6 +56,8 @@ One TLA+ step = one SQL statement or one transaction of the original.
 - Refresh: one model, `_defer_refresh_within_min_interval` not modelled; staleness = a fire after the last refresh.
 - Unbounded loops are bounded inside the spec (`MaxTransientFailures`, `MaxCancels`, `MaxRetryOps`, `MaxCrashes`,
   `MaxDecommissions`); no `CONSTRAINT`/`VIEW`. Shutdown counts against `MaxCrashes`.
+- `History`: observer variables `broken` (KeySerial/BankSerial) and `doubleExec` (NoDoubleExecution) are
+  recorded only when TRUE; no guard reads them.
 - Fairness: weak fairness on claim, pre-check, body end, terminal writes, recovery, reconcile, drain/release/exit,
   restart, tick, submit, cancel rollup, GET self-heal, cron; none on crash, cancel, retry-op, decommission,
   lost rollup, ETTR, shutdown.
@@ -68,16 +70,27 @@ dedupe_in_flight_payload_key is not None` (ME:23924) and `FOR NO KEY UPDATE` is 
 
 ## Configurations
 
+Plan defaults (phase-4 plan §5 G4.4) unless the row says otherwise: 2 workers, 2 slots each, `MaxRetries` 3,
+`MaxCrashes` 2, `MaxTransientFailures` 2, `MaxCancels` 1, `MaxRetryOps` 1; `Shutdown/Release` and
+`EngineTerminalThenRaise` off in Q1*.
+
 | Cfg | Model | Checked |
 |---|---|---|
-| Q1, Q1b | keys `<<Rk,Rk,Cs>>` / banks `<<Cs,Cs,Wh>>`; 2 workers with 1 slot each; 1 crash, 1 transient failure, 1 cancel, 1 retry-op; worker symmetry | safety (`TypeOK`, `NoDoubleExecution`, `KeySerial`, `BankSerial`, `OwnedProcessing`, `RetryBound`, `CancelledStays`, `CancelledNeverClaimed`, `AllowedTransitions`) |
-| Q1L, Q1bL | as Q1, Q1b without retry-op and without symmetry | `Liveness` |
-| Q1n | Q1 without cancel and retry-op | as Q1 minus the cancel properties; separates N2/N3 from N1 |
+| Q1, Q1c, Q1w, Q1x | retain pair `<<Rk,Rk>>` (one document key) / consolidation pair `<<Cs,Cs>>` (one bank) / webhook pair `<<Wh,Wh>>` / `<<Rk,Cs>>`; worker symmetry | safety (`TypeOK`, `NoDoubleExecution`, `KeySerial`, `BankSerial`, `OwnedProcessing`, `RetryBound`, `CancelledStays`, `CancelledNeverClaimed`, `AllowedTransitions`) |
+| Q1n, Q1cn | Q1, Q1c without cancel and retry-op | as Q1 minus the cancel properties; separates N2/N3 from N1 |
+| Q1cL, Q1wL, Q1xL | Q1c, Q1w, Q1x without symmetry, `History = FALSE` | `Liveness` |
+| Q1L | Q1 without symmetry, `History = FALSE`, **1 slot per worker** | `Liveness` |
 | Q2…Q9 | phase-4 plan §4 P4.25 (2 slots per worker) | the expected counterexamples |
 
-The plan's single Q1 does not finish in 30 min on 4 cores (2 slots, 2 crashes, 2 transient failures: over 150M
-distinct states after 28 min). Q1 uses one slot per worker (two concurrent claims and executors still come from two
-workers), one crash and one transient failure; liveness runs in its own configuration without symmetry (TLC does
-not support symmetry for liveness) and without retry-op.
+R4 mitigations used: `Tasks` = 2 with a configuration per type (plus one mixed pair), worker symmetry for safety,
+a separate configuration per property group (safety / liveness), `ready[t]` instead of clocks. The plan's
+three-task Q1 passed 150M distinct states in 28 min on 4 cores. TLC does not support symmetry for liveness, so the
+liveness configurations run without it; `History = FALSE` drops the observer variables `broken`/`doubleExec`, which
+no action reads (the liveness verdict is unchanged, the state count shrinks).
+Q1L is the one configuration below the plan defaults: with 2 slots per worker the retain-pair liveness check had
+18.1M distinct states and 1.3M states still queued when the 30-min limit hit (4 workers); with 1 slot it finishes
+(18.0M states, ~21 min). With a single key a claim takes at most one primary, so the second slot only adds
+interleavings where one worker, rather than two, holds two executors. Using 1 slot here needs the user's approval
+(P4.25 report).
 `KeySerial`/`BankSerial` are checked at claim commit: `broken` records a commit that takes a row while a peer of
 another claim is `processing` (fold members share one claim, so the state-only form needs claim identity).

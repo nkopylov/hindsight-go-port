@@ -31,7 +31,7 @@ checkpoint (ME:5850-5870). `retry_operation` then turns the row back into `pendi
 
 - another claim runs it while the first executor still runs: two executions of one operation
   (Q1.NoDoubleExecution), and for a keyed/bank-serialized type two `processing` rows of one key or bank
-  (Q1.KeySerial, Q1b.BankSerial);
+  (Q1.KeySerial, Q1c.BankSerial; Q1w and Q1x show the same for webhook and mixed pairs);
 - or the first executor finishes first: its engine completion (ME:6021-6024, guard `NOT IN
   ('completed','failed','cancelled')`) marks the re-queued `pending` row `completed`, so the requested retry never
   runs (P→C, Q1.AllowedTransitions); the pre-check (ME:5241-5256) reads `pending`, not `cancelled`, and lets it
@@ -51,7 +51,8 @@ claimable `pending` peer. Under READ COMMITTED a claim transaction A that has lo
 it as `pending`. If the older peer becomes claimable before A commits (its `next_retry_at` passes, or a retry
 re-queues it), claim B evaluates the older one: the younger, locked peer is `pending` and younger, so it does not
 block, and B takes the older row. Both commit: two `processing` rows for one document key or one bank
-(Q1n.KeySerial with no operator action: older append deferred, A locks the younger, Tick, B claims the older).
+(Q1n.KeySerial with no operator action: older append deferred, A locks the younger, Tick, B claims the older;
+Q1cn.BankSerial is the same with two consolidations of one bank, the older one deferred).
 
 Trigger: two claiming processes on one database and a retry/defer of the older peer ending inside the other
 process's claim transaction (milliseconds). One process with one poll loop never claims concurrently (PO:2003-2072).
@@ -65,9 +66,10 @@ A transient error of a folded retain execution re-queues the whole group: `_sche
 `_schedule_retry` (PO:1122-1149, `retry_count = retry_count + 1`) for every member. The retry-or-fail decision
 (ME:5481-5491) reads only the primary's `retry_count` from the claim. A member that is folded under primaries with
 low counts gains a count above `worker_max_retries` and more attempts than `worker_max_retries + 1`; when it is
-primary itself it fails on its first transient error (Q1n.RetryBound, no cancel or retry: trace Submit ×3; claim
-of t1 with t2 folded, transient error, retry of both; Tick; the same again; then t2 claimed as primary and so on
-until t2's `retry_count` = 4 with `worker_max_retries` = 3).
+primary itself it fails on its first transient error (Q1n.RetryBound, no cancel or retry, 27 states: Submit ×2;
+claim of t1 with t2 folded, transient error, both re-queued with count 1; while t1 waits out its `next_retry_at`
+t2 is claimed alone twice (F3) and fails transiently, count 3; t1 is claimed with t2 folded, its count 1 decides
+retry, and t2's `retry_count` becomes 4 with `worker_max_retries` = 3).
 
 Trigger: two or more same-document appends pending together while the LLM provider errors. The extra attempts are
 bounded by the number of same-key peers. Fix candidate FC4-19.
