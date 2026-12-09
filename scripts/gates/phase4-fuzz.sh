@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# G4.2 differential fuzzing (plan phase 4 §5): each area's Go oracle tests against tools/pyoracle.
+#
+#   scripts/gates/phase4-fuzz.sh [--only consolidation,...] [--cases N] [--seed S]
+#
+# N defaults to 100000 cases per target (CI: --cases 10000). Exit 0 only when every selected area
+# has 0 mismatches.
+set -uo pipefail
+
+root=$(cd "$(dirname "$0")/../.." && pwd)
+cd "$root" || exit 1
+
+only='' cases=100000 seed=0
+while [ $# -gt 0 ]; do
+	case "$1" in
+	--only) only=",$2,"; shift ;;
+	--cases) cases=$2; shift ;;
+	--seed) seed=$2; shift ;;
+	*) echo "phase4-fuzz: unknown argument $1" >&2; exit 2 ;;
+	esac
+	shift
+done
+
+# area -> "<package> <test regexp>"
+areas=(
+	"consolidation ./internal/consolidation/core ^TestOracleCore$"
+)
+
+selected() { [ -z "$only" ] || [[ $only == *",$1,"* ]]; }
+
+status=0 ran=0
+for entry in "${areas[@]}"; do
+	read -r area pkg run <<<"$entry"
+	selected "$area" || continue
+	ran=$((ran + 1))
+	echo "== $area ($pkg, $cases cases per target)"
+	HS_ORACLE=1 HS_ORACLE_CASES=$cases go test -tags oracle -count=1 -timeout 60m -v -run "$run" "$pkg" \
+		-args -oracle.seed="$seed" 2>&1 | grep -E '^(=== RUN|--- |    .*(cases|seed|mismatch)|ok|FAIL|panic)'
+	[ "${PIPESTATUS[0]}" -eq 0 ] || status=1
+done
+[ "$ran" -gt 0 ] || { echo "phase4-fuzz: no area selected" >&2; exit 2; }
+exit $status
