@@ -284,7 +284,7 @@ func lintFamilies(sc *Scenario) []string {
 	switch {
 	case sc.HasTag(TagWebhook):
 		out = append(out, lintWebhook(sc)...)
-	case webhookEnv:
+	case webhookEnv && !sc.HasTag(TagDelivery):
 		out = append(out, "webhook: a restart_server sets "+envWebhookURL+" without the webhook tag")
 	}
 	if sc.HasTag(TagSync) {

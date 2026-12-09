@@ -1,0 +1,94 @@
+# Round limit (07 §5.3): 13 documents of 10 facts (130) with CONSOLIDATION_MAX_MEMORIES_PER_ROUND=100;
+# a consolidation run takes 100 facts, then schedules the next round for the remaining 30.
+name: C07-round-limit
+corpus: phase4/consolidation
+steps:
+  - restart_server:
+      env: {HINDSIGHT_API_CONSOLIDATION_MAX_MEMORIES_PER_ROUND: "100"}
+  - name: garden-01
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Agnes Hofbauer planted 3 tomato seedlings in garden bed 1 on the north terrace. Agnes Hofbauer planted 4 basil seedlings in garden bed 2 on the north terrace. Agnes Hofbauer planted 5 pepper seedlings in garden bed 3 on the north terrace. Agnes Hofbauer planted 6 bean seedlings in garden bed 4 on the north terrace. Agnes Hofbauer planted 7 carrot seedlings in garden bed 5 on the north terrace. Agnes Hofbauer planted 8 onion seedlings in garden bed 6 on the north terrace. Agnes Hofbauer planted 9 lettuce seedlings in garden bed 7 on the north terrace. Agnes Hofbauer planted 10 pumpkin seedlings in garden bed 8 on the north terrace. Agnes Hofbauer planted 11 radish seedlings in garden bed 9 on the north terrace. Agnes Hofbauer planted 12 spinach seedlings in garden bed 10 on the north terrace.", "timestamp": "2026-03-07T08:00:00+01:00", "document_id": "garden-01"}], "async": true}
+  - name: garden-02
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Bruno Hofbauer planted 3 tomato seedlings in garden bed 11 on the north terrace. Bruno Hofbauer planted 4 basil seedlings in garden bed 12 on the north terrace. Bruno Hofbauer planted 5 pepper seedlings in garden bed 13 on the north terrace. Bruno Hofbauer planted 6 bean seedlings in garden bed 14 on the north terrace. Bruno Hofbauer planted 7 carrot seedlings in garden bed 15 on the north terrace. Bruno Hofbauer planted 8 onion seedlings in garden bed 16 on the north terrace. Bruno Hofbauer planted 9 lettuce seedlings in garden bed 17 on the north terrace. Bruno Hofbauer planted 10 pumpkin seedlings in garden bed 18 on the north terrace. Bruno Hofbauer planted 11 radish seedlings in garden bed 19 on the north terrace. Bruno Hofbauer planted 12 spinach seedlings in garden bed 20 on the north terrace.", "timestamp": "2026-03-07T08:30:00+01:00", "document_id": "garden-02"}], "async": true}
+  - name: garden-03
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Celia Hofbauer planted 3 tomato seedlings in garden bed 21 on the north terrace. Celia Hofbauer planted 4 basil seedlings in garden bed 22 on the north terrace. Celia Hofbauer planted 5 pepper seedlings in garden bed 23 on the north terrace. Celia Hofbauer planted 6 bean seedlings in garden bed 24 on the north terrace. Celia Hofbauer planted 7 carrot seedlings in garden bed 25 on the north terrace. Celia Hofbauer planted 8 onion seedlings in garden bed 26 on the north terrace. Celia Hofbauer planted 9 lettuce seedlings in garden bed 27 on the north terrace. Celia Hofbauer planted 10 pumpkin seedlings in garden bed 28 on the north terrace. Celia Hofbauer planted 11 radish seedlings in garden bed 29 on the north terrace. Celia Hofbauer planted 12 spinach seedlings in garden bed 30 on the north terrace.", "timestamp": "2026-03-07T09:00:00+01:00", "document_id": "garden-03"}], "async": true}
+  - name: garden-04
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Dario Hofbauer planted 3 tomato seedlings in garden bed 31 on the north terrace. Dario Hofbauer planted 4 basil seedlings in garden bed 32 on the north terrace. Dario Hofbauer planted 5 pepper seedlings in garden bed 33 on the north terrace. Dario Hofbauer planted 6 bean seedlings in garden bed 34 on the north terrace. Dario Hofbauer planted 7 carrot seedlings in garden bed 35 on the north terrace. Dario Hofbauer planted 8 onion seedlings in garden bed 36 on the north terrace. Dario Hofbauer planted 9 lettuce seedlings in garden bed 37 on the north terrace. Dario Hofbauer planted 10 pumpkin seedlings in garden bed 38 on the north terrace. Dario Hofbauer planted 11 radish seedlings in garden bed 39 on the north terrace. Dario Hofbauer planted 12 spinach seedlings in garden bed 40 on the north terrace.", "timestamp": "2026-03-07T09:30:00+01:00", "document_id": "garden-04"}], "async": true}
+  - name: garden-05
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Elsa Hofbauer planted 3 tomato seedlings in garden bed 41 on the north terrace. Elsa Hofbauer planted 4 basil seedlings in garden bed 42 on the north terrace. Elsa Hofbauer planted 5 pepper seedlings in garden bed 43 on the north terrace. Elsa Hofbauer planted 6 bean seedlings in garden bed 44 on the north terrace. Elsa Hofbauer planted 7 carrot seedlings in garden bed 45 on the north terrace. Elsa Hofbauer planted 8 onion seedlings in garden bed 46 on the north terrace. Elsa Hofbauer planted 9 lettuce seedlings in garden bed 47 on the north terrace. Elsa Hofbauer planted 10 pumpkin seedlings in garden bed 48 on the north terrace. Elsa Hofbauer planted 11 radish seedlings in garden bed 49 on the north terrace. Elsa Hofbauer planted 12 spinach seedlings in garden bed 50 on the north terrace.", "timestamp": "2026-03-07T10:00:00+01:00", "document_id": "garden-05"}], "async": true}
+  - name: garden-06
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Fabian Hofbauer planted 3 tomato seedlings in garden bed 51 on the north terrace. Fabian Hofbauer planted 4 basil seedlings in garden bed 52 on the north terrace. Fabian Hofbauer planted 5 pepper seedlings in garden bed 53 on the north terrace. Fabian Hofbauer planted 6 bean seedlings in garden bed 54 on the north terrace. Fabian Hofbauer planted 7 carrot seedlings in garden bed 55 on the north terrace. Fabian Hofbauer planted 8 onion seedlings in garden bed 56 on the north terrace. Fabian Hofbauer planted 9 lettuce seedlings in garden bed 57 on the north terrace. Fabian Hofbauer planted 10 pumpkin seedlings in garden bed 58 on the north terrace. Fabian Hofbauer planted 11 radish seedlings in garden bed 59 on the north terrace. Fabian Hofbauer planted 12 spinach seedlings in garden bed 60 on the north terrace.", "timestamp": "2026-03-07T10:30:00+01:00", "document_id": "garden-06"}], "async": true}
+  - name: garden-07
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Greta Hofbauer planted 3 tomato seedlings in garden bed 61 on the north terrace. Greta Hofbauer planted 4 basil seedlings in garden bed 62 on the north terrace. Greta Hofbauer planted 5 pepper seedlings in garden bed 63 on the north terrace. Greta Hofbauer planted 6 bean seedlings in garden bed 64 on the north terrace. Greta Hofbauer planted 7 carrot seedlings in garden bed 65 on the north terrace. Greta Hofbauer planted 8 onion seedlings in garden bed 66 on the north terrace. Greta Hofbauer planted 9 lettuce seedlings in garden bed 67 on the north terrace. Greta Hofbauer planted 10 pumpkin seedlings in garden bed 68 on the north terrace. Greta Hofbauer planted 11 radish seedlings in garden bed 69 on the north terrace. Greta Hofbauer planted 12 spinach seedlings in garden bed 70 on the north terrace.", "timestamp": "2026-03-07T11:00:00+01:00", "document_id": "garden-07"}], "async": true}
+  - name: garden-08
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Hugo Hofbauer planted 3 tomato seedlings in garden bed 71 on the north terrace. Hugo Hofbauer planted 4 basil seedlings in garden bed 72 on the north terrace. Hugo Hofbauer planted 5 pepper seedlings in garden bed 73 on the north terrace. Hugo Hofbauer planted 6 bean seedlings in garden bed 74 on the north terrace. Hugo Hofbauer planted 7 carrot seedlings in garden bed 75 on the north terrace. Hugo Hofbauer planted 8 onion seedlings in garden bed 76 on the north terrace. Hugo Hofbauer planted 9 lettuce seedlings in garden bed 77 on the north terrace. Hugo Hofbauer planted 10 pumpkin seedlings in garden bed 78 on the north terrace. Hugo Hofbauer planted 11 radish seedlings in garden bed 79 on the north terrace. Hugo Hofbauer planted 12 spinach seedlings in garden bed 80 on the north terrace.", "timestamp": "2026-03-07T11:30:00+01:00", "document_id": "garden-08"}], "async": true}
+  - name: garden-09
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Ilse Hofbauer planted 3 tomato seedlings in garden bed 81 on the north terrace. Ilse Hofbauer planted 4 basil seedlings in garden bed 82 on the north terrace. Ilse Hofbauer planted 5 pepper seedlings in garden bed 83 on the north terrace. Ilse Hofbauer planted 6 bean seedlings in garden bed 84 on the north terrace. Ilse Hofbauer planted 7 carrot seedlings in garden bed 85 on the north terrace. Ilse Hofbauer planted 8 onion seedlings in garden bed 86 on the north terrace. Ilse Hofbauer planted 9 lettuce seedlings in garden bed 87 on the north terrace. Ilse Hofbauer planted 10 pumpkin seedlings in garden bed 88 on the north terrace. Ilse Hofbauer planted 11 radish seedlings in garden bed 89 on the north terrace. Ilse Hofbauer planted 12 spinach seedlings in garden bed 90 on the north terrace.", "timestamp": "2026-03-07T12:00:00+01:00", "document_id": "garden-09"}], "async": true}
+  - name: garden-10
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Jonas Hofbauer planted 3 tomato seedlings in garden bed 91 on the north terrace. Jonas Hofbauer planted 4 basil seedlings in garden bed 92 on the north terrace. Jonas Hofbauer planted 5 pepper seedlings in garden bed 93 on the north terrace. Jonas Hofbauer planted 6 bean seedlings in garden bed 94 on the north terrace. Jonas Hofbauer planted 7 carrot seedlings in garden bed 95 on the north terrace. Jonas Hofbauer planted 8 onion seedlings in garden bed 96 on the north terrace. Jonas Hofbauer planted 9 lettuce seedlings in garden bed 97 on the north terrace. Jonas Hofbauer planted 10 pumpkin seedlings in garden bed 98 on the north terrace. Jonas Hofbauer planted 11 radish seedlings in garden bed 99 on the north terrace. Jonas Hofbauer planted 12 spinach seedlings in garden bed 100 on the north terrace.", "timestamp": "2026-03-07T12:30:00+01:00", "document_id": "garden-10"}], "async": true}
+  - name: garden-11
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Klara Hofbauer planted 3 tomato seedlings in garden bed 101 on the north terrace. Klara Hofbauer planted 4 basil seedlings in garden bed 102 on the north terrace. Klara Hofbauer planted 5 pepper seedlings in garden bed 103 on the north terrace. Klara Hofbauer planted 6 bean seedlings in garden bed 104 on the north terrace. Klara Hofbauer planted 7 carrot seedlings in garden bed 105 on the north terrace. Klara Hofbauer planted 8 onion seedlings in garden bed 106 on the north terrace. Klara Hofbauer planted 9 lettuce seedlings in garden bed 107 on the north terrace. Klara Hofbauer planted 10 pumpkin seedlings in garden bed 108 on the north terrace. Klara Hofbauer planted 11 radish seedlings in garden bed 109 on the north terrace. Klara Hofbauer planted 12 spinach seedlings in garden bed 110 on the north terrace.", "timestamp": "2026-03-07T13:00:00+01:00", "document_id": "garden-11"}], "async": true}
+  - name: garden-12
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Lenz Hofbauer planted 3 tomato seedlings in garden bed 111 on the north terrace. Lenz Hofbauer planted 4 basil seedlings in garden bed 112 on the north terrace. Lenz Hofbauer planted 5 pepper seedlings in garden bed 113 on the north terrace. Lenz Hofbauer planted 6 bean seedlings in garden bed 114 on the north terrace. Lenz Hofbauer planted 7 carrot seedlings in garden bed 115 on the north terrace. Lenz Hofbauer planted 8 onion seedlings in garden bed 116 on the north terrace. Lenz Hofbauer planted 9 lettuce seedlings in garden bed 117 on the north terrace. Lenz Hofbauer planted 10 pumpkin seedlings in garden bed 118 on the north terrace. Lenz Hofbauer planted 11 radish seedlings in garden bed 119 on the north terrace. Lenz Hofbauer planted 12 spinach seedlings in garden bed 120 on the north terrace.", "timestamp": "2026-03-07T13:30:00+01:00", "document_id": "garden-12"}], "async": true}
+  - name: garden-13
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Mira Hofbauer planted 3 tomato seedlings in garden bed 121 on the north terrace. Mira Hofbauer planted 4 basil seedlings in garden bed 122 on the north terrace. Mira Hofbauer planted 5 pepper seedlings in garden bed 123 on the north terrace. Mira Hofbauer planted 6 bean seedlings in garden bed 124 on the north terrace. Mira Hofbauer planted 7 carrot seedlings in garden bed 125 on the north terrace. Mira Hofbauer planted 8 onion seedlings in garden bed 126 on the north terrace. Mira Hofbauer planted 9 lettuce seedlings in garden bed 127 on the north terrace. Mira Hofbauer planted 10 pumpkin seedlings in garden bed 128 on the north terrace. Mira Hofbauer planted 11 radish seedlings in garden bed 129 on the north terrace. Mira Hofbauer planted 12 spinach seedlings in garden bed 130 on the north terrace.", "timestamp": "2026-03-07T14:00:00+01:00", "document_id": "garden-13"}], "async": true}
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/c07-round/operations"
+  - name: scopes
+    http:
+      method: GET
+      path: "/v1/default/banks/c07-round/observations/scopes"
+  - dump:
+  - invariants:

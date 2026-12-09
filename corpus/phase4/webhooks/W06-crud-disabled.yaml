@@ -1,0 +1,53 @@
+# Webhook CRUD (01 §4.7): create, list (secret redacted), update to disabled, a retain that a disabled webhook
+# does not receive, re-enable with other event types, delete; deliveries of the deleted webhook are gone.
+name: W06-crud-disabled
+corpus: phase4/qmw
+tags: [delivery]
+steps:
+  - name: create
+    http:
+      method: POST
+      path: /v1/default/banks/w06-crud/webhooks
+      body: {url: "${webhook_url}", secret: "w06-secret", event_types: [retain.completed]}
+      expect: 201
+      capture: {hook: id}
+  - name: list
+    http: {method: GET, path: /v1/default/banks/w06-crud/webhooks}
+  - name: disable
+    http:
+      method: PATCH
+      path: "/v1/default/banks/w06-crud/webhooks/${hook}"
+      body: {enabled: false}
+  - name: retain-disabled
+    http:
+      method: POST
+      path: /v1/default/banks/w06-crud/memories
+      body:
+        items:
+          - content: "Ama Darko plants mango seedlings along the road to her school in Ho."
+            timestamp: "2026-02-25T07:30:00+00:00"
+            document_id: mangoes
+        async: true
+  - name: enable
+    http:
+      method: PATCH
+      path: "/v1/default/banks/w06-crud/webhooks/${hook}"
+      body: {enabled: true, event_types: [retain.completed, consolidation.completed]}
+  - name: retain-enabled
+    http:
+      method: POST
+      path: /v1/default/banks/w06-crud/memories
+      body:
+        items:
+          - content: "Ama Darko's class waters the mango seedlings every Friday afternoon."
+            timestamp: "2026-02-27T15:00:00+00:00"
+            document_id: watering
+        async: true
+  - name: deliveries
+    http: {method: GET, path: "/v1/default/banks/w06-crud/webhooks/${hook}/deliveries"}
+  - name: delete
+    http: {method: DELETE, path: "/v1/default/banks/w06-crud/webhooks/${hook}"}
+  - name: list-after-delete
+    http: {method: GET, path: /v1/default/banks/w06-crud/webhooks}
+  - dump:
+  - invariants:

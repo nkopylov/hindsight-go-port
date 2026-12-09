@@ -43,11 +43,11 @@ type Quiescer struct {
 
 // WaitOptions relax what counts as quiet.
 type WaitOptions struct {
-	AllowPending     bool // the worker is off (WORKER_ENABLED=false): pending rows never drain
-	AllowFutureRetry bool // pending rows with next_retry_at after the clock file are settled, not fatal
-	// Parked (wait_until_parked): AllowFutureRetry, and pending rows without a task payload, which
-	// no claim takes, are settled too.
-	Parked bool
+	AllowPending bool // the worker is off (WORKER_ENABLED=false): pending rows never drain
+	// AllowFutureRetry: pending rows with next_retry_at after the clock file are settled, not fatal, and
+	// so are pending rows without a task payload (a batch parent waiting for such a child), which no claim takes.
+	AllowFutureRetry bool
+	Parked           bool // wait_until_parked: AllowFutureRetry, and the parked rows are reported
 }
 
 // Op is a non-terminal async_operations row.
@@ -144,7 +144,7 @@ func (q *Quiescer) wait(ctx context.Context, o WaitOptions) ([]Op, error) {
 				case !o.AllowFutureRetry:
 					future = append(future, op)
 				}
-			case op.Status == "pending" && o.Parked && op.NoPayload:
+			case op.Status == "pending" && o.AllowFutureRetry && op.NoPayload:
 				parked = append(parked, op)
 			case op.Status == "pending" && o.AllowPending:
 			default:

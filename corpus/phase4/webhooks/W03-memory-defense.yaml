@@ -1,0 +1,33 @@
+# memory_defense.triggered delivery (07 §9): with a redact policy on sensitive data, the async retain of a text
+# with a test card number fires memory_defense.triggered and retain.completed; both are delivered by the worker.
+# Test card number only.
+name: W03-memory-defense
+corpus: phase4/qmw
+tags: [delivery]
+steps:
+  - name: webhook
+    http:
+      method: POST
+      path: /v1/default/banks/w03-defense/webhooks
+      body: {url: "${webhook_url}", secret: "w03-secret", event_types: [memory_defense.triggered, retain.completed]}
+      expect: 201
+      capture: {hook: id}
+  - name: policy-redact
+    http:
+      method: PATCH
+      path: /v1/default/banks/w03-defense/config
+      body: {updates: {memory_defense: {enabled: true, rules: [{on: sensitive_data, action: redact}]}}}
+  - name: retain
+    http:
+      method: POST
+      path: /v1/default/banks/w03-defense/memories
+      body:
+        items:
+          - content: "Yaw Boateng paid the drum workshop fee with the card 4111 1111 1111 1111 in Cape Coast."
+            timestamp: "2026-02-22T10:00:00+00:00"
+            document_id: workshop
+        async: true
+  - name: deliveries
+    http: {method: GET, path: "/v1/default/banks/w03-defense/webhooks/${hook}/deliveries"}
+  - dump:
+  - invariants:

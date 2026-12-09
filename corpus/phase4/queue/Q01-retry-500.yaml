@@ -1,0 +1,30 @@
+# Worker retry (07 §4.2, 10 §5.4): the extraction call answers 500 until the provider gives up, the engine
+# schedules a retry 60 s later (WORKER_TASK_RETRY_BACKOFF_SECONDS); after the clock passes next_retry_at the
+# retain completes.
+name: Q01-retry-500
+corpus: phase4/qmw
+faults:
+  - {name: upstream-500, scope: llm, match: "Lindqvist", times: 4, response: {status: 500}}
+steps:
+  - name: retain
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/q01-retry/memories
+      body:
+        items:
+          - content: "Freja Lindqvist repaired the old wooden sailboat in her garage in Gothenburg over the winter."
+            timestamp: "2026-02-20T18:00:00+01:00"
+            document_id: sailboat
+        async: true
+      capture: {op: operation_id}
+  - wait_until_parked:
+  - name: after-first-attempt
+    http: {method: GET, path: "/v1/default/banks/q01-retry/operations/${op}"}
+  - advance_clock_past_retry:
+  - name: after-retry
+    http: {method: GET, path: "/v1/default/banks/q01-retry/operations/${op}"}
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/q01-retry/operations}
+  - dump:
+  - invariants:

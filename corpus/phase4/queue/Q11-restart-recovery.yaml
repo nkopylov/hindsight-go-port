@@ -1,0 +1,34 @@
+# Recovery with the same worker_id (07 §5, F8): the retain is held at its extraction request while the
+# server restarts; the new process recovers its own processing row and claims it again. Recovery spends no
+# retry (retry_count stays 0): after three interrupted runs the fourth one completes. Each restart waits for the
+# new process's request at the barrier, so the request belongs to the restart step.
+name: Q11-restart-recovery
+corpus: phase4/qmw
+faults:
+  - {name: hold-extract, scope: llm, match: "Rautavaara", hold: extract, times: 3}
+steps:
+  - name: retain
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/q11-restart/memories
+      body:
+        items:
+          - content: "Eino Rautavaara repaired the sauna stove at his summer cottage by Lake Saimaa."
+            timestamp: "2026-02-28T17:00:00+02:00"
+            document_id: sauna
+        async: true
+      capture: {op: operation_id}
+  - wait_held: extract
+  - restart_server: {wait_held: {name: extract, count: 2}}
+    quiesce: false
+  - name: after-first-restart
+    http: {method: GET, path: "/v1/default/banks/q11-restart/operations/${op}"}
+  - restart_server: {wait_held: {name: extract, count: 3}}
+    quiesce: false
+  - restart_server:
+  - release: extract
+  - name: after-third-restart
+    http: {method: GET, path: "/v1/default/banks/q11-restart/operations/${op}"}
+  - dump:
+  - invariants:

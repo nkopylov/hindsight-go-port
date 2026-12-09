@@ -1,0 +1,39 @@
+# Q08 with auto-consolidation on: a batch parent whose child failed (401) is retried; consolidation follows
+# each completed child, and the retried child's consolidation runs after the retry.
+name: Q08c-retry-parent-consolidation
+corpus: phase4/plus
+tags: [batch, errors]
+faults:
+  - {"name": "unauthorized", "scope": "llm", "match": "lavender", "times": 1, "response": {"status": 401}}
+steps:
+  - restart_server:
+      env: {HINDSIGHT_API_RETAIN_BATCH_TOKENS: "40"}
+  - name: batch
+    lint_allow: [multi_item]
+    http:
+      method: POST
+      path: /v1/default/banks/q08c-parent/memories
+      body: {"items": [{"content": "Marguerite Talloires keeps bees on the roof of the town hall in Annecy.", "timestamp": "2026-03-17T09:00:00+01:00", "document_id": "bees"}, {"content": "Marguerite Talloires sells lavender honey at the Tuesday market.", "timestamp": "2026-03-17T09:00:00+01:00", "document_id": "honey"}, {"content": "Marguerite Talloires teaches beekeeping to school classes in spring.", "timestamp": "2026-03-17T09:00:00+01:00", "document_id": "classes"}], "async": true}
+      capture: {op: operation_id}
+  - name: failed
+    http:
+      method: GET
+      path: "/v1/default/banks/q08c-parent/operations/${op}"
+  - name: retry
+    http:
+      method: POST
+      path: "/v1/default/banks/q08c-parent/operations/${op}/retry"
+  - name: after-retry
+    http:
+      method: GET
+      path: "/v1/default/banks/q08c-parent/operations/${op}"
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/q08c-parent/operations"
+  - name: scopes
+    http:
+      method: GET
+      path: "/v1/default/banks/q08c-parent/observations/scopes"
+  - dump:
+  - invariants:

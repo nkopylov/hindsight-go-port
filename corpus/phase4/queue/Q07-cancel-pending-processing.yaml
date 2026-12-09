@@ -1,0 +1,55 @@
+# Cooperative cancel (07 §7, 12 §6.5): with one slot the first retain is held at its extraction request
+# (processing) and the second waits (pending). Cancelling the pending one means it never starts; cancelling the
+# processing one marks it cancelled while it runs, and the released task does not overwrite the status.
+# Cancelling a batch_retain parent leaves its child to run, so retry_operation on the cancelled parent is a 409
+# (no incomplete sub-batch), as in Python.
+name: Q07-cancel-pending-processing
+corpus: phase4/qmw
+faults:
+  - {name: hold-first, scope: llm, match: "Haugland", hold: first, times: 1}
+steps:
+  - name: retain-first
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/q07-cancel/memories
+      body:
+        items:
+          - content: "Sigrid Haugland restored a fishing cabin on the island of Senja during the summer."
+            timestamp: "2026-02-26T12:00:00+01:00"
+            document_id: cabin
+        async: true
+      capture: {first: operation_id}
+  - wait_held: first
+  - name: retain-second
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/q07-cancel/memories
+      body:
+        items:
+          - content: "Ole Brekke builds wooden rowing boats in a boathouse near Tromsø harbour."
+            timestamp: "2026-02-26T13:00:00+01:00"
+            document_id: boats
+        async: true
+      capture: {second: operation_id}
+  - name: cancel-pending
+    quiesce: false
+    http: {method: DELETE, path: "/v1/default/banks/q07-cancel/operations/${second}"}
+  - name: cancel-processing
+    quiesce: false
+    http: {method: DELETE, path: "/v1/default/banks/q07-cancel/operations/${first}"}
+  - name: cancel-again
+    quiesce: false
+    http: {method: DELETE, path: "/v1/default/banks/q07-cancel/operations/${second}", expect: 409}
+  - release: first
+  - name: first
+    http: {method: GET, path: "/v1/default/banks/q07-cancel/operations/${first}"}
+  - name: second
+    http: {method: GET, path: "/v1/default/banks/q07-cancel/operations/${second}"}
+  - name: retry-cancelled
+    http: {method: POST, path: "/v1/default/banks/q07-cancel/operations/${second}/retry", expect: 409}
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/q07-cancel/operations}
+  - dump:
+  - invariants:

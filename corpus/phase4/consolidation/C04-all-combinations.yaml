@@ -1,0 +1,19 @@
+# all_combinations: every non-empty subset of the fact's three tags is a scope (7 passes).
+name: C04-all-combinations
+corpus: phase4/consolidation
+steps:
+  - name: all-combinations
+    http:
+      method: POST
+      path: /v1/default/banks/c04-combos/memories
+      body: {"items": [{"content": "Amara Nwosu presented the solar irrigation pilot to the cooperative board in Enugu.", "timestamp": "2026-03-04T08:00:00+01:00", "document_id": "pilot", "tags": ["work", "farm", "enugu"], "observation_scopes": "all_combinations"}], "async": true}
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/c04-combos/operations"
+  - name: scopes
+    http:
+      method: GET
+      path: "/v1/default/banks/c04-combos/observations/scopes"
+  - dump:
+  - invariants:

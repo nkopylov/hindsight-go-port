@@ -1,0 +1,41 @@
+# Bank deleted while its retain runs (16 §2, ME BankDeletedError): the extraction request is held at a
+# barrier, the bank is deleted, the request is released. Python stores the extracted document, units and
+# entities under the deleted bank id (FC4-20), which the invariant bank_refs_exist reports.
+name: Q05-bank-deleted-during-retain
+corpus: phase4/qmw
+faults:
+  - {name: hold-extract, scope: llm, match: "Oyelaran", hold: extract, times: 1}
+steps:
+  - name: other-bank
+    http:
+      method: POST
+      path: /v1/default/banks/q05-keep/memories
+      body:
+        items:
+          - content: "Chidi Okafor opened a bicycle repair stall at the Saturday market in Enugu."
+            timestamp: "2026-02-24T08:00:00+01:00"
+            document_id: stall
+        async: true
+  - name: retain
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/q05-gone/memories
+      body:
+        items:
+          - content: "Funmilayo Oyelaran recorded an album of highlife songs with her cousins in Ibadan."
+            timestamp: "2026-02-24T09:00:00+01:00"
+            document_id: album
+        async: true
+  - wait_held: extract
+  - name: delete-bank
+    quiesce: false
+    http: {method: DELETE, path: /v1/default/banks/q05-gone}
+  - release: extract
+  - name: banks
+    http: {method: GET, path: /v1/default/banks}
+  - name: operations-kept
+    http: {method: GET, path: /v1/default/banks/q05-keep/operations}
+  - dump:
+  - invariants:
+      expect_violations: {bank_refs_exist: FC4-20}

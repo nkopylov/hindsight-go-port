@@ -312,6 +312,9 @@ func (r *Runner) step(ctx context.Context, st *Step, sr *StepResult) error {
 		if err := r.setClock(ctx, t.Add(time.Second)); err != nil {
 			return err
 		}
+		if st.PastRetry != nil && st.PastRetry.UntilParked {
+			return r.waitParked(ctx, st)
+		}
 	case KindWaitQuiescent:
 		return r.wait(ctx, WaitOptions{})
 	case KindRelease:
@@ -320,6 +323,14 @@ func (r *Runner) step(ctx context.Context, st *Step, sr *StepResult) error {
 		}
 		if err := r.Proxy.Release(st.Barrier.Name); err != nil {
 			return err
+		}
+	case KindSQL:
+		q, err := Expand(st.SQL, r.vars)
+		if err != nil {
+			return err
+		}
+		if _, err := r.q.DB.Exec(ctx, q); err != nil {
+			return fmt.Errorf("sql: %w", err)
 		}
 	case KindWaitHeld:
 		if r.Proxy == nil {
@@ -333,22 +344,7 @@ func (r *Runner) step(ctx context.Context, st *Step, sr *StepResult) error {
 		defer cancel()
 		return r.Proxy.WaitHeld(wctx, st.Barrier.Name, st.Barrier.Count)
 	case KindWaitUntilParked:
-		parked, err := r.q.WaitParked(ctx, r.workerOff)
-		if err != nil {
-			return err
-		}
-		r.quiescent = false
-		for _, op := range parked {
-			at := "-"
-			if op.NextRetryAt != nil {
-				at = clock.Format(*op.NextRetryAt)
-			}
-			r.logf("  parked: %s next_retry_at=%s retry_count=%d no_payload=%t", op.Type, at, op.RetryCount, op.NoPayload)
-		}
-		if parked == nil {
-			parked = []Op{}
-		}
-		return writeJSON(filepath.Join(r.Dir, "steps", st.Name, "parked.json"), parked)
+		return r.waitParked(ctx, st)
 	case KindRestartServer:
 		if err := r.Server.Stop(); err != nil {
 			return err
@@ -369,6 +365,18 @@ func (r *Runner) step(ctx context.Context, st *Step, sr *StepResult) error {
 			return err
 		}
 		r.workerOff = strings.EqualFold(st.Restart.Env["HINDSIGHT_API_WORKER_ENABLED"], "false")
+		if w := st.Restart.WaitHeld; w != nil {
+			if r.Proxy == nil {
+				return errors.New("restart_server wait_held needs an hsreplay proxy")
+			}
+			timeout := r.Timeout
+			if timeout == 0 {
+				timeout = 10 * time.Minute
+			}
+			wctx, cancel := context.WithTimeout(ctx, timeout)
+			defer cancel()
+			return r.Proxy.WaitHeld(wctx, w.Name, w.Count)
+		}
 	case KindAnalyze:
 		_, err := r.DB.Exec(ctx, "ANALYZE")
 		return err
@@ -503,6 +511,26 @@ func capture(body []byte, dotted string) (string, error) {
 	return string(b), err
 }
 
+// waitParked waits as wait_until_parked does and writes the parked rows to the step's parked.json.
+func (r *Runner) waitParked(ctx context.Context, st *Step) error {
+	parked, err := r.q.WaitParked(ctx, r.workerOff)
+	if err != nil {
+		return err
+	}
+	r.quiescent = false
+	for _, op := range parked {
+		at := "-"
+		if op.NextRetryAt != nil {
+			at = clock.Format(*op.NextRetryAt)
+		}
+		r.logf("  parked: %s next_retry_at=%s retry_count=%d no_payload=%t", op.Type, at, op.RetryCount, op.NoPayload)
+	}
+	if parked == nil {
+		parked = []Op{}
+	}
+	return writeJSON(filepath.Join(r.Dir, "steps", st.Name, "parked.json"), parked)
+}
+
 // flush takes a dump of the quiescent database (written to dir if set), normalises the pending http
 // exchanges and webhook deliveries with its label map (14 §8.4) and writes them.
 func (r *Runner) flush(ctx context.Context, dir string) error {
@@ -555,6 +583,9 @@ func (r *Runner) flush(ctx context.Context, dir string) error {
 	for _, d := range deliveries {
 		headers := map[string]any{}
 		for k, v := range d.Headers {
+			if strings.Contains(k, "Signature") {
+				v = signatureMAC.ReplaceAllString(v, "<hmac>")
+			}
 			headers[k] = v
 		}
 		obj := map[string]any{"method": d.Method, "path": d.Path, "query": d.Query, "headers": headers}

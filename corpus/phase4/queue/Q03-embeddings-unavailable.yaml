@@ -1,0 +1,32 @@
+# Embeddings outage (10 §5.4, ME _EMBEDDINGS_DOWN_DEFER_SECONDS): the first retain fails on a transient
+# embeddings error and is retried; the retry's reachability probe fails again, so the task is deferred 60 s
+# without spending a retry; once the backend answers, the retain completes.
+name: Q03-embeddings-unavailable
+corpus: phase4/qmw
+faults:
+  - {name: embeddings-down, scope: embeddings, times: 2, response: {status: 503}}
+steps:
+  - name: retain
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/q03-embed/memories
+      body:
+        items:
+          - content: "Kalani Akana teaches ukulele to children at the library in Hilo every Saturday morning."
+            timestamp: "2026-02-22T10:00:00-10:00"
+            document_id: ukulele
+        async: true
+      capture: {op: operation_id}
+  - wait_until_parked:
+  - name: first-attempt
+    http: {method: GET, path: "/v1/default/banks/q03-embed/operations/${op}"}
+  - advance_clock_past_retry: {until_parked: true}
+    quiesce: false
+  - name: probe-deferred
+    http: {method: GET, path: "/v1/default/banks/q03-embed/operations/${op}"}
+  - advance_clock_past_retry:
+  - name: completed
+    http: {method: GET, path: "/v1/default/banks/q03-embed/operations/${op}"}
+  - dump:
+  - invariants:

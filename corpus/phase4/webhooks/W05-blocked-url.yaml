@@ -1,0 +1,58 @@
+# url_guard (07 §9, F1): private and link-local literal addresses outside WEBHOOK_ALLOWED_HOSTS are refused at
+# creation; a host name that is not on the allowlist is accepted and blocked when delivered (it resolves to
+# loopback), and the blocked delivery is a task error: the worker retries it (WORKER_MAX_RETRIES=3, 60 s), not the webhook
+# delay ladder, and it ends failed (FC4-1, replicated).
+name: W05-blocked-url
+corpus: phase4/qmw
+tags: [delivery]
+steps:
+  - name: webhook-private
+    http:
+      method: POST
+      path: /v1/default/banks/w05-blocked/webhooks
+      body: {url: "http://10.20.30.40/hook", event_types: [retain.completed]}
+      expect: 400
+  - name: webhook-metadata
+    http:
+      method: POST
+      path: /v1/default/banks/w05-blocked/webhooks
+      body: {url: "http://169.254.169.254/latest/meta-data", event_types: [retain.completed]}
+      expect: 400
+  - name: webhook-bad-scheme
+    http:
+      method: POST
+      path: /v1/default/banks/w05-blocked/webhooks
+      body: {url: "ftp://127.0.0.1/hook", event_types: [retain.completed]}
+      expect: 400
+  - name: webhook-hostname
+    http:
+      method: POST
+      path: /v1/default/banks/w05-blocked/webhooks
+      body: {url: "http://localhost:9/hook", event_types: [retain.completed]}
+      expect: 201
+      capture: {hook: id}
+  - name: retain
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/w05-blocked/memories
+      body:
+        items:
+          - content: "Kwame Adjei teaches chess to teenagers at the community hall in Tamale."
+            timestamp: "2026-02-24T16:00:00+00:00"
+            document_id: chess
+        async: true
+  - wait_until_parked:
+  - name: deliveries
+    http: {method: GET, path: "/v1/default/banks/w05-blocked/webhooks/${hook}/deliveries"}
+  - advance_clock_past_retry: {until_parked: true}
+    quiesce: false
+  - advance_clock_past_retry: {until_parked: true}
+    quiesce: false
+  - advance_clock_past_retry:
+  - name: deliveries-exhausted
+    http: {method: GET, path: "/v1/default/banks/w05-blocked/webhooks/${hook}/deliveries"}
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/w05-blocked/operations}
+  - dump:
+  - invariants:

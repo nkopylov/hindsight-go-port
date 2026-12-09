@@ -1,0 +1,30 @@
+# Hermes production path (17 F5): three appended turns of one session document, tags session:<id> and
+# observation_scopes shared; auto-consolidation writes untagged shared observations after each turn.
+name: C01-hermes-shared-append
+corpus: phase4/consolidation
+steps:
+  - name: turn-1
+    http:
+      method: POST
+      path: /v1/default/banks/c01-hermes/memories
+      body: {"items": [{"content": "[{\"role\": \"user\", \"content\": \"User: We are planning an Easter trip to Lake Tegernsee with the children, please remember it.\", \"timestamp\": \"2026-03-01T10:10:00+01:00\"}]", "timestamp": "2026-03-01T10:10:00+01:00", "document_id": "20260301_095500_a1b2c3", "context": "conversation between Hermes Agent and the User", "tags": ["session:20260301_095500_a1b2c3"], "observation_scopes": "shared", "update_mode": "append"}], "async": true}
+  - name: turn-2
+    http:
+      method: POST
+      path: /v1/default/banks/c01-hermes/memories
+      body: {"items": [{"content": "[{\"role\": \"user\", \"content\": \"User: For the journey we take the regional train at 8:12 from Munich central station, platform 27.\", \"timestamp\": \"2026-03-01T10:20:00+01:00\"}]", "timestamp": "2026-03-01T10:20:00+01:00", "document_id": "20260301_095500_a1b2c3", "context": "conversation between Hermes Agent and the User", "tags": ["session:20260301_095500_a1b2c3"], "observation_scopes": "shared", "update_mode": "append"}], "async": true}
+  - name: turn-3
+    http:
+      method: POST
+      path: /v1/default/banks/c01-hermes/memories
+      body: {"items": [{"content": "[{\"role\": \"user\", \"content\": \"User: The guesthouse Seeblick in Gmund confirmed two rooms for the Easter weekend.\", \"timestamp\": \"2026-03-01T10:30:00+01:00\"}]", "timestamp": "2026-03-01T10:30:00+01:00", "document_id": "20260301_095500_a1b2c3", "context": "conversation between Hermes Agent and the User", "tags": ["session:20260301_095500_a1b2c3"], "observation_scopes": "shared", "update_mode": "append"}], "async": true}
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/c01-hermes/operations"
+  - name: scopes
+    http:
+      method: GET
+      path: "/v1/default/banks/c01-hermes/observations/scopes"
+  - dump:
+  - invariants:

@@ -38,11 +38,12 @@ const (
 	KindRelease               = "release"
 	KindWaitHeld              = "wait_held"
 	KindWaitUntilParked       = "wait_until_parked"
+	KindSQL                   = "sql"
 )
 
 var kinds = []string{KindHTTP, KindAdvanceClock, KindAdvanceClockPastRetry, KindWaitQuiescent,
 	KindRestartServer, KindAnalyze, KindDump, KindInvariants, KindHermes, KindRelease, KindWaitHeld,
-	KindWaitUntilParked}
+	KindWaitUntilParked, KindSQL}
 
 // Scenario tags. hsrun lint-corpus checks the shape of fold, webhook and entity-tie scenarios; the
 // others name families that gate scripts select.
@@ -51,9 +52,10 @@ const (
 	TagWebhook   = "webhook"    // outbox rows stay pending: sync retain, worker off
 	TagEntityTie = "entity-tie" // entity names with equal trigram sets in one bank, on purpose
 	TagSync      = "sync"       // every retain is async: false
+	TagDelivery  = "delivery"   // the worker delivers webhooks (phase 4); the webhook-tag shape does not apply
 )
 
-var tags = []string{TagFold, TagWebhook, TagEntityTie, TagSync,
+var tags = []string{TagFold, TagWebhook, TagEntityTie, TagSync, TagDelivery,
 	"hermes", "append", "delta", "entities", "dates", "chunking", "batch", "scopes", "errors"}
 
 // Scenario is one corpus/**/*.yaml file.
@@ -88,6 +90,14 @@ type Step struct {
 	Hermes     *HermesStep
 	Invariants *InvariantsStep
 	Barrier    *BarrierStep // release, wait_held
+	SQL        string       // sql: statements run on the bench database, ${var} expanded (seed rows no API writes)
+	PastRetry  *PastRetryStep
+}
+
+// PastRetryStep: with UntilParked the step also waits as wait_until_parked does, so the requests the retried
+// rows make belong to this step instead of racing into the next one.
+type PastRetryStep struct {
+	UntilParked bool `yaml:"until_parked"`
 }
 
 // BarrierStep names an hsreplay barrier: release lets its held requests go, wait_held returns once
@@ -122,6 +132,9 @@ type AdvanceStep struct {
 // RestartServer stops the server and starts it again; Env overrides profile values for this start only.
 type RestartStep struct {
 	Env map[string]string `yaml:"env"`
+	// WaitHeld ends the step only once the new process's request reaches the barrier, so the request is
+	// attributed to this step rather than to whichever step runs when it arrives.
+	WaitHeld *BarrierStep `yaml:"wait_held"`
 }
 
 // Mutating reports whether hsrun waits for quiescence after the step unless told otherwise (07 §3.2,
@@ -134,7 +147,7 @@ func (s *Step) Mutating() bool {
 			return true
 		}
 		return false
-	case KindAdvanceClock, KindAdvanceClockPastRetry, KindRestartServer, KindRelease:
+	case KindAdvanceClock, KindAdvanceClockPastRetry, KindRestartServer, KindRelease, KindSQL:
 		return true
 	case KindHermes:
 		return s.Hermes.method != "GET"
@@ -168,7 +181,7 @@ func Load(path string) (*Scenario, error) {
 
 var (
 	nameRe        = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
-	deviationIDRe = regexp.MustCompile(`^[A-Z]+-[A-Z0-9]+$`)
+	deviationIDRe = regexp.MustCompile(`^[A-Z]+[0-9]*-[A-Z0-9]+$`)
 )
 
 // Parse decodes and validates scenario YAML.
@@ -376,7 +389,18 @@ func (s *Step) decodeKind(v *yaml.Node) error {
 		}
 	case KindRestartServer:
 		s.Restart = &RestartStep{}
-		return strictDecode(v, s.Restart, "env")
+		if err := strictDecode(v, s.Restart, "env", "wait_held"); err != nil {
+			return err
+		}
+		if w := s.Restart.WaitHeld; w != nil {
+			if !nameRe.MatchString(w.Name) {
+				return fmt.Errorf("wait_held barrier %q: want %s", w.Name, nameRe)
+			}
+			w.Count = max(w.Count, 1)
+		}
+	case KindAdvanceClockPastRetry:
+		s.PastRetry = &PastRetryStep{}
+		return strictDecode(v, s.PastRetry, "until_parked")
 	case KindHermes:
 		return s.decodeHermes(v)
 	case KindRelease, KindWaitHeld:
@@ -401,6 +425,11 @@ func (s *Step) decodeKind(v *yaml.Node) error {
 		if s.Barrier.Count == 0 {
 			s.Barrier.Count = 1
 		}
+	case KindSQL:
+		if v.Kind != yaml.ScalarNode || strings.TrimSpace(v.Value) == "" {
+			return fmt.Errorf("line %d: want the SQL text", v.Line)
+		}
+		s.SQL = v.Value
 	case KindInvariants:
 		s.Invariants = &InvariantsStep{}
 		if err := strictDecode(v, s.Invariants, "expect_violations"); err != nil {

@@ -1,0 +1,28 @@
+# Consolidation wall timeout (07 §4.4): CONSOLIDATION_WALL_TIMEOUT=2 with the consolidation call held; the
+# task times out and is retried. Real-time dependent: not in the replay set until the harness can wait on a
+# status (P4.10).
+name: Q10c-consolidation-wall-timeout
+corpus: phase4/plus
+faults:
+  - {"name": "hold-consolidation", "scope": "llm", "match": "WHAT AN OBSERVATION IS", "hold": "hold-consolidation"}
+steps:
+  - restart_server:
+      env: {HINDSIGHT_API_CONSOLIDATION_WALL_TIMEOUT: "2"}
+  - name: retain
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/q10c-wall/memories
+      body: {"items": [{"content": "Bjorn Eriksen builds wooden kayaks in a boathouse in Trondheim.", "timestamp": "2026-03-18T09:00:00+01:00", "document_id": "kayaks"}], "async": true}
+  - wait_held: {name: hold-consolidation}
+  - release: {name: hold-consolidation}
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/q10c-wall/operations"
+  - name: scopes
+    http:
+      method: GET
+      path: "/v1/default/banks/q10c-wall/observations/scopes"
+  - dump:
+  - invariants:

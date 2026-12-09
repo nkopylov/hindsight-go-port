@@ -1,0 +1,34 @@
+# Wall-clock ceiling (07 §4.1, 10 §5.5; plan R6): with RETAIN_WALL_TIMEOUT=2 the retain is held at its
+# extraction request past the ceiling, on_task_wall_timeout retries it, and the second attempt completes.
+# The ceiling runs on the monotonic clock, so this is the one real-time queue scenario: it needs the
+# hold to outlast the ceiling and is not in the replay set until the harness can wait on it (P4.10).
+name: Q10-wall-timeout
+corpus: phase4/qmw
+faults:
+  - {name: hold-extract, scope: llm, match: "Ferreira-Lobo", hold: extract, times: 1}
+steps:
+  - restart_server: {env: {HINDSIGHT_API_RETAIN_WALL_TIMEOUT: "2"}}
+  - name: retain
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/q10-wall/memories
+      body:
+        items:
+          - content: "Inês Ferreira-Lobo restored azulejo tiles on the facade of a bakery in Porto."
+            timestamp: "2026-03-01T08:45:00+00:00"
+            document_id: azulejo
+        async: true
+      capture: {op: operation_id}
+  - wait_held: extract
+  - name: during-hold
+    quiesce: false
+    http: {method: GET, path: "/v1/default/banks/q10-wall/operations/${op}"}
+  - release: extract
+    quiesce: false
+  - wait_until_parked:
+  - advance_clock_past_retry:
+  - name: completed
+    http: {method: GET, path: "/v1/default/banks/q10-wall/operations/${op}"}
+  - dump:
+  - invariants:

@@ -1,0 +1,32 @@
+# Dedup twins: the same sentence retained twice (two documents, then twice in one batch) repeats the existing
+# observation or cites the twin create instead of writing a second observation.
+name: C10-dedup-twins
+corpus: phase4/consolidation
+steps:
+  - name: twin-1
+    http:
+      method: POST
+      path: /v1/default/banks/c10-twins/memories
+      body: {"items": [{"content": "Rafael Quintero teaches flamenco guitar at the conservatory in Seville every Tuesday.", "timestamp": "2026-03-10T09:00:00+01:00", "document_id": "twin-a"}], "async": true}
+  - name: twin-2
+    lint_allow: [duplicate_text]
+    http:
+      method: POST
+      path: /v1/default/banks/c10-twins/memories
+      body: {"items": [{"content": "Rafael Quintero teaches flamenco guitar at the conservatory in Seville every Tuesday.", "timestamp": "2026-03-10T10:00:00+01:00", "document_id": "twin-b"}], "async": true}
+  - name: twins-one-batch
+    lint_allow: [duplicate_text, multi_item]
+    http:
+      method: POST
+      path: /v1/default/banks/c10-twins/memories
+      body: {"items": [{"content": "Lucia Quintero restores old tiles for churches in Cordoba.", "timestamp": "2026-03-10T11:00:00+01:00", "document_id": "tiles-a"}, {"content": "Lucia Quintero restores old tiles for churches in Cordoba.", "timestamp": "2026-03-10T11:00:00+01:00", "document_id": "tiles-b"}], "async": true}
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/c10-twins/operations"
+  - name: scopes
+    http:
+      method: GET
+      path: "/v1/default/banks/c10-twins/observations/scopes"
+  - dump:
+  - invariants:

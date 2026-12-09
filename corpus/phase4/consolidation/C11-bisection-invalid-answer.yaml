@@ -1,0 +1,22 @@
+# Adaptive bisection (07 §5.7): the first consolidation answers are not JSON, the batch of four facts is
+# split in halves until the calls succeed; every fact ends consolidated.
+name: C11-bisection-invalid-answer
+corpus: phase4/consolidation
+faults:
+  - {"name": "invalid-json", "scope": "llm", "match": "WHAT AN OBSERVATION IS", "times": 4, "response": {"status": 200, "headers": {"content-type": "application/json"}, "body": {"id": "chatcmpl-fault", "object": "chat.completion", "created": 0, "model": "fault", "choices": [{"index": 0, "message": {"role": "assistant", "content": "not json {\"facts\": [", "refusal": null}, "finish_reason": "stop", "logprobs": null}], "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}}}}
+steps:
+  - name: batch
+    http:
+      method: POST
+      path: /v1/default/banks/c11-bisect/memories
+      body: {"items": [{"content": "Yusuf Demir opened a ceramics studio in Izmir. Yusuf Demir fires his kiln on Thursdays. Yusuf Demir sells mugs at the Alsancak market. Yusuf Demir teaches glazing to beginners.", "timestamp": "2026-03-11T09:00:00+01:00", "document_id": "studio"}], "async": true}
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/c11-bisect/operations"
+  - name: scopes
+    http:
+      method: GET
+      path: "/v1/default/banks/c11-bisect/observations/scopes"
+  - dump:
+  - invariants:

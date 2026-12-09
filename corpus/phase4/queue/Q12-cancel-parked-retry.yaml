@@ -1,0 +1,36 @@
+# Cancel of a row waiting out its retry backoff (07 §7): the first attempt fails on 500 and the child is
+# parked with a future next_retry_at. Cancelling the batch parent leaves the parked child in place: once the
+# clock passes its retry time the child runs and completes, so retry_operation on the cancelled parent is a 409.
+name: Q12-cancel-parked-retry
+corpus: phase4/qmw
+faults:
+  - {name: upstream-500, scope: llm, match: "Esposito", times: 4, response: {status: 500}}
+steps:
+  - name: retain
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/q12-cancel-parked/memories
+      body:
+        items:
+          - content: "Giulia Esposito opened a small gelato shop next to the ferry pier in Sorrento."
+            timestamp: "2026-03-01T08:30:00+01:00"
+            document_id: gelato
+        async: true
+      capture: {op: operation_id}
+  - wait_until_parked:
+  - name: cancel
+    quiesce: false
+    http: {method: DELETE, path: "/v1/default/banks/q12-cancel-parked/operations/${op}"}
+  - wait_until_parked:
+  - advance_clock: {by: 2m}
+  - name: cancelled
+    http: {method: GET, path: "/v1/default/banks/q12-cancel-parked/operations/${op}"}
+  - name: retry-cancelled
+    http: {method: POST, path: "/v1/default/banks/q12-cancel-parked/operations/${op}/retry", expect: 409}
+  - name: retried
+    http: {method: GET, path: "/v1/default/banks/q12-cancel-parked/operations/${op}"}
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/q12-cancel-parked/operations}
+  - dump:
+  - invariants:

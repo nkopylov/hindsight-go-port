@@ -1,0 +1,27 @@
+# Maintenance gates (07 §8, `_any_job_enabled`): an operation-cleanup interval without OPERATION_RETENTION_DAYS
+# and a retention sweep with the default retention (audit log kept forever, traces 1 day) leave old terminal
+# operations and audit rows in place; only the trace rows past one day go.
+name: M05-jobs-disabled
+corpus: phase4/qmw
+steps:
+  - restart_server: {env: {HINDSIGHT_API_AUDIT_LOG_ENABLED: "true"}}
+  - name: retain
+    http:
+      method: POST
+      path: /v1/default/banks/m05-disabled/memories
+      body:
+        items:
+          - content: "Leena Mäkinen paints watercolours of the Turku archipelago from her boat."
+            timestamp: "2026-02-27T10:00:00+02:00"
+            document_id: watercolours
+        async: true
+  - advance_clock: {by: 5d}
+  - restart_server:
+      env:
+        HINDSIGHT_API_AUDIT_LOG_ENABLED: "true"
+        HINDSIGHT_API_OPERATION_CLEANUP_INTERVAL_SECONDS: "900"
+        HINDSIGHT_API_RETENTION_SWEEP_INTERVAL_SECONDS: "3600"
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/m05-disabled/operations}
+  - dump:
+  - invariants:

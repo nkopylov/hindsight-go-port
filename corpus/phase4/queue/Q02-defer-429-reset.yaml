@@ -1,0 +1,32 @@
+# Provider quota defer (10 §5.4): a 429 whose Retry-After lies past the provider's backoff raises
+# ProviderRateLimitResetError; the engine defers the task to that time without spending a retry.
+# retry_operation runs the deferred row now, and the retain completes.
+name: Q02-defer-429-reset
+corpus: phase4/qmw
+faults:
+  - name: quota
+    scope: llm
+    match: "Thorvaldsen"
+    response: {status: 429, headers: {retry-after: "3600"}}
+steps:
+  - name: retain
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/q02-defer/memories
+      body:
+        items:
+          - content: "Astrid Thorvaldsen planted forty tulip bulbs along the fence of her allotment in Aarhus."
+            timestamp: "2026-02-21T11:00:00+01:00"
+            document_id: tulips
+        async: true
+      capture: {op: operation_id}
+  - wait_until_parked:
+  - name: deferred
+    http: {method: GET, path: "/v1/default/banks/q02-defer/operations/${op}"}
+  - name: retry-deferred
+    http: {method: POST, path: "/v1/default/banks/q02-defer/operations/${op}/retry"}
+  - name: after-retry
+    http: {method: GET, path: "/v1/default/banks/q02-defer/operations/${op}"}
+  - dump:
+  - invariants:

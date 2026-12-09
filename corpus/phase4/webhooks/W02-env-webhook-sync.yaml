@@ -1,0 +1,35 @@
+# Global webhook from the environment (07 §9: WEBHOOK_URL, WEBHOOK_SECRET, WEBHOOK_EVENT_TYPES): a sync retain
+# fires retain.completed to the env URL with the env secret; event types outside the list are not matched.
+name: W02-env-webhook-sync
+corpus: phase4/qmw
+tags: [delivery]
+steps:
+  - restart_server:
+      env:
+        HINDSIGHT_API_WEBHOOK_URL: "${webhook_url}"
+        HINDSIGHT_API_WEBHOOK_SECRET: "w02-env-secret"
+        HINDSIGHT_API_WEBHOOK_EVENT_TYPES: "retain.completed"
+  - name: retain-sync
+    http:
+      method: POST
+      path: /v1/default/banks/w02-env/memories
+      body:
+        items:
+          - content: "Abena Owusu weaves kente cloth on a wooden loom in the village of Bonwire."
+            timestamp: "2026-02-21T09:00:00+00:00"
+            document_id: kente
+        async: false
+  - name: retain-async
+    http:
+      method: POST
+      path: /v1/default/banks/w02-env/memories
+      body:
+        items:
+          - content: "Abena Owusu sold her first kente stole to a visitor from Accra."
+            timestamp: "2026-02-21T15:00:00+00:00"
+            document_id: stole
+        async: true
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/w02-env/operations}
+  - dump:
+  - invariants:

@@ -1,0 +1,30 @@
+# Contradiction (07 §5.6): a newer fact changes the observation; a fact stated before the observation is
+# kept as its earlier state, in brackets after the current text (_with_earlier_states).
+name: C09-contradiction-earlier-state
+corpus: phase4/consolidation
+steps:
+  - name: first
+    http:
+      method: POST
+      path: /v1/default/banks/c09-change/memories
+      body: {"items": [{"content": "Helga Sorensen lives in Aarhus with her two cats.", "timestamp": "2026-03-01T09:00:00+01:00", "document_id": "home-1"}], "async": true}
+  - name: changed
+    http:
+      method: POST
+      path: /v1/default/banks/c09-change/memories
+      body: {"items": [{"content": "Helga Sorensen lives in Odense with her two cats.", "timestamp": "2026-03-09T09:00:00+01:00", "document_id": "home-2"}], "async": true}
+  - name: older
+    http:
+      method: POST
+      path: /v1/default/banks/c09-change/memories
+      body: {"items": [{"content": "Helga Sorensen lives in Aalborg with her two cats.", "timestamp": "2025-06-01T09:00:00+02:00", "document_id": "home-0"}], "async": true}
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/c09-change/operations"
+  - name: scopes
+    http:
+      method: GET
+      path: "/v1/default/banks/c09-change/observations/scopes"
+  - dump:
+  - invariants:

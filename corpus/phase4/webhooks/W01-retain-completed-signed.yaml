@@ -1,0 +1,29 @@
+# retain.completed delivery (07 §9, 10 §7): a bank webhook with a secret receives the event of an async retain;
+# the worker's webhook_delivery task signs the body (v1 and v2 on the frozen clock) and records the delivery.
+name: W01-retain-completed-signed
+corpus: phase4/qmw
+tags: [delivery]
+steps:
+  - name: webhook
+    http:
+      method: POST
+      path: /v1/default/banks/w01-signed/webhooks
+      body: {url: "${webhook_url}", secret: "w01-signing-secret", event_types: [retain.completed]}
+      expect: 201
+      capture: {hook: id}
+  - name: retain
+    http:
+      method: POST
+      path: /v1/default/banks/w01-signed/memories
+      body:
+        items:
+          - content: "Kofi Mensah opened a recording studio above the fabric market in Kumasi."
+            timestamp: "2026-02-20T14:00:00+00:00"
+            document_id: studio
+        async: true
+  - name: deliveries
+    http: {method: GET, path: "/v1/default/banks/w01-signed/webhooks/${hook}/deliveries"}
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/w01-signed/operations}
+  - dump:
+  - invariants:

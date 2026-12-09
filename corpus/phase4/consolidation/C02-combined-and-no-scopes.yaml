@@ -1,0 +1,30 @@
+# combined mode and no observation_scopes resolve to the same single pass over the fact's own tags (07 §5.2);
+# an untagged fact consolidates into the untagged scope.
+name: C02-combined-and-no-scopes
+corpus: phase4/consolidation
+steps:
+  - name: combined
+    http:
+      method: POST
+      path: /v1/default/banks/c02-combined/memories
+      body: {"items": [{"content": "Ines Carvalho bought a cargo bike for the school run and the weekly market in Braga.", "timestamp": "2026-03-02T08:00:00+01:00", "document_id": "bike", "tags": ["family", "transport"], "observation_scopes": "combined"}], "async": true}
+  - name: no-scopes
+    http:
+      method: POST
+      path: /v1/default/banks/c02-combined/memories
+      body: {"items": [{"content": "Ines Carvalho keeps the cargo bike in the courtyard shed behind the bakery.", "timestamp": "2026-03-02T09:00:00+01:00", "document_id": "shed", "tags": ["family", "transport"]}], "async": true}
+  - name: untagged
+    http:
+      method: POST
+      path: /v1/default/banks/c02-combined/memories
+      body: {"items": [{"content": "Ines Carvalho renewed her library card at the municipal library on Avenida Central.", "timestamp": "2026-03-02T10:00:00+01:00", "document_id": "library"}], "async": true}
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/c02-combined/operations"
+  - name: scopes
+    http:
+      method: GET
+      path: "/v1/default/banks/c02-combined/observations/scopes"
+  - dump:
+  - invariants:
