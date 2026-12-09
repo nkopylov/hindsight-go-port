@@ -49,15 +49,15 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 47	GET	/v1/default/banks/{bank_id}/entities/graph	api_entity_graph	get_entity_graph	true	200	EntityGraphResponse	1	implemented
 48	GET	/v1/default/banks/{bank_id}/entities/{entity_id}	api_get_entity	get_entity	true	200	EntityDetailResponse	1	implemented
 49	POST	/v1/default/banks/{bank_id}/entities/{entity_id}/regenerate	api_regenerate_entity_observations	regenerate_entity_observations	true	200	EntityDetailResponse	1	gone-410
-50	GET	/v1/default/banks/{bank_id}/mental-models	api_list_mental_models	list_mental_models	true	200	MentalModelListResponse	5	stub-501
-51	GET	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}	api_get_mental_model	get_mental_model	true	200	MentalModelResponse	5	stub-501
-52	GET	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}/history	api_get_mental_model_history	get_mental_model_history	true	200		5	stub-501
-53	POST	/v1/default/banks/{bank_id}/mental-models	api_create_mental_model	create_mental_model	true	200	CreateMentalModelResponse	5	stub-501
+50	GET	/v1/default/banks/{bank_id}/mental-models	api_list_mental_models	list_mental_models	true	200	MentalModelListResponse	5	implemented
+51	GET	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}	api_get_mental_model	get_mental_model	true	200	MentalModelResponse	5	implemented
+52	GET	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}/history	api_get_mental_model_history	get_mental_model_history	true	200		5	implemented
+53	POST	/v1/default/banks/{bank_id}/mental-models	api_create_mental_model	create_mental_model	true	200	CreateMentalModelResponse	5	implemented
 54	POST	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}/refresh	api_refresh_mental_model	refresh_mental_model	true	200	AsyncOperationSubmitResponse	5	stub-501
 55	POST	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}/dry-run-refresh	api_dry_run_refresh_mental_model	dry_run_refresh_mental_model	true	200	MentalModelDryRunRefreshResult	5	stub-501
-56	POST	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}/clear	api_clear_mental_model	clear_mental_model	true	200	MentalModelResponse	5	stub-501
-57	PATCH	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}	api_update_mental_model	update_mental_model	true	200	MentalModelResponse	5	stub-501
-58	DELETE	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}	api_delete_mental_model	delete_mental_model	true	200		5	stub-501
+56	POST	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}/clear	api_clear_mental_model	clear_mental_model	true	200	MentalModelResponse	5	implemented
+57	PATCH	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}	api_update_mental_model	update_mental_model	true	200	MentalModelResponse	5	implemented
+58	DELETE	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}	api_delete_mental_model	delete_mental_model	true	200		5	implemented
 59	GET	/v1/default/banks/{bank_id}/knowledge-base/tree	api_page_tree	get_knowledge_base_tree	true	200	PageTreeResponse	5	stub-501
 60	GET	/v1/default/banks/{bank_id}/pages/tree	api_page_tree	get_page_tree	true	200	PageTreeResponse	5	stub-501
 61	POST	/v1/default/banks/{bank_id}/knowledge-base/folders	api_create_page_folder	create_knowledge_folder	true	201	PageNode	5	stub-501
