@@ -1,0 +1,11 @@
+{"fn": "mcp.build_content_dict", "args": {"content": "x", "context": "c", "timestamp": "2024-01-15", "tags": "[\"a\", \"b\"]"}, "expect": "ok"}
+{"fn": "mcp.build_content_dict", "args": {"content": "  ", "context": "c"}, "expect": "ok"}
+{"fn": "mcp.tolerant_arguments", "args": {"parameters": {"properties": {"tags": {"anyOf": [{"type": "array"}, {"type": "null"}]}, "metadata": {"type": "object"}}}, "arguments": {"tags": "[\"a\",\"b\"]", "metadata": "{\"k\":\"v\"}", "explanation": "x"}}, "expect": "ok"}
+{"fn": "mcp.build_content_dict", "args": {"content": "", "context": "x1 <b> o1-preview", "timestamp": "20240115T1030", "document_id": "c3 p1", "update_mode": ""}, "expect": "ok"}
+{"fn": "mcp.build_content_dict", "args": {"content": "   ", "context": "alpha o1 {x}", "document_id": null, "strategy": null, "update_mode": "replace"}, "expect": "ok"}
+{"fn": "mcp.build_content_dict", "args": {"content": "", "context": "_it_ c1", "metadata": {"k": "\u65e5\u672c\u8a9e &amp;"}, "document_id": "", "strategy": "append", "update_mode": null}, "expect": "ok"}
+{"fn": "mcp.build_content_dict", "args": {"content": "", "context": "\u0130stanbul", "tags": "plain", "metadata": {"k": "back\\slash f1"}, "document_id": null, "update_mode": null}, "expect": "ok"}
+{"fn": "mcp.tolerant_arguments", "args": {"parameters": {"type": "object", "properties": {"ids": {"oneOf": [{"type": "null"}, {"type": "object"}]}, "query": {"type": "array"}, "limit": {"type": "integer"}}}, "arguments": {"limit": "[\"a\", \"b\"]", "reasoning": ["x"], "query": "[\"a\", \"b\"]", "explanation": "{\"k\": \"v\"}"}}, "expect": "ok"}
+{"fn": "mcp.tolerant_arguments", "args": {"parameters": {"type": "object", "properties": {}}, "arguments": {"reasoning": "a"}}, "expect": "ok"}
+{"fn": "mcp.tolerant_arguments", "args": {"parameters": {"type": "object", "properties": {"query": {}}}, "arguments": {}}, "expect": "ok"}
+{"fn": "mcp.tolerant_arguments", "args": {"parameters": {"type": "object", "properties": {"tags": {}}}, "arguments": {"explanation": "{}", "tags": "a"}}, "expect": "ok"}

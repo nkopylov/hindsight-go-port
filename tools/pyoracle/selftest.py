@@ -1,14 +1,17 @@
 """Self-test of the Python oracle (plan P0.13, gate G0.7).
 
 Run: .venv-ref/bin/python -I tools/pyoracle/selftest.py
+     .venv-ref/bin/python -I tools/pyoracle/selftest.py --registry p5 [--n 10000]
 Checks: the committed seeds are current; every phase-1 namespace is registered; every registry
 function answers its seeds with the expected result class in two fresh server processes,
 identically, and the same through one batch line; protocol errors are reported in-band, per item
 inside a batch; _ctl.exit ends the process. Prints the C19 strftime probe.
 """
 
+import importlib
 import json
 import os
+import random
 import subprocess
 import sys
 
@@ -48,7 +51,88 @@ def batch_req(rid, calls):
     return (json.dumps({"id": rid, "batch": calls}, ensure_ascii=False) + "\n").encode("utf-8")
 
 
+REGISTRIES = {"p5": "ns_p5"}
+HARNESS_CLASSES = {"ProtocolError", "UnknownFunction", "OracleArgError", "OracleEncodeError"}
+FUZZ_BATCH = 250
+
+
+def _fuzz_batch(proc, rid, calls):
+    proc.stdin.write(batch_req(rid, calls))
+    proc.stdin.flush()
+    line = proc.stdout.readline()
+    if not line:
+        return None
+    resp = json.loads(line)
+    if resp.get("id") != rid or not resp.get("ok") or len(resp.get("results", [])) != len(calls):
+        return None
+    return resp["results"]
+
+
+def registry_mode(name, n):
+    """Every function of one task's registry answers n generated inputs without a harness failure.
+
+    A Python exception from the function under test is an answer; ProtocolError, UnknownFunction,
+    OracleArgError, OracleEncodeError or a dead server is not. The first batch of every function is
+    replayed in a second server process (another hash seed) and must answer identically.
+    """
+    modname = REGISTRIES.get(name)
+    if modname is None:
+        fail(f"unknown registry {name!r}; known: {', '.join(sorted(REGISTRIES))}")
+        return
+    gens = importlib.import_module(modname).generators()
+    fns = sorted(k for k, f in oracle_fns.REGISTRY.items() if f.__module__ == modname)
+    for k in sorted(set(fns) ^ set(gens)):
+        fail(f"{k}: registered without a generator, or a generator without a function")
+    proc = subprocess.Popen([sys.executable, "-I", SERVER], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    stats, replay = {}, []
+    for fname in fns:
+        rng = random.Random(f"{name}-fuzz:{fname}")
+        ok, classes, harness = 0, {}, []
+        for start in range(0, n, FUZZ_BATCH):
+            calls = [{"fn": fname, "args": gens[fname](rng)} for _ in range(min(FUZZ_BATCH, n - start))]
+            results = _fuzz_batch(proc, f"{fname}:{start}", calls)
+            if results is None:
+                fail(f"{fname}: server gave no batch answer at call {start}")
+                break
+            if start == 0:
+                replay.append((fname, calls, results))
+            for call, res in zip(calls, results):
+                if res["ok"]:
+                    ok += 1
+                    continue
+                cls = res["error_class"]
+                classes[cls] = classes.get(cls, 0) + 1
+                if cls in HARNESS_CLASSES and len(harness) < 3:
+                    harness.append(f"{cls}: {res.get('error_msg', '')[:160]} args={json.dumps(call['args'], ensure_ascii=True)[:200]}")
+        stats[fname] = (ok, classes)
+        for h in harness:
+            fail(f"{fname}: {h}")
+        if ok == 0:
+            fail(f"{fname}: no successful answer in {n} calls")
+    proc.stdin.close()
+    if proc.wait(timeout=600) != 0:
+        fail(f"fuzz server exit code {proc.returncode}")
+    proc2 = subprocess.Popen([sys.executable, "-I", SERVER], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    for fname, calls, results in replay:
+        if _fuzz_batch(proc2, f"{fname}:replay", calls) != results:
+            fail(f"{fname}: a second server process answered the first batch differently")
+    proc2.stdin.close()
+    proc2.wait(timeout=600)
+    for fname, (ok, classes) in stats.items():
+        errs = ", ".join(f"{k}={v}" for k, v in sorted(classes.items()))
+        print(f"{fname}: {ok} ok" + (f", {errs}" if errs else ""))
+    if failures:
+        print(f"selftest --registry {name}: {len(failures)} failures", file=sys.stderr)
+        sys.exit(1)
+    print(f"selftest --registry {name}: ok ({len(fns)} functions x {n} calls, no harness failure, first batches replayed identically)")
+
+
 def main():
+    argv = sys.argv[1:]
+    if "--registry" in argv:
+        n = int(argv[argv.index("--n") + 1]) if "--n" in argv else 10000
+        registry_mode(argv[argv.index("--registry") + 1], n)
+        return
     for ns in NAMESPACES:
         if not any(name.startswith(ns + ".") for name in oracle_fns.REGISTRY):
             fail(f"namespace {ns}.* has no function")
