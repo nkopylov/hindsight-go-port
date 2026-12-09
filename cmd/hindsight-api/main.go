@@ -58,6 +58,9 @@ func main() {
 func loadConfig(environ []string) (*config.Config, error) { return config.Load(environ) }
 
 func run(args, environ []string, stderr io.Writer) int {
+	if len(args) > 0 && args[0] == "worker" {
+		return runWorker(args[1:], environ, os.Stdout, stderr)
+	}
 	started := clock.MonoNow()
 	cfg, err := loadConfig(environ)
 	if err != nil {
@@ -238,18 +241,9 @@ func startWorker(ctx context.Context, eng *engine.Engine, st *config.StaticConfi
 		workerID, source = host, "hostname (default)"
 	}
 	slog.Info(fmt.Sprintf("Worker id: %s (source: %s)", workerID, source))
-	x := &worker.Executor{Engine: eng, Banks: srv.Banks(), Retain: srv.RetainEntry(),
-		GraphMaint: &graphmaint.Job{Engine: eng, Store: storepg.New(eng.Names)}}
-	p, err := worker.New(eng, workerID, x.Execute)
+	p, err := newPoller(eng, srv, workerID, allow, uniform)
 	if err != nil {
 		return nil, nil, err
-	}
-	p.Uniform = uniform
-	p.OnWallTimeout = x.OnWallTimeout
-	if allow != nil {
-		p.Allow = allow
-		slog.Info(fmt.Sprintf("Worker claims only operation types %s (payloads without %s)",
-			strings.Join(allow.OperationTypes, ", "), strings.Join(allow.WithoutPayloadKeys, ", ")))
 	}
 	done := make(chan struct{})
 	go func() {
@@ -258,6 +252,25 @@ func startWorker(ctx context.Context, eng *engine.Engine, st *config.StaticConfi
 	}()
 	slog.Info(fmt.Sprintf("Worker poller started (worker_id=%s)", workerID))
 	return p, done, nil
+}
+
+// newPoller is the worker of eng with the executor of srv's services; a non-nil allow narrows
+// the claim.
+func newPoller(eng *engine.Engine, srv *handlers.Server, workerID string, allow *queue.Allow, uniform worker.Uniform) (*worker.Poller, error) {
+	x := &worker.Executor{Engine: eng, Banks: srv.Banks(), Retain: srv.RetainEntry(),
+		GraphMaint: &graphmaint.Job{Engine: eng, Store: storepg.New(eng.Names)}}
+	p, err := worker.New(eng, workerID, x.Execute)
+	if err != nil {
+		return nil, err
+	}
+	p.Uniform = uniform
+	p.OnWallTimeout = x.OnWallTimeout
+	if allow != nil {
+		p.Allow = allow
+		slog.Info(fmt.Sprintf("Worker claims only operation types %s (payloads without %s)",
+			strings.Join(allow.OperationTypes, ", "), strings.Join(allow.WithoutPayloadKeys, ", ")))
+	}
+	return p, nil
 }
 
 // startEngine brings up the database and the engine: the embedded Postgres and the embeddings

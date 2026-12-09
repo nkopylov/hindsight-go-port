@@ -16,6 +16,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/queue"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/fold"
@@ -69,6 +70,7 @@ type Poller struct {
 	byType     map[string]int
 	slotFreed  chan struct{}
 	bankCursor string
+	lastPoll   time.Time
 	routine    *bool
 	claimed    bool
 	tasks      sync.WaitGroup
@@ -170,6 +172,9 @@ func (p *Poller) Run(parent context.Context) error {
 			wait(ctx, nil, time.Second)
 			continue
 		}
+		p.mu.Lock()
+		p.lastPoll = clock.MonoNow()
+		p.mu.Unlock()
 		if len(tasks) > 0 {
 			slog.InfoContext(ctx, fmt.Sprintf("Worker %s claimed %d tasks", p.WorkerID, len(tasks)))
 			for _, t := range tasks {
@@ -181,6 +186,22 @@ func (p *Poller) Run(parent context.Context) error {
 	}
 	slog.Info(fmt.Sprintf("Worker %s polling loop stopped", p.WorkerID))
 	return nil
+}
+
+// SecondsSinceLastPoll is the age of the last completed claim cycle rounded to 0.1 s; ok is
+// false before the first one.
+func (p *Poller) SecondsSinceLastPoll() (seconds float64, ok bool) {
+	p.mu.Lock()
+	last := p.lastPoll
+	p.mu.Unlock()
+	if last.IsZero() {
+		return 0, false
+	}
+	s := clock.Since(last).Seconds()
+	if r, err := pyfmt.RoundDigits(s, 1); err == nil {
+		s = r
+	}
+	return s, true
 }
 
 func wait(ctx context.Context, wake <-chan struct{}, d time.Duration) {

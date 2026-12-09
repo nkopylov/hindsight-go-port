@@ -1865,3 +1865,9 @@ internal/maintenance.Loop.runScheduledRefresh	engine/maintenance.py:643	P4.12
 internal/maintenance.Loop.purgeExpiredExportArchives	engine/memory_engine.py:4510	P4.12
 internal/queue.PruneTerminalOperations	engine/db/ops_postgresql.py:1559	P4.12
 cmd/hindsight-api.run	engine/memory_engine.py:6891	P4.12
+cmd/hindsight-api.runWorker	worker/main.py:247	P4.11
+cmd/hindsight-api.parseWorkerFlags	worker/main.py:255	P4.11
+cmd/hindsight-api.workerApp	worker/main.py:133	P4.11
+cmd/hindsight-api.workerApp.liveness	liveness.py:95	P4.11
+cmd/hindsight-api.watchSignals	worker/main.py:417	P4.11
+internal/worker.Poller.SecondsSinceLastPoll	worker/poller.py:2560	P4.11
