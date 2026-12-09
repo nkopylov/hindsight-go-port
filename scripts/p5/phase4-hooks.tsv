@@ -1,0 +1,6 @@
+# Phase-4 extension points phase 5 plugs into (phase-5 plan §2, phase-4 plan §1.2 and DV4-13).
+# id	blocks	packages (space-separated)	ERE over non-test .go files	what
+dispatcher-refresh	P5.19	internal/tasks	"refresh_mental_model"	the task dispatcher knows the refresh_mental_model type
+wall-timeout-callback	P5.19	internal/worker internal/tasks	OnTaskWallTimeout|on_task_wall_timeout|[Ww]allTimeout(Callback|Hook|Handler)	on_task_wall_timeout has a per-task-type registration point
+consolidation-mm-trigger	P5.19b	internal/consolidation	[Mm]ental[Mm]odel	consolidation calls the consolidation -> mental-model refresh chain
+cron-staleness	P5.19b	internal/maintenance	[Ss]tale	cron mental-model discovery asks staleness through an interface

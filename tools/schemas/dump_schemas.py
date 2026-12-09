@@ -124,6 +124,9 @@ cache `runs/cache/flashrank` (H-14), `PYTHONHASHSEED=0`, `TZ=UTC`, real clock. C
 
 * `prod/`: production defaults (knowledge banks on: 49 tools on multi).
 * `kb-off/`: `HINDSIGHT_API_ENABLE_KB=false`. It is the Go contract only together with deviation H-11.
+* `kb-off/instructions/`: as `kb-off/` plus `HINDSIGHT_API_MCP_INSTRUCTIONS` (padded, non-ASCII; 02 §4 item 7).
+* `kb-off/enabled-tools/`: as `kb-off/` plus `HINDSIGHT_API_MCP_ENABLED_TOOLS` with spaces, an empty entry, a renamed
+  name, a multi-only tool and an unknown name (02 §5 item 2).
 * Endpoints: `multi` = `/mcp/`, `single` = `/mcp/b1/`, `kb` = `/mcp/kb/k1/`.
 * `<endpoint>-<method>.wire.json`: the JSON-RPC payload exactly as sent (the `data:` line of the one SSE event).
 * `<endpoint>-<method>.http.txt`: status, headers in order (`date`, `mcp-session-id` masked) and the body with
@@ -842,7 +845,18 @@ def build_requests(out: Path) -> int:
 # ---------------------------------------------------------------- MCP wire
 
 MCP_ENDPOINTS = (("multi", "/mcp/"), ("single", "/mcp/b1/"), ("kb", "/mcp/kb/k1/"))
-MCP_VARIANTS = {"prod": {}, "kb-off": {"HINDSIGHT_API_ENABLE_KB": "false"}}
+MCP_VARIANTS = {
+    "prod": {},
+    "kb-off": {"HINDSIGHT_API_ENABLE_KB": "false"},
+    "kb-off/instructions": {
+        "HINDSIGHT_API_ENABLE_KB": "false",
+        "HINDSIGHT_API_MCP_INSTRUCTIONS": "  Всегда сначала recall — then retain.\n",
+    },
+    "kb-off/enabled-tools": {
+        "HINDSIGHT_API_ENABLE_KB": "false",
+        "HINDSIGHT_API_MCP_ENABLED_TOOLS": " recall, retain ,,search_knowledge_base,list_banks,no_such_tool",
+    },
+}
 MASKED_HEADERS = {"date": "<date>", "mcp-session-id": "<session-id>"}
 FLASHRANK_MODEL = "ms-marco-MiniLM-L-12-v2"
 
@@ -931,6 +945,14 @@ def post(url: str, body: dict, headers: dict[str, str]) -> tuple[int, list[tuple
         return e.code, list(e.headers.items()), e.read()
 
 
+def drop_sse_comments(body: bytes) -> bytes:
+    """Remove comment-only SSE events: the server's keep-alive ``: ping - <time>`` when a reply is slow."""
+    if not body.startswith(b":"):
+        return body
+    events = body.split(b"\r\n\r\n")
+    return b"\r\n\r\n".join(e for e in events if not e or not all(ln.startswith(b":") for ln in e.split(b"\r\n")))
+
+
 def sse_payload(body: bytes) -> bytes:
     """The data line of the single SSE event, or the body itself when the reply is not SSE."""
     if not body.startswith(b"event:"):
@@ -943,6 +965,15 @@ def sse_payload(body: bytes) -> bytes:
     if len(data) != 1 or lines[0] != b"event: message":
         raise Fail(f"unexpected SSE framing: {events[0][:200]!r}")
     return data[0]
+
+
+def json_payload(url: str, status: int, body: bytes) -> bytes:
+    payload = sse_payload(body)
+    try:
+        json.loads(payload)
+    except ValueError:
+        raise Fail(f"{url}: HTTP {status}, not a JSON-RPC payload: {body[:300]!r}") from None
+    return payload
 
 
 def http_text(status: int, headers: list[tuple[str, str]], body: bytes, payload: bytes) -> bytes:
@@ -964,7 +995,8 @@ def capture_endpoints(base: str, out: Path) -> None:
             "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "dump", "version": "0"}},
         }
         status, headers, body = post(base + path, init, h)
-        payload = sse_payload(body)
+        body = drop_sse_comments(body)
+        payload = json_payload(base + path, status, body)
         (out / f"{label}-initialize.wire.json").write_bytes(payload)
         (out / f"{label}-initialize.http.txt").write_bytes(http_text(status, headers, body, payload))
         sid = dict((k.lower(), v) for k, v in headers).get("mcp-session-id")
@@ -972,7 +1004,8 @@ def capture_endpoints(base: str, out: Path) -> None:
             h["mcp-session-id"] = sid
         post(base + path, {"jsonrpc": "2.0", "method": "notifications/initialized"}, h)
         status, headers, body = post(base + path, {"jsonrpc": "2.0", "id": 2, "method": "tools/list"}, h)
-        payload = sse_payload(body)
+        body = drop_sse_comments(body)
+        payload = json_payload(base + path, status, body)
         (out / f"{label}-tools-list.wire.json").write_bytes(payload)
         (out / f"{label}-tools-list.http.txt").write_bytes(http_text(status, headers, body, payload))
 
@@ -999,7 +1032,7 @@ def build_mcp(out: Path, scratch: Path) -> None:
         db_url = pg.uri if isinstance(pg.uri, str) else pg.uri()
         for variant, extra in MCP_VARIANTS.items():
             port = free_port()
-            log = scratch / f"server-{variant}.log"
+            log = scratch / f"server-{variant.replace('/', '-')}.log"
             with log.open("wb") as lf:
                 srv = subprocess.Popen(
                     [str(REF_PY), "-m", "hindsight_api.main"],
