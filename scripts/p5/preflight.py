@@ -2,6 +2,7 @@
 
 Each check names the phase-5 milestones it blocks. The exit code is 1 when a failed check blocks one of the
 milestones asked for (--milestone, default all). Report: runs/p5/preflight.json.
+Gate reports and Go hook declarations are read from HEAD, so uncommitted work never turns a check green.
 """
 
 from __future__ import annotations
@@ -34,8 +35,15 @@ def run(cmd: list[str], timeout: int = 1800) -> tuple[int, str]:
 
 
 def read(rel: str) -> str | None:
-    p = REPO / rel
-    return p.read_text(encoding="utf-8") if p.is_file() else None
+    """The file as committed at HEAD: other tasks' uncommitted work is not evidence."""
+    p = subprocess.run(["git", "show", f"HEAD:{rel}"], check=False, cwd=REPO, capture_output=True)
+    return p.stdout.decode("utf-8") if p.returncode == 0 else None
+
+
+def committed_go(rel: str) -> list[str]:
+    out = subprocess.run(["git", "ls-tree", "-r", "--name-only", "HEAD", "--", rel], check=False, cwd=REPO,
+                         capture_output=True, text=True).stdout
+    return [f for f in out.splitlines() if f.endswith(".go") and not f.endswith("_test.go")]
 
 
 def reference() -> None:
@@ -176,6 +184,9 @@ def go_side() -> None:
     check("go-build", ALL, "all", rc == 0, "phases 0-3 packages of §2 build" if rc == 0 else out[-1500:])
 
     def grep(rel: str, pattern: str) -> bool:
+        return any(re.search(pattern, go_code(read(f) or ""), re.MULTILINE) for f in committed_go(rel))
+
+    def grep_worktree(rel: str, pattern: str) -> bool:
         return any(re.search(pattern, go_code(p.read_text(encoding="utf-8")), re.MULTILINE)
                    for p in (REPO / rel).rglob("*.go") if not p.name.endswith("_test.go"))
 
@@ -190,11 +201,14 @@ def go_side() -> None:
         if not line or line.startswith("#"):
             continue
         cid, blocks, pkgs4, pattern, what = line.split("\t")
-        hits = [d for d in pkgs4.split() if (REPO / d).is_dir() and grep(d, pattern)]
-        absent = [d for d in pkgs4.split() if not (REPO / d).is_dir()]
+        hits = [d for d in pkgs4.split() if grep(d, pattern)]
+        absent = [d for d in pkgs4.split() if not committed_go(d)]
+        pending = [d for d in pkgs4.split() if (REPO / d).is_dir() and grep_worktree(d, pattern)]
         check(f"phase4-{cid}", ("5B",), blocks, bool(hits),
-              f"{what}: " + (f"found in {', '.join(hits)}" if hits else
-                             f"/{pattern}/ not in {pkgs4}" + (f" (missing: {', '.join(absent)})" if absent else "")))
+              f"{what}: " + (f"found in {', '.join(hits)} at HEAD" if hits else
+                             f"/{pattern}/ not in {pkgs4} at HEAD"
+                             + (f" (not committed: {', '.join(absent)})" if absent else "")
+                             + (f" (uncommitted match in {', '.join(pending)})" if pending else "")))
 
 
 def harness() -> None:
