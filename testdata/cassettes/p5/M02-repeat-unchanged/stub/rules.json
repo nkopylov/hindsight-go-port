@@ -1,0 +1,11 @@
+{
+ "builtin": 1,
+ "rules": [
+  "0: connection_probe",
+  "1: extract_facts",
+  "2: consolidate",
+  "3: reflect+'Which instruments does Tove play?'",
+  "4: reflect+'Which instruments does Tove play?'",
+  "5: reflect+'Which instruments does Tove play?'"
+ ]
+}

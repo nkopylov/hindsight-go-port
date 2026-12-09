@@ -31,7 +31,7 @@ type RefreshTagFiltering struct {
 	TagGroups []tags.Group
 }
 
-// GroupDump is a tag group as model_dump(by_alias=True).
+// GroupDump is a tag group as a JSON object keyed by the wire (alias) field names.
 func GroupDump(g tags.Group) *pyjson.OrderedMap {
 	m := pyjson.NewOrderedMap()
 	switch g.Kind {
@@ -105,7 +105,7 @@ func validateGroups(v any) ([]tags.Group, error) {
 	return out, nil
 }
 
-// truthy is Python truthiness of a decoded JSON value.
+// truthy reports whether a decoded JSON value is non-empty: false for null, false, 0, "", [] and {}.
 func truthy(v any) bool {
 	switch x := v.(type) {
 	case nil:

@@ -1,0 +1,30 @@
+# A new mental model is refreshed in full by the worker right after create: content_written.
+name: M01-create-full
+corpus: p5
+steps:
+  - name: retain-1
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m01/memories
+      body: {"items": [{"content": "Ilse Brandvold keeps a garden behind the old tram depot. She grows pumpkins there every autumn.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "p5-m01-1"}], "async": true}
+  - name: retain-2
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m01/memories
+      body: {"items": [{"content": "Ilse Brandvold planted a row of runner beans along the depot fence in May.", "timestamp": "2026-02-12T09:00:00+01:00", "document_id": "p5-m01-2"}], "async": true}
+  - name: create-mm
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m01/mental-models
+      capture: {"mm_id": "mental_model_id"}
+      body: {"id": "garden", "name": "Depot garden", "source_query": "What does Ilse grow in the depot garden?"}
+  - name: get-full
+    http: {method: GET, path: "/v1/default/banks/p5-m01/mental-models/garden?detail=full"}
+  - name: list
+    http: {method: GET, path: "/v1/default/banks/p5-m01/mental-models?detail=full&with_staleness=true"}
+  - name: history
+    http: {method: GET, path: /v1/default/banks/p5-m01/mental-models/garden/history}
+  - name: operations
+    http: {method: GET, path: "/v1/default/banks/p5-m01/operations?type=refresh_mental_model"}
+  - dump:
+  - invariants:

@@ -1,0 +1,12 @@
+{
+ "builtin": 1,
+ "rules": [
+  "0: connection_probe",
+  "1: extract_facts",
+  "2: consolidate",
+  "3: mental_model_delta",
+  "4: reflect+'Where has Rasmus travelled?'",
+  "5: reflect+'Where has Rasmus travelled?'",
+  "6: reflect+'Where has Rasmus travelled?'"
+ ]
+}

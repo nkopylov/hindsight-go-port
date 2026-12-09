@@ -1,4 +1,4 @@
 package configresolver
 
-// CronValid is croniter.is_valid(expr).
+// CronValid reports whether expr is a valid cron expression.
 func CronValid(expr string) bool { return cronValid(expr) }

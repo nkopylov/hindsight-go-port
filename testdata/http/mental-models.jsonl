@@ -74,3 +74,25 @@
 {"id": "delete-missing-bank", "method": "DELETE", "path": "/v1/default/banks/mm-missing/mental-models/m3"}
 {"id": "list-after-delete", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models?detail=full"}
 {"id": "operations-mm-a", "method": "GET", "path": "/v1/default/banks/mm-a/operations"}
+{"id": "seeded-m01-list", "method": "GET", "path": "/v1/default/banks/p5-m01/mental-models"}
+{"id": "seeded-m01-list-full", "method": "GET", "path": "/v1/default/banks/p5-m01/mental-models?detail=full"}
+{"id": "seeded-m01-get", "method": "GET", "path": "/v1/default/banks/p5-m01/mental-models/garden"}
+{"id": "seeded-m01-get-full", "method": "GET", "path": "/v1/default/banks/p5-m01/mental-models/garden?detail=full"}
+{"id": "seeded-m01-history", "method": "GET", "path": "/v1/default/banks/p5-m01/mental-models/garden/history"}
+{"id": "seeded-m02-list-content", "method": "GET", "path": "/v1/default/banks/p5-m02/mental-models?detail=content"}
+{"id": "seeded-m02-list-full", "method": "GET", "path": "/v1/default/banks/p5-m02/mental-models?detail=full&exclude_pages=true"}
+{"id": "seeded-m02-get-full", "method": "GET", "path": "/v1/default/banks/p5-m02/mental-models/music?detail=full"}
+{"id": "seeded-m02-history", "method": "GET", "path": "/v1/default/banks/p5-m02/mental-models/music/history"}
+{"id": "seeded-m03-list-full", "method": "GET", "path": "/v1/default/banks/p5-m03/mental-models?detail=full"}
+{"id": "seeded-m03-get-full", "method": "GET", "path": "/v1/default/banks/p5-m03/mental-models/trips?detail=full"}
+{"id": "seeded-m03-get-config", "method": "GET", "path": "/v1/default/banks/p5-m03/mental-models/trips?detail=config"}
+{"id": "seeded-m03-history", "method": "GET", "path": "/v1/default/banks/p5-m03/mental-models/trips/history"}
+{"id": "seeded-m03-patch-name", "method": "PATCH", "path": "/v1/default/banks/p5-m03/mental-models/trips", "json": {"name": "Rasmus journeys"}}
+{"id": "seeded-m03-patch-trigger", "method": "PATCH", "path": "/v1/default/banks/p5-m03/mental-models/trips", "json": {"trigger": {"mode": "full", "refresh_cron": "0 6 * * *"}}}
+{"id": "seeded-m03-get-after-patch", "method": "GET", "path": "/v1/default/banks/p5-m03/mental-models/trips?detail=full"}
+{"id": "seeded-m03-history-after-patch", "method": "GET", "path": "/v1/default/banks/p5-m03/mental-models/trips/history"}
+{"id": "seeded-m02-clear", "method": "POST", "path": "/v1/default/banks/p5-m02/mental-models/music/clear"}
+{"id": "seeded-m02-get-after-clear", "method": "GET", "path": "/v1/default/banks/p5-m02/mental-models/music?detail=full"}
+{"id": "seeded-m02-history-after-clear", "method": "GET", "path": "/v1/default/banks/p5-m02/mental-models/music/history"}
+{"id": "seeded-m01-delete", "method": "DELETE", "path": "/v1/default/banks/p5-m01/mental-models/garden"}
+{"id": "seeded-m01-list-after-delete", "method": "GET", "path": "/v1/default/banks/p5-m01/mental-models?detail=full"}

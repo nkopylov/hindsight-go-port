@@ -1903,6 +1903,8 @@ internal/httpapi/binding.ResponseSchemaProblem	structured_output.py:201	P5.17
 internal/httpapi/binding.triggerCron	response_models.py:1232	P5.17
 internal/httpapi/handlers.mmRoutes	api/http.py:6382	P5.17
 internal/configresolver.CronValid	croniter.is_valid	P5.17
+internal/mentalmodels.GroupDump	engine/search/tags.py:306 (TagGroup*.model_dump(by_alias=True))	P5.17
+internal/mentalmodels.truthy	Python truthiness of a decoded JSON value (bool(x))	P5.17
 internal/consolidation.Config	engine/consolidation/consolidator.py:1443	P4.20
 internal/consolidation.Config.ForScope	engine/consolidation/consolidator.py:1443	P4.20
 internal/consolidation.WithConfig	engine/llm_wrapper.py:1986	P4.20
