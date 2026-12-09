@@ -53,6 +53,9 @@ type Uniform func(lo, hi float64) float64
 // DefaultUniform draws from math/rand.
 func DefaultUniform(lo, hi float64) float64 { return lo + (hi-lo)*rand.Float64() }
 
+// NoJitter is the midpoint of [lo, hi]: a jitter of 0.
+func NoJitter(lo, hi float64) float64 { return (lo + hi) / 2 }
+
 // AppendConflictDeferSeconds is the jittered backoff of the deferCount-th deferral (1-based):
 // base doubling up to 300 s, times U(0.5, 1.5).
 func AppendConflictDeferSeconds(deferCount int, base float64, uniform Uniform) float64 {

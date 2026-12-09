@@ -37,8 +37,8 @@ AT = "2026-03-14T13:00:00+00:00"
 LONG = "x" * 120
 
 # (id, Go producer, spec). The producer names the Go code that builds the same error:
-# "spec" the shared spec builder of the worker tests, "openaicompat" the SDK status parser,
-# "-" none yet (pydantic summaries arrive with the consolidation re-ask, P4.18).
+# "spec" the shared spec builder of the worker tests (pydantic rows: its test model Fact),
+# "openaicompat" the SDK status parser.
 CASES = [
     ("openai-400-message", "openaicompat", {"cls": "openai-raw", "status": 400, "body": '{"error": {"message": "Invalid schema", "type": "invalid_request_error"}}'}),
     ("openai-401-message", "openaicompat", {"cls": "openai-raw", "status": 401, "body": '{"error": {"message": "No auth credentials found", "code": 401}}'}),
@@ -58,9 +58,9 @@ CASES = [
     ("openai-status-401", "spec", {"cls": "AuthenticationError", "status": 401, "msg": "Error code: 401 - No auth credentials found"}),
     ("openai-connection", "spec", {"cls": "APIConnectionError"}),
     ("openai-timeout", "spec", {"cls": "APITimeoutError"}),
-    ("pydantic-missing", "-", {"cls": "pydantic", "msg": '{"text": "a"}'}),
-    ("pydantic-type", "-", {"cls": "pydantic", "msg": '{"text": 3, "count": "many"}'}),
-    ("pydantic-not-object", "-", {"cls": "pydantic", "msg": '["a"]'}),
+    ("pydantic-missing", "spec", {"cls": "pydantic", "msg": '{"text": "a"}'}),
+    ("pydantic-type", "spec", {"cls": "pydantic", "msg": '{"text": 3, "count": "many"}'}),
+    ("pydantic-not-object", "spec", {"cls": "pydantic", "msg": '["a"]'}),
     ("value-error", "spec", {"cls": "ValueError", "msg": "bank_id is required for batch retain task"}),
     ("runtime-error", "spec", {"cls": "RuntimeError", "msg": "Fact extraction failed after 3 attempts"}),
     ("timeout-empty", "spec", {"cls": "TimeoutError"}),

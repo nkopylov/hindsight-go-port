@@ -21,7 +21,7 @@ const outcomeSchema = "worker_outcome_it"
 
 // TestPollerOutcomeWrites runs the worker's terminal writes on a real row: a lost append race
 // is deferred with a rising counter, a shedding store is deferred with its own counter, a
-// RetryAt counts a retry, and any other error fails the row with the Python text.
+// RetryAt counts a retry, and any other error fails the row with its formatted text.
 func TestPollerOutcomeWrites(t *testing.T) {
 	ctx := context.Background()
 	url := dbtest.URL(t)

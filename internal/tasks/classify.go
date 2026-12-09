@@ -170,7 +170,7 @@ type Task struct {
 	Now          time.Time
 }
 
-// Classify is the engine's answer to a handler's error, in Python's order of checks: nil when
+// Classify is the engine's answer to a handler's error, checked in a fixed order: nil when
 // the engine handled it (dropped, failed, superseded), a *RetryTaskAt or *DeferOperation for the
 // worker to schedule, or an error for the worker to classify (retries exhausted, store
 // backpressure, a deferred task type's 429).

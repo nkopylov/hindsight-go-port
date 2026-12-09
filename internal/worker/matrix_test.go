@@ -237,8 +237,8 @@ func normalize(t testing.TB, v any) any {
 	return out
 }
 
-// TestDispatchMatrix compares every cell with the outcome Python's _dispatch_task and the
-// poller's _execute_task_inner gave for it (golden from the oracle, -update-matrix with HS_ORACLE=1).
+// TestDispatchMatrix compares every cell with the engine and worker outcome of the golden
+// (written by the oracle test with -update-matrix and HS_ORACLE=1).
 func TestDispatchMatrix(t *testing.T) {
 	data, err := os.ReadFile(matrixGolden)
 	if err != nil {

@@ -177,6 +177,59 @@ func TestOracleErrorPredicates(t *testing.T) {
 	oracletest.Run(t, p, cases)
 }
 
+var fuzzJSONScalars = []string{`"a"`, `""`, `"many"`, `" 12 "`, `"+5"`, `"-3"`, `"1_000"`, `"12.0"`, `"1e3"`, `"0x10"`,
+	`"١٢"`, `"ééééééééééééééééééééééééé"`,
+	`"😀😀😀😀😀😀😀😀😀😀😀😀😀"`,
+	`"it's \"quoted\"\n\ttab"`, `" 12　"`, `"00_0"`, `"1_"`, `"-_1"`, `"1_000.00"`, `"1_2.0_0"`, `"12."`, `".0"`,
+	`0`, `3`, `-7`, `2.5`, `1.0`, `-0.0`, `1e300`, `9.2e18`, `9.3e18`, `-9.223372036854775808e18`, `NaN`, `-Infinity`,
+	`123456789012345678901234567890`,
+	`true`, `false`, `null`, `[]`, `[1, "x"]`, `{}`, `{"k": [1.5, null]}`}
+
+// fuzzFactJSON is JSON that the test model Fact{text: str, count: int} rejects.
+func fuzzFactJSON(r *rand.Rand) string {
+	value := func() string {
+		v := fuzzJSONScalars[r.IntN(len(fuzzJSONScalars))]
+		if r.IntN(6) == 0 {
+			v = `"` + strings.Repeat("x", r.IntN(60)) + `"`
+		}
+		return v
+	}
+	if r.IntN(6) == 0 {
+		return value()
+	}
+	var parts []string
+	for _, k := range []string{"text", "count", "extra"} {
+		if r.IntN(4) != 0 {
+			parts = append(parts, `"`+k+`": `+value())
+		}
+	}
+	if r.IntN(2) == 0 {
+		for i, j := range r.Perm(len(parts)) {
+			parts[i], parts[j] = parts[j], parts[i]
+		}
+	}
+	return "{" + strings.Join(parts, ", ") + "}"
+}
+
+// TestOraclePydanticFormat compares format_task_error of pydantic ValidationErrors of random
+// rejected inputs: messages per error type, locations, input reprs and their truncation.
+func TestOraclePydanticFormat(t *testing.T) {
+	n := max(oracletest.Cases(t), 20000)
+	r := oracletest.Rand(t)
+	p := oracletest.Pool(t, oracle.Options{})
+	var cases []oracletest.Case
+	for len(cases) < n {
+		s := errspec.Spec{Cls: "pydantic", Msg: fuzzFactJSON(r)}
+		err, berr := errspec.Build(s)
+		if berr != nil {
+			continue
+		}
+		cases = append(cases, oracletest.Case{Fn: "worker.format_task_error", Args: map[string]any{"error": s},
+			Want: func() any { return pyerrors.FormatTaskError(err) }})
+	}
+	oracletest.Run(t, p, cases)
+}
+
 func TestOracleBackoff(t *testing.T) {
 	n := max(oracletest.Cases(t), 100000)
 	r := oracletest.Rand(t)

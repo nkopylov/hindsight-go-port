@@ -56,6 +56,34 @@ func TestClaimFilter(t *testing.T) {
 	}
 }
 
+func TestDeferJitter(t *testing.T) {
+	for _, c := range []struct {
+		env     []string
+		fixed   bool
+		failure string
+	}{
+		{nil, false, ""},
+		{[]string{envDeferJitter + "=true"}, false, ""},
+		{[]string{envDeferJitter + "=false"}, true, ""},
+		{[]string{envDeferJitter + "=0"}, true, ""},
+		{[]string{envDeferJitter + "=off"}, false, "not a boolean"},
+	} {
+		u, err := deferJitter(c.env)
+		switch {
+		case c.failure != "":
+			if err == nil || !strings.Contains(err.Error(), c.failure) {
+				t.Errorf("%v: error %v, want %q", c.env, err, c.failure)
+			}
+		case err != nil:
+			t.Errorf("%v: %v", c.env, err)
+		case (u != nil) != c.fixed:
+			t.Errorf("%v: uniform set %t, want %t", c.env, u != nil, c.fixed)
+		case u != nil && u(0.5, 1.5) != 1:
+			t.Errorf("%v: uniform(0.5, 1.5) = %v, want 1", c.env, u(0.5, 1.5))
+		}
+	}
+}
+
 func TestParseFlagsDefaults(t *testing.T) {
 	o, err := parseFlags(nil, loadCfg(t, "HINDSIGHT_API_PORT=9001", "HINDSIGHT_API_WORKERS=3"), io.Discard)
 	if err != nil {

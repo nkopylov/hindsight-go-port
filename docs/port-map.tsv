@@ -1654,3 +1654,8 @@ internal/queue.TestFixedTypeCallSitesDropTheCandidateGuard	tests/test_claim_bank
 internal/retain/fold.TestUpstream*	tests/test_retain_document_serialization.py:96	P4.7
 internal/worker.TestPollerClaimUpstream	tests/test_worker_claim_connection_reuse.py:120	P4.7
 internal/retain/runtime_test.TestAppendUpstream	tests/test_retain_document_serialization.py:793	P4.7
+internal/worker.Executor.OnWallTimeout	engine/memory_engine.py:5499	P4.4
+internal/worker.Executor.recordRefreshFailure	engine/memory_engine.py:20560	P4.4
+internal/worker.mmHistoryInsertSQL	engine/memory_engine.py:20488	P4.4
+internal/worker.mmHistoryTrimFailuresSQL	engine/memory_engine.py:20488	P4.4
+internal/worker.NoJitter	worker/poller.py:84	P4.4

@@ -474,6 +474,14 @@ async def _(c, b):
     await _engine(b)._mark_operation_superseded(str(OP), str(OP2), "RuntimeError: boom")
 
 
+@case("record_mental_model_refresh_failure", f"{ME}._record_mental_model_refresh_failure")
+async def _(c, b):
+    await _engine(b)._record_mental_model_refresh_failure(
+        BANK, "mm-1", outcome="refresh_failed_error", failure_reason="unexpected_error",
+        error_message="_WallTimeoutExceeded: refresh ran past 600s", pause_automatic=True,
+    )
+
+
 @case("update_webhook_delivery_metadata", f"{ME}._update_webhook_delivery_metadata")
 async def _(c, b):
     await _engine(b)._update_webhook_delivery_metadata(str(OP), 500, "upstream error")

@@ -1,0 +1,269 @@
+# Type x error-class matrix (plan phase 4, P4.4 check, scenario half): one async retain (batch_retain, the task
+# type the Go worker executes) per error class, each failed by an hsreplay fault matched on a name in its
+# content. The rows are read after the first attempt, after the second and once the retries are spent;
+# Python and Go compare status, retry_count, next_retry_at, error_message (API, up to the traceback) and the
+# dump (error class, result_metadata incl. last_retry_error and defer counters, webhook rows).
+name: QX01-retain-error-matrix
+corpus: phase4/qmw
+tags: [errors]
+faults:
+  - {"name": "llm-400", "scope": "llm", "match": "Abernathy", "times": 99, "response": {"status": 400}}
+  - {"name": "llm-401", "scope": "llm", "match": "Brannigan", "times": 99, "response": {"status": 401}}
+  - {"name": "llm-403", "scope": "llm", "match": "Castellanos", "times": 99, "response": {"status": 403}}
+  - {"name": "llm-404", "scope": "llm", "match": "Dubrovsky", "times": 99, "response": {"status": 404}}
+  - {"name": "llm-422", "scope": "llm", "match": "Eriksdottir", "times": 99, "response": {"status": 422}}
+  - {"name": "llm-429", "scope": "llm", "match": "Fairweather", "times": 99, "response": {"status": 429}}
+  - {"name": "llm-429-reset", "scope": "llm", "match": "Gallagher", "response": {"status": 429, "headers": {"retry-after": "3600"}}}
+  - {"name": "llm-500", "scope": "llm", "match": "Halvorsen", "times": 99, "response": {"status": 500}}
+  - {"name": "llm-502-html", "scope": "llm", "match": "Ingersoll", "times": 99, "response": {"status": 502, "body": "<html>Bad Gateway</html>"}}
+  - {"name": "llm-503-message", "scope": "llm", "match": "Jankowski", "times": 99, "response": {"status": 503, "body": {"error": {"message": "Service overloaded", "code": 503}}}}
+  - {"name": "llm-200-not-json", "scope": "llm", "match": "Kristiansen", "times": 99, "response": {"status": 200, "body": "this is not json"}}
+  - {"name": "embed-500", "scope": "embeddings", "match": "Lindgren", "times": 99, "response": {"status": 500}}
+  - {"name": "embed-401", "scope": "embeddings", "match": "Mbeki", "times": 99, "response": {"status": 401}}
+steps:
+  - name: retain-llm-400
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/qx-llm-400/memories
+      body:
+        items:
+          - content: "Ottilie Abernathy restored a brass telescope for the observatory in Armagh."
+            timestamp: "2026-03-01T10:00:00+00:00"
+            document_id: doc-llm-400
+        async: true
+      capture: {op_llm_400: operation_id}
+  - name: retain-llm-401
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/qx-llm-401/memories
+      body:
+        items:
+          - content: "Seamus Brannigan rebuilt the stone wall behind the chapel in Dingle."
+            timestamp: "2026-03-02T10:00:00+00:00"
+            document_id: doc-llm-401
+        async: true
+      capture: {op_llm_401: operation_id}
+  - name: retain-llm-403
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/qx-llm-403/memories
+      body:
+        items:
+          - content: "Lucia Castellanos painted a mural of herons on the school wall in Cadiz."
+            timestamp: "2026-03-03T10:00:00+00:00"
+            document_id: doc-llm-403
+        async: true
+      capture: {op_llm_403: operation_id}
+  - name: retain-llm-404
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/qx-llm-404/memories
+      body:
+        items:
+          - content: "Arkady Dubrovsky tuned the old church organ in Tartu before Easter."
+            timestamp: "2026-03-04T10:00:00+00:00"
+            document_id: doc-llm-404
+        async: true
+      capture: {op_llm_404: operation_id}
+  - name: retain-llm-422
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/qx-llm-422/memories
+      body:
+        items:
+          - content: "Sigrun Eriksdottir knitted forty wool hats for the harbour rowing club in Husavik."
+            timestamp: "2026-03-05T10:00:00+00:00"
+            document_id: doc-llm-422
+        async: true
+      capture: {op_llm_422: operation_id}
+  - name: retain-llm-429
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/qx-llm-429/memories
+      body:
+        items:
+          - content: "Imogen Fairweather counted puffins on the cliffs of Skomer for the survey."
+            timestamp: "2026-03-06T10:00:00+00:00"
+            document_id: doc-llm-429
+        async: true
+      capture: {op_llm_429: operation_id}
+  - name: retain-llm-429-reset
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/qx-llm-429-reset/memories
+      body:
+        items:
+          - content: "Niamh Gallagher opened a bookbinding workshop above the bakery in Sligo."
+            timestamp: "2026-03-07T10:00:00+00:00"
+            document_id: doc-llm-429-reset
+        async: true
+      capture: {op_llm_429_reset: operation_id}
+  - name: retain-llm-500
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/qx-llm-500/memories
+      body:
+        items:
+          - content: "Bjorn Halvorsen repaired fishing nets on the pier at Bodo all autumn."
+            timestamp: "2026-03-08T10:00:00+00:00"
+            document_id: doc-llm-500
+        async: true
+      capture: {op_llm_500: operation_id}
+  - name: retain-llm-502-html
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/qx-llm-502-html/memories
+      body:
+        items:
+          - content: "Prudence Ingersoll trained a sheepdog named Whisper on the farm near Keswick."
+            timestamp: "2026-03-09T10:00:00+00:00"
+            document_id: doc-llm-502-html
+        async: true
+      capture: {op_llm_502_html: operation_id}
+  - name: retain-llm-503-message
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/qx-llm-503-message/memories
+      body:
+        items:
+          - content: "Tomasz Jankowski brewed plum vodka in the cellar of his house in Lublin."
+            timestamp: "2026-03-01T10:00:00+00:00"
+            document_id: doc-llm-503-message
+        async: true
+      capture: {op_llm_503_message: operation_id}
+  - name: retain-llm-200-not-json
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/qx-llm-200-not-json/memories
+      body:
+        items:
+          - content: "Maren Kristiansen sailed a wooden dinghy around the islands near Arendal."
+            timestamp: "2026-03-02T10:00:00+00:00"
+            document_id: doc-llm-200-not-json
+        async: true
+      capture: {op_llm_200_not_json: operation_id}
+  - name: retain-embed-500
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/qx-embed-500/memories
+      body:
+        items:
+          - content: "Elsa Lindgren grew saffron crocuses in a greenhouse outside Uppsala."
+            timestamp: "2026-03-03T10:00:00+00:00"
+            document_id: doc-embed-500
+        async: true
+      capture: {op_embed_500: operation_id}
+  - name: retain-embed-401
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/qx-embed-401/memories
+      body:
+        items:
+          - content: "Thandiwe Mbeki coached the girls football team at the township school in Soweto."
+            timestamp: "2026-03-04T10:00:00+00:00"
+            document_id: doc-embed-401
+        async: true
+      capture: {op_embed_401: operation_id}
+  - wait_until_parked:
+  - name: first-llm-400
+    http: {method: GET, path: "/v1/default/banks/qx-llm-400/operations"}
+  - name: first-llm-401
+    http: {method: GET, path: "/v1/default/banks/qx-llm-401/operations"}
+  - name: first-llm-403
+    http: {method: GET, path: "/v1/default/banks/qx-llm-403/operations"}
+  - name: first-llm-404
+    http: {method: GET, path: "/v1/default/banks/qx-llm-404/operations"}
+  - name: first-llm-422
+    http: {method: GET, path: "/v1/default/banks/qx-llm-422/operations"}
+  - name: first-llm-429
+    http: {method: GET, path: "/v1/default/banks/qx-llm-429/operations"}
+  - name: first-llm-429-reset
+    http: {method: GET, path: "/v1/default/banks/qx-llm-429-reset/operations"}
+  - name: first-llm-500
+    http: {method: GET, path: "/v1/default/banks/qx-llm-500/operations"}
+  - name: first-llm-502-html
+    http: {method: GET, path: "/v1/default/banks/qx-llm-502-html/operations"}
+  - name: first-llm-503-message
+    http: {method: GET, path: "/v1/default/banks/qx-llm-503-message/operations"}
+  - name: first-llm-200-not-json
+    http: {method: GET, path: "/v1/default/banks/qx-llm-200-not-json/operations"}
+  - name: first-embed-500
+    http: {method: GET, path: "/v1/default/banks/qx-embed-500/operations"}
+  - name: first-embed-401
+    http: {method: GET, path: "/v1/default/banks/qx-embed-401/operations"}
+  - advance_clock_past_retry:
+    quiesce: false
+  - wait_until_parked:
+  - name: second-llm-400
+    http: {method: GET, path: "/v1/default/banks/qx-llm-400/operations"}
+  - name: second-llm-401
+    http: {method: GET, path: "/v1/default/banks/qx-llm-401/operations"}
+  - name: second-llm-403
+    http: {method: GET, path: "/v1/default/banks/qx-llm-403/operations"}
+  - name: second-llm-404
+    http: {method: GET, path: "/v1/default/banks/qx-llm-404/operations"}
+  - name: second-llm-422
+    http: {method: GET, path: "/v1/default/banks/qx-llm-422/operations"}
+  - name: second-llm-429
+    http: {method: GET, path: "/v1/default/banks/qx-llm-429/operations"}
+  - name: second-llm-429-reset
+    http: {method: GET, path: "/v1/default/banks/qx-llm-429-reset/operations"}
+  - name: second-llm-500
+    http: {method: GET, path: "/v1/default/banks/qx-llm-500/operations"}
+  - name: second-llm-502-html
+    http: {method: GET, path: "/v1/default/banks/qx-llm-502-html/operations"}
+  - name: second-llm-503-message
+    http: {method: GET, path: "/v1/default/banks/qx-llm-503-message/operations"}
+  - name: second-llm-200-not-json
+    http: {method: GET, path: "/v1/default/banks/qx-llm-200-not-json/operations"}
+  - name: second-embed-500
+    http: {method: GET, path: "/v1/default/banks/qx-embed-500/operations"}
+  - name: second-embed-401
+    http: {method: GET, path: "/v1/default/banks/qx-embed-401/operations"}
+  - advance_clock_past_retry:
+    quiesce: false
+  - wait_until_parked:
+  - advance_clock_past_retry:
+    quiesce: false
+  - wait_until_parked:
+  - name: final-llm-400
+    http: {method: GET, path: "/v1/default/banks/qx-llm-400/operations"}
+  - name: final-llm-401
+    http: {method: GET, path: "/v1/default/banks/qx-llm-401/operations"}
+  - name: final-llm-403
+    http: {method: GET, path: "/v1/default/banks/qx-llm-403/operations"}
+  - name: final-llm-404
+    http: {method: GET, path: "/v1/default/banks/qx-llm-404/operations"}
+  - name: final-llm-422
+    http: {method: GET, path: "/v1/default/banks/qx-llm-422/operations"}
+  - name: final-llm-429
+    http: {method: GET, path: "/v1/default/banks/qx-llm-429/operations"}
+  - name: final-llm-429-reset
+    http: {method: GET, path: "/v1/default/banks/qx-llm-429-reset/operations"}
+  - name: final-llm-500
+    http: {method: GET, path: "/v1/default/banks/qx-llm-500/operations"}
+  - name: final-llm-502-html
+    http: {method: GET, path: "/v1/default/banks/qx-llm-502-html/operations"}
+  - name: final-llm-503-message
+    http: {method: GET, path: "/v1/default/banks/qx-llm-503-message/operations"}
+  - name: final-llm-200-not-json
+    http: {method: GET, path: "/v1/default/banks/qx-llm-200-not-json/operations"}
+  - name: final-embed-500
+    http: {method: GET, path: "/v1/default/banks/qx-embed-500/operations"}
+  - name: final-embed-401
+    http: {method: GET, path: "/v1/default/banks/qx-embed-401/operations"}
+  - dump:
+  - invariants:

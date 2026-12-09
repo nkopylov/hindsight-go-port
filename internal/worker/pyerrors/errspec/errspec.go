@@ -118,7 +118,12 @@ func Build(s Spec) (error, error) {
 		return simple(&entry.InvalidRetainRequestError{Msg: s.Msg})
 	case s.Cls == "ConcurrentAppendConflict":
 		return simple(&pipeline.ConcurrentAppendConflictError{Msg: s.Msg})
-	case s.Cls == "openai-raw" || s.Cls == "pydantic":
+	case s.Cls == "pydantic":
+		if cause != nil || ctx != nil {
+			return nil, fmt.Errorf("errspec: pydantic takes no cause or context")
+		}
+		return factValidation(s.Msg)
+	case s.Cls == "openai-raw":
 		return nil, fmt.Errorf("errspec: %s has no Go builder here", s.Cls)
 	}
 	return &pyerrors.Error{Class: s.Cls, Msg: s.Msg, Cause: cause, Ctx: ctx}, nil

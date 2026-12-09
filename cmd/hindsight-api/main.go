@@ -45,6 +45,7 @@ const (
 	shutdownTimeout    = 5 * time.Second
 	envModelInit       = "HINDSIGHT_API_MODEL_INIT_TIMEOUT"
 	envClaimPortedOnly = "HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY"
+	envDeferJitter     = "HINDSIGHT_GO_WORKER_DEFER_JITTER"
 	exitStartup        = 3
 )
 
@@ -63,6 +64,11 @@ func run(args, environ []string, stderr io.Writer) int {
 		return 1
 	}
 	allow, err := claimFilter(environ, &cfg.Static)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
+		return 1
+	}
+	uniform, err := deferJitter(environ)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return 1
@@ -112,7 +118,7 @@ func run(args, environ []string, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
 	}
-	poller, pollDone, err := startWorker(ctx, eng, &cfg.Static, srv, allow)
+	poller, pollDone, err := startWorker(ctx, eng, &cfg.Static, srv, allow, uniform)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
@@ -188,9 +194,31 @@ func claimFilter(environ []string, st *config.StaticConfig) (*queue.Allow, error
 	return worker.PortedOnly(), nil
 }
 
+// deferJitter is the worker's deferral jitter: HINDSIGHT_GO_WORKER_DEFER_JITTER=false fixes the
+// U(0.5, 1.5) factor at 1 (exact profiles); unset or true keeps the random draw (nil).
+func deferJitter(environ []string) (worker.Uniform, error) {
+	v := ""
+	for _, kv := range environ {
+		if k, val, ok := strings.Cut(kv, "="); ok && k == envDeferJitter {
+			v = val
+		}
+	}
+	if v == "" {
+		return nil, nil
+	}
+	on, err := strconv.ParseBool(v)
+	if err != nil {
+		return nil, fmt.Errorf("%s=%q is not a boolean", envDeferJitter, v)
+	}
+	if on {
+		return nil, nil
+	}
+	return worker.NoJitter, nil
+}
+
 // startWorker starts the worker when HINDSIGHT_API_WORKER_ENABLED; it stops claiming when ctx is
 // done, and pollDone closes then.
-func startWorker(ctx context.Context, eng *engine.Engine, st *config.StaticConfig, srv *handlers.Server, allow *queue.Allow) (*worker.Poller, chan struct{}, error) {
+func startWorker(ctx context.Context, eng *engine.Engine, st *config.StaticConfig, srv *handlers.Server, allow *queue.Allow, uniform worker.Uniform) (*worker.Poller, chan struct{}, error) {
 	if !st.WorkerEnabled || srv.RetainEntry() == nil {
 		return nil, nil, nil
 	}
@@ -211,6 +239,8 @@ func startWorker(ctx context.Context, eng *engine.Engine, st *config.StaticConfi
 	if err != nil {
 		return nil, nil, err
 	}
+	p.Uniform = uniform
+	p.OnWallTimeout = x.OnWallTimeout
 	if allow != nil {
 		p.Allow = allow
 		slog.Info(fmt.Sprintf("Worker claims only operation types %s (payloads without %s)",
