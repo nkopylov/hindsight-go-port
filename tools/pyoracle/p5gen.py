@@ -554,6 +554,7 @@ def generators():
             {"sections": "bad"}, {}, {"sections": [5]}])},
         "doc.canonical_document": lambda r: {"markdown": markdown(r)},
         "doc.structured_document_from_stored": lambda r: {"stored": r.choice([None, {}, document(r), {"version": 1, "sections": []}, {"version": 2, "sections": "bad"}]), "markdown": markdown(r, 6)},
+        "doc.model_dump_json": lambda r: r.choice([{"document": document(r)}, {"markdown": markdown(r)}]),
         "doc.delta_operation_list_schema": lambda r: {},
         "doc.parse_delta_operation_list": lambda r: {"raw": delta_raw(r, document(r))},
         "doc.delta_rejected": lambda r: {"raw": delta_raw(r, document(r))},

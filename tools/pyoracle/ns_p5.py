@@ -290,6 +290,14 @@ def _structured_document_from_stored(a):
     return _dump(_sd().structured_document_from_stored(a.get("stored"), _arg(a, "markdown", str)))
 
 
+@fn("doc.model_dump_json")
+def _model_dump_json(a):
+    """model_dump_json() of a StructuredDocument, or of canonical_document(markdown)."""
+    if "markdown" in a:
+        return _sd().canonical_document(_arg(a, "markdown", str)).model_dump_json()
+    return _doc(_arg(a, "document", dict)).model_dump_json()
+
+
 # ---- doc.*: delta_ops ----------------------------------------------------------------------
 
 
