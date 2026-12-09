@@ -1831,3 +1831,11 @@ internal/prompts/preview.renderConsolidation	engine/prompt_preview.py:460	P4.18
 internal/prompts/preview.Partition	engine/prompt_preview.py:180	P4.18
 internal/prompts/preview.Heading	engine/prompt_preview.py:162	P4.18
 internal/prompts/preview.Setting	engine/prompt_preview.py:249	P4.18
+internal/worker.Poller.BeginShutdown	worker/poller.py:2074	P4.8
+internal/worker.Poller.IsShutdown	worker/poller.py:2555	P4.8
+internal/worker.Poller.releaseOwnTasks	worker/poller.py:1720	P4.8
+internal/worker.Poller.SetMaxRetries	worker/poller.py:396	P4.8
+internal/worker.Poller.loopContext	worker/poller.py:1966	P4.8
+internal/worker.Poller.loopContext	api/http.py:4423	P4.8
+internal/worker.cancelDrainTimeout	worker/poller.py:165	P4.8
+internal/worker.defaultRecoveryMaxRetries	api/http.py:4567	P4.8

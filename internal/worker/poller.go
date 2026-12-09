@@ -24,9 +24,6 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/worker/stage"
 )
 
-// recoveryMaxRetries is the recovery cap: the embedded worker never passes the configured one.
-const recoveryMaxRetries = 3
-
 // Task is one claimed operation with the operations folded into its execution. Payload is the
 // task payload with the row's bank_id, operation_id, operation_type, _retry_count and
 // _operation_id written over it.
@@ -78,6 +75,7 @@ type Poller struct {
 	recovery   sync.WaitGroup
 	taskCtx    context.Context
 	cancelTask context.CancelFunc
+	life       lifecycle
 
 	monoNow     func() time.Time
 	sleep       func(ctx context.Context, d time.Duration)
@@ -139,11 +137,14 @@ func New(e *engine.Engine, workerID string, exec func(ctx context.Context, t *Ta
 func (p *Poller) table() string { return fq.TableExplicit("async_operations", p.Schema) }
 
 // Run reads the database clock, recovers this worker's stale rows in the background and polls
-// until ctx is done. Tasks keep running after that; Shutdown drains them.
-func (p *Poller) Run(ctx context.Context) error {
+// until ctx is done or BeginShutdown; either also stops the recovery. Tasks keep running after
+// that; Shutdown drains them.
+func (p *Poller) Run(parent context.Context) error {
 	p.byType = map[string]int{}
 	p.slotFreed = make(chan struct{}, 1)
-	p.taskCtx, p.cancelTask = context.WithCancel(context.WithoutCancel(ctx))
+	p.taskCtx, p.cancelTask = context.WithCancel(context.WithoutCancel(parent))
+	ctx, stop := p.loopContext(parent)
+	defer stop()
 	started, err := queue.DBNowUTC(ctx, p.Pool)
 	if err != nil {
 		slog.ErrorContext(ctx, fmt.Sprintf("Worker %s failed to start polling: %v", p.WorkerID, err))
@@ -178,6 +179,7 @@ func (p *Poller) Run(ctx context.Context) error {
 		}
 		wait(ctx, p.slotFreed, p.PollInterval)
 	}
+	slog.Info(fmt.Sprintf("Worker %s polling loop stopped", p.WorkerID))
 	return nil
 }
 
@@ -188,58 +190,6 @@ func wait(ctx context.Context, wake <-chan struct{}, d time.Duration) {
 	case <-ctx.Done():
 	case <-wake:
 	case <-t.C:
-	}
-}
-
-func (p *Poller) recover(ctx context.Context, claimedBefore time.Time) {
-	table := p.table()
-	n, err := queue.RecoverBatchOperations(ctx, p.Pool, table, claimedBefore)
-	if err != nil {
-		slog.ErrorContext(ctx, fmt.Sprintf("Failed to recover batch operations for schema %s: %v", table, err))
-	}
-	m, err := queue.ReclaimOwnProcessingTasks(ctx, p.Pool, table, p.WorkerID, recoveryMaxRetries, &claimedBefore)
-	if err != nil {
-		slog.WarnContext(ctx, fmt.Sprintf("Worker %s failed to recover tasks for schema %s: %v", p.WorkerID, table, err))
-		return
-	}
-	if _, err := queue.ReconcileOrphanedParents(ctx, p.Pool, table); err != nil {
-		slog.WarnContext(ctx, fmt.Sprintf("Worker %s failed to reconcile orphaned parents in schema %s: %v", p.WorkerID, table, err))
-	}
-	slog.InfoContext(ctx, fmt.Sprintf("Worker %s recovered %d stale tasks from previous run", p.WorkerID, n+m))
-}
-
-// Shutdown waits up to timeout for the running tasks, cancels the rest, and hands every row this
-// worker still holds back to pending.
-func (p *Poller) Shutdown(timeout time.Duration) {
-	if p.cancelTask == nil {
-		return
-	}
-	done := make(chan struct{})
-	go func() {
-		p.tasks.Wait()
-		close(done)
-	}()
-	t := time.NewTimer(timeout)
-	defer t.Stop()
-	select {
-	case <-done:
-	case <-t.C:
-		slog.Warn(fmt.Sprintf("Worker %s shutdown timeout after %s, cancelling remaining tasks", p.WorkerID, timeout))
-		p.cancelTask()
-		<-done
-	}
-	p.recovery.Wait()
-	p.mu.Lock()
-	claimed := p.claimed
-	p.mu.Unlock()
-	if !claimed {
-		return
-	}
-	n, err := queue.ReclaimOwnProcessingTasks(context.Background(), p.Pool, p.table(), p.WorkerID, recoveryMaxRetries, nil)
-	if err != nil {
-		slog.Warn(fmt.Sprintf("Worker %s failed to release tasks: %v", p.WorkerID, err))
-	} else if n > 0 {
-		slog.Warn(fmt.Sprintf("Worker %s returned %d in-flight operations to 'pending'", p.WorkerID, n))
 	}
 }
 
