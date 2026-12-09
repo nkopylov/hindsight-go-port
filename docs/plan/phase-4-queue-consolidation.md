@@ -189,7 +189,10 @@ Python не стартует (config.py:5039–5046), а при резерве 1
 `wait_until_parked` (P4.2): нет запроса в прокси в полёте, нет `processing`, и нет `pending`, которую можно
 забрать (`next_retry_at IS NULL OR ≤` замороженного «сейчас» и предикаты сериализации выполнены); «припаркованные»
 строки с будущим `next_retry_at` допустимы и перечисляются в отчёте шага. Сдвиг часов разрешён после
-`wait_until_parked`. Python-сторона всех сравнений — прод-venv (17 F1), `PYTHONHASHSEED=0` (RP-1 фазы 0).
+`wait_until_parked`. Шаг `wait_sql: <запрос одного boolean>` (P4.3) опрашивает базу стенда по стенному времени,
+пока запрос не вернёт true (`pg_sleep` под замороженными часами не возвращается); C14 ждёт им сброс трассы
+`llm_requests` (таймер 0.5 с) перед удалением банка. Python-сторона всех сравнений — прод-venv (17 F1),
+`PYTHONHASHSEED=0` (RP-1 фазы 0).
 
 ### Трек 0 — вход, данные, стенд
 
@@ -260,8 +263,11 @@ Python не стартует (config.py:5039–5046), а при резерве 1
 **P4.3 — Перезапись фикстур с включённой консолидацией** [P4.1] [MAC-ONLY или CLOUD-OK с ключом-секретом, 1.5]
 - Вход: 14 §7.5 (`replay-or-record`), фаза 2 §1.2 (ключи retain-запросов не меняются); записи P3.7b фазы 3 (если
   она их делала) уже лежат в этом каталоге и переиспользуются, не перезаписываются.
-- Выход: `recordings/phase4/consolidation/` для синтетики, среза LoCoMo, сценариев C01–C15 и Q/M/W-набора
-  «+consolidation» (профиль `exact-queue-consol`); отчёт расхода токенов в `runs/recording-cost-phase4.json`.
+- Выход (профиль `exact-queue-consol`): `recordings/phase4/consolidation/` для сценариев C01–C15 (и C10b);
+  `recordings/phase4/plus/` для Q/M/W-набора «+consolidation» (его сценарии объявляют `corpus: phase4/plus`);
+  синтетика и срез LoCoMo не копируются — реальные записи фазы 0 `recordings/{synthetic,locomo}` уже содержат
+  консолидацию и проигрываются на месте. С `--recordings recordings` каждый сценарий находит свой корпус.
+  Отчёт расхода токенов — `docs/reports/phase-4/P4.3-recording-cost.json` (`runs/` игнорируется git).
 - Проверка: `hsrun repeat --runs 10 --profile exact-queue-consol --mode replay --scenarios
   corpus/phase4/consolidation` и набор «+consolidation» на Python → sha256 дампов одинаков во всех 10
   (H6 на консолидации); число новых записей = числу промахов первого прогона, 0 перезаписанных retain-ключей.
@@ -751,10 +757,10 @@ hsrun compare --a python --b go --profile exact-queue --mode replay --python-con
 # Q13: резервные пулы и уровни приоритета
 hsrun compare … --profile exact-queue-pools --scenarios corpus/phase4/queue/Q13.yaml \
   --fixtures recordings/phase4/qmw
-# C01–C15 и набор «+consolidation»: записи P4.3
+# C01–C15 и набор «+consolidation»: записи P4.3 (recordings/phase4/consolidation и recordings/phase4/plus)
 hsrun compare --a python --b go --profile exact-queue-consol --mode replay --python-control 2 \
   --scenarios corpus/phase4/{consolidation,plus-consolidation} \
-  --fixtures recordings/phase4/consolidation --webhook-sink hswebhook
+  --fixtures recordings --webhook-sink hswebhook   # recordings/phase4/{consolidation,plus} по corpus: сценария
 ```
 Режим по наборам: все наборы — `replay`; сбои и барьеры P4.2 накладываются поверх записей; встроенный MockLLM в
 G4.5 не используется. Зелёное, по каждому сценарию:

@@ -272,6 +272,33 @@ steps:
 	}
 }
 
+// TestWaitSQL: the wait returns once another session's commit makes the query true, and fails at its
+// deadline when the query stays false.
+func TestWaitSQL(t *testing.T) {
+	db := newDB(t)
+	ctx := context.Background()
+	other, err := pgx.Connect(ctx, db.Config().ConnString())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = other.Close(ctx) }()
+	done := make(chan error, 1)
+	go func() {
+		time.Sleep(200 * time.Millisecond)
+		_, err := other.Exec(ctx, bankSQL)
+		done <- err
+	}()
+	if err := waitSQL(ctx, db, "SELECT EXISTS (SELECT 1 FROM banks)", 20*time.Millisecond, 5*time.Second); err != nil {
+		t.Fatal(err)
+	}
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	if err := waitSQL(ctx, db, "SELECT false", 20*time.Millisecond, 200*time.Millisecond); err == nil {
+		t.Error("a query that stays false ended the wait without an error")
+	}
+}
+
 // TestParseBarrierSteps: a rule's step label resolves to the full step name, and barrier steps must
 // name a barrier of the rules.
 func TestParseBarrierSteps(t *testing.T) {

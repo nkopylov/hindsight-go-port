@@ -39,11 +39,12 @@ const (
 	KindWaitHeld              = "wait_held"
 	KindWaitUntilParked       = "wait_until_parked"
 	KindSQL                   = "sql"
+	KindWaitSQL               = "wait_sql"
 )
 
 var kinds = []string{KindHTTP, KindAdvanceClock, KindAdvanceClockPastRetry, KindWaitQuiescent,
 	KindRestartServer, KindAnalyze, KindDump, KindInvariants, KindHermes, KindRelease, KindWaitHeld,
-	KindWaitUntilParked, KindSQL}
+	KindWaitUntilParked, KindSQL, KindWaitSQL}
 
 // Scenario tags. hsrun lint-corpus checks the shape of fold, webhook and entity-tie scenarios; the
 // others name families that gate scripts select.
@@ -90,7 +91,7 @@ type Step struct {
 	Hermes     *HermesStep
 	Invariants *InvariantsStep
 	Barrier    *BarrierStep // release, wait_held
-	SQL        string       // sql: statements run on the bench database, ${var} expanded (seed rows no API writes)
+	SQL        string       // sql: statements run on the bench database, ${var} expanded (seed rows no API writes); wait_sql: a query of one boolean, polled until true
 	PastRetry  *PastRetryStep
 	Parked     *ParkedStep
 }
@@ -435,7 +436,7 @@ func (s *Step) decodeKind(v *yaml.Node) error {
 		if s.Barrier.Count == 0 {
 			s.Barrier.Count = 1
 		}
-	case KindSQL:
+	case KindSQL, KindWaitSQL:
 		if v.Kind != yaml.ScalarNode || strings.TrimSpace(v.Value) == "" {
 			return fmt.Errorf("line %d: want the SQL text", v.Line)
 		}

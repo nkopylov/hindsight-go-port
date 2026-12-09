@@ -84,6 +84,20 @@ func TestParseSQLStep(t *testing.T) {
 	}
 }
 
+func TestParseWaitSQLStep(t *testing.T) {
+	sc, err := Parse([]byte("steps:\n  - wait_sql: \"SELECT EXISTS (SELECT 1 FROM t WHERE id = '${op}')\"\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	st := sc.Steps[0]
+	if st.Kind != KindWaitSQL || st.SQL != "SELECT EXISTS (SELECT 1 FROM t WHERE id = '${op}')" || st.WantsQuiescence() {
+		t.Errorf("wait_sql step %+v", st)
+	}
+	if _, err := Parse([]byte("steps: [{wait_sql: {q: x}}]\n")); err == nil {
+		t.Error("wait_sql mapping accepted")
+	}
+}
+
 func TestParseErrors(t *testing.T) {
 	for name, doc := range map[string]string{
 		"no steps":       "name: x\n",

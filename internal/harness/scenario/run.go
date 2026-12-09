@@ -2,6 +2,7 @@ package scenario
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -332,6 +333,12 @@ func (r *Runner) step(ctx context.Context, st *Step, sr *StepResult) error {
 		if _, err := r.q.DB.Exec(ctx, q); err != nil {
 			return fmt.Errorf("sql: %w", err)
 		}
+	case KindWaitSQL:
+		q, err := Expand(st.SQL, r.vars)
+		if err != nil {
+			return err
+		}
+		return waitSQL(ctx, r.DB, q, 50*time.Millisecond, cmp.Or(r.Timeout, 10*time.Minute))
 	case KindWaitHeld:
 		if r.Proxy == nil {
 			return errors.New("wait_held needs an hsreplay proxy")
@@ -529,6 +536,29 @@ func (r *Runner) waitParked(ctx context.Context, st *Step) error {
 		parked = []Op{}
 	}
 	return writeJSON(filepath.Join(r.Dir, "steps", st.Name, "parked.json"), parked)
+}
+
+// waitSQL polls q, a query of one boolean, on the wall clock (the database clock may be frozen) until it
+// returns true.
+func waitSQL(ctx context.Context, db *pgx.Conn, q string, poll, timeout time.Duration) error {
+	deadline := time.Now().Add(timeout)
+	for {
+		var ok bool
+		if err := db.QueryRow(ctx, q).Scan(&ok); err != nil {
+			return fmt.Errorf("wait_sql: %w", err)
+		}
+		if ok {
+			return nil
+		}
+		if time.Now().After(deadline) {
+			return fmt.Errorf("wait_sql: still false after %s", timeout)
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(poll):
+		}
+	}
 }
 
 // flush takes a dump of the quiescent database (written to dir if set), normalises the pending http
