@@ -64,6 +64,7 @@ type Options struct {
 	ReplyDelay time.Duration // a chat answer leaves no earlier than arrival + ReplyDelay (14 §7.7)
 	ReplyOrder ReplyOrder    // perturbs the order of concurrent chat answers
 	DenyChat   bool          // every chat request is a chat_denied miss
+	Faults     []FaultRule   // rules every session starts with (SetFaults replaces them)
 }
 
 // LogEntry is one line of session.jsonl; an embeddings request logs one entry per text.
@@ -83,6 +84,8 @@ type LogEntry struct {
 	Decimal         bool      `json:"decimal,omitempty"` // upstream sent a decimal embedding instead of base64
 	HallucinatedIDs int       `json:"hallucinated_ids,omitempty"`
 	Error           string    `json:"error,omitempty"`
+	Fault           string    `json:"fault,omitempty"` // rule that answered the request
+	Held            string    `json:"held,omitempty"`  // barrier the request passed
 }
 
 // Miss describes a request the proxy could not answer from the store; one line of misses.jsonl.
@@ -153,6 +156,7 @@ type Proxy struct {
 	fixtureLog   *os.File
 	logErr       error // first log write failure, returned by Close
 	inj          injectState
+	flt          faultState
 }
 
 // New creates a proxy; Close releases its log files.
@@ -166,6 +170,10 @@ func New(opts Options) (*Proxy, error) {
 	if _, err := ParseMode(string(opts.Mode)); err != nil {
 		return nil, err
 	}
+	opts.Faults = append([]FaultRule(nil), opts.Faults...)
+	if err := NormalizeFaults(opts.Faults); err != nil {
+		return nil, err
+	}
 	if opts.Mode != ModeReplay && opts.Upstream == nil {
 		return nil, fmt.Errorf("mode %s needs an upstream", opts.Mode)
 	}
@@ -177,7 +185,8 @@ func New(opts Options) (*Proxy, error) {
 	if opts.Mode == ModeReplay {
 		startupMode = ModeReplay
 	}
-	p := &Proxy{opts: opts, startup: newScope(StartupScenario, dir, startupMode), inStartup: true, lastDone: opts.Clock.Now()}
+	p := &Proxy{opts: opts, startup: newScope(StartupScenario, dir, startupMode), inStartup: true, lastDone: opts.Clock.Now(),
+		flt: newFaultState(opts.Faults)}
 	if opts.ReplyOrder.Kind != "" {
 		p.gate = &replyGate{order: opts.ReplyOrder}
 	}
@@ -199,6 +208,7 @@ func New(opts Options) (*Proxy, error) {
 func (p *Proxy) Close() error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	p.flt.releaseAll()
 	errs := []error{p.logErr}
 	for _, f := range []*os.File{p.runLog, p.missLog, p.fixtureLog} {
 		if f != nil {
@@ -257,6 +267,8 @@ func (p *Proxy) StartSession(scenario string, mode Mode) error {
 	}
 	p.session = newScope(scenario, dir, mode)
 	p.inj = injectState{}
+	p.flt.releaseAll()
+	p.flt = newFaultState(p.opts.Faults)
 	p.inStartup = false
 	p.step = ""
 	p.seq = 0
@@ -311,6 +323,7 @@ func (p *Proxy) Rerecorded() bool {
 // Idle is the "LLM idle" signal for quiescence (14 §7.7).
 type Idle struct {
 	InFlight int   `json:"in_flight"`
+	Held     int   `json:"held"`    // of InFlight, waiting at a barrier
 	IdleMS   int64 `json:"idle_ms"` // since the last request finished; 0 while one is in flight
 }
 
@@ -319,7 +332,7 @@ func (p *Proxy) Idle() Idle {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if p.inFlight > 0 {
-		return Idle{InFlight: p.inFlight}
+		return Idle{InFlight: p.inFlight, Held: p.heldCount()}
 	}
 	return Idle{IdleMS: p.opts.Clock.Now().Sub(p.lastDone).Milliseconds()}
 }
@@ -331,7 +344,8 @@ type Stats struct {
 	HallucinatedIDs   int                          `json:"hallucinated_ids"`
 	DecimalEmbeddings int                          `json:"decimal_embeddings"`
 	Rerecorded        bool                         `json:"rerecorded"`
-	Usage             map[string]map[string]*Usage `json:"usage"` // endpoint -> source (upstream = paid) -> sum
+	Faults            map[string]int               `json:"faults,omitempty"` // requests answered, by rule
+	Usage             map[string]map[string]*Usage `json:"usage"`            // endpoint -> source (upstream = paid) -> sum
 }
 
 // Stats computes the run summary from the log.
@@ -342,6 +356,12 @@ func (p *Proxy) Stats() Stats {
 		HallucinatedIDs: p.hallucinated, Rerecorded: p.session != nil && p.session.rerecorded}
 	for _, e := range p.log {
 		st.Requests[e.Endpoint]++
+		if e.Fault != "" {
+			if st.Faults == nil {
+				st.Faults = map[string]int{}
+			}
+			st.Faults[e.Fault]++
+		}
 		if e.Decimal {
 			st.DecimalEmbeddings++
 		}
@@ -414,6 +434,25 @@ func (p *Proxy) Handler() http.Handler {
 			}
 		}
 		writeJSONL(w, out)
+	})
+	mux.HandleFunc("POST /_ctl/faults", p.handleFaultsCtl)
+	mux.HandleFunc("POST /_ctl/release", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Name string `json:"name"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			ctlReply(w, err)
+			return
+		}
+		ctlReply(w, p.Release(req.Name))
+	})
+	mux.HandleFunc("GET /_ctl/held", func(w http.ResponseWriter, r *http.Request) {
+		st, err := p.Barrier(r.URL.Query().Get("name"))
+		if err != nil {
+			ctlReply(w, err)
+			return
+		}
+		writeJSON(w, st)
 	})
 	mux.HandleFunc("GET /_ctl/idle", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, p.Idle()) })
 	mux.HandleFunc("GET /_ctl/stats", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, p.Stats()) })
@@ -535,8 +574,18 @@ func (p *Proxy) handleChat(w http.ResponseWriter, r *http.Request) {
 
 	p.mu.Lock()
 	sc, step, session := p.route(isChatProbe(body))
+	f := p.matchFault(sc, step, "llm", body)
+	p.mu.Unlock()
+	var held string
+	if f != nil {
+		var done bool
+		if held, done = p.applyFault(c, f, session, step, "chat", []string{ck.Key}); done {
+			return
+		}
+	}
+	p.mu.Lock()
 	p.seq++
-	entry := &LogEntry{Seq: p.seq, Session: session, Step: step, Endpoint: "chat", Key: ck.Key, TStart: c.tStart}
+	entry := &LogEntry{Seq: p.seq, Session: session, Step: step, Endpoint: "chat", Key: ck.Key, TStart: c.tStart, Held: held}
 	if p.opts.DenyChat {
 		entry.Source, entry.Miss = "miss", MissChatDenied
 		m := &Miss{Seq: entry.Seq, Session: session, Step: step, Endpoint: "chat", Key: ck.Key, Type: MissChatDenied}

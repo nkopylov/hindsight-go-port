@@ -35,10 +35,14 @@ const (
 	KindDump                  = "dump"
 	KindInvariants            = "invariants"
 	KindHermes                = "hermes"
+	KindRelease               = "release"
+	KindWaitHeld              = "wait_held"
+	KindWaitUntilParked       = "wait_until_parked"
 )
 
 var kinds = []string{KindHTTP, KindAdvanceClock, KindAdvanceClockPastRetry, KindWaitQuiescent,
-	KindRestartServer, KindAnalyze, KindDump, KindInvariants, KindHermes}
+	KindRestartServer, KindAnalyze, KindDump, KindInvariants, KindHermes, KindRelease, KindWaitHeld,
+	KindWaitUntilParked}
 
 // Scenario tags. hsrun lint-corpus checks the shape of fold, webhook and entity-tie scenarios; the
 // others name families that gate scripts select.
@@ -60,6 +64,8 @@ type Scenario struct {
 	Tags        []string  `yaml:"tags"`
 	T0          time.Time `yaml:"-"`
 	Steps       []*Step   `yaml:"steps"`
+	// Faults are the hsreplay fault and barrier rules of the run; a rule's step is a full step name.
+	Faults []replay.FaultRule `yaml:"-"`
 }
 
 // HasTag reports whether the scenario carries tag.
@@ -81,6 +87,14 @@ type Step struct {
 	Restart    *RestartStep
 	Hermes     *HermesStep
 	Invariants *InvariantsStep
+	Barrier    *BarrierStep // release, wait_held
+}
+
+// BarrierStep names an hsreplay barrier: release lets its held requests go, wait_held returns once
+// Count requests have reached it.
+type BarrierStep struct {
+	Name  string `yaml:"name"`
+	Count int    `yaml:"count"` // wait_held only; default 1
 }
 
 // InvariantsStep checks the SQL invariants (P0.9) after quiescence.
@@ -120,7 +134,7 @@ func (s *Step) Mutating() bool {
 			return true
 		}
 		return false
-	case KindAdvanceClock, KindAdvanceClockPastRetry, KindRestartServer:
+	case KindAdvanceClock, KindAdvanceClockPastRetry, KindRestartServer, KindRelease:
 		return true
 	case KindHermes:
 		return s.Hermes.method != "GET"
@@ -165,6 +179,7 @@ func Parse(data []byte) (*Scenario, error) {
 		Description string      `yaml:"description"`
 		Tags        []string    `yaml:"tags"`
 		T0          string      `yaml:"t0"`
+		Faults      yaml.Node   `yaml:"faults"`
 		Steps       []yaml.Node `yaml:"steps"`
 	}
 	dec := yaml.NewDecoder(bytes.NewReader(data))
@@ -204,7 +219,44 @@ func Parse(data []byte) (*Scenario, error) {
 		st.Name = fmt.Sprintf("%02d-%s", i+1, label)
 		sc.Steps = append(sc.Steps, st)
 	}
+	if sc.Faults, err = replay.FaultsFromNode(&raw.Faults); err != nil {
+		return nil, fmt.Errorf("faults: %w", err)
+	}
+	if err := sc.resolveFaults(); err != nil {
+		return nil, err
+	}
 	return sc, nil
+}
+
+// resolveFaults turns a rule's step given by its label ("append" for step "03-append") into the full
+// name and checks that every barrier step names a barrier of the rules.
+func (sc *Scenario) resolveFaults() error {
+	holds := map[string]bool{}
+	for i := range sc.Faults {
+		r := &sc.Faults[i]
+		if r.Hold != "" {
+			holds[r.Hold] = true
+		}
+		if r.Step == "" {
+			continue
+		}
+		var full []string
+		for _, st := range sc.Steps {
+			if st.Name == r.Step || st.Name[3:] == r.Step {
+				full = append(full, st.Name)
+			}
+		}
+		if len(full) != 1 {
+			return fmt.Errorf("fault %s: step %q matches %d steps, want 1", r.Name, r.Step, len(full))
+		}
+		r.Step = full[0]
+	}
+	for _, st := range sc.Steps {
+		if st.Barrier != nil && !holds[st.Barrier.Name] {
+			return fmt.Errorf("step %s: no fault rule holds at barrier %q", st.Name, st.Barrier.Name)
+		}
+	}
+	return nil
 }
 
 func parseStep(n *yaml.Node) (*Step, error) {
@@ -327,6 +379,28 @@ func (s *Step) decodeKind(v *yaml.Node) error {
 		return strictDecode(v, s.Restart, "env")
 	case KindHermes:
 		return s.decodeHermes(v)
+	case KindRelease, KindWaitHeld:
+		s.Barrier = &BarrierStep{}
+		if v.Kind == yaml.ScalarNode {
+			s.Barrier.Name = v.Value
+		} else {
+			allowed := []string{"name"}
+			if s.Kind == KindWaitHeld {
+				allowed = append(allowed, "count")
+			}
+			if err := strictDecode(v, s.Barrier, allowed...); err != nil {
+				return err
+			}
+		}
+		if !nameRe.MatchString(s.Barrier.Name) {
+			return fmt.Errorf("barrier %q: want %s", s.Barrier.Name, nameRe)
+		}
+		if s.Barrier.Count < 0 {
+			return fmt.Errorf("count %d: want >= 1", s.Barrier.Count)
+		}
+		if s.Barrier.Count == 0 {
+			s.Barrier.Count = 1
+		}
 	case KindInvariants:
 		s.Invariants = &InvariantsStep{}
 		if err := strictDecode(v, s.Invariants, "expect_violations"); err != nil {

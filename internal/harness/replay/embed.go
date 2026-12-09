@@ -293,11 +293,21 @@ func (p *Proxy) handleEmbeddings(w http.ResponseWriter, r *http.Request) {
 	var loadErr error
 	p.mu.Lock()
 	sc, step, session := p.route(len(req.texts) == 1 && req.texts[0] == "test") // the startup probe of embeddings.py
+	f := p.matchFault(sc, step, "embeddings", body)
+	p.mu.Unlock()
+	var held string
+	if f != nil {
+		var done bool
+		if held, done = p.applyFault(c, f, session, step, "embeddings", req.keys); done {
+			return
+		}
+	}
+	p.mu.Lock()
 	if inj, injMiss, injErr := p.injection(sc, step, "embeddings", req.keys); inj != nil || injMiss != nil || injErr != nil {
 		for i, k := range req.keys {
 			p.seq++
 			entries[i] = &LogEntry{Seq: p.seq, Session: session, Step: step, Endpoint: "embeddings", Key: k,
-				TStart: c.tStart, Source: "injected"}
+				TStart: c.tStart, Source: "injected", Held: held}
 		}
 		var rep reply
 		switch {
@@ -321,7 +331,7 @@ func (p *Proxy) handleEmbeddings(w http.ResponseWriter, r *http.Request) {
 		p.seq++
 		sc.occ[k]++
 		entries[i] = &LogEntry{Seq: p.seq, Session: session, Step: step, Endpoint: "embeddings", Key: k,
-			Occurrence: sc.occ[k], TStart: c.tStart, Source: "replay"}
+			Occurrence: sc.occ[k], TStart: c.tStart, Source: "replay", Held: held}
 		if loadErr == nil {
 			recs[i], loadErr = sc.loadEmb(k)
 		}

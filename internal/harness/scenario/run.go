@@ -151,6 +151,13 @@ func (r *Runner) Run(ctx context.Context) (res *Result, err error) {
 		Progress: func(s string) { r.logf("  waiting: %s", s) }}
 	if r.Proxy != nil {
 		r.q.Proxy = r.Proxy.Idle
+		if len(sc.Faults) > 0 {
+			if err := r.Proxy.SetFaults(sc.Faults); err != nil {
+				return res, err
+			}
+		}
+	} else if len(sc.Faults) > 0 {
+		return res, errors.New("the scenario has fault rules but the run has no hsreplay proxy")
 	}
 	if err := os.MkdirAll(filepath.Join(r.Dir, "steps"), 0o755); err != nil {
 		return res, err
@@ -307,6 +314,41 @@ func (r *Runner) step(ctx context.Context, st *Step, sr *StepResult) error {
 		}
 	case KindWaitQuiescent:
 		return r.wait(ctx, WaitOptions{})
+	case KindRelease:
+		if r.Proxy == nil {
+			return errors.New("release needs an hsreplay proxy")
+		}
+		if err := r.Proxy.Release(st.Barrier.Name); err != nil {
+			return err
+		}
+	case KindWaitHeld:
+		if r.Proxy == nil {
+			return errors.New("wait_held needs an hsreplay proxy")
+		}
+		timeout := r.Timeout
+		if timeout == 0 {
+			timeout = 10 * time.Minute
+		}
+		wctx, cancel := context.WithTimeout(ctx, timeout)
+		defer cancel()
+		return r.Proxy.WaitHeld(wctx, st.Barrier.Name, st.Barrier.Count)
+	case KindWaitUntilParked:
+		parked, err := r.q.WaitParked(ctx, r.workerOff)
+		if err != nil {
+			return err
+		}
+		r.quiescent = false
+		for _, op := range parked {
+			at := "-"
+			if op.NextRetryAt != nil {
+				at = clock.Format(*op.NextRetryAt)
+			}
+			r.logf("  parked: %s next_retry_at=%s retry_count=%d no_payload=%t", op.Type, at, op.RetryCount, op.NoPayload)
+		}
+		if parked == nil {
+			parked = []Op{}
+		}
+		return writeJSON(filepath.Join(r.Dir, "steps", st.Name, "parked.json"), parked)
 	case KindRestartServer:
 		if err := r.Server.Stop(); err != nil {
 			return err

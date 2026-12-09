@@ -37,6 +37,7 @@ func main() {
 	budgetUSD := flag.Float64("budget-usd", 0, "record modes: refuse upstream calls (HTTP 402) once the ledger total reaches this many USD; required unless the upstream is loopback")
 	ledger := flag.String("budget-ledger", replay.DefaultLedgerPath(), "spend ledger shared by all paid runs")
 	budgetRun := flag.String("budget-run", "", "run label in the ledger (default: hsreplay/<corpus>[/<run-dir name>])")
+	faultsFile := flag.String("faults", "", "faults.yaml: fault and barrier rules every session starts with (POST /_ctl/faults replaces them)")
 	flag.Parse()
 	if *corpus == "" {
 		log.Fatal("hsreplay: --corpus is required")
@@ -55,6 +56,15 @@ func main() {
 	}
 	opts := replay.Options{Store: replay.Store{Root: *root, Corpus: *corpus}, Mode: m, RunDir: *runDir,
 		ReplyDelay: *delay, ReplyOrder: ro, DenyChat: *chat == "deny"}
+	if *faultsFile != "" {
+		data, err := os.ReadFile(*faultsFile)
+		if err != nil {
+			log.Fatalf("hsreplay: %v", err)
+		}
+		if opts.Faults, err = replay.ParseFaults(data); err != nil {
+			log.Fatalf("hsreplay: %s: %v", *faultsFile, err)
+		}
+	}
 	if m != replay.ModeReplay {
 		opts.Upstream = &replay.HTTPUpstream{
 			BaseURL:     *upstream,
