@@ -11,6 +11,10 @@ invariants and then each property are checked in runs of their own. Per-cfg resu
 counterexample to out/tla/traces/<cfg>-<property>.txt; TLC's own output of
 every run is appended to out/tla/<cfg>.log while it runs.
 
+Optional cfg header lines: "\\* lncheck: final" (TLC checks liveness once on
+the full graph instead of periodically) and "\\* timeout-min: N" (this cfg's
+limit instead of --timeout-min).
+
 --check-expected exit codes: 0 every verdict matches; 1 mismatch, TLC error,
 timeout or a property without an expectation; 2 matches except findings marked
 "violates-unreproduced" that carry no "signed_off".
@@ -94,7 +98,18 @@ def parse_cfg(path):
     return spec, body, invariants, properties
 
 
-def run_tlc(jar, spec, body, invariants, properties, workers, timeout_s, workdir, log_path):
+def directives(path):
+    """Header lines "\\* <key>: <value>" of a cfg."""
+    out = {}
+    with open(path) as f:
+        for raw in f:
+            m = re.match(r"\\\*\s*([\w-]+):\s*(\S+)\s*$", raw.strip())
+            if m:
+                out[m.group(1)] = m.group(2)
+    return out
+
+
+def run_tlc(jar, spec, body, invariants, properties, workers, timeout_s, workdir, log_path, lncheck):
     cfg = os.path.join(workdir, "run.cfg")
     with open(cfg, "w") as f:
         f.write("\n".join(body) + "\n")
@@ -105,7 +120,7 @@ def run_tlc(jar, spec, body, invariants, properties, workers, timeout_s, workdir
     meta = os.path.join(workdir, "states")
     shutil.copy(os.path.join(TLA_DIR, spec + ".tla"), workdir)
     cmd = ["java", "-XX:+UseParallelGC", "-cp", jar, "tlc2.TLC", "-workers", str(workers),
-           "-deadlock", "-metadir", meta, "-config", "run.cfg", spec + ".tla"]
+           "-lncheck", lncheck, "-checkpoint", "0", "-deadlock", "-metadir", meta, "-config", "run.cfg", spec + ".tla"]
     started = time.monotonic()
     out_path = os.path.join(workdir, "tlc.out")
     with open(out_path, "w") as out_f:
@@ -148,6 +163,10 @@ def trace_of(out):
 def check_cfg(jar, name, workers, timeout_s, out_dir):
     path = os.path.join(CFG_DIR, name + ".cfg")
     spec, body, invariants, properties = parse_cfg(path)
+    d = directives(path)
+    lncheck = d.get("lncheck", "default")
+    if "timeout-min" in d:
+        timeout_s = float(d["timeout-min"]) * 60
     verdicts, runs = {}, []
     t0 = time.monotonic()
     log_path = os.path.join(out_dir, name + ".log")
@@ -155,7 +174,7 @@ def check_cfg(jar, name, workers, timeout_s, out_dir):
 
     def once(inv, prop, workdir):
         """One TLC run; returns 'holds', ('violates', name), 'temporal', 'timeout' or 'error'."""
-        out, timed_out, secs = run_tlc(jar, spec, body, inv, prop, workers, timeout_s, workdir, log_path)
+        out, timed_out, secs = run_tlc(jar, spec, body, inv, prop, workers, timeout_s, workdir, log_path, lncheck)
         run = {"invariants": inv, "properties": prop, "seconds": round(secs, 1), **stats(out)}
         runs.append(run)
         if timed_out:

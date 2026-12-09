@@ -78,8 +78,7 @@ Plan defaults (phase-4 plan §5 G4.4) unless the row says otherwise: 2 workers, 
 |---|---|---|
 | Q1, Q1c, Q1w, Q1x | retain pair `<<Rk,Rk>>` (one document key) / consolidation pair `<<Cs,Cs>>` (one bank) / webhook pair `<<Wh,Wh>>` / `<<Rk,Cs>>`; worker symmetry | safety (`TypeOK`, `NoDoubleExecution`, `KeySerial`, `BankSerial`, `OwnedProcessing`, `RetryBound`, `CancelledStays`, `CancelledNeverClaimed`, `AllowedTransitions`) |
 | Q1n, Q1cn | Q1, Q1c without cancel and retry-op | as Q1 minus the cancel properties; separates N2/N3 from N1 |
-| Q1cL, Q1wL, Q1xL | Q1c, Q1w, Q1x without symmetry, `History = FALSE` | `Liveness` |
-| Q1L | Q1 without symmetry, `History = FALSE`, **1 slot per worker** | `Liveness` |
+| Q1L, Q1cL, Q1wL, Q1xL | Q1, Q1c, Q1w, Q1x without symmetry, `History = FALSE`, `lncheck: final` | `Liveness` |
 | Q2…Q9 | phase-4 plan §4 P4.25 (2 slots per worker) | the expected counterexamples |
 
 R4 mitigations used: `Tasks` = 2 with a configuration per type (plus one mixed pair), worker symmetry for safety,
@@ -87,10 +86,8 @@ a separate configuration per property group (safety / liveness), `ready[t]` inst
 three-task Q1 passed 150M distinct states in 28 min on 4 cores. TLC does not support symmetry for liveness, so the
 liveness configurations run without it; `History = FALSE` drops the observer variables `broken`/`doubleExec`, which
 no action reads (the liveness verdict is unchanged, the state count shrinks).
-Q1L is the one configuration below the plan defaults: with 2 slots per worker the retain-pair liveness check had
-18.1M distinct states and 1.3M states still queued when the 30-min limit hit (4 workers); with 1 slot it finishes
-(18.0M states, ~21 min). With a single key a claim takes at most one primary, so the second slot only adds
-interleavings where one worker, rather than two, holds two executors. Using 1 slot here needs the user's approval
-(P4.25 report).
+The liveness configurations run with TLC's `-lncheck final` (one temporal check on the full graph instead of
+periodic ones). Q1L is the one configuration over the 30-min budget: 43.4M distinct states, 44–51 min on 4
+workers, so its cfg sets `timeout-min: 90` (DV4-22, awaits the user's approval).
 `KeySerial`/`BankSerial` are checked at claim commit: `broken` records a commit that takes a row while a peer of
 another claim is `processing` (fold members share one claim, so the state-only form needs claim identity).
