@@ -507,6 +507,29 @@ def _gen_log(r):
     return {"mm": mm_row(r), "history": hist}
 
 
+def _gen_refresh_model(r):
+    dt = lambda: r.choice([None, {"$datetime": r.choice(["2026-03-07T12:00:00+00:00", "2026-03-07T12:00:00.5+05:45", "2026-03-07T12:00:00"])}])
+    retraction = {"fact_ids": r.sample(UUIDS, r.randint(0, 2)), "fact_texts": [text(r, 0, 3)], "applied": r.random() < 0.5,
+                  "deferred_reason": r.choice([None, text(r, 0, 3)])}
+    tool_call = {"tool": r.choice(TOOL_NAMES), "reason": r.choice([None, text(r, 0, 3)]), "input": {"query": text(r, 0, 2)},
+                 "output": r.choice([None, {"memories": []}]), "updated_at": dt(), "result_count": r.choice([None, 0, 3]),
+                 "duration_ms": r.randint(0, 9), "iteration": r.randint(0, 3), "started_at_ms": r.choice([0, 1765000000000])}
+    trace = {"recorded_at": dt(), "effective_mode": r.choice(["full", "delta", "bogus"]), "outcome": r.choice(OUTCOMES[:5]),
+             "tool_calls": [tool_call], "retraction": r.choice([None, retraction]), "warnings": [text(r, 0, 3)]}
+    cls, value = r.choice([
+        ("RefreshMentalModelOperationDetails", {"outcome": r.choice(OUTCOMES), "failure_reason": r.choice(FAILURES + [None])}),
+        ("MentalModelRefreshScope", {"tags": r.choice([None, r.sample(TAGS, 2)]), "tags_match": r.choice(TAGS_MATCH),
+                                     "tag_groups": r.choice([None, [tag_group(r)]]), "exclude_mental_models": r.random() < 0.5}),
+        ("MentalModelRefreshWindow", {"created_after": dt(), "created_before": {"$datetime": "2026-03-07T12:00:00+00:00"}, "watermark": dt()}),
+        ("MentalModelFactCounts", {"retrieved": {"world": r.randint(0, 5)}, "used": {}}),
+        ("MentalModelDeltaOperations", {"applied": [{"op": "append_block"}], "skipped": []}),
+        ("MentalModelRetraction", retraction),
+        ("MentalModelTraceToolCall", tool_call),
+        ("MentalModelRefreshTrace", trace),
+    ])
+    return {"cls": cls, "value": value}
+
+
 def _gen_store_rrf(r):
     mids = r.sample(UUIDS, r.randint(0, 5))
     rows = [{"id": f"p{i}", "mental_model_id": r.choice(UUIDS)} for i in range(r.randint(0, 6))]
@@ -583,6 +606,7 @@ def generators():
         "mm.delta_failure_reason": lambda r: {"fallback": r.choice(FAILURES + [None])},
         "mm.resolve_min_refresh_interval": lambda r: {"trigger": r.choice([trigger(r), json.dumps(trigger(r)), "{bad"]),
                                                       "bank_config": r.choice([{}, {"mental_model_min_refresh_interval_seconds": r.choice([0, 60, "30", "x", None, -4, 1.9])}])},
+        "mm.refresh_model_dump": _gen_refresh_model,
         "pages.page_type": lambda r: {"tags": r.choice([None, r.sample(TAGS + ["type: doc ", "type:a", "type:b"], r.randint(0, 5))])},
         "pages.frontmatter": lambda r: {"mm": mm_row(r)},
         "pages.render_frontmatter": lambda r: {"fm": {k: r.choice([None, [], [text(r, 0, 2)], text(r, 0, 3), 5, True, 'a"b\\c\nd\re']) for k in r.sample(["id", "type", "title", "tags", "x"], r.randint(0, 5))}},

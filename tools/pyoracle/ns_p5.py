@@ -476,6 +476,29 @@ def _resolve_min_refresh_interval(a):
     return me._resolve_min_refresh_interval(None, a.get("trigger"), _arg(a, "bank_config", dict))
 
 
+REFRESH_MODELS = (
+    "RefreshMentalModelOperationDetails",
+    "MentalModelRefreshScope",
+    "MentalModelRefreshWindow",
+    "MentalModelFactCounts",
+    "MentalModelDeltaOperations",
+    "MentalModelRetraction",
+    "MentalModelTraceToolCall",
+    "MentalModelRefreshTrace",
+    "MentalModelDryRunRefreshResult",
+)
+
+
+@fn("mm.refresh_model_dump")
+def _refresh_model_dump(a):
+    """model_dump(mode="json") of a mental_model_refresh model validated from value (decode_tags)."""
+    name = _arg(a, "cls", str)
+    if name not in REFRESH_MODELS:
+        raise OracleArgError(f"unknown refresh model {name!r}")
+    cls = getattr(_hs("engine.mental_model_refresh"), name)
+    return cls.model_validate(decode_tags(_arg(a, "value", dict))).model_dump(mode="json")
+
+
 # ---- pages.* -------------------------------------------------------------------------------
 
 
