@@ -1,0 +1,44 @@
+# Cancel at a retain checkpoint (07 §7): with a 40-token budget and 120-character chunks, one async retain of a
+# three-chunk document runs as one child split into sub-batches. The child is held at its first sub-batch's
+# extraction request and cancelled there (the cancel rolls the parent up to cancelled). Released, the first
+# sub-batch finishes; the liveness check before the second sees the cancel, so the rest is never extracted and
+# the child stays cancelled with no completion side effects.
+name: Q15-cancel-checkpoint
+corpus: phase4/qmw
+faults:
+  - {name: hold-first-slice, scope: llm, match: "Lindqvist", hold: first-slice, times: 1}
+steps:
+  - restart_server: {env: {HINDSIGHT_API_RETAIN_BATCH_TOKENS: "40", HINDSIGHT_API_RETAIN_CHUNK_SIZE: "120"}}
+  - name: retain
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/q15-cancel-checkpoint/memories
+      body:
+        items:
+          - content: "Astrid Lindqvist repaired the old lighthouse lamp on the island of Gotska Sandön in May.\n\nJohan Ek keeps a small apiary behind the ferry terminal in Nynäshamn every summer.\n\nMaja Berg sails the mail boat between Utö and Dalarö twice a week in winter."
+            timestamp: "2026-05-04T09:00:00+02:00"
+            document_id: archipelago
+        async: true
+      capture: {op: operation_id}
+  - wait_held: first-slice
+  - name: parent-running
+    quiesce: false
+    http:
+      method: GET
+      path: "/v1/default/banks/q15-cancel-checkpoint/operations/${op}"
+      capture: {child: child_operations.0.operation_id}
+  - name: cancel-child
+    quiesce: false
+    http: {method: DELETE, path: "/v1/default/banks/q15-cancel-checkpoint/operations/${child}"}
+  - release: first-slice
+  - name: child-cancelled
+    http: {method: GET, path: "/v1/default/banks/q15-cancel-checkpoint/operations/${child}"}
+  - name: parent-cancelled
+    http: {method: GET, path: "/v1/default/banks/q15-cancel-checkpoint/operations/${op}"}
+  - name: documents
+    http: {method: GET, path: /v1/default/banks/q15-cancel-checkpoint/documents}
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/q15-cancel-checkpoint/operations}
+  - dump:
+  - invariants:

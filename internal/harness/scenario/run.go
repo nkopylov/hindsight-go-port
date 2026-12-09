@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -503,6 +504,14 @@ func capture(body []byte, dotted string) (string, error) {
 		return "", err
 	}
 	for _, k := range strings.Split(dotted, ".") {
+		if list, ok := v.([]any); ok {
+			i, err := strconv.Atoi(k)
+			if err != nil || i < 0 || i >= len(list) {
+				return "", fmt.Errorf("%s: no index %q in a list of %d", dotted, k, len(list))
+			}
+			v = list[i]
+			continue
+		}
 		m, ok := v.(map[string]any)
 		if !ok {
 			return "", fmt.Errorf("%s: %q is not inside an object", dotted, k)
