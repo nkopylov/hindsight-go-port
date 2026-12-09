@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r20-same/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Lorcan Quell fixed the leaking radiator in the village hall kitchen on Monday.",
+        "timestamp": "2026-02-23T12:00:00+00:00",
+        "document_id": "hall-kitchen"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r20-same",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "2927f510-5461-459d-8263-2d91159a449e",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Lorcan Quell fixed the leaking radiator in the village hall kitchen on Monday.",
+        "document_id": "hall-kitchen",
+        "timestamp": "T0-507600.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r20-same",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

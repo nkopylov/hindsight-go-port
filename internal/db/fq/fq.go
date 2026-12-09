@@ -36,6 +36,12 @@ func WithSchema(ctx context.Context, schema string) context.Context {
 	return context.WithValue(ctx, schemaKey{}, schema)
 }
 
+// CurrentSchema is the schema ctx carries, or "" when no caller was authenticated on it.
+func CurrentSchema(ctx context.Context) string {
+	s, _ := ctx.Value(schemaKey{}).(string)
+	return s
+}
+
 // Names resolves names against the configured schema (HINDSIGHT_API_DATABASE_SCHEMA).
 type Names struct {
 	Configured string

@@ -1,0 +1,373 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/locomo-r49/operations",
+  "status": 200,
+  "body": {
+    "bank_id": "locomo-r49",
+    "total": 8,
+    "limit": 20,
+    "offset": 0,
+    "operations": [
+      {
+        "id": "d392d275-0a4f-4600-9da6-327e75c6e760",
+        "task_type": "retain",
+        "operation_id": "d392d275-0a4f-4600-9da6-327e75c6e760",
+        "operation_type": "retain",
+        "items_count": 1,
+        "document_id": "session_7",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:00:00+00:00",
+        "updated_at": "2026-03-01T09:00:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": {
+          "stage": "storing",
+          "at": "2026-03-01T09:00:00+00:00",
+          "processed": 2,
+          "total": 2,
+          "detail": {
+            "facts_committed": 20
+          }
+        }
+      },
+      {
+        "id": "d5ace509-4694-4cbd-b7b8-f2356390e62c",
+        "task_type": "batch_retain",
+        "operation_id": "d5ace509-4694-4cbd-b7b8-f2356390e62c",
+        "operation_type": "batch_retain",
+        "items_count": 1,
+        "document_id": "session_7",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:00:00+00:00",
+        "updated_at": "2026-03-01T09:00:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": null
+      },
+      {
+        "id": "6d3363f3-543f-4d7d-ae2c-6c81ea91bc22",
+        "task_type": "retain",
+        "operation_id": "6d3363f3-543f-4d7d-ae2c-6c81ea91bc22",
+        "operation_type": "retain",
+        "items_count": 1,
+        "document_id": "session_8",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:00:00+00:00",
+        "updated_at": "2026-03-01T09:00:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": {
+          "stage": "storing",
+          "at": "2026-03-01T09:00:00+00:00",
+          "processed": 2,
+          "total": 2,
+          "detail": {
+            "facts_committed": 20
+          }
+        }
+      },
+      {
+        "id": "43feb1f4-2940-4d76-a82d-a55bdeb7411b",
+        "task_type": "batch_retain",
+        "operation_id": "43feb1f4-2940-4d76-a82d-a55bdeb7411b",
+        "operation_type": "batch_retain",
+        "items_count": 1,
+        "document_id": "session_8",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:00:00+00:00",
+        "updated_at": "2026-03-01T09:00:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": null
+      },
+      {
+        "id": "0f1d1f5a-bdec-4e3a-adfc-91a9006e7932",
+        "task_type": "batch_retain",
+        "operation_id": "0f1d1f5a-bdec-4e3a-adfc-91a9006e7932",
+        "operation_type": "batch_retain",
+        "items_count": 1,
+        "document_id": "session_9",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:00:00+00:00",
+        "updated_at": "2026-03-01T09:00:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": null
+      },
+      {
+        "id": "8df515f7-d9cf-4d43-96dd-ad66f5d62fa6",
+        "task_type": "retain",
+        "operation_id": "8df515f7-d9cf-4d43-96dd-ad66f5d62fa6",
+        "operation_type": "retain",
+        "items_count": 1,
+        "document_id": "session_9",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:00:00+00:00",
+        "updated_at": "2026-03-01T09:00:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": {
+          "stage": "storing",
+          "at": "2026-03-01T09:00:00+00:00",
+          "processed": 1,
+          "total": 1,
+          "detail": {
+            "facts_committed": 10
+          }
+        }
+      },
+      {
+        "id": "2710881d-50b3-4f37-b32e-3cdfa2a5d660",
+        "task_type": "batch_retain",
+        "operation_id": "2710881d-50b3-4f37-b32e-3cdfa2a5d660",
+        "operation_type": "batch_retain",
+        "items_count": 1,
+        "document_id": "session_10",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:00:00+00:00",
+        "updated_at": "2026-03-01T09:00:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": null
+      },
+      {
+        "id": "ebbfad77-3237-4204-95d2-93b6ce7e851d",
+        "task_type": "retain",
+        "operation_id": "ebbfad77-3237-4204-95d2-93b6ce7e851d",
+        "operation_type": "retain",
+        "items_count": 1,
+        "document_id": "session_10",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:00:00+00:00",
+        "updated_at": "2026-03-01T09:00:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": {
+          "stage": "storing",
+          "at": "2026-03-01T09:00:00+00:00",
+          "processed": 2,
+          "total": 2,
+          "detail": {
+            "facts_committed": 20
+          }
+        }
+      }
+    ]
+  },
+  "normalized_body": {
+    "bank_id": "locomo-r49",
+    "limit": 20,
+    "offset": 0,
+    "operations": [
+      {
+        "created_at": "T0+0.000000",
+        "details": null,
+        "document_id": "session_7",
+        "error_message": null,
+        "filename": null,
+        "id": "OP2",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP2",
+        "operation_type": "retain",
+        "progress": {
+          "at": "T0+0.000000",
+          "detail": {
+            "facts_committed": 20
+          },
+          "processed": 2,
+          "stage": "storing",
+          "total": 2
+        },
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "retain",
+        "updated_at": "T0+0.000000"
+      },
+      {
+        "created_at": "T0+0.000000",
+        "details": null,
+        "document_id": "session_7",
+        "error_message": null,
+        "filename": null,
+        "id": "OP6",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP6",
+        "operation_type": "batch_retain",
+        "progress": null,
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "batch_retain",
+        "updated_at": "T0+0.000000"
+      },
+      {
+        "created_at": "T0+0.000000",
+        "details": null,
+        "document_id": "session_8",
+        "error_message": null,
+        "filename": null,
+        "id": "OP3",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP3",
+        "operation_type": "retain",
+        "progress": {
+          "at": "T0+0.000000",
+          "detail": {
+            "facts_committed": 20
+          },
+          "processed": 2,
+          "stage": "storing",
+          "total": 2
+        },
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "retain",
+        "updated_at": "T0+0.000000"
+      },
+      {
+        "created_at": "T0+0.000000",
+        "details": null,
+        "document_id": "session_8",
+        "error_message": null,
+        "filename": null,
+        "id": "OP7",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP7",
+        "operation_type": "batch_retain",
+        "progress": null,
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "batch_retain",
+        "updated_at": "T0+0.000000"
+      },
+      {
+        "created_at": "T0+0.000000",
+        "details": null,
+        "document_id": "session_9",
+        "error_message": null,
+        "filename": null,
+        "id": "OP8",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP8",
+        "operation_type": "batch_retain",
+        "progress": null,
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "batch_retain",
+        "updated_at": "T0+0.000000"
+      },
+      {
+        "created_at": "T0+0.000000",
+        "details": null,
+        "document_id": "session_9",
+        "error_message": null,
+        "filename": null,
+        "id": "OP4",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP4",
+        "operation_type": "retain",
+        "progress": {
+          "at": "T0+0.000000",
+          "detail": {
+            "facts_committed": 10
+          },
+          "processed": 1,
+          "stage": "storing",
+          "total": 1
+        },
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "retain",
+        "updated_at": "T0+0.000000"
+      },
+      {
+        "created_at": "T0+0.000000",
+        "details": null,
+        "document_id": "session_10",
+        "error_message": null,
+        "filename": null,
+        "id": "OP5",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP5",
+        "operation_type": "batch_retain",
+        "progress": null,
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "batch_retain",
+        "updated_at": "T0+0.000000"
+      },
+      {
+        "created_at": "T0+0.000000",
+        "details": null,
+        "document_id": "session_10",
+        "error_message": null,
+        "filename": null,
+        "id": "OP1",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP1",
+        "operation_type": "retain",
+        "progress": {
+          "at": "T0+0.000000",
+          "detail": {
+            "facts_committed": 20
+          },
+          "processed": 2,
+          "stage": "storing",
+          "total": 2
+        },
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "retain",
+        "updated_at": "T0+0.000000"
+      }
+    ],
+    "total": 8
+  }
+}

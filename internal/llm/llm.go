@@ -1,0 +1,87 @@
+// Package llm is the provider-independent LLM layer: the provider interface, call results and
+// token usage, the error taxonomy, retry defaults, output sanitizing, re-ask messages and the
+// concurrency permits every call takes.
+package llm
+
+import "context"
+
+// Message is one chat message. Content is always text (P2-DV-6).
+type Message struct {
+	Role    string `json:"role"`
+	Content string `json:"content"`
+}
+
+// ResponseFormat is a structured-output request; providers type-assert to the concrete formats
+// they support.
+type ResponseFormat interface {
+	// FormatName is the model class name the trace records as "response_schema".
+	FormatName() string
+}
+
+// Request is what a caller hands Provider.Call. Nil pointers mean "not set by the caller".
+type Request struct {
+	Messages            []Message
+	ResponseFormat      ResponseFormat
+	MaxCompletionTokens *int
+	Temperature         *float64
+	Scope               string
+	MaxRetries          *int
+	InitialBackoff      *float64
+	MaxBackoff          *float64
+	SkipValidation      bool
+	StrictSchema        *bool
+}
+
+// CallParams is a Request with the retry policy and strict-schema flag resolved, as a provider
+// implementation receives it.
+type CallParams struct {
+	Messages            []Message
+	ResponseFormat      ResponseFormat
+	MaxCompletionTokens *int
+	Temperature         *float64
+	Scope               string
+	MaxRetries          int
+	InitialBackoff      float64
+	MaxBackoff          float64
+	SkipValidation      bool
+	StrictSchema        bool
+	// AttemptPermits is set for providers with attempt-scoped concurrency: each upstream attempt
+	// runs between it and the release it returns, so backoff sleeps hold no permit.
+	AttemptPermits func(context.Context) (release func(), err error)
+}
+
+// Interface is one provider implementation (openai-compatible, Anthropic, Gemini, mock).
+type Interface interface {
+	Call(ctx context.Context, p CallParams) (Result, error)
+	VerifyConnection(ctx context.Context) error
+	SupportsAttemptScopedConcurrency() bool
+	Cleanup() error
+}
+
+// Result is one call's response and cost. Content is the text, or the parsed JSON value (nil,
+// bool, string, int64, *big.Int, float64, []any, *pyjson.OrderedMap) when a ResponseFormat was
+// given, or a provider's own validated value.
+type Result struct {
+	Content any
+	Usage   TokenUsage
+}
+
+// TokenUsage counts the tokens of one or more calls.
+type TokenUsage struct {
+	InputTokens    int64 `json:"input_tokens"`
+	OutputTokens   int64 `json:"output_tokens"`
+	TotalTokens    int64 `json:"total_tokens"`
+	CachedTokens   int64 `json:"cached_tokens"`
+	ThoughtsTokens int64 `json:"thoughts_tokens"`
+}
+
+// Add sums the five counters field by field.
+func (u TokenUsage) Add(o TokenUsage) TokenUsage {
+	return TokenUsage{
+		InputTokens:    u.InputTokens + o.InputTokens,
+		OutputTokens:   u.OutputTokens + o.OutputTokens,
+		TotalTokens:    u.TotalTokens + o.TotalTokens,
+		CachedTokens:   u.CachedTokens + o.CachedTokens,
+		ThoughtsTokens: u.ThoughtsTokens + o.ThoughtsTokens,
+	}
+}

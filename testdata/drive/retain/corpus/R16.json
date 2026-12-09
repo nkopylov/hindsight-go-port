@@ -1,0 +1,216 @@
+{
+ "name": "retain-corpus-R16-append-fold-x5-ru",
+ "description": "P2.27c: the accepted retain requests of corpus/retain/R16-append-fold-x5-ru.yaml as retain_batch calls (api_retain's content dicts; an async request gets a processing operation row so the facts_committed checkpoint lands), then the invariants.",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "r16-fold"
+   }
+  },
+  {
+   "name": "02-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload) VALUES ('00000000-0000-4000-8000-000000016001', 'r16-fold', 'retain', 'processing', 'drive', now(), '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "03-append-1",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r16-fold",
+    "contents": [
+     {
+      "content": "[{\"role\": \"user\", \"content\": \"Ход 1: напомни, что Полина Савчук везёт на дачу рассаду.\"}, {\"role\": \"assistant\", \"content\": \"Запомнил, ход 1.\"}]",
+      "event_date": {
+       "$dt": "2026-03-01T10:00:00+03:00"
+      },
+      "metadata": {
+       "session_id": "dacha",
+       "platform": "telegram"
+      },
+      "document_id": "dacha-session",
+      "tags": [
+       "session:dacha"
+      ],
+      "observation_scopes": "shared",
+      "update_mode": "append"
+     }
+    ],
+    "operation_id": "00000000-0000-4000-8000-000000016001"
+   },
+   "dump": true
+  },
+  {
+   "name": "04-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1m"
+   }
+  },
+  {
+   "name": "05-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload) VALUES ('00000000-0000-4000-8000-000000016004', 'r16-fold', 'retain', 'processing', 'drive', now(), '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "06-append-2",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r16-fold",
+    "contents": [
+     {
+      "content": "[{\"role\": \"user\", \"content\": \"Ход 2: напомни, что Полина Савчук везёт на дачу лопаты.\"}, {\"role\": \"assistant\", \"content\": \"Запомнил, ход 2.\"}]",
+      "event_date": {
+       "$dt": "2026-03-01T10:01:00+03:00"
+      },
+      "metadata": {
+       "session_id": "dacha",
+       "platform": "telegram"
+      },
+      "document_id": "dacha-session",
+      "tags": [
+       "session:dacha"
+      ],
+      "observation_scopes": "shared",
+      "update_mode": "append"
+     }
+    ],
+    "operation_id": "00000000-0000-4000-8000-000000016004"
+   },
+   "dump": true
+  },
+  {
+   "name": "07-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1m"
+   }
+  },
+  {
+   "name": "08-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload) VALUES ('00000000-0000-4000-8000-000000016007', 'r16-fold', 'retain', 'processing', 'drive', now(), '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "09-append-3",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r16-fold",
+    "contents": [
+     {
+      "content": "[{\"role\": \"user\", \"content\": \"Ход 3: напомни, что Полина Савчук везёт на дачу шланг.\"}, {\"role\": \"assistant\", \"content\": \"Запомнил, ход 3.\"}]",
+      "event_date": {
+       "$dt": "2026-03-01T10:02:00+03:00"
+      },
+      "metadata": {
+       "session_id": "dacha",
+       "platform": "telegram"
+      },
+      "document_id": "dacha-session",
+      "tags": [
+       "session:dacha"
+      ],
+      "observation_scopes": "shared",
+      "update_mode": "append"
+     }
+    ],
+    "operation_id": "00000000-0000-4000-8000-000000016007"
+   },
+   "dump": true
+  },
+  {
+   "name": "10-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1m"
+   }
+  },
+  {
+   "name": "11-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload) VALUES ('00000000-0000-4000-8000-000000016010', 'r16-fold', 'retain', 'processing', 'drive', now(), '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "12-append-4",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r16-fold",
+    "contents": [
+     {
+      "content": "[{\"role\": \"user\", \"content\": \"Ход 4: напомни, что Полина Савчук везёт на дачу гамак.\"}, {\"role\": \"assistant\", \"content\": \"Запомнил, ход 4.\"}]",
+      "event_date": {
+       "$dt": "2026-03-01T10:03:00+03:00"
+      },
+      "metadata": {
+       "session_id": "dacha",
+       "platform": "telegram"
+      },
+      "document_id": "dacha-session",
+      "tags": [
+       "session:dacha"
+      ],
+      "observation_scopes": "shared",
+      "update_mode": "append"
+     }
+    ],
+    "operation_id": "00000000-0000-4000-8000-000000016010"
+   },
+   "dump": true
+  },
+  {
+   "name": "13-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1m"
+   }
+  },
+  {
+   "name": "14-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload) VALUES ('00000000-0000-4000-8000-000000016013', 'r16-fold', 'retain', 'processing', 'drive', now(), '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "15-append-5",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r16-fold",
+    "contents": [
+     {
+      "content": "[{\"role\": \"user\", \"content\": \"Ход 5: напомни, что Полина Савчук везёт на дачу мангал.\"}, {\"role\": \"assistant\", \"content\": \"Запомнил, ход 5.\"}]",
+      "event_date": {
+       "$dt": "2026-03-01T10:04:00+03:00"
+      },
+      "metadata": {
+       "session_id": "dacha",
+       "platform": "telegram"
+      },
+      "document_id": "dacha-session",
+      "tags": [
+       "session:dacha"
+      ],
+      "observation_scopes": "shared",
+      "update_mode": "append"
+     }
+    ],
+    "operation_id": "00000000-0000-4000-8000-000000016013"
+   },
+   "dump": true
+  },
+  {
+   "name": "16-invariants",
+   "op": "invariants",
+   "args": {}
+  }
+ ]
+}

@@ -1,0 +1,137 @@
+{
+ "name": "retain-corpus-R44-hermes-session-ru",
+ "description": "P2.27c: the accepted retain requests of corpus/retain/R44-hermes-session-ru.yaml as retain_batch calls (api_retain's content dicts; an async request gets a processing operation row so the facts_committed checkpoint lands), then the invariants.",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "hermes-r44"
+   }
+  },
+  {
+   "name": "02-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload) VALUES ('3f0c1a52-0d4e-4b8a-9a51-000000004401', 'hermes-r44', 'retain', 'processing', 'drive', now(), '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "03-turn-1",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "hermes-r44",
+    "contents": [
+     {
+      "content": "[{\"role\": \"user\", \"content\": \"Пользователь: Запомни, что у Алины день рождения 14 марта.\", \"timestamp\": \"2026-03-01T10:15:00+01:00\"}, {\"role\": \"assistant\", \"content\": \"Ассистент: Запомнил: день рождения Алины — 14 марта.\", \"timestamp\": \"2026-03-01T10:15:00+01:00\"}]",
+      "event_date": {
+       "$dt": "2026-03-01T10:15:00+01:00"
+      },
+      "context": "conversation between Hermes Agent and the User",
+      "metadata": {
+       "session_id": "20260301_101500_r44abc",
+       "platform": "telegram"
+      },
+      "document_id": "20260301_101500_r44abc",
+      "tags": [
+       "session:20260301_101500_r44abc"
+      ],
+      "observation_scopes": "shared",
+      "update_mode": "append"
+     }
+    ],
+    "operation_id": "3f0c1a52-0d4e-4b8a-9a51-000000004401"
+   },
+   "dump": true
+  },
+  {
+   "name": "04-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "5m"
+   }
+  },
+  {
+   "name": "05-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload) VALUES ('3f0c1a52-0d4e-4b8a-9a51-000000004402', 'hermes-r44', 'retain', 'processing', 'drive', now(), '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "06-turn-2",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "hermes-r44",
+    "contents": [
+     {
+      "content": "[{\"role\": \"user\", \"content\": \"Пользователь: Она любит ромашки, а не розы.\", \"timestamp\": \"2026-03-01T10:20:00+01:00\"}, {\"role\": \"assistant\", \"content\": \"Ассистент: Понял, ромашки вместо роз.\", \"timestamp\": \"2026-03-01T10:20:00+01:00\"}]",
+      "event_date": {
+       "$dt": "2026-03-01T10:20:00+01:00"
+      },
+      "context": "conversation between Hermes Agent and the User",
+      "metadata": {
+       "session_id": "20260301_101500_r44abc",
+       "platform": "telegram"
+      },
+      "document_id": "20260301_101500_r44abc",
+      "tags": [
+       "session:20260301_101500_r44abc"
+      ],
+      "observation_scopes": "shared",
+      "update_mode": "append"
+     }
+    ],
+    "operation_id": "3f0c1a52-0d4e-4b8a-9a51-000000004402"
+   },
+   "dump": true
+  },
+  {
+   "name": "07-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "5m"
+   }
+  },
+  {
+   "name": "08-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload) VALUES ('3f0c1a52-0d4e-4b8a-9a51-000000004403', 'hermes-r44', 'retain', 'processing', 'drive', now(), '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "09-turn-3",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "hermes-r44",
+    "contents": [
+     {
+      "content": "[{\"role\": \"user\", \"content\": \"Пользователь: Подарок закажем в мастерской у Тимура Левады.\", \"timestamp\": \"2026-03-01T10:25:00+01:00\"}, {\"role\": \"assistant\", \"content\": \"Ассистент: Хорошо, подарок у Тимура Левады.\", \"timestamp\": \"2026-03-01T10:25:00+01:00\"}]",
+      "event_date": {
+       "$dt": "2026-03-01T10:25:00+01:00"
+      },
+      "context": "conversation between Hermes Agent and the User",
+      "metadata": {
+       "session_id": "20260301_101500_r44abc",
+       "platform": "telegram"
+      },
+      "document_id": "20260301_101500_r44abc",
+      "tags": [
+       "session:20260301_101500_r44abc"
+      ],
+      "observation_scopes": "shared",
+      "update_mode": "append"
+     }
+    ],
+    "operation_id": "3f0c1a52-0d4e-4b8a-9a51-000000004403"
+   },
+   "dump": true
+  },
+  {
+   "name": "10-invariants",
+   "op": "invariants",
+   "args": {}
+  }
+ ]
+}

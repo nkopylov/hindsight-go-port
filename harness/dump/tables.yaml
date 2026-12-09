@@ -16,6 +16,9 @@ volatile_json_keys:
 error_class_json_keys:
   - {key: "last_retry_error", reason: "same text as async_operations.error_message on retry; Python tracebacks are not reproducible (07 F9)"}
 
+traceback_json_keys:
+  - {key: "error_message", reason: "P2-DV-8, H-34: the worker's generic failure path appends a Python traceback (absolute paths, cut at 5000 characters); Go writes the message without it, so API responses compare the text before the traceback"}
+
 unordered_json_lists:
   - {key: observations_created.ids, total: count, reason: "document_history.ObservationIdSample.of: sorted(set(ids))[:MAX_IDS=100] orders observation ids by random UUID value, and above 100 that order also picks which ids are kept (H-25: length only) (found by the P0.8 smoke repeat)"}
   - {key: observations_updated.ids, total: count, reason: "document_history.ObservationIdSample.of: sorted(set(ids))[:MAX_IDS=100] orders observation ids by random UUID value, and above 100 that order also picks which ids are kept (H-25: length only)"}
@@ -56,13 +59,17 @@ tables:
   llm_requests:
     policy: multiset
     reason: "ids, span/trace ids, times, duration_ms and input/output are excluded: the hsreplay log already proves request equality"
-    columns: [bank_id, operation, scope, status, provider, model, input_tokens, output_tokens, cached_tokens, thoughts_tokens]
+    columns: [bank_id, operation, scope, status, provider, model, input_tokens, output_tokens, cached_tokens, thoughts_tokens, llm_info]
+    transforms:
+      - {column: llm_info, transform: input_count, reason: "only llm_info.input_count (texts per embedding/rerank request) is state the policy compares; request params, finish_reason and tool names repeat what the hsreplay log already proves"}
     exclude_rows:
       - {column: scope, value: verification, reason: "H-30: the startup LLM check's row is written by a 0.5 s flush timer that skips or fails the INSERT while the pool or the migrations are not ready, so it is present or not by timing (P0.27, S15b/S21f); the startup request itself is still compared in the proxy's startup pseudo-step"}
+    sum_rows:
+      - {column: scope, pattern: "embedding_*", columns: [input_tokens, llm_info], reason: "P2-DV-2 (plan phase 2 §5 G2.4): Python's CoalescingEmbedder merges concurrent embedding calls into one request and one row, timing-dependent; Go writes a row per request. Rows equal outside input_tokens and llm_info (= input_count) are compared as one row with both sums; the texts themselves are compared per text in the proxy's request multiset"}
   memory_links:
     policy: exact
     float_tol:
-      - {column: weight, reason: "computed through libm (cosine/decay); last-ulp differences between runtimes (14 §8.3)"}
+      - {column: weight, key: link_type, value: semantic, tol: 0.00001, band: 0.7, reason: "computed through libm (cosine/decay); last-ulp differences between runtimes (14 §8.3). Semantic links follow P2-DV-9: the delta path's within-batch weights are float32 BLAS in Python and float64 in Go (up to ~2e-6 apart), so semantic weights compare within 1e-5 and a semantic pair present on one side only is accepted when its weight is within 1e-5 of the 0.7 threshold; hsdump cannot tell within-batch from ANN links, so the rule covers the whole link type"}
   memory_units:
     policy: exact
     unordered_arrays:

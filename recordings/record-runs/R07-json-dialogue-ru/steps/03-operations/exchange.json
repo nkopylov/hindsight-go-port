@@ -1,0 +1,109 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r07-dialogue/operations",
+  "status": 200,
+  "body": {
+    "bank_id": "r07-dialogue",
+    "total": 2,
+    "limit": 20,
+    "offset": 0,
+    "operations": [
+      {
+        "id": "5bbfe472-4c8b-4e38-82d5-30349407f028",
+        "task_type": "batch_retain",
+        "operation_id": "5bbfe472-4c8b-4e38-82d5-30349407f028",
+        "operation_type": "batch_retain",
+        "items_count": 1,
+        "document_id": "dacha-chat",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:00:00+00:00",
+        "updated_at": "2026-03-01T09:00:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": null
+      },
+      {
+        "id": "afd3b432-97ed-4022-8437-fdd98e45e26c",
+        "task_type": "retain",
+        "operation_id": "afd3b432-97ed-4022-8437-fdd98e45e26c",
+        "operation_type": "retain",
+        "items_count": 1,
+        "document_id": "dacha-chat",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:00:00+00:00",
+        "updated_at": "2026-03-01T09:00:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": {
+          "stage": "storing",
+          "at": "2026-03-01T09:00:00+00:00",
+          "processed": 3,
+          "total": 3,
+          "detail": {
+            "facts_committed": 26
+          }
+        }
+      }
+    ]
+  },
+  "normalized_body": {
+    "bank_id": "r07-dialogue",
+    "limit": 20,
+    "offset": 0,
+    "operations": [
+      {
+        "created_at": "T0+0.000000",
+        "details": null,
+        "document_id": "dacha-chat",
+        "error_message": null,
+        "filename": null,
+        "id": "OP2",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP2",
+        "operation_type": "batch_retain",
+        "progress": null,
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "batch_retain",
+        "updated_at": "T0+0.000000"
+      },
+      {
+        "created_at": "T0+0.000000",
+        "details": null,
+        "document_id": "dacha-chat",
+        "error_message": null,
+        "filename": null,
+        "id": "OP1",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP1",
+        "operation_type": "retain",
+        "progress": {
+          "at": "T0+0.000000",
+          "detail": {
+            "facts_committed": 26
+          },
+          "processed": 3,
+          "stage": "storing",
+          "total": 3
+        },
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "retain",
+        "updated_at": "T0+0.000000"
+      }
+    ],
+    "total": 2
+  }
+}

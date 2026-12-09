@@ -1,0 +1,175 @@
+package retain
+
+import (
+	"fmt"
+	"regexp"
+	"sort"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
+	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
+	"github.com/nkopylov/hindsight-go-port/internal/pyval"
+	"github.com/nkopylov/hindsight-go-port/prompts"
+)
+
+var (
+	userMessageTemplate       = prompts.Text("retain/user_message")
+	missionPreambleTemplate   = prompts.Text("retain/mission_preamble")
+	narratorTemplate          = prompts.Text("retain/narrator")
+	narratorContextPrecedence = prompts.Text("retain/narrator_context_precedence")
+	attachmentsTemplate       = prompts.Text("retain/attachments")
+	shapeRepairTemplate       = prompts.Text("retain/shape_repair")
+
+	placeholderRE = regexp.MustCompile(`⟦hs-att:[0-9a-f]{12}⟧`)
+)
+
+// MetadataItem is one metadata entry, in the caller's order.
+type MetadataItem struct {
+	Key, Value string
+}
+
+// Chunk is what one extraction call knows about its chunk.
+type Chunk struct {
+	Text      string
+	Index     int
+	Total     int
+	EventDate *pyiso.DateTime
+	Context   string
+	Metadata  []MetadataItem
+	AgentName string
+}
+
+// ChunkPromptParts is exactly what one extraction call sends.
+type ChunkPromptParts struct {
+	SystemPrompt string
+	UserMessage  string
+	Schema       Schema
+}
+
+// BuildChunkPromptParts renders both messages for one chunk. ep, when not nil, is the extraction
+// prompt already built for c.
+func BuildChunkPromptParts(c Config, ch Chunk, ep *ExtractionPrompt) (ChunkPromptParts, error) {
+	if ep == nil {
+		built, err := BuildExtractionPrompt(c)
+		if err != nil {
+			return ChunkPromptParts{}, err
+		}
+		ep = &built
+	}
+	user, err := BuildUserMessage(ch, MissionPreamble(c.Mission), c.OutputLanguage, usesCustomInstructions(c))
+	if err != nil {
+		return ChunkPromptParts{}, err
+	}
+	return ChunkPromptParts{SystemPrompt: ep.SystemPrompt, UserMessage: user, Schema: ep.Schema}, nil
+}
+
+// MissionPreamble is the bank's retain mission as the user-message prefix, "" when unset. The
+// mission is inserted raw: the user message never goes through str.format.
+func MissionPreamble(mission string) string {
+	if mission == "" {
+		return ""
+	}
+	return mustFormat(missionPreambleTemplate, map[string]any{"retain_mission": mission})
+}
+
+// NumberingPhrase names the attachments: "1" for one, "1 to N" beyond.
+func NumberingPhrase(count int) string {
+	if count <= 1 {
+		return "1"
+	}
+	return "1 to " + strconv.Itoa(count)
+}
+
+// FormatEventDate renders an event date as "Weekday, Month DD, YYYY (isoformat)"; a naive value is
+// read as UTC, and a year-1/9999 placeholder is a ValueError.
+func FormatEventDate(d pyiso.DateTime) (string, error) {
+	if pyiso.IsPlaceholderDate(d) {
+		return "", pyval.ValueError(fmt.Sprintf("Date year %d is a placeholder, not a date.", d.Year))
+	}
+	if !d.Aware {
+		d.Aware, d.OffsetUS = true, 0
+	}
+	wall := time.Date(d.Year, time.Month(d.Month), d.Day, 0, 0, 0, 0, time.UTC)
+	return fmt.Sprintf("%s, %s %02d, %d (%s)", wall.Weekday(), wall.Month(), d.Day, d.Year, d.Isoformat()), nil
+}
+
+// BuildUserMessage renders the extraction user message for one chunk.
+func BuildUserMessage(ch Chunk, missionPreamble, outputLanguage string, customInstructions bool) (string, error) {
+	chunk := llm.SanitizeText(ch.Text)
+	context := "none"
+	if ch.Context != "" {
+		context = llm.SanitizeText(ch.Context)
+	}
+	eventDate := "Unknown"
+	if ch.EventDate != nil {
+		s, err := FormatEventDate(*ch.EventDate)
+		if err != nil {
+			return "", err
+		}
+		eventDate = s
+	}
+	metadata := ""
+	if len(ch.Metadata) > 0 {
+		lines := make([]string, len(ch.Metadata))
+		for i, m := range ch.Metadata {
+			lines[i] = "  " + m.Key + ": " + m.Value
+		}
+		metadata = "\nMetadata:\n" + strings.Join(lines, "\n")
+	}
+	narrator := ""
+	if ch.AgentName != "" {
+		narrator = mustFormat(narratorTemplate, map[string]any{"agent_name": ch.AgentName})
+		if ch.Context != "" {
+			narrator += narratorContextPrecedence
+		}
+	}
+	attachments := ""
+	if n := len(placeholderRE.FindAllStringIndex(chunk, -1)); n > 0 {
+		attachments = mustFormat(attachmentsTemplate, map[string]any{"numbering": NumberingPhrase(n)})
+	}
+	var reminders strings.Builder
+	if r := pyfmt.RStrip(DefaultLanguageSection(languageReminder, outputLanguage)); r != "" {
+		reminders.WriteString("\n\n" + r)
+	}
+	if customInstructions {
+		reminders.WriteString("\n\n" + customInstructionsReminder)
+	}
+	return mustFormat(userMessageTemplate, map[string]any{
+		"mission_preamble":   missionPreamble,
+		"chunk_number":       strconv.Itoa(ch.Index + 1),
+		"total_chunks":       strconv.Itoa(ch.Total),
+		"event_date":         eventDate,
+		"context":            context,
+		"metadata_section":   metadata,
+		"narrator_section":   narrator,
+		"attachment_section": attachments,
+		"chunk":              chunk,
+		"reminders_section":  reminders.String(),
+	}), nil
+}
+
+// ShapeRepairMessage is the re-ask turn for facts that used none of the schema's keys; false when
+// either key list is empty.
+func ShapeRepairMessage(observedKeys, expectedKeys []string) (string, bool) {
+	if len(observedKeys) == 0 || len(expectedKeys) == 0 {
+		return "", false
+	}
+	observed := append([]string(nil), observedKeys...)
+	sort.Strings(observed)
+	return mustFormat(shapeRepairTemplate, map[string]any{
+		"observed_keys": strings.Join(observed, ", "),
+		"expected_keys": strings.Join(expectedKeys, ", "),
+	}), true
+}
+
+// mustFormat fills an extracted fragment whose slots are all given as strings: that cannot fail.
+func mustFormat(tmpl string, kwargs map[string]any) string {
+	s, err := pyfmt.Format(tmpl, nil, kwargs)
+	if err != nil {
+		panic(fmt.Sprintf("retain prompts: fragment format: %v", err))
+	}
+	return s
+}

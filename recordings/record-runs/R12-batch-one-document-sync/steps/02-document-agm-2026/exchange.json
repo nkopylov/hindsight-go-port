@@ -1,0 +1,49 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r12-batch/documents/agm-2026",
+  "status": 200,
+  "body": {
+    "id": "agm-2026",
+    "bank_id": "r12-batch",
+    "original_text": "Minutes, part one: the allotment society elected Greta Thistlewood as treasurer.\nMinutes, part two: the membership fee rises from 40 to 45 pounds from April.\nMinutes, part three: Tobiah Rook volunteered to repair the communal water tank.",
+    "content_hash": "b03d35ad4dba99ca6532f013cd0bea46d73942c3ed4e83550052a7428e86e3c3",
+    "created_at": "2026-03-01T09:00:00+00:00",
+    "updated_at": "2026-03-01T09:00:00+00:00",
+    "memory_unit_count": 3,
+    "nodes_by_fact_type": {
+      "world": 3,
+      "experience": 0,
+      "observation": 0
+    },
+    "tags": [],
+    "document_metadata": null,
+    "retain_params": {
+      "context": "annual meeting",
+      "event_date": "2026-02-22T19:00:00+00:00"
+    },
+    "observation_scopes": null,
+    "attachments": null
+  },
+  "normalized_body": {
+    "attachments": null,
+    "bank_id": "r12-batch",
+    "content_hash": "b03d35ad4dba99ca6532f013cd0bea46d73942c3ed4e83550052a7428e86e3c3",
+    "created_at": "T0+0.000000",
+    "document_metadata": null,
+    "id": "agm-2026",
+    "memory_unit_count": 3,
+    "nodes_by_fact_type": {
+      "experience": 0,
+      "observation": 0,
+      "world": 3
+    },
+    "observation_scopes": null,
+    "original_text": "Minutes, part one: the allotment society elected Greta Thistlewood as treasurer.\nMinutes, part two: the membership fee rises from 40 to 45 pounds from April.\nMinutes, part three: Tobiah Rook volunteered to repair the communal water tank.",
+    "retain_params": {
+      "context": "annual meeting",
+      "event_date": "T0-568800.000000"
+    },
+    "tags": [],
+    "updated_at": "T0+0.000000"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "drive-selftest",
+  "description": "P2.21b self-test: every kind of driver op once (named, dotted store helper, tx group, bound resolver method, extraction, retain_batch, retain_batch_async) plus the harness ops. Python twice must give equal dumps; Go marks the ops it lacks not_implemented.",
+  "steps": [
+    {"name": "01-bank", "op": "ensure_bank", "args": {"bank_id": "drive"}, "dump": true},
+    {"name": "02-bank-again", "op": "ensure_bank", "args": {"bank_id": "drive"}},
+    {"name": "03-doc-row", "op": "memories.pg.retain.upsert_document_row", "tx": true,
+     "args": {"bank_id": "drive", "document_id": "doc-a", "original_text": "Alice met Bob in Berlin.", "content_hash": "h1",
+              "retain_params": {"context": "selftest"}, "document_tags": ["t1"], "preserved_created_at": null}},
+    {"name": "04-doc-text", "op": "memories.pg.retain.document_original_text", "args": {"bank_id": "drive", "document_id": "doc-a"},
+     "capture": {"doc_text": ""}},
+    {"name": "05-tx-group", "op": "tx", "calls": [
+      {"op": "memories.pg.retain.upsert_document_row",
+       "args": {"bank_id": "drive", "document_id": "doc-b", "original_text": {"$var": "doc_text"}, "content_hash": "h2",
+                "retain_params": null, "document_tags": null, "preserved_created_at": {"$dt": "2024-05-01T12:00:00+00:00"}}},
+      {"op": "memories.pg.retain.count_document_memories", "args": {"bank_id": "drive", "document_id": "doc-b"}}
+    ], "dump": true},
+    {"name": "06-clock", "op": "advance_clock", "args": {"by": "1h"}},
+    {"name": "07-fixture-sql", "op": "sql", "args": {"sql": "UPDATE documents SET tags = ARRAY['fixture'] WHERE id = 'doc-b'"}},
+    {"name": "08-extract", "op": "extract_facts_from_contents",
+     "args": {"bank_id": "drive", "contents": [{"content": "Alice moved to Berlin in March 2024. Bob visited her there.", "context": "chat",
+              "event_date": {"$dt": "2024-04-01T09:00:00+00:00"}}]}},
+    {"name": "09-retain-batch", "op": "retain_batch",
+     "args": {"bank_id": "drive", "contents": [{"content": "Carol started a new job at Acme. She works on databases.", "context": "chat",
+              "event_date": {"$dt": "2024-04-02T09:00:00+00:00"}, "document_id": "doc-c"}]},
+     "capture": {"unit_ids": "memory_ids.0"}, "dump": true},
+    {"name": "10-doc-units", "op": "memories.pg.retain.document_unit_ids", "args": {"bank_id": "drive", "document_id": "doc-c"}},
+    {"name": "11-resolve", "op": "entity_resolver.resolve_entities_batch",
+     "args": {"bank_id": "drive", "entities_data": [{"text": "Carol", "type": "PERSON", "nearby_entities": []}],
+              "context": "selftest", "unit_event_date": {"$dt": "2024-04-03T09:00:00+00:00"}}},
+    {"name": "12-retain-async", "op": "retain_batch_async",
+     "args": {"bank_id": "drive", "contents": [{"content": "Dave adopted a cat named Miso. The cat likes the garden.", "document_id": "doc-d"}]},
+     "dump": true},
+    {"name": "13-missing", "op": "memories.pg.retain.no_such_function", "args": {}, "expect": "not_implemented"}
+  ]
+}

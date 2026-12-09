@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r30-aliases/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Ульяна продаёт мёд по субботам на рынке.",
+        "timestamp": "2026-02-12T12:00:00+03:00",
+        "document_id": "honey-2"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r30-aliases",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "20fee4fd-2a13-4340-8acb-243dd26fd3ec",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Ульяна продаёт мёд по субботам на рынке.",
+        "document_id": "honey-2",
+        "timestamp": "T0-1468800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r30-aliases",
+    "items_count": 1,
+    "operation_id": "OP4",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

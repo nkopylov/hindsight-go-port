@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r31-similar/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Johann Schmidt hält am Montag den Vortrag in Raum 101.",
+        "timestamp": "2026-02-12T09:00:00+01:00",
+        "document_id": "vortrag-1"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r31-similar",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "2681b36a-f996-4a57-bc01-907a2b9cb37e",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Johann Schmidt hält am Montag den Vortrag in Raum 101.",
+        "document_id": "vortrag-1",
+        "timestamp": "T0-1472400.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r31-similar",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

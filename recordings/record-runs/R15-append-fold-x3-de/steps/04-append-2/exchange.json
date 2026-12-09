@@ -1,0 +1,61 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r15-fold/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Sitzungsprotokoll: Die erste Probe findet am 4. April im Gemeindesaal statt.",
+        "timestamp": "2026-03-01T09:51:00+01:00",
+        "metadata": {
+          "session_id": "theater",
+          "platform": "telegram"
+        },
+        "document_id": "theater-sitzung",
+        "tags": [
+          "session:theater"
+        ],
+        "observation_scopes": "shared",
+        "update_mode": "append"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r15-fold",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "d4ba600f-7563-4589-849e-c34fcce5cfaa",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Sitzungsprotokoll: Die erste Probe findet am 4. April im Gemeindesaal statt.",
+        "document_id": "theater-sitzung",
+        "metadata": {
+          "platform": "telegram",
+          "session_id": "theater"
+        },
+        "observation_scopes": "shared",
+        "tags": [
+          "session:theater"
+        ],
+        "timestamp": "T0-540.000000",
+        "update_mode": "append"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r15-fold",
+    "items_count": 1,
+    "operation_id": "OP5",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

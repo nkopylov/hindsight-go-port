@@ -1,0 +1,344 @@
+package handlers
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"net/http"
+	"regexp"
+	"slices"
+	"time"
+
+	"github.com/nkopylov/hindsight-go-port/internal/banks"
+	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
+	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/httpapi/admission"
+	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
+	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
+	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
+	"github.com/nkopylov/hindsight-go-port/internal/prompts/preview"
+	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
+	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/pyval"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/entry"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/pipeline"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/promptpreview"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/runtime"
+)
+
+func init() { registrars = append(registrars, (*Server).registerRetain) }
+
+const retainPath = "/v1/default/banks/{bank_id}/memories"
+
+// blockContentRefusal answers a content block list (attachments are not ported, P2-DV-6).
+const blockContentRefusal = "content blocks (text, image, file) are not supported by this server: send content as a plain string"
+
+const retainBatchEnabledRefusal = "Batch API is enabled (HINDSIGHT_API_RETAIN_BATCH_ENABLED=true) but async=false. " +
+	"Batch operations can take several minutes to hours and will timeout in synchronous mode. " +
+	"Please set async=true in your request to use background processing, or disable batch API " +
+	"by setting HINDSIGHT_API_RETAIN_BATCH_ENABLED=false in your environment."
+
+var (
+	placeholderLike = regexp.MustCompile("⟦hs-att:[^⟧]*⟧")
+	placeholderWell = regexp.MustCompile("^⟦hs-att:([0-9a-f]{12})⟧$")
+)
+
+type retainer struct {
+	s         *Server
+	rt        *runtime.Runtime
+	svc       *entry.Service
+	admission *admission.Controller
+}
+
+func (s *Server) registerRetain() error {
+	if s.banks == nil {
+		return nil
+	}
+	e := s.d.Engine
+	st := &e.Config.Static
+	emb, err := s.embeddings()
+	if err != nil {
+		return err
+	}
+	rt, err := runtime.New(e, e.Clock, emb, s.llmTrace())
+	if err != nil {
+		return err
+	}
+	svc, err := rt.Entry()
+	if err != nil {
+		return err
+	}
+	preview.Register("retain", promptpreview.Renderer(e.Clock))
+	rr := &retainer{s: s, rt: rt, svc: svc, admission: admission.FromConfig(st)}
+	s.retain = rr
+	if err := rr.registerDryRun(); err != nil {
+		return err
+	}
+	return s.Handle(http.MethodPost, retainPath, rr.retain)
+}
+
+// Banks is the server's bank service; nil without a database.
+func (s *Server) Banks() *banks.Service { return s.banks }
+
+// RetainEntry is the server's retain entry; nil without a database.
+func (s *Server) RetainEntry() *entry.Service {
+	if s.retain == nil {
+		return nil
+	}
+	return s.retain.svc
+}
+
+// strategyGroup is the items of one strategy; nil is no strategy, distinct from "".
+type strategyGroup struct {
+	strategy *string
+	items    []pipeline.Item
+}
+
+func (rr *retainer) retain(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
+	bankID, _ := b.Values["bank_id"].(string)
+	m, ok := b.Model("request")
+	if !ok {
+		errmap.WriteEscaped(w, errors.New("binding: request is not a model"))
+		return
+	}
+	release, err := rr.admission.Admit(r.Context(), admission.Retain, true)
+	if err != nil {
+		WriteError(w, err, retainPath)
+		return
+	}
+	defer release()
+	ctx := r.Context()
+	rc := RequestContext(r)
+	field := func(m *binding.Model, k string) any { v, _ := m.Fields.Get(k); return v }
+
+	rawItems, _ := field(m, "items").([]any)
+	items := make([]*binding.Model, len(rawItems))
+	for i, it := range rawItems {
+		items[i], _ = it.(*binding.Model)
+		if _, isStr := field(items[i], "content").(string); !isStr {
+			errmap.Write(w, errmap.New(http.StatusBadRequest, blockContentRefusal))
+			return
+		}
+	}
+	var revisited []string
+	for _, it := range items {
+		doc, _ := field(it, "document_id").(string)
+		content := field(it, "content").(string)
+		if doc != "" && placeholderLike.MatchString(content) && !slices.Contains(revisited, doc) {
+			revisited = append(revisited, doc)
+		}
+	}
+	allowed := map[string]map[string]bool{}
+	if len(revisited) > 0 {
+		slices.Sort(revisited)
+		if allowed, err = rr.attachmentShortIDs(ctx, rc, bankID, revisited); err != nil {
+			rr.writeError(w, err)
+			return
+		}
+	}
+
+	var groups []*strategyGroup
+	for _, it := range items {
+		var strategy *string
+		if s, ok := field(it, "strategy").(string); ok {
+			strategy = &s
+		}
+		var g *strategyGroup
+		for _, cand := range groups {
+			if (cand.strategy == nil) == (strategy == nil) && (strategy == nil || *cand.strategy == *strategy) {
+				g = cand
+			}
+		}
+		if g == nil {
+			g = &strategyGroup{strategy: strategy}
+			groups = append(groups, g)
+		}
+		doc, _ := field(it, "document_id").(string)
+		c := pyjson.NewOrderedMap()
+		c.Set("content", neutralizePlaceholders(field(it, "content").(string), allowed[doc]))
+		switch ts := field(it, "timestamp").(type) {
+		case string:
+			c.Set("event_date", nil)
+		case binding.DateTime:
+			c.Set("event_date", pyiso.Zoned{DateTime: *ts.Py})
+		}
+		if v, _ := field(it, "context").(string); v != "" {
+			c.Set("context", v)
+		}
+		if v, _ := field(it, "metadata").(*pyjson.OrderedMap); v != nil && v.Len() > 0 {
+			c.Set("metadata", v)
+		}
+		if doc != "" {
+			c.Set("document_id", doc)
+		}
+		if ents, _ := field(it, "entities").([]any); len(ents) > 0 {
+			out := make([]any, len(ents))
+			for i, en := range ents {
+				em, _ := en.(*binding.Model)
+				typ, _ := field(em, "type").(string)
+				if typ == "" {
+					typ = "CONCEPT"
+				}
+				o := pyjson.NewOrderedMap()
+				o.Set("text", field(em, "text"))
+				o.Set("type", typ)
+				out[i] = o
+			}
+			c.Set("entities", out)
+			c.Set("resolve_entities", field(it, "resolve_entities"))
+		}
+		if tags, _ := field(it, "tags").([]any); len(tags) > 0 {
+			c.Set("tags", tags)
+		}
+		if v := field(it, "observation_scopes"); v != nil {
+			c.Set("observation_scopes", v)
+		}
+		if v := field(it, "update_mode"); v != nil {
+			c.Set("update_mode", v)
+		}
+		if strategy != nil && *strategy != "" {
+			c.Set("strategy", *strategy)
+		}
+		g.items = append(g.items, c)
+	}
+
+	var docTags []string
+	if l, ok := field(m, "document_tags").([]any); ok {
+		docTags = stringList(l)
+	}
+	if async, _ := field(m, "async_").(bool); async {
+		opID, _ := field(m, "operation_id").(string)
+		if opID != "" && len(groups) != 1 {
+			errmap.Write(w, errmap.New(http.StatusBadRequest, "operation_id requires all retain items to resolve to a single strategy"))
+			return
+		}
+		var opIDs []string
+		total := 0
+		for _, g := range groups {
+			res, err := rr.svc.SubmitAsyncRetain(ctx, entry.AsyncRequest{BankID: bankID, Items: g.items, RC: rc,
+				DocumentTags: docTags, Strategy: g.strategy, OperationID: opID})
+			if err != nil {
+				rr.writeError(w, err)
+				return
+			}
+			opIDs = append(opIDs, res.OperationID)
+			total += res.ItemsCount
+		}
+		resp := apiresp.RetainResponse{Success: true, BankID: bankID, ItemsCount: total, Async: true}
+		if len(opIDs) > 0 {
+			resp.OperationID = &opIDs[0]
+		}
+		if len(opIDs) > 1 {
+			resp.OperationIDs = &opIDs
+		}
+		writeModel(w, resp)
+		return
+	}
+	if rr.s.d.Engine.Config.Static.RetainBatchEnabled {
+		errmap.Write(w, errmap.New(http.StatusBadRequest, retainBatchEnabledRefusal))
+		return
+	}
+	total := 0
+	var usage apiresp.TokenUsage
+	for _, g := range groups {
+		strategy := ""
+		if g.strategy != nil {
+			strategy = *g.strategy
+		}
+		res, err := rr.svc.RetainBatchAsync(ctx, entry.Request{BankID: bankID, Items: g.items, RC: rc, DocumentTags: docTags,
+			Strategy: strategy, OutboxFactory: rr.svc.RetainOutboxFactory(bankID, "")})
+		if err == nil && res.Cancelled {
+			err = context.Canceled
+		}
+		if err != nil {
+			if ctx.Err() != nil {
+				slog.Info("[RETAIN CANCELLED] bank=" + bankID + " reason=client disconnected")
+				errmap.Write(w, errmap.New(499, "client disconnected"))
+				return
+			}
+			rr.writeError(w, err)
+			return
+		}
+		total += len(g.items)
+		usage.InputTokens += int(res.Usage.InputTokens)
+		usage.OutputTokens += int(res.Usage.OutputTokens)
+		usage.TotalTokens += int(res.Usage.TotalTokens)
+		usage.CachedTokens += int(res.Usage.CachedTokens)
+		usage.ThoughtsTokens += int(res.Usage.ThoughtsTokens)
+	}
+	writeModel(w, apiresp.RetainResponse{Success: true, BankID: bankID, ItemsCount: total, Usage: &usage})
+}
+
+// writeError maps a failed retain: 409 for an operation_id in use, 503 when embeddings are down,
+// 400 for an invalid request or value, otherwise as any handler error.
+func (rr *retainer) writeError(w http.ResponseWriter, err error) {
+	var conflict *entry.RetainOperationConflictError
+	var invalid *entry.InvalidRetainRequestError
+	var unavailable *embeddings.UnavailableError
+	var ve *engine.ErrValue
+	var pe *pyval.Exception
+	switch {
+	case errors.As(err, &conflict):
+		errmap.Write(w, errmap.New(http.StatusConflict, conflict.Msg))
+	case errors.As(err, &unavailable):
+		errmap.Write(w, errmap.New(http.StatusServiceUnavailable, unavailable.Error(), [2]string{"Retry-After", "60"}))
+	case errors.As(err, &invalid):
+		errmap.Write(w, errmap.New(http.StatusBadRequest, invalid.Msg))
+	case errors.As(err, &ve):
+		errmap.Write(w, errmap.New(http.StatusBadRequest, ve.Msg))
+	case errors.As(err, &pe) && pe.Class == "ValueError":
+		errmap.Write(w, errmap.New(http.StatusBadRequest, pe.Msg))
+	default:
+		WriteError(w, err, "/v1/default/banks/{bank_id}/memories (retain)")
+	}
+}
+
+// attachmentShortIDs is the short ids of the attachments each document already carries.
+func (rr *retainer) attachmentShortIDs(ctx context.Context, rc *engine.RequestContext, bankID string, docs []string) (map[string]map[string]bool, error) {
+	out := map[string]map[string]bool{}
+	profile, err := rr.s.banks.GetProfile(ctx, rc, bankID)
+	if err != nil || profile == nil {
+		return out, err
+	}
+	e := rr.s.d.Engine
+	c, err := e.Pool.AcquireWithRetry(ctx, time.Duration(e.Config.Static.DBPoolSlowAcquireThresholdSeconds*float64(time.Second)))
+	if err != nil {
+		return nil, err
+	}
+	defer c.Release()
+	rows, err := c.Query(ctx, `
+                SELECT document_id, attachment_hash, short_id, media_type,
+                       byte_size, storage_key, kind, filename
+                FROM `+e.Names.Table(ctx, "attachments")+`
+                WHERE bank_id = $1 AND document_id = ANY($2::text[])
+                ORDER BY document_id, created_at
+                `, bankID, docs)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		vals, err := rows.Values()
+		if err != nil {
+			return nil, err
+		}
+		doc, _ := vals[0].(string)
+		short, _ := vals[2].(string)
+		if out[doc] == nil {
+			out[doc] = map[string]bool{}
+		}
+		out[doc][short] = true
+	}
+	return out, rows.Err()
+}
+
+// neutralizePlaceholders strips placeholder-shaped text, keeping well-formed placeholders of the
+// document's own attachments.
+func neutralizePlaceholders(text string, allowed map[string]bool) string {
+	return placeholderLike.ReplaceAllStringFunc(text, func(tok string) string {
+		if sm := placeholderWell.FindStringSubmatch(tok); sm != nil && allowed[sm[1]] {
+			return tok
+		}
+		return ""
+	})
+}

@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/locomo-r49/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Caroline: Hey Mel, great to chat with you again! So much has happened since we last spoke - I went to an LGBTQ conference two days ago and it was really special. I got the chance to meet and connect with people who've gone through similar journeys. It was such a welcoming environment and I felt totally accepted. I'm really thankful for this amazing community - it's shown me how important it is to fight for trans rights and spread awareness.\nMelanie: Wow, Caroline, that sounds awesome! So glad you felt accepted and supported. Events like these are great for reminding us of how strong community can be!\nCaroline: Yeah, it's true! Having people who back you makes such a huge difference. It's great to see how far LGBTQ rights have come, but there's still plenty of progress to be made. I wanna help make a difference.\nMelanie: Wow, Caroline. We've come so far, but there's more to do. Your drive to help is awesome! What's your plan to pitch in?\nCaroline: Thanks, Mell! I'm still looking into counseling and mental health jobs. It's important to me that people have someone to talk to, and I want to help make that happen.\nMelanie: Wow, Caroline! You're so inspiring for wanting to help others with their mental health. What's pushing you to keep going forward with it?\nCaroline: I struggled with mental health, and support I got was really helpful. It made me realize how important it is for others to have a support system. So, I started looking into counseling and mental health career options, so I could help other people on their own journeys like I was helped.\nMelanie: Caroline, so glad you got the support! Your experience really brought you to where you need to be. You're gonna make a huge difference! This book I read last year reminds me to always pursue my dreams, just like you are doing!🌟\nCaroline: Thanks so much, Mel! Seeing this pic just made me appreciate my love of reading even more. Books guide me, motivate me and help me discover who I am. They're a huge part of my journey, and this one's reminding me to keep going and never give up!\nMelanie: Wow, Caroline! Books have such an awesome power! Which one has been your favorite guide?\nCaroline: I loved \"Becoming Nicole\" by Amy Ellis Nutt. It's a real inspiring true story about a trans girl and her family. It made me feel connected and gave me a lot of hope for my own path. Highly recommend it for sure!\nMelanie: That sounds awesome! What did you take away from it to use in your life?\nCaroline: It taught me self-acceptance and how to find support. It also showed me that tough times don't last - hope and love exist. Pets bring so much joy too, though.\nMelanie: Caroline, those lessons are great - self-acceptance and finding support are key. Plus pets are awesome for joy and comfort, can't agree more! \nCaroline: That's so nice! What pet do you have?\nMelanie: We've got a pup and a kitty. That's the dog, and here's our cat! They brighten up our day and always make us smile.\nCaroline: Ah, they're adorable! What are their names? Pets sure do bring so much joy to us!\nMelanie: Luna and Oliver! They are so sweet and playful - they really liven up the house! Just got some new shoes, too!\nCaroline: Love that purple color! For walking or running?\nMelanie: Thanks, Caroline! These are for running. Been running longer since our last chat - a great way to destress and clear my mind.\nCaroline: Wow! What got you into running?\nMelanie: I've been running farther to de-stress, which has been great for my headspace.\nCaroline: Cool, Melanie! Running can really boost your mood. Keep it up!\nMelanie: Thanks, Caroline! This has been great for my mental health. I'm gonna keep it up.\nCaroline: Awesome, Melanie! Mental health's a priority, so make sure you take care of yourself.\nMelanie: Caroline, thanks! Mental health is important to me, and it's made such an improvement!\nCaroline: Glad it helped ya, Melanie!",
+        "timestamp": "2023-07-12T16:33:00+00:00",
+        "document_id": "session_7"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "locomo-r49",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "d5ace509-4694-4cbd-b7b8-f2356390e62c",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Caroline: Hey Mel, great to chat with you again! So much has happened since we last spoke - I went to an LGBTQ conference two days ago and it was really special. I got the chance to meet and connect with people who've gone through similar journeys. It was such a welcoming environment and I felt totally accepted. I'm really thankful for this amazing community - it's shown me how important it is to fight for trans rights and spread awareness.\nMelanie: Wow, Caroline, that sounds awesome! So glad you felt accepted and supported. Events like these are great for reminding us of how strong community can be!\nCaroline: Yeah, it's true! Having people who back you makes such a huge difference. It's great to see how far LGBTQ rights have come, but there's still plenty of progress to be made. I wanna help make a difference.\nMelanie: Wow, Caroline. We've come so far, but there's more to do. Your drive to help is awesome! What's your plan to pitch in?\nCaroline: Thanks, Mell! I'm still looking into counseling and mental health jobs. It's important to me that people have someone to talk to, and I want to help make that happen.\nMelanie: Wow, Caroline! You're so inspiring for wanting to help others with their mental health. What's pushing you to keep going forward with it?\nCaroline: I struggled with mental health, and support I got was really helpful. It made me realize how important it is for others to have a support system. So, I started looking into counseling and mental health career options, so I could help other people on their own journeys like I was helped.\nMelanie: Caroline, so glad you got the support! Your experience really brought you to where you need to be. You're gonna make a huge difference! This book I read last year reminds me to always pursue my dreams, just like you are doing!🌟\nCaroline: Thanks so much, Mel! Seeing this pic just made me appreciate my love of reading even more. Books guide me, motivate me and help me discover who I am. They're a huge part of my journey, and this one's reminding me to keep going and never give up!\nMelanie: Wow, Caroline! Books have such an awesome power! Which one has been your favorite guide?\nCaroline: I loved \"Becoming Nicole\" by Amy Ellis Nutt. It's a real inspiring true story about a trans girl and her family. It made me feel connected and gave me a lot of hope for my own path. Highly recommend it for sure!\nMelanie: That sounds awesome! What did you take away from it to use in your life?\nCaroline: It taught me self-acceptance and how to find support. It also showed me that tough times don't last - hope and love exist. Pets bring so much joy too, though.\nMelanie: Caroline, those lessons are great - self-acceptance and finding support are key. Plus pets are awesome for joy and comfort, can't agree more! \nCaroline: That's so nice! What pet do you have?\nMelanie: We've got a pup and a kitty. That's the dog, and here's our cat! They brighten up our day and always make us smile.\nCaroline: Ah, they're adorable! What are their names? Pets sure do bring so much joy to us!\nMelanie: Luna and Oliver! They are so sweet and playful - they really liven up the house! Just got some new shoes, too!\nCaroline: Love that purple color! For walking or running?\nMelanie: Thanks, Caroline! These are for running. Been running longer since our last chat - a great way to destress and clear my mind.\nCaroline: Wow! What got you into running?\nMelanie: I've been running farther to de-stress, which has been great for my headspace.\nCaroline: Cool, Melanie! Running can really boost your mood. Keep it up!\nMelanie: Thanks, Caroline! This has been great for my mental health. I'm gonna keep it up.\nCaroline: Awesome, Melanie! Mental health's a priority, so make sure you take care of yourself.\nMelanie: Caroline, thanks! Mental health is important to me, and it's made such an improvement!\nCaroline: Glad it helped ya, Melanie!",
+        "document_id": "session_7",
+        "timestamp": "T0-83176020.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "locomo-r49",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

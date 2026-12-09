@@ -1,0 +1,6 @@
+{"bank_id":"r07-dialogue","canonical_name":"Запись","entity_kind":"regular","first_seen":"T0-57599.980000","id":"E1","last_seen":"T0-57599.980000","mention_count":4,"metadata":{}}
+{"bank_id":"r07-dialogue","canonical_name":"Лада","entity_kind":"regular","first_seen":"T0-57600.000000","id":"E2","last_seen":"T0-57600.000000","mention_count":5,"metadata":{}}
+{"bank_id":"r07-dialogue","canonical_name":"Мирона Довганя","entity_kind":"regular","first_seen":"T0-57599.990000","id":"E3","last_seen":"T0-57599.990000","mention_count":4,"metadata":{}}
+{"bank_id":"r07-dialogue","canonical_name":"Ответ","entity_kind":"regular","first_seen":"T0-57600.000000","id":"E4","last_seen":"T0-57600.000000","mention_count":5,"metadata":{}}
+{"bank_id":"r07-dialogue","canonical_name":"Про","entity_kind":"regular","first_seen":"T0-57599.990000","id":"E5","last_seen":"T0-57599.990000","mention_count":4,"metadata":{}}
+{"bank_id":"r07-dialogue","canonical_name":"Сообщение","entity_kind":"regular","first_seen":"T0-57600.000000","id":"E6","last_seen":"T0-57600.000000","mention_count":5,"metadata":{}}

@@ -1,0 +1,67 @@
+{
+  "scenario": "R12-batch-one-document-sync",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain-batch",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r12-batch/memories",
+      "status": 200
+    },
+    {
+      "name": "02-document-agm-2026",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r12-batch/documents/agm-2026",
+      "status": 200
+    },
+    {
+      "name": "03-dump",
+      "kind": "dump",
+      "dump": "steps/03-dump/dump"
+    },
+    {
+      "name": "04-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 4,
+      "embeddings": 4
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 8790,
+          "completion_tokens": 274,
+          "total_tokens": 9064
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1
+        },
+        "upstream": {
+          "prompt_tokens": 66,
+          "total_tokens": 66
+        }
+      }
+    }
+  }
+}

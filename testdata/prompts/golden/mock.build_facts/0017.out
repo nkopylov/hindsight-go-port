@@ -1,0 +1,109 @@
+{
+ "facts": [
+  {
+   "what": "Extract facts from the following chunk.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Extract"
+    }
+   ]
+  },
+  {
+   "what": "Event Date: Unknown",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Event"
+    },
+    {
+     "text": "Date"
+    },
+    {
+     "text": "Unknown"
+    }
+   ]
+  },
+  {
+   "what": "Context: none",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Context"
+    }
+   ]
+  },
+  {
+   "what": "Anna started at Siemens in Munich on Monday.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Anna"
+    },
+    {
+     "text": "Siemens"
+    },
+    {
+     "text": "Munich"
+    },
+    {
+     "text": "Monday"
+    }
+   ]
+  },
+  {
+   "what": "She said: \"I'll take the S-Bahn.\"",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "She"
+    },
+    {
+     "text": "Bahn"
+    }
+   ]
+  },
+  {
+   "what": "Write each fact in the language the Content above is written in.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Write"
+    },
+    {
+     "text": "Content"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r28-entities/entities",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "id": "5eba295e-e157-46b8-b55f-f435c9f29108",
+        "canonical_name": "Дом культуры «Заря»",
+        "mention_count": 2,
+        "first_seen": "2026-02-15T07:00:00+00:00",
+        "last_seen": "2026-02-16T07:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "9569b1b9-2438-4663-ada2-9f1fc2d6d0c2",
+        "canonical_name": "С. Остапенко",
+        "mention_count": 1,
+        "first_seen": "2026-02-16T07:00:00+00:00",
+        "last_seen": "2026-02-16T07:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "22c4d808-2e2d-41e4-aff0-fd989ac24f73",
+        "canonical_name": "Светлана Остапенко",
+        "mention_count": 1,
+        "first_seen": "2026-02-15T07:00:00+00:00",
+        "last_seen": "2026-02-15T07:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "f794490f-9972-4319-9ba4-92462ff6ef44",
+        "canonical_name": "Заря",
+        "mention_count": 1,
+        "first_seen": "2026-02-15T07:00:00+00:00",
+        "last_seen": "2026-02-15T07:00:00+00:00",
+        "metadata": {}
+      }
+    ],
+    "total": 4,
+    "limit": 100,
+    "offset": 0
+  },
+  "normalized_body": {
+    "items": [
+      {
+        "canonical_name": "Дом культуры «Заря»",
+        "first_seen": "T0-1216800.000000",
+        "id": "E1",
+        "last_seen": "T0-1130400.000000",
+        "mention_count": 2,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "С. Остапенко",
+        "first_seen": "T0-1130400.000000",
+        "id": "E3",
+        "last_seen": "T0-1130400.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Светлана Остапенко",
+        "first_seen": "T0-1216800.000000",
+        "id": "E4",
+        "last_seen": "T0-1216800.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Заря",
+        "first_seen": "T0-1216800.000000",
+        "id": "E2",
+        "last_seen": "T0-1216800.000000",
+        "mention_count": 1,
+        "metadata": {}
+      }
+    ],
+    "limit": 100,
+    "offset": 0,
+    "total": 4
+  }
+}

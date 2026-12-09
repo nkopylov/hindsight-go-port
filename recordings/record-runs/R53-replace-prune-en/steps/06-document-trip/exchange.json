@@ -1,0 +1,47 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r53-prune/documents/trip",
+  "status": 200,
+  "body": {
+    "id": "trip",
+    "bank_id": "r53-prune",
+    "original_text": "Carol White visited Rome in April.",
+    "content_hash": "8ab1f730e257c616f1d1981b01ea840eb8973c0116d5ad0ab5b4c3c8d539d553",
+    "created_at": "2026-03-01T09:10:00+00:00",
+    "updated_at": "2026-03-01T10:10:00+00:00",
+    "memory_unit_count": 1,
+    "nodes_by_fact_type": {
+      "world": 1,
+      "experience": 0,
+      "observation": 0
+    },
+    "tags": [],
+    "document_metadata": null,
+    "retain_params": {
+      "event_date": "2026-03-02T10:10:00+00:00"
+    },
+    "observation_scopes": null,
+    "attachments": null
+  },
+  "normalized_body": {
+    "attachments": null,
+    "bank_id": "r53-prune",
+    "content_hash": "8ab1f730e257c616f1d1981b01ea840eb8973c0116d5ad0ab5b4c3c8d539d553",
+    "created_at": "T0+600.000000",
+    "document_metadata": null,
+    "id": "trip",
+    "memory_unit_count": 1,
+    "nodes_by_fact_type": {
+      "experience": 0,
+      "observation": 0,
+      "world": 1
+    },
+    "observation_scopes": null,
+    "original_text": "Carol White visited Rome in April.",
+    "retain_params": {
+      "event_date": "T0+90600.000000"
+    },
+    "tags": [],
+    "updated_at": "T0+4200.000000"
+  }
+}

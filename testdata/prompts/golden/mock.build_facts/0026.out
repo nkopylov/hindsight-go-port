@@ -1,0 +1,38 @@
+{
+ "facts": [
+  {
+   "what": "Bob met Carol.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Bob"
+    },
+    {
+     "text": "Carol"
+    }
+   ]
+  },
+  {
+   "what": "Carol met Dave.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Carol"
+    },
+    {
+     "text": "Dave"
+    }
+   ]
+  }
+ ]
+}

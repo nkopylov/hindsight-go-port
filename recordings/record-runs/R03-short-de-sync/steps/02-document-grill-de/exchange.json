@@ -1,0 +1,61 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r03-short/documents/grill-de",
+  "status": 200,
+  "body": {
+    "id": "grill-de",
+    "bank_id": "r03-short",
+    "original_text": "Jörg Hölscher hat für Samstag den Gemeinschaftsgrill im Schrebergarten reserviert und bringt Bratwürste für zwölf Personen mit.",
+    "content_hash": "84aef45f2b8aaeb284449f8a68dcaf4bd5f0df64a21fb1f74806b8fbef2d4b17",
+    "created_at": "2026-03-01T09:00:00+00:00",
+    "updated_at": "2026-03-01T09:00:00+00:00",
+    "memory_unit_count": 1,
+    "nodes_by_fact_type": {
+      "world": 1,
+      "experience": 0,
+      "observation": 0
+    },
+    "tags": [],
+    "document_metadata": {
+      "source": "vereinschat",
+      "sprache": "de"
+    },
+    "retain_params": {
+      "metadata": {
+        "source": "vereinschat",
+        "sprache": "de"
+      },
+      "event_date": "2026-02-28T11:45:00+01:00"
+    },
+    "observation_scopes": null,
+    "attachments": null
+  },
+  "normalized_body": {
+    "attachments": null,
+    "bank_id": "r03-short",
+    "content_hash": "84aef45f2b8aaeb284449f8a68dcaf4bd5f0df64a21fb1f74806b8fbef2d4b17",
+    "created_at": "T0+0.000000",
+    "document_metadata": {
+      "source": "vereinschat",
+      "sprache": "de"
+    },
+    "id": "grill-de",
+    "memory_unit_count": 1,
+    "nodes_by_fact_type": {
+      "experience": 0,
+      "observation": 0,
+      "world": 1
+    },
+    "observation_scopes": null,
+    "original_text": "Jörg Hölscher hat für Samstag den Gemeinschaftsgrill im Schrebergarten reserviert und bringt Bratwürste für zwölf Personen mit.",
+    "retain_params": {
+      "event_date": "T0-80100.000000",
+      "metadata": {
+        "source": "vereinschat",
+        "sprache": "de"
+      }
+    },
+    "tags": [],
+    "updated_at": "T0+0.000000"
+  }
+}

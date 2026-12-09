@@ -1,0 +1,57 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r40-tags/memories",
+  "request": {
+    "items": [
+      {
+        "content": "The sailing season opens with a regatta in May.",
+        "timestamp": "2026-02-04T10:00:00+00:00",
+        "document_id": "season",
+        "tags": []
+      }
+    ],
+    "async": false
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r40-tags",
+    "items_count": 1,
+    "async": false,
+    "operation_id": null,
+    "operation_ids": null,
+    "usage": {
+      "input_tokens": 2922,
+      "output_tokens": 76,
+      "total_tokens": 2998,
+      "cached_tokens": 0,
+      "thoughts_tokens": 0
+    }
+  },
+  "normalized_request": {
+    "async": false,
+    "items": [
+      {
+        "content": "The sailing season opens with a regatta in May.",
+        "document_id": "season",
+        "tags": [],
+        "timestamp": "T0-2156400.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": false,
+    "bank_id": "r40-tags",
+    "items_count": 1,
+    "operation_id": null,
+    "operation_ids": null,
+    "success": true,
+    "usage": {
+      "cached_tokens": 0,
+      "input_tokens": 2922,
+      "output_tokens": 76,
+      "thoughts_tokens": 0,
+      "total_tokens": 2998
+    }
+  }
+}

@@ -40,14 +40,30 @@ const (
 var kinds = []string{KindHTTP, KindAdvanceClock, KindAdvanceClockPastRetry, KindWaitQuiescent,
 	KindRestartServer, KindAnalyze, KindDump, KindInvariants, KindHermes}
 
+// Scenario tags. hsrun lint-corpus checks the shape of fold, webhook and entity-tie scenarios; the
+// others name families that gate scripts select.
+const (
+	TagFold      = "fold"       // async appends claimed together (07 §3.7)
+	TagWebhook   = "webhook"    // outbox rows stay pending: sync retain, worker off
+	TagEntityTie = "entity-tie" // entity names with equal trigram sets in one bank, on purpose
+	TagSync      = "sync"       // every retain is async: false
+)
+
+var tags = []string{TagFold, TagWebhook, TagEntityTie, TagSync,
+	"hermes", "append", "delta", "entities", "dates", "chunking", "batch", "scopes", "errors"}
+
 // Scenario is one corpus/**/*.yaml file.
 type Scenario struct {
 	Name        string    `yaml:"name"`
 	Corpus      string    `yaml:"corpus"` // fixture corpus under the recordings root
 	Description string    `yaml:"description"`
+	Tags        []string  `yaml:"tags"`
 	T0          time.Time `yaml:"-"`
 	Steps       []*Step   `yaml:"steps"`
 }
+
+// HasTag reports whether the scenario carries tag.
+func (sc *Scenario) HasTag(tag string) bool { return slices.Contains(sc.Tags, tag) }
 
 // Step is one scenario step; exactly one kind field is set.
 type Step struct {
@@ -147,6 +163,7 @@ func Parse(data []byte) (*Scenario, error) {
 		Name        string      `yaml:"name"`
 		Corpus      string      `yaml:"corpus"`
 		Description string      `yaml:"description"`
+		Tags        []string    `yaml:"tags"`
 		T0          string      `yaml:"t0"`
 		Steps       []yaml.Node `yaml:"steps"`
 	}
@@ -155,7 +172,12 @@ func Parse(data []byte) (*Scenario, error) {
 	if err := dec.Decode(&raw); err != nil {
 		return nil, err
 	}
-	sc := &Scenario{Name: raw.Name, Corpus: raw.Corpus, Description: raw.Description}
+	sc := &Scenario{Name: raw.Name, Corpus: raw.Corpus, Description: raw.Description, Tags: raw.Tags}
+	for _, t := range sc.Tags {
+		if !slices.Contains(tags, t) {
+			return nil, fmt.Errorf("tag %q: want one of %s", t, strings.Join(tags, ", "))
+		}
+	}
 	if sc.Name != "" && !nameRe.MatchString(sc.Name) {
 		return nil, fmt.Errorf("name %q: want %s", sc.Name, nameRe)
 	}

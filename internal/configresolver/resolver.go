@@ -141,6 +141,13 @@ func (r *Resolver) LoadOverrides(ctx context.Context, bankID string, cached bool
 	return r.activeOverrides(bankID, raw)
 }
 
+// BankConfigSQL reads one bank's stored config overrides from the banks table.
+func BankConfigSQL(banks string) string {
+	return `
+                        SELECT config FROM ` + banks + ` WHERE bank_id = $1
+                        `
+}
+
 func (r *Resolver) readConfig(ctx context.Context, bankID string) ([]byte, error) {
 	c, err := r.db.Acquire(ctx)
 	if err != nil {
@@ -148,9 +155,7 @@ func (r *Resolver) readConfig(ctx context.Context, bankID string) ([]byte, error
 	}
 	defer c.Release()
 	var raw []byte
-	err = c.QueryRow(ctx, `
-                        SELECT config FROM `+r.names.Table(ctx, "banks")+` WHERE bank_id = $1
-                        `, bankID).Scan(&raw)
+	err = c.QueryRow(ctx, BankConfigSQL(r.names.Table(ctx, "banks")), bankID).Scan(&raw)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}

@@ -1,0 +1,25 @@
+{
+ "method": "POST",
+ "url": "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent",
+ "body": {
+  "contents": [
+   {
+    "parts": [
+     {
+      "text": "Say 'ok'"
+     }
+    ],
+    "role": "user"
+   }
+  ],
+  "safetySettings": [
+   {
+    "category": "HARM_CATEGORY_HARASSMENT",
+    "threshold": "BLOCK_NONE"
+   }
+  ],
+  "generationConfig": {
+   "maxOutputTokens": 100
+  }
+ }
+}

@@ -9,7 +9,7 @@ import (
 // ids and exact columns stay exact.
 func TestDiffCrossPlatform(t *testing.T) {
 	line := func(to, w string) string {
-		return `{"from_unit_id":"MU2","link_type":"semantic","to_unit_id":"` + to + `","weight":` + w + `}`
+		return `{"from_unit_id":"MU2","link_type":"temporal","to_unit_id":"` + to + `","weight":` + w + `}`
 	}
 	links := func(to, w string) *Result { return result(map[string][]string{"memory_links": {line(to, w)}}, nil) }
 	cross := repoConfig(t)

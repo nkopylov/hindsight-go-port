@@ -19,6 +19,9 @@ import (
 )
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "verify" {
+		os.Exit(verifyCmd(os.Args[2:]))
+	}
 	listen := flag.String("listen", "127.0.0.1:0", "listen address")
 	root := flag.String("root", "recordings", "fixture root")
 	corpus := flag.String("corpus", "", "corpus directory under the root (e.g. synthetic, private/family)")

@@ -1,0 +1,73 @@
+{
+  "scenario": "R14-append-new-document",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-append-first",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r14-append/memories",
+      "status": 200
+    },
+    {
+      "name": "02-document-pottery",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r14-append/documents/pottery",
+      "status": 200
+    },
+    {
+      "name": "03-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r14-append/operations",
+      "status": 200
+    },
+    {
+      "name": "04-dump",
+      "kind": "dump",
+      "dump": "steps/04-dump/dump"
+    },
+    {
+      "name": "05-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 2,
+      "embeddings": 2
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 2928,
+          "completion_tokens": 93,
+          "total_tokens": 3021
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1
+        },
+        "upstream": {
+          "prompt_tokens": 23,
+          "total_tokens": 23
+        }
+      }
+    }
+  }
+}

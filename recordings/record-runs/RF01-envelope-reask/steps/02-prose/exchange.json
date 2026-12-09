@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rf01-envelope/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Ottilie Brandt tuned the piano at the Wexley village hall on Tuesday. [[fake-fault:prose:1]] The hall committee asked her to come back in autumn.",
+        "timestamp": "2026-03-03T09:00:00+00:00",
+        "document_id": "piano"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rf01-envelope",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "c8096e68-44e9-4d57-9430-6a3f7b522672",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Ottilie Brandt tuned the piano at the Wexley village hall on Tuesday. [[fake-fault:prose:1]] The hall committee asked her to come back in autumn.",
+        "document_id": "piano",
+        "timestamp": "T0+172800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rf01-envelope",
+    "items_count": 1,
+    "operation_id": "OP4",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

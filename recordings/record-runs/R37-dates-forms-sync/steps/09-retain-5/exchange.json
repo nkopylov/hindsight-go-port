@@ -1,0 +1,55 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r37-dates/memories",
+  "request": {
+    "items": [
+      {
+        "content": "The weather station logged the lowest pressure of the winter.",
+        "timestamp": "2026-02-05T12:00:00.123456+01:00",
+        "document_id": "date-5"
+      }
+    ],
+    "async": false
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r37-dates",
+    "items_count": 1,
+    "async": false,
+    "operation_id": null,
+    "operation_ids": null,
+    "usage": {
+      "input_tokens": 2925,
+      "output_tokens": 76,
+      "total_tokens": 3001,
+      "cached_tokens": 0,
+      "thoughts_tokens": 0
+    }
+  },
+  "normalized_request": {
+    "async": false,
+    "items": [
+      {
+        "content": "The weather station logged the lowest pressure of the winter.",
+        "document_id": "date-5",
+        "timestamp": "T0-2066399.876544"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": false,
+    "bank_id": "r37-dates",
+    "items_count": 1,
+    "operation_id": null,
+    "operation_ids": null,
+    "success": true,
+    "usage": {
+      "cached_tokens": 0,
+      "input_tokens": 2925,
+      "output_tokens": 76,
+      "thoughts_tokens": 0,
+      "total_tokens": 3001
+    }
+  }
+}

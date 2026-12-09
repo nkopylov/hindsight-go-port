@@ -31,12 +31,17 @@ type Model struct {
 	Class  string
 	Fields *pyjson.OrderedMap
 	Set    []string
+	// DumpKeys are the field names a dump writes under another key (serialize_by_alias).
+	DumpKeys map[string]string
 }
 
 // Dump is model_dump(mode="json") for the value kinds a request model holds.
 func (m *Model) Dump() *pyjson.OrderedMap {
 	out := pyjson.NewOrderedMap()
 	for k, v := range m.Fields.All() {
+		if a, ok := m.DumpKeys[k]; ok {
+			k = a
+		}
 		out.Set(k, dumpValue(v))
 	}
 	return out
@@ -68,6 +73,8 @@ func dumpValue(v any) any {
 			out.Set(k, dumpValue(e))
 		}
 		return out
+	case DateTime:
+		return x.JSON()
 	}
 	return v
 }
@@ -137,8 +144,12 @@ func (v *validator) validate(s *Schema, in any) (any, []ErrorDetail) {
 		return v.enum(s, in)
 	case "union":
 		return v.union(s, in)
+	case "tagged-union":
+		return v.taggedUnion(s, in)
 	case "model":
 		return v.model(s, in)
+	case "datetime":
+		return v.datetime(s, in)
 	case "function-after", "function-before", "function-plain", "function-wrap":
 		return v.function(s, in)
 	}
@@ -646,6 +657,12 @@ func schemaName(s *Schema) string {
 		return "literal[" + strings.Join(reprs, ",") + "]"
 	case "nullable":
 		return "nullable[" + schemaName(s.Schema) + "]"
+	case "tagged-union":
+		names := make([]string, len(s.Choices))
+		for i, c := range s.Choices {
+			names[i] = schemaName(c.Schema)
+		}
+		return "tagged-union[" + strings.Join(names, ",") + "]"
 	case "default":
 		return schemaName(s.Schema)
 	case "model":
@@ -682,6 +699,16 @@ func (v *validator) model(s *Schema, in any) (any, []ErrorDetail) {
 		}
 	}
 	out := &Model{Class: s.Cls, Fields: pyjson.NewOrderedMap()}
+	if b, ok := s.Config["serialize_by_alias"].(bool); ok && b {
+		for _, f := range fields.Fields {
+			if f.SerializationAlias != "" {
+				if out.DumpKeys == nil {
+					out.DumpKeys = map[string]string{}
+				}
+				out.DumpKeys[f.Name] = f.SerializationAlias
+			}
+		}
+	}
 	used := map[string]bool{}
 	var errs []ErrorDetail
 	for _, f := range fields.Fields {
@@ -764,6 +791,9 @@ func fieldDefault(s *Schema, in any) (any, bool, []ErrorDetail) {
 		case "builtins.dict":
 			return pyjson.NewOrderedMap(), true, nil
 		}
+		if m := defaultModel(s.Schema, s.DefaultFactory, ""); m != nil {
+			return m, true, nil
+		}
 		return nil, false, errUnsupported("default_factory "+s.DefaultFactory, in)
 	}
 	if s.Default == nil {
@@ -772,6 +802,14 @@ func fieldDefault(s *Schema, in any) (any, bool, []ErrorDetail) {
 	v, err := pyjson.Loads(s.Default)
 	if err != nil {
 		return nil, false, errUnsupported("default "+string(s.Default), in)
+	}
+	if o, ok := v.(*pyjson.OrderedMap); ok {
+		if r, ok := o.Get("repr"); ok && o.Len() == 1 {
+			if m := defaultModel(s.Schema, "", r.(string)); m != nil {
+				return m, true, nil
+			}
+			return nil, false, errUnsupported("default "+string(s.Default), in)
+		}
 	}
 	return v, true, nil
 }

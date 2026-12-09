@@ -1,0 +1,41 @@
+{
+ "$model": "_Constrained",
+ "value": {
+  "facts": [
+   {
+    "fact_id": "F1",
+    "about": "",
+    "kind": "lasting",
+    "existing": [],
+    "adds": "yes",
+    "new": [
+     "Anna works at Siemens."
+    ],
+    "same_as_fact": null
+   },
+   {
+    "fact_id": "F2",
+    "about": "",
+    "kind": "lasting",
+    "existing": [],
+    "adds": "yes",
+    "new": [
+     "Bob moved to Berlin."
+    ],
+    "same_as_fact": null
+   },
+   {
+    "fact_id": "F10",
+    "about": "",
+    "kind": "lasting",
+    "existing": [],
+    "adds": "yes",
+    "new": [
+     "Ten."
+    ],
+    "same_as_fact": null
+   }
+  ],
+  "deletes": []
+ }
+}

@@ -1,0 +1,17 @@
+RP-5 (docs/deviations.md, Reference patches; plan phase 2 §6.2, P2.23), entity probe ties (04 §6.2 items 3-4):
+the trigram candidate probe orders equal similarities by e.id (gen_random_uuid), and scoring takes the first of
+equal best scores in that order, so which existing entity a mention merges onto at a tie varies per run. The patch
+orders ties by LOWER(canonical_name), canonical_name, as the Go port always does (P2-DV-15).
+Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, never to reference/.
+
+--- a/hindsight_api/engine/memories/pg/entity_resolver.py
++++ b/hindsight_api/engine/memories/pg/entity_resolver.py
+@@ -910,7 +910,7 @@
+                             WHERE e.bank_id = $1
+                               AND e.entity_kind != 'label'
+                               AND LOWER(e.canonical_name) % LOWER(q.query_text)
+-                            ORDER BY similarity(LOWER(e.canonical_name), LOWER(q.query_text)) DESC, e.id
++                            ORDER BY similarity(LOWER(e.canonical_name), LOWER(q.query_text)) DESC, LOWER(e.canonical_name), e.canonical_name
+                             LIMIT $3
+                         ) c
+                         """,

@@ -1,0 +1,19 @@
+{
+ "method": "POST",
+ "url": "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent",
+ "body": {
+  "contents": [
+   {
+    "parts": [
+     {
+      "text": "Say 'ok'"
+     }
+    ],
+    "role": "user"
+   }
+  ],
+  "generationConfig": {
+   "maxOutputTokens": 100
+  }
+ }
+}

@@ -1,0 +1,47 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r26-replace/documents/driving",
+  "status": 200,
+  "body": {
+    "id": "driving",
+    "bank_id": "r26-replace",
+    "original_text": "Кирилл Руденко перевёлся в автошколу «Магистраль», занятия по вторникам.",
+    "content_hash": "5359f21f89cc83b9e10a14a9cd1313011238bb6678d883b94a9b94e27f97ef72",
+    "created_at": "2026-03-01T09:00:00+00:00",
+    "updated_at": "2026-03-01T10:00:00+00:00",
+    "memory_unit_count": 1,
+    "nodes_by_fact_type": {
+      "world": 1,
+      "experience": 0,
+      "observation": 0
+    },
+    "tags": [],
+    "document_metadata": null,
+    "retain_params": {
+      "event_date": "2026-02-17T19:00:00+03:00"
+    },
+    "observation_scopes": null,
+    "attachments": null
+  },
+  "normalized_body": {
+    "attachments": null,
+    "bank_id": "r26-replace",
+    "content_hash": "5359f21f89cc83b9e10a14a9cd1313011238bb6678d883b94a9b94e27f97ef72",
+    "created_at": "T0+0.000000",
+    "document_metadata": null,
+    "id": "driving",
+    "memory_unit_count": 1,
+    "nodes_by_fact_type": {
+      "experience": 0,
+      "observation": 0,
+      "world": 1
+    },
+    "observation_scopes": null,
+    "original_text": "Кирилл Руденко перевёлся в автошколу «Магистраль», занятия по вторникам.",
+    "retain_params": {
+      "event_date": "T0-1011600.000000"
+    },
+    "tags": [],
+    "updated_at": "T0+3600.000000"
+  }
+}

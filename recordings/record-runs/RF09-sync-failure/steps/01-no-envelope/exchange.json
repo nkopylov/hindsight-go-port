@@ -1,0 +1,31 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rf09-sync/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Svea Lindqvist painted the boathouse red before midsummer. [[fake-fault:wrong_schema:always]] Her father Gunnar bought the paint in Uppsala.",
+        "timestamp": "2026-06-15T09:00:00+02:00",
+        "document_id": "boathouse"
+      }
+    ],
+    "async": false
+  },
+  "status": 500,
+  "body": {
+    "detail": "Fact extraction failed: 1/1 chunks failed. First failures: chunk 0: RuntimeError: Fact extraction failed: LLM reply had no top-level 'facts' list after 4 attempts (dict). Raw: {'items': [{'statement': 'fake: wrong envelope'}]}"
+  },
+  "normalized_request": {
+    "async": false,
+    "items": [
+      {
+        "content": "Svea Lindqvist painted the boathouse red before midsummer. [[fake-fault:wrong_schema:always]] Her father Gunnar bought the paint in Uppsala.",
+        "document_id": "boathouse",
+        "timestamp": "T0+9151200.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "detail": "Fact extraction failed: 1/1 chunks failed. First failures: chunk 0: RuntimeError: Fact extraction failed: LLM reply had no top-level 'facts' list after 4 attempts (dict). Raw: {'items': [{'statement': 'fake: wrong envelope'}]}"
+  }
+}

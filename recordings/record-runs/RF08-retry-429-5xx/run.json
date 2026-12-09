@@ -1,0 +1,73 @@
+{
+  "scenario": "RF08-retry-429-5xx",
+  "corpus": "retain-faults",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-rate-limited",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rf08-retry/memories",
+      "status": 200
+    },
+    {
+      "name": "02-server-error",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rf08-retry/memories",
+      "status": 200
+    },
+    {
+      "name": "03-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/rf08-retry/operations",
+      "status": 200
+    },
+    {
+      "name": "04-dump",
+      "kind": "dump",
+      "dump": "steps/04-dump/dump"
+    },
+    {
+      "name": "05-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 6,
+      "embeddings": 3
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 5865,
+          "completion_tokens": 206,
+          "total_tokens": 6071
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1
+        },
+        "upstream": {
+          "prompt_tokens": 56,
+          "total_tokens": 56
+        }
+      }
+    }
+  }
+}

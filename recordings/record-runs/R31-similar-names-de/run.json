@@ -1,0 +1,83 @@
+{
+  "scenario": "R31-similar-names-de",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain-johann",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r31-similar/memories",
+      "status": 200
+    },
+    {
+      "name": "02-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "03-retain-johanna",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r31-similar/memories",
+      "status": 200
+    },
+    {
+      "name": "04-entities",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r31-similar/entities",
+      "status": 200
+    },
+    {
+      "name": "05-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r31-similar/operations",
+      "status": 200
+    },
+    {
+      "name": "06-dump",
+      "kind": "dump",
+      "dump": "steps/06-dump/dump"
+    },
+    {
+      "name": "07-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 3,
+      "embeddings": 3
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 5850,
+          "completion_tokens": 189,
+          "total_tokens": 6039
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1
+        },
+        "upstream": {
+          "prompt_tokens": 50,
+          "total_tokens": 50
+        }
+      }
+    }
+  }
+}

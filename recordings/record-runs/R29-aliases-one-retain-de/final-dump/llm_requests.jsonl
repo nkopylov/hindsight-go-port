@@ -1,0 +1,2 @@
+{"bank_id":"r29-aliases","cached_tokens":null,"input_tokens":2953,"model":"openai/gpt-6-luna","operation":"retain","output_tokens":235,"provider":"openrouter","scope":"retain_extract_facts","status":"success","thoughts_tokens":null}
+{"bank_id":"r29-aliases","cached_tokens":null,"input_tokens":63,"model":"openai/text-embedding-3-small","operation":"retain","output_tokens":null,"provider":"openai","scope":"embedding_document","status":"success","thoughts_tokens":null}

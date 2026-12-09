@@ -1,0 +1,64 @@
+{
+ "facts": [
+  {
+   "what": "Ends with dot.Then no space after dot.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Ends"
+    },
+    {
+     "text": "Then"
+    }
+   ]
+  },
+  {
+   "what": "Then Space After Dot.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Then"
+    },
+    {
+     "text": "Space"
+    },
+    {
+     "text": "After"
+    },
+    {
+     "text": "Dot"
+    }
+   ]
+  },
+  {
+   "what": "1.2.3 numbers.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": []
+  },
+  {
+   "what": "abbreviations.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": []
+  }
+ ]
+}

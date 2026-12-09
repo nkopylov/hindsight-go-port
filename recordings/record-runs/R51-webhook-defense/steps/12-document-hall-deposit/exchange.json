@@ -1,0 +1,47 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r51-defense/documents/hall-deposit",
+  "status": 200,
+  "body": {
+    "id": "hall-deposit",
+    "bank_id": "r51-defense",
+    "original_text": "Gesa Imkamp paid the hall deposit with the club card [REDACTED:credit_card] on 9 February.",
+    "content_hash": "4fd36f235ccce8215be0b7e43c2462ba328099c214a110047d07fb84bb1efd73",
+    "created_at": "2026-03-01T09:00:00+00:00",
+    "updated_at": "2026-03-01T09:00:00+00:00",
+    "memory_unit_count": 1,
+    "nodes_by_fact_type": {
+      "world": 1,
+      "experience": 0,
+      "observation": 0
+    },
+    "tags": [],
+    "document_metadata": null,
+    "retain_params": {
+      "event_date": "2026-02-09T11:00:00+01:00"
+    },
+    "observation_scopes": null,
+    "attachments": null
+  },
+  "normalized_body": {
+    "attachments": null,
+    "bank_id": "r51-defense",
+    "content_hash": "4fd36f235ccce8215be0b7e43c2462ba328099c214a110047d07fb84bb1efd73",
+    "created_at": "T0+0.000000",
+    "document_metadata": null,
+    "id": "hall-deposit",
+    "memory_unit_count": 1,
+    "nodes_by_fact_type": {
+      "experience": 0,
+      "observation": 0,
+      "world": 1
+    },
+    "observation_scopes": null,
+    "original_text": "Gesa Imkamp paid the hall deposit with the club card [REDACTED:credit_card] on 9 February.",
+    "retain_params": {
+      "event_date": "T0-1724400.000000"
+    },
+    "tags": [],
+    "updated_at": "T0+0.000000"
+  }
+}

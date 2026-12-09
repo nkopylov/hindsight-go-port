@@ -117,18 +117,62 @@ func Lower(s string) string {
 	b.Grow(len(s))
 	k := 0
 	for _, r := range s {
-		switch {
-		case r == 'Σ':
-			if rs == nil {
-				rs = []rune(s)
-			}
-			b.WriteRune(sigmaLower(rs, k))
-		case lowerSpecial[r] != "":
-			b.WriteString(lowerSpecial[r])
-		default:
-			b.WriteRune(unicode.ToLower(r))
+		if r == 'Σ' && rs == nil {
+			rs = []rune(s)
 		}
+		writeLower(&b, rs, k, r)
 		k++
+	}
+	return b.String()
+}
+
+func writeLower(b *strings.Builder, rs []rune, i int, r rune) {
+	switch {
+	case r == 'Σ':
+		b.WriteRune(sigmaLower(rs, i))
+	case lowerSpecial[r] != "":
+		b.WriteString(lowerSpecial[r])
+	default:
+		b.WriteRune(unicode.ToLower(r))
+	}
+}
+
+func writeTitle(b *strings.Builder, r rune) {
+	if m := titleSpecial[r]; m != "" {
+		b.WriteString(m)
+	} else {
+		b.WriteRune(unicode.ToTitle(r))
+	}
+}
+
+// Title is str.title(): a code point after a cased one is lowercased, any other is titlecased.
+func Title(s string) string {
+	rs := []rune(s)
+	var b strings.Builder
+	b.Grow(len(s))
+	prevCased := false
+	for i, r := range rs {
+		if prevCased {
+			writeLower(&b, rs, i, r)
+		} else {
+			writeTitle(&b, r)
+		}
+		prevCased = unicode.Is(pyCased, r) || unicode.Is(pyCasedIgnorable, r)
+	}
+	return b.String()
+}
+
+// Capitalize is str.capitalize(): the first code point titlecased, the rest lowercased.
+func Capitalize(s string) string {
+	rs := []rune(s)
+	var b strings.Builder
+	b.Grow(len(s))
+	for i, r := range rs {
+		if i == 0 {
+			writeTitle(&b, r)
+		} else {
+			writeLower(&b, rs, i, r)
+		}
 	}
 	return b.String()
 }

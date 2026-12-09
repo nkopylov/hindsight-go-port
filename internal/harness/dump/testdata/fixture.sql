@@ -102,12 +102,14 @@ INSERT INTO public.async_operations (operation_id, bank_id, operation_type, stat
    'orphaned batch_retain parent: no child sub-batches were persisted', '{}', NULL, NULL, 0, NULL, NULL, NULL);
 
 INSERT INTO public.llm_requests (bank_id, operation, scope, trace_id, span_id, provider, model, status, started_at, ended_at,
-                                 duration_ms, input_tokens, output_tokens, cached_tokens, total_tokens, input, output) VALUES
+                                 duration_ms, input_tokens, output_tokens, cached_tokens, total_tokens, input, output, llm_info) VALUES
   ('alpha', 'retain', 'fact_extraction', md5(random()::text), md5(random()::text), 'openrouter', 'openai/gpt-6-luna', 'success',
-   pg_temp.t(10), pg_temp.t(11), 812, 100, 20, 0, 120, '{"messages": []}', '{"text": "x"}'),
+   pg_temp.t(10), pg_temp.t(11), 812, 100, 20, 0, 120, '{"messages": []}', '{"text": "x"}', '{"finish_reason": "stop"}'),
   ('alpha', 'retain', 'fact_extraction', md5(random()::text), md5(random()::text), 'openrouter', 'openai/gpt-6-luna', 'success',
-   pg_temp.t(10), pg_temp.t(12), 1490, 100, 20, 0, 120, '{"messages": []}', '{"text": "y"}'),
+   pg_temp.t(10), pg_temp.t(12), 1490, 100, 20, 0, 120, '{"messages": []}', '{"text": "y"}', NULL),
+  ('alpha', 'retain', 'embedding_document', md5(random()::text), md5(random()::text), 'openai', 'openai/text-embedding-3-small', 'success',
+   pg_temp.t(13), pg_temp.t(14), 90, 42, NULL, NULL, 42, '{"texts": []}', NULL, '{"input_count": 3, "request": {"dimensions": 1536}}'),
   (NULL, NULL, 'verification', md5(random()::text), md5(random()::text), 'openrouter', 'openai/gpt-6-luna', 'success',
-   pg_temp.t(0), pg_temp.t(1), 300, 5, 1, 0, 6, '{"messages": []}', '{"text": "ok"}');
+   pg_temp.t(0), pg_temp.t(1), 300, 5, 1, 0, 6, '{"messages": []}', '{"text": "ok"}', NULL);
 
 INSERT INTO public.audit_log (action, transport) VALUES ('excluded', 'http');

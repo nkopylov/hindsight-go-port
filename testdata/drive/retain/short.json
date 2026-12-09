@@ -1,0 +1,77 @@
+{
+ "name": "retain-short",
+ "description": "P2.27a: one-batch retain_batch of short items (R02, R01 shape): a named document with tags and context, a document id generated for an item without one, then a replace of the named document with an undated item (delta falls back to streaming, prior chunk dates are read, the old units are swept).",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "rb-short"
+   }
+  },
+  {
+   "name": "02-retain",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "rb-short",
+    "contents": [
+     {
+      "content": "Вера Мельник договорилась с соседом Глебом Ткачом, что он будет поливать её помидоры, пока она в отпуске в Казани.",
+      "event_date": {
+       "$dt": "2026-02-26T19:05:00+03:00"
+      },
+      "document_id": "garden-ru",
+      "tags": [
+       "garden"
+      ],
+      "context": "chat"
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "03-retain-no-id",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "rb-short",
+    "contents": [
+     {
+      "content": "Martin Keller repaired the bakery oven on Tuesday. The bakery reopened on Wednesday morning.",
+      "event_date": {
+       "$dt": "2026-03-03T08:30:00+01:00"
+      },
+      "metadata": {
+       "source": "note"
+      }
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "04-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1h"
+   }
+  },
+  {
+   "name": "05-replace",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "rb-short",
+    "contents": [
+     {
+      "content": "Вера Мельник вернулась из Казани. Глеб Ткач отдал ей ключи от теплицы.",
+      "document_id": "garden-ru",
+      "tags": [
+       "garden"
+      ]
+     }
+    ]
+   },
+   "dump": true
+  }
+ ]
+}

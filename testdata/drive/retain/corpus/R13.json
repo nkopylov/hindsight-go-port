@@ -1,0 +1,82 @@
+{
+ "name": "retain-corpus-R13-append-x1-ru",
+ "description": "P2.27c: the accepted retain requests of corpus/retain/R13-append-x1-ru.yaml as retain_batch calls (api_retain's content dicts; an async request gets a processing operation row so the facts_committed checkpoint lands), then the invariants.",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "r13-append"
+   }
+  },
+  {
+   "name": "02-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload) VALUES ('00000000-0000-4000-8000-000000013001', 'r13-append', 'retain', 'processing', 'drive', now(), '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "03-retain",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r13-append",
+    "contents": [
+     {
+      "content": "Дневник поездки: Дарья Гончар забронировала гостиницу в Суздале на майские праздники.",
+      "event_date": {
+       "$dt": "2026-02-20T21:00:00+03:00"
+      },
+      "document_id": "suzdal-trip",
+      "tags": [
+       "trip"
+      ]
+     }
+    ],
+    "operation_id": "00000000-0000-4000-8000-000000013001"
+   },
+   "dump": true
+  },
+  {
+   "name": "04-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1h"
+   }
+  },
+  {
+   "name": "05-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload) VALUES ('00000000-0000-4000-8000-000000013004', 'r13-append', 'retain', 'processing', 'drive', now(), '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "06-append",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r13-append",
+    "contents": [
+     {
+      "content": "Дневник поездки: Егор Марчук поедет с ней и возьмёт машину у брата.",
+      "event_date": {
+       "$dt": "2026-02-20T22:00:00+03:00"
+      },
+      "document_id": "suzdal-trip",
+      "tags": [
+       "trip"
+      ],
+      "update_mode": "append"
+     }
+    ],
+    "operation_id": "00000000-0000-4000-8000-000000013004"
+   },
+   "dump": true
+  },
+  {
+   "name": "07-invariants",
+   "op": "invariants",
+   "args": {}
+  }
+ ]
+}

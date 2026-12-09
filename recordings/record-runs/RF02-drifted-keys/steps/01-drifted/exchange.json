@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rf02-drift/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Вероника Сазонова записалась в хор при доме культуры в Твери. [[fake-fault:drifted_keys]] Руководитель хора Аркадий Лунёв поставил её во вторые сопрано.",
+        "timestamp": "2026-03-05T18:00:00+03:00",
+        "document_id": "choir"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rf02-drift",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "c41f9098-9e06-4921-bb65-c4db2ea5b553",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Вероника Сазонова записалась в хор при доме культуры в Твери. [[fake-fault:drifted_keys]] Руководитель хора Аркадий Лунёв поставил её во вторые сопрано.",
+        "document_id": "choir",
+        "timestamp": "T0+367200.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rf02-drift",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

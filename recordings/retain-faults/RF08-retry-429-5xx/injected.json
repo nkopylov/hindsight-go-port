@@ -1,0 +1,50 @@
+[
+  {
+    "step": "01-rate-limited",
+    "endpoint": "chat",
+    "ordinal": 1,
+    "keys": [
+      "8a282339d5a7277e9a716430224097c413daf4da0d878d0a3e1d680c6161c239"
+    ],
+    "status": 429,
+    "body": {
+      "error": {
+        "code": 429,
+        "message": "hsreplay injected_error: chat status 429",
+        "type": "injected_error"
+      }
+    }
+  },
+  {
+    "step": "02-server-error",
+    "endpoint": "chat",
+    "ordinal": 1,
+    "keys": [
+      "3f282049964d171a274516d9811a3dd75d98fb6260e91279f2a5e1ee53d28800"
+    ],
+    "status": 503,
+    "body": {
+      "error": {
+        "code": 503,
+        "message": "hsreplay injected_error: chat status 503",
+        "type": "injected_error"
+      }
+    }
+  },
+  {
+    "step": "02-server-error",
+    "endpoint": "chat",
+    "ordinal": 2,
+    "keys": [
+      "3f282049964d171a274516d9811a3dd75d98fb6260e91279f2a5e1ee53d28800"
+    ],
+    "status": 503,
+    "body": {
+      "error": {
+        "code": 503,
+        "message": "hsreplay injected_error: chat status 503",
+        "type": "injected_error"
+      }
+    }
+  }
+]

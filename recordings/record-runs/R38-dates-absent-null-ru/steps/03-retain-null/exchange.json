@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r38-dates/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Бассейн «Волна» закрыт на санитарный день.",
+        "timestamp": null,
+        "document_id": "pool-null"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r38-dates",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "471b9991-ead3-4b91-8ac6-7adc766faf9f",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Бассейн «Волна» закрыт на санитарный день.",
+        "document_id": "pool-null",
+        "timestamp": null
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r38-dates",
+    "items_count": 1,
+    "operation_id": "OP4",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

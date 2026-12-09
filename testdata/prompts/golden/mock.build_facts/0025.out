@@ -1,0 +1,52 @@
+{
+ "facts": [
+  {
+   "what": "Anna sent a photo.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Anna"
+    }
+   ]
+  },
+  {
+   "what": "It shows Berlin.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "It"
+    },
+    {
+     "text": "Berlin"
+    }
+   ]
+  },
+  {
+   "what": "Second part names Paris.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Second"
+    },
+    {
+     "text": "Paris"
+    }
+   ]
+  }
+ ]
+}

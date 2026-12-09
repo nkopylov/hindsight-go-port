@@ -1,0 +1,70 @@
+{
+  "scenario": "RF01-envelope-reask",
+  "corpus": "retain-faults",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-wrong-schema",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rf01-envelope/memories",
+      "status": 200
+    },
+    {
+      "name": "02-prose",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rf01-envelope/memories",
+      "status": 200
+    },
+    {
+      "name": "03-empty",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rf01-envelope/memories",
+      "status": 200
+    },
+    {
+      "name": "04-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/rf01-envelope/operations",
+      "status": 200
+    },
+    {
+      "name": "05-dump",
+      "kind": "dump",
+      "dump": "steps/05-dump/dump"
+    },
+    {
+      "name": "06-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 7,
+      "embeddings": 7
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "upstream": {
+          "prompt_tokens": 17744,
+          "completion_tokens": 535,
+          "total_tokens": 18279
+        }
+      },
+      "embeddings": {
+        "upstream": {
+          "prompt_tokens": 120,
+          "total_tokens": 120
+        }
+      }
+    }
+  }
+}

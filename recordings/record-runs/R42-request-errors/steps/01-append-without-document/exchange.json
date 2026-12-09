@@ -1,0 +1,31 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r42-errors/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Append without a document id.",
+        "timestamp": "2026-02-06T10:00:00+00:00",
+        "update_mode": "append"
+      }
+    ],
+    "async": true
+  },
+  "status": 400,
+  "body": {
+    "detail": "update_mode='append' requires a document_id"
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Append without a document id.",
+        "timestamp": "T0-1983600.000000",
+        "update_mode": "append"
+      }
+    ]
+  },
+  "normalized_body": {
+    "detail": "update_mode='append' requires a document_id"
+  }
+}

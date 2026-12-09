@@ -1,0 +1,97 @@
+{
+  "scenario": "R40-tags-coercion-sync",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain-json-string",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r40-tags/memories",
+      "status": 200
+    },
+    {
+      "name": "02-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "03-retain-plain-string",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r40-tags/memories",
+      "status": 200
+    },
+    {
+      "name": "04-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "05-retain-document-tags",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r40-tags/memories",
+      "status": 200
+    },
+    {
+      "name": "06-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "07-retain-empty-tags",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r40-tags/memories",
+      "status": 200
+    },
+    {
+      "name": "08-tags",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r40-tags/tags",
+      "status": 200
+    },
+    {
+      "name": "09-dump",
+      "kind": "dump",
+      "dump": "steps/09-dump/dump"
+    },
+    {
+      "name": "10-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 5,
+      "embeddings": 5
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 11691,
+          "completion_tokens": 312,
+          "total_tokens": 12003
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1
+        },
+        "upstream": {
+          "prompt_tokens": 56,
+          "total_tokens": 56
+        }
+      }
+    }
+  }
+}

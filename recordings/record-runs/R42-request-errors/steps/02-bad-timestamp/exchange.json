@@ -1,0 +1,61 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r42-errors/memories",
+  "request": {
+    "items": [
+      {
+        "content": "A retain with a malformed timestamp.",
+        "timestamp": "yesterday at noon",
+        "document_id": "bad-ts"
+      }
+    ],
+    "async": true
+  },
+  "status": 422,
+  "body": {
+    "detail": [
+      {
+        "type": "value_error",
+        "loc": [
+          "body",
+          "items",
+          0,
+          "timestamp"
+        ],
+        "msg": "Value error, Invalid timestamp/event_date format: 'yesterday at noon'. Expected ISO format like '2024-01-15T10:30:00' or '2024-01-15T10:30:00Z', or the special value 'unset' to store without a timestamp.",
+        "input": "yesterday at noon",
+        "ctx": {
+          "error": {}
+        }
+      }
+    ]
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "A retain with a malformed timestamp.",
+        "document_id": "bad-ts",
+        "timestamp": "yesterday at noon"
+      }
+    ]
+  },
+  "normalized_body": {
+    "detail": [
+      {
+        "ctx": {
+          "error": {}
+        },
+        "input": "yesterday at noon",
+        "loc": [
+          "body",
+          "items",
+          0,
+          "timestamp"
+        ],
+        "msg": "Value error, Invalid timestamp/event_date format: 'yesterday at noon'. Expected ISO format like '2024-01-15T10:30:00' or '2024-01-15T10:30:00Z', or the special value 'unset' to store without a timestamp.",
+        "type": "value_error"
+      }
+    ]
+  }
+}

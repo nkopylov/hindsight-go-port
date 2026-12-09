@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rf05-auth/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Priya Ramaswamy chose a novel by an Icelandic author for April. [[fake-fault:http403]] Copies are on hold at the front desk.",
+        "timestamp": "2026-04-02T19:00:00+00:00",
+        "document_id": "novel"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rf05-auth",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "98002a0b-f0e6-47d6-9901-f43606094da4",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Priya Ramaswamy chose a novel by an Icelandic author for April. [[fake-fault:http403]] Copies are on hold at the front desk.",
+        "document_id": "novel",
+        "timestamp": "T0+2800800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rf05-auth",
+    "items_count": 1,
+    "operation_id": "OP4",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

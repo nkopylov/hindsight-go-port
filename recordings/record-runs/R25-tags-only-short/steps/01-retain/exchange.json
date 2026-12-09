@@ -1,0 +1,49 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r25-tags/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Ysolde Vey lent her ladder to the bakery so they could clean the gutters.",
+        "timestamp": "2026-02-18T15:00:00+00:00",
+        "document_id": "ladder",
+        "tags": [
+          "neighbours"
+        ]
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r25-tags",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "320dacda-fb62-4f6d-be3d-35446f857689",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Ysolde Vey lent her ladder to the bakery so they could clean the gutters.",
+        "document_id": "ladder",
+        "tags": [
+          "neighbours"
+        ],
+        "timestamp": "T0-928800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r25-tags",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

@@ -160,6 +160,10 @@ func (r *renderer) value(tr string, v any) any {
 	case float64, bool:
 		return x
 	case jsonValue:
+		if tr == TransformInputCount {
+			obj, _ := x.v.(map[string]any)
+			return r.json(obj["input_count"])
+		}
 		return r.json(x.v)
 	case vectorValue:
 		return string(x)

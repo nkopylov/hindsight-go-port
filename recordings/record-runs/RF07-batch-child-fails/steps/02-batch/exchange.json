@@ -1,0 +1,63 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rf07-batch/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Mathilde Ferrand bought a second-hand canoe from the rowing club in Annecy for the summer holidays with her nephews.",
+        "timestamp": "2026-07-01T10:00:00+02:00",
+        "document_id": "canoe"
+      },
+      {
+        "content": "Mathilde Ferrand booked a campsite near Talloires for the second week of July. [[fake-fault:wrong_schema:always]] The owner Gaston Rivière reserved the lakeside pitch.",
+        "timestamp": "2026-07-01T10:05:00+02:00",
+        "document_id": "campsite"
+      },
+      {
+        "content": "Her nephews Hugo and Basile Ferrand arrive by train from Lyon on the eleventh of July with their bicycles.",
+        "timestamp": "2026-07-01T10:10:00+02:00",
+        "document_id": "nephews"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rf07-batch",
+    "items_count": 3,
+    "async": true,
+    "operation_id": "f166fb2e-57fb-4f8f-b1a5-6f24d0725638",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Mathilde Ferrand bought a second-hand canoe from the rowing club in Annecy for the summer holidays with her nephews.",
+        "document_id": "canoe",
+        "timestamp": "T0+10537200.000000"
+      },
+      {
+        "content": "Mathilde Ferrand booked a campsite near Talloires for the second week of July. [[fake-fault:wrong_schema:always]] The owner Gaston Rivière reserved the lakeside pitch.",
+        "document_id": "campsite",
+        "timestamp": "T0+10537500.000000"
+      },
+      {
+        "content": "Her nephews Hugo and Basile Ferrand arrive by train from Lyon on the eleventh of July with their bicycles.",
+        "document_id": "nephews",
+        "timestamp": "T0+10537800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rf07-batch",
+    "items_count": 3,
+    "operation_id": "OP4",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

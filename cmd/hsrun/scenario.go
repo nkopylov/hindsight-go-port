@@ -21,6 +21,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/dump"
+	"github.com/nkopylov/hindsight-go-port/internal/harness/fakellm"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/invariants"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/pgctl"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/proc"
@@ -44,10 +45,10 @@ func (f *runFlags) register(fs *flag.FlagSet) {
 	fs.StringVar(&f.goBin, "go-bin", "", "--server go: the server binary (default: go build ./cmd/hindsight-api)")
 	fs.StringVar(&f.scenarios, "scenario", "", "scenario files or corpus names (S13 or S13-...), comma-separated (required)")
 	fs.StringVar(&f.out, "out", "", "output directory, recreated (required)")
-	fs.StringVar(&f.mode, "mode", "", "proxy mode: record | replay | replay-or-record (default: record for a MockLLM profile, else replay)")
-	fs.StringVar(&f.recordings, "recordings", "", "fixture root (default: <out>/fixtures for a MockLLM profile, else recordings)")
+	fs.StringVar(&f.mode, "mode", "", "proxy mode: record | replay | replay-or-record (default: record for a MockLLM or fake-upstream profile, else replay)")
+	fs.StringVar(&f.recordings, "recordings", "", "fixture root (default: <out>/fixtures for a MockLLM or fake-upstream profile, else recordings)")
 	fs.StringVar(&f.corpus, "corpus", "", "fixture corpus under the root (default: the scenario's corpus, else smoke)")
-	fs.StringVar(&f.upstream, "upstream", "", "upstream for record modes: devstub or an OpenAI-compatible base URL (default: devstub for a MockLLM profile, else https://openrouter.ai/api/v1)")
+	fs.StringVar(&f.upstream, "upstream", "", "upstream for record modes: fake (in-process hsfakellm), devstub or an OpenAI-compatible base URL (default: the profile's HSRUN_UPSTREAM, devstub for a MockLLM profile, else https://openrouter.ai/api/v1)")
 	fs.StringVar(&f.keyEnv, "upstream-key-env", "OPENROUTER_API_KEY", "env var with the upstream API key")
 	budget, _ := strconv.ParseFloat(os.Getenv("HSRUN_BUDGET_USD"), 64)
 	fs.Float64Var(&f.budgetUSD, "budget-usd", budget, "record modes against a paid (non-loopback) upstream: spend cap in USD, required (default $HSRUN_BUDGET_USD)")
@@ -97,7 +98,10 @@ type session struct {
 	tools    *tools
 	profile  *proc.Profile
 	mock     bool
+	fakeUp   bool // the upstream is the in-process hsfakellm (D13): keyless like mock, chat allowed
 	real     bool // a real-clock profile (prod.env): production mode, P0.24
+	sqlLog   bool // HSRUN_SQL_LOG=all: per-step statement capture into sql.jsonl
+	lazyIdx  bool // VECTOR_INDEX_MIN_ROWS >= 1e9
 	mode     replay.Mode
 	store    replay.Store
 	upstream replay.Upstream
@@ -107,6 +111,8 @@ type session struct {
 	suite    *invariants.Suite
 	schema   string
 	devstub  *proc.Process
+	fake     *fakellm.Running
+	shared   *pgCluster // set: every scenario runs in this cluster (snapshot build)
 	goBin    string
 	outDir   string
 	scens    []*scenario.Scenario
@@ -142,6 +148,21 @@ func newSession(f runFlags) (*session, error) {
 		return nil, fmt.Errorf("profile %s: HSRUN_CLOCK must be file or real", f.profile)
 	}
 	s.mock = s.profile.Vals["HINDSIGHT_API_LLM_PROVIDER"] == "mock"
+	if f.upstream == "" {
+		f.upstream = s.profile.Meta("UPSTREAM")
+		s.flags.upstream = f.upstream
+	}
+	s.fakeUp = f.upstream == "fake"
+	switch v := s.profile.Meta("SQL_LOG"); v {
+	case "":
+	case "all":
+		s.sqlLog = true
+	default:
+		return nil, fmt.Errorf("profile %s: HSRUN_SQL_LOG=%q, want all or unset", f.profile, v)
+	}
+	if n, err := strconv.ParseInt(s.profile.Vals["HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS"], 10, 64); err == nil && n >= 1_000_000_000 {
+		s.lazyIdx = true
+	}
 	s.schema = s.profile.Vals["HINDSIGHT_API_DATABASE_SCHEMA"]
 	if s.schema == "" {
 		s.schema = "public"
@@ -182,7 +203,7 @@ func newSession(f runFlags) (*session, error) {
 	mode := f.mode
 	if mode == "" {
 		mode = string(replay.ModeReplay)
-		if s.mock {
+		if s.mock || s.fakeUp {
 			mode = string(replay.ModeRecord)
 		}
 	}
@@ -192,7 +213,7 @@ func newSession(f runFlags) (*session, error) {
 	root := f.recordings
 	if root == "" {
 		root = filepath.Join(tl.Root, "recordings")
-		if s.mock {
+		if s.mock || s.fakeUp {
 			root = filepath.Join(s.outDir, "fixtures")
 		}
 	}
@@ -237,11 +258,19 @@ func (s *session) prepare(ctx context.Context) error {
 			up = "devstub"
 		}
 	}
-	if up == "devstub" {
+	switch up {
+	case "devstub":
 		var err error
 		if up, err = s.startDevstub(ctx); err != nil {
 			return err
 		}
+	case "fake":
+		var err error
+		if s.fake, err = fakellm.Start(fakellm.Options{}, 0); err != nil {
+			return err
+		}
+		up = s.fake.URL
+		fmt.Printf("hsfakellm (in-process) on %s\n", up)
 	}
 	s.upstream = &replay.HTTPUpstream{BaseURL: up, APIKey: os.Getenv(s.flags.keyEnv),
 		Client: &http.Client{Timeout: 20 * time.Minute}, MaxAttempts: 5, Backoff: 2 * time.Second}
@@ -267,6 +296,9 @@ func (s *session) startDevstub(ctx context.Context) (string, error) {
 func (s *session) close() {
 	if s.devstub != nil {
 		_ = s.devstub.Stop(syscall.SIGTERM, 5*time.Second)
+	}
+	if s.fake != nil {
+		_ = s.fake.Close()
 	}
 }
 
@@ -333,44 +365,110 @@ func (s *session) executeInner(ctx context.Context, sc *scenario.Scenario, dir s
 	}
 	defer func() { _ = recv.Close() }()
 
-	clockFile := filepath.Join(dir, "clock.txt")
-	var pre *proc.Preload
-	pgConf := "postgresql.prod.conf"
-	if !s.real {
-		if err := clock.WriteFile(clockFile, sc.T0); err != nil {
+	var pc *pgCluster
+	if s.shared != nil {
+		pc = s.shared
+		if err := clock.WriteFile(pc.clockFile, sc.T0); err != nil {
 			return nil, proxy, err
 		}
-		pre = &proc.Preload{Lib: s.tools.Faketime, Shim: s.tools.Shim, ClockFile: clockFile}
-		pgConf = "postgresql.exact.conf"
+		if err := pc.pg.VerifyClock(ctx, pc.clockFile); err != nil {
+			return nil, proxy, err
+		}
+	} else {
+		if pc, err = s.startPG(ctx, dir, sc.T0); err != nil {
+			return nil, proxy, err
+		}
+		defer pc.close()
 	}
-	pgPort, err := pgctl.FreePort()
-	if err != nil {
-		return nil, proxy, err
-	}
-	pgCfg := pgctl.Config{BinDir: s.tools.PGBin, DataDir: filepath.Join(dir, "pgdata"),
-		ConfFile: filepath.Join(s.tools.Root, "harness", "pg", pgConf),
-		Port:     pgPort, Locale: s.flags.locale, LogPath: filepath.Join(dir, "postgres.log"), Preload: pre}
-	if err := pgctl.Initdb(ctx, pgCfg); err != nil {
-		return nil, proxy, err
-	}
-	pg, err := pgctl.Start(ctx, pgCfg)
-	if err != nil {
-		return nil, proxy, err
-	}
-	defer func() { _ = pg.Stop() }()
-	db, err := pgx.Connect(ctx, pg.DatabaseURL())
-	if err != nil {
-		return nil, proxy, err
-	}
-	defer func() { _ = db.Close(context.Background()) }()
+	pg, db, pre, clockFile := pc.pg, pc.db, pc.pre, pc.clockFile
 
 	srv := &harnessServer{s: s, dir: dir, pre: pre, pg: pg, db: db, proxy: proxy, proxyURL: "http://" + ln.Addr().String(), clockFile: clockFile}
 	r := &scenario.Runner{Scenario: sc, Dir: dir, DB: db, Schema: s.schema, ClockFile: clockFile, Server: srv,
 		Proxy: proxy, Receiver: recv, DumpConfig: s.dumpCfg, Invariants: s.suite, Dims: 1536, Timeout: s.flags.timeout,
-		Templates: s.tmpls, RealClock: s.real,
+		Templates: s.tmpls, RealClock: s.real, SQLMarkers: s.sqlLog, LazyVectorIndexes: s.lazyIdx,
 		Log: func(format string, a ...any) { fmt.Printf("   "+format+"\n", a...) }}
 	res, err := r.Run(ctx)
+	if s.sqlLog {
+		err = errors.Join(err, s.writeSQL(ctx, db, dir))
+	}
 	return res, proxy, err
+}
+
+// pgCluster is the Postgres of a run: its own per scenario, or one shared by a snapshot build.
+type pgCluster struct {
+	pg        *pgctl.Server
+	db        *pgx.Conn
+	pre       *proc.Preload
+	clockFile string
+}
+
+func (c *pgCluster) close() {
+	_ = c.db.Close(context.Background())
+	_ = c.pg.Stop()
+}
+
+// startPG creates and starts a cluster in dir/pgdata, on the harness clock set to t0 unless the
+// profile runs on the real clock.
+func (s *session) startPG(ctx context.Context, dir string, t0 time.Time) (*pgCluster, error) {
+	c := &pgCluster{clockFile: filepath.Join(dir, "clock.txt")}
+	pgConf := "postgresql.prod.conf"
+	if !s.real {
+		if err := clock.WriteFile(c.clockFile, t0); err != nil {
+			return nil, err
+		}
+		c.pre = &proc.Preload{Lib: s.tools.Faketime, Shim: s.tools.Shim, ClockFile: c.clockFile}
+		pgConf = "postgresql.exact.conf"
+	}
+	pgPort, err := pgctl.FreePort()
+	if err != nil {
+		return nil, err
+	}
+	pgCfg := pgctl.Config{BinDir: s.tools.PGBin, DataDir: filepath.Join(dir, "pgdata"),
+		ConfFile: filepath.Join(s.tools.Root, "harness", "pg", pgConf),
+		Port:     pgPort, Locale: s.flags.locale, LogPath: filepath.Join(dir, "postgres.log"), Preload: c.pre}
+	if s.sqlLog {
+		pgCfg.Settings = scenario.SQLLogSettings(dir)
+	}
+	if err := pgctl.Initdb(ctx, pgCfg); err != nil {
+		return nil, err
+	}
+	if c.pg, err = pgctl.Start(ctx, pgCfg); err != nil {
+		return nil, err
+	}
+	if c.db, err = pgx.Connect(ctx, c.pg.DatabaseURL()+"?application_name="+scenario.HarnessAppName); err != nil {
+		_ = c.pg.Stop()
+		return nil, err
+	}
+	return c, nil
+}
+
+// writeSQL ends the statement log with the end marker and converts it to sql.jsonl once the log
+// collector has written the marker; the raw log is removed after a successful conversion.
+func (s *session) writeSQL(ctx context.Context, db *pgx.Conn, dir string) error {
+	return writeSQLLog(ctx, db, dir, s.schema)
+}
+
+func writeSQLLog(ctx context.Context, db *pgx.Conn, dir, schema string) error {
+	if _, err := db.Exec(ctx, scenario.StepMarkerSQL(scenario.SQLEndStep)); err != nil {
+		return fmt.Errorf("sql end marker: %w", err)
+	}
+	raw := filepath.Join(dir, scenario.SQLLogJSON)
+	deadline := clock.MonoNow().Add(30 * time.Second)
+	for {
+		n, err := scenario.ConvertSQLLog(raw, filepath.Join(dir, scenario.SQLFile), pgctl.DefaultDatabase, schema)
+		if err == nil {
+			fmt.Printf("   sql.jsonl: %d statements\n", n)
+			return os.Remove(raw)
+		}
+		if !errors.Is(err, scenario.ErrNoEndMarker) || clock.Since(deadline) > 0 {
+			return fmt.Errorf("sql log: %w", err)
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(100 * time.Millisecond):
+		}
+	}
 }
 
 // harnessServer starts the server under test on the harness clock (scenario.Server).
@@ -576,6 +674,7 @@ func compareCmd(args []string) error {
 	tables := fs.String("tables", "harness/dump/tables.yaml", "table and response policies")
 	out := fs.String("out", "", "write the report as JSON to this file")
 	cross := fs.Bool("cross-platform", false, "runs from different platforms: pgvector floats within 1e-6 absolute (D-XPLAT)")
+	sqlCompare := fs.Bool("compare-sql", true, "compare the per-step multisets of SQL texts (profiles with HSRUN_SQL_LOG=all)")
 	_ = fs.Parse(args)
 	if fs.NArg() != 2 {
 		return errors.New("compare: two scenario run directories required")
@@ -588,6 +687,11 @@ func compareCmd(args []string) error {
 	p, err := scenario.Compare(fs.Arg(0), fs.Arg(1), cfg)
 	if err != nil {
 		return err
+	}
+	if *sqlCompare {
+		if err := scenario.CompareSQL(p, fs.Arg(0), fs.Arg(1)); err != nil {
+			return err
+		}
 	}
 	sum := &scenario.Summary{Runs: []string{fs.Arg(0), fs.Arg(1)}, Pairs: []*scenario.PairReport{p}}
 	for _, d := range sum.Runs {

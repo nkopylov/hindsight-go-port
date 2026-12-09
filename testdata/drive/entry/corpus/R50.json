@@ -1,0 +1,95 @@
+{
+ "name": "entry-corpus-R50-carry-tags-sync-ru",
+ "description": "P2.29: the accepted retain requests of corpus/retain/R50-carry-tags-sync-ru.yaml through retain_batch_async with the retain.completed outbox factory, as the worker (async: a processing operation row, then completion) and the sync HTTP path (return_usage) call it; then the invariants.",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "r50-carry"
+   }
+  },
+  {
+   "name": "02-retain-tagged",
+   "op": "retain_batch_async",
+   "args": {
+    "bank_id": "r50-carry",
+    "contents": [
+     {
+      "content": "Захар Шевчук записал сына в секцию плавания при школе номер три.",
+      "event_date": {
+       "$dt": "2026-02-09T18:00:00+03:00"
+      },
+      "document_id": "swimming",
+      "tags": [
+       "kids",
+       "sport"
+      ]
+     }
+    ],
+    "outbox": true,
+    "return_usage": true
+   },
+   "dump": true
+  },
+  {
+   "name": "03-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1m"
+   }
+  },
+  {
+   "name": "04-append-untagged",
+   "op": "retain_batch_async",
+   "args": {
+    "bank_id": "r50-carry",
+    "contents": [
+     {
+      "content": "Тренировки по вторникам и четвергам в семь вечера.",
+      "event_date": {
+       "$dt": "2026-02-09T18:05:00+03:00"
+      },
+      "document_id": "swimming",
+      "update_mode": "append"
+     }
+    ],
+    "outbox": true,
+    "return_usage": true
+   },
+   "dump": true
+  },
+  {
+   "name": "05-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1m"
+   }
+  },
+  {
+   "name": "06-append-empty-tags",
+   "op": "retain_batch_async",
+   "args": {
+    "bank_id": "r50-carry",
+    "contents": [
+     {
+      "content": "Шапочку и очки нужно купить до первого занятия.",
+      "event_date": {
+       "$dt": "2026-02-09T18:10:00+03:00"
+      },
+      "document_id": "swimming",
+      "update_mode": "append"
+     }
+    ],
+    "outbox": true,
+    "return_usage": true
+   },
+   "dump": true
+  },
+  {
+   "name": "07-invariants",
+   "op": "invariants",
+   "args": {}
+  }
+ ]
+}

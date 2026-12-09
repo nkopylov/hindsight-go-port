@@ -1,0 +1,35 @@
+{
+ "name": "retain-corpus-R09-json-dialogue-short-sync",
+ "description": "P2.27c: the accepted retain requests of corpus/retain/R09-json-dialogue-short-sync.yaml as retain_batch calls (api_retain's content dicts; an async request gets a processing operation row so the facts_committed checkpoint lands), then the invariants.",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "r09-dialogue"
+   }
+  },
+  {
+   "name": "02-retain",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r09-dialogue",
+    "contents": [
+     {
+      "content": "[{\"role\": \"user\", \"content\": \"Can you remember that my dentist appointment moved to Thursday at 14:30?\"}, {\"role\": \"assistant\", \"content\": \"Noted: dentist on Thursday at 14:30 instead of Tuesday.\"}, {\"role\": \"user\", \"content\": \"And Dr. Pellingham wants me to bring the X-rays from last spring.\"}]",
+      "event_date": {
+       "$dt": "2026-02-27T08:10:00+01:00"
+      },
+      "document_id": "dentist-chat"
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "03-invariants",
+   "op": "invariants",
+   "args": {}
+  }
+ ]
+}

@@ -1,0 +1,143 @@
+{
+ "facts": [
+  {
+   "what": "Extract facts from the following chunk.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Extract"
+    }
+   ]
+  },
+  {
+   "what": "Event Date: Thursday, December 31, 2026 (2026-12-31T23:30:00-05:00)",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Event"
+    },
+    {
+     "text": "Date"
+    },
+    {
+     "text": "Thursday"
+    },
+    {
+     "text": "December"
+    }
+   ]
+  },
+  {
+   "what": "Context: none",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Context"
+    }
+   ]
+  },
+  {
+   "what": "k: {braces} {{double}}",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": []
+  },
+  {
+   "what": "Narrator: Hermes (the AI agent whose memory this is).",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Narrator"
+    },
+    {
+     "text": "Hermes"
+    }
+   ]
+  },
+  {
+   "what": "By default, first-person statements like \"I did X\" are Hermes's own actions → classify as \"assistant\".",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "By"
+    },
+    {
+     "text": "Hermes"
+    }
+   ]
+  },
+  {
+   "what": "👨‍👩‍👧 Family trip: Zürich → Wien, 3 nights.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Family"
+    },
+    {
+     "text": "Wien"
+    }
+   ]
+  },
+  {
+   "what": "Café naïve combining é.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": []
+  },
+  {
+   "what": "Write each fact in the language the Content above is written in.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Write"
+    },
+    {
+     "text": "Content"
+    }
+   ]
+  }
+ ]
+}

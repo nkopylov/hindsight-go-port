@@ -40,6 +40,9 @@ func FindBinDir() (string, error) {
 	return "", errors.New("postgres 18 not found: run scripts/harness/setup-ref.sh or set HSREF_PG_BIN")
 }
 
+// DefaultDatabase is the database handed to the server under test unless Config.Database is set.
+const DefaultDatabase = "hindsight"
+
 // Config describes one cluster.
 type Config struct {
 	BinDir   string
@@ -50,6 +53,7 @@ type Config struct {
 	User     string
 	Database string
 	LogPath  string
+	Settings []string // extra postgres -c settings, key=value
 	Preload  *proc.Preload
 	Sabotage proc.Sabotage
 }
@@ -62,7 +66,7 @@ func (c Config) withDefaults() Config {
 		c.User = "hindsight"
 	}
 	if c.Database == "" {
-		c.Database = "hindsight"
+		c.Database = DefaultDatabase
 	}
 	return c
 }
@@ -116,11 +120,15 @@ func (s *Server) DatabaseURL() string { return s.URL(s.cfg.Database) }
 // preload is configured, refuses to continue unless SELECT now() equals the clock file (gate H2).
 func Start(ctx context.Context, c Config) (*Server, error) {
 	c = c.withDefaults()
+	args := []string{"-D", c.DataDir, "-c", "port=" + strconv.Itoa(c.Port),
+		"-c", "listen_addresses=127.0.0.1", "-c", "unix_socket_directories="}
+	for _, kv := range c.Settings {
+		args = append(args, "-c", kv)
+	}
 	p, err := proc.Start(proc.Spec{
-		Name: "postgres",
-		Path: filepath.Join(c.BinDir, "postgres"),
-		Args: []string{"-D", c.DataDir, "-c", "port=" + strconv.Itoa(c.Port),
-			"-c", "listen_addresses=127.0.0.1", "-c", "unix_socket_directories="},
+		Name:     "postgres",
+		Path:     filepath.Join(c.BinDir, "postgres"),
+		Args:     args,
 		Env:      []string{"PATH=/usr/bin:/bin", "TZ=UTC", "LC_ALL=" + c.Locale},
 		Preload:  c.Preload,
 		LogPath:  c.LogPath,

@@ -1,0 +1,6 @@
+{"bank_id":"rf01-envelope","canonical_name":"Easter","entity_kind":"regular","first_seen":"T0+86400.000000","id":"E1","last_seen":"T0+86400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rf01-envelope","canonical_name":"Norwich","entity_kind":"regular","first_seen":"T0+259200.000000","id":"E2","last_seen":"T0+259200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rf01-envelope","canonical_name":"Ottilie Brandt","entity_kind":"regular","first_seen":"T0+86400.000000","id":"E3","last_seen":"T0+172800.000000","mention_count":2,"metadata":{}}
+{"bank_id":"rf01-envelope","canonical_name":"Simon Ashdown","entity_kind":"regular","first_seen":"T0+86400.010000","id":"E4","last_seen":"T0+259200.000000","mention_count":2,"metadata":{}}
+{"bank_id":"rf01-envelope","canonical_name":"Wexley","entity_kind":"regular","first_seen":"T0+86400.000000","id":"E5","last_seen":"T0+172800.000000","mention_count":2,"metadata":{}}
+{"bank_id":"rf01-envelope","canonical_name":"Whitsun","entity_kind":"regular","first_seen":"T0+259200.010000","id":"E6","last_seen":"T0+259200.010000","mention_count":1,"metadata":{}}

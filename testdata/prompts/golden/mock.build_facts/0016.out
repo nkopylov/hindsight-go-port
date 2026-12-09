@@ -1,0 +1,60 @@
+{
+ "facts": [
+  {
+   "what": "Tab\tbefore.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Tab"
+    }
+   ]
+  },
+  {
+   "what": "Vertical\u000btab.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Vertical"
+    }
+   ]
+  },
+  {
+   "what": "File\u001cseparator.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "File"
+    }
+   ]
+  },
+  {
+   "what": "Nextline char here.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Next"
+    }
+   ]
+  }
+ ]
+}

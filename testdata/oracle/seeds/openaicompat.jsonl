@@ -1,0 +1,8 @@
+{"fn": "openaicompat.call", "args": {"provider": "openrouter", "model": "openai/gpt-6-luna", "messages": [{"role": "user", "content": "hi"}], "max_retries": 2, "replies": [{"content": "ok"}]}, "expect": "ok"}
+{"fn": "openaicompat.call", "args": {"provider": "openrouter", "model": "openai/gpt-6-luna", "messages": [{"role": "user", "content": "hi"}], "max_retries": 2, "replies": [{"status": 429, "body": "{}", "headers": {"retry-after": "3600"}}]}, "expect": "ok"}
+{"fn": "openaicompat.call", "args": {"provider": "openrouter", "model": "openai/gpt-6-luna", "messages": [{"role": "user", "content": "hi"}], "max_retries": 2, "response_format": true, "replies": [{"content": "{\"a\": [1, 2"}]}, "expect": "ok"}
+{"fn": "openaicompat.call", "args": {"provider": "openrouter", "model": "openai/gpt-6-luna", "messages": [{"role": "user", "content": "hi"}], "max_retries": 2, "replies": [{"fail": "conn"}, {"content": "ok"}]}, "expect": "ok"}
+{"fn": "openaicompat.call", "args": {"provider": "openrouter", "model": "openai/gpt-6-luna", "messages": [{"role": "user", "content": "hi"}], "max_retries": 2, "replies": []}, "expect": "OracleArgError"}
+{"fn": "openaicompat.strip_reasoning_tags", "args": {"text": "<think>a</think>b"}, "expect": "ok"}
+{"fn": "openaicompat.strip_code_fences", "args": {"text": "```json\n{}\n```"}, "expect": "ok"}
+{"fn": "openaicompat.visible_token_usage", "args": {"usage": {"prompt_tokens": 5, "completion_tokens": 9, "total_tokens": 14, "completion_tokens_details": {"reasoning_tokens": 4}}}, "expect": "ok"}

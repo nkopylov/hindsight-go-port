@@ -43,6 +43,14 @@ func main() {
 		err = pgDumpCmd(os.Args[2:])
 	case "pair":
 		err = pairCmd(os.Args[2:])
+	case "snapshot":
+		err = snapshotCmd(os.Args[2:])
+	case "drive":
+		err = driveCmd(os.Args[2:])
+	case "drive-go":
+		err = driveGoCmd(os.Args[2:])
+	case "recall-compare":
+		err = recallCompareCmd(os.Args[2:])
 	default:
 		usage()
 	}
@@ -53,7 +61,7 @@ func main() {
 }
 
 func usage() {
-	fmt.Fprintln(os.Stderr, "usage: hsrun doctor | check-clock | invariants | run | repeat | compare | lint-corpus | capture | serve | pg-dump | pair [flags]")
+	fmt.Fprintln(os.Stderr, "usage: hsrun doctor | check-clock | invariants | run | repeat | compare | lint-corpus | capture | serve | pg-dump | pair | drive | recall-compare [flags]")
 	os.Exit(2)
 }
 

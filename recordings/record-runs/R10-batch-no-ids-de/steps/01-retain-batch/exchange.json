@@ -1,0 +1,57 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r10-batch/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Anke Brakel hat den Schlüssel für das Vereinsheim an Bernd Dohmen übergeben.",
+        "timestamp": "2026-02-24T10:00:00+01:00"
+      },
+      {
+        "content": "Bernd Dohmen öffnet das Vereinsheim ab März jeden Dienstag um 18 Uhr.",
+        "timestamp": "2026-02-24T10:05:00+01:00"
+      },
+      {
+        "content": "Die Heizung im Vereinsheim wird am 3. März vom Installateur Lutz Grabbe gewartet.",
+        "timestamp": "2026-02-24T10:10:00+01:00"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r10-batch",
+    "items_count": 3,
+    "async": true,
+    "operation_id": "93e8695f-fc20-4ca8-8666-12f5d4a9d55f",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Anke Brakel hat den Schlüssel für das Vereinsheim an Bernd Dohmen übergeben.",
+        "timestamp": "T0-432000.000000"
+      },
+      {
+        "content": "Bernd Dohmen öffnet das Vereinsheim ab März jeden Dienstag um 18 Uhr.",
+        "timestamp": "T0-431700.000000"
+      },
+      {
+        "content": "Die Heizung im Vereinsheim wird am 3. März vom Installateur Lutz Grabbe gewartet.",
+        "timestamp": "T0-431400.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r10-batch",
+    "items_count": 3,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

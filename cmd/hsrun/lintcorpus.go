@@ -9,7 +9,8 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/harness/scenario"
 )
 
-// lintCorpusCmd: hsrun lint-corpus [dir] — corpus rules of plan P0.14 (scenario.Lint).
+// lintCorpusCmd: hsrun lint-corpus [dir] — corpus rules of plans P0.14 and P2.1 (scenario.Lint). A
+// corpus directory (corpus/retain) lints the whole corpus it belongs to.
 func lintCorpusCmd(args []string) error {
 	fs := flag.NewFlagSet("lint-corpus", flag.ExitOnError)
 	_ = fs.Parse(args)
@@ -26,6 +27,13 @@ func lintCorpusCmd(args []string) error {
 	}
 	fmt.Printf("%d scenarios, %d steps, %d hermes steps checked against SDK captures, %d banks\n",
 		rep.Scenarios, rep.Steps, rep.Hermes, len(rep.Banks))
+	for _, d := range slices.Sorted(maps.Keys(rep.Dirs)) {
+		mark := ""
+		if d == rep.Dir {
+			mark = " (named)"
+		}
+		fmt.Printf("%s/: %d scenarios%s\n", d, rep.Dirs[d], mark)
+	}
 	for _, f := range slices.Sorted(maps.Keys(rep.Queries)) {
 		fmt.Printf("queries/%s: %d\n", f, rep.Queries[f])
 	}

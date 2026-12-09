@@ -1,0 +1,8 @@
+{"bank_id":"r36-dates","canonical_name":"Gespräch","entity_kind":"regular","first_seen":"T0-468000.000000","id":"E1","last_seen":"T0-468000.000000","mention_count":1,"metadata":{}}
+{"bank_id":"r36-dates","canonical_name":"Maren Quante","entity_kind":"regular","first_seen":"T0-381600.000000","id":"E2","last_seen":"T0-381600.000000","mention_count":1,"metadata":{}}
+{"bank_id":"r36-dates","canonical_name":"Monats","entity_kind":"regular","first_seen":"T0-229200.000000","id":"E3","last_seen":"T0-229200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"r36-dates","canonical_name":"Stadtbibliothek","entity_kind":"regular","first_seen":"T0-381600.000000","id":"E4","last_seen":"T0-381600.000000","mention_count":1,"metadata":{}}
+{"bank_id":"r36-dates","canonical_name":"Stelle","entity_kind":"regular","first_seen":"T0-381600.000000","id":"E5","last_seen":"T0-229200.000000","mention_count":2,"metadata":{}}
+{"bank_id":"r36-dates","canonical_name":"Vertrag","entity_kind":"regular","first_seen":"T0-468000.000000","id":"E6","last_seen":"T0-468000.000000","mention_count":1,"metadata":{}}
+{"bank_id":"r36-dates","canonical_name":"Wochen","entity_kind":"regular","first_seen":"T0-229200.000000","id":"E7","last_seen":"T0-229200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"r36-dates","canonical_name":"Zusage","entity_kind":"regular","first_seen":"T0-381600.000000","id":"E8","last_seen":"T0-381600.000000","mention_count":1,"metadata":{}}

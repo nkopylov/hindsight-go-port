@@ -1,0 +1,154 @@
+{
+ "facts": [
+  {
+   "what": "══════════════════════════════════════════════════════════════════════════",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": []
+  },
+  {
+   "what": "FOCUS — What to retain for this bank (takes priority over the general guidelines)",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "What"
+    }
+   ]
+  },
+  {
+   "what": "══════════════════════════════════════════════════════════════════════════",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": []
+  },
+  {
+   "what": "Track the family's appointments and who handles each one.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Track"
+    }
+   ]
+  },
+  {
+   "what": "Extract facts from the following chunk.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Extract"
+    }
+   ]
+  },
+  {
+   "what": "Event Date: Sunday, November 08, 2026 (2026-11-08T14:35:00+00:00)",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Event"
+    },
+    {
+     "text": "Date"
+    },
+    {
+     "text": "Sunday"
+    },
+    {
+     "text": "November"
+    }
+   ]
+  },
+  {
+   "what": "Context: Hermes conversation",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Context"
+    },
+    {
+     "text": "Hermes"
+    }
+   ]
+  },
+  {
+   "what": "Narrator: Hermes (the AI agent whose memory this is).",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Narrator"
+    },
+    {
+     "text": "Hermes"
+    }
+   ]
+  },
+  {
+   "what": "By default, first-person statements like \"I did X\" are Hermes's own actions → classify as \"assistant\".",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "By"
+    },
+    {
+     "text": "Hermes"
+    }
+   ]
+  },
+  {
+   "what": "BUT the Context above takes precedence: if it identifies a different first-person speaker (e.g.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Context"
+    }
+   ]
+  }
+ ]
+}

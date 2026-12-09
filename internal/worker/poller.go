@@ -1,0 +1,604 @@
+package worker
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"os"
+	"sync"
+	"time"
+
+	"github.com/google/uuid"
+
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
+	"github.com/nkopylov/hindsight-go-port/internal/config"
+	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
+	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
+	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
+	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/queue"
+	"github.com/nkopylov/hindsight-go-port/internal/retain/fold"
+	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
+)
+
+// recoveryMaxRetries is the recovery cap: the embedded worker never passes the configured one.
+const recoveryMaxRetries = 3
+
+const (
+	terminalWriteDeadline   = 300 * time.Second
+	terminalWriteMaxBackoff = 30 * time.Second
+)
+
+// Task is one claimed operation with the operations folded into its execution. Payload is the
+// task payload with the row's bank_id, operation_id, operation_type, _retry_count and
+// _operation_id written over it.
+type Task struct {
+	OperationID   string
+	OperationType string
+	BankID        string
+	Schema        string
+	RetryCount    int
+	Payload       *pyjson.OrderedMap
+	Folded        []string
+}
+
+// AllOperationIDs is the primary operation, then the folded ones.
+func (t *Task) AllOperationIDs() []string { return append([]string{t.OperationID}, t.Folded...) }
+
+// RetryAt asks the worker to put the task back to pending until At, counting a retry.
+type RetryAt struct {
+	At  time.Time
+	Msg string
+}
+
+func (e *RetryAt) Error() string { return e.Msg }
+
+// Defer asks the worker to put the task back to pending until At without counting a retry.
+type Defer struct {
+	At     time.Time
+	Reason string
+}
+
+func (e *Defer) Error() string { return e.Reason }
+
+// Poller claims operations of one schema and runs each on a goroutine of its own, up to
+// MaxSlots at once.
+type Poller struct {
+	Pool         *pool.Pool
+	Clock        clock.Clock
+	WorkerID     string
+	Schema       string
+	PollInterval time.Duration
+	MaxSlots     int
+	Reservations []queue.Reservation
+	Priority     map[string]int
+	TokenBudget  int
+	CountTokens  func(string) int
+	Execute      func(ctx context.Context, t *Task) error
+
+	mu         sync.Mutex
+	inFlight   int
+	byType     map[string]int
+	slotFreed  chan struct{}
+	bankCursor string
+	routine    *bool
+	claimed    bool
+	tasks      sync.WaitGroup
+	recovery   sync.WaitGroup
+	taskCtx    context.Context
+	cancelTask context.CancelFunc
+}
+
+// New is the worker of e's schema; exec runs a claimed task.
+func New(e *engine.Engine, workerID string, exec func(ctx context.Context, t *Task) error) (*Poller, error) {
+	s := &e.Config.Static
+	enc, err := tokenizer.Get(s.TokenizerEncoding)
+	if err != nil {
+		return nil, err
+	}
+	schema := s.DatabaseSchema
+	if schema == "public" {
+		schema = ""
+	}
+	var res []queue.Reservation
+	for _, t := range config.WorkerSlotTypes() {
+		if n := s.WorkerSlotReservations[t]; n > 0 {
+			res = append(res, queue.Reservation{Type: t, Limit: n})
+		}
+	}
+	return &Poller{Pool: e.Pool, Clock: e.Clock, WorkerID: workerID, Schema: schema,
+		PollInterval: time.Duration(s.WorkerPollIntervalMs) * time.Millisecond, MaxSlots: s.WorkerMaxSlots,
+		Reservations: res, Priority: s.WorkerConsolidationBankPriority, TokenBudget: s.RetainBatchTokens,
+		CountTokens: enc.Count, Execute: exec}, nil
+}
+
+func (p *Poller) table() string { return fq.TableExplicit("async_operations", p.Schema) }
+
+// Run reads the database clock, recovers this worker's stale rows in the background and polls
+// until ctx is done. Tasks keep running after that; Shutdown drains them.
+func (p *Poller) Run(ctx context.Context) error {
+	p.byType = map[string]int{}
+	p.slotFreed = make(chan struct{}, 1)
+	p.taskCtx, p.cancelTask = context.WithCancel(context.WithoutCancel(ctx))
+	started, err := queue.DBNowUTC(ctx, p.Pool)
+	if err != nil {
+		slog.ErrorContext(ctx, fmt.Sprintf("Worker %s failed to start polling: %v", p.WorkerID, err))
+		return err
+	}
+	p.recovery.Add(1)
+	go func() {
+		defer p.recovery.Done()
+		p.recover(ctx, started)
+	}()
+	slog.InfoContext(ctx, fmt.Sprintf("Worker %s starting polling loop (max_slots=%d, shared_pool=%d)", p.WorkerID, p.MaxSlots, p.sharedPool()))
+	for ctx.Err() == nil {
+		select {
+		case <-p.slotFreed:
+		default:
+		}
+		tasks, err := p.claimBatch(ctx)
+		if err != nil {
+			if ctx.Err() != nil {
+				break
+			}
+			slog.ErrorContext(ctx, fmt.Sprintf("Worker %s error in polling loop: %s", p.WorkerID, FormatTaskError(err)))
+			wait(ctx, nil, time.Second)
+			continue
+		}
+		if len(tasks) > 0 {
+			slog.InfoContext(ctx, fmt.Sprintf("Worker %s claimed %d tasks", p.WorkerID, len(tasks)))
+			for _, t := range tasks {
+				p.start(t)
+			}
+			continue
+		}
+		wait(ctx, p.slotFreed, p.PollInterval)
+	}
+	return nil
+}
+
+func wait(ctx context.Context, wake <-chan struct{}, d time.Duration) {
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-ctx.Done():
+	case <-wake:
+	case <-t.C:
+	}
+}
+
+func (p *Poller) recover(ctx context.Context, claimedBefore time.Time) {
+	table := p.table()
+	n, err := queue.RecoverBatchOperations(ctx, p.Pool, table, claimedBefore)
+	if err != nil {
+		slog.ErrorContext(ctx, fmt.Sprintf("Failed to recover batch operations for schema %s: %v", table, err))
+	}
+	m, err := queue.ReclaimOwnProcessingTasks(ctx, p.Pool, table, p.WorkerID, recoveryMaxRetries, &claimedBefore)
+	if err != nil {
+		slog.WarnContext(ctx, fmt.Sprintf("Worker %s failed to recover tasks for schema %s: %v", p.WorkerID, table, err))
+		return
+	}
+	if _, err := queue.ReconcileOrphanedParents(ctx, p.Pool, table); err != nil {
+		slog.WarnContext(ctx, fmt.Sprintf("Worker %s failed to reconcile orphaned parents in schema %s: %v", p.WorkerID, table, err))
+	}
+	slog.InfoContext(ctx, fmt.Sprintf("Worker %s recovered %d stale tasks from previous run", p.WorkerID, n+m))
+}
+
+// Shutdown waits up to timeout for the running tasks, cancels the rest, and hands every row this
+// worker still holds back to pending.
+func (p *Poller) Shutdown(timeout time.Duration) {
+	if p.cancelTask == nil {
+		return
+	}
+	done := make(chan struct{})
+	go func() {
+		p.tasks.Wait()
+		close(done)
+	}()
+	t := time.NewTimer(timeout)
+	defer t.Stop()
+	select {
+	case <-done:
+	case <-t.C:
+		slog.Warn(fmt.Sprintf("Worker %s shutdown timeout after %s, cancelling remaining tasks", p.WorkerID, timeout))
+		p.cancelTask()
+		<-done
+	}
+	p.recovery.Wait()
+	p.mu.Lock()
+	claimed := p.claimed
+	p.mu.Unlock()
+	if !claimed {
+		return
+	}
+	n, err := queue.ReclaimOwnProcessingTasks(context.Background(), p.Pool, p.table(), p.WorkerID, recoveryMaxRetries, nil)
+	if err != nil {
+		slog.Warn(fmt.Sprintf("Worker %s failed to release tasks: %v", p.WorkerID, err))
+	} else if n > 0 {
+		slog.Warn(fmt.Sprintf("Worker %s returned %d in-flight operations to 'pending'", p.WorkerID, n))
+	}
+}
+
+func (p *Poller) reservedTotal() int {
+	n := 0
+	for _, r := range p.Reservations {
+		n += r.Limit
+	}
+	return n
+}
+
+func (p *Poller) sharedPool() int { return max(0, p.MaxSlots-p.reservedTotal()) }
+
+// available is the free capacity of each reserved pool, in reservation order, and of the shared
+// pool; in-flight tasks past their type's reservation occupy shared slots.
+func (p *Poller) available() ([]queue.Reservation, int) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	out := make([]queue.Reservation, len(p.Reservations))
+	inReserved := 0
+	for i, r := range p.Reservations {
+		n := p.byType[r.Type]
+		out[i] = queue.Reservation{Type: r.Type, Limit: max(0, r.Limit-n)}
+		inReserved += min(r.Limit, n)
+	}
+	return out, max(0, p.sharedPool()-max(0, p.inFlight-inReserved))
+}
+
+func (p *Poller) claimBatch(ctx context.Context) ([]*Task, error) {
+	reserved, shared := p.available()
+	if !hasCapacity(reserved, shared) {
+		return nil, nil
+	}
+	c, err := p.Pool.Acquire(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer c.Release()
+	active, err := p.scanActive(ctx, c.Conn)
+	if err != nil || !active {
+		return nil, err
+	}
+	positive := func(f func(int) int) []queue.Reservation {
+		var out []queue.Reservation
+		for _, r := range reserved {
+			if r.Limit > 0 {
+				out = append(out, queue.Reservation{Type: r.Type, Limit: f(r.Limit)})
+			}
+		}
+		return out
+	}
+	account := func(tasks []*Task) {
+		for _, t := range tasks {
+			taken := false
+			for i := range reserved {
+				if reserved[i].Type == t.OperationType && reserved[i].Limit > 0 {
+					reserved[i].Limit--
+					taken = true
+					break
+				}
+			}
+			if !taken {
+				shared--
+			}
+		}
+	}
+	tasks := p.claimForSchema(ctx, c.Conn, positive(func(n int) int { return min(1, n) }), min(1, max(0, shared)))
+	account(tasks)
+	if len(tasks) > 0 && hasCapacity(reserved, shared) {
+		more := p.claimForSchema(ctx, c.Conn, positive(func(n int) int { return n }), shared)
+		account(more)
+		tasks = append(tasks, more...)
+	}
+	return tasks, nil
+}
+
+func hasCapacity(reserved []queue.Reservation, shared int) bool {
+	for _, r := range reserved {
+		if r.Limit > 0 {
+			return true
+		}
+	}
+	return shared > 0
+}
+
+func (p *Poller) scanActive(ctx context.Context, c *tx.Conn) (bool, error) {
+	if p.routine == nil {
+		var installed bool
+		if err := c.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM pg_proc p "+
+			"JOIN pg_namespace n ON p.pronamespace = n.oid "+
+			"WHERE n.nspname = $1 AND p.proname = $2)", "public", "schemas_with_pending_work").Scan(&installed); err != nil {
+			return false, err
+		}
+		p.routine = &installed
+	}
+	if *p.routine {
+		rows, err := c.Query(ctx, "SELECT * FROM public.schemas_with_pending_work()")
+		if err != nil {
+			return false, err
+		}
+		defer rows.Close()
+		found := false
+		for rows.Next() {
+			var s *string
+			if err := rows.Scan(&s); err != nil {
+				return false, err
+			}
+			name := ""
+			if s != nil && *s != "public" {
+				name = *s
+			}
+			found = found || name == p.Schema
+		}
+		return found, rows.Err()
+	}
+	var has bool
+	err := c.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM "+p.table()+" "+
+		"WHERE status = 'pending' AND task_payload IS NOT NULL LIMIT 1)").Scan(&has)
+	return err == nil && has, nil
+}
+
+func (p *Poller) claimForSchema(ctx context.Context, c *tx.Conn, reserved []queue.Reservation, shared int) []*Task {
+	table := p.table()
+	var out []*Task
+	err := c.Transaction(ctx, func(ctx context.Context) error {
+		claimed, err := queue.ClaimTasks(ctx, c, table, p.WorkerID, reserved, shared, p.bankCursor, p.Priority)
+		if err != nil {
+			return err
+		}
+		p.bankCursor = claimed.NextBankCursor
+		if len(claimed.Rows) > 0 {
+			p.mu.Lock()
+			p.claimed = true
+			p.mu.Unlock()
+		}
+		for _, row := range claimed.Rows {
+			t, err := p.hydrate(row)
+			if err != nil {
+				return err
+			}
+			t.Folded = p.foldPeers(ctx, c, table, row, t)
+			out = append(out, t)
+		}
+		return nil
+	})
+	if err != nil {
+		slog.WarnContext(ctx, fmt.Sprintf("Worker %s failed to claim tasks for schema %q: %v", p.WorkerID, p.Schema, err))
+		return nil
+	}
+	return out
+}
+
+func parsePayload(text string) (*pyjson.OrderedMap, error) {
+	v, err := pyjson.LoadsString(text)
+	if err != nil {
+		return nil, err
+	}
+	m, ok := v.(*pyjson.OrderedMap)
+	if !ok {
+		return nil, fmt.Errorf("TypeError: task payload is a %T, not an object", v)
+	}
+	return m, nil
+}
+
+func (p *Poller) hydrate(row queue.Row) (*Task, error) {
+	payload, err := parsePayload(row.TaskPayload)
+	if err != nil {
+		return nil, err
+	}
+	id := row.OperationID.String()
+	payload.Set("_retry_count", int64(row.RetryCount))
+	payload.Set("_operation_id", id)
+	payload.Set("bank_id", row.BankID)
+	payload.Set("operation_id", id)
+	if row.OperationType != "" {
+		payload.Set("operation_type", row.OperationType)
+	}
+	return &Task{OperationID: id, OperationType: row.OperationType, BankID: row.BankID, Schema: p.Schema,
+		RetryCount: row.RetryCount, Payload: payload}, nil
+}
+
+func optString(m *pyjson.OrderedMap, key string) *string {
+	if v, ok := m.Get(key); ok {
+		if s, ok := v.(string); ok {
+			return &s
+		}
+	}
+	return nil
+}
+
+func foldMember(id string, payload *pyjson.OrderedMap) (fold.Member, error) {
+	m := fold.Member{OperationID: id, TenantID: optString(payload, "_tenant_id"), APIKeyID: optString(payload, "_api_key_id"),
+		Strategy: optString(payload, "strategy"), Contents: []*pyjson.OrderedMap{}}
+	if v, ok := payload.Get("contents"); ok {
+		items, ok := v.([]any)
+		if !ok {
+			return m, fmt.Errorf("contents of %s is a %T", id, v)
+		}
+		for _, it := range items {
+			om, ok := it.(*pyjson.OrderedMap)
+			if !ok {
+				return m, fmt.Errorf("a content item of %s is a %T", id, it)
+			}
+			m.Contents = append(m.Contents, om)
+		}
+	}
+	if v, ok := payload.Get("document_tags"); ok && v != nil {
+		tags, ok := v.([]any)
+		if !ok {
+			return m, fmt.Errorf("document_tags of %s is a %T", id, v)
+		}
+		m.DocumentTags = []string{}
+		for _, t := range tags {
+			s, _ := t.(string)
+			m.DocumentTags = append(m.DocumentTags, s)
+		}
+	}
+	if v, ok := payload.Get("_file_metadata"); ok && v != nil {
+		m.HasFileMetadata = true
+	}
+	return m, nil
+}
+
+// foldPeers claims, in the claim transaction, the retains of the same document queued behind a
+// claimed retain and merges their contents into its payload. On any failure the task runs alone.
+func (p *Poller) foldPeers(ctx context.Context, c *tx.Conn, table string, row queue.Row, t *Task) []string {
+	if row.SerializationKey == nil || *row.SerializationKey == "" || row.OperationType != "retain" {
+		return nil
+	}
+	maxPeers := fold.MaxFoldPeersForRetry(row.RetryCount, fold.DefaultMaxFoldPeers)
+	if maxPeers <= 0 {
+		return nil
+	}
+	folded, err := p.fold(ctx, c, table, row, t, maxPeers)
+	if err != nil {
+		slog.WarnContext(ctx, fmt.Sprintf("Retain fold for document %s failed — running operation %s on its own: %v",
+			*row.SerializationKey, t.OperationID, err))
+		return nil
+	}
+	return folded
+}
+
+func (p *Poller) fold(ctx context.Context, c *tx.Conn, table string, row queue.Row, t *Task, maxPeers int) ([]string, error) {
+	peerRows, err := queue.FetchFoldableRetainPeers(ctx, c, table, row.BankID, *row.SerializationKey, maxPeers)
+	if err != nil || len(peerRows) == 0 {
+		return nil, err
+	}
+	primaryPayload, err := parsePayload(row.TaskPayload)
+	if err != nil {
+		return nil, err
+	}
+	primary, err := foldMember(t.OperationID, primaryPayload)
+	if err != nil {
+		return nil, err
+	}
+	peers := make([]fold.Member, len(peerRows))
+	for i, pr := range peerRows {
+		payload, err := parsePayload(pr.TaskPayload)
+		if err != nil {
+			return nil, err
+		}
+		if peers[i], err = foldMember(pr.OperationID.String(), payload); err != nil {
+			return nil, err
+		}
+	}
+	plan := fold.PlanRetainFold(primary, peers, maxPeers, p.TokenBudget, p.CountTokens)
+	peerIDs := plan.PeerIDs()
+	if len(peerIDs) == 0 {
+		return nil, nil
+	}
+	in := map[string]bool{}
+	for _, id := range peerIDs {
+		in[id] = true
+	}
+	var claim []uuid.UUID
+	for _, pr := range peerRows {
+		if in[pr.OperationID.String()] {
+			claim = append(claim, pr.OperationID)
+		}
+	}
+	merged := fold.MergeFoldContents(plan.Members)
+	refs := make([]any, len(plan.Members))
+	for i, m := range plan.Members {
+		refs[i] = fold.MemberRef{OperationID: m.OperationID, ItemsCount: len(m.Contents)}.ToPayload()
+	}
+	if err := queue.MarkOperationsProcessing(ctx, c, table, p.WorkerID, claim); err != nil {
+		return nil, err
+	}
+	contents := make([]any, len(merged))
+	for i, m := range merged {
+		contents[i] = m
+	}
+	t.Payload.Set("contents", contents)
+	t.Payload.Set("_fold_members", refs)
+	slog.InfoContext(ctx, fmt.Sprintf("Folded %d queued retain(s) for document %s into operation %s", len(peerIDs), *row.SerializationKey, t.OperationID))
+	return peerIDs, nil
+}
+
+func (p *Poller) start(t *Task) {
+	opType := t.OperationType
+	if opType == "" {
+		opType = "unknown"
+	}
+	p.mu.Lock()
+	p.inFlight++
+	p.byType[opType]++
+	p.mu.Unlock()
+	p.tasks.Add(1)
+	go func() {
+		defer p.tasks.Done()
+		defer func() {
+			p.mu.Lock()
+			p.inFlight--
+			if p.byType[opType]--; p.byType[opType] <= 0 {
+				delete(p.byType, opType)
+			}
+			p.mu.Unlock()
+			select {
+			case p.slotFreed <- struct{}{}:
+			default:
+			}
+		}()
+		p.run(p.taskCtx, t)
+	}()
+}
+
+// FormatTaskError is the stored error of a failed task: "<Class>: message", or the class alone.
+func FormatTaskError(err error) string {
+	class := pyClassOf(err)
+	if msg := err.Error(); msg != "" {
+		return class + ": " + msg
+	}
+	return class
+}
+
+func (p *Poller) run(ctx context.Context, t *Task) {
+	err := p.Execute(ctx, t)
+	var d *Defer
+	var r *RetryAt
+	switch {
+	case err == nil:
+		p.writeTerminal(ctx, t, "completed", func(id string) error { return queue.MarkCompleted(ctx, p.Pool, p.table(), id) })
+	case errors.As(err, &d):
+		p.writeTerminal(ctx, t, "deferred", func(id string) error {
+			return queue.Defer(ctx, p.Pool, p.table(), id, d.At, d.Reason, nil)
+		})
+	case errors.As(err, &r):
+		p.writeTerminal(ctx, t, "retry", func(id string) error {
+			return queue.ScheduleRetry(ctx, p.Pool, p.table(), id, r.At, r.Msg)
+		})
+	default:
+		msg := FormatTaskError(err)
+		slog.ErrorContext(ctx, fmt.Sprintf("Task %s failed: %s", t.OperationID, msg))
+		p.writeTerminal(ctx, t, "failed", func(id string) error { return queue.MarkFailed(ctx, p.Pool, p.table(), id, msg) })
+	}
+}
+
+// writeTerminal applies write to every operation of t, retrying with backoff until it lands; past
+// the deadline the process exits so that recovery on restart hands the rows back.
+func (p *Poller) writeTerminal(ctx context.Context, t *Task, status string, write func(id string) error) {
+	deadline := clock.MonoNow().Add(terminalWriteDeadline)
+	delay := time.Second
+	for {
+		err := func() error {
+			for _, id := range t.AllOperationIDs() {
+				if err := write(id); err != nil {
+					return err
+				}
+			}
+			return nil
+		}()
+		if err == nil {
+			return
+		}
+		if clock.MonoNow().Add(delay).After(deadline) {
+			slog.ErrorContext(ctx, fmt.Sprintf("Could not mark task %s %s for %s (%s); shutting worker %s down so the task is recovered on restart",
+				t.OperationID, status, terminalWriteDeadline, FormatTaskError(err), p.WorkerID))
+			os.Exit(1)
+		}
+		slog.WarnContext(ctx, fmt.Sprintf("Could not mark task %s %s (%s); retrying in %s", t.OperationID, status, FormatTaskError(err), delay))
+		wait(context.WithoutCancel(ctx), nil, delay)
+		delay = min(delay*2, terminalWriteMaxBackoff)
+	}
+}

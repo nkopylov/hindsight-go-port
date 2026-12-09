@@ -7,7 +7,7 @@
 # direct: the lists that need no retain. One pair, each side on its own database: side A (Python) is the
 #   precondition, side B (Go) the gate.
 # split: the lists that retain, recall or reflect. One pair with --shared-db: both servers on one database,
-#   tools/splitproxy sends retain/recall/reflect to Python and everything else to Go. Side A (plain Python)
+#   tools/splitproxy sends retain/reflect to Python and everything else (recall included, P3.19) to Go. Side A (plain Python)
 #   is the precondition, side P (the proxy) the gate; the proxy log must show Go traffic and no Go 5xx.
 # The SDK sources are copied from reference/ (unchanged) into .sdk-cache/ and run from there.
 set -euo pipefail
@@ -193,7 +193,7 @@ for line in open(sys.argv[1]):
         n["go5xx"] += 1
 print(n["python"], n["go"], n["go5xx"])' "$abs/proxy.jsonl")
 	read -r n_py n_go n_go5xx <<<"$summary"
-	echo "sdk-p1: split proxy routed $n_py requests to Python (retain/recall/reflect), $n_go to Go, Go 5xx $n_go5xx"
+	echo "sdk-p1: split proxy routed $n_py requests to Python (retain/reflect), $n_go to Go, Go 5xx $n_go5xx"
 	if [ "$n_go" = 0 ] || [ "$n_py" = 0 ] || [ "$n_go5xx" != 0 ]; then
 		bad+=("split proxy: python $n_py, go $n_go, go 5xx $n_go5xx")
 	fi

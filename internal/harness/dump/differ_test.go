@@ -353,7 +353,10 @@ func TestDiffFloatTol(t *testing.T) {
 	if d := diffText(t, links("0.873456789012345"), links("0.8734567890123451")); d != "" {
 		t.Errorf("1 ULP on a float_tol column reported:\n%s", d)
 	}
-	if d := diffText(t, links("0.873456789012345"), links("0.87345678901")); !strings.Contains(d, "weight: A 0.873456789012345, B 0.87345678901") {
+	temporal := func(w string) *Result {
+		return result(map[string][]string{"memory_links": {strings.Replace(line(w), "semantic", "temporal", 1)}}, nil)
+	}
+	if d := diffText(t, temporal("0.873456789012345"), temporal("0.87345678901")); !strings.Contains(d, "weight: A 0.873456789012345, B 0.87345678901") {
 		t.Errorf("weight change not reported:\n%s", d)
 	}
 	if d := diffText(t, links("1"), links("null")); d == "" {
@@ -447,6 +450,37 @@ func TestDiffMultisetAndPresence(t *testing.T) {
 	}
 }
 
+// TestDiffSemanticDV9 is the P2-DV-9 rule: semantic weights within 1e-5, a one-sided semantic pair
+// accepted only within 1e-5 of 0.7; other link types keep the 1e-12 tolerance.
+func TestDiffSemanticDV9(t *testing.T) {
+	link := func(typ, to, w string) string {
+		return `{"from_unit_id":"MU1","link_type":"` + typ + `","to_unit_id":"` + to + `","weight":` + w + `}`
+	}
+	links := func(l ...string) *Result { return result(map[string][]string{"memory_links": l}, nil) }
+	if d := diffText(t, links(link("semantic", "MU2", "0.9634144902229309")), links(link("semantic", "MU2", "0.9634146341463415"))); d != "" {
+		t.Errorf("float32 weight difference reported:\n%s", d)
+	}
+	if d := diffText(t, links(link("semantic", "MU2", "0.96341")), links(link("semantic", "MU2", "0.96343"))); !strings.Contains(d, "1 changed") {
+		t.Errorf("semantic weight 2e-5 apart not reported:\n%s", d)
+	}
+	if d := diffText(t, links(link("temporal", "MU2", "0.9634144902229309")), links(link("temporal", "MU2", "0.9634146341463415"))); !strings.Contains(d, "1 changed") {
+		t.Errorf("temporal weight 1.4e-7 apart not reported:\n%s", d)
+	}
+	base := link("semantic", "MU2", "0.9")
+	if d := diffText(t, links(base, link("semantic", "MU3", "0.700004")), links(base)); d != "" {
+		t.Errorf("one-sided pair at the threshold reported:\n%s", d)
+	}
+	if d := diffText(t, links(base), links(base, link("semantic", "MU3", "0.69999"))); d != "" {
+		t.Errorf("one-sided pair at the threshold (B) reported:\n%s", d)
+	}
+	if d := diffText(t, links(base, link("semantic", "MU3", "0.70002")), links(base)); !strings.Contains(d, "1 only in A") {
+		t.Errorf("one-sided pair off the threshold not reported:\n%s", d)
+	}
+	if d := diffText(t, links(base, link("temporal", "MU3", "0.7")), links(base)); !strings.Contains(d, "1 only in A") {
+		t.Errorf("one-sided temporal pair at 0.7 not reported:\n%s", d)
+	}
+}
+
 func TestDiffExcludeRows(t *testing.T) {
 	m := map[string]Policy{"llm_requests": Multiset}
 	r := `{"bank_id":"a","scope":"fact_extraction"}`
@@ -459,5 +493,71 @@ func TestDiffExcludeRows(t *testing.T) {
 	other := result(map[string][]string{"llm_requests": {r, `{"bank_id":null,"scope":"consolidation"}`}}, m)
 	if d := diffText(t, other, without); !strings.Contains(d, "1 only in A") {
 		t.Errorf("row not listed in exclude_rows dropped:\n%s", d)
+	}
+}
+
+func TestDiffSumRows(t *testing.T) {
+	m := map[string]Policy{"llm_requests": Multiset}
+	embc := func(bank string, n, count int) string {
+		return fmt.Sprintf(`{"bank_id":%q,"cached_tokens":null,"input_tokens":%d,"llm_info":%d,"model":"e","operation":"retain","output_tokens":null,"provider":"openai","scope":"embedding_document","status":"success","thoughts_tokens":null}`, bank, n, count)
+	}
+	emb := func(bank string, n int) string { return embc(bank, n, 1) }
+	chat := func(n int) string {
+		return fmt.Sprintf(`{"bank_id":"a","cached_tokens":null,"input_tokens":%d,"llm_info":null,"model":"m","operation":"retain","output_tokens":5,"provider":"mock","scope":"retain_extract_facts","status":"success","thoughts_tokens":null}`, n)
+	}
+	rows := func(l ...string) *Result { return result(map[string][]string{"llm_requests": l}, m) }
+	coalesced := rows(embc("a", 359, 2), chat(10), chat(10))
+	if d := diffText(t, coalesced, rows(emb("a", 177), emb("a", 182), chat(10), chat(10))); d != "" {
+		t.Errorf("embedding rows with equal sums reported:\n%s", d)
+	}
+	if d := diffText(t, coalesced, rows(emb("a", 177), emb("a", 183), chat(10), chat(10))); !strings.Contains(d, "1 changed") {
+		t.Errorf("different embedding sum not reported:\n%s", d)
+	}
+	if d := diffText(t, coalesced, rows(emb("a", 177), emb("b", 182), chat(10), chat(10))); !strings.Contains(d, "only in B") {
+		t.Errorf("sums of another bank merged:\n%s", d)
+	}
+	if d := diffText(t, coalesced, rows(embc("a", 359, 2), chat(10))); !strings.Contains(d, "1 only in A") {
+		t.Errorf("non-embedding rows summed:\n%s", d)
+	}
+	if d := diffText(t, rows(chat(10), chat(10)), rows(chat(20))); !strings.Contains(d, "only in A") {
+		t.Errorf("non-embedding rows summed:\n%s", d)
+	}
+	if d := diffText(t, rows(embc("a", 359, 4)), rows(embc("a", 177, 2), embc("a", 182, 1))); !strings.Contains(d, "1 changed") {
+		t.Errorf("different input_count sum not reported:\n%s", d)
+	}
+	if d := diffText(t, rows(embc("a", 359, 3)), rows(embc("a", 177, 2), embc("a", 182, 1))); d != "" {
+		t.Errorf("equal input_count sums reported:\n%s", d)
+	}
+}
+
+func TestDiffColumnMissingFromOldDump(t *testing.T) {
+	m := map[string]Policy{"llm_requests": Multiset}
+	old := `{"bank_id":"a","cached_tokens":null,"input_tokens":359,"model":"e","operation":"retain","output_tokens":null,"provider":"openai","scope":"embedding_document","status":"success","thoughts_tokens":null}`
+	cur := func(n int) string {
+		return fmt.Sprintf(`{"bank_id":"a","cached_tokens":null,"input_tokens":%d,"llm_info":3,"model":"e","operation":"retain","output_tokens":null,"provider":"openai","scope":"embedding_document","status":"success","thoughts_tokens":null}`, n)
+	}
+	for _, c := range []struct {
+		a, b *Result
+	}{
+		{result(map[string][]string{"llm_requests": {old}}, m), result(map[string][]string{"llm_requests": {cur(359)}}, m)},
+		{result(map[string][]string{"llm_requests": {cur(359)}}, m), result(map[string][]string{"llm_requests": {old}}, m)},
+	} {
+		rep, err := Diff(c.a, c.b, repoConfig(t))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !rep.Empty() {
+			t.Errorf("column absent from an older dump reported:\n%s", rep)
+		}
+		if len(rep.Notes) != 1 || !strings.Contains(rep.Notes[0], "llm_requests.llm_info") {
+			t.Errorf("notes = %q, want one note on llm_requests.llm_info", rep.Notes)
+		}
+	}
+	rep, err := Diff(result(map[string][]string{"llm_requests": {old}}, m), result(map[string][]string{"llm_requests": {cur(360)}}, m), repoConfig(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(rep.String(), "1 changed") {
+		t.Errorf("other columns no longer compared against an older dump:\n%s", rep)
 	}
 }

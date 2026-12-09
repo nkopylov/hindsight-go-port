@@ -1,0 +1,40 @@
+# Replies that stay broken on every attempt: no envelope, drifted keys and malformed JSON. Extraction
+# gives up after its attempts and the operations end failed (04 §4.2).
+name: RF06-unrecoverable
+corpus: retain-faults
+tags: [errors]
+steps:
+  - name: no-envelope
+    http:
+      method: POST
+      path: /v1/default/banks/rf06-broken/memories
+      body:
+        items:
+          - content: "Тимофей Гранин починил крышу сарая на даче под Псковом. [[fake-fault:wrong_schema:always]] Соседка Зинаида дала ему рубероид."
+            timestamp: "2026-06-10T12:00:00+03:00"
+            document_id: roof
+        async: true
+  - name: drifted
+    http:
+      method: POST
+      path: /v1/default/banks/rf06-broken/memories
+      body:
+        items:
+          - content: "Тимофей Гранин посадил три яблони у забора. [[fake-fault:drifted_keys:always]] Саженцы он купил в питомнике в Изборске."
+            timestamp: "2026-06-11T12:00:00+03:00"
+            document_id: apples
+        async: true
+  - name: malformed
+    http:
+      method: POST
+      path: /v1/default/banks/rf06-broken/memories
+      body:
+        items:
+          - content: "Зинаида Ковригина сварила варенье из крыжовника. [[fake-fault:malformed:always]] Две банки она отдала Тимофею."
+            timestamp: "2026-06-12T12:00:00+03:00"
+            document_id: jam
+        async: true
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/rf06-broken/operations}
+  - dump:
+  - invariants:

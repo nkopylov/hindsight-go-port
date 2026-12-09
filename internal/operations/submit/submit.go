@@ -149,6 +149,18 @@ func Submit(ctx context.Context, e *engine.Engine, req Request) (*Result, error)
 	if res != nil {
 		return res, nil
 	}
+	// The task backend's store step: a no-op once the INSERT carried the payload.
+	payload, err := pyjson.Dumps(full, pyjson.Options{EnsureASCII: true})
+	if err != nil {
+		return nil, err
+	}
+	if _, err := c.Exec(ctx, `
+                    UPDATE `+table+`
+                    SET task_payload = $1::jsonb, updated_at = now()
+                    WHERE operation_id = $2 AND task_payload IS NULL
+                    `, payload, opID); err != nil {
+		return nil, err
+	}
 	slog.InfoContext(ctx, fmt.Sprintf("%s task queued for bank_id=%s, operation_id=%s", req.OperationType, req.BankID, opID))
 	return &Result{OperationID: opID}, nil
 }

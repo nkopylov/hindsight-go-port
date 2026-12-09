@@ -1,0 +1,105 @@
+{
+  "profile": "recall-E1",
+  "snapshot": "public-noindex",
+  "t0": "2026-03-01 09:00:00",
+  "set": {
+    "HINDSIGHT_API_DB_COMMAND_TIMEOUT": "1"
+  },
+  "cases": [
+    {
+      "id": "http.timeout.banks0",
+      "base": "http.timeout.banks0",
+      "profile": "http",
+      "bank": "locomo-1",
+      "scenario": "",
+      "lang": "en",
+      "cats": [
+        "http"
+      ],
+      "expect_status": 504,
+      "query_tokens": 0,
+      "embed_text": "When did Caroline go to the LGBTQ support group?",
+      "body": "{\"query\": \"When did Caroline go to the LGBTQ support group?\", \"max_tokens\": 512}",
+      "lock": "banks",
+      "analyzer_path": "none",
+      "status": 504,
+      "response": "{\"detail\":\"Request timed out while searching memories. Try a shorter or more specific query.\"}"
+    },
+    {
+      "id": "http.timeout.banks1",
+      "base": "http.timeout.banks1",
+      "profile": "http",
+      "bank": "locomo-1",
+      "scenario": "",
+      "lang": "en",
+      "cats": [
+        "http"
+      ],
+      "expect_status": 504,
+      "query_tokens": 0,
+      "embed_text": "When did Caroline go to the LGBTQ support group?",
+      "body": "{\"query\": \"When did Caroline go to the LGBTQ support group?\", \"max_tokens\": 512, \"include\": {\"chunks\": {}}}",
+      "lock": "banks",
+      "analyzer_path": "none",
+      "status": 504,
+      "response": "{\"detail\":\"Request timed out while searching memories. Try a shorter or more specific query.\"}"
+    },
+    {
+      "id": "http.timeout.banks2",
+      "base": "http.timeout.banks2",
+      "profile": "http",
+      "bank": "locomo-1",
+      "scenario": "",
+      "lang": "en",
+      "cats": [
+        "http"
+      ],
+      "expect_status": 504,
+      "query_tokens": 0,
+      "embed_text": "When did Caroline go to the LGBTQ support group?",
+      "body": "{\"query\": \"When did Caroline go to the LGBTQ support group?\", \"max_tokens\": 100, \"budget\": \"low\"}",
+      "lock": "banks",
+      "analyzer_path": "none",
+      "status": 504,
+      "response": "{\"detail\":\"Request timed out while searching memories. Try a shorter or more specific query.\"}"
+    },
+    {
+      "id": "http.timeout.memory_units0",
+      "base": "http.timeout.memory_units0",
+      "profile": "http",
+      "bank": "locomo-1",
+      "scenario": "",
+      "lang": "en",
+      "cats": [
+        "http"
+      ],
+      "expect_status": 500,
+      "query_tokens": 0,
+      "embed_text": "When did Caroline go to the LGBTQ support group?",
+      "body": "{\"query\": \"When did Caroline go to the LGBTQ support group?\", \"max_tokens\": 512}",
+      "lock": "memory_units",
+      "analyzer_path": "none",
+      "status": 500,
+      "response": "{\"detail\":\"Failed to search memories (TimeoutError): TimeoutError()\"}"
+    },
+    {
+      "id": "http.timeout.memory_units1",
+      "base": "http.timeout.memory_units1",
+      "profile": "http",
+      "bank": "locomo-1",
+      "scenario": "",
+      "lang": "en",
+      "cats": [
+        "http"
+      ],
+      "expect_status": 500,
+      "query_tokens": 0,
+      "embed_text": "When did Caroline go to the LGBTQ support group?",
+      "body": "{\"query\": \"When did Caroline go to the LGBTQ support group?\", \"max_tokens\": 512, \"types\": [\"world\"]}",
+      "lock": "memory_units",
+      "analyzer_path": "none",
+      "status": 500,
+      "response": "{\"detail\":\"Failed to search memories (TimeoutError): TimeoutError()\"}"
+    }
+  ]
+}

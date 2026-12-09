@@ -9,12 +9,14 @@ dataset under CC BY-NC 4.0 (see `NOTICE.md`).
 | `smoke/` | S00, S01: harness smoke tests (P0.8) |
 | `synthetic/` | S10–S30: ru/de/en retain, chunking, append and fold, delta, entities, dates, tags, reflect, Hermes path |
 | `locomo/` | L01: LoCoMo sample, sessions 1–6, one session per document, its qa as recall steps |
+| `retain/` | R01–R53: phase-2 retain corpus (P2.1), retain only, no recall steps; see "Retain corpus" |
 | `queries/` | recall query sets: `synthetic.yaml` (≥ 60, ru/de/en), `locomo.yaml` (qa of sessions 1–6) |
 | `sdk-bodies/` | requests captured from hindsight-client 1.3.0: templates per call shape and `steps/<scenario>.json` |
 | `private/` | familyclaw copy and private scenarios (gitignored, P0.15) |
 
 Generated files: `synthetic/S13`, `S14`, `S19`, `S21a`, `S21b`, `S21g`, `S21h`, `locomo/L01` and
 `queries/locomo.yaml` come from `tools/corpus/gen.py` (`.venv-ref/bin/python -I tools/corpus/gen.py`).
+`retain/` comes from `tools/corpus/gen_retain.py` (same interpreter; `--check` exits 1 when a file is stale).
 `sdk-bodies/` comes from `go run ./cmd/hsrun capture` (needs `.venv-client`, `scripts/harness/setup-client.sh`).
 Re-run both after changing a generated scenario or a hermes step; `hsrun lint-corpus` fails until you do.
 
@@ -38,6 +40,42 @@ exists; every hermes step equals its concrete SDK capture byte for byte.
 
 Hermes steps are exempt from the `query_timestamp` rule: the plugin sends `"query_timestamp": null`
 (the frozen clock is the anchor), and the point of those steps is to send exactly what Hermes sends.
+
+## Retain corpus (phase 2)
+
+The retain gates (G2.3 MockLLM, G2.4 replay) run `retain/` R01–R53 plus the phase-0 scenarios by name:
+S10–S19, S21a–S21q, S30 and L01 (`--scenario S13` finds them in any directory, and their recordings stay
+under their own corpus). Retain scenarios have no recall steps, so the phase-2 gates do not depend on
+phase 3. `hsrun lint-corpus corpus/retain` lints the whole corpus and requires at least 40 scenarios in
+`retain/`.
+
+Scenario `tags:` name families. Lint checks three of them:
+
+| Tag | Shape lint requires |
+|---|---|
+| `fold` | `restart_server` with `HINDSIGHT_API_WORKER_ENABLED=false`; at least two async appends to one document with `quiesce: false` (GETs and clock advances may sit between them); `wait_quiescent`; `restart_server` with the worker on (GETs may come first); `wait_quiescent`; a `dump` after it. S15b and S21f predate the rule, are untagged and keep their recorded steps |
+| `webhook` | the first step is `restart_server` with the worker off, `HINDSIGHT_API_WEBHOOK_URL: "${webhook_url}"` (the hsrun receiver) and `HINDSIGHT_API_WEBHOOK_ALLOWED_HOSTS=127.0.0.1`; every later restart keeps the worker off; every retain is `async: false`. The `retain.completed` and `memory_defense.triggered` outbox rows stay `pending` and are compared in the dump; so do the work queues, which are `drained-empty` only while a worker runs (H2-03). Setting the webhook URL without the tag is an error |
+| `entity-tie` | names with equal lower-cased pg_trgm trigram sets in one bank are an error in every other scenario (the trigram probe orders such ties by random id, P2-DV-15); a tagged scenario must have such a pair. Names are caller `entities` and runs of capitalised words in the content |
+
+`sync` requires every retain to be `async: false`. `hermes`, `append`, `delta`, `entities`, `dates`,
+`chunking`, `batch`, `scopes` and `errors` only select families for gate scripts. `restart_server` env values
+expand `${var}` like request bodies.
+
+Recordings (P2.2, D13): R01–R53 are recorded by Python against `hsfakellm` (`exact-fake`) into
+`recordings/retain/`, with record runs in `recordings/record-runs/R*`. The phase-0 scenarios keep their live
+`gpt-6-luna` recordings. `recordings/retain-gate.tsv` (`scripts/harness/retain_recordings.py`) lists every
+gate scenario with its fixture corpus, source and replay profile. Run gates without `--corpus`. S17 and S30
+replay under `exact`, because their consolidate and reflect steps need auto-consolidation.
+
+`retain-faults/` RF01–RF10 (P2.34b) are extraction failures, recorded by Python against `hsfakellm`
+(`exact-fake`) into `recordings/retain-faults/` and replayed under `exact-retain`. A
+`[[fake-fault:<mode>[:N|:always]]]` marker in an item's text makes the fake break its answer to that chunk:
+no envelope, drifted keys, prose, empty and malformed replies, `finish_reason=length` (RF03 puts the marker
+across the midpoint where the overflow split cuts the text, so both halves extract), a context-length 400,
+401/403, and a failing child of a split batch (RF07). Without a parameter only a first attempt is broken, so
+a re-ask succeeds; an identical provider retry is not a re-ask, hence `prose:1` and `empty:1`. 429 and 5xx
+come from `inject_error` (RF08): hsreplay's record mode retries those itself, so a fake 429 never reaches
+the server.
 
 ## Quiescence
 
@@ -102,40 +140,49 @@ exact-mock the MockLLM answers chat inside the server, so a chat directive would
 
 ## Coverage
 
-Rows of 04 §13 p.3 and the plan's P0.14 list, with the scenario that covers each.
+Rows of 04 §13 p.3 and the P0.14 and P2.1 lists, with the scenarios that cover each.
 
 | Row | Scenario |
 |---|---|
-| short single text | S12 |
-| text > 3000 code points (multi-chunk) | S13 |
-| text > 10 000 tokens (sub-batches, `full_document_body`) | S21a |
-| JSON conversation array | S14 |
-| JSONL | S21b |
-| multi-item batch without document ids | S21c |
-| batch with mixed ids | S21d |
-| append ×1 (with quiescence) | S15a |
-| append ×N folded | S15b (N=2), S21f (N=4) |
-| append of JSON arrays | S21e, S30 |
+| short single text | S12; R01 (en, sync, context), R02 (ru), R03 (de, sync, metadata) |
+| text > 3000 code points (multi-chunk) | S13; R04 (ru), R05 (de, sync) |
+| text > 10 000 tokens (sub-batches, `full_document_body`) | S21a; R06 (ru) |
+| JSON conversation array | S14; R07 (ru), R09 (one chunk, sync) |
+| JSONL | S21b; R08 (de) |
+| multi-item batch without document ids | S21c; R10 (de) |
+| batch with mixed ids | S21d; R11 (ru) |
+| append ×1 (with quiescence) | S15a; R13 (ru), R14 (to a new document), R19 (sync) |
+| append ×N folded (tag `fold`) | S15b (N=2), S21f (N=4); R15 (N=3, de), R16 (N=5, JSON turns, ru), R45 (Hermes, N=3) |
+| append of JSON arrays | S21e, S30; R16, R17 (de), R44 |
 | concurrent append conflict | production mode only (not in the exact corpus) |
-| re-retain identical body (no-op) | S19 |
-| edited tail (delta) | S19 |
-| prefix insertion (all chunks change) | S21g |
-| shrink (chunks removed) | S21h |
-| metadata/tags-only change | S21i |
-| `reprocess_document` | S21j |
-| caller entities with `resolve_entities=false` | S21k |
-| one entity under several names, in one retain and across retains | S16 |
-| "John Smith" / "Jane Smith" | S21l |
-| "Room 101" / "Room 102" | S21m |
-| Turkish İ | S21n |
-| entity name > 512 characters | S21o |
-| event_date absent / null / naive / with offset | S21p |
-| facts without dates | S21p (`"unset"`) |
-| ru relative dates, Cyrillic names | S10 |
-| de relative dates, umlauts | S11 |
-| tags, observation_scopes, explicit consolidation | S17 |
-| metadata with non-string values | S21q |
+| re-retain identical body (no-op) | S19; R20 (one chunk) |
+| edited tail (delta) | S19; R21 (ru), R48 (with webhook) |
+| prefix insertion (all chunks change) | S21g; R22 (de) |
+| shrink (chunks removed) | S21h; R23 (ru) |
+| metadata/tags-only change | S21i; R24 (multi-chunk, de), R25 (tags only) |
+| `reprocess_document` | S21j; R27 (ru, 2 chunks) |
+| caller entities with `resolve_entities=false` | S21k; R28 (ru) |
+| one entity under several names, in one retain and across retains | S16; R29 (one retain, de), R30 (across retains, ru) |
+| "John Smith" / "Jane Smith" | S21l; R31 ("Johann/Johanna Schmidt") |
+| "Room 101" / "Room 102" | S21m; R31 ("Raum 101/102") |
+| Turkish İ | S21n; R32 (caller entities, lower-case mention) |
+| entity name > 512 characters | S21o; R33 (Cyrillic) |
+| event_date absent / null / naive / with offset | S21p; R37 (naive, ±offsets, Z, µs, 1957, sync), R38 (absent, null, "", ru) |
+| facts without dates | S21p (`"unset"`); R38 |
+| ru relative dates, Cyrillic names | S10; R35 |
+| de relative dates, umlauts | S11; R36 |
+| tags, observation_scopes, explicit consolidation | S17; R39 (all five scope forms), R40 (tags as JSON string, plain string, `document_tags`, empty list) |
+| metadata with non-string values | S21q; R41 (nested object 422, unicode, empty) |
 | clock advanced 3 days between retain and recall | S18 |
 | reflect ×2 | S20 |
-| D10 production path: version probe, async retain, status, failure, retry, recall, reflect | S30 |
-| LoCoMo slice | L01 |
+| D10 production path: version probe, async retain, status, failure, retry, recall, reflect | S30; R44 (session appends with status, ru), R46 (replace fallback) |
+| LoCoMo slice | L01; R49 (sessions 7–10, retain only) |
+| append without tags carries the document's tags (#6551) | R18 (async), R50 (sync, then an explicit empty list) |
+| one document from several items of one call | R12 (sync) |
+| replace a one-chunk document with another body | R26 (ru) |
+| replace that strands entities: `graph_maintenance` prunes orphan entities and unwitnessed cooccurrences | R53 (en) |
+| entity names with equal trigram sets (tag `entity-tie`) | R34 |
+| request validation errors (400/422) | R42, R41 |
+| client `operation_id`: a resubmission returns the original operation | R43 |
+| webhook outbox `retain.completed` pending in the dump (tag `webhook`) | R47 (sync), R48 (delta path, P2-FC-3) |
+| Memory Defense redact and block with `memory_defense.triggered` pending in the dump (tag `webhook`) | R51 |

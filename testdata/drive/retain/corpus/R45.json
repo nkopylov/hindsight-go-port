@@ -1,0 +1,137 @@
+{
+ "name": "retain-corpus-R45-hermes-fold-de",
+ "description": "P2.27c: the accepted retain requests of corpus/retain/R45-hermes-fold-de.yaml as retain_batch calls (api_retain's content dicts; an async request gets a processing operation row so the facts_committed checkpoint lands), then the invariants.",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "hermes-r45"
+   }
+  },
+  {
+   "name": "02-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload) VALUES ('3f0c1a52-0d4e-4b8a-9a51-000000004501', 'hermes-r45', 'retain', 'processing', 'drive', now(), '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "03-turn-1",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "hermes-r45",
+    "contents": [
+     {
+      "content": "[{\"role\": \"user\", \"content\": \"User: Wir treffen uns am Sonntag um zehn am Bootshaus.\", \"timestamp\": \"2026-03-01T12:00:00+01:00\"}, {\"role\": \"assistant\", \"content\": \"Assistant: Notiert: Sonntag, 10 Uhr, Bootshaus.\", \"timestamp\": \"2026-03-01T12:00:00+01:00\"}]",
+      "event_date": {
+       "$dt": "2026-03-01T12:00:00+01:00"
+      },
+      "context": "conversation between Hermes Agent and the User",
+      "metadata": {
+       "session_id": "20260301_120000_r45def",
+       "platform": "telegram"
+      },
+      "document_id": "20260301_120000_r45def",
+      "tags": [
+       "session:20260301_120000_r45def"
+      ],
+      "observation_scopes": "shared",
+      "update_mode": "append"
+     }
+    ],
+    "operation_id": "3f0c1a52-0d4e-4b8a-9a51-000000004501"
+   },
+   "dump": true
+  },
+  {
+   "name": "04-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1m"
+   }
+  },
+  {
+   "name": "05-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload) VALUES ('3f0c1a52-0d4e-4b8a-9a51-000000004502', 'hermes-r45', 'retain', 'processing', 'drive', now(), '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "06-turn-2",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "hermes-r45",
+    "contents": [
+     {
+      "content": "[{\"role\": \"user\", \"content\": \"User: Sönke Pöppelmann bringt die Paddel mit.\", \"timestamp\": \"2026-03-01T12:01:00+01:00\"}, {\"role\": \"assistant\", \"content\": \"Assistant: Notiert: Paddel von Sönke.\", \"timestamp\": \"2026-03-01T12:01:00+01:00\"}]",
+      "event_date": {
+       "$dt": "2026-03-01T12:01:00+01:00"
+      },
+      "context": "conversation between Hermes Agent and the User",
+      "metadata": {
+       "session_id": "20260301_120000_r45def",
+       "platform": "telegram"
+      },
+      "document_id": "20260301_120000_r45def",
+      "tags": [
+       "session:20260301_120000_r45def"
+      ],
+      "observation_scopes": "shared",
+      "update_mode": "append"
+     }
+    ],
+    "operation_id": "3f0c1a52-0d4e-4b8a-9a51-000000004502"
+   },
+   "dump": true
+  },
+  {
+   "name": "07-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1m"
+   }
+  },
+  {
+   "name": "08-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload) VALUES ('3f0c1a52-0d4e-4b8a-9a51-000000004503', 'hermes-r45', 'retain', 'processing', 'drive', now(), '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "09-turn-3",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "hermes-r45",
+    "contents": [
+     {
+      "content": "[{\"role\": \"user\", \"content\": \"User: Bei Regen verschieben wir auf den nächsten Sonntag.\", \"timestamp\": \"2026-03-01T12:02:00+01:00\"}, {\"role\": \"assistant\", \"content\": \"Assistant: Notiert: Ausweichtermin eine Woche später.\", \"timestamp\": \"2026-03-01T12:02:00+01:00\"}]",
+      "event_date": {
+       "$dt": "2026-03-01T12:02:00+01:00"
+      },
+      "context": "conversation between Hermes Agent and the User",
+      "metadata": {
+       "session_id": "20260301_120000_r45def",
+       "platform": "telegram"
+      },
+      "document_id": "20260301_120000_r45def",
+      "tags": [
+       "session:20260301_120000_r45def"
+      ],
+      "observation_scopes": "shared",
+      "update_mode": "append"
+     }
+    ],
+    "operation_id": "3f0c1a52-0d4e-4b8a-9a51-000000004503"
+   },
+   "dump": true
+  },
+  {
+   "name": "10-invariants",
+   "op": "invariants",
+   "args": {}
+  }
+ ]
+}

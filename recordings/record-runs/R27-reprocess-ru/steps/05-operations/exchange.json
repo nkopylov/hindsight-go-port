@@ -1,0 +1,233 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r27-reprocess/operations",
+  "status": 200,
+  "body": {
+    "bank_id": "r27-reprocess",
+    "total": 5,
+    "limit": 20,
+    "offset": 0,
+    "operations": [
+      {
+        "id": "30ea6ebb-564c-4a1a-a4ad-e3f845cd4622",
+        "task_type": "retain",
+        "operation_id": "30ea6ebb-564c-4a1a-a4ad-e3f845cd4622",
+        "operation_type": "retain",
+        "items_count": 1,
+        "document_id": "ozerki-chronicle",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T10:00:00+00:00",
+        "updated_at": "2026-03-01T10:00:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": {
+          "stage": "storing",
+          "at": "2026-03-01T10:00:00+00:00",
+          "processed": 2,
+          "total": 2,
+          "detail": {
+            "facts_committed": 20
+          }
+        }
+      },
+      {
+        "id": "901dac4b-e2c2-46a8-b65f-d86d43f979b2",
+        "task_type": "batch_retain",
+        "operation_id": "901dac4b-e2c2-46a8-b65f-d86d43f979b2",
+        "operation_type": "batch_retain",
+        "items_count": 1,
+        "document_id": "ozerki-chronicle",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T10:00:00+00:00",
+        "updated_at": "2026-03-01T10:00:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": null
+      },
+      {
+        "id": "94fb1a85-f87e-4bdc-8795-3efa08864a91",
+        "task_type": "graph_maintenance",
+        "operation_id": "94fb1a85-f87e-4bdc-8795-3efa08864a91",
+        "operation_type": "graph_maintenance",
+        "items_count": 0,
+        "document_id": null,
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T10:00:00+00:00",
+        "updated_at": "2026-03-01T10:00:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": null
+      },
+      {
+        "id": "69565c57-80c8-48cc-aa17-291778e896c7",
+        "task_type": "retain",
+        "operation_id": "69565c57-80c8-48cc-aa17-291778e896c7",
+        "operation_type": "retain",
+        "items_count": 1,
+        "document_id": "ozerki-chronicle",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:00:00+00:00",
+        "updated_at": "2026-03-01T09:00:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": {
+          "stage": "storing",
+          "at": "2026-03-01T09:00:00+00:00",
+          "processed": 2,
+          "total": 2,
+          "detail": {
+            "facts_committed": 20
+          }
+        }
+      },
+      {
+        "id": "f3d15a35-5654-409e-a2b9-f8e25b8c0a95",
+        "task_type": "batch_retain",
+        "operation_id": "f3d15a35-5654-409e-a2b9-f8e25b8c0a95",
+        "operation_type": "batch_retain",
+        "items_count": 1,
+        "document_id": "ozerki-chronicle",
+        "filename": null,
+        "mental_model_id": null,
+        "details": null,
+        "created_at": "2026-03-01T09:00:00+00:00",
+        "updated_at": "2026-03-01T09:00:00+00:00",
+        "status": "completed",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": null
+      }
+    ]
+  },
+  "normalized_body": {
+    "bank_id": "r27-reprocess",
+    "limit": 20,
+    "offset": 0,
+    "operations": [
+      {
+        "created_at": "T0+3600.000000",
+        "details": null,
+        "document_id": "ozerki-chronicle",
+        "error_message": null,
+        "filename": null,
+        "id": "OP3",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP3",
+        "operation_type": "retain",
+        "progress": {
+          "at": "T0+3600.000000",
+          "detail": {
+            "facts_committed": 20
+          },
+          "processed": 2,
+          "stage": "storing",
+          "total": 2
+        },
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "retain",
+        "updated_at": "T0+3600.000000"
+      },
+      {
+        "created_at": "T0+3600.000000",
+        "details": null,
+        "document_id": "ozerki-chronicle",
+        "error_message": null,
+        "filename": null,
+        "id": "OP5",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP5",
+        "operation_type": "batch_retain",
+        "progress": null,
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "batch_retain",
+        "updated_at": "T0+3600.000000"
+      },
+      {
+        "created_at": "T0+3600.000000",
+        "details": null,
+        "document_id": null,
+        "error_message": null,
+        "filename": null,
+        "id": "OP2",
+        "items_count": 0,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP2",
+        "operation_type": "graph_maintenance",
+        "progress": null,
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "graph_maintenance",
+        "updated_at": "T0+3600.000000"
+      },
+      {
+        "created_at": "T0+0.000000",
+        "details": null,
+        "document_id": "ozerki-chronicle",
+        "error_message": null,
+        "filename": null,
+        "id": "OP1",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP1",
+        "operation_type": "retain",
+        "progress": {
+          "at": "T0+0.000000",
+          "detail": {
+            "facts_committed": 20
+          },
+          "processed": 2,
+          "stage": "storing",
+          "total": 2
+        },
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "retain",
+        "updated_at": "T0+0.000000"
+      },
+      {
+        "created_at": "T0+0.000000",
+        "details": null,
+        "document_id": "ozerki-chronicle",
+        "error_message": null,
+        "filename": null,
+        "id": "OP4",
+        "items_count": 1,
+        "mental_model_id": null,
+        "next_retry_at": null,
+        "operation_id": "OP4",
+        "operation_type": "batch_retain",
+        "progress": null,
+        "retry_count": 0,
+        "status": "completed",
+        "task_type": "batch_retain",
+        "updated_at": "T0+0.000000"
+      }
+    ],
+    "total": 5
+  }
+}

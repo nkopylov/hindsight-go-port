@@ -1,0 +1,11 @@
+{"bank_id":"hermes-r45","canonical_name":"Assistant","entity_kind":"regular","first_seen":"T0+7200.010000","id":"E1","last_seen":"T0+7200.010000","mention_count":3,"metadata":{}}
+{"bank_id":"hermes-r45","canonical_name":"Ausweichtermin","entity_kind":"regular","first_seen":"T0+7200.050000","id":"E2","last_seen":"T0+7200.050000","mention_count":1,"metadata":{}}
+{"bank_id":"hermes-r45","canonical_name":"Bootshaus","entity_kind":"regular","first_seen":"T0+7200.000000","id":"E3","last_seen":"T0+7200.000000","mention_count":2,"metadata":{}}
+{"bank_id":"hermes-r45","canonical_name":"Notiert","entity_kind":"regular","first_seen":"T0+7200.010000","id":"E4","last_seen":"T0+7200.010000","mention_count":3,"metadata":{}}
+{"bank_id":"hermes-r45","canonical_name":"Paddel","entity_kind":"regular","first_seen":"T0+7200.020000","id":"E5","last_seen":"T0+7200.020000","mention_count":2,"metadata":{}}
+{"bank_id":"hermes-r45","canonical_name":"Regen","entity_kind":"regular","first_seen":"T0+7200.040000","id":"E6","last_seen":"T0+7200.040000","mention_count":1,"metadata":{}}
+{"bank_id":"hermes-r45","canonical_name":"Sönke Pöppelmann","entity_kind":"regular","first_seen":"T0+7200.020000","id":"E7","last_seen":"T0+7200.020000","mention_count":1,"metadata":{}}
+{"bank_id":"hermes-r45","canonical_name":"Sönke","entity_kind":"regular","first_seen":"T0+7200.030000","id":"E8","last_seen":"T0+7200.030000","mention_count":1,"metadata":{}}
+{"bank_id":"hermes-r45","canonical_name":"Uhr","entity_kind":"regular","first_seen":"T0+7200.010000","id":"E9","last_seen":"T0+7200.010000","mention_count":1,"metadata":{}}
+{"bank_id":"hermes-r45","canonical_name":"User","entity_kind":"regular","first_seen":"T0+7200.000000","id":"E10","last_seen":"T0+7200.000000","mention_count":3,"metadata":{}}
+{"bank_id":"hermes-r45","canonical_name":"Woche","entity_kind":"regular","first_seen":"T0+7200.050000","id":"E11","last_seen":"T0+7200.050000","mention_count":1,"metadata":{}}

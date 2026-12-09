@@ -36,7 +36,7 @@ func TestPolicyRepoConfig(t *testing.T) {
 		}
 	}
 	if c := cfg.Tables["llm_requests"].Columns; !slices.Equal(c, []string{"bank_id", "operation", "scope", "status", "provider",
-		"model", "input_tokens", "output_tokens", "cached_tokens", "thoughts_tokens"}) {
+		"model", "input_tokens", "output_tokens", "cached_tokens", "thoughts_tokens", "llm_info"}) {
 		t.Errorf("llm_requests tuple %v", c)
 	}
 }
@@ -60,6 +60,10 @@ func TestPolicyValidation(t *testing.T) {
 			"a.unordered_pairs [x y]: two columns and a reason required"},
 		"pair one column": {base + "  a: {policy: exact, unordered_pairs: [{columns: [x], reason: r}]}\n",
 			"two columns and a reason required"},
+		"sum no columns": {base + "  a: {policy: multiset, reason: r, columns: [x], sum_rows: [{column: s, pattern: 'e_*', reason: r}]}\n",
+			"a.sum_rows s: pattern and columns required"},
+		"sum no reason": {base + "  a: {policy: multiset, reason: r, columns: [x], sum_rows: [{column: s, pattern: 'e_*', columns: [x]}]}\n",
+			"a.sum_rows s: empty reason"},
 		"unknown field": {base + "  a: {policy: exact, colour: red}\n", "field colour not found"},
 		"version":       {"version: 2\ntables:\n  a: {policy: exact}\n", "version 2, want 1"},
 	} {

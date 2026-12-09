@@ -9,6 +9,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
+	"github.com/nkopylov/hindsight-go-port/internal/engine"
 )
 
 // BankDeletedError is a background job whose bank was deleted (or replaced) while it ran.
@@ -76,6 +77,11 @@ func (s *Service) AssertJobBankAlive(ctx context.Context, c *tx.Conn, bankID str
 		return &BankDeletedError{Msg: fmt.Sprintf("Bank '%s' was deleted while a background job was running for it", bankID)}
 	}
 	return nil
+}
+
+// AssertJobBankAliveOnPool is AssertJobBankAlive on a connection of its own.
+func AssertJobBankAliveOnPool(ctx context.Context, e *engine.Engine, bankID string) error {
+	return (&Service{e: e}).assertJobBankAliveOnPool(ctx, bankID)
 }
 
 func (s *Service) assertJobBankAliveOnPool(ctx context.Context, bankID string) error {

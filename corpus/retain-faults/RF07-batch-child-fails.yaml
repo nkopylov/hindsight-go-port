@@ -1,0 +1,28 @@
+# A 40-token child budget splits one async retain of three documents into three child operations;
+# the middle child's extraction never recovers, so its operation fails and the parent rolls up.
+name: RF07-batch-child-fails
+corpus: retain-faults
+tags: [errors, batch]
+steps:
+  - restart_server: {env: {HINDSIGHT_API_RETAIN_BATCH_TOKENS: "40"}}
+  - name: batch
+    lint_allow: [multi_item]
+    http:
+      method: POST
+      path: /v1/default/banks/rf07-batch/memories
+      body:
+        items:
+          - content: "Mathilde Ferrand bought a second-hand canoe from the rowing club in Annecy for the summer holidays with her nephews."
+            timestamp: "2026-07-01T10:00:00+02:00"
+            document_id: canoe
+          - content: "Mathilde Ferrand booked a campsite near Talloires for the second week of July. [[fake-fault:wrong_schema:always]] The owner Gaston Rivière reserved the lakeside pitch."
+            timestamp: "2026-07-01T10:05:00+02:00"
+            document_id: campsite
+          - content: "Her nephews Hugo and Basile Ferrand arrive by train from Lyon on the eleventh of July with their bicycles."
+            timestamp: "2026-07-01T10:10:00+02:00"
+            document_id: nephews
+        async: true
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/rf07-batch/operations}
+  - dump:
+  - invariants:

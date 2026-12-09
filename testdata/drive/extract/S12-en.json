@@ -1,0 +1,90 @@
+{
+ "name": "extract-S12-en",
+ "session": "S12-en",
+ "description": "P2.25: extract_facts_from_contents on the retain items of S12-en, one content per streaming pre-chunk (each prompt says Chunk: 1/1, as in the streaming producer), replayed from the phase-0 recording.",
+ "steps": [
+  {
+   "name": "00-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "s12-en"
+   }
+  },
+  {
+   "name": "01-retain-greyhound",
+   "op": "extract_facts_from_contents",
+   "args": {
+    "bank_id": "s12-en",
+    "contents": [
+     {
+      "content": "Last Tuesday, Marisol Quennell adopted a three-legged greyhound named Biscuit from the shelter on Harrow Street.",
+      "event_date": {
+       "$dt": "2026-03-01T09:30:00+01:00"
+      },
+      "context": "neighbourhood newsletter"
+     }
+    ]
+   }
+  },
+  {
+   "name": "02-retain-pottery",
+   "op": "extract_facts_from_contents",
+   "args": {
+    "bank_id": "s12-en",
+    "contents": [
+     {
+      "content": "The day before yesterday, Theo Wickersham signed the lease for a pottery studio in the old tannery building on Mill Row.",
+      "event_date": {
+       "$dt": "2026-03-01T09:35:00+01:00"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "03-retain-council",
+   "op": "extract_facts_from_contents",
+   "args": {
+    "bank_id": "s12-en",
+    "contents": [
+     {
+      "content": "Tomorrow morning, Priya Lanchester will present the flood-defence plan to the parish council at nine o'clock.",
+      "event_date": {
+       "$dt": "2026-03-01T09:40:00+01:00"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "04-retain-marathon",
+   "op": "extract_facts_from_contents",
+   "args": {
+    "bank_id": "s12-en",
+    "contents": [
+     {
+      "content": "Two weeks ago Marisol Quennell ran her first half marathon in 1:58:40 and raised 640 pounds for the greyhound shelter.",
+      "event_date": {
+       "$dt": "2026-03-01T09:45:00+01:00"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "05-retain-kiln",
+   "op": "extract_facts_from_contents",
+   "args": {
+    "bank_id": "s12-en",
+    "contents": [
+     {
+      "content": "Yesterday the second-hand kiln for Theo Wickersham's studio arrived from Ludlow; the electrician Fenna Rook will connect it next Friday.",
+      "event_date": {
+       "$dt": "2026-03-01T09:50:00+01:00"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "name": "retain-corpus-R01-short-en-sync",
+ "description": "P2.27c: the accepted retain requests of corpus/retain/R01-short-en-sync.yaml as retain_batch calls (api_retain's content dicts; an async request gets a processing operation row so the facts_committed checkpoint lands), then the invariants.",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "r01-short"
+   }
+  },
+  {
+   "name": "02-retain",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r01-short",
+    "contents": [
+     {
+      "content": "Hollis Okafor replaced the rotten planks of the footbridge behind the school and asked the parish for a tin of tar.",
+      "event_date": {
+       "$dt": "2026-02-27T16:20:00+01:00"
+      },
+      "context": "parish council notes",
+      "document_id": "footbridge"
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "03-invariants",
+   "op": "invariants",
+   "args": {}
+  }
+ ]
+}

@@ -16,11 +16,12 @@ func TestSide(t *testing.T) {
 		method, path, base, want string
 	}{
 		{"POST", "/v1/default/banks/b1/memories", "", sidePython},
-		{"POST", "/v1/default/banks/b1/memories/recall", "", sidePython},
+		{"POST", "/v1/default/banks/b1/memories/recall", "", sideGo},
 		{"POST", "/v1/default/banks/b1/reflect", "", sidePython},
 		{"POST", "/v1/default/banks/a%2Fb/memories", "", sidePython},
 		{"POST", "/v1/tenant/banks/b1/memories", "", sidePython},
-		{"POST", "/hs/v1/default/banks/b1/memories/recall", "/hs", sidePython},
+		{"POST", "/hs/v1/default/banks/b1/memories/recall", "/hs", sideGo},
+		{"POST", "/hs/v1/default/banks/b1/reflect", "/hs", sidePython},
 		{"POST", "/v1/default/banks/b1/memories/recall", "/hs", sideGo},
 		{"GET", "/v1/default/banks/b1/memories/list", "", sideGo},
 		{"DELETE", "/v1/default/banks/b1/memories", "", sideGo},

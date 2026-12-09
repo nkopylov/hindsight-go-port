@@ -1,0 +1,18 @@
+{
+ "facts": [
+  {
+   "what": "我们明天去北京。他们在上海工作了三年。Anna Müller lives in Köln.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Anna"
+    }
+   ]
+  }
+ ]
+}

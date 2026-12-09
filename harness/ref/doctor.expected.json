@@ -5,7 +5,7 @@
   "postgres": "18.7",
   "vector": "0.8.7",
   "freeze_exceptions": [],
-  "refpatches": ["01-rp3-temporal-neighbour-ties.patch", "02-rp3-consolidation-candidate-ties.patch", "03-rp3-graph-arm-ties.patch", "04-rp3-temporal-spreading-ties.patch", "05-rp3-entity-name-order.patch", "06-rp3-semantic-arm-ties.patch", "07-rp3-observation-source-order.patch", "08-rp3-recall-sql-ties.patch"],
+  "refpatches": ["01-rp3-temporal-neighbour-ties.patch", "02-rp3-consolidation-candidate-ties.patch", "03-rp3-graph-arm-ties.patch", "04-rp3-temporal-spreading-ties.patch", "05-rp3-entity-name-order.patch", "06-rp3-semantic-arm-ties.patch", "07-rp3-observation-source-order.patch", "08-rp3-recall-sql-ties.patch", "09-rp5-entity-probe-ties.patch"],
   "toolchains_min": {
     "go": "1.25",
     "uv": "0.5",

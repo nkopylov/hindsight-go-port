@@ -1,0 +1,47 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r51-defense/documents/volunteers",
+  "status": 200,
+  "body": {
+    "id": "volunteers",
+    "bank_id": "r51-defense",
+    "original_text": "Gesa Imkamp takes the morning shift at the entrance table.",
+    "content_hash": "695ab73a992cd1117cc601c4ea4432b1f04fe935279c4bf7d9e24ba5f136c56c",
+    "created_at": "2026-03-01T09:02:00+00:00",
+    "updated_at": "2026-03-01T09:02:00+00:00",
+    "memory_unit_count": 1,
+    "nodes_by_fact_type": {
+      "world": 1,
+      "experience": 0,
+      "observation": 0
+    },
+    "tags": [],
+    "document_metadata": null,
+    "retain_params": {
+      "event_date": "2026-02-09T11:40:00+01:00"
+    },
+    "observation_scopes": null,
+    "attachments": null
+  },
+  "normalized_body": {
+    "attachments": null,
+    "bank_id": "r51-defense",
+    "content_hash": "695ab73a992cd1117cc601c4ea4432b1f04fe935279c4bf7d9e24ba5f136c56c",
+    "created_at": "T0+120.000000",
+    "document_metadata": null,
+    "id": "volunteers",
+    "memory_unit_count": 1,
+    "nodes_by_fact_type": {
+      "experience": 0,
+      "observation": 0,
+      "world": 1
+    },
+    "observation_scopes": null,
+    "original_text": "Gesa Imkamp takes the morning shift at the entrance table.",
+    "retain_params": {
+      "event_date": "T0-1722000.000000"
+    },
+    "tags": [],
+    "updated_at": "T0+120.000000"
+  }
+}

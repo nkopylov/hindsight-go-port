@@ -1,0 +1,5 @@
+# Differences G2.4 accepts (scripts/gate/phase2-replay.sh). One row per accepted difference line of a
+# Python-vs-Go `hsrun compare`; each id must be a row of docs/deviations.md. Columns are tab-separated;
+# scenario, step and line are jq regexes (test/1) on the scenario name and the compare report's diff step and line.
+# id	scenario	what	step	line
+P2-DV-31	.	sql	document	^1 vs 0: SELECT document_id, attachment_hash, short_id, media_type, byte_size, storage_key, kind, filename FROM <schema>\.attachments WHERE bank_id = \$1 AND document_id = ANY\(\$2::text\[\]\) ORDER BY document_id, created_at$

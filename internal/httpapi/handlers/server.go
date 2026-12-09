@@ -6,6 +6,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
+	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
 	"net/http"
 	"slices"
 	"strings"
@@ -38,6 +40,8 @@ type Deps struct {
 	// bank alias resolution, and on memory-bank routes the knowledge-bank refusal. Nil uses the
 	// bank service's when the engine has a pool.
 	BankBefore func(r *http.Request, params map[string]string, memoryBankRoute bool) error
+	// Embeddings is the process's initialized client; nil builds one from the config.
+	Embeddings *embeddings.Client
 }
 
 // Server is the router with every implemented route registered.
@@ -47,6 +51,10 @@ type Server struct {
 	banks *banks.Service
 	ops   *operations.Service
 	audit *audit.Logger
+	// drains run on Drain, before the pool closes.
+	drains []func()
+	trace  *llmtrace.Recorder
+	retain *retainer
 }
 
 // New builds the router for the configured base path and registers the routes.
@@ -92,6 +100,9 @@ func (s *Server) Handler() http.Handler {
 
 // Drain waits (bounded) for the audit log writes still running; call before the pool closes.
 func (s *Server) Drain() {
+	for _, d := range s.drains {
+		d()
+	}
 	if s.audit != nil {
 		s.audit.Drain()
 	}

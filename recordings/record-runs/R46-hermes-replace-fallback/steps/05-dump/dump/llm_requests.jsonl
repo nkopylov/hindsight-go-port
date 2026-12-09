@@ -1,0 +1,4 @@
+{"bank_id":"hermes-r46","cached_tokens":null,"input_tokens":3061,"model":"openai/gpt-6-luna","operation":"retain","output_tokens":180,"provider":"openrouter","scope":"retain_extract_facts","status":"success","thoughts_tokens":null}
+{"bank_id":"hermes-r46","cached_tokens":null,"input_tokens":3062,"model":"openai/gpt-6-luna","operation":"retain","output_tokens":166,"provider":"openrouter","scope":"retain_extract_facts","status":"success","thoughts_tokens":null}
+{"bank_id":"hermes-r46","cached_tokens":null,"input_tokens":36,"model":"openai/text-embedding-3-small","operation":"retain","output_tokens":null,"provider":"openai","scope":"embedding_document","status":"success","thoughts_tokens":null}
+{"bank_id":"hermes-r46","cached_tokens":null,"input_tokens":38,"model":"openai/text-embedding-3-small","operation":"retain","output_tokens":null,"provider":"openai","scope":"embedding_document","status":"success","thoughts_tokens":null}

@@ -1,0 +1,40 @@
+# Extraction replies without a usable envelope on the first attempt (04 §4.2): JSON without "facts"
+# (re-ask with the envelope correction), plain prose and an empty reply (provider JSON-parse retries).
+name: RF01-envelope-reask
+corpus: retain-faults
+tags: [errors]
+steps:
+  - name: wrong-schema
+    http:
+      method: POST
+      path: /v1/default/banks/rf01-envelope/memories
+      body:
+        items:
+          - content: "Ottilie Brandt repaired the chapel organ in Wexley before the Easter concert. [[fake-fault:wrong_schema]] The vicar Simon Ashdown paid her from the restoration fund."
+            timestamp: "2026-03-02T09:00:00+00:00"
+            document_id: organ
+        async: true
+  - name: prose
+    http:
+      method: POST
+      path: /v1/default/banks/rf01-envelope/memories
+      body:
+        items:
+          - content: "Ottilie Brandt tuned the piano at the Wexley village hall on Tuesday. [[fake-fault:prose:1]] The hall committee asked her to come back in autumn."
+            timestamp: "2026-03-03T09:00:00+00:00"
+            document_id: piano
+        async: true
+  - name: empty
+    http:
+      method: POST
+      path: /v1/default/banks/rf01-envelope/memories
+      body:
+        items:
+          - content: "Simon Ashdown ordered new hymn books from a printer in Norwich. [[fake-fault:empty:1]] The books arrive before Whitsun."
+            timestamp: "2026-03-04T09:00:00+00:00"
+            document_id: hymns
+        async: true
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/rf01-envelope/operations}
+  - dump:
+  - invariants:

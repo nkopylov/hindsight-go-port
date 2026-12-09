@@ -1,0 +1,52 @@
+{
+ "results": [
+  {
+   "error_class": "RuntimeError",
+   "message": "tool boom"
+  },
+  {
+   "error_class": "RuntimeError",
+   "message": "tool boom"
+  }
+ ],
+ "calls": [
+  {
+   "provider": "mock",
+   "model": "mock-model",
+   "messages": [
+    {
+     "role": "user",
+     "content": "q"
+    }
+   ],
+   "tools": [
+    "recall",
+    "search_observations",
+    "search_mental_models",
+    "expand",
+    "done"
+   ],
+   "scope": "tools",
+   "temperature": null
+  },
+  {
+   "provider": "mock",
+   "model": "mock-model",
+   "messages": [
+    {
+     "role": "user",
+     "content": "q"
+    }
+   ],
+   "tools": [
+    "recall",
+    "search_observations",
+    "search_mental_models",
+    "expand",
+    "done"
+   ],
+   "scope": "tools",
+   "temperature": null
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+  "scenario": "R24-metadata-only-de",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r24-meta/memories",
+      "status": 200
+    },
+    {
+      "name": "02-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "03-retain-new-metadata",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r24-meta/memories",
+      "status": 200
+    },
+    {
+      "name": "04-document-birkenau-chronik",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r24-meta/documents/birkenau-chronik",
+      "status": 200
+    },
+    {
+      "name": "05-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r24-meta/operations",
+      "status": 200
+    },
+    {
+      "name": "06-dump",
+      "kind": "dump",
+      "dump": "steps/06-dump/dump"
+    },
+    {
+      "name": "07-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 4,
+      "embeddings": 31
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 10591,
+          "completion_tokens": 3347,
+          "total_tokens": 13938
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1
+        },
+        "upstream": {
+          "prompt_tokens": 862,
+          "total_tokens": 862
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r26-replace/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Кирилл Руденко перевёлся в автошколу «Магистраль», занятия по вторникам.",
+        "timestamp": "2026-02-17T19:00:00+03:00",
+        "document_id": "driving"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r26-replace",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "f9c1bd64-02c5-4e6a-9a5b-1830fe6275f7",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Кирилл Руденко перевёлся в автошколу «Магистраль», занятия по вторникам.",
+        "document_id": "driving",
+        "timestamp": "T0-1011600.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r26-replace",
+    "items_count": 1,
+    "operation_id": "OP5",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

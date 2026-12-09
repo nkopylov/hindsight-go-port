@@ -1,0 +1,56 @@
+{
+ "name": "entry-corpus-R11-batch-mixed-ids-ru",
+ "description": "P2.29: the accepted retain requests of corpus/retain/R11-batch-mixed-ids-ru.yaml through retain_batch_async with the retain.completed outbox factory, as the worker (async: a processing operation row, then completion) and the sync HTTP path (return_usage) call it; then the invariants.",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "r11-batch"
+   }
+  },
+  {
+   "name": "02-retain-batch-sync",
+   "op": "retain_batch_async",
+   "args": {
+    "bank_id": "r11-batch",
+    "contents": [
+     {
+      "content": "Нина Лысенко сдала отчёт о ремонте детской площадки в управу.",
+      "event_date": {
+       "$dt": "2026-02-23T09:00:00+03:00"
+      },
+      "document_id": "playground"
+     },
+     {
+      "content": "Управа выделила на ремонт площадки сорок тысяч рублей.",
+      "event_date": {
+       "$dt": "2026-02-23T09:30:00+03:00"
+      }
+     },
+     {
+      "content": "Подрядчик Олег Коваль обещал закончить качели к первому апреля.",
+      "event_date": {
+       "$dt": "2026-02-23T10:00:00+03:00"
+      },
+      "document_id": "playground"
+     },
+     {
+      "content": "Жители двора попросили поставить скамейку у песочницы.",
+      "event_date": {
+       "$dt": "2026-02-23T10:30:00+03:00"
+      }
+     }
+    ],
+    "outbox": true,
+    "return_usage": true
+   },
+   "dump": true
+  },
+  {
+   "name": "03-invariants",
+   "op": "invariants",
+   "args": {}
+  }
+ ]
+}

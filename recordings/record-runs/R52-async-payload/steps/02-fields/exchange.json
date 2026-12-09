@@ -1,0 +1,149 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r52-payload/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Агата Ветрова переехала в Самару и работает в театре оперы.",
+        "timestamp": "2026-02-11T09:30:00Z",
+        "context": "письмо",
+        "metadata": {
+          "source": "mail",
+          "лист": "1"
+        },
+        "document_id": "move",
+        "entities": [
+          {
+            "text": "Агата Ветрова",
+            "type": "PERSON"
+          },
+          {
+            "text": "театр"
+          }
+        ],
+        "resolve_entities": false,
+        "tags": "[\"family\", \"семья\"]",
+        "observation_scopes": [
+          [
+            "family"
+          ],
+          [
+            "семья",
+            "family"
+          ]
+        ]
+      },
+      {
+        "content": "Naive date and a NUL\u0000 byte in the text.",
+        "timestamp": "2026-02-11 10:00:00",
+        "metadata": {
+          "k\u0000": "v\u0000"
+        },
+        "document_id": "naive"
+      },
+      {
+        "content": "Undated on purpose.",
+        "timestamp": "UNSET",
+        "document_id": "unset",
+        "observation_scopes": "shared",
+        "update_mode": "replace"
+      },
+      {
+        "content": "No timestamp, no document."
+      },
+      {
+        "content": "Week date and an offset.",
+        "timestamp": "2026-W07-3T08:15:00.123456+05:30",
+        "document_id": "week",
+        "tags": "solo"
+      }
+    ],
+    "document_tags": [
+      "batch",
+      "партия"
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r52-payload",
+    "items_count": 5,
+    "async": true,
+    "operation_id": "85a0a9e4-b2a1-4a4a-b88b-0285340f0a36",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "document_tags": [
+      "batch",
+      "партия"
+    ],
+    "items": [
+      {
+        "content": "Агата Ветрова переехала в Самару и работает в театре оперы.",
+        "context": "письмо",
+        "document_id": "move",
+        "entities": [
+          {
+            "text": "Агата Ветрова",
+            "type": "PERSON"
+          },
+          {
+            "text": "театр"
+          }
+        ],
+        "metadata": {
+          "source": "mail",
+          "лист": "1"
+        },
+        "observation_scopes": [
+          [
+            "family"
+          ],
+          [
+            "семья",
+            "family"
+          ]
+        ],
+        "resolve_entities": false,
+        "tags": "[\"family\", \"семья\"]",
+        "timestamp": "T0-1553400.000000"
+      },
+      {
+        "content": "Naive date and a NUL\u0000 byte in the text.",
+        "document_id": "naive",
+        "metadata": {
+          "k\u0000": "v\u0000"
+        },
+        "timestamp": "T0-1551600.000000"
+      },
+      {
+        "content": "Undated on purpose.",
+        "document_id": "unset",
+        "observation_scopes": "shared",
+        "timestamp": "UNSET",
+        "update_mode": "replace"
+      },
+      {
+        "content": "No timestamp, no document."
+      },
+      {
+        "content": "Week date and an offset.",
+        "document_id": "week",
+        "tags": "solo",
+        "timestamp": "2026-W07-3T08:15:00.123456+05:30"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r52-payload",
+    "items_count": 5,
+    "operation_id": "OP1",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

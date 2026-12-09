@@ -1,0 +1,6 @@
+# Oracle functions whose floats pass through pow/log/exp (libm in Python, Go math here): G3-A compares
+# them to 1e-12 relative and counts each tolerated difference (P3-D11). Everything else is bit-exact.
+recall.compute_recency_decay
+recall.recency_for_unit
+recall.apply_combined_scoring
+recall.rerank_scores

@@ -1,0 +1,140 @@
+{
+ "name": "entry-corpus-R18-append-carry-tags",
+ "description": "P2.29: the accepted retain requests of corpus/retain/R18-append-carry-tags.yaml through retain_batch_async with the retain.completed outbox factory, as the worker (async: a processing operation row, then completion) and the sync HTTP path (return_usage) call it; then the invariants.",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "r18-carry"
+   }
+  },
+  {
+   "name": "02-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload, result_metadata) VALUES ('00000000-0000-4000-8000-000000004651', 'r18-carry', 'retain', 'processing', 'drive', now(), '{}'::jsonb, '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "03-retain-tagged",
+   "op": "retain_batch_async",
+   "args": {
+    "bank_id": "r18-carry",
+    "contents": [
+     {
+      "content": "Wenna Carrow agreed to look after the neighbours' cat Biscuit from 2 to 9 March.",
+      "event_date": {
+       "$dt": "2026-02-25T17:00:00+00:00"
+      },
+      "document_id": "cat-sitting",
+      "tags": [
+       "home",
+       "pets"
+      ]
+     }
+    ],
+    "outbox": true,
+    "operation_id": "00000000-0000-4000-8000-000000004651"
+   },
+   "dump": true
+  },
+  {
+   "name": "04-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000004651"
+   }
+  },
+  {
+   "name": "05-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1h"
+   }
+  },
+  {
+   "name": "06-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload, result_metadata) VALUES ('00000000-0000-4000-8000-000000004655', 'r18-carry', 'retain', 'processing', 'drive', now(), '{}'::jsonb, '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "07-append-untagged",
+   "op": "retain_batch_async",
+   "args": {
+    "bank_id": "r18-carry",
+    "contents": [
+     {
+      "content": "Biscuit gets half a pouch of wet food twice a day and no milk.",
+      "event_date": {
+       "$dt": "2026-02-25T18:00:00+00:00"
+      },
+      "document_id": "cat-sitting",
+      "update_mode": "append"
+     }
+    ],
+    "outbox": true,
+    "operation_id": "00000000-0000-4000-8000-000000004655"
+   },
+   "dump": true
+  },
+  {
+   "name": "08-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000004655"
+   }
+  },
+  {
+   "name": "09-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1h"
+   }
+  },
+  {
+   "name": "10-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload, result_metadata) VALUES ('00000000-0000-4000-8000-000000004659', 'r18-carry', 'retain', 'processing', 'drive', now(), '{}'::jsonb, '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "11-append-own-tags",
+   "op": "retain_batch_async",
+   "args": {
+    "bank_id": "r18-carry",
+    "contents": [
+     {
+      "content": "The spare key for the cat flat hangs behind the blue shutter.",
+      "event_date": {
+       "$dt": "2026-02-25T19:00:00+00:00"
+      },
+      "document_id": "cat-sitting",
+      "tags": [
+       "keys"
+      ],
+      "update_mode": "append"
+     }
+    ],
+    "outbox": true,
+    "operation_id": "00000000-0000-4000-8000-000000004659"
+   },
+   "dump": true
+  },
+  {
+   "name": "12-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000004659"
+   }
+  },
+  {
+   "name": "13-invariants",
+   "op": "invariants",
+   "args": {}
+  }
+ ]
+}

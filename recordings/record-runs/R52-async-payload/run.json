@@ -1,0 +1,86 @@
+{
+  "scenario": "R52-async-payload",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-restart_server",
+      "kind": "restart_server"
+    },
+    {
+      "name": "02-fields",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r52-payload/memories",
+      "status": 200
+    },
+    {
+      "name": "03-strategies",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r52-payload/memories",
+      "status": 200
+    },
+    {
+      "name": "04-caller-id",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r52-payload/memories",
+      "status": 200
+    },
+    {
+      "name": "05-caller-id-replay",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r52-payload/memories",
+      "status": 200
+    },
+    {
+      "name": "06-split",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/r52-payload/memories",
+      "status": 200
+    },
+    {
+      "name": "07-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/r52-payload/operations",
+      "status": 200
+    },
+    {
+      "name": "08-dump",
+      "kind": "dump",
+      "dump": "steps/08-dump/dump"
+    },
+    {
+      "name": "09-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 2,
+      "embeddings": 2
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 8,
+          "completion_tokens": 2,
+          "total_tokens": 10
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 2,
+          "total_tokens": 2
+        }
+      }
+    }
+  }
+}

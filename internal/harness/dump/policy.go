@@ -32,6 +32,7 @@ const (
 const (
 	TransformWorker     = "worker"      // non-NULL → "W"
 	TransformErrorClass = "error_class" // Python traceback/message → exception class
+	TransformInputCount = "input_count" // JSON object → its input_count value, or null
 )
 
 // Reasoned is a list entry that must say why it exists (H8).
@@ -44,8 +45,12 @@ type Reasoned struct {
 	// Total (unordered_json_lists): sibling key with the full count; a shorter list is a capped sample.
 	Total string `yaml:"total,omitempty"`
 	// Value (exclude_rows): rows whose Column equals it (as text) are left out of the dump.
-	Value  string `yaml:"value,omitempty"`
-	Reason string `yaml:"reason"`
+	Value string `yaml:"value,omitempty"`
+	// Tol, Band (float_tol): rows whose Key column equals Value compare within Tol absolute, and such a row
+	// present on one side only is accepted when its Column lies within Tol of Band.
+	Tol    float64 `yaml:"tol,omitempty"`
+	Band   float64 `yaml:"band,omitempty"`
+	Reason string  `yaml:"reason"`
 }
 
 // Table is the policy of one table.
@@ -63,6 +68,9 @@ type Table struct {
 	UnorderedArrays []Reasoned `yaml:"unordered_arrays,omitempty"`
 	// ExcludeRows leaves out rows whose column equals the entry's value.
 	ExcludeRows []Reasoned `yaml:"exclude_rows,omitempty"`
+	// SumRows (differ): rows whose Column matches Pattern compare as one row per group of equal
+	// other columns, with the entry's Columns summed.
+	SumRows []Reasoned `yaml:"sum_rows,omitempty"`
 }
 
 // Orders of response lists (14 §8.4).
@@ -89,6 +97,7 @@ type Config struct {
 	Version            int               `yaml:"version"`
 	VolatileJSONKeys   []Reasoned        `yaml:"volatile_json_keys"`
 	ErrorClassJSONKeys []Reasoned        `yaml:"error_class_json_keys"`
+	TracebackJSONKeys  []Reasoned        `yaml:"traceback_json_keys"`  // response strings compared up to "\n\nTraceback:\n"
 	UnorderedJSONLists []Reasoned        `yaml:"unordered_json_lists"` // "parent.child": a list of ids ordered by random id value, compared as a set
 	Tables             map[string]*Table `yaml:"tables"`
 	Responses          []ResponseRule    `yaml:"responses"`
@@ -143,6 +152,11 @@ func (c *Config) Validate() error {
 			bad("error_class_json_keys %q: key and reason required", e.Key)
 		}
 	}
+	for _, e := range c.TracebackJSONKeys {
+		if e.Key == "" || blank(e.Reason) {
+			bad("traceback_json_keys %q: key and reason required", e.Key)
+		}
+	}
 	for _, e := range c.UnorderedJSONLists {
 		if p, child, ok := strings.Cut(e.Key, "."); !ok || p == "" || child == "" || strings.Contains(child, ".") || blank(e.Reason) {
 			bad("unordered_json_lists %q: key \"parent.child\" and reason required", e.Key)
@@ -189,7 +203,7 @@ func (c *Config) Validate() error {
 		for _, group := range []struct {
 			what string
 			list []Reasoned
-		}{{"volatile", t.Volatile}, {"float_tol", t.FloatTol}, {"transforms", t.Transforms}, {"unordered_arrays", t.UnorderedArrays}, {"exclude_rows", t.ExcludeRows}} {
+		}{{"volatile", t.Volatile}, {"float_tol", t.FloatTol}, {"transforms", t.Transforms}, {"unordered_arrays", t.UnorderedArrays}, {"exclude_rows", t.ExcludeRows}, {"sum_rows", t.SumRows}} {
 			for _, e := range group.list {
 				if e.Column == "" {
 					bad("%s.%s: entry without column", name, group.what)
@@ -199,9 +213,19 @@ func (c *Config) Validate() error {
 				}
 			}
 		}
+		for _, e := range t.FloatTol {
+			if (e.Tol != 0 || e.Band != 0) && (e.Tol <= 0 || e.Key == "" || e.Value == "") {
+				bad("%s.float_tol %s: tol needs a positive value, key and value", name, e.Column)
+			}
+		}
 		for _, e := range t.ExcludeRows {
 			if e.Value == "" {
 				bad("%s.exclude_rows %s: value required", name, e.Column)
+			}
+		}
+		for _, e := range t.SumRows {
+			if _, err := path.Match(e.Pattern, ""); err != nil || e.Pattern == "" || len(e.Columns) == 0 {
+				bad("%s.sum_rows %s: pattern and columns required", name, e.Column)
 			}
 		}
 		for _, e := range t.UnorderedPairs {
@@ -210,7 +234,7 @@ func (c *Config) Validate() error {
 			}
 		}
 		for _, e := range t.Transforms {
-			if e.Transform != TransformWorker && e.Transform != TransformErrorClass {
+			if e.Transform != TransformWorker && e.Transform != TransformErrorClass && e.Transform != TransformInputCount {
 				bad("%s.transforms %s: unknown transform %q", name, e.Column, e.Transform)
 			}
 		}
@@ -296,6 +320,10 @@ func (c *Config) sortUnordered(parent string, v any) {
 			slices.SortStableFunc(list, func(a, b any) int { return strings.Compare(fmt.Sprint(a), fmt.Sprint(b)) })
 		}
 	}
+}
+
+func (c *Config) tracebackKey(k string) bool {
+	return slices.ContainsFunc(c.TracebackJSONKeys, func(e Reasoned) bool { return e.Key == k })
 }
 
 func (c *Config) errorClassKey(k string) bool {

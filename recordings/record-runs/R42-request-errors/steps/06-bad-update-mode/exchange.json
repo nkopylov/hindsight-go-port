@@ -1,0 +1,63 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r42-errors/memories",
+  "request": {
+    "items": [
+      {
+        "content": "A retain with an unknown update mode.",
+        "timestamp": "2026-02-06T10:00:00+00:00",
+        "document_id": "bad-mode",
+        "update_mode": "merge"
+      }
+    ],
+    "async": true
+  },
+  "status": 422,
+  "body": {
+    "detail": [
+      {
+        "type": "literal_error",
+        "loc": [
+          "body",
+          "items",
+          0,
+          "update_mode"
+        ],
+        "msg": "Input should be 'replace' or 'append'",
+        "input": "merge",
+        "ctx": {
+          "expected": "'replace' or 'append'"
+        }
+      }
+    ]
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "A retain with an unknown update mode.",
+        "document_id": "bad-mode",
+        "timestamp": "T0-1983600.000000",
+        "update_mode": "merge"
+      }
+    ]
+  },
+  "normalized_body": {
+    "detail": [
+      {
+        "ctx": {
+          "expected": "'replace' or 'append'"
+        },
+        "input": "merge",
+        "loc": [
+          "body",
+          "items",
+          0,
+          "update_mode"
+        ],
+        "msg": "Input should be 'replace' or 'append'",
+        "type": "literal_error"
+      }
+    ]
+  }
+}

@@ -1,0 +1,52 @@
+{
+ "facts": [
+  {
+   "what": "Smith went to St.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Smith"
+    },
+    {
+     "text": "St"
+    }
+   ]
+  },
+  {
+   "what": "Brown at 3.30 p.m.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Brown"
+    }
+   ]
+  },
+  {
+   "what": "They talked about Anna and Anna again.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "They"
+    },
+    {
+     "text": "Anna"
+    }
+   ]
+  }
+ ]
+}

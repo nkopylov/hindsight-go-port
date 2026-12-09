@@ -1,0 +1,137 @@
+{
+ "facts": [
+  {
+   "what": "══════════════════════════════════════════════════════════════════════════",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": []
+  },
+  {
+   "what": "FOCUS — What to retain for this bank (takes priority over the general guidelines)",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "What"
+    }
+   ]
+  },
+  {
+   "what": "══════════════════════════════════════════════════════════════════════════",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": []
+  },
+  {
+   "what": "Миссия: помнить всё о семье — врачи, школа, «Verein» ✅",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Verein"
+    }
+   ]
+  },
+  {
+   "what": "Extract facts from the following chunk.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Extract"
+    }
+   ]
+  },
+  {
+   "what": "Event Date: Sunday, March 29, 2026 (2026-03-29T01:59:59.000001+00:00)",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Event"
+    },
+    {
+     "text": "Date"
+    },
+    {
+     "text": "Sunday"
+    },
+    {
+     "text": "March"
+    }
+   ]
+  },
+  {
+   "what": "Context: Context\twith\ttabs and trailing space",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Context"
+    }
+   ]
+  },
+  {
+   "what": "chat: Семья",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": []
+  },
+  {
+   "what": "note: line one",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": []
+  },
+  {
+   "what": "Logs: {\"level\": \"warn\"} and {{template}}",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Logs"
+    }
+   ]
+  }
+ ]
+}

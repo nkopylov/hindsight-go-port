@@ -1,0 +1,73 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/hermes-r45/memories",
+  "request": {
+    "items": [
+      {
+        "content": "[{\"role\": \"user\", \"content\": \"User: Bei Regen verschieben wir auf den n\u00e4chsten Sonntag.\", \"timestamp\": \"2026-03-01T12:02:00+01:00\"}, {\"role\": \"assistant\", \"content\": \"Assistant: Notiert: Ausweichtermin eine Woche sp\u00e4ter.\", \"timestamp\": \"2026-03-01T12:02:00+01:00\"}]",
+        "timestamp": "2026-03-01T12:02:00+01:00",
+        "context": "conversation between Hermes Agent and the User",
+        "metadata": {
+          "session_id": "20260301_120000_r45def",
+          "platform": "telegram"
+        },
+        "document_id": "20260301_120000_r45def",
+        "resolve_entities": true,
+        "tags": [
+          "session:20260301_120000_r45def"
+        ],
+        "observation_scopes": "shared",
+        "update_mode": "append",
+        "entities": null,
+        "strategy": null
+      }
+    ],
+    "async": true,
+    "operation_id": "3f0c1a52-0d4e-4b8a-9a51-000000004503",
+    "document_tags": null
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "hermes-r45",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "3f0c1a52-0d4e-4b8a-9a51-000000004503",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "document_tags": null,
+    "items": [
+      {
+        "content": "[{\"role\": \"user\", \"content\": \"User: Bei Regen verschieben wir auf den nächsten Sonntag.\", \"timestamp\": \"2026-03-01T12:02:00+01:00\"}, {\"role\": \"assistant\", \"content\": \"Assistant: Notiert: Ausweichtermin eine Woche später.\", \"timestamp\": \"2026-03-01T12:02:00+01:00\"}]",
+        "context": "conversation between Hermes Agent and the User",
+        "document_id": "20260301_120000_r45def",
+        "entities": null,
+        "metadata": {
+          "platform": "telegram",
+          "session_id": "20260301_120000_r45def"
+        },
+        "observation_scopes": "shared",
+        "resolve_entities": true,
+        "strategy": null,
+        "tags": [
+          "session:20260301_120000_r45def"
+        ],
+        "timestamp": "T0+7320.000000",
+        "update_mode": "append"
+      }
+    ],
+    "operation_id": "OP3"
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "hermes-r45",
+    "items_count": 1,
+    "operation_id": "OP3",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

@@ -29,7 +29,13 @@ func (v *validator) function(s *Schema, in any) (any, []ErrorDetail) {
 		if len(errs) > 0 {
 			return nil, errs
 		}
-		return fn(s.Function, out)
+		res, errs := fn(s.Function, out)
+		for i := range errs {
+			if len(errs[i].Loc) == 0 {
+				errs[i].Input = in
+			}
+		}
+		return res, errs
 	case "function-before":
 		out, errs := fn(s.Function, in)
 		if len(errs) > 0 {

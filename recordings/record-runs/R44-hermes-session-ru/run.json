@@ -1,0 +1,111 @@
+{
+  "scenario": "R44-hermes-session-ru",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-turn-1",
+      "kind": "hermes",
+      "endpoint": "POST /v1/default/banks/hermes-r44/memories",
+      "status": 200
+    },
+    {
+      "name": "02-turn-1-status",
+      "kind": "hermes",
+      "endpoint": "GET /v1/default/banks/hermes-r44/operations/3f0c1a52-0d4e-4b8a-9a51-000000004401",
+      "status": 200
+    },
+    {
+      "name": "03-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "04-turn-2",
+      "kind": "hermes",
+      "endpoint": "POST /v1/default/banks/hermes-r44/memories",
+      "status": 200
+    },
+    {
+      "name": "05-turn-2-status",
+      "kind": "hermes",
+      "endpoint": "GET /v1/default/banks/hermes-r44/operations/3f0c1a52-0d4e-4b8a-9a51-000000004402",
+      "status": 200
+    },
+    {
+      "name": "06-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "07-turn-3",
+      "kind": "hermes",
+      "endpoint": "POST /v1/default/banks/hermes-r44/memories",
+      "status": 200
+    },
+    {
+      "name": "08-turn-3-status",
+      "kind": "hermes",
+      "endpoint": "GET /v1/default/banks/hermes-r44/operations/3f0c1a52-0d4e-4b8a-9a51-000000004403",
+      "status": 200
+    },
+    {
+      "name": "09-document-20260301_101500_r44abc",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/hermes-r44/documents/20260301_101500_r44abc",
+      "status": 200
+    },
+    {
+      "name": "10-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/hermes-r44/operations",
+      "status": 200
+    },
+    {
+      "name": "11-dump",
+      "kind": "dump",
+      "dump": "steps/11-dump/dump"
+    },
+    {
+      "name": "12-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 4,
+      "embeddings": 13
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 9399,
+          "completion_tokens": 1170,
+          "total_tokens": 10569
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 111,
+          "total_tokens": 111
+        },
+        "upstream": {
+          "prompt_tokens": 112,
+          "total_tokens": 112
+        }
+      }
+    }
+  }
+}

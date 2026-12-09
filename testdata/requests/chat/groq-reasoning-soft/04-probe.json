@@ -1,0 +1,23 @@
+{
+ "method": "POST",
+ "url": "https://api.groq.com/openai/v1/chat/completions",
+ "headers": {
+  "accept": "application/json",
+  "authorization": "Bearer <key>",
+  "content-type": "application/json",
+  "user-agent": "hindsight/openai-compatible/1.3.0"
+ },
+ "body": {
+  "model": "deepseek-r1-distill-llama-70b",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Say 'ok'"
+   }
+  ],
+  "max_completion_tokens": 16000,
+  "seed": 4242,
+  "service_tier": "flex",
+  "include_reasoning": false
+ }
+}

@@ -1,0 +1,5 @@
+{"bank_id":"hermes-r46","canonical_name":"Anselm Ambry","entity_kind":"regular","first_seen":"T0+11400.000000","id":"E1","last_seen":"T0+11400.000000","mention_count":2,"metadata":{}}
+{"bank_id":"hermes-r46","canonical_name":"Assistant","entity_kind":"regular","first_seen":"T0+10800.010000","id":"E2","last_seen":"T0+11400.010000","mention_count":2,"metadata":{}}
+{"bank_id":"hermes-r46","canonical_name":"Boiler","entity_kind":"regular","first_seen":"T0+10800.010000","id":"E3","last_seen":"T0+10800.010000","mention_count":1,"metadata":{}}
+{"bank_id":"hermes-r46","canonical_name":"Remind","entity_kind":"regular","first_seen":"T0+10800.000000","id":"E4","last_seen":"T0+10800.000000","mention_count":1,"metadata":{}}
+{"bank_id":"hermes-r46","canonical_name":"User","entity_kind":"regular","first_seen":"T0+10800.000000","id":"E5","last_seen":"T0+11400.000000","mention_count":2,"metadata":{}}

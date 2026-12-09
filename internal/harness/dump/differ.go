@@ -10,6 +10,7 @@ import (
 	"maps"
 	"math"
 	"os"
+	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -29,8 +30,10 @@ func floatClose(a, b float64, cross bool) bool {
 const maxPairing = 2000
 
 // Report lists the differences between two dumps; an empty report means equal under the policies.
+// Notes name the comparisons left out because one dump predates them; they do not make it non-empty.
 type Report struct {
 	Lines []string
+	Notes []string
 }
 
 // Empty reports whether the dumps are equal.
@@ -169,13 +172,15 @@ func Diff(a, b *Result, cfg *Config) (*Report, error) {
 			}
 			continue
 		}
-		var tol []string
-		var excl []Reasoned
+		var tol []Reasoned
+		var excl, sums []Reasoned
+		var multisetCols []string
 		if t := cfg.Tables[name]; t != nil {
-			for _, e := range t.FloatTol {
-				tol = append(tol, e.Column)
+			tol = t.FloatTol
+			excl, sums = t.ExcludeRows, t.SumRows
+			if t.Policy == Multiset {
+				multisetCols = t.Columns
 			}
-			excl = t.ExcludeRows
 		}
 		td := &tableDiff{r: r, name: name, tol: tol, cross: cfg.CrossPlatform, va: a.Vectors, vb: b.Vectors}
 		rowsA, err := decodeRows(la, ra)
@@ -188,6 +193,25 @@ func Diff(a, b *Result, cfg *Config) (*Report, error) {
 		}
 		// a dump written before an exclude_rows entry existed still carries those rows
 		rowsA, rowsB = excludeRows(rowsA, excl), excludeRows(rowsB, excl)
+		for _, c := range multisetCols {
+			switch {
+			case lacksColumn(rowsA, c) && !lacksColumn(rowsB, c):
+				rowsB, err = dropColumn(rowsB, c)
+				r.Notes = append(r.Notes, fmt.Sprintf("%s.%s: not compared, dump A predates it", name, c))
+			case lacksColumn(rowsB, c) && !lacksColumn(rowsA, c):
+				rowsA, err = dropColumn(rowsA, c)
+				r.Notes = append(r.Notes, fmt.Sprintf("%s.%s: not compared, dump B predates it", name, c))
+			}
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", name, err)
+			}
+		}
+		if rowsA, err = sumRows(rowsA, sums); err != nil {
+			return nil, fmt.Errorf("dump A %s: %w", name, err)
+		}
+		if rowsB, err = sumRows(rowsB, sums); err != nil {
+			return nil, fmt.Errorf("dump B %s: %w", name, err)
+		}
 		td.run(rowsA, rowsB)
 	}
 	return r, nil
@@ -328,10 +352,80 @@ func excludeRows(rows []drow, excl []Reasoned) []drow {
 	})
 }
 
+// lacksColumn reports whether rows is non-empty and no row has column c.
+func lacksColumn(rows []drow, c string) bool {
+	return len(rows) > 0 && !slices.ContainsFunc(rows, func(r drow) bool { _, ok := r.obj[c]; return ok })
+}
+
+func dropColumn(rows []drow, c string) ([]drow, error) {
+	out := make([]drow, len(rows))
+	for i, r := range rows {
+		obj := maps.Clone(r.obj)
+		delete(obj, c)
+		b, err := jcs.Marshal(obj)
+		if err != nil {
+			return nil, err
+		}
+		out[i] = drow{line: string(b), obj: obj}
+	}
+	slices.SortStableFunc(out, func(x, y drow) int { return strings.Compare(x.line, y.line) })
+	return out, nil
+}
+
+// sumRows replaces the rows matched by an entry with one row per group of rows equal outside the
+// entry's columns; each summed column holds the sum of its numbers, or null when it has none.
+func sumRows(rows []drow, sums []Reasoned) ([]drow, error) {
+	for _, e := range sums {
+		var out []drow
+		var keys []string
+		groups := map[string]map[string]any{}
+		for _, r := range rows {
+			v, _ := r.obj[e.Column].(string)
+			if ok, _ := path.Match(e.Pattern, v); !ok {
+				out = append(out, r)
+				continue
+			}
+			key := maps.Clone(r.obj)
+			for _, c := range e.Columns {
+				delete(key, c)
+			}
+			b, err := jcs.Marshal(key)
+			if err != nil {
+				return nil, err
+			}
+			g := groups[string(b)]
+			if g == nil {
+				g = key
+				for _, c := range e.Columns {
+					g[c] = nil
+				}
+				groups[string(b)] = g
+				keys = append(keys, string(b))
+			}
+			for _, c := range e.Columns {
+				if n, ok := number(r.obj[c]); ok {
+					s, _ := g[c].(float64)
+					g[c] = s + n
+				}
+			}
+		}
+		for _, k := range keys {
+			b, err := jcs.Marshal(groups[k])
+			if err != nil {
+				return nil, err
+			}
+			out = append(out, drow{line: string(b), obj: groups[k]})
+		}
+		slices.SortStableFunc(out, func(x, y drow) int { return strings.Compare(x.line, y.line) })
+		rows = out
+	}
+	return rows, nil
+}
+
 type tableDiff struct {
 	r      *Report
 	name   string
-	tol    []string
+	tol    []Reasoned
 	cross  bool
 	va, vb map[string][]float32
 }
@@ -362,6 +456,7 @@ func (t *tableDiff) run(a, b []drow) {
 	}
 	if len(t.tol) > 0 {
 		restA, restB = t.matchTolerant(restA, restB)
+		restA, restB = t.dropBand(restA), t.dropBand(restB)
 	}
 	changed, onlyA, onlyB := t.pair(restA, restB)
 	if len(changed)+len(onlyA)+len(onlyB) == 0 {
@@ -396,7 +491,7 @@ func (t *tableDiff) matchTolerant(a, b []drow) ([]drow, []drow) {
 	key := func(x drow) string {
 		o := maps.Clone(x.obj)
 		for _, c := range t.tol {
-			delete(o, c)
+			delete(o, c.Column)
 		}
 		k, _ := jcs.Marshal(o)
 		return string(k)
@@ -433,8 +528,8 @@ func (t *tableDiff) matchTolerant(a, b []drow) ([]drow, []drow) {
 }
 
 func (t *tableDiff) closeTol(x, y map[string]any) bool {
-	for _, c := range t.tol {
-		xv, yv := x[c], y[c]
+	for _, e := range t.tol {
+		xv, yv := x[e.Column], y[e.Column]
 		if xv == nil || yv == nil {
 			if xv != yv {
 				return false
@@ -443,11 +538,38 @@ func (t *tableDiff) closeTol(x, y map[string]any) bool {
 		}
 		xf, okx := number(xv)
 		yf, oky := number(yv)
-		if !okx || !oky || !floatClose(xf, yf, t.cross) {
+		if !okx || !oky {
+			return false
+		}
+		if e.Tol > 0 && keyed(x, e) {
+			if math.Abs(xf-yf) > e.Tol {
+				return false
+			}
+		} else if !floatClose(xf, yf, t.cross) {
 			return false
 		}
 	}
 	return true
+}
+
+func keyed(row map[string]any, e Reasoned) bool {
+	s, ok := row[e.Key].(string)
+	return ok && s == e.Value
+}
+
+// dropBand leaves out rows whose float_tol Band entry accepts them on one side only.
+func (t *tableDiff) dropBand(rows []drow) []drow {
+	return slices.DeleteFunc(rows, func(x drow) bool {
+		for _, e := range t.tol {
+			if e.Tol <= 0 || !keyed(x.obj, e) {
+				continue
+			}
+			if f, ok := number(x.obj[e.Column]); ok && math.Abs(f-e.Band) <= e.Tol {
+				return true
+			}
+		}
+		return false
+	})
 }
 
 // pair matches leftover rows for the report: each A row with the B row sharing the most column values

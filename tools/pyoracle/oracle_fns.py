@@ -285,6 +285,11 @@ def _title(a):
     return _arg(a, "text", str).title()
 
 
+@fn("pyfmt.capitalize")
+def _capitalize(a):
+    return _arg(a, "text", str).capitalize()
+
+
 @fn("pyfmt.isoformat")
 def _isoformat(a):
     d = _datetime(_arg(a, "dt"))
@@ -621,4 +626,12 @@ def _exit(a):
 
 
 # Namespaces owned by later tasks live in ns_<name>.py, each with its functions and seeds().
-NAMESPACE_MODULES = [importlib.import_module("ns_" + n) for n in ("pyiso", "tags", "config", "routing", "pyjson", "pyre", "binding", "apiresp", "operations", "graphview")]
+NAMESPACE_MODULES = [importlib.import_module("ns_" + n) for n in ("pyiso", "tags", "config", "routing", "pyjson", "pyre", "binding", "apiresp", "operations", "graphview", "retain", "llm")]
+NAMESPACE_MODULES.append(importlib.import_module("recall"))
+NAMESPACE_MODULES.append(importlib.import_module("temporal"))
+NAMESPACE_MODULES.append(importlib.import_module("ns_extract"))
+NAMESPACE_MODULES.append(importlib.import_module("ns_jsonparse"))
+NAMESPACE_MODULES.append(importlib.import_module("ns_jsonschema"))
+NAMESPACE_MODULES.append(importlib.import_module("ns_llmtrace"))
+NAMESPACE_MODULES.append(importlib.import_module("ns_embeddings"))
+NAMESPACE_MODULES.append(importlib.import_module("ns_openaicompat"))

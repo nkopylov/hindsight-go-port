@@ -1,0 +1,57 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r51-defense/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Nils Rüther's volunteer form lists the number 219-09-9999.",
+        "timestamp": "2026-02-09T11:30:00+01:00",
+        "document_id": "volunteer-form"
+      },
+      {
+        "content": "Nils Rüther will run the cake stall at the flea market.",
+        "timestamp": "2026-02-09T11:30:00+01:00",
+        "document_id": "cake-stall"
+      }
+    ],
+    "async": false
+  },
+  "status": 422,
+  "body": {
+    "detail": {
+      "violations": [
+        {
+          "index": 0,
+          "detector": "sensitive_data",
+          "message": "Sensitive data pattern matched: ssn_us"
+        }
+      ]
+    }
+  },
+  "normalized_request": {
+    "async": false,
+    "items": [
+      {
+        "content": "Nils Rüther's volunteer form lists the number 219-09-9999.",
+        "document_id": "volunteer-form",
+        "timestamp": "T0-1722600.000000"
+      },
+      {
+        "content": "Nils Rüther will run the cake stall at the flea market.",
+        "document_id": "cake-stall",
+        "timestamp": "T0-1722600.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "detail": {
+      "violations": [
+        {
+          "detector": "sensitive_data",
+          "index": 0,
+          "message": "Sensitive data pattern matched: ssn_us"
+        }
+      ]
+    }
+  }
+}

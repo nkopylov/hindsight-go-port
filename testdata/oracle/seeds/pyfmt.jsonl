@@ -511,3 +511,9 @@
 {"fn": "pyfmt.round", "args": {"x": {"f64": "7ff0000000000000"}, "ndigits": null}, "expect": "OverflowError"}
 {"fn": "pyfmt.round", "args": {"x": {"f64": "7ff0000000000000"}, "ndigits": 2}, "expect": "ok"}
 {"fn": "pyfmt.round", "args": {"x": true}, "expect": "OracleArgError"}
+{"fn": "pyfmt.datetime_sub", "args": {"a": {"y": 9999, "mo": 12, "d": 31, "us": 999999}, "b": {"y": 1}}, "expect": "ok"}
+{"fn": "pyfmt.timedelta_total_seconds", "args": {"us": 9007199254740993}, "expect": "ok"}
+{"fn": "pyfmt.timedelta_div", "args": {"us": 3, "n": 2}, "expect": "ok"}
+{"fn": "pyfmt.timedelta_div", "args": {"us": -5, "n": -2}, "expect": "ok"}
+{"fn": "pyfmt.timedelta_div", "args": {"us": 1, "n": 0}, "expect": "ZeroDivisionError"}
+{"fn": "pyfmt.repr_float_list", "args": {"xs": [0.1, -0.0, 1e+22, {"f64": "7ff8000000000000"}]}, "expect": "ok"}

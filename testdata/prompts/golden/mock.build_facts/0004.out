@@ -1,0 +1,60 @@
+{
+ "facts": [
+  {
+   "what": "First sentence is long enough.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "First"
+    }
+   ]
+  },
+  {
+   "what": "Second after NBSP is long too.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Second"
+    }
+   ]
+  },
+  {
+   "what": "Third after LS is long too.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Third"
+    }
+   ]
+  },
+  {
+   "what": "Fourth after ideographic space.",
+   "when": "N/A",
+   "where": "N/A",
+   "who": "N/A",
+   "why": "N/A",
+   "fact_kind": "conversation",
+   "fact_type": "world",
+   "entities": [
+    {
+     "text": "Fourth"
+    }
+   ]
+  }
+ ]
+}

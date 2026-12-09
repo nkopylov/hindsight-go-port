@@ -1,0 +1,89 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r42-errors/memories",
+  "request": {
+    "items": [
+      {
+        "content": "A retain with an unknown observation scope.",
+        "timestamp": "2026-02-06T10:00:00+00:00",
+        "document_id": "bad-scope",
+        "observation_scopes": "per_document"
+      }
+    ],
+    "async": true
+  },
+  "status": 422,
+  "body": {
+    "detail": [
+      {
+        "type": "literal_error",
+        "loc": [
+          "body",
+          "items",
+          0,
+          "observation_scopes",
+          "literal['per_tag','combined','all_combinations','shared']"
+        ],
+        "msg": "Input should be 'per_tag', 'combined', 'all_combinations' or 'shared'",
+        "input": "per_document",
+        "ctx": {
+          "expected": "'per_tag', 'combined', 'all_combinations' or 'shared'"
+        }
+      },
+      {
+        "type": "list_type",
+        "loc": [
+          "body",
+          "items",
+          0,
+          "observation_scopes",
+          "list[list[str]]"
+        ],
+        "msg": "Input should be a valid list",
+        "input": "per_document"
+      }
+    ]
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "A retain with an unknown observation scope.",
+        "document_id": "bad-scope",
+        "observation_scopes": "per_document",
+        "timestamp": "T0-1983600.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "detail": [
+      {
+        "ctx": {
+          "expected": "'per_tag', 'combined', 'all_combinations' or 'shared'"
+        },
+        "input": "per_document",
+        "loc": [
+          "body",
+          "items",
+          0,
+          "observation_scopes",
+          "literal['per_tag','combined','all_combinations','shared']"
+        ],
+        "msg": "Input should be 'per_tag', 'combined', 'all_combinations' or 'shared'",
+        "type": "literal_error"
+      },
+      {
+        "input": "per_document",
+        "loc": [
+          "body",
+          "items",
+          0,
+          "observation_scopes",
+          "list[list[str]]"
+        ],
+        "msg": "Input should be a valid list",
+        "type": "list_type"
+      }
+    ]
+  }
+}

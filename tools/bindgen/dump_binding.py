@@ -67,7 +67,7 @@ def conv(s, defs):
         elif k == "config":
             out["config"] = {ck: _value(cv) for ck, cv in v.items() if ck in (
                 "title", "extra_fields_behavior", "validate_by_name", "validate_by_alias", "populate_by_name",
-                "loc_by_alias", "str_strip_whitespace", "strict", "from_attributes")}
+                "loc_by_alias", "str_strip_whitespace", "strict", "from_attributes", "serialize_by_alias")}
         elif k == "definitions":
             for d in v:
                 defs[_ref(d["ref"])] = conv(d, defs)

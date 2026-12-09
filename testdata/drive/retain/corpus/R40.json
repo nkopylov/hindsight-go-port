@@ -1,0 +1,120 @@
+{
+ "name": "retain-corpus-R40-tags-coercion-sync",
+ "description": "P2.27c: the accepted retain requests of corpus/retain/R40-tags-coercion-sync.yaml as retain_batch calls (api_retain's content dicts; an async request gets a processing operation row so the facts_committed checkpoint lands), then the invariants.",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "r40-tags"
+   }
+  },
+  {
+   "name": "02-retain-json-string",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r40-tags",
+    "contents": [
+     {
+      "content": "The sailing school repainted its two dinghies in blue.",
+      "event_date": {
+       "$dt": "2026-02-01T10:00:00+00:00"
+      },
+      "document_id": "dinghies",
+      "tags": [
+       "boats",
+       "school"
+      ]
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "03-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1m"
+   }
+  },
+  {
+   "name": "04-retain-plain-string",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r40-tags",
+    "contents": [
+     {
+      "content": "Marit Lowe passed her sailing licence exam.",
+      "event_date": {
+       "$dt": "2026-02-02T10:00:00+00:00"
+      },
+      "document_id": "licence",
+      "tags": [
+       "boats"
+      ]
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "05-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1m"
+   }
+  },
+  {
+   "name": "06-retain-document-tags",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r40-tags",
+    "contents": [
+     {
+      "content": "The harbour master moved the dinghy moorings to pier three.",
+      "event_date": {
+       "$dt": "2026-02-03T10:00:00+00:00"
+      },
+      "document_id": "moorings",
+      "tags": [
+       "harbour"
+      ]
+     }
+    ],
+    "document_tags": [
+     "source:noticeboard"
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "07-clock",
+   "op": "advance_clock",
+   "args": {
+    "by": "1m"
+   }
+  },
+  {
+   "name": "08-retain-empty-tags",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r40-tags",
+    "contents": [
+     {
+      "content": "The sailing season opens with a regatta in May.",
+      "event_date": {
+       "$dt": "2026-02-04T10:00:00+00:00"
+      },
+      "document_id": "season"
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "09-invariants",
+   "op": "invariants",
+   "args": {}
+  }
+ ]
+}

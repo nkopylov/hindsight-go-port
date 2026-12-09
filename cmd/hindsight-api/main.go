@@ -25,10 +25,15 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/pg0"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
-	"github.com/nkopylov/hindsight-go-port/internal/embeddings/dimension"
+	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/graphmaint"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
+	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
+	retainruntime "github.com/nkopylov/hindsight-go-port/internal/retain/runtime"
+	storepg "github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/internal/worker"
 )
 
 const (
@@ -81,7 +86,7 @@ func run(args, environ []string, stderr io.Writer) int {
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
-	eng, pg, err := startEngine(ctx, cfg, environ, auth, clk)
+	eng, emb, pg, err := startEngine(ctx, cfg, environ, auth, clk)
 	if err != nil {
 		slog.Error("Application startup failed", "error", err)
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
@@ -89,8 +94,17 @@ func run(args, environ []string, stderr io.Writer) int {
 	}
 	defer stopPg0(pg)
 	defer eng.Close()
+	probeTrace := llmtrace.NewRecorder(&cfg.Static, func() *pool.Pool { return eng.Pool }, eng.Names, clk)
+	if err := retainruntime.VerifyStartupLLM(ctx, eng, clk, probeTrace); err != nil {
+		slog.Warn(fmt.Sprintf("LLM connection verification skipped: %v", err))
+	}
 
-	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: metrics.New(), Started: started})
+	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: metrics.New(), Started: started, Embeddings: emb})
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
+		return exitStartup
+	}
+	poller, pollDone, err := startWorker(ctx, eng, &cfg.Static, srv)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
@@ -132,13 +146,49 @@ func run(args, environ []string, stderr io.Writer) int {
 	if err := httpSrv.Shutdown(sctx); err != nil {
 		_ = httpSrv.Close()
 	}
+	if poller != nil {
+		<-pollDone
+		poller.Shutdown(time.Duration(cfg.Static.WorkerShutdownDrainSeconds * float64(time.Second)))
+	}
 	srv.Drain()
 	return 0
 }
 
-// startEngine brings up the database and the engine: the embedded Postgres and the embedding
-// dimension concurrently under the model-init timeout, then the schema, then the pool.
-func startEngine(ctx context.Context, cfg *config.Config, environ []string, auth apikey.Authenticator, clk clock.Clock) (*engine.Engine, *pg0.Instance, error) {
+// startWorker starts the worker when HINDSIGHT_API_WORKER_ENABLED; it stops claiming when ctx is
+// done, and pollDone closes then.
+func startWorker(ctx context.Context, eng *engine.Engine, st *config.StaticConfig, srv *handlers.Server) (*worker.Poller, chan struct{}, error) {
+	if !st.WorkerEnabled || srv.RetainEntry() == nil {
+		return nil, nil, nil
+	}
+	workerID, source := "", "HINDSIGHT_API_WORKER_ID"
+	if st.WorkerID != nil && *st.WorkerID != "" {
+		workerID = *st.WorkerID
+	} else {
+		host, err := os.Hostname()
+		if err != nil {
+			return nil, nil, err
+		}
+		workerID, source = host, "hostname (default)"
+	}
+	slog.Info(fmt.Sprintf("Worker id: %s (source: %s)", workerID, source))
+	x := &worker.Executor{Engine: eng, Banks: srv.Banks(), Retain: srv.RetainEntry(),
+		GraphMaint: &graphmaint.Job{Engine: eng, Store: storepg.New(eng.Names)}}
+	p, err := worker.New(eng, workerID, x.Execute)
+	if err != nil {
+		return nil, nil, err
+	}
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		_ = p.Run(ctx)
+	}()
+	slog.Info(fmt.Sprintf("Worker poller started (worker_id=%s)", workerID))
+	return p, done, nil
+}
+
+// startEngine brings up the database and the engine: the embedded Postgres and the embeddings
+// client (its dimension) concurrently under the model-init timeout, then the schema, then the pool.
+func startEngine(ctx context.Context, cfg *config.Config, environ []string, auth apikey.Authenticator, clk clock.Clock) (*engine.Engine, *embeddings.Client, *pg0.Instance, error) {
 	s := &cfg.Static
 	timeout := time.Duration(s.ModelInitTimeout * float64(time.Second))
 	ictx, cancel := context.WithTimeout(ctx, timeout)
@@ -147,7 +197,7 @@ func startEngine(ctx context.Context, cfg *config.Config, environ []string, auth
 		wg      sync.WaitGroup
 		uri     string
 		started *pg0.Instance
-		dim     dimension.Result
+		emb     *embeddings.Client
 		pgErr   error
 		dimErr  error
 	)
@@ -158,31 +208,31 @@ func startEngine(ctx context.Context, cfg *config.Config, environ []string, auth
 	}()
 	go func() {
 		defer wg.Done()
-		dim, dimErr = dimension.Resolve(ictx, s, environ)
+		emb, dimErr = embeddings.Open(ictx, s, environ)
 	}()
 	wg.Wait()
 	if err := errors.Join(pgErr, dimErr); err != nil {
 		stopPg0(started)
 		if errors.Is(ictx.Err(), context.DeadlineExceeded) {
-			return nil, nil, &startupError{msg: fmt.Sprintf("Model/connection initialization did not complete within %gs. "+
+			return nil, nil, nil, &startupError{msg: fmt.Sprintf("Model/connection initialization did not complete within %gs. "+
 				"A model load (embeddings/cross-encoder) is likely blocked — e.g. an offline model download or an "+
 				"unreachable embeddings/reranker provider. Increase %s if the first-time model download legitimately "+
 				"needs more time.", s.ModelInitTimeout, envModelInit)}
 		}
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
-	actions, err := schema.Startup(ctx, schema.URL(s, uri), schema.OptionsFromConfig(s, dim.Dimension))
+	actions, err := schema.Startup(ctx, schema.URL(s, uri), schema.OptionsFromConfig(s, emb.Dimension()))
 	if err != nil {
 		stopPg0(started)
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
-	slog.Info(fmt.Sprintf("Schema startup: %v (dimension %d, %s)", actions, dim.Dimension, dim.ModelID))
-	p, err := pool.Open(ctx, pool.OptionsFromConfig(s, uri, dim.ModelID))
+	slog.Info(fmt.Sprintf("Schema startup: %v (dimension %d, %s)", actions, emb.Dimension(), emb.ModelID()))
+	p, err := pool.Open(ctx, pool.OptionsFromConfig(s, uri, emb.ModelID()))
 	if err != nil {
 		stopPg0(started)
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
-	return engine.New(cfg, p, auth, clk), started, nil
+	return engine.New(cfg, p, auth, clk), emb, started, nil
 }
 
 type startupError struct{ msg string }

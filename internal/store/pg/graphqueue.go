@@ -98,7 +98,7 @@ func (s *Store) EnqueueEntityPruneCandidates(ctx context.Context, c *tx.Conn, ba
 		return 0, nil
 	}
 	units := append([]uuid.UUID(nil), affectedUnitIDs...)
-	slices.SortFunc(units, compareUUID)
+	slices.SortStableFunc(units, compareUUID)
 	enqueued := 0
 	for start := 0; start < len(units); start += enqueueLookupChunk {
 		n, err := s.ReleaseEntityPostings(ctx, c, bankID, units[start:min(start+enqueueLookupChunk, len(units))])
@@ -203,6 +203,9 @@ func (s *Store) DeleteUnitLinks(ctx context.Context, c *tx.Conn, bankID string, 
                     GREATEST(ml.from_unit_id, ml.to_unit_id),
                     ml.link_type,
                     COALESCE(ml.entity_id, '00000000-0000-0000-0000-000000000000'::uuid),
+                    -- Without this the key ties for a pair written both ways (x->y and
+                    -- y->x), so two writers could lock the pair's rows in opposite
+                    -- orders and deadlock (#6051). Must stay in step with retain.py.
                     ml.from_unit_id
                 FOR UPDATE OF ml
             )

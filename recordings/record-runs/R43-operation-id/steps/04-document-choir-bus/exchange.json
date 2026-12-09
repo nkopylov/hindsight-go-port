@@ -1,0 +1,51 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r43-opid/documents/choir-bus",
+  "status": 200,
+  "body": {
+    "id": "choir-bus",
+    "bank_id": "r43-opid",
+    "original_text": "Session log: Leopold Merriweather booked the community bus for the choir trip.",
+    "content_hash": "c045c0bc5f1d4c09cf98c9dcebcca2633dddacff9d4da2e400889492e598d077",
+    "created_at": "2026-03-01T09:00:00+00:00",
+    "updated_at": "2026-03-01T09:00:00+00:00",
+    "memory_unit_count": 1,
+    "nodes_by_fact_type": {
+      "world": 1,
+      "experience": 0,
+      "observation": 0
+    },
+    "tags": [
+      "session:bus"
+    ],
+    "document_metadata": null,
+    "retain_params": {
+      "event_date": "2026-02-07T09:00:00+01:00"
+    },
+    "observation_scopes": null,
+    "attachments": null
+  },
+  "normalized_body": {
+    "attachments": null,
+    "bank_id": "r43-opid",
+    "content_hash": "c045c0bc5f1d4c09cf98c9dcebcca2633dddacff9d4da2e400889492e598d077",
+    "created_at": "T0+0.000000",
+    "document_metadata": null,
+    "id": "choir-bus",
+    "memory_unit_count": 1,
+    "nodes_by_fact_type": {
+      "experience": 0,
+      "observation": 0,
+      "world": 1
+    },
+    "observation_scopes": null,
+    "original_text": "Session log: Leopold Merriweather booked the community bus for the choir trip.",
+    "retain_params": {
+      "event_date": "T0-1904400.000000"
+    },
+    "tags": [
+      "session:bus"
+    ],
+    "updated_at": "T0+0.000000"
+  }
+}

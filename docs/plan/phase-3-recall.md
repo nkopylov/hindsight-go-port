@@ -353,7 +353,7 @@ P3.21 ← P3.24 (и всё, кроме P3.8); P3.22 ← {P3.8, P3.21}.
   `TestRecallParamOIDs`: для каждого выражения из голденов A–C OID типов параметров из `pgconn.Prepare("")`
   равны OID, которые видит asyncpg (`(await conn.prepare(sql)).get_parameters()` через оракул).
 
-### P3.7 Публичный корпус запросов и снапшоты — CLOUD-OK (запись эмбеддингов и P3.7b: MAC-ONLY или ключ секретом), 1 + 0.5 агент-дня
+### P3.7 Публичный корпус запросов и снапшоты — CLOUD-OK (D13: P3.7b без ключа; настоящие эмбеддинги новых текстов — только в пределах бюджета), 1 + 0.5 агент-дня
 - Что: генератор `tools/recallcorpus/gen.py` (фиксированное зерно) → `testdata/recall/queries/public.jsonl`:
   ≥600 базовых запросов (вопросы LoCoMo к срезу; синтетика ru/de/en, из них ≥200 с датами, ≥50 длиннее 500
   токенов, ≥20 с краевыми Unicode/управляющими символами, ≥10 без словесных символов → 422, ≥5 к
@@ -368,11 +368,18 @@ P3.21 ← P3.24 (и всё, кроме P3.8); P3.22 ← {P3.8, P3.21}.
   `pg_dump -Fc` каждого снапшота публикуется вне git (release-артефакт или кэш стенда), его sha256 и sha256
   канонического `hsdump` — в `testdata/recall/fixtures/snapshots.lock` (в git). В git также сценарий
   `testdata/recall/scenarios/public-build.yaml` и фикстуры. Эмбеддинги всех текстов запросов записываются
-  Python-прогоном через `hsreplay` в режиме `record`.
-- P3.7b (подшаг; нужен ключ OpenRouter секретом, иначе MAC-ONLY): если записи фазы 0 сделаны без консолидации —
-  живая запись консолидации (`gpt-6-luna`) при построении снапшота; бюджет токенов задаётся до запуска и
-  попадает в отчёт фазы (по оценке фазы 0 R4). P3.9 ждёт P3.7b. Записи кладутся в `recordings/phase4/consolidation/`:
-  владелец этого каталога — P4.3, которая в режиме `replay-or-record` дописывает только промахи, а не пишет заново.
+  Python-прогоном через `hsreplay` в режиме `record` (D13): векторы уже записанных текстов — replay; для новых
+  текстов запросов — devstub (`hsfakellm`/`harness/devstub`), если точные ворота не требуют настоящих векторов;
+  настоящие `text-embedding-3-small` — только с `--budget-usd 12.50` на общем журнале (остаток ≈$0.10), ключ
+  загружается только в оболочку `hsreplay`. Снапшот и его запросы должны быть записаны одним источником
+  эмбеддингов (devstub или настоящие), смешивать нельзя.
+- P3.7b (подшаг, D13: без ключа, CLOUD-OK): консолидация при построении снапшота берётся из записей фазы 0
+  (`recordings/{synthetic,locomo}`, записаны с консолидацией и настоящими ответами `gpt-6-luna`); чего там нет —
+  записывается против `hsfakellm` профилем `exact-fake-consolidation` (= `exact` + `HSRUN_UPSTREAM=fake`).
+  Платных вызовов LLM нет; живая запись консолидации `gpt-6-luna` — отложенный необязательный шаг (бюджет решает
+  пользователь), отчёт фазы отмечает её как отложенную. P3.9 ждёт P3.7b. Записи кладутся в
+  `recordings/phase4/consolidation/`: владелец этого каталога — P4.3, которая в режиме `replay-or-record`
+  дописывает только промахи, а не пишет заново.
 - Вход: 14 §7.4, §9 (правила корпуса: всегда `types` в точных воротах, без дублей текстов); 13 §4; 15 §6.
 - Выход: `tools/recallcorpus/gen.py`, `testdata/recall/queries/public.jsonl`, `testdata/recall/scenarios/`,
   `testdata/recall/fixtures/public/`.
@@ -387,7 +394,10 @@ P3.21 ← P3.24 (и всё, кроме P3.8); P3.22 ← {P3.8, P3.21}.
   `pg_dump -Fc`) → `corpus/private/recall/family.dump` (анонимизация — по политике корпуса фазы 0);
   запросы: восстановимые прод-запросы (журнал, `llm_requests` за сутки, 17 §3.9, §6) + ≥200 синтетических
   ru/de/en запросов по фактам банка (с датами вокруг дат фактов) + длинные cron-подобные промпты (17 F6);
-  запись эмбеддингов через `hsreplay` (OpenRouter).
+  запись эмбеддингов через `hsreplay` (D13): векторы фактов в снапшоте настоящие (из прода), поэтому запросы к
+  нему тоже нужны с настоящими векторами — `text-embedding-3-small` через OpenRouter только с `--budget-usd 12.50`
+  на общем журнале (≈$0.02 за 1M токенов; 200 коротких запросов — доли цента); если остатка не хватает, набор
+  запросов урезается до бюджета, а не выходит за него.
 - Вход: 17 §0, §3, §6, F6; 14 §13.1 (приватные фикстуры).
 - Выход: `corpus/private/recall/{family.dump,queries.jsonl,fixtures/}` (вне git).
 - Проверка: `git check-ignore -q corpus/private/recall/family.dump` (код 0); `python -I
@@ -554,8 +564,10 @@ P3.21 ← P3.24 (и всё, кроме P3.8); P3.22 ← {P3.8, P3.21}.
   `test_recall_pipeline_toggles.py`, `test_recall_invalid_fact_types.py`, `test_recall_query_token_cap.py`,
   `test_recall_error_propagation.py`, `test_recall_config.py`); `go run ./cmd/hsrun recall-compare --profile
   recall-E1 --snapshot public-noindex --queries testdata/recall/queries/public.jsonl --filter profile=hermes
-  --exclude analyzer_path=dateparser --out out/p3/E1-hermes` → все счётчики расхождений 0 (`deviated_requests`
-  = 0: строки пути dateparser исключены).
+  --exclude analyzer_path=dateparser --out out/p3/E1-hermes` → все счётчики расхождений 0, кроме
+  `deviated_requests`: в нём допускаются только CJK-запросы P3-D2 (как в G3-D), `deviated_mismatch = 0`
+  (поправка 2026-12-07: проверка требовала `deviated_requests = 0`, хотя P3-D2 делает такие запросы
+  `deviated` и без пути dateparser).
 
 ### P3.18 Обогащение и внутренние опции — CLOUD-OK, 1.5 агент-дня
 - Что: `prefer_observations` (только `scored[:2·budget]`, перечитывание `source_memory_ids`, удаление из всего
@@ -579,6 +591,12 @@ P3.21 ← P3.24 (и всё, кроме P3.8); P3.22 ← {P3.8, P3.21}.
   source facts 4096/256, `_connection_budget=1`; Python `recall_async(...)` с теми же аргументами совпадает с
   Go точно (id, порядок, source facts, `source_facts_truncated`, 1e-9); тест также сверяет список аргументов
   с вызовом в `consolidator.py` (AST-проверка имён ключевых аргументов), чтобы форма не разошлась молча.
+- Поправка (2026-12-08, исправление P3.18): в `public-noindex` всего 10 world/experience-фактов с тегами
+  в банках с observations, поэтому теговые случаи — эти 10 фактов со своими тегами плюс заимствованные:
+  каждая пара (банк, теги) тегированной единицы — область, в которой текст и вектор других единиц снапшота
+  (сначала своего банка) идут с тегами области (`all_strict`); всего ≥100 теговых случаев. Тест печатает,
+  сколько случаев со своими тегами. Проверка `recall-compare`, по общему правилу §4 для P3.17–P3.20, идёт с
+  `--exclude analyzer_path=dateparser`.
 
 ### P3.19 HTTP-поверхность recall и переключение splitproxy — CLOUD-OK, 1.25 агент-дня
 - Что: `RecallRequest` с `absent/null/value` для `include.*` и умолчаниями (`budget=mid`, `max_tokens=4096`,
@@ -608,6 +626,10 @@ P3.21 ← P3.24 (и всё, кроме P3.8); P3.22 ← {P3.8, P3.21}.
 - Выход: `internal/recall/trace/*.go`.
 - Проверка: `recall-compare --profile recall-E1 --filter trace=true` → 0 расхождений с учётом
   `volatile.yaml` (только длительности; каждое добавление — с причиной и строкой P3-D10).
+- Поправка (2026-12-07, ответ пользователя на Q4): payload перенесён в фазу 5 (P3-D15, §«Из фазы 3» плана фазы 5).
+  В фазе 3 задача — трейсер фаз для каждого recall и строки лога (`Query`, `[phases]`, `[phases:subsets]`,
+  `Complete`); `trace=true` отвечает `trace: null`. Ключ `trace` (P3-D15) в `volatile.yaml` — единственное
+  исключение из «только длительности»; снимается вместе с P3-D15 в фазе 5.
 
 ### P3.23 Обёртка `CrossEncoderReranker._rerank` для E4 — CLOUD-OK, 1 агент-день
 - Что: порт `search/reranking.py:323-599` без веток decision-model (prune/dedup отключаются так же, как в
@@ -776,8 +798,8 @@ graph-часть RP-3 (§1.3 п.2), `TZ=UTC`, файл часов стенда, 
 SQL recall дословно как в Python (ворота G3-B); любое принятое расхождение — сначала строка в
 docs/deviations.md (P3-Dn), потом ворота. Начни с P3.0 и P3.9 --self: пока python_self_diff != 0,
 Go-код сравнения не пишется. Задачи бери по порядку зависимостей (§4, треки P/S/T/H; P3.23 и P3.24 идут перед
-P3.21); каждую закрывай её командой проверки. MAC-ONLY задачи (P3.8, P3.22, запись эмбеддингов и P3.7b без
-ключа-секрета) не выполняй без доступа — оставь их и сообщи. Решение по dateparser (P3.14) запиши в Приложение B. Фаза закрыта только когда
+P3.21); каждую закрывай её командой проверки. MAC-ONLY задачи (P3.8, P3.22) не выполняй без доступа — оставь их и сообщи. По D13 платных вызовов LLM нет: P3.7b —
+записи фазы 0 и hsfakellm; настоящие эмбеддинги — только в пределах --budget-usd 12.50. Решение по dateparser (P3.14) запиши в Приложение B. Фаза закрыта только когда
 scripts/p3/gate.sh public и family дают код 0. В конце: отчёт (ворота, счётчики report.json,
 отклонения, расход токенов) и стоп.
 ```
@@ -810,6 +832,23 @@ scripts/p3/gate.sh public и family дают код 0. В конце: отчёт
 ## Приложение B. Журнал решений фазы
 
 (заполняется исполнителем: решение P3.14 с `match_rate`, классами и выбранным путём A/B.)
+
+**B1. P3.14, 2026-12-07: путь B.** Адаптер к `github.com/markusmobius/go-dateparser` v1.4.8 (один язык из
+`BestLanguage` P3.13, `CurrentTime` = стенные часы `ref`, `PreferredDateSource=Past`, результат — naive) на 3 022
+строках пути dateparser из `testdata/temporal/expected.en-ru-de.jsonl`: `match_rate` итогового окна **0.8746**
+(2 643 / 3 022; en 0.815, ru 0.944, de 0.990), списки совпадений равны на 2 588 строках. Порог пути A (≥ 0.95)
+не достигнут, поэтому решение B не зависит от числа классов (их 10). Классы расхождений (строк):
+`dotted-numeric-date` 168 (точки внутри дат, 1.5.1: `15.01.2024` → только `2024`; `DD.MM.YY` не находится),
+`day-part-words` 44 (`this morning`, `tonight`), `this-next-weekday` 40 (1.5.0: this/next + день недели без
+PREFER past), `am-pm-time` 35 (`at 11am` → месяц 11), `dates-joined-by-words` 28 (1.5.0: `between X and Y`),
+`number-words-13-99` 24 (1.5.0), `fortnight-century` 20 (1.5.0), `extra-match-not-a-date` 9 (1.5.0: числа, не
+дающие даты, → None; `year` в одиночку), `span-split` 8 (`31 february 2020`), `time-of-day-past` 3 (время с aware
+`ref`). Даже полный патч крупнейшего класса даёт 0.930 < 0.95. p50 0.14 мс, p99 4.1 мс, max 23 мс (Apple M5 Pro, один
+поток). Граф зависимостей: `go list -deps ./cmd/hindsight-api | grep -E 'go-git|cobra'` пуст; пакеты
+go-dateparser тянут только `go-dateutil/v2/relativedelta` (не go-git, cobra, go-re2, wazero). Дальше: P3.15 и
+P3.16 пишут собственный поиск en/ru/de в объёме 05 §6.4 (go-dateparser — справочник), классы выше — их чек-лист;
+go-dateparser остаётся тестовой зависимостью `spike_test.go` и в бинарь не попадает. Отчёт:
+`docs/reports/phase-3/P3.14.md`, `docs/reports/phase-3/P3.14-dateparse-spike.json`.
 
 ## Ревью: принятые и отклонённые замечания
 

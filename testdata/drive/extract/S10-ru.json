@@ -1,0 +1,90 @@
+{
+ "name": "extract-S10-ru",
+ "session": "S10-ru",
+ "description": "P2.25: extract_facts_from_contents on the retain items of S10-ru, one content per streaming pre-chunk (each prompt says Chunk: 1/1, as in the streaming producer), replayed from the phase-0 recording.",
+ "steps": [
+  {
+   "name": "00-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "s10-ru"
+   }
+  },
+  {
+   "name": "01-retain-skating",
+   "op": "extract_facts_from_contents",
+   "args": {
+    "bank_id": "s10-ru",
+    "contents": [
+     {
+      "content": "Позавчера Пётр Ильич Соколов отвёз дочь Ёлку на соревнования по фигурному катанию в Тверь. Ёлка заняла второе место и получила серебряную медаль.",
+      "event_date": {
+       "$dt": "2026-03-01T09:30:00+01:00"
+      },
+      "context": "семейный чат"
+     }
+    ]
+   }
+  },
+  {
+   "name": "02-retain-spanish",
+   "op": "extract_facts_from_contents",
+   "args": {
+    "bank_id": "s10-ru",
+    "contents": [
+     {
+      "content": "На прошлой неделе Анастасия Кравчук из Екатеринбурга начала учить испанский язык. Занятия проходят по вторникам и четвергам в библиотеке на улице Малышева.",
+      "event_date": {
+       "$dt": "2026-03-01T09:35:00+01:00"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "03-retain-washer",
+   "op": "extract_facts_from_contents",
+   "args": {
+    "bank_id": "s10-ru",
+    "contents": [
+     {
+      "content": "Вчера вечером Фёдор Шайхутдинов починил стиральную машину у соседки Людмилы Гариповой и отказался брать деньги, попросил только банку малинового варенья.",
+      "event_date": {
+       "$dt": "2026-03-01T09:40:00+01:00"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "04-retain-dacha",
+   "op": "extract_facts_from_contents",
+   "args": {
+    "bank_id": "s10-ru",
+    "contents": [
+     {
+      "content": "Через две недели семья Соколовых поедет на дачу под Звенигородом сажать картошку; Ёлка обещала взять с собой подругу Василису Огнёву.",
+      "event_date": {
+       "$dt": "2026-03-01T09:45:00+01:00"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "05-retain-doctor",
+   "op": "extract_facts_from_contents",
+   "args": {
+    "bank_id": "s10-ru",
+    "contents": [
+     {
+      "content": "Три дня назад у Анастасии Кравчук был приём у стоматолога Юрия Михайловича Белоусова; следующий визит назначен на 17 марта в 9:20.",
+      "event_date": {
+       "$dt": "2026-03-01T09:50:00+01:00"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

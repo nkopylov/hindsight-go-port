@@ -1,0 +1,55 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r34-tie/memories",
+  "request": {
+    "items": [
+      {
+        "content": "A letter for Edric arrived at the parish office.",
+        "timestamp": "2026-02-10T09:00:00+00:00",
+        "document_id": "letter",
+        "entities": [
+          {
+            "text": "Edric",
+            "type": "PERSON"
+          }
+        ]
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r34-tie",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "573a7f58-ce81-4eee-a17d-27599bc2433e",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "A letter for Edric arrived at the parish office.",
+        "document_id": "letter",
+        "entities": [
+          {
+            "text": "Edric",
+            "type": "PERSON"
+          }
+        ],
+        "timestamp": "T0-1641600.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r34-tie",
+    "items_count": 1,
+    "operation_id": "OP4",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

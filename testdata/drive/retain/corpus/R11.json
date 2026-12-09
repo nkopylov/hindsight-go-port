@@ -1,0 +1,54 @@
+{
+ "name": "retain-corpus-R11-batch-mixed-ids-ru",
+ "description": "P2.27c: the accepted retain requests of corpus/retain/R11-batch-mixed-ids-ru.yaml as retain_batch calls (api_retain's content dicts; an async request gets a processing operation row so the facts_committed checkpoint lands), then the invariants.",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "r11-batch"
+   }
+  },
+  {
+   "name": "02-retain-batch-sync",
+   "op": "retain_batch",
+   "args": {
+    "bank_id": "r11-batch",
+    "contents": [
+     {
+      "content": "Нина Лысенко сдала отчёт о ремонте детской площадки в управу.",
+      "event_date": {
+       "$dt": "2026-02-23T09:00:00+03:00"
+      },
+      "document_id": "playground"
+     },
+     {
+      "content": "Управа выделила на ремонт площадки сорок тысяч рублей.",
+      "event_date": {
+       "$dt": "2026-02-23T09:30:00+03:00"
+      }
+     },
+     {
+      "content": "Подрядчик Олег Коваль обещал закончить качели к первому апреля.",
+      "event_date": {
+       "$dt": "2026-02-23T10:00:00+03:00"
+      },
+      "document_id": "playground"
+     },
+     {
+      "content": "Жители двора попросили поставить скамейку у песочницы.",
+      "event_date": {
+       "$dt": "2026-02-23T10:30:00+03:00"
+      }
+     }
+    ]
+   },
+   "dump": true
+  },
+  {
+   "name": "03-invariants",
+   "op": "invariants",
+   "args": {}
+  }
+ ]
+}

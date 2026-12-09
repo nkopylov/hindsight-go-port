@@ -1,0 +1,11 @@
+{"bank_id":"r17-append","canonical_name":"Anhänger","entity_kind":"regular","first_seen":"T0-136800.000000","id":"E1","last_seen":"T0-135599.990000","mention_count":2,"metadata":{}}
+{"bank_id":"r17-append","canonical_name":"Erinnere","entity_kind":"regular","first_seen":"T0-136800.000000","id":"E2","last_seen":"T0-135600.000000","mention_count":1,"metadata":{}}
+{"bank_id":"r17-append","canonical_name":"Kartons","entity_kind":"regular","first_seen":"T0-136199.970000","id":"E3","last_seen":"T0-135599.970000","mention_count":1,"metadata":{}}
+{"bank_id":"r17-append","canonical_name":"Lindenstraße","entity_kind":"regular","first_seen":"T0-135599.960000","id":"E4","last_seen":"T0-135599.960000","mention_count":1,"metadata":{}}
+{"bank_id":"r17-append","canonical_name":"Notiert","entity_kind":"regular","first_seen":"T0-136799.990000","id":"E5","last_seen":"T0-135599.950000","mention_count":3,"metadata":{}}
+{"bank_id":"r17-append","canonical_name":"Paul Kötter","entity_kind":"regular","first_seen":"T0-136800.000000","id":"E6","last_seen":"T0-135600.000000","mention_count":1,"metadata":{}}
+{"bank_id":"r17-append","canonical_name":"Rieke Lammers","entity_kind":"regular","first_seen":"T0-136199.980000","id":"E7","last_seen":"T0-135599.980000","mention_count":1,"metadata":{}}
+{"bank_id":"r17-append","canonical_name":"Uhr","entity_kind":"regular","first_seen":"T0-135599.960000","id":"E8","last_seen":"T0-135599.960000","mention_count":2,"metadata":{}}
+{"bank_id":"r17-append","canonical_name":"Umzug","entity_kind":"regular","first_seen":"T0-135599.960000","id":"E9","last_seen":"T0-135599.960000","mention_count":1,"metadata":{}}
+{"bank_id":"r17-append","canonical_name":"Umzugskartons","entity_kind":"regular","first_seen":"T0-136199.980000","id":"E10","last_seen":"T0-135599.980000","mention_count":1,"metadata":{}}
+{"bank_id":"r17-append","canonical_name":"user","entity_kind":"regular","first_seen":"T0-136800.000000","id":"E11","last_seen":"T0-135600.000000","mention_count":1,"metadata":{}}

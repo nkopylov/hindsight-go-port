@@ -1,0 +1,35 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r33-long/entities",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "id": "3412d26d-9317-46d3-892c-617d0f39c5da",
+        "canonical_name": "Фёдор Зинченко",
+        "mention_count": 1,
+        "first_seen": "2026-02-10T06:00:00+00:00",
+        "last_seen": "2026-02-10T06:00:00+00:00",
+        "metadata": {}
+      }
+    ],
+    "total": 1,
+    "limit": 100,
+    "offset": 0
+  },
+  "normalized_body": {
+    "items": [
+      {
+        "canonical_name": "Фёдор Зинченко",
+        "first_seen": "T0-1652400.000000",
+        "id": "E1",
+        "last_seen": "T0-1652400.000000",
+        "mention_count": 1,
+        "metadata": {}
+      }
+    ],
+    "limit": 100,
+    "offset": 0,
+    "total": 1
+  }
+}

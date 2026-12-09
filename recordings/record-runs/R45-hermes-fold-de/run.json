@@ -1,0 +1,109 @@
+{
+  "scenario": "R45-hermes-fold-de",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-restart_server",
+      "kind": "restart_server"
+    },
+    {
+      "name": "02-turn-1",
+      "kind": "hermes",
+      "endpoint": "POST /v1/default/banks/hermes-r45/memories",
+      "status": 200
+    },
+    {
+      "name": "03-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "04-turn-2",
+      "kind": "hermes",
+      "endpoint": "POST /v1/default/banks/hermes-r45/memories",
+      "status": 200
+    },
+    {
+      "name": "05-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "06-turn-3",
+      "kind": "hermes",
+      "endpoint": "POST /v1/default/banks/hermes-r45/memories",
+      "status": 200
+    },
+    {
+      "name": "07-wait_quiescent",
+      "kind": "wait_quiescent"
+    },
+    {
+      "name": "08-restart_server",
+      "kind": "restart_server"
+    },
+    {
+      "name": "09-wait_quiescent",
+      "kind": "wait_quiescent"
+    },
+    {
+      "name": "10-document-20260301_120000_r45def",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/hermes-r45/documents/20260301_120000_r45def",
+      "status": 200
+    },
+    {
+      "name": "11-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/hermes-r45/operations",
+      "status": 200
+    },
+    {
+      "name": "12-dump",
+      "kind": "dump",
+      "dump": "steps/12-dump/dump"
+    },
+    {
+      "name": "13-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 4,
+      "embeddings": 9
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 12,
+          "completion_tokens": 3,
+          "total_tokens": 15
+        },
+        "upstream": {
+          "prompt_tokens": 3207,
+          "completion_tokens": 556,
+          "total_tokens": 3763
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 3,
+          "total_tokens": 3
+        },
+        "upstream": {
+          "prompt_tokens": 123,
+          "total_tokens": 123
+        }
+      }
+    }
+  }
+}

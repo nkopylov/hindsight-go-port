@@ -94,6 +94,48 @@ Hermes пишет только async (`retain_async`, 17 §2), а дамп ср�
 Внешние ресурсы: ключ OpenRouter для записи фикстур (на Mac или секретом в облаке, 14 §10); копия банка `family`
 с familyclaw только для MAC-ONLY задач (не в git, `corpus/private/`).
 
+### 2.1 Пути и команды харнеса (P2.0, 2026-12-07)
+
+Артефакты фазы 2 живут в каталогах фаз 0/1; новых корневых каталогов нет.
+
+| Артефакт фазы 2 | Путь (фазы 0/1) | Кто расширяет |
+|---|---|---|
+| корпус retain | `corpus/retain/*.yaml` рядом с `corpus/{synthetic,locomo,smoke}`; S10–S21q и L01 подключаются по имени (`--scenario S13`) | P2.1 |
+| записи | `recordings/<corpus>/<scenario>/` (`--recordings recordings --corpus retain`), старт сервера — `recordings/<corpus>/_startup`; прогоны записи — `recordings/record-runs/` | P2.2, P2.34b |
+| приватное | `corpus/private/family/`, `recordings/private/family/` (gitignored) | P2.3, P2.37 |
+| оракул | `tools/pyoracle/server.py` + модули `ns_*.py` (реестр функций, клиент Go `internal/harness/oracle`) | P2.5 |
+| промпты | `prompts/retain/*.txt`, `prompts/manifest.{yaml,lock.json}` (`tools/prompts/extract.py`); голдены рендеров `testdata/prompts/` (`tools/prompts/render_goldens.py`) | P2.4 |
+| схемы | `testdata/schemas/` (`tools/schemas/dump_schemas.py`) | P2.4 |
+| профили | `harness/profiles/exact-retain.env`, `exact-retain-mock.env` (= `exact.env`/`exact-mock.env` + `HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION=false` + `HSRUN_SQL_LOG=all`) | P2.0 |
+| эмбеддинги без ключа | `harness/devstub/devstub.py` (апстрим по умолчанию для профилей с MockLLM) | — |
+| LLM без ключа (D13) | `cmd/hsfakellm`, `internal/harness/fakellm`; профили `exact-fake.env` (= `exact-retain` + `HSRUN_UPSTREAM=fake`), `exact-fake-consolidation.env` (= `exact` + fake); `hsrun --upstream fake` поднимает его в процессе | P2.F |
+| патчи референса | `harness/refpatch/NN-*.patch` + `applied.lock`, применяются к `.venv-ref` скриптом `scripts/harness/apply-refpatches.sh` (флага на прогон нет) | P2.23 (RP-5) |
+| инварианты | `harness/sql/invariants/*.sql` (по файлу на запрос; заголовки `-- source/phase/severity/requires`) | P2.31, P2.35 |
+| гейт-скрипты | `scripts/gate/` (в ранней редакции плана — `scripts/gates/`) | P2.35, P2.36, P2.39 |
+
+Команды (в плане ниже уже подставлены):
+
+| В плане было | Фактически |
+|---|---|
+| `hsrun python … --repeat N` | `hsrun repeat --server python --runs N --profile P --scenario S --out D` (пары прогонов сравниваются сами) |
+| `hsrun python --mode record` | `hsrun run --server python --mode record --upstream <url> --recordings recordings --corpus retain …` |
+| `hsrun compare --a python --b go …` | `hsrun repeat --server python --runs 2 … --out D/py` (контроль) + `hsrun run --server go … --out D/go` + `hsrun compare D/py/run-01/<s> D/go/<s>` |
+| `--fixtures recordings/retain` | `--mode replay --recordings recordings --corpus retain` |
+| `--python-patches RP-…` | нет флага: патчи в `.venv-ref`, `hsrun doctor` сверяет `applied.lock` |
+| `hsrun lint corpus/retain` | `hsrun lint-corpus corpus/retain` |
+| `hsrun invariants --sql …/phase2.sql` | шаг `invariants` сценария или `hsrun invariants --url … --phase after-quiescence --lazy-vector-indexes`; запросы — файлы в `harness/sql/invariants/` |
+| `--normalize-times`, `--only-explicit-event-date`, `--metrics` | пока нет; добавляет P2.38 |
+| `hsrun drive` | `hsrun drive --a python [--b go] --steps testdata/drive/<group>/<file>.json --profile exact-retain-mock [--out D]` (P2.21b; шаги и теги — `internal/retain/drivertest/steps.go`) |
+
+Захват SQL: профиль с `HSRUN_SQL_LOG=all` запускает Postgres с `log_statement=all` (jsonlog через
+logging collector, `log_parameter_max_length=-1`); соединение харнеса (`application_name=hsrun`) пишет маркер
+`SELECT 'hsrun-step:<шаг>'` на каждой границе шага; после прогона `hsrun` пишет `<run>/sql.jsonl`: по строке на
+выражение сервера `{step, session, sql, params}`, `sql` нормализован (пробелы схлопнуты, префикс
+`statement:`/`execute <name>:` снят, схема → `<schema>`), выражения харнеса и других БД отброшены. `hsrun compare`
+`sql.jsonl` пока не сравнивает: сравнение мультимножеств по шагам и фильтр выражений, число которых зависит от
+тайминга (холостой опрос воркера `SELECT EXISTS(… status = 'pending' …)`, `set_config` при выдаче соединения из
+пула, `jit`, интроспекция типов asyncpg), добавляет P2.31 (первая задача, проверяемая по `sql.jsonl`).
+
 
 ## 3. Пакеты Go и оценка строк
 
@@ -185,13 +227,23 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
   + то же; сверка DV-09 фазы 1 (уже исправлена там): `VECTOR_INDEX_MIN_ROWS` принимается при 0 или ≥ 1e9, при ≥ 1e9 Go не
   создаёт per-bank индексы и не ставит `vector_index_maintenance` (без отдельного отклонения фазы 2);
   захват SQL (`log_statement=all`) в `hsrun` по шагам.
-- Проверка: `hsrun python --profile exact-retain --scenario corpus/synthetic/S13.yaml --repeat 3`
+- Проверка: `hsrun repeat --server python --profile exact-retain --scenario S13 --runs 3 --out runs/p2.0/s13`
   даёт 3 идентичных дампа; Go-бинарь стартует с `exact-retain.env`, после retain-сценария на Python и на Go
   `SELECT count(*) FROM pg_indexes WHERE indexname LIKE 'idx_mu_emb_%'` = 0 и строк `vector_index_maintenance` нет;
   `hsrun` пишет `sql.jsonl` по шагам; `go test ./internal/pyfmt/... ./internal/pyjson/... ./internal/tokenizer/...`
   зелёный.
 
 ### Трек A — корпус, фикстуры, голдены (без серверного Go)
+
+**P2.F — Тестирование без LLM: `hsfakellm`** [P2.0] [CLOUD-OK, 1] (добавлена 2026-12-07, решение D13)
+- Выход: `cmd/hsfakellm` + `internal/harness/fakellm` (OpenAI-совместимые `/v1/chat/completions` и
+  `/v1/embeddings`, детерминированные; извлечение фактов, консолидация, dedup, проба, минимальный ответ по схеме
+  для остального; сбои маркером/заголовком/флагом; эмбеддинги devstub побайтно); профили `exact-fake.env`,
+  `exact-fake-consolidation.env`; `hsrun --upstream fake`; D13 в README §3; правки P2.2, P2.3, P2.34, P2.34b, P2.36
+  и P3.7b/P3.8.
+- Проверка: `go test ./internal/harness/fakellm/` (детерминизм на всех записанных запросах фазы 0, все golden-схемы,
+  каждый режим сбоя, побайтное равенство с devstub); 3 сценария фазы 0 записаны Python против fake и дважды
+  воспроизведены на свежих БД: 0 промахов, дампы идентичны. Отчёт `docs/reports/phase-2/P2.F.md`.
 
 **P2.1 — Корпус сценариев retain** [P2.0] [CLOUD-OK, 1]
 - Вход: 04 §13 п.3, 14 §9 (правила корпуса: один документ на вызов в exact-гейтах, всегда `event_date`, нет
@@ -215,18 +267,22 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
   `HINDSIGHT_API_WEBHOOK_ALLOWED_HOSTS=127.0.0.1` (14 §7.1), sync retain (`async:false`) при `WORKER_ENABLED=false`
   на всём сценарии: outbox-строки `retain.completed` (вкл. delta — FC-3 — и `memory_defense.triggered`) остаются
   `pending` и сравниваются в дампе; async-доставка — фаза 4.
-- Проверка: `hsrun lint corpus/retain` (схема YAML, правила корпуса; сценарий с тегом `fold` обязан иметь шаги
+- Проверка: `hsrun lint-corpus corpus/retain` (схема YAML, правила корпуса; сценарий с тегом `fold` обязан иметь шаги
   выше; `webhook` — профиль с `WORKER_ENABLED=false`; запрет имён сущностей с совпадающими lower-триграммными
   множествами в одном банке, кроме сценариев с тегом `entity-tie`); число новых сценариев ≥ 40.
 
-**P2.2 — Запись фикстур синтетики и LoCoMo** [P2.1] [MAC-ONLY (ключ OpenRouter), 1]
-- Вход: P2.1, прод-модель `openai/gpt-6-luna`, эмбеддинги `openai/text-embedding-3-small` через провайдер
-  `openai` + base URL (14 §7.1). Бюджет (время и токены) считается до старта по замерам P0.19 на сценарий;
-  если он больше 1 дня — задача делится по семействам сценариев.
-- Выход: `recordings/retain/<scenario>/` (коммитится).
-- Проверка: `hsrun python --profile exact-retain --mode record …` затем
-  `hsrun python --profile exact-retain --mode replay --repeat 3 …`: 0 промахов, три дампа и множества запросов
-  идентичны записи. Сценарии, которые не стабилизируются, помечаются и разбираются, а не исключаются молча.
+**P2.2 — Запись фикстур синтетики и LoCoMo** [P2.1, P2.F] [CLOUD-OK (D13: без ключа), 1]
+- Вход: P2.1; апстрим — `hsfakellm` (D13, P2.F): Python пишет через настоящий провайдер openrouter
+  (OpenAICompatibleLLM) профилем `exact-fake` (= `exact-retain` + `HSRUN_UPSTREAM=fake`), эмбеддинги — devstub
+  из того же `hsfakellm`. Сценарии фазы 0 (S10–S21q, L01), уже записанные с настоящими ответами `gpt-6-luna`
+  (`recordings/{synthetic,locomo}`), не перезаписываются: G2.4 идёт и на них.
+- Выход: `recordings/retain/<scenario>/` (fake-записи, коммитятся; ключи — ключи `exact-retain`).
+- Проверка: `hsrun run --server python --profile exact-fake --mode record --recordings recordings --corpus retain …`
+  затем `hsrun repeat --server python --profile exact-fake --mode replay --runs 3 …`: 0 промахов, три дампа и
+  множества запросов идентичны записи. Сценарии, которые не стабилизируются, помечаются и разбираются, а не
+  исключаются молча.
+- Отложено (необязательно, решение пользователя по бюджету): живая подтверждающая запись `gpt-6-luna` профилем
+  `exact-retain` с `--budget-usd`; бюджет считается до старта по замерам P0.19.
 
 **P2.3 — Приватный корпус `family`** [P2.1] [MAC-ONLY, 0.5]
 - Вход: выгрузка P0.15 (`corpus/private/`), `task_payload` 8 дочерних операций `retain` банка `family`
@@ -234,9 +290,15 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
 - Выход: `corpus/private/family/` (gitignored) — сценарий «пересоздать банк»: 8 POST в порядке `created_at`
   дочерних операций, каждый с теми же items, `document_id`, `update_mode`, `event_date`, `observation_scopes`
   и metadata, что в `task_payload` (границы items и история append сохраняются); записи в
-  `recordings/private/family/`.
+  `recordings/private/family/` — против `hsfakellm` профилем `exact-fake` (D13); настоящие ответы `family`
+  остаются в записях фазы 0 (`recordings/private/family`, P0.15), живая перезапись отложена.
 - Проверка: как в P2.2; до записи прогон на Python даёт 38 чанков (34 у seed-документа) и 1 append, как в 17 §3.5;
   `git check-ignore corpus/private/family` возвращает путь.
+- Факт (2026-12-07): сценарий `corpus/private/family/F02-family-rebuild.yaml` (генератор
+  `harness/familyclaw/rebuild_scenario.py` из архива `corpus/private/familyclaw-*.dump`; `event_date` из
+  `task_payload` уходит в поле API `timestamp` — F01 фазы 0 слал `event_date`, и API его отбрасывал); записи —
+  `--recordings recordings --corpus private/family/fake` (не пересекаются с `_startup` настоящих записей фазы 0);
+  проверка сценария и дампов — `harness/familyclaw/check_rebuild.py`. Отчёт `docs/reports/phase-2/P2.3.md`.
 
 **P2.4 — Голдены промптов, схем и тел запросов из Python (расширение P0.11/P0.12)** [P2.0] [CLOUD-OK, 1]
 - Вход: 09 §5.1–5.2, 08 §8 и §14.3, 04 §4.2; venv из прод-фриза.
@@ -385,7 +447,8 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
 - Выход: `_within_batch_temporal_links`, `_cap_links_per_unit`, `_lock_order_key`, построение causal-связей,
   `compute_semantic_links_within_batch` (float64, см. P2-DV-9).
 - Проверка: фазз против оракула 1e6, 0 расхождений для temporal/cap/causal; для within-batch semantic — множества
-  связей равны вне полосы `|sim − 0.7| ≤ 1e-6` и вне ничьих на границе top-k, веса в пределах 1e-6; rapid:
+  связей равны вне полосы `|sim − 0.7| ≤ 1e-5` и вне ничьих на границе top-k, веса в пределах 1e-5 (измерено в P2.21:
+  float32 BLAS при 1536 измерениях расходится с float64 до 2.1e-6, 1e-6 недостижим); rapid:
   вес temporal ∈ [0.3,1], ≤20 исходящих после cap, нет самосвязей.
 
 ### Трек D — БД, пайплайн, вход, очередь
@@ -503,6 +566,10 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
 - Проверка: таблица валидации (timestamp-формы, `"unset"`, теги-строка, observation_scopes, operation_id в 4
   формах UUID) — ответы равны Python по статусу и телу (422 в форме FastAPI); `task_payload` дочерних операций
   равен Python в дампе; sync-сценарии G2.3 (без воркера) зелёные.
+- Поправка (P2.30): рендерер retain живёт в `internal/retain/promptpreview` и регистрируется в каркасе
+  `internal/prompts/preview` через `preview.Register` (каркас P1.31 так и задуман: рендеринг приходит из фаз,
+  портирующих билдеры промптов). Sync-сценарии с шагом append (R19, R50) ставят `graph_maintenance` и без воркера
+  не затихают: они проверяются в P2.32, не здесь (P2-DV-29).
 
 **P2.30b — `PATCH /memories/{id}` и `POST /documents/{id}/reprocess`** [P2.23, P2.31] [CLOUD-OK, 1.5]
 - Вход: 11 §2.5 (`update_memory_unit`: edit/invalidate/reason/revert, двухфазность, резолюция сущностей с
@@ -520,14 +587,16 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
   replace-retain (ME:4590, 23777; сценарий с ретраем — фаза 4), исполнение, терминальные UPDATE, родитель;
   `WORKER_ENABLED`). Явный список недоделанного для фазы 4 — в начале `internal/worker/doc.go`.
 - Проверка: SQL захвата по шагам равен Python (`sql.jsonl`); G2.3 на async-сценариях (Hermes-форма, тег `fold`) —
-  дамп `async_operations` равен; инварианты I1, I2, I5–I9 (07 §12) пусты.
+  дамп `async_operations` равен; инварианты I1, I2, I5–I9 (07 §12) пусты. Async-сценарии с append, ставящие
+  `graph_maintenance` (R13, R44), проверяются в P2.32, не здесь (P2-DV-32).
 
 **P2.32 — Задача `graph_maintenance`** [P2.31] [CLOUD-OK, 1]
 - Вход: 16 §6, 04 §8.6 (relink pass, pg/graph.py:647–730, 856–923).
 - Выход: `internal/graphmaint` (relink до лимитов, prune сиротских сущностей и устаревших cooccurrence, hand-off
   при исчерпании бюджета 240 s, результат с ключами в порядке Python).
 - Проверка: G2.3 на replace/delta сценариях: очереди пусты после затишья (политика drained-empty),
-  `memory_links`/`entities`/`entity_cooccurrences` равны Python.
+  `memory_links`/`entities`/`entity_cooccurrences` равны Python; в их числе sync-сценарии с append R19 и R50,
+  перенесённые из проверки P2.30 (P2-DV-29), и async-сценарии R13 и R44 из проверки P2.31 (P2-DV-32).
 
 **P2.33 — Memory defense** [P2.27c, P2.30] [CLOUD-OK, 1.5]
 - Вход: 16 §8; 01 §4.7 п.6 (422 с dict-detail).
@@ -542,14 +611,18 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
   `store_document_text=false`).
 - Выход: сценарии `corpus/retain-modes/` (verbose, verbatim, custom с фигурными скобками в
   инструкциях, chunks, provider `none`, strict schema, causal off, optional dims, labels enum/text/map, соседи,
-  без текста документа) и их фикстуры.
+  без текста документа) и их фикстуры — записаны против `hsfakellm` (D13: он строит ответ по схеме каждого
+  варианта, тест `TestGoldenSchemas` покрывает все 390 вариантов golden-схем); запись CLOUD-OK. Живая запись — отложена.
 - Проверка: replay-гейт G2.4 на этом наборе (в P2.36b).
 
 **P2.34b — Сценарии сбоев извлечения** [P2.31] [CLOUD-OK, 1]
 - Вход: 04 §4.1–4.2 (повторы, `_ENVELOPE_CORRECTION`, `_shape_repair_message`, auto-split, классификация ошибок,
   P2-FC-4), 14 §7.5 (упорядоченный список ответов на ключ), 14 §9 (ретраи — отдельным сценарием), P2-DV-8.
 - Выход: `corpus/retain-faults/` и `recordings/retain-faults/`: записи снимает Python в режиме `record` против
-  скриптового апстрима (`harness/devstub`, режим fault: ответ по номеру вызова), без ключей. Случаи: нет
+  `hsfakellm` (D13, P2.F) профилем `exact-fake`, без ключей; сбой задаёт маркер `[[fake-fault:<mode>[:N|:always]]]`
+  в тексте элемента (режимы `malformed`, `truncated` с `finish_reason=length`, `wrong_schema`, `drifted_keys`,
+  `empty`, `prose`, `context_length`, `http401`/`http403`/`429`/`http5xx`, `slow`, `timeout`; без параметра сбой
+  бьёт только первую попытку, re-ask получает нормальный ответ; `:N` — первые N одинаковых запросов). Случаи: нет
   конверта; ключи «уплыли» (меньше 80% совпадения); `finish_reason=length` (`OutputTooLong`, auto-split); 400 с
   текстом про лимит токенов (`ValueError`); 401/403; неисправимый ответ (операция `failed`); сбой одного из
   2–3 детей batch-родителя (свёртка родителя).
@@ -562,10 +635,20 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
 - Вход: корпус P2.1; профиль `exact-retain-mock` (MockLLM, лексические эмбеддинги `harness/devstub` фазы 0 —
   они дают настоящие semantic-связи выше 0.7, в отличие от случайных векторов); RP-2 на стороне Python включён
   всегда (MockLLM работает в процессе, задержка прокси на него не действует).
-- Выход: `scripts/gates/phase2-mock.sh`.
+- Выход: `scripts/gate/phase2-mock.sh`.
+  Допущенные различия — `scripts/gate/phase2-mock.accepted.tsv`, по строке на различие со ссылкой на id
+  в `docs/deviations.md`. Сценарии вне G2-prod (`retain-modes`, memory defense, curation/reprocess) —
+  `scripts/gate/phase2-mock.pending.tsv` с задачей, которая их закрывает; `--full` (G2-full) гоняет и их.
 - Проверка: G2.3.
 
 **P2.36 — Replay-гейт G2-prod: синтетика, LoCoMo, сбои** [P2.2, P2.28, P2.31, P2.32, P2.34b] [CLOUD-OK, 2]
+- Вход (D13): настоящие записи фазы 0 (`recordings/{synthetic,locomo}`, корпус фазы 0 S10–S21q, L01) и
+  fake-записи P2.2/P2.34b (`recordings/retain`, `recordings/retain-faults`). Каждый сценарий из
+  `recordings/retain` гоняется профилем `exact-retain` (ключи те же, что у `exact-fake`). Отчёт отмечает, что
+  живая подтверждающая запись `gpt-6-luna` отложена.
+- Выход: `scripts/gate/phase2-replay.sh` (реестр сценариев — `recordings/retain-gate.tsv`, профиль replay — из его
+  строки), допущенные различия — `scripts/gate/phase2-replay.accepted.tsv`, сценарии вне G2-prod —
+  `scripts/gate/phase2-replay.pending.tsv` (как в P2.35; `--full` гоняет и их).
 - Цикл отладки до 0 промахов и пустых диффов. Каждый найденный источник различий: исправление Go, или строка в
   `docs/deviations.md`, или патч референса (D5) с последствием для прода. Ведётся `out/triage/phase2.md` (класс
   расхождения, сценарии, решение); на один класс не больше 0.5 дня, дальше — отдельная задача или строка в
@@ -587,7 +670,7 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
 **P2.39 — Закрытие фазы** [все] [CLOUD-OK, 0.5]
 - Выход: строки `docs/deviations.md` из §6 со ссылками на тесты; отчёт фазы (гейты, расход токенов на запись,
   список недоделанного для фазы 4: ретраи/defer/recovery/доставка вебхуков/консолидация/сценарий supersede).
-- Проверка: `scripts/gates/phase2.sh --full` (все G2.x) зелёный дважды подряд (G2.2 в этих прогонах — 1e5 на
+- Проверка: `scripts/gate/phase2.sh --full` (все G2.x) зелёный дважды подряд (G2.2 в этих прогонах — 1e5 на
   цель; 1e6 — один раз перед закрытием); P2.37 выполнена.
 
 Сумма: трек 0+A 5, B 13, C 10.5, D 24, E 6.5 = **59 агент-дней**; критический путь — в §3.1. Ни одна задача не
@@ -604,7 +687,7 @@ soft-схема, провайдеры openrouter и mock, корпуса син�
 набора `retain-modes`, memory defense и curation. Приватный корпус `family` (P2.37, MAC-ONLY) — подпись, которая
 выполняется асинхронно и обязательна до тени фазы 6, но не до начала фазы 3. **G2-full** (закрывает фазу):
 G2.1–G2.6 на всём, включая Anthropic/Gemini-голдены, P2.30b, P2.33 и P2.34. Фаза закрыта, когда
-`scripts/gates/phase2.sh --full` зелёный два прогона подряд на чистой БД и P2.37 выполнена.
+`scripts/gate/phase2.sh --full` зелёный два прогона подряд на чистой БД и P2.37 выполнена.
 
 Все прогоны exact-профиля: `harness/profiles/exact-retain.env` (= `exact.env` из 14 §9 + выключенная
 автоконсолидация), Postgres под libfaketime с настройками 14 §5 и `log_statement=all`, `PYTHONHASHSEED=0` для
@@ -624,7 +707,7 @@ JCS-равенство (Gemini — логический запрос); знач�
 
 ### G2.2 Дифференциальный фаззинг и свойства (точно)
 ```
-HS_ORACLE="$REF_PY -I tools/pyoracle/server.py" scripts/gates/phase2-fuzz.sh --execs 1000000
+HS_ORACLE="$REF_PY -I tools/pyoracle/server.py" scripts/gate/phase2-fuzz.sh --execs 1000000
 go test -count=1 -run 'Prop' ./internal/retain/... ./internal/difflib/... -rapid.checks=10000
 ```
 `phase2-fuzz.sh` для каждой цели вызывает `go test ./<pkg> -run '^$' -fuzz '^FuzzDiff<Name>$' -fuzztime 1000000x`.
@@ -648,9 +731,11 @@ lenient-парсинг факта, `_coerce_entity_strings`, `_infer_temporal_da
 
 ### G2.3 Mock-гейт end-to-end без ключей (точно)
 ```
-scripts/gates/phase2-mock.sh        # для каждого сценария corpus/retain/*.yaml:
-hsrun compare --a python --b go --profile exact-retain-mock --python-control 2 \
-  --python-patches RP-1,RP-2,RP-5 --scenario <s> --out out/mock/<s>
+scripts/gate/phase2-mock.sh         # для каждого сценария <s> из corpus/retain/*.yaml:
+hsrun repeat --server python --runs 2 --profile exact-retain-mock --scenario <s> --out out/mock/<s>/py
+hsrun run --server go --profile exact-retain-mock --scenario <s> --out out/mock/<s>/go
+hsrun compare out/mock/<s>/py/run-01/<s> out/mock/<s>/go/<s>   # + sql.jsonl по шагам (P2.31)
+# патчи RP-1, RP-5 (и RP-2, если понадобится) — в .venv-ref (scripts/harness/apply-refpatches.sh)
 ```
 Профиль `exact-retain-mock`: MockLLM в процессе, эмбеддинги — лексические `harness/devstub` фазы 0 через прокси.
 Задержка прокси на MockLLM не действует, поэтому на стороне Python всегда включён RP-2 (коммит в порядке чанков).
@@ -661,10 +746,12 @@ hsrun compare --a python --b go --profile exact-retain-mock --python-control 2 \
 
 ### G2.4 Replay-гейт (точно)
 ```
-hsrun compare --a python --b go --profile exact-retain --mode replay \
-  --scenarios corpus/retain --fixtures recordings/retain --python-control 2
-hsrun compare … --scenarios corpus/retain-faults --fixtures recordings/retain-faults
-hsrun compare … --scenarios corpus/private/family --fixtures recordings/private/family   # MAC-ONLY, P2.37
+# для каждого сценария <s> корпуса retain (затем retain-faults; private/family — MAC-ONLY, P2.37):
+hsrun repeat --server python --runs 2 --profile exact-retain --mode replay --recordings recordings --corpus retain \
+  --scenario <s> --out out/replay/<s>/py
+hsrun run --server go --profile exact-retain --mode replay --recordings recordings --corpus retain \
+  --scenario <s> --out out/replay/<s>/go
+hsrun compare out/replay/<s>/py/run-01/<s> out/replay/<s>/go/<s>
 ```
 Зелёное, по каждому сценарию:
 1. `misses.jsonl` пуст (нет `replay_miss` и `extra_call`), включая шаг «старт сервера» (пробы `verify_connection`
@@ -683,14 +770,17 @@ hsrun compare … --scenarios corpus/private/family --fixtures recordings/privat
 |---|---|---|
 | banks, documents, chunks, memory_units, unit_entities, entities, entity_cooccurrences, async_operations | exact | UUID → метки по содержимому; время `T0+s.µs`; векторы — sha256 float32; `error_message` по P2-DV-8; `webhook_delivery`-строки (семейство `webhook`) — payload без `secret` и времени |
 | memory_links (temporal, causal) | exact | вес с допуском 1e-12 |
-| memory_links (semantic) | exact с правилом P2-DV-9 (`tables.yaml`: `float_tol: 1e-6`, причина записана по H8) | вес с допуском 1e-6 (внутрипакетные веса delta-пути Python считает в float32 BLAS, Go — в float64; веса финального ANN приходят из SQL `<=>` и равны точно, допуск им не мешает); множество пар сравнивается без пар, у которых вес у Python (или у Go, если пары нет у Python) в пределах 1e-6 от 0.7; происхождение связи `hsdump` не различает, поэтому правило действует на весь тип |
+| memory_links (semantic) | exact с правилом P2-DV-9 (`tables.yaml`: `float_tol: 1e-5`, причина записана по H8) | вес с допуском 1e-5 (внутрипакетные веса delta-пути Python считает в float32 BLAS, Go — в float64; веса финального ANN приходят из SQL `<=>` и равны точно, допуск им не мешает); множество пар сравнивается без пар, у которых вес у Python (или у Go, если пары нет у Python) в пределах 1e-5 от 0.7; происхождение связи `hsdump` не различает, поэтому правило действует на весь тип |
 | graph_maintenance_queue, entity_maintenance_queue | drained-empty | пусты после затишья |
 | llm_requests, не-embedding scope | мультимножество редуцированных кортежей | (bank, operation, scope, status, provider, model, токены) |
 | llm_requests, scope `embedding_*` | суммы | по (bank, operation, scope): Σ`input_count` и Σ`input_tokens` (число строк зависит от батчинга, P2-DV-2; при replay по тексту суммы токенов равны) |
 | audit_log, bank_stats_cache, file_storage, attachments, kb_* | excluded | 14 §8.1 |
 
 ### G2.5 Инварианты БД (точно, пустой результат)
-`hsrun invariants --sql harness/sql/invariants/phase2.sql` после каждого сценария G2.3/G2.4/G2.6. Запросы:
+Шаг `invariants` каждого сценария G2.3/G2.4/G2.6 (или `hsrun invariants --url … --phase after-quiescence
+--lazy-vector-indexes`); новые запросы — файлы `harness/sql/invariants/*.sql` (в тексте ниже `phase2.sql` = эти
+файлы). Уже есть: `bank_vector_indexes_lazy` (P2.0: при `VECTOR_INDEX_MIN_ROWS ≥ 1e9` нет `idx_mu_emb_*` и
+операций `vector_index_maintenance`). Запросы:
 концы связей существуют и в одном банке; temporal weight ∈ [0.3, 1]; semantic weight ∈ [0.7, 1]; causal только
 `caused_by` с весом 1.0; нет самосвязей temporal/causal; **semantic-самосвязей не больше одной на unit, и их
 число равно числу у Python** (17 F4, воспроизводим); `memory_units.chunk_id` ссылается на чанк того же документа;
@@ -704,8 +794,9 @@ Python-прогонах P2.36); запрос, который падает на P
 
 ### G2.6 Production-режим (статистически)
 ```
-hsrun compare --a python --b go --profile prod --mode replay --normalize-times --repeat 5 \
-  --scenarios corpus/retain --only-explicit-event-date --fixtures recordings/retain --metrics out/prod/metrics.json
+hsrun repeat --server python --runs 5 --profile prod --mode replay --recordings recordings --corpus retain \
+  --scenario <s> --out out/prod/<s>/py          # --normalize-times, отбор по event_date и метрики добавляет P2.38
+hsrun repeat --server go --runs 5 … --out out/prod/<s>/go
 ```
 Профиль `prod`: конкуренция по умолчанию, реальные часы, `VECTOR_INDEX_MIN_ROWS=0` (HNSW включён), автоконсолидация
 выключена. Только сценарии, где у каждого retain явный `event_date`: без него `event_date` = `datetime.now(bank_tz)`
@@ -740,7 +831,7 @@ hsrun compare --a python --b go --profile prod --mode replay --normalize-times -
 | P2-DV-6 | `content` может быть списком блоков (текст/изображение/файл), плейсхолдеры вложений | только строка; список блоков → 400 с фиксированным текстом; проверка плейсхолдеров в строке сохранена | нет (Hermes шлёт строки) | 01 §4.1, §4.7 п.1; D9 |
 | P2-DV-7 | мульти-LLM цепочки, `route_for(metadata)`, расширения `fact_filter`/`llm_request`/`model_call` | отсутствуют; соответствующие env отклоняются | нет (не заданы, 17 F2) | 08 §6, §13; 16 §8 |
 | P2-DV-8 | `error_message` = сообщение + `\n\nTraceback:\n…`, имена классов Python | `"<PythonClass>: msg"` по таблице соответствия классов, без трейсбэка; `hsdump` сравнивает часть до `\n\nTraceback:` | текст ошибок в API операций короче | 10 §14 п.3; 07 §14 |
-| P2-DV-9 | внутрипакетные semantic-связи delta-пути в float32 через BLAS | float64; вес каждой такой связи отличается примерно на 1e-7, на границе 0.7 и при ничьих top-k множества могут различаться | редкое различие одной связи около порога, веса в 7-м знаке; правило в `tables.yaml`: semantic `float_tol: 1e-6`, пары в полосе 1e-6 от 0.7 не сравниваются (§5 G2.4) | 04 §8.3, §10 #7 |
+| P2-DV-9 | внутрипакетные semantic-связи delta-пути в float32 через BLAS | float64; вес каждой такой связи отличается до ~2e-6 (измерено в P2.21 на 1536 измерениях), на границе 0.7 и при ничьих top-k множества могут различаться | редкое различие одной связи около порога, веса в 6-м знаке; правило в `tables.yaml`: semantic `float_tol: 1e-5`, пары в полосе 1e-5 от 0.7 не сравниваются (§5 G2.4) | 04 §8.3, §10 #7 |
 | P2-DV-10 | `sanitize_value` удаляет одиночные суррогаты из `\udXXX` | собственный декодер JSON удаляет их так же; если полного равенства не достичь — эта строка описывает остаток | ожидается нет | 08 §2.3; 04 §11 |
 | P2-DV-11 | Ollama native `/api/chat` | только `/v1` | нет | 08 §3.3 |
 | P2-DV-12 | тело запроса Gemini строит SDK | собственное тело; равенство на уровне логического запроса | нет (Gemini не в проде) | 08 §5 |
@@ -851,10 +942,11 @@ hsrun compare --a python --b go --profile prod --mode replay --normalize-times -
 - SQL переносится дословно; golden SQL — захват `log_statement=all` по шагам. Postgres в харнесе под libfaketime.
 - Любое расхождение с Python принимается гейтом только после строки в docs/deviations.md (§6 плана).
   Если не уверен, что расхождение допустимо, — воспроизводи оригинал.
-- MAC-ONLY задачи (P2.2, P2.3, P2.34-запись, P2.37) не делай в облаке; отметь их как ожидающие.
+- MAC-ONLY задачи (P2.3, P2.37) не делай в облаке; отметь их как ожидающие. P2.2 и запись P2.34 по D13 идут против
+  hsfakellm (профиль exact-fake) без ключа; платных вызовов LLM нет.
 - G2-prod = синтетика + LoCoMo + retain-faults в облаке; приватный P2.37 — подпись на Mac, не блокирует
   начало фазы 3, но обязательна до тени фазы 6.
-- Фаза закрыта, когда scripts/gates/phase2.sh --full зелёный дважды подряд и P2.37 выполнена. После G2-prod и
+- Фаза закрыта, когда scripts/gate/phase2.sh --full зелёный дважды подряд и P2.37 выполнена. После G2-prod и
   после G2-full напиши отчёт (гейты, расход токенов на запись фикстур, предположения, вопросы Q1–Q3 без ответа)
   и остановись.
 ```
@@ -871,7 +963,7 @@ hsrun compare --a python --b go --profile prod --mode replay --normalize-times -
 | F4 | `PATCH /memories/{id}` и reprocess-маршрут нигде не запланированы | принято | задача P2.30b (+700 строк, 1.5 дня), часть G2-full |
 | F5 | без коалесцера меняются строки `llm_requests`, которые G2.4 сравнивает точно | принято | подтверждено кодом (embedding_coalescer.py:211–215, embedding_utils.py:163); scope `embedding_*` сравнивается суммами, P2-DV-2 и решение 8 дополнены |
 | F6 | trigram-проба рвёт ничьи случайным `e.id` | принято | подтверждено 04 §6.2 п.3–4; RP-5 + P2-DV-15 (тай-брейк по имени), lint корпуса и сценарий `entity-tie`; решение 1 исправлено |
-| F7 | правило DV-9 непроверяемо и противоречит допуску 1e-12 | принято | вариант (a): semantic `float_tol: 1e-6` и исключение полосы у 0.7 в `tables.yaml`; temporal/causal остаются на 1e-12 |
+| F7 | правило DV-9 непроверяемо и противоречит допуску 1e-12 | принято | вариант (a): semantic `float_tol: 1e-5` (уточнено замером P2.21) и исключение полосы у 0.7 в `tables.yaml`; temporal/causal остаются на 1e-12 |
 | F8 | mock-гейт недетерминирован, случайные векторы не дают связей | принято | G2.3 на лексических эмбеддингах devstub, `--python-control 2`, RP-2 на Python всегда |
 | F9 | outbox-путь не проверяется ни одним гейтом | принято | семейство сценариев `webhook` (sync retain, `WORKER_ENABLED=false`, сравнение pending `webhook_delivery`); доставка — фаза 4 |
 | F10 | сценарий склейки append зависит от тика опроса | принято | шаги `WORKER_ENABLED=false` → append ×N → рестарт с воркером; правило lint для тега `fold` |

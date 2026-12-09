@@ -1,0 +1,65 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r41-meta/documents/haecksler",
+  "status": 200,
+  "body": {
+    "id": "haecksler",
+    "bank_id": "r41-meta",
+    "original_text": "Der Kleingartenverein kauft einen gebrauchten Häcksler für 300 Euro.",
+    "content_hash": "e4f9b5514ac3cffbecd2af91514ea40165362b9e67383ba555be3366e7347e11",
+    "created_at": "2026-03-01T09:00:00+00:00",
+    "updated_at": "2026-03-01T09:00:00+00:00",
+    "memory_unit_count": 1,
+    "nodes_by_fact_type": {
+      "world": 1,
+      "experience": 0,
+      "observation": 0
+    },
+    "tags": [],
+    "document_metadata": {
+      "notiz": "",
+      "preis": "300 €",
+      "größe": "mittel"
+    },
+    "retain_params": {
+      "metadata": {
+        "notiz": "",
+        "preis": "300 €",
+        "größe": "mittel"
+      },
+      "event_date": "2026-02-05T10:00:00+01:00"
+    },
+    "observation_scopes": null,
+    "attachments": null
+  },
+  "normalized_body": {
+    "attachments": null,
+    "bank_id": "r41-meta",
+    "content_hash": "e4f9b5514ac3cffbecd2af91514ea40165362b9e67383ba555be3366e7347e11",
+    "created_at": "T0+0.000000",
+    "document_metadata": {
+      "größe": "mittel",
+      "notiz": "",
+      "preis": "300 €"
+    },
+    "id": "haecksler",
+    "memory_unit_count": 1,
+    "nodes_by_fact_type": {
+      "experience": 0,
+      "observation": 0,
+      "world": 1
+    },
+    "observation_scopes": null,
+    "original_text": "Der Kleingartenverein kauft einen gebrauchten Häcksler für 300 Euro.",
+    "retain_params": {
+      "event_date": "T0-2073600.000000",
+      "metadata": {
+        "größe": "mittel",
+        "notiz": "",
+        "preis": "300 €"
+      }
+    },
+    "tags": [],
+    "updated_at": "T0+0.000000"
+  }
+}

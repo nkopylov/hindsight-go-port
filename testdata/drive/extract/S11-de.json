@@ -1,0 +1,90 @@
+{
+ "name": "extract-S11-de",
+ "session": "S11-de",
+ "description": "P2.25: extract_facts_from_contents on the retain items of S11-de, one content per streaming pre-chunk (each prompt says Chunk: 1/1, as in the streaming producer), replayed from the phase-0 recording.",
+ "steps": [
+  {
+   "name": "00-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "s11-de"
+   }
+  },
+  {
+   "name": "01-retain-garden",
+   "op": "extract_facts_from_contents",
+   "args": {
+    "bank_id": "s11-de",
+    "contents": [
+     {
+      "content": "Letzten Dienstag hat Jürgen Weißgerber im Gemüsegarten hinter der Mühle drei Reihen Möhren gesät. Seine Nachbarin Hildegard Größl half ihm beim Gießen.",
+      "event_date": {
+       "$dt": "2026-03-01T09:30:00+01:00"
+      },
+      "context": "Familienchat"
+     }
+    ]
+   }
+  },
+  {
+   "name": "02-retain-birthday",
+   "op": "extract_facts_from_contents",
+   "args": {
+    "bank_id": "s11-de",
+    "contents": [
+     {
+      "content": "Vorgestern feierte Bärbel Kühnapfel ihren 60. Geburtstag im Gasthaus „Zur Grünen Aue“ in Überlingen; es gab Käsespätzle und Apfelstrudel.",
+      "event_date": {
+       "$dt": "2026-03-01T09:35:00+01:00"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "03-retain-train",
+   "op": "extract_facts_from_contents",
+   "args": {
+    "bank_id": "s11-de",
+    "contents": [
+     {
+      "content": "Übermorgen fährt Ömer Schätzle mit dem Zug nach Lörrach, um seinen Bruder Günther vom Flughafen Basel abzuholen.",
+      "event_date": {
+       "$dt": "2026-03-01T09:40:00+01:00"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "04-retain-choir",
+   "op": "extract_facts_from_contents",
+   "args": {
+    "bank_id": "s11-de",
+    "contents": [
+     {
+      "content": "Seit Anfang Februar singt Hildegard Größl im Kirchenchor von St. Märgen; die Proben sind jeden Donnerstag um halb acht.",
+      "event_date": {
+       "$dt": "2026-03-01T09:45:00+01:00"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "05-retain-car",
+   "op": "extract_facts_from_contents",
+   "args": {
+    "bank_id": "s11-de",
+    "contents": [
+     {
+      "content": "Gestern Nachmittag ist bei Jürgen Weißgerbers Transporter auf der B31 bei Friedrichshafen der Keilriemen gerissen; die Werkstatt Häußler repariert ihn bis Mittwoch.",
+      "event_date": {
+       "$dt": "2026-03-01T09:50:00+01:00"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

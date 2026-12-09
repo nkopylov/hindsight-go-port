@@ -1,0 +1,73 @@
+{
+  "scenario": "RF03-output-too-long",
+  "corpus": "retain-faults",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-split",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rf03-length/memories",
+      "status": 200
+    },
+    {
+      "name": "02-too-small",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rf03-length/memories",
+      "status": 200
+    },
+    {
+      "name": "03-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/rf03-length/operations",
+      "status": 200
+    },
+    {
+      "name": "04-dump",
+      "kind": "dump",
+      "dump": "steps/04-dump/dump"
+    },
+    {
+      "name": "05-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 5,
+      "embeddings": 5
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 11952,
+          "completion_tokens": 717,
+          "total_tokens": 12669
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1
+        },
+        "upstream": {
+          "prompt_tokens": 168,
+          "total_tokens": 168
+        }
+      }
+    }
+  }
+}

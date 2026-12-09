@@ -1,0 +1,5 @@
+{
+  "prod": "openai:openai/text-embedding-3-small:1536",
+  "harness": "openai:openai/text-embedding-3-small:1536",
+  "openai": "openai:text-embedding-3-small:1536"
+}

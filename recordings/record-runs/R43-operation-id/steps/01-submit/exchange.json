@@ -1,0 +1,53 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r43-opid/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Session log: Leopold Merriweather booked the community bus for the choir trip.",
+        "timestamp": "2026-02-07T09:00:00+01:00",
+        "document_id": "choir-bus",
+        "tags": [
+          "session:bus"
+        ],
+        "update_mode": "append"
+      }
+    ],
+    "operation_id": "6c1d2a7e-1111-4b8a-9a51-00000000a001",
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r43-opid",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "6c1d2a7e-1111-4b8a-9a51-00000000a001",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Session log: Leopold Merriweather booked the community bus for the choir trip.",
+        "document_id": "choir-bus",
+        "tags": [
+          "session:bus"
+        ],
+        "timestamp": "T0-1904400.000000",
+        "update_mode": "append"
+      }
+    ],
+    "operation_id": "OP2"
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r43-opid",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

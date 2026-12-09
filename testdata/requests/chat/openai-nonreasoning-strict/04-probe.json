@@ -1,0 +1,21 @@
+{
+ "method": "POST",
+ "url": "https://api.openai.com/v1/chat/completions",
+ "headers": {
+  "accept": "application/json",
+  "authorization": "Bearer <key>",
+  "content-type": "application/json",
+  "user-agent": "hindsight/openai-compatible/1.3.0"
+ },
+ "body": {
+  "model": "gpt-4o-mini",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Say 'ok'"
+   }
+  ],
+  "max_completion_tokens": 512,
+  "prompt_cache_key": "0d1a20ef517fe82a6ddf4e54ef787c88"
+ }
+}

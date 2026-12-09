@@ -8,6 +8,9 @@
 //
 //	go run ./cmd/hsrun pair --profile p1-ref --server python,python [--set K=V ...] -- \
 //	    go run ./tools/previewcapture [-variant base] [-check]
+//
+// -operation X checks the port instead: under a python,go pair only side B is captured, and the
+// cases of operation X (and the banks they need) are compared with the files on disk.
 package main
 
 import (
@@ -47,8 +50,15 @@ func main() {
 	out := flag.String("out", "testdata/golden/preview", "golden directory")
 	variant := flag.String("variant", "base", "subdirectory: the server env this run was started with")
 	check := flag.Bool("check", false, "compare with the golden files instead of writing them")
+	operation := flag.String("operation", "", "check side B's answers for this operation against the files on disk")
 	flag.Parse()
-	if err := run(filepath.Join(*out, *variant), *check); err != nil {
+	var err error
+	if *operation != "" {
+		err = checkOperation(filepath.Join(*out, *variant), *operation)
+	} else {
+		err = run(filepath.Join(*out, *variant), *check)
+	}
+	if err != nil {
 		fmt.Fprintln(os.Stderr, "previewcapture:", err)
 		os.Exit(1)
 	}
@@ -91,6 +101,40 @@ func run(dir string, check bool) error {
 	return nil
 }
 
+// checkOperation captures side B's answers for the cases of one operation and compares them with
+// the files on disk.
+func checkOperation(dir, operation string) error {
+	keep := func(c Case) bool {
+		var r struct {
+			Operation string `json:"operation"`
+		}
+		return json.Unmarshal(c.Request, &r) == nil && r.Operation == operation
+	}
+	got, err := captureCases(context.Background(), &http.Client{Timeout: 2 * time.Minute}, os.Getenv("HSRUN_B_URL"), keep, true)
+	if err != nil {
+		return fmt.Errorf("side B: %w", err)
+	}
+	var bad []string
+	n := 0
+	for i, c := range matrix() {
+		data, ok := got[i]
+		if !ok {
+			continue
+		}
+		n++
+		name := fileName(i, c.Name)
+		old, err := os.ReadFile(filepath.Join(dir, name))
+		if err != nil || !bytes.Equal(old, data) {
+			bad = append(bad, name)
+		}
+	}
+	if len(bad) > 0 {
+		return fmt.Errorf("%d of %d %s cases differ from %s: %s", len(bad), n, operation, dir, strings.Join(bad, ", "))
+	}
+	fmt.Printf("previewcapture: %d %s cases equal to %s\n", n, operation, dir)
+	return nil
+}
+
 func compare(dir string, got [][]byte) error {
 	files, err := filepath.Glob(filepath.Join(dir, "*.json"))
 	if err != nil {
@@ -118,12 +162,29 @@ func fileName(i int, name string) string { return fmt.Sprintf("%03d-%s.json", i,
 
 // capture runs the whole matrix against one server and returns each case file's bytes.
 func capture(ctx context.Context, client *http.Client, base string) ([][]byte, error) {
+	byIndex, err := captureCases(ctx, client, base, func(Case) bool { return true }, false)
+	if err != nil {
+		return nil, err
+	}
+	files := make([][]byte, len(byIndex))
+	for i := range files {
+		files[i] = byIndex[i]
+	}
+	return files, nil
+}
+
+// captureCases runs the cases keep selects, with the setup of their banks, and returns each case
+// file's bytes by matrix index; with skipUnported a setup step the server answers 501 is skipped.
+func captureCases(ctx context.Context, client *http.Client, base string, keep func(Case) bool, skipUnported bool) (map[int][]byte, error) {
 	if base == "" {
 		return nil, errors.New("no server URL")
 	}
 	done := map[string]bool{}
-	var files [][]byte
-	for _, c := range matrix() {
+	files := map[int][]byte{}
+	for i, c := range matrix() {
+		if !keep(c) {
+			continue
+		}
 		if !done[c.Bank] {
 			done[c.Bank] = true
 			for _, s := range c.Setup {
@@ -131,7 +192,7 @@ func capture(ctx context.Context, client *http.Client, base string) ([][]byte, e
 				if err != nil {
 					return nil, err
 				}
-				if status/100 != 2 {
+				if status/100 != 2 && !(skipUnported && status == http.StatusNotImplemented) {
 					return nil, fmt.Errorf("%s setup %s %s: %d %s", c.Name, s.Method, s.Path, status, body)
 				}
 			}
@@ -148,7 +209,7 @@ func capture(ctx context.Context, client *http.Client, base string) ([][]byte, e
 		if err := enc.Encode(c); err != nil {
 			return nil, fmt.Errorf("%s: %w", c.Name, err)
 		}
-		files = append(files, buf.Bytes())
+		files[i] = buf.Bytes()
 	}
 	return files, nil
 }

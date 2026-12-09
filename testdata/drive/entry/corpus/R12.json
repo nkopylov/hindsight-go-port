@@ -1,0 +1,54 @@
+{
+ "name": "entry-corpus-R12-batch-one-document-sync",
+ "description": "P2.29: the accepted retain requests of corpus/retain/R12-batch-one-document-sync.yaml through retain_batch_async with the retain.completed outbox factory, as the worker (async: a processing operation row, then completion) and the sync HTTP path (return_usage) call it; then the invariants.",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "r12-batch"
+   }
+  },
+  {
+   "name": "02-retain-batch",
+   "op": "retain_batch_async",
+   "args": {
+    "bank_id": "r12-batch",
+    "contents": [
+     {
+      "content": "Minutes, part one: the allotment society elected Greta Thistlewood as treasurer.",
+      "event_date": {
+       "$dt": "2026-02-22T19:00:00+00:00"
+      },
+      "context": "annual meeting",
+      "document_id": "agm-2026"
+     },
+     {
+      "content": "Minutes, part two: the membership fee rises from 40 to 45 pounds from April.",
+      "event_date": {
+       "$dt": "2026-02-22T19:20:00+00:00"
+      },
+      "context": "annual meeting",
+      "document_id": "agm-2026"
+     },
+     {
+      "content": "Minutes, part three: Tobiah Rook volunteered to repair the communal water tank.",
+      "event_date": {
+       "$dt": "2026-02-22T19:40:00+00:00"
+      },
+      "context": "annual meeting",
+      "document_id": "agm-2026"
+     }
+    ],
+    "outbox": true,
+    "return_usage": true
+   },
+   "dump": true
+  },
+  {
+   "name": "03-invariants",
+   "op": "invariants",
+   "args": {}
+  }
+ ]
+}

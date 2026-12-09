@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rf04-context/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Leonhard Bachmaier hat im Februar die Imkerei seines Onkels in Rosenheim übernommen. [[fake-fault:context_length]] Er verkauft den Honig auf dem Wochenmarkt.",
+        "timestamp": "2026-02-14T10:00:00+01:00",
+        "document_id": "imkerei"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rf04-context",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "f2554c73-a2ff-448b-b11a-934459444ea2",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Leonhard Bachmaier hat im Februar die Imkerei seines Onkels in Rosenheim übernommen. [[fake-fault:context_length]] Er verkauft den Honig auf dem Wochenmarkt.",
+        "document_id": "imkerei",
+        "timestamp": "T0-1296000.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rf04-context",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

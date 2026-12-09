@@ -1,0 +1,704 @@
+// Package pipeline is one recall end to end: input checks, the bank's settings, the query
+// embedding and temporal window, the arms, fusion, reranking, scoring and the token budget.
+package pipeline
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"math"
+	"slices"
+	"strings"
+	"time"
+	"unicode/utf8"
+
+	"github.com/jackc/pgx/v5/pgconn"
+	"golang.org/x/sync/errgroup"
+
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
+	"github.com/nkopylov/hindsight-go-port/internal/config"
+	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
+	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/ids"
+	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
+	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/pyval"
+	"github.com/nkopylov/hindsight-go-port/internal/recall"
+	"github.com/nkopylov/hindsight-go-port/internal/recall/budget"
+	"github.com/nkopylov/hindsight-go-port/internal/recall/fusion"
+	"github.com/nkopylov/hindsight-go-port/internal/recall/scoring"
+	"github.com/nkopylov/hindsight-go-port/internal/recall/trace"
+	"github.com/nkopylov/hindsight-go-port/internal/rerank"
+	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/internal/tags"
+	"github.com/nkopylov/hindsight-go-port/internal/temporal"
+	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
+)
+
+// ValidFactTypes are the fact types a recall may ask for, sorted.
+var ValidFactTypes = []string{"experience", "observation", "world"}
+
+const (
+	maxSearchRetries = 3
+	// RetriesExceeded is the error after every attempt failed on a connection error.
+	RetriesExceeded = "Exceeded maximum retries for search due to connection errors."
+)
+
+// ErrNotImplemented is a recall option this build does not serve yet.
+var ErrNotImplemented = errors.New("not implemented yet")
+
+// Rerankings are the ranking strategies of a recall.
+const (
+	CrossEncoder = "cross_encoder"
+	RRF          = "rrf"
+	Interleave   = "interleave"
+)
+
+// MinScores are the optional per-stage floors of a recall.
+type MinScores struct {
+	Semantic, Keyword, Reranker, Final *float64
+}
+
+// Request is one recall's parameters.
+type Request struct {
+	RC        *engine.RequestContext
+	BankID    string
+	Query     string
+	Budget    string
+	MaxTokens int
+	// FactTypes nil asks for every valid type.
+	FactTypes          []string
+	PreferObservations *bool
+	QuestionDate       *time.Time
+	Tags               []string
+	TagsMatch          tags.Match
+	TagGroups          []tags.Group
+	MinScores          *MinScores
+	TemporalWindow     *temporal.Window
+	// Reranking "" is cross_encoder.
+	Reranking string
+
+	IncludeEntities    bool
+	MaxEntityTokens    int
+	IncludeChunks      bool
+	MaxChunkTokens     int
+	IncludeSourceFacts bool
+	// MaxSourceFactsTokens below 0 is unlimited; MaxSourceFactsTokensPerObservation at 0 or above
+	// gives each observation its own budget instead.
+	MaxSourceFactsTokens               int
+	MaxSourceFactsTokensPerObservation int
+
+	// ConnectionBudget nil takes the configured recall connection budget.
+	ConnectionBudget *int
+	Quiet            bool
+	// QueryEmbedding is the query already embedded for retrieval; nil embeds Query.
+	QueryEmbedding []float64
+	Trace          bool
+}
+
+// Scores are a fact's per-stage scores; Reranker is nil when no cross-encoder scored it.
+type Scores struct {
+	Final    float64
+	Reranker *float64
+	Semantic *float64
+	Keyword  *float64
+}
+
+// Fact is one returned memory with its scores. Entities (when entities were asked for) and
+// SourceFactIDs (when source facts were asked for) are nil for None.
+type Fact struct {
+	*recall.RetrievalResult
+	Scores        Scores
+	Entities      []string
+	SourceFactIDs []string
+}
+
+// SourceFact is one entry of the source facts map.
+type SourceFact struct {
+	*recall.RetrievalResult
+}
+
+// Result is a recall's facts, best first, and what the request asked to include. Entities,
+// Chunks and SourceFacts are nil when there are none to return.
+type Result struct {
+	Facts                []Fact
+	Entities             []EntityState
+	Chunks               []budget.Chunk
+	SourceFacts          []SourceFact
+	SourceFactIDs        map[string][]string
+	SourceFactsTruncated bool
+	// NoTypes is a recall that ran nothing: no fact type was left to search.
+	NoTypes bool
+}
+
+// Banks is the bank existence checks a recall makes.
+type Banks interface {
+	RequireBankExists(ctx context.Context, bankID string) error
+	RaiseIfBankDeleted(ctx context.Context, bankID string) error
+}
+
+// Deps are what a recall runs on.
+type Deps struct {
+	Static       *config.StaticConfig
+	Clock        clock.Clock
+	Authenticate func(ctx context.Context, rc *engine.RequestContext) (context.Context, error)
+	Banks        Banks
+	// BankConfig is the bank's resolved public configuration.
+	BankConfig func(ctx context.Context, bankID string) (*pyjson.OrderedMap, error)
+	Pool       *pool.Pool
+	Memories   recall.Memories
+	Graph      recall.GraphRetriever
+	EmbedQuery func(ctx context.Context, query string) ([]float64, error)
+	Analyzer   *temporal.Analyzer
+	Reranker   *rerank.CrossEncoder
+	Encoding   *tokenizer.Encoding
+	Enrich     Enrichment
+	// ResolveTagGroups rewrites fuzzy tag-group leaves against the bank's tags; nil leaves
+	// groups as given.
+	ResolveTagGroups func(ctx context.Context, bankID string, groups []tags.Group) ([]tags.Group, error)
+}
+
+// Service runs recalls, at most RecallMaxConcurrent at once.
+type Service struct {
+	d   Deps
+	sem chan struct{}
+	// sleep waits between connection-error retries.
+	sleep func(ctx context.Context, d time.Duration) error
+}
+
+func New(d Deps) *Service {
+	return &Service{d: d, sem: make(chan struct{}, max(d.Static.RecallMaxConcurrent, 1)), sleep: sleepCtx}
+}
+
+func sleepCtx(ctx context.Context, d time.Duration) error {
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-t.C:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+// TruncateQuery bounds query to maxTokens tokens of enc; 0 or less disables the cap, and a
+// query of at most maxTokens characters is never tokenized.
+func TruncateQuery(query string, maxTokens int, enc *tokenizer.Encoding) string {
+	if maxTokens <= 0 || utf8.RuneCountInString(query) <= maxTokens {
+		return query
+	}
+	t := enc.Truncate(query, maxTokens)
+	if t.OriginalTokens <= maxTokens {
+		return query
+	}
+	return t.Text
+}
+
+// FactTypes drops "opinion" from the requested types (nil: every valid type) and refuses
+// unknown ones with a 422 naming them sorted.
+func FactTypes(requested []string) ([]string, error) {
+	if requested == nil {
+		requested = recall.DefaultFactTypes
+	}
+	out := []string{}
+	for _, ft := range requested {
+		if ft != "opinion" {
+			out = append(out, ft)
+		}
+	}
+	var invalid []string
+	for _, ft := range out {
+		if !slices.Contains(ValidFactTypes, ft) && !slices.Contains(invalid, ft) {
+			invalid = append(invalid, ft)
+		}
+	}
+	if len(invalid) > 0 {
+		slices.Sort(invalid)
+		return nil, &engine.ErrValidation{Status: 422, Reason: fmt.Sprintf("Invalid fact type(s): %s. Must be one of: %s",
+			strings.Join(invalid, ", "), strings.Join(ValidFactTypes, ", "))}
+	}
+	return out, nil
+}
+
+func configBool(cfg *pyjson.OrderedMap, key string, def bool) bool {
+	if cfg == nil {
+		return def
+	}
+	v, ok := cfg.Get(key)
+	if !ok {
+		return def
+	}
+	return pyval.Truthy(v)
+}
+
+// ResolveReranking turns cross_encoder into rrf when the bank disables reranking (missing:
+// enabled); every other strategy stands.
+func ResolveReranking(cfg *pyjson.OrderedMap, reranking string) string {
+	if reranking == CrossEncoder && !configBool(cfg, "enable_reranking", true) {
+		return RRF
+	}
+	return reranking
+}
+
+// SearchError is the 500 of a failed search: the failure class name and its text.
+type SearchError struct {
+	Class string
+	Err   error
+}
+
+func (e *SearchError) Error() string {
+	if e.Class == "TimeoutError" {
+		return "Failed to search memories (TimeoutError): TimeoutError()"
+	}
+	return fmt.Sprintf("Failed to search memories (%s): %s", e.Class, e.Err.Error())
+}
+
+func (e *SearchError) PyClass() string { return "RuntimeError" }
+
+func pyClass(err error) string {
+	var c interface{ PyClass() string }
+	if errors.As(err, &c) {
+		return c.PyClass()
+	}
+	var pe *pyval.Exception
+	if errors.As(err, &pe) {
+		return pe.Class
+	}
+	if errors.Is(err, context.DeadlineExceeded) {
+		return "TimeoutError"
+	}
+	var pg *pgconn.PgError
+	if errors.As(err, &pg) {
+		return "PostgresError"
+	}
+	return "Exception"
+}
+
+// isConnectionError is the retryable failure of a search attempt: too many connections, cannot
+// connect now, or a server error mentioning a connection. A SearchError never is one.
+func isConnectionError(err error) bool {
+	var se *SearchError
+	if errors.As(err, &se) {
+		return false
+	}
+	var pg *pgconn.PgError
+	if !errors.As(err, &pg) {
+		return false
+	}
+	return pg.Code == "53300" || pg.Code == "57P03" || strings.Contains(strings.ToLower(pg.Message), "connection")
+}
+
+// settings are a recall's inputs once the bank's configuration is applied.
+type settings struct {
+	req                   Request
+	factTypes             []string
+	thinkingBudget        int
+	rerankerMaxCandidates int
+	enableTextSearch      bool
+	enableTemporal        bool
+	enableGraph           bool
+	reranking             string
+	recallID              string
+	semaphoreWait         time.Duration
+	tracer                *trace.Tracer
+}
+
+// Recall runs one recall.
+func (s *Service) Recall(ctx context.Context, req Request) (*Result, error) {
+	ctx, err := s.d.Authenticate(ctx, req.RC)
+	if err != nil {
+		return nil, err
+	}
+	req.Query = TruncateQuery(llm.SanitizeText(req.Query), s.d.Static.RecallMaxQueryTokens, s.d.Encoding)
+	factTypes, err := FactTypes(req.FactTypes)
+	if err != nil {
+		return nil, err
+	}
+	if len(factTypes) == 0 {
+		return &Result{NoTypes: true}, nil
+	}
+	if req.Reranking == "" {
+		req.Reranking = CrossEncoder
+	}
+	if p := s.d.Reranker.ProviderName(); req.MinScores != nil && req.MinScores.Reranker != nil && req.Reranking == CrossEncoder &&
+		slices.Contains(scoring.RankScoreProviders, p) {
+		return nil, &engine.ErrValidation{Status: 400, Reason: fmt.Sprintf("min_scores.reranker is not supported with the '%s' reranker: "+
+			"its scores are rank positions within each result set, so a floor would keep a fixed share of results regardless "+
+			"of relevance. Use min_scores.final, or a pointwise reranker.", p)}
+	}
+	if err := s.d.Banks.RequireBankExists(ctx, req.BankID); err != nil {
+		return nil, err
+	}
+	if s.d.ResolveTagGroups != nil {
+		if req.TagGroups, err = s.d.ResolveTagGroups(ctx, req.BankID, req.TagGroups); err != nil {
+			return nil, err
+		}
+	}
+	cfg, err := s.d.BankConfig(ctx, req.BankID)
+	if err != nil {
+		return nil, err
+	}
+	thinking, err := budget.ResolveThinkingBudget(cfg, req.Budget, req.MaxTokens)
+	if err != nil {
+		return nil, err
+	}
+	st := settings{
+		req: req, factTypes: factTypes, thinkingBudget: thinking,
+		rerankerMaxCandidates: budget.ResolveRerankerMaxCandidates(s.d.Static, req.Budget),
+		enableTextSearch:      configBool(cfg, "enable_text_search", true),
+		enableTemporal:        configBool(cfg, "enable_temporal_retrieval", true),
+		enableGraph:           configBool(cfg, "enable_graph_retrieval", true),
+		reranking:             ResolveReranking(cfg, req.Reranking),
+	}
+	if req.PreferObservations == nil {
+		v := configBool(cfg, "recall_prefer_observations", false)
+		st.req.PreferObservations = &v
+	}
+	ctx = llm.OperationRun(ctx, &req.BankID, "recall")
+	st.recallID = trace.RecallID(req.BankID, s.d.Clock.Now(), ids.NewHex())
+
+	semStart := clock.MonoNow()
+	select {
+	case s.sem <- struct{}{}:
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+	defer func() { <-s.sem }()
+	st.semaphoreWait = clock.Since(semStart)
+	var res *Result
+	for attempt := 0; ; attempt++ {
+		if attempt > maxSearchRetries {
+			return nil, &pyval.Exception{Class: "Exception", Msg: RetriesExceeded}
+		}
+		res, err = s.search(ctx, st)
+		if err == nil {
+			break
+		}
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		if isConnectionError(err) && attempt < maxSearchRetries {
+			if err := s.sleep(ctx, time.Duration(0.5*math.Pow(2, float64(attempt))*float64(time.Second))); err != nil {
+				return nil, err
+			}
+			continue
+		}
+		if gone := s.d.Banks.RaiseIfBankDeleted(ctx, req.BankID); gone != nil {
+			return nil, gone
+		}
+		return nil, err
+	}
+	if len(res.Facts) == 0 {
+		if gone := s.d.Banks.RaiseIfBankDeleted(ctx, req.BankID); gone != nil {
+			return nil, gone
+		}
+	}
+	return res, nil
+}
+
+// temporalWindow is the temporal arm's window: none when the bank disables the arm, the given
+// window, else the analyzer's reading of the query (relative to the question date, or the
+// naive UTC now).
+func (s *Service) temporalWindow(st settings) *temporal.Window {
+	if !st.enableTemporal {
+		return nil
+	}
+	if st.req.TemporalWindow != nil {
+		return st.req.TemporalWindow
+	}
+	if s.d.Analyzer == nil {
+		return nil
+	}
+	ref := s.d.Clock.Now().UTC()
+	if st.req.QuestionDate != nil {
+		ref = *st.req.QuestionDate
+	}
+	return s.d.Analyzer.Analyze(st.req.Query, ref).Window
+}
+
+func strategyBoosts(raw config.JSON) fusion.Boosts {
+	out := fusion.Boosts{}
+	if len(raw) == 0 {
+		return out
+	}
+	v, err := pyjson.Loads(raw)
+	if err != nil {
+		return out
+	}
+	m, _ := v.(*pyjson.OrderedMap)
+	if m == nil {
+		return out
+	}
+	for k, lv := range m.All() {
+		level, _ := lv.(string)
+		out = append(out, fusion.Boost{Strategy: k, Level: level})
+	}
+	return out
+}
+
+func (s *Service) search(ctx context.Context, st settings) (*Result, error) {
+	now, err := scoring.ScoringNow(st.req.QuestionDate, s.d.Clock)
+	if err != nil {
+		return nil, err
+	}
+	st.tracer = trace.New(st.req.Trace)
+	res, err := s.searchStages(ctx, st, now)
+	if err != nil && ctx.Err() == nil {
+		return nil, &SearchError{Class: pyClass(err), Err: err}
+	}
+	return res, err
+}
+
+func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) (*Result, error) {
+	req, cfg, tr := st.req, s.d.Static, st.tracer
+	tr.AddPhase("backend_acquisition", 0, nil)
+	started := clock.MonoNow()
+	mark := started
+	phase := func(name string, details map[string]any) {
+		tr.AddPhase(name, clock.Since(mark), details)
+		mark = clock.MonoNow()
+	}
+
+	var embedding []float64
+	var window *temporal.Window
+	g, gctx := errgroup.WithContext(ctx)
+	g.Go(func() error {
+		if req.QueryEmbedding != nil {
+			embedding = req.QueryEmbedding
+			return nil
+		}
+		var err error
+		embedding, err = s.d.EmbedQuery(gctx, req.Query)
+		return err
+	})
+	g.Go(func() error {
+		window = s.temporalWindow(st)
+		return nil
+	})
+	if err := g.Wait(); err != nil {
+		return nil, err
+	}
+	phase("generate_query_embedding", nil)
+
+	extractStart := clock.MonoNow()
+	q := recall.UnifiedQuery{
+		BankID: req.BankID, FactTypes: st.factTypes, QueryEmbedding: pyfmt.ReprFloatList(embedding),
+		QueryText: req.Query, Limit: st.thinkingBudget, TemporalWindow: window,
+		Filter:           recall.Filter{Tags: req.Tags, TagsMatch: req.TagsMatch, TagGroups: req.TagGroups},
+		EnableTextSearch: st.enableTextSearch, EnableGraph: st.enableGraph,
+	}
+	if req.MinScores != nil {
+		q.MinSemantic, q.MinKeyword = req.MinScores.Semantic, req.MinScores.Keyword
+	}
+	var graph recall.GraphRetriever
+	if st.enableGraph {
+		graph = s.d.Graph
+	}
+	extraction := clock.Since(extractStart)
+	storeStart := clock.MonoNow()
+	arms, err := recall.RetrieveAll(ctx, s.d.Memories, s.d.Pool, recall.ConnectionBudget(req.ConnectionBudget, cfg.RecallConnectionBudget), cfg, q, graph)
+	if err != nil {
+		return nil, err
+	}
+	storeRecall := clock.Since(storeStart)
+	if c := cfg.RecallMaxCandidatesPerSource; c > 0 {
+		arms.Semantic = fusion.CapPerSource(arms.Semantic, c)
+		arms.BM25 = fusion.CapPerSource(arms.BM25, c)
+		arms.Graph = fusion.CapPerSource(arms.Graph, c)
+		if len(arms.Temporal) > 0 {
+			arms.Temporal = fusion.CapPerSource(arms.Temporal, c)
+		}
+	}
+	if storeRecall > 0 {
+		tr.AddPhase("store_recall", storeRecall, map[string]any{"diagnostic": true, "note": "subset of parallel_retrieval"})
+	}
+	phase("parallel_retrieval", map[string]any{"semantic_count": len(arms.Semantic), "bm25_count": len(arms.BM25),
+		"graph_count": len(arms.Graph), "temporal_count": len(arms.Temporal)})
+	if extraction > 0 {
+		tr.AddPhase("retrieval_temporal_extraction", extraction, map[string]any{"diagnostic": true})
+	}
+	if storeRecall > 0 {
+		tr.AddPhase("retrieval_store_recall", storeRecall, map[string]any{"diagnostic": true})
+	}
+	lists := [][]*recall.RetrievalResult{arms.Semantic, arms.BM25, arms.Graph}
+	if len(arms.Temporal) > 0 {
+		lists = append(lists, arms.Temporal)
+	}
+	var merged []*recall.MergedCandidate
+	if st.reranking == Interleave {
+		merged = fusion.InterleaveFusion(lists)
+	} else {
+		merged = fusion.ReciprocalRankFusion(lists, fusion.DefaultK)
+	}
+	boosts := strategyBoosts(cfg.RecallStrategyBoosts)
+	phase("rrf_merge", map[string]any{"candidates_merged": len(merged)})
+	trimmed := fusion.TrimMergedCandidates(merged, st.rerankerMaxCandidates, boosts)
+	merged = trimmed.Kept
+	if trimmed.Dropped > 0 {
+		tr.AddPhase("rerank_prefilter", 0, map[string]any{"kept": len(merged), "dropped": trimmed.Dropped,
+			"max_candidates": st.rerankerMaxCandidates})
+	}
+	tr.AddPhase("hydrate_results", 0, map[string]any{"candidates": len(merged)})
+
+	var scored []*recall.ScoredResult
+	served := ""
+	if st.reranking == CrossEncoder {
+		r, err := s.d.Reranker.Rerank(ctx, req.Query, merged)
+		if err != nil {
+			return nil, err
+		}
+		scored, served = r.Results, r.Provider
+	} else {
+		byRRF := slices.Clone(merged)
+		slices.SortStableFunc(byRRF, func(a, b *recall.MergedCandidate) int {
+			switch {
+			case a.RRFScore > b.RRFScore:
+				return -1
+			case a.RRFScore < b.RRFScore:
+				return 1
+			}
+			return 0
+		})
+		scored = make([]*recall.ScoredResult, len(byRRF))
+		for i, mc := range byRRF {
+			scored[i] = recall.NewScoredResult(mc)
+		}
+	}
+
+	rerankKind := "cross-encoder"
+	if st.reranking != CrossEncoder {
+		rerankKind = st.reranking + "-passthrough"
+	}
+	phase("reranking", map[string]any{"reranker_type": rerankKind, "candidates_reranked": len(scored)})
+	switch {
+	case len(scored) == 0:
+	case st.reranking == Interleave:
+		for _, sr := range scored {
+			sr.Weight = sr.Candidate.RRFScore
+		}
+	default:
+		passthrough := scoring.Stage2Passthrough(st.reranking, served)
+		scoring.ApplyCombinedScoring(scored, now, passthrough, scoring.Config{
+			RecencyAlpha: cfg.RecencyAlpha, TemporalAlpha: scoring.DefaultTemporalAlpha, ProofCountAlpha: scoring.DefaultProofCountAlpha,
+			DecayFunction: cfg.RecencyDecayFunction, LinearWindowDays: cfg.RecencyDecayLinearWindowDays, HalflifeDays: cfg.RecencyDecayHalflifeDays,
+		})
+		scoring.ApplyPostRerankBoost(scored, boosts, passthrough)
+		scoring.SortByWeight(scored)
+	}
+	if req.MinScores != nil {
+		scored, _ = scoring.FilterMinScores(scored, req.MinScores.Reranker, req.MinScores.Final, served)
+	}
+
+	phase("combined_scoring", map[string]any{"candidates_scored": len(scored)})
+	if *req.PreferObservations && slices.Contains(st.factTypes, "observation") &&
+		(slices.Contains(st.factTypes, "world") || slices.Contains(st.factTypes, "experience")) {
+		if scored, err = s.preferObservations(ctx, st, scored); err != nil {
+			return nil, err
+		}
+	}
+
+	top := scored[:min(len(scored), st.thinkingBudget*2)]
+	out := &Result{}
+	chunkTokens := 0
+	chunkStart := clock.MonoNow()
+	if req.IncludeChunks && len(top) > 0 {
+		if out.Chunks, chunkTokens, err = s.chunks(ctx, st, top); err != nil {
+			return nil, err
+		}
+	}
+	if req.IncludeChunks {
+		tr.AddPhase("chunk_fetch", clock.Since(chunkStart), map[string]any{"chunks_returned": len(out.Chunks), "chunk_tokens": chunkTokens})
+	}
+	mark = clock.MonoNow()
+	ids := make([]string, len(top))
+	textByID := make(map[string]string, len(top))
+	for i, sr := range top {
+		ids[i] = sr.ID()
+		textByID[sr.ID()] = sr.Retrieval().Text
+	}
+	sel := budget.SelectFactsWithinBudget(ids, textByID, req.MaxTokens, s.d.Encoding.Count)
+	selected := make(map[string]bool, len(sel.IDs))
+	for _, id := range sel.IDs {
+		selected[id] = true
+	}
+	kept := make([]*recall.ScoredResult, 0, len(sel.IDs))
+	for _, sr := range top {
+		if selected[sr.ID()] {
+			kept = append(kept, sr)
+		}
+	}
+	phase("token_filtering", map[string]any{"results_selected": len(kept), "tokens_used": sel.TotalTokens,
+		"max_tokens": req.MaxTokens, "truncated": sel.Truncated})
+	factTypes := make([]string, len(kept))
+	for i, sr := range kept {
+		factTypes[i] = sr.Retrieval().FactType
+	}
+	serialized := 0
+	if tr.Enabled() {
+		serialized = len(kept)
+	}
+	phase("result_serialization", map[string]any{"results_serialized": serialized})
+	if req.IncludeSourceFacts {
+		if err := s.sourceFacts(ctx, st, kept, out); err != nil {
+			return nil, err
+		}
+		phase("source_fact_fetch", map[string]any{"source_facts_returned": len(out.SourceFacts)})
+	}
+	mark = clock.MonoNow()
+	var entityMap map[string][]pg.RecallEntity
+	if req.IncludeEntities && len(kept) > 0 {
+		if entityMap, err = s.entities(ctx, kept, out); err != nil {
+			return nil, err
+		}
+	}
+	passthrough := st.reranking != CrossEncoder || served == "rrf" || slices.Contains(scoring.RankScoreProviders, served)
+	for _, sr := range kept {
+		sc := Scores{Final: sr.Weight, Semantic: sr.Candidate.ArmScores.Semantic, Keyword: sr.Candidate.ArmScores.Keyword}
+		if !passthrough {
+			v := sr.CrossEncoderScoreNormalized
+			sc.Reranker = &v
+		}
+		if err := checkMetadata(sr.Retrieval()); err != nil {
+			return nil, err
+		}
+		f := Fact{RetrievalResult: sr.Retrieval(), Scores: sc}
+		if ents, ok := entityMap[sr.ID()]; ok {
+			f.Entities = make([]string, len(ents))
+			for i, e := range ents {
+				f.Entities[i] = e.CanonicalName
+			}
+		}
+		if req.IncludeSourceFacts {
+			f.SourceFactIDs = out.SourceFactIDs[sr.ID()]
+		}
+		out.Facts = append(out.Facts, f)
+	}
+	phase("entity_build", map[string]any{"entities_returned": len(out.Entities)})
+	if st.semaphoreWait > 0 {
+		tr.AddPhase("semaphore_wait", st.semaphoreWait, map[string]any{"diagnostic": true})
+	}
+	if !req.Quiet {
+		total := clock.Since(started)
+		lines := []string{trace.QueryLine(st.recallID, req.Query, st.thinkingBudget, req.MaxTokens, req.Tags, string(req.TagsMatch))}
+		lines = append(lines, tr.LogLines(total)...)
+		lines = append(lines, trace.CompleteLine(st.recallID, trace.Summary{Facts: len(kept), FactTokens: sel.TotalTokens,
+			Chunks: len(out.Chunks), ChunkTokens: chunkTokens, Entities: len(out.Entities), FactTypes: factTypes,
+			Total: total, SemaphoreWait: st.semaphoreWait}))
+		slog.InfoContext(ctx, "\n"+strings.Join(lines, "\n"))
+	}
+	return out, nil
+}
+
+// checkMetadata refuses a fact whose stored metadata is not a JSON object, as building the
+// reference's MemoryFact does.
+func checkMetadata(r *recall.RetrievalResult) error {
+	if r.OtherMetadata == nil {
+		return nil
+	}
+	return &pyval.Exception{Class: "ValidationError", Msg: fmt.Sprintf(
+		"1 validation error for MemoryFact\nmetadata\n  Input should be a valid dictionary [type=dict_type, input_value=%s, input_type=%s]"+
+			"\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+		pyval.Repr(r.OtherMetadata), pyval.TypeName(r.OtherMetadata))}
+}

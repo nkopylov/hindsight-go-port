@@ -1,0 +1,41 @@
+{
+ "results": [
+  {
+   "content": null,
+   "tool_calls": [
+    {
+     "id": "mock_forced",
+     "name": "recall",
+     "arguments": {
+      "reason": "mock",
+      "query": "QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü"
+     }
+    }
+   ],
+   "finish_reason": "tool_calls",
+   "input_tokens": 10,
+   "output_tokens": 5
+  }
+ ],
+ "calls": [
+  {
+   "provider": "mock",
+   "model": "mock-model",
+   "messages": [
+    {
+     "role": "user",
+     "content": "QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü Ü"
+    }
+   ],
+   "tools": [
+    "recall",
+    "search_observations",
+    "search_mental_models",
+    "expand",
+    "done"
+   ],
+   "scope": "tools",
+   "temperature": null
+  }
+ ]
+}

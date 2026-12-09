@@ -1,0 +1,32 @@
+# Provider retries (14 §9): hsreplay answers the first extraction request with 429 and the next two
+# with 503; the provider backs off and retries, and both retains complete.
+name: RF08-retry-429-5xx
+corpus: retain-faults
+tags: [errors]
+steps:
+  - name: rate-limited
+    inject_error: {endpoint: chat, status: 429, times: 1}
+    http:
+      method: POST
+      path: /v1/default/banks/rf08-retry/memories
+      body:
+        items:
+          - content: "Joaquim Barreto started a pottery course at the community centre in Porto on Wednesday evenings."
+            timestamp: "2026-09-02T19:00:00+01:00"
+            document_id: pottery
+        async: true
+  - name: server-error
+    inject_error: {endpoint: chat, status: 503, times: 2}
+    http:
+      method: POST
+      path: /v1/default/banks/rf08-retry/memories
+      body:
+        items:
+          - content: "Joaquim Barreto fired his first glazed bowl in the kiln and gave it to his sister Inês."
+            timestamp: "2026-09-09T21:00:00+01:00"
+            document_id: bowl
+        async: true
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/rf08-retry/operations}
+  - dump:
+  - invariants:

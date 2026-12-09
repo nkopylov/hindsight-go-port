@@ -1,0 +1,75 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/hermes-r44/operations/3f0c1a52-0d4e-4b8a-9a51-000000004403",
+  "status": 200,
+  "body": {
+    "operation_id": "3f0c1a52-0d4e-4b8a-9a51-000000004403",
+    "status": "completed",
+    "operation_type": "batch_retain",
+    "id": "3f0c1a52-0d4e-4b8a-9a51-000000004403",
+    "task_type": "batch_retain",
+    "mental_model_id": null,
+    "created_at": "2026-03-01T09:10:00+00:00",
+    "updated_at": "2026-03-01T09:10:00+00:00",
+    "completed_at": "2026-03-01T09:10:00+00:00",
+    "error_message": null,
+    "retry_count": 0,
+    "next_retry_at": null,
+    "progress": null,
+    "result_metadata": {
+      "is_parent": true,
+      "document_id": "20260301_101500_r44abc",
+      "items_count": 1,
+      "total_tokens": 100,
+      "unit_ids_count": 6,
+      "num_sub_batches": 1,
+      "extraction_errors_count": 0
+    },
+    "details": null,
+    "child_operations": [
+      {
+        "operation_id": "141d719c-6975-46c1-b9d7-9f57d5119a11",
+        "status": "completed",
+        "sub_batch_index": 1,
+        "items_count": 1,
+        "error_message": null
+      }
+    ],
+    "task_payload": null
+  },
+  "normalized_body": {
+    "child_operations": [
+      {
+        "error_message": null,
+        "items_count": 1,
+        "operation_id": "OP5",
+        "status": "completed",
+        "sub_batch_index": 1
+      }
+    ],
+    "completed_at": "T0+600.000000",
+    "created_at": "T0+600.000000",
+    "details": null,
+    "error_message": null,
+    "id": "OP8",
+    "mental_model_id": null,
+    "next_retry_at": null,
+    "operation_id": "OP8",
+    "operation_type": "batch_retain",
+    "progress": null,
+    "result_metadata": {
+      "document_id": "20260301_101500_r44abc",
+      "extraction_errors_count": 0,
+      "is_parent": true,
+      "items_count": 1,
+      "num_sub_batches": 1,
+      "total_tokens": 100,
+      "unit_ids_count": 6
+    },
+    "retry_count": 0,
+    "status": "completed",
+    "task_payload": null,
+    "task_type": "batch_retain",
+    "updated_at": "T0+600.000000"
+  }
+}

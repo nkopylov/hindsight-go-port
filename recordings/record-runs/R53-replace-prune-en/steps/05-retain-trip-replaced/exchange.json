@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r53-prune/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Carol White visited Rome in April.",
+        "timestamp": "2026-03-02T10:10:00Z",
+        "document_id": "trip"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r53-prune",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "ca84a7fd-1770-47b5-bd5c-4ca79795206f",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Carol White visited Rome in April.",
+        "document_id": "trip",
+        "timestamp": "T0+90600.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r53-prune",
+    "items_count": 1,
+    "operation_id": "OP6",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

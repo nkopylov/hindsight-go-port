@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -30,7 +31,7 @@ var HermesCalls = map[string][]string{
 // Corpus rules (14 §9 exact mode); a step names the ones it is exempt from in lint_allow.
 const (
 	RuleMultiItem        = "multi_item"         // a retain call carries more than one document
-	RuleNoEventDate      = "no_event_date"      // a retain item without a timestamp (absent, null or "unset")
+	RuleNoEventDate      = "no_event_date"      // a retain item without a timestamp (absent, null, "" or "unset")
 	RuleNoQueryTimestamp = "no_query_timestamp" // a recall without query_timestamp
 	RuleNoTypes          = "no_types"           // a recall without types
 	RuleDuplicateText    = "duplicate_text"     // a retained text already retained in the bank
@@ -114,6 +115,8 @@ type LintReport struct {
 	Hermes    int            // hermes steps checked against their concrete capture
 	Queries   map[string]int // per queries file
 	Banks     map[string]string
+	Dirs      map[string]int // scenarios per corpus directory
+	Dir       string         // the directory Lint was pointed at, when it is one corpus directory
 }
 
 var (
@@ -124,7 +127,10 @@ var (
 // Lint checks the corpus under root (plan P0.14): schema (Load), exact-mode rules, duplicate texts per
 // bank, hermes steps equal to the concrete SDK capture, queries files, and the README coverage table.
 func Lint(root string) (*LintReport, error) {
-	rep := &LintReport{Queries: map[string]int{}, Banks: map[string]string{}}
+	rep := &LintReport{Queries: map[string]int{}, Banks: map[string]string{}, Dirs: map[string]int{}}
+	if isCorpusDir(root) {
+		root, rep.Dir = filepath.Dir(filepath.Clean(root)), filepath.Base(filepath.Clean(root))
+	}
 	files, err := LoadCorpus(root)
 	if err != nil {
 		return nil, err
@@ -141,6 +147,10 @@ func Lint(root string) (*LintReport, error) {
 	for _, f := range files {
 		sc := f.Scenario
 		rep.Scenarios++
+		rep.Dirs[f.Dir]++
+		for _, msg := range lintFamilies(sc) {
+			add(f.Path, "%s", msg)
+		}
 		if prev, ok := names[sc.Name]; ok {
 			add(f.Path, "scenario name %s also used by %s", sc.Name, prev)
 		}
@@ -216,6 +226,11 @@ func Lint(root string) (*LintReport, error) {
 			}
 		}
 	}
+	for _, dir := range slices.Sorted(maps.Keys(MinScenarios)) {
+		if n := rep.Dirs[dir]; n < MinScenarios[dir] {
+			add(filepath.Join(root, dir), "%d scenarios, want >= %d", n, MinScenarios[dir])
+		}
+	}
 	lintQueries(root, names, rep, add)
 	lintCoverage(root, names, add)
 	return rep, nil
@@ -257,7 +272,7 @@ func lintHTTP(st *Step, violate func(rule, format string, a ...any), seen func(b
 			item, _ := it.(map[string]any)
 			id, _ := item["document_id"].(string)
 			docs[id] = true
-			if ts, ok := item["timestamp"]; !ok || ts == nil || ts == "unset" {
+			if ts, ok := item["timestamp"]; !ok || ts == nil || ts == "" || ts == "unset" {
 				violate(RuleNoEventDate, "retain item without timestamp (event_date)")
 			}
 			c, _ := jcs.Marshal(item["content"])
@@ -389,7 +404,15 @@ func lintQueries(root string, names map[string]string, rep *LintReport, add func
 	}
 }
 
-var coverageRe = regexp.MustCompile(`\bS\d+[a-z]?\b`)
+var coverageRe = regexp.MustCompile(`\b[SR]\d+[a-z]?\b`)
+
+// isCorpusDir reports whether dir is one directory of a corpus (corpus/retain) rather than its root:
+// the root holds sdk-bodies.
+func isCorpusDir(dir string) bool {
+	_, own := os.Stat(filepath.Join(dir, "sdk-bodies"))
+	_, parent := os.Stat(filepath.Join(dir, "..", "sdk-bodies"))
+	return own != nil && parent == nil
+}
 
 // lintCoverage checks that every scenario named in the coverage table of corpus/README.md exists.
 func lintCoverage(root string, names map[string]string, add func(where, format string, a ...any)) {

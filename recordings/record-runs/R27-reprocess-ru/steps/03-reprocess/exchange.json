@@ -1,0 +1,15 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r27-reprocess/documents/ozerki-chronicle/reprocess",
+  "status": 200,
+  "body": {
+    "success": true,
+    "operation_id": "901dac4b-e2c2-46a8-b65f-d86d43f979b2",
+    "items_count": 1
+  },
+  "normalized_body": {
+    "items_count": 1,
+    "operation_id": "OP5",
+    "success": true
+  }
+}

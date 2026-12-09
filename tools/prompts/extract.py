@@ -398,7 +398,11 @@ def build_lock(ex: Extractor, manifest_bytes: bytes) -> bytes:
 
 def on_disk() -> set[str]:
     keep = {MANIFEST, LOCK}
-    return {p.relative_to(REPO).as_posix() for p in PROMPTS.rglob("*") if p.is_file() and p not in keep}
+    return {
+        p.relative_to(REPO).as_posix()
+        for p in PROMPTS.rglob("*")
+        if p.is_file() and p not in keep and p.suffix != ".go"
+    }
 
 
 def main() -> int:

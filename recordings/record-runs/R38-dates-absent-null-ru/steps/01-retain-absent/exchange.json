@@ -1,0 +1,41 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r38-dates/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Библиотека на Липовой продлила часы работы по четвергам.",
+        "document_id": "lib-absent"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r38-dates",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "2043ba95-6df7-4eb0-a58e-39ac7d55dede",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Библиотека на Липовой продлила часы работы по четвергам.",
+        "document_id": "lib-absent"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r38-dates",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r13-append/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Дневник поездки: Егор Марчук поедет с ней и возьмёт машину у брата.",
+        "timestamp": "2026-02-20T22:00:00+03:00",
+        "document_id": "suzdal-trip",
+        "tags": [
+          "trip"
+        ],
+        "update_mode": "append"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r13-append",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "f13aa429-7a4c-45e6-ba80-96fe3769346c",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Дневник поездки: Егор Марчук поедет с ней и возьмёт машину у брата.",
+        "document_id": "suzdal-trip",
+        "tags": [
+          "trip"
+        ],
+        "timestamp": "T0-741600.000000",
+        "update_mode": "append"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r13-append",
+    "items_count": 1,
+    "operation_id": "OP5",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

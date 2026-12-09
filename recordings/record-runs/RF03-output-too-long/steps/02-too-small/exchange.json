@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rf03-length/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Maeve Quill baked forty rye loaves for the Elmford fair. [[fake-fault:truncated]] She sold out by noon.",
+        "timestamp": "2026-05-23T08:00:00+01:00",
+        "document_id": "fair"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rf03-length",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "af692c0d-8950-48d5-bea0-f1f3f66431c3",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Maeve Quill baked forty rye loaves for the Elmford fair. [[fake-fault:truncated]] She sold out by noon.",
+        "document_id": "fair",
+        "timestamp": "T0+7164000.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rf03-length",
+    "items_count": 1,
+    "operation_id": "OP4",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

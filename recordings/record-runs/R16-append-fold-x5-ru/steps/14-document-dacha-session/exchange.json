@@ -1,0 +1,67 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r16-fold/documents/dacha-session",
+  "status": 200,
+  "body": {
+    "id": "dacha-session",
+    "bank_id": "r16-fold",
+    "original_text": "[{\"role\": \"user\", \"content\": \"Ход 1: напомни, что Полина Савчук везёт на дачу рассаду.\"}, {\"role\": \"assistant\", \"content\": \"Запомнил, ход 1.\"}, {\"role\": \"user\", \"content\": \"Ход 2: напомни, что Полина Савчук везёт на дачу лопаты.\"}, {\"role\": \"assistant\", \"content\": \"Запомнил, ход 2.\"}, {\"role\": \"user\", \"content\": \"Ход 3: напомни, что Полина Савчук везёт на дачу шланг.\"}, {\"role\": \"assistant\", \"content\": \"Запомнил, ход 3.\"}, {\"role\": \"user\", \"content\": \"Ход 4: напомни, что Полина Савчук везёт на дачу гамак.\"}, {\"role\": \"assistant\", \"content\": \"Запомнил, ход 4.\"}, {\"role\": \"user\", \"content\": \"Ход 5: напомни, что Полина Савчук везёт на дачу мангал.\"}, {\"role\": \"assistant\", \"content\": \"Запомнил, ход 5.\"}]",
+    "content_hash": "6d923a03f9715b5f3def9bdeb2ded97d7c47fc3fcd24964988b7de6ec1f30fe0",
+    "created_at": "2026-03-01T09:04:00+00:00",
+    "updated_at": "2026-03-01T09:04:00+00:00",
+    "memory_unit_count": 10,
+    "nodes_by_fact_type": {
+      "world": 5,
+      "experience": 5,
+      "observation": 0
+    },
+    "tags": [
+      "session:dacha"
+    ],
+    "document_metadata": {
+      "platform": "telegram",
+      "session_id": "dacha"
+    },
+    "retain_params": {
+      "metadata": {
+        "platform": "telegram",
+        "session_id": "dacha"
+      },
+      "event_date": "2026-03-01T10:00:00+03:00",
+      "observation_scopes": "shared"
+    },
+    "observation_scopes": "shared",
+    "attachments": null
+  },
+  "normalized_body": {
+    "attachments": null,
+    "bank_id": "r16-fold",
+    "content_hash": "6d923a03f9715b5f3def9bdeb2ded97d7c47fc3fcd24964988b7de6ec1f30fe0",
+    "created_at": "T0+240.000000",
+    "document_metadata": {
+      "platform": "telegram",
+      "session_id": "dacha"
+    },
+    "id": "dacha-session",
+    "memory_unit_count": 10,
+    "nodes_by_fact_type": {
+      "experience": 5,
+      "observation": 0,
+      "world": 5
+    },
+    "observation_scopes": "shared",
+    "original_text": "[{\"role\": \"user\", \"content\": \"Ход 1: напомни, что Полина Савчук везёт на дачу рассаду.\"}, {\"role\": \"assistant\", \"content\": \"Запомнил, ход 1.\"}, {\"role\": \"user\", \"content\": \"Ход 2: напомни, что Полина Савчук везёт на дачу лопаты.\"}, {\"role\": \"assistant\", \"content\": \"Запомнил, ход 2.\"}, {\"role\": \"user\", \"content\": \"Ход 3: напомни, что Полина Савчук везёт на дачу шланг.\"}, {\"role\": \"assistant\", \"content\": \"Запомнил, ход 3.\"}, {\"role\": \"user\", \"content\": \"Ход 4: напомни, что Полина Савчук везёт на дачу гамак.\"}, {\"role\": \"assistant\", \"content\": \"Запомнил, ход 4.\"}, {\"role\": \"user\", \"content\": \"Ход 5: напомни, что Полина Савчук везёт на дачу мангал.\"}, {\"role\": \"assistant\", \"content\": \"Запомнил, ход 5.\"}]",
+    "retain_params": {
+      "event_date": "T0-7200.000000",
+      "metadata": {
+        "platform": "telegram",
+        "session_id": "dacha"
+      },
+      "observation_scopes": "shared"
+    },
+    "tags": [
+      "session:dacha"
+    ],
+    "updated_at": "T0+240.000000"
+  }
+}

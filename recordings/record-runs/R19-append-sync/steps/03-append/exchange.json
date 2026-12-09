@@ -1,0 +1,57 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r19-append/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Die Chorprobe am 6. März fällt wegen der Orgelreparatur aus.",
+        "timestamp": "2026-02-21T20:05:00+01:00",
+        "document_id": "chor-notizen",
+        "update_mode": "append"
+      }
+    ],
+    "async": false
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r19-append",
+    "items_count": 1,
+    "async": false,
+    "operation_id": null,
+    "operation_ids": null,
+    "usage": {
+      "input_tokens": 2945,
+      "output_tokens": 199,
+      "total_tokens": 3144,
+      "cached_tokens": 0,
+      "thoughts_tokens": 0
+    }
+  },
+  "normalized_request": {
+    "async": false,
+    "items": [
+      {
+        "content": "Die Chorprobe am 6. März fällt wegen der Orgelreparatur aus.",
+        "document_id": "chor-notizen",
+        "timestamp": "T0-654900.000000",
+        "update_mode": "append"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": false,
+    "bank_id": "r19-append",
+    "items_count": 1,
+    "operation_id": null,
+    "operation_ids": null,
+    "success": true,
+    "usage": {
+      "cached_tokens": 0,
+      "input_tokens": 2945,
+      "output_tokens": 199,
+      "thoughts_tokens": 0,
+      "total_tokens": 3144
+    }
+  }
+}

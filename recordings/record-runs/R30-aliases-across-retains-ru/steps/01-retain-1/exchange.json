@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r30-aliases/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Ульяна Пасечник открыла пасеку на окраине села.",
+        "timestamp": "2026-02-11T12:00:00+03:00",
+        "document_id": "honey-1"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r30-aliases",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "2f7656a1-82f7-42e9-bef5-224fc2c623c2",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Ульяна Пасечник открыла пасеку на окраине села.",
+        "document_id": "honey-1",
+        "timestamp": "T0-1555200.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r30-aliases",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

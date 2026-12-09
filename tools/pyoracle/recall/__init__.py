@@ -1,0 +1,69 @@
+"""recall.* oracle functions and the phase-3 oracle registry (plan phase 3 P3.0; research note 05 §11 item 1).
+
+PLANNED names the oracle functions phase-3 tasks add, the hindsight_api target each one calls and the task
+that owns it. A task adds the body with @fn and seeds() rows here (or in the module its plan names) and drops
+its PLANNED entry; recall.planned reports the rest. Functions phase 1 already serves (pyre.tokenize_query,
+tags.where*, tags.fuzzy*, pyiso.*, pyfmt.*) are not repeated.
+"""
+
+import importlib
+import json
+import os
+import subprocess
+import sys
+
+from oracle_fns import OracleArgError, _arg, fn
+
+from . import arms, consolidation, fusion, pgexec, rerank, scoring
+
+PLANNED = {
+    "recall.graph_merge": ("P3.11", "engine.memories.pg.link_expansion:LinkExpansionRetriever.retrieve"),
+    "recall.sanitize_text": ("P3.17", "engine.llm_wrapper:sanitize_text"),
+}
+
+_FACT_TYPES = (
+    "import json\n"
+    "from hindsight_api.engine.response_models import VALID_RECALL_FACT_TYPES\n"
+    "print('\\n' + json.dumps(list(VALID_RECALL_FACT_TYPES)))\n"
+)
+
+
+def _resolves(target):
+    mod, _, attr = target.partition(":")
+    try:
+        obj = importlib.import_module("hindsight_api." + mod)
+        for part in attr.split("."):
+            obj = getattr(obj, part)
+    except (ImportError, AttributeError):
+        return False
+    return callable(obj)
+
+
+@fn("recall.planned")
+def _planned(a):
+    return [
+        {"name": name, "task": task, "target": target, "resolves": _resolves(target)}
+        for name, (task, target) in sorted(PLANNED.items())
+    ]
+
+
+@fn("recall.default_fact_types")
+def _default_fact_types(a):
+    """list(VALID_RECALL_FACT_TYPES) in a child interpreter under PYTHONHASHSEED=hash_seed (this server's -I ignores it)."""
+    seed = _arg(a, "hash_seed", int, 0)
+    if not 0 <= seed <= 4294967295:
+        raise OracleArgError("hash_seed must be in 0..4294967295")
+    env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
+    env["PYTHONHASHSEED"] = str(seed)
+    p = subprocess.run([sys.executable, "-s", "-P", "-c", _FACT_TYPES], env=env, capture_output=True, text=True, check=True)
+    return json.loads(p.stdout.splitlines()[-1])
+
+
+def seeds():
+    return fusion.seeds() + scoring.seeds() + arms.seeds() + pgexec.seeds() + rerank.seeds() + consolidation.seeds() + [
+        ("recall.planned", {}, "ok"),
+        ("recall.default_fact_types", {}, "ok"),
+        ("recall.default_fact_types", {"hash_seed": 0}, "ok"),
+        ("recall.default_fact_types", {"hash_seed": 2}, "ok"),
+        ("recall.default_fact_types", {"hash_seed": -1}, "OracleArgError"),
+    ]

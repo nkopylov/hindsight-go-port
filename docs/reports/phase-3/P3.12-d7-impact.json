@@ -1,0 +1,781 @@
+{
+ "rows": 6857,
+ "non_zh_rows": 6455,
+ "paths_en_ru_de": {
+  "dateparser": 3010,
+  "extract_period": 2484,
+  "no_signal": 961
+ },
+ "dateparser_rows_en_ru_de": 3010,
+ "window_changes": 113,
+ "window_changes_share_of_dateparser_rows": 0.0375,
+ "window_changes_by_lang": {
+  "de": 17,
+  "en": 24,
+  "es": 40,
+  "fr": 16,
+  "it": 8,
+  "pt": 8
+ },
+ "window_changes_by_source": {
+  "golden": 60,
+  "nontemporal": 6,
+  "qa_corpus": 20,
+  "template": 27
+ },
+ "window_changes_null_vs_value": {
+  "null->value": 67,
+  "value->null": 14,
+  "value->value": 32
+ },
+ "best_language_changes": 1290,
+ "best_language_all_locales_on_changed_windows": {
+  "es": 40,
+  "fr": 15,
+  "it": 8,
+  "kab": 3,
+  "nl": 8,
+  "nn": 3,
+  "pt": 8,
+  "rm": 8,
+  "sk": 2,
+  "vi": 18
+ },
+ "examples": [
+  {
+   "id": "t00013",
+   "query": "10 de julio de 2026",
+   "ref": "2024-02-29T12:00:00",
+   "lang": "es",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "es",
+    "window": [
+     "2026-07-10T00:00:00",
+     "2026-07-10T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00023",
+   "query": "3 marzo 2025",
+   "ref": "2024-02-29T12:00:00",
+   "lang": "es",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "es",
+    "window": [
+     "2025-03-03T00:00:00",
+     "2025-03-03T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00028",
+   "query": "5 giorni fa",
+   "ref": "2024-02-29T12:00:00",
+   "lang": "it",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "it",
+    "window": [
+     "2024-02-24T00:00:00",
+     "2024-02-24T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00106",
+   "query": "hace 5 días",
+   "ref": "2024-02-29T12:00:00",
+   "lang": "es",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "es",
+    "window": [
+     "2024-02-24T00:00:00",
+     "2024-02-24T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00115",
+   "query": "il y a 5 jours",
+   "ref": "2024-02-29T12:00:00",
+   "lang": "fr",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": [
+     "2024-01-05T00:00:00",
+     "2024-01-05T23:59:59.999999"
+    ]
+   },
+   "all_locales": {
+    "best_language": "fr",
+    "window": [
+     "2024-02-24T00:00:00",
+     "2024-02-24T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00172",
+   "query": "next week",
+   "ref": "2024-02-29T12:00:00",
+   "lang": "en",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": [
+     "2024-03-07T00:00:00",
+     "2024-03-07T23:59:59.999999"
+    ]
+   },
+   "all_locales": {
+    "best_language": "nl",
+    "window": null
+   }
+  },
+  {
+   "id": "t00246",
+   "query": "o que aconteceu há 5 dias",
+   "ref": "2024-02-29T12:00:00",
+   "lang": "pt",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "pt",
+    "window": [
+     "2024-02-24T00:00:00",
+     "2024-02-24T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00261",
+   "query": "reunión del 10 de julio de 2026",
+   "ref": "2024-02-29T12:00:00",
+   "lang": "es",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "es",
+    "window": [
+     "2026-07-10T00:00:00",
+     "2026-07-10T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00263",
+   "query": "riunione del 3 marzo 2025",
+   "ref": "2024-02-29T12:00:00",
+   "lang": "es",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "es",
+    "window": [
+     "2025-03-03T00:00:00",
+     "2025-03-03T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00264",
+   "query": "réunion du 3 mars 2025",
+   "ref": "2024-02-29T12:00:00",
+   "lang": "fr",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "rm",
+    "window": [
+     "2025-03-03T00:00:00",
+     "2025-03-03T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00369",
+   "query": "10 de julio de 2026",
+   "ref": "2026-01-01T00:00:00",
+   "lang": "es",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "es",
+    "window": [
+     "2026-07-10T00:00:00",
+     "2026-07-10T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00379",
+   "query": "3 marzo 2025",
+   "ref": "2026-01-01T00:00:00",
+   "lang": "es",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "es",
+    "window": [
+     "2025-03-03T00:00:00",
+     "2025-03-03T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00384",
+   "query": "5 giorni fa",
+   "ref": "2026-01-01T00:00:00",
+   "lang": "it",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "it",
+    "window": [
+     "2025-12-27T00:00:00",
+     "2025-12-27T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00462",
+   "query": "hace 5 días",
+   "ref": "2026-01-01T00:00:00",
+   "lang": "es",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "es",
+    "window": [
+     "2025-12-27T00:00:00",
+     "2025-12-27T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00471",
+   "query": "il y a 5 jours",
+   "ref": "2026-01-01T00:00:00",
+   "lang": "fr",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": [
+     "2025-01-05T00:00:00",
+     "2025-01-05T23:59:59.999999"
+    ]
+   },
+   "all_locales": {
+    "best_language": "fr",
+    "window": [
+     "2025-12-27T00:00:00",
+     "2025-12-27T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00528",
+   "query": "next week",
+   "ref": "2026-01-01T00:00:00",
+   "lang": "en",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": [
+     "2026-01-08T00:00:00",
+     "2026-01-08T23:59:59.999999"
+    ]
+   },
+   "all_locales": {
+    "best_language": "nl",
+    "window": null
+   }
+  },
+  {
+   "id": "t00602",
+   "query": "o que aconteceu há 5 dias",
+   "ref": "2026-01-01T00:00:00",
+   "lang": "pt",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "pt",
+    "window": [
+     "2025-12-27T00:00:00",
+     "2025-12-27T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00617",
+   "query": "reunión del 10 de julio de 2026",
+   "ref": "2026-01-01T00:00:00",
+   "lang": "es",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "es",
+    "window": [
+     "2026-07-10T00:00:00",
+     "2026-07-10T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00619",
+   "query": "riunione del 3 marzo 2025",
+   "ref": "2026-01-01T00:00:00",
+   "lang": "es",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "es",
+    "window": [
+     "2025-03-03T00:00:00",
+     "2025-03-03T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00620",
+   "query": "réunion du 3 mars 2025",
+   "ref": "2026-01-01T00:00:00",
+   "lang": "fr",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "rm",
+    "window": [
+     "2025-03-03T00:00:00",
+     "2025-03-03T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00725",
+   "query": "10 de julio de 2026",
+   "ref": "2026-08-03T09:00:00",
+   "lang": "es",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "es",
+    "window": [
+     "2026-07-10T00:00:00",
+     "2026-07-10T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00735",
+   "query": "3 marzo 2025",
+   "ref": "2026-08-03T09:00:00",
+   "lang": "es",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "es",
+    "window": [
+     "2025-03-03T00:00:00",
+     "2025-03-03T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00740",
+   "query": "5 giorni fa",
+   "ref": "2026-08-03T09:00:00",
+   "lang": "it",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "it",
+    "window": [
+     "2026-07-29T00:00:00",
+     "2026-07-29T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00818",
+   "query": "hace 5 días",
+   "ref": "2026-08-03T09:00:00",
+   "lang": "es",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "es",
+    "window": [
+     "2026-07-29T00:00:00",
+     "2026-07-29T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00827",
+   "query": "il y a 5 jours",
+   "ref": "2026-08-03T09:00:00",
+   "lang": "fr",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": [
+     "2026-01-05T00:00:00",
+     "2026-01-05T23:59:59.999999"
+    ]
+   },
+   "all_locales": {
+    "best_language": "fr",
+    "window": [
+     "2026-07-29T00:00:00",
+     "2026-07-29T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00884",
+   "query": "next week",
+   "ref": "2026-08-03T09:00:00",
+   "lang": "en",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": [
+     "2026-08-10T00:00:00",
+     "2026-08-10T23:59:59.999999"
+    ]
+   },
+   "all_locales": {
+    "best_language": "nl",
+    "window": null
+   }
+  },
+  {
+   "id": "t00958",
+   "query": "o que aconteceu há 5 dias",
+   "ref": "2026-08-03T09:00:00",
+   "lang": "pt",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "pt",
+    "window": [
+     "2026-07-29T00:00:00",
+     "2026-07-29T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00973",
+   "query": "reunión del 10 de julio de 2026",
+   "ref": "2026-08-03T09:00:00",
+   "lang": "es",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "es",
+    "window": [
+     "2026-07-10T00:00:00",
+     "2026-07-10T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00975",
+   "query": "riunione del 3 marzo 2025",
+   "ref": "2026-08-03T09:00:00",
+   "lang": "es",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "es",
+    "window": [
+     "2025-03-03T00:00:00",
+     "2025-03-03T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t00976",
+   "query": "réunion du 3 mars 2025",
+   "ref": "2026-08-03T09:00:00",
+   "lang": "fr",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "rm",
+    "window": [
+     "2025-03-03T00:00:00",
+     "2025-03-03T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t01081",
+   "query": "10 de julio de 2026",
+   "ref": "2026-08-09T18:00:00",
+   "lang": "es",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "es",
+    "window": [
+     "2026-07-10T00:00:00",
+     "2026-07-10T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t01091",
+   "query": "3 marzo 2025",
+   "ref": "2026-08-09T18:00:00",
+   "lang": "es",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "es",
+    "window": [
+     "2025-03-03T00:00:00",
+     "2025-03-03T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t01096",
+   "query": "5 giorni fa",
+   "ref": "2026-08-09T18:00:00",
+   "lang": "it",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "it",
+    "window": [
+     "2026-08-04T00:00:00",
+     "2026-08-04T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t01174",
+   "query": "hace 5 días",
+   "ref": "2026-08-09T18:00:00",
+   "lang": "es",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "es",
+    "window": [
+     "2026-08-04T00:00:00",
+     "2026-08-04T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t01183",
+   "query": "il y a 5 jours",
+   "ref": "2026-08-09T18:00:00",
+   "lang": "fr",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": [
+     "2026-01-05T00:00:00",
+     "2026-01-05T23:59:59.999999"
+    ]
+   },
+   "all_locales": {
+    "best_language": "fr",
+    "window": [
+     "2026-08-04T00:00:00",
+     "2026-08-04T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t01240",
+   "query": "next week",
+   "ref": "2026-08-09T18:00:00",
+   "lang": "en",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": [
+     "2026-08-16T00:00:00",
+     "2026-08-16T23:59:59.999999"
+    ]
+   },
+   "all_locales": {
+    "best_language": "nl",
+    "window": null
+   }
+  },
+  {
+   "id": "t01314",
+   "query": "o que aconteceu há 5 dias",
+   "ref": "2026-08-09T18:00:00",
+   "lang": "pt",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "pt",
+    "window": [
+     "2026-08-04T00:00:00",
+     "2026-08-04T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t01329",
+   "query": "reunión del 10 de julio de 2026",
+   "ref": "2026-08-09T18:00:00",
+   "lang": "es",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "es",
+    "window": [
+     "2026-07-10T00:00:00",
+     "2026-07-10T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t01331",
+   "query": "riunione del 3 marzo 2025",
+   "ref": "2026-08-09T18:00:00",
+   "lang": "es",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "es",
+    "window": [
+     "2025-03-03T00:00:00",
+     "2025-03-03T23:59:59.999999"
+    ]
+   }
+  },
+  {
+   "id": "t01332",
+   "query": "réunion du 3 mars 2025",
+   "ref": "2026-08-09T18:00:00",
+   "lang": "fr",
+   "source": "golden",
+   "en_ru_de": {
+    "best_language": "en",
+    "window": null
+   },
+   "all_locales": {
+    "best_language": "rm",
+    "window": [
+     "2025-03-03T00:00:00",
+     "2025-03-03T23:59:59.999999"
+    ]
+   }
+  }
+ ],
+ "golden_rows": 2538,
+ "golden_disagreements_all_locales": 0,
+ "golden_disagreement_examples": []
+}

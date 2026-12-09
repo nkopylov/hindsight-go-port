@@ -1,0 +1,67 @@
+{
+  "scenario": "RF02-drifted-keys",
+  "corpus": "retain-faults",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-drifted",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rf02-drift/memories",
+      "status": 200
+    },
+    {
+      "name": "02-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/rf02-drift/operations",
+      "status": 200
+    },
+    {
+      "name": "03-dump",
+      "kind": "dump",
+      "dump": "steps/03-dump/dump"
+    },
+    {
+      "name": "04-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 3,
+      "embeddings": 3
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 6058,
+          "completion_tokens": 215,
+          "total_tokens": 6273
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1
+        },
+        "upstream": {
+          "prompt_tokens": 41,
+          "total_tokens": 41
+        }
+      }
+    }
+  }
+}

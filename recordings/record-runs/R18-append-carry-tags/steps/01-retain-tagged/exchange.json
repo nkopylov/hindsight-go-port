@@ -1,0 +1,51 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r18-carry/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Wenna Carrow agreed to look after the neighbours' cat Biscuit from 2 to 9 March.",
+        "timestamp": "2026-02-25T17:00:00+00:00",
+        "document_id": "cat-sitting",
+        "tags": [
+          "home",
+          "pets"
+        ]
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r18-carry",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "7fea5ce6-106a-4d2a-87b3-620f5807339c",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Wenna Carrow agreed to look after the neighbours' cat Biscuit from 2 to 9 March.",
+        "document_id": "cat-sitting",
+        "tags": [
+          "home",
+          "pets"
+        ],
+        "timestamp": "T0-316800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r18-carry",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

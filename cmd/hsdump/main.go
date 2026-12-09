@@ -96,6 +96,9 @@ func diffCmd(args []string) error {
 	if err != nil {
 		return err
 	}
+	for _, n := range rep.Notes {
+		fmt.Fprintln(os.Stderr, "note: "+n)
+	}
 	if !rep.Empty() {
 		fmt.Print(rep.String())
 		os.Exit(1)

@@ -1,0 +1,63 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/r28-entities/memories",
+  "request": {
+    "items": [
+      {
+        "content": "С. Остапенко попросила купить новую гончарную печь для кружка.",
+        "timestamp": "2026-02-16T10:00:00+03:00",
+        "document_id": "ceramics-2",
+        "entities": [
+          {
+            "text": "С. Остапенко",
+            "type": "PERSON"
+          },
+          {
+            "text": "дом культуры «заря»"
+          }
+        ],
+        "resolve_entities": false
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "r28-entities",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "da4d77aa-bb08-4018-9087-628f40a50572",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "С. Остапенко попросила купить новую гончарную печь для кружка.",
+        "document_id": "ceramics-2",
+        "entities": [
+          {
+            "text": "С. Остапенко",
+            "type": "PERSON"
+          },
+          {
+            "text": "дом культуры «заря»"
+          }
+        ],
+        "resolve_entities": false,
+        "timestamp": "T0-1130400.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "r28-entities",
+    "items_count": 1,
+    "operation_id": "OP4",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

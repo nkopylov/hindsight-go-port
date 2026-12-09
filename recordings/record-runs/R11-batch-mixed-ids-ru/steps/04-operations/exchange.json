@@ -1,0 +1,19 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/r11-batch/operations",
+  "status": 200,
+  "body": {
+    "bank_id": "r11-batch",
+    "total": 0,
+    "limit": 20,
+    "offset": 0,
+    "operations": []
+  },
+  "normalized_body": {
+    "bank_id": "r11-batch",
+    "limit": 20,
+    "offset": 0,
+    "operations": [],
+    "total": 0
+  }
+}

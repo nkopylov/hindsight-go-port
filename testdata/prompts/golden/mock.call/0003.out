@@ -1,0 +1,73 @@
+{
+ "results": [
+  {
+   "content": {
+    "facts": [
+     {
+      "what": "Anna started at Siemens in Munich.",
+      "when": "N/A",
+      "where": "N/A",
+      "who": "N/A",
+      "why": "N/A",
+      "fact_kind": "conversation",
+      "fact_type": "world",
+      "entities": [
+       {
+        "text": "Anna"
+       },
+       {
+        "text": "Siemens"
+       },
+       {
+        "text": "Munich"
+       }
+      ]
+     },
+     {
+      "what": "She takes the S-Bahn daily.",
+      "when": "N/A",
+      "where": "N/A",
+      "who": "N/A",
+      "why": "N/A",
+      "fact_kind": "conversation",
+      "fact_type": "world",
+      "entities": [
+       {
+        "text": "She"
+       },
+       {
+        "text": "Bahn"
+       }
+      ]
+     }
+    ]
+   },
+   "usage": {
+    "input_tokens": 10,
+    "output_tokens": 5,
+    "total_tokens": 15,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0
+   }
+  }
+ ],
+ "calls": [
+  {
+   "provider": "mock",
+   "model": "mock-model",
+   "messages": [
+    {
+     "role": "system",
+     "content": "S"
+    },
+    {
+     "role": "user",
+     "content": "Anna started at Siemens in Munich. She takes the S-Bahn daily."
+    }
+   ],
+   "response_format": "None",
+   "scope": "retain_extract_facts",
+   "temperature": null
+  }
+ ]
+}

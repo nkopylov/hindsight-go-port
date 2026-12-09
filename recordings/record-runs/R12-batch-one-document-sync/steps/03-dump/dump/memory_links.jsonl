@@ -1,0 +1,9 @@
+{"bank_id":"r12-batch","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU1","link_type":"semantic","to_unit_id":"MU1","weight":1}
+{"bank_id":"r12-batch","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU1","link_type":"temporal","to_unit_id":"MU2","weight":0.9861111111111112}
+{"bank_id":"r12-batch","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU1","link_type":"temporal","to_unit_id":"MU3","weight":0.9722222222222222}
+{"bank_id":"r12-batch","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU2","link_type":"semantic","to_unit_id":"MU2","weight":1}
+{"bank_id":"r12-batch","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU2","link_type":"temporal","to_unit_id":"MU1","weight":0.9861111111111112}
+{"bank_id":"r12-batch","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU2","link_type":"temporal","to_unit_id":"MU3","weight":0.9861111111111112}
+{"bank_id":"r12-batch","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU3","link_type":"semantic","to_unit_id":"MU3","weight":1}
+{"bank_id":"r12-batch","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU3","link_type":"temporal","to_unit_id":"MU1","weight":0.9722222222222222}
+{"bank_id":"r12-batch","created_at":"T0+0.000000","entity_id":null,"from_unit_id":"MU3","link_type":"temporal","to_unit_id":"MU2","weight":0.9861111111111112}

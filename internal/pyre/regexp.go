@@ -47,8 +47,11 @@ func (re *Regexp) GroupIndex(name string) (int, bool) {
 // \w \d \s \b, IGNORECASE matching, \Z, {,n} and (?P<name>...) groups. Flags go inline at the start,
 // so re.compile(p, re.IGNORECASE) is Compile("(?i)" + p). Verbose, ASCII and locale flags, scoped
 // flags, conditionals and \N{...} are rejected.
-func Compile(pattern string) (*Regexp, error) {
-	tr, names, err := translate(pattern)
+func Compile(pattern string) (*Regexp, error) { return CompileClasses(pattern, reClasses) }
+
+// CompileClasses is Compile with \w \d \s (and \b \B) standing for the sets of cls.
+func CompileClasses(pattern string, cls *Classes) (*Regexp, error) {
+	tr, names, err := translate(pattern, cls)
 	if err != nil {
 		return nil, err
 	}

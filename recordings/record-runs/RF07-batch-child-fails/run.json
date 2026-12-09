@@ -1,0 +1,71 @@
+{
+  "scenario": "RF07-batch-child-fails",
+  "corpus": "retain-faults",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-restart_server",
+      "kind": "restart_server"
+    },
+    {
+      "name": "02-batch",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rf07-batch/memories",
+      "status": 200
+    },
+    {
+      "name": "03-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/rf07-batch/operations",
+      "status": 200
+    },
+    {
+      "name": "04-dump",
+      "kind": "dump",
+      "dump": "steps/04-dump/dump"
+    },
+    {
+      "name": "05-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 8,
+      "embeddings": 4
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 8,
+          "completion_tokens": 2,
+          "total_tokens": 10
+        },
+        "upstream": {
+          "prompt_tokens": 17855,
+          "completion_tokens": 256,
+          "total_tokens": 18111
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 2,
+          "total_tokens": 2
+        },
+        "upstream": {
+          "prompt_tokens": 67,
+          "total_tokens": 67
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+ "name": "entry-corpus-R10-batch-no-ids-de",
+ "description": "P2.29: the accepted retain requests of corpus/retain/R10-batch-no-ids-de.yaml through retain_batch_async with the retain.completed outbox factory, as the worker (async: a processing operation row, then completion) and the sync HTTP path (return_usage) call it; then the invariants.",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "r10-batch"
+   }
+  },
+  {
+   "name": "02-operation",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, worker_id, claimed_at, task_payload, result_metadata) VALUES ('00000000-0000-4000-8000-000000002711', 'r10-batch', 'retain', 'processing', 'drive', now(), '{}'::jsonb, '{}'::jsonb)"
+   }
+  },
+  {
+   "name": "03-retain-batch",
+   "op": "retain_batch_async",
+   "args": {
+    "bank_id": "r10-batch",
+    "contents": [
+     {
+      "content": "Anke Brakel hat den Schlüssel für das Vereinsheim an Bernd Dohmen übergeben.",
+      "event_date": {
+       "$dt": "2026-02-24T10:00:00+01:00"
+      }
+     },
+     {
+      "content": "Bernd Dohmen öffnet das Vereinsheim ab März jeden Dienstag um 18 Uhr.",
+      "event_date": {
+       "$dt": "2026-02-24T10:05:00+01:00"
+      }
+     },
+     {
+      "content": "Die Heizung im Vereinsheim wird am 3. März vom Installateur Lutz Grabbe gewartet.",
+      "event_date": {
+       "$dt": "2026-02-24T10:10:00+01:00"
+      }
+     }
+    ],
+    "outbox": true,
+    "operation_id": "00000000-0000-4000-8000-000000002711"
+   },
+   "dump": true
+  },
+  {
+   "name": "04-complete",
+   "op": "engine._mark_operation_completed",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000002711"
+   }
+  },
+  {
+   "name": "05-invariants",
+   "op": "invariants",
+   "args": {}
+  }
+ ]
+}

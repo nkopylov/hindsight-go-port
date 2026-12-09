@@ -1,0 +1,134 @@
+{
+  "$defs": {
+    "Labels": {
+      "properties": {
+        "topic": {
+          "anyOf": [
+            {
+              "enum": [
+                "health",
+                "school"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What the fact is about",
+          "title": "Topic"
+        },
+        "mood": {
+          "description": "mood",
+          "items": {
+            "enum": [
+              "happy",
+              "sad"
+            ],
+            "type": "string"
+          },
+          "title": "Mood",
+          "type": "array"
+        }
+      },
+      "title": "Labels",
+      "type": "object"
+    },
+    "LabelsFact": {
+      "properties": {
+        "when": {
+          "description": "When it happened. 'N/A' if unknown.",
+          "title": "When",
+          "type": "string"
+        },
+        "where": {
+          "description": "Location if relevant. 'N/A' if none.",
+          "title": "Where",
+          "type": "string"
+        },
+        "who": {
+          "description": "People involved with relationships. 'N/A' if general.",
+          "title": "Who",
+          "type": "string"
+        },
+        "fact_kind": {
+          "default": "conversation",
+          "description": "'event' or 'conversation'",
+          "title": "Fact Kind",
+          "type": "string"
+        },
+        "occurred_start": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ISO timestamp for events",
+          "title": "Occurred Start"
+        },
+        "occurred_end": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ISO timestamp for event end",
+          "title": "Occurred End"
+        },
+        "fact_type": {
+          "description": "'world' = objective/external facts. 'assistant' = first-person actions, experiences, or observations by the speaker.",
+          "enum": [
+            "world",
+            "assistant"
+          ],
+          "title": "Fact Type",
+          "type": "string"
+        },
+        "entities": {
+          "description": "Leave empty — labels-only mode",
+          "items": {
+            "type": "string"
+          },
+          "title": "Entities",
+          "type": "array"
+        },
+        "labels": {
+          "$ref": "#/$defs/Labels",
+          "description": "Classification labels for this fact. Fill each applicable field; leave others null/empty."
+        }
+      },
+      "required": [
+        "when",
+        "where",
+        "who",
+        "fact_type",
+        "labels"
+      ],
+      "title": "LabelsFact",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "facts": {
+      "items": {
+        "$ref": "#/$defs/LabelsFact"
+      },
+      "title": "Facts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "facts"
+  ],
+  "title": "LabelsResponse",
+  "type": "object"
+}

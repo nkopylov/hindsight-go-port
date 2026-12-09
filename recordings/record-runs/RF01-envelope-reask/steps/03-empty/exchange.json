@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rf01-envelope/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Simon Ashdown ordered new hymn books from a printer in Norwich. [[fake-fault:empty:1]] The books arrive before Whitsun.",
+        "timestamp": "2026-03-04T09:00:00+00:00",
+        "document_id": "hymns"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rf01-envelope",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "d6c228c2-8d53-48bb-8f93-fd277d9141fd",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Simon Ashdown ordered new hymn books from a printer in Norwich. [[fake-fault:empty:1]] The books arrive before Whitsun.",
+        "document_id": "hymns",
+        "timestamp": "T0+259200.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rf01-envelope",
+    "items_count": 1,
+    "operation_id": "OP4",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}
