@@ -1,0 +1,32 @@
+# Reflect high: full forced ladder, then read_mental_models and expand on free turns.
+name: R03-high-expand-read
+corpus: p5
+steps:
+  - name: retain-1
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r03/memories
+      body: {"items": [{"content": "Ilse Brandvold keeps a community garden behind the old tram depot. She grows pumpkins there every autumn.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "p5-r03-1"}], "async": true}
+  - name: retain-2
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r03/memories
+      body: {"items": [{"content": "Ilse Brandvold gave the largest pumpkin to the depot school last October.", "timestamp": "2026-02-12T09:00:00+01:00", "document_id": "p5-r03-2"}], "async": true}
+  - name: retain-3
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r03/memories
+      body: {"items": [{"content": "Mats Okafor joined the garden in January and planted a row of leeks.", "timestamp": "2026-02-14T09:00:00+01:00", "document_id": "p5-r03-3"}], "async": true}
+  - name: create-mm
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r03/mental-models
+      capture: {"mm_id": "mental_model_id"}
+      body: {"name": "Garden", "source_query": "What grows in the community garden?"}
+  - name: reflect-high
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r03/reflect
+      body: {"query": "What does Ilse grow in her garden?", "budget": "high", "include": {"facts": {}, "tool_calls": {}}}
+  - dump:
+  - invariants:

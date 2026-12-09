@@ -1,0 +1,11 @@
+# Reflect on a bank that does not exist: the bank is created without a template and the loop runs on nothing.
+name: R20-missing-bank
+corpus: p5
+steps:
+  - name: reflect-missing-bank
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r20/reflect
+      body: {"query": "What does anyone grow?", "budget": "low", "include": {"facts": {}, "tool_calls": {}}}
+  - dump:
+  - invariants:

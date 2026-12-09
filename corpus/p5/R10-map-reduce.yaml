@@ -1,0 +1,113 @@
+# Small REFLECT_MAX_CONTEXT_TOKENS over many observations: split synthesis, map calls then one reduce call.
+name: R10-map-reduce
+corpus: p5
+steps:
+  - name: retain-1
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r10/memories
+      body: {"items": [{"content": "Ilse Brandvold planted kale in bed 1 of the depot garden on a Monday morning and watered it with rain from the north tank.", "timestamp": "2026-01-01T09:00:00+01:00", "document_id": "p5-r10-1"}], "async": true}
+  - name: retain-2
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r10/memories
+      body: {"items": [{"content": "Ilse Brandvold planted chard in bed 2 of the depot garden on a Tuesday morning and watered it with rain from the south tank.", "timestamp": "2026-01-02T09:00:00+01:00", "document_id": "p5-r10-2"}], "async": true}
+  - name: retain-3
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r10/memories
+      body: {"items": [{"content": "Ilse Brandvold planted beans in bed 3 of the depot garden on a Wednesday morning and watered it with rain from the east tank.", "timestamp": "2026-01-03T09:00:00+01:00", "document_id": "p5-r10-3"}], "async": true}
+  - name: retain-4
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r10/memories
+      body: {"items": [{"content": "Ilse Brandvold planted peas in bed 4 of the depot garden on a Thursday morning and watered it with rain from the west tank.", "timestamp": "2026-01-04T09:00:00+01:00", "document_id": "p5-r10-4"}], "async": true}
+  - name: retain-5
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r10/memories
+      body: {"items": [{"content": "Ilse Brandvold planted onions in bed 5 of the depot garden on a Friday morning and watered it with rain from the copper tank.", "timestamp": "2026-01-05T09:00:00+01:00", "document_id": "p5-r10-5"}], "async": true}
+  - name: retain-6
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r10/memories
+      body: {"items": [{"content": "Ilse Brandvold planted garlic in bed 6 of the depot garden on a Saturday morning and watered it with rain from the green tank.", "timestamp": "2026-01-06T09:00:00+01:00", "document_id": "p5-r10-6"}], "async": true}
+  - name: retain-7
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r10/memories
+      body: {"items": [{"content": "Ilse Brandvold planted carrots in bed 7 of the depot garden on a Sunday morning and watered it with rain from the blue tank.", "timestamp": "2026-01-07T09:00:00+01:00", "document_id": "p5-r10-7"}], "async": true}
+  - name: retain-8
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r10/memories
+      body: {"items": [{"content": "Ilse Brandvold planted beets in bed 8 of the depot garden on a Monday morning and watered it with rain from the red tank.", "timestamp": "2026-01-08T09:00:00+01:00", "document_id": "p5-r10-8"}], "async": true}
+  - name: retain-9
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r10/memories
+      body: {"items": [{"content": "Ilse Brandvold planted radishes in bed 9 of the depot garden on a Tuesday morning and watered it with rain from the grey tank.", "timestamp": "2026-01-09T09:00:00+01:00", "document_id": "p5-r10-9"}], "async": true}
+  - name: retain-10
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r10/memories
+      body: {"items": [{"content": "Ilse Brandvold planted lettuce in bed 10 of the depot garden on a Wednesday morning and watered it with rain from the tin tank.", "timestamp": "2026-01-10T09:00:00+01:00", "document_id": "p5-r10-10"}], "async": true}
+  - name: retain-11
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r10/memories
+      body: {"items": [{"content": "Ilse Brandvold planted spinach in bed 11 of the depot garden on a Thursday morning and watered it with rain from the oak tank.", "timestamp": "2026-01-11T09:00:00+01:00", "document_id": "p5-r10-11"}], "async": true}
+  - name: retain-12
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r10/memories
+      body: {"items": [{"content": "Ilse Brandvold planted fennel in bed 12 of the depot garden on a Friday morning and watered it with rain from the clay tank.", "timestamp": "2026-01-12T09:00:00+01:00", "document_id": "p5-r10-12"}], "async": true}
+  - name: retain-13
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r10/memories
+      body: {"items": [{"content": "Ilse Brandvold planted parsnips in bed 13 of the depot garden on a Saturday morning and watered it with rain from the brick tank.", "timestamp": "2026-01-13T09:00:00+01:00", "document_id": "p5-r10-13"}], "async": true}
+  - name: retain-14
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r10/memories
+      body: {"items": [{"content": "Ilse Brandvold planted turnips in bed 14 of the depot garden on a Sunday morning and watered it with rain from the stone tank.", "timestamp": "2026-01-14T09:00:00+01:00", "document_id": "p5-r10-14"}], "async": true}
+  - name: retain-15
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r10/memories
+      body: {"items": [{"content": "Ilse Brandvold planted celery in bed 15 of the depot garden on a Monday morning and watered it with rain from the iron tank.", "timestamp": "2026-01-15T09:00:00+01:00", "document_id": "p5-r10-15"}], "async": true}
+  - name: retain-16
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r10/memories
+      body: {"items": [{"content": "Ilse Brandvold planted squash in bed 16 of the depot garden on a Tuesday morning and watered it with rain from the zinc tank.", "timestamp": "2026-01-16T09:00:00+01:00", "document_id": "p5-r10-16"}], "async": true}
+  - name: retain-17
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r10/memories
+      body: {"items": [{"content": "Ilse Brandvold planted corn in bed 17 of the depot garden on a Wednesday morning and watered it with rain from the slate tank.", "timestamp": "2026-01-17T09:00:00+01:00", "document_id": "p5-r10-17"}], "async": true}
+  - name: retain-18
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r10/memories
+      body: {"items": [{"content": "Ilse Brandvold planted basil in bed 18 of the depot garden on a Thursday morning and watered it with rain from the pine tank.", "timestamp": "2026-01-18T09:00:00+01:00", "document_id": "p5-r10-18"}], "async": true}
+  - name: retain-19
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r10/memories
+      body: {"items": [{"content": "Ilse Brandvold planted thyme in bed 19 of the depot garden on a Friday morning and watered it with rain from the birch tank.", "timestamp": "2026-01-19T09:00:00+01:00", "document_id": "p5-r10-19"}], "async": true}
+  - name: retain-20
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r10/memories
+      body: {"items": [{"content": "Ilse Brandvold planted sage in bed 20 of the depot garden on a Saturday morning and watered it with rain from the elm tank.", "timestamp": "2026-01-20T09:00:00+01:00", "document_id": "p5-r10-20"}], "async": true}
+  - restart_server:
+      env: {"HINDSIGHT_API_REFLECT_MAX_CONTEXT_TOKENS": "1200"}
+  - name: reflect-map-reduce
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r10/reflect
+      body: {"query": "Which crops did Ilse plant in the depot garden?", "budget": "mid", "include": {"facts": {}, "tool_calls": {}}}
+  - dump:
+  - invariants:

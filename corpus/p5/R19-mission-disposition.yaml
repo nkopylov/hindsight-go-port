@@ -1,0 +1,31 @@
+# Bank mission with {x} and {{y}} braces and a non-neutral disposition in the reflect prompts.
+name: R19-mission-disposition
+corpus: p5
+steps:
+  - name: create-bank
+    http:
+      method: PUT
+      path: /v1/default/banks/p5-r19
+      body: {"mission": "Keep track of the {garden} and its {{beds}}.", "reflect_mission": "Answer like a gardener: name the {crop} and the {{season}}.", "disposition": {"skepticism": 5, "literalism": 1, "empathy": 4}}
+  - name: retain-1
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r19/memories
+      body: {"items": [{"content": "Ilse Brandvold keeps a community garden behind the old tram depot. She grows pumpkins there every autumn.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "p5-r19-1"}], "async": true}
+  - name: retain-2
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r19/memories
+      body: {"items": [{"content": "Ilse Brandvold gave the largest pumpkin to the depot school last October.", "timestamp": "2026-02-12T09:00:00+01:00", "document_id": "p5-r19-2"}], "async": true}
+  - name: retain-3
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r19/memories
+      body: {"items": [{"content": "Mats Okafor joined the garden in January and planted a row of leeks.", "timestamp": "2026-02-14T09:00:00+01:00", "document_id": "p5-r19-3"}], "async": true}
+  - name: reflect-mission
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r19/reflect
+      body: {"query": "What does Ilse grow in her garden?", "budget": "mid", "include": {"facts": {}, "tool_calls": {}}}
+  - dump:
+  - invariants:

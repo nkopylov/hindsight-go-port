@@ -1,0 +1,49 @@
+{
+  "key": "27574b608d52bf82a3686a88f983dd9c7faee03bfcc374057bce3543e7c63809",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "You extract evidence from retrieved memory data. You MUST ONLY use information from the provided data. NEVER make up names, people, events, or entities.\n\nOutput a markdown bulleted list of factual claims relevant to the question. For EVERY claim:\n- state the fact in one sentence, in the same language as the question;\n- append its provenance in parentheses, exactly: (mentioned_at: <ISO date or unknown>; occurred: <ISO date/range or unknown>; memory_ids: <comma-separated ids>)\n\nRules:\n- Be exhaustive over RELEVANT evidence; skip clearly irrelevant entries.\n- Do NOT synthesize, conclude, resolve conflicts, or answer the question — report conflicting claims as separate bullets with their dates; a later pass reconciles them.\n- Copy memory ids exactly as they appear in the data.\n- If nothing in the data is relevant, output exactly: (no relevant evidence)",
+          "role": "system"
+        },
+        {
+          "content": "## Retrieved Data (extract relevant claims from this data)\n\n### From recall:\n```json\n{\"query\": \"crops Ilse planted\", \"chunks\": {\"c19\": {\"chunk_text\": \"Ilse Brandvold planted squash in bed 16 of the depot garden on a Tuesday morning and watered it with rain from the zinc tank.\", \"mentioned_at\": \"2026-01-16 08:00\"}, \"c20\": {\"chunk_text\": \"Ilse Brandvold planted carrots in bed 7 of the depot garden on a Sunday morning and watered it with rain from the blue tank.\", \"mentioned_at\": \"2026-01-07 08:00\"}}}\n```\n\n## Question\nWhich crops did Ilse plant in the depot garden?\n\n## Instructions\nList every claim in the retrieved data relevant to the question, one bullet per claim, each with its (mentioned_at: ...; occurred: ...; memory_ids: ...) provenance. Do not answer the question.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna"
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "chatcmpl-stub",
+        "object": "chat.completion",
+        "created": 1796843461,
+        "model": "openai/gpt-6-luna",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "- Ilse planted crops in numbered beds (mentioned_at: unknown; occurred: unknown; memory_ids: o1)"
+            },
+            "finish_reason": "stop",
+            "logprobs": null
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 254,
+          "completion_tokens": 13,
+          "total_tokens": 267
+        }
+      }
+    }
+  ]
+}

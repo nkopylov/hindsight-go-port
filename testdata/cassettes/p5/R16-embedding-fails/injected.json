@@ -1,0 +1,18 @@
+[
+  {
+    "step": "04-reflect-embedding-fails",
+    "endpoint": "embeddings",
+    "ordinal": 1,
+    "keys": [
+      "6990e88edcfe9611e89ed8519e54ab1c77be0b7b33ceb129259cb6791f3687fa"
+    ],
+    "status": 400,
+    "body": {
+      "error": {
+        "code": 400,
+        "message": "hsreplay injected_error: embeddings status 400",
+        "type": "injected_error"
+      }
+    }
+  }
+]

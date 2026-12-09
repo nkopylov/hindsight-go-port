@@ -1,0 +1,7 @@
+{"seq": 1, "step": "extract_facts", "tools": [], "rule": 1, "label": "1: extract_facts"}
+{"seq": 2, "step": "extract_facts", "tools": [], "rule": 1, "label": "1: extract_facts"}
+{"seq": 3, "step": "extract_facts", "tools": [], "rule": 1, "label": "1: extract_facts"}
+{"seq": 4, "step": "reflect", "tools": ["search_observations"], "rule": 4, "label": "4: reflect"}
+{"seq": 5, "step": "reflect", "tools": ["recall"], "rule": 4, "label": "4: reflect"}
+{"seq": 6, "step": "reflect", "tools": ["search_observations", "recall", "expand", "answer_ready"], "rule": 3, "label": "3: reflect"}
+{"seq": 7, "step": "reflect", "tools": ["done"], "rule": 2, "label": "2: reflect"}

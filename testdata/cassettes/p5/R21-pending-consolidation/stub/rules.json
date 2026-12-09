@@ -1,0 +1,10 @@
+{
+ "builtin": 1,
+ "rules": [
+  "0: connection_probe",
+  "1: extract_facts",
+  "2: reflect",
+  "3: reflect",
+  "4: reflect"
+ ]
+}

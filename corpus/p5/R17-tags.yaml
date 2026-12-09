@@ -1,0 +1,36 @@
+# Reflect with tags, tag_groups (fuzzy resolution) and fact_types without observations.
+name: R17-tags
+corpus: p5
+steps:
+  - name: retain-1
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r17/memories
+      body: {"items": [{"content": "Ilse Brandvold keeps a community garden behind the old tram depot. She grows pumpkins there every autumn.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "p5-r17-1", "tags": ["team:alpha"]}], "async": true}
+  - name: retain-2
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r17/memories
+      body: {"items": [{"content": "Ilse Brandvold gave the largest pumpkin to the depot school last October.", "timestamp": "2026-02-12T09:00:00+01:00", "document_id": "p5-r17-2", "tags": ["team:alpha", "season:autumn"]}], "async": true}
+  - name: retain-3
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r17/memories
+      body: {"items": [{"content": "Mats Okafor joined the garden in January and planted a row of leeks.", "timestamp": "2026-02-14T09:00:00+01:00", "document_id": "p5-r17-3", "tags": ["team:beta"]}], "async": true}
+  - name: reflect-tags
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r17/reflect
+      body: {"query": "What does Ilse grow in her garden?", "budget": "low", "tags": ["team:alpha"], "tags_match": "any", "include": {"facts": {}, "tool_calls": {}}}
+  - name: reflect-tag-groups
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r17/reflect
+      body: {"query": "Who planted leeks?", "budget": "low", "tag_groups": [{"or": [{"tags": ["team:betta"], "resolve": "fuzzy"}, {"tags": ["season:autumn"], "match": "all"}]}], "include": {"facts": {}, "tool_calls": {}}}
+  - name: reflect-world-only
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r17/reflect
+      body: {"query": "Who gave a pumpkin to the school?", "budget": "low", "fact_types": ["world", "experience"], "include": {"facts": {}, "tool_calls": {}}}
+  - dump:
+  - invariants:

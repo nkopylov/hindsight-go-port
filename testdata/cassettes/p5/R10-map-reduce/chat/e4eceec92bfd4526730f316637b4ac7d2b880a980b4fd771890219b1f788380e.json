@@ -1,0 +1,49 @@
+{
+  "key": "e4eceec92bfd4526730f316637b4ac7d2b880a980b4fd771890219b1f788380e",
+  "key_obj": {
+    "body": {
+      "messages": [
+        {
+          "content": "You extract evidence from retrieved memory data. You MUST ONLY use information from the provided data. NEVER make up names, people, events, or entities.\n\nOutput a markdown bulleted list of factual claims relevant to the question. For EVERY claim:\n- state the fact in one sentence, in the same language as the question;\n- append its provenance in parentheses, exactly: (mentioned_at: <ISO date or unknown>; occurred: <ISO date/range or unknown>; memory_ids: <comma-separated ids>)\n\nRules:\n- Be exhaustive over RELEVANT evidence; skip clearly irrelevant entries.\n- Do NOT synthesize, conclude, resolve conflicts, or answer the question — report conflicting claims as separate bullets with their dates; a later pass reconciles them.\n- Copy memory ids exactly as they appear in the data.\n- If nothing in the data is relevant, output exactly: (no relevant evidence)",
+          "role": "system"
+        },
+        {
+          "content": "## Retrieved Data (extract relevant claims from this data)\n\n### From recall:\n```json\n{\"query\": \"crops Ilse planted\", \"memories\": [{\"id\": \"f1\", \"text\": \"Ilse Brandvold planted garlic in bed 6 of the depot garden on a Saturday morning and watered it with rain from the green tank. | Involving: Ilse Brandvold, Saturday\", \"fact_type\": \"world\", \"entities\": [\"Ilse Brandvold\", \"Saturday\"], \"mentioned_at\": \"2026-01-06 08:00\"}, {\"id\": \"f2\", \"text\": \"Ilse Brandvold planted parsnips in bed 13 of the depot garden on a Saturday morning and watered it with rain from the brick tank. | Involving: Ilse Brandvold, Saturday\", \"fact_type\": \"world\", \"entities\": [\"Ilse Brandvold\", \"Saturday\"], \"mentioned_at\": \"2026-01-13 08:00\"}, {\"id\": \"f3\", \"text\": \"Ilse Brandvold planted kale in bed 1 of the depot garden on a Monday morning and watered it with rain from the north tank. | Involving: Ilse Brandvold, Monday\", \"fact_type\": \"world\", \"entities\": [\"Ilse Brandvold\", \"Monday\"], \"mentioned_at\": \"2026-01-01 08:00\"}, {\"id\": \"f4\", \"text\": \"Ilse Brandvold planted peas in bed 4 of the depot garden on a Thursday morning and watered it with rain from the west tank. | Involving: Ilse Brandvold, Thursday\", \"fact_type\": \"world\", \"entities\": [\"Ilse Brandvold\", \"Tuesday\"], \"mentioned_at\": \"2026-01-04 08:00\"}, {\"id\": \"f5\", \"text\": \"Ilse Brandvold planted basil in bed 18 of the depot garden on a Thursday morning and watered it with rain from the pine tank. | Involving: Ilse Brandvold, Thursday\", \"fact_type\": \"world\", \"entities\": [\"Ilse Brandvold\", \"Tuesday\"], \"mentioned_at\": \"2026-01-18 08:00\"}, {\"id\": \"f6\", \"text\": \"Ilse Brandvold planted beans in bed 3 of the depot garden on a Wednesday morning and watered it with rain from the east tank. | Involving: Ilse Brandvold, Wednesday\", \"fact_type\": \"world\", \"entities\": [\"Ilse Brandvold\", \"Wednesday\"], \"mentioned_at\": \"2026-01-03 08:00\"}, {\"id\": \"f7\", \"text\": \"Ilse Brandvold planted beets in bed 8 of the depot garden on a Monday morning and watered it with rain from the red tank. | Involving: Ilse Brandvold, Monday\", \"fact_type\": \"world\", \"entities\": [\"Ilse Brandvold\", \"Monday\"], \"mentioned_at\": \"2026-01-08 08:00\"}, {\"id\": \"f8\", \"text\": \"Ilse Brandvold planted celery in bed 15 of the depot garden on a Monday morning and watered it with rain from the iron tank. | Involving: Ilse Brandvold, Monday\", \"fact_type\": \"world\", \"entities\": [\"Ilse Brandvold\", \"Monday\"], \"mentioned_at\": \"2026-01-15 08:00\"}, {\"id\": \"f9\", \"text\": \"Ilse Brandvold planted chard in bed 2 of the depot garden on a Tuesday morning and watered it with rain from the south tank. | Involving: Ilse Brandvold, Tuesday\", \"fact_type\": \"world\", \"entities\": [\"Ilse Brandvold\", \"Tuesday\"], \"mentioned_at\": \"2026-01-02 08:00\"}, {\"id\": \"f10\", \"text\": \"Ilse Brandvold planted corn in bed 17 of the depot garden on a Wednesday morning and watered it with rain from the slate tank. | Involving: Ilse Brandvold, Wednesday\", \"fact_type\": \"world\", \"entities\": [\"Ilse Brandvold\", \"Wednesday\"], \"mentioned_at\": \"2026-01-17 08:00\"}, {\"id\": \"f11\", \"text\": \"Ilse Brandvold planted fennel in bed 12 of the depot garden on a Friday morning and watered it with rain from the clay tank. | Involving: Friday, Ilse Brandvold\", \"fact_type\": \"world\", \"entities\": [\"Friday\", \"Ilse Brandvold\"], \"mentioned_at\": \"2026-01-12 08:00\"}]}\n```\n\n## Question\nWhich crops did Ilse plant in the depot garden?\n\n## Instructions\nList every claim in the retrieved data relevant to the question, one bullet per claim, each with its (mentioned_at: ...; occurred: ...; memory_ids: ...) provenance. Do not answer the question.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna"
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "chatcmpl-stub",
+        "object": "chat.completion",
+        "created": 1796843460,
+        "model": "openai/gpt-6-luna",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "- Ilse planted crops in numbered beds (mentioned_at: unknown; occurred: unknown; memory_ids: o1)"
+            },
+            "finish_reason": "stop",
+            "logprobs": null
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 647,
+          "completion_tokens": 13,
+          "total_tokens": 660
+        }
+      }
+    }
+  ]
+}
