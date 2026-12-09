@@ -73,7 +73,7 @@ type Poller struct {
 	PollInterval time.Duration
 	MaxSlots     int
 	Reservations []queue.Reservation
-	Priority     map[string]int
+	Priority     config.BankPriority
 	TokenBudget  int
 	CountTokens  func(string) int
 	Execute      func(ctx context.Context, t *Task) error
@@ -233,19 +233,10 @@ func (p *Poller) reservedTotal() int {
 
 func (p *Poller) sharedPool() int { return max(0, p.MaxSlots-p.reservedTotal()) }
 
-// available is the free capacity of each reserved pool, in reservation order, and of the shared
-// pool; in-flight tasks past their type's reservation occupy shared slots.
 func (p *Poller) available() ([]queue.Reservation, int) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	out := make([]queue.Reservation, len(p.Reservations))
-	inReserved := 0
-	for i, r := range p.Reservations {
-		n := p.byType[r.Type]
-		out[i] = queue.Reservation{Type: r.Type, Limit: max(0, r.Limit-n)}
-		inReserved += min(r.Limit, n)
-	}
-	return out, max(0, p.sharedPool()-max(0, p.inFlight-inReserved))
+	return AvailableSlots(p.MaxSlots, p.Reservations, p.inFlight, p.byType)
 }
 
 func (p *Poller) claimBatch(ctx context.Context) ([]*Task, error) {
@@ -272,19 +263,11 @@ func (p *Poller) claimBatch(ctx context.Context) ([]*Task, error) {
 		return out
 	}
 	account := func(tasks []*Task) {
-		for _, t := range tasks {
-			taken := false
-			for i := range reserved {
-				if reserved[i].Type == t.OperationType && reserved[i].Limit > 0 {
-					reserved[i].Limit--
-					taken = true
-					break
-				}
-			}
-			if !taken {
-				shared--
-			}
+		types := make([]string, len(tasks))
+		for i, t := range tasks {
+			types[i] = t.OperationType
 		}
+		shared = AccountTasks(reserved, shared, types)
 	}
 	tasks := p.claimForSchema(ctx, c.Conn, positive(func(n int) int { return min(1, n) }), min(1, max(0, shared)))
 	account(tasks)

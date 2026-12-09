@@ -8,9 +8,17 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 
+	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 )
+
+type querier interface {
+	Query(ctx context.Context, sql string, args ...any) (pgx.Rows, error)
+	Exec(ctx context.Context, sql string, args ...any) (pgconn.CommandTag, error)
+}
 
 // Row is one claimed async_operations row; TaskPayload is the jsonb text.
 type Row struct {
@@ -70,7 +78,7 @@ type Claimed struct {
 
 const claimColumns = `SELECT o.operation_id, o.operation_type, o.task_payload, o.retry_count, o.serialization_key, o.bank_id, o.created_at`
 
-func scanRows(ctx context.Context, c *tx.Conn, withTier bool, sql string, args ...any) ([]Row, error) {
+func scanRows(ctx context.Context, c querier, withTier bool, sql string, args ...any) ([]Row, error) {
 	rows, err := c.Query(ctx, sql, args...)
 	if err != nil {
 		return nil, err
@@ -102,7 +110,12 @@ func placeholder(i int) string { return "$" + strconv.Itoa(i) }
 // oldest first, then consolidations), and marks them processing for workerID; allow narrows every
 // part of the claim.
 func ClaimTasks(ctx context.Context, c *tx.Conn, table, workerID string, reserved []Reservation, sharedLimit int,
-	bankCursor string, priority map[string]int, allow *Allow) (Claimed, error) {
+	bankCursor string, priority config.BankPriority, allow *Allow) (Claimed, error) {
+	return claimTasks(ctx, c, table, workerID, reserved, sharedLimit, bankCursor, priority, allow)
+}
+
+func claimTasks(ctx context.Context, c querier, table, workerID string, reserved []Reservation, sharedLimit int,
+	bankCursor string, priority config.BankPriority, allow *Allow) (Claimed, error) {
 	var all []Row
 	var claimedIDs []uuid.UUID
 	collect := func(rows []Row) int {
@@ -158,7 +171,7 @@ func ClaimTasks(ctx context.Context, c *tx.Conn, table, workerID string, reserve
 	for i, r := range all {
 		ids[i] = r.OperationID
 	}
-	if err := MarkOperationsProcessing(ctx, c, table, workerID, ids); err != nil {
+	if err := markOperationsProcessing(ctx, c, table, workerID, ids); err != nil {
 		return Claimed{}, err
 	}
 	return Claimed{Rows: all, NextBankCursor: next}, nil
@@ -166,6 +179,10 @@ func ClaimTasks(ctx context.Context, c *tx.Conn, table, workerID string, reserve
 
 // MarkOperationsProcessing claims the rows for workerID.
 func MarkOperationsProcessing(ctx context.Context, c *tx.Conn, table, workerID string, ids []uuid.UUID) error {
+	return markOperationsProcessing(ctx, c, table, workerID, ids)
+}
+
+func markOperationsProcessing(ctx context.Context, c querier, table, workerID string, ids []uuid.UUID) error {
 	if len(ids) == 0 {
 		return nil
 	}
@@ -185,7 +202,7 @@ func uuidStrings(ids []uuid.UUID) []string {
 	return out
 }
 
-func claimShared(ctx context.Context, c *tx.Conn, table string, claimedIDs []uuid.UUID, limit int, bankCursor string, allow *Allow) ([]Row, error) {
+func claimShared(ctx context.Context, c querier, table string, claimedIDs []uuid.UUID, limit int, bankCursor string, allow *Allow) ([]Row, error) {
 	params := []any{bankCursor}
 	exclusion := ""
 	idx := 2
@@ -231,7 +248,7 @@ func claimShared(ctx context.Context, c *tx.Conn, table string, claimedIDs []uui
             `, params...)
 }
 
-func claimReserved(ctx context.Context, c *tx.Conn, table string, limit int, opType string, allow *Allow) ([]Row, error) {
+func claimReserved(ctx context.Context, c querier, table string, limit int, opType string, allow *Allow) ([]Row, error) {
 	return scanRows(ctx, c, false, `
             `+claimColumns+`
             FROM `+table+` o
@@ -250,7 +267,7 @@ func claimReserved(ctx context.Context, c *tx.Conn, table string, limit int, opT
 // claimConsolidation claims consolidations oldest first, or with a priority map in tiers: the
 // banks of the specific patterns of a priority, then at the catch-all ("*", default 1) priority
 // the banks matching none of them, highest priority first. Claimed ids are appended to claimedIDs.
-func claimConsolidation(ctx context.Context, c *tx.Conn, table string, claimedIDs *[]uuid.UUID, limit int, priority map[string]int) ([]Row, error) {
+func claimConsolidation(ctx context.Context, c querier, table string, claimedIDs *[]uuid.UUID, limit int, priority config.BankPriority) ([]Row, error) {
 	if limit <= 0 {
 		return nil, nil
 	}
@@ -260,18 +277,13 @@ func claimConsolidation(ctx context.Context, c *tx.Conn, table string, claimedID
 	specific := map[int][]string{}
 	var allSpecific []string
 	catchAll := 1
-	patterns := make([]string, 0, len(priority))
-	for p := range priority {
-		patterns = append(patterns, p)
-	}
-	slices.Sort(patterns)
-	for _, p := range patterns {
-		if p == "*" {
-			catchAll = priority[p]
+	for _, e := range priority {
+		if e.Pattern == "*" {
+			catchAll = e.Priority
 			continue
 		}
-		sqlPat := strings.ReplaceAll(p, "*", "%")
-		specific[priority[p]] = append(specific[priority[p]], sqlPat)
+		sqlPat := strings.ReplaceAll(e.Pattern, "*", "%")
+		specific[e.Priority] = append(specific[e.Priority], sqlPat)
 		allSpecific = append(allSpecific, sqlPat)
 	}
 	levels := []int{catchAll}
@@ -313,7 +325,7 @@ func claimConsolidation(ctx context.Context, c *tx.Conn, table string, claimedID
 	return out, nil
 }
 
-func claimConsolidationPlain(ctx context.Context, c *tx.Conn, table string, claimedIDs []uuid.UUID, limit int) ([]Row, error) {
+func claimConsolidationPlain(ctx context.Context, c querier, table string, claimedIDs []uuid.UUID, limit int) ([]Row, error) {
 	if len(claimedIDs) > 0 {
 		return scanRows(ctx, c, false, `
                 `+claimColumns+`
@@ -343,7 +355,7 @@ func claimConsolidationPlain(ctx context.Context, c *tx.Conn, table string, clai
             `, limit)
 }
 
-func claimConsolidationLike(ctx context.Context, c *tx.Conn, table string, claimedIDs []uuid.UUID, limit int, patterns []string) ([]Row, error) {
+func claimConsolidationLike(ctx context.Context, c querier, table string, claimedIDs []uuid.UUID, limit int, patterns []string) ([]Row, error) {
 	params := []any{patterns}
 	conditions := []string{"bank_id LIKE ANY($1::text[])"}
 	idx := 2
@@ -368,7 +380,7 @@ func claimConsolidationLike(ctx context.Context, c *tx.Conn, table string, claim
             `, params...)
 }
 
-func claimConsolidationNotLike(ctx context.Context, c *tx.Conn, table string, claimedIDs []uuid.UUID, limit int, exclude []string) ([]Row, error) {
+func claimConsolidationNotLike(ctx context.Context, c querier, table string, claimedIDs []uuid.UUID, limit int, exclude []string) ([]Row, error) {
 	var params []any
 	var conditions []string
 	idx := 1
@@ -404,6 +416,10 @@ func claimConsolidationNotLike(ctx context.Context, c *tx.Conn, table string, cl
 // FetchFoldableRetainPeers locks up to limit pending retains queued behind a claimed retain of the
 // same bank and serialization key, oldest first.
 func FetchFoldableRetainPeers(ctx context.Context, c *tx.Conn, table, bankID, key string, limit int) ([]Row, error) {
+	return fetchFoldableRetainPeers(ctx, c, table, bankID, key, limit)
+}
+
+func fetchFoldableRetainPeers(ctx context.Context, c querier, table, bankID, key string, limit int) ([]Row, error) {
 	if limit <= 0 {
 		return nil, nil
 	}

@@ -1,0 +1,8 @@
+{"fn": "queue.available_slots", "args": {"max_slots": 10, "reservations": [["consolidation", 2]], "in_flight": 3, "by_type": [["consolidation", 3]]}, "expect": "ok"}
+{"fn": "queue.available_slots", "args": {"max_slots": 3, "reservations": [["consolidation", 2], ["retain", 1]], "in_flight": 0, "by_type": []}, "expect": "ok"}
+{"fn": "queue.parse_worker_slot_reservations", "args": {"env": {}}, "expect": "ok"}
+{"fn": "queue.parse_worker_slot_reservations", "args": {"env": {"HINDSIGHT_API_WORKER_RETAIN_MAX_SLOTS": " +1_0 "}}, "expect": "ok"}
+{"fn": "queue.parse_worker_slot_reservations", "args": {"env": {"HINDSIGHT_API_WORKER_CONSOLIDATION_RESERVED_SLOTS": "-1"}}, "expect": "ValueError"}
+{"fn": "queue.parse_worker_slot_reservations", "args": {"env": {"HINDSIGHT_API_WORKER_RETAIN_RESERVED_SLOTS": "1", "HINDSIGHT_API_WORKER_RETAIN_MAX_SLOTS": "1"}}, "expect": "ValueError"}
+{"fn": "queue.parse_bank_priority", "args": {"raw": "shadow-*:1, prod-*:10,*:5,vip-*:10,shadow-*:3"}, "expect": "ok"}
+{"fn": "queue.parse_bank_priority", "args": {"raw": "a:0"}, "expect": "ValueError"}

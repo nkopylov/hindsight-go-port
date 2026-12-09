@@ -483,7 +483,7 @@ type StaticConfig struct {
 	WorkerMaxSlots                            int            `py:"worker_max_slots"`
 	WorkerShutdownDrainSeconds                float64        `py:"worker_shutdown_drain_seconds"`
 	WorkerSlotReservations                    map[string]int `py:"worker_slot_reservations"`
-	WorkerConsolidationBankPriority           map[string]int `py:"worker_consolidation_bank_priority"`
+	WorkerConsolidationBankPriority           BankPriority   `py:"worker_consolidation_bank_priority"`
 	OperationRetentionDays                    int            `py:"operation_retention_days"`
 	OperationCleanupBatchSize                 int            `py:"operation_cleanup_batch_size"`
 	RetainMaxConcurrent                       int            `py:"retain_max_concurrent"`

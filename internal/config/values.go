@@ -59,6 +59,10 @@ func render(v reflect.Value) Value {
 		}
 		v = v.Elem()
 	}
+	if bp, ok := v.Interface().(BankPriority); ok {
+		b, _ := bp.MarshalJSON()
+		return Value{T: "dict", V: b}
+	}
 	if j, ok := v.Interface().(JSON); ok {
 		if j == nil {
 			return Value{T: "NoneType", V: json.RawMessage("null")}

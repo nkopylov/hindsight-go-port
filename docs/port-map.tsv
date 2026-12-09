@@ -1625,3 +1625,7 @@ internal/store/pg.Store.ReadPendingRefreshTags	engine/consolidation/consolidator
 internal/store/pg.ObservationHistorySnapshot	engine/consolidation/consolidator.py:3356	P4.19
 internal/store/pg.Store.AppendObservationHistory	engine/consolidation/consolidator.py:3372	P4.19
 internal/store/pg.Store.DeleteObservationHistory	engine/consolidation/consolidator.py:3637	P4.19
+internal/worker.AvailableSlots	worker/poller.py:571	P4.7
+internal/worker.AccountTasks	worker/poller.py:705	P4.7
+internal/config.BankPriority	config.py:2877	P4.7
+internal/queue.claimTasks	engine/db/ops_postgresql.py:1976	P4.7
