@@ -1577,3 +1577,24 @@ internal/store/pg.Store.PruneStaleCooccurrences	engine/db/ops_postgresql.py:889	
 internal/worker.Executor.graphMaintenance	engine/memory_engine.py:4915	P2.32
 internal/retain/runtime.VerifyStartupLLM	engine/memory_engine.py:1032	P2.34b
 internal/retain/entry.autoConsolidates	engine/memory_engine.py:7651	DF.1
+internal/admin.BackupTables	admin/cli.py:63	P6.3
+internal/admin.StripBinaryCopyFields	admin/cli.py:130	P6.3
+internal/admin.tableColumns	admin/cli.py:179	P6.3
+internal/admin.validateRestoreSchema	admin/cli.py:196	P6.3
+internal/admin.quoteIdent	admin/cli.py:246	P6.3
+internal/admin.syncOwnedSequences	admin/cli.py:251	P6.3
+internal/admin.Backup	admin/cli.py:345	P6.3
+internal/admin.Restore	admin/cli.py:415	P6.3
+internal/admin.storeTable	engine/schema.py:92	P6.3
+internal/admin.Backup (row count)	engine/memories/pg/admin.py:114	P6.3
+internal/admin.Restore (truncate)	engine/memories/pg/admin.py:120	P6.3
+internal/admin.copySQL	asyncpg connection.py copy_from_table/copy_to_table	P6.3
+internal/admin.DecommissionWorker	admin/cli.py:1599	P6.3
+internal/admin.DecommissionAllWorkers	admin/cli.py:1659	P6.3
+internal/admin.WorkerStatus	admin/cli.py:1725	P6.3
+internal/admin.Timedelta	asyncpg interval codec + datetime.timedelta.__str__	P6.3
+cmd/hindsight-admin.cli.backup	admin/cli.py:506	P6.3
+cmd/hindsight-admin.cli.restore	admin/cli.py:531	P6.3
+cmd/hindsight-admin.cli.decommissionWorker	admin/cli.py:1625	P6.3
+cmd/hindsight-admin.cli.decommissionWorkers	admin/cli.py:1684	P6.3
+cmd/hindsight-admin.cli.workerStatus	admin/cli.py:1753	P6.3
