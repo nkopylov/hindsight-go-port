@@ -73,20 +73,34 @@ def _cron_get_prev(a):
     return croniter(_arg(a, "expr", str), _opt_dt(_arg(a, "base", str))).get_prev(dt.datetime)
 
 
-@fn("cron.fired_since")
-def _cron_fired_since(a):
-    """The scheduled-refresh due test (maintenance loop): a nested closure there, so restated over croniter."""
+def _fired_since(cron, now, last):
     from croniter import croniter
 
-    cron = _arg(a, "expr", str, "") or None
     if not cron:
         return False
     try:
-        prev_fire = croniter(cron, _opt_dt(_arg(a, "now", str))).get_prev(dt.datetime)
+        prev_fire = croniter(cron, now).get_prev(dt.datetime)
     except (ValueError, KeyError):
         return False
-    last = _opt_dt(a.get("last"))
     return last is None or prev_fire > last
+
+
+@fn("cron.fired_since")
+def _cron_fired_since(a):
+    """The scheduled-refresh due test (maintenance loop): a nested closure there, so restated over croniter."""
+    return _fired_since(_arg(a, "expr", str, "") or None, _opt_dt(_arg(a, "now", str)), _opt_dt(a.get("last")))
+
+
+@fn("cron.full_due")
+def _cron_full_due(a):
+    """One mental_models_with_cron row of the scheduled refresh: {"due", "full"}, restated like fired_since."""
+    now = _opt_dt(_arg(a, "now", str))
+    last_full = _opt_dt(a.get("last_full_refreshed_at"))
+    last = _opt_dt(a.get("last_refreshed_at"))
+    full = _fired_since(a.get("full_refresh_cron"), now, last_full) and (
+        last_full is None or last is None or last > last_full
+    )
+    return {"due": full or _fired_since(a.get("refresh_cron"), now, last), "full": full}
 
 
 # ---- batch ---------------------------------------------------------------------------------
@@ -219,6 +233,19 @@ def _preview_strategies(a):
     )
 
 
+@fn("consolidation.validate_answer")
+def _validate_answer(a):
+    """The batch answer check of the one-re-ask call: the validated answer, or the error lines the re-ask sends."""
+    import pydantic
+
+    model = _cons()._build_fact_response_model(_arg(a, "fact_ids", list))
+    try:
+        return {"answer": model.model_validate(_arg(a, "answer")).model_dump(mode="json")}
+    except pydantic.ValidationError as exc:
+        lines = [f"- {'.'.join(map(str, e['loc'])) or '(top level)'}: {e['msg']}" for e in exc.errors()[:10]]
+        return {"errors": "\n".join(lines)}
+
+
 def _fact(d):
     return types.SimpleNamespace(
         id=d.get("id"),
@@ -267,6 +294,13 @@ def seeds():
         ("cron.get_prev", {"expr": "61 * * * *", "base": t0}, "CroniterBadCronError"),
         ("cron.fired_since", {"expr": "0 * * * *", "now": t0, "last": "2026-03-05T08:30:00+00:00"}, "ok"),
         ("cron.fired_since", {"expr": "61 * * * *", "now": t0}, "ok"),
+        ("cron.full_due", {"full_refresh_cron": "0 * * * *", "refresh_cron": "*/5 * * * *", "now": t0,
+                           "last_full_refreshed_at": "2026-03-05T07:00:00+00:00",
+                           "last_refreshed_at": "2026-03-05T08:58:00+00:00"}, "ok"),
+        ("cron.full_due", {"full_refresh_cron": "0 * * * *", "refresh_cron": "0 0 * * *", "now": t0,
+                           "last_full_refreshed_at": "2026-03-05T07:00:00+00:00",
+                           "last_refreshed_at": "2026-03-05T07:00:00+00:00"}, "ok"),
+        ("cron.full_due", {"full_refresh_cron": "61 * * * *", "refresh_cron": None, "now": t0}, "ok"),
         ("batch.max_fold_peers_for_retry", {"retry_count": 0}, "ok"),
         ("batch.max_fold_peers_for_retry", {"retry_count": 3, "base": 16}, "ok"),
         ("batch.summarise_child_errors", {"siblings": [
@@ -301,6 +335,14 @@ def seeds():
         ("consolidation.preview_strategies", {"raw": [{"scopes": [{"tags": ["company:*"]}], "observations_mission": "m"}],
                                               "scopes": [[["company:acme"], 4], [["user:x"], 1]],
                                               "sample_limit": 5, "complete": True}, "ok"),
+        ("consolidation.validate_answer", {"fact_ids": ["F1", "F2"], "answer": {
+            "facts": [{"fact_id": "F1", "kind": "lasting", "adds": "yes", "new": ["Ana cycles.", "  "],
+                       "existing": [{"observation_id": 1, "effect": "changes"}, {"effect": "repeats"},
+                                    {"observation_id": "O1", "effect": "repeats", "text": "Ana\u0000 cycles."}]},
+                      {"fact_id": 7}, "junk"],
+            "deletes": []}}, "ok"),
+        ("consolidation.validate_answer", {"fact_ids": ["F1"], "answer": [{"facts": []}, {"deletes": []}]}, "ok"),
+        ("consolidation.validate_answer", {"fact_ids": ["F1"], "answer": {"facts": [], "deletes": [{"x": 1}]}}, "ok"),
         ("consolidation.build_observations_for_llm", {
             "observations": [{"id": "o1", "text": "Ana lives in Porto.", "source_fact_ids": ["f1", "f1", "f2"],
                               "mentioned_at": "2026-03-08T10:48:00.123+00:00"}],

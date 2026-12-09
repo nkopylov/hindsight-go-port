@@ -1,6 +1,7 @@
 # Cooperative cancel (07 §7, 12 §6.5): with one slot the first retain is held at its extraction request
 # (processing) and the second waits (pending). Cancelling the pending one means it never starts; cancelling the
-# processing one marks it cancelled while it runs, and the released task does not overwrite the status.
+# processing one marks it cancelled while it runs, past the executor's cancelled-status pre-check, and the
+# released task does not overwrite the status.
 # Cancelling a batch_retain parent leaves its child to run, so retry_operation on the cancelled parent is a 409
 # (no incomplete sub-batch), as in Python.
 name: Q07-cancel-pending-processing

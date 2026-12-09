@@ -2,8 +2,8 @@
 # single facts, each is marked consolidation_failed_at and the operation completes. A failure outside the LLM
 # call does: here the embeddings of the new observation fail (step 04 only), so the operation parks on its own
 # backoff (_consolidation_retry_backoff_seconds: 5 s, no retry cap). A second consolidation requested while it
-# is parked is deduplicated onto it at submit, so the supersede branch is not reachable over HTTP (P4.4 unit
-# tests). After the retry time the parked operation consolidates both facts.
+# is parked is deduplicated onto it at submit (the supersede branch needs a scoped one: QC2). After the retry
+# time the parked operation consolidates both facts.
 name: QC1-consolidation-backoff-supersede
 corpus: phase4/plus
 faults:

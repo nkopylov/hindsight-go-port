@@ -92,6 +92,13 @@ type Step struct {
 	Barrier    *BarrierStep // release, wait_held
 	SQL        string       // sql: statements run on the bench database, ${var} expanded (seed rows no API writes)
 	PastRetry  *PastRetryStep
+	Parked     *ParkedStep
+}
+
+// ParkedStep: with Held a request held at an hsreplay barrier counts as settled, for a task that gives up
+// on the held call (a wall-clock ceiling) and re-queues itself before the barrier is released.
+type ParkedStep struct {
+	Held bool `yaml:"held"`
 }
 
 // PastRetryStep: with UntilParked the step also waits as wait_until_parked does, so the requests the retried
@@ -398,6 +405,9 @@ func (s *Step) decodeKind(v *yaml.Node) error {
 			}
 			w.Count = max(w.Count, 1)
 		}
+	case KindWaitUntilParked:
+		s.Parked = &ParkedStep{}
+		return strictDecode(v, s.Parked, "held")
 	case KindAdvanceClockPastRetry:
 		s.PastRetry = &PastRetryStep{}
 		return strictDecode(v, s.PastRetry, "until_parked")

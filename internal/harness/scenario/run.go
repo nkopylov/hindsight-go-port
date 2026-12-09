@@ -513,7 +513,7 @@ func capture(body []byte, dotted string) (string, error) {
 
 // waitParked waits as wait_until_parked does and writes the parked rows to the step's parked.json.
 func (r *Runner) waitParked(ctx context.Context, st *Step) error {
-	parked, err := r.q.WaitParked(ctx, r.workerOff)
+	parked, err := r.q.wait(ctx, WaitOptions{AllowPending: r.workerOff, Parked: true, AllowHeld: st.Parked != nil && st.Parked.Held})
 	if err != nil {
 		return err
 	}

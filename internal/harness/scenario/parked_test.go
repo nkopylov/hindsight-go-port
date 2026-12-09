@@ -241,6 +241,37 @@ steps:
 	}
 }
 
+// TestParkedPastHeldRequest: wait_until_parked {held: true} counts a request held at a barrier as settled
+// (a task whose wall-clock ceiling abandons the held call), so the barrier is released after the wait.
+func TestParkedPastHeldRequest(t *testing.T) {
+	doc := barrierFaults + `
+steps:
+  - name: append
+    http: {method: POST, path: /append}
+    quiesce: false
+  - wait_held: gate
+  - wait_until_parked: {held: true}
+  - name: before
+    http: {method: GET, path: /done}
+  - release: gate
+`
+	p, url := newTestProxy(t)
+	dir, err := runFakeWith(t, doc, barrierServer(url), func(r *Runner) { r.Proxy = p })
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(filepath.Join(dir, "steps", "04-before", "exchange.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(strings.Join(strings.Fields(string(raw)), ""), `"done":false`) {
+		t.Fatalf("before release: %s", raw)
+	}
+	if _, err := Parse([]byte("steps:\n  - wait_until_parked: {other: true}\n")); err == nil {
+		t.Error("parsed an unknown wait_until_parked key")
+	}
+}
+
 // TestParseBarrierSteps: a rule's step label resolves to the full step name, and barrier steps must
 // name a barrier of the rules.
 func TestParseBarrierSteps(t *testing.T) {

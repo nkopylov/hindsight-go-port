@@ -1,0 +1,57 @@
+# Database errors of a retain (07 §4.2): a bench trigger on memory_units raises SQLSTATE 23505 for one bank
+# and 23503 for the other. The unique violation is an IntegrityConstraint error: the retain fails at once
+# (retry_count 0). The foreign-key violation is a concurrency race to Python, so it is retried: the row parks,
+# the trigger is dropped, and the retry completes.
+name: Q14-integrity-fk
+corpus: phase4/qmw
+steps:
+  - sql: |
+      CREATE FUNCTION public.q14_fail() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN
+        IF NEW.bank_id = 'q14-integrity' THEN
+          RAISE EXCEPTION 'q14 duplicate unit' USING ERRCODE = '23505';
+        ELSIF NEW.bank_id = 'q14-fk' THEN
+          RAISE EXCEPTION 'q14 missing parent' USING ERRCODE = '23503';
+        END IF;
+        RETURN NEW;
+      END $$;
+      CREATE TRIGGER q14_fail BEFORE INSERT ON public.memory_units FOR EACH ROW EXECUTE FUNCTION public.q14_fail();
+  - name: retain-integrity
+    http:
+      method: POST
+      path: /v1/default/banks/q14-integrity/memories
+      body:
+        items:
+          - content: "Tomasz Wierzbicki tunes church organs across the villages of Lower Silesia."
+            timestamp: "2026-03-02T10:00:00+01:00"
+            document_id: organs
+        async: true
+      capture: {integrity: operation_id}
+  - name: integrity-failed
+    http: {method: GET, path: "/v1/default/banks/q14-integrity/operations/${integrity}"}
+  - name: retain-fk
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/q14-fk/memories
+      body:
+        items:
+          - content: "Halina Zawadzka keeps bees on the rooftop of a library in Wrocław."
+            timestamp: "2026-03-02T11:00:00+01:00"
+            document_id: bees
+        async: true
+      capture: {fk: operation_id}
+  - wait_until_parked:
+  - name: fk-parked
+    http: {method: GET, path: "/v1/default/banks/q14-fk/operations"}
+  - quiesce: false
+    sql: |
+      DROP TRIGGER q14_fail ON public.memory_units;
+      DROP FUNCTION public.q14_fail();
+  - advance_clock_past_retry:
+  - name: fk-completed
+    http: {method: GET, path: "/v1/default/banks/q14-fk/operations/${fk}"}
+  - name: integrity-operations
+    http: {method: GET, path: /v1/default/banks/q14-integrity/operations}
+  - dump:
+  - invariants:

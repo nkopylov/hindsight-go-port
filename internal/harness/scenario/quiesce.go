@@ -48,6 +48,7 @@ type WaitOptions struct {
 	// so are pending rows without a task payload (a batch parent waiting for such a child), which no claim takes.
 	AllowFutureRetry bool
 	Parked           bool // wait_until_parked: AllowFutureRetry, and the parked rows are reported
+	AllowHeld        bool // a request held at a barrier counts as settled instead of failing the wait
 }
 
 // Op is a non-terminal async_operations row.
@@ -161,10 +162,11 @@ func (q *Quiescer) wait(ctx context.Context, o WaitOptions) ([]Op, error) {
 		proxyQuiet := true
 		if q.Proxy != nil {
 			st := q.Proxy()
-			if st.Held > 0 {
+			if st.Held > 0 && !o.AllowHeld {
 				return nil, fmt.Errorf("%w: %d request(s); release the barrier before waiting", ErrBarrierHeld, st.Held)
 			}
-			proxyQuiet = st.InFlight == 0 && time.Duration(st.IdleMS)*time.Millisecond >= idle
+			// IdleMS stays 0 while a held request is in flight; the two equal polls below stand in for it.
+			proxyQuiet = st.InFlight == st.Held && (st.Held > 0 || time.Duration(st.IdleMS)*time.Millisecond >= idle)
 		}
 		quiet := proxyQuiet && len(busy) == 0
 		if quiet && prevQuiet && maps.Equal(prev, counts) {

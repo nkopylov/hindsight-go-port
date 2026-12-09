@@ -1,7 +1,7 @@
 # Wall-clock ceiling (07 §4.1, 10 §5.5; plan R6): with RETAIN_WALL_TIMEOUT=2 the retain is held at its
-# extraction request past the ceiling, on_task_wall_timeout retries it, and the second attempt completes.
-# The ceiling runs on the monotonic clock, so this is the one real-time queue scenario: it needs the
-# hold to outlast the ceiling and is not in the replay set until the harness can wait on it (P4.10).
+# extraction request past the ceiling; the poller cancels it and fails it outright (no retry), and the batch
+# parent fails with it. wait_until_parked {held: true} waits for that failure before the barrier is released,
+# so the outcome does not depend on timing.
 name: Q10-wall-timeout
 corpus: phase4/qmw
 faults:
@@ -24,11 +24,9 @@ steps:
   - name: during-hold
     quiesce: false
     http: {method: GET, path: "/v1/default/banks/q10-wall/operations/${op}"}
+  - wait_until_parked: {held: true}
   - release: extract
-    quiesce: false
-  - wait_until_parked:
-  - advance_clock_past_retry:
-  - name: completed
+  - name: timed-out
     http: {method: GET, path: "/v1/default/banks/q10-wall/operations/${op}"}
   - dump:
   - invariants:

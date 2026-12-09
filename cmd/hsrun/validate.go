@@ -36,22 +36,35 @@ func validateCmd(args []string) error {
 	if err != nil {
 		return err
 	}
-	n := 0
-	for _, p := range rep.Problems {
-		for _, f := range files {
-			if p.Where == f || strings.HasPrefix(p.Where, f+" ") {
-				fmt.Println(p)
-				n++
-				break
-			}
-		}
+	problems := problemsFor(rep.Problems, files)
+	for _, p := range problems {
+		fmt.Println(p)
 	}
 	fmt.Printf("%d scenarios, %d steps\n", len(files), steps)
-	if n > 0 {
+	if n := len(problems); n > 0 {
 		return fmt.Errorf("%d problems", n)
 	}
 	fmt.Println("ok")
 	return nil
+}
+
+// problemsFor keeps the lint problems located in one of files ("<path>" or "<path> <step>"), compared as
+// absolute paths so a --scenarios path need not be spelled like the lint root.
+func problemsFor(problems []scenario.Problem, files []string) []scenario.Problem {
+	want := map[string]bool{}
+	for _, f := range files {
+		if abs, err := filepath.Abs(f); err == nil {
+			want[abs] = true
+		}
+	}
+	var out []scenario.Problem
+	for _, p := range problems {
+		path, _, _ := strings.Cut(p.Where, " ")
+		if abs, err := filepath.Abs(path); err == nil && want[abs] {
+			out = append(out, p)
+		}
+	}
+	return out
 }
 
 // scenarioFiles expands --scenarios entries (comma-separated files or directories) to *.yaml paths.
