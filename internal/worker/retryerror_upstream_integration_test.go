@@ -9,8 +9,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/google/uuid"
-
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
@@ -21,6 +19,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/fakellm"
+	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/mock"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/runtime"
@@ -89,8 +88,8 @@ func TestCompletedAfterRetryClearsErrorMessage(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	bankID := "test-retry-clear-" + uuid.NewString()[:8]
-	opID := uuid.NewString()
+	bankID := "test-retry-clear-" + ids.NewUUID().String()[:8]
+	opID := ids.NewUUID().String()
 	exec(`INSERT INTO `+fq.TableExplicit("banks", retryErrSchema)+` (bank_id, name) VALUES ($1, $1) ON CONFLICT DO NOTHING`, bankID)
 	payload := pyjson.NewOrderedMap()
 	payload.Set("type", "batch_retain")

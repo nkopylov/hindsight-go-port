@@ -1,6 +1,9 @@
 package pipeline
 
 import (
+	"context"
+	"errors"
+	"fmt"
 	"slices"
 	"testing"
 	"time"
@@ -116,6 +119,36 @@ func TestMergeGroups(t *testing.T) {
 	r = MergeGroups(1, groups[:1], []Result{{MemoryIDs: [][]string{{"u1"}}}})
 	if r.ProcessedContentTokens != nil {
 		t.Fatalf("a nil token count must make the total nil: %v", *r.ProcessedContentTokens)
+	}
+}
+
+func TestRunGroupsRunsEveryGroupAfterAFailure(t *testing.T) {
+	boom, later := errors.New("boom"), errors.New("later")
+	var ran []int
+	results, err := runGroups(context.Background(), 4, func(i int) (Result, error) {
+		ran = append(ran, i)
+		switch i {
+		case 1:
+			return Result{}, boom
+		case 3:
+			return Result{}, later
+		}
+		return Result{MemoryIDs: [][]string{{fmt.Sprint("u", i)}}}, nil
+	})
+	if !errors.Is(err, boom) || !slices.Equal(ran, []int{0, 1, 2, 3}) || len(results) != 4 ||
+		results[2].MemoryIDs[0][0] != "u2" {
+		t.Fatalf("ran %v, err %v, results %+v", ran, err, results)
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	ran = nil
+	_, err = runGroups(ctx, 3, func(i int) (Result, error) {
+		ran = append(ran, i)
+		cancel()
+		return Result{}, boom
+	})
+	if !errors.Is(err, boom) || !slices.Equal(ran, []int{0}) {
+		t.Fatalf("a cancelled context must stop the fan-out: ran %v, err %v", ran, err)
 	}
 }
 

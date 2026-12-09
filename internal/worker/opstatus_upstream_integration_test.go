@@ -13,8 +13,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/google/uuid"
-
 	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
@@ -24,6 +22,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
+	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 )
 
@@ -106,7 +105,7 @@ func (e *opsEnv) bank(name string) string {
 
 func (e *opsEnv) insertOp(bankID, status string) string {
 	e.t.Helper()
-	id := uuid.NewString()
+	id := ids.NewUUID().String()
 	e.exec(`INSERT INTO `+opsSchema+`.async_operations (operation_id, bank_id, operation_type, status, task_payload)
 		VALUES ($1, $2, 'retain', $3, '{"test": true}'::jsonb)`, id, bankID, status)
 	return id
@@ -127,7 +126,7 @@ func (e *opsEnv) do(method, path string) opsResp {
 	if err != nil {
 		e.t.Fatal(err)
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	raw, err := io.ReadAll(res.Body)
 	if err != nil {
 		e.t.Fatal(err)
@@ -323,7 +322,7 @@ func TestOperationStatusUpstream(t *testing.T) {
 
 	t.Run("retry_rejects_batch_retain_parent", func(t *testing.T) {
 		b := newBank()
-		id := uuid.NewString()
+		id := ids.NewUUID().String()
 		e.exec(`INSERT INTO `+opsSchema+`.async_operations (operation_id, bank_id, operation_type, status, task_payload)
 			VALUES ($1, $2, 'batch_retain', 'failed', NULL)`, id, b)
 		r := e.do("POST", opsPath(b, "/", id, "/retry"))
@@ -365,12 +364,12 @@ func TestOperationStatusUpstream(t *testing.T) {
 
 	t.Run("cancelling_last_child_terminalises_parent", func(t *testing.T) {
 		b := newBank()
-		parent := uuid.NewString()
+		parent := ids.NewUUID().String()
 		e.exec(`INSERT INTO `+opsSchema+`.async_operations (operation_id, bank_id, operation_type, status, result_metadata)
 			VALUES ($1, $2, 'batch_retain', 'processing', '{"is_parent": true}'::jsonb)`, parent, b)
 		var children []string
 		for _, s := range []string{"completed", "processing"} {
-			id := uuid.NewString()
+			id := ids.NewUUID().String()
 			e.exec(`INSERT INTO `+opsSchema+`.async_operations (operation_id, bank_id, operation_type, status, result_metadata)
 				VALUES ($1, $2, 'retain', $3, $4::jsonb)`, id, b, s, fmt.Sprintf(`{"parent_operation_id": "%s"}`, parent))
 			children = append(children, id)
@@ -425,7 +424,7 @@ func TestOperationStatusUpstream(t *testing.T) {
 func TestOperationReadsShareFieldNames(t *testing.T) {
 	e := openOpsEnv(t)
 	b := e.bank("test-op-shape")
-	id := uuid.NewString()
+	id := ids.NewUUID().String()
 	e.exec(`INSERT INTO `+opsSchema+`.async_operations (operation_id, bank_id, operation_type, status, result_metadata)
 		VALUES ($1, $2, 'refresh_mental_model', 'completed', '{"mental_model_id": "mm-1"}'::jsonb)`, id, b)
 	listed := e.do("GET", opsPath(b)).ops(t)[0]
@@ -443,8 +442,9 @@ func TestOperationReadsShareFieldNames(t *testing.T) {
 func waitForLockWait(t *testing.T, db *pool.Pool) {
 	t.Helper()
 	ctx := context.Background()
-	deadline := time.Now().Add(10 * time.Second)
-	for time.Now().Before(deadline) {
+	wall := clock.Real{}
+	deadline := wall.Now().Add(10 * time.Second)
+	for wall.Now().Before(deadline) {
 		c, err := db.Acquire(ctx)
 		if err != nil {
 			t.Fatal(err)

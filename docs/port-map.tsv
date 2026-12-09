@@ -1929,3 +1929,8 @@ internal/consolidation.Pass.Prepare	engine/consolidation/consolidator.py:2717	P4
 internal/consolidation.Pass.embedObservationTexts	engine/consolidation/consolidator.py:3707	P4.20
 internal/consolidation.settleSkips	engine/consolidation/consolidator.py:3628	P4.20
 internal/consolidation.logUnresolvedAction	engine/consolidation/consolidator.py:1595	P4.20
+internal/operations.MarkCompletedAndFireWebhook	engine/memory_engine.py:6157	P4.9
+internal/operations.Completion	engine/memory_engine.py:6157	P4.9
+internal/webhooks/outbox.Manager.FireEvent	webhooks/manager.py:76	P4.9
+internal/consolidation.Cancelled	engine/consolidation/consolidator.py:2275	P4.9
+internal/retain/pipeline.runGroups	engine/retain/orchestrator.py:1835	P4.9

@@ -103,8 +103,12 @@ func (s *Service) Retry(ctx context.Context, rc *engine.RequestContext, bankID, 
                   AND bank_id = $2
                   AND (
                       status IN ('failed', 'cancelled')
+                      -- Deferred (e.g. parked until a provider-reported quota
+                      -- reset): retrying runs it now instead of waiting it out.
                       OR (status = 'pending' AND next_retry_at > NOW())
                   )
+                  -- A row without a task has nothing for a worker to run: a batch_retain
+                  -- parent (handled below) or a restored record (refused below).
                   AND task_payload IS NOT NULL
                 RETURNING operation_id
                 `, id, bankID).Scan(&got)

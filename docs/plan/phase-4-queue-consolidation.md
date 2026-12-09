@@ -526,12 +526,14 @@ Python не стартует (config.py:5039–5046), а при резерве 1
   (`read_limit = limit·5` при параллелизме > 1; стабильная сортировка без id-тайбрейка), группы в порядке первого
   появления, пакеты по 8, параллельная диспетчеризация (семафор + мьютексы scope, отмена соседей при первой
   ошибке с возвратом исходной ошибки), прогресс, лимит раунда и повторная постановка, `pending_refresh_tags`,
-  ключи статистики в порядке Python, хук обновления MM (интерфейс фазы 5; без MM — 0), завершение
-  `_mark_operation_completed_and_fire_webhook` с fallback, инвалидация `bank_stats_cache` (16 §2), submit
+  ключи статистики в порядке Python, хук обновления MM (интерфейс фазы 5; без MM — 0), контрольная точка
+  отмены после коммита каждого пакета — `consolidation.Cancelled` (готова в P4.9), завершение
+  `_mark_operation_completed_and_fire_webhook` с fallback — `operations.MarkCompletedAndFireWebhook` (готово в P4.9), инвалидация `bank_stats_cache` (16 §2), submit
   vector-index maintenance.
 - Проверка: `test_consolidation_scope_parallelism.py` (12), `test_consolidation_round_limit.py` (2),
   `test_consolidation_reschedule_after_round.py`, `test_consolidation_fair_fetch.py::
-  test_round_holds_every_waiting_group_not_just_the_oldest` (из P4.17) перенесены первыми — зелёные; тест инвалидации кэша статистики при
+  test_round_holds_every_waiting_group_not_just_the_oldest` (из P4.17), `test_op_cancellation.py::TestConsolidationCheckpoint`
+  (из P4.9) перенесены первыми — зелёные; тест инвалидации кэша статистики при
   `BANK_STATS_CACHE_TTL_SECONDS=60` (в exact-профиле TTL 0, гейты этого не видят): `GET …/stats` до и после
   консолидации на Go и Python дают одинаковые счётчики наблюдений; `go test -race` на пакете.
 

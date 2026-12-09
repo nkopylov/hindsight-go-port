@@ -126,16 +126,17 @@ func (p *Pipeline) RetainBatch(ctx context.Context, req Request) (Result, error)
 		return Result{}, err
 	}
 	if prep.Groups != nil {
-		results := make([]Result, len(prep.Groups))
-		for i, g := range prep.Groups {
+		results, err := runGroups(ctx, len(prep.Groups), func(i int) (Result, error) {
+			g := prep.Groups[i]
 			sub := req
 			sub.Items, sub.DocumentID, sub.DocumentBodyHash = g.Items, g.DocumentID, nil
 			if req.OutboxFactory != nil {
 				sub.Outbox = req.OutboxFactory(g.Items)
 			}
-			if results[i], err = p.RetainBatch(ctx, sub); err != nil {
-				return Result{}, err
-			}
+			return p.RetainBatch(ctx, sub)
+		})
+		if err != nil {
+			return Result{}, err
 		}
 		return MergeGroups(len(req.Items), prep.Groups, results), nil
 	}

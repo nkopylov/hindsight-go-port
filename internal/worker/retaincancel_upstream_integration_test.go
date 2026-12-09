@@ -14,8 +14,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/google/uuid"
-
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/dbtest"
@@ -24,6 +22,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/fakellm"
+	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/entry"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/pipeline"
@@ -124,8 +123,8 @@ func cancelItems(format string, n int) []pipeline.Item {
 // before the second, and the unprocessed items come back empty.
 func TestRetainCheckpointUpstream(t *testing.T) {
 	c := openRetainCancelEnv(t, 1)
-	bankID := "test-op-cancel-" + uuid.NewString()[:8]
-	opID := uuid.NewString()
+	bankID := "test-op-cancel-" + ids.NewUUID().String()[:8]
+	opID := ids.NewUUID().String()
 	c.exec(`INSERT INTO `+retainCancelSchema+`.banks (bank_id, name) VALUES ($1, $1)`, bankID)
 	c.exec(`INSERT INTO `+retainCancelSchema+`.async_operations (operation_id, bank_id, operation_type, status)
 		VALUES ($1, $2, 'retain', 'processing')`, opID, bankID)

@@ -6,24 +6,46 @@ import (
 	"context"
 	"testing"
 
-	"github.com/google/uuid"
-
 	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
+	"github.com/nkopylov/hindsight-go-port/internal/consolidation"
 	"github.com/nkopylov/hindsight-go-port/internal/db/dbtest"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
 )
 
 const opCancelSchema = "worker_opcancel_it"
 
 type opCancelEnv struct {
-	t *testing.T
-	e *engine.Engine
+	t      *testing.T
+	e      *engine.Engine
+	schema string
+}
+
+func (c *opCancelEnv) s() string {
+	if c.schema == "" {
+		return opCancelSchema
+	}
+	return c.schema
+}
+
+func (c *opCancelEnv) count(sql string, args ...any) int {
+	c.t.Helper()
+	conn, err := c.e.Pool.Acquire(context.Background())
+	if err != nil {
+		c.t.Fatal(err)
+	}
+	defer conn.Release()
+	var n int
+	if err := conn.QueryRow(context.Background(), sql, args...).Scan(&n); err != nil {
+		c.t.Fatal(err)
+	}
+	return n
 }
 
 func (c *opCancelEnv) exec(sql string, args ...any) {
@@ -47,13 +69,13 @@ func (c *opCancelEnv) row(table, idCol, id string) (status, errMsg *string, foun
 	}
 	defer conn.Release()
 	var n int
-	if err := conn.QueryRow(context.Background(), `SELECT count(*) FROM `+opCancelSchema+`.`+table+` WHERE `+idCol+` = $1`, id).Scan(&n); err != nil {
+	if err := conn.QueryRow(context.Background(), `SELECT count(*) FROM `+c.s()+`.`+table+` WHERE `+idCol+` = $1`, id).Scan(&n); err != nil {
 		c.t.Fatal(err)
 	}
 	if n == 0 || table != "async_operations" {
 		return nil, nil, n > 0
 	}
-	if err := conn.QueryRow(context.Background(), `SELECT status, error_message FROM `+opCancelSchema+`.async_operations WHERE operation_id = $1`, id).Scan(&status, &errMsg); err != nil {
+	if err := conn.QueryRow(context.Background(), `SELECT status, error_message FROM `+c.s()+`.async_operations WHERE operation_id = $1`, id).Scan(&status, &errMsg); err != nil {
 		c.t.Fatal(err)
 	}
 	return status, errMsg, true
@@ -61,15 +83,15 @@ func (c *opCancelEnv) row(table, idCol, id string) (status, errMsg *string, foun
 
 func (c *opCancelEnv) bank() string {
 	c.t.Helper()
-	id := "test-op-cancel-" + uuid.NewString()[:8]
-	c.exec(`INSERT INTO `+opCancelSchema+`.banks (bank_id, name) VALUES ($1, $1) ON CONFLICT DO NOTHING`, id)
+	id := "test-op-cancel-" + ids.NewUUID().String()[:8]
+	c.exec(`INSERT INTO `+c.s()+`.banks (bank_id, name) VALUES ($1, $1) ON CONFLICT DO NOTHING`, id)
 	return id
 }
 
 func (c *opCancelEnv) op(bankID, status string) string {
 	c.t.Helper()
-	id := uuid.NewString()
-	c.exec(`INSERT INTO `+opCancelSchema+`.async_operations (operation_id, bank_id, operation_type, status)
+	id := ids.NewUUID().String()
+	c.exec(`INSERT INTO `+c.s()+`.async_operations (operation_id, bank_id, operation_type, status)
 		VALUES ($1, $2, 'consolidation', $3)`, id, bankID, status)
 	return id
 }
@@ -111,7 +133,7 @@ func TestOpCancellationUpstream(t *testing.T) {
 
 	t.Run("CascadeDeleteOnBankDeletion/bank_deletion_cascades_to_webhooks", func(t *testing.T) {
 		b := env.bank()
-		id := uuid.NewString()
+		id := ids.NewUUID().String()
 		env.exec(`INSERT INTO `+opCancelSchema+`.webhooks (id, bank_id, url, event_types) VALUES ($1, $2, 'https://example.com/hook', '{}')`, id, b)
 		if _, _, found := env.row("webhooks", "id", id); !found {
 			t.Fatal("webhook missing before the delete")
@@ -159,11 +181,11 @@ func TestOpCancellationUpstream(t *testing.T) {
 	})
 
 	t.Run("MarkOperationGracefulOnMissingRow/mark_completed_does_not_raise_when_row_missing", func(t *testing.T) {
-		operations.MarkCompleted(ctx, e, uuid.NewString())
+		operations.MarkCompleted(ctx, e, ids.NewUUID().String())
 	})
 
 	t.Run("MarkOperationGracefulOnMissingRow/mark_failed_does_not_raise_when_row_missing", func(t *testing.T) {
-		operations.MarkFailed(ctx, e, uuid.NewString(), "some error", "traceback here")
+		operations.MarkFailed(ctx, e, ids.NewUUID().String(), "some error", "traceback here")
 	})
 
 	t.Run("MarkOperationGracefulOnMissingRow/mark_failed_does_not_overwrite_cancelled", func(t *testing.T) {
@@ -172,6 +194,21 @@ func TestOpCancellationUpstream(t *testing.T) {
 		status, errMsg, _ := env.row("async_operations", "operation_id", id)
 		if *status != "cancelled" || errMsg != nil {
 			t.Fatalf("status %s, error_message %v", *status, errMsg)
+		}
+	})
+
+	t.Run("ConsolidationCheckpoint/stops_on_a_cancelled_or_deleted_op", func(t *testing.T) {
+		b := env.bank()
+		id := env.op(b, "processing")
+		if consolidation.Cancelled(ctx, e, b, id) || consolidation.Cancelled(ctx, e, b, "") {
+			t.Fatal("a live op, or no op, must not stop the job")
+		}
+		env.exec(`UPDATE `+opCancelSchema+`.async_operations SET status = 'cancelled' WHERE operation_id = $1`, id)
+		if !consolidation.Cancelled(ctx, e, b, id) {
+			t.Fatal("a cancelled op must stop the job")
+		}
+		if !consolidation.Cancelled(ctx, e, b, ids.NewUUID().String()) {
+			t.Fatal("a deleted op must stop the job")
 		}
 	})
 

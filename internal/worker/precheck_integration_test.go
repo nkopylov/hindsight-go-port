@@ -6,8 +6,6 @@ import (
 	"context"
 	"testing"
 
-	"github.com/google/uuid"
-
 	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
@@ -17,6 +15,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 )
 
@@ -65,7 +64,7 @@ func TestExecutePreCheck(t *testing.T) {
 		return s
 	}
 
-	cancelled := uuid.NewString()
+	cancelled := ids.NewUUID().String()
 	if _, err := c.Exec(ctx, `INSERT INTO `+table+` (operation_id, bank_id, operation_type, status, task_payload) VALUES ($1, 'b', 'retain', 'cancelled', '{}'::jsonb)`, cancelled); err != nil {
 		t.Fatal(err)
 	}
@@ -76,7 +75,7 @@ func TestExecutePreCheck(t *testing.T) {
 		t.Fatalf("cancelled operation is now %s", s)
 	}
 
-	if err := x.Execute(ctx, task(uuid.NewString())); err != nil {
+	if err := x.Execute(ctx, task(ids.NewUUID().String())); err != nil {
 		t.Fatalf("deleted operation ran: %v", err)
 	}
 
