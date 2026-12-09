@@ -3,7 +3,7 @@
 # the production hindsight.service and env file shape around a stub server, pg tool stubs and a test drop-in
 # that runs a stub in place of the Go binary (the real hsfront runs). Through FAMILYCLAW_HOST=docker:<name>:
 # systemd-analyze verify, install -> status --expect hybrid -> restart propagation -> backup timer and
-# pruning -> idempotent re-install -> failed activation rolls back -> install -> rollback -> status python.
+# pruning -> pin.sh pin (bad list refused, status) -> idempotent re-install keeps the pin -> unpin -> failed activation rolls back -> install -> rollback -> status python.
 # Usage: deploy/familyclaw/test/systemd.sh [--keep]
 set -eu
 kit=$(cd "$(dirname "$0")/.." && pwd)
@@ -75,8 +75,32 @@ in_c 'systemctl start hindsight-backup.service'
 check "daily backup run keeps the 14 newest daily dumps" \
 	"[ \"\$(in_c 'ls /root/backups/hindsight/ | grep -c daily')\" = 14 ] && in_c 'ls /root/backups/hindsight/ | grep -q 20261116T' && ! in_c 'ls /root/backups/hindsight/ | grep -Eq \"202611(01|02|03)T\"' && [ \"\$(in_c 'ls /root/backups/hindsight/ | grep -c pre-')\" -ge 1 ]"
 
+inv() { in_c "systemctl show -p InvocationID --value $1"; }
+recall_by() {
+	in_c 'curl -s -X POST -d {} http://127.0.0.1:8888/v1/default/banks/family/memories/recall' | grep -q "\"served_by\": \"$1\"" &&
+		in_c 'journalctl -u hsfront.service -o cat --no-pager' | grep -F '/memories/recall"' | tail -n 1 | grep -q "$2"
+}
+pin_file_has() { in_c "grep -qxF 'HSFRONT_PYTHON_ROUTES=\"$1\"' /home/openclaw/.hindsight-go/hsfront.env"; }
+recall_route='POST /v1/default/banks/{bank_id}/memories/recall'
+check "hsfront.env installed with no pinned route" "pin_file_has ''"
+py0=$(inv hindsight.service) go0=$(inv hindsight-go.service) fr0=$(inv hsfront.service)
+"$kit/pin.sh" "$recall_route" >"$log/pin.txt" 2>&1 && r=0 || r=$?
+check "pin.sh recall: Python serves it, log side=python reason=pinned, only hsfront restarted" \
+	"[ $r = 0 ] && pin_file_has '$recall_route' && recall_by python '\"side\":\"python\",\"reason\":\"pinned\"' && [ \"\$(inv hindsight.service)\" = '$py0' ] && [ \"\$(inv hindsight-go.service)\" = '$go0' ] && [ \"\$(inv hsfront.service)\" != '$fr0' ]"
+fr1=$(inv hsfront.service)
+"$kit/pin.sh" 'GET /v1/default/banks/{bank_id}/nope' >"$log/pin-bad.txt" 2>&1 && r=0 || r=$?
+check "pin.sh rejects an unknown route before touching hsfront" \
+	"[ $r != 0 ] && grep -q 'not the METHOD TEMPLATE' '$log/pin-bad.txt' && pin_file_has '$recall_route' && [ \"\$(inv hsfront.service)\" = '$fr1' ]"
+"$kit/status.sh" --expect hybrid >"$log/status-pinned.txt" 2>&1 && r=0 || r=$?
+check "status.sh shows the pinned route and its requests" \
+	"[ $r = 0 ] && grep -qF 'hsfront_pinned_to_python	$recall_route' '$log/status-pinned.txt' && grep -qF 'pinned /v1/default/banks/{bank_id}/memories/recall' '$log/status-pinned.txt'"
+
 "$kit/install.sh" >"$log/install-2.txt" 2>&1 && r=0 || r=$?
 check "re-install of the same build is idempotent" "[ $r = 0 ] && grep -q 'already installed' '$log/install-2.txt'"
+check "a deploy keeps the pin; activation accepts a pinned recall" \
+	"grep -q 'recall is pinned to Python' '$log/install-2.txt' && pin_file_has '$recall_route' && recall_by python '\"reason\":\"pinned\"'"
+"$kit/pin.sh" '' >"$log/unpin.txt" 2>&1 && r=0 || r=$?
+check "pin.sh '': recall back on Go" "[ $r = 0 ] && pin_file_has '' && recall_by go '\"side\":\"go\"'"
 
 in_c 'touch /home/openclaw/go-stub-recall-500'
 "$kit/install.sh" >"$log/install-fail.txt" 2>&1 && r=0 || r=$?

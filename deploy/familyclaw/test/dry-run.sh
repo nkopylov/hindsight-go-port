@@ -26,6 +26,8 @@ before() { a=$(line "$1" "$3") && b=$(line "$2" "$3") && [ -n "$a" ] && [ -n "$b
 PATH=$work/shim:$PATH "$kit/install.sh" --dry-run >"$work/install.txt" 2>&1
 PATH=$work/shim:$PATH "$kit/rollback.sh" --dry-run >"$work/rollback.txt" 2>&1
 PATH=$work/shim:$PATH "$kit/status.sh" --expect hybrid --dry-run >"$work/status.txt" 2>&1
+PATH=$work/shim:$PATH "$kit/pin.sh" --dry-run 'POST /v1/default/banks/{bank_id}/memories/recall' >"$work/pin.txt" 2>&1
+PATH=$work/shim:$PATH "$kit/pin.sh" --dry-run "POST /x';reboot;'" >"$work/pin-bad.txt" 2>&1 && pin_bad=0 || pin_bad=$?
 
 i=$work/install.txt
 check "no remote call was made" "[ ! -s '$work/calls' ]"
@@ -47,6 +49,11 @@ check "rollback: one psql call, read-only, a SELECT" \
 check "rollback: hindsight-admin only inside the printed hint" "[ \"\$(grep -c 'hindsight-admin' '$r')\" = 1 ] && grep 'hindsight-admin' '$r' | grep -q '^  | 		\"/home/openclaw'"
 s=$work/status.txt
 check "status: read-only SQL and the hsfront journal" "grep -q 'default_transaction_read_only=on' '$s' && grep -q 'journalctl -u hsfront.service' '$s'"
+p=$work/pin.txt
+check "pin: routes passed in the environment, checked by hsfront -check before the restart" \
+	"grep -qF \"HSFRONT_PYTHON_ROUTES='POST /v1/default/banks/{bank_id}/memories/recall' sh -s\" '$p' && before 'hsfront\" -check' 'systemctl restart hsfront.service' '$p'"
+check "pin: restarts hsfront only" "[ \"\$(grep -c 'systemctl restart' '$p')\" = 2 ] && [ \"\$(grep 'systemctl restart' '$p' | grep -vc hsfront.service)\" = 0 ]"
+check "pin: refuses a quote in the list" "[ $pin_bad = 2 ] && grep -q 'unexpected character' '$work/pin-bad.txt'"
 echo "dry-run: $fails failed"
 [ "$fails" = 0 ] && /bin/rm -rf "$work" "$root/out/deploy"
 [ "$fails" = 0 ]

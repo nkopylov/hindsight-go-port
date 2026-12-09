@@ -1,7 +1,8 @@
 // Command hsfront is the dogfood front of the port: every request goes to the Go server first,
 // and a request the Go server answers 501 (a route it does not serve yet) is sent again, with the
 // same method, path, headers and body, to the Python server. Each answered request is one JSON
-// line in the log. GET /healthz checks GET /health of both servers.
+// line in the log. GET /healthz checks GET /health of both servers. Routes listed in -python-routes
+// ("METHOD TEMPLATE", comma-separated, default $HSFRONT_PYTHON_ROUTES) go to Python only.
 package main
 
 import (
@@ -18,6 +19,8 @@ import (
 	"net/url"
 	"os"
 	"os/signal"
+	"slices"
+	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -31,6 +34,8 @@ const (
 	sideGo     = "go"
 	sidePython = "python"
 	sideFront  = "front"
+
+	reasonPinned = "pinned"
 )
 
 // Options configure the front.
@@ -41,6 +46,9 @@ type Options struct {
 	HealthTimeout         time.Duration
 	Log                   io.Writer
 	Clock                 clock.Clock
+	// PythonRoutes is a comma-separated list of "METHOD TEMPLATE" (the log's method and route) sent
+	// to Python without trying Go.
+	PythonRoutes string
 }
 
 func main() {
@@ -58,6 +66,9 @@ func run() error {
 	maxBodyMB := flag.Int64("max-body-mb", 600, "largest request body buffered for a replay, in MiB")
 	headerTimeout := flag.Duration("response-header-timeout", 10*time.Minute, "longest wait for a backend's response headers")
 	healthTimeout := flag.Duration("health-timeout", 5*time.Second, "timeout of each backend check of /healthz")
+	pyRoutes := flag.String("python-routes", os.Getenv("HSFRONT_PYTHON_ROUTES"),
+		`routes sent straight to Python, comma-separated "METHOD TEMPLATE" (e.g. "POST /v1/default/banks/{bank_id}/memories/recall")`)
+	check := flag.Bool("check", false, "validate the flags and exit")
 	flag.Parse()
 	logw := io.Writer(os.Stdout)
 	if *logPath != "-" {
@@ -69,15 +80,15 @@ func run() error {
 		logw = f
 	}
 	h, err := New(Options{GoURL: *goURL, PythonURL: *pyURL, MaxBodyBytes: *maxBodyMB << 20,
-		ResponseHeaderTimeout: *headerTimeout, HealthTimeout: *healthTimeout, Log: logw, Clock: clock.Real{}})
-	if err != nil {
+		ResponseHeaderTimeout: *headerTimeout, HealthTimeout: *healthTimeout, Log: logw, Clock: clock.Real{}, PythonRoutes: *pyRoutes})
+	if err != nil || *check {
 		return err
 	}
 	ln, err := net.Listen("tcp", *listen)
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(os.Stderr, "hsfront: http://%s (go %s, python %s)\n", ln.Addr(), *goURL, *pyURL)
+	fmt.Fprintf(os.Stderr, "hsfront: http://%s (go %s, python %s, pinned to python %q)\n", ln.Addr(), *goURL, *pyURL, *pyRoutes)
 	srv := &http.Server{Handler: h, ReadHeaderTimeout: 30 * time.Second, IdleTimeout: 5 * time.Minute}
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
@@ -97,6 +108,7 @@ func run() error {
 type Entry struct {
 	Time     string  `json:"time"`
 	Side     string  `json:"side"`
+	Reason   string  `json:"reason,omitempty"`
 	Method   string  `json:"method"`
 	Route    string  `json:"route"`
 	Path     string  `json:"path"`
@@ -110,6 +122,7 @@ type Entry struct {
 type front struct {
 	o       Options
 	routes  *router.Router
+	pinned  map[string]bool
 	goURL   *url.URL
 	pyURL   *url.URL
 	goProxy *httputil.ReverseProxy
@@ -140,6 +153,9 @@ func New(o Options) (http.Handler, error) {
 	f := &front{o: o, enc: json.NewEncoder(o.Log)}
 	var err error
 	if f.routes, err = router.New(httpapi.Routes, ""); err != nil {
+		return nil, err
+	}
+	if f.pinned, err = pinnedRoutes(o.PythonRoutes); err != nil {
 		return nil, err
 	}
 	if f.goURL, err = baseURL("go", o.GoURL); err != nil {
@@ -178,6 +194,26 @@ func New(o Options) (http.Handler, error) {
 	return f, nil
 }
 
+// pinnedRoutes parses spec into a set of "METHOD TEMPLATE"; each must name a declared route.
+func pinnedRoutes(spec string) (map[string]bool, error) {
+	set := map[string]bool{}
+	for item := range strings.SplitSeq(spec, ",") {
+		item = strings.TrimSpace(item)
+		if item == "" {
+			continue
+		}
+		method, template, ok := strings.Cut(item, " ")
+		template = strings.TrimSpace(template)
+		if !ok || !slices.ContainsFunc(httpapi.Routes, func(r httpapi.Route) bool {
+			return r.Template == template && slices.Contains(r.Methods, method)
+		}) {
+			return nil, fmt.Errorf("python-routes: %q is not the METHOD TEMPLATE of a declared route", item)
+		}
+		set[method+" "+template] = true
+	}
+	return set, nil
+}
+
 func baseURL(name, raw string) (*url.URL, error) {
 	u, err := url.Parse(raw)
 	if err != nil || u.Scheme == "" || u.Host == "" {
@@ -213,6 +249,7 @@ func (f *front) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	st := &request{side: sideGo, started: clock.MonoNow()}
+	route, reason := f.routes.Label(r), ""
 	sw := &statusWriter{ResponseWriter: w}
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, f.o.MaxBodyBytes))
 	_ = r.Body.Close()
@@ -227,9 +264,14 @@ func (f *front) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	default:
 		st.body = body
 		req := withBody(r.WithContext(context.WithValue(r.Context(), requestKey{}, st)), body)
-		f.goProxy.ServeHTTP(sw, req)
+		if f.pinned[r.Method+" "+route] {
+			st.side, reason = sidePython, reasonPinned
+			f.pyProxy.ServeHTTP(sw, req)
+		} else {
+			f.goProxy.ServeHTTP(sw, req)
+		}
 	}
-	e := Entry{Time: f.o.Clock.Now().UTC().Format(time.RFC3339Nano), Side: st.side, Method: r.Method, Route: f.routes.Label(r),
+	e := Entry{Time: f.o.Clock.Now().UTC().Format(time.RFC3339Nano), Side: st.side, Reason: reason, Method: r.Method, Route: route,
 		Path: r.URL.EscapedPath(), Status: sw.status, GoStatus: st.goStatus, Ms: ms(clock.Since(st.started)), GoMs: st.goMs}
 	if st.err != nil {
 		e.Error = st.err.Error()

@@ -343,3 +343,84 @@ func TestHealthz(t *testing.T) {
 		t.Errorf("healthz logged %+v", e)
 	}
 }
+
+func TestPinnedRouteServedByPython(t *testing.T) {
+	gs, ps := newBackend(t, goStub), newBackend(t, pyStub)
+	log := &logBuf{}
+	h, err := New(Options{GoURL: gs.URL, PythonURL: ps.URL, MaxBodyBytes: 1 << 20, ResponseHeaderTimeout: time.Minute,
+		HealthTimeout: 2 * time.Second, Log: log, Clock: clock.NewFixed(time.Date(2026, 12, 9, 10, 0, 0, 0, time.UTC)),
+		PythonRoutes: " POST /v1/default/banks/{bank_id}/memories/recall , GET /v1/default/banks/{bank_id}/stats,"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	front := httptest.NewServer(h)
+	t.Cleanup(front.Close)
+	body := `{"query":"Где живёт Анна?","budget":"low"}`
+	hdr := map[string]string{"Content-Type": "application/json", "Authorization": "Bearer k"}
+	path := "/v1/default/banks/fam%20ily/memories/recall?trace=1"
+
+	wantStatus, wantHdr, want := do(t, "POST", ps.URL+path, body, hdr)
+	direct := ps.last(t)
+	status, gotHdr, got := do(t, "POST", front.URL+path, body, hdr)
+	if status != wantStatus || got != want || gotHdr.Get("X-Side") != wantHdr.Get("X-Side") || gotHdr.Get("Content-Type") != wantHdr.Get("Content-Type") {
+		t.Fatalf("pinned recall: %d %q %v, python direct: %d %q %v", status, got, gotHdr, wantStatus, want, wantHdr)
+	}
+	p := ps.last(t)
+	if p.uri != path || !bytes.Equal(p.body, direct.body) || p.method != "POST" || p.header.Get("Authorization") != "Bearer k" {
+		t.Errorf("python saw %s %s %q %v", p.method, p.uri, p.body, p.header)
+	}
+	if n := gs.count(); n != 0 {
+		t.Errorf("go saw %d requests for a pinned route", n)
+	}
+
+	status, _, got = do(t, "GET", front.URL+"/v1/default/banks/b/memories/list", "", nil)
+	if status != 200 || got != "go " || gs.count() != 1 {
+		t.Errorf("unpinned: %d %q, go saw %d", status, got, gs.count())
+	}
+	status, _, got = do(t, "POST", front.URL+"/v1/default/banks/b/reflect", "{}", nil)
+	if status != 200 || got != "python {}" || gs.count() != 2 {
+		t.Errorf("501 replay: %d %q, go saw %d", status, got, gs.count())
+	}
+
+	wantLog := []Entry{
+		{Side: sideGo, Method: "GET", Route: "/v1/default/banks/{bank_id}/memories/list", Path: "/v1/default/banks/b/memories/list", Status: 200},
+		{Side: sidePython, Method: "POST", Route: "/v1/default/banks/{bank_id}/reflect", Path: "/v1/default/banks/b/reflect", Status: 200, GoStatus: 501},
+		{Side: sidePython, Reason: reasonPinned, Method: "POST", Route: "/v1/default/banks/{bank_id}/memories/recall", Path: "/v1/default/banks/fam%20ily/memories/recall", Status: 200},
+	}
+	gotLog := log.entries(t, len(wantLog))
+	if len(gotLog) != len(wantLog) {
+		t.Fatalf("log %+v", gotLog)
+	}
+	for i, e := range gotLog {
+		e.Time, e.Ms, e.GoMs = "", 0, 0
+		if e != wantLog[i] {
+			t.Errorf("log[%d] = %+v, want %+v", i, e, wantLog[i])
+		}
+	}
+	log.mu.Lock()
+	raw := log.b.String()
+	log.mu.Unlock()
+	if !strings.Contains(raw, `"side":"python","reason":"pinned"`) || strings.Count(raw, `"reason"`) != 1 {
+		t.Errorf("raw log %s", raw)
+	}
+}
+
+func TestPythonRoutesRejected(t *testing.T) {
+	for _, spec := range []string{
+		"POST /v1/default/banks/{bank_id}/memories/recal",
+		"GET /v1/default/banks/{bank_id}/memories/recall",
+		"/v1/default/banks/{bank_id}/memories/recall",
+		"post /v1/default/banks/{bank_id}/memories/recall",
+		"POST /v1/default/banks/family/memories/recall",
+	} {
+		_, err := New(Options{GoURL: "http://127.0.0.1:1", PythonURL: "http://127.0.0.1:2", Log: io.Discard, PythonRoutes: spec})
+		if err == nil || !strings.Contains(err.Error(), "python-routes") {
+			t.Errorf("%q: %v", spec, err)
+		}
+	}
+	for _, spec := range []string{"", " , ", "POST /v1/default/banks/{bank_id}/memories/recall"} {
+		if _, err := New(Options{GoURL: "http://127.0.0.1:1", PythonURL: "http://127.0.0.1:2", Log: io.Discard, PythonRoutes: spec}); err != nil {
+			t.Errorf("%q: %v", spec, err)
+		}
+	}
+}

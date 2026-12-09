@@ -55,7 +55,7 @@ EOF
 mkdir -p "$build/units/hindsight.service.d" "$build/env" "$build/remote"
 cp "$kit"/units/*.service "$kit"/units/*.timer "$build/units/"
 cp "$kit"/units/hindsight.service.d/* "$build/units/hindsight.service.d/"
-cp "$kit/env/hindsight-go.env" "$build/env/"
+cp "$kit/env/hindsight-go.env" "$kit/env/hsfront.env" "$build/env/"
 cp "$kit/remote/backup.sh" "$build/remote/"
 stage=$root/out/deploy/$stamp
 /bin/rm -rf "$stage"

@@ -1,5 +1,5 @@
 # shellcheck shell=sh disable=SC2034,SC2154
-# Sourced by install.sh, rollback.sh and status.sh (the caller sets kit to this directory).
+# Sourced by install.sh, rollback.sh, status.sh and pin.sh (the caller sets kit to this directory).
 # FAMILYCLAW_HOST: ssh alias (default familyclaw), or docker:<container> for the systemd container test.
 # DF_GOARCH: target architecture of the build (default amd64; familyclaw is x86_64).
 root=$(cd "$kit/../.." && pwd)
