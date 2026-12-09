@@ -12,7 +12,7 @@ type BankPattern struct {
 }
 
 // BankPriority is the consolidation bank priority map in env order; a repeated pattern keeps its
-// first position and takes the last priority, as a Python dict does.
+// first position and takes the last priority.
 type BankPriority []BankPattern
 
 func (b BankPriority) set(pattern string, priority int) BankPriority {

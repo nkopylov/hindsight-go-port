@@ -10,13 +10,13 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/dbtest"
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
+	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 )
 
@@ -76,7 +76,7 @@ func TestPollerClaimUpstream(t *testing.T) {
 	insert := func(t *testing.T, bank, opType string, ageSeconds float64, key *string, payload map[string]any) string {
 		t.Helper()
 		exec(t, `INSERT INTO `+banks+` (bank_id, name) VALUES ($1, $1) ON CONFLICT DO NOTHING`, bank)
-		id := uuid.NewString()
+		id := ids.NewUUID().String()
 		if payload == nil {
 			payload = map[string]any{"type": opType}
 		}

@@ -17,6 +17,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
+	idgen "github.com/nkopylov/hindsight-go-port/internal/ids"
 )
 
 const claimSchema = "queue_claim_it"
@@ -61,7 +62,7 @@ func (e *claimEnv) bank(id string) string {
 // insert queues one row created ageSeconds ago; a processing row is claimed at creation.
 func (e *claimEnv) insert(bank, opType string, o opt) uuid.UUID {
 	e.t.Helper()
-	id := uuid.New()
+	id := idgen.NewUUID()
 	status := o.status
 	if status == "" {
 		status = "pending"

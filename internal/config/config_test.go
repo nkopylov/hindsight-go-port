@@ -1,11 +1,47 @@
 package config
 
 import (
+	"bytes"
 	"errors"
+	"log/slog"
 	"math"
 	"slices"
 	"testing"
 )
+
+func TestLegacyMaxSlotsWarning(t *testing.T) {
+	var buf bytes.Buffer
+	prev := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, &slog.HandlerOptions{ReplaceAttr: func(_ []string, a slog.Attr) slog.Attr {
+		if a.Key == slog.TimeKey {
+			return slog.Attr{}
+		}
+		return a
+	}})))
+	defer slog.SetDefault(prev)
+	c, err := Parse([]string{"HINDSIGHT_API_WORKER_CONSOLIDATION_MAX_SLOTS=1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := c.Static.WorkerSlotReservations["consolidation"]; got != 1 {
+		t.Errorf("reservation = %d, want 1", got)
+	}
+	want := `level=WARN msg="HINDSIGHT_API_WORKER_CONSOLIDATION_MAX_SLOTS is deprecated and will be removed in a future release. ` +
+		`Despite its name it reserves a *minimum* (floor), not a maximum. Rename it to HINDSIGHT_API_WORKER_CONSOLIDATION_RESERVED_SLOTS."` + "\n"
+	if buf.String() != want {
+		t.Errorf("log:\n%s\nwant:\n%s", buf.String(), want)
+	}
+	buf.Reset()
+	if _, err := Parse([]string{"HINDSIGHT_API_WORKER_CONSOLIDATION_RESERVED_SLOTS=1"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Parse([]string{"HINDSIGHT_API_WORKER_CONSOLIDATION_RESERVED_SLOTS=1", "HINDSIGHT_API_WORKER_CONSOLIDATION_MAX_SLOTS=1"}); err == nil {
+		t.Error("both set: no error")
+	}
+	if buf.Len() != 0 {
+		t.Errorf("unexpected log: %s", buf.String())
+	}
+}
 
 func TestParsePyInt(t *testing.T) {
 	for _, c := range []struct {
