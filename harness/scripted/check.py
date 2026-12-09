@@ -12,8 +12,11 @@ miss and every rulebook rule answered at least once; the rulebook's ``EXPECT`` h
 * ``scopes``: ``llm_requests.scope`` values in the final dump of each run directory;
 * ``trace``: ``[step, marker]`` pairs, checked in ``<run>/<scenario>/trace.jsonl``, which this script writes
   from the run: one ``llm`` row per request the replay served (with the step whose anchor the request
-  carries) and one ``log`` row per Python engine/API log line. A pair holds when some ``llm`` row has the
-  step and some ``log`` row's message carries the marker.
+  carries) and one ``log`` row per Python engine/API log line. Each chat request in the Python log (the
+  ``httpx2`` request lines, in log order) is matched to the served chat requests in order of completion; a
+  ``log`` row belongs to the scenario step of the last chat request above it in its process log. A pair
+  holds when a ``log`` row carrying the marker belongs to a scenario step in which a request of the step
+  was served.
 """
 
 from __future__ import annotations
@@ -34,6 +37,7 @@ CORPUS = ROOT / "corpus" / "p5"
 from hindsight_system_tests.steps import STEP_ANCHORS, anchor_for  # noqa: E402
 
 _LOG_RX = re.compile(r"^\S+ \S+ - (INFO|WARNING|ERROR|CRITICAL) - (hindsight_api\.(?:engine|api)\S*) - (.*)$")
+_CHAT_RX = re.compile(r"^\S+ \S+ - INFO - httpx2? - HTTP Request: POST \S+/chat/completions ")
 
 
 def _expect(rid: str) -> dict:
@@ -68,7 +72,7 @@ def _step_of(text: str) -> str | None:
     return next((name for name, anchor in reversed(STEP_ANCHORS.items()) if anchor in text), None)
 
 
-def write_trace(run: Path, cassette: Path) -> list[dict]:
+def write_trace(run: Path, cassette: Path) -> tuple[list[dict], list[str]]:
     requests = {}
     for f in (cassette / "chat").glob("*.json"):
         body = json.loads(f.read_text(encoding="utf-8"))["key_obj"]["body"]
@@ -82,16 +86,29 @@ def write_trace(run: Path, cassette: Path) -> list[dict]:
         s = json.loads(line)
         rows.append({"kind": "llm", "seq": s["seq"], "scenario_step": s["step"], "endpoint": s["endpoint"],
                      "step": _step_of(requests.get(s["key"], "")) if s["endpoint"] == "chat" else None,
-                     "status": s.get("status"), "source": s.get("source")})
-    for log in sorted(run.glob("python-*.log")):
+                     "status": s.get("status"), "source": s.get("source"), "t_end": s.get("t_end")})
+    chats = iter(sorted((r for r in rows if r["endpoint"] == "chat"), key=lambda r: (r["t_end"] or "", r["seq"])))
+    problems, logged = [], 0
+    logs = sorted(run.glob("python-*.log"), key=lambda p: int(p.stem.split("-")[1]))
+    for log in logs:
+        current = None
         for n, line in enumerate(log.read_text(encoding="utf-8", errors="replace").splitlines(), start=1):
+            if _CHAT_RX.match(line):
+                logged += 1
+                current = next(chats, None)
+                continue
             m = _LOG_RX.match(line)
             if m:
                 rows.append({"kind": "log", "file": log.name, "line": n, "level": m.group(1),
-                             "logger": m.group(2), "message": m.group(3)})
+                             "logger": m.group(2), "message": m.group(3),
+                             "after_llm_seq": current and current["seq"],
+                             "scenario_step": current and current["scenario_step"]})
+    served = sum(r["endpoint"] == "chat" for r in rows if r["kind"] == "llm")
+    if logged != served:
+        problems.append(f"{run}: {logged} chat request(s) in the Python log, {served} served by the replay")
     (run / "trace.jsonl").write_text(
         "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
-    return rows
+    return rows, problems
 
 
 def _run_text(run: Path) -> str:
@@ -136,14 +153,15 @@ def check(rid: str, cassettes: Path, runs: list[Path]) -> list[str]:
         problems += [f"{d}: no response or dump carries {s!r}" for s in expect.get("responses", []) if s not in body]
         scopes = _scopes(d)
         problems += [f"{d}: no llm_requests scope {s!r}" for s in expect.get("scopes", []) if s not in scopes]
-        trace = write_trace(d, cassette)
-        steps = {r["step"] for r in trace if r["kind"] == "llm"}
-        logs = [r["message"] for r in trace if r["kind"] == "log"]
+        trace, trace_problems = write_trace(d, cassette)
+        problems += trace_problems
+        served = {(r["scenario_step"], r["step"]) for r in trace if r["kind"] == "llm"}
         for step, marker in expect.get("trace", []):
-            if step not in steps:
-                problems.append(f"{d}/trace.jsonl: no request of step {step!r}")
-            if not any(marker in m for m in logs):
+            marked = [r for r in trace if r["kind"] == "log" and marker in r["message"]]
+            if not marked:
                 problems.append(f"{d}/trace.jsonl: no log line carries {marker!r}")
+            elif not any((r["scenario_step"], step) in served for r in marked):
+                problems.append(f"{d}/trace.jsonl: no scenario step logs {marker!r} and serves a {step!r} request")
     return problems
 
 
