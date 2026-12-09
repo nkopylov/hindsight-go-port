@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Records phase-5 cassettes with Python against the scripted stub (plan P5.1):
-#   harness/scripted/record.sh R01 R02 ...      (default: every corpus/p5 scenario)
+#   harness/scripted/record.sh R01 R02 ...      (default: every scenario with a rulebook)
 # Per scenario: the stub runs with harness/scripted/rulebooks/<id>.py, hsrun records Python into
 # testdata/cassettes/p5/<scenario>/, the stub's rule hits go to testdata/cassettes/p5/<scenario>/stub/.
 set -euo pipefail
@@ -10,13 +10,16 @@ py=harness/systest/.venv/bin/python
 [ -x "$py" ] || { echo "no $py: run scripts/harness/setup-systest.sh" >&2; exit 2; }
 profile=${P5_PROFILE:-exact}
 out=${P5_RECORD_OUT:-runs/p5/record}
-hsrun=runs/cache/bin/hsrun
-go build -o "$hsrun" ./cmd/hsrun
+hsrun=${HSRUN:-runs/cache/bin/hsrun}
+[ -n "${HSRUN:-}" ] || go build -o "$hsrun" ./cmd/hsrun
 
 ids=("$@")
 if [ ${#ids[@]} -eq 0 ]; then
-  for f in corpus/p5/*.yaml; do b=$(basename "$f" .yaml); ids+=("${b%%-*}"); done
+  for f in harness/scripted/rulebooks/[RM][0-9]*.py; do ids+=("$(basename "$f" .py)"); done
 fi
+for id in "${ids[@]}"; do
+  [ -f "harness/scripted/rulebooks/$id.py" ] || { echo "no rulebook for $id: not recording it" >&2; exit 2; }
+done
 
 free_port() { "$py" -I -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1])'; }
 

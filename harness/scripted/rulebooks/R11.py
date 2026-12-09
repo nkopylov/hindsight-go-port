@@ -3,6 +3,10 @@ from common import agent, done, fail, is_closing, retain_rules, rule, text
 EXPECT = {
     "steps": ["reflect_answer"],
     "requests": ["Your done() call carried no answer, so it was discarded."],
+    "trace": [
+        ["reflect_closing", "closing done carried no answer; asking once more"],
+        ["reflect_answer", "closing done call failed, using the standalone prompt"],
+    ],
 }
 
 

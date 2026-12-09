@@ -3,6 +3,9 @@ from common import agent, retain_rules
 EXPECT = {
     "requests": ['"freshness": "slightly_stale"'],
     "absent": ["### Existing observations"],
+    "trace": [
+        ["reflect", "/131c, recall((query='Ilse garden crops'"],
+    ],
 }
 
 

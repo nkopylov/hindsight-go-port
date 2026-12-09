@@ -9,6 +9,10 @@ EXPECT = {
         f"{CORRECTION}: the reply names no function",
         "Call `done` now",
     ],
+    "trace": [
+        ["reflect", "reply broke the response schema, asking once more: the reply names no function"],
+        ["reflect", "reply did not follow the response schema: Expecting value"],
+    ],
 }
 
 

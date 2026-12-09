@@ -7,6 +7,10 @@ OVERFLOW = "This model's maximum context length is 8192 tokens. However, your me
 EXPECT = {
     "steps": ["reflect_answer"],
     "scopes": ["reflect_tool_call"],
+    "trace": [
+        ["reflect", "LLM error on iteration 3"],
+        ["reflect_answer", "Context window exceeded on iteration 3, forcing final synthesis from gathered evidence."],
+    ],
 }
 
 

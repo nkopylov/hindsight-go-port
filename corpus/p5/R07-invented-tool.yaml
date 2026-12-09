@@ -1,4 +1,5 @@
-# A free turn calls a tool that is not offered (schema correction), and calls repeat the same ids.
+# A free turn calls a tool that is not offered (schema correction); native replies repeat one call id
+# (twice in one reply, again on a later turn); expand repeats memory ids.
 name: R07-invented-tool
 corpus: p5
 steps:

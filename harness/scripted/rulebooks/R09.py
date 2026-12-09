@@ -4,6 +4,9 @@ EXPECT = {
     "steps": ["reflect_answer"],
     "requests": ["Call `search_observations` now"],
     "absent": ["Call `recall` now", "Call `done` now"],
+    "trace": [
+        ["reflect_answer", "Context budget exceeded on iteration 2"],
+    ],
 }
 
 

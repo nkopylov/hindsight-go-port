@@ -5,6 +5,9 @@ from common import agent, retain_rules, rule, text
 EXPECT = {
     "steps": ["reflect_structured"],
     "responses": ["structured_output", "old tram depot"],
+    "trace": [
+        ["reflect_structured", "Generated structured output with 3 fields"],
+    ],
 }
 
 STRUCTURED = {

@@ -7,6 +7,9 @@ EXPECT = {
         "recall requires a query parameter",
         "You must search for information first.",
     ],
+    "trace": [
+        ["reflect", "Tool search_observations returned error: search_observations requires a query parameter"],
+    ],
 }
 
 PLAN = [call("answer_ready", answer_found=True), search("search_observations", "Ilse garden crops")]

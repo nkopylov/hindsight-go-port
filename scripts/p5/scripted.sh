@@ -6,8 +6,8 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
 out=${P5_SCRIPTED_OUT:-runs/p5/scripted}
-hsrun=runs/cache/bin/hsrun
-go build -o "$hsrun" ./cmd/hsrun
+hsrun=${HSRUN:-runs/cache/bin/hsrun}
+[ -n "${HSRUN:-}" ] || go build -o "$hsrun" ./cmd/hsrun
 
 ids=("$@")
 if [ ${#ids[@]} -eq 0 ]; then

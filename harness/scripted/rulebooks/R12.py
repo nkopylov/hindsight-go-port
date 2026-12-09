@@ -7,6 +7,9 @@ LONG = " ".join(
 
 EXPECT = {
     "steps": ["reflect_trim"],
+    "trace": [
+        ["reflect_trim", "answer='Ilse grows pumpkins behind the depot and gave one to the school.'"],
+    ],
 }
 
 

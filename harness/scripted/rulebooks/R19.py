@@ -2,6 +2,9 @@ from common import agent, retain_rules
 
 EXPECT = {
     "requests": ["skepticism=5", "{crop}", "{{season}}"],
+    "trace": [
+        ["reflect_closing", "answer='Pumpkins"],
+    ],
 }
 
 

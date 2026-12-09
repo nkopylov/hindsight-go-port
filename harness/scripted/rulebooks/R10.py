@@ -5,6 +5,9 @@ CLAIMS = "You extract evidence from retrieved memory data."
 EXPECT = {
     "steps": ["reflect_answer"],
     "requests": ["## Retrieved Data (extract relevant claims from this data)"],
+    "trace": [
+        ["reflect_answer", "split synthesis over 5 chunks"],
+    ],
 }
 
 

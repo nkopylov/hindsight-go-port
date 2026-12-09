@@ -260,23 +260,33 @@
       "body": {
         "id": "chatcmpl-stub",
         "object": "chat.completion",
-        "created": 1796844273,
+        "created": 1796849279,
         "model": "openai/gpt-6-luna",
         "choices": [
           {
             "index": 0,
             "message": {
               "role": "assistant",
-              "content": "{\"call\": {\"name\": \"expand\", \"arguments\": {\"reason\": \"scripted\", \"memory_ids\": [\"f1\", \"f1\", \"f2\"], \"depth\": \"chunk\"}}}"
+              "content": null,
+              "tool_calls": [
+                {
+                  "id": "call_dup",
+                  "type": "function",
+                  "function": {
+                    "name": "expand",
+                    "arguments": "{\"reason\": \"scripted\", \"memory_ids\": [\"f1\", \"f1\", \"f2\"], \"depth\": \"chunk\"}"
+                  }
+                }
+              ]
             },
-            "finish_reason": "stop",
+            "finish_reason": "tool_calls",
             "logprobs": null
           }
         ],
         "usage": {
           "prompt_tokens": 2736,
-          "completion_tokens": 12,
-          "total_tokens": 2748
+          "completion_tokens": 1,
+          "total_tokens": 2737
         }
       }
     }

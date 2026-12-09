@@ -3,6 +3,9 @@ from common import agent, done, retain_rules
 EXPECT = {
     "requests": ["directive_compliance", "Always name the season", "Answer in at most two sentences."],
     "responses": ["directives", "Short answers"],
+    "trace": [
+        ["reflect_closing", "answer='Ilse grows pumpkins every autumn.'"],
+    ],
 }
 
 

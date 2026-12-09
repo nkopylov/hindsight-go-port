@@ -252,23 +252,41 @@
       "body": {
         "id": "chatcmpl-stub",
         "object": "chat.completion",
-        "created": 1796844272,
+        "created": 1796849279,
         "model": "openai/gpt-6-luna",
         "choices": [
           {
             "index": 0,
             "message": {
               "role": "assistant",
-              "content": "{\"call\": {\"name\": \"search_observations\", \"arguments\": {\"reason\": \"scripted\", \"query\": \"Ilse garden crops\"}}}"
+              "content": null,
+              "tool_calls": [
+                {
+                  "id": "call_dup",
+                  "type": "function",
+                  "function": {
+                    "name": "search_observations",
+                    "arguments": "{\"reason\": \"scripted\", \"query\": \"Ilse garden crops\"}"
+                  }
+                },
+                {
+                  "id": "call_dup",
+                  "type": "function",
+                  "function": {
+                    "name": "recall",
+                    "arguments": "{\"reason\": \"scripted\", \"query\": \"Ilse pumpkin harvest\"}"
+                  }
+                }
+              ]
             },
-            "finish_reason": "stop",
+            "finish_reason": "tool_calls",
             "logprobs": null
           }
         ],
         "usage": {
           "prompt_tokens": 2731,
-          "completion_tokens": 10,
-          "total_tokens": 2741
+          "completion_tokens": 1,
+          "total_tokens": 2732
         }
       }
     }

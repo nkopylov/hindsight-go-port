@@ -7,6 +7,9 @@ EXPECT = {
     "steps": ["reflect"],
     "requests": ["Call `search_mental_models` now", "These pages are fresh."],
     "responses": ["mental-models"],
+    "trace": [
+        ["reflect", "Fresh mental models sufficient on iteration 1; releasing forced lower-level retrieval to free turns."],
+    ],
 }
 
 

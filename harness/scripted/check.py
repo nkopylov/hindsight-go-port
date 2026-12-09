@@ -7,8 +7,13 @@ miss and every rulebook rule answered at least once; the rulebook's ``EXPECT`` h
 
 * ``steps``: steps (harness/systest steps.py) whose anchor some recorded LLM request carries;
 * ``requests`` / ``absent``: substrings that some / no recorded LLM request carries;
+* ``replies``: substrings that some recorded stub reply carries;
 * ``responses``: substrings of the scenario's HTTP exchanges or final dump in each run directory;
-* ``scopes``: ``llm_requests.scope`` values in the final dump of each run directory.
+* ``scopes``: ``llm_requests.scope`` values in the final dump of each run directory;
+* ``trace``: ``[step, marker]`` pairs, checked in ``<run>/<scenario>/trace.jsonl``, which this script writes
+  from the run: one ``llm`` row per request the replay served (with the step whose anchor the request
+  carries) and one ``log`` row per Python engine/API log line. A pair holds when some ``llm`` row has the
+  step and some ``log`` row's message carries the marker.
 """
 
 from __future__ import annotations
@@ -16,6 +21,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -25,7 +31,9 @@ RULEBOOKS = ROOT / "harness" / "scripted" / "rulebooks"
 sys.path.insert(0, str(RULEBOOKS))
 CORPUS = ROOT / "corpus" / "p5"
 
-from hindsight_system_tests.steps import anchor_for  # noqa: E402
+from hindsight_system_tests.steps import STEP_ANCHORS, anchor_for  # noqa: E402
+
+_LOG_RX = re.compile(r"^\S+ \S+ - (INFO|WARNING|ERROR|CRITICAL) - (hindsight_api\.(?:engine|api)\S*) - (.*)$")
 
 
 def _expect(rid: str) -> dict:
@@ -46,6 +54,44 @@ def _request_texts(cassette: Path) -> list[str]:
         parts.append(json.dumps(body.get("response_format"), ensure_ascii=False))
         texts.append("\n".join(parts))
     return texts
+
+
+def _reply_texts(cassette: Path) -> list[str]:
+    return [
+        json.dumps(r.get("body"), ensure_ascii=False)
+        for f in sorted((cassette / "chat").glob("*.json"))
+        for r in json.loads(f.read_text(encoding="utf-8")).get("responses", [])
+    ]
+
+
+def _step_of(text: str) -> str | None:
+    return next((name for name, anchor in reversed(STEP_ANCHORS.items()) if anchor in text), None)
+
+
+def write_trace(run: Path, cassette: Path) -> list[dict]:
+    requests = {}
+    for f in (cassette / "chat").glob("*.json"):
+        body = json.loads(f.read_text(encoding="utf-8"))["key_obj"]["body"]
+        requests[f.stem] = "\n".join(
+            m.get("content") if isinstance(m.get("content"), str) else json.dumps(m.get("content"), ensure_ascii=False)
+            for m in body.get("messages", [])
+        )
+    rows = []
+    session = run / "session.jsonl"
+    for line in session.read_text(encoding="utf-8").splitlines() if session.exists() else []:
+        s = json.loads(line)
+        rows.append({"kind": "llm", "seq": s["seq"], "scenario_step": s["step"], "endpoint": s["endpoint"],
+                     "step": _step_of(requests.get(s["key"], "")) if s["endpoint"] == "chat" else None,
+                     "status": s.get("status"), "source": s.get("source")})
+    for log in sorted(run.glob("python-*.log")):
+        for n, line in enumerate(log.read_text(encoding="utf-8", errors="replace").splitlines(), start=1):
+            m = _LOG_RX.match(line)
+            if m:
+                rows.append({"kind": "log", "file": log.name, "line": n, "level": m.group(1),
+                             "logger": m.group(2), "message": m.group(3)})
+    (run / "trace.jsonl").write_text(
+        "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    return rows
 
 
 def _run_text(run: Path) -> str:
@@ -82,12 +128,22 @@ def check(rid: str, cassettes: Path, runs: list[Path]) -> list[str]:
     ]
     problems += [f"no request carries {s!r}" for s in expect.get("requests", []) if not any(s in t for t in texts)]
     problems += [f"a request carries {s!r}" for s in expect.get("absent", []) if any(s in t for t in texts)]
+    replies = _reply_texts(cassette)
+    problems += [f"no stub reply carries {s!r}" for s in expect.get("replies", []) if not any(s in t for t in replies)]
     for run in runs:
         d = run / scen
         body = _run_text(d)
         problems += [f"{d}: no response or dump carries {s!r}" for s in expect.get("responses", []) if s not in body]
         scopes = _scopes(d)
         problems += [f"{d}: no llm_requests scope {s!r}" for s in expect.get("scopes", []) if s not in scopes]
+        trace = write_trace(d, cassette)
+        steps = {r["step"] for r in trace if r["kind"] == "llm"}
+        logs = [r["message"] for r in trace if r["kind"] == "log"]
+        for step, marker in expect.get("trace", []):
+            if step not in steps:
+                problems.append(f"{d}/trace.jsonl: no request of step {step!r}")
+            if not any(marker in m for m in logs):
+                problems.append(f"{d}/trace.jsonl: no log line carries {marker!r}")
     return problems
 
 
@@ -97,7 +153,7 @@ def main() -> int:
     ap.add_argument("--runs", type=Path, action="append", default=[], help="a run-NN directory (repeatable)")
     ap.add_argument("ids", nargs="*")
     args = ap.parse_args()
-    ids = args.ids or sorted(p.stem.split("-")[0] for p in CORPUS.glob("*.yaml"))
+    ids = args.ids or sorted(p.stem for p in RULEBOOKS.glob("[RM][0-9]*.py"))
     bad = 0
     for rid in ids:
         problems = check(rid, args.cassettes, args.runs)
