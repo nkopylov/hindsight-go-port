@@ -1,0 +1,15 @@
+# The production unit as `systemctl cat hindsight` shows it (docs/research/17 §1), with a stub server.
+[Unit]
+Description=Hindsight API (stand-in)
+After=network.target
+
+[Service]
+User=openclaw
+EnvironmentFile=/home/openclaw/.hindsight-server/env
+ExecStart=/home/openclaw/.hindsight-server/venv/bin/hindsight-api
+Restart=on-failure
+MemoryHigh=1300M
+MemoryMax=1600M
+
+[Install]
+WantedBy=multi-user.target

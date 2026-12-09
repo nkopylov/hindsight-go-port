@@ -1,0 +1,57 @@
+#!/bin/sh
+# Service state and health. Args: [hybrid|python] (expected topology; any mismatch counts as a failure).
+expect=${1:-}
+fails=0
+fact() { printf '%s\t%s\n' "$1" "$2"; }
+want() {
+	if [ -z "$expect" ] || [ "$2" = "$3" ]; then
+		fact "$1" "$2"
+	else
+		fact "$1" "$2 (want $3)"
+		fails=$((fails + 1))
+	fi
+}
+state() { systemctl is-active "$1" 2>/dev/null || true; }
+http() { curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$1" || true; }
+
+dropin=absent
+[ -f "$DROPIN/hybrid-port.conf" ] && dropin=present
+release=$(readlink "$GO_HOME/current" 2>/dev/null || echo -)
+fact release "${release##*/}"
+fact hindsight-backup.timer "$(state hindsight-backup.timer)"
+last=$(find /root/backups/hindsight -name 'hindsight-*.dump' -printf '%T@ %f\n' 2>/dev/null | sort -n | tail -n 1)
+if [ -n "$last" ]; then
+	age_h=$((($(date +%s) - ${last%%.*}) / 3600))
+	fact last_backup "${last#* } (${age_h}h ago)"
+else
+	fact last_backup none
+fi
+for u in hindsight.service hindsight-go.service hsfront.service; do
+	fact "memory_mb_$u" "$(systemctl show -p MemoryCurrent --value "$u" 2>/dev/null | awk '{ if ($1 ~ /^[0-9]+$/) print int($1 / 1048576); else print "-" }')"
+done
+
+case $expect in
+hybrid | '')
+	want hindsight.service "$(state hindsight.service)" active
+	want hindsight-go.service "$(state hindsight-go.service)" active
+	want hsfront.service "$(state hsfront.service)" active
+	want python_port_dropin "$dropin" present
+	want front_version_8888 "$(http http://127.0.0.1:8888/v1/version)" 200
+	want front_healthz_8888 "$(http http://127.0.0.1:8888/healthz)" 200
+	want go_health_8890 "$(http http://127.0.0.1:8890/health)" 200
+	want python_health_8889 "$(http http://127.0.0.1:8889/health)" 200
+	;;
+python)
+	want hindsight.service "$(state hindsight.service)" active
+	want hindsight-go.service "$(state hindsight-go.service)" inactive
+	want hsfront.service "$(state hsfront.service)" inactive
+	want python_port_dropin "$dropin" absent
+	want python_health_8888 "$(http http://127.0.0.1:8888/health)" 200
+	;;
+*)
+	echo "status: expect must be hybrid or python" >&2
+	exit 2
+	;;
+esac
+fact status_failures "$fails"
+[ "$fails" = 0 ]
