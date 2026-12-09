@@ -31,6 +31,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/graphmaint"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
 	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
+	"github.com/nkopylov/hindsight-go-port/internal/maintenance"
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/queue"
 	retainruntime "github.com/nkopylov/hindsight-go-port/internal/retain/runtime"
@@ -123,6 +124,9 @@ func run(args, environ []string, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
 	}
+	maint := maintenance.New(eng)
+	maint.Archives = srv.Banks()
+	maint.Start(ctx)
 	h := srv.Handler()
 	if o.accessLog {
 		h = accessLog(h)
@@ -160,6 +164,7 @@ func run(args, environ []string, stderr io.Writer) int {
 	if err := httpSrv.Shutdown(sctx); err != nil {
 		_ = httpSrv.Close()
 	}
+	maint.Stop()
 	if poller != nil {
 		<-pollDone
 		poller.Shutdown(time.Duration(cfg.Static.WorkerShutdownDrainSeconds * float64(time.Second)))
