@@ -2,8 +2,8 @@
 
 package runtime_test
 
-// Engine-level tests of tests/test_retain_document_serialization.py (upstream): appends through
-// the retain entry with MockLLM, embeddings from the in-process hsfakellm.
+// Engine-level append tests through the retain entry, with MockLLM and embeddings from the
+// in-process hsfakellm.
 
 import (
 	"context"

@@ -44,10 +44,9 @@ func (b *beginCounter) count() int {
 	return b.begins
 }
 
-// TestPollerClaimUpstream ports the poller-level claim tests: the bank cursor carried across
-// claims (test_claim_bank_fairness.py), the claim-time fold (test_retain_document_serialization.py)
-// and one connection per claim cycle with one transaction per claim pass
-// (test_worker_claim_connection_reuse.py, on the one schema the Go worker polls).
+// TestPollerClaimUpstream holds the poller-level claim tests: the bank cursor carried across claims,
+// the claim-time fold, and one connection per claim cycle with one transaction per claim pass, on
+// the one schema the Go worker polls (DV4-18).
 func TestPollerClaimUpstream(t *testing.T) {
 	ctx := context.Background()
 	url := dbtest.URL(t)

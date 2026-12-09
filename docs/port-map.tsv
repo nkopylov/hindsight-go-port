@@ -1648,3 +1648,9 @@ internal/worker.AvailableSlots	worker/poller.py:571	P4.7
 internal/worker.AccountTasks	worker/poller.py:705	P4.7
 internal/config.BankPriority	config.py:2877	P4.7
 internal/queue.claimTasks	engine/db/ops_postgresql.py:1976	P4.7
+internal/queue.TestClaimUpstream	tests/test_claim_bank_fairness.py:211	P4.7
+internal/queue.TestClaimUpstream	tests/test_claim_bank_serialization.py:220	P4.7
+internal/queue.TestFixedTypeCallSitesDropTheCandidateGuard	tests/test_claim_bank_serialization.py:329	P4.7
+internal/retain/fold.TestUpstream*	tests/test_retain_document_serialization.py:96	P4.7
+internal/worker.TestPollerClaimUpstream	tests/test_worker_claim_connection_reuse.py:120	P4.7
+internal/retain/runtime_test.TestAppendUpstream	tests/test_retain_document_serialization.py:793	P4.7

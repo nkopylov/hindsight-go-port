@@ -8,8 +8,6 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 )
 
-// Ported from the pure part of test_retain_document_serialization.py.
-
 func charCount(s string) int { return len([]rune(s)) }
 
 type memberOpt struct {

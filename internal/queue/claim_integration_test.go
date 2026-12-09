@@ -164,9 +164,8 @@ func count(claimed []string, of []uuid.UUID) int {
 	return n
 }
 
-// TestClaimUpstream ports test_claim_bank_fairness.py, test_claim_bank_serialization.py and the
-// claim part of test_retain_document_serialization.py: one migrated schema, emptied before each
-// subtest.
+// TestClaimUpstream holds the ported upstream claim tests (bank fairness, bank serialization, the
+// claim part of retain document serialization): one migrated schema, emptied before each subtest.
 func TestClaimUpstream(t *testing.T) {
 	ctx := context.Background()
 	url := dbtest.URL(t)
@@ -194,7 +193,7 @@ func TestClaimUpstream(t *testing.T) {
 		}
 	}
 
-	// test_claim_bank_fairness.py
+	// Bank fairness.
 	backlog := func(e *claimEnv, bank string, n int) []uuid.UUID {
 		var out []uuid.UUID
 		for i := range n {
@@ -274,7 +273,7 @@ func TestClaimUpstream(t *testing.T) {
 		wantIDs(e, ids(e.claim(claimArgs{shared: 1, cursor: bulk})), strs(free))
 	})
 
-	// test_claim_bank_serialization.py
+	// Bank serialization.
 	series := func(e *claimEnv, bank, opType string, n int) []uuid.UUID {
 		var out []uuid.UUID
 		for i := range n {
@@ -371,8 +370,8 @@ func TestClaimUpstream(t *testing.T) {
 		}
 	})
 
-	// test_retain_document_serialization.py, claim predicate against the database; the claims
-	// are rolled back.
+	// Retain document serialization: the claim predicate against the database; the claims are
+	// rolled back.
 	retainOp := func(e *claimEnv, bank string, doc *string, content string, ageSeconds float64) uuid.UUID {
 		item := map[string]any{"content": content}
 		if doc != nil {
