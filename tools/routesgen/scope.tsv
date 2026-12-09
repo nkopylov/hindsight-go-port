@@ -74,11 +74,11 @@ PATCH	/v1/default/banks/{bank_id}/knowledge-base/nodes/{node_id}	5	stub-501
 PATCH	/v1/default/banks/{bank_id}/pages/nodes/{node_id}	5	stub-501
 DELETE	/v1/default/banks/{bank_id}/knowledge-base/nodes/{node_id}	5	stub-501
 DELETE	/v1/default/banks/{bank_id}/pages/nodes/{node_id}	5	stub-501
-GET	/v1/default/banks/{bank_id}/directives	5	stub-501
-GET	/v1/default/banks/{bank_id}/directives/{directive_id}	5	stub-501
-POST	/v1/default/banks/{bank_id}/directives	5	stub-501
-PATCH	/v1/default/banks/{bank_id}/directives/{directive_id}	5	stub-501
-DELETE	/v1/default/banks/{bank_id}/directives/{directive_id}	5	stub-501
+GET	/v1/default/banks/{bank_id}/directives	5	implemented
+GET	/v1/default/banks/{bank_id}/directives/{directive_id}	5	implemented
+POST	/v1/default/banks/{bank_id}/directives	5	implemented
+PATCH	/v1/default/banks/{bank_id}/directives/{directive_id}	5	implemented
+DELETE	/v1/default/banks/{bank_id}/directives/{directive_id}	5	implemented
 GET	/v1/default/banks/{bank_id}/documents	1	implemented
 GET	/v1/default/banks/{bank_id}/documents/{document_id:path}/chunks	1	implemented
 GET	/v1/default/banks/{bank_id}/documents/{document_id:path}/history	1	implemented

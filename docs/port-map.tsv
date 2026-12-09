@@ -1710,3 +1710,15 @@ internal/consolidation/core.TestTagsMatchUpstream	tests/test_consolidation_strat
 internal/consolidation/core.TestFairGroupSliceUpstream	tests/test_consolidation_fair_fetch.py:46	P4.17
 internal/consolidation/core.TestTemporalBoundsMergeUpstream	tests/test_consolidation_temporal_merge.py:312	P4.17
 internal/consolidation/core.TestTemporalBoundsOfAggregationUpstream	tests/test_consolidation_temporal_merge.py:321	P4.17
+internal/directives.CheckPriority	engine/memory_engine.py:1888	P5.16
+internal/directives.Service.List	engine/memory_engine.py:22385	P5.16
+internal/directives.Service.Get	engine/memory_engine.py:22515	P5.16
+internal/directives.Service.Create	engine/memory_engine.py:22559	P5.16
+internal/directives.Service.Update	engine/memory_engine.py:22632	P5.16
+internal/directives.Service.Delete	engine/memory_engine.py:22728	P5.16
+internal/directives.scanDirective	engine/memory_engine.py:22768	P5.16
+internal/httpapi/handlers.listDirectives	api/http.py:7203	P5.16
+internal/httpapi/handlers.getDirective	api/http.py:7256	P5.16
+internal/httpapi/handlers.createDirective	api/http.py:7288	P5.16
+internal/httpapi/handlers.updateDirective	api/http.py:7323	P5.16
+internal/httpapi/handlers.deleteDirective	api/http.py:7362	P5.16

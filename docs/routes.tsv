@@ -74,11 +74,11 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 72	PATCH	/v1/default/banks/{bank_id}/pages/nodes/{node_id}	api_update_page_node	update_page_node	true	200	PageNode	5	stub-501
 73	DELETE	/v1/default/banks/{bank_id}/knowledge-base/nodes/{node_id}	api_delete_page_node	delete_knowledge_node	true	200		5	stub-501
 74	DELETE	/v1/default/banks/{bank_id}/pages/nodes/{node_id}	api_delete_page_node	delete_page_node	true	200		5	stub-501
-75	GET	/v1/default/banks/{bank_id}/directives	api_list_directives	list_directives	true	200	DirectiveListResponse	5	stub-501
-76	GET	/v1/default/banks/{bank_id}/directives/{directive_id}	api_get_directive	get_directive	true	200	DirectiveResponse	5	stub-501
-77	POST	/v1/default/banks/{bank_id}/directives	api_create_directive	create_directive	true	200	DirectiveResponse	5	stub-501
-78	PATCH	/v1/default/banks/{bank_id}/directives/{directive_id}	api_update_directive	update_directive	true	200	DirectiveResponse	5	stub-501
-79	DELETE	/v1/default/banks/{bank_id}/directives/{directive_id}	api_delete_directive	delete_directive	true	200		5	stub-501
+75	GET	/v1/default/banks/{bank_id}/directives	api_list_directives	list_directives	true	200	DirectiveListResponse	5	implemented
+76	GET	/v1/default/banks/{bank_id}/directives/{directive_id}	api_get_directive	get_directive	true	200	DirectiveResponse	5	implemented
+77	POST	/v1/default/banks/{bank_id}/directives	api_create_directive	create_directive	true	200	DirectiveResponse	5	implemented
+78	PATCH	/v1/default/banks/{bank_id}/directives/{directive_id}	api_update_directive	update_directive	true	200	DirectiveResponse	5	implemented
+79	DELETE	/v1/default/banks/{bank_id}/directives/{directive_id}	api_delete_directive	delete_directive	true	200		5	implemented
 80	GET	/v1/default/banks/{bank_id}/documents	api_list_documents	list_documents	true	200	ListDocumentsResponse	1	implemented
 81	GET	/v1/default/banks/{bank_id}/documents/{document_id:path}/chunks	api_list_document_chunks	list_document_chunks	true	200	ListChunksResponse	1	implemented
 82	GET	/v1/default/banks/{bank_id}/documents/{document_id:path}/history	api_get_document_history	get_document_history	true	200	DocumentHistoryResponse	1	implemented
