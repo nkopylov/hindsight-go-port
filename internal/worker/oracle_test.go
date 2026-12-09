@@ -211,7 +211,7 @@ func fuzzFactJSON(r *rand.Rand) string {
 	return "{" + strings.Join(parts, ", ") + "}"
 }
 
-// TestOraclePydanticFormat compares format_task_error of pydantic ValidationErrors of random
+// TestOraclePydanticFormat compares the task error text of pydantic ValidationErrors of random
 // rejected inputs: messages per error type, locations, input reprs and their truncation.
 func TestOraclePydanticFormat(t *testing.T) {
 	n := max(oracletest.Cases(t), 20000)

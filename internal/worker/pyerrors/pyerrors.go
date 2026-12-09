@@ -128,7 +128,7 @@ func Str(err error) string {
 	return err.Error()
 }
 
-// FormatTaskError is format_task_error(e): "<Class>: <str>", or the class alone when str is empty.
+// FormatTaskError is the task error text: "<Class>: <str>", or the class alone when str is empty.
 func FormatTaskError(err error) string {
 	if msg := Str(err); msg != "" {
 		return Class(err) + ": " + msg
@@ -153,8 +153,7 @@ func IsInstanceClass(class, name string) bool {
 // IsInstance is isinstance(e, name) for the exception err stands for.
 func IsInstance(err error, name string) bool { return IsInstanceClass(Class(err), name) }
 
-// StatusCodeOf is remote_retry.status_code_of(e): the HTTP status in 100..599 the outermost
-// Python-visible link carries.
+// StatusCodeOf is the HTTP status in 100..599 that the outermost Python-visible link carries.
 func StatusCodeOf(err error) (int, bool) {
 	return linkStatus(Outer(err))
 }
@@ -168,7 +167,7 @@ func linkStatus(link error) (int, bool) {
 	return 0, false
 }
 
-// LinkStatusCode is status_code_of(cur) for one link of a Walk.
+// LinkStatusCode is StatusCodeOf for one link of a Walk.
 func LinkStatusCode(link error) (int, bool) { return linkStatus(link) }
 
 // SQLState is the SQLSTATE of the outermost Python-visible link when it is a Postgres error.
