@@ -449,7 +449,9 @@ Python не стартует (config.py:5039–5046), а при резерве 1
 - Проверка: `scripts/gates/phase4-fuzz.sh --only consolidation` — каждая функция 1e5 против оракула, 0
   расхождений (datetime — ISO с tz, порядок списков точно); перенос `test_consolidation_write_scopes.py` (34),
   `test_consolidation_strategy_resolution.py` (27), `test_consolidation_fair_fetch.py` (5),
-  `test_consolidation_temporal_merge.py` (6) — зелёные.
+  `test_consolidation_temporal_merge.py` (6) — зелёные. Уточнение после P4.17: здесь переносятся только чистые
+  тесты (fair_fetch 4 из 5, temporal_merge 2 из 6); `test_round_holds_every_waiting_group_not_just_the_oldest`
+  переходит в P4.22a, три async-теста temporal_merge — в P4.22b, store-owned fold — `skip` (DV4-21).
 
 **P4.18 — Сборка промптов и re-ask** [P4.17] [CLOUD-OK, 1.5]
 - Вход: 09 §2.2 (байты промптов, 4 режима JSON, `repr`), 06 §3.1 (алиасы F/O, `_build_observations_for_llm`,
@@ -516,7 +518,8 @@ Python не стартует (config.py:5039–5046), а при резерве 1
   `_mark_operation_completed_and_fire_webhook` с fallback, инвалидация `bank_stats_cache` (16 §2), submit
   vector-index maintenance.
 - Проверка: `test_consolidation_scope_parallelism.py` (12), `test_consolidation_round_limit.py` (2),
-  `test_consolidation_reschedule_after_round.py` перенесены первыми — зелёные; тест инвалидации кэша статистики при
+  `test_consolidation_reschedule_after_round.py`, `test_consolidation_fair_fetch.py::
+  test_round_holds_every_waiting_group_not_just_the_oldest` (из P4.17) перенесены первыми — зелёные; тест инвалидации кэша статистики при
   `BANK_STATS_CACHE_TTL_SECONDS=60` (в exact-профиле TTL 0, гейты этого не видят): `GET …/stats` до и после
   консолидации на Go и Python дают одинаковые счётчики наблюдений; `go test -race` на пакете.
 
@@ -524,7 +527,10 @@ Python не стартует (config.py:5039–5046), а при резерве 1
 - Вход: TSV-правило P4.10a (триаж, затем пакеты ≤ 40 функций).
 - Проверка: перенос `test_consolidation.py` (66), `test_consolidation_failure_recovery.py` (9),
   `test_consolidation_failure_isolation.py` (4), `test_consolidation_batch_failure_visibility.py` (7),
-  `test_consolidation_retry_budget.py` (19), `test_consolidation_retry_dedup_by_bank.py` (6) — зелёные; доля `skip`
+  `test_consolidation_retry_budget.py` (19), `test_consolidation_retry_dedup_by_bank.py` (6), из P4.17 —
+  `test_consolidation_temporal_merge.py::{test_dedup_create_fold_widens_bounds_of_the_twin,
+  test_update_widens_bounds_from_its_source_facts, test_dedup_update_fold_unions_the_bounds_of_both_rows}` (3) и
+  `skip` по DV4-21 для `test_store_owned_fold_merges_bounds_like_the_sql_path` — зелёные; доля `skip`
   по `test_consolidation*.py` ≤ 15%.
 
 **P4.23 — Постановка консолидации и маршруты наблюдений** [P4.22a] [CLOUD-OK, 1.5]
