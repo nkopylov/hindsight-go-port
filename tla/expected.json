@@ -1,0 +1,65 @@
+{
+  "about": "Expected TLC verdicts per configuration and property (phase-4 plan G4.4). violates-unreproduced: a finding not in the plan's table; it matches only with signed_off (user) or after its P4.27q repro turns it into violates.",
+  "QueueTLA": {
+    "Q1": {
+      "properties": {
+        "TypeOK": "holds",
+        "NoDoubleExecution": {"expect": "violates-unreproduced", "finding": "N1", "signed_off": null},
+        "KeySerial": {"expect": "violates-unreproduced", "finding": "N1", "signed_off": null},
+        "BankSerial": "holds",
+        "OwnedProcessing": "holds",
+        "RetryBound": {"expect": "violates-unreproduced", "finding": "N1, N3", "signed_off": null},
+        "CancelledStays": "holds",
+        "CancelledNeverClaimed": "holds",
+        "AllowedTransitions": {"expect": "violates-unreproduced", "finding": "N1", "signed_off": null}
+      }
+    },
+    "Q1L": {
+      "properties": {
+        "Liveness": "holds"
+      }
+    },
+    "Q1b": {
+      "properties": {
+        "TypeOK": "holds",
+        "NoDoubleExecution": {"expect": "violates-unreproduced", "finding": "N1", "signed_off": null},
+        "KeySerial": "holds",
+        "BankSerial": {"expect": "violates-unreproduced", "finding": "N1", "signed_off": null},
+        "OwnedProcessing": "holds",
+        "RetryBound": {"expect": "violates-unreproduced", "finding": "N1", "signed_off": null},
+        "CancelledStays": "holds",
+        "CancelledNeverClaimed": "holds",
+        "AllowedTransitions": {"expect": "violates-unreproduced", "finding": "N1", "signed_off": null}
+      }
+    },
+    "Q1bL": {
+      "properties": {
+        "Liveness": "holds"
+      }
+    },
+    "Q1n": {
+      "properties": {
+        "NoDoubleExecution": "holds",
+        "KeySerial": {"expect": "violates-unreproduced", "finding": "N2", "signed_off": null},
+        "BankSerial": "holds",
+        "OwnedProcessing": "holds",
+        "RetryBound": {"expect": "violates-unreproduced", "finding": "N3", "signed_off": null},
+        "AllowedTransitions": "holds"
+      }
+    },
+    "Q2": {"properties": {"KeySerialRunning": "violates"}},
+    "Q2b": {"properties": {"BankSerialRunning": "violates"}},
+    "Q3": {"properties": {"KeyFIFO": "violates"}},
+    "Q4": {"properties": {"NoDoubleExecution": "violates"}},
+    "Q5": {"properties": {"Liveness": "violates"}},
+    "Q6": {"properties": {"AllowedTransitions": "violates"}},
+    "Q7": {"properties": {"NoDoubleExecution": "violates"}},
+    "Q8": {"properties": {"NoStrandedParent": "violates"}},
+    "Q8h": {
+      "properties": {
+        "NoStrandedParent": {"expect": "violates-unreproduced", "finding": "F11 with self-heal", "signed_off": null}
+      }
+    },
+    "Q9": {"properties": {"CronNoConcurrent": "holds", "CronOnePerFire": "violates"}}
+  }
+}

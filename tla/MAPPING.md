@@ -1,0 +1,83 @@
+# QueueTLA ↔ Hindsight 1.3.0 code
+
+Reference: `reference/hindsight-api-slim/hindsight_api` @ 47831d5 (v1.3.0). Paths are relative to `hindsight_api/`.
+ME = `engine/memory_engine.py`, PO = `worker/poller.py`, OPS = `engine/db/ops_postgresql.py`.
+One TLA+ step = one SQL statement or one transaction of the original.
+
+## Actions
+
+| Action | Code | Notes |
+|---|---|---|
+| `Submit(t)` | ME:23830-24092 `_submit_async_operation` (bank row `FOR NO KEY UPDATE` 23924-23931, `dedupe_by_bank` 23933-24012, INSERT 24066-24080); batch parent + children ME:24333-24470 | unscoped consolidation dedupes onto an unscoped pending one (`dd`, no row); tasks are submitted in rank order |
+| `ClaimBegin(w)` | OPS:1976-2049 `claim_tasks` (consolidation 1646-1851, reserved 1853-1879, shared pool 1881-1974); predicates `engine/db/ops.py:91-155` (key), `:157-255` (bank); fold PO:844-940, OPS:2070-2097 | locks rows (`FOR UPDATE SKIP LOCKED`); locked rows stay `pending` for every other predicate |
+| `ClaimCommit(w)` | OPS:2051-2068 `mark_operations_processing`; PO:775-841; executors PO:1206-1237 | one executor per primary; `doubleExec` records a claim of a row that already has a live executor |
+| `PreCheck(w,t)` | ME:5241-5256 | cancelled or missing → skip, return normally; the poller then runs its completion write (PO:1487-1491) |
+| `Checkpoint(w,t)` | ME:5850-5870 `_check_op_alive` | a cancelled row stops the job; it returns normally |
+| `BodyOK` | ME:5322-5346; ME:5960-6040 (UPDATE 6017-6025); ME:6157-6275 (UPDATE 6196-6198) | guard `NOT IN (completed, failed, cancelled)`, rollup in the same transaction; a refresh stamps `last_refreshed_at` |
+| `EngineTerminalThenRaise` | 07 §6 row 14 | engine terminal write, then an exception reaches the poller (retry or failed) |
+| `BodyDefer` | ME:5348-5359, 5376-5380 (`DeferOperation`); PO:1424-1474 (429, append conflict) | uncapped in Python; bounded by `MaxTransientFailures` |
+| `BodyTransientConsol` | ME:5431-5479; `_find_other_pending_consolidation` ME:23741-23770; `_mark_operation_superseded` ME:23811-23828 | superseded → `cancelled`; else `RetryTaskAt` with uncapped backoff, bounded by `MaxTransientFailures` |
+| `BodyTransientOther` | ME:5481-5497; webhook ME:5825-5837 | `RetryTaskAt` while `_retry_count` (claim time) is under the limit, else failed |
+| `BodyNonRetryable` | ME:5411-5430 → ME:5917-5958 `_mark_operation_failed` | guard `<> 'cancelled'`, rollup in the same transaction |
+| `BodyPollerFail` | PO:1367-1378 (wall ceiling), PO:1399-1423 (backpressure cap), PO:1477-1486 | |
+| `FinishWrite(w,t)` | PO:955-971 `_mark_all_*`; PO:973-987 `_mark_completed`; PO:989-1015 `_mark_failed`; PO:1122-1149 `_schedule_retry`; PO:1172-1204 `_defer_operation` | one step over the whole fold group |
+| `ParentRollup` (inside the writes above, `RollupSet`) | PO:1017-1120; ME:6276+ | cancelled child counts as done, cancelled parent is skipped |
+| `Cancel(t)` | ME:23079-23162 (UPDATE 23136-23140) | rollup is a separate transaction (23151-23155): `CancelRollup` / `CancelRollupLost` |
+| `RetryOp(t)` | ME:23164-23300 (row 23194-23220; parent: children 23244-23265, revive 23266-23291) | |
+| `Decommission(i)` | `admin/cli.py:1599-1623`, `:1659-1682` | operator precondition: no live process has that id; not fair |
+| `Crash(w)` | — | executors gone, open claim transaction rolled back |
+| `Restart(w)` | PO:1966-1993 `run` | `started_at = now()`; recovery runs beside claiming |
+| `RecoverOwn(w)` | PO:1580-1664, PO:1666-1718 | `claimed_at < started_at` is modelled by a `stale` flag: `Restart` marks the worker's processing rows, a claim clears it |
+| `Reconcile(w)` | PO:1837-1964; discovery OPS:133-162; recheck PO:1909 | only completed/failed children count as finished (F11) |
+| `Shutdown(w)` | PO:2074-2085; SIGTERM hook `api/http.py:4423` | stop claiming |
+| `DrainEnd(w)` | PO:2100-2146 | pre/body executors are cancelled and write nothing; an executor in its terminal write may outlive the 5 s wait |
+| `Release(w)` | PO:1720-1755 | own processing rows, no cutoff |
+| `Exit(w)` | — | process gone after release |
+| `Tick(t)` | — | `next_retry_at <= NOW()` becomes true |
+| `GetStatusRead/Write(p)` | ME:22968-23022 | two statements; only completed/failed children count; the UPDATE has no status guard |
+| `Fire` | — | a `refresh_cron` boundary passes |
+| `Discover(p)` | `engine/maintenance.py:664-709`; routine `mental_models_with_cron()` (alembic `f4d1c2b3a5e6`) | due = a fire after `last_refreshed_at`, no pending/processing refresh |
+| `StaleCheck(p)` | `engine/maintenance.py:750-764` | re-read; "stale" = a fire after the last refresh |
+| `SubmitRefresh(p)` | `engine/maintenance.py:771-778` → ME:25019-25147 | `dedupe_in_flight_payload_key` with processing, under the bank row lock |
+
+## Abstractions
+
+- One bank. Task attributes (type, key, parent, scoped) per `Shape`; rank = index = `(created_at, operation_id)`.
+- `ready[t]` stands for `next_retry_at <= NOW()`; no clock. The claim reads committed state at one instant.
+- Slots: `Slots` per worker for every type; no reserved pools and no consolidation priority tiers. The batch is any
+  subset of claimable rows within the free slots (the original takes the oldest first; nothing checked depends on it).
+- Fold: an executor's group is the primary plus a prefix of the eligible same-key appends (`plan_retain_fold`
+  conditions are nondeterministic). Terminal writes over the group are one step (the original loops, one transaction per row).
+- `owner`/`stale` are kept only on processing rows; no other writer reads them on other rows.
+- `_write_terminal` retries always succeed; the self-SIGTERM path is not modelled.
+- Batch-API recovery (`_recover_batch_operations`, rows with `batch_id`), `graph_maintenance`,
+  `vector_index_maintenance`, row deletion (prune, unknown type, bank delete) are not modelled.
+- Webhook: `WebhookMax` = 3 in the model with the original rule (retry while `retry_count < MAX_ATTEMPTS - 1`, else fail).
+- Refresh: one model, `_defer_refresh_within_min_interval` not modelled; staleness = a fire after the last refresh.
+- Unbounded loops are bounded inside the spec (`MaxTransientFailures`, `MaxCancels`, `MaxRetryOps`, `MaxCrashes`,
+  `MaxDecommissions`); no `CONSTRAINT`/`VIEW`. Shutdown counts against `MaxCrashes`.
+- Fairness: weak fairness on claim, pre-check, body end, terminal writes, recovery, reconcile, drain/release/exit,
+  restart, tick, submit, cancel rollup, GET self-heal, cron; none on crash, cancel, retry-op, decommission,
+  lost rollup, ETTR, shutdown.
+
+## Checked before modelling (12 §6.4)
+
+`dedupe_in_flight_payload_key` does take the bank row lock: `serialize = dedupe_by_bank or
+dedupe_in_flight_payload_key is not None` (ME:23924) and `FOR NO KEY UPDATE` is added when `serialize`
+(ME:23925-23928). Two concurrent refresh submits for one model are serialized; `SubmitRefresh` is atomic.
+
+## Configurations
+
+| Cfg | Model | Checked |
+|---|---|---|
+| Q1, Q1b | keys `<<Rk,Rk,Cs>>` / banks `<<Cs,Cs,Wh>>`; 2 workers with 1 slot each; 1 crash, 1 transient failure, 1 cancel, 1 retry-op; worker symmetry | safety (`TypeOK`, `NoDoubleExecution`, `KeySerial`, `BankSerial`, `OwnedProcessing`, `RetryBound`, `CancelledStays`, `CancelledNeverClaimed`, `AllowedTransitions`) |
+| Q1L, Q1bL | as Q1, Q1b without retry-op and without symmetry | `Liveness` |
+| Q1n | Q1 without cancel and retry-op | as Q1 minus the cancel properties; separates N2/N3 from N1 |
+| Q2…Q9 | phase-4 plan §4 P4.25 (2 slots per worker) | the expected counterexamples |
+
+The plan's single Q1 does not finish in 30 min on 4 cores (2 slots, 2 crashes, 2 transient failures: over 150M
+distinct states after 28 min). Q1 uses one slot per worker (two concurrent claims and executors still come from two
+workers), one crash and one transient failure; liveness runs in its own configuration without symmetry (TLC does
+not support symmetry for liveness) and without retry-op.
+`KeySerial`/`BankSerial` are checked at claim commit: `broken` records a commit that takes a row while a peer of
+another claim is `processing` (fold members share one claim, so the state-only form needs claim identity).
