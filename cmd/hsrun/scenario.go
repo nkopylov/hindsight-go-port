@@ -98,10 +98,11 @@ type session struct {
 	tools    *tools
 	profile  *proc.Profile
 	mock     bool
-	fakeUp   bool // the upstream is the in-process hsfakellm (D13): keyless like mock, chat allowed
-	real     bool // a real-clock profile (prod.env): production mode, P0.24
-	sqlLog   bool // HSRUN_SQL_LOG=all: per-step statement capture into sql.jsonl
-	lazyIdx  bool // VECTOR_INDEX_MIN_ROWS >= 1e9
+	fakeUp   bool     // the upstream is the in-process hsfakellm (D13): keyless like mock, chat allowed
+	real     bool     // a real-clock profile (prod.env): production mode, P0.24
+	sqlLog   bool     // HSRUN_SQL_LOG=all: per-step statement capture into sql.jsonl
+	lazyIdx  bool     // VECTOR_INDEX_MIN_ROWS >= 1e9
+	held     []string // HSRUN_HOLD_OPS: operation types no worker may claim (H-37)
 	mode     replay.Mode
 	store    replay.Store
 	upstream replay.Upstream
@@ -159,6 +160,14 @@ func newSession(f runFlags) (*session, error) {
 		s.sqlLog = true
 	default:
 		return nil, fmt.Errorf("profile %s: HSRUN_SQL_LOG=%q, want all or unset", f.profile, v)
+	}
+	for _, t := range strings.Split(s.profile.Meta("HOLD_OPS"), ",") {
+		if t = strings.TrimSpace(t); t != "" {
+			s.held = append(s.held, t)
+		}
+	}
+	if len(s.held) > 0 && s.real {
+		return nil, fmt.Errorf("profile %s: HSRUN_HOLD_OPS needs a frozen clock (HSRUN_CLOCK=file)", f.profile)
 	}
 	if n, err := strconv.ParseInt(s.profile.Vals["HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS"], 10, 64); err == nil && n >= 1_000_000_000 {
 		s.lazyIdx = true
@@ -385,7 +394,7 @@ func (s *session) executeInner(ctx context.Context, sc *scenario.Scenario, dir s
 	srv := &harnessServer{s: s, dir: dir, pre: pre, pg: pg, db: db, proxy: proxy, proxyURL: "http://" + ln.Addr().String(), clockFile: clockFile}
 	r := &scenario.Runner{Scenario: sc, Dir: dir, DB: db, Schema: s.schema, ClockFile: clockFile, Server: srv,
 		Proxy: proxy, Receiver: recv, DumpConfig: s.dumpCfg, Invariants: s.suite, Dims: 1536, Timeout: s.flags.timeout,
-		Templates: s.tmpls, RealClock: s.real, SQLMarkers: s.sqlLog, LazyVectorIndexes: s.lazyIdx,
+		Templates: s.tmpls, RealClock: s.real, SQLMarkers: s.sqlLog, LazyVectorIndexes: s.lazyIdx, Held: s.held,
 		Log: func(format string, a ...any) { fmt.Printf("   "+format+"\n", a...) }}
 	res, err := r.Run(ctx)
 	if s.sqlLog {

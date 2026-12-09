@@ -72,3 +72,24 @@ func TestNormalizeMalformedEntities(t *testing.T) {
 		}
 	}
 }
+
+type cfgMap map[string]any
+
+func (m cfgMap) Get(k string) any { return m[k] }
+
+func TestAutoConsolidates(t *testing.T) {
+	for _, c := range []struct {
+		obs, auto any
+		want      bool
+	}{
+		{true, true, true},
+		{true, false, false},
+		{false, true, false},
+		{false, false, false},
+		{nil, true, false},
+	} {
+		if got := autoConsolidates(cfgMap{"enable_observations": c.obs, "enable_auto_consolidation": c.auto}); got != c.want {
+			t.Errorf("observations=%v auto=%v: got %v, want %v", c.obs, c.auto, got, c.want)
+		}
+	}
+}

@@ -664,6 +664,12 @@ func thousands(n int) string {
 	return s
 }
 
+// autoConsolidates is the post-insert gate: a fact insert queues consolidation only when the bank
+// has observations and auto-consolidation on.
+func autoConsolidates(cfg interface{ Get(string) any }) bool {
+	return pyval.Truthy(cfg.Get("enable_observations")) && pyval.Truthy(cfg.Get("enable_auto_consolidation"))
+}
+
 // submitPostInsertMaintenance queues what every fact insert queues: consolidation when the bank
 // has observations and auto-consolidation on, graph maintenance, and the vector-index plan.
 // Submit failures are logged; only reading the configuration can fail the retain.
@@ -673,7 +679,7 @@ func (s *Service) submitPostInsertMaintenance(ctx context.Context, bankID string
 	if err != nil {
 		return err
 	}
-	if pyval.Truthy(res.Get("enable_observations")) && pyval.Truthy(res.Get("enable_auto_consolidation")) {
+	if autoConsolidates(res) {
 		if _, err := submit.Consolidation(ctx, e, rc, bankID, submit.ConsolidationOptions{}); err != nil {
 			slog.WarnContext(ctx, fmt.Sprintf("Failed to submit consolidation task for bank %s: %v", bankID, err))
 		}
