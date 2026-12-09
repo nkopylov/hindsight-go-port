@@ -1,0 +1,176 @@
+# Phase-4 upstream test port plan: P4.10a triage, P4.10b ports by batch (plan phase 4, gate G4.3).
+# Check: python -I tools/port/check_upstream_tsv.py --plan   (after P4.10b: without --plan)
+file	test	plan	batch	db	go_target	note
+test_worker.py	test_metric_operation_label_normalises_retain_variants	skip:worker operation metrics; /metrics exports the HTTP subset only (DV-11, DV4-24)	-	no	-	
+test_worker.py	TestWorkerOperationMetrics::test_task_runs_marked_as_background_even_without_stage_holder	port	5	no	internal/worker	context marked background for internal/llm/semaphore
+test_worker.py	TestWorkerOperationMetrics::test_executor_returning_normally_records_success	skip:worker operation metrics; /metrics exports the HTTP subset only (DV-11, DV4-24)	-	no	-	
+test_worker.py	TestWorkerOperationMetrics::test_worker_duration_stays_non_negative_when_the_wall_clock_steps_back	skip:worker operation metrics; /metrics exports the HTTP subset only (DV-11, DV4-24)	-	no	-	
+test_worker.py	TestWorkerOperationMetrics::test_failure_records_failure	skip:worker operation metrics; /metrics exports the HTTP subset only (DV-11, DV4-24)	-	no	-	
+test_worker.py	TestWorkerOperationMetrics::test_deferral_not_counted	skip:worker operation metrics; /metrics exports the HTTP subset only (DV-11, DV4-24)	-	no	-	
+test_worker.py	TestWorkerOperationMetrics::test_retry_not_counted	skip:worker operation metrics; /metrics exports the HTTP subset only (DV-11, DV4-24)	-	no	-	
+test_worker.py	TestWorkerMarkCompleted::test_mark_completed_updates_only_processing_rows_and_updates_parent	port	5	no	internal/queue	fake conn: the parent is updated only on UPDATE 1
+test_worker.py	TestWorkerMarkCompleted::test_mark_completed_does_not_overwrite_terminal_rows	port	5	no	internal/queue	fake conn: the parent is updated only on UPDATE 1
+test_worker.py	test_all_operation_types_have_slot_reservation_config	port	5	no	internal/config	every operation_type Go submits is in the slot-type defaults
+test_worker.py	TestBrokerTaskBackend::test_submit_task_updates_existing_operation	port	1	yes	internal/operations/submit	
+test_worker.py	TestBrokerTaskBackend::test_submit_task_creates_new_operation	port	1	yes	internal/operations/submit	
+test_worker.py	TestBrokerTaskBackend::test_submit_task_preserves_existing_payload	port	1	yes	internal/operations/submit	
+test_worker.py	TestWorkerPoller::test_claim_batch_claims_pending_tasks	port	2	yes	internal/worker	P4.7
+test_worker.py	TestWorkerPoller::test_claimed_task_takes_its_bank_and_operation_from_the_row	port	2	yes	internal/worker	P4.7
+test_worker.py	TestWorkerPoller::test_claim_batch_cannot_see_rows_outside_this_files_schema	port	2	yes	internal/worker	P4.7
+test_worker.py	TestWorkerPoller::test_claim_batch_respects_max_slots	port	2	yes	internal/worker	P4.7
+test_worker.py	TestWorkerPoller::test_execute_task_executor_marks_completed	port	1	yes	internal/worker	P4.5
+test_worker.py	TestWorkerPoller::test_executor_exception_triggers_retry	covered-by:internal/worker.TestPollerOutcomeWrites	-	yes	-	same row writes: append-conflict defer with its counter, RetryAt bumps retry_count, a plain error fails
+test_worker.py	TestWorkerPoller::test_executor_exception_marks_failed_immediately	covered-by:internal/worker.TestPollerOutcomeWrites	-	yes	-	same row writes: append-conflict defer with its counter, RetryAt bumps retry_count, a plain error fails
+test_worker.py	TestWorkerPoller::test_executor_failed_status_not_overridden	port	1	yes	internal/worker	P4.5
+test_worker.py	TestWorkerPoller::test_executor_defer_requeues_without_bumping_retry_count	port	1	yes	internal/worker	P4.5
+test_worker.py	TestWorkerPoller::test_a_lost_append_race_defers_and_counts_up	covered-by:internal/worker.TestPollerOutcomeWrites	-	yes	-	same row writes: append-conflict defer with its counter, RetryAt bumps retry_count, a plain error fails
+test_worker.py	TestWorkerPoller::test_a_store_shed_defers_counts_up_and_fails_at_the_cap	port	1	yes	internal/worker	P4.5
+test_worker.py	TestWorkerPoller::test_deferred_task_not_picked_up_until_exec_date	port	1	yes	internal/worker	P4.5
+test_worker.py	TestWorkerPoller::test_defer_operation_exported_from_extensions	skip:extension hook or import path; extensions are refused at startup (DV-09, DV4-24)	-	no	-	
+test_worker.py	TestWorkerPoller::test_extension_validate_retain_defer_propagates_to_poller	skip:extension hook or import path; extensions are refused at startup (DV-09, DV4-24)	-	yes	-	the engine and worker handling of DeferOperation itself is covered by internal/worker.TestDispatchMatrix
+test_worker.py	TestWorkerPoller::test_memory_engine_execute_task_passes_through_defer_operation	covered-by:internal/worker.TestDispatchMatrix	-	no	-	DeferOperation and ProviderRateLimitResetError cells: engine and worker outcome vs the real Python dispatch
+test_worker.py	TestWorkerPoller::test_memory_engine_provider_quota_reset_becomes_defer_operation	covered-by:internal/worker.TestDispatchMatrix	-	no	-	DeferOperation and ProviderRateLimitResetError cells: engine and worker outcome vs the real Python dispatch
+test_worker.py	TestWorkerPoller::test_claim_batch_skips_consolidation_when_same_bank_processing	port	2	yes	internal/worker	P4.7
+test_worker.py	TestWorkerPoller::test_claim_batch_allows_non_consolidation_when_consolidation_processing	port	2	yes	internal/worker	P4.7
+test_worker.py	TestWorkerRecovery::test_recover_own_tasks_resets_processing_to_pending	port	3	yes	internal/worker	P4.8
+test_worker.py	TestWorkerRecovery::test_recover_own_tasks_does_not_affect_other_workers	port	3	yes	internal/worker	P4.8
+test_worker.py	TestWorkerRecovery::test_recover_own_tasks_spares_rows_claimed_after_cutoff	port	3	yes	internal/worker	P4.8
+test_worker.py	TestWorkerRecovery::test_run_claims_before_recovery_finishes	port	3	yes	internal/worker	P4.8
+test_worker.py	TestWorkerRecovery::test_recover_own_tasks_returns_zero_when_no_stale_tasks	port	3	yes	internal/worker	P4.8
+test_worker.py	TestWorkerRecovery::test_recover_own_tasks_increments_retry_count	port	3	yes	internal/worker	P4.8
+test_worker.py	TestWorkerRecovery::test_recover_own_tasks_moves_exceeded_to_failed	port	3	yes	internal/worker	P4.8
+test_worker.py	TestWorkerRecovery::test_recover_own_tasks_handles_null_retry_count	port	3	yes	internal/worker	P4.8
+test_worker.py	TestWorkerRecovery::test_recover_own_tasks_failed_child_propagates_to_parent	port	3	yes	internal/worker	P4.8
+test_worker.py	TestWorkerRecovery::test_reconcile_completes_parent_when_all_children_completed	port	3	yes	internal/worker	P4.8
+test_worker.py	TestWorkerRecovery::test_reconcile_fails_parent_when_a_child_failed	port	3	yes	internal/worker	P4.8
+test_worker.py	TestWorkerRecovery::test_reconcile_fails_orphaned_parent_with_no_children	port	3	yes	internal/worker	P4.8
+test_worker.py	TestWorkerRecovery::test_reconcile_leaves_parent_with_live_child_untouched	port	3	yes	internal/worker	P4.8
+test_worker.py	TestBatchParentRecoveryCandidates::test_unfinished_children_do_not_open_parent_transactions	port	3	yes	internal/queue	P4.8 batch recovery
+test_worker.py	TestBatchParentRecoveryCandidates::test_discovery_preserves_exact_json_relation	port	3	yes	internal/queue	P4.8 batch recovery
+test_worker.py	TestBatchParentRecoveryCandidates::test_other_bank_child_does_not_hide_orphan	port	3	yes	internal/queue	P4.8 batch recovery
+test_worker.py	TestBatchParentRecoveryCandidates::test_candidate_recheck_sees_retried_child	port	3	yes	internal/queue	P4.8 batch recovery
+test_worker.py	TestBatchParentRecoveryCandidates::test_child_finishing_after_snapshot_is_recovered_next_pass	port	3	yes	internal/queue	P4.8 batch recovery
+test_worker.py	TestBatchParentRecoveryCandidates::test_competing_recovery_workers_repair_parent_once	port	3	yes	internal/queue	P4.8 batch recovery
+test_worker.py	TestBatchParentRecoveryCandidates::test_discovery_and_recheck_use_supplied_tenant_schema	port	3	yes	internal/queue	P4.8 batch recovery
+test_worker.py	TestBatchParentRecoveryCandidates::test_oracle_discovery_compares_canonical_uuid_text	skip:Oracle 23ai backend; the port has only Postgres (DV4-24)	-	no	-	
+test_worker.py	TestTaskReleaseOnStop::test_shutdown_releases_cancelled_operations	port	3	yes	internal/worker	P4.8 release and drain
+test_worker.py	TestTaskReleaseOnStop::test_shutdown_fails_operation_over_retry_budget	port	3	yes	internal/worker	P4.8 release and drain
+test_worker.py	TestTaskReleaseOnStop::test_shutdown_leaves_completed_operation_alone	port	3	yes	internal/worker	P4.8 release and drain
+test_worker.py	TestTaskReleaseOnStop::test_drain_budget_counts_from_begin_shutdown	port	3	yes	internal/worker	P4.8 release and drain
+test_worker.py	TestTaskReleaseOnStop::test_shutdown_does_not_touch_other_workers	port	3	yes	internal/worker	P4.8 release and drain
+test_worker.py	TestTaskReleaseOnStop::test_shutdown_release_visits_only_schemas_it_claimed_in	port	3	yes	internal/worker	P4.8 release and drain
+test_worker.py	TestTaskReleaseOnStop::test_failed_terminal_write_is_retried_until_it_lands	port	1	yes	internal/worker	P4.5 terminal write retries
+test_worker.py	TestTaskReleaseOnStop::test_lost_completed_write_does_not_mark_finished_work_failed	port	1	yes	internal/worker	P4.5 terminal write retries
+test_worker.py	TestTaskReleaseOnStop::test_terminal_write_past_deadline_shuts_worker_down	port	1	yes	internal/worker	P4.5 terminal write retries
+test_worker.py	TestTerminalWriteToADroppedSchema::test_a_dropped_schema_drops_the_task_and_keeps_the_worker	port	1	yes	internal/worker	P4.5 42P01/3F000 probe
+test_worker.py	TestTerminalWriteToADroppedSchema::test_a_missing_table_elsewhere_still_shuts_down	port	1	yes	internal/worker	P4.5 42P01/3F000 probe
+test_worker.py	TestTerminalWriteToADroppedSchema::test_an_unreachable_db_still_shuts_down	port	1	yes	internal/worker	P4.5 42P01/3F000 probe
+test_worker.py	TestTerminalWriteToADroppedSchema::test_missing_relation_is_found_through_wrapping	port	5	no	internal/worker	
+test_worker.py	TestConcurrentWorkers::test_concurrent_workers_claim_different_tasks	port	2	yes	internal/worker	P4.7
+test_worker.py	TestConcurrentWorkers::test_workers_do_not_claim_already_processing_tasks	port	2	yes	internal/worker	P4.7
+test_worker.py	TestWorkerDecommission::test_decommission_releases_worker_tasks	port	3	yes	internal/queue	decommission SQL kept for the stress test (07 §5)
+test_worker.py	TestWorkerDecommission::test_decommission_does_not_affect_other_workers	port	3	yes	internal/queue	decommission SQL kept for the stress test (07 §5)
+test_worker.py	TestSyncTaskBackend::test_sync_backend_executes_immediately	skip:in-process task backend object (Sync/WorkerTaskBackend); Go submit always inserts the row, the observable effect is TestWorkerTaskBackend::test_worker_backend_child_task_stays_pending_in_db (DV4-24)	-	no	-	
+test_worker.py	TestSyncTaskBackend::test_sync_backend_propagates_errors	skip:in-process task backend object (Sync/WorkerTaskBackend); Go submit always inserts the row, the observable effect is TestWorkerTaskBackend::test_worker_backend_child_task_stays_pending_in_db (DV4-24)	-	no	-	
+test_worker.py	TestWorkerTaskBackend::test_worker_backend_does_not_execute_inline	skip:in-process task backend object (Sync/WorkerTaskBackend); Go submit always inserts the row, the observable effect is TestWorkerTaskBackend::test_worker_backend_child_task_stays_pending_in_db (DV4-24)	-	no	-	
+test_worker.py	TestWorkerTaskBackend::test_sync_backend_blocks_parent_on_child_task	skip:in-process task backend object (Sync/WorkerTaskBackend); Go submit always inserts the row, the observable effect is TestWorkerTaskBackend::test_worker_backend_child_task_stays_pending_in_db (DV4-24)	-	no	-	
+test_worker.py	TestWorkerTaskBackend::test_worker_backend_does_not_block_parent_on_child_task	skip:in-process task backend object (Sync/WorkerTaskBackend); Go submit always inserts the row, the observable effect is TestWorkerTaskBackend::test_worker_backend_child_task_stays_pending_in_db (DV4-24)	-	no	-	
+test_worker.py	TestWorkerTaskBackend::test_worker_backend_child_task_stays_pending_in_db	port	1	yes	internal/worker	
+test_worker.py	TestDynamicTenantDiscovery::test_poller_discovers_tenants_dynamically	skip:custom TenantExtension.list_tenants; refused at startup (DV-09, DV4-24)	-	yes	-	
+test_worker.py	TestDynamicTenantDiscovery::test_poller_picks_up_new_tenants_without_restart	skip:custom TenantExtension.list_tenants; refused at startup (DV-09, DV4-24)	-	yes	-	
+test_worker.py	TestDynamicTenantDiscovery::test_poller_without_tenant_extension_uses_public	port	2	yes	internal/worker	P4.8
+test_worker.py	TestDynamicTenantDiscovery::test_poller_with_custom_schema	port	2	yes	internal/worker	P4.8
+test_worker.py	test_worker_fire_and_forget_nonblocking	port	2	yes	internal/worker	P4.7 reserved pools
+test_worker.py	test_worker_slot_limits_enforced	port	2	yes	internal/worker	P4.7 reserved pools
+test_worker.py	test_consolidation_slots_reserved_when_retain_saturates	port	2	yes	internal/worker	P4.7 reserved pools
+test_worker.py	test_per_operation_slot_reservations	port	2	yes	internal/worker	P4.7 reserved pools
+test_worker.py	test_shared_pool_usable_by_reserved_types	port	2	yes	internal/worker	P4.7 reserved pools
+test_worker.py	test_pending_breakdown_explains_unclaimable_rows	port	1	yes	internal/worker	P4.5 stats log: assert the log lines
+test_worker.py	TestSummariseChildErrorMessages::test_all_failed_with_same_message_inherits_that_message	covered-by:internal/operations.TestOracleSummariseChildErrors	-	no	-	oracle fuzz vs Python; sibling sets include empty, whitespace-only and NULL messages
+test_worker.py	TestSummariseChildErrorMessages::test_mixed_failed_messages_picks_most_common	covered-by:internal/operations.TestOracleSummariseChildErrors	-	no	-	oracle fuzz vs Python; sibling sets include empty, whitespace-only and NULL messages
+test_worker.py	TestSummariseChildErrorMessages::test_completed_siblings_ignored	covered-by:internal/operations.TestOracleSummariseChildErrors	-	no	-	oracle fuzz vs Python; sibling sets include empty, whitespace-only and NULL messages
+test_worker.py	TestSummariseChildErrorMessages::test_no_failed_siblings_falls_back_to_generic	covered-by:internal/operations.TestOracleSummariseChildErrors	-	no	-	oracle fuzz vs Python; sibling sets include empty, whitespace-only and NULL messages
+test_worker.py	TestSummariseChildErrorMessages::test_failed_siblings_with_no_error_message_falls_back_to_generic	covered-by:internal/operations.TestOracleSummariseChildErrors	-	no	-	oracle fuzz vs Python; sibling sets include empty, whitespace-only and NULL messages
+test_worker.py	TestSummariseChildErrorMessages::test_whitespace_only_messages_treated_as_empty	covered-by:internal/operations.TestOracleSummariseChildErrors	-	no	-	oracle fuzz vs Python; sibling sets include empty, whitespace-only and NULL messages
+test_worker.py	TestMarkFailedParentPropagation::test_cancelled_sibling_counts_as_done_and_settles_parent	port	1	yes	internal/worker	P4.5 parent roll-up
+test_worker.py	TestMarkFailedParentPropagation::test_failed_sibling_outranks_cancelled_one	port	1	yes	internal/worker	P4.5 parent roll-up
+test_worker.py	TestMarkFailedParentPropagation::test_mark_failed_finalises_parent_when_last_sibling_fails	port	1	yes	internal/worker	P4.5 parent roll-up
+test_worker.py	TestMarkFailedParentPropagation::test_mark_failed_finalises_parent_when_last_sibling_is_sole_child	port	1	yes	internal/worker	P4.5 parent roll-up
+test_worker.py	TestMarkFailedParentPropagation::test_mark_failed_does_not_finalise_parent_when_siblings_still_pending	port	1	yes	internal/worker	P4.5 parent roll-up
+test_worker.py	TestMarkFailedParentPropagation::test_mark_failed_no_parent_is_safe	port	1	yes	internal/worker	P4.5 parent roll-up
+test_worker.py	TestMarkFailedParentPropagation::test_unhandled_exception_via_execute_task_propagates_to_parent	port	1	yes	internal/worker	P4.5 parent roll-up
+test_worker.py	TestClaimBatchRotation::test_rotation_advances_past_serviced_schema	port	2	yes	internal/worker	P4.8 schema rotation and scan
+test_worker.py	TestClaimBatchRotation::test_rotation_advances_by_one_when_no_work	port	2	yes	internal/worker	P4.8 schema rotation and scan
+test_worker.py	TestClaimBatchRotation::test_small_tenant_not_starved_by_busy_tenant	port	2	yes	internal/worker	P4.8 schema rotation and scan
+test_worker.py	TestClaimBatchRotation::test_max_slots_greater_than_one_spreads_across_tenants	port	2	yes	internal/worker	P4.8 schema rotation and scan
+test_worker.py	TestClaimBatchRotation::test_max_slots_greater_than_one_backfills_when_only_one_tenant_has_work	port	2	yes	internal/worker	P4.8 schema rotation and scan
+test_worker.py	TestClaimBatchRotation::test_scan_finds_schemas_with_pending_work	port	2	yes	internal/worker	P4.8 schema rotation and scan
+test_worker.py	TestClaimBatchRotation::test_scan_uses_optional_routine_when_installed	port	2	yes	internal/worker	P4.8 schema rotation and scan
+test_worker.py	TestClaimBatchRotation::test_scan_normalizes_public_from_optional_routine	port	2	yes	internal/worker	P4.8 schema rotation and scan
+test_worker.py	TestClaimBatchRotation::test_claim_batch_only_queries_active_schemas	port	2	yes	internal/worker	P4.8 schema rotation and scan
+test_worker.py	TestDecommissionAllWorkers::test_decommission_all_releases_all_processing_tasks	port	3	yes	internal/queue	decommission SQL kept for the stress test (07 §5)
+test_worker.py	TestDecommissionAllWorkers::test_decommission_all_does_not_affect_pending_or_completed	port	3	yes	internal/queue	decommission SQL kept for the stress test (07 §5)
+test_worker.py	TestDecommissionAllWorkers::test_decommission_all_returns_empty_when_no_processing	port	3	yes	internal/queue	decommission SQL kept for the stress test (07 §5)
+test_worker.py	TestWorkerStatus::test_worker_status_shows_processing_tasks	skip:hindsight-admin worker-status is not ported (phase-4 plan §1.2); the test runs only its own SELECT (DV4-24)	-	yes	-	
+test_worker.py	TestWorkerStatus::test_worker_status_excludes_non_processing	skip:hindsight-admin worker-status is not ported (phase-4 plan §1.2); the test runs only its own SELECT (DV4-24)	-	yes	-	
+test_worker.py	TestWorkerStatus::test_worker_status_empty_when_no_processing	skip:hindsight-admin worker-status is not ported (phase-4 plan §1.2); the test runs only its own SELECT (DV4-24)	-	yes	-	
+test_worker.py	TestParseBankPriority::test_empty_string_returns_empty_dict	covered-by:internal/config.TestOracleBankPriority	-	no	-	oracle fuzz vs Python (1e5), ValueError text compared
+test_worker.py	TestParseBankPriority::test_single_entry	covered-by:internal/config.TestOracleBankPriority	-	no	-	oracle fuzz vs Python (1e5), ValueError text compared
+test_worker.py	TestParseBankPriority::test_multiple_entries_with_catch_all	covered-by:internal/config.TestOracleBankPriority	-	no	-	oracle fuzz vs Python (1e5), ValueError text compared
+test_worker.py	TestParseBankPriority::test_spaces_are_stripped	covered-by:internal/config.TestOracleBankPriority	-	no	-	oracle fuzz vs Python (1e5), ValueError text compared
+test_worker.py	TestParseBankPriority::test_invalid_no_colon_raises	covered-by:internal/config.TestOracleBankPriority	-	no	-	oracle fuzz vs Python (1e5), ValueError text compared
+test_worker.py	TestParseBankPriority::test_invalid_priority_not_int_raises	covered-by:internal/config.TestOracleBankPriority	-	no	-	oracle fuzz vs Python (1e5), ValueError text compared
+test_worker.py	TestParseBankPriority::test_invalid_priority_zero_raises	covered-by:internal/config.TestOracleBankPriority	-	no	-	oracle fuzz vs Python (1e5), ValueError text compared
+test_worker.py	TestParseBankPriority::test_invalid_empty_pattern_raises	covered-by:internal/config.TestOracleBankPriority	-	no	-	oracle fuzz vs Python (1e5), ValueError text compared
+test_worker.py	TestConsolidationBankPriority::test_high_priority_bank_claimed_first	port	2	yes	internal/worker	P4.7 priority tiers
+test_worker.py	TestConsolidationBankPriority::test_wildcard_pattern_matching	port	2	yes	internal/worker	P4.7 priority tiers
+test_worker.py	TestConsolidationBankPriority::test_catch_all_default_priority	port	2	yes	internal/worker	P4.7 priority tiers
+test_worker.py	TestConsolidationBankPriority::test_unset_priority_preserves_created_at_order	port	2	yes	internal/worker	P4.7 priority tiers
+test_worker.py	TestConsolidationBankPriority::test_priority_respects_bank_serialization	port	2	yes	internal/worker	P4.7 priority tiers
+test_worker.py	TestTerminalOperationRetention::test_prune_terminal_operations_is_bounded_oldest_first_and_preserves_live_rows	port	3	yes	internal/queue	P4.12 prune_terminal_operations
+test_worker.py	TestTerminalOperationRetention::test_concurrent_pruning_is_safe_and_idempotent	port	3	yes	internal/queue	P4.12 prune_terminal_operations
+test_worker.py	TestTerminalOperationRetention::test_pruning_cancelled_child_cancels_parent_before_deletion_and_releases_siblings_later	port	3	yes	internal/queue	P4.12 prune_terminal_operations
+test_worker.py	TestTerminalOperationRetention::test_postgresql_pruning_reconciles_pending_same_bank_parent_before_child_delete	port	5	no	internal/queue	statement order on a fake conn
+test_worker.py	TestTerminalOperationRetention::test_oracle_pruning_clamps_candidate_batch_to_in_list_limit	skip:Oracle 23ai backend; the port has only Postgres (DV4-24)	-	no	-	
+test_worker.py	TestTerminalOperationRetention::test_oracle_pruning_reconciles_pending_same_bank_parent_before_child_delete	skip:Oracle 23ai backend; the port has only Postgres (DV4-24)	-	no	-	
+test_worker.py	TestTerminalOperationRetention::test_oracle_pruning_filters_parent_blocked_children_before_batch_limit	skip:Oracle 23ai backend; the port has only Postgres (DV4-24)	-	no	-	
+test_worker.py	TestTerminalOperationRetention::test_oracle_backend_resets_default_schema_on_pooled_connection	skip:Oracle 23ai backend; the port has only Postgres (DV4-24)	-	no	-	
+test_worker.py	TestTerminalOperationRetention::test_oracle_backend_discovers_session_user_before_first_schema_switch	skip:Oracle 23ai backend; the port has only Postgres (DV4-24)	-	no	-	
+test_worker.py	TestCancelledStatusIsFinal::test_mark_failed_does_not_overwrite_cancelled	port	1	yes	internal/worker	P4.9 cancelled guard
+test_worker.py	TestCancelledStatusIsFinal::test_schedule_retry_does_not_requeue_cancelled	port	1	yes	internal/worker	P4.9 cancelled guard
+test_worker.py	TestCancelledStatusIsFinal::test_defer_does_not_requeue_cancelled	port	1	yes	internal/worker	P4.9 cancelled guard
+test_worker.py	TestCancelledStatusIsFinal::test_mark_completed_does_not_overwrite_cancelled	port	1	yes	internal/worker	P4.9 cancelled guard
+test_worker.py	TestCancelledStatusIsFinal::test_executor_failure_after_cancel_leaves_row_cancelled	port	1	yes	internal/worker	P4.9 cancelled guard
+test_worker.py	TestCancelledStatusIsFinal::test_task_that_cancels_itself_and_defers_ends_cancelled_and_uncounted	port	1	yes	internal/worker	P4.9 cancelled guard
+test_worker.py	test_finished_task_wakes_the_idle_poll_at_once	port	5	no	internal/worker	
+test_worker.py	test_sigterm_stops_poller_intake_then_runs_previous_handler	port	5	no	cmd/hindsight-api	P4.11
+test_worker_retry_knobs.py	test_retry_count_cap_honors_env_var	port	5	no	internal/tasks	tasks.Classify with WORKER_MAX_RETRIES and WORKER_TASK_RETRY_BACKOFF_SECONDS
+test_worker_retry_knobs.py	test_retry_stops_at_env_var_cap	port	5	no	internal/tasks	tasks.Classify with WORKER_MAX_RETRIES and WORKER_TASK_RETRY_BACKOFF_SECONDS
+test_worker_retry_knobs.py	test_retry_backoff_honors_env_var	port	5	no	internal/tasks	tasks.Classify with WORKER_MAX_RETRIES and WORKER_TASK_RETRY_BACKOFF_SECONDS
+test_worker_retry_knobs.py	test_defaults_preserve_existing_behavior	port	5	no	internal/tasks	tasks.Classify with WORKER_MAX_RETRIES and WORKER_TASK_RETRY_BACKOFF_SECONDS
+test_fk_violation_is_retryable.py	test_retain_fk_violation_from_concurrent_delete_is_retryable	port	1	yes	internal/tasks	real FK race on unit_entities, then tasks.IsNonRetryable
+test_fk_violation_is_retryable.py	test_deterministic_integrity_siblings_stay_non_retryable	covered-by:internal/worker.TestOracleErrorPredicates	-	no	-	worker.is_non_retryable fuzz over SQLSTATE 23505/23502/23514/23P01/23001/23503
+test_graph_maintenance_submit_dedup.py	test_pending_job_dedupes_a_second_submit	port	4	yes	internal/operations/submit	processing dedupe, dedupe_excludes_operation_id
+test_graph_maintenance_submit_dedup.py	test_processing_job_dedupes_a_new_submit	port	4	yes	internal/operations/submit	processing dedupe, dedupe_excludes_operation_id
+test_graph_maintenance_submit_dedup.py	test_sustained_triggers_do_not_stack_jobs	port	4	yes	internal/operations/submit	processing dedupe, dedupe_excludes_operation_id
+test_graph_maintenance_submit_dedup.py	test_completed_job_does_not_dedupe	port	4	yes	internal/operations/submit	processing dedupe, dedupe_excludes_operation_id
+test_graph_maintenance_submit_dedup.py	test_consolidation_still_ignores_processing	port	4	yes	internal/operations/submit	processing dedupe, dedupe_excludes_operation_id
+test_graph_maintenance_submit_dedup.py	test_job_hands_off_when_work_lands_during_the_run	port	4	yes	internal/graphmaint	hand-off
+test_graph_maintenance_submit_dedup.py	test_job_does_not_hand_off_when_queue_is_empty	port	4	yes	internal/graphmaint	hand-off
+test_graph_maintenance_submit_dedup.py	test_job_does_not_chain_forever_when_it_drains_nothing	port	4	yes	internal/graphmaint	hand-off
+test_graph_maintenance_submit_dedup.py	test_handoff_is_not_suppressed_by_the_jobs_own_row	port	4	yes	internal/graphmaint	hand-off
+test_graph_maintenance_submit_dedup.py	test_handoff_survives_the_real_worker_path	port	4	yes	internal/graphmaint	hand-off
+test_graph_maintenance_queue_race.py	test_requeue_during_relink_survives_finish	port	4	yes	internal/store/pg	graph_maintenance_queue claim protocol
+test_graph_maintenance_queue_race.py	test_requeue_does_not_wait_for_a_running_relink	port	4	yes	internal/store/pg	graph_maintenance_queue claim protocol
+test_graph_maintenance_queue_race.py	test_finish_racing_requeue_keeps_the_signal	port	4	yes	internal/store/pg	graph_maintenance_queue claim protocol
+test_graph_maintenance_queue_race.py	test_claim_picks_oldest_and_skips_live_claims	port	4	yes	internal/store/pg	graph_maintenance_queue claim protocol
+test_graph_maintenance_queue_race.py	test_concurrent_enqueue_and_claim_never_deadlock	port	4	yes	internal/store/pg	graph_maintenance_queue claim protocol
+test_graph_maintenance_deadlock.py	test_unordered_concurrent_enqueue_deadlocks	port	4	yes	internal/store/pg	pins the Postgres premise with raw SQL
+test_graph_maintenance_deadlock.py	test_unordered_concurrent_sweep_and_upsert_deadlocks	port	4	yes	internal/store/pg	pins the Postgres premise with raw SQL
+test_graph_maintenance_deadlock.py	test_graph_maintenance_sweep_retries_on_deadlock	port	4	yes	internal/graphmaint	
+test_graph_maintenance_deadlock.py	test_ordered_concurrent_enqueue_does_not_deadlock	port	4	yes	internal/store/pg	pins the Postgres premise with raw SQL
+test_bank_lifecycle_deadlock_retry.py	test_bank_create_retries_transient_deadlock	port	4	yes	internal/banks	per-bank index DDL retry
+test_bank_lifecycle_deadlock_retry.py	test_bank_delete_retries_transient_deadlock	port	4	yes	internal/banks	per-bank index DDL retry
+test_bank_lifecycle_deadlock_retry.py	test_metadata_only_re_retain_retries_transient_deadlock	port	4	yes	internal/banks	per-bank index DDL retry
+test_bank_lifecycle_deadlock_retry.py	test_write_that_creates_its_bank_retries_transient_deadlock	port	4	yes	internal/banks	per-bank index DDL retry
+test_bank_lifecycle_deadlock_retry.py	test_bank_create_waiting_on_index_lock_does_not_stall_other_banks	port	4	yes	internal/banks	per-bank index DDL retry
