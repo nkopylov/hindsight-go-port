@@ -2000,3 +2000,4 @@ internal/retain/runtime.appendRedoLog	engine/memory_engine.py:8479	P4.7
 internal/retain/runtime.appendDocLabel	engine/memory_engine.py:8472	P4.7
 internal/worker.Poller.ClaimBatchInFlight	worker/poller.py:629	P4.7
 internal/retain/drivertest.workerClaimBatch	worker/poller.py:629	P4.7
+cmd/hindsight-api.closeWithin	worker/main.py:59	P4.11

@@ -36,6 +36,8 @@ import (
 const (
 	workerHardExit       = 120 * time.Second
 	workerHTTPStopWait   = 5 * time.Second
+	workerEngineClose    = 60 * time.Second
+	workerCloseGrace     = 5 * time.Second
 	workerDefaultHTTPHst = "0.0.0.0"
 )
 
@@ -222,6 +224,29 @@ func (s *signalWatch) stop() {
 	s.mu.Unlock()
 }
 
+// closeWithin runs closeFn and gives up after timeout plus grace; it reports whether closeFn
+// finished within timeout. closeFn cannot be cancelled, so the grace only decides the warning text.
+func closeWithin(closeFn func(), timeout, grace time.Duration) bool {
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		closeFn()
+	}()
+	select {
+	case <-done:
+		return true
+	case <-time.After(timeout):
+	}
+	suffix := fmt.Sprintf(" or stop within %.0fs of being cancelled", grace.Seconds())
+	select {
+	case <-done:
+		suffix = ""
+	case <-time.After(grace):
+	}
+	slog.Warn(fmt.Sprintf("Engine close did not finish within %.0fs%s; exiting without it", timeout.Seconds(), suffix))
+	return false
+}
+
 // runWorker is `hindsight-api worker`: the poller with its own small HTTP server, no API routes
 // and no migrations, and the recovery cap from HINDSIGHT_API_WORKER_MAX_RETRIES.
 func runWorker(args, environ []string, stdout, stderr io.Writer) int {
@@ -314,7 +339,12 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 		stopPg0(pg)
 		pg = nil
 	}()
-	defer eng.Close()
+	engClosed := false
+	defer func() {
+		if !engClosed {
+			closeWithin(eng.Close, workerEngineClose, workerCloseGrace)
+		}
+	}()
 	probeTrace := llmtrace.NewRecorder(&cfg.Static, func() *pool.Pool { return eng.Pool }, eng.Names, clk)
 	if err := retainruntime.VerifyStartupLLM(ctx, eng, clk, probeTrace); err != nil {
 		slog.Warn(fmt.Sprintf("LLM connection verification skipped: %v", err))
@@ -380,6 +410,8 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 	}
 	maint.Stop()
 	srv.Drain()
+	engClosed = true
+	closeWithin(eng.Close, workerEngineClose, workerCloseGrace)
 	_, _ = fmt.Fprintln(stdout, "Worker shutdown complete")
 	return 0
 }

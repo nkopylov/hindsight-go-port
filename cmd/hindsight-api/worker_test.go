@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -306,4 +307,44 @@ func (l lockedWriter) Write(b []byte) (int, error) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	return l.w.Write(b)
+}
+
+func TestWorkerCloseWithin(t *testing.T) {
+	var logs strings.Builder
+	var mu sync.Mutex
+	prev := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(lockedWriter{mu: &mu, w: &logs}, nil)))
+	defer slog.SetDefault(prev)
+
+	if !closeWithin(func() {}, time.Second, time.Second) {
+		t.Fatal("prompt close reported as timed out")
+	}
+
+	release := make(chan struct{})
+	defer close(release)
+	start := time.Now()
+	if closeWithin(func() { <-release }, 50*time.Millisecond, 50*time.Millisecond) {
+		t.Fatal("stuck close reported as finished")
+	}
+	if d := time.Since(start); d > 2*time.Second {
+		t.Fatalf("closeWithin held %v", d)
+	}
+
+	late := make(chan struct{})
+	go func() { time.Sleep(80 * time.Millisecond); close(late) }()
+	if closeWithin(func() { <-late }, 50*time.Millisecond, 5*time.Second) {
+		t.Fatal("close past the bound reported as finished")
+	}
+
+	mu.Lock()
+	got := logs.String()
+	mu.Unlock()
+	for _, want := range []string{
+		`msg="Engine close did not finish within 0s or stop within 0s of being cancelled; exiting without it"`,
+		`msg="Engine close did not finish within 0s; exiting without it"`,
+	} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("missing %s in\n%s", want, got)
+		}
+	}
 }
