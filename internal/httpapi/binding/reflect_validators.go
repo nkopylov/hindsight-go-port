@@ -27,7 +27,7 @@ func reflectQueryNotBlank(_ *Function, in any) (any, []ErrorDetail) {
 	return in, nil
 }
 
-// reflectResponseSchema panics (the plain 500 of an uncaught TypeError) when the first property
+// reflectResponseSchema panics (a plain 500) when the first property
 // that is not rejected first has a list or object "type": the membership test cannot hash it.
 func reflectResponseSchema(f *Function, in any) (any, []ErrorDetail) {
 	if m, ok := in.(*pyjson.OrderedMap); ok && ResponseSchemaProblem(in) != "" {

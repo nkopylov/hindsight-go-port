@@ -44,7 +44,16 @@ func StructuredResponse(schema *pyjson.OrderedMap) (*Schema, error) {
 	if err != nil {
 		return nil, err
 	}
-	return fromModel(m), nil
+	s := fromModel(m)
+	defaults := []string{}
+	for _, f := range m.fields {
+		if !f.hasDefault {
+			return s, nil
+		}
+		defaults = append(defaults, f.name)
+	}
+	s.defaults = defaults
+	return s, nil
 }
 
 func fromPyval(err error) error {

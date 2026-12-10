@@ -33,8 +33,8 @@ func (s *Schema) StrictText() string { return Pretty(s.strict) }
 // appends to the system prompt.
 func (s *Schema) ProviderText() string { return Pretty(s.provider) }
 
-// DefaultInstance is model_dump() of the model built without arguments, when every field has a
-// None default (only for StructuredResponse; nil otherwise).
+// DefaultInstance is the model built without arguments, every field null, when every field has a
+// null default (only for StructuredResponse; nil otherwise).
 func (s *Schema) DefaultInstance() *pyjson.OrderedMap {
 	if s.defaults == nil {
 		return nil
