@@ -14,7 +14,8 @@ import (
 
 // SQLMultisets reads dir/sql.jsonl as step -> SQL text -> count. Boot statements, SQLNoise and the
 // startup probe's trace row (H-30) are left out, and so is a transaction left empty by that: its
-// BEGIN and COMMIT/ROLLBACK are dropped too. ok is false when the run has no sql.jsonl.
+// BEGIN and COMMIT/ROLLBACK are dropped too. A transaction counts in the step of its COMMIT/ROLLBACK
+// (H-45). ok is false when the run has no sql.jsonl.
 func SQLMultisets(dir string) (out map[string]map[string]int, ok bool, err error) {
 	f, err := os.Open(filepath.Join(dir, SQLFile))
 	if errors.Is(err, os.ErrNotExist) {
@@ -29,10 +30,16 @@ func SQLMultisets(dir string) (out map[string]map[string]int, ok bool, err error
 		if s.Step == StepBoot {
 			return
 		}
-		if out[s.Step] == nil {
-			out[s.Step] = map[string]int{}
+		step := s.Step
+		if llmTracePatch.MatchString(s.SQL) {
+			step = StepTracePatches
+		} else if workerRecovery(s.SQL) {
+			step = StepWorkerRecovery
 		}
-		out[s.Step][sqlCanon(s.SQL)]++
+		if out[step] == nil {
+			out[step] = map[string]int{}
+		}
+		out[step][sqlCanon(s.SQL)]++
 	}
 	open := map[string][]SQLStatement{}
 	sc := bufio.NewScanner(f)
@@ -48,8 +55,9 @@ func SQLMultisets(dir string) (out map[string]map[string]int, ok bool, err error
 			open[s.Session] = []SQLStatement{s}
 		case (canon == "COMMIT" || canon == "ROLLBACK") && inTx:
 			delete(open, s.Session)
-			if len(txn) > 1 {
+			if len(txn) > 1 && !idleClaimPass(txn[1:]) {
 				for _, t := range txn {
+					t.Step = s.Step
 					add(t)
 				}
 				add(s)
@@ -65,13 +73,26 @@ func SQLMultisets(dir string) (out map[string]map[string]int, ok bool, err error
 		return nil, false, err
 	}
 	for _, txn := range open {
-		if len(txn) > 1 {
+		if len(txn) > 1 && !idleClaimPass(txn[1:]) {
 			for _, t := range txn {
 				add(t)
 			}
 		}
 	}
 	return out, true, nil
+}
+
+// idleClaimPass reports a worker claim transaction that took nothing: only its locking candidate
+// SELECTs on async_operations. How many run follows the poll timing while a parked row is pending (H-45).
+func idleClaimPass(stmts []SQLStatement) bool {
+	for _, s := range stmts {
+		u := strings.ToUpper(sqlCanon(s.SQL))
+		read := strings.HasPrefix(u, "SELECT ") || strings.HasPrefix(u, "WITH ")
+		if !read || !strings.Contains(u, "ASYNC_OPERATIONS O") || !strings.HasSuffix(u, "SKIP LOCKED") {
+			return false
+		}
+	}
+	return true
 }
 
 func isBegin(q string) bool {
@@ -93,7 +114,37 @@ func sqlCanon(q string) string {
 			return strings.TrimSpace(w)
 		}
 	}
-	return q
+	return bankVectorIndex.ReplaceAllString(q, "${1}_<bank>")
+}
+
+// bankVectorIndex is a per-bank vector index name; its suffix is the bank's random internal_id (H-45).
+var bankVectorIndex = regexp.MustCompile(`\b(idx_mu_emb_[a-z]+)_[0-9a-f]{16}\b`)
+
+// StepTracePatches collects the run's llm_requests memory-id patches: a background write after the
+// trace's 0.5 s flush timer, so the step it lands in follows wall time (H-45).
+const StepTracePatches = "~llm-trace-patches"
+
+var llmTracePatch = regexp.MustCompile(`^\s*WITH target AS MATERIALIZED \(SELECT id FROM (?:\S+\.)?llm_requests WHERE bank_id = \$1 AND trace_id = \$2 ORDER BY id FOR UPDATE\) UPDATE (?:\S+\.)?llm_requests t SET metadata = t\.metadata \|\| \$3::jsonb`)
+
+// StepWorkerRecovery collects the statements of the worker's startup recovery, which runs beside
+// the poll loop while the server becomes ready, so its step follows wall time too (H-45).
+const StepWorkerRecovery = "~worker-recovery"
+
+var workerRecoveryPrefixes = []string{
+	"SELECT operation_id, task_payload, result_metadata FROM async_operations WHERE status = 'processing' AND result_metadata ? 'batch_id'",
+	"UPDATE async_operations SET status = 'pending', worker_id = NULL, claimed_at = NULL, retry_count = COALESCE(retry_count, 0) + 1, updated_at = now() WHERE status = 'processing' AND worker_id = $1",
+	"UPDATE async_operations SET status = 'failed', worker_id = NULL, claimed_at = NULL, error_message = 'exceeded max recovery attempts",
+	"SELECT parent.operation_id, parent.bank_id FROM async_operations parent WHERE parent.operation_type = 'batch_retain' AND parent.status = 'pending' AND parent.task_payload IS NULL",
+}
+
+func workerRecovery(q string) bool {
+	q = strings.TrimSpace(q)
+	for _, p := range workerRecoveryPrefixes {
+		if strings.HasPrefix(q, p) {
+			return true
+		}
+	}
+	return false
 }
 
 var llmRequestsInsert = regexp.MustCompile(`(?i)^\s*INSERT\s+INTO\s+(?:\S+\.)?"?llm_requests"?\s`)

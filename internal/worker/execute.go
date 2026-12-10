@@ -231,19 +231,13 @@ func (f *effects) MarkFailed(ctx context.Context, msg string) {
 func (f *effects) fire(ctx context.Context, event string, data *pyjson.OrderedMap) {
 	x := f.x
 	ev := outbox.NewEvent(event, payloadString(f.t, "bank_id"), f.opID, "failed", x.Engine.Clock.Now().UTC(), data)
-	err := func() error {
-		c, err := x.acquire(ctx)
-		if err != nil {
-			return err
-		}
-		defer c.Release()
-		return c.Transaction(ctx, func(ctx context.Context) error {
-			return outbox.NewManager(x.Engine).FireEventWithConn(ctx, c.Conn, ev)
-		})
-	}()
+	c, err := x.acquire(ctx)
 	if err != nil {
-		slog.ErrorContext(ctx, fmt.Sprintf("Failed to fire %s webhook for operation %s: %v", event, f.opID, err))
+		slog.ErrorContext(ctx, fmt.Sprintf("Failed to queue webhook deliveries for event %s: %v", event, err))
+		return
 	}
+	defer c.Release()
+	outbox.NewManager(x.Engine).FireEvent(ctx, c.Conn, ev)
 }
 
 func (f *effects) ConsolidationFailed(ctx context.Context, msg string) {

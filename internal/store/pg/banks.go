@@ -15,6 +15,14 @@ func (s *Store) ListBankRows(ctx context.Context, c *tx.Conn, whereClause string
                 b.created_at, b.updated_at,
                 d.last_document_at,
                 d.last_document_write_at,
+                -- Per bank, off `+"`idx_memory_units_bank_updated_at`"+`: one index entry read instead of
+                -- the GROUP BY over all of memory_units this replaced. `+"`updated_at`"+`, not
+                -- `+"`created_at`"+`, because that index is the one that exists — and it is the right
+                -- column anyway: this feeds `+"`last_write_at`"+` only, and every write to a fact bumps
+                -- `+"`updated_at`"+`, so the watermark is the same or newer, which is what "last written"
+                -- means. The documents half stays a GROUP BY: correlating it would be random reads
+                -- over the same rows, since this query lists every bank before paging, and
+                -- `+"`last_document_at`"+` must stay ingestion time (frozen when a document is rewritten).
                 `+"(SELECT MAX(m.updated_at) FROM "+s.Table(ctx, "memory_units")+" m WHERE m.bank_id = b.bank_id)"+` AS last_fact_at
             FROM `+s.Table(ctx, "banks")+` b
             LEFT JOIN (

@@ -1,0 +1,57 @@
+# G4.5/G4.6 replay registry (scripts/gates/phase4-replay.sh, P4.29): consolidation set, "+consolidation" set,
+# and the phase-0 synthetic and LoCoMo recordings (real gpt-6-luna, consolidation on) on the phase-4 profile.
+# Columns are tab-separated.
+# scenario	set	profile
+C01-hermes-shared-append	consolidation	exact-queue-consol
+C02-combined-and-no-scopes	consolidation	exact-queue-consol
+C03-per-tag	consolidation	exact-queue-consol
+C04-all-combinations	consolidation	exact-queue-consol
+C05-explicit-glob-scopes	consolidation	exact-queue-consol
+C06-strategies	consolidation	exact-queue-consol
+C07-round-limit	consolidation	exact-queue-consol
+C08-momentary	consolidation	exact-queue-consol
+C09-contradiction-earlier-state	consolidation	exact-queue-consol
+C10-dedup-twins	consolidation	exact-queue-consol
+C10b-dedup-probe-merge	consolidation	exact-queue-consol
+C11-bisection-invalid-answer	consolidation	exact-queue-consol
+C12-no-durable-knowledge-reask	consolidation	exact-queue-consol
+C13-source-deleted-stale	consolidation	exact-queue-consol
+C14-bank-deleted-during-task	consolidation	exact-queue-consol
+C15-seed-form-overlapping-tags	consolidation	exact-queue-consol
+M02-consolidation-reconcile	plus-consolidation	exact-queue-consol
+Q08c-retry-parent-consolidation	plus-consolidation	exact-queue-consol
+Q10c-consolidation-wall-timeout	plus-consolidation	exact-queue-consol
+QC1-consolidation-backoff-supersede	plus-consolidation	exact-queue-consol
+QC2-consolidation-supersede	plus-consolidation	exact-queue-consol
+WC1-consolidation-completed	plus-consolidation	exact-queue-consol
+S10-ru	synthetic	exact-queue-consol
+S11-de	synthetic	exact-queue-consol
+S12-en	synthetic	exact-queue-consol
+S13-long-document	synthetic	exact-queue-consol
+S14-json-dialogue	synthetic	exact-queue-consol
+S15a-append	synthetic	exact-queue-consol
+S15b-append-fold	synthetic	exact-queue-consol
+S16-entity-aliases	synthetic	exact-queue-consol
+S17-tags-scopes	synthetic	exact-queue-consol
+S18-clock-advance	synthetic	exact-queue-consol
+S19-reretain-delta	synthetic	exact-queue-consol
+S20-reflect	synthetic	exact-queue-consol
+S21a-huge-document	synthetic	exact-queue-consol
+S21b-jsonl	synthetic	exact-queue-consol
+S21c-batch-no-ids	synthetic	exact-queue-consol
+S21d-batch-mixed-ids	synthetic	exact-queue-consol
+S21e-append-json-array	synthetic	exact-queue-consol
+S21f-append-fold-x4	synthetic	exact-queue-consol
+S21g-prefix-insert	synthetic	exact-queue-consol
+S21h-shrink	synthetic	exact-queue-consol
+S21i-metadata-only	synthetic	exact-queue-consol
+S21j-reprocess	synthetic	exact-queue-consol
+S21k-caller-entities	synthetic	exact-queue-consol
+S21l-smith	synthetic	exact-queue-consol
+S21m-rooms	synthetic	exact-queue-consol
+S21n-turkish-i	synthetic	exact-queue-consol
+S21o-long-entity	synthetic	exact-queue-consol
+S21p-dates	synthetic	exact-queue-consol
+S21q-metadata-nonstring	synthetic	exact-queue-consol
+S30-hermes-prod-path	synthetic	exact
+L01-locomo-sessions-1-6	locomo	exact-queue-consol
