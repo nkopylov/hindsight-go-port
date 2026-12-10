@@ -640,6 +640,164 @@ Fairness ==
 
 Spec == Init /\ [][Next]_vars /\ Fairness
 
+-----------------------------------------------------------------------------
+(* FastSpec: Spec with Fairness in a form TLC checks per edge without        *)
+(* ENABLED.  Used by the liveness configurations; the Q1*Lg configurations   *)
+(* check the obligations below that make FastSpec + Liveness equal to        *)
+(* Spec + Liveness (tla/MAPPING.md, "FastSpec").                             *)
+
+\* Exact enabling conditions of the fair actions (FairGuards).
+EnClaimBegin(w) ==
+    /\ alive[w] /\ shut[w] = "no" /\ ctx[w] = {}
+    /\ Cardinality({p \in Tasks : Active(w, p)}) < Slots
+    /\ \E t \in Tasks : Claimable(t)
+EnClaimCommit(w) == ctx[w] # {}
+EnRestart(w) == EnableRestart /\ ~alive[w]
+EnRecoverOwn(w) == alive[w] /\ recov[w] = "own"
+EnReconcile(w) == alive[w] /\ recov[w] = "reconcile"
+EnDrainEnd(w) == shut[w] = "drain" /\ ctx[w] = {}
+EnRelease(w) == shut[w] = "cancelled"
+EnExit(w) == shut[w] = "released"
+EnPreCheck(w, t) == ph[w][t] = "pre"
+EnBodyEnd(w, t) == ph[w][t] = "body"
+EnFinishWrite(w, t) ==
+    ph[w][t] \in {"tC", "tR", "tD", "tF"} /\ ~\E m \in grp[w][t] : Locked(m)
+EnSubmit(t) ==
+    /\ status[t] = "none" /\ Type(t) # "refresh" /\ Parent(t) = 0
+    /\ \A u \in Tasks : (u < t /\ Parent(u) = 0 /\ Type(u) # "refresh") => status[u] # "none"
+EnTick(t) == status[t] = "P" /\ ~ready[t]
+EnCancelRollup(t) == t \in rollupPending
+EnGetStatusRead(p) ==
+    /\ EnableSelfHeal /\ p \in Parents /\ heal[p] = "none" /\ status[p] = "P"
+    /\ \A k \in Children(p) : status[k] \in {"C", "F"}
+EnGetStatusWrite(p) == heal[p] # "none"
+EnFire == fired < Fires
+EnDiscover(p) == stage[p] = "idle" /\ RefreshTasks # {} /\ fired > lastRef /\ ~InFlightRefresh
+EnStaleCheck(p) == stage[p] = "disc"
+EnSubmitRefresh(p) ==
+    stage[p] = "stale" /\ (InFlightRefresh \/ \E r \in RefreshTasks : status[r] = "none")
+
+\* Step predicates equal to their action wherever it is enabled (FairSteps).
+StepClaimBegin(w) == ctx[w] = {} /\ ctx'[w] # {}
+StepClaimCommit(w) == ctx[w] # {} /\ ctx'[w] = {} /\ alive'[w]
+StepRestart(w) == ~alive[w] /\ alive'[w]
+StepRecoverOwn(w) == recov[w] = "own" /\ recov'[w] = "reconcile"
+StepReconcile(w) ==
+    recov[w] = "reconcile" /\ recov'[w] = "done" /\ alive'[w] /\ shut'[w] = shut[w]
+StepDrainEnd(w) == shut[w] = "drain" /\ shut'[w] = "cancelled"
+StepRelease(w) == shut[w] = "cancelled" /\ shut'[w] = "released"
+StepExit(w) == shut[w] = "released" /\ shut'[w] = "no" /\ crashes' = crashes
+StepPreCheck(w, t) == ph[w][t] = "pre" /\ ph'[w][t] \in {"tC", "body"}
+StepFinishWrite(w, t) ==
+    ph[w][t] \in {"tC", "tR", "tD", "tF"} /\ ph'[w][t] = "idle" /\ alive'[w]
+StepSubmit(t) == status[t] = "none" /\ status'[t] # "none"
+StepTick(t) ==
+    status[t] = "P" /\ ~ready[t] /\ ready'[t] /\ status'[t] = "P" /\ retryOps' = retryOps
+
+\* Fair actions that the constants keep disabled get no conjunct (DroppedDisabled).
+ShutWorkers == IF EnableShutdown THEN Workers ELSE {}
+RollupTasks == {t \in Tasks : Parent(t) # 0}
+HealTasks == IF EnableSelfHeal THEN Parents ELSE {}
+FireOnce == IF Fires > 0 THEN {0} ELSE {}
+
+\* Every non-stuttering step of Next changes stepVars (StepVarsCover).
+stepVars == <<ph, status, ctx, ready, alive, shut, recov, rollupPending, heal, fired, stage>>
+
+FastFairness ==
+    /\ \A w \in Workers :
+          /\ []<><<~EnClaimBegin(w) \/ StepClaimBegin(w)>>_stepVars
+          /\ []<><<~EnClaimCommit(w) \/ StepClaimCommit(w)>>_stepVars
+          /\ []<><<~EnRestart(w) \/ StepRestart(w)>>_stepVars
+          /\ []<><<~EnRecoverOwn(w) \/ StepRecoverOwn(w)>>_stepVars
+          /\ []<><<~EnReconcile(w) \/ StepReconcile(w)>>_stepVars
+          /\ \A t \in Tasks :
+                /\ []<><<~EnPreCheck(w, t) \/ StepPreCheck(w, t)>>_stepVars
+                /\ []<><<~EnBodyEnd(w, t) \/ BodyEnd(w, t)>>_stepVars
+                /\ []<><<~EnFinishWrite(w, t) \/ StepFinishWrite(w, t)>>_stepVars
+    /\ \A w \in ShutWorkers :
+          /\ []<><<~EnDrainEnd(w) \/ StepDrainEnd(w)>>_stepVars
+          /\ []<><<~EnRelease(w) \/ StepRelease(w)>>_stepVars
+          /\ []<><<~EnExit(w) \/ StepExit(w)>>_stepVars
+    /\ \A t \in Tasks :
+          /\ []<><<~EnSubmit(t) \/ StepSubmit(t)>>_stepVars
+          /\ []<><<~EnTick(t) \/ StepTick(t)>>_stepVars
+    /\ \A t \in RollupTasks : []<><<~EnCancelRollup(t) \/ CancelRollup(t)>>_stepVars
+    /\ \A t \in HealTasks :
+          /\ []<><<~EnGetStatusRead(t) \/ GetStatusRead(t)>>_stepVars
+          /\ []<><<~EnGetStatusWrite(t) \/ GetStatusWrite(t)>>_stepVars
+    /\ \A f \in FireOnce : []<><<~EnFire \/ Fire>>_stepVars
+    /\ \A p \in Procs :
+          /\ []<><<~EnDiscover(p) \/ Discover(p)>>_stepVars
+          /\ []<><<~EnStaleCheck(p) \/ StaleCheck(p)>>_stepVars
+          /\ []<><<~EnSubmitRefresh(p) \/ SubmitRefresh(p)>>_stepVars
+
+FastSpec == Init /\ [][Next]_vars /\ FastFairness
+
+\* Obligations, checked by Q1*Lg on the state space of the matching Q1*L.
+FairGuards ==
+    /\ \A w \in Workers :
+          /\ EnClaimBegin(w) = ENABLED <<ClaimBegin(w)>>_vars
+          /\ EnClaimCommit(w) = ENABLED <<ClaimCommit(w)>>_vars
+          /\ EnRestart(w) = ENABLED <<Restart(w)>>_vars
+          /\ EnRecoverOwn(w) = ENABLED <<RecoverOwn(w)>>_vars
+          /\ EnReconcile(w) = ENABLED <<Reconcile(w)>>_vars
+          /\ EnDrainEnd(w) = ENABLED <<DrainEnd(w)>>_vars
+          /\ EnRelease(w) = ENABLED <<Release(w)>>_vars
+          /\ EnExit(w) = ENABLED <<Exit(w)>>_vars
+          /\ \A t \in Tasks :
+                /\ EnPreCheck(w, t) = ENABLED <<PreCheck(w, t)>>_vars
+                /\ EnBodyEnd(w, t) = ENABLED <<BodyEnd(w, t)>>_vars
+                /\ EnFinishWrite(w, t) = ENABLED <<FinishWrite(w, t)>>_vars
+    /\ \A t \in Tasks :
+          /\ EnSubmit(t) = ENABLED <<Submit(t)>>_vars
+          /\ EnTick(t) = ENABLED <<Tick(t)>>_vars
+          /\ EnCancelRollup(t) = ENABLED <<CancelRollup(t)>>_vars
+          /\ EnGetStatusRead(t) = ENABLED <<GetStatusRead(t)>>_vars
+          /\ EnGetStatusWrite(t) = ENABLED <<GetStatusWrite(t)>>_vars
+    /\ EnFire = ENABLED <<Fire>>_vars
+    /\ \A p \in Procs :
+          /\ EnDiscover(p) = ENABLED <<Discover(p)>>_vars
+          /\ EnStaleCheck(p) = ENABLED <<StaleCheck(p)>>_vars
+          /\ EnSubmitRefresh(p) = ENABLED <<SubmitRefresh(p)>>_vars
+
+DroppedDisabled ==
+    /\ \A w \in Workers \ ShutWorkers : ~EnDrainEnd(w) /\ ~EnRelease(w) /\ ~EnExit(w)
+    /\ \A t \in Tasks \ RollupTasks : ~EnCancelRollup(t)
+    /\ \A t \in Tasks \ HealTasks : ~EnGetStatusRead(t) /\ ~EnGetStatusWrite(t)
+    /\ FireOnce = {} => ~EnFire
+
+Quiescent ==
+    /\ \A w \in Workers :
+          /\ ~EnClaimBegin(w) /\ ~EnClaimCommit(w) /\ ~EnRestart(w) /\ ~EnRecoverOwn(w)
+          /\ ~EnReconcile(w) /\ ~EnDrainEnd(w) /\ ~EnRelease(w) /\ ~EnExit(w)
+          /\ \A t \in Tasks : ~EnPreCheck(w, t) /\ ~EnBodyEnd(w, t) /\ ~EnFinishWrite(w, t)
+    /\ \A t \in Tasks : ~EnSubmit(t) /\ ~EnTick(t) /\ ~EnCancelRollup(t)
+                        /\ ~EnGetStatusRead(t) /\ ~EnGetStatusWrite(t)
+    /\ ~EnFire
+    /\ \A p \in Procs : ~EnDiscover(p) /\ ~EnStaleCheck(p) /\ ~EnSubmitRefresh(p)
+
+\* A behaviour that stutters forever is fair under Fairness only in a quiescent state.
+DoneAtQuiescence == Quiescent => \A t \in Tasks : status[t] \in Done
+
+StepVarsCover == [][stepVars' = stepVars => vars' = vars]_vars
+
+FairSteps ==
+    [][/\ \A w \in Workers :
+             /\ EnClaimBegin(w) => (ClaimBegin(w) <=> StepClaimBegin(w))
+             /\ EnClaimCommit(w) => (ClaimCommit(w) <=> StepClaimCommit(w))
+             /\ EnRestart(w) => (Restart(w) <=> StepRestart(w))
+             /\ EnRecoverOwn(w) => (RecoverOwn(w) <=> StepRecoverOwn(w))
+             /\ EnReconcile(w) => (Reconcile(w) <=> StepReconcile(w))
+             /\ EnDrainEnd(w) => (DrainEnd(w) <=> StepDrainEnd(w))
+             /\ EnRelease(w) => (Release(w) <=> StepRelease(w))
+             /\ EnExit(w) => (Exit(w) <=> StepExit(w))
+             /\ \A t \in Tasks :
+                   /\ EnPreCheck(w, t) => (PreCheck(w, t) <=> StepPreCheck(w, t))
+                   /\ EnFinishWrite(w, t) => (FinishWrite(w, t) <=> StepFinishWrite(w, t))
+       /\ \A t \in Tasks :
+             /\ EnSubmit(t) => (Submit(t) <=> StepSubmit(t))
+             /\ EnTick(t) => (Tick(t) <=> StepTick(t))]_vars
+
 \* Worker symmetry: only for safety configurations with distinct worker ids.
 WorkerSym == Permutations(Workers)
 

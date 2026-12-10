@@ -78,7 +78,8 @@ Plan defaults (phase-4 plan §5 G4.4) unless the row says otherwise: 2 workers, 
 |---|---|---|
 | Q1, Q1c, Q1w, Q1x | retain pair `<<Rk,Rk>>` (one document key) / consolidation pair `<<Cs,Cs>>` (one bank) / webhook pair `<<Wh,Wh>>` / `<<Rk,Cs>>`; worker symmetry | safety (`TypeOK`, `NoDoubleExecution`, `KeySerial`, `BankSerial`, `OwnedProcessing`, `RetryBound`, `CancelledStays`, `CancelledNeverClaimed`, `AllowedTransitions`) |
 | Q1n, Q1cn | Q1, Q1c without cancel and retry-op | as Q1 minus the cancel properties; separates N2/N3 from N1 |
-| Q1L, Q1cL, Q1wL, Q1xL | Q1, Q1c, Q1w, Q1x without symmetry, `History = FALSE`, `lncheck: final` | `Liveness` |
+| Q1L, Q1cL, Q1wL, Q1xL | Q1, Q1c, Q1w, Q1x on `FastSpec`, without symmetry, `History = FALSE`, `lncheck: final` | `Liveness` |
+| Q1Lg, Q1cLg, Q1wLg, Q1xLg | the constants of Q1L, Q1cL, Q1wL, Q1xL on `Spec`; worker symmetry | the `FastSpec` obligations (`FairGuards`, `DroppedDisabled`, `DoneAtQuiescence`, `StepVarsCover`, `FairSteps`) |
 | Q2…Q9 | phase-4 plan §4 P4.25 (2 slots per worker) | the expected counterexamples |
 
 R4 mitigations used: `Tasks` = 2 with a configuration per type (plus one mixed pair), worker symmetry for safety,
@@ -87,7 +88,32 @@ three-task Q1 passed 150M distinct states in 28 min on 4 cores. TLC does not sup
 liveness configurations run without it; `History = FALSE` drops the observer variables `broken`/`doubleExec`, which
 no action reads (the liveness verdict is unchanged, the state count shrinks).
 The liveness configurations run with TLC's `-lncheck final` (one temporal check on the full graph instead of
-periodic ones). Q1L is the one configuration over the 30-min budget: 43.4M distinct states, 44–51 min on 4
-workers, so its cfg sets `timeout-min: 90` (DV4-22, awaits the user's approval).
+periodic ones) and on `FastSpec` (below), which brings Q1L (43.4M distinct states) from 44–51 min down to
+22 min on 4 workers (DV4-22).
+
+### FastSpec
+
+TLC turns `WF_vars(A)` into the edge check `~ENABLED <<A>>_vars \/ <<A>>_vars` and evaluates `ENABLED` (a search
+through `A`) on every edge, for each fair action instance (39 in Q1L): with `Spec`, that took about 35 of Q1L's
+46 min.
+`FastSpec` has the same `Init` and `Next`; each fairness conjunct is `[]<><<~EnA \/ StepA>>_stepVars`, where `EnA`
+is a state predicate and `StepA` a cheap step predicate. It checks `Liveness` exactly as `Spec` does when, on
+the reachable states, these hold (each one is checked by the `g` configuration with the same constants):
+
+- `FairGuards`: `EnA = ENABLED <<A>>_vars` for every fair action.
+- `FairSteps`: on every step where `EnA` holds, `A <=> StepA` (actions without a `Step` predicate keep `A`).
+- `StepVarsCover`: every step that changes `vars` changes `stepVars`, so `<<B>>_stepVars = <<B>>_vars` on steps.
+- `DroppedDisabled`: the fair actions that get no conjunct (shutdown, cancel rollup without parents, GET
+  self-heal, cron fires, by the constants) are never enabled, so their `WF` is true on every behaviour.
+- `DoneAtQuiescence`: in a state where no fair action is enabled, every task is done.
+
+Why: `WF_vars(A) = []<>(~ENABLED <<A>>_vars \/ <<A>>_vars)`. On a behaviour with infinitely many non-stuttering
+steps, a state where `A` is disabled is left by a non-stuttering step from that state, so with the first three
+obligations the two conjuncts agree. They differ only on a behaviour that ends stuttering forever in a state
+`s`: `FastSpec` rejects it, `Spec` accepts it as fair exactly when no fair action is enabled in `s`, and then it
+violates `Liveness` exactly when some task in `s` is not done, which `DoneAtQuiescence` rules out.
+Negative controls on a reduced Q1L (1 slot, `MaxCrashes` 1, `MaxTransientFailures` 1): with `EnableRestart =
+FALSE`, `Spec` violates `Liveness` by stuttering, `FastSpec` alone holds and the `g` check violates
+`DoneAtQuiescence`; with `StepPreCheck` loosened to `ph' # "idle"`, the `g` check violates `FairSteps`.
 `KeySerial`/`BankSerial` are checked at claim commit: `broken` records a commit that takes a row while a peer of
 another claim is `processing` (fold members share one claim, so the state-only form needs claim identity).
