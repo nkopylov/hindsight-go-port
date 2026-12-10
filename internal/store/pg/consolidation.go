@@ -306,7 +306,7 @@ func (s *Store) LockConsolidationWriteSet(ctx context.Context, c *tx.Conn, bankI
 		}
 		set = append(set, id)
 	}
-	slices.SortFunc(set, func(a, b uuid.UUID) int { return strings.Compare(a.String(), b.String()) })
+	slices.SortStableFunc(set, func(a, b uuid.UUID) int { return strings.Compare(a.String(), b.String()) })
 	set = slices.Compact(set)
 	if len(set) == 0 {
 		return nil
