@@ -434,6 +434,12 @@ P5.18 → P5.19 → P5.20 → P5.22/P5.29 → P5.31 → P5.32 → P5.35 ≈ **27
 **P5.15m — Ворота вехи 5A: приватная кассета** [P5.15] [MAC-ONLY, 0.5]
 - Выход: кассета N04 (reflect ru/de на приватном банке `family`, только локально, не в git).
 - Проверка: `scripts/gates/phase5a.sh --private` → код 0, N04 проигрывается Go с 0 промахов и пустым диффом.
+- Факт (2026-12-10): `--private` добавляет ворота G5.3p (`--only G5.3p` — только они). Сценарий
+  `corpus/private/family/N04-family-reflect-ru-de.yaml` пишет `harness/familyclaw/reflect_scenario.py` (банк `family`
+  пересобран как в F02 из retain-операций архива, затем reflect ru `mid` и de `low`); запись —
+  `scripts/p5/record-private.sh --fetch` (свежая read-only копия через `familyclaw-copy.sh --fetch` с
+  `FC_FETCH_DUMP`, удаляется в конце; профиль `exact`, OpenRouter, потолок ledger+$0.30), кассета
+  `recordings/private/family/p5/`.
 
 ### 4.3 Трек B (веха 5B) — directives, mental models, refresh, pages, шаблоны
 

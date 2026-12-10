@@ -8,9 +8,12 @@
 #         topology (hsrun --server hybrid) with no difference from Python but the doubled startup probes (H-38).
 #         A pending scenario whose Go replay turns green fails the gate until its row is removed.
 #   G5.10 golangci-lint and go test -race on the narrowed package set
+#   G5.3p (--private, P5.15m, MAC-ONLY) strict replay of the private cassette N04 (reflect ru/de on bank family,
+#         recorded by scripts/p5/record-private.sh, never committed), Python and Go: hsrun compare green, 0 misses.
+#         Prints counts only.
 # Then runs/p5/recording-cost.json (scripts/p5/recording-cost.sh) is written.
 #
-#   scripts/gates/phase5a.sh [--only G5.1,G5.3] [--oracle-n N] [--keep]
+#   scripts/gates/phase5a.sh [--only G5.1,G5.3] [--private] [--oracle-n N] [--keep]
 # --oracle-n replaces every oracle N (a quick pass; the summary records it and the gate is then not the plan's).
 # Output: runs/p5/gate-5a/<gate>/ and runs/p5/gate-5a/summary.json.
 set -uo pipefail
@@ -20,15 +23,18 @@ cd "$root" || exit 1
 only='G5.1,G5.2,G5.3,G5.10'
 oracle_n=''
 keep=0
+private=0
 while [ $# -gt 0 ]; do
   case "$1" in
   --only) only=$2; shift ;;
   --oracle-n) oracle_n=$2; shift ;;
   --keep) keep=1 ;;
+  --private) private=1 ;;
   *) echo "phase5a: unknown argument $1" >&2; exit 2 ;;
   esac
   shift
 done
+[ "$private" -eq 0 ] || only="$only,G5.3p"
 want() { [[ ",$only," == *",$1,"* ]]; }
 
 out=runs/p5/gate-5a
@@ -164,6 +170,36 @@ if want G5.3; then
     result G5.3 fail "failed: ${failed[*]} (see $d/replay.txt)"
   fi
   [ "$keep" -eq 1 ] || /bin/rm -rf "$d/python" "$d/go" "$d/hybrid"
+fi
+
+if want G5.3p; then
+  d=$out/G5.3p
+  /bin/rm -rf "$d"
+  mkdir -p "$d"
+  scen=N04-family-reflect-ru-de
+  scenfile=corpus/private/family/$scen.yaml
+  session=recordings/private/family/p5/$scen/session.jsonl
+  if [ ! -f "$scenfile" ] || [ ! -f "$session" ]; then
+    result G5.3p fail "no private cassette $scen (scripts/p5/record-private.sh --fetch)"
+  else
+    prun() { "$hsrun" run --server "$1" --go-bin "$bin/hindsight-api" --profile exact --mode replay --recordings recordings \
+      --scenario "$scenfile" --out "$d/$1" --drop-pgdata >"$d/$1.log" 2>&1; }
+    fixtures=$(jq -s -r '"\(map(select(.endpoint == "chat")) | length) chat, \(map(select(.endpoint == "embeddings")) | length) embedding requests"' "$session")
+    if ! prun python; then
+      result G5.3p fail "$scen: Python replay failed (log $d/python.log)"
+    elif ! prun go; then
+      result G5.3p fail "$scen: Go replay failed (log $d/go.log)"
+    elif "$hsrun" compare --out "$d/compare.json" "$d/python/$scen" "$d/go/$scen" >"$d/compare.log" 2>&1 &&
+      [ "$(jq -r '.misses // 0' "$d/compare.json")" = 0 ]; then
+      result G5.3p pass "$scen: Python and Go replays equal, 0 misses ($fixtures)"
+    else
+      result G5.3p fail "$scen: Python vs Go: $(jq -r '"\(.misses // 0) misses, \([.pairs[0].diffs // [] | .[] | .lines | length] | add // 0) difference lines"' "$d/compare.json" 2>/dev/null) (log $d/compare.log)"
+    fi
+  fi
+  # private run data: removed after a pass, otherwise only the server runs
+  if [ "$keep" -eq 0 ]; then
+    if [ "$(jq -r .status "$out/G5.3p.json")" = pass ]; then /bin/rm -rf "$d"; else /bin/rm -rf "$d/python" "$d/go"; fi
+  fi
 fi
 
 if want G5.10; then
