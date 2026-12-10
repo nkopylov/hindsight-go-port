@@ -6,8 +6,8 @@
 # identical (dump, responses, requests and per-step SQL), one Go replay (its own worker runs every task type,
 # consolidation included), and the Python-vs-Go compare, whose differences must all be accepted rows of
 # scripts/gates/phase4-replay.accepted.tsv. A replay miss or extra call fails the run itself, and so does an
-# invariant violation (the invariants step of each scenario). Scenarios of scripts/gates/phase4-replay.pending.tsv
-# are reported as pending; --full runs them.
+# invariant violation (G4.6: after every step that ends quiescent, --invariants-each-step). Scenarios of
+# scripts/gates/phase4-replay.pending.tsv are reported as pending; --full runs them.
 #
 #   scripts/gates/phase4-replay.sh [--full] [--sets consolidation,plus-consolidation,synthetic,locomo]
 #                                  [--only C01,S13-long-document,...] [--out DIR] [--keep]
@@ -111,7 +111,7 @@ gate() {
 		return 0
 	fi
 	profile=$(profile_of "$s")
-	if ! "$hsrun" repeat --server python --runs 2 --profile "$profile" --mode replay --recordings recordings --drop-pgdata --scenario "$s" --out "$d/py" >"$d/py.log" 2>&1; then
+	if ! "$hsrun" repeat --server python --runs 2 --invariants-each-step --profile "$profile" --mode replay --recordings recordings --drop-pgdata --scenario "$s" --out "$d/py" >"$d/py.log" 2>&1; then
 		result "$s" fail "python control: runs differ, missed or failed (log $d/py.log)"
 		return 1
 	fi
@@ -120,7 +120,7 @@ gate() {
 		result "$s" fail "python control: run-01 and run-02 differ (log $d/control.log)"
 		return 1
 	fi
-	if ! "$hsrun" run --server go --go-bin "$bin/hindsight-api" --profile "$profile" --mode replay --recordings recordings --drop-pgdata --scenario "$s" --out "$d/go" >"$d/go.log" 2>&1; then
+	if ! "$hsrun" run --server go --go-bin "$bin/hindsight-api" --invariants-each-step --profile "$profile" --mode replay --recordings recordings --drop-pgdata --scenario "$s" --out "$d/go" >"$d/go.log" 2>&1; then
 		result "$s" fail "go run failed or missed (log $d/go.log)"
 		return 1
 	fi
@@ -141,7 +141,8 @@ gate() {
 		result "$s" fail "$(wc -l <<<"$bad" | tr -d ' ') unaccepted difference lines (log $d/compare.log): $(head -c 600 <<<"$bad")"
 		return 1
 	fi
-	result "$s" pass "$profile; python control identical; go equal${ids:+ except accepted $ids}"
+	checked=$(find "$d/go/$s/steps" -name invariants.json | wc -l | tr -d ' ')
+	result "$s" pass "$profile; python control identical; go equal${ids:+ except accepted $ids}; invariants after $checked steps"
 	[ "$keep" -eq 1 ] || /bin/rm -rf "$d/py" "$d/go"
 }
 

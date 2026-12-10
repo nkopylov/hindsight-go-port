@@ -627,6 +627,13 @@ Python не стартует (config.py:5039–5046), а при резерве 1
   (Q-сценарии консолидации, Q08c, Q10c, M02, W с `consolidation.completed`; профиль `exact-queue-consol`);
   каждая причина различий — исправление Go, строка deviations или патч референса D5.
 - Проверка: G4.5 на наборах consolidation и «+consolidation», G4.6.
+- Факт (2026-12-10): гейт — `scripts/gates/phase4-replay.sh`. G4.6 — файлы `harness/sql/invariants/*.sql` (по
+  проверке на файл, как G2.5; добавлены `obs_sources_nonempty`, `obs_history_live`, `obs_history_max_entries`),
+  отдельного `phase4.sql` нет; гейт запускает их после каждого шага, который кончается покоем
+  (`hsrun run|repeat --invariants-each-step`), на Python и на Go; после шага `quiesce: false` покоя нет, проверка
+  идёт после следующего спокойного шага. `_status_log` — в стрессе G4.8 (P4.31). C07 перезапускается с
+  `CONSOLIDATION_RECONCILE_INTERVAL_SECONDS=0`: стартовый тик reconcile коммитится в непредсказуемом шаге
+  (reconcile покрыт M02).
 
 **P4.30 — System-tests фазы** [P4.23, P4.12, P4.11; для полного списка P4.13, P4.16] [CLOUD-OK, 2]
 - Вход: 13 §1.2, §1.4–1.5 (окружение, лаунчер-шим, skip-список), 07 §15 п.4, 06 §11 п.5; предусловие 8.

@@ -73,16 +73,10 @@ steps:
       method: POST
       path: /v1/default/banks/c07-round/memories
       body: {"items": [{"content": "Mira Moser planted strawberries near Steyr station. Mira Moser pruned tomatoes near Steyr allotment. Mira Moser repaired apple trees near Steyr bakery. Mira Moser harvested fences near Steyr castle. Mira Moser watered pumpkins near Steyr school. Mira Moser painted basil near Steyr orchard. Mira Moser mulched sheds near Steyr chapel. Mira Moser sowed raspberries near Steyr townhall. Mira Moser stacked carrots near Steyr riverbank. Mira Moser weeded firewood near Steyr barn.", "timestamp": "2026-03-07T14:00:00+01:00", "document_id": "garden-13"}], "async": true}
-  # The startup reconcile tick can queue after the restart's quiescence. With the worker off it only queues;
-  # the next restart runs the queued op inside that step, and its own tick skips the bank while it is in flight.
+  # The startup reconcile tick commits at a time no step boundary pins (M02 covers it), so it is off here and
+  # only POST /consolidate queues the consolidation; both rounds run inside that step.
   - restart_server:
-      env: {HINDSIGHT_API_WORKER_ENABLED: "false", HINDSIGHT_API_CONSOLIDATION_MAX_MEMORIES_PER_ROUND: "100"}
-  - name: reconcile-queued
-    wait_sql: |
-      SELECT EXISTS (SELECT 1 FROM public.async_operations
-        WHERE bank_id = 'c07-round' AND operation_type = 'consolidation')
-  - restart_server:
-      env: {HINDSIGHT_API_CONSOLIDATION_MAX_MEMORIES_PER_ROUND: "100"}
+      env: {HINDSIGHT_API_CONSOLIDATION_MAX_MEMORIES_PER_ROUND: "100", HINDSIGHT_API_CONSOLIDATION_RECONCILE_INTERVAL_SECONDS: "0"}
   - name: consolidate
     http: {method: POST, path: /v1/default/banks/c07-round/consolidate, body: {}}
   - name: operations

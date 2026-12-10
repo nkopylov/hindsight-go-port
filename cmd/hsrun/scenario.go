@@ -36,7 +36,7 @@ type runFlags struct {
 	hashSeed, permuteInsert, budgetLedger, queries, reverseUnordered, goBin, frontBin, seed         string
 	delay, timeout                                                                                  time.Duration
 	budgetUSD                                                                                       float64
-	dropPGData                                                                                      bool
+	dropPGData, invEachStep                                                                         bool
 }
 
 func (f *runFlags) register(fs *flag.FlagSet) {
@@ -64,6 +64,7 @@ func (f *runFlags) register(fs *flag.FlagSet) {
 	fs.StringVar(&f.reverseUnordered, "reverse-unordered", "", "refpatch proof only: comma list of spreading (rows of recall's temporal spreading query) | obs-sources (each observation's source ids as recall reads them), handed to the reference reversed")
 	fs.StringVar(&f.queries, "queries", "", "recall query sets (corpus/queries/*.yaml, corpus/private/queries.yaml), comma-separated: their queries of each scenario run as extra steps at its end")
 	fs.BoolVar(&f.dropPGData, "drop-pgdata", false, "delete each run's pgdata/ after its final dump (comparisons read only run.json, steps and dumps)")
+	fs.BoolVar(&f.invEachStep, "invariants-each-step", false, "also run the invariants after every step that ends quiescent (G4.6)")
 }
 
 // perturbation is the server env of --python-hash-seed and --permute-insert-order (P0.21, G0.10).
@@ -411,6 +412,7 @@ func (s *session) executeInner(ctx context.Context, sc *scenario.Scenario, dir s
 		Proxy: proxy, Receiver: recv, DumpConfig: s.dumpCfg, Invariants: s.suite, Dims: 1536, Timeout: s.flags.timeout,
 		Templates: s.tmpls, RealClock: s.real, SQLMarkers: s.sqlLog, LazyVectorIndexes: s.lazyIdx, VectorIndexes: s.eagerIdx, Held: s.held,
 		Log: func(format string, a ...any) { fmt.Printf("   "+format+"\n", a...) }}
+	r.InvariantsEachStep = s.flags.invEachStep
 	res, err := r.Run(ctx)
 	if s.sqlLog {
 		err = errors.Join(err, s.writeSQL(ctx, db, dir))

@@ -69,6 +69,8 @@ type Runner struct {
 	// Held operation types (HSRUN_HOLD_OPS, H-37): from the first boot on, their new rows get
 	// next_retry_at = HeldRetryAt, so no worker claims them; their pending rows count as settled.
 	Held []string
+	// InvariantsEachStep: the invariant suite also runs after every step that ends quiescent (G4.6).
+	InvariantsEachStep bool
 
 	now        func() (time.Time, error)
 	mismatches []string
@@ -206,6 +208,11 @@ func (r *Runner) Run(ctx context.Context) (res *Result, err error) {
 		if r.quiescent {
 			if err := r.flush(ctx, ""); err != nil {
 				return res, err
+			}
+		}
+		if r.quiescent && r.InvariantsEachStep && st.Kind != KindInvariants {
+			if err := r.invariants(ctx, st); err != nil {
+				return res, fmt.Errorf("step %s: %w", st.Name, err)
 			}
 		}
 	}
@@ -692,7 +699,9 @@ func (r *Runner) invariants(ctx context.Context, st *Step) error {
 		return err
 	}
 	var expect map[string]string
-	if st.Invariants != nil {
+	if st.Kind != KindInvariants {
+		expect = seenExpectations(r.Scenario, rep)
+	} else if st.Invariants != nil {
 		expect = st.Invariants.ExpectViolations
 	}
 	out := struct {
