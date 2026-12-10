@@ -12,7 +12,8 @@ TSV (default docs/port/upstream-tests-phase4.tsv), tab-separated, '#' lines are 
 - plan: `port` | `ported:<ref>` | `covered-by:<ref>` | `skip:<reason>`; <ref> is
   `<package dir>.<TestName>[/<subtest>]` and TestName must be a `func TestName(` in that package.
 - batch: the port batch (1, 2, ...) for `port`/`ported` rows, `-` otherwise; at most 40 rows per batch.
-- db: `yes` if the test has an effect in the database, else `no`; batches with database tests come first.
+- db: `yes` if the test has an effect in the database, else `no`; batches with database tests come first,
+  among the test_consolidation*.py rows and among the others.
 
 Every function of every file in the TSV and in REQUIRED_FILES must have exactly one row. Skip shares:
 test_worker.py at most 25%, test_consolidation*.py together at most 15%.
@@ -40,6 +41,8 @@ REQUIRED_FILES = [
 ]
 SKIP_LIMITS = [("test_worker.py", 0.25), ("test_consolidation*.py", 0.15)]
 MAX_BATCH = 40
+# The consolidation ports (P4.22b) order their database and pure batches apart from the worker ports.
+ORDER_FAMILY = "test_consolidation*.py"
 REF_RE = re.compile(r"^(internal|cmd|tools|harness)/[A-Za-z0-9_./-]+\.Test[A-Za-z0-9_]+(/\S+)?$")
 
 
@@ -94,6 +97,7 @@ def check(tsv, plan_mode):
     go_cache = {}
     seen = {}
     batches = {}
+    families = {}
     for n, r in rows:
         where = f"{tsv.name}:{n} {r['file']}::{r['test']}"
         key = (r["file"], r["test"])
@@ -122,6 +126,8 @@ def check(tsv, plan_mode):
                 errors.append(f"{where}: batch must be a positive integer")
             else:
                 batches.setdefault(int(r["batch"]), []).append(r["db"])
+                family = ORDER_FAMILY if fnmatch.fnmatch(r["file"], ORDER_FAMILY) else "other"
+                families.setdefault(family, {}).setdefault(int(r["batch"]), []).append(r["db"])
             if not r["go_target"] or r["go_target"] == "-":
                 errors.append(f"{where}: go_target required")
         elif r["batch"] != "-":
@@ -130,10 +136,11 @@ def check(tsv, plan_mode):
     for b, dbs in sorted(batches.items()):
         if len(dbs) > MAX_BATCH:
             errors.append(f"batch {b}: {len(dbs)} functions, at most {MAX_BATCH}")
-    db_batches = [b for b, dbs in batches.items() if "yes" in dbs]
-    pure_batches = [b for b, dbs in batches.items() if "no" in dbs]
-    if db_batches and pure_batches and max(db_batches) > min(pure_batches):
-        errors.append(f"batch order: database batch {max(db_batches)} after pure batch {min(pure_batches)}")
+    for family, fam in sorted(families.items()):
+        db_batches = [b for b, dbs in fam.items() if "yes" in dbs]
+        pure_batches = [b for b, dbs in fam.items() if "no" in dbs]
+        if db_batches and pure_batches and max(db_batches) > min(pure_batches):
+            errors.append(f"batch order ({family}): database batch {max(db_batches)} after pure batch {min(pure_batches)}")
 
     files = sorted({f for f, _ in seen} | set(REQUIRED_FILES))
     summary = []

@@ -2111,6 +2111,13 @@ internal/httpapi/handlers.recoverConsolidation	api/http.py:9256	P4.23
 internal/httpapi/handlers.clearMemoryObservations	api/http.py:9279	P4.23
 internal/httpapi/handlers.Server.triggerConsolidation	api/http.py:9403	P4.23
 internal/httpapi/binding.scopePatternMode	engine/response_models.py:878	P4.23
+internal/consolidation.newStack	tests/conftest.py:721	P4.22b
+internal/consolidation.factAnswer	tests/consolidation_answers.py:31	P4.22b
+internal/consolidation.batchFacts	tests/consolidation_answers.py:20	P4.22b
+internal/consolidation.onePerFact	tests/test_consolidation.py:2480	P4.22b
+internal/consolidation.failingFirst	tests/test_consolidation_failure_recovery.py:71	P4.22b
+internal/consolidation.applyEnv.tmFact	tests/test_consolidation_temporal_merge.py:57	P4.22b
+internal/consolidation.applyEnv.tmObservation	tests/test_consolidation_temporal_merge.py:111	P4.22b
 internal/reflect.Service.Reflect	engine/memory_engine.py:16299	P5.14
 internal/reflect.reflectOption	engine/memory_engine.py:16543	P5.14
 internal/reflect.Service.toolFuncs	engine/memory_engine.py:16495	P5.14
