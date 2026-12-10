@@ -653,6 +653,13 @@ Python не стартует (config.py:5039–5046), а при резерве 1
 
 **P4.33 — Приватный корпус** [P4.29] [MAC-ONLY, 0.5]
 - Проверка: G4.10; отчёт без приватного текста (счётчики, метки).
+- Факт (2026-12-10): G4.10 — `scripts/gates/phase4-private.sh [--fetch] [--dump FILE]`. Сценарий
+  `corpus/private/family/F04-family-consolidation.yaml` (генератор `rebuild_scenario.py --name … --corpus
+  private/family/phase4` из архива), фикстуры `recordings/private/family/phase4/` против `hsfakellm` (D13), профиль
+  `exact-queue-consol`; G4.5/G4.6 как в P4.29 (правила `phase4-replay.accepted.tsv`). Инварианты «живой БД» идут на
+  свежей read-only копии (`familyclaw-copy.sh --fetch`, восстановленной во временный кластер), а не по SSH:
+  `hsrun invariants --vector-indexes` по `harness/sql/invariants/` без `_status_log` и есть прод-безопасное
+  подмножество, отдельного `phase4-prod.sql` нет.
 
 **P4.34 — Закрытие фазы** [все] [CLOUD-OK, 0.5]
 - Выход: строки `docs/deviations.md` из §6 со ссылками на тесты; отчёт фазы (гейты, расход токенов P4.3, итог
