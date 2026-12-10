@@ -19,14 +19,17 @@ git -C reference archive "$TAG" hindsight-clients/python hindsight-extensions/ba
 
 log "harness/systest vs $TAG"
 git -C reference archive "$TAG" hindsight-system-tests | tar -x -C "$scratch/tag"
-# Files the harness changed (shim, request log hook, client and extension paths, plugin) or added.
+# Files the harness changed (shim, request log hook, client and extension paths, plugin) or added (G4.7 lists).
 expected="Files $scratch/tag/hindsight-system-tests/hindsight_system_tests/server.py and harness/systest/hindsight_system_tests/server.py differ
 Files $scratch/tag/hindsight-system-tests/hindsight_system_tests/stub_server.py and harness/systest/hindsight_system_tests/stub_server.py differ
 Files $scratch/tag/hindsight-system-tests/pyproject.toml and harness/systest/pyproject.toml differ
 Files $scratch/tag/hindsight-system-tests/tests/conftest.py and harness/systest/tests/conftest.py differ
 Files $scratch/tag/hindsight-system-tests/uv.lock and harness/systest/uv.lock differ
 Only in harness/systest/hindsight_system_tests: harness.py
-Only in harness/systest: HARNESS.md"
+Only in harness/systest: HARNESS.md
+Only in harness/systest: env-phase4.patch
+Only in harness/systest: phase4-prod.txt
+Only in harness/systest: phase4-skip.tsv"
 actual=$(diff -rq -x .venv -x __pycache__ -x .pytest_cache "$scratch/tag/hindsight-system-tests" harness/systest | sort || true)
 if [ "$actual" != "$(printf '%s\n' "$expected" | sort)" ]; then
 	printf 'unexpected differences from %s:\n%s\n' "$TAG" "$actual" >&2

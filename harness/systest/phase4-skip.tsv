@@ -1,0 +1,8 @@
+# G4.7 skip rows (plan phase 4 §5): nodeid or file<TAB>deviation row<TAB>reason. Deselected on the compared side.
+tests/test_22_consolidation_triage.py	DV-19	consolidation triage needs the typesafe decision model, which the port never calls (D9)
+tests/test_30_mental_models.py	DV-15	mental-model routes and refresh are phase 5 (501 until then)
+tests/test_31_mental_model_staleness.py	DV-15	mental-model routes and refresh are phase 5 (501 until then)
+tests/test_32_refresh_safety.py	DV-15	mental-model routes and refresh are phase 5 (501 until then)
+tests/test_33_refresh_dedupe.py	DV-15	mental-model routes and refresh are phase 5 (501 until then)
+tests/test_64b_mental_model_refreshed_webhook.py	DV-15	mental_model.refreshed needs the phase-5 refresh
+tests/test_25b_document_history.py	DV-15	the fact edit goes through PATCH /memories/{memory_id} (update_memory), stub-501 until its phase-2 port

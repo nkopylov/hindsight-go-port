@@ -6,11 +6,12 @@ Source: `git -C reference archive v1.3.0 hindsight-system-tests` (tag v1.3.0, no
 | File | Change |
 |---|---|
 | `pyproject.toml`, `uv.lock` | client path `../hindsight-clients/python` → `../../.ref-v1.3.0/hindsight-clients/python` (same tag); `addopts` loads `-p hindsight_system_tests.harness` |
-| `hindsight_system_tests/server.py` | server, worker and admin commands come from `HINDSIGHT_SYSTEST_{SERVER,WORKER,ADMIN}_CMD` (shlex-split, required) instead of `uv run --project hindsight-api-slim …` |
+| `hindsight_system_tests/server.py` | server, worker and admin commands come from `HINDSIGHT_SYSTEST_{SERVER,WORKER,ADMIN}_CMD` (shlex-split, required) instead of `uv run --project hindsight-api-slim …`; `HINDSIGHT_SYSTEST_ENV_PATCH`, `HINDSIGHT_SYSTEST_PG0` |
 | `hindsight_system_tests/stub_server.py` | `install_request_log(app)` |
 | `tests/conftest.py` | `BANK_LLM_ROUTING_EXTENSION_DIR` → `.ref-v1.3.0/hindsight-extensions/bank-llm-routing` (same tag; upstream points at the monorepo's `hindsight-extensions/`, story 98) |
 | `hindsight_system_tests/harness.py` (new) | pytest plugin: stub request log, invariants after each test body, results file |
 | `HARNESS.md` (new) | this file |
+| `phase4-prod.txt`, `phase4-skip.tsv`, `env-phase4.patch` (new) | G4.7 (plan phase 4 §5): the prod list, its skip rows, and the environment patch (`RERANKER_PROVIDER=rrf`, DV4-15), run by `scripts/gates/systest.sh` |
 
 Environment (all optional except the commands):
 
@@ -18,8 +19,10 @@ Environment (all optional except the commands):
 |---|---|
 | `HINDSIGHT_SYSTEST_SERVER_CMD` / `_WORKER_CMD` / `_ADMIN_CMD` | argv prefix; the worker gets `--http-host/--http-port` appended, admin gets its subcommand |
 | `HINDSIGHT_SYSTEST_REQUEST_LOG` | JSONL of every request the provider stub receives: `seq`, `test` (nodeid), `method`, `path`, `query`, `status`, `headers` (minus `host`, `content-length`), `body` |
-| `HINDSIGHT_SYSTEST_INVARIANTS_CMD` | run at the end of each test's call phase (before its bank is deleted) once a server has started; `{url}` → `postgresql://hindsight:hindsight@127.0.0.1:15499/hindsight`, `{dim}` → `384`; every non-empty stdout line is a violation (JSON or text); exit ≠ 0 with no output is recorded as an error row |
+| `HINDSIGHT_SYSTEST_INVARIANTS_CMD` | run at the end of each test's call phase (before its bank is deleted) once a server has started; `{url}` → `postgresql://hindsight:hindsight@127.0.0.1:<pg0 port>/hindsight`, `{dim}` → `384`; every non-empty stdout line is a violation (JSON or text); exit ≠ 0 with no output is recorded as an error row |
 | `HINDSIGHT_SYSTEST_INVARIANTS_LOG` | default `runs/systest-invariants.jsonl` (`{"test", "violation"}` per line) |
+| `HINDSIGHT_SYSTEST_ENV_PATCH` | a file of `HINDSIGHT_API_*=value` lines (`#` comments) applied over the stub environment of every server, worker and admin command; a fixture's own variables still win |
+| `HINDSIGHT_SYSTEST_PG0` | `name:port` of the pg0 instance (default `hindsight-systest:15499`); the cross-run lock is per instance, so a run on its own instance is not disturbed by other runs (or by their servers stopping the shared instance on exit) |
 | `HINDSIGHT_SYSTEST_RESULTS` | JSON `{collected, exitstatus, wall_seconds, tests: {nodeid: {status, duration, when?}}}`; status ∈ passed, failed, skipped (xfail counts as skipped) |
 
 Run: `scripts/harness/setup-systest.sh` once, then `scripts/harness/run-systest.sh [--runs N] [--baseline] [-- pytest args]`

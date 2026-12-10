@@ -1,0 +1,5 @@
+# System-test environment for G4.7 (plan phase 4, precondition 8 (b); DV4-15, RP4-3), applied to both servers
+# through HINDSIGHT_SYSTEST_ENV_PATCH on top of stub_environment (a fixture's own extra_env still wins).
+# The Go build has no Cohere-compatible reranker before P5.30. The typesafe decision-model variables stay as
+# the stub sets them: both servers accept them, and CONSOLIDATION_USE_DECISION_MODEL=false keeps them unused.
+HINDSIGHT_API_RERANKER_PROVIDER=rrf
