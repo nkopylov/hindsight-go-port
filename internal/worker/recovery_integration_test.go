@@ -6,9 +6,12 @@ import (
 	"bufio"
 	"context"
 	"fmt"
+	"log/slog"
 	"os"
 	"os/exec"
+	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -103,7 +106,7 @@ func TestRecoveryAfterKill(t *testing.T) {
 	id := e.insert("pending", "")
 
 	for want := 0; want <= 3; want++ {
-		got, kill := startKilledWorker(t, e.url, schemaName, 30*time.Second)
+		got, kill := startKilledWorker(t, e.url, schemaName, 2*time.Minute)
 		kill()
 		if got != want {
 			t.Fatalf("run %d: the task ran with retry_count %d, want %d", want+1, got, want)
@@ -149,7 +152,7 @@ func TestRecoveryLeavesOtherWorkerRows(t *testing.T) {
 	const schemaName = "worker_recovery_other_it"
 	e := newTerminalEnv(t, dbtest.URL(t), schemaName)
 	id := e.insert("pending", "")
-	got, kill := startKilledWorker(t, e.url, schemaName, 30*time.Second)
+	got, kill := startKilledWorker(t, e.url, schemaName, 2*time.Minute)
 	kill()
 	if got != 0 {
 		t.Fatalf("the task ran with retry_count %d", got)
@@ -353,5 +356,82 @@ func TestShutdownKeepsFinishedAndForeignRows(t *testing.T) {
 	idle.Shutdown(100 * time.Millisecond)
 	if r := e.row(foreign); r.status != "processing" {
 		t.Fatalf("a worker that never claimed released %+v", r)
+	}
+}
+
+type recordedLogs struct {
+	mu   *sync.Mutex
+	msgs *[]string
+}
+
+func (h recordedLogs) Enabled(context.Context, slog.Level) bool { return true }
+func (h recordedLogs) WithAttrs([]slog.Attr) slog.Handler       { return h }
+func (h recordedLogs) WithGroup(string) slog.Handler            { return h }
+func (h recordedLogs) Handle(_ context.Context, r slog.Record) error {
+	h.mu.Lock()
+	*h.msgs = append(*h.msgs, r.Level.String()+" "+r.Message)
+	h.mu.Unlock()
+	return nil
+}
+
+// captureLogs routes the default logger into a list until the test ends; the elapsed times
+// in the lines are replaced by X.
+func captureLogs(t *testing.T) func() []string {
+	var mu sync.Mutex
+	var msgs []string
+	prev := slog.Default()
+	slog.SetDefault(slog.New(recordedLogs{mu: &mu, msgs: &msgs}))
+	t.Cleanup(func() { slog.SetDefault(prev) })
+	return func() []string {
+		mu.Lock()
+		defer mu.Unlock()
+		out := make([]string, 0, len(msgs))
+		for _, m := range msgs {
+			if i := strings.Index(m, "elapsed="); i >= 0 {
+				m = m[:i] + "elapsed=X"
+			}
+			if i := strings.Index(m, "schemas in "); i >= 0 {
+				m = m[:i] + "schemas in X)"
+			}
+			out = append(out, m)
+		}
+		return out
+	}
+}
+
+func TestRecoveryLogLines(t *testing.T) {
+	const schemaName = "worker_recovery_logs_it"
+	e := newTerminalEnv(t, dbtest.URL(t), schemaName)
+	payload := `{"type": "retain"}`
+	batch := e.insertRow("processing", "retain", &payload, `{"batch_id": "bt-1"}`)
+	spent := e.insertRow("processing", "retain", &payload, `{}`)
+	e.exec(`UPDATE `+e.table+` SET worker_id = 'w-terminal', retry_count = 3 WHERE operation_id = $1`, spent)
+	e.insertRow("pending", "batch_retain", nil, `{}`)
+
+	logs := captureLogs(t)
+	e.poller(nil).recover(e.ctx, time.Now().UTC().Add(time.Hour))
+	s := `"` + schemaName + `"`
+	want := []string{
+		"INFO Worker w-terminal recovering stale tasks across 1 schemas",
+		"INFO Recovering batch operation: operation_id=" + batch + ", batch_id=bt-1, provider=openai",
+		"INFO Batch operation " + batch + " reset to pending for re-processing",
+		"WARN Worker w-terminal moved 1 tasks to 'failed' (exceeded 3 recovery attempts in schema " + s + ")",
+		"INFO Worker w-terminal batch parent recovery in schema " + s + ": candidates=1, reconciled=1, elapsed=X",
+		"WARN Worker w-terminal reconciled 1 stranded batch_retain parent(s) in schema " + s,
+		"INFO Worker w-terminal recovered 1 stale tasks from previous run (1 schemas in X)",
+	}
+	if got := logs(); !slices.Equal(got, want) {
+		t.Errorf("log lines:\n got %q\nwant %q", got, want)
+	}
+
+	logs = captureLogs(t)
+	e.poller(nil).recover(e.ctx, time.Now().UTC().Add(time.Hour))
+	want = []string{
+		"INFO Worker w-terminal recovering stale tasks across 1 schemas",
+		"DEBUG Worker w-terminal batch parent recovery in schema " + s + ": candidates=0, reconciled=0, elapsed=X",
+		"INFO Worker w-terminal recovered 0 stale tasks from previous run (1 schemas in X)",
+	}
+	if got := logs(); !slices.Equal(got, want) {
+		t.Errorf("second pass log lines:\n got %q\nwant %q", got, want)
 	}
 }

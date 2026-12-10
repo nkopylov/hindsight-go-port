@@ -113,10 +113,19 @@ func (p *Poller) recover(ctx context.Context, claimedBefore time.Time) {
 			return
 		}
 		total += m
-		r, err := queue.ReconcileOrphanedParents(ctx, p.Pool, table)
+		reconcileStarted := clock.MonoNow()
+		candidates, r, err := queue.ReconcileOrphanedParentsCounted(ctx, p.Pool, table)
 		if err != nil {
 			slog.WarnContext(ctx, fmt.Sprintf("Worker %s failed to reconcile orphaned parents in schema %s: %v", p.WorkerID, p.schemaDisplay(), err))
-		} else if r > 0 {
+			return
+		}
+		level := slog.LevelDebug
+		if candidates > 0 {
+			level = slog.LevelInfo
+		}
+		slog.Log(ctx, level, fmt.Sprintf("Worker %s batch parent recovery in schema %s: candidates=%d, reconciled=%d, elapsed=%.3fs",
+			p.WorkerID, p.schemaDisplay(), candidates, r, clock.Since(reconcileStarted).Seconds()))
+		if r > 0 {
 			slog.WarnContext(ctx, fmt.Sprintf("Worker %s reconciled %d stranded batch_retain parent(s) in schema %s", p.WorkerID, r, p.schemaDisplay()))
 		}
 	}()

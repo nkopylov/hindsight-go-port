@@ -1976,3 +1976,6 @@ internal/llm.Provider.mockToolTurn	engine/llm_wrapper.py:1744	P5.3
 internal/llm.toolRequestParams	engine/llm_wrapper.py:219	P5.3
 internal/llm/openaicompat.LLM.content	engine/providers/openai_compatible_llm.py:506	P5.3
 internal/pyjson.DecodeError.Doc	json/decoder.py:JSONDecodeError.doc	P5.3
+internal/queue.ReconcileOrphanedParentsCounted	worker/poller.py:1837	P4.8
+internal/queue.schemaDisplay	worker/poller.py:1659	P4.8
+internal/queue.pyStr	worker/poller.py:1806	P4.8

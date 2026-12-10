@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -13,6 +14,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
+	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 )
 
@@ -49,16 +51,20 @@ func RecoverBatchOperations(ctx context.Context, p *pool.Pool, table string, cla
 		c.Release()
 		return 0, err
 	}
-	var ids []uuid.UUID
+	type batchRow struct {
+		id uuid.UUID
+		md string
+	}
+	var found []batchRow
 	for rows.Next() {
-		var id uuid.UUID
-		var payload, md *string
-		if err := rows.Scan(&id, &payload, &md); err != nil {
+		var r batchRow
+		var payload *string
+		if err := rows.Scan(&r.id, &payload, &r.md); err != nil {
 			rows.Close()
 			c.Release()
 			return 0, err
 		}
-		ids = append(ids, id)
+		found = append(found, r)
 	}
 	rows.Close()
 	c.Release()
@@ -66,7 +72,21 @@ func RecoverBatchOperations(ctx context.Context, p *pool.Pool, table string, cla
 		return 0, err
 	}
 	recovered := 0
-	for _, id := range ids {
+	for _, r := range found {
+		id := r.id
+		md, err := pyjson.LoadsString(r.md)
+		if err != nil {
+			return 0, err
+		}
+		batchID, provider := any(nil), any("openai")
+		if m, ok := md.(*pyjson.OrderedMap); ok {
+			batchID, _ = m.Get("batch_id")
+			if v, ok := m.Get("batch_provider"); ok {
+				provider = v
+			}
+		}
+		slog.InfoContext(ctx, fmt.Sprintf("Recovering batch operation: operation_id=%s, batch_id=%s, provider=%s",
+			id, pyStr(batchID), pyStr(provider)))
 		c, err := p.Acquire(ctx)
 		if err != nil {
 			return recovered, err
@@ -81,11 +101,34 @@ func RecoverBatchOperations(ctx context.Context, p *pool.Pool, table string, cla
 		if err != nil {
 			return recovered, err
 		}
-		if tag.RowsAffected() > 0 {
-			recovered++
+		if tag.RowsAffected() == 0 {
+			continue
 		}
+		recovered++
+		slog.InfoContext(ctx, fmt.Sprintf("Batch operation %s reset to pending for re-processing", id))
 	}
 	return recovered, nil
+}
+
+func pyStr(v any) string {
+	if s, ok := v.(string); ok {
+		return s
+	}
+	r, err := pyfmt.Repr(v)
+	if err != nil {
+		return fmt.Sprint(v)
+	}
+	return r
+}
+
+// schemaDisplay is the schema of a table name from fq.TableExplicit as the worker logs it:
+// quoted, or None for the default schema.
+func schemaDisplay(table string) string {
+	i := strings.LastIndex(table, `".`)
+	if i < 0 {
+		return "None"
+	}
+	return `"` + strings.ReplaceAll(table[1:i], `""`, `"`) + `"`
 }
 
 // ReclaimOwnProcessingTasks hands the rows of table workerID still holds back to pending, or fails
@@ -161,7 +204,7 @@ func ReclaimOwnProcessingTasks(ctx context.Context, p *pool.Pool, table, workerI
 	}
 	if len(failed) > 0 {
 		slog.WarnContext(ctx, fmt.Sprintf("Worker %s moved %d tasks to 'failed' (exceeded %d recovery attempts in schema %s)",
-			workerID, len(failed), maxRetries, table))
+			workerID, len(failed), maxRetries, schemaDisplay(table)))
 	}
 	return int(tag.RowsAffected()), nil
 }
@@ -173,9 +216,16 @@ const orphanedParentMessage = "orphaned batch_retain parent: no child sub-batche
 // ReconcileOrphanedParents drives the pending batch_retain parents of table with no unfinished
 // child to a terminal state: failed without children or with a failed one, else completed.
 func ReconcileOrphanedParents(ctx context.Context, p *pool.Pool, table string) (int, error) {
+	_, n, err := ReconcileOrphanedParentsCounted(ctx, p, table)
+	return n, err
+}
+
+// ReconcileOrphanedParentsCounted is ReconcileOrphanedParents that also returns how many
+// parents the discovery query found.
+func ReconcileOrphanedParentsCounted(ctx context.Context, p *pool.Pool, table string) (int, int, error) {
 	c, err := p.Acquire(ctx)
 	if err != nil {
-		return 0, err
+		return 0, 0, err
 	}
 	type parent struct {
 		id     uuid.UUID
@@ -197,7 +247,7 @@ func ReconcileOrphanedParents(ctx context.Context, p *pool.Pool, table string) (
             `)
 	if err != nil {
 		c.Release()
-		return 0, err
+		return 0, 0, err
 	}
 	var parents []parent
 	for rows.Next() {
@@ -205,20 +255,20 @@ func ReconcileOrphanedParents(ctx context.Context, p *pool.Pool, table string) (
 		if err := rows.Scan(&pr.id, &pr.bankID); err != nil {
 			rows.Close()
 			c.Release()
-			return 0, err
+			return 0, 0, err
 		}
 		parents = append(parents, pr)
 	}
 	rows.Close()
 	c.Release()
 	if err := rows.Err(); err != nil {
-		return 0, err
+		return 0, 0, err
 	}
 	reconciled := 0
 	for _, pr := range parents {
 		c, err := p.Acquire(ctx)
 		if err != nil {
-			return reconciled, err
+			return len(parents), reconciled, err
 		}
 		done := false
 		err = c.Transaction(ctx, func(ctx context.Context) error {
@@ -289,13 +339,13 @@ func ReconcileOrphanedParents(ctx context.Context, p *pool.Pool, table string) (
 		})
 		c.Release()
 		if err != nil {
-			return reconciled, err
+			return len(parents), reconciled, err
 		}
 		if done {
 			reconciled++
 		}
 	}
-	return reconciled, nil
+	return len(parents), reconciled, nil
 }
 
 func ignoreNoRows(err error) error {
