@@ -12,6 +12,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	cprompts "github.com/nkopylov/hindsight-go-port/internal/prompts/consolidation"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
+	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 )
 
 // Config is the resolved configuration a consolidation batch reads.
@@ -30,6 +31,11 @@ type Config struct {
 
 	DedupThreshold  float64
 	DatabaseBackend string
+
+	// HistoryEnabled and HistoryMaxEntries are the server-wide observation history settings.
+	HistoryEnabled    bool
+	HistoryMaxEntries int
+	TextSearch        pg.TextSearch
 }
 
 // ConfigFromResolved reads a bank's resolved configuration.
@@ -45,6 +51,9 @@ func ConfigFromResolved(r *configresolver.Resolved) (*Config, error) {
 		MaxAttempts:         s.ConsolidationMaxAttempts,
 		DedupThreshold:      s.ConsolidationDedupThreshold,
 		DatabaseBackend:     s.DatabaseBackend,
+		HistoryEnabled:      s.EnableObservationHistory,
+		HistoryMaxEntries:   s.ObservationHistoryMaxEntries,
+		TextSearch:          pg.TextSearch{Extension: s.TextSearchExtension, NativeLanguage: s.TextSearchExtensionNativeLanguage},
 	}
 	str := func(name string) (string, error) {
 		switch v := r.Get(name).(type) {

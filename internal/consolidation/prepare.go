@@ -8,8 +8,10 @@ import (
 	"sync"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/consolidation/core"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
+	"github.com/nkopylov/hindsight-go-port/internal/documents/history"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	cprompts "github.com/nkopylov/hindsight-go-port/internal/prompts/consolidation"
@@ -29,6 +31,8 @@ type Memory struct {
 	Text                                               string
 	Tags                                               []string
 	EventDate, OccurredStart, OccurredEnd, MentionedAt *time.Time
+	// UpdatedAt is the row's updated_at as the batch read it; nil skips its stale check.
+	UpdatedAt *time.Time
 }
 
 func (m Memory) times() cprompts.Times {
@@ -70,7 +74,17 @@ type Pass struct {
 	// Sleep waits between LLM attempts; nil sleeps on the context.
 	Sleep func(ctx context.Context, d time.Duration) error
 
+	// Writes is the store surface of the write transaction (Process only).
+	Writes WriteStore
+	// Clock stamps consolidated_at and a new observation's missing dates; nil is the real clock.
+	Clock clock.Clock
+	// Changes collects the observation writes for the document history; nil collects nothing.
+	Changes *history.ObservationChanges
+	// AssertBankAlive fails the transaction when the job's bank was deleted; nil checks nothing.
+	AssertBankAlive func(ctx context.Context, c *tx.Conn, bankID string) error
+
 	consolidate func(ctx context.Context, b *Batcher, memories []BatchMemory) (*BatchLLMResult, error)
+	transact    func(ctx context.Context, f func(ctx context.Context, c *tx.Conn) error) error
 }
 
 // PreparedDelete is a delete checked against the recall pool.
@@ -83,14 +97,16 @@ type PreparedDelete struct {
 
 // PreparedUpdate is an update with its sources resolved, its text embedded and its dedup verdict.
 type PreparedUpdate struct {
-	Update          *core.UpdateAction
-	Model           *recall.RetrievalResult
-	SourceMems      []Memory
-	SourceMemoryIDs []string
-	SourceFactTags  []string
-	SourceBounds    core.TemporalBounds
-	Embedding       string
-	Dedup           *DedupOutcome
+	Update *core.UpdateAction
+	Model  *recall.RetrievalResult
+	// ModelSourceFactIDs are the observation's source ids as its recall returned them.
+	ModelSourceFactIDs []string
+	SourceMems         []Memory
+	SourceMemoryIDs    []string
+	SourceFactTags     []string
+	SourceBounds       core.TemporalBounds
+	Embedding          string
+	Dedup              *DedupOutcome
 }
 
 // PreparedCreate is a create with its sources resolved, its text embedded and its dedup verdict.
@@ -118,6 +134,8 @@ type Prepared struct {
 	Creates          []*PreparedCreate
 	DedupEnabled     bool
 	ObservationsByID map[string]*recall.RetrievalResult
+	// SourceFactIDsByID are the pooled observations' source ids from their recall.
+	SourceFactIDsByID map[string][]string
 }
 
 // gatherOrCancel runs fs concurrently, at most limit at once (0: no limit); the first error
@@ -179,7 +197,8 @@ func (p *Pass) Prepare(ctx context.Context, memories []Memory, obsTagsOverride [
 		return nil, err
 	}
 	out := &Prepared{FactTags: factTags, Config: cfg, Deletes: []PreparedDelete{}, Updates: []*PreparedUpdate{},
-		Creates: []*PreparedCreate{}, ObservationsByID: map[string]*recall.RetrievalResult{}, Pool: []*recall.RetrievalResult{}}
+		Creates: []*PreparedCreate{}, ObservationsByID: map[string]*recall.RetrievalResult{}, Pool: []*recall.RetrievalResult{},
+		SourceFactIDsByID: map[string][]string{}}
 
 	texts := make([]string, len(memories))
 	for i, m := range memories {
@@ -220,6 +239,7 @@ func (p *Pass) Prepare(ctx context.Context, memories []Memory, obsTagsOverride [
 				continue
 			}
 			out.ObservationsByID[f.ID] = f.RetrievalResult
+			out.SourceFactIDsByID[f.ID] = f.SourceFactIDs
 			out.Pool = append(out.Pool, f.RetrievalResult)
 			observations = append(observations, cprompts.Observation{ID: f.ID, Text: f.Text, SourceFactIDs: f.SourceFactIDs,
 				Times: cprompts.Times{OccurredStart: timeAny(f.OccurredStart), OccurredEnd: timeAny(f.OccurredEnd), MentionedAt: timeAny(f.MentionedAt)}})
@@ -372,7 +392,7 @@ func (p *Pass) Prepare(ctx context.Context, memories []Memory, obsTagsOverride [
 			slog.Debug(fmt.Sprintf("Update skipped: all %d source memories for observation %s were deleted before embedding", len(mids), u.ObservationID))
 			continue
 		}
-		out.Updates = append(out.Updates, &PreparedUpdate{Update: u, Model: model, SourceMems: mems, SourceMemoryIDs: mids,
+		out.Updates = append(out.Updates, &PreparedUpdate{Update: u, Model: model, ModelSourceFactIDs: out.SourceFactIDsByID[u.ObservationID], SourceMems: mems, SourceMemoryIDs: mids,
 			SourceFactTags: agg.Tags, SourceBounds: agg.TemporalBounds})
 	}
 

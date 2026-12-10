@@ -1936,3 +1936,16 @@ internal/operations.Completion	engine/memory_engine.py:6157	P4.9
 internal/webhooks/outbox.Manager.FireEvent	webhooks/manager.py:76	P4.9
 internal/consolidation.Cancelled	engine/consolidation/consolidator.py:2275	P4.9
 internal/retain/pipeline.runGroups	engine/retain/orchestrator.py:1835	P4.9
+internal/consolidation.Pass.Process	engine/consolidation/consolidator.py:2717	P4.21
+internal/consolidation.Pass.Apply	engine/consolidation/consolidator.py:3114	P4.21
+internal/consolidation.FactResult	engine/consolidation/consolidator.py:3266	P4.21
+internal/consolidation.BatchOutcome	engine/consolidation/consolidator.py:2728	P4.21
+internal/consolidation.WriteStore	engine/memories/base.py (MemoriesExtension consolidation surface)	P4.21
+internal/consolidation.Pass.sourcesChangedSinceRead	engine/consolidation/consolidator.py:730	P4.21
+internal/consolidation.Pass.executeDelete	engine/consolidation/consolidator.py:3637	P4.21
+internal/consolidation.Pass.applyUpdate	engine/consolidation/consolidator.py:3420	P4.21
+internal/consolidation.Pass.applyCreate	engine/consolidation/consolidator.py:3553 + 4191 (_apply_create_observation)	P4.21
+internal/consolidation.Pass.foldDeletedEvidence	engine/consolidation/consolidator.py:3664	P4.21
+internal/consolidation.mergedAway	engine/consolidation/consolidator.py:867	P4.21
+internal/consolidation.noteWritten	engine/document_history.py:190	P4.21
+internal/consolidation.Config.HistoryEnabled	config.py:4143 (get_config().enable_observation_history, FC4-12)	P4.21

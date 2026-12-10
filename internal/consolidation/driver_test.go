@@ -67,16 +67,21 @@ func readHeader(path string) string {
 	return strings.Join(cols, ", ")
 }
 
-func batchStep(name string, b snapshotBatch) map[string]any {
+func batchStep(name, op string, b snapshotBatch) map[string]any {
 	args := map[string]any{"bank_id": b.BankID, "memories": b.Memories, "obs_tags_override": b.ObsTagsOverride,
 		"mark_consolidated_ids": b.MarkConsolidatedIDs}
 	if b.ObsTagsOverride == nil {
 		args["obs_tags_override"] = nil
 	}
-	return map[string]any{"name": name, "op": "consolidation_prepare_batch", "args": args, "dump": true}
+	return map[string]any{"name": name, "op": op, "args": args, "dump": true}
 }
 
 func stepsFile(t *testing.T, root, bank string, only string, faults []map[string]any) map[string]any {
+	t.Helper()
+	return stepsFileOp(t, root, bank, only, faults, "consolidation_prepare_batch", "p420-", snapshotScenarios[bank])
+}
+
+func stepsFileOp(t *testing.T, root, bank, only string, faults []map[string]any, op, prefix, session string) map[string]any {
 	t.Helper()
 	dirs, err := filepath.Glob(filepath.Join(root, "testdata", "consolidation", "snapshots", bank, "[0-9]*"))
 	if err != nil || len(dirs) == 0 {
@@ -98,13 +103,13 @@ func stepsFile(t *testing.T, root, bank string, only string, faults []map[string
 			t.Fatal(err)
 		}
 		steps = append(steps, map[string]any{"name": "load-" + n, "op": "sql", "args": map[string]any{"sql": loadSQL(dir, b)}})
-		steps = append(steps, batchStep("batch-"+n, b))
+		steps = append(steps, batchStep("batch-"+n, op, b))
 	}
-	f := map[string]any{"name": "p420-" + bank, "session": snapshotScenarios[bank],
+	f := map[string]any{"name": prefix + bank, "session": session,
 		"py_driver": "tools/oracle/consolidation_driver.py", "steps": steps}
 	if faults != nil {
 		f["faults"] = faults
-		f["name"] = "p420-" + bank + "-reask"
+		f["name"] = prefix + bank + "-reask"
 	}
 	return f
 }
@@ -185,4 +190,64 @@ func TestDriverReask(t *testing.T) {
 			"response": map[string]any{"status": 200, "headers": headers, "body": chatBody(`{"facts": [], "deletes": []}`)}},
 	}
 	drive(t, root, bin, stepsFile(t, root, "c01-hermes", "02", faults))
+}
+
+// TestDriverProcess runs each C01-C06 and C08 batch whole, write transaction included, on Python
+// and Go under hsreplay: results, SQL and the dumps after each batch (observations and their
+// history among them) must agree.
+func TestDriverProcess(t *testing.T) {
+	root := repoRoot(t)
+	bin := hsrunBinary(t, root)
+	scenarios := map[string]string{"c08-momentary": "C08-momentary"}
+	for b, s := range snapshotScenarios {
+		scenarios[b] = s
+	}
+	banks := make([]string, 0, len(scenarios))
+	for b := range scenarios {
+		banks = append(banks, b)
+	}
+	sort.Strings(banks)
+	// The C08 recording holds no consolidation answer for the momentary fact.
+	momentary := []map[string]any{{"name": "momentary", "scope": "llm", "match": "eating a sandwich at his desk", "times": 1,
+		"response": map[string]any{"status": 200, "headers": map[string]string{"content-type": "application/json"},
+			"body": chatBody(`{"facts":[{"fact_id":"F1","about":"Oskar Lindgren","kind":"momentary","existing":[],` +
+				`"adds":"no","new":[],"same_as_fact":null}],"deletes":[]}`)}}}
+	for _, bank := range banks {
+		t.Run(bank, func(t *testing.T) {
+			var faults []map[string]any
+			if bank == "c08-momentary" {
+				faults = momentary
+			}
+			drive(t, root, bin, stepsFileOp(t, root, bank, "", faults, "consolidation_process_batch", "p421-", scenarios[bank]))
+		})
+	}
+}
+
+// TestDriverProcessWrites answers the batches that see an existing observation with replies that
+// rewrite it (C02: update with history) or merge it away (C03: merge delete whose evidence is
+// requeued, plus a create). The rewritten and created texts are the recorded creates, so their
+// embeddings replay.
+func TestDriverProcessWrites(t *testing.T) {
+	root := repoRoot(t)
+	bin := hsrunBinary(t, root)
+	headers := map[string]string{"content-type": "application/json"}
+	for _, c := range []struct{ bank, match, reply string }{
+		{"c02-combined", `Ines Carvalho (mentioned_at=2026-03-02T08:00Z)\n  closest existing observations: O1`,
+			`{"facts":[{"fact_id":"F1","about":"Ines Carvalho","kind":"lasting","existing":[{"observation_id":"O1",` +
+				`"observation_about":"Ines Carvalho","effect":"changes","observation_text":"",` +
+				`"text":"Ines Carvalho keeps the cargo bike in the courtyard shed behind the bakery."}],` +
+				`"adds":"no","new":[],"same_as_fact":null}],"deletes":[]}`},
+		{"c03-per-tag", `Kazimierz, Krakow (mentioned_at=2026-03-03T08:00Z)\n  closest existing observations: O1`,
+			`{"facts":[{"fact_id":"F1","about":"Tomasz Wierzbicki","kind":"lasting","existing":[],"adds":"yes",` +
+				`"new":["Tomasz Wierzbicki moved into a flat in the Kazimierz district of Krakow."],"same_as_fact":null}],` +
+				`"deletes":[{"observation_id":"O1","merged_into":"O1","reason":"merged"}]}`},
+	} {
+		t.Run(c.bank, func(t *testing.T) {
+			faults := []map[string]any{{"name": "write-reply", "scope": "llm", "match": c.match, "times": 1,
+				"response": map[string]any{"status": 200, "headers": headers, "body": chatBody(c.reply)}}}
+			f := stepsFileOp(t, root, c.bank, "", faults, "consolidation_process_batch", "p421-", snapshotScenarios[c.bank])
+			f["name"] = "p421-" + c.bank + "-writes"
+			drive(t, root, bin, f)
+		})
+	}
 }

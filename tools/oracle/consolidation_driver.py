@@ -1,8 +1,9 @@
 """Python side of the consolidation batch driver (plan P4.20).
 
-The engine driver of tools/pyoracle/drivers/retain.py plus the op consolidation_prepare_batch: on the
-database state a snapshot step loaded, it runs consolidator._process_memory_batch for the given
-facts up to its write transaction and answers what the batch prepared. Steps files name it with
+The engine driver of tools/pyoracle/drivers/retain.py plus two ops on the database state a snapshot
+step loaded: consolidation_prepare_batch runs consolidator._process_memory_batch for the given facts
+up to its write transaction and answers what the batch prepared (P4.20);
+consolidation_process_batch runs it whole and answers its per-fact results (P4.21). Steps files name it with
 "py_driver": "tools/oracle/consolidation_driver.py".
 """
 
@@ -107,6 +108,22 @@ class Driver(retain.Driver):
         finally:
             del e._validator_with_hook
         raise RuntimeError("the batch returned before its write transaction")
+
+    async def op_consolidation_process_batch(self, bank_id, memories, obs_tags_override=None,
+                                             mark_consolidated_ids=None):
+        from hindsight_api.engine.consolidation import consolidator as C
+
+        e = self.engine
+        await e._authenticate_tenant(self.rc)
+        config = await self.bank_config(bank_id)
+        llm_config = e._consolidation_llm_config.with_config(config, bank_id=bank_id, operation="consolidation")
+        mems = [dict(m, id=uuid.UUID(m["id"])) for m in memories]
+        results, deleted, failed = await C._process_memory_batch(
+            pool=e._backend, memory_engine=e, llm_config=llm_config, bank_id=bank_id, memories=mems,
+            request_context=self.rc, config=config, obs_tags_override=obs_tags_override,
+            mark_consolidated_ids=[uuid.UUID(i) for i in mark_consolidated_ids] if mark_consolidated_ids else None,
+        )
+        return {"results": results, "deleted": deleted, "failed": failed}
 
 
 if __name__ == "__main__":

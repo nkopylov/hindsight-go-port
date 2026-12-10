@@ -27,10 +27,17 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
 
-// OpConsolidationPrepareBatch runs one consolidation batch up to its write transaction.
-const OpConsolidationPrepareBatch = "consolidation_prepare_batch"
+const (
+	// OpConsolidationPrepareBatch runs one consolidation batch up to its write transaction.
+	OpConsolidationPrepareBatch = "consolidation_prepare_batch"
+	// OpConsolidationProcessBatch runs one consolidation batch with its write transaction.
+	OpConsolidationProcessBatch = "consolidation_process_batch"
+)
 
-func init() { Register(OpConsolidationPrepareBatch, consolidationPrepareBatch) }
+func init() {
+	Register(OpConsolidationPrepareBatch, consolidationPrepareBatch)
+	Register(OpConsolidationProcessBatch, consolidationProcessBatch)
+}
 
 type consolidationDeps struct {
 	llm    *llm.Provider
@@ -112,7 +119,16 @@ func consolidationOf(e *Env) (*consolidationDeps, error) {
 	return d, nil
 }
 
-func consolidationPrepareBatch(ctx context.Context, e *Env, a map[string]any) (any, error) {
+type batchCall struct {
+	ctx      context.Context
+	pass     *consolidation.Pass
+	memories []consolidation.Memory
+	override []string
+	deps     *consolidationDeps
+}
+
+// newBatchCall wires a consolidation pass for one batch the way the server does.
+func newBatchCall(ctx context.Context, e *Env, a map[string]any) (*batchCall, error) {
 	bankID, err := String(a, "bank_id")
 	if err != nil {
 		return nil, err
@@ -126,7 +142,7 @@ func consolidationPrepareBatch(ctx context.Context, e *Env, a map[string]any) (a
 		}
 		mem := consolidation.Memory{ID: fmt.Sprint(m["id"]), Text: fmt.Sprint(m["text"]), Tags: strs(m["tags"]),
 			EventDate: timeArg(m["event_date"]), OccurredStart: timeArg(m["occurred_start"]),
-			OccurredEnd: timeArg(m["occurred_end"]), MentionedAt: timeArg(m["mentioned_at"])}
+			OccurredEnd: timeArg(m["occurred_end"]), MentionedAt: timeArg(m["mentioned_at"]), UpdatedAt: timeArg(m["updated_at"])}
 		if m["tags"] == nil {
 			mem.Tags = nil
 		}
@@ -179,13 +195,49 @@ func consolidationPrepareBatch(ctx context.Context, e *Env, a map[string]any) (a
 			}
 			return c.Conn, c.Release, nil
 		},
+		Writes:          store,
+		Clock:           e.Clock,
+		AssertBankAlive: banks.New(eng).AssertJobBankAlive,
 	}
-	p, err := pass.Prepare(ctx, memories, override)
-	d.rec.Flush()
+	return &batchCall{ctx: ctx, pass: pass, memories: memories, override: override, deps: d}, nil
+}
+
+func consolidationPrepareBatch(ctx context.Context, e *Env, a map[string]any) (any, error) {
+	b, err := newBatchCall(ctx, e, a)
+	if err != nil {
+		return nil, err
+	}
+	p, err := b.pass.Prepare(b.ctx, b.memories, b.override)
+	b.deps.rec.Flush()
 	if err != nil {
 		return nil, err
 	}
 	return preparedOut(p), nil
+}
+
+func consolidationProcessBatch(ctx context.Context, e *Env, a map[string]any) (any, error) {
+	b, err := newBatchCall(ctx, e, a)
+	if err != nil {
+		return nil, err
+	}
+	var stamp []string
+	if v, ok := a["mark_consolidated_ids"]; ok && v != nil {
+		stamp = strs(v)
+	}
+	out, err := b.pass.Process(b.ctx, b.memories, b.override, stamp)
+	b.deps.rec.Flush()
+	if err != nil {
+		return nil, err
+	}
+	results := make([]any, len(out.Results))
+	for i, r := range out.Results {
+		results[i] = r.Map()
+	}
+	m := pyjson.NewOrderedMap()
+	m.Set("results", results)
+	m.Set("deleted", int64(out.Deleted))
+	m.Set("failed", out.Failed)
+	return pyOut(m)
 }
 
 func strs(v any) []string {
