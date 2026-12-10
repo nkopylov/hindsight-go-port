@@ -12,7 +12,7 @@
 #   scripts/gates/phase4-replay.sh [--full] [--sets consolidation,plus-consolidation,synthetic,locomo]
 #                                  [--only C01,S13-long-document,...] [--out DIR] [--keep]
 #
-# Output in DIR (default out/phase4-replay): <scenario>/{py,go,control.json,compare.json,result.json} and
+# Output in DIR (default out/phase4-replay): <scenario>/{py,go,control.json,compare.json,verify-first.json,result.json} and
 # summary.json. Run directories are removed after a green scenario unless --keep. Exit 0 only when every
 # selected scenario is green. Two invocations may run at once with different --out.
 set -uo pipefail
@@ -101,6 +101,20 @@ accepted_ids() {
 		| unique | join(",")' "$2"
 }
 
+# verify_first <dir> <scenario>: writes <dir>/verify-first.json (the non-empty verify-first results of every
+# checked step, per run) and prints "<name> <side>=<steps>,..." for the result line, empty when there are none.
+verify_first() {
+	local f side rows=()
+	for f in "$1"/py/run-0[12]/"$2"/steps/*/invariants.json "$1"/go/"$2"/steps/*/invariants.json; do
+		[ -f "$f" ] || continue
+		case $f in "$1"/go/*) side=go ;; *) side=py${f#"$1"/py/run-0}; side=${side%%/*} ;; esac
+		rows+=("$(jq -c --arg side "$side" --arg step "$(basename "$(dirname "$f")")" \
+			'.results[] | select(.severity == "verify-first" and .rows > 0) | {side: $side, step: $step, name, rows, sample}' "$f")")
+	done
+	printf '%s\n' ${rows[@]+"${rows[@]}"} | jq -s 'map(select(. != null))' >"$1/verify-first.json"
+	jq -r 'group_by(.name) | map("\(.[0].name) " + (group_by(.side) | map("\(.[0].side)=\(length)") | join(","))) | join("; ")' "$1/verify-first.json"
+}
+
 gate() {
 	local s=$1 d=$out/$1 bad ids task profile
 	/bin/rm -rf "$d"
@@ -142,7 +156,8 @@ gate() {
 		return 1
 	fi
 	checked=$(find "$d/go/$s/steps" -name invariants.json | wc -l | tr -d ' ')
-	result "$s" pass "$profile; python control identical; go equal${ids:+ except accepted $ids}; invariants after $checked steps"
+	warned=$(verify_first "$d" "$s")
+	result "$s" pass "$profile; python control identical; go equal${ids:+ except accepted $ids}; invariants after $checked steps${warned:+; verify-first rows: $warned}"
 	[ "$keep" -eq 1 ] || /bin/rm -rf "$d/py" "$d/go"
 }
 
