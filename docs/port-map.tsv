@@ -2043,3 +2043,27 @@ internal/reflect/tools.Tools.expandMemories	engine/memories/pg/expand.py:14	P5.1
 internal/reflect/tools.Tools.expandChunks	engine/memories/pg/expand.py:28	P5.11
 internal/reflect/tools.Tools.expandDocuments	engine/memories/pg/expand.py:44	P5.11
 internal/recall/pipeline.Request.CreatedAfter	engine/memory_engine.py:recall_async(created_after, created_before)	P5.11
+internal/reflect.ToolLimits	engine/reflect/agent.py:96	P5.12
+internal/reflect.resolveToolArgCeiling	engine/reflect/agent.py:116	P5.12
+internal/reflect.NoAnswerError	engine/reflect/agent.py:210	P5.12
+internal/reflect.ToolCallError	engine/reflect/agent.py:224	P5.12
+internal/reflect.ToolExecutionError	engine/reflect/agent.py:235	P5.12
+internal/reflect.normalizeToolName	engine/reflect/agent.py:256	P5.12
+internal/reflect.isDoneTool	engine/reflect/agent.py:283	P5.12
+internal/reflect.isContextOverflowError	engine/reflect/agent.py:472	P5.12
+internal/reflect.allMentalModelsUsableAndFresh	engine/reflect/agent.py:496	P5.12
+internal/reflect.Run	engine/reflect/agent.py:517	P5.12
+internal/reflect.agent.loopRun	engine/reflect/agent.py:560	P5.12
+internal/reflect.agent.askForDone	engine/reflect/agent.py:889	P5.12
+internal/reflect.uniqueToolCallIDs	engine/reflect/agent.py:2118	P5.12
+internal/reflect.wireCall	engine/reflect/agent.py:2146	P5.12
+internal/reflect.answerFound	engine/reflect/agent.py:2387	P5.12
+internal/reflect.agent.runTools	engine/reflect/agent.py:2612	P5.12
+internal/reflect.expandMemoryIDs	engine/reflect/agent.py:2691	P5.12
+internal/reflect.agent.executeTool	engine/reflect/agent.py:2707	P5.12
+internal/reflect.intArg	engine/reflect/agent.py:2815	P5.12
+internal/reflect.intArgOrError	engine/reflect/agent.py:2842	P5.12
+internal/reflect.summarizeInput	engine/reflect/agent.py:2877	P5.12
+internal/reflect.ToolCall	engine/reflect/models.py:52	P5.12
+internal/reflect.LLMCall	engine/reflect/models.py:69	P5.12
+internal/reflect.Result	engine/reflect/models.py:150	P5.12
