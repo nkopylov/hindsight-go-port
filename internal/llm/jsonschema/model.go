@@ -297,7 +297,7 @@ func (g *generator) typeSchema(t any) *pyjson.OrderedMap {
 
 func (g *generator) fieldSchema(f *field) *pyjson.OrderedMap {
 	s := g.typeSchema(f.typ)
-	if f.hasDefault && !(g.strict && f.defaultVal == nil) {
+	if f.hasDefault && (!g.strict || f.defaultVal != nil) {
 		s.Set("default", f.defaultVal)
 	}
 	if f.description != nil {

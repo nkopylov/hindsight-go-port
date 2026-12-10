@@ -254,6 +254,9 @@ func (e *SearchError) Error() string {
 	if e.Class == "TimeoutError" {
 		return "Failed to search memories (TimeoutError): TimeoutError()"
 	}
+	if e.Class == "Exception" {
+		return fmt.Sprintf("Failed to search memories (Exception): Exception(%s)", pyval.Repr(e.Err.Error()))
+	}
 	return fmt.Sprintf("Failed to search memories (%s): %s", e.Class, e.Err.Error())
 }
 

@@ -169,6 +169,11 @@ func (m *LLM) content(p llm.CallParams, st state) (any, error) {
 	case p.Scope == "memory_think":
 		return thinkText, nil
 	case rf != nil:
+		if d, ok := rf.(interface{ DefaultInstance() *pyjson.OrderedMap }); ok {
+			if v := d.DefaultInstance(); v != nil {
+				return v, nil
+			}
+		}
 		if v, err := validate(rf, pyjson.NewOrderedMap()); err == nil {
 			return v, nil
 		}

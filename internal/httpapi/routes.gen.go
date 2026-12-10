@@ -208,7 +208,7 @@ var Routes = []Route{
 		Path: "/v1/default/banks/{bank_id}/reflect", Template: "/v1/default/banks/{bank_id}/reflect", Regex: "^/v1/default/banks/(?P<bank_id>[^/]+)/reflect$", InSchema: true, StatusCode: 0,
 		ResponseModel: "ReflectResponse", BodyModel: "ReflectRequest", Query: nil, PathParams: []string{"bank_id"},
 		Body: []string{"apply_all_directives", "budget", "context", "exclude_mental_model_ids", "exclude_mental_models", "fact_types", "include", "max_tokens", "query", "reflect_search_mental_models_max_tokens", "reflect_search_observations_include_entities", "reflect_search_observations_max_tokens", "response_schema", "tag_groups", "tags", "tags_match"}, HasBodyModel: true, ReportsUnknown: true, Admission: "reflect", Precheck: "reflect",
-		Phase: "5", Status: "stub-501"},
+		Phase: "5", Status: "implemented"},
 	{Index: 41, Kind: "UnknownParamsRoute", Name: "api_list_banks", OperationID: "list_banks", Methods: []string{"GET"}, Allow: "GET",
 		Path: "/v1/default/banks", Template: "/v1/default/banks", Regex: "^/v1/default/banks$", InSchema: true, StatusCode: 0,
 		ResponseModel: "BankListResponse", BodyModel: "", Query: []string{"limit", "offset", "q"}, PathParams: nil,

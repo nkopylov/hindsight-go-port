@@ -21,7 +21,7 @@ type StructuredOutput struct {
 	Usage  llm.TokenUsage
 }
 
-// excText is "<Python class>: <str(e)>" of an error.
+// excText is "<exception class>: <message>" of an error.
 func excText(err error) string {
 	var de *pyjson.DecodeError
 	var pe *pyval.Exception
@@ -37,11 +37,6 @@ func excText(err error) string {
 		return err.Error()
 	}
 	return llm.PyClassOf(err) + ": " + err.Error()
-}
-
-func failed(reflectID string, msg string) StructuredOutput {
-	slog.Warn(fmt.Sprintf("[REFLECT %s] Failed to generate structured output: %s", reflectID, msg))
-	return StructuredOutput{Error: &msg}
 }
 
 func failedWith(reflectID string, err error) StructuredOutput {

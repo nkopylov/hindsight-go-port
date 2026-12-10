@@ -12,6 +12,8 @@ type Schema struct {
 	name     string
 	strict   *pyjson.OrderedMap
 	provider *pyjson.OrderedMap
+	// defaults lists the field names of a model whose fields all default to None.
+	defaults []string
 }
 
 // FormatName is the response model's class name.
@@ -30,6 +32,19 @@ func (s *Schema) StrictText() string { return Pretty(s.strict) }
 // ProviderText is Provider as json.dumps(indent=2, ensure_ascii=False): the text the soft path
 // appends to the system prompt.
 func (s *Schema) ProviderText() string { return Pretty(s.provider) }
+
+// DefaultInstance is model_dump() of the model built without arguments, when every field has a
+// None default (only for StructuredResponse; nil otherwise).
+func (s *Schema) DefaultInstance() *pyjson.OrderedMap {
+	if s.defaults == nil {
+		return nil
+	}
+	out := pyjson.NewOrderedMap()
+	for _, n := range s.defaults {
+		out.Set(n, nil)
+	}
+	return out
+}
 
 // Pretty is json.dumps(v, indent=2, ensure_ascii=False).
 func Pretty(v any) string {

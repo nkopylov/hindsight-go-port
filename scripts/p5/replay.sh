@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Phase-5 replay check (plan §4.0): each corpus/p5 scenario replays its testdata/cassettes/p5 cassette
 # on Python and on Go in strict mode, then hsrun compare (no misses, equal dumps and answers).
-#   scripts/p5/replay.sh M13 R04 ...      (default: every corpus/p5 scenario)
+#   scripts/p5/replay.sh M13 R04 S20 ...  (default: every corpus/p5 scenario; S-ids are phase-0 synthetic
+#   scenarios replayed from recordings/)
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
@@ -19,11 +20,17 @@ fi
 
 rc=0
 for id in "${ids[@]}"; do
-  scen=$(basename "$(ls corpus/p5/"$id"-*.yaml)" .yaml)
+  recordings=testdata/cassettes
+  if ls corpus/p5/"$id"-*.yaml >/dev/null 2>&1; then
+    scen=$(basename "$(ls corpus/p5/"$id"-*.yaml)" .yaml)
+  else
+    scen=$(basename "$(ls corpus/synthetic/"$id"-*.yaml)" .yaml)
+    recordings=recordings
+  fi
   ok=1
   for server in python go; do
     if ! "$hsrun" run --server "$server" --go-bin "$gobin" --profile "$profile" --mode replay \
-      --recordings testdata/cassettes --scenario "$scen" --out "$out/$server" --drop-pgdata; then
+      --recordings "$recordings" --scenario "$scen" --out "$out/$server" --drop-pgdata; then
       ok=0
     fi
   done

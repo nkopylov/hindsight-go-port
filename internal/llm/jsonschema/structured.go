@@ -21,13 +21,13 @@ type (
 )
 
 // StructuredResponseError is a caller schema the response model cannot be built from: Error() is
-// "<Python exception class>: <message>".
+// "<exception class>: <message>".
 type StructuredResponseError struct{ Class, Msg string }
 
 func (e *StructuredResponseError) Error() string { return e.Class + ": " + e.Msg }
 
 // memberRepr stands for repr() of the BaseModel member a protected field name conflicts with.
-// The model_dump functions print their memory address in Python; the port prints 0x0 (P5-DV-5).
+// The model_dump functions print a memory address there; the port prints 0x0 (P5-DV-5).
 var memberRepr = map[string]string{
 	"model_dump":             "<function BaseModel.model_dump at 0x0>",
 	"model_dump_json":        "<function BaseModel.model_dump_json at 0x0>",
