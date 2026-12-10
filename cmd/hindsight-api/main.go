@@ -86,6 +86,12 @@ func run(args, environ []string, stderr io.Writer) int {
 		return 2
 	}
 	slog.SetDefault(slog.New(slog.NewTextHandler(stderr, &slog.HandlerOptions{Level: slogLevel(o.logLevel)})))
+	_, stopDebug, err := startDebug(environ)
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "Error: %s: %v\n", envDebugAddr, err)
+		return 1
+	}
+	defer stopDebug()
 
 	if err := waitForPort(o.host, o.port, portInUseGrace, portInUseInterval); err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: cannot bind %s:%d: %v\n", o.host, o.port, err)
