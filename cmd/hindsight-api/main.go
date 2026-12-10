@@ -262,6 +262,9 @@ func startWorker(ctx context.Context, eng *engine.Engine, st *config.StaticConfi
 
 // newPoller is the worker of eng with the executor of srv's services; a non-nil allow narrows
 // the claim.
+// stressHook is set only by the hsstress build (cmd/hsstress, gate G4.8).
+var stressHook func(x *worker.Executor, allow *queue.Allow) (*queue.Allow, func(context.Context, *worker.Task) error)
+
 func newPoller(eng *engine.Engine, srv *handlers.Server, workerID string, allow *queue.Allow, uniform worker.Uniform) (*worker.Poller, error) {
 	x := &worker.Executor{Engine: eng, Banks: srv.Banks(), Retain: srv.RetainEntry(),
 		GraphMaint: &graphmaint.Job{Engine: eng, Store: storepg.New(eng.Names)}}
@@ -272,7 +275,11 @@ func newPoller(eng *engine.Engine, srv *handlers.Server, workerID string, allow 
 		}
 		x.Consolidation = r
 	}
-	p, err := worker.New(eng, workerID, x.Execute)
+	exec := x.Execute
+	if stressHook != nil {
+		allow, exec = stressHook(x, allow)
+	}
+	p, err := worker.New(eng, workerID, exec)
 	if err != nil {
 		return nil, err
 	}
