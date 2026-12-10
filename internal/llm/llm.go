@@ -5,10 +5,14 @@ package llm
 
 import "context"
 
-// Message is one chat message. Content is always text (P2-DV-6).
+// Message is one chat message. Content is always text (P2-DV-6). In a tool-calling conversation
+// an assistant message may carry the calls it made and a "tool" message the id of the call it
+// answers.
 type Message struct {
-	Role    string `json:"role"`
-	Content string `json:"content"`
+	Role       string     `json:"role"`
+	Content    string     `json:"content"`
+	ToolCalls  []ToolCall `json:"-"`
+	ToolCallID string     `json:"-"`
 }
 
 // ResponseFormat is a structured-output request; providers type-assert to the concrete formats

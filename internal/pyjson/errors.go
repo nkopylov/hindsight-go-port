@@ -20,6 +20,16 @@ type DecodeError struct {
 	Pos    int
 	Lineno int
 	Colno  int
+	doc    []rune
+}
+
+// Doc is the document that failed to parse (JSONDecodeError.doc).
+func (e *DecodeError) Doc() string {
+	b := make([]byte, 0, len(e.doc))
+	for _, c := range e.doc {
+		b = appendRune(b, c)
+	}
+	return string(b)
 }
 
 func (e *DecodeError) Error() string {
@@ -35,7 +45,7 @@ func newDecodeError(msg string, doc []rune, pos int) *DecodeError {
 			lastNL = i
 		}
 	}
-	return &DecodeError{Msg: msg, Pos: pos, Lineno: lines, Colno: pos - lastNL}
+	return &DecodeError{Msg: msg, Pos: pos, Lineno: lines, Colno: pos - lastNL, doc: doc}
 }
 
 func typeError(format string, a ...any) *Error {

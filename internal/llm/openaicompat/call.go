@@ -213,7 +213,7 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 		usage := visibleUsage(resp)
 		stash = &usage
 		llm.SetResponseUsage(ctx, usage)
-		content, choice, err := l.content(resp, p.Scope)
+		content, choice, err := l.content(resp, p.Scope, p.ResponseFormat)
 		if err != nil {
 			var re *llm.ResponseError
 			if errors.As(err, &re) {
