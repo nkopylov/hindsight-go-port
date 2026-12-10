@@ -609,7 +609,7 @@ func listOrNone(xs []string) any {
 	return out
 }
 
-// JSON is json.dumps(asdict(snapshot)); nil lists are None.
+// JSON is the snapshot as ASCII-escaped JSON in field order; nil lists are null.
 func (h ObservationHistorySnapshot) JSON() (string, error) {
 	m := pyjson.NewOrderedMap()
 	m.Set("previous_text", optAny(h.PreviousText))
@@ -703,7 +703,7 @@ func (s *Store) pendingRefreshTagsUpdateSQL(ctx context.Context, operationID, bo
 }
 
 // mergePendingRefreshTags is the task payload with newTags unioned into its sorted
-// pending_refresh_tags, as json.dumps text; changed is false when nothing was new.
+// pending_refresh_tags, as ASCII-escaped JSON text (pyjson.Dumps); changed is false when nothing was new.
 func mergePendingRefreshTags(taskPayloadValue any, newTags []string) (body string, changed bool, err error) {
 	payload := taskPayload(taskPayloadValue)
 	existing := payloadTags(payload)

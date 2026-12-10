@@ -696,6 +696,10 @@
    "tx": true
   },
   {
+   "name": "35-inv",
+   "op": "invariants"
+  },
+  {
    "name": "36-scopes",
    "op": "memories.pg.counts.observation_scope_counts",
    "args": {
