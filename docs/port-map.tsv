@@ -2098,3 +2098,16 @@ internal/worker.Executor.consolidation	engine/memory_engine.py:4860	P4.22a
 internal/documents/history.RecordConsolidationEvents	engine/document_history.py:229	P4.22a
 internal/documents/history.ObservationChanges.ByDocument	engine/document_history.py:117	P4.22a
 internal/documents/history.ObservationChanges.SourceFactIDs	engine/document_history.py:114	P4.22a
+internal/observations.Service.Clear	engine/memory_engine.py:12879	P4.23
+internal/observations.strategyPreviewScopeCap	engine/memory_engine.py:12947	P4.23
+internal/observations.Service.PreviewStrategies	engine/memory_engine.py:12949	P4.23
+internal/observations.Service.Scopes	engine/memory_engine.py:12981	P4.23
+internal/observations.Service.RetryFailed	engine/memory_engine.py:13018	P4.23
+internal/observations.Service.ClearForMemory	engine/memory_engine.py:13056	P4.23
+internal/httpapi/handlers.clearObservations	api/http.py:9154	P4.23
+internal/httpapi/handlers.listObservationScopes	api/http.py:9186	P4.23
+internal/httpapi/handlers.previewConsolidationStrategies	api/http.py:9223	P4.23
+internal/httpapi/handlers.recoverConsolidation	api/http.py:9256	P4.23
+internal/httpapi/handlers.clearMemoryObservations	api/http.py:9279	P4.23
+internal/httpapi/handlers.Server.triggerConsolidation	api/http.py:9403	P4.23
+internal/httpapi/binding.scopePatternMode	engine/response_models.py:878	P4.23

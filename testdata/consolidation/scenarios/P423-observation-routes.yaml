@@ -1,0 +1,52 @@
+# The observation routes around consolidations the server's own worker runs: post-retain submit, POST /consolidate
+# (unscoped and scoped), scopes and strategy preview over real observations, clearing one memory's observations
+# (the queued consolidation carries the observations_cleared event), recover, clearing every observation.
+name: P423-observation-routes
+corpus: phase4/consolidation
+steps:
+  - name: retain-bike
+    http:
+      method: POST
+      path: /v1/default/banks/p423-obs/memories
+      body: {"items": [{"content": "Ines Carvalho bought a cargo bike for the school run and the weekly market in Braga.", "timestamp": "2026-03-02T08:00:00+01:00", "document_id": "bike", "tags": ["family"]}], "async": false}
+  - name: retain-library
+    http:
+      method: POST
+      path: /v1/default/banks/p423-obs/memories
+      body: {"items": [{"content": "Ines Carvalho renewed her library card at the municipal library on Avenida Central.", "timestamp": "2026-03-02T10:00:00+01:00", "document_id": "library", "tags": ["city", "family"]}], "async": false}
+  - name: scopes
+    http: {method: GET, path: /v1/default/banks/p423-obs/observations/scopes}
+  - name: preview
+    http:
+      method: POST
+      path: /v1/default/banks/p423-obs/consolidation-strategies/preview
+      body: {"strategies": [{"scopes": [{"tags": ["family"], "tags_match": "exact"}], "observations_mission": "family"}, {"scopes": [{"tags": ["*"]}], "max_observations_per_scope": 2}]}
+  - name: list-facts
+    http: {method: GET, path: "/v1/default/banks/p423-obs/memories/list?type=world&limit=1", capture: {fact: "items.0.id"}}
+  - name: clear-fact-observations
+    http: {method: DELETE, path: "/v1/default/banks/p423-obs/memories/${fact}/observations"}
+  - name: scopes-after-clear-fact
+    http: {method: GET, path: /v1/default/banks/p423-obs/observations/scopes}
+  - name: retain-market
+    http:
+      method: POST
+      path: /v1/default/banks/p423-obs/memories
+      body: {"items": [{"content": "On Saturdays Ines Carvalho sells honey at the weekly market in Braga.", "timestamp": "2026-03-03T09:00:00+01:00", "document_id": "market", "tags": ["family"]}], "async": false}
+  - name: consolidate-scoped
+    http:
+      method: POST
+      path: /v1/default/banks/p423-obs/consolidate
+      body: {"observation_scopes": [["family"]]}
+  - name: consolidate
+    http: {method: POST, path: /v1/default/banks/p423-obs/consolidate}
+  - name: recover
+    http: {method: POST, path: /v1/default/banks/p423-obs/consolidation/recover}
+  - name: operations
+    http: {method: GET, path: "/v1/default/banks/p423-obs/operations?limit=50"}
+  - name: scopes-before-clear
+    http: {method: GET, path: /v1/default/banks/p423-obs/observations/scopes}
+  - name: clear-observations
+    http: {method: DELETE, path: /v1/default/banks/p423-obs/observations}
+  - name: scopes-after-clear
+    http: {method: GET, path: /v1/default/banks/p423-obs/observations/scopes}
+  - dump:

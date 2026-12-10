@@ -114,15 +114,15 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 112	GET	/v1/default/banks/{bank_id}/attachments/{attachment_id}	api_get_bank_attachment	get_bank_attachment	true	200		deferred	deferred-404
 113	GET	/v1/default/files/download/{key:path}	api_download_file	download_file	true	200		later	flag-off
 114	GET	/v1/bank-template-schema	api_get_bank_template_schema	get_bank_template_schema	true	200		1	implemented
-115	DELETE	/v1/default/banks/{bank_id}/observations	api_clear_observations	clear_observations	true	200	DeleteResponse	4	stub-501
-116	GET	/v1/default/banks/{bank_id}/observations/scopes	api_list_observation_scopes	list_observation_scopes	true	200	ObservationScopesResponse	4	stub-501
-117	POST	/v1/default/banks/{bank_id}/consolidation-strategies/preview	api_preview_consolidation_strategies	preview_consolidation_strategies	true	200	ConsolidationStrategiesPreview	4	stub-501
-118	POST	/v1/default/banks/{bank_id}/consolidation/recover	api_recover_consolidation	recover_consolidation	true	200	RecoverConsolidationResponse	4	stub-501
-119	DELETE	/v1/default/banks/{bank_id}/memories/{memory_id}/observations	api_clear_memory_observations	clear_memory_observations	true	200	ClearMemoryObservationsResponse	4	stub-501
+115	DELETE	/v1/default/banks/{bank_id}/observations	api_clear_observations	clear_observations	true	200	DeleteResponse	4	implemented
+116	GET	/v1/default/banks/{bank_id}/observations/scopes	api_list_observation_scopes	list_observation_scopes	true	200	ObservationScopesResponse	4	implemented
+117	POST	/v1/default/banks/{bank_id}/consolidation-strategies/preview	api_preview_consolidation_strategies	preview_consolidation_strategies	true	200	ConsolidationStrategiesPreview	4	implemented
+118	POST	/v1/default/banks/{bank_id}/consolidation/recover	api_recover_consolidation	recover_consolidation	true	200	RecoverConsolidationResponse	4	implemented
+119	DELETE	/v1/default/banks/{bank_id}/memories/{memory_id}/observations	api_clear_memory_observations	clear_memory_observations	true	200	ClearMemoryObservationsResponse	4	implemented
 120	GET	/v1/default/banks/{bank_id}/config	api_get_bank_config	get_bank_config	true	200	BankConfigResponse	1	implemented
 121	PATCH	/v1/default/banks/{bank_id}/config	api_update_bank_config	update_bank_config	true	200	BankConfigResponse	1	implemented
 122	DELETE	/v1/default/banks/{bank_id}/config	api_reset_bank_config	reset_bank_config	true	200	BankConfigResponse	1	implemented
-123	POST	/v1/default/banks/{bank_id}/consolidate	api_trigger_consolidation	trigger_consolidation	true	200	ConsolidationResponse	4	stub-501
+123	POST	/v1/default/banks/{bank_id}/consolidate	api_trigger_consolidation	trigger_consolidation	true	200	ConsolidationResponse	4	implemented
 124	POST	/v1/default/banks/{bank_id}/webhooks	api_create_webhook	create_webhook	true	201	WebhookResponse	4	stub-501
 125	GET	/v1/default/banks/{bank_id}/webhooks	api_list_webhooks	list_webhooks	true	200	WebhookListResponse	4	stub-501
 126	DELETE	/v1/default/banks/{bank_id}/webhooks/{webhook_id}	api_delete_webhook	delete_webhook	true	200	DeleteResponse	4	stub-501
