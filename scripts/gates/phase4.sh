@@ -106,7 +106,7 @@ t_G4.3() {
 t_G4.4() {
 	local scope=(--spec QueueTLA)
 	[ "$mode" = prod ] || scope=(--all)
-	TLC_WORKERS=4 tools/tla/run.sh "${scope[@]}" --check-expected tla/expected.json --out "$out/tla" || return 1
+	TLC_WORKERS=4 tools/tla/run.sh ${scope[@]+"${scope[@]}"} --check-expected tla/expected.json --out "$out/tla" || return 1
 	if [ "$mode" = full ] && ! ls tla/cfg/K*.cfg >/dev/null 2>&1; then
 		echo "phase4: ConsolidationTLA (K1-K6, P4.26) has no configuration"
 		return 1
@@ -116,14 +116,14 @@ t_G4.4() {
 t_P4.27() {
 	local scope=(--only queue)
 	[ "$mode" = prod ] || scope=()
-	python3 -I tools/repro/run_all.py --json "$out/repro.json" "${scope[@]}"
+	python3 -I tools/repro/run_all.py --json "$out/repro.json" ${scope[@]+"${scope[@]}"}
 }
 
 t_G4.5() {
 	if [ "$mode" = prod ]; then
-		scripts/gates/phase4-replay.sh --sets queue,consolidation,plus-consolidation --out "$out/replay" "${keepflag[@]}"
+		scripts/gates/phase4-replay.sh --sets queue,consolidation,plus-consolidation --out "$out/replay" ${keepflag[@]+"${keepflag[@]}"}
 	else
-		scripts/gates/phase4-replay.sh --full --out "$out/replay" "${keepflag[@]}"
+		scripts/gates/phase4-replay.sh --full --out "$out/replay" ${keepflag[@]+"${keepflag[@]}"}
 	fi
 }
 
@@ -137,11 +137,11 @@ t_G4.7() {
 		--label "phase4-$mode-$(basename "$out")"
 }
 
-t_G4.8() { scripts/gates/phase4-stress.sh --jobs 2 --out "$out/stress" "${keepflag[@]}"; }
+t_G4.8() { scripts/gates/phase4-stress.sh --jobs 2 --out "$out/stress" ${keepflag[@]+"${keepflag[@]}"}; }
 
-t_G4.9() { scripts/gates/phase4-prod.sh --runs 5 --out "$out/prod4" "${keepflag[@]}"; }
+t_G4.9() { scripts/gates/phase4-prod.sh --runs 5 --out "$out/prod4" ${keepflag[@]+"${keepflag[@]}"}; }
 
-t_G4.10() { scripts/gates/phase4-private.sh --fetch --out "$out/private" "${keepflag[@]}"; }
+t_G4.10() { scripts/gates/phase4-private.sh --fetch --out "$out/private" ${keepflag[@]+"${keepflag[@]}"}; }
 
 t_R-hybrid() {
 	local st=0 w claims goruns
@@ -165,9 +165,9 @@ t_R-hybrid() {
 	return $st
 }
 
-t_R-phase2-mock() { scripts/gate/phase2-mock.sh "${keepflag[@]}"; }
+t_R-phase2-mock() { scripts/gate/phase2-mock.sh ${keepflag[@]+"${keepflag[@]}"}; }
 
-t_R-phase2-replay() { scripts/gate/phase2-replay.sh "${keepflag[@]}"; }
+t_R-phase2-replay() { scripts/gate/phase2-replay.sh ${keepflag[@]+"${keepflag[@]}"}; }
 
 t_R-p3() { scripts/p3/gate.sh public; }
 
@@ -176,7 +176,7 @@ run_target() {
 	selected "$t" || return 0
 	start=$(date +%s)
 	echo "phase4: $t started $(date '+%H:%M:%S')"
-	"t_$t" >"$log" 2>&1
+	("t_$t") >"$log" 2>&1
 	st=$?
 	if [ "$st" -eq 0 ]; then
 		result "$t" pass "$(last "$log")" $(($(date +%s) - start))
