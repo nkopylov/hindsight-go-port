@@ -131,6 +131,24 @@ func TestMarkOperationCompletedAndFireWebhookUpstream(t *testing.T) {
 		}
 	})
 
+	t.Run("fallback_rollup_failure_still_fires_best_effort_webhook", func(t *testing.T) {
+		b := env.bank()
+		op := ids.NewUUID().String()
+		env.exec(`INSERT INTO `+completionSchema+`.async_operations (operation_id, bank_id, operation_type, status, result_metadata, task_payload)
+			VALUES ($1, $2, 'retain', 'processing', '[1]', '{}')`, op, b)
+		wh := &fakeWebhooks{}
+		operations.MarkCompletedAndFireWebhook(ctx, e, wh, operations.Completion{OperationID: op, BankID: b, Status: "completed"})
+		if s := status(op); s != "processing" {
+			t.Fatalf("status %s, want both transactions rolled back", s)
+		}
+		if len(wh.inTx) != 0 || len(wh.outside) != 1 {
+			t.Fatalf("in-transaction %d, best-effort %d", len(wh.inTx), len(wh.outside))
+		}
+		if ev := wh.outside[0]; ev.Event != outbox.EventConsolidationCompleted || ev.OperationID != op {
+			t.Fatalf("best-effort event %+v", ev)
+		}
+	})
+
 	t.Run("already_terminal_row_is_a_noop", func(t *testing.T) {
 		b := env.bank()
 		parent, op := withParent(b, "completed")

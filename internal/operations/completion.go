@@ -77,7 +77,8 @@ func completeRow(ctx context.Context, e *engine.Engine, c *tx.Conn, operationID 
 
 // MarkCompletedAndFireWebhook marks a non-terminal operation completed, finalizes its parent and
 // queues its webhook in one transaction. When that transaction fails, the completion is committed
-// on its own and the webhook queued outside it, so the operation is never left unfinished. A
+// on its own and the webhook queued outside it, so the operation is never left unfinished; that
+// webhook fires once the fallback UPDATE matches, even if the rollup or commit then fails. A
 // terminal or missing row is left as it is and fires nothing. Errors are logged, never returned.
 func MarkCompletedAndFireWebhook(ctx context.Context, e *engine.Engine, wh Webhooks, cp Completion) {
 	err := func() error {
@@ -117,12 +118,11 @@ func MarkCompletedAndFireWebhook(ctx context.Context, e *engine.Engine, wh Webho
 		defer c.Release()
 		return c.Transaction(ctx, func(ctx context.Context) error {
 			done, err := completeRow(ctx, e, c.Conn, cp.OperationID)
-			completed = done && err == nil
+			completed = done
 			return err
 		})
 	}()
 	if err != nil {
-		completed = false
 		slog.ErrorContext(ctx, fmt.Sprintf("Fallback completion commit failed for %s: %v", cp.OperationID, err))
 	}
 	if !completed || wh == nil {
