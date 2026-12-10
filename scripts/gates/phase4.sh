@@ -134,7 +134,8 @@ t_G4.7() {
 	go build -o "$out/bin/" ./cmd/hindsight-api || return 1
 	HINDSIGHT_SYSTEST_SERVER_CMD=$out/bin/hindsight-api HINDSIGHT_SYSTEST_WORKER_CMD="$out/bin/hindsight-api worker" \
 		scripts/gates/systest.sh --env-patch harness/systest/env-phase4.patch --list "$list" --runs 3 \
-		--label "phase4-$mode-$(basename "$out")"
+		--label "phase4-$mode-$(basename "$out")" || return 1
+	echo "phase4: $(grep -c ' passed.* in [0-9.]*s' "$out/G4.7.log") runs; $(grep -oE '"(tests|passed_all_runs|baseline_passed_all_runs)": [0-9]+' "$out/G4.7.log" | tr -d '"' | paste -sd ' ' -); problems: none"
 }
 
 t_G4.8() { scripts/gates/phase4-stress.sh --jobs 2 --out "$out/stress" ${keepflag[@]+"${keepflag[@]}"}; }
