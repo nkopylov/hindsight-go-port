@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# P5.12 input: per scenario, the database Python leaves after a strict replay (exact profile) as a
+# P5.12/P5.13 input: per scenario, the database Python leaves after a strict replay (exact profile) as a
 # pg_dump archive, and each reflect step's exchange, in runs/p5/agent-snapshot/ for TestAgentReplay.
 #   scripts/p5/agent-snapshot.sh [scenario...]
 set -euo pipefail
@@ -11,7 +11,9 @@ hsrun=${HSRUN:-runs/cache/bin/hsrun}
 
 scenarios=("$@")
 [ ${#scenarios[@]} -gt 0 ] || scenarios=(R01-low-observations R02-mid-fresh-pages R03-high-expand-read
-  R05-absent-before-recall R06-search-first R07-invented-tool R08-format-reask R14-iteration-cap R15-llm-errors)
+  R05-absent-before-recall R06-search-first R07-invented-tool R08-format-reask R14-iteration-cap R15-llm-errors
+  R04-directives R09-compaction R10-map-reduce R11-empty-done R12-length-rewrite R13-structured
+  R18-output-language R19-mission-disposition)
 mkdir -p "$out"
 for scen in "${scenarios[@]}"; do
   /bin/rm -rf "$out/replay" "$out/$scen" "$out/$scen.dump"

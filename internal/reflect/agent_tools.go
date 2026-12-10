@@ -187,7 +187,7 @@ func (a *agent) executeTool(ctx context.Context, name string, args *pyjson.Order
 
 func ptr(n int) *int { return &n }
 
-// int64Arg is a resolved argument the tools can take; Python ints past int64 have no port.
+// int64Arg narrows a parsed integer argument to int; values past int64 are rejected (P5-DV-4).
 func int64Arg(n *big.Int) (int, error) {
 	if !n.IsInt64() || n.Int64() > math.MaxInt || n.Int64() < math.MinInt {
 		return 0, fmt.Errorf("int argument %s outside the port's 64-bit range (P5-DV-4)", n.String())
