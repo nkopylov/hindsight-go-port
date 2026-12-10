@@ -29,6 +29,7 @@ Only in harness/systest/hindsight_system_tests: harness.py
 Only in harness/systest: HARNESS.md
 Only in harness/systest: env-phase4.patch
 Only in harness/systest: phase4-prod.txt
+Only in harness/systest: phase4-racy.tsv
 Only in harness/systest: phase4-skip.tsv"
 actual=$(diff -rq -x .venv -x __pycache__ -x .pytest_cache "$scratch/tag/hindsight-system-tests" harness/systest | sort || true)
 if [ "$actual" != "$(printf '%s\n' "$expected" | sort)" ]; then

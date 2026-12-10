@@ -2,7 +2,8 @@
 # G4.7 system-tests gate (plan phase 4 §5): runs the tests of --list N times on the server of
 # HINDSIGHT_SYSTEST_{SERVER,WORKER}_CMD with the env patch of --env-patch and compares the runs with the
 # Python baseline (scripts/gates/systest_gate.py compare). --record runs the reference venv instead and
-# writes the baseline. Skip rows (--skip, nodeid<TAB>deviation<TAB>reason) are deselected on the compared side.
+# writes the baseline. Skip rows (--skip, nodeid<TAB>deviation<TAB>reason) are deselected on the compared side;
+# race rows (--racy, nodeid<TAB>deviation<TAB>failure regex<TAB>reason) may fail once, with that failure only.
 # The runs use a pg0 instance of their own (--pg0 name:port), dropped before and after, so other system-test
 # runs on the shared instance cannot claim their work or stop their database.
 #   scripts/gates/systest.sh --record --env-patch harness/systest/env-phase4.patch --list harness/systest/phase4-prod.txt
@@ -14,6 +15,7 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
 
 runs=3 record=0 env_patch='' list=harness/systest/phase4-prod.txt skip=harness/systest/phase4-skip.tsv
+racy=harness/systest/phase4-racy.tsv
 baseline=baselines/python-1.3.0/systest-phase4.json label='' pg0=hindsight-systest-gate:15497
 while [ $# -gt 0 ]; do
 	case $1 in
@@ -21,11 +23,12 @@ while [ $# -gt 0 ]; do
 	--env-patch) env_patch=$2; shift 2 ;;
 	--list) list=$2; shift 2 ;;
 	--skip) skip=$2; shift 2 ;;
+	--racy) racy=$2; shift 2 ;;
 	--baseline) baseline=$2; shift 2 ;;
 	--label) label=$2; shift 2 ;;
 	--record) record=1; shift ;;
 	--pg0) pg0=$2; shift 2 ;;
-	*) echo "usage: $0 [--record] [--env-patch F] [--list F] [--skip F] [--baseline F] [--runs N] [--label L] [--pg0 name:port]" >&2; exit 2 ;;
+	*) echo "usage: $0 [--record] [--env-patch F] [--list F] [--skip F] [--racy F] [--baseline F] [--runs N] [--label L] [--pg0 name:port]" >&2; exit 2 ;;
 	esac
 done
 
@@ -77,6 +80,6 @@ if [ "$record" = 1 ]; then
 	"$py" -I scripts/gates/systest_gate.py annotate --baseline "$baseline" --list "$list" "${patch_arg[@]}" \
 		--invariants "${invariants[@]}"
 else
-	"$py" -I scripts/gates/systest_gate.py compare --baseline "$baseline" --skip "$skip" "${patch_arg[@]}" \
+	"$py" -I scripts/gates/systest_gate.py compare --baseline "$baseline" --skip "$skip" --racy "$racy" "${patch_arg[@]}" \
 		--invariants "${invariants[@]}" --out "$out/$label.compare.json" --results "${results[@]}"
 fi

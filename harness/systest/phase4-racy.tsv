@@ -1,0 +1,3 @@
+# G4.7 race rows (plan phase 4 §5, risk R7): nodeid<TAB>deviation row<TAB>failure regex<TAB>reason. A listed test may fail
+# in at most one compared run, and only with a crash message matching the regex; any other failure gates as usual.
+tests/test_28_consolidation_serialisation.py::test_a_burst_of_requests_produces_one_pass	DV4-35	^AssertionError: a burst of 5 requests produced 2 consolidation runs	the bank's consolidation dedups only against a pending row, so a worker poll that claims the first submit before the last one locks the bank yields a second run; same race on Python 1.3.0
