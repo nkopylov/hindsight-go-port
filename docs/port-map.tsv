@@ -2001,3 +2001,19 @@ internal/retain/runtime.appendDocLabel	engine/memory_engine.py:8472	P4.7
 internal/worker.Poller.ClaimBatchInFlight	worker/poller.py:629	P4.7
 internal/retain/drivertest.workerClaimBatch	worker/poller.py:629	P4.7
 cmd/hindsight-api.closeWithin	worker/main.py:59	P4.11
+internal/reflect/tools.DefaultMentalModelsSearchMaxTokens	engine/reflect/tools.py:41	P5.11
+internal/reflect/tools.RefreshMentalModelsSearchMaxTokens	engine/reflect/tools.py:47	P5.11
+internal/reflect/tools.PageSnippet	engine/memory_engine.py:_page_snippet	P5.11
+internal/reflect/tools.stringMetadata	engine/response_models.py:as_string_metadata	P5.11
+internal/reflect/tools.memoryFact	engine/response_models.py:MemoryFact	P5.11
+internal/reflect/tools.documentMetadata	engine/reflect/tools.py:116	P5.11
+internal/reflect/tools.Tools.SearchMentalModels	engine/reflect/tools.py:131	P5.11
+internal/reflect/tools.Tools.ReadMentalModels	engine/reflect/tools.py:329	P5.11
+internal/reflect/tools.Tools.SearchObservations	engine/reflect/tools.py:393	P5.11
+internal/reflect/tools.Tools.Recall	engine/reflect/tools.py:484	P5.11
+internal/reflect/tools.ReturnedMemories	engine/reflect/tools.py:657	P5.11
+internal/reflect/tools.Tools.Expand	engine/reflect/tools.py:686	P5.11
+internal/reflect/tools.Tools.expandMemories	engine/memories/pg/expand.py:14	P5.11
+internal/reflect/tools.Tools.expandChunks	engine/memories/pg/expand.py:28	P5.11
+internal/reflect/tools.Tools.expandDocuments	engine/memories/pg/expand.py:44	P5.11
+internal/recall/pipeline.Request.CreatedAfter	engine/memory_engine.py:recall_async(created_after, created_before)	P5.11

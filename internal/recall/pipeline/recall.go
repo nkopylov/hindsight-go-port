@@ -77,6 +77,8 @@ type Request struct {
 	TagGroups          []tags.Group
 	MinScores          *MinScores
 	TemporalWindow     *temporal.Window
+	// CreatedAfter and CreatedBefore bound updated_at, exclusive.
+	CreatedAfter, CreatedBefore *time.Time
 	// Reranking "" is cross_encoder.
 	Reranking string
 
@@ -486,7 +488,8 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 	q := recall.UnifiedQuery{
 		BankID: req.BankID, FactTypes: st.factTypes, QueryEmbedding: pyfmt.ReprFloatList(embedding),
 		QueryText: req.Query, Limit: st.thinkingBudget, TemporalWindow: window,
-		Filter:           recall.Filter{Tags: req.Tags, TagsMatch: req.TagsMatch, TagGroups: req.TagGroups},
+		Filter: recall.Filter{Tags: req.Tags, TagsMatch: req.TagsMatch, TagGroups: req.TagGroups,
+			CreatedAfter: req.CreatedAfter, CreatedBefore: req.CreatedBefore},
 		EnableTextSearch: st.enableTextSearch, EnableGraph: st.enableGraph,
 	}
 	if req.MinScores != nil {
