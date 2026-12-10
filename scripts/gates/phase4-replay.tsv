@@ -1,7 +1,23 @@
 # G4.5/G4.6 replay registry (scripts/gates/phase4-replay.sh, P4.29): consolidation set, "+consolidation" set,
 # and the phase-0 synthetic and LoCoMo recordings (real gpt-6-luna, consolidation on) on the phase-4 profile.
-# Columns are tab-separated.
+# Columns are tab-separated. The queue set (P4.28) is the base Q set recorded against hsfakellm (P4.1).
 # scenario	set	profile
+Q01-retry-500	queue	exact-queue
+Q02-defer-429-reset	queue	exact-queue
+Q03-embeddings-unavailable	queue	exact-queue
+Q04-non-retryable-auth	queue	exact-queue
+Q05-bank-deleted-during-retain	queue	exact-queue
+Q06-append-conflict	queue	exact-queue
+Q07-cancel-pending-processing	queue	exact-queue
+Q08-retry-parent	queue	exact-queue
+Q09-retries-exhausted	queue	exact-queue
+Q10-wall-timeout	queue	exact-queue
+Q11-restart-recovery	queue	exact-queue
+Q11b-recovery-crash-state	queue	exact-queue
+Q12-cancel-parked-retry	queue	exact-queue
+Q13-pools-priority	queue	exact-queue-pools
+Q14-integrity-fk	queue	exact-queue
+Q15-cancel-checkpoint	queue	exact-queue
 C01-hermes-shared-append	consolidation	exact-queue-consol
 C02-combined-and-no-scopes	consolidation	exact-queue-consol
 C03-per-tag	consolidation	exact-queue-consol

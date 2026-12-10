@@ -33,6 +33,8 @@ func SQLMultisets(dir string) (out map[string]map[string]int, ok bool, err error
 		step := s.Step
 		if llmTracePatch.MatchString(s.SQL) {
 			step = StepTracePatches
+		} else if llmRequestsInsert.MatchString(s.SQL) {
+			step = StepTraceRows
 		} else if workerRecovery(s.SQL) {
 			step = StepWorkerRecovery
 		}
@@ -56,10 +58,15 @@ func SQLMultisets(dir string) (out map[string]map[string]int, ok bool, err error
 		case (canon == "COMMIT" || canon == "ROLLBACK") && inTx:
 			delete(open, s.Session)
 			if len(txn) > 1 && !idleClaimPass(txn[1:]) {
+				step := s.Step
+				if recoveryTxn(txn[1:]) {
+					step = StepWorkerRecovery
+				}
 				for _, t := range txn {
-					t.Step = s.Step
+					t.Step = step
 					add(t)
 				}
+				s.Step = step
 				add(s)
 			}
 		case SQLNoise(s.SQL) || startupProbeRow(s):
@@ -126,8 +133,12 @@ const StepTracePatches = "~llm-trace-patches"
 
 var llmTracePatch = regexp.MustCompile(`^\s*WITH target AS MATERIALIZED \(SELECT id FROM (?:\S+\.)?llm_requests WHERE bank_id = \$1 AND trace_id = \$2 ORDER BY id FOR UPDATE\) UPDATE (?:\S+\.)?llm_requests t SET metadata = t\.metadata \|\| \$3::jsonb`)
 
+// StepTraceRows collects the run's llm_requests row inserts, written by the same flush timer (H-48).
+const StepTraceRows = "~llm-trace-rows"
+
 // StepWorkerRecovery collects the statements of the worker's startup recovery, which runs beside
-// the poll loop while the server becomes ready, so its step follows wall time too (H-45).
+// the poll loop while the server becomes ready, so its step follows wall time too (H-45); a transaction
+// holding one of them counts there whole (H-48).
 const StepWorkerRecovery = "~worker-recovery"
 
 var workerRecoveryPrefixes = []string{
@@ -135,6 +146,19 @@ var workerRecoveryPrefixes = []string{
 	"UPDATE async_operations SET status = 'pending', worker_id = NULL, claimed_at = NULL, retry_count = COALESCE(retry_count, 0) + 1, updated_at = now() WHERE status = 'processing' AND worker_id = $1",
 	"UPDATE async_operations SET status = 'failed', worker_id = NULL, claimed_at = NULL, error_message = 'exceeded max recovery attempts",
 	"SELECT parent.operation_id, parent.bank_id FROM async_operations parent WHERE parent.operation_type = 'batch_retain' AND parent.status = 'pending' AND parent.task_payload IS NULL",
+	"SELECT status FROM async_operations WHERE operation_id = $1 FOR UPDATE",
+	"UPDATE async_operations SET status = 'pending', worker_id = NULL, claimed_at = NULL, updated_at = now() WHERE operation_id = $1 AND status = 'processing'",
+}
+
+// recoveryParentRollUp opens the transaction in which recovery rolls a given-up child up to its parent;
+// a terminal write runs the same read after its own UPDATE.
+const recoveryParentRollUp = "SELECT result_metadata, bank_id FROM async_operations WHERE operation_id = $1"
+
+func recoveryTxn(stmts []SQLStatement) bool {
+	if len(stmts) > 0 && strings.TrimSpace(stmts[0].SQL) == recoveryParentRollUp {
+		return true
+	}
+	return slices.ContainsFunc(stmts, func(t SQLStatement) bool { return workerRecovery(t.SQL) })
 }
 
 func workerRecovery(q string) bool {

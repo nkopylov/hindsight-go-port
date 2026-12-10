@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
-# G4.5 + G4.6 replay gate for the consolidation sets (plan phase 4 §5, P4.29): every scenario of
-# scripts/gates/phase4-replay.tsv (corpus/phase4/consolidation and corpus/phase4/plus-consolidation recorded
-# against hsfakellm by P4.3, the phase-0 synthetic and LoCoMo scenarios recorded live with consolidation on)
-# replayed from the committed fixtures under the row's profile. Per scenario: two Python replays that must be
+# G4.5 + G4.6 replay gate for the queue and consolidation sets (plan phase 4 §5, P4.28, P4.29): every scenario of
+# scripts/gates/phase4-replay.tsv (corpus/phase4/queue recorded against hsfakellm by P4.1 and P4.28,
+# corpus/phase4/consolidation and corpus/phase4/plus-consolidation recorded against hsfakellm by P4.3, the phase-0
+# synthetic and LoCoMo scenarios recorded live with consolidation on) replayed from the committed fixtures under the
+# row's profile. Per scenario: two Python replays that must be
 # identical (dump, responses, requests and per-step SQL), one Go replay (its own worker runs every task type,
 # consolidation included), and the Python-vs-Go compare, whose differences must all be accepted rows of
 # scripts/gates/phase4-replay.accepted.tsv. A replay miss or extra call fails the run itself, and so does an
 # invariant violation (G4.6: after every step that ends quiescent, --invariants-each-step). Scenarios of
 # scripts/gates/phase4-replay.pending.tsv are reported as pending; --full runs them.
 #
-#   scripts/gates/phase4-replay.sh [--full] [--sets consolidation,plus-consolidation,synthetic,locomo]
+#   scripts/gates/phase4-replay.sh [--full] [--sets queue,consolidation,plus-consolidation,synthetic,locomo]
 #                                  [--only C01,S13-long-document,...] [--out DIR] [--keep]
 #
 # Output in DIR (default out/phase4-replay): <scenario>/{py,go,control.json,compare.json,verify-first.json,result.json} and

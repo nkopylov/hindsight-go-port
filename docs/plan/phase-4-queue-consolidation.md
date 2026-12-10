@@ -626,6 +626,12 @@ Python не стартует (config.py:5039–5046), а при резерве 1
   дампа `async_operations` для F10 — внутри групп с равным
   `created_at` порядок захвата сравнивается как множество (DV4-3).
 - Проверка: G4.5 на наборе queue.
+- Факт (2026-12-10): набор `queue` (Q01–Q15 с Q11b, Q13 на `exact-queue-pools`) — строки
+  `scripts/gates/phase4-replay.tsv`, гейт `scripts/gates/phase4-replay.sh --sets queue`; записи Q13 —
+  `recordings/phase4/pools/` (hsfakellm). Правило F10 держат замороженные часы, метки `hsdump` по содержимому и
+  `order: time` списка операций (`TestClaimOrderTiesAsSet`). Q13 перестроен: warm и hot ставятся, пока заняты все
+  слоты, и каждый захват — в фиксированной точке; вставки трассы `llm_requests` и транзакции стартового
+  восстановления считаются по прогону (H-48).
 
 **P4.29 — Replay-гейт консолидации и набора «+consolidation»** [P4.3, P4.23] [CLOUD-OK, 2.5]
 - Цикл отладки до 0 промахов и пустых диффов на синтетике, LoCoMo, C01–C15 и Q/M/W-наборе «+consolidation»

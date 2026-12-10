@@ -105,8 +105,8 @@ func TestSQLMultisetsDropsStartupProbeRow(t *testing.T) {
 	if err != nil || !ok {
 		t.Fatal(ok, err)
 	}
-	if len(m) != 1 || m["02"][ins] != 1 {
-		t.Fatalf("multisets = %v, want only step 02 with the retain row", m)
+	if len(m) != 1 || m[StepTraceRows][ins] != 1 {
+		t.Fatalf("multisets = %v, want only the retain row, counted per run", m)
 	}
 }
 
@@ -129,11 +129,51 @@ func TestSQLMultisetsPutsATransactionInItsCommitStep(t *testing.T) {
 	}
 }
 
+func TestSQLMultisetsCountsRecoveryTransactionsPerRun(t *testing.T) {
+	dir := t.TempDir()
+	giveUp := "UPDATE async_operations SET status = 'failed', worker_id = NULL, claimed_at = NULL, error_message = 'exceeded max recovery attempts (retry_count >= 3)' WHERE operation_id = $1"
+	parent := "SELECT result_metadata, bank_id FROM async_operations WHERE operation_id = $1"
+	lock := "SELECT status FROM async_operations WHERE operation_id = $1 FOR UPDATE"
+	siblings := "SELECT status, error_message FROM async_operations WHERE bank_id = $1 AND result_metadata::jsonb @> $2::jsonb"
+	terminal := "UPDATE async_operations SET status = 'completed', error_message = NULL, completed_at = now(), updated_at = now() WHERE operation_id = $1 AND status = 'processing'"
+	reset := "UPDATE async_operations SET status = 'pending', worker_id = NULL, claimed_at = NULL, updated_at = now() WHERE operation_id = $1 AND status = 'processing' AND (claimed_at IS NULL OR claimed_at < $2)"
+	lines := []string{
+		`{"step":"04","session":"r","sql":"` + reset + `"}`,
+		`{"step":"04","session":"r","sql":"` + giveUp + `"}`,
+		`{"step":"04","session":"r","sql":"BEGIN;"}`,
+		`{"step":"04","session":"r","sql":"` + parent + `"}`,
+		`{"step":"05","session":"r","sql":"COMMIT;"}`,
+		`{"step":"05","session":"r","sql":"BEGIN;"}`,
+		`{"step":"05","session":"r","sql":"` + lock + `"}`,
+		`{"step":"05","session":"r","sql":"` + siblings + `"}`,
+		`{"step":"06","session":"r","sql":"COMMIT;"}`,
+		`{"step":"06","session":"w","sql":"BEGIN;"}`,
+		`{"step":"06","session":"w","sql":"` + terminal + `"}`,
+		`{"step":"06","session":"w","sql":"` + parent + `"}`,
+		`{"step":"06","session":"w","sql":"COMMIT;"}`,
+	}
+	if err := os.WriteFile(filepath.Join(dir, SQLFile), []byte(strings.Join(lines, "\n")+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	m, ok, err := SQLMultisets(dir)
+	if err != nil || !ok {
+		t.Fatal(ok, err)
+	}
+	rec := m[StepWorkerRecovery]
+	if len(m) != 2 || rec["BEGIN"] != 2 || rec["COMMIT"] != 2 || rec[reset] != 1 || rec[giveUp] != 1 || rec[parent] != 1 || rec[lock] != 1 ||
+		rec[siblings] != 1 || m["06"][parent] != 1 || m["06"][terminal] != 1 || m["06"]["BEGIN"] != 1 {
+		t.Fatalf("got %v", m)
+	}
+}
+
 func TestSQLMultisetsCountsBackgroundWritesPerRun(t *testing.T) {
 	dir := t.TempDir()
 	recovery := "SELECT parent.operation_id, parent.bank_id FROM async_operations parent WHERE parent.operation_type = 'batch_retain' AND parent.status = 'pending' AND parent.task_payload IS NULL AND NOT EXISTS (SELECT 1)"
 	patch := "WITH target AS MATERIALIZED (SELECT id FROM <schema>.llm_requests WHERE bank_id = $1 AND trace_id = $2 ORDER BY id FOR UPDATE) UPDATE <schema>.llm_requests t SET metadata = t.metadata || $3::jsonb FROM target WHERE t.id = target.id"
+	row := "INSERT INTO <schema>.llm_requests (id, bank_id) VALUES ($1, $2)"
 	lines := []string{
+		`{"step":"02","session":"c","sql":"` + row + `"}`,
+		`{"step":"04","session":"c","sql":"` + row + `"}`,
 		`{"step":"02","session":"a","sql":"` + patch + `"}`,
 		`{"step":"03","session":"a","sql":"` + patch + `"}`,
 		`{"step":"03","session":"a","sql":"SELECT x"}`,
@@ -147,7 +187,7 @@ func TestSQLMultisetsCountsBackgroundWritesPerRun(t *testing.T) {
 	if err != nil || !ok {
 		t.Fatal(ok, err)
 	}
-	if len(m) != 3 || m[StepTracePatches][patch] != 2 || m[StepWorkerRecovery][recovery] != 2 || m["03"]["SELECT x"] != 1 {
+	if len(m) != 4 || m[StepTracePatches][patch] != 2 || m[StepTraceRows][row] != 2 || m[StepWorkerRecovery][recovery] != 2 || m["03"]["SELECT x"] != 1 {
 		t.Fatalf("got %v", m)
 	}
 }
