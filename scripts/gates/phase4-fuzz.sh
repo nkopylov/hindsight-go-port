@@ -26,6 +26,8 @@ areas=(
 	"consolidation ./internal/consolidation/core ^TestOracleCore$"
 	"consolidation-prompts ./internal/prompts/consolidation ^TestOracleBatch$"
 	"consolidation-reask ./internal/prompts/consolidation ^TestOracleReask$ 10000"
+	"queue-slots ./internal/worker ^TestOracleAvailableSlots$"
+	"worker-outcomes ./internal/worker ^TestOracle(DispatchMatrix|ErrorPredicates|PydanticFormat|Backoff)$"
 )
 
 selected() { [ -z "$only" ] || [[ $only == *",$1,"* ]]; }
@@ -39,7 +41,7 @@ for entry in "${areas[@]}"; do
 	[ -n "$cap" ] && [ "$n" -gt "$cap" ] && n=$cap
 	echo "== $area ($pkg, $n cases per target)"
 	HS_ORACLE=1 HS_ORACLE_CASES=$n go test -tags oracle -count=1 -timeout 60m -v -run "$run" "$pkg" \
-		-args -oracle.seed="$seed" 2>&1 | grep -E '^(=== RUN|--- |    .*(cases|seed|mismatch)|ok|FAIL|panic)'
+		-args -oracle.n="$n" -oracle.seed="$seed" 2>&1 | grep -E '^(=== RUN|--- |    .*(cases|seed|mismatch)|ok|FAIL|panic)'
 	[ "${PIPESTATUS[0]}" -eq 0 ] || status=1
 done
 [ "$ran" -gt 0 ] || { echo "phase4-fuzz: no area selected" >&2; exit 2; }
