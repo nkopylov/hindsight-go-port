@@ -45,7 +45,10 @@ type runOpts struct {
 	retains         int
 	soakRetainEvery time.Duration
 	cpus            string
+	arch            string
+	rev             string
 	sets            map[string]string
+	pySets          map[string]string
 	debugHostPort   int
 }
 
@@ -63,7 +66,7 @@ func (s setFlag) Set(v string) error {
 
 func runCmd(args []string) error {
 	fs := flag.NewFlagSet("hsload", flag.ExitOnError)
-	o := &runOpts{sets: setFlag{}}
+	o := &runOpts{sets: setFlag{}, pySets: setFlag{}}
 	suites := fs.String("suite", "all", "all, or a comma list of idle, recall, retain, soak")
 	fs.StringVar(&o.out, "out", "", "output directory, recreated (required)")
 	fs.StringVar(&o.bank, "bank", "family10", "seeded data: family10 (one Hermes bank of --seed-units units) or locomo10 (one bank per LoCoMo conversation)")
@@ -81,7 +84,10 @@ func runCmd(args []string) error {
 	fs.DurationVar(&o.soakRetainEvery, "soak-retain-every", 3*time.Minute, "soak suite: one Hermes append retain this often")
 	fs.DurationVar(&o.interval, "interval", 5*time.Second, "sampling interval")
 	fs.StringVar(&o.cpus, "cpus", "2", "docker --cpus of the Go container")
+	fs.StringVar(&o.arch, "arch", "", "Go binary and container architecture (amd64 or arm64; default: docker's own)")
+	fs.StringVar(&o.rev, "rev", "", "build the Go server from this git revision (git archive) instead of the working tree")
 	fs.Var(setFlag(o.sets), "set", "Go server env override KEY=VALUE (repeatable)")
+	fs.Var(setFlag(o.pySets), "py-set", "Python server env override KEY=VALUE (repeatable)")
 	_ = fs.Parse(args)
 	if o.out == "" || fs.NArg() > 0 {
 		return errors.New("usage: hsload [--suite all|idle,recall,retain,soak] --out DIR [flags]; hsload check DIR")
@@ -125,9 +131,11 @@ type runInfo struct {
 	Restore       string            `json:"restore,omitempty"`
 	Suites        []string          `json:"suites"`
 	GoArch        string            `json:"go_arch"`
+	GoRev         string            `json:"go_rev"`
 	Cpus          string            `json:"cpus"`
 	GoBinaryBytes int64             `json:"go_binary_bytes"`
 	GoEnvDelta    map[string]string `json:"go_env_overrides,omitempty"`
+	PyEnvDelta    map[string]string `json:"py_env_overrides,omitempty"`
 	BankUnits     map[string]int    `json:"bank_units"`
 	SeedSeconds   float64           `json:"seed_seconds,omitempty"`
 	Sources       string            `json:"llm_sources"`
@@ -142,8 +150,8 @@ func (s *stack) runAll(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	info := runInfo{Bank: s.o.bank, Suites: s.o.suites, GoArch: s.goArch, Cpus: s.o.cpus,
-		GoEnvDelta: s.o.sets, Sources: "hsfakellm in process: deterministic chat answers (retain extraction, consolidation) and devstub embeddings; no recordings, no paid calls"}
+	info := runInfo{Bank: s.o.bank, Suites: s.o.suites, GoArch: s.goArch, GoRev: s.goRev, Cpus: s.o.cpus,
+		GoEnvDelta: s.o.sets, PyEnvDelta: s.o.pySets, Sources: "hsfakellm in process: deterministic chat answers (retain extraction, consolidation) and devstub embeddings; no recordings, no paid calls"}
 	if st, err := os.Stat(filepath.Join(s.bin, "linux", "hindsight-api")); err == nil {
 		info.GoBinaryBytes = st.Size()
 	}

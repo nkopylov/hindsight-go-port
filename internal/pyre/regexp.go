@@ -2,14 +2,16 @@ package pyre
 
 import (
 	"strings"
+	"sync"
 
 	"github.com/dlclark/regexp2"
 )
 
 // Regexp is a compiled Python pattern. Positions are code point offsets, as in Python.
 type Regexp struct {
-	re, adv *regexp2.Regexp
-	names   map[string]int
+	re    *regexp2.Regexp
+	adv   func() *regexp2.Regexp
+	names map[string]int
 }
 
 // Match is one match; Start and End are code point offsets into the searched string.
@@ -59,10 +61,9 @@ func CompileClasses(pattern string, cls *Classes) (*Regexp, error) {
 	if err != nil {
 		return nil, err
 	}
-	adv, err := regexp2.Compile("(?:"+tr+`)(?!\G)`, regexp2.None)
-	if err != nil {
-		return nil, err
-	}
+	adv := sync.OnceValue(func() *regexp2.Regexp {
+		return regexp2.MustCompile("(?:"+re.String()+`)(?!\G)`, regexp2.None)
+	})
 	return &Regexp{re: re, adv: adv, names: names}, nil
 }
 
@@ -93,7 +94,7 @@ func (re *Regexp) FindIter(s string, pos, endpos int) []*Match {
 	for p <= len(rs) {
 		r := re.re
 		if advance {
-			r = re.adv
+			r = re.adv()
 		}
 		m := re.find(r, rs, p)
 		if m == nil {

@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -43,6 +44,8 @@ type stack struct {
 	refPy   string
 	flash   string
 	goArch  string
+	goRev   string
+	image   string
 	hostNet bool // Linux: the container shares the host network; macOS: published ports and host.docker.internal
 
 	fake   *fakellm.Running
@@ -120,15 +123,26 @@ func (s *stack) prepare(ctx context.Context) error {
 	if s.goArch == "" {
 		return fmt.Errorf("docker architecture %q", arch)
 	}
+	if s.o.arch != "" {
+		if s.o.arch != "amd64" && s.o.arch != "arm64" {
+			return fmt.Errorf("--arch: want amd64 or arm64, got %q", s.o.arch)
+		}
+		s.goArch = s.o.arch
+	}
+	s.image = image + "-" + s.goArch
+	src, err := s.goSource(ctx)
+	if err != nil {
+		return err
+	}
 	build := exec.CommandContext(ctx, "go", "build", "-trimpath", "-o", filepath.Join(s.bin, "linux")+"/", "./cmd/hindsight-api")
-	build.Dir, build.Env = s.root, append(os.Environ(), "GOOS=linux", "GOARCH="+s.goArch, "CGO_ENABLED=0")
+	build.Dir, build.Env = src, append(os.Environ(), "GOOS=linux", "GOARCH="+s.goArch, "CGO_ENABLED=0")
 	if out, err := build.CombinedOutput(); err != nil {
 		return fmt.Errorf("build hindsight-api linux/%s: %w\n%s", s.goArch, err, out)
 	}
 	if _, err := run(ctx, s.root, "go", "build", "-o", s.bin+"/", "./cmd/hsfront"); err != nil {
 		return err
 	}
-	if _, err := run(ctx, s.root, "docker", "build", "-q", "-t", image, filepath.Join(s.root, "tools", "hsload", "container")); err != nil {
+	if _, err := run(ctx, s.root, "docker", "build", "-q", "--platform", "linux/"+s.goArch, "-t", s.image, filepath.Join(s.root, "tools", "hsload", "container")); err != nil {
 		return err
 	}
 
@@ -153,6 +167,39 @@ func (s *stack) prepare(ctx context.Context) error {
 		return err
 	}
 	return nil
+}
+
+// goSource is the tree the Go server is built from: an export of --rev, or the working tree
+// (its HEAD, marked +dirty when Go sources differ from it).
+func (s *stack) goSource(ctx context.Context) (string, error) {
+	if s.o.rev == "" {
+		head, err := run(ctx, s.root, "git", "rev-parse", "HEAD")
+		if err != nil {
+			return "", err
+		}
+		s.goRev = strings.TrimSpace(string(head))
+		dirty, err := run(ctx, s.root, "git", "status", "--porcelain", "--", "cmd", "internal", "go.mod", "go.sum")
+		if err != nil {
+			return "", err
+		}
+		if len(bytes.TrimSpace(dirty)) > 0 {
+			s.goRev += "+dirty"
+		}
+		return s.root, nil
+	}
+	rev, err := run(ctx, s.root, "git", "rev-parse", "--verify", s.o.rev+"^{commit}")
+	if err != nil {
+		return "", err
+	}
+	s.goRev = strings.TrimSpace(string(rev))
+	src := filepath.Join(s.work, "src")
+	if err := os.MkdirAll(src, 0o755); err != nil {
+		return "", err
+	}
+	if _, err := run(ctx, s.root, "sh", "-c", `git archive --format=tar "$1" go.mod go.sum cmd internal prompts | tar -x -C "$2"`, "sh", s.goRev, src); err != nil {
+		return "", err
+	}
+	return src, nil
 }
 
 // hostURL is a host loopback URL as the Go container reaches it.
@@ -220,6 +267,9 @@ func (s *stack) envs(pyPort, goPort int) (py, goEnv []string, err error) {
 		"HSRUN_PROXY_URL": fakeBase, "HSRUN_FLASHRANK_CACHE": s.flash})
 	if err != nil {
 		return nil, nil, err
+	}
+	for _, k := range slices.Sorted(maps.Keys(s.o.pySets)) {
+		py = setEnv(py, k, s.o.pySets[k])
 	}
 	goEnv, err = prof.Expand(map[string]string{"HSRUN_PORT": strconv.Itoa(goPort), "HSRUN_DATABASE_URL": s.hostURL(s.pg.DatabaseURL()),
 		"HSRUN_PROXY_URL": s.fakeIn, "HSRUN_FLASHRANK_CACHE": "/nonexistent"})
@@ -317,7 +367,7 @@ func (s *stack) startGo(ctx context.Context, goPort int, env []string) error {
 		args = append(args, "-p", fmt.Sprintf("127.0.0.1:%d:%d", goPort, goPort), "-p", fmt.Sprintf("127.0.0.1:%d:%d", dbg, debugPort))
 		s.dbgURL = "http://127.0.0.1:" + strconv.Itoa(dbg)
 	}
-	args = append(args, image, containerBin+"/hindsight-api")
+	args = append(args, "--platform", "linux/"+s.goArch, s.image, containerBin+"/hindsight-api")
 	if _, err := run(ctx, s.root, "docker", args...); err != nil {
 		return err
 	}
