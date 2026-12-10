@@ -39,7 +39,8 @@ type MentalModel struct {
 }
 
 // Field is one frontmatter key. Value is nil (skipped), a string, a []string (skipped when
-// empty), or a scalar rendered as Python's str(): bool, int, int64, float64, time.Time.
+// empty), or a scalar rendered through pyfmt.Repr (time.Time with a space separator): bool, int,
+// int64, float64, time.Time.
 type Field struct {
 	Key   string
 	Value any
