@@ -11,8 +11,8 @@ import (
 	"math/rand/v2"
 	"strings"
 	"testing"
-	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/oracle"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/oracle/oracletest"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
@@ -403,7 +403,8 @@ func shapeOutcome(t testing.TB, res oracle.Result) string {
 func TestOracle(t *testing.T) {
 	pool := oracletest.Pool(t, oracle.Options{})
 	r, n := oracletest.Rand(t), oracletest.N()
-	deadline := time.Now().Add(*fuzzFor)
+	mono := clock.Monotonic{}
+	deadline := mono.Now().Add(*fuzzFor)
 	total, errorsSeen, mismatches, rounds := 0, map[string]int{}, 0, 0
 	for {
 		rounds++
@@ -444,7 +445,7 @@ func TestOracle(t *testing.T) {
 			}
 		}
 		total += 2 * n
-		if mismatches > 0 || !time.Now().Before(deadline) {
+		if mismatches > 0 || !mono.Now().Before(deadline) {
 			break
 		}
 	}

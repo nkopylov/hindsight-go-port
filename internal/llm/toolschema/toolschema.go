@@ -628,7 +628,7 @@ func joinedUserTurns(messages []any, keepParts bool) []any {
 	for _, raw := range messages {
 		m := raw.(*pyjson.OrderedMap)
 		if len(out) > 0 && get(m, "role") == "user" && get(out[len(out)-1].(*pyjson.OrderedMap), "role") == "user" {
-			var first, second any = get(out[len(out)-1].(*pyjson.OrderedMap), "content"), get(m, "content")
+			first, second := get(out[len(out)-1].(*pyjson.OrderedMap), "content"), get(m, "content")
 			if keepParts {
 				first, second = asParts(first), asParts(second)
 			}

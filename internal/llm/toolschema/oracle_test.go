@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"math"
 	"math/rand/v2"
 	"strings"
 	"testing"
@@ -148,7 +149,7 @@ func jvalue(r *rand.Rand, depth int) any {
 	case 1:
 		return r.IntN(2) == 0
 	case 2:
-		return []any{int64(0), int64(-3), int64(7), int64(1) << 40, 1.5, -0.0, 1e20}[r.IntN(7)]
+		return []any{int64(0), int64(-3), int64(7), int64(1) << 40, 1.5, math.Copysign(0, -1), 1e20}[r.IntN(7)]
 	case 3, 4:
 		return text(r, 0, 4)
 	case 5:
@@ -219,7 +220,7 @@ func genMessages(r *rand.Rand) []any {
 		case 2:
 			calls := make([]any, 1+r.IntN(2))
 			for i := range calls {
-				var args any = []any{dumps(om("query", text(r, 0, 3))), "{bad", om("query", "q"), nil}[r.IntN(4)]
+				args := []any{dumps(om("query", text(r, 0, 3))), "{bad", om("query", "q"), nil}[r.IntN(4)]
 				fn := om("name", toolNames[r.IntN(len(toolNames))], "arguments", args)
 				if args == nil && r.IntN(2) == 0 {
 					fn = om("name", toolNames[r.IntN(len(toolNames))])
@@ -274,8 +275,6 @@ type tcase struct {
 	// run is the Go answer: a JSON value, or an error whose PyClass and text Python must raise.
 	run func() (any, error)
 }
-
-func strPtr(s string) *string { return &s }
 
 func optStr(p *string) any {
 	if p == nil {
@@ -340,7 +339,7 @@ func genCase(r *rand.Rand) tcase {
 	case 4:
 		calls := make([]any, r.IntN(3))
 		for i := range calls {
-			var args any = []any{dumps(om("query", text(r, 0, 3))), om("query", "q"), "{bad", nil, "[1, 2]"}[r.IntN(5)]
+			args := []any{dumps(om("query", text(r, 0, 3))), om("query", "q"), "{bad", nil, "[1, 2]"}[r.IntN(5)]
 			fn := om("name", append(cloneStrings(toolNames), "")[r.IntN(len(toolNames)+1)], "arguments", args)
 			switch r.IntN(10) {
 			case 0:
