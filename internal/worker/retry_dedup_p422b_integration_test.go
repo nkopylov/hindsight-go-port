@@ -113,7 +113,7 @@ func consolidationPayload(bankID, opID string) *pyjson.OrderedMap {
 	return p
 }
 
-// op is _insert_consolidation_op.
+// op inserts a consolidation operation of the bank with the given status.
 func (r *retryDedupEnv) op(bankID, status string) string {
 	id := ids.NewUUID().String()
 	text, err := pyjson.Dumps(consolidationPayload(bankID, id), pyjson.Options{})
@@ -125,7 +125,7 @@ func (r *retryDedupEnv) op(bankID, status string) string {
 	return id
 }
 
-// execute is execute_task with _handle_consolidation raising failure.
+// execute runs the operation with the consolidation handler failing with failure.
 func (r *retryDedupEnv) execute(bankID, opID string, retryCount int, failure error) error {
 	r.failure = failure
 	p := consolidationPayload(bankID, opID)
@@ -162,7 +162,6 @@ func wantRetryAt(t *testing.T, err error) *tasks.RetryTaskAt {
 	return ra
 }
 
-// TestConsolidationRetryDedupByBankUpstream ports test_consolidation_retry_dedup_by_bank.py.
 func TestConsolidationRetryDedupByBankUpstream(t *testing.T) {
 	r := newRetryDedupEnv(t)
 	t.Run("RetrySkippedWhenOtherPendingConsolidationExists", func(t *testing.T) {

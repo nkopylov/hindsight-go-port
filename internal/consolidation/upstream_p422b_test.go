@@ -35,8 +35,7 @@ func (b *budgetLLM) Call(_ context.Context, r llm.Request) (llm.Result, error) {
 	return llm.Result{Content: &core.FactBatchResponse{Facts: []core.FactDecision{}, Deletes: []core.DeleteAction{}}}, nil
 }
 
-// budgetConfig is the upstream mock_config: 3 attempts, no per-call retry cap or token cap,
-// strict schema off, temperature 0.
+// budgetConfig is 3 attempts, no per-call retry cap or token cap, strict schema off, temperature 0.
 func budgetConfig() *Config {
 	cfg := dedupConfig(1.0)
 	cfg.MaxAttempts = 3
@@ -57,7 +56,6 @@ func runBudget(t *testing.T, cfg *Config, err error) (*BatchLLMResult, *budgetLL
 
 func intp(n int) *int { return &n }
 
-// TestRetryBudgetUpstream ports test_consolidation_retry_budget.py::TestConsolidationRetryBudget.
 func TestRetryBudgetUpstream(t *testing.T) {
 	t.Run("ConfigurableMaxAttempts", func(t *testing.T) {
 		cfg := budgetConfig()
@@ -143,8 +141,6 @@ func schemaValidationError() error {
 		{Loc: []any{"creates"}, Type: "list_type", Msg: "Input should be a valid list", Input: "not-a-list"}}}
 }
 
-// TestFailureClassificationUpstream ports
-// test_consolidation_retry_budget.py::TestConsolidationFailureClassification.
 func TestFailureClassificationUpstream(t *testing.T) {
 	t.Run("QuotaDeferPropagatesInsteadOfFailingTheBatch", func(t *testing.T) {
 		at := time.Date(2030, 1, 1, 0, 0, 0, 0, time.UTC)
@@ -197,7 +193,6 @@ func TestFailureClassificationUpstream(t *testing.T) {
 	})
 }
 
-// test_consolidation_batch_failure_visibility.py::test_schema_validation_failure_is_fail_fast
 func TestSchemaValidationFailureIsFailFast(t *testing.T) {
 	if c := ClassifyBatchFailure(schemaValidationError()); c != FailFast {
 		t.Fatalf("got %s", c)
@@ -219,7 +214,6 @@ func sameDT(a, b *pyiso.DateTime) bool {
 	return a.Time().Equal(b.Time())
 }
 
-// TestAggregateSourceFieldsUpstream ports test_consolidation.py::TestAggregateSourceFields.
 func TestAggregateSourceFieldsUpstream(t *testing.T) {
 	agg := func(t *testing.T, src []core.SourceFields, tagList []string) core.SourceAggregation {
 		t.Helper()
@@ -289,7 +283,6 @@ type recallTimeout struct{}
 
 func (recallTimeout) Error() string { return "simulated DB command timeout" }
 
-// TestGatherOrCancelUpstream ports the three unit tests of test_consolidation_failure_isolation.py.
 func TestGatherOrCancelUpstream(t *testing.T) {
 	t.Run("ReturnsResultsInOrder", func(t *testing.T) {
 		out := make([]int, 3)
@@ -351,7 +344,6 @@ func TestGatherOrCancelUpstream(t *testing.T) {
 	})
 }
 
-// test_consolidation.py::test_consolidation_prompt_split_is_cacheable_and_complete
 func TestConsolidationPromptSplitIsCacheableAndComplete(t *testing.T) {
 	sys, err := cprompts.SystemPrompt("")
 	if err != nil {
@@ -390,8 +382,8 @@ func TestConsolidationPromptSplitIsCacheableAndComplete(t *testing.T) {
 	}
 }
 
-// test_consolidation.py::test_action_source_fact_ids_drop_repeats. Go builds actions only in
-// ToActions, so the repeats come from an answer that cites the same facts over and over.
+// Actions are built only in ToActions, so the repeats come from an answer that cites the same
+// facts over and over.
 func TestActionSourceFactIDsDropRepeats(t *testing.T) {
 	order := append(append(make([]string, 0, 1003), strings.Split(strings.Repeat("a,", 1000), ",")[:1000]...), "b", "a", "c")
 	never := func(string, string) bool { return false }
@@ -424,7 +416,6 @@ func TestActionSourceFactIDsDropRepeats(t *testing.T) {
 	}
 }
 
-// test_consolidation.py::test_build_observations_for_llm_shows_each_source_once
 func TestBuildObservationsForLLMShowsEachSourceOnce(t *testing.T) {
 	src := append(strings.Split(strings.Repeat("f1,", 3000), ",")[:3000], "f2")
 	out, err := cprompts.ObservationsForLLM([]cprompts.Observation{{ID: "obs", Text: "Alice hikes.", SourceFactIDs: src}},
@@ -456,8 +447,6 @@ func configurableFields() []string {
 	return out
 }
 
-// test_consolidation.py::test_observations_mission_config and the two max_observations_per_scope
-// config tests.
 func TestConsolidationConfigUpstream(t *testing.T) {
 	t.Run("ObservationsMissionConfig", func(t *testing.T) {
 		cfg, err := config.Load([]string{"HINDSIGHT_API_OBSERVATIONS_MISSION=Weekly sprint summaries only."})

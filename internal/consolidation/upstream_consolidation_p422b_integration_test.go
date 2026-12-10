@@ -37,8 +37,6 @@ func (s *stack) recallFacts(bankID, query string, factTypes []string, tagList []
 
 func hasTag(r obsRow, tag string) bool { return slices.Contains(r.Tags, tag) }
 
-// TestConsolidationIntegrationUpstream ports test_consolidation.py::TestConsolidationIntegration
-// (the three hs_llm_core judge tests are skipped in the TSV).
 func TestConsolidationIntegrationUpstream(t *testing.T) {
 	s := newStack(t)
 	t.Run("CreatesObservationAfterRetain", func(t *testing.T) {
@@ -102,7 +100,6 @@ func TestConsolidationIntegrationUpstream(t *testing.T) {
 	})
 }
 
-// test_consolidation.py::TestConsolidationDisabled::test_consolidation_returns_disabled_status
 func TestConsolidationDisabledUpstream(t *testing.T) {
 	s := newStack(t)
 	b := s.bank("test-consolidation-disabled")
@@ -111,7 +108,6 @@ func TestConsolidationDisabledUpstream(t *testing.T) {
 	fatalIf(t, get(out, "status") != "disabled" || get(out, "bank_id") != b, "result %v", out)
 }
 
-// TestRecallObservationFactTypeUpstream ports test_consolidation.py::TestRecallObservationFactType.
 func TestRecallObservationFactTypeUpstream(t *testing.T) {
 	s := newStack(t)
 	t.Run("RecallWithObservationFactType", func(t *testing.T) {
@@ -134,9 +130,8 @@ func TestRecallObservationFactTypeUpstream(t *testing.T) {
 	})
 }
 
-// TestConsolidationTagRoutingUpstream ports test_consolidation.py::TestConsolidationTagRouting.
-// Python runs the class on a real model; here the MockLLM answers (one observation per fact) and
-// the assertions, which are structural, are the same.
+// TestConsolidationTagRoutingUpstream runs on the MockLLM, one observation per fact (DV4-34);
+// its assertions are structural.
 func TestConsolidationTagRoutingUpstream(t *testing.T) {
 	s := newStack(t)
 	retainTagged := func(b, content string, tagList []string) {
@@ -284,7 +279,6 @@ func TestConsolidationTagRoutingUpstream(t *testing.T) {
 	})
 }
 
-// TestObservationDrillDownUpstream ports test_consolidation.py::TestObservationDrillDown.
 func TestObservationDrillDownUpstream(t *testing.T) {
 	s := newStack(t)
 	ctx := context.Background()
@@ -394,7 +388,6 @@ func firstOf(m *pyjson.OrderedMap, list string) *pyjson.OrderedMap {
 	return l[0].(*pyjson.OrderedMap)
 }
 
-// TestHierarchicalRetrievalUpstream ports test_consolidation.py::TestHierarchicalRetrieval.
 func TestHierarchicalRetrievalUpstream(t *testing.T) {
 	s := newStack(t)
 	t.Run("MentalModelTakesPriorityOverObservation", func(t *testing.T) {
@@ -441,9 +434,8 @@ func TestHierarchicalRetrievalUpstream(t *testing.T) {
 	})
 }
 
-// TestMentalModelRefreshAfterConsolidationUpstream ports the parts of
-// test_consolidation.py::TestMentalModelRefreshAfterConsolidation that do not need the phase-5
-// refresh (the triggered refresh itself stays `port` in the TSV).
+// TestMentalModelRefreshAfterConsolidationUpstream covers the model without the refresh trigger;
+// the triggered refresh needs the consolidation-to-refresh chain (DV4-31).
 func TestMentalModelRefreshAfterConsolidationUpstream(t *testing.T) {
 	s := newStack(t)
 	t.Run("MentalModelWithoutTriggerIsNotRefreshed", func(t *testing.T) {
@@ -502,7 +494,6 @@ func TestMentalModelRefreshAfterConsolidationUpstream(t *testing.T) {
 	})
 }
 
-// test_consolidation.py::test_consolidation_with_observations_mission
 func TestConsolidationWithObservationsMission(t *testing.T) {
 	s := newStack(t, "HINDSIGHT_API_OBSERVATIONS_MISSION=Observations are summaries of programming language usage patterns.")
 	b := s.bank("test-obs-spec")
@@ -518,7 +509,6 @@ func TestConsolidationWithObservationsMission(t *testing.T) {
 	s.observations(b)
 }
 
-// TestObservationScopesUpstream ports test_consolidation.py::test_observation_scopes_*.
 func TestObservationScopesUpstream(t *testing.T) {
 	s := newStack(t)
 	const content = "Alice, a student, worked hard in the lesson with teacher Ben."
@@ -564,10 +554,9 @@ func TestObservationScopesUpstream(t *testing.T) {
 	})
 }
 
-// TestConsolidationSourceFactsConfigUpstream ports
-// test_consolidation.py::TestConsolidationSourceFactsConfig: the related-observation recall of a
-// batch carries the source-facts limits of the bank configuration, and a recall handed its query
-// vector does not embed the query again.
+// TestConsolidationSourceFactsConfigUpstream: the related-observation recall of a batch carries
+// the source-facts limits of the bank configuration, and a recall handed its query vector does
+// not embed the query again.
 func TestConsolidationSourceFactsConfigUpstream(t *testing.T) {
 	s := newStack(t)
 	limits := func(t *testing.T, total, perObs int) {
@@ -610,7 +599,6 @@ func TestConsolidationSourceFactsConfigUpstream(t *testing.T) {
 	})
 }
 
-// test_consolidation.py::test_count_observations_for_scope
 func TestCountObservationsForScope(t *testing.T) {
 	s := newStack(t)
 	b := s.bank("test-count-obs-scope")
@@ -624,7 +612,6 @@ func TestCountObservationsForScope(t *testing.T) {
 	fatalIf(t, s.countScope(b, []string{"user:alice", "user:bob"}) != 1, "both")
 }
 
-// TestMaxObservationsPerScopeUpstream ports test_consolidation.py::test_max_observations_*.
 func TestMaxObservationsPerScopeUpstream(t *testing.T) {
 	s := newStack(t)
 	t.Run("LimitsCreates", func(t *testing.T) {
@@ -715,7 +702,6 @@ func TestMaxObservationsPerScopeUpstream(t *testing.T) {
 	})
 }
 
-// TestTargetedConsolidationUpstream ports test_consolidation.py::test_targeted_consolidation_*.
 func TestTargetedConsolidationUpstream(t *testing.T) {
 	s := newStack(t)
 	s.setLLM(onePerFact)
@@ -757,8 +743,8 @@ func TestTargetedConsolidationUpstream(t *testing.T) {
 	})
 }
 
-// test_consolidation.py::test_enable_auto_consolidation_flag. Retain with auto-consolidation off
-// queues no consolidation, so the facts stay pending and no observation appears.
+// Retain with auto-consolidation off queues no consolidation,
+// so the facts stay pending and no observation appears.
 func TestEnableAutoConsolidationFlag(t *testing.T) {
 	s := newStack(t, "HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION=false")
 	b := s.bank("test-auto-consol")
@@ -769,7 +755,6 @@ func TestEnableAutoConsolidationFlag(t *testing.T) {
 		"retain queued a consolidation")
 }
 
-// test_consolidation.py::test_create_observation_populates_search_vector_native
 func TestCreateObservationPopulatesSearchVectorNative(t *testing.T) {
 	s := newStack(t)
 	if s.e.Config.Static.TextSearchExtension != "native" {
@@ -782,7 +767,6 @@ func TestCreateObservationPopulatesSearchVectorNative(t *testing.T) {
         AND search_vector IS NULL`, b) != 0, "search_vector must be populated")
 }
 
-// test_consolidation.py::test_consolidation_strategy_source_facts_limits_reach_the_scope_recall
 func TestConsolidationStrategySourceFactsLimitsReachTheScopeRecall(t *testing.T) {
 	s := newStack(t)
 	b := s.bank("test-strategy-sf")
@@ -827,7 +811,6 @@ func toInt(v any) int64 {
 	return -999
 }
 
-// test_consolidation.py::test_repeated_source_ids_are_stored_once
 func TestRepeatedSourceIDsAreStoredOnce(t *testing.T) {
 	s := newStack(t)
 	b := s.bank("test-dup-src")

@@ -544,7 +544,8 @@ Python не стартует (config.py:5039–5046), а при резерве 1
 
 **P4.22b — Перенос upstream-тестов консолидации** [P4.22a] [CLOUD-OK, 2]
 - Вход: TSV-правило P4.10a (триаж, затем пакеты ≤ 40 функций).
-- Проверка: перенос `test_consolidation.py` (66), `test_consolidation_failure_recovery.py` (9),
+- Проверка: перенос `test_consolidation.py` (66; `TestMentalModelRefreshAfterConsolidation::test_mental_model_with_trigger_is_refreshed_after_consolidation`
+  переносит P5.19b — триггер refresh MM, DV4-31), `test_consolidation_failure_recovery.py` (9),
   `test_consolidation_failure_isolation.py` (4), `test_consolidation_batch_failure_visibility.py` (7),
   `test_consolidation_retry_budget.py` (19), `test_consolidation_retry_dedup_by_bank.py` (6), из P4.17 —
   `test_consolidation_temporal_merge.py::{test_dedup_create_fold_widens_bounds_of_the_twin,

@@ -527,7 +527,10 @@ P5.18 → P5.19 → P5.20 → P5.22/P5.29 → P5.31 → P5.32 → P5.35 ≈ **27
   `mental_model.refreshed` идёт через outbox фазы 4.
 - Проверка: `scripts/p5/replay.sh M15` зелёный (дамп `async_operations` с порядком submit, вебхуки); system-тесты
   31 и 64b — там же, где на Python; `HS_PG_URL=… go test -tags integration ./internal/mentalmodels/autorefresh`
-  (теги/без тегов/`tag_groups`, пауза, модель в полёте, исключение одной модели не прерывает остальные).
+  (теги/без тегов/`tag_groups`, пауза, модель в полёте, исключение одной модели не прерывает остальные);
+  перенос `test_consolidation.py::TestMentalModelRefreshAfterConsolidation::test_mental_model_with_trigger_is_refreshed_after_consolidation`
+  (строка `port` в `docs/port/upstream-tests-phase4.tsv`, передана из P4.22b) на стенде `internal/consolidation`
+  (`newStack`) — `ported`.
 
 **P5.20 — `internal/pages`** [P5.7, P5.17, P5.19] [CLOUD-OK, 2]
 - Вход: 12 §3.1–3.4, §1 (20785–21864); 01 §4.5 (409-текст, `q` min_length 1, `limit` с обрезкой 50, экспорт

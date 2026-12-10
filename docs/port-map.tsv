@@ -2133,3 +2133,6 @@ internal/httpapi/handlers.reflectTrace	api/http.py:5808	P5.14
 internal/httpapi/binding.reflectQueryNotBlank	api/http.py:1746	P5.14
 internal/httpapi/binding.reflectResponseSchema	engine/structured_output.py:201	P5.14
 internal/llm/jsonschema.Schema.DefaultInstance	engine/providers/mock_llm.py:205	P5.14
+internal/consolidation.stack.retryFailed	engine/memory_engine.py:13018	P4.22b
+internal/consolidation.stack.httpServer	tests/test_consolidation_failure_recovery.py:464	P4.22b
+internal/worker.retryDedupEnv.op	tests/test_consolidation_retry_dedup_by_bank.py:46	P4.22b

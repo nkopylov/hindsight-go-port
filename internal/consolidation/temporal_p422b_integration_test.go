@@ -50,7 +50,7 @@ func (a *applyEnv) tmObservations(bankID string) []tmRow {
 	return out
 }
 
-// tmFact is _retain_fact: a pending fact carrying bounds; undated facts are stamped consolidated
+// tmFact inserts a fact; a dated fact carries bounds, and the fact is stamped consolidated
 // unless pending is set.
 func (a *applyEnv) tmFact(bankID, text string, dated, pending bool) string {
 	id := a.insertFact(bankID, text, nil)
@@ -64,8 +64,8 @@ func (a *applyEnv) tmFact(bankID, text string, dated, pending bool) string {
 	return id
 }
 
-// tmObservation is _execute_create_action on undated sources: event_date and mentioned_at stamped
-// at consolidation time, the occurred interval given or NULL.
+// tmObservation inserts an observation created from undated sources: event_date and mentioned_at
+// stamped at consolidation time, the occurred interval given or NULL.
 func (a *applyEnv) tmObservation(bankID, text string, sources []string, start, end *time.Time) string {
 	id := ids.NewUUID().String()
 	a.exec(`INSERT INTO `+a.table("memory_units")+` (id, bank_id, text, fact_type, source_memory_ids, proof_count, event_date,
@@ -76,7 +76,6 @@ func (a *applyEnv) tmObservation(bankID, text string, sources []string, start, e
 
 func sameTime(a *time.Time, b time.Time) bool { return a != nil && a.Equal(b) }
 
-// TestTemporalMergeUpstream ports the database cases of test_consolidation_temporal_merge.py.
 func TestTemporalMergeUpstream(t *testing.T) {
 	a := newApplyEnv(t)
 	ctx := context.Background()

@@ -4,24 +4,31 @@ package consolidation_test
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"slices"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
+	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/recall/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/stats"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
 )
 
-// failingFirst is _make_failing_mock_llm: the first n consolidation calls raise.
+// failingFirst fails the first n consolidation calls.
 func failingFirst(n int) func([]llm.Message, string) (any, error) {
 	var mu sync.Mutex
 	calls := 0
@@ -69,7 +76,7 @@ func (s *stack) markFailed(id string) {
 	s.exec(`UPDATE `+s.table("memory_units")+` SET consolidation_failed_at = NOW() WHERE id = $1`, id)
 }
 
-// retryFailed is retry_failed_consolidation()["retried_count"].
+// retryFailed requeues the bank's failed facts and returns how many it requeued.
 func (s *stack) retryFailed(bankID string) int64 {
 	s.t.Helper()
 	var n int64
@@ -81,8 +88,6 @@ func (s *stack) retryFailed(bankID string) int64 {
 	return n
 }
 
-// TestConsolidationFailureRecoveryUpstream ports test_consolidation_failure_recovery.py (the
-// HTTP recover case belongs to the route).
 func TestConsolidationFailureRecoveryUpstream(t *testing.T) {
 	s := newStack(t)
 	defer s.setLLM(nil)
@@ -178,11 +183,43 @@ func TestConsolidationFailureRecoveryUpstream(t *testing.T) {
 		rows := s.factStates(b)
 		fatalIf(t, !rows[0].Consolidated || rows[0].Failed, "rows %+v", rows)
 	})
+	t.Run("RecoverEndpointViaHTTP", func(t *testing.T) {
+		b := s.bank("test-recover-http")
+		s.markFailed(s.insert(b, "Henry is a professional chef.", nil))
+		s.markFailed(s.insert(b, "Henry trained at Le Cordon Bleu.", nil))
+		srv := s.httpServer()
+		resp, err := http.Post(srv.URL+"/v1/default/banks/"+b+"/consolidation/recover", "", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = resp.Body.Close() }()
+		var body struct {
+			RetriedCount *int `json:"retried_count"`
+		}
+		if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
+			t.Fatal(err)
+		}
+		fatalIf(t, resp.StatusCode != http.StatusOK, "status %d", resp.StatusCode)
+		fatalIf(t, body.RetriedCount == nil || *body.RetriedCount != 2, "retried_count %v", body.RetriedCount)
+	})
+}
+
+// httpServer serves the API over the stack's pool with authentication off.
+func (s *stack) httpServer() *httptest.Server {
+	s.t.Helper()
+	e := engine.New(s.e.Config, s.e.Pool, apikey.None{Schema: stackSchema}, clock.Real{})
+	h, err := handlers.New(handlers.Deps{Engine: e, Config: s.e.Config, Metrics: metrics.New(), Started: clock.MonoNow(), Embeddings: s.emb})
+	if err != nil {
+		s.t.Fatal(err)
+	}
+	srv := httptest.NewServer(h.Handler())
+	s.t.Cleanup(srv.Close)
+	s.t.Cleanup(h.Drain)
+	return srv
 }
 
 var errRecallTimeout = errors.New("simulated DB command timeout")
 
-// test_consolidation_failure_isolation.py::test_recall_failure_cancels_sibling_tag_groups
 func TestRecallFailureCancelsSiblingTagGroups(t *testing.T) {
 	s := newStack(t)
 	b := s.bank("test-cancel")
@@ -244,8 +281,7 @@ func schemaInvalid() error {
 		{Loc: []any{"creates"}, Type: "list_type", Msg: "Input should be a valid list", Input: "not-a-list"}}}
 }
 
-// TestBatchFailureVisibilityUpstream ports test_consolidation_batch_failure_visibility.py; the
-// batch-failure metric is not ported (DV4-34), the job's llm_batch_failures count is.
+// The batch-failure metric is not exported (DV4-34); the job's llm_batch_failures count is checked.
 func TestBatchFailureVisibilityUpstream(t *testing.T) {
 	s := newStack(t)
 	defer s.setLLM(nil)
@@ -338,7 +374,6 @@ func TestBatchFailureVisibilityUpstream(t *testing.T) {
 	})
 }
 
-// test_consolidation_batch_failure_visibility.py::test_retried_attempts_each_count
 func TestRetriedAttemptsEachCount(t *testing.T) {
 	s := newStack(t, "HINDSIGHT_API_CONSOLIDATION_MAX_ATTEMPTS=3")
 	b := s.bank("test-4151-retry")
@@ -354,7 +389,6 @@ func TestRetriedAttemptsEachCount(t *testing.T) {
 	fatalIf(t, num(out, "llm_batch_failures") != 3, "result %v", out)
 }
 
-// test_consolidation_batch_failure_visibility.py::test_facts_bisection_cannot_rescue_are_counted_in_both_places
 func TestFactsBisectionCannotRescueAreCountedInBothPlaces(t *testing.T) {
 	s := newStack(t, "HINDSIGHT_API_CONSOLIDATION_MAX_ATTEMPTS=1")
 	b := s.bank("test-4151-stuck")

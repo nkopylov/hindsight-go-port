@@ -83,9 +83,8 @@ func (s *scripted) scopeCalls(scope string) int {
 	return n
 }
 
-// stack is the engine the upstream `memory` fixture is: MockLLM retain and consolidation, fake
-// embeddings, rrf reranking, observations on. Retain queues consolidation as Python's does; sync
-// runs the queued consolidation in place, as Python's SyncTaskBackend runs it.
+// stack is a full engine: MockLLM retain and consolidation, fake embeddings, rrf reranking,
+// observations on. Retain queues its consolidation; sync runs the queued consolidation in place.
 type stack struct {
 	t      *testing.T
 	e      *engine.Engine
@@ -285,7 +284,7 @@ func (s *stack) count(sql string, args ...any) int {
 
 func (s *stack) table(name string) string { return stackSchema + "." + name }
 
-// bank is ensure_bank_profile on a fresh id.
+// bank creates the profile of a fresh bank id.
 func (s *stack) bank(prefix string) string {
 	s.t.Helper()
 	id := prefix + "-" + ids.NewUUID().String()[:8]
@@ -308,7 +307,7 @@ func (s *stack) setBankConfig(bankID string, kv ...any) {
 	}
 }
 
-// item is one retain content: tags and observation_scopes are set when non-nil.
+// item is one retain content: tags and observation scopes are set when non-nil.
 func item(content string, tagList []string, scopes any) retainpipeline.Item {
 	it := pyjson.NewOrderedMap()
 	it.Set("content", content)
@@ -334,7 +333,7 @@ func (s *stack) retainOnly(bankID string, docTags []string, items ...retainpipel
 	}
 }
 
-// retainSync is retain_async under SyncTaskBackend: the retain, then every consolidation it queued.
+// retainSync retains, then runs every consolidation the retain queued.
 func (s *stack) retainSync(bankID, content string) {
 	s.t.Helper()
 	s.retainItemsSync(bankID, nil, item(content, nil, nil))
@@ -397,7 +396,7 @@ type obsRow struct {
 	Mentioned  *time.Time
 }
 
-// observations is list_memory_units(fact_type="observation"), oldest first.
+// observations lists the bank's observations, oldest first.
 func (s *stack) observations(bankID string) []obsRow {
 	s.t.Helper()
 	c, release := s.conn()
@@ -423,7 +422,7 @@ func (s *stack) observations(bankID string) []obsRow {
 	return out
 }
 
-// unconsolidated is list_memory_units(consolidation_state="pending")["total"].
+// unconsolidated counts the bank's facts still pending consolidation.
 func (s *stack) unconsolidated(bankID string) int {
 	return s.count(`SELECT count(*) FROM `+s.table("memory_units")+` WHERE bank_id = $1
         AND fact_type IN ('world', 'experience') AND consolidated_at IS NULL AND consolidation_failed_at IS NULL`, bankID)
@@ -470,7 +469,7 @@ func userPrompt(msgs []llm.Message) string {
 	return strings.Join(parts, "\n")
 }
 
-// batchFacts is batch_fact_ids and batch_fact_texts: the prompt's [F<n>] facts in order.
+// batchFacts returns the prompt's [F<n>] fact ids and texts in order.
 func batchFacts(msgs []llm.Message) (idList []string, text map[string]string) {
 	text = map[string]string{}
 	for _, m := range factLineRE.FindAllStringSubmatch(userPrompt(msgs), -1) {
@@ -490,8 +489,7 @@ type update struct {
 	sources     []string
 }
 
-// factAnswer is tests/consolidation_answers.fact_answer: each write put on its first source fact,
-// the other source facts pointing at it.
+// factAnswer puts each write on its first source fact, the other source facts pointing at it.
 func factAnswer(creates []create, updates []update, deletes []core.DeleteAction) *core.FactBatchResponse {
 	var order []string
 	entries := map[string]*core.FactDecision{}
@@ -530,7 +528,7 @@ func factAnswer(creates []create, updates []update, deletes []core.DeleteAction)
 	return out
 }
 
-// onePerFact is _make_mock_llm_one_obs_per_fact.
+// onePerFact answers one created observation per fact of the batch.
 func onePerFact(msgs []llm.Message, scope string) (any, error) {
 	if scope != "consolidation" {
 		return factAnswer(nil, nil, nil), nil
