@@ -612,6 +612,11 @@ Python не стартует (config.py:5039–5046), а при резерве 1
 - Проверка: `python -I tools/repro/run_all.py --json out/repro.json [--only queue]` → для каждого контрпримера
   есть статус; у каждого `confirmed` есть строка в `docs/deviations.md` (раздел «Кандидаты на исправление») со
   ссылкой.
+- Факт P4.27q (2026-12-10): `tools/repro/` (стенд `rig.py`, 11 репро, `run_all.py`; тела задач — скриптовые
+  корутины на барьерах, остальное — код 1.3.0). F2, F3, F5, F6, F7, F11 (Q8 и Q8h), N1, N2, N3 — `confirmed`;
+  shutdown-drain (Q7) — `not-reproducible` (отмена дренажа останавливает исполнителя и в терминальной записи);
+  аудит Q6 — `reachable` (C→F). Записи `violates-unreproduced` в `tla/expected.json` переведены в `violates` с
+  репро; отчёт `docs/reports/phase-4/P4.27q.md`, разбор — 19 §P4.27q.
 
 ### Трек G — гейты и закрытие
 
