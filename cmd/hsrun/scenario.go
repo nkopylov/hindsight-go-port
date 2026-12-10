@@ -104,6 +104,7 @@ type session struct {
 	real     bool     // a real-clock profile (prod.env): production mode, P0.24
 	sqlLog   bool     // HSRUN_SQL_LOG=all: per-step statement capture into sql.jsonl
 	lazyIdx  bool     // VECTOR_INDEX_MIN_ROWS >= 1e9
+	eagerIdx bool     // a real-clock profile that sets VECTOR_INDEX_MIN_ROWS=0 (G4.9)
 	held     []string // HSRUN_HOLD_OPS: operation types no worker may claim (H-37)
 	mode     replay.Mode
 	store    replay.Store
@@ -174,6 +175,8 @@ func newSession(f runFlags) (*session, error) {
 	}
 	if n, err := strconv.ParseInt(s.profile.Vals["HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS"], 10, 64); err == nil && n >= 1_000_000_000 {
 		s.lazyIdx = true
+	} else if err == nil && n == 0 && s.real {
+		s.eagerIdx = true
 	}
 	s.schema = s.profile.Vals["HINDSIGHT_API_DATABASE_SCHEMA"]
 	if s.schema == "" {
@@ -406,7 +409,7 @@ func (s *session) executeInner(ctx context.Context, sc *scenario.Scenario, dir s
 	srv := &harnessServer{s: s, dir: dir, pre: pre, pg: pg, db: db, proxy: proxy, proxyURL: "http://" + ln.Addr().String(), clockFile: clockFile}
 	r := &scenario.Runner{Scenario: sc, Dir: dir, DB: db, Schema: s.schema, ClockFile: clockFile, Server: srv,
 		Proxy: proxy, Receiver: recv, DumpConfig: s.dumpCfg, Invariants: s.suite, Dims: 1536, Timeout: s.flags.timeout,
-		Templates: s.tmpls, RealClock: s.real, SQLMarkers: s.sqlLog, LazyVectorIndexes: s.lazyIdx, Held: s.held,
+		Templates: s.tmpls, RealClock: s.real, SQLMarkers: s.sqlLog, LazyVectorIndexes: s.lazyIdx, VectorIndexes: s.eagerIdx, Held: s.held,
 		Log: func(format string, a ...any) { fmt.Printf("   "+format+"\n", a...) }}
 	res, err := r.Run(ctx)
 	if s.sqlLog {

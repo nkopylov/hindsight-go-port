@@ -64,6 +64,8 @@ type Runner struct {
 	SQLMarkers bool
 	// LazyVectorIndexes: the profile's VECTOR_INDEX_MIN_ROWS is at least 1e9 (invariants option).
 	LazyVectorIndexes bool
+	// VectorIndexes: the profile sets VECTOR_INDEX_MIN_ROWS=0 (invariants option).
+	VectorIndexes bool
 	// Held operation types (HSRUN_HOLD_OPS, H-37): from the first boot on, their new rows get
 	// next_retry_at = HeldRetryAt, so no worker claims them; their pending rows count as settled.
 	Held []string
@@ -685,7 +687,7 @@ func (r *Runner) invariants(ctx context.Context, st *Step) error {
 		return err
 	}
 	rep, err := invariants.Run(ctx, r.DB, r.Invariants, invariants.Options{Phase: invariants.PhaseAfterQuiescence,
-		Now: now, Dims: r.Dims, Schemas: []string{r.Schema}, LazyVectorIndexes: r.LazyVectorIndexes, HeldOps: r.Held})
+		Now: now, Dims: r.Dims, Schemas: []string{r.Schema}, LazyVectorIndexes: r.LazyVectorIndexes, VectorIndexes: r.VectorIndexes, HeldOps: r.Held})
 	if err != nil {
 		return err
 	}
