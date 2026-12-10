@@ -1,0 +1,3 @@
+# G4.8 p.6: violation kinds of the original that a deterministic Python repro shows (hsstress repro-selflink),
+# accepted in a Go-fleet run only when every violating row has the explanation. kind<TAB>deviation<TAB>explanation
+final:links_semantic_self_once	FC4-21	retried-retain

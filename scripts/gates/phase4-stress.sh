@@ -6,7 +6,8 @@
 #   hy-<s>:  the D14 hybrid, hsfront -> Go API + Python API with their embedded workers (Go claims
 #            retain, graph_maintenance and consolidation)
 # each with --tasks tasks and --kills kill -9 + restarts, then hsstress verify judges every run against
-# the control of its seed (G4.8 p.1-6).
+# the control of its seed (G4.8 p.1-6). A kind in phase4-stress.accepted.tsv counts as a finding of the
+# original only while hsstress repro-selflink reproduces it on both sides and every violating row is explained.
 #
 #   scripts/gates/phase4-stress.sh [--seeds 1,2,3] [--tasks 1000] [--kills 10] [--jobs 2] [--out out/stress] [--keep]
 #
@@ -45,6 +46,20 @@ if ! "$hs" handover --go-bin "$bin/hindsight-api" --out "$out/handover" >"$out/h
 fi
 tail -5 "$out/handover.log"
 
+# FC4-21: a kill between a retain's unit commit and its facts_committed checkpoint, on both sides.
+accepted=scripts/gates/phase4-stress.accepted.tsv
+for id in $(grep -v '^#' "$accepted" | cut -f2 | sort -u); do
+	grep -qF "| $id |" docs/deviations.md || { echo "phase4-stress: $accepted cites $id, not in docs/deviations.md" >&2; exit 1; }
+done
+for side in python go; do
+	"$hs" repro-selflink --side "$side" --go-bin "$bin/hindsight-api" --out "$out/repro-$side" >"$out/repro-$side.log" 2>&1
+	if [ "$(jq -r .reproduced "$out/repro-$side/repro-$side.json" 2>/dev/null)" != true ]; then
+		echo "phase4-stress: repro-selflink $side did not reproduce FC4-21 (log $out/repro-$side.log): its acceptance is void" >&2
+		accepted=/dev/null
+	fi
+	tail -1 "$out/repro-$side.log"
+done
+
 runs=()
 IFS=, read -r -a ss <<<"$seeds"
 for s in "${ss[@]}"; do
@@ -65,14 +80,14 @@ for spec in "${runs[@]}"; do
 done
 wait
 
-"$hs" verify "$out" | tee "$out/verify.log"
+"$hs" verify --accepted "$accepted" "$out" | tee "$out/verify.log"
 rc=${PIPESTATUS[0]}
 if [ "$rc" -eq 0 ] && [ "$keep" -eq 0 ]; then
 	for spec in "${runs[@]}"; do
 		read -r name _ <<<"$spec"
 		(cd "$out/$name" && /bin/rm -rf logs ./*-cwd hsfront-cwd ops.json documents.json units.json exec_log.json proxy.jsonl webhook.jsonl hsfront.jsonl postgres.log)
 	done
-	/bin/rm -rf "$out/handover/logs" "$out/handover/"*-cwd "$out/bin"
+	/bin/rm -rf "$out/handover/logs" "$out/handover/"*-cwd "$out"/repro-*/logs "$out"/repro-*/*-cwd "$out/bin"
 fi
 echo "phase4-stress: verify $out/verify.json"
 exit "$rc"

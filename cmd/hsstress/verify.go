@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"encoding/json"
 	"errors"
+	"flag"
 	"fmt"
 	"math"
 	"os"
@@ -56,6 +57,7 @@ type Doc struct {
 
 // Unit is one world or experience memory unit.
 type Unit struct {
+	ID       string  `json:"id"`
 	BankID   string  `json:"bank_id"`
 	Document *string `json:"document_id"`
 	FactType string  `json:"fact_type"`
@@ -364,7 +366,7 @@ func singleDocs(a, b *runData) (bad []string, compared, skipped int) {
 	return bad, compared, skipped
 }
 
-func (d *runData) checks(control *runData, controls []*runData, controlKinds []string) RunVerdict {
+func (d *runData) checks(control *runData, controls []*runData, controlKinds []string, accepted map[string]Accepted) RunVerdict {
 	v := RunVerdict{Name: d.Name, Fleet: d.Meta.Fleet, Seed: d.Meta.Seed, Kinds: d.kinds(), OK: true}
 	add := func(name string, ok bool, detail string) {
 		v.Checks = append(v.Checks, Check{Name: name, OK: ok, Detail: detail})
@@ -406,9 +408,12 @@ func (d *runData) checks(control *runData, controls []*runData, controlKinds []s
 	add("p3_stranded_parents_F11", d.Meta.StrandedParent <= maxStranded, fmt.Sprintf("%d (control max %d)", d.Meta.StrandedParent, maxStranded))
 	dbl := d.doubleExec()
 	add("p4_no_double_execution", len(dbl) == 0, fmt.Sprintf("%d exec rows; %s", len(d.Exec), strings.Join(first(dbl, 5), "; ")))
-	sides := map[string]int{}
+	sides, killed := map[string]int{}, map[string]int{}
 	for _, e := range d.Exec {
 		sides[e.Side]++
+		if e.EndedAt == nil {
+			killed[e.Side+":"+e.OperationType]++
+		}
 	}
 	wantSides := []string{"python"}
 	if d.Meta.Fleet != fleetPython {
@@ -418,7 +423,7 @@ func (d *runData) checks(control *runData, controls []*runData, controlKinds []s
 	for _, s := range wantSides {
 		sidesOK = sidesOK && sides[s] > 0
 	}
-	add("p4_exec_log_sides", sidesOK, fmt.Sprintf("%v", sides))
+	add("p4_exec_log_sides", sidesOK, fmt.Sprintf("%v; killed in flight %v", sides, killed))
 	ab, an := d.appendCheck()
 	add("p5_append_once", len(ab) == 0, fmt.Sprintf("%d appends checked; %s", an, strings.Join(first(ab, 5), "; ")))
 	rb, rn := d.retainUnits()
@@ -427,20 +432,38 @@ func (d *runData) checks(control *runData, controls []*runData, controlKinds []s
 		v.Control = control.Name
 		sb, sc, ss := singleDocs(d, control)
 		add("p5_single_docs_equal_control", len(sb) == 0 && sc > 0, fmt.Sprintf("%d documents compared, %d not settled in both; %s", sc, ss, strings.Join(first(sb, 5), "; ")))
+		why := map[string]string{}
 		for _, k := range v.Kinds {
-			if !slices.Contains(controlKinds, k) {
+			switch {
+			case slices.Contains(controlKinds, k):
+				why[k] = "also in the Python control"
+			case accepted[k].ID != "" && d.explained(k, accepted[k].Explanation):
+				why[k] = "accepted by " + accepted[k].ID + " (" + accepted[k].Explanation + ", Python repro)"
+			default:
 				v.NewKinds = append(v.NewKinds, k)
 			}
 		}
 		add("p6_no_new_violation_kind", len(v.NewKinds) == 0, strings.Join(v.NewKinds, ", "))
-		// p1/p2/p4/p5 failures of kinds the control shows too are findings of the original (p6).
+		// p1/p2/p3/p4/p5 failures whose kinds are all findings of the original (p6) do not fail Go.
 		for i := range v.Checks {
 			c := &v.Checks[i]
-			if !c.OK && kindOfCheck(c.Name) != "" && !slices.Contains(v.NewKinds, kindOfCheck(c.Name)) && slices.ContainsFunc(controlKinds, func(k string) bool {
-				return strings.HasPrefix(k, kindOfCheck(c.Name))
-			}) {
+			var ks, notes []string
+			for _, k := range v.Kinds {
+				if checkOfKind(k) == c.Name {
+					ks = append(ks, k)
+				}
+			}
+			if c.OK || len(ks) == 0 {
+				continue
+			}
+			all := true
+			for _, k := range ks {
+				all = all && why[k] != ""
+				notes = append(notes, k+": "+why[k])
+			}
+			if all {
 				c.OK = true
-				c.Detail += " (also in the Python control: a finding of the original, G4.8 p.6)"
+				c.Detail += " (a finding of the original, G4.8 p.6: " + strings.Join(notes, "; ") + ")"
 			}
 		}
 		v.OK = true
@@ -453,22 +476,97 @@ func (d *runData) checks(control *runData, controls []*runData, controlKinds []s
 	return v
 }
 
-func kindOfCheck(name string) string {
-	switch name {
-	case "p1_sampled_I1_I5":
-		return "sampled:"
-	case "p1_final_invariants":
-		return "final:queue"
-	case "p2_status_log":
-		return "final:" + invariants.StatusLogName
-	case "p4_no_double_execution":
-		return "double_execution"
-	case "p5_append_once":
-		return "append_content_count"
-	case "p5_retain_has_units":
-		return "retain_without_units"
+// checkOfKind is the check a violation kind fails.
+func checkOfKind(k string) string {
+	switch {
+	case strings.HasPrefix(k, "sampled:"):
+		return "p1_sampled_I1_I5"
+	case k == "final:"+invariants.StatusLogName:
+		return "p2_status_log"
+	case strings.HasPrefix(k, "final:"):
+		return "p1_final_invariants"
+	case k == "not_quiescent":
+		return "p3_quiescence"
+	case k == "double_execution":
+		return "p4_no_double_execution"
+	case k == "append_content_count":
+		return "p5_append_once"
+	case k == "retain_without_units":
+		return "p5_retain_has_units"
 	}
 	return ""
+}
+
+// Accepted is one row of the accepted-findings file: a violation kind of the original that a
+// deterministic Python repro shows, the deviation row that records it, and how a run explains it.
+type Accepted struct {
+	Kind        string
+	ID          string
+	Explanation string
+}
+
+// explanationRetriedRetain: every violating unit belongs to a document whose retain operation was
+// retried (a kill between the unit commit and the facts_committed checkpoint).
+const explanationRetriedRetain = "retried-retain"
+
+func loadAccepted(path string) (map[string]Accepted, error) {
+	out := map[string]Accepted{}
+	if path == "" {
+		return out, nil
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	for n, line := range strings.Split(string(b), "\n") {
+		if strings.TrimSpace(line) == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		f := strings.Split(line, "\t")
+		if len(f) < 3 || f[2] != explanationRetriedRetain {
+			return nil, fmt.Errorf("%s:%d: want kind<TAB>deviation id<TAB>%s", path, n+1, explanationRetriedRetain)
+		}
+		out[f[0]] = Accepted{Kind: f[0], ID: f[1], Explanation: f[2]}
+	}
+	return out, nil
+}
+
+// explained says whether every row of the final invariant behind kind has the explanation.
+func (d *runData) explained(kind, explanation string) bool {
+	name, ok := strings.CutPrefix(kind, "final:")
+	if !ok || explanation != explanationRetriedRetain {
+		return false
+	}
+	unitDoc := map[string]string{}
+	for _, u := range d.Units {
+		if u.Document != nil {
+			unitDoc[u.ID] = u.BankID + "/" + *u.Document
+		}
+	}
+	retried := map[string]bool{}
+	for _, op := range d.Ops {
+		if op.OperationType == "retain" && op.RetryCount > 0 {
+			for _, doc := range op.DocIDs {
+				retried[op.BankID+"/"+doc] = true
+			}
+		}
+	}
+	for _, r := range d.Final.Results {
+		if r.Name != name {
+			continue
+		}
+		if r.Rows == 0 || len(r.Sample) != r.Rows {
+			return false
+		}
+		for _, row := range r.Sample {
+			id, _, _ := strings.Cut(row, " | ")
+			if doc, ok := unitDoc[id]; !ok || !retried[doc] {
+				return false
+			}
+		}
+		return true
+	}
+	return false
 }
 
 func first(xs []string, n int) []string {
@@ -479,10 +577,19 @@ func first(xs []string, n int) []string {
 }
 
 func cmdVerify(args []string) error {
-	if len(args) != 1 {
+	fs := flag.NewFlagSet("verify", flag.ContinueOnError)
+	acceptedPath := fs.String("accepted", "", "accepted findings of the original (kind, deviation id, explanation), each backed by a repro")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if fs.NArg() != 1 {
 		return errors.New("verify: want one directory holding the run directories")
 	}
-	root := args[0]
+	root := fs.Arg(0)
+	accepted, err := loadAccepted(*acceptedPath)
+	if err != nil {
+		return err
+	}
 	entries, err := os.ReadDir(root)
 	if err != nil {
 		return err
@@ -501,7 +608,7 @@ func cmdVerify(args []string) error {
 		}
 		runs = append(runs, d)
 	}
-	v := verifyRuns(runs)
+	v := verifyRuns(runs, accepted)
 	if err := writeJSON(filepath.Join(root, "verify.json"), v); err != nil {
 		return err
 	}
@@ -528,7 +635,7 @@ func cmdVerify(args []string) error {
 
 // verifyRuns judges every run: controls (Python fleet) for their own record, the others against
 // the control with their seed and the kinds of all controls.
-func verifyRuns(runs []*runData) Verdict {
+func verifyRuns(runs []*runData, accepted map[string]Accepted) Verdict {
 	var controls []*runData
 	kinds := map[string]bool{}
 	for _, r := range runs {
@@ -552,7 +659,7 @@ func verifyRuns(runs []*runData) Verdict {
 				}
 			}
 		}
-		rv := r.checks(control, controls, v.ControlKinds)
+		rv := r.checks(control, controls, v.ControlKinds, accepted)
 		if r.Meta.Fleet == fleetPython {
 			// A control's violations are findings of the original; only a broken run fails it.
 			rv.OK = rv.Checks[0].OK && rv.Checks[1].OK && rv.Checks[3].OK

@@ -614,7 +614,7 @@ func (r *run) collect(ctx context.Context) error {
 		return err
 	}
 	rep, err := invariants.Run(ctx, r.db, suite, invariants.Options{Phase: invariants.PhaseAfterQuiescence, VectorIndexes: true,
-		Schemas: []string{"public"}, Samples: 10})
+		Schemas: []string{"public"}, Samples: 200})
 	if err != nil {
 		return err
 	}
@@ -650,7 +650,7 @@ func (r *run) collect(ctx context.Context) error {
 			THEN task_payload -> 'contents' ELSE '[]'::jsonb END) c), '[]'::json) AS docs
 			FROM public.async_operations) o`},
 		{"documents.json", `SELECT json_agg(d ORDER BY d.bank_id, d.id) FROM (SELECT bank_id, id, original_text FROM public.documents) d`},
-		{"units.json", `SELECT json_agg(u ORDER BY u.bank_id, u.document_id, u.fact_type, u.text) FROM (SELECT bank_id, document_id, fact_type, text
+		{"units.json", `SELECT json_agg(u ORDER BY u.bank_id, u.document_id, u.fact_type, u.text) FROM (SELECT id, bank_id, document_id, fact_type, text
 			FROM public.memory_units WHERE fact_type IN ('world', 'experience')) u`},
 		{"exec_log.json", `SELECT json_agg(e ORDER BY e.seq) FROM harness._exec_log e`},
 		{"kills.json", `SELECT json_agg(k ORDER BY k.seq) FROM harness._kills k`},

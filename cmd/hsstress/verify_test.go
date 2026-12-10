@@ -175,29 +175,51 @@ func baseRun(name, fleet string, seed uint64) *runData {
 
 func TestVerifyRunsKinds(t *testing.T) {
 	py, mix := baseRun("py-1", fleetPython, 1), baseRun("mix-1", fleetMix, 1)
-	if v := verifyRuns([]*runData{py, mix}); !v.OK {
+	if v := verifyRuns([]*runData{py, mix}, nil); !v.OK {
 		t.Fatalf("%+v", v)
 	}
 	// a violation kind the control shows too is a finding of the original, not a Go failure
 	py.Sampler.Invalids[0].Samples, mix.Sampler.Invalids[0].Samples = 2, 3
-	if v := verifyRuns([]*runData{py, mix}); !v.OK || len(v.Runs[1].NewKinds) != 0 {
+	if v := verifyRuns([]*runData{py, mix}, nil); !v.OK || len(v.Runs[1].NewKinds) != 0 {
 		t.Fatalf("%+v", v)
 	}
 	// a kind only the mixed fleet shows fails it
 	py.Sampler.Invalids[0].Samples = 0
-	v := verifyRuns([]*runData{py, mix})
+	v := verifyRuns([]*runData{py, mix}, nil)
 	if v.OK || !reflect.DeepEqual(v.Runs[1].NewKinds, []string{"sampled:queue_i1_processing_owned"}) {
 		t.Fatalf("%+v", v.Runs[1])
 	}
 	// without a control of its seed a mixed run fails
 	mix.Sampler.Invalids[0].Samples = 0
 	mix.Meta.Seed = 2
-	if v := verifyRuns([]*runData{py, mix}); v.OK {
+	if v := verifyRuns([]*runData{py, mix}, nil); v.OK {
 		t.Fatal("no control, still OK")
 	}
 	// more stranded parents (F11) than any control fails
 	mix.Meta.Seed, mix.Meta.StrandedParent = 1, 1
-	if v := verifyRuns([]*runData{py, mix}); v.OK {
+	if v := verifyRuns([]*runData{py, mix}, nil); v.OK {
 		t.Fatal("stranded parents above the control maximum, still OK")
+	}
+}
+
+func TestAcceptedFindingNeedsExplanation(t *testing.T) {
+	py, mix := baseRun("py-1", fleetPython, 1), baseRun("mix-1", fleetMix, 1)
+	mix.Units[0].ID = "u1"
+	mix.Final.Results = append(mix.Final.Results, invariants.Result{Name: "links_semantic_self_once", Severity: invariants.Gate,
+		Rows: 1, Sample: []string{"u1 | world | 0"}})
+	acc := map[string]Accepted{"final:links_semantic_self_once": {Kind: "final:links_semantic_self_once", ID: "FC4-21", Explanation: explanationRetriedRetain}}
+	if v := verifyRuns([]*runData{py, mix}, acc); v.OK {
+		t.Fatal("accepted without a retried retain of the unit's document")
+	}
+	mix.Ops[0].RetryCount = 1
+	if v := verifyRuns([]*runData{py, mix}, acc); !v.OK {
+		t.Fatalf("%+v", v.Runs[1])
+	}
+	if v := verifyRuns([]*runData{py, mix}, nil); v.OK {
+		t.Fatal("not accepted, still OK")
+	}
+	mix.Final.Results[1].Rows = 2 // a row the sample does not show cannot be explained
+	if v := verifyRuns([]*runData{py, mix}, acc); v.OK {
+		t.Fatal("unexplained row accepted")
 	}
 }
