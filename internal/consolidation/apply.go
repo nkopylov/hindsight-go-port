@@ -166,7 +166,9 @@ func (p *Pass) Apply(ctx context.Context, memories []Memory, prep *Prepared, mar
 			}
 
 			for _, u := range updates {
+				writeStart := clock.MonoNow()
 				ok, err := p.applyUpdate(ctx, c, prep.Config, u)
+				p.Perf.since("db_write", writeStart)
 				if err != nil {
 					return err
 				}
@@ -201,7 +203,9 @@ func (p *Pass) Apply(ctx context.Context, memories []Memory, prep *Prepared, mar
 						continue
 					}
 				}
+				writeStart := clock.MonoNow()
 				ok, err := p.applyCreate(ctx, c, prep.Config, cr)
+				p.Perf.since("db_write", writeStart)
 				if err != nil {
 					return err
 				}

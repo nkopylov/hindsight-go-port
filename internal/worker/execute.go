@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
+	"github.com/nkopylov/hindsight-go-port/internal/consolidation"
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
@@ -82,6 +83,9 @@ type Executor struct {
 	GraphMaint *graphmaint.Job
 	// RefreshMentalModel is nil until mental-model refresh is ported: the task then fails as not ported.
 	RefreshMentalModel MentalModelRefresher
+	// Consolidation runs consolidation tasks; nil fails them as not ported. Either way a worker
+	// claiming only PortedOnly() never claims them.
+	Consolidation *consolidation.Runner
 }
 
 func (x *Executor) acquire(ctx context.Context) (*pool.Conn, error) {
@@ -156,6 +160,15 @@ func (x *Executor) dispatch(ctx context.Context, t *Task, taskType, opID string)
 		err = ported[i].run(x, ctx, t, opID)
 	case taskType == "refresh_mental_model" && x.RefreshMentalModel != nil:
 		err = x.RefreshMentalModel(ctx, t, opID)
+	case taskType == "consolidation" && x.Consolidation != nil:
+		var result *pyjson.OrderedMap
+		if result, err = x.consolidation(ctx, t); err == nil {
+			if opID != "" {
+				operations.MarkCompletedAndFireWebhook(ctx, x.Engine, outbox.NewManager(x.Engine), operations.Completion{
+					OperationID: opID, BankID: payloadString(t, "bank_id"), Status: "completed", Result: result})
+			}
+			return nil
+		}
 	case slices.Contains(notPorted, taskType):
 		err = &NotPortedError{Type: taskType}
 	default:

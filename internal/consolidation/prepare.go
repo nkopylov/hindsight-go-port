@@ -82,6 +82,8 @@ type Pass struct {
 	Changes *history.ObservationChanges
 	// AssertBankAlive fails the transaction when the job's bank was deleted; nil checks nothing.
 	AssertBankAlive func(ctx context.Context, c *tx.Conn, bankID string) error
+	// Perf collects the batch's timings and LLM counters; nil collects nothing.
+	Perf *Perf
 
 	consolidate func(ctx context.Context, b *Batcher, memories []BatchMemory) (*BatchLLMResult, error)
 	transact    func(ctx context.Context, f func(ctx context.Context, c *tx.Conn) error) error
@@ -215,6 +217,7 @@ func (p *Pass) Prepare(ctx context.Context, memories []Memory, obsTagsOverride [
 		SourceFactsMaxTokens:               int(cfg.Scope.ConsolidationSourceFactsMaxTokens),
 		SourceFactsMaxTokensPerObservation: int(cfg.Scope.ConsolidationSourceFactsMaxTokensPerObservation)}
 	recalls := make([]*pipeline.Result, len(memories))
+	recallStart := clock.MonoNow()
 	err = gatherOrCancel(ctx, len(memories), 0, func(ctx context.Context, i int) error {
 		tagList := obsTagsOverride
 		if tagList == nil {
@@ -230,6 +233,7 @@ func (p *Pass) Prepare(ctx context.Context, memories []Memory, obsTagsOverride [
 	if err != nil {
 		return nil, err
 	}
+	p.Perf.since("recall", recallStart)
 
 	sourceFacts := map[string]cprompts.SourceFact{}
 	var observations []cprompts.Observation
@@ -287,6 +291,7 @@ func (p *Pass) Prepare(ctx context.Context, memories []Memory, obsTagsOverride [
 	}
 	if len(memories) > 0 {
 		b := &Batcher{LLM: p.LLM, Config: cfg, Sleep: p.Sleep}
+		llmStart := clock.MonoNow()
 		if p.consolidate != nil {
 			out.LLM, err = p.consolidate(ctx, b, batch)
 		} else {
@@ -295,6 +300,8 @@ func (p *Pass) Prepare(ctx context.Context, memories []Memory, obsTagsOverride [
 		if err != nil {
 			return nil, err
 		}
+		p.Perf.since("llm", llmStart)
+		p.Perf.llmCall(out.LLM)
 	} else {
 		out.LLM = &BatchLLMResult{Creates: []*core.CreateAction{}, Updates: []*core.UpdateAction{}, Deletes: []core.DeleteAction{}, Skips: []core.SkipAction{}}
 	}
@@ -377,6 +384,7 @@ func (p *Pass) Prepare(ctx context.Context, memories []Memory, obsTagsOverride [
 		mems, mids := resolve(u.SourceFactIDs)
 		if len(mems) == 0 {
 			logUnresolvedAction("update", u.SourceFactIDs, u.Text)
+			p.Perf.unresolved()
 			continue
 		}
 		model, ok := out.ObservationsByID[u.ObservationID]
@@ -414,6 +422,7 @@ func (p *Pass) Prepare(ctx context.Context, memories []Memory, obsTagsOverride [
 		mems, mids := resolve(c.SourceFactIDs)
 		if len(mems) == 0 {
 			logUnresolvedAction("create", c.SourceFactIDs, c.Text)
+			p.Perf.unresolved()
 			continue
 		}
 		agg, err := aggregate(mems)
@@ -495,10 +504,12 @@ func (p *Pass) embedObservationTexts(ctx context.Context, texts []string) (map[s
 	if len(unique) == 0 {
 		return out, nil
 	}
+	start := clock.MonoNow()
 	vecs, err := p.Embed.Embed(ctx, unique, embeddings.Document)
 	if err != nil {
 		return nil, err
 	}
+	p.Perf.since("embedding", start)
 	if len(vecs) != len(unique) {
 		return nil, fmt.Errorf("zip() argument 2 is shorter than argument 1")
 	}

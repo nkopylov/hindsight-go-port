@@ -259,6 +259,13 @@ func startWorker(ctx context.Context, eng *engine.Engine, st *config.StaticConfi
 func newPoller(eng *engine.Engine, srv *handlers.Server, workerID string, allow *queue.Allow, uniform worker.Uniform) (*worker.Poller, error) {
 	x := &worker.Executor{Engine: eng, Banks: srv.Banks(), Retain: srv.RetainEntry(),
 		GraphMaint: &graphmaint.Job{Engine: eng, Store: storepg.New(eng.Names)}}
+	if allow == nil {
+		r, err := srv.ConsolidationRunner()
+		if err != nil {
+			slog.Warn(fmt.Sprintf("Consolidation is not available on this worker: %v", err))
+		}
+		x.Consolidation = r
+	}
 	p, err := worker.New(eng, workerID, x.Execute)
 	if err != nil {
 		return nil, err
