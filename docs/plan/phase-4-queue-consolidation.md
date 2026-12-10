@@ -696,6 +696,11 @@ Python не стартует (config.py:5039–5046), а при резерве 1
   G4.5 — наборы queue, consolidation, «+consolidation» без W; G4.6; G4.7 — `phase4-prod.txt`; G4.9; G4.10; репро
   P4.27q) и `--full`.
 - Проверка: `scripts/gates/phase4.sh --full` зелёный два прогона подряд на чистой БД.
+- Факт (2026-12-10): `scripts/gates/phase4.sh --prod|--full [--only …] [--jobs 2]` — цели G4.1–G4.10 (G4.6 внутри
+  G4.5 и G4.9), репро P4.27 и регрессии прежних ворот на том же коммите: `scripts/gate/hybrid.sh` (в G4-prod Go-воркер
+  гибрида обязан брать и исполнять консолидацию — §0.4–0.5 фазы 6), `phase2-mock.sh`, `phase2-replay.sh`,
+  `scripts/p3/gate.sh public`. G4.2 в G4-prod — 8 целей оракула (консолидация и воркер; `url_guard`, подписи и
+  croniter не построены). Итог прогонов и отчёт фазы — `docs/reports/phase-4.md`.
 
 Сумма: трек 0 — 6, Q — 12.5, S — 3.5, W — 4.5, C — 16.5, M — 6, G — 10 = **59 агент-дней** (было 52; +7 по
 ревью: профили и запись Q/M/W, барьеры и `wait_until_parked`, таблица форматов ошибок, in-process драйвер,
