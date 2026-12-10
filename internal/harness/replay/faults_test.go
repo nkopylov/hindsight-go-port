@@ -333,3 +333,36 @@ func TestBarrierSessionChangeReleases(t *testing.T) {
 		t.Fatal("held request not freed by the session change")
 	}
 }
+
+// TestReleasedBarrierIsNotHeld: a request let go by Release stops counting as held at once, before its
+// goroutine wakes and leaves the barrier, so a quiescence wait right after a release step does not see it.
+func TestReleasedBarrierIsNotHeld(t *testing.T) {
+	h := newHarnessOpts(t, Options{Store: Store{Root: t.TempDir(), Corpus: "synthetic"}, Mode: ModeRecord, Upstream: &fakeUpstream{}})
+	h.ctl("/_ctl/session", map[string]string{"scenario": "B04"})
+	if err := h.p.SetFaults(parseTestFaults(t, "faults: [{scope: llm, match: consolidate, hold: cons}]")); err != nil {
+		t.Fatal(err)
+	}
+	h.p.SetStep("01-x")
+	done := make(chan int, 1)
+	go func() {
+		s, _ := h.chat(chatBody("consolidate this", ""))
+		done <- s
+	}()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := h.p.WaitHeld(ctx, "cons", 1); err != nil {
+		t.Fatal(err)
+	}
+	h.p.mu.Lock()
+	b := h.p.flt.barriers["cons"]
+	b.Released = true
+	close(b.ch)
+	held := h.p.heldCount()
+	h.p.mu.Unlock()
+	if held != 0 {
+		t.Fatalf("held %d right after release, want 0", held)
+	}
+	if s := <-done; s != 200 {
+		t.Fatalf("released request: %d", s)
+	}
+}

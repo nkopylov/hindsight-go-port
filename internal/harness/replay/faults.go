@@ -313,11 +313,13 @@ func (p *Proxy) WaitHeld(ctx context.Context, name string, n int) error {
 	}
 }
 
-// heldCount is the number of requests waiting at barriers; p.mu must be held.
+// heldCount is the number of requests waiting at unreleased barriers; p.mu must be held.
 func (p *Proxy) heldCount() int {
 	n := 0
 	for _, b := range p.flt.barriers {
-		n += b.Waiting
+		if !b.Released {
+			n += b.Waiting
+		}
 	}
 	return n
 }
