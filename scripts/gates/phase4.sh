@@ -142,7 +142,13 @@ t_G4.8() { scripts/gates/phase4-stress.sh --jobs 2 --out "$out/stress" ${keepfla
 
 t_G4.9() { scripts/gates/phase4-prod.sh --runs 5 --out "$out/prod4" ${keepflag[@]+"${keepflag[@]}"}; }
 
-t_G4.10() { scripts/gates/phase4-private.sh --fetch --out "$out/private" ${keepflag[@]+"${keepflag[@]}"}; }
+t_G4.10() {
+	local st=0
+	scripts/gates/phase4-private.sh --fetch --out "$out/private" ${keepflag[@]+"${keepflag[@]}"} || st=1
+	# familyclaw-copy.sh keeps its private run directory when its own G1.4 checks fail
+	[ "$keep" -eq 1 ] || /bin/rm -rf runs/fc-copy
+	return $st
+}
 
 t_R-hybrid() {
 	local st=0 w claims goruns
