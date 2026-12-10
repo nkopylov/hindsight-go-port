@@ -78,12 +78,18 @@ func RecoverBatchOperations(ctx context.Context, p *pool.Pool, table string, cla
 		if err != nil {
 			return 0, err
 		}
-		batchID, provider := any(nil), any("openai")
-		if m, ok := md.(*pyjson.OrderedMap); ok {
-			batchID, _ = m.Get("batch_id")
-			if v, ok := m.Get("batch_provider"); ok {
-				provider = v
+		m, ok := md.(*pyjson.OrderedMap)
+		if !ok {
+			typ := "str"
+			if _, ok := md.([]any); ok {
+				typ = "list"
 			}
+			return 0, fmt.Errorf("'%s' object has no attribute 'get'", typ)
+		}
+		batchID, _ := m.Get("batch_id")
+		provider := any("openai")
+		if v, ok := m.Get("batch_provider"); ok {
+			provider = v
 		}
 		slog.InfoContext(ctx, fmt.Sprintf("Recovering batch operation: operation_id=%s, batch_id=%s, provider=%s",
 			id, pyStr(batchID), pyStr(provider)))
@@ -114,11 +120,26 @@ func pyStr(v any) string {
 	if s, ok := v.(string); ok {
 		return s
 	}
-	r, err := pyfmt.Repr(v)
-	if err != nil {
-		return fmt.Sprint(v)
-	}
+	r, _ := pyfmt.Repr(pyValue(v))
 	return r
+}
+
+func pyValue(v any) any {
+	switch x := v.(type) {
+	case *pyjson.OrderedMap:
+		d := make(pyfmt.Dict, 0, x.Len())
+		for k, e := range x.All() {
+			d = append(d, pyfmt.Item{Key: k, Value: pyValue(e)})
+		}
+		return d
+	case []any:
+		out := make([]any, len(x))
+		for i, e := range x {
+			out[i] = pyValue(e)
+		}
+		return out
+	}
+	return v
 }
 
 // schemaDisplay is the schema of a table name from fq.TableExplicit as the worker logs it:

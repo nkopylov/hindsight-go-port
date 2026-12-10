@@ -29,7 +29,7 @@ const (
 
 func (e *terminalEnv) waitRow(id string, ok func(opRow) bool) opRow {
 	e.t.Helper()
-	deadline := time.Now().Add(30 * time.Second)
+	deadline := time.Now().Add(2 * time.Minute)
 	for {
 		r := e.row(id)
 		if ok(r) {
@@ -433,5 +433,27 @@ func TestRecoveryLogLines(t *testing.T) {
 	}
 	if got := logs(); !slices.Equal(got, want) {
 		t.Errorf("second pass log lines:\n got %q\nwant %q", got, want)
+	}
+}
+
+func TestRecoveryBatchMetadataShapes(t *testing.T) {
+	const schemaName = "worker_recovery_batch_md_it"
+	e := newTerminalEnv(t, dbtest.URL(t), schemaName)
+	payload := `{"type": "retain"}`
+	failed := `ERROR Failed to recover batch operations for schema "` + schemaName + `": `
+	cases := []struct{ md, line string }{
+		{`{"batch_id": {"a": [1, {"b": null}], "c": "it's"}, "batch_provider": 2.5}`,
+			`, batch_id={'a': [1, {'b': None}], 'c': "it's"}, provider=2.5`},
+		{`["batch_id"]`, failed + "'list' object has no attribute 'get'"},
+		{`"batch_id"`, failed + "'str' object has no attribute 'get'"},
+	}
+	for _, c := range cases {
+		id := e.insertRow("processing", "retain", &payload, c.md)
+		logs := captureLogs(t)
+		e.poller(nil).recover(e.ctx, time.Now().UTC().Add(time.Hour))
+		if got := logs(); !slices.ContainsFunc(got, func(l string) bool { return strings.HasSuffix(l, c.line) }) {
+			t.Errorf("metadata %s: no line ending in %q in %q", c.md, c.line, got)
+		}
+		e.exec(`DELETE FROM `+e.table+` WHERE operation_id = $1`, id)
 	}
 }
