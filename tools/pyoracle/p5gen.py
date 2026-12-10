@@ -541,6 +541,13 @@ def _doc_and(r, key, fn):
     return {"document": d, key: fn(r, d)}
 
 
+def _gen_tool_dict(r):
+    d = item(r)
+    for k in r.sample(["scores", "chunk_id", "document_id", "context", "tags", "metadata", "entities", "proof_count"], r.randint(0, 5)):
+        d[k] = r.choice([None, "", [], {}, 0, False, text(r, 0, 4), "x" * r.choice([199, 200, 201, 250]), ["a"], {"k": "v"}])
+    return d
+
+
 def generators():
     g = {
         "reflect.tvs_response_schema": lambda r: (lambda ts: {"tools": ts, "tool_choice": choice(r, ts)})(tools(r)),
@@ -555,6 +562,9 @@ def generators():
         "reflect.compact_timestamp": lambda r: {"value": r.choice(DATES + [None, 5, "2026-03-07T12:00:00.123+0530", "2026-03-07 12:00:59Z"]),
                                                 "tz": r.choice([None, "utc", "zone:Europe/Berlin", "fixed:-03:30", "zone:Asia/Kathmandu"])},
         "reflect.present": _gen_present,
+        "reflect.present_steps": _gen_present,
+        "reflect.prune_nulls": lambda r: {"d": _gen_tool_dict(r)},
+        "reflect.drop_unread_fields": lambda r: {"d": _gen_tool_dict(r)},
         "reflect.resolve_tool_arg_ceiling": lambda r: {"remaining": r.choice([None, 0, 999, 1000, 5000, 16000, 64000, 10**7, -50]), "concurrent": r.choice([0, 1, 2, 3, 7, -1])},
         "reflect.with_cited_handles": lambda r: {"tools": tools(r) + [tool(r, "done")], "counts": {p: r.randint(0, 3) for p in r.sample("fopc", r.randint(0, 4))}},
         "reflect.count_messages_tokens": lambda r: {"messages": messages(r)},

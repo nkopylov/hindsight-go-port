@@ -111,33 +111,76 @@ def _compact_timestamp(a):
     return p.compact_timestamp(a.get("value"), _tz(tz) if tz is not None else p.UTC)
 
 
+def _present_op(pr, op):
+    if not isinstance(op, dict):
+        raise OracleArgError("op must be an object")
+    kind = op.get("op")
+    if kind == "present":
+        return pr.present(op.get("output"))
+    if kind == "resolve":
+        return pr.resolve(op.get("value"))
+    if kind == "resolve_text":
+        return pr.resolve_text(_arg(op, "text", str))
+    if kind == "drop_unseen_ids":
+        return pr.drop_unseen_ids(_arg(op, "text", str))
+    if kind == "see":
+        pr.see(_arg(op, "text", str))
+        return None
+    if kind == "alias":
+        return pr.alias(_arg(op, "raw_id", str), _arg(op, "prefix", str))
+    if kind == "aliases":
+        return pr.aliases(_arg(op, "prefix", str))
+    raise OracleArgError(f"unknown op {kind!r}")
+
+
 @fn("reflect.present")
 def _present(a):
     """Run ops against one ToolResultPresenter; one result per op."""
     pr = _presenter(a.get("tz"))
+    return [_present_op(pr, op) for op in _list(a, "ops")]
+
+
+def _presenter_state(pr):
+    return {
+        "alias_by_id": sorted([k, v] for k, v in pr._alias_by_id.items()),
+        "id_by_alias": sorted([k, v] for k, v in pr._id_by_alias.items()),
+        "counters": sorted([k, v] for k, v in pr._counters.items()),
+        "shown": sorted(list(k) for k in pr._shown),
+        "seen": sorted(pr._seen_uuids),
+    }
+
+
+@fn("reflect.present_steps")
+def _present_steps(a):
+    """reflect.present step by step: each op's result as json.dumps(default=str, ensure_ascii=False) (the prompt
+    bytes), or its exception as [class, str], and the presenter state after the op. The input is dumped again after
+    each op, so a mutation shows."""
+    pr = _presenter(a.get("tz"))
     out = []
     for op in _list(a, "ops"):
-        if not isinstance(op, dict):
-            raise OracleArgError("op must be an object")
-        kind = op.get("op")
-        if kind == "present":
-            out.append(pr.present(op.get("output")))
-        elif kind == "resolve":
-            out.append(pr.resolve(op.get("value")))
-        elif kind == "resolve_text":
-            out.append(pr.resolve_text(_arg(op, "text", str)))
-        elif kind == "drop_unseen_ids":
-            out.append(pr.drop_unseen_ids(_arg(op, "text", str)))
-        elif kind == "see":
-            pr.see(_arg(op, "text", str))
-            out.append(None)
-        elif kind == "alias":
-            out.append(pr.alias(_arg(op, "raw_id", str), _arg(op, "prefix", str)))
-        elif kind == "aliases":
-            out.append(pr.aliases(_arg(op, "prefix", str)))
-        else:
-            raise OracleArgError(f"unknown op {kind!r}")
+        before = json.dumps(op, ensure_ascii=False)
+        try:
+            res, err = json.dumps(_present_op(pr, op), default=str, ensure_ascii=False), None
+        except OracleArgError:
+            raise
+        except Exception as e:  # noqa: BLE001
+            res, err = None, [type(e).__name__, str(e)]
+        out.append({"result": res, "error": err, "mutated": json.dumps(op, ensure_ascii=False) != before, "state": _presenter_state(pr)})
     return out
+
+
+def _tools_mod():
+    return _hs("engine.reflect.tools")
+
+
+@fn("reflect.prune_nulls")
+def _prune_nulls(a):
+    return json.dumps(_tools_mod()._prune_nulls(_arg(a, "d", dict)), ensure_ascii=False)
+
+
+@fn("reflect.drop_unread_fields")
+def _drop_unread_fields(a):
+    return json.dumps(_tools_mod()._drop_unread_fields(_arg(a, "d", dict)), ensure_ascii=False)
 
 
 # ---- reflect.*: agent helpers -------------------------------------------------------------
