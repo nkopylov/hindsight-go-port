@@ -142,13 +142,13 @@ func (s *stack) runAll(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	info := runInfo{Bank: s.o.bank, Restore: filepath.Base(s.o.restore), Suites: s.o.suites, GoArch: s.goArch, Cpus: s.o.cpus,
+	info := runInfo{Bank: s.o.bank, Suites: s.o.suites, GoArch: s.goArch, Cpus: s.o.cpus,
 		GoEnvDelta: s.o.sets, Sources: "hsfakellm in process: deterministic chat answers (retain extraction, consolidation) and devstub embeddings; no recordings, no paid calls"}
 	if st, err := os.Stat(filepath.Join(s.bin, "linux", "hindsight-api")); err == nil {
 		info.GoBinaryBytes = st.Size()
 	}
 	if s.o.restore != "" {
-		info.Bank = "restore"
+		info.Bank, info.Restore = "restore", filepath.Base(s.o.restore)
 	}
 	t0 := clock.MonoNow()
 	switch {
@@ -582,7 +582,7 @@ func (s *stack) runSuite(ctx context.Context, suite string, w *workload) error {
 	case "idle":
 		loadErr = sleepCtx(ctx, s.o.idle)
 	case "recall":
-		loadErr = w.recalls(ctx, s.o.rps, s.o.recall)
+		loadErr = w.mixed(ctx, s.o.rps, 0, s.o.recall)
 	case "retain":
 		phase.Store("submit")
 		for range s.o.retains {
@@ -601,7 +601,7 @@ func (s *stack) runSuite(ctx context.Context, suite string, w *workload) error {
 		}
 	case "soak":
 		meta.SoakWindowS = s.o.soakWindow.Seconds()
-		loadErr = w.soak(ctx, s.o.soakRPS, s.o.soakRetainEvery, s.o.soak)
+		loadErr = w.mixed(ctx, s.o.soakRPS, s.o.soakRetainEvery, s.o.soak)
 	}
 	stopSampler()
 	<-sampled
@@ -650,15 +650,8 @@ func sleepCtx(ctx context.Context, d time.Duration) error {
 
 const maxInFlight = 32
 
-// recalls sends Hermes recalls open-loop at rps for d; a request over maxInFlight counts as failed.
-func (w *workload) recalls(ctx context.Context, rps float64, d time.Duration) error {
-	return w.mixed(ctx, rps, 0, d)
-}
-
-func (w *workload) soak(ctx context.Context, rps float64, retainEvery, d time.Duration) error {
-	return w.mixed(ctx, rps, retainEvery, d)
-}
-
+// mixed sends Hermes recalls open-loop at rps for d, plus one append retain every retainEvery (0: none);
+// a recall over maxInFlight counts as failed.
 func (w *workload) mixed(ctx context.Context, rps float64, retainEvery, d time.Duration) error {
 	end := clock.MonoNow().Add(d)
 	tick := time.NewTicker(time.Duration(float64(time.Second) / rps))
@@ -678,9 +671,7 @@ func (w *workload) mixed(ctx context.Context, rps float64, retainEvery, d time.D
 			return ctx.Err()
 		case <-retainC:
 			b, doc, turns, ts := w.nextTurn()
-			if err := w.c.retainTurn(ctx, b, doc, turns, ts); err != nil {
-				w.c.record("retain", "error", true, 0)
-			}
+			_ = w.c.retainTurn(ctx, b, doc, turns, ts)
 		case <-tick.C:
 			t := w.nextTarget()
 			if inFlight.Load() >= maxInFlight {
