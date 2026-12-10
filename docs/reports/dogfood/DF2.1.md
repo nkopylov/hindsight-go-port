@@ -42,7 +42,10 @@ scripts/gate/hybrid.sh --only R01,D01
   fallback_routes: GET .../directives, GET .../mental-models, POST .../reflect (all stub-501)
 ```
 
-## Routes still stub-501 (the hybrid's remaining Python dependency, 47)
+## Routes still stub-501 (the hybrid's remaining Python dependency)
+
+At HEAD b4ff43b5 (2026-12-10), after P5.16 (directives, 5 routes) and P5.17 (mental-model CRUD, 7 routes) flipped
+their rows, there are 35 left (it was 47 at 64ceacf9):
 
 - Phase 2:
   - `PATCH /memories/{memory_id}`
@@ -54,13 +57,24 @@ scripts/gate/hybrid.sh --only R01,D01
   - webhooks: `POST`, `GET`, `PATCH /{id}`, `DELETE /{id}` and `GET /{id}/deliveries`
 - Phase 5:
   - `POST /reflect`
-  - mental models: list, get, history, create, refresh, dry-run-refresh, clear, patch and delete
+  - mental models: `POST /{id}/refresh` and `POST /{id}/dry-run-refresh`
   - knowledge-base and pages (both prefixes): tree, folders, pages create, export, search, page get, and patch and
     delete of nodes
-  - directives: list, get, create, patch and delete
   - `POST /import` and `GET /export`
 
-All paths are under `/v1/default/banks/{bank_id}`. `docs/routes.tsv` is the authority.
+All paths are under `/v1/default/banks/{bank_id}`. `docs/routes.tsv` is the authority. Two more routes are
+`partial` (registered, may still answer 501 and fall back): `POST /prompts/preview` and `POST /health/llm`.
+
+Re-verification at b4ff43b5:
+
+```
+go run ./tools/routesgen --check                      routesgen: 137 routes ok
+go test -tags integration -run TestRouteTableMatchesRegistration ./internal/httpapi/handlers
+                                                      --- PASS (not skipped)
+scripts/gate/hybrid.sh --only R01,D01
+  hybrid: 2/2 scenarios green, 0 failed, 0 pending; retains go 1/python 2, 4 consolidations, 1/18 requests to python
+  fallback_routes: POST .../reflect (stub-501)
+```
 
 ## LOC
 
