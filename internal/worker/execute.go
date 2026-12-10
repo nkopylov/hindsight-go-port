@@ -71,12 +71,17 @@ type NotPortedError struct{ Type string }
 func (e *NotPortedError) Error() string   { return fmt.Sprintf("task type %s is not ported yet", e.Type) }
 func (e *NotPortedError) PyClass() string { return "NotImplementedError" }
 
+// MentalModelRefresher runs a claimed refresh_mental_model task.
+type MentalModelRefresher func(ctx context.Context, t *Task, opID string) error
+
 // Executor runs claimed tasks on the engine.
 type Executor struct {
 	Engine     *engine.Engine
 	Banks      *banks.Service
 	Retain     *entry.Service
 	GraphMaint *graphmaint.Job
+	// RefreshMentalModel is nil until mental-model refresh is ported: the task then fails as not ported.
+	RefreshMentalModel MentalModelRefresher
 }
 
 func (x *Executor) acquire(ctx context.Context) (*pool.Conn, error) {
@@ -149,6 +154,8 @@ func (x *Executor) dispatch(ctx context.Context, t *Task, taskType, opID string)
 	switch {
 	case i >= 0:
 		err = ported[i].run(x, ctx, t, opID)
+	case taskType == "refresh_mental_model" && x.RefreshMentalModel != nil:
+		err = x.RefreshMentalModel(ctx, t, opID)
 	case slices.Contains(notPorted, taskType):
 		err = &NotPortedError{Type: taskType}
 	default:
