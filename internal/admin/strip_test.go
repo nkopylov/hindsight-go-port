@@ -58,6 +58,20 @@ func TestStripDropsFields(t *testing.T) {
 	}
 }
 
+func negExt(n int32) []byte {
+	b := bytes.Clone(copyBinarySignature)
+	b = binary.BigEndian.AppendUint32(b, 0)
+	b = binary.BigEndian.AppendUint32(b, uint32(n))
+	return binary.BigEndian.AppendUint16(b, 0xffff)
+}
+
+func TestStripNegativeHeaderExtension(t *testing.T) {
+	got, err := StripBinaryCopyFields(negExt(-21), RestorePlan{DroppedFieldIndices: []int{0}, SourceFieldCount: 1})
+	if want := "5047434f50590aff0d0a0000000000ffffffebffff"; err != nil || hex.EncodeToString(got) != want {
+		t.Fatalf("got %x, %v; want %s", got, err, want)
+	}
+}
+
 func TestStripErrors(t *testing.T) {
 	stream := encodeStream(nil, [][]field{{{data: []byte("a")}, {null: true}}})
 	cases := []struct {
@@ -70,6 +84,9 @@ func TestStripErrors(t *testing.T) {
 		{stream, RestorePlan{DroppedFieldIndices: []int{0}, SourceFieldCount: 3}, "ValueError", "Backup stream tuple has 2 fields, manifest declares 3"},
 		{stream[:len(stream)-1], RestorePlan{DroppedFieldIndices: []int{0}, SourceFieldCount: 2}, "error",
 			"unpack_from requires a buffer of at least 32 bytes for unpacking 2 bytes at offset 30 (actual buffer size is 31)"},
+		{negExt(-20), RestorePlan{DroppedFieldIndices: []int{0}, SourceFieldCount: 1}, "error", "not enough data to unpack 2 bytes at offset -1"},
+		{negExt(-22), RestorePlan{DroppedFieldIndices: []int{0}, SourceFieldCount: 1}, "ValueError", "Backup stream tuple has -5377 fields, manifest declares 1"},
+		{negExt(-41), RestorePlan{DroppedFieldIndices: []int{0}, SourceFieldCount: 1}, "error", "offset -22 out of range for 21-byte buffer"},
 	}
 	for i, c := range cases {
 		_, err := StripBinaryCopyFields(c.data, c.plan)
@@ -123,6 +140,8 @@ func genStripCase(r *rand.Rand) (data []byte, dropped []int, sourceCount int) {
 		}
 	case 4:
 		dropped = nil
+	case 5:
+		binary.BigEndian.PutUint32(data[len(copyBinarySignature)+4:], uint32(int32(-1-r.IntN(len(data)+4))))
 	}
 	return data, dropped, sourceCount
 }

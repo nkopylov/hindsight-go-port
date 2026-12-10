@@ -82,8 +82,8 @@ func WorkerStatus(ctx context.Context, conn *pgx.Conn, schema string) ([]Process
 	})
 }
 
-// Timedelta is str() of the datetime.timedelta asyncpg decodes an interval to (a month counts 30
-// days); "None" for NULL.
+// Timedelta formats an interval as "[N day[s], ]H:MM:SS[.ffffff]" with days floored (a month counts
+// 30 days); "None" for NULL.
 func Timedelta(iv pgtype.Interval) string {
 	if !iv.Valid {
 		return "None"

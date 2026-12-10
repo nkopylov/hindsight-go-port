@@ -20,7 +20,8 @@ type KeyError struct{ Key string }
 
 func (e *KeyError) Error() string { return "'" + e.Key + "'" }
 
-// pyStr is str() of a decoded JSON value.
+// pyStr renders a decoded JSON value for a message: None/True/False for null and booleans, strings
+// bare, numbers as digits, anything else as ASCII-escaped JSON.
 func pyStr(v any) string {
 	switch x := v.(type) {
 	case nil:

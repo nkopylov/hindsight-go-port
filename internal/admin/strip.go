@@ -24,14 +24,20 @@ type ValueError struct{ Msg string }
 
 func (e *ValueError) Error() string { return e.Msg }
 
-// StructError is a read past the end of the stream.
+// StructError is a read outside the stream.
 type StructError struct{ Msg string }
 
 func (e *StructError) Error() string { return e.Msg }
 
 func unpackFrom(data []byte, size, offset int) ([]byte, error) {
 	if offset < 0 {
-		return nil, &StructError{Msg: fmt.Sprintf("offset %d out of range for %d-byte buffer", offset, len(data))}
+		if offset+size > 0 {
+			return nil, &StructError{Msg: fmt.Sprintf("not enough data to unpack %d bytes at offset %d", size, offset)}
+		}
+		if offset+len(data) < 0 {
+			return nil, &StructError{Msg: fmt.Sprintf("offset %d out of range for %d-byte buffer", offset, len(data))}
+		}
+		offset += len(data)
 	}
 	if offset+size > len(data) {
 		return nil, &StructError{Msg: fmt.Sprintf("unpack_from requires a buffer of at least %d bytes for unpacking %d bytes at offset %d (actual buffer size is %d)",
@@ -40,7 +46,7 @@ func unpackFrom(data []byte, size, offset int) ([]byte, error) {
 	return data[offset : offset+size], nil
 }
 
-// pySlice is data[start:stop] with Python's clamping and negative indices.
+// pySlice is data[start:stop] where a negative index counts from the end and indices clamp to the buffer.
 func pySlice(data []byte, start, stop int) []byte {
 	n := len(data)
 	norm := func(i int) int {
@@ -116,7 +122,7 @@ func StripBinaryCopyFields(data []byte, plan RestorePlan) ([]byte, error) {
 	return out, nil
 }
 
-// ErrorClass is the Python exception class name of an error from this package, or "".
+// ErrorClass is the error class name the admin CLI reports for an error from this package, or "".
 func ErrorClass(err error) string {
 	var ve *ValueError
 	var se *StructError

@@ -65,7 +65,7 @@ func tableColumns(ctx context.Context, conn *pgx.Conn, schema, table string) ([]
 	})
 }
 
-// copySQL is the statement asyncpg builds for copy_from_table / copy_to_table in binary format.
+// copySQL is the binary-format COPY TO STDOUT ("out") or COPY FROM STDIN statement for one table.
 func copySQL(schema, table string, columns []string, direction string) string {
 	tab := quoteIdent(table)
 	if schema != "" {
