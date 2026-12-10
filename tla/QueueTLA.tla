@@ -280,8 +280,9 @@ BodyOK(w, t) ==
     /\ UNCHANGED <<retry, ready, broken, ctx, rc, grp, procVars, budgetVars, miscVars,
                    fired, snap, stage, refreshFor>>
 
-\* 07 sec. 6 row 14: the engine terminalises the row, then an exception reaches
-\* the poller, which writes retry or failed over it.
+\* The engine terminalises the row, then an exception reaches the poller, which
+\* writes retry or failed over it: ME:4806-4841 -> ME:5402-5410 (file_convert_retain),
+\* PO:1271-1294 ceiling after ME:6017-6025 -> PO:1367-1378.  Only C->F has a code path.
 EngineTerminalThenRaise(w, t) ==
     /\ EnableETTR
     /\ ph[w][t] = "body" /\ ~Locked(t)

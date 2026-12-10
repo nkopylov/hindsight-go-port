@@ -14,7 +14,7 @@ One TLA+ step = one SQL statement or one transaction of the original.
 | `PreCheck(w,t)` | ME:5241-5256 | cancelled or missing → skip, return normally; the poller then runs its completion write (PO:1487-1491) |
 | `Checkpoint(w,t)` | ME:5850-5870 `_check_op_alive` | a cancelled row stops the job; it returns normally |
 | `BodyOK` | ME:5322-5346; ME:5960-6040 (UPDATE 6017-6025); ME:6157-6275 (UPDATE 6196-6198) | guard `NOT IN (completed, failed, cancelled)`, rollup in the same transaction; a refresh stamps `last_refreshed_at` |
-| `EngineTerminalThenRaise` | 07 §6 row 14 | engine terminal write, then an exception reaches the poller (retry or failed) |
+| `EngineTerminalThenRaise` | (A) ME:4806-4836 `file_convert_retain` commits `completed`, ME:4841 `submit_task` raises → ME:5402-5410 `_mark_operation_failed`; (B) wall ceiling PO:1271-1294 expires after the engine's completion commit (ME:6017-6025) → PO:1367-1378 `_mark_all_failed` (PO:1001-1009, guard `<> 'cancelled'`) | engine terminal write, then an exception reaches the poller. The audit (P4.27q, `tools/repro/q6_ettr_audit.py`) finds C→F reachable on both paths; the model's C→P (retry) edge has no code path: `RetryTaskAt`/`DeferOperation` are raised only before any engine terminal write |
 | `BodyDefer` | ME:5348-5359, 5376-5380 (`DeferOperation`); PO:1424-1474 (429, append conflict) | uncapped in Python; bounded by `MaxTransientFailures` |
 | `BodyTransientConsol` | ME:5431-5479; `_find_other_pending_consolidation` ME:23741-23770; `_mark_operation_superseded` ME:23811-23828 | superseded → `cancelled`; else `RetryTaskAt` with uncapped backoff, bounded by `MaxTransientFailures` |
 | `BodyTransientOther` | ME:5481-5497; webhook ME:5825-5837 | `RetryTaskAt` while `_retry_count` (claim time) is under the limit, else failed |
@@ -30,7 +30,7 @@ One TLA+ step = one SQL statement or one transaction of the original.
 | `RecoverOwn(w)` | PO:1580-1664, PO:1666-1718 | `claimed_at < started_at` is modelled by a `stale` flag: `Restart` marks the worker's processing rows, a claim clears it |
 | `Reconcile(w)` | PO:1837-1964; discovery OPS:133-162; recheck PO:1909 | only completed/failed children count as finished (F11) |
 | `Shutdown(w)` | PO:2074-2085; SIGTERM hook `api/http.py:4423` | stop claiming |
-| `DrainEnd(w)` | PO:2100-2146 | pre/body executors are cancelled and write nothing; an executor in its terminal write may outlive the 5 s wait |
+| `DrainEnd(w)` | PO:2100-2146 (cancel 2127-2132, wait `_CANCEL_DRAIN_TIMEOUT` 2134-2140) | pre/body executors are cancelled and write nothing; an executor in its terminal write may outlive the 5 s wait. Kept as an over-approximation: the code's comment (PO:2134-2138) wants such an executor to finish its write, but `_write_terminal` (PO:1525-1555) is not shielded, so the cancel stops it, and P4.27q could not reproduce Q7 (`tools/repro/q7_shutdown_drain.py`, not-reproducible). Q7's `violates` is therefore the model's, not a finding (FC4-15 needs no fix); the edge stays so that an executor that does outlive the wait (a blocking call, a slow `except BaseException` cleanup) is still covered |
 | `Release(w)` | PO:1720-1755 | own processing rows, no cutoff |
 | `Exit(w)` | — | process gone after release |
 | `Tick(t)` | — | `next_retry_at <= NOW()` becomes true |
