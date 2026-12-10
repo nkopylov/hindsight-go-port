@@ -54,6 +54,25 @@ func appendRedoWait(ctx context.Context, attempt int) error {
 	}
 }
 
+func appendDocLabel(items []pipeline.Item) string {
+	for _, it := range items {
+		if v, _ := it.Get("document_id"); v != nil {
+			if s, ok := v.(string); !ok || s != "" {
+				return fmt.Sprint(v)
+			}
+		}
+	}
+	return "None"
+}
+
+func appendRedoLog(ctx context.Context, docLabel string, attempt int) {
+	if attempt >= AppendConflictAttempts {
+		slog.WarnContext(ctx, fmt.Sprintf("Append to document %s lost its race %d times; failing so the operation is retried", docLabel, attempt))
+		return
+	}
+	slog.InfoContext(ctx, fmt.Sprintf("Append to document %s lost its race (attempt %d) — redoing on the newer document", docLabel, attempt))
+}
+
 // ErrProviderNone marks provider "none" (forced chunks mode, P2.34).
 var ErrProviderNone = errors.New("LLM provider none (forced chunks mode, P2.34)")
 
@@ -253,12 +272,17 @@ func (r *Runtime) Run(ctx context.Context, in entry.InternalRequest) (pipeline.R
 		req.Items = CloneItems(in.Items)
 		out, err = r.Pipeline.RetainBatch(ctx, req)
 		var conflict *pipeline.ConcurrentAppendConflictError
-		if err == nil || !errors.As(err, &conflict) || attempt >= attempts {
+		if err == nil || !errors.As(err, &conflict) || attempts == 1 {
+			break
+		}
+		if attempt >= attempts {
+			appendRedoLog(ctx, appendDocLabel(in.Items), attempt)
 			break
 		}
 		if err = appendRedoWait(ctx, attempt); err != nil {
 			break
 		}
+		appendRedoLog(ctx, appendDocLabel(in.Items), attempt)
 	}
 	if err != nil {
 		r.Recorder.Flush()

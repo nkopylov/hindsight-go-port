@@ -1996,3 +1996,7 @@ internal/reflect/present.TruncateContextForPrompt	engine/prompt_utils.py:31	P5.1
 internal/queue.ReconcileOrphanedParentsCounted	worker/poller.py:1837	P4.8
 internal/queue.schemaDisplay	worker/poller.py:1659	P4.8
 internal/queue.pyStr	worker/poller.py:1806	P4.8
+internal/retain/runtime.appendRedoLog	engine/memory_engine.py:8479	P4.7
+internal/retain/runtime.appendDocLabel	engine/memory_engine.py:8472	P4.7
+internal/worker.Poller.ClaimBatchInFlight	worker/poller.py:629	P4.7
+internal/retain/drivertest.workerClaimBatch	worker/poller.py:629	P4.7

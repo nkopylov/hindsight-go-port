@@ -1,6 +1,11 @@
 package worker
 
-import "github.com/nkopylov/hindsight-go-port/internal/queue"
+import (
+	"context"
+	"maps"
+
+	"github.com/nkopylov/hindsight-go-port/internal/queue"
+)
 
 // AvailableSlots is the free capacity of each reserved pool, in reservation order, and of the
 // shared pool: in-flight tasks past their type's reservation occupy shared slots.
@@ -33,4 +38,17 @@ func AccountTasks(reserved []queue.Reservation, shared int, opTypes []string) in
 		}
 	}
 	return shared
+}
+
+// ClaimBatchInFlight runs one claim cycle with byType as the tasks in flight, without starting
+// the claimed tasks.
+func (p *Poller) ClaimBatchInFlight(ctx context.Context, byType map[string]int) ([]*Task, error) {
+	n := 0
+	for _, v := range byType {
+		n += v
+	}
+	p.mu.Lock()
+	p.inFlight, p.byType = n, maps.Clone(byType)
+	p.mu.Unlock()
+	return p.claimBatch(ctx)
 }
