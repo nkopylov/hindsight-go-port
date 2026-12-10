@@ -30,15 +30,28 @@ type seenTurn struct {
 	messages []llm.Message
 }
 
-// scripted answers tool turns from a script and records what each turn asked for.
+// scripted answers tool turns from a script and records what each turn asked for; plain calls
+// take their replies from plain in order (a string, or an error), else "pumpkins".
 type scripted struct {
 	mu    sync.Mutex
 	turns []turn
 	seen  []seenTurn
+	plain []any
+	calls []llm.CallParams
 }
 
-func (s *scripted) Call(context.Context, llm.CallParams) (llm.Result, error) {
-	return llm.Result{}, errors.New("scripted: plain call")
+func (s *scripted) Call(_ context.Context, p llm.CallParams) (llm.Result, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.calls = append(s.calls, p)
+	var reply any = "pumpkins"
+	if i := len(s.calls) - 1; i < len(s.plain) {
+		reply = s.plain[i]
+	}
+	if err, ok := reply.(error); ok {
+		return llm.Result{}, err
+	}
+	return llm.Result{Content: reply, Usage: llm.TokenUsage{InputTokens: 100, OutputTokens: 5}}, nil
 }
 func (s *scripted) VerifyConnection(context.Context) error { return nil }
 func (s *scripted) SupportsAttemptScopedConcurrency() bool { return false }
@@ -300,7 +313,7 @@ func TestAgentTable(t *testing.T) {
 		{
 			name:  "max_iterations 1 answers without a loop turn (no tool result: no closing call)",
 			setup: func(p *Params, _ *fakeTools) { p.MaxIterations = 1 },
-			exit:  exitFinish, iters: 1,
+			exit:  exitSynthesis, iters: 1,
 		},
 		{
 			name:  "done on a free turn -> closing done",
@@ -435,7 +448,7 @@ func TestAgentTable(t *testing.T) {
 				}
 				return
 			}
-			if !errors.Is(err, errAnswerStepPending) {
+			if err != nil {
 				t.Fatalf("err %v", err)
 			}
 			if a.exit != tc.exit {

@@ -5,7 +5,6 @@ package reflect
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"net/http/httptest"
 	"net/url"
@@ -25,6 +24,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/dbtest"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
+	"github.com/nkopylov/hindsight-go-port/internal/directives"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/entities"
@@ -50,6 +50,15 @@ var replayT0 = time.Date(2026, 3, 1, 9, 0, 0, 0, time.UTC)
 var replayScenarios = []string{
 	"R01-low-observations", "R02-mid-fresh-pages", "R03-high-expand-read", "R05-absent-before-recall",
 	"R06-search-first", "R07-invented-tool", "R08-format-reask", "R14-iteration-cap", "R15-llm-errors",
+	"R04-directives", "R09-compaction", "R10-map-reduce", "R11-empty-done", "R12-length-rewrite", "R13-structured",
+	"R18-output-language", "R19-mission-disposition",
+}
+
+// replayEnv is the server environment a scenario restarts with before its reflect step.
+var replayEnv = map[string][]string{
+	"R09-compaction":      {"HINDSIGHT_API_REFLECT_MAX_CONTEXT_TOKENS=1200"},
+	"R10-map-reduce":      {"HINDSIGHT_API_REFLECT_MAX_CONTEXT_TOKENS=1200"},
+	"R18-output-language": {"HINDSIGHT_API_LLM_OUTPUT_LANGUAGE=de"},
 }
 
 type pyExchange struct {
@@ -57,7 +66,11 @@ type pyExchange struct {
 	Request map[string]any `json:"request"`
 	Status  int            `json:"status"`
 	Body    struct {
-		Trace struct {
+		Text                  string          `json:"text"`
+		StructuredOutput      json.RawMessage `json:"structured_output"`
+		StructuredOutputError *string         `json:"structured_output_error"`
+		Usage                 llm.TokenUsage  `json:"usage"`
+		Trace                 struct {
 			ToolCalls []struct {
 				Tool      string          `json:"tool"`
 				Input     json.RawMessage `json:"input"`
@@ -109,7 +122,7 @@ func restoreDump(t *testing.T, ctx context.Context, admin, name, archive string)
 	return u.String()
 }
 
-func exactEnviron(t *testing.T, dsn, proxyURL string) []string {
+func exactEnviron(t *testing.T, dsn, proxyURL string, extra ...string) []string {
 	t.Helper()
 	p, err := proc.LoadProfile(filepath.Join(dbtest.RepoRoot(), "harness", "profiles"), "exact")
 	if err != nil {
@@ -122,17 +135,23 @@ func exactEnviron(t *testing.T, dsn, proxyURL string) []string {
 	}
 	var environ []string
 	for _, e := range kv {
-		if strings.HasPrefix(e, "HINDSIGHT_API_") {
+		name, _, _ := strings.Cut(e, "=")
+		if strings.HasPrefix(e, "HINDSIGHT_API_") && !slices.ContainsFunc(extra, func(x string) bool {
+			return strings.HasPrefix(x, name+"=")
+		}) {
 			environ = append(environ, e)
 		}
 	}
+	environ = append(environ, extra...)
 	slices.Sort(environ)
 	return environ
 }
 
 // replayParams wires the agent to the restored bank and the proxy as the reflect endpoint does for
-// a request with no tags, no overrides and no bank config of its own.
-func replayParams(t *testing.T, ctx context.Context, environ []string, bank string, req map[string]any) Params {
+// a request with no tags, no overrides and no bank config of its own. schema is the request's
+// response_schema in its key order.
+func replayParams(t *testing.T, ctx context.Context, environ []string, bank string, req map[string]any,
+	schema *pyjson.OrderedMap) Params {
 	t.Helper()
 	cfg, err := config.Parse(environ)
 	if err != nil {
@@ -204,16 +223,18 @@ func replayParams(t *testing.T, ctx context.Context, environ []string, bank stri
 	if err != nil {
 		t.Fatal(err)
 	}
-	var mmCount, directiveCount int64
+	var mmCount int64
 	if err := conn.Conn.QueryRow(ctx, "SELECT COUNT(*) FROM mental_models WHERE bank_id = $1", bank).Scan(&mmCount); err != nil {
 		t.Fatal(err)
 	}
-	if err := conn.Conn.QueryRow(ctx, "SELECT COUNT(*) FROM directives WHERE bank_id = $1", bank).Scan(&directiveCount); err != nil {
+	conn.Release()
+	page, err := directives.New(e, b).List(ctx, rc, bank, directives.ListOptions{ActiveOnly: true, IsolationMode: true})
+	if err != nil {
 		t.Fatal(err)
 	}
-	conn.Release()
-	if directiveCount != 0 {
-		t.Fatalf("%s has directives: not wired here", bank)
+	var dirs []Directive
+	for _, d := range page.Items {
+		dirs = append(dirs, Directive{ID: d.ID, Name: d.Name, Content: d.Content})
 	}
 	res, err := e.Resolver.Resolve(ctx, bank, false)
 	if err != nil {
@@ -222,6 +243,8 @@ func replayParams(t *testing.T, ctx context.Context, environ []string, bank stri
 	var lang string
 	if v, ok := res.Get("llm_output_language").(string); ok {
 		lang = v
+	} else if st.LLMOutputLanguage != nil {
+		lang = *st.LLMOutputLanguage
 	}
 	tzName, _ := res.Get("default_timezone").(string)
 	tz := time.UTC
@@ -326,7 +349,8 @@ func replayParams(t *testing.T, ctx context.Context, environ []string, bank stri
 	disp := map[string]int{"skepticism": prof.Disposition.Skepticism, "literalism": prof.Disposition.Literalism,
 		"empathy": prof.Disposition.Empathy}
 	return Params{
-		LLM: provider, BankID: bank, Query: req["query"].(string), MaxTokens: &maxTokens,
+		LLM: provider, BankID: bank, Query: req["query"].(string), MaxTokens: &maxTokens, Directives: dirs,
+		ResponseSchema: schema, StrictStructured: st.LLMStrictSchemaReflect,
 		Profile: reflectp.BankProfile{Name: prof.Name, Mission: prof.Mission, Disposition: disp},
 		Tools:   funcs, MaxIterations: max(1, int(float64(st.ReflectMaxIterations)*mult)),
 		HasMentalModels: mmCount > 0, IncludeObservations: factTypes == nil || slices.Contains(factTypes, "observation"),
@@ -342,6 +366,13 @@ func cmpOr(a, b []string) []string {
 		return a
 	}
 	return b
+}
+
+func orNull(raw json.RawMessage) []byte {
+	if len(raw) == 0 {
+		return []byte("null")
+	}
+	return raw
 }
 
 func canonicalJSON(t *testing.T, raw []byte) string {
@@ -366,9 +397,9 @@ func dumpsMap(t *testing.T, m *pyjson.OrderedMap) string {
 	return canonicalJSON(t, []byte(s))
 }
 
-// TestAgentReplay runs the loop of each reflect step of the scenarios on the database Python left
-// and the scenario's recording in strict replay: every request the loop and the closing done send
-// must be one Python sent, and the tool trace and LLM scopes must be Python's.
+// TestAgentReplay runs each reflect step of the scenarios on the database Python left and the
+// scenario's recording in strict replay: every request the agent sends must be one Python sent,
+// and the tool trace, LLM scopes, answer, usage and structured output must be Python's.
 func TestAgentReplay(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Minute)
 	defer cancel()
@@ -391,7 +422,7 @@ func TestAgentReplay(t *testing.T) {
 			if err != nil || len(steps) == 0 {
 				t.Fatalf("no reflect steps for %s: %v", scen, err)
 			}
-			dsn := restoreDump(t, ctx, admin, fmt.Sprintf("p512_%d_%d", os.Getpid(), si), filepath.Join(dir, scen+".dump"))
+			dsn := restoreDump(t, ctx, admin, fmt.Sprintf("p513_%d_%d", os.Getpid(), si), filepath.Join(dir, scen+".dump"))
 			proxy, err := replay.New(replay.Options{Store: replay.Store{Root: filepath.Join(root, "testdata", "cassettes"), Corpus: "p5"},
 				Mode: replay.ModeReplay, RunDir: t.TempDir()})
 			if err != nil {
@@ -403,7 +434,7 @@ func TestAgentReplay(t *testing.T) {
 			if err := proxy.StartSession(scen, ""); err != nil {
 				t.Fatal(err)
 			}
-			environ := exactEnviron(t, dsn, srv.URL)
+			environ := exactEnviron(t, dsn, srv.URL, replayEnv[scen]...)
 			for _, step := range steps {
 				var want pyExchange
 				raw, err := os.ReadFile(step)
@@ -413,32 +444,52 @@ func TestAgentReplay(t *testing.T) {
 				if err := json.Unmarshal(raw, &want); err != nil {
 					t.Fatal(err)
 				}
+				ordered, err := pyjson.Loads(raw)
+				if err != nil {
+					t.Fatal(err)
+				}
+				reqv, _ := ordered.(*pyjson.OrderedMap).Get("request")
+				schemaV, _ := reqv.(*pyjson.OrderedMap).Get("response_schema")
+				schema, _ := schemaV.(*pyjson.OrderedMap)
 				stepName := strings.TrimSuffix(filepath.Base(step), ".json")
 				bank := strings.Split(want.Path, "/")[4]
 				proxy.ServerStart()
-				p := replayParams(t, ctx, environ, bank, want.Request)
+				p := replayParams(t, ctx, environ, bank, want.Request, schema)
 				proxy.SetStep(stepName)
-				a, _, err := run(ctx, p)
-				if !errors.Is(err, errAnswerStepPending) {
+				a, res, err := run(ctx, p)
+				if m := proxy.Misses(); len(m) > 0 {
+					t.Fatalf("%s: %d misses (%v), first %+v", stepName, len(m), err, m[0])
+				}
+				if err != nil {
 					t.Fatalf("%s: %v", stepName, err)
 				}
-				if m := proxy.Misses(); len(m) > 0 {
-					t.Fatalf("%s: %d misses, first %+v", stepName, len(m), m[0])
-				}
 				var scopes []string
-				for _, c := range a.llmTrace {
+				for _, c := range res.LLMTrace {
 					scopes = append(scopes, c.Scope)
 				}
 				var pyScopes []string
 				for _, c := range want.Body.Trace.LLMCalls {
 					pyScopes = append(pyScopes, c.Scope)
 				}
-				if len(pyScopes) < len(scopes) || !slices.Equal(pyScopes[:len(scopes)], scopes) {
+				if !slices.Equal(pyScopes, scopes) {
 					t.Fatalf("%s: llm scopes %v, python %v", stepName, scopes, pyScopes)
 				}
-				closing := slices.Contains(pyScopes, "closing_done")
-				if (a.closing != nil) != closing {
-					t.Fatalf("%s: exit %s closing %v, python scopes %v", stepName, a.exit, a.closing != nil, pyScopes)
+				if res.Text != want.Body.Text {
+					t.Fatalf("%s: text\n go %q\n py %q", stepName, res.Text, want.Body.Text)
+				}
+				if res.Usage != want.Body.Usage {
+					t.Fatalf("%s: usage %+v, python %+v", stepName, res.Usage, want.Body.Usage)
+				}
+				if (res.StructuredOutputError == nil) != (want.Body.StructuredOutputError == nil) ||
+					(res.StructuredOutputError != nil && *res.StructuredOutputError != *want.Body.StructuredOutputError) {
+					t.Fatalf("%s: structured_output_error %v, python %v", stepName, res.StructuredOutputError, want.Body.StructuredOutputError)
+				}
+				gotSO := "null"
+				if res.StructuredOutput != nil {
+					gotSO = dumpsMap(t, res.StructuredOutput)
+				}
+				if wantSO := canonicalJSON(t, orNull(want.Body.StructuredOutput)); gotSO != wantSO {
+					t.Fatalf("%s: structured_output\n go %s\n py %s", stepName, gotSO, wantSO)
 				}
 				if len(a.toolTrace) != len(want.Body.Trace.ToolCalls) {
 					t.Fatalf("%s: %d tool calls, python %d", stepName, len(a.toolTrace), len(want.Body.Trace.ToolCalls))
@@ -455,7 +506,7 @@ func TestAgentReplay(t *testing.T) {
 						t.Fatalf("%s: call %d output\n go %s\n py %s", stepName, i, g, p)
 					}
 				}
-				t.Logf("%s: exit=%s iterations scopes=%v tools=%d (python scopes %v)", stepName, a.exit, scopes, len(a.toolTrace), pyScopes)
+				t.Logf("%s: exit=%s scopes=%v tools=%d text=%q", stepName, a.exit, scopes, len(a.toolTrace), res.Text)
 			}
 		})
 	}

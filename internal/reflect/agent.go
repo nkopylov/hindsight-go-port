@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
+	"github.com/nkopylov/hindsight-go-port/internal/doc"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/toolschema"
 	reflectp "github.com/nkopylov/hindsight-go-port/internal/prompts/reflect"
@@ -97,7 +98,9 @@ type LLMCall struct {
 
 // Result is what a reflect run produced.
 type Result struct {
-	Text                  string
+	Text string
+	// Document is the answer's structure when done wrote a markdown page.
+	Document              *doc.Document
 	StructuredOutput      *pyjson.OrderedMap
 	StructuredOutputError *string
 	Iterations            int
@@ -142,6 +145,8 @@ type Params struct {
 	Temperature *float64
 	// StrictToolTurns is llm_strict_schema_reflect_tool_turns.
 	StrictToolTurns bool
+	// StrictStructured is llm_strict_schema_reflect, for the structured-output call.
+	StrictStructured bool
 	// MaxCompletionTokens is reflect_max_completion_tokens.
 	MaxCompletionTokens *int
 }

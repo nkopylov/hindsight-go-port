@@ -53,6 +53,28 @@ def _consolidation_facts(a):
     return _texts(cons._build_fact_response_model(_arg(a, "fact_ids", list)))
 
 
+class _CaptureLLM:
+    model = None
+
+    async def call(self, **kw):
+        self.model = kw["response_format"]
+        raise RuntimeError("captured")
+
+
+@fn("jsonschema.structured_response")
+def _structured_response(a):
+    """reflect's StructuredResponse model for a caller's response_schema, built by
+    _generate_structured_output itself; {"error": ...} when it refuses the schema first."""
+    import asyncio
+
+    agent = _hs("engine.reflect.agent")
+    llm = _CaptureLLM()
+    res = asyncio.run(agent._generate_structured_output("answer", _arg(a, "schema", dict), llm, "oracle"))
+    if llm.model is None:
+        return {"error": res.error}
+    return _texts(llm.model)
+
+
 def seeds():
     out = []
     base = {"mode": "concise", "causal": True, "pattern": False, "optdims": False}
@@ -66,4 +88,6 @@ def seeds():
     out.append(("jsonschema.retain", {**base, "entity_labels": labels, "free_form": False}, "ok"))
     out.append(("jsonschema.retain", {**base, "entity_labels": [{"key": "_x", "type": "text"}]}, "PydanticUserError"))
     out.append(("jsonschema.consolidation_facts", {"fact_ids": ["F1", "aü"]}, "ok"))
+    nested = {"type": "object", "properties": {"n": {"type": "string"}}, "required": ["n"]}
+    out.append(("jsonschema.structured_response", {"schema": {"properties": {"a": nested, "b": {"type": "array", "items": nested}}}}, "ok"))
     return out
