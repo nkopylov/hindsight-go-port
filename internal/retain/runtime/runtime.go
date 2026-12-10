@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"math/rand/v2"
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
@@ -34,6 +35,24 @@ import (
 
 // AppendConflictAttempts is how often an append that lost its race is redone.
 const AppendConflictAttempts = 3
+
+var redoUniform = func(lo, hi float64) float64 { return lo + (hi-lo)*rand.Float64() }
+
+// appendRedoPause spreads simultaneous losers of an append race so they do not collide again.
+func appendRedoPause(attempt int) time.Duration {
+	return time.Duration(redoUniform(0.05, 0.25) * float64(attempt) * float64(time.Second))
+}
+
+func appendRedoWait(ctx context.Context, attempt int) error {
+	t := time.NewTimer(appendRedoPause(attempt))
+	defer t.Stop()
+	select {
+	case <-t.C:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
 
 // ErrProviderNone marks provider "none" (forced chunks mode, P2.34).
 var ErrProviderNone = errors.New("LLM provider none (forced chunks mode, P2.34)")
@@ -235,6 +254,9 @@ func (r *Runtime) Run(ctx context.Context, in entry.InternalRequest) (pipeline.R
 		out, err = r.Pipeline.RetainBatch(ctx, req)
 		var conflict *pipeline.ConcurrentAppendConflictError
 		if err == nil || !errors.As(err, &conflict) || attempt >= attempts {
+			break
+		}
+		if err = appendRedoWait(ctx, attempt); err != nil {
 			break
 		}
 	}

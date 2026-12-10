@@ -1,11 +1,14 @@
 # Reserved pools and consolidation priority tiers (07 §3.1–3.4), profile exact-queue-pools: 3 slots, 2 reserved
-# for consolidation, banks q13-hot* tier 1, q13-warm tier 2, the rest tier 3. Retains go to three banks, then
-# consolidation is triggered for each while a fourth retain is queued on a bank no consolidation reads (on a
-# consolidated bank its facts would or would not enter the running consolidation, depending on the claim race);
-# claim order is compared as a set (DV4-3).
+# for consolidation, banks q13-hot* tier 1, q13-warm tier 2, the rest tier 3. Retains go to three banks; the cold
+# consolidation is held at its LLM call while a fourth retain lands on the same bank through the shared slot, then
+# the warm and hot consolidations take the free reserved and shared slots; claim order is compared as a set (DV4-3).
+# Two LLM permits: the held consolidation keeps one, the retain needs the other.
 name: Q13-pools-priority
 corpus: phase4/pools
+faults:
+  - {name: hold-cold, scope: llm, match: "WHAT AN OBSERVATION IS", hold: cold, times: 1}
 steps:
+  - restart_server: {env: {HINDSIGHT_API_LLM_MAX_CONCURRENT: "2"}}
   - name: retain-cold
     http:
       method: POST
@@ -39,22 +42,29 @@ steps:
   - name: consolidate-cold
     quiesce: false
     http: {method: POST, path: /v1/default/banks/q13-cold/consolidate}
-  - name: consolidate-warm
-    quiesce: false
-    http: {method: POST, path: /v1/default/banks/q13-warm/consolidate}
-  - name: consolidate-hot
-    quiesce: false
-    http: {method: POST, path: /v1/default/banks/q13-hot-1/consolidate}
+  - wait_held: cold
   - name: retain-during
+    quiesce: false
     http:
       method: POST
-      path: /v1/default/banks/q13-other/memories
+      path: /v1/default/banks/q13-cold/memories
       body:
         items:
           - content: "Bram de Vries borrowed a ladder from his neighbour Sanne Bakker to reach the top floor."
             timestamp: "2026-02-10T13:00:00+01:00"
             document_id: ladder
         async: true
+  - name: retain-during-done
+    wait_sql: |
+      SELECT count(*) = 2 FROM public.async_operations
+        WHERE bank_id = 'q13-cold' AND operation_type = 'retain' AND status = 'completed'
+  - name: consolidate-warm
+    quiesce: false
+    http: {method: POST, path: /v1/default/banks/q13-warm/consolidate}
+  - name: consolidate-hot
+    quiesce: false
+    http: {method: POST, path: /v1/default/banks/q13-hot-1/consolidate}
+  - release: cold
   - name: operations-cold
     http: {method: GET, path: /v1/default/banks/q13-cold/operations}
   - name: operations-hot
