@@ -1,6 +1,8 @@
 # Reserved pools and consolidation priority tiers (07 §3.1–3.4), profile exact-queue-pools: 3 slots, 2 reserved
 # for consolidation, banks q13-hot* tier 1, q13-warm tier 2, the rest tier 3. Retains go to three banks, then
-# consolidation is triggered for each while a fourth retain is queued; claim order is compared as a set (DV4-3).
+# consolidation is triggered for each while a fourth retain is queued on a bank no consolidation reads (on a
+# consolidated bank its facts would or would not enter the running consolidation, depending on the claim race);
+# claim order is compared as a set (DV4-3).
 name: Q13-pools-priority
 corpus: phase4/pools
 steps:
@@ -46,7 +48,7 @@ steps:
   - name: retain-during
     http:
       method: POST
-      path: /v1/default/banks/q13-cold/memories
+      path: /v1/default/banks/q13-other/memories
       body:
         items:
           - content: "Bram de Vries borrowed a ladder from his neighbour Sanne Bakker to reach the top floor."
