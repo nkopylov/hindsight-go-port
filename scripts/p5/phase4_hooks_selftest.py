@@ -25,10 +25,20 @@ func (e *Executor) wallTimeout() {}
 type MentalModelRefreshError struct{ Msg string }
 type WallTimeoutError struct{ Message string }
 type StaleError struct{}
+func h(t *Task) {
+	switch payloadString(t, "type") {
+	case "refresh_mental_model":
+	}
+}
+var ceilings = map[string]ceiling{
+	"refresh_mental_model": {envVar: "HINDSIGHT_API_REFLECT_WALL_TIMEOUT"},
+}
 '''
 POS = {
-    "dispatcher-refresh-route": ['switch t {\ncase "retain", "refresh_mental_model":\n}',
-                                 'var m = map[string]H{\n\t"refresh_mental_model": h,\n}'],
+    "dispatcher-refresh-route": [('var notPorted = []string{"file_convert_retain", "import_documents",\n'
+                                  '\t"clone_bank", "consolidation", "refresh_mental_model",\n\t"webhook_delivery"}'),
+                                 ('var ported = []portedTask{\n\t{operationType: "refresh_mental_model", '
+                                  'taskType: "refresh_mental_model", run: (*Executor).refresh},\n}')],
     "dispatcher-refresh-iface": ['type MentalModelRefresher interface {\n\tRefreshMentalModel(ctx context.Context, t *Task) error\n}',
                                  'type X interface {\n\tRefreshMentalModel(ctx context.Context) error\n}',
                                  'type MentalModelHandler func(ctx context.Context) error'],
