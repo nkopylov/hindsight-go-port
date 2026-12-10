@@ -2139,3 +2139,14 @@ internal/worker.retryDedupEnv.op	tests/test_consolidation_retry_dedup_by_bank.py
 internal/worker.effects.fire	engine/memory_engine.py:5552	P4.29
 internal/worker.effects.fire	engine/memory_engine.py:5622	P4.29
 internal/worker.effects.fire	webhooks/manager.py:76	P4.29
+internal/worker.Poller.logProgressIfDue	worker/poller.py:2155	P4.10b
+internal/worker.Poller.logProgress	worker/poller.py:2155	P4.10b
+internal/worker.logPendingBreakdown	worker/poller.py:2396	P4.10b
+internal/worker.Poller.poolStats	worker/poller.py:2361	P4.10b
+internal/worker.procStats	worker/poller.py:2328	P4.10b
+internal/worker.procStats	worker/poller.py:144	P4.10b
+internal/worker.Poller.run	worker/poller.py:1345	P4.10b
+internal/llm.MarkBackground	worker/background.py:18	P4.10b
+internal/llm.InBackground	worker/background.py:27	P4.10b
+internal/llm.Permits.Acquire	engine/llm_wrapper.py:179	P4.10b
+internal/operations/submit.StoreTaskPayload	engine/task_backend.py:189	P4.10b

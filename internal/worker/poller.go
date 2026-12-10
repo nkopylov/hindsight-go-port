@@ -16,6 +16,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/queue"
@@ -65,19 +66,21 @@ type Poller struct {
 	// Config supplies the wall-clock ceilings of the task types; nil runs every task unbounded.
 	Config *config.StaticConfig
 
-	mu         sync.Mutex
-	inFlight   int
-	byType     map[string]int
-	slotFreed  chan struct{}
-	bankCursor string
-	lastPoll   time.Time
-	routine    *bool
-	claimed    bool
-	tasks      sync.WaitGroup
-	recovery   sync.WaitGroup
-	taskCtx    context.Context
-	cancelTask context.CancelFunc
-	life       lifecycle
+	mu           sync.Mutex
+	inFlight     int
+	byType       map[string]int
+	slotFreed    chan struct{}
+	bankCursor   string
+	lastPoll     time.Time
+	active       []activeTask
+	lastProgress time.Time
+	routine      *bool
+	claimed      bool
+	tasks        sync.WaitGroup
+	recovery     sync.WaitGroup
+	taskCtx      context.Context
+	cancelTask   context.CancelFunc
+	life         lifecycle
 
 	monoNow     func() time.Time
 	sleep       func(ctx context.Context, d time.Duration)
@@ -183,6 +186,7 @@ func (p *Poller) Run(parent context.Context) error {
 			continue
 		}
 		wait(ctx, p.slotFreed, p.PollInterval)
+		p.logProgressIfDue(ctx)
 	}
 	slog.Info(fmt.Sprintf("Worker %s polling loop stopped", p.WorkerID))
 	return nil
@@ -501,9 +505,11 @@ func (p *Poller) start(t *Task) {
 	p.inFlight++
 	p.byType[opType]++
 	p.mu.Unlock()
+	p.addActive(t, opType)
 	p.tasks.Add(1)
 	go func() {
 		defer p.tasks.Done()
+		defer p.removeActive(t.OperationID)
 		defer func() {
 			p.mu.Lock()
 			p.inFlight--
@@ -548,6 +554,7 @@ func (p *Poller) notifyWallTimeout(ctx context.Context, t *Task, msg, stageName 
 }
 
 func (p *Poller) run(ctx context.Context, t *Task) {
+	ctx = llm.MarkBackground(ctx)
 	taskType := payloadString(t, "type")
 	if taskType == "" {
 		taskType = "unknown"

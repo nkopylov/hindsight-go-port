@@ -58,6 +58,20 @@ func CallSiteFrom(ctx context.Context) CallSite {
 	return cs
 }
 
+type backgroundKey struct{}
+
+// MarkBackground marks ctx as a background worker task: its LLM calls queue in the background
+// lane and yield the next free permit to any waiting live request.
+func MarkBackground(ctx context.Context) context.Context {
+	return context.WithValue(ctx, backgroundKey{}, true)
+}
+
+// InBackground reports whether ctx runs a background worker task.
+func InBackground(ctx context.Context) bool {
+	b, _ := ctx.Value(backgroundKey{}).(bool)
+	return b
+}
+
 // Permits is the global LLM cap plus the optional per-operation caps composed with it.
 type Permits struct {
 	global *semaphore.Semaphore
@@ -100,6 +114,7 @@ func (p *Permits) For(scope, operation string) []*semaphore.Semaphore {
 func (p *Permits) Acquire(ctx context.Context, scope string) (release func(), err error) {
 	defer permitwait.Waiting(ctx)()
 	cs := CallSiteFrom(ctx)
+	cs.Lane.Background = cs.Lane.Background || InBackground(ctx)
 	sems := p.For(scope, cs.Operation)
 	held := make([]*semaphore.Semaphore, 0, len(sems))
 	release = func() {

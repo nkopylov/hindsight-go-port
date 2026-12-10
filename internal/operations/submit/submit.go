@@ -149,20 +149,26 @@ func Submit(ctx context.Context, e *engine.Engine, req Request) (*Result, error)
 	if res != nil {
 		return res, nil
 	}
-	// The task backend's store step: a no-op once the INSERT carried the payload.
-	payload, err := pyjson.Dumps(full, pyjson.Options{EnsureASCII: true})
-	if err != nil {
-		return nil, err
-	}
-	if _, err := c.Exec(ctx, `
-                    UPDATE `+table+`
-                    SET task_payload = $1::jsonb, updated_at = now()
-                    WHERE operation_id = $2 AND task_payload IS NULL
-                    `, payload, opID); err != nil {
+	if err := StoreTaskPayload(ctx, c.Conn, table, opID, full); err != nil {
 		return nil, err
 	}
 	slog.InfoContext(ctx, fmt.Sprintf("%s task queued for bank_id=%s, operation_id=%s", req.OperationType, req.BankID, opID))
 	return &Result{OperationID: opID}, nil
+}
+
+// StoreTaskPayload is the task backend's store step: it sets the payload of an operation that
+// has none and leaves one that has it, updated_at included, untouched.
+func StoreTaskPayload(ctx context.Context, c *tx.Conn, table, operationID string, payload *pyjson.OrderedMap) error {
+	text, err := pyjson.Dumps(payload, pyjson.Options{EnsureASCII: true})
+	if err != nil {
+		return err
+	}
+	_, err = c.Exec(ctx, `
+                    UPDATE `+table+`
+                    SET task_payload = $1::jsonb, updated_at = now()
+                    WHERE operation_id = $2 AND task_payload IS NULL
+                    `, text, operationID)
+	return err
 }
 
 type queued struct {

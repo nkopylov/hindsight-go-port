@@ -9,8 +9,9 @@ TSV (default docs/port/upstream-tests-phase4.tsv), tab-separated, '#' lines are 
 
 - file: a file under reference/hindsight-api-slim/tests; test: `func` or `Class::func`, one row per
   test function (parametrize cases count once).
-- plan: `port` | `ported:<ref>` | `covered-by:<ref>` | `skip:<reason>`; <ref> is
-  `<package dir>.<TestName>[/<subtest>]` and TestName must be a `func TestName(` in that package.
+- plan: `port` | `ported:<ref>` | `covered-by:<ref>` | `skip:<reason>` | `deferred:<task id>`; <ref> is
+  `<package dir>.<TestName>[/<subtest>]` and TestName must be a `func TestName(` in that package;
+  `deferred` is a port a later plan task owns (allowed after the port, like `port` it keeps its batch).
 - batch: the port batch (1, 2, ...) for `port`/`ported` rows, `-` otherwise; at most 40 rows per batch.
 - db: `yes` if the test has an effect in the database, else `no`; batches with database tests come first,
   among the test_consolidation*.py rows and among the others.
@@ -114,6 +115,9 @@ def check(tsv, plan_mode):
                 errors.append(f"{where}: bad Go test reference {arg!r}")
             elif not go_test_exists(arg, go_cache):
                 errors.append(f"{where}: Go test {arg} not found")
+        elif kind == "deferred":
+            if not re.match(r"^P\d+\.\d+[a-z]?$", arg):
+                errors.append(f"{where}: deferred needs a plan task id, got {arg!r}")
         elif kind == "skip":
             if len(arg.strip()) < 10:
                 errors.append(f"{where}: skip needs a reason")
@@ -121,7 +125,7 @@ def check(tsv, plan_mode):
             errors.append(f"{where}: unknown plan {plan!r}")
         if r["db"] not in ("yes", "no"):
             errors.append(f"{where}: db must be yes or no")
-        if kind in ("port", "ported"):
+        if kind in ("port", "ported", "deferred"):
             if not r["batch"].isdigit() or int(r["batch"]) < 1:
                 errors.append(f"{where}: batch must be a positive integer")
             else:
@@ -172,7 +176,7 @@ def check(tsv, plan_mode):
             errors.append(f"{pattern}: skip share {skips}/{total} = {skips / total:.1%} > {limit:.0%}")
 
     for f, n, c in summary:
-        parts = " ".join(f"{k}={c[k]}" for k in ("port", "ported", "covered-by", "skip") if c.get(k))
+        parts = " ".join(f"{k}={c[k]}" for k in ("port", "ported", "covered-by", "skip", "deferred") if c.get(k))
         share = c.get("skip", 0) / n if n else 0
         print(f"{f}: {n} functions; {parts}; skip {share:.1%}")
     for b, dbs in sorted(batches.items()):

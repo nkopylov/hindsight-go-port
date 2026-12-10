@@ -95,7 +95,8 @@ func (p *Poller) schemaDisplay() string {
 	return `"` + p.Schema + `"`
 }
 
-func (p *Poller) recover(ctx context.Context, claimedBefore time.Time) {
+// recover returns how many rows went back to pending.
+func (p *Poller) recover(ctx context.Context, claimedBefore time.Time) int {
 	started := clock.MonoNow()
 	slog.InfoContext(ctx, fmt.Sprintf("Worker %s recovering stale tasks across 1 schemas", p.WorkerID))
 	table := p.table()
@@ -130,10 +131,11 @@ func (p *Poller) recover(ctx context.Context, claimedBefore time.Time) {
 		}
 	}()
 	if ctx.Err() != nil {
-		return
+		return total
 	}
 	slog.InfoContext(ctx, fmt.Sprintf("Worker %s recovered %d stale tasks from previous run (1 schemas in %.1fs)",
 		p.WorkerID, total, clock.Since(started).Seconds()))
+	return total
 }
 
 // Shutdown begins the shutdown if Run's context has not, waits for the running tasks until
