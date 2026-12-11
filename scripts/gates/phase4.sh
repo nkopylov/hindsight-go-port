@@ -14,16 +14,17 @@
 #   G4.9    scripts/gates/phase4-prod.sh, 5 runs per scenario
 #   G4.10   scripts/gates/phase4-private.sh --fetch (MAC-ONLY: a fresh read-only familyclaw copy, deleted after)
 # and the regressions of the earlier gates on the same commit:
-#   R-hybrid         scripts/gate/hybrid.sh; with consolidation executable in Go the Go worker must claim it and
-#                    run at least one consolidation (plan phase 6 §0.4-§0.5)
+#   R-hybrid         scripts/gate/hybrid.sh --go-claim executable: the Go worker claims every type it executes,
+#                    consolidation included, and must complete at least one consolidation (plan phase 6 §0.4-§0.5)
+#   R-hybrid-ported  scripts/gate/hybrid.sh: the deployed claim, worker.PortedOnly
 #   R-phase2-mock    scripts/gate/phase2-mock.sh
 #   R-phase2-replay  scripts/gate/phase2-replay.sh
 #   R-p3             scripts/p3/gate.sh public
 #
 #   scripts/gates/phase4.sh --prod|--full [--only G4.1,R-p3,...] [--jobs 1|2] [--out DIR] [--keep]
 #
-# --jobs 2 runs the targets in two lanes at once (the CPU limit of a shared host). The regressions write their
-# fixed directories (out/hybrid, out/mock, out/replay, out/p3/gate-public): run one phase4.sh at a time.
+# --jobs 2 runs the targets in two lanes at once (the CPU limit of a shared host). The regressions but the hybrid
+# write fixed directories (out/mock, out/replay, out/p3/gate-public): run one phase4.sh at a time.
 # Output in DIR (default out/phase4-<mode>): <target>.log, <target>.json ({target, status, detail, seconds}) and
 # summary.json (commit at start and end, every target). Exit 0 only when every selected target is green.
 set -uo pipefail
@@ -52,7 +53,7 @@ mkdir -p "$out/bin"
 out=$(cd "$out" && pwd)
 
 # Two lanes of about equal length on this Mac (the TLC run and the replay set are the longest).
-lane1=(G4.4 G4.3 G4.1 G4.2 P4.27 G4.10 R-p3 R-phase2-mock)
+lane1=(G4.4 G4.3 G4.1 G4.2 P4.27 G4.10 R-p3 R-phase2-mock R-hybrid-ported)
 lane2=(G4.5 G4.7 G4.9 R-hybrid R-phase2-replay)
 [ "$mode" = prod ] || lane2+=(G4.8)
 
@@ -151,26 +152,11 @@ t_G4.10() {
 }
 
 t_R-hybrid() {
-	local st=0 w claims goruns
-	scripts/gate/hybrid.sh --keep || st=1
-	cp out/hybrid/summary.json "$out/hybrid-summary.json" 2>/dev/null
-	w=$(find out/hybrid -path '*/hy/*' -name hybrid-workers.json)
-	if [ -n "$w" ]; then
-		# shellcheck disable=SC2086
-		claims=$(jq -s -r '[.[].go_claims[]] | unique | join(",")' $w)
-		# shellcheck disable=SC2086
-		goruns=$(jq -s -r '[.[].rows[] | select(.worker == "go" and .operation_type == "consolidation" and .status == "completed") | .n] | add // 0' $w)
-	else
-		claims='' goruns=0
-	fi
-	[ "$keep" -eq 1 ] || find out/hybrid -mindepth 2 -maxdepth 2 -type d \( -name py -o -name hy \) -exec /bin/rm -rf {} +
-	echo "phase4: Go worker claim in the hybrid: ${claims:-none}; consolidations completed by the Go worker: $goruns"
-	if [[ ",$claims," != *",consolidation,"* ]] || [ "$goruns" -eq 0 ]; then
-		echo "phase4: consolidation is not executed by the Go worker in the hybrid (worker.PortedOnly; the P6.2 switch)"
-		st=1
-	fi
-	return $st
+	scripts/gate/hybrid.sh --go-claim executable --out "$out/hybrid" ${keepflag[@]+"${keepflag[@]}"} || return 1
+	echo "phase4: $(jq -r '"Go worker claim \(.go_claim): \(.passed)/\(.scenarios) green, \(.totals.go_consolidations) of \(.totals.consolidations) consolidations completed by Go"' "$out/hybrid/summary.json")"
 }
+
+t_R-hybrid-ported() { scripts/gate/hybrid.sh --out "$out/hybrid-ported" ${keepflag[@]+"${keepflag[@]}"}; }
 
 t_R-phase2-mock() { scripts/gate/phase2-mock.sh ${keepflag[@]+"${keepflag[@]}"}; }
 

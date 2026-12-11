@@ -7,16 +7,17 @@
 #      replaying run 1's fixtures: 0 misses;
 #   3. the Python-vs-hybrid compare, whose differences must all be rows of scripts/gate/hybrid.accepted.tsv
 #      (the startup pseudo-step must hold exactly twice Python's probes: two servers boot);
-#   4. the Go worker claimed only the types of worker.PortedOnly (hsrun's hybrid-workers.json);
+#   4. the Go worker claimed only the types of its claim (hsrun's hybrid-workers.json): worker.PortedOnly, or with
+#      --go-claim executable every type it executes, consolidation included (a -tags hsstress build);
 #   5. hsfront routing agrees with docs/routes.tsv both ways: every request on a stub-501 route fell back to
 #      Python after a Go 501, a partial route may fall back only after a Go 501, any other route never does.
 # Before the scenarios: routes.tsv is current (routesgen --check) and its stub-501 rows are exactly the routes
 # the Go server registers no handler for (TestRouteTableMatchesRegistration).
 # Scenarios of scripts/gate/phase2-mock.pending.tsv are reported as pending.
 #
-#   scripts/gate/hybrid.sh [--only R01,D01,...] [--keep]
+#   scripts/gate/hybrid.sh [--only R01,D01,...] [--go-claim ported|executable] [--out DIR] [--keep]
 #
-# Output in out/hybrid/: <scenario>/{py,hy,control.json,compare.json,result.json} and summary.json.
+# Output in DIR (default out/hybrid): <scenario>/{py,hy,control.json,compare.json,result.json} and summary.json.
 set -uo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -24,9 +25,14 @@ cd "$root" || exit 1
 
 only=''
 keep=0
+claim=ported
+out=out/hybrid
+bin=runs/hybrid-bin
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--only) only=$2; shift ;;
+	--go-claim) claim=$2; shift ;;
+	--out) out=$2; bin=$2/bin; shift ;;
 	--keep) keep=1 ;;
 	*) echo "hybrid: unknown argument $1" >&2; exit 2 ;;
 	esac
@@ -36,11 +42,16 @@ done
 profile=hybrid-gate
 accepted=scripts/gate/hybrid.accepted.tsv
 pending=scripts/gate/phase2-mock.pending.tsv
-out=out/hybrid
-bin=runs/hybrid-bin
 mkdir -p "$out" "$bin"
 
-if ! go build -o "$bin/" ./cmd/hsrun ./cmd/hindsight-api ./cmd/hsfront >"$out/build.log" 2>&1; then
+tags=()
+case $claim in
+ported) ;;
+executable) tags=(-tags hsstress) ;;
+*) echo "hybrid: --go-claim is ported or executable" >&2; exit 2 ;;
+esac
+if ! go build -o "$bin/" ./cmd/hsrun ./cmd/hsfront >"$out/build.log" 2>&1 ||
+	! go build ${tags[@]+"${tags[@]}"} -o "$bin/" ./cmd/hindsight-api >>"$out/build.log" 2>&1; then
 	echo "hybrid: go build failed (log $out/build.log)" >&2
 	exit 1
 fi
@@ -129,7 +140,7 @@ gate() {
 		result "$s" fail "python control: run-01 and run-02 differ (log $d/control.log)"
 		return 1
 	fi
-	if ! "$hsrun" run --server hybrid --go-bin "$bin/hindsight-api" --front-bin "$bin/hsfront" --profile "$profile" \
+	if ! "$hsrun" run --server hybrid --hybrid-go-claim "$claim" --go-bin "$bin/hindsight-api" --front-bin "$bin/hsfront" --profile "$profile" \
 		--mode replay --recordings "$d/py/fixtures" --drop-pgdata --scenario "$s" --out "$d/hy" >"$d/hy.log" 2>&1; then
 		result "$s" fail "hybrid run failed or missed (log $d/hy.log)"
 		return 1
@@ -159,9 +170,10 @@ gate() {
 		fallback_routes: (map(select(.side == "python") | "\(.method) \(.route)") | unique),
 		go_retains: ([$w[0].rows[] | select(.worker == "go" and .operation_type == "retain") | .n] | add // 0),
 		python_retains: ([$w[0].rows[] | select(.worker == "python" and .operation_type == "retain") | .n] | add // 0),
-		consolidations: ([$w[0].rows[] | select(.worker == "python" and .operation_type == "consolidation" and .status == "completed") | .n] | add // 0),
+		consolidations: ([$w[0].rows[] | select(.worker != "none" and .operation_type == "consolidation" and .status == "completed") | .n] | add // 0),
+		go_consolidations: ([$w[0].rows[] | select(.worker == "go" and .operation_type == "consolidation" and .status == "completed") | .n] | add // 0),
 		failed: ([$w[0].rows[] | select(.status == "failed") | .n] | add // 0)}' "$hy/hsfront.jsonl")
-	result "$s" pass "python control identical; hybrid equal${ids:+ except accepted $ids}; $(jq -r '"retains go \(.go_retains)/python \(.python_retains), \(.consolidations) consolidation(s), \(.fallback)/\(.requests) requests to python, \(.failed) failed op(s)"' <<<"$stats")" "$stats"
+	result "$s" pass "python control identical; hybrid equal${ids:+ except accepted $ids}; $(jq -r '"retains go \(.go_retains)/python \(.python_retains), \(.consolidations) consolidation(s) (go \(.go_consolidations)), \(.fallback)/\(.requests) requests to python, \(.failed) failed op(s)"' <<<"$stats")" "$stats"
 	[ "$keep" -eq 1 ] || /bin/rm -rf "$d/py" "$d/hy"
 }
 
@@ -172,16 +184,20 @@ done
 
 results=()
 for s in "${scenarios[@]}"; do results+=("$out/$s/result.json"); done
-jq -s --arg p "$profile" '{profile: $p, scenarios: length, passed: (map(select(.status == "pass")) | length),
+jq -s --arg p "$profile" --arg c "$claim" '{profile: $p, go_claim: $c, scenarios: length, passed: (map(select(.status == "pass")) | length),
 	failed: (map(select(.status == "fail")) | map(.scenario)),
 	pending: (map(select(.status == "pending")) | map(.scenario)),
 	totals: (map(.stats // {}) | {go_retains: (map(.go_retains // 0) | add), python_retains: (map(.python_retains // 0) | add),
-		consolidations: (map(.consolidations // 0) | add), fallback: (map(.fallback // 0) | add), requests: (map(.requests // 0) | add),
+		consolidations: (map(.consolidations // 0) | add), go_consolidations: (map(.go_consolidations // 0) | add), fallback: (map(.fallback // 0) | add), requests: (map(.requests // 0) | add),
 		fallback_routes: (map(.fallback_routes // []) | add // [] | unique)}),
 	results: .}' "${results[@]}" >"$out/summary.json"
-echo "hybrid: $(jq -r '"\(.passed)/\(.scenarios) scenarios green, \(.failed | length) failed, \(.pending | length) pending; retains go \(.totals.go_retains)/python \(.totals.python_retains), \(.totals.consolidations) consolidations, \(.totals.fallback)/\(.totals.requests) requests to python"' "$out/summary.json") (summary $out/summary.json)"
+echo "hybrid: $(jq -r '"\(.passed)/\(.scenarios) scenarios green, \(.failed | length) failed, \(.pending | length) pending; retains go \(.totals.go_retains)/python \(.totals.python_retains), \(.totals.consolidations) consolidations (go \(.totals.go_consolidations)), \(.totals.fallback)/\(.totals.requests) requests to python"' "$out/summary.json") (summary $out/summary.json)"
 if [ "$failed" -eq 0 ] && [ "$(jq -r '.totals.go_retains > 0 and .totals.consolidations > 0' "$out/summary.json")" != true ]; then
 	echo "hybrid: no retain ran on the Go worker or no consolidation ran: the gate did not exercise the hybrid" >&2
+	exit 1
+fi
+if [ "$failed" -eq 0 ] && [ "$claim" = executable ] && [ "$(jq -r '.totals.go_consolidations > 0' "$out/summary.json")" != true ]; then
+	echo "hybrid: the Go worker claims consolidation but completed none: the gate did not exercise it" >&2
 	exit 1
 fi
 [ "$failed" -eq 0 ]

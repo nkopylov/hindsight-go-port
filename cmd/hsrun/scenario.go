@@ -34,6 +34,7 @@ import (
 type runFlags struct {
 	profile, server, scenarios, out, mode, recordings, corpus, upstream, keyEnv, replyOrder, locale string
 	hashSeed, permuteInsert, budgetLedger, queries, reverseUnordered, goBin, frontBin, seed         string
+	hybridClaim                                                                                     string
 	delay, timeout                                                                                  time.Duration
 	budgetUSD                                                                                       float64
 	dropPGData, invEachStep                                                                         bool
@@ -44,6 +45,7 @@ func (f *runFlags) register(fs *flag.FlagSet) {
 	fs.StringVar(&f.server, "server", "python", "server under test: python | go | hybrid (hsfront -> Go, 501 -> Python; both workers)")
 	fs.StringVar(&f.goBin, "go-bin", "", "--server go or hybrid: the server binary (default: go build ./cmd/hindsight-api)")
 	fs.StringVar(&f.frontBin, "front-bin", "", "--server hybrid: the hsfront binary (default: go build ./cmd/hsfront)")
+	fs.StringVar(&f.hybridClaim, "hybrid-go-claim", claimPorted, "--server hybrid: the Go worker claims worker.PortedOnly (ported) or every type it executes, consolidation included (executable: --go-bin built with -tags hsstress)")
 	fs.StringVar(&f.seed, "seed", "", "pg_dump -Fc archive restored into each run's database before the first server start")
 	fs.StringVar(&f.scenarios, "scenario", "", "scenario files or corpus names (S13 or S13-...), comma-separated (required)")
 	fs.StringVar(&f.out, "out", "", "output directory, recreated (required)")
@@ -127,6 +129,9 @@ type session struct {
 
 func newSession(f runFlags) (*session, error) {
 	if err := checkRunKind(f.server); err != nil {
+		return nil, err
+	}
+	if err := checkHybridClaim(f.hybridClaim); err != nil {
 		return nil, err
 	}
 	if f.scenarios == "" || f.out == "" {
