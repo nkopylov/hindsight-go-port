@@ -68,6 +68,13 @@ check "dirty run gets its own file" --arg d "$diff" '.dirty == true and .diff_sh
 check "clean bundle kept" '.exit_code == 3' "$b"
 git checkout -q tracked.txt
 
+"$ev" T.4 -- sh -c 'echo three >tracked.txt; echo new >added.txt' 2>/dev/null
+check "edit during the run shows in the end state" '.dirty == false and .changed_paths == [] and .dirty_end == true
+	and .diff_sha256_end != null and .changed_paths_end == ["tracked.txt"]
+	and (.untracked_paths_end - .untracked_paths) == ["added.txt"]' "out/evidence/T.4/$head.json"
+git checkout -q tracked.txt
+/bin/rm -f added.txt
+
 set +e
 "$ev" T.3 -- /nonexistent/cmd >/dev/null 2>&1
 expect_code "missing command" 127 "$?"

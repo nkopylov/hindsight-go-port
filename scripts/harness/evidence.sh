@@ -39,9 +39,11 @@ now() { date -u +%Y-%m-%dT%H:%M:%SZ; }
 read -r head dirty diff < <(git_state) || die "cannot read git state of $root"
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/evidence.XXXXXX") || die "mktemp failed"
 trap '/bin/rm -rf "$tmp"' EXIT
-git -C "$root" diff --name-only HEAD -- >"$tmp/changed" || die "cannot list changed files"
-git -C "$root" ls-files --others --exclude-standard --directory --no-empty-directory >"$tmp/untracked" ||
-	die "cannot list untracked files"
+list_paths() { # suffix: writes $tmp/changed<suffix> and $tmp/untracked<suffix>
+	git -C "$root" diff --name-only HEAD -- >"$tmp/changed$1" &&
+		git -C "$root" ls-files --others --exclude-standard --directory --no-empty-directory >"$tmp/untracked$1"
+}
+list_paths "" || die "cannot list changed or untracked files"
 dir=$root/out/evidence/$task
 mkdir -p "$dir" || die "cannot create $dir"
 name=$head
@@ -67,6 +69,7 @@ code=${PIPESTATUS[0]}
 t1=$(date +%s)
 end=$(now)
 read -r head_end dirty_end diff_end < <(git_state) || fail "cannot read git state of $root"
+list_paths _end || fail "cannot list changed or untracked files"
 
 if [ -n "$out_dir" ]; then
 	search=("$out_dir")
@@ -85,7 +88,8 @@ if [ ${#search[@]} -gt 0 ]; then
 fi
 
 null_dash() { if [ "$1" = - ]; then echo null; else jq -n --arg v "$1" '$v'; fi; }
-cwd=${PWD#"$root"}
+cwd=$(pwd -P)
+cwd=${cwd#"$root"}
 cwd=${cwd#/}
 tail -n 200 "$log" >"$tmp/tail"
 for a in "$@"; do jq -n --arg a "$a" '$a'; done >"$tmp/argv.jsonl"
@@ -97,11 +101,13 @@ jq -n \
 	--argjson lines "$(wc -l <"$log" | tr -d ' ')" --rawfile tail "$tmp/tail" \
 	--slurpfile summaries "$tmp/summaries.jsonl" --slurpfile argv "$tmp/argv.jsonl" \
 	--rawfile changed "$tmp/changed" --rawfile untracked "$tmp/untracked" \
+	--rawfile changed_end "$tmp/changed_end" --rawfile untracked_end "$tmp/untracked_end" \
 	'def lines: split("\n") | map(select(. != ""));
 	 {schema: "evidence/1", task: $task, command: $argv, cwd: $cwd,
 	  head: $head, dirty: $dirty, diff_sha256: $diff,
 	  changed_paths: ($changed | lines), untracked_paths: ($untracked | lines),
 	  head_end: $head_end, dirty_end: $dirty_end, diff_sha256_end: $diff_end,
+	  changed_paths_end: ($changed_end | lines), untracked_paths_end: ($untracked_end | lines),
 	  start: $start, end: $end, duration_s: $duration, exit_code: $code,
 	  output_lines: $lines, output_tail: $tail, summaries: $summaries}' >"$tmp/bundle.json" || fail "cannot build the bundle"
 mv "$tmp/bundle.json" "$bundle" || fail "cannot write $bundle"

@@ -32,8 +32,13 @@ Each failed criterion gets exactly one class, with its evidence. **Only `defect`
 | `defect` | The task's own code or harness is wrong against Python 1.3.0 or against the task's criterion. | A failing command, the diff from Python, and the code location. | Fix round. |
 | `out-of-scope` | Read literally, the criterion covers behaviour that another task or a deviation row owns. | The owning task id or the `docs/deviations.md` row. | Recorded in the report. No fix. |
 | `needs-later-task` | The criterion depends on a task that is not built yet (plan ordering). | The task id that it waits for. | Recorded. Checked again when that task lands. |
-| `env-flake` | The failure comes from the environment or from load: CPU contention, a timeout, a port collision, or a Python-vs-Python control that diverges. | The run passes when repeated once under `heavy.sh` on the same commit, or the Python control itself diverged. | Repeat once. If the failure comes back with the same signature on an idle host, it is a `defect`. |
+| `env-flake` | The failure comes from the environment, not from the code under test. | An environmental signature in the failing run: a timeout, a port collision, OOM or a full disk, a missing tool, or the Python-vs-Python control diverging in the same run. A rerun that passes is not a signature. | Repeat under `heavy.sh`. If it fails again with the same signature on an idle host, it is a `defect`. |
 | `verifier-incomplete` | The verifier could not finish: time ran out, a tool was missing, or a replay series did not complete. | What was not run. | The verification is run again, and the code is not changed. |
+
+A Go-vs-Python mismatch (dump, SQL multisets, HTTP answers, invariants), or any failure in critical-path or
+concurrency code (§3), is a `defect` even when it shows up only under load. It may be classed `env-flake` only when
+the Python-vs-Python control diverged in the same run, or when 10 repeats under `heavy.sh` on the same commit all
+pass.
 
 ## 3. Evidence bundles
 
@@ -49,15 +54,21 @@ records:
 - the last 200 lines of output;
 - every `summary.json` the run wrote: under `--out DIR` when the command has one, else under `out/` and `runs/`.
 
-The exit code passes through. The task report lists the bundle paths.
+The bundle also records the end state: `head_end`, `dirty_end`, `diff_sha256_end`, `changed_paths_end` and
+`untracked_paths_end`. The exit code passes through. The file name reflects tracked changes only; untracked files
+show only in the path lists.
+
+Implementers commit first and then run the bundled checks, so the bundle's `head` is the commit under review. The
+report commit that follows may touch only `docs/`. The task report lists the bundle paths.
 
 The verifier reads the bundle before it runs anything:
 
 1. `head == head_end ==` the commit under review. Later commits of the same task may touch only `docs/`.
-2. `changed_paths` and `untracked_paths` are empty, or hold only files the check does not build or read. Other
-   agents' uncommitted docs are fine. An uncommitted `.go`, `.sql`, scenario or script is not.
-3. `exit_code` is 0, and the embedded summaries are green.
-4. The verifier then reviews the code itself.
+2. `dirty_end == dirty` and `diff_sha256_end == diff_sha256`: no tracked file changed during the run.
+3. `changed_paths`, `untracked_paths` and `untracked_paths_end` are empty, or hold only files the check does not
+   build or read. Other agents' uncommitted docs are fine. An uncommitted `.go`, `.sql`, scenario or script is not.
+4. `exit_code` is 0, and the embedded summaries are green. A gate's bundle holds at least one summary.
+5. The verifier then reviews the code itself.
 
 The verifier runs the check again in full only for:
 
@@ -65,7 +76,7 @@ The verifier runs the check again in full only for:
 - **Critical-path code:** the worker claim, the queue and the slots, the store transactions and the locks, the
   retain, consolidation and recall pipelines, and the `hsfront` fallback.
 - **Concurrency code:** goroutines, barriers, and the waiting for quiescence.
-- **A bundle that is missing or stale:** one that fails points 1–3.
+- **A bundle that is missing or stale:** one that fails points 1–4.
 
 Bundles live under `out/`, which is never committed.
 
