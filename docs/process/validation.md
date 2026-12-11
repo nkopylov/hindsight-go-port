@@ -104,3 +104,7 @@ Bundles live under `out/`, which is never committed.
   - A cache-verify mode recomputes a random sample and fails on any mismatch.
   - With and without caches, a gate reports the same verdicts. A cache changes only how long the gate takes.
   - Verifiers judging a `defect` on a cached result confirm it with `HS_NO_CACHE=1` before a fix round starts.
+- **Fix rounds ([INF.4](../reports/infra/INF.4.md)):** `scripts/harness/affected.sh <base-ref>` lists the gates a diff
+  can affect; a fix round may rerun only those. TLC may skip its nightly set (`tools/tla/nightly.txt`, the long
+  liveness cfgs) with `HS_TLC_SKIP_NIGHTLY=1`. Hybrid runs are cached only with `HS_CACHE_HYBRID=1`. The wave-end
+  gate runs every gate in full, without `HS_TLC_SKIP_NIGHTLY` and without `HS_CACHE_HYBRID`.

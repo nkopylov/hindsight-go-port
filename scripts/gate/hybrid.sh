@@ -23,7 +23,7 @@ set -uo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root" || exit 1
 # shellcheck source=scripts/harness/runcache-lib.sh
-. scripts/harness/runcache-lib.sh # Python results from the INF.2 cache; HS_NO_CACHE=1 off, HS_CACHE_VERIFY=N rechecks N
+. scripts/harness/runcache-lib.sh # Python results from the INF.2 cache, hybrid runs (INF.4) only with HS_CACHE_HYBRID=1; HS_NO_CACHE=1 off, HS_CACHE_VERIFY=N rechecks N
 
 only=''
 keep=0
@@ -144,8 +144,9 @@ gate() {
 		result "$s" fail "python control: run-01 and run-02 differ (log $d/control.log)"
 		return 1
 	fi
+	runcache_hybrid_flags "$s"
 	if ! "$heavy" -- "$hsrun" run --server hybrid --hybrid-go-claim "$claim" --go-bin "$apibin/hindsight-api" --front-bin "$bin/hsfront" --profile "$profile" \
-		--mode replay --recordings "$d/py/fixtures" --drop-pgdata --scenario "$s" --out "$d/hy" >"$d/hy.log" 2>&1; then
+		--mode replay --recordings "$d/py/fixtures" --drop-pgdata --scenario "$s" --out "$d/hy" ${rc_flags[@]+"${rc_flags[@]}"} >"$d/hy.log" 2>&1; then
 		result "$s" fail "hybrid run failed or missed (log $d/hy.log)"
 		return 1
 	fi

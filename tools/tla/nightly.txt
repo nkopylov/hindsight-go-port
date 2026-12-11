@@ -1,0 +1,6 @@
+# Nightly set of tools/tla/run.sh: the long liveness cfgs (seconds at TLC_WORKERS=4, out/phase4-prod-9).
+# Fix rounds may skip them (--skip-nightly or HS_TLC_SKIP_NIGHTLY=1); the wave-end gate runs every cfg.
+Q1L    # 1561 s
+Q1Lg   # 623 s
+Q1xL   # 536 s
+Q1xLg  # 217 s

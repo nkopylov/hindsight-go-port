@@ -8,12 +8,16 @@
 #      byte, a recording byte, a profile variable or the refpatch lock each changes it (reverted: back);
 #   3. --no-cache and HS_NO_CACHE=1 bypass, a failed run is not stored, and an entry whose content was
 #      altered (consistently in both runs) is served without --cache-verify but fails it and is deleted;
-#   4. recall-compare --self (case 11, 40 rows of the public corpus): fresh, hit, --cache-verify 1.
+#   4. recall-compare --self (case 11, 40 rows of the public corpus): fresh, hit, --cache-verify 1;
+#   5. Go and hybrid runs (INF.4, cases g1-g3, h1; h1 replays case 5's fixtures): fresh, hit byte for byte,
+#      --cache-verify 1; the key follows the hindsight-api bytes (go) and the hsfront bytes (hybrid only),
+#      and a go run without --go-bin is not cached.
 #
-#   scripts/harness/runcache-selftest.sh [--only 1,4,11,...] [--keep]
+#   scripts/harness/runcache-selftest.sh [--only 1,4,11,g1,h1,...] [--keep]
 #
-# HSRUN=<binary> tests a copy of that binary instead of a fresh build. Output and its own cache in
-# runs/runcache-selftest/, removed on success unless --keep. Run it under scripts/harness/heavy.sh.
+# HSRUN=<binary> tests a copy of that binary instead of a fresh build; HS_BIN_DIR=<dir> takes hsrun,
+# hindsight-api and hsfront from there. Output and its own cache in runs/runcache-selftest/, removed on
+# success unless --keep. Run it under scripts/harness/heavy.sh.
 set -uo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -35,10 +39,16 @@ cache=$work/cache
 /bin/rm -rf "$work"
 mkdir -p "$work/bin"
 hsrun=$work/bin/hsrun
-if [ -n "${HSRUN:-}" ]; then
+if [ -n "${HS_BIN_DIR:-}" ]; then
+	cp "$HS_BIN_DIR/hsrun" "$HS_BIN_DIR/hindsight-api" "$HS_BIN_DIR/hsfront" "$work/bin/" || exit 1
+elif [ -n "${HSRUN:-}" ]; then
 	cp "$HSRUN" "$hsrun" || exit 1
 else
 	go build -buildvcs=false -o "$hsrun" ./cmd/hsrun || exit 1
+fi
+if [ ! -x "$work/bin/hindsight-api" ] && { [ -z "$only" ] || [[ $only == *,[gh]* ]]; }; then
+	go build -buildvcs=false -o "$work/bin/hindsight-api" ./cmd/hindsight-api || exit 1
+	go build -buildvcs=false -o "$work/bin/hsfront" ./cmd/hsfront || exit 1
 fi
 
 failed=0
@@ -214,6 +224,96 @@ if [ -z "$only" ] || [[ $only == *",11,"* ]]; then
 		else
 			bad "11 recall-compare --self: --cache-verify failed (log $work/rc-verify.log)"
 		fi
+	fi
+fi
+
+# Go and hybrid runs: id | server | profile | scenario | extra flags (FIX5: case 5's fixtures)
+gcases=(
+	"g1|go|exact-retain-mock|R01-short-en-sync|"
+	"g2|go|exact-retain|R02-short-ru|--mode replay --recordings recordings"
+	"g3|go|exact|R01-low-observations|--mode replay --recordings testdata/cassettes"
+	"h1|hybrid|hybrid-gate|R05-multichunk-de-sync|--mode replay --recordings FIX5"
+)
+# gs <case> <out> [flags...]: the Go or hybrid case into <out>, output in <out>.log; exit status passes.
+gs() {
+	local c=$1 out=$2 server prof scen extra
+	shift 2
+	IFS='|' read -r _ server prof scen extra <<<"$c"
+	extra=${extra//FIX5/$work/fresh/5/fixtures}
+	local args=(run --server "$server" --profile "$prof" --drop-pgdata --scenario "$scen" --out "$out")
+	# shellcheck disable=SC2206
+	[ -n "$extra" ] && args+=($extra)
+	[ "${GS_NO_GOBIN:-0}" = 1 ] || args+=(--go-bin "${GS_API:-$work/bin/hindsight-api}")
+	[ "$server" = hybrid ] && args+=(--front-bin "${GS_FRONT:-$work/bin/hsfront}")
+	"$hsrun" "${args[@]}" "$@" >"$out.log" 2>&1
+}
+gkey() { GS_API=${2:-} GS_FRONT=${3:-} gs "$1" "$work/gk" --cache "$cache" --cache-key && jq -r .key "$work/gk.log"; }
+
+for c in "${gcases[@]}"; do
+	id=${c%%|*}
+	[ -z "$only" ] || [[ $only == *",$id,"* ]] || continue
+	name=$(cut -d'|' -f4 <<<"$c")
+	if [[ $c == *FIX5* ]] && [ ! -d "$work/fresh/5/fixtures" ]; then
+		bad "$id $name: needs case 5's fixtures (run with case 5)"
+		continue
+	fi
+	f=$work/fresh/$id h=$work/hit/$id v=$work/verify/$id
+	mkdir -p "$work/fresh" "$work/hit" "$work/verify"
+	t0=$(date +%s)
+	if ! gs "$c" "$f" --cache "$cache" || ! grep -q '^cache: stored' "$f.log"; then
+		bad "$id $name: fresh run failed or not stored (log $f.log)"
+		continue
+	fi
+	t1=$(date +%s)
+	if ! gs "$c" "$h" --cache "$cache" || ! grep -q '^cache: hit' "$h.log"; then
+		bad "$id $name: second run not a hit (log $h.log)"
+		continue
+	fi
+	t2=$(date +%s)
+	if ! diff -r -x report.json "$f" "$h" >"$h.diff" 2>&1 ||
+		! diff <(sed "s|$f|OUT|g" "$f/report.json") <(sed "s|$h|OUT|g" "$h/report.json") >>"$h.diff" 2>&1; then
+		bad "$id $name: restored artefacts differ from the fresh run ($h.diff)"
+		continue
+	fi
+	ok "$id $name: hit restores $(find "$h" -type f | wc -l | tr -d ' ') files byte for byte (fresh $((t1 - t0)) s, hit $((t2 - t1)) s)"
+	if gs "$c" "$v" --cache "$cache" --cache-verify 1 && grep -q 'fresh run equals the cached one' "$v.log"; then
+		ok "$id $name: --cache-verify 1 equal"
+	else
+		bad "$id $name: --cache-verify failed (log $v.log)"
+	fi
+done
+
+if [ -z "$only" ] || [[ $only == *,[gh]* ]]; then
+	g2=${gcases[1]}
+	h1=${gcases[3]}
+	cp -p "$work/bin/hindsight-api" "$work/api-copy"
+	cp -p "$work/bin/hsfront" "$work/front-copy"
+	gbase=$(gkey "$g2" "$work/api-copy")
+	if [ -n "$gbase" ] && [ "$gbase" = "$(gkey "$g2")" ]; then
+		ok "go key: a copy of hindsight-api keys like the original ($gbase)"
+	else
+		bad "go key differs for a byte-identical copy ($work/gk.log)"
+	fi
+	printf ' ' >>"$work/api-copy"
+	gchanged=$(gkey "$g2" "$work/api-copy")
+	cp -p "$work/bin/hindsight-api" "$work/api-copy"
+	if [ -n "$gchanged" ] && [ "$gchanged" != "$gbase" ] && [ "$(gkey "$g2" "$work/api-copy")" = "$gbase" ]; then
+		ok "go key: a changed hindsight-api byte changes the key; reverted, the key is back"
+	else
+		bad "go key: hindsight-api change $gchanged vs $gbase"
+	fi
+	hbase=$(gkey "$h1" "" "$work/front-copy")
+	printf ' ' >>"$work/front-copy"
+	hchanged=$(gkey "$h1" "" "$work/front-copy")
+	if [ -n "$hbase" ] && [ -n "$hchanged" ] && [ "$hbase" != "$hchanged" ]; then
+		ok "hybrid key: a changed hsfront byte changes the key"
+	else
+		bad "hybrid key ignores hsfront ($hbase, $hchanged)"
+	fi
+	if ! GS_NO_GOBIN=1 gs "$g2" "$work/nogobin" --cache "$cache" --cache-key && grep -q 'cache: not used: --server go without --go-bin' "$work/nogobin.log"; then
+		ok "a go run without --go-bin is not cached"
+	else
+		bad "go run without --go-bin ($work/nogobin.log)"
 	fi
 fi
 

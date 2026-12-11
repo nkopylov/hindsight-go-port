@@ -13,7 +13,9 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -24,9 +26,9 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/harness/scenario"
 )
 
-// Python result cache of run and repeat (INF.2): a --server python run of frozen Python 1.3.0 on the
-// harness clock is a pure function of its inputs, so a green result is stored under the sha256 of
-// every input and restored instead of run again.
+// Result cache of run and repeat (INF.2, INF.4): a run on the harness clock is a pure function of its
+// inputs, so a green result is stored under the sha256 of every input and restored instead of run
+// again. Go and hybrid runs add the sha256 of every binary they start.
 
 type cacheFlags struct {
 	dir     string
@@ -36,7 +38,7 @@ type cacheFlags struct {
 }
 
 func (c *cacheFlags) register(fs *flag.FlagSet) {
-	fs.StringVar(&c.dir, "cache", "", "--server python: result cache directory (INF.2), off when empty; the gates pass "+runcache.DefaultDir())
+	fs.StringVar(&c.dir, "cache", "", "result cache directory (INF.2; INF.4: --server go and hybrid with --go-bin and --front-bin), off when empty; the gates pass "+runcache.DefaultDir())
 	fs.BoolVar(&c.off, "no-cache", false, "bypass the result cache (also HS_NO_CACHE=1)")
 	fs.IntVar(&c.verify, "cache-verify", 0, "on a cache hit, also run N randomly chosen scenarios fresh and fail unless each equals its cached run (compare with SQL, 0 misses; record modes: same fixtures)")
 	fs.BoolVar(&c.keyOnly, "cache-key", false, "print the cache key and its inputs as JSON and exit")
@@ -65,6 +67,9 @@ func openResultCache(c cacheFlags, why string, key func() (*runcache.Key, error)
 		return nil, nil
 	}
 	if why != "" {
+		if c.keyOnly {
+			return nil, fmt.Errorf("cache: not used: %s", why)
+		}
 		fmt.Printf("cache: not used: %s\n", why)
 		return nil, nil
 	}
@@ -78,8 +83,10 @@ func openResultCache(c cacheFlags, why string, key func() (*runcache.Key, error)
 // uncacheable names why this invocation's result is not a pure function of its inputs, or is "".
 func (s *session) uncacheable() string {
 	switch {
-	case s.flags.server != kindPython:
-		return "only --server python results are cached"
+	case s.flags.server != kindPython && s.flags.goBin == "":
+		return "--server " + s.flags.server + " without --go-bin (the default builds the worktree during the run)"
+	case s.flags.server == kindHybrid && s.flags.frontBin == "":
+		return "--server hybrid without --front-bin (the default builds the worktree during the run)"
 	case s.real:
 		return "real-clock profile"
 	case !s.flags.dropPGData:
@@ -140,6 +147,9 @@ func (s *session) cacheKey(ctx context.Context, cmd string) (*runcache.Key, erro
 		"drop_pgdata": s.flags.dropPGData, "invariants_each_step": s.flags.invEachStep,
 		"fixtures_in_out": s.store.Root == filepath.Join(s.outDir, "fixtures"), "perturbation": s.perturb,
 	}
+	if s.flags.server == kindHybrid {
+		flags["hybrid_go_claim"] = s.flags.hybridClaim
+	}
 	fb, _ := json.Marshal(flags)
 	add(k.Value("command", cmd))
 	add(k.Value("flags", string(fb)))
@@ -166,10 +176,24 @@ func (s *session) cacheKey(ctx context.Context, cmd string) (*runcache.Key, erro
 		add(k.Value("seed", ""))
 	}
 	add(s.tools.commonKey(k))
+	add(goKey(k, s.flags.server, s.flags.goBin, s.flags.frontBin))
 	if err := errors.Join(errs...); err != nil {
 		return nil, err
 	}
 	return k, ctx.Err()
+}
+
+// goKey adds the binaries a go or hybrid run starts (hindsight-api; hsfront for hybrid) and the CPU
+// count the Go server sizes its defaults by; nothing for a Python run.
+func goKey(k *runcache.Key, server, goBin, frontBin string) error {
+	if server == kindPython {
+		return nil
+	}
+	errs := []error{k.File("go/hindsight-api", goBin), k.Value("go/ncpu", strconv.Itoa(runtime.NumCPU()))}
+	if server == kindHybrid {
+		errs = append(errs, k.File("go/hsfront", frontBin))
+	}
+	return errors.Join(errs...)
 }
 
 func profileValue(p *proc.Profile) string {
@@ -462,8 +486,9 @@ func (s *session) restoredSummary(runs int) (*scenario.Summary, error) {
 }
 
 // verify runs n randomly chosen scenarios fresh into <out>.cache-verify and fails unless each
-// equals its cached first run: hsrun compare (dump, responses, requests, SQL) identical, no error,
-// 0 misses, and in a record mode the same fixtures. A mismatch deletes the entry and keeps the
+// equals its cached first run: hsrun compare (dump, responses, requests, SQL; hybrid: no SQL, which
+// depends on the worker that wins a claim) identical, no error, 0 misses, and in a record mode the
+// same fixtures. A mismatch deletes the entry and keeps the
 // fresh runs.
 func (rc *resultCache) verify(ctx context.Context, s *session, repeat bool) error {
 	n := min(rc.flags.verify, len(s.scens))
@@ -497,7 +522,7 @@ func (rc *resultCache) verify(ctx context.Context, s *session, repeat bool) erro
 			why = append(why, fmt.Sprintf("fresh run: error %q, %d misses", rf.Error, rf.Misses))
 		}
 		p, err := scenario.Compare(cached, fresh, s.dumpCfg)
-		if err == nil {
+		if err == nil && s.flags.server != kindHybrid {
 			err = scenario.CompareSQL(p, cached, fresh)
 		}
 		switch {

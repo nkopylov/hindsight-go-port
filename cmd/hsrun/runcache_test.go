@@ -110,13 +110,13 @@ func TestUncacheable(t *testing.T) {
 		t.Fatalf("replay run not cached: %s", why)
 	}
 	for name, mut := range map[string]func(s *session){
-		"go":             func(s *session) { s.flags.server = kindGo },
-		"hybrid":         func(s *session) { s.flags.server = kindHybrid },
-		"real clock":     func(s *session) { s.real = true },
-		"pgdata kept":    func(s *session) { s.flags.dropPGData = false },
-		"private store":  func(s *session) { s.store.Corpus = "private/family" },
-		"private corpus": func(s *session) { s.scens[0].Corpus = "private/family" },
-		"private path":   func(s *session) { s.scenPath[0] = "corpus/private/family/S.yaml" },
+		"go default bin":  func(s *session) { s.flags.server = kindGo },
+		"hybrid no front": func(s *session) { s.flags.server, s.flags.goBin = kindHybrid, "api" },
+		"real clock":      func(s *session) { s.real = true },
+		"pgdata kept":     func(s *session) { s.flags.dropPGData = false },
+		"private store":   func(s *session) { s.store.Corpus = "private/family" },
+		"private corpus":  func(s *session) { s.scens[0].Corpus = "private/family" },
+		"private path":    func(s *session) { s.scenPath[0] = "corpus/private/family/S.yaml" },
 		"paid record": func(s *session) {
 			s.mode = replay.ModeRecord
 			s.store.Root = filepath.Join(out, "fixtures")
@@ -142,5 +142,53 @@ func TestUncacheable(t *testing.T) {
 	s.mode, s.store.Root, s.mock = replay.ModeRecord, filepath.Join(out, "fixtures"), true
 	if why := s.uncacheable(); why != "" {
 		t.Errorf("mock profile record: %s", why)
+	}
+	s = base()
+	s.flags.server, s.flags.goBin = kindGo, "api"
+	if why := s.uncacheable(); why != "" {
+		t.Errorf("go with --go-bin: %s", why)
+	}
+	s.flags.server, s.flags.frontBin = kindHybrid, "front"
+	if why := s.uncacheable(); why != "" {
+		t.Errorf("hybrid with --go-bin and --front-bin: %s", why)
+	}
+}
+
+func TestGoKey(t *testing.T) {
+	dir := t.TempDir()
+	api, front := filepath.Join(dir, "api"), filepath.Join(dir, "front")
+	writeT(t, api, "api-1")
+	writeT(t, front, "front-1")
+	sum := func(server string) string {
+		k := &runcache.Key{}
+		if err := goKey(k, server, api, front); err != nil {
+			t.Fatal(err)
+		}
+		return k.Sum()
+	}
+	py, gk, hy := sum(kindPython), sum(kindGo), sum(kindHybrid)
+	if py != (&runcache.Key{}).Sum() {
+		t.Error("a python run keys a Go binary")
+	}
+	if gk == py || hy == gk {
+		t.Error("go and hybrid keys not distinct")
+	}
+	writeT(t, front, "front-2")
+	if sum(kindGo) != gk {
+		t.Error("hsfront changed a go run's key")
+	}
+	if sum(kindHybrid) == hy {
+		t.Error("hsfront unkeyed in a hybrid run")
+	}
+	writeT(t, api, "api-2")
+	if sum(kindGo) == gk {
+		t.Error("hindsight-api unkeyed in a go run")
+	}
+	k := &runcache.Key{}
+	if err := goKey(k, kindGo, filepath.Join(dir, "missing"), ""); err != nil {
+		t.Fatal(err)
+	}
+	if k.Sum() == gk {
+		t.Error("a missing binary keys like a present one")
 	}
 }

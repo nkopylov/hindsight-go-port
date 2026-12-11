@@ -20,7 +20,7 @@ set -uo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root" || exit 1
 # shellcheck source=scripts/harness/runcache-lib.sh
-. scripts/harness/runcache-lib.sh # Python results from the INF.2 cache; HS_NO_CACHE=1 off, HS_CACHE_VERIFY=N rechecks N
+. scripts/harness/runcache-lib.sh # Python (INF.2) and Go (INF.4) results from the cache; HS_NO_CACHE=1 off, HS_CACHE_VERIFY=N rechecks N
 
 only='G5.1,G5.2,G5.3,G5.10'
 oracle_n=''
@@ -130,7 +130,7 @@ if want G5.3; then
       rec=recordings
     fi
     reason=$(awk -F'\t' -v s="$id" '!/^#/ && $1 == s {print $2 ": " $3}' "$pending")
-    run() { rc_flags=(); [ "$1" = python ] && runcache_flags "$id"; "$heavy" -- "$hsrun" run --server "$1" --go-bin "$bin/hindsight-api" --front-bin "$bin/hsfront" --profile exact \
+    run() { rc_flags=(); case $1 in python | go) runcache_flags "$id" ;; hybrid) runcache_hybrid_flags "$id" ;; esac; "$heavy" -- "$hsrun" run --server "$1" --go-bin "$bin/hindsight-api" --front-bin "$bin/hsfront" --profile exact \
       --mode replay --recordings "$rec" --scenario "$scen" --out "$d/$1" --drop-pgdata ${rc_flags[@]+"${rc_flags[@]}"} >"$d/$1-$scen.log" 2>&1; }
     run python || { failed+=("$id"); echo "$scen: FAILED python replay (log $d/python-$scen.log)" >>"$d/replay.txt"; continue; }
     go_green=0

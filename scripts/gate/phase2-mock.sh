@@ -17,7 +17,7 @@ set -uo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root" || exit 1
 # shellcheck source=scripts/harness/runcache-lib.sh
-. scripts/harness/runcache-lib.sh # Python results from the INF.2 cache; HS_NO_CACHE=1 off, HS_CACHE_VERIFY=N rechecks N
+. scripts/harness/runcache-lib.sh # Python (INF.2) and Go (INF.4) results from the cache; HS_NO_CACHE=1 off, HS_CACHE_VERIFY=N rechecks N
 
 only=''
 keep=0
@@ -117,7 +117,7 @@ gate() {
 		result "$s" fail "python control: run-01 and run-02 differ (log $d/control.log)"
 		return 1
 	fi
-	if ! "$heavy" -- "$hsrun" run --server go --go-bin "$bin/hindsight-api" --profile "$profile" --drop-pgdata --scenario "$s" --out "$d/go" >"$d/go.log" 2>&1; then
+	if ! "$heavy" -- "$hsrun" run --server go --go-bin "$bin/hindsight-api" --profile "$profile" --drop-pgdata --scenario "$s" --out "$d/go" "${rc_flags[@]}" >"$d/go.log" 2>&1; then
 		result "$s" fail "go run failed (log $d/go.log)"
 		return 1
 	fi
