@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Evidence bundle (docs/process/validation.md): runs a command and records what ran, on which commit, and how it ended.
 # Usage: scripts/harness/evidence.sh <task-id> -- <command...>
-# Writes <repo>/out/evidence/<task-id>/<head>.json (<head>-dirty-<diff12>.json when tracked files differ from HEAD),
+# Writes <repo>/out/evidence/<task-id>/<head>[-dirty-<diff12>]-<start>-<argv8>[-<n>].json (-dirty- when tracked files
+# differ from HEAD; argv8 = sha256 of the NUL-joined argv; -<n> only on a name clash, so no run replaces another),
 # <repo> being the git work tree of the current directory, and prints the path on stderr. Exit code is the command's.
 # summary.json files written during the run are embedded: under the command's --out DIR when it has one, else under
 # out/ and runs/ (depth 4, out/evidence excluded).
@@ -48,7 +49,6 @@ dir=$root/out/evidence/$task
 mkdir -p "$dir" || die "cannot create $dir"
 name=$head
 [ "$dirty" = true ] && name=$head-dirty-${diff:0:12}
-bundle=$dir/$name.json
 
 out_dir=
 prev=
@@ -61,6 +61,7 @@ done
 log=$tmp/output.log
 touch "$tmp/marker"
 start=$(now)
+name=$name-${start//[-:]/}-$(printf '%s\0' "$@" | sha256 | cut -c1-8)
 t0=$(date +%s)
 
 "$@" 2>&1 | tee "$log"
@@ -73,6 +74,7 @@ list_paths _end || fail "cannot list changed or untracked files"
 
 if [ -n "$out_dir" ]; then
 	search=("$out_dir")
+	[ -d "$out_dir" ] && search=("$(cd "$out_dir" && pwd -P)")
 else
 	search=()
 	for d in "$root/out" "$root/runs"; do [ -d "$d" ] && search+=("$d"); done
@@ -110,6 +112,15 @@ jq -n \
 	  changed_paths_end: ($changed_end | lines), untracked_paths_end: ($untracked_end | lines),
 	  start: $start, end: $end, duration_s: $duration, exit_code: $code,
 	  output_lines: $lines, output_tail: $tail, summaries: $summaries}' >"$tmp/bundle.json" || fail "cannot build the bundle"
-mv "$tmp/bundle.json" "$bundle" || fail "cannot write $bundle"
+part=$(mktemp "$dir/.partial.XXXXXX") || fail "cannot write into $dir"
+cat "$tmp/bundle.json" >"$part" || { /bin/rm -f "$part"; fail "cannot write $part"; }
+bundle=$dir/$name.json
+n=1
+until ln "$part" "$bundle" 2>/dev/null; do
+	[ "$n" -ge 100 ] && { /bin/rm -f "$part"; fail "cannot write $bundle"; }
+	n=$((n + 1))
+	bundle=$dir/$name-$n.json
+done
+/bin/rm -f "$part"
 echo "evidence: $bundle" >&2
 exit "$code"

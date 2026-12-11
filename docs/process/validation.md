@@ -37,14 +37,16 @@ Each failed criterion gets exactly one class, with its evidence. **Only `defect`
 
 A Go-vs-Python mismatch (dump, SQL multisets, HTTP answers, invariants), or any failure in critical-path or
 concurrency code (§3), is a `defect` even when it shows up only under load. It may be classed `env-flake` only when
-the Python-vs-Python control diverged in the same run, or when 10 repeats under `heavy.sh` on the same commit all
-pass.
+the Python-vs-Python control diverged in the same run, or, outside critical-path and concurrency code, when 10
+repeats under `heavy.sh` on the same commit all pass. Ten passes can miss a rare race, so for critical-path and
+concurrency code only the diverged control counts.
 
 ## 3. Evidence bundles
 
-Implementers run every check they report through `scripts/harness/evidence.sh <task-id> -- <command...>`. It writes
-`out/evidence/<task-id>/<head>.json` (`<head>-dirty-<diff12>.json` when tracked files differ from HEAD). The bundle
-records:
+Implementers run every check they report through `scripts/harness/evidence.sh <task-id> -- <command...>`. Each run
+writes its own file, `out/evidence/<task-id>/<head>[-dirty-<diff12>]-<start>-<argv8>.json`, and no run replaces
+another (`-dirty-` when tracked files differ from HEAD; `<argv8>` is a hash of the argv; `-<n>` is added on a clash).
+The bundle records:
 
 - the command (argv) and the cwd;
 - HEAD at the start and at the end;
@@ -56,13 +58,18 @@ records:
 
 The bundle also records the end state: `head_end`, `dirty_end`, `diff_sha256_end`, `changed_paths_end` and
 `untracked_paths_end`. The exit code passes through. The file name reflects tracked changes only; untracked files
-show only in the path lists.
+show only in the path lists. A tracked file edited and reverted within the run does not show: only the start and
+end states are recorded.
 
 Implementers commit first and then run the bundled checks, so the bundle's `head` is the commit under review. The
-report commit that follows may touch only `docs/`. The task report lists the bundle paths.
+report commit that follows may touch only `docs/`. The task report lists, for each reported check, its bundle path,
+and also every failing bundle of the same commit and check.
 
-The verifier reads the bundle before it runs anything:
+The verifier reads the bundles before it runs anything:
 
+0. Each reported check has its own bundle, and the bundle's `command` and `cwd` equal that check exactly. All
+   bundles of the commit are listed with `ls out/evidence/<task-id>/<head>*`. If any bundle of the same command
+   failed, that failure is classed by §2 before the passing run counts. A later pass does not erase it.
 1. `head == head_end ==` the commit under review. Later commits of the same task may touch only `docs/`.
 2. `dirty_end == dirty` and `diff_sha256_end == diff_sha256`: no tracked file changed during the run.
 3. `changed_paths`, `untracked_paths` and `untracked_paths_end` are empty, or hold only files the check does not
@@ -76,13 +83,13 @@ The verifier runs the check again in full only for:
 - **Critical-path code:** the worker claim, the queue and the slots, the store transactions and the locks, the
   retain, consolidation and recall pipelines, and the `hsfront` fallback.
 - **Concurrency code:** goroutines, barriers, and the waiting for quiescence.
-- **A bundle that is missing or stale:** one that fails points 1–4.
+- **A bundle that is missing or stale:** one that fails points 0–4.
 
 Bundles live under `out/`, which is never committed.
 
 ## 4. Heavy commands and caches
 
-- **Semaphore (INF.3):** wrap every heavy command (gates, `go test` of harness or integration packages, TLC,
+- **Semaphore ([INF.3](../reports/infra/INF.3.md)):** wrap every heavy command (gates, `go test` of harness or integration packages, TLC,
   `hsstress`, replay series) in `scripts/harness/heavy.sh -- <command>`, and keep `go test -p 3`. It holds one of
   `$HS_HEAVY_TOKENS` host-wide tokens, which are 2 by default. Nested calls do not take a second token. Load
   flakes (§2 `env-flake`) are judged only on runs made under it. A bundled heavy run is
