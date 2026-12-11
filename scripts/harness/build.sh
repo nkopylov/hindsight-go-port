@@ -69,6 +69,9 @@ key() {
 	local src=$1 files sums goenv sdk
 	goenv=$(cd "$src" && go env) || return 1
 	grep -qxE "GOWORK='(off)?'" <<<"$goenv" || { echo "build.sh: go.work workspaces are not covered by the key; set GOWORK=off or HS_BIN_DIR" >&2; return 1; }
+	! grep -qE -- '-(modfile|overlay)' <<<"$(grep -E '^GOFLAGS=' <<<"$goenv")" || { echo "build.sh: GOFLAGS -modfile/-overlay are not covered by the key; unset them or set HS_BIN_DIR" >&2; return 1; }
+	[ ! -e "$src/vendor" ] || { echo "build.sh: vendor/ is not covered by the key; remove it or set HS_BIN_DIR" >&2; return 1; }
+	[ "$(cd "$src" && go mod edit -json | jq -r '[.Replace[]?.New.Path | select(startswith(".") or startswith("/"))] | length')" = 0 ] || { echo "build.sh: local replace directives in go.mod are not covered by the key; set HS_BIN_DIR" >&2; return 1; }
 	files=$(srcfiles "$src") || return 1
 	sums=$(cd "$src" && printf '%s\n' "$files" go.mod go.sum | LC_ALL=C sort -u | tr '\n' '\0' | xargs -0 shasum -a 256) || return 1
 	{
