@@ -16,7 +16,9 @@ without the semaphore: a unit may only start later.
     the lock fd. The token is therefore freed when the command exits, when the wrapper dies (even by SIGKILL), and a
     daemon the command leaves behind does not keep it.
   - **Signals.** SIGINT, SIGTERM, SIGHUP and SIGQUIT are forwarded to the command. A signal that arrives while the
-    wrapper waits ends it with 128+sig, and the command never runs.
+    wrapper waits ends it with 128+sig, and the command never runs. A signal the caller ignores (`nohup`, or
+    `trap '' INT` in a background lane) is left ignored: the wrapper installs no handler for it, and the command
+    inherits the ignore, as it would without the wrapper.
   - **Exit status.** The command's status passes through. If the command dies by a signal, the wrapper kills itself
     with the same signal. A missing command gives 127, and a usage error gives 2.
   - **Nesting.** The command runs with `HS_HEAVY_HELD=<lock path>`. A nested `heavy.sh` sees it and `exec`s its
@@ -24,7 +26,7 @@ without the semaphore: a unit may only start later.
     deadlock.
   - **Fail-open.** If the lock directory cannot be used, the command runs without a token and a warning is
     printed. The semaphore only limits load, so it never fails a gate.
-- **`scripts/harness/heavy_test.py`** (`python3 -I scripts/harness/heavy_test.py`) has 12 tests:
+- **`scripts/harness/heavy_test.py`** (`python3 -I scripts/harness/heavy_test.py`) has 13 tests:
   - two holders with N=1 do not overlap, and the waiter prints the holder;
   - two holders with N=2 overlap;
   - with five holders and N=2, the peak concurrency is exactly 2;
@@ -34,6 +36,7 @@ without the semaphore: a unit may only start later.
   - SIGKILL of the wrapper frees the token at once;
   - a background child left by the command does not keep the token;
   - a signal while waiting exits 143 and the command does not run;
+  - an inherited ignore of SIGHUP and of SIGINT stays in force: either signal leaves the command running, exit 0;
   - a nested call does not deadlock with N=1 and sees `HS_HEAVY_HELD`;
   - an unusable lock directory falls back to running without a token;
   - usage errors give exit 2.
@@ -97,6 +100,27 @@ heavy:   token 1: {… "cwd": "/private/tmp/inf6v-snap", "cmd": "nice -n 10 bash
 heavy: token 1 acquired after 405 s
 ```
 
+**Fix round 1** (verifier defect: an ignored HUP/INT was replaced by the forwarding handler, so the command ran with
+the default action). The new test fails on the a63035dc code and passes on the fix:
+
+```
+$ python3 -I runs/inf3fix/heavy_test.py HeavyTest.test_ignored_signals_stay_ignored   # a63035dc heavy.py
+AssertionError: -1 != 0 : 1                     (command killed by SIGHUP)
+$ python3 -I scripts/harness/heavy_test.py      # fixed, 3 consecutive runs
+Ran 13 tests in 14.328s  OK
+Ran 13 tests in 13.190s  OK
+Ran 13 tests in 13.806s  OK
+
+$ sh runs/inf3fix/repro.sh      # sleep 2, signal after 0.7 s
+none  nohup+HUP rc=0     ignored-INT+INT rc=0     TERM rc=143
+fixed nohup+HUP rc=0     ignored-INT+INT rc=0     TERM rc=143
+head  nohup+HUP rc=129   ignored-INT+INT rc=130   TERM rc=143
+
+$ perl probe of inherited dispositions (caller ignores HUP and PIPE)
+unwrapped PIPE=IGNORE HUP=IGNORE
+wrapped   PIPE=default HUP=IGNORE
+```
+
 The environment of the wrapped command equals the caller's except for `HS_HEAVY_HELD` (`env` diffed directly,
 through the wrapper, and through a nested no-op).
 
@@ -119,6 +143,11 @@ through the wrapper, and through a nested no-op).
   the tests. A ticket queue can be added if it shows up.
 - **Double signal:** a process-group kill reaches the command directly and again through forwarding. `hsrun` uses
   `signal.NotifyContext`, which absorbs the second one, and `go test` handles a repeated SIGINT.
+- **Inherited SIGPIPE ignore is not kept** (pre-existing, not changed by fix round 1): Python ignores SIGPIPE
+  when it starts and `subprocess` resets it to the default in the child, so a caller that ignores SIGPIPE runs the
+  command with the default action. Gates start with SIGPIPE at its default (checked in the agents' Bash tool and in a
+  bash child of it), so this does not change their behaviour today. Fixing it would need `heavy.sh` to pass
+  the caller's disposition through to `heavy.py`.
 - **Hybrid claim race (pre-existing, not INF.3):** with `--only R02`, which of the two workers claims the single
   async retain depends on start timing. The unwired HEAD script gave Python in all 7 runs, and the wired script gave Go in all 4
   (including a run where the wrapper was a no-op `exec` through `HS_HEAVY_HELD`). The HEAD script with only a

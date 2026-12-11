@@ -97,6 +97,18 @@ class HeavyTest(unittest.TestCase):
         self.assertEqual(b.returncode, 0)
         self.assertNotIn("busy", err)
 
+    def test_ignored_signals_stay_ignored(self):
+        def ignore():
+            signal.signal(signal.SIGHUP, signal.SIG_IGN)
+            signal.signal(signal.SIGINT, signal.SIG_IGN)
+        for sig in (signal.SIGHUP, signal.SIGINT):
+            marker = os.path.join(self.dir, "started-%d" % sig)
+            p = self.start("sh", "-c", 'touch "%s"; sleep 1' % marker, preexec_fn=ignore)
+            self.wait_for(marker)
+            p.send_signal(sig)
+            p.communicate(timeout=10)
+            self.assertEqual(p.returncode, 0, sig)
+
     def test_command_killed_by_signal_kills_wrapper_with_it(self):
         p = self.start("sh", "-c", "kill -TERM $$")
         p.communicate(timeout=10)

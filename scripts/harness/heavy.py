@@ -7,7 +7,8 @@ exclusive flock on $HS_HEAVY_DIR/token-<i>.lock (default ~/.cache/hindsight-go-p
 holder writes who it is into the file, and a waiter prints the holders when it starts waiting and
 whenever they change. The lock belongs to this process, never to the command, so it is released
 when the command exits or this process dies (even by SIGKILL); a command's daemons do not keep it.
-SIGINT/SIGTERM/SIGHUP/SIGQUIT are forwarded to the command. The command's exit status passes
+SIGINT/SIGTERM/SIGHUP/SIGQUIT are forwarded to the command, except those the caller ignores (the
+command inherits the ignore, as it would unwrapped). The command's exit status passes
 through (a command killed by a signal kills this process with the same signal).
 
 The command runs with HS_HEAVY_HELD set; a nested heavy.sh then runs its command directly. If the
@@ -148,7 +149,8 @@ def main():
 
     state["pending"] = None
     for s in FORWARDED:
-        signal.signal(s, on_signal)
+        if signal.getsignal(s) != signal.SIG_IGN:
+            signal.signal(s, on_signal)
 
     try:
         files = open_tokens(n)
