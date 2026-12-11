@@ -2,9 +2,12 @@
 # Shared per-source builds of the harness binaries (INF.6). Builds every ./cmd/* plus ./tools/httpdiff
 # once per key into out/bin/<key>/ and prints that directory. The key hashes every file of every
 # main-module package those binaries import (Go, cgo and embedded files, from go list -deps; tracked
-# or not, committed or not) plus go.mod and go.sum, the go version, the go env and C compiler that
-# change output, the build tags and the repository path. Concurrent callers with the same
-# key wait for one build (lock), and the build lands atomically (temp dir, then rename).
+# or not, committed or not) plus go.mod and go.sum, the go version, the whole go env, the C compiler,
+# SDK and C toolchain env vars, the build tags and the repository path. go.work workspaces are
+# refused. Concurrent callers with the same key wait for one build (lock, taken under heavy.sh), the
+# build lands atomically (temp dir, then rename) and is retried up to 3 times when sources change
+# during it. A cached directory is reused only while its binaries keep the stat signature recorded
+# at build time.
 #
 #   scripts/harness/build.sh [--tags T] [--no-cache] [--key] [--verify] [--selftest]
 #
@@ -63,17 +66,24 @@ srcfiles() {
 
 # key <src-root>: the build key of the sources under <src-root>.
 key() {
-	local src=$1 files sums
+	local src=$1 files sums goenv sdk
+	goenv=$(cd "$src" && go env) || return 1
+	grep -qxE "GOWORK='(off)?'" <<<"$goenv" || { echo "build.sh: go.work workspaces are not covered by the key; set GOWORK=off or HS_BIN_DIR" >&2; return 1; }
 	files=$(srcfiles "$src") || return 1
 	sums=$(cd "$src" && printf '%s\n' "$files" go.mod go.sum | LC_ALL=C sort -u | tr '\n' '\0' | xargs -0 shasum -a 256) || return 1
 	{
-		echo "build.sh v2"
+		echo "build.sh v3"
 		echo "root $root"
 		echo "tags $tags"
 		echo "flags -buildvcs=false"
 		go version
-		(cd "$src" && go env GOOS GOARCH GOARM64 GOAMD64 CGO_ENABLED GOFLAGS GOEXPERIMENT GOTOOLCHAIN GOWORK CC CXX CGO_CFLAGS CGO_LDFLAGS)
+		sed -E -e '/^GOMOD=/d' -e '/^GOGCCFLAGS=/s/go-build[0-9]+/go-build/' <<<"$goenv"
+		env | grep -E '^(MACOSX_DEPLOYMENT_TARGET|SDKROOT|DEVELOPER_DIR|CPATH|C_INCLUDE_PATH|CPLUS_INCLUDE_PATH|LIBRARY_PATH|PKG_CONFIG_PATH|PKG_CONFIG_LIBDIR|PKG_CONFIG_SYSROOT_DIR)=' | LC_ALL=C sort || true
 		(cd "$src" && $(go env CC) --version 2>&1)
+		if command -v xcrun >/dev/null && sdk=$(xcrun --show-sdk-path 2>/dev/null); then
+			echo "sdk $sdk"
+			[ ! -f "$sdk/SDKSettings.json" ] || shasum -a 256 "$sdk/SDKSettings.json"
+		fi
 		pkgs
 		echo "$sums"
 	} | shasum -a 256 | cut -c1-24
@@ -103,14 +113,30 @@ if [ "$mode" = key ]; then
 	exit 0
 fi
 
-k=$(key "$root")
-dir=$bins/$k
+binsig() {
+	if stat -c %s . >/dev/null 2>&1; then
+		(cd "$1" && stat -c '%n %s %Y %Z %i' -- *)
+	else
+		(cd "$1" && stat -f '%N %z %m %c %i' -- *)
+	fi
+}
+
+# state <dir>: hit (complete, binaries unchanged since the build), changed, or miss.
+state() {
+	if [ -f "$1/.complete" ] && [ -f "$1/.stat" ]; then
+		if [ "$(binsig "$1")" = "$(cat "$1/.stat")" ]; then echo hit; else echo changed; fi
+	else
+		echo miss
+	fi
+}
+
+changed_msg() { echo "build.sh: binaries in $1 changed after the build; build.sh --verify shows which, remove the directory to rebuild" >&2; }
 
 build_locked() {
-	if [ -x "$dir/hsrun" ] && [ -f "$dir/.complete" ]; then
-		touch "$dir"
-		return 0
-	fi
+	case $(state "$dir") in
+	hit) touch "$dir"; return 0 ;;
+	changed) changed_msg "$dir"; return 1 ;;
+	esac
 	local tmp
 	tmp=$(mktemp -d "$bins/.tmp-$k-XXXXXX")
 	if ! gobuild "$tmp" >"$tmp/.build.log" 2>&1; then
@@ -121,17 +147,41 @@ build_locked() {
 	shasum -a 256 "$tmp"/* | sed "s|$tmp/||" >"$tmp/.sha256"
 	key "$root" >"$tmp/.key"
 	if [ "$(cat "$tmp/.key")" != "$k" ]; then
-		echo "build.sh: sources changed during the build (key $k -> $(cat "$tmp/.key")); run again" >&2
+		echo "build.sh: sources changed during the build (key $k -> $(cat "$tmp/.key"))" >&2
 		/bin/rm -rf "$tmp"
-		return 1
+		return 75
 	fi
+	binsig "$tmp" >"$tmp/.stat"
 	touch "$tmp/.complete"
 	/bin/rm -rf "$dir"
 	mv "$tmp" "$dir"
 }
 
+# build_key: sets k and dir to the current key and builds it unless cached.
+build_key() {
+	local attempt rc
+	export -f build_locked gobuild key pkgs srcfiles lockrun binsig state changed_msg
+	export root tags bins filelists
+	for attempt in 1 2 3; do
+		k=$(key "$root")
+		dir=$bins/$k
+		export k dir
+		case $(state "$dir") in
+		hit) touch "$dir"; return 0 ;;
+		changed) changed_msg "$dir"; return 1 ;;
+		esac
+		rc=0
+		# shellcheck disable=SC2016
+		"$root/scripts/harness/heavy.sh" bash -c 'lockrun "$bins/.lock-$k" bash -c build_locked' || rc=$?
+		[ "$rc" -eq 75 ] || return "$rc"
+		echo "build.sh: retrying with the new sources ($attempt/3)" >&2
+	done
+	return 1
+}
+
 verify_dir() {
 	local cached=$1 tmp st=0
+	(cd "$cached" && shasum -a 256 -c --status .sha256) || { echo "build.sh: verify: $cached does not match its .sha256" >&2; st=1; }
 	tmp=$(mktemp -d "$bins/.verify-XXXXXX")
 	gobuild "$tmp" >"$tmp/.build.log" 2>&1 || { cat "$tmp/.build.log" >&2; /bin/rm -rf "$tmp"; return 1; }
 	for f in "$tmp"/*; do
@@ -155,18 +205,15 @@ build)
 		echo "$dir"
 		exit 0
 	fi
-	export -f build_locked gobuild key pkgs srcfiles
-	export root tags k dir bins filelists
-	lockrun "$bins/.lock-$k" bash -c build_locked
+	build_key
 	echo "$dir"
 	;;
 verify)
-	export -f build_locked gobuild key pkgs srcfiles
-	export root tags k dir bins filelists
-	lockrun "$bins/.lock-$k" bash -c build_locked
+	build_key
 	verify_dir "$dir"
 	;;
 selftest)
+	k=$(key "$root")
 	copy=$(mktemp -d "$bins/.selftest-XXXXXX")
 	trap '/bin/rm -rf "$copy"' EXIT
 	tops=$(srcfiles "$root" | cut -d/ -f1 | sort -u | tr '\n' ' ')
@@ -185,6 +232,11 @@ selftest)
 		/bin/rm -rf "${copy:?}"/*
 		fillcopy
 	}
+	envcheck() {
+		local k1
+		k1=$(env "$1" bash -c 'key "$0"' "$copy")
+		if [ "$k1" = "$k0" ]; then echo "build.sh: selftest: $1 does not change the key" >&2; fail=1; fi
+	}
 	echo '// x' >>"$copy/internal/harness/pgctl/pgctl.go"; check "an uncommitted edit under internal/"
 	echo 'package main' >"$copy/cmd/hsrun/zz_untracked.go"; check "an untracked file under cmd/"
 	prompt=$(cd "$copy" && set -- prompts/retain/*.txt && echo "$1")
@@ -196,11 +248,25 @@ selftest)
 	mv "$copy/cmd/hsdump/main.go" "$copy/cmd/hsdump/main2.go"; check "a renamed file"
 	kt=$(tags=hsstress key "$copy")
 	[ "$kt" != "$k0" ] || { echo "build.sh: selftest: --tags does not change the key" >&2; fail=1; }
+	export -f build_locked gobuild key pkgs srcfiles lockrun binsig state changed_msg
+	export root tags bins filelists
+	for e in GOFIPS140=v1.0.0 CGO_CPPFLAGS=-DX=1 CGO_CXXFLAGS=-O1 CGO_FFLAGS=-O1 "GOARM64=v8.0,lse" MACOSX_DEPLOYMENT_TARGET=13.0 PKG_CONFIG_PATH=/x; do envcheck "$e"; done
+	(cd "$copy" && GOWORK='' go work init . 2>/dev/null)
+	if key "$copy" >/dev/null 2>&1; then echo "build.sh: selftest: a go.work workspace is not refused" >&2; fail=1; fi
+	/bin/rm -f "$copy/go.work"
+	rc=0
+	(k=0; dir=$copy/never; build_locked) 2>/dev/null || rc=$?
+	[ "$rc" -eq 75 ] || { echo "build.sh: selftest: sources changed during a build returned $rc, not 75" >&2; fail=1; }
 	[ "$fail" -eq 0 ] || exit 1
-	echo "build.sh: selftest: key covers edits, untracked, deleted and renamed files, embedded prompts/ and internal/ files, go.sum, tools/, tags (copied: $tops)" >&2
-	export -f build_locked gobuild key pkgs srcfiles
-	export root tags k dir bins filelists
-	lockrun "$bins/.lock-$k" bash -c build_locked
+	echo "build.sh: selftest: key covers edits, untracked, deleted and renamed files, embedded prompts/ and internal/ files, go.sum, tools/, tags, go env (GOFIPS140, CGO_*FLAGS, GOARM64), C toolchain env; refuses go.work; a build whose sources change returns 75 (copied: $tops)" >&2
+	build_key
+	mkdir "$copy/bin"
+	cp -c -pR "$dir"/. "$copy/bin/" 2>/dev/null || cp -pR "$dir"/. "$copy/bin/"
+	binsig "$copy/bin" >"$copy/bin/.stat"
+	[ "$(state "$copy/bin")" = hit ] || { echo "build.sh: selftest: an untouched copy of $dir is not a hit" >&2; exit 1; }
+	printf x >>"$copy/bin/hsrun"
+	[ "$(state "$copy/bin")" = changed ] || { echo "build.sh: selftest: a binary changed in place is not detected" >&2; exit 1; }
+	echo "build.sh: selftest: a binary changed in place after the build is detected" >&2
 	verify_dir "$dir"
 	;;
 esac

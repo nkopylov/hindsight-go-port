@@ -16,15 +16,29 @@ little on the dev Mac, because Microsoft Defender scans every cloned file when i
     from `go list -e -deps [-tags T]` over the built packages: for every main-module package its Go, cgo, C/C++,
     assembly, syso, **embedded** and ignored files. Today that spans `cmd/`, `internal/`, `prompts/` and `tools/`
     (132 packages). `go.mod` and `go.sum` are hashed as well; other modules are pinned by `go.sum`;
-  - `go version` and `go env` GOOS, GOARCH, GOARM64, GOAMD64, CGO_ENABLED, GOFLAGS, GOEXPERIMENT, GOTOOLCHAIN,
-    GOWORK, CC, CXX, CGO_CFLAGS and CGO_LDFLAGS, plus `$(go env CC) --version` (cgo is in the build);
+  - `go version` and the whole `go env` output (GOFIPS140, every `CGO_*FLAGS`, GOARM64/GOAMD64, GOROOT,
+    GOMODCACHE, …). Two lines are adjusted: GOMOD is dropped, because the repository path is already in the key
+    and builds always run in it, and the random `go-build<N>` temp path in GOGCCFLAGS is normalised;
+  - `$(go env CC) --version` (cgo is in the build: `runtime/cgo` and `prometheus/client_golang`), the C toolchain
+    env vars that `go env` does not show (`MACOSX_DEPLOYMENT_TARGET`, `SDKROOT`, `DEVELOPER_DIR`, `CPATH`,
+    `C_INCLUDE_PATH`, `CPLUS_INCLUDE_PATH`, `LIBRARY_PATH`, `PKG_CONFIG_PATH`, `PKG_CONFIG_LIBDIR`,
+    `PKG_CONFIG_SYSROOT_DIR`), and on macOS the `xcrun` SDK path and the sha256 of its `SDKSettings.json`;
   - `--tags`, the package list and the repository path.
 
-  Computing it takes ≈ 0.5 s idle, up to 3.7 s under the P4.34 load (`go list` dominates).
+  A `go.work` workspace is refused (`GOWORK` must be empty or `off`), because files of other workspace modules
+  would not be in the file set. Computing the key takes ≈ 0.5 s idle; a cache hit costs 1.0–1.4 s wall at load
+  10–12 and up to ≈ 4 s under heavier load (`go list` dominates).
 - **Atomic and shared.** The build goes into `out/bin/.tmp-<key>-*`. The script then recomputes the key and
-  refuses the result if the sources changed during the build. Last, it renames the directory into place. Callers
-  with the same key queue on `out/bin/.lock-<key>`: `flock` on Linux, `lockf` on macOS. A hit touches the
-  directory, so prune sees when it was last used.
+  discards the result if the sources changed during the build; it then recomputes the key and tries again, up to
+  3 attempts, before failing. Last, it renames the directory into place. Callers with the same key queue on
+  `out/bin/.lock-<key>`: `flock` on Linux, `lockf` on macOS. A miss takes an INF.3 `heavy.sh` token before the
+  lock (a caller that already holds one, `HS_HEAVY_HELD`, goes straight to the lock), so tokens are always taken
+  before build locks and the two cannot deadlock. A hit takes neither and touches the directory, so prune sees
+  when it was last used.
+- **Stat signature.** Each build records name, size, mtime, ctime and inode of every binary in `.stat`. A
+  directory is reused only while they match; a binary changed in place after the build makes `build.sh` fail
+  ("changed after the build") instead of handing it out. `--verify` also checks `.sha256`. Running the binaries
+  (macOS adds `com.apple.provenance` at creation) leaves the signature unchanged (checked).
 - **Bypass and overrides.**
   - `HS_NO_CACHE=1` or `--no-cache` builds into a fresh `out/bin/nocache.*`.
   - `HS_BIN_DIR=<dir>` passes explicit binaries: the script prints the directory and builds nothing. With
@@ -34,7 +48,10 @@ little on the dev Mac, because Microsoft Defender scans every cloned file when i
 - **`--selftest`** works on a copy of the top-level directories `go list` names. It checks that each of these
   changes the key: an edit under `internal/`, an untracked file under `cmd/`, an embedded prompt under `prompts/`,
   an embedded file under `internal/` (`expected.fingerprint`), `go.sum`, `tools/httpdiff`, a deleted file, a
-  renamed file, and `--tags`. It then runs `--verify`.
+  renamed file, `--tags`, and each of `GOFIPS140=v1.0.0`, `CGO_CPPFLAGS`, `CGO_CXXFLAGS`, `CGO_FFLAGS`,
+  `GOARM64=v8.0,lse`, `MACOSX_DEPLOYMENT_TARGET` and `PKG_CONFIG_PATH`. It checks that a `go.work` is refused, that
+  a build whose sources change under it returns the retry code (75), and that a copy of the cache directory is
+  a hit until one byte is appended to `hsrun`, after which it reports `changed`. It then runs `--verify`.
 - **Gates switched.** `scripts/gate/{phase2-mock,phase2-replay,df1-autocons,hybrid,hybrid-live}.sh`,
   `scripts/gates/phase5a.sh` and `scripts/p3/gate.sh`. `hybrid.sh` takes `hsrun` and `hsfront` from the untagged
   key and `hindsight-api` from the `--tags hsstress` key when `--go-claim executable`. `phase2-mock.sh` gained
@@ -121,7 +138,54 @@ Dry run by default; `--apply` removes. It handles three kinds of cache:
 
 ## Verification
 
-Fix round 1 (outputs below are from the final code; the first-round lines that still hold are kept):
+Fix round 2. Every check below ran under `scripts/harness/evidence.sh INF.6 --` with exactly the command shown,
+from the repository root; bundles are in `out/evidence/INF.6/4173af01…-*.json` (marked dirty by this round's own
+edits and by other agents' uncommitted files; the post-commit bundles are listed under "Fix round 2").
+
+```
+$ scripts/harness/heavy.sh scripts/harness/build.sh --selftest                                   (…110116Z-97b41936)
+build.sh: selftest: key covers edits, untracked, deleted and renamed files, embedded prompts/ and internal/ files, go.sum, tools/, tags, go env (GOFIPS140, CGO_*FLAGS, GOARM64), C toolchain env; refuses go.work; a build whose sources change returns 75 (copied: cmd internal prompts tools )
+build.sh: selftest: a binary changed in place after the build is detected
+build.sh: verify: out/bin/0f3a2949e75f7cab0cb62586 equals a fresh build (13 binaries)
+$ scripts/harness/heavy.sh scripts/harness/build.sh --verify                                     (…110758Z-76f0b8c3)
+build.sh: verify: out/bin/0f3a2949e75f7cab0cb62586 equals a fresh build (13 binaries)
+$ build.sh --key; GOFIPS140=v1.0.0 build.sh --key; CGO_CPPFLAGS=-DX=1 build.sh --key             (no bundle; selftest covers it)
+0f3a2949e75f7cab0cb62586 / 4473276fb0a33cda609cac2e / 2120ec25e6754482f2a44d14
+$ out/inf6/concurrent.sh            (3 concurrent `build.sh --tags hsstress` on a new key, then HS_NO_CACHE=1) (…110920Z-569b0e97)
+      3 out/bin/79ba65093f4131a5de167177
+temp dirs left: 0; complete: out/bin/79ba65093f4131a5de167177/.complete
+HS_NO_CACHE=1 -> out/bin/nocache.20261211120957.2Pg27N
+nocache build equals the cached one: yes
+$ HS_RUNCACHE_DIR=out/inf6/rc-a scripts/harness/heavy.sh scripts/gate/phase2-mock.sh --only R01,R35 --out out/inf6/mock-a --keep   (…110300Z-d02f7ef8)
+phase2-mock: 2/2 scenarios green, 0 failed, 0 pending
+$ HS_PGTEMPLATE=1 HS_PGTEMPLATE_DIR=out/inf6/tmpl HS_RUNCACHE_DIR=out/inf6/rc-b scripts/harness/heavy.sh scripts/gate/phase2-mock.sh --only R01,R35 --out out/inf6/mock-b --keep   (…110620Z-b20f8855)
+phase2-mock: 2/2 scenarios green, 0 failed, 0 pending
+(out/inf6/tmpl was empty before; afterwards it holds template 7acdcace…, so side b cloned every cluster)
+$ out/inf6/compare-ab.sh                                                                          (…110731Z-6c0bc4f5)
+R01-short-en-sync py/run-01|py/run-02|go initdb-vs-template identical=true; result/control/compare.json same
+R35-dates-relative-ru py/run-01|py/run-02|go initdb-vs-template identical=true; result/control/compare.json same
+summary.json same
+$ shellcheck -x -S warning scripts/harness/build.sh scripts/harness/prune-caches.sh scripts/gate/hybrid-live.sh   (…111017Z-966b35c7)
+(clean)
+$ scripts/harness/prune-caches.sh                                                                 (…111115Z-802f8843)
+keep     recent out/bin/79ba6509…   (then 0f3a2949…, 4dfb89c8…, 6fee16e9…, a4bcd3df…: newest first by mtime)
+prune-caches: dry run; --apply removes the entries above
+```
+
+Failing bundles of this round, classed:
+
+- `…110535Z-6c0bc4f5` `out/inf6/compare-ab.sh`, exit 1: `harness-bug` in the scratch script, which passed
+  `<side>/<scenario>/go` to `hsrun compare` instead of the run directory `<side>/<scenario>/go/<scenario>`, so
+  `identical` was empty. Fixed path, same command passes (`…110555Z`, `…110731Z`).
+- `…110814Z-569b0e97` `out/inf6/concurrent.sh`, exit 1: `harness-bug` in the scratch script (`wait -n` is not in
+  macOS bash 3.2); the three builds still ran to the end and printed one directory. Replaced with a `jobs -p`
+  loop, removed the key directory, same command passes (`…110920Z`).
+- `…111020Z-802…` `scripts/harness/prune-caches.sh`, exit 141: SIGPIPE from my `| head`; rerun without it passes.
+
+The `pgctl` Go code did not change in this round; its bundle from round 1 (`87aff32f…-dirty-0ccf7ccaf616-…`)
+stands.
+
+Fix round 1 (outputs below are from the round-1 code; the first-round lines that still hold are kept):
 
 ```
 $ heavy.sh -- go test -p 3 -count=1 -v ./internal/harness/pgctl      (TLC + P4.34 load on the host)
@@ -193,7 +257,7 @@ changes no verdict and no run artifact.
   - Before: every gate built `hsrun` and `hindsight-api` into its own directory, about 7 s each on a warm Go
     cache, and a test run per agent per gate.
   - Now: the first caller pays one build, ≈ 7 s for all 13 binaries on a warm Go cache. Every later caller on
-    the same sources pays the key: ≈ 0.5 s idle, up to 3.7 s under load (`go list -deps`).
+    the same sources pays the key and the stat check: ≈ 0.5 s idle, 1.0–1.4 s at load 10–12 (`go list -deps`).
   - A docs-only commit keeps the key, because the key is content-based, not HEAD-based. The binaries are also
     byte-reproducible, so INF.2/INF.4 can key Go-side results on their sha256.
 - **Postgres startup** is measured as `Initdb` + `Start`, which includes `CREATE DATABASE hindsight`. Each row is
@@ -251,6 +315,22 @@ changes no verdict and no run artifact.
 written with `git hash-object -w`, staged with `git update-index --cacheinfo`); the working tree keeps both.
 `heavy=scripts/harness/heavy.sh` was already at HEAD before INF.6; no INF.6 hunk adds a `heavy.sh` call.
 
+## Fix round 2
+
+| Finding | Fix |
+| --- | --- |
+| Key took a hand-picked `go env` list: missed GOFIPS140 (changes the binary) and CGO_CPPFLAGS/CXXFLAGS/FFLAGS | Key hashes the whole `go env` (GOMOD dropped, GOGCCFLAGS temp path normalised), C toolchain env vars and the macOS SDK; selftest cases for each, GOFIPS140 included |
+| Nit: GOWORK path hashed, not go.work contents; other workspace modules not in the file set | A `go.work` workspace is refused (fail closed); selftest case |
+| Nit: reuse never checked `.sha256` | `.stat` signature (size, mtime, ctime, inode) checked on every hit; changed binaries fail the build call; `--verify` also checks `.sha256` |
+| Nit: sources changing during a build fail the gate | Bounded retry: up to 3 attempts with a recomputed key (exit 75 from the locked build) |
+| Nit: first build ran outside `heavy.sh` | A miss takes a `heavy.sh` token before the build lock; hits take none |
+| Nit: dead `bin=$out/bin` in `hybrid-live.sh` | Removed |
+| Nit: `find -exec ls -dt {} +` order can break when split | `stat` mtime of every entry, then one `sort -rn` |
+| Nit: no bundles for selftest, verify, A/B | Bundles for every check above; A/B re-run on R01 and R35 under evidence |
+
+The 5-scenario A/B of round 1 is not repeated: `pgctl` did not change, and the 2-scenario re-run under evidence
+exercises the new `build.sh` inside a gate as well.
+
 ## Incident
 
 While testing `prune-caches.sh --apply` I ran `go clean -cache` on the shared Go build cache. That was 27 GB
@@ -277,6 +357,13 @@ While testing `prune-caches.sh --apply` I ran `go clean -cache` on the shared Go
   lands. Prove it there with `TestTemplateClusterMatchesInitdb` and a full `phase2-mock.sh` A/B run.
 - **Template default on the Mac.** Keep it off unless a Defender exclusion for the template root and for the
   `runs/` and `out/` data directories is possible. That is the user's call: it is an endpoint-security setting.
+- **Hit cost.** A hit now also stats the 13 binaries and runs `xcrun`, `go env` and `env`: 1.0–1.4 s wall at load
+  10–12 (was ≈ 0.5–0.6 s idle). `go list -deps` still dominates.
+- **Retry path end to end.** The selftest proves the locked build returns 75 when the sources change under it;
+  the 3-attempt loop around it was reviewed, not provoked on the live tree (that would mean editing other agents'
+  sources mid-build).
+- **Heavy tokens on contention.** Concurrent callers on one new key each take a `heavy.sh` token while they wait
+  for the build lock, so they can hold tokens briefly just to find a hit.
 - **Unswitched scripts.** `familyclaw-copy.sh`, `make-p1-seed.sh` and `scripts/p5/*` still build their own
   binaries. Switch them when they are next touched; `HS_BIN_DIR` keeps them overridable.
 - **Disk.** Each `out/bin/<key>` is ≈ 210 MB. Run `prune-caches.sh --apply` from a periodic job, or by hand, to

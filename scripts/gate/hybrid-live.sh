@@ -39,7 +39,6 @@ accepted=scripts/gate/hybrid.accepted.tsv
 keyfile=${HS_OPENROUTER_ENV:-$HOME/.config/hindsight-go-port/openrouter.env}
 ledger=$HOME/.config/hindsight-go-port/spend.json
 out=$root/runs/hybrid-live
-bin=$out/bin
 fetched=''
 heavy=$root/scripts/harness/heavy.sh
 

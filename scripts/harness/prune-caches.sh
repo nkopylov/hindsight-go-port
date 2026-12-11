@@ -45,6 +45,8 @@ remove() {
 	fi
 }
 
+if stat -c %Y . >/dev/null 2>&1; then mtime=(stat -c '%Y %n'); else mtime=(stat -f '%m %N'); fi
+
 bins=$root/out/bin
 if [ -d "$bins" ]; then
 	n=0
@@ -63,7 +65,7 @@ if [ -d "$bins" ]; then
 		if [ -z "$(find "$d" -maxdepth 0 -mmin +1440)" ]; then echo "keep     used within 24 h $d"; continue; fi
 		remove "bin" "$d"
 		[ "$apply" -eq 0 ] || /bin/rm -f "$bins/.lock-$name"
-	done < <(find "$bins" -mindepth 1 -maxdepth 1 -type d -exec ls -dt {} +)
+	done < <(find "$bins" -mindepth 1 -maxdepth 1 -type d -print0 | xargs -0 "${mtime[@]}" | sort -rn | cut -d' ' -f2-)
 fi
 
 gocache=$(go env GOCACHE)
