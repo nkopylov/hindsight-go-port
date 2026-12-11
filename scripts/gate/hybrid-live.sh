@@ -41,6 +41,7 @@ ledger=$HOME/.config/hindsight-go-port/spend.json
 out=$root/runs/hybrid-live
 bin=$out/bin
 fetched=''
+heavy=$root/scripts/harness/heavy.sh
 
 cleanup() {
 	[ -z "$fetched" ] || /bin/rm -f "$fetched" "${fetched%.dump}.fingerprint"
@@ -80,7 +81,7 @@ usd0=$(spent)
 # paid <out> <server> <fixtures>: one record-mode run against OpenRouter with the key in its env only
 paid() {
 	# shellcheck disable=SC1090
-	(set -a && . "$keyfile" && set +a && exec "$bin/hsrun" run --server "$2" --go-bin "$bin/hindsight-api" --front-bin "$bin/hsfront" \
+	(set -a && . "$keyfile" && set +a && exec "$heavy" -- "$bin/hsrun" run --server "$2" --go-bin "$bin/hindsight-api" --front-bin "$bin/hsfront" \
 		--profile "$profile" --mode record --upstream https://openrouter.ai/api/v1 --budget-usd "$budget" \
 		--seed "$dump" --recordings "$3" --scenario "$scenario" --out "$1") >"$1.log" 2>&1
 }
@@ -89,7 +90,7 @@ paid "$out/py" python "$out/fixtures-py"
 check python-record "[ \$? = 0 ]" "pure Python recorded against OpenRouter (log runs/hybrid-live/py.log)"
 usd1=$(spent)
 
-"$bin/hsrun" run --server hybrid --go-bin "$bin/hindsight-api" --front-bin "$bin/hsfront" --profile "$profile" --mode replay \
+"$heavy" -- "$bin/hsrun" run --server hybrid --go-bin "$bin/hindsight-api" --front-bin "$bin/hsfront" --profile "$profile" --mode replay \
 	--seed "$dump" --recordings "$out/fixtures-py" --scenario "$scenario" --out "$out/replay" >"$out/replay.log" 2>&1
 rc=$?
 check hybrid-replay "[ $rc = 0 ]" "hybrid replayed the Python recording, $(jq -r '.misses' "$out/replay/$scenario/run.json") misses"

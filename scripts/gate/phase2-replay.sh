@@ -32,6 +32,7 @@ while [ $# -gt 0 ]; do
 done
 
 registry=recordings/retain-gate.tsv
+heavy=scripts/harness/heavy.sh
 accepted=scripts/gate/phase2-replay.accepted.tsv
 pending=scripts/gate/phase2-replay.pending.tsv
 out=out/replay
@@ -113,7 +114,7 @@ gate() {
 		return 0
 	fi
 	profile=$(replay_profile "$s")
-	if ! "$hsrun" repeat --server python --runs 2 --profile "$profile" --mode replay --recordings recordings --drop-pgdata --scenario "$s" --out "$d/py" >"$d/py.log" 2>&1; then
+	if ! "$heavy" -- "$hsrun" repeat --server python --runs 2 --profile "$profile" --mode replay --recordings recordings --drop-pgdata --scenario "$s" --out "$d/py" >"$d/py.log" 2>&1; then
 		result "$s" fail "python control: runs differ, missed or failed (log $d/py.log)"
 		return 1
 	fi
@@ -122,7 +123,7 @@ gate() {
 		result "$s" fail "python control: run-01 and run-02 differ (log $d/control.log)"
 		return 1
 	fi
-	if ! "$hsrun" run --server go --go-bin "$bin/hindsight-api" --profile "$profile" --mode replay --recordings recordings --drop-pgdata --scenario "$s" --out "$d/go" >"$d/go.log" 2>&1; then
+	if ! "$heavy" -- "$hsrun" run --server go --go-bin "$bin/hindsight-api" --profile "$profile" --mode replay --recordings recordings --drop-pgdata --scenario "$s" --out "$d/go" >"$d/go.log" 2>&1; then
 		result "$s" fail "go run failed or missed (log $d/go.log)"
 		return 1
 	fi

@@ -40,6 +40,7 @@ while [ $# -gt 0 ]; do
 done
 
 profile=hybrid-gate
+heavy=scripts/harness/heavy.sh
 accepted=scripts/gate/hybrid.accepted.tsv
 pending=scripts/gate/phase2-mock.pending.tsv
 mkdir -p "$out" "$bin"
@@ -58,7 +59,7 @@ fi
 hsrun=$bin/hsrun
 
 if ! go run ./tools/routesgen --check >"$out/routes.log" 2>&1 ||
-	! go test -tags integration -count=1 -run '^TestRouteTableMatchesRegistration$' ./internal/httpapi/handlers >>"$out/routes.log" 2>&1; then
+	! "$heavy" -- go test -tags integration -count=1 -run '^TestRouteTableMatchesRegistration$' ./internal/httpapi/handlers >>"$out/routes.log" 2>&1; then
 	echo "hybrid: docs/routes.tsv disagrees with the Go router's registered handlers (log $out/routes.log)" >&2
 	exit 1
 fi
@@ -130,7 +131,7 @@ gate() {
 		result "$s" pending "pending in $pending"
 		return 0
 	fi
-	if ! "$hsrun" repeat --server python --runs 2 --profile "$profile" --drop-pgdata --scenario "$s" --out "$d/py" >"$d/py.log" 2>&1; then
+	if ! "$heavy" -- "$hsrun" repeat --server python --runs 2 --profile "$profile" --drop-pgdata --scenario "$s" --out "$d/py" >"$d/py.log" 2>&1; then
 		result "$s" fail "python control: runs differ or failed (log $d/py.log)"
 		return 1
 	fi
@@ -140,7 +141,7 @@ gate() {
 		result "$s" fail "python control: run-01 and run-02 differ (log $d/control.log)"
 		return 1
 	fi
-	if ! "$hsrun" run --server hybrid --hybrid-go-claim "$claim" --go-bin "$bin/hindsight-api" --front-bin "$bin/hsfront" --profile "$profile" \
+	if ! "$heavy" -- "$hsrun" run --server hybrid --hybrid-go-claim "$claim" --go-bin "$bin/hindsight-api" --front-bin "$bin/hsfront" --profile "$profile" \
 		--mode replay --recordings "$d/py/fixtures" --drop-pgdata --scenario "$s" --out "$d/hy" >"$d/hy.log" 2>&1; then
 		result "$s" fail "hybrid run failed or missed (log $d/hy.log)"
 		return 1

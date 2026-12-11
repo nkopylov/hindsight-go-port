@@ -30,6 +30,7 @@ while [ $# -gt 0 ]; do
 done
 
 profile=exact-retain-mock
+heavy=scripts/harness/heavy.sh
 accepted=scripts/gate/phase2-mock.accepted.tsv
 pending=scripts/gate/phase2-mock.pending.tsv
 out=out/mock
@@ -102,7 +103,7 @@ gate() {
 		result "$s" pending "outside G2-prod until $task ($pending)"
 		return 0
 	fi
-	if ! "$hsrun" repeat --server python --runs 2 --profile "$profile" --drop-pgdata --scenario "$s" --out "$d/py" >"$d/py.log" 2>&1; then
+	if ! "$heavy" -- "$hsrun" repeat --server python --runs 2 --profile "$profile" --drop-pgdata --scenario "$s" --out "$d/py" >"$d/py.log" 2>&1; then
 		result "$s" fail "python control: runs differ or failed (log $d/py.log)"
 		return 1
 	fi
@@ -111,7 +112,7 @@ gate() {
 		result "$s" fail "python control: run-01 and run-02 differ (log $d/control.log)"
 		return 1
 	fi
-	if ! "$hsrun" run --server go --go-bin "$bin/hindsight-api" --profile "$profile" --drop-pgdata --scenario "$s" --out "$d/go" >"$d/go.log" 2>&1; then
+	if ! "$heavy" -- "$hsrun" run --server go --go-bin "$bin/hindsight-api" --profile "$profile" --drop-pgdata --scenario "$s" --out "$d/go" >"$d/go.log" 2>&1; then
 		result "$s" fail "go run failed (log $d/go.log)"
 		return 1
 	fi

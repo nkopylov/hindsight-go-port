@@ -40,7 +40,8 @@ want() { [[ ",$only," == *",$1,"* ]]; }
 out=runs/p5/gate-5a
 bin=$out/bin
 pending=scripts/gates/phase5a.pending.tsv
-gotest=(go test -p 3 -count=1)
+heavy=scripts/harness/heavy.sh
+gotest=("$heavy" -- go test -p 3 -count=1)
 mkdir -p "$out" "$bin"
 results=()
 
@@ -91,7 +92,7 @@ if want G5.2; then
   oracle P5.7 oracle 100000 'TestOracle' ./internal/pages/markdown ./internal/mentalmodels/refreshtypes
   oracle P5.8 oracle 100000 'TestOracle' ./internal/prompts/reflect
   oracle P5.10 oracle 1000000 'TestOracle' ./internal/reflect/present
-  if P5_TOOLS_SNAPSHOT=$d/tools-snapshot HSRUN=$hsrun scripts/p5/tools-snapshot.sh >"$d/tools-snapshot.log" 2>&1; then
+  if P5_TOOLS_SNAPSHOT=$d/tools-snapshot HSRUN=$hsrun "$heavy" -- scripts/p5/tools-snapshot.sh >"$d/tools-snapshot.log" 2>&1; then
     HS_P5_TOOLS_SNAPSHOT=$PWD/$d/tools-snapshot oracle P5.11 'oracle integration' - 'TestOracleOnSnapshot' ./internal/reflect/tools
   else
     bad+=("P5.11 tools-snapshot")
@@ -126,7 +127,7 @@ if want G5.3; then
       rec=recordings
     fi
     reason=$(awk -F'\t' -v s="$id" '!/^#/ && $1 == s {print $2 ": " $3}' "$pending")
-    run() { "$hsrun" run --server "$1" --go-bin "$bin/hindsight-api" --front-bin "$bin/hsfront" --profile exact \
+    run() { "$heavy" -- "$hsrun" run --server "$1" --go-bin "$bin/hindsight-api" --front-bin "$bin/hsfront" --profile exact \
       --mode replay --recordings "$rec" --scenario "$scen" --out "$d/$1" --drop-pgdata >"$d/$1-$scen.log" 2>&1; }
     run python || { failed+=("$id"); echo "$scen: FAILED python replay (log $d/python-$scen.log)" >>"$d/replay.txt"; continue; }
     go_green=0
@@ -182,7 +183,7 @@ if want G5.3p; then
   if [ ! -f "$scenfile" ] || [ ! -f "$session" ]; then
     result G5.3p fail "no private cassette $scen (scripts/p5/record-private.sh --fetch)"
   else
-    prun() { "$hsrun" run --server "$1" --go-bin "$bin/hindsight-api" --profile exact --mode replay --recordings recordings \
+    prun() { "$heavy" -- "$hsrun" run --server "$1" --go-bin "$bin/hindsight-api" --profile exact --mode replay --recordings recordings \
       --scenario "$scenfile" --out "$d/$1" --drop-pgdata >"$d/$1.log" 2>&1; }
     fixtures=$(jq -s -r '"\(map(select(.endpoint == "chat")) | length) chat, \(map(select(.endpoint == "embeddings")) | length) embedding requests"' "$session")
     if ! prun python; then
@@ -211,9 +212,9 @@ if want G5.10; then
   lint_ok=1
   [ -x bin/golangci-lint ] || make -s "$PWD/bin/golangci-lint" >"$d/lint-install.log" 2>&1
   # shellcheck disable=SC2086
-  bin/golangci-lint run $pkgs >"$d/lint.log" 2>&1 || lint_ok=0
+  "$heavy" -- bin/golangci-lint run $pkgs >"$d/lint.log" 2>&1 || lint_ok=0
   # shellcheck disable=SC2086
-  bin/golangci-lint run --build-tags 'oracle integration' $pkgs >>"$d/lint.log" 2>&1 || lint_ok=0
+  "$heavy" -- bin/golangci-lint run --build-tags 'oracle integration' $pkgs >>"$d/lint.log" 2>&1 || lint_ok=0
   ! grep -q 'level=error' "$d/lint.log" || lint_ok=0
   race_ok=1
   # shellcheck disable=SC2086

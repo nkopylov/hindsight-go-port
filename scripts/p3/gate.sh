@@ -31,6 +31,7 @@ esac
 
 out=out/p3/gate-$target
 queries=testdata/recall/queries/public.jsonl
+heavy=scripts/harness/heavy.sh
 py=.venv-ref/bin/python
 bin=runs/p3-gate-bin
 mkdir -p "$out" "$bin"
@@ -60,7 +61,7 @@ gotest_check() {
 gotest_gate() { # <gate> <tests that must pass> -- <command...>
 	local g=$1 must=$2 status=0 detail
 	shift 3
-	"$@" >"$out/$g.log" 2>&1 || status=$?
+	"$heavy" -- "$@" >"$out/$g.log" 2>&1 || status=$?
 	# shellcheck disable=SC2086
 	if detail=$(gotest_check "$out/$g.log" "$status" $must); then
 		record "$g" pass "$(grep -cE '^--- PASS' "$out/$g.log") top-level tests passed"
@@ -112,7 +113,7 @@ rows() { jq -c "select($1)" "$queries" | wc -l | tr -d ' '; }
 compare() {
 	local g=$1 run=$2 want=$3 minimum=$4 status=0 rep detail
 	shift 4
-	"$bin/hsrun" recall-compare --go-bin "$bin/hindsight-api" --queries "$queries" --out "$out/$run" "$@" \
+	"$heavy" -- "$bin/hsrun" recall-compare --go-bin "$bin/hindsight-api" --queries "$queries" --out "$out/$run" "$@" \
 		>"$out/$run.log" 2>&1 || status=$?
 	rep=$out/$run/report.json
 	if [ ! -s "$rep" ]; then
@@ -155,10 +156,10 @@ fi
 if selected G3-B; then
 	status=0
 	{
-		"$py" -I tools/pyoracle/gen_recall_sql.py --grid all --out testdata/recall/sql &&
+		"$heavy" -- "$py" -I tools/pyoracle/gen_recall_sql.py --grid all --out testdata/recall/sql &&
 			git diff --exit-code --stat -- testdata/recall/sql &&
 			[ -z "$(git status --porcelain -- testdata/recall/sql)" ] &&
-			go test ./internal/store/pg -run TestRecallSQLGolden -count=1 -v
+			"$heavy" -- go test ./internal/store/pg -run TestRecallSQLGolden -count=1 -v
 	} >"$out/G3-B.log" 2>&1 || status=$?
 	if detail=$(gotest_check "$out/G3-B.log" "$status" TestRecallSQLGolden); then
 		record G3-B pass "goldens regenerated unchanged; $(grep -oE 'grid [abc]: [0-9]+ cases' "$out/G3-B.log" | tr '\n' ' ')"
@@ -222,7 +223,7 @@ fi
 
 if selected G3-I; then
 	status=0
-	bin/golangci-lint run --max-issues-per-linter=0 --max-same-issues=0 \
+	"$heavy" -- bin/golangci-lint run --max-issues-per-linter=0 --max-same-issues=0 \
 		./internal/recall/... ./internal/tags/... ./internal/temporal/... ./internal/store/pg/... >"$out/G3-I.log" 2>&1 || status=$?
 	unstable=$(grep -rnE 'sort\.(Slice|Sort)\(|slices\.SortFunc\(' --include='*.go' --exclude='*_test.go' \
 		internal/recall internal/tags internal/temporal internal/store/pg || true)
@@ -239,7 +240,7 @@ fi
 
 if selected G3-K; then
 	status=0
-	scripts/p3/sdk-recall.sh >"$out/G3-K.log" 2>&1 || status=$?
+	"$heavy" -- scripts/p3/sdk-recall.sh >"$out/G3-K.log" 2>&1 || status=$?
 	if [ "$status" -eq 0 ]; then
 		record G3-K pass "$(grep -E '^sdk-recall: proxy' "$out/G3-K.log")"
 	else
