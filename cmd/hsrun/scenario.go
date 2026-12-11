@@ -124,6 +124,7 @@ type session struct {
 	frontBin string
 	outDir   string
 	scens    []*scenario.Scenario
+	scenPath []string
 	tmpls    map[string]*scenario.Template
 }
 
@@ -201,6 +202,7 @@ func newSession(f runFlags) (*session, error) {
 			return nil, err
 		}
 		s.scens = append(s.scens, sc)
+		s.scenPath = append(s.scenPath, p)
 	}
 	for _, qp := range strings.Split(f.queries, ",") {
 		if qp = strings.TrimSpace(qp); qp == "" {
@@ -633,6 +635,8 @@ func runCmd(args []string) error {
 	fs := flag.NewFlagSet("run", flag.ExitOnError)
 	var f runFlags
 	f.register(fs)
+	var cf cacheFlags
+	cf.register(fs)
 	_ = fs.Parse(args)
 	s, err := newSession(f)
 	if err != nil {
@@ -641,6 +645,13 @@ func runCmd(args []string) error {
 	ctx, stop := signalContext()
 	defer stop()
 	defer s.close()
+	rc, err := s.openCache(ctx, cf, "run")
+	if err != nil {
+		return err
+	}
+	if done, err := s.cachedRun(ctx, rc, 0); done || err != nil {
+		return err
+	}
 	if err := s.prepare(ctx); err != nil {
 		return err
 	}
@@ -654,7 +665,7 @@ func runCmd(args []string) error {
 			sum.Errors = append(sum.Errors, dir+": "+rf.Error)
 		}
 	}
-	return finish(s.outDir, sum)
+	return finishStore(s.outDir, sum, rc)
 }
 
 // repeatCmd: hsrun repeat --runs N — run k of every scenario into <out>/run-NN/<scenario>, then
@@ -664,6 +675,8 @@ func repeatCmd(args []string) error {
 	var f runFlags
 	f.register(fs)
 	runs := fs.Int("runs", 2, "number of runs (>= 2)")
+	var cf cacheFlags
+	cf.register(fs)
 	_ = fs.Parse(args)
 	if *runs < 2 {
 		return errors.New("--runs must be >= 2")
@@ -675,6 +688,13 @@ func repeatCmd(args []string) error {
 	ctx, stop := signalContext()
 	defer stop()
 	defer s.close()
+	rc, err := s.openCache(ctx, cf, fmt.Sprintf("repeat --runs %d", *runs))
+	if err != nil {
+		return err
+	}
+	if done, err := s.cachedRun(ctx, rc, *runs); done || err != nil {
+		return err
+	}
 	if err := s.prepare(ctx); err != nil {
 		return err
 	}
@@ -715,7 +735,7 @@ func repeatCmd(args []string) error {
 	for _, p := range sum.Pairs {
 		sum.Identical = sum.Identical && p.Identical
 	}
-	return finish(s.outDir, sum)
+	return finishStore(s.outDir, sum, rc)
 }
 
 // compareCmd: hsrun compare A B — two scenario run directories.

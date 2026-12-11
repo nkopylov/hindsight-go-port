@@ -12,6 +12,8 @@ set -uo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root" || exit 1
+# shellcheck source=scripts/harness/runcache-lib.sh
+. scripts/harness/runcache-lib.sh # Python results from the INF.2 cache; HS_NO_CACHE=1 off, HS_CACHE_VERIFY=N rechecks N
 
 target=${1:-}
 shift || true
@@ -110,7 +112,12 @@ rows() { jq -c "select($1)" "$queries" | wc -l | tr -d ' '; }
 compare() {
 	local g=$1 run=$2 want=$3 minimum=$4 status=0 rep detail
 	shift 4
-	"$heavy" -- "$bin/hsrun" recall-compare --go-bin "$bin/hindsight-api" --queries "$queries" --out "$out/$run" "$@" \
+	rc_flags=()
+	if [[ " $* " == *" --self "* ]]; then
+		runcache_flags "$run"
+		rc_flags[0]=--run-cache
+	fi
+	"$heavy" -- "$bin/hsrun" recall-compare --go-bin "$bin/hindsight-api" --queries "$queries" --out "$out/$run" "$@" ${rc_flags[@]+"${rc_flags[@]}"} \
 		>"$out/$run.log" 2>&1 || status=$?
 	rep=$out/$run/report.json
 	if [ ! -s "$rep" ]; then
@@ -169,6 +176,7 @@ if selected G3-C; then
 	gotest_gate G3-C TestAnalyzerCorpus -- go test ./internal/temporal/... -run TestAnalyzerCorpus -count=1 -v
 fi
 
+runcache_pick E1-self E2-self E3-self E4-self E5-self E5b-self
 # G3-D: --self first, then Python against Go, per profile (§5.1). E5 is two runs: graph off, temporal off.
 for p in E1:public-noindex E2:public-hnsw E3:public-noindex E4:public-noindex E5:public-noindex E5b:public-noindex; do
 	prof=${p%%:*} snap=${p#*:}

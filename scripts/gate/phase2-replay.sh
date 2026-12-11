@@ -18,6 +18,8 @@ set -uo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root" || exit 1
+# shellcheck source=scripts/harness/runcache-lib.sh
+. scripts/harness/runcache-lib.sh # Python results from the INF.2 cache; HS_NO_CACHE=1 off, HS_CACHE_VERIFY=N rechecks N
 
 only=''
 keep=0
@@ -71,6 +73,7 @@ else
 	while IFS= read -r s; do scenarios+=("$s"); done < <(awk -F'\t' 'NR > 1 {print $1}' "$registry")
 fi
 
+runcache_pick "${scenarios[@]}"
 replay_profile() {
 	awk -F'\t' -v s="$1" 'NR > 1 && $1 == s {print $5}' "$registry"
 }
@@ -114,7 +117,8 @@ gate() {
 		return 0
 	fi
 	profile=$(replay_profile "$s")
-	if ! "$heavy" -- "$hsrun" repeat --server python --runs 2 --profile "$profile" --mode replay --recordings recordings --drop-pgdata --scenario "$s" --out "$d/py" >"$d/py.log" 2>&1; then
+	runcache_flags "$s"
+	if ! "$heavy" -- "$hsrun" repeat --server python --runs 2 --profile "$profile" --mode replay --recordings recordings --drop-pgdata --scenario "$s" --out "$d/py" "${rc_flags[@]}" >"$d/py.log" 2>&1; then
 		result "$s" fail "python control: runs differ, missed or failed (log $d/py.log)"
 		return 1
 	fi

@@ -16,6 +16,8 @@ set -uo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root" || exit 1
+# shellcheck source=scripts/harness/runcache-lib.sh
+. scripts/harness/runcache-lib.sh # Python results from the INF.2 cache; HS_NO_CACHE=1 off, HS_CACHE_VERIFY=N rechecks N
 
 only=''
 keep=0
@@ -66,6 +68,7 @@ else
 	for f in corpus/retain/*.yaml; do scenarios+=("$(basename "$f" .yaml)"); done
 fi
 
+runcache_pick "${scenarios[@]}"
 # pending_task <scenario>: the task a pending scenario waits for, empty when it runs.
 pending_task() {
 	[ "$full" -eq 0 ] || return 0
@@ -104,7 +107,8 @@ gate() {
 		result "$s" pending "outside G2-prod until $task ($pending)"
 		return 0
 	fi
-	if ! "$heavy" -- "$hsrun" repeat --server python --runs 2 --profile "$profile" --drop-pgdata --scenario "$s" --out "$d/py" >"$d/py.log" 2>&1; then
+	runcache_flags "$s"
+	if ! "$heavy" -- "$hsrun" repeat --server python --runs 2 --profile "$profile" --drop-pgdata --scenario "$s" --out "$d/py" "${rc_flags[@]}" >"$d/py.log" 2>&1; then
 		result "$s" fail "python control: runs differ or failed (log $d/py.log)"
 		return 1
 	fi

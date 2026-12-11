@@ -19,6 +19,8 @@
 set -uo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root" || exit 1
+# shellcheck source=scripts/harness/runcache-lib.sh
+. scripts/harness/runcache-lib.sh # Python results from the INF.2 cache; HS_NO_CACHE=1 off, HS_CACHE_VERIFY=N rechecks N
 
 only='G5.1,G5.2,G5.3,G5.10'
 oracle_n=''
@@ -116,6 +118,7 @@ if want G5.3; then
   mkdir -p "$d"
   ids=(R01 R02 R03 R04 R05 R06 R07 R08 R09 R10 R11 R12 R13 R14 R15 R16 R17 R18 R19 R20 R21 S20 N02)
   : >"$d/replay.txt"
+  runcache_pick "${ids[@]}"
   failed=()
   pend=()
   for id in "${ids[@]}"; do
@@ -127,8 +130,8 @@ if want G5.3; then
       rec=recordings
     fi
     reason=$(awk -F'\t' -v s="$id" '!/^#/ && $1 == s {print $2 ": " $3}' "$pending")
-    run() { "$heavy" -- "$hsrun" run --server "$1" --go-bin "$bin/hindsight-api" --front-bin "$bin/hsfront" --profile exact \
-      --mode replay --recordings "$rec" --scenario "$scen" --out "$d/$1" --drop-pgdata >"$d/$1-$scen.log" 2>&1; }
+    run() { rc_flags=(); [ "$1" = python ] && runcache_flags "$id"; "$heavy" -- "$hsrun" run --server "$1" --go-bin "$bin/hindsight-api" --front-bin "$bin/hsfront" --profile exact \
+      --mode replay --recordings "$rec" --scenario "$scen" --out "$d/$1" --drop-pgdata ${rc_flags[@]+"${rc_flags[@]}"} >"$d/$1-$scen.log" 2>&1; }
     run python || { failed+=("$id"); echo "$scen: FAILED python replay (log $d/python-$scen.log)" >>"$d/replay.txt"; continue; }
     go_green=0
     run go && "$hsrun" compare "$d/python/$scen" "$d/go/$scen" >"$d/compare-go-$scen.log" 2>&1 && go_green=1
