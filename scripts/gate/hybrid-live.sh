@@ -58,8 +58,8 @@ check() { # check NAME CONDITION DETAIL
 }
 
 /bin/rm -rf "$out"
-mkdir -p "$bin"
-go build -o "$bin/" ./cmd/hsrun ./cmd/hindsight-api ./cmd/hsfront || exit 1
+mkdir -p "$out"
+bin=$(scripts/harness/build.sh) || exit 1
 if [ "$fetch" -eq 1 ]; then
 	before=$(ls corpus/private/familyclaw-*.dump 2>/dev/null)
 	scripts/gate/familyclaw-copy.sh --fetch >"$out/fetch.log" 2>&1 || { echo "hybrid-live: fetch failed (log $out/fetch.log)" >&2; exit 1; }

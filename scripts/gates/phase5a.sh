@@ -52,7 +52,7 @@ result() {
   printf 'phase5a: %-6s %s  %s\n' "$1" "$2" "$3"
 }
 
-if ! go build -o "$bin/" ./cmd/hsrun ./cmd/hindsight-api ./cmd/hsfront >"$out/build.log" 2>&1; then
+if ! bin=$(scripts/harness/build.sh 2>"$out/build.log"); then
   echo "phase5a: go build failed (log $out/build.log)" >&2
   exit 1
 fi

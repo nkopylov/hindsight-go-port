@@ -10,6 +10,7 @@
 #
 #   scripts/gate/phase2-replay.sh [--full] [--only R01,S13-long-document,...] [--keep]
 #
+# Binaries come from scripts/harness/build.sh (HS_BIN_DIR passes explicit ones).
 # Output in out/replay/: <scenario>/{py,go,control.json,compare.json,result.json} and summary.json.
 # Run directories are removed after a green scenario unless --keep. Exit 0 only when every scenario
 # run is green.
@@ -36,14 +37,13 @@ heavy=scripts/harness/heavy.sh
 accepted=scripts/gate/phase2-replay.accepted.tsv
 pending=scripts/gate/phase2-replay.pending.tsv
 out=out/replay
-bin=runs/phase2-replay-bin
-mkdir -p "$out" "$bin"
+mkdir -p "$out"
 
 if ! python3 -I scripts/harness/retain_recordings.py --check >"$out/registry.log" 2>&1; then
 	echo "phase2-replay: $registry is stale or a recording is missing (log $out/registry.log)" >&2
 	exit 1
 fi
-if ! { go build -o "$bin/hsrun" ./cmd/hsrun && go build -o "$bin/hindsight-api" ./cmd/hindsight-api; } >"$out/build.log" 2>&1; then
+if ! bin=$(scripts/harness/build.sh 2>"$out/build.log"); then
 	echo "phase2-replay: go build failed (log $out/build.log)" >&2
 	exit 1
 fi

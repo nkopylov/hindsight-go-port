@@ -27,12 +27,11 @@ only=''
 keep=0
 claim=ported
 out=out/hybrid
-bin=runs/hybrid-bin
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--only) only=$2; shift ;;
 	--go-claim) claim=$2; shift ;;
-	--out) out=$2; bin=$2/bin; shift ;;
+	--out) out=$2; shift ;;
 	--keep) keep=1 ;;
 	*) echo "hybrid: unknown argument $1" >&2; exit 2 ;;
 	esac
@@ -43,16 +42,16 @@ profile=hybrid-gate
 heavy=scripts/harness/heavy.sh
 accepted=scripts/gate/hybrid.accepted.tsv
 pending=scripts/gate/phase2-mock.pending.tsv
-mkdir -p "$out" "$bin"
+mkdir -p "$out"
 
 tags=()
 case $claim in
 ported) ;;
-executable) tags=(-tags hsstress) ;;
+executable) tags=(--tags hsstress) ;;
 *) echo "hybrid: --go-claim is ported or executable" >&2; exit 2 ;;
 esac
-if ! go build -o "$bin/" ./cmd/hsrun ./cmd/hsfront >"$out/build.log" 2>&1 ||
-	! go build ${tags[@]+"${tags[@]}"} -o "$bin/" ./cmd/hindsight-api >>"$out/build.log" 2>&1; then
+if ! bin=$(scripts/harness/build.sh 2>"$out/build.log") ||
+	! apibin=$(scripts/harness/build.sh ${tags[@]+"${tags[@]}"} 2>>"$out/build.log"); then
 	echo "hybrid: go build failed (log $out/build.log)" >&2
 	exit 1
 fi
@@ -141,7 +140,7 @@ gate() {
 		result "$s" fail "python control: run-01 and run-02 differ (log $d/control.log)"
 		return 1
 	fi
-	if ! "$heavy" -- "$hsrun" run --server hybrid --hybrid-go-claim "$claim" --go-bin "$bin/hindsight-api" --front-bin "$bin/hsfront" --profile "$profile" \
+	if ! "$heavy" -- "$hsrun" run --server hybrid --hybrid-go-claim "$claim" --go-bin "$apibin/hindsight-api" --front-bin "$bin/hsfront" --profile "$profile" \
 		--mode replay --recordings "$d/py/fixtures" --drop-pgdata --scenario "$s" --out "$d/hy" >"$d/hy.log" 2>&1; then
 		result "$s" fail "hybrid run failed or missed (log $d/hy.log)"
 		return 1

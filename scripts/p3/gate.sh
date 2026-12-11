@@ -33,8 +33,7 @@ out=out/p3/gate-$target
 queries=testdata/recall/queries/public.jsonl
 heavy=scripts/harness/heavy.sh
 py=.venv-ref/bin/python
-bin=runs/p3-gate-bin
-mkdir -p "$out" "$bin"
+mkdir -p "$out"
 
 selected() { [ -z "$only" ] || [[ $only == *",$1,"* ]]; }
 
@@ -101,9 +100,7 @@ stop_pg() {
 }
 trap stop_pg EXIT
 
-build() {
-	go build -o "$bin/hsrun" ./cmd/hsrun && go build -o "$bin/hindsight-api" ./cmd/hindsight-api
-}
+build() { bin=$(scripts/harness/build.sh); }
 
 # rows <jq filter on a row>: how many corpus rows the filter keeps
 rows() { jq -c "select($1)" "$queries" | wc -l | tr -d ' '; }

@@ -6,9 +6,10 @@
 # violations fail the run itself (the invariants step of each scenario). Scenarios listed in
 # scripts/gate/phase2-mock.pending.tsv are outside G2-prod and are reported as pending; --full runs them.
 #
-#   scripts/gate/phase2-mock.sh [--full] [--only R01,R13-append-x1-ru,...] [--keep]
+#   scripts/gate/phase2-mock.sh [--full] [--only R01,R13-append-x1-ru,...] [--out DIR] [--keep]
 #
-# Output in out/mock/: <scenario>/{py,go,control.json,compare.json,result.json} and summary.json.
+# Binaries come from scripts/harness/build.sh (HS_BIN_DIR passes explicit ones).
+# Output in out/mock/ (or --out): <scenario>/{py,go,control.json,compare.json,result.json} and summary.json.
 # Run directories are removed after a green scenario unless --keep. Exit 0 only when every scenario
 # run is green.
 set -uo pipefail
@@ -19,9 +20,11 @@ cd "$root" || exit 1
 only=''
 keep=0
 full=0
+out=out/mock
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--only) only=$2; shift ;;
+	--out) out=$2; shift ;;
 	--keep) keep=1 ;;
 	--full) full=1 ;;
 	*) echo "phase2-mock: unknown argument $1" >&2; exit 2 ;;
@@ -33,11 +36,9 @@ profile=exact-retain-mock
 heavy=scripts/harness/heavy.sh
 accepted=scripts/gate/phase2-mock.accepted.tsv
 pending=scripts/gate/phase2-mock.pending.tsv
-out=out/mock
-bin=runs/phase2-mock-bin
-mkdir -p "$out" "$bin"
+mkdir -p "$out"
 
-if ! { go build -o "$bin/hsrun" ./cmd/hsrun && go build -o "$bin/hindsight-api" ./cmd/hindsight-api; } >"$out/build.log" 2>&1; then
+if ! bin=$(scripts/harness/build.sh 2>"$out/build.log"); then
 	echo "phase2-mock: go build failed (log $out/build.log)" >&2
 	exit 1
 fi
