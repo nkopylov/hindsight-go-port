@@ -15,8 +15,13 @@ import (
 // SQLMultisets reads dir/sql.jsonl as step -> SQL text -> count. Boot statements, SQLNoise and the
 // startup probe's trace row (H-30) are left out, and so is a transaction left empty by that: its
 // BEGIN and COMMIT/ROLLBACK are dropped too. A transaction counts in the step of its COMMIT/ROLLBACK
-// (H-45). ok is false when the run has no sql.jsonl.
+// (H-45); a worker claim committed in a step that does not wait counts in the next step that does (H-51).
+// ok is false when the run has no sql.jsonl.
 func SQLMultisets(dir string) (out map[string]map[string]int, ok bool, err error) {
+	claimStep, err := claimSteps(dir)
+	if err != nil {
+		return nil, false, err
+	}
 	f, err := os.Open(filepath.Join(dir, SQLFile))
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, false, nil
@@ -61,6 +66,8 @@ func SQLMultisets(dir string) (out map[string]map[string]int, ok bool, err error
 				step := s.Step
 				if recoveryTxn(txn[1:]) {
 					step = StepWorkerRecovery
+				} else if to, ok := claimStep[step]; ok && claimTxn(txn[1:]) {
+					step = to
 				}
 				for _, t := range txn {
 					t.Step = step
@@ -87,6 +94,34 @@ func SQLMultisets(dir string) (out map[string]map[string]int, ok bool, err error
 		}
 	}
 	return out, true, nil
+}
+
+// claimSteps maps each step of dir/run.json that does not wait to the next step that does; empty
+// without run.json.
+func claimSteps(dir string) (map[string]string, error) {
+	out := map[string]string{}
+	if _, err := os.Stat(filepath.Join(dir, "run.json")); errors.Is(err, os.ErrNotExist) {
+		return out, nil
+	}
+	rf, err := LoadRun(dir)
+	if err != nil {
+		return nil, err
+	}
+	next := StepFinal
+	for i := len(rf.Steps) - 1; i >= 0; i-- {
+		if rf.Steps[i].NoWait {
+			out[rf.Steps[i].Name] = next
+		} else {
+			next = rf.Steps[i].Name
+		}
+	}
+	return out, nil
+}
+
+var claimUpdate = regexp.MustCompile(`^\s*UPDATE\s+(?:\S+\.)?async_operations\s+SET\s+status\s*=\s*'processing',\s*worker_id\s*=\s*\$1,\s*claimed_at\s*=\s*now\(\)`)
+
+func claimTxn(stmts []SQLStatement) bool {
+	return slices.ContainsFunc(stmts, func(t SQLStatement) bool { return claimUpdate.MatchString(t.SQL) })
 }
 
 // idleClaimPass reports a worker claim transaction that took nothing: only its locking candidate

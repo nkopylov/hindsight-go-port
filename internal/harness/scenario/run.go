@@ -94,6 +94,9 @@ type StepResult struct {
 	Status   int    `json:"status,omitempty"`
 	Dump     string `json:"dump,omitempty"` // directory relative to the run dir
 	Webhooks int    `json:"webhooks,omitempty"`
+	// NoWait: a mutating step that does not wait for quiescence, so a claim of the work it queued can
+	// commit before the next step's marker or after it (H-51).
+	NoWait bool `json:"no_wait,omitempty"`
 }
 
 // Result is what a run produced; hsrun writes it to run.json with the proxy summary.
@@ -189,7 +192,7 @@ func (r *Runner) Run(ctx context.Context) (res *Result, err error) {
 	}
 
 	for _, st := range sc.Steps {
-		sr := &StepResult{Name: st.Name, Kind: st.Kind}
+		sr := &StepResult{Name: st.Name, Kind: st.Kind, NoWait: st.Mutating() && !st.WantsQuiescence()}
 		res.Steps = append(res.Steps, sr)
 		r.stepByName[st.Name] = sr
 		if err := os.MkdirAll(filepath.Join(r.Dir, "steps", st.Name), 0o755); err != nil {

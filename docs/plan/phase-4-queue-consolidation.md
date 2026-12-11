@@ -698,7 +698,9 @@ Python не стартует (config.py:5039–5046), а при резерве 1
 - Проверка: `scripts/gates/phase4.sh --full` зелёный два прогона подряд на чистой БД.
 - Факт (2026-12-10): `scripts/gates/phase4.sh --prod|--full [--only …] [--jobs 2]` — цели G4.1–G4.10 (G4.6 внутри
   G4.5 и G4.9), репро P4.27 и регрессии прежних ворот на том же коммите: `scripts/gate/hybrid.sh` (в G4-prod Go-воркер
-  гибрида обязан брать и исполнять консолидацию — §0.4–0.5 фазы 6), `phase2-mock.sh`, `phase2-replay.sh`,
+  гибрида обязан брать и исполнять консолидацию — §0.4–0.5 фазы 6; `hybrid.sh --go-claim executable`, сборка
+  `-tags hsstress`, пока `worker.PortedOnly()` без консолидации до переключателя P6.2; развёрнутый захват —
+  `R-hybrid-ported`), `phase2-mock.sh`, `phase2-replay.sh`,
   `scripts/p3/gate.sh public`. G4.2 в G4-prod — 8 целей оракула (консолидация и воркер; `url_guard`, подписи и
   croniter не построены). Итог прогонов и отчёт фазы — `docs/reports/phase-4.md`.
 

@@ -227,3 +227,45 @@ func TestSQLMultisetsDropsIdleClaimPasses(t *testing.T) {
 		}
 	}
 }
+
+func TestSQLMultisetsMovesAClaimOutOfAStepThatDoesNotWait(t *testing.T) {
+	claim := "UPDATE async_operations SET status = 'processing', worker_id = $1, claimed_at = now(), updated_at = now() WHERE operation_id = ANY($2)"
+	cand := "SELECT o.operation_id FROM async_operations o WHERE o.status = 'pending' LIMIT $1 FOR UPDATE SKIP LOCKED"
+	submit := "INSERT INTO async_operations (operation_id) VALUES ($1)"
+	lines := []string{
+		`{"step":"03","session":"h","sql":"` + submit + `"}`,
+		`{"step":"03","session":"w","sql":"BEGIN;"}`,
+		`{"step":"03","session":"w","sql":"` + cand + `"}`,
+		`{"step":"03","session":"w","sql":"` + claim + `"}`,
+		`{"step":"03","session":"w","sql":"COMMIT;"}`,
+		`{"step":"05","session":"h","sql":"` + submit + `"}`,
+		`{"step":"06","session":"w","sql":"BEGIN;"}`,
+		`{"step":"06","session":"w","sql":"` + claim + `"}`,
+		`{"step":"06","session":"w","sql":"COMMIT;"}`,
+	}
+	steps := []*StepResult{{Name: "03", Kind: KindHTTP, NoWait: true}, {Name: "04", Kind: KindWaitHeld}, {Name: "05", Kind: KindHTTP, NoWait: true},
+		{Name: "06", Kind: KindHTTP, NoWait: true}, {Name: "07", Kind: KindHTTP}}
+	for _, withRun := range []bool{true, false} {
+		dir := t.TempDir()
+		if err := os.WriteFile(filepath.Join(dir, SQLFile), []byte(strings.Join(lines, "\n")+"\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if withRun {
+			if err := writeJSON(filepath.Join(dir, "run.json"), RunFile{Result: Result{Steps: steps}}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		m, ok, err := SQLMultisets(dir)
+		if err != nil || !ok {
+			t.Fatal(ok, err)
+		}
+		claimStep, laterStep := "03", "06"
+		if withRun {
+			claimStep, laterStep = "04", "07"
+		}
+		if m["03"][submit] != 1 || m["05"][submit] != 1 || m[claimStep][claim] != 1 || m[claimStep][cand] != 1 || m[claimStep]["BEGIN"] != 1 ||
+			m[laterStep][claim] != 1 || m[laterStep]["COMMIT"] != 1 {
+			t.Fatalf("run.json %t: got %v", withRun, m)
+		}
+	}
+}
