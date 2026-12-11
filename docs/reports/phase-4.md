@@ -1,8 +1,10 @@
 # Phase 4 report: queue, scheduler, consolidation (Hindsight 1.3.0 → Go) — G4-prod part
 
-**G4-prod is green.** `scripts/gates/phase4.sh --prod` passed all 14 targets in two consecutive full runs, C and D,
-each on fresh databases. Run D also ran with every result cache off (`HS_NO_CACHE=1`) and under the host semaphore
-(`heavy.sh`). Run A, on the fix commit `2110109d`, was green as well. The targets are:
+**G4-prod is green.** The acceptance evidence is two consecutive full runs, E and F, of `scripts/gates/phase4.sh
+--prod` on the committed tree `4532cb15` (0 modified tracked files at start and end), each with every result cache off
+(`HS_NO_CACHE=1`) under the host semaphore (`heavy.sh`): 14/14 targets green in both (E 2h39m, F 2h38m;
+`out/p434-run{E,F}/summary.json`). The earlier runs C and D, detailed below, were green too, but run C used one cached
+Python result on a tree with uncommitted harness edits. The targets are:
 - the plan's G4-prod list: G4.1–G4.7, G4.9, G4.10 and the P4.27q repros;
 - the regressions of the earlier gates, on the same commit.
 
