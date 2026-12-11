@@ -16,9 +16,9 @@ import (
 
 const allowSchema = "worker_allow_it"
 
-// TestPortedOnlyLeavesTheRestPending: a ported-only worker claims the retain and the
-// graph_maintenance rows; consolidation, an export and a converted file's retain stay pending,
-// unowned, and a worker without the filter claims them.
+// TestPortedOnlyLeavesTheRestPending: a ported-only worker claims the retain, graph_maintenance
+// and consolidation rows; an export and a converted file's retain stay pending, unowned, and a
+// worker without the filter claims them.
 func TestPortedOnlyLeavesTheRestPending(t *testing.T) {
 	ctx := context.Background()
 	url := dbtest.URL(t)
@@ -94,11 +94,11 @@ func TestPortedOnlyLeavesTheRestPending(t *testing.T) {
 		return out
 	}
 
-	if got := claim("go-worker", PortedOnly()); !slices.Equal(got, []string{"b-graph", "b-retain"}) {
+	if got := claim("go-worker", PortedOnly()); !slices.Equal(got, []string{"b-cons", "b-graph", "b-retain"}) {
 		t.Fatalf("ported-only claimed %v", got)
 	}
 	for bank, want := range map[string]string{"b-retain": "processing/go-worker", "b-graph": "processing/go-worker",
-		"b-file": "pending/", "b-cons": "pending/", "b-export": "pending/"} {
+		"b-cons": "processing/go-worker", "b-file": "pending/", "b-export": "pending/"} {
 		if got := owners()[bank]; got != want {
 			t.Errorf("%s after the ported-only claim: %s, want %s", bank, got, want)
 		}
@@ -106,7 +106,7 @@ func TestPortedOnlyLeavesTheRestPending(t *testing.T) {
 	if got := claim("go-worker", PortedOnly()); len(got) != 0 {
 		t.Errorf("second ported-only claim took %v", got)
 	}
-	if got := claim("py-worker", nil); !slices.Equal(got, []string{"b-cons", "b-export", "b-file"}) {
+	if got := claim("py-worker", nil); !slices.Equal(got, []string{"b-export", "b-file"}) {
 		t.Errorf("unfiltered claim took %v", got)
 	}
 }

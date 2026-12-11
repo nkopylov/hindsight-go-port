@@ -8,6 +8,7 @@
 //	hsstress run --hybrid --tasks 1000 --kills 10 --seed 1 --out out/stress/hy-1
 //	hsstress verify out/stress
 //	hsstress handover --out out/stress-handover
+//	hsstress handover8 --go-bin BIN --out out/p62/handover8      (plan phase 6 P6.2, H1-H8)
 //	hsstress repro-selflink --side python|go --out out/stress-repro
 package main
 
@@ -18,7 +19,7 @@ import (
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: hsstress run|verify|handover|repro-selflink ...")
+		fmt.Fprintln(os.Stderr, "usage: hsstress run|verify|handover|handover8|repro-selflink ...")
 		os.Exit(2)
 	}
 	var err error
@@ -29,6 +30,8 @@ func main() {
 		err = cmdVerify(os.Args[2:])
 	case "handover":
 		err = cmdHandover(os.Args[2:])
+	case "handover8":
+		err = cmdHandover8(os.Args[2:])
 	case "repro-selflink":
 		err = cmdRepro(os.Args[2:])
 	default:

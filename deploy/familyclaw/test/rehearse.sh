@@ -5,8 +5,8 @@
 # Env files are layered as systemd does on familyclaw: the production env shape (test/container/python.env),
 # a rehearsal layer (fake upstream, local pg0), then the kit's own hybrid-port.env (Python) or
 # env/hindsight-go.env (Go). Checks: Hermes-shaped async retains until one is executed by the Go worker;
-# that retain queues a consolidation row which the Python worker executes (observations appear, Go claims
-# none); recall through :8888 is served by Go, reflect is replayed to Python; status.sql shows no failed
+# that retain queues a consolidation row which either worker executes (observations appear; since P6.2 Go claims
+# consolidation too); recall through :8888 is served by Go, reflect by Go or, on a 501, by Python; status.sql shows no failed
 # operation. Then the rollback: hsfront and Go stopped, Python back on :8888 serves recall from the same DB.
 # Usage: deploy/familyclaw/test/rehearse.sh [--keep]
 set -euo pipefail
@@ -152,11 +152,13 @@ if [ -n "$go_retain" ]; then
 	check "that retain queued a consolidation row while it ran (Go retain path)" \
 		"[ \"\$(q \"SELECT count(*) FROM async_operations c, async_operations r WHERE r.operation_id = '$go_retain' AND c.operation_type = 'consolidation' AND c.created_at BETWEEN r.claimed_at AND r.completed_at\")\" -ge 1 ]"
 fi
-check "the Python worker executed every consolidation; Go claimed none" \
-	"[ \"\$(q \"SELECT count(*) FROM async_operations WHERE operation_type = 'consolidation' AND status = 'completed' AND worker_id <> 'familyclaw-go'\")\" -ge 1 ] && [ \"\$(q \"SELECT count(*) FROM async_operations WHERE operation_type = 'consolidation' AND worker_id = 'familyclaw-go'\")\" = 0 ]"
+cons=$(q "SELECT CASE WHEN worker_id = 'familyclaw-go' THEN 'go' ELSE 'python' END, count(*) FROM async_operations WHERE operation_type = 'consolidation' AND status = 'completed' GROUP BY 1 ORDER BY 1" | tr '\t\n' '= ')
+echo "rehearse: consolidations completed by worker: $cons"
+check "every consolidation completed" \
+	"[ \"\$(q \"SELECT count(*) FROM async_operations WHERE operation_type = 'consolidation' AND status = 'completed'\")\" -ge 1 ] && [ \"\$(q \"SELECT count(*) FROM async_operations WHERE operation_type = 'consolidation' AND status NOT IN ('completed', 'cancelled')\")\" = 0 ]"
 check "consolidation produced observations" "[ \"\$(q \"SELECT count(*) FROM memory_units WHERE bank_id = '$bank' AND fact_type = 'observation'\")\" -ge 1 ]"
 check "the Go worker claimed only ported types" \
-	"[ \"\$(q \"SELECT count(*) FROM async_operations WHERE worker_id = 'familyclaw-go' AND operation_type NOT IN ('retain', 'graph_maintenance')\")\" = 0 ]"
+	"[ \"\$(q \"SELECT count(*) FROM async_operations WHERE worker_id = 'familyclaw-go' AND operation_type NOT IN ('retain', 'graph_maintenance', 'consolidation')\")\" = 0 ]"
 
 recall='{"query":"When is Mira'"'"'s birthday?","types":["observation","world"],"budget":"mid","max_tokens":4096}'
 code=$(curl -s -o "$out/recall.json" -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d "$recall" "http://$front/v1/default/banks/$bank/memories/recall")
@@ -166,8 +168,8 @@ code=$(curl -s -o "$out/reflect.json" -w '%{http_code}' -X POST -H 'Content-Type
 	-d '{"query":"What flowers does Mira like?","budget":"low"}' "http://$front/v1/default/banks/$bank/reflect")
 reflect_code=$code
 echo "rehearse: reflect through hsfront answered $code"
-check "reflect fell back to Python (Go 501, replayed)" \
-	"grep -F '/reflect\"' '$out/hsfront.jsonl' | tail -n 1 | grep -q '\"side\":\"python\".*\"status\":$code,\"go_status\":501'"
+check "reflect through hsfront: served by Go (phase 5), or replayed to Python after a Go 501" \
+	"grep -F '/reflect\"' '$out/hsfront.jsonl' | tail -n 1 | grep -Eq '\"side\":\"go\".*\"status\":$code|\"side\":\"python\".*\"status\":$code,\"go_status\":501'"
 
 "$pgbin/psql" -X -q -At -F $'\t' -v ON_ERROR_STOP=1 -v hours=24 -v go_worker=familyclaw-go -d "$db" -f "$kit/remote/status.sql" >"$out/status.txt"
 sed 's/^/  status.sql  /' "$out/status.txt"

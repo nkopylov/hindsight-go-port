@@ -20,6 +20,8 @@ release=$(readlink "$GO_HOME/current" 2>/dev/null || echo -)
 fact release "${release##*/}"
 pinned=$(sed -n 's/^HSFRONT_PYTHON_ROUTES=//p' "$GO_HOME/hsfront.env" 2>/dev/null | tr -d '"' || true)
 fact hsfront_pinned_to_python "${pinned:-none}"
+skipped=$(sed -n 's/^HINDSIGHT_GO_WORKER_SKIP_TYPES=//p' "$GO_HOME/worker.env" 2>/dev/null | tr -d '"' || true)
+fact go_worker_skip_types "${skipped:-none}"
 fact hindsight-backup.timer "$(state hindsight-backup.timer)"
 last=$(find /root/backups/hindsight -name 'hindsight-*.dump' -printf '%T@ %f\n' 2>/dev/null | sort -n | tail -n 1)
 if [ -n "$last" ]; then

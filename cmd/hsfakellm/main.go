@@ -3,11 +3,18 @@
 package main
 
 import (
+	"bytes"
+	"context"
+	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"log"
+	"net"
+	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -20,20 +27,75 @@ func main() {
 	slow := flag.Duration("slow-delay", 2*time.Second, "delay of the slow fault without a param")
 	hang := flag.Duration("max-hang", 10*time.Minute, "longest a timeout fault holds a request")
 	verbose := flag.Bool("v", false, "log every request kind and fault")
+	holdFile := flag.String("hold-file", "", "while this file exists, chat requests whose body contains -hold-match wait (each held request appends a line to FILE.held)")
+	holdMatch := flag.String("hold-match", "", "substring of the chat request body that -hold-file holds")
 	flag.Parse()
+	if (*holdFile == "") != (*holdMatch == "") {
+		log.Fatal("hsfakellm: -hold-file and -hold-match go together")
+	}
 	opts := fakellm.Options{Fault: *fault, SlowDelay: *slow, MaxHang: *hang}
 	if *verbose {
 		opts.Log = log.Printf
 	}
-	run, err := fakellm.Start(opts, *port)
+	s, err := fakellm.New(opts)
 	if err != nil {
 		log.Fatalf("hsfakellm: %v", err)
 	}
-	fmt.Printf("hsfakellm listening on %s\n", run.URL)
+	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", *port))
+	if err != nil {
+		log.Fatalf("hsfakellm: %v", err)
+	}
+	h := s.Handler()
+	if *holdFile != "" {
+		h = holding(h, *holdFile, *holdMatch)
+	}
+	srv := &http.Server{Handler: h, ReadHeaderTimeout: 10 * time.Second}
+	go func() {
+		if err := srv.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			log.Printf("hsfakellm: serve: %v", err)
+		}
+	}()
+	fmt.Printf("hsfakellm listening on http://%s/v1\n", ln.Addr())
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, os.Interrupt, syscall.SIGTERM)
 	<-sig
-	if err := run.Close(); err != nil {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := srv.Shutdown(ctx); err != nil {
 		log.Printf("hsfakellm: %v", err)
 	}
+}
+
+// holding wraps next: a chat request whose body contains match waits while file exists, and is
+// recorded in file.held when it starts waiting.
+func holding(next http.Handler, file, match string) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !strings.HasSuffix(r.URL.Path, "/chat/completions") {
+			next.ServeHTTP(w, r)
+			return
+		}
+		body, err := io.ReadAll(r.Body)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		r.Body = io.NopCloser(bytes.NewReader(body))
+		if _, err := os.Stat(file); err == nil && bytes.Contains(body, []byte(match)) {
+			if f, err := os.OpenFile(file+".held", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644); err == nil {
+				_, _ = fmt.Fprintf(f, "%s\n", time.Now().UTC().Format(time.RFC3339Nano))
+				_ = f.Close()
+			}
+			for {
+				if _, err := os.Stat(file); err != nil {
+					break
+				}
+				select {
+				case <-r.Context().Done():
+					return
+				case <-time.After(100 * time.Millisecond):
+				}
+			}
+		}
+		next.ServeHTTP(w, r)
+	})
 }

@@ -9,6 +9,7 @@
 #      (the startup pseudo-step must hold exactly twice Python's probes: two servers boot);
 #   4. the Go worker claimed only the types of its claim (hsrun's hybrid-workers.json): worker.PortedOnly, or with
 #      --go-claim executable every type it executes, consolidation included (a -tags hsstress build);
+#      when that claim includes consolidation, the Go worker must complete at least one across the gate;
 #   5. hsfront routing agrees with docs/routes.tsv both ways: every request on a stub-501 route fell back to
 #      Python after a Go 501, a partial route may fall back only after a Go 501, any other route never does.
 # Before the scenarios: routes.tsv is current (routesgen --check) and its stub-501 rows are exactly the routes
@@ -177,7 +178,7 @@ gate() {
 		python_retains: ([$w[0].rows[] | select(.worker == "python" and .operation_type == "retain") | .n] | add // 0),
 		consolidations: ([$w[0].rows[] | select(.worker != "none" and .operation_type == "consolidation" and .status == "completed") | .n] | add // 0),
 		go_consolidations: ([$w[0].rows[] | select(.worker == "go" and .operation_type == "consolidation" and .status == "completed") | .n] | add // 0),
-		failed: ([$w[0].rows[] | select(.status == "failed") | .n] | add // 0)}' "$hy/hsfront.jsonl")
+		failed: ([$w[0].rows[] | select(.status == "failed") | .n] | add // 0), go_claims: $w[0].go_claims}' "$hy/hsfront.jsonl")
 	result "$s" pass "python control identical; hybrid equal${ids:+ except accepted $ids}; $(jq -r '"retains go \(.go_retains)/python \(.python_retains), \(.consolidations) consolidation(s) (go \(.go_consolidations)), \(.fallback)/\(.requests) requests to python, \(.failed) failed op(s)"' <<<"$stats")" "$stats"
 	[ "$keep" -eq 1 ] || /bin/rm -rf "$d/py" "$d/hy"
 }
@@ -201,7 +202,8 @@ if [ "$failed" -eq 0 ] && [ "$(jq -r '.totals.go_retains > 0 and .totals.consoli
 	echo "hybrid: no retain ran on the Go worker or no consolidation ran: the gate did not exercise the hybrid" >&2
 	exit 1
 fi
-if [ "$failed" -eq 0 ] && [ "$claim" = executable ] && [ "$(jq -r '.totals.go_consolidations > 0' "$out/summary.json")" != true ]; then
+if [ "$failed" -eq 0 ] && [ "$(jq -r 'any(.results[]; (.stats.go_claims // []) | index("consolidation") != null)' "$out/summary.json")" = true ] &&
+	[ "$(jq -r '.totals.go_consolidations > 0' "$out/summary.json")" != true ]; then
 	echo "hybrid: the Go worker claims consolidation but completed none: the gate did not exercise it" >&2
 	exit 1
 fi

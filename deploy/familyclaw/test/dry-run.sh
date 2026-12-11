@@ -28,6 +28,7 @@ PATH=$work/shim:$PATH "$kit/rollback.sh" --dry-run >"$work/rollback.txt" 2>&1
 PATH=$work/shim:$PATH "$kit/status.sh" --expect hybrid --dry-run >"$work/status.txt" 2>&1
 PATH=$work/shim:$PATH "$kit/pin.sh" --dry-run 'POST /v1/default/banks/{bank_id}/memories/recall' >"$work/pin.txt" 2>&1
 PATH=$work/shim:$PATH "$kit/pin.sh" --dry-run "POST /x';reboot;'" >"$work/pin-bad.txt" 2>&1 && pin_bad=0 || pin_bad=$?
+PATH=$work/shim:$PATH "$kit/canary.sh" --dry-run 5 >"$work/canary.txt" 2>&1
 
 i=$work/install.txt
 check "no remote call was made" "[ ! -s '$work/calls' ]"
@@ -54,6 +55,10 @@ check "pin: routes passed in the environment, checked by hsfront -check before t
 	"grep -qF \"HSFRONT_PYTHON_ROUTES='POST /v1/default/banks/{bank_id}/memories/recall' sh -s\" '$p' && before 'hsfront\" -check' 'systemctl restart hsfront.service' '$p'"
 check "pin: restarts hsfront only" "[ \"\$(grep -c 'systemctl restart' '$p')\" = 2 ] && [ \"\$(grep 'systemctl restart' '$p' | grep -vc hsfront.service)\" = 0 ]"
 check "pin: refuses a quote in the list" "[ $pin_bad = 2 ] && grep -q 'unexpected character' '$work/pin-bad.txt'"
+c=$work/canary.txt
+check "canary: every psql call is read-only, writes go through hsfront only" \
+	"[ \"\$(grep -c 'PG_BIN/psql' '$c')\" = 1 ] && grep 'PG_BIN/psql' -B1 '$c' | grep -q 'default_transaction_read_only=on' && ! grep -q 'systemctl' '$c'"
+check "canary: bank hs-canary, deleted at the end" "grep -q '^  | bank=hs-canary' '$c' && grep -q 'X DELETE' '$c'"
 echo "dry-run: $fails failed"
 [ "$fails" = 0 ] && /bin/rm -rf "$work" "$root/out/deploy"
 [ "$fails" = 0 ]

@@ -1,6 +1,7 @@
 package worker
 
 import (
+	"context"
 	"errors"
 	"slices"
 	"testing"
@@ -41,13 +42,33 @@ func TestAvailableSlots(t *testing.T) {
 
 func TestPortedOnly(t *testing.T) {
 	a := PortedOnly()
-	if !slices.Equal(a.OperationTypes, []string{"retain", "graph_maintenance"}) || !slices.Equal(a.WithoutPayloadKeys, []string{"_file_metadata"}) {
+	if !slices.Equal(a.OperationTypes, []string{"retain", "graph_maintenance", "consolidation"}) || !slices.Equal(a.WithoutPayloadKeys, []string{"_file_metadata"}) {
 		t.Errorf("%+v", a)
 	}
+	var types []string
 	for _, p := range ported {
+		types = append(types, p.operationType)
 		if slices.Contains(notPorted, p.taskType) {
 			t.Errorf("%s is both ported and not ported", p.taskType)
 		}
+	}
+	if !slices.Equal(a.OperationTypes, types) {
+		t.Errorf("PortedOnly %v is not the ported table %v", a.OperationTypes, types)
+	}
+	a.OperationTypes[0] = "changed"
+	if PortedOnly().OperationTypes[0] != "retain" {
+		t.Error("PortedOnly shares its slice between calls")
+	}
+}
+
+// TestConsolidationWithoutRunnerIsNotPorted: a worker that claims consolidation but has no runner
+// fails the task as not ported instead of running it.
+func TestConsolidationWithoutRunnerIsNotPorted(t *testing.T) {
+	x := &Executor{}
+	err := x.runConsolidation(context.Background(), &Task{}, "")
+	var np *NotPortedError
+	if !errors.As(err, &np) || np.Type != "consolidation" {
+		t.Errorf("err %v, want NotPortedError(consolidation)", err)
 	}
 }
 

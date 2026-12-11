@@ -38,12 +38,15 @@ type portedTask struct {
 	// unportedPayloadKeys mark payloads whose extra step this port does not run yet.
 	unportedPayloadKeys []string
 	run                 func(x *Executor, ctx context.Context, t *Task, opID string) error
+	// completes: run marks the operation completed itself.
+	completes bool
 }
 
 // ported are the task types this port runs, with the operation_type of their rows.
 var ported = []portedTask{
 	{operationType: "retain", taskType: "batch_retain", unportedPayloadKeys: []string{"_file_metadata"}, run: (*Executor).batchRetain},
 	{operationType: "graph_maintenance", taskType: "graph_maintenance", run: (*Executor).graphMaintenance},
+	{operationType: "consolidation", taskType: "consolidation", run: (*Executor).runConsolidation, completes: true},
 }
 
 // PortedOnly is the claim of a worker that shares the queue with one running every task type:
@@ -63,7 +66,7 @@ func PortedOnly() *queue.Allow {
 
 // notPorted are the task types the engine runs that this port does not run yet (phase 4).
 var notPorted = []string{"file_convert_retain", "import_documents", "export_documents", "export_bank", "import_bank",
-	"clone_bank", "consolidation", "vector_index_maintenance", "refresh_mental_model",
+	"clone_bank", "vector_index_maintenance", "refresh_mental_model",
 	"knowledge_ingest", "webhook_delivery"}
 
 // NotPortedError is a claimed task of a type this port does not run yet.
@@ -83,8 +86,7 @@ type Executor struct {
 	GraphMaint *graphmaint.Job
 	// RefreshMentalModel is nil until mental-model refresh is ported: the task then fails as not ported.
 	RefreshMentalModel MentalModelRefresher
-	// Consolidation runs consolidation tasks; nil fails them as not ported. Either way a worker
-	// claiming only PortedOnly() never claims them.
+	// Consolidation runs consolidation tasks; nil fails them as not ported.
 	Consolidation *consolidation.Runner
 }
 
@@ -157,18 +159,11 @@ func (x *Executor) dispatch(ctx context.Context, t *Task, taskType, opID string)
 	i := slices.IndexFunc(ported, func(p portedTask) bool { return p.taskType == taskType })
 	switch {
 	case i >= 0:
-		err = ported[i].run(x, ctx, t, opID)
-	case taskType == "refresh_mental_model" && x.RefreshMentalModel != nil:
-		err = x.RefreshMentalModel(ctx, t, opID)
-	case taskType == "consolidation" && x.Consolidation != nil:
-		var result *pyjson.OrderedMap
-		if result, err = x.consolidation(ctx, t); err == nil {
-			if opID != "" {
-				operations.MarkCompletedAndFireWebhook(ctx, x.Engine, outbox.NewManager(x.Engine), operations.Completion{
-					OperationID: opID, BankID: payloadString(t, "bank_id"), Status: "completed", Result: result})
-			}
+		if err = ported[i].run(x, ctx, t, opID); err == nil && ported[i].completes {
 			return nil
 		}
+	case taskType == "refresh_mental_model" && x.RefreshMentalModel != nil:
+		err = x.RefreshMentalModel(ctx, t, opID)
 	case slices.Contains(notPorted, taskType):
 		err = &NotPortedError{Type: taskType}
 	default:
@@ -445,6 +440,21 @@ func (x *Executor) supersedeByNewerRetain(ctx context.Context, opID string) (str
 		return "", err
 	}
 	return newer.String(), nil
+}
+
+func (x *Executor) runConsolidation(ctx context.Context, t *Task, opID string) error {
+	if x.Consolidation == nil {
+		return &NotPortedError{Type: "consolidation"}
+	}
+	result, err := x.consolidation(ctx, t)
+	if err != nil {
+		return err
+	}
+	if opID != "" {
+		operations.MarkCompletedAndFireWebhook(ctx, x.Engine, outbox.NewManager(x.Engine), operations.Completion{
+			OperationID: opID, BankID: payloadString(t, "bank_id"), Status: "completed", Result: result})
+	}
+	return nil
 }
 
 func (x *Executor) graphMaintenance(ctx context.Context, t *Task, opID string) error {

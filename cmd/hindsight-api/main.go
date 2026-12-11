@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -23,6 +24,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
+	"github.com/nkopylov/hindsight-go-port/internal/consolidation"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pg0"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
@@ -46,6 +48,7 @@ const (
 	shutdownTimeout    = 5 * time.Second
 	envModelInit       = "HINDSIGHT_API_MODEL_INIT_TIMEOUT"
 	envClaimPortedOnly = "HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY"
+	envSkipTypes       = "HINDSIGHT_GO_WORKER_SKIP_TYPES"
 	envDeferJitter     = "HINDSIGHT_GO_WORKER_DEFER_JITTER"
 	exitStartup        = 3
 )
@@ -183,7 +186,7 @@ func run(args, environ []string, stderr io.Writer) int {
 }
 
 // claimFilter is the worker's claim filter: HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY=true narrows it
-// to the ported task types. The worker then shares the queue with another one, so its id must be
+// to the ported task types, minus the operation types in HINDSIGHT_GO_WORKER_SKIP_TYPES. The worker then shares the queue with another one, so its id must be
 // set explicitly: a shared hostname id would hand the other worker's rows back at startup.
 func claimFilter(environ []string, st *config.StaticConfig) (*queue.Allow, error) {
 	v := ""
@@ -192,20 +195,47 @@ func claimFilter(environ []string, st *config.StaticConfig) (*queue.Allow, error
 			v = val
 		}
 	}
-	if v == "" {
-		return nil, nil
-	}
-	on, err := strconv.ParseBool(v)
-	if err != nil {
-		return nil, fmt.Errorf("%s=%q is not a boolean", envClaimPortedOnly, v)
+	on := false
+	if v != "" {
+		var err error
+		if on, err = strconv.ParseBool(v); err != nil {
+			return nil, fmt.Errorf("%s=%q is not a boolean", envClaimPortedOnly, v)
+		}
 	}
 	if !on {
+		if len(skipTypes(environ)) > 0 {
+			return nil, fmt.Errorf("%s needs %s=true", envSkipTypes, envClaimPortedOnly)
+		}
 		return nil, nil
 	}
 	if st.WorkerEnabled && (st.WorkerID == nil || *st.WorkerID == "") {
 		return nil, fmt.Errorf("%s=true needs HINDSIGHT_API_WORKER_ID set to an id no other worker uses", envClaimPortedOnly)
 	}
-	return worker.PortedOnly(), nil
+	a := worker.PortedOnly()
+	for _, skip := range skipTypes(environ) {
+		i := slices.Index(a.OperationTypes, skip)
+		if i < 0 {
+			return nil, fmt.Errorf("%s: %q is not an operation type of the ported-only claim (%s)", envSkipTypes, skip,
+				strings.Join(worker.PortedOnly().OperationTypes, ", "))
+		}
+		a.OperationTypes = slices.Delete(a.OperationTypes, i, i+1)
+	}
+	return a, nil
+}
+
+func skipTypes(environ []string) []string {
+	var out []string
+	for _, kv := range environ {
+		if k, val, ok := strings.Cut(kv, "="); ok && k == envSkipTypes {
+			out = nil
+			for _, t := range strings.Split(val, ",") {
+				if t = strings.TrimSpace(t); t != "" {
+					out = append(out, t)
+				}
+			}
+		}
+	}
+	return out
 }
 
 // deferJitter is the worker's deferral jitter: HINDSIGHT_GO_WORKER_DEFER_JITTER=false fixes the
@@ -268,13 +298,7 @@ var stressHook func(x *worker.Executor, allow *queue.Allow) (*queue.Allow, func(
 func newPoller(eng *engine.Engine, srv *handlers.Server, workerID string, allow *queue.Allow, uniform worker.Uniform) (*worker.Poller, error) {
 	x := &worker.Executor{Engine: eng, Banks: srv.Banks(), Retain: srv.RetainEntry(),
 		GraphMaint: &graphmaint.Job{Engine: eng, Store: storepg.New(eng.Names)}}
-	if allow == nil {
-		r, err := srv.ConsolidationRunner()
-		if err != nil {
-			slog.Warn(fmt.Sprintf("Consolidation is not available on this worker: %v", err))
-		}
-		x.Consolidation = r
-	}
+	allow = wireConsolidation(x, allow, srv.ConsolidationRunner)
 	exec := x.Execute
 	if stressHook != nil {
 		allow, exec = stressHook(x, allow)
@@ -291,6 +315,24 @@ func newPoller(eng *engine.Engine, srv *handlers.Server, workerID string, allow 
 			strings.Join(allow.OperationTypes, ", "), strings.Join(allow.WithoutPayloadKeys, ", ")))
 	}
 	return p, nil
+}
+
+// wireConsolidation sets x's consolidation runner when the claim admits consolidation. A runner
+// that cannot be built drops consolidation from a narrowed claim, so the other worker keeps it.
+func wireConsolidation(x *worker.Executor, allow *queue.Allow, build func() (*consolidation.Runner, error)) *queue.Allow {
+	if allow != nil && !slices.Contains(allow.OperationTypes, "consolidation") {
+		return allow
+	}
+	r, err := build()
+	if err == nil {
+		x.Consolidation = r
+		return allow
+	}
+	slog.Warn(fmt.Sprintf("Consolidation is not available on this worker: %v", err))
+	if allow != nil {
+		allow.OperationTypes = slices.DeleteFunc(slices.Clone(allow.OperationTypes), func(t string) bool { return t == "consolidation" })
+	}
+	return allow
 }
 
 // startEngine brings up the database and the engine: the embedded Postgres and the embeddings

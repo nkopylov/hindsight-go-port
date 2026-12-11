@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -137,6 +138,71 @@ type upstream struct {
 	faults bool
 	log    *os.File
 	counts map[string]int
+	// holdMatch holds chat requests whose body contains it until the hold is lifted (handover8).
+	holdMatch string
+	holdGate  chan struct{}
+	held      int
+}
+
+// setHold holds the chat requests containing match from now on; "" releases the held ones.
+func (u *upstream) setHold(match string) {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	if u.holdGate != nil {
+		close(u.holdGate)
+		u.holdGate = nil
+	}
+	u.holdMatch, u.held = match, 0
+	if match != "" {
+		u.holdGate = make(chan struct{})
+	}
+}
+
+// waitHeld waits until a request is held.
+func (u *upstream) waitHeld(ctx context.Context, timeout time.Duration) error {
+	deadline := time.Now().Add(timeout)
+	for time.Now().Before(deadline) {
+		u.mu.Lock()
+		n := u.held
+		u.mu.Unlock()
+		if n > 0 {
+			return nil
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(100 * time.Millisecond):
+		}
+	}
+	return fmt.Errorf("no request held within %s", timeout)
+}
+
+// hold blocks a chat request that matches the hold until it is lifted or the client goes away;
+// false means the client went away.
+func (u *upstream) hold(r *http.Request) bool {
+	u.mu.Lock()
+	match, gate := u.holdMatch, u.holdGate
+	u.mu.Unlock()
+	if gate == nil {
+		return true
+	}
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		return false
+	}
+	r.Body = io.NopCloser(bytes.NewReader(body))
+	if !bytes.Contains(body, []byte(match)) {
+		return true
+	}
+	u.mu.Lock()
+	u.held++
+	u.mu.Unlock()
+	select {
+	case <-gate:
+		return true
+	case <-r.Context().Done():
+		return false
+	}
 }
 
 type proxyRecord struct {
@@ -198,6 +264,9 @@ func (u *upstream) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		status = faultStatuses[u.rng.IntN(len(faultStatuses))]
 	}
 	u.mu.Unlock()
+	if kind == "chat" && !u.hold(r) {
+		return
+	}
 	rec := proxyRecord{T: time.Since(u.start).Seconds(), Kind: kind}
 	if status != 0 {
 		_, _ = io.Copy(io.Discard, r.Body)
