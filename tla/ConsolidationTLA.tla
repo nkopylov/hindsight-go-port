@@ -482,7 +482,7 @@ NoDuplicateCreate ==
     \A o1, o2 \in Obs :
         (o1 # o2 /\ ex[o1] /\ ex[o2] /\ bscope[o1] = bscope[o2]) => born[o1] \cap born[o2] = {}
 
-\* Not gated (19 sec. N4): a live stamped fact is a source of some live observation.
+\* 19 sec. N4 (K5n): a live stamped fact is a source of some live observation.
 NoOrphanStamp ==
     \A f \in Facts : (alive[f] /\ stamped[f]) => \E o \in Obs : ex[o] /\ f \in src[o]
 

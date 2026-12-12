@@ -32,6 +32,10 @@ REPROS = [
     ("n1_cancel_retry_running", "queue", "FC4-17"),
     ("n2_claim_race", "queue", "FC4-18"),
     ("n3_fold_retry_count", "queue", "FC4-19"),
+    ("k1_lost_source", "consolidation", "FC4-11"),
+    ("k4_two_jobs", "consolidation", "FC4-2"),
+    ("n4_skipped_update_stamp", "consolidation", "FC4-22"),
+    ("n5_dangling_source", "consolidation", "FC4-23"),
 ]
 
 

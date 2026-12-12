@@ -165,7 +165,7 @@ One step = one row or document lock, or one transaction's commit (its data chang
 | `NoDanglingSource` | no live observation cites a deleted fact (06 §4.3) |
 | `NoDuplicateCreate` | no fact seeds two live observations of one scope (06 §5.2 item 2) |
 | `NoDeadlock` | no cycle in the waits-for graph over row and document locks, scope mutexes and the job semaphore (TLC runs with `-deadlock`, so a stuck state is not reported by itself) |
-| `NoOrphanStamp` | not gated: a live stamped fact is a source of some live observation (19 §N4) |
+| `NoOrphanStamp` | a live stamped fact is a source of some live observation (19 §N4) |
 
 ## Configurations
 
@@ -174,6 +174,8 @@ One step = one row or document lock, or one transaction's commit (its data chang
 | K1 | `scopes2`: one job, groups `{a}` (fact 2) and `{a,b}` (fact 3), observation 1 tagged `{a,b}` in both pools; parallelism 2 | `NoLostSource` violates; `TypeOK`, `ProofEqualsSources`, `NoDeadlock` hold |
 | K2 | K1 with parallelism 1 (serial groups) | all hold |
 | K3 | `tags3`: combined mode, groups `{a}`, `{a,b}`, `{b}`, observation 1 tagged `{a,b}`; parallelism 4 (the prod seed form, 17 §3.2) | `NoLostSource` violates; the rest hold |
+| K3d | K3 with one `delete_document` | `NoDanglingSource` violates (N5) |
 | K3s | `shared`: one scope `{}`, one group, two serial batches (the Hermes path, 06 §2.2) | all hold |
 | K4 | `jobs2`: two jobs of the shared scope over facts 2 and 3; the first may be cancelled once, the second claims the bank after the cancel (F2); parallelism 1 | `NoLostSource`, `NoDuplicateCreate` violate; the rest hold |
 | K5 | `delete`: one job over fact 2, `delete_document` of document 1 or 2, a retag of fact 2 | `NoDeadlock`, `NoDanglingSource`, `ProofEqualsSources`, `NoLostSource`, `TypeOK` hold |
+| K5n | K5 constants | `NoOrphanStamp` violates (N4); `TypeOK` holds |

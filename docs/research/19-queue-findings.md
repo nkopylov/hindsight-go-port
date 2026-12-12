@@ -1,6 +1,6 @@
 # 19 — Queue findings: TLC traces and Python repros
 
-TLC results of `tla/QueueTLA.tla` (P4.25) and their Python repros (P4.27q). Configurations: `tla/cfg/*.cfg`.
+TLC results of `tla/QueueTLA.tla` (P4.25) and their Python repros (P4.27q); `tla/ConsolidationTLA.tla` (P4.26) and its repros (P4.27k) at the end. Configurations: `tla/cfg/*.cfg`.
 Expected verdicts: `tla/expected.json`. Code map and abstractions: `tla/MAPPING.md`. Traces:
 `tools/tla/run.sh --cfg <cfg>` writes `out/tla/traces/<cfg>-<property>.txt`.
 Paths below are relative to `reference/hindsight-api-slim/hindsight_api/` (ME = `engine/memory_engine.py`,
@@ -163,33 +163,36 @@ CON = `engine/consolidation/consolidator.py`, PGW = `engine/memories/pg/writes.p
 
 | Finding | Config.Property | Trace (actions) | Repro |
 |---|---|---|---|
-| 06 §5.2 item 1, lost source (FC4-11) | K1.NoLostSource, K3.NoLostSource | groups `{a}` (fact 2) and `{a,b}` (fact 3) hold disjoint scope locks; both `Read` observation 1 (sources {1}); group 1 writes {1,2} and stamps 2; group 2 writes its snapshot ∪ {3} = {1,3} and stamps 3: fact 2 is consolidated and no longer a source (CON:3484-3485 builds the sources from the snapshot) | P4.27k |
-| 06 §5.2 item 2, two jobs (FC4-2) | K4.NoDuplicateCreate | job 1 fetches {2,3}, is cancelled; job 2 claims the bank and fetches {2,3}; both answer "create" for fact 2: two observations seeded by fact 2 | P4.27k |
-| 06 §5.2 item 2, two jobs (FC4-2 + FC4-11) | K4.NoLostSource | job 2 creates observation 2 from fact 2; job 1 (still on fact 2) reads observation 2 ({2}); job 2 updates it with fact 3 ({2,3}); job 1 writes its snapshot ∪ {2} = {2}: fact 3 lost. Reachable on the Hermes `shared` scope once two jobs overlap | P4.27k |
+| 06 §5.2 item 1, lost source (FC4-11) | K1.NoLostSource, K3.NoLostSource | groups `{a}` (fact 2) and `{a,b}` (fact 3) hold disjoint scope locks; both `Read` observation 1 (sources {1}); group 1 writes {1,2} and stamps 2; group 2 writes its snapshot ∪ {3} = {1,3} and stamps 3: fact 2 is consolidated and no longer a source (CON:3484-3485 builds the sources from the snapshot) | **confirmed** `k1_lost_source.py` |
+| 06 §5.2 item 2, two jobs (FC4-2) | K4.NoDuplicateCreate | job 1 fetches {2,3}, is cancelled; job 2 claims the bank and fetches {2,3}; both answer "create" for fact 2: two observations seeded by fact 2 | **confirmed** `k4_two_jobs.py` |
+| 06 §5.2 item 2, two jobs (FC4-2 + FC4-11) | K4.NoLostSource | job 2 creates observation 2 from fact 2; job 1 (still on fact 2) reads observation 2 ({2}); job 2 updates it with fact 3 ({2,3}); job 1 writes its snapshot ∪ {2} = {2}: fact 3 lost. Reachable on the Hermes `shared` scope once two jobs overlap | **confirmed** `k4_two_jobs.py` |
 
 K2 (K1 at parallelism 1), K3s (`shared`, one group) and K5 (`delete_document` of either document and a retag of
 the pending fact against the job) hold every checked property; K1, K3 and K4 hold `NoDeadlock` and
 `ProofEqualsSources`.
 
-### New findings (not in the plan's table; not gated until a P4.27k repro)
+### New findings (not in the plan's table)
+
+Both are reproduced on Python (§P4.27k repros) and gated by K5n and K3d.
 
 ### N4 — a skipped update still stamps its fact
 
-Constants of K5, property `NoOrphanStamp` (a live stamped fact is a source of some live observation). Trace: the
+Config K5n (constants of K5), property `NoOrphanStamp` (a live stamped fact is a source of some live observation). Trace: the
 job reads observation 1 (sources {1}) for fact 2 and answers "update 1"; `delete_document` of document 1 commits
 first: sweep #1 deletes observation 1 and requeues its surviving sources (only fact 1's, now deleted); the job's
 write transaction finds the observation gone (`lock_observation_tags` → None, CON:3468-3472, skip) and still runs
 `mark_consolidated(stamp_ids)` (CON:3254-3262): fact 2 is consolidated in no observation and is never fetched
 again. `NoLostSource` (06 §5.3, "cited by a committed write") holds, because the update never committed. Fix
-candidate FC4-22.
+candidate FC4-22. Repro: **confirmed** `n4_skipped_update_stamp.py`.
 
 ### N5 — a lost source plus a delete leaves a dangling source
 
-Constants of K3 with `Deleter = TRUE`, property `NoDanglingSource`. Trace: group `{a}` writes {1,2}; group `{a,b}`
+Config K3d (constants of K3 with `Deleter = TRUE`), property `NoDanglingSource`. Trace: group `{a}` writes {1,2}; group `{a,b}`
 reads {1,2}; group `{b}` (snapshot {1}) writes {1,4}, dropping 2 (FC4-11, as in K1); `delete_document` of document 2 reads
 the observations citing fact 2 (none), locks fact 2, sees none in sweep #2; group `{a,b}` writes its snapshot ∪ {3}
 = {1,2,3} (its locks cover fact 3, observation 1 and the current sources {1,4}, not fact 2); the delete commits:
 observation 1 cites the deleted fact 2. The merge under the lock (K6) removes it together with FC4-11. Fix candidate FC4-23.
+Repro: **confirmed** `n5_dangling_source.py`.
 
 ### Controls
 
@@ -202,3 +205,47 @@ Run on scratch copies of the spec (not committed), constants of the named cfg:
 | mutant: update sources = row read under the lock ∪ fact (K6, the FC4-11 fix) | K1, K3, K4 NoLostSource hold; K4.NoDuplicateCreate still violates |
 | K1 constants with delete and retag; K4 constants with delete and retag | NoDanglingSource and NoDeadlock hold (K1 + delete: NoOrphanStamp violates, N4) |
 | K3 constants with delete | NoDeadlock holds; NoDanglingSource violates (N5) |
+
+## P4.27k repros
+
+`tools/repro/{k1_lost_source,k4_two_jobs,n4_skipped_update_stamp,n5_dangling_source}.py`, run by `python -I
+tools/repro/run_all.py --json out/repro.json --only consolidation`. The rig is `tools/repro/consol.py` on top of
+`rig.py`: the worker claim, `_handle_consolidation`, the fetch, the grouping, the semaphore and scope mutexes, the
+recall, the write transaction, the stamps, the cancel checkpoint and `delete_document` are the original 1.3.0 code.
+What the harness replaces:
+
+- the LLM call of a batch (`_consolidate_batch_with_llm`) waits on a barrier, then answers the one update or create
+  the step asks for;
+- an optional barrier before a batch's recall (`Read`), and one in `delete_document` after its second sweep;
+- embeddings are one constant unit vector, so recall returns every observation of the scope; the dedup threshold is
+  1.0 and the LLM batch size 1 (the model's one fact per batch);
+- the facts f1..fn (one document each, f1 consolidated) and the observation o1 = {f1} are SQL rows.
+
+`consolidated` below means `consolidated_at` is set.
+
+| Finding | Repro steps (Python) | Observed DB state | Status |
+|---|---|---|---|
+| FC4-11 (K1) | f2 scopes `[["a"]]`, f3 scopes `[["a","b"]]`, o1 tags `a,b`, parallelism 2; both batches recall o1 = {f1}; f2's update is written, then f3's | o1 = {f1,f2}, then {f1,f3}; f2 consolidated and in no observation | confirmed |
+| FC4-11 (K3) | no `observation_scopes`, f2 tags `a`, f3 `a,b`, f4 `b`, parallelism 4; three recalls of o1 = {f1}; three updates | o1 = {f1,f4}; f2 and f3 consolidated and in no observation | confirmed |
+| control K2 | K1 at parallelism 1 | f3's recall shows o1 = {f1,f2}; o1 = {f1,f2,f3} | holds |
+| FC4-2 (K4, NoDuplicateCreate) | `shared`, f2 and f3 pending; J1 claimed by w1, its f2 batch in the LLM call; w2 claims nothing; cancel J1; J2 claimed by w2 fetches f2, f3; both answer "create" for f2 | o2 = {f2,f3} and o3 = {f2}; J1 `cancelled`, J2 `completed` | confirmed |
+| FC4-2 + FC4-11 (K4, NoLostSource) | as above, J1 held before its recall; J2 creates o2 from f2; J1 recalls o2 = {f2}; J2 updates o2 with f3; J1 updates o2 with f2 | o2 = {f2,f3}, then {f2}; f3 consolidated and in no observation | confirmed |
+| N4 (K5n) | `shared`, f2 recalls o1 = {f1}; `delete_document(doc-1)` commits (f1 and o1 gone); the answer is "update o1" | the batch result is `skipped`; f2 consolidated, no observation left, 0 pending facts; with "create" instead, o2 = {f2} | confirmed |
+| N5 (K3d) | facts of K3; f4 recalls {f1}; f2 writes {f1,f2}; f3 recalls {f1,f2}; f4 writes {f1,f4}; `delete_document(doc-2)`: both sweeps find nothing; f3 writes, once before the delete commits (the TLC trace) and once after it | o1 = {f1,f2,f3} with f2 deleted, in both orders | confirmed |
+| control N5 | the same facts at parallelism 1, delete of doc-2 during f3's LLM call | the sweep removes o1 = {f1,f2} and requeues f1; no dangling source; f3's update is skipped and f3 is stamped (N4 again) | holds |
+
+### Notes
+
+- **K1/K3.** A lost fact stays lost: it is consolidated, so no later fetch offers it. The observation text may
+  still carry it (the LLM wrote it), but the next update starts from the new sources.
+- **N5** needs no overlap of transactions: a delete that commits before the stale write gives the same row, because
+  the write's liveness filter covers only the batch's own facts and the rest of the snapshot is written unchecked.
+- **N4** needs neither parallel groups nor a cancel: one job on the `shared` scope (the Hermes path) and one
+  `delete_document`, or any other caller of the sweep, during the batch's LLM call.
+- None of the four raises an error or a warning in Python: the rows differ, the operation completes.
+
+### Expected verdicts
+
+`tla/expected.json`: the K entries name their repro file. New configurations K5n (`NoOrphanStamp`, N4) and K3d
+(`NoDanglingSource`, N5) gate the two new findings. K3d checks that one property: with `TypeOK`,
+`ProofEqualsSources` and `NoDeadlock` added (all hold, 1.6 M states) it takes 14 min instead of 7. No expectation turned a violation into `holds`.

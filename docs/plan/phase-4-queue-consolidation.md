@@ -619,6 +619,10 @@ Python не стартует (config.py:5039–5046), а при резерве 1
   shutdown-drain (Q7) — `not-reproducible` (отмена дренажа останавливает исполнителя и в терминальной записи);
   аудит Q6 — `reachable` (C→F). Записи `violates-unreproduced` в `tla/expected.json` переведены в `violates` с
   репро; отчёт `docs/reports/phase-4/P4.27q.md`, разбор — 19 §P4.27q.
+- Факт P4.27k (2026-12-12): `tools/repro/consol.py` (настоящая консолидация 1.3.0 на стенде `rig.py`; скриптовый
+  только ответ LLM) и 4 репро (`run_all.py --only consolidation`): K1/K3 (FC4-11), K4 (FC4-2), N4 (FC4-22), N5
+  (FC4-23) — все `confirmed`; контроли K2 и N5 при параллелизме 1 держатся. N4 и N5 вошли в ворота как `K5n` и
+  `K3d`; отчёт `docs/reports/phase-4/P4.27k.md`, разбор — 19 §P4.27k.
 
 ### Трек G — гейты и закрытие
 
@@ -794,6 +798,8 @@ Liveness — с weak fairness всех не-crash действий и `◇□ali
 | K3s | один scope `shared` (Hermes-путь) | NoLostSource | **держится** | 06 §2.2 |
 | K4 | две задачи одного банка через окно отмены (F2) | NoLostSource, NoDuplicateCreate | **нарушаются** | 06 §5.2 п.2 |
 | K5 | `delete_document` против консолидации | NoDeadlock, NoDanglingSource, ProofEqualsSources | **держатся** | 06 §4.3; 11 §2.3, §5 |
+| K5n | константы K5 (N4, найдено в P4.26) | NoOrphanStamp | **нарушается** (FC4-22) | 19 §N4 |
+| K3d | K3 плюс один `delete_document` (N5, найдено в P4.26) | NoDanglingSource | **нарушается** (FC4-23) | 19 §N5 |
 | K6 | вариант с исправлением (слияние под блокировкой) — только если пользователь выберет исправление (§8 В1) | NoLostSource в K1, K3 и K4 | **держится** | 06 §5.3 |
 
 Зелёное: результат каждой конфигурации (`holds` или `violates:<Property>`) **точно** равен `tla/expected.json`;

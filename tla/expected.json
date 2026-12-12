@@ -100,7 +100,7 @@
     "K1": {
       "properties": {
         "TypeOK": "holds",
-        "NoLostSource": {"expect": "violates", "finding": "FC4-11 (06 §5.2 item 1)", "repro": "P4.27k"},
+        "NoLostSource": {"expect": "violates", "finding": "FC4-11 (06 §5.2 item 1)", "repro": "tools/repro/k1_lost_source.py"},
         "ProofEqualsSources": "holds",
         "NoDeadlock": "holds"
       }
@@ -109,21 +109,32 @@
     "K3": {
       "properties": {
         "TypeOK": "holds",
-        "NoLostSource": {"expect": "violates", "finding": "FC4-11 (06 §5.2 item 1, prod seed form)", "repro": "P4.27k"},
+        "NoLostSource": {"expect": "violates", "finding": "FC4-11 (06 §5.2 item 1, prod seed form)", "repro": "tools/repro/k1_lost_source.py"},
         "ProofEqualsSources": "holds",
         "NoDeadlock": "holds"
+      }
+    },
+    "K3d": {
+      "properties": {
+        "NoDanglingSource": {"expect": "violates", "finding": "FC4-23 (N5)", "repro": "tools/repro/n5_dangling_source.py"}
       }
     },
     "K3s": {"properties": {"TypeOK": "holds", "NoLostSource": "holds", "ProofEqualsSources": "holds", "NoDeadlock": "holds"}},
     "K4": {
       "properties": {
         "TypeOK": "holds",
-        "NoLostSource": {"expect": "violates", "finding": "FC4-2 + FC4-11 (06 §5.2 item 2)", "repro": "P4.27k"},
-        "NoDuplicateCreate": {"expect": "violates", "finding": "FC4-2 (06 §5.2 item 2)", "repro": "P4.27k"},
+        "NoLostSource": {"expect": "violates", "finding": "FC4-2 + FC4-11 (06 §5.2 item 2)", "repro": "tools/repro/k4_two_jobs.py"},
+        "NoDuplicateCreate": {"expect": "violates", "finding": "FC4-2 (06 §5.2 item 2)", "repro": "tools/repro/k4_two_jobs.py"},
         "ProofEqualsSources": "holds",
         "NoDeadlock": "holds"
       }
     },
-    "K5": {"properties": {"TypeOK": "holds", "NoDeadlock": "holds", "NoDanglingSource": "holds", "ProofEqualsSources": "holds", "NoLostSource": "holds"}}
+    "K5": {"properties": {"TypeOK": "holds", "NoDeadlock": "holds", "NoDanglingSource": "holds", "ProofEqualsSources": "holds", "NoLostSource": "holds"}},
+    "K5n": {
+      "properties": {
+        "TypeOK": "holds",
+        "NoOrphanStamp": {"expect": "violates", "finding": "FC4-22 (N4)", "repro": "tools/repro/n4_skipped_update_stamp.py"}
+      }
+    }
   }
 }
