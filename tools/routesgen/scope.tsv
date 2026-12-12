@@ -123,11 +123,11 @@ GET	/v1/default/banks/{bank_id}/config	1	implemented
 PATCH	/v1/default/banks/{bank_id}/config	1	implemented
 DELETE	/v1/default/banks/{bank_id}/config	1	implemented
 POST	/v1/default/banks/{bank_id}/consolidate	4	implemented
-POST	/v1/default/banks/{bank_id}/webhooks	4	stub-501
-GET	/v1/default/banks/{bank_id}/webhooks	4	stub-501
-DELETE	/v1/default/banks/{bank_id}/webhooks/{webhook_id}	4	stub-501
-PATCH	/v1/default/banks/{bank_id}/webhooks/{webhook_id}	4	stub-501
-GET	/v1/default/banks/{bank_id}/webhooks/{webhook_id}/deliveries	4	stub-501
+POST	/v1/default/banks/{bank_id}/webhooks	4	implemented
+GET	/v1/default/banks/{bank_id}/webhooks	4	implemented
+DELETE	/v1/default/banks/{bank_id}/webhooks/{webhook_id}	4	implemented
+PATCH	/v1/default/banks/{bank_id}/webhooks/{webhook_id}	4	implemented
+GET	/v1/default/banks/{bank_id}/webhooks/{webhook_id}/deliveries	4	implemented
 POST	/v1/default/banks/{bank_id}/memories	2	implemented
 POST	/v1/default/banks/{bank_id}/files/retain	deferred	deferred-404
 DELETE	/v1/default/banks/{bank_id}/memories	1	implemented

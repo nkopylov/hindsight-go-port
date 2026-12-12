@@ -330,15 +330,6 @@ func TestGuardedWebhookClient(t *testing.T) {
 	})
 }
 
-func TestDeliveryResponseBodyGating(t *testing.T) {
-	t.Run("test_body_withheld_by_default", func(t *testing.T) {
-		t.Skip("needs-later-task P4.16: WebhookDeliveryResponse is built by the deliveries route")
-	})
-	t.Run("test_body_returned_when_opted_in", func(t *testing.T) {
-		t.Skip("needs-later-task P4.16: WebhookDeliveryResponse is built by the deliveries route")
-	})
-}
-
 func TestExposeResponseBodyIsStaticNotBankConfigurable(t *testing.T) {
 	for _, f := range config.Fields {
 		if (f.Name == "webhook_expose_response_body" || f.Name == "webhook_allowed_hosts") && f.Configurable {
