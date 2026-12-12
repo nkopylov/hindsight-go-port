@@ -513,6 +513,44 @@ def _delta_failure_reason(a):
     return _me()._delta_failure_reason(a.get("fallback"))
 
 
+@fn("mm.scope_watermark")
+def _scope_watermark(a):
+    """_mental_model_scope_watermark with its two reads stubbed: the row's
+    COALESCE(last_memory_seen_at, last_refreshed_at) is `current`, the store's newest reading `newest`."""
+    from unittest import mock
+
+    me = _me()
+    current, newest = _dt_or_none(a.get("current")), _dt_or_none(a.get("newest"))
+
+    class _Conn:
+        async def fetchval(self, *args):
+            return current
+
+    class _Acquire:
+        async def __aenter__(self):
+            return _Conn()
+
+        async def __aexit__(self, *exc):
+            return False
+
+    class _Store:
+        async def newest_memory_updated_at(self, **kw):
+            return newest
+
+    async def _backend():
+        return None
+
+    tf = me.RefreshTagFiltering(tags=None, tags_match="any", tag_groups=None)
+    with mock.patch.object(me, "acquire_with_retry", lambda backend: _Acquire()), mock.patch.object(
+        _hs("engine.memories"), "get_memories", lambda: _Store()
+    ):
+        return asyncio.run(
+            me.MemoryEngine._mental_model_scope_watermark(
+                types.SimpleNamespace(_get_backend=_backend), "b", "m", tf, None, newest or current, None
+            )
+        )
+
+
 @fn("mm.resolve_min_refresh_interval")
 def _resolve_min_refresh_interval(a):
     me = _me().MemoryEngine

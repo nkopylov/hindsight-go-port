@@ -2303,3 +2303,13 @@ internal/mcp/args.dumpGroup	mcp_tools.py:299	P5.24
 internal/mcp/args.ParseTimestamp	mcp_tools.py:555	P5.24
 internal/mcp/args.BuildContentDict	mcp_tools.py:579	P5.24
 internal/mcp/args.ValidateMentalModelInputs	mcp_tools.py:1892	P5.24
+internal/mentalmodels/refresh.ExecuteRefresh	engine/memory_engine.py:18758	P5.18
+internal/mentalmodels/refresh.Run	engine/memory_engine.py:2494	P5.18
+internal/mentalmodels/refresh.Run.ToTrace	engine/memory_engine.py:2528	P5.18
+internal/mentalmodels/refresh.Watermark	engine/memory_engine.py:18520	P5.18
+internal/mentalmodels/refresh.Store.CountSiblingDocuments	engine/memory_engine.py:18695	P5.18
+internal/mentalmodels/refresh.CountRetrievedFacts	engine/memory_engine.py:2346	P5.18
+internal/mentalmodels/refresh.SummarizeToolCalls	engine/memory_engine.py:2385	P5.18
+internal/mentalmodels/refresh.OperationDetails	engine/memory_engine.py:2442	P5.18
+internal/mentalmodels/refresh.DeltaFailureReason	engine/memory_engine.py:2477	P5.18
+internal/mentalmodels/refresh.LegacyPendingPlaceholder	engine/memory_engine.py:228	P5.18

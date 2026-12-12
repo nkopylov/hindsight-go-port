@@ -614,6 +614,7 @@ def generators():
         "mm.operation_details": lambda r: {"operation_type": r.choice(["refresh_mental_model", "retain", "consolidation"]),
                                            "result_metadata": {k: v for k, v in (("outcome", r.choice(OUTCOMES + [None])), ("failure_reason", r.choice(FAILURES + [None]))) if r.random() < 0.85}},
         "mm.delta_failure_reason": lambda r: {"fallback": r.choice(FAILURES + [None])},
+        "mm.scope_watermark": lambda r: {k: r.choice([None, "2026-03-07T12:00:00+00:00", "2026-03-07T13:00:00+01:00", "2026-03-07T12:00:00.000001+00:00", "2026-01-01T00:00:00-05:00"]) for k in ("newest", "current")},
         "mm.resolve_min_refresh_interval": lambda r: {"trigger": r.choice([trigger(r), json.dumps(trigger(r)), "{bad"]),
                                                       "bank_config": r.choice([{}, {"mental_model_min_refresh_interval_seconds": r.choice([0, 60, "30", "x", None, -4, 1.9])}])},
         "mm.refresh_model_dump": _gen_refresh_model,
