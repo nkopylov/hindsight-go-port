@@ -28,6 +28,7 @@ areas=(
 	"consolidation-reask ./internal/prompts/consolidation ^TestOracleReask$ 10000"
 	"queue-slots ./internal/worker ^TestOracleAvailableSlots$"
 	"worker-outcomes ./internal/worker ^TestOracle(DispatchMatrix|ErrorPredicates|PydanticFormat|Backoff)$"
+	"cron ./internal/maintenance ^TestOracleCron(Valid|GetPrev|Due)$"
 )
 
 selected() { [ -z "$only" ] || [[ $only == *",$1,"* ]]; }
