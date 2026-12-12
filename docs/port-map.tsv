@@ -2292,3 +2292,14 @@ internal/mcp/server.Handler.callTool	fastmcp/server/mixins/mcp_operations.py:264
 internal/mcp/server.Handler.precheck	mcp/server/streamable_http.py:536	P5.25
 internal/mcp/server.respWriter.finish	mcp/server/streamable_http_manager.py:279	P5.25
 internal/mcp/server.EngineBackend.AuthenticateMCP	extensions/builtin/tenant.py:81	P5.25
+internal/mcp/args.Decode	api/mcp.py:246	P5.24
+internal/mcp/args.coercible	api/mcp.py:298	P5.24
+internal/mcp/args.coerceString	api/mcp.py:320	P5.24
+internal/mcp/args.decoder.decode	fastmcp/tools/function_tool.py:177	P5.24
+internal/mcp/args.laxInt	pydantic_core lax int (str/float/bool as int)	P5.24
+internal/mcp/args.laxBool	pydantic_core lax bool (str/int/float as bool)	P5.24
+internal/mcp/args.checkTrigger	mcp_tools.py:283	P5.24
+internal/mcp/args.dumpGroup	mcp_tools.py:299	P5.24
+internal/mcp/args.ParseTimestamp	mcp_tools.py:555	P5.24
+internal/mcp/args.BuildContentDict	mcp_tools.py:579	P5.24
+internal/mcp/args.ValidateMentalModelInputs	mcp_tools.py:1892	P5.24
