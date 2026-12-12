@@ -9,7 +9,7 @@
 #   G5.9  every harness invariant of gate severity is empty on Python: runs/p5/invariants-python.json, rebuilt by
 #         scripts/p5/invariants-python.sh when it is missing or an invariant file changed; tools/repro/r1_refresh_submits.py
 #         (F-P5-9: concurrent refresh submits fold)
-#   race  go test -race, with the integration tag (the tests start their own Postgres), of ./internal/{mentalmodels,pages,directives,banktemplate}/...
+#   race  go test -race, with the integration and oracle tags (default N; own Postgres), of ./internal/{mentalmodels,pages,directives,banktemplate}/...
 #
 #   scripts/gates/phase5b.sh [--only G5.4,G5.5,G5.9,race] [--out DIR] [--keep]
 # Python and Go replays come from the result cache; HS_NO_CACHE=1 runs them fresh, HS_CACHE_VERIFY=N rechecks N.
@@ -160,9 +160,9 @@ fi
 if want race; then
   d=$out/race
   mkdir -p "$d"
-  if "$heavy" -- go test -race -tags integration -p 3 -count=1 ./internal/mentalmodels/... ./internal/pages/... \
+  if "$heavy" -- env HS_ORACLE=1 go test -race -tags 'oracle integration' -p 3 -count=1 ./internal/mentalmodels/... ./internal/pages/... \
     ./internal/directives/... ./internal/banktemplate/... >"$d/race.log" 2>&1 && ! grep -q '^--- FAIL\|^FAIL' "$d/race.log"; then
-    result race pass "go test -race -tags integration green on $(grep -c '^ok' "$d/race.log") packages"
+    result race pass "go test -race (oracle and integration tags) green on $(grep -c '^ok' "$d/race.log") packages"
   else
     result race fail "log $d/race.log"
   fi
