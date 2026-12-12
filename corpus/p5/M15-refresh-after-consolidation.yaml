@@ -3,8 +3,9 @@
 # consolidated; of those, the stale ones are queued: alpha (tag overlap), global (untagged) and groups (tag_groups)
 # run and fire mental_model.refreshed; inflight already has a pending refresh (parked by its next_retry_at) and is
 # not queued again; paused is skipped; both-tags is a candidate but not stale (all_strict); beta and off are no
-# candidates. The parked refresh is removed before the run settles. The deliveries are compared in the dump and the
-# receiver log, not through GET .../deliveries, whose rows share one created_at under the frozen clock.
+# candidates. The parked refresh is removed before the run settles. Under the frozen clock the queued refreshes and
+# deliveries would share one created_at and the claim order would be a tie, so trigger harness_queue_order adds one
+# microsecond per queued row: they run in submit order, which the dump, GET .../deliveries and the receiver log show.
 name: M15-refresh-after-consolidation
 corpus: p5
 steps:
@@ -14,6 +15,7 @@ steps:
       path: /v1/default/banks/p5-m15/webhooks
       body: {"url": "${webhook_url}", "secret": "m15-secret", "event_types": ["mental_model.refreshed"]}
       expect: 201
+      capture: {hook: id}
   - name: retain-seed
     http:
       method: POST
@@ -46,10 +48,21 @@ steps:
       VALUES ('00000000-0000-4000-8000-000000000f15', 'p5-m15', 'refresh_mental_model', 'pending',
               '{"type": "refresh_mental_model", "bank_id": "p5-m15", "mental_model_id": "inflight"}',
               '{"mental_model_id": "inflight", "name": "Boats"}', '9999-12-31 00:00:00+00');
+      CREATE SCHEMA IF NOT EXISTS harness;
+      CREATE SEQUENCE harness.queue_order;
+      CREATE FUNCTION harness.queue_order() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN
+        NEW.created_at := NEW.created_at + nextval('harness.queue_order') * INTERVAL '1 microsecond';
+        RETURN NEW;
+      END
+      $$;
+      CREATE TRIGGER harness_queue_order BEFORE INSERT ON public.async_operations FOR EACH ROW
+        WHEN (NEW.operation_type IN ('refresh_mental_model', 'webhook_delivery')) EXECUTE FUNCTION harness.queue_order();
   - advance_clock: {by: 10m}
     quiesce: false
   - name: retain-new
     quiesce: false
+    lint_allow: [multi_item]
     http:
       method: POST
       path: /v1/default/banks/p5-m15/memories
@@ -70,6 +83,8 @@ steps:
     http: {method: GET, path: "/v1/default/banks/p5-m15/operations?type=refresh_mental_model"}
   - name: consolidation-ops
     http: {method: GET, path: "/v1/default/banks/p5-m15/operations?type=consolidation"}
+  - name: deliveries
+    http: {method: GET, path: "/v1/default/banks/p5-m15/webhooks/${hook}/deliveries"}
   - name: models
     http: {method: GET, path: "/v1/default/banks/p5-m15/mental-models?detail=content"}
   - dump:
