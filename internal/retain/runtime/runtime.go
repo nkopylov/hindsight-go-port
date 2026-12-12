@@ -123,7 +123,7 @@ func RetainLLM(e *engine.Engine, clk clock.Clock, rec *llmtrace.Recorder) (*llm.
 	if rec == nil {
 		rec = llmtrace.NewRecorder(s, func() *pool.Pool { return e.Pool }, e.Names, clk)
 	}
-	permits, err := llm.NewPermits(s)
+	permits, err := llm.SharedPermits(s)
 	if err != nil {
 		return nil, nil, err
 	}

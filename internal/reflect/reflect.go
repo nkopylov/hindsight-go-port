@@ -2,10 +2,10 @@ package reflect
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log/slog"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
@@ -380,12 +380,11 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 	if s.Recorder != nil {
 		defer s.Recorder.Flush()
 	}
-	runCtx, cancel := context.WithTimeout(ctx, time.Duration(wallTimeout)*time.Second)
-	defer cancel()
 	start := clock.MonoNow()
-	res, err := Run(runCtx, p)
+	res, timedOut, err := runWithin(ctx, time.Duration(wallTimeout)*time.Second, strings.HasSuffix(req.OperationLabel, "refresh_mental_model"), clock.Monotonic{},
+		func(ctx context.Context) (*Result, error) { return Run(ctx, p) })
 	if err != nil {
-		if ctx.Err() == nil && errors.Is(runCtx.Err(), context.DeadlineExceeded) {
+		if timedOut {
 			slog.Error(fmt.Sprintf("[REFLECT %s] Wall-clock timeout after %.1fs (limit: %ds) for query: %s...", reflectID,
 				clock.Since(start).Seconds(), wallTimeout, pyfmt.Slice(query, 0, 50)))
 			return nil, &TimeoutError{Msg: fmt.Sprintf("Reflect operation timed out after %d seconds. "+

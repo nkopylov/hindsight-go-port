@@ -11,7 +11,6 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels"
 	"github.com/nkopylov/hindsight-go-port/internal/operations/submit"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
-	"github.com/nkopylov/hindsight-go-port/internal/tags"
 )
 
 func init() { registrars = append(registrars, (*Server).registerMentalModels) }
@@ -57,45 +56,14 @@ func mmNotFound(id string) error {
 	return errmap.New(http.StatusNotFound, fmt.Sprintf("Mental model '%s' not found", id))
 }
 
-var triggerDefaults = []struct {
-	key string
-	def any
-}{
-	{"budget", nil}, {"mode", "full"}, {"refresh_after_consolidation", false}, {"refresh_cron", nil},
-	{"full_refresh_cron", nil}, {"min_refresh_interval_seconds", nil}, {"fact_types", nil},
-	{"exclude_mental_models", false}, {"exclude_mental_model_ids", nil}, {"tags_match", nil}, {"tag_groups", nil},
-	{"include_chunks", nil}, {"recall_max_tokens", nil}, {"recall_chunks_max_tokens", nil},
-	{"reflect_search_observations_max_tokens", nil}, {"reflect_search_observations_include_entities", nil},
-	{"response_schema", nil}, {"keep_trace", false},
-}
-
-// triggerResponse is a stored trigger read back through the response model.
+// triggerResponse is a stored trigger read back through the response model, which coerces and
+// refuses what the request model does. A refusal is the server's fault, not a 422.
 func triggerResponse(v any) (*pyjson.OrderedMap, error) {
-	stored, ok := v.(*pyjson.OrderedMap)
-	if !ok {
-		return nil, fmt.Errorf("trigger: input should be a valid dictionary")
+	out, err := binding.BodyField("/v1/default/banks/{bank_id}/mental-models", "trigger", v)
+	if err != nil {
+		return nil, fmt.Errorf("stored trigger: %s", err)
 	}
-	out := pyjson.NewOrderedMap()
-	for _, f := range triggerDefaults {
-		val, ok := stored.Get(f.key)
-		if !ok {
-			val = f.def
-		}
-		if f.key == "tag_groups" && val != nil {
-			list, _ := val.([]any)
-			groups := make([]any, 0, len(list))
-			for _, g := range list {
-				pg, err := tags.ParseGroup(g)
-				if err != nil {
-					return nil, err
-				}
-				groups = append(groups, mentalmodels.GroupDump(pg))
-			}
-			val = groups
-		}
-		out.Set(f.key, val)
-	}
-	return out, nil
+	return out.(*binding.Model).Dump(), nil
 }
 
 func dropAttachmentIDs(rr any) {

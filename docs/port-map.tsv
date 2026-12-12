@@ -1787,7 +1787,7 @@ internal/worker.wallCeiling	worker/poller.py:98	P4.6
 internal/worker.wallCeilings	worker/poller.py:126	P4.6
 internal/worker.wallTimeoutFor	worker/poller.py:178	P4.6
 internal/worker.wallCeiling.describe	worker/poller.py:211	P4.6
-internal/worker.deadline	worker/poller.py:1271	P4.6
+internal/clock.Deadline	worker/poller.py:1271	P4.6
 internal/worker.Poller.execute	worker/poller.py:1252	P4.6
 internal/worker.Poller.notifyWallTimeout	worker/poller.py:1297	P4.6
 internal/worker.Poller.run	worker/poller.py:1316	P4.6
@@ -2615,3 +2615,6 @@ internal/mcp/backend.Engine.DeletePageNode	engine/memory_engine.py:21726	P5.29
 internal/mcp/backend.pageNode	engine/memory_engine.py:20851	P5.29
 internal/mcp/backend.memoryFact	engine/response_models.py:491	P5.29
 internal/mcp/backend.directive	engine/memory_engine.py:22768	P5.29
+internal/llm.SharedPermits	engine/llm_wrapper.py:72	P5.22
+internal/reflect.runWithin	engine/memory_engine.py:16752	P5.22
+internal/httpapi/handlers.triggerResponse	engine/response_models.py:1035	P5.22
