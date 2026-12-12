@@ -1,6 +1,6 @@
 # Scheduled mental-model refresh that submits (07 §8.1, plan P4.13): mental_models rows are seeded in SQL, the clock
-# passes an hourly boundary and the server restarts with the refresh job on and the worker off, so the queued
-# refresh_mental_model rows stay pending for the dump. Due full schedules are submitted in full mode without the
+# passes an hourly boundary and the server restarts with the refresh job on. The worker is off from before the
+# seeding on, so the seeded in-flight refresh and the queued refresh_mental_model rows stay pending for the dump. Due full schedules are submitted in full mode without the
 # staleness gate (never fully refreshed; a delta since the last full one; both schedules due -> one full submit),
 # a stale model with a due delta cron and one with a random (R) minute are submitted as automatic deltas, a quiet
 # full schedule, a paused model, an impossible date and a model with a refresh in flight are not.
@@ -18,6 +18,7 @@ steps:
             document_id: bread
         async: true
   - advance_clock: {by: 10m}
+  - restart_server: {env: {HINDSIGHT_API_WORKER_ENABLED: "false"}}
   - sql: |
       INSERT INTO public.mental_models (id, bank_id, name, source_query, content, trigger, last_refreshed_at,
                                         last_full_refreshed_at, last_refresh_failed_at, created_at)
