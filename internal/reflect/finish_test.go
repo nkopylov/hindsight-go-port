@@ -38,6 +38,18 @@ func mustLoads(t *testing.T, s string) *pyjson.OrderedMap {
 	return v.(*pyjson.OrderedMap)
 }
 
+func noStructuredOutput(t *testing.T, r *Result, s *scripted) {
+	t.Helper()
+	for _, c := range s.calls {
+		if c.Scope == "reflect_structured" {
+			t.Fatal("structured call made")
+		}
+	}
+	if r.Text == "" || r.StructuredOutput != nil || r.StructuredOutputError != nil {
+		t.Fatalf("text %q structured %v error %v", r.Text, r.StructuredOutput, r.StructuredOutputError)
+	}
+}
+
 func TestAnswerStep(t *testing.T) {
 	longText := strings.Repeat("Ilse grows pumpkins behind the depot. ", 20)
 	cases := []struct {
@@ -248,6 +260,23 @@ func TestAnswerStep(t *testing.T) {
 					t.Fatalf("calls %d error %v", len(s.calls), r.StructuredOutputError)
 				}
 			},
+		},
+		{
+			name: "empty schema after done is no schema",
+			setup: func(p *Params, _ *fakeTools) {
+				p.ResponseSchema = object()
+			},
+			turns: withClosing(turn{calls: []llm.ToolCall{done("d")}}),
+			check: noStructuredOutput,
+		},
+		{
+			name: "empty schema after the forced synthesis is no schema",
+			setup: func(p *Params, _ *fakeTools) {
+				p.MaxIterations = 1
+				p.ResponseSchema = object()
+			},
+			plain: []any{"Ilse grows pumpkins."},
+			check: noStructuredOutput,
 		},
 		{
 			name: "structured call failure is reported, not raised",

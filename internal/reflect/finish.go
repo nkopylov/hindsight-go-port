@@ -285,7 +285,7 @@ func (a *agent) processDoneTool(ctx context.Context, argv any, iterations int, f
 	res.UsedMemoryIDs = citedIDs(get(args, "memory_ids"), a.availableMemoryIDs)
 	res.UsedMentalModelIDs = citedIDs(get(args, "mental_model_ids"), a.availableMentalModelIDs)
 	res.UsedObservationIDs = citedIDs(get(args, "observation_ids"), a.availableObservationIDs)
-	if a.p.ResponseSchema != nil && a.p.LLM != nil && answer != "" {
+	if a.hasResponseSchema() && a.p.LLM != nil && answer != "" {
 		if err := a.structuredOutput(ctx, res, answer); err != nil {
 			return nil, err
 		}
@@ -538,13 +538,17 @@ func (a *agent) forcedFinalSynthesis(ctx context.Context, iterations int) (*Resu
 	answer = a.presenter.DropUnseenIDs(answer)
 	res := a.partialResult(iterations)
 	res.Text = answer
-	if p.ResponseSchema != nil {
+	if a.hasResponseSchema() {
 		if err := a.structuredOutput(ctx, res, answer); err != nil {
 			return nil, err
 		}
 	}
 	a.logCompletion(answer, iterations, true)
 	return res, nil
+}
+
+func (a *agent) hasResponseSchema() bool {
+	return a.p.ResponseSchema != nil && a.p.ResponseSchema.Len() > 0
 }
 
 func (a *agent) partialResult(iterations int) *Result {

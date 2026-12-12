@@ -202,6 +202,7 @@ calls:
   - {id: reflect-evidence, tool: reflect, bank: mc-mem, args: {query: "Who repairs the ferry engine?", context: "Asked by the harbour master", budget: HIGH, include_based_on: true}}
   - {id: reflect-trace, tool: reflect, bank: mc-mem, args: {query: "Who repairs the ferry engine?", include_based_on: true, include_trace: true, tags: [crew], tags_match: any}, mask: ['"(duration_ms|started_at_ms)": ?\d+']}
   - {id: reflect-schema, tool: reflect, bank: mc-mem, args: {query: "Who repairs the ferry engine?", response_schema: {type: object, properties: {summary: {type: string}, count: {type: integer}}, required: [summary]}}}
+  - {id: reflect-schema-empty, tool: reflect, bank: mc-mem, args: {query: "Who repairs the ferry engine?", response_schema: {}}}
   - {id: reflect-schema-invalid, tool: reflect, bank: mc-mem, args: {query: "Who repairs it?", response_schema: {type: nonsense}}}
   - {id: reflect-blank, tool: reflect, bank: mc-mem, args: {query: "  "}}
 
