@@ -3,7 +3,8 @@
 # Three sources: the mental-model, page, directive, template and MCP system tests (checked after every test), the
 # phase-5 scenarios of the 5B gate replayed under the exact profile (after every step), and the same scenarios in
 # production mode (profile prod: real clock, production concurrency, HNSW) against the scripted stub as upstream.
-# M07 and M16 wait out a refresh interval, M13 and N03 have no rulebook: no production-mode run.
+# No production-mode run: M07 and M16 wait out a refresh interval, M15 needs the webhook allowlist of the exact
+# profile, M13 and N03 have no rulebook.
 #   scripts/p5/invariants-python.sh [--only systest,exact,prod]
 # Writes runs/p5/invariants-python.json: per invariant the checks and the rows of each source. Exit 1 when a
 # gate-severity invariant has rows outside scripts/p5/invariants-python.accepted.tsv. Run directories go to runs/p5/invariants-python/.
@@ -22,7 +23,7 @@ mkdir -p "$out"
 bin=$(scripts/harness/build.sh)
 export HSRUN=$bin/hsrun
 ids=(M01 M02 M03 M04 M05 M06 M07 M08 M09 M10 M11 M12 M13 M14 M15 M16 N03)
-noprod=' M07 M13 M16 N03 '
+noprod=' M07 M13 M15 M16 N03 '
 failed=()
 
 if want systest; then
