@@ -10,6 +10,8 @@ py=harness/systest/.venv/bin/python
 [ -x "$py" ] || { echo "no $py: run scripts/harness/setup-systest.sh" >&2; exit 2; }
 profile=${P5_PROFILE:-exact}
 out=${P5_RECORD_OUT:-runs/p5/record}
+recordings=${P5_RECORDINGS:-testdata/cassettes}
+read -r -a flags <<<"${P5_RECORD_FLAGS:-}"
 hsrun=${HSRUN:-runs/cache/bin/hsrun}
 [ -n "${HSRUN:-}" ] || go build -o "$hsrun" ./cmd/hsrun
 
@@ -27,7 +29,7 @@ rc=0
 for id in "${ids[@]}"; do
   scen=$(basename "$(ls corpus/p5/"$id"-*.yaml)" .yaml)
   rb=harness/scripted/rulebooks/$id.py
-  cas=testdata/cassettes/p5/$scen
+  cas=$recordings/p5/$scen
   /bin/rm -rf "$cas"
   mkdir -p "$cas/stub"
   port=$(free_port)
@@ -42,7 +44,7 @@ for id in "${ids[@]}"; do
   fi
   set +e
   "$hsrun" run --server python --profile "$profile" --mode record --upstream "http://127.0.0.1:$port/v1" \
-    --recordings testdata/cassettes --scenario "$scen" --out "$out/$scen"
+    --recordings "$recordings" --scenario "$scen" --out "$out/$scen" ${flags[@]+"${flags[@]}"}
   status=$?
   set -e
   kill "$stub" 2>/dev/null || true

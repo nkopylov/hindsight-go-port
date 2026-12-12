@@ -1,0 +1,27 @@
+# P5.22 list (plan phase 5): the system tests whose database the phase-5 invariants are proven on, on Python
+# (scripts/p5/invariants-python.sh). Pytest arguments, one per line, relative to harness/systest.
+tests/test_30_mental_models.py
+tests/test_31_mental_model_staleness.py
+tests/test_32_refresh_safety.py
+tests/test_33_refresh_dedupe.py
+tests/test_34_refresh_failure_pause.py
+tests/test_34b_refresh_publication_rules.py
+tests/test_35_pages.py
+tests/test_36_page_maintenance.py
+tests/test_37_mental_model_reads.py
+tests/test_38_page_tag_filter.py
+tests/test_39_full_refresh.py
+tests/test_40_reflect.py
+tests/test_43_directives.py
+tests/test_44_structured_output.py
+tests/test_48_delta_gate.py
+tests/test_52_transfer.py
+tests/test_53_bank_transfer.py
+tests/test_54_templates_and_preview.py
+tests/test_56_template_reapply.py
+tests/test_60_async_operations.py
+tests/test_62_operation_failures.py
+tests/test_64b_mental_model_refreshed_webhook.py
+tests/test_114_mcp_server_instructions.py
+tests/test_116_page_unsays_a_deleted_memory.py
+tests/test_117_an_oversized_page_is_trimmed.py

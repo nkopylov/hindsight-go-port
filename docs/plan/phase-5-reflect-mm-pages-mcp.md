@@ -840,7 +840,7 @@ P5.18 → P5.19 → P5.20 → P5.22/P5.29 → P5.31 → P5.32 → P5.35 ≈ **27
 | F-P5-6 | reflect по несуществующему банку создаёт банк (и применяет шаблон по умолчанию) | мусорные банки при опечатке | 11 §2.9 п.5 |
 | F-P5-7 | `escape_for_prompt` + `.format` оставляет `{{x}}` удвоенным в роли F.FINAL_SYS | искажённая миссия в синтезе | 09 §6 п.2 |
 | F-P5-8 | ветка `build_content_dict` для строковых `tags` мертва по MCP (pydantic отклоняет раньше) | нет | 02 §6 |
-| F-P5-9 | путь `dedupe_in_flight_payload_key` без `dedupe_by_bank`, возможно, не берёт блокировку строки банка: два конкурентных submit refresh одной MM могут вставить две `pending`-строки (статус — по итогам попытки воспроизведения на Python в P5.22) | дублирующий refresh (исполнение сериализует `serialization_key`) | 12 §6.1 |
+| F-P5-9 | **опровергнуто на Python (P5.22):** `_submit_async_operation` берёт строку банка `FOR NO KEY UPDATE` и для `dedupe_in_flight_payload_key`; 8 параллельных `POST …/refresh`, остановленных на этой блокировке, и 50 раундов без неё оставляют одну `pending`-строку. Две `pending`-строки одной MM дают другие пути: `POST …/operations/{id}/retry` и backoff повтора рядом с новым submit (FC5-1) | дублирующий refresh (исполнение сериализует `serialization_key`) | 12 §6.1; `tools/repro/r1_refresh_submits.py` |
 
 Исправление любого пункта — только по решению пользователя и с новой строкой в `docs/deviations.md`.
 
