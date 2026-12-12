@@ -23,10 +23,11 @@
 #
 #   scripts/gates/phase4.sh --prod|--full [--quick] [--only G4.1,R-p3,...] [--jobs 1|2] [--out DIR] [--keep]
 #
-# Each heavy unit takes a scripts/harness/heavy.sh token (the regressions and G4.5 take theirs per scenario), binaries
-# come from scripts/harness/build.sh, and the result caches (hsrun, TLC) are on; HS_NO_CACHE=1 turns them off for
-# acceptance runs. --quick drops the nightly TLC cfgs (tools/tla/nightly.txt) for fix rounds; without it every cfg
-# runs, whatever HS_TLC_SKIP_NIGHTLY says.
+# Each heavy unit takes a scripts/harness/heavy.sh token (the regressions and G4.5 take theirs per scenario). The
+# binaries are built once at the start with scripts/harness/build.sh (untagged, and -tags hsstress for R-hybrid) and
+# every target runs those; HS_BIN_DIR and HS_BIN_DIR_HSSTRESS (default HS_BIN_DIR) pass explicit ones. The result
+# caches (hsrun, TLC) are on; HS_NO_CACHE=1 turns them off for acceptance runs. --quick drops the nightly TLC cfgs
+# (tools/tla/nightly.txt) for fix rounds; without it every cfg runs, whatever HS_TLC_SKIP_NIGHTLY says.
 # --jobs 2 runs the targets in two lanes at once (the CPU limit of a shared host). The regressions but the hybrid
 # write fixed directories (out/mock, out/replay, out/p3/gate-public): run one phase4.sh at a time.
 # Output in DIR (default out/phase4-<mode>): <target>.log, <target>.json ({target, status, detail, seconds}) and
@@ -65,6 +66,18 @@ lane2=(G4.5 G4.7 G4.9 R-hybrid R-phase2-replay)
 [ "$mode" = prod ] || lane2+=(G4.8)
 
 selected() { [ -z "$only" ] || [[ $only == *",$1,"* ]]; }
+
+bin='' stressbin=''
+for t in G4.5 G4.7 R-hybrid R-hybrid-ported R-phase2-mock R-phase2-replay R-p3; do
+	selected "$t" || continue
+	if ! bin=$(scripts/harness/build.sh 2>"$out/build.log") ||
+		! stressbin=$(HS_BIN_DIR=${HS_BIN_DIR_HSSTRESS:-${HS_BIN_DIR:-}} scripts/harness/build.sh --tags hsstress 2>>"$out/build.log"); then
+		echo "phase4: build failed (log $out/build.log)" >&2
+		exit 1
+	fi
+	export HS_BIN_DIR=$bin
+	break
+done
 keepflag=()
 [ "$keep" -eq 0 ] || keepflag=(--keep)
 
@@ -140,8 +153,6 @@ t_G4.7() {
 	local list=harness/systest/phase4-prod.txt
 	[ "$mode" = prod ] || list=harness/systest/phase4-full.txt
 	[ -f "$list" ] || { echo "phase4: no $list (P4.30 full list waits for P4.13, P4.16, P4.24)"; return 1; }
-	local bin
-	bin=$(scripts/harness/build.sh) || return 1
 	HINDSIGHT_SYSTEST_SERVER_CMD=$bin/hindsight-api HINDSIGHT_SYSTEST_WORKER_CMD="$bin/hindsight-api worker" \
 		"$heavy" -- scripts/gates/systest.sh --env-patch harness/systest/env-phase4.patch --list "$list" --runs 3 \
 		--label "phase4-$mode-$(basename "$out")" || return 1
@@ -161,7 +172,7 @@ t_G4.10() {
 }
 
 t_R-hybrid() {
-	scripts/gate/hybrid.sh --go-claim executable --out "$out/hybrid" ${keepflag[@]+"${keepflag[@]}"} || return 1
+	HS_BIN_DIR=$stressbin scripts/gate/hybrid.sh --go-claim executable --out "$out/hybrid" ${keepflag[@]+"${keepflag[@]}"} || return 1
 	echo "phase4: $(jq -r '"Go worker claim \(.go_claim): \(.passed)/\(.scenarios) green, \(.totals.go_consolidations) of \(.totals.consolidations) consolidations completed by Go"' "$out/hybrid/summary.json")"
 }
 
@@ -211,8 +222,8 @@ for t in "${lane1[@]}" "${lane2[@]}"; do
 done
 [ ${#results[@]} -gt 0 ] || { echo "phase4: no target selected" >&2; exit 2; }
 jq -s --arg m "$mode" --argjson quick "$([ "$quick" -eq 1 ] && echo true || echo false)" --arg cache "$cache" \
-	--arg ch "${HS_CACHE_HYBRID:-0}" --arg c "$commit" --arg c2 "$(git rev-parse HEAD)" --argjson dirty "$dirty" --arg s "$started" \
-	--arg e "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '{mode: $m, quick: $quick, caches: $cache, cache_hybrid: ($ch == "1"), commit: $c, commit_at_end: $c2, modified_tracked_files: $dirty,
+	--arg bin "$bin" --arg sbin "$stressbin" --arg ch "${HS_CACHE_HYBRID:-0}" --arg c "$commit" --arg c2 "$(git rev-parse HEAD)" --argjson dirty "$dirty" --arg s "$started" \
+	--arg e "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '{mode: $m, quick: $quick, caches: $cache, cache_hybrid: ($ch == "1"), bin: $bin, bin_hsstress: $sbin, commit: $c, commit_at_end: $c2, modified_tracked_files: $dirty,
 	started: $s, ended: $e, passed: (map(select(.status == "pass")) | length),
 	failed: (map(select(.status == "fail")) | map(.target)), targets: .}' "${results[@]}" >"$out/summary.json"
 echo "phase4: --$mode $(jq -r '"\(.passed)/\(.targets | length) targets green\(if (.failed | length) > 0 then ", failed: \(.failed | join(" "))" else "" end)\(if .quick then "; --quick: nightly TLC cfgs skipped, not an acceptance run" else "" end)"' "$out/summary.json") (summary $out/summary.json)"
