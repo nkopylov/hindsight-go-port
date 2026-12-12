@@ -6,7 +6,7 @@
 # M07 and M16 wait out a refresh interval, M13 and N03 have no rulebook: no production-mode run.
 #   scripts/p5/invariants-python.sh [--only systest,exact,prod]
 # Writes runs/p5/invariants-python.json: per invariant the checks and the rows of each source. Exit 1 when a
-# gate-severity invariant has rows. Run directories go to runs/p5/invariants-python/.
+# gate-severity invariant has rows outside scripts/p5/invariants-python.accepted.tsv. Run directories go to runs/p5/invariants-python/.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
@@ -63,7 +63,7 @@ if want prod; then
 fi
 
 python3 -I - "$out" <<'EOF' || failed+=(red)
-import collections, glob, hashlib, json, os, sys
+import collections, glob, hashlib, json, os, re, sys
 
 out = sys.argv[1]
 report = {}
@@ -107,15 +107,21 @@ res = "runs/systest/p5-invariants-1.results.json"
 if os.path.exists(res):
     tests = json.load(open(res))
     tests = tests.get("tests", tests) if isinstance(tests, dict) else tests
-    seen = collections.defaultdict(list)
+    accepted = [l.rstrip("\n").split("\t") for l in open("scripts/p5/invariants-python.accepted.tsv") if l.strip() and l[0] != "#"]
+    seen, known = collections.defaultdict(list), collections.defaultdict(list)
     for line in open("runs/systest/p5-invariants-1.invariants.jsonl"):
         r = json.loads(line)
         name = r["violation"].get("name") if isinstance(r["violation"], dict) else None
         if name not in report:
             sys.exit(f"invariants-python: the check after {r['test']} did not run: {line[:600]}")
-        seen[name].append(json.dumps(r)[:400])
+        row = next((a[2] for a in accepted if a[0] == name and re.search(a[1], r["test"])), None)
+        if row:
+            known[name].append(f"{r['test']} ({row})")
+        else:
+            seen[name].append(json.dumps(r)[:400])
     for name, row in report.items():
-        row["systest"] = {"checks": len(tests), "rows": len(seen[name]), **({"samples": seen[name][:5]} if seen[name] else {})}
+        row["systest"] = {"checks": len(tests), "rows": len(seen[name]), **({"samples": seen[name][:5]} if seen[name] else {}),
+                          **({"accepted": known[name]} if known[name] else {})}
 red = sorted(n for n, r in report.items() if any(r.get(s, {}).get("rows") for s in ("systest", "exact", "prod")))
 json.dump({"invariants": report, "red": red}, open("runs/p5/invariants-python.json", "w"), indent=1)
 gate = [n for n in red if report[n]["severity"] == "gate"]

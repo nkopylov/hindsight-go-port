@@ -1,0 +1,6 @@
+# Invariants of the harness suite that are red on Python 1.3.0 in system tests (plan P5.22; read by
+# scripts/p5/invariants-python.sh). On these tests Go may violate only what Python violates
+# (scripts/gates/systest_gate.py compares the names per test); everywhere else the invariant gates in full.
+# invariant	tests (regular expression)	deviation row
+links_semantic_self_once	test_5[23]_(bank_)?transfer\.py::	FC5-4
+queue_i6_completed_clean	test_62_operation_failures\.py::test_a_failed_operation_can_be_retried_after_the_cause_is_fixed$	FC5-3
