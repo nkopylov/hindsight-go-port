@@ -179,9 +179,12 @@ func (e *echoEngine) ResolveBankAlias(_ context.Context, _ *engine.RequestContex
 	return bankID, nil
 }
 
-func (e *echoEngine) RefuseKnowledgeBank(context.Context, *engine.RequestContext, string) error {
-	if err, ok := e.results["refuse_knowledge_bank"].(error); ok {
-		return err
+func (e *echoEngine) RefuseKnowledgeBank(_ context.Context, _ *engine.RequestContext, bankID string) error {
+	switch r := e.results["refuse_knowledge_bank"].(type) {
+	case error:
+		return r
+	case func(string) error:
+		return r(bankID)
 	}
 	return nil
 }
