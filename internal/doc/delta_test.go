@@ -669,6 +669,13 @@ func TestRequestDeltaOperations(t *testing.T) {
 			t.Fatalf("%q", s.calls[1][2].Content)
 		}
 	})
+	t.Run("delivers the retry to a strict provider", func(t *testing.T) {
+		s := &scriptedLLM{replies: []any{decoded(t, strayReply), decoded(t, goodReply)}}
+		l, err := request(s, nil)
+		if err != nil || len(s.calls) != 2 || l.Operations[0].SectionID != "s" {
+			t.Fatal(l, err)
+		}
+	})
 	t.Run("replays a validated reply as text", func(t *testing.T) {
 		s := &scriptedLLM{replies: []any{&OperationList{Operations: []Op{appendOp("gone", "ok")}}, knownSection}}
 		l, err := request(s, &prefs)
