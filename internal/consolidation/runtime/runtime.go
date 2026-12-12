@@ -81,6 +81,9 @@ func New(e *engine.Engine, emb *embeddings.Client, rec *llmtrace.Recorder, bs *b
 	if err != nil {
 		return nil, err
 	}
+	if rec != nil {
+		ce.SetRecorder(rec)
+	}
 	langs := defaultAnalyzerLanguages
 	if st.QueryAnalyzerLanguages != nil {
 		langs = *st.QueryAnalyzerLanguages

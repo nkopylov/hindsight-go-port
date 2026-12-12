@@ -1,6 +1,6 @@
 // Package trace is the recall search tracer. Every recall records its phase timings, which feed
-// the [phases] log line; the trace=true payload is not built yet (P3-D15), so a traced recall
-// answers trace: null.
+// the [phases] log line; a recall with trace=true also records the candidates of each stage and
+// answers them as its trace.
 package trace
 
 import (
@@ -11,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 )
 
@@ -18,33 +19,43 @@ import (
 type Phase struct {
 	Name     string
 	Duration time.Duration
-	Details  map[string]any
+	Details  *pyjson.OrderedMap // nil for none
 }
 
 // Diagnostic reports whether the phase is a subset of other phases, left out of the accounted sum.
 func (p Phase) Diagnostic() bool {
-	d, _ := p.Details["diagnostic"].(bool)
+	if p.Details == nil {
+		return false
+	}
+	v, _ := p.Details.Get("diagnostic")
+	d, _ := v.(bool)
 	return d
 }
 
-// Tracer collects the phases of one recall. It is safe for concurrent use.
+// Tracer collects the phases of one recall and, when enabled, its trace payload. Only AddPhase and
+// Phases are safe for concurrent use.
 type Tracer struct {
 	enabled bool
 	mu      sync.Mutex
 	phases  []Phase
+	p       payload
 }
 
 // New starts a tracer; enabled is the request's trace flag.
-func New(enabled bool) *Tracer { return &Tracer{enabled: enabled} }
+func New(enabled bool, q Query) *Tracer { return &Tracer{enabled: enabled, p: payload{query: q}} }
 
 // Enabled reports whether the request asked for a trace.
 func (t *Tracer) Enabled() bool { return t.enabled }
 
-// AddPhase records a phase in call order.
-func (t *Tracer) AddPhase(name string, d time.Duration, details map[string]any) {
+// AddPhase records a phase in call order; details are alternating keys and values.
+func (t *Tracer) AddPhase(name string, d time.Duration, details ...any) {
+	p := Phase{Name: name, Duration: d}
+	if len(details) > 0 {
+		p.Details = object(details...)
+	}
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	t.phases = append(t.phases, Phase{Name: name, Duration: d, Details: details})
+	t.phases = append(t.phases, p)
 }
 
 // Phases returns the recorded phases in call order.
@@ -109,6 +120,15 @@ func head(s string, n int) string {
 // milliseconds modulo 100000 and the first 6 digits of hex.
 func RecallID(bankID string, now time.Time, hex string) string {
 	return head(bankID, 8) + "-" + strconv.FormatInt(now.UnixMilli()%100000, 10) + "-" + head(hex, 6)
+}
+
+// StartLine announces a recall before it waits for its turn.
+func StartLine(id, query string, tags []string, tagsMatch string) string {
+	info := ""
+	if len(tags) > 0 {
+		info = ", tags=" + pyval.ReprStrings(tags) + " (" + tagsMatch + ")"
+	}
+	return fmt.Sprintf("[RECALL %s] Starting recall for query: %s...%s", id, head(query, 50), info)
 }
 
 // QueryLine opens the recall log.

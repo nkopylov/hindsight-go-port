@@ -20,7 +20,6 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/recall/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect/tools"
-	"github.com/nkopylov/hindsight-go-port/internal/rerank"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
 	"github.com/nkopylov/hindsight-go-port/internal/temporal"
@@ -62,7 +61,7 @@ func (s *Server) reflectService() (*reflect.Service, error) {
 	if err != nil {
 		return nil, err
 	}
-	ce, err := rerank.FromConfig(st, e.Config.Bank.EnableReranking)
+	ce, err := s.crossEncoder()
 	if err != nil {
 		return nil, err
 	}

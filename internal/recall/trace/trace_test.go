@@ -10,12 +10,12 @@ import (
 )
 
 func TestPhasesLogLines(t *testing.T) {
-	tr := trace.New(false)
-	tr.AddPhase("backend_acquisition", 2*time.Millisecond, nil)
-	tr.AddPhase("generate_query_embedding", 40*time.Millisecond, nil)
-	tr.AddPhase("rrf_merge", 2*time.Millisecond, map[string]any{"candidates_merged": 3})
-	tr.AddPhase("retrieval_semantic", 30*time.Millisecond, map[string]any{"diagnostic": true})
-	tr.AddPhase("connection_wait", 5*time.Millisecond, map[string]any{"diagnostic": true})
+	tr := trace.New(false, trace.Query{})
+	tr.AddPhase("backend_acquisition", 2*time.Millisecond)
+	tr.AddPhase("generate_query_embedding", 40*time.Millisecond)
+	tr.AddPhase("rrf_merge", 2*time.Millisecond, "candidates_merged", 3)
+	tr.AddPhase("retrieval_semantic", 30*time.Millisecond, "diagnostic", true)
+	tr.AddPhase("connection_wait", 5*time.Millisecond, "diagnostic", true)
 	got := tr.LogLines(100 * time.Millisecond)
 	want := []string{
 		"  [phases] generate_query_embedding=40ms, backend_acquisition=2ms, rrf_merge=2ms | accounted=44ms of 100ms",
@@ -27,9 +27,9 @@ func TestPhasesLogLines(t *testing.T) {
 }
 
 func TestPhasesRoundHalfEven(t *testing.T) {
-	tr := trace.New(false)
-	tr.AddPhase("a", 2500*time.Microsecond, nil)
-	tr.AddPhase("b", 500*time.Microsecond, nil)
+	tr := trace.New(false, trace.Query{})
+	tr.AddPhase("a", 2500*time.Microsecond)
+	tr.AddPhase("b", 500*time.Microsecond)
 	got := tr.LogLines(3500 * time.Microsecond)
 	want := []string{"  [phases] a=2ms, b=0ms | accounted=3ms of 4ms"}
 	if !slices.Equal(got, want) {
@@ -38,11 +38,11 @@ func TestPhasesRoundHalfEven(t *testing.T) {
 }
 
 func TestPhasesEmptyAndDiagnosticOnly(t *testing.T) {
-	if got := trace.New(false).LogLines(time.Second); len(got) != 0 {
+	if got := trace.New(false, trace.Query{}).LogLines(time.Second); len(got) != 0 {
 		t.Fatalf("no phases: got %q", got)
 	}
-	tr := trace.New(false)
-	tr.AddPhase("semaphore_wait", time.Millisecond, map[string]any{"diagnostic": true})
+	tr := trace.New(false, trace.Query{})
+	tr.AddPhase("semaphore_wait", time.Millisecond, "diagnostic", true)
 	if got := tr.LogLines(time.Second); len(got) != 0 {
 		t.Fatalf("diagnostic only: got %q", got)
 	}
@@ -74,9 +74,9 @@ func TestRecallLogLines(t *testing.T) {
 }
 
 func TestPhasesKeptInOrder(t *testing.T) {
-	tr := trace.New(true)
-	tr.AddPhase("x", time.Millisecond, nil)
-	tr.AddPhase("y", 3*time.Millisecond, map[string]any{"diagnostic": true})
+	tr := trace.New(true, trace.Query{})
+	tr.AddPhase("x", time.Millisecond)
+	tr.AddPhase("y", 3*time.Millisecond, "diagnostic", true)
 	ph := tr.Phases()
 	if len(ph) != 2 || ph[0].Name != "x" || ph[1].Name != "y" || !ph[1].Diagnostic() || ph[0].Diagnostic() {
 		t.Fatalf("phases %+v", ph)

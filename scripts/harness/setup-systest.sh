@@ -28,6 +28,9 @@ Files $scratch/tag/hindsight-system-tests/uv.lock and harness/systest/uv.lock di
 Only in harness/systest/hindsight_system_tests: harness.py
 Only in harness/systest: HARNESS.md
 Only in harness/systest: env-phase4.patch
+Only in harness/systest: p5-pages-skip.tsv
+Only in harness/systest: p5-pages.txt
+Only in harness/systest: p5-rerank.txt
 Only in harness/systest: phase4-prod.txt
 Only in harness/systest: phase4-racy.tsv
 Only in harness/systest: phase4-skip.tsv"

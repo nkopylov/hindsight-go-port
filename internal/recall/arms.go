@@ -133,6 +133,8 @@ type CombinedArms struct {
 	BM25     []*RetrievalResult
 	Graph    []*RetrievalResult
 	Temporal []*RetrievalResult
+	// ByType is each fact type's own candidates, before they were combined.
+	ByType map[string]*Arms
 }
 
 func scoreOrZero(p *float64) float64 {
@@ -151,7 +153,7 @@ func sortDesc(rs []*RetrievalResult, score func(*RetrievalResult) *float64) {
 // CombineArms concatenates the arms of factTypes in that order (a repeated type contributes
 // again) and stable-sorts each arm by its score, descending.
 func CombineArms(factTypes []string, byType map[string]*Arms) CombinedArms {
-	var out CombinedArms
+	out := CombinedArms{ByType: byType}
 	for _, ft := range factTypes {
 		a := byType[ft]
 		if a == nil {

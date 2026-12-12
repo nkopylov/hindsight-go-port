@@ -8,6 +8,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
+	"github.com/nkopylov/hindsight-go-port/internal/rerank"
 )
 
 // llmTrace is the process's llm_requests recorder, shared by every route that calls a model.
@@ -41,4 +42,19 @@ func (s *Server) embeddings() (*embeddings.Client, error) {
 		}
 	}
 	return emb, nil
+}
+
+// crossEncoder is the process's reranker, traced to llmTrace; its cooldowns and request caps are
+// shared by every route that recalls.
+func (s *Server) crossEncoder() (*rerank.CrossEncoder, error) {
+	if s.reranker == nil {
+		c := s.d.Engine.Config
+		ce, err := rerank.FromConfig(&c.Static, c.Bank.EnableReranking)
+		if err != nil {
+			return nil, err
+		}
+		ce.SetRecorder(s.llmTrace())
+		s.reranker = ce
+	}
+	return s.reranker, nil
 }

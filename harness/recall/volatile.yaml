@@ -2,9 +2,6 @@
 # Path segments are object keys, "[]" for any array element, "*" for any key. Every key needs a
 # reason and the docs/deviations.md row that accepts it (G3-J: TestAcceptedHaveDeviation).
 keys:
-  - path: trace
-    reason: the trace=true payload is not ported yet; the Go server answers trace null (phase 5)
-    deviation: P3-D15
   - path: trace.summary.total_duration_seconds
     reason: wall-clock duration of the whole search (time.perf_counter), different in every run
     deviation: P3-D10

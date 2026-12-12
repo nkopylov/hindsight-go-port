@@ -21,7 +21,6 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/recall/pipeline"
-	"github.com/nkopylov/hindsight-go-port/internal/rerank"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
 	"github.com/nkopylov/hindsight-go-port/internal/temporal"
@@ -49,7 +48,7 @@ func (s *Server) registerRecall() error {
 	}
 	e := s.d.Engine
 	st := &e.Config.Static
-	ce, err := rerank.FromConfig(st, e.Config.Bank.EnableReranking)
+	ce, err := s.crossEncoder()
 	if err != nil {
 		return err
 	}
@@ -196,6 +195,12 @@ func (rc *recaller) recall(w http.ResponseWriter, r *http.Request, b *binding.Bo
 	if err := includedResponse(&resp, req, res); err != nil {
 		writeRecallError(w, r, bankID, err)
 		return
+	}
+	if res.Trace != nil {
+		resp.Trace = &apiresp.Object{}
+		for k, v := range res.Trace.All() {
+			resp.Trace.Set(k, apiresp.Any{V: v})
+		}
 	}
 	writeModel(w, resp)
 }

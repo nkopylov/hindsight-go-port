@@ -1,0 +1,117 @@
+package config
+
+import (
+	"fmt"
+	"strconv"
+)
+
+// RerankMember is one reranker of the failover chain, with the settings of the providers the
+// port calls. Member 0 is the unindexed HINDSIGHT_API_RERANKER_* configuration; members 1..N read
+// HINDSIGHT_API_RERANKER_<n>_* alone and inherit nothing from the primary or the shared keys.
+type RerankMember struct {
+	Index                 int     `json:"index"`
+	Provider              string  `json:"provider"`
+	MaxTokensPerCandidate *int    `json:"max_tokens_per_candidate"`
+	CohereAPIKey          *string `json:"cohere_api_key"`
+	CohereModel           string  `json:"cohere_model"`
+	CohereBaseURL         *string `json:"cohere_base_url"`
+	CohereTimeout         float64 `json:"cohere_timeout"`
+	CohereMaxConcurrent   int     `json:"cohere_max_concurrent"`
+	OpenrouterAPIKey      *string `json:"openrouter_api_key"`
+	OpenrouterModel       string  `json:"openrouter_model"`
+	OpenrouterBaseURL     string  `json:"openrouter_base_url"`
+	OpenrouterTimeout     float64 `json:"openrouter_timeout"`
+	ZeroentropyAPIKey     *string `json:"zeroentropy_api_key"`
+	ZeroentropyModel      string  `json:"zeroentropy_model"`
+	ZeroentropyBaseURL    *string `json:"zeroentropy_base_url"`
+	ZeroentropyTimeout    float64 `json:"zeroentropy_timeout"`
+	SiliconflowAPIKey     *string `json:"siliconflow_api_key"`
+	SiliconflowModel      string  `json:"siliconflow_model"`
+	SiliconflowBaseURL    string  `json:"siliconflow_base_url"`
+	SiliconflowTimeout    float64 `json:"siliconflow_timeout"`
+}
+
+// EnvName is the variable the member reads suffix from.
+func (m RerankMember) EnvName(suffix string) string {
+	if m.Index == 0 {
+		return "HINDSIGHT_API_RERANKER_" + suffix
+	}
+	return "HINDSIGHT_API_RERANKER_" + strconv.Itoa(m.Index) + "_" + suffix
+}
+
+// RerankerChain is the primary reranker followed by the indexed members.
+func (s *StaticConfig) RerankerChain() []RerankMember {
+	return append([]RerankMember{{
+		Provider: s.RerankerProvider, MaxTokensPerCandidate: s.RerankerMaxTokensPerCandidate,
+		CohereAPIKey: s.RerankerCohereAPIKey, CohereModel: s.RerankerCohereModel, CohereBaseURL: s.RerankerCohereBaseURL,
+		CohereTimeout: s.RerankerCohereTimeout, CohereMaxConcurrent: s.RerankerCohereMaxConcurrent,
+		OpenrouterAPIKey: s.RerankerOpenrouterAPIKey, OpenrouterModel: s.RerankerOpenrouterModel,
+		OpenrouterBaseURL: s.RerankerOpenrouterBaseURL, OpenrouterTimeout: s.RerankerOpenrouterTimeout,
+		ZeroentropyAPIKey: s.RerankerZeroentropyAPIKey, ZeroentropyModel: s.RerankerZeroentropyModel,
+		ZeroentropyBaseURL: s.RerankerZeroentropyBaseURL, ZeroentropyTimeout: s.RerankerZeroentropyTimeout,
+		SiliconflowAPIKey: s.RerankerSiliconflowAPIKey, SiliconflowModel: s.RerankerSiliconflowModel,
+		SiliconflowBaseURL: s.RerankerSiliconflowBaseURL, SiliconflowTimeout: s.RerankerSiliconflowTimeout,
+	}}, s.RerankerMembers...)
+}
+
+func (p *parser) memberOptInt(name string, def *int) *int {
+	raw := p.env(name)
+	if raw == nil || pyStrip(*raw) == "" {
+		return def
+	}
+	n, err := parsePyInt(*raw)
+	if err != nil {
+		p.fail(fmt.Sprintf("Invalid %s: expected an integer, got %s", name, pyRepr(*raw)))
+	}
+	return &n
+}
+
+func (p *parser) memberFloat(name string, def float64) float64 {
+	raw := p.env(name)
+	if raw == nil || pyStrip(*raw) == "" {
+		return def
+	}
+	f, err := parsePyFloat(*raw)
+	if err != nil {
+		p.fail(fmt.Sprintf("Invalid %s: expected a number, got %s", name, pyRepr(*raw)))
+	}
+	return f
+}
+
+// customRerankerMembers reads the members of index 1, 2, ... up to the first index without a
+// provider.
+func (p *parser) customRerankerMembers() []RerankMember {
+	members := []RerankMember{}
+	for index := 1; ; index++ {
+		m := RerankMember{Index: index}
+		env := func(suffix string) *string { return orNone(p.env(m.EnvName(suffix))) }
+		str := func(suffix, def string) string { return orStr(env(suffix), def) }
+		if m.Provider = str("PROVIDER", ""); m.Provider == "" {
+			return members
+		}
+		const timeout = 60.0
+		m.MaxTokensPerCandidate = p.memberOptInt(m.EnvName("MAX_TOKENS_PER_CANDIDATE"),
+			p.memberOptInt(m.EnvName("LITELLM_MAX_TOKENS_PER_DOC"), nil))
+		m.CohereAPIKey = env("COHERE_API_KEY")
+		m.CohereModel = str("COHERE_MODEL", "rerank-english-v3.0")
+		m.CohereBaseURL = env("COHERE_BASE_URL")
+		m.CohereTimeout = p.memberFloat(m.EnvName("COHERE_TIMEOUT"), timeout)
+		m.CohereMaxConcurrent = *p.memberOptInt(m.EnvName("COHERE_MAX_CONCURRENT"), ptr(16))
+		m.OpenrouterAPIKey = env("OPENROUTER_API_KEY")
+		m.OpenrouterModel = str("OPENROUTER_MODEL", "cohere/rerank-v3.5")
+		m.OpenrouterBaseURL = str("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1/rerank")
+		m.OpenrouterTimeout = p.memberFloat(m.EnvName("OPENROUTER_TIMEOUT"), timeout)
+		m.ZeroentropyAPIKey = env("ZEROENTROPY_API_KEY")
+		m.ZeroentropyModel = str("ZEROENTROPY_MODEL", "zerank-2")
+		m.ZeroentropyBaseURL = env("ZEROENTROPY_BASE_URL")
+		m.ZeroentropyTimeout = p.memberFloat(m.EnvName("ZEROENTROPY_TIMEOUT"), timeout)
+		m.SiliconflowAPIKey = env("SILICONFLOW_API_KEY")
+		m.SiliconflowModel = str("SILICONFLOW_MODEL", "BAAI/bge-reranker-v2-m3")
+		m.SiliconflowBaseURL = str("SILICONFLOW_BASE_URL", "https://api.siliconflow.cn/v1")
+		m.SiliconflowTimeout = p.memberFloat(m.EnvName("SILICONFLOW_TIMEOUT"), timeout)
+		members = append(members, m)
+		if p.failed() {
+			return members
+		}
+	}
+}

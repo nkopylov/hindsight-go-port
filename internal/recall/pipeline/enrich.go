@@ -76,7 +76,7 @@ func (s *Service) preferObservations(ctx context.Context, st settings, scored []
 			}
 		}
 	}
-	st.tracer.AddPhase("prefer_observations_dedup", clock.Since(dedupStart), map[string]any{"observations_considered": len(observations)})
+	st.tracer.AddPhase("prefer_observations_dedup", clock.Since(dedupStart), "observations_considered", len(observations))
 	superseded := map[string]bool{}
 	for _, sr := range observations {
 		for _, id := range sr.Retrieval().SourceMemoryIDs {

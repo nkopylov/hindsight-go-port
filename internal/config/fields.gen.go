@@ -292,6 +292,7 @@ type StaticConfig struct {
 	RerankerGoogleProjectID                   *string        `py:"reranker_google_project_id"`
 	RerankerGoogleServiceAccountKey           *string        `py:"reranker_google_service_account_key"`
 	RerankerGoogleTimeout                     float64        `py:"reranker_google_timeout"`
+	RerankerMembers                           []RerankMember `py:"reranker_members"`
 	DecisionModelProvider                     string         `py:"decision_model_provider"`
 	DecisionModelAPIKey                       *string        `py:"decision_model_api_key"`
 	DecisionModelModel                        *string        `py:"decision_model_model"`
@@ -887,6 +888,7 @@ func (p *parser) readFields(c *Config) {
 	c.Static.RerankerGoogleProjectID = orOptStr(p.env("HINDSIGHT_API_RERANKER_GOOGLE_PROJECT_ID"), p.env("HINDSIGHT_API_LLM_VERTEXAI_PROJECT_ID"))
 	c.Static.RerankerGoogleServiceAccountKey = orOptStr(p.env("HINDSIGHT_API_RERANKER_GOOGLE_SERVICE_ACCOUNT_KEY"), p.env("HINDSIGHT_API_LLM_VERTEXAI_SERVICE_ACCOUNT_KEY"))
 	c.Static.RerankerGoogleTimeout = p.floatEnv("HINDSIGHT_API_RERANKER_GOOGLE_TIMEOUT", 60.0)
+	c.Static.RerankerMembers = p.customRerankerMembers()
 	c.Static.DecisionModelProvider = orStr(p.env("HINDSIGHT_API_DECISION_MODEL_PROVIDER"), "none")
 	c.Static.DecisionModelAPIKey = orNone(p.env("HINDSIGHT_API_DECISION_MODEL_API_KEY"))
 	c.Static.DecisionModelModel = orNone(p.env("HINDSIGHT_API_DECISION_MODEL_MODEL"))
@@ -1698,6 +1700,7 @@ var Fields = []Field{
 	{Name: "file_parser_markitdown_ocr_model", Env: "HINDSIGHT_API_FILE_PARSER_MARKITDOWN_OCR_MODEL", Configurable: false, Credential: false},
 	{Name: "file_parser_markitdown_ocr_prompt", Env: "HINDSIGHT_API_FILE_PARSER_MARKITDOWN_OCR_PROMPT", Configurable: false, Credential: false},
 	{Name: "file_parser_markitdown_ocr_default_headers", Env: "HINDSIGHT_API_FILE_PARSER_MARKITDOWN_OCR_DEFAULT_HEADERS", Configurable: false, Credential: false},
+	{Name: "reranker_members", Env: "", Configurable: false, Credential: true},
 	{Name: "bm25_max_query_terms", Env: "HINDSIGHT_API_BM25_MAX_QUERY_TERMS", Configurable: false, Credential: false},
 	{Name: "bm25_selective_terms", Env: "HINDSIGHT_API_BM25_SELECTIVE_TERMS", Configurable: false, Credential: false},
 	{Name: "webhook_allowed_hosts", Env: "HINDSIGHT_API_WEBHOOK_ALLOWED_HOSTS", Configurable: false, Credential: false},
@@ -1804,7 +1807,6 @@ var Dropped = []string{
 	"consolidation_llm_strategy",
 	"mental_model_refresh_llm_members",
 	"mental_model_refresh_llm_strategy",
-	"reranker_members",
 	"kb_embeddings_dimensions",
 	"kb_disabled_media_types",
 	"kb_text_embeddings",
@@ -2602,6 +2604,7 @@ var CustomFields = []string{
 	"embeddings_max_input_tokens",
 	"reranker_max_tokens_per_candidate",
 	"recall_strategy_boosts",
+	"reranker_members",
 	"decision_model_timeout",
 	"decision_model_max_concurrent",
 	"decision_model_max_request_tokens",
