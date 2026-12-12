@@ -571,6 +571,7 @@ Python не стартует (config.py:5039–5046), а при резерве 1
 - Проверка: golden JSON от Python на корпусе (синтетика, LoCoMo после консолидации, C-сценарии) — побайтно;
   перенос `test_observation_tree.py` (18), `test_observation_tree_api.py` (5). Если побайтность недостижима из-за
   float — строка DV4-12 с примером и допуск на `round(…, 9)`-ключах.
+- Факт (2026-12-12): `internal/observationtree` (порядок numpy воспроизведён, `log` корректно округлён), `GET /observations/tree`; golden-корпус `testdata/obstree` (49 банков: синтетика, дампы фазы 0 вкл. LoCoMo после консолидации, C-снимки) — 49/49 побайтно, oracle 5000 банков — 0 расхождений, `hsrun pair` 18 запросов — 0; перенос 18 + 3 (2 skip); BLAS-порядок — DV4-12 без допуска; отчёт `docs/reports/phase-4/P4.24.md`.
 
 ### Трек M — модели TLA+
 
