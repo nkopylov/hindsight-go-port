@@ -24,7 +24,7 @@ On the server:
 | `/etc/systemd/system/hindsight-go.service` | Go unit (`User=openclaw`, `MemoryMax=400M`; `Requires=` and `After=hindsight.service`) |
 | `/etc/systemd/system/hsfront.service` | hsfront unit; its log goes to journald (`journalctl -u hsfront -o cat`) |
 | `/etc/systemd/system/hindsight.service.d/hybrid-port.{conf,env}` | Python on 8889; the drop-in has nothing else |
-| `/home/openclaw/.hindsight-go/env` | Go's settings on top of `/home/openclaw/.hindsight-server/env` |
+| `/home/openclaw/.hindsight-go/env` | Go's settings on top of `/home/openclaw/.hindsight-server/env`. `HINDSIGHT_GO_SERVE_MCP=false` makes Go answer 501 on `/mcp`, so hsfront sends MCP to Python (P5-DV-20) |
 | `/home/openclaw/.hindsight-go/worker.env` | Optional, not installed by deploys and kept by them: `HINDSIGHT_GO_WORKER_SKIP_TYPES` (see the consolidation switch below) |
 | `/home/openclaw/.hindsight-go/hsfront.env` | `HSFRONT_PYTHON_ROUTES`: routes pinned to Python. The first deploy installs it empty, and later deploys leave it alone. `pin.sh` changes it. |
 | `hindsight-backup.{service,timer}`, `/usr/local/sbin/hindsight-backup` | Daily at 03:00 UTC: `pg_dump -Fc` into `/root/backups/hindsight`, keeps 14 of each kind |

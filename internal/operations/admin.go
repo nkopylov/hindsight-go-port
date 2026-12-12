@@ -5,16 +5,21 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"unicode/utf8"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 )
 
 func parseID(operationID string) (uuid.UUID, error) {
 	u, ok := ParseUUID(operationID)
 	if !ok {
+		if h := uuidDigits(operationID); utf8.RuneCountInString(h) == 32 {
+			return u, &engine.ErrValue{Msg: "invalid literal for int() with base 16: " + pyval.Repr(h)}
+		}
 		return u, &engine.ErrValue{Msg: "badly formed hexadecimal UUID string"}
 	}
 	return u, nil

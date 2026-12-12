@@ -1,0 +1,350 @@
+# Differential corpus of the MCP tools (plan P5.29), played by tools/mcpdiff against two servers, once on
+# the bank-id endpoint (/mcp/, every call carries bank_id) and once on the session-bank endpoint
+# (/mcp/<bank>/), each time on a fresh copy of the seed. Calls run in order, one clock tick apart.
+#
+# A call: id, tool, args; bank (default p1-docs); capture {name: path} reads the result object, ${name} uses
+# it in later args; mode: only that endpoint; session_bank: send X-Bank-Id and no bank_id argument;
+# text: error-key compares only that an error payload came back (deviation in why); mask: regexes blanked on
+# both sides; ties: {list, by} compares runs of list items with equal `by` in any order, when the query has no
+# tiebreak; pending: not played, with the reason.
+# Beside the calls below the player generates, per tool: `invalid` (arguments the schema refuses),
+# `minimal` on a knowledge bank, and `minimal` on a bank that does not exist (one bank per tool).
+version: 1
+
+setup_sql:
+  - "INSERT INTO banks (bank_id, name, kind) VALUES ('mc-kb', 'Shelf', 'knowledge')"
+  - "INSERT INTO bank_aliases (alias, bank_id) VALUES ('mc-alias', 'p1-docs')"
+
+minimal:
+  retain: {content: "Кедр Белкина repairs the ferry engine on Fridays."}
+  sync_retain: {content: "Кедр Белкина repairs the ferry engine on Fridays."}
+  recall: {query: "ferry engine"}
+  reflect: {query: "Who repairs the ferry engine?"}
+  list_mental_models: {}
+  get_mental_model: {mental_model_id: mm-trip}
+  create_mental_model: {name: "Ferry", source_query: "Who repairs the ferry?"}
+  update_mental_model: {mental_model_id: mm-trip, name: "Renamed"}
+  delete_mental_model: {mental_model_id: mm-trip}
+  refresh_mental_model: {mental_model_id: mm-trip}
+  clear_mental_model: {mental_model_id: mm-trip}
+  list_directives: {}
+  create_directive: {name: "Tone", content: "Be brief."}
+  delete_directive: {directive_id: 00000000-0000-4000-8000-00000000d1d1}
+  list_memories: {}
+  get_memory: {memory_id: 00000000-0000-4000-8000-00000000d1d1}
+  update_memory: {memory_id: 00000000-0000-4000-8000-00000000d1d1, text: "Changed."}
+  invalidate_memory: {memory_id: 00000000-0000-4000-8000-00000000d1d1}
+  list_documents: {}
+  get_document: {document_id: trip-notes}
+  delete_document: {document_id: trip-notes}
+  list_operations: {}
+  get_operation: {operation_id: 00000000-0000-4000-8000-000000000101}
+  cancel_operation: {operation_id: 00000000-0000-4000-8000-000000000103}
+  list_tags: {}
+  get_bank: {}
+  get_bank_stats: {}
+  update_bank: {name: "Ferry crew"}
+  delete_bank: {}
+  clear_memories: {}
+  get_page_tree: {}
+  search_pages: {query: "ferry"}
+  get_page: {page_id: kp-none}
+  create_page_folder: {name: "Crew"}
+  create_page: {name: "Engine", source_query: "Who repairs the engine?"}
+  update_page_node: {node_id: kp-none, name: "Renamed"}
+  delete_page_node: {node_id: kp-none}
+
+invalid:
+  retain: {}
+  sync_retain: {content: "x", tags: 5}
+  recall: {query: "x", types: ["opinion", 7]}
+  reflect: {query: "x", max_tokens: "many"}
+  list_banks: {limit: "many"}
+  create_bank: {}
+  list_mental_models: {tags: 5}
+  get_mental_model: {mental_model_id: mm-trip, detail: 3}
+  create_mental_model: {name: "n", source_query: "q", trigger: {unknown_field: 1}}
+  update_mental_model: {name: "n"}
+  delete_mental_model: {}
+  refresh_mental_model: {mental_model_id: [1]}
+  clear_mental_model: {}
+  list_directives: {active_only: "perhaps"}
+  create_directive: {name: "n"}
+  delete_directive: {}
+  list_memories: {offset: "x"}
+  get_memory: {}
+  update_memory: {text: "x"}
+  invalidate_memory: {memory_id: "x", restore: "perhaps"}
+  list_documents: {limit: "x"}
+  get_document: {}
+  delete_document: {}
+  list_operations: {exclude_parents: "perhaps"}
+  get_operation: {}
+  cancel_operation: {}
+  list_tags: {limit: [1]}
+  get_bank: {bank_id: 5}
+  get_bank_stats: {bank_id: 5}
+  update_bank: {config_updates: 5}
+  delete_bank: {bank_id: [1]}
+  clear_memories: {type: 5}
+  get_page_tree: {bank_id: 5}
+  search_pages: {}
+  get_page: {}
+  create_page_folder: {}
+  create_page: {name: "n"}
+  update_page_node: {name: "n"}
+  delete_page_node: {}
+
+# Outcomes the reference cannot produce for a tool (on one endpoint with @mode), so the coverage check does
+# not ask for them.
+na:
+  retain: {notfound: "the first write creates the bank"}
+  sync_retain: {notfound: "the first write creates the bank"}
+  reflect: {notfound: "reflect creates the bank (F-P5-6)"}
+  list_banks: {notfound: "no target"}
+  create_bank: {notfound: "creates its target"}
+  create_mental_model: {notfound: "the first write creates the bank"}
+  create_directive: {notfound: "the first write creates the bank"}
+  update_bank: {notfound: "the tool creates a missing bank"}
+  delete_bank: {notfound: "deleting a missing bank reports zero counts", invalid@single: "takes no arguments there"}
+  get_bank: {invalid@single: "takes no arguments there"}
+  get_page_tree: {invalid@single: "takes no arguments there"}
+  clear_memories: {notfound: "clearing a missing bank reports zero counts"}
+  delete_document: {notfound: "deleting a missing document reports zero counts"}
+
+calls:
+  # --- banks -------------------------------------------------------------------------------------
+  - {id: banks-all, tool: list_banks, args: {}}
+  - {id: banks-page, tool: list_banks, args: {limit: 1, offset: 1}}
+  - {id: banks-zero, tool: list_banks, args: {limit: 0}}
+  - {id: banks-negative, tool: list_banks, args: {limit: -3, offset: -1}}
+  - {id: banks-cap, tool: list_banks, args: {limit: 5000}}
+  - {id: banks-query, tool: list_banks, args: {query: "PHASE one"}}
+  - {id: banks-query-alias, tool: list_banks, args: {query: "mc-ali"}}
+  - {id: banks-query-none, tool: list_banks, args: {query: "nothing like it"}}
+  - {id: banks-db-error, tool: list_banks, args: {query: "a\0b"}, text: error-key, why: P5-D5}
+  - {id: create-plain, tool: create_bank, args: {bank_id: mc-plain}}
+  - {id: create-again, tool: create_bank, args: {bank_id: mc-plain}}
+  - {id: create-named, tool: create_bank, args: {bank_id: mc-named, name: "Имя — «x»", mission: "Remember ferries.\nNothing else."}}
+  - {id: create-mission-only, tool: create_bank, args: {bank_id: mc-named, mission: "Remember trams."}}
+  - {id: create-bad-id, tool: create_bank, args: {bank_id: "a/b"}}
+  - {id: create-empty-id, tool: create_bank, args: {bank_id: ""}}
+  - {id: bank-get, tool: get_bank, args: {}}
+  - {id: bank-get-session, tool: get_bank, args: {}, session_bank: true, mode: multi}
+  - {id: bank-get-alias, tool: get_bank, args: {}, bank: mc-alias}
+  - {id: stats, tool: get_bank_stats, args: {}}
+  - {id: stats-other, tool: get_bank_stats, args: {}, bank: p1-other}
+  - {id: update-name, tool: update_bank, args: {name: "Crew"}, bank: mc-upd}
+  - {id: update-mission, tool: update_bank, args: {mission: "Know the crew."}, bank: mc-upd}
+  - {id: update-config, tool: update_bank, args: {config_updates: {disposition_empathy: 5, enable_observations: false, retain_mission: "Only ferries"}}, bank: mc-upd}
+  - {id: update-mission-kept, tool: update_bank, args: {mission: "ignored", config_updates: {reflect_mission: "wins"}}, bank: mc-upd}
+  - {id: update-config-string, tool: update_bank, args: {config_updates: "{\"disposition_empathy\": 2}"}, bank: mc-upd}
+  - {id: update-empty, tool: update_bank, args: {}, bank: mc-upd}
+  - {id: update-unknown-field, tool: update_bank, args: {config_updates: {no_such_setting: 1}}, bank: mc-upd}
+  - {id: update-bad-value, tool: update_bank, args: {config_updates: {disposition_empathy: 99}}, bank: mc-upd}
+  - {id: update-credential, tool: update_bank, args: {config_updates: {llm_api_key: "x"}}, bank: mc-upd}
+  - {id: update-read-back, tool: get_bank, args: {}, bank: mc-upd}
+
+  # --- retain, recall, reflect --------------------------------------------------------------------
+  - {id: sync-one, tool: sync_retain, bank: mc-mem, args: {content: "Кедр Белкина repairs the ferry engine on Fridays. Mats Öberg paints the hull in May."}}
+  - id: sync-full
+    tool: sync_retain
+    bank: mc-mem
+    args: {content: "Ilse Varga steers the night ferry to Holm.", context: "crew roster", timestamp: "2026-02-01T10:30:00Z",
+           tags: ["crew", "night"], metadata: {source: log, page: "7"}, document_id: "roster/1"}
+  - {id: sync-naive-time, tool: sync_retain, bank: mc-mem, args: {content: "The slipway was repaired.", timestamp: "2026-01-05T08:00:00", document_id: slip}}
+  - {id: sync-offset-time, tool: sync_retain, bank: mc-mem, args: {content: "The crane was moved to Holm.", timestamp: "2026-01-06T08:00:00+05:30", document_id: crane, tags: []}}
+  - {id: sync-replace, tool: sync_retain, bank: mc-mem, args: {content: "The slipway was rebuilt in oak.", document_id: slip, tags: "[\"yard\"]"}}
+  - {id: sync-blank, tool: sync_retain, bank: mc-mem, args: {content: " \n "}}
+  - {id: sync-bad-time, tool: sync_retain, bank: mc-mem, args: {content: "x", timestamp: "last week"}}
+  - {id: sync-placeholder-time, tool: sync_retain, bank: mc-mem, args: {content: "x", timestamp: "0001-01-01T00:00:00"}}
+  - {id: sync-unknown-strategy, tool: sync_retain, bank: mc-mem, args: {content: "The winch is red.", strategy: nope, document_id: winch}}
+  - {id: sync-unknown-key, tool: sync_retain, bank: mc-mem, args: {content: "The buoy is green.", colour: green, document_id: buoy}}
+  - {id: sync-session, tool: sync_retain, bank: mc-sess, args: {content: "Tove Lind rings the bell."}, session_bank: true, mode: multi}
+  - {id: async-one, tool: retain, bank: mc-async, args: {content: "Кедр Белкина repairs the ferry engine."}, capture: {op: operation_id}}
+  - {id: async-full, tool: retain, bank: mc-async, args: {content: "Mats paints.", context: work, timestamp: "2026-02-03T10:00:00+01:00", tags: [a, b], metadata: {k: v}, document_id: d1, strategy: exact, update_mode: replace}}
+  - {id: async-append, tool: retain, bank: mc-async, args: {content: "Mats paints again.", document_id: d1, update_mode: append}}
+  - {id: async-append-no-doc, tool: retain, bank: mc-async, args: {content: "Mats paints again.", update_mode: append}}
+  - {id: async-bad-mode, tool: retain, bank: mc-async, args: {content: "Mats paints again.", document_id: d1, update_mode: merge}}
+  - {id: async-nul, tool: retain, bank: mc-async, args: {content: "a\0b", document_id: "d\0z", metadata: {"k\0": "v\0"}}}
+  - {id: async-blank, tool: retain, bank: mc-async, args: {content: ""}}
+  - {id: async-bad-time, tool: retain, bank: mc-async, args: {content: "x", timestamp: "2026-13-01"}}
+  - {id: async-bad-bank, tool: retain, bank: "bad id\n", args: {content: "x"}, mode: multi}
+  - {id: async-op, tool: get_operation, bank: mc-async, args: {operation_id: "${op}"}}
+  - {id: async-op-upper, tool: get_operation, bank: mc-async, args: {operation_id: "urn:uuid:${op}"}}
+  - {id: async-ops, tool: list_operations, bank: mc-async, args: {}, ties: {list: operations, by: created_at}}
+  - {id: async-ops-no-parents, tool: list_operations, bank: mc-async, args: {exclude_parents: true, limit: 2, offset: 1}, ties: {list: operations, by: created_at}}
+  - {id: recall-plain, tool: recall, bank: mc-mem, args: {query: "Who repairs the ferry engine?"}}
+  - {id: recall-types, tool: recall, bank: mc-mem, args: {query: "Ilse Varga steers the night ferry to Holm", types: [world], budget: low}}
+  - {id: recall-no-types, tool: recall, bank: mc-mem, args: {query: "ferry", types: []}}
+  - {id: recall-opinion, tool: recall, bank: mc-mem, args: {query: "ferry", types: [opinion]}}
+  - {id: recall-bad-type, tool: recall, bank: mc-mem, args: {query: "ferry", types: [rumour]}}
+  - {id: recall-include, tool: recall, bank: mc-mem, args: {query: "night ferry to Holm", include_chunks: true, include_entities: true, include_source_facts: true}}
+  - {id: recall-small-chunks, tool: recall, bank: mc-mem, args: {query: "night ferry to Holm", include_chunks: true, max_chunk_tokens: 3, include_entities: true, max_entity_tokens: 1}}
+  - {id: recall-small, tool: recall, bank: mc-mem, args: {query: "Ilse Varga steers the night ferry to Holm", max_tokens: 40, budget: MID}}
+  - {id: recall-tags, tool: recall, bank: mc-mem, args: {query: "Ilse Varga steers the night ferry to Holm", tags: [crew], tags_match: any_strict}}
+  - {id: recall-tag-groups, tool: recall, bank: mc-mem, args: {query: "Ilse Varga steers the night ferry to Holm", tag_groups: [{or: [{tags: [crew], match: all_strict}, {not: {tags: [yard]}}]}]}}
+  - {id: recall-tags-both, tool: recall, bank: mc-mem, args: {query: "ferry", tags: [crew], tag_groups: [{tags: [crew]}]}}
+  - {id: recall-bad-group, tool: recall, bank: mc-mem, args: {query: "ferry", tag_groups: [{tag: crew}]}, text: error-key, why: P5-DV-14}
+  - {id: recall-time, tool: recall, bank: mc-mem, args: {query: "what happened in January?", query_timestamp: "2026-02-15T12:00:00Z"}}
+  - {id: recall-bad-time, tool: recall, bank: mc-mem, args: {query: "ferry", query_timestamp: "soon"}}
+  - {id: recall-window, tool: recall, bank: mc-mem, args: {query: "The slipway was rebuilt in oak", temporal_window: {start: "2026-01-01T00:00:00Z", end: "2026-01-31T00:00:00Z"}}}
+  - {id: recall-window-inverted, tool: recall, bank: mc-mem, args: {query: "repairs", temporal_window: {start: "2026-02-01T00:00:00Z", end: "2026-01-01T00:00:00Z"}}, text: error-key, why: P5-DV-14}
+  - {id: recall-min-scores, tool: recall, bank: mc-mem, args: {query: "Ilse Varga steers the night ferry to Holm", min_scores: {semantic: 0.99}}}
+  - {id: recall-min-scores-final, tool: recall, bank: mc-mem, args: {query: "Who repairs the ferry engine?", min_scores: {final: 0.5, reranker: 0.2}}}
+  - {id: recall-bad-scores, tool: recall, bank: mc-mem, args: {query: "ferry engine", min_scores: {semantic: high}}, text: error-key, why: P5-DV-14}
+  - {id: recall-rerank, tool: recall, bank: mc-mem, args: {query: "ferry engine", rerank: {prune: true, dedup: false}}}
+  - {id: recall-observations, tool: recall, args: {query: "Lisbon trip", prefer_observations: true, include_source_facts: true, max_source_facts_tokens: 60}}
+  - {id: recall-seed, tool: recall, args: {query: "Ярослава Тимофеевна Белкина записалась в хор при районной библиотеке", prefer_observations: false, include_entities: true, include_chunks: true}}
+  - {id: recall-empty-query, tool: recall, bank: mc-mem, args: {query: ""}}
+  - {id: recall-unknown-budget, tool: recall, bank: mc-mem, args: {query: "Ilse Varga steers the night ferry to Holm", budget: endless}}
+  - {id: reflect-plain, tool: reflect, bank: mc-mem, args: {query: "Who repairs the ferry engine?"}}
+  - {id: reflect-evidence, tool: reflect, bank: mc-mem, args: {query: "Who repairs the ferry engine?", context: "Asked by the harbour master", budget: HIGH, include_based_on: true}}
+  - {id: reflect-trace, tool: reflect, bank: mc-mem, args: {query: "Who repairs the ferry engine?", include_based_on: true, include_trace: true, tags: [crew], tags_match: any}, mask: ['"(duration_ms|started_at_ms)": ?\d+']}
+  - {id: reflect-schema, tool: reflect, bank: mc-mem, args: {query: "Who repairs the ferry engine?", response_schema: {type: object, properties: {summary: {type: string}, count: {type: integer}}, required: [summary]}}}
+  - {id: reflect-schema-invalid, tool: reflect, bank: mc-mem, args: {query: "Who repairs it?", response_schema: {type: nonsense}}}
+  - {id: reflect-blank, tool: reflect, bank: mc-mem, args: {query: "  "}}
+
+  # --- memories, documents, tags ------------------------------------------------------------------
+  - {id: memories-all, tool: list_memories, args: {limit: 5}, capture: {mem: items.0.id}}
+  - {id: memories-observations, tool: list_memories, args: {type: observation, limit: 3}, capture: {obs: items.0.id}}
+  - {id: memories-search, tool: list_memories, args: {q: "tram", limit: 4, offset: 1}}
+  - {id: memories-tags, tool: list_memories, args: {tags: [travel], tags_match: all_strict, limit: 2}}
+  - {id: memories-tags-exact, tool: list_memories, args: {tags: [], tags_match: exact, limit: 2}}
+  - {id: memories-bad-type, tool: list_memories, args: {type: rumour}}
+  - {id: memories-bad-match, tool: list_memories, args: {tags: [travel], tags_match: some}}
+  - {id: memories-negative, tool: list_memories, args: {limit: -1}}
+  - {id: memories-cap, tool: list_memories, args: {limit: 100000}, bank: mc-mem}
+  - {id: memory-get, tool: get_memory, args: {memory_id: "${mem}"}}
+  - {id: memory-get-observation, tool: get_memory, args: {memory_id: "${obs}"}}
+  - {id: memory-missing, tool: get_memory, args: {memory_id: 00000000-0000-4000-8000-00000000d1d1}}
+  - {id: memory-bad-id, tool: get_memory, args: {memory_id: not-a-uuid}}
+  - {id: memory-update, tool: update_memory, args: {memory_id: "${mem}", text: "Edited."}, pending: "P5-DV-20: waits for P2.30b"}
+  - {id: memory-update-missing, tool: update_memory, args: {memory_id: 00000000-0000-4000-8000-00000000d1d1, text: "x"}, pending: "P5-DV-20: waits for P2.30b"}
+  - {id: memory-invalidate, tool: invalidate_memory, args: {memory_id: "${mem}", reason: "stale"}, pending: "P5-DV-20: waits for P2.30b"}
+  - {id: memory-restore, tool: invalidate_memory, args: {memory_id: "${mem}", restore: true}, pending: "P5-DV-20: waits for P2.30b"}
+  - {id: memory-invalidate-missing, tool: invalidate_memory, args: {memory_id: 00000000-0000-4000-8000-00000000d1d1}, pending: "P5-DV-20: waits for P2.30b"}
+  - {id: documents-all, tool: list_documents, args: {}}
+  - {id: documents-search, tool: list_documents, args: {q: "LISBON", limit: 1}}
+  - {id: documents-page, tool: list_documents, args: {limit: 2, offset: 1}}
+  - {id: documents-mem, tool: list_documents, args: {}, bank: mc-mem}
+  - {id: document-get, tool: get_document, args: {document_id: trip-notes}}
+  - {id: document-get-slash, tool: get_document, args: {document_id: journal/2026/02}}
+  - {id: document-get-mem, tool: get_document, args: {document_id: roster/1}, bank: mc-mem}
+  - {id: document-missing, tool: get_document, args: {document_id: nope}}
+  - {id: document-delete, tool: delete_document, args: {document_id: slip}, bank: mc-mem}
+  - {id: document-delete-again, tool: delete_document, args: {document_id: slip}, bank: mc-mem}
+  - {id: document-delete-seed, tool: delete_document, args: {document_id: rezept-kuchen}}
+  - {id: tags-all, tool: list_tags, args: {}}
+  - {id: tags-pattern, tool: list_tags, args: {q: "T*", limit: 1}}
+  - {id: tags-none, tool: list_tags, args: {q: "zzz*"}}
+  - {id: tags-negative, tool: list_tags, args: {offset: -1}}
+
+  # --- operations ---------------------------------------------------------------------------------
+  - {id: ops-all, tool: list_operations, args: {limit: 100}, ties: {list: operations, by: created_at}}
+  - {id: ops-failed, tool: list_operations, args: {status: failed}}
+  - {id: ops-type, tool: list_operations, args: {type: consolidation, limit: 2}, ties: {list: operations, by: created_at}}
+  - {id: ops-no-parents, tool: list_operations, args: {exclude_parents: true, status: pending}, ties: {list: operations, by: created_at}}
+  - {id: op-failed, tool: get_operation, args: {operation_id: 00000000-0000-4000-8000-000000000101}}
+  - {id: op-parent, tool: get_operation, args: {operation_id: 00000000-0000-4000-8000-000000000110}}
+  - {id: op-parent-again, tool: get_operation, args: {operation_id: 00000000-0000-4000-8000-000000000110}}
+  - {id: op-other-bank, tool: get_operation, args: {operation_id: 00000000-0000-4000-8000-000000000120}}
+  - {id: op-missing, tool: get_operation, args: {operation_id: 00000000-0000-4000-8000-00000000d1d1}}
+  - {id: op-short-id, tool: get_operation, args: {operation_id: abc}}
+  - {id: op-bad-hex, tool: get_operation, args: {operation_id: zzzzzzzz-0000-4000-8000-00000000d1d1}}
+  - {id: cancel-pending, tool: cancel_operation, args: {operation_id: 00000000-0000-4000-8000-000000000103}}
+  - {id: cancel-again, tool: cancel_operation, args: {operation_id: 00000000-0000-4000-8000-000000000103}}
+  - {id: cancel-missing, tool: cancel_operation, args: {operation_id: 00000000-0000-4000-8000-00000000d1d1}}
+  - {id: cancel-bad-id, tool: cancel_operation, args: {operation_id: "1"}}
+  - {id: cancel-retain, tool: cancel_operation, args: {operation_id: "${op}"}, bank: mc-async}
+
+  # --- mental models ------------------------------------------------------------------------------
+  - {id: mm-list, tool: list_mental_models, args: {}}
+  - {id: mm-list-tags, tool: list_mental_models, args: {tags: [travel], limit: 1}}
+  - {id: mm-list-page, tool: list_mental_models, args: {limit: 1, offset: 1}}
+  - {id: mm-list-negative, tool: list_mental_models, args: {limit: -1}}
+  - {id: mm-get, tool: get_mental_model, args: {mental_model_id: mm-trip}}
+  - {id: mm-get-metadata, tool: get_mental_model, args: {mental_model_id: mm-trip, detail: metadata}}
+  - {id: mm-get-content, tool: get_mental_model, args: {mental_model_id: mm-kitchen, detail: content}}
+  - {id: mm-get-bad-detail, tool: get_mental_model, args: {mental_model_id: mm-trip, detail: everything}}
+  - {id: mm-create, tool: create_mental_model, args: {name: "Crew", source_query: "Who is in the crew?"}, bank: mc-mm, capture: {mm: mental_model_id, mmop: operation_id}}
+  - id: mm-create-full
+    tool: create_mental_model
+    bank: mc-mm
+    args: {name: "Night — ночь", source_query: "Who steers at night?", mental_model_id: night, tags: [crew], max_tokens: 512,
+           trigger: {mode: delta, refresh_cron: "0 6 * * *", budget: high, fact_types: [world], min_refresh_interval_seconds: 60}, tags_match: all}
+  - {id: mm-create-taken, tool: create_mental_model, args: {name: "Again", source_query: "Again?", mental_model_id: night}, bank: mc-mm}
+  - {id: mm-create-bad-id, tool: create_mental_model, args: {name: "Bad", source_query: "Bad?", mental_model_id: "a/b"}, bank: mc-mm}
+  - {id: mm-create-empty-name, tool: create_mental_model, args: {name: " ", source_query: "q"}, bank: mc-mm}
+  - {id: mm-create-tokens, tool: create_mental_model, args: {name: "n", source_query: "q", max_tokens: 10}, bank: mc-mm}
+  - {id: mm-create-conflict, tool: create_mental_model, args: {name: "n", source_query: "q", trigger: {refresh_after_consolidation: true, refresh_cron: "0 6 * * *"}}, bank: mc-mm}
+  - {id: mm-create-shorthand, tool: create_mental_model, args: {name: "n", source_query: "q", trigger: {tags_match: any}, tags_match: all}, bank: mc-mm}
+  - {id: mm-create-bad-match, tool: create_mental_model, args: {name: "n", source_query: "q", tags_match: some}, bank: mc-mm}
+  - {id: mm-created, tool: get_mental_model, args: {mental_model_id: night}, bank: mc-mm}
+  - {id: mm-created-op, tool: get_operation, args: {operation_id: "${mmop}"}, bank: mc-mm}
+  - {id: mm-update, tool: update_mental_model, args: {mental_model_id: night, name: "Night crew", source_query: "Who works at night?", max_tokens: 1024, tags: []}, bank: mc-mm}
+  - {id: mm-update-trigger, tool: update_mental_model, args: {mental_model_id: night, trigger: {refresh_after_consolidation: true}}, bank: mc-mm}
+  - {id: mm-update-shorthand, tool: update_mental_model, args: {mental_model_id: "${mm}", trigger_refresh_after_consolidation: true, tags_match: exact}, bank: mc-mm}
+  - {id: mm-update-nothing, tool: update_mental_model, args: {mental_model_id: night}, bank: mc-mm}
+  - {id: mm-update-missing, tool: update_mental_model, args: {mental_model_id: none, name: "x"}, bank: mc-mm}
+  - {id: mm-update-tokens, tool: update_mental_model, args: {mental_model_id: night, max_tokens: 9000}, bank: mc-mm}
+  - {id: mm-refresh, tool: refresh_mental_model, args: {mental_model_id: night}, bank: mc-mm}
+  - {id: mm-refresh-seed, tool: refresh_mental_model, args: {mental_model_id: mm-trip}}
+  - {id: mm-refresh-missing, tool: refresh_mental_model, args: {mental_model_id: none}, bank: mc-mm}
+  - {id: mm-clear, tool: clear_mental_model, args: {mental_model_id: mm-kitchen}}
+  - {id: mm-cleared, tool: get_mental_model, args: {mental_model_id: mm-kitchen}}
+  - {id: mm-clear-missing, tool: clear_mental_model, args: {mental_model_id: none}}
+  - {id: mm-delete, tool: delete_mental_model, args: {mental_model_id: mm-manual}}
+  - {id: mm-delete-again, tool: delete_mental_model, args: {mental_model_id: mm-manual}}
+  - {id: mm-list-after, tool: list_mental_models, args: {}, bank: mc-mm}
+
+  # --- directives ---------------------------------------------------------------------------------
+  - {id: dir-create, tool: create_directive, args: {name: "Tone", content: "Be brief — коротко."}, bank: mc-dir, capture: {dir: id}}
+  - {id: dir-create-full, tool: create_directive, args: {name: "Night", content: "Mention the ferry.", priority: 7, is_active: false, tags: [night]}, bank: mc-dir}
+  - {id: dir-create-priority, tool: create_directive, args: {name: "Big", content: "x", priority: 3000000000}, bank: mc-dir}
+  - {id: dir-list, tool: list_directives, args: {}, bank: mc-dir}
+  - {id: dir-list-inactive, tool: list_directives, args: {active_only: false}, bank: mc-dir}
+  - {id: dir-list-tags, tool: list_directives, args: {active_only: false, tags: [night], limit: 1}, bank: mc-dir}
+  - {id: dir-list-negative, tool: list_directives, args: {offset: -1}, bank: mc-dir}
+  - {id: dir-delete, tool: delete_directive, args: {directive_id: "${dir}"}, bank: mc-dir}
+  - {id: dir-delete-again, tool: delete_directive, args: {directive_id: "${dir}"}, bank: mc-dir}
+  - {id: dir-delete-bad-id, tool: delete_directive, args: {directive_id: tone}, bank: mc-dir}
+
+  # --- pages --------------------------------------------------------------------------------------
+  - {id: folder-create, tool: create_page_folder, args: {name: "Crew"}, bank: mc-pages, capture: {folder: id}}
+  - {id: folder-nested, tool: create_page_folder, args: {name: "Night", parent_id: "${folder}"}, bank: mc-pages, capture: {nested: id}}
+  - {id: folder-bad-parent, tool: create_page_folder, args: {name: "Lost", parent_id: kf-none}, bank: mc-pages}
+  - {id: page-create, tool: create_page, args: {name: "Engine", source_query: "Who repairs the engine?", parent_id: "${folder}"}, bank: mc-pages, capture: {page: page_id, pagemm: mental_model_id}}
+  - {id: page-create-full, tool: create_page, args: {name: "Night", source_query: "Who steers?", tags: ["type:runbook", crew], max_tokens: 1000, trigger: {mode: full, refresh_cron: "0 5 * * *"}}, bank: mc-pages}
+  - {id: page-create-taken, tool: create_page, args: {name: "Engine", source_query: "Again?", parent_id: "${folder}"}, bank: mc-pages}
+  - {id: page-create-empty-tags, tool: create_page, args: {name: "Hull", source_query: "Who paints?", tags: [], refresh_after_consolidation: false}, bank: mc-pages}
+  - {id: page-create-conflict, tool: create_page, args: {name: "Bad", source_query: "q", trigger: {refresh_cron: "0 5 * * *"}, refresh_after_consolidation: true}, bank: mc-pages}
+  - {id: page-create-bad-parent, tool: create_page, args: {name: "Bad", source_query: "q", parent_id: kf-none}, bank: mc-pages}
+  - {id: page-create-under-page, tool: create_page, args: {name: "Bad", source_query: "q", parent_id: "${page}"}, bank: mc-pages}
+  - {id: tree, tool: get_page_tree, args: {}, bank: mc-pages}
+  - {id: tree-old-name, tool: get_knowledge_base_tree, args: {}, bank: mc-pages}
+  - {id: page-get, tool: get_page, args: {page_id: "${page}"}, bank: mc-pages}
+  - {id: page-get-folder, tool: get_page, args: {page_id: "${folder}"}, bank: mc-pages}
+  - {id: page-search, tool: search_pages, args: {query: "engine"}, bank: mc-pages}
+  - {id: page-search-limit, tool: search_pages, args: {query: "engine", limit: 0}, bank: mc-pages}
+  - {id: page-search-blank, tool: search_pages, args: {query: " "}, bank: mc-pages}
+  - {id: node-rename, tool: update_page_node, args: {node_id: "${page}", name: "Engine room"}, bank: mc-pages}
+  - {id: node-move-root, tool: update_page_node, args: {node_id: "${page}", parent_id: root}, bank: mc-pages}
+  - {id: node-query, tool: update_page_node, args: {node_id: "${page}", source_query: "Who oils the engine?", tags: [oil], max_tokens: 600, refresh_after_consolidation: true}, bank: mc-pages}
+  - {id: node-cycle, tool: update_page_node, args: {node_id: "${folder}", parent_id: "${nested}"}, bank: mc-pages}
+  - {id: node-self, tool: update_page_node, args: {node_id: "${folder}", parent_id: "${folder}"}, bank: mc-pages}
+  - {id: node-nothing, tool: update_page_node, args: {node_id: "${folder}"}, bank: mc-pages}
+  - {id: node-folder-options, tool: update_page_node, args: {node_id: "${folder}", max_tokens: 600}, bank: mc-pages}
+  - {id: node-missing, tool: update_page_node, args: {node_id: kp-none, name: "x"}, bank: mc-pages}
+  - {id: node-delete, tool: delete_page_node, args: {node_id: "${folder}"}, bank: mc-pages}
+  - {id: node-delete-again, tool: delete_page_node, args: {node_id: "${folder}"}, bank: mc-pages}
+  - {id: tree-after, tool: get_page_tree, args: {}, bank: mc-pages}
+
+  # --- clearing and deleting ----------------------------------------------------------------------
+  - {id: clear-type, tool: clear_memories, args: {type: world}, bank: p1-other}
+  - {id: clear-bad-type, tool: clear_memories, args: {type: rumour}, bank: p1-other}
+  - {id: clear-all, tool: clear_memories, args: {}, bank: p1_under}
+  - {id: clear-empty-type, tool: clear_memories, args: {type: ""}, bank: mc-async}
+  - {id: bank-delete, tool: delete_bank, args: {}, bank: p1_under}
+  - {id: bank-deleted, tool: get_bank, args: {}, bank: p1_under}
+  - {id: banks-after, tool: list_banks, args: {}}

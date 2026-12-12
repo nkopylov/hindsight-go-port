@@ -25,3 +25,6 @@ baselines/**/private*
 # system-tests copy (P0.18): its own venv and pytest cache
 /harness/systest/.venv/
 /harness/systest/.pytest_cache/
+# integration-tests copy (P5.29): its own venv and pytest cache
+/harness/integration/.venv/
+/harness/integration/.pytest_cache/

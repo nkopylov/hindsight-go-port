@@ -133,6 +133,11 @@ func run(args, environ []string, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
 	}
+	h, err := srv.WithMCP(environ, srv.Handler())
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
+		return exitStartup
+	}
 	poller, pollDone, err := startWorker(ctx, eng, &cfg.Static, srv, allow, uniform)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
@@ -141,7 +146,6 @@ func run(args, environ []string, stderr io.Writer) int {
 	maint := maintenance.New(eng)
 	maint.Archives = srv.Banks()
 	maint.Start(ctx)
-	h := srv.Handler()
 	if o.accessLog {
 		h = accessLog(h)
 	}
