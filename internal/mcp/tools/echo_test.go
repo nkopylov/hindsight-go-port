@@ -65,6 +65,9 @@ func (e *echoEngine) do(name string, args []any, kv ...any) (any, error) {
 	c := echoCall{name: name, args: args, kwargs: om(kv...)}
 	e.calls = append(e.calls, c)
 	if r, ok := e.results[name]; ok {
+		if f, ok := r.(func(echoCall) (any, error)); ok {
+			return f(c)
+		}
 		if err, ok := r.(error); ok {
 			return nil, err
 		}
@@ -366,4 +369,147 @@ func (e *echoEngine) GetOperationStatus(_ context.Context, _ *engine.RequestCont
 
 func (e *echoEngine) CancelOperation(_ context.Context, _ *engine.RequestContext, bankID, operationID string) (any, error) {
 	return e.do("cancel_operation", []any{bankID, operationID})
+}
+
+// echoBool is a truth test of an engine answer: the echo dict is truthy, "missing" is False.
+func echoBool(v any, err error) (bool, error) {
+	if err != nil {
+		return false, err
+	}
+	return truthy(v), nil
+}
+
+// echoPage is page.items / page.total of an engine answer; a plain dict has no total.
+func echoPage(v any, err error) (*ItemPage, error) {
+	if err != nil {
+		return nil, err
+	}
+	if p, ok := v.(*ItemPage); ok {
+		return p, nil
+	}
+	if v == nil {
+		return nil, errors.New("'NoneType' object has no attribute 'items'")
+	}
+	return nil, errors.New("'dict' object has no attribute 'total'")
+}
+
+func (e *echoEngine) ListMentalModels(_ context.Context, _ *engine.RequestContext, bankID string, tagList []string, limit, offset int) (*ItemPage, error) {
+	return echoPage(e.do("list_mental_models", nil, "bank_id", bankID, "tags", optL(tagList), "detail", "metadata",
+		"limit", limit, "offset", offset, "with_staleness", true))
+}
+
+func (e *echoEngine) GetMentalModel(_ context.Context, _ *engine.RequestContext, bankID, id, detail string) (any, error) {
+	return e.do("get_mental_model", nil, "bank_id", bankID, "mental_model_id", id, "detail", detail)
+}
+
+func triggerKw(t *pyjson.OrderedMap) any {
+	if t == nil {
+		return nil
+	}
+	return t
+}
+
+func optI(p *int) any {
+	if p == nil {
+		return nil
+	}
+	return *p
+}
+
+func (e *echoEngine) CreateMentalModel(_ context.Context, _ *engine.RequestContext, p *MentalModelCreate) (*pyjson.OrderedMap, error) {
+	v, err := e.do("create_mental_model", nil, "bank_id", p.BankID, "name", p.Name, "source_query", p.SourceQuery,
+		"content", p.Content, "mental_model_id", optS(p.MentalModelID), "tags", optL(p.Tags), "max_tokens", p.MaxTokens,
+		"trigger", triggerKw(p.Trigger))
+	return asMap(v), err
+}
+
+func (e *echoEngine) UpdateMentalModel(_ context.Context, _ *engine.RequestContext, p *MentalModelUpdate) (any, error) {
+	kv := []any{"bank_id", p.BankID, "mental_model_id", p.MentalModelID, "name", optS(p.Name),
+		"source_query", optS(p.SourceQuery), "max_tokens", optI(p.MaxTokens), "tags", optL(p.Tags)}
+	if p.Trigger != nil {
+		kv = append(kv, "trigger", p.Trigger)
+	}
+	return e.do("update_mental_model", nil, kv...)
+}
+
+func (e *echoEngine) DeleteMentalModel(_ context.Context, _ *engine.RequestContext, bankID, id string) (bool, error) {
+	return echoBool(e.do("delete_mental_model", nil, "bank_id", bankID, "mental_model_id", id))
+}
+
+func (e *echoEngine) SubmitAsyncRefreshMentalModel(_ context.Context, _ *engine.RequestContext, bankID, id string) (*pyjson.OrderedMap, error) {
+	v, err := e.do("submit_async_refresh_mental_model", nil, "bank_id", bankID, "mental_model_id", id)
+	return asMap(v), err
+}
+
+func (e *echoEngine) ClearMentalModel(_ context.Context, _ *engine.RequestContext, bankID, id string) (*pyjson.OrderedMap, error) {
+	v, err := e.do("clear_mental_model", nil, "bank_id", bankID, "mental_model_id", id)
+	return asMap(v), err
+}
+
+func (e *echoEngine) ListDirectives(_ context.Context, _ *engine.RequestContext, bankID string, tagList []string, activeOnly bool, limit, offset int) (*ItemPage, error) {
+	return echoPage(e.do("list_directives", []any{bankID}, "tags", optL(tagList), "active_only", activeOnly,
+		"limit", limit, "offset", offset))
+}
+
+func (e *echoEngine) CreateDirective(_ context.Context, _ *engine.RequestContext, p *DirectiveCreate) (any, error) {
+	return e.do("create_directive", []any{p.BankID}, "name", p.Name, "content", p.Content, "priority", p.Priority,
+		"is_active", p.IsActive, "tags", optL(p.Tags))
+}
+
+func (e *echoEngine) DeleteDirective(_ context.Context, _ *engine.RequestContext, bankID, id string) (bool, error) {
+	return echoBool(e.do("delete_directive", []any{bankID, id}))
+}
+
+func (e *echoEngine) ListPageNodes(_ context.Context, _ *engine.RequestContext, bankID string) ([]*pyjson.OrderedMap, error) {
+	v, err := e.do("list_page_nodes", nil, "bank_id", bankID, "with_staleness", true)
+	if err != nil {
+		return nil, err
+	}
+	if l, ok := v.([]*pyjson.OrderedMap); ok {
+		return l, nil
+	}
+	return []*pyjson.OrderedMap{}, nil
+}
+
+func (e *echoEngine) SearchPages(_ context.Context, _ *engine.RequestContext, bankID, query string, limit int) ([]any, error) {
+	v, err := e.do("search_pages", nil, "bank_id", bankID, "query", query, "limit", limit)
+	if err != nil || v == nil {
+		return nil, err
+	}
+	if l, ok := v.([]any); ok {
+		return l, nil
+	}
+	return []any{v}, nil
+}
+
+func (e *echoEngine) GetPage(_ context.Context, _ *engine.RequestContext, bankID, pageID string) (*pyjson.OrderedMap, error) {
+	v, err := e.do("get_page", nil, "bank_id", bankID, "page_id", pageID)
+	return asMap(v), err
+}
+
+func (e *echoEngine) CreatePageFolder(_ context.Context, _ *engine.RequestContext, bankID, name string, parentID *string) (*pyjson.OrderedMap, error) {
+	v, err := e.do("create_page_folder", nil, "bank_id", bankID, "name", name, "parent_id", optS(parentID))
+	return asMap(v), err
+}
+
+func (e *echoEngine) CreatePage(_ context.Context, _ *engine.RequestContext, p *PageCreate) (*pyjson.OrderedMap, error) {
+	v, err := e.do("create_page", nil, "bank_id", p.BankID, "name", p.Name, "source_query", p.SourceQuery,
+		"content", p.Content, "parent_id", optS(p.ParentID), "tags", optL(p.Tags), "max_tokens", optI(p.MaxTokens),
+		"trigger", triggerKw(p.Trigger))
+	return asMap(v), err
+}
+
+func (e *echoEngine) UpdatePageNode(_ context.Context, _ *engine.RequestContext, p *PageNodeUpdate) (*pyjson.OrderedMap, error) {
+	var parent any = "<KEEP_PARENT>"
+	if !p.KeepParent {
+		parent = optS(p.ParentID)
+	}
+	v, err := e.do("update_page_node", nil, "bank_id", p.BankID, "node_id", p.NodeID, "name", optS(p.Name),
+		"parent_id", parent, "source_query", optS(p.SourceQuery), "tags", optL(p.Tags), "max_tokens", optI(p.MaxTokens),
+		"trigger", triggerKw(p.Trigger))
+	return asMap(v), err
+}
+
+func (e *echoEngine) DeletePageNode(_ context.Context, _ *engine.RequestContext, bankID, nodeID string) (bool, error) {
+	return echoBool(e.do("delete_page_node", nil, "bank_id", bankID, "node_id", nodeID))
 }

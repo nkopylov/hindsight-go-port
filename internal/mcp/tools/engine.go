@@ -51,6 +51,98 @@ type Engine interface {
 	ListOperations(ctx context.Context, rc *engine.RequestContext, bankID string, q *OperationsQuery) (any, error)
 	GetOperationStatus(ctx context.Context, rc *engine.RequestContext, bankID, operationID string) (any, error)
 	CancelOperation(ctx context.Context, rc *engine.RequestContext, bankID, operationID string) (any, error)
+
+	// ListMentalModels lists with detail "metadata" and staleness.
+	ListMentalModels(ctx context.Context, rc *engine.RequestContext, bankID string, tags []string, limit, offset int) (*ItemPage, error)
+	// GetMentalModel, UpdateMentalModel and ClearMentalModel return nil for a missing model.
+	GetMentalModel(ctx context.Context, rc *engine.RequestContext, bankID, mentalModelID, detail string) (any, error)
+	CreateMentalModel(ctx context.Context, rc *engine.RequestContext, p *MentalModelCreate) (*pyjson.OrderedMap, error)
+	UpdateMentalModel(ctx context.Context, rc *engine.RequestContext, p *MentalModelUpdate) (any, error)
+	DeleteMentalModel(ctx context.Context, rc *engine.RequestContext, bankID, mentalModelID string) (bool, error)
+	SubmitAsyncRefreshMentalModel(ctx context.Context, rc *engine.RequestContext, bankID, mentalModelID string) (*pyjson.OrderedMap, error)
+	ClearMentalModel(ctx context.Context, rc *engine.RequestContext, bankID, mentalModelID string) (*pyjson.OrderedMap, error)
+
+	ListDirectives(ctx context.Context, rc *engine.RequestContext, bankID string, tags []string, activeOnly bool, limit, offset int) (*ItemPage, error)
+	CreateDirective(ctx context.Context, rc *engine.RequestContext, p *DirectiveCreate) (any, error)
+	DeleteDirective(ctx context.Context, rc *engine.RequestContext, bankID, directiveID string) (bool, error)
+
+	// ListPageNodes returns the flat folder/page nodes with staleness, in tree order.
+	ListPageNodes(ctx context.Context, rc *engine.RequestContext, bankID string) ([]*pyjson.OrderedMap, error)
+	SearchPages(ctx context.Context, rc *engine.RequestContext, bankID, query string, limit int) ([]any, error)
+	// GetPage returns the page node merged with its model's content; nil for a missing page.
+	GetPage(ctx context.Context, rc *engine.RequestContext, bankID, pageID string) (*pyjson.OrderedMap, error)
+	CreatePageFolder(ctx context.Context, rc *engine.RequestContext, bankID, name string, parentID *string) (*pyjson.OrderedMap, error)
+	// CreatePage returns nil when the folder already holds a page of that name.
+	CreatePage(ctx context.Context, rc *engine.RequestContext, p *PageCreate) (*pyjson.OrderedMap, error)
+	// UpdatePageNode returns nil for a missing node.
+	UpdatePageNode(ctx context.Context, rc *engine.RequestContext, p *PageNodeUpdate) (*pyjson.OrderedMap, error)
+	DeletePageNode(ctx context.Context, rc *engine.RequestContext, bankID, nodeID string) (bool, error)
+}
+
+// ItemPage is a MentalModelPage or DirectivePage: one page of items and the total.
+type ItemPage struct {
+	Items any
+	Total int
+}
+
+// MentalModelCreate are create_mental_model's keyword arguments; Content is always "".
+type MentalModelCreate struct {
+	BankID        string
+	Name          string
+	SourceQuery   string
+	Content       string
+	MentalModelID *string
+	Tags          []string
+	MaxTokens     int
+	// Trigger is the trigger patch (see TriggerPatch); never nil here.
+	Trigger *pyjson.OrderedMap
+}
+
+// MentalModelUpdate are update_mental_model's keyword arguments; Trigger is left out when nil.
+type MentalModelUpdate struct {
+	BankID        string
+	MentalModelID string
+	Name          *string
+	SourceQuery   *string
+	MaxTokens     *int
+	Tags          []string
+	Trigger       *pyjson.OrderedMap
+}
+
+// DirectiveCreate are create_directive's arguments.
+type DirectiveCreate struct {
+	BankID   string
+	Name     string
+	Content  string
+	Priority int
+	IsActive bool
+	Tags     []string
+}
+
+// PageCreate are create_page's keyword arguments; Content is always "", Tags is nil for none.
+type PageCreate struct {
+	BankID      string
+	Name        string
+	SourceQuery string
+	Content     string
+	ParentID    *string
+	Tags        []string
+	MaxTokens   *int
+	Trigger     *pyjson.OrderedMap
+}
+
+// PageNodeUpdate are update_page_node's keyword arguments. KeepParent leaves the node where it
+// is; otherwise ParentID is the new parent, nil for the root.
+type PageNodeUpdate struct {
+	BankID      string
+	NodeID      string
+	Name        *string
+	KeepParent  bool
+	ParentID    *string
+	SourceQuery *string
+	Tags        []string
+	MaxTokens   *int
+	Trigger     *pyjson.OrderedMap
 }
 
 // Budget is the engine's search budget.
