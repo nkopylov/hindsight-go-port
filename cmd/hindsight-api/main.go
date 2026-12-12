@@ -34,6 +34,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
 	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
 	"github.com/nkopylov/hindsight-go-port/internal/maintenance"
+	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels/refresh"
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/queue"
 	retainruntime "github.com/nkopylov/hindsight-go-port/internal/retain/runtime"
@@ -301,6 +302,7 @@ func newPoller(eng *engine.Engine, srv *handlers.Server, workerID string, allow 
 		GraphMaint: &graphmaint.Job{Engine: eng, Store: storepg.New(eng.Names)},
 		Webhooks:   webhooks.NewClient(webhooks.ParseAllowlist(eng.Config.Static.WebhookAllowedHosts), nil)}
 	allow = wireConsolidation(x, allow, srv.ConsolidationRunner)
+	wireRefresh(x, allow, srv.MentalModelRefresh)
 	exec := x.Execute
 	if stressHook != nil {
 		allow, exec = stressHook(x, allow)
@@ -335,6 +337,20 @@ func wireConsolidation(x *worker.Executor, allow *queue.Allow, build func() (*co
 		allow.OperationTypes = slices.DeleteFunc(slices.Clone(allow.OperationTypes), func(t string) bool { return t == "consolidation" })
 	}
 	return allow
+}
+
+// wireRefresh sets x's mental-model refresher when the claim admits refresh_mental_model; one that
+// cannot be built leaves the type failing as not ported.
+func wireRefresh(x *worker.Executor, allow *queue.Allow, build func() (*refresh.Service, error)) {
+	if allow != nil && !slices.Contains(allow.OperationTypes, "refresh_mental_model") {
+		return
+	}
+	svc, err := build()
+	if err != nil {
+		slog.Warn(fmt.Sprintf("Mental model refresh is not available on this worker: %v", err))
+		return
+	}
+	x.RefreshMentalModel = x.RefreshWith(svc)
 }
 
 // startEngine brings up the database and the engine: the embedded Postgres and the embeddings

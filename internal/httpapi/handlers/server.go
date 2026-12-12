@@ -25,8 +25,10 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/middleware"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/router"
+	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels/refresh"
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
+	"github.com/nkopylov/hindsight-go-port/internal/reflect"
 )
 
 // Deps is what the handlers need.
@@ -55,6 +57,9 @@ type Server struct {
 	drains []func()
 	trace  *llmtrace.Recorder
 	retain *retainer
+	// reflectSvc and refresh are built on first use.
+	reflectSvc *reflect.Service
+	refresh    *refresh.Service
 }
 
 // New builds the router for the configured base path and registers the routes.

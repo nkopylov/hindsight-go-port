@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 
+	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/jsonschema"
 	reflectp "github.com/nkopylov/hindsight-go-port/internal/prompts/reflect"
@@ -131,4 +132,16 @@ func generateStructuredOutput(ctx context.Context, provider *llm.Provider, answe
 	u := r.Usage
 	u.TotalTokens = u.InputTokens + u.OutputTokens
 	return StructuredOutput{Output: out, Usage: u}, nil
+}
+
+// StructuredOutputFor is the structured-output pass of a mental-model refresh over its final
+// content, run on provider with reflect's temperature and strict-schema settings.
+func StructuredOutputFor(ctx context.Context, st *config.StaticConfig, provider *llm.Provider, content string,
+	schema *pyjson.OrderedMap, id string, maxTokens *int) (StructuredOutput, error) {
+	var temperature *float64
+	if st.LLMTemperatureReflect != nil {
+		zero := 0.0
+		temperature = &zero
+	}
+	return generateStructuredOutput(ctx, provider, content, schema, id, maxTokens, temperature, st.LLMStrictSchemaReflect)
 }

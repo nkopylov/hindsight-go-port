@@ -465,6 +465,7 @@ func TestOracle(t *testing.T) {
 		{"SummarizeToolCalls", summarizeCase},
 		{"OperationDetails", operationDetailsCase},
 		{"DeltaFailureReason", deltaFailureCase},
+		{"MinRefreshInterval", minIntervalCase},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			cases := make([]oracletest.Case, n)
@@ -474,4 +475,30 @@ func TestOracle(t *testing.T) {
 			oracletest.Run(t, pool, cases)
 		})
 	}
+}
+
+func minIntervalCase(t *testing.T, r *rand.Rand) oracletest.Case {
+	var trigger any = genTrigger(r)
+	if tm, ok := trigger.(map[string]any); ok && tm != nil && r.Float64() < 0.7 {
+		tm["min_refresh_interval_seconds"] = pick(r, []any{0, 30, -5, "45", " 1_000 ", "1.5", "abc", "", 2.7, -0.5, nil, true, []any{1}, map[string]any{}})
+	}
+	switch r.IntN(4) {
+	case 0:
+		b, _ := json.Marshal(trigger)
+		trigger = string(b)
+	case 1:
+		trigger = pick(r, []any{"{bad", "null", ""})
+	}
+	bank := map[string]any{}
+	if r.Float64() < 0.7 {
+		bank[minRefreshIntervalBankKey] = pick(r, []any{0, 60, "30", "x", nil, -4, 1.9, false, "٣"})
+	}
+	return oracletest.Case{Fn: "mm.resolve_min_refresh_interval", Args: map[string]any{"trigger": trigger, "bank_config": bank},
+		Want: func() any {
+			n, err := ResolveMinRefreshInterval(toPy(t, trigger), toMap(t, bank))
+			if err != nil {
+				return raised(err)
+			}
+			return n
+		}}
 }

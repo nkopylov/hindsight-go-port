@@ -551,6 +551,22 @@ def _scope_watermark(a):
         )
 
 
+@fn("difflib.unified_diff_text")
+def _unified_diff_text(a):
+    """The dry-run diff: unified_diff of the two texts' splitlines, current -> preview, joined by newlines."""
+    import difflib
+
+    return "\n".join(
+        difflib.unified_diff(
+            _arg(a, "current", str).splitlines(),
+            _arg(a, "preview", str).splitlines(),
+            fromfile="current",
+            tofile="preview",
+            lineterm="",
+        )
+    )
+
+
 @fn("mm.resolve_min_refresh_interval")
 def _resolve_min_refresh_interval(a):
     me = _me().MemoryEngine

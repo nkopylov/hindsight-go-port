@@ -76,7 +76,8 @@ type NotPortedError struct{ Type string }
 func (e *NotPortedError) Error() string   { return fmt.Sprintf("task type %s is not ported yet", e.Type) }
 func (e *NotPortedError) PyClass() string { return "NotImplementedError" }
 
-// MentalModelRefresher runs a claimed refresh_mental_model task.
+// MentalModelRefresher runs a claimed refresh_mental_model task and, on success, completes its
+// operation itself.
 type MentalModelRefresher func(ctx context.Context, t *Task, opID string) error
 
 // Executor runs claimed tasks on the engine.
@@ -166,7 +167,9 @@ func (x *Executor) dispatch(ctx context.Context, t *Task, taskType, opID string)
 			return nil
 		}
 	case taskType == "refresh_mental_model" && x.RefreshMentalModel != nil:
-		err = x.RefreshMentalModel(ctx, t, opID)
+		if err = x.RefreshMentalModel(ctx, t, opID); err == nil {
+			return nil
+		}
 	case taskType == "webhook_delivery":
 		err = x.webhookDelivery(ctx, t)
 	case slices.Contains(notPorted, taskType):

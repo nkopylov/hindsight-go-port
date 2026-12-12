@@ -1,0 +1,9 @@
+{"id": "refresh-missing-model", "method": "POST", "path": "/v1/default/banks/p5-m01/mental-models/nope/refresh"}
+{"id": "refresh-bad-mode", "method": "POST", "path": "/v1/default/banks/p5-m01/mental-models/garden/refresh", "json": {"mode": "delta"}}
+{"id": "refresh-bad-body", "method": "POST", "path": "/v1/default/banks/p5-m01/mental-models/garden/refresh", "json": [1]}
+{"id": "refresh-plain", "method": "POST", "path": "/v1/default/banks/p5-m01/mental-models/garden/refresh"}
+{"id": "refresh-folds-pending-full", "method": "POST", "path": "/v1/default/banks/p5-m01/mental-models/garden/refresh", "json": {"mode": "full"}}
+{"id": "refresh-null-mode", "method": "POST", "path": "/v1/default/banks/p5-m01/mental-models/garden/refresh", "json": {"mode": null}}
+{"id": "refresh-ops", "method": "GET", "path": "/v1/default/banks/p5-m01/operations?type=refresh_mental_model"}
+{"id": "dry-run-missing-model", "method": "POST", "path": "/v1/default/banks/p5-m01/mental-models/nope/dry-run-refresh"}
+{"id": "refresh-missing-bank", "method": "POST", "path": "/v1/default/banks/p5-nobank/mental-models/garden/refresh"}

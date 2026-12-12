@@ -617,6 +617,7 @@ def generators():
         "mm.scope_watermark": lambda r: {k: r.choice([None, "2026-03-07T12:00:00+00:00", "2026-03-07T13:00:00+01:00", "2026-03-07T12:00:00.000001+00:00", "2026-01-01T00:00:00-05:00"]) for k in ("newest", "current")},
         "mm.resolve_min_refresh_interval": lambda r: {"trigger": r.choice([trigger(r), json.dumps(trigger(r)), "{bad"]),
                                                       "bank_config": r.choice([{}, {"mental_model_min_refresh_interval_seconds": r.choice([0, 60, "30", "x", None, -4, 1.9])}])},
+        "difflib.unified_diff_text": lambda r: (lambda cur: {"current": cur, "preview": r.choice([cur, markdown(r), cur + "\n" + markdown(r, 2)])})(markdown(r)),
         "mm.refresh_model_dump": _gen_refresh_model,
         "pages.page_type": lambda r: {"tags": r.choice([None, r.sample(TAGS + ["type: doc ", "type:a", "type:b"], r.randint(0, 5))])},
         "pages.frontmatter": lambda r: {"mm": mm_row(r)},
