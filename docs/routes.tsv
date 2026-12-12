@@ -33,13 +33,13 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 31	GET	/metrics	metrics_endpoint	metrics_endpoint_metrics_get	true	200		1	implemented
 32	GET	/v1/default/banks/{bank_id}/graph	api_graph	get_graph	true	200	GraphDataResponse	1	implemented
 33	GET	/v1/default/banks/{bank_id}/memories/list	api_list	list_memories	true	200	ListMemoryUnitsResponse	1	implemented
-34	POST	/v1/default/banks/{bank_id}/memories/dry-run-extract	api_dry_run_extract	dry_run_extract_memories	true	200	DryRunExtractionResult	2	stub-501
+34	POST	/v1/default/banks/{bank_id}/memories/dry-run-extract	api_dry_run_extract	dry_run_extract_memories	true	200	DryRunExtractionResult	2	implemented
 35	POST	/v1/default/banks/{bank_id}/prompts/preview	api_preview_prompt	preview_prompt	true	200	PromptPreviewResponse	1	partial
 36	GET	/v1/default/banks/{bank_id}/memories/{memory_id}	api_get_memory	get_memory	true	200		1	implemented
 37	PATCH	/v1/default/banks/{bank_id}/memories/{memory_id}	api_update_memory	update_memory	true	200		2	stub-501
 38	GET	/v1/default/banks/{bank_id}/memories/{memory_id}/history	api_get_observation_history	get_observation_history	true	200		1	implemented
-39	POST	/v1/default/banks/{bank_id}/memories/recall	api_recall	recall_memories	true	200	RecallResponse	3	stub-501
-40	POST	/v1/default/banks/{bank_id}/reflect	api_reflect	reflect	true	200	ReflectResponse	5	stub-501
+39	POST	/v1/default/banks/{bank_id}/memories/recall	api_recall	recall_memories	true	200	RecallResponse	3	implemented
+40	POST	/v1/default/banks/{bank_id}/reflect	api_reflect	reflect	true	200	ReflectResponse	5	implemented
 41	GET	/v1/default/banks	api_list_banks	list_banks	true	200	BankListResponse	1	implemented
 42	GET	/v1/default/banks/{bank_id}/stats	api_stats	get_agent_stats	true	200	BankStatsResponse	1	implemented
 43	POST	/v1/default/banks/{bank_id}/health/llm	api_bank_llm_health	test_bank_llm	true	200	BankLlmHealthResponse	1	partial
@@ -49,15 +49,15 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 47	GET	/v1/default/banks/{bank_id}/entities/graph	api_entity_graph	get_entity_graph	true	200	EntityGraphResponse	1	implemented
 48	GET	/v1/default/banks/{bank_id}/entities/{entity_id}	api_get_entity	get_entity	true	200	EntityDetailResponse	1	implemented
 49	POST	/v1/default/banks/{bank_id}/entities/{entity_id}/regenerate	api_regenerate_entity_observations	regenerate_entity_observations	true	200	EntityDetailResponse	1	gone-410
-50	GET	/v1/default/banks/{bank_id}/mental-models	api_list_mental_models	list_mental_models	true	200	MentalModelListResponse	5	stub-501
-51	GET	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}	api_get_mental_model	get_mental_model	true	200	MentalModelResponse	5	stub-501
-52	GET	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}/history	api_get_mental_model_history	get_mental_model_history	true	200		5	stub-501
-53	POST	/v1/default/banks/{bank_id}/mental-models	api_create_mental_model	create_mental_model	true	200	CreateMentalModelResponse	5	stub-501
+50	GET	/v1/default/banks/{bank_id}/mental-models	api_list_mental_models	list_mental_models	true	200	MentalModelListResponse	5	implemented
+51	GET	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}	api_get_mental_model	get_mental_model	true	200	MentalModelResponse	5	implemented
+52	GET	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}/history	api_get_mental_model_history	get_mental_model_history	true	200		5	implemented
+53	POST	/v1/default/banks/{bank_id}/mental-models	api_create_mental_model	create_mental_model	true	200	CreateMentalModelResponse	5	implemented
 54	POST	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}/refresh	api_refresh_mental_model	refresh_mental_model	true	200	AsyncOperationSubmitResponse	5	stub-501
 55	POST	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}/dry-run-refresh	api_dry_run_refresh_mental_model	dry_run_refresh_mental_model	true	200	MentalModelDryRunRefreshResult	5	stub-501
-56	POST	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}/clear	api_clear_mental_model	clear_mental_model	true	200	MentalModelResponse	5	stub-501
-57	PATCH	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}	api_update_mental_model	update_mental_model	true	200	MentalModelResponse	5	stub-501
-58	DELETE	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}	api_delete_mental_model	delete_mental_model	true	200		5	stub-501
+56	POST	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}/clear	api_clear_mental_model	clear_mental_model	true	200	MentalModelResponse	5	implemented
+57	PATCH	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}	api_update_mental_model	update_mental_model	true	200	MentalModelResponse	5	implemented
+58	DELETE	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}	api_delete_mental_model	delete_mental_model	true	200		5	implemented
 59	GET	/v1/default/banks/{bank_id}/knowledge-base/tree	api_page_tree	get_knowledge_base_tree	true	200	PageTreeResponse	5	stub-501
 60	GET	/v1/default/banks/{bank_id}/pages/tree	api_page_tree	get_page_tree	true	200	PageTreeResponse	5	stub-501
 61	POST	/v1/default/banks/{bank_id}/knowledge-base/folders	api_create_page_folder	create_knowledge_folder	true	201	PageNode	5	stub-501
@@ -74,11 +74,11 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 72	PATCH	/v1/default/banks/{bank_id}/pages/nodes/{node_id}	api_update_page_node	update_page_node	true	200	PageNode	5	stub-501
 73	DELETE	/v1/default/banks/{bank_id}/knowledge-base/nodes/{node_id}	api_delete_page_node	delete_knowledge_node	true	200		5	stub-501
 74	DELETE	/v1/default/banks/{bank_id}/pages/nodes/{node_id}	api_delete_page_node	delete_page_node	true	200		5	stub-501
-75	GET	/v1/default/banks/{bank_id}/directives	api_list_directives	list_directives	true	200	DirectiveListResponse	5	stub-501
-76	GET	/v1/default/banks/{bank_id}/directives/{directive_id}	api_get_directive	get_directive	true	200	DirectiveResponse	5	stub-501
-77	POST	/v1/default/banks/{bank_id}/directives	api_create_directive	create_directive	true	200	DirectiveResponse	5	stub-501
-78	PATCH	/v1/default/banks/{bank_id}/directives/{directive_id}	api_update_directive	update_directive	true	200	DirectiveResponse	5	stub-501
-79	DELETE	/v1/default/banks/{bank_id}/directives/{directive_id}	api_delete_directive	delete_directive	true	200		5	stub-501
+75	GET	/v1/default/banks/{bank_id}/directives	api_list_directives	list_directives	true	200	DirectiveListResponse	5	implemented
+76	GET	/v1/default/banks/{bank_id}/directives/{directive_id}	api_get_directive	get_directive	true	200	DirectiveResponse	5	implemented
+77	POST	/v1/default/banks/{bank_id}/directives	api_create_directive	create_directive	true	200	DirectiveResponse	5	implemented
+78	PATCH	/v1/default/banks/{bank_id}/directives/{directive_id}	api_update_directive	update_directive	true	200	DirectiveResponse	5	implemented
+79	DELETE	/v1/default/banks/{bank_id}/directives/{directive_id}	api_delete_directive	delete_directive	true	200		5	implemented
 80	GET	/v1/default/banks/{bank_id}/documents	api_list_documents	list_documents	true	200	ListDocumentsResponse	1	implemented
 81	GET	/v1/default/banks/{bank_id}/documents/{document_id:path}/chunks	api_list_document_chunks	list_document_chunks	true	200	ListChunksResponse	1	implemented
 82	GET	/v1/default/banks/{bank_id}/documents/{document_id:path}/history	api_get_document_history	get_document_history	true	200	DocumentHistoryResponse	1	implemented
@@ -114,21 +114,21 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 112	GET	/v1/default/banks/{bank_id}/attachments/{attachment_id}	api_get_bank_attachment	get_bank_attachment	true	200		deferred	deferred-404
 113	GET	/v1/default/files/download/{key:path}	api_download_file	download_file	true	200		later	flag-off
 114	GET	/v1/bank-template-schema	api_get_bank_template_schema	get_bank_template_schema	true	200		1	implemented
-115	DELETE	/v1/default/banks/{bank_id}/observations	api_clear_observations	clear_observations	true	200	DeleteResponse	4	stub-501
-116	GET	/v1/default/banks/{bank_id}/observations/scopes	api_list_observation_scopes	list_observation_scopes	true	200	ObservationScopesResponse	4	stub-501
-117	POST	/v1/default/banks/{bank_id}/consolidation-strategies/preview	api_preview_consolidation_strategies	preview_consolidation_strategies	true	200	ConsolidationStrategiesPreview	4	stub-501
-118	POST	/v1/default/banks/{bank_id}/consolidation/recover	api_recover_consolidation	recover_consolidation	true	200	RecoverConsolidationResponse	4	stub-501
-119	DELETE	/v1/default/banks/{bank_id}/memories/{memory_id}/observations	api_clear_memory_observations	clear_memory_observations	true	200	ClearMemoryObservationsResponse	4	stub-501
+115	DELETE	/v1/default/banks/{bank_id}/observations	api_clear_observations	clear_observations	true	200	DeleteResponse	4	implemented
+116	GET	/v1/default/banks/{bank_id}/observations/scopes	api_list_observation_scopes	list_observation_scopes	true	200	ObservationScopesResponse	4	implemented
+117	POST	/v1/default/banks/{bank_id}/consolidation-strategies/preview	api_preview_consolidation_strategies	preview_consolidation_strategies	true	200	ConsolidationStrategiesPreview	4	implemented
+118	POST	/v1/default/banks/{bank_id}/consolidation/recover	api_recover_consolidation	recover_consolidation	true	200	RecoverConsolidationResponse	4	implemented
+119	DELETE	/v1/default/banks/{bank_id}/memories/{memory_id}/observations	api_clear_memory_observations	clear_memory_observations	true	200	ClearMemoryObservationsResponse	4	implemented
 120	GET	/v1/default/banks/{bank_id}/config	api_get_bank_config	get_bank_config	true	200	BankConfigResponse	1	implemented
 121	PATCH	/v1/default/banks/{bank_id}/config	api_update_bank_config	update_bank_config	true	200	BankConfigResponse	1	implemented
 122	DELETE	/v1/default/banks/{bank_id}/config	api_reset_bank_config	reset_bank_config	true	200	BankConfigResponse	1	implemented
-123	POST	/v1/default/banks/{bank_id}/consolidate	api_trigger_consolidation	trigger_consolidation	true	200	ConsolidationResponse	4	stub-501
+123	POST	/v1/default/banks/{bank_id}/consolidate	api_trigger_consolidation	trigger_consolidation	true	200	ConsolidationResponse	4	implemented
 124	POST	/v1/default/banks/{bank_id}/webhooks	api_create_webhook	create_webhook	true	201	WebhookResponse	4	stub-501
 125	GET	/v1/default/banks/{bank_id}/webhooks	api_list_webhooks	list_webhooks	true	200	WebhookListResponse	4	stub-501
 126	DELETE	/v1/default/banks/{bank_id}/webhooks/{webhook_id}	api_delete_webhook	delete_webhook	true	200	DeleteResponse	4	stub-501
 127	PATCH	/v1/default/banks/{bank_id}/webhooks/{webhook_id}	api_update_webhook	update_webhook	true	200	WebhookResponse	4	stub-501
 128	GET	/v1/default/banks/{bank_id}/webhooks/{webhook_id}/deliveries	api_list_webhook_deliveries	list_webhook_deliveries	true	200	WebhookDeliveryListResponse	4	stub-501
-129	POST	/v1/default/banks/{bank_id}/memories	api_retain	retain_memories	true	200	RetainResponse	2	stub-501
+129	POST	/v1/default/banks/{bank_id}/memories	api_retain	retain_memories	true	200	RetainResponse	2	implemented
 130	POST	/v1/default/banks/{bank_id}/files/retain	api_file_retain	file_retain	true	200	FileRetainResponse	deferred	deferred-404
 131	DELETE	/v1/default/banks/{bank_id}/memories	api_clear_bank_memories	clear_bank_memories	true	200	DeleteResponse	1	implemented
 132	GET	/v1/default/banks/{bank_id}/audit-logs	api_list_audit_logs	list_audit_logs	true	200	AuditLogListResponse	1	implemented

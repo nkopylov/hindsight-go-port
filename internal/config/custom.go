@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"log/slog"
 	"slices"
 	"strings"
 )
@@ -34,6 +35,10 @@ func (p *parser) parseWorkerSlotReservations() map[string]int {
 		if rawReserved != nil && rawLegacy != nil {
 			p.fail(fmt.Sprintf("Both %s and the deprecated %s are set; they configure the same value. Keep only %s.", reservedEnv, legacyEnv, reservedEnv))
 			return out
+		}
+		if rawLegacy != nil {
+			slog.Warn(fmt.Sprintf("%s is deprecated and will be removed in a future release. Despite its name it "+
+				"reserves a *minimum* (floor), not a maximum. Rename it to %s.", legacyEnv, reservedEnv))
 		}
 		src := rawReserved
 		if src == nil {

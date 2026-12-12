@@ -1,0 +1,62 @@
+# Startup recovery of the rows a hard-killed worker leaves behind (07 §5; F5, F8, F11). The crash state is seeded
+# with SQL, then the server starts with worker id q11b-w and WORKER_MAX_RETRIES=5:
+#   own   - processing under q11b-w, retry_count 0, a future next_retry_at: back to pending with retry_count 1 and
+#           parked, so it is not run again (cancelled after the operations list, as is batch, so the run settles);
+#   spent - processing under q11b-w, retry_count 3: failed with "exceeded max recovery attempts (retry_count >= 3)",
+#           the embedded worker's cap of 3 and not the configured 5 (F8);
+#   alien - processing under another worker id: untouched, no stale-claim reclaim (F5); cancelled at the end so the
+#           run can settle;
+#   batch - processing with result_metadata.batch_id: back to pending without a retry, whatever its worker id;
+#   parents of batch_retain without a payload: {completed, cancelled} children stay pending (F11),
+#           {completed, completed} completes, {completed, failed} fails, no child fails as orphaned.
+name: Q11b-recovery-crash-state
+corpus: phase4/qmw
+steps:
+  - name: create-bank
+    http:
+      method: PUT
+      path: /v1/default/banks/q11b
+      body: {mission: "Recovery fixture."}
+  - restart_server: {env: {HINDSIGHT_API_WORKER_ENABLED: "false"}}
+  - quiesce: false
+    sql: |
+      INSERT INTO public.async_operations
+        (operation_id, bank_id, operation_type, status, task_payload, result_metadata, worker_id, claimed_at, retry_count, next_retry_at)
+      VALUES
+        ('11b00000-0000-4000-8000-000000000001', 'q11b', 'retain', 'processing', '{"type": "batch_retain", "contents": []}', '{}', 'q11b-w', now() - interval '1 hour', 0, now() + interval '30 days'),
+        ('11b00000-0000-4000-8000-000000000002', 'q11b', 'retain', 'processing', '{"type": "batch_retain", "contents": []}', '{}', 'q11b-w', now() - interval '1 hour', 3, now() + interval '30 days'),
+        ('11b00000-0000-4000-8000-000000000003', 'q11b', 'retain', 'processing', '{"type": "batch_retain", "contents": []}', '{}', 'q11b-other', now() - interval '1 hour', 0, now() + interval '30 days'),
+        ('11b00000-0000-4000-8000-000000000004', 'q11b', 'retain', 'processing', '{"type": "batch_retain", "contents": []}', '{"batch_id": "batch-q11b", "batch_provider": "openai"}', 'q11b-other', now() - interval '1 hour', 2, now() + interval '30 days'),
+        ('11b00000-0000-4000-8000-000000000010', 'q11b', 'batch_retain', 'pending', NULL, '{}', NULL, NULL, 0, NULL),
+        ('11b00000-0000-4000-8000-000000000011', 'q11b', 'retain', 'completed', NULL, '{"parent_operation_id": "11b00000-0000-4000-8000-000000000010"}', NULL, NULL, 0, NULL),
+        ('11b00000-0000-4000-8000-000000000012', 'q11b', 'retain', 'cancelled', NULL, '{"parent_operation_id": "11b00000-0000-4000-8000-000000000010"}', NULL, NULL, 0, NULL),
+        ('11b00000-0000-4000-8000-000000000020', 'q11b', 'batch_retain', 'pending', NULL, '{}', NULL, NULL, 0, NULL),
+        ('11b00000-0000-4000-8000-000000000021', 'q11b', 'retain', 'completed', NULL, '{"parent_operation_id": "11b00000-0000-4000-8000-000000000020"}', NULL, NULL, 0, NULL),
+        ('11b00000-0000-4000-8000-000000000022', 'q11b', 'retain', 'completed', NULL, '{"parent_operation_id": "11b00000-0000-4000-8000-000000000020"}', NULL, NULL, 0, NULL),
+        ('11b00000-0000-4000-8000-000000000030', 'q11b', 'batch_retain', 'pending', NULL, '{}', NULL, NULL, 0, NULL),
+        ('11b00000-0000-4000-8000-000000000031', 'q11b', 'retain', 'completed', NULL, '{"parent_operation_id": "11b00000-0000-4000-8000-000000000030"}', NULL, NULL, 0, NULL),
+        ('11b00000-0000-4000-8000-000000000032', 'q11b', 'retain', 'failed', NULL, '{"parent_operation_id": "11b00000-0000-4000-8000-000000000030"}', NULL, NULL, 0, NULL),
+        ('11b00000-0000-4000-8000-000000000040', 'q11b', 'batch_retain', 'pending', NULL, '{}', NULL, NULL, 0, NULL);
+      UPDATE public.async_operations SET error_message = 'q11b child failure'
+        WHERE operation_id = '11b00000-0000-4000-8000-000000000032';
+      UPDATE public.async_operations SET completed_at = now() WHERE bank_id = 'q11b' AND status = 'completed';
+  - restart_server: {env: {HINDSIGHT_API_WORKER_ID: q11b-w, HINDSIGHT_API_WORKER_MAX_RETRIES: "5"}}
+    quiesce: false
+  - name: alien-still-processing
+    http: {method: GET, path: "/v1/default/banks/q11b/operations/11b00000-0000-4000-8000-000000000003"}
+  - name: cancel-alien
+    quiesce: false
+    http: {method: DELETE, path: "/v1/default/banks/q11b/operations/11b00000-0000-4000-8000-000000000003"}
+  - wait_until_parked:
+  - name: operations
+    http: {method: GET, path: "/v1/default/banks/q11b/operations"}
+  - name: cancel-own
+    quiesce: false
+    http: {method: DELETE, path: "/v1/default/banks/q11b/operations/11b00000-0000-4000-8000-000000000001"}
+  - name: cancel-batch
+    quiesce: false
+    http: {method: DELETE, path: "/v1/default/banks/q11b/operations/11b00000-0000-4000-8000-000000000004"}
+  - restart_server: {env: {HINDSIGHT_API_WORKER_ENABLED: "false"}}
+  - dump:
+  - invariants:
+      expect_violations: {queue_i9_parent_terminal: FC4-9}

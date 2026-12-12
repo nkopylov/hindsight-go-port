@@ -6,27 +6,34 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 )
 
-func modelSchema(s *Schema) *Schema {
+// modelSchemaRef is the model under s and the ref of the outermost node on the way that has one.
+func modelSchemaRef(s *Schema) (*Schema, string) {
+	ref := ""
 	for s != nil {
+		if ref == "" {
+			ref = s.Ref
+		}
 		switch s.Type {
 		case "model":
-			return s
+			return s, ref
+		case "function-after":
+			s = s.Schema
 		case "nullable", "default", "definitions":
 			s = s.Schema
 		case "definition-ref":
 			s = definition(s.SchemaRef)
 		default:
-			return nil
+			return nil, ""
 		}
 	}
-	return nil
+	return nil, ""
 }
 
 // defaultModel is the default of a model-typed field: the model built from its own field
 // defaults, when factory names the model class or repr shows exactly those values; nil otherwise.
 func defaultModel(s *Schema, factory, repr string) *Model {
-	ms := modelSchema(s)
-	if ms == nil || (factory != "" && ms.Ref != factory) {
+	ms, ref := modelSchemaRef(s)
+	if ms == nil || (factory != "" && ref != factory) {
 		return nil
 	}
 	v, errs := (&validator{}).model(ms, pyjson.NewOrderedMap())

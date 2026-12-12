@@ -1,0 +1,35 @@
+# Consolidation strategies (07 §5.4): the first strategy claiming a scope wins whole (company:* over
+# company:acme), its mission and cap (1 observation) apply to company:acme; an empty strategy is dropped;
+# user:priya falls back to the bank-wide settings.
+name: C06-strategies
+corpus: phase4/consolidation
+steps:
+  - name: strategies
+    http:
+      method: PATCH
+      path: "/v1/default/banks/c06-strategies/config"
+      body: {"updates": {"consolidation_strategies": [{"scopes": [{"tags": ["company:*"]}], "observations_mission": "Track decisions and owners at each company.", "max_observations_per_scope": 1}, {"scopes": [{"tags": ["company:acme"]}], "max_observations_per_scope": 5}, {"scopes": []}]}}
+  - name: config
+    http:
+      method: GET
+      path: "/v1/default/banks/c06-strategies/config"
+  - name: company
+    http:
+      method: POST
+      path: /v1/default/banks/c06-strategies/memories
+      body: {"items": [{"content": "Acme decided to move the billing service to Frankfurt. Priya Raman owns the Acme billing migration. Acme freezes all deployments during the last week of March.", "timestamp": "2026-03-06T08:00:00+01:00", "document_id": "acme", "tags": ["company:acme"]}], "async": true}
+  - name: user
+    http:
+      method: POST
+      path: /v1/default/banks/c06-strategies/memories
+      body: {"items": [{"content": "Priya Raman prefers written status updates over meetings on Fridays.", "timestamp": "2026-03-06T09:00:00+01:00", "document_id": "priya", "tags": ["user:priya"]}], "async": true}
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/c06-strategies/operations"
+  - name: scopes
+    http:
+      method: GET
+      path: "/v1/default/banks/c06-strategies/observations/scopes"
+  - dump:
+  - invariants:

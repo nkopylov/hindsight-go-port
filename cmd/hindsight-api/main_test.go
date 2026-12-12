@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"syscall"
 	"testing"
@@ -15,6 +16,9 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
+	"github.com/nkopylov/hindsight-go-port/internal/consolidation"
+	"github.com/nkopylov/hindsight-go-port/internal/queue"
+	"github.com/nkopylov/hindsight-go-port/internal/worker"
 )
 
 func loadCfg(t *testing.T, env ...string) *config.Config {
@@ -40,6 +44,12 @@ func TestClaimFilter(t *testing.T) {
 		{[]string{envClaimPortedOnly + "=yes", id}, false, "not a boolean"},
 		{[]string{envClaimPortedOnly + "=true"}, false, "needs HINDSIGHT_API_WORKER_ID"},
 		{[]string{envClaimPortedOnly + "=true", "HINDSIGHT_API_WORKER_ENABLED=false"}, true, ""},
+		{[]string{envSkipTypes + "=consolidation", id}, false, "needs " + envClaimPortedOnly},
+		{[]string{envClaimPortedOnly + "=false", envSkipTypes + "=consolidation", id}, false, "needs " + envClaimPortedOnly},
+		{[]string{envClaimPortedOnly + "=true", envSkipTypes + "=reflect", id}, false, `"reflect" is not an operation type`},
+		{[]string{envClaimPortedOnly + "=true", envSkipTypes + "=batch_retain", id}, false, "is not an operation type"},
+		{[]string{envClaimPortedOnly + "=true", envSkipTypes + "=consolidation", id}, true, ""},
+		{[]string{envSkipTypes + "=", id}, false, ""},
 	} {
 		cfg := loadCfg(t, c.env...)
 		a, err := claimFilter(c.env, &cfg.Static)
@@ -52,6 +62,94 @@ func TestClaimFilter(t *testing.T) {
 			t.Errorf("%v: %v", c.env, err)
 		case (a != nil) != c.ported:
 			t.Errorf("%v: filter %+v, want ported-only %t", c.env, a, c.ported)
+		}
+	}
+}
+
+func TestClaimFilterSkipTypes(t *testing.T) {
+	id := "HINDSIGHT_API_WORKER_ID=go-1"
+	on := envClaimPortedOnly + "=true"
+	for _, c := range []struct {
+		skip string
+		want []string
+	}{
+		{"", []string{"retain", "graph_maintenance", "consolidation"}},
+		{" , ", []string{"retain", "graph_maintenance", "consolidation"}},
+		{"consolidation", []string{"retain", "graph_maintenance"}},
+		{" consolidation , graph_maintenance ", []string{"retain"}},
+		{"retain,graph_maintenance,consolidation", []string{}},
+	} {
+		env := []string{on, id, envSkipTypes + "=" + c.skip}
+		cfg := loadCfg(t, env...)
+		a, err := claimFilter(env, &cfg.Static)
+		if err != nil {
+			t.Fatalf("%q: %v", c.skip, err)
+		}
+		if !slices.Equal(a.OperationTypes, c.want) || !slices.Equal(a.WithoutPayloadKeys, []string{"_file_metadata"}) {
+			t.Errorf("%q: claim %+v, want types %v", c.skip, a, c.want)
+		}
+	}
+	if a := worker.PortedOnly(); !slices.Contains(a.OperationTypes, "consolidation") {
+		t.Errorf("a skip changed worker.PortedOnly: %v", a.OperationTypes)
+	}
+}
+
+func TestWireConsolidation(t *testing.T) {
+	runner := &consolidation.Runner{}
+	ok := func() (*consolidation.Runner, error) { return runner, nil }
+	broken := func() (*consolidation.Runner, error) { return nil, errors.New("no consolidation LLM") }
+	unused := func() (*consolidation.Runner, error) {
+		t.Fatal("built a runner for a claim without consolidation")
+		return nil, nil
+	}
+	ported := func() *queue.Allow { return worker.PortedOnly() }
+
+	x := &worker.Executor{}
+	if a := wireConsolidation(x, ported(), ok); x.Consolidation != runner || !slices.Contains(a.OperationTypes, "consolidation") {
+		t.Errorf("ported claim: runner %p, claim %v", x.Consolidation, a.OperationTypes)
+	}
+	x = &worker.Executor{}
+	if a := wireConsolidation(x, ported(), broken); x.Consolidation != nil || !slices.Equal(a.OperationTypes, []string{"retain", "graph_maintenance"}) {
+		t.Errorf("ported claim, no runner: runner %p, claim %v", x.Consolidation, a.OperationTypes)
+	}
+	x = &worker.Executor{}
+	if a := wireConsolidation(x, &queue.Allow{OperationTypes: []string{"retain"}}, unused); x.Consolidation != nil || !slices.Equal(a.OperationTypes, []string{"retain"}) {
+		t.Errorf("claim without consolidation: runner %p, claim %v", x.Consolidation, a.OperationTypes)
+	}
+	x = &worker.Executor{}
+	if a := wireConsolidation(x, nil, ok); x.Consolidation != runner || a != nil {
+		t.Errorf("unfiltered claim: runner %p, claim %+v", x.Consolidation, a)
+	}
+	x = &worker.Executor{}
+	if a := wireConsolidation(x, nil, broken); x.Consolidation != nil || a != nil {
+		t.Errorf("unfiltered claim, no runner: runner %p, claim %+v", x.Consolidation, a)
+	}
+}
+
+func TestDeferJitter(t *testing.T) {
+	for _, c := range []struct {
+		env     []string
+		fixed   bool
+		failure string
+	}{
+		{nil, false, ""},
+		{[]string{envDeferJitter + "=true"}, false, ""},
+		{[]string{envDeferJitter + "=false"}, true, ""},
+		{[]string{envDeferJitter + "=0"}, true, ""},
+		{[]string{envDeferJitter + "=off"}, false, "not a boolean"},
+	} {
+		u, err := deferJitter(c.env)
+		switch {
+		case c.failure != "":
+			if err == nil || !strings.Contains(err.Error(), c.failure) {
+				t.Errorf("%v: error %v, want %q", c.env, err, c.failure)
+			}
+		case err != nil:
+			t.Errorf("%v: %v", c.env, err)
+		case (u != nil) != c.fixed:
+			t.Errorf("%v: uniform set %t, want %t", c.env, u != nil, c.fixed)
+		case u != nil && u(0.5, 1.5) != 1:
+			t.Errorf("%v: uniform(0.5, 1.5) = %v, want 1", c.env, u(0.5, 1.5))
 		}
 	}
 }

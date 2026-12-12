@@ -29,10 +29,9 @@ profile=exact-retain-autocons
 registry=recordings/retain-gate.tsv
 pending=scripts/gate/phase2-replay.pending.tsv
 out=out/df1
-bin=runs/df1-autocons-bin
-mkdir -p "$out" "$bin"
+mkdir -p "$out"
 
-if ! { go build -o "$bin/hsrun" ./cmd/hsrun && go build -o "$bin/hindsight-api" ./cmd/hindsight-api; } >"$out/build.log" 2>&1; then
+if ! bin=$(scripts/harness/build.sh 2>"$out/build.log"); then
 	echo "df1-autocons: go build failed (log $out/build.log)" >&2
 	exit 1
 fi

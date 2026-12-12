@@ -1,0 +1,27 @@
+# A fact the model calls momentary records nothing (07 §5.6): the first consolidation answer is pinned by a
+# fault to kind momentary, the second fact consolidates normally.
+name: C08-momentary
+corpus: phase4/consolidation
+faults:
+  - {"name": "momentary", "scope": "llm", "match": "WHAT AN OBSERVATION IS", "times": 1, "response": {"status": 200, "headers": {"content-type": "application/json"}, "body": {"id": "chatcmpl-fault", "object": "chat.completion", "created": 0, "model": "fault", "choices": [{"index": 0, "message": {"role": "assistant", "content": "{\"facts\": [{\"fact_id\": \"F1\", \"about\": \"lunch\", \"kind\": \"momentary\", \"existing\": [], \"adds\": \"yes\", \"new\": [\"Oskar is having lunch right now.\"]}], \"deletes\": []}", "refusal": null}, "finish_reason": "stop", "logprobs": null}], "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}}}}
+steps:
+  - name: momentary
+    http:
+      method: POST
+      path: /v1/default/banks/c08-momentary/memories
+      body: {"items": [{"content": "Oskar Lindgren is eating a sandwich at his desk right now.", "timestamp": "2026-03-08T12:00:00+01:00", "document_id": "lunch"}], "async": true}
+  - name: durable
+    http:
+      method: POST
+      path: /v1/default/banks/c08-momentary/memories
+      body: {"items": [{"content": "Oskar Lindgren is allergic to walnuts and carries an epinephrine pen.", "timestamp": "2026-03-08T12:30:00+01:00", "document_id": "allergy"}], "async": true}
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/c08-momentary/operations"
+  - name: scopes
+    http:
+      method: GET
+      path: "/v1/default/banks/c08-momentary/observations/scopes"
+  - dump:
+  - invariants:

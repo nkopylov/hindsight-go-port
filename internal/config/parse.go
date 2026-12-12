@@ -421,8 +421,8 @@ func validZoneName(name string) bool {
 	return true
 }
 
-func (p *parser) parseBankPriority(raw string) map[string]int {
-	out := map[string]int{}
+func (p *parser) parseBankPriority(raw string) BankPriority {
+	out := BankPriority{}
 	raw = pyStrip(raw)
 	if raw == "" {
 		return out
@@ -451,7 +451,7 @@ func (p *parser) parseBankPriority(raw string) map[string]int {
 			p.fail(fmt.Sprintf("Priority must be >= 1, got %d in entry '%s'", n, entry))
 			return out
 		}
-		out[pattern] = n
+		out = out.set(pattern, n)
 	}
 	return out
 }

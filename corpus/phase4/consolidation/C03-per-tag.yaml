@@ -1,0 +1,25 @@
+# per_tag: one consolidation pass per tag, so a fact tagged sport+krakow writes into [sport] and [krakow],
+# and the krakow scope collects facts of both retains.
+name: C03-per-tag
+corpus: phase4/consolidation
+steps:
+  - name: per-tag-1
+    http:
+      method: POST
+      path: /v1/default/banks/c03-per-tag/memories
+      body: {"items": [{"content": "Tomasz Wierzbicki started rowing lessons on the Vistula with the club Wisla Krakow.", "timestamp": "2026-03-03T08:00:00+01:00", "document_id": "rowing", "tags": ["sport", "krakow"], "observation_scopes": "per_tag"}], "async": true}
+  - name: per-tag-2
+    http:
+      method: POST
+      path: /v1/default/banks/c03-per-tag/memories
+      body: {"items": [{"content": "Tomasz Wierzbicki moved into a flat in the Kazimierz district of Krakow.", "timestamp": "2026-03-03T09:00:00+01:00", "document_id": "flat", "tags": ["krakow", "home"], "observation_scopes": "per_tag"}], "async": true}
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/c03-per-tag/operations"
+  - name: scopes
+    http:
+      method: GET
+      path: "/v1/default/banks/c03-per-tag/observations/scopes"
+  - dump:
+  - invariants:

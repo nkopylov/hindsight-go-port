@@ -1,0 +1,99 @@
+{
+  "about": "Expected TLC verdicts per configuration and property (phase-4 plan G4.4). violates-unreproduced: a finding not in the plan's table; it matches only with signed_off (user) or after its P4.27q repro turns it into violates.",
+  "QueueTLA": {
+    "Q1": {
+      "properties": {
+        "TypeOK": "holds",
+        "NoDoubleExecution": {"expect": "violates", "finding": "N1", "repro": "tools/repro/n1_cancel_retry_running.py"},
+        "KeySerial": {"expect": "violates", "finding": "N1, N2", "repro": "tools/repro/n1_cancel_retry_running.py + tools/repro/n2_claim_race.py"},
+        "BankSerial": "holds",
+        "OwnedProcessing": "holds",
+        "RetryBound": {"expect": "violates", "finding": "N1, N3", "repro": "tools/repro/n1_cancel_retry_running.py + tools/repro/n3_fold_retry_count.py"},
+        "CancelledStays": "holds",
+        "CancelledNeverClaimed": "holds",
+        "AllowedTransitions": {"expect": "violates", "finding": "N1", "repro": "tools/repro/n1_cancel_retry_running.py"}
+      }
+    },
+    "Q1c": {
+      "properties": {
+        "TypeOK": "holds",
+        "NoDoubleExecution": {"expect": "violates", "finding": "N1", "repro": "tools/repro/n1_cancel_retry_running.py"},
+        "KeySerial": "holds",
+        "BankSerial": {"expect": "violates", "finding": "N1, N2", "repro": "tools/repro/n1_cancel_retry_running.py + tools/repro/n2_claim_race.py"},
+        "OwnedProcessing": "holds",
+        "RetryBound": "holds",
+        "CancelledStays": "holds",
+        "CancelledNeverClaimed": "holds",
+        "AllowedTransitions": {"expect": "violates", "finding": "N1", "repro": "tools/repro/n1_cancel_retry_running.py"}
+      }
+    },
+    "Q1w": {
+      "properties": {
+        "TypeOK": "holds",
+        "NoDoubleExecution": {"expect": "violates", "finding": "N1", "repro": "tools/repro/n1_cancel_retry_running.py"},
+        "KeySerial": "holds",
+        "BankSerial": "holds",
+        "OwnedProcessing": "holds",
+        "RetryBound": {"expect": "violates", "finding": "N1", "repro": "tools/repro/n1_cancel_retry_running.py"},
+        "CancelledStays": "holds",
+        "CancelledNeverClaimed": "holds",
+        "AllowedTransitions": {"expect": "violates", "finding": "N1", "repro": "tools/repro/n1_cancel_retry_running.py"}
+      }
+    },
+    "Q1x": {
+      "properties": {
+        "TypeOK": "holds",
+        "NoDoubleExecution": {"expect": "violates", "finding": "N1", "repro": "tools/repro/n1_cancel_retry_running.py"},
+        "KeySerial": "holds",
+        "BankSerial": "holds",
+        "OwnedProcessing": "holds",
+        "RetryBound": {"expect": "violates", "finding": "N1", "repro": "tools/repro/n1_cancel_retry_running.py"},
+        "CancelledStays": "holds",
+        "CancelledNeverClaimed": "holds",
+        "AllowedTransitions": {"expect": "violates", "finding": "N1", "repro": "tools/repro/n1_cancel_retry_running.py"}
+      }
+    },
+    "Q1n": {
+      "properties": {
+        "NoDoubleExecution": "holds",
+        "KeySerial": {"expect": "violates", "finding": "N2", "repro": "tools/repro/n2_claim_race.py"},
+        "BankSerial": "holds",
+        "OwnedProcessing": "holds",
+        "RetryBound": {"expect": "violates", "finding": "N3", "repro": "tools/repro/n3_fold_retry_count.py"},
+        "AllowedTransitions": "holds"
+      }
+    },
+    "Q1cn": {
+      "properties": {
+        "NoDoubleExecution": "holds",
+        "KeySerial": "holds",
+        "BankSerial": {"expect": "violates", "finding": "N2", "repro": "tools/repro/n2_claim_race.py"},
+        "OwnedProcessing": "holds",
+        "RetryBound": "holds",
+        "AllowedTransitions": "holds"
+      }
+    },
+    "Q1L": {"properties": {"Liveness": "holds"}},
+    "Q1cL": {"properties": {"Liveness": "holds"}},
+    "Q1wL": {"properties": {"Liveness": "holds"}},
+    "Q1xL": {"properties": {"Liveness": "holds"}},
+    "Q1Lg": {"properties": {"FairGuards": "holds", "DroppedDisabled": "holds", "DoneAtQuiescence": "holds", "StepVarsCover": "holds", "FairSteps": "holds"}},
+    "Q1cLg": {"properties": {"FairGuards": "holds", "DroppedDisabled": "holds", "DoneAtQuiescence": "holds", "StepVarsCover": "holds", "FairSteps": "holds"}},
+    "Q1wLg": {"properties": {"FairGuards": "holds", "DroppedDisabled": "holds", "DoneAtQuiescence": "holds", "StepVarsCover": "holds", "FairSteps": "holds"}},
+    "Q1xLg": {"properties": {"FairGuards": "holds", "DroppedDisabled": "holds", "DoneAtQuiescence": "holds", "StepVarsCover": "holds", "FairSteps": "holds"}},
+    "Q2": {"properties": {"KeySerialRunning": "violates"}},
+    "Q2b": {"properties": {"BankSerialRunning": "violates"}},
+    "Q3": {"properties": {"KeyFIFO": "violates"}},
+    "Q4": {"properties": {"NoDoubleExecution": "violates"}},
+    "Q5": {"properties": {"Liveness": "violates"}},
+    "Q6": {"properties": {"AllowedTransitions": {"expect": "violates", "finding": "FC4-16", "repro": "tools/repro/q6_ettr_audit.py (reachable)"}}},
+    "Q7": {"properties": {"NoDoubleExecution": {"expect": "violates", "finding": "FC4-15", "repro": "tools/repro/q7_shutdown_drain.py (not-reproducible: DrainEnd over-approximates, docs/research/19-queue-findings.md)"}}},
+    "Q8": {"properties": {"NoStrandedParent": "violates"}},
+    "Q8h": {
+      "properties": {
+        "NoStrandedParent": {"expect": "violates", "finding": "F11 with self-heal", "repro": "tools/repro/f11_stranded_parent.py"}
+      }
+    },
+    "Q9": {"properties": {"CronNoConcurrent": "holds", "CronOnePerFire": "violates"}}
+  }
+}

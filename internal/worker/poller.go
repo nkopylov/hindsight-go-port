@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"os"
 	"sync"
 	"time"
 
@@ -17,18 +16,14 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/queue"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/fold"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
-)
-
-// recoveryMaxRetries is the recovery cap: the embedded worker never passes the configured one.
-const recoveryMaxRetries = 3
-
-const (
-	terminalWriteDeadline   = 300 * time.Second
-	terminalWriteMaxBackoff = 30 * time.Second
+	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
+	"github.com/nkopylov/hindsight-go-port/internal/worker/stage"
 )
 
 // Task is one claimed operation with the operations folded into its execution. Payload is the
@@ -47,22 +42,6 @@ type Task struct {
 // AllOperationIDs is the primary operation, then the folded ones.
 func (t *Task) AllOperationIDs() []string { return append([]string{t.OperationID}, t.Folded...) }
 
-// RetryAt asks the worker to put the task back to pending until At, counting a retry.
-type RetryAt struct {
-	At  time.Time
-	Msg string
-}
-
-func (e *RetryAt) Error() string { return e.Msg }
-
-// Defer asks the worker to put the task back to pending until At without counting a retry.
-type Defer struct {
-	At     time.Time
-	Reason string
-}
-
-func (e *Defer) Error() string { return e.Reason }
-
 // Poller claims operations of one schema and runs each on a goroutine of its own, up to
 // MaxSlots at once.
 type Poller struct {
@@ -73,24 +52,67 @@ type Poller struct {
 	PollInterval time.Duration
 	MaxSlots     int
 	Reservations []queue.Reservation
-	Priority     map[string]int
+	Priority     config.BankPriority
 	TokenBudget  int
 	CountTokens  func(string) int
 	Execute      func(ctx context.Context, t *Task) error
 	// Allow narrows the claim; nil claims every operation.
 	Allow *queue.Allow
+	// Uniform draws the jitter of deferrals; nil draws from math/rand.
+	Uniform           Uniform
+	BackpressureDefer time.Duration
+	// OnWallTimeout tells the engine about a task the worker failed without it seeing the error.
+	OnWallTimeout func(ctx context.Context, t *Task, message, stage string)
+	// Config supplies the wall-clock ceilings of the task types; nil runs every task unbounded.
+	Config *config.StaticConfig
 
-	mu         sync.Mutex
-	inFlight   int
-	byType     map[string]int
-	slotFreed  chan struct{}
-	bankCursor string
-	routine    *bool
-	claimed    bool
-	tasks      sync.WaitGroup
-	recovery   sync.WaitGroup
-	taskCtx    context.Context
-	cancelTask context.CancelFunc
+	mu           sync.Mutex
+	inFlight     int
+	byType       map[string]int
+	slotFreed    chan struct{}
+	bankCursor   string
+	lastPoll     time.Time
+	active       []activeTask
+	lastProgress time.Time
+	routine      *bool
+	claimed      bool
+	tasks        sync.WaitGroup
+	recovery     sync.WaitGroup
+	taskCtx      context.Context
+	cancelTask   context.CancelFunc
+	life         lifecycle
+
+	monoNow     func() time.Time
+	sleep       func(ctx context.Context, d time.Duration)
+	exitProcess func()
+	timers      clock.Timers
+	rows        rowWriter
+}
+
+// rowWriter is the poller's terminal statements on one operation row.
+type rowWriter interface {
+	completed(ctx context.Context, id string) error
+	failed(ctx context.Context, id, msg string) error
+	retry(ctx context.Context, id string, at time.Time, msg string) error
+	deferred(ctx context.Context, id string, at time.Time, msg string, metadata *pyjson.OrderedMap) error
+}
+
+type queueRows struct{ p *Poller }
+
+func (q queueRows) completed(ctx context.Context, id string) error {
+	return queue.MarkCompleted(ctx, q.p.Pool, q.p.table(), id)
+}
+
+func (q queueRows) failed(ctx context.Context, id, msg string) error {
+	return queue.MarkFailed(ctx, q.p.Pool, q.p.table(), id, msg)
+}
+
+func (q queueRows) retry(ctx context.Context, id string, at time.Time, msg string) error {
+	return queue.ScheduleRetry(ctx, q.p.Pool, q.p.table(), id, at, msg)
+}
+
+func (q queueRows) deferred(ctx context.Context, id string, at time.Time, msg string, metadata *pyjson.OrderedMap) error {
+	return queue.Defer(ctx, q.p.Pool, q.p.table(), id, at, msg, metadata)
 }
 
 // New is the worker of e's schema; exec runs a claimed task.
@@ -113,17 +135,21 @@ func New(e *engine.Engine, workerID string, exec func(ctx context.Context, t *Ta
 	return &Poller{Pool: e.Pool, Clock: e.Clock, WorkerID: workerID, Schema: schema,
 		PollInterval: time.Duration(s.WorkerPollIntervalMs) * time.Millisecond, MaxSlots: s.WorkerMaxSlots,
 		Reservations: res, Priority: s.WorkerConsolidationBankPriority, TokenBudget: s.RetainBatchTokens,
-		CountTokens: enc.Count, Execute: exec}, nil
+		CountTokens: enc.Count, Execute: exec, BackpressureDefer: time.Duration(s.BackpressureDeferSeconds) * time.Second,
+		Config: s}, nil
 }
 
 func (p *Poller) table() string { return fq.TableExplicit("async_operations", p.Schema) }
 
 // Run reads the database clock, recovers this worker's stale rows in the background and polls
-// until ctx is done. Tasks keep running after that; Shutdown drains them.
-func (p *Poller) Run(ctx context.Context) error {
+// until ctx is done or BeginShutdown; either also stops the recovery. Tasks keep running after
+// that; Shutdown drains them.
+func (p *Poller) Run(parent context.Context) error {
 	p.byType = map[string]int{}
 	p.slotFreed = make(chan struct{}, 1)
-	p.taskCtx, p.cancelTask = context.WithCancel(context.WithoutCancel(ctx))
+	p.taskCtx, p.cancelTask = context.WithCancel(context.WithoutCancel(parent))
+	ctx, stop := p.loopContext(parent)
+	defer stop()
 	started, err := queue.DBNowUTC(ctx, p.Pool)
 	if err != nil {
 		slog.ErrorContext(ctx, fmt.Sprintf("Worker %s failed to start polling: %v", p.WorkerID, err))
@@ -149,6 +175,9 @@ func (p *Poller) Run(ctx context.Context) error {
 			wait(ctx, nil, time.Second)
 			continue
 		}
+		p.mu.Lock()
+		p.lastPoll = clock.MonoNow()
+		p.mu.Unlock()
 		if len(tasks) > 0 {
 			slog.InfoContext(ctx, fmt.Sprintf("Worker %s claimed %d tasks", p.WorkerID, len(tasks)))
 			for _, t := range tasks {
@@ -157,8 +186,26 @@ func (p *Poller) Run(ctx context.Context) error {
 			continue
 		}
 		wait(ctx, p.slotFreed, p.PollInterval)
+		p.logProgressIfDue(ctx)
 	}
+	slog.Info(fmt.Sprintf("Worker %s polling loop stopped", p.WorkerID))
 	return nil
+}
+
+// SecondsSinceLastPoll is the age of the last completed claim cycle rounded to 0.1 s; ok is
+// false before the first one.
+func (p *Poller) SecondsSinceLastPoll() (seconds float64, ok bool) {
+	p.mu.Lock()
+	last := p.lastPoll
+	p.mu.Unlock()
+	if last.IsZero() {
+		return 0, false
+	}
+	s := clock.Since(last).Seconds()
+	if r, err := pyfmt.RoundDigits(s, 1); err == nil {
+		s = r
+	}
+	return s, true
 }
 
 func wait(ctx context.Context, wake <-chan struct{}, d time.Duration) {
@@ -168,58 +215,6 @@ func wait(ctx context.Context, wake <-chan struct{}, d time.Duration) {
 	case <-ctx.Done():
 	case <-wake:
 	case <-t.C:
-	}
-}
-
-func (p *Poller) recover(ctx context.Context, claimedBefore time.Time) {
-	table := p.table()
-	n, err := queue.RecoverBatchOperations(ctx, p.Pool, table, claimedBefore)
-	if err != nil {
-		slog.ErrorContext(ctx, fmt.Sprintf("Failed to recover batch operations for schema %s: %v", table, err))
-	}
-	m, err := queue.ReclaimOwnProcessingTasks(ctx, p.Pool, table, p.WorkerID, recoveryMaxRetries, &claimedBefore)
-	if err != nil {
-		slog.WarnContext(ctx, fmt.Sprintf("Worker %s failed to recover tasks for schema %s: %v", p.WorkerID, table, err))
-		return
-	}
-	if _, err := queue.ReconcileOrphanedParents(ctx, p.Pool, table); err != nil {
-		slog.WarnContext(ctx, fmt.Sprintf("Worker %s failed to reconcile orphaned parents in schema %s: %v", p.WorkerID, table, err))
-	}
-	slog.InfoContext(ctx, fmt.Sprintf("Worker %s recovered %d stale tasks from previous run", p.WorkerID, n+m))
-}
-
-// Shutdown waits up to timeout for the running tasks, cancels the rest, and hands every row this
-// worker still holds back to pending.
-func (p *Poller) Shutdown(timeout time.Duration) {
-	if p.cancelTask == nil {
-		return
-	}
-	done := make(chan struct{})
-	go func() {
-		p.tasks.Wait()
-		close(done)
-	}()
-	t := time.NewTimer(timeout)
-	defer t.Stop()
-	select {
-	case <-done:
-	case <-t.C:
-		slog.Warn(fmt.Sprintf("Worker %s shutdown timeout after %s, cancelling remaining tasks", p.WorkerID, timeout))
-		p.cancelTask()
-		<-done
-	}
-	p.recovery.Wait()
-	p.mu.Lock()
-	claimed := p.claimed
-	p.mu.Unlock()
-	if !claimed {
-		return
-	}
-	n, err := queue.ReclaimOwnProcessingTasks(context.Background(), p.Pool, p.table(), p.WorkerID, recoveryMaxRetries, nil)
-	if err != nil {
-		slog.Warn(fmt.Sprintf("Worker %s failed to release tasks: %v", p.WorkerID, err))
-	} else if n > 0 {
-		slog.Warn(fmt.Sprintf("Worker %s returned %d in-flight operations to 'pending'", p.WorkerID, n))
 	}
 }
 
@@ -233,19 +228,10 @@ func (p *Poller) reservedTotal() int {
 
 func (p *Poller) sharedPool() int { return max(0, p.MaxSlots-p.reservedTotal()) }
 
-// available is the free capacity of each reserved pool, in reservation order, and of the shared
-// pool; in-flight tasks past their type's reservation occupy shared slots.
 func (p *Poller) available() ([]queue.Reservation, int) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	out := make([]queue.Reservation, len(p.Reservations))
-	inReserved := 0
-	for i, r := range p.Reservations {
-		n := p.byType[r.Type]
-		out[i] = queue.Reservation{Type: r.Type, Limit: max(0, r.Limit-n)}
-		inReserved += min(r.Limit, n)
-	}
-	return out, max(0, p.sharedPool()-max(0, p.inFlight-inReserved))
+	return AvailableSlots(p.MaxSlots, p.Reservations, p.inFlight, p.byType)
 }
 
 func (p *Poller) claimBatch(ctx context.Context) ([]*Task, error) {
@@ -272,19 +258,11 @@ func (p *Poller) claimBatch(ctx context.Context) ([]*Task, error) {
 		return out
 	}
 	account := func(tasks []*Task) {
-		for _, t := range tasks {
-			taken := false
-			for i := range reserved {
-				if reserved[i].Type == t.OperationType && reserved[i].Limit > 0 {
-					reserved[i].Limit--
-					taken = true
-					break
-				}
-			}
-			if !taken {
-				shared--
-			}
+		types := make([]string, len(tasks))
+		for i, t := range tasks {
+			types[i] = t.OperationType
 		}
+		shared = AccountTasks(reserved, shared, types)
 	}
 	tasks := p.claimForSchema(ctx, c.Conn, positive(func(n int) int { return min(1, n) }), min(1, max(0, shared)))
 	account(tasks)
@@ -527,9 +505,11 @@ func (p *Poller) start(t *Task) {
 	p.inFlight++
 	p.byType[opType]++
 	p.mu.Unlock()
+	p.addActive(t, opType)
 	p.tasks.Add(1)
 	go func() {
 		defer p.tasks.Done()
+		defer p.removeActive(t.OperationID)
 		defer func() {
 			p.mu.Lock()
 			p.inFlight--
@@ -547,60 +527,79 @@ func (p *Poller) start(t *Task) {
 }
 
 // FormatTaskError is the stored error of a failed task: "<Class>: message", or the class alone.
-func FormatTaskError(err error) string {
-	class := pyClassOf(err)
-	if msg := err.Error(); msg != "" {
-		return class + ": " + msg
+func FormatTaskError(err error) string { return pyerrors.FormatTaskError(err) }
+
+func (p *Poller) deferCount(ctx context.Context, t *Task) func(string) int {
+	return func(key string) int {
+		n, err := queue.DeferCount(ctx, p.Pool, p.table(), t.OperationID, key)
+		if err != nil {
+			slog.DebugContext(ctx, fmt.Sprintf("Could not read defer count for %s: %v", t.OperationID, err))
+			return 0
+		}
+		return n
 	}
-	return class
+}
+
+// notifyWallTimeout runs OnWallTimeout; it is never fatal to the poller.
+func (p *Poller) notifyWallTimeout(ctx context.Context, t *Task, msg, stageName string) {
+	if p.OnWallTimeout == nil {
+		return
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			slog.WarnContext(ctx, fmt.Sprintf("Wall-timeout notification failed for task %s: %v", t.OperationID, r))
+		}
+	}()
+	p.OnWallTimeout(ctx, t, msg, stageName)
 }
 
 func (p *Poller) run(ctx context.Context, t *Task) {
-	err := p.Execute(ctx, t)
-	var d *Defer
-	var r *RetryAt
-	switch {
-	case err == nil:
-		p.writeTerminal(ctx, t, "completed", func(id string) error { return queue.MarkCompleted(ctx, p.Pool, p.table(), id) })
-	case errors.As(err, &d):
-		p.writeTerminal(ctx, t, "deferred", func(id string) error {
-			return queue.Defer(ctx, p.Pool, p.table(), id, d.At, d.Reason, nil)
-		})
-	case errors.As(err, &r):
-		p.writeTerminal(ctx, t, "retry", func(id string) error {
-			return queue.ScheduleRetry(ctx, p.Pool, p.table(), id, r.At, r.Msg)
-		})
-	default:
-		msg := FormatTaskError(err)
-		slog.ErrorContext(ctx, fmt.Sprintf("Task %s failed: %s", t.OperationID, msg))
-		p.writeTerminal(ctx, t, "failed", func(id string) error { return queue.MarkFailed(ctx, p.Pool, p.table(), id, msg) })
+	ctx = llm.MarkBackground(ctx)
+	taskType := payloadString(t, "type")
+	if taskType == "" {
+		taskType = "unknown"
 	}
-}
-
-// writeTerminal applies write to every operation of t, retrying with backoff until it lands; past
-// the deadline the process exits so that recovery on restart hands the rows back.
-func (p *Poller) writeTerminal(ctx context.Context, t *Task, status string, write func(id string) error) {
-	deadline := clock.MonoNow().Add(terminalWriteDeadline)
-	delay := time.Second
-	for {
-		err := func() error {
+	err := p.execute(ctx, t, taskType, stage.NewHolder("executor."+taskType))
+	uniform := p.Uniform
+	if uniform == nil {
+		uniform = DefaultUniform
+	}
+	rows := p.rows
+	if rows == nil {
+		rows = queueRows{p}
+	}
+	c := Classifier{Now: p.Clock.Now().UTC(), BackpressureDefer: p.BackpressureDefer, Uniform: uniform,
+		DeferCount: p.deferCount(ctx, t)}
+	a := c.Classify(ctx, taskType, err)
+	switch a.Kind {
+	case ActionNone:
+		return
+	case ActionCompleted:
+		p.writeTerminal(ctx, t, "completed", func(id string) error { return rows.completed(ctx, id) })
+	case ActionDefer:
+		write := func(id string) error { return rows.deferred(ctx, id, a.At, a.Message, a.Metadata) }
+		if a.Direct {
 			for _, id := range t.AllOperationIDs() {
 				if err := write(id); err != nil {
-					return err
+					slog.ErrorContext(ctx, fmt.Sprintf("Could not defer task %s: %s", t.OperationID, FormatTaskError(err)))
+					return
 				}
 			}
-			return nil
-		}()
-		if err == nil {
 			return
 		}
-		if clock.MonoNow().Add(delay).After(deadline) {
-			slog.ErrorContext(ctx, fmt.Sprintf("Could not mark task %s %s for %s (%s); shutting worker %s down so the task is recovered on restart",
-				t.OperationID, status, terminalWriteDeadline, FormatTaskError(err), p.WorkerID))
-			os.Exit(1)
+		p.writeTerminal(ctx, t, "deferred", write)
+	case ActionRetry:
+		p.writeTerminal(ctx, t, "retry", func(id string) error { return rows.retry(ctx, id, a.At, a.Message) })
+	case ActionFailed:
+		var wt *WallTimeoutError
+		if errors.As(err, &wt) {
+			slog.ErrorContext(ctx, fmt.Sprintf("Task %s timed out: %s", t.OperationID, a.Message))
+		} else {
+			slog.ErrorContext(ctx, fmt.Sprintf("Task %s failed: %s", t.OperationID, a.Message))
 		}
-		slog.WarnContext(ctx, fmt.Sprintf("Could not mark task %s %s (%s); retrying in %s", t.OperationID, status, FormatTaskError(err), delay))
-		wait(context.WithoutCancel(ctx), nil, delay)
-		delay = min(delay*2, terminalWriteMaxBackoff)
+		p.writeTerminal(ctx, t, "failed", func(id string) error { return rows.failed(ctx, id, a.Message) })
+		if a.NotifyStage != "" {
+			p.notifyWallTimeout(ctx, t, a.Message, a.NotifyStage)
+		}
 	}
 }

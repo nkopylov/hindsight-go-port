@@ -1,0 +1,10 @@
+{"fn": "webhooks.parse_allowlist", "args": {"allowlist": [" 127.0.0.1 ", "Hooks.Internal", "10.0.0.0/8", ""]}, "expect": "ok"}
+{"fn": "webhooks.validate_url_syntax", "args": {"url": "http://10.20.30.40/hook"}, "expect": "WebhookURLError"}
+{"fn": "webhooks.validate_url_syntax", "args": {"url": "http://2130706433/x"}, "expect": "WebhookURLError"}
+{"fn": "webhooks.validate_url_syntax", "args": {"url": "http://127.0.0.1:9/x", "allowlist": ["127.0.0.1"]}, "expect": "ok"}
+{"fn": "webhooks.validate_url_syntax", "args": {"url": "ftp://example.com/x"}, "expect": "WebhookURLError"}
+{"fn": "webhooks.validate_url_syntax", "args": {"url": "https://example.com/x"}, "expect": "ok"}
+{"fn": "webhooks.ip_is_blocked", "args": {"ip": "::ffff:127.0.0.1"}, "expect": "ok"}
+{"fn": "webhooks.ip_is_blocked", "args": {"ip": "169.254.169.254"}, "expect": "ok"}
+{"fn": "webhooks.sign_payload", "args": {"secret": "s3cret", "payload": "{\"event\":\"retain.completed\"}"}, "expect": "ok"}
+{"fn": "webhooks.sign_payload", "args": {"secret": "s3cret", "payload": "{}", "timestamp": 1772701200}, "expect": "ok"}

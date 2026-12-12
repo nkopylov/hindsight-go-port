@@ -189,7 +189,10 @@ Python не стартует (config.py:5039–5046), а при резерве 1
 `wait_until_parked` (P4.2): нет запроса в прокси в полёте, нет `processing`, и нет `pending`, которую можно
 забрать (`next_retry_at IS NULL OR ≤` замороженного «сейчас» и предикаты сериализации выполнены); «припаркованные»
 строки с будущим `next_retry_at` допустимы и перечисляются в отчёте шага. Сдвиг часов разрешён после
-`wait_until_parked`. Python-сторона всех сравнений — прод-venv (17 F1), `PYTHONHASHSEED=0` (RP-1 фазы 0).
+`wait_until_parked`. Шаг `wait_sql: <запрос одного boolean>` (P4.3) опрашивает базу стенда по стенному времени,
+пока запрос не вернёт true (`pg_sleep` под замороженными часами не возвращается); C14 ждёт им сброс трассы
+`llm_requests` (таймер 0.5 с) перед удалением банка. Python-сторона всех сравнений — прод-venv (17 F1),
+`PYTHONHASHSEED=0` (RP-1 фазы 0).
 
 ### Трек 0 — вход, данные, стенд
 
@@ -260,8 +263,11 @@ Python не стартует (config.py:5039–5046), а при резерве 1
 **P4.3 — Перезапись фикстур с включённой консолидацией** [P4.1] [MAC-ONLY или CLOUD-OK с ключом-секретом, 1.5]
 - Вход: 14 §7.5 (`replay-or-record`), фаза 2 §1.2 (ключи retain-запросов не меняются); записи P3.7b фазы 3 (если
   она их делала) уже лежат в этом каталоге и переиспользуются, не перезаписываются.
-- Выход: `recordings/phase4/consolidation/` для синтетики, среза LoCoMo, сценариев C01–C15 и Q/M/W-набора
-  «+consolidation» (профиль `exact-queue-consol`); отчёт расхода токенов в `runs/recording-cost-phase4.json`.
+- Выход (профиль `exact-queue-consol`): `recordings/phase4/consolidation/` для сценариев C01–C15 (и C10b);
+  `recordings/phase4/plus/` для Q/M/W-набора «+consolidation» (его сценарии объявляют `corpus: phase4/plus`);
+  синтетика и срез LoCoMo не копируются — реальные записи фазы 0 `recordings/{synthetic,locomo}` уже содержат
+  консолидацию и проигрываются на месте. С `--recordings recordings` каждый сценарий находит свой корпус.
+  Отчёт расхода токенов — `docs/reports/phase-4/P4.3-recording-cost.json` (`runs/` игнорируется git).
 - Проверка: `hsrun repeat --runs 10 --profile exact-queue-consol --mode replay --scenarios
   corpus/phase4/consolidation` и набор «+consolidation» на Python → sha256 дампов одинаков во всех 10
   (H6 на консолидации); число новых записей = числу промахов первого прогона, 0 перезаписанных retain-ключей.
@@ -337,6 +343,10 @@ Python не стартует (config.py:5039–5046), а при резерве 1
   (4), `test_operation_retry_error_cleared.py` (2) — зелёные; сценарий Q08 (отмена retain в трёх точках, базовый
   профиль, точки задаются барьером P4.2) — дамп равен Python, в `_status_log` нет `X→{R,C,F}`; отмена в контрольной
   точке консолидации — Q08c в наборе «+consolidation» (после P4.23).
+- Уточнение после P4.9: контрольная точка консолидации готова как `consolidation.Cancelled` (Go-тест
+  `TestOpCancellationUpstream/ConsolidationCheckpoint`); её вызов после коммита каждого пакета и перенос
+  `test_op_cancellation.py::TestConsolidationCheckpoint` (тесту нужен `run_consolidation_job`) выполняет P4.22a.
+  Проверка P4.9 по `test_op_cancellation.py` — 14 из 15.
 
 **P4.10a — Триаж upstream-тестов воркера** [P4.4] [CLOUD-OK, 0.5]
 - Вход: 07 §15 п.3; `tests/test_worker.py` (143), `test_worker_retry_knobs.py` (4), `test_fk_violation_is_retryable.py`
@@ -351,7 +361,8 @@ Python не стартует (config.py:5039–5046), а при резерве 1
 **P4.10b — Перенос upstream-тестов воркера пакетами** [P4.10a, P4.6, P4.7, P4.8, P4.9] [CLOUD-OK, 2.5]
 - Выход: Go-тесты по пакетам TSV (одна сессия — один-два пакета); статусы в TSV переходят в `ported`.
 - Проверка: `go test -race -tags integration ./internal/worker/... ./internal/queue/... ./internal/graphmaint/...`
-  зелёный; в TSV нет строк в статусе `port`; доля `skip` ≤ 25% по `test_worker.py`, каждая с причиной.
+  зелёный; в TSV нет строк в статусе `port` (кроме `TestConsolidationCheckpoint` — её закрывает P4.22a); доля
+  `skip` ≤ 25% по `test_worker.py`, каждая с причиной.
 
 **P4.11 — Подкоманда `worker` и сигналы** [P4.8] [CLOUD-OK, 0.5]
 - Вход: 07 §10 (`worker/main.py`), 13 §1.5 (system-tests `_WORKER_CMD` с `--http-host/--http-port`).
@@ -449,7 +460,9 @@ Python не стартует (config.py:5039–5046), а при резерве 1
 - Проверка: `scripts/gates/phase4-fuzz.sh --only consolidation` — каждая функция 1e5 против оракула, 0
   расхождений (datetime — ISO с tz, порядок списков точно); перенос `test_consolidation_write_scopes.py` (34),
   `test_consolidation_strategy_resolution.py` (27), `test_consolidation_fair_fetch.py` (5),
-  `test_consolidation_temporal_merge.py` (6) — зелёные.
+  `test_consolidation_temporal_merge.py` (6) — зелёные. Уточнение после P4.17: здесь переносятся только чистые
+  тесты (fair_fetch 4 из 5, temporal_merge 2 из 6); `test_round_holds_every_waiting_group_not_just_the_oldest`
+  переходит в P4.22a, три async-теста temporal_merge — в P4.22b, store-owned fold — `skip` (DV4-21).
 
 **P4.18 — Сборка промптов и re-ask** [P4.17] [CLOUD-OK, 1.5]
 - Вход: 09 §2.2 (байты промптов, 4 режима JSON, `repr`), 06 §3.1 (алиасы F/O, `_build_observations_for_llm`,
@@ -489,6 +502,12 @@ Python не стартует (config.py:5039–5046), а при резерве 1
 - Проверка: драйвер на снимках C01–C06 под `hsreplay` (фикстуры P4.3): мультимножество `(endpoint, key)` равно
   Python; случай с невалидным ответом (P4.2) даёт тот же re-ask-запрос побайтно; перенос
   `test_consolidation_dedup.py` (37) — зелёные. Сквозной replay сценариев — в P4.29.
+- Уточнение после P4.20: драйвер проверяет подготовительную половину `_process_memory_batch` (recall по фактам,
+  пул, ёмкость, `_settle_skips`, prepared deletes/updates/creates, эмбеддинги действий, dedup) — она готова
+  как `consolidation.Pass.Prepare`; Python останавливается перед транзакцией записи. P4.21 добавляет к `Prepare`
+  транзакцию, историю и результат на факт; `ApplyDedupCreateFold` уже возвращает живые id источников для
+  `note_observation_written`. Тесты `test_process_batch_reports_{skipped,created}_*` проверяют результат записи и
+  переходят в P4.21 (DV4-27). Снимок C07 (31 МБ) не хранится: проверка требует C01–C06.
 
 **P4.21 — `_process_memory_batch` и транзакция записи** [P4.19, P4.20] [CLOUD-OK, 2]
 - Вход: 06 §3 п.1–12, §4.1–4.2, §5.1; 16 §2 (`assert_job_bank_alive`), §5 (`note_observation_written`).
@@ -512,19 +531,26 @@ Python не стартует (config.py:5039–5046), а при резерве 1
   (`read_limit = limit·5` при параллелизме > 1; стабильная сортировка без id-тайбрейка), группы в порядке первого
   появления, пакеты по 8, параллельная диспетчеризация (семафор + мьютексы scope, отмена соседей при первой
   ошибке с возвратом исходной ошибки), прогресс, лимит раунда и повторная постановка, `pending_refresh_tags`,
-  ключи статистики в порядке Python, хук обновления MM (интерфейс фазы 5; без MM — 0), завершение
-  `_mark_operation_completed_and_fire_webhook` с fallback, инвалидация `bank_stats_cache` (16 §2), submit
+  ключи статистики в порядке Python, хук обновления MM (интерфейс фазы 5; без MM — 0), контрольная точка
+  отмены после коммита каждого пакета — `consolidation.Cancelled` (готова в P4.9), завершение
+  `_mark_operation_completed_and_fire_webhook` с fallback — `operations.MarkCompletedAndFireWebhook` (готово в P4.9), инвалидация `bank_stats_cache` (16 §2), submit
   vector-index maintenance.
 - Проверка: `test_consolidation_scope_parallelism.py` (12), `test_consolidation_round_limit.py` (2),
-  `test_consolidation_reschedule_after_round.py` перенесены первыми — зелёные; тест инвалидации кэша статистики при
+  `test_consolidation_reschedule_after_round.py`, `test_consolidation_fair_fetch.py::
+  test_round_holds_every_waiting_group_not_just_the_oldest` (из P4.17), `test_op_cancellation.py::TestConsolidationCheckpoint`
+  (из P4.9) перенесены первыми — зелёные; тест инвалидации кэша статистики при
   `BANK_STATS_CACHE_TTL_SECONDS=60` (в exact-профиле TTL 0, гейты этого не видят): `GET …/stats` до и после
   консолидации на Go и Python дают одинаковые счётчики наблюдений; `go test -race` на пакете.
 
 **P4.22b — Перенос upstream-тестов консолидации** [P4.22a] [CLOUD-OK, 2]
 - Вход: TSV-правило P4.10a (триаж, затем пакеты ≤ 40 функций).
-- Проверка: перенос `test_consolidation.py` (66), `test_consolidation_failure_recovery.py` (9),
+- Проверка: перенос `test_consolidation.py` (66; `TestMentalModelRefreshAfterConsolidation::test_mental_model_with_trigger_is_refreshed_after_consolidation`
+  переносит P5.19b — триггер refresh MM, DV4-31), `test_consolidation_failure_recovery.py` (9),
   `test_consolidation_failure_isolation.py` (4), `test_consolidation_batch_failure_visibility.py` (7),
-  `test_consolidation_retry_budget.py` (19), `test_consolidation_retry_dedup_by_bank.py` (6) — зелёные; доля `skip`
+  `test_consolidation_retry_budget.py` (19), `test_consolidation_retry_dedup_by_bank.py` (6), из P4.17 —
+  `test_consolidation_temporal_merge.py::{test_dedup_create_fold_widens_bounds_of_the_twin,
+  test_update_widens_bounds_from_its_source_facts, test_dedup_update_fold_unions_the_bounds_of_both_rows}` (3) и
+  `skip` по DV4-21 для `test_store_owned_fold_merges_bounds_like_the_sql_path` — зелёные; доля `skip`
   по `test_consolidation*.py` ≤ 15%.
 
 **P4.23 — Постановка консолидации и маршруты наблюдений** [P4.22a] [CLOUD-OK, 1.5]
@@ -586,6 +612,11 @@ Python не стартует (config.py:5039–5046), а при резерве 1
 - Проверка: `python -I tools/repro/run_all.py --json out/repro.json [--only queue]` → для каждого контрпримера
   есть статус; у каждого `confirmed` есть строка в `docs/deviations.md` (раздел «Кандидаты на исправление») со
   ссылкой.
+- Факт P4.27q (2026-12-10): `tools/repro/` (стенд `rig.py`, 11 репро, `run_all.py`; тела задач — скриптовые
+  корутины на барьерах, остальное — код 1.3.0). F2, F3, F5, F6, F7, F11 (Q8 и Q8h), N1, N2, N3 — `confirmed`;
+  shutdown-drain (Q7) — `not-reproducible` (отмена дренажа останавливает исполнителя и в терминальной записи);
+  аудит Q6 — `reachable` (C→F). Записи `violates-unreproduced` в `tla/expected.json` переведены в `violates` с
+  репро; отчёт `docs/reports/phase-4/P4.27q.md`, разбор — 19 §P4.27q.
 
 ### Трек G — гейты и закрытие
 
@@ -595,12 +626,30 @@ Python не стартует (config.py:5039–5046), а при резерве 1
   дампа `async_operations` для F10 — внутри групп с равным
   `created_at` порядок захвата сравнивается как множество (DV4-3).
 - Проверка: G4.5 на наборе queue.
+- Факт (2026-12-10): набор `queue` (Q01–Q15 с Q11b, Q13 на `exact-queue-pools`) — строки
+  `scripts/gates/phase4-replay.tsv`, гейт `scripts/gates/phase4-replay.sh --sets queue`; записи Q13 —
+  `recordings/phase4/pools/` (hsfakellm). Правило F10 держат замороженные часы, метки `hsdump` по содержимому и
+  `order: time` списка операций (`TestClaimOrderTiesAsSet`). Q13 перестроен: warm и hot ставятся, пока заняты все
+  слоты, и каждый захват — в фиксированной точке; вставки трассы `llm_requests` и транзакции стартового
+  восстановления считаются по прогону (H-48).
 
 **P4.29 — Replay-гейт консолидации и набора «+consolidation»** [P4.3, P4.23] [CLOUD-OK, 2.5]
 - Цикл отладки до 0 промахов и пустых диффов на синтетике, LoCoMo, C01–C15 и Q/M/W-наборе «+consolidation»
   (Q-сценарии консолидации, Q08c, Q10c, M02, W с `consolidation.completed`; профиль `exact-queue-consol`);
   каждая причина различий — исправление Go, строка deviations или патч референса D5.
 - Проверка: G4.5 на наборах consolidation и «+consolidation», G4.6.
+- Факт (2026-12-10): гейт — `scripts/gates/phase4-replay.sh`. G4.6 — файлы `harness/sql/invariants/*.sql` (по
+  проверке на файл, как G2.5; добавлены `obs_sources_nonempty`, `obs_history_live`, `obs_history_max_entries`),
+  отдельного `phase4.sql` нет; гейт запускает их после каждого шага, который кончается покоем
+  (`hsrun run|repeat --invariants-each-step`), на Python и на Go; после шага `quiesce: false` покоя нет, проверка
+  идёт после следующего спокойного шага. Переходы `_status_log` (`status_log_transitions`) проверяются там же:
+  hsrun ставит `harness._status_log` при старте сервера, а прогон инвариантов читает журнал, когда таблица есть.
+  Кандидат «источники проштампованы» — `obs_sources_stamped` (`verify-first`); гейт пишет его строки в
+  `verify-first.json` сценария и в строку результата; на Python 0 строк во всех 49 сценариях (405 шагов),
+  но пути, где он законно ломается, ни один сценарий не проходит, поэтому он остаётся `verify-first`.
+  C07 перезапускается с
+  `CONSOLIDATION_RECONCILE_INTERVAL_SECONDS=0`: стартовый тик reconcile коммитится в непредсказуемом шаге
+  (reconcile покрыт M02).
 
 **P4.30 — System-tests фазы** [P4.23, P4.12, P4.11; для полного списка P4.13, P4.16] [CLOUD-OK, 2]
 - Вход: 13 §1.2, §1.4–1.5 (окружение, лаунчер-шим, skip-список), 07 §15 п.4, 06 §11 п.5; предусловие 8.
@@ -620,6 +669,10 @@ Python не стартует (config.py:5039–5046), а при резерве 1
   1 800 s) не успевают истечь — покой определяется по G4.8 п.3; сэмплер инвариантов I1–I9 каждые 100 ms;
   `_status_log`; журнал запросов прокси.
 - Проверка: G4.8.
+- Факт (2026-12-10): гейт — `scripts/gates/phase4-stress.sh` (handover R5, репро FC4-21 на обеих сторонах,
+  py/mix/hy × сиды 1–3, `hsstress verify`); третий парк `hy-<seed>` — гибрид D14 с консолидацией в Go.
+  Отличия от текста выше — H-49 (hsfakellm вместо MockLLM, Go берёт только исполняемые типы, API через
+  `hsfront`, I3 по захвату). Найдено FC4-21 (потеря self-link при kill между коммитом и чекпоинтом).
 
 **P4.32 — Прод-режим** [P4.29] [CLOUD-OK, 1]
 - Вход: 14 §9 «Production mode»; P0.24 (допуски).
@@ -627,6 +680,13 @@ Python не стартует (config.py:5039–5046), а при резерве 1
 
 **P4.33 — Приватный корпус** [P4.29] [MAC-ONLY, 0.5]
 - Проверка: G4.10; отчёт без приватного текста (счётчики, метки).
+- Факт (2026-12-10): G4.10 — `scripts/gates/phase4-private.sh [--fetch] [--dump FILE]`. Сценарий
+  `corpus/private/family/F04-family-consolidation.yaml` (генератор `rebuild_scenario.py --name … --corpus
+  private/family/phase4` из архива), фикстуры `recordings/private/family/phase4/` против `hsfakellm` (D13), профиль
+  `exact-queue-consol`; G4.5/G4.6 как в P4.29 (правила `phase4-replay.accepted.tsv`). Инварианты «живой БД» идут на
+  свежей read-only копии (`familyclaw-copy.sh --fetch`, восстановленной во временный кластер), а не по SSH:
+  `hsrun invariants --vector-indexes` по `harness/sql/invariants/` без `_status_log` и есть прод-безопасное
+  подмножество, отдельного `phase4-prod.sql` нет.
 
 **P4.34 — Закрытие фазы** [все] [CLOUD-OK, 0.5]
 - Выход: строки `docs/deviations.md` из §6 со ссылками на тесты; отчёт фазы (гейты, расход токенов P4.3, итог
@@ -636,6 +696,13 @@ Python не стартует (config.py:5039–5046), а при резерве 1
   G4.5 — наборы queue, consolidation, «+consolidation» без W; G4.6; G4.7 — `phase4-prod.txt`; G4.9; G4.10; репро
   P4.27q) и `--full`.
 - Проверка: `scripts/gates/phase4.sh --full` зелёный два прогона подряд на чистой БД.
+- Факт (2026-12-10): `scripts/gates/phase4.sh --prod|--full [--only …] [--jobs 2]` — цели G4.1–G4.10 (G4.6 внутри
+  G4.5 и G4.9), репро P4.27 и регрессии прежних ворот на том же коммите: `scripts/gate/hybrid.sh` (в G4-prod Go-воркер
+  гибрида обязан брать и исполнять консолидацию — §0.4–0.5 фазы 6; `hybrid.sh --go-claim executable`, сборка
+  `-tags hsstress`, пока `worker.PortedOnly()` без консолидации до переключателя P6.2; развёрнутый захват —
+  `R-hybrid-ported`), `phase2-mock.sh`, `phase2-replay.sh`,
+  `scripts/p3/gate.sh public`. G4.2 в G4-prod — 8 целей оракула (консолидация и воркер; `url_guard`, подписи и
+  croniter не построены). Итог прогонов и отчёт фазы — `docs/reports/phase-4.md`.
 
 Сумма: трек 0 — 6, Q — 12.5, S — 3.5, W — 4.5, C — 16.5, M — 6, G — 10 = **59 агент-дней** (было 52; +7 по
 ревью: профили и запись Q/M/W, барьеры и `wait_until_parked`, таблица форматов ошибок, in-process драйвер,
@@ -745,10 +812,10 @@ hsrun compare --a python --b go --profile exact-queue --mode replay --python-con
 # Q13: резервные пулы и уровни приоритета
 hsrun compare … --profile exact-queue-pools --scenarios corpus/phase4/queue/Q13.yaml \
   --fixtures recordings/phase4/qmw
-# C01–C15 и набор «+consolidation»: записи P4.3
+# C01–C15 и набор «+consolidation»: записи P4.3 (recordings/phase4/consolidation и recordings/phase4/plus)
 hsrun compare --a python --b go --profile exact-queue-consol --mode replay --python-control 2 \
   --scenarios corpus/phase4/{consolidation,plus-consolidation} \
-  --fixtures recordings/phase4/consolidation --webhook-sink hswebhook
+  --fixtures recordings --webhook-sink hswebhook   # recordings/phase4/{consolidation,plus} по corpus: сценария
 ```
 Режим по наборам: все наборы — `replay`; сбои и барьеры P4.2 накладываются поверх записей; встроенный MockLLM в
 G4.5 не используется. Зелёное, по каждому сценарию:

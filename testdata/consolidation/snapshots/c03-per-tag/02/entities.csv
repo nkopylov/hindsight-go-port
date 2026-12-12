@@ -1,0 +1,4 @@
+id,canonical_name,bank_id,metadata,first_seen,last_seen,mention_count,entity_kind
+1d31e9e1-638c-4561-bb01-a32d4add54fe,Vistula,c03-per-tag,{},2026-03-03 07:00:00+00,2026-03-03 07:00:00+00,1,regular
+78e4ce11-d990-4146-b033-892cf6a8282b,Tomasz Wierzbicki,c03-per-tag,{},2026-03-03 07:00:00+00,2026-03-03 07:00:00+00,1,regular
+f8430332-6edf-49d2-9ef0-e1bd001c228b,Wisla Krakow,c03-per-tag,{},2026-03-03 07:00:00+00,2026-03-03 07:00:00+00,1,regular

@@ -87,3 +87,24 @@ func TestTimerFlushAndRowFallback(t *testing.T) {
 		t.Fatalf("patched rows: %d", n)
 	}
 }
+
+func TestAttachWaitsForTheFlushTimer(t *testing.T) {
+	db := itPool(t)
+	r := NewRecorder(&config.StaticConfig{LLMTraceEnabled: true, LLMTraceMaxChars: 50000}, func() *pool.Pool { return db },
+		fq.Names{Configured: itSchema}, clock.NewFixed(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)))
+	r.FlushInterval = 600 * time.Millisecond
+	bank := "b"
+	tc := &llm.TraceContext{BankID: &bank, TraceID: "t2", Metadata: pyjson.NewOrderedMap()}
+	ctx := llm.WithTraceContext(context.Background(), tc)
+	r.RecordLLMCall(ctx, llm.CallRecord{Scope: "memory", ResponseContent: "ok"})
+	start := clock.MonoNow()
+	r.AttachMemoryIDs(ctx, tc, []string{"m1"}, nil)
+	patched := `metadata = '{"memory_ids": ["m1"]}'::jsonb`
+	for count(t, db, patched) == 0 && clock.Since(start) < 5*time.Second {
+		time.Sleep(10 * time.Millisecond)
+	}
+	if took := clock.Since(start); took < 600*time.Millisecond || took > 3*time.Second {
+		t.Fatalf("patched after %v, want once the 600ms flush timer has run out", took)
+	}
+	r.FlushOnShutdown()
+}

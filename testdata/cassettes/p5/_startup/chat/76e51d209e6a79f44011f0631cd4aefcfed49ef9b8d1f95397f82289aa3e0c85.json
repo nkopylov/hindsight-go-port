@@ -1,0 +1,46 @@
+{
+  "key": "76e51d209e6a79f44011f0631cd4aefcfed49ef9b8d1f95397f82289aa3e0c85",
+  "key_obj": {
+    "body": {
+      "max_completion_tokens": 16000,
+      "messages": [
+        {
+          "content": "Say 'ok'",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna"
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "chatcmpl-stub",
+        "object": "chat.completion",
+        "created": 1796842196,
+        "model": "openai/gpt-6-luna",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "ok"
+            },
+            "finish_reason": "stop",
+            "logprobs": null
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2,
+          "completion_tokens": 1,
+          "total_tokens": 3
+        }
+      }
+    }
+  ]
+}

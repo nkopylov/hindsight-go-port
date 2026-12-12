@@ -1,0 +1,91 @@
+# Round limit (07 §5.3): 13 documents of 10 facts (130) with CONSOLIDATION_MAX_MEMORIES_PER_ROUND=100;
+# a consolidation run takes 100 facts, then schedules the next round for the remaining 30. Retains run one at a
+# time with auto-consolidation off, and facts of different documents share few words, so each unit has its 10
+# document neighbours as semantic links and no more than the ANN LIMIT 20: consolidations claimed between
+# retains and equal-weight ties at that cut are not deterministic on Python.
+name: C07-round-limit
+corpus: phase4/consolidation
+steps:
+  - restart_server:
+      env: {HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION: "false"}
+  - name: garden-01
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Agnes Hofbauer planted tomatoes near Kufstein orchard. Agnes Hofbauer pruned apple trees near Kufstein chapel. Agnes Hofbauer repaired fences near Kufstein townhall. Agnes Hofbauer harvested pumpkins near Kufstein riverbank. Agnes Hofbauer watered basil near Kufstein barn. Agnes Hofbauer painted sheds near Kufstein harbour. Agnes Hofbauer mulched raspberries near Kufstein station. Agnes Hofbauer sowed carrots near Kufstein allotment. Agnes Hofbauer stacked firewood near Kufstein bakery. Agnes Hofbauer weeded onions near Kufstein castle.", "timestamp": "2026-03-07T08:00:00+01:00", "document_id": "garden-01"}], "async": true}
+  - name: garden-02
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Bruno Brandner planted apple trees near Lienz station. Bruno Brandner pruned fences near Lienz allotment. Bruno Brandner repaired pumpkins near Lienz bakery. Bruno Brandner harvested basil near Lienz castle. Bruno Brandner watered sheds near Lienz school. Bruno Brandner painted raspberries near Lienz orchard. Bruno Brandner mulched carrots near Lienz chapel. Bruno Brandner sowed firewood near Lienz townhall. Bruno Brandner stacked onions near Lienz riverbank. Bruno Brandner weeded hedges near Lienz barn.", "timestamp": "2026-03-07T08:30:00+01:00", "document_id": "garden-02"}], "async": true}
+  - name: garden-03
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Clara Castell planted fences near Hallstatt chapel. Clara Castell pruned pumpkins near Hallstatt townhall. Clara Castell repaired basil near Hallstatt riverbank. Clara Castell harvested sheds near Hallstatt barn. Clara Castell watered raspberries near Hallstatt harbour. Clara Castell painted carrots near Hallstatt station. Clara Castell mulched firewood near Hallstatt allotment. Clara Castell sowed onions near Hallstatt bakery. Clara Castell stacked hedges near Hallstatt castle. Clara Castell weeded beehives near Hallstatt school.", "timestamp": "2026-03-07T09:00:00+01:00", "document_id": "garden-03"}], "async": true}
+  - name: garden-04
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Dieter Dornauer planted pumpkins near Bludenz allotment. Dieter Dornauer pruned basil near Bludenz bakery. Dieter Dornauer repaired sheds near Bludenz castle. Dieter Dornauer harvested raspberries near Bludenz school. Dieter Dornauer watered carrots near Bludenz orchard. Dieter Dornauer painted firewood near Bludenz chapel. Dieter Dornauer mulched onions near Bludenz townhall. Dieter Dornauer sowed hedges near Bludenz riverbank. Dieter Dornauer stacked beehives near Bludenz barn. Dieter Dornauer weeded strawberries near Bludenz harbour.", "timestamp": "2026-03-07T09:30:00+01:00", "document_id": "garden-04"}], "async": true}
+  - name: garden-05
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Elsa Eberl planted basil near Zell townhall. Elsa Eberl pruned sheds near Zell riverbank. Elsa Eberl repaired raspberries near Zell barn. Elsa Eberl harvested carrots near Zell harbour. Elsa Eberl watered firewood near Zell station. Elsa Eberl painted onions near Zell allotment. Elsa Eberl mulched hedges near Zell bakery. Elsa Eberl sowed beehives near Zell castle. Elsa Eberl stacked strawberries near Zell school. Elsa Eberl weeded tomatoes near Zell orchard.", "timestamp": "2026-03-07T10:00:00+01:00", "document_id": "garden-05"}], "async": true}
+  - name: garden-06
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Felix Falkner planted sheds near Imst bakery. Felix Falkner pruned raspberries near Imst castle. Felix Falkner repaired carrots near Imst school. Felix Falkner harvested firewood near Imst orchard. Felix Falkner watered onions near Imst chapel. Felix Falkner painted hedges near Imst townhall. Felix Falkner mulched beehives near Imst riverbank. Felix Falkner sowed strawberries near Imst barn. Felix Falkner stacked tomatoes near Imst harbour. Felix Falkner weeded apple trees near Imst station.", "timestamp": "2026-03-07T10:30:00+01:00", "document_id": "garden-06"}], "async": true}
+  - name: garden-07
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Greta Gruber planted raspberries near Gmunden riverbank. Greta Gruber pruned carrots near Gmunden barn. Greta Gruber repaired firewood near Gmunden harbour. Greta Gruber harvested onions near Gmunden station. Greta Gruber watered hedges near Gmunden allotment. Greta Gruber painted beehives near Gmunden bakery. Greta Gruber mulched strawberries near Gmunden castle. Greta Gruber sowed tomatoes near Gmunden school. Greta Gruber stacked apple trees near Gmunden orchard. Greta Gruber weeded fences near Gmunden chapel.", "timestamp": "2026-03-07T11:00:00+01:00", "document_id": "garden-07"}], "async": true}
+  - name: garden-08
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Hannes Haslinger planted carrots near Bregenz castle. Hannes Haslinger pruned firewood near Bregenz school. Hannes Haslinger repaired onions near Bregenz orchard. Hannes Haslinger harvested hedges near Bregenz chapel. Hannes Haslinger watered beehives near Bregenz townhall. Hannes Haslinger painted strawberries near Bregenz riverbank. Hannes Haslinger mulched tomatoes near Bregenz barn. Hannes Haslinger sowed apple trees near Bregenz harbour. Hannes Haslinger stacked fences near Bregenz station. Hannes Haslinger weeded pumpkins near Bregenz allotment.", "timestamp": "2026-03-07T11:30:00+01:00", "document_id": "garden-08"}], "async": true}
+  - name: garden-09
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Ilse Innerhofer planted firewood near Krems barn. Ilse Innerhofer pruned onions near Krems harbour. Ilse Innerhofer repaired hedges near Krems station. Ilse Innerhofer harvested beehives near Krems allotment. Ilse Innerhofer watered strawberries near Krems bakery. Ilse Innerhofer painted tomatoes near Krems castle. Ilse Innerhofer mulched apple trees near Krems school. Ilse Innerhofer sowed fences near Krems orchard. Ilse Innerhofer stacked pumpkins near Krems chapel. Ilse Innerhofer weeded basil near Krems townhall.", "timestamp": "2026-03-07T12:00:00+01:00", "document_id": "garden-09"}], "async": true}
+  - name: garden-10
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Jonas Jochum planted onions near Melk school. Jonas Jochum pruned hedges near Melk orchard. Jonas Jochum repaired beehives near Melk chapel. Jonas Jochum harvested strawberries near Melk townhall. Jonas Jochum watered tomatoes near Melk riverbank. Jonas Jochum painted apple trees near Melk barn. Jonas Jochum mulched fences near Melk harbour. Jonas Jochum sowed pumpkins near Melk station. Jonas Jochum stacked basil near Melk allotment. Jonas Jochum weeded sheds near Melk bakery.", "timestamp": "2026-03-07T12:30:00+01:00", "document_id": "garden-10"}], "async": true}
+  - name: garden-11
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Klara Kogler planted hedges near Villach harbour. Klara Kogler pruned beehives near Villach station. Klara Kogler repaired strawberries near Villach allotment. Klara Kogler harvested tomatoes near Villach bakery. Klara Kogler watered apple trees near Villach castle. Klara Kogler painted fences near Villach school. Klara Kogler mulched pumpkins near Villach orchard. Klara Kogler sowed basil near Villach chapel. Klara Kogler stacked sheds near Villach townhall. Klara Kogler weeded raspberries near Villach riverbank.", "timestamp": "2026-03-07T13:00:00+01:00", "document_id": "garden-11"}], "async": true}
+  - name: garden-12
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Lukas Lechner planted beehives near Leoben orchard. Lukas Lechner pruned strawberries near Leoben chapel. Lukas Lechner repaired tomatoes near Leoben townhall. Lukas Lechner harvested apple trees near Leoben riverbank. Lukas Lechner watered fences near Leoben barn. Lukas Lechner painted pumpkins near Leoben harbour. Lukas Lechner mulched basil near Leoben station. Lukas Lechner sowed sheds near Leoben allotment. Lukas Lechner stacked raspberries near Leoben bakery. Lukas Lechner weeded carrots near Leoben castle.", "timestamp": "2026-03-07T13:30:00+01:00", "document_id": "garden-12"}], "async": true}
+  - name: garden-13
+    http:
+      method: POST
+      path: /v1/default/banks/c07-round/memories
+      body: {"items": [{"content": "Mira Moser planted strawberries near Steyr station. Mira Moser pruned tomatoes near Steyr allotment. Mira Moser repaired apple trees near Steyr bakery. Mira Moser harvested fences near Steyr castle. Mira Moser watered pumpkins near Steyr school. Mira Moser painted basil near Steyr orchard. Mira Moser mulched sheds near Steyr chapel. Mira Moser sowed raspberries near Steyr townhall. Mira Moser stacked carrots near Steyr riverbank. Mira Moser weeded firewood near Steyr barn.", "timestamp": "2026-03-07T14:00:00+01:00", "document_id": "garden-13"}], "async": true}
+  # The startup reconcile tick commits at a time no step boundary pins (M02 covers it), so it is off here and
+  # only POST /consolidate queues the consolidation; both rounds run inside that step.
+  - restart_server:
+      env: {HINDSIGHT_API_CONSOLIDATION_MAX_MEMORIES_PER_ROUND: "100", HINDSIGHT_API_CONSOLIDATION_RECONCILE_INTERVAL_SECONDS: "0"}
+  - name: consolidate
+    http: {method: POST, path: /v1/default/banks/c07-round/consolidate, body: {}}
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/c07-round/operations?limit=100"
+  - name: scopes
+    http:
+      method: GET
+      path: "/v1/default/banks/c07-round/observations/scopes"
+  - dump:
+  - invariants:

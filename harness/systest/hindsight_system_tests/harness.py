@@ -6,7 +6,8 @@ unless its environment variable is set:
 * ``HINDSIGHT_SYSTEST_REQUEST_LOG``: JSONL of every request the provider stub receives.
 * ``HINDSIGHT_SYSTEST_INVARIANTS_CMD``: run after each test body; ``{url}`` and ``{dim}`` are substituted,
   each stdout line is one violation and goes to ``HINDSIGHT_SYSTEST_INVARIANTS_LOG``.
-* ``HINDSIGHT_SYSTEST_RESULTS``: JSON with the status and duration of every collected item.
+* ``HINDSIGHT_SYSTEST_RESULTS``: JSON with the status and duration of every collected item, and the crash message
+  of a failed one.
 """
 
 from __future__ import annotations
@@ -186,6 +187,9 @@ def pytest_runtest_logreport(report: pytest.TestReport) -> None:
         if entry["status"] != "failed":
             entry["status"] = "failed"
             entry["when"] = report.when
+            crash = getattr(report.longrepr, "reprcrash", None)
+            if crash is not None:
+                entry["message"] = crash.message[:2000]
     elif report.skipped and entry["status"] == "passed":
         # xfail is reported as skipped as well; the plan's status set is passed|failed|skipped.
         entry["status"] = "skipped"

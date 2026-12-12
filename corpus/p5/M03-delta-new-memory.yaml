@@ -1,0 +1,38 @@
+# A delta model's first refresh writes it in full; a memory retained afterwards reaches the next refresh
+# through the delta window and the edit step adds a section: content_written in delta mode.
+name: M03-delta-new-memory
+corpus: p5
+steps:
+  - name: retain-1
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m03/memories
+      body: {"items": [{"content": "Rasmus Ekholm took the night ferry to Tallinn in January.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "p5-m03-1"}], "async": true}
+  - name: create-mm
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m03/mental-models
+      body: {"id": "trips", "name": "Rasmus trips", "source_query": "Where has Rasmus travelled?", "trigger": {"mode": "delta", "refresh_after_consolidation": false}}
+  - name: get-after-create
+    http: {method: GET, path: "/v1/default/banks/p5-m03/mental-models/trips?detail=full"}
+  - advance_clock: {by: 10m}
+  - name: retain-new
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m03/memories
+      body: {"items": [{"content": "Rasmus Ekholm flew to Reykjavik in March for a conference.", "timestamp": "2026-02-25T09:00:00+01:00", "document_id": "p5-m03-2"}], "async": true}
+  - name: get-stale
+    http: {method: GET, path: "/v1/default/banks/p5-m03/mental-models/trips?detail=full"}
+  - advance_clock: {by: 10m}
+  - name: refresh-delta
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m03/mental-models/trips/refresh
+  - name: get-after-delta
+    http: {method: GET, path: "/v1/default/banks/p5-m03/mental-models/trips?detail=full"}
+  - name: history
+    http: {method: GET, path: /v1/default/banks/p5-m03/mental-models/trips/history}
+  - name: operations
+    http: {method: GET, path: "/v1/default/banks/p5-m03/operations?type=refresh_mental_model"}
+  - dump:
+  - invariants:

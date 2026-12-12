@@ -1,0 +1,58 @@
+{
+  "bank_id": "c08-momentary",
+  "memories": [
+    {
+      "id": "7d1a11ca-61f2-4bb2-a7f9-cbcb276b8cb3",
+      "text": "Oskar Lindgren is eating a sandwich at his desk right now. | Involving: Oskar Lindgren",
+      "fact_type": "world",
+      "occurred_start": null,
+      "occurred_end": null,
+      "event_date": {
+        "$dt": "2026-03-08T11:00:00+00:00"
+      },
+      "tags": [],
+      "mentioned_at": {
+        "$dt": "2026-03-08T11:00:00+00:00"
+      },
+      "observation_scopes": null,
+      "updated_at": {
+        "$dt": "2026-03-01T09:00:00+00:00"
+      }
+    }
+  ],
+  "obs_tags_override": null,
+  "mark_consolidated_ids": [
+    "7d1a11ca-61f2-4bb2-a7f9-cbcb276b8cb3"
+  ],
+  "tables": [
+    "async_operations",
+    "attachments",
+    "audit_log",
+    "bank_aliases",
+    "bank_stats_cache",
+    "banks",
+    "chunks",
+    "directives",
+    "documents",
+    "entities",
+    "entity_cooccurrences",
+    "entity_maintenance_queue",
+    "file_storage",
+    "graph_maintenance_queue",
+    "invalidated_memory_units",
+    "kb_documents",
+    "kb_passage_vectors",
+    "kb_passages",
+    "kb_staged_passage_vectors",
+    "kb_staged_passages",
+    "knowledge_pages",
+    "llm_requests",
+    "memory_links",
+    "memory_units",
+    "mental_model_history",
+    "mental_models",
+    "observation_history",
+    "unit_entities",
+    "webhooks"
+  ]
+}

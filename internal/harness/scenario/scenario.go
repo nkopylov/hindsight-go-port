@@ -35,10 +35,16 @@ const (
 	KindDump                  = "dump"
 	KindInvariants            = "invariants"
 	KindHermes                = "hermes"
+	KindRelease               = "release"
+	KindWaitHeld              = "wait_held"
+	KindWaitUntilParked       = "wait_until_parked"
+	KindSQL                   = "sql"
+	KindWaitSQL               = "wait_sql"
 )
 
 var kinds = []string{KindHTTP, KindAdvanceClock, KindAdvanceClockPastRetry, KindWaitQuiescent,
-	KindRestartServer, KindAnalyze, KindDump, KindInvariants, KindHermes}
+	KindRestartServer, KindAnalyze, KindDump, KindInvariants, KindHermes, KindRelease, KindWaitHeld,
+	KindWaitUntilParked, KindSQL, KindWaitSQL}
 
 // Scenario tags. hsrun lint-corpus checks the shape of fold, webhook and entity-tie scenarios; the
 // others name families that gate scripts select.
@@ -47,9 +53,10 @@ const (
 	TagWebhook   = "webhook"    // outbox rows stay pending: sync retain, worker off
 	TagEntityTie = "entity-tie" // entity names with equal trigram sets in one bank, on purpose
 	TagSync      = "sync"       // every retain is async: false
+	TagDelivery  = "delivery"   // the worker delivers webhooks (phase 4); the webhook-tag shape does not apply
 )
 
-var tags = []string{TagFold, TagWebhook, TagEntityTie, TagSync,
+var tags = []string{TagFold, TagWebhook, TagEntityTie, TagSync, TagDelivery,
 	"hermes", "append", "delta", "entities", "dates", "chunking", "batch", "scopes", "errors"}
 
 // Scenario is one corpus/**/*.yaml file.
@@ -60,6 +67,8 @@ type Scenario struct {
 	Tags        []string  `yaml:"tags"`
 	T0          time.Time `yaml:"-"`
 	Steps       []*Step   `yaml:"steps"`
+	// Faults are the hsreplay fault and barrier rules of the run; a rule's step is a full step name.
+	Faults []replay.FaultRule `yaml:"-"`
 }
 
 // HasTag reports whether the scenario carries tag.
@@ -81,6 +90,29 @@ type Step struct {
 	Restart    *RestartStep
 	Hermes     *HermesStep
 	Invariants *InvariantsStep
+	Barrier    *BarrierStep // release, wait_held
+	SQL        string       // sql: statements run on the bench database, ${var} expanded (seed rows no API writes); wait_sql: a query of one boolean, polled until true
+	PastRetry  *PastRetryStep
+	Parked     *ParkedStep
+}
+
+// ParkedStep: with Held a request held at an hsreplay barrier counts as settled, for a task that gives up
+// on the held call (a wall-clock ceiling) and re-queues itself before the barrier is released.
+type ParkedStep struct {
+	Held bool `yaml:"held"`
+}
+
+// PastRetryStep: with UntilParked the step also waits as wait_until_parked does, so the requests the retried
+// rows make belong to this step instead of racing into the next one.
+type PastRetryStep struct {
+	UntilParked bool `yaml:"until_parked"`
+}
+
+// BarrierStep names an hsreplay barrier: release lets its held requests go, wait_held returns once
+// Count requests have reached it.
+type BarrierStep struct {
+	Name  string `yaml:"name"`
+	Count int    `yaml:"count"` // wait_held only; default 1
 }
 
 // InvariantsStep checks the SQL invariants (P0.9) after quiescence.
@@ -108,6 +140,9 @@ type AdvanceStep struct {
 // RestartServer stops the server and starts it again; Env overrides profile values for this start only.
 type RestartStep struct {
 	Env map[string]string `yaml:"env"`
+	// WaitHeld ends the step only once the new process's request reaches the barrier, so the request is
+	// attributed to this step rather than to whichever step runs when it arrives.
+	WaitHeld *BarrierStep `yaml:"wait_held"`
 }
 
 // Mutating reports whether hsrun waits for quiescence after the step unless told otherwise (07 §3.2,
@@ -120,7 +155,7 @@ func (s *Step) Mutating() bool {
 			return true
 		}
 		return false
-	case KindAdvanceClock, KindAdvanceClockPastRetry, KindRestartServer:
+	case KindAdvanceClock, KindAdvanceClockPastRetry, KindRestartServer, KindRelease, KindSQL:
 		return true
 	case KindHermes:
 		return s.Hermes.method != "GET"
@@ -154,7 +189,7 @@ func Load(path string) (*Scenario, error) {
 
 var (
 	nameRe        = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
-	deviationIDRe = regexp.MustCompile(`^[A-Z]+-[A-Z0-9]+$`)
+	deviationIDRe = regexp.MustCompile(`^[A-Z]+[0-9]*-[A-Z0-9]+$`)
 )
 
 // Parse decodes and validates scenario YAML.
@@ -165,6 +200,7 @@ func Parse(data []byte) (*Scenario, error) {
 		Description string      `yaml:"description"`
 		Tags        []string    `yaml:"tags"`
 		T0          string      `yaml:"t0"`
+		Faults      yaml.Node   `yaml:"faults"`
 		Steps       []yaml.Node `yaml:"steps"`
 	}
 	dec := yaml.NewDecoder(bytes.NewReader(data))
@@ -204,7 +240,44 @@ func Parse(data []byte) (*Scenario, error) {
 		st.Name = fmt.Sprintf("%02d-%s", i+1, label)
 		sc.Steps = append(sc.Steps, st)
 	}
+	if sc.Faults, err = replay.FaultsFromNode(&raw.Faults); err != nil {
+		return nil, fmt.Errorf("faults: %w", err)
+	}
+	if err := sc.resolveFaults(); err != nil {
+		return nil, err
+	}
 	return sc, nil
+}
+
+// resolveFaults turns a rule's step given by its label ("append" for step "03-append") into the full
+// name and checks that every barrier step names a barrier of the rules.
+func (sc *Scenario) resolveFaults() error {
+	holds := map[string]bool{}
+	for i := range sc.Faults {
+		r := &sc.Faults[i]
+		if r.Hold != "" {
+			holds[r.Hold] = true
+		}
+		if r.Step == "" {
+			continue
+		}
+		var full []string
+		for _, st := range sc.Steps {
+			if st.Name == r.Step || st.Name[3:] == r.Step {
+				full = append(full, st.Name)
+			}
+		}
+		if len(full) != 1 {
+			return fmt.Errorf("fault %s: step %q matches %d steps, want 1", r.Name, r.Step, len(full))
+		}
+		r.Step = full[0]
+	}
+	for _, st := range sc.Steps {
+		if st.Barrier != nil && !holds[st.Barrier.Name] {
+			return fmt.Errorf("step %s: no fault rule holds at barrier %q", st.Name, st.Barrier.Name)
+		}
+	}
+	return nil
 }
 
 func parseStep(n *yaml.Node) (*Step, error) {
@@ -324,9 +397,50 @@ func (s *Step) decodeKind(v *yaml.Node) error {
 		}
 	case KindRestartServer:
 		s.Restart = &RestartStep{}
-		return strictDecode(v, s.Restart, "env")
+		if err := strictDecode(v, s.Restart, "env", "wait_held"); err != nil {
+			return err
+		}
+		if w := s.Restart.WaitHeld; w != nil {
+			if !nameRe.MatchString(w.Name) {
+				return fmt.Errorf("wait_held barrier %q: want %s", w.Name, nameRe)
+			}
+			w.Count = max(w.Count, 1)
+		}
+	case KindWaitUntilParked:
+		s.Parked = &ParkedStep{}
+		return strictDecode(v, s.Parked, "held")
+	case KindAdvanceClockPastRetry:
+		s.PastRetry = &PastRetryStep{}
+		return strictDecode(v, s.PastRetry, "until_parked")
 	case KindHermes:
 		return s.decodeHermes(v)
+	case KindRelease, KindWaitHeld:
+		s.Barrier = &BarrierStep{}
+		if v.Kind == yaml.ScalarNode {
+			s.Barrier.Name = v.Value
+		} else {
+			allowed := []string{"name"}
+			if s.Kind == KindWaitHeld {
+				allowed = append(allowed, "count")
+			}
+			if err := strictDecode(v, s.Barrier, allowed...); err != nil {
+				return err
+			}
+		}
+		if !nameRe.MatchString(s.Barrier.Name) {
+			return fmt.Errorf("barrier %q: want %s", s.Barrier.Name, nameRe)
+		}
+		if s.Barrier.Count < 0 {
+			return fmt.Errorf("count %d: want >= 1", s.Barrier.Count)
+		}
+		if s.Barrier.Count == 0 {
+			s.Barrier.Count = 1
+		}
+	case KindSQL, KindWaitSQL:
+		if v.Kind != yaml.ScalarNode || strings.TrimSpace(v.Value) == "" {
+			return fmt.Errorf("line %d: want the SQL text", v.Line)
+		}
+		s.SQL = v.Value
 	case KindInvariants:
 		s.Invariants = &InvariantsStep{}
 		if err := strictDecode(v, s.Invariants, "expect_violations"); err != nil {

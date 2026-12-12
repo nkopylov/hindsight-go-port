@@ -197,6 +197,7 @@ INSERT INTO memory_links (from_unit_id, to_unit_id, link_type, entity_id, weight
   ('{U2}', '{U1}', 'temporal', NULL, 1.0, 'b1'),
   ('{U2}', '{U1}', 'caused_by', NULL, 1.0, 'b1'),
   ('{U1}', '{U2}', 'entity', '{E1}', 1.0, 'b1');
+UPDATE memory_units SET consolidated_at = '{T0}' WHERE id IN ('{U1}', '{U2}');
 INSERT INTO observation_history (observation_id, bank_id, content) VALUES ('{U3}', 'b1', '{}');
 INSERT INTO mental_models (id, bank_id, name, source_query, content, embedding, entity_id)
   VALUES ('{MM}', 'b1', 'Alice', 'who is Alice', 'Alice greets', {EMB}, '{E1}');
@@ -286,6 +287,20 @@ func negatives() []negCase {
 			`UPDATE memory_units SET proof_count = 5 WHERE id = '{U3}'`},
 		{"obs_sources_distinct", "duplicate source", "public",
 			`UPDATE memory_units SET source_memory_ids = ARRAY['{U1}', '{U1}', '{U2}']::uuid[] WHERE id = '{U3}'`},
+		{"obs_sources_nonempty", "observation without sources", "public",
+			`UPDATE memory_units SET source_memory_ids = '{}', proof_count = 0 WHERE id = '{U3}'`},
+		{"obs_sources_nonempty", "observation with NULL sources", "public",
+			`UPDATE memory_units SET source_memory_ids = NULL WHERE id = '{U3}'`},
+		{"obs_sources_stamped", "source requeued", "public",
+			`UPDATE memory_units SET consolidated_at = NULL WHERE id = '{U2}'`},
+		{"obs_history_live", "history of a deleted observation", "public",
+			`INSERT INTO observation_history (observation_id, bank_id, content) VALUES ('{X}', 'b1', '{}')`},
+		{"obs_history_live", "history of a world fact", "public",
+			`INSERT INTO observation_history (observation_id, bank_id, content) VALUES ('{U1}', 'b1', '{}')`},
+		{"obs_history_live", "history under another bank", "public",
+			`INSERT INTO observation_history (observation_id, bank_id, content) VALUES ('{U3}', 'b''2', '{}')`},
+		{"obs_history_max_entries", "51 entries", "public",
+			`INSERT INTO observation_history (observation_id, bank_id, content) SELECT '{U3}', 'b1', '{}' FROM generate_series(1, 50)`},
 		{"units_vector_dims", "3-dim embedding", "public",
 			`DO $$ DECLARE i text; BEGIN
 			   FOR i IN SELECT indexrelid::regclass::text FROM pg_index WHERE indrelid = 'memory_units'::regclass AND indexrelid::regclass::text LIKE 'idx_mu_emb_%' LOOP

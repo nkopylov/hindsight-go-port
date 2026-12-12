@@ -1,0 +1,40 @@
+# Non-retryable provider errors (10 §5.4): 401 and 403 raise ProviderAuthError, the task fails at once
+# without a worker retry; retry_operation on the failed row re-queues it and it completes.
+name: Q04-non-retryable-auth
+corpus: phase4/qmw
+faults:
+  - {name: unauthorized, scope: llm, match: "Ngata", response: {status: 401}}
+  - {name: forbidden, scope: llm, match: "Paewai", response: {status: 403}}
+steps:
+  - name: retain-401
+    http:
+      method: POST
+      path: /v1/default/banks/q04-auth/memories
+      body:
+        items:
+          - content: "Hemi Ngata carved a wooden canoe paddle for the regatta at Lake Rotorua."
+            timestamp: "2026-02-23T09:00:00+13:00"
+            document_id: paddle
+        async: true
+      capture: {op401: operation_id}
+  - name: retain-403
+    http:
+      method: POST
+      path: /v1/default/banks/q04-auth/memories
+      body:
+        items:
+          - content: "Mere Paewai sang with the kapa haka group at the school festival in Rotorua."
+            timestamp: "2026-02-23T10:00:00+13:00"
+            document_id: kapa-haka
+        async: true
+      capture: {op403: operation_id}
+  - name: failed-401
+    http: {method: GET, path: "/v1/default/banks/q04-auth/operations/${op401}"}
+  - name: retry-failed
+    http: {method: POST, path: "/v1/default/banks/q04-auth/operations/${op401}/retry"}
+  - name: retried
+    http: {method: GET, path: "/v1/default/banks/q04-auth/operations/${op401}"}
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/q04-auth/operations}
+  - dump:
+  - invariants:

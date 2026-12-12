@@ -11,3 +11,9 @@ import (
 func (s *Service) GetProfile(ctx context.Context, rc *engine.RequestContext, bankID string) (*Profile, error) {
 	return s.profileAuthenticated(ctx, rc, bankID, false)
 }
+
+// EnsureProfile returns the bank's profile with its config overlaid, creating the bank with
+// defaults first when it does not exist.
+func (s *Service) EnsureProfile(ctx context.Context, rc *engine.RequestContext, bankID string) (*Profile, error) {
+	return s.profileAuthenticated(ctx, rc, bankID, true)
+}

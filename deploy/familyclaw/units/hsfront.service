@@ -8,6 +8,7 @@ StartLimitIntervalSec=0
 Type=simple
 User=openclaw
 Group=openclaw
+EnvironmentFile=-/home/openclaw/.hindsight-go/hsfront.env
 ExecStart=/home/openclaw/.hindsight-go/current/hsfront -listen 127.0.0.1:8888 -go http://127.0.0.1:8890 -python http://127.0.0.1:8889 -log -
 Restart=always
 RestartSec=2

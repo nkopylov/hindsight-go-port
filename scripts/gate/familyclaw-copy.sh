@@ -1,7 +1,7 @@
 #!/bin/sh
 # G1.4 (plan phase 1 P1.33, MAC-ONLY): a copy of the production familyclaw database opens under Go as is.
 # Usage: scripts/gate/familyclaw-copy.sh [--fetch] [--dump FILE] [--keep]
-#   --fetch      first take a fresh read-only pg_dump -Fc from familyclaw into corpus/private/
+#   --fetch      first take a fresh read-only pg_dump -Fc from familyclaw into corpus/private/ (or $FC_FETCH_DUMP)
 #   --dump FILE  archive to use (default: the newest corpus/private/familyclaw-*.dump)
 #   --keep       keep runs/fc-copy (private: logs and answers hold production data) after a green run
 # hsrun pair (profile p1-fc, H1-06) restores the archive into two PG 18.7 clusters, Python on side A,
@@ -18,7 +18,7 @@ t0=2026-01-01T00:00:00Z
 fetch() {
 	# shellcheck source=scripts/harness/familyclaw-lib.sh
 	. "$root/scripts/harness/familyclaw-lib.sh"
-	f=$root/corpus/private/familyclaw-$(date -u +%F).dump
+	f=${FC_FETCH_DUMP:-$root/corpus/private/familyclaw-$(date -u +%F).dump}
 	mkdir -p "$root/corpus/private"
 	fc_ssh "cd /tmp && sudo -u openclaw env $FC_PGENV $FC_PG_BIN/pg_dump -Fc $FC_PGCONN" >"$f.part"
 	"$pgbin/pg_restore" -l "$f.part" >/dev/null

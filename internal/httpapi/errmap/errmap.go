@@ -13,6 +13,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 
+	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 )
 
@@ -157,7 +158,11 @@ func unstorableText(err error) *HTTPError {
 func contentRefused(err error) *HTTPError {
 	var out *HTTPError
 	chain(err, func(cur error) bool {
-		if c, ok := cur.(*ProviderContentPolicyError); ok {
+		switch c := cur.(type) {
+		case *ProviderContentPolicyError:
+			out = New(http.StatusUnprocessableEntity, c.Msg)
+			return true
+		case *llm.ContentPolicyError:
 			out = New(http.StatusUnprocessableEntity, c.Msg)
 			return true
 		}

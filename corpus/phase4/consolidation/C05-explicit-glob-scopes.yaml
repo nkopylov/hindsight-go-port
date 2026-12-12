@@ -1,0 +1,25 @@
+# Explicit scope lists with globs (#5666): topic:* and user:* expand against the fact's own tags, other tags
+# (session:, source:) are ignored, and a glob that matches nothing drops its scope.
+name: C05-explicit-glob-scopes
+corpus: phase4/consolidation
+steps:
+  - name: glob-scopes
+    http:
+      method: POST
+      path: /v1/default/banks/c05-globs/memories
+      body: {"items": [{"content": "Lukas Brandauer switched the team's deployment pipeline to signed container images.", "timestamp": "2026-03-05T08:00:00+01:00", "document_id": "pipeline", "tags": ["topic:devops", "user:lukas", "session:s-77", "source:slack"], "observation_scopes": [["topic:*", "user:*"], ["topic:*"], ["nomatch:*"]]}], "async": true}
+  - name: glob-scopes-2
+    http:
+      method: POST
+      path: /v1/default/banks/c05-globs/memories
+      body: {"items": [{"content": "Lukas Brandauer asked for the signing keys to rotate every ninety days.", "timestamp": "2026-03-05T09:00:00+01:00", "document_id": "keys", "tags": ["topic:security", "user:lukas", "session:s-78"], "observation_scopes": [["topic:*", "user:*"]]}], "async": true}
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/c05-globs/operations"
+  - name: scopes
+    http:
+      method: GET
+      path: "/v1/default/banks/c05-globs/observations/scopes"
+  - dump:
+  - invariants:

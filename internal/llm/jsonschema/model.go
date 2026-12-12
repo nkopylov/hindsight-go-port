@@ -263,6 +263,16 @@ func (g *generator) typeSchema(t any) *pyjson.OrderedMap {
 		}
 	case intType:
 		s.Set("type", "integer")
+	case floatType:
+		s.Set("type", "number")
+	case boolType:
+		s.Set("type", "boolean")
+	case dictType:
+		s.Set("additionalProperties", true)
+		s.Set("type", "object")
+	case anyListType:
+		s.Set("items", pyjson.NewOrderedMap())
+		s.Set("type", "array")
 	case literalType:
 		if len(t.values) == 1 {
 			s.Set("const", t.values[0])
@@ -287,7 +297,7 @@ func (g *generator) typeSchema(t any) *pyjson.OrderedMap {
 
 func (g *generator) fieldSchema(f *field) *pyjson.OrderedMap {
 	s := g.typeSchema(f.typ)
-	if f.hasDefault && !(g.strict && f.defaultVal == nil) {
+	if f.hasDefault && (!g.strict || f.defaultVal != nil) {
 		s.Set("default", f.defaultVal)
 	}
 	if f.description != nil {

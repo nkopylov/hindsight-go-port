@@ -1,0 +1,57 @@
+# Append conflict (07 §4.3, orchestrator append-race check): an async append is held at its extraction
+# request while a sync append lands in the same document; on release the async append finds the document hash
+# moved, raises ConcurrentAppendConflict and the engine redoes it on the newer document within the same run
+# (no worker defer, so no jittered next_retry_at).
+# Two LLM permits: the held request keeps one, the sync append needs the other.
+name: Q06-append-conflict
+corpus: phase4/qmw
+tags: [append]
+faults:
+  - {name: hold-append, scope: llm, match: "Vasquez-Lindo", hold: append, times: 1}
+steps:
+  - restart_server: {env: {HINDSIGHT_API_LLM_MAX_CONCURRENT: "2", HINDSIGHT_API_RETAIN_LLM_MAX_CONCURRENT: "2"}}
+  - name: base
+    http:
+      method: POST
+      path: /v1/default/banks/q06-append/memories
+      body:
+        items:
+          - content: "Garden log: the community garden on Calle Ocho got six new raised beds this spring."
+            timestamp: "2026-02-25T08:00:00-05:00"
+            document_id: garden-log
+        async: false
+  - name: async-append
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/q06-append/memories
+      body:
+        items:
+          - content: "Garden log: Marisol Vasquez-Lindo planted peppers and cilantro in the third bed."
+            timestamp: "2026-02-25T09:00:00-05:00"
+            document_id: garden-log
+            update_mode: append
+        async: true
+      capture: {op: operation_id}
+  - wait_held: append
+  - name: sync-append
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/q06-append/memories
+      body:
+        items:
+          - content: "Garden log: Tomás Herrera fixed the drip irrigation line along the fence."
+            timestamp: "2026-02-25T10:00:00-05:00"
+            document_id: garden-log
+            update_mode: append
+        async: false
+  - release: append
+  - name: async-append-op
+    http: {method: GET, path: "/v1/default/banks/q06-append/operations/${op}"}
+  - name: document
+    http: {method: GET, path: /v1/default/banks/q06-append/documents/garden-log}
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/q06-append/operations}
+  - dump:
+  - invariants:

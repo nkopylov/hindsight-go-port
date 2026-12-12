@@ -1,0 +1,85 @@
+# Directives CRUD: global and tag-scoped rules, list filters, patch, delete, lazy bank creation.
+# No chat or embeddings beyond the server start.
+name: M13-directives
+corpus: p5
+steps:
+  - name: create-bank
+    http: {method: PUT, path: /v1/default/banks/p5-m13, body: {}}
+  - name: create-global
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m13/directives
+      body: {"name": "Global rule", "content": "Always answer in full sentences."}
+      capture: {d1: id}
+  - name: create-team-a
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m13/directives
+      body: {"name": "Team A", "content": "Mention team A.", "priority": 5, "tags": ["team:a"]}
+      capture: {d2: id}
+  - name: create-inactive
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m13/directives
+      body: {"name": "Inactive B", "content": "B rule", "priority": 3, "tags": ["team:b"], "is_active": false}
+      capture: {d3: id}
+  - name: create-both
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m13/directives
+      body: {"name": "A and B", "content": "Antworte kurz — {x} {{y}}", "priority": -1, "tags": ["team:a", "team:b"]}
+      capture: {d4: id}
+  - name: list-default
+    http: {method: GET, path: /v1/default/banks/p5-m13/directives}
+  - name: list-all
+    http: {method: GET, path: "/v1/default/banks/p5-m13/directives?active_only=false"}
+  - name: list-team-a
+    http: {method: GET, path: "/v1/default/banks/p5-m13/directives?tags=team:a"}
+  - name: list-exact
+    http: {method: GET, path: "/v1/default/banks/p5-m13/directives?tags=team:a&tags=team:b&tags_match=exact&active_only=false"}
+  - name: list-page
+    http: {method: GET, path: "/v1/default/banks/p5-m13/directives?limit=1&offset=1&active_only=false"}
+  - name: get-global
+    http: {method: GET, path: "/v1/default/banks/p5-m13/directives/${d1}"}
+  - name: get-invalid
+    http: {method: GET, path: /v1/default/banks/p5-m13/directives/not-a-uuid, expect: 400}
+  - name: get-unknown
+    http: {method: GET, path: /v1/default/banks/p5-m13/directives/00000000-0000-0000-0000-000000000001, expect: 404}
+  - name: patch-priority
+    http:
+      method: PATCH
+      path: "/v1/default/banks/p5-m13/directives/${d2}"
+      body: {"priority": 20, "tags": []}
+  - name: patch-activate
+    http:
+      method: PATCH
+      path: "/v1/default/banks/p5-m13/directives/${d3}"
+      body: {"is_active": true, "content": "B rule v2"}
+  - name: patch-empty
+    http:
+      method: PATCH
+      path: "/v1/default/banks/p5-m13/directives/${d4}"
+      body: {}
+  - name: patch-out-of-range
+    http:
+      method: PATCH
+      path: "/v1/default/banks/p5-m13/directives/${d4}"
+      body: {"priority": 2147483648}
+      expect: 422
+  - name: list-after-patch
+    http: {method: GET, path: "/v1/default/banks/p5-m13/directives?active_only=false"}
+  - name: delete-global
+    http: {method: DELETE, path: "/v1/default/banks/p5-m13/directives/${d1}"}
+  - name: delete-again
+    http: {method: DELETE, path: "/v1/default/banks/p5-m13/directives/${d1}", expect: 404}
+  - name: create-new-bank
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m13-new/directives
+      body: {"name": "First write", "content": "creates the bank", "priority": 2}
+  - name: list-new-bank
+    http: {method: GET, path: /v1/default/banks/p5-m13-new/directives}
+  - name: list-final
+    http: {method: GET, path: "/v1/default/banks/p5-m13/directives?active_only=false"}
+  - dump:
+  - invariants:

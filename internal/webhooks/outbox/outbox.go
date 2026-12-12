@@ -21,6 +21,12 @@ import (
 // EventRetainCompleted is the event a committed retain fires once per content item.
 const EventRetainCompleted = "retain.completed"
 
+// EventConsolidationCompleted and EventMentalModelRefreshed are the other engine events.
+const (
+	EventConsolidationCompleted = "consolidation.completed"
+	EventMentalModelRefreshed   = "mental_model.refreshed"
+)
+
 // HTTPConfig is a webhook's delivery request shape.
 type HTTPConfig struct {
 	Method         string
@@ -136,6 +142,15 @@ func (m *Manager) FireEventWithConn(ctx context.Context, c *tx.Conn, ev Event) e
 			"CRITICAL: The enclosing database transaction is now aborted and will roll back all changes.", ev.Event, err))
 	}
 	return err
+}
+
+// FireEvent queues the deliveries like FireEventWithConn, on a connection outside any
+// transaction; a failure is logged, never returned.
+func (m *Manager) FireEvent(ctx context.Context, c *tx.Conn, ev Event) {
+	schema := fq.CurrentSchema(ctx)
+	if err := m.fire(ctx, c, ev, fq.TableExplicit("webhooks", schema), fq.TableExplicit("async_operations", schema), m.now().UTC()); err != nil {
+		slog.ErrorContext(ctx, fmt.Sprintf("Failed to queue webhook deliveries for event %s: %v", ev.Event, err))
+	}
 }
 
 func (m *Manager) fire(ctx context.Context, c *tx.Conn, ev Event, webhookTable, opsTable string, now time.Time) error {

@@ -155,8 +155,8 @@ func Lint(root string) (*LintReport, error) {
 			add(f.Path, "scenario name %s also used by %s", sc.Name, prev)
 		}
 		names[sc.Name] = f.Path
-		if sc.Corpus != f.Dir {
-			add(f.Path, "corpus %q, want the directory name %q", sc.Corpus, f.Dir)
+		if sc.Corpus != f.Dir && !strings.HasPrefix(sc.Corpus, f.Dir+"/") {
+			add(f.Path, "corpus %q, want the directory name %q or a fixture subtree of it", sc.Corpus, f.Dir)
 		}
 		if n := len(sc.Steps); n == 0 || sc.Steps[n-1].Kind != KindInvariants {
 			add(f.Path, "the last step must be invariants (G0.11)")

@@ -1,0 +1,44 @@
+# Natural cassette (real model): reflect mid on a synthetic bank with a refreshed mental model and two directives.
+name: N02-reflect-mm-directives
+corpus: p5
+steps:
+  - name: retain-1
+    http:
+      method: POST
+      path: /v1/default/banks/p5-n02/memories
+      body: {"items": [{"content": "Jonas Lindqvist runs the Thursday evening rides of the Harbour Cycling Club. The route usually goes along the coast road to the lighthouse and back.", "timestamp": "2026-03-05T19:00:00+01:00", "document_id": "p5-n02-1"}], "async": true}
+  - name: retain-2
+    http:
+      method: POST
+      path: /v1/default/banks/p5-n02/memories
+      body: {"items": [{"content": "The coast road was closed for resurfacing in March, so Jonas moved the Thursday ride inland through the pine forest.", "timestamp": "2026-03-12T19:00:00+01:00", "document_id": "p5-n02-2"}], "async": true}
+  - name: retain-3
+    http:
+      method: POST
+      path: /v1/default/banks/p5-n02/memories
+      body: {"items": [{"content": "Amira Haddad joined the Harbour Cycling Club in February and rides a steel touring bike. She prefers the slower group.", "timestamp": "2026-03-14T10:00:00+01:00", "document_id": "p5-n02-3"}], "async": true}
+  # the refresh reads memories updated strictly before its database-time cutoff; on the frozen clock
+  # the retained memories would carry the cutoff's own timestamp
+  - advance_clock: {by: 10m}
+  - name: create-mm
+    http:
+      method: POST
+      path: /v1/default/banks/p5-n02/mental-models
+      body: {"id": "club-rides", "name": "Club rides", "source_query": "Where and when does the Harbour Cycling Club ride?"}
+  - name: directive-weekday
+    http:
+      method: POST
+      path: /v1/default/banks/p5-n02/directives
+      body: {"name": "Name the weekday", "content": "When a ride is mentioned, always name its weekday.", "priority": 2}
+  - name: directive-short
+    http:
+      method: POST
+      path: /v1/default/banks/p5-n02/directives
+      body: {"name": "Short answers", "content": "Answer in at most three sentences.", "priority": 5}
+  - name: reflect-mid
+    http:
+      method: POST
+      path: /v1/default/banks/p5-n02/reflect
+      body: {"query": "Where does the Thursday ride go these days, and is it a good fit for Amira?", "budget": "mid", "include": {"facts": {}, "tool_calls": {}}}
+  - dump:
+  - invariants:

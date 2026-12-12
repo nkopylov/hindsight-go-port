@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"net"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strconv"
 	"syscall"
@@ -72,17 +71,19 @@ func (c Config) withDefaults() Config {
 }
 
 // Initdb creates the data directory and includes the exact conf. It runs on the real clock: initdb
-// starts postgres through popen, and nothing it writes is compared.
+// starts postgres through popen, and nothing it writes is compared. With HS_PGTEMPLATE=1 the data
+// directory is a clone of a cached initdb output (template.go).
 func Initdb(ctx context.Context, c Config) error {
 	c = c.withDefaults()
 	if _, err := os.Stat(c.DataDir); err == nil {
 		return fmt.Errorf("initdb: %s exists", c.DataDir)
 	}
-	cmd := exec.CommandContext(ctx, filepath.Join(c.BinDir, "initdb"),
-		"-D", c.DataDir, "-U", c.User, "--auth=trust", "--encoding=UTF8", "--locale="+c.Locale, "--no-sync")
-	cmd.Env = []string{"PATH=/usr/bin:/bin", "TZ=UTC", "LC_ALL=" + c.Locale}
-	if out, err := cmd.CombinedOutput(); err != nil {
-		return fmt.Errorf("initdb: %w\n%s", err, out)
+	if mode := templateMode(); mode != templateOff {
+		if err := initFromTemplate(ctx, c, mode); err != nil {
+			return err
+		}
+	} else if err := runInitdb(ctx, c, c.DataDir); err != nil {
+		return err
 	}
 	conf, err := os.ReadFile(c.ConfFile)
 	if err != nil {

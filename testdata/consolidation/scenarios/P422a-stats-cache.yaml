@@ -1,0 +1,27 @@
+# Bank stats around a consolidation with the 60 s stats cache: Python does not invalidate it after consolidation.
+name: P422a-stats-cache
+corpus: phase4/consolidation
+steps:
+  - restart_server:
+      env: {HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION: "false", HINDSIGHT_API_BANK_STATS_CACHE_TTL_SECONDS: "60", HINDSIGHT_API_CONSOLIDATION_MAX_MEMORIES_PER_ROUND: "1"}
+  - name: retain-bike
+    http:
+      method: POST
+      path: /v1/default/banks/p422a-stats/memories
+      body: {"items": [{"content": "Ines Carvalho bought a cargo bike for the school run and the weekly market in Braga.", "timestamp": "2026-03-02T08:00:00+01:00", "document_id": "bike", "tags": ["family"]}], "async": false}
+  - name: retain-library
+    http:
+      method: POST
+      path: /v1/default/banks/p422a-stats/memories
+      body: {"items": [{"content": "Ines Carvalho renewed her library card at the municipal library on Avenida Central.", "timestamp": "2026-03-02T10:00:00+01:00", "document_id": "library"}], "async": false}
+  - name: stats-before
+    http: {method: GET, path: /v1/default/banks/p422a-stats/stats}
+  - sql: |
+      INSERT INTO public.async_operations (operation_id, bank_id, operation_type, status, task_payload)
+      VALUES ('7d1b0c3e-5f4a-4d2b-9c8e-1a2b3c4d5e6f', 'p422a-stats', 'consolidation', 'pending',
+              '{"type": "consolidation", "bank_id": "p422a-stats", "operation_id": "7d1b0c3e-5f4a-4d2b-9c8e-1a2b3c4d5e6f", "caller_requested": true}'::jsonb)
+  - name: stats-after
+    http: {method: GET, path: /v1/default/banks/p422a-stats/stats}
+  - name: operations
+    http: {method: GET, path: "/v1/default/banks/p422a-stats/operations"}
+  - dump:

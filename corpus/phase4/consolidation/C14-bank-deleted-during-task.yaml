@@ -1,0 +1,35 @@
+# Bank deleted while its consolidation call is held (07 §5.8): the task finds no bank when it resumes.
+name: C14-bank-deleted-during-task
+corpus: phase4/consolidation
+faults:
+  - {"name": "hold-consolidation", "scope": "llm", "match": "WHAT AN OBSERVATION IS", "hold": "hold-consolidation"}
+steps:
+  - name: source
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/c14-gone/memories
+      body: {"items": [{"content": "Sofia Petrakis guides boat tours around Santorini in the summer.", "timestamp": "2026-03-14T09:00:00+01:00", "document_id": "tours"}], "async": true}
+  - wait_held: {name: hold-consolidation}
+  # Trace rows are flushed on a 0.5 s timer; the bank delete must come after the flush, not race it.
+  - name: trace-flushed
+    wait_sql: |
+      SELECT EXISTS (SELECT 1 FROM public.llm_requests
+        WHERE bank_id = 'c14-gone' AND operation = 'consolidation' AND scope = 'embedding_query')
+  - name: delete-bank
+    quiesce: false
+    http:
+      method: DELETE
+      path: "/v1/default/banks/c14-gone"
+  - release: {name: hold-consolidation}
+  - name: banks
+    http:
+      method: GET
+      path: "/v1/default/banks"
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/c14-gone/operations"
+      expect: 404
+  - dump:
+  - invariants:

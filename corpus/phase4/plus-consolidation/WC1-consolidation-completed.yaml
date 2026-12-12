@@ -1,0 +1,31 @@
+# Webhook consolidation.completed (07 §9): a bank webhook subscribed to retain.completed and
+# consolidation.completed receives both, signed, after the auto-consolidation of the retain.
+name: WC1-consolidation-completed
+corpus: phase4/plus
+steps:
+  - name: webhook
+    http:
+      method: POST
+      path: "/v1/default/banks/wc-consol/webhooks"
+      body: {"url": "${webhook_url}", "secret": "wc-secret", "event_types": ["consolidation.completed", "retain.completed"]}
+      expect: 201
+      capture: {"hook": "id"}
+  - name: retain
+    http:
+      method: POST
+      path: /v1/default/banks/wc-consol/memories
+      body: {"items": [{"content": "Chiara Bellini leads the choir at the San Lorenzo church in Florence.", "timestamp": "2026-03-20T09:00:00+01:00", "document_id": "choir"}], "async": true}
+  - name: deliveries
+    http:
+      method: GET
+      path: "/v1/default/banks/wc-consol/webhooks/${hook}/deliveries"
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/wc-consol/operations"
+  - name: scopes
+    http:
+      method: GET
+      path: "/v1/default/banks/wc-consol/observations/scopes"
+  - dump:
+  - invariants:

@@ -1,0 +1,34 @@
+# Retry budget (07 §4.2, 10 §5.4): every extraction attempt answers 500, so the task is retried
+# WORKER_MAX_RETRIES=3 times at 60 s and then marked failed with the last error.
+name: Q09-retries-exhausted
+corpus: phase4/qmw
+tags: [errors]
+faults:
+  - {name: upstream-500, scope: llm, match: "Kowalczyk", times: 16, response: {status: 500}}
+steps:
+  - name: retain
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/q09-exhausted/memories
+      body:
+        items:
+          - content: "Zofia Kowalczyk baked poppy seed cake for the name-day party of her grandmother in Kraków."
+            timestamp: "2026-02-27T15:00:00+01:00"
+            document_id: cake
+        async: true
+      capture: {op: operation_id}
+  - wait_until_parked:
+  - advance_clock_past_retry: {until_parked: true}
+    quiesce: false
+  - name: second-retry-pending
+    http: {method: GET, path: "/v1/default/banks/q09-exhausted/operations/${op}"}
+  - advance_clock_past_retry: {until_parked: true}
+    quiesce: false
+  - advance_clock_past_retry:
+  - name: failed
+    http: {method: GET, path: "/v1/default/banks/q09-exhausted/operations/${op}"}
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/q09-exhausted/operations}
+  - dump:
+  - invariants:

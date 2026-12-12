@@ -1,0 +1,24 @@
+# Consolidation reconcile (07 §8): facts retained with auto-consolidation off stay unconsolidated; the
+# reconcile job at the next start schedules one consolidation for the bank, which then completes.
+name: M02-consolidation-reconcile
+corpus: phase4/plus
+steps:
+  - restart_server:
+      env: {HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION: "false"}
+  - name: unconsolidated
+    http:
+      method: POST
+      path: /v1/default/banks/m02-reconcile/memories
+      body: {"items": [{"content": "Aino Virtanen runs a sauna by the lake in Tampere.", "timestamp": "2026-03-19T09:00:00+01:00", "document_id": "sauna"}], "async": true}
+  - restart_server:
+      env: {HINDSIGHT_API_CONSOLIDATION_RECONCILE_INTERVAL_SECONDS: "300"}
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/m02-reconcile/operations"
+  - name: scopes
+    http:
+      method: GET
+      path: "/v1/default/banks/m02-reconcile/observations/scopes"
+  - dump:
+  - invariants:

@@ -1,0 +1,38 @@
+# Consolidation supersede (07 §4.3, #5434). A scoped consolidation is never deduplicated onto a full-bank one,
+# so two can be pending for one bank. The full consolidation is held at its LLM request while a scoped one is
+# queued behind it; on release the embeddings of its new observation fail (step 06 only), and the transient
+# failure finds the other pending consolidation: the first ends 'cancelled' with result_metadata.superseded_by
+# and its error, with no retry and no failure webhook. A third, full consolidation then consolidates the fact.
+name: QC2-consolidation-supersede
+corpus: phase4/plus
+faults:
+  - {name: hold-cons, scope: llm, match: "WHAT AN OBSERVATION IS", hold: cons, times: 1}
+  - {name: embed-down, step: 06-release, scope: embeddings, times: 1000, response: {status: 503}}
+steps:
+  - restart_server:
+      env: {HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION: "false"}
+  - name: retain
+    http:
+      method: POST
+      path: /v1/default/banks/pq-cons-supersede/memories
+      body: {"items": [{"content": "Ilse Vandermeer repairs antique clocks in a workshop in Ghent.", "timestamp": "2026-03-17T09:00:00+01:00", "document_id": "clocks", "tags": ["user:ilse"]}], "async": true}
+  - name: consolidate
+    quiesce: false
+    http: {method: POST, path: /v1/default/banks/pq-cons-supersede/consolidate, body: {}, capture: {first: operation_id}}
+  - wait_held: cons
+  - name: consolidate-scoped
+    quiesce: false
+    http: {method: POST, path: /v1/default/banks/pq-cons-supersede/consolidate, body: {"observation_scopes": [["user:nobody"]]}, capture: {scoped: operation_id}}
+  - release: cons
+  - name: superseded
+    http: {method: GET, path: "/v1/default/banks/pq-cons-supersede/operations/${first}"}
+  - name: scoped-done
+    http: {method: GET, path: "/v1/default/banks/pq-cons-supersede/operations/${scoped}"}
+  - name: consolidate-again
+    http: {method: POST, path: /v1/default/banks/pq-cons-supersede/consolidate, body: {}}
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/pq-cons-supersede/operations}
+  - name: scopes
+    http: {method: GET, path: "/v1/default/banks/pq-cons-supersede/observations/scopes"}
+  - dump:
+  - invariants:

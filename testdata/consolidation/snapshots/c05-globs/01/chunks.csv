@@ -1,0 +1,2 @@
+chunk_id,document_id,bank_id,chunk_index,chunk_text,created_at,content_hash
+c05-globs_pipeline_0,pipeline,c05-globs,0,Lukas Brandauer switched the team's deployment pipeline to signed container images.,2026-03-01 09:00:00+00,e922f3ad718e5660cd941841fdde1c8779d132275ae823ff8b61085d2b4761a3

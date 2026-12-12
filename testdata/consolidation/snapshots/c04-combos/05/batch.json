@@ -1,0 +1,63 @@
+{
+  "bank_id": "c04-combos",
+  "memories": [
+    {
+      "id": "088fbdaf-2b47-4e4d-a9d8-7b1f0d2adfaa",
+      "text": "Amara Nwosu presented the solar irrigation pilot to the cooperative board in Enugu. | Where: Enugu | Involving: Amara Nwosu, Enugu",
+      "fact_type": "world",
+      "occurred_start": null,
+      "occurred_end": null,
+      "event_date": {
+        "$dt": "2026-03-04T07:00:00+00:00"
+      },
+      "tags": [
+        "enugu",
+        "farm",
+        "work"
+      ],
+      "mentioned_at": {
+        "$dt": "2026-03-04T07:00:00+00:00"
+      },
+      "observation_scopes": "all_combinations",
+      "updated_at": {
+        "$dt": "2026-03-01T09:00:00+00:00"
+      }
+    }
+  ],
+  "obs_tags_override": [
+    "enugu",
+    "work"
+  ],
+  "mark_consolidated_ids": null,
+  "tables": [
+    "async_operations",
+    "attachments",
+    "audit_log",
+    "bank_aliases",
+    "bank_stats_cache",
+    "banks",
+    "chunks",
+    "directives",
+    "documents",
+    "entities",
+    "entity_cooccurrences",
+    "entity_maintenance_queue",
+    "file_storage",
+    "graph_maintenance_queue",
+    "invalidated_memory_units",
+    "kb_documents",
+    "kb_passage_vectors",
+    "kb_passages",
+    "kb_staged_passage_vectors",
+    "kb_staged_passages",
+    "knowledge_pages",
+    "llm_requests",
+    "memory_links",
+    "memory_units",
+    "mental_model_history",
+    "mental_models",
+    "observation_history",
+    "unit_entities",
+    "webhooks"
+  ]
+}

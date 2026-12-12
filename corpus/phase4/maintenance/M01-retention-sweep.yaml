@@ -1,0 +1,37 @@
+# Retention sweep (07 §8): llm_requests and audit_log rows older than one day are purged when the server
+# starts with the sweep enabled (the scheduler ticks only at startup on the bench, H4-1); newer rows stay.
+name: M01-retention-sweep
+corpus: phase4/qmw
+steps:
+  - restart_server: {env: {HINDSIGHT_API_AUDIT_LOG_ENABLED: "true"}}
+  - name: retain-old
+    http:
+      method: POST
+      path: /v1/default/banks/m01-retention/memories
+      body:
+        items:
+          - content: "Anneli Virtanen started a reading circle at the library in Tampere."
+            timestamp: "2026-02-27T18:00:00+02:00"
+            document_id: circle
+        async: true
+  - advance_clock: {by: 2d}
+  - name: retain-new
+    http:
+      method: POST
+      path: /v1/default/banks/m01-retention/memories
+      body:
+        items:
+          - content: "Anneli Virtanen chose a Tove Jansson novel for the circle's first meeting."
+            timestamp: "2026-03-03T18:00:00+02:00"
+            document_id: novel
+        async: true
+  - restart_server:
+      env:
+        HINDSIGHT_API_AUDIT_LOG_ENABLED: "true"
+        HINDSIGHT_API_RETENTION_SWEEP_INTERVAL_SECONDS: "3600"
+        HINDSIGHT_API_AUDIT_LOG_RETENTION_DAYS: "1"
+        HINDSIGHT_API_LLM_TRACE_RETENTION_DAYS: "1"
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/m01-retention/operations}
+  - dump:
+  - invariants:

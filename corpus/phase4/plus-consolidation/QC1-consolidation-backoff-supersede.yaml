@@ -1,0 +1,44 @@
+# Consolidation failure (07 §4.3). An LLM outage does not fail a consolidation: the batch is bisected down to
+# single facts, each is marked consolidation_failed_at and the operation completes. A failure outside the LLM
+# call does: here the embeddings of the new observation fail (step 04 only), so the operation parks on its own
+# backoff (_consolidation_retry_backoff_seconds: 5 s, no retry cap). A second consolidation requested while it
+# is parked is deduplicated onto it at submit (the supersede branch needs a scoped one: QC2). After the retry
+# time the parked operation consolidates both facts.
+name: QC1-consolidation-backoff-supersede
+corpus: phase4/plus
+faults:
+  - {name: embed-down-first, step: 04-wait_until_parked, scope: embeddings, times: 1000, response: {status: 503}}
+steps:
+  - restart_server:
+      env: {HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION: "false"}
+  - name: retain
+    http:
+      method: POST
+      path: /v1/default/banks/pq-cons-backoff/memories
+      body: {"items": [{"content": "Kenji Watanabe restores bonsai trees in a nursery near Kyoto.", "timestamp": "2026-03-16T09:00:00+01:00", "document_id": "bonsai"}], "async": true}
+  - name: consolidate
+    quiesce: false
+    http: {method: POST, path: /v1/default/banks/pq-cons-backoff/consolidate, body: {}}
+  - wait_until_parked:
+  - name: parked
+    http: {method: GET, path: /v1/default/banks/pq-cons-backoff/operations}
+  - name: retain-2
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/pq-cons-backoff/memories
+      body: {"items": [{"content": "Kenji Watanabe exhibits his juniper bonsai at the spring fair.", "timestamp": "2026-03-16T10:00:00+01:00", "document_id": "fair"}], "async": true}
+  - wait_until_parked:
+  - name: consolidate-2
+    quiesce: false
+    http: {method: POST, path: /v1/default/banks/pq-cons-backoff/consolidate, body: {}}
+  - wait_until_parked:
+  - name: after-second
+    http: {method: GET, path: /v1/default/banks/pq-cons-backoff/operations}
+  - advance_clock_past_retry:
+  - name: operations
+    http: {method: GET, path: "/v1/default/banks/pq-cons-backoff/operations"}
+  - name: scopes
+    http: {method: GET, path: "/v1/default/banks/pq-cons-backoff/observations/scopes"}
+  - dump:
+  - invariants:

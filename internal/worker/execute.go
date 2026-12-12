@@ -6,28 +6,28 @@ import (
 	"fmt"
 	"log/slog"
 	"slices"
-	"strings"
 	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
+	"github.com/nkopylov/hindsight-go-port/internal/consolidation"
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
-	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/graphmaint"
-	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
+	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/queue"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/entry"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/pipeline"
+	"github.com/nkopylov/hindsight-go-port/internal/tasks"
+	"github.com/nkopylov/hindsight-go-port/internal/webhooks/outbox"
+	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
+	"github.com/nkopylov/hindsight-go-port/internal/worker/stage"
 )
-
-const embeddingsDownDefer = 60 * time.Second
 
 var tasksBoundToBank = []string{"batch_retain", "file_convert_retain", "import_documents", "consolidation",
 	"graph_maintenance", "refresh_mental_model"}
@@ -38,12 +38,15 @@ type portedTask struct {
 	// unportedPayloadKeys mark payloads whose extra step this port does not run yet.
 	unportedPayloadKeys []string
 	run                 func(x *Executor, ctx context.Context, t *Task, opID string) error
+	// completes: run marks the operation completed itself.
+	completes bool
 }
 
 // ported are the task types this port runs, with the operation_type of their rows.
 var ported = []portedTask{
 	{operationType: "retain", taskType: "batch_retain", unportedPayloadKeys: []string{"_file_metadata"}, run: (*Executor).batchRetain},
 	{operationType: "graph_maintenance", taskType: "graph_maintenance", run: (*Executor).graphMaintenance},
+	{operationType: "consolidation", taskType: "consolidation", run: (*Executor).runConsolidation, completes: true},
 }
 
 // PortedOnly is the claim of a worker that shares the queue with one running every task type:
@@ -63,7 +66,7 @@ func PortedOnly() *queue.Allow {
 
 // notPorted are the task types the engine runs that this port does not run yet (phase 4).
 var notPorted = []string{"file_convert_retain", "import_documents", "export_documents", "export_bank", "import_bank",
-	"clone_bank", "consolidation", "vector_index_maintenance", "refresh_mental_model",
+	"clone_bank", "vector_index_maintenance", "refresh_mental_model",
 	"knowledge_ingest", "webhook_delivery"}
 
 // NotPortedError is a claimed task of a type this port does not run yet.
@@ -72,12 +75,19 @@ type NotPortedError struct{ Type string }
 func (e *NotPortedError) Error() string   { return fmt.Sprintf("task type %s is not ported yet", e.Type) }
 func (e *NotPortedError) PyClass() string { return "NotImplementedError" }
 
+// MentalModelRefresher runs a claimed refresh_mental_model task.
+type MentalModelRefresher func(ctx context.Context, t *Task, opID string) error
+
 // Executor runs claimed tasks on the engine.
 type Executor struct {
 	Engine     *engine.Engine
 	Banks      *banks.Service
 	Retain     *entry.Service
 	GraphMaint *graphmaint.Job
+	// RefreshMentalModel is nil until mental-model refresh is ported: the task then fails as not ported.
+	RefreshMentalModel MentalModelRefresher
+	// Consolidation runs consolidation tasks; nil fails them as not ported.
+	Consolidation *consolidation.Runner
 }
 
 func (x *Executor) acquire(ctx context.Context) (*pool.Conn, error) {
@@ -145,10 +155,15 @@ func (x *Executor) operationLive(ctx context.Context, opID string) (bool, error)
 
 func (x *Executor) dispatch(ctx context.Context, t *Task, taskType, opID string) error {
 	var err error
+	stage.Set(ctx, "task."+taskType)
 	i := slices.IndexFunc(ported, func(p portedTask) bool { return p.taskType == taskType })
 	switch {
 	case i >= 0:
-		err = ported[i].run(x, ctx, t, opID)
+		if err = ported[i].run(x, ctx, t, opID); err == nil && ported[i].completes {
+			return nil
+		}
+	case taskType == "refresh_mental_model" && x.RefreshMentalModel != nil:
+		err = x.RefreshMentalModel(ctx, t, opID)
 	case slices.Contains(notPorted, taskType):
 		err = &NotPortedError{Type: taskType}
 	default:
@@ -164,73 +179,154 @@ func (x *Executor) dispatch(ctx context.Context, t *Task, taskType, opID string)
 		}
 		return nil
 	}
+	if ctx.Err() != nil {
+		// A cancelled task (wall-clock ceiling or shutdown) skips the engine's outcome handling.
+		return err
+	}
 	return x.classify(ctx, t, taskType, opID, err)
 }
 
-// classify turns a task's error into its outcome: a deferral for a provider quota or an
-// embeddings outage, nothing for a deleted bank, a failed operation for a deterministic error,
-// else a retry while retries remain and the error itself after that.
 func (x *Executor) classify(ctx context.Context, t *Task, taskType, opID string, err error) error {
-	var reset *llm.RateLimitResetError
-	var down *embeddings.UnavailableError
-	var gone *banks.BankDeletedError
-	var retry *RetryAt
-	var deferred *Defer
-	switch {
-	case errors.As(err, &reset):
-		slog.WarnContext(ctx, fmt.Sprintf("Task deferred until provider quota resets at %s: %v", reset.RetryAt, err))
-		return &Defer{At: reset.RetryAt, Reason: err.Error()}
-	case errors.As(err, &down):
-		slog.WarnContext(ctx, fmt.Sprintf("Task %s deferred, embeddings backend unavailable: %v", taskType, err))
-		return &Defer{At: x.Engine.Clock.Now().UTC().Add(embeddingsDownDefer), Reason: err.Error()}
-	case errors.As(err, &retry), errors.As(err, &deferred):
-		return err
-	case errors.As(err, &gone):
-		slog.InfoContext(ctx, fmt.Sprintf("Dropping %s (operation %s): %v", taskType, opID, err))
-		return nil
+	s := &x.Engine.Config.Static
+	classType := taskType
+	var np *NotPortedError
+	if errors.As(err, &np) {
+		// Only the generic retry/fail path, so an unported consolidation does not back off forever.
+		classType = ""
 	}
-	msg := FormatTaskError(err)
-	slog.ErrorContext(ctx, fmt.Sprintf("Task execution failed: %s, error: %s", taskType, msg))
-	if isNonRetryable(err) {
-		slog.ErrorContext(ctx, fmt.Sprintf("Not retrying task %s (deterministic failure): %s", taskType, pyClassOf(err)))
-		if opID != "" {
-			operations.MarkFailed(ctx, x.Engine, opID, msg, "Traceback (most recent call last):\n"+msg+"\n")
+	task := tasks.Task{Type: classType, BankID: payloadString(t, "bank_id"), HasOperation: opID != "",
+		RetryCount: t.RetryCount, MaxRetries: s.WorkerMaxRetries,
+		RetryBackoff: time.Duration(s.WorkerTaskRetryBackoffSeconds) * time.Second, Now: x.Engine.Clock.Now().UTC()}
+	out := tasks.Classify(ctx, task, err, &effects{x: x, t: t, opID: opID})
+	switch o := out.(type) {
+	case *Defer:
+		slog.WarnContext(ctx, fmt.Sprintf("Task %s deferred until %s: %s", taskType, o.At, o.Reason))
+	case *RetryAt:
+		slog.ErrorContext(ctx, fmt.Sprintf("Task execution failed: %s, error: %s", taskType, o.Msg))
+	}
+	return out
+}
+
+func (x *Executor) markFailed(ctx context.Context, opID, msg string) {
+	operations.MarkFailed(ctx, x.Engine, opID, msg, "Traceback (most recent call last):\n"+msg+"\n")
+}
+
+// effects are the engine's writes while it classifies a failure of t.
+type effects struct {
+	x    *Executor
+	t    *Task
+	opID string
+}
+
+func (f *effects) MarkFailed(ctx context.Context, msg string) {
+	slog.ErrorContext(ctx, "Task execution failed, marking it failed: "+msg)
+	f.x.markFailed(ctx, f.opID, msg)
+}
+
+func (f *effects) fire(ctx context.Context, event string, data *pyjson.OrderedMap) {
+	x := f.x
+	ev := outbox.NewEvent(event, payloadString(f.t, "bank_id"), f.opID, "failed", x.Engine.Clock.Now().UTC(), data)
+	c, err := x.acquire(ctx)
+	if err != nil {
+		slog.ErrorContext(ctx, fmt.Sprintf("Failed to queue webhook deliveries for event %s: %v", event, err))
+		return
+	}
+	defer c.Release()
+	outbox.NewManager(x.Engine).FireEvent(ctx, c.Conn, ev)
+}
+
+func (f *effects) ConsolidationFailed(ctx context.Context, msg string) {
+	data := pyjson.NewOrderedMap()
+	data.Set("error_message", msg)
+	f.fire(ctx, outbox.EventConsolidationCompleted, data)
+}
+
+func (f *effects) RefreshFailed(ctx context.Context, err error, msg string) {
+	outcome, reason := "refresh_failed_error", "unexpected_error"
+	if r, ok := pyerrors.Outer(err).(*tasks.MentalModelRefreshError); ok {
+		outcome, reason = r.Outcome, r.Reason
+	}
+	data := pyjson.NewOrderedMap()
+	data.Set("mental_model_id", payloadString(f.t, "mental_model_id"))
+	data.Set("outcome", outcome)
+	data.Set("failure_reason", reason)
+	data.Set("error_message", msg)
+	f.fire(ctx, outbox.EventMentalModelRefreshed, data)
+}
+
+func (f *effects) OtherPendingConsolidation(ctx context.Context) string {
+	x := f.x
+	bankID := payloadString(f.t, "bank_id")
+	other, err := func() (string, error) {
+		id, err := uuid.Parse(f.opID)
+		if err != nil {
+			return "", err
 		}
-		return nil
+		c, err := x.acquire(ctx)
+		if err != nil {
+			return "", err
+		}
+		defer c.Release()
+		var other uuid.UUID
+		err = c.QueryRow(ctx, otherPendingConsolidationSQL(x.Engine.Names.Table(ctx, "async_operations")), bankID, id.String()).Scan(&other)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return "", nil
+		}
+		return other.String(), err
+	}()
+	if err != nil {
+		slog.WarnContext(ctx, fmt.Sprintf("Failed to check for other pending consolidation ops for bank %s: %v", bankID, err))
+		return ""
 	}
-	if t.RetryCount < x.Engine.Config.Static.WorkerMaxRetries {
-		backoff := time.Duration(x.Engine.Config.Static.WorkerTaskRetryBackoffSeconds) * time.Second
-		return &RetryAt{At: x.Engine.Clock.Now().UTC().Add(backoff), Msg: msg}
+	if other != "" {
+		slog.InfoContext(ctx, fmt.Sprintf("Consolidation %s for bank %s hit transient error; consolidation %s is already pending for "+
+			"this bank — skipping retry, marking superseded.", f.opID, bankID, other))
 	}
-	return err
+	return other
 }
 
-func pyClassOf(err error) string {
-	var pg *pgconn.PgError
-	if errors.As(err, &pg) && llm.PyClassOf(err) == "Exception" {
-		return "PostgresError"
-	}
-	return llm.PyClassOf(err)
+func otherPendingConsolidationSQL(table string) string {
+	return `
+                    SELECT operation_id FROM ` + table + `
+                    WHERE bank_id = $1
+                      AND operation_type = 'consolidation'
+                      AND status = 'pending'
+                      AND operation_id != $2
+                    LIMIT 1
+                    `
 }
 
-// isNonRetryable is a failure that a rerun repeats: an invalid retain request, a constraint
-// violation other than a foreign key race, a poisoned embedding dimension, or a provider refusal
-// of the content or the credentials.
-func isNonRetryable(err error) bool {
-	var pg *pgconn.PgError
-	if errors.As(err, &pg) && pg.Code == "23503" {
-		return false
+func supersededSQL(table string) string {
+	return "UPDATE " + table + " " +
+		"SET status = 'cancelled', error_message = $2, updated_at = NOW(), completed_at = NOW(), " +
+		"result_metadata = COALESCE(result_metadata, '{}'::jsonb) || $3::jsonb " +
+		"WHERE operation_id = $1 AND status NOT IN ('completed', 'failed', 'cancelled')"
+}
+
+func (f *effects) MarkSuperseded(ctx context.Context, supersededBy, msg string) {
+	x := f.x
+	err := func() error {
+		id, err := uuid.Parse(f.opID)
+		if err != nil {
+			return err
+		}
+		md := pyjson.NewOrderedMap()
+		md.Set("superseded_by", supersededBy)
+		text, err := pyjson.Dumps(md, pyjson.Options{EnsureASCII: true})
+		if err != nil {
+			return err
+		}
+		c, err := x.acquire(ctx)
+		if err != nil {
+			return err
+		}
+		defer c.Release()
+		_, err = c.Exec(ctx, supersededSQL(x.Engine.Names.Table(ctx, "async_operations")), id.String(), pyfmt.Slice(msg, 0, 5000), text)
+		return err
+	}()
+	if err != nil {
+		slog.ErrorContext(ctx, fmt.Sprintf("Failed to mark consolidation %s superseded: %v", f.opID, err))
 	}
-	var invalid *entry.InvalidRetainRequestError
-	if errors.As(err, &invalid) || (pg != nil && strings.HasPrefix(pg.Code, "23")) {
-		return true
-	}
-	msg := strings.ToLower(err.Error())
-	if strings.Contains(msg, "different vector dimensions") ||
-		(strings.Contains(msg, "embedding") && strings.Contains(msg, "dimension") && strings.Contains(msg, "expected")) {
-		return true
-	}
-	return llm.IsNonRetryable(err)
 }
 
 func (x *Executor) deleteOperation(ctx context.Context, opID string) {
@@ -344,6 +440,21 @@ func (x *Executor) supersedeByNewerRetain(ctx context.Context, opID string) (str
 		return "", err
 	}
 	return newer.String(), nil
+}
+
+func (x *Executor) runConsolidation(ctx context.Context, t *Task, opID string) error {
+	if x.Consolidation == nil {
+		return &NotPortedError{Type: "consolidation"}
+	}
+	result, err := x.consolidation(ctx, t)
+	if err != nil {
+		return err
+	}
+	if opID != "" {
+		operations.MarkCompletedAndFireWebhook(ctx, x.Engine, outbox.NewManager(x.Engine), operations.Completion{
+			OperationID: opID, BankID: payloadString(t, "bank_id"), Status: "completed", Result: result})
+	}
+	return nil
 }
 
 func (x *Executor) graphMaintenance(ctx context.Context, t *Task, opID string) error {

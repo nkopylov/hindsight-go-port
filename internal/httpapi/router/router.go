@@ -86,6 +86,9 @@ func (rt *Router) Handle(method, path string, h http.Handler) error {
 	return fmt.Errorf("no route %s %s", method, path)
 }
 
+// Registered reports whether route i (its position in the routes given to New) has a handler.
+func (rt *Router) Registered(i int) bool { return rt.handlers[i] != nil }
+
 var paramRE = regexp.MustCompile(`\{([a-zA-Z_][a-zA-Z0-9_]*)(:[a-zA-Z_][a-zA-Z0-9_]*)?\}`)
 
 // compilePath returns the reference router's pattern for path and its Go equivalent. The

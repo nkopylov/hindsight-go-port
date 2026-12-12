@@ -1,0 +1,60 @@
+{
+  "bank_id": "c01-hermes",
+  "memories": [
+    {
+      "id": "94502ba8-9bcb-4298-abdb-8f57091c0659",
+      "text": "user: User: We are planning an Easter trip to Lake Tegernsee with the children, please remember it. | Where: Lake Tegernsee | Involving: User, Easter, Lake Tegernsee",
+      "fact_type": "world",
+      "occurred_start": null,
+      "occurred_end": null,
+      "event_date": {
+        "$dt": "2026-03-01T09:10:00+00:00"
+      },
+      "tags": [
+        "session:20260301_095500_a1b2c3"
+      ],
+      "mentioned_at": {
+        "$dt": "2026-03-01T09:10:00+00:00"
+      },
+      "observation_scopes": "shared",
+      "updated_at": {
+        "$dt": "2026-03-01T09:00:00+00:00"
+      }
+    }
+  ],
+  "obs_tags_override": [],
+  "mark_consolidated_ids": [
+    "94502ba8-9bcb-4298-abdb-8f57091c0659"
+  ],
+  "tables": [
+    "async_operations",
+    "attachments",
+    "audit_log",
+    "bank_aliases",
+    "bank_stats_cache",
+    "banks",
+    "chunks",
+    "directives",
+    "documents",
+    "entities",
+    "entity_cooccurrences",
+    "entity_maintenance_queue",
+    "file_storage",
+    "graph_maintenance_queue",
+    "invalidated_memory_units",
+    "kb_documents",
+    "kb_passage_vectors",
+    "kb_passages",
+    "kb_staged_passage_vectors",
+    "kb_staged_passages",
+    "knowledge_pages",
+    "llm_requests",
+    "memory_links",
+    "memory_units",
+    "mental_model_history",
+    "mental_models",
+    "observation_history",
+    "unit_entities",
+    "webhooks"
+  ]
+}

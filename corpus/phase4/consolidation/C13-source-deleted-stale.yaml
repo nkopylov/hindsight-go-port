@@ -1,0 +1,30 @@
+# Stale discard (07 §5.8): the source document is deleted while the consolidation call is held; the answer
+# is discarded because its source facts are gone (_filter_live_source_memories), no observation is written.
+name: C13-source-deleted-stale
+corpus: phase4/consolidation
+faults:
+  - {"name": "hold-consolidation", "scope": "llm", "match": "WHAT AN OBSERVATION IS", "hold": "hold-consolidation"}
+steps:
+  - name: source
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/c13-stale/memories
+      body: {"items": [{"content": "Marek Novak repairs vintage radios in a workshop in Brno.", "timestamp": "2026-03-13T09:00:00+01:00", "document_id": "radios"}], "async": true}
+  - wait_held: {name: hold-consolidation}
+  - name: delete-source
+    quiesce: false
+    http:
+      method: DELETE
+      path: "/v1/default/banks/c13-stale/documents/radios"
+  - release: {name: hold-consolidation}
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/c13-stale/operations"
+  - name: scopes
+    http:
+      method: GET
+      path: "/v1/default/banks/c13-stale/observations/scopes"
+  - dump:
+  - invariants:

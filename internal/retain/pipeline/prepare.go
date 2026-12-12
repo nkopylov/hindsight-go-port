@@ -82,6 +82,27 @@ func StaleResult(n int) Result {
 	return Result{MemoryIDs: make([][]string, n), ProcessedContentTokens: &zero}
 }
 
+// runGroups runs the n groups in order and returns the first failure. A failure does not stop
+// the groups after it, which still write their documents (P2-DV-3); a done ctx does.
+func runGroups(ctx context.Context, n int, run func(i int) (Result, error)) ([]Result, error) {
+	results := make([]Result, n)
+	var first error
+	for i := range n {
+		if first != nil && ctx.Err() != nil {
+			break
+		}
+		r, err := run(i)
+		if err != nil {
+			if first == nil {
+				first = err
+			}
+			continue
+		}
+		results[i] = r
+	}
+	return results, first
+}
+
 // MergeGroups places each group's ids at its items' call positions and sums usage and tokens in
 // group order; a nil token count on any side makes the total nil.
 func MergeGroups(n int, groups []Group, results []Result) Result {

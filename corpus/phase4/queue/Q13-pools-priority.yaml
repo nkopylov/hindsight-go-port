@@ -1,0 +1,104 @@
+# Reserved pools and consolidation priority tiers (07 §3.1–3.4), profile exact-queue-pools: 3 slots, 2 reserved for
+# consolidation, banks q13-hot* tier 1, q13-warm tier 2, the rest tier 3 (the highest number is claimed first).
+# Retains go to four banks; the cold consolidation is held at its LLM call while a synchronous retain lands on the
+# same bank (a worker retain would end with the poller's guarded terminal write, which may cross into the next step).
+# Then the q13-other consolidation is held in the second reserved slot and a retain to q13-spare (a bank no
+# consolidation reads) in the shared slot. The warm and hot consolidations are queued while every slot is held;
+# releasing the spare retain frees the shared slot, which consolidation may also use, and the one claim that sees both
+# takes warm (tier 2 before tier 1), whose LLM call is held too. Releasing the consolidations then lets q13-other
+# finish first and hot take its reserved slot. Every claim of warm and hot therefore happens at a fixed point of the
+# scenario. Three LLM permits, all usable by consolidation, for the three held consolidation calls. Ties in created_at
+# are compared as a set (DV4-3).
+name: Q13-pools-priority
+corpus: phase4/pools
+faults:
+  - {name: hold-consolidation, scope: llm, match: "WHAT AN OBSERVATION IS", hold: slots, times: 3}
+  - {name: hold-spare, scope: llm, match: "Joris Mulder", hold: spare, times: 1}
+steps:
+  - restart_server: {env: {HINDSIGHT_API_LLM_MAX_CONCURRENT: "3", HINDSIGHT_API_CONSOLIDATION_LLM_MAX_CONCURRENT: "3"}}
+  - name: retain-cold
+    http:
+      method: POST
+      path: /v1/default/banks/q13-cold/memories
+      body:
+        items:
+          - content: "Bram de Vries repaints the shutters of his canal house in Utrecht every spring."
+            timestamp: "2026-02-10T10:00:00+01:00"
+            document_id: shutters
+        async: true
+  - name: retain-warm
+    http:
+      method: POST
+      path: /v1/default/banks/q13-warm/memories
+      body:
+        items:
+          - content: "Lotte Jansen leads a choir that rehearses in the old church of Delft on Thursdays."
+            timestamp: "2026-02-10T11:00:00+01:00"
+            document_id: choir
+        async: true
+  - name: retain-hot
+    http:
+      method: POST
+      path: /v1/default/banks/q13-hot-1/memories
+      body:
+        items:
+          - content: "Daan Visser grows tulips in a greenhouse near Lisse and sells them at the Haarlem market."
+            timestamp: "2026-02-10T12:00:00+01:00"
+            document_id: tulips
+        async: true
+  - name: retain-other
+    http:
+      method: POST
+      path: /v1/default/banks/q13-other/memories
+      body:
+        items:
+          - content: "Femke Smit restores antique clocks in a workshop above a bakery in Leiden."
+            timestamp: "2026-02-10T12:30:00+01:00"
+            document_id: clocks
+        async: true
+  - name: consolidate-cold
+    quiesce: false
+    http: {method: POST, path: /v1/default/banks/q13-cold/consolidate}
+  - wait_held: slots
+  - name: retain-during
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/q13-cold/memories
+      body:
+        items:
+          - content: "Bram de Vries borrowed a ladder from his neighbour Sanne Bakker to reach the top floor."
+            timestamp: "2026-02-10T13:00:00+01:00"
+            document_id: ladder
+  - name: consolidate-other
+    quiesce: false
+    http: {method: POST, path: /v1/default/banks/q13-other/consolidate}
+  - wait_held: {name: slots, count: 2}
+  - name: retain-spare
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/q13-spare/memories
+      body:
+        items:
+          - content: "Joris Mulder repairs bicycles under a railway arch in Amersfoort."
+            timestamp: "2026-02-10T14:00:00+01:00"
+            document_id: bicycles
+        async: true
+  - wait_held: spare
+  - name: consolidate-warm
+    quiesce: false
+    http: {method: POST, path: /v1/default/banks/q13-warm/consolidate}
+  - name: consolidate-hot
+    quiesce: false
+    http: {method: POST, path: /v1/default/banks/q13-hot-1/consolidate}
+  - release: spare
+    quiesce: false
+  - wait_held: {name: slots, count: 3}
+  - release: slots
+  - name: operations-cold
+    http: {method: GET, path: /v1/default/banks/q13-cold/operations}
+  - name: operations-hot
+    http: {method: GET, path: /v1/default/banks/q13-hot-1/operations}
+  - dump:
+  - invariants:

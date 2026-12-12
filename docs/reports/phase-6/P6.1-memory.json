@@ -1,0 +1,179 @@
+{
+ "family10": {
+  "bank": "family10",
+  "banks": 1,
+  "check": {
+   "pass": false,
+   "suites": [
+    {
+     "cgroup_peak_mb": 154.038272,
+     "failed_requests": 0,
+     "goroutines_max": 25,
+     "idle_target_note": "idle VmRSS 111.8 MB against the 30-60 MB target (reported, not a condition)",
+     "problems": [
+      "idle VmRSS at the end 111.8 MB > 100 MB"
+     ],
+     "python_rss_max_mb": 359.972864,
+     "rss_anon_end_mb": 108.740608,
+     "samples": 362,
+     "seconds": 1800.1,
+     "suite": "idle",
+     "vm_hwm_mb": 171.757568,
+     "vm_rss_end_mb": 111.767552,
+     "vm_rss_max_mb": 171.757568
+    },
+    {
+     "cgroup_peak_mb": 204.992512,
+     "failed_requests": 0,
+     "goroutines_max": 25,
+     "python_rss_max_mb": 474.447872,
+     "rss_anon_end_mb": 182.718464,
+     "samples": 362,
+     "seconds": 1800.1,
+     "suite": "recall",
+     "vm_hwm_mb": 199.852032,
+     "vm_rss_end_mb": 189.386752,
+     "vm_rss_max_mb": 199.852032
+    },
+    {
+     "cgroup_peak_mb": 167.07584,
+     "failed_requests": 0,
+     "goroutines_max": 25,
+     "python_rss_max_mb": 516.849664,
+     "rss_anon_end_mb": 147.062784,
+     "samples": 9,
+     "seconds": 36.2,
+     "suite": "retain",
+     "vm_hwm_mb": 170.774528,
+     "vm_rss_end_mb": 170.774528,
+     "vm_rss_max_mb": 170.774528
+    },
+    {
+     "cgroup_peak_mb": 196.993024,
+     "failed_requests": 0,
+     "goroutines_max": 33,
+     "python_rss_max_mb": 491.913216,
+     "rss_anon_end_mb": 183.898112,
+     "rss_slope_mb_per_h": 0.38652908474834025,
+     "samples": 4322,
+     "seconds": 21600.1,
+     "suite": "soak",
+     "vm_hwm_mb": 195.117056,
+     "vm_rss_end_mb": 190.3616,
+     "vm_rss_max_mb": 195.117056
+    }
+   ]
+  },
+  "go_binary_bytes": 41912787,
+  "units": 1236
+ },
+ "familyclaw_copy": {
+  "bank": "restore",
+  "banks": 2,
+  "check": {
+   "pass": false,
+   "suites": [
+    {
+     "cgroup_peak_mb": 180.056064,
+     "failed_requests": 0,
+     "goroutines_max": 25,
+     "idle_target_note": "idle VmRSS 112.8 MB against the 30-60 MB target (reported, not a condition)",
+     "problems": [
+      "idle VmRSS at the end 112.8 MB > 100 MB"
+     ],
+     "python_rss_max_mb": 449.970176,
+     "rss_anon_end_mb": 109.461504,
+     "samples": 122,
+     "seconds": 600.1,
+     "suite": "idle",
+     "vm_hwm_mb": 174.546944,
+     "vm_rss_end_mb": 112.832512,
+     "vm_rss_max_mb": 174.546944
+    },
+    {
+     "cgroup_peak_mb": 184.29952,
+     "failed_requests": 0,
+     "goroutines_max": 28,
+     "python_rss_max_mb": 451.444736,
+     "rss_anon_end_mb": 159.4368,
+     "samples": 182,
+     "seconds": 900.1,
+     "suite": "recall",
+     "vm_hwm_mb": 180.219904,
+     "vm_rss_end_mb": 165.285888,
+     "vm_rss_max_mb": 179.380224
+    },
+    {
+     "cgroup_peak_mb": 172.240896,
+     "failed_requests": 0,
+     "goroutines_max": 31,
+     "python_rss_max_mb": 499.859456,
+     "rss_anon_end_mb": 150.736896,
+     "samples": 8,
+     "seconds": 34.2,
+     "suite": "retain",
+     "vm_hwm_mb": 175.24736,
+     "vm_rss_end_mb": 175.24736,
+     "vm_rss_max_mb": 175.24736
+    }
+   ]
+  },
+  "go_binary_bytes": 41913726,
+  "units": 122
+ },
+ "locomo10": {
+  "bank": "locomo10",
+  "banks": 10,
+  "check": {
+   "pass": false,
+   "suites": [
+    {
+     "cgroup_peak_mb": 169.299968,
+     "failed_requests": 0,
+     "goroutines_max": 25,
+     "idle_target_note": "idle VmRSS 112.7 MB against the 30-60 MB target (reported, not a condition)",
+     "problems": [
+      "idle VmRSS at the end 112.7 MB > 100 MB"
+     ],
+     "python_rss_max_mb": 448.954368,
+     "rss_anon_end_mb": 109.428736,
+     "samples": 122,
+     "seconds": 600.1,
+     "suite": "idle",
+     "vm_hwm_mb": 174.092288,
+     "vm_rss_end_mb": 112.652288,
+     "vm_rss_max_mb": 174.092288
+    },
+    {
+     "cgroup_peak_mb": 200.708096,
+     "failed_requests": 0,
+     "goroutines_max": 26,
+     "python_rss_max_mb": 453.296128,
+     "rss_anon_end_mb": 182.902784,
+     "samples": 182,
+     "seconds": 900.1,
+     "suite": "recall",
+     "vm_hwm_mb": 204.091392,
+     "vm_rss_end_mb": 189.825024,
+     "vm_rss_max_mb": 204.091392
+    },
+    {
+     "cgroup_peak_mb": 174.91968,
+     "failed_requests": 0,
+     "goroutines_max": 31,
+     "python_rss_max_mb": 491.831296,
+     "rss_anon_end_mb": 154.669056,
+     "samples": 9,
+     "seconds": 36.3,
+     "suite": "retain",
+     "vm_hwm_mb": 179.417088,
+     "vm_rss_end_mb": 179.417088,
+     "vm_rss_max_mb": 179.417088
+    }
+   ]
+  },
+  "go_binary_bytes": 41913158,
+  "units": 8683
+ },
+ "note": "hsload under the dogfood hybrid, Go in an Ubuntu 24.04 container (linux/arm64, 2 CPUs); MB = 10^6 bytes; hsfakellm only, no paid calls"
+}

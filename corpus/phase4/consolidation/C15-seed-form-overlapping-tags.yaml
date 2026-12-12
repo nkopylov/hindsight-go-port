@@ -1,0 +1,21 @@
+# Seed form (17 F5): builtin-memory:*, seed:* and session:* tag sets that overlap, in combined mode; each
+# distinct tag set is its own scope, so a fact never consolidates into a scope whose tags it lacks.
+name: C15-seed-form-overlapping-tags
+corpus: phase4/consolidation
+steps:
+  - name: seed-form
+    lint_allow: [multi_item]
+    http:
+      method: POST
+      path: /v1/default/banks/c15-seed/memories
+      body: {"items": [{"content": "Valentina Russo prefers tea over coffee in the afternoon.", "timestamp": "2026-03-15T09:00:00+01:00", "document_id": "seed-1", "tags": ["builtin-memory:user", "seed:profile"], "observation_scopes": "combined"}, {"content": "Valentina Russo works as a structural engineer in Turin.", "timestamp": "2026-03-15T09:00:00+01:00", "document_id": "seed-2", "tags": ["builtin-memory:user", "seed:profile", "session:s-1"], "observation_scopes": "combined"}, {"content": "Valentina Russo is planning a hiking week in the Dolomites in July.", "timestamp": "2026-03-15T09:05:00+01:00", "document_id": "turn-1", "tags": ["session:s-1"], "observation_scopes": "combined"}, {"content": "Valentina Russo prefers green tea over coffee in the afternoon.", "timestamp": "2026-03-15T09:10:00+01:00", "document_id": "turn-2", "tags": ["builtin-memory:user", "session:s-2"], "observation_scopes": "combined"}], "async": true}
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/c15-seed/operations"
+  - name: scopes
+    http:
+      method: GET
+      path: "/v1/default/banks/c15-seed/observations/scopes"
+  - dump:
+  - invariants:

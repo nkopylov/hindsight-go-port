@@ -1,0 +1,3 @@
+chunk_id,document_id,bank_id,chunk_index,chunk_text,created_at,content_hash
+c08-momentary_lunch_0,lunch,c08-momentary,0,Oskar Lindgren is eating a sandwich at his desk right now.,2026-03-01 09:00:00+00,3c8c7636d43c183064cce35252609e9ccf79f23d4eb4104ab552870e89dc2042
+c08-momentary_allergy_0,allergy,c08-momentary,0,Oskar Lindgren is allergic to walnuts and carries an epinephrine pen.,2026-03-01 09:00:00+00,dfaa90a7f060bb5ebb2f5076b94152ea10d01c3ceb08edfdff3e45c6218bc9b9

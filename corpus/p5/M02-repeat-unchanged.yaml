@@ -1,0 +1,43 @@
+# Repeated refreshes with nothing new: a full rewrite of the same answer is content_unchanged, a delta
+# refresh with no new memory is content_preserved_no_new_facts and skips the reflect loop.
+name: M02-repeat-unchanged
+corpus: p5
+steps:
+  - name: retain-1
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m02/memories
+      body: {"items": [{"content": "Tove Lindqvist plays the cello in the town orchestra.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "p5-m02-1"}], "async": true}
+  - name: retain-2
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m02/memories
+      body: {"items": [{"content": "Tove Lindqvist learned the nyckelharpa from her grandmother.", "timestamp": "2026-02-12T09:00:00+01:00", "document_id": "p5-m02-2"}], "async": true}
+  - name: create-mm
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m02/mental-models
+      body: {"id": "music", "name": "Tove's instruments", "source_query": "Which instruments does Tove play?", "trigger": {"mode": "delta", "refresh_after_consolidation": false}}
+  - name: get-after-create
+    http: {method: GET, path: "/v1/default/banks/p5-m02/mental-models/music?detail=full"}
+  - advance_clock: {by: 10m}
+  - name: refresh-full
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m02/mental-models/music/refresh
+      body: {"mode": "full"}
+  - name: get-after-full
+    http: {method: GET, path: "/v1/default/banks/p5-m02/mental-models/music?detail=full"}
+  - advance_clock: {by: 10m}
+  - name: refresh-delta
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m02/mental-models/music/refresh
+  - name: get-after-delta
+    http: {method: GET, path: "/v1/default/banks/p5-m02/mental-models/music?detail=full"}
+  - name: history
+    http: {method: GET, path: /v1/default/banks/p5-m02/mental-models/music/history}
+  - name: operations
+    http: {method: GET, path: "/v1/default/banks/p5-m02/operations?type=refresh_mental_model"}
+  - dump:
+  - invariants:

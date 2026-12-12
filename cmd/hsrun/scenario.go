@@ -34,9 +34,10 @@ import (
 type runFlags struct {
 	profile, server, scenarios, out, mode, recordings, corpus, upstream, keyEnv, replyOrder, locale string
 	hashSeed, permuteInsert, budgetLedger, queries, reverseUnordered, goBin, frontBin, seed         string
+	hybridClaim                                                                                     string
 	delay, timeout                                                                                  time.Duration
 	budgetUSD                                                                                       float64
-	dropPGData                                                                                      bool
+	dropPGData, invEachStep                                                                         bool
 }
 
 func (f *runFlags) register(fs *flag.FlagSet) {
@@ -44,6 +45,7 @@ func (f *runFlags) register(fs *flag.FlagSet) {
 	fs.StringVar(&f.server, "server", "python", "server under test: python | go | hybrid (hsfront -> Go, 501 -> Python; both workers)")
 	fs.StringVar(&f.goBin, "go-bin", "", "--server go or hybrid: the server binary (default: go build ./cmd/hindsight-api)")
 	fs.StringVar(&f.frontBin, "front-bin", "", "--server hybrid: the hsfront binary (default: go build ./cmd/hsfront)")
+	fs.StringVar(&f.hybridClaim, "hybrid-go-claim", claimPorted, "--server hybrid: the Go worker claims worker.PortedOnly (ported) or every type it executes, consolidation included (executable: --go-bin built with -tags hsstress)")
 	fs.StringVar(&f.seed, "seed", "", "pg_dump -Fc archive restored into each run's database before the first server start")
 	fs.StringVar(&f.scenarios, "scenario", "", "scenario files or corpus names (S13 or S13-...), comma-separated (required)")
 	fs.StringVar(&f.out, "out", "", "output directory, recreated (required)")
@@ -64,6 +66,7 @@ func (f *runFlags) register(fs *flag.FlagSet) {
 	fs.StringVar(&f.reverseUnordered, "reverse-unordered", "", "refpatch proof only: comma list of spreading (rows of recall's temporal spreading query) | obs-sources (each observation's source ids as recall reads them), handed to the reference reversed")
 	fs.StringVar(&f.queries, "queries", "", "recall query sets (corpus/queries/*.yaml, corpus/private/queries.yaml), comma-separated: their queries of each scenario run as extra steps at its end")
 	fs.BoolVar(&f.dropPGData, "drop-pgdata", false, "delete each run's pgdata/ after its final dump (comparisons read only run.json, steps and dumps)")
+	fs.BoolVar(&f.invEachStep, "invariants-each-step", false, "also run the invariants after every step that ends quiescent (G4.6)")
 }
 
 // perturbation is the server env of --python-hash-seed and --permute-insert-order (P0.21, G0.10).
@@ -104,6 +107,7 @@ type session struct {
 	real     bool     // a real-clock profile (prod.env): production mode, P0.24
 	sqlLog   bool     // HSRUN_SQL_LOG=all: per-step statement capture into sql.jsonl
 	lazyIdx  bool     // VECTOR_INDEX_MIN_ROWS >= 1e9
+	eagerIdx bool     // a real-clock profile that sets VECTOR_INDEX_MIN_ROWS=0 (G4.9)
 	held     []string // HSRUN_HOLD_OPS: operation types no worker may claim (H-37)
 	mode     replay.Mode
 	store    replay.Store
@@ -120,11 +124,15 @@ type session struct {
 	frontBin string
 	outDir   string
 	scens    []*scenario.Scenario
+	scenPath []string
 	tmpls    map[string]*scenario.Template
 }
 
 func newSession(f runFlags) (*session, error) {
 	if err := checkRunKind(f.server); err != nil {
+		return nil, err
+	}
+	if err := checkHybridClaim(f.hybridClaim); err != nil {
 		return nil, err
 	}
 	if f.scenarios == "" || f.out == "" {
@@ -174,6 +182,8 @@ func newSession(f runFlags) (*session, error) {
 	}
 	if n, err := strconv.ParseInt(s.profile.Vals["HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS"], 10, 64); err == nil && n >= 1_000_000_000 {
 		s.lazyIdx = true
+	} else if err == nil && n == 0 && s.real {
+		s.eagerIdx = true
 	}
 	s.schema = s.profile.Vals["HINDSIGHT_API_DATABASE_SCHEMA"]
 	if s.schema == "" {
@@ -192,6 +202,7 @@ func newSession(f runFlags) (*session, error) {
 			return nil, err
 		}
 		s.scens = append(s.scens, sc)
+		s.scenPath = append(s.scenPath, p)
 	}
 	for _, qp := range strings.Split(f.queries, ",") {
 		if qp = strings.TrimSpace(qp); qp == "" {
@@ -406,8 +417,9 @@ func (s *session) executeInner(ctx context.Context, sc *scenario.Scenario, dir s
 	srv := &harnessServer{s: s, dir: dir, pre: pre, pg: pg, db: db, proxy: proxy, proxyURL: "http://" + ln.Addr().String(), clockFile: clockFile}
 	r := &scenario.Runner{Scenario: sc, Dir: dir, DB: db, Schema: s.schema, ClockFile: clockFile, Server: srv,
 		Proxy: proxy, Receiver: recv, DumpConfig: s.dumpCfg, Invariants: s.suite, Dims: 1536, Timeout: s.flags.timeout,
-		Templates: s.tmpls, RealClock: s.real, SQLMarkers: s.sqlLog, LazyVectorIndexes: s.lazyIdx, Held: s.held,
+		Templates: s.tmpls, RealClock: s.real, SQLMarkers: s.sqlLog, LazyVectorIndexes: s.lazyIdx, VectorIndexes: s.eagerIdx, Held: s.held,
 		Log: func(format string, a ...any) { fmt.Printf("   "+format+"\n", a...) }}
+	r.InvariantsEachStep = s.flags.invEachStep
 	res, err := r.Run(ctx)
 	if s.sqlLog {
 		err = errors.Join(err, s.writeSQL(ctx, db, dir))
@@ -623,6 +635,8 @@ func runCmd(args []string) error {
 	fs := flag.NewFlagSet("run", flag.ExitOnError)
 	var f runFlags
 	f.register(fs)
+	var cf cacheFlags
+	cf.register(fs)
 	_ = fs.Parse(args)
 	s, err := newSession(f)
 	if err != nil {
@@ -631,6 +645,13 @@ func runCmd(args []string) error {
 	ctx, stop := signalContext()
 	defer stop()
 	defer s.close()
+	rc, err := s.openCache(ctx, cf, "run")
+	if err != nil {
+		return err
+	}
+	if done, err := s.cachedRun(ctx, rc, 0); done || err != nil {
+		return err
+	}
 	if err := s.prepare(ctx); err != nil {
 		return err
 	}
@@ -644,7 +665,7 @@ func runCmd(args []string) error {
 			sum.Errors = append(sum.Errors, dir+": "+rf.Error)
 		}
 	}
-	return finish(s.outDir, sum)
+	return finishStore(s.outDir, sum, rc)
 }
 
 // repeatCmd: hsrun repeat --runs N — run k of every scenario into <out>/run-NN/<scenario>, then
@@ -654,6 +675,8 @@ func repeatCmd(args []string) error {
 	var f runFlags
 	f.register(fs)
 	runs := fs.Int("runs", 2, "number of runs (>= 2)")
+	var cf cacheFlags
+	cf.register(fs)
 	_ = fs.Parse(args)
 	if *runs < 2 {
 		return errors.New("--runs must be >= 2")
@@ -665,6 +688,13 @@ func repeatCmd(args []string) error {
 	ctx, stop := signalContext()
 	defer stop()
 	defer s.close()
+	rc, err := s.openCache(ctx, cf, fmt.Sprintf("repeat --runs %d", *runs))
+	if err != nil {
+		return err
+	}
+	if done, err := s.cachedRun(ctx, rc, *runs); done || err != nil {
+		return err
+	}
 	if err := s.prepare(ctx); err != nil {
 		return err
 	}
@@ -705,7 +735,7 @@ func repeatCmd(args []string) error {
 	for _, p := range sum.Pairs {
 		sum.Identical = sum.Identical && p.Identical
 	}
-	return finish(s.outDir, sum)
+	return finishStore(s.outDir, sum, rc)
 }
 
 // compareCmd: hsrun compare A B — two scenario run directories.

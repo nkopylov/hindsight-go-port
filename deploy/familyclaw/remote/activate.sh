@@ -24,6 +24,7 @@ else
 fi
 
 install -o openclaw -g openclaw -m 0600 "$stage/env/hindsight-go.env" "$GO_HOME/env"
+[ -f "$GO_HOME/hsfront.env" ] || install -o openclaw -g openclaw -m 0644 "$stage/env/hsfront.env" "$GO_HOME/hsfront.env"
 install -m 0644 -t "$UNITS" "$stage/units/hindsight-go.service" "$stage/units/hsfront.service" \
 	"$stage/units/hindsight-backup.service" "$stage/units/hindsight-backup.timer"
 install -d -m 0755 "$DROPIN"
@@ -67,11 +68,16 @@ code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 -X POST -H 'Content-
 	exit 1
 }
 sleep 1
-journalctl -u hsfront.service -n 50 -o cat --no-pager | grep -F "\"path\":\"$recall\"" | tail -n 1 | grep -q '"side":"go"' || {
+served=$(journalctl -u hsfront.service -n 50 -o cat --no-pager | grep -F "\"path\":\"$recall\"" | tail -n 1)
+case $served in
+*'"side":"go"'*) ;;
+*'"side":"python","reason":"pinned"'*) echo "activate: recall is pinned to Python ($GO_HOME/hsfront.env)" ;;
+*)
 	echo "activate: the recall was not served by Go (hsfront log)" >&2
 	exit 1
-}
-echo "activated $stamp: /v1/version 200, recall on family served by Go"
+	;;
+esac
+echo "activated $stamp: /v1/version 200, recall on family answered 200"
 
 rm -rf "$stage"
 # shellcheck disable=SC2012

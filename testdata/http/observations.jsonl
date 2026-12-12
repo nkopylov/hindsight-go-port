@@ -1,0 +1,115 @@
+{"id": "setup-put-fx", "method": "PUT", "path": "/v1/default/banks/ob-fx", "json": {}}
+{"id": "setup-put-off", "method": "PUT", "path": "/v1/default/banks/ob-off", "json": {}}
+{"id": "setup-put-big", "method": "PUT", "path": "/v1/default/banks/ob-big", "json": {}}
+{"id": "setup-put-empty", "method": "PUT", "path": "/v1/default/banks/ob-empty", "json": {}}
+{"id": "setup-alias-fx", "method": "POST", "path": "/v1/default/banks/ob-fx/aliases", "json": {"alias": "ob-fx-alias"}}
+{"id": "setup-off-config", "method": "PATCH", "path": "/v1/default/banks/ob-off/config", "json": {"updates": {"enable_auto_consolidation": false}}}
+{"id": "scopes-missing-bank", "method": "GET", "path": "/v1/default/banks/ob-missing/observations/scopes"}
+{"id": "scopes-empty-bank", "method": "GET", "path": "/v1/default/banks/ob-empty/observations/scopes"}
+{"id": "scopes-fx", "method": "GET", "path": "/v1/default/banks/ob-fx/observations/scopes"}
+{"id": "scopes-fx-alias", "method": "GET", "path": "/v1/default/banks/ob-fx-alias/observations/scopes"}
+{"id": "scopes-fx-limit-1", "method": "GET", "path": "/v1/default/banks/ob-fx/observations/scopes?limit=1"}
+{"id": "scopes-fx-limit-1-offset-1", "method": "GET", "path": "/v1/default/banks/ob-fx/observations/scopes?limit=1&offset=1"}
+{"id": "scopes-fx-offset-99", "method": "GET", "path": "/v1/default/banks/ob-fx/observations/scopes?offset=99"}
+{"id": "scopes-fx-limit-0", "method": "GET", "path": "/v1/default/banks/ob-fx/observations/scopes?limit=0"}
+{"id": "scopes-fx-limit-1000", "method": "GET", "path": "/v1/default/banks/ob-fx/observations/scopes?limit=1000"}
+{"id": "scopes-fx-limit-1001", "method": "GET", "path": "/v1/default/banks/ob-fx/observations/scopes?limit=1001"}
+{"id": "scopes-fx-limit-neg", "method": "GET", "path": "/v1/default/banks/ob-fx/observations/scopes?limit=-1"}
+{"id": "scopes-fx-limit-abc", "method": "GET", "path": "/v1/default/banks/ob-fx/observations/scopes?limit=abc"}
+{"id": "scopes-fx-limit-float", "method": "GET", "path": "/v1/default/banks/ob-fx/observations/scopes?limit=2.0"}
+{"id": "scopes-fx-offset-neg", "method": "GET", "path": "/v1/default/banks/ob-fx/observations/scopes?offset=-1"}
+{"id": "scopes-fx-offset-empty", "method": "GET", "path": "/v1/default/banks/ob-fx/observations/scopes?offset="}
+{"id": "scopes-fx-unknown-param", "method": "GET", "path": "/v1/default/banks/ob-fx/observations/scopes?tags=a"}
+{"id": "scopes-fx-post-405", "method": "POST", "path": "/v1/default/banks/ob-fx/observations/scopes", "json": {}}
+{"id": "scopes-big", "method": "GET", "path": "/v1/default/banks/ob-big/observations/scopes"}
+{"id": "scopes-big-page", "method": "GET", "path": "/v1/default/banks/ob-big/observations/scopes?limit=5&offset=3"}
+{"id": "scopes-big-tail", "method": "GET", "path": "/v1/default/banks/ob-big/observations/scopes?limit=4&offset=10"}
+{"id": "preview-missing-bank", "method": "POST", "path": "/v1/default/banks/ob-missing/consolidation-strategies/preview", "json": {"strategies": []}}
+{"id": "preview-no-body", "method": "POST", "path": "/v1/default/banks/ob-fx/consolidation-strategies/preview"}
+{"id": "preview-empty-object", "method": "POST", "path": "/v1/default/banks/ob-fx/consolidation-strategies/preview", "json": {}}
+{"id": "preview-not-json", "method": "POST", "path": "/v1/default/banks/ob-fx/consolidation-strategies/preview", "body": "{", "headers": {"Content-Type": "application/json"}}
+{"id": "preview-strategies-not-list", "method": "POST", "path": "/v1/default/banks/ob-fx/consolidation-strategies/preview", "json": {"strategies": "a"}}
+{"id": "preview-none", "method": "POST", "path": "/v1/default/banks/ob-fx/consolidation-strategies/preview", "json": {"strategies": []}}
+{"id": "preview-empty-bank", "method": "POST", "path": "/v1/default/banks/ob-empty/consolidation-strategies/preview", "json": {"strategies": [{"scopes": [{"tags": ["a"]}], "observations_mission": "m"}]}}
+{"id": "preview-one-active", "method": "POST", "path": "/v1/default/banks/ob-fx/consolidation-strategies/preview", "json": {"strategies": [{"scopes": [{"tags": ["a"]}], "observations_mission": "m"}]}}
+{"id": "preview-one-inactive", "method": "POST", "path": "/v1/default/banks/ob-fx/consolidation-strategies/preview", "json": {"strategies": [{"scopes": [{"tags": ["a"]}]}]}}
+{"id": "preview-exact", "method": "POST", "path": "/v1/default/banks/ob-fx/consolidation-strategies/preview", "json": {"strategies": [{"scopes": [{"tags": ["a"], "tags_match": "exact"}], "max_observations_per_scope": 3}]}}
+{"id": "preview-all", "method": "POST", "path": "/v1/default/banks/ob-fx/consolidation-strategies/preview", "json": {"strategies": [{"scopes": [{"tags": ["a"], "tags_match": "all"}], "max_observations_per_scope": 3}]}}
+{"id": "preview-bad-match", "method": "POST", "path": "/v1/default/banks/ob-fx/consolidation-strategies/preview", "json": {"strategies": [{"scopes": [{"tags": ["a"], "tags_match": "any"}], "observations_mission": "m"}]}}
+{"id": "preview-tags-string", "method": "POST", "path": "/v1/default/banks/ob-fx/consolidation-strategies/preview", "json": {"strategies": [{"scopes": [{"tags": "a"}], "observations_mission": "m"}]}}
+{"id": "preview-empty-rule", "method": "POST", "path": "/v1/default/banks/ob-fx/consolidation-strategies/preview", "json": {"strategies": [{"scopes": [{"tags": []}, {}], "observations_mission": "m"}]}}
+{"id": "preview-extra-keys", "method": "POST", "path": "/v1/default/banks/ob-fx/consolidation-strategies/preview", "json": {"strategies": [{"scope": [{"tags": ["a"]}], "observations_mission": "m", "x": 1}], "y": true}}
+{"id": "preview-first-wins", "method": "POST", "path": "/v1/default/banks/ob-big/consolidation-strategies/preview", "json": {"strategies": [{"scopes": [{"tags": ["team:*"]}], "observations_mission": "teams"}, {"scopes": [{"tags": ["team:a"]}, {"tags": ["user:*"], "tags_match": "exact"}], "consolidation_source_facts_max_tokens": 500}, {"scopes": [{"tags": ["seed:*"]}, {"tags": ["builtin-memory:*"]}], "consolidation_source_facts_max_tokens_per_observation": 50}]}}
+{"id": "preview-sample-0", "method": "POST", "path": "/v1/default/banks/ob-big/consolidation-strategies/preview", "json": {"strategies": [{"scopes": [{"tags": ["*"]}], "observations_mission": "all"}], "sample_limit": 0}}
+{"id": "preview-sample-50", "method": "POST", "path": "/v1/default/banks/ob-big/consolidation-strategies/preview", "json": {"strategies": [{"scopes": [{"tags": ["*"]}], "observations_mission": "all"}], "sample_limit": 50}}
+{"id": "preview-sample-2", "method": "POST", "path": "/v1/default/banks/ob-big/consolidation-strategies/preview", "json": {"strategies": [{"scopes": [{"tags": ["team:a"]}, {"tags": ["Team:*"]}], "max_observations_per_scope": 1}, {"scopes": [{"tags": ["team:b"]}], "observations_mission": "b"}], "sample_limit": 2}}
+{"id": "preview-sample-51", "method": "POST", "path": "/v1/default/banks/ob-big/consolidation-strategies/preview", "json": {"strategies": [], "sample_limit": 51}}
+{"id": "preview-sample-neg", "method": "POST", "path": "/v1/default/banks/ob-big/consolidation-strategies/preview", "json": {"strategies": [], "sample_limit": -1}}
+{"id": "preview-sample-string", "method": "POST", "path": "/v1/default/banks/ob-big/consolidation-strategies/preview", "json": {"strategies": [], "sample_limit": "3"}}
+{"id": "preview-mission-null", "method": "POST", "path": "/v1/default/banks/ob-big/consolidation-strategies/preview", "json": {"strategies": [{"scopes": [{"tags": ["z"]}], "observations_mission": null, "max_observations_per_scope": 0}]}}
+{"id": "preview-get-405", "method": "GET", "path": "/v1/default/banks/ob-fx/consolidation-strategies/preview"}
+{"id": "recover-missing-bank", "method": "POST", "path": "/v1/default/banks/ob-missing/consolidation/recover"}
+{"id": "recover-fx", "method": "POST", "path": "/v1/default/banks/ob-fx/consolidation/recover"}
+{"id": "recover-fx-again", "method": "POST", "path": "/v1/default/banks/ob-fx/consolidation/recover"}
+{"id": "recover-off-alias-free", "method": "POST", "path": "/v1/default/banks/ob-off/consolidation/recover", "json": {"ignored": true}}
+{"id": "recover-get-405", "method": "GET", "path": "/v1/default/banks/ob-fx/consolidation/recover"}
+{"id": "clear-mem-bad-uuid", "method": "DELETE", "path": "/v1/default/banks/ob-fx/memories/not-a-uuid/observations"}
+{"id": "clear-mem-short-uuid", "method": "DELETE", "path": "/v1/default/banks/ob-fx/memories/00000000-0000-4000-8000-0000000b000/observations"}
+{"id": "clear-mem-bad-uuid-missing-bank", "method": "DELETE", "path": "/v1/default/banks/ob-missing/memories/nope/observations"}
+{"id": "clear-mem-missing-bank", "method": "DELETE", "path": "/v1/default/banks/ob-missing/memories/00000000-0000-4000-8000-0000000b0002/observations"}
+{"id": "clear-mem-f2-upper", "method": "DELETE", "path": "/v1/default/banks/ob-fx/memories/00000000-0000-4000-8000-0000000B0002/observations"}
+{"id": "ops-after-clear-f2", "method": "GET", "path": "/v1/default/banks/ob-fx/operations"}
+{"id": "clear-mem-f2-again", "method": "DELETE", "path": "/v1/default/banks/ob-fx/memories/00000000-0000-4000-8000-0000000b0002/observations"}
+{"id": "clear-mem-f3-braces", "method": "DELETE", "path": "/v1/default/banks/ob-fx/memories/%7B00000000000040008000-0000000b0003%7D/observations"}
+{"id": "clear-mem-f4-nodoc-urn", "method": "DELETE", "path": "/v1/default/banks/ob-fx/memories/urn:uuid:00000000-0000-4000-8000-0000000b0004/observations"}
+{"id": "clear-mem-unknown", "method": "DELETE", "path": "/v1/default/banks/ob-fx/memories/11111111-2222-4333-8444-555555555555/observations"}
+{"id": "clear-mem-observation-id", "method": "DELETE", "path": "/v1/default/banks/ob-fx/memories/00000000-0000-4000-8000-0000000b0103/observations"}
+{"id": "clear-mem-off", "method": "DELETE", "path": "/v1/default/banks/ob-off/memories/00000000-0000-4000-8000-0000000b0007/observations"}
+{"id": "clear-mem-post-405", "method": "POST", "path": "/v1/default/banks/ob-fx/memories/00000000-0000-4000-8000-0000000b0002/observations"}
+{"id": "ops-fx-after-clear-mem", "method": "GET", "path": "/v1/default/banks/ob-fx/operations?type=consolidation"}
+{"id": "ops-off-after-clear-mem", "method": "GET", "path": "/v1/default/banks/ob-off/operations"}
+{"id": "scopes-fx-after-clear-mem", "method": "GET", "path": "/v1/default/banks/ob-fx/observations/scopes"}
+{"id": "history-o1-after-clear", "method": "GET", "path": "/v1/default/banks/ob-fx/memories/00000000-0000-4000-8000-0000000b0101/history"}
+{"id": "consolidate-missing-bank", "method": "POST", "path": "/v1/default/banks/ob-missing/consolidate"}
+{"id": "consolidate-empty-no-body", "method": "POST", "path": "/v1/default/banks/ob-empty/consolidate", "save": {"c_empty": "operation_id"}}
+{"id": "consolidate-empty-get-op", "method": "GET", "path": "/v1/default/banks/ob-empty/operations/${c_empty}?include_payload=true"}
+{"id": "consolidate-empty-again-object", "method": "POST", "path": "/v1/default/banks/ob-empty/consolidate", "json": {}}
+{"id": "consolidate-empty-null-body", "method": "POST", "path": "/v1/default/banks/ob-empty/consolidate", "body": "null", "headers": {"Content-Type": "application/json"}}
+{"id": "consolidate-empty-scopes-null", "method": "POST", "path": "/v1/default/banks/ob-empty/consolidate", "json": {"observation_scopes": null}}
+{"id": "consolidate-empty-extra-key", "method": "POST", "path": "/v1/default/banks/ob-empty/consolidate", "json": {"observation_scope": [["a"]]}}
+{"id": "consolidate-empty-scoped", "method": "POST", "path": "/v1/default/banks/ob-empty/consolidate", "json": {"observation_scopes": [["proj-a"]]}, "save": {"c_scoped": "operation_id"}}
+{"id": "consolidate-empty-scoped-get-op", "method": "GET", "path": "/v1/default/banks/ob-empty/operations/${c_scoped}?include_payload=true"}
+{"id": "consolidate-empty-scoped-again", "method": "POST", "path": "/v1/default/banks/ob-empty/consolidate", "json": {"observation_scopes": [["proj-a"]]}}
+{"id": "consolidate-empty-scopes-list", "method": "POST", "path": "/v1/default/banks/ob-empty/consolidate", "json": {"observation_scopes": []}, "save": {"c_list": "operation_id"}}
+{"id": "consolidate-empty-scopes-list-get-op", "method": "GET", "path": "/v1/default/banks/ob-empty/operations/${c_list}?include_payload=true"}
+{"id": "consolidate-empty-scopes-multi", "method": "POST", "path": "/v1/default/banks/ob-empty/consolidate", "json": {"observation_scopes": [["b", "a"], [], ["ü ñ", "\"q\""]]}, "save": {"c_multi": "operation_id"}}
+{"id": "consolidate-empty-scopes-multi-get-op", "method": "GET", "path": "/v1/default/banks/ob-empty/operations/${c_multi}?include_payload=true"}
+{"id": "consolidate-empty-scopes-string", "method": "POST", "path": "/v1/default/banks/ob-empty/consolidate", "json": {"observation_scopes": "a"}}
+{"id": "consolidate-empty-scopes-flat", "method": "POST", "path": "/v1/default/banks/ob-empty/consolidate", "json": {"observation_scopes": ["a"]}}
+{"id": "consolidate-empty-scopes-int", "method": "POST", "path": "/v1/default/banks/ob-empty/consolidate", "json": {"observation_scopes": [[1]]}}
+{"id": "consolidate-empty-body-list", "method": "POST", "path": "/v1/default/banks/ob-empty/consolidate", "json": []}
+{"id": "consolidate-empty-not-json", "method": "POST", "path": "/v1/default/banks/ob-empty/consolidate", "body": "{", "headers": {"Content-Type": "application/json"}}
+{"id": "consolidate-empty-text-plain", "method": "POST", "path": "/v1/default/banks/ob-empty/consolidate", "body": "{}", "headers": {"Content-Type": "text/plain"}}
+{"id": "consolidate-empty-get-405", "method": "GET", "path": "/v1/default/banks/ob-empty/consolidate"}
+{"id": "consolidate-fx-dedups-clear-mem-op", "method": "POST", "path": "/v1/default/banks/ob-fx-alias/consolidate"}
+{"id": "consolidate-off", "method": "POST", "path": "/v1/default/banks/ob-off/consolidate", "save": {"c_off": "operation_id"}}
+{"id": "consolidate-off-get-op", "method": "GET", "path": "/v1/default/banks/ob-off/operations/${c_off}?include_payload=true"}
+{"id": "ops-empty-list", "method": "GET", "path": "/v1/default/banks/ob-empty/operations"}
+{"id": "ops-empty-pending", "method": "GET", "path": "/v1/default/banks/ob-empty/operations?status=pending&type=consolidation"}
+{"id": "clear-obs-missing-bank", "method": "DELETE", "path": "/v1/default/banks/ob-missing/observations"}
+{"id": "clear-obs-empty", "method": "DELETE", "path": "/v1/default/banks/ob-empty/observations"}
+{"id": "clear-obs-fx", "method": "DELETE", "path": "/v1/default/banks/ob-fx/observations"}
+{"id": "clear-obs-fx-again", "method": "DELETE", "path": "/v1/default/banks/ob-fx-alias/observations"}
+{"id": "clear-obs-big", "method": "DELETE", "path": "/v1/default/banks/ob-big/observations"}
+{"id": "clear-obs-post-405", "method": "POST", "path": "/v1/default/banks/ob-fx/observations"}
+{"id": "scopes-fx-after-clear", "method": "GET", "path": "/v1/default/banks/ob-fx/observations/scopes"}
+{"id": "scopes-big-after-clear", "method": "GET", "path": "/v1/default/banks/ob-big/observations/scopes"}
+{"id": "preview-big-after-clear", "method": "POST", "path": "/v1/default/banks/ob-big/consolidation-strategies/preview", "json": {"strategies": [{"scopes": [{"tags": ["team:*"]}], "observations_mission": "teams"}]}}
+{"id": "stats-fx-after-clear", "method": "GET", "path": "/v1/default/banks/ob-fx/stats"}
+{"id": "ops-fx-final", "method": "GET", "path": "/v1/default/banks/ob-fx/operations"}
+{"id": "teardown-delete-fx", "method": "DELETE", "path": "/v1/default/banks/ob-fx"}
+{"id": "teardown-delete-off", "method": "DELETE", "path": "/v1/default/banks/ob-off"}
+{"id": "teardown-delete-big", "method": "DELETE", "path": "/v1/default/banks/ob-big"}
+{"id": "teardown-delete-empty", "method": "DELETE", "path": "/v1/default/banks/ob-empty"}
+{"id": "teardown-scopes-deleted", "method": "GET", "path": "/v1/default/banks/ob-fx/observations/scopes"}
+{"id": "teardown-consolidate-deleted", "method": "POST", "path": "/v1/default/banks/ob-fx/consolidate"}

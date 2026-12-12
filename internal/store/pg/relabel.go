@@ -119,18 +119,5 @@ func (s *Store) MarkConsolidated(ctx context.Context, c *tx.Conn, bankID string,
 	if len(ids) == 0 {
 		return nil
 	}
-	column := "consolidated_at"
-	if failed {
-		column = "consolidation_failed_at"
-	}
-	guard := ""
-	if when == nil {
-		guard = " AND fact_type IN ('experience', 'world')"
-	}
-	_, err := c.Exec(ctx, `
-        UPDATE `+s.Table(ctx, "memory_units")+`
-        SET `+column+` = $1
-        WHERE bank_id = $2 AND id = ANY($3::uuid[])`+guard+`
-        `, when, bankID, uuidTexts(ids))
-	return err
+	return s.exec(ctx, c, s.markConsolidatedSQL(ctx, bankID, uuidTexts(ids), when, failed))
 }

@@ -1,0 +1,3 @@
+id,bank_id,original_text,content_hash,created_at,updated_at,retain_params,tags,file_storage_key,file_original_name,file_content_type
+acme,c06-strategies,Acme decided to move the billing service to Frankfurt. Priya Raman owns the Acme billing migration. Acme freezes all deployments during the last week of March.,a12f84c59cb2503a4bd7f5225a202a5144bd9ab4b49e51c20fecd4ae4f8cbd7e,2026-03-01 09:00:00+00,2026-03-01 09:00:00+00,"{""event_date"": ""2026-03-06T08:00:00+01:00""}",{company:acme},,,
+priya,c06-strategies,Priya Raman prefers written status updates over meetings on Fridays.,e679e9350b43f043ce6f1944bffd22c9bc9b38256e1b1bc7f978f97cbd5e2b79,2026-03-01 09:00:00+00,2026-03-01 09:00:00+00,"{""event_date"": ""2026-03-06T09:00:00+01:00""}",{user:priya},,,

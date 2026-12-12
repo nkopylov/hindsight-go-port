@@ -34,6 +34,8 @@ logger = logging.getLogger(__name__)
 SERVER_CMD_ENV = "HINDSIGHT_SYSTEST_SERVER_CMD"
 WORKER_CMD_ENV = "HINDSIGHT_SYSTEST_WORKER_CMD"
 ADMIN_CMD_ENV = "HINDSIGHT_SYSTEST_ADMIN_CMD"
+# Go-port harness: a file of KEY=VALUE lines laid over stub_environment (plan phase 4 G4.7, DV4-15).
+ENV_PATCH_ENV = "HINDSIGHT_SYSTEST_ENV_PATCH"
 
 
 def _command(env_name: str) -> list[str]:
@@ -42,11 +44,28 @@ def _command(env_name: str) -> list[str]:
         raise RuntimeError(f"{env_name} is not set (see harness/systest/HARNESS.md)")
     return shlex.split(value)
 
+
+def _env_patch() -> dict[str, str]:
+    path = os.environ.get(ENV_PATCH_ENV, "").strip()
+    if not path:
+        return {}
+    patch = {}
+    for line in Path(path).read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        key, sep, value = line.partition("=")
+        if not sep or not key.strip().startswith("HINDSIGHT_API_"):
+            raise RuntimeError(f"{path}: not a HINDSIGHT_API_ KEY=VALUE line: {line!r}")
+        patch[key.strip()] = value.strip()
+    return patch
+
 # A pg0 instance of its own, on a port nothing else uses. The api-slim suite and
 # the dev server share the default "hindsight" instance, and pointing system
 # tests at that one would both see their leftovers and block on their locks.
-PG0_INSTANCE = "hindsight-systest"
-PG0_PORT = 15499
+# Go-port harness: HINDSIGHT_SYSTEST_PG0=name:port gives a run an instance (and lock) of its own.
+PG0_INSTANCE, _, _pg0_port = os.environ.get("HINDSIGHT_SYSTEST_PG0", "hindsight-systest:15499").partition(":")
+PG0_PORT = int(_pg0_port)
 
 SERVER_STARTUP_TIMEOUT = 180.0
 
@@ -318,6 +337,7 @@ def _server_env(stub_url: str, extra_env: dict[str, str] | None) -> dict[str, st
             del env[key]
 
     env.update(stub_environment(stub_url))
+    env.update(_env_patch())
 
     # A second server for a story that needs different server-level config — the
     # reranker provider, say, which is not per-bank. It shares the stub and the

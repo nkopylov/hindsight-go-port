@@ -4,6 +4,7 @@ package rerank
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -65,7 +66,7 @@ func FromConfig(s *config.StaticConfig, enableReranking bool) (*CrossEncoder, er
 		for i, n := range Providers {
 			quoted[i] = "'" + n + "'"
 		}
-		return nil, fmt.Errorf("Unknown reranker provider: %s. Supported: %s", p, strings.Join(quoted, ", "))
+		return nil, errors.New("Unknown reranker provider: " + p + ". Supported: " + strings.Join(quoted, ", "))
 	case enableReranking:
 		return nil, fmt.Errorf("reranker provider '%s' is not available in this build; set HINDSIGHT_API_RERANKER_PROVIDER=rrf "+
 			"or HINDSIGHT_API_ENABLE_RERANKING=false", p)

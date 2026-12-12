@@ -261,6 +261,15 @@ func (d *driveSide) runInner(ctx context.Context) (res *scenario.Result, err err
 	if err := d.proxy.StartSession(d.file.SessionName(), d.mode); err != nil {
 		return res, err
 	}
+	if len(d.file.Faults) > 0 {
+		var rules []replay.FaultRule
+		if err := json.Unmarshal(d.file.Faults, &rules); err != nil {
+			return res, fmt.Errorf("faults: %w", err)
+		}
+		if err := d.proxy.SetFaults(rules); err != nil {
+			return res, err
+		}
+	}
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return res, err
@@ -383,7 +392,11 @@ func (d *driveSide) startDriver(ctx context.Context, proxyURL string, pre *proc.
 	case kindPython:
 		spec.Path, spec.Preload = d.s.tools.RefPy, pre
 		// -s -P rather than -I: -I also ignores the profile's PYTHONHASHSEED (RP-1).
-		spec.Args = []string{"-s", "-P", filepath.Join(d.s.tools.Root, "tools", "pyoracle", "drivers", "retain.py")}
+		script := filepath.Join("tools", "pyoracle", "drivers", "retain.py")
+		if d.file.PyDriver != "" {
+			script = filepath.FromSlash(d.file.PyDriver)
+		}
+		spec.Args = []string{"-s", "-P", filepath.Join(d.s.tools.Root, script)}
 	case kindGo:
 		spec.Path, spec.Args = d.self, []string{"drive-go"}
 		spec.Env = append(spec.Env, clock.EnvFile+"="+d.clock, "TZ=UTC")

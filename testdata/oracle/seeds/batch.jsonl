@@ -1,0 +1,4 @@
+{"fn": "batch.max_fold_peers_for_retry", "args": {"retry_count": 0}, "expect": "ok"}
+{"fn": "batch.max_fold_peers_for_retry", "args": {"retry_count": 3, "base": 16}, "expect": "ok"}
+{"fn": "batch.summarise_child_errors", "args": {"siblings": [{"status": "failed", "error_message": " b "}, {"status": "failed", "error_message": "a"}, {"status": "failed", "error_message": "b"}, {"status": "completed", "error_message": "a"}]}, "expect": "ok"}
+{"fn": "batch.summarise_child_errors", "args": {"siblings": [{"status": "failed", "error_message": null}]}, "expect": "ok"}

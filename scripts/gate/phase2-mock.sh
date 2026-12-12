@@ -6,22 +6,27 @@
 # violations fail the run itself (the invariants step of each scenario). Scenarios listed in
 # scripts/gate/phase2-mock.pending.tsv are outside G2-prod and are reported as pending; --full runs them.
 #
-#   scripts/gate/phase2-mock.sh [--full] [--only R01,R13-append-x1-ru,...] [--keep]
+#   scripts/gate/phase2-mock.sh [--full] [--only R01,R13-append-x1-ru,...] [--out DIR] [--keep]
 #
-# Output in out/mock/: <scenario>/{py,go,control.json,compare.json,result.json} and summary.json.
+# Binaries come from scripts/harness/build.sh (HS_BIN_DIR passes explicit ones).
+# Output in out/mock/ (or --out): <scenario>/{py,go,control.json,compare.json,result.json} and summary.json.
 # Run directories are removed after a green scenario unless --keep. Exit 0 only when every scenario
 # run is green.
 set -uo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root" || exit 1
+# shellcheck source=scripts/harness/runcache-lib.sh
+. scripts/harness/runcache-lib.sh # Python (INF.2) and Go (INF.4) results from the cache; HS_NO_CACHE=1 off, HS_CACHE_VERIFY=N rechecks N
 
 only=''
 keep=0
 full=0
+out=out/mock
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--only) only=$2; shift ;;
+	--out) out=$2; shift ;;
 	--keep) keep=1 ;;
 	--full) full=1 ;;
 	*) echo "phase2-mock: unknown argument $1" >&2; exit 2 ;;
@@ -30,13 +35,12 @@ while [ $# -gt 0 ]; do
 done
 
 profile=exact-retain-mock
+heavy=scripts/harness/heavy.sh
 accepted=scripts/gate/phase2-mock.accepted.tsv
 pending=scripts/gate/phase2-mock.pending.tsv
-out=out/mock
-bin=runs/phase2-mock-bin
-mkdir -p "$out" "$bin"
+mkdir -p "$out"
 
-if ! { go build -o "$bin/hsrun" ./cmd/hsrun && go build -o "$bin/hindsight-api" ./cmd/hindsight-api; } >"$out/build.log" 2>&1; then
+if ! bin=$(scripts/harness/build.sh 2>"$out/build.log"); then
 	echo "phase2-mock: go build failed (log $out/build.log)" >&2
 	exit 1
 fi
@@ -64,6 +68,7 @@ else
 	for f in corpus/retain/*.yaml; do scenarios+=("$(basename "$f" .yaml)"); done
 fi
 
+runcache_pick "${scenarios[@]}"
 # pending_task <scenario>: the task a pending scenario waits for, empty when it runs.
 pending_task() {
 	[ "$full" -eq 0 ] || return 0
@@ -102,7 +107,8 @@ gate() {
 		result "$s" pending "outside G2-prod until $task ($pending)"
 		return 0
 	fi
-	if ! "$hsrun" repeat --server python --runs 2 --profile "$profile" --drop-pgdata --scenario "$s" --out "$d/py" >"$d/py.log" 2>&1; then
+	runcache_flags "$s"
+	if ! "$heavy" -- "$hsrun" repeat --server python --runs 2 --profile "$profile" --drop-pgdata --scenario "$s" --out "$d/py" "${rc_flags[@]}" >"$d/py.log" 2>&1; then
 		result "$s" fail "python control: runs differ or failed (log $d/py.log)"
 		return 1
 	fi
@@ -111,7 +117,7 @@ gate() {
 		result "$s" fail "python control: run-01 and run-02 differ (log $d/control.log)"
 		return 1
 	fi
-	if ! "$hsrun" run --server go --go-bin "$bin/hindsight-api" --profile "$profile" --drop-pgdata --scenario "$s" --out "$d/go" >"$d/go.log" 2>&1; then
+	if ! "$heavy" -- "$hsrun" run --server go --go-bin "$bin/hindsight-api" --profile "$profile" --drop-pgdata --scenario "$s" --out "$d/go" "${rc_flags[@]}" >"$d/go.log" 2>&1; then
 		result "$s" fail "go run failed (log $d/go.log)"
 		return 1
 	fi

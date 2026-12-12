@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"math/rand/v2"
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
@@ -34,6 +35,43 @@ import (
 
 // AppendConflictAttempts is how often an append that lost its race is redone.
 const AppendConflictAttempts = 3
+
+var redoUniform = func(lo, hi float64) float64 { return lo + (hi-lo)*rand.Float64() }
+
+// appendRedoPause spreads simultaneous losers of an append race so they do not collide again.
+func appendRedoPause(attempt int) time.Duration {
+	return time.Duration(redoUniform(0.05, 0.25) * float64(attempt) * float64(time.Second))
+}
+
+func appendRedoWait(ctx context.Context, attempt int) error {
+	t := time.NewTimer(appendRedoPause(attempt))
+	defer t.Stop()
+	select {
+	case <-t.C:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+}
+
+func appendDocLabel(items []pipeline.Item) string {
+	for _, it := range items {
+		if v, _ := it.Get("document_id"); v != nil {
+			if s, ok := v.(string); !ok || s != "" {
+				return fmt.Sprint(v)
+			}
+		}
+	}
+	return "None"
+}
+
+func appendRedoLog(ctx context.Context, docLabel string, attempt int) {
+	if attempt >= AppendConflictAttempts {
+		slog.WarnContext(ctx, fmt.Sprintf("Append to document %s lost its race %d times; failing so the operation is retried", docLabel, attempt))
+		return
+	}
+	slog.InfoContext(ctx, fmt.Sprintf("Append to document %s lost its race (attempt %d) — redoing on the newer document", docLabel, attempt))
+}
 
 // ErrProviderNone marks provider "none" (forced chunks mode, P2.34).
 var ErrProviderNone = errors.New("LLM provider none (forced chunks mode, P2.34)")
@@ -234,9 +272,17 @@ func (r *Runtime) Run(ctx context.Context, in entry.InternalRequest) (pipeline.R
 		req.Items = CloneItems(in.Items)
 		out, err = r.Pipeline.RetainBatch(ctx, req)
 		var conflict *pipeline.ConcurrentAppendConflictError
-		if err == nil || !errors.As(err, &conflict) || attempt >= attempts {
+		if err == nil || !errors.As(err, &conflict) || attempts == 1 {
 			break
 		}
+		if attempt >= attempts {
+			appendRedoLog(ctx, appendDocLabel(in.Items), attempt)
+			break
+		}
+		if err = appendRedoWait(ctx, attempt); err != nil {
+			break
+		}
+		appendRedoLog(ctx, appendDocLabel(in.Items), attempt)
 	}
 	if err != nil {
 		r.Recorder.Flush()

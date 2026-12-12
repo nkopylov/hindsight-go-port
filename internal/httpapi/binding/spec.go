@@ -72,6 +72,8 @@ type Function struct {
 	Type string `json:"type"`
 	Name string `json:"name"`
 	Cap  *int64 `json:"cap"`
+	// FieldName is the model field a with-info validator runs on (ValidationInfo.field_name).
+	FieldName string `json:"-"`
 }
 
 // Param is one FastAPI parameter: location, the (validation alias, request key) pairs in

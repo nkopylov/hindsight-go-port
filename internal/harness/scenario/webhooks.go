@@ -5,6 +5,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -34,6 +35,10 @@ type Receiver struct {
 // recordedHeaders are the delivery headers that carry content (07 §9); transport headers are not.
 var recordedHeaders = []string{"Content-Type", "X-Hindsight-Event", "X-Hindsight-Event-Id", "X-Hindsight-Delivery-Id",
 	"X-Hindsight-Signature", "X-Hub-Signature-256", "X-Hindsight-Signature-V2"}
+
+// signatureMAC is the HMAC hex in a signature header. It covers the body's random ids, so a run records the
+// header's shape and timestamp only; the body is compared normalized and the HMAC by the webhooks.* oracle.
+var signatureMAC = regexp.MustCompile(`[0-9a-f]{64}`)
 
 // StartReceiver listens on a free loopback port.
 func StartReceiver() (*Receiver, error) {

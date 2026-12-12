@@ -90,7 +90,7 @@ type Recorder struct {
 	mu             sync.Mutex
 	buffer         []bufferedRow
 	flushScheduled bool
-	timer          *time.Timer
+	stopTimer      chan struct{}
 	writes         pendingWrites
 	memoryIDWrites pendingWrites
 	written        map[string]*list.Element
@@ -290,7 +290,10 @@ func (r *Recorder) buffer1(schema string, rec *record) {
 	startTimer := batch == nil && !r.flushScheduled
 	if startTimer {
 		r.flushScheduled = true
-		r.timer = time.AfterFunc(r.FlushInterval, r.flushLater)
+		stop := make(chan struct{})
+		r.stopTimer = stop
+		interval := r.FlushInterval
+		r.writes.schedule(func() { r.flushLater(interval, stop) })
 	}
 	if rec.traceID != nil {
 		r.markWritten(*rec.traceID)
@@ -307,13 +310,21 @@ func (r *Recorder) take() []bufferedRow {
 	return batch
 }
 
-func (r *Recorder) flushLater() {
+// flushLater is a pending write itself, so Flush (and the memory-id patch after it) waits for it.
+func (r *Recorder) flushLater(interval time.Duration, stop chan struct{}) {
+	t := time.NewTimer(interval)
+	select {
+	case <-t.C:
+	case <-stop:
+		t.Stop()
+		return
+	}
 	r.mu.Lock()
 	r.flushScheduled = false
 	batch := r.take()
 	r.mu.Unlock()
 	if len(batch) > 0 {
-		r.writes.schedule(func() { r.writeBatch(batch) })
+		r.writeBatch(batch)
 	}
 }
 
@@ -345,9 +356,10 @@ func (r *Recorder) Flush() {
 // it before the pool closes.
 func (r *Recorder) FlushOnShutdown() {
 	r.mu.Lock()
-	if r.timer != nil {
-		r.timer.Stop()
+	if r.stopTimer != nil && r.flushScheduled {
+		close(r.stopTimer)
 	}
+	r.stopTimer = nil
 	r.flushScheduled = false
 	batch := r.take()
 	r.mu.Unlock()

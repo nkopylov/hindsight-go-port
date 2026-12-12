@@ -2,6 +2,7 @@ package temporal
 
 import (
 	"strings"
+	"sync"
 
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyre"
@@ -59,7 +60,26 @@ func expand(t string, m *pyre.Match) string {
 	return b.String()
 }
 
+var (
+	localesMu sync.Mutex
+	locales   = map[string]*locale{}
+)
+
+// newLocale returns the shared, read-only locale of code, or nil.
 func newLocale(code string) *locale {
+	localesMu.Lock()
+	defer localesMu.Unlock()
+	if l, ok := locales[code]; ok {
+		return l
+	}
+	l := buildLocale(code)
+	if l != nil {
+		locales[code] = l
+	}
+	return l
+}
+
+func buildLocale(code string) *locale {
 	d, ok := data.Locales[code]
 	if !ok {
 		return nil

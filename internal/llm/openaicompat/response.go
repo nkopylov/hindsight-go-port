@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/toolschema"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 )
@@ -155,7 +156,7 @@ func (l *LLM) firstChoice(resp any, scope string) (any, error) {
 }
 
 // content extracts message.content, turning unusable success shapes into errors.
-func (l *LLM) content(resp any, scope string) (string, any, error) {
+func (l *LLM) content(resp any, scope string, rf llm.ResponseFormat) (string, any, error) {
 	choice, err := l.firstChoice(resp, scope)
 	if err != nil {
 		return "", nil, err
@@ -189,6 +190,10 @@ func (l *LLM) content(resp any, scope string) (string, any, error) {
 		text, present = b.String(), true
 	}
 	if !present || text == "" {
+		_, toolTurn := rf.(*toolschema.Format)
+		if native := toolschema.NativeCallReply(toolTurn, get(msg, "tool_calls")); native != nil {
+			return *native, choice, nil
+		}
 		if get(choice, "finish_reason") == "content_filter" {
 			return "", nil, &llm.ContentPolicyError{Msg: fmt.Sprintf("Provider blocked the request (%s, "+
 				"finish_reason=content_filter); not retrying", where)}

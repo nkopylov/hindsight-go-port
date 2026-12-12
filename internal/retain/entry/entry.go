@@ -28,6 +28,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 	"github.com/nkopylov/hindsight-go-port/internal/webhooks/outbox"
+	"github.com/nkopylov/hindsight-go-port/internal/worker/stage"
 )
 
 // InvalidRetainRequestError is a retain item that can never succeed as sent; the API answers 400.
@@ -368,6 +369,7 @@ func (s *Service) runGroups(ctx context.Context, req Request, items []pipeline.I
 			res.Cancelled = true
 			break
 		}
+		stage.Set(ctx, fmt.Sprintf("batch_retain.document.%d", gi+1))
 		var ob pipeline.OutboxFunc
 		if req.OutboxFactory != nil {
 			ob = req.OutboxFactory(g.items)
@@ -406,6 +408,7 @@ func (s *Service) runExecution(ctx context.Context, req Request, items []pipelin
 	total := s.countTokens(items)
 	budget := s.Engine.Config.Static.RetainBatchTokens
 	if total <= budget {
+		stage.Set(ctx, "batch_retain.sub_batch.1")
 		out, err := s.Internal(ctx, InternalRequest{BankID: req.BankID, Items: items, DocumentID: req.DocumentID, IsFirstBatch: true,
 			FactTypeOverride: req.FactTypeOverride, DocumentTags: req.DocumentTags, OperationID: req.OperationID,
 			Strategy: req.Strategy, Outbox: ob, OutboxFactory: req.OutboxFactory})
@@ -542,6 +545,7 @@ func (s *Service) runSubBatches(ctx context.Context, req Request, items []pipeli
 		}
 		slog.InfoContext(ctx, fmt.Sprintf("Processing sub-batch %d: %d items, %s tokens", sub.Index, len(sub.Contents),
 			thousands(s.countTokens(sub.Contents))))
+		stage.Set(ctx, fmt.Sprintf("batch_retain.sub_batch.%d", sub.Index))
 		subDoc := req.DocumentID
 		if subDoc == "" && len(sub.Contents) == 1 {
 			subDoc, _ = get(sub.Contents[0], "document_id").(string)

@@ -1,0 +1,38 @@
+# retry_operation on a parent (12 §6.5): a 40-token child budget splits one async retain into three children;
+# the middle child fails on a non-retryable 401 and the batch parent rolls up to failed. Retrying the parent
+# re-queues its failed child, which now completes, and the parent completes.
+name: Q08-retry-parent
+corpus: phase4/qmw
+tags: [batch, errors]
+faults:
+  - {name: child-401, scope: llm, match: "Talloires", response: {status: 401}}
+steps:
+  - restart_server: {env: {HINDSIGHT_API_RETAIN_BATCH_TOKENS: "40"}}
+  - name: batch
+    lint_allow: [multi_item]
+    http:
+      method: POST
+      path: /v1/default/banks/q08-parent/memories
+      body:
+        items:
+          - content: "Mathis Girard rents a small sailboat from the club in Annecy for the summer weekends."
+            timestamp: "2026-07-02T10:00:00+02:00"
+            document_id: sailboat
+          - content: "Mathis Girard reserved a table at the lakeside inn in Talloires for his parents' anniversary."
+            timestamp: "2026-07-02T10:05:00+02:00"
+            document_id: inn
+          - content: "His sister Camille Girard cycles around the lake every Sunday with her running club."
+            timestamp: "2026-07-02T10:10:00+02:00"
+            document_id: cycling
+        async: true
+      capture: {parent: operation_id}
+  - name: parent-failed
+    http: {method: GET, path: "/v1/default/banks/q08-parent/operations/${parent}"}
+  - name: retry-parent
+    http: {method: POST, path: "/v1/default/banks/q08-parent/operations/${parent}/retry"}
+  - name: parent-retried
+    http: {method: GET, path: "/v1/default/banks/q08-parent/operations/${parent}"}
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/q08-parent/operations}
+  - dump:
+  - invariants:

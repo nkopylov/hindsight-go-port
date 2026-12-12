@@ -1,0 +1,762 @@
+{
+ "name": "consolidation-store",
+ "description": "P4.19: the consolidation store calls (pg/consolidation.py, pg/reads.py consolidation reads and stamps, pg/engine_curation.py clears and requeues, pg/counts.py observation_scope_counts, the consolidator's SQL helpers) on a seeded bank, with dumps after the writes and the observation invariants (proof_count = count(DISTINCT source_memory_ids), distinct and live sources) after each observation write.",
+ "steps": [
+  {
+   "name": "01-bank",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "cons"
+   }
+  },
+  {
+   "name": "02-bank-other",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "cons-other"
+   }
+  },
+  {
+   "name": "03-docs",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO documents (id, bank_id, tags) VALUES ('d1', 'cons', '{shared}'), ('d2', 'cons', '{}')"
+   }
+  },
+  {
+   "name": "04-facts",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO memory_units (id, bank_id, document_id, text, fact_type, tags, created_at, updated_at, event_date, occurred_start, consolidation_failed_at, metadata, observation_scopes, context) VALUES\n('00000000-0000-4000-8000-0000000000f1', 'cons', 'd1', 'Alice likes tea.', 'world', '{shared}', '2024-05-01 10:00:00+00', '2024-05-01 12:00:00+00', '2024-04-01 00:00:00+00', '2024-04-01 00:00:00+00', NULL, '{\"k\": \"v\"}', '[\"shared\"]', 'chat'),\n('00000000-0000-4000-8000-0000000000f2', 'cons', 'd1', 'Alice drinks green tea.', 'experience', '{shared,seed:a}', '2024-05-01 10:00:00+00', '2024-05-01 12:00:00+00', '2024-03-01 00:00:00+00', '2024-03-01 00:00:00+00', NULL, '{}', NULL, 'chat'),\n('00000000-0000-4000-8000-0000000000f3', 'cons', 'd2', 'Bob plays chess.', 'world', '{seed:a}', '2024-05-01 11:00:00+00', '2024-05-01 12:00:00+00', NULL, NULL, NULL, '{}', NULL, 'chat'),\n('00000000-0000-4000-8000-0000000000f4', 'cons', 'd2', 'Bob failed once.', 'world', '{}', '2024-05-01 11:30:00+00', '2024-05-01 12:00:00+00', NULL, NULL, '2024-05-01 11:45:00+00', '{}', NULL, 'chat'),\n('00000000-0000-4000-8000-0000000000f5', 'cons-other', NULL, 'Other bank fact.', 'world', '{shared}', '2024-05-01 09:00:00+00', '2024-05-01 12:00:00+00', NULL, NULL, NULL, '{}', NULL, 'chat'),\n('00000000-0000-4000-8000-0000000000f6', 'cons', NULL, 'Carol has a cat.', 'world', '{shared}', '2024-05-01 11:00:00+00', '2024-05-01 12:00:00+00', '2024-04-15 00:00:00+00', '2024-04-15 00:00:00+00', NULL, '{}', NULL, 'chat')"
+   }
+  },
+  {
+   "name": "05-op",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, task_payload, completed_at) VALUES ('00000000-0000-4000-8000-000000000001', 'cons', 'consolidation', 'completed', '{\"type\": \"consolidation\", \"pending_refresh_tags\": [\"m\"]}', now())"
+   },
+   "dump": true
+  },
+  {
+   "name": "06-find-unscoped",
+   "op": "memories.pg.reads.find_unconsolidated",
+   "args": {
+    "bank_id": "cons",
+    "fact_types": [
+     "world",
+     "experience"
+    ],
+    "limit": 10
+   }
+  },
+  {
+   "name": "07-find-scoped",
+   "op": "memories.pg.reads.find_unconsolidated",
+   "args": {
+    "bank_id": "cons",
+    "fact_types": [
+     "world",
+     "experience"
+    ],
+    "limit": 10,
+    "scope_tags": [
+     "shared"
+    ]
+   }
+  },
+  {
+   "name": "08-find-limit",
+   "op": "memories.pg.reads.find_unconsolidated",
+   "args": {
+    "bank_id": "cons",
+    "fact_types": [],
+    "limit": 2,
+    "scope_tags": []
+   }
+  },
+  {
+   "name": "09-count-scoped",
+   "op": "memories.pg.reads.count_unconsolidated",
+   "args": {
+    "bank_id": "cons",
+    "fact_types": [
+     "world",
+     "experience"
+    ],
+    "scopes": [
+     [
+      "shared"
+     ],
+     [
+      "seed:a"
+     ]
+    ],
+    "limit": 100000
+   }
+  },
+  {
+   "name": "10-count-unscoped-floor",
+   "op": "memories.pg.reads.count_unconsolidated",
+   "args": {
+    "bank_id": "cons",
+    "fact_types": [
+     "world"
+    ],
+    "scopes": [
+     [
+      "seed:a"
+     ],
+     null
+    ],
+    "limit": 2
+   }
+  },
+  {
+   "name": "11-count-empty-scope",
+   "op": "memories.pg.reads.count_unconsolidated",
+   "args": {
+    "bank_id": "cons",
+    "fact_types": [
+     "world",
+     "experience"
+    ],
+    "scopes": [
+     []
+    ],
+    "limit": 100000
+   }
+  },
+  {
+   "name": "12-create-o1",
+   "op": "tx",
+   "calls": [
+    {
+     "op": "memories.pg.consolidation.lock_consolidation_write_set",
+     "args": {
+      "bank_id": "cons",
+      "fact_ids": [
+       "00000000-0000-4000-8000-0000000000f2",
+       "00000000-0000-4000-8000-0000000000f1"
+      ],
+      "observation_ids": []
+     }
+    },
+    {
+     "op": "consolidation.consolidator._filter_live_source_memories",
+     "args": {
+      "bank_id": "cons",
+      "source_memory_ids": [
+       "00000000-0000-4000-8000-0000000000f2",
+       "00000000-0000-4000-8000-00000000dead",
+       "00000000-0000-4000-8000-0000000000f1"
+      ]
+     }
+    },
+    {
+     "op": "memories.pg.consolidation.insert_observation",
+     "args": {
+      "bank_id": "cons",
+      "observation_id": {
+       "$uuid": "00000000-0000-4000-8000-0000000000b1"
+      },
+      "text": "Alice likes tea.",
+      "embedding": null,
+      "source_memory_ids": [
+       "00000000-0000-4000-8000-0000000000f2",
+       "00000000-0000-4000-8000-0000000000f1"
+      ],
+      "tags": [
+       "shared"
+      ],
+      "event_date": {
+       "$dt": "2024-05-01T09:30:00+00:00"
+      },
+      "occurred_start": {
+       "$dt": "2024-05-01T09:30:00+00:00"
+      },
+      "occurred_end": null,
+      "mentioned_at": {
+       "$dt": "2024-05-02T10:45:00+00:00"
+      }
+     }
+    }
+   ],
+   "dump": true
+  },
+  {
+   "name": "13-inv",
+   "op": "invariants"
+  },
+  {
+   "name": "14-create-o2",
+   "op": "memories.pg.consolidation.insert_observation",
+   "args": {
+    "bank_id": "cons",
+    "observation_id": {
+     "$uuid": "00000000-0000-4000-8000-0000000000b2"
+    },
+    "text": "Bob plays chess.",
+    "embedding": null,
+    "source_memory_ids": [
+     "00000000-0000-4000-8000-0000000000f3"
+    ],
+    "tags": [
+     "seed:a"
+    ],
+    "event_date": null,
+    "occurred_start": null,
+    "occurred_end": null,
+    "mentioned_at": {
+     "$dt": "2024-05-02T10:45:00+00:00"
+    }
+   },
+   "tx": true
+  },
+  {
+   "name": "15-lock-live",
+   "op": "memories.pg.consolidation.lock_live_memory_ids",
+   "args": {
+    "bank_id": "cons",
+    "unit_ids": [
+     "00000000-0000-4000-8000-0000000000f1",
+     "00000000-0000-4000-8000-0000000000f5",
+     "00000000-0000-4000-8000-00000000dead",
+     "00000000-0000-4000-8000-0000000000b1"
+    ]
+   },
+   "tx": true
+  },
+  {
+   "name": "16-get",
+   "op": "memories.pg.reads.get_memories",
+   "args": {
+    "bank_id": "cons",
+    "unit_ids": [
+     "00000000-0000-4000-8000-0000000000b1",
+     "not-a-uuid",
+     "00000000-0000-4000-8000-0000000000f1",
+     "00000000-0000-4000-8000-0000000000f5"
+    ]
+   }
+  },
+  {
+   "name": "17-count-obs",
+   "op": "memories.pg.consolidation.count_observations_with_tags",
+   "args": {
+    "bank_id": "cons",
+    "tags": [
+     "shared"
+    ]
+   }
+  },
+  {
+   "name": "18-count-obs-empty",
+   "op": "memories.pg.consolidation.count_observations_with_tags",
+   "args": {
+    "bank_id": "cons",
+    "tags": []
+   }
+  },
+  {
+   "name": "19-lock-tags",
+   "op": "tx",
+   "calls": [
+    {
+     "op": "memories.pg.consolidation.lock_observation_tags",
+     "args": {
+      "bank_id": "cons",
+      "observation_id": "00000000-0000-4000-8000-0000000000b1"
+     }
+    },
+    {
+     "op": "memories.pg.consolidation.lock_observation_tags",
+     "args": {
+      "bank_id": "cons",
+      "observation_id": "00000000-0000-4000-8000-00000000dead"
+     }
+    },
+    {
+     "op": "memories.pg.consolidation.lock_consolidation_write_set",
+     "args": {
+      "bank_id": "cons",
+      "fact_ids": [
+       "00000000-0000-4000-8000-0000000000f3"
+      ],
+      "observation_ids": [
+       "00000000-0000-4000-8000-0000000000b1",
+       "00000000-0000-4000-8000-0000000000b2"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "20-changed",
+   "op": "consolidation.consolidator._sources_changed_since_read",
+   "args": {
+    "bank_id": "cons",
+    "memories": [
+     {
+      "id": "00000000-0000-4000-8000-0000000000f1",
+      "updated_at": {
+       "$dt": "2024-05-01T12:00:00+00:00"
+      }
+     },
+     {
+      "id": "00000000-0000-4000-8000-0000000000f2",
+      "updated_at": {
+       "$dt": "2024-05-01T11:00:00+00:00"
+      }
+     },
+     {
+      "id": "00000000-0000-4000-8000-0000000000f3",
+      "updated_at": null
+     }
+    ]
+   },
+   "tx": true
+  },
+  {
+   "name": "21-update-o1",
+   "op": "tx",
+   "calls": [
+    {
+     "op": "memories.pg.consolidation.rewrite_observation",
+     "args": {
+      "observation_id": "00000000-0000-4000-8000-0000000000b1",
+      "text": "Alice likes green tea.",
+      "embedding": null,
+      "source_memory_ids": [
+       "00000000-0000-4000-8000-0000000000f2",
+       "00000000-0000-4000-8000-0000000000f1",
+       "00000000-0000-4000-8000-0000000000f6"
+      ],
+      "tags": [
+       "seed:a",
+       "shared"
+      ],
+      "bounds": {
+       "$type": "consolidation.consolidator._TemporalBounds",
+       "fields": {
+        "event_date": {
+         "$dt": "2024-04-01T00:00:00+00:00"
+        },
+        "occurred_start": null,
+        "occurred_end": {
+         "$dt": "2024-05-02T10:45:00+00:00"
+        },
+        "mentioned_at": {
+         "$dt": "2024-05-03T00:00:00+00:00"
+        }
+       }
+      }
+     }
+    },
+    {
+     "op": "consolidation.consolidator._append_observation_history",
+     "args": {
+      "bank_id": "cons",
+      "observation_id": "00000000-0000-4000-8000-0000000000b1",
+      "snapshot": {
+       "$type": "consolidation.consolidator._ObservationHistorySnapshot",
+       "fields": {
+        "previous_text": "Alice likes tea.",
+        "previous_tags": [
+         "shared"
+        ],
+        "previous_occurred_start": "2024-05-01T09:30:00+00:00",
+        "previous_occurred_end": null,
+        "previous_mentioned_at": "2024-05-02T10:45:00+00:00",
+        "new_source_memory_ids": [
+         "00000000-0000-4000-8000-0000000000f6"
+        ]
+       }
+      },
+      "max_entries": 50
+     }
+    }
+   ],
+   "dump": true
+  },
+  {
+   "name": "22-inv",
+   "op": "invariants"
+  },
+  {
+   "name": "23-history-trim",
+   "op": "tx",
+   "calls": [
+    {
+     "op": "consolidation.consolidator._append_observation_history",
+     "args": {
+      "bank_id": "cons",
+      "observation_id": "00000000-0000-4000-8000-0000000000b1",
+      "snapshot": {
+       "$type": "consolidation.consolidator._ObservationHistorySnapshot",
+       "fields": {
+        "previous_text": "v2",
+        "previous_tags": [],
+        "previous_occurred_start": null,
+        "previous_occurred_end": null,
+        "previous_mentioned_at": null,
+        "new_source_memory_ids": []
+       }
+      },
+      "max_entries": 2
+     }
+    },
+    {
+     "op": "consolidation.consolidator._append_observation_history",
+     "args": {
+      "bank_id": "cons",
+      "observation_id": "00000000-0000-4000-8000-0000000000b1",
+      "snapshot": {
+       "$type": "consolidation.consolidator._ObservationHistorySnapshot",
+       "fields": {
+        "previous_text": "v3",
+        "previous_tags": [
+         "x"
+        ],
+        "previous_occurred_start": null,
+        "previous_occurred_end": null,
+        "previous_mentioned_at": null,
+        "new_source_memory_ids": [
+         "00000000-0000-4000-8000-0000000000f1"
+        ]
+       }
+      },
+      "max_entries": 2
+     }
+    },
+    {
+     "op": "consolidation.consolidator._append_observation_history",
+     "args": {
+      "bank_id": "cons",
+      "observation_id": "00000000-0000-4000-8000-0000000000b2",
+      "snapshot": {
+       "$type": "consolidation.consolidator._ObservationHistorySnapshot",
+       "fields": {
+        "previous_text": "o2 é",
+        "previous_tags": null,
+        "previous_occurred_start": null,
+        "previous_occurred_end": null,
+        "previous_mentioned_at": null,
+        "new_source_memory_ids": null
+       }
+      },
+      "max_entries": 0
+     }
+    }
+   ],
+   "dump": true
+  },
+  {
+   "name": "24-rewrite-missing",
+   "op": "memories.pg.consolidation.rewrite_observation",
+   "args": {
+    "observation_id": "00000000-0000-4000-8000-00000000dead",
+    "text": "x",
+    "embedding": null,
+    "source_memory_ids": [],
+    "tags": [],
+    "bounds": {
+     "$type": "consolidation.consolidator._TemporalBounds",
+     "fields": {
+      "event_date": null,
+      "occurred_start": null,
+      "occurred_end": null,
+      "mentioned_at": null
+     }
+    }
+   },
+   "tx": true
+  },
+  {
+   "name": "25-fold-sources",
+   "op": "memories.pg.consolidation.fold_sources_into_observation",
+   "args": {
+    "observation_id": "00000000-0000-4000-8000-0000000000b2",
+    "expected_text": "Bob plays chess.",
+    "merged_text": "Bob plays chess often.",
+    "source_memory_ids": [
+     "00000000-0000-4000-8000-0000000000f3",
+     "00000000-0000-4000-8000-0000000000f4",
+     "00000000-0000-4000-8000-0000000000f3"
+    ],
+    "bounds": {
+     "$type": "consolidation.consolidator._TemporalBounds",
+     "fields": {
+      "event_date": {
+       "$dt": "2024-04-20T00:00:00+00:00"
+      },
+      "occurred_start": {
+       "$dt": "2024-04-21T00:00:00+00:00"
+      },
+      "occurred_end": null,
+      "mentioned_at": {
+       "$dt": "2024-04-01T00:00:00+00:00"
+      }
+     }
+    }
+   },
+   "tx": true,
+   "dump": true
+  },
+  {
+   "name": "26-inv",
+   "op": "invariants"
+  },
+  {
+   "name": "27-fold-sources-stale",
+   "op": "memories.pg.consolidation.fold_sources_into_observation",
+   "args": {
+    "observation_id": "00000000-0000-4000-8000-0000000000b2",
+    "expected_text": "Bob plays chess.",
+    "merged_text": "nope",
+    "source_memory_ids": [
+     "00000000-0000-4000-8000-0000000000f1"
+    ],
+    "bounds": {
+     "$type": "consolidation.consolidator._TemporalBounds",
+     "fields": {
+      "event_date": null,
+      "occurred_start": null,
+      "occurred_end": null,
+      "mentioned_at": null
+     }
+    }
+   },
+   "tx": true
+  },
+  {
+   "name": "28-fold-twin",
+   "op": "tx",
+   "calls": [
+    {
+     "op": "memories.pg.consolidation.fold_observation_into_twin",
+     "args": {
+      "bank_id": "cons",
+      "observation_id": "00000000-0000-4000-8000-0000000000b2",
+      "observation_text": "Bob plays chess often.",
+      "twin_id": "00000000-0000-4000-8000-0000000000b1",
+      "twin_text": "Alice likes green tea.",
+      "merged_text": "Alice likes green tea; Bob plays chess."
+     }
+    },
+    {
+     "op": "consolidation.consolidator._execute_delete_action",
+     "args": {
+      "bank_id": "cons",
+      "observation_id": "00000000-0000-4000-8000-0000000000b2"
+     }
+    }
+   ],
+   "dump": true
+  },
+  {
+   "name": "29-inv",
+   "op": "invariants"
+  },
+  {
+   "name": "30-fold-twin-gone",
+   "op": "memories.pg.consolidation.fold_observation_into_twin",
+   "args": {
+    "bank_id": "cons",
+    "observation_id": "00000000-0000-4000-8000-0000000000b2",
+    "observation_text": "Bob plays chess often.",
+    "twin_id": "00000000-0000-4000-8000-0000000000b1",
+    "twin_text": "Alice likes green tea; Bob plays chess.",
+    "merged_text": "x"
+   },
+   "tx": true
+  },
+  {
+   "name": "31-mark",
+   "op": "tx",
+   "calls": [
+    {
+     "op": "memories.pg.reads.mark_consolidated",
+     "args": {
+      "bank_id": "cons",
+      "unit_ids": [
+       "00000000-0000-4000-8000-0000000000f1",
+       "00000000-0000-4000-8000-0000000000f2",
+       "bad"
+      ],
+      "when": {
+       "$dt": "2024-05-05T00:00:00+00:00"
+      }
+     }
+    },
+    {
+     "op": "memories.pg.reads.mark_consolidated",
+     "args": {
+      "bank_id": "cons",
+      "unit_ids": [
+       "00000000-0000-4000-8000-0000000000f3"
+      ],
+      "when": {
+       "$dt": "2024-05-05T01:00:00+00:00"
+      },
+      "failed": true
+     }
+    },
+    {
+     "op": "memories.pg.reads.mark_consolidated",
+     "args": {
+      "bank_id": "cons",
+      "unit_ids": [
+       "00000000-0000-4000-8000-0000000000f2",
+       "00000000-0000-4000-8000-0000000000b1"
+      ],
+      "when": null
+     }
+    },
+    {
+     "op": "memories.pg.reads.mark_consolidated",
+     "args": {
+      "bank_id": "cons",
+      "unit_ids": [],
+      "when": null
+     }
+    }
+   ],
+   "dump": true
+  },
+  {
+   "name": "32-pending-tags",
+   "op": "tx",
+   "calls": [
+    {
+     "op": "consolidation.consolidator._persist_pending_refresh_tags",
+     "args": {
+      "operation_id": "00000000-0000-4000-8000-000000000001",
+      "new_tags": [
+       "c",
+       "a"
+      ]
+     }
+    },
+    {
+     "op": "consolidation.consolidator._persist_pending_refresh_tags",
+     "args": {
+      "operation_id": "00000000-0000-4000-8000-000000000001",
+      "new_tags": [
+       "a",
+       "m"
+      ]
+     }
+    },
+    {
+     "op": "consolidation.consolidator._persist_pending_refresh_tags",
+     "args": {
+      "operation_id": "00000000-0000-4000-8000-00000000dead",
+      "new_tags": [
+       "z"
+      ]
+     }
+    }
+   ],
+   "dump": true
+  },
+  {
+   "name": "33-read-tags",
+   "op": "consolidation.consolidator._read_pending_refresh_tags",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-000000000001"
+   }
+  },
+  {
+   "name": "34-read-tags-missing",
+   "op": "consolidation.consolidator._read_pending_refresh_tags",
+   "args": {
+    "operation_id": "00000000-0000-4000-8000-00000000dead"
+   }
+  },
+  {
+   "name": "35-o3",
+   "op": "memories.pg.consolidation.insert_observation",
+   "args": {
+    "bank_id": "cons",
+    "observation_id": {
+     "$uuid": "00000000-0000-4000-8000-0000000000b3"
+    },
+    "text": "Carol has a cat.",
+    "embedding": null,
+    "source_memory_ids": [
+     "00000000-0000-4000-8000-0000000000f6"
+    ],
+    "tags": [],
+    "event_date": null,
+    "occurred_start": null,
+    "occurred_end": null,
+    "mentioned_at": null
+   },
+   "tx": true
+  },
+  {
+   "name": "35-inv",
+   "op": "invariants"
+  },
+  {
+   "name": "36-scopes",
+   "op": "memories.pg.counts.observation_scope_counts",
+   "args": {
+    "bank_id": "cons"
+   }
+  },
+  {
+   "name": "37-scopes-page",
+   "op": "memories.pg.counts.observation_scope_counts",
+   "args": {
+    "bank_id": "cons",
+    "limit": 1,
+    "offset": 5
+   }
+  },
+  {
+   "name": "38-requeue-failed",
+   "op": "memories.pg.engine_curation.requeue_failed_consolidation",
+   "args": {
+    "bank_id": "cons"
+   },
+   "dump": true
+  },
+  {
+   "name": "39-requeue-source",
+   "op": "memories.pg.engine_curation.requeue_source_memory",
+   "args": {
+    "bank_id": "cons",
+    "unit_id": "00000000-0000-4000-8000-0000000000f1"
+   },
+   "dump": true
+  },
+  {
+   "name": "40-delete-o3",
+   "op": "memories.pg.consolidation.delete_observation",
+   "args": {
+    "bank_id": "cons",
+    "observation_id": "00000000-0000-4000-8000-0000000000b3"
+   },
+   "tx": true
+  },
+  {
+   "name": "41-clear",
+   "op": "tx",
+   "calls": [
+    {
+     "op": "memories.pg.engine_curation.clear_observations_and_requeue",
+     "args": {
+      "bank_id": "cons"
+     }
+    }
+   ],
+   "dump": true
+  },
+  {
+   "name": "42-inv",
+   "op": "invariants"
+  }
+ ]
+}

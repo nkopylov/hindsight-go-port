@@ -1,0 +1,58 @@
+{
+  "bank_id": "c02-combined",
+  "memories": [
+    {
+      "id": "868fd97b-0dc6-41bf-946e-f42161cdfe20",
+      "text": "Ines Carvalho renewed her library card at the municipal library on Avenida Central. | Where: Avenida Central | Involving: Ines Carvalho, Avenida Central",
+      "fact_type": "world",
+      "occurred_start": null,
+      "occurred_end": null,
+      "event_date": {
+        "$dt": "2026-03-02T09:00:00+00:00"
+      },
+      "tags": [],
+      "mentioned_at": {
+        "$dt": "2026-03-02T09:00:00+00:00"
+      },
+      "observation_scopes": null,
+      "updated_at": {
+        "$dt": "2026-03-01T09:00:00+00:00"
+      }
+    }
+  ],
+  "obs_tags_override": null,
+  "mark_consolidated_ids": [
+    "868fd97b-0dc6-41bf-946e-f42161cdfe20"
+  ],
+  "tables": [
+    "async_operations",
+    "attachments",
+    "audit_log",
+    "bank_aliases",
+    "bank_stats_cache",
+    "banks",
+    "chunks",
+    "directives",
+    "documents",
+    "entities",
+    "entity_cooccurrences",
+    "entity_maintenance_queue",
+    "file_storage",
+    "graph_maintenance_queue",
+    "invalidated_memory_units",
+    "kb_documents",
+    "kb_passage_vectors",
+    "kb_passages",
+    "kb_staged_passage_vectors",
+    "kb_staged_passages",
+    "knowledge_pages",
+    "llm_requests",
+    "memory_links",
+    "memory_units",
+    "mental_model_history",
+    "mental_models",
+    "observation_history",
+    "unit_entities",
+    "webhooks"
+  ]
+}

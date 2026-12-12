@@ -1,0 +1,46 @@
+# Natural cassette (real model): a delta mental model's first refresh writes it in full; a memory retained
+# afterwards reaches the next, explicit refresh through the delta window.
+name: N03-refresh-full-delta
+corpus: p5
+steps:
+  - name: retain-1
+    http:
+      method: POST
+      path: /v1/default/banks/p5-n03/memories
+      body: {"items": [{"content": "Petra Novak repairs violins in a small workshop above the bakery on Mill Street. She has run it since 2019.", "timestamp": "2026-03-02T09:00:00+01:00", "document_id": "p5-n03-1"}], "async": true}
+  - name: retain-2
+    http:
+      method: POST
+      path: /v1/default/banks/p5-n03/memories
+      body: {"items": [{"content": "Petra Novak restored a 1920s cello for the town orchestra in February; it took her six weeks.", "timestamp": "2026-03-04T09:00:00+01:00", "document_id": "p5-n03-2"}], "async": true}
+  # the refresh reads memories updated strictly before its database-time cutoff; on the frozen clock
+  # the retained memories would carry the cutoff's own timestamp
+  - advance_clock: {by: 10m}
+  - name: create-mm
+    http:
+      method: POST
+      path: /v1/default/banks/p5-n03/mental-models
+      body: {"id": "workshop", "name": "Petra's workshop", "source_query": "What work does Petra do in her workshop?", "trigger": {"mode": "delta", "refresh_after_consolidation": false}}
+  - name: get-after-create
+    http: {method: GET, path: "/v1/default/banks/p5-n03/mental-models/workshop?detail=full"}
+  - advance_clock: {by: 10m}
+  - name: retain-new
+    http:
+      method: POST
+      path: /v1/default/banks/p5-n03/memories
+      body: {"items": [{"content": "Petra Novak started teaching a weekend bow-rehairing course at the workshop in March.", "timestamp": "2026-03-20T09:00:00+01:00", "document_id": "p5-n03-3"}], "async": true}
+  - name: get-stale
+    http: {method: GET, path: "/v1/default/banks/p5-n03/mental-models/workshop?detail=full"}
+  - advance_clock: {by: 10m}
+  - name: refresh-delta
+    http:
+      method: POST
+      path: /v1/default/banks/p5-n03/mental-models/workshop/refresh
+  - name: get-after-delta
+    http: {method: GET, path: "/v1/default/banks/p5-n03/mental-models/workshop?detail=full"}
+  - name: history
+    http: {method: GET, path: /v1/default/banks/p5-n03/mental-models/workshop/history}
+  - name: operations
+    http: {method: GET, path: "/v1/default/banks/p5-n03/operations?type=refresh_mental_model"}
+  - dump:
+  - invariants:

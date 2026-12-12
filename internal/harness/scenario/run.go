@@ -2,6 +2,7 @@ package scenario
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -11,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -62,9 +64,13 @@ type Runner struct {
 	SQLMarkers bool
 	// LazyVectorIndexes: the profile's VECTOR_INDEX_MIN_ROWS is at least 1e9 (invariants option).
 	LazyVectorIndexes bool
+	// VectorIndexes: the profile sets VECTOR_INDEX_MIN_ROWS=0 (invariants option).
+	VectorIndexes bool
 	// Held operation types (HSRUN_HOLD_OPS, H-37): from the first boot on, their new rows get
 	// next_retry_at = HeldRetryAt, so no worker claims them; their pending rows count as settled.
 	Held []string
+	// InvariantsEachStep: the invariant suite also runs after every step that ends quiescent (G4.6).
+	InvariantsEachStep bool
 
 	now        func() (time.Time, error)
 	mismatches []string
@@ -88,6 +94,9 @@ type StepResult struct {
 	Status   int    `json:"status,omitempty"`
 	Dump     string `json:"dump,omitempty"` // directory relative to the run dir
 	Webhooks int    `json:"webhooks,omitempty"`
+	// NoWait: a mutating step that does not wait for quiescence, so a claim of the work it queued can
+	// commit before the next step's marker or after it (H-51).
+	NoWait bool `json:"no_wait,omitempty"`
 }
 
 // Result is what a run produced; hsrun writes it to run.json with the proxy summary.
@@ -151,6 +160,13 @@ func (r *Runner) Run(ctx context.Context) (res *Result, err error) {
 		Progress: func(s string) { r.logf("  waiting: %s", s) }}
 	if r.Proxy != nil {
 		r.q.Proxy = r.Proxy.Idle
+		if len(sc.Faults) > 0 {
+			if err := r.Proxy.SetFaults(sc.Faults); err != nil {
+				return res, err
+			}
+		}
+	} else if len(sc.Faults) > 0 {
+		return res, errors.New("the scenario has fault rules but the run has no hsreplay proxy")
 	}
 	if err := os.MkdirAll(filepath.Join(r.Dir, "steps"), 0o755); err != nil {
 		return res, err
@@ -176,7 +192,7 @@ func (r *Runner) Run(ctx context.Context) (res *Result, err error) {
 	}
 
 	for _, st := range sc.Steps {
-		sr := &StepResult{Name: st.Name, Kind: st.Kind}
+		sr := &StepResult{Name: st.Name, Kind: st.Kind, NoWait: st.Mutating() && !st.WantsQuiescence()}
 		res.Steps = append(res.Steps, sr)
 		r.stepByName[st.Name] = sr
 		if err := os.MkdirAll(filepath.Join(r.Dir, "steps", st.Name), 0o755); err != nil {
@@ -195,6 +211,11 @@ func (r *Runner) Run(ctx context.Context) (res *Result, err error) {
 		if r.quiescent {
 			if err := r.flush(ctx, ""); err != nil {
 				return res, err
+			}
+		}
+		if r.quiescent && r.InvariantsEachStep && st.Kind != KindInvariants {
+			if err := r.invariants(ctx, st); err != nil {
+				return res, fmt.Errorf("step %s: %w", st.Name, err)
 			}
 		}
 	}
@@ -305,8 +326,45 @@ func (r *Runner) step(ctx context.Context, st *Step, sr *StepResult) error {
 		if err := r.setClock(ctx, t.Add(time.Second)); err != nil {
 			return err
 		}
+		if st.PastRetry != nil && st.PastRetry.UntilParked {
+			return r.waitParked(ctx, st)
+		}
 	case KindWaitQuiescent:
 		return r.wait(ctx, WaitOptions{})
+	case KindRelease:
+		if r.Proxy == nil {
+			return errors.New("release needs an hsreplay proxy")
+		}
+		if err := r.Proxy.Release(st.Barrier.Name); err != nil {
+			return err
+		}
+	case KindSQL:
+		q, err := Expand(st.SQL, r.vars)
+		if err != nil {
+			return err
+		}
+		if _, err := r.q.DB.Exec(ctx, q); err != nil {
+			return fmt.Errorf("sql: %w", err)
+		}
+	case KindWaitSQL:
+		q, err := Expand(st.SQL, r.vars)
+		if err != nil {
+			return err
+		}
+		return waitSQL(ctx, r.DB, q, 50*time.Millisecond, cmp.Or(r.Timeout, 10*time.Minute))
+	case KindWaitHeld:
+		if r.Proxy == nil {
+			return errors.New("wait_held needs an hsreplay proxy")
+		}
+		timeout := r.Timeout
+		if timeout == 0 {
+			timeout = 10 * time.Minute
+		}
+		wctx, cancel := context.WithTimeout(ctx, timeout)
+		defer cancel()
+		return r.Proxy.WaitHeld(wctx, st.Barrier.Name, st.Barrier.Count)
+	case KindWaitUntilParked:
+		return r.waitParked(ctx, st)
 	case KindRestartServer:
 		if err := r.Server.Stop(); err != nil {
 			return err
@@ -327,6 +385,18 @@ func (r *Runner) step(ctx context.Context, st *Step, sr *StepResult) error {
 			return err
 		}
 		r.workerOff = strings.EqualFold(st.Restart.Env["HINDSIGHT_API_WORKER_ENABLED"], "false")
+		if w := st.Restart.WaitHeld; w != nil {
+			if r.Proxy == nil {
+				return errors.New("restart_server wait_held needs an hsreplay proxy")
+			}
+			timeout := r.Timeout
+			if timeout == 0 {
+				timeout = 10 * time.Minute
+			}
+			wctx, cancel := context.WithTimeout(ctx, timeout)
+			defer cancel()
+			return r.Proxy.WaitHeld(wctx, w.Name, w.Count)
+		}
 	case KindAnalyze:
 		_, err := r.DB.Exec(ctx, "ANALYZE")
 		return err
@@ -446,6 +516,14 @@ func capture(body []byte, dotted string) (string, error) {
 		return "", err
 	}
 	for _, k := range strings.Split(dotted, ".") {
+		if list, ok := v.([]any); ok {
+			i, err := strconv.Atoi(k)
+			if err != nil || i < 0 || i >= len(list) {
+				return "", fmt.Errorf("%s: no index %q in a list of %d", dotted, k, len(list))
+			}
+			v = list[i]
+			continue
+		}
 		m, ok := v.(map[string]any)
 		if !ok {
 			return "", fmt.Errorf("%s: %q is not inside an object", dotted, k)
@@ -459,6 +537,49 @@ func capture(body []byte, dotted string) (string, error) {
 	}
 	b, err := json.Marshal(v)
 	return string(b), err
+}
+
+// waitParked waits as wait_until_parked does and writes the parked rows to the step's parked.json.
+func (r *Runner) waitParked(ctx context.Context, st *Step) error {
+	parked, err := r.q.wait(ctx, WaitOptions{AllowPending: r.workerOff, Parked: true, AllowHeld: st.Parked != nil && st.Parked.Held})
+	if err != nil {
+		return err
+	}
+	r.quiescent = false
+	for _, op := range parked {
+		at := "-"
+		if op.NextRetryAt != nil {
+			at = clock.Format(*op.NextRetryAt)
+		}
+		r.logf("  parked: %s next_retry_at=%s retry_count=%d no_payload=%t", op.Type, at, op.RetryCount, op.NoPayload)
+	}
+	if parked == nil {
+		parked = []Op{}
+	}
+	return writeJSON(filepath.Join(r.Dir, "steps", st.Name, "parked.json"), parked)
+}
+
+// waitSQL polls q, a query of one boolean, on the wall clock (the database clock may be frozen) until it
+// returns true.
+func waitSQL(ctx context.Context, db *pgx.Conn, q string, poll, timeout time.Duration) error {
+	deadline := time.Now().Add(timeout)
+	for {
+		var ok bool
+		if err := db.QueryRow(ctx, q).Scan(&ok); err != nil {
+			return fmt.Errorf("wait_sql: %w", err)
+		}
+		if ok {
+			return nil
+		}
+		if time.Now().After(deadline) {
+			return fmt.Errorf("wait_sql: still false after %s", timeout)
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(poll):
+		}
+	}
 }
 
 // flush takes a dump of the quiescent database (written to dir if set), normalises the pending http
@@ -513,6 +634,9 @@ func (r *Runner) flush(ctx context.Context, dir string) error {
 	for _, d := range deliveries {
 		headers := map[string]any{}
 		for k, v := range d.Headers {
+			if strings.Contains(k, "Signature") {
+				v = signatureMAC.ReplaceAllString(v, "<hmac>")
+			}
 			headers[k] = v
 		}
 		obj := map[string]any{"method": d.Method, "path": d.Path, "query": d.Query, "headers": headers}
@@ -573,12 +697,14 @@ func (r *Runner) invariants(ctx context.Context, st *Step) error {
 		return err
 	}
 	rep, err := invariants.Run(ctx, r.DB, r.Invariants, invariants.Options{Phase: invariants.PhaseAfterQuiescence,
-		Now: now, Dims: r.Dims, Schemas: []string{r.Schema}, LazyVectorIndexes: r.LazyVectorIndexes, HeldOps: r.Held})
+		Now: now, Dims: r.Dims, Schemas: []string{r.Schema}, LazyVectorIndexes: r.LazyVectorIndexes, VectorIndexes: r.VectorIndexes, HeldOps: r.Held})
 	if err != nil {
 		return err
 	}
 	var expect map[string]string
-	if st.Invariants != nil {
+	if st.Kind != KindInvariants {
+		expect = seenExpectations(r.Scenario, rep)
+	} else if st.Invariants != nil {
 		expect = st.Invariants.ExpectViolations
 	}
 	out := struct {

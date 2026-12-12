@@ -250,5 +250,8 @@ func (p *Pool) Transaction(ctx context.Context, fn func(ctx context.Context, c *
 // Stat is the pgxpool statistics snapshot.
 func (p *Pool) Stat() *pgxpool.Stat { return p.pg.Stat() }
 
+// MinSize is the configured minimum number of connections.
+func (p *Pool) MinSize() int { return p.opts.MinSize }
+
 // Close closes all connections.
 func (p *Pool) Close() { p.pg.Close() }

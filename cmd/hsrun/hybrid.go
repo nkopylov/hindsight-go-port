@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"time"
 
@@ -53,13 +54,40 @@ func (t *tools) frontBinary(ctx context.Context, flagValue string) (string, erro
 	return out, nil
 }
 
+// Go worker claims of --hybrid-go-claim: the deployed one (worker.PortedOnly), or every type the
+// worker executes, consolidation included (the hsstress build's HSSTRESS_GO_CLAIM=executable).
+const (
+	claimPorted     = "ported"
+	claimExecutable = "executable"
+)
+
+func checkHybridClaim(c string) error {
+	if c != claimPorted && c != claimExecutable {
+		return fmt.Errorf("--hybrid-go-claim %q: want %s or %s", c, claimPorted, claimExecutable)
+	}
+	return nil
+}
+
+func hybridGoClaims(claim string) []string {
+	c := slices.Clone(worker.PortedOnly().OperationTypes)
+	if claim == claimExecutable && !slices.Contains(c, "consolidation") {
+		c = append(c, "consolidation")
+	}
+	return c
+}
+
 // hybridEnv is the Go side's env: the Python side's with its own port, worker id and claim filter.
-func hybridEnv(env []string, goPort int) []string {
-	return applyOverrides(append([]string(nil), env...), map[string]string{
+func hybridEnv(env []string, goPort int, claim string) []string {
+	o := map[string]string{
 		"HINDSIGHT_API_PORT":                    strconv.Itoa(goPort),
 		"HINDSIGHT_API_WORKER_ID":               hybridGoWorker,
 		"HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY": "true",
-	})
+	}
+	if claim == claimExecutable {
+		delete(o, "HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY")
+		o["HSSTRESS_GO_CLAIM"] = claimExecutable
+	}
+	return applyOverrides(append([]string(nil), env...), o)
 }
 
 // startHybrid starts Python on the expanded env's port, then Go and hsfront on ports of their own,
@@ -83,7 +111,7 @@ func (p *harnessServer) startHybrid(ctx context.Context, env []string, pyPort in
 	p.hybrid = append(p.hybrid, py)
 	p.proxy.ServerStart()
 	gs, err := p.s.tools.startSUT(ctx, sutSpec{Kind: kindGo, Name: fmt.Sprintf("go-%d", p.starts), Dir: p.dir,
-		Env: hybridEnv(env, goPort), Port: goPort, Pre: p.pre, GoBin: p.s.goBin, Maintenance: maint})
+		Env: hybridEnv(env, goPort, p.s.flags.hybridClaim), Port: goPort, Pre: p.pre, GoBin: p.s.goBin, Maintenance: maint})
 	if err != nil {
 		return "", errors.Join(err, p.stopHybrid())
 	}
@@ -119,7 +147,7 @@ type hybridRow struct {
 
 type hybridWorkers struct {
 	GoWorkerID string      `json:"go_worker_id"`
-	GoClaims   []string    `json:"go_claims"` // operation types the Go worker may claim (worker.PortedOnly)
+	GoClaims   []string    `json:"go_claims"` // operation types the Go worker may claim
 	Rows       []hybridRow `json:"rows"`
 }
 
@@ -130,7 +158,7 @@ func (p *harnessServer) writeHybridWorkers(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("hybrid worker split: %w", err)
 	}
-	w := hybridWorkers{GoWorkerID: hybridGoWorker, GoClaims: worker.PortedOnly().OperationTypes, Rows: []hybridRow{}}
+	w := hybridWorkers{GoWorkerID: hybridGoWorker, GoClaims: hybridGoClaims(p.s.flags.hybridClaim), Rows: []hybridRow{}}
 	for rows.Next() {
 		var r hybridRow
 		if err := rows.Scan(&r.OperationType, &r.Status, &r.Worker, &r.N); err != nil {

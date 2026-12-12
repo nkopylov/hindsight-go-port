@@ -1,0 +1,101 @@
+{"id": "setup-put-dir-a", "method": "PUT", "path": "/v1/default/banks/dir-a", "json": {}}
+{"id": "setup-put-dir-empty", "method": "PUT", "path": "/v1/default/banks/dir-empty", "json": {}}
+{"id": "setup-alias", "method": "POST", "path": "/v1/default/banks/dir-a/aliases", "json": {"alias": "dir-a-alias"}}
+{"id": "list-missing-bank", "method": "GET", "path": "/v1/default/banks/dir-missing/directives"}
+{"id": "list-empty", "method": "GET", "path": "/v1/default/banks/dir-empty/directives"}
+{"id": "get-missing-bank", "method": "GET", "path": "/v1/default/banks/dir-missing/directives/00000000-0000-0000-0000-000000000001"}
+{"id": "create-d1", "method": "POST", "path": "/v1/default/banks/dir-a/directives", "json": {"name": "Global rule", "content": "Always answer in full sentences."}, "save": {"d1": "id"}}
+{"id": "create-d2", "method": "POST", "path": "/v1/default/banks/dir-a/directives", "json": {"name": "Team A", "content": "Mention team A.", "priority": 5, "tags": ["a"]}, "save": {"d2": "id"}}
+{"id": "create-d3", "method": "POST", "path": "/v1/default/banks/dir-a/directives", "json": {"name": "Inactive B", "content": "B rule", "priority": 3, "tags": ["b"], "is_active": false}, "save": {"d3": "id"}}
+{"id": "create-d4", "method": "POST", "path": "/v1/default/banks/dir-a/directives", "json": {"name": "A and B", "content": "Both", "priority": 1, "tags": ["a", "b"]}, "save": {"d4": "id"}}
+{"id": "create-d5", "method": "POST", "path": "/v1/default/banks/dir-a/directives", "json": {"name": "Ünïcode ✓", "content": "Antworte auf Deutsch — {x} {{y}}", "priority": -2, "tags": []}, "save": {"d5": "id"}}
+{"id": "create-d6-max", "method": "POST", "path": "/v1/default/banks/dir-a/directives", "json": {"name": "Max", "content": "max", "priority": 2147483647, "tags": ["user:x"]}, "save": {"d6": "id"}}
+{"id": "create-d7-min", "method": "POST", "path": "/v1/default/banks/dir-a/directives", "json": {"name": "Min", "content": "min", "priority": -2147483648}, "save": {"d7": "id"}}
+{"id": "create-via-alias", "method": "POST", "path": "/v1/default/banks/dir-a-alias/directives", "json": {"name": "Via alias", "content": "alias", "priority": 7, "tags": ["c"]}, "save": {"d8": "id"}}
+{"id": "create-new-bank", "method": "POST", "path": "/v1/default/banks/dir-new/directives", "json": {"name": "New bank", "content": "creates the bank"}}
+{"id": "profile-new-bank", "method": "GET", "path": "/v1/default/banks/dir-new/profile"}
+{"id": "list-new-bank", "method": "GET", "path": "/v1/default/banks/dir-new/directives"}
+{"id": "create-bad-bank-id", "method": "POST", "path": "/v1/default/banks/_reserved/directives", "json": {"name": "x", "content": "y"}}
+{"id": "create-422-0", "method": "POST", "path": "/v1/default/banks/dir-a/directives", "json": {}}
+{"id": "create-422-1", "method": "POST", "path": "/v1/default/banks/dir-a/directives", "json": {"name": "x"}}
+{"id": "create-422-2", "method": "POST", "path": "/v1/default/banks/dir-a/directives", "json": {"content": "y"}}
+{"id": "create-422-3", "method": "POST", "path": "/v1/default/banks/dir-a/directives", "json": {"name": null, "content": "y"}}
+{"id": "create-422-4", "method": "POST", "path": "/v1/default/banks/dir-a/directives", "json": {"name": "x", "content": "y", "priority": 2147483648}}
+{"id": "create-422-5", "method": "POST", "path": "/v1/default/banks/dir-a/directives", "json": {"name": "x", "content": "y", "priority": -2147483649}}
+{"id": "create-422-6", "method": "POST", "path": "/v1/default/banks/dir-a/directives", "json": {"name": "x", "content": "y", "priority": "high"}}
+{"id": "create-422-7", "method": "POST", "path": "/v1/default/banks/dir-a/directives", "json": {"name": "x", "content": "y", "priority": 1.5}}
+{"id": "create-422-8", "method": "POST", "path": "/v1/default/banks/dir-a/directives", "json": {"name": "x", "content": "y", "priority": "13"}}
+{"id": "create-422-9", "method": "POST", "path": "/v1/default/banks/dir-a/directives", "json": {"name": "x", "content": "y", "is_active": "maybe"}}
+{"id": "create-422-10", "method": "POST", "path": "/v1/default/banks/dir-a/directives", "json": {"name": "x", "content": "y", "tags": "a"}}
+{"id": "create-422-11", "method": "POST", "path": "/v1/default/banks/dir-a/directives", "json": {"name": "x", "content": "y", "tags": [1]}}
+{"id": "create-422-12", "method": "POST", "path": "/v1/default/banks/dir-a/directives", "json": {"name": "x", "content": "y", "tags": null}}
+{"id": "create-422-13", "method": "POST", "path": "/v1/default/banks/dir-a/directives", "json": {"name": "x", "content": "y", "priority": 9, "extra": 1}}
+{"id": "create-422-14", "method": "POST", "path": "/v1/default/banks/dir-a/directives", "json": [1, 2]}
+{"id": "create-not-json", "method": "POST", "path": "/v1/default/banks/dir-a/directives", "body": "{not json", "headers": {"Content-Type": "application/json"}}
+{"id": "create-name-too-long", "method": "POST", "path": "/v1/default/banks/dir-a/directives", "json": {"name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn", "content": "y"}}
+{"id": "list-default", "method": "GET", "path": "/v1/default/banks/dir-a/directives"}
+{"id": "list?active_only=false", "method": "GET", "path": "/v1/default/banks/dir-a/directives?active_only=false"}
+{"id": "list?active_only=true", "method": "GET", "path": "/v1/default/banks/dir-a/directives?active_only=true"}
+{"id": "list?tags=a", "method": "GET", "path": "/v1/default/banks/dir-a/directives?tags=a"}
+{"id": "list?tags=b&active_only=false", "method": "GET", "path": "/v1/default/banks/dir-a/directives?tags=b&active_only=false"}
+{"id": "list?tags=a&tags=b&tags_match=all", "method": "GET", "path": "/v1/default/banks/dir-a/directives?tags=a&tags=b&tags_match=all"}
+{"id": "list?tags=a&tags=b&tags_match=exact", "method": "GET", "path": "/v1/default/banks/dir-a/directives?tags=a&tags=b&tags_match=exact"}
+{"id": "list?tags=a&tags_match=exact", "method": "GET", "path": "/v1/default/banks/dir-a/directives?tags=a&tags_match=exact"}
+{"id": "list?tags=zzz", "method": "GET", "path": "/v1/default/banks/dir-a/directives?tags=zzz"}
+{"id": "list?tags=user%3Ax", "method": "GET", "path": "/v1/default/banks/dir-a/directives?tags=user%3Ax"}
+{"id": "list?tags=c&tags=a&tags_match=any", "method": "GET", "path": "/v1/default/banks/dir-a/directives?tags=c&tags=a&tags_match=any"}
+{"id": "list?limit=2", "method": "GET", "path": "/v1/default/banks/dir-a/directives?limit=2"}
+{"id": "list?limit=2&offset=2", "method": "GET", "path": "/v1/default/banks/dir-a/directives?limit=2&offset=2"}
+{"id": "list?limit=1&offset=100", "method": "GET", "path": "/v1/default/banks/dir-a/directives?limit=1&offset=100"}
+{"id": "list?limit=2000", "method": "GET", "path": "/v1/default/banks/dir-a/directives?limit=2000"}
+{"id": "list?offset=3", "method": "GET", "path": "/v1/default/banks/dir-a/directives?offset=3"}
+{"id": "list?limit=0", "method": "GET", "path": "/v1/default/banks/dir-a/directives?limit=0"}
+{"id": "list?limit=-1", "method": "GET", "path": "/v1/default/banks/dir-a/directives?limit=-1"}
+{"id": "list?offset=-1", "method": "GET", "path": "/v1/default/banks/dir-a/directives?offset=-1"}
+{"id": "list?limit=abc", "method": "GET", "path": "/v1/default/banks/dir-a/directives?limit=abc"}
+{"id": "list?active_only=maybe", "method": "GET", "path": "/v1/default/banks/dir-a/directives?active_only=maybe"}
+{"id": "list?tags_match=any_strict&tags=a", "method": "GET", "path": "/v1/default/banks/dir-a/directives?tags_match=any_strict&tags=a"}
+{"id": "list?tags_match=bogus", "method": "GET", "path": "/v1/default/banks/dir-a/directives?tags_match=bogus"}
+{"id": "list?offset=1180591620717411303424", "method": "GET", "path": "/v1/default/banks/dir-a/directives?offset=1180591620717411303424"}
+{"id": "list?offset=9223372036854775807&limit=1", "method": "GET", "path": "/v1/default/banks/dir-a/directives?offset=9223372036854775807&limit=1"}
+{"id": "list?unknown=1", "method": "GET", "path": "/v1/default/banks/dir-a/directives?unknown=1"}
+{"id": "list?active_only=0&limit=3&offset=1", "method": "GET", "path": "/v1/default/banks/dir-a/directives?active_only=0&limit=3&offset=1"}
+{"id": "list-alias", "method": "GET", "path": "/v1/default/banks/dir-a-alias/directives?active_only=false"}
+{"id": "get-d1", "method": "GET", "path": "/v1/default/banks/dir-a/directives/${d1}"}
+{"id": "get-d3", "method": "GET", "path": "/v1/default/banks/dir-a/directives/${d3}"}
+{"id": "get-d5", "method": "GET", "path": "/v1/default/banks/dir-a/directives/${d5}"}
+{"id": "get-alias", "method": "GET", "path": "/v1/default/banks/dir-a-alias/directives/${d2}"}
+{"id": "get-other-bank", "method": "GET", "path": "/v1/default/banks/dir-empty/directives/${d1}"}
+{"id": "get-unknown", "method": "GET", "path": "/v1/default/banks/dir-a/directives/00000000-0000-0000-0000-000000000001"}
+{"id": "get-unknown-upper", "method": "GET", "path": "/v1/default/banks/dir-a/directives/ABCDEF00-0000-4000-8000-000000000001"}
+{"id": "get-unknown-braces", "method": "GET", "path": "/v1/default/banks/dir-a/directives/%7B00000000000000000000000000000002%7D"}
+{"id": "get-unknown-urn", "method": "GET", "path": "/v1/default/banks/dir-a/directives/urn:uuid:00000000-0000-0000-0000-000000000003"}
+{"id": "get-invalid", "method": "GET", "path": "/v1/default/banks/dir-a/directives/not-a-uuid"}
+{"id": "get-invalid-short", "method": "GET", "path": "/v1/default/banks/dir-a/directives/1234"}
+{"id": "patch-name", "method": "PATCH", "path": "/v1/default/banks/dir-a/directives/${d1}", "json": {"name": "Global rule v2"}}
+{"id": "patch-priority", "method": "PATCH", "path": "/v1/default/banks/dir-a/directives/${d2}", "json": {"priority": 20}}
+{"id": "patch-deactivate", "method": "PATCH", "path": "/v1/default/banks/dir-a/directives/${d4}", "json": {"is_active": false}}
+{"id": "patch-activate", "method": "PATCH", "path": "/v1/default/banks/dir-a/directives/${d3}", "json": {"is_active": true, "content": "B rule v2"}}
+{"id": "patch-tags-clear", "method": "PATCH", "path": "/v1/default/banks/dir-a/directives/${d2}", "json": {"tags": []}}
+{"id": "patch-tags-set", "method": "PATCH", "path": "/v1/default/banks/dir-a/directives/${d5}", "json": {"tags": ["b", "c"]}}
+{"id": "patch-tags-null", "method": "PATCH", "path": "/v1/default/banks/dir-a/directives/${d5}", "json": {"tags": null, "name": null}}
+{"id": "patch-empty", "method": "PATCH", "path": "/v1/default/banks/dir-a/directives/${d7}", "json": {}}
+{"id": "patch-all", "method": "PATCH", "path": "/v1/default/banks/dir-a/directives/${d6}", "json": {"name": "All", "content": "all", "priority": 4, "is_active": true, "tags": ["a"]}}
+{"id": "patch-alias", "method": "PATCH", "path": "/v1/default/banks/dir-a-alias/directives/${d8}", "json": {"priority": 8}}
+{"id": "patch-other-bank", "method": "PATCH", "path": "/v1/default/banks/dir-empty/directives/${d1}", "json": {"priority": 1}}
+{"id": "patch-unknown", "method": "PATCH", "path": "/v1/default/banks/dir-a/directives/00000000-0000-0000-0000-000000000001", "json": {"priority": 1}}
+{"id": "patch-invalid", "method": "PATCH", "path": "/v1/default/banks/dir-a/directives/nope", "json": {"priority": 1}}
+{"id": "patch-priority-high", "method": "PATCH", "path": "/v1/default/banks/dir-a/directives/${d1}", "json": {"priority": 2147483648}}
+{"id": "patch-bad-type", "method": "PATCH", "path": "/v1/default/banks/dir-a/directives/${d1}", "json": {"is_active": "x"}}
+{"id": "patch-extra", "method": "PATCH", "path": "/v1/default/banks/dir-a/directives/${d1}", "json": {"bogus": 1}}
+{"id": "patch-name-too-long", "method": "PATCH", "path": "/v1/default/banks/dir-a/directives/${d1}", "json": {"name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"}}
+{"id": "list-after-patch", "method": "GET", "path": "/v1/default/banks/dir-a/directives?active_only=false"}
+{"id": "list-after-patch-tags", "method": "GET", "path": "/v1/default/banks/dir-a/directives?tags=a&tags_match=all"}
+{"id": "delete-d5", "method": "DELETE", "path": "/v1/default/banks/dir-a/directives/${d5}"}
+{"id": "delete-d5-again", "method": "DELETE", "path": "/v1/default/banks/dir-a/directives/${d5}"}
+{"id": "get-d5-deleted", "method": "GET", "path": "/v1/default/banks/dir-a/directives/${d5}"}
+{"id": "delete-other-bank", "method": "DELETE", "path": "/v1/default/banks/dir-empty/directives/${d1}"}
+{"id": "delete-invalid", "method": "DELETE", "path": "/v1/default/banks/dir-a/directives/xyz"}
+{"id": "delete-alias", "method": "DELETE", "path": "/v1/default/banks/dir-a-alias/directives/${d8}"}
+{"id": "delete-missing-bank", "method": "DELETE", "path": "/v1/default/banks/dir-missing/directives/${d1}"}
+{"id": "list-final", "method": "GET", "path": "/v1/default/banks/dir-a/directives?active_only=false&limit=100"}

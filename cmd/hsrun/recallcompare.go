@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -25,6 +26,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/harness/proc"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/recallcmp"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/replay"
+	"github.com/nkopylov/hindsight-go-port/internal/harness/runcache"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/temporal"
@@ -75,6 +77,11 @@ func recallCompareCmd(args []string) error {
 	fs.Var(&exclude, "exclude", "drop rows matching a|b|key=value (repeatable)")
 	sets := setFlag{}
 	fs.Var(sets, "set", "server env override KEY=VALUE for both sides (repeatable; empty value removes the key)")
+	var cf cacheFlags
+	fs.StringVar(&cf.dir, "run-cache", "", "--self: result cache directory (INF.2), off when empty; scripts/p3/gate.sh passes "+runcache.DefaultDir())
+	fs.BoolVar(&cf.off, "no-cache", false, "bypass the result cache (also HS_NO_CACHE=1)")
+	fs.IntVar(&cf.verify, "cache-verify", 0, "on a cache hit, N > 0 also runs it fresh and fails unless report.json, extra aside, is equal")
+	fs.BoolVar(&cf.keyOnly, "cache-key", false, "print the cache key and its inputs as JSON and exit")
 	_ = fs.Parse(args)
 	if *out == "" {
 		return errors.New("usage: hsrun recall-compare --out DIR [--self|--go-self] [flags]")
@@ -172,6 +179,36 @@ func recallCompareCmd(args []string) error {
 	if err != nil {
 		return err
 	}
+	why := ""
+	switch {
+	case !*self || gold != nil || *record != "":
+		why = "only recall-compare --self without --record-http is cached"
+	case slices.ContainsFunc([]string{*snapshot, *queries, *corpus, *recordings}, func(v string) bool { return strings.Contains(v, "private") }):
+		why = "private input"
+	}
+	rc, err := openResultCache(cf, why, func() (*runcache.Key, error) {
+		ej, err := json.Marshal(entry)
+		if err != nil {
+			return nil, err
+		}
+		return recallCacheKey(tl, prof, map[string]any{"snapshot": *snapshot, "lock_entry": string(ej), "t0": clock.Format(start),
+			"corpus": *corpus, "session": *session, "drop_vector_indexes": *dropIdx, "bytes": *bytesMode, "limit": *limit,
+			"pg_locale": *locale, "oracle_procs": *oracleProcs, "filter": include, "exclude": exclude, "set": sets},
+			map[string]string{"queries": *queries, "accepted": *accepted, "volatile": *volatilePath},
+			map[string]string{"recordings/session": filepath.Join(*recordings, *corpus, *session),
+				"recordings/startup": filepath.Join(*recordings, *corpus, replay.StartupScenario)})
+	})
+	if err != nil {
+		return err
+	}
+	if rc != nil {
+		if cf.keyOnly {
+			return rc.printKey()
+		}
+		if hit, err := rc.restore(outDir); err != nil || hit {
+			return errors.Join(err, rc.recallHit(outDir, args))
+		}
+	}
 	if err := os.RemoveAll(outDir); err != nil {
 		return err
 	}
@@ -223,6 +260,9 @@ func recallCompareCmd(args []string) error {
 	}
 	if f := rep.Failures(); len(f) > 0 {
 		return fmt.Errorf("recall-compare: %s", strings.Join(f, ", "))
+	}
+	if rc != nil {
+		rc.store(outDir, "postgres-sql.json")
 	}
 	return nil
 }

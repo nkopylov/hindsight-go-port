@@ -1,0 +1,21 @@
+# G4.7 prod list (plan phase 4 §5): pytest arguments, one per line, relative to harness/systest.
+tests/test_20_consolidation.py
+tests/test_21_consolidation_failure.py
+tests/test_22_consolidation_safety_nets.py
+tests/test_22_observation_merge.py
+tests/test_23_contradiction.py
+tests/test_25_observation_lifecycle.py
+tests/test_25b_document_history.py
+tests/test_25c_consolidation_answer_per_fact.py
+tests/test_26_trigger_consolidation.py
+tests/test_27_observations_in_recall.py
+tests/test_28_consolidation_serialisation.py
+tests/test_60_async_operations.py
+tests/test_62_operation_failures.py
+tests/test_19_append_contention.py
+tests/test_100_rollout_hands_back_work.py
+tests/test_65_provider_outages.py
+# worker_retry_server (WORKER_MAX_RETRIES=2, WORKER_TASK_RETRY_BACKOFF_SECONDS=1), 13 §1.4
+tests/test_115_retried_replace_keeps_the_newer_version.py
+tests/test_116_a_blocked_retain_fails_once.py
+tests/test_65_provider_auth_rejection.py

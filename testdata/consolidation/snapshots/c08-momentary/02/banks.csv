@@ -1,0 +1,2 @@
+bank_id,name,disposition,created_at,updated_at,mission,last_consolidated_at,mission_changed_at,config,internal_id,kind
+c08-momentary,c08-momentary,"{""empathy"": 3, ""literalism"": 3, ""skepticism"": 3}",2026-03-01 09:00:00+00,2026-03-01 09:00:00+00,"",,,{},c67e42e4-2d6b-45c1-8947-01b4056b2c90,memory

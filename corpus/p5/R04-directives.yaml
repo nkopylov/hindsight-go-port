@@ -1,0 +1,36 @@
+# Reflect with two directives of different priority: done carries directive_compliance.
+name: R04-directives
+corpus: p5
+steps:
+  - name: retain-1
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r04/memories
+      body: {"items": [{"content": "Ilse Brandvold keeps a community garden behind the old tram depot. She grows pumpkins there every autumn.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "p5-r04-1"}], "async": true}
+  - name: retain-2
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r04/memories
+      body: {"items": [{"content": "Ilse Brandvold gave the largest pumpkin to the depot school last October.", "timestamp": "2026-02-12T09:00:00+01:00", "document_id": "p5-r04-2"}], "async": true}
+  - name: retain-3
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r04/memories
+      body: {"items": [{"content": "Mats Okafor joined the garden in January and planted a row of leeks.", "timestamp": "2026-02-14T09:00:00+01:00", "document_id": "p5-r04-3"}], "async": true}
+  - name: directive-low
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r04/directives
+      body: {"name": "Cite seasons", "content": "Always name the season when a crop is mentioned.", "priority": 1}
+  - name: directive-high
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r04/directives
+      body: {"name": "Short answers", "content": "Answer in at most two sentences.", "priority": 5}
+  - name: reflect-directives
+    http:
+      method: POST
+      path: /v1/default/banks/p5-r04/reflect
+      body: {"query": "What does Ilse grow in her garden?", "budget": "mid", "include": {"facts": {}, "tool_calls": {}}}
+  - dump:
+  - invariants:

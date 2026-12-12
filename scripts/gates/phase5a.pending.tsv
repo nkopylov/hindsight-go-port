@@ -1,0 +1,9 @@
+# Phase-5A replay scenarios (scripts/gates/phase5a.sh, G5.3) whose strict Go replay waits for a later task.
+# A pending scenario must instead pass in the D14 hybrid topology (hsrun --server hybrid: hsfront -> Go, the
+# Python worker runs what the Go worker does not claim) with no difference from the pure-Python run but the
+# doubled startup probes (H-38). Tab-separated.
+# id	closes with	reason
+R02	P5.19	create-mm: the Python worker refreshes the new mental model (refresh_mental_model), the Go worker does not run that task type yet
+R03	P5.19	create-mm: the Python worker refreshes the new mental model (refresh_mental_model), the Go worker does not run that task type yet
+R05	P5.19	create-mm: the Python worker refreshes the new mental model (refresh_mental_model), the Go worker does not run that task type yet
+N02	P5.19	create-mm: the Python worker refreshes the new mental model (refresh_mental_model), the Go worker does not run that task type yet

@@ -1,0 +1,150 @@
+{
+ "name": "q13-claim",
+ "description": "P4.7: claim cycles of the worker poller on the exact-queue-pools profile (3 slots, 2 reserved for consolidation, bank priority q13-hot*:1, q13-warm:2, *:3) over a seeded queue: consolidation tiers, bank serialisation, the shared pool, a retain fold and a row not yet due; the claimed tasks and a dump after each cycle.",
+ "py_driver": "tools/oracle/queue_claim_driver.py",
+ "steps": [
+  {
+   "name": "01-bank-q13-cold",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "q13-cold"
+   }
+  },
+  {
+   "name": "02-bank-q13-warm",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "q13-warm"
+   }
+  },
+  {
+   "name": "03-bank-q13-hot-1",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "q13-hot-1"
+   }
+  },
+  {
+   "name": "04-bank-q13-hot-2",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "q13-hot-2"
+   }
+  },
+  {
+   "name": "05-bank-q13-other",
+   "op": "ensure_bank",
+   "args": {
+    "bank_id": "q13-other"
+   }
+  },
+  {
+   "name": "06-seed",
+   "op": "sql",
+   "args": {
+    "sql": "INSERT INTO async_operations (operation_id, bank_id, operation_type, status, task_payload, created_at, next_retry_at, serialization_key, updated_at) VALUES\n('00000000-0000-4000-8000-000000001301', 'q13-hot-1', 'consolidation', 'pending', '{\"type\": \"consolidation\", \"bank_id\": \"q13-hot-1\", \"operation_id\": \"00000000-0000-4000-8000-000000001301\"}'::jsonb, '2026-02-10 09:01:00+00', NULL, NULL, '2026-02-10 09:01:00+00'),\n('00000000-0000-4000-8000-000000001302', 'q13-cold', 'retain', 'pending', '{\"type\": \"batch_retain\", \"bank_id\": \"q13-cold\", \"operation_id\": \"00000000-0000-4000-8000-000000001302\", \"contents\": [{\"content\": \"Bram repaints the shutters.\", \"document_id\": \"shutters\", \"update_mode\": \"append\"}]}'::jsonb, '2026-02-10 09:02:00+00', NULL, 'shutters', '2026-02-10 09:02:00+00'),\n('00000000-0000-4000-8000-000000001303', 'q13-warm', 'consolidation', 'pending', '{\"type\": \"consolidation\", \"bank_id\": \"q13-warm\", \"operation_id\": \"00000000-0000-4000-8000-000000001303\"}'::jsonb, '2026-02-10 09:03:00+00', NULL, NULL, '2026-02-10 09:03:00+00'),\n('00000000-0000-4000-8000-000000001304', 'q13-cold', 'retain', 'pending', '{\"type\": \"batch_retain\", \"bank_id\": \"q13-cold\", \"operation_id\": \"00000000-0000-4000-8000-000000001304\", \"contents\": [{\"content\": \"Bram borrows a ladder.\", \"document_id\": \"shutters\", \"update_mode\": \"append\"}]}'::jsonb, '2026-02-10 09:04:00+00', NULL, 'shutters', '2026-02-10 09:04:00+00'),\n('00000000-0000-4000-8000-000000001305', 'q13-cold', 'consolidation', 'pending', '{\"type\": \"consolidation\", \"bank_id\": \"q13-cold\", \"operation_id\": \"00000000-0000-4000-8000-000000001305\"}'::jsonb, '2026-02-10 09:05:00+00', NULL, NULL, '2026-02-10 09:05:00+00'),\n('00000000-0000-4000-8000-000000001306', 'q13-hot-2', 'consolidation', 'pending', '{\"type\": \"consolidation\", \"bank_id\": \"q13-hot-2\", \"operation_id\": \"00000000-0000-4000-8000-000000001306\"}'::jsonb, '2026-02-10 09:06:00+00', NULL, NULL, '2026-02-10 09:06:00+00'),\n('00000000-0000-4000-8000-000000001307', 'q13-warm', 'retain', 'pending', '{\"type\": \"batch_retain\", \"bank_id\": \"q13-warm\", \"operation_id\": \"00000000-0000-4000-8000-000000001307\", \"contents\": [{\"content\": \"Lotte leads a choir.\"}]}'::jsonb, '2026-02-10 09:07:00+00', NULL, NULL, '2026-02-10 09:07:00+00'),\n('00000000-0000-4000-8000-000000001308', 'q13-other', 'consolidation', 'pending', '{\"type\": \"consolidation\", \"bank_id\": \"q13-other\", \"operation_id\": \"00000000-0000-4000-8000-000000001308\"}'::jsonb, '2026-02-10 09:08:00+00', NULL, NULL, '2026-02-10 09:08:00+00'),\n('00000000-0000-4000-8000-000000001309', 'q13-hot-1', 'graph_maintenance', 'pending', '{\"type\": \"graph_maintenance\", \"bank_id\": \"q13-hot-1\", \"operation_id\": \"00000000-0000-4000-8000-000000001309\"}'::jsonb, '2026-02-10 09:09:00+00', NULL, NULL, '2026-02-10 09:09:00+00'),\n('00000000-0000-4000-8000-000000001310', 'q13-cold', 'consolidation', 'pending', '{\"type\": \"consolidation\", \"bank_id\": \"q13-cold\", \"operation_id\": \"00000000-0000-4000-8000-000000001310\"}'::jsonb, '2026-02-10 09:10:00+00', NULL, NULL, '2026-02-10 09:10:00+00'),\n('00000000-0000-4000-8000-000000001311', 'q13-other', 'retain', 'pending', '{\"type\": \"batch_retain\", \"bank_id\": \"q13-other\", \"operation_id\": \"00000000-0000-4000-8000-000000001311\", \"contents\": [{\"content\": \"Sanne lends ladders.\"}]}'::jsonb, '2026-02-10 09:11:00+00', '2099-01-01 00:00:00+00', NULL, '2026-02-10 09:11:00+00'),\n('00000000-0000-4000-8000-000000001312', 'q13-hot-1', 'consolidation', 'pending', '{\"type\": \"consolidation\", \"bank_id\": \"q13-hot-1\", \"operation_id\": \"00000000-0000-4000-8000-000000001312\"}'::jsonb, '2026-02-10 09:12:00+00', NULL, NULL, '2026-02-10 09:12:00+00')"
+   },
+   "dump": true
+  },
+  {
+   "name": "07-claim-w1-idle",
+   "op": "worker_claim_batch",
+   "args": {
+    "worker_id": "w1",
+    "in_flight": {}
+   },
+   "dump": true
+  },
+  {
+   "name": "08-claim-w1-full",
+   "op": "worker_claim_batch",
+   "args": {
+    "worker_id": "w1",
+    "in_flight": {
+     "consolidation": 2,
+     "retain": 1
+    }
+   },
+   "dump": true
+  },
+  {
+   "name": "09-finish-w1-consolidations",
+   "op": "sql",
+   "args": {
+    "sql": "UPDATE async_operations SET status = 'completed', completed_at = '2026-02-10 10:00:00+00' WHERE status = 'processing' AND worker_id = 'w1' AND operation_type = 'consolidation'"
+   }
+  },
+  {
+   "name": "10-claim-w1-retain-busy",
+   "op": "worker_claim_batch",
+   "args": {
+    "worker_id": "w1",
+    "in_flight": {
+     "retain": 1
+    }
+   },
+   "dump": true
+  },
+  {
+   "name": "11-claim-w2-idle",
+   "op": "worker_claim_batch",
+   "args": {
+    "worker_id": "w2",
+    "in_flight": {}
+   },
+   "dump": true
+  },
+  {
+   "name": "12-finish-all",
+   "op": "sql",
+   "args": {
+    "sql": "UPDATE async_operations SET status = 'completed', completed_at = '2026-02-10 10:00:00+00' WHERE status = 'processing'"
+   }
+  },
+  {
+   "name": "13-claim-w1-idle",
+   "op": "worker_claim_batch",
+   "args": {
+    "worker_id": "w1",
+    "in_flight": {}
+   },
+   "dump": true
+  },
+  {
+   "name": "14-claim-w2-one-consolidation",
+   "op": "worker_claim_batch",
+   "args": {
+    "worker_id": "w2",
+    "in_flight": {
+     "consolidation": 1
+    }
+   },
+   "dump": true
+  },
+  {
+   "name": "15-finish-all",
+   "op": "sql",
+   "args": {
+    "sql": "UPDATE async_operations SET status = 'completed', completed_at = '2026-02-10 10:00:00+00' WHERE status = 'processing'"
+   }
+  },
+  {
+   "name": "16-claim-w1-drain",
+   "op": "worker_claim_batch",
+   "args": {
+    "worker_id": "w1",
+    "in_flight": {}
+   },
+   "dump": true
+  },
+  {
+   "name": "17-claim-w2-empty",
+   "op": "worker_claim_batch",
+   "args": {
+    "worker_id": "w2",
+    "in_flight": {}
+   },
+   "dump": true
+  }
+ ]
+}

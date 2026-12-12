@@ -1,0 +1,4 @@
+from_unit_id,to_unit_id,link_type,entity_id,weight,created_at,bank_id
+e57003f5-7fe1-4f49-982a-9af0c416b6d1,e57003f5-7fe1-4f49-982a-9af0c416b6d1,semantic,,1,2026-03-01 09:00:00+00,c03-per-tag
+736ba4f3-48f2-4b32-a2cd-3786ee99bb92,e57003f5-7fe1-4f49-982a-9af0c416b6d1,temporal,,0.9583333333333334,2026-03-01 09:00:00+00,c03-per-tag
+736ba4f3-48f2-4b32-a2cd-3786ee99bb92,736ba4f3-48f2-4b32-a2cd-3786ee99bb92,semantic,,1,2026-03-01 09:00:00+00,c03-per-tag

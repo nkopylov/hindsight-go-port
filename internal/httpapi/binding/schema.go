@@ -90,6 +90,8 @@ const (
 type validator struct {
 	fromAttributes bool
 	exact          exactness
+	// field is the model field being validated, for with-info validators.
+	field string
 }
 
 func (v *validator) seen(e exactness) {
@@ -735,7 +737,10 @@ func (v *validator) model(s *Schema, in any) (any, []ErrorDetail) {
 			out.Fields.Set(f.Name, def)
 			continue
 		}
+		prev := v.field
+		v.field = f.Name
 		val, e := v.validate(f.Schema, raw)
+		v.field = prev
 		if len(e) > 0 {
 			errs = append(errs, withLoc(e, locName)...)
 			continue

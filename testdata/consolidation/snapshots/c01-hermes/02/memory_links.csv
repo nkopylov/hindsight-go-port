@@ -1,0 +1,5 @@
+from_unit_id,to_unit_id,link_type,entity_id,weight,created_at,bank_id
+8267e3f4-b7ab-4abe-9868-61ad4bda6bad,92ffc36c-df86-468d-abd9-a0debf961830,temporal,,0.9999998842592592,2026-03-01 09:00:00+00,c01-hermes
+92ffc36c-df86-468d-abd9-a0debf961830,8267e3f4-b7ab-4abe-9868-61ad4bda6bad,temporal,,0.9999998842592592,2026-03-01 09:00:00+00,c01-hermes
+8267e3f4-b7ab-4abe-9868-61ad4bda6bad,8267e3f4-b7ab-4abe-9868-61ad4bda6bad,semantic,,1,2026-03-01 09:00:00+00,c01-hermes
+92ffc36c-df86-468d-abd9-a0debf961830,92ffc36c-df86-468d-abd9-a0debf961830,semantic,,1,2026-03-01 09:00:00+00,c01-hermes

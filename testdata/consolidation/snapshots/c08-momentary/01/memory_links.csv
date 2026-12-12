@@ -1,0 +1,2 @@
+from_unit_id,to_unit_id,link_type,entity_id,weight,created_at,bank_id
+7d1a11ca-61f2-4bb2-a7f9-cbcb276b8cb3,7d1a11ca-61f2-4bb2-a7f9-cbcb276b8cb3,semantic,,1,2026-03-01 09:00:00+00,c08-momentary

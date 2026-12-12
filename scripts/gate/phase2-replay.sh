@@ -10,6 +10,7 @@
 #
 #   scripts/gate/phase2-replay.sh [--full] [--only R01,S13-long-document,...] [--keep]
 #
+# Binaries come from scripts/harness/build.sh (HS_BIN_DIR passes explicit ones).
 # Output in out/replay/: <scenario>/{py,go,control.json,compare.json,result.json} and summary.json.
 # Run directories are removed after a green scenario unless --keep. Exit 0 only when every scenario
 # run is green.
@@ -17,6 +18,8 @@ set -uo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root" || exit 1
+# shellcheck source=scripts/harness/runcache-lib.sh
+. scripts/harness/runcache-lib.sh # Python (INF.2) and Go (INF.4) results from the cache; HS_NO_CACHE=1 off, HS_CACHE_VERIFY=N rechecks N
 
 only=''
 keep=0
@@ -32,17 +35,17 @@ while [ $# -gt 0 ]; do
 done
 
 registry=recordings/retain-gate.tsv
+heavy=scripts/harness/heavy.sh
 accepted=scripts/gate/phase2-replay.accepted.tsv
 pending=scripts/gate/phase2-replay.pending.tsv
 out=out/replay
-bin=runs/phase2-replay-bin
-mkdir -p "$out" "$bin"
+mkdir -p "$out"
 
 if ! python3 -I scripts/harness/retain_recordings.py --check >"$out/registry.log" 2>&1; then
 	echo "phase2-replay: $registry is stale or a recording is missing (log $out/registry.log)" >&2
 	exit 1
 fi
-if ! { go build -o "$bin/hsrun" ./cmd/hsrun && go build -o "$bin/hindsight-api" ./cmd/hindsight-api; } >"$out/build.log" 2>&1; then
+if ! bin=$(scripts/harness/build.sh 2>"$out/build.log"); then
 	echo "phase2-replay: go build failed (log $out/build.log)" >&2
 	exit 1
 fi
@@ -70,6 +73,7 @@ else
 	while IFS= read -r s; do scenarios+=("$s"); done < <(awk -F'\t' 'NR > 1 {print $1}' "$registry")
 fi
 
+runcache_pick "${scenarios[@]}"
 replay_profile() {
 	awk -F'\t' -v s="$1" 'NR > 1 && $1 == s {print $5}' "$registry"
 }
@@ -113,7 +117,8 @@ gate() {
 		return 0
 	fi
 	profile=$(replay_profile "$s")
-	if ! "$hsrun" repeat --server python --runs 2 --profile "$profile" --mode replay --recordings recordings --drop-pgdata --scenario "$s" --out "$d/py" >"$d/py.log" 2>&1; then
+	runcache_flags "$s"
+	if ! "$heavy" -- "$hsrun" repeat --server python --runs 2 --profile "$profile" --mode replay --recordings recordings --drop-pgdata --scenario "$s" --out "$d/py" "${rc_flags[@]}" >"$d/py.log" 2>&1; then
 		result "$s" fail "python control: runs differ, missed or failed (log $d/py.log)"
 		return 1
 	fi
@@ -122,7 +127,7 @@ gate() {
 		result "$s" fail "python control: run-01 and run-02 differ (log $d/control.log)"
 		return 1
 	fi
-	if ! "$hsrun" run --server go --go-bin "$bin/hindsight-api" --profile "$profile" --mode replay --recordings recordings --drop-pgdata --scenario "$s" --out "$d/go" >"$d/go.log" 2>&1; then
+	if ! "$heavy" -- "$hsrun" run --server go --go-bin "$bin/hindsight-api" --profile "$profile" --mode replay --recordings recordings --drop-pgdata --scenario "$s" --out "$d/go" "${rc_flags[@]}" >"$d/go.log" 2>&1; then
 		result "$s" fail "go run failed or missed (log $d/go.log)"
 		return 1
 	fi

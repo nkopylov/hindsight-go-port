@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
+	"github.com/nkopylov/hindsight-go-port/internal/worker/stage"
 )
 
 // Provider wraps one implementation with the operation's retry defaults, the server-level
@@ -68,6 +69,11 @@ func (p *Provider) Call(ctx context.Context, r Request) (Result, error) {
 
 func (p *Provider) call(ctx context.Context, r Request) (Result, error) {
 	params := p.Params(r)
+	base := "llm." + p.Name + "." + r.Scope
+	if r.ResponseFormat != nil {
+		base += "+structured"
+	}
+	stage.Set(ctx, base+".queued")
 	if p.Impl.SupportsAttemptScopedConcurrency() {
 		params.AttemptPermits = func(ctx context.Context) (func(), error) { return p.acquire(ctx, r.Scope) }
 	} else {
@@ -76,6 +82,7 @@ func (p *Provider) call(ctx context.Context, r Request) (Result, error) {
 			return Result{}, err
 		}
 		defer release()
+		stage.Set(ctx, base)
 	}
 	return p.Impl.Call(ctx, params)
 }

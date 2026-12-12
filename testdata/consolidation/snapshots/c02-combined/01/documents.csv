@@ -1,0 +1,2 @@
+id,bank_id,original_text,content_hash,created_at,updated_at,retain_params,tags,file_storage_key,file_original_name,file_content_type
+bike,c02-combined,Ines Carvalho bought a cargo bike for the school run and the weekly market in Braga.,99eee7ef29c8f41e6089614baa93a646fe86ccfe408c9b12e3c12c203be063b9,2026-03-01 09:00:00+00,2026-03-01 09:00:00+00,"{""event_date"": ""2026-03-02T08:00:00+01:00"", ""observation_scopes"": ""combined""}","{family,transport}",,,

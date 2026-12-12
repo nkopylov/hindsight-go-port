@@ -1,0 +1,5 @@
+from_unit_id,to_unit_id,link_type,entity_id,weight,created_at,bank_id
+efa8b5af-d7ab-41b7-99e5-fc2ef55d2651,efa8b5af-d7ab-41b7-99e5-fc2ef55d2651,semantic,,1,2026-03-01 09:00:00+00,c05-globs
+ee605918-a5ba-441f-81b2-6cdbbb4c5ec8,efa8b5af-d7ab-41b7-99e5-fc2ef55d2651,temporal,,0.9583333333333334,2026-03-01 09:00:00+00,c05-globs
+ee605918-a5ba-441f-81b2-6cdbbb4c5ec8,efa8b5af-d7ab-41b7-99e5-fc2ef55d2651,semantic,,0.7488771677017212,2026-03-01 09:00:00+00,c05-globs
+ee605918-a5ba-441f-81b2-6cdbbb4c5ec8,ee605918-a5ba-441f-81b2-6cdbbb4c5ec8,semantic,,1,2026-03-01 09:00:00+00,c05-globs

@@ -1,0 +1,32 @@
+# Wall-clock ceiling (07 §4.1, 10 §5.5; plan R6): with RETAIN_WALL_TIMEOUT=2 the retain is held at its
+# extraction request past the ceiling; the poller cancels it and fails it outright (no retry), and the batch
+# parent fails with it. wait_until_parked {held: true} waits for that failure before the barrier is released,
+# so the outcome does not depend on timing.
+name: Q10-wall-timeout
+corpus: phase4/qmw
+faults:
+  - {name: hold-extract, scope: llm, match: "Ferreira-Lobo", hold: extract, times: 1}
+steps:
+  - restart_server: {env: {HINDSIGHT_API_RETAIN_WALL_TIMEOUT: "2"}}
+  - name: retain
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/q10-wall/memories
+      body:
+        items:
+          - content: "Inês Ferreira-Lobo restored azulejo tiles on the facade of a bakery in Porto."
+            timestamp: "2026-03-01T08:45:00+00:00"
+            document_id: azulejo
+        async: true
+      capture: {op: operation_id}
+  - wait_held: extract
+  - name: during-hold
+    quiesce: false
+    http: {method: GET, path: "/v1/default/banks/q10-wall/operations/${op}"}
+  - wait_until_parked: {held: true}
+  - release: extract
+  - name: timed-out
+    http: {method: GET, path: "/v1/default/banks/q10-wall/operations/${op}"}
+  - dump:
+  - invariants:

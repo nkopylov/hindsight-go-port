@@ -469,6 +469,12 @@ RP-3, порядок коммита чанков), `PYTHONHASHSEED` не зад�
   сценария H1–H8 (обе стороны): дамп «со сменой» = дамп эталона Python→Python с той же остановкой (точно, политика `hsdump`
   фазы 0); `hsrun invariants` = 0 строк; журнал `_status_log` содержит только переходы из 07 §6; H5′ даёт
   ожидаемую застрявшую строку до `decommission-worker` и 0 после.
+* Факт (2026-12-11, D14): вместо `tools/hshandover` — смешанный парк `hsstress handover8` (H1–H8, плюс H5c —
+  удержанная консолидация, и H5′; 15 сценариев на одной БД, воркеры Python и Go по очереди, эталон — те же шаги на
+  Python-контроле), до и после переключения; репетиция переключения на копии `family` —
+  `deploy/familyclaw/test/handover.sh`. Переключение — `consolidation` в `worker.PortedOnly()`, пин типа задачи без
+  отката — `HINDSIGHT_GO_WORKER_SKIP_TYPES` (DF-DV-35), отличия харнесса от текста выше — H-52, ранбук —
+  `deploy/familyclaw/README.md`, отчёт — `docs/reports/phase-6/P6.2.md`.
 
 ### P6.3 `hindsight-admin` в Go: backup/restore/decommission и кросс-совместимость — CLOUD-OK, 2 агент-дня [фаза 1] — сохранена, к удалению Python (D14)
 

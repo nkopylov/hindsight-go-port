@@ -21,7 +21,7 @@ class Unsupported(Exception):
     pass
 
 
-S, OS, I, OI, F, OF, B, OB, J, L, OL, M, N = "S OS I OI F OF B OB J L OL M N".split()
+S, OS, I, OI, F, OF, B, OB, J, L, OL, M, N, PM = "S OS I OI F OF B OB J L OL M N PM".split()
 GO_TYPE = {
     S: "string",
     OS: "*string",
@@ -35,6 +35,7 @@ GO_TYPE = {
     L: "[]string",
     OL: "*[]string",
     M: "map[string]int",
+    PM: "BankPriority",
 }
 
 
@@ -325,7 +326,7 @@ class Tr:
             "_validate_recall_budget_function": ("validateRecallBudgetFunction", [S], S),
             "_validate_recency_decay_function": ("validateRecencyDecayFunction", [S], S),
             "_env_default_model": ("envDefaultModel", ["E"], OS),
-            "_parse_bank_priority": ("parseBankPriority", [S], M),
+            "_parse_bank_priority": ("parseBankPriority", [S], PM),
             "_parse_observation_scopes_env": ("parseObservationScopesEnv", [OS], J),
             "_parse_default_bank_template": ("parseDefaultBankTemplate", [OS], J),
             "admission_in_flight_for": ("admissionInFlightFor", [I, I, I], I),
@@ -342,7 +343,13 @@ class Tr:
         raise Unsupported(f"call {name}")
 
 
+# dict[str, int] fields whose insertion order reaches SQL.
+ORDERED_DICT_FIELDS = {"worker_consolidation_bank_priority": PM}
+
+
 def field_type(f):
+    if f.name in ORDERED_DICT_FIELDS:
+        return ORDERED_DICT_FIELDS[f.name]
     t = f.type
     s = t if isinstance(t, str) else str(t).replace("typing.", "")
     table = {

@@ -3,11 +3,13 @@ package main
 import (
 	"slices"
 	"testing"
+
+	"github.com/nkopylov/hindsight-go-port/internal/worker"
 )
 
 func TestHybridEnv(t *testing.T) {
 	py := []string{"HINDSIGHT_API_PORT=1000", "HINDSIGHT_API_WORKER_POLL_INTERVAL_MS=50", "HINDSIGHT_API_DATABASE_URL=postgresql://x"}
-	got := hybridEnv(py, 2000)
+	got := hybridEnv(py, 2000, claimPorted)
 	want := []string{"HINDSIGHT_API_PORT=2000", "HINDSIGHT_API_WORKER_POLL_INTERVAL_MS=50", "HINDSIGHT_API_DATABASE_URL=postgresql://x",
 		"HINDSIGHT_API_WORKER_ID=" + hybridGoWorker, "HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY=true"}
 	if !slices.Equal(got, want) {
@@ -15,6 +17,34 @@ func TestHybridEnv(t *testing.T) {
 	}
 	if py[0] != "HINDSIGHT_API_PORT=1000" || len(py) != 3 {
 		t.Fatalf("python env changed: %v", py)
+	}
+	got = hybridEnv(py, 2000, claimExecutable)
+	want = []string{"HINDSIGHT_API_PORT=2000", "HINDSIGHT_API_WORKER_POLL_INTERVAL_MS=50", "HINDSIGHT_API_DATABASE_URL=postgresql://x",
+		"HINDSIGHT_API_WORKER_ID=" + hybridGoWorker, "HSSTRESS_GO_CLAIM=executable"}
+	if !slices.Equal(got, want) {
+		t.Fatalf("go env, executable claim\n got %v\nwant %v", got, want)
+	}
+}
+
+func TestHybridGoClaims(t *testing.T) {
+	ported := worker.PortedOnly().OperationTypes
+	if got := hybridGoClaims(claimPorted); !slices.Equal(got, ported) {
+		t.Fatalf("ported claim %v, want %v", got, ported)
+	}
+	got := hybridGoClaims(claimExecutable)
+	if !slices.Contains(got, "consolidation") || !slices.Equal(got[:len(ported)], ported) {
+		t.Fatalf("executable claim %v: want %v plus consolidation", got, ported)
+	}
+	if n := len(slices.Compact(slices.Sorted(slices.Values(got)))); n != len(got) {
+		t.Fatalf("executable claim %v has duplicates", got)
+	}
+	for _, c := range []string{claimPorted, claimExecutable} {
+		if err := checkHybridClaim(c); err != nil {
+			t.Errorf("%s: %v", c, err)
+		}
+	}
+	if checkHybridClaim("all") == nil {
+		t.Error("claim all accepted")
 	}
 }
 

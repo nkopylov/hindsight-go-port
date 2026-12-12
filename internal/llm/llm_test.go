@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"reflect"
 	"testing"
 	"time"
 
@@ -160,8 +161,8 @@ func TestReplyText(t *testing.T) {
 			t.Errorf("%v: %q %v", c.reply, got, err)
 		}
 	}
-	msgs, err := ReaskMessages([]Message{{"user", "q"}}, "bad", "fix")
-	if err != nil || fmt.Sprint(msgs) != "[{user q} {assistant bad} {user fix}]" {
+	msgs, err := ReaskMessages([]Message{{Role: "user", Content: "q"}}, "bad", "fix")
+	if want := []Message{{Role: "user", Content: "q"}, {Role: "assistant", Content: "bad"}, {Role: "user", Content: "fix"}}; err != nil || !reflect.DeepEqual(msgs, want) {
 		t.Error(msgs, err)
 	}
 }
@@ -260,7 +261,7 @@ func TestProviderTracesFailures(t *testing.T) {
 	}
 	rec := &recorder{}
 	p := &Provider{Name: "openrouter", Model: "m", Impl: &failingImpl{}, Recorder: rec}
-	_, err := p.Call(context.Background(), Request{Messages: []Message{{"user", "q"}}, MaxCompletionTokens: ptr(10),
+	_, err := p.Call(context.Background(), Request{Messages: []Message{{Role: "user", Content: "q"}}, MaxCompletionTokens: ptr(10),
 		ResponseFormat: namedFormat("X")})
 	var re *ResponseError
 	if !errors.As(err, &re) || len(rec.got) != 1 {

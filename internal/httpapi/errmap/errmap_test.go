@@ -7,6 +7,8 @@ import (
 	"testing"
 
 	"github.com/jackc/pgx/v5/pgconn"
+
+	"github.com/nkopylov/hindsight-go-port/internal/llm"
 )
 
 func TestInternal(t *testing.T) {
@@ -30,6 +32,8 @@ func TestInternal(t *testing.T) {
 		{&SurrogateEncodeError{Char: 0xd800, Pos: 3, End: 4}, 400,
 			`Input contains text that cannot be stored: 'utf-8' codec can't encode character '\ud800' in position 3: surrogates not allowed`, ""},
 		{errors.Join(errors.New("a"), &ProviderContentPolicyError{Msg: "refused"}), 422, "refused", ""},
+		{fmt.Errorf("retain: %w", &llm.ContentPolicyError{Msg: "Fact extraction refused", Err: errors.New("blocked")}), 422,
+			"Fact extraction refused", ""},
 		{errors.New("boom"), 500, "boom", ""},
 		{&pgconn.PgError{Code: "23505", Message: "duplicate key"}, 500, "duplicate key", ""},
 	}

@@ -1,0 +1,7 @@
+{"fn": "cron.get_prev", "args": {"expr": "30 23 * * *", "base": "2026-03-05T09:00:00+00:00"}, "expect": "ok"}
+{"fn": "cron.get_prev", "args": {"expr": "61 * * * *", "base": "2026-03-05T09:00:00+00:00"}, "expect": "CroniterBadCronError"}
+{"fn": "cron.fired_since", "args": {"expr": "0 * * * *", "now": "2026-03-05T09:00:00+00:00", "last": "2026-03-05T08:30:00+00:00"}, "expect": "ok"}
+{"fn": "cron.fired_since", "args": {"expr": "61 * * * *", "now": "2026-03-05T09:00:00+00:00"}, "expect": "ok"}
+{"fn": "cron.full_due", "args": {"full_refresh_cron": "0 * * * *", "refresh_cron": "*/5 * * * *", "now": "2026-03-05T09:00:00+00:00", "last_full_refreshed_at": "2026-03-05T07:00:00+00:00", "last_refreshed_at": "2026-03-05T08:58:00+00:00"}, "expect": "ok"}
+{"fn": "cron.full_due", "args": {"full_refresh_cron": "0 * * * *", "refresh_cron": "0 0 * * *", "now": "2026-03-05T09:00:00+00:00", "last_full_refreshed_at": "2026-03-05T07:00:00+00:00", "last_refreshed_at": "2026-03-05T07:00:00+00:00"}, "expect": "ok"}
+{"fn": "cron.full_due", "args": {"full_refresh_cron": "61 * * * *", "refresh_cron": null, "now": "2026-03-05T09:00:00+00:00"}, "expect": "ok"}

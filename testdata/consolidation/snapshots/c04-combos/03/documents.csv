@@ -1,0 +1,2 @@
+id,bank_id,original_text,content_hash,created_at,updated_at,retain_params,tags,file_storage_key,file_original_name,file_content_type
+pilot,c04-combos,Amara Nwosu presented the solar irrigation pilot to the cooperative board in Enugu.,a3c5e4f1dd54bb470891c6b0f994381541a15484bf21abdf167f59772052867b,2026-03-01 09:00:00+00,2026-03-01 09:00:00+00,"{""event_date"": ""2026-03-04T08:00:00+01:00"", ""observation_scopes"": ""all_combinations""}","{enugu,farm,work}",,,

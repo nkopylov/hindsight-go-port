@@ -9,6 +9,9 @@ cache `runs/cache/flashrank` (H-14), `PYTHONHASHSEED=0`, `TZ=UTC`, real clock. C
 
 * `prod/`: production defaults (knowledge banks on: 49 tools on multi).
 * `kb-off/`: `HINDSIGHT_API_ENABLE_KB=false`. It is the Go contract only together with deviation H-11.
+* `kb-off/instructions/`: as `kb-off/` plus `HINDSIGHT_API_MCP_INSTRUCTIONS` (padded, non-ASCII; 02 §4 item 7).
+* `kb-off/enabled-tools/`: as `kb-off/` plus `HINDSIGHT_API_MCP_ENABLED_TOOLS` with spaces, an empty entry, a renamed
+  name, a multi-only tool and an unknown name (02 §5 item 2).
 * Endpoints: `multi` = `/mcp/`, `single` = `/mcp/b1/`, `kb` = `/mcp/kb/k1/`.
 * `<endpoint>-<method>.wire.json`: the JSON-RPC payload exactly as sent (the `data:` line of the one SSE event).
 * `<endpoint>-<method>.http.txt`: status, headers in order (`date`, `mcp-session-id` masked) and the body with

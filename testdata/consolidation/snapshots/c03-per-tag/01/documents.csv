@@ -1,0 +1,2 @@
+id,bank_id,original_text,content_hash,created_at,updated_at,retain_params,tags,file_storage_key,file_original_name,file_content_type
+rowing,c03-per-tag,Tomasz Wierzbicki started rowing lessons on the Vistula with the club Wisla Krakow.,1969e02d74d0ce86eed65ca50d77c6a851dbf9779e296b3a24ec2a224cd4febf,2026-03-01 09:00:00+00,2026-03-01 09:00:00+00,"{""event_date"": ""2026-03-03T08:00:00+01:00"", ""observation_scopes"": ""per_tag""}","{krakow,sport}",,,

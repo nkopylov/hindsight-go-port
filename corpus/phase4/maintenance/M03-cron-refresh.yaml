@@ -1,0 +1,35 @@
+# Scheduled mental-model refresh (07 §8.1): mental_models rows are seeded in SQL (no API refresh runs), the clock
+# passes an hourly boundary and the server starts with the refresh job enabled. mental_models_with_cron finds the
+# cron rows; the valid fired cron is due but its model is not stale (no memory after last_refreshed_at), the
+# not-yet-fired daily cron is not due, the invalid cron is skipped: no refresh is submitted.
+name: M03-cron-refresh
+corpus: phase4/qmw
+steps:
+  - name: retain
+    http:
+      method: POST
+      path: /v1/default/banks/m03-cron/memories
+      body:
+        items:
+          - content: "Mikael Holm walks his border collie along the Pyynikki ridge every morning."
+            timestamp: "2026-02-28T07:00:00+02:00"
+            document_id: walks
+        async: true
+  - advance_clock: {by: 10m}
+  - sql: |
+      INSERT INTO public.mental_models (id, bank_id, name, source_query, content, trigger, last_refreshed_at, created_at)
+      VALUES
+        ('mm-hourly', 'm03-cron', 'Morning routine', 'What does Mikael do in the morning?', 'Walks the dog.',
+         '{"refresh_after_consolidation": false, "refresh_cron": "0 * * * *"}', now(), now()),
+        ('mm-daily', 'm03-cron', 'Daily digest', 'What happened today?', 'Nothing yet.',
+         '{"refresh_after_consolidation": false, "refresh_cron": "30 23 * * *"}', now(), now()),
+        ('mm-invalid', 'm03-cron', 'Broken schedule', 'Who is Mikael?', 'A dog owner.',
+         '{"refresh_after_consolidation": false, "refresh_cron": "61 * * * *"}', now(), now());
+  - advance_clock: {by: 1h}
+  - restart_server: {env: {HINDSIGHT_API_MENTAL_MODEL_REFRESH_TICK_SECONDS: "60"}}
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/m03-cron/operations}
+  - name: mental-models
+    http: {method: GET, path: /v1/default/banks/m03-cron/mental-models}
+  - dump:
+  - invariants:

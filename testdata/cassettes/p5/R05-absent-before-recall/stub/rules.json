@@ -1,0 +1,14 @@
+{
+ "builtin": 1,
+ "rules": [
+  "0: connection_probe",
+  "1: extract_facts",
+  "2: consolidate",
+  "3: reflect+'Who owns the bakery next to the depot?'",
+  "4: reflect+'Who owns the bakery next to the depot?'",
+  "5: reflect+'Who owns the bakery next to the depot?'",
+  "6: reflect+'What grows in the community garden?'",
+  "7: reflect+'What grows in the community garden?'",
+  "8: reflect+'What grows in the community garden?'"
+ ]
+}

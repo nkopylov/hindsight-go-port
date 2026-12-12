@@ -1,0 +1,27 @@
+# Ignored facts (07 §5.6): the answer leaves both facts of the batch out, consolidation re-asks for them at
+# most twice, then marks them no_durable_knowledge; the next retain consolidates normally.
+name: C12-no-durable-knowledge-reask
+corpus: phase4/consolidation
+faults:
+  - {"name": "empty-answer", "scope": "llm", "match": "WHAT AN OBSERVATION IS", "times": 3, "response": {"status": 200, "headers": {"content-type": "application/json"}, "body": {"id": "chatcmpl-fault", "object": "chat.completion", "created": 0, "model": "fault", "choices": [{"index": 0, "message": {"role": "assistant", "content": "{\"facts\": [], \"deletes\": []}", "refusal": null}, "finish_reason": "stop", "logprobs": null}], "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}}}}
+steps:
+  - name: ignored
+    http:
+      method: POST
+      path: /v1/default/banks/c12-reask/memories
+      body: {"items": [{"content": "Ingrid Haldorsen walks her dog along the fjord every morning. Ingrid Haldorsen volunteers at the Bergen aquarium on Saturdays.", "timestamp": "2026-03-12T09:00:00+01:00", "document_id": "ingrid"}], "async": true}
+  - name: after
+    http:
+      method: POST
+      path: /v1/default/banks/c12-reask/memories
+      body: {"items": [{"content": "Ingrid Haldorsen bought a sea kayak for the summer.", "timestamp": "2026-03-12T10:00:00+01:00", "document_id": "kayak"}], "async": true}
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/c12-reask/operations"
+  - name: scopes
+    http:
+      method: GET
+      path: "/v1/default/banks/c12-reask/observations/scopes"
+  - dump:
+  - invariants:

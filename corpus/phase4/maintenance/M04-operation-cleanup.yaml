@@ -1,0 +1,53 @@
+# Operation cleanup (07 §8): with OPERATION_RETENTION_DAYS=1 the startup tick prunes terminal operations older
+# than a day (schemas_with_expired_operations, then one batch per schema); recent rows stay. A batch parent goes
+# in the first pass and its children, guarded while it existed, in the next one (a second start).
+name: M04-operation-cleanup
+corpus: phase4/qmw
+faults:
+  - {name: unauthorized, scope: llm, match: "Saarinen", response: {status: 401}}
+steps:
+  - name: retain-old
+    http:
+      method: POST
+      path: /v1/default/banks/m04-cleanup/memories
+      body:
+        items:
+          - content: "Pekka Laine fixed the roof of the lakeside sauna in Kuopio before winter."
+            timestamp: "2026-02-26T12:00:00+02:00"
+            document_id: roof
+        async: true
+  - name: retain-old-failed
+    http:
+      method: POST
+      path: /v1/default/banks/m04-cleanup/memories
+      body:
+        items:
+          - content: "Aino Saarinen knitted woollen mittens for the whole family in Joensuu."
+            timestamp: "2026-02-26T13:00:00+02:00"
+            document_id: mittens
+        async: true
+  - advance_clock: {by: 3d}
+  - name: retain-new
+    http:
+      method: POST
+      path: /v1/default/banks/m04-cleanup/memories
+      body:
+        items:
+          - content: "Pekka Laine took his grandchildren ice fishing on the frozen lake near Kuopio."
+            timestamp: "2026-03-04T09:00:00+02:00"
+            document_id: fishing
+        async: true
+  - restart_server:
+      env:
+        HINDSIGHT_API_OPERATION_RETENTION_DAYS: "1"
+        HINDSIGHT_API_OPERATION_CLEANUP_INTERVAL_SECONDS: "900"
+  - name: after-first-pass
+    http: {method: GET, path: /v1/default/banks/m04-cleanup/operations}
+  - restart_server:
+      env:
+        HINDSIGHT_API_OPERATION_RETENTION_DAYS: "1"
+        HINDSIGHT_API_OPERATION_CLEANUP_INTERVAL_SECONDS: "900"
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/m04-cleanup/operations}
+  - dump:
+  - invariants:

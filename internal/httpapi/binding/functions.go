@@ -23,13 +23,19 @@ func (v *validator) function(s *Schema, in any) (any, []ErrorDetail) {
 	if !ok {
 		return nil, errUnsupported("validator "+s.Function.Name, in)
 	}
+	fi := s.Function
+	if fi.Type == "with-info" && v.field != "" {
+		c := *fi
+		c.FieldName = v.field
+		fi = &c
+	}
 	switch s.Type {
 	case "function-after":
 		out, errs := v.validate(s.Schema, in)
 		if len(errs) > 0 {
 			return nil, errs
 		}
-		res, errs := fn(s.Function, out)
+		res, errs := fn(fi, out)
 		for i := range errs {
 			if len(errs[i].Loc) == 0 {
 				errs[i].Input = in
@@ -37,14 +43,14 @@ func (v *validator) function(s *Schema, in any) (any, []ErrorDetail) {
 		}
 		return res, errs
 	case "function-before":
-		out, errs := fn(s.Function, in)
+		out, errs := fn(fi, in)
 		if len(errs) > 0 {
 			return nil, errs
 		}
 		return v.validate(s.Schema, out)
 	case "function-plain":
 		v.seen(lax)
-		return fn(s.Function, in)
+		return fn(fi, in)
 	}
 	return nil, errUnsupported(s.Type+" "+s.Function.Name, in)
 }

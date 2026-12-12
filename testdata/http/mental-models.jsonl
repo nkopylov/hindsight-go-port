@@ -1,0 +1,98 @@
+{"id": "setup-put-mm-a", "method": "PUT", "path": "/v1/default/banks/mm-a", "json": {}}
+{"id": "setup-put-mm-empty", "method": "PUT", "path": "/v1/default/banks/mm-empty", "json": {}}
+{"id": "list-missing-bank", "method": "GET", "path": "/v1/default/banks/mm-missing/mental-models"}
+{"id": "list-empty", "method": "GET", "path": "/v1/default/banks/mm-empty/mental-models"}
+{"id": "get-missing-bank", "method": "GET", "path": "/v1/default/banks/mm-missing/mental-models/m1"}
+{"id": "history-missing-bank", "method": "GET", "path": "/v1/default/banks/mm-missing/mental-models/m1/history"}
+{"id": "create-generated-id", "method": "POST", "path": "/v1/default/banks/mm-empty/mental-models", "json": {"name": "Generated", "source_query": "What is generated?"}, "save": {"gen": "mental_model_id"}}
+{"id": "get-generated", "method": "GET", "path": "/v1/default/banks/mm-empty/mental-models/${gen}"}
+{"id": "create-m1", "method": "POST", "path": "/v1/default/banks/mm-a/mental-models", "json": {"id": "m1", "name": "Team prefs", "source_query": "How does the team work?", "tags": ["a"], "trigger": {"refresh_after_consolidation": true}}}
+{"id": "create-m2", "method": "POST", "path": "/v1/default/banks/mm-a/mental-models", "json": {"id": "m2", "name": "Scoped", "source_query": "What about b?", "tags": ["a", "b"], "max_tokens": 4096, "trigger": {"mode": "delta", "refresh_cron": " 0 * * * * ", "fact_types": ["world", "observation"], "tags_match": "all", "tag_groups": [{"tags": ["x"]}, {"and": [{"tags": ["y"], "match": "all_strict"}, {"not": {"tags": ["z"]}}]}], "response_schema": {"type": "object", "properties": {"summary": {"type": "string"}}, "required": ["summary"]}, "keep_trace": true}}}
+{"id": "create-m3", "method": "POST", "path": "/v1/default/banks/mm-a/mental-models", "json": {"id": "m3", "name": "Unicode été ☃", "source_query": "q3", "max_tokens": 512, "tags": []}}
+{"id": "create-m1-again", "method": "POST", "path": "/v1/default/banks/mm-a/mental-models", "json": {"id": "m1", "name": "dup", "source_query": "dup"}}
+{"id": "create-new-bank", "method": "POST", "path": "/v1/default/banks/mm-new/mental-models", "json": {"id": "n1", "name": "In a new bank", "source_query": "q"}}
+{"id": "get-new-bank", "method": "GET", "path": "/v1/default/banks/mm-new"}
+{"id": "create-empty-id", "method": "POST", "path": "/v1/default/banks/mm-empty/mental-models", "json": {"id": "", "name": "Empty id", "source_query": "q"}}
+{"id": "create-slash-id", "method": "POST", "path": "/v1/default/banks/mm-a/mental-models", "json": {"id": "a/b", "name": "x", "source_query": "q"}}
+{"id": "create-control-id", "method": "POST", "path": "/v1/default/banks/mm-a/mental-models", "json": {"id": "a\u0001b", "name": "x", "source_query": "q"}}
+{"id": "create-both-triggers", "method": "POST", "path": "/v1/default/banks/mm-a/mental-models", "json": {"name": "x", "source_query": "q", "trigger": {"refresh_after_consolidation": true, "refresh_cron": "0 * * * *"}}}
+{"id": "create-empty-fact-types", "method": "POST", "path": "/v1/default/banks/mm-a/mental-models", "json": {"name": "x", "source_query": "q", "trigger": {"fact_types": []}}}
+{"id": "create-bad-cron", "method": "POST", "path": "/v1/default/banks/mm-a/mental-models", "json": {"name": "x", "source_query": "q", "trigger": {"refresh_cron": "every day"}}}
+{"id": "create-bad-full-cron", "method": "POST", "path": "/v1/default/banks/mm-a/mental-models", "json": {"name": "x", "source_query": "q", "trigger": {"full_refresh_cron": "61 * * * *"}}}
+{"id": "create-blank-cron", "method": "POST", "path": "/v1/default/banks/mm-a/mental-models", "json": {"id": "m4", "name": "Blank cron", "source_query": "q", "trigger": {"refresh_cron": "   ", "refresh_after_consolidation": true}}}
+{"id": "create-fuzzy-groups", "method": "POST", "path": "/v1/default/banks/mm-a/mental-models", "json": {"name": "x", "source_query": "q", "trigger": {"tag_groups": [{"or": [{"tags": ["a"], "resolve": "fuzzy"}]}]}}}
+{"id": "create-schema-not-object", "method": "POST", "path": "/v1/default/banks/mm-a/mental-models", "json": {"name": "x", "source_query": "q", "trigger": {"response_schema": {"type": "array", "properties": {"a": {}}}}}}
+{"id": "create-schema-no-props", "method": "POST", "path": "/v1/default/banks/mm-a/mental-models", "json": {"name": "x", "source_query": "q", "trigger": {"response_schema": {"type": "object"}}}}
+{"id": "create-schema-bad-type", "method": "POST", "path": "/v1/default/banks/mm-a/mental-models", "json": {"name": "x", "source_query": "q", "trigger": {"response_schema": {"properties": {"a": {"type": "date"}}}}}}
+{"id": "create-schema-bad-required", "method": "POST", "path": "/v1/default/banks/mm-a/mental-models", "json": {"name": "x", "source_query": "q", "trigger": {"response_schema": {"properties": {"a": {"type": "string"}}, "required": ["b", "c"]}}}}
+{"id": "create-low-max-tokens", "method": "POST", "path": "/v1/default/banks/mm-a/mental-models", "json": {"name": "x", "source_query": "q", "max_tokens": 10}}
+{"id": "list-default", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models"}
+{"id": "list-content", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models?detail=content"}
+{"id": "list-full", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models?detail=full"}
+{"id": "list-config", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models?detail=config"}
+{"id": "list-tag-a", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models?tags=a"}
+{"id": "list-tags-all", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models?tags=a&tags=b&tags_match=all"}
+{"id": "list-tags-exact", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models?tags=a&tags_match=exact"}
+{"id": "list-tags-any-b", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models?tags=b&tags=zz&tags_match=any"}
+{"id": "list-page", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models?limit=1&offset=1"}
+{"id": "list-past-end", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models?offset=50"}
+{"id": "list-trimmed", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models?limit=5000"}
+{"id": "list-exclude-pages", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models?exclude_pages=true"}
+{"id": "list-exclude-knowledge-pages", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models?exclude_knowledge_pages=true"}
+{"id": "list-bad-limit", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models?limit=0"}
+{"id": "list-bad-offset", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models?offset=-1"}
+{"id": "list-alias", "method": "GET", "path": "/v1/default/banks/mm-new/mental-models"}
+{"id": "get-m1", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models/m1"}
+{"id": "get-m2", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models/m2"}
+{"id": "get-m3", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models/m3"}
+{"id": "get-m4", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models/m4"}
+{"id": "get-m1-metadata", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models/m1?detail=metadata"}
+{"id": "get-m2-content", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models/m2?detail=content"}
+{"id": "get-bad-detail", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models/m1?detail=everything"}
+{"id": "get-missing", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models/nope"}
+{"id": "get-other-bank", "method": "GET", "path": "/v1/default/banks/mm-empty/mental-models/m1"}
+{"id": "history-m1", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models/m1/history"}
+{"id": "history-missing", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models/nope/history"}
+{"id": "patch-m1-name", "method": "PATCH", "path": "/v1/default/banks/mm-a/mental-models/m1", "json": {"name": "Team preferences"}}
+{"id": "patch-m1-source-tags", "method": "PATCH", "path": "/v1/default/banks/mm-a/mental-models/m1", "json": {"source_query": "How does the team prefer to work?", "tags": ["a", "c"], "max_tokens": 1024}}
+{"id": "patch-m1-cron", "method": "PATCH", "path": "/v1/default/banks/mm-a/mental-models/m1", "json": {"trigger": {"refresh_cron": "*/5 * * * *"}}}
+{"id": "patch-m2-consolidation", "method": "PATCH", "path": "/v1/default/banks/mm-a/mental-models/m2", "json": {"trigger": {"refresh_after_consolidation": true}}}
+{"id": "patch-m3-trigger-mode", "method": "PATCH", "path": "/v1/default/banks/mm-a/mental-models/m3", "json": {"trigger": {"mode": "delta", "tag_groups": [{"or": [{"tags": ["q"]}, {"tags": ["r"], "match": "any"}]}]}}}
+{"id": "patch-m3-empty", "method": "PATCH", "path": "/v1/default/banks/mm-a/mental-models/m3", "json": {}}
+{"id": "patch-m3-null-tags", "method": "PATCH", "path": "/v1/default/banks/mm-a/mental-models/m3", "json": {"tags": null, "name": null}}
+{"id": "patch-both-triggers", "method": "PATCH", "path": "/v1/default/banks/mm-a/mental-models/m3", "json": {"trigger": {"refresh_after_consolidation": true, "refresh_cron": "0 * * * *"}}}
+{"id": "patch-bad-max-tokens", "method": "PATCH", "path": "/v1/default/banks/mm-a/mental-models/m3", "json": {"max_tokens": 9000}}
+{"id": "patch-missing", "method": "PATCH", "path": "/v1/default/banks/mm-a/mental-models/nope", "json": {"name": "x"}}
+{"id": "get-m1-after-patch", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models/m1"}
+{"id": "get-m2-after-patch", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models/m2"}
+{"id": "get-m3-after-patch", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models/m3"}
+{"id": "clear-m2", "method": "POST", "path": "/v1/default/banks/mm-a/mental-models/m2/clear"}
+{"id": "clear-missing", "method": "POST", "path": "/v1/default/banks/mm-a/mental-models/nope/clear"}
+{"id": "get-m2-after-clear", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models/m2?detail=full"}
+{"id": "delete-m3", "method": "DELETE", "path": "/v1/default/banks/mm-a/mental-models/m3"}
+{"id": "delete-m3-again", "method": "DELETE", "path": "/v1/default/banks/mm-a/mental-models/m3"}
+{"id": "delete-missing-bank", "method": "DELETE", "path": "/v1/default/banks/mm-missing/mental-models/m3"}
+{"id": "list-after-delete", "method": "GET", "path": "/v1/default/banks/mm-a/mental-models?detail=full"}
+{"id": "operations-mm-a", "method": "GET", "path": "/v1/default/banks/mm-a/operations"}
+{"id": "seeded-m01-list", "method": "GET", "path": "/v1/default/banks/p5-m01/mental-models"}
+{"id": "seeded-m01-list-full", "method": "GET", "path": "/v1/default/banks/p5-m01/mental-models?detail=full"}
+{"id": "seeded-m01-get", "method": "GET", "path": "/v1/default/banks/p5-m01/mental-models/garden"}
+{"id": "seeded-m01-get-full", "method": "GET", "path": "/v1/default/banks/p5-m01/mental-models/garden?detail=full"}
+{"id": "seeded-m01-history", "method": "GET", "path": "/v1/default/banks/p5-m01/mental-models/garden/history"}
+{"id": "seeded-m02-list-content", "method": "GET", "path": "/v1/default/banks/p5-m02/mental-models?detail=content"}
+{"id": "seeded-m02-list-full", "method": "GET", "path": "/v1/default/banks/p5-m02/mental-models?detail=full&exclude_pages=true"}
+{"id": "seeded-m02-get-full", "method": "GET", "path": "/v1/default/banks/p5-m02/mental-models/music?detail=full"}
+{"id": "seeded-m02-history", "method": "GET", "path": "/v1/default/banks/p5-m02/mental-models/music/history"}
+{"id": "seeded-m03-list-full", "method": "GET", "path": "/v1/default/banks/p5-m03/mental-models?detail=full"}
+{"id": "seeded-m03-get-full", "method": "GET", "path": "/v1/default/banks/p5-m03/mental-models/trips?detail=full"}
+{"id": "seeded-m03-get-config", "method": "GET", "path": "/v1/default/banks/p5-m03/mental-models/trips?detail=config"}
+{"id": "seeded-m03-history", "method": "GET", "path": "/v1/default/banks/p5-m03/mental-models/trips/history"}
+{"id": "seeded-m03-patch-name", "method": "PATCH", "path": "/v1/default/banks/p5-m03/mental-models/trips", "json": {"name": "Rasmus journeys"}}
+{"id": "seeded-m03-patch-trigger", "method": "PATCH", "path": "/v1/default/banks/p5-m03/mental-models/trips", "json": {"trigger": {"mode": "full", "refresh_cron": "0 6 * * *"}}}
+{"id": "seeded-m03-get-after-patch", "method": "GET", "path": "/v1/default/banks/p5-m03/mental-models/trips?detail=full"}
+{"id": "seeded-m03-history-after-patch", "method": "GET", "path": "/v1/default/banks/p5-m03/mental-models/trips/history"}
+{"id": "seeded-m02-clear", "method": "POST", "path": "/v1/default/banks/p5-m02/mental-models/music/clear"}
+{"id": "seeded-m02-get-after-clear", "method": "GET", "path": "/v1/default/banks/p5-m02/mental-models/music?detail=full"}
+{"id": "seeded-m02-history-after-clear", "method": "GET", "path": "/v1/default/banks/p5-m02/mental-models/music/history"}
+{"id": "seeded-m01-delete", "method": "DELETE", "path": "/v1/default/banks/p5-m01/mental-models/garden"}
+{"id": "seeded-m01-list-after-delete", "method": "GET", "path": "/v1/default/banks/p5-m01/mental-models?detail=full"}

@@ -3,7 +3,7 @@
 Usage (via spend.sh): spend.sh [--no-live]
 Env: SPEND_LEDGER (default ~/.config/hindsight-go-port/spend.json),
      OPENROUTER_ENV_FILE (default ~/.config/hindsight-go-port/openrouter.env),
-     SPEND_BASELINE_USD (key usage before phase 0, default 8.219890621), SPEND_CAP_USD (default 10).
+     SPEND_BASELINE_USD (key usage before phase 0, default 8.219890621), SPEND_CAP_USD (default 13.50, the cap agreed for dogfood-2).
 Only numbers are printed; the key is read from the env file and sent only to openrouter.ai.
 """
 
@@ -14,7 +14,7 @@ import urllib.request
 
 CFG = os.path.expanduser("~/.config/hindsight-go-port")
 BASELINE = float(os.environ.get("SPEND_BASELINE_USD", "8.219890621"))
-CAP = float(os.environ.get("SPEND_CAP_USD", "10"))
+CAP = float(os.environ.get("SPEND_CAP_USD", "13.50"))
 
 
 def read_key(path):

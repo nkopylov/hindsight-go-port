@@ -1,0 +1,43 @@
+# Delivery retries (07 §9, F12): the webhook points at a closed loopback port, so each attempt fails and the
+# delivery is rescheduled by RETRY_DELAYS [5, 300, 1800, 7200, 18000]; result_metadata is replaced on every
+# attempt and the sixth failure marks the delivery failed.
+name: W04-delivery-retries
+corpus: phase4/qmw
+tags: [delivery]
+steps:
+  - name: webhook
+    http:
+      method: POST
+      path: /v1/default/banks/w04-retries/webhooks
+      body: {url: "http://127.0.0.1:9/hook", event_types: [retain.completed]}
+      expect: 201
+      capture: {hook: id}
+  - name: retain
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/w04-retries/memories
+      body:
+        items:
+          - content: "Efua Asante runs a cocoa cooperative with twelve farmers near Kumasi."
+            timestamp: "2026-02-23T08:00:00+00:00"
+            document_id: cocoa
+        async: true
+  - wait_until_parked:
+  - name: after-first-attempt
+    http: {method: GET, path: "/v1/default/banks/w04-retries/webhooks/${hook}/deliveries"}
+  - advance_clock_past_retry: {until_parked: true}
+    quiesce: false
+  - advance_clock_past_retry: {until_parked: true}
+    quiesce: false
+  - advance_clock_past_retry: {until_parked: true}
+    quiesce: false
+  - name: after-fourth-attempt
+    http: {method: GET, path: "/v1/default/banks/w04-retries/webhooks/${hook}/deliveries"}
+  - advance_clock_past_retry: {until_parked: true}
+    quiesce: false
+  - advance_clock_past_retry:
+  - name: failed
+    http: {method: GET, path: "/v1/default/banks/w04-retries/webhooks/${hook}/deliveries"}
+  - dump:
+  - invariants:

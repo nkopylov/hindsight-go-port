@@ -65,3 +65,65 @@
   tools missing vs 02: get_knowledge_bank, delete_knowledge_bank, search_knowledge_bank, ingest_knowledge_text, list_knowledge_documents, get_knowledge_document, delete_knowledge_document, list_knowledge_tags
   initialize.capabilities.experimental removed
   initialize.capabilities.extensions removed
+
+## kb-off/instructions/multi: 39 tools (02: 49)
+  tools missing vs 02: list_knowledge_banks, create_knowledge_bank, get_knowledge_bank, delete_knowledge_bank, search_knowledge_bank, ingest_knowledge_text, list_knowledge_documents, get_knowledge_document, delete_knowledge_document, list_knowledge_tags
+  every common tool gains "title" = name title-cased (39 tools)
+  order of common keys at tool.* (37x): ['name', 'description', 'inputSchema', 'annotations', '_meta'] -> ['_meta', 'annotations', 'description', 'inputSchema', 'name']
+  order of common keys at tool.* (2x): ['name', 'description', 'inputSchema', 'outputSchema', 'annotations', '_meta'] -> ['_meta', 'annotations', 'description', 'inputSchema', 'name', 'outputSchema']
+  order of common keys at tool.*.annotations (21x): ['readOnlyHint', 'destructiveHint', 'openWorldHint'] -> ['destructiveHint', 'openWorldHint', 'readOnlyHint']
+  order of common keys at tool.*.annotations (18x): ['readOnlyHint', 'openWorldHint'] -> ['openWorldHint', 'readOnlyHint']
+  order of common keys at tool.*.inputSchema (26x): ['additionalProperties', 'properties', 'required', 'type'] -> ['properties', 'required', 'type', 'additionalProperties']
+  order of common keys at tool.*.inputSchema (13x): ['additionalProperties', 'properties', 'type'] -> ['properties', 'type', 'additionalProperties']
+  order of common keys at tool.*.outputSchema (2x): ['additionalProperties', 'type'] -> ['type', 'additionalProperties']
+  initialize.capabilities.experimental removed
+  initialize.capabilities.extensions removed
+  tool.retain.description: "Store important information to long-term memory.\n\nUse this tool PROACTIVELY whenever the user shares:\n- Personal facts, preferences, or interests\n- Important events or milestones\n- User history, -> "Store important information to long-term memory.\n\nUse this tool PROACTIVELY whenever the user shares:\n- Personal facts, preferences, or interests\n- Important events or milestones\n- User history,
+  tool.recall.description: "Search memories to provide personalized, context-aware responses.\n\nUse this tool PROACTIVELY to:\n- Check user's preferences before making suggestions\n- Recall user's history to provide continuity -> "Search memories to provide personalized, context-aware responses.\n\nUse this tool PROACTIVELY to:\n- Check user's preferences before making suggestions\n- Recall user's history to provide continuity
+
+## kb-off/instructions/single: 36 tools (02: 36)
+  every common tool gains "title" = name title-cased (36 tools)
+  order of common keys at tool.* (36x): ['name', 'description', 'inputSchema', 'outputSchema', 'annotations', '_meta'] -> ['_meta', 'annotations', 'description', 'inputSchema', 'name', 'outputSchema']
+  order of common keys at tool.*.annotations (20x): ['readOnlyHint', 'destructiveHint', 'openWorldHint'] -> ['destructiveHint', 'openWorldHint', 'readOnlyHint']
+  order of common keys at tool.*.annotations (16x): ['readOnlyHint', 'openWorldHint'] -> ['openWorldHint', 'readOnlyHint']
+  order of common keys at tool.*.inputSchema (25x): ['additionalProperties', 'properties', 'required', 'type'] -> ['properties', 'required', 'type', 'additionalProperties']
+  order of common keys at tool.*.inputSchema (11x): ['additionalProperties', 'properties', 'type'] -> ['properties', 'type', 'additionalProperties']
+  order of common keys at tool.*.outputSchema (36x): ['additionalProperties', 'type'] -> ['type', 'additionalProperties']
+  initialize.capabilities.experimental removed
+  initialize.capabilities.extensions removed
+  tool.retain.description: "Store important information to long-term memory.\n\nUse this tool PROACTIVELY whenever the user shares:\n- Personal facts, preferences, or interests\n- Important events or milestones\n- User history, -> "Store important information to long-term memory.\n\nUse this tool PROACTIVELY whenever the user shares:\n- Personal facts, preferences, or interests\n- Important events or milestones\n- User history,
+  tool.recall.description: "Search memories to provide personalized, context-aware responses.\n\nUse this tool PROACTIVELY to:\n- Check user's preferences before making suggestions\n- Recall user's history to provide continuity -> "Search memories to provide personalized, context-aware responses.\n\nUse this tool PROACTIVELY to:\n- Check user's preferences before making suggestions\n- Recall user's history to provide continuity
+
+## kb-off/instructions/kb: 0 tools (02: 8)
+  tools missing vs 02: get_knowledge_bank, delete_knowledge_bank, search_knowledge_bank, ingest_knowledge_text, list_knowledge_documents, get_knowledge_document, delete_knowledge_document, list_knowledge_tags
+  initialize.capabilities.experimental removed
+  initialize.capabilities.extensions removed
+
+## kb-off/enabled-tools/multi: 4 tools (02: 49)
+  tools missing vs 02: sync_retain, reflect, create_bank, list_mental_models, get_mental_model, create_mental_model, update_mental_model, delete_mental_model, refresh_mental_model, clear_mental_model, list_directives, create_directive, delete_directive, list_memories, get_memory, update_memory, invalidate_memory, list_documents, get_document, delete_document, list_operations, get_operation, cancel_operation, list_tags, get_bank, get_bank_stats, update_bank, delete_bank, clear_memories, get_page_tree, get_page, create_page_folder, create_page, update_page_node, delete_page_node, list_knowledge_banks, create_knowledge_bank, get_knowledge_bank, delete_knowledge_bank, search_knowledge_bank, ingest_knowledge_text, list_knowledge_documents, get_knowledge_document, delete_knowledge_document, list_knowledge_tags
+  every common tool gains "title" = name title-cased (4 tools)
+  order of common keys at tool.* (3x): ['name', 'description', 'inputSchema', 'annotations', '_meta'] -> ['_meta', 'annotations', 'description', 'inputSchema', 'name']
+  order of common keys at tool.* (1x): ['name', 'description', 'inputSchema', 'outputSchema', 'annotations', '_meta'] -> ['_meta', 'annotations', 'description', 'inputSchema', 'name', 'outputSchema']
+  order of common keys at tool.*.annotations (1x): ['readOnlyHint', 'destructiveHint', 'openWorldHint'] -> ['destructiveHint', 'openWorldHint', 'readOnlyHint']
+  order of common keys at tool.*.annotations (3x): ['readOnlyHint', 'openWorldHint'] -> ['openWorldHint', 'readOnlyHint']
+  order of common keys at tool.*.inputSchema (3x): ['additionalProperties', 'properties', 'required', 'type'] -> ['properties', 'required', 'type', 'additionalProperties']
+  order of common keys at tool.*.inputSchema (1x): ['additionalProperties', 'properties', 'type'] -> ['properties', 'type', 'additionalProperties']
+  order of common keys at tool.*.outputSchema (1x): ['additionalProperties', 'type'] -> ['type', 'additionalProperties']
+  initialize.capabilities.experimental removed
+  initialize.capabilities.extensions removed
+
+## kb-off/enabled-tools/single: 3 tools (02: 36)
+  tools missing vs 02: sync_retain, reflect, list_mental_models, get_mental_model, create_mental_model, update_mental_model, delete_mental_model, refresh_mental_model, clear_mental_model, list_directives, create_directive, delete_directive, list_memories, get_memory, update_memory, invalidate_memory, list_documents, get_document, delete_document, list_operations, get_operation, cancel_operation, list_tags, get_bank, update_bank, delete_bank, clear_memories, get_page_tree, get_page, create_page_folder, create_page, update_page_node, delete_page_node
+  every common tool gains "title" = name title-cased (3 tools)
+  order of common keys at tool.* (3x): ['name', 'description', 'inputSchema', 'outputSchema', 'annotations', '_meta'] -> ['_meta', 'annotations', 'description', 'inputSchema', 'name', 'outputSchema']
+  order of common keys at tool.*.annotations (1x): ['readOnlyHint', 'destructiveHint', 'openWorldHint'] -> ['destructiveHint', 'openWorldHint', 'readOnlyHint']
+  order of common keys at tool.*.annotations (2x): ['readOnlyHint', 'openWorldHint'] -> ['openWorldHint', 'readOnlyHint']
+  order of common keys at tool.*.inputSchema (3x): ['additionalProperties', 'properties', 'required', 'type'] -> ['properties', 'required', 'type', 'additionalProperties']
+  order of common keys at tool.*.outputSchema (3x): ['additionalProperties', 'type'] -> ['type', 'additionalProperties']
+  initialize.capabilities.experimental removed
+  initialize.capabilities.extensions removed
+
+## kb-off/enabled-tools/kb: 0 tools (02: 8)
+  tools missing vs 02: get_knowledge_bank, delete_knowledge_bank, search_knowledge_bank, ingest_knowledge_text, list_knowledge_documents, get_knowledge_document, delete_knowledge_document, list_knowledge_tags
+  initialize.capabilities.experimental removed
+  initialize.capabilities.extensions removed

@@ -15,7 +15,8 @@ import (
 // BankDeletedError is a background job whose bank was deleted (or replaced) while it ran.
 type BankDeletedError struct{ Msg string }
 
-func (e *BankDeletedError) Error() string { return e.Msg }
+func (e *BankDeletedError) Error() string   { return e.Msg }
+func (e *BankDeletedError) PyClass() string { return "BankDeletedError" }
 
 type jobBank struct{ bankID, internalID string }
 

@@ -1,0 +1,2 @@
+id,observation_id,bank_id,content,changed_at
+1,0e751a20-2cba-44d9-a2c0-8729f340e5ee,c05-globs,"{""previous_tags"": [""topic:devops"", ""user:lukas""], ""previous_text"": ""Lukas Brandauer switched the team's deployment pipeline to signed container images."", ""new_source_memory_ids"": [""efa8b5af-d7ab-41b7-99e5-fc2ef55d2651""], ""previous_mentioned_at"": ""2026-03-05T07:00:00+00:00"", ""previous_occurred_end"": null, ""previous_occurred_start"": null}",2026-03-01 09:00:00+00

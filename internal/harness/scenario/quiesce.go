@@ -43,8 +43,12 @@ type Quiescer struct {
 
 // WaitOptions relax what counts as quiet.
 type WaitOptions struct {
-	AllowPending     bool // the worker is off (WORKER_ENABLED=false): pending rows never drain
-	AllowFutureRetry bool // pending rows with next_retry_at after the clock file are settled, not fatal
+	AllowPending bool // the worker is off (WORKER_ENABLED=false): pending rows never drain
+	// AllowFutureRetry: pending rows with next_retry_at after the clock file are settled, not fatal, and
+	// so are pending rows without a task payload (a batch parent waiting for such a child), which no claim takes.
+	AllowFutureRetry bool
+	Parked           bool // wait_until_parked: AllowFutureRetry, and the parked rows are reported
+	AllowHeld        bool // a request held at a barrier counts as settled instead of failing the wait
 }
 
 // Op is a non-terminal async_operations row.
@@ -55,6 +59,7 @@ type Op struct {
 	NextRetryAt  *time.Time `json:"next_retry_at,omitempty"`
 	RetryCount   int        `json:"retry_count"`
 	ErrorMessage string     `json:"error_message,omitempty"`
+	NoPayload    bool       `json:"no_payload,omitempty"`
 }
 
 // FutureRetryError reports pending rows that a frozen clock never makes ready
@@ -84,6 +89,25 @@ var ErrNotQuiescent = errors.New("not quiescent")
 
 // Wait polls until the server is quiescent.
 func (q *Quiescer) Wait(ctx context.Context, o WaitOptions) error {
+	_, err := q.wait(ctx, o)
+	return err
+}
+
+// WaitParked waits until the server is parked (wait_until_parked): no proxy request in flight, no
+// processing row, and no pending row a claim could take. It returns the parked pending rows: those
+// with a next_retry_at after the clock file or without a task payload. With no processing row, a
+// ready row blocked by a serialization peer has an older ready peer, which a claim could take, so
+// the serialization predicates need no separate check.
+func (q *Quiescer) WaitParked(ctx context.Context, allowPending bool) ([]Op, error) {
+	return q.wait(ctx, WaitOptions{AllowPending: allowPending, Parked: true})
+}
+
+// ErrBarrierHeld is wrapped by a wait that finds a proxy request held at a barrier: nothing goes
+// quiet until a release step lets it go.
+var ErrBarrierHeld = errors.New("request held at an hsreplay barrier")
+
+func (q *Quiescer) wait(ctx context.Context, o WaitOptions) ([]Op, error) {
+	o.AllowFutureRetry = o.AllowFutureRetry || o.Parked
 	poll, idle, timeout := q.Poll, q.Idle, q.Timeout
 	if poll == 0 {
 		poll = 300 * time.Millisecond
@@ -101,44 +125,52 @@ func (q *Quiescer) Wait(ctx context.Context, o WaitOptions) error {
 	for {
 		now, err := q.Now()
 		if err != nil {
-			return err
+			return nil, err
 		}
 		ops, err := q.busyOps(ctx)
 		if err != nil {
-			return err
+			return nil, err
 		}
-		var future []Op
+		var future, parked []Op
 		busy := []string{}
 		for _, op := range ops {
 			switch {
 			case op.Status == "pending" && slices.Contains(q.Held, op.Type):
 			case op.Status == "pending" && op.NextRetryAt != nil && op.NextRetryAt.After(now):
 				switch {
+				case o.Parked:
+					parked = append(parked, op)
 				case q.RealClock && !o.AllowFutureRetry:
 					busy = append(busy, op.Type+"/pending-retry")
 				case !o.AllowFutureRetry:
 					future = append(future, op)
 				}
+			case op.Status == "pending" && o.AllowFutureRetry && op.NoPayload:
+				parked = append(parked, op)
 			case op.Status == "pending" && o.AllowPending:
 			default:
 				busy = append(busy, op.Type+"/"+op.Status)
 			}
 		}
 		if len(future) > 0 {
-			return &FutureRetryError{Now: now, Ops: future}
+			return nil, &FutureRetryError{Now: now, Ops: future}
 		}
 		counts, err := q.rowCounts(ctx)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		proxyQuiet := true
 		if q.Proxy != nil {
 			st := q.Proxy()
-			proxyQuiet = st.InFlight == 0 && time.Duration(st.IdleMS)*time.Millisecond >= idle
+			if st.Held > 0 && !o.AllowHeld {
+				return nil, fmt.Errorf("%w: %d request(s); release the barrier before waiting", ErrBarrierHeld, st.Held)
+			}
+			// IdleMS stays 0 while a held request is in flight; the two equal polls below stand in for it.
+			proxyQuiet = st.InFlight == st.Held && (st.Held > 0 || time.Duration(st.IdleMS)*time.Millisecond >= idle)
 		}
 		quiet := proxyQuiet && len(busy) == 0
 		if quiet && prevQuiet && maps.Equal(prev, counts) {
-			return nil
+			return parked, nil
 		}
 		state := fmt.Sprintf("proxy_quiet=%t busy=%v", proxyQuiet, busy)
 		if q.Progress != nil && state != lastState {
@@ -146,12 +178,12 @@ func (q *Quiescer) Wait(ctx context.Context, o WaitOptions) error {
 		}
 		lastState = state
 		if clock.Since(start) > timeout {
-			return fmt.Errorf("%w after %s: %s", ErrNotQuiescent, timeout, state)
+			return nil, fmt.Errorf("%w after %s: %s", ErrNotQuiescent, timeout, state)
 		}
 		prev, prevQuiet = counts, quiet
 		select {
 		case <-ctx.Done():
-			return ctx.Err()
+			return nil, ctx.Err()
 		case <-time.After(poll):
 		}
 	}
@@ -159,14 +191,14 @@ func (q *Quiescer) Wait(ctx context.Context, o WaitOptions) error {
 
 func (q *Quiescer) busyOps(ctx context.Context) ([]Op, error) {
 	rows, err := q.DB.Query(ctx, `SELECT operation_id::text, operation_type, status, next_retry_at, retry_count,
-		coalesce(error_message, '') FROM `+pgx.Identifier{q.Schema, "async_operations"}.Sanitize()+`
+		coalesce(error_message, ''), task_payload IS NULL FROM `+pgx.Identifier{q.Schema, "async_operations"}.Sanitize()+`
 		WHERE status IN ('pending', 'processing') ORDER BY created_at, operation_id`)
 	if err != nil {
 		return nil, fmt.Errorf("async_operations: %w", err)
 	}
 	return pgx.CollectRows(rows, func(r pgx.CollectableRow) (Op, error) {
 		var op Op
-		err := r.Scan(&op.ID, &op.Type, &op.Status, &op.NextRetryAt, &op.RetryCount, &op.ErrorMessage)
+		err := r.Scan(&op.ID, &op.Type, &op.Status, &op.NextRetryAt, &op.RetryCount, &op.ErrorMessage, &op.NoPayload)
 		return op, err
 	})
 }
