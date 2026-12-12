@@ -152,3 +152,53 @@ queue, the poller or the operation APIs.
 `tla/expected.json`: the 17 `violates-unreproduced` entries (N1, N2, N3 in Q1, Q1c, Q1w, Q1x, Q1n, Q1cn; F11 with
 self-heal in Q8h) are now `violates` with their repro; Q6 and Q7 name their audit/repro. No expectation turned a
 violation into `holds`.
+
+## ConsolidationTLA (P4.26)
+
+`tla/ConsolidationTLA.tla`, configurations `tla/cfg/K*.cfg`, code map `tla/MAPPING.md` §ConsolidationTLA. Paths:
+CON = `engine/consolidation/consolidator.py`, PGW = `engine/memories/pg/writes.py`. Run:
+`tools/tla/run.sh --spec ConsolidationTLA --check-expected tla/expected.json`.
+
+### Expected counterexamples (phase-4 plan §5 G4.4)
+
+| Finding | Config.Property | Trace (actions) | Repro |
+|---|---|---|---|
+| 06 §5.2 item 1, lost source (FC4-11) | K1.NoLostSource, K3.NoLostSource | groups `{a}` (fact 2) and `{a,b}` (fact 3) hold disjoint scope locks; both `Read` observation 1 (sources {1}); group 1 writes {1,2} and stamps 2; group 2 writes its snapshot ∪ {3} = {1,3} and stamps 3: fact 2 is consolidated and no longer a source (CON:3484-3485 builds the sources from the snapshot) | P4.27k |
+| 06 §5.2 item 2, two jobs (FC4-2) | K4.NoDuplicateCreate | job 1 fetches {2,3}, is cancelled; job 2 claims the bank and fetches {2,3}; both answer "create" for fact 2: two observations seeded by fact 2 | P4.27k |
+| 06 §5.2 item 2, two jobs (FC4-2 + FC4-11) | K4.NoLostSource | job 2 creates observation 2 from fact 2; job 1 (still on fact 2) reads observation 2 ({2}); job 2 updates it with fact 3 ({2,3}); job 1 writes its snapshot ∪ {2} = {2}: fact 3 lost. Reachable on the Hermes `shared` scope once two jobs overlap | P4.27k |
+
+K2 (K1 at parallelism 1), K3s (`shared`, one group) and K5 (`delete_document` of either document and a retag of
+the pending fact against the job) hold every checked property; K1, K3 and K4 hold `NoDeadlock` and
+`ProofEqualsSources`.
+
+### New findings (not in the plan's table; not gated until a P4.27k repro)
+
+### N4 — a skipped update still stamps its fact
+
+Constants of K5, property `NoOrphanStamp` (a live stamped fact is a source of some live observation). Trace: the
+job reads observation 1 (sources {1}) for fact 2 and answers "update 1"; `delete_document` of document 1 commits
+first: sweep #1 deletes observation 1 and requeues its surviving sources (only fact 1's, now deleted); the job's
+write transaction finds the observation gone (`lock_observation_tags` → None, CON:3468-3472, skip) and still runs
+`mark_consolidated(stamp_ids)` (CON:3254-3262): fact 2 is consolidated in no observation and is never fetched
+again. `NoLostSource` (06 §5.3, "cited by a committed write") holds, because the update never committed. Fix
+candidate FC4-22.
+
+### N5 — a lost source plus a delete leaves a dangling source
+
+Constants of K3 with `Deleter = TRUE`, property `NoDanglingSource`. Trace: group `{a}` writes {1,2}; group `{a,b}`
+reads {1,2}; group `{b}` (snapshot {1}) writes {1,4}, dropping 2 (FC4-11, as in K1); `delete_document` of document 2 reads
+the observations citing fact 2 (none), locks fact 2, sees none in sweep #2; group `{a,b}` writes its snapshot ∪ {3}
+= {1,2,3} (its locks cover fact 3, observation 1 and the current sources {1,4}, not fact 2); the delete commits:
+observation 1 cites the deleted fact 2. The merge under the lock (K6) removes it together with FC4-11. Fix candidate FC4-23.
+
+### Controls
+
+Run on scratch copies of the spec (not committed), constants of the named cfg:
+
+| Check | Result |
+|---|---|
+| reachability witnesses: two scope locks held at once (K1); jobs 1 and 2 inside a batch at once (K4); on K5: a stale response dropped, an update skipped because its observation is gone, the delete waiting on the job, the job waiting on the delete and on the retag, the retag and the delete waiting on each other | each reached (the negated predicate is violated) |
+| mutant: `delete_document` locks its rows before its document | K5.NoDeadlock violates |
+| mutant: update sources = row read under the lock ∪ fact (K6, the FC4-11 fix) | K1, K3, K4 NoLostSource hold; K4.NoDuplicateCreate still violates |
+| K1 constants with delete and retag; K4 constants with delete and retag | NoDanglingSource and NoDeadlock hold (K1 + delete: NoOrphanStamp violates, N4) |
+| K3 constants with delete | NoDeadlock holds; NoDanglingSource violates (N5) |

@@ -117,3 +117,63 @@ FALSE`, `Spec` violates `Liveness` by stuttering, `FastSpec` alone holds and the
 `DoneAtQuiescence`; with `StepPreCheck` loosened to `ph' # "idle"`, the `g` check violates `FairSteps`.
 `KeySerial`/`BankSerial` are checked at claim commit: `broken` records a commit that takes a row while a peer of
 another claim is `processing` (fold members share one claim, so the state-only form needs claim identity).
+
+# ConsolidationTLA ↔ Hindsight 1.3.0 code
+
+Same reference. CON = `engine/consolidation/consolidator.py`, PGC = `engine/memories/pg/consolidation.py`,
+PGW = `engine/memories/pg/writes.py`, PGD = `engine/memories/pg/documents.py`, ME = `engine/memory_engine.py`.
+One step = one row or document lock, or one transaction's commit (its data changes become visible together).
+
+## Actions
+
+| Action | Code | Notes |
+|---|---|---|
+| `Fetch(j)` | CON:2010-2030 → CON:1691 `_fetch_unconsolidated_rows`, PGR `find_unconsolidated` (`engine/memories/pg/reads.py:366`) | pending, live facts among the job's candidates; `updated_at` as read (`fver`); a later job starts only when every earlier one is finished or cancelled (bank predicate `engine/db/ops.py:157-255`; F2) |
+| `Cancel(j)` | ME:23079-23162 | the run continues to its next `_check_op_alive`; the next job may claim the bank (QueueTLA Q2b) |
+| `Start(r)` | CON:2387-2441 | groups in first-seen order (CON:2040-2062); parallel dispatch only with parallelism > 1 and more than one group (CON:2410); serial groups stop after a cancelled one (CON:2433-2441) |
+| `SemAcquire(r)`, `Acquire` on `<<"scope", r>>`, `ScopesHeld(r)` | CON:2408-2428 `Semaphore(parallelism)`, per-scope `asyncio.Lock` in `_scope_sort_key` order | scope locks per job (the dict lives in one fetch iteration); write scopes CON:583 `_resolve_write_scopes` |
+| `Next_(r)` | CON:2395-2406 `_process_tag_group` | batches of a group serial; scope locks and semaphore released at the end |
+| `Read(r)` | CON:2717-2808, CON:3730 `_find_related_observations`; recall tags CON:334 | snapshot of the pool observations' `source_fact_ids`; pool = `tags @> scope` (`all_strict`), or every observation for the empty scope (`any`) |
+| `LLM(r)` | CON:3957-4188 (answer); PGC:66-109 `lock_consolidation_write_set` (lock set read unlocked); `engine/bank_life.py:71` `assert_job_bank_alive` (FOR KEY SHARE, `bank_life.py:39`) | the answer is one update of a pool observation or one create; lock queue: documents FOR SHARE in id order, memories FOR NO KEY UPDATE in id order, the bank row FOR KEY SHARE |
+| `Write(r)` | CON:3127-3264; CON:730 `_sources_changed_since_read`; CON:3420-3500 `_apply_update_action`; CON:4191-4240 `_apply_create_observation`; PGC:269 `rewrite_observation`, PGC:320 `insert_observation`; CON:3254-3262 `mark_consolidated` | one transaction under the write set: an edited batch fact drops the whole response (stamps included); update: the fact must be live and the observation must exist, sources = snapshot ∪ fact (CON:3484-3485), `proof_count` = their number; create: the fact must be live; every live batch fact is stamped, whether or not its action wrote |
+| `Check(r)` | CON:2275-2278 `_check_op_alive` | after each LLM batch |
+| `DelStart`, `DelSweep1`, `DelSweep2`, `DelReady`, `DelCommit` | ME:11783-11972 `delete_document`: bank row FOR NO KEY UPDATE (ME:11842-11845), `lock_document_row` FOR UPDATE (ME:11852, `pg/retain.py:139`), sweep #1 (ME:11864-11865), cascade (ME:11878), sweep #2 (ME:11906-11907); sweep PGW:243-355 | a sweep reads the observations citing the facts, locks facts, observations and co-sources in id order FOR NO KEY UPDATE (PGW:308-315), deletes those observations (PGW:319-331) and requeues the surviving co-sources (PGW:341-349); sweep #2 reads with the transaction's own writes |
+| `EdStart`, `EdSweep`, `EdReady`, `EdCommit` | ME:11974-12192 `update_document` → PGD:433-560 `retag_document_memories`; PGD:345-356 `current_document_tags` FOR NO KEY UPDATE | a retag that moves the last fact's scopes: sweep with the moved unit, `updated_at = now()` (PGD:518-523), `consolidated_at = NULL` on the moved unit (PGD:548-560) |
+
+## Abstractions
+
+- One bank; one fact per LLM batch and per document; row and document ids are fixed integers (facts `1..NF`,
+  observations after them), so every "ORDER BY id" is one fixed order.
+- The LLM answers one action per batch fact: update one observation of the batch's pool or create one. Skips,
+  deletes, merges, the semantic dedup folds and triage are not modelled; re-asks and bisection do not change
+  what is written.
+- Row-lock waits have no queue (a request waits only while a holder's mode conflicts); PostgreSQL's tuple-lock
+  queue would make a later `FOR SHARE` wait behind a queued writer, which adds waits but no cycle here.
+  A lock on a row or document that a committed transaction deleted is skipped (the `SELECT … FOR …` returns
+  only live rows).
+- The prepare-phase liveness preflight (`_live_source_ids`) is folded into the checks inside the write
+  transaction: both drop the action and keep the stamps.
+- One fetch per job (no second round); observation history, tags beyond the scope, temporal fields and the
+  `pending_refresh_tags` bookkeeping are not modelled.
+
+## Properties
+
+| Property | Meaning |
+|---|---|
+| `NoLostSource` | a live fact stamped consolidated is a source of every live observation that a committed write attached it to (06 §5.3) |
+| `ProofEqualsSources` | `proof_count` = number of sources of every live observation (06 §4.3) |
+| `NoDanglingSource` | no live observation cites a deleted fact (06 §4.3) |
+| `NoDuplicateCreate` | no fact seeds two live observations of one scope (06 §5.2 item 2) |
+| `NoDeadlock` | no cycle in the waits-for graph over row and document locks, scope mutexes and the job semaphore (TLC runs with `-deadlock`, so a stuck state is not reported by itself) |
+| `NoOrphanStamp` | not gated: a live stamped fact is a source of some live observation (19 §N4) |
+
+## Configurations
+
+| Cfg | Model | Checked |
+|---|---|---|
+| K1 | `scopes2`: one job, groups `{a}` (fact 2) and `{a,b}` (fact 3), observation 1 tagged `{a,b}` in both pools; parallelism 2 | `NoLostSource` violates; `TypeOK`, `ProofEqualsSources`, `NoDeadlock` hold |
+| K2 | K1 with parallelism 1 (serial groups) | all hold |
+| K3 | `tags3`: combined mode, groups `{a}`, `{a,b}`, `{b}`, observation 1 tagged `{a,b}`; parallelism 4 (the prod seed form, 17 §3.2) | `NoLostSource` violates; the rest hold |
+| K3s | `shared`: one scope `{}`, one group, two serial batches (the Hermes path, 06 §2.2) | all hold |
+| K4 | `jobs2`: two jobs of the shared scope over facts 2 and 3; the first may be cancelled once, the second claims the bank after the cancel (F2); parallelism 1 | `NoLostSource`, `NoDuplicateCreate` violate; the rest hold |
+| K5 | `delete`: one job over fact 2, `delete_document` of document 1 or 2, a retag of fact 2 | `NoDeadlock`, `NoDanglingSource`, `ProofEqualsSources`, `NoLostSource`, `TypeOK` hold |

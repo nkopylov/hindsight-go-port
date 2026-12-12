@@ -598,6 +598,7 @@ Python не стартует (config.py:5039–5046), а при резерве 1
   Write(snapshot ∪ new) → Unlock`, scope-мьютексы, write-set lock, stale discard, `delete_document` с порядком
   блокировок 11 §2.3; свойства `NoLostSource`, `ProofEqualsSources`, `NoDeadlock`; конфигурации K1–K5 и K3s (§5 G4.4; K3 — прод-форма с группами тегов, 17 §3.2).
 - Проверка: `tools/tla/run.sh --spec ConsolidationTLA --check-expected tla/expected.json` → код 0.
+- Факт (2026-12-12): `tla/ConsolidationTLA.tla` (одна LLM-партия = один факт, блокировки строк и документов по одной в порядке id, данные транзакции видны в её commit), K1–K5 и K3s — `tla/cfg/K*.cfg`, ожидания — `tla/expected.json`: K1, K3 нарушают NoLostSource, K4 — NoLostSource и NoDuplicateCreate, остальное держится; новые находки N4 (обновление пропущено, факт всё равно помечен) и N5 (висячий источник после потери источника и удаления) — 19 §ConsolidationTLA, FC4-22/23, без cfg до репро P4.27k; отчёт `docs/reports/phase-4/P4.26.md`.
 
 **P4.27 — Python-репро контрпримеров** [P4.25, P4.26, P4.1] [CLOUD-OK, 1.5]
 - Вход: трассы TLC; D12; 06 §12 открытый вопрос «§5.2 PLAUSIBLE, нужен детерминированный репро».
