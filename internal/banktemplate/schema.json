@@ -1,0 +1,4026 @@
+{
+ "definitions": {
+  "hindsight_api.engine.retain.entity_labels.MapField": {
+   "cls": "MapField",
+   "config": {
+    "title": "MapField"
+   },
+   "ref": "hindsight_api.engine.retain.entity_labels.MapField",
+   "schema": {
+    "fields": [
+     {
+      "name": "type",
+      "schema": {
+       "default": "text",
+       "schema": {
+        "expected": [
+         "text",
+         "multi-text",
+         "value",
+         "multi-values",
+         "map"
+        ],
+        "type": "literal"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "description",
+      "schema": {
+       "default": "",
+       "schema": {
+        "type": "str"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "values",
+      "schema": {
+       "default": [],
+       "schema": {
+        "items_schema": {
+         "cls": "LabelValue",
+         "config": {
+          "title": "LabelValue"
+         },
+         "ref": "hindsight_api.engine.retain.entity_labels.LabelValue",
+         "schema": {
+          "fields": [
+           {
+            "name": "value",
+            "schema": {
+             "type": "str"
+            },
+            "type": "model-field"
+           },
+           {
+            "name": "description",
+            "schema": {
+             "default": "",
+             "schema": {
+              "type": "str"
+             },
+             "type": "default"
+            },
+            "type": "model-field"
+           }
+          ],
+          "model_name": "LabelValue",
+          "type": "model-fields"
+         },
+         "type": "model"
+        },
+        "type": "list"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "fields",
+      "schema": {
+       "default": {},
+       "schema": {
+        "keys_schema": {
+         "type": "str"
+        },
+        "type": "dict",
+        "values_schema": {
+         "schema_ref": "hindsight_api.engine.retain.entity_labels.MapField",
+         "type": "definition-ref"
+        }
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     }
+    ],
+    "model_name": "MapField",
+    "type": "model-fields"
+   },
+   "type": "model"
+  },
+  "hindsight_api.engine.search.tags.TagGroupAnd": {
+   "cls": "TagGroupAnd",
+   "config": {
+    "serialize_by_alias": true,
+    "title": "TagGroupAnd",
+    "validate_by_alias": true,
+    "validate_by_name": true
+   },
+   "ref": "hindsight_api.engine.search.tags.TagGroupAnd",
+   "schema": {
+    "fields": [
+     {
+      "name": "filters",
+      "schema": {
+       "items_schema": {
+        "choices": [
+         {
+          "schema": {
+           "schema_ref": "hindsight_api.engine.search.tags.TagGroupLeaf",
+           "type": "definition-ref"
+          }
+         },
+         {
+          "schema": {
+           "schema_ref": "hindsight_api.engine.search.tags.TagGroupAnd",
+           "type": "definition-ref"
+          }
+         },
+         {
+          "schema": {
+           "schema_ref": "hindsight_api.engine.search.tags.TagGroupOr",
+           "type": "definition-ref"
+          }
+         },
+         {
+          "schema": {
+           "schema_ref": "hindsight_api.engine.search.tags.TagGroupNot",
+           "type": "definition-ref"
+          }
+         }
+        ],
+        "mode": "left_to_right",
+        "type": "union"
+       },
+       "type": "list"
+      },
+      "serialization_alias": "and",
+      "type": "model-field",
+      "validation_alias": "and"
+     }
+    ],
+    "model_name": "TagGroupAnd",
+    "type": "model-fields"
+   },
+   "type": "model"
+  },
+  "hindsight_api.engine.search.tags.TagGroupLeaf": {
+   "cls": "TagGroupLeaf",
+   "config": {
+    "title": "TagGroupLeaf"
+   },
+   "ref": "hindsight_api.engine.search.tags.TagGroupLeaf",
+   "schema": {
+    "fields": [
+     {
+      "name": "tags",
+      "schema": {
+       "items_schema": {
+        "type": "str"
+       },
+       "type": "list"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "match",
+      "schema": {
+       "default": "any_strict",
+       "schema": {
+        "expected": [
+         "any",
+         "all",
+         "any_strict",
+         "all_strict",
+         "exact"
+        ],
+        "type": "literal"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "resolve",
+      "schema": {
+       "default": "exact",
+       "schema": {
+        "expected": [
+         "exact",
+         "fuzzy"
+        ],
+        "type": "literal"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     }
+    ],
+    "model_name": "TagGroupLeaf",
+    "type": "model-fields"
+   },
+   "type": "model"
+  },
+  "hindsight_api.engine.search.tags.TagGroupNot": {
+   "cls": "TagGroupNot",
+   "config": {
+    "serialize_by_alias": true,
+    "title": "TagGroupNot",
+    "validate_by_alias": true,
+    "validate_by_name": true
+   },
+   "ref": "hindsight_api.engine.search.tags.TagGroupNot",
+   "schema": {
+    "fields": [
+     {
+      "name": "filter",
+      "schema": {
+       "choices": [
+        {
+         "schema": {
+          "schema_ref": "hindsight_api.engine.search.tags.TagGroupLeaf",
+          "type": "definition-ref"
+         }
+        },
+        {
+         "schema": {
+          "schema_ref": "hindsight_api.engine.search.tags.TagGroupAnd",
+          "type": "definition-ref"
+         }
+        },
+        {
+         "schema": {
+          "schema_ref": "hindsight_api.engine.search.tags.TagGroupOr",
+          "type": "definition-ref"
+         }
+        },
+        {
+         "schema": {
+          "schema_ref": "hindsight_api.engine.search.tags.TagGroupNot",
+          "type": "definition-ref"
+         }
+        }
+       ],
+       "mode": "left_to_right",
+       "type": "union"
+      },
+      "serialization_alias": "not",
+      "type": "model-field",
+      "validation_alias": "not"
+     }
+    ],
+    "model_name": "TagGroupNot",
+    "type": "model-fields"
+   },
+   "type": "model"
+  },
+  "hindsight_api.engine.search.tags.TagGroupOr": {
+   "cls": "TagGroupOr",
+   "config": {
+    "serialize_by_alias": true,
+    "title": "TagGroupOr",
+    "validate_by_alias": true,
+    "validate_by_name": true
+   },
+   "ref": "hindsight_api.engine.search.tags.TagGroupOr",
+   "schema": {
+    "fields": [
+     {
+      "name": "filters",
+      "schema": {
+       "items_schema": {
+        "choices": [
+         {
+          "schema": {
+           "schema_ref": "hindsight_api.engine.search.tags.TagGroupLeaf",
+           "type": "definition-ref"
+          }
+         },
+         {
+          "schema": {
+           "schema_ref": "hindsight_api.engine.search.tags.TagGroupAnd",
+           "type": "definition-ref"
+          }
+         },
+         {
+          "schema": {
+           "schema_ref": "hindsight_api.engine.search.tags.TagGroupOr",
+           "type": "definition-ref"
+          }
+         },
+         {
+          "schema": {
+           "schema_ref": "hindsight_api.engine.search.tags.TagGroupNot",
+           "type": "definition-ref"
+          }
+         }
+        ],
+        "mode": "left_to_right",
+        "type": "union"
+       },
+       "type": "list"
+      },
+      "serialization_alias": "or",
+      "type": "model-field",
+      "validation_alias": "or"
+     }
+    ],
+    "model_name": "TagGroupOr",
+    "type": "model-fields"
+   },
+   "type": "model"
+  }
+ },
+ "models": {
+  "BankTemplateConfig": {
+   "schema": {
+    "function": {
+     "name": "hindsight_api.engine.bank_templates.BankTemplateConfig._sync_deprecated_page_trigger",
+     "type": "no-info"
+    },
+    "ref": "hindsight_api.engine.bank_templates.BankTemplateConfig",
+    "schema": {
+     "cls": "BankTemplateConfig",
+     "config": {
+      "title": "BankTemplateConfig"
+     },
+     "schema": {
+      "fields": [
+       {
+        "name": "reflect_mission",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "retain_mission",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "retain_extraction_mode",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "retain_custom_instructions",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "retain_chunk_size",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "int"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "retain_structured_chunk_size",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "int"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "enable_observations",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "bool"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "observations_mission",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "enable_text_search",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "bool"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "enable_temporal_retrieval",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "bool"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "enable_graph_retrieval",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "bool"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "enable_reranking",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "bool"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "reflect_use_decision_model",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "bool"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "mental_model_refresh_use_decision_model",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "bool"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "mental_model_delta_use_decision_model",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "bool"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "disposition_skepticism",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "ge": 1,
+           "le": 5,
+           "type": "int"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "disposition_literalism",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "ge": 1,
+           "le": 5,
+           "type": "int"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "disposition_empathy",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "ge": 1,
+           "le": 5,
+           "type": "int"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "entity_labels",
+        "schema": {
+         "default": null,
+         "schema": {
+          "function": {
+           "name": "hindsight_api.engine.retain.entity_labels.migrate_entity_labels_input",
+           "type": "no-info"
+          },
+          "schema": {
+           "schema": {
+            "items_schema": {
+             "cls": "LabelGroup",
+             "config": {
+              "title": "LabelGroup"
+             },
+             "ref": "hindsight_api.engine.retain.entity_labels.LabelGroup",
+             "schema": {
+              "fields": [
+               {
+                "name": "key",
+                "schema": {
+                 "type": "str"
+                },
+                "type": "model-field"
+               },
+               {
+                "name": "description",
+                "schema": {
+                 "default": "",
+                 "schema": {
+                  "type": "str"
+                 },
+                 "type": "default"
+                },
+                "type": "model-field"
+               },
+               {
+                "name": "type",
+                "schema": {
+                 "default": "value",
+                 "schema": {
+                  "expected": [
+                   "value",
+                   "multi-values",
+                   "text",
+                   "multi-text",
+                   "map"
+                  ],
+                  "type": "literal"
+                 },
+                 "type": "default"
+                },
+                "type": "model-field"
+               },
+               {
+                "name": "optional",
+                "schema": {
+                 "default": true,
+                 "schema": {
+                  "type": "bool"
+                 },
+                 "type": "default"
+                },
+                "type": "model-field"
+               },
+               {
+                "name": "tag",
+                "schema": {
+                 "default": false,
+                 "schema": {
+                  "type": "bool"
+                 },
+                 "type": "default"
+                },
+                "type": "model-field"
+               },
+               {
+                "name": "values",
+                "schema": {
+                 "default": [],
+                 "schema": {
+                  "items_schema": {
+                   "cls": "LabelValue",
+                   "config": {
+                    "title": "LabelValue"
+                   },
+                   "ref": "hindsight_api.engine.retain.entity_labels.LabelValue",
+                   "schema": {
+                    "fields": [
+                     {
+                      "name": "value",
+                      "schema": {
+                       "type": "str"
+                      },
+                      "type": "model-field"
+                     },
+                     {
+                      "name": "description",
+                      "schema": {
+                       "default": "",
+                       "schema": {
+                        "type": "str"
+                       },
+                       "type": "default"
+                      },
+                      "type": "model-field"
+                     }
+                    ],
+                    "model_name": "LabelValue",
+                    "type": "model-fields"
+                   },
+                   "type": "model"
+                  },
+                  "type": "list"
+                 },
+                 "type": "default"
+                },
+                "type": "model-field"
+               },
+               {
+                "name": "fields",
+                "schema": {
+                 "default": {},
+                 "schema": {
+                  "keys_schema": {
+                   "type": "str"
+                  },
+                  "type": "dict",
+                  "values_schema": {
+                   "schema_ref": "hindsight_api.engine.retain.entity_labels.MapField",
+                   "type": "definition-ref"
+                  }
+                 },
+                 "type": "default"
+                },
+                "type": "model-field"
+               }
+              ],
+              "model_name": "LabelGroup",
+              "type": "model-fields"
+             },
+             "type": "model"
+            },
+            "type": "list"
+           },
+           "type": "nullable"
+          },
+          "type": "function-before"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "entities_allow_free_form",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "bool"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "retain_default_strategy",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "retain_strategies",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "keys_schema": {
+            "type": "any"
+           },
+           "type": "dict",
+           "values_schema": {
+            "type": "any"
+           }
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "retain_chunk_batch_size",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "int"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "retain_max_attachments_per_chunk",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "int"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "mcp_enabled_tools",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "items_schema": {
+            "type": "str"
+           },
+           "type": "list"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "mcp_server_instructions",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "knowledge_banks",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "items_schema": {
+            "type": "str"
+           },
+           "type": "list"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "reflect_kb_search_media_types",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "items_schema": {
+            "expected": [
+             "document",
+             "image",
+             "audio",
+             "video",
+             "text"
+            ],
+            "type": "literal"
+           },
+           "type": "list"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "reflect_kb_search_apply_tags",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "bool"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "consolidation_llm_batch_size",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "int"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "consolidation_source_facts_max_tokens",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "int"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "consolidation_source_facts_max_tokens_per_observation",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "int"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "max_observations_per_scope",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "int"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "observation_scope_limits",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "items_schema": {
+            "keys_schema": {
+             "type": "str"
+            },
+            "type": "dict",
+            "values_schema": {
+             "type": "any"
+            }
+           },
+           "type": "list"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "default_observation_scopes",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "choices": [
+            {
+             "schema": {
+              "expected": [
+               "per_tag",
+               "combined",
+               "all_combinations",
+               "shared"
+              ],
+              "type": "literal"
+             }
+            },
+            {
+             "schema": {
+              "items_schema": {
+               "items_schema": {
+                "type": "str"
+               },
+               "type": "list"
+              },
+              "type": "list"
+             }
+            }
+           ],
+           "type": "union"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "consolidation_strategies",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "items_schema": {
+            "cls": "ConsolidationStrategySpec",
+            "config": {
+             "title": "ConsolidationStrategySpec"
+            },
+            "ref": "hindsight_api.engine.response_models.ConsolidationStrategySpec",
+            "schema": {
+             "fields": [
+              {
+               "name": "scopes",
+               "schema": {
+                "default_factory": "builtins.list",
+                "default_factory_takes_data": false,
+                "schema": {
+                 "items_schema": {
+                  "cls": "ConsolidationScopePattern",
+                  "config": {
+                   "title": "ConsolidationScopePattern"
+                  },
+                  "ref": "hindsight_api.engine.response_models.ConsolidationScopePattern",
+                  "schema": {
+                   "fields": [
+                    {
+                     "name": "tags",
+                     "schema": {
+                      "default_factory": "builtins.list",
+                      "default_factory_takes_data": false,
+                      "schema": {
+                       "items_schema": {
+                        "type": "str"
+                       },
+                       "type": "list"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    },
+                    {
+                     "name": "tags_match",
+                     "schema": {
+                      "default": null,
+                      "schema": {
+                       "function": {
+                        "name": "hindsight_api.engine.response_models.ConsolidationScopePattern._known_mode",
+                        "type": "no-info"
+                       },
+                       "schema": {
+                        "schema": {
+                         "type": "str"
+                        },
+                        "type": "nullable"
+                       },
+                       "type": "function-after"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    }
+                   ],
+                   "model_name": "ConsolidationScopePattern",
+                   "type": "model-fields"
+                  },
+                  "type": "model"
+                 },
+                 "type": "list"
+                },
+                "type": "default"
+               },
+               "type": "model-field"
+              },
+              {
+               "name": "observations_mission",
+               "schema": {
+                "default": null,
+                "schema": {
+                 "schema": {
+                  "type": "str"
+                 },
+                 "type": "nullable"
+                },
+                "type": "default"
+               },
+               "type": "model-field"
+              },
+              {
+               "name": "max_observations_per_scope",
+               "schema": {
+                "default": null,
+                "schema": {
+                 "schema": {
+                  "type": "int"
+                 },
+                 "type": "nullable"
+                },
+                "type": "default"
+               },
+               "type": "model-field"
+              },
+              {
+               "name": "consolidation_source_facts_max_tokens",
+               "schema": {
+                "default": null,
+                "schema": {
+                 "schema": {
+                  "type": "int"
+                 },
+                 "type": "nullable"
+                },
+                "type": "default"
+               },
+               "type": "model-field"
+              },
+              {
+               "name": "consolidation_source_facts_max_tokens_per_observation",
+               "schema": {
+                "default": null,
+                "schema": {
+                 "schema": {
+                  "type": "int"
+                 },
+                 "type": "nullable"
+                },
+                "type": "default"
+               },
+               "type": "model-field"
+              }
+             ],
+             "model_name": "ConsolidationStrategySpec",
+             "type": "model-fields"
+            },
+            "type": "model"
+           },
+           "type": "list"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "reflect_source_facts_max_tokens",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "int"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "page_default_trigger",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "keys_schema": {
+            "type": "str"
+           },
+           "type": "dict",
+           "values_schema": {
+            "type": "any"
+           }
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "knowledge_page_default_trigger",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "keys_schema": {
+            "type": "str"
+           },
+           "type": "dict",
+           "values_schema": {
+            "type": "any"
+           }
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "reflect_default_options",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "keys_schema": {
+            "type": "str"
+           },
+           "type": "dict",
+           "values_schema": {
+            "type": "any"
+           }
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "mental_model_min_refresh_interval_seconds",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "ge": 0,
+           "type": "int"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "llm_gemini_safety_settings",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "items_schema": {
+            "type": "any"
+           },
+           "type": "list"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "recall_budget_function",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "recall_budget_fixed_low",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "int"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "recall_budget_fixed_mid",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "int"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "recall_budget_fixed_high",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "int"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "recall_budget_adaptive_low",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "float"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "recall_budget_adaptive_mid",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "float"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "recall_budget_adaptive_high",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "float"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "recall_budget_min",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "int"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "recall_budget_max",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "int"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "audit_log_enabled",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "bool"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "store_document_text",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "bool"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "default_timezone",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "enable_auto_consolidation",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "bool"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "consolidation_use_decision_model",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "bool"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "consolidation_max_memories_per_round",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "int"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "consolidation_llm_parallelism",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "int"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "recall_include_chunks",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "bool"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "recall_prefer_observations",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "bool"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "recall_decision_model_prune",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "bool"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "recall_decision_model_dedup",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "bool"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "recall_max_tokens",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "int"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "recall_chunks_max_tokens",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "int"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "memory_defense",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "keys_schema": {
+            "type": "any"
+           },
+           "type": "dict",
+           "values_schema": {
+            "type": "any"
+           }
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       }
+      ],
+      "model_name": "BankTemplateConfig",
+      "type": "model-fields"
+     },
+     "type": "model"
+    },
+    "type": "function-after"
+   },
+   "type": "definitions"
+  },
+  "BankTemplateDirective": {
+   "cls": "BankTemplateDirective",
+   "config": {
+    "title": "BankTemplateDirective"
+   },
+   "ref": "hindsight_api.engine.bank_templates.BankTemplateDirective",
+   "schema": {
+    "fields": [
+     {
+      "name": "name",
+      "schema": {
+       "type": "str"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "content",
+      "schema": {
+       "type": "str"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "priority",
+      "schema": {
+       "default": 0,
+       "schema": {
+        "ge": -2147483648,
+        "le": 2147483647,
+        "type": "int"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "is_active",
+      "schema": {
+       "default": true,
+       "schema": {
+        "type": "bool"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     },
+     {
+      "name": "tags",
+      "schema": {
+       "default_factory": "builtins.list",
+       "default_factory_takes_data": false,
+       "schema": {
+        "items_schema": {
+         "type": "str"
+        },
+        "type": "list"
+       },
+       "type": "default"
+      },
+      "type": "model-field"
+     }
+    ],
+    "model_name": "BankTemplateDirective",
+    "type": "model-fields"
+   },
+   "type": "model"
+  },
+  "BankTemplateManifest": {
+   "schema": {
+    "cls": "BankTemplateManifest",
+    "config": {
+     "title": "BankTemplateManifest"
+    },
+    "ref": "hindsight_api.engine.bank_templates.BankTemplateManifest",
+    "schema": {
+     "fields": [
+      {
+       "name": "version",
+       "schema": {
+        "function": {
+         "name": "hindsight_api.engine.bank_templates.BankTemplateManifest.validate_version",
+         "type": "no-info"
+        },
+        "schema": {
+         "type": "str"
+        },
+        "type": "function-after"
+       },
+       "type": "model-field"
+      },
+      {
+       "name": "bank",
+       "schema": {
+        "default": null,
+        "schema": {
+         "schema": {
+          "function": {
+           "name": "hindsight_api.engine.bank_templates.BankTemplateConfig._sync_deprecated_page_trigger",
+           "type": "no-info"
+          },
+          "ref": "hindsight_api.engine.bank_templates.BankTemplateConfig",
+          "schema": {
+           "cls": "BankTemplateConfig",
+           "config": {
+            "title": "BankTemplateConfig"
+           },
+           "schema": {
+            "fields": [
+             {
+              "name": "reflect_mission",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "str"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "retain_mission",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "str"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "retain_extraction_mode",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "str"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "retain_custom_instructions",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "str"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "retain_chunk_size",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "int"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "retain_structured_chunk_size",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "int"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "enable_observations",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "bool"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "observations_mission",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "str"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "enable_text_search",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "bool"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "enable_temporal_retrieval",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "bool"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "enable_graph_retrieval",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "bool"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "enable_reranking",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "bool"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "reflect_use_decision_model",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "bool"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "mental_model_refresh_use_decision_model",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "bool"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "mental_model_delta_use_decision_model",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "bool"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "disposition_skepticism",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "ge": 1,
+                 "le": 5,
+                 "type": "int"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "disposition_literalism",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "ge": 1,
+                 "le": 5,
+                 "type": "int"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "disposition_empathy",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "ge": 1,
+                 "le": 5,
+                 "type": "int"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "entity_labels",
+              "schema": {
+               "default": null,
+               "schema": {
+                "function": {
+                 "name": "hindsight_api.engine.retain.entity_labels.migrate_entity_labels_input",
+                 "type": "no-info"
+                },
+                "schema": {
+                 "schema": {
+                  "items_schema": {
+                   "cls": "LabelGroup",
+                   "config": {
+                    "title": "LabelGroup"
+                   },
+                   "ref": "hindsight_api.engine.retain.entity_labels.LabelGroup",
+                   "schema": {
+                    "fields": [
+                     {
+                      "name": "key",
+                      "schema": {
+                       "type": "str"
+                      },
+                      "type": "model-field"
+                     },
+                     {
+                      "name": "description",
+                      "schema": {
+                       "default": "",
+                       "schema": {
+                        "type": "str"
+                       },
+                       "type": "default"
+                      },
+                      "type": "model-field"
+                     },
+                     {
+                      "name": "type",
+                      "schema": {
+                       "default": "value",
+                       "schema": {
+                        "expected": [
+                         "value",
+                         "multi-values",
+                         "text",
+                         "multi-text",
+                         "map"
+                        ],
+                        "type": "literal"
+                       },
+                       "type": "default"
+                      },
+                      "type": "model-field"
+                     },
+                     {
+                      "name": "optional",
+                      "schema": {
+                       "default": true,
+                       "schema": {
+                        "type": "bool"
+                       },
+                       "type": "default"
+                      },
+                      "type": "model-field"
+                     },
+                     {
+                      "name": "tag",
+                      "schema": {
+                       "default": false,
+                       "schema": {
+                        "type": "bool"
+                       },
+                       "type": "default"
+                      },
+                      "type": "model-field"
+                     },
+                     {
+                      "name": "values",
+                      "schema": {
+                       "default": [],
+                       "schema": {
+                        "items_schema": {
+                         "cls": "LabelValue",
+                         "config": {
+                          "title": "LabelValue"
+                         },
+                         "ref": "hindsight_api.engine.retain.entity_labels.LabelValue",
+                         "schema": {
+                          "fields": [
+                           {
+                            "name": "value",
+                            "schema": {
+                             "type": "str"
+                            },
+                            "type": "model-field"
+                           },
+                           {
+                            "name": "description",
+                            "schema": {
+                             "default": "",
+                             "schema": {
+                              "type": "str"
+                             },
+                             "type": "default"
+                            },
+                            "type": "model-field"
+                           }
+                          ],
+                          "model_name": "LabelValue",
+                          "type": "model-fields"
+                         },
+                         "type": "model"
+                        },
+                        "type": "list"
+                       },
+                       "type": "default"
+                      },
+                      "type": "model-field"
+                     },
+                     {
+                      "name": "fields",
+                      "schema": {
+                       "default": {},
+                       "schema": {
+                        "keys_schema": {
+                         "type": "str"
+                        },
+                        "type": "dict",
+                        "values_schema": {
+                         "schema_ref": "hindsight_api.engine.retain.entity_labels.MapField",
+                         "type": "definition-ref"
+                        }
+                       },
+                       "type": "default"
+                      },
+                      "type": "model-field"
+                     }
+                    ],
+                    "model_name": "LabelGroup",
+                    "type": "model-fields"
+                   },
+                   "type": "model"
+                  },
+                  "type": "list"
+                 },
+                 "type": "nullable"
+                },
+                "type": "function-before"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "entities_allow_free_form",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "bool"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "retain_default_strategy",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "str"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "retain_strategies",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "keys_schema": {
+                  "type": "any"
+                 },
+                 "type": "dict",
+                 "values_schema": {
+                  "type": "any"
+                 }
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "retain_chunk_batch_size",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "int"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "retain_max_attachments_per_chunk",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "int"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "mcp_enabled_tools",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "items_schema": {
+                  "type": "str"
+                 },
+                 "type": "list"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "mcp_server_instructions",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "str"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "knowledge_banks",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "items_schema": {
+                  "type": "str"
+                 },
+                 "type": "list"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "reflect_kb_search_media_types",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "items_schema": {
+                  "expected": [
+                   "document",
+                   "image",
+                   "audio",
+                   "video",
+                   "text"
+                  ],
+                  "type": "literal"
+                 },
+                 "type": "list"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "reflect_kb_search_apply_tags",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "bool"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "consolidation_llm_batch_size",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "int"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "consolidation_source_facts_max_tokens",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "int"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "consolidation_source_facts_max_tokens_per_observation",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "int"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "max_observations_per_scope",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "int"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "observation_scope_limits",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "items_schema": {
+                  "keys_schema": {
+                   "type": "str"
+                  },
+                  "type": "dict",
+                  "values_schema": {
+                   "type": "any"
+                  }
+                 },
+                 "type": "list"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "default_observation_scopes",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "choices": [
+                  {
+                   "schema": {
+                    "expected": [
+                     "per_tag",
+                     "combined",
+                     "all_combinations",
+                     "shared"
+                    ],
+                    "type": "literal"
+                   }
+                  },
+                  {
+                   "schema": {
+                    "items_schema": {
+                     "items_schema": {
+                      "type": "str"
+                     },
+                     "type": "list"
+                    },
+                    "type": "list"
+                   }
+                  }
+                 ],
+                 "type": "union"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "consolidation_strategies",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "items_schema": {
+                  "cls": "ConsolidationStrategySpec",
+                  "config": {
+                   "title": "ConsolidationStrategySpec"
+                  },
+                  "ref": "hindsight_api.engine.response_models.ConsolidationStrategySpec",
+                  "schema": {
+                   "fields": [
+                    {
+                     "name": "scopes",
+                     "schema": {
+                      "default_factory": "builtins.list",
+                      "default_factory_takes_data": false,
+                      "schema": {
+                       "items_schema": {
+                        "cls": "ConsolidationScopePattern",
+                        "config": {
+                         "title": "ConsolidationScopePattern"
+                        },
+                        "ref": "hindsight_api.engine.response_models.ConsolidationScopePattern",
+                        "schema": {
+                         "fields": [
+                          {
+                           "name": "tags",
+                           "schema": {
+                            "default_factory": "builtins.list",
+                            "default_factory_takes_data": false,
+                            "schema": {
+                             "items_schema": {
+                              "type": "str"
+                             },
+                             "type": "list"
+                            },
+                            "type": "default"
+                           },
+                           "type": "model-field"
+                          },
+                          {
+                           "name": "tags_match",
+                           "schema": {
+                            "default": null,
+                            "schema": {
+                             "function": {
+                              "name": "hindsight_api.engine.response_models.ConsolidationScopePattern._known_mode",
+                              "type": "no-info"
+                             },
+                             "schema": {
+                              "schema": {
+                               "type": "str"
+                              },
+                              "type": "nullable"
+                             },
+                             "type": "function-after"
+                            },
+                            "type": "default"
+                           },
+                           "type": "model-field"
+                          }
+                         ],
+                         "model_name": "ConsolidationScopePattern",
+                         "type": "model-fields"
+                        },
+                        "type": "model"
+                       },
+                       "type": "list"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    },
+                    {
+                     "name": "observations_mission",
+                     "schema": {
+                      "default": null,
+                      "schema": {
+                       "schema": {
+                        "type": "str"
+                       },
+                       "type": "nullable"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    },
+                    {
+                     "name": "max_observations_per_scope",
+                     "schema": {
+                      "default": null,
+                      "schema": {
+                       "schema": {
+                        "type": "int"
+                       },
+                       "type": "nullable"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    },
+                    {
+                     "name": "consolidation_source_facts_max_tokens",
+                     "schema": {
+                      "default": null,
+                      "schema": {
+                       "schema": {
+                        "type": "int"
+                       },
+                       "type": "nullable"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    },
+                    {
+                     "name": "consolidation_source_facts_max_tokens_per_observation",
+                     "schema": {
+                      "default": null,
+                      "schema": {
+                       "schema": {
+                        "type": "int"
+                       },
+                       "type": "nullable"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    }
+                   ],
+                   "model_name": "ConsolidationStrategySpec",
+                   "type": "model-fields"
+                  },
+                  "type": "model"
+                 },
+                 "type": "list"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "reflect_source_facts_max_tokens",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "int"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "page_default_trigger",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "keys_schema": {
+                  "type": "str"
+                 },
+                 "type": "dict",
+                 "values_schema": {
+                  "type": "any"
+                 }
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "knowledge_page_default_trigger",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "keys_schema": {
+                  "type": "str"
+                 },
+                 "type": "dict",
+                 "values_schema": {
+                  "type": "any"
+                 }
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "reflect_default_options",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "keys_schema": {
+                  "type": "str"
+                 },
+                 "type": "dict",
+                 "values_schema": {
+                  "type": "any"
+                 }
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "mental_model_min_refresh_interval_seconds",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "ge": 0,
+                 "type": "int"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "llm_gemini_safety_settings",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "items_schema": {
+                  "type": "any"
+                 },
+                 "type": "list"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "recall_budget_function",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "str"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "recall_budget_fixed_low",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "int"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "recall_budget_fixed_mid",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "int"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "recall_budget_fixed_high",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "int"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "recall_budget_adaptive_low",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "float"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "recall_budget_adaptive_mid",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "float"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "recall_budget_adaptive_high",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "float"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "recall_budget_min",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "int"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "recall_budget_max",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "int"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "audit_log_enabled",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "bool"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "store_document_text",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "bool"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "default_timezone",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "str"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "enable_auto_consolidation",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "bool"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "consolidation_use_decision_model",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "bool"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "consolidation_max_memories_per_round",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "int"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "consolidation_llm_parallelism",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "int"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "recall_include_chunks",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "bool"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "recall_prefer_observations",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "bool"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "recall_decision_model_prune",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "bool"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "recall_decision_model_dedup",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "bool"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "recall_max_tokens",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "int"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "recall_chunks_max_tokens",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "int"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "memory_defense",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "keys_schema": {
+                  "type": "any"
+                 },
+                 "type": "dict",
+                 "values_schema": {
+                  "type": "any"
+                 }
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             }
+            ],
+            "model_name": "BankTemplateConfig",
+            "type": "model-fields"
+           },
+           "type": "model"
+          },
+          "type": "function-after"
+         },
+         "type": "nullable"
+        },
+        "type": "default"
+       },
+       "type": "model-field"
+      },
+      {
+       "name": "mental_models",
+       "schema": {
+        "default": null,
+        "schema": {
+         "function": {
+          "name": "hindsight_api.engine.bank_templates.BankTemplateManifest.validate_unique_mental_model_ids",
+          "type": "no-info"
+         },
+         "schema": {
+          "schema": {
+           "items_schema": {
+            "cls": "BankTemplateMentalModel",
+            "config": {
+             "title": "BankTemplateMentalModel"
+            },
+            "ref": "hindsight_api.engine.bank_templates.BankTemplateMentalModel",
+            "schema": {
+             "fields": [
+              {
+               "name": "id",
+               "schema": {
+                "function": {
+                 "name": "hindsight_api.engine.bank_templates.BankTemplateMentalModel.validate_id",
+                 "type": "no-info"
+                },
+                "schema": {
+                 "type": "str"
+                },
+                "type": "function-after"
+               },
+               "type": "model-field"
+              },
+              {
+               "name": "name",
+               "schema": {
+                "type": "str"
+               },
+               "type": "model-field"
+              },
+              {
+               "name": "source_query",
+               "schema": {
+                "type": "str"
+               },
+               "type": "model-field"
+              },
+              {
+               "name": "tags",
+               "schema": {
+                "default_factory": "builtins.list",
+                "default_factory_takes_data": false,
+                "schema": {
+                 "items_schema": {
+                  "type": "str"
+                 },
+                 "type": "list"
+                },
+                "type": "default"
+               },
+               "type": "model-field"
+              },
+              {
+               "name": "max_tokens",
+               "schema": {
+                "default": 2048,
+                "schema": {
+                 "ge": 256,
+                 "le": 8192,
+                 "type": "int"
+                },
+                "type": "default"
+               },
+               "type": "model-field"
+              },
+              {
+               "name": "trigger",
+               "schema": {
+                "default_factory": "hindsight_api.engine.response_models.MentalModelTrigger",
+                "default_factory_takes_data": false,
+                "schema": {
+                 "function": {
+                  "name": "hindsight_api.engine.response_models.MentalModelTrigger.validate_refresh_exclusivity",
+                  "type": "no-info"
+                 },
+                 "ref": "hindsight_api.engine.response_models.MentalModelTrigger",
+                 "schema": {
+                  "cls": "MentalModelTrigger",
+                  "config": {
+                   "title": "MentalModelTrigger"
+                  },
+                  "schema": {
+                   "fields": [
+                    {
+                     "name": "budget",
+                     "schema": {
+                      "default": null,
+                      "schema": {
+                       "schema": {
+                        "cls": "Budget",
+                        "members": [
+                         "low",
+                         "mid",
+                         "high"
+                        ],
+                        "ref": "hindsight_api.engine.response_models.Budget",
+                        "sub_type": "str",
+                        "type": "enum"
+                       },
+                       "type": "nullable"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    },
+                    {
+                     "name": "mode",
+                     "schema": {
+                      "default": "full",
+                      "schema": {
+                       "expected": [
+                        "full",
+                        "delta"
+                       ],
+                       "type": "literal"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    },
+                    {
+                     "name": "refresh_after_consolidation",
+                     "schema": {
+                      "default": false,
+                      "schema": {
+                       "type": "bool"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    },
+                    {
+                     "name": "refresh_cron",
+                     "schema": {
+                      "default": null,
+                      "schema": {
+                       "function": {
+                        "name": "hindsight_api.engine.response_models.MentalModelTrigger.validate_refresh_cron",
+                        "type": "with-info"
+                       },
+                       "schema": {
+                        "schema": {
+                         "type": "str"
+                        },
+                        "type": "nullable"
+                       },
+                       "type": "function-after"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    },
+                    {
+                     "name": "full_refresh_cron",
+                     "schema": {
+                      "default": null,
+                      "schema": {
+                       "function": {
+                        "name": "hindsight_api.engine.response_models.MentalModelTrigger.validate_refresh_cron",
+                        "type": "with-info"
+                       },
+                       "schema": {
+                        "schema": {
+                         "type": "str"
+                        },
+                        "type": "nullable"
+                       },
+                       "type": "function-after"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    },
+                    {
+                     "name": "min_refresh_interval_seconds",
+                     "schema": {
+                      "default": null,
+                      "schema": {
+                       "schema": {
+                        "ge": 0,
+                        "type": "int"
+                       },
+                       "type": "nullable"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    },
+                    {
+                     "name": "fact_types",
+                     "schema": {
+                      "default": null,
+                      "schema": {
+                       "function": {
+                        "name": "hindsight_api.engine.response_models.MentalModelTrigger.validate_fact_types",
+                        "type": "no-info"
+                       },
+                       "schema": {
+                        "schema": {
+                         "items_schema": {
+                          "expected": [
+                           "world",
+                           "experience",
+                           "observation"
+                          ],
+                          "type": "literal"
+                         },
+                         "type": "list"
+                        },
+                        "type": "nullable"
+                       },
+                       "type": "function-after"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    },
+                    {
+                     "name": "exclude_mental_models",
+                     "schema": {
+                      "default": false,
+                      "schema": {
+                       "type": "bool"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    },
+                    {
+                     "name": "exclude_mental_model_ids",
+                     "schema": {
+                      "default": null,
+                      "schema": {
+                       "schema": {
+                        "items_schema": {
+                         "type": "str"
+                        },
+                        "type": "list"
+                       },
+                       "type": "nullable"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    },
+                    {
+                     "name": "tags_match",
+                     "schema": {
+                      "default": null,
+                      "schema": {
+                       "schema": {
+                        "expected": [
+                         "any",
+                         "all",
+                         "any_strict",
+                         "all_strict",
+                         "exact"
+                        ],
+                        "type": "literal"
+                       },
+                       "type": "nullable"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    },
+                    {
+                     "name": "tag_groups",
+                     "schema": {
+                      "default": null,
+                      "schema": {
+                       "function": {
+                        "name": "hindsight_api.engine.response_models.MentalModelTrigger.validate_tag_groups_are_exact",
+                        "type": "no-info"
+                       },
+                       "schema": {
+                        "schema": {
+                         "items_schema": {
+                          "choices": [
+                           {
+                            "schema": {
+                             "schema_ref": "hindsight_api.engine.search.tags.TagGroupLeaf",
+                             "type": "definition-ref"
+                            }
+                           },
+                           {
+                            "schema": {
+                             "schema_ref": "hindsight_api.engine.search.tags.TagGroupAnd",
+                             "type": "definition-ref"
+                            }
+                           },
+                           {
+                            "schema": {
+                             "schema_ref": "hindsight_api.engine.search.tags.TagGroupOr",
+                             "type": "definition-ref"
+                            }
+                           },
+                           {
+                            "schema": {
+                             "schema_ref": "hindsight_api.engine.search.tags.TagGroupNot",
+                             "type": "definition-ref"
+                            }
+                           }
+                          ],
+                          "mode": "left_to_right",
+                          "type": "union"
+                         },
+                         "type": "list"
+                        },
+                        "type": "nullable"
+                       },
+                       "type": "function-after"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    },
+                    {
+                     "name": "include_chunks",
+                     "schema": {
+                      "default": null,
+                      "schema": {
+                       "schema": {
+                        "type": "bool"
+                       },
+                       "type": "nullable"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    },
+                    {
+                     "name": "recall_max_tokens",
+                     "schema": {
+                      "default": null,
+                      "schema": {
+                       "schema": {
+                        "type": "int"
+                       },
+                       "type": "nullable"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    },
+                    {
+                     "name": "recall_chunks_max_tokens",
+                     "schema": {
+                      "default": null,
+                      "schema": {
+                       "schema": {
+                        "type": "int"
+                       },
+                       "type": "nullable"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    },
+                    {
+                     "name": "reflect_search_observations_max_tokens",
+                     "schema": {
+                      "default": null,
+                      "schema": {
+                       "schema": {
+                        "ge": 1,
+                        "type": "int"
+                       },
+                       "type": "nullable"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    },
+                    {
+                     "name": "reflect_search_observations_include_entities",
+                     "schema": {
+                      "default": null,
+                      "schema": {
+                       "schema": {
+                        "type": "bool"
+                       },
+                       "type": "nullable"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    },
+                    {
+                     "name": "response_schema",
+                     "schema": {
+                      "default": null,
+                      "schema": {
+                       "function": {
+                        "name": "hindsight_api.engine.response_models.MentalModelTrigger.validate_trigger_response_schema",
+                        "type": "no-info"
+                       },
+                       "schema": {
+                        "schema": {
+                         "keys_schema": {
+                          "type": "any"
+                         },
+                         "type": "dict",
+                         "values_schema": {
+                          "type": "any"
+                         }
+                        },
+                        "type": "nullable"
+                       },
+                       "type": "function-after"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    },
+                    {
+                     "name": "keep_trace",
+                     "schema": {
+                      "default": false,
+                      "schema": {
+                       "type": "bool"
+                      },
+                      "type": "default"
+                     },
+                     "type": "model-field"
+                    }
+                   ],
+                   "model_name": "MentalModelTrigger",
+                   "type": "model-fields"
+                  },
+                  "type": "model"
+                 },
+                 "type": "function-after"
+                },
+                "type": "default"
+               },
+               "type": "model-field"
+              }
+             ],
+             "model_name": "BankTemplateMentalModel",
+             "type": "model-fields"
+            },
+            "type": "model"
+           },
+           "type": "list"
+          },
+          "type": "nullable"
+         },
+         "type": "function-after"
+        },
+        "type": "default"
+       },
+       "type": "model-field"
+      },
+      {
+       "name": "directives",
+       "schema": {
+        "default": null,
+        "schema": {
+         "function": {
+          "name": "hindsight_api.engine.bank_templates.BankTemplateManifest.validate_unique_directive_names",
+          "type": "no-info"
+         },
+         "schema": {
+          "schema": {
+           "items_schema": {
+            "cls": "BankTemplateDirective",
+            "config": {
+             "title": "BankTemplateDirective"
+            },
+            "ref": "hindsight_api.engine.bank_templates.BankTemplateDirective",
+            "schema": {
+             "fields": [
+              {
+               "name": "name",
+               "schema": {
+                "type": "str"
+               },
+               "type": "model-field"
+              },
+              {
+               "name": "content",
+               "schema": {
+                "type": "str"
+               },
+               "type": "model-field"
+              },
+              {
+               "name": "priority",
+               "schema": {
+                "default": 0,
+                "schema": {
+                 "ge": -2147483648,
+                 "le": 2147483647,
+                 "type": "int"
+                },
+                "type": "default"
+               },
+               "type": "model-field"
+              },
+              {
+               "name": "is_active",
+               "schema": {
+                "default": true,
+                "schema": {
+                 "type": "bool"
+                },
+                "type": "default"
+               },
+               "type": "model-field"
+              },
+              {
+               "name": "tags",
+               "schema": {
+                "default_factory": "builtins.list",
+                "default_factory_takes_data": false,
+                "schema": {
+                 "items_schema": {
+                  "type": "str"
+                 },
+                 "type": "list"
+                },
+                "type": "default"
+               },
+               "type": "model-field"
+              }
+             ],
+             "model_name": "BankTemplateDirective",
+             "type": "model-fields"
+            },
+            "type": "model"
+           },
+           "type": "list"
+          },
+          "type": "nullable"
+         },
+         "type": "function-after"
+        },
+        "type": "default"
+       },
+       "type": "model-field"
+      }
+     ],
+     "model_name": "BankTemplateManifest",
+     "type": "model-fields"
+    },
+    "type": "model"
+   },
+   "type": "definitions"
+  },
+  "BankTemplateMentalModel": {
+   "schema": {
+    "cls": "BankTemplateMentalModel",
+    "config": {
+     "title": "BankTemplateMentalModel"
+    },
+    "ref": "hindsight_api.engine.bank_templates.BankTemplateMentalModel",
+    "schema": {
+     "fields": [
+      {
+       "name": "id",
+       "schema": {
+        "function": {
+         "name": "hindsight_api.engine.bank_templates.BankTemplateMentalModel.validate_id",
+         "type": "no-info"
+        },
+        "schema": {
+         "type": "str"
+        },
+        "type": "function-after"
+       },
+       "type": "model-field"
+      },
+      {
+       "name": "name",
+       "schema": {
+        "type": "str"
+       },
+       "type": "model-field"
+      },
+      {
+       "name": "source_query",
+       "schema": {
+        "type": "str"
+       },
+       "type": "model-field"
+      },
+      {
+       "name": "tags",
+       "schema": {
+        "default_factory": "builtins.list",
+        "default_factory_takes_data": false,
+        "schema": {
+         "items_schema": {
+          "type": "str"
+         },
+         "type": "list"
+        },
+        "type": "default"
+       },
+       "type": "model-field"
+      },
+      {
+       "name": "max_tokens",
+       "schema": {
+        "default": 2048,
+        "schema": {
+         "ge": 256,
+         "le": 8192,
+         "type": "int"
+        },
+        "type": "default"
+       },
+       "type": "model-field"
+      },
+      {
+       "name": "trigger",
+       "schema": {
+        "default_factory": "hindsight_api.engine.response_models.MentalModelTrigger",
+        "default_factory_takes_data": false,
+        "schema": {
+         "function": {
+          "name": "hindsight_api.engine.response_models.MentalModelTrigger.validate_refresh_exclusivity",
+          "type": "no-info"
+         },
+         "ref": "hindsight_api.engine.response_models.MentalModelTrigger",
+         "schema": {
+          "cls": "MentalModelTrigger",
+          "config": {
+           "title": "MentalModelTrigger"
+          },
+          "schema": {
+           "fields": [
+            {
+             "name": "budget",
+             "schema": {
+              "default": null,
+              "schema": {
+               "schema": {
+                "cls": "Budget",
+                "members": [
+                 "low",
+                 "mid",
+                 "high"
+                ],
+                "ref": "hindsight_api.engine.response_models.Budget",
+                "sub_type": "str",
+                "type": "enum"
+               },
+               "type": "nullable"
+              },
+              "type": "default"
+             },
+             "type": "model-field"
+            },
+            {
+             "name": "mode",
+             "schema": {
+              "default": "full",
+              "schema": {
+               "expected": [
+                "full",
+                "delta"
+               ],
+               "type": "literal"
+              },
+              "type": "default"
+             },
+             "type": "model-field"
+            },
+            {
+             "name": "refresh_after_consolidation",
+             "schema": {
+              "default": false,
+              "schema": {
+               "type": "bool"
+              },
+              "type": "default"
+             },
+             "type": "model-field"
+            },
+            {
+             "name": "refresh_cron",
+             "schema": {
+              "default": null,
+              "schema": {
+               "function": {
+                "name": "hindsight_api.engine.response_models.MentalModelTrigger.validate_refresh_cron",
+                "type": "with-info"
+               },
+               "schema": {
+                "schema": {
+                 "type": "str"
+                },
+                "type": "nullable"
+               },
+               "type": "function-after"
+              },
+              "type": "default"
+             },
+             "type": "model-field"
+            },
+            {
+             "name": "full_refresh_cron",
+             "schema": {
+              "default": null,
+              "schema": {
+               "function": {
+                "name": "hindsight_api.engine.response_models.MentalModelTrigger.validate_refresh_cron",
+                "type": "with-info"
+               },
+               "schema": {
+                "schema": {
+                 "type": "str"
+                },
+                "type": "nullable"
+               },
+               "type": "function-after"
+              },
+              "type": "default"
+             },
+             "type": "model-field"
+            },
+            {
+             "name": "min_refresh_interval_seconds",
+             "schema": {
+              "default": null,
+              "schema": {
+               "schema": {
+                "ge": 0,
+                "type": "int"
+               },
+               "type": "nullable"
+              },
+              "type": "default"
+             },
+             "type": "model-field"
+            },
+            {
+             "name": "fact_types",
+             "schema": {
+              "default": null,
+              "schema": {
+               "function": {
+                "name": "hindsight_api.engine.response_models.MentalModelTrigger.validate_fact_types",
+                "type": "no-info"
+               },
+               "schema": {
+                "schema": {
+                 "items_schema": {
+                  "expected": [
+                   "world",
+                   "experience",
+                   "observation"
+                  ],
+                  "type": "literal"
+                 },
+                 "type": "list"
+                },
+                "type": "nullable"
+               },
+               "type": "function-after"
+              },
+              "type": "default"
+             },
+             "type": "model-field"
+            },
+            {
+             "name": "exclude_mental_models",
+             "schema": {
+              "default": false,
+              "schema": {
+               "type": "bool"
+              },
+              "type": "default"
+             },
+             "type": "model-field"
+            },
+            {
+             "name": "exclude_mental_model_ids",
+             "schema": {
+              "default": null,
+              "schema": {
+               "schema": {
+                "items_schema": {
+                 "type": "str"
+                },
+                "type": "list"
+               },
+               "type": "nullable"
+              },
+              "type": "default"
+             },
+             "type": "model-field"
+            },
+            {
+             "name": "tags_match",
+             "schema": {
+              "default": null,
+              "schema": {
+               "schema": {
+                "expected": [
+                 "any",
+                 "all",
+                 "any_strict",
+                 "all_strict",
+                 "exact"
+                ],
+                "type": "literal"
+               },
+               "type": "nullable"
+              },
+              "type": "default"
+             },
+             "type": "model-field"
+            },
+            {
+             "name": "tag_groups",
+             "schema": {
+              "default": null,
+              "schema": {
+               "function": {
+                "name": "hindsight_api.engine.response_models.MentalModelTrigger.validate_tag_groups_are_exact",
+                "type": "no-info"
+               },
+               "schema": {
+                "schema": {
+                 "items_schema": {
+                  "choices": [
+                   {
+                    "schema": {
+                     "schema_ref": "hindsight_api.engine.search.tags.TagGroupLeaf",
+                     "type": "definition-ref"
+                    }
+                   },
+                   {
+                    "schema": {
+                     "schema_ref": "hindsight_api.engine.search.tags.TagGroupAnd",
+                     "type": "definition-ref"
+                    }
+                   },
+                   {
+                    "schema": {
+                     "schema_ref": "hindsight_api.engine.search.tags.TagGroupOr",
+                     "type": "definition-ref"
+                    }
+                   },
+                   {
+                    "schema": {
+                     "schema_ref": "hindsight_api.engine.search.tags.TagGroupNot",
+                     "type": "definition-ref"
+                    }
+                   }
+                  ],
+                  "mode": "left_to_right",
+                  "type": "union"
+                 },
+                 "type": "list"
+                },
+                "type": "nullable"
+               },
+               "type": "function-after"
+              },
+              "type": "default"
+             },
+             "type": "model-field"
+            },
+            {
+             "name": "include_chunks",
+             "schema": {
+              "default": null,
+              "schema": {
+               "schema": {
+                "type": "bool"
+               },
+               "type": "nullable"
+              },
+              "type": "default"
+             },
+             "type": "model-field"
+            },
+            {
+             "name": "recall_max_tokens",
+             "schema": {
+              "default": null,
+              "schema": {
+               "schema": {
+                "type": "int"
+               },
+               "type": "nullable"
+              },
+              "type": "default"
+             },
+             "type": "model-field"
+            },
+            {
+             "name": "recall_chunks_max_tokens",
+             "schema": {
+              "default": null,
+              "schema": {
+               "schema": {
+                "type": "int"
+               },
+               "type": "nullable"
+              },
+              "type": "default"
+             },
+             "type": "model-field"
+            },
+            {
+             "name": "reflect_search_observations_max_tokens",
+             "schema": {
+              "default": null,
+              "schema": {
+               "schema": {
+                "ge": 1,
+                "type": "int"
+               },
+               "type": "nullable"
+              },
+              "type": "default"
+             },
+             "type": "model-field"
+            },
+            {
+             "name": "reflect_search_observations_include_entities",
+             "schema": {
+              "default": null,
+              "schema": {
+               "schema": {
+                "type": "bool"
+               },
+               "type": "nullable"
+              },
+              "type": "default"
+             },
+             "type": "model-field"
+            },
+            {
+             "name": "response_schema",
+             "schema": {
+              "default": null,
+              "schema": {
+               "function": {
+                "name": "hindsight_api.engine.response_models.MentalModelTrigger.validate_trigger_response_schema",
+                "type": "no-info"
+               },
+               "schema": {
+                "schema": {
+                 "keys_schema": {
+                  "type": "any"
+                 },
+                 "type": "dict",
+                 "values_schema": {
+                  "type": "any"
+                 }
+                },
+                "type": "nullable"
+               },
+               "type": "function-after"
+              },
+              "type": "default"
+             },
+             "type": "model-field"
+            },
+            {
+             "name": "keep_trace",
+             "schema": {
+              "default": false,
+              "schema": {
+               "type": "bool"
+              },
+              "type": "default"
+             },
+             "type": "model-field"
+            }
+           ],
+           "model_name": "MentalModelTrigger",
+           "type": "model-fields"
+          },
+          "type": "model"
+         },
+         "type": "function-after"
+        },
+        "type": "default"
+       },
+       "type": "model-field"
+      }
+     ],
+     "model_name": "BankTemplateMentalModel",
+     "type": "model-fields"
+    },
+    "type": "model"
+   },
+   "type": "definitions"
+  }
+ }
+}

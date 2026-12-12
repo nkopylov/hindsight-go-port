@@ -1,0 +1,70 @@
+# Bank templates: dry run, import (config, mental models refreshed by the worker, directives), the same
+# import again (nothing changes or refreshes), a changed import, export; then the server default template
+# on bank creation and on a reflect against a bank that does not exist.
+name: M14-templates
+corpus: p5
+steps:
+  - name: retain-1
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m14/memories
+      body: {"items": [{"content": "Ilse Brandvold keeps a garden behind the old tram depot. She grows pumpkins there every autumn.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "p5-m14-1"}], "async": true}
+  - name: import-dry-run
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m14/import?dry_run=true"
+      body: {"version": "1", "bank": {"disposition_empathy": 5}, "mental_models": [{"id": "garden", "name": "Depot garden", "source_query": "What does Ilse grow in the depot garden?"}], "directives": [{"name": "Concise", "content": "Answer in two sentences.", "priority": 4}]}
+  - name: import-schema-refused
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m14/import
+      body: {"version": "2", "mental_models": [{"id": "a/b", "name": "x", "source_query": "q"}]}
+      expect: 400
+  - name: import-semantic-refused
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m14/import
+      body: {"version": "1", "bank": {"retain_custom_instructions": "x"}, "directives": [{"name": " ", "content": "c"}]}
+      expect: 400
+  - name: import
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m14/import
+      body: {"version": "1", "bank": {"reflect_mission": "You remember the depot garden.", "disposition_empathy": 5, "knowledge_page_default_trigger": {"refresh_cron": "0 * * * *"}}, "mental_models": [{"id": "garden", "name": "Depot garden", "source_query": "What does Ilse grow in the depot garden?", "tags": [], "trigger": {"mode": "full"}}], "directives": [{"name": "Concise", "content": "Answer in two sentences.", "priority": 4, "tags": ["style"]}]}
+  - name: import-again
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m14/import
+      body: {"version": "1", "bank": {"reflect_mission": "You remember the depot garden.", "disposition_empathy": 5, "knowledge_page_default_trigger": {"refresh_cron": "0 * * * *"}}, "mental_models": [{"id": "garden", "name": "Depot garden", "source_query": "What does Ilse grow in the depot garden?", "tags": [], "trigger": {"mode": "full"}}], "directives": [{"name": "Concise", "content": "Answer in two sentences.", "priority": 4, "tags": ["style"]}]}
+  - name: import-changed
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m14/import
+      body: {"version": "1", "mental_models": [{"id": "garden", "name": "Depot garden", "source_query": "Which vegetables grow behind the depot?"}], "directives": [{"name": "Concise", "content": "Answer in one sentence.", "priority": 4}]}
+  - name: get-full
+    http: {method: GET, path: "/v1/default/banks/p5-m14/mental-models/garden?detail=full"}
+  - name: operations
+    http: {method: GET, path: "/v1/default/banks/p5-m14/operations?type=refresh_mental_model"}
+  - name: export
+    http: {method: GET, path: /v1/default/banks/p5-m14/export}
+  - name: export-missing
+    http: {method: GET, path: /v1/default/banks/p5-m14-none/export, expect: 404}
+  - restart_server:
+      env: {"HINDSIGHT_API_DEFAULT_BANK_TEMPLATE": "{\"version\": \"1\", \"bank\": {\"reflect_mission\": \"Default mission.\", \"disposition_skepticism\": 4}, \"mental_models\": [{\"id\": \"overview\", \"name\": \"Overview\", \"source_query\": \"What is known about the garden?\"}], \"directives\": [{\"name\": \"Default rule\", \"content\": \"Be brief.\", \"priority\": 3}]}"}
+  - name: create-bank-with-default
+    http: {method: PUT, path: /v1/default/banks/p5-m14-new, body: {}}
+  - name: export-new
+    http: {method: GET, path: /v1/default/banks/p5-m14-new/export}
+  - name: get-default-model
+    http: {method: GET, path: "/v1/default/banks/p5-m14-new/mental-models/overview?detail=full"}
+  - restart_server:
+      env: {"HINDSIGHT_API_DEFAULT_BANK_TEMPLATE": "{\"version\": \"1\", \"bank\": {\"reflect_mission\": \"Answer about gardens only.\"}, \"directives\": [{\"name\": \"Garden rule\", \"content\": \"Mention the season.\", \"priority\": 2}]}"}
+  - name: reflect-missing-bank
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m14-reflect/reflect
+      body: {"query": "What should be planted in spring?", "budget": "low", "include": {"facts": {}, "tool_calls": {}}}
+  - name: directives-after-reflect
+    http: {method: GET, path: /v1/default/banks/p5-m14-reflect/directives}
+  - dump:
+  - invariants:

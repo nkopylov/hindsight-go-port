@@ -36,7 +36,7 @@ for id in "${ids[@]}"; do
   mkdir -p "$logs"
   "$py" -I harness/scripted/run_stub.py --rulebook "$rb" --port "$port" --log-dir "$logs" > "$logs/stdout.log" 2>&1 &
   stub=$!
-  for _ in $(seq 100); do curl -fs "http://127.0.0.1:$port/health" >/dev/null 2>&1 && break; sleep 0.1; done
+  for _ in $(seq 600); do curl -fs "http://127.0.0.1:$port/health" >/dev/null 2>&1 && break; sleep 0.1; done
   if ! curl -fs "http://127.0.0.1:$port/health" >/dev/null 2>&1; then
     echo "stub for $scen did not start:" >&2; tail -20 "$logs/stdout.log" >&2; rc=1; continue
   fi

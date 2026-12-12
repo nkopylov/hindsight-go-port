@@ -61,6 +61,7 @@ func Handle(index int, opts Options, h func(http.ResponseWriter, *http.Request, 
 			WriteError(w, r, err)
 			return
 		}
+		bound.Body = body
 		h(w, r, bound)
 	}), nil
 }

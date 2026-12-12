@@ -54,8 +54,9 @@ func knowledgeBankWrite(bankID string) error {
 
 // EnsureBankExists creates the bank row (and its vector indexes) when it is missing and reports
 // whether this call created it. With c (an open transaction) the row commits with the caller's
-// write, and the caller must retry the whole transaction on a deadlock; without, the bank is
-// created in a transaction of its own.
+// write, and the caller must retry the whole transaction on a deadlock and call
+// ApplyDefaultTemplate after the commit when created; without, the bank is created in a
+// transaction of its own and the default template applied here.
 func (s *Service) EnsureBankExists(ctx context.Context, rc *engine.RequestContext, bankID string, c *tx.Conn) (bool, error) {
 	if JobBankBound(ctx, bankID) {
 		var err error
@@ -102,7 +103,19 @@ func (s *Service) EnsureBankExists(ctx context.Context, rc *engine.RequestContex
 			return err
 		})
 	})
+	if err == nil && created {
+		s.ApplyDefaultTemplate(ctx, rc, bankID)
+	}
 	return created, err
+}
+
+// ApplyDefaultTemplate applies the default bank template to a bank that was just created; a
+// caller that created the bank on its own transaction calls it after the commit. Failures are
+// logged by the hook, never returned.
+func (s *Service) ApplyDefaultTemplate(ctx context.Context, rc *engine.RequestContext, bankID string) {
+	if s.e.DefaultBankTemplate != nil {
+		s.e.DefaultBankTemplate(ctx, rc, bankID)
+	}
 }
 
 // createBankRowOnConn inserts the default bank row unless it exists, refusing an id that is

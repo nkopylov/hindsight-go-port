@@ -55,6 +55,10 @@ func (s *Service) acquire(ctx context.Context) (*pool.Conn, error) {
 
 // asEngineError maps the resolver's and the store's errors onto the engine's: a ValueError is
 // invalid input (400), an OperationError keeps its status.
+// AsEngineError maps a config validation or store error to the engine error the routes answer
+// with (OperationError: its status; ValueError: 400); other errors pass through.
+func AsEngineError(err error) error { return asEngineError(err) }
+
 func asEngineError(err error) error {
 	var oe *configresolver.OperationError
 	if errors.As(err, &oe) {

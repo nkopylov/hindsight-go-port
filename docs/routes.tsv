@@ -103,8 +103,8 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 101	PUT	/v1/default/banks/{bank_id}	api_create_or_update_bank	create_or_update_bank	true	200	BankProfileResponse	1	implemented
 102	PATCH	/v1/default/banks/{bank_id}	api_update_bank	update_bank	true	200	BankProfileResponse	1	implemented
 103	DELETE	/v1/default/banks/{bank_id}	api_delete_bank	delete_bank	true	200	DeleteResponse	1	implemented
-104	POST	/v1/default/banks/{bank_id}/import	api_import_bank_template	import_bank_template	true	200	BankTemplateImportResponse	5	stub-501
-105	GET	/v1/default/banks/{bank_id}/export	api_export_bank_template	export_bank_template	true	200	BankTemplateManifest	5	stub-501
+104	POST	/v1/default/banks/{bank_id}/import	api_import_bank_template	import_bank_template	true	200	BankTemplateImportResponse	5	implemented
+105	GET	/v1/default/banks/{bank_id}/export	api_export_bank_template	export_bank_template	true	200	BankTemplateManifest	5	implemented
 106	GET	/v1/default/banks/{bank_id}/document-transfer	api_export_documents_removed	export_documents_sync_removed	true	200		later	gone-410
 107	POST	/v1/default/banks/{bank_id}/document-transfer/export	api_export_documents	export_documents	true	202	DocumentExportSubmitResponse	later	flag-off
 108	POST	/v1/default/banks/{bank_id}/document-transfer	api_import_documents	import_documents	true	202	DocumentImportSubmitResponse	later	flag-off

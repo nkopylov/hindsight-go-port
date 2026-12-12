@@ -1,0 +1,23 @@
+{"id": "put-new-bank", "method": "PUT", "path": "/v1/default/banks/tpld-a", "json": {}}
+{"id": "config-new-bank", "method": "GET", "path": "/v1/default/banks/tpld-a/config"}
+{"id": "directives-new-bank", "method": "GET", "path": "/v1/default/banks/tpld-a/directives?active_only=false"}
+{"id": "mm-new-bank", "method": "GET", "path": "/v1/default/banks/tpld-a/mental-models?detail=full"}
+{"id": "export-new-bank", "method": "GET", "path": "/v1/default/banks/tpld-a/export"}
+{"id": "put-existing-bank", "method": "PUT", "path": "/v1/default/banks/tpld-a", "json": {"mission": "changed"}}
+{"id": "directives-existing-bank", "method": "GET", "path": "/v1/default/banks/tpld-a/directives?active_only=false"}
+{"id": "directive-on-new-bank", "method": "POST", "path": "/v1/default/banks/tpld-b/directives", "json": {"name": "Own rule", "content": "Mine.", "priority": 1}}
+{"id": "directives-after-directive-create", "method": "GET", "path": "/v1/default/banks/tpld-b/directives?active_only=false"}
+{"id": "config-after-directive-create", "method": "GET", "path": "/v1/default/banks/tpld-b/config"}
+{"id": "mm-on-new-bank", "method": "POST", "path": "/v1/default/banks/tpld-c/mental-models", "json": {"id": "own-mm", "name": "Own", "source_query": "What is mine?"}}
+{"id": "mm-after-mm-create", "method": "GET", "path": "/v1/default/banks/tpld-c/mental-models?detail=full"}
+{"id": "patch-config-new-bank-bounds", "method": "PATCH", "path": "/v1/default/banks/tpld-d/config", "json": {"updates": {"recall_budget_max": 50}}}
+{"id": "patch-config-new-bank-ok", "method": "PATCH", "path": "/v1/default/banks/tpld-d/config", "json": {"updates": {"recall_budget_max": 500, "disposition_literalism": 2}}}
+{"id": "export-patched-new-bank", "method": "GET", "path": "/v1/default/banks/tpld-d/export"}
+{"id": "import-new-bank-overlap", "method": "POST", "path": "/v1/default/banks/tpld-e/import", "json": {"version": "1", "bank": {"recall_budget_max": 50}, "mental_models": [{"id": "default-mm", "name": "Default overview", "source_query": "What is known about the team?"}], "directives": [{"name": "Default rule", "content": "Be brief and kind."}]}}
+{"id": "import-new-bank-overlap-ok", "method": "POST", "path": "/v1/default/banks/tpld-e/import", "json": {"version": "1", "mental_models": [{"id": "default-mm", "name": "Default overview", "source_query": "What is known about the team?"}], "directives": [{"name": "Default rule", "content": "Be brief and kind."}]}}
+{"id": "mm-overlap", "method": "GET", "path": "/v1/default/banks/tpld-e/mental-models?detail=full"}
+{"id": "directives-overlap", "method": "GET", "path": "/v1/default/banks/tpld-e/directives?active_only=false"}
+{"id": "import-new-bank-same-as-default", "method": "POST", "path": "/v1/default/banks/tpld-f/import", "json": {"version": "1", "mental_models": [{"id": "default-mm", "name": "Default MM", "source_query": "What is known?"}], "directives": [{"name": "Default rule", "content": "Be brief.", "priority": 3}]}}
+{"id": "retain-async-new-bank", "method": "POST", "path": "/v1/default/banks/tpld-g/memories", "json": {"items": [{"content": "Ilse grows beans."}], "async": true}}
+{"id": "directives-after-retain", "method": "GET", "path": "/v1/default/banks/tpld-g/directives?active_only=false"}
+{"id": "ops-new-bank", "method": "GET", "path": "/v1/default/banks/tpld-a/operations?type=refresh_mental_model"}

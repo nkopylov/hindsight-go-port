@@ -176,6 +176,8 @@ type Hook func(call string, values map[string]any) error
 // Bound is the outcome of binding: values by parameter name.
 type Bound struct {
 	Values map[string]any
+	// Body is the raw request body, for a handler that parses it itself.
+	Body []byte
 }
 
 type binder struct {
