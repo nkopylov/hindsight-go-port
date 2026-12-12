@@ -58,22 +58,22 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 56	POST	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}/clear	api_clear_mental_model	clear_mental_model	true	200	MentalModelResponse	5	implemented
 57	PATCH	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}	api_update_mental_model	update_mental_model	true	200	MentalModelResponse	5	implemented
 58	DELETE	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}	api_delete_mental_model	delete_mental_model	true	200		5	implemented
-59	GET	/v1/default/banks/{bank_id}/knowledge-base/tree	api_page_tree	get_knowledge_base_tree	true	200	PageTreeResponse	5	stub-501
-60	GET	/v1/default/banks/{bank_id}/pages/tree	api_page_tree	get_page_tree	true	200	PageTreeResponse	5	stub-501
-61	POST	/v1/default/banks/{bank_id}/knowledge-base/folders	api_create_page_folder	create_knowledge_folder	true	201	PageNode	5	stub-501
-62	POST	/v1/default/banks/{bank_id}/pages/folders	api_create_page_folder	create_page_folder	true	201	PageNode	5	stub-501
-63	POST	/v1/default/banks/{bank_id}/knowledge-base/pages	api_create_page	create_knowledge_page	true	201	CreatePageResponse	5	stub-501
-64	POST	/v1/default/banks/{bank_id}/pages	api_create_page	create_page	true	201	CreatePageResponse	5	stub-501
-65	GET	/v1/default/banks/{bank_id}/knowledge-base/export	api_export_pages	export_knowledge_base	true	200	PageBundleResponse	5	stub-501
-66	GET	/v1/default/banks/{bank_id}/pages/export	api_export_pages	export_pages	true	200	PageBundleResponse	5	stub-501
-67	GET	/v1/default/banks/{bank_id}/knowledge-base/search	api_search_pages	search_knowledge_base	true	200	PageSearchResponse	5	stub-501
-68	GET	/v1/default/banks/{bank_id}/pages/search	api_search_pages	search_pages	true	200	PageSearchResponse	5	stub-501
-69	GET	/v1/default/banks/{bank_id}/knowledge-base/pages/{page_id}	api_get_page	get_knowledge_page	true	200	PageResponse	5	stub-501
-70	GET	/v1/default/banks/{bank_id}/pages/{page_id}	api_get_page	get_page	true	200	PageResponse	5	stub-501
-71	PATCH	/v1/default/banks/{bank_id}/knowledge-base/nodes/{node_id}	api_update_page_node	update_knowledge_node	true	200	PageNode	5	stub-501
-72	PATCH	/v1/default/banks/{bank_id}/pages/nodes/{node_id}	api_update_page_node	update_page_node	true	200	PageNode	5	stub-501
-73	DELETE	/v1/default/banks/{bank_id}/knowledge-base/nodes/{node_id}	api_delete_page_node	delete_knowledge_node	true	200		5	stub-501
-74	DELETE	/v1/default/banks/{bank_id}/pages/nodes/{node_id}	api_delete_page_node	delete_page_node	true	200		5	stub-501
+59	GET	/v1/default/banks/{bank_id}/knowledge-base/tree	api_page_tree	get_knowledge_base_tree	true	200	PageTreeResponse	5	implemented
+60	GET	/v1/default/banks/{bank_id}/pages/tree	api_page_tree	get_page_tree	true	200	PageTreeResponse	5	implemented
+61	POST	/v1/default/banks/{bank_id}/knowledge-base/folders	api_create_page_folder	create_knowledge_folder	true	201	PageNode	5	implemented
+62	POST	/v1/default/banks/{bank_id}/pages/folders	api_create_page_folder	create_page_folder	true	201	PageNode	5	implemented
+63	POST	/v1/default/banks/{bank_id}/knowledge-base/pages	api_create_page	create_knowledge_page	true	201	CreatePageResponse	5	implemented
+64	POST	/v1/default/banks/{bank_id}/pages	api_create_page	create_page	true	201	CreatePageResponse	5	implemented
+65	GET	/v1/default/banks/{bank_id}/knowledge-base/export	api_export_pages	export_knowledge_base	true	200	PageBundleResponse	5	implemented
+66	GET	/v1/default/banks/{bank_id}/pages/export	api_export_pages	export_pages	true	200	PageBundleResponse	5	implemented
+67	GET	/v1/default/banks/{bank_id}/knowledge-base/search	api_search_pages	search_knowledge_base	true	200	PageSearchResponse	5	implemented
+68	GET	/v1/default/banks/{bank_id}/pages/search	api_search_pages	search_pages	true	200	PageSearchResponse	5	implemented
+69	GET	/v1/default/banks/{bank_id}/knowledge-base/pages/{page_id}	api_get_page	get_knowledge_page	true	200	PageResponse	5	implemented
+70	GET	/v1/default/banks/{bank_id}/pages/{page_id}	api_get_page	get_page	true	200	PageResponse	5	implemented
+71	PATCH	/v1/default/banks/{bank_id}/knowledge-base/nodes/{node_id}	api_update_page_node	update_knowledge_node	true	200	PageNode	5	implemented
+72	PATCH	/v1/default/banks/{bank_id}/pages/nodes/{node_id}	api_update_page_node	update_page_node	true	200	PageNode	5	implemented
+73	DELETE	/v1/default/banks/{bank_id}/knowledge-base/nodes/{node_id}	api_delete_page_node	delete_knowledge_node	true	200		5	implemented
+74	DELETE	/v1/default/banks/{bank_id}/pages/nodes/{node_id}	api_delete_page_node	delete_page_node	true	200		5	implemented
 75	GET	/v1/default/banks/{bank_id}/directives	api_list_directives	list_directives	true	200	DirectiveListResponse	5	implemented
 76	GET	/v1/default/banks/{bank_id}/directives/{directive_id}	api_get_directive	get_directive	true	200	DirectiveResponse	5	implemented
 77	POST	/v1/default/banks/{bank_id}/directives	api_create_directive	create_directive	true	200	DirectiveResponse	5	implemented

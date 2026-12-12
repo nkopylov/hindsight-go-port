@@ -673,6 +673,17 @@ def _store_rrf(a):
     return out[: _arg(a, "limit", int)]
 
 
+@fn("pages.score_float")
+def _score_float(a):
+    """The Postgres search paths' score: the SQL numeric as asyncpg hands it back, through float()."""
+    import decimal
+
+    from oracle_fns import _f64_bits
+
+    v = a.get("score")
+    return {"f64": _f64_bits(float(decimal.Decimal(v)) if v is not None else 0.0)}
+
+
 @fn("pages.page_rows_in_tag_scope")
 def _page_rows_in_tag_scope(a):
     return _me()._page_rows_in_tag_scope(_arg(a, "rows", list), _tag_groups(_arg(a, "tag_scope", list)))

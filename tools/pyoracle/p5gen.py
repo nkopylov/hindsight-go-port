@@ -635,6 +635,7 @@ def generators():
         "pages.prune_page_rows": lambda r: {"rows": page_rows(r), "tag_filter": {k: v for k, v in (("tags", r.choice([None, r.sample(TAGS, 2)])),
                                             ("tags_match", r.choice(TAGS_MATCH)), ("tag_groups", r.choice([None, [tag_group(r)]]))) if r.random() < 0.7}},
         "pages.page_tree_sort": lambda r: {"rows": page_rows(r)},
+        "pages.score_float": lambda r: {"score": r.choice([None, "1.00000000000000000000", "0.98387096774193548387", "0.4959349593495934959350"])},
         "mcp.build_content_dict": _gen_build_content,
         "mcp.tolerant_arguments": _gen_tolerant,
     }

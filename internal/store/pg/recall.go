@@ -287,10 +287,15 @@ type semanticBM25 struct {
 // bm25Text is the tsquery text of tokens: term selection by document frequency when there are
 // more than the configured cap (the first ones when the lookup fails), OR-joined.
 func (s *Store) bm25Text(ctx context.Context, c *tx.Conn, st *config.StaticConfig, tokens []string) string {
+	return s.BM25Text(ctx, c, st, tokens, "memory_units", st.TextSearchExtensionNativeLanguage)
+}
+
+// BM25Text is bm25Text with the term statistics read from table's search_vector in language.
+func (s *Store) BM25Text(ctx context.Context, c *tx.Conn, st *config.StaticConfig, tokens []string, table, language string) string {
 	selected := tokens
 	if st.TextSearchExtension == "native" && NeedsTermSelection(tokens, st.Bm25MaxQueryTerms, st.Bm25SelectiveTerms) {
 		var rows []TermDF
-		if recs, err := fetchRecall(ctx, c, s.TermDFSQL(ctx, tokens, "memory_units", st.TextSearchExtensionNativeLanguage)); err == nil {
+		if recs, err := fetchRecall(ctx, c, s.TermDFSQL(ctx, tokens, table, language)); err == nil {
 			rows = termDFRows(recs)
 		} else {
 			slog.Debug("BM25 term-df lookup failed; falling back to first-N cap", "error", err)
