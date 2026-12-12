@@ -248,4 +248,4 @@ What the harness replaces:
 
 `tla/expected.json`: the K entries name their repro file. New configurations K5n (`NoOrphanStamp`, N4) and K3d
 (`NoDanglingSource`, N5) gate the two new findings. K3d checks that one property: with `TypeOK`,
-`ProofEqualsSources` and `NoDeadlock` added (all hold, 1.6 M states) it takes 14 min instead of 7. No expectation turned a violation into `holds`.
+`ProofEqualsSources` and `NoDeadlock` added (all hold, 1.6 M states) it takes 14 min instead of seconds. No expectation turned a violation into `holds`.
