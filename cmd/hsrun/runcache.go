@@ -149,6 +149,9 @@ func (s *session) cacheKey(ctx context.Context, cmd string) (*runcache.Key, erro
 	}
 	if s.flags.server == kindHybrid {
 		flags["hybrid_go_claim"] = s.flags.hybridClaim
+		if !s.flags.hybridPyWorker {
+			flags["hybrid_python_worker"] = false
+		}
 	}
 	fb, _ := json.Marshal(flags)
 	add(k.Value("command", cmd))

@@ -24,6 +24,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/retain/entry"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/tasks"
+	"github.com/nkopylov/hindsight-go-port/internal/webhooks"
 	"github.com/nkopylov/hindsight-go-port/internal/webhooks/outbox"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/stage"
@@ -67,7 +68,7 @@ func PortedOnly() *queue.Allow {
 // notPorted are the task types the engine runs that this port does not run yet (phase 4).
 var notPorted = []string{"file_convert_retain", "import_documents", "export_documents", "export_bank", "import_bank",
 	"clone_bank", "vector_index_maintenance", "refresh_mental_model",
-	"knowledge_ingest", "webhook_delivery"}
+	"knowledge_ingest"}
 
 // NotPortedError is a claimed task of a type this port does not run yet.
 type NotPortedError struct{ Type string }
@@ -88,6 +89,8 @@ type Executor struct {
 	RefreshMentalModel MentalModelRefresher
 	// Consolidation runs consolidation tasks; nil fails them as not ported.
 	Consolidation *consolidation.Runner
+	// Webhooks sends webhook_delivery tasks; nil fails them with "HTTP client not initialized".
+	Webhooks *webhooks.Client
 }
 
 func (x *Executor) acquire(ctx context.Context) (*pool.Conn, error) {
@@ -164,6 +167,8 @@ func (x *Executor) dispatch(ctx context.Context, t *Task, taskType, opID string)
 		}
 	case taskType == "refresh_mental_model" && x.RefreshMentalModel != nil:
 		err = x.RefreshMentalModel(ctx, t, opID)
+	case taskType == "webhook_delivery":
+		err = x.webhookDelivery(ctx, t)
 	case slices.Contains(notPorted, taskType):
 		err = &NotPortedError{Type: taskType}
 	default:
@@ -468,4 +473,55 @@ func (x *Executor) graphMaintenance(ctx context.Context, t *Task, opID string) e
 	}
 	_, err := x.GraphMaint.Run(ctx, bankID, &engine.RequestContext{Internal: true}, op)
 	return err
+}
+
+// ExecutableOnly is PortedOnly plus the task types this worker runs that the deployed claim does
+// not list yet (webhook_delivery, before its mixed-fleet check).
+func ExecutableOnly() *queue.Allow {
+	a := PortedOnly()
+	for _, t := range []string{"webhook_delivery"} {
+		if !slices.Contains(a.OperationTypes, t) {
+			a.OperationTypes = append(a.OperationTypes, t)
+		}
+	}
+	return a
+}
+
+func (x *Executor) webhookDelivery(ctx context.Context, t *Task) error {
+	d, err := webhooks.ParseDelivery(t.Payload, t.RetryCount, t.OperationID)
+	if err != nil {
+		return err
+	}
+	dl := &webhooks.Deliverer{Signing: true, Now: x.Engine.Clock.Now, Record: x.recordDeliveryAttempt}
+	if x.Webhooks != nil {
+		dl.Client = x.Webhooks
+	}
+	return dl.Deliver(ctx, d)
+}
+
+func deliveryMetadataSQL(table string) string {
+	return "UPDATE " + table + " SET result_metadata = $2::jsonb, updated_at = now() WHERE operation_id = $1"
+}
+
+func (x *Executor) recordDeliveryAttempt(ctx context.Context, opID string, a webhooks.Attempt) {
+	err := func() error {
+		meta, err := webhooks.AttemptMetadata(a, x.Engine.Clock.Now())
+		if err != nil {
+			return err
+		}
+		id, err := uuid.Parse(opID)
+		if err != nil {
+			return err
+		}
+		c, err := x.acquire(ctx)
+		if err != nil {
+			return err
+		}
+		defer c.Release()
+		_, err = c.Exec(ctx, deliveryMetadataSQL(x.Engine.Names.Table(ctx, "async_operations")), id.String(), meta)
+		return err
+	}()
+	if err != nil {
+		slog.DebugContext(ctx, fmt.Sprintf("Failed to update webhook delivery metadata: %v", err))
+	}
 }

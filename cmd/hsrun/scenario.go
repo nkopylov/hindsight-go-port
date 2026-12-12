@@ -37,7 +37,7 @@ type runFlags struct {
 	hybridClaim                                                                                     string
 	delay, timeout                                                                                  time.Duration
 	budgetUSD                                                                                       float64
-	dropPGData, invEachStep                                                                         bool
+	dropPGData, invEachStep, hybridPyWorker                                                         bool
 }
 
 func (f *runFlags) register(fs *flag.FlagSet) {
@@ -46,6 +46,7 @@ func (f *runFlags) register(fs *flag.FlagSet) {
 	fs.StringVar(&f.goBin, "go-bin", "", "--server go or hybrid: the server binary (default: go build ./cmd/hindsight-api)")
 	fs.StringVar(&f.frontBin, "front-bin", "", "--server hybrid: the hsfront binary (default: go build ./cmd/hsfront)")
 	fs.StringVar(&f.hybridClaim, "hybrid-go-claim", claimPorted, "--server hybrid: the Go worker claims worker.PortedOnly (ported) or every type it executes, consolidation included (executable: --go-bin built with -tags hsstress)")
+	fs.BoolVar(&f.hybridPyWorker, "hybrid-python-worker", true, "--server hybrid: run the Python worker too; false leaves every task to the Go worker's claim")
 	fs.StringVar(&f.seed, "seed", "", "pg_dump -Fc archive restored into each run's database before the first server start")
 	fs.StringVar(&f.scenarios, "scenario", "", "scenario files or corpus names (S13 or S13-...), comma-separated (required)")
 	fs.StringVar(&f.out, "out", "", "output directory, recreated (required)")

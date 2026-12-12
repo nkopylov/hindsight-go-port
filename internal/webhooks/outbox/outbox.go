@@ -245,6 +245,15 @@ func parseHTTPConfig(text *string) (HTTPConfig, error) {
 	if err != nil {
 		return h, err
 	}
+	return ParseHTTPConfig(v)
+}
+
+// ParseHTTPConfig validates a decoded http_config value; nil is the default configuration.
+func ParseHTTPConfig(v any) (HTTPConfig, error) {
+	h := DefaultHTTPConfig()
+	if v == nil {
+		return h, nil
+	}
 	m, ok := v.(*pyjson.OrderedMap)
 	if !ok {
 		return h, pyval.ValueError("http_config: want an object")

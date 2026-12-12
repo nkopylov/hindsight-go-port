@@ -1,4 +1,6 @@
-package main
+// Package hswebhook is the harness webhook receiver (plan P4.2): it reads HTTP/1.1 itself, logs every
+// request exactly as received and answers from a programmed sequence of replies.
+package hswebhook
 
 import (
 	"bufio"
@@ -67,10 +69,17 @@ type Record struct {
 	Reply    string      `json:"reply"`               // status code, or "timeout"
 }
 
+// Options are the fixed parts of every answer: extra headers and a body.
+type Options struct {
+	ReplyHeaders [][2]string
+	ReplyBody    []byte
+}
+
 // Server reads HTTP/1.1 itself: net/http canonicalises header names and loses their order.
 type Server struct {
 	ln      net.Listener
 	replies []Reply
+	opts    Options
 
 	mu    sync.Mutex
 	used  []int
@@ -81,13 +90,18 @@ type Server struct {
 	wg    sync.WaitGroup
 }
 
-// Listen starts a server on addr that appends one Record per request to out.
+// Listen starts a server on addr that appends one Record per request to out, one Write per line.
 func Listen(addr string, out io.Writer, replies []Reply) (*Server, error) {
+	return ListenWith(addr, out, replies, Options{})
+}
+
+// ListenWith is Listen with fixed answer headers and body.
+func ListenWith(addr string, out io.Writer, replies []Reply, opts Options) (*Server, error) {
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
 		return nil, err
 	}
-	s := &Server{ln: ln, replies: replies, used: make([]int, len(replies)), out: out,
+	s := &Server{ln: ln, replies: replies, opts: opts, used: make([]int, len(replies)), out: out,
 		conns: map[net.Conn]bool{}}
 	s.wg.Add(1)
 	go s.accept()
@@ -146,7 +160,7 @@ func (s *Server) serve(c net.Conn) {
 		rec, keep, err := readRequest(br)
 		if err != nil {
 			if !errors.Is(err, io.EOF) {
-				writeStatus(c, http.StatusBadRequest, nil, []byte(err.Error()+"\n"), false)
+				_ = writeStatus(c, http.StatusBadRequest, nil, []byte(err.Error()+"\n"), false)
 			}
 			return
 		}
@@ -155,11 +169,11 @@ func (s *Server) serve(c net.Conn) {
 			_, _ = io.Copy(io.Discard, br)
 			return
 		}
-		var extra [][2]string
+		extra := append([][2]string(nil), s.opts.ReplyHeaders...)
 		if rp.Location != "" {
 			extra = append(extra, [2]string{"Location", rp.Location})
 		}
-		if err := writeStatus(c, rp.Status, extra, nil, keep); err != nil || !keep {
+		if err := writeStatus(c, rp.Status, extra, s.opts.ReplyBody, keep); err != nil || !keep {
 			return
 		}
 	}
@@ -252,7 +266,7 @@ func readRequest(br *bufio.Reader) (*Record, bool, error) {
 			}
 		}
 	}
-	var body io.Reader = io.LimitReader(br, length)
+	body := io.LimitReader(br, length)
 	if chunked {
 		body = httputil.NewChunkedReader(br)
 	}
@@ -292,8 +306,8 @@ func writeStatus(w io.Writer, status int, headers [][2]string, body []byte, keep
 	return err
 }
 
-// openLog opens path for appending; "-" is stdout.
-func openLog(path string) (io.WriteCloser, error) {
+// OpenLog opens path for appending; "-" is stdout.
+func OpenLog(path string) (io.WriteCloser, error) {
 	if path == "-" {
 		return nopCloser{os.Stdout}, nil
 	}

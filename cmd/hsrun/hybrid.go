@@ -55,7 +55,7 @@ func (t *tools) frontBinary(ctx context.Context, flagValue string) (string, erro
 }
 
 // Go worker claims of --hybrid-go-claim: the deployed one (worker.PortedOnly), or every type the
-// worker executes, consolidation included (the hsstress build's HSSTRESS_GO_CLAIM=executable).
+// worker executes (worker.ExecutableOnly; the hsstress build's HSSTRESS_GO_CLAIM=executable).
 const (
 	claimPorted     = "ported"
 	claimExecutable = "executable"
@@ -69,11 +69,10 @@ func checkHybridClaim(c string) error {
 }
 
 func hybridGoClaims(claim string) []string {
-	c := slices.Clone(worker.PortedOnly().OperationTypes)
-	if claim == claimExecutable && !slices.Contains(c, "consolidation") {
-		c = append(c, "consolidation")
+	if claim == claimExecutable {
+		return slices.Clone(worker.ExecutableOnly().OperationTypes)
 	}
-	return c
+	return slices.Clone(worker.PortedOnly().OperationTypes)
 }
 
 // hybridEnv is the Go side's env: the Python side's with its own port, worker id and claim filter.
@@ -90,6 +89,14 @@ func hybridEnv(env []string, goPort int, claim string) []string {
 	return applyOverrides(append([]string(nil), env...), o)
 }
 
+// hybridPythonEnv is the Python side's env; without its worker every task waits for the Go claim.
+func hybridPythonEnv(env []string, worker bool) []string {
+	if worker {
+		return env
+	}
+	return applyOverrides(append([]string(nil), env...), map[string]string{"HINDSIGHT_API_WORKER_ENABLED": "false"})
+}
+
 // startHybrid starts Python on the expanded env's port, then Go and hsfront on ports of their own,
 // and returns hsfront's URL. Each server start opens a startup window of the proxy.
 func (p *harnessServer) startHybrid(ctx context.Context, env []string, pyPort int) (string, error) {
@@ -104,7 +111,7 @@ func (p *harnessServer) startHybrid(ctx context.Context, env []string, pyPort in
 	maint := p.s.profile.Meta("MAINTENANCE")
 	p.proxy.ServerStart()
 	py, err := p.s.tools.startSUT(ctx, sutSpec{Kind: kindPython, Name: fmt.Sprintf("python-%d", p.starts), Dir: p.dir,
-		Env: env, Port: pyPort, Pre: p.pre, Maintenance: maint})
+		Env: hybridPythonEnv(env, p.s.flags.hybridPyWorker), Port: pyPort, Pre: p.pre, Maintenance: maint})
 	if err != nil {
 		return "", err
 	}

@@ -13,14 +13,16 @@ import (
 	"strconv"
 	"strings"
 	"syscall"
+
+	"github.com/nkopylov/hindsight-go-port/internal/harness/hswebhook"
 )
 
-type replyList []Reply
+type replyList []hswebhook.Reply
 
 func (l *replyList) String() string { return fmt.Sprint(*l) }
 
 func (l *replyList) Set(s string) error {
-	r, err := ParseReply(s)
+	r, err := hswebhook.ParseReply(s)
 	if err != nil {
 		return err
 	}
@@ -38,11 +40,11 @@ func main() {
 	if *port <= 0 {
 		log.Fatal("hswebhook: --port or HSWEBHOOK_PORT is required")
 	}
-	w, err := openLog(*out)
+	w, err := hswebhook.OpenLog(*out)
 	if err != nil {
 		log.Fatalf("hswebhook: %v", err)
 	}
-	s, err := Listen("127.0.0.1:"+strconv.Itoa(*port), w, replies)
+	s, err := hswebhook.Listen("127.0.0.1:"+strconv.Itoa(*port), w, replies)
 	if err != nil {
 		log.Fatalf("hswebhook: %v", err)
 	}

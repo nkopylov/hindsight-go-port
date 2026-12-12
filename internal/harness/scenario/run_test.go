@@ -3,6 +3,7 @@ package scenario
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -388,9 +389,12 @@ steps:
 	if !strings.HasPrefix(body["operation_id"].(string), "OP") || body["event_id"] != "U?1" {
 		t.Errorf("delivery body not labelled: %v", body)
 	}
-	headers := d["headers"].(map[string]any)
-	if headers["X-Hindsight-Event"] != "retain.completed" || headers["User-Agent"] != nil {
-		t.Errorf("headers %v", headers)
+	headers, _ := json.Marshal(d["headers"])
+	if string(headers) != `[["content-type","application/json"],["x-hindsight-event","retain.completed"]]` {
+		t.Errorf("headers %s", headers)
+	}
+	if raw := d["body_raw"]; raw != `{"event":"retain.completed","operation_id":"<id>","event_id":"<id>"}` {
+		t.Errorf("body_raw %v", raw)
 	}
 	reg, err := loadExchange(filepath.Join(a, "steps", "01-register", "exchange.json"))
 	if err != nil {

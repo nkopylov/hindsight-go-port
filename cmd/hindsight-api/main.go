@@ -38,6 +38,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/queue"
 	retainruntime "github.com/nkopylov/hindsight-go-port/internal/retain/runtime"
 	storepg "github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/internal/webhooks"
 	"github.com/nkopylov/hindsight-go-port/internal/worker"
 )
 
@@ -297,7 +298,8 @@ var stressHook func(x *worker.Executor, allow *queue.Allow) (*queue.Allow, func(
 
 func newPoller(eng *engine.Engine, srv *handlers.Server, workerID string, allow *queue.Allow, uniform worker.Uniform) (*worker.Poller, error) {
 	x := &worker.Executor{Engine: eng, Banks: srv.Banks(), Retain: srv.RetainEntry(),
-		GraphMaint: &graphmaint.Job{Engine: eng, Store: storepg.New(eng.Names)}}
+		GraphMaint: &graphmaint.Job{Engine: eng, Store: storepg.New(eng.Names)},
+		Webhooks:   webhooks.NewClient(webhooks.ParseAllowlist(eng.Config.Static.WebhookAllowedHosts), nil)}
 	allow = wireConsolidation(x, allow, srv.ConsolidationRunner)
 	exec := x.Execute
 	if stressHook != nil {

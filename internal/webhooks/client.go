@@ -64,6 +64,8 @@ func (d *GuardedDialer) DialContext(ctx context.Context, network, addr string) (
 
 type timeoutKey struct{}
 
+var errReadTimeout = errors.New("webhook response read timed out")
+
 // Response is a 2xx webhook response with its body read.
 type Response struct {
 	StatusCode int
@@ -284,7 +286,7 @@ func readWithIdleTimeout(r io.Reader, timeout time.Duration) ([]byte, error) {
 			if c, ok := r.(io.Closer); ok {
 				c.Close()
 			}
-			return nil, fmt.Errorf("webhook response read timed out after %s", timeout)
+			return nil, fmt.Errorf("%w after %s", errReadTimeout, timeout)
 		}
 	}
 }
