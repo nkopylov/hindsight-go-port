@@ -45,7 +45,7 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 43	POST	/v1/default/banks/{bank_id}/health/llm	api_bank_llm_health	test_bank_llm	true	200	BankLlmHealthResponse	1	partial
 44	GET	/v1/default/banks/{bank_id}/stats/memories-timeseries	api_memories_timeseries	get_memories_timeseries	true	200	MemoriesTimeseriesResponse	1	implemented
 45	GET	/v1/default/banks/{bank_id}/entities	api_list_entities	list_entities	true	200	EntityListResponse	1	implemented
-46	GET	/v1/default/banks/{bank_id}/observations/tree	api_get_observation_tree	get_observation_tree	true	200	ObservationTreeFolder	4	stub-501
+46	GET	/v1/default/banks/{bank_id}/observations/tree	api_get_observation_tree	get_observation_tree	true	200	ObservationTreeFolder	4	implemented
 47	GET	/v1/default/banks/{bank_id}/entities/graph	api_entity_graph	get_entity_graph	true	200	EntityGraphResponse	1	implemented
 48	GET	/v1/default/banks/{bank_id}/entities/{entity_id}	api_get_entity	get_entity	true	200	EntityDetailResponse	1	implemented
 49	POST	/v1/default/banks/{bank_id}/entities/{entity_id}/regenerate	api_regenerate_entity_observations	regenerate_entity_observations	true	200	EntityDetailResponse	1	gone-410

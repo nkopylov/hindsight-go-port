@@ -44,9 +44,9 @@ REQUIRED_FILES = [
 ]
 SKIP_LIMITS = [("test_worker.py", 0.25), ("test_consolidation*.py", 0.15)]
 MAX_BATCH = 40
-# The consolidation ports (P4.22b) and the webhook ports (P4.15) order their database and pure batches apart
-# from the worker ports.
-ORDER_FAMILIES = ["test_consolidation*.py", "test_webhooks.py"]
+# The consolidation ports (P4.22b), the webhook ports (P4.15) and the observation-tree ports (P4.24) order their
+# database and pure batches apart from the worker ports.
+ORDER_FAMILIES = ["test_consolidation*.py", "test_webhooks.py", "test_observation_tree*.py"]
 REF_RE = re.compile(r"^(internal|cmd|tools|harness)/[A-Za-z0-9_./-]+\.Test[A-Za-z0-9_]+(/\S+)?$")
 
 

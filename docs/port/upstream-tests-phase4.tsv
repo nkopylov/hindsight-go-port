@@ -517,3 +517,26 @@ test_webhooks.py	TestWebhookSchemaIsolation::test_list_deliveries_returns_rows_f
 test_webhooks.py	test_memory_defense_event_data_base_shape	deferred:P2.33	12	no	internal/memorydefense	memory_defense.triggered event data is built by the memory defense screen (P2.33, not ported)
 test_webhooks.py	test_memory_defense_event_data_with_siem_enrichment	deferred:P2.33	12	no	internal/memorydefense	memory_defense.triggered event data is built by the memory defense screen (P2.33, not ported)
 test_webhooks.py	test_memory_defense_hit_rejects_missing_preview	deferred:P2.33	12	no	internal/memorydefense	memory_defense.triggered event data is built by the memory defense screen (P2.33, not ported)
+test_observation_tree.py	test_groups_by_subject_and_keeps_everything	ported:internal/observationtree.TestGroupsBySubjectAndKeepsEverything	14	no	internal/observationtree	
+test_observation_tree.py	test_is_deterministic	ported:internal/observationtree.TestIsDeterministic	14	no	internal/observationtree	
+test_observation_tree.py	test_input_order_does_not_change_the_tree	ported:internal/observationtree.TestInputOrderDoesNotChangeTheTree	14	no	internal/observationtree	realistic banks are the golden corpus inputs (Python's random)
+test_observation_tree.py	test_removing_a_few_observations_keeps_the_rest_in_place	ported:internal/observationtree.TestRemovingAFewObservationsKeepsTheRestInPlace	14	no	internal/observationtree	realistic banks are the golden corpus inputs (Python's random)
+test_observation_tree.py	test_adding_a_few_observations_keeps_the_rest_in_place	ported:internal/observationtree.TestAddingAFewObservationsKeepsTheRestInPlace	14	no	internal/observationtree	realistic banks are the golden corpus inputs (Python's random)
+test_observation_tree.py	test_an_observation_that_fits_no_topic_goes_to_misc	ported:internal/observationtree.TestAnObservationThatFitsNoTopicGoesToMisc	14	no	internal/observationtree	realistic banks are the golden corpus inputs (Python's random)
+test_observation_tree.py	test_misc_is_a_file_never_a_folder	ported:internal/observationtree.TestMiscIsAFileNeverAFolder	14	no	internal/observationtree	realistic banks are the golden corpus inputs (Python's random)
+test_observation_tree.py	test_a_big_misc_is_split_by_month	ported:internal/observationtree.TestABigMiscIsSplitByMonth	14	no	internal/observationtree	
+test_observation_tree.py	test_a_month_too_big_for_one_file_is_split_by_week	ported:internal/observationtree.TestAMonthTooBigForOneFileIsSplitByWeek	14	no	internal/observationtree	
+test_observation_tree.py	test_a_small_subject_among_the_leftovers_gets_its_own_file	ported:internal/observationtree.TestASmallSubjectAmongTheLeftoversGetsItsOwnFile	14	no	internal/observationtree	
+test_observation_tree.py	test_each_misc_file_is_titled_after_its_own_rows	ported:internal/observationtree.TestEachMiscFileIsTitledAfterItsOwnRows	14	no	internal/observationtree	
+test_observation_tree.py	test_the_tree_is_an_open_knowledge_format_bundle	ported:internal/observationtree.TestTheTreeIsAnOpenKnowledgeFormatBundle	14	no	internal/observationtree	realistic banks are the golden corpus inputs (Python's random)
+test_observation_tree.py	test_frontmatter_timestamps_carry_an_offset	ported:internal/observationtree.TestFrontmatterTimestampsCarryAnOffset	14	no	internal/observationtree	
+test_observation_tree.py	test_a_topic_never_takes_a_reserved_name	ported:internal/observationtree.TestATopicNeverTakesAReservedName	14	no	internal/observationtree	
+test_observation_tree.py	test_non_latin_names_keep_their_letters	ported:internal/observationtree.TestNonLatinNamesKeepTheirLetters	14	no	internal/observationtree	
+test_observation_tree.py	test_every_path_is_lowercase	ported:internal/observationtree.TestEveryPathIsLowercase	14	no	internal/observationtree	realistic banks are the golden corpus inputs (Python's random)
+test_observation_tree.py	test_a_bank_small_enough_for_one_file_titles_its_topic_and_keeps_its_path	ported:internal/observationtree.TestABankSmallEnoughForOneFileTitlesItsTopicAndKeepsItsPath	14	no	internal/observationtree	
+test_observation_tree.py	test_the_response_body_matches_the_tree	ported:internal/observationtree.TestTheResponseBodyMatchesTheTree	14	no	internal/observationtree	
+test_observation_tree_api.py	test_observation_tree_groups_observations_into_topic_files	ported:internal/observationtree.TestTreeVsPython/GroupsObservationsIntoTopicFiles	13	yes	internal/observationtree	hsrun pair; body byte-equal to Python's
+test_observation_tree_api.py	test_observation_tree_of_an_empty_bank	ported:internal/observationtree.TestTreeVsPython/EmptyBank	13	yes	internal/observationtree	hsrun pair
+test_observation_tree_api.py	test_observation_tree_for_one_scope	ported:internal/observationtree.TestTreeVsPython/ForOneScope	13	yes	internal/observationtree	hsrun pair; tags, tags_match, tag_groups and the 400s compared with Python (DV-40 detail)
+test_observation_tree_api.py	test_observation_tree_is_serialised_off_the_event_loop	skip:asyncio event-loop offload; a Go handler runs on its own goroutine and blocks no other request (body and content-type compared in TestTreeVsPython)	-	yes	-	
+test_observation_tree_api.py	test_observation_tree_of_a_store_owned_bank_reads_each_observation_once	skip:store-owned memories extensions are refused at startup (DV-09, DV4-21); the SQL entity map is the only path	-	yes	-	

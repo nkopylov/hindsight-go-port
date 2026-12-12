@@ -238,7 +238,7 @@ var Routes = []Route{
 		Path: "/v1/default/banks/{bank_id}/observations/tree", Template: "/v1/default/banks/{bank_id}/observations/tree", Regex: "^/v1/default/banks/(?P<bank_id>[^/]+)/observations/tree$", InSchema: true, StatusCode: 0,
 		ResponseModel: "ObservationTreeFolder", BodyModel: "", Query: []string{"tag_groups", "tags", "tags_match"}, PathParams: []string{"bank_id"},
 		Body: nil, HasBodyModel: false, ReportsUnknown: true, Admission: "", Precheck: "",
-		Phase: "4", Status: "stub-501"},
+		Phase: "4", Status: "implemented"},
 	{Index: 47, Kind: "UnknownParamsRoute", Name: "api_entity_graph", OperationID: "get_entity_graph", Methods: []string{"GET"}, Allow: "GET",
 		Path: "/v1/default/banks/{bank_id}/entities/graph", Template: "/v1/default/banks/{bank_id}/entities/graph", Regex: "^/v1/default/banks/(?P<bank_id>[^/]+)/entities/graph$", InSchema: true, StatusCode: 0,
 		ResponseModel: "EntityGraphResponse", BodyModel: "", Query: []string{"limit", "min_count", "tag_groups", "tags", "tags_match"}, PathParams: []string{"bank_id"},
