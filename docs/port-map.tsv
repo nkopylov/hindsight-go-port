@@ -2234,3 +2234,42 @@ internal/doc.PruneBasedOn	engine/reflect/retractions.py:138	P5.6
 internal/doc.dropIDsFromText	engine/reflect/retractions.py:168	P5.6
 internal/doc.caseFixes	re/_casefix.py:5	P5.6
 internal/doc.DropInlineCitations	engine/reflect/retractions.py:207	P5.6
+internal/doc.Op	engine/reflect/delta_ops.py:135	P5.5
+internal/doc.OpKinds	engine/reflect/delta_ops.py:222	P5.5
+internal/doc.Op.ModelDump	engine/reflect/delta_ops.py:135 (model_dump of each op class)	P5.5
+internal/doc.Op.summary	engine/reflect/delta_ops.py:624	P5.5
+internal/doc.OperationList	engine/reflect/delta_ops.py:290	P5.5
+internal/doc.OperationList.ModelDumpJSON	engine/reflect/delta_ops.py:290 (model_dump_json)	P5.5
+internal/doc.RejectedOperation	engine/reflect/delta_ops.py:244	P5.5
+internal/doc.OperationsInvalidError	engine/reflect/delta_ops.py:297	P5.5
+internal/doc.ParseOperation	engine/reflect/delta_ops.py:236 (_OPERATION_ADAPTER.validate_python, errors loc: msg)	P5.5
+internal/doc.ParseOperation (blocks coercion)	engine/reflect/delta_ops.py:110	P5.5
+internal/doc.levelValue	pydantic-core 2.50.5 (pydantic v2.14.4) src/input/shared.rs:195 float_as_int + int ge/le	P5.5
+internal/doc.strAsInt	pydantic-core 2.50.5 src/input/shared.rs:70 str_as_int	P5.5
+internal/doc.strictInt	jiter 0.19.0 crates/jiter/src/number_decoder.rs:55 NumberInt::from_bytes	P5.5
+internal/doc.cleanIntStr	pydantic-core 2.50.5 src/input/shared.rs:104 clean_int_str	P5.5
+internal/doc.stripLeadingZeros	pydantic-core 2.50.5 src/input/shared.rs:168	P5.5
+internal/doc.validateOperations	engine/reflect/delta_ops.py:257	P5.5
+internal/doc.extractBalancedJSONObject	engine/reflect/delta_ops.py:319	P5.5
+internal/doc.operationsOf	engine/reflect/delta_ops.py:348	P5.5
+internal/doc.ParseDeltaOperationList	engine/reflect/delta_ops.py:366	P5.5
+internal/doc.CorrectionPrompt	engine/reflect/delta_ops.py:418	P5.5
+internal/doc.excStr	str(exc) in engine/reflect/delta_ops.py:432	P5.5
+internal/doc.IsBadReference	engine/reflect/delta_ops.py:445	P5.5
+internal/doc.UnreachableCorrectionPrompt	engine/reflect/delta_ops.py:455	P5.5
+internal/doc.callResampling	engine/reflect/delta_ops.py:501	P5.5
+internal/doc.RequestDeltaOperations	engine/reflect/delta_ops.py:518	P5.5
+internal/doc.refusable	engine/reflect/delta_ops.py:579 (except (ValueError, TypeError))	P5.5
+internal/doc.firstReplyVerdict	engine/reflect/delta_ops.py:577	P5.5
+internal/doc.AppliedDelta	engine/reflect/delta_ops.py:610	P5.5
+internal/doc.isTableRow	engine/reflect/delta_ops.py:640	P5.5
+internal/doc.isTableSeparator	engine/reflect/delta_ops.py:641	P5.5
+internal/doc.allTableRows	engine/reflect/delta_ops.py:644	P5.5
+internal/doc.isTable	engine/reflect/delta_ops.py:649	P5.5
+internal/doc.isOrphanTableRows	engine/reflect/delta_ops.py:655	P5.5
+internal/doc.ApplyOperations	engine/reflect/delta_ops.py:660	P5.5
+internal/doc.ApplyOperations.newBlock	engine/reflect/delta_ops.py:688	P5.5
+internal/doc.ApplyOperations.resolveSectionAnchor	engine/reflect/delta_ops.py:694	P5.5
+internal/doc.ApplyOperations.resolveBlock	engine/reflect/delta_ops.py:704	P5.5
+internal/doc.ApplyOperations.mergeOrphanRows	engine/reflect/delta_ops.py:718	P5.5
+internal/doc.ApplyOperations.emptyText	engine/reflect/delta_ops.py:736	P5.5
