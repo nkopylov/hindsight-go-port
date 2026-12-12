@@ -13,7 +13,7 @@ miss and every rulebook rule answered at least once; the rulebook's ``EXPECT`` h
 * ``trace``: ``[step, marker]`` pairs, checked in ``<run>/<scenario>/trace.jsonl``, which this script writes
   from the run: one ``llm`` row per request the replay served (with the step whose anchor the request
   carries) and one ``log`` row per Python engine/API log line. Each chat request in the Python log (the
-  ``httpx2`` request lines, in log order) is matched to the served chat requests in order of completion; a
+  ``httpx2`` request lines, in log order) is matched to the answered chat requests in order of completion; a
   ``log`` row belongs to the scenario step of the last chat request above it in its process log. A pair
   holds when a ``log`` row carrying the marker belongs to a scenario step in which a request of the step
   was served.
@@ -87,7 +87,10 @@ def write_trace(run: Path, cassette: Path) -> tuple[list[dict], list[str]]:
         rows.append({"kind": "llm", "seq": s["seq"], "scenario_step": s["step"], "endpoint": s["endpoint"],
                      "step": _step_of(requests.get(s["key"], "")) if s["endpoint"] == "chat" else None,
                      "status": s.get("status"), "source": s.get("source"), "t_end": s.get("t_end")})
-    chats = iter(sorted((r for r in rows if r["endpoint"] == "chat"), key=lambda r: (r["t_end"] or "", r["seq"])))
+    # A request the client abandoned (499) never gets a response, so the Python log has no line for it.
+    answered = sorted((r for r in rows if r["endpoint"] == "chat" and r["status"] != 499),
+                      key=lambda r: (r["t_end"] or "", r["seq"]))
+    chats = iter(answered)
     problems, logged = [], 0
     logs = sorted(run.glob("python-*.log"), key=lambda p: int(p.stem.split("-")[1]))
     for log in logs:
@@ -103,9 +106,8 @@ def write_trace(run: Path, cassette: Path) -> tuple[list[dict], list[str]]:
                              "logger": m.group(2), "message": m.group(3),
                              "after_llm_seq": current and current["seq"],
                              "scenario_step": current and current["scenario_step"]})
-    served = sum(r["endpoint"] == "chat" for r in rows if r["kind"] == "llm")
-    if logged != served:
-        problems.append(f"{run}: {logged} chat request(s) in the Python log, {served} served by the replay")
+    if logged != len(answered):
+        problems.append(f"{run}: {logged} chat request(s) in the Python log, {len(answered)} answered by the replay")
     (run / "trace.jsonl").write_text(
         "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
     return rows, problems
