@@ -2282,3 +2282,13 @@ internal/prompts/delta.StructuredDeltaPrompt	engine/reflect/prompts.py:1540	P5.9
 internal/prompts/delta.StructuredRetractionSystemPrompt	engine/reflect/prompts.py:1671	P5.9
 internal/prompts/delta.StructuredRetractionPrompt	engine/reflect/prompts.py:1747	P5.9
 internal/prompts/delta.retractionLines	engine/reflect/prompts.py:1764	P5.9
+internal/mcp/server.Handler.ServeHTTP	api/mcp.py:445	P5.25
+internal/mcp/server.route	api/mcp.py:535	P5.25
+internal/mcp/server.writeError	api/mcp.py:660	P5.25
+internal/mcp/server.New	api/mcp.py:693	P5.25
+internal/mcp/server.Handler.gate	mcp_tools.py:916	P5.25
+internal/mcp/server.Handler.audited	mcp_tools.py:1034	P5.25
+internal/mcp/server.Handler.callTool	fastmcp/server/mixins/mcp_operations.py:264	P5.25
+internal/mcp/server.Handler.precheck	mcp/server/streamable_http.py:536	P5.25
+internal/mcp/server.respWriter.finish	mcp/server/streamable_http_manager.py:279	P5.25
+internal/mcp/server.EngineBackend.AuthenticateMCP	extensions/builtin/tenant.py:81	P5.25
