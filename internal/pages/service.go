@@ -568,10 +568,9 @@ func (s *Service) Update(ctx context.Context, rc *engine.RequestContext, bankID,
 				return err
 			}
 		}
-		var kind, curName string
+		var kind string
 		var mmID *string
-		err := c.QueryRow(ctx, "SELECT kind, name, mental_model_id FROM "+kp+" "+
-			"WHERE bank_id = $1 AND id = $2", bankID, nodeID).Scan(&kind, &curName, &mmID)
+		err := c.QueryRow(ctx, "SELECT kind, mental_model_id FROM "+kp+" WHERE bank_id = $1 AND id = $2", bankID, nodeID).Scan(&kind, &mmID)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil
 		}
