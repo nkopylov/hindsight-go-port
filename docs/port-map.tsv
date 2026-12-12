@@ -2213,3 +2213,13 @@ internal/maintenance.prevFires.firedSince	engine/maintenance.py:685	P4.13
 internal/maintenance.prevFires.scheduleDue	engine/maintenance.py:704	P4.13
 internal/maintenance.Loop.mentalModelIsStale	engine/maintenance.py:750	P4.13
 internal/maintenance.Loop.refreshDue	engine/maintenance.py:771	P4.13
+internal/mcp/catalog.Names	mcp_tools.py:699	P5.23
+internal/mcp/catalog.MultiOnly	api/mcp.py:141	P5.23
+internal/mcp/catalog.ReadOnly	mcp_tools.py:649	P5.23
+internal/mcp/catalog.Destructive	mcp_tools.py:675	P5.23
+internal/mcp/catalog.Unaudited	mcp_tools.py:1006	P5.23
+internal/mcp/catalog.Renamed	mcp_tools.py:62	P5.23
+internal/mcp/catalog.CanonicalSet	mcp_tools.py:73	P5.23
+internal/mcp/catalog.Tools	api/mcp.py:186	P5.23
+internal/mcp/catalog.InstructionsSuffix	api/mcp.py:109	P5.23
+internal/mcp/catalog.TriggerInput	mcp_tools.py:143	P5.23
