@@ -168,6 +168,8 @@ func (a remoteArgs) run(t testing.TB) any {
 		}
 		calls = append(calls, res)
 	}
+	mu.Lock()
+	defer mu.Unlock()
 	return map[string]any{"primary": ce.ProviderName(), "calls": calls, "requests": requests, "sleeps": sleeps, "traces": traces.rows}
 }
 
