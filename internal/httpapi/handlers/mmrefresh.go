@@ -155,7 +155,7 @@ func (m mmRefreshRoutes) dryRun(w http.ResponseWriter, r *http.Request, b *bindi
 	writeRaw(w, res.ModelDump())
 }
 
-// isValueError reports a Python ValueError (the engine's, or one a decoded value raised) and
+// isValueError reports a ValueError (the engine's, or one a decoded value raised) and
 // sets out to it.
 func isValueError(err error, out *interface{ Error() string }) bool {
 	var ev *engine.ErrValue

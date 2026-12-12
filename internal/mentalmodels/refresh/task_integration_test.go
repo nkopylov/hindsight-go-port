@@ -199,6 +199,41 @@ func TestHandleTaskDefersWithinMinInterval(t *testing.T) {
 	}
 }
 
+func TestHandleTaskDefersPastDurationRange(t *testing.T) {
+	f := newTaskFixture(t)
+	for _, tc := range []struct {
+		id       string
+		interval int64
+		want     string
+	}{
+		{"far", 10_000_000_000, ""},
+		{"never", 300_000_000_000, "OverflowError: date value out of range"},
+	} {
+		trig := pyjson.NewOrderedMap()
+		trig.Set("min_refresh_interval_seconds", tc.interval)
+		op := f.model(t, tc.id, trig)
+		last := f.clk.Now().Add(-time.Minute).UTC()
+		f.exec(t, "UPDATE mental_models SET last_refreshed_at = $3 WHERE bank_id = $1 AND id = $2", f.bank, tc.id, last)
+		_, err := f.svc.HandleTask(f.ctx, payload(f.bank, tc.id, true), op)
+		if tc.want != "" {
+			if got := pyerrors.FormatTaskError(err); got != tc.want {
+				t.Fatalf("%s: err %q, want %q", tc.id, got, tc.want)
+			}
+			continue
+		}
+		var d *tasks.DeferOperation
+		if !errors.As(err, &d) {
+			t.Fatalf("%s: err %v, want a deferral", tc.id, err)
+		}
+		if want := time.Unix(last.Unix()+tc.interval, int64(last.Nanosecond())); !d.At.Truncate(time.Microsecond).Equal(want.Truncate(time.Microsecond)) {
+			t.Fatalf("%s: due %s, want %s", tc.id, d.At, want)
+		}
+	}
+	if len(f.rf.reqs) != 0 {
+		t.Fatal("a deferred refresh ran reflect")
+	}
+}
+
 func TestHandleTaskRecordsFailures(t *testing.T) {
 	for _, tc := range []struct {
 		name, outcome, reason, msgPrefix string

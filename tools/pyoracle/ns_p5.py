@@ -573,6 +573,17 @@ def _resolve_min_refresh_interval(a):
     return me._resolve_min_refresh_interval(None, a.get("trigger"), _arg(a, "bank_config", dict))
 
 
+@fn("mm.refresh_due_at")
+def _refresh_due_at(a):
+    import datetime as _dt
+
+    last = _datetime(_arg(a, "last", str))
+    try:
+        return (last + _dt.timedelta(seconds=_arg(a, "interval", int))).isoformat()
+    except OverflowError as e:
+        return {"OverflowError": str(e)}
+
+
 REFRESH_MODELS = (
     "RefreshMentalModelOperationDetails",
     "MentalModelRefreshScope",

@@ -132,18 +132,39 @@ func (s *Service) deferWithinMinInterval(ctx context.Context, bankID, id string)
 		trig = *trigger
 	}
 	interval, err := ResolveMinRefreshInterval(trig, bankConfig)
+	if pe := (*pyval.Exception)(nil); errors.As(err, &pe) {
+		return &pyerrors.Error{Class: pe.Class, Msg: pe.Msg}
+	}
 	if err != nil || interval <= 0 || last == nil {
 		return err
 	}
-	if interval > math.MaxInt64/int64(time.Second) {
-		return &pyval.Exception{Class: "OverflowError", Msg: "date value out of range"}
+	due, err := refreshDueAt(last.UTC(), interval)
+	if err != nil {
+		return err
 	}
-	due := last.UTC().Add(time.Duration(interval) * time.Second)
 	if !e.Clock.Now().Before(due) {
 		return nil
 	}
 	return &tasks.DeferOperation{At: due, Reason: fmt.Sprintf("min_refresh_interval_seconds=%d for mental model %s: "+
 		"last refreshed at %s, next refresh due at %s", interval, id, pyfmt.Isoformat(last.UTC()), pyfmt.Isoformat(due))}
+}
+
+// refreshDueAt is last + timedelta(seconds=interval) for interval > 0, with the OverflowError
+// texts of timedelta construction and of datetime addition.
+func refreshDueAt(last time.Time, interval int64) (time.Time, error) {
+	const maxDeltaDays = 999999999
+	days := interval / 86400
+	if days > math.MaxInt32 {
+		return time.Time{}, &pyerrors.Error{Class: "OverflowError", Msg: "Python int too large to convert to C int"}
+	}
+	if days > maxDeltaDays {
+		return time.Time{}, &pyerrors.Error{Class: "OverflowError", Msg: fmt.Sprintf("days=%d; must have magnitude <= %d", days, maxDeltaDays)}
+	}
+	due := time.Unix(last.Unix()+interval, int64(last.Nanosecond())).In(last.Location())
+	if due.Year() > 9999 {
+		return time.Time{}, &pyerrors.Error{Class: "OverflowError", Msg: "date value out of range"}
+	}
+	return due, nil
 }
 
 func (s *Service) mergeOperationMetadata(ctx context.Context, opID string, md *pyjson.OrderedMap, what string) {

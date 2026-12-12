@@ -1,5 +1,5 @@
-// Package difflib ports SequenceMatcher(None, a, b) of CPython's difflib, autojunk heuristic and
-// find_longest_match tie-breaking included: ratio over code points, unified_diff over lines.
+// Package difflib is SequenceMatcher(None, a, b) with the autojunk heuristic and
+// find_longest_match tie-breaking: ratio over code points, unified_diff over lines.
 package difflib
 
 import "unicode/utf8"

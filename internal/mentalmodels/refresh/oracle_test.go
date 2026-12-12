@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"math/rand/v2"
 	"testing"
 	"time"
@@ -18,6 +19,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect"
+	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
 )
 
 var (
@@ -466,6 +468,7 @@ func TestOracle(t *testing.T) {
 		{"OperationDetails", operationDetailsCase},
 		{"DeltaFailureReason", deltaFailureCase},
 		{"MinRefreshInterval", minIntervalCase},
+		{"RefreshDueAt", refreshDueAtCase},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			cases := make([]oracletest.Case, n)
@@ -501,4 +504,30 @@ func minIntervalCase(t *testing.T, r *rand.Rand) oracletest.Case {
 			}
 			return n
 		}}
+}
+
+func refreshDueAtCase(t *testing.T, r *rand.Rand) oracletest.Case {
+	last := time.Date(1970+r.IntN(8030), time.Month(1+r.IntN(12)), 1+r.IntN(28), r.IntN(24), r.IntN(60), r.IntN(60),
+		pick(r, []int{0, r.IntN(1_000_000)})*1000, time.UTC)
+	var interval int64
+	switch r.IntN(4) {
+	case 0:
+		interval = int64(math.Pow(10, r.Float64()*16))
+	case 1:
+		interval = pick(r, []int64{1, 86399999999999, 86400000000000, 185542587187199, 185542587187200,
+			math.MaxInt64 / int64(time.Second), math.MaxInt64/int64(time.Second) + 1, math.MaxInt64})
+	case 2:
+		end := time.Date(10000, 1, 1, 0, 0, 0, 0, time.UTC)
+		interval = end.Unix() - last.Unix() + int64(r.IntN(3)-1)
+	default:
+		interval = r.Int64N(1 << 40)
+	}
+	iso := pyfmt.Isoformat(last)
+	return oracletest.Case{Fn: "mm.refresh_due_at", Args: map[string]any{"last": iso, "interval": interval}, Want: func() any {
+		due, err := refreshDueAt(last, interval)
+		if err != nil {
+			return map[string]any{pyerrors.Class(err): pyerrors.Str(err)}
+		}
+		return pyfmt.Isoformat(due)
+	}}
 }

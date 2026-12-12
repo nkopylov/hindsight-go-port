@@ -53,8 +53,8 @@ GET	/v1/default/banks/{bank_id}/mental-models	5	implemented
 GET	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}	5	implemented
 GET	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}/history	5	implemented
 POST	/v1/default/banks/{bank_id}/mental-models	5	implemented
-POST	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}/refresh	5	stub-501
-POST	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}/dry-run-refresh	5	stub-501
+POST	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}/refresh	5	implemented
+POST	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}/dry-run-refresh	5	implemented
 POST	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}/clear	5	implemented
 PATCH	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}	5	implemented
 DELETE	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}	5	implemented
