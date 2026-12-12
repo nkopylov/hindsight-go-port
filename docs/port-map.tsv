@@ -2442,3 +2442,10 @@ internal/httpapi/binding.syncDeprecatedPageTrigger	engine/bank_templates.py:300	
 internal/httpapi/binding.uniqueField	engine/bank_templates.py:398	P5.21
 internal/httpapi/handlers.importTemplate	api/http.py:8422	P5.21
 internal/mentalmodels/refresh.refreshDueAt	engine/memory_engine.py:5033	P5.19
+internal/prompts/preview.Reflect	engine/prompt_preview.py:504	P5.14b
+internal/prompts/preview.loadReflectInput	engine/memory_engine.py:13907	P5.14b
+internal/prompts/preview.renderReflect	engine/prompt_preview.py:504	P5.14b
+internal/prompts/preview.decisionOrchestrated	engine/prompt_preview.py:531	P5.14b
+internal/prompts/preview.languageBlocks	engine/prompt_preview.py:274	P5.14b
+internal/prompts/preview.named	engine/prompt_preview.py:269	P5.14b
+internal/prompts/reflect.ToolsLanguageRule	engine/reflect/prompts.py:137	P5.14b

@@ -34,7 +34,7 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 32	GET	/v1/default/banks/{bank_id}/graph	api_graph	get_graph	true	200	GraphDataResponse	1	implemented
 33	GET	/v1/default/banks/{bank_id}/memories/list	api_list	list_memories	true	200	ListMemoryUnitsResponse	1	implemented
 34	POST	/v1/default/banks/{bank_id}/memories/dry-run-extract	api_dry_run_extract	dry_run_extract_memories	true	200	DryRunExtractionResult	2	implemented
-35	POST	/v1/default/banks/{bank_id}/prompts/preview	api_preview_prompt	preview_prompt	true	200	PromptPreviewResponse	1	partial
+35	POST	/v1/default/banks/{bank_id}/prompts/preview	api_preview_prompt	preview_prompt	true	200	PromptPreviewResponse	1	implemented
 36	GET	/v1/default/banks/{bank_id}/memories/{memory_id}	api_get_memory	get_memory	true	200		1	implemented
 37	PATCH	/v1/default/banks/{bank_id}/memories/{memory_id}	api_update_memory	update_memory	true	200		2	stub-501
 38	GET	/v1/default/banks/{bank_id}/memories/{memory_id}/history	api_get_observation_history	get_observation_history	true	200		1	implemented

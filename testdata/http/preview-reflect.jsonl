@@ -1,0 +1,150 @@
+{"id": "pr-dir-create", "method": "PUT", "path": "/v1/default/banks/pr-dir", "json": {}}
+{"id": "pr-dir-none", "method": "POST", "path": "/v1/default/banks/pr-dir/prompts/preview", "json": {"operation": "reflect"}, "note": "created_at comes from the frozen clock, so directives here never tie on priority (the id would decide)"}
+{"id": "pr-dir-d1", "method": "POST", "path": "/v1/default/banks/pr-dir/directives", "json": {"name": "Higher", "content": "Priority four.", "priority": 4}, "save": {"d1": "id"}}
+{"id": "pr-dir-d2", "method": "POST", "path": "/v1/default/banks/pr-dir/directives", "json": {"name": "Lower", "content": "Priority three.", "priority": 3}, "save": {"d2": "id"}}
+{"id": "pr-dir-d3", "method": "POST", "path": "/v1/default/banks/pr-dir/directives", "json": {"name": "Low", "content": "Negative priority.", "priority": -4}}
+{"id": "pr-dir-d4", "method": "POST", "path": "/v1/default/banks/pr-dir/directives", "json": {"name": "Ünïcode ✓", "content": "Antworte auf Deutsch — {x} {{y}}\n  * nested line", "tags": []}}
+{"id": "pr-dir-d5", "method": "POST", "path": "/v1/default/banks/pr-dir/directives", "json": {"name": "Work only", "content": "Tagged, never in an untagged reflect.", "priority": 99, "tags": ["work"]}}
+{"id": "pr-dir-d6", "method": "POST", "path": "/v1/default/banks/pr-dir/directives", "json": {"name": "Off", "content": "Inactive.", "priority": 50, "is_active": false}}
+{"id": "pr-dir-mixed", "method": "POST", "path": "/v1/default/banks/pr-dir/prompts/preview", "json": {"operation": "reflect"}}
+{"id": "set-pr-dir-patch-off", "method": "PATCH", "path": "/v1/default/banks/pr-dir/directives/${d1}", "json": {"is_active": false}}
+{"id": "set-pr-dir-patch-prio", "method": "PATCH", "path": "/v1/default/banks/pr-dir/directives/${d2}", "json": {"priority": -10, "content": "Moved to the end."}}
+{"id": "pr-dir-patched", "method": "POST", "path": "/v1/default/banks/pr-dir/prompts/preview", "json": {"operation": "reflect"}}
+{"id": "pr-dir-delete", "method": "DELETE", "path": "/v1/default/banks/pr-dir/directives/${d2}"}
+{"id": "pr-dir-deleted", "method": "POST", "path": "/v1/default/banks/pr-dir/prompts/preview", "json": {"operation": "reflect"}}
+{"id": "pr-dir-strategy-ignored", "method": "POST", "path": "/v1/default/banks/pr-dir/prompts/preview", "json": {"operation": "reflect", "strategy": "deep"}}
+{"id": "pr-many-create", "method": "PUT", "path": "/v1/default/banks/pr-many", "json": {"name": "Many rules"}}
+{"id": "pr-many-d000", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R000", "content": "Rule number 0.", "priority": 0}}
+{"id": "pr-many-d001", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R001", "content": "Rule number 1.", "priority": 1}}
+{"id": "pr-many-d002", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R002", "content": "Rule number 2.", "priority": 2}}
+{"id": "pr-many-d003", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R003", "content": "Rule number 3.", "priority": 3}}
+{"id": "pr-many-d004", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R004", "content": "Rule number 4.", "priority": 4}}
+{"id": "pr-many-d005", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R005", "content": "Rule number 5.", "priority": 5}}
+{"id": "pr-many-d006", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R006", "content": "Rule number 6.", "priority": 6}}
+{"id": "pr-many-d007", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R007", "content": "Rule number 7.", "priority": 7}}
+{"id": "pr-many-d008", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R008", "content": "Rule number 8.", "priority": 8}}
+{"id": "pr-many-d009", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R009", "content": "Rule number 9.", "priority": 9}}
+{"id": "pr-many-d010", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R010", "content": "Rule number 10.", "priority": 10}}
+{"id": "pr-many-d011", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R011", "content": "Rule number 11.", "priority": 11}}
+{"id": "pr-many-d012", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R012", "content": "Rule number 12.", "priority": 12}}
+{"id": "pr-many-d013", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R013", "content": "Rule number 13.", "priority": 13}}
+{"id": "pr-many-d014", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R014", "content": "Rule number 14.", "priority": 14}}
+{"id": "pr-many-d015", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R015", "content": "Rule number 15.", "priority": 15}}
+{"id": "pr-many-d016", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R016", "content": "Rule number 16.", "priority": 16}}
+{"id": "pr-many-d017", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R017", "content": "Rule number 17.", "priority": 17}}
+{"id": "pr-many-d018", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R018", "content": "Rule number 18.", "priority": 18}}
+{"id": "pr-many-d019", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R019", "content": "Rule number 19.", "priority": 19}}
+{"id": "pr-many-d020", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R020", "content": "Rule number 20.", "priority": 20}}
+{"id": "pr-many-d021", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R021", "content": "Rule number 21.", "priority": 21}}
+{"id": "pr-many-d022", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R022", "content": "Rule number 22.", "priority": 22}}
+{"id": "pr-many-d023", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R023", "content": "Rule number 23.", "priority": 23}}
+{"id": "pr-many-d024", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R024", "content": "Rule number 24.", "priority": 24}}
+{"id": "pr-many-d025", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R025", "content": "Rule number 25.", "priority": 25}}
+{"id": "pr-many-d026", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R026", "content": "Rule number 26.", "priority": 26}}
+{"id": "pr-many-d027", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R027", "content": "Rule number 27.", "priority": 27}}
+{"id": "pr-many-d028", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R028", "content": "Rule number 28.", "priority": 28}}
+{"id": "pr-many-d029", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R029", "content": "Rule number 29.", "priority": 29}}
+{"id": "pr-many-d030", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R030", "content": "Rule number 30.", "priority": 30}}
+{"id": "pr-many-d031", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R031", "content": "Rule number 31.", "priority": 31}}
+{"id": "pr-many-d032", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R032", "content": "Rule number 32.", "priority": 32}}
+{"id": "pr-many-d033", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R033", "content": "Rule number 33.", "priority": 33}}
+{"id": "pr-many-d034", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R034", "content": "Rule number 34.", "priority": 34}}
+{"id": "pr-many-d035", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R035", "content": "Rule number 35.", "priority": 35}}
+{"id": "pr-many-d036", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R036", "content": "Rule number 36.", "priority": 36}}
+{"id": "pr-many-d037", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R037", "content": "Rule number 37.", "priority": 37}}
+{"id": "pr-many-d038", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R038", "content": "Rule number 38.", "priority": 38}}
+{"id": "pr-many-d039", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R039", "content": "Rule number 39.", "priority": 39}}
+{"id": "pr-many-d040", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R040", "content": "Rule number 40.", "priority": 40}}
+{"id": "pr-many-d041", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R041", "content": "Rule number 41.", "priority": 41}}
+{"id": "pr-many-d042", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R042", "content": "Rule number 42.", "priority": 42}}
+{"id": "pr-many-d043", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R043", "content": "Rule number 43.", "priority": 43}}
+{"id": "pr-many-d044", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R044", "content": "Rule number 44.", "priority": 44}}
+{"id": "pr-many-d045", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R045", "content": "Rule number 45.", "priority": 45}}
+{"id": "pr-many-d046", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R046", "content": "Rule number 46.", "priority": 46}}
+{"id": "pr-many-d047", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R047", "content": "Rule number 47.", "priority": 47}}
+{"id": "pr-many-d048", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R048", "content": "Rule number 48.", "priority": 48}}
+{"id": "pr-many-d049", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R049", "content": "Rule number 49.", "priority": 49}}
+{"id": "pr-many-d050", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R050", "content": "Rule number 50.", "priority": 50}}
+{"id": "pr-many-d051", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R051", "content": "Rule number 51.", "priority": 51}}
+{"id": "pr-many-d052", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R052", "content": "Rule number 52.", "priority": 52}}
+{"id": "pr-many-d053", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R053", "content": "Rule number 53.", "priority": 53}}
+{"id": "pr-many-d054", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R054", "content": "Rule number 54.", "priority": 54}}
+{"id": "pr-many-d055", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R055", "content": "Rule number 55.", "priority": 55}}
+{"id": "pr-many-d056", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R056", "content": "Rule number 56.", "priority": 56}}
+{"id": "pr-many-d057", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R057", "content": "Rule number 57.", "priority": 57}}
+{"id": "pr-many-d058", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R058", "content": "Rule number 58.", "priority": 58}}
+{"id": "pr-many-d059", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R059", "content": "Rule number 59.", "priority": 59}}
+{"id": "pr-many-d060", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R060", "content": "Rule number 60.", "priority": 60}}
+{"id": "pr-many-d061", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R061", "content": "Rule number 61.", "priority": 61}}
+{"id": "pr-many-d062", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R062", "content": "Rule number 62.", "priority": 62}}
+{"id": "pr-many-d063", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R063", "content": "Rule number 63.", "priority": 63}}
+{"id": "pr-many-d064", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R064", "content": "Rule number 64.", "priority": 64}}
+{"id": "pr-many-d065", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R065", "content": "Rule number 65.", "priority": 65}}
+{"id": "pr-many-d066", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R066", "content": "Rule number 66.", "priority": 66}}
+{"id": "pr-many-d067", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R067", "content": "Rule number 67.", "priority": 67}}
+{"id": "pr-many-d068", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R068", "content": "Rule number 68.", "priority": 68}}
+{"id": "pr-many-d069", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R069", "content": "Rule number 69.", "priority": 69}}
+{"id": "pr-many-d070", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R070", "content": "Rule number 70.", "priority": 70}}
+{"id": "pr-many-d071", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R071", "content": "Rule number 71.", "priority": 71}}
+{"id": "pr-many-d072", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R072", "content": "Rule number 72.", "priority": 72}}
+{"id": "pr-many-d073", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R073", "content": "Rule number 73.", "priority": 73}}
+{"id": "pr-many-d074", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R074", "content": "Rule number 74.", "priority": 74}}
+{"id": "pr-many-d075", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R075", "content": "Rule number 75.", "priority": 75}}
+{"id": "pr-many-d076", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R076", "content": "Rule number 76.", "priority": 76}}
+{"id": "pr-many-d077", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R077", "content": "Rule number 77.", "priority": 77}}
+{"id": "pr-many-d078", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R078", "content": "Rule number 78.", "priority": 78}}
+{"id": "pr-many-d079", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R079", "content": "Rule number 79.", "priority": 79}}
+{"id": "pr-many-d080", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R080", "content": "Rule number 80.", "priority": 80}}
+{"id": "pr-many-d081", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R081", "content": "Rule number 81.", "priority": 81}}
+{"id": "pr-many-d082", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R082", "content": "Rule number 82.", "priority": 82}}
+{"id": "pr-many-d083", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R083", "content": "Rule number 83.", "priority": 83}}
+{"id": "pr-many-d084", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R084", "content": "Rule number 84.", "priority": 84}}
+{"id": "pr-many-d085", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R085", "content": "Rule number 85.", "priority": 85}}
+{"id": "pr-many-d086", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R086", "content": "Rule number 86.", "priority": 86}}
+{"id": "pr-many-d087", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R087", "content": "Rule number 87.", "priority": 87}}
+{"id": "pr-many-d088", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R088", "content": "Rule number 88.", "priority": 88}}
+{"id": "pr-many-d089", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R089", "content": "Rule number 89.", "priority": 89}}
+{"id": "pr-many-d090", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R090", "content": "Rule number 90.", "priority": 90}}
+{"id": "pr-many-d091", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R091", "content": "Rule number 91.", "priority": 91}}
+{"id": "pr-many-d092", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R092", "content": "Rule number 92.", "priority": 92}}
+{"id": "pr-many-d093", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R093", "content": "Rule number 93.", "priority": 93}}
+{"id": "pr-many-d094", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R094", "content": "Rule number 94.", "priority": 94}}
+{"id": "pr-many-d095", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R095", "content": "Rule number 95.", "priority": 95}}
+{"id": "pr-many-d096", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R096", "content": "Rule number 96.", "priority": 96}}
+{"id": "pr-many-d097", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R097", "content": "Rule number 97.", "priority": 97}}
+{"id": "pr-many-d098", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R098", "content": "Rule number 98.", "priority": 98}}
+{"id": "pr-many-d099", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R099", "content": "Rule number 99.", "priority": 99}}
+{"id": "pr-many-d100", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R100", "content": "Rule number 100.", "priority": 100}}
+{"id": "pr-many-d101", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R101", "content": "Rule number 101.", "priority": 101}}
+{"id": "pr-many-d102", "method": "POST", "path": "/v1/default/banks/pr-many/directives", "json": {"name": "R102", "content": "Rule number 102.", "priority": 102}}
+{"id": "pr-many", "method": "POST", "path": "/v1/default/banks/pr-many/prompts/preview", "json": {"operation": "reflect"}}
+{"id": "pr-disp-create", "method": "PUT", "path": "/v1/default/banks/pr-disp", "json": {}}
+{"id": "set-pr-disp-extreme", "method": "PATCH", "path": "/v1/default/banks/pr-disp/config", "json": {"updates": {"disposition_skepticism": 1, "disposition_literalism": 5, "disposition_empathy": 1}}}
+{"id": "pr-disp-extreme", "method": "POST", "path": "/v1/default/banks/pr-disp/prompts/preview", "json": {"operation": "reflect"}}
+{"id": "set-pr-disp-one", "method": "PATCH", "path": "/v1/default/banks/pr-disp/config", "json": {"updates": {"disposition_skepticism": 3, "disposition_literalism": 3, "disposition_empathy": 2}}}
+{"id": "pr-disp-one", "method": "POST", "path": "/v1/default/banks/pr-disp/prompts/preview", "json": {"operation": "reflect"}}
+{"id": "set-pr-disp-reset", "method": "PATCH", "path": "/v1/default/banks/pr-disp/config", "json": {"updates": {"disposition_empathy": 3}}}
+{"id": "pr-disp-neutral", "method": "POST", "path": "/v1/default/banks/pr-disp/prompts/preview", "json": {"operation": "reflect"}}
+{"id": "pr-mis-create", "method": "PUT", "path": "/v1/default/banks/pr-mis", "json": {"name": "", "mission": "  Legacy padded mission.  "}}
+{"id": "pr-mis-legacy", "method": "POST", "path": "/v1/default/banks/pr-mis/prompts/preview", "json": {"operation": "reflect"}}
+{"id": "set-pr-mis-blank", "method": "PATCH", "path": "/v1/default/banks/pr-mis/config", "json": {"updates": {"reflect_mission": "   "}}}
+{"id": "pr-mis-blank", "method": "POST", "path": "/v1/default/banks/pr-mis/prompts/preview", "json": {"operation": "reflect"}}
+{"id": "set-pr-mis-multi", "method": "PATCH", "path": "/v1/default/banks/pr-mis/config", "json": {"updates": {"reflect_mission": "Line one.\n\n## Heading inside\n- {braces} and %s"}}}
+{"id": "pr-mis-multi", "method": "POST", "path": "/v1/default/banks/pr-mis/prompts/preview", "json": {"operation": "reflect"}}
+{"id": "set-pr-mis-reset", "method": "DELETE", "path": "/v1/default/banks/pr-mis/config"}
+{"id": "pr-mis-reset", "method": "POST", "path": "/v1/default/banks/pr-mis/prompts/preview", "json": {"operation": "reflect"}}
+{"id": "pr-tz-create", "method": "PUT", "path": "/v1/default/banks/pr-tz", "json": {}}
+{"id": "set-pr-tz-kolkata", "method": "PATCH", "path": "/v1/default/banks/pr-tz/config", "json": {"updates": {"default_timezone": "Asia/Kolkata", "reflect_use_decision_model": false}}}
+{"id": "pr-tz-kolkata", "method": "POST", "path": "/v1/default/banks/pr-tz/prompts/preview", "json": {"operation": "reflect"}}
+{"id": "set-pr-tz-stjohns", "method": "PATCH", "path": "/v1/default/banks/pr-tz/config", "json": {"updates": {"default_timezone": "America/St_Johns"}}}
+{"id": "pr-tz-stjohns", "method": "POST", "path": "/v1/default/banks/pr-tz/prompts/preview", "json": {"operation": "reflect"}}
+{"id": "set-pr-tz-utc", "method": "PATCH", "path": "/v1/default/banks/pr-tz/config", "json": {"updates": {"default_timezone": "UTC"}}}
+{"id": "pr-tz-utc", "method": "POST", "path": "/v1/default/banks/pr-tz/prompts/preview", "json": {"operation": "reflect"}}
+{"id": "pr-all-create", "method": "PUT", "path": "/v1/default/banks/pr-all", "json": {"name": "Семья 🏡", "mission": "old"}}
+{"id": "set-pr-all-config", "method": "PATCH", "path": "/v1/default/banks/pr-all/config", "json": {"updates": {"reflect_mission": "Be warm.", "default_timezone": "Europe/Moscow", "disposition_skepticism": 4, "disposition_literalism": 2, "disposition_empathy": 5}}}
+{"id": "set-pr-all-d1", "method": "POST", "path": "/v1/default/banks/pr-all/directives", "json": {"name": "Lang", "content": "Always answer in Russian.", "priority": 1}}
+{"id": "pr-all", "method": "POST", "path": "/v1/default/banks/pr-all/prompts/preview", "json": {"operation": "reflect"}}
+{"id": "pr-all-null-strategy", "method": "POST", "path": "/v1/default/banks/pr-all/prompts/preview", "json": {"operation": "reflect", "strategy": null}}
+{"id": "set-pr-all-delete", "method": "DELETE", "path": "/v1/default/banks/pr-all"}
+{"id": "pr-all-deleted", "method": "POST", "path": "/v1/default/banks/pr-all/prompts/preview", "json": {"operation": "reflect"}}
+{"id": "pr-missing", "method": "POST", "path": "/v1/default/banks/pr-never-created/prompts/preview", "json": {"operation": "reflect"}}

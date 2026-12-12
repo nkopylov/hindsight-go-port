@@ -47,6 +47,9 @@ func (p BankProfile) name() string {
 	return *p.Name
 }
 
+// ToolsLanguageRule is the tool loop's keep-the-question's-language rule.
+func ToolsLanguageRule() string { return toolsLanguageRule }
+
 // Error is a failure the reference raises while building a prompt, as its exception class and
 // str(exc).
 type Error struct{ Class, Msg string }

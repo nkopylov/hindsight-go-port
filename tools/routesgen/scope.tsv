@@ -34,7 +34,7 @@ GET	/metrics	1	implemented
 GET	/v1/default/banks/{bank_id}/graph	1	implemented
 GET	/v1/default/banks/{bank_id}/memories/list	1	implemented
 POST	/v1/default/banks/{bank_id}/memories/dry-run-extract	2	implemented
-POST	/v1/default/banks/{bank_id}/prompts/preview	1	partial
+POST	/v1/default/banks/{bank_id}/prompts/preview	1	implemented
 GET	/v1/default/banks/{bank_id}/memories/{memory_id}	1	implemented
 PATCH	/v1/default/banks/{bank_id}/memories/{memory_id}	2	stub-501
 GET	/v1/default/banks/{bank_id}/memories/{memory_id}/history	1	implemented

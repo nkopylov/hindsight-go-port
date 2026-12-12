@@ -183,7 +183,7 @@ var Routes = []Route{
 		Path: "/v1/default/banks/{bank_id}/prompts/preview", Template: "/v1/default/banks/{bank_id}/prompts/preview", Regex: "^/v1/default/banks/(?P<bank_id>[^/]+)/prompts/preview$", InSchema: true, StatusCode: 0,
 		ResponseModel: "PromptPreviewResponse", BodyModel: "PromptPreviewRequest", Query: nil, PathParams: []string{"bank_id"},
 		Body: []string{"operation", "strategy"}, HasBodyModel: true, ReportsUnknown: true, Admission: "", Precheck: "",
-		Phase: "1", Status: "partial"},
+		Phase: "1", Status: "implemented"},
 	{Index: 36, Kind: "UnknownParamsRoute", Name: "api_get_memory", OperationID: "get_memory", Methods: []string{"GET"}, Allow: "GET",
 		Path: "/v1/default/banks/{bank_id}/memories/{memory_id}", Template: "/v1/default/banks/{bank_id}/memories/{memory_id}", Regex: "^/v1/default/banks/(?P<bank_id>[^/]+)/memories/(?P<memory_id>[^/]+)$", InSchema: true, StatusCode: 0,
 		ResponseModel: "", BodyModel: "", Query: nil, PathParams: []string{"bank_id", "memory_id"},
