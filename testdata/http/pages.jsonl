@@ -150,3 +150,26 @@
 {"id": "delete-mm-of-page", "method": "DELETE", "path": "/v1/default/banks/pg-a/mental-models/${m1}"}
 {"id": "tree-after-mm-delete", "method": "GET", "path": "/v1/default/banks/pg-a/pages/tree"}
 {"id": "delete-new-bank-folder", "method": "DELETE", "path": "/v1/default/banks/pg-newf/pages/nodes/kf-nope"}
+{"id": "setup-put-raw", "method": "PUT", "path": "/v1/default/banks/pg-raw", "json": {}}
+{"id": "setup-raw-page-0", "method": "POST", "path": "/v1/default/banks/pg-raw/pages", "json": {"name": "Semicolon", "source_query": "About semicolon?", "tags": ["a;b"]}}
+{"id": "setup-raw-page-1", "method": "POST", "path": "/v1/default/banks/pg-raw/pages", "json": {"name": "Percent", "source_query": "About percent?", "tags": ["100%"]}}
+{"id": "setup-raw-page-2", "method": "POST", "path": "/v1/default/banks/pg-raw/pages", "json": {"name": "Replacement", "source_query": "About replacement?", "tags": ["�"]}}
+{"id": "setup-raw-page-3", "method": "POST", "path": "/v1/default/banks/pg-raw/pages", "json": {"name": "Plain", "source_query": "About plain?", "tags": ["c"]}}
+{"id": "tree-raw-semicolon", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/tree?tags=a;b&tags_match=any_strict"}
+{"id": "tree-raw-semicolon-encoded", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/tree?tags=a%3Bb&tags_match=any_strict"}
+{"id": "tree-raw-semicolon-alias", "method": "GET", "path": "/v1/default/banks/pg-raw/knowledge-base/tree?tags=a;b&tags_match=any_strict"}
+{"id": "tree-raw-percent", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/tree?tags=100%&tags_match=any_strict"}
+{"id": "tree-raw-percent-two", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/tree?tags=100%&tags=a;b&tags_match=any_strict"}
+{"id": "tree-raw-invalid-utf8", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/tree?tags=%FF&tags_match=any_strict"}
+{"id": "tree-raw-match-semicolon", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/tree?tags=c&tags_match=any;strict"}
+{"id": "tree-raw-match-last", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/tree?tags=c&tags_match=any&tags_match=any_strict"}
+{"id": "tree-raw-groups-semicolon", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/tree?tag_groups=%5B%7B%22tags%22%3A%5B%22a;b%22%5D%2C%22match%22%3A%22any_strict%22%7D%5D"}
+{"id": "search-raw-semicolon", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/search?q=plain&tags=a;b&tags_match=any_strict"}
+{"id": "search-raw-semicolon-alias", "method": "GET", "path": "/v1/default/banks/pg-raw/knowledge-base/search?q=plain&tags=a;b&tags_match=any_strict"}
+{"id": "search-raw-percent", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/search?q=100%&tags=100%&tags_match=any_strict"}
+{"id": "search-raw-groups-semicolon", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/search?q=plain&tag_groups=%5B%7B%22tags%22%3A%5B%22a;b%22%5D%2C%22match%22%3A%22any_strict%22%7D%5D"}
+{"id": "tree-groups-invalid", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/tree?tag_groups=nope", "ignore": ["detail"]}
+{"id": "search-groups-invalid", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/search?q=plain&tag_groups=nope", "ignore": ["detail"]}
+{"id": "search-groups-invalid-no-q", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/search?tag_groups=nope", "ignore": ["detail"]}
+{"id": "search-groups-invalid-bad-limit", "method": "GET", "path": "/v1/default/banks/pg-raw/knowledge-base/search?q=x&limit=0&tag_groups=nope", "ignore": ["detail"]}
+{"id": "search-groups-and-match-invalid", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/search?limit=0&tag_groups=nope&tags_match=x"}

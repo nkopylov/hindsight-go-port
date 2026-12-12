@@ -72,7 +72,7 @@ func (s *Server) registerPages() error {
 			{http.MethodPatch, prefix + "/nodes/{node_id}", p.update},
 			{http.MethodDelete, prefix + "/nodes/{node_id}", p.delete},
 		} {
-			if err := s.Handle(r.method, r.path, r.h); err != nil {
+			if err := s.handleWith(r.method, r.path, refuseBadTagGroups, r.h); err != nil {
 				return err
 			}
 		}
@@ -195,30 +195,33 @@ func pageNode(r *pages.Row, stale map[string]bool) (*pyjson.OrderedMap, error) {
 	return out, nil
 }
 
-// pageFilter reads the tag filter dependency's query parameters (already validated by the binder,
-// which does not surface a sub-dependency's values); a repeated scalar takes its last value.
-func pageFilter(r *http.Request) (pages.TagFilter, error) {
-	q := r.URL.Query()
-	f := pages.TagFilter{Match: tags.Any}
-	if v := q["tags"]; len(v) > 0 {
-		f.Tags = v
+const pageTagFilter = "hindsight_api.api.http._page_tag_filter"
+
+// refuseBadTagGroups answers an invalid tag_groups before the route's own parameters are checked.
+func refuseBadTagGroups(call string, values map[string]any) error {
+	if call != pageTagFilter {
+		return nil
 	}
-	if v := q["tags_match"]; len(v) > 0 {
-		f.Match = tags.Match(v[len(v)-1])
-	}
-	var raw any
-	if v := q["tag_groups"]; len(v) > 0 {
-		raw = v[len(v)-1]
+	_, err := TagGroupsQuery(values["tag_groups"], nil)
+	return err
+}
+
+// pageFilter is the tag filter of the page tree and search; tags and tag_groups may be combined.
+func pageFilter(b *binding.Bound) (pages.TagFilter, error) {
+	v := b.Deps[pageTagFilter]
+	f := pages.TagFilter{Tags: stringList(v["tags"]), Match: tags.Any}
+	if m, ok := v["tags_match"].(string); ok {
+		f.Match = tags.Match(m)
 	}
 	var err error
-	f.Groups, err = TagGroupsQuery(raw, nil)
+	f.Groups, err = TagGroupsQuery(v["tag_groups"], nil)
 	return f, err
 }
 
 func (p pageRoutes) tree(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
 	bankID, _ := b.Values["bank_id"].(string)
 	where := "GET /v1/default/banks/" + bankID + "/pages/tree"
-	f, err := pageFilter(r)
+	f, err := pageFilter(b)
 	if err != nil {
 		writePageError(w, err, where)
 		return
@@ -403,7 +406,7 @@ func (p pageRoutes) export(w http.ResponseWriter, r *http.Request, b *binding.Bo
 func (p pageRoutes) search(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
 	bankID, _ := b.Values["bank_id"].(string)
 	where := "GET /v1/default/banks/" + bankID + "/pages/search"
-	f, err := pageFilter(r)
+	f, err := pageFilter(b)
 	if err != nil {
 		writePageError(w, err, where)
 		return
