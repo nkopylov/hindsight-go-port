@@ -1,0 +1,4 @@
+# P5.20 list (plan phase 5): pytest arguments, one per line, relative to harness/systest.
+tests/test_35_pages.py
+tests/test_36_page_maintenance.py
+tests/test_38_page_tag_filter.py
