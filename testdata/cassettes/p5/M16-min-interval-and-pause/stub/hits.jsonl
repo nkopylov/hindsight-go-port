@@ -1,0 +1,56 @@
+{"seq": 1, "step": "extract_facts", "tools": [], "rule": 1, "label": "1: extract_facts"}
+{"seq": 2, "step": "consolidate", "tools": [], "rule": 2, "label": "2: consolidate"}
+{"seq": 3, "step": "reflect", "tools": ["search_mental_models"], "rule": 6, "label": "6: reflect+'What does Runa repair?'"}
+{"seq": 4, "step": "reflect", "tools": ["search_observations"], "rule": 6, "label": "6: reflect+'What does Runa repair?'"}
+{"seq": 5, "step": "reflect", "tools": ["recall"], "rule": 6, "label": "6: reflect+'What does Runa repair?'"}
+{"seq": 6, "step": "reflect", "tools": ["search_mental_models", "read_mental_models", "search_observations", "recall", "expand", "answer_ready"], "rule": 5, "label": "5: reflect+'What does Runa repair?'"}
+{"seq": 7, "step": "reflect_closing", "tools": ["done"], "rule": 4, "label": "4: reflect+'What does Runa repair?'"}
+{"seq": 8, "step": "extract_facts", "tools": [], "rule": 1, "label": "1: extract_facts"}
+{"seq": 9, "step": "consolidate", "tools": [], "rule": 2, "label": "2: consolidate"}
+{"seq": 10, "step": "extract_facts", "tools": [], "rule": 1, "label": "1: extract_facts"}
+{"seq": 11, "step": "consolidate", "tools": [], "rule": 2, "label": "2: consolidate"}
+{"seq": 12, "step": "reflect", "tools": ["search_mental_models"], "rule": 6, "label": "6: reflect+'What does Runa repair?'"}
+{"seq": 13, "step": "reflect", "tools": ["search_observations"], "rule": 6, "label": "6: reflect+'What does Runa repair?'"}
+{"seq": 14, "step": "reflect", "tools": ["recall"], "rule": 6, "label": "6: reflect+'What does Runa repair?'"}
+{"seq": 15, "step": "reflect", "tools": ["search_mental_models", "read_mental_models", "search_observations", "recall", "expand", "answer_ready"], "rule": 5, "label": "5: reflect+'What does Runa repair?'"}
+{"seq": 16, "step": "reflect_closing", "tools": ["done"], "rule": 4, "label": "4: reflect+'What does Runa repair?'"}
+{"seq": 17, "step": "extract_facts", "tools": [], "rule": 1, "label": "1: extract_facts"}
+{"seq": 18, "step": "consolidate", "tools": [], "rule": 2, "label": "2: consolidate"}
+{"seq": 19, "step": "reflect", "tools": ["search_mental_models"], "rule": 9, "label": "9: reflect+'What does Aslak carve?'"}
+{"seq": 20, "step": "reflect", "tools": ["search_observations"], "rule": 9, "label": "9: reflect+'What does Aslak carve?'"}
+{"seq": 21, "step": "reflect", "tools": ["recall"], "rule": 9, "label": "9: reflect+'What does Aslak carve?'"}
+{"seq": 22, "step": "reflect", "tools": ["search_mental_models", "read_mental_models", "search_observations", "recall", "expand", "answer_ready"], "rule": 8, "label": "8: reflect+'What does Aslak carve?'"}
+{"seq": 23, "step": "reflect_closing", "tools": ["done"], "rule": 7, "label": "7: reflect+'What does Aslak carve?'"}
+{"seq": 24, "step": "extract_facts", "tools": [], "rule": 1, "label": "1: extract_facts"}
+{"seq": 25, "step": "consolidate", "tools": [], "rule": 2, "label": "2: consolidate"}
+{"seq": 26, "step": "reflect", "tools": ["search_mental_models"], "rule": 9, "label": "9: reflect+'What does Aslak carve?'"}
+{"seq": 27, "step": "reflect", "tools": ["search_observations"], "rule": 9, "label": "9: reflect+'What does Aslak carve?'"}
+{"seq": 28, "step": "reflect", "tools": ["recall"], "rule": 9, "label": "9: reflect+'What does Aslak carve?'"}
+{"seq": 29, "step": "reflect", "tools": ["search_mental_models", "read_mental_models", "search_observations", "recall", "expand", "answer_ready"], "rule": 8, "label": "8: reflect+'What does Aslak carve?'"}
+{"seq": 30, "step": "reflect_closing", "tools": ["done"], "rule": 7, "label": "7: reflect+'What does Aslak carve?'"}
+{"seq": 31, "step": "extract_facts", "tools": [], "rule": 1, "label": "1: extract_facts"}
+{"seq": 32, "step": "consolidate", "tools": [], "rule": 2, "label": "2: consolidate"}
+{"seq": 33, "step": "extract_facts", "tools": [], "rule": 1, "label": "1: extract_facts"}
+{"seq": 34, "step": "consolidate", "tools": [], "rule": 2, "label": "2: consolidate"}
+{"seq": 35, "step": "reflect", "tools": ["search_mental_models"], "rule": 12, "label": "12: reflect+'Who keeps the tide tables?'"}
+{"seq": 36, "step": "reflect", "tools": ["search_observations"], "rule": 12, "label": "12: reflect+'Who keeps the tide tables?'"}
+{"seq": 37, "step": "reflect", "tools": ["recall"], "rule": 12, "label": "12: reflect+'Who keeps the tide tables?'"}
+{"seq": 38, "step": "reflect", "tools": ["search_mental_models", "read_mental_models", "search_observations", "recall", "expand", "answer_ready"], "rule": 11, "label": "11: reflect+'Who keeps the tide tables?'"}
+{"seq": 39, "step": "reflect_closing", "tools": ["done"], "rule": 10, "label": "10: reflect+'Who keeps the tide tables?'"}
+{"seq": 40, "step": "reflect", "tools": ["search_mental_models"], "rule": 16, "label": "16: reflect+'Which bees live in the attic'"}
+{"seq": 41, "step": "reflect", "tools": ["search_observations"], "rule": 16, "label": "16: reflect+'Which bees live in the attic'"}
+{"seq": 42, "step": "reflect", "tools": ["recall"], "rule": 16, "label": "16: reflect+'Which bees live in the attic'"}
+{"seq": 43, "step": "reflect", "tools": ["search_mental_models", "read_mental_models", "search_observations", "recall", "expand", "answer_ready"], "rule": 15, "label": "15: reflect+'Which bees live in the attic'"}
+{"seq": 44, "step": "reflect_closing", "tools": ["done"], "rule": 14, "label": "14: reflect+'Which bees live in the attic'"}
+{"seq": 45, "step": "reflect", "tools": ["search_mental_models"], "rule": 3, "label": "3: reflect+'tide tables, refused?'"}
+{"seq": 46, "step": "reflect", "tools": ["search_mental_models"], "rule": 3, "label": "3: reflect+'tide tables, refused?'"}
+{"seq": 47, "step": "extract_facts", "tools": [], "rule": 1, "label": "1: extract_facts"}
+{"seq": 48, "step": "consolidate", "tools": [], "rule": 2, "label": "2: consolidate"}
+{"seq": 49, "step": "reflect", "tools": ["search_mental_models"], "rule": 12, "label": "12: reflect+'Who keeps the tide tables?'"}
+{"seq": 50, "step": "reflect", "tools": ["search_observations"], "rule": 12, "label": "12: reflect+'Who keeps the tide tables?'"}
+{"seq": 51, "step": "reflect", "tools": ["recall"], "rule": 12, "label": "12: reflect+'Who keeps the tide tables?'"}
+{"seq": 52, "step": "reflect", "tools": ["search_mental_models", "read_mental_models", "search_observations", "recall", "expand", "answer_ready"], "rule": 11, "label": "11: reflect+'Who keeps the tide tables?'"}
+{"seq": 53, "step": "reflect_closing", "tools": ["done"], "rule": 10, "label": "10: reflect+'Who keeps the tide tables?'"}
+{"seq": 54, "step": "reflect", "tools": ["search_mental_models"], "rule": 13, "label": "13: reflect+'Which bees stay in winter?'"}
+{"seq": 55, "step": "extract_facts", "tools": [], "rule": 1, "label": "1: extract_facts"}
+{"seq": 56, "step": "consolidate", "tools": [], "rule": 2, "label": "2: consolidate"}

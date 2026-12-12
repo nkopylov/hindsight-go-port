@@ -1,0 +1,50 @@
+# Every delta operation names a section the page does not have, also after the correction turn: the refresh
+# fails with delta_ops_all_skipped, the page and its watermark stay, the model is paused. The next explicit
+# refresh reads the same window again, lands and clears the pause.
+name: M04-delta-all-skipped
+corpus: p5
+steps:
+  - name: retain-1
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m04/memories
+      body: {"items": [{"content": "Henrike Solberg builds violins in a loft above the bakery.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "p5-m04-1"}], "async": true}
+  - advance_clock: {by: 10m}
+  - name: create-mm
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m04/mental-models
+      body: {"id": "workshop", "name": "Henrike's workshop", "source_query": "What does Henrike build?", "trigger": {"mode": "delta", "refresh_after_consolidation": false, "keep_trace": true}}
+  - advance_clock: {by: 10m}
+  - name: retain-new
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m04/memories
+      body: {"items": [{"content": "Henrike Solberg glued a cedar strip canoe for the rowing club.", "timestamp": "2026-02-25T09:00:00+01:00", "document_id": "p5-m04-2"}], "async": true}
+  - advance_clock: {by: 10m}
+  - name: refresh-all-skipped
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m04/mental-models/workshop/refresh
+      capture: {failed: operation_id}
+  - name: failed-operation
+    http: {method: GET, path: "/v1/default/banks/p5-m04/operations/${failed}"}
+  - name: get-preserved
+    http: {method: GET, path: "/v1/default/banks/p5-m04/mental-models/workshop?detail=full"}
+  - name: stats-paused
+    http: {method: GET, path: /v1/default/banks/p5-m04/stats}
+  - advance_clock: {by: 10m}
+  - name: refresh-again
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m04/mental-models/workshop/refresh
+  - name: get-after-retry
+    http: {method: GET, path: "/v1/default/banks/p5-m04/mental-models/workshop?detail=full"}
+  - name: history
+    http: {method: GET, path: /v1/default/banks/p5-m04/mental-models/workshop/history}
+  - name: stats-resumed
+    http: {method: GET, path: /v1/default/banks/p5-m04/stats}
+  - name: operations
+    http: {method: GET, path: "/v1/default/banks/p5-m04/operations?type=refresh_mental_model"}
+  - dump:
+  - invariants:

@@ -1,0 +1,51 @@
+# A model with a response_schema: the structured answer follows the page on a full refresh, is kept when nothing
+# is new, is kept with the page when its extraction fails (structured_output_failed), and follows a delta edit.
+name: M10-response-schema
+corpus: p5
+steps:
+  - name: retain-1
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m10/memories
+      body: {"items": [{"content": "Tiril Moen bakes rye bread on Tuesdays.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "p5-m10-1"}], "async": true}
+  - advance_clock: {by: 10m}
+  - name: create-mm
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m10/mental-models
+      body: {"id": "bakery", "name": "Bakery", "source_query": "What does Tiril bake?", "trigger": {"mode": "delta", "refresh_after_consolidation": false, "response_schema": {"type": "object", "properties": {"baker": {"type": "string"}, "breads": {"type": "array", "items": {"type": "object", "properties": {"name": {"type": "string"}, "day": {"type": "string"}}, "required": ["name"]}}}, "required": ["baker", "breads"]}}}
+  - name: get-after-create
+    http: {method: GET, path: "/v1/default/banks/p5-m10/mental-models/bakery?detail=full"}
+  - advance_clock: {by: 10m}
+  - name: refresh-nothing-new
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m10/mental-models/bakery/refresh"
+  - name: get-nothing-new
+    http: {method: GET, path: "/v1/default/banks/p5-m10/mental-models/bakery?detail=full"}
+  - advance_clock: {by: 10m}
+  - name: retain-new
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m10/memories
+      body: {"items": [{"content": "Tiril Moen added cardamom buns on Fridays.", "timestamp": "2026-02-20T09:00:00+01:00", "document_id": "p5-m10-2"}], "async": true}
+  - advance_clock: {by: 10m}
+  - name: refresh-unshaped
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m10/mental-models/bakery/refresh"
+  - name: get-unshaped
+    http: {method: GET, path: "/v1/default/banks/p5-m10/mental-models/bakery?detail=full"}
+  - advance_clock: {by: 10m}
+  - name: refresh-shaped
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m10/mental-models/bakery/refresh"
+  - name: get-shaped
+    http: {method: GET, path: "/v1/default/banks/p5-m10/mental-models/bakery?detail=full"}
+  - name: history
+    http: {method: GET, path: "/v1/default/banks/p5-m10/mental-models/bakery/history"}
+  - name: operations
+    http: {method: GET, path: "/v1/default/banks/p5-m10/operations?type=refresh_mental_model"}
+  - dump:
+  - invariants:

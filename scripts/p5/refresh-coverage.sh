@@ -2,8 +2,10 @@
 # Refresh outcome coverage (plan P5.18): replays the mental-model scenarios on Python and on Go, reads every
 # refresh_mental_model operation's (outcome, failure_reason) and every stored trace's mode_fallback_reason out of
 # the final dumps, and fails unless Go's multiset equals Python's per scenario and every outcome and failure
-# reason the executor can produce (TestOutcomeTable) appears in the Python runs.
+# reason a refresh can end in appears in the Python runs. Left out: delta_not_applied (a delta that did not land
+# always names its fallback), retrieval_failed (R16, and system test 34) and candidate_rejected (P5-DV-15).
 #   scripts/p5/refresh-coverage.sh [--python-only] [M01 M03 ...]   (default: M01-M11 and M16 present in corpus/p5)
+# P5_COVERAGE_RUNS=DIR reads the finished runs DIR/{python,go}/<scenario> instead of replaying.
 # Writes runs/p5/refresh-coverage.json.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -21,8 +23,9 @@ if [ ${#ids[@]} -eq 0 ]; then
 	done
 fi
 out=${P5_COVERAGE_OUT:-runs/p5/refresh-coverage}
+runs=${P5_COVERAGE_RUNS:-}
 mkdir -p "$(dirname "$out")"
-bin=$(scripts/harness/build.sh)
+[ -n "$runs" ] || bin=$(scripts/harness/build.sh)
 rc=0
 scens=()
 for id in "${ids[@]}"; do
@@ -34,6 +37,7 @@ for id in "${ids[@]}"; do
 	fi
 	scen=$(basename "$f" .yaml)
 	scens+=("$scen")
+	[ -z "$runs" ] || continue
 	for server in "${servers[@]}"; do
 		if ! scripts/harness/heavy.sh -- "$bin/hsrun" run --server "$server" --go-bin "$bin/hindsight-api" --profile exact \
 			--mode replay --recordings testdata/cassettes --scenario "$scen" --out "$out/$server/$scen" --drop-pgdata \
@@ -44,13 +48,15 @@ for id in "${ids[@]}"; do
 	done
 done
 
-python3 -I - "$out" "${servers[*]}" "${scens[@]}" <<'EOF' || rc=1
+python3 -I - "${runs:-$out}" "${servers[*]}" "${scens[@]}" <<'EOF' || rc=1
 import collections, json, os, sys
 
 out, servers, scens = sys.argv[1], sys.argv[2].split(), sys.argv[3:]
 OUTCOMES = ["content_written", "content_unchanged", "content_preserved_no_new_facts",
-            "refresh_failed_empty_candidate", "refresh_failed_delta_not_applied"]
-FAILURES = ["empty_candidate", "delta_ops_failed", "delta_ops_all_skipped", "delta_not_applied"]
+            "refresh_failed_empty_candidate", "refresh_failed_delta_not_applied",
+            "refresh_failed_structured_output", "refresh_failed_error"]
+FAILURES = ["empty_candidate", "delta_ops_failed", "delta_ops_all_skipped", "structured_output_failed", "no_answer",
+            "unexpected_error"]
 
 
 def rows(path):
@@ -61,8 +67,9 @@ def rows(path):
 
 
 def observed(server, scen):
-    dump = os.path.join(out, server, scen, scen, "final-dump")
-    if not os.path.isdir(dump):
+    dump = next((d for d in (os.path.join(out, server, scen, "final-dump"), os.path.join(out, server, scen, scen, "final-dump"))
+                 if os.path.isdir(d)), None)
+    if dump is None:
         return None
     seen = collections.Counter()
     for op in rows(os.path.join(dump, "async_operations.jsonl")):

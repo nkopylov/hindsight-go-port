@@ -1,0 +1,217 @@
+# The minimum refresh interval and the pause. p5-m16-a: the model's interval, stored as the text "3600", parks an
+# automatic refresh (next_retry_at is the last refresh plus the interval), a second consolidation folds into it,
+# and it runs when the clock passes. p5-m16-b: the bank's interval parks one and an explicit refresh releases it.
+# p5-m16-c: a permanent provider error pauses the model, a temporary one does not. p5-m16-d: the wall-clock ceiling
+# cuts off three refreshes. One waiting for a search embedding pauses the model. One whose LLM request hangs does
+# not: the cancelled attempt gives its permit back, which marks the stage .backoff. One still .queued for an LLM
+# permit does not either (a held extraction of p5-m16-e has the only one).
+name: M16-min-interval-and-pause
+corpus: p5
+faults:
+  - {name: overloaded, scope: llm, match: "tide tables, overloaded?", times: 9, response: {status: 503}}
+  - {name: search, scope: embeddings, match: "attic bees in winter", hold: search, times: 1}
+  - {name: hang, scope: llm, match: "Which bees live in the attic, if any?", hold: hang, times: 1}
+  - {name: hog, scope: llm, match: "Nobody reads this", hold: hog, times: 1}
+steps:
+  - name: a-retain
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m16-a/memories
+      body: {"items": [{"content": "Runa Vik repairs clocks in the arcade.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "p5-m16-a-1"}], "async": true}
+  - advance_clock: {by: 10m}
+  - name: a-create
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m16-a/mental-models"
+      body: {"id": "clocks", "name": "Clocks", "source_query": "What does Runa repair?", "trigger": {"refresh_after_consolidation": true, "min_refresh_interval_seconds": 3600}}
+  - name: a-interval-as-text
+    sql: |
+      UPDATE public.mental_models SET trigger = jsonb_set(trigger, '{min_refresh_interval_seconds}', '"3600"')
+       WHERE bank_id = 'p5-m16-a' AND id = 'clocks';
+  - advance_clock: {by: 10m}
+  - name: a-retain-parks
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m16-a/memories
+      body: {"items": [{"content": "Runa Vik restored a cuckoo clock.", "timestamp": "2026-02-20T09:00:00+01:00", "document_id": "p5-m16-a-2"}], "async": true}
+  - wait_until_parked:
+  - name: a-parked
+    http: {method: GET, path: "/v1/default/banks/p5-m16-a/operations?type=refresh_mental_model"}
+  - name: a-retain-folds
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m16-a/memories
+      body: {"items": [{"content": "Runa Vik bought a lathe.", "timestamp": "2026-02-21T09:00:00+01:00", "document_id": "p5-m16-a-3"}], "async": true}
+  - wait_until_parked:
+  - name: a-folded
+    http: {method: GET, path: "/v1/default/banks/p5-m16-a/operations?type=refresh_mental_model"}
+  - advance_clock_past_retry:
+  - name: a-refreshed
+    http: {method: GET, path: "/v1/default/banks/p5-m16-a/mental-models/clocks?detail=full"}
+  - name: a-operations
+    http: {method: GET, path: "/v1/default/banks/p5-m16-a/operations?type=refresh_mental_model"}
+  - name: b-config
+    http:
+      method: PATCH
+      path: "/v1/default/banks/p5-m16-b/config"
+      body: {"updates": {"mental_model_min_refresh_interval_seconds": 1800}}
+  - name: b-retain
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m16-b/memories
+      body: {"items": [{"content": "Aslak Moe carves wooden spoons.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "p5-m16-b-1"}], "async": true}
+  - advance_clock: {by: 10m}
+  - name: b-create
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m16-b/mental-models"
+      body: {"id": "spoons", "name": "Spoons", "source_query": "What does Aslak carve?", "trigger": {"refresh_after_consolidation": true}}
+  - advance_clock: {by: 10m}
+  - name: b-retain-parks
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m16-b/memories
+      body: {"items": [{"content": "Aslak Moe carved a birch ladle.", "timestamp": "2026-02-20T09:00:00+01:00", "document_id": "p5-m16-b-2"}], "async": true}
+  - wait_until_parked:
+  - name: b-parked
+    http: {method: GET, path: "/v1/default/banks/p5-m16-b/operations?type=refresh_mental_model"}
+  - name: b-refresh-releases
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m16-b/mental-models/spoons/refresh"
+      body: {"mode": "full"}
+  - name: b-refreshed
+    http: {method: GET, path: "/v1/default/banks/p5-m16-b/mental-models/spoons?detail=full"}
+  - name: b-operations
+    http: {method: GET, path: "/v1/default/banks/p5-m16-b/operations?type=refresh_mental_model"}
+  - name: c-retain
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m16-c/memories
+      body: {"items": [{"content": "Tora Berg keeps the tide tables.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "p5-m16-c-1"}], "async": true}
+  - name: d-retain
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m16-d/memories
+      body: {"items": [{"content": "Bees live in the attic of the mill.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "p5-m16-d-1"}], "async": true}
+  - advance_clock: {by: 10m}
+  - name: c-create
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m16-c/mental-models"
+      body: {"id": "tides", "name": "Tides", "source_query": "Who keeps the tide tables?", "trigger": {"refresh_after_consolidation": true}}
+  - name: d-create
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m16-d/mental-models"
+      body: {"id": "bees", "name": "Bees", "source_query": "Which bees live in the attic?", "trigger": {"refresh_after_consolidation": true}}
+  - advance_clock: {by: 10m}
+  - restart_server: {env: {HINDSIGHT_API_LLM_MAX_RETRIES: "0"}}
+  - name: c-question-refused
+    http:
+      method: PATCH
+      path: "/v1/default/banks/p5-m16-c/mental-models/tides"
+      body: {"source_query": "Who keeps the tide tables, refused?"}
+  - name: c-refresh-refused
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m16-c/mental-models/tides/refresh"
+  - name: c-stats-paused
+    http: {method: GET, path: "/v1/default/banks/p5-m16-c/stats"}
+  - advance_clock: {by: 10m}
+  - name: c-retain-paused
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m16-c/memories
+      body: {"items": [{"content": "Tora Berg printed new tide tables.", "timestamp": "2026-02-20T09:00:00+01:00", "document_id": "p5-m16-c-2"}], "async": true}
+  - name: c-operations-paused
+    http: {method: GET, path: "/v1/default/banks/p5-m16-c/operations?type=refresh_mental_model"}
+  - name: c-question-fine
+    http:
+      method: PATCH
+      path: "/v1/default/banks/p5-m16-c/mental-models/tides"
+      body: {"source_query": "Who keeps the tide tables?"}
+  - name: c-refresh-fine
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m16-c/mental-models/tides/refresh"
+  - advance_clock: {by: 10m}
+  - name: c-question-overloaded
+    http:
+      method: PATCH
+      path: "/v1/default/banks/p5-m16-c/mental-models/tides"
+      body: {"source_query": "Who keeps the tide tables, overloaded?"}
+  - name: c-refresh-overloaded
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m16-c/mental-models/tides/refresh"
+  - name: c-stats-not-paused
+    http: {method: GET, path: "/v1/default/banks/p5-m16-c/stats"}
+  - name: c-history
+    http: {method: GET, path: "/v1/default/banks/p5-m16-c/mental-models/tides/history"}
+  - name: c-operations
+    http: {method: GET, path: "/v1/default/banks/p5-m16-c/operations?type=refresh_mental_model"}
+  - restart_server: {env: {HINDSIGHT_API_REFLECT_WALL_TIMEOUT: "3", HINDSIGHT_API_WORKER_MAX_SLOTS: "2"}}
+  - name: d-question-search
+    http:
+      method: PATCH
+      path: "/v1/default/banks/p5-m16-d/mental-models/bees"
+      body: {"source_query": "Which bees stay in winter?"}
+  - name: d-refresh-search-hangs
+    quiesce: false
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m16-d/mental-models/bees/refresh"
+  - wait_held: search
+  - wait_until_parked: {held: true}
+  - release: search
+  - name: d-stats-paused
+    http: {method: GET, path: "/v1/default/banks/p5-m16-d/stats"}
+  - advance_clock: {by: 10m}
+  - name: d-unpause
+    sql: |
+      UPDATE public.mental_models SET last_refresh_failed_at = NULL WHERE bank_id = 'p5-m16-d';
+  - name: d-question
+    http:
+      method: PATCH
+      path: "/v1/default/banks/p5-m16-d/mental-models/bees"
+      body: {"source_query": "Which bees live in the attic, if any?"}
+  - name: d-refresh-hangs
+    quiesce: false
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m16-d/mental-models/bees/refresh"
+  - wait_held: hang
+  - wait_until_parked: {held: true}
+  - release: hang
+  - name: d-stats-backoff
+    http: {method: GET, path: "/v1/default/banks/p5-m16-d/stats"}
+  - advance_clock: {by: 10m}
+  - name: e-retain-held
+    quiesce: false
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m16-e/memories
+      body: {"items": [{"content": "Nobody reads this before the refresh gives up.", "timestamp": "2026-02-20T09:00:00+01:00", "document_id": "p5-m16-e-1"}], "async": true}
+  - wait_held: hog
+  - name: d-refresh-queued
+    quiesce: false
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m16-d/mental-models/bees/refresh"
+  - name: d-queued-timed-out
+    wait_sql: |
+      SELECT count(*) = 3 FROM public.mental_model_history
+        WHERE bank_id = 'p5-m16-d' AND content->>'kind' = 'refresh_failed'
+  - release: hog
+  - name: d-stats-not-paused
+    http: {method: GET, path: "/v1/default/banks/p5-m16-d/stats"}
+  - name: d-history
+    http: {method: GET, path: "/v1/default/banks/p5-m16-d/mental-models/bees/history"}
+  - name: d-operations
+    http: {method: GET, path: "/v1/default/banks/p5-m16-d/operations?type=refresh_mental_model"}
+  - dump:
+  - invariants:

@@ -1,0 +1,21 @@
+{"seq": 1, "step": "extract_facts", "tools": [], "rule": 1, "label": "1: extract_facts"}
+{"seq": 2, "step": "consolidate", "tools": [], "rule": 2, "label": "2: consolidate"}
+{"seq": 3, "step": "extract_facts", "tools": [], "rule": 1, "label": "1: extract_facts"}
+{"seq": 4, "step": "consolidate", "tools": [], "rule": 2, "label": "2: consolidate"}
+{"seq": 5, "step": "extract_facts", "tools": [], "rule": 1, "label": "1: extract_facts"}
+{"seq": 6, "step": "consolidate", "tools": [], "rule": 2, "label": "2: consolidate"}
+{"seq": 7, "step": "reflect", "tools": ["search_mental_models"], "rule": 8, "label": "8: reflect+'What does Odd do on the ridge farm?'"}
+{"seq": 8, "step": "reflect", "tools": ["search_observations"], "rule": 8, "label": "8: reflect+'What does Odd do on the ridge farm?'"}
+{"seq": 9, "step": "reflect", "tools": ["recall"], "rule": 8, "label": "8: reflect+'What does Odd do on the ridge farm?'"}
+{"seq": 10, "step": "reflect", "tools": ["search_mental_models", "read_mental_models", "search_observations", "recall", "expand", "answer_ready"], "rule": 7, "label": "7: reflect+'What does Odd do on the ridge farm?'"}
+{"seq": 11, "step": "reflect_closing", "tools": ["done"], "rule": 6, "label": "6: reflect+'What does Odd do on the ridge farm?'"}
+{"seq": 12, "step": "mental_model_retraction", "tools": [], "rule": 3, "label": "3: mental_model_retraction+'keeps forty goats on the ridge farm'"}
+{"seq": 13, "step": "extract_facts", "tools": [], "rule": 1, "label": "1: extract_facts"}
+{"seq": 14, "step": "consolidate", "tools": [], "rule": 2, "label": "2: consolidate"}
+{"seq": 15, "step": "reflect", "tools": ["search_mental_models"], "rule": 8, "label": "8: reflect+'What does Odd do on the ridge farm?'"}
+{"seq": 16, "step": "reflect", "tools": ["search_observations"], "rule": 8, "label": "8: reflect+'What does Odd do on the ridge farm?'"}
+{"seq": 17, "step": "reflect", "tools": ["recall"], "rule": 8, "label": "8: reflect+'What does Odd do on the ridge farm?'"}
+{"seq": 18, "step": "reflect", "tools": ["search_mental_models", "read_mental_models", "search_observations", "recall", "expand", "answer_ready"], "rule": 7, "label": "7: reflect+'What does Odd do on the ridge farm?'"}
+{"seq": 19, "step": "reflect_closing", "tools": ["done"], "rule": 6, "label": "6: reflect+'What does Odd do on the ridge farm?'"}
+{"seq": 20, "step": "mental_model_retraction", "tools": [], "rule": 4, "label": "4: mental_model_retraction+'brown cheese at the Saturday market'"}
+{"seq": 21, "step": "mental_model_delta", "tools": [], "rule": 5, "label": "5: mental_model_delta"}

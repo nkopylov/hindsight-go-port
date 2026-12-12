@@ -170,6 +170,41 @@ def agent(stubs: Stubs, *, answer: str, query: str, contains: Sequence[str] = ()
     rule(stubs, lambda r: search(r.tools[0], query)(r), contains=contains, when=is_forced)
 
 
+# --- delta edits ---------------------------------------------------------------------------------
+
+_DOCUMENT_RX = re.compile(r"```json\n(.*?)\n```", re.DOTALL)
+_REFUSED = ("That reply could not be used", "Some operations in that reply")
+
+
+def is_correction(request: ChatRequest) -> bool:
+    """The edit call's second turn, which quotes what was wrong with the first reply."""
+    return any(t in request.user_text for t in _REFUSED)
+
+
+def block_saying(request: ChatRequest, needle: str) -> dict[str, str]:
+    """``{section_id, block_id}`` of the shown page's block that contains ``needle``."""
+    page = json.loads(_DOCUMENT_RX.search(request.user_text).group(1))
+    return next(
+        {"section_id": s["id"], "block_id": b["id"]}
+        for s in page["sections"]
+        for b in s["blocks"]
+        if needle in b["text"]
+    )
+
+
+def ops(*operations: dict[str, Any] | Callable[[ChatRequest], dict[str, Any]]) -> Reply:
+    """An operation list; a callable operation is built from the request (block ids)."""
+    return lambda r: _assistant_message(
+        json.dumps({"operations": [o(r) if callable(o) else o for o in operations]}, ensure_ascii=False)
+    )
+
+
+def in_turn(*replies: Reply) -> Reply:
+    """The n-th call gets the n-th reply, the last one from then on."""
+    left = list(replies)
+    return lambda r: (left.pop(0) if len(left) > 1 else left[0])(r)
+
+
 # --- retain --------------------------------------------------------------------------------------
 
 

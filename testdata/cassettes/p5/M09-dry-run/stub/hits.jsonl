@@ -1,0 +1,36 @@
+{"seq": 1, "step": "extract_facts", "tools": [], "rule": 1, "label": "1: extract_facts"}
+{"seq": 2, "step": "consolidate", "tools": [], "rule": 2, "label": "2: consolidate"}
+{"seq": 3, "step": "reflect", "tools": ["search_mental_models"], "rule": 6, "label": "6: reflect+'What happens in the silver mine?'"}
+{"seq": 4, "step": "reflect", "tools": ["search_observations"], "rule": 6, "label": "6: reflect+'What happens in the silver mine?'"}
+{"seq": 5, "step": "reflect", "tools": ["recall"], "rule": 6, "label": "6: reflect+'What happens in the silver mine?'"}
+{"seq": 6, "step": "reflect", "tools": ["search_mental_models", "read_mental_models", "search_observations", "recall", "expand", "answer_ready"], "rule": 5, "label": "5: reflect+'What happens in the silver mine?'"}
+{"seq": 7, "step": "reflect_closing", "tools": ["done"], "rule": 4, "label": "4: reflect+'What happens in the silver mine?'"}
+{"seq": 8, "step": "reflect", "tools": ["search_mental_models"], "rule": 9, "label": "9: reflect+'What is new in the silver mine?'"}
+{"seq": 9, "step": "reflect", "tools": ["search_mental_models", "read_mental_models", "search_observations", "recall", "expand", "answer_ready"], "rule": 8, "label": "8: reflect+'What is new in the silver mine?'"}
+{"seq": 10, "step": "reflect_closing", "tools": ["done"], "rule": 7, "label": "7: reflect+'What is new in the silver mine?'"}
+{"seq": 11, "step": "extract_facts", "tools": [], "rule": 1, "label": "1: extract_facts"}
+{"seq": 12, "step": "consolidate", "tools": [], "rule": 2, "label": "2: consolidate"}
+{"seq": 13, "step": "reflect", "tools": ["search_mental_models"], "rule": 6, "label": "6: reflect+'What happens in the silver mine?'"}
+{"seq": 14, "step": "reflect", "tools": ["search_observations"], "rule": 6, "label": "6: reflect+'What happens in the silver mine?'"}
+{"seq": 15, "step": "reflect", "tools": ["recall"], "rule": 6, "label": "6: reflect+'What happens in the silver mine?'"}
+{"seq": 16, "step": "reflect", "tools": ["search_mental_models", "read_mental_models", "search_observations", "recall", "expand", "answer_ready"], "rule": 5, "label": "5: reflect+'What happens in the silver mine?'"}
+{"seq": 17, "step": "reflect_closing", "tools": ["done"], "rule": 4, "label": "4: reflect+'What happens in the silver mine?'"}
+{"seq": 18, "step": "reflect", "tools": ["search_mental_models"], "rule": 9, "label": "9: reflect+'What is new in the silver mine?'"}
+{"seq": 19, "step": "reflect", "tools": ["search_observations"], "rule": 9, "label": "9: reflect+'What is new in the silver mine?'"}
+{"seq": 20, "step": "reflect", "tools": ["recall"], "rule": 9, "label": "9: reflect+'What is new in the silver mine?'"}
+{"seq": 21, "step": "reflect", "tools": ["search_mental_models", "read_mental_models", "search_observations", "recall", "expand", "answer_ready"], "rule": 8, "label": "8: reflect+'What is new in the silver mine?'"}
+{"seq": 22, "step": "reflect_closing", "tools": ["done"], "rule": 7, "label": "7: reflect+'What is new in the silver mine?'"}
+{"seq": 23, "step": "mental_model_delta", "tools": [], "rule": 3, "label": "3: mental_model_delta"}
+{"seq": 24, "step": "reflect", "tools": ["search_mental_models"], "rule": 9, "label": "9: reflect+'What is new in the silver mine?'"}
+{"seq": 25, "step": "reflect", "tools": ["search_observations"], "rule": 9, "label": "9: reflect+'What is new in the silver mine?'"}
+{"seq": 26, "step": "reflect", "tools": ["recall"], "rule": 9, "label": "9: reflect+'What is new in the silver mine?'"}
+{"seq": 27, "step": "reflect", "tools": ["search_mental_models", "read_mental_models", "search_observations", "recall", "expand", "answer_ready"], "rule": 8, "label": "8: reflect+'What is new in the silver mine?'"}
+{"seq": 28, "step": "reflect_closing", "tools": ["done"], "rule": 7, "label": "7: reflect+'What is new in the silver mine?'"}
+{"seq": 29, "step": "mental_model_delta", "tools": [], "rule": 3, "label": "3: mental_model_delta"}
+{"seq": 30, "step": "mental_model_delta", "tools": [], "rule": 3, "label": "3: mental_model_delta"}
+{"seq": 31, "step": "reflect", "tools": ["search_mental_models"], "rule": 9, "label": "9: reflect+'What is new in the silver mine?'"}
+{"seq": 32, "step": "reflect", "tools": ["search_observations"], "rule": 9, "label": "9: reflect+'What is new in the silver mine?'"}
+{"seq": 33, "step": "reflect", "tools": ["recall"], "rule": 9, "label": "9: reflect+'What is new in the silver mine?'"}
+{"seq": 34, "step": "reflect", "tools": ["search_mental_models", "read_mental_models", "search_observations", "recall", "expand", "answer_ready"], "rule": 8, "label": "8: reflect+'What is new in the silver mine?'"}
+{"seq": 35, "step": "reflect_closing", "tools": ["done"], "rule": 7, "label": "7: reflect+'What is new in the silver mine?'"}
+{"seq": 36, "step": "mental_model_delta", "tools": [], "rule": 3, "label": "3: mental_model_delta"}

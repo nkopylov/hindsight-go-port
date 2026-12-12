@@ -1,0 +1,21 @@
+{
+ "builtin": 1,
+ "rules": [
+  "0: connection_probe",
+  "1: extract_facts",
+  "2: consolidate",
+  "3: mental_model_delta+'telescope mirror'",
+  "4: mental_model_delta+'telescope mirror'",
+  "5: mental_model_delta+'night train'",
+  "6: mental_model_delta+'night train'",
+  "7: mental_model_delta+'brass compass'",
+  "8: mental_model_delta+'brass compass'",
+  "9: mental_model_delta+'lost umbrella'",
+  "10: mental_model_delta+'lost umbrella'",
+  "11: mental_model_delta+'frozen hinge'",
+  "12: mental_model_delta+'frozen hinge'",
+  "13: reflect+'What happens at the observatory?'",
+  "14: reflect+'What happens at the observatory?'",
+  "15: reflect+'What happens at the observatory?'"
+ ]
+}
