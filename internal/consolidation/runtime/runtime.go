@@ -18,6 +18,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/llm/mock"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/openaicompat"
 	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
+	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels/autorefresh"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/recall"
 	"github.com/nkopylov/hindsight-go-port/internal/recall/pipeline"
@@ -138,5 +139,6 @@ func New(e *engine.Engine, emb *embeddings.Client, rec *llmtrace.Recorder, bs *b
 			AssertBankAlive: bs.AssertJobBankAlive,
 		}, nil
 	}
-	return &consolidation.Runner{Engine: e, Store: store, NewPass: newPass, Recorder: rec}, nil
+	return &consolidation.Runner{Engine: e, Store: store, NewPass: newPass, Recorder: rec,
+		RefreshMentalModels: autorefresh.New(e).Run}, nil
 }

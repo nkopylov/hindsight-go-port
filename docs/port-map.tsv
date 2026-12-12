@@ -2090,7 +2090,10 @@ internal/consolidation.job.fetch	engine/consolidation/consolidator.py:1691	P4.22
 internal/consolidation.job.count	engine/consolidation/consolidator.py:1754	P4.22a
 internal/consolidation.job.persistPendingRefreshTags	engine/consolidation/consolidator.py:1776	P4.22a
 internal/consolidation.job.readPendingRefreshTags	engine/consolidation/consolidator.py:1809	P4.22a
-internal/consolidation.Runner.candidateModelsOnly	engine/consolidation/consolidator.py:2608	P4.22a
+internal/mentalmodels/autorefresh.scopeReachesUntagged	engine/consolidation/consolidator.py:2605	P5.19b
+internal/mentalmodels/autorefresh.Trigger.Run	engine/consolidation/consolidator.py:2608	P5.19b
+internal/mentalmodels/autorefresh.Trigger.staleCandidates	engine/consolidation/consolidator.py:2641	P5.19b
+internal/mentalmodels/autorefresh.isStale	engine/memory_engine.py:21937	P5.19b
 internal/consolidation.job.writeProgress	engine/memory_engine.py:5874	P4.22a
 internal/consolidation.Perf	engine/consolidation/consolidator.py:1524	P4.22a
 internal/consolidation.batchDeltas	engine/consolidation/consolidator.py:488	P4.22a

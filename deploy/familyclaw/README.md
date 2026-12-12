@@ -68,8 +68,9 @@ Pre-checks; all must hold before `install.sh`:
 2. Its queue section has no `ops_processing_oldest_s_consolidation` above 600. On this bank a consolidation takes
    seconds, so one running for more than 10 min is stuck; find out why before restarting. It also shows
    `ops_failed_window 0`.
-3. `mental_models_refresh_after_consolidation 0`. Go's consolidation does not queue mental-model refreshes yet
-   (DV4-31, phase 5). If it is not 0, deploy, then pin consolidation to Python (below) right away.
+3. `mental_models_refresh_after_consolidation 0`, only for a release without P5.19b, whose consolidation queues no
+   mental-model refreshes: if it is not 0, deploy, then pin consolidation to Python (below) right away. From P5.19b
+   on any count is fine; Go queues the refreshes and Python's worker runs them.
 4. `last_backup` is less than 24 h old. `install.sh` also takes its own dump before the activation.
 5. No bank `hs-canary` is left from an earlier canary; `canary.sh` refuses to start otherwise. The copy of
    2026-12-11 had one (3 memory units). Delete it through the front:
