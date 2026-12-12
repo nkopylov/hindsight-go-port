@@ -2223,3 +2223,14 @@ internal/mcp/catalog.CanonicalSet	mcp_tools.py:73	P5.23
 internal/mcp/catalog.Tools	api/mcp.py:186	P5.23
 internal/mcp/catalog.InstructionsSuffix	api/mcp.py:109	P5.23
 internal/mcp/catalog.TriggerInput	mcp_tools.py:143	P5.23
+internal/doc.MemoryBackedFactTypes	engine/reflect/retractions.py:47	P5.6
+internal/doc.RetractedGrounding	engine/reflect/retractions.py:51	P5.6
+internal/doc.RetractedGrounding.IDs	engine/reflect/retractions.py:66	P5.6
+internal/doc.RetractedGrounding.Unresolvable	engine/reflect/retractions.py:70	P5.6
+internal/doc.RetractedGrounding.Any	engine/reflect/retractions.py:87	P5.6
+internal/doc.BasedOnFactIDs	engine/reflect/retractions.py:91	P5.6
+internal/doc.PartitionRetracted	engine/reflect/retractions.py:113	P5.6
+internal/doc.PruneBasedOn	engine/reflect/retractions.py:138	P5.6
+internal/doc.dropIDsFromText	engine/reflect/retractions.py:168	P5.6
+internal/doc.caseFixes	re/_casefix.py:5	P5.6
+internal/doc.DropInlineCitations	engine/reflect/retractions.py:207	P5.6
