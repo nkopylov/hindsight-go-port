@@ -2536,6 +2536,7 @@ internal/pages.Service.Export	engine/memory_engine.py:21810	P5.20
 internal/store/pg.Store.BM25Text	engine/search/bm25_term_selection.py:121	P5.20
 internal/httpapi/handlers.pageNode	api/http.py:3727	P5.20
 internal/httpapi/handlers.pageFilter	api/http.py:3746	P5.20
+internal/httpapi/handlers.refuseBadTagGroups	api/http.py:3765	P5.20
 internal/httpapi/handlers.pageRoutes.tree	api/http.py:6816	P5.20
 internal/httpapi/handlers.pageRoutes.createFolder	api/http.py:6855	P5.20
 internal/httpapi/handlers.pageRoutes.createPage	api/http.py:6900	P5.20
