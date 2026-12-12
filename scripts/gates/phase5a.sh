@@ -169,7 +169,7 @@ if want G5.3; then
   done
   cat "$d/replay.txt"
   if [ ${#failed[@]} -eq 0 ]; then
-    result G5.3 pass "$((${#ids[@]} - ${#pend[@]})) green on Go, ${#pend[@]} pending and green in the hybrid (${pend[*]})"
+    result G5.3 pass "$((${#ids[@]} - ${#pend[@]})) green on Go, ${#pend[@]} pending and green in the hybrid (${pend[*]-none})"
   else
     result G5.3 fail "failed: ${failed[*]} (see $d/replay.txt)"
   fi
