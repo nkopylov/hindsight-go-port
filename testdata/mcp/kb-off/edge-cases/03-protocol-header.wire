@@ -1,0 +1,77 @@
+# 03-protocol-header: mcp-protocol-version header on requests after initialize
+# server: kb-off (HINDSIGHT_API_ENABLE_KB=false), stateful, echo engine
+
+=== request 1: no mcp-protocol-version header
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+
+{"jsonrpc":"2.0","id":2,"method":"ping"}
+=== response 1
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":2,"result":{}}
+
+
+=== request 2: header = negotiated version
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":3,"method":"ping"}
+=== response 2
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":3,"result":{}}
+
+
+=== request 3: header = another supported version
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-03-26
+
+{"jsonrpc":"2.0","id":4,"method":"ping"}
+=== response 3
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":4,"result":{}}
+
+
+=== request 4: header = unsupported version
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 1999-01-01
+
+{"jsonrpc":"2.0","id":5,"method":"ping"}
+=== response 4
+400
+content-length: 218
+content-type: application/json
+
+{"jsonrpc":"2.0","id":5,"error":{"code":-32602,"message":"params._meta must be an object carrying the required 'io.modelcontextprotocol/protocolVersion' and 'io.modelcontextprotocol/clientCapabilities' envelope keys"}}
+=== end

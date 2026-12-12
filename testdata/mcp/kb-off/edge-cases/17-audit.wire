@@ -1,0 +1,145 @@
+# 17-audit: audit rows written for audited tools (AuditStub)
+# server: kb-off (HINDSIGHT_API_ENABLE_KB=false), stateful, echo engine
+
+=== request 1: delete_directive {'directive_id': 'd1', 'extra': 'kept in request'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"delete_directive","arguments":{"directive_id":"d1","extra":"kept in request"}}}
+=== response 1
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":2,"result":{"content":[{"text":"{\"status\": \"deleted\", \"directive_id\": \"d1\"}","type":"text"}],"isError":false}}
+
+
+=== request 2: recall {'query': 'q'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"recall","arguments":{"query":"q"}}}
+=== response 2
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":3,"result":{"content":[{"text":"{\"results\":[{\"id\":\"echo\",\"text\":\"{\\\"engine\\\": \\\"recall_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"default\\\", \\\"query\\\": \\\"q\\\", \\\"fact_type\\\": [\\\"experience\\\", \\\"world\\\", \\\"observation\\\"], \\\"prefer_observations\\\": null, \\\"budget\\\": \\\"<Budget.HIGH>\\\", \\\"max_tokens\\\": 4096, \\\"include_chunks\\\": false, \\\"max_chunk_tokens\\\": 8192, \\\"include_entities\\\": false, \\\"max_entity_tokens\\\": 500, \\\"include_source_facts\\\": false, \\\"max_source_facts_tokens\\\": 4096}}\",\"fact_type\":\"world\",\"entities\":null,\"context\":null,\"occurred_start\":null,\"occurred_end\":null,\"mentioned_at\":null,\"document_id\":null,\"metadata\":null,\"chunk_id\":null,\"tags\":null,\"source_fact_ids\":null,\"scores\":null}],\"trace\":null,\"entities\":null,\"chunks\":null,\"source_facts\":null,\"source_facts_truncated\":null,\"documents\":null}","type":"text"}],"isError":false}}
+
+
+=== request 3: list_tags {}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"list_tags","arguments":{}}}
+=== response 3
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":4,"result":{"content":[{"text":"{\n  \"engine\": \"list_tags\",\n  \"args\": [\n    \"default\"\n  ],\n  \"kwargs\": {\n    \"pattern\": null,\n    \"limit\": 100,\n    \"offset\": 0\n  }\n}","type":"text"}],"isError":false}}
+
+
+=== request 4: get_memory {'memory_id': 'boom'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"get_memory","arguments":{"memory_id":"boom"}}}
+=== response 4
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":5,"result":{"content":[{"text":"{\"error\": \"relation \\\"memory_units\\\" does not exist\"}","type":"text"}],"isError":false}}
+
+
+=== request 5: retain {'content': 'c'}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"retain","arguments":{"content":"c"}}}
+=== response 5
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":7,"result":{"content":[{"text":"{\"status\":\"accepted\",\"message\":\"Memory storage initiated\",\"operation_id\":{\"engine\":\"submit_async_retain\",\"args\":[],\"kwargs\":{\"bank_id\":\"b1\",\"contents\":[{\"content\":\"c\",\"context\":\"general\"}],\"strategy\":null}}}","type":"text"}],"isError":false,"structuredContent":{"status":"accepted","message":"Memory storage initiated","operation_id":{"engine":"submit_async_retain","args":[],"kwargs":{"bank_id":"b1","contents":[{"content":"c","context":"general"}],"strategy":null}}}}}
+
+
+=== audit entries (AuditEntry fields; timestamps masked)
+{
+ "action": "delete_directive",
+ "transport": "mcp",
+ "bank_id": "default",
+ "request": {
+  "directive_id": "d1",
+  "extra": "kept in request"
+ },
+ "response": {
+  "result": "content=[TextContent(type='text', text='{\"status\": \"deleted\", \"directive_id\": \"d1\"}', annotations=None, meta=None)] structured_content=None meta=None is_error=False"
+ },
+ "started_at": "<utc now>",
+ "ended_at": "<utc now>"
+}
+{
+ "action": "recall",
+ "transport": "mcp",
+ "bank_id": "default",
+ "request": {
+  "query": "q"
+ },
+ "response": {
+  "result": "content=[TextContent(type='text', text='{\"results\":[{\"id\":\"echo\",\"text\":\"{\\\\\"engine\\\\\": \\\\\"recall_async\\\\\", \\\\\"args\\\\\": [], \\\\\"kwargs\\\\\": {\\\\\"bank_id\\\\\": \\\\\"default\\\\\", \\\\\"query\\\\\": \\\\\"q\\\\\", \\\\\"fact_type\\\\\": [\\\\\"experience\\\\\", \\\\\"world\\\\\", \\\\\"observation\\\\\"], \\\\\"prefer_observations\\\\\": null, \\\\\"budget\\\\\": \\\\\"<Budget.HIGH>\\\\\", \\\\\"max_tokens\\\\\": 4096, \\\\\"include_chunks\\\\\": false, \\\\\"max_chunk_tokens\\\\\": 8192, \\\\\"include_entities\\\\\": false, \\\\\"max_entity_tokens\\\\\": 500, \\\\\"include_source_facts\\\\\": false, \\\\\"max_source_facts_tokens\\\\\": 4096}}\",\"fact_type\":\"world\",\"entities\":null,\"context\":null,\"occurred_start\":null,\"occurred_end\":null,\"mentioned_at\":null,\"document_id\":null,\"metadata\":null,\"chunk_id\":null,\"tags\":null,\"source_fact_ids\":null,\"scores\":null}],\"trace\":null,\"entities\":null,\"chunks\":null,\"source_facts\":null,\"source_facts_truncated\":null,\"documents\":null}', annotations=None, meta=None)] structured_content=None meta=None is_error=False"
+ },
+ "started_at": "<utc now>",
+ "ended_at": "<utc now>"
+}
+{
+ "action": "retain",
+ "transport": "mcp",
+ "bank_id": "b1",
+ "request": {
+  "content": "c"
+ },
+ "response": {
+  "result": "content=[TextContent(type='text', text='{\"status\":\"accepted\",\"message\":\"Memory storage initiated\",\"operation_id\":{\"engine\":\"submit_async_retain\",\"args\":[],\"kwargs\":{\"bank_id\":\"b1\",\"contents\":[{\"content\":\"c\",\"context\":\"general\"}],\"strategy\":null}}}', annotations=None, meta=None)] structured_content={'status': 'accepted', 'message': 'Memory storage initiated', 'operation_id': {'engine': 'submit_async_retain', 'args': [], 'kwargs': {'bank_id': 'b1', 'contents': [{'content': 'c', 'context': 'general'}], 'strategy': None}}} meta=None is_error=False"
+ },
+ "started_at": "<utc now>",
+ "ended_at": "<utc now>"
+}
+=== end

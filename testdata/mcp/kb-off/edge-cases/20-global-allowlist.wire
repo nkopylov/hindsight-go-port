@@ -1,0 +1,164 @@
+# 20-global-allowlist: HINDSIGHT_API_MCP_ENABLED_TOOLS=recall, get_knowledge_base_tree ,list_banks
+# server: kb-off (HINDSIGHT_API_ENABLE_KB=false), stateful, echo engine, HINDSIGHT_API_MCP_ENABLED_TOOLS=recall, get_knowledge_base_tree ,list_banks
+
+=== request 1: tools/list
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":2,"method":"tools/list"}
+=== response 1
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":2,"result":{"tools":[{"_meta":{"fastmcp":{"tags":[]}},"annotations":{"openWorldHint":false,"readOnlyHint":true},"description":"Search memories to provide personalized, context-aware responses.\n\nUse this tool PROACTIVELY to:\n- Check user's preferences before making suggestions\n- Recall user's history to provide continuity\n- Remember user's goals and context\n- Personalize responses based on past interactions","inputSchema":{"properties":{"query":{"type":"string"},"max_tokens":{"default":4096,"type":"integer"},"budget":{"default":"high","type":"string"},"types":{"anyOf":[{"items":{"type":"string"},"type":"array"},{"type":"null"}],"default":null},"prefer_observations":{"anyOf":[{"type":"boolean"},{"type":"null"}],"default":null},"tags":{"anyOf":[{"items":{"type":"string"},"type":"array"},{"type":"null"}],"default":null},"tags_match":{"default":"any","enum":["any","all","any_strict","all_strict","exact"],"type":"string"},"tag_groups":{"anyOf":[{"items":{"additionalProperties":true,"type":"object"},"type":"array"},{"type":"null"}],"default":null},"query_timestamp":{"anyOf":[{"type":"string"},{"type":"null"}],"default":null},"min_scores":{"anyOf":[{"additionalProperties":true,"type":"object"},{"type":"null"}],"default":null},"temporal_window":{"anyOf":[{"additionalProperties":true,"type":"object"},{"type":"null"}],"default":null},"rerank":{"anyOf":[{"additionalProperties":true,"type":"object"},{"type":"null"}],"default":null},"include_chunks":{"default":false,"type":"boolean"},"max_chunk_tokens":{"default":8192,"type":"integer"},"include_entities":{"default":false,"type":"boolean"},"max_entity_tokens":{"default":500,"type":"integer"},"include_source_facts":{"default":false,"type":"boolean"},"max_source_facts_tokens":{"default":4096,"type":"integer"},"bank_id":{"anyOf":[{"type":"string"},{"type":"null"}],"default":null}},"required":["query"],"type":"object","additionalProperties":false},"name":"recall","title":"Recall"},{"_meta":{"fastmcp":{"tags":[]}},"annotations":{"openWorldHint":false,"readOnlyHint":true},"description":"List available memory banks, most recently written first.\n\nUse this tool to discover what memory banks exist in the system.\nEach bank is an isolated memory store (like a separate \"brain\").","inputSchema":{"properties":{"query":{"anyOf":[{"type":"string"},{"type":"null"}],"default":null,"description":"Optional case-insensitive substring to match against bank ID and name."},"limit":{"default":100,"minimum":0,"type":"integer","description":"Maximum number of banks to return (default 100)."},"offset":{"default":0,"minimum":0,"type":"integer","description":"Number of banks to skip, for paging through `total`."}},"type":"object","additionalProperties":false},"name":"list_banks","title":"List Banks"},{"_meta":{"fastmcp":{"tags":[]}},"annotations":{"openWorldHint":false,"readOnlyHint":true},"description":"Browse the pages as a nested tree of folders and pages.\n\nStart here to discover what the bank documents: each page is a living\nmarkdown document synthesized from the bank's memories, and folders\ngroup them. Use get_page to read a page's content, or\nsearch_pages when you know what you are looking for.\n\nPages report `is_stale`: false means the page is provably up to date;\ntrue means something was written since its last refresh, so it MAY be\nout of date.","inputSchema":{"properties":{"bank_id":{"anyOf":[{"type":"string"},{"type":"null"}],"default":null,"description":"Optional bank (defaults to session bank). Use for cross-bank operations."}},"type":"object","additionalProperties":false},"name":"get_page_tree","title":"Get Page Tree"}]}}
+
+
+=== request 2: retain {'content': 'c'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"retain","arguments":{"content":"c"}}}
+=== response 2
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":3,"result":{"content":[{"text":"Unknown tool: 'retain'","type":"text"}],"isError":true}}
+
+
+=== request 3: get_knowledge_base_tree {}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"get_knowledge_base_tree","arguments":{}}}
+=== response 3
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":4,"result":{"content":[{"text":"{\n  \"roots\": []\n}","type":"text"}],"isError":false}}
+
+
+=== request 4: recall {'query': 'q'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"recall","arguments":{"query":"q"}}}
+=== response 4
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":5,"result":{"content":[{"text":"{\"results\":[{\"id\":\"echo\",\"text\":\"{\\\"engine\\\": \\\"recall_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"default\\\", \\\"query\\\": \\\"q\\\", \\\"fact_type\\\": [\\\"experience\\\", \\\"world\\\", \\\"observation\\\"], \\\"prefer_observations\\\": null, \\\"budget\\\": \\\"<Budget.HIGH>\\\", \\\"max_tokens\\\": 4096, \\\"include_chunks\\\": false, \\\"max_chunk_tokens\\\": 8192, \\\"include_entities\\\": false, \\\"max_entity_tokens\\\": 500, \\\"include_source_facts\\\": false, \\\"max_source_facts_tokens\\\": 4096}}\",\"fact_type\":\"world\",\"entities\":null,\"context\":null,\"occurred_start\":null,\"occurred_end\":null,\"mentioned_at\":null,\"document_id\":null,\"metadata\":null,\"chunk_id\":null,\"tags\":null,\"source_fact_ids\":null,\"scores\":null}],\"trace\":null,\"entities\":null,\"chunks\":null,\"source_facts\":null,\"source_facts_truncated\":null,\"documents\":null}","type":"text"}],"isError":false}}
+
+
+=== request 5: tools/list
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":7,"method":"tools/list"}
+=== response 5
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":7,"result":{"tools":[{"_meta":{"fastmcp":{"tags":[]}},"annotations":{"openWorldHint":false,"readOnlyHint":true},"description":"Search memories to provide personalized, context-aware responses.\n\nUse this tool PROACTIVELY to:\n- Check user's preferences before making suggestions\n- Recall user's history to provide continuity\n- Remember user's goals and context\n- Personalize responses based on past interactions","inputSchema":{"properties":{"query":{"type":"string"},"max_tokens":{"default":4096,"type":"integer"},"budget":{"default":"high","type":"string"},"types":{"anyOf":[{"items":{"type":"string"},"type":"array"},{"type":"null"}],"default":null},"prefer_observations":{"anyOf":[{"type":"boolean"},{"type":"null"}],"default":null},"tags":{"anyOf":[{"items":{"type":"string"},"type":"array"},{"type":"null"}],"default":null},"tags_match":{"default":"any","enum":["any","all","any_strict","all_strict","exact"],"type":"string"},"tag_groups":{"anyOf":[{"items":{"additionalProperties":true,"type":"object"},"type":"array"},{"type":"null"}],"default":null},"query_timestamp":{"anyOf":[{"type":"string"},{"type":"null"}],"default":null},"min_scores":{"anyOf":[{"additionalProperties":true,"type":"object"},{"type":"null"}],"default":null},"temporal_window":{"anyOf":[{"additionalProperties":true,"type":"object"},{"type":"null"}],"default":null},"rerank":{"anyOf":[{"additionalProperties":true,"type":"object"},{"type":"null"}],"default":null},"include_chunks":{"default":false,"type":"boolean"},"max_chunk_tokens":{"default":8192,"type":"integer"},"include_entities":{"default":false,"type":"boolean"},"max_entity_tokens":{"default":500,"type":"integer"},"include_source_facts":{"default":false,"type":"boolean"},"max_source_facts_tokens":{"default":4096,"type":"integer"}},"required":["query"],"type":"object","additionalProperties":false},"name":"recall","outputSchema":{"type":"object","additionalProperties":true},"title":"Recall"},{"_meta":{"fastmcp":{"tags":[]}},"annotations":{"openWorldHint":false,"readOnlyHint":true},"description":"Browse the pages as a nested tree of folders and pages.\n\nStart here to discover what the bank documents: each page is a living\nmarkdown document synthesized from the bank's memories, and folders\ngroup them. Use get_page to read a page's content, or\nsearch_pages when you know what you are looking for.\n\nPages report `is_stale`: false means the page is provably up to date;\ntrue means something was written since its last refresh, so it MAY be\nout of date.","inputSchema":{"properties":{},"type":"object","additionalProperties":false},"name":"get_page_tree","outputSchema":{"type":"object","additionalProperties":true},"title":"Get Page Tree"}]}}
+
+
+=== request 6: retain {'content': 'c'}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"retain","arguments":{"content":"c"}}}
+=== response 6
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":8,"result":{"content":[{"text":"Unknown tool: 'retain'","type":"text"}],"isError":true}}
+
+
+=== request 7: get_knowledge_base_tree {}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"get_knowledge_base_tree","arguments":{}}}
+=== response 7
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":9,"result":{"content":[{"text":"{\"roots\":[]}","type":"text"}],"isError":false,"structuredContent":{"roots":[]}}}
+
+
+=== request 8: recall {'query': 'q'}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"recall","arguments":{"query":"q"}}}
+=== response 8
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":10,"result":{"content":[{"text":"{\"results\":[{\"id\":\"echo\",\"text\":\"{\\\"engine\\\": \\\"recall_async\\\", \\\"args\\\": [], \\\"kwargs\\\": {\\\"bank_id\\\": \\\"b1\\\", \\\"query\\\": \\\"q\\\", \\\"fact_type\\\": [\\\"experience\\\", \\\"world\\\", \\\"observation\\\"], \\\"prefer_observations\\\": null, \\\"budget\\\": \\\"<Budget.HIGH>\\\", \\\"max_tokens\\\": 4096, \\\"include_chunks\\\": false, \\\"max_chunk_tokens\\\": 8192, \\\"include_entities\\\": false, \\\"max_entity_tokens\\\": 500, \\\"include_source_facts\\\": false, \\\"max_source_facts_tokens\\\": 4096}}\",\"fact_type\":\"world\",\"entities\":null,\"context\":null,\"occurred_start\":null,\"occurred_end\":null,\"mentioned_at\":null,\"document_id\":null,\"metadata\":null,\"chunk_id\":null,\"tags\":null,\"source_fact_ids\":null,\"scores\":null}],\"trace\":null,\"entities\":null,\"chunks\":null,\"source_facts\":null,\"source_facts_truncated\":null,\"documents\":null}","type":"text"}],"isError":false,"structuredContent":{"results":[{"id":"echo","text":"{\"engine\": \"recall_async\", \"args\": [], \"kwargs\": {\"bank_id\": \"b1\", \"query\": \"q\", \"fact_type\": [\"experience\", \"world\", \"observation\"], \"prefer_observations\": null, \"budget\": \"<Budget.HIGH>\", \"max_tokens\": 4096, \"include_chunks\": false, \"max_chunk_tokens\": 8192, \"include_entities\": false, \"max_entity_tokens\": 500, \"include_source_facts\": false, \"max_source_facts_tokens\": 4096}}","fact_type":"world","entities":null,"context":null,"occurred_start":null,"occurred_end":null,"mentioned_at":null,"document_id":null,"metadata":null,"chunk_id":null,"tags":null,"source_fact_ids":null,"scores":null}],"trace":null,"entities":null,"chunks":null,"source_facts":null,"source_facts_truncated":null,"documents":null}}}
+
+
+=== end

@@ -1,0 +1,75 @@
+# 19-auth-tenant: tenant extension authenticate_mcp raising AuthenticationError
+# server: kb-off (HINDSIGHT_API_ENABLE_KB=false), stateful, echo engine
+
+=== request 1: authorization None
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"edge","version":"0"}}}
+=== response 1
+401
+content-type: application/json
+WWW-Authenticate: Bearer realm="hindsight"
+
+{"error": "Authentication failed: API key required"}
+=== request 2: authorization 'Bearer bad'
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+authorization: Bearer bad
+
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"edge","version":"0"}}}
+=== response 2
+401
+content-type: application/json
+
+{"error": "Authentication failed: invalid key \"bad\" \u2014 \u043d\u0435\u0442"}
+=== request 3: authorization 'Bearer good'
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+authorization: Bearer good
+
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"edge","version":"0"}}}
+=== response 3
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.0"}}}
+
+
+=== request 4: authorization 'good'
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+authorization: good
+
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"edge","version":"0"}}}
+=== response 4
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.0"}}}
+
+
+=== request 5: GET probe, no authorization
+GET /mcp/b1/
+
+
+=== response 5
+200
+content-type: application/json
+
+{}
+=== end

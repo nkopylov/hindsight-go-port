@@ -1,0 +1,204 @@
+# 16-instructions: bank mcp_server_instructions on initialize
+# server: kb-off (HINDSIGHT_API_ENABLE_KB=false), stateful, echo engine
+
+=== request 1: initialize
+POST /mcp/withinstr/
+accept: application/json, text/event-stream
+content-type: application/json
+
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"edge","version":"0"}}}
+=== response 1
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.0"}}}
+
+
+=== request 2: initialized
+POST /mcp/withinstr/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+=== response 2
+202
+content-type: application/json
+mcp-session-id: <sid-1>
+content-length: 0
+
+
+=== request 3: initialize
+POST /mcp/blankinstr/
+accept: application/json, text/event-stream
+content-type: application/json
+
+{"jsonrpc":"2.0","id":2,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"edge","version":"0"}}}
+=== response 3
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":2,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.0"}}}
+
+
+=== request 4: initialized
+POST /mcp/blankinstr/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+=== response 4
+202
+content-type: application/json
+mcp-session-id: <sid-2>
+content-length: 0
+
+
+=== request 5: initialize
+POST /mcp/intinstr/
+accept: application/json, text/event-stream
+content-type: application/json
+
+{"jsonrpc":"2.0","id":3,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"edge","version":"0"}}}
+=== response 5
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-3>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":3,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.0"}}}
+
+
+=== request 6: initialized
+POST /mcp/intinstr/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-3>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+=== response 6
+202
+content-type: application/json
+mcp-session-id: <sid-3>
+content-length: 0
+
+
+=== request 7: initialize
+POST /mcp/failinstr/
+accept: application/json, text/event-stream
+content-type: application/json
+
+{"jsonrpc":"2.0","id":4,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"edge","version":"0"}}}
+=== response 7
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-4>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":4,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.0"}}}
+
+
+=== request 8: initialized
+POST /mcp/failinstr/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-4>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+=== response 8
+202
+content-type: application/json
+mcp-session-id: <sid-4>
+content-length: 0
+
+
+=== request 9: initialize
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+x-bank-id: withinstr
+
+{"jsonrpc":"2.0","id":5,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"edge","version":"0"}}}
+=== response 9
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-5>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":5,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.0"}}}
+
+
+=== request 10: initialized
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-5>
+mcp-protocol-version: 2025-06-18
+x-bank-id: withinstr
+
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+=== response 10
+202
+content-type: application/json
+mcp-session-id: <sid-5>
+content-length: 0
+
+
+=== request 11: initialize
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+
+{"jsonrpc":"2.0","id":6,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"edge","version":"0"}}}
+=== response 11
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-6>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":6,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.0"}}}
+
+
+=== request 12: initialized
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-6>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+=== response 12
+202
+content-type: application/json
+mcp-session-id: <sid-6>
+content-length: 0
+
+
+=== end

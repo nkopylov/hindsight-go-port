@@ -1,0 +1,564 @@
+# 13-validation: argument validation errors (isError true)
+# server: kb-off (HINDSIGHT_API_ENABLE_KB=false), stateful, echo engine
+
+=== request 1: get_memory {}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_memory","arguments":{}}}
+=== response 1
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":2,"result":{"content":[{"text":"1 validation error for call[get_memory]\nmemory_id\n  Missing required argument [type=missing_argument, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing_argument","type":"text"}],"isError":true}}
+
+
+=== request 2: get_memory {'memory_id': None}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_memory","arguments":{"memory_id":null}}}
+=== response 2
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":3,"result":{"content":[{"text":"1 validation error for call[get_memory]\nmemory_id\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type","type":"text"}],"isError":true}}
+
+
+=== request 3: get_memory {'memory_id': 5}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"get_memory","arguments":{"memory_id":5}}}
+=== response 3
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":4,"result":{"content":[{"text":"1 validation error for call[get_memory]\nmemory_id\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type","type":"text"}],"isError":true}}
+
+
+=== request 4: list_tags {'limit': -1}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"list_tags","arguments":{"limit":-1}}}
+=== response 4
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":5,"result":{"content":[{"text":"1 validation error for call[list_tags]\nlimit\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal","type":"text"}],"isError":true}}
+
+
+=== request 5: list_tags {'limit': 'abc'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"list_tags","arguments":{"limit":"abc"}}}
+=== response 5
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":6,"result":{"content":[{"text":"1 validation error for call[list_tags]\nlimit\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='abc', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing","type":"text"}],"isError":true}}
+
+
+=== request 6: list_tags {'limit': 7.5}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"list_tags","arguments":{"limit":7.5}}}
+=== response 6
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":7,"result":{"content":[{"text":"1 validation error for call[list_tags]\nlimit\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=7.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_from_float","type":"text"}],"isError":true}}
+
+
+=== request 7: list_tags {'limit': None}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"list_tags","arguments":{"limit":null}}}
+=== response 7
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":8,"result":{"content":[{"text":"1 validation error for call[list_tags]\nlimit\n  Input should be a valid integer [type=int_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type","type":"text"}],"isError":true}}
+
+
+=== request 8: list_tags {'limit': [1]}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"list_tags","arguments":{"limit":[1]}}}
+=== response 8
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":9,"result":{"content":[{"text":"1 validation error for call[list_tags]\nlimit\n  Input should be a valid integer [type=int_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type","type":"text"}],"isError":true}}
+
+
+=== request 9: list_tags {'offset': -3, 'limit': -1}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"list_tags","arguments":{"offset":-3,"limit":-1}}}
+=== response 9
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":10,"result":{"content":[{"text":"2 validation errors for call[list_tags]\nlimit\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal\noffset\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal","type":"text"}],"isError":true}}
+
+
+=== request 10: list_memories {'tags_match': 'bogus'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"list_memories","arguments":{"tags_match":"bogus"}}}
+=== response 10
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":11,"result":{"content":[{"text":"1 validation error for call[list_memories]\ntags_match\n  Input should be 'any', 'all', 'any_strict', 'all_strict' or 'exact' [type=literal_error, input_value='bogus', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error","type":"text"}],"isError":true}}
+
+
+=== request 11: list_operations {'limit': 0}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":12,"method":"tools/call","params":{"name":"list_operations","arguments":{"limit":0}}}
+=== response 11
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":12,"result":{"content":[{"text":"1 validation error for call[list_operations]\nlimit\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal","type":"text"}],"isError":true}}
+
+
+=== request 12: list_mental_models {'limit': 0}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"list_mental_models","arguments":{"limit":0}}}
+=== response 12
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":13,"result":{"content":[{"text":"1 validation error for call[list_mental_models]\nlimit\n  Input should be greater than or equal to 1 [type=greater_than_equal, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal","type":"text"}],"isError":true}}
+
+
+=== request 13: retain {'content': 'c', 'metadata': {'k': 1}}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"retain","arguments":{"content":"c","metadata":{"k":1}}}}
+=== response 13
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":14,"result":{"content":[{"text":"1 validation error for call[retain]\nmetadata.k\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type","type":"text"}],"isError":true}}
+
+
+=== request 14: retain {'content': 'c', 'tags': 'a'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"retain","arguments":{"content":"c","tags":"a"}}}
+=== response 14
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":15,"result":{"content":[{"text":"1 validation error for call[retain]\ntags\n  Input should be a valid list [type=list_type, input_value='a', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type","type":"text"}],"isError":true}}
+
+
+=== request 15: retain {'content': 'c', 'tags': '"a"'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":16,"method":"tools/call","params":{"name":"retain","arguments":{"content":"c","tags":"\"a\""}}}
+=== response 15
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":16,"result":{"content":[{"text":"1 validation error for call[retain]\ntags\n  Input should be a valid list [type=list_type, input_value='\"a\"', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type","type":"text"}],"isError":true}}
+
+
+=== request 16: retain {'content': 'c', 'tags': '[1, 2]'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":17,"method":"tools/call","params":{"name":"retain","arguments":{"content":"c","tags":"[1, 2]"}}}
+=== response 16
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":17,"result":{"content":[{"text":"2 validation errors for call[retain]\ntags.0\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\ntags.1\n  Input should be a valid string [type=string_type, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type","type":"text"}],"isError":true}}
+
+
+=== request 17: retain {'content': 'c', 'update_mode': 'merge'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":18,"method":"tools/call","params":{"name":"retain","arguments":{"content":"c","update_mode":"merge"}}}
+=== response 17
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":18,"result":{"content":[{"text":"{\"status\":\"accepted\",\"message\":\"Memory storage initiated\",\"operation_id\":{\"engine\":\"submit_async_retain\",\"args\":[],\"kwargs\":{\"bank_id\":\"default\",\"contents\":[{\"content\":\"c\",\"context\":\"general\",\"update_mode\":\"merge\"}],\"strategy\":null}}}","type":"text"}],"isError":false,"structuredContent":{"status":"accepted","message":"Memory storage initiated","operation_id":{"engine":"submit_async_retain","args":[],"kwargs":{"bank_id":"default","contents":[{"content":"c","context":"general","update_mode":"merge"}],"strategy":null}}}}}
+
+
+=== request 18: create_mental_model {'name': 'n', 'source_query': 'q', 'trigger': {'bogus': 1}}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":19,"method":"tools/call","params":{"name":"create_mental_model","arguments":{"name":"n","source_query":"q","trigger":{"bogus":1}}}}
+=== response 18
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":19,"result":{"content":[{"text":"1 validation error for call[create_mental_model]\ntrigger.bogus\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden","type":"text"}],"isError":true}}
+
+
+=== request 19: create_mental_model {'name': 'n', 'source_query': 'q', 'trigger': {'refresh_after_consolidation': 'x'}}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":20,"method":"tools/call","params":{"name":"create_mental_model","arguments":{"name":"n","source_query":"q","trigger":{"refresh_after_consolidation":"x"}}}}
+=== response 19
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":20,"result":{"content":[{"text":"1 validation error for call[create_mental_model]\ntrigger.refresh_after_consolidation\n  Input should be a valid boolean, unable to interpret input [type=bool_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/bool_parsing","type":"text"}],"isError":true}}
+
+
+=== request 20: create_mental_model {'name': 'n', 'source_query': 'q', 'trigger': 'not json'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":21,"method":"tools/call","params":{"name":"create_mental_model","arguments":{"name":"n","source_query":"q","trigger":"not json"}}}
+=== response 20
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":21,"result":{"content":[{"text":"1 validation error for call[create_mental_model]\ntrigger\n  Input should be a valid dictionary or instance of MentalModelTriggerInput [type=model_type, input_value='not json', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type","type":"text"}],"isError":true}}
+
+
+=== request 21: recall {'query': 'q', 'tags_match': 'nope'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":22,"method":"tools/call","params":{"name":"recall","arguments":{"query":"q","tags_match":"nope"}}}
+=== response 21
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":22,"result":{"content":[{"text":"1 validation error for call[recall]\ntags_match\n  Input should be 'any', 'all', 'any_strict', 'all_strict' or 'exact' [type=literal_error, input_value='nope', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error","type":"text"}],"isError":true}}
+
+
+=== request 22: recall {'query': 'q', 'types': 'world'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":23,"method":"tools/call","params":{"name":"recall","arguments":{"query":"q","types":"world"}}}
+=== response 22
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":23,"result":{"content":[{"text":"1 validation error for call[recall]\ntypes\n  Input should be a valid list [type=list_type, input_value='world', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type","type":"text"}],"isError":true}}
+
+
+=== request 23: get_memory 'not an object'
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":24,"method":"tools/call","params":{"name":"get_memory","arguments":"not an object"}}
+=== response 23
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":24,"error":{"code":-32602,"message":"Invalid request parameters","data":""}}
+
+
+=== request 24: get_memory Ellipsis
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":25,"method":"tools/call","params":{"name":"get_memory"}}
+=== response 24
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":25,"result":{"content":[{"text":"1 validation error for call[get_memory]\nmemory_id\n  Missing required argument [type=missing_argument, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing_argument","type":"text"}],"isError":true}}
+
+
+=== request 25: get_memory None
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":26,"method":"tools/call","params":{"name":"get_memory","arguments":null}}
+=== response 25
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":26,"result":{"content":[{"text":"1 validation error for call[get_memory]\nmemory_id\n  Missing required argument [type=missing_argument, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing_argument","type":"text"}],"isError":true}}
+
+
+=== request 26: get_memory {}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":28,"method":"tools/call","params":{"name":"get_memory","arguments":{}}}
+=== response 26
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":28,"result":{"content":[{"text":"1 validation error for call[get_memory]\nmemory_id\n  Missing required argument [type=missing_argument, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing_argument","type":"text"}],"isError":true}}
+
+
+=== request 27: list_tags {'limit': -1}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":29,"method":"tools/call","params":{"name":"list_tags","arguments":{"limit":-1}}}
+=== response 27
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":29,"result":{"content":[{"text":"1 validation error for call[list_tags]\nlimit\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal","type":"text"}],"isError":true}}
+
+
+=== request 28: get_memory {'memory_id': 'x', 'bank_id': 'b2'}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":30,"method":"tools/call","params":{"name":"get_memory","arguments":{"memory_id":"x","bank_id":"b2"}}}
+=== response 28
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":30,"result":{"content":[{"text":"{\"engine\":\"get_memory_unit\",\"args\":[\"b1\",\"x\"],\"kwargs\":{}}","type":"text"}],"isError":false,"structuredContent":{"engine":"get_memory_unit","args":["b1","x"],"kwargs":{}}}}
+
+
+=== end
