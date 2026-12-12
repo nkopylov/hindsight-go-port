@@ -39,6 +39,7 @@ REQUIRED_FILES = [
     "test_graph_maintenance_queue_race.py",
     "test_graph_maintenance_deadlock.py",
     "test_bank_lifecycle_deadlock_retry.py",
+    "test_webhook_url_guard.py",
 ]
 SKIP_LIMITS = [("test_worker.py", 0.25), ("test_consolidation*.py", 0.15)]
 MAX_BATCH = 40
