@@ -7,7 +7,7 @@ import (
 	"fmt"
 )
 
-//go:embed manifest.lock.json retain/*.txt consolidation/*.txt reflect/*.txt
+//go:embed manifest.lock.json retain/*.txt consolidation/*.txt reflect/*.txt delta/*.txt
 //go:embed reflect/tools/mm1-obs1-rec1-exp1-doc0-lang0-ready0-dir0.json reflect/tools/mm1-obs1-rec1-exp1-doc0-lang0-ready1-dir0.json
 var FS embed.FS
 

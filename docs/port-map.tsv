@@ -2273,3 +2273,12 @@ internal/doc.ApplyOperations.resolveSectionAnchor	engine/reflect/delta_ops.py:69
 internal/doc.ApplyOperations.resolveBlock	engine/reflect/delta_ops.py:704	P5.5
 internal/doc.ApplyOperations.mergeOrphanRows	engine/reflect/delta_ops.py:718	P5.5
 internal/doc.ApplyOperations.emptyText	engine/reflect/delta_ops.py:736	P5.5
+internal/prompts/delta.StructuredDeltaSystemPrompt	engine/reflect/prompts.py:1217	P5.9
+internal/prompts/delta.DefaultMaxInputTokens	engine/reflect/prompts.py:1419	P5.9
+internal/prompts/delta.truncate	engine/reflect/prompts.py:1422	P5.9
+internal/prompts/delta.Fitted	engine/reflect/prompts.py:1431	P5.9
+internal/prompts/delta.FitParts	engine/reflect/prompts.py:1454	P5.9
+internal/prompts/delta.StructuredDeltaPrompt	engine/reflect/prompts.py:1540	P5.9
+internal/prompts/delta.StructuredRetractionSystemPrompt	engine/reflect/prompts.py:1671	P5.9
+internal/prompts/delta.StructuredRetractionPrompt	engine/reflect/prompts.py:1747	P5.9
+internal/prompts/delta.retractionLines	engine/reflect/prompts.py:1764	P5.9
