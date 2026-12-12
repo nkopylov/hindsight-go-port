@@ -307,13 +307,20 @@ func analyzerWindows(ctx context.Context, rows []*recallcmp.Row, now time.Time, 
 	if len(calls) == 0 {
 		return temps, nil
 	}
-	pool, err := oracle.Start(oracle.Options{Procs: procs, Timeout: 10 * time.Minute})
+	pool, err := oracle.Start(oracle.Options{Procs: procs, Timeout: 10 * time.Minute, Env: []string{"HS_ORACLE_NAMESPACES=" + recallOracleNamespaces}})
 	if err != nil {
 		return nil, err
 	}
 	defer pool.Close()
 	res, err := pool.CallMany(ctx, calls, 50)
 	if err != nil {
+		return nil, err
+	}
+	info, err := pool.Call(ctx, "_ctl.info", map[string]any{})
+	if err != nil {
+		return nil, err
+	}
+	if err := checkOracleSources(info); err != nil {
 		return nil, err
 	}
 	var an *temporal.Analyzer

@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/nkopylov/hindsight-go-port/internal/harness/oracle"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/replay"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/runcache"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/scenario"
@@ -190,5 +191,80 @@ func TestGoKey(t *testing.T) {
 	}
 	if k.Sum() == gk {
 		t.Error("a missing binary keys like a present one")
+	}
+}
+
+func TestRecallOracleKey(t *testing.T) {
+	root := t.TempDir()
+	dir := filepath.Join(root, "tools", "pyoracle")
+	if err := os.CopyFS(dir, os.DirFS(filepath.Join("..", "..", "tools", "pyoracle"))); err != nil {
+		t.Fatal(err)
+	}
+	sum := func() string {
+		t.Helper()
+		k := &runcache.Key{}
+		if err := recallOracleKey(k, root); err != nil {
+			t.Fatal(err)
+		}
+		return k.Sum()
+	}
+	base := sum()
+	writeT(t, filepath.Join(dir, "ns_other.py"), "def seeds(): return []\n")
+	for _, f := range []string{"namespaces.py", "ns_queue.py"} {
+		appendT(t, filepath.Join(dir, f))
+	}
+	if sum() != base {
+		t.Error("an oracle namespace recall-compare does not load changed the key")
+	}
+	for _, f := range recallOracleFiles {
+		before := sum()
+		appendT(t, filepath.Join(dir, f))
+		if sum() == before {
+			t.Errorf("%s unkeyed", f)
+		}
+	}
+}
+
+func appendT(t *testing.T, p string) {
+	t.Helper()
+	b, err := os.ReadFile(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeT(t, p, string(b)+"# changed\n")
+}
+
+func TestCheckOracleSources(t *testing.T) {
+	for in, ok := range map[string]bool{
+		`{"sources": ["oracle_fns.py", "server.py", "temporal.py"]}`:                true,
+		`{"sources": ["ns_other.py", "oracle_fns.py", "server.py", "temporal.py"]}`: false,
+		`{}`: false,
+	} {
+		if err := checkOracleSources([]byte(in)); (err == nil) != ok {
+			t.Errorf("%s: %v", in, err)
+		}
+	}
+}
+
+// The real server, restricted as recall-compare restricts it, loads exactly the keyed files.
+func TestOracleRecallSources(t *testing.T) {
+	if os.Getenv("HS_ORACLE") != "1" {
+		t.Skip("HS_ORACLE=1 runs it against tools/pyoracle")
+	}
+	pool, err := oracle.Start(oracle.Options{Env: []string{"HS_ORACLE_NAMESPACES=" + recallOracleNamespaces}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	args := map[string]any{"query": "what did we do last week", "ref": "2026-01-15T00:00:00", "languages": []string{"en"}}
+	if _, err := pool.Call(t.Context(), "temporal.analyze_staged", args); err != nil {
+		t.Fatal(err)
+	}
+	info, err := pool.Call(t.Context(), "_ctl.info", map[string]any{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := checkOracleSources(info); err != nil {
+		t.Error(err)
 	}
 }

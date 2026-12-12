@@ -28,8 +28,8 @@
 # every target runs those; HS_BIN_DIR and HS_BIN_DIR_HSSTRESS (default HS_BIN_DIR) pass explicit ones. The result
 # caches (hsrun, TLC) are on; HS_NO_CACHE=1 turns them off for acceptance runs. --quick drops the nightly TLC cfgs
 # (tools/tla/nightly.txt) for fix rounds; without it every cfg runs, whatever HS_TLC_SKIP_NIGHTLY says.
-# --jobs 2 runs the targets in two lanes at once (the CPU limit of a shared host). The regressions but the hybrid
-# write fixed directories (out/mock, out/replay, out/p3/gate-public): run one phase4.sh at a time.
+# --jobs 2 runs the targets in two lanes at once (the CPU limit of a shared host). R-phase2-mock and
+# R-phase2-replay write fixed directories (out/mock, out/replay): run one phase4.sh at a time.
 # Output in DIR (default out/phase4-<mode>): <target>.log, <target>.json ({target, status, detail, seconds}) and
 # summary.json (commit at start and end, every target). Exit 0 only when every selected target is green.
 set -uo pipefail
@@ -182,7 +182,7 @@ t_R-phase2-mock() { scripts/gate/phase2-mock.sh ${keepflag[@]+"${keepflag[@]}"};
 
 t_R-phase2-replay() { scripts/gate/phase2-replay.sh ${keepflag[@]+"${keepflag[@]}"}; }
 
-t_R-p3() { scripts/p3/gate.sh public; }
+t_R-p3() { scripts/p3/gate.sh public --out "$out/p3"; }
 
 run_target() {
 	local t=$1 start st log=$out/$1.log

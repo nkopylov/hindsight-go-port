@@ -208,6 +208,34 @@ func profileValue(p *proc.Profile) string {
 	return string(b)
 }
 
+// recall-compare loads one oracle namespace, and these are the tools/pyoracle files that takes;
+// checkOracleSources fails a run that loads any other.
+const recallOracleNamespaces = "temporal"
+
+var recallOracleFiles = []string{"oracle_fns.py", "server.py", "temporal.py"}
+
+func recallOracleKey(k *runcache.Key, root string) error {
+	var errs []error
+	for _, f := range recallOracleFiles {
+		errs = append(errs, k.File("tools/pyoracle/"+f, filepath.Join(root, "tools", "pyoracle", f)))
+	}
+	return errors.Join(errs...)
+}
+
+// checkOracleSources takes the result of _ctl.info.
+func checkOracleSources(info json.RawMessage) error {
+	var got struct {
+		Sources []string `json:"sources"`
+	}
+	if err := json.Unmarshal(info, &got); err != nil {
+		return fmt.Errorf("_ctl.info: %w", err)
+	}
+	if !slices.Equal(got.Sources, recallOracleFiles) {
+		return fmt.Errorf("the oracle loaded %v, the result cache keys %v: update recallOracleFiles", got.Sources, recallOracleFiles)
+	}
+	return nil
+}
+
 // recallCacheKey is the key of recall-compare --self: its flags, the profile, the files and the
 // fixture trees it reads, the Python oracle, and commonKey.
 func recallCacheKey(tl *tools, prof *proc.Profile, flags map[string]any, files, trees map[string]string) (*runcache.Key, error) {
@@ -217,7 +245,7 @@ func recallCacheKey(tl *tools, prof *proc.Profile, flags map[string]any, files, 
 		return nil, err
 	}
 	errs := []error{k.Value("command", "recall-compare --self"), k.Value("flags", string(fb)), k.Value("profile", profileValue(prof)),
-		k.Tree("tools/pyoracle", filepath.Join(tl.Root, "tools", "pyoracle"))}
+		recallOracleKey(k, tl.Root)}
 	for name, p := range files {
 		errs = append(errs, k.File(name, p))
 	}
