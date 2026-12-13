@@ -1,0 +1,64 @@
+# PATCH /memories/{id} with entities (11 §2.5): resolved against the bank, taken literally, blank and repeated names
+# dropped, [] detaches all. Released postings give back their mention and become prune candidates.
+name: curation-edit-entities
+corpus: retain
+tags: [entities]
+steps:
+  - name: retain-clinic
+    http:
+      method: POST
+      path: "/v1/default/banks/cu-entities/memories"
+      body: {"items": [{"content": "Doctor Waller referred the patient to Helena Brock.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "clinic"}], "async": true}
+  - name: retain-clinic-2
+    http:
+      method: POST
+      path: "/v1/default/banks/cu-entities/memories"
+      body: {"items": [{"content": "Walter Penrose visited the harbour clinic.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "clinic-2"}], "async": true}
+  - advance_clock: {by: "1m"}
+  - name: find-referral
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-entities/memories/list?q=referred"
+      capture: {"referral": "items.0.id"}
+  - name: find-visit
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-entities/memories/list?q=visited"
+      capture: {"visit": "items.0.id"}
+  - name: entities-before
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-entities/entities"
+  - name: resolve
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-entities/memories/${referral}"
+      body: {"entities": ["Helena Brok", "  helena brok ", "", "Walter Penrose"]}
+  - advance_clock: {by: "1m"}
+  - name: literal
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-entities/memories/${referral}"
+      body: {"entities": ["Walter Penros", "WALTER PENROSE", "Nurse Adler"], "resolve_entities": false}
+  - advance_clock: {by: "1m"}
+  - name: entities-and-text
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-entities/memories/${visit}"
+      body: {"text": "Walter Penrose visited the mountain clinic.", "entities": ["Walter Penrose", "Mountain Clinic"], "occurred_start": "2026-02-01T08:00:00Z"}
+  - advance_clock: {by: "1m"}
+  - name: detach
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-entities/memories/${referral}"
+      body: {"entities": []}
+  - name: entities-after
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-entities/entities"
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-entities/operations"
+  - dump:
+  - invariants: {expect_violations: {links_semantic_self_once: H-59}}

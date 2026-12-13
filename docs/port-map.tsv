@@ -2619,3 +2619,15 @@ internal/llm.SharedPermits	engine/llm_wrapper.py:72	P5.22
 internal/reflect.runWithin	engine/memory_engine.py:16752	P5.22
 internal/httpapi/handlers.triggerResponse	engine/response_models.py:1035	P5.22
 internal/worker.Executor.startAudit	engine/memory_engine.py:5278	P4.34
+internal/memories/curation.Service.Update	engine/memory_engine.py:13171	P5.32
+internal/memories/curation.Service.reembed	engine/memory_engine.py:13140	P5.32
+internal/store/pg.Store.GetArchivedMemory	engine/memories/pg/writes.py:423	P5.32
+internal/store/pg.Store.InvalidateMemory	engine/memories/pg/writes.py:432	P5.32
+internal/store/pg.Store.SetInvalidationReason	engine/memories/pg/writes.py:470	P5.32
+internal/store/pg.Store.RestoreMemory	engine/memories/pg/writes.py:480	P5.32
+internal/store/pg.Store.ApplyEdit	engine/memories/pg/writes.py:566	P5.32
+internal/store/pg.Store.snapshotCausalLinks	engine/memories/pg/links.py:1048	P5.32
+internal/store/pg.Store.restoreEntityPostings	engine/db/ops_postgresql.py:751	P5.32
+internal/store/pg.Store.EntityNamesByID	engine/memories/pg/engine_curation.py:237	P5.32
+internal/retain/entry.Service.ReprocessDocument	engine/memory_engine.py:14644	P5.32
+internal/httpapi/binding.memoryEdit	api/http.py:3053	P5.32

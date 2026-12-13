@@ -220,11 +220,15 @@ calls:
   - {id: memory-get-observation, tool: get_memory, args: {memory_id: "${obs}"}}
   - {id: memory-missing, tool: get_memory, args: {memory_id: 00000000-0000-4000-8000-00000000d1d1}}
   - {id: memory-bad-id, tool: get_memory, args: {memory_id: not-a-uuid}}
-  - {id: memory-update, tool: update_memory, args: {memory_id: "${mem}", text: "Edited."}, pending: "P5-DV-20: waits for P2.30b"}
-  - {id: memory-update-missing, tool: update_memory, args: {memory_id: 00000000-0000-4000-8000-00000000d1d1, text: "x"}, pending: "P5-DV-20: waits for P2.30b"}
-  - {id: memory-invalidate, tool: invalidate_memory, args: {memory_id: "${mem}", reason: "stale"}, pending: "P5-DV-20: waits for P2.30b"}
-  - {id: memory-restore, tool: invalidate_memory, args: {memory_id: "${mem}", restore: true}, pending: "P5-DV-20: waits for P2.30b"}
-  - {id: memory-invalidate-missing, tool: invalidate_memory, args: {memory_id: 00000000-0000-4000-8000-00000000d1d1}, pending: "P5-DV-20: waits for P2.30b"}
+  - {id: memory-update, tool: update_memory, args: {memory_id: "${mem}", text: "Edited."}}
+  - {id: memory-update-entities, tool: update_memory, args: {memory_id: "${mem}", entities: ["Harbour Guild", "harbour guild"], resolve_entities: false, context: ""}}
+  - {id: memory-update-detach, tool: update_memory, args: {memory_id: "${mem}", entities: [], occurred_start: "2026-01-05"}}
+  - {id: memory-update-bad-date, tool: update_memory, args: {memory_id: "${mem}", occurred_start: "soon"}}
+  - {id: memory-update-nothing, tool: update_memory, args: {memory_id: "${mem}"}}
+  - {id: memory-update-missing, tool: update_memory, args: {memory_id: 00000000-0000-4000-8000-00000000d1d1, text: "x"}}
+  - {id: memory-invalidate, tool: invalidate_memory, args: {memory_id: "${mem}", reason: "stale"}}
+  - {id: memory-restore, tool: invalidate_memory, args: {memory_id: "${mem}", restore: true}}
+  - {id: memory-invalidate-missing, tool: invalidate_memory, args: {memory_id: 00000000-0000-4000-8000-00000000d1d1}}
   - {id: documents-all, tool: list_documents, args: {}}
   - {id: documents-search, tool: list_documents, args: {q: "LISBON", limit: 1}}
   - {id: documents-page, tool: list_documents, args: {limit: 2, offset: 1}}

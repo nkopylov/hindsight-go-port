@@ -94,7 +94,7 @@ func (s *Server) mcpEngine() (*backend.Engine, error) {
 		return emb.Embed(ctx, texts, embeddings.Document)
 	})
 	return &backend.Engine{
-		E: e, Banks: s.banks, Stats: stats.New(e, s.banks), Memories: memories.New(e, s.banks),
+		E: e, Banks: s.banks, Stats: stats.New(e, s.banks), Memories: memories.New(e, s.banks), Curation: s.curation(),
 		Documents: documents.New(e, s.banks), Operations: s.ops, Directives: directives.New(e, s.banks),
 		MentalModels: mm, Pages: pages.New(e, s.banks, mm, rf.EmbedQuery), Recaller: rf.Tools.Recaller, Reflector: rf,
 		Retain: s.RetainEntry(),

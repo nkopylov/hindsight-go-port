@@ -1,3 +1,0 @@
-# P5.20 skip rows: nodeid<TAB>deviation row<TAB>reason. Deselected on the compared side.
-tests/test_36_page_maintenance.py::test_retracting_the_evidence_schedules_the_page_to_be_rewritten	DV-15	the retraction goes through PATCH /memories/{memory_id} (update_memory), stub-501 until P2.30b
-tests/test_36_page_maintenance.py::test_the_scheduled_refresh_completes_cleanly	DV-15	the retraction goes through PATCH /memories/{memory_id} (update_memory), stub-501 until P2.30b

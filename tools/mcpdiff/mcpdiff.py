@@ -109,10 +109,7 @@ def plan(corpus: dict[str, Any], mode: str) -> list[dict[str, Any]]:
         if tool in NO_BANK_ARG:
             continue
         gen.append({"id": f"knowledge:{tool}", "tool": tool, "args": args, "bank": "mc-kb"})
-        call = {"id": f"nobank:{tool}", "tool": tool, "args": args, "bank": f"mc-none-{tool.replace('_', '-')}"}
-        if tool in ("update_memory", "invalidate_memory"):
-            call["pending"] = "P5-DV-20: waits for P2.30b"
-        gen.append(call)
+        gen.append({"id": f"nobank:{tool}", "tool": tool, "args": args, "bank": f"mc-none-{tool.replace('_', '-')}"})
     out = []
     for c in [*gen, *corpus["calls"]]:
         if c.get("mode", mode) != mode or (mode == "single" and c["tool"] in MULTI_ONLY):

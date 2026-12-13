@@ -1,0 +1,48 @@
+# POST /documents/{id}/reprocess replays the last retain's parameters: caller entities taken literally, metadata, context,
+# strategy, tags and scopes; a second reprocess still has them (11 §2.7).
+name: curation-reprocess
+corpus: retain
+tags: [delta]
+steps:
+  - name: config
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-reprocess/config"
+      body: {"updates": {"retain_strategies": {"brief": {"retain_chunk_size": 600}}}}
+  - name: retain
+    http:
+      method: POST
+      path: "/v1/default/banks/cu-reprocess/memories"
+      body: {"items": [{"content": "Sigrid Aune maps old footpaths around Voss. Sigrid Aune sells the maps in Bergen.", "timestamp": "2026-02-11T10:00:00+01:00", "document_id": "maps/voss", "context": "hiking club", "metadata": {"source": "letter"}, "tags": ["club", "maps"], "entities": [{"text": "Sigrid Aune", "type": "PERSON"}, {"text": "Voss Trails"}], "resolve_entities": false, "observation_scopes": "per_tag", "strategy": "brief"}], "async": true}
+  - advance_clock: {by: "1m"}
+  - name: reprocess
+    http:
+      method: POST
+      path: "/v1/default/banks/cu-reprocess/documents/maps/voss/reprocess"
+  - advance_clock: {by: "1m"}
+  - name: reprocess-again
+    http:
+      method: POST
+      path: "/v1/default/banks/cu-reprocess/documents/maps/voss/reprocess"
+  - name: document
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-reprocess/documents/maps/voss"
+  - name: history
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-reprocess/documents/maps/voss/history"
+  - name: entities
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-reprocess/entities"
+  - name: list
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-reprocess/memories/list"
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-reprocess/operations"
+  - dump:
+  - invariants:

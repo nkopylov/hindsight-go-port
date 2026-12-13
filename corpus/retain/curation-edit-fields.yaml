@@ -1,0 +1,74 @@
+# PATCH /memories/{id}: text, context, dates and fact type of one fact (11 §2.5). Clearing a date, by "" or by an
+# explicit null, re-derives event_date; the edited fact loses its derived links and is queued for relinking.
+name: curation-edit-fields
+corpus: retain
+tags: [entities]
+steps:
+  - name: retain-workshop
+    http:
+      method: POST
+      path: "/v1/default/banks/cu-fields/memories"
+      body: {"items": [{"content": "Marta Lindqvist repairs violins in Uppsala. Marta Lindqvist plays cello on Sundays. Oskar Brandt tunes pianos in Uppsala.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "workshop"}], "async": true}
+  - advance_clock: {by: "1m"}
+  - name: find-cello
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-fields/memories/list?q=cello"
+      capture: {"cello": "items.0.id"}
+  - name: find-violins
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-fields/memories/list?q=violins"
+      capture: {"violins": "items.0.id"}
+  - name: find-pianos
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-fields/memories/list?q=pianos"
+      capture: {"pianos": "items.0.id"}
+  - name: edit-text
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-fields/memories/${cello}"
+      body: {"text": "Marta Lindqvist plays the double bass on Sundays.", "context": "music"}
+  - advance_clock: {by: "1m"}
+  - name: edit-dates
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-fields/memories/${cello}"
+      body: {"occurred_start": "2025-12-31T23:30:00-03:00", "occurred_end": "2026-01-04"}
+  - advance_clock: {by: "1m"}
+  - name: clear-dates
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-fields/memories/${cello}"
+      body: {"occurred_start": null, "occurred_end": ""}
+  - advance_clock: {by: "1m"}
+  - name: edit-mention
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-fields/memories/${violins}"
+      body: {"mentioned_at": "2019-05-01T12:00:00Z", "fact_type": "experience"}
+  - advance_clock: {by: "1m"}
+  - name: clear-mention
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-fields/memories/${violins}"
+      body: {"mentioned_at": null}
+  - advance_clock: {by: "1m"}
+  - name: clear-context
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-fields/memories/${cello}"
+      body: {"context": ""}
+  - advance_clock: {by: "1m"}
+  - name: state-only-valid
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-fields/memories/${pianos}"
+      body: {"state": "valid"}
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-fields/operations"
+  - dump:
+  - invariants: {expect_violations: {links_semantic_self_once: H-59}}

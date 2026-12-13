@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"errors"
 	"fmt"
 	"math/big"
 	"net/http"
@@ -9,6 +10,7 @@ import (
 	"github.com/oapi-codegen/nullable"
 
 	"github.com/nkopylov/hindsight-go-port/internal/documents"
+	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apireq"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
@@ -20,13 +22,16 @@ import (
 
 func init() { registrars = append(registrars, (*Server).registerDocuments) }
 
-type documentRoutes struct{ svc *documents.Service }
+type documentRoutes struct {
+	s   *Server
+	svc *documents.Service
+}
 
 func (s *Server) registerDocuments() error {
 	if s.banks == nil {
 		return nil
 	}
-	d := documentRoutes{svc: documents.New(s.d.Engine, s.banks)}
+	d := documentRoutes{s: s, svc: documents.New(s.d.Engine, s.banks)}
 	const doc = "/v1/default/banks/{bank_id}/documents/{document_id:path}"
 	for _, r := range []struct {
 		path string
@@ -45,7 +50,28 @@ func (s *Server) registerDocuments() error {
 	if err := s.Handle(http.MethodPatch, doc, d.update); err != nil {
 		return err
 	}
+	if err := s.Handle(http.MethodPost, doc+"/reprocess", d.reprocess); err != nil {
+		return err
+	}
 	return s.Handle(http.MethodDelete, doc, d.delete)
+}
+
+func (d documentRoutes) reprocess(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
+	bankID, _ := b.Values["bank_id"].(string)
+	documentID, _ := b.Values["document_id"].(string)
+	where := "/v1/default/banks/" + bankID + "/documents/" + documentID + "/reprocess"
+	res, err := d.s.RetainEntry().ReprocessDocument(r.Context(), RequestContext(r), d.svc, bankID, documentID)
+	var invalid *engine.ErrValue
+	switch {
+	case errors.As(err, &invalid):
+		errmap.Write(w, errmap.Internal(err, where))
+	case err != nil:
+		WriteError(w, err, where)
+	case res == nil:
+		errmap.Write(w, errmap.New(http.StatusNotFound, "Document not found"))
+	default:
+		writeModel(w, apiresp.ReprocessDocumentResponse{Success: true, OperationID: res.OperationID, ItemsCount: res.ItemsCount})
+	}
 }
 
 func (d documentRoutes) update(w http.ResponseWriter, r *http.Request, b *binding.Bound) {

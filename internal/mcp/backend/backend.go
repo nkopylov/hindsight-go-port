@@ -14,6 +14,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/mcp/tools"
 	"github.com/nkopylov/hindsight-go-port/internal/memories"
+	"github.com/nkopylov/hindsight-go-port/internal/memories/curation"
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
 	"github.com/nkopylov/hindsight-go-port/internal/pages"
@@ -30,6 +31,7 @@ type Engine struct {
 	Banks        *banks.Service
 	Stats        *stats.Service
 	Memories     *memories.Service
+	Curation     *curation.Service
 	Documents    *documents.Service
 	Operations   *operations.Service
 	Directives   *directives.Service
@@ -41,9 +43,6 @@ type Engine struct {
 }
 
 var _ tools.Engine = (*Engine)(nil)
-
-// errNotPorted answers the memory edit tools until PATCH /memories/{id} is ported (P5-DV-20).
-var errNotPorted = errors.New("editing a memory is not implemented by this server yet")
 
 // opErr marks an operation refusal so the tools log it as a rejection; the text is unchanged.
 func opErr(err error) error {

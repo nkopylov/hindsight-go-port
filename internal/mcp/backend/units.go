@@ -7,6 +7,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/documents"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/mcp/tools"
+	"github.com/nkopylov/hindsight-go-port/internal/memories/curation"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
@@ -41,8 +42,14 @@ func (b *Engine) GetMemoryUnit(ctx context.Context, rc *engine.RequestContext, b
 	return m, nil
 }
 
-func (b *Engine) UpdateMemoryUnit(context.Context, *engine.RequestContext, string, string, *tools.MemoryUpdate) (any, error) {
-	return nil, errNotPorted
+func (b *Engine) UpdateMemoryUnit(ctx context.Context, rc *engine.RequestContext, bankID, memoryID string, u *tools.MemoryUpdate) (any, error) {
+	m, err := b.Curation.Update(ctx, rc, bankID, memoryID, curation.Update{Text: u.Text, Context: u.Context,
+		OccurredStart: u.OccurredStart, OccurredEnd: u.OccurredEnd, MentionedAt: u.MentionedAt, FactType: u.NewFactType,
+		Entities: u.Entities, ExactEntities: !u.ResolveEntities, State: u.State, Reason: u.Reason})
+	if err != nil || m == nil {
+		return nil, opErr(err)
+	}
+	return m, nil
 }
 
 func (b *Engine) ListDocuments(ctx context.Context, rc *engine.RequestContext, bankID string, searchQuery *string, limit, offset int) (any, error) {

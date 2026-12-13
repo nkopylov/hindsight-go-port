@@ -1,0 +1,99 @@
+# PATCH /memories/{id} refusals: request model 422, engine 400, 404 for a fact the bank does not have; reprocess of a
+# document that is not there. Nothing is written.
+name: curation-errors
+corpus: retain
+steps:
+  - name: retain-note
+    http:
+      method: POST
+      path: "/v1/default/banks/cu-errors/memories"
+      body: {"items": [{"content": "Piet Hollander sells tulips at the market.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "note"}], "async": true}
+  - advance_clock: {by: "1m"}
+  - name: find-tulips
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-errors/memories/list?q=tulips"
+      capture: {"tulips": "items.0.id"}
+  - name: empty
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-errors/memories/${tulips}"
+      expect: 422
+      body: {}
+  - name: bad-state
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-errors/memories/${tulips}"
+      expect: 422
+      body: {"state": "gone"}
+  - name: bad-type
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-errors/memories/${tulips}"
+      expect: 422
+      body: {"fact_type": "observation"}
+  - name: flag-not-bool
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-errors/memories/${tulips}"
+      expect: 422
+      body: {"entities": ["A"], "resolve_entities": "exact"}
+  - name: blank-text
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-errors/memories/${tulips}"
+      expect: 400
+      body: {"text": "  \t"}
+  - name: bad-date
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-errors/memories/${tulips}"
+      expect: 400
+      body: {"occurred_start": "yesterday"}
+  - name: placeholder-date
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-errors/memories/${tulips}"
+      expect: 400
+      body: {"occurred_start": "0001-01-01"}
+  - name: placeholder-mention
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-errors/memories/${tulips}"
+      expect: 400
+      body: {"mentioned_at": "9999-12-31T00:00:00Z"}
+  - name: reason-only
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-errors/memories/${tulips}"
+      expect: 422
+      body: {"reason": "x"}
+  - name: missing
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-errors/memories/00000000-0000-4000-8000-00000000c001"
+      expect: 404
+      body: {"text": "x"}
+  - name: not-a-uuid
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-errors/memories/nope"
+      expect: 400
+      body: {"text": "x"}
+  - name: other-bank
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-errors-other/memories/${tulips}"
+      expect: 404
+      body: {"state": "invalidated"}
+  - name: reprocess-missing
+    http:
+      method: POST
+      path: "/v1/default/banks/cu-errors/documents/nothing/reprocess"
+      expect: 404
+  - name: list
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-errors/memories/list"
+  - dump:
+  - invariants:
