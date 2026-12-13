@@ -80,7 +80,7 @@ func TestPrepare(t *testing.T) {
 
 	t.Run("append merges JSON arrays with the stored body", func(t *testing.T) {
 		clk.Set(start)
-		prep, err := p.Prepare(ctx, pipeline.Request{BankID: "b", DocumentID: "doc", IsFirstBatch: true, Items: []pipeline.Item{
+		prep, err := p.Prepare(ctx, pipeline.Request{Settings: &pipeline.Settings{}, BankID: "b", DocumentID: "doc", IsFirstBatch: true, Items: []pipeline.Item{
 			item("content", `[{"role": "assistant", "content": "ü"}]`, "update_mode", "append", "attachment_filenames", item("k", "f.pdf")),
 		}})
 		if err != nil {
@@ -97,25 +97,25 @@ func TestPrepare(t *testing.T) {
 
 	t.Run("a document updated after the start is stale", func(t *testing.T) {
 		clk.Set(start.Add(-time.Microsecond))
-		prep, err := p.Prepare(ctx, pipeline.Request{BankID: "b", DocumentID: "doc", IsFirstBatch: true, Items: []pipeline.Item{item("content", "x")}})
+		prep, err := p.Prepare(ctx, pipeline.Request{Settings: &pipeline.Settings{}, BankID: "b", DocumentID: "doc", IsFirstBatch: true, Items: []pipeline.Item{item("content", "x")}})
 		if err != nil || !prep.Stale {
 			t.Fatalf("prep %+v err %v, want stale", prep, err)
 		}
-		_, err = p.Prepare(ctx, pipeline.Request{BankID: "b", DocumentID: "doc", IsFirstBatch: true,
+		_, err = p.Prepare(ctx, pipeline.Request{Settings: &pipeline.Settings{}, BankID: "b", DocumentID: "doc", IsFirstBatch: true,
 			Items: []pipeline.Item{item("content", "x", "update_mode", "append")}})
 		var conflict *pipeline.ConcurrentAppendConflictError
 		if !errors.As(err, &conflict) {
 			t.Fatalf("append on a newer document: err %v, want ConcurrentAppendConflict", err)
 		}
 		clk.Set(start)
-		if prep, err = p.Prepare(ctx, pipeline.Request{BankID: "b", DocumentID: "doc", IsFirstBatch: true, Items: []pipeline.Item{item("content", "x")}}); err != nil || prep.Stale {
+		if prep, err = p.Prepare(ctx, pipeline.Request{Settings: &pipeline.Settings{}, BankID: "b", DocumentID: "doc", IsFirstBatch: true, Items: []pipeline.Item{item("content", "x")}}); err != nil || prep.Stale {
 			t.Fatalf("updated_at == start must not be stale: %+v %v", prep, err)
 		}
 	})
 
 	t.Run("a retry recovers the generated document id", func(t *testing.T) {
 		clk.Set(start)
-		prep, err := p.Prepare(ctx, pipeline.Request{BankID: "b", OperationID: op, IsFirstBatch: true, Items: []pipeline.Item{item("content", "x")}})
+		prep, err := p.Prepare(ctx, pipeline.Request{Settings: &pipeline.Settings{}, BankID: "b", OperationID: op, IsFirstBatch: true, Items: []pipeline.Item{item("content", "x")}})
 		if err != nil || prep.DocumentID != "recovered-doc" {
 			t.Fatalf("prep %+v err %v", prep, err)
 		}
@@ -124,7 +124,7 @@ func TestPrepare(t *testing.T) {
 	t.Run("a new document id is generated and persisted", func(t *testing.T) {
 		op2 := "3f1c2a52-8b8a-4c55-9b3e-0d1c3e1f2a11"
 		exec(t, ctx, e, "INSERT INTO "+s+"async_operations (operation_id, bank_id, operation_type, status, task_payload) VALUES ($1, 'b', 'retain', 'processing', '{}')", op2)
-		prep, err := p.Prepare(ctx, pipeline.Request{BankID: "b", OperationID: op2, IsFirstBatch: true, Items: []pipeline.Item{item("content", "x")}})
+		prep, err := p.Prepare(ctx, pipeline.Request{Settings: &pipeline.Settings{}, BankID: "b", OperationID: op2, IsFirstBatch: true, Items: []pipeline.Item{item("content", "x")}})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -135,7 +135,7 @@ func TestPrepare(t *testing.T) {
 	})
 
 	t.Run("several documents fan out", func(t *testing.T) {
-		prep, err := p.Prepare(ctx, pipeline.Request{BankID: "b", IsFirstBatch: true, Items: []pipeline.Item{
+		prep, err := p.Prepare(ctx, pipeline.Request{Settings: &pipeline.Settings{}, BankID: "b", IsFirstBatch: true, Items: []pipeline.Item{
 			item("content", "x", "document_id", "d1"), item("content", "y", "document_id", "d2"),
 		}})
 		if err != nil || len(prep.Groups) != 2 || prep.DocumentID != "" {

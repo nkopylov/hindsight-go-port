@@ -77,14 +77,20 @@ func MustCompile(pattern string) *Regexp {
 }
 
 // Search is pattern.search(s, pos).
-func (re *Regexp) Search(s string, pos int) *Match {
-	rs := []rune(s)
+func (re *Regexp) Search(s string, pos int) *Match { return re.SearchRunes([]rune(s), pos) }
+
+// SearchRunes is Search over an already decoded string, for repeated searches of one text.
+func (re *Regexp) SearchRunes(rs []rune, pos int) *Match {
 	return re.find(re.re, rs, clamp(pos, len(rs)))
 }
 
 // FindIter is pattern.finditer(s, pos, endpos); a negative endpos means len(s).
 func (re *Regexp) FindIter(s string, pos, endpos int) []*Match {
-	rs := []rune(s)
+	return re.FindIterRunes([]rune(s), pos, endpos)
+}
+
+// FindIterRunes is FindIter over an already decoded string.
+func (re *Regexp) FindIterRunes(rs []rune, pos, endpos int) []*Match {
 	if endpos < 0 || endpos > len(rs) {
 		endpos = len(rs)
 	}

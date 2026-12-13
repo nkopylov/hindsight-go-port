@@ -1,4 +1,3 @@
 # Scenarios of scripts/gates/phase4-replay.tsv that wait for a task of another phase: reported as pending, run only
 # with --full. A row goes when its task lands. Columns are tab-separated.
 # scenario	task	reason
-W03-memory-defense	P2.33	the Go retain does not screen items: no redaction, no memory_defense.triggered delivery

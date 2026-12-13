@@ -65,6 +65,7 @@ func (s *Server) registerRetain() error {
 	if err != nil {
 		return err
 	}
+	rt.Pipeline.Audit = s.audit
 	svc, err := rt.Entry()
 	if err != nil {
 		return err
@@ -281,7 +282,10 @@ func (rr *retainer) writeError(w http.ResponseWriter, err error) {
 	var unavailable *embeddings.UnavailableError
 	var ve *engine.ErrValue
 	var pe *pyval.Exception
+	var blocked *pipeline.MemoryDefenseAllBlockedError
 	switch {
+	case errors.As(err, &blocked):
+		errmap.Write(w, errmap.New(http.StatusUnprocessableEntity, violations(blocked)))
 	case errors.As(err, &conflict):
 		errmap.Write(w, errmap.New(http.StatusConflict, conflict.Msg))
 	case errors.As(err, &unavailable):
@@ -295,6 +299,21 @@ func (rr *retainer) writeError(w http.ResponseWriter, err error) {
 	default:
 		WriteError(w, err, "/v1/default/banks/{bank_id}/memories (retain)")
 	}
+}
+
+// violations is the detail of a refused retain: the index, detector and message of each item.
+func violations(e *pipeline.MemoryDefenseAllBlockedError) *pyjson.OrderedMap {
+	list := make([]any, len(e.Violations))
+	for i, v := range e.Violations {
+		m := pyjson.NewOrderedMap()
+		m.Set("index", int64(v.Index))
+		m.Set("detector", v.Detector)
+		m.Set("message", v.Message)
+		list[i] = m
+	}
+	out := pyjson.NewOrderedMap()
+	out.Set("violations", list)
+	return out
 }
 
 // attachmentShortIDs is the short ids of the attachments each document already carries.

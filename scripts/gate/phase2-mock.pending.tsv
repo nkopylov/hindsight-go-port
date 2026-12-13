@@ -2,4 +2,3 @@
 # scripts/gate/phase2-mock.sh reports them as pending and runs them only with --full (G2-full).
 # A row goes when its task lands. Columns are tab-separated.
 # scenario	task	reason
-R51-webhook-defense	P2.33	memory defense redact/block (regex redactor) is P2.33; Go retains the blocked item

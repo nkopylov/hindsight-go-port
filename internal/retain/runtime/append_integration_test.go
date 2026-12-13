@@ -15,6 +15,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/nkopylov/hindsight-go-port/internal/auth/apikey"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/db/dbtest"
@@ -34,6 +35,7 @@ const appendSchema = "retain_append_it"
 type appendEnv struct {
 	t     *testing.T
 	e     *engine.Engine
+	rt    *runtime.Runtime
 	entry *entry.Service
 }
 
@@ -68,7 +70,7 @@ func openAppendEnv(t *testing.T) *appendEnv {
 	if err != nil {
 		t.Fatal(err)
 	}
-	e := engine.New(cfg, p, nil, clock.Real{})
+	e := engine.New(cfg, p, apikey.None{Schema: appendSchema}, clock.Real{})
 	t.Cleanup(e.Close)
 	emb, err := embeddings.Open(ctx, &cfg.Static, environ)
 	if err != nil {
@@ -82,7 +84,7 @@ func openAppendEnv(t *testing.T) *appendEnv {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return &appendEnv{t: t, e: e, entry: svc}
+	return &appendEnv{t: t, e: e, rt: rt, entry: svc}
 }
 
 func (a *appendEnv) bank(name string) string {

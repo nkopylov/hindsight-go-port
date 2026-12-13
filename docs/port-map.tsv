@@ -2631,3 +2631,9 @@ internal/store/pg.Store.restoreEntityPostings	engine/db/ops_postgresql.py:751	P5
 internal/store/pg.Store.EntityNamesByID	engine/memories/pg/engine_curation.py:237	P5.32
 internal/retain/entry.Service.ReprocessDocument	engine/memory_engine.py:14644	P5.32
 internal/httpapi/binding.memoryEdit	api/http.py:3053	P5.32
+internal/memorydefense.ApplyRedaction	extensions/memory_defense.py:277	P5.32
+internal/memorydefense.Policy.Screen	extensions/builtin/memory_defense_regex.py:28	P5.32
+internal/retain/pipeline.Pipeline.screen	engine/retain/orchestrator.py:1846	P5.32
+internal/retain/pipeline.Pipeline.fireDefense	engine/retain/orchestrator.py:352	P5.32
+internal/retain/pipeline.Pipeline.auditDefense	engine/retain/orchestrator.py:424	P5.32
+internal/retain/pipeline.alignResult	engine/retain/orchestrator.py:1919	P5.32

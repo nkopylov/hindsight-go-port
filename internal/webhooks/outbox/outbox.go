@@ -25,6 +25,7 @@ const EventRetainCompleted = "retain.completed"
 const (
 	EventConsolidationCompleted = "consolidation.completed"
 	EventMentalModelRefreshed   = "mental_model.refreshed"
+	EventMemoryDefenseTriggered = "memory_defense.triggered"
 )
 
 // HTTPConfig is a webhook's delivery request shape.

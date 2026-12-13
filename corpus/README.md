@@ -10,6 +10,7 @@ dataset under CC BY-NC 4.0 (see `NOTICE.md`).
 | `synthetic/` | S10–S30: ru/de/en retain, chunking, append and fold, delta, entities, dates, tags, reflect, Hermes path |
 | `locomo/` | L01: LoCoMo sample, sessions 1–6, one session per document, its qa as recall steps |
 | `retain/` | R01–R53: phase-2 retain corpus (P2.1), retain only, no recall steps; see "Retain corpus" |
+| `retain/curation-*` | `PATCH /memories/{id}` and document reprocess (P5.32), one scenario per kind of edit; hand-written, MockLLM gate (G2.3) and hybrid gate only, no recordings |
 | `queries/` | recall query sets: `synthetic.yaml` (≥ 60, ru/de/en), `locomo.yaml` (qa of sessions 1–6) |
 | `sdk-bodies/` | requests captured from hindsight-client 1.3.0: templates per call shape and `steps/<scenario>.json` |
 | `private/` | familyclaw copy and private scenarios (gitignored, P0.15) |
