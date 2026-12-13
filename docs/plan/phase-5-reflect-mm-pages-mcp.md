@@ -707,6 +707,10 @@ P5.18 → P5.19 → P5.20 → P5.22/P5.29 → P5.31 → P5.32 → P5.35 ≈ **27
   завершается; `go run ./tools/systestcmp --python baselines/python-1.3.0/systest.json --go runs/systest-go.xml
   --scope harness/systest/scope.yaml` печатает таблицу; критерий закрытия задачи — таблица и триаж готовы (ворота —
   P5.32).
+- Факт (2026-12-13): набор тега v1.3.0 собирает 499 элементов, а не 501: 390 в области, 109 вне (P5-DV-22). Прогон —
+  `scripts/p5/systest.sh`; `runs/` не коммитится, поэтому ревью и триаж лежат в `docs/reports/phase-5/P5.31-*.md`
+  (копии в `runs/p5/`). 18 регрессий: 16 ждут P2.30b, 1 — P2.33, 1 (T3) чинит P5.32. До P2.30b и P2.33 G5.6 не
+  станет зелёным.
 
 **P5.32 — Цикл исправлений по system-tests** [P5.31] [CLOUD-OK, 3 — бюджет]
 - Вход: `runs/p5/systest-triage.md`.
