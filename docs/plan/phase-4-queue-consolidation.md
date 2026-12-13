@@ -709,6 +709,11 @@ Python не стартует (config.py:5039–5046), а при резерве 1
   `R-hybrid-ported`), `phase2-mock.sh`, `phase2-replay.sh`,
   `scripts/p3/gate.sh public`. G4.2 в G4-prod — 8 целей оракула (консолидация и воркер; `url_guard`, подписи и
   croniter не построены). Итог прогонов и отчёт фазы — `docs/reports/phase-4.md`.
+- Факт (2026-12-13): `--full` дополнен: G4.2 — `url_guard` (1e6), подписи вебхуков, дерево наблюдений; G4.3 —
+  доставка и маршруты вебхуков, дерево; G4.4 — `ConsolidationTLA`; репро P4.27k; новые цели P4.16 (httpdiff маршрутов
+  вебхуков) и P4.24 (дерево Python против Go); G4.5 — наборы maintenance и webhooks; G4.7 —
+  `harness/systest/phase4-full.txt` (114 тестов, базовая линия Python перезаписана). Не запускаются сценарии задач
+  фазы 2: W03 (P2.33, memory defense) и S21j (P2.30b, reprocess) — `phase4-replay.pending.tsv`.
 
 Сумма: трек 0 — 6, Q — 12.5, S — 3.5, W — 4.5, C — 16.5, M — 6, G — 10 = **59 агент-дней** (было 52; +7 по
 ревью: профили и запись Q/M/W, барьеры и `wait_until_parked`, таблица форматов ошибок, in-process драйвер,

@@ -138,7 +138,7 @@ gate() {
 	mkdir -p "$d"
 	task=$(pending_task "$s")
 	if [ -n "$task" ]; then
-		result "$s" pending "outside the G4-prod replay set until $task ($pending)"
+		result "$s" pending "not run until $task lands ($pending)"
 		return 0
 	fi
 	profile=$(profile_of "$s")
