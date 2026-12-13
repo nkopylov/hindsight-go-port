@@ -316,6 +316,8 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 		dopts = directives.ListOptions{Tags: req.Tags, Match: matchOr(req.TagsMatch), Groups: tagGroups, ActiveOnly: true,
 			IsolationMode: true}
 	}
+	limit := int64(100)
+	dopts.Limit = &limit
 	page, err := s.Directives.List(ctx, req.RC, bankID, dopts)
 	if err != nil {
 		return nil, err

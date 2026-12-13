@@ -304,7 +304,8 @@ var stressHook func(x *worker.Executor, allow *queue.Allow) (*queue.Allow, func(
 func newPoller(eng *engine.Engine, srv *handlers.Server, workerID string, allow *queue.Allow, uniform worker.Uniform) (*worker.Poller, error) {
 	x := &worker.Executor{Engine: eng, Banks: srv.Banks(), Retain: srv.RetainEntry(),
 		GraphMaint: &graphmaint.Job{Engine: eng, Store: storepg.New(eng.Names)},
-		Webhooks:   webhooks.NewClient(webhooks.ParseAllowlist(eng.Config.Static.WebhookAllowedHosts), nil)}
+		Webhooks:   webhooks.NewClient(webhooks.ParseAllowlist(eng.Config.Static.WebhookAllowedHosts), nil),
+		Audit:      srv.Audit()}
 	allow = wireConsolidation(x, allow, srv.ConsolidationRunner)
 	wireRefresh(x, allow, srv.MentalModelRefresh)
 	exec := x.Execute

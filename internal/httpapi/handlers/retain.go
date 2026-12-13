@@ -9,6 +9,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/audit"
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
@@ -79,6 +80,9 @@ func (s *Server) registerRetain() error {
 
 // Banks is the server's bank service; nil without a database.
 func (s *Server) Banks() *banks.Service { return s.banks }
+
+// Audit is the server's audit log writer; nil without a database.
+func (s *Server) Audit() *audit.Logger { return s.audit }
 
 // RetainEntry is the server's retain entry; nil without a database.
 func (s *Server) RetainEntry() *entry.Service {

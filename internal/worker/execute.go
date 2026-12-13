@@ -2,6 +2,7 @@ package worker
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -11,6 +12,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
+	"github.com/nkopylov/hindsight-go-port/internal/audit"
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/consolidation"
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
@@ -92,6 +94,8 @@ type Executor struct {
 	Consolidation *consolidation.Runner
 	// Webhooks sends webhook_delivery tasks; nil fails them with "HTTP client not initialized".
 	Webhooks *webhooks.Client
+	// Audit writes one "system" audit_log row per dispatched task; nil writes none.
+	Audit *audit.Logger
 }
 
 func (x *Executor) acquire(ctx context.Context) (*pool.Conn, error) {
@@ -157,18 +161,57 @@ func (x *Executor) operationLive(ctx context.Context, opID string) (bool, error)
 	return status != "cancelled", err
 }
 
+// dispatch runs t's handler, records its outcome and audits the task.
 func (x *Executor) dispatch(ctx context.Context, t *Task, taskType, opID string) error {
-	var err error
+	audited := x.startAudit(ctx, t, taskType)
+	status, err := x.runTask(ctx, t, taskType, opID)
+	audited(status, opID)
+	return err
+}
+
+// startAudit opens the audit entry of t; the returned func writes it with the task's outcome, ""
+// for a task that neither completed nor was dropped.
+func (x *Executor) startAudit(ctx context.Context, t *Task, taskType string) func(status, opID string) {
+	action := taskType
+	if action == "" {
+		action = "unknown"
+	}
+	var bankID *string
+	if b, ok := t.Payload.Get("bank_id"); ok {
+		if s, ok := b.(string); ok {
+			bankID = &s
+		}
+	}
+	if x.Audit == nil || !x.Audit.ShouldLog(ctx, action, bankID) {
+		return func(string, string) {}
+	}
+	r := &audit.Record{Action: action, Transport: "system", BankID: bankID, StartedAt: x.Audit.Now(), Request: t.Payload}
+	return func(status, opID string) {
+		if status != "" {
+			var op any
+			if opID != "" {
+				op = opID
+			}
+			resp, _ := json.Marshal(map[string]any{"status": status, "operation_id": op})
+			r.ResponseJSON = resp
+		}
+		at := x.Audit.Now()
+		r.EndedAt = &at
+		x.Audit.Log(ctx, r)
+	}
+}
+
+func (x *Executor) runTask(ctx context.Context, t *Task, taskType, opID string) (status string, err error) {
 	stage.Set(ctx, "task."+taskType)
 	i := slices.IndexFunc(ported, func(p portedTask) bool { return p.taskType == taskType })
 	switch {
 	case i >= 0:
 		if err = ported[i].run(x, ctx, t, opID); err == nil && ported[i].completes {
-			return nil
+			return "completed", nil
 		}
 	case taskType == "refresh_mental_model" && x.RefreshMentalModel != nil:
 		if err = x.RefreshMentalModel(ctx, t, opID); err == nil {
-			return nil
+			return "completed", nil
 		}
 	case taskType == "webhook_delivery":
 		err = x.webhookDelivery(ctx, t)
@@ -179,19 +222,23 @@ func (x *Executor) dispatch(ctx context.Context, t *Task, taskType, opID string)
 		if opID != "" {
 			x.deleteOperation(ctx, opID)
 		}
-		return nil
+		return "", nil
 	}
 	if err == nil {
 		if opID != "" {
 			operations.MarkCompleted(ctx, x.Engine, opID)
 		}
-		return nil
+		return "completed", nil
 	}
 	if ctx.Err() != nil {
 		// A cancelled task (wall-clock ceiling or shutdown) skips the engine's outcome handling.
-		return err
+		return "", err
 	}
-	return x.classify(ctx, t, taskType, opID, err)
+	out := x.classify(ctx, t, taskType, opID, err)
+	if out == nil && pyerrors.IsInstance(err, "BankDeletedError") {
+		return "dropped", nil
+	}
+	return "", out
 }
 
 func (x *Executor) classify(ctx context.Context, t *Task, taskType, opID string, err error) error {
