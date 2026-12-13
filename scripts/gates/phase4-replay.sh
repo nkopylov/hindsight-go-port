@@ -7,10 +7,11 @@
 # identical (dump, responses, requests and per-step SQL), one Go replay (its own worker runs every task type,
 # consolidation included), and the Python-vs-Go compare, whose differences must all be accepted rows of
 # scripts/gates/phase4-replay.accepted.tsv. A replay miss or extra call fails the run itself, and so does an
-# invariant violation (G4.6: after every step that ends quiescent, --invariants-each-step). Scenarios of
+# invariant violation (G4.6: after every step that ends quiescent, --invariants-each-step; a row with "final" in
+# its invariants column only where the scenario itself checks them, H-57). Scenarios of
 # scripts/gates/phase4-replay.pending.tsv are reported as pending; --full runs them.
 #
-#   scripts/gates/phase4-replay.sh [--full] [--sets queue,consolidation,plus-consolidation,synthetic,locomo]
+#   scripts/gates/phase4-replay.sh [--full] [--sets queue,maintenance,webhooks,consolidation,plus-consolidation,synthetic,locomo]
 #                                  [--only C01,S13-long-document,...] [--out DIR] [--keep]
 #
 # Binaries come from scripts/harness/build.sh (HS_BIN_DIR passes explicit ones), every hsrun run takes a
@@ -78,6 +79,10 @@ profile_of() {
 	awk -F'\t' -v s="$1" '!/^#/ && $1 == s {print $3}' "$registry"
 }
 
+invariants_of() {
+	awk -F'\t' -v s="$1" '!/^#/ && $1 == s {print $4}' "$registry"
+}
+
 # pending_task <scenario>: the task a pending scenario waits for, empty when it runs.
 pending_task() {
 	[ "$full" -eq 0 ] || return 0
@@ -137,8 +142,10 @@ gate() {
 		return 0
 	fi
 	profile=$(profile_of "$s")
+	local inv=(--invariants-each-step)
+	[ "$(invariants_of "$s")" != final ] || inv=()
 	runcache_flags "$s"
-	if ! "$heavy" -- "$hsrun" repeat --server python --runs 2 --invariants-each-step --profile "$profile" --mode replay --recordings recordings --drop-pgdata --scenario "$s" --out "$d/py" "${rc_flags[@]}" >"$d/py.log" 2>&1; then
+	if ! "$heavy" -- "$hsrun" repeat --server python --runs 2 ${inv[@]+"${inv[@]}"} --profile "$profile" --mode replay --recordings recordings --drop-pgdata --scenario "$s" --out "$d/py" "${rc_flags[@]}" >"$d/py.log" 2>&1; then
 		result "$s" fail "python control: runs differ, missed or failed (log $d/py.log)"
 		return 1
 	fi
@@ -147,7 +154,7 @@ gate() {
 		result "$s" fail "python control: run-01 and run-02 differ (log $d/control.log)"
 		return 1
 	fi
-	if ! "$heavy" -- "$hsrun" run --server go --go-bin "$bin/hindsight-api" --invariants-each-step --profile "$profile" --mode replay --recordings recordings --drop-pgdata --scenario "$s" --out "$d/go" "${rc_flags[@]}" >"$d/go.log" 2>&1; then
+	if ! "$heavy" -- "$hsrun" run --server go --go-bin "$bin/hindsight-api" ${inv[@]+"${inv[@]}"} --profile "$profile" --mode replay --recordings recordings --drop-pgdata --scenario "$s" --out "$d/go" "${rc_flags[@]}" >"$d/go.log" 2>&1; then
 		result "$s" fail "go run failed or missed (log $d/go.log)"
 		return 1
 	fi

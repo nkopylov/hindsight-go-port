@@ -2,13 +2,16 @@
 # Phase-4 gates (plan phase 4 §5, P4.34). --prod runs G4-prod, --full runs G4-full; each target is one existing
 # gate command, judged by its exit status:
 #   G4.1    render_sql_phase4.py --check + go test GoldenSQL (integration tag)
-#   G4.2    scripts/gates/phase4-fuzz.sh (prod: every area but url_guard, signatures and croniter)
-#   G4.3    go test -race -tags integration on the phase-4 packages (prod: without webhooks delivery and
-#           maintenance/cron) + check_upstream_tsv.py
-#   G4.4    tools/tla/run.sh --check-expected tla/expected.json (prod: --spec QueueTLA)
-#   P4.27   tools/repro/run_all.py (prod: --only queue, the P4.27q repros)
+#   G4.2    scripts/gates/phase4-fuzz.sh (prod: without url-guard, webhook-signatures and observation-tree)
+#   G4.3    go test -race -tags integration on the phase-4 packages (prod: without webhook delivery and routes and
+#           the observation tree) + check_upstream_tsv.py
+#   G4.4    tools/tla/run.sh --check-expected tla/expected.json (prod: --spec QueueTLA; full: ConsolidationTLA too)
+#   P4.27   tools/repro/run_all.py (prod: --only queue, the P4.27q repros; full: the P4.27k repros too)
+#   P4.16   scripts/p4/webhooks-httpdiff.sh, the webhook routes Python vs Go (full only)
+#   P4.24   TestTreeVsPython, GET /observations/tree Python vs Go on one database (full only)
 #   G4.5    scripts/gates/phase4-replay.sh with G4.6 after every quiescent step (prod: queue, consolidation,
-#           plus-consolidation without W; full: --full, every set)
+#           plus-consolidation; full: every set, webhooks and maintenance included; the scenarios of
+#           phase4-replay.pending.tsv are reported, not run)
 #   G4.7    scripts/gates/systest.sh, 3 runs (prod: phase4-prod.txt; full: phase4-full.txt)
 #   G4.8    scripts/gates/phase4-stress.sh (full only)
 #   G4.9    scripts/gates/phase4-prod.sh, 5 runs per scenario
@@ -63,12 +66,12 @@ heavy=scripts/harness/heavy.sh
 # Two lanes of about equal length on this Mac (the TLC run and the replay set are the longest).
 lane1=(G4.4 G4.3 G4.1 G4.2 P4.27 G4.10 R-p3 R-phase2-mock R-hybrid-ported)
 lane2=(G4.5 G4.7 G4.9 R-hybrid R-phase2-replay)
-[ "$mode" = prod ] || lane2+=(G4.8)
+[ "$mode" = prod ] || { lane1+=(P4.16 P4.24); lane2+=(G4.8); }
 
 selected() { [ -z "$only" ] || [[ $only == *",$1,"* ]]; }
 
 bin='' stressbin=''
-for t in G4.5 G4.7 R-hybrid R-hybrid-ported R-phase2-mock R-phase2-replay R-p3; do
+for t in G4.5 G4.7 P4.16 P4.24 R-hybrid R-hybrid-ported R-phase2-mock R-phase2-replay R-p3; do
 	selected "$t" || continue
 	if ! bin=$(scripts/harness/build.sh 2>"$out/build.log") ||
 		! stressbin=$(HS_BIN_DIR=${HS_BIN_DIR_HSSTRESS:-${HS_BIN_DIR:-}} scripts/harness/build.sh --tags hsstress 2>>"$out/build.log"); then
@@ -102,13 +105,10 @@ t_G4.1() {
 }
 
 t_G4.2() {
-	"$heavy" -- scripts/gates/phase4-fuzz.sh || return 1
+	local scope=()
+	[ "$mode" = full ] || scope=(--only "consolidation,consolidation-prompts,consolidation-reask,queue-slots,worker-outcomes,cron")
+	"$heavy" -- scripts/gates/phase4-fuzz.sh ${scope[@]+"${scope[@]}"} || return 1
 	echo "phase4: $(grep -c -- '^--- PASS: TestOracle' "$out/G4.2.log") oracle targets, $(grep -oE '[0-9]+ cases, 0 mismatches' "$out/G4.2.log" | awk '{n += $1} END {print n}') cases, $(grep -cE ' [1-9][0-9]* mismatches' "$out/G4.2.log") with mismatches"
-	if [ "$mode" = full ]; then
-		# url_guard, signatures and croniter have no oracle target until P4.13-P4.15
-		echo "phase4: G4-full fuzz targets url_guard, webhook signatures and croniter are not built (P4.13-P4.15)"
-		return 1
-	fi
 }
 
 t_G4.3() {
@@ -117,9 +117,11 @@ t_G4.3() {
 	if [ "$mode" = prod ]; then
 		pkgs+=(./internal/webhooks/outbox)
 	else
-		pkgs+=(./internal/webhooks/...)
+		pkgs+=(./internal/webhooks/... ./internal/observationtree/... ./internal/mentalmodels/autorefresh/...)
 	fi
 	"$heavy" -- go test -race -count=1 -p 4 -timeout 120m -tags integration "${pkgs[@]}" || return 1
+	[ "$mode" = prod ] || "$heavy" -- go test -race -count=1 -v -tags integration \
+		-run '^(TestWebhookHTTPAPI|TestWebhookSchemaIsolation|TestDeliveryResponseBodyGating)$' ./internal/httpapi/handlers || return 1
 	python3 -I tools/port/check_upstream_tsv.py docs/port/upstream-tests-phase4.tsv || return 1
 	echo "phase4: $(grep -c '^ok' "$out/G4.3.log") packages ok under -race; $(tail -1 "$out/G4.3.log")"
 }
@@ -129,10 +131,6 @@ t_G4.4() {
 	[ "$mode" = prod ] || scope=(--all)
 	[ "$quick" -eq 0 ] || scope+=(--skip-nightly)
 	TLC_WORKERS=4 "$heavy" -- tools/tla/run.sh "${scope[@]}" --check-expected tla/expected.json --out "$out/tla" || return 1
-	if [ "$mode" = full ] && ! ls tla/cfg/K*.cfg >/dev/null 2>&1; then
-		echo "phase4: ConsolidationTLA (K1-K6, P4.26) has no configuration"
-		return 1
-	fi
 }
 
 t_P4.27() {
@@ -141,18 +139,24 @@ t_P4.27() {
 	"$heavy" -- python3 -I tools/repro/run_all.py --json "$out/repro.json" ${scope[@]+"${scope[@]}"}
 }
 
+t_P4.16() { P4_WH_OUT=$out/webhooks-httpdiff "$heavy" -- scripts/p4/webhooks-httpdiff.sh python,go; }
+
+t_P4.24() {
+	"$heavy" -- "$bin/hsrun" pair --profile p1-ref --server python,go --go-bin "$bin/hindsight-api" --out "$out/tree" -- \
+		go test -tags integration -count=1 -v -run '^TestTreeVsPython$' ./internal/observationtree || return 1
+	grep -q -- '^--- PASS: TestTreeVsPython' "$out/P4.24.log" || { echo "phase4: TestTreeVsPython did not run"; return 1; }
+	echo "phase4: $(grep -oE '[0-9]+ requests?, [0-9]+ differing' "$out/P4.24.log" | tail -1)"
+}
+
 t_G4.5() {
-	if [ "$mode" = prod ]; then
-		scripts/gates/phase4-replay.sh --sets queue,consolidation,plus-consolidation --out "$out/replay" ${keepflag[@]+"${keepflag[@]}"}
-	else
-		scripts/gates/phase4-replay.sh --full --out "$out/replay" ${keepflag[@]+"${keepflag[@]}"}
-	fi
+	local scope=()
+	[ "$mode" = full ] || scope=(--sets "queue,consolidation,plus-consolidation")
+	scripts/gates/phase4-replay.sh ${scope[@]+"${scope[@]}"} --out "$out/replay" ${keepflag[@]+"${keepflag[@]}"}
 }
 
 t_G4.7() {
 	local list=harness/systest/phase4-prod.txt
 	[ "$mode" = prod ] || list=harness/systest/phase4-full.txt
-	[ -f "$list" ] || { echo "phase4: no $list (P4.30 full list waits for P4.13, P4.16, P4.24)"; return 1; }
 	HINDSIGHT_SYSTEST_SERVER_CMD=$bin/hindsight-api HINDSIGHT_SYSTEST_WORKER_CMD="$bin/hindsight-api worker" \
 		"$heavy" -- scripts/gates/systest.sh --env-patch harness/systest/env-phase4.patch --list "$list" --runs 3 \
 		--label "phase4-$mode-$(basename "$out")" || return 1

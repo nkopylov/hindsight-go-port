@@ -1,7 +1,8 @@
-# G4.5/G4.6 replay registry (scripts/gates/phase4-replay.sh, P4.29): consolidation set, "+consolidation" set,
+# G4.5/G4.6 replay registry (scripts/gates/phase4-replay.sh, P4.29, P4.34): consolidation set, "+consolidation" set,
 # and the phase-0 synthetic and LoCoMo recordings (real gpt-6-luna, consolidation on) on the phase-4 profile.
-# Columns are tab-separated. The queue set (P4.28) is the base Q set recorded against hsfakellm (P4.1).
-# scenario	set	profile
+# The queue (P4.28), maintenance and webhooks sets are the base Q/M/W set recorded against hsfakellm (P4.1).
+# Columns are tab-separated.
+# scenario	set	profile	[invariants: "final" checks them only at the scenario's own invariants step]
 Q01-retry-500	queue	exact-queue
 Q02-defer-429-reset	queue	exact-queue
 Q03-embeddings-unavailable	queue	exact-queue
@@ -18,6 +19,17 @@ Q12-cancel-parked-retry	queue	exact-queue
 Q13-pools-priority	queue	exact-queue-pools
 Q14-integrity-fk	queue	exact-queue
 Q15-cancel-checkpoint	queue	exact-queue
+M01-retention-sweep	maintenance	exact-queue
+M03-cron-refresh	maintenance	exact-queue
+M03b-cron-refresh-submits	maintenance	exact-queue
+M04-operation-cleanup	maintenance	exact-queue	final
+M05-jobs-disabled	maintenance	exact-queue
+W01-retain-completed-signed	webhooks	exact-queue
+W02-env-webhook-sync	webhooks	exact-queue
+W03-memory-defense	webhooks	exact-queue
+W04-delivery-retries	webhooks	exact-queue
+W05-blocked-url	webhooks	exact-queue
+W06-crud-disabled	webhooks	exact-queue
 C01-hermes-shared-append	consolidation	exact-queue-consol
 C02-combined-and-no-scopes	consolidation	exact-queue-consol
 C03-per-tag	consolidation	exact-queue-consol

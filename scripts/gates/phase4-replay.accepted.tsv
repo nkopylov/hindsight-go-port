@@ -3,3 +3,8 @@
 # scenario, step and line are jq regexes (test/1) on the scenario name and the compare report's diff step and line.
 # id	scenario	what	step	line
 P2-DV-31	.	sql	document	^1 vs 0: SELECT document_id, attachment_hash, short_id, media_type, byte_size, storage_key, kind, filename FROM <schema>\.attachments WHERE bank_id = \$1 AND document_id = ANY\(\$2::text\[\]\) ORDER BY document_id, created_at$
+DV-04	^S30-	response	probe-v1-version	^\$\.features\.(document_export_api|document_import_api|file_upload_api|knowledge_banks): A true, B false$
+P5-DV-18	^M03b-	sql	^06-restart_server$	^7 vs 3: SELECT 1 FROM <schema>\.memory_units WHERE bank_id = \$1 AND updated_at > \$2 LIMIT 1$
+P5-DV-18	^M03b-	sql	^06-restart_server$	^8 vs 3: SELECT MAX\(updated_at\) FROM <schema>\.memory_units WHERE bank_id = \$1$
+P5-DV-18	^M03b-	sql	^06-restart_server$	^5 vs 0: SELECT id, bank_id, name, source_query, content, tags, last_refreshed_at, .* AS is_page FROM <schema>\.mental_models mm WHERE bank_id = \$1 AND id = \$2$
+P5-DV-18	^M03b-	sql	^06-restart_server$	^0 vs 5: SELECT name FROM <schema>\.mental_models WHERE bank_id = \$1 AND id = \$2$
