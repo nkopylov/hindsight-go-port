@@ -578,6 +578,7 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
 - Выход: `internal/memories/curation`, хендлеры двух маршрутов (снимают 501 фазы 1, её DV-15).
 - Проверка: сценарии `corpus/retain/curation-*.yaml` — по одному на режим правки и на reprocess — в G2.3
   (MockLLM + devstub): ответы и дамп равны Python.
+- Факт (2026-12-13): сделана в P5.32 (`docs/reports/phase-5/P5.32.md`); сценарии `corpus/retain/curation-*.yaml`.
 
 **P2.31 — Минимальный воркер** [P2.30] [CLOUD-OK, 1.5]
 - Вход: 07 §3.1–3.7, §4.4–4.5 (только успешный путь и `failed`), §14; 03 §6.2 (claim дословно); submit фазы 1.
@@ -605,6 +606,7 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
   (outbox-строка).
 - Проверка: фазз `apply_redaction` против оракула 1e6, 0 расхождений; сценарии с `memory_defense` redact и
   block (вкл. семейство `webhook`) в G2.3 — дамп равен Python.
+- Факт (2026-12-13): сделана в P5.32 (`docs/reports/phase-5/P5.32.md`).
 
 **P2.34 — Нестандартные режимы и labels end-to-end** [P2.27c, P2.13, P2.14] [MAC-ONLY запись + CLOUD-OK Go, 1.5]
 - Вход: 09 §2.1 (режимы), 04 §6.3 (labels), 04 §3.2 (`retain_chunk_context_tokens>0`,
