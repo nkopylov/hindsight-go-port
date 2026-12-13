@@ -13,17 +13,17 @@ steps:
   - name: find-cello
     http:
       method: GET
-      path: "/v1/default/banks/cu-fields/memories/list?q=cello"
+      path: "/v1/default/banks/cu-fields/memories/list?q=cello&type=world"
       capture: {"cello": "items.0.id"}
   - name: find-violins
     http:
       method: GET
-      path: "/v1/default/banks/cu-fields/memories/list?q=violins"
+      path: "/v1/default/banks/cu-fields/memories/list?q=violins&type=world"
       capture: {"violins": "items.0.id"}
   - name: find-pianos
     http:
       method: GET
-      path: "/v1/default/banks/cu-fields/memories/list?q=pianos"
+      path: "/v1/default/banks/cu-fields/memories/list?q=pianos&type=world"
       capture: {"pianos": "items.0.id"}
   - name: edit-text
     http:

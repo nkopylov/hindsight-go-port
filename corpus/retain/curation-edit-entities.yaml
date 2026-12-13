@@ -18,12 +18,12 @@ steps:
   - name: find-referral
     http:
       method: GET
-      path: "/v1/default/banks/cu-entities/memories/list?q=referred"
+      path: "/v1/default/banks/cu-entities/memories/list?q=referred&type=world"
       capture: {"referral": "items.0.id"}
   - name: find-visit
     http:
       method: GET
-      path: "/v1/default/banks/cu-entities/memories/list?q=visited"
+      path: "/v1/default/banks/cu-entities/memories/list?q=visited&type=world"
       capture: {"visit": "items.0.id"}
   - name: entities-before
     http:

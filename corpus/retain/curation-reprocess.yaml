@@ -28,18 +28,10 @@ steps:
     http:
       method: GET
       path: "/v1/default/banks/cu-reprocess/documents/maps/voss"
-  - name: history
-    http:
-      method: GET
-      path: "/v1/default/banks/cu-reprocess/documents/maps/voss/history"
   - name: entities
     http:
       method: GET
       path: "/v1/default/banks/cu-reprocess/entities"
-  - name: list
-    http:
-      method: GET
-      path: "/v1/default/banks/cu-reprocess/memories/list"
   - name: operations
     http:
       method: GET

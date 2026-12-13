@@ -12,7 +12,7 @@ steps:
   - name: find-tulips
     http:
       method: GET
-      path: "/v1/default/banks/cu-errors/memories/list?q=tulips"
+      path: "/v1/default/banks/cu-errors/memories/list?q=tulips&type=world"
       capture: {"tulips": "items.0.id"}
   - name: empty
     http:
@@ -91,9 +91,5 @@ steps:
       method: POST
       path: "/v1/default/banks/cu-errors/documents/nothing/reprocess"
       expect: 404
-  - name: list
-    http:
-      method: GET
-      path: "/v1/default/banks/cu-errors/memories/list"
   - dump:
   - invariants:

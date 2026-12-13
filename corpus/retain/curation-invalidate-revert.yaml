@@ -14,17 +14,17 @@ steps:
   - name: find-storm
     http:
       method: GET
-      path: "/v1/default/banks/cu-archive/memories/list?q=Storm"
+      path: "/v1/default/banks/cu-archive/memories/list?q=Storm&type=world"
       capture: {"storm": "items.0.id"}
   - name: find-flood
     http:
       method: GET
-      path: "/v1/default/banks/cu-archive/memories/list?q=flooded"
+      path: "/v1/default/banks/cu-archive/memories/list?q=flooded&type=world"
       capture: {"flood": "items.0.id"}
   - name: find-rebuilt
     http:
       method: GET
-      path: "/v1/default/banks/cu-archive/memories/list?q=rebuilt"
+      path: "/v1/default/banks/cu-archive/memories/list?q=rebuilt&type=world"
       capture: {"rebuilt": "items.0.id"}
   - name: causal-links
     sql: |

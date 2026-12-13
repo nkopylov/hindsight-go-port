@@ -3,6 +3,7 @@ package binding
 import (
 	"fmt"
 	"math"
+	"math/big"
 	"strconv"
 	"time"
 
@@ -103,6 +104,13 @@ func (v *validator) datetime(s *Schema, in any) (any, []ErrorDetail) {
 			return nil, []ErrorDetail{newErr("datetime_parsing", in, ctx("error", msg))}
 		}
 		return d, nil
+	case *big.Int:
+		v.seen(lax)
+		msg := errDateTooLarge
+		if x.Sign() < 0 {
+			msg = errDateTooSmall
+		}
+		return nil, []ErrorDetail{newErr("datetime_parsing", in, ctx("error", msg))}
 	}
 	return nil, []ErrorDetail{newErr("datetime_type", in, nil)}
 }
