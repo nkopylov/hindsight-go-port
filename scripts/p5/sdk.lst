@@ -1,0 +1,7 @@
+# Tests of the live SDK files that G5.7 leaves out (plan P5.33, scripts/p5/sdk.sh). Tab-separated.
+# suite	test class or test	reason
+py	TestKnowledgeBanks	knowledge banks are out of scope (D9)
+py	test_inline_image_round_trips_byte_identical	attachments are out of scope (D9)
+ts	TestKnowledgeBanks	knowledge banks are out of scope (D9)
+ts	TestRetainRequestOptions	mocks the generated transport: no request reaches a server
+ts	TestAbortSignal	mocks the generated transport: no request reaches a server
