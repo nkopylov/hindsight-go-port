@@ -14,6 +14,7 @@ import (
 	"net/url"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/version"
@@ -59,17 +60,10 @@ func (e *StatusError) Error() string {
 }
 
 func (e *StatusError) PyClass() string { return "UpstreamHTTPError" }
+func (e *StatusError) StatusCode() int { return e.Code }
 
 // TransportError is a request that got no complete answer.
-type TransportError struct {
-	Class string
-	Msg   string
-	Err   error
-}
-
-func (e *TransportError) Error() string   { return e.Msg }
-func (e *TransportError) Unwrap() error   { return e.Err }
-func (e *TransportError) PyClass() string { return e.Class }
+type TransportError = llm.TransportError
 
 // IsTransient reports whether a retry can help: a 5xx, 408, 409, 425 or 429 answer, or a transport
 // failure.

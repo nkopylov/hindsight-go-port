@@ -264,6 +264,10 @@ func (e *SearchError) Error() string {
 
 func (e *SearchError) PyClass() string { return "RuntimeError" }
 
+// Cause is the failure of the search stage. It is not Unwrap: a deadline inside the search must
+// not read as the caller's own.
+func (e *SearchError) Cause() error { return e.Err }
+
 func pyClass(err error) string {
 	var c interface{ PyClass() string }
 	if errors.As(err, &c) {

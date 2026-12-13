@@ -86,6 +86,9 @@ func TestErrorClassification(t *testing.T) {
 		{&StatusError{Status: 99, Err: &TransportError{}}, true, false, ""},
 		{&TransportError{Class: "APIConnectionError", Err: &AuthError{}}, true, false, "APIConnectionError"},
 		{fmt.Errorf("ctx: %w", &AuthError{}), false, true, "ProviderAuthError"},
+		{&causeError{&StatusError{Status: 503}}, true, false, "RuntimeError"},
+		{&causeError{&AuthError{}}, false, false, "RuntimeError"},
+		{&causeError{errors.New("x")}, false, false, "RuntimeError"},
 	}
 	for i, c := range cases {
 		if got := IsTransientRemoteError(c.err); got != c.transient {
@@ -99,6 +102,12 @@ func TestErrorClassification(t *testing.T) {
 		}
 	}
 }
+
+type causeError struct{ err error }
+
+func (e *causeError) Error() string   { return "wrapped" }
+func (e *causeError) PyClass() string { return "RuntimeError" }
+func (e *causeError) Cause() error    { return e.err }
 
 func TestJitteredBackoff(t *testing.T) {
 	for _, c := range []struct {

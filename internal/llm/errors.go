@@ -128,7 +128,7 @@ func isTransientStatus(c int) bool {
 // outside, the first link with a verdict decides: a permanent type (content policy, auth) says
 // no; a status code says yes for 5xx and 408/409/425/429; a transport failure says yes.
 func IsTransientRemoteError(err error) bool {
-	for link := err; link != nil; link = errors.Unwrap(link) {
+	for link := err; link != nil; link = causeOf(link) {
 		switch e := link.(type) {
 		case *ContentPolicyError, *AuthError:
 			return false
@@ -142,6 +142,15 @@ func IsTransientRemoteError(err error) bool {
 		}
 	}
 	return false
+}
+
+// causeOf is the error link was raised from: its Cause(), for a type that keeps the cause from
+// errors.Is and errors.As, else what it unwraps to.
+func causeOf(link error) error {
+	if c, ok := link.(interface{ Cause() error }); ok {
+		return c.Cause()
+	}
+	return errors.Unwrap(link)
 }
 
 func isTransportFailure(err error) bool {
