@@ -744,6 +744,9 @@ P5.18 → P5.19 → P5.20 → P5.22/P5.29 → P5.31 → P5.32 → P5.35 ≈ **27
 - Выход: `scripts/gates/phase5.sh` (G5.1–G5.10), `runs/p5/gate-summary.json`, отчёт фазы (ворота, токены записи,
   список отклонений, оставшиеся кандидаты на исправление).
 - Проверка: `scripts/gates/phase5.sh --twice` → код 0, `gate-summary.json` обоих прогонов равны.
+- Факт (2026-12-13): здесь же написаны недостающие `scripts/p5/oracle.sh` (пакеты 5B и 5C; 5A — `phase5a.sh`) и
+  `scripts/p5/prodmode.sh` (G5.11: 36 сценариев, M16 не идёт — H-61). Исключения инвариантов в G5.6 —
+  `scripts/p5/invariants-python.accepted.tsv`, строки красные и на Python. Результат — `docs/reports/phase-5.md`.
 
 ### 4.6 Зависимости и параллельность
 

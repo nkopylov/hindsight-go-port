@@ -21,7 +21,7 @@ checks are run and judged. No layer makes paid LLM calls, except the live smoke 
 | Canary and status on prod | After each rollout, the services are up, the canary retain in `hs-canary` completes, and the prod invariants are 0. | `deploy/familyclaw/status.sh --expect hybrid` (G6.D3) |
 
 Gates combine these layers per phase: `scripts/gate/phase2-*.sh`, `scripts/p3/gate.sh`, `scripts/gates/phase4.sh`
-and `scripts/gates/phase5a.sh`. Each gate writes a `summary.json`.
+and `scripts/gates/phase5.sh`. Each gate writes a `summary.json`.
 
 ## 2. Verifier verdict classes
 
