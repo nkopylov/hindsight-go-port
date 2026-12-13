@@ -9,7 +9,6 @@ import (
 	"strings"
 
 	"github.com/nkopylov/hindsight-go-port/internal/directives"
-	"github.com/nkopylov/hindsight-go-port/internal/documents"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
 	"github.com/nkopylov/hindsight-go-port/internal/mcp/backend"
@@ -95,7 +94,7 @@ func (s *Server) mcpEngine() (*backend.Engine, error) {
 	})
 	return &backend.Engine{
 		E: e, Banks: s.banks, Stats: stats.New(e, s.banks), Memories: memories.New(e, s.banks), Curation: s.curation(),
-		Documents: documents.New(e, s.banks), Operations: s.ops, Directives: directives.New(e, s.banks),
+		Documents: s.documents(), Operations: s.ops, Directives: directives.New(e, s.banks),
 		MentalModels: mm, Pages: pages.New(e, s.banks, mm, rf.EmbedQuery), Recaller: rf.Tools.Recaller, Reflector: rf,
 		Retain: s.RetainEntry(),
 	}, nil

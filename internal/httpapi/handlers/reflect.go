@@ -107,7 +107,6 @@ func (s *Server) reflectService() (*reflect.Service, error) {
 		Tools: &tools.Tools{Names: e.Names, Store: store, MentalModels: mentalmodels.New(e, s.banks, embedDocs),
 			Recaller: recaller, Encoding: enc},
 		ResolveTagGroups: ents.ResolveFuzzyTagGroups, EmbedQuery: embedQuery, LLM: provider, Encoding: enc,
-		Recorder: rec,
 	}
 	return s.reflectSvc, nil
 }

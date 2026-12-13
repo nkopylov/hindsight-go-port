@@ -286,7 +286,6 @@ func (r *Runtime) Run(ctx context.Context, in entry.InternalRequest) (pipeline.R
 		appendRedoLog(ctx, appendDocLabel(in.Items), attempt)
 	}
 	if err != nil {
-		r.Recorder.Flush()
 		return pipeline.Result{}, err
 	}
 	var created []string
@@ -294,7 +293,6 @@ func (r *Runtime) Run(ctx context.Context, in entry.InternalRequest) (pipeline.R
 		created = append(created, l...)
 	}
 	r.Recorder.AttachMemoryIDs(ctx, tc, created, nil)
-	r.Recorder.Flush()
 	return out, nil
 }
 

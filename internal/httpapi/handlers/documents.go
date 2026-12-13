@@ -27,11 +27,17 @@ type documentRoutes struct {
 	svc *documents.Service
 }
 
+func (s *Server) documents() *documents.Service {
+	svc := documents.New(s.d.Engine, s.banks)
+	svc.FlushTraces = s.llmTrace().Flush
+	return svc
+}
+
 func (s *Server) registerDocuments() error {
 	if s.banks == nil {
 		return nil
 	}
-	d := documentRoutes{s: s, svc: documents.New(s.d.Engine, s.banks)}
+	d := documentRoutes{s: s, svc: s.documents()}
 	const doc = "/v1/default/banks/{bank_id}/documents/{document_id:path}"
 	for _, r := range []struct {
 		path string

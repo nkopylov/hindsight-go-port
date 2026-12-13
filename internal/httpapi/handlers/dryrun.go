@@ -188,7 +188,6 @@ func (rr *retainer) dryRun(w http.ResponseWriter, r *http.Request, b *binding.Bo
 	op := "retain"
 	tc := llm.OperationTraceContext(ctx, &bankID, &op, nil)
 	got, usage, err := x.FromText(llm.WithTraceContext(ctx, tc), c)
-	rr.rt.Recorder.Flush()
 	if err != nil {
 		fail(err)
 		return

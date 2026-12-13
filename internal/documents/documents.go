@@ -21,6 +21,8 @@ type Service struct {
 	e     *engine.Engine
 	banks *banks.Service
 	store *pg.Store
+	// FlushTraces, when set, writes the process's buffered llm_requests rows.
+	FlushTraces func()
 }
 
 func New(e *engine.Engine, b *banks.Service) *Service {

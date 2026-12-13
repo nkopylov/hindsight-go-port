@@ -283,12 +283,9 @@ func messagesValue(msgs []llm.Message) []any {
 func (r *Recorder) buffer1(schema string, rec *record) {
 	r.mu.Lock()
 	r.buffer = append(r.buffer, bufferedRow{schema, rec})
-	var batch []bufferedRow
 	if len(r.buffer) >= r.MaxRows {
-		batch = r.take()
-	}
-	startTimer := batch == nil && !r.flushScheduled
-	if startTimer {
+		r.writeBuffered()
+	} else if !r.flushScheduled {
 		r.flushScheduled = true
 		stop := make(chan struct{})
 		r.stopTimer = stop
@@ -299,7 +296,12 @@ func (r *Recorder) buffer1(schema string, rec *record) {
 		r.markWritten(*rec.traceID)
 	}
 	r.mu.Unlock()
-	if batch != nil {
+}
+
+// writeBuffered starts the write of the buffer; r.mu is held, so a Flush that finds the buffer
+// empty also finds the pending write.
+func (r *Recorder) writeBuffered() {
+	if batch := r.take(); len(batch) > 0 {
 		r.writes.schedule(func() { r.writeBatch(batch) })
 	}
 }
@@ -341,14 +343,12 @@ func (r *Recorder) markWritten(traceID string) {
 	}
 }
 
-// Flush writes every buffered row now and waits for the batch writes already under way.
+// Flush writes every buffered row now and waits for the pending writes, an armed flush timer
+// included (up to FlushInterval).
 func (r *Recorder) Flush() {
 	r.mu.Lock()
-	batch := r.take()
+	r.writeBuffered()
 	r.mu.Unlock()
-	if len(batch) > 0 {
-		r.writeBatch(batch)
-	}
 	r.writes.drain()
 }
 
@@ -361,11 +361,8 @@ func (r *Recorder) FlushOnShutdown() {
 	}
 	r.stopTimer = nil
 	r.flushScheduled = false
-	batch := r.take()
+	r.writeBuffered()
 	r.mu.Unlock()
-	if len(batch) > 0 {
-		r.writes.schedule(func() { r.writeBatch(batch) })
-	}
 	done := make(chan struct{})
 	go func() {
 		r.writes.drain()

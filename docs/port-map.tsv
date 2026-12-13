@@ -2637,3 +2637,4 @@ internal/retain/pipeline.Pipeline.screen	engine/retain/orchestrator.py:1846	P5.3
 internal/retain/pipeline.Pipeline.fireDefense	engine/retain/orchestrator.py:352	P5.32
 internal/retain/pipeline.Pipeline.auditDefense	engine/retain/orchestrator.py:424	P5.32
 internal/retain/pipeline.alignResult	engine/retain/orchestrator.py:1919	P5.32
+internal/documents.Service.FlushTraces	engine/memory_engine.py:11820	P5.36

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -136,4 +137,29 @@ func TestBufferWithoutPool(t *testing.T) {
 	if !strings.HasPrefix(LockedInIDOrder(`"s".llm_requests`, "bank_id = $1"), `WITH target AS MATERIALIZED (SELECT id FROM "s".llm_requests WHERE bank_id = $1 ORDER BY id FOR UPDATE)`) {
 		t.Error("lock CTE")
 	}
+}
+
+// The memory-id patch of one request follows its own Flush, so that Flush must also wait for rows another
+// request's Flush is still writing.
+func TestFlushWaitsForTheRowsOfAnotherFlush(t *testing.T) {
+	writing, release := make(chan struct{}), make(chan struct{})
+	var once sync.Once
+	r := NewRecorder(&config.StaticConfig{LLMTraceEnabled: true}, func() *pool.Pool {
+		once.Do(func() { close(writing) })
+		<-release
+		return nil
+	}, fq.Names{Configured: "public"}, clock.NewFixed(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)))
+	r.flushScheduled = true // the timer has fired: no pending timer holds the second Flush
+	r.RecordLLMCall(context.Background(), llm.CallRecord{Scope: "memory"})
+	go r.Flush()
+	<-writing
+	done := make(chan struct{})
+	go func() { r.Flush(); close(done) }()
+	select {
+	case <-done:
+		t.Error("Flush returned while the rows were still being written")
+	case <-time.After(200 * time.Millisecond):
+	}
+	close(release)
+	<-done
 }
