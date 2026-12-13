@@ -5,14 +5,11 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"unicode/utf8"
 
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"pgregory.net/rapid"
 )
-
-func validText(s string) bool { return utf8.ValidString(s) }
 
 func intp(n int) *int { return &n }
 

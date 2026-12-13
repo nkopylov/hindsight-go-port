@@ -174,7 +174,7 @@ func loadCases(t *testing.T) []resolutionCase {
 	if err != nil {
 		t.Skipf("reference checkout: %v", err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	var out []resolutionCase
 	sc := bufio.NewScanner(f)
 	sc.Buffer(make([]byte, 1<<20), 1<<20)

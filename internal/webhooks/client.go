@@ -166,7 +166,7 @@ func (c *Client) Request(ctx context.Context, method, rawURL string, header http
 		}
 		return nil, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	raw, err := readWithIdleTimeout(resp.Body, timeout)
 	if err != nil {
 		return nil, err
@@ -284,7 +284,7 @@ func readWithIdleTimeout(r io.Reader, timeout time.Duration) ([]byte, error) {
 			}
 		case <-time.After(timeout):
 			if c, ok := r.(io.Closer); ok {
-				c.Close()
+				_ = c.Close()
 			}
 			return nil, fmt.Errorf("%w after %s", errReadTimeout, timeout)
 		}

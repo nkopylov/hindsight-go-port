@@ -344,7 +344,7 @@ func (b *builder) split(f *features, members []int, depth int, ancestors map[int
 		}
 	}
 	kept := slices.Compact(slices.Sorted(slices.Values(labels)))
-	if len(kept) < 2 && !(leftovers && kept[0] != rest) {
+	if len(kept) < 2 && (!leftovers || kept[0] == rest) {
 		return nd
 	}
 	nd.children = nil

@@ -212,8 +212,8 @@ func TestStartJitter(t *testing.T) {
 			t.Fatal("ticked before the delay")
 		}
 		fake.Advance(30 * time.Second)
-		deadline := time.Now().Add(5 * time.Second)
-		for c.get() == 0 && time.Now().Before(deadline) {
+		deadline := clock.MonoNow().Add(5 * time.Second)
+		for c.get() == 0 && clock.MonoNow().Before(deadline) {
 			time.Sleep(5 * time.Millisecond)
 		}
 		if c.get() != 1 {
@@ -224,12 +224,12 @@ func TestStartJitter(t *testing.T) {
 
 func waitTimer(t *testing.T, f *clock.Fake) {
 	t.Helper()
-	deadline := time.Now().Add(5 * time.Second)
+	deadline := clock.MonoNow().Add(5 * time.Second)
 	for {
 		if _, ok := f.Next(); ok {
 			return
 		}
-		if time.Now().After(deadline) {
+		if clock.MonoNow().After(deadline) {
 			t.Fatal("no timer armed")
 		}
 		time.Sleep(2 * time.Millisecond)
@@ -253,8 +253,8 @@ func TestStartIsIdempotentAndNeedsAJob(t *testing.T) {
 	if l.done != first {
 		t.Fatal("a second Start replaced the running loop")
 	}
-	deadline := time.Now().Add(5 * time.Second)
-	for c.get() == 0 && time.Now().Before(deadline) {
+	deadline := clock.MonoNow().Add(5 * time.Second)
+	for c.get() == 0 && clock.MonoNow().Before(deadline) {
 		time.Sleep(5 * time.Millisecond)
 	}
 	l.Stop()
@@ -292,9 +292,9 @@ func TestStop(t *testing.T) {
 			close(finished)
 		})
 		<-started
-		t0 := time.Now()
+		t0 := clock.MonoNow()
 		stopWithin(t, l, 2*time.Second)
-		if time.Since(t0) >= time.Second {
+		if clock.Since(t0) >= time.Second {
 			t.Fatal("stop waited on the job")
 		}
 		select {

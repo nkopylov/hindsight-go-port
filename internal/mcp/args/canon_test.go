@@ -1,3 +1,5 @@
+//go:build oracle
+
 package args
 
 import (
@@ -16,14 +18,6 @@ func om(kv ...any) *pyjson.OrderedMap {
 		m.Set(kv[i].(string), kv[i+1])
 	}
 	return m
-}
-
-func dumps(v any) string {
-	s, err := pyjson.Dumps(v, pyjson.Options{})
-	if err != nil {
-		panic(err)
-	}
-	return s
 }
 
 // canon is the decoded struct in the oracle's normal form: the bound keyword arguments in schema

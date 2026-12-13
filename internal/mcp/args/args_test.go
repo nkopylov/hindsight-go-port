@@ -10,7 +10,16 @@ import (
 	"testing"
 
 	"github.com/nkopylov/hindsight-go-port/internal/mcp/catalog"
+	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 )
+
+func dumps(v any) string {
+	s, err := pyjson.Dumps(v, pyjson.Options{})
+	if err != nil {
+		panic(err)
+	}
+	return s
+}
 
 type wireCall struct {
 	file, note string

@@ -150,7 +150,7 @@ func (rr *retainer) dryRun(w http.ResponseWriter, r *http.Request, b *binding.Bo
 		return
 	}
 	if v, ok := overrides["retain_extract_causal_links"].(bool); ok {
-		xs.Prompt.ExtractCausalLinks, xs.Config.CausalLinks = v, v
+		xs.Prompt.ExtractCausalLinks, xs.CausalLinks = v, v
 	}
 	if v, ok := overrides["llm_output_language"].(string); ok {
 		xs.Prompt.OutputLanguage = v

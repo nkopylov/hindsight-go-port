@@ -439,28 +439,13 @@ json.dump(out,sys.stdout)`
 	}
 }
 
-var idnaRunes = []rune("abcxyz019-._~%:éüßİıǅΣσςЖжйー中文字例えテスト١٢٧٠۴अ" +
-	"\u05d0\u05d1\u0627\u0628\u0300\u0301\u200d\u200c\u00ad\u3002\uff0e\uff61\uff10\uff11\uff41" +
-	"\u2460\u00b2\u2100\uff0f\u2603\U0001f600\ufb01\u1e9e\u0130\u03c2\ufdd0\ue000\u2028\u00a0\u180e")
-
-func randUnicodeHost(r *rand.Rand) string {
-	var b strings.Builder
-	if r.IntN(4) == 0 {
-		b.WriteString("xn--")
-	}
-	for range 1 + r.IntN(10) {
-		b.WriteRune(idnaRunes[r.IntN(len(idnaRunes))])
-	}
-	return b.String()
-}
-
 func randURL(r *rand.Rand, unicode bool) string {
 	pick := func(xs ...string) string { return xs[r.IntN(len(xs))] }
 	scheme := pick("http", "https", "HTTP", "HtTpS", "ftp", "file", "", "h", "2130706433", "ws", "http+x")
 	host := randHost(r)
 	if unicode {
 		host = pick("bücher.de", "１２７．０．０．１", "☃.com", "xn--bcher-kva.de", "xn--127-.xn--0-.xn--0-.xn--1-",
-			"exa​mple.com", "ＥＸＡＭＰＬＥ.com", "ex­ample.com", "例え.テスト", "ab℀c", "a／b",
+			"exa\u200bmple.com", "ＥＸＡＭＰＬＥ.com", "ex\u00adample.com", "例え.テスト", "ab℀c", "a／b",
 			"xn--", "xn--a-", "XN--N3H.com", "ﬁ.com", "١٢٧.٠.٠.١", "1.2.3.4%é١", "[fe80::1%é]", "a.xn--zz", "ß.de",
 			"İ.com", "ǅ.com", "a。b", "̀a.com") + pick("", "", ".", ":80", ":٨٠")
 	}

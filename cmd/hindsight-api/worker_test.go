@@ -322,11 +322,11 @@ func TestWorkerCloseWithin(t *testing.T) {
 
 	release := make(chan struct{})
 	defer close(release)
-	start := time.Now()
+	start := clock.MonoNow()
 	if closeWithin(func() { <-release }, 50*time.Millisecond, 50*time.Millisecond) {
 		t.Fatal("stuck close reported as finished")
 	}
-	if d := time.Since(start); d > 2*time.Second {
+	if d := clock.Since(start); d > 2*time.Second {
 		t.Fatalf("closeWithin held %v", d)
 	}
 

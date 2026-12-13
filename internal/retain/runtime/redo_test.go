@@ -5,6 +5,8 @@ import (
 	"errors"
 	"testing"
 	"time"
+
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
 )
 
 func TestAppendRedoPause(t *testing.T) {
@@ -41,11 +43,11 @@ func TestAppendRedoPause(t *testing.T) {
 func TestAppendRedoWaitStopsOnCancel(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	start := time.Now()
+	start := clock.MonoNow()
 	if err := appendRedoWait(ctx, 3); !errors.Is(err, context.Canceled) {
 		t.Fatalf("err %v, want context.Canceled", err)
 	}
-	if el := time.Since(start); el > 100*time.Millisecond {
+	if el := clock.Since(start); el > 100*time.Millisecond {
 		t.Fatalf("waited %v after cancel", el)
 	}
 	if err := appendRedoWait(context.Background(), 1); err != nil {

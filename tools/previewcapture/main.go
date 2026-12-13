@@ -192,7 +192,7 @@ func captureCases(ctx context.Context, client *http.Client, base string, keep fu
 				if err != nil {
 					return nil, err
 				}
-				if status/100 != 2 && !(skipUnported && status == http.StatusNotImplemented) {
+				if status/100 != 2 && (!skipUnported || status != http.StatusNotImplemented) {
 					return nil, fmt.Errorf("%s setup %s %s: %d %s", c.Name, s.Method, s.Path, status, body)
 				}
 			}

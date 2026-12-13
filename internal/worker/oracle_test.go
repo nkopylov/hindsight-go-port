@@ -5,6 +5,7 @@ package worker
 import (
 	"context"
 	"encoding/json"
+	"flag"
 	"math"
 	"math/rand/v2"
 	"os"
@@ -17,6 +18,8 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors/errspec"
 )
+
+var updateMatrix = flag.Bool("update-matrix", false, "rewrite the dispatch matrix golden from the Python oracle")
 
 // TestOracleDispatchMatrix runs every matrix cell on Python and Go and compares them; with
 // -update-matrix it rewrites the golden TestDispatchMatrix reads.

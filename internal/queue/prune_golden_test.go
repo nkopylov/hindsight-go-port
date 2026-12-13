@@ -63,7 +63,7 @@ func TestGoldenSQLPruneTerminalOperations(t *testing.T) {
 
 func TestPruneTerminalOperationsNoCandidates(t *testing.T) {
 	rec := &recorder{}
-	n, err := PruneTerminalOperations(context.Background(), rec, `"public".async_operations`, time.Now(), 10)
+	n, err := PruneTerminalOperations(context.Background(), rec, `"public".async_operations`, time.Unix(0, 0), 10)
 	if err != nil || n != 0 || len(rec.calls) != 1 {
 		t.Fatalf("n=%d err=%v calls=%d, want one candidate query and nothing else", n, err, len(rec.calls))
 	}

@@ -65,7 +65,7 @@ func mustURLError(t *testing.T, err error, contains string) {
 
 func echoHost(w http.ResponseWriter, r *http.Request) {
 	body, _ := io.ReadAll(r.Body)
-	fmt.Fprintf(w, "INTERNAL_SECRET host=%s method=%s query=%s body=%s", r.Host, r.Method, r.URL.RawQuery, body)
+	_, _ = fmt.Fprintf(w, "INTERNAL_SECRET host=%s method=%s query=%s body=%s", r.Host, r.Method, r.URL.RawQuery, body)
 }
 
 func stubServer(t *testing.T, h http.HandlerFunc) (string, string) {
@@ -216,7 +216,7 @@ func TestGuardedWebhookClient(t *testing.T) {
 		var seen []string
 		_, port := stubServer(t, func(w http.ResponseWriter, r *http.Request) {
 			seen = append(seen, r.URL.Path)
-			io.WriteString(w, "INTERNAL_SECRET")
+			_, _ = io.WriteString(w, "INTERNAL_SECRET")
 		})
 		url := "http://innocent.test:" + port + "/internal"
 		if err := ValidateURLSyntax(url, none); err != nil {
@@ -258,7 +258,7 @@ func TestGuardedWebhookClient(t *testing.T) {
 		base, _ := stubServer(t, echoHost)
 		proxy, _ := stubServer(t, func(w http.ResponseWriter, r *http.Request) {
 			proxied = append(proxied, r.URL.String())
-			io.WriteString(w, "via proxy")
+			_, _ = io.WriteString(w, "via proxy")
 		})
 		t.Setenv("HTTP_PROXY", proxy)
 		t.Setenv("NO_PROXY", "")
@@ -305,7 +305,7 @@ func TestGuardedWebhookClient(t *testing.T) {
 	t.Run("test_non_2xx_carries_status_and_body", func(t *testing.T) {
 		base, _ := stubServer(t, func(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(503)
-			io.WriteString(w, "try later")
+			_, _ = io.WriteString(w, "try later")
 		})
 		_, err := send(t, NewClient(loop, nil), "GET", base, nil, nil)
 		var ue *UpstreamHTTPError

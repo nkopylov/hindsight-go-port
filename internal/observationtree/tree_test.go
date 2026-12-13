@@ -89,7 +89,7 @@ func realisticBank(t *testing.T, name string) []Observation {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	zr, err := gzip.NewReader(f)
 	if err != nil {
 		t.Fatal(err)
@@ -316,7 +316,7 @@ func TestASmallSubjectAmongTheLeftoversGetsItsOwnFile(t *testing.T) {
 			}
 		}
 	}
-	if len(where) != 1 || !(where["retryx.md"] || where["max-attempts.md"]) {
+	if len(where) != 1 || (!where["retryx.md"] && !where["max-attempts.md"]) {
 		t.Fatalf("small subject in %v", where)
 	}
 	if !strings.Contains(IterFiles(tree)[0].Content, "retryx") {

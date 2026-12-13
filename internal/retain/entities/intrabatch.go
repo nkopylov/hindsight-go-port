@@ -107,7 +107,6 @@ func pyStop(stop, n int) int {
 // the same sequence of adds.
 type intSet struct {
 	table []int
-	used  bool
 	fill  int
 }
 

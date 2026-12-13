@@ -3,7 +3,6 @@ package worker
 import (
 	"context"
 	"encoding/json"
-	"flag"
 	"os"
 	"reflect"
 	"testing"
@@ -17,8 +16,6 @@ import (
 )
 
 const matrixGolden = "../../testdata/errors/dispatch_matrix.json"
-
-var updateMatrix = flag.Bool("update-matrix", false, "rewrite the dispatch matrix golden from the Python oracle")
 
 var matrixNow = time.Date(2026, 3, 14, 12, 0, 0, 0, time.UTC)
 
