@@ -50,6 +50,8 @@ MCP = REPO / "testdata" / "mcp"
 REQUESTS = REPO / "testdata" / "requests"
 OLD_MCP = REPO / "docs" / "research" / "02-mcp-goldens"
 REF_PY = REPO / ".venv-ref" / "bin" / "python"
+# Files of testdata/mcp with another generator (tools/mcpcapture) or written by hand: neither compared nor removed.
+FOREIGN = {MCP: ("calls.yaml", "unit-prodfreeze-fail.txt", "kb-off/edge-cases/")}
 
 # 04 §13 p.2: mode x causal x string-pattern x optional dims x labels
 RETAIN_AXES: dict[str, tuple[str, ...]] = {
@@ -1159,9 +1161,14 @@ def diff_vs_old(out: Path) -> str:
 # ---------------------------------------------------------------- driver
 
 
+def own_files(want: Path) -> set[Path]:
+    files = {p.relative_to(want) for p in want.rglob("*") if p.is_file()}
+    return {f for f in files if not f.as_posix().startswith(FOREIGN.get(want, ()))}
+
+
 def compare_trees(want: Path, got: Path) -> list[str]:
     problems = []
-    want_files = {p.relative_to(want) for p in want.rglob("*") if p.is_file()} if want.exists() else set()
+    want_files = own_files(want)
     got_files = {p.relative_to(got) for p in got.rglob("*") if p.is_file()}
     for rel in sorted(got_files - want_files):
         problems.append(f"missing in {want.relative_to(REPO)}: {rel}")
@@ -1211,9 +1218,9 @@ def main() -> int:
             print("check: ok")
             return 0
         for want, got in targets:
-            if want.exists():
-                shutil.rmtree(want)
-            shutil.copytree(got, want)
+            for rel in own_files(want):
+                (want / rel).unlink()
+            shutil.copytree(got, want, dirs_exist_ok=True)
             print(f"wrote {want.relative_to(REPO)}")
         return 0
     except Fail as e:

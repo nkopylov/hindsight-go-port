@@ -22,6 +22,7 @@ type Config struct {
 func f() { stale := true; log("stale mental model"); x.RefreshMentalModel(ctx); _ = "case \\"refresh_mental_model\\":" }
 func g() { if t.Type == "refresh_mental_model" && t.HasOperation { return } }
 func (e *Executor) wallTimeout() {}
+func i() { log("mentalmodels.New(e).ComputeIsStale("); stale, _ = l.mentalModelIsStale(ctx, b, id) }
 type MentalModelRefreshError struct{ Msg string }
 type WallTimeoutError struct{ Message string }
 type StaleError struct{}
@@ -49,7 +50,8 @@ POS = {
                                  'type Deps struct {\n\tRefresher tasks.MentalModelRefresher\n}'],
     "cron-staleness": ['type StalenessChecker interface {\n\tIsStale(ctx context.Context, id string) (bool, error)\n}',
                        'type I interface {\n\tIsStale(ctx context.Context) (bool, error)\n}',
-                       'type Loop struct {\n\tStaleness StalenessChecker\n}'],
+                       'type Loop struct {\n\tStaleness StalenessChecker\n}',
+                       'func (l *Loop) f() {\n\tstale, err = mentalmodels.New(e, nil, nil).ComputeIsStale(ctx, c.Conn, bankID, r)'],
 }
 
 bad = 0
