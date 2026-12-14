@@ -3,6 +3,7 @@
 #   harness/scripted/record.sh R01 R02 ...      (default: every scenario with a rulebook)
 # Per scenario: the stub runs with harness/scripted/rulebooks/<id>.py, hsrun records Python into
 # testdata/cassettes/p5/<scenario>/, the stub's rule hits go to testdata/cassettes/p5/<scenario>/stub/.
+# P5_RELAY=<hsfakellm binary> puts hsfakellm -relay before the stub, for a profile on the Anthropic provider.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
@@ -42,11 +43,21 @@ for id in "${ids[@]}"; do
   if ! curl -fs "http://127.0.0.1:$port/health" >/dev/null 2>&1; then
     echo "stub for $scen did not start:" >&2; tail -20 "$logs/stdout.log" >&2; rc=1; continue
   fi
+  upstream=http://127.0.0.1:$port/v1
+  relay=
+  if [ -n "${P5_RELAY:-}" ]; then
+    rport=$(free_port)
+    "$P5_RELAY" -port "$rport" -relay "$upstream" > "$logs/relay.log" 2>&1 &
+    relay=$!
+    for _ in $(seq 100); do curl -fs "http://127.0.0.1:$rport/health" >/dev/null 2>&1 && break; sleep 0.1; done
+    upstream=http://127.0.0.1:$rport/v1
+  fi
   set +e
-  "$hsrun" run --server python --profile "$profile" --mode record --upstream "http://127.0.0.1:$port/v1" \
+  "$hsrun" run --server python --profile "$profile" --mode record --upstream "$upstream" \
     --recordings "$recordings" --scenario "$scen" --out "$out/$scen" ${flags[@]+"${flags[@]}"}
   status=$?
   set -e
+  [ -z "$relay" ] || kill "$relay" 2>/dev/null || true
   kill "$stub" 2>/dev/null || true
   wait "$stub" 2>/dev/null || true
   cp "$logs/hits.jsonl" "$logs/rules.json" "$cas/stub/" 2>/dev/null || true

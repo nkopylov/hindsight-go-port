@@ -18,6 +18,7 @@ import contextvars
 import importlib.util
 import json
 import os
+import re
 import sys
 import threading
 from pathlib import Path
@@ -26,6 +27,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "harness" / "systest"))
 
 BUILTIN_RULES = 1
+_ONE_SHAPE_RX = re.compile(
+    r"Call `([^`]+)` now[^\n]*\. Reply with one JSON object|functions this turn allows \(([^)]*)\)\. Reply with one JSON object"
+)
 
 
 def _load(path: Path):
@@ -76,6 +80,22 @@ def main() -> int:
         return provider_error(message, code=code, status=status, retry_after_seconds=retry_after_seconds)
 
     stub_server._provider_error = scripted_error
+
+    schema_tool_turn = stub_server._schema_tool_turn
+
+    def one_shape_turn(body):
+        # Claude gets one schema with every declared function on each turn (``as_call``), so what the turn
+        # may call is in its request only.
+        turn = schema_tool_turn(body)
+        if turn is None or turn.named:
+            return turn
+        asked = _ONE_SHAPE_RX.findall(body["messages"][-1]["content"])
+        if not asked:
+            return turn
+        named, allowed = asked[-1]
+        return stub_server.SchemaToolTurn(tools=tuple(re.findall(r"`([^`]+)`", allowed)) or (named,), named=False)
+
+    stub_server._schema_tool_turn = one_shape_turn
 
     stubs = Stubs()
     _load(args.rulebook).install(stubs)
