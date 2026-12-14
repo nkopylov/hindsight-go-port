@@ -6,13 +6,13 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
-	"github.com/nkopylov/hindsight-go-port/internal/llm/mock"
-	"github.com/nkopylov/hindsight-go-port/internal/llm/openaicompat"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/providers"
 )
 
 // NewLLM is the reflect model: the configured provider with the reflect call defaults and timeout,
 // the permits and rec (nil: untraced). Provider "none" gives nil.
-func NewLLM(s *config.StaticConfig, clk clock.Clock, rec llm.Recorder) (*llm.Provider, error) {
+func NewLLM(c *config.Config, clk clock.Clock, rec llm.Recorder) (*llm.Provider, error) {
+	s := &c.Static
 	if s.LLMProvider == "none" {
 		return nil, nil
 	}
@@ -24,30 +24,10 @@ func NewLLM(s *config.StaticConfig, clk clock.Clock, rec llm.Recorder) (*llm.Pro
 		return nil, err
 	}
 	defaults := llm.ResolveOperationDefaults(s).Reflect
-	p := &llm.Provider{Defaults: defaults, StrictSchema: s.LLMStrictSchema, Permits: permits, Recorder: rec}
-	if s.LLMProvider == "mock" {
-		m := mock.New("mock", s.LLMModel)
-		if rec != nil {
-			m.Recorder = rec
-		}
-		p.Name, p.Model, p.Impl = "mock", s.LLMModel, m
-		return p, nil
-	}
-	o, err := openaicompat.OptionsFromConfig(s)
+	impl, name, model, err := providers.New(c, defaults.Timeout, clk, rec)
 	if err != nil {
 		return nil, err
 	}
-	if defaults.Timeout != nil {
-		o.Timeout = *defaults.Timeout
-	}
-	l, err := openaicompat.New(o)
-	if err != nil {
-		return nil, err
-	}
-	if rec != nil {
-		l.Recorder = rec
-	}
-	l.Clock = clk
-	p.Name, p.Model, p.Impl = o.Provider, o.Model, l
-	return p, nil
+	return &llm.Provider{Name: name, Model: model, Impl: impl, Defaults: defaults, StrictSchema: s.LLMStrictSchema,
+		Permits: permits, Recorder: rec}, nil
 }

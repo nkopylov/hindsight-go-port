@@ -19,8 +19,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/entitylabels"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
-	"github.com/nkopylov/hindsight-go-port/internal/llm/mock"
-	"github.com/nkopylov/hindsight-go-port/internal/llm/openaicompat"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/providers"
 	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
@@ -88,32 +87,10 @@ type Runtime struct {
 // (nil: untraced).
 func LLMImpl(e *engine.Engine, clk clock.Clock, rec llm.Recorder) (impl llm.Interface, name, model string, err error) {
 	s := &e.Config.Static
-	if s.LLMProvider == "mock" {
-		m := mock.New("mock", s.LLMModel)
-		if rec != nil {
-			m.Recorder = rec
-		}
-		return m, "mock", s.LLMModel, nil
-	}
-	o, err := openaicompat.OptionsFromConfig(s)
-	if err != nil {
-		return nil, "", "", err
-	}
-	if s.RetainLLMProvider != nil || s.RetainLLMModel != nil || s.RetainLLMBaseURL != nil || s.RetainLLMAPIKey != nil {
+	if s.LLMProvider != "mock" && (s.RetainLLMProvider != nil || s.RetainLLMModel != nil || s.RetainLLMBaseURL != nil || s.RetainLLMAPIKey != nil) {
 		return nil, "", "", errors.New("a separate retain LLM (HINDSIGHT_API_RETAIN_LLM_PROVIDER/MODEL/BASE_URL/API_KEY) is not wired")
 	}
-	if t := llm.ResolveOperationDefaults(s).Retain.Timeout; t != nil {
-		o.Timeout = *t
-	}
-	l, err := openaicompat.New(o)
-	if err != nil {
-		return nil, "", "", err
-	}
-	if rec != nil {
-		l.Recorder = rec
-	}
-	l.Clock = clk
-	return l, o.Provider, o.Model, nil
+	return providers.New(e.Config, llm.ResolveOperationDefaults(s).Retain.Timeout, clk, rec)
 }
 
 // RetainLLM is the retain LLM: the retain call defaults, the permits and the llm_requests

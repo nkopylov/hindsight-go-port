@@ -78,7 +78,7 @@ func (s *Server) reflectService() (*reflect.Service, error) {
 		return nil, err
 	}
 	rec := s.llmTrace()
-	provider, err := reflect.NewLLM(st, e.Clock, rec)
+	provider, err := reflect.NewLLM(e.Config, e.Clock, rec)
 	if err != nil {
 		return nil, err
 	}

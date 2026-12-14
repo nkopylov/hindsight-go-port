@@ -21,7 +21,7 @@ func TestOneLLMCapForAllOperations(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	refl, err := reflect.NewLLM(&e.Config.Static, clock.Real{}, rec)
+	refl, err := reflect.NewLLM(e.Config, clock.Real{}, rec)
 	if err != nil {
 		t.Fatal(err)
 	}

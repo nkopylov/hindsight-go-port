@@ -15,8 +15,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/entities"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
-	"github.com/nkopylov/hindsight-go-port/internal/llm/mock"
-	"github.com/nkopylov/hindsight-go-port/internal/llm/openaicompat"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/providers"
 	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
 	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels/autorefresh"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
@@ -42,28 +41,12 @@ func LLM(e *engine.Engine, clk clock.Clock, rec *llmtrace.Recorder) (*llm.Provid
 		return nil, err
 	}
 	defaults := llm.ResolveOperationDefaults(s).Consolidation
-	p := &llm.Provider{Defaults: defaults, StrictSchema: s.LLMStrictSchema, Permits: permits, Recorder: rec}
-	if s.LLMProvider == "mock" {
-		m := mock.New("mock", s.LLMModel)
-		m.Recorder = rec
-		p.Name, p.Model, p.Impl = "mock", s.LLMModel, m
-		return p, nil
-	}
-	o, err := openaicompat.OptionsFromConfig(s)
+	impl, name, model, err := providers.New(e.Config, defaults.Timeout, clk, rec)
 	if err != nil {
 		return nil, err
 	}
-	if defaults.Timeout != nil {
-		o.Timeout = *defaults.Timeout
-	}
-	l, err := openaicompat.New(o)
-	if err != nil {
-		return nil, err
-	}
-	l.Recorder = rec
-	l.Clock = clk
-	p.Name, p.Model, p.Impl = o.Provider, o.Model, l
-	return p, nil
+	return &llm.Provider{Name: name, Model: model, Impl: impl, Defaults: defaults, StrictSchema: s.LLMStrictSchema,
+		Permits: permits, Recorder: rec}, nil
 }
 
 // New is the engine's consolidation runner: emb embeds observations and recall queries, rec
