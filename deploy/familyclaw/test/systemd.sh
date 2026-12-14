@@ -45,6 +45,8 @@ check "stand-in Python serves :8888 before the deploy" "[ \"\$(code http://127.0
 log=$root/out/df3-systemd
 /bin/rm -rf "$log"
 mkdir -p "$log"
+model=/tmp/ms-marco-MiniLM-L-12-v2
+in_c "mkdir $model"
 "$kit/install.sh" >"$log/install-1.txt" 2>&1 && r=0 || r=$?
 check "install exits 0" "[ $r = 0 ]"
 check "verify: systemd-analyze verify of the installed units" \
@@ -59,6 +61,9 @@ check "Go unit: MemoryMax 400M, runs as openclaw" \
 check "hsfront: recall served by Go, reflect replayed to Python" \
 	"[ \"\$(code -X POST -d {} http://127.0.0.1:8888/v1/default/banks/family/memories/recall)\" = 200 ] && in_c 'curl -s -X POST -d {} http://127.0.0.1:8888/v1/default/banks/family/reflect' | grep -q '\"served_by\": \"python\"' && in_c 'journalctl -u hsfront.service -o cat --no-pager' | grep -F '/reflect\"' | tail -n 1 | grep -q '\"side\":\"python\".*\"go_status\":501'"
 "$kit/status.sh" --expect hybrid >"$log/status-hybrid.txt" 2>&1 && r=0 || r=$?
+check "an emptied reranker model directory is removed by the activation" "in_c '[ ! -e $model ]' && grep -q 'has lost its model file' '$log/install-1.txt'"
+check "the model directory is out of the age cleaning of /tmp" \
+	"in_c 'systemd-tmpfiles --cat-config | grep -qx \"x $model\"'"
 check "status.sh --expect hybrid exits 0" "[ $r = 0 ] && grep -q 'side_go' '$log/status-hybrid.txt' && grep -q 'side_python' '$log/status-hybrid.txt'"
 
 before=$(in_c 'systemctl show -p InvocationID --value hindsight-go.service')

@@ -27,6 +27,7 @@ On the server:
 | `/home/openclaw/.hindsight-go/env` | Go's settings on top of `/home/openclaw/.hindsight-server/env`. `HINDSIGHT_GO_SERVE_MCP=false` makes Go answer 501 on `/mcp`, so hsfront sends MCP to Python (P5-DV-20) |
 | `/home/openclaw/.hindsight-go/worker.env` | Optional, not installed by deploys and kept by them: `HINDSIGHT_GO_WORKER_SKIP_TYPES` (see the consolidation switch below) |
 | `/home/openclaw/.hindsight-go/hsfront.env` | `HSFRONT_PYTHON_ROUTES`: routes pinned to Python. The first deploy installs it empty, and later deploys leave it alone. `pin.sh` changes it. |
+| `/etc/tmpfiles.d/hindsight-flashrank.conf` | Keeps `/tmp/ms-marco-MiniLM-L-12-v2` out of the 30-day `/tmp` cleaning. Python does not start when that directory exists without its model |
 | `hindsight-backup.{service,timer}`, `/usr/local/sbin/hindsight-backup` | Daily at 03:00 UTC: `pg_dump -Fc` into `/root/backups/hindsight`, keeps 14 of each kind |
 
 Tests (local, no server, no keys):

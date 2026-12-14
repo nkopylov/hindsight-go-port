@@ -53,7 +53,7 @@ built_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 go=$(go env GOVERSION) linux/$GOARCH_TARGET
 EOF
 mkdir -p "$build/units/hindsight.service.d" "$build/env" "$build/remote"
-cp "$kit"/units/*.service "$kit"/units/*.timer "$build/units/"
+cp "$kit"/units/*.service "$kit"/units/*.timer "$kit"/units/*.conf "$build/units/"
 cp "$kit"/units/hindsight.service.d/* "$build/units/hindsight.service.d/"
 cp "$kit/env/hindsight-go.env" "$kit/env/hsfront.env" "$build/env/"
 cp "$kit/remote/backup.sh" "$build/remote/"

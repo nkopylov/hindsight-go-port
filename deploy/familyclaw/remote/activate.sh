@@ -30,6 +30,12 @@ install -m 0644 -t "$UNITS" "$stage/units/hindsight-go.service" "$stage/units/hs
 install -d -m 0755 "$DROPIN"
 install -m 0644 -t "$DROPIN" "$stage/units/hindsight.service.d/hybrid-port.conf" "$stage/units/hindsight.service.d/hybrid-port.env"
 install -m 0755 "$stage/remote/backup.sh" /usr/local/sbin/hindsight-backup
+install -m 0644 "$stage/units/hindsight-flashrank.conf" /etc/tmpfiles.d/hindsight-flashrank.conf
+model=/tmp/ms-marco-MiniLM-L-12-v2
+if [ -d "$model" ] && [ ! -s "$model/flashrank-MiniLM-L-12-v2_Q.onnx" ]; then
+	echo "activate: $model has lost its model file; removed, Python fetches it again at start"
+	rm -rf "$model"
+fi
 ln -sfn "releases/$stamp" "$GO_HOME/current.new"
 chown -h openclaw:openclaw "$GO_HOME/current.new"
 mv -T "$GO_HOME/current.new" "$GO_HOME/current"
