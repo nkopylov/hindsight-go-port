@@ -1,0 +1,40 @@
+# The bank's llm_gemini_safety_settings reach every LLM call made for it: extraction, consolidation, the
+# refresh's reflect turns and delta edit, and a reflect. Runs on the profile exact-gemini (P2.14).
+name: G01-gemini-bank-safety
+corpus: p5
+steps:
+  - name: config
+    http:
+      method: PATCH
+      path: /v1/default/banks/p5-g01/config
+      body: {"updates": {"llm_gemini_safety_settings": [{"category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_ONLY_HIGH"}]}}
+  - name: retain-1
+    http:
+      method: POST
+      path: /v1/default/banks/p5-g01/memories
+      body: {"items": [{"content": "Rasmus Ekholm took the night ferry to Tallinn in January.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "p5-g01-1"}], "async": true}
+  - name: create-mm
+    http:
+      method: POST
+      path: /v1/default/banks/p5-g01/mental-models
+      body: {"id": "trips", "name": "Rasmus trips", "source_query": "Where has Rasmus travelled?", "trigger": {"mode": "delta", "refresh_after_consolidation": false}}
+  - advance_clock: {by: 10m}
+  - name: retain-new
+    http:
+      method: POST
+      path: /v1/default/banks/p5-g01/memories
+      body: {"items": [{"content": "Rasmus Ekholm flew to Reykjavik in March for a conference.", "timestamp": "2026-02-25T09:00:00+01:00", "document_id": "p5-g01-2"}], "async": true}
+  - advance_clock: {by: 10m}
+  - name: refresh-delta
+    http:
+      method: POST
+      path: /v1/default/banks/p5-g01/mental-models/trips/refresh
+  - name: get-after-delta
+    http: {method: GET, path: "/v1/default/banks/p5-g01/mental-models/trips?detail=full"}
+  - name: reflect
+    http:
+      method: POST
+      path: /v1/default/banks/p5-g01/reflect
+      body: {"query": "Where has Rasmus travelled?"}
+  - dump:
+  - invariants:

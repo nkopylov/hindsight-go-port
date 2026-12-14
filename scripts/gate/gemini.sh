@@ -3,7 +3,7 @@
 # consolidation, faults) or of hsfakellm -relay before the scripted stub (reflect, mental models), Go replays.
 #   checks    the goldens equal a fresh Python run; unit tests; HS_ORACLE_CASES (2000) random upstreams vs Python
 #   fake      FAKE scenarios of corpus/synthetic and corpus/retain-faults
-#   scripted  SCRIPTED rulebook scenarios of corpus/p5
+#   scripted  SCRIPTED rulebook scenarios of corpus/p5; in G01 every request carries the bank's safety settings
 # A scenario is green when its Go replay has no miss and equals the recording run: requests, answers and dumps.
 #   scripts/gate/gemini.sh [--only checks,fake,scripted] [--scenarios ID,ID] [--out DIR]     DIR default runs/gate-gemini
 set -uo pipefail
@@ -12,7 +12,7 @@ cd "$root" || exit 1
 
 FAKE=(S10 S11 S12 S13 S17 S19 S21j S30 RF01 RF02 RF03 RF04 RF05 RF06 RF07 RF08 RF09 RF10)
 SCRIPTED=(R01 R02 R03 R04 R05 R06 R07 R08 R09 R10 R11 R12 R13 R14 R15 R16 R17 R18 R19 R20 R21
-  M01 M02 M03 M04 M05 M06 M07 M08 M09 M10 M11 M12 M14 M15 M16)
+  M01 M02 M03 M04 M05 M06 M07 M08 M09 M10 M11 M12 M14 M15 M16 G01)
 
 only=checks,fake,scripted
 ids=
@@ -100,6 +100,8 @@ if want scripted; then
       result scripted "$scen" fail "Python recording (log $d/record.log)"
     elif grep -q '"rule": null' "$d/fixtures/p5/$scen/stub/hits.jsonl"; then
       result scripted "$scen" fail "a request no rule answers ($d/fixtures/p5/$scen/stub/hits.jsonl)"
+    elif [ "$id" = G01 ] && grep -rL '"safetySettings"' "$d/fixtures/p5/$scen/chat" | grep -q .; then
+      result scripted "$scen" fail "a request without the bank's safety settings ($d/fixtures/p5/$scen/chat)"
     else
       replayed scripted "$scen" "$d/record/$scen"
     fi
