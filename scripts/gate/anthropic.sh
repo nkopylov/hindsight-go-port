@@ -5,7 +5,7 @@
 #   fake      FAKE scenarios with the schema in the prompt, STRICT ones with output_config
 #   scripted  SCRIPTED rulebook scenarios of corpus/p5
 # A scenario is green when its Python replay (control) and its Go replay have no miss and equal the recording run:
-# requests, answers and dumps.
+# requests, answers and dumps, but for the feature flags of GET /version that the port keeps off (DV-04, in S30).
 #   scripts/gate/anthropic.sh [--only checks,fake,scripted] [--scenarios ID,ID] [--out DIR]     DIR default runs/gate-anthropic
 set -uo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -55,6 +55,14 @@ check() {
   if "$@" >"$out/$name.log" 2>&1; then result checks "$name" pass "$(tail -1 "$out/$name.log")"; else result checks "$name" fail "log $out/$name.log"; fi
 }
 
+# only_dv04 <compare.json>: the runs differ in nothing but the forced-off feature flags
+only_dv04() {
+  jq -e '(.misses // 0) == 0 and (.errors // [] | length) == 0 and (.pairs[0].diffs | length) > 0 and
+    ([.pairs[0].diffs[] | . as $d | $d.lines[] | select(($d.what == "response" and ($d.step | test("probe-v1-version$")) and
+      test("^\\$\\.features\\.(document_export_api|document_import_api|file_upload_api|knowledge_banks): A true, B false$")) | not)] | length) == 0' \
+    "$1" >/dev/null
+}
+
 # replayed <group> <profile> <scenario> <recording run> <fixture root>
 replayed() {
   local group=$1 profile=$2 scen=$3 rec=$4 fx=$5 d=$out/$1/$3 server
@@ -64,7 +72,8 @@ replayed() {
       result "$group" "$scen" fail "$server replay (log $d/$server.log)"
       return
     fi
-    if ! "$bin/hsrun" compare "$rec/$scen" "$d/$server/$scen" >"$d/compare-$server.log" 2>&1; then
+    if ! "$bin/hsrun" compare --out "$d/compare-$server.json" "$rec/$scen" "$d/$server/$scen" >"$d/compare-$server.log" 2>&1 &&
+      ! { [ $server = go ] && only_dv04 "$d/compare-$server.json"; }; then
       result "$group" "$scen" fail "$server differs from the recording run (log $d/compare-$server.log)"
       return
     fi
