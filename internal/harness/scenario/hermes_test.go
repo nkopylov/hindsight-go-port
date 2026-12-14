@@ -112,6 +112,12 @@ steps:
     http: {method: POST, path: /v1/default/banks/b90/memories/recall, body: {query: q}}
 `)
 	write("queries/q.yaml", "min_queries: 2\nqueries:\n  - {id: q1, lang: fr, scenario: S90-x, bank: nope, query: q, types: [world]}\n")
+	for lint, want := range map[string]bool{"duplicate_text": true, "duplicate_text, no_event_date": false} {
+		sc, err := Parse([]byte("name: S\nsteps:\n  - {name: r, lint_allow: [" + lint + "], http: {method: POST, path: /v1/default/banks/b/memories}}\n"))
+		if err != nil || sc.ExplicitEventDates() != want {
+			t.Errorf("ExplicitEventDates with lint_allow [%s]: %v, want %t", lint, err, want)
+		}
+	}
 	rep, err := Lint(root)
 	if err != nil {
 		t.Fatal(err)

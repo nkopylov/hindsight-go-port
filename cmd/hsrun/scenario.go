@@ -37,7 +37,7 @@ type runFlags struct {
 	hybridClaim                                                                                     string
 	delay, timeout                                                                                  time.Duration
 	budgetUSD                                                                                       float64
-	dropPGData, invEachStep, hybridPyWorker                                                         bool
+	dropPGData, invEachStep, hybridPyWorker, normalizeTimes, onlyEventDate                          bool
 }
 
 func (f *runFlags) register(fs *flag.FlagSet) {
@@ -67,6 +67,8 @@ func (f *runFlags) register(fs *flag.FlagSet) {
 	fs.StringVar(&f.reverseUnordered, "reverse-unordered", "", "refpatch proof only: comma list of spreading (rows of recall's temporal spreading query) | obs-sources (each observation's source ids as recall reads them), handed to the reference reversed")
 	fs.StringVar(&f.queries, "queries", "", "recall query sets (corpus/queries/*.yaml, corpus/private/queries.yaml), comma-separated: their queries of each scenario run as extra steps at its end")
 	fs.BoolVar(&f.dropPGData, "drop-pgdata", false, "delete each run's pgdata/ after its final dump (comparisons read only run.json, steps and dumps)")
+	fs.BoolVar(&f.normalizeTimes, "normalize-times", false, "real-clock profiles: a replayed chat request may differ from its recording in instants of the running clock (14 §7.3)")
+	fs.BoolVar(&f.onlyEventDate, "only-explicit-event-date", false, "leave out scenarios with a retain without an explicit event_date: their prompts carry the current time (G2.6)")
 	fs.BoolVar(&f.invEachStep, "invariants-each-step", false, "also run the invariants after every step that ends quiescent (G4.6)")
 }
 
@@ -160,6 +162,9 @@ func newSession(f runFlags) (*session, error) {
 	default:
 		return nil, fmt.Errorf("profile %s: HSRUN_CLOCK must be file or real", f.profile)
 	}
+	if f.normalizeTimes && !s.real {
+		return nil, fmt.Errorf("--normalize-times needs a real-clock profile, %s runs on the clock file", f.profile)
+	}
 	s.mock = s.profile.Vals["HINDSIGHT_API_LLM_PROVIDER"] == "mock"
 	if f.upstream == "" {
 		f.upstream = s.profile.Meta("UPSTREAM")
@@ -202,8 +207,15 @@ func newSession(f runFlags) (*session, error) {
 		if err != nil {
 			return nil, err
 		}
+		if f.onlyEventDate && !sc.ExplicitEventDates() {
+			fmt.Printf("left out (a retain without event_date): %s\n", sc.Name)
+			continue
+		}
 		s.scens = append(s.scens, sc)
 		s.scenPath = append(s.scenPath, p)
+	}
+	if len(s.scens) == 0 {
+		return nil, errors.New("no scenario left to run")
 	}
 	for _, qp := range strings.Split(f.queries, ",") {
 		if qp = strings.TrimSpace(qp); qp == "" {
@@ -374,7 +386,8 @@ func (s *session) executeInner(ctx context.Context, sc *scenario.Scenario, dir s
 		store.Corpus = "smoke"
 	}
 	proxy, err := replay.New(replay.Options{Store: store, Mode: mode, Upstream: s.upstream, RunDir: dir,
-		ReplyDelay: s.flags.delay, ReplyOrder: s.order, DenyChat: s.mock})
+		ReplyDelay: s.flags.delay, ReplyOrder: s.order, DenyChat: s.mock,
+		NormalizeTimes: s.flags.normalizeTimes})
 	if err != nil {
 		return nil, nil, err
 	}

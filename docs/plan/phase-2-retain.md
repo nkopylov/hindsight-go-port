@@ -124,7 +124,7 @@ Hermes пишет только async (`retain_async`, 17 §2), а дамп ср�
 | `--python-patches RP-…` | нет флага: патчи в `.venv-ref`, `hsrun doctor` сверяет `applied.lock` |
 | `hsrun lint corpus/retain` | `hsrun lint-corpus corpus/retain` |
 | `hsrun invariants --sql …/phase2.sql` | шаг `invariants` сценария или `hsrun invariants --url … --phase after-quiescence --lazy-vector-indexes`; запросы — файлы в `harness/sql/invariants/` |
-| `--normalize-times`, `--only-explicit-event-date`, `--metrics` | пока нет; добавляет P2.38 |
+| `--normalize-times`, `--only-explicit-event-date` | флаги `hsrun run`/`repeat` (P2.38, H-62); `--metrics` нет: метрики считает `scripts/gate/phase2_prod_metrics.py` |
 | `hsrun drive` | `hsrun drive --a python [--b go] --steps testdata/drive/<group>/<file>.json --profile exact-retain-mock [--out D]` (P2.21b; шаги и теги — `internal/retain/drivertest/steps.go`) |
 
 Захват SQL: профиль с `HSRUN_SQL_LOG=all` запускает Postgres с `log_statement=all` (jsonlog через
@@ -667,6 +667,8 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
 
 **P2.38 — Production-режим** [P2.36] [CLOUD-OK, 1]
 - Вход: 14 §9 «Production mode».
+- Выход: `scripts/gate/phase2-prod.sh` + `phase2_prod_metrics.py` + `phase2-prod.excluded.tsv`, профиль `prod-retain`,
+  флаги `--normalize-times`, `--only-explicit-event-date`; отличия от текста плана — H-62.
 - Проверка: G2.6 (пороги считаются внутри задачи из её собственных 5 Python-прогонов).
 
 **P2.39 — Закрытие фазы** [все] [CLOUD-OK, 0.5]
@@ -796,11 +798,9 @@ Python-прогонах P2.36); запрос, который падает на P
 
 ### G2.6 Production-режим (статистически)
 ```
-hsrun repeat --server python --runs 5 --profile prod --mode replay --recordings recordings --corpus retain \
-  --scenario <s> --out out/prod/<s>/py          # --normalize-times, отбор по event_date и метрики добавляет P2.38
-hsrun repeat --server go --runs 5 … --out out/prod/<s>/go
+scripts/gate/phase2-prod.sh          # 5 Python- и 5 Go-прогонов всех сценариев recordings/retain-gate.tsv (P2.38, H-62)
 ```
-Профиль `prod`: конкуренция по умолчанию, реальные часы, `VECTOR_INDEX_MIN_ROWS=0` (HNSW включён), автоконсолидация
+Профиль `prod-retain`: конкуренция по умолчанию, реальные часы, `VECTOR_INDEX_MIN_ROWS=0` (HNSW включён), автоконсолидация
 выключена. Только сценарии, где у каждого retain явный `event_date`: без него `event_date` = `datetime.now(bank_tz)`
 попадает в промпт (14 §2 класс A), и при реальных часах ключ replay промахивается на каждом retain. Дополнительно
 включён `--normalize-times` прокси (14 §7.3, только для прод-режима). Пороги считаются в P2.38 из её собственных
@@ -812,7 +812,7 @@ hsrun repeat --server go --runs 5 … --out out/prod/<s>/go
 4. число связей каждого типа у каждого Go-прогона в диапазоне [min, max] пяти Python-прогонов;
 5. для каждого типа t ∈ {temporal, semantic} и каждого Go-прогона g: `mean_p J_t(g, p) ≥ min_{p<p'} J_t(p, p')`,
    где J — Жаккар множеств связей (по меткам), p, p' — пять Python-прогонов (10 пар); формула и значения пишутся
-   в `out/prod/metrics.json`;
+   в `out/prod/metrics.json` (вердикты — `out/prod/summary.json`);
 6. инварианты G2.5 пусты.
 
 

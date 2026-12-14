@@ -39,6 +39,12 @@ const (
 
 var rules = []string{RuleMultiItem, RuleNoEventDate, RuleNoQueryTimestamp, RuleNoTypes, RuleDuplicateText}
 
+// ExplicitEventDates reports whether every retain of the scenario names its event date. The lint makes a step
+// that breaks this declare it, so the exemptions are the answer.
+func (s *Scenario) ExplicitEventDates() bool {
+	return !slices.ContainsFunc(s.Steps, func(st *Step) bool { return slices.Contains(st.LintAllow, RuleNoEventDate) })
+}
+
 // ScenarioFile is one loaded corpus file.
 type ScenarioFile struct {
 	Path     string

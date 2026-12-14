@@ -64,7 +64,10 @@ type Options struct {
 	ReplyDelay time.Duration // a chat answer leaves no earlier than arrival + ReplyDelay (14 §7.7)
 	ReplyOrder ReplyOrder    // perturbs the order of concurrent chat answers
 	DenyChat   bool          // every chat request is a chat_denied miss
-	Faults     []FaultRule   // rules every session starts with (SetFaults replaces them)
+	// NormalizeTimes: production mode only. A replayed chat request with no recording of its own is answered
+	// by the one it equals up to instants of the running clock (14 §7.3).
+	NormalizeTimes bool
+	Faults         []FaultRule // rules every session starts with (SetFaults replaces them)
 }
 
 // LogEntry is one line of session.jsonl; an embeddings request logs one entry per text.
@@ -84,8 +87,9 @@ type LogEntry struct {
 	Decimal         bool      `json:"decimal,omitempty"` // upstream sent a decimal embedding instead of base64
 	HallucinatedIDs int       `json:"hallucinated_ids,omitempty"`
 	Error           string    `json:"error,omitempty"`
-	Fault           string    `json:"fault,omitempty"` // rule that answered the request
-	Held            string    `json:"held,omitempty"`  // barrier the request passed
+	Fault           string    `json:"fault,omitempty"`     // rule that answered the request
+	Held            string    `json:"held,omitempty"`      // barrier the request passed
+	TimeTwin        bool      `json:"time_twin,omitempty"` // Key is the recording matched by NormalizeTimes
 }
 
 // Miss describes a request the proxy could not answer from the store; one line of misses.jsonl.
@@ -137,8 +141,9 @@ func (s *scope) load(key string) (*ChatRecord, error) {
 
 // Proxy is the hsreplay HTTP server state.
 type Proxy struct {
-	opts Options
-	gate *replyGate // nil unless ReplyOrder is set
+	opts    Options
+	started time.Time
+	gate    *replyGate // nil unless ReplyOrder is set
 
 	mu           sync.Mutex
 	startup      *scope
@@ -186,7 +191,8 @@ func New(opts Options) (*Proxy, error) {
 		startupMode = ModeReplay
 	}
 	p := &Proxy{opts: opts, startup: newScope(StartupScenario, dir, startupMode), inStartup: true, lastDone: opts.Clock.Now(),
-		flt: newFaultState(opts.Faults)}
+		started: opts.Clock.Now(),
+		flt:     newFaultState(opts.Faults)}
 	if opts.ReplyOrder.Kind != "" {
 		p.gate = &replyGate{order: opts.ReplyOrder}
 	}
@@ -344,8 +350,9 @@ type Stats struct {
 	HallucinatedIDs   int                          `json:"hallucinated_ids"`
 	DecimalEmbeddings int                          `json:"decimal_embeddings"`
 	Rerecorded        bool                         `json:"rerecorded"`
-	Faults            map[string]int               `json:"faults,omitempty"` // requests answered, by rule
-	Usage             map[string]map[string]*Usage `json:"usage"`            // endpoint -> source (upstream = paid) -> sum
+	TimeTwins         int                          `json:"time_twins,omitempty"` // requests answered through NormalizeTimes
+	Faults            map[string]int               `json:"faults,omitempty"`     // requests answered, by rule
+	Usage             map[string]map[string]*Usage `json:"usage"`                // endpoint -> source (upstream = paid) -> sum
 }
 
 // Stats computes the run summary from the log.
@@ -361,6 +368,9 @@ func (p *Proxy) Stats() Stats {
 				st.Faults = map[string]int{}
 			}
 			st.Faults[e.Fault]++
+		}
+		if e.TimeTwin {
+			st.TimeTwins++
 		}
 		if e.Decimal {
 			st.DecimalEmbeddings++
@@ -634,9 +644,15 @@ func (p *Proxy) handleChat(w http.ResponseWriter, r *http.Request) {
 		p.respond(c, rep, entry)
 		return
 	}
-	sc.occ[ck.Key]++
-	entry.Occurrence = sc.occ[ck.Key]
 	rec, loadErr := sc.load(ck.Key)
+	if p.opts.NormalizeTimes && sc.mode == ModeReplay && rec == nil && loadErr == nil {
+		var twin string
+		if twin, loadErr = p.timeTwin(sc, ck); twin != "" {
+			entry.Key, entry.TimeTwin, rec = twin, true, sc.records[twin]
+		}
+	}
+	sc.occ[entry.Key]++
+	entry.Occurrence = sc.occ[entry.Key]
 	var stored *Response
 	if rec != nil && entry.Occurrence <= len(rec.Responses) {
 		stored = rec.Responses[entry.Occurrence-1]
@@ -647,7 +663,7 @@ func (p *Proxy) handleChat(w http.ResponseWriter, r *http.Request) {
 		if rec != nil {
 			recorded = len(rec.Responses)
 		}
-		miss = &Miss{Seq: entry.Seq, Session: session, Step: step, Endpoint: "chat", Key: ck.Key,
+		miss = &Miss{Seq: entry.Seq, Session: session, Step: step, Endpoint: "chat", Key: entry.Key,
 			Occurrence: entry.Occurrence, Type: MissExtraCall, Recorded: recorded}
 		if recorded == 0 {
 			miss.Type = MissReplay

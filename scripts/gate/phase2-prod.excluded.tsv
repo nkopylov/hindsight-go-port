@@ -1,0 +1,5 @@
+# Scenarios of recordings/retain-gate.tsv that G2.6 (scripts/gate/phase2-prod.sh) leaves out beside those without an explicit
+# event_date. Each id must be a row of docs/deviations.md. Columns are tab-separated.
+# scenario	id	reason
+S17-tags-scopes	H-62	its consolidate steps were recorded with auto-consolidation on; run by G4.5
+S30-hermes-prod-path	H-62	recorded with auto-consolidation on and without embedding retries, and it reflects; run by G2.4

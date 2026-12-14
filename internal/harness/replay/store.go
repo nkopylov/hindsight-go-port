@@ -53,6 +53,15 @@ type ChatRecord struct {
 	Responses []*Response     `json:"responses"`
 }
 
+// compactKeyObj is KeyObj as CanonicalChat made it, without the file's indentation.
+func (r *ChatRecord) compactKeyObj() []byte {
+	var b bytes.Buffer
+	if err := json.Compact(&b, r.KeyObj); err != nil {
+		return r.KeyObj
+	}
+	return b.Bytes()
+}
+
 // Store is the fixture tree recordings/<corpus>/<scenario>/ (14 §7.8).
 type Store struct {
 	Root   string // e.g. "recordings"
