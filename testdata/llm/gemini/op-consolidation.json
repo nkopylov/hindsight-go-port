@@ -1,0 +1,287 @@
+{
+ "args": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "max_retries": 2,
+  "format": {
+   "kind": "consolidation",
+   "fact_ids": [
+    "F1",
+    "F2"
+   ]
+  },
+  "scope": "consolidation",
+  "replies": [
+   {
+    "body": {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "{\"facts\": []}"
+         }
+        ],
+        "role": "model"
+       },
+       "finishReason": "STOP",
+       "index": 0
+      }
+     ],
+     "usageMetadata": {
+      "promptTokenCount": 7,
+      "candidatesTokenCount": 3,
+      "totalTokenCount": 10
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": {
+   "facts": []
+  },
+  "usage": {
+   "input_tokens": 7,
+   "output_tokens": 3,
+   "total_tokens": 10,
+   "cached_tokens": 0,
+   "thoughts_tokens": 0
+  },
+  "error": null,
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/v1/models/gemini-2.5-flash:generateContent",
+    "key": "k",
+    "content_type": "application/json",
+    "body": {
+     "contents": [
+      {
+       "parts": [
+        {
+         "text": "Anna moved to Munich. Вчера шёл дождь."
+        }
+       ],
+       "role": "user"
+      }
+     ],
+     "systemInstruction": {
+      "parts": [
+       {
+        "text": "You extract facts."
+       }
+      ],
+      "role": "user"
+     },
+     "generationConfig": {
+      "responseMimeType": "application/json",
+      "responseSchema": {
+       "properties": {
+        "facts": {
+         "default": [],
+         "items": {
+          "properties": {
+           "fact_id": {
+            "default": "",
+            "enum": [
+             "F1",
+             "F2"
+            ],
+            "title": "Fact Id",
+            "type": "STRING"
+           },
+           "about": {
+            "default": "",
+            "title": "About",
+            "type": "STRING"
+           },
+           "kind": {
+            "default": "",
+            "enum": [
+             "lasting",
+             "momentary"
+            ],
+            "title": "Kind",
+            "type": "STRING"
+           },
+           "existing": {
+            "default": [],
+            "items": {
+             "properties": {
+              "observation_id": {
+               "title": "Observation Id",
+               "type": "STRING"
+              },
+              "observation_about": {
+               "default": "",
+               "title": "Observation About",
+               "type": "STRING"
+              },
+              "effect": {
+               "default": "",
+               "enum": [
+                "unrelated",
+                "repeats",
+                "changes",
+                "ends"
+               ],
+               "title": "Effect",
+               "type": "STRING"
+              },
+              "observation_text": {
+               "default": "",
+               "title": "Observation Text",
+               "type": "STRING"
+              },
+              "text": {
+               "default": "",
+               "title": "Text",
+               "type": "STRING"
+              }
+             },
+             "property_ordering": [
+              "observation_id",
+              "observation_about",
+              "effect",
+              "observation_text",
+              "text"
+             ],
+             "required": [
+              "observation_id",
+              "observation_about",
+              "effect"
+             ],
+             "title": "_Change",
+             "type": "OBJECT"
+            },
+            "title": "Existing",
+            "type": "ARRAY"
+           },
+           "adds": {
+            "default": "",
+            "enum": [
+             "yes",
+             "no"
+            ],
+            "title": "Adds",
+            "type": "STRING"
+           },
+           "new": {
+            "default": [],
+            "items": {
+             "type": "STRING"
+            },
+            "title": "New",
+            "type": "ARRAY"
+           },
+           "same_as_fact": {
+            "nullable": true,
+            "title": "Same As Fact",
+            "type": "STRING"
+           }
+          },
+          "property_ordering": [
+           "fact_id",
+           "about",
+           "kind",
+           "existing",
+           "adds",
+           "new",
+           "same_as_fact"
+          ],
+          "required": [
+           "fact_id",
+           "about",
+           "kind",
+           "existing",
+           "adds",
+           "new"
+          ],
+          "title": "_Fact",
+          "type": "OBJECT"
+         },
+         "title": "Facts",
+         "type": "ARRAY"
+        },
+        "deletes": {
+         "default": [],
+         "items": {
+          "description": "One DELETE from an LLM response.\n\n``observation_id`` stays required — a delete naming no target has no defensible\nfallback, and guessing one would remove the wrong observation. But rejecting the\nentry rejects the ENTIRE ``_FactBatchResponse``, taking the batch's\nperfectly good creates and updates with it (#4152), so a near-miss is worth\nabsorbing rather than paying a bisected re-run for: models that copy the\nobservation's own field name emit ``id``, which is unambiguous here because a\ndelete entry has exactly one identifier. ``populate_by_name`` keeps the\ncanonical name working for in-process construction, and the generated JSON\nschema still advertises ``observation_id`` alone (pydantic emits the first\nof the ``AliasChoices``), so what a grammar-constrained provider is told to\nemit does not change — this only widens what a free-form one gets away with.",
+          "properties": {
+           "observation_id": {
+            "title": "Observation Id",
+            "type": "STRING"
+           },
+           "merged_into": {
+            "nullable": true,
+            "title": "Merged Into",
+            "type": "STRING"
+           },
+           "reason": {
+            "default": "",
+            "title": "Reason",
+            "type": "STRING"
+           }
+          },
+          "property_ordering": [
+           "observation_id",
+           "merged_into",
+           "reason"
+          ],
+          "required": [
+           "observation_id"
+          ],
+          "title": "_DeleteAction",
+          "type": "OBJECT"
+         },
+         "title": "Deletes",
+         "type": "ARRAY"
+        }
+       },
+       "property_ordering": [
+        "facts",
+        "deletes"
+       ],
+       "title": "_Constrained",
+       "type": "OBJECT"
+      }
+     }
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "scope": "consolidation",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": "{\"facts\": []}",
+    "finish_reason": "FinishReason.STOP",
+    "input_tokens": 7,
+    "output_tokens": 3,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": null
+   }
+  ]
+ }
+}

@@ -219,7 +219,7 @@ func (r *Runner) Run(ctx context.Context, req Request) (*pyjson.OrderedMap, erro
 			defer r.Recorder.AttachMemoryIDs(ctx, c.TC, nil, nil)
 		}
 	}
-	return j.run(ctx)
+	return j.run(llm.WithSafetySettings(ctx, cfg.SafetySettings))
 }
 
 type job struct {

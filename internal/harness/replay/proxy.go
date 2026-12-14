@@ -384,12 +384,14 @@ func (p *Proxy) Stats() Stats {
 	return st
 }
 
-// Handler serves /v1/chat/completions, Anthropic's /v1/messages (both the "chat" endpoint of the
-// log and the store), /v1/embeddings and /_ctl/*.
+// Handler serves /v1/chat/completions, Anthropic's /v1/messages and Gemini's
+// /v1/models/{model}:generateContent (each the "chat" endpoint of the log and the store),
+// /v1/embeddings and /_ctl/*.
 func (p *Proxy) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /v1/chat/completions", p.handleChat)
 	mux.HandleFunc("POST /v1/messages", p.handleChat)
+	mux.HandleFunc("POST /v1/models/{call}", p.handleChat)
 	mux.HandleFunc("POST /v1/embeddings", p.handleEmbeddings)
 	mux.HandleFunc("POST /_ctl/session", func(w http.ResponseWriter, r *http.Request) {
 		var req struct {
@@ -538,9 +540,19 @@ func isChatProbe(body []byte) bool {
 			Role    string `json:"role"`
 			Content any    `json:"content"`
 		} `json:"messages"`
+		Contents []struct {
+			Parts []struct {
+				Text string `json:"text"`
+			} `json:"parts"`
+		} `json:"contents"`
 	}
-	return json.Unmarshal(body, &b) == nil && len(b.Messages) == 1 && b.Messages[0].Role == "user" &&
-		b.Messages[0].Content == "Say 'ok'"
+	if json.Unmarshal(body, &b) != nil {
+		return false
+	}
+	if len(b.Contents) == 1 && len(b.Contents[0].Parts) == 1 {
+		return b.Contents[0].Parts[0].Text == "Say 'ok'"
+	}
+	return len(b.Messages) == 1 && b.Messages[0].Role == "user" && b.Messages[0].Content == "Say 'ok'"
 }
 
 // addMiss keeps m and appends it to misses.jsonl; p.mu must be held.
@@ -569,8 +581,11 @@ func (p *Proxy) handleChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	canonical := CanonicalChat
-	if r.URL.Path == "/v1/messages" {
+	switch call := r.PathValue("call"); {
+	case r.URL.Path == "/v1/messages":
 		canonical = CanonicalMessages
+	case call != "":
+		canonical = func(body []byte) (*ChatKey, error) { return CanonicalGenerate(call, body) }
 	}
 	ck, err := canonical(body)
 	if err != nil {

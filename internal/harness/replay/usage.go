@@ -50,10 +50,19 @@ func parseUsage(raw []byte) *Usage {
 // usageOfBody reads the usage member of a chat answer.
 func usageOfBody(body []byte) *Usage {
 	var r struct {
-		Usage json.RawMessage `json:"usage"`
+		Usage    json.RawMessage `json:"usage"`
+		Metadata *struct {
+			Prompt     int64 `json:"promptTokenCount"`
+			Candidates int64 `json:"candidatesTokenCount"`
+			Thoughts   int64 `json:"thoughtsTokenCount"`
+			Total      int64 `json:"totalTokenCount"`
+		} `json:"usageMetadata"`
 	}
 	if json.Unmarshal(body, &r) != nil {
 		return nil
+	}
+	if m := r.Metadata; m != nil {
+		return &Usage{PromptTokens: m.Prompt, CompletionTokens: m.Candidates + m.Thoughts, ReasoningTokens: m.Thoughts, TotalTokens: m.Total}
 	}
 	return parseUsage(r.Usage)
 }

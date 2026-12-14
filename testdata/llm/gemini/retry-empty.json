@@ -1,0 +1,154 @@
+{
+ "args": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "max_retries": 2,
+  "replies": [
+   {
+    "body": {
+     "candidates": [
+      {
+       "finishReason": "MAX_TOKENS"
+      }
+     ],
+     "usageMetadata": {
+      "promptTokenCount": 90,
+      "candidatesTokenCount": 11,
+      "cachedContentTokenCount": 64,
+      "thoughtsTokenCount": 25,
+      "totalTokenCount": 126
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": {
+   "class": "RuntimeError",
+   "message": "Gemini returned empty response after 3 attempts (reason: FinishReason.MAX_TOKENS)",
+   "transient": false,
+   "status": null
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/v1/models/gemini-2.5-flash:generateContent",
+    "key": "k",
+    "content_type": "application/json",
+    "body": {
+     "contents": [
+      {
+       "parts": [
+        {
+         "text": "Anna moved to Munich. Вчера шёл дождь."
+        }
+       ],
+       "role": "user"
+      }
+     ],
+     "systemInstruction": {
+      "parts": [
+       {
+        "text": "You extract facts."
+       }
+      ],
+      "role": "user"
+     },
+     "generationConfig": {}
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/v1/models/gemini-2.5-flash:generateContent",
+    "key": "k",
+    "content_type": "application/json",
+    "body": {
+     "contents": [
+      {
+       "parts": [
+        {
+         "text": "Anna moved to Munich. Вчера шёл дождь."
+        }
+       ],
+       "role": "user"
+      }
+     ],
+     "systemInstruction": {
+      "parts": [
+       {
+        "text": "You extract facts."
+       }
+      ],
+      "role": "user"
+     },
+     "generationConfig": {}
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/v1/models/gemini-2.5-flash:generateContent",
+    "key": "k",
+    "content_type": "application/json",
+    "body": {
+     "contents": [
+      {
+       "parts": [
+        {
+         "text": "Anna moved to Munich. Вчера шёл дождь."
+        }
+       ],
+       "role": "user"
+      }
+     ],
+     "systemInstruction": {
+      "parts": [
+       {
+        "text": "You extract facts."
+       }
+      ],
+      "role": "user"
+     },
+     "generationConfig": {}
+    }
+   }
+  ],
+  "sleeps": [
+   1.0,
+   2.0
+  ],
+  "records": [
+   {
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": null,
+    "finish_reason": null,
+    "input_tokens": 90,
+    "output_tokens": 11,
+    "cached_tokens": 64,
+    "thoughts_tokens": 25,
+    "error": "RuntimeError"
+   }
+  ]
+ }
+}

@@ -12,6 +12,8 @@ type Schema struct {
 	name     string
 	strict   *pyjson.OrderedMap
 	provider *pyjson.OrderedMap
+	// native is the model's own schema, nil when no provider accepts it.
+	native *pyjson.OrderedMap
 	// defaults lists the field names of a model whose fields all default to None.
 	defaults []string
 }
@@ -25,6 +27,11 @@ func (s *Schema) Strict() *pyjson.OrderedMap { return s.strict }
 
 // Provider is the schema for a provider not using the strict subset. Callers must not modify it.
 func (s *Schema) Provider() *pyjson.OrderedMap { return s.provider }
+
+// Native is the model's own schema with its numeric bounds, for a provider that converts models
+// itself; nil for a model with a tagged union and for a schema given as a plain value. Callers
+// must not modify it.
+func (s *Schema) Native() *pyjson.OrderedMap { return s.native }
 
 // StrictText is Strict as json.dumps(indent=2, ensure_ascii=False).
 func (s *Schema) StrictText() string { return Pretty(s.strict) }
@@ -56,10 +63,12 @@ func Pretty(v any) string {
 }
 
 func fromModel(m *model) *Schema {
+	native := generate(m, false)
 	return &Schema{
 		name:     m.name,
 		strict:   StripNumericBounds(StripRefSiblings(generate(m, true))).(*pyjson.OrderedMap),
-		provider: StripNumericBounds(generate(m, false)).(*pyjson.OrderedMap),
+		provider: StripNumericBounds(native).(*pyjson.OrderedMap),
+		native:   native,
 	}
 }
 

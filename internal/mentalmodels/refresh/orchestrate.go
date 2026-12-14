@@ -45,12 +45,13 @@ func (s *Service) acquire(ctx context.Context) (*pool.Conn, error) {
 }
 
 type tracedCaller struct {
-	p  *llm.Provider
-	tc *llm.TraceContext
+	p      *llm.Provider
+	tc     *llm.TraceContext
+	safety any
 }
 
 func (c tracedCaller) Call(ctx context.Context, r llm.Request) (llm.Result, error) {
-	return c.p.Call(llm.WithTraceContext(ctx, c.tc), r)
+	return c.p.Call(llm.WithSafetySettings(llm.WithTraceContext(ctx, c.tc), c.safety), r)
 }
 
 func (s *Service) runDeps(bankID, id string) Deps {
@@ -59,14 +60,18 @@ func (s *Service) runDeps(bankID, id string) Deps {
 		return d
 	}
 	p := s.RefreshLLM
-	d.OpLLM = func(context.Context) (doc.Caller, error) {
+	d.OpLLM = func(ctx context.Context) (doc.Caller, error) {
 		if p == nil {
 			return nil, &reflect.LLMNotAvailableError{Msg: "Mental model refresh requires an LLM provider."}
+		}
+		resolved, err := s.Engine.Resolver.Resolve(ctx, bankID, true)
+		if err != nil {
+			return nil, err
 		}
 		md := pyjson.NewOrderedMap()
 		md.Set("mental_model_id", id)
 		op := "mental_model_delta_ops"
-		return tracedCaller{p: p, tc: llm.NewTraceContext(&bankID, &op, md)}, nil
+		return tracedCaller{p: p, tc: llm.NewTraceContext(&bankID, &op, md), safety: resolved.Get(llm.SafetySettingsField)}, nil
 	}
 	return d
 }

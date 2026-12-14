@@ -62,7 +62,7 @@ func (l *Labels) apply(s string) string {
 // ChatKey is the canonical identity of a chat request.
 type ChatKey struct {
 	Key    string  // hex sha256 of KeyObj
-	KeyObj []byte  // JCS of {"endpoint":"chat"|"messages","body":<labelled body>}
+	KeyObj []byte  // JCS of {"endpoint":"chat"|"messages"|"models/<model>:generateContent","body":<labelled body>}
 	Labels *Labels // live ids of this request
 }
 
@@ -71,6 +71,12 @@ func CanonicalChat(body []byte) (*ChatKey, error) { return canonicalRequest("cha
 
 // CanonicalMessages computes the replay key of an Anthropic /v1/messages body.
 func CanonicalMessages(body []byte) (*ChatKey, error) { return canonicalRequest("messages", body) }
+
+// CanonicalGenerate computes the replay key of a Gemini generateContent body; call is the URL's
+// "<model>:generateContent", which the body does not name.
+func CanonicalGenerate(call string, body []byte) (*ChatKey, error) {
+	return canonicalRequest("models/"+call, body)
+}
 
 func canonicalRequest(endpoint string, body []byte) (*ChatKey, error) {
 	v, err := jcs.Decode(body)

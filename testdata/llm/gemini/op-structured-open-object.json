@@ -1,0 +1,87 @@
+{
+ "args": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "max_retries": 2,
+  "format": {
+   "kind": "structured",
+   "schema": {
+    "properties": {
+     "any": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "scope": "reflect_structured",
+  "replies": [
+   {
+    "body": {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "ok"
+         }
+        ],
+        "role": "model"
+       },
+       "finishReason": "STOP",
+       "index": 0
+      }
+     ],
+     "usageMetadata": {
+      "promptTokenCount": 7,
+      "candidatesTokenCount": 3,
+      "totalTokenCount": 10
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": {
+   "class": "ValueError",
+   "message": "additionalProperties is only supported in Gemini Enterprise Agent Platform mode, , not in Gemini Developer API mode.",
+   "transient": false,
+   "status": null
+  },
+  "requests": [],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "scope": "reflect_structured",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": null,
+    "finish_reason": null,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": "ValueError"
+   }
+  ]
+ }
+}

@@ -238,7 +238,7 @@ func (r *Runtime) Run(ctx context.Context, in entry.InternalRequest) (pipeline.R
 	bankID := in.BankID
 	op := "retain"
 	tc := llm.OperationTraceContext(ctx, &bankID, &op, nil)
-	ctx = llm.WithTraceContext(ctx, tc)
+	ctx = llm.WithSafetySettings(llm.WithTraceContext(ctx, tc), res.Get(llm.SafetySettingsField))
 	attempts := 1
 	for _, it := range in.Items {
 		if v, _ := it.Get("update_mode"); v == "append" {

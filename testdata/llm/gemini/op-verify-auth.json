@@ -1,0 +1,52 @@
+{
+ "args": {
+  "verify": true,
+  "replies": [
+   {
+    "status": 403,
+    "body": {
+     "error": {
+      "code": 403,
+      "message": "API key not valid",
+      "status": "PERMISSION_DENIED"
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": null,
+  "usage": null,
+  "error": {
+   "class": "RuntimeError",
+   "message": "Failed to verify GEMINI connection: 403 PERMISSION_DENIED. {'error': {'code': 403, 'message': 'API key not valid', 'status': 'PERMISSION_DENIED'}}",
+   "transient": false,
+   "status": null
+  },
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/v1/models/gemini-2.5-flash:generateContent",
+    "key": "k",
+    "content_type": "application/json",
+    "body": {
+     "contents": [
+      {
+       "parts": [
+        {
+         "text": "Say 'ok'"
+        }
+       ],
+       "role": "user"
+      }
+     ],
+     "generationConfig": {
+      "maxOutputTokens": 100
+     }
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": []
+ }
+}

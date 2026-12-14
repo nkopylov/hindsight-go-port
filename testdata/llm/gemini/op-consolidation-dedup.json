@@ -1,0 +1,148 @@
+{
+ "args": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "max_retries": 2,
+  "format": {
+   "kind": "dedup"
+  },
+  "scope": "consolidation_dedup",
+  "temperature": 0.0,
+  "replies": [
+   {
+    "body": {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "{\"action\": \"keep\", \"text\": \"\", \"reason\": \"\"}"
+         }
+        ],
+        "role": "model"
+       },
+       "finishReason": "STOP",
+       "index": 0
+      }
+     ],
+     "usageMetadata": {
+      "promptTokenCount": 7,
+      "candidatesTokenCount": 3,
+      "totalTokenCount": 10
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": {
+   "action": "keep",
+   "text": "",
+   "reason": ""
+  },
+  "usage": {
+   "input_tokens": 7,
+   "output_tokens": 3,
+   "total_tokens": 10,
+   "cached_tokens": 0,
+   "thoughts_tokens": 0
+  },
+  "error": null,
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/v1/models/gemini-2.5-flash:generateContent",
+    "key": "k",
+    "content_type": "application/json",
+    "body": {
+     "contents": [
+      {
+       "parts": [
+        {
+         "text": "Anna moved to Munich. Вчера шёл дождь."
+        }
+       ],
+       "role": "user"
+      }
+     ],
+     "systemInstruction": {
+      "parts": [
+       {
+        "text": "You extract facts."
+       }
+      ],
+      "role": "user"
+     },
+     "generationConfig": {
+      "temperature": 0.0,
+      "responseMimeType": "application/json",
+      "responseSchema": {
+       "description": "Focused 1-by-1 verdict for whether a new observation duplicates an existing one.",
+       "properties": {
+        "action": {
+         "default": "keep",
+         "enum": [
+          "merge",
+          "keep"
+         ],
+         "title": "Action",
+         "type": "STRING"
+        },
+        "text": {
+         "default": "",
+         "title": "Text",
+         "type": "STRING"
+        },
+        "reason": {
+         "default": "",
+         "title": "Reason",
+         "type": "STRING"
+        }
+       },
+       "property_ordering": [
+        "action",
+        "text",
+        "reason"
+       ],
+       "title": "_DedupDecision",
+       "type": "OBJECT"
+      }
+     }
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "scope": "consolidation_dedup",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": "{\"action\": \"keep\", \"text\": \"\", \"reason\": \"\"}",
+    "finish_reason": "FinishReason.STOP",
+    "input_tokens": 7,
+    "output_tokens": 3,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": null
+   }
+  ]
+ }
+}

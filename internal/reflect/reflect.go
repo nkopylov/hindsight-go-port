@@ -377,6 +377,7 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 	if tc != nil {
 		ctx = llm.WithTraceContext(ctx, tc)
 	}
+	ctx = llm.WithSafetySettings(ctx, resolved.Get(llm.SafetySettingsField))
 	start := clock.MonoNow()
 	res, timedOut, err := runWithin(ctx, time.Duration(wallTimeout)*time.Second, strings.HasSuffix(req.OperationLabel, "refresh_mental_model"), clock.Monotonic{},
 		func(ctx context.Context) (*Result, error) { return Run(ctx, p) })

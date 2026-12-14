@@ -36,4 +36,5 @@ NAMES = [
     "ns_mcptools",
     "ns_banktemplate",
     "ns_anthropic",
+    "ns_gemini",
 ]

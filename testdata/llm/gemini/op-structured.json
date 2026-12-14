@@ -1,0 +1,185 @@
+{
+ "args": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "max_retries": 2,
+  "format": {
+   "kind": "structured",
+   "schema": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "type": "string",
+      "description": "A short title"
+     },
+     "score": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10
+     },
+     "people": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "name"
+       ]
+      }
+     }
+    },
+    "required": [
+     "title"
+    ]
+   }
+  },
+  "scope": "reflect_structured",
+  "replies": [
+   {
+    "body": {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "{\"title\": \"t\"}"
+         }
+        ],
+        "role": "model"
+       },
+       "finishReason": "STOP",
+       "index": 0
+      }
+     ],
+     "usageMetadata": {
+      "promptTokenCount": 90,
+      "candidatesTokenCount": 11,
+      "cachedContentTokenCount": 64,
+      "thoughtsTokenCount": 25,
+      "totalTokenCount": 126
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": {
+   "title": "t"
+  },
+  "usage": {
+   "input_tokens": 90,
+   "output_tokens": 11,
+   "total_tokens": 101,
+   "cached_tokens": 64,
+   "thoughts_tokens": 25
+  },
+  "error": null,
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/v1/models/gemini-2.5-flash:generateContent",
+    "key": "k",
+    "content_type": "application/json",
+    "body": {
+     "contents": [
+      {
+       "parts": [
+        {
+         "text": "Anna moved to Munich. Вчера шёл дождь."
+        }
+       ],
+       "role": "user"
+      }
+     ],
+     "systemInstruction": {
+      "parts": [
+       {
+        "text": "You extract facts."
+       }
+      ],
+      "role": "user"
+     },
+     "generationConfig": {
+      "responseMimeType": "application/json",
+      "responseSchema": {
+       "properties": {
+        "title": {
+         "title": "Title",
+         "type": "STRING"
+        },
+        "score": {
+         "title": "Score",
+         "type": "INTEGER"
+        },
+        "people": {
+         "items": {
+          "properties": {
+           "name": {
+            "title": "Name",
+            "type": "STRING"
+           }
+          },
+          "required": [
+           "name"
+          ],
+          "title": "StructuredResponse_peopleItem",
+          "type": "OBJECT"
+         },
+         "title": "People",
+         "type": "ARRAY"
+        }
+       },
+       "property_ordering": [
+        "title",
+        "score",
+        "people"
+       ],
+       "required": [
+        "title"
+       ],
+       "title": "StructuredResponse",
+       "type": "OBJECT"
+      }
+     }
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "scope": "reflect_structured",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": "{\"title\": \"t\"}",
+    "finish_reason": "FinishReason.STOP",
+    "input_tokens": 90,
+    "output_tokens": 11,
+    "cached_tokens": 64,
+    "thoughts_tokens": 25,
+    "error": null
+   }
+  ]
+ }
+}

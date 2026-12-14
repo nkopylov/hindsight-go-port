@@ -34,7 +34,11 @@ func golden(name, variant string) *Schema {
 }
 
 // ConsolidationDedup is the dedup verdict model.
-func ConsolidationDedup() *Schema { return golden("_DedupDecision", "consolidation/dedup") }
+func ConsolidationDedup() *Schema {
+	s := golden("_DedupDecision", "consolidation/dedup")
+	s.native = s.provider
+	return s
+}
 
 // DeltaOperations is the delta and retraction passes' operation list model.
 func DeltaOperations() *Schema { return golden("DeltaOperationList", "delta/operations") }
@@ -50,5 +54,6 @@ func ConsolidationFacts(factIDs []string) *Schema {
 		id, _ := props.(*pyjson.OrderedMap).Get("fact_id")
 		id.(*pyjson.OrderedMap).Set("enum", toAny(factIDs))
 	}
+	s.native = s.provider
 	return s
 }

@@ -1,0 +1,272 @@
+{
+ "args": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "max_retries": 2,
+  "format": {
+   "kind": "retain",
+   "config": {
+    "pattern": true,
+    "optdims": true
+   }
+  },
+  "scope": "retain_extract_facts",
+  "temperature": 0.1,
+  "max_completion_tokens": 64000,
+  "replies": [
+   {
+    "body": {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "{\"facts\": []}"
+         }
+        ],
+        "role": "model"
+       },
+       "finishReason": "STOP",
+       "index": 0
+      }
+     ],
+     "usageMetadata": {
+      "promptTokenCount": 7,
+      "candidatesTokenCount": 3,
+      "totalTokenCount": 10
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": {
+   "facts": []
+  },
+  "usage": {
+   "input_tokens": 7,
+   "output_tokens": 3,
+   "total_tokens": 10,
+   "cached_tokens": 0,
+   "thoughts_tokens": 0
+  },
+  "error": null,
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/v1/models/gemini-2.5-flash:generateContent",
+    "key": "k",
+    "content_type": "application/json",
+    "body": {
+     "contents": [
+      {
+       "parts": [
+        {
+         "text": "Anna moved to Munich. Вчера шёл дождь."
+        }
+       ],
+       "role": "user"
+      }
+     ],
+     "systemInstruction": {
+      "parts": [
+       {
+        "text": "You extract facts."
+       }
+      ],
+      "role": "user"
+     },
+     "generationConfig": {
+      "temperature": 0.1,
+      "maxOutputTokens": 64000,
+      "responseMimeType": "application/json",
+      "responseSchema": {
+       "properties": {
+        "facts": {
+         "description": "List of extracted factual statements",
+         "items": {
+          "properties": {
+           "what": {
+            "description": "Core fact - concise but complete (1-2 sentences)",
+            "title": "What",
+            "type": "STRING"
+           },
+           "when": {
+            "description": "When it happened. null if unknown.",
+            "nullable": true,
+            "title": "When",
+            "type": "STRING"
+           },
+           "where": {
+            "description": "Location if relevant. null if none.",
+            "nullable": true,
+            "title": "Where",
+            "type": "STRING"
+           },
+           "who": {
+            "description": "People involved with relationships. null if general.",
+            "nullable": true,
+            "title": "Who",
+            "type": "STRING"
+           },
+           "why": {
+            "description": "Context/significance if important. null if obvious.",
+            "nullable": true,
+            "title": "Why",
+            "type": "STRING"
+           },
+           "fact_kind": {
+            "default": "conversation",
+            "description": "'event' or 'conversation'",
+            "title": "Fact Kind",
+            "type": "STRING"
+           },
+           "occurred_start": {
+            "description": "ISO timestamp for events",
+            "nullable": true,
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9]{2}:[0-9]{2}(:[0-9]{2})?(\\.[0-9]+)?(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+            "title": "Occurred Start",
+            "type": "STRING"
+           },
+           "occurred_end": {
+            "description": "ISO timestamp for event end",
+            "nullable": true,
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9]{2}:[0-9]{2}(:[0-9]{2})?(\\.[0-9]+)?(Z|[+-][0-9]{2}:?[0-9]{2})?)?$",
+            "title": "Occurred End",
+            "type": "STRING"
+           },
+           "fact_type": {
+            "description": "'world' = objective/external facts, including user preferences, rules, corrections, and constraints even when stated during a conversation. 'assistant' = actions, experiences, or observations the assistant/agent actually performed.",
+            "enum": [
+             "world",
+             "assistant"
+            ],
+            "title": "Fact Type",
+            "type": "STRING"
+           },
+           "entities": {
+            "description": "People, places, concepts - plain strings, e.g. [\"Alice\", \"Kubernetes\"]",
+            "items": {
+             "type": "STRING"
+            },
+            "title": "Entities",
+            "type": "ARRAY"
+           },
+           "causal_relations": {
+            "description": "Links to previous facts (target_index < this fact's index)",
+            "items": {
+             "description": "Causal relationship from this fact to a PREVIOUS fact (embedded in each fact).\n\nUses index-based references but ONLY allows referencing facts that appear\nBEFORE this fact in the list. This prevents hallucination of invalid indices.",
+             "properties": {
+              "target_index": {
+               "description": "Index of the PREVIOUS fact this relates to (0-based). MUST be less than this fact's position in the list. Example: if this is fact #5, target_index can only be 0, 1, 2, 3, or 4.",
+               "title": "Target Index",
+               "type": "INTEGER"
+              },
+              "relation_type": {
+               "description": "How this fact relates to the target fact: 'caused_by' = this fact was caused by the target fact",
+               "enum": [
+                "caused_by"
+               ],
+               "title": "Relation Type",
+               "type": "STRING"
+              }
+             },
+             "property_ordering": [
+              "target_index",
+              "relation_type"
+             ],
+             "required": [
+              "target_index",
+              "relation_type"
+             ],
+             "title": "FactCausalRelation",
+             "type": "OBJECT"
+            },
+            "nullable": true,
+            "title": "Causal Relations",
+            "type": "ARRAY"
+           },
+           "from_attachments": {
+            "description": "Numbers of the attachments this fact's information came from, as listed under ATTACHMENTS. Leave empty for facts drawn from the surrounding text. Only list an attachment when the fact could not be stated without looking at it.",
+            "items": {
+             "type": "INTEGER"
+            },
+            "nullable": true,
+            "title": "From Attachments",
+            "type": "ARRAY"
+           }
+          },
+          "property_ordering": [
+           "what",
+           "when",
+           "where",
+           "who",
+           "why",
+           "fact_kind",
+           "occurred_start",
+           "occurred_end",
+           "fact_type",
+           "entities",
+           "causal_relations",
+           "from_attachments"
+          ],
+          "required": [
+           "what",
+           "when",
+           "where",
+           "who",
+           "why",
+           "fact_type"
+          ],
+          "title": "ExtractedFactIsoTimestampsOptionalDimensions",
+          "type": "OBJECT"
+         },
+         "title": "Facts",
+         "type": "ARRAY"
+        }
+       },
+       "required": [
+        "facts"
+       ],
+       "title": "FactExtractionResponseIsoTimestampsOptionalDimensions",
+       "type": "OBJECT"
+      }
+     }
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "scope": "retain_extract_facts",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": "{\"facts\": []}",
+    "finish_reason": "FinishReason.STOP",
+    "input_tokens": 7,
+    "output_tokens": 3,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": null
+   }
+  ]
+ }
+}

@@ -31,14 +31,22 @@ func (a *answer) WriteHeader(status int)      { a.status = status }
 // is translated (system blocks to a system message, text parts joined by blank lines, the schema
 // of output_config or of the prompt to a json_schema response_format) and the answer back.
 func Messages(chat http.Handler) http.Handler {
+	return translated(chat, func(_ *http.Request, raw []byte) ([]byte, error) { return chatFromMessages(raw) },
+		messageFromChat, writeMessagesError)
+}
+
+// translated serves another API over chat, a handler of chat completions: request makes the chat
+// body, reply the API's answer from chat's, and fail its error.
+func translated(chat http.Handler, request func(*http.Request, []byte) ([]byte, error), reply func(chat obj) []byte,
+	fail func(w http.ResponseWriter, status int, message string)) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		raw, err := io.ReadAll(r.Body)
 		var body []byte
 		if err == nil {
-			body, err = chatFromMessages(raw)
+			body, err = request(r, raw)
 		}
 		if err != nil {
-			writeMessagesError(w, http.StatusBadRequest, "fake: "+err.Error())
+			fail(w, http.StatusBadRequest, "fake: "+err.Error())
 			return
 		}
 		cr := r.Clone(r.Context())
@@ -54,15 +62,15 @@ func Messages(chat http.Handler) http.Handler {
 		}
 		v, err := pyjson.Loads(a.body.Bytes())
 		if err != nil {
-			writeMessagesError(w, http.StatusBadGateway, "fake: chat answer: "+err.Error())
+			fail(w, http.StatusBadGateway, "fake: chat answer: "+err.Error())
 			return
 		}
 		out, _ := v.(obj)
 		if a.status != http.StatusOK {
-			writeMessagesError(w, a.status, getStr(getObj(out, "error"), "message"))
+			fail(w, a.status, getStr(getObj(out, "error"), "message"))
 			return
 		}
-		writeJSON(w, http.StatusOK, messageFromChat(out))
+		writeJSON(w, http.StatusOK, reply(out))
 	})
 }
 
@@ -178,7 +186,7 @@ func messageFromChat(chat obj) []byte {
 }
 
 // Relay passes every request to the chat-completions upstream at base (ending in /v1) and serves
-// the Anthropic Messages API from its chat answers.
+// the Anthropic Messages API and Gemini's generateContent from its chat answers.
 func Relay(base string) (http.Handler, error) {
 	u, err := url.Parse(strings.TrimSuffix(strings.TrimRight(base, "/"), "/v1"))
 	if err != nil {
@@ -188,5 +196,6 @@ func Relay(base string) (http.Handler, error) {
 	mux := http.NewServeMux()
 	mux.Handle("/", proxy)
 	mux.Handle("POST /v1/messages", Messages(proxy))
+	mux.Handle("POST /v1/models/{call}", Generate(proxy))
 	return mux, nil
 }

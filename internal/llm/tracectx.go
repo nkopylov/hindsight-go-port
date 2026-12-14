@@ -198,3 +198,17 @@ func TraceModelCall[T any](ctx context.Context, rec ModelCallRecorder, owner Mod
 	}
 	return res, err
 }
+
+// SafetySettingsField is the bank configuration field WithSafetySettings takes.
+const SafetySettingsField = "llm_gemini_safety_settings"
+
+type safetySettingsKey struct{}
+
+// WithSafetySettings binds the bank's SafetySettingsField (a decoded JSON list; nil: the
+// provider's own) to the calls made under the returned context.
+func WithSafetySettings(ctx context.Context, settings any) context.Context {
+	return context.WithValue(ctx, safetySettingsKey{}, settings)
+}
+
+// SafetySettingsFrom is the value bound by WithSafetySettings, or nil.
+func SafetySettingsFrom(ctx context.Context) any { return ctx.Value(safetySettingsKey{}) }

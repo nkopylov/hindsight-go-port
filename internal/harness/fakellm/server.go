@@ -1,8 +1,10 @@
 // Package fakellm is a deterministic LLM upstream for LLM-free harness runs (D13):
 // /v1/chat/completions answers retain fact extraction, consolidation and the startup probe with
 // schema-valid JSON built from the request content, /v1/messages answers the same requests made
-// through Anthropic's Messages API, and /v1/embeddings answers with the harness/devstub vectors. The same request always gets the same bytes; faults are injected by a
-// [[fake-fault:...]] marker in a message, the X-Fake-Fault header or a server-wide default.
+// through Anthropic's Messages API and /v1/models/{model}:generateContent those made through
+// Gemini's, and /v1/embeddings answers with the harness/devstub vectors. The same request always
+// gets the same bytes; faults are injected by a [[fake-fault:...]] marker in a message, the
+// X-Fake-Fault header or a server-wide default.
 package fakellm
 
 import (
@@ -77,16 +79,21 @@ func (s *Server) logf(format string, args ...any) {
 	}
 }
 
-// Handler serves /v1/chat/completions, /v1/messages and /v1/embeddings (with or without the /v1
-// prefix).
+// Handler serves /v1/chat/completions, /v1/messages, /v1/models/{model}:generateContent and
+// /v1/embeddings (with or without the /v1 prefix).
 func (s *Server) Handler() http.Handler {
-	messages := Messages(http.HandlerFunc(s.serve))
+	serve := http.HandlerFunc(s.serve)
+	messages, generate := Messages(serve), Generate(serve)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method == http.MethodPost && strings.TrimPrefix(strings.TrimRight(r.URL.Path, "/"), "/v1") == "/messages" {
+		path := strings.TrimPrefix(strings.TrimRight(r.URL.Path, "/"), "/v1")
+		switch {
+		case r.Method == http.MethodPost && path == "/messages":
 			messages.ServeHTTP(w, r)
-			return
+		case r.Method == http.MethodPost && isGenerate(path):
+			generate.ServeHTTP(w, r)
+		default:
+			serve(w, r)
 		}
-		s.serve(w, r)
 	})
 }
 

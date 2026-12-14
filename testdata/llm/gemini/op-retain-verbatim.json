@@ -1,0 +1,209 @@
+{
+ "args": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "max_retries": 2,
+  "format": {
+   "kind": "retain",
+   "config": {
+    "mode": "verbatim",
+    "causal": false
+   }
+  },
+  "scope": "retain_extract_facts",
+  "temperature": 0.1,
+  "max_completion_tokens": 64000,
+  "replies": [
+   {
+    "body": {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "{\"facts\": []}"
+         }
+        ],
+        "role": "model"
+       },
+       "finishReason": "STOP",
+       "index": 0
+      }
+     ],
+     "usageMetadata": {
+      "promptTokenCount": 7,
+      "candidatesTokenCount": 3,
+      "totalTokenCount": 10
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": {
+   "facts": []
+  },
+  "usage": {
+   "input_tokens": 7,
+   "output_tokens": 3,
+   "total_tokens": 10,
+   "cached_tokens": 0,
+   "thoughts_tokens": 0
+  },
+  "error": null,
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/v1/models/gemini-2.5-flash:generateContent",
+    "key": "k",
+    "content_type": "application/json",
+    "body": {
+     "contents": [
+      {
+       "parts": [
+        {
+         "text": "Anna moved to Munich. Вчера шёл дождь."
+        }
+       ],
+       "role": "user"
+      }
+     ],
+     "systemInstruction": {
+      "parts": [
+       {
+        "text": "You extract facts."
+       }
+      ],
+      "role": "user"
+     },
+     "generationConfig": {
+      "temperature": 0.1,
+      "maxOutputTokens": 64000,
+      "responseMimeType": "application/json",
+      "responseSchema": {
+       "description": "Response for verbatim extraction mode (one entry per chunk, no fact text).",
+       "properties": {
+        "facts": {
+         "description": "List of metadata entries (one per chunk)",
+         "items": {
+          "description": "Schema for verbatim extraction mode.\n\nOmits 'what' entirely — the original chunk text is used as fact_text in code.\nThe LLM only extracts metadata: entities, temporal info, location, people.",
+          "properties": {
+           "when": {
+            "description": "When it happened. 'N/A' if unknown.",
+            "title": "When",
+            "type": "STRING"
+           },
+           "where": {
+            "description": "Location if relevant. 'N/A' if none.",
+            "title": "Where",
+            "type": "STRING"
+           },
+           "who": {
+            "description": "People involved with relationships. 'N/A' if general.",
+            "title": "Who",
+            "type": "STRING"
+           },
+           "fact_kind": {
+            "default": "conversation",
+            "description": "'event' or 'conversation'",
+            "title": "Fact Kind",
+            "type": "STRING"
+           },
+           "occurred_start": {
+            "description": "ISO timestamp for events",
+            "nullable": true,
+            "title": "Occurred Start",
+            "type": "STRING"
+           },
+           "occurred_end": {
+            "description": "ISO timestamp for event end",
+            "nullable": true,
+            "title": "Occurred End",
+            "type": "STRING"
+           },
+           "fact_type": {
+            "description": "'world' = objective/external facts. 'assistant' = first-person actions, experiences, or observations by the speaker.",
+            "enum": [
+             "world",
+             "assistant"
+            ],
+            "title": "Fact Type",
+            "type": "STRING"
+           },
+           "entities": {
+            "description": "People, places, concepts - plain strings, e.g. [\"Alice\", \"Kubernetes\"]",
+            "items": {
+             "type": "STRING"
+            },
+            "title": "Entities",
+            "type": "ARRAY"
+           }
+          },
+          "property_ordering": [
+           "when",
+           "where",
+           "who",
+           "fact_kind",
+           "occurred_start",
+           "occurred_end",
+           "fact_type",
+           "entities"
+          ],
+          "required": [
+           "when",
+           "where",
+           "who",
+           "fact_type"
+          ],
+          "title": "VerbatimExtractedFact",
+          "type": "OBJECT"
+         },
+         "title": "Facts",
+         "type": "ARRAY"
+        }
+       },
+       "required": [
+        "facts"
+       ],
+       "title": "VerbatimFactExtractionResponse",
+       "type": "OBJECT"
+      }
+     }
+    }
+   }
+  ],
+  "sleeps": [],
+  "records": [
+   {
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "scope": "retain_extract_facts",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": "{\"facts\": []}",
+    "finish_reason": "FinishReason.STOP",
+    "input_tokens": 7,
+    "output_tokens": 3,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": null
+   }
+  ]
+ }
+}

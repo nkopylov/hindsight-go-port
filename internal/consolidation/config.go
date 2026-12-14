@@ -36,6 +36,8 @@ type Config struct {
 	HistoryEnabled    bool
 	HistoryMaxEntries int
 	TextSearch        pg.TextSearch
+	// SafetySettings is the bank's llm_gemini_safety_settings.
+	SafetySettings any
 }
 
 // ConfigFromResolved reads a bank's resolved configuration.
@@ -54,6 +56,7 @@ func ConfigFromResolved(r *configresolver.Resolved) (*Config, error) {
 		HistoryEnabled:      s.EnableObservationHistory,
 		HistoryMaxEntries:   s.ObservationHistoryMaxEntries,
 		TextSearch:          pg.TextSearch{Extension: s.TextSearchExtension, NativeLanguage: s.TextSearchExtensionNativeLanguage},
+		SafetySettings:      r.Get(llm.SafetySettingsField),
 	}
 	str := func(name string) (string, error) {
 		switch v := r.Get(name).(type) {

@@ -1,0 +1,481 @@
+{
+ "args": {
+  "messages": [
+   {
+    "role": "system",
+    "content": "You extract facts."
+   },
+   {
+    "role": "user",
+    "content": "Anna moved to Munich. Вчера шёл дождь."
+   }
+  ],
+  "max_retries": 2,
+  "format": {
+   "kind": "delta"
+  },
+  "replies": [
+   {
+    "body": {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "not json"
+         }
+        ],
+        "role": "model"
+       },
+       "finishReason": "STOP",
+       "index": 0
+      }
+     ],
+     "usageMetadata": {
+      "promptTokenCount": 7,
+      "candidatesTokenCount": 3,
+      "totalTokenCount": 10
+     }
+    }
+   },
+   {
+    "body": {
+     "candidates": [
+      {
+       "content": {
+        "parts": [
+         {
+          "text": "{\"operations\": []}"
+         }
+        ],
+        "role": "model"
+       },
+       "finishReason": "STOP",
+       "index": 0
+      }
+     ],
+     "usageMetadata": {
+      "promptTokenCount": 7,
+      "candidatesTokenCount": 3,
+      "totalTokenCount": 10
+     }
+    }
+   }
+  ]
+ },
+ "want": {
+  "content": {
+   "operations": []
+  },
+  "usage": {
+   "input_tokens": 7,
+   "output_tokens": 3,
+   "total_tokens": 10,
+   "cached_tokens": 0,
+   "thoughts_tokens": 0
+  },
+  "error": null,
+  "requests": [
+   {
+    "method": "POST",
+    "path": "/v1/models/gemini-2.5-flash:generateContent",
+    "key": "k",
+    "content_type": "application/json",
+    "body": {
+     "contents": [
+      {
+       "parts": [
+        {
+         "text": "Anna moved to Munich. Вчера шёл дождь."
+        }
+       ],
+       "role": "user"
+      }
+     ],
+     "systemInstruction": {
+      "parts": [
+       {
+        "text": "You extract facts."
+       }
+      ],
+      "role": "user"
+     },
+     "generationConfig": {
+      "responseMimeType": "application/json",
+      "responseSchema": {
+       "description": "The operations to apply, in order. Every item of operations is a JSON object whose \"op\" key names the operation, carrying exactly the keys of that operation.",
+       "properties": {
+        "operations": {
+         "items": {
+          "any_of": [
+           {
+            "description": "Add a new block as the LAST block of a section. Takes no position: there is no after_block_id here (that is insert_block).",
+            "properties": {
+             "op": {
+              "default": "append_block",
+              "enum": [
+               "append_block"
+              ],
+              "title": "Op",
+              "type": "STRING"
+             },
+             "section_id": {
+              "description": "The id of a SECTION, copied exactly from CURRENT DOCUMENT. A section id is a slug of its heading (e.g. \"release-history\"), never a block id.",
+              "title": "Section Id",
+              "type": "STRING"
+             },
+             "text": {
+              "title": "Text",
+              "type": "STRING"
+             }
+            },
+            "property_ordering": [
+             "op",
+             "section_id",
+             "text"
+            ],
+            "required": [
+             "section_id",
+             "text",
+             "op"
+            ],
+            "title": "AppendBlockOp",
+            "type": "OBJECT"
+           },
+           {
+            "description": "Add a new block directly after after_block_id, a block of the same section (null puts it first).",
+            "properties": {
+             "op": {
+              "default": "insert_block",
+              "enum": [
+               "insert_block"
+              ],
+              "title": "Op",
+              "type": "STRING"
+             },
+             "section_id": {
+              "description": "The id of a SECTION, copied exactly from CURRENT DOCUMENT. A section id is a slug of its heading (e.g. \"release-history\"), never a block id.",
+              "title": "Section Id",
+              "type": "STRING"
+             },
+             "after_block_id": {
+              "description": "The id of the BLOCK in section_id the new block follows, copied exactly (all 9 characters), or null for first.",
+              "nullable": true,
+              "title": "After Block Id",
+              "type": "STRING"
+             },
+             "text": {
+              "title": "Text",
+              "type": "STRING"
+             }
+            },
+            "property_ordering": [
+             "op",
+             "section_id",
+             "after_block_id",
+             "text"
+            ],
+            "required": [
+             "section_id",
+             "text",
+             "op"
+            ],
+            "title": "InsertBlockOp",
+            "type": "OBJECT"
+           },
+           {
+            "description": "Replace the text of one existing block; its position and id stay.",
+            "properties": {
+             "op": {
+              "default": "replace_block",
+              "enum": [
+               "replace_block"
+              ],
+              "title": "Op",
+              "type": "STRING"
+             },
+             "section_id": {
+              "description": "The id of a SECTION, copied exactly from CURRENT DOCUMENT. A section id is a slug of its heading (e.g. \"release-history\"), never a block id.",
+              "title": "Section Id",
+              "type": "STRING"
+             },
+             "block_id": {
+              "description": "The id of a BLOCK inside section_id, copied exactly from CURRENT DOCUMENT: \"b\" followed by 8 hex characters (e.g. \"b3f9a1c27\"), all 9 characters.",
+              "title": "Block Id",
+              "type": "STRING"
+             },
+             "text": {
+              "title": "Text",
+              "type": "STRING"
+             }
+            },
+            "property_ordering": [
+             "op",
+             "section_id",
+             "block_id",
+             "text"
+            ],
+            "required": [
+             "section_id",
+             "block_id",
+             "text",
+             "op"
+            ],
+            "title": "ReplaceBlockOp",
+            "type": "OBJECT"
+           },
+           {
+            "description": "Remove one existing block.",
+            "properties": {
+             "op": {
+              "default": "remove_block",
+              "enum": [
+               "remove_block"
+              ],
+              "title": "Op",
+              "type": "STRING"
+             },
+             "section_id": {
+              "description": "The id of a SECTION, copied exactly from CURRENT DOCUMENT. A section id is a slug of its heading (e.g. \"release-history\"), never a block id.",
+              "title": "Section Id",
+              "type": "STRING"
+             },
+             "block_id": {
+              "description": "The id of a BLOCK inside section_id, copied exactly from CURRENT DOCUMENT: \"b\" followed by 8 hex characters (e.g. \"b3f9a1c27\"), all 9 characters.",
+              "title": "Block Id",
+              "type": "STRING"
+             }
+            },
+            "property_ordering": [
+             "op",
+             "section_id",
+             "block_id"
+            ],
+            "required": [
+             "section_id",
+             "block_id",
+             "op"
+            ],
+            "title": "RemoveBlockOp",
+            "type": "OBJECT"
+           },
+           {
+            "description": "Add a new section with its blocks, after after_section_id (an existing section's id) or at the end when null.",
+            "properties": {
+             "op": {
+              "default": "add_section",
+              "enum": [
+               "add_section"
+              ],
+              "title": "Op",
+              "type": "STRING"
+             },
+             "heading": {
+              "title": "Heading",
+              "type": "STRING"
+             },
+             "level": {
+              "default": 2,
+              "title": "Level",
+              "type": "INTEGER"
+             },
+             "blocks": {
+              "items": {
+               "type": "STRING"
+              },
+              "title": "Blocks",
+              "type": "ARRAY"
+             },
+             "after_section_id": {
+              "nullable": true,
+              "title": "After Section Id",
+              "type": "STRING"
+             },
+             "new_id": {
+              "nullable": true,
+              "title": "New Id",
+              "type": "STRING"
+             }
+            },
+            "property_ordering": [
+             "op",
+             "heading",
+             "level",
+             "blocks",
+             "after_section_id",
+             "new_id"
+            ],
+            "required": [
+             "heading",
+             "op"
+            ],
+            "title": "AddSectionOp",
+            "type": "OBJECT"
+           },
+           {
+            "description": "Remove a whole section.",
+            "properties": {
+             "op": {
+              "default": "remove_section",
+              "enum": [
+               "remove_section"
+              ],
+              "title": "Op",
+              "type": "STRING"
+             },
+             "section_id": {
+              "description": "The id of a SECTION, copied exactly from CURRENT DOCUMENT. A section id is a slug of its heading (e.g. \"release-history\"), never a block id.",
+              "title": "Section Id",
+              "type": "STRING"
+             }
+            },
+            "property_ordering": [
+             "op",
+             "section_id"
+            ],
+            "required": [
+             "section_id",
+             "op"
+            ],
+            "title": "RemoveSectionOp",
+            "type": "OBJECT"
+           },
+           {
+            "description": "Replace every block of one section.",
+            "properties": {
+             "op": {
+              "default": "replace_section_blocks",
+              "enum": [
+               "replace_section_blocks"
+              ],
+              "title": "Op",
+              "type": "STRING"
+             },
+             "section_id": {
+              "description": "The id of a SECTION, copied exactly from CURRENT DOCUMENT. A section id is a slug of its heading (e.g. \"release-history\"), never a block id.",
+              "title": "Section Id",
+              "type": "STRING"
+             },
+             "blocks": {
+              "items": {
+               "type": "STRING"
+              },
+              "title": "Blocks",
+              "type": "ARRAY"
+             }
+            },
+            "property_ordering": [
+             "op",
+             "section_id",
+             "blocks"
+            ],
+            "required": [
+             "section_id",
+             "op"
+            ],
+            "title": "ReplaceSectionBlocksOp",
+            "type": "OBJECT"
+           },
+           {
+            "description": "Change a section's heading; its id stays.",
+            "properties": {
+             "op": {
+              "default": "rename_section",
+              "enum": [
+               "rename_section"
+              ],
+              "title": "Op",
+              "type": "STRING"
+             },
+             "section_id": {
+              "description": "The id of a SECTION, copied exactly from CURRENT DOCUMENT. A section id is a slug of its heading (e.g. \"release-history\"), never a block id.",
+              "title": "Section Id",
+              "type": "STRING"
+             },
+             "new_heading": {
+              "title": "New Heading",
+              "type": "STRING"
+             }
+            },
+            "property_ordering": [
+             "op",
+             "section_id",
+             "new_heading"
+            ],
+            "required": [
+             "section_id",
+             "new_heading",
+             "op"
+            ],
+            "title": "RenameSectionOp",
+            "type": "OBJECT"
+           }
+          ]
+         },
+         "title": "Operations",
+         "type": "ARRAY"
+        }
+       },
+       "title": "DeltaOperationList",
+       "type": "OBJECT"
+      }
+     }
+    }
+   },
+   {
+    "method": "POST",
+    "path": "/v1/models/gemini-2.5-flash:generateContent",
+    "key": "k",
+    "content_type": "application/json",
+    "body": {
+     "contents": [
+      {
+       "parts": [
+        {
+         "text": "Anna moved to Munich. Вчера шёл дождь."
+        }
+       ],
+       "role": "user"
+      }
+     ],
+     "systemInstruction": {
+      "parts": [
+       {
+        "text": "You extract facts.\n\nYou must respond with valid JSON matching this schema:\n{\n  \"$defs\": {\n    \"AddSectionOp\": {\n      \"additionalProperties\": false,\n      \"description\": \"Add a new section with its blocks, after after_section_id (an existing section's id) or at the end when null.\",\n      \"properties\": {\n        \"op\": {\n          \"const\": \"add_section\",\n          \"default\": \"add_section\",\n          \"title\": \"Op\",\n          \"type\": \"string\"\n        },\n        \"heading\": {\n          \"title\": \"Heading\",\n          \"type\": \"string\"\n        },\n        \"level\": {\n          \"default\": 2,\n          \"title\": \"Level\",\n          \"type\": \"integer\"\n        },\n        \"blocks\": {\n          \"items\": {\n            \"type\": \"string\"\n          },\n          \"title\": \"Blocks\",\n          \"type\": \"array\"\n        },\n        \"after_section_id\": {\n          \"anyOf\": [\n            {\n              \"type\": \"string\"\n            },\n            {\n              \"type\": \"null\"\n            }\n          ],\n          \"default\": null,\n          \"title\": \"After Section Id\"\n        },\n        \"new_id\": {\n          \"anyOf\": [\n            {\n              \"type\": \"string\"\n            },\n            {\n              \"type\": \"null\"\n            }\n          ],\n          \"default\": null,\n          \"title\": \"New Id\"\n        }\n      },\n      \"required\": [\n        \"heading\",\n        \"op\"\n      ],\n      \"title\": \"AddSectionOp\",\n      \"type\": \"object\"\n    },\n    \"AppendBlockOp\": {\n      \"additionalProperties\": false,\n      \"description\": \"Add a new block as the LAST block of a section. Takes no position: there is no after_block_id here (that is insert_block).\",\n      \"properties\": {\n        \"op\": {\n          \"const\": \"append_block\",\n          \"default\": \"append_block\",\n          \"title\": \"Op\",\n          \"type\": \"string\"\n        },\n        \"section_id\": {\n          \"description\": \"The id of a SECTION, copied exactly from CURRENT DOCUMENT. A section id is a slug of its heading (e.g. \\\"release-history\\\"), never a block id.\",\n          \"title\": \"Section Id\",\n          \"type\": \"string\"\n        },\n        \"text\": {\n          \"title\": \"Text\",\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\n        \"section_id\",\n        \"text\",\n        \"op\"\n      ],\n      \"title\": \"AppendBlockOp\",\n      \"type\": \"object\"\n    },\n    \"InsertBlockOp\": {\n      \"additionalProperties\": false,\n      \"description\": \"Add a new block directly after after_block_id, a block of the same section (null puts it first).\",\n      \"properties\": {\n        \"op\": {\n          \"const\": \"insert_block\",\n          \"default\": \"insert_block\",\n          \"title\": \"Op\",\n          \"type\": \"string\"\n        },\n        \"section_id\": {\n          \"description\": \"The id of a SECTION, copied exactly from CURRENT DOCUMENT. A section id is a slug of its heading (e.g. \\\"release-history\\\"), never a block id.\",\n          \"title\": \"Section Id\",\n          \"type\": \"string\"\n        },\n        \"after_block_id\": {\n          \"anyOf\": [\n            {\n              \"type\": \"string\"\n            },\n            {\n              \"type\": \"null\"\n            }\n          ],\n          \"default\": null,\n          \"description\": \"The id of the BLOCK in section_id the new block follows, copied exactly (all 9 characters), or null for first.\",\n          \"title\": \"After Block Id\"\n        },\n        \"text\": {\n          \"title\": \"Text\",\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\n        \"section_id\",\n        \"text\",\n        \"op\"\n      ],\n      \"title\": \"InsertBlockOp\",\n      \"type\": \"object\"\n    },\n    \"RemoveBlockOp\": {\n      \"additionalProperties\": false,\n      \"description\": \"Remove one existing block.\",\n      \"properties\": {\n        \"op\": {\n          \"const\": \"remove_block\",\n          \"default\": \"remove_block\",\n          \"title\": \"Op\",\n          \"type\": \"string\"\n        },\n        \"section_id\": {\n          \"description\": \"The id of a SECTION, copied exactly from CURRENT DOCUMENT. A section id is a slug of its heading (e.g. \\\"release-history\\\"), never a block id.\",\n          \"title\": \"Section Id\",\n          \"type\": \"string\"\n        },\n        \"block_id\": {\n          \"description\": \"The id of a BLOCK inside section_id, copied exactly from CURRENT DOCUMENT: \\\"b\\\" followed by 8 hex characters (e.g. \\\"b3f9a1c27\\\"), all 9 characters.\",\n          \"title\": \"Block Id\",\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\n        \"section_id\",\n        \"block_id\",\n        \"op\"\n      ],\n      \"title\": \"RemoveBlockOp\",\n      \"type\": \"object\"\n    },\n    \"RemoveSectionOp\": {\n      \"additionalProperties\": false,\n      \"description\": \"Remove a whole section.\",\n      \"properties\": {\n        \"op\": {\n          \"const\": \"remove_section\",\n          \"default\": \"remove_section\",\n          \"title\": \"Op\",\n          \"type\": \"string\"\n        },\n        \"section_id\": {\n          \"description\": \"The id of a SECTION, copied exactly from CURRENT DOCUMENT. A section id is a slug of its heading (e.g. \\\"release-history\\\"), never a block id.\",\n          \"title\": \"Section Id\",\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\n        \"section_id\",\n        \"op\"\n      ],\n      \"title\": \"RemoveSectionOp\",\n      \"type\": \"object\"\n    },\n    \"RenameSectionOp\": {\n      \"additionalProperties\": false,\n      \"description\": \"Change a section's heading; its id stays.\",\n      \"properties\": {\n        \"op\": {\n          \"const\": \"rename_section\",\n          \"default\": \"rename_section\",\n          \"title\": \"Op\",\n          \"type\": \"string\"\n        },\n        \"section_id\": {\n          \"description\": \"The id of a SECTION, copied exactly from CURRENT DOCUMENT. A section id is a slug of its heading (e.g. \\\"release-history\\\"), never a block id.\",\n          \"title\": \"Section Id\",\n          \"type\": \"string\"\n        },\n        \"new_heading\": {\n          \"title\": \"New Heading\",\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\n        \"section_id\",\n        \"new_heading\",\n        \"op\"\n      ],\n      \"title\": \"RenameSectionOp\",\n      \"type\": \"object\"\n    },\n    \"ReplaceBlockOp\": {\n      \"additionalProperties\": false,\n      \"description\": \"Replace the text of one existing block; its position and id stay.\",\n      \"properties\": {\n        \"op\": {\n          \"const\": \"replace_block\",\n          \"default\": \"replace_block\",\n          \"title\": \"Op\",\n          \"type\": \"string\"\n        },\n        \"section_id\": {\n          \"description\": \"The id of a SECTION, copied exactly from CURRENT DOCUMENT. A section id is a slug of its heading (e.g. \\\"release-history\\\"), never a block id.\",\n          \"title\": \"Section Id\",\n          \"type\": \"string\"\n        },\n        \"block_id\": {\n          \"description\": \"The id of a BLOCK inside section_id, copied exactly from CURRENT DOCUMENT: \\\"b\\\" followed by 8 hex characters (e.g. \\\"b3f9a1c27\\\"), all 9 characters.\",\n          \"title\": \"Block Id\",\n          \"type\": \"string\"\n        },\n        \"text\": {\n          \"title\": \"Text\",\n          \"type\": \"string\"\n        }\n      },\n      \"required\": [\n        \"section_id\",\n        \"block_id\",\n        \"text\",\n        \"op\"\n      ],\n      \"title\": \"ReplaceBlockOp\",\n      \"type\": \"object\"\n    },\n    \"ReplaceSectionBlocksOp\": {\n      \"additionalProperties\": false,\n      \"description\": \"Replace every block of one section.\",\n      \"properties\": {\n        \"op\": {\n          \"const\": \"replace_section_blocks\",\n          \"default\": \"replace_section_blocks\",\n          \"title\": \"Op\",\n          \"type\": \"string\"\n        },\n        \"section_id\": {\n          \"description\": \"The id of a SECTION, copied exactly from CURRENT DOCUMENT. A section id is a slug of its heading (e.g. \\\"release-history\\\"), never a block id.\",\n          \"title\": \"Section Id\",\n          \"type\": \"string\"\n        },\n        \"blocks\": {\n          \"items\": {\n            \"type\": \"string\"\n          },\n          \"title\": \"Blocks\",\n          \"type\": \"array\"\n        }\n      },\n      \"required\": [\n        \"section_id\",\n        \"op\"\n      ],\n      \"title\": \"ReplaceSectionBlocksOp\",\n      \"type\": \"object\"\n    }\n  },\n  \"additionalProperties\": false,\n  \"description\": \"The operations to apply, in order. Every item of operations is a JSON object whose \\\"op\\\" key names the operation, carrying exactly the keys of that operation.\",\n  \"properties\": {\n    \"operations\": {\n      \"items\": {\n        \"anyOf\": [\n          {\n            \"$ref\": \"#/$defs/AppendBlockOp\"\n          },\n          {\n            \"$ref\": \"#/$defs/InsertBlockOp\"\n          },\n          {\n            \"$ref\": \"#/$defs/ReplaceBlockOp\"\n          },\n          {\n            \"$ref\": \"#/$defs/RemoveBlockOp\"\n          },\n          {\n            \"$ref\": \"#/$defs/AddSectionOp\"\n          },\n          {\n            \"$ref\": \"#/$defs/RemoveSectionOp\"\n          },\n          {\n            \"$ref\": \"#/$defs/ReplaceSectionBlocksOp\"\n          },\n          {\n            \"$ref\": \"#/$defs/RenameSectionOp\"\n          }\n        ]\n      },\n      \"title\": \"Operations\",\n      \"type\": \"array\"\n    }\n  },\n  \"title\": \"DeltaOperationList\",\n  \"type\": \"object\"\n}"
+       }
+      ],
+      "role": "user"
+     },
+     "generationConfig": {}
+    }
+   }
+  ],
+  "sleeps": [
+   1.0
+  ],
+  "records": [
+   {
+    "provider": "gemini",
+    "model": "gemini-2.5-flash",
+    "scope": "memory",
+    "messages": [
+     {
+      "role": "system",
+      "content": "You extract facts."
+     },
+     {
+      "role": "user",
+      "content": "Anna moved to Munich. Вчера шёл дождь."
+     }
+    ],
+    "response_content": "{\"operations\": []}",
+    "finish_reason": "FinishReason.STOP",
+    "input_tokens": 7,
+    "output_tokens": 3,
+    "cached_tokens": 0,
+    "thoughts_tokens": 0,
+    "error": null
+   }
+  ]
+ }
+}
