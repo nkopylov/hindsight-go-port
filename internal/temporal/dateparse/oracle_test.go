@@ -251,6 +251,7 @@ func genSoupQuery(r *rand.Rand) string {
 // parts of the day, times, joined expressions) in sentences; "soup" strings date tokens together
 // to exercise how spans are split and joined.
 func TestOracleWords(t *testing.T) {
+	t.Setenv("TZ", "UTC") // P3-D3: a bare Unix timestamp is read in the host timezone by the oracle, in UTC here
 	n := oracletest.Cases(t)
 	pool := oracletest.Pool(t, oracle.Options{})
 	an, err := temporal.NewAnalyzer([]string{"en", "ru", "de"}, Searcher{})

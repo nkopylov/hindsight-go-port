@@ -59,6 +59,11 @@ code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 http://127.0.0.1:888
 	echo "activate: GET /v1/version via hsfront answered $code" >&2
 	exit 1
 }
+code=$(mcp_status 8888)
+[ "$code" = 200 ] || {
+	echo "activate: MCP initialize via hsfront answered $code" >&2
+	exit 1
+}
 recall=/v1/default/banks/family/memories/recall
 code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 -X POST -H 'Content-Type: application/json' \
 	-d '{"query":"deploy health check","types":["observation","world"],"budget":"low","max_tokens":256}' \
@@ -77,7 +82,7 @@ case $served in
 	exit 1
 	;;
 esac
-echo "activated $stamp: /v1/version 200, recall on family answered 200"
+echo "activated $stamp: /v1/version 200, MCP 200, recall on family answered 200"
 
 rm -rf "$stage"
 # shellcheck disable=SC2012
