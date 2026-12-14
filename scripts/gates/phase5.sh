@@ -101,8 +101,10 @@ g_G5.5() {
 }
 
 g_G5.6() {
-  "$heavy" -- scripts/p5/systest.sh --runs 2 --strict --label phase5 || return 1
-  cp runs/p5/systest-phase5.txt runs/p5/stublog-phase5.txt runs/systest/phase5-{1,2}.invariants.jsonl "$d/" || return 1
+  local rc=0
+  "$heavy" -- scripts/p5/systest.sh --runs 2 --strict --label phase5 || rc=1
+  cp runs/p5/systest-phase5.txt runs/p5/stublog-phase5.txt runs/systest/phase5-{1,2}.invariants.jsonl "$d/" || rc=1
+  [ $rc -eq 0 ] || return 1
   detail "$(grep 'Go runs: required' "$d/systest-phase5.txt")"
 }
 

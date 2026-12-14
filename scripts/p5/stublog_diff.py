@@ -1,7 +1,7 @@
 """Stub requests of the phase-5 system-test stories, Go against Python (plan P5.32).
 
   stories                              the in-scope phase-5 elements of harness/systest/scope.yaml, one per line
-  collect --out F LOG...               keep those stories' requests of Python runs, as F (jsonl.zst)
+  collect --out F LOG...               keep those stories' requests of Python runs, as F (jsonl.zst); an earlier F is a LOG
   compare --python F --go LOG[,LOG]    exit 1 unless every Go run is one Python could have sent
   self-test
 
@@ -208,14 +208,16 @@ def main() -> int:
         return 0
     keep = set(wanted)
     if args.cmd == "collect":
+        runs: dict[tuple, int] = {}
         lines = [
-            json.dumps({"run": i, **{k: r[k] for k in ("test", "path", "body")}}, ensure_ascii=False, sort_keys=True)
+            json.dumps({"run": runs.setdefault((i, r.get("run")), len(runs)), **{k: r[k] for k in ("test", "path", "body")}},
+                       ensure_ascii=False, sort_keys=True)
             for i, log in enumerate(args.logs)
             for r in read(log)
             if r["test"] in keep
         ]
         subprocess.run(["zstd", "-q", "-19", "--long=27", "-f", "-", "-o", str(args.out)], input="\n".join(lines).encode() + b"\n", check=True)
-        print(f"{args.out}: {len(lines)} requests of {len(args.logs)} runs")
+        print(f"{args.out}: {len(lines)} requests of {len(runs)} runs")
         return 0
     by_run: dict[int, list[dict]] = collections.defaultdict(list)
     for r in read(args.python):
