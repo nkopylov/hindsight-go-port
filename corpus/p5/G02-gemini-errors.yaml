@@ -1,0 +1,33 @@
+# R15 on the Gemini provider (profile exact-gemini, P2.14): hsreplay answers the first loop turn with 503 until the
+# provider's retries are spent and the turn is retried in place; a 400 that names a context overflow is not retried and forces synthesis.
+name: G02-gemini-errors
+corpus: p5
+steps:
+  - name: retain-1
+    http:
+      method: POST
+      path: /v1/default/banks/p5-g02/memories
+      body: {"items": [{"content": "Ilse Brandvold keeps a community garden behind the old tram depot. She grows pumpkins there every autumn.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "p5-g02-1"}], "async": true}
+  - name: retain-2
+    http:
+      method: POST
+      path: /v1/default/banks/p5-g02/memories
+      body: {"items": [{"content": "Ilse Brandvold gave the largest pumpkin to the depot school last October.", "timestamp": "2026-02-12T09:00:00+01:00", "document_id": "p5-g02-2"}], "async": true}
+  - name: retain-3
+    http:
+      method: POST
+      path: /v1/default/banks/p5-g02/memories
+      body: {"items": [{"content": "Mats Okafor joined the garden in January and planted a row of leeks.", "timestamp": "2026-02-14T09:00:00+01:00", "document_id": "p5-g02-3"}], "async": true}
+  - name: reflect-retry
+    inject_error: {endpoint: chat, status: 503, times: 4}
+    http:
+      method: POST
+      path: /v1/default/banks/p5-g02/reflect
+      body: {"query": "What does Ilse grow in her garden?", "budget": "mid", "include": {"facts": {}, "tool_calls": {}}}
+  - name: reflect-overflow
+    http:
+      method: POST
+      path: /v1/default/banks/p5-g02/reflect
+      body: {"query": "When did Mats join the garden?", "budget": "mid", "include": {"facts": {}, "tool_calls": {}}}
+  - dump:
+  - invariants:

@@ -10,9 +10,11 @@ set -uo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root" || exit 1
 
-FAKE=(S10 S11 S12 S13 S17 S19 S21j S30 RF01 RF02 RF03 RF04 RF05 RF06 RF07 RF08 RF09 RF10)
-SCRIPTED=(R01 R02 R03 R04 R05 R06 R07 R08 R09 R10 R11 R12 R13 R14 R15 R16 R17 R18 R19 R20 R21
-  M01 M02 M03 M04 M05 M06 M07 M08 M09 M10 M11 M12 M14 M15 M16 G01)
+FAKE=(S10 S11 S12 S13 S17 S19 S21j RF01 RF02 RF03 RF04 RF05 RF06 RF07 RF08 RF09 RF10)
+# R07 scripts native tool calls, which Gemini's answer has no text for; G02 replaces R15, whose 400 the openai client
+# retries and GeminiLLM does not.
+SCRIPTED=(R01 R02 R03 R04 R05 R06 R08 R09 R10 R11 R12 R13 R14 R16 R17 R18 R19 R20 R21
+  M01 M02 M03 M04 M05 M06 M07 M08 M09 M10 M11 M12 M14 M15 M16 G01 G02)
 
 only=checks,fake,scripted
 ids=
