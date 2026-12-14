@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # G2.6 production-mode gate (plan phase 2 §5, P2.38): the retain recordings of recordings/retain-gate.tsv replayed N
 # times on Python and N times on Go under harness/profiles/prod-retain.env - real clock, default concurrency, HNSW on,
-# auto-consolidation off. scripts/gate/phase2_prod_metrics.py judges the runs against thresholds it takes from the
+# auto-consolidation off; run k of both series gets concurrent chat answers in the same permuted order (perm:k), as a
+# real LLM would finish them in no particular order. scripts/gate/phase2_prod_metrics.py judges the runs against thresholds it takes from the
 # Python runs. Left out: scenarios with a retain without an explicit event_date (--only-explicit-event-date; their
 # prompts carry the current time) and the rows of scripts/gate/phase2-prod.excluded.tsv.
 #
@@ -80,7 +81,8 @@ series() {
 	for k in $(seq -f %02g 1 "$runs"); do
 		[ -f "$out/$side/run-$k/.done" ] && continue
 		"$heavy" -- "$bin/hsrun" run --server "$side" --go-bin "$bin/hindsight-api" --profile prod-retain --mode replay \
-			--recordings recordings --normalize-times --only-explicit-event-date --llm-reply-delay 0 --drop-pgdata \
+			--recordings recordings --normalize-times --only-explicit-event-date --llm-reply-delay 0 \
+			--reply-order "perm:$((10#$k))" --drop-pgdata \
 			--scenario "$list" --out "$out/$side/run-$k" >"$out/$side-$k.log" 2>&1 ||
 			echo "phase2-prod: $side run $k not ok (log $out/$side-$k.log)"
 		touch "$out/$side/run-$k/.done"

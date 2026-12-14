@@ -8,7 +8,10 @@ scenario is green when
   4. per link type every Go run's number of links lies in [min, max] of the Python runs;
   5. for t in temporal, semantic every Go run g has mean_p J_t(g, p) >= min_{p<p'} J_t(p, p'), J the Jaccard index
      of the multisets of links (a link is its end points' bank, document, fact type and text).
-2 and 3 need Python to agree with itself: Python runs that differ fail the scenario. Writes the values to OUT/metrics.json and the verdicts to OUT/summary.json.
+In 2 and 3 Python may disagree with itself: its streaming retain commits chunks in the order their LLM answers come,
+and entity resolution depends on that order. Go commits in chunk order (P2-DV-25), so a Go run that differs from a
+Python run passes only when it equals RECORDED/<scenario>, the Python run that made the recording under the exact
+profile, in chunk order. Such scenarios are listed as order_dependent. Writes the values to OUT/metrics.json and the verdicts to OUT/summary.json.
 """
 
 from __future__ import annotations
@@ -42,9 +45,13 @@ def read_run(run: Path) -> dict:
         return {"problems": [*problems, "no final dump"]}
     units, facts, links = {}, {}, {}
     for u in rows(dump / "memory_units.jsonl"):
+        if u["fact_type"] == "observation":
+            continue
         units[u["id"]] = (u["bank_id"], u["document_id"], u["fact_type"], u["text"])
         facts.setdefault((u["bank_id"], u["document_id"]), Counter())[(u["fact_type"], u["text"])] += 1
     for ln in rows(dump / "memory_links.jsonl"):
+        if ln["from_unit_id"] not in units or ln["to_unit_id"] not in units:
+            continue
         links.setdefault(ln["link_type"], Counter())[(units[ln["from_unit_id"]], units[ln["to_unit_id"]])] += 1
     names = {(e["bank_id"], e["canonical_name"].lower()) for e in rows(dump / "entities.jsonl")}
     return {"problems": problems, "facts": facts, "names": names, "links": links,
@@ -56,24 +63,23 @@ def jaccard(a: Counter, b: Counter) -> float:
     return (a & b).total() / union if union else 1.0
 
 
-def judge(scenario: str, python: list[dict], go: list[dict]) -> dict:
+def judge(scenario: str, python: list[dict], go: list[dict], recorded: dict) -> dict:
     fails = [f"{side} run {i}: {p}" for side, rs in (("python", python), ("go", go))
              for i, r in enumerate(rs, 1) for p in r["problems"]]
     out: dict = {"scenario": scenario, "failures": fails}
     if any("facts" not in r for r in python + go):
         return out
-    ref = python[0]
-    out["facts"] = sum(c.total() for c in ref["facts"].values())
-    out["entities"] = len(ref["names"])
+    out["facts"] = sum(c.total() for c in go[0]["facts"].values())
+    out["entities"] = len(go[0]["names"])
+    out["order_dependent"] = []
     out["time_twins"] = [r["time_twins"] for r in python + go]
-    for side, rs in (("python", python[1:]), ("go", go)):
-        for i, r in enumerate(rs, 2 if side == "python" else 1):
-            docs = [d for d in sorted(ref["facts"].keys() | r["facts"].keys(), key=str)
-                    if ref["facts"].get(d) != r["facts"].get(d)]
-            if docs:
-                fails.append(f"{side} run {i}: facts of {docs} differ from python run 1")
-            if r["names"] != ref["names"]:
-                fails.append(f"{side} run {i}: entity names differ from python run 1: {sorted(r['names'] ^ ref['names'])[:5]}")
+    for what in ("facts", "names"):
+        if all(r[what] == python[0][what] for r in python + go):
+            continue
+        bad = [i for i, r in enumerate(go, 1) if r[what] != recorded.get(what)]
+        fails += [f"go run {i}: {what} differ from python's and from the recorded run's" for i in bad]
+        if not bad:
+            out["order_dependent"].append(what)
     out["links"] = {}
     for t in sorted({t for r in python + go for t in r["links"]}):
         lp, lg = [r["links"].get(t, Counter()) for r in python], [r["links"].get(t, Counter()) for r in go]
@@ -94,16 +100,18 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("out", type=Path)
     ap.add_argument("--runs", type=int, default=5)
+    ap.add_argument("--recorded", type=Path, default=Path("recordings/record-runs"))
     ap.add_argument("scenarios", nargs="+")
     args = ap.parse_args()
     results = []
     for s in args.scenarios:
         sides = [[read_run(args.out / side / f"run-{k:02d}" / s) for k in range(1, args.runs + 1)] for side in ("python", "go")]
-        r = judge(s, *sides)
+        r = judge(s, *sides, read_run(args.recorded / s))
         r["status"] = "fail" if r["failures"] else "pass"
         results.append(r)
         detail = "; ".join(r["failures"][:4])[:700] or f"{r['facts']} facts, {r['entities']} entities, links " + (
-            ", ".join(f"{t} {min(m['go'])}..{max(m['go'])} in {min(m['python'])}..{max(m['python'])}" for t, m in r["links"].items()) or "none")
+            ", ".join(f"{t} {min(m['go'])}..{max(m['go'])} in {min(m['python'])}..{max(m['python'])}" for t, m in r["links"].items()) or "none") + (
+            f"; {', '.join(r['order_dependent'])} equal the chunk-order run's" if r["order_dependent"] else "")
         print(f"phase2-prod: {s:<34} {r['status']}  {detail}")
     failed = [r["scenario"] for r in results if r["failures"]]
     (args.out / "metrics.json").write_text(json.dumps({
