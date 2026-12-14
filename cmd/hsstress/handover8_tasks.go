@@ -43,6 +43,7 @@ type hook8 struct {
 	mu      sync.Mutex
 	replies []int
 	gate    chan struct{}
+	match   string
 	held    string // delivery id of the held request
 	got     []hookRequest
 }
@@ -72,11 +73,11 @@ func (h *hook8) reply(statuses ...int) {
 	h.replies = statuses
 }
 
-// hold makes the next request wait for release.
-func (h *hook8) hold() {
+// hold makes the next request whose body contains match wait for release.
+func (h *hook8) hold(match string) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
-	h.gate, h.held = make(chan struct{}), ""
+	h.gate, h.match, h.held = make(chan struct{}), match, ""
 }
 
 func (h *hook8) release() {
@@ -108,7 +109,7 @@ func (h *hook8) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		body: string(body), signed: r.Header.Get("X-Hindsight-Signature") == webhooks.Sign(hookSecret, body)}
 	h.mu.Lock()
 	var gate chan struct{}
-	if h.gate != nil && h.held == "" {
+	if h.gate != nil && h.held == "" && strings.Contains(q.body, h.match) {
 		gate, h.held = h.gate, q.delivery
 	}
 	h.mu.Unlock()
@@ -368,7 +369,7 @@ func (f *fleet8) hookCrash(ctx context.Context, b, first, firstID, next string, 
 	if err := f.hookSetup(b, sPy)(ctx); err != nil {
 		return err
 	}
-	f.hook.hold()
+	f.hook.hold("")
 	defer f.hook.release()
 	if err := f.start(first, firstID)(ctx); err != nil {
 		return err
@@ -443,7 +444,8 @@ func (f *fleet8) fleetRace(ctx context.Context, b string) error {
 			return err
 		}
 	}
-	f.hook.hold()
+	// One named delivery: the two workers' first requests arrive in either order.
+	f.hook.hold(`"document_id":"r-w0"`)
 	defer f.hook.release()
 	return f.crashInRace(ctx, b, tHook, func() error { _, err := f.hook.waitHeld(ctx, f.o.quiesce); return err }, func() {}, f.hook.release)
 }
