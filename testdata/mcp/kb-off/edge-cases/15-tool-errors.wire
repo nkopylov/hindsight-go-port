@@ -1,0 +1,984 @@
+# 15-tool-errors: tool-level errors returned as success payloads, per variant
+# server: kb-off (HINDSIGHT_API_ENABLE_KB=false), stateful, echo engine
+
+=== request 1: get_memory {'memory_id': 'boom'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_memory","arguments":{"memory_id":"boom"}}}
+=== response 1
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":2,"result":{"content":[{"text":"{\"error\": \"relation \\\"memory_units\\\" does not exist\"}","type":"text"}],"isError":false}}
+
+
+=== request 2: get_memory {'memory_id': 'value-error'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_memory","arguments":{"memory_id":"value-error"}}}
+=== response 2
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":3,"result":{"content":[{"text":"{\"error\": \"engine rejected the value\"}","type":"text"}],"isError":false}}
+
+
+=== request 3: get_memory {'memory_id': 'missing'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"get_memory","arguments":{"memory_id":"missing"}}}
+=== response 3
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":4,"result":{"content":[{"text":"{\"error\": \"Memory 'missing' not found\"}","type":"text"}],"isError":false}}
+
+
+=== request 4: get_mental_model {'mental_model_id': 'missing'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"get_mental_model","arguments":{"mental_model_id":"missing"}}}
+=== response 4
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":5,"result":{"content":[{"text":"{\"error\": \"Mental model 'missing' not found in bank 'default'\"}","type":"text"}],"isError":false}}
+
+
+=== request 5: delete_directive {'directive_id': 'missing'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"delete_directive","arguments":{"directive_id":"missing"}}}
+=== response 5
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":6,"result":{"content":[{"text":"{\"error\": \"Directive 'missing' not found\"}","type":"text"}],"isError":false}}
+
+
+=== request 6: delete_mental_model {'mental_model_id': 'missing'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"delete_mental_model","arguments":{"mental_model_id":"missing"}}}
+=== response 6
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":7,"result":{"content":[{"text":"{\"error\": \"Mental model 'missing' not found in bank 'default'\"}","type":"text"}],"isError":false}}
+
+
+=== request 7: clear_mental_model {'mental_model_id': 'missing'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"clear_mental_model","arguments":{"mental_model_id":"missing"}}}
+=== response 7
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":8,"result":{"content":[{"text":"{\"error\": \"Mental model 'missing' not found\"}","type":"text"}],"isError":false}}
+
+
+=== request 8: get_page {'page_id': 'missing'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"get_page","arguments":{"page_id":"missing"}}}
+=== response 8
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":9,"result":{"content":[{"text":"{\n  \"error\": \"Page 'missing' not found in bank 'default'\"\n}","type":"text"}],"isError":false}}
+
+
+=== request 9: get_bank {}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"get_bank","arguments":{}}}
+=== response 9
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":10,"result":{"content":[{"text":"{\n  \"engine\": \"get_bank_profile\",\n  \"args\": [\n    \"default\"\n  ],\n  \"kwargs\": {}\n}","type":"text"}],"isError":false}}
+
+
+=== request 10: list_mental_models {'tags': ['boom']}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"list_mental_models","arguments":{"tags":["boom"]}}}
+=== response 10
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":11,"result":{"content":[{"text":"{\"error\": \"relation \\\"memory_units\\\" does not exist\", \"items\": []}","type":"text"}],"isError":false}}
+
+
+=== request 11: list_directives {'tags': ['value-error']}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":12,"method":"tools/call","params":{"name":"list_directives","arguments":{"tags":["value-error"]}}}
+=== response 11
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":12,"result":{"content":[{"text":"{\"error\": \"engine rejected the value\", \"items\": []}","type":"text"}],"isError":false}}
+
+
+=== request 12: recall {'query': 'boom'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":13,"method":"tools/call","params":{"name":"recall","arguments":{"query":"boom"}}}
+=== response 12
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":13,"result":{"content":[{"text":"{\"error\": \"relation \\\"memory_units\\\" does not exist\", \"results\": []}","type":"text"}],"isError":false}}
+
+
+=== request 13: recall {'query': 'q', 'tags': ['a'], 'tag_groups': [{'tags': ['b']}]}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"recall","arguments":{"query":"q","tags":["a"],"tag_groups":[{"tags":["b"]}]}}}
+=== response 13
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":14,"result":{"content":[{"text":"{\"error\": \"'tags' and 'tag_groups' are mutually exclusive. Use 'tag_groups' for compound filtering.\", \"results\": []}","type":"text"}],"isError":false}}
+
+
+=== request 14: reflect {'query': 'boom'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"reflect","arguments":{"query":"boom"}}}
+=== response 14
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":15,"result":{"content":[{"text":"{\"error\": \"relation \\\"memory_units\\\" does not exist\", \"text\": \"\"}","type":"text"}],"isError":false}}
+
+
+=== request 15: retain {'content': 'boom'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":16,"method":"tools/call","params":{"name":"retain","arguments":{"content":"boom"}}}
+=== response 15
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":16,"result":{"content":[{"text":"{\"status\":\"error\",\"message\":\"relation \\\"memory_units\\\" does not exist\"}","type":"text"}],"isError":false,"structuredContent":{"status":"error","message":"relation \"memory_units\" does not exist"}}}
+
+
+=== request 16: retain {'content': ''}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":17,"method":"tools/call","params":{"name":"retain","arguments":{"content":""}}}
+=== response 16
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":17,"result":{"content":[{"text":"{\"status\":\"error\",\"message\":\"content cannot be empty\"}","type":"text"}],"isError":false,"structuredContent":{"status":"error","message":"content cannot be empty"}}}
+
+
+=== request 17: sync_retain {'content': 'boom'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":18,"method":"tools/call","params":{"name":"sync_retain","arguments":{"content":"boom"}}}
+=== response 17
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":18,"result":{"content":[{"text":"{\"status\":\"error\",\"message\":\"relation \\\"memory_units\\\" does not exist\"}","type":"text"}],"isError":false,"structuredContent":{"status":"error","message":"relation \"memory_units\" does not exist"}}}
+
+
+=== request 18: create_mental_model {'name': ' ', 'source_query': 'q'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":19,"method":"tools/call","params":{"name":"create_mental_model","arguments":{"name":" ","source_query":"q"}}}
+=== response 18
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":19,"result":{"content":[{"text":"{\"error\": \"name cannot be empty\"}","type":"text"}],"isError":false}}
+
+
+=== request 19: create_mental_model {'name': 'n', 'source_query': ' '}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":20,"method":"tools/call","params":{"name":"create_mental_model","arguments":{"name":"n","source_query":" "}}}
+=== response 19
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":20,"result":{"content":[{"text":"{\"error\": \"source_query cannot be empty\"}","type":"text"}],"isError":false}}
+
+
+=== request 20: create_mental_model {'name': 'n', 'source_query': 'q', 'max_tokens': 100}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":21,"method":"tools/call","params":{"name":"create_mental_model","arguments":{"name":"n","source_query":"q","max_tokens":100}}}
+=== response 20
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":21,"result":{"content":[{"text":"{\"error\": \"max_tokens must be between 256 and 8192, got 100\"}","type":"text"}],"isError":false}}
+
+
+=== request 21: create_mental_model {'name': 'n', 'source_query': 'q', 'tags_match': 'bad'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":22,"method":"tools/call","params":{"name":"create_mental_model","arguments":{"name":"n","source_query":"q","tags_match":"bad"}}}
+=== response 21
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":22,"result":{"content":[{"text":"{\"error\": \"tags_match must be one of any, all, any_strict, all_strict, exact, got 'bad'\"}","type":"text"}],"isError":false}}
+
+
+=== request 22: update_page_node {'node_id': 'n1'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":23,"method":"tools/call","params":{"name":"update_page_node","arguments":{"node_id":"n1"}}}
+=== response 22
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":23,"result":{"content":[{"text":"{\n  \"error\": \"Provide name, parent_id, source_query, tags, max_tokens, trigger, and/or refresh_after_consolidation to update\"\n}","type":"text"}],"isError":false}}
+
+
+=== request 23: create_page {'name': 'boom', 'source_query': 'q'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":24,"method":"tools/call","params":{"name":"create_page","arguments":{"name":"boom","source_query":"q"}}}
+=== response 23
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":24,"result":{"content":[{"text":"{\"error\": \"relation \\\"memory_units\\\" does not exist\"}","type":"text"}],"isError":false}}
+
+
+=== request 24: list_banks {'query': 'boom'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":25,"method":"tools/call","params":{"name":"list_banks","arguments":{"query":"boom"}}}
+=== response 24
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":25,"result":{"content":[{"text":"{\"error\": \"relation \\\"memory_units\\\" does not exist\", \"banks\": []}","type":"text"}],"isError":false}}
+
+
+=== request 25: get_bank_stats {'bank_id': 'boom'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":26,"method":"tools/call","params":{"name":"get_bank_stats","arguments":{"bank_id":"boom"}}}
+=== response 25
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":26,"result":{"content":[{"text":"{\"error\": \"relation \\\"memory_units\\\" does not exist\"}","type":"text"}],"isError":false}}
+
+
+=== request 26: create_bank {'bank_id': 'boom'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":27,"method":"tools/call","params":{"name":"create_bank","arguments":{"bank_id":"boom"}}}
+=== response 26
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":27,"result":{"content":[{"text":"{\"error\": \"relation \\\"memory_units\\\" does not exist\"}","type":"text"}],"isError":false}}
+
+
+=== request 27: get_memory {'memory_id': 'boom'}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":29,"method":"tools/call","params":{"name":"get_memory","arguments":{"memory_id":"boom"}}}
+=== response 27
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":29,"result":{"content":[{"text":"{\"error\":\"relation \\\"memory_units\\\" does not exist\"}","type":"text"}],"isError":false,"structuredContent":{"error":"relation \"memory_units\" does not exist"}}}
+
+
+=== request 28: get_memory {'memory_id': 'value-error'}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":30,"method":"tools/call","params":{"name":"get_memory","arguments":{"memory_id":"value-error"}}}
+=== response 28
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":30,"result":{"content":[{"text":"{\"error\":\"engine rejected the value\"}","type":"text"}],"isError":false,"structuredContent":{"error":"engine rejected the value"}}}
+
+
+=== request 29: get_memory {'memory_id': 'missing'}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":31,"method":"tools/call","params":{"name":"get_memory","arguments":{"memory_id":"missing"}}}
+=== response 29
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":31,"result":{"content":[{"text":"{\"error\":\"Memory 'missing' not found\"}","type":"text"}],"isError":false,"structuredContent":{"error":"Memory 'missing' not found"}}}
+
+
+=== request 30: get_mental_model {'mental_model_id': 'missing'}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":32,"method":"tools/call","params":{"name":"get_mental_model","arguments":{"mental_model_id":"missing"}}}
+=== response 30
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":32,"result":{"content":[{"text":"{\"error\":\"Mental model 'missing' not found in bank 'b1'\"}","type":"text"}],"isError":false,"structuredContent":{"error":"Mental model 'missing' not found in bank 'b1'"}}}
+
+
+=== request 31: delete_directive {'directive_id': 'missing'}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":33,"method":"tools/call","params":{"name":"delete_directive","arguments":{"directive_id":"missing"}}}
+=== response 31
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":33,"result":{"content":[{"text":"{\"error\":\"Directive 'missing' not found\"}","type":"text"}],"isError":false,"structuredContent":{"error":"Directive 'missing' not found"}}}
+
+
+=== request 32: delete_mental_model {'mental_model_id': 'missing'}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":34,"method":"tools/call","params":{"name":"delete_mental_model","arguments":{"mental_model_id":"missing"}}}
+=== response 32
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":34,"result":{"content":[{"text":"{\"error\":\"Mental model 'missing' not found in bank 'b1'\"}","type":"text"}],"isError":false,"structuredContent":{"error":"Mental model 'missing' not found in bank 'b1'"}}}
+
+
+=== request 33: clear_mental_model {'mental_model_id': 'missing'}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":35,"method":"tools/call","params":{"name":"clear_mental_model","arguments":{"mental_model_id":"missing"}}}
+=== response 33
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":35,"result":{"content":[{"text":"{\"error\":\"Mental model 'missing' not found\"}","type":"text"}],"isError":false,"structuredContent":{"error":"Mental model 'missing' not found"}}}
+
+
+=== request 34: get_page {'page_id': 'missing'}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":36,"method":"tools/call","params":{"name":"get_page","arguments":{"page_id":"missing"}}}
+=== response 34
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":36,"result":{"content":[{"text":"{\"error\":\"Page 'missing' not found in bank 'b1'\"}","type":"text"}],"isError":false,"structuredContent":{"error":"Page 'missing' not found in bank 'b1'"}}}
+
+
+=== request 35: get_bank {}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":37,"method":"tools/call","params":{"name":"get_bank","arguments":{}}}
+=== response 35
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":37,"result":{"content":[{"text":"{\"engine\":\"get_bank_profile\",\"args\":[\"b1\"],\"kwargs\":{}}","type":"text"}],"isError":false,"structuredContent":{"engine":"get_bank_profile","args":["b1"],"kwargs":{}}}}
+
+
+=== request 36: list_mental_models {'tags': ['boom']}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":38,"method":"tools/call","params":{"name":"list_mental_models","arguments":{"tags":["boom"]}}}
+=== response 36
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":38,"result":{"content":[{"text":"{\"error\":\"relation \\\"memory_units\\\" does not exist\",\"items\":[]}","type":"text"}],"isError":false,"structuredContent":{"error":"relation \"memory_units\" does not exist","items":[]}}}
+
+
+=== request 37: list_directives {'tags': ['value-error']}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":39,"method":"tools/call","params":{"name":"list_directives","arguments":{"tags":["value-error"]}}}
+=== response 37
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":39,"result":{"content":[{"text":"{\"error\":\"engine rejected the value\",\"items\":[]}","type":"text"}],"isError":false,"structuredContent":{"error":"engine rejected the value","items":[]}}}
+
+
+=== request 38: recall {'query': 'boom'}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":40,"method":"tools/call","params":{"name":"recall","arguments":{"query":"boom"}}}
+=== response 38
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":40,"result":{"content":[{"text":"{\"error\":\"relation \\\"memory_units\\\" does not exist\",\"results\":[]}","type":"text"}],"isError":false,"structuredContent":{"error":"relation \"memory_units\" does not exist","results":[]}}}
+
+
+=== request 39: recall {'query': 'q', 'tags': ['a'], 'tag_groups': [{'tags': ['b']}]}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":41,"method":"tools/call","params":{"name":"recall","arguments":{"query":"q","tags":["a"],"tag_groups":[{"tags":["b"]}]}}}
+=== response 39
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":41,"result":{"content":[{"text":"{\"error\":\"'tags' and 'tag_groups' are mutually exclusive. Use 'tag_groups' for compound filtering.\",\"results\":[]}","type":"text"}],"isError":false,"structuredContent":{"error":"'tags' and 'tag_groups' are mutually exclusive. Use 'tag_groups' for compound filtering.","results":[]}}}
+
+
+=== request 40: reflect {'query': 'boom'}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":42,"method":"tools/call","params":{"name":"reflect","arguments":{"query":"boom"}}}
+=== response 40
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":42,"result":{"content":[{"text":"{\"error\":\"relation \\\"memory_units\\\" does not exist\",\"text\":\"\"}","type":"text"}],"isError":false,"structuredContent":{"error":"relation \"memory_units\" does not exist","text":""}}}
+
+
+=== request 41: retain {'content': 'boom'}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":43,"method":"tools/call","params":{"name":"retain","arguments":{"content":"boom"}}}
+=== response 41
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":43,"result":{"content":[{"text":"{\"status\":\"error\",\"message\":\"relation \\\"memory_units\\\" does not exist\"}","type":"text"}],"isError":false,"structuredContent":{"status":"error","message":"relation \"memory_units\" does not exist"}}}
+
+
+=== request 42: retain {'content': ''}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":44,"method":"tools/call","params":{"name":"retain","arguments":{"content":""}}}
+=== response 42
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":44,"result":{"content":[{"text":"{\"status\":\"error\",\"message\":\"content cannot be empty\"}","type":"text"}],"isError":false,"structuredContent":{"status":"error","message":"content cannot be empty"}}}
+
+
+=== request 43: sync_retain {'content': 'boom'}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":45,"method":"tools/call","params":{"name":"sync_retain","arguments":{"content":"boom"}}}
+=== response 43
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":45,"result":{"content":[{"text":"{\"status\":\"error\",\"message\":\"relation \\\"memory_units\\\" does not exist\"}","type":"text"}],"isError":false,"structuredContent":{"status":"error","message":"relation \"memory_units\" does not exist"}}}
+
+
+=== request 44: create_mental_model {'name': ' ', 'source_query': 'q'}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":46,"method":"tools/call","params":{"name":"create_mental_model","arguments":{"name":" ","source_query":"q"}}}
+=== response 44
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":46,"result":{"content":[{"text":"{\"error\":\"name cannot be empty\"}","type":"text"}],"isError":false,"structuredContent":{"error":"name cannot be empty"}}}
+
+
+=== request 45: create_mental_model {'name': 'n', 'source_query': ' '}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":47,"method":"tools/call","params":{"name":"create_mental_model","arguments":{"name":"n","source_query":" "}}}
+=== response 45
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":47,"result":{"content":[{"text":"{\"error\":\"source_query cannot be empty\"}","type":"text"}],"isError":false,"structuredContent":{"error":"source_query cannot be empty"}}}
+
+
+=== request 46: create_mental_model {'name': 'n', 'source_query': 'q', 'max_tokens': 100}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":48,"method":"tools/call","params":{"name":"create_mental_model","arguments":{"name":"n","source_query":"q","max_tokens":100}}}
+=== response 46
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":48,"result":{"content":[{"text":"{\"error\":\"max_tokens must be between 256 and 8192, got 100\"}","type":"text"}],"isError":false,"structuredContent":{"error":"max_tokens must be between 256 and 8192, got 100"}}}
+
+
+=== request 47: create_mental_model {'name': 'n', 'source_query': 'q', 'tags_match': 'bad'}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":49,"method":"tools/call","params":{"name":"create_mental_model","arguments":{"name":"n","source_query":"q","tags_match":"bad"}}}
+=== response 47
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":49,"result":{"content":[{"text":"{\"error\":\"tags_match must be one of any, all, any_strict, all_strict, exact, got 'bad'\"}","type":"text"}],"isError":false,"structuredContent":{"error":"tags_match must be one of any, all, any_strict, all_strict, exact, got 'bad'"}}}
+
+
+=== request 48: update_page_node {'node_id': 'n1'}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":50,"method":"tools/call","params":{"name":"update_page_node","arguments":{"node_id":"n1"}}}
+=== response 48
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":50,"result":{"content":[{"text":"{\"error\":\"Provide name, parent_id, source_query, tags, max_tokens, trigger, and/or refresh_after_consolidation to update\"}","type":"text"}],"isError":false,"structuredContent":{"error":"Provide name, parent_id, source_query, tags, max_tokens, trigger, and/or refresh_after_consolidation to update"}}}
+
+
+=== request 49: create_page {'name': 'boom', 'source_query': 'q'}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":51,"method":"tools/call","params":{"name":"create_page","arguments":{"name":"boom","source_query":"q"}}}
+=== response 49
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":51,"result":{"content":[{"text":"{\"error\":\"relation \\\"memory_units\\\" does not exist\"}","type":"text"}],"isError":false,"structuredContent":{"error":"relation \"memory_units\" does not exist"}}}
+
+
+=== end

@@ -90,6 +90,9 @@ def annotate(args: argparse.Namespace) -> int:
 
 def compare(args: argparse.Namespace) -> int:
     base = json.loads(args.baseline.read_text())
+    if args.list:
+        listed = [x for line in args.list.read_text().splitlines() if (x := line.strip()) and not x.startswith("#")]
+        base["tests"] = {n: e for n, e in base["tests"].items() if any(n == x or n.startswith(x + "::") for x in listed)}
     runs = [json.loads(p.read_text()) for p in args.results]
     skips = read_skips(args.skip)
     racy = {r["nodeid"]: r for r in read_racy(args.racy)}
@@ -170,6 +173,7 @@ def main() -> int:
     a.add_argument("--invariants", type=Path, nargs="*", default=[])
     c = sub.add_parser("compare")
     c.add_argument("--baseline", type=Path, required=True)
+    c.add_argument("--list", type=Path, help="count only the baseline tests of this list")
     c.add_argument("--skip", type=Path, required=True)
     c.add_argument("--racy", type=Path)
     c.add_argument("--deviations", type=Path, default=Path("docs/deviations.md"))

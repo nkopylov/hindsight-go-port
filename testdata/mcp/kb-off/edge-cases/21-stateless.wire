@@ -1,0 +1,103 @@
+# 21-stateless: HINDSIGHT_API_MCP_STATELESS=true
+# server: kb-off (HINDSIGHT_API_ENABLE_KB=false), stateful, echo engine, HINDSIGHT_API_MCP_STATELESS=true
+
+=== request 1: initialize
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+
+{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"edge","version":"0"}}}
+=== response 1
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-06-18","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.0"}}}
+
+
+=== request 2: initialized
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","method":"notifications/initialized"}
+=== response 2
+202
+content-type: application/json
+content-length: 0
+
+
+=== request 3: tools/call, no session, no initialize
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_tags","arguments":{"limit":"7"}}}
+=== response 3
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":2,"result":{"content":[{"text":"{\"engine\":\"list_tags\",\"args\":[\"b1\"],\"kwargs\":{\"pattern\":null,\"limit\":7,\"offset\":0}}","type":"text"}],"isError":false,"structuredContent":{"engine":"list_tags","args":["b1"],"kwargs":{"pattern":null,"limit":7,"offset":0}}}}
+
+
+=== request 4: GET without session (probe)
+GET /mcp/b1/
+accept: text/event-stream
+
+
+=== response 4
+200
+content-type: application/json
+
+{}
+=== request 5: GET with a session id
+GET /mcp/b1/
+accept: text/event-stream
+mcp-session-id: <sid-1>
+
+
+=== response 5
+405
+allow: DELETE, POST
+content-length: 18
+content-type: text/plain; charset=utf-8
+
+Method Not Allowed
+=== request 6: DELETE with a session id
+DELETE /mcp/b1/
+mcp-session-id: <sid-1>
+
+
+=== response 6
+405
+content-type: application/json
+content-length: 117
+
+{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Method Not Allowed: Session termination not supported"}}
+=== request 7: initialize, unknown version
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+
+{"jsonrpc":"2.0","id":4,"method":"initialize","params":{"protocolVersion":"2099-01-01","capabilities":{},"clientInfo":{"name":"edge","version":"0"}}}
+=== response 7
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":4,"result":{"protocolVersion":"2025-11-25","capabilities":{"logging":{},"prompts":{"listChanged":true},"resources":{"subscribe":false,"listChanged":true},"tools":{"listChanged":true}},"serverInfo":{"name":"hindsight-mcp-server","version":"1.3.0"}}}
+
+
+=== end

@@ -1,0 +1,175 @@
+{"id": "setup-put-a", "method": "PUT", "path": "/v1/default/banks/pg-a", "json": {}}
+{"id": "setup-put-empty", "method": "PUT", "path": "/v1/default/banks/pg-empty", "json": {}}
+{"id": "setup-put-nots", "method": "PUT", "path": "/v1/default/banks/pg-nots", "json": {}}
+{"id": "setup-nots-config", "method": "PATCH", "path": "/v1/default/banks/pg-nots/config", "json": {"updates": {"enable_text_search": false}}}
+{"id": "setup-put-pdt", "method": "PUT", "path": "/v1/default/banks/pg-pdt", "json": {}}
+{"id": "setup-pdt-config", "method": "PATCH", "path": "/v1/default/banks/pg-pdt/config", "json": {"updates": {"page_default_trigger": {"refresh_cron": "0 3 * * *", "fact_types": ["world", "observation"]}}}}
+{"id": "tree-missing-pages", "method": "GET", "path": "/v1/default/banks/pg-missing/pages/tree"}
+{"id": "tree-empty-pages", "method": "GET", "path": "/v1/default/banks/pg-empty/pages/tree"}
+{"id": "export-missing-pages", "method": "GET", "path": "/v1/default/banks/pg-missing/pages/export"}
+{"id": "export-empty-pages", "method": "GET", "path": "/v1/default/banks/pg-empty/pages/export"}
+{"id": "search-missing-pages", "method": "GET", "path": "/v1/default/banks/pg-missing/pages/search?q=garden"}
+{"id": "search-empty-pages", "method": "GET", "path": "/v1/default/banks/pg-empty/pages/search?q=garden"}
+{"id": "tree-missing-knowledge-base", "method": "GET", "path": "/v1/default/banks/pg-missing/knowledge-base/tree"}
+{"id": "tree-empty-knowledge-base", "method": "GET", "path": "/v1/default/banks/pg-empty/knowledge-base/tree"}
+{"id": "export-missing-knowledge-base", "method": "GET", "path": "/v1/default/banks/pg-missing/knowledge-base/export"}
+{"id": "export-empty-knowledge-base", "method": "GET", "path": "/v1/default/banks/pg-empty/knowledge-base/export"}
+{"id": "search-missing-knowledge-base", "method": "GET", "path": "/v1/default/banks/pg-missing/knowledge-base/search?q=garden"}
+{"id": "search-empty-knowledge-base", "method": "GET", "path": "/v1/default/banks/pg-empty/knowledge-base/search?q=garden"}
+{"id": "get-missing-bank", "method": "GET", "path": "/v1/default/banks/pg-missing/pages/kp-nope"}
+{"id": "get-missing-page", "method": "GET", "path": "/v1/default/banks/pg-a/pages/kp-nope"}
+{"id": "get-missing-page-alias", "method": "GET", "path": "/v1/default/banks/pg-a/knowledge-base/pages/kp-nope"}
+{"id": "patch-missing", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/kp-nope", "json": {"name": "x"}}
+{"id": "patch-missing-alias", "method": "PATCH", "path": "/v1/default/banks/pg-a/knowledge-base/nodes/kp-nope", "json": {"name": "x"}}
+{"id": "delete-missing", "method": "DELETE", "path": "/v1/default/banks/pg-a/pages/nodes/kp-nope"}
+{"id": "delete-missing-alias", "method": "DELETE", "path": "/v1/default/banks/pg-a/knowledge-base/nodes/kp-nope"}
+{"id": "patch-empty-body", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/kp-nope", "json": {}}
+{"id": "patch-all-null", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/kp-nope", "json": {"name": null, "source_query": null, "tags": null, "max_tokens": null, "trigger": null}}
+{"id": "patch-self-parent", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/kp-self", "json": {"parent_id": "kp-self"}}
+{"id": "folder-root", "method": "POST", "path": "/v1/default/banks/pg-a/pages/folders", "json": {"name": "Family"}, "save": {"f1": "id"}}
+{"id": "folder-root-alias", "method": "POST", "path": "/v1/default/banks/pg-a/knowledge-base/folders", "json": {"name": "Work"}, "save": {"f2": "id"}}
+{"id": "folder-nested", "method": "POST", "path": "/v1/default/banks/pg-a/pages/folders", "json": {"name": "Kids", "parent_id": "${f1}"}, "save": {"f3": "id"}}
+{"id": "folder-dup-name", "method": "POST", "path": "/v1/default/banks/pg-a/pages/folders", "json": {"name": "Family"}, "save": {"f4": "id"}}
+{"id": "folder-parent-missing", "method": "POST", "path": "/v1/default/banks/pg-a/pages/folders", "json": {"name": "Lost", "parent_id": "kf-nope"}}
+{"id": "folder-new-bank", "method": "POST", "path": "/v1/default/banks/pg-newf/pages/folders", "json": {"name": "Auto"}}
+{"id": "folder-new-bank-tree", "method": "GET", "path": "/v1/default/banks/pg-newf/pages/tree"}
+{"id": "page-root", "method": "POST", "path": "/v1/default/banks/pg-a/pages", "json": {"name": "Garden", "source_query": "What grows in the garden behind the tram depot?"}, "save": {"p1": "page_id", "m1": "mental_model_id"}}
+{"id": "page-in-folder", "method": "POST", "path": "/v1/default/banks/pg-a/pages", "json": {"name": "School", "source_query": "Which school do the kids attend?", "parent_id": "${f3}", "tags": ["family", "kids"], "max_tokens": 1024}, "save": {"p2": "page_id", "m2": "mental_model_id"}}
+{"id": "page-alias", "method": "POST", "path": "/v1/default/banks/pg-a/knowledge-base/pages", "json": {"name": "Projects", "source_query": "Which projects run at work this quarter?", "parent_id": "${f2}", "tags": ["type:report", "work"]}, "save": {"p3": "page_id", "m3": "mental_model_id"}}
+{"id": "page-trigger-cron", "method": "POST", "path": "/v1/default/banks/pg-a/pages", "json": {"name": "Weekly digest", "source_query": "What happened this week?", "trigger": {"refresh_cron": "0 6 * * 1"}}, "save": {"p4": "page_id", "m4": "mental_model_id"}}
+{"id": "page-trigger-full", "method": "POST", "path": "/v1/default/banks/pg-a/pages", "json": {"name": "Health", "source_query": "How is everyone's health?", "parent_id": "${f1}", "trigger": {"mode": "full", "exclude_mental_models": false}}, "save": {"p5": "page_id", "m5": "mental_model_id"}}
+{"id": "page-empty-tags", "method": "POST", "path": "/v1/default/banks/pg-a/pages", "json": {"name": "Travel", "source_query": "Where did the family travel?", "tags": []}, "save": {"p6": "page_id", "m6": "mental_model_id"}}
+{"id": "page-dup", "method": "POST", "path": "/v1/default/banks/pg-a/pages", "json": {"name": "Garden", "source_query": "Again?"}}
+{"id": "page-dup-case", "method": "POST", "path": "/v1/default/banks/pg-a/pages", "json": {"name": "GARDEN", "source_query": "Again?"}}
+{"id": "page-dup-alias", "method": "POST", "path": "/v1/default/banks/pg-a/knowledge-base/pages", "json": {"name": "garden", "source_query": "Again?"}}
+{"id": "page-same-name-other-folder", "method": "POST", "path": "/v1/default/banks/pg-a/pages", "json": {"name": "Garden", "source_query": "What grows in the kids' garden?", "parent_id": "${f3}"}, "save": {"p7": "page_id", "m7": "mental_model_id"}}
+{"id": "page-parent-missing", "method": "POST", "path": "/v1/default/banks/pg-a/pages", "json": {"name": "Lost", "source_query": "q", "parent_id": "kf-nope"}}
+{"id": "page-parent-is-page", "method": "POST", "path": "/v1/default/banks/pg-a/pages", "json": {"name": "Child", "source_query": "q", "parent_id": "${p1}"}}
+{"id": "folder-parent-is-page", "method": "POST", "path": "/v1/default/banks/pg-a/pages/folders", "json": {"name": "Child", "parent_id": "${p1}"}}
+{"id": "page-new-bank", "method": "POST", "path": "/v1/default/banks/pg-newp/pages", "json": {"name": "Auto page", "source_query": "What is new?"}, "save": {"p8": "page_id"}}
+{"id": "page-pdt", "method": "POST", "path": "/v1/default/banks/pg-pdt/pages", "json": {"name": "Defaulted", "source_query": "What does the bank default give?"}, "save": {"p9": "page_id", "m9": "mental_model_id"}}
+{"id": "page-pdt-override", "method": "POST", "path": "/v1/default/banks/pg-pdt/pages", "json": {"name": "Overridden", "source_query": "And with a trigger?", "trigger": {"refresh_after_consolidation": true}}, "save": {"p10": "page_id", "m10": "mental_model_id"}}
+{"id": "page-nots", "method": "POST", "path": "/v1/default/banks/pg-nots/pages", "json": {"name": "Garden notes", "source_query": "What grows in the garden?"}}
+{"id": "page-nots-2", "method": "POST", "path": "/v1/default/banks/pg-nots/pages", "json": {"name": "Kitchen", "source_query": "What do we cook?"}}
+{"id": "tree-a-pages", "method": "GET", "path": "/v1/default/banks/pg-a/pages/tree"}
+{"id": "tree-a-knowledge-base", "method": "GET", "path": "/v1/default/banks/pg-a/knowledge-base/tree"}
+{"id": "tree-pdt", "method": "GET", "path": "/v1/default/banks/pg-pdt/pages/tree"}
+{"id": "mm-pdt", "method": "GET", "path": "/v1/default/banks/pg-pdt/mental-models/${m9}"}
+{"id": "mm-pdt-override", "method": "GET", "path": "/v1/default/banks/pg-pdt/mental-models/${m10}"}
+{"id": "mm-page-trigger-cron", "method": "GET", "path": "/v1/default/banks/pg-a/mental-models/${m4}"}
+{"id": "mm-page-trigger-full", "method": "GET", "path": "/v1/default/banks/pg-a/mental-models/${m5}"}
+{"id": "mm-list-pages", "method": "GET", "path": "/v1/default/banks/pg-a/mental-models?detail=config"}
+{"id": "tree-tags-any", "method": "GET", "path": "/v1/default/banks/pg-a/pages/tree?tags=kids"}
+{"id": "tree-tags-strict", "method": "GET", "path": "/v1/default/banks/pg-a/pages/tree?tags=kids&tags_match=any_strict"}
+{"id": "tree-tags-all", "method": "GET", "path": "/v1/default/banks/pg-a/pages/tree?tags=family&tags=kids&tags_match=all_strict"}
+{"id": "tree-tags-exact-empty", "method": "GET", "path": "/v1/default/banks/pg-a/pages/tree?tags_match=exact"}
+{"id": "tree-tags-none", "method": "GET", "path": "/v1/default/banks/pg-a/pages/tree?tags=nomatch&tags_match=any_strict"}
+{"id": "tree-groups", "method": "GET", "path": "/v1/default/banks/pg-a/pages/tree?tag_groups=%5B%7B%22tags%22%3A%20%5B%22work%22%5D%2C%20%22match%22%3A%20%22any_strict%22%7D%5D"}
+{"id": "tree-groups-not", "method": "GET", "path": "/v1/default/banks/pg-a/pages/tree?tag_groups=%5B%7B%22not%22%3A%20%7B%22tags%22%3A%20%5B%22kids%22%5D%2C%20%22match%22%3A%20%22any_strict%22%7D%7D%5D"}
+{"id": "tree-groups-and-tags", "method": "GET", "path": "/v1/default/banks/pg-a/pages/tree?tags=family&tag_groups=%5B%7B%22tags%22%3A%20%5B%22kids%22%5D%2C%20%22match%22%3A%20%22all_strict%22%7D%5D"}
+{"id": "tree-groups-blank", "method": "GET", "path": "/v1/default/banks/pg-a/pages/tree?tag_groups=%20"}
+{"id": "tree-groups-empty-list", "method": "GET", "path": "/v1/default/banks/pg-a/pages/tree?tag_groups=%5B%5D"}
+{"id": "get-root", "method": "GET", "path": "/v1/default/banks/pg-a/pages/${p1}"}
+{"id": "get-folder", "method": "GET", "path": "/v1/default/banks/pg-a/pages/${p2}"}
+{"id": "get-type", "method": "GET", "path": "/v1/default/banks/pg-a/pages/${p3}"}
+{"id": "get-cron", "method": "GET", "path": "/v1/default/banks/pg-a/pages/${p4}"}
+{"id": "get-alias", "method": "GET", "path": "/v1/default/banks/pg-a/knowledge-base/pages/${p3}"}
+{"id": "get-folder-id", "method": "GET", "path": "/v1/default/banks/pg-a/pages/${f1}"}
+{"id": "get-other-bank", "method": "GET", "path": "/v1/default/banks/pg-empty/pages/${p1}"}
+{"id": "setup-put-s", "method": "PUT", "path": "/v1/default/banks/pg-s", "json": {}}
+{"id": "setup-s-page-0", "method": "POST", "path": "/v1/default/banks/pg-s/pages", "json": {"name": "Garden", "source_query": "About garden?"}}
+{"id": "setup-s-page-1", "method": "POST", "path": "/v1/default/banks/pg-s/pages", "json": {"name": "School", "source_query": "About school?", "tags": ["kids"]}}
+{"id": "setup-s-page-2", "method": "POST", "path": "/v1/default/banks/pg-s/pages", "json": {"name": "Projects", "source_query": "About projects?", "tags": ["work"]}}
+{"id": "setup-s-page-3", "method": "POST", "path": "/v1/default/banks/pg-s/pages", "json": {"name": "Weekly digest", "source_query": "About weekly digest?"}}
+{"id": "setup-s-page-4", "method": "POST", "path": "/v1/default/banks/pg-s/pages", "json": {"name": "Health", "source_query": "About health?", "tags": ["family"]}}
+{"id": "setup-s-page-5", "method": "POST", "path": "/v1/default/banks/pg-s/pages", "json": {"name": "Travel", "source_query": "About travel?", "tags": ["family", "trips"]}}
+{"id": "setup-s-page-6", "method": "POST", "path": "/v1/default/banks/pg-s/pages", "json": {"name": "Kids garden", "source_query": "About kids garden?", "tags": ["kids"]}}
+{"id": "setup-put-bm", "method": "PUT", "path": "/v1/default/banks/pg-bm", "json": {}}
+{"id": "setup-bm-config", "method": "PATCH", "path": "/v1/default/banks/pg-bm/config", "json": {"updates": {"enable_text_search": true}}}
+{"id": "setup-bm-page-0", "method": "POST", "path": "/v1/default/banks/pg-bm/pages", "json": {"name": "Garden", "source_query": "About garden?"}}
+{"id": "setup-bm-page-1", "method": "POST", "path": "/v1/default/banks/pg-bm/pages", "json": {"name": "Kids garden", "source_query": "About kids garden?"}}
+{"id": "setup-bm-page-2", "method": "POST", "path": "/v1/default/banks/pg-bm/pages", "json": {"name": "School", "source_query": "About school?"}}
+{"id": "search-word", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&limit=2"}
+{"id": "search-word-alias", "method": "GET", "path": "/v1/default/banks/pg-s/knowledge-base/search?q=garden&limit=2"}
+{"id": "search-two", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=kids%20garden&limit=3"}
+{"id": "search-three", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=weekly%20health%20digest&limit=2"}
+{"id": "search-limit1", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=school&limit=1"}
+{"id": "search-default-limit-one-hit", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=travel&limit=1"}
+{"id": "search-tags-strict", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&tags=kids&tags_match=any_strict&limit=1"}
+{"id": "search-tags-all-strict", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=travel&tags=family&tags=trips&tags_match=all_strict"}
+{"id": "search-tags-any", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=projects&tags=work&limit=1"}
+{"id": "search-tags-exact", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=weekly&tags_match=exact&limit=1"}
+{"id": "search-groups", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=projects&tag_groups=%5B%7B%22tags%22%3A%20%5B%22work%22%5D%2C%20%22match%22%3A%20%22all_strict%22%7D%5D"}
+{"id": "search-groups-not", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=health&limit=1&tag_groups=%5B%7B%22not%22%3A%20%7B%22tags%22%3A%20%5B%22kids%22%5D%2C%20%22match%22%3A%20%22any_strict%22%7D%7D%5D"}
+{"id": "search-groups-and-tags", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&tags=kids&tag_groups=%5B%7B%22tags%22%3A%20%5B%22kids%22%5D%2C%20%22match%22%3A%20%22all_strict%22%7D%5D"}
+{"id": "search-filtered-out", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=garden&tags=nomatch&tags_match=any_strict"}
+{"id": "search-blank", "method": "GET", "path": "/v1/default/banks/pg-s/pages/search?q=%20%20%20"}
+{"id": "search-bm-one", "method": "GET", "path": "/v1/default/banks/pg-bm/pages/search?q=garden&limit=1"}
+{"id": "search-bm-fused", "method": "GET", "path": "/v1/default/banks/pg-bm/pages/search?q=kids%20garden&limit=3"}
+{"id": "search-bm-trim", "method": "GET", "path": "/v1/default/banks/pg-bm/pages/search?q=kids%20garden&limit=500"}
+{"id": "search-bm-alias", "method": "GET", "path": "/v1/default/banks/pg-bm/knowledge-base/search?q=kids%20garden&limit=3"}
+{"id": "search-bm-blank", "method": "GET", "path": "/v1/default/banks/pg-bm/pages/search?q=%20"}
+{"id": "search-nots", "method": "GET", "path": "/v1/default/banks/pg-nots/pages/search?q=garden&limit=1"}
+{"id": "search-a-school", "method": "GET", "path": "/v1/default/banks/pg-a/pages/search?q=school&limit=1"}
+{"id": "export-a-pages", "method": "GET", "path": "/v1/default/banks/pg-a/pages/export"}
+{"id": "export-a-knowledge-base", "method": "GET", "path": "/v1/default/banks/pg-a/knowledge-base/export"}
+{"id": "patch-rename", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${p1}", "json": {"name": "Depot garden"}}
+{"id": "patch-rename-folder", "method": "PATCH", "path": "/v1/default/banks/pg-a/knowledge-base/nodes/${f2}", "json": {"name": "Office"}}
+{"id": "patch-rename-conflict", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${p6}", "json": {"name": "depot GARDEN"}}
+{"id": "patch-move-conflict", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${p7}", "json": {"parent_id": null}}
+{"id": "patch-move-root", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${p2}", "json": {"parent_id": null}}
+{"id": "patch-move-into", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${p2}", "json": {"parent_id": "${f1}"}}
+{"id": "patch-move-subtree", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${f1}", "json": {"parent_id": "${f3}"}}
+{"id": "patch-move-self", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${f1}", "json": {"parent_id": "${f1}"}}
+{"id": "patch-move-into-page", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${f3}", "json": {"parent_id": "${p1}"}}
+{"id": "patch-move-missing-parent", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${f3}", "json": {"parent_id": "kf-nope"}}
+{"id": "patch-move-folder", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${f3}", "json": {"parent_id": "${f2}"}}
+{"id": "patch-page-options-folder", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${f2}", "json": {"name": "Renamed?", "source_query": "q"}}
+{"id": "patch-tags-clear", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${p2}", "json": {"tags": []}}
+{"id": "patch-tags-set", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${p6}", "json": {"tags": ["trips", "family"], "max_tokens": 2048}}
+{"id": "patch-trigger-cron", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${p1}", "json": {"trigger": {"refresh_cron": "30 2 * * *"}}}
+{"id": "patch-trigger-back", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${p1}", "json": {"trigger": {"refresh_after_consolidation": true, "fact_types": ["world"]}}}
+{"id": "patch-source-query", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${p3}", "json": {"source_query": "Which projects ship this month?", "name": "Shipping"}}
+{"id": "ops-after-patch", "method": "GET", "path": "/v1/default/banks/pg-a/operations?type=refresh_mental_model"}
+{"id": "patch-null-parent-only-name", "method": "PATCH", "path": "/v1/default/banks/pg-a/pages/nodes/${p4}", "json": {"name": "Monday digest", "parent_id": "${f2}"}}
+{"id": "tree-after-patch", "method": "GET", "path": "/v1/default/banks/pg-a/pages/tree"}
+{"id": "mm-after-patch", "method": "GET", "path": "/v1/default/banks/pg-a/mental-models/${m1}"}
+{"id": "mm-history-after-patch", "method": "GET", "path": "/v1/default/banks/pg-a/mental-models/${m1}/history"}
+{"id": "search-after-rename", "method": "GET", "path": "/v1/default/banks/pg-a/pages/search?q=depot&limit=1"}
+{"id": "export-after-patch", "method": "GET", "path": "/v1/default/banks/pg-a/pages/export"}
+{"id": "delete-page", "method": "DELETE", "path": "/v1/default/banks/pg-a/pages/nodes/${p6}"}
+{"id": "delete-page-again", "method": "DELETE", "path": "/v1/default/banks/pg-a/pages/nodes/${p6}"}
+{"id": "delete-page-mm-gone", "method": "GET", "path": "/v1/default/banks/pg-a/mental-models/${m6}"}
+{"id": "delete-folder-subtree", "method": "DELETE", "path": "/v1/default/banks/pg-a/knowledge-base/nodes/${f1}"}
+{"id": "delete-folder-mm-gone", "method": "GET", "path": "/v1/default/banks/pg-a/mental-models/${m2}"}
+{"id": "delete-folder-mm-gone-2", "method": "GET", "path": "/v1/default/banks/pg-a/mental-models/${m5}"}
+{"id": "delete-other-bank", "method": "DELETE", "path": "/v1/default/banks/pg-empty/pages/nodes/${p1}"}
+{"id": "tree-after-delete", "method": "GET", "path": "/v1/default/banks/pg-a/pages/tree"}
+{"id": "export-after-delete", "method": "GET", "path": "/v1/default/banks/pg-a/knowledge-base/export"}
+{"id": "search-after-delete", "method": "GET", "path": "/v1/default/banks/pg-a/pages/search?q=garden&limit=2"}
+{"id": "delete-mm-of-page", "method": "DELETE", "path": "/v1/default/banks/pg-a/mental-models/${m1}"}
+{"id": "tree-after-mm-delete", "method": "GET", "path": "/v1/default/banks/pg-a/pages/tree"}
+{"id": "delete-new-bank-folder", "method": "DELETE", "path": "/v1/default/banks/pg-newf/pages/nodes/kf-nope"}
+{"id": "setup-put-raw", "method": "PUT", "path": "/v1/default/banks/pg-raw", "json": {}}
+{"id": "setup-raw-page-0", "method": "POST", "path": "/v1/default/banks/pg-raw/pages", "json": {"name": "Semicolon", "source_query": "About semicolon?", "tags": ["a;b"]}}
+{"id": "setup-raw-page-1", "method": "POST", "path": "/v1/default/banks/pg-raw/pages", "json": {"name": "Percent", "source_query": "About percent?", "tags": ["100%"]}}
+{"id": "setup-raw-page-2", "method": "POST", "path": "/v1/default/banks/pg-raw/pages", "json": {"name": "Replacement", "source_query": "About replacement?", "tags": ["�"]}}
+{"id": "setup-raw-page-3", "method": "POST", "path": "/v1/default/banks/pg-raw/pages", "json": {"name": "Plain", "source_query": "About plain?", "tags": ["c"]}}
+{"id": "tree-raw-semicolon", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/tree?tags=a;b&tags_match=any_strict"}
+{"id": "tree-raw-semicolon-encoded", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/tree?tags=a%3Bb&tags_match=any_strict"}
+{"id": "tree-raw-semicolon-alias", "method": "GET", "path": "/v1/default/banks/pg-raw/knowledge-base/tree?tags=a;b&tags_match=any_strict"}
+{"id": "tree-raw-percent", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/tree?tags=100%&tags_match=any_strict"}
+{"id": "tree-raw-percent-two", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/tree?tags=100%&tags=a;b&tags_match=any_strict"}
+{"id": "tree-raw-invalid-utf8", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/tree?tags=%FF&tags_match=any_strict"}
+{"id": "tree-raw-match-semicolon", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/tree?tags=c&tags_match=any;strict"}
+{"id": "tree-raw-match-last", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/tree?tags=c&tags_match=any&tags_match=any_strict"}
+{"id": "tree-raw-groups-semicolon", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/tree?tag_groups=%5B%7B%22tags%22%3A%5B%22a;b%22%5D%2C%22match%22%3A%22any_strict%22%7D%5D"}
+{"id": "search-raw-semicolon", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/search?q=plain&tags=a;b&tags_match=any_strict"}
+{"id": "search-raw-semicolon-alias", "method": "GET", "path": "/v1/default/banks/pg-raw/knowledge-base/search?q=plain&tags=a;b&tags_match=any_strict"}
+{"id": "search-raw-percent", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/search?q=100%&tags=100%&tags_match=any_strict"}
+{"id": "search-raw-groups-semicolon", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/search?q=plain&tag_groups=%5B%7B%22tags%22%3A%5B%22a;b%22%5D%2C%22match%22%3A%22any_strict%22%7D%5D"}
+{"id": "tree-groups-invalid", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/tree?tag_groups=nope", "ignore": ["detail"]}
+{"id": "search-groups-invalid", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/search?q=plain&tag_groups=nope", "ignore": ["detail"]}
+{"id": "search-groups-invalid-no-q", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/search?tag_groups=nope", "ignore": ["detail"]}
+{"id": "search-groups-invalid-bad-limit", "method": "GET", "path": "/v1/default/banks/pg-raw/knowledge-base/search?q=x&limit=0&tag_groups=nope", "ignore": ["detail"]}
+{"id": "search-groups-and-match-invalid", "method": "GET", "path": "/v1/default/banks/pg-raw/pages/search?limit=0&tag_groups=nope&tags_match=x"}

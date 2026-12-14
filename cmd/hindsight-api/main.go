@@ -34,10 +34,12 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
 	"github.com/nkopylov/hindsight-go-port/internal/llmtrace"
 	"github.com/nkopylov/hindsight-go-port/internal/maintenance"
+	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels/refresh"
 	"github.com/nkopylov/hindsight-go-port/internal/metrics"
 	"github.com/nkopylov/hindsight-go-port/internal/queue"
 	retainruntime "github.com/nkopylov/hindsight-go-port/internal/retain/runtime"
 	storepg "github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/internal/webhooks"
 	"github.com/nkopylov/hindsight-go-port/internal/worker"
 )
 
@@ -131,6 +133,11 @@ func run(args, environ []string, stderr io.Writer) int {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup
 	}
+	h, err := srv.WithMCP(environ, srv.Handler())
+	if err != nil {
+		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
+		return exitStartup
+	}
 	poller, pollDone, err := startWorker(ctx, eng, &cfg.Static, srv, allow, uniform)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
@@ -139,7 +146,6 @@ func run(args, environ []string, stderr io.Writer) int {
 	maint := maintenance.New(eng)
 	maint.Archives = srv.Banks()
 	maint.Start(ctx)
-	h := srv.Handler()
 	if o.accessLog {
 		h = accessLog(h)
 	}
@@ -297,8 +303,11 @@ var stressHook func(x *worker.Executor, allow *queue.Allow) (*queue.Allow, func(
 
 func newPoller(eng *engine.Engine, srv *handlers.Server, workerID string, allow *queue.Allow, uniform worker.Uniform) (*worker.Poller, error) {
 	x := &worker.Executor{Engine: eng, Banks: srv.Banks(), Retain: srv.RetainEntry(),
-		GraphMaint: &graphmaint.Job{Engine: eng, Store: storepg.New(eng.Names)}}
+		GraphMaint: &graphmaint.Job{Engine: eng, Store: storepg.New(eng.Names)},
+		Webhooks:   webhooks.NewClient(webhooks.ParseAllowlist(eng.Config.Static.WebhookAllowedHosts), nil),
+		Audit:      srv.Audit()}
 	allow = wireConsolidation(x, allow, srv.ConsolidationRunner)
+	wireRefresh(x, allow, srv.MentalModelRefresh)
 	exec := x.Execute
 	if stressHook != nil {
 		allow, exec = stressHook(x, allow)
@@ -333,6 +342,20 @@ func wireConsolidation(x *worker.Executor, allow *queue.Allow, build func() (*co
 		allow.OperationTypes = slices.DeleteFunc(slices.Clone(allow.OperationTypes), func(t string) bool { return t == "consolidation" })
 	}
 	return allow
+}
+
+// wireRefresh sets x's mental-model refresher when the claim admits refresh_mental_model; one that
+// cannot be built leaves the type failing as not ported.
+func wireRefresh(x *worker.Executor, allow *queue.Allow, build func() (*refresh.Service, error)) {
+	if allow != nil && !slices.Contains(allow.OperationTypes, "refresh_mental_model") {
+		return
+	}
+	svc, err := build()
+	if err != nil {
+		slog.Warn(fmt.Sprintf("Mental model refresh is not available on this worker: %v", err))
+		return
+	}
+	x.RefreshMentalModel = x.RefreshWith(svc)
 }
 
 // startEngine brings up the database and the engine: the embedded Postgres and the embeddings

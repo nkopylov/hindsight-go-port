@@ -5,10 +5,10 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/recall"
 	"github.com/nkopylov/hindsight-go-port/internal/recall/scoring"
-	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
 
 // Result is one rerank: the scored candidates, best first, and the provider that scored them.
@@ -43,16 +43,37 @@ func SetServedProvider(ctx context.Context, name string) {
 	}
 }
 
-// CrossEncoder orders merged candidates by a Model's scores. With MaxTokensPerCandidate set, each
-// document is cut to that many tokens of Encoding before the model sees it.
-type CrossEncoder struct {
-	Model                 Model
-	MaxTokensPerCandidate *int
-	Encoding              *tokenizer.Encoding
+// CrossEncoder orders merged candidates by a Model's scores.
+type CrossEncoder struct{ Model Model }
+
+// ProviderName is the configured model's provider, a chain's primary.
+func (c *CrossEncoder) ProviderName() string {
+	if f, ok := c.Model.(*Failover); ok {
+		return f.Members[0].ProviderName()
+	}
+	return c.Model.ProviderName()
 }
 
-// ProviderName is the configured model's provider.
-func (c *CrossEncoder) ProviderName() string { return c.Model.ProviderName() }
+// SetRecorder traces every remote model call through rec.
+func (c *CrossEncoder) SetRecorder(rec llm.ModelCallRecorder) {
+	for _, m := range c.members() {
+		m.recorder = rec
+	}
+}
+
+func (c *CrossEncoder) members() []*Member {
+	models := []Model{c.Model}
+	if f, ok := c.Model.(*Failover); ok {
+		models = f.Members
+	}
+	var out []*Member
+	for _, m := range models {
+		if mm, ok := m.(*Member); ok {
+			out = append(out, mm)
+		}
+	}
+	return out
+}
 
 // Pairs is the (query, document) pair of each candidate: the context and then the occurred_start
 // date prefix the text. Stored times are UTC, as the database driver returns them.
@@ -82,15 +103,6 @@ func (c *CrossEncoder) Rerank(ctx context.Context, query string, candidates []*r
 		return Result{Results: []*recall.ScoredResult{}, Provider: c.Model.ProviderName()}, nil
 	}
 	pairs := Pairs(query, candidates)
-	if c.MaxTokensPerCandidate != nil {
-		docs := make([]string, len(pairs))
-		for i, p := range pairs {
-			docs[i] = p[1]
-		}
-		for i, tr := range c.Encoding.TruncateMany(docs, *c.MaxTokensPerCandidate) {
-			pairs[i][1] = tr.Text
-		}
-	}
 	var served string
 	raw, err := c.Model.Predict(context.WithValue(ctx, servedKey{}, &served), pairs)
 	var scores []*float64

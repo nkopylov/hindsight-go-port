@@ -34,6 +34,9 @@ func (s *Service) Delete(ctx context.Context, rc *engine.RequestContext, bankID,
 		return nil, err
 	}
 	deleteTraces := s.e.Config.Static.LLMTraceDeleteWithDocument
+	if deleteTraces && s.FlushTraces != nil {
+		s.FlushTraces()
+	}
 	var (
 		invalidated int
 		unitIDs     []uuid.UUID

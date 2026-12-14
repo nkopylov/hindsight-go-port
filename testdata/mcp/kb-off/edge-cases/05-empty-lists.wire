@@ -1,0 +1,284 @@
+# 05-empty-lists: prompts/resources/logging/completion methods FastMCP answers
+# server: kb-off (HINDSIGHT_API_ENABLE_KB=false), stateful, echo engine
+
+=== request 1: prompts/list
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":2,"method":"prompts/list"}
+=== response 1
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":2,"result":{"prompts":[]}}
+
+
+=== request 2: resources/list
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":3,"method":"resources/list"}
+=== response 2
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":3,"result":{"resources":[]}}
+
+
+=== request 3: resources/templates/list
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":4,"method":"resources/templates/list"}
+=== response 3
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":4,"result":{"resourceTemplates":[]}}
+
+
+=== request 4: prompts/get unknown
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":5,"method":"prompts/get","params":{"name":"x"}}
+=== response 4
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":5,"error":{"code":-32602,"message":"Unknown prompt: 'x'"}}
+
+
+=== request 5: resources/read unknown
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":6,"method":"resources/read","params":{"uri":"x://y"}}
+=== response 5
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":6,"error":{"code":-32602,"message":"Resource not found: 'x://y'","data":{"uri":"x://y"}}}
+
+
+=== request 6: logging/setLevel
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":7,"method":"logging/setLevel","params":{"level":"debug"}}
+=== response 6
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":7,"result":{}}
+
+
+=== request 7: completion/complete
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":8,"method":"completion/complete","params":{"ref":{"type":"ref/prompt","name":"x"},"argument":{"name":"a","value":""}}}
+=== response 7
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":8,"error":{"code":-32601,"message":"Method not found","data":"completion/complete"}}
+
+
+=== request 8: prompts/list
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":10,"method":"prompts/list"}
+=== response 8
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":10,"result":{"prompts":[]}}
+
+
+=== request 9: resources/list
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":11,"method":"resources/list"}
+=== response 9
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":11,"result":{"resources":[]}}
+
+
+=== request 10: resources/templates/list
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":12,"method":"resources/templates/list"}
+=== response 10
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":12,"result":{"resourceTemplates":[]}}
+
+
+=== request 11: prompts/get unknown
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":13,"method":"prompts/get","params":{"name":"x"}}
+=== response 11
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":13,"error":{"code":-32602,"message":"Unknown prompt: 'x'"}}
+
+
+=== request 12: resources/read unknown
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":14,"method":"resources/read","params":{"uri":"x://y"}}
+=== response 12
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":14,"error":{"code":-32602,"message":"Resource not found: 'x://y'","data":{"uri":"x://y"}}}
+
+
+=== request 13: logging/setLevel
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":15,"method":"logging/setLevel","params":{"level":"debug"}}
+=== response 13
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":15,"result":{}}
+
+
+=== request 14: completion/complete
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":16,"method":"completion/complete","params":{"ref":{"type":"ref/prompt","name":"x"},"argument":{"name":"a","value":""}}}
+=== response 14
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":16,"error":{"code":-32601,"message":"Method not found","data":"completion/complete"}}
+
+
+=== end

@@ -1,0 +1,80 @@
+# Retractions: a cited document is deleted, and the next delta refresh unsays its claim with no new facts in
+# sight; another one goes while a new fact arrives, so the unsay pass and the edit share a refresh; then every
+# cited fact is gone (grounding_gone) with nothing left to read, and the page is written empty.
+name: M06-retraction
+corpus: p5
+steps:
+  - name: retain-1
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m06/memories
+      body: {"items": [{"content": "Odd Nygaard keeps forty goats on the ridge farm.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "p5-m06-1"}], "async": true}
+  - name: retain-2
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m06/memories
+      body: {"items": [{"content": "Odd Nygaard sells brown cheese at the Saturday market.", "timestamp": "2026-02-11T09:00:00+01:00", "document_id": "p5-m06-2"}], "async": true}
+  - name: retain-3
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m06/memories
+      body: {"items": [{"content": "Odd Nygaard repaired the old water mill.", "timestamp": "2026-02-12T09:00:00+01:00", "document_id": "p5-m06-3"}], "async": true}
+  - advance_clock: {by: 10m}
+  - name: create-mm
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m06/mental-models
+      body: {"id": "farm", "name": "Ridge farm", "source_query": "What does Odd do on the ridge farm?", "trigger": {"mode": "delta", "refresh_after_consolidation": false, "keep_trace": true}}
+  - name: get-after-create
+    http: {method: GET, path: "/v1/default/banks/p5-m06/mental-models/farm?detail=full"}
+  - advance_clock: {by: 10m}
+  - name: delete-goats
+    http:
+      method: DELETE
+      path: "/v1/default/banks/p5-m06/documents/p5-m06-1"
+  - advance_clock: {by: 10m}
+  - name: refresh-unsay
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m06/mental-models/farm/refresh"
+  - name: get-unsaid
+    http: {method: GET, path: "/v1/default/banks/p5-m06/mental-models/farm?detail=full"}
+  - advance_clock: {by: 10m}
+  - name: delete-cheese
+    http:
+      method: DELETE
+      path: "/v1/default/banks/p5-m06/documents/p5-m06-2"
+  - name: retain-4
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m06/memories
+      body: {"items": [{"content": "Odd Nygaard planted an orchard of plum trees.", "timestamp": "2026-02-20T09:00:00+01:00", "document_id": "p5-m06-4"}], "async": true}
+  - advance_clock: {by: 10m}
+  - name: refresh-unsay-and-edit
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m06/mental-models/farm/refresh"
+  - name: get-edited
+    http: {method: GET, path: "/v1/default/banks/p5-m06/mental-models/farm?detail=full"}
+  - advance_clock: {by: 10m}
+  - name: delete-mill
+    http:
+      method: DELETE
+      path: "/v1/default/banks/p5-m06/documents/p5-m06-3"
+  - name: delete-orchard
+    http:
+      method: DELETE
+      path: "/v1/default/banks/p5-m06/documents/p5-m06-4"
+  - advance_clock: {by: 10m}
+  - name: refresh-grounding-gone
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m06/mental-models/farm/refresh"
+  - name: get-emptied
+    http: {method: GET, path: "/v1/default/banks/p5-m06/mental-models/farm?detail=full"}
+  - name: history
+    http: {method: GET, path: "/v1/default/banks/p5-m06/mental-models/farm/history"}
+  - name: operations
+    http: {method: GET, path: "/v1/default/banks/p5-m06/operations?type=refresh_mental_model"}
+  - dump:
+  - invariants:

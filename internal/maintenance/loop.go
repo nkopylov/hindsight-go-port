@@ -15,6 +15,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/operations/submit"
 )
 
 const (
@@ -50,6 +51,8 @@ type Loop struct {
 	AttachmentSweep  Job
 
 	submitConsolidation func(ctx context.Context, bankID string) error
+	submitRefresh       func(ctx context.Context, bankID, mentalModelID string, o submit.RefreshOptions) (*submit.Result, error)
+	getPrev             func(expr string, base time.Time) (time.Time, error)
 
 	retentionBatchSize  int
 	retentionMaxBatches int

@@ -1,0 +1,91 @@
+# refresh_after_consolidation through consolidation (plan P5.19b): models seeded in SQL with their watermark, then a
+# tagged and an untagged memory. The drained chain's candidates are the models whose scope reaches what it
+# consolidated; of those, the stale ones are queued: alpha (tag overlap), global (untagged) and groups (tag_groups)
+# run and fire mental_model.refreshed; inflight already has a pending refresh (parked by its next_retry_at) and is
+# not queued again; paused is skipped; both-tags is a candidate but not stale (all_strict); beta and off are no
+# candidates. The parked refresh is removed before the run settles. Under the frozen clock the queued refreshes and
+# deliveries would share one created_at and the claim order would be a tie, so trigger harness_queue_order adds one
+# microsecond per queued row: they run in submit order, which the dump, GET .../deliveries and the receiver log show.
+name: M15-refresh-after-consolidation
+corpus: p5
+steps:
+  - name: webhook
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m15/webhooks
+      body: {"url": "${webhook_url}", "secret": "m15-secret", "event_types": ["mental_model.refreshed"]}
+      expect: 201
+      capture: {hook: id}
+  - name: retain-seed
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m15/memories
+      body: {"items": [{"content": "Halvard Strand repairs fishing nets in the Lofoten harbour.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "p5-m15-seed"}], "async": true}
+  - name: seed-models
+    quiesce: false
+    sql: |
+      INSERT INTO public.mental_models (id, bank_id, name, source_query, content, tags, trigger, last_refreshed_at,
+                                        last_memory_seen_at, last_refresh_failed_at, created_at)
+      VALUES
+        ('alpha', 'p5-m15', 'Alpha team', 'What does the alpha team build?', 'Nothing yet.', '{team:alpha}',
+         '{"mode": "full", "refresh_after_consolidation": true}', now(), now(), NULL, now()),
+        ('beta', 'p5-m15', 'Beta team', 'What does the beta team build?', 'Nothing yet.', '{team:beta}',
+         '{"mode": "full", "refresh_after_consolidation": true}', now(), now(), NULL, now()),
+        ('both-tags', 'p5-m15', 'Joint work', 'What do alpha and beta build together?', 'Nothing yet.', '{team:alpha,team:beta}',
+         '{"mode": "full", "refresh_after_consolidation": true}', now(), now(), NULL, now()),
+        ('global', 'p5-m15', 'Harbour', 'What happens in the harbour?', 'Nets get repaired.', '{}',
+         '{"mode": "full", "refresh_after_consolidation": true}', now(), now(), NULL, now()),
+        ('groups', 'p5-m15', 'Alpha by group', 'What is the alpha team working on?', 'Nothing yet.', '{team:zeta}',
+         '{"mode": "full", "refresh_after_consolidation": true, "tag_groups": [{"tags": ["team:alpha"], "match": "any_strict"}]}',
+         now(), now(), NULL, now()),
+        ('paused', 'p5-m15', 'Weather', 'What is the harbour weather like?', 'Windy.', '{}',
+         '{"mode": "full", "refresh_after_consolidation": true}', now() - INTERVAL '1 minute', now() - INTERVAL '1 minute', now(), now()),
+        ('inflight', 'p5-m15', 'Boats', 'Which boats are in the harbour?', 'Trawlers.', '{}',
+         '{"mode": "full", "refresh_after_consolidation": true}', now(), now(), NULL, now()),
+        ('off', 'p5-m15', 'Fish', 'Which fish are landed?', 'Cod.', '{}',
+         '{"mode": "full", "refresh_after_consolidation": false}', now(), now(), NULL, now());
+      INSERT INTO public.async_operations (operation_id, bank_id, operation_type, status, task_payload, result_metadata, next_retry_at)
+      VALUES ('00000000-0000-4000-8000-000000000f15', 'p5-m15', 'refresh_mental_model', 'pending',
+              '{"type": "refresh_mental_model", "bank_id": "p5-m15", "mental_model_id": "inflight"}',
+              '{"mental_model_id": "inflight", "name": "Boats"}', '9999-12-31 00:00:00+00');
+      CREATE SCHEMA IF NOT EXISTS harness;
+      CREATE SEQUENCE harness.queue_order;
+      CREATE FUNCTION harness.queue_order() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN
+        NEW.created_at := NEW.created_at + nextval('harness.queue_order') * INTERVAL '1 microsecond';
+        RETURN NEW;
+      END
+      $$;
+      CREATE TRIGGER harness_queue_order BEFORE INSERT ON public.async_operations FOR EACH ROW
+        WHEN (NEW.operation_type IN ('refresh_mental_model', 'webhook_delivery')) EXECUTE FUNCTION harness.queue_order();
+  - advance_clock: {by: 10m}
+    quiesce: false
+  - name: retain-new
+    quiesce: false
+    lint_allow: [multi_item]
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m15/memories
+      body:
+        items:
+          - {"content": "The alpha team builds a solar ferry for the island route.", "timestamp": "2026-02-20T09:00:00+01:00", "document_id": "p5-m15-alpha", "tags": ["team:alpha"]}
+          - {"content": "Halvard Strand opened a smokehouse beside the harbour.", "timestamp": "2026-02-21T09:00:00+01:00", "document_id": "p5-m15-harbour"}
+        async: true
+  - name: refreshes-done
+    wait_sql: |
+      SELECT count(*) FILTER (WHERE operation_type = 'refresh_mental_model') = 3
+         AND count(*) FILTER (WHERE operation_type = 'webhook_delivery') = 3
+        FROM public.async_operations WHERE bank_id = 'p5-m15' AND status = 'completed'
+  - name: drop-parked
+    sql: |
+      DELETE FROM public.async_operations WHERE operation_id = '00000000-0000-4000-8000-000000000f15';
+  - name: operations
+    http: {method: GET, path: "/v1/default/banks/p5-m15/operations?type=refresh_mental_model"}
+  - name: consolidation-ops
+    http: {method: GET, path: "/v1/default/banks/p5-m15/operations?type=consolidation"}
+  - name: deliveries
+    http: {method: GET, path: "/v1/default/banks/p5-m15/webhooks/${hook}/deliveries"}
+  - name: models
+    http: {method: GET, path: "/v1/default/banks/p5-m15/mental-models?detail=content"}
+  - dump:
+  - invariants:

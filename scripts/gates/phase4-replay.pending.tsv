@@ -1,7 +1,3 @@
-# Scenarios of scripts/gates/phase4-replay.tsv outside G4-prod's replay set: reported as pending, run only with
-# --full. A row goes when its task lands. Columns are tab-separated.
+# Scenarios of scripts/gates/phase4-replay.tsv that wait for a task of another phase: reported as pending, run only
+# with --full. A row goes when its task lands. Columns are tab-separated.
 # scenario	task	reason
-S20-reflect	P5.14	POST /reflect steps; reflect replay is G5.3 (scripts/p5/replay.sh)
-S30-hermes-prod-path	P5.14	reflect step; replays under exact (worker retries 0, as recorded)
-S21j-reprocess	P2.30b	POST /documents/{id}/reprocess answers 501 until P2.30b
-WC1-consolidation-completed	P4.16	webhook routes and delivery (track W) are outside G4-prod (plan phase 4 P4.34: G4.5 without W)

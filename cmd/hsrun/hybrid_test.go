@@ -61,3 +61,17 @@ func TestCheckRunKind(t *testing.T) {
 		t.Error("pair and drive must not accept hybrid")
 	}
 }
+
+func TestHybridPythonEnv(t *testing.T) {
+	env := []string{"HINDSIGHT_API_PORT=1", "HINDSIGHT_API_WORKER_ENABLED=true"}
+	if got := hybridPythonEnv(env, true); !slices.Equal(got, env) {
+		t.Fatalf("worker on: %v", got)
+	}
+	if got := hybridPythonEnv(env, false); !slices.Equal(got, []string{"HINDSIGHT_API_PORT=1", "HINDSIGHT_API_WORKER_ENABLED=false"}) ||
+		env[1] != "HINDSIGHT_API_WORKER_ENABLED=true" {
+		t.Fatalf("worker off: %v (input %v)", got, env)
+	}
+	if !slices.Contains(hybridGoClaims(claimExecutable), "webhook_delivery") || slices.Contains(hybridGoClaims(claimPorted), "webhook_delivery") {
+		t.Fatal("claims")
+	}
+}

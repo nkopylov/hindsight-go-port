@@ -8,3 +8,13 @@
 {"fn": "webhooks.ip_is_blocked", "args": {"ip": "169.254.169.254"}, "expect": "ok"}
 {"fn": "webhooks.sign_payload", "args": {"secret": "s3cret", "payload": "{\"event\":\"retain.completed\"}"}, "expect": "ok"}
 {"fn": "webhooks.sign_payload", "args": {"secret": "s3cret", "payload": "{}", "timestamp": 1772701200}, "expect": "ok"}
+{"fn": "webhooks.validate_host_literal", "args": {"host": "0x7f.1"}, "expect": "WebhookURLError"}
+{"fn": "webhooks.validate_host_literal", "args": {"host": "example.com"}, "expect": "ok"}
+{"fn": "webhooks.as_ip", "args": {"host": "[::ffff:127.0.0.1]"}, "expect": "ok"}
+{"fn": "webhooks.inet_aton", "args": {"host": "127.1"}, "expect": "ok"}
+{"fn": "webhooks.allows", "args": {"allowlist": ["10.0.0.0/8", "Hook.Internal"], "host": "HOOK.internal", "ip": "10.1.1.1"}, "expect": "ok"}
+{"fn": "webhooks.resolve_and_validate", "args": {"host": "rebind.test", "answers": ["93.184.216.34", "169.254.169.254"]}, "expect": "WebhookURLError"}
+{"fn": "webhooks.resolve_and_validate", "args": {"host": "nowhere.test", "answers": null}, "expect": "WebhookURLError"}
+{"fn": "webhooks.resolve_and_validate", "args": {"host": "hook.test", "answers": ["93.184.216.34", "93.184.216.34"]}, "expect": "ok"}
+{"fn": "webhooks.deliver", "args": {"task": {"type": "webhook_delivery", "url": "https://example.com/hook", "secret": "s", "event_type": "retain.completed", "payload": "{}", "event_id": "e", "http_config": {"headers": {"X-Custom": "kept"}}, "_retry_count": 1, "_operation_id": "00000000-0000-4000-8000-000000000001"}, "signing": true, "now": "2026-03-14T12:00:00+00:00", "reply": {"kind": "upstream", "status": 503, "body": "down", "url": "https://example.com/hook"}}, "expect": "ok"}
+{"fn": "webhooks.deliver", "args": {"task": {"type": "webhook_delivery", "event_type": "retain.completed", "payload": "{}"}, "now": "2026-03-14T12:00:00+00:00", "reply": {"kind": "ok", "status": 200, "body": "ok"}}, "expect": "ok"}

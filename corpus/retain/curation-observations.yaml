@@ -1,0 +1,49 @@
+# Curation of a fact an observation was built from (11 §2.5): the observation goes, its other sources are consolidated
+# again and the removal shows in the document history. Auto-consolidation is on for this bank only.
+name: curation-observations
+corpus: retain
+steps:
+  - name: config
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-obs/config"
+      body: {"updates": {"enable_auto_consolidation": true}}
+  - name: retain-kiln
+    http:
+      method: POST
+      path: "/v1/default/banks/cu-obs/memories"
+      body: {"items": [{"content": "Rasmus Holt fires clay bowls in a wood kiln.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "kiln"}], "async": true}
+  - advance_clock: {by: "1m"}
+  - name: find-bowls
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-obs/memories/list?q=bowls&type=world"
+      capture: {"bowls": "items.0.id"}
+  - name: edit
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-obs/memories/${bowls}"
+      body: {"text": "Rasmus Holt fires clay vases in a wood kiln."}
+  - advance_clock: {by: "1m"}
+  - name: invalidate
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-obs/memories/${bowls}"
+      body: {"state": "invalidated", "reason": "the kiln was sold"}
+  - advance_clock: {by: "1m"}
+  - name: revert
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-obs/memories/${bowls}"
+      body: {"state": "valid"}
+  - advance_clock: {by: "1m"}
+  - name: history
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-obs/documents/kiln/history"
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-obs/operations"
+  - dump:
+  - invariants: {expect_violations: {links_semantic_self_once: H-59}}

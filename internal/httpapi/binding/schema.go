@@ -717,10 +717,14 @@ func (v *validator) model(s *Schema, in any) (any, []ErrorDetail) {
 		keys, locName := fieldKeys(f, byName, locByAlias)
 		var raw any
 		found := false
+		foundLoc := locName
 		for _, k := range keys {
 			if val, ok := m.Get(k); ok {
 				raw, found = val, true
 				used[k] = true
+				if locByAlias {
+					foundLoc = k
+				}
 				break
 			}
 		}
@@ -742,7 +746,7 @@ func (v *validator) model(s *Schema, in any) (any, []ErrorDetail) {
 		val, e := v.validate(f.Schema, raw)
 		v.field = prev
 		if len(e) > 0 {
-			errs = append(errs, withLoc(e, locName)...)
+			errs = append(errs, withLoc(e, foundLoc)...)
 			continue
 		}
 		out.Fields.Set(f.Name, val)

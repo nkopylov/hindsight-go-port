@@ -571,6 +571,7 @@ Python не стартует (config.py:5039–5046), а при резерве 1
 - Проверка: golden JSON от Python на корпусе (синтетика, LoCoMo после консолидации, C-сценарии) — побайтно;
   перенос `test_observation_tree.py` (18), `test_observation_tree_api.py` (5). Если побайтность недостижима из-за
   float — строка DV4-12 с примером и допуск на `round(…, 9)`-ключах.
+- Факт (2026-12-12): `internal/observationtree` (порядок numpy воспроизведён, `log` корректно округлён), `GET /observations/tree`; golden-корпус `testdata/obstree` (49 банков: синтетика, дампы фазы 0 вкл. LoCoMo после консолидации, C-снимки) — 49/49 побайтно, oracle 5000 банков — 0 расхождений, `hsrun pair` 18 запросов — 0; перенос 18 + 3 (2 skip); BLAS-порядок — DV4-12 без допуска; отчёт `docs/reports/phase-4/P4.24.md`.
 
 ### Трек M — модели TLA+
 
@@ -598,6 +599,7 @@ Python не стартует (config.py:5039–5046), а при резерве 1
   Write(snapshot ∪ new) → Unlock`, scope-мьютексы, write-set lock, stale discard, `delete_document` с порядком
   блокировок 11 §2.3; свойства `NoLostSource`, `ProofEqualsSources`, `NoDeadlock`; конфигурации K1–K5 и K3s (§5 G4.4; K3 — прод-форма с группами тегов, 17 §3.2).
 - Проверка: `tools/tla/run.sh --spec ConsolidationTLA --check-expected tla/expected.json` → код 0.
+- Факт (2026-12-12): `tla/ConsolidationTLA.tla` (одна LLM-партия = один факт, блокировки строк и документов по одной в порядке id, данные транзакции видны в её commit), K1–K5 и K3s — `tla/cfg/K*.cfg`, ожидания — `tla/expected.json`: K1, K3 нарушают NoLostSource, K4 — NoLostSource и NoDuplicateCreate, остальное держится; новые находки N4 (обновление пропущено, факт всё равно помечен) и N5 (висячий источник после потери источника и удаления) — 19 §ConsolidationTLA, FC4-22/23, без cfg до репро P4.27k; отчёт `docs/reports/phase-4/P4.26.md`.
 
 **P4.27 — Python-репро контрпримеров** [P4.25, P4.26, P4.1] [CLOUD-OK, 1.5]
 - Вход: трассы TLC; D12; 06 §12 открытый вопрос «§5.2 PLAUSIBLE, нужен детерминированный репро».
@@ -617,6 +619,10 @@ Python не стартует (config.py:5039–5046), а при резерве 1
   shutdown-drain (Q7) — `not-reproducible` (отмена дренажа останавливает исполнителя и в терминальной записи);
   аудит Q6 — `reachable` (C→F). Записи `violates-unreproduced` в `tla/expected.json` переведены в `violates` с
   репро; отчёт `docs/reports/phase-4/P4.27q.md`, разбор — 19 §P4.27q.
+- Факт P4.27k (2026-12-12): `tools/repro/consol.py` (настоящая консолидация 1.3.0 на стенде `rig.py`; скриптовый
+  только ответ LLM) и 4 репро (`run_all.py --only consolidation`): K1/K3 (FC4-11), K4 (FC4-2), N4 (FC4-22), N5
+  (FC4-23) — все `confirmed`; контроли K2 и N5 при параллелизме 1 держатся. N4 и N5 вошли в ворота как `K5n` и
+  `K3d`; отчёт `docs/reports/phase-4/P4.27k.md`, разбор — 19 §P4.27k.
 
 ### Трек G — гейты и закрытие
 
@@ -703,6 +709,11 @@ Python не стартует (config.py:5039–5046), а при резерве 1
   `R-hybrid-ported`), `phase2-mock.sh`, `phase2-replay.sh`,
   `scripts/p3/gate.sh public`. G4.2 в G4-prod — 8 целей оракула (консолидация и воркер; `url_guard`, подписи и
   croniter не построены). Итог прогонов и отчёт фазы — `docs/reports/phase-4.md`.
+- Факт (2026-12-13): `--full` дополнен: G4.2 — `url_guard` (1e6), подписи вебхуков, дерево наблюдений; G4.3 —
+  доставка и маршруты вебхуков, дерево; G4.4 — `ConsolidationTLA`; репро P4.27k; новые цели P4.16 (httpdiff маршрутов
+  вебхуков) и P4.24 (дерево Python против Go); G4.5 — наборы maintenance и webhooks; G4.7 —
+  `harness/systest/phase4-full.txt` (114 тестов, базовая линия Python перезаписана). Не запускаются сценарии задач
+  фазы 2: W03 (P2.33, memory defense) и S21j (P2.30b, reprocess) — `phase4-replay.pending.tsv`.
 
 Сумма: трек 0 — 6, Q — 12.5, S — 3.5, W — 4.5, C — 16.5, M — 6, G — 10 = **59 агент-дней** (было 52; +7 по
 ревью: профили и запись Q/M/W, барьеры и `wait_until_parked`, таблица форматов ошибок, in-process драйвер,
@@ -792,6 +803,8 @@ Liveness — с weak fairness всех не-crash действий и `◇□ali
 | K3s | один scope `shared` (Hermes-путь) | NoLostSource | **держится** | 06 §2.2 |
 | K4 | две задачи одного банка через окно отмены (F2) | NoLostSource, NoDuplicateCreate | **нарушаются** | 06 §5.2 п.2 |
 | K5 | `delete_document` против консолидации | NoDeadlock, NoDanglingSource, ProofEqualsSources | **держатся** | 06 §4.3; 11 §2.3, §5 |
+| K5n | константы K5 (N4, найдено в P4.26) | NoOrphanStamp | **нарушается** (FC4-22) | 19 §N4 |
+| K3d | K3 плюс один `delete_document` (N5, найдено в P4.26) | NoDanglingSource | **нарушается** (FC4-23) | 19 §N5 |
 | K6 | вариант с исправлением (слияние под блокировкой) — только если пользователь выберет исправление (§8 В1) | NoLostSource в K1, K3 и K4 | **держится** | 06 §5.3 |
 
 Зелёное: результат каждой конфигурации (`holds` или `violates:<Property>`) **точно** равен `tla/expected.json`;

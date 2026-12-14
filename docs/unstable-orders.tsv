@@ -7,3 +7,5 @@ GET	/v1/default/banks/{bank_id}/stats	links_by_link_type	keys	16 §6: link_count
 GET	/v1/default/banks/{bank_id}/llm-requests/stats	buckets[].statuses	keys	11 §2.7 (c): statuses key order follows SQL rows within a bucket (ORDER BY bucket only) (DV-08)
 GET	/v1/default/banks/{bank_id}/llm-requests/stats	buckets[].series	keys	11 §2.7 (c): series key order follows SQL rows within a bucket (DV-08)
 GET	/v1/default/banks/{bank_id}/audit-logs/stats	buckets[].actions	keys	11 §2.7 (c): actions key order follows SQL rows within a bucket (DV-08)
+GET	/v1/default/banks/{bank_id}/webhooks	items	multiset	01 §4.7: list_webhooks_for_bank ORDER BY created_at, id; ids are uuid4, so rows created under one clock reading come in random order (DV-08)
+GET	/v1/default/banks/{bank_id}/webhooks/{webhook_id}/deliveries	items	multiset	01 §4.7: list_webhook_deliveries ORDER BY created_at DESC, no tie-break (DV-08)

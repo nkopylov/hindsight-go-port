@@ -111,6 +111,16 @@ type JobStore interface {
 // facts were consolidated. It returns how many refreshes it queued.
 type MentalModelRefreshTrigger func(ctx context.Context, rc *engine.RequestContext, bankID string, consolidatedTags []string) (int, error)
 
+type summaryKey struct{}
+
+// SummaryLine adds msg to the summary the job logs when it completes; outside a trigger call it
+// does nothing.
+func SummaryLine(ctx context.Context, msg string) {
+	if lines, ok := ctx.Value(summaryKey{}).(*[]string); ok {
+		*lines = append(*lines, msg)
+	}
+}
+
 // TraceAttacher maps a finished run's memory ids onto its LLM trace rows.
 type TraceAttacher interface {
 	AttachMemoryIDs(ctx context.Context, tc *llm.TraceContext, created, source []string)
@@ -135,7 +145,7 @@ type Runner struct {
 	// NewPass builds the pass the run's batches copy: the bank configuration cfg and the LLMs
 	// bound to the run. Each batch runs on a copy with its own Changes and Perf.
 	NewPass func(ctx context.Context, bankID string, rc *engine.RequestContext, cfg *Config) (*Pass, error)
-	// RefreshMentalModels runs after a drained chain; nil reads the candidate models and queues none.
+	// RefreshMentalModels runs after a drained chain; nil queues no refresh.
 	RefreshMentalModels MentalModelRefreshTrigger
 	// Recorder patches the run's created and consumed memory ids onto its LLM trace; nil skips it.
 	Recorder TraceAttacher
@@ -510,13 +520,11 @@ func (j *job) run(ctx context.Context) (*pyjson.OrderedMap, error) {
 			return nil, err
 		}
 		j.writeProgress(ctx, "refreshing_mental_models", &processed, &total, nil)
-		trigger := j.r.RefreshMentalModels
-		if trigger == nil {
-			trigger = j.r.candidateModelsOnly
-		}
-		n, err := trigger(ctx, j.req.RC, bankID, refreshArg)
-		if err != nil {
-			return nil, err
+		n := 0
+		if j.r.RefreshMentalModels != nil {
+			if n, err = j.r.RefreshMentalModels(context.WithValue(ctx, summaryKey{}, &summary), j.req.RC, bankID, refreshArg); err != nil {
+				return nil, err
+			}
 		}
 		stats.Set("mental_models_refreshed", int64(n))
 	}
@@ -1223,59 +1231,4 @@ func (j *job) writeProgress(ctx context.Context, stageName string, processed, to
 	if err != nil {
 		slog.DebugContext(ctx, fmt.Sprintf("Failed to write operation progress for %s: %v", j.req.OperationID, err))
 	}
-}
-
-const mmScopeReachesUntagged = "((tags IS NULL OR tags = '{}') OR trigger ? 'tag_groups')"
-
-// candidateModelsOnly reads the mental models a drained chain would refresh and queues none:
-// the staleness check and the refresh submit are the mental-model refresh trigger's.
-func (r *Runner) candidateModelsOnly(ctx context.Context, _ *engine.RequestContext, bankID string, consolidatedTags []string) (int, error) {
-	table := r.Engine.Names.Table(ctx, "mental_models")
-	var sql string
-	args := []any{bankID}
-	if len(consolidatedTags) > 0 {
-		sql = `
-                SELECT id, name, tags, last_refreshed_at, last_memory_seen_at, trigger
-                FROM ` + table + `
-                WHERE bank_id = $1
-                  AND (trigger->>'refresh_after_consolidation')::boolean = true
-                  AND (
-                    (tags IS NOT NULL AND tags != '{}' AND tags && $2::varchar[])
-                    OR ` + mmScopeReachesUntagged + `
-                  )
-                `
-		args = append(args, consolidatedTags)
-	} else {
-		sql = `
-                SELECT id, name, tags, last_refreshed_at, last_memory_seen_at, trigger
-                FROM ` + table + `
-                WHERE bank_id = $1
-                  AND (trigger->>'refresh_after_consolidation')::boolean = true
-                  AND ` + mmScopeReachesUntagged + `
-                `
-	}
-	var ids []string
-	err := r.withConn(ctx, func(c *tx.Conn) error {
-		rows, err := c.Query(ctx, sql, args...)
-		if err != nil {
-			return err
-		}
-		defer rows.Close()
-		for rows.Next() {
-			vals, err := rows.Values()
-			if err != nil {
-				return err
-			}
-			ids = append(ids, fmt.Sprint(vals[0]))
-		}
-		return rows.Err()
-	})
-	if err != nil {
-		return 0, err
-	}
-	if len(ids) > 0 {
-		slog.WarnContext(ctx, fmt.Sprintf("[CONSOLIDATION] bank=%s %d mental model(s) refresh after consolidation; "+
-			"their refresh is not queued by this server", bankID, len(ids)))
-	}
-	return 0, nil
 }

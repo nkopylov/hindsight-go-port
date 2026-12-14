@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/audit"
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
@@ -15,6 +16,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/retain/split"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/store"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
+	"github.com/nkopylov/hindsight-go-port/internal/webhooks/outbox"
 )
 
 // AppendBaseAbsent is the append base of an append whose document had no row; a nil base is
@@ -66,6 +68,9 @@ type Prep struct {
 	ForceReextract bool
 	DeltaFullBody  *string
 	Stale          bool
+	// Kept are the call positions of the items the memory_defense policy let through, nil when it
+	// dropped none.
+	Kept []int
 }
 
 // Result is what one retain_batch call produced: the unit ids per submitted item, the LLM usage
@@ -141,6 +146,9 @@ type Pipeline struct {
 	Entities *entities.Resolver
 	Embedder Embedder
 	Tokens   *tokenizer.Encoding
+	// Webhooks and Audit get the memory_defense decisions; nil: none.
+	Webhooks *outbox.Manager
+	Audit    *audit.Logger
 }
 
 func docID(it Item) string {
@@ -228,7 +236,7 @@ func contentOf(it Item) string {
 }
 
 // Prepare runs retain_batch from its start to the point where delta or streaming takes over:
-// contents, the document fan-out, the effective document id, the append merge and the
+// contents, the document fan-out, the memory_defense screening, the effective document id, the append merge and the
 // stale-request check.
 func (p *Pipeline) Prepare(ctx context.Context, req Request) (*Prep, error) {
 	prep := &Prep{StartTime: p.Clock.Now()}
@@ -246,6 +254,9 @@ func (p *Pipeline) Prepare(ctx context.Context, req Request) (*Prep, error) {
 	}
 	if prep.Groups = p.SplitGroups(items, req.DocumentID); prep.Groups != nil {
 		return prep, nil
+	}
+	if items, contents, prep.Kept, err = p.screen(ctx, req, items, contents); err != nil {
+		return nil, err
 	}
 
 	effective := req.DocumentID

@@ -19,7 +19,7 @@ func NewLLM(s *config.StaticConfig, clk clock.Clock, rec llm.Recorder) (*llm.Pro
 	if s.ReflectLLMProvider != nil || s.ReflectLLMModel != nil || s.ReflectLLMBaseURL != nil || s.ReflectLLMAPIKey != nil {
 		return nil, errors.New("a separate reflect LLM (HINDSIGHT_API_REFLECT_LLM_PROVIDER/MODEL/BASE_URL/API_KEY) is not wired")
 	}
-	permits, err := llm.NewPermits(s)
+	permits, err := llm.SharedPermits(s)
 	if err != nil {
 		return nil, err
 	}

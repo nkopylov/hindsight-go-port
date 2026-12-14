@@ -1,0 +1,2 @@
+# P5.29 list (plan phase 5): pytest arguments for scripts/gates/systest.sh, relative to harness/systest.
+tests/test_114_mcp_server_instructions.py

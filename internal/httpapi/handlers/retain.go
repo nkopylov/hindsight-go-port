@@ -9,6 +9,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/audit"
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
@@ -64,6 +65,7 @@ func (s *Server) registerRetain() error {
 	if err != nil {
 		return err
 	}
+	rt.Pipeline.Audit = s.audit
 	svc, err := rt.Entry()
 	if err != nil {
 		return err
@@ -79,6 +81,9 @@ func (s *Server) registerRetain() error {
 
 // Banks is the server's bank service; nil without a database.
 func (s *Server) Banks() *banks.Service { return s.banks }
+
+// Audit is the server's audit log writer; nil without a database.
+func (s *Server) Audit() *audit.Logger { return s.audit }
 
 // RetainEntry is the server's retain entry; nil without a database.
 func (s *Server) RetainEntry() *entry.Service {
@@ -277,7 +282,10 @@ func (rr *retainer) writeError(w http.ResponseWriter, err error) {
 	var unavailable *embeddings.UnavailableError
 	var ve *engine.ErrValue
 	var pe *pyval.Exception
+	var blocked *pipeline.MemoryDefenseAllBlockedError
 	switch {
+	case errors.As(err, &blocked):
+		errmap.Write(w, errmap.New(http.StatusUnprocessableEntity, violations(blocked)))
 	case errors.As(err, &conflict):
 		errmap.Write(w, errmap.New(http.StatusConflict, conflict.Msg))
 	case errors.As(err, &unavailable):
@@ -291,6 +299,21 @@ func (rr *retainer) writeError(w http.ResponseWriter, err error) {
 	default:
 		WriteError(w, err, "/v1/default/banks/{bank_id}/memories (retain)")
 	}
+}
+
+// violations is the detail of a refused retain: the index, detector and message of each item.
+func violations(e *pipeline.MemoryDefenseAllBlockedError) *pyjson.OrderedMap {
+	list := make([]any, len(e.Violations))
+	for i, v := range e.Violations {
+		m := pyjson.NewOrderedMap()
+		m.Set("index", int64(v.Index))
+		m.Set("detector", v.Detector)
+		m.Set("message", v.Message)
+		list[i] = m
+	}
+	out := pyjson.NewOrderedMap()
+	out.Set("violations", list)
+	return out
 }
 
 // attachmentShortIDs is the short ids of the attachments each document already carries.

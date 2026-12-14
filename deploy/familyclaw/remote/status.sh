@@ -42,6 +42,7 @@ hybrid | '')
 	want python_port_dropin "$dropin" present
 	want front_version_8888 "$(http http://127.0.0.1:8888/v1/version)" 200
 	want front_healthz_8888 "$(http http://127.0.0.1:8888/healthz)" 200
+	want front_mcp_8888 "$(mcp_status 8888)" 200
 	want go_health_8890 "$(http http://127.0.0.1:8890/health)" 200
 	want python_health_8889 "$(http http://127.0.0.1:8889/health)" 200
 	;;

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/nkopylov/hindsight-go-port/internal/directives"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apireq"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
@@ -17,6 +18,7 @@ func (s *Server) registerPreview() error {
 	if s.banks == nil {
 		return nil
 	}
+	preview.Register("reflect", preview.Reflect(s.d.Engine.Clock, s.banks, directives.New(s.d.Engine, s.banks)))
 	pv := preview.New(s.d.Engine, s.banks)
 	return s.Handle(http.MethodPost, "/v1/default/banks/{bank_id}/prompts/preview", func(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
 		s.previewPrompt(pv, w, r, b)

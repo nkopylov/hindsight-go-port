@@ -2,12 +2,13 @@
 # Phase-3 gates (plan phase 3 §5): runs the §5.3 commands and checks their thresholds, the recall-compare
 # ones on report.json. Exit 0 only when every selected gate is green.
 #
-#   scripts/p3/gate.sh public [--only G3-A,G3-D-E1,...]
+#   scripts/p3/gate.sh public [--only G3-A,G3-D-E1,...] [--out DIR]
 #   scripts/p3/gate.sh family        MAC-ONLY, P3.22 (not wired here)
 #
-# Output in out/p3/gate-<target>/: <gate>.log, <gate>.json ({gate, status, detail}), one directory per
-# recall-compare run with its report.json, and summary.json with every gate and the milestones M3a/M3b
-# (§5.2). G3-F and G3-H get a scratch Postgres 18 cluster (HS_PG_URL) under runs/p3-gate-pg.
+# Output in DIR (default out/p3/gate-<target>/; concurrent runs need their own): <gate>.log, <gate>.json
+# ({gate, status, detail}), one directory per recall-compare run with its report.json, and summary.json
+# with every gate and the milestones M3a/M3b (§5.2). G3-F and G3-H get a scratch Postgres 18 cluster
+# (HS_PG_URL) under runs/p3-gate-pg.*.
 set -uo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -17,10 +18,11 @@ cd "$root" || exit 1
 
 target=${1:-}
 shift || true
-only=''
+only='' out=''
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--only) only=",$2,"; shift ;;
+	--out) out=$2; shift ;;
 	*) echo "gate: unknown argument $1" >&2; exit 2 ;;
 	esac
 	shift
@@ -28,10 +30,10 @@ done
 case $target in
 public) ;;
 family) echo "gate: the family target is P3.22 (MAC-ONLY, private snapshot); not wired yet" >&2; exit 2 ;;
-*) echo "usage: scripts/p3/gate.sh public|family [--only G3-A,...]" >&2; exit 2 ;;
+*) echo "usage: scripts/p3/gate.sh public|family [--only G3-A,...] [--out DIR]" >&2; exit 2 ;;
 esac
 
-out=out/p3/gate-$target
+out=${out:-out/p3/gate-$target}
 queries=testdata/recall/queries/public.jsonl
 heavy=scripts/harness/heavy.sh
 py=.venv-ref/bin/python
@@ -84,8 +86,8 @@ start_pg() {
 	[ -n "$pgdir" ] && return 0
 	local b port
 	b=$(pgbin) || { echo "gate: postgres 18 not found (HSREF_PG_BIN)" >&2; return 1; }
-	pgdir=$root/runs/p3-gate-pg
-	/bin/rm -rf "$pgdir"
+	mkdir -p runs
+	pgdir=$(mktemp -d "$root/runs/p3-gate-pg.XXXXXX") || return 1
 	port=$("$py" -I -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
 	TZ=UTC "$b/initdb" -D "$pgdir/data" -U postgres --auth=trust --encoding=UTF8 --locale=en_US.UTF-8 --no-sync >"$pgdir.initdb.log" 2>&1 || return 1
 	cp harness/pg/postgresql.exact.conf "$pgdir/data/harness-exact.conf"

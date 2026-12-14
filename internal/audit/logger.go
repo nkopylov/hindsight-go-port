@@ -36,6 +36,7 @@ type Record struct {
 	EndedAt           *time.Time
 	Request           any
 	ResponseJSON      []byte
+	Metadata          any // a decoded JSON object, nil: {}
 }
 
 // Logger writes audit_log rows in the background.
@@ -143,6 +144,10 @@ func (l *Logger) write(ctx context.Context, r *Record) {
 	if r.ResponseJSON != nil {
 		response = string(r.ResponseJSON)
 	}
+	metadata := SafeJSON(r.Metadata)
+	if metadata == nil {
+		metadata = "{}"
+	}
 	err := pool.Retry(ctx, 1, func(ctx context.Context) error {
 		c, err := l.e.Pool.Acquire(ctx)
 		if err != nil {
@@ -154,7 +159,7 @@ func (l *Logger) write(ctx context.Context, r *Record) {
                         (id, action, transport, bank_id, started_at, ended_at, request, response, metadata)
                     VALUES
                         ($1, $2, $3, $4, $5, $6, $7::jsonb, $8::jsonb, $9::jsonb)
-                    `, ids.NewUUID(), r.Action, r.Transport, r.BankID, r.StartedAt, r.EndedAt, SafeJSON(r.Request), response, "{}")
+                    `, ids.NewUUID(), r.Action, r.Transport, r.BankID, r.StartedAt, r.EndedAt, SafeJSON(r.Request), response, metadata)
 		return err
 	})
 	if err != nil {

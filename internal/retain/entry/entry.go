@@ -17,6 +17,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/db/pool"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/memorydefense"
 	"github.com/nkopylov/hindsight-go-port/internal/operations"
 	"github.com/nkopylov/hindsight-go-port/internal/operations/submit"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
@@ -452,7 +453,10 @@ func (s *Service) chunkingOf(ctx context.Context, req Request) (split.Chunking, 
 		}
 		c.StructuredChunkSize = &n
 	}
-	return c, split.Screen{MemoryDefense: res.Get("memory_defense")}, nil
+	redact := func(content string, exclude []string) string {
+		return memorydefense.ApplyRedaction(content, exclude).Content
+	}
+	return c, split.Screen{MemoryDefense: res.Get("memory_defense"), ApplyRedaction: redact}, nil
 }
 
 func intSetting(v any, name string) (int, error) {

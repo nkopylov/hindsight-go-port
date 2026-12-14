@@ -1,0 +1,22 @@
+{
+ "builtin": 1,
+ "rules": [
+  "0: connection_probe",
+  "1: extract_facts",
+  "2: consolidate",
+  "3: reflect+'tide tables, refused?'",
+  "4: reflect+'What does Runa repair?'",
+  "5: reflect+'What does Runa repair?'",
+  "6: reflect+'What does Runa repair?'",
+  "7: reflect+'What does Aslak carve?'",
+  "8: reflect+'What does Aslak carve?'",
+  "9: reflect+'What does Aslak carve?'",
+  "10: reflect+'Who keeps the tide tables?'",
+  "11: reflect+'Who keeps the tide tables?'",
+  "12: reflect+'Who keeps the tide tables?'",
+  "13: reflect+'Which bees stay in winter?'",
+  "14: reflect+'Which bees live in the attic'",
+  "15: reflect+'Which bees live in the attic'",
+  "16: reflect+'Which bees live in the attic'"
+ ]
+}

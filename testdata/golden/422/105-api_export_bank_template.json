@@ -1,0 +1,85 @@
+{
+ "route": 105,
+ "name": "api_export_bank_template",
+ "methods": [
+  "GET"
+ ],
+ "path": "/v1/default/banks/{bank_id}/export",
+ "cases": [
+  {
+   "name": "valid",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/export",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "unknown-query",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/export",
+   "query": "zz_unknown=1\u0026zz_unknown=2\u0026zz_other",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json",
+     "x-ignored-params": "zz_unknown, zz_other"
+    }
+   }
+  },
+  {
+   "name": "path:bank_id=missing-bank",
+   "method": "GET",
+   "path": "/v1/default/banks/g4-missing/export",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Bank 'g4-missing' not found\"}"
+   }
+  },
+  {
+   "name": "path:bank_id=encoded-slash",
+   "method": "GET",
+   "path": "/v1/default/banks/a%2Fb/export",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Not Found\"}"
+   }
+  },
+  {
+   "name": "routing:trailing-slash",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/export/",
+   "routing": true,
+   "response": {
+    "status": 307,
+    "headers": {
+     "location": "http://testserver/v1/default/banks/g4bank/export"
+    },
+    "body": ""
+   }
+  },
+  {
+   "name": "routing:wrong-method",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/export",
+   "routing": true,
+   "response": {
+    "status": 405,
+    "headers": {
+     "allow": "GET",
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Method Not Allowed\"}"
+   }
+  }
+ ]
+}

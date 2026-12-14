@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "recordings" / "retain-gate.tsv"
 CORPORA = ("retain", "synthetic", "locomo", "retain-faults")
 EXCLUDED = {"S20-reflect"}
+MOCK_ONLY = "curation-"  # corpus/retain scenarios of the G2.3 mock gate, without recordings
 NEEDS_CONSOLIDATION = {"S17-tags-scopes", "S30-hermes-prod-path"}
 SOURCES = {"exact": "gpt-6-luna", "exact-fake": "hsfakellm"}
 HEADER = ("scenario", "corpus", "source", "record_profile", "replay_profile", "fixtures", "record_run", "chat", "emb")
@@ -33,7 +34,7 @@ def rows():
     for corpus in CORPORA:
         for yml in sorted((ROOT / "corpus" / corpus).glob("*.yaml")):
             name = yml.stem
-            if name in EXCLUDED:
+            if name in EXCLUDED or name.startswith(MOCK_ONLY):
                 continue
             fx = Path("recordings") / corpus / name
             rr = Path("recordings") / "record-runs" / name

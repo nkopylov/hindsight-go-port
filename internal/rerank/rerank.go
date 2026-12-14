@@ -3,13 +3,18 @@
 package rerank
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
+	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
+	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/rerank/cohere"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
 
@@ -42,34 +47,127 @@ func (u unloaded) Predict(context.Context, [][2]string) ([]float64, error) {
 	return nil, fmt.Errorf("reranker provider '%s' was not loaded: reranking was disabled at startup", u.name)
 }
 
-// Providers are the reranker providers the configuration accepts.
+const (
+	cohereURL            = "https://api.cohere.com/v1/rerank"
+	zeroentropyURL       = "https://api.zeroentropy.dev"
+	defaultMaxConcurrent = 16
+)
+
+// Providers are the reranker providers an unknown name's error lists.
 var Providers = []string{"local", "tei", "cohere", "zeroentropy", "siliconflow", "nvidia", "typesafe", "hindsight",
 	"alibaba", "google", "flashrank", "onnx", "litellm", "litellm-sdk", "rrf", "jina-mlx"}
 
-// FromConfig builds the configured reranker. Only "rrf" runs; any other known provider is
-// accepted unloaded while reranking is disabled globally and is a startup error otherwise.
+// FromConfig builds the configured reranker, a Failover when fallback members are configured. A
+// provider the port does not call is accepted unloaded while reranking is disabled globally and is a
+// startup error otherwise.
 func FromConfig(s *config.StaticConfig, enableReranking bool) (*CrossEncoder, error) {
-	p := strings.ToLower(s.RerankerProvider)
-	switch {
-	case p == "rrf":
-		ce := &CrossEncoder{Model: RRF{}, MaxTokensPerCandidate: s.RerankerMaxTokensPerCandidate}
-		if ce.MaxTokensPerCandidate != nil {
-			enc, err := tokenizer.Get(s.TokenizerEncoding)
-			if err != nil {
-				return nil, err
-			}
-			ce.Encoding = enc
+	chain := s.RerankerChain()
+	members := make([]Model, len(chain))
+	for i, c := range chain {
+		m, err := newMember(s, c, enableReranking)
+		if err != nil {
+			return nil, err
 		}
-		return ce, nil
-	case !slices.Contains(Providers, p):
-		quoted := make([]string, len(Providers))
-		for i, n := range Providers {
-			quoted[i] = "'" + n + "'"
-		}
-		return nil, errors.New("Unknown reranker provider: " + p + ". Supported: " + strings.Join(quoted, ", "))
-	case enableReranking:
-		return nil, fmt.Errorf("reranker provider '%s' is not available in this build; set HINDSIGHT_API_RERANKER_PROVIDER=rrf "+
-			"or HINDSIGHT_API_ENABLE_RERANKING=false", p)
+		members[i] = m
 	}
-	return &CrossEncoder{Model: unloaded{p}}, nil
+	if len(members) == 1 {
+		return &CrossEncoder{Model: members[0]}, nil
+	}
+	return &CrossEncoder{Model: &Failover{Members: members, now: clock.MonoNow, until: make([]time.Time, len(members))}}, nil
+}
+
+func newMember(s *config.StaticConfig, c config.RerankMember, enableReranking bool) (*Member, error) {
+	p := strings.ToLower(c.Provider)
+	m := &Member{MaxTokensPerCandidate: c.MaxTokensPerCandidate}
+	if m.MaxTokensPerCandidate != nil {
+		enc, err := tokenizer.Get(s.TokenizerEncoding)
+		if err != nil {
+			return nil, err
+		}
+		m.Encoding = enc
+	}
+	var (
+		key    *string
+		keyEnv string
+		slots  int
+		client func(key string) *cohere.Client
+		name   = p
+	)
+	deref := func(v *string) string {
+		if v == nil {
+			return ""
+		}
+		return *v
+	}
+	seconds := func(f float64) time.Duration { return time.Duration(f * float64(time.Second)) }
+	switch p {
+	case "rrf":
+		m.Model = RRF{}
+		return m, nil
+	case "cohere":
+		url := deref(c.CohereBaseURL)
+		if url == "" {
+			url = cohereURL
+		}
+		key, keyEnv, slots = c.CohereAPIKey, c.EnvName("COHERE_API_KEY"), cmp.Or(c.CohereMaxConcurrent, defaultMaxConcurrent)
+		client = func(k string) *cohere.Client {
+			return cohere.New(k, c.CohereModel, url, seconds(c.CohereTimeout), false)
+		}
+	case "openrouter":
+		name = "cohere"
+		key, keyEnv, slots = c.OpenrouterAPIKey, c.EnvName("OPENROUTER_API_KEY"), defaultMaxConcurrent
+		if c.Index == 0 {
+			keyEnv += ", HINDSIGHT_API_OPENROUTER_API_KEY, or HINDSIGHT_API_LLM_API_KEY"
+		}
+		client = func(k string) *cohere.Client {
+			return cohere.New(k, c.OpenrouterModel, c.OpenrouterBaseURL, seconds(c.OpenrouterTimeout), false)
+		}
+	case "zeroentropy":
+		base := deref(c.ZeroentropyBaseURL)
+		if base == "" {
+			base = zeroentropyURL
+		}
+		key, keyEnv = c.ZeroentropyAPIKey, c.EnvName("ZEROENTROPY_API_KEY")
+		client = func(k string) *cohere.Client {
+			return cohere.New(k, c.ZeroentropyModel, strings.TrimRight(base, "/")+"/v1/models/rerank", seconds(c.ZeroentropyTimeout), true)
+		}
+	case "siliconflow":
+		key, keyEnv = c.SiliconflowAPIKey, c.EnvName("SILICONFLOW_API_KEY")
+		client = func(k string) *cohere.Client {
+			return cohere.New(k, c.SiliconflowModel, strings.TrimRight(c.SiliconflowBaseURL, "/")+"/rerank", seconds(c.SiliconflowTimeout), true)
+		}
+	default:
+		if !slices.Contains(Providers, p) {
+			quoted := make([]string, len(Providers))
+			for i, n := range Providers {
+				quoted[i] = "'" + n + "'"
+			}
+			return nil, errors.New("Unknown reranker provider: " + p + ". Supported: " + strings.Join(quoted, ", "))
+		}
+		if enableReranking {
+			return nil, fmt.Errorf("reranker provider '%s' is not available in this build; set %s to rrf, siliconflow, cohere, "+
+				"openrouter or zeroentropy, or HINDSIGHT_API_ENABLE_RERANKING=false", p, c.EnvName("PROVIDER"))
+		}
+		m.Model = unloaded{p}
+		return m, nil
+	}
+	if deref(key) == "" {
+		return nil, fmt.Errorf("%s is required when %s is '%s'", keyEnv, c.EnvName("PROVIDER"), p)
+	}
+	cl := client(*key)
+	if s.RerankerSendBankAsHeader {
+		cl.BankID = func(ctx context.Context) string {
+			if tc := llm.TraceContextFrom(ctx); tc != nil {
+				return deref(tc.BankID)
+			}
+			return ""
+		}
+	}
+	r := &remote{name: name, client: cl}
+	if slots != 0 {
+		r.slots = make(chan struct{}, max(slots, 1))
+	}
+	m.Model, m.remote, m.modelName = r, true, cl.Model
+	m.retry = newRetry(s.RerankerMaxRetries, s.RerankerInitialBackoff, s.RerankerMaxBackoff, s.RerankerRetryBudget)
+	return m, nil
 }

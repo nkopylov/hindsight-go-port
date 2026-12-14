@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"sync"
 
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/permitwait"
@@ -99,6 +100,26 @@ func NewPermits(c *config.StaticConfig) (*Permits, error) {
 		p.perOp[op.name] = semaphore.New(*op.value)
 	}
 	return p, nil
+}
+
+var (
+	sharedMu sync.Mutex
+	shared   = map[*config.StaticConfig]*Permits{}
+)
+
+// SharedPermits is the one set of caps of the process for c: LLM_MAX_CONCURRENT bounds the calls of
+// all operations together, so every LLM built from c must take its permits here.
+func SharedPermits(c *config.StaticConfig) (*Permits, error) {
+	sharedMu.Lock()
+	defer sharedMu.Unlock()
+	if p := shared[c]; p != nil {
+		return p, nil
+	}
+	p, err := NewPermits(c)
+	if err == nil {
+		shared[c] = p
+	}
+	return p, err
 }
 
 // For is the semaphores a call takes, per-operation first.

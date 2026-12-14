@@ -244,7 +244,7 @@ func (l *Loop) reconcileBank(ctx context.Context, bankID string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	if !(pyval.Truthy(res.Get("enable_observations")) && pyval.Truthy(res.Get("enable_auto_consolidation"))) {
+	if !pyval.Truthy(res.Get("enable_observations")) || !pyval.Truthy(res.Get("enable_auto_consolidation")) {
 		return false, nil
 	}
 	if l.submitConsolidation != nil {

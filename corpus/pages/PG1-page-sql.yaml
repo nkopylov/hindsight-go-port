@@ -1,0 +1,56 @@
+# Every page statement under profile exact-queue (statements logged): create, conflict, bad parent, tree, the
+# tag filters, search with and without the BM25 arm, get, the node patches, export, delete.
+# scripts/p5/pages-sql.sh compares the per-step SQL multisets of Python and Go.
+name: PG1-page-sql
+corpus: pages
+steps:
+  - name: folder
+    http: {method: POST, path: /v1/default/banks/pg1/pages/folders, capture: {f1: id}, body: {"name": "House"}}
+  - name: folder2
+    http: {method: POST, path: /v1/default/banks/pg1/pages/folders, capture: {f2: id}, body: {"name": "Sub", "parent_id": "${f1}"}}
+  - name: page1
+    http: {method: POST, path: /v1/default/banks/pg1/pages, capture: {p1: page_id, m1: mental_model_id}, body: {"name": "Garden plan", "source_query": "What grows?", "parent_id": "${f2}", "tags": ["a"]}}
+  - name: page2
+    http: {method: POST, path: /v1/default/banks/pg1/pages, capture: {p2: page_id}, body: {"name": "Garden tools", "source_query": "Which tools?", "tags": ["b"]}}
+  - name: dup
+    http: {method: POST, path: /v1/default/banks/pg1/pages, expect: 409, body: {"name": "garden tools", "source_query": "x"}}
+  - name: bad-parent
+    http: {method: POST, path: /v1/default/banks/pg1/pages, expect: 400, body: {"name": "zz", "source_query": "x", "parent_id": "kf-none"}}
+  - name: page-parent
+    http: {method: POST, path: /v1/default/banks/pg1/pages/folders, expect: 400, body: {"name": "zz", "parent_id": "${p2}"}}
+  - name: tree
+    http: {method: GET, path: /v1/default/banks/pg1/pages/tree}
+  - name: tree-tags
+    http: {method: GET, path: "/v1/default/banks/pg1/pages/tree?tags=a&tags_match=any_strict"}
+  - name: search-vector-only
+    http: {method: GET, path: "/v1/default/banks/pg1/pages/search?q=garden+tools&limit=5"}
+  - name: text-search-on
+    http: {method: PATCH, path: /v1/default/banks/pg1/config, body: {"updates": {"enable_text_search": true}}}
+  - name: search-fused
+    http: {method: GET, path: "/v1/default/banks/pg1/pages/search?q=garden+tools&limit=5"}
+  - name: search-fused-tags
+    http: {method: GET, path: "/v1/default/banks/pg1/pages/search?q=garden+tools&limit=5&tags=a&tags_match=any_strict"}
+  - name: search-groups
+    http: {method: GET, path: "/v1/default/banks/pg1/pages/search?q=garden&tag_groups=%5B%7B%22tags%22%3A%5B%22b%22%5D%2C%22match%22%3A%22any_strict%22%7D%5D"}
+  - name: search-no-tokens
+    http: {method: GET, path: "/v1/default/banks/pg1/pages/search?q=%21%21"}
+  - name: get
+    http: {method: GET, path: "/v1/default/banks/pg1/pages/${p1}"}
+  - name: cycle
+    http: {method: PATCH, path: "/v1/default/banks/pg1/pages/nodes/${f1}", expect: 400, body: {"parent_id": "${f2}"}}
+  - name: rename-move
+    http: {method: PATCH, path: "/v1/default/banks/pg1/pages/nodes/${p1}", body: {"name": "Depot", "parent_id": "${f1}", "tags": ["c"], "max_tokens": 512, "trigger": {"refresh_cron": "0 1 * * *"}}}
+  - name: rename-conflict
+    http: {method: PATCH, path: "/v1/default/banks/pg1/pages/nodes/${p1}", expect: 500, body: {"name": "GARDEN tools", "parent_id": null}}
+  - name: folder-options
+    http: {method: PATCH, path: "/v1/default/banks/pg1/pages/nodes/${f1}", expect: 404, body: {"name": "N", "source_query": "q"}}
+  - name: rename-folder
+    http: {method: PATCH, path: "/v1/default/banks/pg1/pages/nodes/${f1}", body: {"name": "House 2"}}
+  - name: export
+    http: {method: GET, path: /v1/default/banks/pg1/pages/export}
+  - name: delete
+    http: {method: DELETE, path: "/v1/default/banks/pg1/pages/nodes/${f1}"}
+  - name: delete-again
+    http: {method: DELETE, path: "/v1/default/banks/pg1/pages/nodes/${f1}", expect: 404}
+  - dump:
+  - invariants:

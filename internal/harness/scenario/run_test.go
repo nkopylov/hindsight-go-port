@@ -3,6 +3,7 @@ package scenario
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -192,10 +193,11 @@ steps:
   - name: enqueue
     http: {method: POST, path: /enqueue}
 `
-	start := clock.MonoNow()
+	var start time.Time
 	_, err := runFake(t, doc, func(db *pgx.Conn, _ *Receiver, _ string) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			ctx := r.Context()
+			start = clock.MonoNow()
 			if _, err := db.Exec(ctx, bankSQL); err != nil {
 				http.Error(w, err.Error(), 500)
 				return
@@ -221,8 +223,8 @@ steps:
 			t.Errorf("error lacks %q:\n%s", want, msg)
 		}
 	}
-	if elapsed > 5*time.Second {
-		t.Errorf("took %s, want < 5 s", elapsed)
+	if elapsed > 15*time.Second { // the quiescence timeout is 20 s
+		t.Errorf("took %s, want < 15 s", elapsed)
 	}
 }
 
@@ -388,9 +390,12 @@ steps:
 	if !strings.HasPrefix(body["operation_id"].(string), "OP") || body["event_id"] != "U?1" {
 		t.Errorf("delivery body not labelled: %v", body)
 	}
-	headers := d["headers"].(map[string]any)
-	if headers["X-Hindsight-Event"] != "retain.completed" || headers["User-Agent"] != nil {
-		t.Errorf("headers %v", headers)
+	headers, _ := json.Marshal(d["headers"])
+	if string(headers) != `[["content-type","application/json"],["x-hindsight-event","retain.completed"]]` {
+		t.Errorf("headers %s", headers)
+	}
+	if raw := d["body_raw"]; raw != `{"event":"retain.completed","operation_id":"<id>","event_id":"<id>"}` {
+		t.Errorf("body_raw %v", raw)
 	}
 	reg, err := loadExchange(filepath.Join(a, "steps", "01-register", "exchange.json"))
 	if err != nil {

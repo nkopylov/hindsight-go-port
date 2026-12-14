@@ -59,6 +59,8 @@ func TestGoldenSQLMaintenance(t *testing.T) {
 		{"consolidation_reconcile_discovery", 0, reconcileDiscoverySQL(names)},
 		{"operation_cleanup", 0, operationCleanupDiscoverySQL(names)},
 		{"operation_cleanup", 1, exportArchivesSQL(table)},
+		{"scheduled_mm_refresh_discovery", 0, scheduledRefreshDiscoverySQL(names)},
+		{"scheduled_mm_refresh_discovery", 1, staleRowSQL("public.mental_models")},
 	}
 	for _, c := range cases {
 		want := goldenStatements(t, c.golden)

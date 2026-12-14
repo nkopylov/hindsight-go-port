@@ -1,0 +1,97 @@
+# PATCH /memories/{id} with state (11 §2.5): the fact moves to the archive with its entity and causal link snapshots and
+# back. Both ends of a causal edge are archived and reverted in the order they went, so the edge returns with the
+# second; a new reason on an archived fact changes only the reason; an archived fact refuses an edit.
+name: curation-invalidate-revert
+corpus: retain
+tags: [entities]
+steps:
+  - name: retain-valley
+    http:
+      method: POST
+      path: "/v1/default/banks/cu-archive/memories"
+      body: {"items": [{"content": "Storm Ylva broke the levee near Tarnby. The lower meadows of Tarnby flooded overnight. Ingrid Falk rebuilt the levee in spring.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "valley"}], "async": true}
+  - advance_clock: {by: "1m"}
+  - name: find-storm
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-archive/memories/list?q=Storm&type=world"
+      capture: {"storm": "items.0.id"}
+  - name: find-flood
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-archive/memories/list?q=flooded&type=world"
+      capture: {"flood": "items.0.id"}
+  - name: find-rebuilt
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-archive/memories/list?q=rebuilt&type=world"
+      capture: {"rebuilt": "items.0.id"}
+  - name: causal-links
+    sql: |
+      INSERT INTO public.memory_links (from_unit_id, to_unit_id, link_type, weight, bank_id)
+      VALUES ('${flood}', '${storm}', 'caused_by', 1.0, 'cu-archive');
+  - name: invalidate-storm
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-archive/memories/${storm}"
+      body: {"state": "invalidated", "reason": "wrong storm"}
+  - advance_clock: {by: "1m"}
+  - name: new-reason
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-archive/memories/${storm}"
+      body: {"state": "invalidated", "reason": "the storm was Alva"}
+  - name: same-state
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-archive/memories/${storm}"
+      body: {"state": "invalidated"}
+  - name: edit-archived
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-archive/memories/${storm}"
+      expect: 400
+      body: {"text": "Storm Alva broke the levee."}
+  - advance_clock: {by: "1m"}
+  - name: invalidate-flood
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-archive/memories/${flood}"
+      body: {"state": "invalidated"}
+  - advance_clock: {by: "1m"}
+  - name: archived
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-archive/memories/list?state=invalidated"
+  - name: revert-storm
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-archive/memories/${storm}"
+      body: {"state": "valid"}
+  - advance_clock: {by: "1m"}
+  - name: revert-flood
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-archive/memories/${flood}"
+      body: {"state": "valid"}
+  - advance_clock: {by: "1m"}
+  - name: edit-and-invalidate
+    http:
+      method: PATCH
+      path: "/v1/default/banks/cu-archive/memories/${rebuilt}"
+      body: {"text": "Ingrid Falk rebuilt the levee in autumn.", "entities": ["Ingrid Falk", "Tarnby"], "state": "invalidated", "reason": "unconfirmed"}
+  - advance_clock: {by: "1m"}
+  - name: get-archived
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-archive/memories/${rebuilt}"
+  - name: entities
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-archive/entities"
+  - name: operations
+    http:
+      method: GET
+      path: "/v1/default/banks/cu-archive/operations"
+  - dump:
+  - invariants: {expect_violations: {links_semantic_self_once: H-59}}

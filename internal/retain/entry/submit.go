@@ -146,10 +146,11 @@ func (s *Service) SubmitAsyncRetain(ctx context.Context, req AsyncRequest) (*Asy
 	if err != nil {
 		return nil, err
 	}
+	var created bool
 	err = c.Transaction(ctx, func(ctx context.Context) error {
 		payloads = nil
 		var err error
-		if _, err = banks.New(e).EnsureBankExists(ctx, req.RC, req.BankID, c.Conn); err != nil {
+		if created, err = banks.New(e).EnsureBankExists(ctx, req.RC, req.BankID, c.Conn); err != nil {
 			return err
 		}
 		if _, err := c.Exec(ctx, `
@@ -231,6 +232,9 @@ func (s *Service) SubmitAsyncRetain(ctx context.Context, req AsyncRequest) (*Asy
 			return replay, nil
 		}
 		return nil, err
+	}
+	if created {
+		banks.New(e).ApplyDefaultTemplate(ctx, req.RC, req.BankID)
 	}
 	slog.InfoContext(ctx, fmt.Sprintf("Created parent operation %s with %d child sub-batch(es)", parentID, len(subBatches)))
 	for _, full := range payloads {

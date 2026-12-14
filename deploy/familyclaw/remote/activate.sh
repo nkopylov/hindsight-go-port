@@ -30,6 +30,12 @@ install -m 0644 -t "$UNITS" "$stage/units/hindsight-go.service" "$stage/units/hs
 install -d -m 0755 "$DROPIN"
 install -m 0644 -t "$DROPIN" "$stage/units/hindsight.service.d/hybrid-port.conf" "$stage/units/hindsight.service.d/hybrid-port.env"
 install -m 0755 "$stage/remote/backup.sh" /usr/local/sbin/hindsight-backup
+install -m 0644 "$stage/units/hindsight-flashrank.conf" /etc/tmpfiles.d/hindsight-flashrank.conf
+model=/tmp/ms-marco-MiniLM-L-12-v2
+if [ -d "$model" ] && [ ! -s "$model/flashrank-MiniLM-L-12-v2_Q.onnx" ]; then
+	echo "activate: $model has lost its model file; removed, Python fetches it again at start"
+	rm -rf "$model"
+fi
 ln -sfn "releases/$stamp" "$GO_HOME/current.new"
 chown -h openclaw:openclaw "$GO_HOME/current.new"
 mv -T "$GO_HOME/current.new" "$GO_HOME/current"
@@ -59,6 +65,11 @@ code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 http://127.0.0.1:888
 	echo "activate: GET /v1/version via hsfront answered $code" >&2
 	exit 1
 }
+code=$(mcp_status 8888)
+[ "$code" = 200 ] || {
+	echo "activate: MCP initialize via hsfront answered $code" >&2
+	exit 1
+}
 recall=/v1/default/banks/family/memories/recall
 code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 -X POST -H 'Content-Type: application/json' \
 	-d '{"query":"deploy health check","types":["observation","world"],"budget":"low","max_tokens":256}' \
@@ -77,7 +88,7 @@ case $served in
 	exit 1
 	;;
 esac
-echo "activated $stamp: /v1/version 200, recall on family answered 200"
+echo "activated $stamp: /v1/version 200, MCP 200, recall on family answered 200"
 
 rm -rf "$stage"
 # shellcheck disable=SC2012

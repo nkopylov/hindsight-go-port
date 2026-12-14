@@ -1,0 +1,143 @@
+{"id": "setup-put-wh-a", "method": "PUT", "path": "/v1/default/banks/wh-a", "json": {}}
+{"id": "setup-put-wh-b", "method": "PUT", "path": "/v1/default/banks/wh-b", "json": {}}
+{"id": "setup-put-wh-d", "method": "PUT", "path": "/v1/default/banks/wh-d", "json": {}}
+{"id": "setup-alias", "method": "POST", "path": "/v1/default/banks/wh-a/aliases", "json": {"alias": "wh-a-alias"}}
+{"id": "list-missing-bank", "method": "GET", "path": "/v1/default/banks/wh-missing/webhooks"}
+{"id": "list-empty", "method": "GET", "path": "/v1/default/banks/wh-a/webhooks"}
+{"id": "list-limit-0", "method": "GET", "path": "/v1/default/banks/wh-a/webhooks?limit=0"}
+{"id": "list-limit-neg", "method": "GET", "path": "/v1/default/banks/wh-a/webhooks?limit=-1"}
+{"id": "list-offset-neg", "method": "GET", "path": "/v1/default/banks/wh-a/webhooks?offset=-1"}
+{"id": "list-limit-abc", "method": "GET", "path": "/v1/default/banks/wh-a/webhooks?limit=abc"}
+{"id": "list-limit-trim", "method": "GET", "path": "/v1/default/banks/wh-a/webhooks?limit=5000"}
+{"id": "list-offset-huge", "method": "GET", "path": "/v1/default/banks/wh-a/webhooks?offset=100000000000000000000"}
+{"id": "list-offset-huge-missing-bank", "method": "GET", "path": "/v1/default/banks/wh-missing/webhooks?offset=100000000000000000000"}
+{"id": "list-unknown-param", "method": "GET", "path": "/v1/default/banks/wh-a/webhooks?foo=1"}
+{"id": "create-w1-defaults", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "https://example.com/hook"}, "save": {"w1": "id"}}
+{"id": "create-w2-full", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "https://example.com/full?x=1", "secret": "s3cret", "event_types": ["retain.completed", "consolidation.completed"], "enabled": false, "http_config": {"method": "GET", "timeout_seconds": 5, "headers": {"X-Bb": "2", "X-A": "1", "Content-Type": "text/plain", "content-type": "x/y"}, "params": {"zz": "1", "a": "2", "mm": "ü"}}}, "save": {"w2": "id"}}
+{"id": "create-missing-url", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"secret": "x"}}
+{"id": "create-url-null", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": null}}
+{"id": "create-url-int", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": 123}}
+{"id": "create-event-types-str", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "https://example.com/e", "event_types": "retain.completed"}}
+{"id": "create-event-types-null", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "https://example.com/e", "event_types": null}}
+{"id": "create-event-types-empty", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "https://example.com/empty", "event_types": []}, "save": {"w3": "id"}}
+{"id": "create-http-config-null", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "https://example.com/e", "http_config": null}}
+{"id": "create-timeout-str", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "https://example.com/t", "http_config": {"timeout_seconds": "7"}}}
+{"id": "create-timeout-float", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "https://example.com/t", "http_config": {"timeout_seconds": 1.5}}}
+{"id": "create-timeout-float-int", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "https://example.com/t2", "http_config": {"timeout_seconds": 8.0}}}
+{"id": "create-timeout-bool", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "https://example.com/t3", "http_config": {"timeout_seconds": true}}}
+{"id": "create-timeout-big", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "https://example.com/big", "http_config": {"timeout_seconds": 100000000000000000000}}}
+{"id": "create-header-int", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "https://example.com/h", "http_config": {"headers": {"a": 1}}}}
+{"id": "create-http-config-extra", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "https://example.com/x", "http_config": {"foo": 1, "method": "patch"}}}
+{"id": "create-enabled-str", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "https://example.com/en", "enabled": "true"}}
+{"id": "create-enabled-bad", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "https://example.com/en", "enabled": "maybe"}}
+{"id": "create-secret-empty", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "https://example.com/se", "secret": ""}}
+{"id": "create-extra-field", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "https://example.com/ex", "bank_id": "other", "id": "x"}}
+{"id": "create-body-list", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": []}
+{"id": "create-body-invalid-json", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "headers": {"Content-Type": "application/json"}, "body": "{not json"}
+{"id": "create-no-body", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks"}
+{"id": "create-url-ftp", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "ftp://example.com/x"}}
+{"id": "create-url-loopback", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "http://127.0.0.1/x"}}
+{"id": "create-url-private", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "http://10.0.0.1/x"}}
+{"id": "create-url-localhost", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "http://localhost/x"}}
+{"id": "create-url-not-url", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "not a url"}}
+{"id": "create-url-v6-loopback", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "http://[::1]/x"}}
+{"id": "create-url-inet-aton", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "http://2130706433/x"}}
+{"id": "create-url-empty", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": ""}}
+{"id": "create-url-short-ip", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "http://127.1/"}}
+{"id": "create-url-metadata", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "http://169.254.169.254/latest"}}
+{"id": "create-url-cgnat", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "http://100.64.0.1/"}}
+{"id": "create-url-mapped", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "http://[::ffff:127.0.0.1]/"}}
+{"id": "create-url-no-host", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "http:///path"}}
+{"id": "create-url-bad-port", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "http://example.com:99999/"}}
+{"id": "create-url-ctrl", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "http://example.com/\u0007"}}
+{"id": "create-url-unicode-host", "method": "POST", "path": "/v1/default/banks/wh-a/webhooks", "json": {"url": "https://exämple.com/p"}}
+{"id": "create-auto-bank", "method": "POST", "path": "/v1/default/banks/wh-new/webhooks", "json": {"url": "https://example.com/new"}}
+{"id": "create-auto-bank-get", "method": "GET", "path": "/v1/default/banks/wh-new/profile"}
+{"id": "create-via-alias", "method": "POST", "path": "/v1/default/banks/wh-a-alias/webhooks", "json": {"url": "https://example.com/alias"}, "save": {"w_alias": "id"}}
+{"id": "setup-put-wh-p", "method": "PUT", "path": "/v1/default/banks/wh-p", "json": {}}
+{"id": "p-create-0", "method": "POST", "path": "/v1/default/banks/wh-p/webhooks", "json": {"url": "https://example.com/p", "secret": "p", "event_types": ["x"]}, "ignore": ["id"]}
+{"id": "p-create-1", "method": "POST", "path": "/v1/default/banks/wh-p/webhooks", "json": {"url": "https://example.com/p", "secret": "p", "event_types": ["x"]}, "ignore": ["id"]}
+{"id": "p-create-2", "method": "POST", "path": "/v1/default/banks/wh-p/webhooks", "json": {"url": "https://example.com/p", "secret": "p", "event_types": ["x"]}, "ignore": ["id"]}
+{"id": "p-list-limit-2", "method": "GET", "path": "/v1/default/banks/wh-p/webhooks?limit=2", "ignore": ["id"]}
+{"id": "p-list-page-2", "method": "GET", "path": "/v1/default/banks/wh-p/webhooks?limit=2&offset=2", "ignore": ["id"]}
+{"id": "p-list-limit-1-offset-1", "method": "GET", "path": "/v1/default/banks/wh-p/webhooks?limit=1&offset=1", "ignore": ["id"]}
+{"id": "p-list-limit-0-offset-1", "method": "GET", "path": "/v1/default/banks/wh-p/webhooks?limit=0&offset=1"}
+{"id": "list-a-all", "method": "GET", "path": "/v1/default/banks/wh-a/webhooks"}
+{"id": "list-a-offset-past", "method": "GET", "path": "/v1/default/banks/wh-a/webhooks?offset=1000"}
+{"id": "list-a-alias", "method": "GET", "path": "/v1/default/banks/wh-a-alias/webhooks"}
+{"id": "list-b-isolated", "method": "GET", "path": "/v1/default/banks/wh-b/webhooks"}
+{"id": "list-new-bank", "method": "GET", "path": "/v1/default/banks/wh-new/webhooks"}
+{"id": "patch-empty", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/${w1}", "json": {}}
+{"id": "patch-unknown-only", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/${w1}", "json": {"foo": 1}}
+{"id": "patch-bad-id", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/not-a-uuid", "json": {"enabled": false}}
+{"id": "patch-bad-id-empty", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/not-a-uuid", "json": {}}
+{"id": "patch-bad-id-bad-url", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/not-a-uuid", "json": {"url": "http://127.0.0.1/"}}
+{"id": "patch-missing", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/00000000-0000-4000-8000-0000000000aa", "json": {"enabled": false}}
+{"id": "patch-missing-braces", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/{00000000-0000-4000-8000-0000000000AA}", "json": {"enabled": false}}
+{"id": "patch-missing-urn", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/urn:uuid:000000000000400080000000000000aa", "json": {"enabled": false}}
+{"id": "patch-missing-bank", "method": "PATCH", "path": "/v1/default/banks/wh-missing/webhooks/00000000-0000-4000-8000-0000000000aa", "json": {"enabled": false}}
+{"id": "patch-enabled", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/${w1}", "json": {"enabled": false}}
+{"id": "patch-url", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/${w1}", "json": {"url": "https://example.org/new"}}
+{"id": "patch-url-blocked", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/${w1}", "json": {"url": "http://127.0.0.1/"}}
+{"id": "patch-url-null", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/${w1}", "json": {"url": null}}
+{"id": "patch-secret", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/${w1}", "json": {"secret": "s2"}}
+{"id": "patch-secret-null", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/${w1}", "json": {"secret": null}}
+{"id": "patch-event-types", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/${w1}", "json": {"event_types": ["b.event", "a.event"]}}
+{"id": "patch-event-types-empty", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/${w1}", "json": {"event_types": []}}
+{"id": "patch-event-types-null", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/${w1}", "json": {"event_types": null}}
+{"id": "patch-enabled-null", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/${w1}", "json": {"enabled": null}}
+{"id": "patch-http-config-null", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/${w1}", "json": {"http_config": null}}
+{"id": "patch-http-config", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/${w1}", "json": {"http_config": {"headers": {"Bbb": "1", "A": "2", "Cc": "3"}, "params": {"q": "1"}}}}
+{"id": "patch-http-config-bad", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/${w1}", "json": {"http_config": {"timeout_seconds": "x"}}}
+{"id": "patch-url-blocked-and-http-null", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/${w1}", "json": {"url": "http://127.0.0.1/", "http_config": null}}
+{"id": "patch-secret-and-http-null", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/${w1}", "json": {"secret": null, "http_config": null}}
+{"id": "patch-all", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/${w1}", "json": {"http_config": {"method": "POST", "timeout_seconds": 9}, "enabled": true, "event_types": ["retain.completed"], "secret": "all", "url": "https://example.net/all"}}
+{"id": "patch-other-bank", "method": "PATCH", "path": "/v1/default/banks/wh-b/webhooks/${w1}", "json": {"enabled": true}}
+{"id": "patch-via-alias", "method": "PATCH", "path": "/v1/default/banks/wh-a-alias/webhooks/${w2}", "json": {"enabled": true}}
+{"id": "patch-enabled-str", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/${w1}", "json": {"enabled": "no"}}
+{"id": "patch-body-list", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/${w1}", "json": []}
+{"id": "list-a-after-patch", "method": "GET", "path": "/v1/default/banks/wh-a/webhooks"}
+{"id": "deliveries-empty", "method": "GET", "path": "/v1/default/banks/wh-a/webhooks/${w1}/deliveries"}
+{"id": "deliveries-bad-id", "method": "GET", "path": "/v1/default/banks/wh-a/webhooks/xyz/deliveries"}
+{"id": "deliveries-missing", "method": "GET", "path": "/v1/default/banks/wh-a/webhooks/00000000-0000-4000-8000-0000000000aa/deliveries"}
+{"id": "deliveries-other-bank", "method": "GET", "path": "/v1/default/banks/wh-b/webhooks/${w1}/deliveries"}
+{"id": "deliveries-missing-bank", "method": "GET", "path": "/v1/default/banks/wh-missing/webhooks/00000000-0000-4000-8000-0000000000aa/deliveries"}
+{"id": "deliveries-limit-0", "method": "GET", "path": "/v1/default/banks/wh-a/webhooks/${w1}/deliveries?limit=0"}
+{"id": "deliveries-limit-trim", "method": "GET", "path": "/v1/default/banks/wh-a/webhooks/${w1}/deliveries?limit=500"}
+{"id": "deliveries-limit-abc", "method": "GET", "path": "/v1/default/banks/wh-a/webhooks/${w1}/deliveries?limit=abc"}
+{"id": "deliveries-cursor-empty", "method": "GET", "path": "/v1/default/banks/wh-a/webhooks/${w1}/deliveries?cursor="}
+{"id": "deliveries-cursor-date", "method": "GET", "path": "/v1/default/banks/wh-a/webhooks/${w1}/deliveries?cursor=2999-01-01T00:00:00%2B00:00"}
+{"id": "deliveries-cursor-garbage", "method": "GET", "path": "/v1/default/banks/wh-a/webhooks/${w1}/deliveries?cursor=garbage"}
+{"id": "deliveries-cursor-long", "method": "GET", "path": "/v1/default/banks/wh-a/webhooks/${w1}/deliveries?cursor=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+{"id": "deliveries-cursor-missing-webhook", "method": "GET", "path": "/v1/default/banks/wh-a/webhooks/00000000-0000-4000-8000-0000000000aa/deliveries?cursor=garbage"}
+{"id": "d-create-hook", "method": "POST", "path": "/v1/default/banks/wh-d/webhooks", "json": {"url": "https://example.com/d", "secret": "topsecret", "event_types": ["retain.completed"], "http_config": {"headers": {"X-Team": "d"}}}, "save": {"wd": "id"}}
+{"id": "d-create-disabled", "method": "POST", "path": "/v1/default/banks/wh-d/webhooks", "json": {"url": "https://example.com/off", "event_types": ["retain.completed"], "enabled": false}, "save": {"wd_off": "id"}}
+{"id": "d-create-consolidation", "method": "POST", "path": "/v1/default/banks/wh-d/webhooks", "json": {"url": "https://example.com/cons"}, "save": {"wd_cons": "id"}}
+{"id": "d-retain-1", "method": "POST", "path": "/v1/default/banks/wh-d/memories", "json": {"items": [{"content": "Mara Lind repaired the bakery oven on Tuesday.", "document_id": "d1"}]}}
+{"id": "d-deliveries-one", "method": "GET", "path": "/v1/default/banks/wh-d/webhooks/${wd}/deliveries", "save": {"del1": "items.0.id"}}
+{"id": "d-deliveries-one-limit-1", "method": "GET", "path": "/v1/default/banks/wh-d/webhooks/${wd}/deliveries?limit=1"}
+{"id": "d-operation-payload", "method": "GET", "path": "/v1/default/banks/wh-d/operations/${del1}?include_payload=true", "ignore": ["task_payload.payload"], "note": "FC4-14: task_payload carries the secret; the payload string holds the retain operation id in hex form"}
+{"id": "d-operation-no-payload", "method": "GET", "path": "/v1/default/banks/wh-d/operations/${del1}"}
+{"id": "d-retain-2", "method": "POST", "path": "/v1/default/banks/wh-d/memories", "json": {"items": [{"content": "Jonas Berg moved to Leipzig in March.", "document_id": "d2"}]}}
+{"id": "d-deliveries", "method": "GET", "path": "/v1/default/banks/wh-d/webhooks/${wd}/deliveries"}
+{"id": "d-deliveries-limit-1", "method": "GET", "path": "/v1/default/banks/wh-d/webhooks/${wd}/deliveries?limit=1", "ignore": ["id", "event_id"], "note": "frozen clock: both rows share created_at, so the first row of the page is either"}
+{"id": "d-deliveries-limit-2", "method": "GET", "path": "/v1/default/banks/wh-d/webhooks/${wd}/deliveries?limit=2"}
+{"id": "d-deliveries-disabled", "method": "GET", "path": "/v1/default/banks/wh-d/webhooks/${wd_off}/deliveries"}
+{"id": "d-deliveries-consolidation", "method": "GET", "path": "/v1/default/banks/wh-d/webhooks/${wd_cons}/deliveries"}
+{"id": "d-operations-list", "method": "GET", "path": "/v1/default/banks/wh-d/operations?type=webhook_delivery"}
+{"id": "d-patch-secret", "method": "PATCH", "path": "/v1/default/banks/wh-d/webhooks/${wd}", "json": {"secret": null}}
+{"id": "d-deliveries-after-patch", "method": "GET", "path": "/v1/default/banks/wh-d/webhooks/${wd}/deliveries"}
+{"id": "d-delete-hook", "method": "DELETE", "path": "/v1/default/banks/wh-d/webhooks/${wd}"}
+{"id": "d-deliveries-after-delete", "method": "GET", "path": "/v1/default/banks/wh-d/webhooks/${wd}/deliveries"}
+{"id": "delete-bad-id", "method": "DELETE", "path": "/v1/default/banks/wh-a/webhooks/not-a-uuid"}
+{"id": "delete-missing", "method": "DELETE", "path": "/v1/default/banks/wh-a/webhooks/00000000-0000-4000-8000-0000000000aa"}
+{"id": "delete-missing-bank", "method": "DELETE", "path": "/v1/default/banks/wh-missing/webhooks/00000000-0000-4000-8000-0000000000aa"}
+{"id": "delete-other-bank", "method": "DELETE", "path": "/v1/default/banks/wh-b/webhooks/${w1}"}
+{"id": "delete-w1", "method": "DELETE", "path": "/v1/default/banks/wh-a/webhooks/${w1}"}
+{"id": "delete-w1-again", "method": "DELETE", "path": "/v1/default/banks/wh-a/webhooks/${w1}"}
+{"id": "delete-via-alias", "method": "DELETE", "path": "/v1/default/banks/wh-a-alias/webhooks/${w2}"}
+{"id": "patch-deleted", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/${w1}", "json": {"enabled": true}}
+{"id": "list-a-after-delete", "method": "GET", "path": "/v1/default/banks/wh-a/webhooks"}
+{"id": "delete-bank-a", "method": "DELETE", "path": "/v1/default/banks/wh-a"}
+{"id": "list-after-bank-delete", "method": "GET", "path": "/v1/default/banks/wh-a/webhooks"}
+{"id": "patch-after-bank-delete", "method": "PATCH", "path": "/v1/default/banks/wh-a/webhooks/${w3}", "json": {"enabled": true}}

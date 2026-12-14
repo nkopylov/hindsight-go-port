@@ -120,7 +120,7 @@ func TestOracleRerankDocText(t *testing.T) {
 		cases[i] = oracletest.Case{Fn: "recall.rerank_doc_text",
 			Args: map[string]any{"query": query, "candidates": args, "max_tokens": maxArg}, Want: func() any {
 				m := &capture{}
-				res, err := (&CrossEncoder{Model: m, MaxTokensPerCandidate: maxTokens, Encoding: enc}).Rerank(context.Background(), query, cands)
+				res, err := (&CrossEncoder{Model: &Member{Model: m, MaxTokensPerCandidate: maxTokens, Encoding: enc}}).Rerank(context.Background(), query, cands)
 				if err != nil {
 					return oracletest.Raised{Class: err.Error()}
 				}

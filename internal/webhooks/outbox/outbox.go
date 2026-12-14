@@ -25,6 +25,7 @@ const EventRetainCompleted = "retain.completed"
 const (
 	EventConsolidationCompleted = "consolidation.completed"
 	EventMentalModelRefreshed   = "mental_model.refreshed"
+	EventMemoryDefenseTriggered = "memory_defense.triggered"
 )
 
 // HTTPConfig is a webhook's delivery request shape.
@@ -244,6 +245,15 @@ func parseHTTPConfig(text *string) (HTTPConfig, error) {
 	v, err := pyjson.LoadsString(*text)
 	if err != nil {
 		return h, err
+	}
+	return ParseHTTPConfig(v)
+}
+
+// ParseHTTPConfig validates a decoded http_config value; nil is the default configuration.
+func ParseHTTPConfig(v any) (HTTPConfig, error) {
+	h := DefaultHTTPConfig()
+	if v == nil {
+		return h, nil
 	}
 	m, ok := v.(*pyjson.OrderedMap)
 	if !ok {

@@ -1,0 +1,62 @@
+# Scheduled mental-model refresh that submits (07 §8.1, plan P4.13): mental_models rows are seeded in SQL, the clock
+# passes an hourly boundary and the server restarts with the refresh job on. The worker is off from before the
+# seeding on, so the seeded in-flight refresh and the queued refresh_mental_model rows stay pending for the dump. Due full schedules are submitted in full mode without the
+# staleness gate (never fully refreshed; a delta since the last full one; both schedules due -> one full submit),
+# a stale model with a due delta cron and one with a random (R) minute are submitted as automatic deltas, a quiet
+# full schedule, a paused model, an impossible date and a model with a refresh in flight are not.
+name: M03b-cron-refresh-submits
+corpus: phase4/qmw
+steps:
+  - name: retain
+    http:
+      method: POST
+      path: /v1/default/banks/m03b-cron/memories
+      body:
+        items:
+          - content: "Ines Varga bakes rye bread in her wood oven every Saturday in Sopron."
+            timestamp: "2026-02-28T07:00:00+01:00"
+            document_id: bread
+        async: true
+  - advance_clock: {by: 10m}
+  - restart_server: {env: {HINDSIGHT_API_WORKER_ENABLED: "false"}}
+  - sql: |
+      INSERT INTO public.mental_models (id, bank_id, name, source_query, content, trigger, last_refreshed_at,
+                                        last_full_refreshed_at, last_refresh_failed_at, created_at)
+      VALUES
+        ('mm-full-new', 'm03b-cron', 'Weekend baking', 'What does Ines bake?', 'Rye bread.',
+         '{"refresh_after_consolidation": false, "full_refresh_cron": "0 * * * *"}', now(), NULL, NULL, now()),
+        ('mm-full-delta', 'm03b-cron', 'Oven', 'What oven does Ines use?', 'A wood oven.',
+         '{"refresh_after_consolidation": true, "full_refresh_cron": "0 0 * * *"}',
+         now() - INTERVAL '1 day', now() - INTERVAL '2 days', NULL, now()),
+        ('mm-full-quiet', 'm03b-cron', 'Town', 'Where does Ines live?', 'Sopron.',
+         '{"refresh_after_consolidation": false, "full_refresh_cron": "0 * * * *"}', now(), now(), NULL, now()),
+        ('mm-both', 'm03b-cron', 'Routine', 'When does Ines bake?', 'On Saturdays.',
+         '{"refresh_after_consolidation": false, "refresh_cron": "*/15 * * * *", "full_refresh_cron": "*/30 * * * *"}',
+         now() - INTERVAL '2 hours', now() - INTERVAL '1 day', NULL, now()),
+        ('mm-stale', 'm03b-cron', 'Bread', 'What bread does Ines make?', 'Rye.',
+         '{"refresh_after_consolidation": false, "refresh_cron": "*/15 * * * *"}', now() - INTERVAL '1 day', NULL, NULL, now()),
+        ('mm-random', 'm03b-cron', 'Saturdays', 'What happens on Saturdays?', 'Baking.',
+         '{"refresh_after_consolidation": false, "refresh_cron": "R * * * *"}', now() - INTERVAL '1 day', NULL, NULL, now()),
+        ('mm-paused', 'm03b-cron', 'Flour', 'Which flour does Ines use?', 'Rye flour.',
+         '{"refresh_after_consolidation": false, "refresh_cron": "*/15 * * * *"}', now() - INTERVAL '1 day', NULL, now(), now()),
+        ('mm-feb-31', 'm03b-cron', 'Never', 'Who is Ines?', 'A baker.',
+         '{"refresh_after_consolidation": false, "full_refresh_cron": "0 0 31 2 *"}', now(), NULL, NULL, now()),
+        ('mm-in-flight', 'm03b-cron', 'Queued', 'What does Ines sell?', 'Bread.',
+         '{"refresh_after_consolidation": false, "refresh_cron": "*/15 * * * *"}', now() - INTERVAL '1 day', NULL, NULL, now());
+      INSERT INTO public.async_operations (operation_id, bank_id, operation_type, status, task_payload, result_metadata)
+      VALUES ('00000000-0000-4000-8000-0000000003b0', 'm03b-cron', 'refresh_mental_model', 'pending',
+              '{"type": "refresh_mental_model", "bank_id": "m03b-cron", "mental_model_id": "mm-in-flight"}',
+              '{"mental_model_id": "mm-in-flight", "name": "Queued"}');
+  - advance_clock: {by: 1h}
+  - restart_server:
+      env:
+        HINDSIGHT_API_MENTAL_MODEL_REFRESH_TICK_SECONDS: "60"
+        HINDSIGHT_API_WORKER_ENABLED: "false"
+  - name: refreshes-queued
+    wait_sql: |
+      SELECT count(*) = 6 FROM public.async_operations
+        WHERE bank_id = 'm03b-cron' AND operation_type = 'refresh_mental_model'
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/m03b-cron/operations}
+  - dump:
+  - invariants:

@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
-	"slices"
 	"sync"
 	"time"
 
@@ -18,17 +17,13 @@ import (
 )
 
 // The hsstress build (G4.8) adds two env knobs: HSSTRESS_GO_CLAIM=executable claims every type this
-// worker executes (the ported ones plus consolidation), and HSSTRESS_EXEC_LOG_URL records each
+// worker executes (worker.ExecutableOnly), and HSSTRESS_EXEC_LOG_URL records each
 // execution interval in harness._exec_log.
 func init() { stressHook = hsstressHook }
 
 func hsstressHook(x *worker.Executor, allow *queue.Allow) (*queue.Allow, func(context.Context, *worker.Task) error) {
 	if os.Getenv("HSSTRESS_GO_CLAIM") == "executable" {
-		a := worker.PortedOnly()
-		if x.Consolidation != nil && !slices.Contains(a.OperationTypes, "consolidation") {
-			a.OperationTypes = append(a.OperationTypes, "consolidation")
-		}
-		allow = a
+		allow = worker.ExecutableOnly()
 	}
 	url := os.Getenv("HSSTRESS_EXEC_LOG_URL")
 	if url == "" {

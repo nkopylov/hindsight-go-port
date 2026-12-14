@@ -435,7 +435,7 @@ func TestHierarchicalRetrievalUpstream(t *testing.T) {
 }
 
 // TestMentalModelRefreshAfterConsolidationUpstream covers the model without the refresh trigger;
-// the triggered refresh needs the consolidation-to-refresh chain (DV4-31).
+// the triggered refresh is TestMentalModelWithTriggerIsRefreshedAfterConsolidationUpstream.
 func TestMentalModelRefreshAfterConsolidationUpstream(t *testing.T) {
 	s := newStack(t)
 	t.Run("MentalModelWithoutTriggerIsNotRefreshed", func(t *testing.T) {

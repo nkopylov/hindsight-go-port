@@ -140,11 +140,32 @@ func compareValues(py *pyConfig, c *Config, forced bool) []string {
 			diffs = append(diffs, f.Name+": not a reference field")
 			continue
 		}
+		if f.Name == "reranker_members" {
+			w.V = carriedMemberKeys(w.V)
+		}
 		if w.T != g.T || !jsonEqual(w.V, g.V) {
 			diffs = append(diffs, fmt.Sprintf("%s: python %s %s, go %s %s", f.Name, w.T, w.V, g.T, g.V))
 		}
 	}
 	return diffs
+}
+
+// carriedMemberKeys drops the reference's member settings the port does not carry (providers it
+// never calls, DV-19).
+func carriedMemberKeys(raw json.RawMessage) json.RawMessage {
+	var ms []map[string]json.RawMessage
+	_ = json.Unmarshal(raw, &ms)
+	t := reflect.TypeFor[RerankMember]()
+	for i, m := range ms {
+		o := map[string]json.RawMessage{}
+		for j := range t.NumField() {
+			k := t.Field(j).Tag.Get("json")
+			o[k] = m[k]
+		}
+		ms[i] = o
+	}
+	b, _ := json.Marshal(ms)
+	return b
 }
 
 func jsonEqual(a, b json.RawMessage) bool {
@@ -300,8 +321,14 @@ func TestOracleStartupErrors(t *testing.T) {
 		"HINDSIGHT_API_WORKER_CONSOLIDATION_BANK_PRIORITY=family",
 		"HINDSIGHT_API_EMBEDDINGS_ONNX_MAX_TOKENS=0",
 		"HINDSIGHT_API_LLM_VISION=sometimes",
+		"HINDSIGHT_API_RERANKER_1_PROVIDER=cohere HINDSIGHT_API_RERANKER_1_COHERE_MAX_CONCURRENT=many",
+		"HINDSIGHT_API_RERANKER_1_PROVIDER=rrf HINDSIGHT_API_RERANKER_1_LITELLM_MAX_TOKENS_PER_DOC=x HINDSIGHT_API_RERANKER_1_MAX_TOKENS_PER_CANDIDATE=y",
+		"HINDSIGHT_API_RERANKER_1_PROVIDER=siliconflow HINDSIGHT_API_RERANKER_1_SILICONFLOW_TIMEOUT=1m",
 	} {
-		env := with(prodEnv, extra)
+		env := with(prodEnv, strings.Split(extra, " HIND")[0])
+		for _, kv := range strings.Split(extra, " HIND")[1:] {
+			env = append(env, "HIND"+kv)
+		}
 		_, perr := pyFromEnv(t, o, env)
 		_, gerr := Load(env)
 		var oe *oracle.Error
@@ -329,6 +356,46 @@ var randomValues = []string{
 	"exponential", "linear", "image,pdf", "ngram(2,3)", "SIMPLE", "pgvector", "native",
 	"\u00a01\u00a0", "\x1c5\x1f", "1\u2009", "TRUE\u0085", "İ", "1 2", "--1", "+", ".", "e5", "1e", "١٢٣",
 	"𝟗", "-nan", "1_000.000_1", "1e1_0", "Infinity", `{"a": NaN}`, "[[\"x\"], []]", "[[1]]", "Etc/UTC", "UTC", "",
+}
+
+// TestOracleRerankerMembers sets random values on the settings of reranker members 1..3.
+func TestOracleRerankerMembers(t *testing.T) {
+	o := startOracle(t)
+	r := rand.New(rand.NewPCG(20261212, 1))
+	suffixes := []string{"MAX_TOKENS_PER_CANDIDATE", "LITELLM_MAX_TOKENS_PER_DOC", "COHERE_MAX_CONCURRENT"}
+	for _, p := range []string{"COHERE", "OPENROUTER", "ZEROENTROPY", "SILICONFLOW"} {
+		suffixes = append(suffixes, p+"_API_KEY", p+"_MODEL", p+"_BASE_URL", p+"_TIMEOUT")
+	}
+	accepted := 0
+	for i := range 1500 {
+		var extra []string
+		for _, n := range []string{"1", "2", "3"} {
+			if r.IntN(5) > 0 {
+				extra = append(extra, "HINDSIGHT_API_RERANKER_"+n+"_PROVIDER="+[]string{"rrf", "cohere", "SiliconFlow", "", "x"}[r.IntN(5)])
+			}
+			for range r.IntN(3) {
+				extra = append(extra, "HINDSIGHT_API_RERANKER_"+n+"_"+suffixes[r.IntN(len(suffixes))]+"="+randomValues[r.IntN(len(randomValues))])
+			}
+		}
+		py, perr := pyFromEnv(t, o, extra)
+		c, gerr := Parse(extra)
+		if (perr == nil) != (gerr == nil) {
+			t.Errorf("case %d %v: python err %v, go err %v", i, extra, perr, gerr)
+			continue
+		}
+		if perr != nil {
+			var oe *oracle.Error
+			if errors.As(perr, &oe) && oe.Msg != gerr.Error() {
+				t.Errorf("case %d %v: python %q, go %q", i, extra, oe.Msg, gerr)
+			}
+			continue
+		}
+		accepted++
+		for _, d := range compareValues(py, c, false) {
+			t.Errorf("case %d %v: %s", i, extra, d)
+		}
+	}
+	t.Logf("reranker members: %d of 1500 environments accepted", accepted)
 }
 
 // TestOracleRandomEnv sets random values on random variables and compares accept/reject and values.

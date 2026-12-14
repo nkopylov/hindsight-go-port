@@ -1,9 +1,10 @@
 # Phase-4 extension points phase 5 plugs into (phase-5 plan §2, phase-4 plan §1.2 and DV4-13).
 # A hook is present when its regex (Python re) matches a non-test .go file of one of the packages with comments blanked.
-# Each regex matches a declaration (dispatch-table entry, type, func, interface method, struct field), not a mention.
+# Each regex matches a declaration (dispatch-table entry, type, func, interface method, struct field), not a mention;
+# cron-staleness also matches the direct call P4.13 made once internal/mentalmodels existed.
 # id	blocks	packages (space-separated)	regex	what
 dispatcher-refresh-route	P5.19	internal/worker	^var\s+notPorted\s*=\s*\[\]string\{[^}]*"refresh_mental_model"|\btaskType:\s*"refresh_mental_model"	the worker dispatch table knows refresh_mental_model: the not-ported stub (DV4-13) or a ported entry
 dispatcher-refresh-iface	P5.19	internal/tasks internal/worker	^type\s+(?=[A-Z])\w*MentalModel\w*\s+(interface\b|func\()|^\s+RefreshMentalModel\w*\(	the dispatcher calls refresh_mental_model through an exported interface or func type (DV4-13 stub)
 wall-timeout-callback	P5.19	internal/worker internal/tasks	^func\s+(\([^)]*\)\s*)?(?=[A-Z])\w*WallTimeout\w*\(|^\s+(?=[A-Z])\w*WallTimeout\w*\s+(map\[string\])?func\(	on_task_wall_timeout: an exported per-task-type registration func or callback field
 consolidation-mm-trigger	P5.19b	internal/consolidation	^type\s+(?=[A-Z])\w*MentalModel\w*\s+(interface\b|func\()|^\s+[A-Z]\w*\s+(\*?[a-z]\w*\.)?(?=[A-Z])\w*MentalModel\w*\s*$	consolidation -> mental-model refresh hook: an exported interface/func type or a field of one
-cron-staleness	P5.19b	internal/maintenance	^type\s+(?=[A-Z])\w*Stale\w*\s+(interface\b|func\()|^\s+(?=[A-Z])\w*Stale\w*\([^)\n]*\)\s*\(?bool\b|^\s+[A-Z]\w*\s+(\*?[a-z]\w*\.)?(?=[A-Z])\w*Stale\w*\s*$	cron discovery asks staleness through an exported interface/func type, method or field
+cron-staleness	P5.19b	internal/maintenance	^type\s+(?=[A-Z])\w*Stale\w*\s+(interface\b|func\()|^\s+(?=[A-Z])\w*Stale\w*\([^)\n]*\)\s*\(?bool\b|^\s+[A-Z]\w*\s+(\*?[a-z]\w*\.)?(?=[A-Z])\w*Stale\w*\s*$|^\s+\w+, err :?= mentalmodels\.New\([^)]*\)\.ComputeIsStale\(	cron discovery asks staleness through an exported interface/func type, method or field, or calls the mental-model service

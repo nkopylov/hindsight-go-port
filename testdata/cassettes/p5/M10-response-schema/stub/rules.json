@@ -1,0 +1,15 @@
+{
+ "builtin": 1,
+ "rules": [
+  "0: connection_probe",
+  "1: extract_facts",
+  "2: consolidate",
+  "3: reflect_structured",
+  "4: reflect_structured",
+  "5: reflect_structured",
+  "6: mental_model_delta",
+  "7: reflect+'What does Tiril bake?'",
+  "8: reflect+'What does Tiril bake?'",
+  "9: reflect+'What does Tiril bake?'"
+ ]
+}

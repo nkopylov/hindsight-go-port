@@ -377,6 +377,9 @@ func (r *Runner) step(ctx context.Context, st *Step, sr *StepResult) error {
 			}
 			env[k] = x
 		}
+		if r.Receiver != nil {
+			r.Receiver.AddSecret(env["HINDSIGHT_API_WEBHOOK_SECRET"])
+		}
 		var err error
 		if r.base, err = r.Server.Start(ctx, env); err != nil {
 			return err
@@ -447,8 +450,24 @@ func (r *Runner) http(ctx context.Context, st *Step, sr *StepResult) error {
 	var headers map[string]string
 	if body != nil {
 		headers = map[string]string{"Content-Type": "application/json"}
+		r.noteSecret(body)
 	}
 	return r.send(ctx, st, sr, h.Method, path, body, headers, h.Expect, h.Capture)
+}
+
+// noteSecret hands a webhook secret in a request body to the receiver, which verifies signatures with it.
+func (r *Runner) noteSecret(body []byte) {
+	if r.Receiver == nil {
+		return
+	}
+	var v struct {
+		Secret any `json:"secret"`
+	}
+	if json.Unmarshal(body, &v) == nil {
+		if s, ok := v.Secret.(string); ok {
+			r.Receiver.AddSecret(s)
+		}
+	}
 }
 
 // send makes one request; body nil sends none.
@@ -632,16 +651,9 @@ func (r *Runner) flush(ctx context.Context, dir string) error {
 	}
 	r.pending = nil
 	for _, d := range deliveries {
-		headers := map[string]any{}
-		for k, v := range d.Headers {
-			if strings.Contains(k, "Signature") {
-				v = signatureMAC.ReplaceAllString(v, "<hmac>")
-			}
-			headers[k] = v
-		}
-		obj := map[string]any{"method": d.Method, "path": d.Path, "query": d.Query, "headers": headers}
-		var body any = d.Body
-		if v, err := jcs.Decode([]byte(d.Body)); err == nil {
+		obj := r.Receiver.normalized(d)
+		var body any = string(d.Body)
+		if v, err := jcs.Decode(d.Body); err == nil {
 			body = v
 		}
 		obj["body"] = body

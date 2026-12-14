@@ -1,0 +1,14 @@
+{
+ "builtin": 1,
+ "rules": [
+  "0: connection_probe",
+  "1: extract_facts",
+  "2: consolidate",
+  "3: mental_model_retraction+'keeps forty goats on the ridge farm'",
+  "4: mental_model_retraction+'brown cheese at the Saturday market'",
+  "5: mental_model_delta",
+  "6: reflect+'What does Odd do on the ridge farm?'",
+  "7: reflect+'What does Odd do on the ridge farm?'",
+  "8: reflect+'What does Odd do on the ridge farm?'"
+ ]
+}

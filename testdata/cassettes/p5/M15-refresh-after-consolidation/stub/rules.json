@@ -1,0 +1,17 @@
+{
+ "builtin": 1,
+ "rules": [
+  "0: connection_probe",
+  "1: extract_facts",
+  "2: consolidate",
+  "3: reflect+'What does the alpha team build?'",
+  "4: reflect+'What does the alpha team build?'",
+  "5: reflect+'What does the alpha team build?'",
+  "6: reflect+'What happens in the harbour?'",
+  "7: reflect+'What happens in the harbour?'",
+  "8: reflect+'What happens in the harbour?'",
+  "9: reflect+'What is the alpha team working on?'",
+  "10: reflect+'What is the alpha team working on?'",
+  "11: reflect+'What is the alpha team working on?'"
+ ]
+}

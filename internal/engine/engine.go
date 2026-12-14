@@ -25,6 +25,9 @@ type Engine struct {
 	Names    fq.Names
 	Resolver *configresolver.Resolver
 	Clock    clock.Clock
+	// DefaultBankTemplate applies the server's default bank template to a bank this process has
+	// just created; nil when nothing installed it.
+	DefaultBankTemplate func(ctx context.Context, rc *RequestContext, bankID string)
 
 	auth apikey.Authenticator
 }

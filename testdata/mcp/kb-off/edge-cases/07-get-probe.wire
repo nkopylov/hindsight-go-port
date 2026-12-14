@@ -1,0 +1,86 @@
+# 07-get-probe: GET without a session id is answered by the middleware
+# server: kb-off (HINDSIGHT_API_ENABLE_KB=false), stateful, echo engine
+
+=== request 1: GET without session
+GET /mcp
+
+
+=== response 1
+200
+content-type: application/json
+
+{}
+=== request 2: GET without session
+GET /mcp/
+
+
+=== response 2
+200
+content-type: application/json
+
+{}
+=== request 3: GET without session
+GET /mcp/b1/
+
+
+=== response 3
+200
+content-type: application/json
+
+{}
+=== request 4: GET without session
+GET /mcp/kb/k1/
+
+
+=== response 4
+200
+content-type: application/json
+
+{}
+=== request 5: GET, SSE accept, no session
+GET /mcp/
+accept: text/event-stream
+
+
+=== response 5
+200
+content-type: application/json
+
+{}
+=== request 6: GET with an unknown session id
+GET /mcp/
+mcp-session-id: <sid-1>
+accept: text/event-stream
+
+
+=== response 6
+404
+content-length: 81
+content-type: application/json
+
+{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Session not found"}}
+=== request 7: HEAD without session
+HEAD /mcp/
+
+
+=== response 7
+405
+content-type: application/json
+allow: GET, POST, DELETE
+mcp-session-id: <sid-2>
+content-length: 82
+
+{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Method Not Allowed"}}
+=== request 8: OPTIONS without session
+OPTIONS /mcp/
+
+
+=== response 8
+405
+content-type: application/json
+allow: GET, POST, DELETE
+mcp-session-id: <sid-3>
+content-length: 82
+
+{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Method Not Allowed"}}
+=== end

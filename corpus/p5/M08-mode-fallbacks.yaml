@@ -1,0 +1,54 @@
+# Why a delta model is regenerated in full: the first refresh has no baseline (no_baseline_content), a changed
+# question is another page (source_query_changed), and a cleared page has no baseline again. The traces are kept.
+name: M08-mode-fallbacks
+corpus: p5
+steps:
+  - name: retain-1
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m08/memories
+      body: {"items": [{"content": "Solveig Aas conducts the fjord choir on Mondays.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "p5-m08-1"}], "async": true}
+  - name: retain-2
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m08/memories
+      body: {"items": [{"content": "The fjord choir sings in the stave church at Easter.", "timestamp": "2026-02-11T09:00:00+01:00", "document_id": "p5-m08-2"}], "async": true}
+  - advance_clock: {by: 10m}
+  - name: create-mm
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m08/mental-models
+      body: {"id": "choir", "name": "Choir", "source_query": "Who conducts the fjord choir?", "trigger": {"mode": "delta", "refresh_after_consolidation": false, "keep_trace": true}}
+  - name: get-no-baseline
+    http: {method: GET, path: "/v1/default/banks/p5-m08/mental-models/choir?detail=full"}
+  - advance_clock: {by: 10m}
+  - name: change-question
+    http:
+      method: PATCH
+      path: "/v1/default/banks/p5-m08/mental-models/choir"
+      body: {"source_query": "Where does the fjord choir sing?"}
+  - name: refresh-question
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m08/mental-models/choir/refresh"
+  - name: get-question
+    http: {method: GET, path: "/v1/default/banks/p5-m08/mental-models/choir?detail=full"}
+  - advance_clock: {by: 10m}
+  - name: clear
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m08/mental-models/choir/clear"
+  - name: get-cleared
+    http: {method: GET, path: "/v1/default/banks/p5-m08/mental-models/choir?detail=full"}
+  - name: refresh-cleared
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m08/mental-models/choir/refresh"
+  - name: get-after-clear
+    http: {method: GET, path: "/v1/default/banks/p5-m08/mental-models/choir?detail=full"}
+  - name: history
+    http: {method: GET, path: "/v1/default/banks/p5-m08/mental-models/choir/history"}
+  - name: operations
+    http: {method: GET, path: "/v1/default/banks/p5-m08/operations?type=refresh_mental_model"}
+  - dump:
+  - invariants:

@@ -2,10 +2,10 @@ package reflect
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log/slog"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
@@ -16,10 +16,10 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	reflectp "github.com/nkopylov/hindsight-go-port/internal/prompts/reflect"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
-	reflectp "github.com/nkopylov/hindsight-go-port/internal/prompts/reflect"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect/tools"
 	pgstore "github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
@@ -65,10 +65,10 @@ type Request struct {
 
 // Fact is a memory or mental model the answer is based on. Tags and Metadata nil are None.
 type Fact struct {
-	ID, Text, FactType                                                     string
+	ID, Text, FactType                                                    string
 	Context, OccurredStart, OccurredEnd, MentionedAt, DocumentID, ChunkID *string
-	Tags                                                                   []string
-	Metadata                                                               *pyjson.OrderedMap
+	Tags                                                                  []string
+	Metadata                                                              *pyjson.OrderedMap
 }
 
 // BasedOn is the evidence of an answer, by fact type in the order the result reports it.
@@ -121,8 +121,6 @@ type Service struct {
 	// LLM is the reflect model; nil with provider "none".
 	LLM      *llm.Provider
 	Encoding *tokenizer.Encoding
-	// Recorder, when set, is flushed after each reflect.
-	Recorder interface{ Flush() }
 }
 
 func intOption(v any) (int, bool) {
@@ -316,6 +314,8 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 		dopts = directives.ListOptions{Tags: req.Tags, Match: matchOr(req.TagsMatch), Groups: tagGroups, ActiveOnly: true,
 			IsolationMode: true}
 	}
+	limit := int64(100)
+	dopts.Limit = &limit
 	page, err := s.Directives.List(ctx, req.RC, bankID, dopts)
 	if err != nil {
 		return nil, err
@@ -377,15 +377,11 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 	if tc != nil {
 		ctx = llm.WithTraceContext(ctx, tc)
 	}
-	if s.Recorder != nil {
-		defer s.Recorder.Flush()
-	}
-	runCtx, cancel := context.WithTimeout(ctx, time.Duration(wallTimeout)*time.Second)
-	defer cancel()
 	start := clock.MonoNow()
-	res, err := Run(runCtx, p)
+	res, timedOut, err := runWithin(ctx, time.Duration(wallTimeout)*time.Second, strings.HasSuffix(req.OperationLabel, "refresh_mental_model"), clock.Monotonic{},
+		func(ctx context.Context) (*Result, error) { return Run(ctx, p) })
 	if err != nil {
-		if ctx.Err() == nil && errors.Is(runCtx.Err(), context.DeadlineExceeded) {
+		if timedOut {
 			slog.Error(fmt.Sprintf("[REFLECT %s] Wall-clock timeout after %.1fs (limit: %ds) for query: %s...", reflectID,
 				clock.Since(start).Seconds(), wallTimeout, pyfmt.Slice(query, 0, 50)))
 			return nil, &TimeoutError{Msg: fmt.Sprintf("Reflect operation timed out after %d seconds. "+

@@ -1,0 +1,77 @@
+# History retention with MENTAL_MODEL_HISTORY_MAX_ENTRIES=2, per kind: four versions and then three failures
+# (the agent gives no answer) leave two rows of each, and the failures push no version out.
+name: M11-history-trim
+corpus: p5
+steps:
+  - restart_server: {env: {HINDSIGHT_API_MENTAL_MODEL_HISTORY_MAX_ENTRIES: "2"}}
+  - name: retain-1
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m11/memories
+      body: {"items": [{"content": "Leif Dahl tends the lighthouse lamp.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "p5-m11-1"}], "async": true}
+  - advance_clock: {by: 10m}
+  - name: create-mm
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m11/mental-models
+      body: {"id": "lamp", "name": "Lamp", "source_query": "Who tends the lamp, version 1?", "trigger": {"refresh_after_consolidation": false}}
+  - advance_clock: {by: 10m}
+  - name: question-2
+    http:
+      method: PATCH
+      path: "/v1/default/banks/p5-m11/mental-models/lamp"
+      body: {"source_query": "Who tends the lamp, version 2?"}
+  - name: refresh-2
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m11/mental-models/lamp/refresh"
+  - advance_clock: {by: 10m}
+  - name: question-3
+    http:
+      method: PATCH
+      path: "/v1/default/banks/p5-m11/mental-models/lamp"
+      body: {"source_query": "Who tends the lamp, version 3?"}
+  - name: refresh-3
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m11/mental-models/lamp/refresh"
+  - advance_clock: {by: 10m}
+  - name: question-4
+    http:
+      method: PATCH
+      path: "/v1/default/banks/p5-m11/mental-models/lamp"
+      body: {"source_query": "Who tends the lamp, version 4?"}
+  - name: refresh-4
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m11/mental-models/lamp/refresh"
+  - name: history-versions
+    http: {method: GET, path: "/v1/default/banks/p5-m11/mental-models/lamp/history"}
+  - name: question-unanswered
+    http:
+      method: PATCH
+      path: "/v1/default/banks/p5-m11/mental-models/lamp"
+      body: {"source_query": "Who tends the lamp on the moon?"}
+  - advance_clock: {by: 10m}
+  - name: fail-1
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m11/mental-models/lamp/refresh"
+  - advance_clock: {by: 10m}
+  - name: fail-2
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m11/mental-models/lamp/refresh"
+  - advance_clock: {by: 10m}
+  - name: fail-3
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m11/mental-models/lamp/refresh"
+  - name: history
+    http: {method: GET, path: "/v1/default/banks/p5-m11/mental-models/lamp/history"}
+  - name: get-final
+    http: {method: GET, path: "/v1/default/banks/p5-m11/mental-models/lamp?detail=full"}
+  - name: operations
+    http: {method: GET, path: "/v1/default/banks/p5-m11/operations?type=refresh_mental_model"}
+  - dump:
+  - invariants:

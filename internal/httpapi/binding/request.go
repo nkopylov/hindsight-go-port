@@ -176,6 +176,10 @@ type Hook func(call string, values map[string]any) error
 // Bound is the outcome of binding: values by parameter name.
 type Bound struct {
 	Values map[string]any
+	// Deps are the validated values of each dependency, by its qualified function name.
+	Deps map[string]map[string]any
+	// Body is the raw request body, for a handler that parses it itself.
+	Body []byte
 }
 
 type binder struct {
@@ -184,6 +188,7 @@ type binder struct {
 	embed  bool
 	hook   Hook
 	called map[string]bool
+	deps   map[string]map[string]any
 }
 
 // Bind reads the body and solves the route's dependant: sub-dependencies first (each one's own
@@ -197,7 +202,8 @@ func (rs *RouteSpec) Bind(r *Request, hook Hook) (*Bound, error) {
 	if r.query == nil {
 		r.query = parseQSL(r.RawQuery)
 	}
-	b := &binder{r: r, body: body, embed: rs.EmbedBody, hook: hook, called: map[string]bool{}}
+	b := &binder{r: r, body: body, embed: rs.EmbedBody, hook: hook, called: map[string]bool{},
+		deps: map[string]map[string]any{}}
 	values, errs, err := b.solve(rs.Dependant)
 	if err != nil {
 		return nil, err
@@ -205,7 +211,7 @@ func (rs *RouteSpec) Bind(r *Request, hook Hook) (*Bound, error) {
 	if len(errs) > 0 {
 		return nil, &ValidationError{Errors: errs}
 	}
-	return &Bound{Values: values}, nil
+	return &Bound{Values: values, Deps: b.deps}, nil
 }
 
 func (b *binder) solve(d *Dependant) (map[string]any, []ErrorDetail, error) {
@@ -220,6 +226,7 @@ func (b *binder) solve(d *Dependant) (map[string]any, []ErrorDetail, error) {
 			errs = append(errs, se...)
 			continue
 		}
+		b.deps[sub.Call] = sv
 		if b.called[sub.Call] || b.hook == nil {
 			continue
 		}

@@ -513,10 +513,75 @@ def _delta_failure_reason(a):
     return _me()._delta_failure_reason(a.get("fallback"))
 
 
+@fn("mm.scope_watermark")
+def _scope_watermark(a):
+    """_mental_model_scope_watermark with its two reads stubbed: the row's
+    COALESCE(last_memory_seen_at, last_refreshed_at) is `current`, the store's newest reading `newest`."""
+    from unittest import mock
+
+    me = _me()
+    current, newest = _dt_or_none(a.get("current")), _dt_or_none(a.get("newest"))
+
+    class _Conn:
+        async def fetchval(self, *args):
+            return current
+
+    class _Acquire:
+        async def __aenter__(self):
+            return _Conn()
+
+        async def __aexit__(self, *exc):
+            return False
+
+    class _Store:
+        async def newest_memory_updated_at(self, **kw):
+            return newest
+
+    async def _backend():
+        return None
+
+    tf = me.RefreshTagFiltering(tags=None, tags_match="any", tag_groups=None)
+    with mock.patch.object(me, "acquire_with_retry", lambda backend: _Acquire()), mock.patch.object(
+        _hs("engine.memories"), "get_memories", lambda: _Store()
+    ):
+        return asyncio.run(
+            me.MemoryEngine._mental_model_scope_watermark(
+                types.SimpleNamespace(_get_backend=_backend), "b", "m", tf, None, newest or current, None
+            )
+        )
+
+
+@fn("difflib.unified_diff_text")
+def _unified_diff_text(a):
+    """The dry-run diff: unified_diff of the two texts' splitlines, current -> preview, joined by newlines."""
+    import difflib
+
+    return "\n".join(
+        difflib.unified_diff(
+            _arg(a, "current", str).splitlines(),
+            _arg(a, "preview", str).splitlines(),
+            fromfile="current",
+            tofile="preview",
+            lineterm="",
+        )
+    )
+
+
 @fn("mm.resolve_min_refresh_interval")
 def _resolve_min_refresh_interval(a):
     me = _me().MemoryEngine
     return me._resolve_min_refresh_interval(None, a.get("trigger"), _arg(a, "bank_config", dict))
+
+
+@fn("mm.refresh_due_at")
+def _refresh_due_at(a):
+    import datetime as _dt
+
+    last = _datetime(_arg(a, "last", str))
+    try:
+        return (last + _dt.timedelta(seconds=_arg(a, "interval", int))).isoformat()
+    except OverflowError as e:
+        return {"OverflowError": str(e)}
 
 
 REFRESH_MODELS = (
@@ -606,6 +671,17 @@ def _store_rrf(a):
     ]
     out.sort(key=lambda d: order[d["mental_model_id"]])
     return out[: _arg(a, "limit", int)]
+
+
+@fn("pages.score_float")
+def _score_float(a):
+    """The Postgres search paths' score: the SQL numeric as asyncpg hands it back, through float()."""
+    import decimal
+
+    from oracle_fns import _f64_bits
+
+    v = a.get("score")
+    return {"f64": _f64_bits(float(decimal.Decimal(v)) if v is not None else 0.0)}
 
 
 @fn("pages.page_rows_in_tag_scope")

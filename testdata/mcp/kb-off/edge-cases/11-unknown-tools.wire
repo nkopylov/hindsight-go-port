@@ -1,0 +1,444 @@
+# 11-unknown-tools: unknown, hidden (KB off), multi-only and renamed tool names
+# server: kb-off (HINDSIGHT_API_ENABLE_KB=false), stateful, echo engine
+
+=== request 1: no_such_tool {}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"no_such_tool","arguments":{}}}
+=== response 1
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":2,"result":{"content":[{"text":"Unknown tool: 'no_such_tool'","type":"text"}],"isError":true}}
+
+
+=== request 2: list_knowledge_banks {}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"list_knowledge_banks","arguments":{}}}
+=== response 2
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":3,"result":{"content":[{"text":"Unknown tool: 'list_knowledge_banks'","type":"text"}],"isError":true}}
+
+
+=== request 3: search_knowledge_bank {'query': 'q'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"search_knowledge_bank","arguments":{"query":"q"}}}
+=== response 3
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":4,"result":{"content":[{"text":"Unknown tool: 'search_knowledge_bank'","type":"text"}],"isError":true}}
+
+
+=== request 4: list_banks {}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"list_banks","arguments":{}}}
+=== response 4
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":5,"result":{"content":[{"text":"{\n  \"engine\": \"list_banks\",\n  \"args\": [],\n  \"kwargs\": {\n    \"search_query\": null,\n    \"limit\": 100,\n    \"offset\": 0\n  }\n}","type":"text"}],"isError":false}}
+
+
+=== request 5: get_bank_stats {}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"get_bank_stats","arguments":{}}}
+=== response 5
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":6,"result":{"content":[{"text":"{\n  \"engine\": \"get_bank_stats\",\n  \"args\": [\n    \"default\"\n  ],\n  \"kwargs\": {}\n}","type":"text"}],"isError":false}}
+
+
+=== request 6: create_bank {'bank_id': 'nb'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"create_bank","arguments":{"bank_id":"nb"}}}
+=== response 6
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":7,"result":{"content":[{"text":"{\n  \"engine\": \"ensure_bank_profile\",\n  \"args\": [\n    \"nb\"\n  ],\n  \"kwargs\": {}\n}","type":"text"}],"isError":false}}
+
+
+=== request 7:  {}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"","arguments":{}}}
+=== response 7
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":8,"result":{"content":[{"text":"Unknown tool: ''","type":"text"}],"isError":true}}
+
+
+=== request 8: Retain {}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"Retain","arguments":{}}}
+=== response 8
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":9,"result":{"content":[{"text":"Unknown tool: 'Retain'","type":"text"}],"isError":true}}
+
+
+=== request 9: get_knowledge_base_tree {}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":10,"method":"tools/call","params":{"name":"get_knowledge_base_tree","arguments":{}}}
+=== response 9
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":10,"result":{"content":[{"text":"{\n  \"roots\": []\n}","type":"text"}],"isError":false}}
+
+
+=== request 10: search_knowledge_base {'query': 'q'}
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":11,"method":"tools/call","params":{"name":"search_knowledge_base","arguments":{"query":"q"}}}
+=== response 10
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":11,"result":{"content":[{"text":"{\n  \"results\": [\n    {\n      \"engine\": \"search_pages\",\n      \"args\": [],\n      \"kwargs\": {\n        \"bank_id\": \"default\",\n        \"query\": \"q\",\n        \"limit\": 10\n      }\n    }\n  ],\n  \"total\": 1\n}","type":"text"}],"isError":false}}
+
+
+=== request 11: tools/call without a name
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":12,"method":"tools/call","params":{"arguments":{}}}
+=== response 11
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":12,"error":{"code":-32602,"message":"Invalid request parameters","data":""}}
+
+
+=== request 12: no_such_tool {}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"no_such_tool","arguments":{}}}
+=== response 12
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":14,"result":{"content":[{"text":"Unknown tool: 'no_such_tool'","type":"text"}],"isError":true}}
+
+
+=== request 13: list_knowledge_banks {}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"list_knowledge_banks","arguments":{}}}
+=== response 13
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":15,"result":{"content":[{"text":"Unknown tool: 'list_knowledge_banks'","type":"text"}],"isError":true}}
+
+
+=== request 14: search_knowledge_bank {'query': 'q'}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":16,"method":"tools/call","params":{"name":"search_knowledge_bank","arguments":{"query":"q"}}}
+=== response 14
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":16,"result":{"content":[{"text":"Unknown tool: 'search_knowledge_bank'","type":"text"}],"isError":true}}
+
+
+=== request 15: list_banks {}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":17,"method":"tools/call","params":{"name":"list_banks","arguments":{}}}
+=== response 15
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":17,"result":{"content":[{"text":"Unknown tool: 'list_banks'","type":"text"}],"isError":true}}
+
+
+=== request 16: get_bank_stats {}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":18,"method":"tools/call","params":{"name":"get_bank_stats","arguments":{}}}
+=== response 16
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":18,"result":{"content":[{"text":"Unknown tool: 'get_bank_stats'","type":"text"}],"isError":true}}
+
+
+=== request 17: create_bank {'bank_id': 'nb'}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":19,"method":"tools/call","params":{"name":"create_bank","arguments":{"bank_id":"nb"}}}
+=== response 17
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":19,"result":{"content":[{"text":"Unknown tool: 'create_bank'","type":"text"}],"isError":true}}
+
+
+=== request 18:  {}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":20,"method":"tools/call","params":{"name":"","arguments":{}}}
+=== response 18
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":20,"result":{"content":[{"text":"Unknown tool: ''","type":"text"}],"isError":true}}
+
+
+=== request 19: Retain {}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":21,"method":"tools/call","params":{"name":"Retain","arguments":{}}}
+=== response 19
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":21,"result":{"content":[{"text":"Unknown tool: 'Retain'","type":"text"}],"isError":true}}
+
+
+=== request 20: get_knowledge_base_tree {}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":22,"method":"tools/call","params":{"name":"get_knowledge_base_tree","arguments":{}}}
+=== response 20
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":22,"result":{"content":[{"text":"{\"roots\":[]}","type":"text"}],"isError":false,"structuredContent":{"roots":[]}}}
+
+
+=== request 21: search_knowledge_base {'query': 'q'}
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":23,"method":"tools/call","params":{"name":"search_knowledge_base","arguments":{"query":"q"}}}
+=== response 21
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":23,"result":{"content":[{"text":"{\"results\":[{\"engine\":\"search_pages\",\"args\":[],\"kwargs\":{\"bank_id\":\"b1\",\"query\":\"q\",\"limit\":10}}],\"total\":1}","type":"text"}],"isError":false,"structuredContent":{"results":[{"engine":"search_pages","args":[],"kwargs":{"bank_id":"b1","query":"q","limit":10}}],"total":1}}}
+
+
+=== request 22: tools/call without a name
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":24,"method":"tools/call","params":{"arguments":{}}}
+=== response 22
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-2>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":24,"error":{"code":-32602,"message":"Invalid request parameters","data":""}}
+
+
+=== end

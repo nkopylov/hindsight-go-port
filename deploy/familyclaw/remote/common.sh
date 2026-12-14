@@ -20,5 +20,13 @@ wait_http() {
 	done
 }
 
+# mcp_status PORT: HTTP status of an MCP initialize request.
+mcp_status() {
+	curl -s -o /dev/null -w '%{http_code}' --max-time 20 -X POST -H 'Content-Type: application/json' \
+		-H 'Accept: application/json, text/event-stream' \
+		-d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"deploy-check","version":"0"}}}' \
+		"http://127.0.0.1:$1/mcp/family/" || true
+}
+
 # unit_exists UNIT
 unit_exists() { systemctl cat "$1" >/dev/null 2>&1; }

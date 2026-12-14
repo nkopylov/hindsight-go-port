@@ -1,0 +1,66 @@
+# Dry runs write nothing: a full preview and a delta preview of a new fact (diff, operations, trace), a preview
+# with nothing new, one that a refresh would refuse, and a missing model. The real delta refresh afterwards
+# reads the window the previews read.
+name: M09-dry-run
+corpus: p5
+steps:
+  - name: retain-1
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m09/memories
+      body: {"items": [{"content": "Per Stav guides tours through the silver mine.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "p5-m09-1"}], "async": true}
+  - advance_clock: {by: 10m}
+  - name: create-full
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m09/mental-models
+      body: {"id": "mine-full", "name": "Mine, full", "source_query": "What happens in the silver mine?", "trigger": {"refresh_after_consolidation": false}}
+  - name: create-delta
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m09/mental-models
+      body: {"id": "mine-delta", "name": "Mine, delta", "source_query": "What is new in the silver mine?", "trigger": {"mode": "delta", "refresh_after_consolidation": false}}
+  - advance_clock: {by: 10m}
+  - name: dry-run-nothing-new
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m09/mental-models/mine-delta/dry-run-refresh"
+  - name: retain-new
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m09/memories
+      body: {"items": [{"content": "The silver mine opened a deep shaft with a lift.", "timestamp": "2026-02-20T09:00:00+01:00", "document_id": "p5-m09-2"}], "async": true}
+  - advance_clock: {by: 10m}
+  - name: dry-run-full
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m09/mental-models/mine-full/dry-run-refresh"
+  - name: dry-run-delta
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m09/mental-models/mine-delta/dry-run-refresh"
+  - name: dry-run-refused
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m09/mental-models/mine-delta/dry-run-refresh"
+  - name: dry-run-missing
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m09/mental-models/no-such-model/dry-run-refresh"
+      expect: 404
+  - name: get-full-untouched
+    http: {method: GET, path: "/v1/default/banks/p5-m09/mental-models/mine-full?detail=full"}
+  - name: get-delta-untouched
+    http: {method: GET, path: "/v1/default/banks/p5-m09/mental-models/mine-delta?detail=full"}
+  - name: history-untouched
+    http: {method: GET, path: "/v1/default/banks/p5-m09/mental-models/mine-delta/history"}
+  - name: refresh-delta
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m09/mental-models/mine-delta/refresh"
+  - name: get-delta
+    http: {method: GET, path: "/v1/default/banks/p5-m09/mental-models/mine-delta?detail=full"}
+  - name: operations
+    http: {method: GET, path: "/v1/default/banks/p5-m09/operations?type=refresh_mental_model"}
+  - dump:
+  - invariants:

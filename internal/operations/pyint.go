@@ -101,8 +101,7 @@ func intLiteral(s string, base int) (*big.Int, bool) {
 // ParseUUID is uuid.UUID(s) as the operation routes validate a path parameter: "urn:" and "uuid:"
 // removed, braces stripped from both ends, hyphens removed, then 32 characters read by int(s, 16).
 func ParseUUID(s string) (uuid.UUID, bool) {
-	h := strings.ReplaceAll(strings.ReplaceAll(s, "urn:", ""), "uuid:", "")
-	h = strings.ReplaceAll(strings.Trim(h, "{}"), "-", "")
+	h := uuidDigits(s)
 	if utf8.RuneCountInString(h) != 32 {
 		return uuid.UUID{}, false
 	}
@@ -113,6 +112,11 @@ func ParseUUID(s string) (uuid.UUID, bool) {
 	var u uuid.UUID
 	v.FillBytes(u[:])
 	return u, true
+}
+
+func uuidDigits(s string) string {
+	h := strings.ReplaceAll(strings.ReplaceAll(s, "urn:", ""), "uuid:", "")
+	return strings.ReplaceAll(strings.Trim(h, "{}"), "-", "")
 }
 
 // pyInt is int(v) for a JSON value, with its TypeError and ValueError; a value outside int64 is

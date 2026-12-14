@@ -57,8 +57,8 @@ func TestSigtermStopsPollerIntakeThenRunsPreviousHandler(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("the signal did not stop the claim loop")
 	}
-	for deadline := time.Now().Add(5 * time.Second); !p.IsShutdown(); time.Sleep(5 * time.Millisecond) {
-		if time.Now().After(deadline) {
+	for deadline := clock.MonoNow().Add(5 * time.Second); !p.IsShutdown(); time.Sleep(5 * time.Millisecond) {
+		if clock.MonoNow().After(deadline) {
 			t.Fatal("the signal did not begin the shutdown")
 		}
 	}

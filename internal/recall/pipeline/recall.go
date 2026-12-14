@@ -131,6 +131,8 @@ type Result struct {
 	SourceFacts          []SourceFact
 	SourceFactIDs        map[string][]string
 	SourceFactsTruncated bool
+	// Trace is the search trace, nil unless it was asked for.
+	Trace *pyjson.OrderedMap
 	// NoTypes is a recall that ran nothing: no fact type was left to search.
 	NoTypes bool
 }
@@ -254,13 +256,17 @@ func (e *SearchError) Error() string {
 	if e.Class == "TimeoutError" {
 		return "Failed to search memories (TimeoutError): TimeoutError()"
 	}
-	if e.Class == "Exception" {
-		return fmt.Sprintf("Failed to search memories (Exception): Exception(%s)", pyval.Repr(e.Err.Error()))
+	if slices.Contains([]string{"Exception", "UpstreamHTTPError", "ServerDisconnectedError", "SocketTimeoutError"}, e.Class) {
+		return fmt.Sprintf("Failed to search memories (%s): %s(%s)", e.Class, e.Class, pyval.Repr(e.Err.Error()))
 	}
 	return fmt.Sprintf("Failed to search memories (%s): %s", e.Class, e.Err.Error())
 }
 
 func (e *SearchError) PyClass() string { return "RuntimeError" }
+
+// Cause is the failure of the search stage. It is not Unwrap: a deadline inside the search must
+// not read as the caller's own.
+func (e *SearchError) Cause() error { return e.Err }
 
 func pyClass(err error) string {
 	var c interface{ PyClass() string }
@@ -363,6 +369,10 @@ func (s *Service) Recall(ctx context.Context, req Request) (*Result, error) {
 	}
 	ctx = llm.OperationRun(ctx, &req.BankID, "recall")
 	st.recallID = trace.RecallID(req.BankID, s.d.Clock.Now(), ids.NewHex())
+	ctx = rerank.WithRecallID(ctx, st.recallID)
+	if !req.Quiet {
+		slog.InfoContext(ctx, trace.StartLine(st.recallID, req.Query, req.Tags, string(req.TagsMatch)))
+	}
 
 	semStart := clock.MonoNow()
 	select {
@@ -448,7 +458,8 @@ func (s *Service) search(ctx context.Context, st settings) (*Result, error) {
 	if err != nil {
 		return nil, err
 	}
-	st.tracer = trace.New(st.req.Trace)
+	st.tracer = trace.New(st.req.Trace, trace.Query{Text: st.req.Query, Timestamp: now, Budget: st.thinkingBudget,
+		MaxTokens: st.req.MaxTokens, Tags: st.req.Tags, TagsMatch: string(st.req.TagsMatch)})
 	res, err := s.searchStages(ctx, st, now)
 	if err != nil && ctx.Err() == nil {
 		return nil, &SearchError{Class: pyClass(err), Err: err}
@@ -458,11 +469,11 @@ func (s *Service) search(ctx context.Context, st settings) (*Result, error) {
 
 func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) (*Result, error) {
 	req, cfg, tr := st.req, s.d.Static, st.tracer
-	tr.AddPhase("backend_acquisition", 0, nil)
+	tr.AddPhase("backend_acquisition", 0)
 	started := clock.MonoNow()
 	mark := started
-	phase := func(name string, details map[string]any) {
-		tr.AddPhase(name, clock.Since(mark), details)
+	phase := func(name string, details ...any) {
+		tr.AddPhase(name, clock.Since(mark), details...)
 		mark = clock.MonoNow()
 	}
 
@@ -485,7 +496,8 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 	if err := g.Wait(); err != nil {
 		return nil, err
 	}
-	phase("generate_query_embedding", nil)
+	tr.Embedding(embedding)
+	phase("generate_query_embedding")
 
 	extractStart := clock.MonoNow()
 	q := recall.UnifiedQuery{
@@ -518,15 +530,17 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 		}
 	}
 	if storeRecall > 0 {
-		tr.AddPhase("store_recall", storeRecall, map[string]any{"diagnostic": true, "note": "subset of parallel_retrieval"})
+		tr.AddPhase("store_recall", storeRecall, "diagnostic", true, "note", "subset of parallel_retrieval")
 	}
-	phase("parallel_retrieval", map[string]any{"semantic_count": len(arms.Semantic), "bm25_count": len(arms.BM25),
-		"graph_count": len(arms.Graph), "temporal_count": len(arms.Temporal)})
+	tr.Arms(st.factTypes, arms.ByType, st.enableTextSearch, st.enableGraph, window)
+	tr.EntryPoints(arms.Semantic)
+	phase("parallel_retrieval", "semantic_count", len(arms.Semantic), "bm25_count", len(arms.BM25),
+		"graph_count", len(arms.Graph), "temporal_count", len(arms.Temporal))
 	if extraction > 0 {
-		tr.AddPhase("retrieval_temporal_extraction", extraction, map[string]any{"diagnostic": true})
+		tr.AddPhase("retrieval_temporal_extraction", extraction, "diagnostic", true)
 	}
 	if storeRecall > 0 {
-		tr.AddPhase("retrieval_store_recall", storeRecall, map[string]any{"diagnostic": true})
+		tr.AddPhase("retrieval_store_recall", storeRecall, "diagnostic", true)
 	}
 	lists := [][]*recall.RetrievalResult{arms.Semantic, arms.BM25, arms.Graph}
 	if len(arms.Temporal) > 0 {
@@ -538,15 +552,16 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 	} else {
 		merged = fusion.ReciprocalRankFusion(lists, fusion.DefaultK)
 	}
+	tr.Merged(merged)
 	boosts := strategyBoosts(cfg.RecallStrategyBoosts)
-	phase("rrf_merge", map[string]any{"candidates_merged": len(merged)})
+	phase("rrf_merge", "candidates_merged", len(merged))
 	trimmed := fusion.TrimMergedCandidates(merged, st.rerankerMaxCandidates, boosts)
 	merged = trimmed.Kept
 	if trimmed.Dropped > 0 {
-		tr.AddPhase("rerank_prefilter", 0, map[string]any{"kept": len(merged), "dropped": trimmed.Dropped,
-			"max_candidates": st.rerankerMaxCandidates})
+		tr.AddPhase("rerank_prefilter", 0, "kept", len(merged), "dropped", trimmed.Dropped,
+			"max_candidates", st.rerankerMaxCandidates, "strategy_boosts", boostDetails(boosts), "arm_composition", armComposition(merged))
 	}
-	tr.AddPhase("hydrate_results", 0, map[string]any{"candidates": len(merged)})
+	tr.AddPhase("hydrate_results", 0, "candidates", len(merged))
 
 	var scored []*recall.ScoredResult
 	served := ""
@@ -577,7 +592,8 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 	if st.reranking != CrossEncoder {
 		rerankKind = st.reranking + "-passthrough"
 	}
-	phase("reranking", map[string]any{"reranker_type": rerankKind, "candidates_reranked": len(scored)})
+	rerankTime := clock.Since(mark)
+	mark = clock.MonoNow()
 	switch {
 	case len(scored) == 0:
 	case st.reranking == Interleave:
@@ -596,8 +612,12 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 	if req.MinScores != nil {
 		scored, _ = scoring.FilterMinScores(scored, req.MinScores.Reranker, req.MinScores.Final, served)
 	}
-
-	phase("combined_scoring", map[string]any{"candidates_scored": len(scored)})
+	tr.Reranked(scored)
+	if cfg.RecallTraceRerankerProvider {
+		tr.RerankerProvider(served)
+	}
+	tr.AddPhase("reranking", rerankTime, "reranker_type", rerankKind, "candidates_reranked", len(scored))
+	phase("combined_scoring", "candidates_scored", len(scored))
 	if *req.PreferObservations && slices.Contains(st.factTypes, "observation") &&
 		(slices.Contains(st.factTypes, "world") || slices.Contains(st.factTypes, "experience")) {
 		if scored, err = s.preferObservations(ctx, st, scored); err != nil {
@@ -615,7 +635,7 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 		}
 	}
 	if req.IncludeChunks {
-		tr.AddPhase("chunk_fetch", clock.Since(chunkStart), map[string]any{"chunks_returned": len(out.Chunks), "chunk_tokens": chunkTokens})
+		tr.AddPhase("chunk_fetch", clock.Since(chunkStart), "chunks_returned", len(out.Chunks), "chunk_tokens", chunkTokens)
 	}
 	mark = clock.MonoNow()
 	ids := make([]string, len(top))
@@ -635,8 +655,9 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 			kept = append(kept, sr)
 		}
 	}
-	phase("token_filtering", map[string]any{"results_selected": len(kept), "tokens_used": sel.TotalTokens,
-		"max_tokens": req.MaxTokens, "truncated": sel.Truncated})
+	phase("token_filtering", "results_selected", len(kept), "tokens_used", sel.TotalTokens,
+		"max_tokens", req.MaxTokens, "truncated", sel.Truncated)
+	tr.Visits(scored)
 	factTypes := make([]string, len(kept))
 	for i, sr := range kept {
 		factTypes[i] = sr.Retrieval().FactType
@@ -645,12 +666,12 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 	if tr.Enabled() {
 		serialized = len(kept)
 	}
-	phase("result_serialization", map[string]any{"results_serialized": serialized})
+	phase("result_serialization", "results_serialized", serialized)
 	if req.IncludeSourceFacts {
 		if err := s.sourceFacts(ctx, st, kept, out); err != nil {
 			return nil, err
 		}
-		phase("source_fact_fetch", map[string]any{"source_facts_returned": len(out.SourceFacts)})
+		phase("source_fact_fetch", "source_facts_returned", len(out.SourceFacts))
 	}
 	mark = clock.MonoNow()
 	var entityMap map[string][]pg.RecallEntity
@@ -681,10 +702,11 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 		}
 		out.Facts = append(out.Facts, f)
 	}
-	phase("entity_build", map[string]any{"entities_returned": len(out.Entities)})
+	phase("entity_build", "entities_returned", len(out.Entities))
 	if st.semaphoreWait > 0 {
-		tr.AddPhase("semaphore_wait", st.semaphoreWait, map[string]any{"diagnostic": true})
+		tr.AddPhase("semaphore_wait", st.semaphoreWait, "diagnostic", true)
 	}
+	out.Trace = tr.Finalize(kept, clock.Since(started))
 	if !req.Quiet {
 		total := clock.Since(started)
 		lines := []string{trace.QueryLine(st.recallID, req.Query, st.thinkingBudget, req.MaxTokens, req.Tags, string(req.TagsMatch))}
@@ -695,6 +717,31 @@ func (s *Service) searchStages(ctx context.Context, st settings, now time.Time) 
 		slog.InfoContext(ctx, "\n"+strings.Join(lines, "\n"))
 	}
 	return out, nil
+}
+
+func boostDetails(boosts fusion.Boosts) any {
+	if len(boosts) == 0 {
+		return nil
+	}
+	m := pyjson.NewOrderedMap()
+	for _, b := range boosts {
+		m.Set(b.Strategy, b.Level)
+	}
+	return m
+}
+
+// armComposition counts how many of the candidates each arm surfaced.
+func armComposition(merged []*recall.MergedCandidate) *pyjson.OrderedMap {
+	m := pyjson.NewOrderedMap()
+	for _, c := range merged {
+		for _, r := range c.SourceRanks {
+			arm := strings.TrimSuffix(r.Key, "_rank")
+			n, _ := m.Get(arm)
+			count, _ := n.(int)
+			m.Set(arm, count+1)
+		}
+	}
+	return m
 }
 
 // checkMetadata refuses a fact whose stored metadata is not a JSON object, as building the

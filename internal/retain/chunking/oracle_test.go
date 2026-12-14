@@ -10,6 +10,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"github.com/nkopylov/hindsight-go-port/internal/harness/oracle"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/oracle/oracletest"
@@ -215,7 +216,7 @@ func FuzzDiffIterChunks(f *testing.F) {
 	f.Add("{\"a\": 1}\n{\"b\": NaN}\n", 5, -1)
 	f.Add("One. Two! Three? Four; five, six seven\n\neight", 7, -1)
 	f.Fuzz(func(t *testing.T, text string, maxChars, structured int) {
-		if !validText(text) {
+		if !utf8.ValidString(text) {
 			return
 		}
 		a := map[string]any{"text": text, "max_chars": maxChars % 500}

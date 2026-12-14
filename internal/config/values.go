@@ -88,6 +88,9 @@ func render(v reflect.Value) Value {
 	case reflect.Bool:
 		return Value{T: "bool", V: json.RawMessage(strconv.FormatBool(v.Bool()))}
 	case reflect.Slice:
+		if ms, ok := v.Interface().([]RerankMember); ok {
+			return Value{T: "list", V: renderMembers(ms)}
+		}
 		l := v.Interface().([]string)
 		if l == nil {
 			l = []string{}
@@ -99,4 +102,18 @@ func render(v reflect.Value) Value {
 		return Value{T: "dict", V: b}
 	}
 	panic("config: unsupported field kind " + v.Kind().String())
+}
+
+func renderMembers(ms []RerankMember) json.RawMessage {
+	out := []map[string]json.RawMessage{}
+	for _, m := range ms {
+		v := reflect.ValueOf(m)
+		o := map[string]json.RawMessage{}
+		for i := range v.NumField() {
+			o[v.Type().Field(i).Tag.Get("json")] = render(v.Field(i)).V
+		}
+		out = append(out, o)
+	}
+	b, _ := json.Marshal(out)
+	return b
 }

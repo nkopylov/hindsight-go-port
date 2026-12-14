@@ -26,6 +26,7 @@ from zoneinfo import ZoneInfo
 import regex
 
 REGISTRY = {}
+_HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 class OracleArgError(Exception):
@@ -605,6 +606,11 @@ def _info(a):
         # C19: glibc leaves %Y unpadded below year 1000, macOS pads to 4 digits.
         "strftime_pads_year": _dt.datetime(999, 1, 1).strftime("%Y") == "0999",
         "functions": sorted(REGISTRY),
+        "sources": sorted(
+            os.path.relpath(f, _HERE)
+            for f in {getattr(m, "__file__", None) for m in list(sys.modules.values())}
+            if f and f.startswith(_HERE + os.sep)
+        ),
     }
 
 
@@ -625,20 +631,9 @@ def _exit(a):
     os._exit(_arg(a, "code", int, 3))
 
 
-# Namespaces owned by later tasks live in ns_<name>.py, each with its functions and seeds().
-NAMESPACE_MODULES = [importlib.import_module("ns_" + n) for n in ("pyiso", "tags", "config", "routing", "pyjson", "pyre", "binding", "apiresp", "operations", "graphview", "retain", "llm")]
-NAMESPACE_MODULES.append(importlib.import_module("recall"))
-NAMESPACE_MODULES.append(importlib.import_module("temporal"))
-NAMESPACE_MODULES.append(importlib.import_module("ns_extract"))
-NAMESPACE_MODULES.append(importlib.import_module("ns_jsonparse"))
-NAMESPACE_MODULES.append(importlib.import_module("ns_jsonschema"))
-NAMESPACE_MODULES.append(importlib.import_module("ns_llmtrace"))
-NAMESPACE_MODULES.append(importlib.import_module("ns_embeddings"))
-NAMESPACE_MODULES.append(importlib.import_module("ns_openaicompat"))
-NAMESPACE_MODULES.append(importlib.import_module("ns_admin"))
-NAMESPACE_MODULES.append(importlib.import_module("ns_worker"))
-NAMESPACE_MODULES.append(importlib.import_module("ns_queue"))
-NAMESPACE_MODULES.append(importlib.import_module("ns_phase4"))
-NAMESPACE_MODULES.append(importlib.import_module("ns_p5"))
-NAMESPACE_MODULES.append(importlib.import_module("ns_cons_prompts"))
-NAMESPACE_MODULES.append(importlib.import_module("ns_reflectp"))
+# Namespaces owned by later tasks live in ns_<name>.py, each with its functions and seeds(), and are listed in
+# namespaces.py. HS_ORACLE_NAMESPACES (comma-separated) loads only those modules.
+_only = os.environ.get("HS_ORACLE_NAMESPACES")
+NAMESPACE_MODULES = [
+    importlib.import_module(n) for n in (_only.split(",") if _only else importlib.import_module("namespaces").NAMES)
+]

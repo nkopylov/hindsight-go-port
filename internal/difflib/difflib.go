@@ -1,5 +1,5 @@
-// Package difflib ports SequenceMatcher(None, a, b).ratio() of CPython's difflib, autojunk
-// heuristic and find_longest_match tie-breaking included, over code points.
+// Package difflib is SequenceMatcher(None, a, b) with the autojunk heuristic and
+// find_longest_match tie-breaking: ratio over code points, unified_diff over lines.
 package difflib
 
 import "unicode/utf8"
@@ -32,17 +32,17 @@ func codePoints(s string) []rune {
 	return out
 }
 
-type matcher struct {
-	a, b []rune
-	b2j  map[rune][]int
+type matcher[T comparable] struct {
+	a, b []T
+	b2j  map[T][]int
 	// prev[j+1] / cur[j+1]: length of the match ending at a[i-1]/a[i] and b[j]; zero outside the
 	// indices listed in prevSet/curSet.
 	prev, cur       []int
 	prevSet, curSet []int
 }
 
-func newMatcher(a, b []rune) *matcher {
-	b2j := make(map[rune][]int)
+func newMatcher[T comparable](a, b []T) *matcher[T] {
+	b2j := make(map[T][]int)
 	for j, r := range b {
 		b2j[r] = append(b2j[r], j)
 	}
@@ -54,10 +54,10 @@ func newMatcher(a, b []rune) *matcher {
 			}
 		}
 	}
-	return &matcher{a: a, b: b, b2j: b2j, prev: make([]int, len(b)+1), cur: make([]int, len(b)+1)}
+	return &matcher[T]{a: a, b: b, b2j: b2j, prev: make([]int, len(b)+1), cur: make([]int, len(b)+1)}
 }
 
-func (m *matcher) matches() int {
+func (m *matcher[T]) matches() int {
 	total := 0
 	queue := [][4]int{{0, len(m.a), 0, len(m.b)}}
 	for len(queue) > 0 {
@@ -79,7 +79,7 @@ func (m *matcher) matches() int {
 	return total
 }
 
-func (m *matcher) findLongestMatch(alo, ahi, blo, bhi int) (int, int, int) {
+func (m *matcher[T]) findLongestMatch(alo, ahi, blo, bhi int) (int, int, int) {
 	a, b := m.a, m.b
 	besti, bestj, bestsize := alo, blo, 0
 	for i := alo; i < ahi; i++ {
@@ -110,7 +110,7 @@ func (m *matcher) findLongestMatch(alo, ahi, blo, bhi int) (int, int, int) {
 }
 
 // swapRows makes cur the previous row and clears the old previous row into the new cur.
-func (m *matcher) swapRows() {
+func (m *matcher[T]) swapRows() {
 	for _, x := range m.prevSet {
 		m.prev[x] = 0
 	}

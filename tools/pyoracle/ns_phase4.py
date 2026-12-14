@@ -91,6 +91,35 @@ def _cron_fired_since(a):
     return _fired_since(_arg(a, "expr", str, "") or None, _opt_dt(_arg(a, "now", str)), _opt_dt(a.get("last")))
 
 
+@fn("cron.get_prev_iso")
+def _cron_get_prev_iso(a):
+    from croniter import croniter
+
+    return croniter(_arg(a, "expr", str), _opt_dt(_arg(a, "base", str))).get_prev(dt.datetime).isoformat()
+
+
+def _cron_subset():
+    import importlib.util
+    import pathlib
+
+    path = pathlib.Path(__file__).resolve().parents[1] / "oracle" / "cron_subset.py"
+    spec = importlib.util.spec_from_file_location("cron_subset", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_CRON_SUBSET = None
+
+
+@fn("cron.in_subset")
+def _cron_in_subset(a):
+    global _CRON_SUBSET
+    if _CRON_SUBSET is None:
+        _CRON_SUBSET = _cron_subset()
+    return _CRON_SUBSET.in_subset(_arg(a, "expr", str))
+
+
 @fn("cron.full_due")
 def _cron_full_due(a):
     """One mental_models_with_cron row of the scheduled refresh: {"due", "full"}, restated like fired_since."""
@@ -292,6 +321,10 @@ def seeds():
         ("webhooks.sign_payload", {"secret": "s3cret", "payload": "{}", "timestamp": 1772701200}, "ok"),
         ("cron.get_prev", {"expr": "30 23 * * *", "base": t0}, "ok"),
         ("cron.get_prev", {"expr": "61 * * * *", "base": t0}, "CroniterBadCronError"),
+        ("cron.get_prev_iso", {"expr": "0 0 * * 5#5", "base": t0}, "ok"),
+        ("cron.get_prev_iso", {"expr": "0 0 31 2 *", "base": t0}, "CroniterBadDateError"),
+        ("cron.in_subset", {"expr": "R * * * *"}, "ok"),
+        ("cron.in_subset", {"expr": "@Daily"}, "ok"),
         ("cron.fired_since", {"expr": "0 * * * *", "now": t0, "last": "2026-03-05T08:30:00+00:00"}, "ok"),
         ("cron.fired_since", {"expr": "61 * * * *", "now": t0}, "ok"),
         ("cron.full_due", {"full_refresh_cron": "0 * * * *", "refresh_cron": "*/5 * * * *", "now": t0,

@@ -589,7 +589,7 @@ func TestOracleRecord(t *testing.T) {
 		env := &goEnv{clk: clock.NewFixed(t0), traces: map[string]*llm.TraceContext{}}
 		env.r = NewRecorder(s, func() *pool.Pool { return db }, fq.Names{Configured: "public"}, env.clk)
 		env.r.IDs = ids.New(ids.NewSequence())
-		env.r.FlushInterval = time.Hour
+		env.r.flushScheduled = true // no timer, as in llmtrace.record
 		cap.take()
 		for _, step := range sc.steps {
 			step(t, env)

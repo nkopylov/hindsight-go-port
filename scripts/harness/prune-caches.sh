@@ -89,7 +89,7 @@ fi
 if [ -d runs ]; then
 	named=$(git ls-files -z -- scripts harness tools cmd internal Makefile | xargs -0 grep -hoE 'runs/[A-Za-z0-9._-]+' 2>/dev/null | sort -u || true)
 	while IFS= read -r -d '' d; do
-		[ "$(basename "$d")" = cache ] && continue
+		case $(basename "$d") in cache | REPRODUCE.md) continue ;; esac
 		if grep -qxF -- "${d#./}" <<<"$named"; then echo "keep     named in code $root/${d#./}"; continue; fi
 		[ -z "$(find "$d" -mtime "-$runs_days" -print -quit 2>/dev/null)" ] || continue
 		abs=$root/${d#./}

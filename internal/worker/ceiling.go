@@ -3,7 +3,6 @@ package worker
 import (
 	"context"
 	"fmt"
-	"sync"
 	"time"
 
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
@@ -55,82 +54,6 @@ func (c wallCeiling) describe(seconds int, taskType, stage string) string {
 		"or set it to 0 to disable the limit.", what, stage, c.envVar)
 }
 
-const (
-	deadlineArmed = iota
-	deadlineFired
-	deadlineExited
-)
-
-// deadline cancels an execution when its monotonic clock reaches when. Moving it after it fired
-// or after the execution ended does nothing.
-type deadline struct {
-	timers clock.Timers
-	cancel context.CancelFunc
-
-	mu    sync.Mutex
-	state int
-	when  time.Time
-	timer clock.Timer
-	gen   int
-}
-
-func newDeadline(timers clock.Timers, after time.Duration, cancel context.CancelFunc) *deadline {
-	d := &deadline{timers: timers, cancel: cancel}
-	d.mu.Lock()
-	d.arm(timers.Now().Add(after))
-	d.mu.Unlock()
-	return d
-}
-
-func (d *deadline) arm(when time.Time) {
-	if d.timer != nil {
-		d.timer.Stop()
-	}
-	d.gen++
-	gen := d.gen
-	d.when = when
-	d.timer = d.timers.AfterFunc(when.Sub(d.timers.Now()), func() { d.fire(gen) })
-}
-
-func (d *deadline) fire(gen int) {
-	d.mu.Lock()
-	if d.state != deadlineArmed || gen != d.gen {
-		d.mu.Unlock()
-		return
-	}
-	d.state = deadlineFired
-	d.mu.Unlock()
-	d.cancel()
-}
-
-func (d *deadline) reschedule(when time.Time) {
-	d.mu.Lock()
-	defer d.mu.Unlock()
-	if d.state == deadlineArmed {
-		d.arm(when)
-	}
-}
-
-// Shift moves the deadline by delta.
-func (d *deadline) Shift(delta time.Duration) {
-	d.mu.Lock()
-	defer d.mu.Unlock()
-	if d.state == deadlineArmed {
-		d.arm(d.when.Add(delta))
-	}
-}
-
-// exit ends the deadline and reports whether it fired.
-func (d *deadline) exit() bool {
-	d.mu.Lock()
-	defer d.mu.Unlock()
-	if d.state == deadlineArmed {
-		d.state = deadlineExited
-		d.timer.Stop()
-	}
-	return d.state == deadlineFired
-}
-
 // execute runs t under its type's wall-clock ceiling, with h bound as the task's stage. An
 // execution the ceiling cut off that ends in an error is a *WallTimeoutError naming the stage it
 // was in; a cancelled ctx wins over the ceiling.
@@ -147,16 +70,16 @@ func (p *Poller) execute(ctx context.Context, t *Task, taskType string, h *stage
 	limit := time.Duration(seconds) * time.Second
 	ectx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	d := newDeadline(timers, limit, cancel)
+	d := clock.NewDeadline(timers, limit, cancel)
 	if c.extendsOnProgress {
-		h.SetOnProgress(func() { d.reschedule(timers.Now().Add(limit)) })
+		h.SetOnProgress(func() { d.Reschedule(timers.Now().Add(limit)) })
 	}
 	if c.excludesPermitWait {
 		ectx = permitwait.Excluding(ectx, d, limit, timers.Now)
 	}
 	err := p.Execute(ectx, t)
 	h.SetOnProgress(nil)
-	if d.exit() && err != nil && ctx.Err() == nil {
+	if d.Exit() && err != nil && ctx.Err() == nil {
 		s := h.Stage()
 		return &WallTimeoutError{Message: c.describe(seconds, taskType, s), Stage: s}
 	}

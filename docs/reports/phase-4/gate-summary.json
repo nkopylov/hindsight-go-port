@@ -1,0 +1,139 @@
+{
+ "command": "HS_NO_CACHE=1 scripts/harness/heavy.sh -- scripts/gates/phase4.sh --prod|--full --jobs 2",
+ "gates": {
+  "G4-prod": {
+   "status": "green",
+   "per_pass": [
+    "green",
+    "green"
+   ],
+   "runs": [
+    {
+     "run": "E",
+     "mode": "prod",
+     "commit": "4532cb15bd51a45cacba5983b4037d04991d8ebb",
+     "commit_at_end": "4532cb15bd51a45cacba5983b4037d04991d8ebb",
+     "modified_tracked_files": 0,
+     "caches": null,
+     "started": "2026-12-11T16:42:42Z",
+     "ended": "2026-12-11T19:21:11Z",
+     "verdict": "green",
+     "targets": {
+      "G4.4": "pass",
+      "G4.3": "pass",
+      "G4.1": "pass",
+      "G4.2": "pass",
+      "P4.27": "pass",
+      "G4.10": "pass",
+      "R-p3": "pass",
+      "R-phase2-mock": "pass",
+      "R-hybrid-ported": "pass",
+      "G4.5": "pass",
+      "G4.7": "pass",
+      "G4.9": "pass",
+      "R-hybrid": "pass",
+      "R-phase2-replay": "pass"
+     },
+     "caches_note": "the summary of this run has no caches field; run with HS_NO_CACHE=1 (docs/reports/phase-4/P4.34.md)"
+    },
+    {
+     "run": "F",
+     "mode": "prod",
+     "commit": "4532cb15bd51a45cacba5983b4037d04991d8ebb",
+     "commit_at_end": "4532cb15bd51a45cacba5983b4037d04991d8ebb",
+     "modified_tracked_files": 0,
+     "caches": null,
+     "started": "2026-12-11T19:21:12Z",
+     "ended": "2026-12-11T21:59:22Z",
+     "verdict": "green",
+     "targets": {
+      "G4.4": "pass",
+      "G4.3": "pass",
+      "G4.1": "pass",
+      "G4.2": "pass",
+      "P4.27": "pass",
+      "G4.10": "pass",
+      "R-p3": "pass",
+      "R-phase2-mock": "pass",
+      "R-hybrid-ported": "pass",
+      "G4.5": "pass",
+      "G4.7": "pass",
+      "G4.9": "pass",
+      "R-hybrid": "pass",
+      "R-phase2-replay": "pass"
+     },
+     "caches_note": "the summary of this run has no caches field; run with HS_NO_CACHE=1 (docs/reports/phase-4/P4.34.md)"
+    }
+   ]
+  },
+  "G4-full": {
+   "status": "green",
+   "per_pass": [
+    "green",
+    "green"
+   ],
+   "runs": [
+    {
+     "run": "A",
+     "mode": "full",
+     "commit": "b74b2ed570c0fa06f2db3d4195eb12614eafa546",
+     "commit_at_end": "b74b2ed570c0fa06f2db3d4195eb12614eafa546",
+     "modified_tracked_files": 0,
+     "caches": "off",
+     "started": "2026-12-13T03:06:09Z",
+     "ended": "2026-12-13T06:09:08Z",
+     "verdict": "green",
+     "targets": {
+      "G4.4": "pass",
+      "G4.3": "pass",
+      "G4.1": "pass",
+      "G4.2": "pass",
+      "P4.27": "pass",
+      "G4.10": "pass",
+      "R-p3": "pass",
+      "R-phase2-mock": "pass",
+      "R-hybrid-ported": "pass",
+      "P4.16": "pass",
+      "P4.24": "pass",
+      "G4.5": "pass",
+      "G4.7": "pass",
+      "G4.9": "pass",
+      "R-hybrid": "pass",
+      "R-phase2-replay": "pass",
+      "G4.8": "pass"
+     }
+    },
+    {
+     "run": "B",
+     "mode": "full",
+     "commit": "b74b2ed570c0fa06f2db3d4195eb12614eafa546",
+     "commit_at_end": "b74b2ed570c0fa06f2db3d4195eb12614eafa546",
+     "modified_tracked_files": 0,
+     "caches": "off",
+     "started": "2026-12-13T06:09:19Z",
+     "ended": "2026-12-13T09:37:51Z",
+     "verdict": "green",
+     "targets": {
+      "G4.4": "pass",
+      "G4.3": "pass",
+      "G4.1": "pass",
+      "G4.2": "pass",
+      "P4.27": "pass",
+      "G4.10": "pass",
+      "R-p3": "pass",
+      "R-phase2-mock": "pass",
+      "R-hybrid-ported": "pass",
+      "P4.16": "pass",
+      "P4.24": "pass",
+      "G4.5": "pass",
+      "G4.7": "pass",
+      "G4.9": "pass",
+      "R-hybrid": "pass",
+      "R-phase2-replay": "pass",
+      "G4.8": "pass"
+     }
+    }
+   ]
+  }
+ }
+}

@@ -21,6 +21,8 @@ linters:
           pkg: ^github\.com/google/uuid$
           msg: server code makes ids only through internal/ids
   exclusions:
+    paths:
+      - ^(out|runs)/
     rules:
       # the harness needs real time (proxy log, LLM idle, run timeouts)
       - path: ^(internal/clock|internal/harness|cmd/hs[^/]*)/

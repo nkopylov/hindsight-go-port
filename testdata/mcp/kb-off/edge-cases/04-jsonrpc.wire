@@ -1,0 +1,187 @@
+# 04-jsonrpc: JSON-RPC edge cases: unknown method, malformed JSON, batch, missing members
+# server: kb-off (HINDSIGHT_API_ENABLE_KB=false), stateful, echo engine
+
+=== request 1: ping
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":2,"method":"ping"}
+=== response 1
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":2,"result":{}}
+
+
+=== request 2: unknown method
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":3,"method":"no/such_method"}
+=== response 2
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":3,"error":{"code":-32601,"message":"Method not found","data":"no/such_method"}}
+
+
+=== request 3: unknown notification
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","method":"notifications/no_such"}
+=== response 3
+202
+content-type: application/json
+mcp-session-id: <sid-1>
+content-length: 0
+
+
+=== request 4: malformed JSON
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":7,"method":
+=== response 4
+400
+content-type: application/json
+mcp-session-id: <sid-1>
+content-length: 122
+
+{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error: EOF while parsing a value at line 1 column 33"}}
+=== request 5: batch array
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+[{"jsonrpc":"2.0","id":8,"method":"ping"}]
+=== response 5
+400
+content-type: application/json
+mcp-session-id: <sid-1>
+content-length: 1228
+
+{"jsonrpc":"2.0","id":null,"error":{"code":-32602,"message":"Validation error: 4 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest\n  Input should be a valid dictionary or instance of JSONRPCRequest [type=model_type, input_value=[{'jsonrpc': '2.0', 'id': 8, 'method': 'ping'}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type\nJSONRPCNotification\n  Input should be a valid dictionary or instance of JSONRPCNotification [type=model_type, input_value=[{'jsonrpc': '2.0', 'id': 8, 'method': 'ping'}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type\nJSONRPCResponse\n  Input should be a valid dictionary or instance of JSONRPCResponse [type=model_type, input_value=[{'jsonrpc': '2.0', 'id': 8, 'method': 'ping'}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type\nJSONRPCError\n  Input should be a valid dictionary or instance of JSONRPCError [type=model_type, input_value=[{'jsonrpc': '2.0', 'id': 8, 'method': 'ping'}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type"}}
+=== request 6: no jsonrpc member
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"id":9,"method":"ping"}
+=== response 6
+400
+content-type: application/json
+mcp-session-id: <sid-1>
+content-length: 1334
+
+{"jsonrpc":"2.0","id":null,"error":{"code":-32602,"message":"Validation error: 6 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\nJSONRPCRequest.jsonrpc\n  Field required [type=missing, input_value={'id': 9, 'method': 'ping'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nJSONRPCNotification.jsonrpc\n  Field required [type=missing, input_value={'id': 9, 'method': 'ping'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nJSONRPCResponse.jsonrpc\n  Field required [type=missing, input_value={'id': 9, 'method': 'ping'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nJSONRPCResponse.result\n  Field required [type=missing, input_value={'id': 9, 'method': 'ping'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nJSONRPCError.jsonrpc\n  Field required [type=missing, input_value={'id': 9, 'method': 'ping'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nJSONRPCError.error\n  Field required [type=missing, input_value={'id': 9, 'method': 'ping'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing"}}
+=== request 7: a response, unsolicited
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":10,"result":{}}
+=== response 7
+202
+content-type: application/json
+mcp-session-id: <sid-1>
+content-length: 0
+
+
+=== request 8: empty body
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+
+=== response 8
+400
+content-type: application/json
+mcp-session-id: <sid-1>
+content-length: 121
+
+{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error: EOF while parsing a value at line 1 column 0"}}
+=== request 9: list with a bad cursor
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":4,"method":"prompts/list","params":{"cursor":"nonsense"}}
+=== response 9
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":4,"result":{"prompts":[]}}
+
+
+=== request 10: server/discover in a legacy session
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":5,"method":"server/discover","params":{}}
+=== response 10
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+
+event: message
+data: {"jsonrpc":"2.0","id":5,"error":{"code":-32601,"message":"Method not found","data":"server/discover"}}
+
+
+=== request 11: server/discover without a session
+POST /mcp/
+accept: application/json, text/event-stream
+content-type: application/json
+
+{"jsonrpc":"2.0","id":11,"method":"server/discover"}
+=== response 11
+400
+content-type: application/json
+mcp-session-id: <sid-2>
+content-length: 95
+
+{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Bad Request: Missing session ID"}}
+=== end

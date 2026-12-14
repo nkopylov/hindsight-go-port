@@ -24,9 +24,10 @@ On the server:
 | `/etc/systemd/system/hindsight-go.service` | Go unit (`User=openclaw`, `MemoryMax=400M`; `Requires=` and `After=hindsight.service`) |
 | `/etc/systemd/system/hsfront.service` | hsfront unit; its log goes to journald (`journalctl -u hsfront -o cat`) |
 | `/etc/systemd/system/hindsight.service.d/hybrid-port.{conf,env}` | Python on 8889; the drop-in has nothing else |
-| `/home/openclaw/.hindsight-go/env` | Go's settings on top of `/home/openclaw/.hindsight-server/env` |
+| `/home/openclaw/.hindsight-go/env` | Go's settings on top of `/home/openclaw/.hindsight-server/env`. `HINDSIGHT_GO_SERVE_MCP=false` makes Go answer 501 on `/mcp`, so hsfront sends MCP to Python (P5-DV-20) |
 | `/home/openclaw/.hindsight-go/worker.env` | Optional, not installed by deploys and kept by them: `HINDSIGHT_GO_WORKER_SKIP_TYPES` (see the consolidation switch below) |
 | `/home/openclaw/.hindsight-go/hsfront.env` | `HSFRONT_PYTHON_ROUTES`: routes pinned to Python. The first deploy installs it empty, and later deploys leave it alone. `pin.sh` changes it. |
+| `/etc/tmpfiles.d/hindsight-flashrank.conf` | Keeps `/tmp/ms-marco-MiniLM-L-12-v2` out of the 30-day `/tmp` cleaning. Python does not start when that directory exists without its model |
 | `hindsight-backup.{service,timer}`, `/usr/local/sbin/hindsight-backup` | Daily at 03:00 UTC: `pg_dump -Fc` into `/root/backups/hindsight`, keeps 14 of each kind |
 
 Tests (local, no server, no keys):
@@ -68,8 +69,9 @@ Pre-checks; all must hold before `install.sh`:
 2. Its queue section has no `ops_processing_oldest_s_consolidation` above 600. On this bank a consolidation takes
    seconds, so one running for more than 10 min is stuck; find out why before restarting. It also shows
    `ops_failed_window 0`.
-3. `mental_models_refresh_after_consolidation 0`. Go's consolidation does not queue mental-model refreshes yet
-   (DV4-31, phase 5). If it is not 0, deploy, then pin consolidation to Python (below) right away.
+3. `mental_models_refresh_after_consolidation 0`, only for a release without P5.19b, whose consolidation queues no
+   mental-model refreshes: if it is not 0, deploy, then pin consolidation to Python (below) right away. From P5.19b
+   on any count is fine; Go queues the refreshes and Python's worker runs them.
 4. `last_backup` is less than 24 h old. `install.sh` also takes its own dump before the activation.
 5. No bank `hs-canary` is left from an earlier canary; `canary.sh` refuses to start otherwise. The copy of
    2026-12-11 had one (3 memory units). Delete it through the front:

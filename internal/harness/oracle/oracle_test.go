@@ -169,7 +169,7 @@ func TestRoundTrip(t *testing.T) {
 	})
 
 	t.Run("timeout kills and restarts", func(t *testing.T) {
-		q := startPool(t, Options{Timeout: 500 * time.Millisecond})
+		q := startPool(t, Options{Timeout: 5 * time.Second})
 		if _, err := q.Call(ctx, "_ctl.sleep", map[string]any{"seconds": 30}); !errors.Is(err, ErrTimeout) {
 			t.Fatalf("got %v, want ErrTimeout", err)
 		}

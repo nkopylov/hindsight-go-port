@@ -170,7 +170,7 @@ func (c *Client) Down() bool { return c.down.Load() }
 // Embed returns one vector per text, in input order.
 func (c *Client) Embed(ctx context.Context, texts []string, inputType InputType) ([][]float64, error) {
 	if c.dim == 0 {
-		return nil, errors.New("Embeddings not initialized. Call initialize() first.")
+		return nil, errors.New("Embeddings not initialized. Call initialize() first.") //nolint:staticcheck // ST1005: the text reaches callers
 	}
 	texts = c.truncate(texts, inputType)
 	started := clock.MonoNow()

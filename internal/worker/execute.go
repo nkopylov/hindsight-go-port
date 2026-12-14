@@ -2,6 +2,7 @@ package worker
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -11,6 +12,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 
+	"github.com/nkopylov/hindsight-go-port/internal/audit"
 	"github.com/nkopylov/hindsight-go-port/internal/banks"
 	"github.com/nkopylov/hindsight-go-port/internal/consolidation"
 	"github.com/nkopylov/hindsight-go-port/internal/db/fq"
@@ -24,6 +26,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/retain/entry"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/tasks"
+	"github.com/nkopylov/hindsight-go-port/internal/webhooks"
 	"github.com/nkopylov/hindsight-go-port/internal/webhooks/outbox"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
 	"github.com/nkopylov/hindsight-go-port/internal/worker/stage"
@@ -67,7 +70,7 @@ func PortedOnly() *queue.Allow {
 // notPorted are the task types the engine runs that this port does not run yet (phase 4).
 var notPorted = []string{"file_convert_retain", "import_documents", "export_documents", "export_bank", "import_bank",
 	"clone_bank", "vector_index_maintenance", "refresh_mental_model",
-	"knowledge_ingest", "webhook_delivery"}
+	"knowledge_ingest"}
 
 // NotPortedError is a claimed task of a type this port does not run yet.
 type NotPortedError struct{ Type string }
@@ -75,7 +78,8 @@ type NotPortedError struct{ Type string }
 func (e *NotPortedError) Error() string   { return fmt.Sprintf("task type %s is not ported yet", e.Type) }
 func (e *NotPortedError) PyClass() string { return "NotImplementedError" }
 
-// MentalModelRefresher runs a claimed refresh_mental_model task.
+// MentalModelRefresher runs a claimed refresh_mental_model task and, on success, completes its
+// operation itself.
 type MentalModelRefresher func(ctx context.Context, t *Task, opID string) error
 
 // Executor runs claimed tasks on the engine.
@@ -88,6 +92,10 @@ type Executor struct {
 	RefreshMentalModel MentalModelRefresher
 	// Consolidation runs consolidation tasks; nil fails them as not ported.
 	Consolidation *consolidation.Runner
+	// Webhooks sends webhook_delivery tasks; nil fails them with "HTTP client not initialized".
+	Webhooks *webhooks.Client
+	// Audit writes one "system" audit_log row per dispatched task; nil writes none.
+	Audit *audit.Logger
 }
 
 func (x *Executor) acquire(ctx context.Context) (*pool.Conn, error) {
@@ -153,17 +161,60 @@ func (x *Executor) operationLive(ctx context.Context, opID string) (bool, error)
 	return status != "cancelled", err
 }
 
+// dispatch runs t's handler, records its outcome and audits the task.
 func (x *Executor) dispatch(ctx context.Context, t *Task, taskType, opID string) error {
-	var err error
+	audited := x.startAudit(ctx, t, taskType)
+	status, err := x.runTask(ctx, t, taskType, opID)
+	audited(status, opID)
+	return err
+}
+
+// startAudit opens the audit entry of t; the returned func writes it with the task's outcome, ""
+// for a task that neither completed nor was dropped.
+func (x *Executor) startAudit(ctx context.Context, t *Task, taskType string) func(status, opID string) {
+	action := taskType
+	if action == "" {
+		action = "unknown"
+	}
+	var bankID *string
+	if b, ok := t.Payload.Get("bank_id"); ok {
+		if s, ok := b.(string); ok {
+			bankID = &s
+		}
+	}
+	if x.Audit == nil || !x.Audit.ShouldLog(ctx, action, bankID) {
+		return func(string, string) {}
+	}
+	r := &audit.Record{Action: action, Transport: "system", BankID: bankID, StartedAt: x.Audit.Now(), Request: t.Payload}
+	return func(status, opID string) {
+		if status != "" {
+			var op any
+			if opID != "" {
+				op = opID
+			}
+			resp, _ := json.Marshal(map[string]any{"status": status, "operation_id": op})
+			r.ResponseJSON = resp
+		}
+		at := x.Audit.Now()
+		r.EndedAt = &at
+		x.Audit.Log(ctx, r)
+	}
+}
+
+func (x *Executor) runTask(ctx context.Context, t *Task, taskType, opID string) (status string, err error) {
 	stage.Set(ctx, "task."+taskType)
 	i := slices.IndexFunc(ported, func(p portedTask) bool { return p.taskType == taskType })
 	switch {
 	case i >= 0:
 		if err = ported[i].run(x, ctx, t, opID); err == nil && ported[i].completes {
-			return nil
+			return "completed", nil
 		}
 	case taskType == "refresh_mental_model" && x.RefreshMentalModel != nil:
-		err = x.RefreshMentalModel(ctx, t, opID)
+		if err = x.RefreshMentalModel(ctx, t, opID); err == nil {
+			return "completed", nil
+		}
+	case taskType == "webhook_delivery":
+		err = x.webhookDelivery(ctx, t)
 	case slices.Contains(notPorted, taskType):
 		err = &NotPortedError{Type: taskType}
 	default:
@@ -171,19 +222,23 @@ func (x *Executor) dispatch(ctx context.Context, t *Task, taskType, opID string)
 		if opID != "" {
 			x.deleteOperation(ctx, opID)
 		}
-		return nil
+		return "", nil
 	}
 	if err == nil {
 		if opID != "" {
 			operations.MarkCompleted(ctx, x.Engine, opID)
 		}
-		return nil
+		return "completed", nil
 	}
 	if ctx.Err() != nil {
 		// A cancelled task (wall-clock ceiling or shutdown) skips the engine's outcome handling.
-		return err
+		return "", err
 	}
-	return x.classify(ctx, t, taskType, opID, err)
+	out := x.classify(ctx, t, taskType, opID, err)
+	if out == nil && pyerrors.IsInstance(err, "BankDeletedError") {
+		return "dropped", nil
+	}
+	return "", out
 }
 
 func (x *Executor) classify(ctx context.Context, t *Task, taskType, opID string, err error) error {
@@ -468,4 +523,55 @@ func (x *Executor) graphMaintenance(ctx context.Context, t *Task, opID string) e
 	}
 	_, err := x.GraphMaint.Run(ctx, bankID, &engine.RequestContext{Internal: true}, op)
 	return err
+}
+
+// ExecutableOnly is PortedOnly plus the task types this worker runs that the deployed claim does
+// not list yet (webhook_delivery, before its mixed-fleet check).
+func ExecutableOnly() *queue.Allow {
+	a := PortedOnly()
+	for _, t := range []string{"webhook_delivery"} {
+		if !slices.Contains(a.OperationTypes, t) {
+			a.OperationTypes = append(a.OperationTypes, t)
+		}
+	}
+	return a
+}
+
+func (x *Executor) webhookDelivery(ctx context.Context, t *Task) error {
+	d, err := webhooks.ParseDelivery(t.Payload, t.RetryCount, t.OperationID)
+	if err != nil {
+		return err
+	}
+	dl := &webhooks.Deliverer{Signing: true, Now: x.Engine.Clock.Now, Record: x.recordDeliveryAttempt}
+	if x.Webhooks != nil {
+		dl.Client = x.Webhooks
+	}
+	return dl.Deliver(ctx, d)
+}
+
+func deliveryMetadataSQL(table string) string {
+	return "UPDATE " + table + " SET result_metadata = $2::jsonb, updated_at = now() WHERE operation_id = $1"
+}
+
+func (x *Executor) recordDeliveryAttempt(ctx context.Context, opID string, a webhooks.Attempt) {
+	err := func() error {
+		meta, err := webhooks.AttemptMetadata(a, x.Engine.Clock.Now())
+		if err != nil {
+			return err
+		}
+		id, err := uuid.Parse(opID)
+		if err != nil {
+			return err
+		}
+		c, err := x.acquire(ctx)
+		if err != nil {
+			return err
+		}
+		defer c.Release()
+		_, err = c.Exec(ctx, deliveryMetadataSQL(x.Engine.Names.Table(ctx, "async_operations")), id.String(), meta)
+		return err
+	}()
+	if err != nil {
+		slog.DebugContext(ctx, fmt.Sprintf("Failed to update webhook delivery metadata: %v", err))
+	}
 }

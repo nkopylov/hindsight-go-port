@@ -1,0 +1,15 @@
+{
+ "builtin": 1,
+ "rules": [
+  "0: connection_probe",
+  "1: extract_facts",
+  "2: consolidate",
+  "3: mental_model_delta",
+  "4: reflect+'What happens in the silver mine?'",
+  "5: reflect+'What happens in the silver mine?'",
+  "6: reflect+'What happens in the silver mine?'",
+  "7: reflect+'What is new in the silver mine?'",
+  "8: reflect+'What is new in the silver mine?'",
+  "9: reflect+'What is new in the silver mine?'"
+ ]
+}

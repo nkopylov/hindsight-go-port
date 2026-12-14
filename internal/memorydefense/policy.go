@@ -77,13 +77,13 @@ func ParsePolicy(raw any) (Policy, error) {
 		if !pyval.Truthy(excludeRaw) {
 			excludeRaw = []any{}
 		}
-		exclude, ok := strings(excludeRaw)
+		exclude, ok := stringList(excludeRaw)
 		if !ok {
 			return Policy{}, pyval.ValueError("invalid exclude " + pyval.Repr(excludeRaw) + "; must be a list of pattern labels")
 		}
 		slices.Sort(exclude)
 		exclude = slices.Compact(exclude)
-		if on == "sensitive_data" {
+		if on == Detector {
 			var unknown []string
 			for _, l := range exclude {
 				if _, found := slices.BinarySearch(RedactionLabels, l); !found {
@@ -100,7 +100,7 @@ func ParsePolicy(raw any) (Policy, error) {
 	return Policy{Enabled: pyval.Truthy(enabled), Rules: rules}, nil
 }
 
-func strings(v any) ([]string, bool) {
+func stringList(v any) ([]string, bool) {
 	l, ok := v.([]any)
 	if !ok {
 		return nil, false

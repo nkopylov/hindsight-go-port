@@ -471,11 +471,12 @@ func (s *Service) Create(ctx context.Context, rc *engine.RequestContext, bankID 
 		id = *in.ID
 	}
 	var row *Row
+	var created bool
 	err = s.e.Pool.RetryTx(ctx, func(ctx context.Context, c *tx.Conn) error {
-		if _, err := s.banks.EnsureBankExists(ctx, rc, bankID, c); err != nil {
+		var err error
+		if created, err = s.banks.EnsureBankExists(ctx, rc, bankID, c); err != nil {
 			return err
 		}
-		var err error
 		row, err = s.InsertPinned(ctx, c, id, bankID, in.Name, in.SourceQuery, in.Content, vectorLiteral(vec), in.Tags, in.MaxTokens, in.Trigger)
 		return err
 	})
@@ -485,6 +486,9 @@ func (s *Service) Create(ctx context.Context, rc *engine.RequestContext, bankID 
 	}
 	if err != nil {
 		return nil, err
+	}
+	if created {
+		s.banks.ApplyDefaultTemplate(ctx, rc, bankID)
 	}
 	slog.InfoContext(ctx, fmt.Sprintf("[MENTAL_MODELS] Created pinned mental model '%s' for bank %s", in.Name, bankID))
 	return row, nil

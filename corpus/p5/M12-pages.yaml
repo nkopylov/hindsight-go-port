@@ -1,0 +1,88 @@
+# Pages: a folder and two pages over observations, each refreshed by the worker after create; tree,
+# page reads and search; a rename with a new source query refreshes the page again (full, the query
+# changed); a move to the root, a folder delete that takes its page and model, and the export bundle.
+name: M12-pages
+corpus: p5
+steps:
+  - name: retain-1
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m12/memories
+      body: {"items": [{"content": "Ilse Brandvold grows pumpkins behind the old tram depot every autumn.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "p5-m12-1"}], "async": true}
+  - name: retain-2
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m12/memories
+      body: {"items": [{"content": "Ilse Brandvold cycles to the Lindholm library on Saturdays.", "timestamp": "2026-02-12T09:00:00+01:00", "document_id": "p5-m12-2"}], "async": true}
+  - name: create-folder
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m12/pages/folders
+      capture: {"folder_id": "id"}
+      body: {"name": "Household"}
+  - name: create-page-garden
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m12/pages
+      capture: {"garden_id": "page_id", "garden_mm": "mental_model_id"}
+      body: {"name": "Garden", "source_query": "What does Ilse grow in the depot garden?", "parent_id": "${folder_id}"}
+  - name: create-page-library
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m12/knowledge-base/pages
+      capture: {"library_id": "page_id", "library_mm": "mental_model_id"}
+      body: {"name": "Library", "source_query": "When does Ilse visit the library?", "trigger": {"refresh_cron": "0 6 * * 1"}}
+  - name: create-page-duplicate
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m12/pages
+      expect: 409
+      body: {"name": "garden", "source_query": "Again?", "parent_id": "${folder_id}"}
+  - name: tree
+    http: {method: GET, path: /v1/default/banks/p5-m12/pages/tree}
+  - name: get-garden
+    http: {method: GET, path: "/v1/default/banks/p5-m12/pages/${garden_id}"}
+  - name: get-library
+    http: {method: GET, path: "/v1/default/banks/p5-m12/knowledge-base/pages/${library_id}"}
+  - name: search-garden
+    http: {method: GET, path: "/v1/default/banks/p5-m12/pages/search?q=garden&limit=1"}
+  - name: search-library
+    http: {method: GET, path: "/v1/default/banks/p5-m12/pages/search?q=library&limit=1"}
+  - name: operations
+    http: {method: GET, path: "/v1/default/banks/p5-m12/operations?type=refresh_mental_model"}
+  - advance_clock: {by: 10m}
+  - name: rename-and-requery
+    http:
+      method: PATCH
+      path: "/v1/default/banks/p5-m12/pages/nodes/${garden_id}"
+      body: {"name": "Depot garden", "source_query": "Which vegetables does Ilse grow?"}
+  - name: get-renamed
+    http: {method: GET, path: "/v1/default/banks/p5-m12/pages/${garden_id}"}
+  - name: mm-history
+    http: {method: GET, path: "/v1/default/banks/p5-m12/mental-models/${garden_mm}/history"}
+  - name: move-to-root
+    http:
+      method: PATCH
+      path: "/v1/default/banks/p5-m12/pages/nodes/${garden_id}"
+      body: {"parent_id": null}
+  - name: move-library-into-folder
+    http:
+      method: PATCH
+      path: "/v1/default/banks/p5-m12/knowledge-base/nodes/${library_id}"
+      body: {"parent_id": "${folder_id}", "trigger": {"refresh_after_consolidation": true}}
+  - name: tree-after-moves
+    http: {method: GET, path: /v1/default/banks/p5-m12/pages/tree}
+  - name: export
+    http: {method: GET, path: /v1/default/banks/p5-m12/pages/export}
+  - name: delete-folder
+    http: {method: DELETE, path: "/v1/default/banks/p5-m12/pages/nodes/${folder_id}"}
+  - name: library-mm-gone
+    http: {method: GET, path: "/v1/default/banks/p5-m12/mental-models/${library_mm}", expect: 404}
+  - name: tree-after-delete
+    http: {method: GET, path: /v1/default/banks/p5-m12/pages/tree}
+  - name: export-after-delete
+    http: {method: GET, path: /v1/default/banks/p5-m12/knowledge-base/export}
+  - name: operations-final
+    http: {method: GET, path: "/v1/default/banks/p5-m12/operations?type=refresh_mental_model"}
+  - dump:
+  - invariants:

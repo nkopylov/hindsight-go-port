@@ -86,7 +86,7 @@ func (f *failingLLM) Call(context.Context, llm.Request) (llm.Result, error) {
 	return llm.Result{}, f.err
 }
 
-func ladder(t *testing.T, err error) (*BatchLLMResult, error, *failingLLM, []time.Duration) {
+func ladder(t *testing.T, err error) (*BatchLLMResult, *failingLLM, []time.Duration, error) {
 	t.Helper()
 	l := &failingLLM{err: err}
 	var slept []time.Duration
@@ -97,11 +97,11 @@ func ladder(t *testing.T, err error) (*BatchLLMResult, error, *failingLLM, []tim
 		return nil
 	}}
 	res, e := b.ConsolidateBatch(context.Background(), []BatchMemory{{ID: "m1", Text: "fact"}}, nil, nil, nil, -1, nil)
-	return res, e, l, slept
+	return res, l, slept, e
 }
 
 func TestConsolidateBatchRetriesWithBackoff(t *testing.T) {
-	res, err, l, slept := ladder(t, errors.New("connection reset"))
+	res, l, slept, err := ladder(t, errors.New("connection reset"))
 	if err != nil || !res.Failed || res.FailedAttempts != 3 || l.calls != 3 {
 		t.Fatalf("res %+v err %v calls %d", res, err, l.calls)
 	}
@@ -111,14 +111,14 @@ func TestConsolidateBatchRetriesWithBackoff(t *testing.T) {
 }
 
 func TestConsolidateBatchFailFast(t *testing.T) {
-	res, err, l, slept := ladder(t, &pyerrors.Error{Class: "JSONDecodeError", Msg: "bad"})
+	res, l, slept, err := ladder(t, &pyerrors.Error{Class: "JSONDecodeError", Msg: "bad"})
 	if err != nil || !res.Failed || res.FailedAttempts != 1 || l.calls != 1 || len(slept) != 0 {
 		t.Fatalf("res %+v err %v calls %d", res, err, l.calls)
 	}
 }
 
 func TestConsolidateBatchPropagates(t *testing.T) {
-	_, err, l, _ := ladder(t, &llm.RateLimitResetError{Msg: "quota"})
+	_, l, _, err := ladder(t, &llm.RateLimitResetError{Msg: "quota"})
 	if err == nil || l.calls != 1 {
 		t.Fatalf("err %v calls %d", err, l.calls)
 	}

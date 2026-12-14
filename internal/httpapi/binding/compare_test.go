@@ -7,11 +7,13 @@ import (
 	"net/http/httptest"
 	"slices"
 	"sort"
+	"strings"
 	"testing"
 
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding/g4"
+	"github.com/nkopylov/hindsight-go-port/internal/httpapi/handlers"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/middleware"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/router"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
@@ -29,6 +31,15 @@ type response struct {
 
 var keptHeaders = []string{"content-type", "x-ignored-params", "allow", "location"}
 
+// pageTagGroups is the one dependency that can refuse validated values on a route compared here.
+func pageTagGroups(call string, values map[string]any) error {
+	if call != "hindsight_api.api.http._page_tag_filter" {
+		return nil
+	}
+	_, err := handlers.TagGroupsQuery(values["tag_groups"], nil)
+	return err
+}
+
 // goServer is the Go stack with a stub endpoint behind binding on every route that has a spec; the
 // stub answers 299 with the bound values in the oracle's format.
 func goServer(t testing.TB) http.Handler {
@@ -41,7 +52,7 @@ func goServer(t testing.TB) http.Handler {
 		if _, err := binding.Route(r.Index); err != nil {
 			continue
 		}
-		h, err := binding.Handle(r.Index, binding.Options{}, stub(r.Index))
+		h, err := binding.Handle(r.Index, binding.Options{Dependency: pageTagGroups}, stub(r.Index))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -220,6 +231,11 @@ func compare(py, gor response) verdict {
 		fail("headers: python %v go %v", py.Headers, gor.Headers)
 	}
 	if !isList {
+		// The text after the prefix is P5-DV-17.
+		const badGroups = `{"detail":"Invalid tag_groups: `
+		if strings.HasPrefix(py.Body, badGroups) && strings.HasPrefix(gor.Body, badGroups) {
+			return v
+		}
 		if py.Body != gor.Body {
 			fail("body:\n    python %s\n    go     %s", py.Body, gor.Body)
 		}

@@ -1,0 +1,118 @@
+# 06-session-lifecycle: unknown session, GET stream, DELETE, methods
+# server: kb-off (HINDSIGHT_API_ENABLE_KB=false), stateful, echo engine
+
+=== request 1: unknown session id
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-2>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":2,"method":"tools/list"}
+=== response 1
+404
+content-length: 81
+content-type: application/json
+
+{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Session not found"}}
+=== request 2: no session id after initialize elsewhere
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":3,"method":"tools/list"}
+=== response 2
+400
+content-type: application/json
+mcp-session-id: <sid-3>
+content-length: 95
+
+{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Bad Request: Missing session ID"}}
+=== request 3: GET stream with the session
+GET /mcp/b1/
+accept: text/event-stream
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+
+=== response 3
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+(stream still open after the read window; client disconnected)
+
+
+=== request 4: GET with the session, JSON accept
+GET /mcp/b1/
+accept: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+
+=== response 4
+200
+cache-control: no-cache, no-transform
+connection: keep-alive
+content-type: text/event-stream
+mcp-session-id: <sid-1>
+x-accel-buffering: no
+(stream still open after the read window; client disconnected)
+
+
+=== request 5: DELETE session
+DELETE /mcp/b1/
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+
+=== response 5
+200
+content-type: application/json
+mcp-session-id: <sid-1>
+content-length: 0
+
+
+=== request 6: ping after DELETE
+POST /mcp/b1/
+accept: application/json, text/event-stream
+content-type: application/json
+mcp-session-id: <sid-1>
+mcp-protocol-version: 2025-06-18
+
+{"jsonrpc":"2.0","id":4,"method":"ping"}
+=== response 6
+404
+content-length: 81
+content-type: application/json
+
+{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Session not found"}}
+=== request 7: DELETE without session id
+DELETE /mcp/b1/
+mcp-protocol-version: 2025-06-18
+
+
+=== response 7
+400
+content-type: application/json
+mcp-session-id: <sid-4>
+content-length: 95
+
+{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Bad Request: Missing session ID"}}
+=== request 8: PUT
+PUT /mcp/b1/
+mcp-protocol-version: 2025-06-18
+
+
+=== response 8
+405
+content-type: application/json
+allow: GET, POST, DELETE
+mcp-session-id: <sid-5>
+content-length: 82
+
+{"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Method Not Allowed"}}
+=== end

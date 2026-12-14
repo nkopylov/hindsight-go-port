@@ -3,6 +3,8 @@ package banks
 import (
 	"context"
 	"errors"
+	"fmt"
+	"strings"
 
 	"github.com/nkopylov/hindsight-go-port/internal/configresolver"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
@@ -14,6 +16,16 @@ import (
 // createIfMissing a missing bank is created once every update has validated; without, a
 // missing bank is a 404 and is never created.
 func (s *Service) UpdateBank(ctx context.Context, rc *engine.RequestContext, bankID string, name *string, configUpdates *pyjson.OrderedMap, createIfMissing bool) (*Profile, error) {
+	return s.update(ctx, rc, bankID, name, nil, configUpdates, createIfMissing)
+}
+
+// UpdateProfile sets the bank's name and its mission column (not the reflect_mission override),
+// each when given, creating a missing bank first, and returns its profile.
+func (s *Service) UpdateProfile(ctx context.Context, rc *engine.RequestContext, bankID string, name, mission *string) (*Profile, error) {
+	return s.update(ctx, rc, bankID, name, mission, nil, true)
+}
+
+func (s *Service) update(ctx context.Context, rc *engine.RequestContext, bankID string, name, mission *string, configUpdates *pyjson.OrderedMap, createIfMissing bool) (*Profile, error) {
 	ctx, err := s.e.Authenticate(ctx, rc)
 	if err != nil {
 		return nil, err
@@ -54,12 +66,23 @@ func (s *Service) UpdateBank(ctx context.Context, rc *engine.RequestContext, ban
 			return nil, asEngineError(err)
 		}
 	}
-	if name != nil {
+	if name != nil || mission != nil {
 		c, err := s.acquire(ctx)
 		if err != nil {
 			return nil, err
 		}
-		_, err = c.Exec(ctx, "UPDATE "+s.e.Names.Table(ctx, "banks")+" SET name = $2, updated_at = NOW() WHERE bank_id = $1", bankID, *name)
+		var set []string
+		params := []any{bankID}
+		if name != nil {
+			params = append(params, *name)
+			set = append(set, fmt.Sprintf("name = $%d", len(params)))
+		}
+		if mission != nil {
+			params = append(params, *mission)
+			set = append(set, fmt.Sprintf("mission = $%d", len(params)))
+		}
+		set = append(set, "updated_at = NOW()")
+		_, err = c.Exec(ctx, "UPDATE "+s.e.Names.Table(ctx, "banks")+" SET "+strings.Join(set, ", ")+" WHERE bank_id = $1", params...)
 		c.Release()
 		if err != nil {
 			return nil, err

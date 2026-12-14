@@ -1,14 +1,20 @@
 package handlers
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 
+	"github.com/oapi-codegen/nullable"
+
+	"github.com/nkopylov/hindsight-go-port/internal/embeddings"
 	"github.com/nkopylov/hindsight-go-port/internal/graphview"
+	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apireq"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
 	"github.com/nkopylov/hindsight-go-port/internal/memories"
+	"github.com/nkopylov/hindsight-go-port/internal/memories/curation"
 	"github.com/nkopylov/hindsight-go-port/internal/observations/history"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
@@ -19,6 +25,7 @@ func init() { registrars = append(registrars, (*Server).registerMemories) }
 
 type memoryRoutes struct {
 	mem   *memories.Service
+	cur   *curation.Service
 	hist  *history.Service
 	graph *graphview.Service
 }
@@ -27,7 +34,7 @@ func (s *Server) registerMemories() error {
 	if s.banks == nil {
 		return nil
 	}
-	m := memoryRoutes{mem: memories.New(s.d.Engine, s.banks), hist: history.New(s.d.Engine), graph: graphview.New(s.d.Engine, s.banks)}
+	m := memoryRoutes{mem: memories.New(s.d.Engine, s.banks), cur: s.curation(), hist: history.New(s.d.Engine), graph: graphview.New(s.d.Engine, s.banks)}
 	const memory = "/v1/default/banks/{bank_id}/memories/{memory_id}"
 	for _, r := range []struct {
 		path string
@@ -42,7 +49,54 @@ func (s *Server) registerMemories() error {
 			return err
 		}
 	}
-	return nil
+	return s.Handle(http.MethodPatch, memory, m.update)
+}
+
+func (s *Server) curation() *curation.Service {
+	return curation.New(s.d.Engine, s.banks, func(ctx context.Context, texts []string) ([][]float64, error) {
+		emb, err := s.embeddings()
+		if err != nil {
+			return nil, err
+		}
+		return emb.Embed(ctx, texts, embeddings.Document)
+	})
+}
+
+func (m memoryRoutes) update(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
+	bankID, _ := b.Values["bank_id"].(string)
+	memoryID, _ := b.Values["memory_id"].(string)
+	var req apireq.UpdateMemoryRequest
+	if err := b.DecodeModel("request", &req); err != nil {
+		errmap.WriteEscaped(w, err)
+		return
+	}
+	str := func(n nullable.Nullable[string]) *string {
+		if v, ok := set(n); ok {
+			return &v
+		}
+		return nil
+	}
+	date := func(n nullable.Nullable[string]) *string {
+		if n.IsSpecified() && n.IsNull() {
+			return new(string)
+		}
+		return str(n)
+	}
+	u := curation.Update{Text: str(req.Text), Context: str(req.Context), OccurredStart: date(req.OccurredStart),
+		OccurredEnd: date(req.OccurredEnd), MentionedAt: date(req.MentionedAt), FactType: str(req.FactType),
+		ExactEntities: req.ResolveEntities != nil && !*req.ResolveEntities, State: str(req.State), Reason: str(req.Reason)}
+	if l, ok := set(req.Entities); ok {
+		u.Entities = append([]string{}, l...)
+	}
+	data, err := m.cur.Update(r.Context(), RequestContext(r), bankID, memoryID, u)
+	if err == nil && data == nil {
+		err = errmap.New(http.StatusNotFound, fmt.Sprintf("Memory unit '%s' not found", memoryID))
+	}
+	if err != nil {
+		WriteError(w, err, "PATCH /v1/default/banks/"+bankID+"/memories/"+memoryID)
+		return
+	}
+	writeRaw(w, data)
 }
 
 func optStr(v any) string {

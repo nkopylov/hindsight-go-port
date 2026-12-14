@@ -1,0 +1,17 @@
+{
+ "builtin": 1,
+ "rules": [
+  "0: connection_probe",
+  "1: extract_facts",
+  "2: consolidate",
+  "3: reflect+'What does Ilse grow in the depot garden?'",
+  "4: reflect+'What does Ilse grow in the depot garden?'",
+  "5: reflect+'What does Ilse grow in the depot garden?'",
+  "6: reflect+'Which vegetables grow behind the depot?'",
+  "7: reflect+'Which vegetables grow behind the depot?'",
+  "8: reflect+'Which vegetables grow behind the depot?'",
+  "9: reflect+'What should be planted in spring?'",
+  "10: reflect+'What should be planted in spring?'",
+  "11: reflect+'What should be planted in spring?'"
+ ]
+}

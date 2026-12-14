@@ -1,0 +1,162 @@
+{
+  "commit": "3dfb9067dbea33107d8dbf3fffc5196790285512",
+  "commit_at_end": "3dfb9067dbea33107d8dbf3fffc5196790285512",
+  "modified_tracked_files": 0,
+  "modified_tracked_files_at_end": 0,
+  "caches": "off",
+  "private": true,
+  "only": null,
+  "oracle_n_override": null,
+  "passes": [
+    {
+      "started": "2026-12-14T01:54:58Z",
+      "ended": "2026-12-14T03:27:12Z",
+      "seconds": {
+        "G5.1": 2,
+        "G5.2": 4739,
+        "G5.3": 754,
+        "G5.4": 727,
+        "G5.5": 151,
+        "G5.6": 1947,
+        "G5.7": 116,
+        "G5.8": 128,
+        "G5.9": 19,
+        "G5.10": 333,
+        "G5.11": 1692
+      },
+      "gates": [
+        {
+          "gate": "G5.1",
+          "status": "pass",
+          "detail": "11 golden and catalog tests"
+        },
+        {
+          "gate": "G5.2",
+          "status": "pass",
+          "detail": "22 oracle runs, 0 mismatches, no ULP allowance"
+        },
+        {
+          "gate": "G5.3",
+          "status": "pass",
+          "detail": "23 green on Go, 0 pending and green in the hybrid (none); N04-family-reflect-ru-de: Python and Go replays equal, 0 misses (62 chat, 223 embedding requests)"
+        },
+        {
+          "gate": "G5.4",
+          "status": "pass",
+          "detail": "17 scenarios equal on Python and Go, invariants empty after 366 steps of each side, every refresh outcome and delta correction covered"
+        },
+        {
+          "gate": "G5.5",
+          "status": "pass",
+          "detail": "9 httpdiff runs, 0 differing; specdiff over 1356 observations, 0 violations; reflect and preview-reflect: 406 observations, 0 differing"
+        },
+        {
+          "gate": "G5.6",
+          "status": "pass",
+          "detail": "2 Go runs: required 387, passed in every Go run 387, regressions 0"
+        },
+        {
+          "gate": "G5.7",
+          "status": "pass",
+          "detail": "passed on Python and on Go: py 37, ts 23, go 15, rust 1"
+        },
+        {
+          "gate": "G5.8",
+          "status": "pass",
+          "detail": "mcpdiff 1262 calls, 0 differences; e2e 4/4 on both; test 114 as on Python; ported 338  excluded 36  (test functions 374)"
+        },
+        {
+          "gate": "G5.9",
+          "status": "pass",
+          "detail": "38 invariants proven on Python (122 system tests, 366 exact and 243 production-mode checks); concurrent refresh submits fold; system tests on Go: no violation outside the rows accepted on Python"
+        },
+        {
+          "gate": "G5.10",
+          "status": "pass",
+          "detail": "golangci-lint 0 issues; go test -race green on 122 packages"
+        },
+        {
+          "gate": "G5.11",
+          "status": "pass",
+          "detail": "36 scenarios: equal operation outcomes and stub steps, invariants empty"
+        }
+      ]
+    },
+    {
+      "started": "2026-12-14T03:27:12Z",
+      "ended": "2026-12-14T04:59:15Z",
+      "seconds": {
+        "G5.1": 2,
+        "G5.2": 4693,
+        "G5.3": 766,
+        "G5.4": 702,
+        "G5.5": 156,
+        "G5.6": 1903,
+        "G5.7": 93,
+        "G5.8": 126,
+        "G5.9": 7,
+        "G5.10": 326,
+        "G5.11": 1770
+      },
+      "gates": [
+        {
+          "gate": "G5.1",
+          "status": "pass",
+          "detail": "11 golden and catalog tests"
+        },
+        {
+          "gate": "G5.2",
+          "status": "pass",
+          "detail": "22 oracle runs, 0 mismatches, no ULP allowance"
+        },
+        {
+          "gate": "G5.3",
+          "status": "pass",
+          "detail": "23 green on Go, 0 pending and green in the hybrid (none); N04-family-reflect-ru-de: Python and Go replays equal, 0 misses (62 chat, 223 embedding requests)"
+        },
+        {
+          "gate": "G5.4",
+          "status": "pass",
+          "detail": "17 scenarios equal on Python and Go, invariants empty after 366 steps of each side, every refresh outcome and delta correction covered"
+        },
+        {
+          "gate": "G5.5",
+          "status": "pass",
+          "detail": "9 httpdiff runs, 0 differing; specdiff over 1356 observations, 0 violations; reflect and preview-reflect: 406 observations, 0 differing"
+        },
+        {
+          "gate": "G5.6",
+          "status": "pass",
+          "detail": "2 Go runs: required 387, passed in every Go run 387, regressions 0"
+        },
+        {
+          "gate": "G5.7",
+          "status": "pass",
+          "detail": "passed on Python and on Go: py 37, ts 23, go 15, rust 1"
+        },
+        {
+          "gate": "G5.8",
+          "status": "pass",
+          "detail": "mcpdiff 1262 calls, 0 differences; e2e 4/4 on both; test 114 as on Python; ported 338  excluded 36  (test functions 374)"
+        },
+        {
+          "gate": "G5.9",
+          "status": "pass",
+          "detail": "38 invariants proven on Python (122 system tests, 366 exact and 243 production-mode checks); concurrent refresh submits fold; system tests on Go: no violation outside the rows accepted on Python"
+        },
+        {
+          "gate": "G5.10",
+          "status": "pass",
+          "detail": "golangci-lint 0 issues; go test -race green on 122 packages"
+        },
+        {
+          "gate": "G5.11",
+          "status": "pass",
+          "detail": "36 scenarios: equal operation outcomes and stub steps, invariants empty"
+        }
+      ]
+    }
+  ],
+  "failed": [],
+  "equal": true
+}

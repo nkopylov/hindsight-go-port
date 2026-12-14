@@ -1,0 +1,14 @@
+{
+ "builtin": 1,
+ "rules": [
+  "0: connection_probe",
+  "1: extract_facts",
+  "2: consolidate",
+  "3: reflect+'Who conducts the fjord choir?'",
+  "4: reflect+'Who conducts the fjord choir?'",
+  "5: reflect+'Who conducts the fjord choir?'",
+  "6: reflect+'Where does the fjord choir sing?'",
+  "7: reflect+'Where does the fjord choir sing?'",
+  "8: reflect+'Where does the fjord choir sing?'"
+ ]
+}

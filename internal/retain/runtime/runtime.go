@@ -123,7 +123,7 @@ func RetainLLM(e *engine.Engine, clk clock.Clock, rec *llmtrace.Recorder) (*llm.
 	if rec == nil {
 		rec = llmtrace.NewRecorder(s, func() *pool.Pool { return e.Pool }, e.Names, clk)
 	}
-	permits, err := llm.NewPermits(s)
+	permits, err := llm.SharedPermits(s)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -156,7 +156,7 @@ func NewPipeline(e *engine.Engine, clk clock.Clock, emb *embeddings.Client, rec 
 		return nil, err
 	}
 	return &pipeline.Pipeline{Store: store.New(e), Clock: clk, IDs: ids.Default, Engine: e,
-		Entities: ents, Embedder: emb, Tokens: enc}, nil
+		Entities: ents, Embedder: emb, Tokens: enc, Webhooks: outbox.NewManager(e)}, nil
 }
 
 // New is the retain of a server process; rec is its llm_requests recorder.
@@ -249,6 +249,7 @@ func (r *Runtime) Run(ctx context.Context, in entry.InternalRequest) (pipeline.R
 		StoreDocumentText:  storeText,
 		SemanticThreshold:  res.Static.SemanticLinkMinSimilarity,
 		EntityLabels:       labels,
+		MemoryDefense:      res.Get("memory_defense"),
 		ExtractConcurrency: LLMCap(res.Static),
 		MemoryBudgetBytes:  int64(res.Static.RetainMemoryBudgetMb) * 1024 * 1024,
 	}
@@ -285,7 +286,6 @@ func (r *Runtime) Run(ctx context.Context, in entry.InternalRequest) (pipeline.R
 		appendRedoLog(ctx, appendDocLabel(in.Items), attempt)
 	}
 	if err != nil {
-		r.Recorder.Flush()
 		return pipeline.Result{}, err
 	}
 	var created []string
@@ -293,7 +293,6 @@ func (r *Runtime) Run(ctx context.Context, in entry.InternalRequest) (pipeline.R
 		created = append(created, l...)
 	}
 	r.Recorder.AttachMemoryIDs(ctx, tc, created, nil)
-	r.Recorder.Flush()
 	return out, nil
 }
 

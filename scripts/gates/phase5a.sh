@@ -3,7 +3,7 @@
 # ./internal/{llm,prompts,reflect,doc}/... and the module packages they import.
 #   G5.1  goldens: reflect prompts (F.*), reflect tool definitions, CallWithTools request bodies
 #   G5.2  differential fuzzing: every TestOracle of the 5A tasks at the plan's N (1e6 doc, present; 1e5 others)
-#   G5.3  strict replay R01..R21 S20 N02, Python and Go, hsrun compare green. A scenario listed in
+#   G5.3  strict replay R01..R21 S20 N02, Python and Go, hsrun compare green, invariants after every step. A scenario listed in
 #         scripts/gates/phase5a.pending.tsv waits for a later task; it must instead pass in the D14 hybrid
 #         topology (hsrun --server hybrid) with no difference from Python but the doubled startup probes (H-38).
 #         A pending scenario whose Go replay turns green fails the gate until its row is removed.
@@ -13,9 +13,9 @@
 #         Prints counts only.
 # Then runs/p5/recording-cost.json (scripts/p5/recording-cost.sh) is written.
 #
-#   scripts/gates/phase5a.sh [--only G5.1,G5.3] [--private] [--oracle-n N] [--keep]
+#   scripts/gates/phase5a.sh [--only G5.1,G5.3] [--private] [--oracle-n N] [--out DIR] [--keep]
 # --oracle-n replaces every oracle N (a quick pass; the summary records it and the gate is then not the plan's).
-# Output: runs/p5/gate-5a/<gate>/ and runs/p5/gate-5a/summary.json.
+# Output: DIR/<gate>/ and DIR/summary.json, DIR default runs/p5/gate-5a.
 set -uo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root" || exit 1
@@ -26,10 +26,12 @@ only='G5.1,G5.2,G5.3,G5.10'
 oracle_n=''
 keep=0
 private=0
+out=runs/p5/gate-5a
 while [ $# -gt 0 ]; do
   case "$1" in
   --only) only=$2; shift ;;
   --oracle-n) oracle_n=$2; shift ;;
+  --out) out=$2; shift ;;
   --keep) keep=1 ;;
   --private) private=1 ;;
   *) echo "phase5a: unknown argument $1" >&2; exit 2 ;;
@@ -39,7 +41,6 @@ done
 [ "$private" -eq 0 ] || only="$only,G5.3p"
 want() { [[ ",$only," == *",$1,"* ]]; }
 
-out=runs/p5/gate-5a
 bin=$out/bin
 pending=scripts/gates/phase5a.pending.tsv
 heavy=scripts/harness/heavy.sh
@@ -131,7 +132,7 @@ if want G5.3; then
     fi
     reason=$(awk -F'\t' -v s="$id" '!/^#/ && $1 == s {print $2 ": " $3}' "$pending")
     run() { rc_flags=(); case $1 in python | go) runcache_flags "$id" ;; hybrid) runcache_hybrid_flags "$id" ;; esac; "$heavy" -- "$hsrun" run --server "$1" --go-bin "$bin/hindsight-api" --front-bin "$bin/hsfront" --profile exact \
-      --mode replay --recordings "$rec" --scenario "$scen" --out "$d/$1" --drop-pgdata ${rc_flags[@]+"${rc_flags[@]}"} >"$d/$1-$scen.log" 2>&1; }
+      --mode replay --recordings "$rec" --invariants-each-step --scenario "$scen" --out "$d/$1" --drop-pgdata ${rc_flags[@]+"${rc_flags[@]}"} >"$d/$1-$scen.log" 2>&1; }
     run python || { failed+=("$id"); echo "$scen: FAILED python replay (log $d/python-$scen.log)" >>"$d/replay.txt"; continue; }
     go_green=0
     run go && "$hsrun" compare "$d/python/$scen" "$d/go/$scen" >"$d/compare-go-$scen.log" 2>&1 && go_green=1
@@ -169,7 +170,7 @@ if want G5.3; then
   done
   cat "$d/replay.txt"
   if [ ${#failed[@]} -eq 0 ]; then
-    result G5.3 pass "$((${#ids[@]} - ${#pend[@]})) green on Go, ${#pend[@]} pending and green in the hybrid (${pend[*]})"
+    result G5.3 pass "$((${#ids[@]} - ${#pend[@]})) green on Go, ${#pend[@]} pending and green in the hybrid (${pend[*]-none})"
   else
     result G5.3 fail "failed: ${failed[*]} (see $d/replay.txt)"
   fi
@@ -187,7 +188,7 @@ if want G5.3p; then
     result G5.3p fail "no private cassette $scen (scripts/p5/record-private.sh --fetch)"
   else
     prun() { "$heavy" -- "$hsrun" run --server "$1" --go-bin "$bin/hindsight-api" --profile exact --mode replay --recordings recordings \
-      --scenario "$scenfile" --out "$d/$1" --drop-pgdata >"$d/$1.log" 2>&1; }
+      --invariants-each-step --scenario "$scenfile" --out "$d/$1" --drop-pgdata >"$d/$1.log" 2>&1; }
     fixtures=$(jq -s -r '"\(map(select(.endpoint == "chat")) | length) chat, \(map(select(.endpoint == "embeddings")) | length) embedding requests"' "$session")
     if ! prun python; then
       result G5.3p fail "$scen: Python replay failed (log $d/python.log)"

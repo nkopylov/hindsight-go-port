@@ -171,6 +171,7 @@ func baseline(s string) string {
 		"{U1}", id(s, 1), "{U2}", id(s, 2), "{U3}", id(s, 3), "{U4}", id(s, 4),
 		"{E1}", id(s, 0xe1), "{MM}", id(s, 0x33),
 		"{P1}", id(s, 0x101), "{C1}", id(s, 0x102), "{O3}", id(s, 0x103), "{O4}", id(s, 0x104),
+		"{R1}", id(s, 0x105), "{R2}", id(s, 0x106),
 		"{HASH}", sanitizedHash("hello\x01 world\t!\x7f"),
 		"{T0}", t0.Format(time.RFC3339),
 	)
@@ -206,6 +207,16 @@ INSERT INTO async_operations (operation_id, bank_id, operation_type, status, com
   ('{C1}', 'b1', 'retain', 'completed', '{T0}', '{"parent_operation_id": "{P1}", "document_id": "d1", "facts_committed_document_ids": ["d1"]}', 'w1', '{T0}', '{}', NULL, 'd1'),
   ('{O3}', 'b1', 'consolidation', 'completed', '{T0}', '{}', 'w1', '{T0}', '{}', NULL, NULL),
   ('{O4}', 'b1', 'retain', 'pending', NULL, '{}', NULL, NULL, '{}', '{T0}', NULL);
+INSERT INTO mental_models (id, bank_id, subtype, name, description, source_query, content)
+  VALUES ('page-mm', 'b1', 'pinned', 'Greetings', ' ', 'who greets', 'Alice greets');
+INSERT INTO mental_model_history (mental_model_id, bank_id, content) SELECT 'page-mm', 'b1', '{}' FROM generate_series(1, 50);
+INSERT INTO mental_model_history (mental_model_id, bank_id, content) SELECT 'page-mm', 'b1', '{"kind": "refresh_failed"}' FROM generate_series(1, 50);
+INSERT INTO knowledge_pages (id, bank_id, parent_id, kind, name, mental_model_id)
+  VALUES ('{S}-kf-1', 'b1', NULL, 'folder', 'People', NULL), ('{S}-kf-2', 'b1', '{S}-kf-1', 'folder', 'Friends', NULL),
+         ('{S}-kp-1', 'b1', '{S}-kf-2', 'page', 'Greetings', 'page-mm');
+INSERT INTO async_operations (bank_id, operation_id, operation_type, status, task_payload, updated_at) VALUES
+  ('b1', '{R1}', 'refresh_mental_model', 'pending', '{"mental_model_id": "page-mm"}', now()),
+  ('b1', '{R2}', 'refresh_mental_model', 'pending', '{"mental_model_id": "page-mm"}', now() + interval '1 second');
 `)
 }
 
@@ -301,6 +312,23 @@ func negatives() []negCase {
 			`INSERT INTO observation_history (observation_id, bank_id, content) VALUES ('{U3}', 'b''2', '{}')`},
 		{"obs_history_max_entries", "51 entries", "public",
 			`INSERT INTO observation_history (observation_id, bank_id, content) SELECT '{U3}', 'b1', '{}' FROM generate_series(1, 50)`},
+		{"mm_one_submitted_refresh", "two submits of one model", "public",
+			`INSERT INTO async_operations (operation_id, bank_id, operation_type, status, task_payload) VALUES ('` + op(12) + `', 'b1', 'refresh_mental_model', 'pending', '{"mental_model_id": "page-mm"}')`},
+		{"mm_history_max_entries", "51 versions", "public",
+			`INSERT INTO mental_model_history (mental_model_id, bank_id, content) VALUES ('page-mm', 'b1', '{"content": "x"}')`},
+		{"mm_history_max_entries", "51 failures", "public",
+			`INSERT INTO mental_model_history (mental_model_id, bank_id, content) VALUES ('page-mm', 'b1', '{"kind": "refresh_failed"}')`},
+		{"mm_pinned_description", "empty description", "public",
+			`UPDATE mental_models SET description = '' WHERE id = 'page-mm'`},
+		{"pages_tree_acyclic", "a folder in itself", "public",
+			`UPDATE knowledge_pages SET parent_id = id WHERE id = 'public-kf-1';
+			 UPDATE knowledge_pages SET parent_id = NULL WHERE id = 'public-kf-2'`},
+		{"pages_model_same_bank", "page without a model", "public",
+			`UPDATE knowledge_pages SET mental_model_id = NULL WHERE kind = 'page'`},
+		{"pages_model_same_bank", "folder with a model", "public",
+			`UPDATE knowledge_pages SET mental_model_id = 'page-mm' WHERE id = 'public-kf-1'`},
+		{"pages_model_same_bank", "parent in another bank", "public",
+			`INSERT INTO knowledge_pages (id, bank_id, parent_id, kind, name) VALUES ('kf-x', 'b''2', 'public-kf-1', 'folder', 'Elsewhere')`},
 		{"units_vector_dims", "3-dim embedding", "public",
 			`DO $$ DECLARE i text; BEGIN
 			   FOR i IN SELECT indexrelid::regclass::text FROM pg_index WHERE indrelid = 'memory_units'::regclass AND indexrelid::regclass::text LIKE 'idx_mu_emb_%' LOOP

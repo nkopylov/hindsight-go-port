@@ -20,7 +20,6 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/recall/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect"
 	"github.com/nkopylov/hindsight-go-port/internal/reflect/tools"
-	"github.com/nkopylov/hindsight-go-port/internal/rerank"
 	"github.com/nkopylov/hindsight-go-port/internal/store/pg"
 	"github.com/nkopylov/hindsight-go-port/internal/tags"
 	"github.com/nkopylov/hindsight-go-port/internal/temporal"
@@ -43,15 +42,28 @@ func (s *Server) registerReflect() error {
 	if s.banks == nil {
 		return nil
 	}
+	svc, err := s.reflectService()
+	if err != nil {
+		return err
+	}
+	rf := &reflecter{s: s, svc: svc, store: svc.Store, admission: admission.FromConfig(&s.d.Engine.Config.Static)}
+	return s.Handle(http.MethodPost, reflectPath, rf.reflect)
+}
+
+// reflectService is the process's reflect service, built on first use.
+func (s *Server) reflectService() (*reflect.Service, error) {
+	if s.reflectSvc != nil {
+		return s.reflectSvc, nil
+	}
 	e := s.d.Engine
 	st := &e.Config.Static
 	emb, err := s.embeddings()
 	if err != nil {
-		return err
+		return nil, err
 	}
-	ce, err := rerank.FromConfig(st, e.Config.Bank.EnableReranking)
+	ce, err := s.crossEncoder()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	langs := defaultAnalyzerLanguages
 	if st.QueryAnalyzerLanguages != nil {
@@ -59,16 +71,16 @@ func (s *Server) registerReflect() error {
 	}
 	an, err := temporal.NewAnalyzer(langs, dateparse.Searcher{})
 	if err != nil {
-		return err
+		return nil, err
 	}
 	enc, err := tokenizer.Get(st.TokenizerEncoding)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	rec := s.llmTrace()
 	provider, err := reflect.NewLLM(st, e.Clock, rec)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	embedQuery := func(ctx context.Context, q string) ([]float64, error) {
 		v, err := emb.Embed(ctx, []string{q}, embeddings.Query)
@@ -90,15 +102,13 @@ func (s *Server) registerReflect() error {
 		Pool: e.Pool, Memories: store, Graph: pg.NewLinkExpansion(store, st), EmbedQuery: embedQuery,
 		Analyzer: an, Reranker: ce, Encoding: enc, Enrich: store, ResolveTagGroups: ents.ResolveFuzzyTagGroups,
 	})
-	rf := &reflecter{s: s, store: store, admission: admission.FromConfig(st)}
-	rf.svc = &reflect.Service{
+	s.reflectSvc = &reflect.Service{
 		Engine: e, Banks: s.banks, Directives: directives.New(e, s.banks), Store: store,
 		Tools: &tools.Tools{Names: e.Names, Store: store, MentalModels: mentalmodels.New(e, s.banks, embedDocs),
 			Recaller: recaller, Encoding: enc},
 		ResolveTagGroups: ents.ResolveFuzzyTagGroups, EmbedQuery: embedQuery, LLM: provider, Encoding: enc,
-		Recorder: rec,
 	}
-	return s.Handle(http.MethodPost, reflectPath, rf.reflect)
+	return s.reflectSvc, nil
 }
 
 func strList(v any) []string {

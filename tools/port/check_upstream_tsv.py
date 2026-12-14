@@ -39,11 +39,14 @@ REQUIRED_FILES = [
     "test_graph_maintenance_queue_race.py",
     "test_graph_maintenance_deadlock.py",
     "test_bank_lifecycle_deadlock_retry.py",
+    "test_webhook_url_guard.py",
+    "test_webhooks.py",
 ]
 SKIP_LIMITS = [("test_worker.py", 0.25), ("test_consolidation*.py", 0.15)]
 MAX_BATCH = 40
-# The consolidation ports (P4.22b) order their database and pure batches apart from the worker ports.
-ORDER_FAMILY = "test_consolidation*.py"
+# The consolidation ports (P4.22b), the webhook ports (P4.15) and the observation-tree ports (P4.24) order their
+# database and pure batches apart from the worker ports.
+ORDER_FAMILIES = ["test_consolidation*.py", "test_webhooks.py", "test_observation_tree*.py"]
 REF_RE = re.compile(r"^(internal|cmd|tools|harness)/[A-Za-z0-9_./-]+\.Test[A-Za-z0-9_]+(/\S+)?$")
 
 
@@ -130,7 +133,7 @@ def check(tsv, plan_mode):
                 errors.append(f"{where}: batch must be a positive integer")
             else:
                 batches.setdefault(int(r["batch"]), []).append(r["db"])
-                family = ORDER_FAMILY if fnmatch.fnmatch(r["file"], ORDER_FAMILY) else "other"
+                family = next((f for f in ORDER_FAMILIES if fnmatch.fnmatch(r["file"], f)), "other")
                 families.setdefault(family, {}).setdefault(int(r["batch"]), []).append(r["db"])
             if not r["go_target"] or r["go_target"] == "-":
                 errors.append(f"{where}: go_target required")

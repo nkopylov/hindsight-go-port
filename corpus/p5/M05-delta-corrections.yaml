@@ -1,0 +1,88 @@
+# Delta replies the parser refuses, one refresh each: operations of the wrong shape, keys beside operations, one
+# mistyped block id among good operations, and only unknown sections. Each is corrected in the second turn and
+# lands. The last reply is wrong twice: delta_ops_failed.
+name: M05-delta-corrections
+corpus: p5
+steps:
+  - name: retain-1
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m05/memories
+      body: {"items": [{"content": "Ines Varga keeps the log of the hill observatory.", "timestamp": "2026-02-10T09:00:00+01:00", "document_id": "p5-m05-1"}], "async": true}
+  - advance_clock: {by: 10m}
+  - name: create-mm
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m05/mental-models
+      body: {"id": "observatory", "name": "Observatory", "source_query": "What happens at the observatory?", "trigger": {"mode": "delta", "refresh_after_consolidation": false}}
+  - advance_clock: {by: 10m}
+  - name: retain-2
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m05/memories
+      body: {"items": [{"content": "The observatory polished its telescope mirror in February.", "timestamp": "2026-02-12T09:00:00+01:00", "document_id": "p5-m05-2"}], "async": true}
+  - advance_clock: {by: 10m}
+  - name: refresh-shape
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m05/mental-models/observatory/refresh"
+  - name: get-shape
+    http: {method: GET, path: "/v1/default/banks/p5-m05/mental-models/observatory?detail=full"}
+  - advance_clock: {by: 10m}
+  - name: retain-3
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m05/memories
+      body: {"items": [{"content": "Two astronomers reached the observatory on the night train.", "timestamp": "2026-02-13T09:00:00+01:00", "document_id": "p5-m05-3"}], "async": true}
+  - advance_clock: {by: 10m}
+  - name: refresh-stray-keys
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m05/mental-models/observatory/refresh"
+  - name: get-stray-keys
+    http: {method: GET, path: "/v1/default/banks/p5-m05/mental-models/observatory?detail=full"}
+  - advance_clock: {by: 10m}
+  - name: retain-4
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m05/memories
+      body: {"items": [{"content": "Ines Varga found a brass compass in the observatory.", "timestamp": "2026-02-14T09:00:00+01:00", "document_id": "p5-m05-4"}], "async": true}
+  - advance_clock: {by: 10m}
+  - name: refresh-block-id
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m05/mental-models/observatory/refresh"
+  - name: get-block-id
+    http: {method: GET, path: "/v1/default/banks/p5-m05/mental-models/observatory?detail=full"}
+  - advance_clock: {by: 10m}
+  - name: retain-5
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m05/memories
+      body: {"items": [{"content": "A lost umbrella was handed in at the observatory.", "timestamp": "2026-02-15T09:00:00+01:00", "document_id": "p5-m05-5"}], "async": true}
+  - advance_clock: {by: 10m}
+  - name: refresh-sections
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m05/mental-models/observatory/refresh"
+  - name: get-sections
+    http: {method: GET, path: "/v1/default/banks/p5-m05/mental-models/observatory?detail=full"}
+  - advance_clock: {by: 10m}
+  - name: retain-6
+    http:
+      method: POST
+      path: /v1/default/banks/p5-m05/memories
+      body: {"items": [{"content": "The observatory door has a frozen hinge.", "timestamp": "2026-02-16T09:00:00+01:00", "document_id": "p5-m05-6"}], "async": true}
+  - advance_clock: {by: 10m}
+  - name: refresh-twice
+    http:
+      method: POST
+      path: "/v1/default/banks/p5-m05/mental-models/observatory/refresh"
+  - name: get-twice
+    http: {method: GET, path: "/v1/default/banks/p5-m05/mental-models/observatory?detail=full"}
+  - name: history
+    http: {method: GET, path: "/v1/default/banks/p5-m05/mental-models/observatory/history"}
+  - name: operations
+    http: {method: GET, path: "/v1/default/banks/p5-m05/operations?type=refresh_mental_model"}
+  - dump:
+  - invariants:

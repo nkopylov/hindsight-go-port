@@ -42,6 +42,8 @@ type Settings struct {
 	StoreDocumentText bool
 	SemanticThreshold float64
 	EntityLabels      *entitylabels.Config
+	// MemoryDefense is the bank's raw memory_defense value, nil for none.
+	MemoryDefense any
 	// ExtractConcurrency bounds the chunks extracted at once (0: no bound); the retain LLM cap.
 	ExtractConcurrency int
 	// MemoryBudgetBytes bounds the extracted but unwritten chunks (<= 0: no bound).
@@ -141,7 +143,7 @@ func (p *Pipeline) RetainBatch(ctx context.Context, req Request) (Result, error)
 		return MergeGroups(len(req.Items), prep.Groups, results), nil
 	}
 	if prep.Stale {
-		return StaleResult(len(prep.Contents)), nil
+		return alignResult(StaleResult(len(prep.Contents)), prep.Kept, len(req.Items)), nil
 	}
 	if !prep.ForceReextract && req.IsFirstBatch {
 		changes := history.NewObservationChanges()
@@ -151,7 +153,7 @@ func (p *Pipeline) RetainBatch(ctx context.Context, req Request) (Result, error)
 		}
 		if res != nil {
 			p.recordEvent(ctx, req, prep, *res, changes)
-			return *res, nil
+			return alignResult(*res, prep.Kept, len(req.Items)), nil
 		}
 	}
 	changes := history.NewObservationChanges()
@@ -160,7 +162,7 @@ func (p *Pipeline) RetainBatch(ctx context.Context, req Request) (Result, error)
 		return Result{}, err
 	}
 	p.recordEvent(ctx, req, prep, res, changes)
-	return res, nil
+	return alignResult(res, prep.Kept, len(req.Items)), nil
 }
 
 func (p *Pipeline) recordEvent(ctx context.Context, req Request, prep *Prep, res Result, changes *history.ObservationChanges) {

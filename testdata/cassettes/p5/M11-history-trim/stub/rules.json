@@ -1,0 +1,23 @@
+{
+ "builtin": 1,
+ "rules": [
+  "0: connection_probe",
+  "1: extract_facts",
+  "2: consolidate",
+  "3: reflect+'Who tends the lamp on the moon?'",
+  "4: reflect+'Who tends the lamp on the moon?'",
+  "5: reflect+'Who tends the lamp on the moon?'",
+  "6: reflect+'Who tends the lamp, version 1?'",
+  "7: reflect+'Who tends the lamp, version 1?'",
+  "8: reflect+'Who tends the lamp, version 1?'",
+  "9: reflect+'Who tends the lamp, version 2?'",
+  "10: reflect+'Who tends the lamp, version 2?'",
+  "11: reflect+'Who tends the lamp, version 2?'",
+  "12: reflect+'Who tends the lamp, version 3?'",
+  "13: reflect+'Who tends the lamp, version 3?'",
+  "14: reflect+'Who tends the lamp, version 3?'",
+  "15: reflect+'Who tends the lamp, version 4?'",
+  "16: reflect+'Who tends the lamp, version 4?'",
+  "17: reflect+'Who tends the lamp, version 4?'"
+ ]
+}

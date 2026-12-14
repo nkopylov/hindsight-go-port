@@ -3,7 +3,8 @@
 #
 #   scripts/gates/phase4-fuzz.sh [--only consolidation,...] [--cases N] [--seed S]
 #
-# N defaults to 100000 cases per target (CI: --cases 10000). Exit 0 only when every selected area
+# N defaults to 100000 cases per target (CI: --cases 10000); url-guard runs ten times that (its inet_aton half
+# needs docker, HS_GLIBC_ATON=0 skips it). Exit 0 only when every selected area
 # has 0 mismatches.
 set -uo pipefail
 
@@ -21,13 +22,17 @@ while [ $# -gt 0 ]; do
 	shift
 done
 
-# area -> "<package> <test regexp> [max cases]"
+# area -> "<package> <test regexp> [max cases | x<factor>]"
 areas=(
 	"consolidation ./internal/consolidation/core ^TestOracleCore$"
 	"consolidation-prompts ./internal/prompts/consolidation ^TestOracleBatch$"
 	"consolidation-reask ./internal/prompts/consolidation ^TestOracleReask$ 10000"
 	"queue-slots ./internal/worker ^TestOracleAvailableSlots$"
 	"worker-outcomes ./internal/worker ^TestOracle(DispatchMatrix|ErrorPredicates|PydanticFormat|Backoff)$"
+	"cron ./internal/maintenance ^TestOracleCron(Valid|GetPrev|Due)$"
+	"url-guard ./internal/webhooks ^TestOracle(Classification|ValidateURLSyntax|Allowlist|ResolveAndValidate)$ x10"
+	"webhook-signatures ./internal/webhooks ^TestOracleDeliver$"
+	"observation-tree ./internal/observationtree ^TestOracle(UsefulSlug)?$ 5000"
 )
 
 selected() { [ -z "$only" ] || [[ $only == *",$1,"* ]]; }
@@ -38,7 +43,11 @@ for entry in "${areas[@]}"; do
 	selected "$area" || continue
 	ran=$((ran + 1))
 	n=$cases
-	[ -n "$cap" ] && [ "$n" -gt "$cap" ] && n=$cap
+	case $cap in
+	'') ;;
+	x*) n=$((cases * ${cap#x})) ;;
+	*) [ "$n" -le "$cap" ] || n=$cap ;;
+	esac
 	echo "== $area ($pkg, $n cases per target)"
 	HS_ORACLE=1 HS_ORACLE_CASES=$n go test -tags oracle -count=1 -timeout 60m -v -run "$run" "$pkg" \
 		-args -oracle.n="$n" -oracle.seed="$seed" 2>&1 | grep -E '^(=== RUN|--- |    .*(cases|seed|mismatch)|ok|FAIL|panic)'

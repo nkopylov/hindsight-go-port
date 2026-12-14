@@ -3,3 +3,4 @@
 # step and line are jq regexes (test/1) on the compare report's diff step and line.
 # id	what	step	line
 P2-DV-31	sql	document	^1 vs 0: SELECT document_id, attachment_hash, short_id, media_type, byte_size, storage_key, kind, filename FROM <schema>\.attachments WHERE bank_id = \$1 AND document_id = ANY\(\$2::text\[\]\) ORDER BY document_id, created_at$
+P5-DV-23	sql	.	^1 vs 0: SELECT id::text AS id, document_id, attachment_ids FROM <schema>\.memory_units WHERE bank_id = \$1 AND id = ANY\(\$2::uuid\[\]\)$

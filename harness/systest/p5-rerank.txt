@@ -1,0 +1,17 @@
+# P5.30 list (plan phase 5): the stories whose order, scores or trace come from the Cohere-style reranker stub, and
+# the failover chain. Pytest arguments, one per line, relative to harness/systest. No env patch: the servers start with
+# RERANKER_PROVIDER=siliconflow and the typesafe consolidation decision model configured, as in the v1.3.0 suite.
+tests/test_01_retain_and_recall.py
+tests/test_02_retrieval_strategies.py
+tests/test_03_token_budget.py
+tests/test_04_recall_budget.py
+tests/test_05_fact_types.py
+tests/test_06_tag_filtering.py
+tests/test_07_temporal.py
+tests/test_08_extreme_dates.py
+tests/test_09_min_scores.py
+tests/test_17_time_window.py
+tests/test_19_over_cap_query.py
+tests/test_19_reranker_failover.py
+tests/test_27_observations_in_recall.py
+tests/test_95_model_call_traces.py

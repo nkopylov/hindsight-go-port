@@ -13,11 +13,13 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyre"
 	"github.com/nkopylov/hindsight-go-port/internal/recall"
 	"github.com/nkopylov/hindsight-go-port/internal/recall/pipeline"
 	"github.com/nkopylov/hindsight-go-port/internal/rerank"
+	"github.com/nkopylov/hindsight-go-port/internal/rerank/cohere"
 	"github.com/nkopylov/hindsight-go-port/internal/temporal"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
@@ -185,12 +187,18 @@ func (b *fakeBanks) RaiseIfBankDeleted(_ context.Context, bankID string) error {
 	return nil
 }
 
-type countingModel struct{ calls int }
+type countingModel struct {
+	calls int
+	err   error
+}
 
 func (m *countingModel) ProviderName() string { return "counting" }
 
 func (m *countingModel) Predict(_ context.Context, pairs [][2]string) ([]float64, error) {
 	m.calls++
+	if m.err != nil {
+		return nil, m.err
+	}
 	out := make([]float64, len(pairs))
 	for i := range out {
 		out[i] = 1 - float64(i)/float64(len(pairs)+1)
@@ -344,6 +352,33 @@ func TestPortedErrorPropagation(t *testing.T) {
 	h.banks.exists = false
 	if _, err = h.run(t, "alpha"); err == nil || err.Error() != engine.BankNotFound("b").Error() {
 		t.Errorf("deleted bank: %v", err)
+	}
+}
+
+func TestSearchErrorKeepsItsCause(t *testing.T) {
+	h := newHarness(t)
+	h.mem.rows = rows("a")
+	for _, c := range []struct {
+		err       error
+		transient bool
+	}{
+		{&cohere.StatusError{Code: 503}, true},
+		{&cohere.StatusError{Code: 401}, false},
+		{context.DeadlineExceeded, true},
+		{errors.New("bad scores"), false},
+	} {
+		h.model.err = c.err
+		_, err := h.run(t, "alpha")
+		var se *pipeline.SearchError
+		if !errors.As(err, &se) {
+			t.Fatalf("%v: got %v", c.err, err)
+		}
+		if got := llm.IsTransientRemoteError(err); got != c.transient {
+			t.Errorf("%v: transient %v", c.err, got)
+		}
+		if errors.Is(err, c.err) {
+			t.Errorf("%v: the cause is matched as the error itself", c.err)
+		}
 	}
 }
 
