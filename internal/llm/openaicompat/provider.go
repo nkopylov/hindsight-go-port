@@ -114,20 +114,26 @@ func OptionsFromConfig(c *config.StaticConfig) (Options, error) {
 	if o.ExtraBody, err = jsonObject(c.LLMExtraBody); err != nil {
 		return o, err
 	}
-	headers, err := jsonObject(c.LLMDefaultHeaders)
-	if err != nil {
+	if o.DefaultHeaders, err = headerList(c.LLMDefaultHeaders); err != nil {
 		return o, err
 	}
-	if headers != nil {
-		for k, v := range headers.All() {
-			s, ok := v.(string)
-			if !ok {
-				return o, fmt.Errorf("LLM default header %q must be a string", k)
-			}
-			o.DefaultHeaders = append(o.DefaultHeaders, [2]string{k, s})
-		}
-	}
 	return o, nil
+}
+
+func headerList(raw config.JSON) ([][2]string, error) {
+	headers, err := jsonObject(raw)
+	if headers == nil || err != nil {
+		return nil, err
+	}
+	var out [][2]string
+	for k, v := range headers.All() {
+		s, ok := v.(string)
+		if !ok {
+			return nil, fmt.Errorf("LLM default header %q must be a string", k)
+		}
+		out = append(out, [2]string{k, s})
+	}
+	return out, nil
 }
 
 func jsonObject(raw config.JSON) (*pyjson.OrderedMap, error) {

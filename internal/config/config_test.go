@@ -158,6 +158,7 @@ func TestLoadRefusals(t *testing.T) {
 		{"HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES=banks_needing_consolidation"},
 		{"HINDSIGHT_API_PASSAGE_EMBEDDINGS_PROVIDER=openai"},
 		{`HINDSIGHT_API_LLM_EXTRA_BODY={"t": Infinity}`},
+		{"HINDSIGHT_API_LLM_PROVIDER=anthropic", "ANTHROPIC_FEDERATION_RULE_ID=fdrl_1"},
 	}
 	for _, env := range refused {
 		var ue *UnsupportedError

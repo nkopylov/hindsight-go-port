@@ -261,7 +261,7 @@ var inertExtensions = []string{"HINDSIGHT_API_VECTOR_EXTENSION", "HINDSIGHT_API_
 
 var sidePrefixes = []string{"HINDSIGHT_API_QUERY_EMBEDDINGS_", "HINDSIGHT_API_PASSAGE_EMBEDDINGS_", "HINDSIGHT_API_KB_TEXT_EMBEDDINGS_"}
 
-// checkSupported refuses settings that have no "off" equivalent the port can honour (DV-09, DV-19).
+// checkSupported refuses settings that have no "off" equivalent the port can honour (DV-09, DV-19, P5-DV-22).
 func checkSupported(c *Config, environ []string) error {
 	s := &c.Static
 	if s.VectorExtension != "pgvector" {
@@ -274,6 +274,9 @@ func checkSupported(c *Config, environ []string) error {
 		return &UnsupportedError{Msg: fmt.Sprintf("HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS=%d (only 0 or >= %d)", n, vectorIndexLazyCeiling)}
 	}
 	p := newParser(environ)
+	if s.LLMProvider == "anthropic" && (s.LLMAPIKey == nil || *s.LLMAPIKey == "") && p.vars["ANTHROPIC_FEDERATION_RULE_ID"] != "" {
+		return &UnsupportedError{Msg: "ANTHROPIC_FEDERATION_RULE_ID (Workload Identity Federation; set HINDSIGHT_API_LLM_API_KEY)"}
+	}
 	names := make([]string, 0, len(p.vars))
 	for k := range p.vars {
 		names = append(names, k)

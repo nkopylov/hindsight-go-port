@@ -266,6 +266,7 @@ func TestOracleRefusals(t *testing.T) {
 		{"HINDSIGHT_API_HTTP_EXTENSION=mypkg.http:Ext"},
 		{"HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES=mental_models_with_cron"},
 		{"HINDSIGHT_API_QUERY_EMBEDDINGS_OPENAI_MODEL=other-model"},
+		{"HINDSIGHT_API_LLM_PROVIDER=anthropic", "HINDSIGHT_API_LLM_API_KEY=", "ANTHROPIC_FEDERATION_RULE_ID=fdrl_1"},
 	} {
 		env := with(prodEnv, extra...)
 		py, err := pyFromEnv(t, o, env)

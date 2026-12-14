@@ -1,5 +1,6 @@
-// Command hsfakellm is the deterministic OpenAI-compatible LLM and embeddings upstream for
-// LLM-free harness runs (decision D13): hsreplay --mode record --upstream <its URL>.
+// Command hsfakellm is the deterministic LLM (chat completions and Anthropic Messages) and
+// embeddings upstream for LLM-free harness runs (decision D13): hsreplay --mode record --upstream
+// <its URL>. With -relay it only translates Messages requests for another chat upstream.
 package main
 
 import (
@@ -29,6 +30,7 @@ func main() {
 	verbose := flag.Bool("v", false, "log every request kind and fault")
 	holdFile := flag.String("hold-file", "", "while this file exists, chat requests whose body contains -hold-match wait (each held request appends a line to FILE.held)")
 	holdMatch := flag.String("hold-match", "", "substring of the chat request body that -hold-file holds")
+	relay := flag.String("relay", "", "chat-completions base URL ending in /v1 that answers instead: /v1/messages is translated for it, every other request passed on")
 	flag.Parse()
 	if (*holdFile == "") != (*holdMatch == "") {
 		log.Fatal("hsfakellm: -hold-file and -hold-match go together")
@@ -46,6 +48,11 @@ func main() {
 		log.Fatalf("hsfakellm: %v", err)
 	}
 	h := s.Handler()
+	if *relay != "" {
+		if h, err = fakellm.Relay(*relay); err != nil {
+			log.Fatalf("hsfakellm: -relay: %v", err)
+		}
+	}
 	if *holdFile != "" {
 		h = holding(h, *holdFile, *holdMatch)
 	}
@@ -70,7 +77,7 @@ func main() {
 // recorded in file.held when it starts waiting.
 func holding(next http.Handler, file, match string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if !strings.HasSuffix(r.URL.Path, "/chat/completions") {
+		if !strings.HasSuffix(r.URL.Path, "/chat/completions") && !strings.HasSuffix(r.URL.Path, "/messages") {
 			next.ServeHTTP(w, r)
 			return
 		}

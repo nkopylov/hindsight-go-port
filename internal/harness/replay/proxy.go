@@ -384,10 +384,12 @@ func (p *Proxy) Stats() Stats {
 	return st
 }
 
-// Handler serves /v1/chat/completions, /v1/embeddings and /_ctl/*.
+// Handler serves /v1/chat/completions, Anthropic's /v1/messages (both the "chat" endpoint of the
+// log and the store), /v1/embeddings and /_ctl/*.
 func (p *Proxy) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /v1/chat/completions", p.handleChat)
+	mux.HandleFunc("POST /v1/messages", p.handleChat)
 	mux.HandleFunc("POST /v1/embeddings", p.handleEmbeddings)
 	mux.HandleFunc("POST /_ctl/session", func(w http.ResponseWriter, r *http.Request) {
 		var req struct {
@@ -566,7 +568,11 @@ func (p *Proxy) handleChat(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
-	ck, err := CanonicalChat(body)
+	canonical := CanonicalChat
+	if r.URL.Path == "/v1/messages" {
+		canonical = CanonicalMessages
+	}
+	ck, err := canonical(body)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
@@ -651,7 +657,7 @@ func (p *Proxy) handleChat(w http.ResponseWriter, r *http.Request) {
 }
 
 func (p *Proxy) recordChat(c *call, entry *LogEntry, sc *scope, ck *ChatKey, body []byte) {
-	up, err := p.opts.Upstream.Do(c.r.Context(), "/chat/completions", body)
+	up, err := p.opts.Upstream.Do(c.r.Context(), strings.TrimPrefix(c.r.URL.Path, "/v1"), body)
 	if c.r.Context().Err() != nil {
 		err = errClientAbort
 	}

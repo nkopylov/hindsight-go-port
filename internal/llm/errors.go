@@ -73,10 +73,12 @@ func (e *ResponseError) Error() string   { return e.Msg }
 func (e *ResponseError) PyClass() string { return "ProviderResponseError" }
 
 // StatusError is an HTTP error response from an upstream. Class is the SDK exception class it
-// maps to (BadRequestError, AuthenticationError, RateLimitError, InternalServerError, ...).
+// maps to (BadRequestError, AuthenticationError, RateLimitError, InternalServerError, ...), SDK the
+// client library that class belongs to ("": openai).
 type StatusError struct {
 	Status int
 	Class  string
+	SDK    string
 	Msg    string
 	Err    error
 }

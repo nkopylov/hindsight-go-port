@@ -1,7 +1,7 @@
-// Package fakellm is a deterministic OpenAI-compatible upstream for LLM-free harness runs (D13):
+// Package fakellm is a deterministic LLM upstream for LLM-free harness runs (D13):
 // /v1/chat/completions answers retain fact extraction, consolidation and the startup probe with
-// schema-valid JSON built from the request content, and /v1/embeddings answers with the
-// harness/devstub vectors. The same request always gets the same bytes; faults are injected by a
+// schema-valid JSON built from the request content, /v1/messages answers the same requests made
+// through Anthropic's Messages API, and /v1/embeddings answers with the harness/devstub vectors. The same request always gets the same bytes; faults are injected by a
 // [[fake-fault:...]] marker in a message, the X-Fake-Fault header or a server-wide default.
 package fakellm
 
@@ -77,25 +77,35 @@ func (s *Server) logf(format string, args ...any) {
 	}
 }
 
-// Handler serves /v1/chat/completions and /v1/embeddings (with or without the /v1 prefix).
+// Handler serves /v1/chat/completions, /v1/messages and /v1/embeddings (with or without the /v1
+// prefix).
 func (s *Server) Handler() http.Handler {
+	messages := Messages(http.HandlerFunc(s.serve))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		path := strings.TrimPrefix(strings.TrimRight(r.URL.Path, "/"), "/v1")
-		if r.Method != http.MethodPost || (path != "/chat/completions" && path != "/embeddings") {
-			writeError(w, http.StatusNotFound, "fake: no route "+r.Method+" "+r.URL.Path)
+		if r.Method == http.MethodPost && strings.TrimPrefix(strings.TrimRight(r.URL.Path, "/"), "/v1") == "/messages" {
+			messages.ServeHTTP(w, r)
 			return
 		}
-		body, err := io.ReadAll(r.Body)
-		if err != nil {
-			writeError(w, http.StatusBadRequest, err.Error())
-			return
-		}
-		if path == "/embeddings" {
-			s.embeddings(w, r, body)
-			return
-		}
-		s.chat(w, r, body)
+		s.serve(w, r)
 	})
+}
+
+func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
+	path := strings.TrimPrefix(strings.TrimRight(r.URL.Path, "/"), "/v1")
+	if r.Method != http.MethodPost || (path != "/chat/completions" && path != "/embeddings") {
+		writeError(w, http.StatusNotFound, "fake: no route "+r.Method+" "+r.URL.Path)
+		return
+	}
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if path == "/embeddings" {
+		s.embeddings(w, r, body)
+		return
+	}
+	s.chat(w, r, body)
 }
 
 func writeJSON(w http.ResponseWriter, status int, body []byte) {

@@ -19,12 +19,16 @@ func (u *Usage) add(o *Usage) {
 	u.Cost += o.Cost
 }
 
-// parseUsage reads an OpenAI-style usage object; nil if absent or malformed.
+// parseUsage reads an OpenAI-style or Anthropic usage object; nil if absent or malformed.
 func parseUsage(raw []byte) *Usage {
 	var u struct {
 		PromptTokens            int64   `json:"prompt_tokens"`
 		CompletionTokens        int64   `json:"completion_tokens"`
 		TotalTokens             int64   `json:"total_tokens"`
+		InputTokens             int64   `json:"input_tokens"`
+		OutputTokens            int64   `json:"output_tokens"`
+		CacheReadInputTokens    int64   `json:"cache_read_input_tokens"`
+		CacheWriteInputTokens   int64   `json:"cache_creation_input_tokens"`
 		Cost                    float64 `json:"cost"`
 		CompletionTokensDetails *struct {
 			ReasoningTokens int64 `json:"reasoning_tokens"`
@@ -32,6 +36,9 @@ func parseUsage(raw []byte) *Usage {
 	}
 	if len(raw) == 0 || string(raw) == "null" || json.Unmarshal(raw, &u) != nil {
 		return nil
+	}
+	if in := u.InputTokens + u.CacheReadInputTokens + u.CacheWriteInputTokens; in+u.OutputTokens > 0 {
+		u.PromptTokens, u.CompletionTokens, u.TotalTokens = in, u.OutputTokens, in+u.OutputTokens
 	}
 	out := &Usage{PromptTokens: u.PromptTokens, CompletionTokens: u.CompletionTokens, TotalTokens: u.TotalTokens, Cost: u.Cost}
 	if u.CompletionTokensDetails != nil {

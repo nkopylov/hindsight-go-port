@@ -16,7 +16,8 @@ import (
 // call held to the turn's response schema, with the functions declared in the system prompt. A
 // reply that breaks the schema is re-asked once (two attempts each, the second only after
 // OutputTooLongError); a reply still broken after that, or prose the provider could not parse,
-// is a turn without calls.
+// is a turn without calls. A PrefixCacher gets one reply schema for every turn of a conversation
+// (any declared function) and a cache marker on what the next turn sends again.
 func (p *Provider) CallWithTools(ctx context.Context, tp ToolCallParams) (*ToolCallResult, error) {
 	if tp.Scope == "" {
 		tp.Scope = "tools"
@@ -29,11 +30,17 @@ func (p *Provider) CallWithTools(ctx context.Context, tp ToolCallParams) (*ToolC
 	if len(tp.DeclaredTools) > 0 {
 		declared = definitions(tp.DeclaredTools)
 	}
-	held, err := toolschema.ResponseSchema(tools, tp.ToolChoice)
+	pc, ok := p.Impl.(PrefixCacher)
+	oneShape := ok && pc.CachesMarkedPrefix()
+	replyTools, replyChoice := tools, tp.ToolChoice
+	if oneShape {
+		replyTools, replyChoice = declared, ToolChoice{Mode: ToolChoiceRequired}
+	}
+	held, err := toolschema.ResponseSchema(replyTools, replyChoice)
 	if err != nil {
 		return nil, err
 	}
-	request, err := toolschema.TurnRequest(tools, tp.ToolChoice, false)
+	request, err := toolschema.TurnRequest(tools, tp.ToolChoice, oneShape)
 	if err != nil {
 		return nil, err
 	}
@@ -41,8 +48,12 @@ func (p *Provider) CallWithTools(ctx context.Context, tp ToolCallParams) (*ToolC
 	for _, m := range tp.Messages {
 		raw = append(raw, messageDict(m))
 	}
-	raw = append(raw, objectOf("role", "user", "content", request))
-	text, err := textMessages(toolschema.AsTextMessages(raw, declared, false))
+	if oneShape {
+		raw = toolschema.WithCachedTurnRequest(toolschema.AsTextMessages(raw, declared, true), request)
+	} else {
+		raw = toolschema.AsTextMessages(append(raw, objectOf("role", "user", "content", request)), declared, false)
+	}
+	text, err := textMessages(raw)
 	if err != nil {
 		return nil, err
 	}
@@ -85,7 +96,7 @@ func (p *Provider) CallWithTools(ctx context.Context, tp ToolCallParams) (*ToolC
 		} else if reply, err = pyjson.Dumps(res.Content, pyjson.Options{}); err != nil {
 			return nil, err
 		}
-		if calls, err = toolschema.CallsFromReply(&reply, tools, tp.ToolChoice); err != nil {
+		if calls, err = toolschema.CallsFromReply(&reply, tools, replyChoice); err != nil {
 			return nil, err
 		}
 		violation := toolschema.ReplyViolation(&reply, calls, tools)
@@ -238,12 +249,18 @@ func textMessages(raw []any) ([]Message, error) {
 		m := r.(*pyjson.OrderedMap)
 		role, _ := m.Get("role")
 		content, _ := m.Get("content")
-		rs, ok1 := role.(string)
-		cs, ok2 := content.(string)
-		if !ok1 || !ok2 {
-			return nil, fmt.Errorf("llm: tool turn message %d has non-text content (P2-DV-6)", i)
+		rs, ok := role.(string)
+		switch c := content.(type) {
+		case string:
+			out[i] = Message{Role: rs, Content: c}
+		case []any:
+			out[i] = Message{Role: rs, Parts: c}
+		default:
+			ok = false
 		}
-		out[i] = Message{Role: rs, Content: cs}
+		if !ok {
+			return nil, fmt.Errorf("llm: tool turn message %d has no content (P2-DV-6)", i)
+		}
 	}
 	return out, nil
 }

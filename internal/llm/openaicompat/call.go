@@ -255,7 +255,7 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 			if err != nil {
 				return llm.Result{}, classed(err)
 			}
-			result, err = l.validate(p, value)
+			result, err = Validated(p, value)
 			if err != nil {
 				return llm.Result{}, err
 			}
@@ -272,20 +272,10 @@ func (l *LLM) Call(ctx context.Context, p llm.CallParams) (llm.Result, error) {
 	return llm.Result{}, errors.New("LLM call failed after all retries with no exception captured")
 }
 
-func (l *LLM) validate(p llm.CallParams, value any) (any, error) {
-	if p.SkipValidation {
-		return value, nil
-	}
-	if m, ok := p.ResponseFormat.(Model); ok {
-		return m.Validate(value)
-	}
-	return value, nil
-}
-
 // recovered answers a tool_use_failed 400 with the tool call it carried; it is traced as a
 // success with no tokens.
 func (l *LLM) recovered(ctx context.Context, p llm.CallParams, converted *pyjson.OrderedMap, start time.Time) (llm.Result, error) {
-	result, err := l.validate(p, converted)
+	result, err := Validated(p, converted)
 	if err != nil {
 		return llm.Result{}, err
 	}

@@ -274,7 +274,7 @@ func messagesValue(msgs []llm.Message) []any {
 	for i, m := range msgs {
 		o := pyjson.NewOrderedMap()
 		o.Set("role", m.Role)
-		o.Set("content", m.Content)
+		o.Set("content", m.ContentValue())
 		out[i] = o
 	}
 	return out

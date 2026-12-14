@@ -5,14 +5,25 @@ package llm
 
 import "context"
 
-// Message is one chat message. Content is always text (P2-DV-6). In a tool-calling conversation
+// Message is one chat message. Callers send text (P2-DV-6). In a tool-calling conversation
 // an assistant message may carry the calls it made and a "tool" message the id of the call it
 // answers.
 type Message struct {
-	Role       string     `json:"role"`
-	Content    string     `json:"content"`
+	Role    string `json:"role"`
+	Content string `json:"content"`
+	// Parts, when set, is the content as text parts and Content is unused: the turns of a tool
+	// conversation sent to a PrefixCacher.
+	Parts      []any      `json:"-"`
 	ToolCalls  []ToolCall `json:"-"`
 	ToolCallID string     `json:"-"`
+}
+
+// ContentValue is the content as a JSON value: the parts when set, else the text.
+func (m Message) ContentValue() any {
+	if m.Parts != nil {
+		return m.Parts
+	}
+	return m.Content
 }
 
 // ResponseFormat is a structured-output request; providers type-assert to the concrete formats
@@ -61,6 +72,10 @@ type Interface interface {
 	SupportsAttemptScopedConcurrency() bool
 	Cleanup() error
 }
+
+// PrefixCacher is an implementation that caches the prompt up to a cache_control marker on a content
+// part, and keeps that cache only while the response schema stays the same.
+type PrefixCacher interface{ CachesMarkedPrefix() bool }
 
 // Result is one call's response and cost. Content is the text, or the parsed JSON value (nil,
 // bool, string, int64, *big.Int, float64, []any, *pyjson.OrderedMap) when a ResponseFormat was

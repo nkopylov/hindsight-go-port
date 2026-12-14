@@ -131,6 +131,11 @@ type chunkInput struct {
 
 var tokenLimitKeywords = []string{"max_tokens", "max_completion_tokens", "maximum context", "token limit", "context length"}
 
+func isOpenAIBadRequest(err error) bool {
+	se, ok := pyOuter(err).(*llm.StatusError)
+	return PyClassName(err) == "BadRequestError" && (!ok || se.SDK == "")
+}
+
 func (x *Extractor) badRequest(err error) error {
 	lower := pyfmt.Lower(err.Error())
 	for _, k := range tokenLimitKeywords {
@@ -179,7 +184,7 @@ func (x *Extractor) fromChunk(ctx context.Context, p *prepared, text string, in 
 			StrictSchema: &strict, MaxCompletionTokens: &maxTokens, InitialBackoff: &ib, MaxBackoff: &mb, SkipValidation: true,
 		})
 		if err != nil {
-			if PyClassName(err) == "BadRequestError" {
+			if isOpenAIBadRequest(err) {
 				return nil, usage, x.badRequest(err)
 			}
 			return nil, usage, err
