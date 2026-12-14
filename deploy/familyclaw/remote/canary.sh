@@ -22,6 +22,9 @@ idle() { # until the bank has no pending or processing operation, at most $1 s
 		sleep 1
 	done
 }
+shift_phase() { # the workers poll every 0.5 s: without a changing pause before each submit the same one wins every try
+	sleep "0.$(($1 * 13 % 50 + 10))"
+}
 by() { # by TYPE WORKER: completed operations of TYPE in the bank by WORKER (go) or anyone else (python)
 	if [ "$2" = go ]; then cond="worker_id = '$go_worker'"; else cond="worker_id <> '$go_worker'"; fi
 	ro "SELECT count(*) FROM async_operations WHERE bank_id = '$bank' AND operation_type = '$1' AND status = 'completed' AND $cond"
@@ -34,6 +37,7 @@ stamp=$(date -u +%Y%m%dT%H%M%SZ)
 i=0
 while [ "$i" -lt "$tries" ]; do
 	i=$((i + 1))
+	shift_phase "$i"
 	doc=canary-$stamp-$i
 	msgs=$(printf '[{"role":"user","content":"User: canary %s: the deploy check on familyclaw stored this note number %s.","timestamp":"%s"},{"role":"assistant","content":"Assistant: noted.","timestamp":"%s"}]' \
 		"$stamp" "$i" "$(date -u +%FT%TZ)" "$(date -u +%FT%TZ)" | sed 's/"/\\"/g')
@@ -75,6 +79,7 @@ body=$(printf '{"id":"canary","name":"Deploy canary","source_query":"canary %s: 
 j=0
 while [ "$j" -lt "$tries" ] && [ "$(by refresh_mental_model go)" = 0 ]; do
 	j=$((j + 1))
+	shift_phase "$j"
 	op=$(curl -s --max-time 60 -X POST -H 'Content-Type: application/json' -H 'User-Agent: hindsight-canary' -d "$body" \
 		"$models$path" | sed -n 's/.*"operation_id": *"\([^"]*\)".*/\1/p')
 	[ -n "$op" ] || {
