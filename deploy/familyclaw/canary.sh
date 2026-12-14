@@ -1,7 +1,8 @@
 #!/bin/sh
-# Deploy canary on familyclaw (G6.D3, P6.2): retains into bank hs-canary through hsfront until the Go worker has run
-# a retain and a consolidation of the bank and an observation exists, an observation,world recall of the last note
-# finds it, then the bank is deleted. Uses the production LLM (a few gpt-6-luna and embeddings calls).
+# Deploy canary on familyclaw (G6.D3, P6.2, DF4.1): retains into bank hs-canary through hsfront until the Go worker
+# has run a retain and a consolidation of the bank and an observation exists, an observation,world recall of the last
+# note finds it, a mental model about the note is refreshed until the Go worker has run a refresh, then the bank is
+# deleted. Uses the production LLM (a few gpt-6-luna and embeddings calls, about five more per refresh).
 # Usage: deploy/familyclaw/canary.sh [--dry-run] [TRIES]
 set -eu
 kit=$(cd "$(dirname "$0")" && pwd)

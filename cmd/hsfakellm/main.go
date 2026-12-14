@@ -32,6 +32,7 @@ func main() {
 	holdFile := flag.String("hold-file", "", "while this file exists, chat requests whose body contains -hold-match wait (each held request appends a line to FILE.held)")
 	holdMatch := flag.String("hold-match", "", "substring of the chat request body that -hold-file holds")
 	relay := flag.String("relay", "", "chat-completions base URL ending in /v1 that answers instead: /v1/messages and /v1/models/{model}:generateContent are translated for it, every other request passed on")
+	reflect := flag.Bool("reflect", false, "answer reflect's turns too (mental-model refreshes included): its searches run with the question, its answer lists the memories found")
 	flag.Parse()
 	if (*holdFile == "") != (*holdMatch == "") {
 		log.Fatal("hsfakellm: -hold-file and -hold-match go together")
@@ -49,6 +50,9 @@ func main() {
 		log.Fatalf("hsfakellm: %v", err)
 	}
 	h := s.Handler()
+	if *reflect {
+		h = s.WithReflect()
+	}
 	if *relay != "" {
 		if h, err = fakellm.Relay(*relay); err != nil {
 			log.Fatalf("hsfakellm: -relay: %v", err)

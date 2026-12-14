@@ -1,8 +1,8 @@
 # familyclaw deploy kit (D14 hybrid)
 
 ```
-Hermes ─► hsfront 127.0.0.1:8888 ─► Go hindsight-api 127.0.0.1:8890 ──┐ (worker: ported types only, id familyclaw-go)
-                     └─ Go answered 501 ─► Python 1.3.0 127.0.0.1:8889 ┤ (worker: everything else; starts pg0)
+Hermes ─► hsfront 127.0.0.1:8888 ─► Go hindsight-api 127.0.0.1:8890 ──┐ (worker: every type it runs, id familyclaw-go)
+                     └─ Go answered 501 ─► Python 1.3.0 127.0.0.1:8889 ┤ (worker: every type; starts pg0)
                                                                        └─► pg0 127.0.0.1:5432 "hindsight"
 ```
 
@@ -14,7 +14,7 @@ Everything runs from the Mac, from the repo root. `ssh familyclaw` (root) goes t
 | `deploy/familyclaw/install.sh [--dry-run]` | Builds linux/amd64 into `out/deploy/<stamp>` (stamp = commit, plus `-dirty-<hash>` when `cmd/`, `internal/`, `go.mod` or `go.sum` has local changes). Then a read-only preflight and the upload to `/root/hindsight-df/<stamp>`. Then the `pg_dump -Fc` backup `/root/backups/hindsight/hindsight-<ts>-pre-<stamp>.dump`, checked with `pg_restore --list`. Then the activation: release in `~openclaw/.hindsight-go/releases/<stamp>` with `current` pointing at it, units, the Python port drop-in, and restarts Python → Go → hsfront. It checks `/healthz` and a recall on `family` that Go must serve. A failed activation runs the rollback. Running it again with the same build is idempotent. |
 | `deploy/familyclaw/status.sh [--expect hybrid\|python] [--hours 24]` | Shows units, health, release, last backup and memory. Then queue and consolidation lag (`remote/status.sql`, read-only) and the hsfront log: requests per side, 5xx, replays per route. With `--expect`, it exits 1 on a mismatch or on a failed operation in the window. |
 | `deploy/familyclaw/pin.sh [--dry-run] 'ROUTES'` | Sends the listed routes straight to Python, without trying Go, and restarts hsfront only. ROUTES is comma-separated `METHOD TEMPLATE`, as in the hsfront log's `method` and `route`. `''` unpins all. The list is checked with `hsfront -check` before the restart. If hsfront is not healthy within 60 s, the previous list comes back. A deploy keeps the list. |
-| `deploy/familyclaw/canary.sh [--dry-run] [TRIES]` | Retains into bank `hs-canary` through hsfront until the Go worker has run one retain and one consolidation of it (up to TRIES, default 8; the two workers race for each row). An observation must exist, an `observation,world` recall of the last note must find it, and the bank is deleted. Uses the production LLM (a few calls). |
+| `deploy/familyclaw/canary.sh [--dry-run] [TRIES]` | Retains into bank `hs-canary` through hsfront until the Go worker has run one retain and one consolidation of it (up to TRIES, default 8; the two workers race for each row). An observation must exist and an `observation,world` recall of the last note must find it. Then it creates a mental model about the note and refreshes it until the Go worker has run one refresh that wrote content (up to TRIES again). The bank is deleted at the end. Uses the production LLM (a few calls, about five more per refresh). |
 | `deploy/familyclaw/rollback.sh [--dry-run]` | Stops and disables hsfront and Go and removes the drop-in. Python then serves `:8888` again. The DB is not touched. |
 
 On the server:
@@ -86,7 +86,8 @@ deploy/familyclaw/canary.sh                        # hs-canary: Go retain, Go co
 deploy/familyclaw/status.sh --expect hybrid --hours 1
 ```
 
-- The Go journal says `Worker claims only operation types retain, graph_maintenance, consolidation`
+- The Go journal says `Worker claims only operation types retain, graph_maintenance, consolidation` (since DF4.1 also
+  `refresh_mental_model, webhook_delivery`)
   (`ssh familyclaw "journalctl -u hindsight-go -o cat | grep 'Worker claims' | tail -n 1"`).
 - `status.sh --hours 1` shows `ops_done_window_go_consolidation` (the canary's at least), `ops_failed_window 0`, and
   no `ops_processing_oldest_s_*` above a few minutes.
@@ -104,10 +105,48 @@ ssh familyclaw "rm -f /home/openclaw/.hindsight-go/worker.env && systemctl resta
 `HINDSIGHT_GO_WORKER_SKIP_TYPES` is a comma-separated list of operation types, empty by default, that the Go worker
 leaves out of its claim. It needs `HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY=true`, and Go refuses to start with a type
 its claim does not have. The unit reads `worker.env` if it exists, and deploys keep the file. `status.sh` shows it as
-`go_worker_skip_types`. The Go journal then says `Worker claims only operation types retain, graph_maintenance`. A
+`go_worker_skip_types`. The Go journal then names the claim without `consolidation`. A
 consolidation Go was running when it restarted is finished in Go's shutdown drain or handed back, and Python runs
 everything queued after that.
 
 Full rollback: `deploy/familyclaw/rollback.sh`. Python serves `:8888` alone, Go and hsfront are stopped, and the DB is
 not touched. If Go left rows `processing`, it prints the `decommission-worker familyclaw-go` command. Python then
 runs every type, consolidation included.
+
+## Refresh and delivery switch (DF4.1)
+
+The release that adds `refresh_mental_model` and `webhook_delivery` to `worker.PortedOnly()` makes the Go worker claim
+them next to Python's worker. `hsstress handover8` checks both directions, with `kill -9` in the middle
+(`docs/reports/dogfood/DF4.1.md`). The steps are those of the consolidation switch:
+
+1. Pre-checks 1, 2, 4 and 5 above. `status.sh` must also show no `ops_processing_oldest_s_refresh_mental_model` above
+   600 and no old `ops_processing_oldest_s_webhook_delivery`.
+2. `install.sh`, then `status.sh --expect hybrid`, `canary.sh` (its `canary_refreshes` line must have `go 1` or more)
+   and `status.sh --expect hybrid --hours 1`, which shows `ops_done_window_go_refresh_mental_model`.
+3. The Go journal says `Worker claims only operation types retain, graph_maintenance, consolidation,
+   refresh_mental_model, webhook_delivery`.
+
+The canary sends no webhook: production has none. A worker killed during a delivery leaves the row to its own next
+start, which sends it again under the same `X-Hindsight-Delivery-Id`, as Python does.
+
+Pin both back to Python: the `worker.env` command above with
+`HINDSIGHT_GO_WORKER_SKIP_TYPES=refresh_mental_model,webhook_delivery`.
+
+Task types that only Python's worker runs: `file_convert_retain` and the retain it queues (`_file_metadata` in the
+payload), `import_documents`, `export_documents`, `export_bank`, `import_bank`, `clone_bank`,
+`vector_index_maintenance`, `knowledge_ingest`. No request to `:8888` queues one with the production env, as long as:
+
+- no route of theirs is pinned to Python (`pin.sh`): file retain, document transfer, bank transfer, clone, knowledge
+  banks. Go answers these 404; Python would queue the task;
+- `HINDSIGHT_API_KB_INGEST_STRATEGIES` stays unset. MCP is served by Python, and its `ingest_knowledge_text` queues a
+  `knowledge_ingest` only for a file that an ingestion strategy splits;
+- `HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS` stays unset.
+
+Python's own port `:8889` (loopback) still accepts all of them. Before Python is removed, this read-only query must
+return no row:
+
+```
+SELECT operation_type, status, count(*) FROM async_operations
+WHERE operation_type NOT IN ('retain', 'batch_retain', 'graph_maintenance', 'consolidation', 'refresh_mental_model', 'webhook_delivery')
+   OR task_payload ? '_file_metadata' GROUP BY 1, 2;
+```

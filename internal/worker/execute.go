@@ -50,6 +50,8 @@ var ported = []portedTask{
 	{operationType: "retain", taskType: "batch_retain", unportedPayloadKeys: []string{"_file_metadata"}, run: (*Executor).batchRetain},
 	{operationType: "graph_maintenance", taskType: "graph_maintenance", run: (*Executor).graphMaintenance},
 	{operationType: "consolidation", taskType: "consolidation", run: (*Executor).runConsolidation, completes: true},
+	{operationType: "refresh_mental_model", taskType: "refresh_mental_model", run: (*Executor).runRefresh, completes: true},
+	{operationType: "webhook_delivery", taskType: "webhook_delivery", run: (*Executor).webhookDelivery},
 }
 
 // PortedOnly is the claim of a worker that shares the queue with one running every task type:
@@ -67,12 +69,11 @@ func PortedOnly() *queue.Allow {
 	return a
 }
 
-// notPorted are the task types the engine runs that this port does not run yet (phase 4).
+// notPorted are the task types the engine runs that this port does not run (D9, DV-09).
 var notPorted = []string{"file_convert_retain", "import_documents", "export_documents", "export_bank", "import_bank",
-	"clone_bank", "vector_index_maintenance", "refresh_mental_model",
-	"knowledge_ingest"}
+	"clone_bank", "vector_index_maintenance", "knowledge_ingest"}
 
-// NotPortedError is a claimed task of a type this port does not run yet.
+// NotPortedError is a claimed task of a type this port does not run.
 type NotPortedError struct{ Type string }
 
 func (e *NotPortedError) Error() string   { return fmt.Sprintf("task type %s is not ported yet", e.Type) }
@@ -88,7 +89,7 @@ type Executor struct {
 	Banks      *banks.Service
 	Retain     *entry.Service
 	GraphMaint *graphmaint.Job
-	// RefreshMentalModel is nil until mental-model refresh is ported: the task then fails as not ported.
+	// RefreshMentalModel runs refresh_mental_model tasks; nil fails them as not ported.
 	RefreshMentalModel MentalModelRefresher
 	// Consolidation runs consolidation tasks; nil fails them as not ported.
 	Consolidation *consolidation.Runner
@@ -209,12 +210,6 @@ func (x *Executor) runTask(ctx context.Context, t *Task, taskType, opID string) 
 		if err = ported[i].run(x, ctx, t, opID); err == nil && ported[i].completes {
 			return "completed", nil
 		}
-	case taskType == "refresh_mental_model" && x.RefreshMentalModel != nil:
-		if err = x.RefreshMentalModel(ctx, t, opID); err == nil {
-			return "completed", nil
-		}
-	case taskType == "webhook_delivery":
-		err = x.webhookDelivery(ctx, t)
 	case slices.Contains(notPorted, taskType):
 		err = &NotPortedError{Type: taskType}
 	default:
@@ -525,19 +520,17 @@ func (x *Executor) graphMaintenance(ctx context.Context, t *Task, opID string) e
 	return err
 }
 
-// ExecutableOnly is PortedOnly plus the task types this worker runs that the deployed claim does
-// not list yet (webhook_delivery, before its mixed-fleet check).
-func ExecutableOnly() *queue.Allow {
-	a := PortedOnly()
-	for _, t := range []string{"webhook_delivery"} {
-		if !slices.Contains(a.OperationTypes, t) {
-			a.OperationTypes = append(a.OperationTypes, t)
-		}
+// ExecutableOnly is every task type this worker runs; the deployed claim, PortedOnly, has them all.
+func ExecutableOnly() *queue.Allow { return PortedOnly() }
+
+func (x *Executor) runRefresh(ctx context.Context, t *Task, opID string) error {
+	if x.RefreshMentalModel == nil {
+		return &NotPortedError{Type: "refresh_mental_model"}
 	}
-	return a
+	return x.RefreshMentalModel(ctx, t, opID)
 }
 
-func (x *Executor) webhookDelivery(ctx context.Context, t *Task) error {
+func (x *Executor) webhookDelivery(ctx context.Context, t *Task, _ string) error {
 	d, err := webhooks.ParseDelivery(t.Payload, t.RetryCount, t.OperationID)
 	if err != nil {
 		return err

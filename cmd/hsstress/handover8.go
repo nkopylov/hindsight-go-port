@@ -63,6 +63,7 @@ type fleet8 struct {
 	reads   []readPair
 	// ignore: processing rows of this worker id do not keep settle waiting (H5': the killed worker's row)
 	ignore string
+	hook   *hook8
 }
 
 var goClaimLine = regexp.MustCompile(`Worker claims only operation types ([a-z_, ]+) \(payloads`)
@@ -92,7 +93,7 @@ func cmdHandover8(args []string) error {
 		return err
 	}
 	var want []h8Def
-	for _, d := range h8Defs {
+	for _, d := range slices.Concat(h8Defs, h8TaskDefs) {
 		if *only == "" || slices.Contains(strings.Split(*only, ","), d.name) {
 			want = append(want, d)
 		}
@@ -165,13 +166,20 @@ type h8State struct {
 	Ops      map[string]int      `json:"ops"`
 	Facts    map[string]int      `json:"facts"` // document|fact_type|text
 	Obs      map[string]int      `json:"observations"`
-	Exec     map[string]int      `json:"exec_ok"`     // side:operation_type (Python logs a retain as batch_retain)
-	Double   []string            `json:"double"`      // operations executed to success more than once
-	NonTerm  []string            `json:"nonterminal"` // operations not completed
+	Models   map[string]int      `json:"models,omitempty"`     // id|content|outcome|evidence|failed|history rows
+	Results  map[string]int      `json:"results,omitempty"`    // result metadata of refreshes and deliveries
+	Hooks    map[string]int      `json:"hooks,omitempty"`      // requests at the receiver: event|signature|reply|body
+	Twice    map[string]int      `json:"hook_twice,omitempty"` // event -> deliveries the receiver got more than once
+	Exec     map[string]int      `json:"exec_ok"`              // side:operation_type (Python logs a retain as batch_retain)
+	Double   []string            `json:"double"`               // operations executed to success more than once
+	NonTerm  []string            `json:"nonterminal"`          // operations not completed
 	Notes    map[string]string   `json:"notes"`
 	Reads    map[string][]string `json:"reads,omitempty"` // label -> the bodies read through the Go and the Python API
 	StepErrs []string            `json:"step_errors,omitempty"`
+	claim    []string
 }
+
+func (st *h8State) goClaims(typ string) bool { return slices.Contains(st.claim, typ) }
 
 type h8Def struct {
 	name, what string
@@ -390,6 +398,11 @@ func judge(d h8Def, ctl, mix *h8State, goClaim []string) h8Scenario {
 	diff("operations", ctl.Ops, mix.Ops)
 	diff("facts", ctl.Facts, mix.Facts)
 	diff("observations", ctl.Obs, mix.Obs)
+	diff("mental models", ctl.Models, mix.Models)
+	diff("results", ctl.Results, mix.Results)
+	diff("webhook requests", ctl.Hooks, mix.Hooks)
+	diff("webhooks delivered more than once", ctl.Twice, mix.Twice)
+	mix.claim = goClaim
 	for _, st := range []*h8State{ctl, mix} {
 		who := map[bool]string{true: "control: ", false: ""}[st == ctl]
 		if len(st.Double) > 0 {
@@ -466,6 +479,9 @@ func (f *fleet8) runAll(ctx context.Context, defs []h8Def) (map[string]*h8State,
 	if f.up, err = startUpstream(filepath.Join(f.dir, "proxy.jsonl"), f.o.seed, 1.0); err != nil {
 		return nil, err
 	}
+	if f.hook, err = startHook8(); err != nil {
+		return nil, err
+	}
 	if f.pg, err = startCluster(ctx, f.t, f.dir); err != nil {
 		return nil, err
 	}
@@ -492,6 +508,11 @@ func (f *fleet8) runAll(ctx context.Context, defs []h8Def) (map[string]*h8State,
 		return nil, err
 	}
 	f.apis = []*member{f.pyAPI, f.goAPI}
+	if f.mixed {
+		if err := f.seq(ctx, f.start(sGo, idGo), f.stop(sGo, idGo)); err != nil {
+			return nil, err
+		}
+	}
 	out := map[string]*h8State{}
 	for _, d := range defs {
 		b := bankOf(d.name)
@@ -508,6 +529,9 @@ func (f *fleet8) runAll(ctx context.Context, defs []h8Def) (map[string]*h8State,
 			_ = m.stop()
 		}
 		if err := f.collect8(ctx, b, st); err != nil {
+			return nil, err
+		}
+		if err := f.collectTasks8(ctx, b, st); err != nil {
 			return nil, err
 		}
 		st.Notes = f.notes
@@ -542,18 +566,22 @@ func (f *fleet8) teardown8() error {
 		err = errors.Join(err, m.stop())
 	}
 	f.workers = nil
+	if f.hook != nil {
+		f.hook.close()
+	}
 	return errors.Join(err, f.teardown())
 }
 
 // member8 is a process of the fleet; side is the real side (the control passes python for Go roles).
 func (f *fleet8) member8(name, side, role string) (*member, error) {
 	extra := []string{"HINDSIGHT_API_WORKER_MAX_SLOTS", "1", "HINDSIGHT_API_WORKER_CONSOLIDATION_RESERVED_SLOTS", "0",
-		"HINDSIGHT_API_CONSOLIDATION_LLM_PARALLELISM", "1"}
+		"HINDSIGHT_API_CONSOLIDATION_LLM_PARALLELISM", "1", "HINDSIGHT_API_KB_EMBEDDINGS_PROVIDER", "text"}
 	if role == "api" {
 		extra = append(extra, "HINDSIGHT_API_WORKER_ENABLED", "false")
 	}
 	if side == sGo {
-		extra = append(extra, "HSSTRESS_GO_CLAIM", "", "HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY", "true")
+		extra = append(extra, "HSSTRESS_GO_CLAIM", "", "HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY", "true",
+			"HINDSIGHT_GO_SERVE_MCP", "false")
 	}
 	return f.newMember(name, side, role, extra...)
 }

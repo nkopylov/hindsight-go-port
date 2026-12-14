@@ -1,9 +1,11 @@
 #!/bin/sh
-# Deploy canary (G6.D3, P6.2) in bank hs-canary through hsfront: Hermes-shaped async retains until the Go worker
-# has run at least one retain and one consolidation of the bank and an observation exists, then an observation,world
-# recall of the last note must find it, then the bank is deleted once its queue is empty. The workers race for each row, so a
-# try that Python wins is repeated with a new document. Args: [TRIES] (default 8). CANARY_PG_PORT (default
-# 5432) and CANARY_FRONT (default http://127.0.0.1:8888) are for the local rehearsal.
+# Deploy canary (G6.D3, P6.2, DF4.1) in bank hs-canary through hsfront: Hermes-shaped async retains until the Go
+# worker has run at least one retain and one consolidation of the bank and an observation exists, then an
+# observation,world recall of the last note must find it, then a mental model about that note is refreshed until the
+# Go worker has run a refresh that wrote content, then the bank is deleted once its queue is empty. The workers race
+# for each row, so a try that Python wins is repeated (a new document, another refresh). Args: [TRIES] (default 8,
+# for each of the two loops). CANARY_PG_PORT (default 5432) and CANARY_FRONT (default http://127.0.0.1:8888) are for
+# the local rehearsal.
 tries=${1:-8}
 bank=hs-canary
 front=${CANARY_FRONT:-http://127.0.0.1:8888}
@@ -67,9 +69,33 @@ recall=$(curl -s --max-time 60 -X POST -H 'Content-Type: application/json' \
 rall=$(printf '%s' "$recall" | grep -o '"type": *"\(observation\|world\)"' | wc -l | tr -d ' ')
 robs=$(printf '%s' "$recall" | grep -o '"type": *"observation"' | wc -l | tr -d ' ')
 echo "canary_recall	$rall results, $robs observations"
+models=$front/v1/default/banks/$bank/mental-models
+path=
+body=$(printf '{"id":"canary","name":"Deploy canary","source_query":"canary %s: the deploy check on familyclaw stored this note number %s.","max_tokens":512}' "$stamp" "$i")
+j=0
+while [ "$j" -lt "$tries" ] && [ "$(by refresh_mental_model go)" = 0 ]; do
+	j=$((j + 1))
+	op=$(curl -s --max-time 60 -X POST -H 'Content-Type: application/json' -H 'User-Agent: hindsight-canary' -d "$body" \
+		"$models$path" | sed -n 's/.*"operation_id": *"\([^"]*\)".*/\1/p')
+	[ -n "$op" ] || {
+		echo "canary: refresh $j was not accepted" >&2
+		exit 1
+	}
+	idle 300 || {
+		echo "canary: bank $bank did not drain within 300 s after refresh $j" >&2
+		exit 1
+	}
+	path=/canary/refresh
+	body='{}'
+done
+echo "canary_refreshes	go $(by refresh_mental_model go), python $(by refresh_mental_model python), tries $j"
+written=$(ro "SELECT count(*) FROM async_operations WHERE bank_id = '$bank' AND operation_type = 'refresh_mental_model' AND status = 'completed' AND worker_id = '$go_worker' AND result_metadata->>'populated_content' = 'true'")
+chars=$(ro "SELECT length(content) FROM mental_models WHERE bank_id = '$bank' AND id = 'canary'")
+echo "canary_model	$chars characters"
 fails=0
 [ "$(by retain go)" -ge 1 ] || { echo "canary: no retain ran on the Go worker in $i tries" >&2; fails=1; }
 [ "$(by consolidation go)" -ge 1 ] || { echo "canary: no consolidation ran on the Go worker in $i tries" >&2; fails=1; }
+[ "$written" -ge 1 ] || { echo "canary: no mental-model refresh that wrote content ran on the Go worker in $j tries" >&2; fails=1; }
 [ "$obs" -ge 1 ] && [ "$rall" -ge 1 ] || { echo "canary: no observation stored, or the recall found nothing" >&2; fails=1; }
 idle 300 || { echo "canary: bank $bank did not drain before the delete" >&2; exit 1; }
 code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 -X DELETE "$front/v1/default/banks/$bank")

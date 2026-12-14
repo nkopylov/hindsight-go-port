@@ -42,7 +42,7 @@ func TestAvailableSlots(t *testing.T) {
 
 func TestPortedOnly(t *testing.T) {
 	a := PortedOnly()
-	if !slices.Equal(a.OperationTypes, []string{"retain", "graph_maintenance", "consolidation"}) || !slices.Equal(a.WithoutPayloadKeys, []string{"_file_metadata"}) {
+	if !slices.Equal(a.OperationTypes, []string{"retain", "graph_maintenance", "consolidation", "refresh_mental_model", "webhook_delivery"}) || !slices.Equal(a.WithoutPayloadKeys, []string{"_file_metadata"}) {
 		t.Errorf("%+v", a)
 	}
 	var types []string
@@ -61,14 +61,17 @@ func TestPortedOnly(t *testing.T) {
 	}
 }
 
-// TestConsolidationWithoutRunnerIsNotPorted: a worker that claims consolidation but has no runner
-// fails the task as not ported instead of running it.
+// TestConsolidationWithoutRunnerIsNotPorted: a worker that claims consolidation or a refresh but has
+// no runner for it fails the task as not ported.
 func TestConsolidationWithoutRunnerIsNotPorted(t *testing.T) {
 	x := &Executor{}
 	err := x.runConsolidation(context.Background(), &Task{}, "")
 	var np *NotPortedError
 	if !errors.As(err, &np) || np.Type != "consolidation" {
 		t.Errorf("err %v, want NotPortedError(consolidation)", err)
+	}
+	if err := x.runRefresh(context.Background(), &Task{}, ""); !errors.As(err, &np) || np.Type != "refresh_mental_model" {
+		t.Errorf("err %v, want NotPortedError(refresh_mental_model)", err)
 	}
 }
 

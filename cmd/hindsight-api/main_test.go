@@ -17,6 +17,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/consolidation"
+	"github.com/nkopylov/hindsight-go-port/internal/mentalmodels/refresh"
 	"github.com/nkopylov/hindsight-go-port/internal/queue"
 	"github.com/nkopylov/hindsight-go-port/internal/worker"
 )
@@ -73,11 +74,11 @@ func TestClaimFilterSkipTypes(t *testing.T) {
 		skip string
 		want []string
 	}{
-		{"", []string{"retain", "graph_maintenance", "consolidation"}},
-		{" , ", []string{"retain", "graph_maintenance", "consolidation"}},
-		{"consolidation", []string{"retain", "graph_maintenance"}},
-		{" consolidation , graph_maintenance ", []string{"retain"}},
-		{"retain,graph_maintenance,consolidation", []string{}},
+		{"", []string{"retain", "graph_maintenance", "consolidation", "refresh_mental_model", "webhook_delivery"}},
+		{" , ", []string{"retain", "graph_maintenance", "consolidation", "refresh_mental_model", "webhook_delivery"}},
+		{"refresh_mental_model,webhook_delivery", []string{"retain", "graph_maintenance", "consolidation"}},
+		{" consolidation , graph_maintenance ", []string{"retain", "refresh_mental_model", "webhook_delivery"}},
+		{"retain,graph_maintenance,consolidation,refresh_mental_model,webhook_delivery", []string{}},
 	} {
 		env := []string{on, id, envSkipTypes + "=" + c.skip}
 		cfg := loadCfg(t, env...)
@@ -109,7 +110,7 @@ func TestWireConsolidation(t *testing.T) {
 		t.Errorf("ported claim: runner %p, claim %v", x.Consolidation, a.OperationTypes)
 	}
 	x = &worker.Executor{}
-	if a := wireConsolidation(x, ported(), broken); x.Consolidation != nil || !slices.Equal(a.OperationTypes, []string{"retain", "graph_maintenance"}) {
+	if a := wireConsolidation(x, ported(), broken); x.Consolidation != nil || slices.Contains(a.OperationTypes, "consolidation") || len(a.OperationTypes) != len(worker.PortedOnly().OperationTypes)-1 {
 		t.Errorf("ported claim, no runner: runner %p, claim %v", x.Consolidation, a.OperationTypes)
 	}
 	x = &worker.Executor{}
@@ -123,6 +124,30 @@ func TestWireConsolidation(t *testing.T) {
 	x = &worker.Executor{}
 	if a := wireConsolidation(x, nil, broken); x.Consolidation != nil || a != nil {
 		t.Errorf("unfiltered claim, no runner: runner %p, claim %+v", x.Consolidation, a)
+	}
+}
+
+func TestWireRefresh(t *testing.T) {
+	ok := func() (*refresh.Service, error) { return &refresh.Service{}, nil }
+	broken := func() (*refresh.Service, error) { return nil, errors.New("no refresh LLM") }
+	for _, c := range []struct {
+		name    string
+		allow   *queue.Allow
+		build   func() (*refresh.Service, error)
+		wired   bool
+		claimed bool
+	}{
+		{"ported claim", worker.PortedOnly(), ok, true, true},
+		{"ported claim, no refresher", worker.PortedOnly(), broken, false, false},
+		{"claim without refreshes", &queue.Allow{OperationTypes: []string{"retain"}}, ok, false, false},
+		{"unfiltered claim", nil, ok, true, true},
+		{"unfiltered claim, no refresher", nil, broken, false, true},
+	} {
+		x := &worker.Executor{}
+		a := wireRefresh(x, c.allow, c.build)
+		if (x.RefreshMentalModel != nil) != c.wired || (a == nil || slices.Contains(a.OperationTypes, "refresh_mental_model")) != c.claimed {
+			t.Errorf("%s: wired %t, claim %+v", c.name, x.RefreshMentalModel != nil, a)
+		}
 	}
 }
 

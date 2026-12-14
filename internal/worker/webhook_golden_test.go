@@ -11,14 +11,8 @@ func TestGoldenSQLWebhookDelivery(t *testing.T) {
 	}
 }
 
-func TestExecutableOnlyKeepsWebhookDeliveryOutOfPortedOnly(t *testing.T) {
-	if slices.Contains(PortedOnly().OperationTypes, "webhook_delivery") {
-		t.Fatal("webhook_delivery is in PortedOnly before its mixed-fleet check")
-	}
-	if !slices.Contains(ExecutableOnly().OperationTypes, "webhook_delivery") {
-		t.Fatal("ExecutableOnly lacks webhook_delivery")
-	}
-	if slices.Contains(notPorted, "webhook_delivery") {
-		t.Fatal("webhook_delivery still listed as not ported")
+func TestExecutableOnlyIsPortedOnly(t *testing.T) {
+	if got, want := ExecutableOnly().OperationTypes, PortedOnly().OperationTypes; !slices.Equal(got, want) {
+		t.Fatalf("executable %v, ported %v", got, want)
 	}
 }

@@ -132,7 +132,7 @@ func TestWebhookDeliveryExecute(t *testing.T) {
 	t.Run("no_client_is_runtime_error", func(t *testing.T) {
 		_, task := insert()
 		bare := &Executor{Engine: e, Banks: banks.New(e)}
-		if err := bare.webhookDelivery(ctx, task); err == nil || err.Error() != "HTTP client not initialized" {
+		if err := bare.webhookDelivery(ctx, task, ""); err == nil || err.Error() != "HTTP client not initialized" {
 			t.Fatalf("%v", err)
 		}
 	})

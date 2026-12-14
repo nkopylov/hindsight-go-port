@@ -71,7 +71,7 @@ func TestHybridPythonEnv(t *testing.T) {
 		env[1] != "HINDSIGHT_API_WORKER_ENABLED=true" {
 		t.Fatalf("worker off: %v (input %v)", got, env)
 	}
-	if !slices.Contains(hybridGoClaims(claimExecutable), "webhook_delivery") || slices.Contains(hybridGoClaims(claimPorted), "webhook_delivery") {
+	if !slices.Contains(hybridGoClaims(claimExecutable), "webhook_delivery") || !slices.Contains(hybridGoClaims(claimPorted), "webhook_delivery") {
 		t.Fatal("claims")
 	}
 }

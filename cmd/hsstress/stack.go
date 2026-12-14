@@ -158,6 +158,13 @@ func (u *upstream) setHold(match string) {
 	}
 }
 
+// holdNoMore lets later requests pass; the held ones stay held until setHold.
+func (u *upstream) holdNoMore() {
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	u.holdMatch = ""
+}
+
 // waitHeld waits until a request is held.
 func (u *upstream) waitHeld(ctx context.Context, timeout time.Duration) error {
 	deadline := time.Now().Add(timeout)
@@ -183,7 +190,7 @@ func (u *upstream) hold(r *http.Request) bool {
 	u.mu.Lock()
 	match, gate := u.holdMatch, u.holdGate
 	u.mu.Unlock()
-	if gate == nil {
+	if gate == nil || match == "" {
 		return true
 	}
 	body, err := io.ReadAll(r.Body)
@@ -222,7 +229,7 @@ func startUpstream(logPath string, seed uint64, rate float64) (*upstream, error)
 	if err != nil {
 		return nil, err
 	}
-	u := &upstream{inner: fs.Handler(), rng: rand.New(rand.NewPCG(seed, 0xfa17)), rate: rate, log: f,
+	u := &upstream{inner: fs.WithReflect(), rng: rand.New(rand.NewPCG(seed, 0xfa17)), rate: rate, log: f,
 		counts: map[string]int{}, start: time.Now()}
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
@@ -375,6 +382,21 @@ func (m *member) kill() (int, error) {
 	defer m.mu.Unlock()
 	pid := m.srv.Pid()
 	return pid, m.srv.Process.Stop(syscall.SIGKILL, 10*time.Second)
+}
+
+// running reports a started process that was neither stopped nor killed.
+func (m *member) running() bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.srv == nil {
+		return false
+	}
+	select {
+	case <-m.srv.Done():
+		return false
+	default:
+		return true
+	}
 }
 
 func (m *member) stop() error {

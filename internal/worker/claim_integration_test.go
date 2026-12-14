@@ -16,9 +16,9 @@ import (
 
 const allowSchema = "worker_allow_it"
 
-// TestPortedOnlyLeavesTheRestPending: a ported-only worker claims the retain, graph_maintenance
-// and consolidation rows; an export and a converted file's retain stay pending, unowned, and a
-// worker without the filter claims them.
+// TestPortedOnlyLeavesTheRestPending: a ported-only worker claims the rows of the types it runs; an
+// export and a converted file's retain stay pending, unowned, and a worker without the filter
+// claims them.
 func TestPortedOnlyLeavesTheRestPending(t *testing.T) {
 	ctx := context.Background()
 	url := dbtest.URL(t)
@@ -48,6 +48,8 @@ func TestPortedOnlyLeavesTheRestPending(t *testing.T) {
 		"b-file":   {"retain", `{"type": "batch_retain", "contents": [], "_file_metadata": {"file_storage_key": "k"}}`},
 		"b-graph":  {"graph_maintenance", `{"type": "graph_maintenance"}`},
 		"b-cons":   {"consolidation", `{"type": "consolidation"}`},
+		"b-model":  {"refresh_mental_model", `{"type": "refresh_mental_model", "mental_model_id": "m"}`},
+		"b-hook":   {"webhook_delivery", `{"type": "webhook_delivery", "url": "http://x", "event_type": "e", "payload": "{}"}`},
 		"b-export": {"export_bank", `{"type": "export_bank"}`},
 	}
 	for bank, r := range rows {
@@ -94,11 +96,11 @@ func TestPortedOnlyLeavesTheRestPending(t *testing.T) {
 		return out
 	}
 
-	if got := claim("go-worker", PortedOnly()); !slices.Equal(got, []string{"b-cons", "b-graph", "b-retain"}) {
+	if got := claim("go-worker", PortedOnly()); !slices.Equal(got, []string{"b-cons", "b-graph", "b-hook", "b-model", "b-retain"}) {
 		t.Fatalf("ported-only claimed %v", got)
 	}
 	for bank, want := range map[string]string{"b-retain": "processing/go-worker", "b-graph": "processing/go-worker",
-		"b-cons": "processing/go-worker", "b-file": "pending/", "b-export": "pending/"} {
+		"b-cons": "processing/go-worker", "b-model": "processing/go-worker", "b-hook": "processing/go-worker", "b-file": "pending/", "b-export": "pending/"} {
 		if got := owners()[bank]; got != want {
 			t.Errorf("%s after the ported-only claim: %s, want %s", bank, got, want)
 		}

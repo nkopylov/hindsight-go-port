@@ -122,7 +122,7 @@ setup() {
 	"$pgbin/psql" -X -q -v ON_ERROR_STOP=1 -d "$db" -f harness/sql/status_log_trigger.sql >/dev/null
 	"$pg0cli" stop --name "p62-$name" >>"$dir/pg0.log" 2>&1
 	hold=$dir/hold
-	"$new/hsfakellm" -hold-file "$hold" -hold-match '### New facts' >"$dir/fakellm.log" 2>&1 &
+	"$new/hsfakellm" -reflect -hold-file "$hold" -hold-match '### New facts' >"$dir/fakellm.log" 2>&1 &
 	fakepid=$!
 	pids+=("$fakepid")
 	fake=
@@ -293,7 +293,7 @@ stop "$gopid" 60
 start_go "$new"
 start_front
 check "new release: Go claims consolidation" \
-	"grep -q 'Worker claims only operation types retain, graph_maintenance, consolidation (payloads' '$dir/go.log'"
+	"grep -q 'Worker claims only operation types retain, graph_maintenance, consolidation, refresh_mental_model, webhook_delivery (payloads' '$dir/go.log'"
 quiet
 recall $((A + 1))
 recall $((A + 2))
@@ -322,7 +322,7 @@ if [ "$(q "SELECT count(*) FROM banks WHERE bank_id = 'hs-canary'")" != 0 ]; the
 	quiet
 fi
 { cat "$kit/remote/common.sh"; echo "PG_BIN=$pgbin"; sed '/^#!/d' "$kit/remote/canary.sh"; } >"$dir/canary.sh"
-check "canary.sh in hs-canary: Go retain, Go consolidation, observation, recall, bank deleted" \
+check "canary.sh in hs-canary: Go retain, Go consolidation, observation, recall, Go refresh, bank deleted" \
 	"CANARY_PG_PORT=$pgport CANARY_FRONT=http://$front sh '$dir/canary.sh' 8 >'$dir/canary.txt' 2>&1"
 sed 's/^/  canary  /' "$dir/canary.txt"
 
@@ -330,8 +330,8 @@ sed 's/^/  canary  /' "$dir/canary.txt"
 stop "$gopid" 60
 : >"$dir/go.log"
 start_go "$new" "$dir/worker-pin.env"
-check "pinned: Go claims retain and graph_maintenance only" \
-	"grep -q 'Worker claims only operation types retain, graph_maintenance (payloads' '$dir/go.log'"
+check "pinned: Go claims every type but consolidation" \
+	"grep -q 'Worker claims only operation types retain, graph_maintenance, refresh_mental_model, webhook_delivery (payloads' '$dir/go.log'"
 pin_at=$(q "SELECT now()")
 first=$((first + B))
 for n in $(seq "$first" $((first + C - 1))); do turn "$n"; done

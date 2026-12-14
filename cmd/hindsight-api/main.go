@@ -307,7 +307,7 @@ func newPoller(eng *engine.Engine, srv *handlers.Server, workerID string, allow 
 		Webhooks:   webhooks.NewClient(webhooks.ParseAllowlist(eng.Config.Static.WebhookAllowedHosts), nil),
 		Audit:      srv.Audit()}
 	allow = wireConsolidation(x, allow, srv.ConsolidationRunner)
-	wireRefresh(x, allow, srv.MentalModelRefresh)
+	allow = wireRefresh(x, allow, srv.MentalModelRefresh)
 	exec := x.Execute
 	if stressHook != nil {
 		allow, exec = stressHook(x, allow)
@@ -338,24 +338,29 @@ func wireConsolidation(x *worker.Executor, allow *queue.Allow, build func() (*co
 		return allow
 	}
 	slog.Warn(fmt.Sprintf("Consolidation is not available on this worker: %v", err))
-	if allow != nil {
-		allow.OperationTypes = slices.DeleteFunc(slices.Clone(allow.OperationTypes), func(t string) bool { return t == "consolidation" })
-	}
-	return allow
+	return without(allow, "consolidation")
 }
 
-// wireRefresh sets x's mental-model refresher when the claim admits refresh_mental_model; one that
-// cannot be built leaves the type failing as not ported.
-func wireRefresh(x *worker.Executor, allow *queue.Allow, build func() (*refresh.Service, error)) {
+// wireRefresh is wireConsolidation for the mental-model refresher and refresh_mental_model.
+func wireRefresh(x *worker.Executor, allow *queue.Allow, build func() (*refresh.Service, error)) *queue.Allow {
 	if allow != nil && !slices.Contains(allow.OperationTypes, "refresh_mental_model") {
-		return
+		return allow
 	}
 	svc, err := build()
-	if err != nil {
-		slog.Warn(fmt.Sprintf("Mental model refresh is not available on this worker: %v", err))
-		return
+	if err == nil {
+		x.RefreshMentalModel = x.RefreshWith(svc)
+		return allow
 	}
-	x.RefreshMentalModel = x.RefreshWith(svc)
+	slog.Warn(fmt.Sprintf("Mental model refresh is not available on this worker: %v", err))
+	return without(allow, "refresh_mental_model")
+}
+
+// without is a narrowed claim minus typ; an unfiltered one (nil) stays.
+func without(allow *queue.Allow, typ string) *queue.Allow {
+	if allow != nil {
+		allow.OperationTypes = slices.DeleteFunc(slices.Clone(allow.OperationTypes), func(t string) bool { return t == typ })
+	}
+	return allow
 }
 
 // startEngine brings up the database and the engine: the embedded Postgres and the embeddings

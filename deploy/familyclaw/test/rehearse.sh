@@ -66,7 +66,7 @@ pgport=$(python3 -I -c 'import socket; s = socket.socket(); s.bind(("127.0.0.1",
 db=postgresql://hindsight:hindsight@127.0.0.1:$pgport/hindsight
 q() { "$pgbin/psql" -X -q -At -F $'\t' -v ON_ERROR_STOP=1 -d "$db" -c "$1"; }
 
-"$bin/hsfakellm" >"$out/fakellm.log" 2>&1 &
+"$bin/hsfakellm" -reflect >"$out/fakellm.log" 2>&1 &
 pids+=($!)
 for _ in $(seq 50); do
 	fake=$(sed -n 's/^hsfakellm listening on //p' "$out/fakellm.log")
@@ -158,7 +158,7 @@ check "every consolidation completed" \
 	"[ \"\$(q \"SELECT count(*) FROM async_operations WHERE operation_type = 'consolidation' AND status = 'completed'\")\" -ge 1 ] && [ \"\$(q \"SELECT count(*) FROM async_operations WHERE operation_type = 'consolidation' AND status NOT IN ('completed', 'cancelled')\")\" = 0 ]"
 check "consolidation produced observations" "[ \"\$(q \"SELECT count(*) FROM memory_units WHERE bank_id = '$bank' AND fact_type = 'observation'\")\" -ge 1 ]"
 check "the Go worker claimed only ported types" \
-	"[ \"\$(q \"SELECT count(*) FROM async_operations WHERE worker_id = 'familyclaw-go' AND operation_type NOT IN ('retain', 'graph_maintenance', 'consolidation')\")\" = 0 ]"
+	"[ \"\$(q \"SELECT count(*) FROM async_operations WHERE worker_id = 'familyclaw-go' AND operation_type NOT IN ('retain', 'graph_maintenance', 'consolidation', 'refresh_mental_model', 'webhook_delivery')\")\" = 0 ]"
 
 recall='{"query":"When is Mira'"'"'s birthday?","types":["observation","world"],"budget":"mid","max_tokens":4096}'
 code=$(curl -s -o "$out/recall.json" -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d "$recall" "http://$front/v1/default/banks/$bank/memories/recall")
@@ -170,6 +170,11 @@ reflect_code=$code
 echo "rehearse: reflect through hsfront answered $code"
 check "reflect through hsfront: served by Go (phase 5), or replayed to Python after a Go 501" \
 	"grep -F '/reflect\"' '$out/hsfront.jsonl' | tail -n 1 | grep -Eq '\"side\":\"go\".*\"status\":$code|\"side\":\"python\".*\"status\":$code,\"go_status\":501'"
+
+{ cat "$kit/remote/common.sh"; echo "PG_BIN=$pgbin"; sed '/^#!/d' "$kit/remote/canary.sh"; } >"$out/canary.sh"
+check "canary.sh in hs-canary: Go retain, Go consolidation, observation, recall, Go refresh, bank deleted" \
+	"CANARY_PG_PORT=$pgport CANARY_FRONT=http://$front sh '$out/canary.sh' 12 >'$out/canary.txt' 2>&1"
+sed 's/^/  canary  /' "$out/canary.txt"
 
 "$pgbin/psql" -X -q -At -F $'\t' -v ON_ERROR_STOP=1 -v hours=24 -v go_worker=familyclaw-go -d "$db" -f "$kit/remote/status.sql" >"$out/status.txt"
 sed 's/^/  status.sql  /' "$out/status.txt"
@@ -188,7 +193,7 @@ code=$(curl -s -o "$out/recall-python.json" -w '%{http_code}' -X POST -H 'Conten
 check "rollback: Python alone on :8888 serves recall from the hybrid's DB" "[ '$code' = 200 ] && [ \"\$(jq '.results | length' '$out/recall-python.json')\" -ge 1 ]"
 code=$(curl -s -o "$out/reflect-python.json" -w '%{http_code}' -X POST -H 'Content-Type: application/json' \
 	-d '{"query":"What flowers does Mira like?","budget":"low"}' "http://$front/v1/default/banks/$bank/reflect")
-check "reflect through hsfront answered as Python alone does ($reflect_code; hsfakellm has no reflect agent model)" \
+check "reflect through hsfront answered as Python alone does ($reflect_code)" \
 	"[ '$code' = '$reflect_code' ] && jq -S 'del(.detail)' '$out/reflect.json' >'$out/r1' && jq -S 'del(.detail)' '$out/reflect-python.json' >'$out/r2' && cmp -s '$out/r1' '$out/r2'"
 check "rollback: no processing rows left by the Go worker" \
 	"[ \"\$(q \"SELECT count(*) FROM async_operations WHERE status = 'processing' AND worker_id = 'familyclaw-go'\")\" = 0 ]"

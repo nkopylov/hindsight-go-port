@@ -3,7 +3,6 @@ package worker
 import (
 	"context"
 	"errors"
-	"slices"
 	"testing"
 	"time"
 
@@ -50,9 +49,5 @@ func TestRefreshMentalModelDispatch(t *testing.T) {
 	}
 	if err := x.dispatch(ctx, task, "refresh_mental_model", ""); !errors.As(err, &retry) || retry.Msg != "MentalModelRefreshError: boom" {
 		t.Fatalf("a failed refresh: %#v", err)
-	}
-
-	if a := PortedOnly(); slices.Contains(a.OperationTypes, "refresh_mental_model") {
-		t.Fatalf("ported-only claim takes refresh_mental_model: %v", a.OperationTypes)
 	}
 }

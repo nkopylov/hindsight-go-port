@@ -59,6 +59,7 @@ check "pin: refuses a quote in the list" "[ $pin_bad = 2 ] && grep -q 'unexpecte
 c=$work/canary.txt
 check "canary: every psql call is read-only, writes go through hsfront only" \
 	"[ \"\$(grep -c 'PG_BIN/psql' '$c')\" = 1 ] && grep 'PG_BIN/psql' -B1 '$c' | grep -q 'default_transaction_read_only=on' && ! grep -q 'systemctl' '$c'"
+check "canary: a mental-model refresh that the Go worker must run" "grep -q 'mental-models' '$c' && grep -q 'by refresh_mental_model go' '$c'"
 check "canary: bank hs-canary, deleted at the end" "grep -q '^  | bank=hs-canary' '$c' && grep -q 'X DELETE' '$c'"
 echo "dry-run: $fails failed"
 [ "$fails" = 0 ] && /bin/rm -rf "$work" "$root/out/deploy"
