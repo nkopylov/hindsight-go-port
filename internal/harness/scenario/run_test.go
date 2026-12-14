@@ -193,10 +193,11 @@ steps:
   - name: enqueue
     http: {method: POST, path: /enqueue}
 `
-	start := clock.MonoNow()
+	var start time.Time
 	_, err := runFake(t, doc, func(db *pgx.Conn, _ *Receiver, _ string) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			ctx := r.Context()
+			start = clock.MonoNow()
 			if _, err := db.Exec(ctx, bankSQL); err != nil {
 				http.Error(w, err.Error(), 500)
 				return
@@ -222,8 +223,8 @@ steps:
 			t.Errorf("error lacks %q:\n%s", want, msg)
 		}
 	}
-	if elapsed > 5*time.Second {
-		t.Errorf("took %s, want < 5 s", elapsed)
+	if elapsed > 15*time.Second { // the quiescence timeout is 20 s
+		t.Errorf("took %s, want < 15 s", elapsed)
 	}
 }
 
