@@ -4,3 +4,4 @@
 S17-tags-scopes	H-62	its consolidate steps were recorded with auto-consolidation on; run by G4.5
 S30-hermes-prod-path	H-62	recorded with auto-consolidation on and without embedding retries, and it reflects; run by G2.4
 RM05-provider-none	H-62	its restart runs the consolidations queued under provider none, whose batches race on the real clock; run by G2.4
+RF07-batch-child-fails	H-65	its child tasks race on the real clock and Python itself gives 0 or 1 temporal links; run by G2.4
