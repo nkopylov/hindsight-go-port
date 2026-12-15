@@ -2,7 +2,7 @@
 # shape (stub server), pg0 tool stubs, and a test drop-in that runs a stub instead of the Go binary.
 FROM ubuntu:24.04
 RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
-	systemd systemd-sysv dbus curl python3 ca-certificates >/dev/null && apt-get clean && rm -rf /var/lib/apt/lists/*
+	systemd systemd-sysv dbus curl python3 ca-certificates procps iproute2 >/dev/null && apt-get clean && rm -rf /var/lib/apt/lists/*
 RUN useradd -m -s /bin/bash openclaw
 COPY stub.py /opt/stub/stub.py
 COPY pgstub.sh /opt/stub/pgstub.sh

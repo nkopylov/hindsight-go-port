@@ -312,3 +312,38 @@ func Resolve(ctx context.Context, dbURL string) (uri string, started *Instance, 
 	}
 	return uri, started, nil
 }
+
+// Watch polls the postmaster that "pg0 info" names every interval; the returned channel is
+// closed when that process is gone. Polling stops when ctx ends.
+func (in *Instance) Watch(ctx context.Context, every time.Duration) (<-chan struct{}, error) {
+	info, err := in.Info(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if !info.Running || info.PID == nil || *info.PID <= 0 {
+		return nil, fmt.Errorf("pg0: instance %s has no running postmaster to watch", in.Name)
+	}
+	pid := *info.PID
+	lost := make(chan struct{})
+	go func() {
+		t := time.NewTicker(every)
+		defer t.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-t.C:
+				if !alive(pid) {
+					close(lost)
+					return
+				}
+			}
+		}
+	}()
+	return lost, nil
+}
+
+func alive(pid int) bool {
+	err := syscall.Kill(pid, 0)
+	return err == nil || errors.Is(err, syscall.EPERM)
+}

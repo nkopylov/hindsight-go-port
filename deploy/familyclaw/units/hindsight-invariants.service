@@ -1,6 +1,6 @@
 [Unit]
 Description=Read-only invariants check of the Hindsight database into /var/lib/hindsight-invariants
-After=hindsight.service hindsight-backup.service
+After=hindsight.service hindsight-go.service hindsight-backup.service
 OnFailure=hindsight-invariants-alert.service
 
 [Service]

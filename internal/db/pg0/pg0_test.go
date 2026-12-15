@@ -2,7 +2,9 @@ package pg0
 
 import (
 	"context"
+	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -155,5 +157,62 @@ func TestExecutable(t *testing.T) {
 	}
 	if err := in.Stop(context.Background()); err == nil || err.Error() != "Failed to stop PostgreSQL: PG0_EXECUTABLE is not executable" {
 		t.Errorf("stop: %v", err)
+	}
+}
+
+// Watch closes its channel when the postmaster that "pg0 info" names exits, and not before;
+// an instance without a pid cannot be watched.
+func TestWatch(t *testing.T) {
+	f := newFake(t, "ok")
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	in := f.instance("x")
+	if _, err := in.Watch(ctx, 10*time.Millisecond); err == nil {
+		t.Error("watching a stopped instance")
+	}
+	post := exec.Command("sleep", "60")
+	if err := post.Start(); err != nil {
+		t.Fatal(err)
+	}
+	state := fmt.Sprintf(`{"name":"x","running":true,"pid":%d,"uri":"postgresql://h/db"}`, post.Process.Pid)
+	if err := os.WriteFile(filepath.Join(f.dir, "state"), []byte(state), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	lost, err := in.Watch(ctx, 10*time.Millisecond)
+	if err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-lost:
+		t.Fatal("lost while the postmaster runs")
+	case <-time.After(100 * time.Millisecond):
+	}
+	_ = post.Process.Kill()
+	_ = post.Wait()
+	select {
+	case <-lost:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the exit of the postmaster was not seen")
+	}
+
+	other := exec.Command("sleep", "60")
+	if err := other.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = other.Process.Kill(); _ = other.Wait() }()
+	state = fmt.Sprintf(`{"name":"x","running":true,"pid":%d,"uri":"postgresql://h/db"}`, other.Process.Pid)
+	if err := os.WriteFile(filepath.Join(f.dir, "state"), []byte(state), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	wctx, wcancel := context.WithCancel(ctx)
+	lost, err = in.Watch(wctx, 10*time.Millisecond)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wcancel()
+	select {
+	case <-lost:
+		t.Fatal("a cancelled watch reported a loss")
+	case <-time.After(100 * time.Millisecond):
 	}
 }

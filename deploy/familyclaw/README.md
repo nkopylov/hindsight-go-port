@@ -15,7 +15,10 @@ Everything runs from the Mac, from the repo root. `ssh familyclaw` (root) goes t
 | `deploy/familyclaw/status.sh [--expect hybrid\|python] [--hours 24]` | Shows units, health, release, last backup and memory, and which side served an MCP initialize through hsfront (`front_mcp_side_8888`). Then queue and consolidation lag (`remote/status.sql`, read-only) and the hsfront log: requests per side, 5xx, replays per route. With `--expect`, it exits 1 on a mismatch or on a failed operation in the window. |
 | `deploy/familyclaw/pin.sh [--dry-run] 'ROUTES'` | Sends the listed routes straight to Python, without trying Go, and restarts hsfront only. ROUTES is comma-separated `METHOD TEMPLATE`, as in the hsfront log's `method` and `route`. `''` unpins all. The list is checked with `hsfront -check` before the restart. If hsfront is not healthy within 60 s, the previous list comes back. A deploy keeps the list. |
 | `deploy/familyclaw/canary.sh [--dry-run] [TRIES]` | Retains into bank `hs-canary` through hsfront until the Go worker has run one retain and one consolidation of it (up to TRIES, default 8; the two workers race for each row). An observation must exist and an `observation,world` recall of the last note must find it. Then it creates a mental model about the note and refreshes it until the Go worker has run one refresh that wrote content (up to TRIES again). The bank is deleted at the end. Uses the production LLM (a few calls, about five more per refresh). |
-| `deploy/familyclaw/rollback.sh [--dry-run]` | Stops and disables hsfront and Go and removes the drop-in. Python then serves `:8888` again. The DB is not touched. |
+| `deploy/familyclaw/rollback.sh [--dry-run]` | Stops and disables hsfront and Go and removes the drop-in and the topology marker. Python then serves `:8888` again (from go-only too). The DB is not touched. |
+| `deploy/familyclaw/cutover.sh [--dry-run] [--window-days N] [--queries FILE]` | hybrid → go-only (below). |
+| `deploy/familyclaw/rollback-to-hybrid.sh [--dry-run]` | go-only → hybrid (below). |
+| `deploy/familyclaw/restore.sh [--dry-run] --yes DUMP\|latest` | Restores a dump of `/root/backups/hindsight` into an empty pg0 instance, in either topology (below). |
 
 On the server:
 
@@ -58,7 +61,7 @@ Operating rules (plan phase 6 §0.7):
   expires (D-R2).
 - Go's leftover `processing` rows after a crash: `rollback.sh` prints the `hindsight-admin decommission-worker
   familyclaw-go` command.
-- Restore: stop all three, `pg_restore --clean` from `/root/backups/hindsight`, then start Python.
+- Restore: `deploy/familyclaw/restore.sh --yes DUMP` (see "Go-only topology").
 
 ## Nightly invariants (P6.9)
 
@@ -198,3 +201,69 @@ ssh familyclaw "echo HINDSIGHT_GO_SERVE_MCP=false >>/home/openclaw/.hindsight-go
 A deploy installs `env/hindsight-go.env` again and drops the line. To keep MCP on Python across deploys, add
 `HINDSIGHT_GO_SERVE_MCP=false` to `deploy/familyclaw/env/hindsight-go.env`. Then `status.sh --expect hybrid` shows
 `front_mcp_side_8888 python`.
+
+## Go-only topology (P6.17a)
+
+```
+Hermes ─► Go hindsight-api 127.0.0.1:8888 (worker: every type it runs, id familyclaw-go; starts and stops pg0)
+                     └─► pg0 127.0.0.1:5432 "hindsight" (postmaster in hindsight-go.service's cgroup)
+Python 1.3.0 (venv, hindsight.service, its env file) and hsfront: on disk, stopped and disabled
+```
+
+The marker `/home/openclaw/.hindsight-go/topology` holds `go-only`; without it the topology is the hybrid. Every
+activation keeps the units and env files of both topologies in `/root/hindsight-df/kit`, and `install.sh` deploys
+in the topology the marker names (in go-only: only Go restarts, and Postgres with it). `rollback.sh` (to pure
+Python) works from both and removes the marker.
+
+| File | Hybrid | go-only |
+|---|---|---|
+| `/etc/systemd/system/hindsight-go.service` | `units/hindsight-go.service`: `Requires=`/`After=hindsight.service`, `:8890`, `MemoryMax=400M` | `units/go-only/hindsight-go.service`: `Conflicts=hindsight.service`, no Python edge, `MemoryHigh=1000M`, `MemoryMax=1200M` (Postgres counts too), `TimeoutStopSec=90` |
+| `/home/openclaw/.hindsight-go/env` | `env/hindsight-go.env`: `DATABASE_URL` to 5432, port 8890 | `env/go-only.env`: no `DATABASE_URL` (so `pg0`, as Python), port 8888, `PG0_EXECUTABLE=/home/openclaw/.hindsight-go/bin/pg0` |
+| `/home/openclaw/.hindsight-go/bin/pg0` | — | copy of the venv's pg0 0.18.1, made by `cutover.sh` |
+| `hindsight.service`, `hsfront.service` | enabled, active | disabled, inactive; the Python port drop-in stays |
+
+Go starts pg0 with the CLI calls Python made (same instance, port 5432 from `instance.json`, same postmaster
+command line) and stops it at shutdown. A Go killed with SIGKILL takes the postmaster down with its cgroup, and the
+restart starts it again. A postmaster that dies under Go is seen within 2 s: Go shuts down, exits 4, and its restart
+starts pg0 with crash recovery (DF-DV-38).
+
+### Cutover
+
+```
+deploy/familyclaw/install.sh                       # the release with P6.17a (keeps the kit on the server)
+deploy/familyclaw/status.sh --expect hybrid
+deploy/familyclaw/cutover.sh                       # pre-checks, then the switch; exit 0 = go-only
+deploy/familyclaw/status.sh --expect go-only
+deploy/familyclaw/canary.sh                        # Go alone runs retain, consolidation, refresh
+```
+
+Pre-checks (`remote/cutover-pre.sh`, read-only; any failure stops here with nothing changed): the hybrid healthy
+and pg0 in `hindsight.service`; the kit of the current release; `check-config` of Python's env plus `go-only.env`;
+no pinned route, no skipped task type, MCP on Go; the hsfront log covers 14 days (`--window-days`) and holds no
+request served by Python; no `pending` or `processing` operation and none of a type only Python runs; a backup less
+than 25 h old; 1 GB free.
+
+The switch (`remote/cutover.sh`, a transient unit `hindsight-df-cutover-<time>` with its log in
+`/root/hindsight-df/run/`, so a dropped ssh does not stop it half-way): recall snapshot of the query file through
+hsfront, invariants check, `pg_dump` `pre-cutover-<time>`, the pg0 copy, hsfront stops (Hermes gets connection
+refused from here), the queue drains, Go and Python stop (Python stops pg0), go-only unit and env, Python and hsfront
+disabled, Go starts. Checks: Python and hsfront inactive, the `:8888` listener is Go's main process, the only
+postmaster is in `hindsight-go.service`, Go's journal shows it starting pg0, `/v1/version` and an MCP initialize 200,
+the recall snapshot again (no failed or newly empty answer; same/differ counts are printed), invariants not worse.
+Any failed check after the first stop runs `to_hybrid` and exits 1; exit 3 means that return failed too. The
+snapshots stay in `/root/hindsight-df/cutover-<time>/` (private).
+
+### Back to the hybrid
+
+`deploy/familyclaw/rollback-to-hybrid.sh`: Go stops (and pg0 with it), the hybrid unit and env come back from the kit,
+Python starts pg0 on `:8889`, Go starts on `:8890`, hsfront on `:8888`; then `/v1/version`, MCP and a recall served by
+Go through hsfront. `install.sh` does the same with the previous release when an activation in go-only fails.
+
+### Backup and restore
+
+`hindsight-backup.timer` and `hindsight-invariants.timer` are the same in both topologies (they now also order after
+`hindsight-go.service`). `deploy/familyclaw/restore.sh --yes DUMP` (a file name in `/root/backups/hindsight`, or
+`latest`): the owner of pg0 stops it (go-only: Go; hybrid: hsfront, Go, Python), `instances/hindsight` moves to
+`instances/hindsight.pre-restore-<time>`, the pg0 CLI creates the instance anew on 5432, `pg_restore` loads the dump,
+the CLI stops it, the services start and the owner starts pg0. A failure before the services start brings the old
+instance back. Delete the old directory by hand once the restore is confirmed.

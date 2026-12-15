@@ -7,16 +7,17 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"syscall"
 	"testing"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/dbtest"
 )
 
-// pg0://hs-go-test:55499 starts a real instance (the reference venv's pg0 0.18.1 binary unless
-// PG0_EXECUTABLE is set), accepts connections, is used as is while running, and stops.
-func TestRealInstance(t *testing.T) {
+func realPG0(t *testing.T) string {
+	t.Helper()
 	if os.Getenv("PG0_EXECUTABLE") == "" {
 		bin := filepath.Join(dbtest.RepoRoot(), ".venv-ref", "lib", "python3.12", "site-packages", "pg0", "bin", "pg0")
 		if _, err := os.Stat(bin); err != nil {
@@ -32,6 +33,13 @@ func TestRealInstance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	return bin
+}
+
+// pg0://hs-go-test:55499 starts a real instance (the reference venv's pg0 0.18.1 binary unless
+// PG0_EXECUTABLE is set), accepts connections, is used as is while running, and stops.
+func TestRealInstance(t *testing.T) {
+	bin := realPG0(t)
 	drop := func() { _ = exec.Command(bin, "drop", "--name", "hs-go-test", "--force").Run() }
 	drop()
 	t.Cleanup(drop)
@@ -66,5 +74,63 @@ func TestRealInstance(t *testing.T) {
 	}
 	if err := started.Stop(ctx); err != nil {
 		t.Errorf("second Stop: %v", err)
+	}
+}
+
+// A postmaster killed with SIGKILL is seen by Watch; the next Start recovers the same data
+// directory with the committed rows.
+func TestWatchKilledPostmaster(t *testing.T) {
+	bin := realPG0(t)
+	const name = "hs-go-watch"
+	drop := func() { _ = exec.Command(bin, "drop", "--name", name, "--force").Run() }
+	drop()
+	t.Cleanup(drop)
+	ctx := context.Background()
+	uri, in, err := Resolve(ctx, "pg0://"+name+":55498")
+	if err != nil || in == nil {
+		t.Fatalf("start: %v %v", in, err)
+	}
+	conn, err := pgx.Connect(ctx, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := conn.Exec(ctx, "CREATE TABLE kept (v int); INSERT INTO kept VALUES (7)"); err != nil {
+		t.Fatal(err)
+	}
+	_ = conn.Close(ctx)
+	info, err := in.Info(ctx)
+	if err != nil || info.PID == nil {
+		t.Fatalf("info %+v %v", info, err)
+	}
+	lost, err := in.Watch(ctx, 50*time.Millisecond)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := syscall.Kill(*info.PID, syscall.SIGKILL); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-lost:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the killed postmaster was not seen")
+	}
+	if in.IsRunning(ctx) {
+		t.Fatal("pg0 reports the killed instance as running")
+	}
+	uri, err = in.Start(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	conn, err = pgx.Connect(ctx, uri)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = conn.Close(ctx) }()
+	var v int
+	if err := conn.QueryRow(ctx, "SELECT v FROM kept").Scan(&v); err != nil || v != 7 {
+		t.Errorf("after recovery: %d %v", v, err)
+	}
+	if err := in.Stop(ctx); err != nil {
+		t.Fatal(err)
 	}
 }

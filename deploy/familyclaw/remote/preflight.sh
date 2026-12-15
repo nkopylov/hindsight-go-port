@@ -18,6 +18,7 @@ id openclaw >/dev/null 2>&1 || fail "user openclaw is missing"
 prev=$(readlink "$GO_HOME/current" 2>/dev/null || true)
 echo "arch=$arch"
 echo "prev_release=${prev##*/}"
+echo "topology=$(topology)"
 echo "python_env_port=$(sed -n 's/^HINDSIGHT_API_PORT=//p' "$PY_ENV")"
 for u in hindsight.service hindsight-go.service hsfront.service; do
 	echo "$u=$(systemctl is-active "$u" 2>/dev/null || true)"

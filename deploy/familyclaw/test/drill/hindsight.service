@@ -1,0 +1,17 @@
+# The production unit as P6.0 recorded it on 2026-12-15 (docs/reports/phase-6/P6.0.md).
+[Unit]
+Description=Hindsight API
+After=network.target
+
+[Service]
+User=openclaw
+WorkingDirectory=/home/openclaw/.hindsight-server
+EnvironmentFile=/home/openclaw/.hindsight-server/env
+ExecStart=/home/openclaw/.hindsight-server/venv/bin/hindsight-api
+Restart=always
+TimeoutStopSec=90s
+MemoryHigh=1300M
+MemoryMax=1600M
+
+[Install]
+WantedBy=multi-user.target

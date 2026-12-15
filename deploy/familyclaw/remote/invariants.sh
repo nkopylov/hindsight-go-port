@@ -19,6 +19,7 @@ run)
 	mkdir -p "$dir/results"
 	rm -f "$dir/last.json"
 	f=results/$(date -u +%Y%m%dT%H%M%SZ)-prod.json
+	rm -f "$dir/$f"
 	rc=0
 	/usr/local/sbin/hsinvariants --url "$url" --wait "${INVARIANTS_WAIT:-2m}" --out "$dir/$f" || rc=$?
 	if [ -f "$dir/$f" ]; then ln -s "$f" "$dir/last.json"; fi

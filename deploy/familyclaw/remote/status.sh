@@ -1,5 +1,5 @@
 #!/bin/sh
-# Service state and health. Args: [hybrid|python] (expected topology; any mismatch counts as a failure).
+# Service state and health. Args: [hybrid|go-only|python] (expected topology; any mismatch counts as a failure).
 expect=${1:-}
 fails=0
 fact() { printf '%s\t%s\n' "$1" "$2"; }
@@ -18,6 +18,8 @@ dropin=absent
 [ -f "$DROPIN/hybrid-port.conf" ] && dropin=present
 release=$(readlink "$GO_HOME/current" 2>/dev/null || echo -)
 fact release "${release##*/}"
+fact topology "$(topology)"
+fact pg0_owner "$(pg_owner)"
 pinned=$(sed -n 's/^HSFRONT_PYTHON_ROUTES=//p' "$GO_HOME/hsfront.env" 2>/dev/null | tr -d '"' || true)
 fact hsfront_pinned_to_python "${pinned:-none}"
 skipped=$(sed -n 's/^HINDSIGHT_GO_WORKER_SKIP_TYPES=//p' "$GO_HOME/worker.env" 2>/dev/null | tr -d '"' || true)
@@ -51,6 +53,7 @@ done
 
 case $expect in
 hybrid | '')
+	want topology "$(topology)" hybrid
 	want hindsight.service "$(state hindsight.service)" active
 	want hindsight-go.service "$(state hindsight-go.service)" active
 	want hsfront.service "$(state hsfront.service)" active
@@ -63,6 +66,22 @@ hybrid | '')
 	want go_health_8890 "$(http http://127.0.0.1:8890/health)" 200
 	want python_health_8889 "$(http http://127.0.0.1:8889/health)" 200
 	;;
+go-only)
+	want topology "$(topology)" go-only
+	want hindsight.service "$(state hindsight.service)" inactive
+	want hindsight.service_enabled "$(systemctl is-enabled hindsight.service 2>/dev/null || true)" disabled
+	want hsfront.service "$(state hsfront.service)" inactive
+	want hsfront.service_enabled "$(systemctl is-enabled hsfront.service 2>/dev/null || true)" disabled
+	want hindsight-go.service "$(state hindsight-go.service)" active
+	want hindsight-go.service_enabled "$(systemctl is-enabled hindsight-go.service 2>/dev/null || true)" enabled
+	want go_listens_8888 "$(go_listens 8888)" yes
+	want pg0_postmasters "$(postmasters | wc -l | tr -d ' ')" 1
+	want pg0_in_go_unit "$(pg_owner)" hindsight-go.service
+	want go_health_8888 "$(http http://127.0.0.1:8888/health)" 200
+	want go_version_8888 "$(http http://127.0.0.1:8888/v1/version)" 200
+	want go_mcp_8888 "$(mcp_status 8888)" 200
+	want pg0_binary "$([ -x "$GO_PG0" ] && echo present || echo missing)" present
+	;;
 python)
 	want hindsight.service "$(state hindsight.service)" active
 	want hindsight-go.service "$(state hindsight-go.service)" inactive
@@ -71,7 +90,7 @@ python)
 	want python_health_8888 "$(http http://127.0.0.1:8888/health)" 200
 	;;
 *)
-	echo "status: expect must be hybrid or python" >&2
+	echo "status: expect must be hybrid, go-only or python" >&2
 	exit 2
 	;;
 esac

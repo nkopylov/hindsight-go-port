@@ -1,6 +1,6 @@
 [Unit]
 Description=pg_dump -Fc of the Hindsight pg0 database to /root/backups/hindsight
-After=hindsight.service
+After=hindsight.service hindsight-go.service
 
 [Service]
 Type=oneshot

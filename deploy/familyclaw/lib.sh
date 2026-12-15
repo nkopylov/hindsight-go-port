@@ -43,3 +43,24 @@ send_tar() {
 	echo "familyclaw: $1" >&2
 	COPYFILE_DISABLE=1 tar -C "$2" -cf - . | remote_exec "$untar"
 }
+
+# on_server_detached TITLE SCRIPT [ARG...]: like on_server, but the script runs as a transient systemd service
+# (systemd-run --wait), so a dropped ssh connection does not stop it half-way. Its output goes to
+# /root/hindsight-df/run/<unit>.log and is printed at the end; the exit status is the script's.
+on_server_detached() {
+	title=$1
+	script=$kit/remote/$2
+	shift 2
+	unit=hindsight-df-$(basename "$script" .sh)-$(date -u +%Y%m%dT%H%M%SZ)
+	run=/root/hindsight-df/run
+	if [ -n "$dry" ]; then
+		printf '\n### %s\n$ ssh %s "systemd-run --unit=%s --wait sh %s/%s.sh %s"  <<< remote/common.sh + remote/%s\n' \
+			"$title" "$FC_HOST" "$unit" "$run" "$unit" "$*" "$(basename "$script")"
+		sed -e '/^#!/d' -e 's/^/  | /' "$script"
+		return 0
+	fi
+	echo "familyclaw: $title (unit $unit, log $run/$unit.log)" >&2
+	cat "$kit/remote/common.sh" "$script" | remote_exec "mkdir -p -m 0700 $run && cat >$run/$unit.sh"
+	remote_exec "systemd-run --quiet --unit=$unit --collect --wait -p StandardOutput=file:$run/$unit.log \
+-p StandardError=inherit sh $run/$unit.sh $*; rc=\$?; cat $run/$unit.log; exit \$rc"
+}

@@ -1,7 +1,7 @@
 #!/bin/sh
 # State of the familyclaw deployment: services, health, release, backups, queue and consolidation lag
 # (remote/status.sql, read-only) and the hsfront log of the window (requests per side, 5xx, replays).
-# Usage: deploy/familyclaw/status.sh [--expect hybrid|python] [--hours N] [--dry-run]
+# Usage: deploy/familyclaw/status.sh [--expect hybrid|go-only|python] [--hours N] [--dry-run]
 # With --expect, exits 1 when the topology differs or an operation failed in the window.
 set -eu
 kit=$(cd "$(dirname "$0")" && pwd)
@@ -21,7 +21,7 @@ while [ $# -gt 0 ]; do
 		;;
 	--dry-run) dry=1 ;;
 	*)
-		echo "usage: $0 [--expect hybrid|python] [--hours N] [--dry-run]" >&2
+		echo "usage: $0 [--expect hybrid|go-only|python] [--hours N] [--dry-run]" >&2
 		exit 2
 		;;
 	esac

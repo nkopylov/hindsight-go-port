@@ -53,6 +53,8 @@ const (
 	envSkipTypes       = "HINDSIGHT_GO_WORKER_SKIP_TYPES"
 	envDeferJitter     = "HINDSIGHT_GO_WORKER_DEFER_JITTER"
 	exitStartup        = 3
+	exitPg0Lost        = 4
+	pg0WatchInterval   = 2 * time.Second
 )
 
 func main() {
@@ -126,6 +128,12 @@ func run(args, environ []string, stderr io.Writer) int {
 	}
 	defer stopPg0(pg)
 	defer eng.Close()
+	var pgLost <-chan struct{}
+	if pg != nil {
+		if pgLost, err = pg.Watch(ctx, pg0WatchInterval); err != nil {
+			slog.Warn(fmt.Sprintf("Embedded PostgreSQL is not watched: %v", err))
+		}
+	}
 	probeTrace := llmtrace.NewRecorder(&cfg.Static, func() *pool.Pool { return eng.Pool }, eng.Names, clk)
 	if err := retainruntime.VerifyStartupLLM(ctx, eng, clk, probeTrace); err != nil {
 		slog.Warn(fmt.Sprintf("LLM connection verification skipped: %v", err))
@@ -173,11 +181,16 @@ func run(args, environ []string, stderr io.Writer) int {
 	}
 	slog.Info(fmt.Sprintf("Hindsight API running on %s://%s (Press CTRL+C to quit)", scheme, addr))
 
+	code := 0
 	select {
 	case err := <-serveErr:
 		slog.Error("server stopped", "error", err)
 		return 1
 	case <-ctx.Done():
+	case <-pgLost:
+		slog.Error(fmt.Sprintf("Embedded PostgreSQL (name: %s) is no longer running; shutting down", pg.Name))
+		code = exitPg0Lost
+		stop()
 	}
 	slog.Info("Shutting down")
 	sctx, cancel := context.WithTimeout(context.Background(), shutdownTimeout)
@@ -191,7 +204,7 @@ func run(args, environ []string, stderr io.Writer) int {
 		poller.Shutdown(time.Duration(cfg.Static.WorkerShutdownDrainSeconds * float64(time.Second)))
 	}
 	srv.Drain()
-	return 0
+	return code
 }
 
 // claimFilter is the worker's claim filter: HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY=true narrows it
