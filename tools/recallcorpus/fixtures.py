@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Query-embedding fixtures of the public recall corpus (plan P3.7), testdata/recall/fixtures/public.
+"""Query-embedding fixtures of the recall corpora: public (plan P3.7, testdata/recall/fixtures/public) and
+family (P3.8, --corpus family: corpus/private/recall/queries.jsonl -> corpus/private/recall/fixtures/family,
+startup fixture and records from recordings/private).
 
-  python3 -I tools/recallcorpus/fixtures.py seed
+  python3 -I tools/recallcorpus/fixtures.py [--corpus family] seed
       copies recordings/synthetic/_startup to public/_startup, and every phase-0 public embedding record
       whose text a row of public.jsonl embeds to public/queries/emb (so those texts are replayed, not
       fetched again).
   hsrun serve --profile prod --corpus public --session queries --recordings testdata/recall/fixtures \\
       --mode replay-or-record --chat deny --budget-usd 12.50 --restore <public-noindex.dump> --out DIR -- \\
-      python3 -I tools/recallcorpus/fixtures.py drive --out DIR/client
+      python3 -I tools/recallcorpus/fixtures.py [--corpus family] drive --out DIR/client
       sends every row of public.jsonl to the reference ($HSRUN_API_URL) and checks expect_status; the proxy
       records the embeddings of the texts it has no vector for.
 """
@@ -23,9 +25,14 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-QUERIES = ROOT / "testdata" / "recall" / "queries" / "public.jsonl"
-FIXTURES = ROOT / "testdata" / "recall" / "fixtures" / "public"
-SOURCES = [ROOT / "recordings" / "synthetic", ROOT / "recordings" / "locomo"]
+CORPORA = {
+    "public": (ROOT / "testdata" / "recall" / "queries" / "public.jsonl", ROOT / "testdata" / "recall" / "fixtures" / "public",
+               [ROOT / "recordings" / "synthetic", ROOT / "recordings" / "locomo"]),
+    "family": (ROOT / "corpus" / "private" / "recall" / "queries.jsonl",
+               ROOT / "corpus" / "private" / "recall" / "fixtures" / "family",
+               [ROOT / "recordings" / "private" / "family"] + sorted((ROOT / "recordings" / "private" / "prodmode").glob("*/family"))),
+}
+QUERIES, FIXTURES, SOURCES = CORPORA["public"]
 
 
 def rows():
@@ -83,12 +90,15 @@ def drive(out):
 
 
 def main():
+    global QUERIES, FIXTURES, SOURCES
     ap = argparse.ArgumentParser()
+    ap.add_argument("--corpus", choices=sorted(CORPORA), default="public")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("seed")
     d = sub.add_parser("drive")
     d.add_argument("--out", required=True)
     a = ap.parse_args()
+    QUERIES, FIXTURES, SOURCES = CORPORA[a.corpus]
     if a.cmd == "seed":
         seed()
         return 0

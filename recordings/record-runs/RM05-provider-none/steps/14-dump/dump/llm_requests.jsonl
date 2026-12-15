@@ -1,0 +1,4 @@
+{"bank_id":"rm05-none","cached_tokens":null,"input_tokens":26,"llm_info":2,"model":"openai/text-embedding-3-small","operation":"retain","output_tokens":null,"provider":"openai","scope":"embedding_document","status":"success","thoughts_tokens":null}
+{"bank_id":"rm05-none","cached_tokens":null,"input_tokens":42,"llm_info":1,"model":"openai/text-embedding-3-small","operation":"retain","output_tokens":null,"provider":"openai","scope":"embedding_document","status":"success","thoughts_tokens":null}
+{"bank_id":"rm05-none","cached_tokens":null,"input_tokens":null,"llm_info":null,"model":"openai/gpt-6-luna","operation":"retain","output_tokens":null,"provider":"none","scope":"retain_extract_facts","status":"error","thoughts_tokens":null}
+{"bank_id":"rm05-none","cached_tokens":null,"input_tokens":null,"llm_info":null,"model":"openai/gpt-6-luna","operation":"retain","output_tokens":null,"provider":"none","scope":"retain_extract_facts","status":"error","thoughts_tokens":null}

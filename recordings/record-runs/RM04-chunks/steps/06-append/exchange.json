@@ -1,0 +1,45 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm04-chunks/memories",
+  "request": {
+    "items": [
+      {
+        "content": "The Saint Brannoc is in dry dock until the first of March.",
+        "timestamp": "2026-02-17T08:00:00+00:00",
+        "document_id": "ferry",
+        "update_mode": "append"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm04-chunks",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "ab645067-0b3c-4410-925c-7bda7438821b",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "The Saint Brannoc is in dry dock until the first of March.",
+        "document_id": "ferry",
+        "timestamp": "T0-1040400.000000",
+        "update_mode": "append"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rm04-chunks",
+    "items_count": 1,
+    "operation_id": "OP8",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

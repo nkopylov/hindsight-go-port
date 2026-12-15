@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm06-verbose/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Korbinian Moosrainer leitet die Bergwacht in Bayrischzell. Im Januar 2026 suchte er einen vermissten Hund, weil dessen Besitzerin Hedwig Larisch ihn gebeten hatte.",
+        "timestamp": "2026-02-10T10:00:00+01:00",
+        "document_id": "bergwacht"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm06-verbose",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "aa258cf0-e291-4981-88b4-e21fd2ca8bfb",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Korbinian Moosrainer leitet die Bergwacht in Bayrischzell. Im Januar 2026 suchte er einen vermissten Hund, weil dessen Besitzerin Hedwig Larisch ihn gebeten hatte.",
+        "document_id": "bergwacht",
+        "timestamp": "T0-1641600.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rm06-verbose",
+    "items_count": 1,
+    "operation_id": "OP4",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

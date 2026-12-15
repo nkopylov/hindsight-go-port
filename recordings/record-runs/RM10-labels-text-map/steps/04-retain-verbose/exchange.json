@@ -1,0 +1,55 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm10-verbose/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Casimir Dunmore sketched the belfry of Bruges. He sold the drawing to Isidore Quillfeather.",
+        "timestamp": "2026-02-07T12:00:00+01:00",
+        "document_id": "belfry"
+      }
+    ],
+    "async": false
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm10-verbose",
+    "items_count": 1,
+    "async": false,
+    "operation_id": null,
+    "operation_ids": null,
+    "usage": {
+      "input_tokens": 4122,
+      "output_tokens": 238,
+      "total_tokens": 4360,
+      "cached_tokens": 0,
+      "thoughts_tokens": 0
+    }
+  },
+  "normalized_request": {
+    "async": false,
+    "items": [
+      {
+        "content": "Casimir Dunmore sketched the belfry of Bruges. He sold the drawing to Isidore Quillfeather.",
+        "document_id": "belfry",
+        "timestamp": "T0-1893600.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": false,
+    "bank_id": "rm10-verbose",
+    "items_count": 1,
+    "operation_id": null,
+    "operation_ids": null,
+    "success": true,
+    "usage": {
+      "cached_tokens": 0,
+      "input_tokens": 4122,
+      "output_tokens": 238,
+      "thoughts_tokens": 0,
+      "total_tokens": 4360
+    }
+  }
+}

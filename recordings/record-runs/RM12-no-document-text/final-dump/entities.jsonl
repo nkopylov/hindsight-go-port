@@ -1,0 +1,6 @@
+{"bank_id":"rm12-notext","canonical_name":"Аглая Румянцева","entity_kind":"regular","first_seen":"T0-1684800.000000","id":"E1","last_seen":"T0-1562400.000000","mention_count":2,"metadata":{}}
+{"bank_id":"rm12-notext","canonical_name":"Волги","entity_kind":"regular","first_seen":"T0-1562400.000000","id":"E2","last_seen":"T0-1562400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm12-notext","canonical_name":"Костроме","entity_kind":"regular","first_seen":"T0-1684800.000000","id":"E3","last_seen":"T0-1684800.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm12-notext","canonical_name":"Савелий Корзухин","entity_kind":"regular","first_seen":"T0-1684800.000000","id":"E4","last_seen":"T0-1562399.980000","mention_count":3,"metadata":{}}
+{"bank_id":"rm12-server","canonical_name":"Аглая Румянцева","entity_kind":"regular","first_seen":"T0-1303200.000000","id":"E5","last_seen":"T0-1303200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm12-server","canonical_name":"Ярославле","entity_kind":"regular","first_seen":"T0-1303200.000000","id":"E6","last_seen":"T0-1303200.000000","mention_count":1,"metadata":{}}

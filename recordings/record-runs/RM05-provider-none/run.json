@@ -1,0 +1,154 @@
+{
+  "scenario": "RM05-provider-none",
+  "corpus": "retain-modes",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-restart_server",
+      "kind": "restart_server"
+    },
+    {
+      "name": "02-config",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/rm05-none/config",
+      "status": 200
+    },
+    {
+      "name": "03-config-read",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/rm05-none/config",
+      "status": 200
+    },
+    {
+      "name": "04-retain",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm05-none/memories",
+      "status": 200
+    },
+    {
+      "name": "05-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "06-retain-strategy-small",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm05-none/memories",
+      "status": 200
+    },
+    {
+      "name": "07-retain-strategy-deep-async",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm05-none/memories",
+      "status": 200
+    },
+    {
+      "name": "08-retain-strategy-deep-sync",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm05-none/memories",
+      "status": 500
+    },
+    {
+      "name": "09-dry-run-extract",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm05-none/memories/dry-run-extract",
+      "status": 200
+    },
+    {
+      "name": "10-reflect",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm05-none/reflect",
+      "status": 400
+    },
+    {
+      "name": "11-consolidate",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm05-none/consolidate",
+      "status": 200
+    },
+    {
+      "name": "12-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/rm05-none/operations",
+      "status": 200
+    },
+    {
+      "name": "13-version",
+      "kind": "http",
+      "endpoint": "GET /version",
+      "status": 200
+    },
+    {
+      "name": "14-dump",
+      "kind": "dump",
+      "dump": "steps/14-dump/dump"
+    },
+    {
+      "name": "15-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "16-restart_server",
+      "kind": "restart_server"
+    },
+    {
+      "name": "17-config-no-consolidation",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/rm05-none/config",
+      "status": 200
+    },
+    {
+      "name": "18-retain-with-llm",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm05-none/memories",
+      "status": 200
+    },
+    {
+      "name": "19-dump",
+      "kind": "dump",
+      "dump": "steps/19-dump/dump"
+    },
+    {
+      "name": "20-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 5,
+      "embeddings": 16
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 8,
+          "completion_tokens": 2,
+          "total_tokens": 10
+        },
+        "upstream": {
+          "prompt_tokens": 13067,
+          "completion_tokens": 540,
+          "total_tokens": 13607
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 21,
+          "total_tokens": 21
+        },
+        "upstream": {
+          "prompt_tokens": 215,
+          "total_tokens": 215
+        }
+      }
+    }
+  }
+}

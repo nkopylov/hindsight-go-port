@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm06-concise/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Hedwig Larisch schenkte der Bergwacht am 20. Februar 2026 ein Funkgerät.",
+        "timestamp": "2026-02-21T09:00:00+01:00",
+        "document_id": "funkgeraet"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm06-concise",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "2b3eda70-4ce5-4d72-86e7-738cca3fd35c",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Hedwig Larisch schenkte der Bergwacht am 20. Februar 2026 ein Funkgerät.",
+        "document_id": "funkgeraet",
+        "timestamp": "T0-694800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rm06-concise",
+    "items_count": 1,
+    "operation_id": "OP3",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

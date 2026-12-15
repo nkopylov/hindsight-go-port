@@ -1,0 +1,65 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm05-none/memories/dry-run-extract",
+  "request": {
+    "content": "The organ was tuned in January.",
+    "timestamp": "2026-02-17T15:30:00+00:00"
+  },
+  "status": 200,
+  "body": {
+    "facts": [
+      {
+        "text": "The organ was tuned in January.",
+        "fact_type": "world",
+        "occurred_start": null,
+        "occurred_end": null,
+        "entities": [],
+        "chunk_index": 0,
+        "attachments": []
+      }
+    ],
+    "chunks": [
+      {
+        "text": "The organ was tuned in January.",
+        "fact_count": 1
+      }
+    ],
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total_tokens": 0,
+      "cached_tokens": 0,
+      "thoughts_tokens": 0
+    }
+  },
+  "normalized_request": {
+    "content": "The organ was tuned in January.",
+    "timestamp": "T0-1013400.000000"
+  },
+  "normalized_body": {
+    "chunks": [
+      {
+        "fact_count": 1,
+        "text": "The organ was tuned in January."
+      }
+    ],
+    "facts": [
+      {
+        "attachments": [],
+        "chunk_index": 0,
+        "entities": [],
+        "fact_type": "world",
+        "occurred_end": null,
+        "occurred_start": null,
+        "text": "The organ was tuned in January."
+      }
+    ],
+    "usage": {
+      "cached_tokens": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "thoughts_tokens": 0,
+      "total_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,69 @@
+# retain_extraction_mode=chunks with an LLM configured: every chunk is one world fact, no chat call; caller
+# entities are the only ones; an edited tail, an append, and a batch over the sub-batch token budget.
+name: RM04-chunks
+corpus: retain-modes
+tags: [chunking, delta, append, batch]
+steps:
+  - name: config
+    http:
+      method: PATCH
+      path: /v1/default/banks/rm04-chunks/config
+      body: {updates: {retain_extraction_mode: chunks, retain_chunk_size: 200}}
+  - name: retain
+    http:
+      method: POST
+      path: /v1/default/banks/rm04-chunks/memories
+      body:
+        items:
+          - content: "The ferry Saint Brannoc sails from Ilfracombe at half past nine. Passengers for Lundy queue at the old lifeboat house.\n\nOdette Penhaligon keeps the passenger list. She counted forty-one names on Monday and thirty on Tuesday.\n\nThe return boat leaves the jetty at four. Late walkers wait for the supply boat."
+            timestamp: "2026-02-16T08:00:00+00:00"
+            document_id: ferry
+            context: "harbour noticeboard"
+            entities: [{text: "Saint Brannoc"}, {text: "Odette Penhaligon", type: PERSON}]
+            tags: [harbour]
+            metadata: {board: "3"}
+            observation_scopes: combined
+        async: true
+  - advance_clock: {by: "1h"}
+  - name: retain-edited-tail
+    http:
+      method: POST
+      path: /v1/default/banks/rm04-chunks/memories
+      body:
+        items:
+          - content: "The ferry Saint Brannoc sails from Ilfracombe at half past nine. Passengers for Lundy queue at the old lifeboat house.\n\nOdette Penhaligon keeps the passenger list. She counted forty-one names on Monday and thirty on Tuesday.\n\nThe return boat leaves the jetty at five in summer. Late walkers sleep in the barn."
+            timestamp: "2026-02-16T08:00:00+00:00"
+            document_id: ferry
+            context: "harbour noticeboard"
+            entities: [{text: "Saint Brannoc"}, {text: "Odette Penhaligon", type: PERSON}]
+            tags: [harbour]
+            metadata: {board: "3"}
+            observation_scopes: combined
+        async: true
+  - advance_clock: {by: "1h"}
+  - name: append
+    http:
+      method: POST
+      path: /v1/default/banks/rm04-chunks/memories
+      body:
+        items:
+          - content: "The Saint Brannoc is in dry dock until the first of March."
+            timestamp: "2026-02-17T08:00:00+00:00"
+            document_id: ferry
+            update_mode: append
+        async: true
+  - restart_server: {env: {HINDSIGHT_API_RETAIN_BATCH_TOKENS: "60"}}
+  - name: retain-sub-batches
+    http:
+      method: POST
+      path: /v1/default/banks/rm04-chunks/memories
+      body:
+        items:
+          - content: "Lundy has one shop and one tavern. The shop sells stamps printed on the island.\n\nThe tavern never locks its door. Walkers leave their boots on the porch and read the shipwreck charts on the wall.\n\nPuffins return to the western cliffs in April. The warden counts the burrows with a string and pegs.\n\nThe lighthouse keeper's cottage is rented by the week. Coal is carried up from the beach by tractor."
+            timestamp: "2026-02-18T08:00:00+00:00"
+            document_id: lundy
+        async: false
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/rm04-chunks/operations}
+  - dump:
+  - invariants:

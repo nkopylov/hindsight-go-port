@@ -1,0 +1,80 @@
+# HINDSIGHT_API_LLM_STRICT_SCHEMA_RETAIN and the string pattern: response_format=json_schema with the strict
+# schema of concise, verbose, verbatim and a bank with entity labels; then strict without the pattern.
+name: RM06-strict-schema
+corpus: retain-modes
+tags: [entities]
+steps:
+  - restart_server: {env: {HINDSIGHT_API_LLM_STRICT_SCHEMA_RETAIN: "true", HINDSIGHT_API_LLM_SUPPORTS_STRING_PATTERN: "true"}}
+  - name: retain-concise
+    http:
+      method: POST
+      path: /v1/default/banks/rm06-concise/memories
+      body:
+        items:
+          - content: "Am 9. Februar 2026 fuhr Hedwig Larisch mit der Zahnradbahn auf den Wendelstein. Der Gipfel lag im Nebel, deshalb kehrte sie früh um. Im Tal traf sie Korbinian Moosrainer."
+            timestamp: "2026-02-10T09:00:00+01:00"
+            document_id: wendelstein
+        async: true
+  - name: config-verbose
+    http:
+      method: PATCH
+      path: /v1/default/banks/rm06-verbose/config
+      body: {updates: {retain_extraction_mode: verbose}}
+  - name: retain-verbose
+    http:
+      method: POST
+      path: /v1/default/banks/rm06-verbose/memories
+      body:
+        items:
+          - content: "Korbinian Moosrainer leitet die Bergwacht in Bayrischzell. Im Januar 2026 suchte er einen vermissten Hund, weil dessen Besitzerin Hedwig Larisch ihn gebeten hatte."
+            timestamp: "2026-02-10T10:00:00+01:00"
+            document_id: bergwacht
+        async: true
+  - name: config-verbatim
+    http:
+      method: PATCH
+      path: /v1/default/banks/rm06-verbatim/config
+      body: {updates: {retain_extraction_mode: verbatim}}
+  - name: retain-verbatim
+    http:
+      method: POST
+      path: /v1/default/banks/rm06-verbatim/memories
+      body:
+        items:
+          - content: "Die Almhütte von Korbinian Moosrainer bleibt bis Mai geschlossen. Hedwig Larisch holt die Schlüssel im Tal ab."
+            timestamp: "2026-02-10T11:00:00+01:00"
+            document_id: alm
+        async: false
+  - name: config-labels
+    http:
+      method: PATCH
+      path: /v1/default/banks/rm06-labels/config
+      body:
+        updates:
+          entity_labels:
+            - {key: season, description: "Season the fact is about", type: value, optional: false, values: [{value: winter}, {value: sommer}]}
+            - {key: ort, type: multi-values, values: [{value: tal}, {value: gipfel, description: "am Gipfel"}]}
+            - {key: person, type: map, fields: {name: {type: text}, rolle: {type: value, values: [{value: wirt}, {value: gast}]}}}
+  - name: retain-labels
+    http:
+      method: POST
+      path: /v1/default/banks/rm06-labels/memories
+      body:
+        items:
+          - content: "Im Sommer bewirtet der Wirt Leonhard Pichler Wanderer am Gipfel. Im Winter wohnt er im Tal bei seiner Schwester."
+            timestamp: "2026-02-10T12:00:00+01:00"
+            document_id: pichler
+        async: true
+  - restart_server: {env: {HINDSIGHT_API_LLM_STRICT_SCHEMA: "true", HINDSIGHT_API_LLM_SUPPORTS_STRING_PATTERN: "false"}}
+  - name: retain-strict-global
+    http:
+      method: POST
+      path: /v1/default/banks/rm06-concise/memories
+      body:
+        items:
+          - content: "Hedwig Larisch schenkte der Bergwacht am 20. Februar 2026 ein Funkgerät."
+            timestamp: "2026-02-21T09:00:00+01:00"
+            document_id: funkgeraet
+        async: true
+  - dump:
+  - invariants:

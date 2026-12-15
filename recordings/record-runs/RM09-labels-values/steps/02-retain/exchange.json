@@ -1,0 +1,51 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm09-labels/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Ottoline Feverel glazed six bowls with wood ash and red clay. Her pottery kiln in Winchcombe reached full heat on 11 February 2026. She was happy with the colour. Her cousin Lionel Feverel prefers weaving with undyed wool.",
+        "timestamp": "2026-02-12T09:00:00+00:00",
+        "document_id": "studio",
+        "tags": [
+          "studio",
+          "craft:weaving"
+        ]
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm09-labels",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "8a2ac909-1f00-4f0d-ba26-86c2df6d17c1",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Ottoline Feverel glazed six bowls with wood ash and red clay. Her pottery kiln in Winchcombe reached full heat on 11 February 2026. She was happy with the colour. Her cousin Lionel Feverel prefers weaving with undyed wool.",
+        "document_id": "studio",
+        "tags": [
+          "studio",
+          "craft:weaving"
+        ],
+        "timestamp": "T0-1468800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rm09-labels",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

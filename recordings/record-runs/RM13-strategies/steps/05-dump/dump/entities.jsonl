@@ -1,0 +1,4 @@
+{"bank_id":"rm13-strategies","canonical_name":"Barnabas Yelland","entity_kind":"regular","first_seen":"T0-5130000.000000","id":"E1","last_seen":"T0-1375200.000000","mention_count":2,"metadata":{}}
+{"bank_id":"rm13-strategies","canonical_name":"Severn","entity_kind":"regular","first_seen":"T0-5130000.000000","id":"E2","last_seen":"T0-5130000.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm13-strategies","canonical_name":"animal:heron","entity_kind":"label","first_seen":"T0-1382399.990000","id":"E3","last_seen":"T0-1382399.990000","mention_count":1,"metadata":{}}
+{"bank_id":"rm13-strategies","canonical_name":"animal:otter","entity_kind":"label","first_seen":"T0-1382400.000000","id":"E4","last_seen":"T0-1382400.000000","mention_count":1,"metadata":{}}

@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm06-concise/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Am 9. Februar 2026 fuhr Hedwig Larisch mit der Zahnradbahn auf den Wendelstein. Der Gipfel lag im Nebel, deshalb kehrte sie früh um. Im Tal traf sie Korbinian Moosrainer.",
+        "timestamp": "2026-02-10T09:00:00+01:00",
+        "document_id": "wendelstein"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm06-concise",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "d7ce6821-e5e6-42fd-8710-b5cc346f9c68",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Am 9. Februar 2026 fuhr Hedwig Larisch mit der Zahnradbahn auf den Wendelstein. Der Gipfel lag im Nebel, deshalb kehrte sie früh um. Im Tal traf sie Korbinian Moosrainer.",
+        "document_id": "wendelstein",
+        "timestamp": "T0-1645200.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rm06-concise",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

@@ -1,0 +1,89 @@
+# store_document_text=false: documents.original_text and the chunk texts stay empty while hashes are kept, so a
+# repeat is a no-op and an edited tail is a delta; append (sync and async) needs the text and is refused, reprocess finds no document text (404).
+name: RM12-no-document-text
+corpus: retain-modes
+tags: [chunking, delta, append, errors]
+steps:
+  - name: config
+    http:
+      method: PATCH
+      path: /v1/default/banks/rm12-notext/config
+      body: {updates: {store_document_text: false, retain_chunk_size: 260}}
+  - name: retain
+    http:
+      method: POST
+      path: /v1/default/banks/rm12-notext/memories
+      body:
+        items:
+          - content: "Доктор Аглая Румянцева приняла Савелия Корзухина 10 февраля 2026 года в Костроме. Савелий Корзухин жаловался на бессонницу, потому что работал по ночам.\n\nАглая Румянцева посоветовала ему прогулки у Волги. Следующий приём назначен на март. Савелий Корзухин обещал вести дневник сна."
+            timestamp: "2026-02-11T10:00:00+03:00"
+            document_id: visit
+        async: true
+  - advance_clock: {by: "1h"}
+  - name: retain-identical
+    lint_allow: [duplicate_text]
+    http:
+      method: POST
+      path: /v1/default/banks/rm12-notext/memories
+      body:
+        items:
+          - content: "Доктор Аглая Румянцева приняла Савелия Корзухина 10 февраля 2026 года в Костроме. Савелий Корзухин жаловался на бессонницу, потому что работал по ночам.\n\nАглая Румянцева посоветовала ему прогулки у Волги. Следующий приём назначен на март. Савелий Корзухин обещал вести дневник сна."
+            timestamp: "2026-02-11T10:00:00+03:00"
+            document_id: visit
+        async: true
+  - advance_clock: {by: "1m"}
+  - name: retain-edited-tail
+    http:
+      method: POST
+      path: /v1/default/banks/rm12-notext/memories
+      body:
+        items:
+          - content: "Доктор Аглая Румянцева приняла Савелия Корзухина 10 февраля 2026 года в Костроме. Савелий Корзухин жаловался на бессонницу, потому что работал по ночам.\n\nАглая Румянцева посоветовала ему прогулки у Волги. Следующий приём перенесён на апрель. Савелий Корзухин купил плотные шторы."
+            timestamp: "2026-02-11T10:00:00+03:00"
+            document_id: visit
+        async: true
+  - name: append-sync
+    http:
+      method: POST
+      path: /v1/default/banks/rm12-notext/memories
+      expect: 400
+      body:
+        items:
+          - content: "Савелий Корзухин спит по семь часов."
+            timestamp: "2026-02-12T10:00:00+03:00"
+            document_id: visit
+            update_mode: append
+        async: false
+  - name: append-async
+    http:
+      method: POST
+      path: /v1/default/banks/rm12-notext/memories
+      expect: 400
+      body:
+        items:
+          - content: "Савелий Корзухин снова работает днём."
+            timestamp: "2026-02-13T10:00:00+03:00"
+            document_id: visit
+            update_mode: append
+        async: true
+  - name: reprocess
+    http: {method: POST, path: /v1/default/banks/rm12-notext/documents/visit/reprocess, expect: 404}
+  - name: document
+    http: {method: GET, path: /v1/default/banks/rm12-notext/documents/visit}
+  - name: chunks
+    http: {method: GET, path: /v1/default/banks/rm12-notext/documents/visit/chunks}
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/rm12-notext/operations}
+  - restart_server: {env: {HINDSIGHT_API_STORE_DOCUMENT_TEXT: "false"}}
+  - name: retain-server-default
+    http:
+      method: POST
+      path: /v1/default/banks/rm12-server/memories
+      body:
+        items:
+          - content: "Аглая Румянцева открыла второй кабинет в Ярославле."
+            timestamp: "2026-02-14T10:00:00+03:00"
+            document_id: office
+        async: false
+  - dump:
+  - invariants:

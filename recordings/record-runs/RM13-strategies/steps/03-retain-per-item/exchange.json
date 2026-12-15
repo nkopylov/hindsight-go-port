@@ -1,0 +1,77 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm13-strategies/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Gwendolen Sparrowhawk photographed an otter below the weir. A heron stood on the sluice gate.",
+        "timestamp": "2026-02-13T09:00:00+00:00",
+        "document_id": "wildlife",
+        "strategy": "labelled"
+      },
+      {
+        "content": "Barnabas Yelland rebuilt the sluice gate in January 2026. He used oak because elm rots in the Severn.",
+        "timestamp": "2026-02-13T10:00:00+00:00",
+        "document_id": "sluice",
+        "strategy": "full"
+      },
+      {
+        "content": "Barnabas Yelland counts eels for the river trust.",
+        "timestamp": "2026-02-13T11:00:00+00:00",
+        "document_id": "eels",
+        "strategy": "missing"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm13-strategies",
+    "items_count": 3,
+    "async": true,
+    "operation_id": "7a221d3e-0aa2-4a15-a835-df84a1b41291",
+    "operation_ids": [
+      "7a221d3e-0aa2-4a15-a835-df84a1b41291",
+      "bb6ff80e-4fa9-4f18-9f2b-07d98dadcb23",
+      "76866502-8d95-45b1-9501-5b50e53f007e"
+    ],
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Gwendolen Sparrowhawk photographed an otter below the weir. A heron stood on the sluice gate.",
+        "document_id": "wildlife",
+        "strategy": "labelled",
+        "timestamp": "T0-1382400.000000"
+      },
+      {
+        "content": "Barnabas Yelland rebuilt the sluice gate in January 2026. He used oak because elm rots in the Severn.",
+        "document_id": "sluice",
+        "strategy": "full",
+        "timestamp": "T0-1378800.000000"
+      },
+      {
+        "content": "Barnabas Yelland counts eels for the river trust.",
+        "document_id": "eels",
+        "strategy": "missing",
+        "timestamp": "T0-1375200.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rm13-strategies",
+    "items_count": 3,
+    "operation_id": "OP8",
+    "operation_ids": [
+      "OP8",
+      "OP7",
+      "OP5"
+    ],
+    "success": true,
+    "usage": null
+  }
+}

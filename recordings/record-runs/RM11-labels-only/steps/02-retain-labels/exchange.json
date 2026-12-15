@@ -1,0 +1,55 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm11-labels/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Ludovica Amsel spielte am 8. Februar 2026 Geige und Cello in Bamberg. Thassilo Reuß begleitete sie auf der Oboe.",
+        "timestamp": "2026-02-09T09:00:00+01:00",
+        "document_id": "konzert",
+        "entities": [
+          {
+            "text": "Kammerkonzert",
+            "type": "EVENT"
+          }
+        ]
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm11-labels",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "1eaf0b11-db82-4962-ab8f-b22eb5192921",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Ludovica Amsel spielte am 8. Februar 2026 Geige und Cello in Bamberg. Thassilo Reuß begleitete sie auf der Oboe.",
+        "document_id": "konzert",
+        "entities": [
+          {
+            "text": "Kammerkonzert",
+            "type": "EVENT"
+          }
+        ],
+        "timestamp": "T0-1731600.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rm11-labels",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

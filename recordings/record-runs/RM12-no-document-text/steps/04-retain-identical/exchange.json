@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm12-notext/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Доктор Аглая Румянцева приняла Савелия Корзухина 10 февраля 2026 года в Костроме. Савелий Корзухин жаловался на бессонницу, потому что работал по ночам.\n\nАглая Румянцева посоветовала ему прогулки у Волги. Следующий приём назначен на март. Савелий Корзухин обещал вести дневник сна.",
+        "timestamp": "2026-02-11T10:00:00+03:00",
+        "document_id": "visit"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm12-notext",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "4306d2e1-7d3c-4d40-91a4-a5e08daff42c",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Доктор Аглая Румянцева приняла Савелия Корзухина 10 февраля 2026 года в Костроме. Савелий Корзухин жаловался на бессонницу, потому что работал по ночам.\n\nАглая Румянцева посоветовала ему прогулки у Волги. Следующий приём назначен на март. Савелий Корзухин обещал вести дневник сна.",
+        "document_id": "visit",
+        "timestamp": "T0-1562400.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rm12-notext",
+    "items_count": 1,
+    "operation_id": "OP4",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

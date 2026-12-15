@@ -1,0 +1,50 @@
+# retain_extraction_mode=verbatim: one fact per chunk with the chunk text, the entities of all extracted
+# entries merged, no causal section; caller entities, an edited tail, and a sync append.
+name: RM02-verbatim-de
+corpus: retain-modes
+tags: [chunking, delta, append]
+steps:
+  - name: config
+    http:
+      method: PATCH
+      path: /v1/default/banks/rm02-verbatim/config
+      body: {updates: {retain_extraction_mode: verbatim, retain_chunk_size: 300}}
+  - name: retain
+    http:
+      method: POST
+      path: /v1/default/banks/rm02-verbatim/memories
+      body:
+        items:
+          - content: "Am 3. Februar 2026 eröffnete Wendelin Ostertag seine Werkstatt für Drehorgeln in Waldkirch. Zur Eröffnung kam Rosalinde Hepp aus Freiburg, weil sie eine Orgel ihres Großvaters restaurieren lässt.\n\nWendelin Ostertag stimmt die Pfeifen nach einem Plan von 1911. Rosalinde Hepp zahlte eine Rate im Januar. Die zweite Rate folgt nach der Abnahme durch Meister Ignaz Blum."
+            timestamp: "2026-02-04T09:00:00+01:00"
+            document_id: drehorgel
+            entities: [{text: "Drehorgel", type: OBJECT}]
+            tags: [werkstatt]
+        async: true
+  - advance_clock: {by: "30m"}
+  - name: retain-edited-tail
+    http:
+      method: POST
+      path: /v1/default/banks/rm02-verbatim/memories
+      body:
+        items:
+          - content: "Am 3. Februar 2026 eröffnete Wendelin Ostertag seine Werkstatt für Drehorgeln in Waldkirch. Zur Eröffnung kam Rosalinde Hepp aus Freiburg, weil sie eine Orgel ihres Großvaters restaurieren lässt.\n\nWendelin Ostertag stimmt die Pfeifen nach einem Plan von 1911. Rosalinde Hepp zahlte beide Raten im Januar. Die Abnahme durch Meister Ignaz Blum ist erledigt."
+            timestamp: "2026-02-04T09:00:00+01:00"
+            document_id: drehorgel
+            entities: [{text: "Drehorgel", type: OBJECT}]
+            tags: [werkstatt]
+        async: true
+  - advance_clock: {by: "30m"}
+  - name: append
+    http:
+      method: POST
+      path: /v1/default/banks/rm02-verbatim/memories
+      body:
+        items:
+          - content: "Ignaz Blum lobte die Bälge aus Ziegenleder."
+            timestamp: "2026-02-05T09:00:00+01:00"
+            document_id: drehorgel
+            update_mode: append
+        async: false
+  - dump:
+  - invariants:

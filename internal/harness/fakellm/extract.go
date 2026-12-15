@@ -1,6 +1,7 @@
 package fakellm
 
 import (
+	"slices"
 	"strings"
 	"time"
 
@@ -92,7 +93,12 @@ func extractAnswer(r *chatRequest, s schema) obj {
 	item := s.prop("facts").items()
 	facts := make([]any, 0, len(cands))
 	for i, c := range cands {
-		facts = append(facts, item.build(factFields(c, i, known, ref, hasRef)))
+		fields := factFields(c, i, known, ref, hasRef)
+		if labels := item.prop("labels"); labels.node != nil {
+			ents, _ := fields["entities"].([]any)
+			fields["labels"] = labelValue(labels, pyfmt.CaseFold(c.text), ents)
+		}
+		facts = append(facts, item.build(fields))
 	}
 	out := pyjson.NewOrderedMap()
 	for _, k := range s.propNames() {
@@ -199,4 +205,69 @@ func containsFold(xs []string, x string) bool {
 		}
 	}
 	return false
+}
+
+// labelValue fills an entity-label schema from a fact: the allowed values the folded text names, the fact's
+// entities for free text, one object per map group when the fact has entities.
+func labelValue(s schema, folded string, ents []any) any {
+	s = s.resolve()
+	if alts, ok := get(s.node, "anyOf").([]any); ok {
+		for _, a := range alts {
+			if ao, ok := a.(obj); ok {
+				return labelValue(s.at(ao), folded, ents)
+			}
+		}
+	}
+	if allowed := allowedValues(s); allowed != nil {
+		if hits := namedIn(allowed, folded); len(hits) > 0 {
+			return hits[0]
+		}
+		return nil
+	}
+	switch types := typeNames(s.node); {
+	case slices.Contains(types, "object"):
+		o := pyjson.NewOrderedMap()
+		for _, k := range s.propNames() {
+			p := s.prop(k)
+			v := labelValue(p, folded, ents)
+			if !p.fits(v) {
+				v = p.minimal(0)
+			}
+			o.Set(k, v)
+		}
+		return o
+	case slices.Contains(types, "array"):
+		it := s.items()
+		if allowed := allowedValues(it); allowed != nil {
+			return namedIn(allowed, folded)
+		}
+		if len(ents) > 0 && slices.Contains(typeNames(it.node), "object") {
+			return []any{labelValue(it, folded, ents)}
+		}
+		if slices.Contains(typeNames(it.node), "string") {
+			return ents
+		}
+		return []any{}
+	case len(ents) > 0:
+		return ents[0]
+	}
+	return nil
+}
+
+func allowedValues(s schema) []any {
+	if c, ok := s.node.Get("const"); ok {
+		return []any{c}
+	}
+	e, _ := get(s.node, "enum").([]any)
+	return e
+}
+
+func namedIn(allowed []any, folded string) []any {
+	hits := []any{}
+	for _, v := range allowed {
+		if t, ok := v.(string); ok && strings.Contains(folded, pyfmt.CaseFold(t)) {
+			hits = append(hits, v)
+		}
+	}
+	return hits
 }

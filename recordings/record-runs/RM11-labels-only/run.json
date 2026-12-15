@@ -1,0 +1,91 @@
+{
+  "scenario": "RM11-labels-only",
+  "corpus": "retain-modes",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-config-labels",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/rm11-labels/config",
+      "status": 200
+    },
+    {
+      "name": "02-retain-labels",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm11-labels/memories",
+      "status": 200
+    },
+    {
+      "name": "03-config-no-labels",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/rm11-bare/config",
+      "status": 200
+    },
+    {
+      "name": "04-retain-no-labels",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm11-bare/memories",
+      "status": 200
+    },
+    {
+      "name": "05-config-verbatim",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/rm11-verbatim/config",
+      "status": 200
+    },
+    {
+      "name": "06-retain-verbatim",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm11-verbatim/memories",
+      "status": 200
+    },
+    {
+      "name": "07-dump",
+      "kind": "dump",
+      "dump": "steps/07-dump/dump"
+    },
+    {
+      "name": "08-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 4,
+      "embeddings": 5
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 8146,
+          "completion_tokens": 580,
+          "total_tokens": 8726
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1
+        },
+        "upstream": {
+          "prompt_tokens": 102,
+          "total_tokens": 102
+        }
+      }
+    }
+  }
+}

@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"maps"
 	"slices"
 
 	"github.com/jackc/pgx/v5"
@@ -58,6 +59,13 @@ type Resolved struct {
 
 // Get returns a configurable field's JSON-decoded value (shared: do not modify).
 func (r *Resolved) Get(name string) any { return r.values[name] }
+
+// With is r with one configurable field replaced.
+func (r *Resolved) With(name string, v any) *Resolved {
+	values := maps.Clone(r.values)
+	values[name] = v
+	return &Resolved{Static: r.Static, values: values}
+}
 
 // Public is the API view: every configurable, non-credential field, containers copied.
 func (r *Resolved) Public() *pyjson.OrderedMap {

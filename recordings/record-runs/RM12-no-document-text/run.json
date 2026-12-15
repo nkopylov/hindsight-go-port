@@ -1,0 +1,133 @@
+{
+  "scenario": "RM12-no-document-text",
+  "corpus": "retain-modes",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-config",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/rm12-notext/config",
+      "status": 200
+    },
+    {
+      "name": "02-retain",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm12-notext/memories",
+      "status": 200
+    },
+    {
+      "name": "03-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "04-retain-identical",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm12-notext/memories",
+      "status": 200
+    },
+    {
+      "name": "05-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "06-retain-edited-tail",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm12-notext/memories",
+      "status": 200
+    },
+    {
+      "name": "07-append-sync",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm12-notext/memories",
+      "status": 400
+    },
+    {
+      "name": "08-append-async",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm12-notext/memories",
+      "status": 400
+    },
+    {
+      "name": "09-reprocess",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm12-notext/documents/visit/reprocess",
+      "status": 404
+    },
+    {
+      "name": "10-document",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/rm12-notext/documents/visit",
+      "status": 200
+    },
+    {
+      "name": "11-chunks",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/rm12-notext/documents/visit/chunks",
+      "status": 200
+    },
+    {
+      "name": "12-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/rm12-notext/operations",
+      "status": 200
+    },
+    {
+      "name": "13-restart_server",
+      "kind": "restart_server"
+    },
+    {
+      "name": "14-retain-server-default",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm12-server/memories",
+      "status": 200
+    },
+    {
+      "name": "15-dump",
+      "kind": "dump",
+      "dump": "steps/15-dump/dump"
+    },
+    {
+      "name": "16-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 6,
+      "embeddings": 11
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 8,
+          "completion_tokens": 2,
+          "total_tokens": 10
+        },
+        "upstream": {
+          "prompt_tokens": 11801,
+          "completion_tokens": 904,
+          "total_tokens": 12705
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 20,
+          "total_tokens": 20
+        },
+        "upstream": {
+          "prompt_tokens": 139,
+          "total_tokens": 139
+        }
+      }
+    }
+  }
+}

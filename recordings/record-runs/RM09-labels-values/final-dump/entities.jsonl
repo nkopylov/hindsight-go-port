@@ -1,0 +1,13 @@
+{"bank_id":"rm09-labels","canonical_name":"Craft:Pottery","entity_kind":"label","first_seen":"T0-1587599.990000","id":"E1","last_seen":"T0-1587599.990000","mention_count":2,"metadata":{}}
+{"bank_id":"rm09-labels","canonical_name":"Craft:weaving","entity_kind":"label","first_seen":"T0-1468799.980000","id":"E2","last_seen":"T0-1468799.980000","mention_count":1,"metadata":{}}
+{"bank_id":"rm09-labels","canonical_name":"Lionel Feverel","entity_kind":"regular","first_seen":"T0-1468799.980000","id":"E3","last_seen":"T0-1468799.980000","mention_count":1,"metadata":{}}
+{"bank_id":"rm09-labels","canonical_name":"Ottoline Feverel","entity_kind":"regular","first_seen":"T0-1468800.000000","id":"E4","last_seen":"T0-1468800.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm09-labels","canonical_name":"Winchcombe","entity_kind":"regular","first_seen":"T0-1587599.990000","id":"E5","last_seen":"T0-1587599.990000","mention_count":1,"metadata":{}}
+{"bank_id":"rm09-labels","canonical_name":"material:ash","entity_kind":"label","first_seen":"T0-1468800.000000","id":"E6","last_seen":"T0-1468800.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm09-labels","canonical_name":"material:clay","entity_kind":"label","first_seen":"T0-1468800.000000","id":"E7","last_seen":"T0-1468800.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm09-labels","canonical_name":"material:wool","entity_kind":"label","first_seen":"T0-1468799.980000","id":"E8","last_seen":"T0-1468799.980000","mention_count":1,"metadata":{}}
+{"bank_id":"rm09-labels","canonical_name":"mood:happy","entity_kind":"label","first_seen":"T0-1587599.990000","id":"E9","last_seen":"T0-1587599.990000","mention_count":1,"metadata":{}}
+{"bank_id":"rm09-legacy","canonical_name":"Lionel Feverel","entity_kind":"regular","first_seen":"T0-1382400.000000","id":"E10","last_seen":"T0-1382400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm09-legacy","canonical_name":"colour:blue","entity_kind":"label","first_seen":"T0-1382400.000000","id":"E11","last_seen":"T0-1382400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm09-legacy","canonical_name":"colour:red","entity_kind":"label","first_seen":"T0-1382400.000000","id":"E12","last_seen":"T0-1382400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm09-legacy","canonical_name":"remark:Lionel Feverel","entity_kind":"label","first_seen":"T0-1382400.000000","id":"E13","last_seen":"T0-1382400.000000","mention_count":1,"metadata":{}}

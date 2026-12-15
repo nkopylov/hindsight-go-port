@@ -1,0 +1,47 @@
+# retain_extraction_mode=custom: instructions with single, doubled and format-like braces, a percent sign and
+# "N/A" go into the prompt as written; custom without instructions falls back to the concise prompt.
+name: RM03-custom-braces
+corpus: retain-modes
+steps:
+  - name: config
+    http:
+      method: PATCH
+      path: /v1/default/banks/rm03-custom/config
+      body:
+        updates:
+          retain_extraction_mode: custom
+          retain_custom_instructions: "Keep only garden facts as {\"plant\": \"{name}\", \"bed\": {{bed}}}.\nIgnore {0}, {custom_instructions}, {language_section} and 100% of the weather; write \"N/A\" for a missing bed. Lone braces { and } stay."
+          retain_mission: "Garden log with {braces} in the mission."
+  - name: retain
+    http:
+      method: POST
+      path: /v1/default/banks/rm03-custom/memories
+      body:
+        items:
+          - content: "Cordelia Huxtable planted twelve quince saplings along the south wall on 2 February 2026. The north bed stays empty because the soil there is waterlogged. Barnaby Tilling will bring {two} sacks of lime on Friday."
+            timestamp: "2026-02-03T17:00:00+00:00"
+            document_id: garden-log
+            context: "garden {log}"
+        async: true
+  - name: preview
+    http:
+      method: POST
+      path: /v1/default/banks/rm03-custom/prompts/preview
+      body: {operation: retain}
+  - name: config-no-instructions
+    http:
+      method: PATCH
+      path: /v1/default/banks/rm03-fallback/config
+      body: {updates: {retain_extraction_mode: custom}}
+  - name: retain-no-instructions
+    http:
+      method: POST
+      path: /v1/default/banks/rm03-fallback/memories
+      body:
+        items:
+          - content: "Barnaby Tilling sold his greenhouse in Ludlow to Cordelia Huxtable last month."
+            timestamp: "2026-02-03T18:00:00+00:00"
+            document_id: greenhouse
+        async: false
+  - dump:
+  - invariants:

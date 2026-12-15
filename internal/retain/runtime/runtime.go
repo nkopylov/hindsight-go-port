@@ -72,9 +72,6 @@ func appendRedoLog(ctx context.Context, docLabel string, attempt int) {
 	slog.InfoContext(ctx, fmt.Sprintf("Append to document %s lost its race (attempt %d) — redoing on the newer document", docLabel, attempt))
 }
 
-// ErrProviderNone marks provider "none" (forced chunks mode, P2.34).
-var ErrProviderNone = errors.New("LLM provider none (forced chunks mode, P2.34)")
-
 // Runtime is one process's retain.
 type Runtime struct {
 	Engine   *engine.Engine
@@ -198,7 +195,7 @@ func (r *Runtime) Run(ctx context.Context, in entry.InternalRequest) (pipeline.R
 		return pipeline.Result{}, err
 	}
 	if e.Config.Static.LLMProvider == "none" {
-		return pipeline.Result{}, ErrProviderNone
+		res = res.With("retain_extraction_mode", "chunks")
 	}
 	strategy := in.Strategy
 	if strategy == "" {

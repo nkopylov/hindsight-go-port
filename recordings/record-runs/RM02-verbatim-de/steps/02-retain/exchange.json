@@ -1,0 +1,61 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm02-verbatim/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Am 3. Februar 2026 eröffnete Wendelin Ostertag seine Werkstatt für Drehorgeln in Waldkirch. Zur Eröffnung kam Rosalinde Hepp aus Freiburg, weil sie eine Orgel ihres Großvaters restaurieren lässt.\n\nWendelin Ostertag stimmt die Pfeifen nach einem Plan von 1911. Rosalinde Hepp zahlte eine Rate im Januar. Die zweite Rate folgt nach der Abnahme durch Meister Ignaz Blum.",
+        "timestamp": "2026-02-04T09:00:00+01:00",
+        "document_id": "drehorgel",
+        "entities": [
+          {
+            "text": "Drehorgel",
+            "type": "OBJECT"
+          }
+        ],
+        "tags": [
+          "werkstatt"
+        ]
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm02-verbatim",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "5acbb044-cb48-4f5a-b2b1-cf87db7ef5a7",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Am 3. Februar 2026 eröffnete Wendelin Ostertag seine Werkstatt für Drehorgeln in Waldkirch. Zur Eröffnung kam Rosalinde Hepp aus Freiburg, weil sie eine Orgel ihres Großvaters restaurieren lässt.\n\nWendelin Ostertag stimmt die Pfeifen nach einem Plan von 1911. Rosalinde Hepp zahlte eine Rate im Januar. Die zweite Rate folgt nach der Abnahme durch Meister Ignaz Blum.",
+        "document_id": "drehorgel",
+        "entities": [
+          {
+            "text": "Drehorgel",
+            "type": "OBJECT"
+          }
+        ],
+        "tags": [
+          "werkstatt"
+        ],
+        "timestamp": "T0-2163600.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rm02-verbatim",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm06-verbatim/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Die Almhütte von Korbinian Moosrainer bleibt bis Mai geschlossen. Hedwig Larisch holt die Schlüssel im Tal ab.",
+        "timestamp": "2026-02-10T11:00:00+01:00",
+        "document_id": "alm"
+      }
+    ],
+    "async": false
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm06-verbatim",
+    "items_count": 1,
+    "async": false,
+    "operation_id": null,
+    "operation_ids": null,
+    "usage": {
+      "input_tokens": 1079,
+      "output_tokens": 123,
+      "total_tokens": 1202,
+      "cached_tokens": 0,
+      "thoughts_tokens": 0
+    }
+  },
+  "normalized_request": {
+    "async": false,
+    "items": [
+      {
+        "content": "Die Almhütte von Korbinian Moosrainer bleibt bis Mai geschlossen. Hedwig Larisch holt die Schlüssel im Tal ab.",
+        "document_id": "alm",
+        "timestamp": "T0-1638000.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": false,
+    "bank_id": "rm06-verbatim",
+    "items_count": 1,
+    "operation_id": null,
+    "operation_ids": null,
+    "success": true,
+    "usage": {
+      "cached_tokens": 0,
+      "input_tokens": 1079,
+      "output_tokens": 123,
+      "thoughts_tokens": 0,
+      "total_tokens": 1202
+    }
+  }
+}

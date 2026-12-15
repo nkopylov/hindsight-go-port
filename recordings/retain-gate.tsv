@@ -92,3 +92,16 @@ RF07-batch-child-fails	retain-faults	hsfakellm	exact-fake	exact-retain	recording
 RF08-retry-429-5xx	retain-faults	hsfakellm	exact-fake	exact-retain	recordings/retain-faults/RF08-retry-429-5xx	recordings/record-runs/RF08-retry-429-5xx	2	2
 RF09-sync-failure	retain-faults	hsfakellm	exact-fake	exact-retain	recordings/retain-faults/RF09-sync-failure	recordings/record-runs/RF09-sync-failure	3	0
 RF10-multichunk-chunk-fails	retain-faults	hsfakellm	exact-fake	exact-retain	recordings/retain-faults/RF10-multichunk-chunk-fails	recordings/record-runs/RF10-multichunk-chunk-fails	3	10
+RM01-verbose-ru	retain-modes	hsfakellm	exact-fake	exact-retain	recordings/retain-modes/RM01-verbose-ru	recordings/record-runs/RM01-verbose-ru	3	10
+RM02-verbatim-de	retain-modes	hsfakellm	exact-fake	exact-retain	recordings/retain-modes/RM02-verbatim-de	recordings/record-runs/RM02-verbatim-de	4	4
+RM03-custom-braces	retain-modes	hsfakellm	exact-fake	exact-retain	recordings/retain-modes/RM03-custom-braces	recordings/record-runs/RM03-custom-braces	2	3
+RM04-chunks	retain-modes	hsfakellm	exact-fake	exact-retain	recordings/retain-modes/RM04-chunks	recordings/record-runs/RM04-chunks	0	8
+RM05-provider-none	retain-modes	hsfakellm	exact-fake	exact-retain	recordings/retain-modes/RM05-provider-none	recordings/record-runs/RM05-provider-none	3	11
+RM06-strict-schema	retain-modes	hsfakellm	exact-fake	exact-retain	recordings/retain-modes/RM06-strict-schema	recordings/record-runs/RM06-strict-schema	5	9
+RM07-causal-off	retain-modes	hsfakellm	exact-fake	exact-retain	recordings/retain-modes/RM07-causal-off	recordings/record-runs/RM07-causal-off	4	9
+RM08-optional-dims	retain-modes	hsfakellm	exact-fake	exact-retain	recordings/retain-modes/RM08-optional-dims	recordings/record-runs/RM08-optional-dims	3	5
+RM09-labels-values	retain-modes	hsfakellm	exact-fake	exact-retain	recordings/retain-modes/RM09-labels-values	recordings/record-runs/RM09-labels-values	2	4
+RM10-labels-text-map	retain-modes	hsfakellm	exact-fake	exact-retain	recordings/retain-modes/RM10-labels-text-map	recordings/record-runs/RM10-labels-text-map	3	6
+RM11-labels-only	retain-modes	hsfakellm	exact-fake	exact-retain	recordings/retain-modes/RM11-labels-only	recordings/record-runs/RM11-labels-only	3	4
+RM12-no-document-text	retain-modes	hsfakellm	exact-fake	exact-retain	recordings/retain-modes/RM12-no-document-text	recordings/record-runs/RM12-no-document-text	4	8
+RM13-strategies	retain-modes	hsfakellm	exact-fake	exact-retain	recordings/retain-modes/RM13-strategies	recordings/record-runs/RM13-strategies	3	6

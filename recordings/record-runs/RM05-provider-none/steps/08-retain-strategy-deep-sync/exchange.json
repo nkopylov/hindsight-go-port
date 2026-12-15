@@ -1,0 +1,33 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm05-none/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Mildred Askew ringed two young swifts.",
+        "timestamp": "2026-02-17T15:00:00+00:00",
+        "document_id": "swifts",
+        "strategy": "deep"
+      }
+    ],
+    "async": false
+  },
+  "status": 500,
+  "body": {
+    "detail": "Fact extraction failed: 1/1 chunks failed. First failures: chunk 0: LLMNotAvailableError: LLM provider is set to 'none'. This operation requires an LLM. Set HINDSIGHT_API_LLM_PROVIDER to a real provider (e.g., openai, anthropic, gemini)."
+  },
+  "normalized_request": {
+    "async": false,
+    "items": [
+      {
+        "content": "Mildred Askew ringed two young swifts.",
+        "document_id": "swifts",
+        "strategy": "deep",
+        "timestamp": "T0-1015200.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "detail": "Fact extraction failed: 1/1 chunks failed. First failures: chunk 0: LLMNotAvailableError: LLM provider is set to 'none'. This operation requires an LLM. Set HINDSIGHT_API_LLM_PROVIDER to a real provider (e.g., openai, anthropic, gemini)."
+  }
+}

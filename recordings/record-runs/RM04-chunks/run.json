@@ -1,0 +1,98 @@
+{
+  "scenario": "RM04-chunks",
+  "corpus": "retain-modes",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-config",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/rm04-chunks/config",
+      "status": 200
+    },
+    {
+      "name": "02-retain",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm04-chunks/memories",
+      "status": 200
+    },
+    {
+      "name": "03-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "04-retain-edited-tail",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm04-chunks/memories",
+      "status": 200
+    },
+    {
+      "name": "05-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "06-append",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm04-chunks/memories",
+      "status": 200
+    },
+    {
+      "name": "07-restart_server",
+      "kind": "restart_server"
+    },
+    {
+      "name": "08-retain-sub-batches",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm04-chunks/memories",
+      "status": 200
+    },
+    {
+      "name": "09-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/rm04-chunks/operations",
+      "status": 200
+    },
+    {
+      "name": "10-dump",
+      "kind": "dump",
+      "dump": "steps/10-dump/dump"
+    },
+    {
+      "name": "11-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 2,
+      "embeddings": 10
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 8,
+          "completion_tokens": 2,
+          "total_tokens": 10
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 2,
+          "total_tokens": 2
+        },
+        "upstream": {
+          "prompt_tokens": 235,
+          "total_tokens": 235
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,59 @@
+# HINDSIGHT_API_RETAIN_EXTRACT_CAUSAL_LINKS=false: no causal section, no causal_relations in the schema, no
+# caused_by links, in concise, verbose and custom mode; then on again, so the same cue words link facts.
+name: RM07-causal-off
+corpus: retain-modes
+steps:
+  - restart_server: {env: {HINDSIGHT_API_RETAIN_EXTRACT_CAUSAL_LINKS: "false"}}
+  - name: retain-concise
+    http:
+      method: POST
+      path: /v1/default/banks/rm07-concise/memories
+      body:
+        items:
+          - content: "The mill race at Coldharbour froze on Sunday night. Jethro Plumley stopped the wheel because the buckets were icing up. The bakery ran out of flour, so Sabina Crewe bought sacks from Tewkesbury."
+            timestamp: "2026-02-09T09:00:00+00:00"
+            document_id: mill
+        async: true
+  - name: config-verbose
+    http:
+      method: PATCH
+      path: /v1/default/banks/rm07-verbose/config
+      body: {updates: {retain_extraction_mode: verbose}}
+  - name: retain-verbose
+    http:
+      method: POST
+      path: /v1/default/banks/rm07-verbose/memories
+      body:
+        items:
+          - content: "Sabina Crewe closed the bakery on Monday. She reopened on Wednesday because Jethro Plumley thawed the sluice with hot bricks."
+            timestamp: "2026-02-12T09:00:00+00:00"
+            document_id: bakery
+        async: true
+  - name: config-custom
+    http:
+      method: PATCH
+      path: /v1/default/banks/rm07-custom/config
+      body: {updates: {retain_extraction_mode: custom, retain_custom_instructions: "Extract only what concerns the bakery."}}
+  - name: retain-custom
+    http:
+      method: POST
+      path: /v1/default/banks/rm07-custom/memories
+      body:
+        items:
+          - content: "Sabina Crewe hired an apprentice called Rafferty. He starts at four because the ovens need two hours."
+            timestamp: "2026-02-13T09:00:00+00:00"
+            document_id: apprentice
+        async: false
+  - restart_server: {env: {HINDSIGHT_API_RETAIN_EXTRACT_CAUSAL_LINKS: "true"}}
+  - name: retain-causal-on
+    http:
+      method: POST
+      path: /v1/default/banks/rm07-concise/memories
+      body:
+        items:
+          - content: "The wheel turns again at Coldharbour. Jethro Plumley greased the axle because it squealed all night."
+            timestamp: "2026-02-15T09:00:00+00:00"
+            document_id: wheel
+        async: true
+  - dump:
+  - invariants:

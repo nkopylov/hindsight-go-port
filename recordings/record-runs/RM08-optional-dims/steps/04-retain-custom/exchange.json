@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm08-custom/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Архип Незамайкин построил новую голубятню из сосновых досок.",
+        "timestamp": "2026-02-08T11:00:00+03:00",
+        "document_id": "dovecote"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm08-custom",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "b4225b3d-279b-4c7c-b8c1-a699cdf1380b",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Архип Незамайкин построил новую голубятню из сосновых досок.",
+        "document_id": "dovecote",
+        "timestamp": "T0-1818000.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rm08-custom",
+    "items_count": 1,
+    "operation_id": "OP4",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

@@ -17,12 +17,21 @@ without `types` and `include`), plus a seeded sample of request variants.
 
 Row fields: id, base, profile, bank, scenario, lang, cats, body (the exact request bytes as a string),
 expect_status, embed_text (the text the reference embeds, null when it embeds nothing), query_tokens.
+
+--private (P3.8) writes corpus/private/recall/queries.jsonl for bank `family` instead, from
+corpus/private/recall/family.dump (read with pg_restore; $HS_PG_BIN) and corpus/private/queries.yaml:
+recovered prod queries (journal, the dump's llm_requests embedding_query texts), the hand-written fact
+questions, templated ru/de/en entity, topic, fact-text and dated queries (dates around the facts' dates),
+cron-style prompts built from the prod cron prompt, the same three profiles and seeded variants.
 """
 import argparse
+import datetime as dt
 import json
 import logging
+import os
 import random
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -42,13 +51,19 @@ SPEC = ROOT / "testdata" / "recall" / "scenarios" / "public-build.yaml"
 LOCOMO = ROOT / "reference" / "hindsight-api-slim" / "tests" / "fixtures" / "locomo_conversation_sample.json"
 SYNTHETIC = ROOT / "corpus" / "queries" / "synthetic.yaml"
 SDK_RECALL = ROOT / "corpus" / "sdk-bodies" / "recall.json"
+PRIVATE = ROOT / "corpus" / "private" / "recall"
+FAMILY_DUMP = PRIVATE / "family.dump"
+FAMILY_OUT = PRIVATE / "queries.jsonl"
+PROD_QUERIES = ROOT / "corpus" / "private" / "queries.yaml"
 SEED = 20261207
 MAX_QUERY_TOKENS = 500
 N_VARIANTS = 1900
+N_FAMILY_VARIANTS = 600
 
 TS_SYNTH = "2026-03-01T10:00:00+01:00"
 TS_LOCOMO = "2023-07-06T23:00:00+00:00"
 TS_HERMES = "2026-03-01T11:30:00+01:00"
+FAMILY_BANK = "family"
 
 TYPES_ROTATION = [
     ["world", "experience", "observation"],
@@ -190,39 +205,43 @@ def date_queries(bank, lang, rng, n):
         k = rng.randint(2, 9)
         e = rng.choice(bank["entities"]) if bank["entities"] else None
         wd = rng.choice(WEEKDAYS[lang])
-        if lang == "en":
-            forms = [f"What happened on {MONTHS_EN[m-1]} {d}, {year}?", f"What happened on {d} {MONTHS_EN[m-1]} {year}?",
-                     f"What happened on {year}-{m:02d}-{d:02d}?", f"What happened on {m}/{d}/{year}?",
-                     f"What happened between {MONTHS_EN[m-1]} {d} and {MONTHS_EN[m-1]} {d2}?",
-                     f"What happened {k} days ago?", f"What happened {k} weeks ago?", "What happened last week?",
-                     "What happened yesterday?", "What is planned for next week?", f"What happened last {wd}?",
-                     f"What happened in {MONTHS_EN[m-1]} {year}?", "What happened last month?",
-                     f"What is planned for {MONTHS_EN[m-1]} {d}?"]
-            if e:
-                forms += [f"What did {e} do in {MONTHS_EN[m-1]} {year}?", f"What did {e} do on {MONTHS_EN[m-1]} {d}?",
-                          f"What did {e} do {k} days ago?"]
-        elif lang == "ru":
-            forms = [f"Что произошло {d} {MONTHS_RU_GEN[m-1]} {year} года?", f"Что было {d:02d}.{m:02d}.{year}?",
-                     f"Что было {year}-{m:02d}-{d:02d}?", f"Что произошло с {d} по {d2} {MONTHS_RU_GEN[m-1]}?",
-                     f"Что случилось {k} дня назад?", f"Что было {k} недели назад?", "Что было на прошлой неделе?",
-                     "Что было вчера?", "Что запланировано на следующей неделе?", f"Что было в прошлую {wd}?",
-                     f"Что было в {MONTHS_RU_PREP[m-1]} {year} года?", "Что было в прошлом месяце?",
-                     f"Что запланировано на {d} {MONTHS_RU_GEN[m-1]}?"]
-            if e:
-                forms += [f"Что делал {e} в {MONTHS_RU_PREP[m-1]}?", f"Что делал {e} {d} {MONTHS_RU_GEN[m-1]}?",
-                          f"Что делал {e} {k} дня назад?"]
-        else:
-            forms = [f"Was ist am {d}. {MONTHS_DE[m-1]} {year} passiert?", f"Was war am {d:02d}.{m:02d}.{year}?",
-                     f"Was war am {year}-{m:02d}-{d:02d}?", f"Was ist zwischen dem {d}. und {d2}. {MONTHS_DE[m-1]} passiert?",
-                     f"Was ist vor {k} Tagen passiert?", f"Was war vor {k} Wochen?", "Was war letzte Woche?",
-                     "Was war gestern?", "Was steht nächste Woche an?", f"Was war letzten {wd}?",
-                     f"Was war im {MONTHS_DE[m-1]} {year}?", "Was war letzten Monat?",
-                     f"Was ist für den {d}. {MONTHS_DE[m-1]} geplant?"]
-            if e:
-                forms += [f"Was hat {e} im {MONTHS_DE[m-1]} gemacht?", f"Was hat {e} am {d}. {MONTHS_DE[m-1]} gemacht?",
-                          f"Was hat {e} vor {k} Tagen gemacht?"]
-        out.append(rng.choice(forms))
+        out.append(rng.choice(date_forms(lang, year, m, d, d2, k, wd, e)))
     return out
+
+
+def date_forms(lang, year, m, d, d2, k, wd, e):
+    if lang == "en":
+        forms = [f"What happened on {MONTHS_EN[m-1]} {d}, {year}?", f"What happened on {d} {MONTHS_EN[m-1]} {year}?",
+                 f"What happened on {year}-{m:02d}-{d:02d}?", f"What happened on {m}/{d}/{year}?",
+                 f"What happened between {MONTHS_EN[m-1]} {d} and {MONTHS_EN[m-1]} {d2}?",
+                 f"What happened {k} days ago?", f"What happened {k} weeks ago?", "What happened last week?",
+                 "What happened yesterday?", "What is planned for next week?", f"What happened last {wd}?",
+                 f"What happened in {MONTHS_EN[m-1]} {year}?", "What happened last month?",
+                 f"What is planned for {MONTHS_EN[m-1]} {d}?"]
+        if e:
+            forms += [f"What did {e} do in {MONTHS_EN[m-1]} {year}?", f"What did {e} do on {MONTHS_EN[m-1]} {d}?",
+                      f"What did {e} do {k} days ago?"]
+    elif lang == "ru":
+        forms = [f"Что произошло {d} {MONTHS_RU_GEN[m-1]} {year} года?", f"Что было {d:02d}.{m:02d}.{year}?",
+                 f"Что было {year}-{m:02d}-{d:02d}?", f"Что произошло с {d} по {d2} {MONTHS_RU_GEN[m-1]}?",
+                 f"Что случилось {k} дня назад?", f"Что было {k} недели назад?", "Что было на прошлой неделе?",
+                 "Что было вчера?", "Что запланировано на следующей неделе?", f"Что было в прошлую {wd}?",
+                 f"Что было в {MONTHS_RU_PREP[m-1]} {year} года?", "Что было в прошлом месяце?",
+                 f"Что запланировано на {d} {MONTHS_RU_GEN[m-1]}?"]
+        if e:
+            forms += [f"Что делал {e} в {MONTHS_RU_PREP[m-1]}?", f"Что делал {e} {d} {MONTHS_RU_GEN[m-1]}?",
+                      f"Что делал {e} {k} дня назад?"]
+    else:
+        forms = [f"Was ist am {d}. {MONTHS_DE[m-1]} {year} passiert?", f"Was war am {d:02d}.{m:02d}.{year}?",
+                 f"Was war am {year}-{m:02d}-{d:02d}?", f"Was ist zwischen dem {d}. und {d2}. {MONTHS_DE[m-1]} passiert?",
+                 f"Was ist vor {k} Tagen passiert?", f"Was war vor {k} Wochen?", "Was war letzte Woche?",
+                 "Was war gestern?", "Was steht nächste Woche an?", f"Was war letzten {wd}?",
+                 f"Was war im {MONTHS_DE[m-1]} {year}?", "Was war letzten Monat?",
+                 f"Was ist für den {d}. {MONTHS_DE[m-1]} geplant?"]
+        if e:
+            forms += [f"Was hat {e} im {MONTHS_DE[m-1]} gemacht?", f"Was hat {e} am {d}. {MONTHS_DE[m-1]} gemacht?",
+                      f"Was hat {e} vor {k} Tagen gemacht?"]
+    return forms
 
 
 UNICODE_EDGE = [
@@ -351,6 +370,14 @@ def build():
         add(f"nb-{i:03d}", bank, None, "en", f"What happened last week in {bank}?", ["observation", "world"], TS_SYNTH,
             ["missing_bank"], 404)
 
+    rows = profile_rows(base)
+    ok = [q for q in base if q["status"] == 200 and "long" not in q["cats"]]
+    vocab = sorted({t for b in banks for t in b["tags"]})
+    rows += variant_rows(rng, ok, {b: v["tags"] for b, v in by_bank.items()}, vocab, N_VARIANTS)
+    return base, rows
+
+
+def profile_rows(base):
     sdk = json.loads(SDK_RECALL.read_text(encoding="utf-8"))
     tmpl = json.loads(sdk["body"])
     if json.dumps(tmpl) != sdk["body"]:
@@ -373,20 +400,22 @@ def build():
         rows.append({"id": q["id"] + ".hermes", "profile": "hermes", **common, "body": json.dumps(h)})
         d = {k: v for k, v in h.items() if k not in ("types", "include")}
         rows.append({"id": q["id"] + ".sdk", "profile": "sdk-default", **common, "body": json.dumps(d)})
+    return rows
 
-    ok = [q for q in base if q["status"] == 200 and "long" not in q["cats"]]
-    tagged = [q for q in ok if by_bank.get(q["bank"], {}).get("tags")]
-    vocab = sorted({t for b in banks for t in b["tags"]})
+
+def variant_rows(rng, ok, bank_tags, vocab, n):
+    tagged = [q for q in ok if bank_tags.get(q["bank"])]
     dims = ["budget", "max_tokens", "include", "prefer_observations", "min_scores", "tags", "tag_groups",
             "temporal_window", "query_timestamp", "rerank", "types"]
-    for i in range(N_VARIANTS):
+    rows = []
+    for i in range(n):
         primary = dims[i % len(dims)]
         picks = [primary] + rng.sample([d for d in dims if d != primary], rng.choice([0, 0, 1, 2]))
         if "tags" in picks and "tag_groups" in picks:
             picks.remove("tag_groups" if primary == "tags" else "tags")
         pool = tagged if ("tags" in picks or "tag_groups" in picks) and rng.random() < 0.6 else ok
         q = pool[rng.randrange(len(pool))]
-        btags = by_bank.get(q["bank"], {}).get("tags") or vocab
+        btags = bank_tags.get(q["bank"]) or vocab
         body = {"query": q["query"], "types": q["types"], "query_timestamp": q["ts"]}
         cats = list(q["cats"])
         status = 200
@@ -437,17 +466,18 @@ def build():
                 y = q["ts"][:4]
                 m = int(q["ts"][5:7])
                 pm = m - 1 if m > 1 else 12
+                py = y if m > 1 else str(int(y) - 1)
                 choice = rng.randrange(5)
                 if choice == 0:
-                    body["temporal_window"] = {"start": f"{y}-{pm:02d}-20T00:00:00+01:00", "end": f"{y}-{m:02d}-01T00:00:00+01:00"}
+                    body["temporal_window"] = {"start": f"{py}-{pm:02d}-20T00:00:00+01:00", "end": f"{y}-{m:02d}-01T00:00:00+01:00"}
                 elif choice == 1:
-                    body["temporal_window"] = {"start": f"{y}-{pm:02d}-01T00:00:00", "end": f"{y}-{m:02d}-01T00:00:00"}
+                    body["temporal_window"] = {"start": f"{py}-{pm:02d}-01T00:00:00", "end": f"{y}-{m:02d}-01T00:00:00"}
                 elif choice == 2:
-                    body["temporal_window"] = {"start": f"{y}-{pm:02d}-25T00:00:00Z", "end": f"{y}-{pm:02d}-28T23:59:59Z"}
+                    body["temporal_window"] = {"start": f"{py}-{pm:02d}-25T00:00:00Z", "end": f"{py}-{pm:02d}-28T23:59:59Z"}
                 elif choice == 3:
                     body["temporal_window"] = {"start": f"{y}-01-01T00:00:00+00:00", "end": f"{y}-12-31T00:00:00+00:00"}
                 else:
-                    body["temporal_window"] = {"start": f"{y}-{m:02d}-01T00:00:00+01:00", "end": f"{y}-{pm:02d}-01T00:00:00+01:00"}
+                    body["temporal_window"] = {"start": f"{y}-{m:02d}-01T00:00:00+01:00", "end": f"{py}-{pm:02d}-01T00:00:00+01:00"}
                     status, embeds = 422, False
                     cats.append("temporal_window:end_before_start")
             elif dim == "query_timestamp":
@@ -487,7 +517,158 @@ def build():
                      "scenario": q["scenario"], "lang": q["lang"], "cats": cats + ["dims:" + ",".join(sorted(picks))],
                      "expect_status": status, "embed_text": embedded_text(q["query"]) if embeds else None,
                      "query_tokens": query_tokens(q["query"]), "body": dumps(body, has_surrogate(q["query"]))})
+    return rows
+
+
+COPY_ESC = re.compile(r"\\(?:([0-7]{1,3})|x([0-9A-Fa-f]{1,2})|(.))")
+COPY_CHARS = {"b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t", "v": "\v"}
+
+
+def copy_unescape(v):
+    def sub(m):
+        if m.group(1):
+            return chr(int(m.group(1), 8))
+        if m.group(2):
+            return chr(int(m.group(2), 16))
+        return COPY_CHARS.get(m.group(3), m.group(3))
+    return COPY_ESC.sub(sub, v)
+
+
+def dump_table(table):
+    pg_bin = Path(os.environ.get("HS_PG_BIN") or Path.home() / ".pg0" / "installation" / "18.7.0" / "bin")
+    out = subprocess.run([str(pg_bin / "pg_restore"), "-a", "-t", table, "-f", "-", str(FAMILY_DUMP)],
+                         check=True, capture_output=True).stdout.decode("utf-8")
+    cols, rows, inside = None, [], False
+    for line in out.split("\n"):
+        if line.startswith(f"COPY public.{table} ("):
+            cols = line[line.index("(") + 1:line.index(")")].split(", ")
+            inside = True
+        elif inside and line == "\\.":
+            break
+        elif inside:
+            rows.append({c: None if v == "\\N" else copy_unescape(v) for c, v in zip(cols, line.split("\t"))})
+    if cols is None:
+        raise SystemExit(f"gen.py: no COPY data for {table} in {FAMILY_DUMP.relative_to(ROOT)}")
+    return rows
+
+
+def pg_iso(ts):
+    return dt.datetime.fromisoformat(ts.replace(" ", "T")).isoformat()
+
+
+def family_ts(day, hour=10):
+    return f"{day.isoformat()}T{hour:02d}:00:00+01:00"
+
+
+def build_private():
+    rng = random.Random(SEED)
+    prod = yaml.safe_load(PROD_QUERIES.read_text(encoding="utf-8"))
+    ts_default = prod["defaults"]["query_timestamp"]
+    prod_types = prod["defaults"]["types"]
+    units = sorted((u for u in dump_table("memory_units") if u["bank_id"] == FAMILY_BANK), key=lambda u: u["id"])
+    ents = sorted((e for e in dump_table("entities") if e["bank_id"] == FAMILY_BANK),
+                  key=lambda e: (-int(e["mention_count"]), e["canonical_name"]))
+    entities = [e["canonical_name"] for e in ents if len(e["canonical_name"]) >= 3][:45]
+    tags = sorted({t for u in units if u["tags"] for t in u["tags"].strip("{}").split(",") if t})
+    days = sorted({dt.date.fromisoformat(u[k][:10]) for u in units for k in ("occurred_start", "mentioned_at") if u[k]})
+    base = []
+    seen = set()
+
+    def add(qid, lang, query, types, ts, cats):
+        if query in seen:
+            return False
+        seen.add(query)
+        base.append({"id": qid, "bank": FAMILY_BANK, "scenario": FAMILY_BANK, "lang": lang, "query": query,
+                     "types": types, "ts": ts, "cats": cats, "status": 200})
+        return True
+
+    crons = []
+    for q in prod["queries"]:
+        kind = q["kind"]
+        if kind in ("chat", "cron"):
+            add(f"pj-{q['id']}", lang_of(q["query"]), q["query"], prod_types, pg_iso(q["seen"]["last"]),
+                ["prod", "journal", kind])
+            if kind == "cron":
+                crons.append(q["query"])
+        else:
+            add(f"fq-{q['id']}", q["lang"], q["query"], TYPES_ROTATION[len(base) % 6], ts_default, [kind])
+    reqs = sorted((r for r in dump_table("llm_requests")
+                   if r["bank_id"] == FAMILY_BANK and r["scope"] == "embedding_query"),
+                  key=lambda r: (r["started_at"], r["id"]))
+    for i, r in enumerate(reqs):
+        for text in json.loads(r["input"])["texts"]:
+            if add(f"pl-{i:03d}", lang_of(text), text, prod_types, pg_iso(r["started_at"]), ["prod", "llm_requests"]):
+                if text.startswith("[IMPORTANT: You are running as a scheduled cron job"):
+                    crons.append(text)
+
+    langs = ("ru", "de", "en")
+    n = 0
+    for j, e in enumerate(entities):
+        lang = langs[j % 3]
+        tpl = ENTITY_TEMPLATES[lang][j % len(ENTITY_TEMPLATES[lang])]
+        if add(f"en-{n:04d}", lang, tpl.format(e=e, e2=entities[(j + 1) % len(entities)]), TYPES_ROTATION[n % 6],
+               ts_default, ["synthetic", "entity"]):
+            n += 1
+    facts = [u for u in units if u["fact_type"] in ("world", "experience")]
+    kws = {}
+    for u in units:
+        for w in WORD.findall(u["text"].lower()):
+            kws[w] = kws.get(w, 0) + 1
+    for j, (k, _) in enumerate(sorted(kws.items(), key=lambda kv: (-kv[1], kv[0]))[:24]):
+        lang = langs[j % 3]
+        if add(f"tp-{n:04d}", lang, TOPIC_TEMPLATES[lang][j % 2].format(k=k), TYPES_ROTATION[n % 6], ts_default,
+               ["synthetic", "topic"]):
+            n += 1
+    for u in facts:
+        words = u["text"].split()
+        if len(words) >= 4 and add(f"ft-{n:04d}", lang_of(u["text"]), " ".join(words[:8]), TYPES_ROTATION[n % 6],
+                                   ts_default, ["synthetic", "fact_text"]):
+            n += 1
+
+    dated = 0
+    attempts = 0
+    while dated < 150 and attempts < 20000:
+        attempts += 1
+        anchor = days[attempts % len(days)]
+        lang = langs[attempts % 3]
+        day = anchor + dt.timedelta(days=rng.randint(-3, 3))
+        last = ((day.replace(day=28) + dt.timedelta(days=4)).replace(day=1) - dt.timedelta(days=1)).day
+        d2 = min(day.day + rng.randint(1, 6), last)
+        k = rng.randint(2, 9)
+        wd = rng.choice(WEEKDAYS[lang])
+        e = rng.choice(entities) if entities else None
+        q = rng.choice(date_forms(lang, day.year, day.month, day.day, d2, k, wd, e))
+        ts = family_ts(anchor + dt.timedelta(days=rng.randint(1, 10)))
+        if add(f"dt-{dated:04d}", lang, q, TYPES_ROTATION[attempts % 6], ts, ["synthetic", "date"]):
+            dated += 1
+
+    notes = [u["text"] for u in units]
+    for i in range(40):
+        head = crons[i % len(crons)]
+        target = 540 if i % 2 == 0 else 200 + (i * 37) % 250
+        parts = [head, f"(run {i + 1})"]
+        k = i * 5
+        while query_tokens("\n".join(parts)) <= target:
+            parts.append(f"Note {k + 1}: {notes[k % len(notes)][:400]}")
+            k += 1
+        add(f"lg-{i:03d}", lang_of(head), "\n".join(parts), prod_types, ts_default, ["long", "cron"])
+
+    rows = profile_rows(base)
+    ok = [q for q in base if "long" not in q["cats"]]
+    rows += variant_rows(rng, ok, {FAMILY_BANK: tags}, tags, N_FAMILY_VARIANTS)
     return base, rows
+
+
+def private_mins(base, rows):
+    syn = [q for q in base if "synthetic" in q["cats"]]
+    mins = {"prod": (count(base, "prod"), 20), "fact": (count(base, "fact"), 100), "synthetic": (len(syn), 200),
+            "date": (count(base, "date"), 100)}
+    for lang in ("ru", "de", "en"):
+        mins[f"synthetic_{lang}"] = (sum(1 for q in syn if q["lang"] == lang), 40)
+    mins["long"] = (count(base, "long"), 40)
+    mins["long_over_500_tokens"] = (long_over_500(base), 20)
+    mins["variants"] = (sum(1 for r in rows if r["profile"] == "variant"), 500)
+    return mins
 
 
 def render(rows):
@@ -504,14 +685,25 @@ def render(rows):
     return "\n".join(lines) + "\n"
 
 
-def check(base, rows):
-    errs = []
-    cnt = lambda cat: sum(1 for q in base if cat in q["cats"])
-    mins = {"base": (len(base), 600), "date": (cnt("date"), 200), "long": (cnt("long"), 50),
-            "unicode": (cnt("unicode"), 20), "nonword": (cnt("nonword"), 10), "missing_bank": (cnt("missing_bank"), 5),
+def count(base, cat):
+    return sum(1 for q in base if cat in q["cats"])
+
+
+def long_over_500(base):
+    return sum(1 for q in base if "long" in q["cats"] and query_tokens(q["query"]) > 500)
+
+
+def public_mins(base, rows):
+    mins = {"base": (len(base), 600), "date": (count(base, "date"), 200), "long": (count(base, "long"), 50),
+            "unicode": (count(base, "unicode"), 20), "nonword": (count(base, "nonword"), 10),
+            "missing_bank": (count(base, "missing_bank"), 5),
             "variants": (sum(1 for r in rows if r["profile"] == "variant"), 1500)}
-    long_ok = sum(1 for q in base if "long" in q["cats"] and query_tokens(q["query"]) > 500)
-    mins["long_over_500_tokens"] = (long_ok, 50)
+    mins["long_over_500_tokens"] = (long_over_500(base), 50)
+    return mins
+
+
+def check(base, rows, mins):
+    errs = []
     for k, (have, want) in mins.items():
         if have < want:
             errs.append(f"{k}: {have} < {want}")
@@ -543,27 +735,35 @@ def check(base, rows):
     trace = sum(1 for b in var if b.get("trace"))
     if not 0.05 <= trace / len(var) <= 0.15:
         errs.append(f"trace share {trace / len(var):.3f} not ~10%")
-    return mins, errs
+    return errs
 
 
 def main():
     logging.disable(logging.WARNING)
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="exit 1 if the file is stale or a minimum is not met")
+    ap.add_argument("--private", action="store_true", help="the family corpus from corpus/private/recall/family.dump")
     a = ap.parse_args()
-    base, rows = build()
+    if a.private:
+        out = FAMILY_OUT
+        base, rows = build_private()
+        mins = private_mins(base, rows)
+    else:
+        out = OUT
+        base, rows = build()
+        mins = public_mins(base, rows)
     text = render(rows)
-    mins, errs = check(base, rows)
+    errs = check(base, rows, mins)
     for k, (have, want) in mins.items():
         print(f"{k}: {have} (min {want})")
     print(f"rows: {len(rows)}; embedded texts: {len({r['embed_text'] for r in rows if r['embed_text'] is not None})}")
     if a.check:
-        if not OUT.exists() or OUT.read_text(encoding="utf-8") != text:
-            errs.append(f"{OUT.relative_to(ROOT)} is stale: run tools/recallcorpus/gen.py")
+        if not out.exists() or out.read_text(encoding="utf-8") != text:
+            errs.append(f"{out.relative_to(ROOT)} is stale: run tools/recallcorpus/gen.py")
     else:
-        OUT.parent.mkdir(parents=True, exist_ok=True)
-        OUT.write_text(text, encoding="utf-8")
-        print(f"wrote {OUT.relative_to(ROOT)}")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+        print(f"wrote {out.relative_to(ROOT)}")
     for e in errs:
         print("FAIL:", e, file=sys.stderr)
     sys.exit(1 if errs else 0)

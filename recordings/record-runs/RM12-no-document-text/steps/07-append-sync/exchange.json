@@ -1,0 +1,33 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm12-notext/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Савелий Корзухин спит по семь часов.",
+        "timestamp": "2026-02-12T10:00:00+03:00",
+        "document_id": "visit",
+        "update_mode": "append"
+      }
+    ],
+    "async": false
+  },
+  "status": 400,
+  "body": {
+    "detail": "update_mode='append' is not supported when document text storage (store_document_text / HINDSIGHT_API_STORE_DOCUMENT_TEXT) is disabled: the prior document text is not stored and cannot be appended to. Use update_mode='replace' instead."
+  },
+  "normalized_request": {
+    "async": false,
+    "items": [
+      {
+        "content": "Савелий Корзухин спит по семь часов.",
+        "document_id": "visit",
+        "timestamp": "T0-1476000.000000",
+        "update_mode": "append"
+      }
+    ]
+  },
+  "normalized_body": {
+    "detail": "update_mode='append' is not supported when document text storage (store_document_text / HINDSIGHT_API_STORE_DOCUMENT_TEXT) is disabled: the prior document text is not stored and cannot be appended to. Use update_mode='replace' instead."
+  }
+}

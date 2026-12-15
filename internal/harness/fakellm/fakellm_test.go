@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -178,6 +179,31 @@ func TestExtractionRuDe(t *testing.T) {
 		}
 		if !slices.Contains(f["entities"].([]any), any(c.entity)) {
 			t.Errorf("%s: entities %v", c.content, f["entities"])
+		}
+	}
+}
+
+// TestExtractionLabels: the labels object is filled from the fact, so label entities and tags reach a retain.
+func TestExtractionLabels(t *testing.T) {
+	content := "At the clinic in Overton, Marisol Quennell felt happy and planned a health check for school."
+	user := strings.Replace(sampleUser, sampleUser[strings.Index(sampleUser, "Last Tuesday"):strings.Index(sampleUser, "\n\nWrite each")], content, 1)
+	s := newServer(t, Options{})
+	for _, c := range []struct{ labels, want string }{
+		{"enum", `{"topic": "health", "mood": ["happy"]}`},
+		{"text", `{"note": "Overton", "people": ["Overton", "Marisol Quennell"]}`},
+		{"map", `{"appointment": [{"who": "Overton", "where": [{"city": "Overton", "kind": "clinic"}], "tags": ["Overton", "Marisol Quennell"], "status": ["planned"]}], "place": [{"name": "Overton"}]}`},
+	} {
+		text := mustRead(t, "testdata/schemas/retain/concise-causal_on-pattern_off-optdims_off-labels_"+c.labels+"/strict.json")
+		body := chatBody(t, []map[string]any{{"role": "system", "content": "x"}, {"role": "user", "content": user}},
+			map[string]any{"response_format": map[string]any{"type": "json_schema", "json_schema": map[string]any{
+				"name": "r", "strict": true, "schema": json.RawMessage(text)}}})
+		got := validate(t, compile(t, text), post(t, s, "/v1/chat/completions", body, nil).content, c.labels)
+		var want any
+		if err := json.Unmarshal([]byte(c.want), &want); err != nil {
+			t.Fatal(err)
+		}
+		if l := got["facts"].([]any)[0].(map[string]any)["labels"]; !reflect.DeepEqual(l, want) {
+			t.Errorf("%s: labels %v, want %v", c.labels, l, want)
 		}
 	}
 }

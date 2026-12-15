@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm11-bare/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Thassilo Reuß verkaufte seine alte Oboe an Ludovica Amsel.",
+        "timestamp": "2026-02-09T10:00:00+01:00",
+        "document_id": "oboe"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm11-bare",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "29a7ae95-dbd8-4297-8e55-b5e042130687",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Thassilo Reuß verkaufte seine alte Oboe an Ludovica Amsel.",
+        "document_id": "oboe",
+        "timestamp": "T0-1728000.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rm11-bare",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

@@ -1,0 +1,9 @@
+{"bank_id":"rm11-labels","canonical_name":"Kammerkonzert","entity_kind":"regular","first_seen":"T0-1850400.000000","id":"E1","last_seen":"T0-1850400.000000","mention_count":2,"metadata":{}}
+{"bank_id":"rm11-labels","canonical_name":"instrument:cello","entity_kind":"label","first_seen":"T0-1850400.000000","id":"E2","last_seen":"T0-1850400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm11-labels","canonical_name":"instrument:geige","entity_kind":"label","first_seen":"T0-1850400.000000","id":"E3","last_seen":"T0-1850400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm11-labels","canonical_name":"instrument:oboe","entity_kind":"label","first_seen":"T0-1731599.990000","id":"E4","last_seen":"T0-1731599.990000","mention_count":1,"metadata":{}}
+{"bank_id":"rm11-labels","canonical_name":"venue:Ludovica Amsel","entity_kind":"label","first_seen":"T0-1850400.000000","id":"E5","last_seen":"T0-1850400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm11-labels","canonical_name":"venue:Thassilo Reuß","entity_kind":"label","first_seen":"T0-1731599.990000","id":"E6","last_seen":"T0-1731599.990000","mention_count":1,"metadata":{}}
+{"bank_id":"rm11-verbatim","canonical_name":"instrument:cello","entity_kind":"label","first_seen":"T0-1724400.000000","id":"E7","last_seen":"T0-1724400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm11-verbatim","canonical_name":"instrument:geige","entity_kind":"label","first_seen":"T0-1724400.000000","id":"E8","last_seen":"T0-1724400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm11-verbatim","canonical_name":"instrument:oboe","entity_kind":"label","first_seen":"T0-1724400.000000","id":"E9","last_seen":"T0-1724400.000000","mention_count":1,"metadata":{}}

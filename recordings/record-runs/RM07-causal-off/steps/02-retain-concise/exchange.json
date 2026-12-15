@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm07-concise/memories",
+  "request": {
+    "items": [
+      {
+        "content": "The mill race at Coldharbour froze on Sunday night. Jethro Plumley stopped the wheel because the buckets were icing up. The bakery ran out of flour, so Sabina Crewe bought sacks from Tewkesbury.",
+        "timestamp": "2026-02-09T09:00:00+00:00",
+        "document_id": "mill"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm07-concise",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "8e0036fd-b92b-47cc-86a1-282235f57b13",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "The mill race at Coldharbour froze on Sunday night. Jethro Plumley stopped the wheel because the buckets were icing up. The bakery ran out of flour, so Sabina Crewe bought sacks from Tewkesbury.",
+        "document_id": "mill",
+        "timestamp": "T0-1728000.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rm07-concise",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

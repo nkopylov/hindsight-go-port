@@ -1,0 +1,48 @@
+# HINDSIGHT_API_RETAIN_OPTIONAL_FACT_DIMENSIONS=true: nullable when/where/who/why, the "N/A" placeholder
+# swapped for null in the whole prompt (custom instructions included), the optional-fields section.
+name: RM08-optional-dims
+corpus: retain-modes
+steps:
+  - restart_server: {env: {HINDSIGHT_API_RETAIN_OPTIONAL_FACT_DIMENSIONS: "true"}}
+  - name: retain-concise
+    http:
+      method: POST
+      path: /v1/default/banks/rm08-concise/memories
+      body:
+        items:
+          - content: "Архип Незамайкин держит голубей на крыше дома в Торжке. 7 февраля 2026 года один голубь вернулся из Твери за час. Соседка жалуется, потому что перья летят во двор."
+            timestamp: "2026-02-08T10:00:00+03:00"
+            document_id: pigeons
+        async: true
+  - name: config-custom
+    http:
+      method: PATCH
+      path: /v1/default/banks/rm08-custom/config
+      body: {updates: {retain_extraction_mode: custom, retain_custom_instructions: "Пиши только о птицах; если места нет, ставь \"N/A\" или 'N/A', но не N/A без кавычек."}}
+  - name: retain-custom
+    http:
+      method: POST
+      path: /v1/default/banks/rm08-custom/memories
+      body:
+        items:
+          - content: "Архип Незамайкин построил новую голубятню из сосновых досок."
+            timestamp: "2026-02-08T11:00:00+03:00"
+            document_id: dovecote
+        async: true
+  - name: config-verbatim
+    http:
+      method: PATCH
+      path: /v1/default/banks/rm08-verbatim/config
+      body: {updates: {retain_extraction_mode: verbatim}}
+  - name: retain-verbatim
+    http:
+      method: POST
+      path: /v1/default/banks/rm08-verbatim/memories
+      body:
+        items:
+          - content: "Соседка Глафира Вострикова завела кота по имени Маркиз."
+            timestamp: "2026-02-08T12:00:00+03:00"
+            document_id: cat
+        async: false
+  - dump:
+  - invariants:

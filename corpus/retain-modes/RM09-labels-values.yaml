@@ -1,0 +1,88 @@
+# entity_labels of type value (optional and required) and multi-values, two groups projected into tags: label
+# entities beside the extracted ones, a tags-only change that keeps the label tags, the legacy
+# multi_value/free_values keys, and a bank whose label group is removed afterwards.
+name: RM09-labels-values
+corpus: retain-modes
+tags: [entities, delta]
+steps:
+  - name: config
+    http:
+      method: PATCH
+      path: /v1/default/banks/rm09-labels/config
+      body:
+        updates:
+          entity_labels:
+            - key: Craft
+              description: "Craft the fact is about"
+              type: value
+              optional: false
+              tag: true
+              values: [{value: Pottery, description: "clay and kilns"}, {value: weaving}]
+            - {key: mood, description: "How it went", type: value, values: [{value: happy}, {value: sad}]}
+            - {key: material, type: multi-values, tag: true, values: [{value: clay}, {value: wool, description: "spun or raw"}, {value: ash}]}
+  - name: retain
+    http:
+      method: POST
+      path: /v1/default/banks/rm09-labels/memories
+      body:
+        items:
+          - content: "Ottoline Feverel glazed six bowls with wood ash and red clay. Her pottery kiln in Winchcombe reached full heat on 11 February 2026. She was happy with the colour. Her cousin Lionel Feverel prefers weaving with undyed wool."
+            timestamp: "2026-02-12T09:00:00+00:00"
+            document_id: studio
+            tags: [studio, "craft:weaving"]
+        async: true
+  - advance_clock: {by: "1h"}
+  - name: retain-tags-only
+    lint_allow: [duplicate_text]
+    http:
+      method: POST
+      path: /v1/default/banks/rm09-labels/memories
+      body:
+        items:
+          - content: "Ottoline Feverel glazed six bowls with wood ash and red clay. Her pottery kiln in Winchcombe reached full heat on 11 February 2026. She was happy with the colour. Her cousin Lionel Feverel prefers weaving with undyed wool."
+            timestamp: "2026-02-12T09:00:00+00:00"
+            document_id: studio
+            tags: [archive]
+        async: true
+  - advance_clock: {by: "1h"}
+  - name: config-group-removed
+    http:
+      method: PATCH
+      path: /v1/default/banks/rm09-labels/config
+      body: {updates: {entity_labels: {attributes: [{key: mood, values: [{value: happy}, {value: sad}]}]}}}
+  - advance_clock: {by: "1m"}
+  - name: retain-tags-again
+    lint_allow: [duplicate_text]
+    http:
+      method: POST
+      path: /v1/default/banks/rm09-labels/memories
+      body:
+        items:
+          - content: "Ottoline Feverel glazed six bowls with wood ash and red clay. Her pottery kiln in Winchcombe reached full heat on 11 February 2026. She was happy with the colour. Her cousin Lionel Feverel prefers weaving with undyed wool."
+            timestamp: "2026-02-12T09:00:00+00:00"
+            document_id: studio
+            tags: [archive, sold]
+        async: true
+  - name: config-legacy
+    http:
+      method: PATCH
+      path: /v1/default/banks/rm09-legacy/config
+      body:
+        updates:
+          entity_labels:
+            - {key: colour, multi_value: true, values: [{value: red}, {value: blue}]}
+            - {key: remark, free_values: true, description: "Anything notable"}
+  - name: retain-legacy
+    http:
+      method: POST
+      path: /v1/default/banks/rm09-legacy/memories
+      body:
+        items:
+          - content: "Lionel Feverel dyed the yarn red and blue for a blanket."
+            timestamp: "2026-02-13T09:00:00+00:00"
+            document_id: yarn
+        async: false
+  - name: entities
+    http: {method: GET, path: "/v1/default/banks/rm09-labels/entities"}
+  - dump:
+  - invariants:

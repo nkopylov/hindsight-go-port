@@ -1,0 +1,8 @@
+{"bank_id":"rm07-concise","canonical_name":"Coldharbour","entity_kind":"regular","first_seen":"T0-1728000.000000","id":"E1","last_seen":"T0-1209600.000000","mention_count":2,"metadata":{}}
+{"bank_id":"rm07-concise","canonical_name":"Jethro Plumley","entity_kind":"regular","first_seen":"T0-1727999.990000","id":"E2","last_seen":"T0-1209599.990000","mention_count":2,"metadata":{}}
+{"bank_id":"rm07-concise","canonical_name":"Sabina Crewe","entity_kind":"regular","first_seen":"T0-1727999.980000","id":"E3","last_seen":"T0-1727999.980000","mention_count":1,"metadata":{}}
+{"bank_id":"rm07-concise","canonical_name":"Tewkesbury","entity_kind":"regular","first_seen":"T0-1727999.980000","id":"E4","last_seen":"T0-1727999.980000","mention_count":1,"metadata":{}}
+{"bank_id":"rm07-custom","canonical_name":"Rafferty","entity_kind":"regular","first_seen":"T0-1382400.000000","id":"E5","last_seen":"T0-1382400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm07-custom","canonical_name":"Sabina Crewe","entity_kind":"regular","first_seen":"T0-1382400.000000","id":"E6","last_seen":"T0-1382400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm07-verbose","canonical_name":"Jethro Plumley","entity_kind":"regular","first_seen":"T0-1468799.990000","id":"E7","last_seen":"T0-1468799.990000","mention_count":1,"metadata":{}}
+{"bank_id":"rm07-verbose","canonical_name":"Sabina Crewe","entity_kind":"regular","first_seen":"T0-1468800.000000","id":"E8","last_seen":"T0-1468800.000000","mention_count":1,"metadata":{}}

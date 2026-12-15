@@ -8,6 +8,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/llm/anthropic"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/gemini"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/mock"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/none"
 	"github.com/nkopylov/hindsight-go-port/internal/llm/openaicompat"
 )
 
@@ -23,6 +24,8 @@ func New(c *config.Config, timeout *float64, clk clock.Clock, rec llm.Recorder) 
 			m.Recorder = rec
 		}
 		return m, "mock", s.LLMModel, nil
+	case none.Provider:
+		return none.LLM{}, s.LLMProvider, s.LLMModel, nil
 	case "anthropic":
 		o, err := anthropic.OptionsFromConfig(s)
 		if err != nil {

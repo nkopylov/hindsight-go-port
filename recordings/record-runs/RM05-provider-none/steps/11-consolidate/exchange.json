@@ -1,0 +1,15 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm05-none/consolidate",
+  "request": {},
+  "status": 200,
+  "body": {
+    "operation_id": "74f9a617-4d93-40a1-ba42-b215c0c6a065",
+    "deduplicated": false
+  },
+  "normalized_request": {},
+  "normalized_body": {
+    "deduplicated": false,
+    "operation_id": "OP4"
+  }
+}

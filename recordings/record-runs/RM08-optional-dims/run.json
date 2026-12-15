@@ -1,0 +1,89 @@
+{
+  "scenario": "RM08-optional-dims",
+  "corpus": "retain-modes",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-restart_server",
+      "kind": "restart_server"
+    },
+    {
+      "name": "02-retain-concise",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm08-concise/memories",
+      "status": 200
+    },
+    {
+      "name": "03-config-custom",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/rm08-custom/config",
+      "status": 200
+    },
+    {
+      "name": "04-retain-custom",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm08-custom/memories",
+      "status": 200
+    },
+    {
+      "name": "05-config-verbatim",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/rm08-verbatim/config",
+      "status": 200
+    },
+    {
+      "name": "06-retain-verbatim",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm08-verbatim/memories",
+      "status": 200
+    },
+    {
+      "name": "07-dump",
+      "kind": "dump",
+      "dump": "steps/07-dump/dump"
+    },
+    {
+      "name": "08-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 5,
+      "embeddings": 7
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 8,
+          "completion_tokens": 2,
+          "total_tokens": 10
+        },
+        "upstream": {
+          "prompt_tokens": 7378,
+          "completion_tokens": 466,
+          "total_tokens": 7844
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 2,
+          "total_tokens": 2
+        },
+        "upstream": {
+          "prompt_tokens": 91,
+          "total_tokens": 91
+        }
+      }
+    }
+  }
+}

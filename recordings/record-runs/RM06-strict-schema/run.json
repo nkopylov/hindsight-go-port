@@ -1,0 +1,111 @@
+{
+  "scenario": "RM06-strict-schema",
+  "corpus": "retain-modes",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-restart_server",
+      "kind": "restart_server"
+    },
+    {
+      "name": "02-retain-concise",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm06-concise/memories",
+      "status": 200
+    },
+    {
+      "name": "03-config-verbose",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/rm06-verbose/config",
+      "status": 200
+    },
+    {
+      "name": "04-retain-verbose",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm06-verbose/memories",
+      "status": 200
+    },
+    {
+      "name": "05-config-verbatim",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/rm06-verbatim/config",
+      "status": 200
+    },
+    {
+      "name": "06-retain-verbatim",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm06-verbatim/memories",
+      "status": 200
+    },
+    {
+      "name": "07-config-labels",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/rm06-labels/config",
+      "status": 200
+    },
+    {
+      "name": "08-retain-labels",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm06-labels/memories",
+      "status": 200
+    },
+    {
+      "name": "09-restart_server",
+      "kind": "restart_server"
+    },
+    {
+      "name": "10-retain-strict-global",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm06-concise/memories",
+      "status": 200
+    },
+    {
+      "name": "11-dump",
+      "kind": "dump",
+      "dump": "steps/11-dump/dump"
+    },
+    {
+      "name": "12-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 8,
+      "embeddings": 12
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 12,
+          "completion_tokens": 3,
+          "total_tokens": 15
+        },
+        "upstream": {
+          "prompt_tokens": 8522,
+          "completion_tokens": 1060,
+          "total_tokens": 9582
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 3,
+          "total_tokens": 3
+        },
+        "upstream": {
+          "prompt_tokens": 251,
+          "total_tokens": 251
+        }
+      }
+    }
+  }
+}

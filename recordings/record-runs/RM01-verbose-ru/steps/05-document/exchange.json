@@ -1,0 +1,59 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/rm01-verbose/documents/yalik",
+  "status": 200,
+  "body": {
+    "id": "yalik",
+    "bank_id": "rm01-verbose",
+    "original_text": "Пелагея Сухорукова 14 января 2026 года купила у Евсея Брагина старый ялик на причале в Кимрах. Ялик тёк, потому что доски рассохлись за лето. Евсей Брагин пообещал помочь с ремонтом.\n\nВчера Пелагея Сухорукова заказала лён и смолу в лавке Нины Опариной. Из-за мороза смола загустела, поэтому работу отложили. Нина Опарина одолжила ей печку-буржуйку.\n\nЯ записал в журнал причала, что ялик спустили на воду. Ключ от сарая вернули Нине Опариной.",
+    "content_hash": "d2f3ce92876c1f4975ef8af9f01f1fd4688e2ade77f2025fc505e05f86464d0b",
+    "created_at": "2026-03-01T09:00:00+00:00",
+    "updated_at": "2026-03-01T10:00:00+00:00",
+    "memory_unit_count": 8,
+    "nodes_by_fact_type": {
+      "world": 7,
+      "experience": 1,
+      "observation": 0
+    },
+    "tags": [],
+    "document_metadata": {
+      "source": "journal"
+    },
+    "retain_params": {
+      "context": "журнал причала",
+      "metadata": {
+        "source": "journal"
+      },
+      "event_date": "2026-02-12T10:00:00+03:00"
+    },
+    "observation_scopes": null,
+    "attachments": null
+  },
+  "normalized_body": {
+    "attachments": null,
+    "bank_id": "rm01-verbose",
+    "content_hash": "d2f3ce92876c1f4975ef8af9f01f1fd4688e2ade77f2025fc505e05f86464d0b",
+    "created_at": "T0+0.000000",
+    "document_metadata": {
+      "source": "journal"
+    },
+    "id": "yalik",
+    "memory_unit_count": 8,
+    "nodes_by_fact_type": {
+      "experience": 1,
+      "observation": 0,
+      "world": 7
+    },
+    "observation_scopes": null,
+    "original_text": "Пелагея Сухорукова 14 января 2026 года купила у Евсея Брагина старый ялик на причале в Кимрах. Ялик тёк, потому что доски рассохлись за лето. Евсей Брагин пообещал помочь с ремонтом.\n\nВчера Пелагея Сухорукова заказала лён и смолу в лавке Нины Опариной. Из-за мороза смола загустела, поэтому работу отложили. Нина Опарина одолжила ей печку-буржуйку.\n\nЯ записал в журнал причала, что ялик спустили на воду. Ключ от сарая вернули Нине Опариной.",
+    "retain_params": {
+      "context": "журнал причала",
+      "event_date": "T0-1476000.000000",
+      "metadata": {
+        "source": "journal"
+      }
+    },
+    "tags": [],
+    "updated_at": "T0+3600.000000"
+  }
+}

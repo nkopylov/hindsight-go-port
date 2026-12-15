@@ -10,6 +10,7 @@ dataset under CC BY-NC 4.0 (see `NOTICE.md`).
 | `synthetic/` | S10–S30: ru/de/en retain, chunking, append and fold, delta, entities, dates, tags, reflect, Hermes path |
 | `locomo/` | L01: LoCoMo sample, sessions 1–6, one session per document, its qa as recall steps |
 | `retain/` | R01–R53: phase-2 retain corpus (P2.1), retain only, no recall steps; see "Retain corpus" |
+| `retain-modes/` | RM01–RM13: non-default retain configurations (P2.34); see "Retain corpus" |
 | `retain/curation-*` | `PATCH /memories/{id}` and document reprocess (P5.32), one scenario per kind of edit; hand-written, MockLLM gate (G2.3) and hybrid gate only, no recordings |
 | `queries/` | recall query sets: `synthetic.yaml` (≥ 60, ru/de/en), `locomo.yaml` (qa of sessions 1–6) |
 | `sdk-bodies/` | requests captured from hindsight-client 1.3.0: templates per call shape and `steps/<scenario>.json` |
@@ -77,6 +78,16 @@ across the midpoint where the overflow split cuts the text, so both halves extra
 a re-ask succeeds; an identical provider retry is not a re-ask, hence `prose:1` and `empty:1`. 429 and 5xx
 come from `inject_error` (RF08): hsreplay's record mode retries those itself, so a fake 429 never reaches
 the server.
+
+`retain-modes/` RM01–RM13 (P2.34) run retain outside the production configuration, recorded by Python against
+`hsfakellm` (`exact-fake`) into `recordings/retain-modes/` and replayed under `exact-retain`: the verbose,
+verbatim, custom (instructions with braces) and chunks modes, provider `none`, strict schema with and without
+the string pattern, causal links off, optional dimensions, entity labels (value, multi-values, text,
+multi-text, nested map, tag projection, labels-only, legacy keys), `store_document_text=false` and named retain
+strategies. Server-wide switches are set by `restart_server` env, bank settings by `PATCH .../config`. The fake
+fills a `labels` object from the fact: the allowed values its text names, its entities for free text, one map
+object when it has entities. 1.3.0 has no neighbour-chunk context (`retain_chunk_context_tokens` came later),
+so there is no scenario for it.
 
 ## Quiescence
 

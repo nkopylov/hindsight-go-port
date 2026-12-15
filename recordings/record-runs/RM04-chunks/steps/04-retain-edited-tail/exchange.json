@@ -1,0 +1,77 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm04-chunks/memories",
+  "request": {
+    "items": [
+      {
+        "content": "The ferry Saint Brannoc sails from Ilfracombe at half past nine. Passengers for Lundy queue at the old lifeboat house.\n\nOdette Penhaligon keeps the passenger list. She counted forty-one names on Monday and thirty on Tuesday.\n\nThe return boat leaves the jetty at five in summer. Late walkers sleep in the barn.",
+        "timestamp": "2026-02-16T08:00:00+00:00",
+        "document_id": "ferry",
+        "context": "harbour noticeboard",
+        "entities": [
+          {
+            "text": "Saint Brannoc"
+          },
+          {
+            "text": "Odette Penhaligon",
+            "type": "PERSON"
+          }
+        ],
+        "tags": [
+          "harbour"
+        ],
+        "metadata": {
+          "board": "3"
+        },
+        "observation_scopes": "combined"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm04-chunks",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "9aaafb67-000c-404b-a3e3-7bd852451473",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "The ferry Saint Brannoc sails from Ilfracombe at half past nine. Passengers for Lundy queue at the old lifeboat house.\n\nOdette Penhaligon keeps the passenger list. She counted forty-one names on Monday and thirty on Tuesday.\n\nThe return boat leaves the jetty at five in summer. Late walkers sleep in the barn.",
+        "context": "harbour noticeboard",
+        "document_id": "ferry",
+        "entities": [
+          {
+            "text": "Saint Brannoc"
+          },
+          {
+            "text": "Odette Penhaligon",
+            "type": "PERSON"
+          }
+        ],
+        "metadata": {
+          "board": "3"
+        },
+        "observation_scopes": "combined",
+        "tags": [
+          "harbour"
+        ],
+        "timestamp": "T0-1126800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rm04-chunks",
+    "items_count": 1,
+    "operation_id": "OP5",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

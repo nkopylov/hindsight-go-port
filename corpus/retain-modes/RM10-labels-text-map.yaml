@@ -1,0 +1,65 @@
+# Open label groups: text, multi-text and a nested map with every field type, map and text groups as tags,
+# over a document of several chunks; verbose mode builds the same labels over its own schema.
+name: RM10-labels-text-map
+corpus: retain-modes
+tags: [entities, chunking]
+steps:
+  - name: config
+    http:
+      method: PATCH
+      path: /v1/default/banks/rm10-labels/config
+      body:
+        updates:
+          retain_chunk_size: 260
+          entity_labels:
+            - {key: note, description: "Free note", type: text, tag: true}
+            - {key: people, description: "Everyone named", type: multi-text}
+            - key: Visit
+              description: "A visit to a museum"
+              type: map
+              tag: true
+              fields:
+                guest: {type: text, description: "who came"}
+                companions: {type: multi-text}
+                status: {type: value, values: [{value: planned}, {value: done}]}
+                halls: {type: multi-values, description: "halls seen", values: [{value: armour}, {value: clocks}]}
+                place:
+                  type: map
+                  description: "where"
+                  fields:
+                    city: {type: text}
+                    kind: {type: value, values: [{value: museum}, {value: gallery}]}
+  - name: retain
+    http:
+      method: POST
+      path: /v1/default/banks/rm10-labels/memories
+      body:
+        items:
+          - content: "Isidore Quillfeather visited the museum in Ghent with Philippa Dunmore on 6 February 2026. They saw the armour hall and the hall of clocks. The tour was done by noon.\n\nA second visit to the gallery in Bruges is planned for March. Philippa Dunmore will bring her nephew Casimir."
+            timestamp: "2026-02-07T10:00:00+01:00"
+            document_id: museum
+        async: true
+  - name: config-verbose
+    http:
+      method: PATCH
+      path: /v1/default/banks/rm10-verbose/config
+      body:
+        updates:
+          retain_extraction_mode: verbose
+          entity_labels:
+            - {key: people, type: multi-text}
+            - {key: trip, type: map, fields: {city: {type: text}}}
+  - name: retain-verbose
+    http:
+      method: POST
+      path: /v1/default/banks/rm10-verbose/memories
+      body:
+        items:
+          - content: "Casimir Dunmore sketched the belfry of Bruges. He sold the drawing to Isidore Quillfeather."
+            timestamp: "2026-02-07T12:00:00+01:00"
+            document_id: belfry
+        async: false
+  - name: entities
+    http: {method: GET, path: "/v1/default/banks/rm10-labels/entities"}
+  - dump:
+  - invariants:

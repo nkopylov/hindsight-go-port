@@ -616,6 +616,9 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
   без текста документа) и их фикстуры — записаны против `hsfakellm` (D13: он строит ответ по схеме каждого
   варианта, тест `TestGoldenSchemas` покрывает все 390 вариантов golden-схем); запись CLOUD-OK. Живая запись — отложена.
 - Проверка: replay-гейт G2.4 на этом наборе (в P2.36b).
+- Факт (2026-12-15): `corpus/retain-modes/` RM01–RM13 и `recordings/retain-modes/`, записаны против `hsfakellm`
+  (`docs/reports/phase-2/P2.34.md`). Соседних чанков в 1.3.0 нет (`retain_chunk_context_tokens` появился позже,
+  18-phase0-checks), поэтому сценария для них нет. Провайдер `none` портирован в этой задаче.
 
 **P2.34b — Сценарии сбоев извлечения** [P2.31] [CLOUD-OK, 1]
 - Вход: 04 §4.1–4.2 (повторы, `_ENVELOPE_CORRECTION`, `_shape_repair_message`, auto-split, классификация ошибок,

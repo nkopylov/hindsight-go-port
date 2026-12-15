@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm08-concise/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Архип Незамайкин держит голубей на крыше дома в Торжке. 7 февраля 2026 года один голубь вернулся из Твери за час. Соседка жалуется, потому что перья летят во двор.",
+        "timestamp": "2026-02-08T10:00:00+03:00",
+        "document_id": "pigeons"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm08-concise",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "651a346c-1514-49e7-8b43-a0cffdc75376",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Архип Незамайкин держит голубей на крыше дома в Торжке. 7 февраля 2026 года один голубь вернулся из Твери за час. Соседка жалуется, потому что перья летят во двор.",
+        "document_id": "pigeons",
+        "timestamp": "T0-1821600.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rm08-concise",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm07-concise/memories",
+  "request": {
+    "items": [
+      {
+        "content": "The wheel turns again at Coldharbour. Jethro Plumley greased the axle because it squealed all night.",
+        "timestamp": "2026-02-15T09:00:00+00:00",
+        "document_id": "wheel"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm07-concise",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "1c249872-1107-4f06-8232-1ad2dd97972c",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "The wheel turns again at Coldharbour. Jethro Plumley greased the axle because it squealed all night.",
+        "document_id": "wheel",
+        "timestamp": "T0-1209600.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rm07-concise",
+    "items_count": 1,
+    "operation_id": "OP4",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

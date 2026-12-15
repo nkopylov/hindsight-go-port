@@ -1,0 +1,85 @@
+{
+  "scenario": "RM03-custom-braces",
+  "corpus": "retain-modes",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-config",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/rm03-custom/config",
+      "status": 200
+    },
+    {
+      "name": "02-retain",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm03-custom/memories",
+      "status": 200
+    },
+    {
+      "name": "03-preview",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm03-custom/prompts/preview",
+      "status": 200
+    },
+    {
+      "name": "04-config-no-instructions",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/rm03-fallback/config",
+      "status": 200
+    },
+    {
+      "name": "05-retain-no-instructions",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm03-fallback/memories",
+      "status": 200
+    },
+    {
+      "name": "06-dump",
+      "kind": "dump",
+      "dump": "steps/06-dump/dump"
+    },
+    {
+      "name": "07-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 3,
+      "embeddings": 4
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 5325,
+          "completion_tokens": 315,
+          "total_tokens": 5640
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1
+        },
+        "upstream": {
+          "prompt_tokens": 86,
+          "total_tokens": 86
+        }
+      }
+    }
+  }
+}

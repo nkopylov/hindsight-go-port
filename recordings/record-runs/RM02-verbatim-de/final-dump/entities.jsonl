@@ -1,0 +1,17 @@
+{"bank_id":"rm02-verbatim","canonical_name":"Abnahme","entity_kind":"regular","first_seen":"T0-2163600.000000","id":"E1","last_seen":"T0-2077200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm02-verbatim","canonical_name":"Bälge","entity_kind":"regular","first_seen":"T0-2077200.000000","id":"E2","last_seen":"T0-2077200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm02-verbatim","canonical_name":"Drehorgel","entity_kind":"regular","first_seen":"T0-2282400.000000","id":"E3","last_seen":"T0-2163600.000000","mention_count":2,"metadata":{}}
+{"bank_id":"rm02-verbatim","canonical_name":"Eröffnung","entity_kind":"regular","first_seen":"T0-2282400.000000","id":"E4","last_seen":"T0-2282400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm02-verbatim","canonical_name":"Freiburg","entity_kind":"regular","first_seen":"T0-2282400.000000","id":"E5","last_seen":"T0-2282400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm02-verbatim","canonical_name":"Großvaters","entity_kind":"regular","first_seen":"T0-2282400.000000","id":"E6","last_seen":"T0-2282400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm02-verbatim","canonical_name":"Ignaz Blum","entity_kind":"regular","first_seen":"T0-2077200.000000","id":"E7","last_seen":"T0-2077200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm02-verbatim","canonical_name":"Meister Ignaz Blum","entity_kind":"regular","first_seen":"T0-2163600.000000","id":"E8","last_seen":"T0-2077200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm02-verbatim","canonical_name":"Orgel","entity_kind":"regular","first_seen":"T0-2282400.000000","id":"E9","last_seen":"T0-2282400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm02-verbatim","canonical_name":"Pfeifen","entity_kind":"regular","first_seen":"T0-2163600.000000","id":"E10","last_seen":"T0-2077200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm02-verbatim","canonical_name":"Plan","entity_kind":"regular","first_seen":"T0-2163600.000000","id":"E11","last_seen":"T0-2077200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm02-verbatim","canonical_name":"Rate","entity_kind":"regular","first_seen":"T0-2163600.000000","id":"E12","last_seen":"T0-2077200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm02-verbatim","canonical_name":"Rosalinde Hepp","entity_kind":"regular","first_seen":"T0-2282400.000000","id":"E13","last_seen":"T0-2077200.000000","mention_count":2,"metadata":{}}
+{"bank_id":"rm02-verbatim","canonical_name":"Waldkirch","entity_kind":"regular","first_seen":"T0-2282400.000000","id":"E14","last_seen":"T0-2282400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm02-verbatim","canonical_name":"Wendelin Ostertag","entity_kind":"regular","first_seen":"T0-2282400.000000","id":"E15","last_seen":"T0-2077200.000000","mention_count":2,"metadata":{}}
+{"bank_id":"rm02-verbatim","canonical_name":"Werkstatt","entity_kind":"regular","first_seen":"T0-2282400.000000","id":"E16","last_seen":"T0-2282400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"rm02-verbatim","canonical_name":"Ziegenleder","entity_kind":"regular","first_seen":"T0-2077200.000000","id":"E17","last_seen":"T0-2077200.000000","mention_count":1,"metadata":{}}

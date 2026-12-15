@@ -1,0 +1,54 @@
+# Named retain strategies: a default strategy, a strategy per item (one request, three modes), an unknown name
+# that keeps the bank's settings.
+name: RM13-strategies
+corpus: retain-modes
+tags: [batch, entities]
+steps:
+  - name: config
+    http:
+      method: PATCH
+      path: /v1/default/banks/rm13-strategies/config
+      body:
+        updates:
+          retain_default_strategy: raw
+          retain_strategies:
+            raw: {retain_extraction_mode: chunks, retain_chunk_size: 150}
+            full: {retain_extraction_mode: verbose, default_observation_scopes: combined}
+            labelled:
+              entities_allow_free_form: false
+              store_document_text: false
+              entity_labels: [{key: animal, type: multi-values, tag: true, values: [{value: otter}, {value: heron}]}]
+  - name: retain-default
+    http:
+      method: POST
+      path: /v1/default/banks/rm13-strategies/memories
+      body:
+        items:
+          - content: "The river Severn flooded the lower meadow on Thursday. Gwendolen Sparrowhawk moved the sheep to the hill.\n\nThe footbridge at Upton is shut. A rope marks the safe path."
+            timestamp: "2026-02-13T08:00:00+00:00"
+            document_id: flood
+        async: true
+  - name: retain-per-item
+    lint_allow: [multi_item]
+    http:
+      method: POST
+      path: /v1/default/banks/rm13-strategies/memories
+      body:
+        items:
+          - content: "Gwendolen Sparrowhawk photographed an otter below the weir. A heron stood on the sluice gate."
+            timestamp: "2026-02-13T09:00:00+00:00"
+            document_id: wildlife
+            strategy: labelled
+          - content: "Barnabas Yelland rebuilt the sluice gate in January 2026. He used oak because elm rots in the Severn."
+            timestamp: "2026-02-13T10:00:00+00:00"
+            document_id: sluice
+            strategy: full
+          - content: "Barnabas Yelland counts eels for the river trust."
+            timestamp: "2026-02-13T11:00:00+00:00"
+            document_id: eels
+            strategy: missing
+        async: true
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/rm13-strategies/operations}
+  - dump:
+  - invariants:

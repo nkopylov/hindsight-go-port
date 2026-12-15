@@ -1,0 +1,45 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm05-none/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Mildred Askew found a swift's nest behind the clock face.",
+        "timestamp": "2026-02-17T14:00:00+00:00",
+        "document_id": "nest",
+        "strategy": "deep"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm05-none",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "a3210153-f613-4be7-81de-148ae09e5485",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Mildred Askew found a swift's nest behind the clock face.",
+        "document_id": "nest",
+        "strategy": "deep",
+        "timestamp": "T0-1018800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rm05-none",
+    "items_count": 1,
+    "operation_id": "OP6",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

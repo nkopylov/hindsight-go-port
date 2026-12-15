@@ -1,0 +1,47 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/rm12-notext/documents/visit",
+  "status": 200,
+  "body": {
+    "id": "visit",
+    "bank_id": "rm12-notext",
+    "original_text": null,
+    "content_hash": "f32f8d1a1eb5351c081ade493cb050d42bf1456dce28f51701f42524a6221838",
+    "created_at": "2026-03-01T09:00:00+00:00",
+    "updated_at": "2026-03-01T10:01:00+00:00",
+    "memory_unit_count": 5,
+    "nodes_by_fact_type": {
+      "world": 5,
+      "experience": 0,
+      "observation": 0
+    },
+    "tags": [],
+    "document_metadata": null,
+    "retain_params": {
+      "event_date": "2026-02-11T10:00:00+03:00"
+    },
+    "observation_scopes": null,
+    "attachments": null
+  },
+  "normalized_body": {
+    "attachments": null,
+    "bank_id": "rm12-notext",
+    "content_hash": "f32f8d1a1eb5351c081ade493cb050d42bf1456dce28f51701f42524a6221838",
+    "created_at": "T0+0.000000",
+    "document_metadata": null,
+    "id": "visit",
+    "memory_unit_count": 5,
+    "nodes_by_fact_type": {
+      "experience": 0,
+      "observation": 0,
+      "world": 5
+    },
+    "observation_scopes": null,
+    "original_text": null,
+    "retain_params": {
+      "event_date": "T0-1562400.000000"
+    },
+    "tags": [],
+    "updated_at": "T0+3660.000000"
+  }
+}

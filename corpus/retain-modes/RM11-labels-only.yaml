@@ -1,0 +1,63 @@
+# entities_allow_free_form=false: with labels only label entities are kept (caller entities stay), without
+# labels the extracted entities are dropped; verbatim merges label entities of all entries into the chunk fact.
+name: RM11-labels-only
+corpus: retain-modes
+tags: [entities]
+steps:
+  - name: config-labels
+    http:
+      method: PATCH
+      path: /v1/default/banks/rm11-labels/config
+      body:
+        updates:
+          entities_allow_free_form: false
+          entity_labels:
+            - {key: instrument, type: multi-values, tag: true, values: [{value: geige}, {value: cello}, {value: oboe}]}
+            - {key: venue, description: "Ort des Konzerts", type: text}
+  - name: retain-labels
+    http:
+      method: POST
+      path: /v1/default/banks/rm11-labels/memories
+      body:
+        items:
+          - content: "Ludovica Amsel spielte am 8. Februar 2026 Geige und Cello in Bamberg. Thassilo Reuß begleitete sie auf der Oboe."
+            timestamp: "2026-02-09T09:00:00+01:00"
+            document_id: konzert
+            entities: [{text: "Kammerkonzert", type: EVENT}]
+        async: true
+  - name: config-no-labels
+    http:
+      method: PATCH
+      path: /v1/default/banks/rm11-bare/config
+      body: {updates: {entities_allow_free_form: false}}
+  - name: retain-no-labels
+    http:
+      method: POST
+      path: /v1/default/banks/rm11-bare/memories
+      body:
+        items:
+          - content: "Thassilo Reuß verkaufte seine alte Oboe an Ludovica Amsel."
+            timestamp: "2026-02-09T10:00:00+01:00"
+            document_id: oboe
+        async: true
+  - name: config-verbatim
+    http:
+      method: PATCH
+      path: /v1/default/banks/rm11-verbatim/config
+      body:
+        updates:
+          retain_extraction_mode: verbatim
+          entities_allow_free_form: false
+          entity_labels: [{key: instrument, type: multi-values, tag: true, values: [{value: geige}, {value: cello}, {value: oboe}]}]
+  - name: retain-verbatim
+    http:
+      method: POST
+      path: /v1/default/banks/rm11-verbatim/memories
+      body:
+        items:
+          - content: "Ludovica Amsel übt jeden Morgen Geige. Am Abend stimmt Thassilo Reuß das Cello. Die Oboe liegt im Koffer."
+            timestamp: "2026-02-09T11:00:00+01:00"
+            document_id: proben
+        async: false
+  - dump:
+  - invariants:

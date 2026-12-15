@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm10-labels/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Isidore Quillfeather visited the museum in Ghent with Philippa Dunmore on 6 February 2026. They saw the armour hall and the hall of clocks. The tour was done by noon.\n\nA second visit to the gallery in Bruges is planned for March. Philippa Dunmore will bring her nephew Casimir.",
+        "timestamp": "2026-02-07T10:00:00+01:00",
+        "document_id": "museum"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm10-labels",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "a6464576-8057-42f2-9c57-5478331f686b",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Isidore Quillfeather visited the museum in Ghent with Philippa Dunmore on 6 February 2026. They saw the armour hall and the hall of clocks. The tour was done by noon.\n\nA second visit to the gallery in Bruges is planned for March. Philippa Dunmore will bring her nephew Casimir.",
+        "document_id": "museum",
+        "timestamp": "T0-1900800.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rm10-labels",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

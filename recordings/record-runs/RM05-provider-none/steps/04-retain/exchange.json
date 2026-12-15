@@ -1,0 +1,61 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm05-none/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Thaddeus Wren repaired the bell of Saint Olave on Shrove Tuesday. The clapper had cracked because of the frost.\n\nMildred Askew climbs the tower every evening to wind the clock. She keeps the key on a red ribbon.",
+        "timestamp": "2026-02-17T12:00:00+00:00",
+        "document_id": "bell",
+        "entities": [
+          {
+            "text": "Thaddeus Wren",
+            "type": "PERSON"
+          }
+        ],
+        "tags": [
+          "parish"
+        ]
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm05-none",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "10325c21-e11a-489c-9310-d6670e471379",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Thaddeus Wren repaired the bell of Saint Olave on Shrove Tuesday. The clapper had cracked because of the frost.\n\nMildred Askew climbs the tower every evening to wind the clock. She keeps the key on a red ribbon.",
+        "document_id": "bell",
+        "entities": [
+          {
+            "text": "Thaddeus Wren",
+            "type": "PERSON"
+          }
+        ],
+        "tags": [
+          "parish"
+        ],
+        "timestamp": "T0-1026000.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rm05-none",
+    "items_count": 1,
+    "operation_id": "OP3",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

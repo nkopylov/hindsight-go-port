@@ -1,0 +1,78 @@
+{
+  "scenario": "RM01-verbose-ru",
+  "corpus": "retain-modes",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-config",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/rm01-verbose/config",
+      "status": 200
+    },
+    {
+      "name": "02-retain",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm01-verbose/memories",
+      "status": 200
+    },
+    {
+      "name": "03-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "04-retain-edited-tail",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm01-verbose/memories",
+      "status": 200
+    },
+    {
+      "name": "05-document",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/rm01-verbose/documents/yalik",
+      "status": 200
+    },
+    {
+      "name": "06-dump",
+      "kind": "dump",
+      "dump": "steps/06-dump/dump"
+    },
+    {
+      "name": "07-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 4,
+      "embeddings": 14
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "upstream": {
+          "prompt_tokens": 11321,
+          "completion_tokens": 1264,
+          "total_tokens": 12585
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 53,
+          "total_tokens": 53
+        },
+        "upstream": {
+          "prompt_tokens": 184,
+          "total_tokens": 184
+        }
+      }
+    }
+  }
+}

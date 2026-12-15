@@ -1,0 +1,115 @@
+{
+  "scenario": "RM09-labels-values",
+  "corpus": "retain-modes",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-config",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/rm09-labels/config",
+      "status": 200
+    },
+    {
+      "name": "02-retain",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm09-labels/memories",
+      "status": 200
+    },
+    {
+      "name": "03-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "04-retain-tags-only",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm09-labels/memories",
+      "status": 200
+    },
+    {
+      "name": "05-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "06-config-group-removed",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/rm09-labels/config",
+      "status": 200
+    },
+    {
+      "name": "07-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "08-retain-tags-again",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm09-labels/memories",
+      "status": 200
+    },
+    {
+      "name": "09-config-legacy",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/rm09-legacy/config",
+      "status": 200
+    },
+    {
+      "name": "10-retain-legacy",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm09-legacy/memories",
+      "status": 200
+    },
+    {
+      "name": "11-entities",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/rm09-labels/entities",
+      "status": 200
+    },
+    {
+      "name": "12-dump",
+      "kind": "dump",
+      "dump": "steps/12-dump/dump"
+    },
+    {
+      "name": "13-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 3,
+      "embeddings": 5
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 6646,
+          "completion_tokens": 426,
+          "total_tokens": 7072
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1
+        },
+        "upstream": {
+          "prompt_tokens": 110,
+          "total_tokens": 110
+        }
+      }
+    }
+  }
+}

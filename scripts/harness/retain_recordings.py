@@ -5,9 +5,9 @@
     python3 -I scripts/harness/retain_recordings.py --list [--source gpt-6-luna|hsfakellm] [--profile P]
                                                        # comma list for hsrun --scenario
 
-One row per gate scenario: corpus/retain R* and corpus/retain-faults RF* (recorded against hsfakellm) and the
-phase-0 scenarios of corpus/synthetic and corpus/locomo (recorded live with gpt-6-luna in P0.19), without
-S20-reflect. Each row
+One row per gate scenario: corpus/retain R*, corpus/retain-faults RF* and corpus/retain-modes RM* (recorded
+against hsfakellm) and the phase-0 scenarios of corpus/synthetic and corpus/locomo (recorded live with
+gpt-6-luna in P0.19), without S20-reflect. Each row
 names the fixture directory recordings/<corpus>/<scenario>, the record run recordings/record-runs/<scenario>
 it was taken from, the profile it replays under and the chat and embedding fixture counts. Gates run hsrun
 without --corpus, so every scenario reads its own corpus' fixtures. Rows replay under exact-retain except the
@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "recordings" / "retain-gate.tsv"
-CORPORA = ("retain", "synthetic", "locomo", "retain-faults")
+CORPORA = ("retain", "synthetic", "locomo", "retain-faults", "retain-modes")
 EXCLUDED = {"S20-reflect"}
 MOCK_ONLY = "curation-"  # corpus/retain scenarios of the G2.3 mock gate, without recordings
 NEEDS_CONSOLIDATION = {"S17-tags-scopes", "S30-hermes-prod-path"}

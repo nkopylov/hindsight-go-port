@@ -1,0 +1,79 @@
+{
+  "scenario": "RM13-strategies",
+  "corpus": "retain-modes",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-config",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/rm13-strategies/config",
+      "status": 200
+    },
+    {
+      "name": "02-retain-default",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm13-strategies/memories",
+      "status": 200
+    },
+    {
+      "name": "03-retain-per-item",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm13-strategies/memories",
+      "status": 200
+    },
+    {
+      "name": "04-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/rm13-strategies/operations",
+      "status": 200
+    },
+    {
+      "name": "05-dump",
+      "kind": "dump",
+      "dump": "steps/05-dump/dump"
+    },
+    {
+      "name": "06-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 4,
+      "embeddings": 7
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 9716,
+          "completion_tokens": 382,
+          "total_tokens": 10098
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1
+        },
+        "upstream": {
+          "prompt_tokens": 119,
+          "total_tokens": 119
+        }
+      }
+    }
+  }
+}

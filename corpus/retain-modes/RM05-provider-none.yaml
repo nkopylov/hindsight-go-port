@@ -1,0 +1,107 @@
+# HINDSIGHT_API_LLM_PROVIDER=none: no startup probe, every retain is forced into chunks mode whatever the bank
+# says, a named strategy that asks for extraction still reaches the LLM and fails, and the operations that need
+# an LLM are refused. Back on a real provider, the same document is extracted anew.
+name: RM05-provider-none
+corpus: retain-modes
+tags: [errors, chunking]
+steps:
+  - restart_server: {env: {HINDSIGHT_API_LLM_PROVIDER: none}}
+  - name: config
+    http:
+      method: PATCH
+      path: /v1/default/banks/rm05-none/config
+      body:
+        updates:
+          retain_extraction_mode: verbose
+          retain_chunk_size: 220
+          enable_observations: true
+          enable_auto_consolidation: true
+          retain_strategies: {deep: {retain_extraction_mode: concise}, small: {retain_chunk_size: 90}}
+  - name: config-read
+    http: {method: GET, path: /v1/default/banks/rm05-none/config}
+  - name: retain
+    http:
+      method: POST
+      path: /v1/default/banks/rm05-none/memories
+      body:
+        items:
+          - content: "Thaddeus Wren repaired the bell of Saint Olave on Shrove Tuesday. The clapper had cracked because of the frost.\n\nMildred Askew climbs the tower every evening to wind the clock. She keeps the key on a red ribbon."
+            timestamp: "2026-02-17T12:00:00+00:00"
+            document_id: bell
+            entities: [{text: "Thaddeus Wren", type: PERSON}]
+            tags: [parish]
+        async: true
+  - advance_clock: {by: "1m"}
+  - name: retain-strategy-small
+    http:
+      method: POST
+      path: /v1/default/banks/rm05-none/memories
+      body:
+        items:
+          - content: "The vestry roof leaks above the hymn books. Buckets stand in three places. The warden asked for slates."
+            timestamp: "2026-02-17T13:00:00+00:00"
+            document_id: vestry
+            strategy: small
+        async: false
+  - name: retain-strategy-deep-async
+    http:
+      method: POST
+      path: /v1/default/banks/rm05-none/memories
+      body:
+        items:
+          - content: "Mildred Askew found a swift's nest behind the clock face."
+            timestamp: "2026-02-17T14:00:00+00:00"
+            document_id: nest
+            strategy: deep
+        async: true
+  - name: retain-strategy-deep-sync
+    http:
+      method: POST
+      path: /v1/default/banks/rm05-none/memories
+      expect: 500
+      body:
+        items:
+          - content: "Mildred Askew ringed two young swifts."
+            timestamp: "2026-02-17T15:00:00+00:00"
+            document_id: swifts
+            strategy: deep
+        async: false
+  - name: dry-run-extract
+    http:
+      method: POST
+      path: /v1/default/banks/rm05-none/memories/dry-run-extract
+      body: {content: "The organ was tuned in January.", timestamp: "2026-02-17T15:30:00+00:00"}
+  - name: reflect
+    http:
+      method: POST
+      path: /v1/default/banks/rm05-none/reflect
+      expect: 400
+      body: {query: "Who repaired the bell?", budget: low}
+  - name: consolidate
+    http: {method: POST, path: /v1/default/banks/rm05-none/consolidate, body: {}}
+  - name: operations
+    http: {method: GET, path: /v1/default/banks/rm05-none/operations}
+  - name: version
+    http: {method: GET, path: /version}
+  - dump:
+  - advance_clock: {by: "1h"}
+  - restart_server: {}
+  - name: config-no-consolidation
+    http:
+      method: PATCH
+      path: /v1/default/banks/rm05-none/config
+      body: {updates: {enable_auto_consolidation: false}}
+  - name: retain-with-llm
+    http:
+      method: POST
+      path: /v1/default/banks/rm05-none/memories
+      body:
+        items:
+          - content: "Thaddeus Wren repaired the bell of Saint Olave on Shrove Tuesday. The clapper had cracked because of the frost.\n\nMildred Askew climbs the tower every evening to wind the clock. She hangs the key on a blue ribbon."
+            timestamp: "2026-02-17T12:00:00+00:00"
+            document_id: bell
+            entities: [{text: "Thaddeus Wren", type: PERSON}]
+            tags: [parish]
+        async: true
+  - dump:
+  - invariants:

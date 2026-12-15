@@ -4,3 +4,4 @@
 # id	scenario	what	step	line
 P2-DV-31	.	sql	document	^1 vs 0: SELECT document_id, attachment_hash, short_id, media_type, byte_size, storage_key, kind, filename FROM <schema>\.attachments WHERE bank_id = \$1 AND document_id = ANY\(\$2::text\[\]\) ORDER BY document_id, created_at$
 DV-04	^S30-	response	probe-v1-version	^\$\.features\.(document_export_api|document_import_api|file_upload_api|knowledge_banks): A true, B false$
+DV-04	^RM05-	response	version	^\$\.features\.(document_export_api|document_import_api|file_upload_api|knowledge_banks): A true, B false$

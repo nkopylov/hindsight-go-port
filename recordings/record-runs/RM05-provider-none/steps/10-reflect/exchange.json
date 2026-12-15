@@ -1,0 +1,19 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm05-none/reflect",
+  "request": {
+    "query": "Who repaired the bell?",
+    "budget": "low"
+  },
+  "status": 400,
+  "body": {
+    "detail": "Reflect requires an LLM provider. Current provider is set to 'none'. Set HINDSIGHT_API_LLM_PROVIDER to a real provider (e.g., openai, anthropic, gemini)."
+  },
+  "normalized_request": {
+    "budget": "low",
+    "query": "Who repaired the bell?"
+  },
+  "normalized_body": {
+    "detail": "Reflect requires an LLM provider. Current provider is set to 'none'. Set HINDSIGHT_API_LLM_PROVIDER to a real provider (e.g., openai, anthropic, gemini)."
+  }
+}

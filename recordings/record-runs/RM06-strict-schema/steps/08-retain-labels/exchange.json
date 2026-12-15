@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm06-labels/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Im Sommer bewirtet der Wirt Leonhard Pichler Wanderer am Gipfel. Im Winter wohnt er im Tal bei seiner Schwester.",
+        "timestamp": "2026-02-10T12:00:00+01:00",
+        "document_id": "pichler"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm06-labels",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "0bf1c4e6-de82-47fb-9640-e6d722aee447",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Im Sommer bewirtet der Wirt Leonhard Pichler Wanderer am Gipfel. Im Winter wohnt er im Tal bei seiner Schwester.",
+        "document_id": "pichler",
+        "timestamp": "T0-1634400.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rm06-labels",
+    "items_count": 1,
+    "operation_id": "OP4",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

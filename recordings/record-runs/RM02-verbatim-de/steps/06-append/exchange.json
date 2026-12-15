@@ -1,0 +1,57 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm02-verbatim/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Ignaz Blum lobte die Bälge aus Ziegenleder.",
+        "timestamp": "2026-02-05T09:00:00+01:00",
+        "document_id": "drehorgel",
+        "update_mode": "append"
+      }
+    ],
+    "async": false
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm02-verbatim",
+    "items_count": 1,
+    "async": false,
+    "operation_id": null,
+    "operation_ids": null,
+    "usage": {
+      "input_tokens": 1782,
+      "output_tokens": 200,
+      "total_tokens": 1982,
+      "cached_tokens": 0,
+      "thoughts_tokens": 0
+    }
+  },
+  "normalized_request": {
+    "async": false,
+    "items": [
+      {
+        "content": "Ignaz Blum lobte die Bälge aus Ziegenleder.",
+        "document_id": "drehorgel",
+        "timestamp": "T0-2077200.000000",
+        "update_mode": "append"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": false,
+    "bank_id": "rm02-verbatim",
+    "items_count": 1,
+    "operation_id": null,
+    "operation_ids": null,
+    "success": true,
+    "usage": {
+      "cached_tokens": 0,
+      "input_tokens": 1782,
+      "output_tokens": 200,
+      "thoughts_tokens": 0,
+      "total_tokens": 1982
+    }
+  }
+}

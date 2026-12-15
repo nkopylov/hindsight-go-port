@@ -1,0 +1,45 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/rm03-custom/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Cordelia Huxtable planted twelve quince saplings along the south wall on 2 February 2026. The north bed stays empty because the soil there is waterlogged. Barnaby Tilling will bring {two} sacks of lime on Friday.",
+        "timestamp": "2026-02-03T17:00:00+00:00",
+        "document_id": "garden-log",
+        "context": "garden {log}"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "rm03-custom",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "4d969604-2365-442b-b2dd-e0c4174492a8",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Cordelia Huxtable planted twelve quince saplings along the south wall on 2 February 2026. The north bed stays empty because the soil there is waterlogged. Barnaby Tilling will bring {two} sacks of lime on Friday.",
+        "context": "garden {log}",
+        "document_id": "garden-log",
+        "timestamp": "T0-2217600.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "rm03-custom",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

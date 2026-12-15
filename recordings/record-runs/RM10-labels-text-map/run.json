@@ -1,0 +1,85 @@
+{
+  "scenario": "RM10-labels-text-map",
+  "corpus": "retain-modes",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-config",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/rm10-labels/config",
+      "status": 200
+    },
+    {
+      "name": "02-retain",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm10-labels/memories",
+      "status": 200
+    },
+    {
+      "name": "03-config-verbose",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/rm10-verbose/config",
+      "status": 200
+    },
+    {
+      "name": "04-retain-verbose",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/rm10-verbose/memories",
+      "status": 200
+    },
+    {
+      "name": "05-entities",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/rm10-labels/entities",
+      "status": 200
+    },
+    {
+      "name": "06-dump",
+      "kind": "dump",
+      "dump": "steps/06-dump/dump"
+    },
+    {
+      "name": "07-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 4,
+      "embeddings": 7
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 12031,
+          "completion_tokens": 850,
+          "total_tokens": 12881
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1
+        },
+        "upstream": {
+          "prompt_tokens": 233,
+          "total_tokens": 233
+        }
+      }
+    }
+  }
+}
