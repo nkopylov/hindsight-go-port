@@ -28,5 +28,28 @@ mcp_status() {
 		"http://127.0.0.1:$1/mcp/family/" || true
 }
 
+# mcp_expected_side: python when Go's env files set HINDSIGHT_GO_SERVE_MCP to false, else go.
+mcp_expected_side() {
+	v=$(cat "$PY_ENV" "$GO_HOME/env" "$GO_HOME/worker.env" 2>/dev/null | sed -n 's/^HINDSIGHT_GO_SERVE_MCP=//p' | tail -n 1 | tr -d '"')
+	case $v in
+	0 | f | F | false | FALSE | False) echo python ;;
+	*) echo go ;;
+	esac
+}
+
+# mcp_side SINCE: side in the hsfront log of the last request to /mcp/family/ since epoch second SINCE, or none.
+mcp_side() {
+	for _ in 1 2 3 4 5 6 7 8 9 10; do
+		side=$(journalctl -u hsfront.service --since "@$1" -o cat --no-pager 2>/dev/null |
+			grep -F '"path":"/mcp/family/"' | tail -n 1 | sed -n 's/.*"side":"\([a-z]*\)".*/\1/p')
+		[ -z "$side" ] || {
+			echo "$side"
+			return
+		}
+		sleep 1
+	done
+	echo none
+}
+
 # unit_exists UNIT
 unit_exists() { systemctl cat "$1" >/dev/null 2>&1; }

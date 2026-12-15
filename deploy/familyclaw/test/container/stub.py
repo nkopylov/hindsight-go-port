@@ -3,7 +3,8 @@
 
 Listens on HINDSIGHT_API_HOST:HINDSIGHT_API_PORT and writes its HINDSIGHT_* environment to
 /home/openclaw/<role>-env.json. The Python role answers every request 200. The Go role answers /health,
-/v1/version and recall 200 (recall 500 while /home/openclaw/go-stub-recall-500 exists) and anything else 501.
+/v1/version and recall 200 (recall 500 while /home/openclaw/go-stub-recall-500 exists), /mcp 200 unless
+HINDSIGHT_GO_SERVE_MCP is false, and anything else 501.
 """
 
 import json
@@ -33,6 +34,8 @@ class Handler(BaseHTTPRequestHandler):
             if os.path.exists("/home/openclaw/go-stub-recall-500"):
                 return self.send(500, {"detail": "stub failure"})
             return self.send(200, {"results": [], "served_by": "go"})
+        if (path == "/mcp" or path.startswith("/mcp/")) and os.environ.get("HINDSIGHT_GO_SERVE_MCP") != "false":
+            return self.send(200, {"served_by": "go"})
         return self.send(501, {"detail": "Not implemented yet"})
 
     def do_GET(self):

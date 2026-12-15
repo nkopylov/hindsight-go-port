@@ -6,7 +6,7 @@
 # a rehearsal layer (fake upstream, local pg0), then the kit's own hybrid-port.env (Python) or
 # env/hindsight-go.env (Go). Checks: Hermes-shaped async retains until one is executed by the Go worker;
 # that retain queues a consolidation row which either worker executes (observations appear; since P6.2 Go claims
-# consolidation too); recall through :8888 is served by Go, reflect by Go or, on a 501, by Python; status.sql shows no failed
+# consolidation too); recall and MCP (39 tools) through :8888 are served by Go, reflect by Go or, on a 501, by Python; status.sql shows no failed
 # operation. Then the rollback: hsfront and Go stopped, Python back on :8888 serves recall from the same DB.
 # Usage: deploy/familyclaw/test/rehearse.sh [--keep]
 set -euo pipefail
@@ -164,6 +164,16 @@ recall='{"query":"When is Mira'"'"'s birthday?","types":["observation","world"],
 code=$(curl -s -o "$out/recall.json" -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d "$recall" "http://$front/v1/default/banks/$bank/memories/recall")
 check "recall through hsfront: 200 with results" "[ '$code' = 200 ] && [ \"\$(jq '.results | length' '$out/recall.json')\" -ge 1 ]"
 check "recall was served by Go" "grep -F '/memories/recall\"' '$out/hsfront.jsonl' | tail -n 1 | grep -q '\"side\":\"go\"'"
+mcp() { # BODY [SESSION]: one JSON-RPC message to /mcp/ through hsfront; prints the data lines, headers in $out/mcp.h
+	curl -s -D "$out/mcp.h" -X POST -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+		${2:+-H "mcp-session-id: $2"} -d "$1" "http://$front/mcp/" | sed -n 's/^data: //p'
+}
+mcp '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"rehearse","version":"0"}}}' >"$out/mcp-init.json"
+sid=$(tr -d '\r' <"$out/mcp.h" | sed -n 's/^[Mm]cp-[Ss]ession-[Ii]d: //p')
+mcp '{"jsonrpc":"2.0","method":"notifications/initialized"}' "$sid" >/dev/null
+mcp '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' "$sid" >"$out/mcp-tools.json"
+check "MCP through hsfront: served by Go with the 39 memory tools" \
+	"[ \"\$(jq '.result.tools | length' '$out/mcp-tools.json')\" = 39 ] && [ \"\$(grep -c '\"path\":\"/mcp/' '$out/hsfront.jsonl')\" -ge 3 ] && ! grep '\"path\":\"/mcp/' '$out/hsfront.jsonl' | grep -qv '\"side\":\"go\"'"
 code=$(curl -s -o "$out/reflect.json" -w '%{http_code}' -X POST -H 'Content-Type: application/json' \
 	-d '{"query":"What flowers does Mira like?","budget":"low"}' "http://$front/v1/default/banks/$bank/reflect")
 reflect_code=$code

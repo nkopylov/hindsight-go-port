@@ -2,7 +2,7 @@
 # The kit against a real systemd: an ubuntu:24.04 container (test/container) stands in for familyclaw, with
 # the production hindsight.service and env file shape around a stub server, pg tool stubs and a test drop-in
 # that runs a stub in place of the Go binary (the real hsfront runs). Through FAMILYCLAW_HOST=docker:<name>:
-# systemd-analyze verify, install -> status --expect hybrid -> restart propagation -> backup timer and
+# systemd-analyze verify, install -> status --expect hybrid -> MCP way back to Python -> restart propagation -> backup timer and
 # pruning -> the invariants check against a real Postgres (pgvector image in the container's network) -> pin.sh pin (bad list refused, status) -> idempotent re-install keeps the pin -> unpin -> failed activation rolls back -> install -> rollback -> status python.
 # Usage: deploy/familyclaw/test/systemd.sh [--keep]
 set -eu
@@ -65,6 +65,16 @@ check "an emptied reranker model directory is removed by the activation" "in_c '
 check "the model directory is out of the age cleaning of /tmp" \
 	"in_c 'systemd-tmpfiles --cat-config | grep -qx \"x $model\"'"
 check "status.sh --expect hybrid exits 0" "[ $r = 0 ] && grep -q 'side_go' '$log/status-hybrid.txt' && grep -q 'side_python' '$log/status-hybrid.txt'"
+check "MCP through hsfront is served by Go (activation and status)" \
+	"grep -q 'MCP 200 served by go' '$log/install-1.txt' && grep -qx 'front_mcp_side_8888	go' '$log/status-hybrid.txt'"
+go_env=/home/openclaw/.hindsight-go/env
+in_c "echo HINDSIGHT_GO_SERVE_MCP=false >>$go_env"
+"$kit/status.sh" --expect hybrid >"$log/status-mcp-stale.txt" 2>&1 && r=0 || r=$?
+check "status fails while Go serves MCP against its env file" "[ $r = 1 ] && grep -qx 'front_mcp_side_8888	go (want python)' '$log/status-mcp-stale.txt'"
+in_c 'systemctl restart hindsight-go.service' && in_c 'until curl -sf -o /dev/null http://127.0.0.1:8890/health; do sleep 1; done'
+"$kit/status.sh" --expect hybrid >"$log/status-mcp-python.txt" 2>&1 && r=0 || r=$?
+check "HINDSIGHT_GO_SERVE_MCP=false and a Go restart send MCP to Python" \
+	"[ $r = 0 ] && grep -qx 'front_mcp_side_8888	python' '$log/status-mcp-python.txt' && in_c 'journalctl -u hsfront.service -o cat --no-pager' | grep -F '\"path\":\"/mcp/family/\"' | tail -n 1 | grep -q '\"side\":\"python\".*\"go_status\":501'"
 
 before=$(in_c 'systemctl show -p InvocationID --value hindsight-go.service')
 in_c 'systemctl restart hindsight.service'
@@ -152,6 +162,7 @@ check "status.sh shows the pinned route and its requests" \
 
 "$kit/install.sh" >"$log/install-2.txt" 2>&1 && r=0 || r=$?
 check "re-install of the same build is idempotent" "[ $r = 0 ] && grep -q 'already installed' '$log/install-2.txt'"
+check "a deploy installs the env file again: MCP back on Go" "grep -q 'MCP 200 served by go' '$log/install-2.txt' && ! in_c 'grep -q SERVE_MCP $go_env'"
 check "a deploy keeps the pin; activation accepts a pinned recall" \
 	"grep -q 'recall is pinned to Python' '$log/install-2.txt' && pin_file_has '$recall_route' && recall_by python '\"reason\":\"pinned\"'"
 "$kit/pin.sh" '' >"$log/unpin.txt" 2>&1 && r=0 || r=$?

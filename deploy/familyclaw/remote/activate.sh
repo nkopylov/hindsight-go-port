@@ -69,9 +69,16 @@ code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 http://127.0.0.1:888
 	echo "activate: GET /v1/version via hsfront answered $code" >&2
 	exit 1
 }
+since=$(date +%s)
 code=$(mcp_status 8888)
 [ "$code" = 200 ] || {
 	echo "activate: MCP initialize via hsfront answered $code" >&2
+	exit 1
+}
+mcp_want=$(mcp_expected_side)
+mcp_by=$(mcp_side "$since")
+[ "$mcp_by" = "$mcp_want" ] || {
+	echo "activate: MCP initialize via hsfront was served by $mcp_by, not $mcp_want (hsfront log)" >&2
 	exit 1
 }
 recall=/v1/default/banks/family/memories/recall
@@ -92,7 +99,7 @@ case $served in
 	exit 1
 	;;
 esac
-echo "activated $stamp: /v1/version 200, MCP 200, recall on family answered 200"
+echo "activated $stamp: /v1/version 200, MCP 200 served by $mcp_by, recall on family answered 200"
 
 rm -rf "$stage"
 # shellcheck disable=SC2012

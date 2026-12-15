@@ -11,8 +11,8 @@ Everything runs from the Mac, from the repo root. `ssh familyclaw` (root) goes t
 
 | Command | What it does |
 |---|---|
-| `deploy/familyclaw/install.sh [--dry-run]` | Builds linux/amd64 into `out/deploy/<stamp>` (stamp = commit, plus `-dirty-<hash>` when `cmd/`, `internal/`, `go.mod` or `go.sum` has local changes). Then a read-only preflight and the upload to `/root/hindsight-df/<stamp>`. Then the `pg_dump -Fc` backup `/root/backups/hindsight/hindsight-<ts>-pre-<stamp>.dump`, checked with `pg_restore --list`. Then the activation: release in `~openclaw/.hindsight-go/releases/<stamp>` with `current` pointing at it, units, the Python port drop-in, and restarts Python → Go → hsfront. It checks `/healthz` and a recall on `family` that Go must serve. A failed activation runs the rollback. Running it again with the same build is idempotent. |
-| `deploy/familyclaw/status.sh [--expect hybrid\|python] [--hours 24]` | Shows units, health, release, last backup and memory. Then queue and consolidation lag (`remote/status.sql`, read-only) and the hsfront log: requests per side, 5xx, replays per route. With `--expect`, it exits 1 on a mismatch or on a failed operation in the window. |
+| `deploy/familyclaw/install.sh [--dry-run]` | Builds linux/amd64 into `out/deploy/<stamp>` (stamp = commit, plus `-dirty-<hash>` when `cmd/`, `internal/`, `go.mod` or `go.sum` has local changes). Then a read-only preflight and the upload to `/root/hindsight-df/<stamp>`. Then the `pg_dump -Fc` backup `/root/backups/hindsight/hindsight-<ts>-pre-<stamp>.dump`, checked with `pg_restore --list`. Then the activation: release in `~openclaw/.hindsight-go/releases/<stamp>` with `current` pointing at it, units, the Python port drop-in, and restarts Python → Go → hsfront. It checks `/healthz`, a recall on `family` that Go must serve, and an MCP initialize that the expected side must serve (see "MCP"). A failed activation runs the rollback. Running it again with the same build is idempotent. |
+| `deploy/familyclaw/status.sh [--expect hybrid\|python] [--hours 24]` | Shows units, health, release, last backup and memory, and which side served an MCP initialize through hsfront (`front_mcp_side_8888`). Then queue and consolidation lag (`remote/status.sql`, read-only) and the hsfront log: requests per side, 5xx, replays per route. With `--expect`, it exits 1 on a mismatch or on a failed operation in the window. |
 | `deploy/familyclaw/pin.sh [--dry-run] 'ROUTES'` | Sends the listed routes straight to Python, without trying Go, and restarts hsfront only. ROUTES is comma-separated `METHOD TEMPLATE`, as in the hsfront log's `method` and `route`. `''` unpins all. The list is checked with `hsfront -check` before the restart. If hsfront is not healthy within 60 s, the previous list comes back. A deploy keeps the list. |
 | `deploy/familyclaw/canary.sh [--dry-run] [TRIES]` | Retains into bank `hs-canary` through hsfront until the Go worker has run one retain and one consolidation of it (up to TRIES, default 8; the two workers race for each row). An observation must exist and an `observation,world` recall of the last note must find it. Then it creates a mental model about the note and refreshes it until the Go worker has run one refresh that wrote content (up to TRIES again). The bank is deleted at the end. Uses the production LLM (a few calls, about five more per refresh). |
 | `deploy/familyclaw/rollback.sh [--dry-run]` | Stops and disables hsfront and Go and removes the drop-in. Python then serves `:8888` again. The DB is not touched. |
@@ -24,7 +24,7 @@ On the server:
 | `/etc/systemd/system/hindsight-go.service` | Go unit (`User=openclaw`, `MemoryMax=400M`; `Requires=` and `After=hindsight.service`) |
 | `/etc/systemd/system/hsfront.service` | hsfront unit; its log goes to journald (`journalctl -u hsfront -o cat`) |
 | `/etc/systemd/system/hindsight.service.d/hybrid-port.{conf,env}` | Python on 8889; the drop-in has nothing else |
-| `/home/openclaw/.hindsight-go/env` | Go's settings on top of `/home/openclaw/.hindsight-server/env`. `HINDSIGHT_GO_SERVE_MCP=false` makes Go answer 501 on `/mcp`, so hsfront sends MCP to Python (P5-DV-20) |
+| `/home/openclaw/.hindsight-go/env` | Go's settings on top of `/home/openclaw/.hindsight-server/env`. Deploys install it again. See "MCP" below for `HINDSIGHT_GO_SERVE_MCP` |
 | `/home/openclaw/.hindsight-go/worker.env` | Optional, not installed by deploys and kept by them: `HINDSIGHT_GO_WORKER_SKIP_TYPES` (see the consolidation switch below) |
 | `/home/openclaw/.hindsight-go/hsfront.env` | `HSFRONT_PYTHON_ROUTES`: routes pinned to Python. The first deploy installs it empty, and later deploys leave it alone. `pin.sh` changes it. |
 | `/etc/tmpfiles.d/hindsight-flashrank.conf` | Keeps `/tmp/ms-marco-MiniLM-L-12-v2` out of the 30-day `/tmp` cleaning. Python does not start when that directory exists without its model |
@@ -165,7 +165,8 @@ payload), `import_documents`, `export_documents`, `export_bank`, `import_bank`, 
 
 - no route of theirs is pinned to Python (`pin.sh`): file retain, document transfer, bank transfer, clone, knowledge
   banks. Go answers these 404; Python would queue the task;
-- `HINDSIGHT_API_KB_INGEST_STRATEGIES` stays unset. MCP is served by Python, and its `ingest_knowledge_text` queues a
+- `HINDSIGHT_API_KB_INGEST_STRATEGIES` stays unset. Go's MCP has no knowledge-bank tools, but with
+  `HINDSIGHT_GO_SERVE_MCP=false` Python serves MCP, and its `ingest_knowledge_text` queues a
   `knowledge_ingest` only for a file that an ingestion strategy splits;
 - `HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS` stays unset.
 
@@ -177,3 +178,23 @@ SELECT operation_type, status, count(*) FROM async_operations
 WHERE operation_type NOT IN ('retain', 'batch_retain', 'graph_maintenance', 'consolidation', 'refresh_mental_model', 'webhook_delivery')
    OR task_payload ? '_file_metadata' GROUP BY 1, 2;
 ```
+
+## MCP (DF4.2)
+
+Since DF4.2 Go serves `/mcp` (39 memory tools on `/mcp/`, 36 on `/mcp/<bank>/`). Python 1.3.0 lists 10 more, the
+knowledge-bank tools, because `HINDSIGHT_API_ENABLE_KB` defaults to true there; Go hides them (H-11, D9).
+
+`activate.sh` and `status.sh` send an MCP initialize to `/mcp/family/` through hsfront and read the side that served
+it from the hsfront journal. The expected side is `python` when Go's env files set `HINDSIGHT_GO_SERVE_MCP=false` (or
+`0`), else `go`. `status.sh` prints it as `front_mcp_side_8888`; with `--expect hybrid` a mismatch fails, and so
+does the activation.
+
+Way back to Python, one line, until the next deploy (Go then answers 501 on `/mcp`, and hsfront replays to Python):
+
+```
+ssh familyclaw "echo HINDSIGHT_GO_SERVE_MCP=false >>/home/openclaw/.hindsight-go/env && systemctl restart hindsight-go.service"
+```
+
+A deploy installs `env/hindsight-go.env` again and drops the line. To keep MCP on Python across deploys, add
+`HINDSIGHT_GO_SERVE_MCP=false` to `deploy/familyclaw/env/hindsight-go.env`. Then `status.sh --expect hybrid` shows
+`front_mcp_side_8888 python`.
