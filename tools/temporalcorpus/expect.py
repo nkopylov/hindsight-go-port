@@ -2,10 +2,12 @@
 
 Run: .venv-ref/bin/python -I tools/temporalcorpus/expect.py --languages en,ru,de|all [--out PATH]
      .venv-ref/bin/python -I tools/temporalcorpus/expect.py --d7 out/p3/d7-impact.json
+     .venv-ref/bin/python -I tools/temporalcorpus/expect.py --d7 OUT --queries RECALL.jsonl --t0 'YYYY-MM-DD HH:MM:SS'
 The first form writes testdata/temporal/expected.<en-ru-de|all-locales>.jsonl, one {"id", **analyze_staged} line
 per corpus row (tools/pyoracle/temporal.py). It re-executes itself with PYTHONHASHSEED=0 (§1.3 item 1; -I
 ignores the variable). The second form compares the two expected files: rows whose window or detected language
 changes with the locale set (D7, P3-D1), and agreement of the all-locales run with the upstream golden file.
+The third form counts the same window changes over the distinct (query, reference time) pairs of a recall corpus.
 """
 
 import argparse
@@ -108,12 +110,75 @@ def d7(out):
     print(json.dumps({k: v for k, v in report.items() if not k.endswith("examples")}, ensure_ascii=False))
 
 
+def d7_queries(queries, t0, out):
+    """D7 impact on a recall corpus (P3.22): counters only, no query text, as the corpus may be private."""
+    import datetime as dt
+
+    sys.path.insert(0, os.path.join(ROOT, "tools", "pyoracle"))
+    import oracle_fns  # noqa: F401
+    import temporal
+
+    seen, bases = set(), []
+    for r in _read(queries):
+        body = json.loads(r["body"])
+        if r["expect_status"] != 200 or r["embed_text"] is None or body.get("temporal_window"):
+            continue
+        ref = body.get("query_timestamp") or t0
+        if (r["embed_text"], ref) in seen:
+            continue
+        seen.add((r["embed_text"], ref))
+        bases.append((r, ref))
+
+    def tally(items):
+        t = {}
+        for k in items:
+            t[k] = t.get(k, 0) + 1
+        return dict(sorted(t.items()))
+
+    def cls(r):
+        return r["cats"][0] if r["cats"] else "none"
+
+    changed, rows = [], []
+    for r, ref in bases:
+        ours = temporal.analyze_staged(r["embed_text"], dt.datetime.fromisoformat(ref), ("en", "ru", "de"))
+        full = temporal.analyze_staged(r["embed_text"], dt.datetime.fromisoformat(ref), None)
+        rows.append((r, ours, full))
+        if ours["window"] != full["window"]:
+            changed.append((r, ours, full))
+    report = {
+        "queries": len(rows),
+        "queries_by_class": tally(cls(r) for r, _, _ in rows),
+        "paths_en_ru_de": tally(o["path"] for _, o, _ in rows),
+        "window_changes": len(changed),
+        "window_changes_by_class": tally(cls(r) for r, _, _ in changed),
+        "window_changes_by_lang": tally(r["lang"] for r, _, _ in changed),
+        "window_changes_null_vs_value": tally(
+            f"{'null' if o['window'] is None else 'value'}->{'null' if f['window'] is None else 'value'}" for _, o, f in changed),
+        "best_language_all_locales_on_changed_windows": tally(str(f["best_language"]) for _, _, f in changed),
+        "best_language_changes": sum(1 for _, o, f in rows if o["best_language"] != f["best_language"]),
+        "changed_ids": [r["id"] for r, _, _ in changed],
+    }
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(report, f, ensure_ascii=False, indent=1)
+        f.write("\n")
+    print(json.dumps({k: v for k, v in report.items() if k != "changed_ids"}, ensure_ascii=False))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--languages")
     ap.add_argument("--out")
     ap.add_argument("--d7")
+    ap.add_argument("--queries", help="with --d7: a recall query corpus instead of the temporal corpus")
+    ap.add_argument("--t0", help="with --queries: the reference time of rows without query_timestamp")
     a = ap.parse_args()
+    if a.d7 and a.queries:
+        if not a.t0:
+            ap.error("--queries needs --t0")
+        _reexec()
+        d7_queries(a.queries, a.t0, a.d7)
+        return
     if a.d7:
         d7(a.d7)
         return

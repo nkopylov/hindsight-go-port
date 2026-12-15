@@ -3,7 +3,12 @@
 # ones on report.json. Exit 0 only when every selected gate is green.
 #
 #   scripts/p3/gate.sh public [--only G3-A,G3-D-E1,...] [--out DIR]
-#   scripts/p3/gate.sh family        MAC-ONLY, P3.22 (not wired here)
+#   scripts/p3/gate.sh family [--only G3-D-E1,G3-E,...] [--out DIR]
+#
+# family (P3.22, MAC-ONLY): G3-D on E1 (per-bank HNSW dropped) and E2, G3-E with the hermes body on both,
+# and the D7 impact counters, all on the private corpus in $HS_FAMILY_DIR (default corpus/private/recall:
+# family.dump, queries.jsonl, fixtures/family). Its reference is Linux/glibc: run it through
+# scripts/p3/gate-linux.sh.
 #
 # Output in DIR (default out/p3/gate-<target>/; concurrent runs need their own): <gate>.log, <gate>.json
 # ({gate, status, detail}), one directory per recall-compare run with its report.json, and summary.json
@@ -29,12 +34,13 @@ while [ $# -gt 0 ]; do
 done
 case $target in
 public) ;;
-family) echo "gate: the family target is P3.22 (MAC-ONLY, private snapshot); not wired yet" >&2; exit 2 ;;
+family) ;;
 *) echo "usage: scripts/p3/gate.sh public|family [--only G3-A,...] [--out DIR]" >&2; exit 2 ;;
 esac
 
 out=${out:-out/p3/gate-$target}
 queries=testdata/recall/queries/public.jsonl
+src_args=()
 heavy=scripts/harness/heavy.sh
 py=.venv-ref/bin/python
 mkdir -p "$out"
@@ -119,7 +125,8 @@ compare() {
 		runcache_flags "$run"
 		rc_flags[0]=--run-cache
 	fi
-	"$heavy" -- "$bin/hsrun" recall-compare --go-bin "$bin/hindsight-api" --queries "$queries" --out "$out/$run" "$@" ${rc_flags[@]+"${rc_flags[@]}"} \
+	"$heavy" -- "$bin/hsrun" recall-compare --go-bin "$bin/hindsight-api" --queries "$queries" --out "$out/$run" "$@" \
+		${src_args[@]+"${src_args[@]}"} ${rc_flags[@]+"${rc_flags[@]}"} \
 		>"$out/$run.log" 2>&1 || status=$?
 	rep=$out/$run/report.json
 	if [ ! -s "$rep" ]; then
@@ -150,6 +157,86 @@ if ! build >"$out/build.log" 2>&1; then
 	record build fail "go build failed (log $out/build.log)"
 	exit 1
 fi
+
+if [ "$target" = family ]; then
+	fam=${HS_FAMILY_DIR:-corpus/private/recall}
+	queries=$fam/queries.jsonl
+	for f in "$fam/family.dump" "$queries" "$fam/fixtures/family/queries"; do
+		[ -e "$f" ] || { record inputs fail "missing $f (P3.8)"; exit 1; }
+	done
+	pgb=$(pgbin) || { record inputs fail "postgres 18 not found (HSREF_PG_BIN)"; exit 1; }
+	t0=$(TZ=UTC "$pgb/pg_restore" -l "$fam/family.dump" | sed -n 's/^; *Archive created at \(.*\) UTC$/\1/p')
+	sum=$("$py" -I -c 'import hashlib, sys; print(hashlib.file_digest(open(sys.argv[1], "rb"), "sha256").hexdigest())' "$fam/family.dump")
+	[ -n "$t0" ] && [ -n "$sum" ] || { record inputs fail "cannot read the archive time or hash of $fam/family.dump"; exit 1; }
+	# Both names restore the same archive; the -noindex run drops the per-bank idx_mu_emb_* after the restore.
+	jq -n --arg f family.dump --arg s "$sum" --arg t "$t0" --argjson b "$(wc -c <"$fam/family.dump" | tr -d ' ')" \
+		'{snapshots: {family: {file: $f, bytes: $b, dump_sha256: $s, t0: $t, vector_indexes: 3},
+		 "family-noindex": {file: $f, bytes: $b, dump_sha256: $s, t0: $t, vector_indexes: 0}}}' >"$out/snapshots.lock"
+	src_args=(--lock "$out/snapshots.lock" --cache "$fam" --recordings "$fam/fixtures" --corpus family)
+	all=$(wc -l <"$queries" | tr -d ' ')
+
+	for p in E1:family-noindex E2:family; do
+		prof=${p%%:*} snap=${p#*:}
+		g=G3-D-$prof
+		selected "$g" || continue
+		drop=()
+		[ "$snap" = family-noindex ] && drop=(--drop-vector-indexes)
+		if compare "$g-self" "$prof-self" "$all" "$all" --self --profile "recall-$prof" --snapshot "$snap" ${drop[@]+"${drop[@]}"}; then
+			compare "$g" "$prof" "$all" "$all" --profile "recall-$prof" --snapshot "$snap" ${drop[@]+"${drop[@]}"}
+		else
+			record "$g" fail "skipped: python_self_diff run failed"
+		fi
+	done
+
+	# G3-E: the hermes body on every family base, plus the public corpus's hermes rows to banks that do not exist.
+	if selected G3-E; then
+		jq -c 'select(.profile == "hermes")' "$queries" >"$out/hermes.jsonl"
+		jq -c 'select(.profile == "hermes" and .expect_status == 404)' testdata/recall/queries/public.jsonl >>"$out/hermes.jsonl"
+		n=$(wc -l <"$out/hermes.jsonl" | tr -d ' ')
+		missing=$(jq -c 'select(.expect_status == 404)' "$out/hermes.jsonl" | wc -l | tr -d ' ')
+		queries=$out/hermes.jsonl
+		for p in E1:family-noindex E2:family; do
+			prof=${p%%:*} snap=${p#*:} g=G3-E
+			[ "$prof" = E2 ] && g=G3-E-E2
+			drop=()
+			[ "$snap" = family-noindex ] && drop=(--drop-vector-indexes)
+			if compare "$g" "hermes-bytes-$prof" "$n" "$n" --profile "recall-$prof" --snapshot "$snap" ${drop[@]+"${drop[@]}"} --bytes; then
+				got=$(jq '.statuses["404/404"] // 0' "$out/hermes-bytes-$prof/report.json")
+				[ "$got" -eq "$missing" ] || record "$g" fail "404/404 on $got of $missing rows to missing banks"
+			fi
+		done
+		queries=$fam/queries.jsonl
+	fi
+
+	# D7 impact (Q1): analyzer windows with en,ru,de against all locales, on the corpus's distinct queries.
+	if selected D7; then
+		if "$heavy" -- "$py" -I tools/temporalcorpus/expect.py --d7 "$out/d7-impact.json" --queries "$queries" --t0 "$t0" >"$out/D7.log" 2>&1; then
+			record D7 pass "$(jq -r '"\(.queries) queries, window changes \(.window_changes) (prod \(.window_changes_by_class.prod // 0))"' "$out/d7-impact.json")"
+		else
+			record D7 fail "expect.py failed (log $out/D7.log)"
+		fi
+	fi
+
+	shopt -s nullglob
+	jq -s '(map({(.gate): .}) | add // {}) as $g
+		| {gates: ($g | to_entries | sort_by(.key) | map(.value)),
+		   M3b_family: (([$g[] | .status] | all(. == "pass"))
+			and (["G3-D-E1-self","G3-D-E1","G3-D-E2-self","G3-D-E2","G3-E","G3-E-E2","D7"] - ($g | keys) == []))}' \
+		"$out"/G3-*.json "$out"/D7.json >"$out/summary.json.tmp"
+	mv "$out/summary.json.tmp" "$out/summary.json"
+	jq -r '"gate: M3b (family part) \(if .M3b_family then "green" else "not green" end)"' "$out/summary.json"
+	failed=$(jq -r '[.gates[] | select(.status != "pass") | .gate] | join(" ")' "$out/summary.json")
+	if [ -n "$only" ]; then
+		failed=$(for f in $failed; do selected "$f" && echo "$f"; done | tr '\n' ' ')
+	fi
+	if [ -n "${failed// /}" ]; then
+		echo "gate: failed: $failed"
+		exit 1
+	fi
+	echo "gate: family green"
+	exit 0
+fi
+
 all=$(wc -l <"$queries" | tr -d ' ')
 
 if selected G3-A; then
