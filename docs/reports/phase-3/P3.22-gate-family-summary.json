@@ -1,0 +1,40 @@
+{
+  "gates": [
+    {
+      "gate": "D7",
+      "status": "pass",
+      "detail": "900 queries, window changes 38 (prod 2)"
+    },
+    {
+      "gate": "G3-D-E1",
+      "status": "pass",
+      "detail": "python-go recall-E1/family-noindex: 1902 requests, deviated 0, bytes_diff_raw 0, sql 22681/22681, llm rows 1866/1866, 569 s"
+    },
+    {
+      "gate": "G3-D-E1-self",
+      "status": "pass",
+      "detail": "self recall-E1/family-noindex: 1902 requests, deviated 0, bytes_diff_raw 0, sql 22681/22681, llm rows 1866/1866, 1069 s"
+    },
+    {
+      "gate": "G3-D-E2",
+      "status": "pass",
+      "detail": "python-go recall-E2/family: 1902 requests, deviated 0, bytes_diff_raw 0, sql 22681/22681, llm rows 1866/1866, 552 s"
+    },
+    {
+      "gate": "G3-D-E2-self",
+      "status": "pass",
+      "detail": "self recall-E2/family: 1902 requests, deviated 0, bytes_diff_raw 0, sql 22681/22681, llm rows 1866/1866, 1004 s"
+    },
+    {
+      "gate": "G3-E",
+      "status": "pass",
+      "detail": "python-go recall-E1/family-noindex: 440 requests, deviated 0, bytes_diff_raw 0, sql 5305/5305, llm rows 434/434, 191 s"
+    },
+    {
+      "gate": "G3-E-E2",
+      "status": "pass",
+      "detail": "python-go recall-E2/family: 440 requests, deviated 0, bytes_diff_raw 0, sql 5305/5305, llm rows 434/434, 195 s"
+    }
+  ],
+  "M3b_family": true
+}
