@@ -1,0 +1,55 @@
+{
+  "method": "PATCH",
+  "path": "/v1/default/banks/cu-archive/memories/5178c455-5fbe-4565-ade0-14fa407cffcd",
+  "request": {
+    "state": "valid"
+  },
+  "status": 200,
+  "body": {
+    "id": "5178c455-5fbe-4565-ade0-14fa407cffcd",
+    "text": "The lower meadows of Tarnby flooded overnight. | Involving: Tarnby",
+    "context": "",
+    "date": "2026-02-10T08:00:00.010000+00:00",
+    "type": "world",
+    "mentioned_at": "2026-02-10T08:00:00.010000+00:00",
+    "occurred_start": null,
+    "occurred_end": null,
+    "entities": [],
+    "document_id": "valley",
+    "chunk_id": "cu-archive_valley_0",
+    "tags": [],
+    "metadata": {},
+    "observation_scopes": null,
+    "state": "valid",
+    "invalidation_reason": null,
+    "invalidated_at": null,
+    "edited_at": null,
+    "consolidated_at": null,
+    "consolidation_failed_at": null
+  },
+  "normalized_request": {
+    "state": "valid"
+  },
+  "normalized_body": {
+    "chunk_id": "cu-archive_valley_0",
+    "consolidated_at": null,
+    "consolidation_failed_at": null,
+    "context": "",
+    "date": "T0-1645199.990000",
+    "document_id": "valley",
+    "edited_at": null,
+    "entities": [],
+    "id": "MU2",
+    "invalidated_at": null,
+    "invalidation_reason": null,
+    "mentioned_at": "T0-1645199.990000",
+    "metadata": {},
+    "observation_scopes": null,
+    "occurred_end": null,
+    "occurred_start": null,
+    "state": "valid",
+    "tags": [],
+    "text": "The lower meadows of Tarnby flooded overnight. | Involving: Tarnby",
+    "type": "world"
+  }
+}

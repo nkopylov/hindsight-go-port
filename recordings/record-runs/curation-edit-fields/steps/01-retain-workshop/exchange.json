@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/cu-fields/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Marta Lindqvist repairs violins in Uppsala. Marta Lindqvist plays cello on Sundays. Oskar Brandt tunes pianos in Uppsala.",
+        "timestamp": "2026-02-10T09:00:00+01:00",
+        "document_id": "workshop"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "cu-fields",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "75e0966b-5bc5-41d5-b040-cde54fd6a664",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Marta Lindqvist repairs violins in Uppsala. Marta Lindqvist plays cello on Sundays. Oskar Brandt tunes pianos in Uppsala.",
+        "document_id": "workshop",
+        "timestamp": "T0-1645200.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "cu-fields",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "method": "PATCH",
+  "path": "/v1/default/banks/cu-errors/memories/7cb66fd1-a273-4946-be00-d5d1394cc2ad",
+  "request": {
+    "occurred_start": "0001-01-01"
+  },
+  "status": 400,
+  "body": {
+    "detail": "Date year 1 is a placeholder, not a date; send '' to clear it."
+  },
+  "normalized_request": {
+    "occurred_start": "0001-01-01"
+  },
+  "normalized_body": {
+    "detail": "Date year 1 is a placeholder, not a date; send '' to clear it."
+  }
+}

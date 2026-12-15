@@ -1,0 +1,17 @@
+{
+  "method": "PATCH",
+  "path": "/v1/default/banks/cu-errors/memories/00000000-0000-4000-8000-00000000c001",
+  "request": {
+    "text": "x"
+  },
+  "status": 404,
+  "body": {
+    "detail": "Memory unit '00000000-0000-4000-8000-00000000c001' not found"
+  },
+  "normalized_request": {
+    "text": "x"
+  },
+  "normalized_body": {
+    "detail": "Memory unit 'U?1' not found"
+  }
+}

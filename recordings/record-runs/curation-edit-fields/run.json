@@ -1,0 +1,155 @@
+{
+  "scenario": "curation-edit-fields",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain-workshop",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/cu-fields/memories",
+      "status": 200
+    },
+    {
+      "name": "02-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "03-find-cello",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/cu-fields/memories/list?q=cello\u0026type=world",
+      "status": 200
+    },
+    {
+      "name": "04-find-violins",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/cu-fields/memories/list?q=violins\u0026type=world",
+      "status": 200
+    },
+    {
+      "name": "05-find-pianos",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/cu-fields/memories/list?q=pianos\u0026type=world",
+      "status": 200
+    },
+    {
+      "name": "06-edit-text",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-fields/memories/6a105db4-7cfe-4db4-8204-a2e782778a33",
+      "status": 200
+    },
+    {
+      "name": "07-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "08-edit-dates",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-fields/memories/6a105db4-7cfe-4db4-8204-a2e782778a33",
+      "status": 200
+    },
+    {
+      "name": "09-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "10-clear-dates",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-fields/memories/6a105db4-7cfe-4db4-8204-a2e782778a33",
+      "status": 200
+    },
+    {
+      "name": "11-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "12-edit-mention",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-fields/memories/2277bd25-96cd-46b6-a25a-82b0557f0c4a",
+      "status": 200
+    },
+    {
+      "name": "13-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "14-clear-mention",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-fields/memories/2277bd25-96cd-46b6-a25a-82b0557f0c4a",
+      "status": 200
+    },
+    {
+      "name": "15-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "16-clear-context",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-fields/memories/6a105db4-7cfe-4db4-8204-a2e782778a33",
+      "status": 200
+    },
+    {
+      "name": "17-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "18-state-only-valid",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-fields/memories/134e5ea9-c94d-44c9-b6f5-35560d5be66d",
+      "status": 200
+    },
+    {
+      "name": "19-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/cu-fields/operations",
+      "status": 200
+    },
+    {
+      "name": "20-dump",
+      "kind": "dump",
+      "dump": "steps/20-dump/dump"
+    },
+    {
+      "name": "21-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 2,
+      "embeddings": 10
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 2945,
+          "completion_tokens": 270,
+          "total_tokens": 3215
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 31,
+          "total_tokens": 31
+        },
+        "upstream": {
+          "prompt_tokens": 124,
+          "total_tokens": 124
+        }
+      }
+    }
+  }
+}

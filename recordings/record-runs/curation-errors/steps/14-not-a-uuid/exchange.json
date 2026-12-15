@@ -1,0 +1,17 @@
+{
+  "method": "PATCH",
+  "path": "/v1/default/banks/cu-errors/memories/nope",
+  "request": {
+    "text": "x"
+  },
+  "status": 400,
+  "body": {
+    "detail": "Invalid memory_id: 'nope' is not a valid UUID"
+  },
+  "normalized_request": {
+    "text": "x"
+  },
+  "normalized_body": {
+    "detail": "Invalid memory_id: 'nope' is not a valid UUID"
+  }
+}

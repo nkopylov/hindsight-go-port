@@ -1,0 +1,67 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/cu-entities/memories/list?q=referred\u0026type=world",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "id": "7dd19da6-b822-4843-b947-7defc568518b",
+        "text": "Doctor Waller referred the patient to Helena Brock. | Where: Helena Brock | Involving: Doctor Waller, Helena Brock",
+        "context": "",
+        "date": "2026-02-10T08:00:00+00:00",
+        "fact_type": "world",
+        "document_id": "clinic",
+        "mentioned_at": "2026-02-10T08:00:00+00:00",
+        "occurred_start": null,
+        "occurred_end": null,
+        "entities": "Doctor Waller, Helena Brock",
+        "chunk_id": "cu-entities_clinic_0",
+        "proof_count": 1,
+        "tags": [],
+        "metadata": {},
+        "consolidated_at": null,
+        "consolidation_failed_at": null,
+        "state": "valid",
+        "invalidation_reason": null,
+        "invalidated_at": null,
+        "edited_at": null,
+        "updated_at": "2026-03-01T09:00:00+00:00",
+        "source_memory_ids": []
+      }
+    ],
+    "total": 1,
+    "limit": 100,
+    "offset": 0
+  },
+  "normalized_body": {
+    "items": [
+      {
+        "chunk_id": "cu-entities_clinic_0",
+        "consolidated_at": null,
+        "consolidation_failed_at": null,
+        "context": "",
+        "date": "T0-1645200.000000",
+        "document_id": "clinic",
+        "edited_at": null,
+        "entities": "Doctor Waller, Helena Brock",
+        "fact_type": "world",
+        "id": "MU2",
+        "invalidated_at": null,
+        "invalidation_reason": null,
+        "mentioned_at": "T0-1645200.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "proof_count": 1,
+        "source_memory_ids": [],
+        "state": "valid",
+        "tags": [],
+        "text": "Doctor Waller referred the patient to Helena Brock. | Where: Helena Brock | Involving: Doctor Waller, Helena Brock",
+        "updated_at": "T0+0.000000"
+      }
+    ],
+    "limit": 100,
+    "offset": 0,
+    "total": 1
+  }
+}

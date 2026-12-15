@@ -1,0 +1,11 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/cu-errors/documents/nothing/reprocess",
+  "status": 404,
+  "body": {
+    "detail": "Document not found"
+  },
+  "normalized_body": {
+    "detail": "Document not found"
+  }
+}

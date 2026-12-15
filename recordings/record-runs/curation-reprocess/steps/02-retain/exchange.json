@@ -1,0 +1,83 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/cu-reprocess/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Sigrid Aune maps old footpaths around Voss. Sigrid Aune sells the maps in Bergen.",
+        "timestamp": "2026-02-11T10:00:00+01:00",
+        "document_id": "maps/voss",
+        "context": "hiking club",
+        "metadata": {
+          "source": "letter"
+        },
+        "tags": [
+          "club",
+          "maps"
+        ],
+        "entities": [
+          {
+            "text": "Sigrid Aune",
+            "type": "PERSON"
+          },
+          {
+            "text": "Voss Trails"
+          }
+        ],
+        "resolve_entities": false,
+        "observation_scopes": "per_tag",
+        "strategy": "brief"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "cu-reprocess",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "c7583fb3-a131-4212-9204-3e5752b41a28",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Sigrid Aune maps old footpaths around Voss. Sigrid Aune sells the maps in Bergen.",
+        "context": "hiking club",
+        "document_id": "maps/voss",
+        "entities": [
+          {
+            "text": "Sigrid Aune",
+            "type": "PERSON"
+          },
+          {
+            "text": "Voss Trails"
+          }
+        ],
+        "metadata": {
+          "source": "letter"
+        },
+        "observation_scopes": "per_tag",
+        "resolve_entities": false,
+        "strategy": "brief",
+        "tags": [
+          "club",
+          "maps"
+        ],
+        "timestamp": "T0-1555200.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "cu-reprocess",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

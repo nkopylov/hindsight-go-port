@@ -1,0 +1,83 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/cu-reprocess/entities",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "id": "35cbe078-c751-4d76-aacf-f3fb1b265328",
+        "canonical_name": "Voss Trails",
+        "mention_count": 2,
+        "first_seen": "2026-02-11T09:00:00+00:00",
+        "last_seen": "2026-02-11T09:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "5e3c75b1-afbf-4467-9c44-88755f03af40",
+        "canonical_name": "Sigrid Aune",
+        "mention_count": 2,
+        "first_seen": "2026-02-11T09:00:00+00:00",
+        "last_seen": "2026-02-11T09:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "deff9c60-2fef-44ce-9ad5-defc7d2bc1f8",
+        "canonical_name": "Bergen",
+        "mention_count": 1,
+        "first_seen": "2026-02-11T09:00:00.010000+00:00",
+        "last_seen": "2026-02-11T09:00:00.010000+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "d088df05-53ec-4153-89d1-7480eb654452",
+        "canonical_name": "Voss",
+        "mention_count": 1,
+        "first_seen": "2026-02-11T09:00:00+00:00",
+        "last_seen": "2026-02-11T09:00:00+00:00",
+        "metadata": {}
+      }
+    ],
+    "total": 4,
+    "limit": 100,
+    "offset": 0
+  },
+  "normalized_body": {
+    "items": [
+      {
+        "canonical_name": "Voss Trails",
+        "first_seen": "T0-1555200.000000",
+        "id": "E3",
+        "last_seen": "T0-1555200.000000",
+        "mention_count": 2,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Sigrid Aune",
+        "first_seen": "T0-1555200.000000",
+        "id": "E2",
+        "last_seen": "T0-1555200.000000",
+        "mention_count": 2,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Bergen",
+        "first_seen": "T0-1555199.990000",
+        "id": "E1",
+        "last_seen": "T0-1555199.990000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "Voss",
+        "first_seen": "T0-1555200.000000",
+        "id": "E4",
+        "last_seen": "T0-1555200.000000",
+        "mention_count": 1,
+        "metadata": {}
+      }
+    ],
+    "limit": 100,
+    "offset": 0,
+    "total": 4
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/cu-fields/memories/list?q=violins\u0026type=world",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "id": "2277bd25-96cd-46b6-a25a-82b0557f0c4a",
+        "text": "Marta Lindqvist repairs violins in Uppsala. | Where: Uppsala | Involving: Marta Lindqvist, Uppsala",
+        "context": "",
+        "date": "2026-02-10T08:00:00+00:00",
+        "fact_type": "world",
+        "document_id": "workshop",
+        "mentioned_at": "2026-02-10T08:00:00+00:00",
+        "occurred_start": null,
+        "occurred_end": null,
+        "entities": "Marta Lindqvist, Uppsala",
+        "chunk_id": "cu-fields_workshop_0",
+        "proof_count": 1,
+        "tags": [],
+        "metadata": {},
+        "consolidated_at": null,
+        "consolidation_failed_at": null,
+        "state": "valid",
+        "invalidation_reason": null,
+        "invalidated_at": null,
+        "edited_at": null,
+        "updated_at": "2026-03-01T09:00:00+00:00",
+        "source_memory_ids": []
+      }
+    ],
+    "total": 1,
+    "limit": 100,
+    "offset": 0
+  },
+  "normalized_body": {
+    "items": [
+      {
+        "chunk_id": "cu-fields_workshop_0",
+        "consolidated_at": null,
+        "consolidation_failed_at": null,
+        "context": "",
+        "date": "T0-1645200.000000",
+        "document_id": "workshop",
+        "edited_at": null,
+        "entities": "Marta Lindqvist, Uppsala",
+        "fact_type": "world",
+        "id": "MU3",
+        "invalidated_at": null,
+        "invalidation_reason": null,
+        "mentioned_at": "T0-1645200.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "proof_count": 1,
+        "source_memory_ids": [],
+        "state": "valid",
+        "tags": [],
+        "text": "Marta Lindqvist repairs violins in Uppsala. | Where: Uppsala | Involving: Marta Lindqvist, Uppsala",
+        "updated_at": "T0+0.000000"
+      }
+    ],
+    "limit": 100,
+    "offset": 0,
+    "total": 1
+  }
+}

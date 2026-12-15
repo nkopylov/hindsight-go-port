@@ -1,0 +1,17 @@
+{
+  "method": "PATCH",
+  "path": "/v1/default/banks/cu-archive/memories/d77496ec-5b81-4690-b7b0-8cf867e31351",
+  "request": {
+    "text": "Storm Alva broke the levee."
+  },
+  "status": 400,
+  "body": {
+    "detail": "Cannot edit an invalidated memory; revert it to 'valid' first."
+  },
+  "normalized_request": {
+    "text": "Storm Alva broke the levee."
+  },
+  "normalized_body": {
+    "detail": "Cannot edit an invalidated memory; revert it to 'valid' first."
+  }
+}

@@ -50,7 +50,7 @@ func optStr(m *pyjson.OrderedMap, k string) *string {
 	return nil
 }
 
-func member(m *pyjson.OrderedMap) Member {
+func oracleMember(m *pyjson.OrderedMap) Member {
 	out := Member{OperationID: *optStr(m, "operation_id"), TenantID: optStr(m, "tenant_id"), APIKeyID: optStr(m, "api_key_id"), Strategy: optStr(m, "strategy")}
 	c, _ := m.Get("contents")
 	for _, x := range c.([]any) {
@@ -72,7 +72,7 @@ func members(a *pyjson.OrderedMap, k string) []Member {
 	v, _ := a.Get(k)
 	var out []Member
 	for _, x := range v.([]any) {
-		out = append(out, member(x.(*pyjson.OrderedMap)))
+		out = append(out, oracleMember(x.(*pyjson.OrderedMap)))
 	}
 	return out
 }
@@ -97,7 +97,7 @@ var targets = []target{
 		gen: genFoldArgs,
 		local: func(a *pyjson.OrderedMap) any {
 			p, _ := a.Get("primary")
-			plan := PlanRetainFold(member(p.(*pyjson.OrderedMap)), members(a, "peers"), getInt(a, "max_peers", 0), getInt(a, "token_budget", 0), count)
+			plan := PlanRetainFold(oracleMember(p.(*pyjson.OrderedMap)), members(a, "peers"), getInt(a, "max_peers", 0), getInt(a, "token_budget", 0), count)
 			out := pyjson.NewOrderedMap()
 			out.Set("members", strsJSON(ids(plan.Members)))
 			out.Set("deferred", strsJSON(plan.Deferred))

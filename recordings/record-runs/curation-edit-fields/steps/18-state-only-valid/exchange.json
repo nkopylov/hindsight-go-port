@@ -1,0 +1,61 @@
+{
+  "method": "PATCH",
+  "path": "/v1/default/banks/cu-fields/memories/134e5ea9-c94d-44c9-b6f5-35560d5be66d",
+  "request": {
+    "state": "valid"
+  },
+  "status": 200,
+  "body": {
+    "id": "134e5ea9-c94d-44c9-b6f5-35560d5be66d",
+    "text": "Oskar Brandt tunes pianos in Uppsala. | Where: Uppsala | Involving: Oskar Brandt, Uppsala",
+    "context": "",
+    "date": "2026-02-10T08:00:00.020000+00:00",
+    "type": "world",
+    "mentioned_at": "2026-02-10T08:00:00.020000+00:00",
+    "occurred_start": null,
+    "occurred_end": null,
+    "entities": [
+      "Oskar Brandt",
+      "Uppsala"
+    ],
+    "document_id": "workshop",
+    "chunk_id": "cu-fields_workshop_0",
+    "tags": [],
+    "metadata": {},
+    "observation_scopes": null,
+    "state": "valid",
+    "invalidation_reason": null,
+    "invalidated_at": null,
+    "edited_at": null,
+    "consolidated_at": null,
+    "consolidation_failed_at": null
+  },
+  "normalized_request": {
+    "state": "valid"
+  },
+  "normalized_body": {
+    "chunk_id": "cu-fields_workshop_0",
+    "consolidated_at": null,
+    "consolidation_failed_at": null,
+    "context": "",
+    "date": "T0-1645199.980000",
+    "document_id": "workshop",
+    "edited_at": null,
+    "entities": [
+      "Oskar Brandt",
+      "Uppsala"
+    ],
+    "id": "MU2",
+    "invalidated_at": null,
+    "invalidation_reason": null,
+    "mentioned_at": "T0-1645199.980000",
+    "metadata": {},
+    "observation_scopes": null,
+    "occurred_end": null,
+    "occurred_start": null,
+    "state": "valid",
+    "tags": [],
+    "text": "Oskar Brandt tunes pianos in Uppsala. | Where: Uppsala | Involving: Oskar Brandt, Uppsala",
+    "type": "world"
+  }
+}

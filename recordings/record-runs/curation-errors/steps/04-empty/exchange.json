@@ -1,0 +1,37 @@
+{
+  "method": "PATCH",
+  "path": "/v1/default/banks/cu-errors/memories/7cb66fd1-a273-4946-be00-d5d1394cc2ad",
+  "request": {},
+  "status": 422,
+  "body": {
+    "detail": [
+      {
+        "type": "value_error",
+        "loc": [
+          "body"
+        ],
+        "msg": "Value error, Provide at least one field to update.",
+        "input": {},
+        "ctx": {
+          "error": {}
+        }
+      }
+    ]
+  },
+  "normalized_request": {},
+  "normalized_body": {
+    "detail": [
+      {
+        "ctx": {
+          "error": {}
+        },
+        "input": {},
+        "loc": [
+          "body"
+        ],
+        "msg": "Value error, Provide at least one field to update.",
+        "type": "value_error"
+      }
+    ]
+  }
+}

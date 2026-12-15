@@ -52,6 +52,12 @@ R50-carry-tags-sync-ru	retain	hsfakellm	exact-fake	exact-retain	recordings/retai
 R51-webhook-defense	retain	hsfakellm	exact-fake	exact-retain	recordings/retain/R51-webhook-defense	recordings/record-runs/R51-webhook-defense	3	3
 R52-async-payload	retain	hsfakellm	exact-fake	exact-retain	recordings/retain/R52-async-payload	recordings/record-runs/R52-async-payload	0	0
 R53-replace-prune-en	retain	hsfakellm	exact-fake	exact-retain	recordings/retain/R53-replace-prune-en	recordings/record-runs/R53-replace-prune-en	3	4
+curation-edit-entities	retain	hsfakellm	exact-fake	exact-retain	recordings/retain/curation-edit-entities	recordings/record-runs/curation-edit-entities	2	6
+curation-edit-fields	retain	hsfakellm	exact-fake	exact-retain	recordings/retain/curation-edit-fields	recordings/record-runs/curation-edit-fields	1	7
+curation-errors	retain	hsfakellm	exact-fake	exact-retain	recordings/retain/curation-errors	recordings/record-runs/curation-errors	1	1
+curation-invalidate-revert	retain	hsfakellm	exact-fake	exact-retain	recordings/retain/curation-invalidate-revert	recordings/record-runs/curation-invalidate-revert	1	6
+curation-observations	retain	hsfakellm	exact-fake	exact-retain	recordings/retain/curation-observations	recordings/record-runs/curation-observations	3	6
+curation-reprocess	retain	hsfakellm	exact-fake	exact-retain	recordings/retain/curation-reprocess	recordings/record-runs/curation-reprocess	1	2
 S10-ru	synthetic	gpt-6-luna	exact	exact-retain	recordings/synthetic/S10-ru	recordings/record-runs/S10-ru	10	32
 S11-de	synthetic	gpt-6-luna	exact	exact-retain	recordings/synthetic/S11-de	recordings/record-runs/S11-de	10	26
 S12-en	synthetic	gpt-6-luna	exact	exact-retain	recordings/synthetic/S12-en	recordings/record-runs/S12-en	10	27

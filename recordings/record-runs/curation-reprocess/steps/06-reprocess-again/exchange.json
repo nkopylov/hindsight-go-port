@@ -1,0 +1,15 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/cu-reprocess/documents/maps/voss/reprocess",
+  "status": 200,
+  "body": {
+    "success": true,
+    "operation_id": "69ea6dd3-66e2-468c-8e92-9ede26240f94",
+    "items_count": 1
+  },
+  "normalized_body": {
+    "items_count": 1,
+    "operation_id": "OP7",
+    "success": true
+  }
+}

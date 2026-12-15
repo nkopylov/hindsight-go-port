@@ -1,0 +1,17 @@
+{
+  "method": "PATCH",
+  "path": "/v1/default/banks/cu-errors/memories/7cb66fd1-a273-4946-be00-d5d1394cc2ad",
+  "request": {
+    "text": "  \t"
+  },
+  "status": 400,
+  "body": {
+    "detail": "text must not be empty."
+  },
+  "normalized_request": {
+    "text": "  \t"
+  },
+  "normalized_body": {
+    "detail": "text must not be empty."
+  }
+}

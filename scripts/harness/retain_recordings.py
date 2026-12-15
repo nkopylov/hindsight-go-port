@@ -5,8 +5,8 @@
     python3 -I scripts/harness/retain_recordings.py --list [--source gpt-6-luna|hsfakellm] [--profile P]
                                                        # comma list for hsrun --scenario
 
-One row per gate scenario: corpus/retain R*, corpus/retain-faults RF* and corpus/retain-modes RM* (recorded
-against hsfakellm) and the phase-0 scenarios of corpus/synthetic and corpus/locomo (recorded live with
+One row per gate scenario: corpus/retain R* and curation-*, corpus/retain-faults RF* and corpus/retain-modes RM*
+(recorded against hsfakellm) and the phase-0 scenarios of corpus/synthetic and corpus/locomo (recorded live with
 gpt-6-luna in P0.19), without S20-reflect. Each row
 names the fixture directory recordings/<corpus>/<scenario>, the record run recordings/record-runs/<scenario>
 it was taken from, the profile it replays under and the chat and embedding fixture counts. Gates run hsrun
@@ -23,7 +23,6 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "recordings" / "retain-gate.tsv"
 CORPORA = ("retain", "synthetic", "locomo", "retain-faults", "retain-modes")
 EXCLUDED = {"S20-reflect"}
-MOCK_ONLY = "curation-"  # corpus/retain scenarios of the G2.3 mock gate, without recordings
 NEEDS_CONSOLIDATION = {"S17-tags-scopes", "S30-hermes-prod-path"}
 SOURCES = {"exact": "gpt-6-luna", "exact-fake": "hsfakellm"}
 HEADER = ("scenario", "corpus", "source", "record_profile", "replay_profile", "fixtures", "record_run", "chat", "emb")
@@ -34,7 +33,7 @@ def rows():
     for corpus in CORPORA:
         for yml in sorted((ROOT / "corpus" / corpus).glob("*.yaml")):
             name = yml.stem
-            if name in EXCLUDED or name.startswith(MOCK_ONLY):
+            if name in EXCLUDED:
                 continue
             fx = Path("recordings") / corpus / name
             rr = Path("recordings") / "record-runs" / name

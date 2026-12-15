@@ -1,0 +1,67 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/cu-entities/memories/list?q=visited\u0026type=world",
+  "status": 200,
+  "body": {
+    "items": [
+      {
+        "id": "3adc0418-5b0d-4746-aa0e-eaf0f3fca83b",
+        "text": "Walter Penrose visited the harbour clinic. | Involving: Walter Penrose",
+        "context": "",
+        "date": "2026-02-10T08:00:00+00:00",
+        "fact_type": "world",
+        "document_id": "clinic-2",
+        "mentioned_at": "2026-02-10T08:00:00+00:00",
+        "occurred_start": null,
+        "occurred_end": null,
+        "entities": "Walter Penrose",
+        "chunk_id": "cu-entities_clinic-2_0",
+        "proof_count": 1,
+        "tags": [],
+        "metadata": {},
+        "consolidated_at": null,
+        "consolidation_failed_at": null,
+        "state": "valid",
+        "invalidation_reason": null,
+        "invalidated_at": null,
+        "edited_at": null,
+        "updated_at": "2026-03-01T09:00:00+00:00",
+        "source_memory_ids": []
+      }
+    ],
+    "total": 1,
+    "limit": 100,
+    "offset": 0
+  },
+  "normalized_body": {
+    "items": [
+      {
+        "chunk_id": "cu-entities_clinic-2_0",
+        "consolidated_at": null,
+        "consolidation_failed_at": null,
+        "context": "",
+        "date": "T0-1645200.000000",
+        "document_id": "clinic-2",
+        "edited_at": null,
+        "entities": "Walter Penrose",
+        "fact_type": "world",
+        "id": "MU1",
+        "invalidated_at": null,
+        "invalidation_reason": null,
+        "mentioned_at": "T0-1645200.000000",
+        "metadata": {},
+        "occurred_end": null,
+        "occurred_start": null,
+        "proof_count": 1,
+        "source_memory_ids": [],
+        "state": "valid",
+        "tags": [],
+        "text": "Walter Penrose visited the harbour clinic. | Involving: Walter Penrose",
+        "updated_at": "T0+0.000000"
+      }
+    ],
+    "limit": 100,
+    "offset": 0,
+    "total": 1
+  }
+}

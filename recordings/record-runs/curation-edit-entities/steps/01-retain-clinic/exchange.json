@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/cu-entities/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Doctor Waller referred the patient to Helena Brock.",
+        "timestamp": "2026-02-10T09:00:00+01:00",
+        "document_id": "clinic"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "cu-entities",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "a2ce8da4-0f5d-4be7-ac45-f9f1148ecb91",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Doctor Waller referred the patient to Helena Brock.",
+        "document_id": "clinic",
+        "timestamp": "T0-1645200.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "cu-entities",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

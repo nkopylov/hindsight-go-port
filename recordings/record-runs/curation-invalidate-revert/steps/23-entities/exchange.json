@@ -1,0 +1,17 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/cu-archive/entities",
+  "status": 200,
+  "body": {
+    "items": [],
+    "total": 0,
+    "limit": 100,
+    "offset": 0
+  },
+  "normalized_body": {
+    "items": [],
+    "limit": 100,
+    "offset": 0,
+    "total": 0
+  }
+}

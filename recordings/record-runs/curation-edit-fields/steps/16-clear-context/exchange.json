@@ -1,0 +1,61 @@
+{
+  "method": "PATCH",
+  "path": "/v1/default/banks/cu-fields/memories/6a105db4-7cfe-4db4-8204-a2e782778a33",
+  "request": {
+    "context": ""
+  },
+  "status": 200,
+  "body": {
+    "id": "6a105db4-7cfe-4db4-8204-a2e782778a33",
+    "text": "Marta Lindqvist plays the double bass on Sundays.",
+    "context": "",
+    "date": "2026-02-10T08:00:00.010000+00:00",
+    "type": "world",
+    "mentioned_at": "2026-02-10T08:00:00.010000+00:00",
+    "occurred_start": null,
+    "occurred_end": null,
+    "entities": [
+      "Marta Lindqvist",
+      "Sundays"
+    ],
+    "document_id": "workshop",
+    "chunk_id": "cu-fields_workshop_0",
+    "tags": [],
+    "metadata": {},
+    "observation_scopes": null,
+    "state": "valid",
+    "invalidation_reason": null,
+    "invalidated_at": null,
+    "edited_at": "2026-03-01T09:06:00+00:00",
+    "consolidated_at": null,
+    "consolidation_failed_at": null
+  },
+  "normalized_request": {
+    "context": ""
+  },
+  "normalized_body": {
+    "chunk_id": "cu-fields_workshop_0",
+    "consolidated_at": null,
+    "consolidation_failed_at": null,
+    "context": "",
+    "date": "T0-1645199.990000",
+    "document_id": "workshop",
+    "edited_at": "T0+360.000000",
+    "entities": [
+      "Marta Lindqvist",
+      "Sundays"
+    ],
+    "id": "MU3",
+    "invalidated_at": null,
+    "invalidation_reason": null,
+    "mentioned_at": "T0-1645199.990000",
+    "metadata": {},
+    "observation_scopes": null,
+    "occurred_end": null,
+    "occurred_start": null,
+    "state": "valid",
+    "tags": [],
+    "text": "Marta Lindqvist plays the double bass on Sundays.",
+    "type": "world"
+  }
+}

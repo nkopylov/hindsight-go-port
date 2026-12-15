@@ -1,0 +1,119 @@
+{
+  "scenario": "curation-observations",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-config",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-obs/config",
+      "status": 200
+    },
+    {
+      "name": "02-retain-kiln",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/cu-obs/memories",
+      "status": 200
+    },
+    {
+      "name": "03-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "04-find-bowls",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/cu-obs/memories/list?q=bowls\u0026type=world",
+      "status": 200
+    },
+    {
+      "name": "05-edit",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-obs/memories/e9b846f4-37bd-4a6d-bdd1-1f2b5754a8e3",
+      "status": 200
+    },
+    {
+      "name": "06-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "07-invalidate",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-obs/memories/e9b846f4-37bd-4a6d-bdd1-1f2b5754a8e3",
+      "status": 200
+    },
+    {
+      "name": "08-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "09-revert",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-obs/memories/e9b846f4-37bd-4a6d-bdd1-1f2b5754a8e3",
+      "status": 200
+    },
+    {
+      "name": "10-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "11-history",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/cu-obs/documents/kiln/history",
+      "status": 200
+    },
+    {
+      "name": "12-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/cu-obs/operations",
+      "status": 200
+    },
+    {
+      "name": "13-dump",
+      "kind": "dump",
+      "dump": "steps/13-dump/dump"
+    },
+    {
+      "name": "14-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 5,
+      "embeddings": 10
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 16674,
+          "completion_tokens": 239,
+          "total_tokens": 16913
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 28,
+          "total_tokens": 28
+        },
+        "upstream": {
+          "prompt_tokens": 76,
+          "total_tokens": 76
+        }
+      }
+    }
+  }
+}

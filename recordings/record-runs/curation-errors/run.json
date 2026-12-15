@@ -1,0 +1,149 @@
+{
+  "scenario": "curation-errors",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain-note",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/cu-errors/memories",
+      "status": 200
+    },
+    {
+      "name": "02-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "03-find-tulips",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/cu-errors/memories/list?q=tulips\u0026type=world",
+      "status": 200
+    },
+    {
+      "name": "04-empty",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-errors/memories/7cb66fd1-a273-4946-be00-d5d1394cc2ad",
+      "status": 422
+    },
+    {
+      "name": "05-bad-state",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-errors/memories/7cb66fd1-a273-4946-be00-d5d1394cc2ad",
+      "status": 422
+    },
+    {
+      "name": "06-bad-type",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-errors/memories/7cb66fd1-a273-4946-be00-d5d1394cc2ad",
+      "status": 422
+    },
+    {
+      "name": "07-flag-not-bool",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-errors/memories/7cb66fd1-a273-4946-be00-d5d1394cc2ad",
+      "status": 422
+    },
+    {
+      "name": "08-blank-text",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-errors/memories/7cb66fd1-a273-4946-be00-d5d1394cc2ad",
+      "status": 400
+    },
+    {
+      "name": "09-bad-date",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-errors/memories/7cb66fd1-a273-4946-be00-d5d1394cc2ad",
+      "status": 400
+    },
+    {
+      "name": "10-placeholder-date",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-errors/memories/7cb66fd1-a273-4946-be00-d5d1394cc2ad",
+      "status": 400
+    },
+    {
+      "name": "11-placeholder-mention",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-errors/memories/7cb66fd1-a273-4946-be00-d5d1394cc2ad",
+      "status": 400
+    },
+    {
+      "name": "12-reason-only",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-errors/memories/7cb66fd1-a273-4946-be00-d5d1394cc2ad",
+      "status": 422
+    },
+    {
+      "name": "13-missing",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-errors/memories/00000000-0000-4000-8000-00000000c001",
+      "status": 404
+    },
+    {
+      "name": "14-not-a-uuid",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-errors/memories/nope",
+      "status": 400
+    },
+    {
+      "name": "15-other-bank",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-errors-other/memories/7cb66fd1-a273-4946-be00-d5d1394cc2ad",
+      "status": 404
+    },
+    {
+      "name": "16-reprocess-missing",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/cu-errors/documents/nothing/reprocess",
+      "status": 404
+    },
+    {
+      "name": "17-dump",
+      "kind": "dump",
+      "dump": "steps/17-dump/dump"
+    },
+    {
+      "name": "18-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 2,
+      "embeddings": 2
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 2922,
+          "completion_tokens": 83,
+          "total_tokens": 3005
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 1,
+          "total_tokens": 1
+        },
+        "upstream": {
+          "prompt_tokens": 16,
+          "total_tokens": 16
+        }
+      }
+    }
+  }
+}

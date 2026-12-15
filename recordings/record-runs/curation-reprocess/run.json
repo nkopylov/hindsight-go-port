@@ -1,0 +1,105 @@
+{
+  "scenario": "curation-reprocess",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-config",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-reprocess/config",
+      "status": 200
+    },
+    {
+      "name": "02-retain",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/cu-reprocess/memories",
+      "status": 200
+    },
+    {
+      "name": "03-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "04-reprocess",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/cu-reprocess/documents/maps/voss/reprocess",
+      "status": 200
+    },
+    {
+      "name": "05-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "06-reprocess-again",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/cu-reprocess/documents/maps/voss/reprocess",
+      "status": 200
+    },
+    {
+      "name": "07-document",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/cu-reprocess/documents/maps/voss",
+      "status": 200
+    },
+    {
+      "name": "08-entities",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/cu-reprocess/entities",
+      "status": 200
+    },
+    {
+      "name": "09-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/cu-reprocess/operations",
+      "status": 200
+    },
+    {
+      "name": "10-dump",
+      "kind": "dump",
+      "dump": "steps/10-dump/dump"
+    },
+    {
+      "name": "11-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 4,
+      "embeddings": 7
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "replay": {
+          "prompt_tokens": 4,
+          "completion_tokens": 1,
+          "total_tokens": 5
+        },
+        "upstream": {
+          "prompt_tokens": 8829,
+          "completion_tokens": 534,
+          "total_tokens": 9363
+        }
+      },
+      "embeddings": {
+        "replay": {
+          "prompt_tokens": 77,
+          "total_tokens": 77
+        },
+        "upstream": {
+          "prompt_tokens": 38,
+          "total_tokens": 38
+        }
+      }
+    }
+  }
+}

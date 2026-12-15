@@ -1,0 +1,128 @@
+{
+  "scenario": "curation-edit-entities",
+  "corpus": "retain",
+  "t0": "2026-03-01 09:00:00",
+  "steps": [
+    {
+      "name": "01-retain-clinic",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/cu-entities/memories",
+      "status": 200
+    },
+    {
+      "name": "02-retain-clinic-2",
+      "kind": "http",
+      "endpoint": "POST /v1/default/banks/cu-entities/memories",
+      "status": 200
+    },
+    {
+      "name": "03-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "04-find-referral",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/cu-entities/memories/list?q=referred\u0026type=world",
+      "status": 200
+    },
+    {
+      "name": "05-find-visit",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/cu-entities/memories/list?q=visited\u0026type=world",
+      "status": 200
+    },
+    {
+      "name": "06-entities-before",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/cu-entities/entities",
+      "status": 200
+    },
+    {
+      "name": "07-resolve",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-entities/memories/7dd19da6-b822-4843-b947-7defc568518b",
+      "status": 200
+    },
+    {
+      "name": "08-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "09-literal",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-entities/memories/7dd19da6-b822-4843-b947-7defc568518b",
+      "status": 200
+    },
+    {
+      "name": "10-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "11-entities-and-text",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-entities/memories/3adc0418-5b0d-4746-aa0e-eaf0f3fca83b",
+      "status": 200
+    },
+    {
+      "name": "12-advance_clock",
+      "kind": "advance_clock"
+    },
+    {
+      "name": "13-detach",
+      "kind": "http",
+      "endpoint": "PATCH /v1/default/banks/cu-entities/memories/7dd19da6-b822-4843-b947-7defc568518b",
+      "status": 200
+    },
+    {
+      "name": "14-entities-after",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/cu-entities/entities",
+      "status": 200
+    },
+    {
+      "name": "15-operations",
+      "kind": "http",
+      "endpoint": "GET /v1/default/banks/cu-entities/operations",
+      "status": 200
+    },
+    {
+      "name": "16-dump",
+      "kind": "dump",
+      "dump": "steps/16-dump/dump"
+    },
+    {
+      "name": "17-invariants",
+      "kind": "invariants"
+    }
+  ],
+  "final_dump": "final-dump",
+  "profile": "exact-fake",
+  "server": "python",
+  "mode": "record",
+  "misses": 0,
+  "proxy": {
+    "requests": {
+      "chat": 3,
+      "embeddings": 7
+    },
+    "misses": {},
+    "hallucinated_ids": 0,
+    "decimal_embeddings": 0,
+    "rerecorded": false,
+    "usage": {
+      "chat": {
+        "upstream": {
+          "prompt_tokens": 5844,
+          "completion_tokens": 167,
+          "total_tokens": 6011
+        }
+      },
+      "embeddings": {
+        "upstream": {
+          "prompt_tokens": 124,
+          "total_tokens": 124
+        }
+      }
+    }
+  }
+}

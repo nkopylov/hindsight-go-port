@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/cu-obs/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Rasmus Holt fires clay bowls in a wood kiln.",
+        "timestamp": "2026-02-10T09:00:00+01:00",
+        "document_id": "kiln"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "cu-obs",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "4c44c89f-069d-4271-be15-8224cd10fe09",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Rasmus Holt fires clay bowls in a wood kiln.",
+        "document_id": "kiln",
+        "timestamp": "T0-1645200.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "cu-obs",
+    "items_count": 1,
+    "operation_id": "OP3",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

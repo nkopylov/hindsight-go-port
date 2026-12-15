@@ -1,0 +1,335 @@
+{
+  "method": "GET",
+  "path": "/v1/default/banks/cu-obs/documents/kiln/history",
+  "status": 200,
+  "body": {
+    "document_id": "kiln",
+    "total": 5,
+    "limit": 100,
+    "offset": 0,
+    "items": [
+      {
+        "document_id": "kiln",
+        "kind": "fact_restored",
+        "created_at": "2026-03-01T09:03:00Z",
+        "operation_id": "f59b50ff-edd9-436f-ae8d-65e866884894",
+        "fact_id": "e9b846f4-37bd-4a6d-bdd1-1f2b5754a8e3",
+        "facts_added": 0,
+        "facts_removed": 0,
+        "observations_created": {
+          "count": 0,
+          "ids": []
+        },
+        "observations_updated": {
+          "count": 0,
+          "ids": []
+        },
+        "observations_removed": {
+          "count": 0,
+          "ids": []
+        }
+      },
+      {
+        "document_id": "kiln",
+        "kind": "consolidation",
+        "created_at": "2026-03-01T09:03:00Z",
+        "operation_id": "f59b50ff-edd9-436f-ae8d-65e866884894",
+        "fact_id": null,
+        "facts_added": 0,
+        "facts_removed": 0,
+        "observations_created": {
+          "count": 1,
+          "ids": [
+            "37f8ba25-d605-4a1b-92e3-6d7038059066"
+          ]
+        },
+        "observations_updated": {
+          "count": 0,
+          "ids": []
+        },
+        "observations_removed": {
+          "count": 0,
+          "ids": []
+        }
+      },
+      {
+        "document_id": "kiln",
+        "kind": "fact_invalidated",
+        "created_at": "2026-03-01T09:02:00Z",
+        "operation_id": "59f56303-45bd-4035-91c0-29a07d592126",
+        "fact_id": "e9b846f4-37bd-4a6d-bdd1-1f2b5754a8e3",
+        "facts_added": 0,
+        "facts_removed": 0,
+        "observations_created": {
+          "count": 0,
+          "ids": []
+        },
+        "observations_updated": {
+          "count": 0,
+          "ids": []
+        },
+        "observations_removed": {
+          "count": 1,
+          "ids": [
+            "cf713f4a-f967-4b57-b4d1-04db2d715651"
+          ]
+        }
+      },
+      {
+        "document_id": "kiln",
+        "kind": "fact_edited",
+        "created_at": "2026-03-01T09:01:00Z",
+        "operation_id": "f580b793-9c14-4543-ba50-e95de7d220eb",
+        "fact_id": "e9b846f4-37bd-4a6d-bdd1-1f2b5754a8e3",
+        "facts_added": 0,
+        "facts_removed": 0,
+        "observations_created": {
+          "count": 0,
+          "ids": []
+        },
+        "observations_updated": {
+          "count": 0,
+          "ids": []
+        },
+        "observations_removed": {
+          "count": 1,
+          "ids": [
+            "a26a1840-9fa6-431a-9fa1-16c7cd434f1b"
+          ]
+        }
+      },
+      {
+        "document_id": "kiln",
+        "kind": "consolidation",
+        "created_at": "2026-03-01T09:01:00Z",
+        "operation_id": "f580b793-9c14-4543-ba50-e95de7d220eb",
+        "fact_id": null,
+        "facts_added": 0,
+        "facts_removed": 0,
+        "observations_created": {
+          "count": 1,
+          "ids": [
+            "cf713f4a-f967-4b57-b4d1-04db2d715651"
+          ]
+        },
+        "observations_updated": {
+          "count": 0,
+          "ids": []
+        },
+        "observations_removed": {
+          "count": 0,
+          "ids": []
+        }
+      },
+      {
+        "document_id": "kiln",
+        "kind": "retain",
+        "created_at": "2026-03-01T09:00:00Z",
+        "operation_id": "19337ad4-5dba-470f-bd9c-e1fd771f18c7",
+        "fact_id": null,
+        "facts_added": 1,
+        "facts_removed": 0,
+        "observations_created": {
+          "count": 0,
+          "ids": []
+        },
+        "observations_updated": {
+          "count": 0,
+          "ids": []
+        },
+        "observations_removed": {
+          "count": 0,
+          "ids": []
+        }
+      },
+      {
+        "document_id": "kiln",
+        "kind": "consolidation",
+        "created_at": "2026-03-01T09:00:00Z",
+        "operation_id": "dce5127d-2b81-41cd-b7d5-4225bc6774cf",
+        "fact_id": null,
+        "facts_added": 0,
+        "facts_removed": 0,
+        "observations_created": {
+          "count": 1,
+          "ids": [
+            "a26a1840-9fa6-431a-9fa1-16c7cd434f1b"
+          ]
+        },
+        "observations_updated": {
+          "count": 0,
+          "ids": []
+        },
+        "observations_removed": {
+          "count": 0,
+          "ids": []
+        }
+      }
+    ]
+  },
+  "normalized_body": {
+    "document_id": "kiln",
+    "items": [
+      {
+        "created_at": "T0+180.000000",
+        "document_id": "kiln",
+        "fact_id": "MU1",
+        "facts_added": 0,
+        "facts_removed": 0,
+        "kind": "fact_restored",
+        "observations_created": {
+          "count": 0,
+          "ids": []
+        },
+        "observations_removed": {
+          "count": 0,
+          "ids": []
+        },
+        "observations_updated": {
+          "count": 0,
+          "ids": []
+        },
+        "operation_id": "OP5"
+      },
+      {
+        "created_at": "T0+180.000000",
+        "document_id": "kiln",
+        "fact_id": null,
+        "facts_added": 0,
+        "facts_removed": 0,
+        "kind": "consolidation",
+        "observations_created": {
+          "count": 1,
+          "ids": [
+            "OBS1"
+          ]
+        },
+        "observations_removed": {
+          "count": 0,
+          "ids": []
+        },
+        "observations_updated": {
+          "count": 0,
+          "ids": []
+        },
+        "operation_id": "OP5"
+      },
+      {
+        "created_at": "T0+120.000000",
+        "document_id": "kiln",
+        "fact_id": "MU1",
+        "facts_added": 0,
+        "facts_removed": 0,
+        "kind": "fact_invalidated",
+        "observations_created": {
+          "count": 0,
+          "ids": []
+        },
+        "observations_removed": {
+          "count": 1,
+          "ids": [
+            "U?"
+          ]
+        },
+        "observations_updated": {
+          "count": 0,
+          "ids": []
+        },
+        "operation_id": "OP3"
+      },
+      {
+        "created_at": "T0+60.000000",
+        "document_id": "kiln",
+        "fact_id": "MU1",
+        "facts_added": 0,
+        "facts_removed": 0,
+        "kind": "fact_edited",
+        "observations_created": {
+          "count": 0,
+          "ids": []
+        },
+        "observations_removed": {
+          "count": 1,
+          "ids": [
+            "U?"
+          ]
+        },
+        "observations_updated": {
+          "count": 0,
+          "ids": []
+        },
+        "operation_id": "OP7"
+      },
+      {
+        "created_at": "T0+60.000000",
+        "document_id": "kiln",
+        "fact_id": null,
+        "facts_added": 0,
+        "facts_removed": 0,
+        "kind": "consolidation",
+        "observations_created": {
+          "count": 1,
+          "ids": [
+            "U?"
+          ]
+        },
+        "observations_removed": {
+          "count": 0,
+          "ids": []
+        },
+        "observations_updated": {
+          "count": 0,
+          "ids": []
+        },
+        "operation_id": "OP7"
+      },
+      {
+        "created_at": "T0+0.000000",
+        "document_id": "kiln",
+        "fact_id": null,
+        "facts_added": 1,
+        "facts_removed": 0,
+        "kind": "retain",
+        "observations_created": {
+          "count": 0,
+          "ids": []
+        },
+        "observations_removed": {
+          "count": 0,
+          "ids": []
+        },
+        "observations_updated": {
+          "count": 0,
+          "ids": []
+        },
+        "operation_id": "OP2"
+      },
+      {
+        "created_at": "T0+0.000000",
+        "document_id": "kiln",
+        "fact_id": null,
+        "facts_added": 0,
+        "facts_removed": 0,
+        "kind": "consolidation",
+        "observations_created": {
+          "count": 1,
+          "ids": [
+            "U?"
+          ]
+        },
+        "observations_removed": {
+          "count": 0,
+          "ids": []
+        },
+        "observations_updated": {
+          "count": 0,
+          "ids": []
+        },
+        "operation_id": "OP1"
+      }
+    ],
+    "limit": 100,
+    "offset": 0,
+    "total": 5
+  }
+}

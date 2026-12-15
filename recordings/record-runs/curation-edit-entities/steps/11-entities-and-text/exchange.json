@@ -1,0 +1,71 @@
+{
+  "method": "PATCH",
+  "path": "/v1/default/banks/cu-entities/memories/3adc0418-5b0d-4746-aa0e-eaf0f3fca83b",
+  "request": {
+    "text": "Walter Penrose visited the mountain clinic.",
+    "entities": [
+      "Walter Penrose",
+      "Mountain Clinic"
+    ],
+    "occurred_start": "2026-02-01T08:00:00Z"
+  },
+  "status": 200,
+  "body": {
+    "id": "3adc0418-5b0d-4746-aa0e-eaf0f3fca83b",
+    "text": "Walter Penrose visited the mountain clinic.",
+    "context": "",
+    "date": "2026-02-01T08:00:00+00:00",
+    "type": "world",
+    "mentioned_at": "2026-02-10T08:00:00+00:00",
+    "occurred_start": "2026-02-01T08:00:00+00:00",
+    "occurred_end": null,
+    "entities": [
+      "Mountain Clinic",
+      "Walter Penrose"
+    ],
+    "document_id": "clinic-2",
+    "chunk_id": "cu-entities_clinic-2_0",
+    "tags": [],
+    "metadata": {},
+    "observation_scopes": null,
+    "state": "valid",
+    "invalidation_reason": null,
+    "invalidated_at": null,
+    "edited_at": "2026-03-01T09:03:00+00:00",
+    "consolidated_at": null,
+    "consolidation_failed_at": null
+  },
+  "normalized_request": {
+    "entities": [
+      "Walter Penrose",
+      "Mountain Clinic"
+    ],
+    "occurred_start": "T0-2422800.000000",
+    "text": "Walter Penrose visited the mountain clinic."
+  },
+  "normalized_body": {
+    "chunk_id": "cu-entities_clinic-2_0",
+    "consolidated_at": null,
+    "consolidation_failed_at": null,
+    "context": "",
+    "date": "T0-2422800.000000",
+    "document_id": "clinic-2",
+    "edited_at": "T0+180.000000",
+    "entities": [
+      "Mountain Clinic",
+      "Walter Penrose"
+    ],
+    "id": "MU1",
+    "invalidated_at": null,
+    "invalidation_reason": null,
+    "mentioned_at": "T0-1645200.000000",
+    "metadata": {},
+    "observation_scopes": null,
+    "occurred_end": null,
+    "occurred_start": "T0-2422800.000000",
+    "state": "valid",
+    "tags": [],
+    "text": "Walter Penrose visited the mountain clinic.",
+    "type": "world"
+  }
+}

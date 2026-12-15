@@ -1,0 +1,43 @@
+{
+  "method": "POST",
+  "path": "/v1/default/banks/cu-archive/memories",
+  "request": {
+    "items": [
+      {
+        "content": "Storm Ylva broke the levee near Tarnby. The lower meadows of Tarnby flooded overnight. Ingrid Falk rebuilt the levee in spring.",
+        "timestamp": "2026-02-10T09:00:00+01:00",
+        "document_id": "valley"
+      }
+    ],
+    "async": true
+  },
+  "status": 200,
+  "body": {
+    "success": true,
+    "bank_id": "cu-archive",
+    "items_count": 1,
+    "async": true,
+    "operation_id": "ba34c2c3-d0a8-42cc-ab7d-c27b6f69c11a",
+    "operation_ids": null,
+    "usage": null
+  },
+  "normalized_request": {
+    "async": true,
+    "items": [
+      {
+        "content": "Storm Ylva broke the levee near Tarnby. The lower meadows of Tarnby flooded overnight. Ingrid Falk rebuilt the levee in spring.",
+        "document_id": "valley",
+        "timestamp": "T0-1645200.000000"
+      }
+    ]
+  },
+  "normalized_body": {
+    "async": true,
+    "bank_id": "cu-archive",
+    "items_count": 1,
+    "operation_id": "OP2",
+    "operation_ids": null,
+    "success": true,
+    "usage": null
+  }
+}

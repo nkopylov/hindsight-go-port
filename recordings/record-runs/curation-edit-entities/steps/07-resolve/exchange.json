@@ -1,0 +1,71 @@
+{
+  "method": "PATCH",
+  "path": "/v1/default/banks/cu-entities/memories/7dd19da6-b822-4843-b947-7defc568518b",
+  "request": {
+    "entities": [
+      "Helena Brok",
+      "  helena brok ",
+      "",
+      "Walter Penrose"
+    ]
+  },
+  "status": 200,
+  "body": {
+    "id": "7dd19da6-b822-4843-b947-7defc568518b",
+    "text": "Doctor Waller referred the patient to Helena Brock. | Where: Helena Brock | Involving: Doctor Waller, Helena Brock",
+    "context": "",
+    "date": "2026-02-10T08:00:00+00:00",
+    "type": "world",
+    "mentioned_at": "2026-02-10T08:00:00+00:00",
+    "occurred_start": null,
+    "occurred_end": null,
+    "entities": [
+      "Helena Brock",
+      "Walter Penrose"
+    ],
+    "document_id": "clinic",
+    "chunk_id": "cu-entities_clinic_0",
+    "tags": [],
+    "metadata": {},
+    "observation_scopes": null,
+    "state": "valid",
+    "invalidation_reason": null,
+    "invalidated_at": null,
+    "edited_at": "2026-03-01T09:01:00+00:00",
+    "consolidated_at": null,
+    "consolidation_failed_at": null
+  },
+  "normalized_request": {
+    "entities": [
+      "Helena Brok",
+      "  helena brok ",
+      "",
+      "Walter Penrose"
+    ]
+  },
+  "normalized_body": {
+    "chunk_id": "cu-entities_clinic_0",
+    "consolidated_at": null,
+    "consolidation_failed_at": null,
+    "context": "",
+    "date": "T0-1645200.000000",
+    "document_id": "clinic",
+    "edited_at": "T0+60.000000",
+    "entities": [
+      "Helena Brock",
+      "Walter Penrose"
+    ],
+    "id": "MU2",
+    "invalidated_at": null,
+    "invalidation_reason": null,
+    "mentioned_at": "T0-1645200.000000",
+    "metadata": {},
+    "observation_scopes": null,
+    "occurred_end": null,
+    "occurred_start": null,
+    "state": "valid",
+    "tags": [],
+    "text": "Doctor Waller referred the patient to Helena Brock. | Where: Helena Brock | Involving: Doctor Waller, Helena Brock",
+    "type": "world"
+  }
+}

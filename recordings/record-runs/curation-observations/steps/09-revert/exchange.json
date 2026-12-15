@@ -1,0 +1,55 @@
+{
+  "method": "PATCH",
+  "path": "/v1/default/banks/cu-obs/memories/e9b846f4-37bd-4a6d-bdd1-1f2b5754a8e3",
+  "request": {
+    "state": "valid"
+  },
+  "status": 200,
+  "body": {
+    "id": "e9b846f4-37bd-4a6d-bdd1-1f2b5754a8e3",
+    "text": "Rasmus Holt fires clay vases in a wood kiln.",
+    "context": "",
+    "date": "2026-02-10T08:00:00+00:00",
+    "type": "world",
+    "mentioned_at": "2026-02-10T08:00:00+00:00",
+    "occurred_start": null,
+    "occurred_end": null,
+    "entities": [],
+    "document_id": "kiln",
+    "chunk_id": "cu-obs_kiln_0",
+    "tags": [],
+    "metadata": {},
+    "observation_scopes": null,
+    "state": "valid",
+    "invalidation_reason": null,
+    "invalidated_at": null,
+    "edited_at": "2026-03-01T09:01:00+00:00",
+    "consolidated_at": null,
+    "consolidation_failed_at": null
+  },
+  "normalized_request": {
+    "state": "valid"
+  },
+  "normalized_body": {
+    "chunk_id": "cu-obs_kiln_0",
+    "consolidated_at": null,
+    "consolidation_failed_at": null,
+    "context": "",
+    "date": "T0-1645200.000000",
+    "document_id": "kiln",
+    "edited_at": "T0+60.000000",
+    "entities": [],
+    "id": "MU1",
+    "invalidated_at": null,
+    "invalidation_reason": null,
+    "mentioned_at": "T0-1645200.000000",
+    "metadata": {},
+    "observation_scopes": null,
+    "occurred_end": null,
+    "occurred_start": null,
+    "state": "valid",
+    "tags": [],
+    "text": "Rasmus Holt fires clay vases in a wood kiln.",
+    "type": "world"
+  }
+}
