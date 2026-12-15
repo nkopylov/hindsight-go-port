@@ -80,8 +80,15 @@ func TestPropRawSubBatches(t *testing.T) {
 		if gotChunks != wantChunks {
 			t.Fatalf("chunk counts sum to %d, items have %d chunks", gotChunks, wantChunks)
 		}
-		if !slices.IsSorted(origins) || len(slices.Compact(slices.Clone(origins))) != len(pc.contents) {
-			t.Fatalf("origins %v do not cover 0..%d in order", origins, len(pc.contents)-1)
+		// An item without chunks yields no sub-batch when the request is split.
+		seen := slices.Compact(slices.Clone(origins))
+		for i, it := range pc.contents {
+			if !slices.Contains(seen, i) && len(pc.c.chunkText(contentOf(it))) > 0 {
+				t.Fatalf("origins %v miss item %d", origins, i)
+			}
+		}
+		if !slices.IsSorted(origins) || len(seen) > 0 && (seen[0] < 0 || seen[len(seen)-1] >= len(pc.contents)) {
+			t.Fatalf("origins %v are not in order within 0..%d", origins, len(pc.contents)-1)
 		}
 		for idx, chunks := range rebuilt {
 			if want := pc.c.chunkText(contentOf(pc.contents[idx])); !slices.Equal(chunks, want) {
