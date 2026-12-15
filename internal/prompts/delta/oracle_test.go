@@ -219,27 +219,30 @@ func dumps(v any) string {
 func run(t *testing.T, gen func(r *rand.Rand) tcase) {
 	r, n := oracletest.Rand(t), oracletest.N()
 	clear(stats)
-	cases := make([]tcase, n)
-	calls := make([]oracle.BatchCall, n)
-	for i := range cases {
-		cases[i] = gen(r)
-		calls[i] = oracle.BatchCall{Fn: cases[i].fn, Args: rawArgs{cases[i].args}}
-	}
-	res, err := pool.CallMany(context.Background(), calls, 100)
-	if err != nil {
-		t.Fatal(err)
-	}
 	mismatches := 0
-	for i, py := range res {
-		if py.Err != nil {
-			t.Fatalf("case %d: %v", i, py.Err)
+	// Blocks bound the memory of a large N: every case holds whole prompts.
+	for start := 0; start < n; start += 10000 {
+		cases := make([]tcase, min(10000, n-start))
+		calls := make([]oracle.BatchCall, len(cases))
+		for i := range cases {
+			cases[i] = gen(r)
+			calls[i] = oracle.BatchCall{Fn: cases[i].fn, Args: rawArgs{cases[i].args}}
 		}
-		want := dumps(must(pyjson.Loads(py.Raw)))
-		got := dumps(cases[i].run())
-		if want != got {
-			mismatches++
-			if mismatches <= 5 {
-				t.Errorf("case %d %s\nargs   %.1500s\n%s", i, cases[i].fn, dumps(cases[i].args), firstDiff([]byte(want), []byte(got)))
+		res, err := pool.CallMany(context.Background(), calls, 100)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i, py := range res {
+			if py.Err != nil {
+				t.Fatalf("case %d: %v", start+i, py.Err)
+			}
+			want := dumps(must(pyjson.Loads(py.Raw)))
+			got := dumps(cases[i].run())
+			if want != got {
+				mismatches++
+				if mismatches <= 5 {
+					t.Errorf("case %d %s\nargs   %.1500s\n%s", start+i, cases[i].fn, dumps(cases[i].args), firstDiff([]byte(want), []byte(got)))
+				}
 			}
 		}
 	}

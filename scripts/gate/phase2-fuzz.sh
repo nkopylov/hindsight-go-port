@@ -7,7 +7,8 @@
 #   scripts/gate/phase2-fuzz.sh [--execs N] [--cases N] [--checks N] [--only area,...] [--skip oracle,fuzz,prop] [--seed S]
 #
 # N: --execs 100000 per FuzzDiff target (plan: 1e6 once before the phase closes, 1e4 in CI); --cases defaults to
-# --execs, capped per area where one case is an LLM loop; --checks 10000. A crasher stays in the package's
+# --execs, capped per area where one case is an LLM loop, and for prompts-delta (a phase-5 target) at its N of
+# 1e5; --checks 10000. A crasher stays in the package's
 # testdata/fuzz/. Output in out/phase2-fuzz/: <area>-<step>.log and summary.json. Exit 0 only when every run is green.
 set -uo pipefail
 
@@ -43,7 +44,7 @@ areas=(
 	"memorydefense ./internal/memorydefense"
 	"pyiso ./internal/pyiso"
 	"prompts-retain ./internal/prompts/retain"
-	"prompts-delta ./internal/prompts/delta"
+	"prompts-delta ./internal/prompts/delta 100000"
 	"chunking ./internal/retain/chunking"
 	"embed ./internal/retain/embed"
 	"entities ./internal/retain/entities"
