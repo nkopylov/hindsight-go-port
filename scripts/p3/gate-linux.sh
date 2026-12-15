@@ -1,20 +1,23 @@
 #!/bin/sh
 # scripts/p3/gate.sh family on the Linux/glibc reference (plan phase 3 §1.3 item 7, P3.22), in a local
-# ubuntu:24.04 linux/arm64 container: a clean clone of REV, a Linux .venv-ref from setup-ref.sh, the private
+# ubuntu:24.04 container (default linux/amd64, familyclaw's architecture): a clean clone of REV, a Linux .venv-ref from setup-ref.sh, the private
 # family inputs copied in from a read-only mount (they live only in the container, which is removed at the
 # end), then gate.sh family and gate.sh public --only G3-E there.
-#   scripts/p3/gate-linux.sh [--rev REV] [--out runs/p3-gate-linux/<ts>]
+#   scripts/p3/gate-linux.sh [--rev REV] [--platform linux/amd64|linux/arm64] [--out runs/p3-gate-linux/<ts>]
+# linux/arm64 is not a reference for G3-D: uv's CPython 3.12.3 aarch64 build hashes str with fnv, not siphash13,
+# so its PYTHONHASHSEED=0 order of the default fact types differs (P3.22 report).
 # Writes <out>/summary.json (family) and <out>/public-g3e/summary.json, the gate records and report.json
 # files (counters, no query text). Needs docker and network (go.dev, astral.sh, PyPI, github.com). No key.
 set -eu
 src=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$src"
-rev=HEAD out=''
+rev=HEAD out='' platform=linux/amd64
 while [ $# -gt 0 ]; do
 	case $1 in
 	--rev) rev=$2 ;;
 	--out) out=$2 ;;
-	*) sed -n '2,8p' "$0" >&2; exit 2 ;;
+	--platform) platform=$2 ;;
+	*) sed -n '2,10p' "$0" >&2; exit 2 ;;
 	esac
 	shift 2
 done
@@ -36,7 +39,7 @@ git -C "$out/clone/reference" repack -a -d -q
 /bin/rm -f "$(git -C "$out/clone/reference" rev-parse --path-format=absolute --git-path objects/info/alternates)"
 echo "$sha" >"$out/rev"
 rc=0
-docker run --rm --platform linux/arm64 -e GO_VERSION="$(go env GOVERSION | sed 's/^go//')" \
+docker run --rm --platform "$platform" -e GO_VERSION="$(go env GOVERSION | sed 's/^go//')" \
 	-e UV_VERSION="$(uv --version | awk '{print $2}')" \
 	-v "$out/clone:/src:ro" -v "$fam:/private:ro" -v "$src/runs/cache/flashrank:/flashrank:ro" \
 	-v "$src/runs/cache/snapshots/public-noindex.dump:/snapshots/public-noindex.dump:ro" -v "$out:/out" \

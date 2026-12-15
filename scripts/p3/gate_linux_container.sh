@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Inside an ubuntu:24.04 linux/arm64 container (called by scripts/p3/gate-linux.sh): Go, uv, jq and libfaketime
-# 0.9.13 (MT library, as scripts/harness/gate_linux_container.sh), a Linux .venv-ref from setup-ref.sh, then
+# Inside an ubuntu:24.04 linux/amd64 or linux/arm64 container (called by scripts/p3/gate-linux.sh): Go, uv, jq
+# and libfaketime 0.9.13 (MT library, as scripts/harness/gate_linux_container.sh), a Linux .venv-ref from setup-ref.sh, then
 # scripts/p3/gate.sh family and public --only G3-E as an unprivileged user.
 # Mounts: /src (clean clone), /private (corpus/private/recall), /flashrank, /snapshots (public-noindex.dump),
 # /out (results) — all read-only except /out.
@@ -15,7 +15,8 @@ mkdir /tmp/lft && tar -xzf /tmp/lft.tgz -C /tmp/lft --strip-components=1
 make -C /tmp/lft -s PREFIX=/usr/local >/dev/null 2>&1 && make -C /tmp/lft -s install PREFIX=/usr/local >/dev/null 2>&1
 sed -i 's/^# *en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen && locale-gen >/dev/null
 useradd -m -s /bin/bash hs
-curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-arm64.tar.gz" | tar -xz -C /usr/local
+goarch=$(dpkg --print-architecture)
+curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${goarch}.tar.gz" | tar -xz -C /usr/local
 chown hs /out
 runuser -u hs -- env UV_VERSION="$UV_VERSION" HOME=/home/hs \
 	HSRUN_FAKETIME_LIB=/usr/local/lib/faketime/libfaketimeMT.so.1 bash -s <<'INNER'
@@ -33,7 +34,7 @@ mkdir -p corpus/private runs/cache/snapshots
 cp -R /private corpus/private/recall
 cp -R /flashrank runs/cache/flashrank
 cp /snapshots/public-noindex.dump runs/cache/snapshots/
-{ uname -a; nproc; go version; .venv-ref/bin/python -V; ldd --version | head -1; echo "libfaketime $HSRUN_FAKETIME_LIB"; } >/out/platform.txt 2>&1
+{ uname -a; nproc; go version; .venv-ref/bin/python -c 'import sys; print(sys.version, sys.hash_info.algorithm)'; ldd --version | head -1; echo "libfaketime $HSRUN_FAKETIME_LIB"; } >/out/platform.txt 2>&1
 rc=0
 scripts/p3/gate.sh family --out ~/gate >/out/gate-family.log 2>&1 || rc=$?
 scripts/p3/gate.sh public --only G3-E --out ~/gate-public >/out/gate-public-g3e.log 2>&1 || rc=$((rc | $?))
