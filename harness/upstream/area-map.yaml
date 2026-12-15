@@ -1,0 +1,368 @@
+# Upstream file → area of the Go port, read by tools/upstreamdiff (plan phase 6, P6.19).
+#
+# server_root: the upstream server package; `files` and `unmapped` paths are relative to it.
+# areas:       id → go (packages that carry the port), prod (on the familyclaw request or worker path, 17-prod-facts),
+#              scope (port: in the port; d9: out of scope by D9; python-only: Python runtime with no Go counterpart),
+#              notes (research notes that describe the area).
+# files:       ordered globs (`*` within a segment, `**` across segments); the first match wins.
+# unmapped:    files deliberately not given an area, each with a reason.
+# extra:       tracked paths outside server_root.
+# Every file under server_root at a compared ref must match `files` or `unmapped`; anything else is "unknown"
+# and upstreamdiff exits 1.
+
+server_root: hindsight-api-slim/hindsight_api
+
+extra:
+  hermes: hindsight-integrations/hermes
+  openapi: hindsight-docs/static/openapi.json
+
+areas:
+  api:
+    go: [internal/httpapi, cmd/hindsight-api]
+    prod: true
+    scope: port
+    notes: "01"
+  mcp:
+    go: [internal/mcp]
+    prod: false
+    scope: port
+    notes: "02; MCP is enabled on prod with no observed client (17 F2)"
+  config:
+    go: [internal/config, internal/configresolver]
+    prod: true
+    scope: port
+    notes: "08, 16"
+  schema:
+    go: [internal/db/schema, internal/db/fq]
+    prod: true
+    scope: port
+    notes: "03"
+  db:
+    go: [internal/db, internal/store/pg]
+    prod: true
+    scope: port
+    notes: "03, 10"
+  pg0:
+    go: [internal/db/pg0]
+    prod: true
+    scope: port
+    notes: "03 §4; Python owns pg0 on prod until P6.17"
+  store:
+    go: [internal/store/pg]
+    prod: true
+    scope: port
+    notes: "10, 11, 12"
+  engine:
+    go: [internal/engine, internal/operations, internal/tasks, cmd/hindsight-api]
+    prod: true
+    scope: port
+    notes: "10, 11, 12"
+  banks:
+    go: [internal/banks, internal/stats]
+    prod: true
+    scope: port
+    notes: "12"
+  llm-trace:
+    go: [internal/llmtrace]
+    prod: true
+    scope: port
+    notes: "08; LLM_TRACE is on in prod (17 F2)"
+  audit:
+    go: [internal/audit]
+    prod: false
+    scope: port
+    notes: "12; audit_log off in prod"
+  retain:
+    go: [internal/retain, internal/prompts/retain, internal/entitylabels, internal/obscopes]
+    prod: true
+    scope: port
+    notes: "04"
+  recall:
+    go: [internal/recall, internal/temporal, internal/tags]
+    prod: true
+    scope: port
+    notes: "05"
+  rerank:
+    go: [internal/rerank]
+    prod: false
+    scope: port
+    notes: "05; ENABLE_RERANKING=false in prod"
+  embeddings:
+    go: [internal/embeddings]
+    prod: true
+    scope: port
+    notes: "08"
+  llm:
+    go: [internal/llm, internal/llm/openaicompat, internal/llm/providers, internal/llm/toolschema]
+    prod: true
+    scope: port
+    notes: "08; prod LLM is OpenRouter through the OpenAI-compatible provider"
+  llm-alt:
+    go: [internal/llm/anthropic, internal/llm/gemini]
+    prod: false
+    scope: port
+    notes: "08"
+  prompts:
+    go: [internal/prompts, internal/pyfmt]
+    prod: true
+    scope: port
+    notes: "09"
+  consolidation:
+    go: [internal/consolidation, internal/prompts/consolidation]
+    prod: true
+    scope: port
+    notes: "06"
+  observations:
+    go: [internal/observationtree, internal/observations]
+    prod: false
+    scope: port
+    notes: "06, 12"
+  graph-maintenance:
+    go: [internal/graphmaint]
+    prod: true
+    scope: port
+    notes: "07, 12"
+  maintenance:
+    go: [internal/maintenance]
+    prod: true
+    scope: port
+    notes: "07, 12"
+  worker:
+    go: [internal/worker, internal/queue]
+    prod: true
+    scope: port
+    notes: "07"
+  reflect:
+    go: [internal/reflect, internal/prompts/reflect]
+    prod: false
+    scope: port
+    notes: "06; 0 reflect calls on prod (17 F6)"
+  mental-models:
+    go: [internal/mentalmodels, internal/doc, internal/pages, internal/directives, internal/prompts/delta]
+    prod: false
+    scope: port
+    notes: "06, 12; no mental models on prod"
+  webhooks:
+    go: [internal/webhooks]
+    prod: false
+    scope: port
+    notes: "12; no webhooks on prod"
+  templates:
+    go: [internal/banktemplate]
+    prod: false
+    scope: port
+    notes: "12"
+  preview:
+    go: [internal/prompts/preview, internal/retain/promptpreview]
+    prod: false
+    scope: port
+    notes: "09, 12"
+  admin:
+    go: [cmd/hindsight-admin, internal/admin]
+    prod: false
+    scope: port
+    notes: "12 §8; P6.3"
+  extensions:
+    go: [internal/auth/apikey, internal/memorydefense]
+    prod: false
+    scope: port
+    notes: "12; no extension is configured on prod (17 F2)"
+  metrics:
+    go: [internal/metrics]
+    prod: false
+    scope: port
+    notes: "16; /metrics is served but not scraped (17 F7)"
+  python-runtime:
+    go: []
+    prod: false
+    scope: python-only
+    notes: "Python process plumbing (event loops, tracing, profiling, daemon, banner); Go has its own"
+  knowledge-banks:
+    go: []
+    prod: false
+    scope: d9
+    notes: "D9: kb_* tables are opened and backed up, the routes refuse"
+  attachments:
+    go: []
+    prod: false
+    scope: d9
+    notes: "D9: attachments, file storage and parsers"
+  transfer:
+    go: []
+    prod: false
+    scope: d9
+    notes: "D9: export/import/clone (phase-6 App. A p.4)"
+  oracle-backend:
+    go: []
+    prod: false
+    scope: d9
+    notes: "D9: Oracle and other backends"
+  decision-model:
+    go: []
+    prod: false
+    scope: d9
+    notes: "D9: decision model and typesafe reranker (config accepted and ignored)"
+  multi-llm:
+    go: []
+    prod: false
+    scope: d9
+    notes: "D9: multi-LLM and LLM providers outside the port"
+  local-models:
+    go: []
+    prod: false
+    scope: d9
+    notes: "D9: local models"
+  hermes-plugin:
+    go: []
+    prod: true
+    scope: client
+    notes: "15 §6; familyclaw runs plugin 1.2.4 (D-R9)"
+  openapi:
+    go: [internal/httpapi, docs/routes.tsv]
+    prod: true
+    scope: port
+    notes: "01; the per-operation verdict follows docs/routes.tsv"
+
+files:
+  # D9 first, so that the broad globs below do not claim them
+  - {path: "knowledge/**", area: knowledge-banks}
+  - {path: "alembic/versions/*knowledge*", area: knowledge-banks}
+  - {path: "alembic/versions/*_kb_*", area: knowledge-banks}
+  - {path: "engine/retain/attachment_*.py", area: attachments}
+  - {path: "engine/storage/**", area: attachments}
+  - {path: "engine/parsers/**", area: attachments}
+  - {path: "engine/transfer/**", area: transfer}
+  - {path: "engine/memories/pg/transfer.py", area: transfer}
+  - {path: "admin/reembed.py", area: transfer}
+  - {path: "engine/db/ops_oracle.py", area: oracle-backend}
+  - {path: "engine/db/oracle.py", area: oracle-backend}
+  - {path: "engine/sql/oracle.py", area: oracle-backend}
+  - {path: "engine/decision_model.py", area: decision-model}
+  - {path: "engine/decision_rerank_interface.py", area: decision-model}
+  - {path: "engine/search/decision_reranker.py", area: decision-model}
+  - {path: "engine/multi_llm.py", area: multi-llm}
+  - {path: "engine/jina_mlx_reranker.py", area: local-models}
+  - {path: "engine/local_device.py", area: local-models}
+
+  # LLM providers
+  - {path: "engine/providers/__init__.py", area: llm}
+  - {path: "engine/providers/openai_compatible_llm.py", area: llm}
+  - {path: "engine/providers/openai_compatible_headers.py", area: llm}
+  - {path: "engine/providers/tools_via_schema.py", area: llm}
+  - {path: "engine/providers/llm_debug.py", area: llm}
+  - {path: "engine/providers/none_llm.py", area: llm}
+  - {path: "engine/providers/mock_llm.py", area: llm}
+  - {path: "engine/providers/anthropic_llm.py", area: llm-alt}
+  - {path: "engine/providers/gemini_llm.py", area: llm-alt}
+  - {path: "engine/providers/gemini_cache.py", area: llm-alt}
+  - {path: "engine/providers/**", area: multi-llm}
+  - {path: "engine/llm_interface.py", area: llm}
+  - {path: "engine/llm_wrapper.py", area: llm}
+  - {path: "engine/llm_transport.py", area: llm}
+  - {path: "engine/cache_affinity.py", area: llm}
+  - {path: "_cross_loop.py", area: llm}
+  - {path: "provider_auth.py", area: config}
+  - {path: "_thread_limits.py", area: config}
+
+  # schema and database
+  - {path: "alembic/**", area: schema}
+  - {path: "migrations.py", area: schema}
+  - {path: "models.py", area: schema}
+  - {path: "_pg_extensions.py", area: schema}
+  - {path: "_vector_index.py", area: schema}
+  - {path: "_text_search.py", area: schema}
+  - {path: "_pg_search.py", area: schema}
+  - {path: "schema_context.py", area: schema}
+  - {path: "engine/schema.py", area: schema}
+  - {path: "engine/vector_index_health.py", area: schema}
+  - {path: "engine/db/**", area: db}
+  - {path: "engine/sql/**", area: db}
+  - {path: "engine/db_utils.py", area: db}
+  - {path: "db_url.py", area: db}
+  - {path: "pg0.py", area: pg0}
+  - {path: "engine/memories/**", area: store}
+
+  # request and worker paths
+  - {path: "api/mcp.py", area: mcp}
+  - {path: "mcp_tools.py", area: mcp}
+  - {path: "mcp_local.py", area: mcp}
+  - {path: "extensions/mcp.py", area: mcp}
+  - {path: "api/**", area: api}
+  - {path: "pagination.py", area: api}
+  - {path: "server.py", area: api}
+  - {path: "main.py", area: api}
+  - {path: "liveness.py", area: api}
+  - {path: "http_probe.py", area: api}
+  - {path: "config.py", area: config}
+  - {path: "config_resolver.py", area: config}
+  - {path: "engine/retain/**", area: retain}
+  - {path: "engine/chunk_ids.py", area: retain}
+  - {path: "engine/causal_links.py", area: retain}
+  - {path: "engine/metadata_utils.py", area: retain}
+  - {path: "engine/trigram.py", area: retain}
+  - {path: "engine/search/reranking.py", area: recall}
+  - {path: "engine/search/think_utils.py", area: reflect}
+  - {path: "engine/search/**", area: recall}
+  - {path: "engine/query_analyzer.py", area: recall}
+  - {path: "engine/temporal_*.py", area: recall}
+  - {path: "engine/chinese_temporal_periods.py", area: recall}
+  - {path: "engine/time_filter.py", area: recall}
+  - {path: "engine/fact_budget.py", area: recall}
+  - {path: "engine/source_facts.py", area: recall}
+  - {path: "engine/source_scope.py", area: recall}
+  - {path: "engine/db_budget.py", area: recall}
+  - {path: "engine/cross_encoder.py", area: rerank}
+  - {path: "engine/embeddings.py", area: embeddings}
+  - {path: "engine/tei_retry.py", area: embeddings}
+  - {path: "engine/remote_retry.py", area: embeddings}
+  - {path: "engine/prompt_utils.py", area: prompts}
+  - {path: "engine/token_encoding.py", area: prompts}
+  - {path: "engine/prompt_preview.py", area: preview}
+  - {path: "engine/consolidation/**", area: consolidation}
+  - {path: "engine/observation_tree.py", area: observations}
+  - {path: "engine/graph_maintenance.py", area: graph-maintenance}
+  - {path: "engine/maintenance.py", area: maintenance}
+  - {path: "worker/**", area: worker}
+  - {path: "engine/mental_model_refresh.py", area: mental-models}
+  - {path: "engine/page_markdown.py", area: mental-models}
+  - {path: "engine/directives/**", area: mental-models}
+  - {path: "engine/reflect/delta_ops.py", area: mental-models}
+  - {path: "engine/reflect/structured_doc.py", area: mental-models}
+  - {path: "engine/reflect/retractions.py", area: mental-models}
+  - {path: "engine/reflect/**", area: reflect}
+  - {path: "webhooks/**", area: webhooks}
+  - {path: "engine/bank_templates.py", area: templates}
+  - {path: "engine/bank_*.py", area: banks}
+  - {path: "engine/audit.py", area: audit}
+  - {path: "engine/llm_trace.py", area: llm-trace}
+  - {path: "engine/background_writes.py", area: llm-trace}
+  - {path: "admin/**", area: admin}
+  - {path: "extensions/**", area: extensions}
+  - {path: "metrics.py", area: metrics}
+  - {path: "engine/memory_engine.py", area: engine}
+  - {path: "engine/interface.py", area: engine}
+  - {path: "engine/response_models.py", area: engine}
+  - {path: "engine/operation_metadata.py", area: engine}
+  - {path: "engine/task_backend.py", area: engine}
+  - {path: "engine/structured_output.py", area: engine}
+  - {path: "engine/stored_dates.py", area: engine}
+  - {path: "engine/document_history.py", area: engine}
+  - {path: "engine/permit_wait.py", area: engine}
+  - {path: "engine/aiohttp_session.py", area: engine}
+  - {path: "engine/__init__.py", area: engine}
+  - {path: "operation_runs.py", area: engine}
+  - {path: "cancellation.py", area: engine}
+  - {path: "utils.py", area: engine}
+  - {path: "__init__.py", area: engine}
+
+  # Python process plumbing
+  - {path: "tracing.py", area: python-runtime}
+  - {path: "profiling.py", area: python-runtime}
+  - {path: "metrics_multiworker.py", area: python-runtime}
+  - {path: "loop_lag.py", area: python-runtime}
+  - {path: "loop_watchdog.py", area: python-runtime}
+  - {path: "daemon.py", area: python-runtime}
+  - {path: "banner.py", area: python-runtime}
+
+unmapped:
+  - {path: "py.typed", reason: "PEP 561 marker, no code"}
