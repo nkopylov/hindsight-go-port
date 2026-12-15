@@ -34,7 +34,7 @@ mkdir -p corpus/private runs/cache/snapshots
 cp -R /private corpus/private/recall
 cp -R /flashrank runs/cache/flashrank
 cp /snapshots/public-noindex.dump runs/cache/snapshots/
-{ uname -a; nproc; go version; .venv-ref/bin/python -c 'import sys; print(sys.version, sys.hash_info.algorithm)'; ldd --version | head -1; echo "libfaketime $HSRUN_FAKETIME_LIB"; } >/out/platform.txt 2>&1
+{ uname -a; nproc; go version; .venv-ref/bin/python -c 'import sys; print(sys.version, sys.hash_info.algorithm)'; ldd --version 2>&1 | sed -n 1p; echo "libfaketime $HSRUN_FAKETIME_LIB"; } >/out/platform.txt 2>&1
 rc=0
 scripts/p3/gate.sh family --out ~/gate >/out/gate-family.log 2>&1 || rc=$?
 scripts/p3/gate.sh public --only G3-E --out ~/gate-public >/out/gate-public-g3e.log 2>&1 || rc=$((rc | $?))

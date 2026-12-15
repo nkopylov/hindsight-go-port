@@ -10,7 +10,7 @@
 # family.dump, queries.jsonl, fixtures/family). Its reference is Linux/glibc: run it through
 # scripts/p3/gate-linux.sh.
 #
-# Output in DIR (default out/p3/gate-<target>/; concurrent runs need their own): <gate>.log, <gate>.json
+# Output in DIR (default out/p3/gate-public/, runs/p3/gate-family/ for the private data; concurrent runs need their own): <gate>.log, <gate>.json
 # ({gate, status, detail}), one directory per recall-compare run with its report.json, and summary.json
 # with every gate and the milestones M3a/M3b (§5.2). G3-F and G3-H get a scratch Postgres 18 cluster
 # (HS_PG_URL) under runs/p3-gate-pg.*.
@@ -38,7 +38,9 @@ family) ;;
 *) echo "usage: scripts/p3/gate.sh public|family [--only G3-A,...] [--out DIR]" >&2; exit 2 ;;
 esac
 
-out=${out:-out/p3/gate-$target}
+default_out=out/p3/gate-$target
+[ "$target" = family ] && default_out=runs/p3/gate-family
+out=${out:-$default_out}
 queries=testdata/recall/queries/public.jsonl
 src_args=()
 heavy=scripts/harness/heavy.sh
@@ -189,7 +191,7 @@ if [ "$target" = family ]; then
 	done
 
 	# G3-E: the hermes body on every family base, plus the public corpus's hermes rows to banks that do not exist.
-	if selected G3-E; then
+	if selected G3-E || selected G3-E-E2; then
 		jq -c 'select(.profile == "hermes")' "$queries" >"$out/hermes.jsonl"
 		jq -c 'select(.profile == "hermes" and .expect_status == 404)' testdata/recall/queries/public.jsonl >>"$out/hermes.jsonl"
 		n=$(wc -l <"$out/hermes.jsonl" | tr -d ' ')
@@ -198,6 +200,7 @@ if [ "$target" = family ]; then
 		for p in E1:family-noindex E2:family; do
 			prof=${p%%:*} snap=${p#*:} g=G3-E
 			[ "$prof" = E2 ] && g=G3-E-E2
+			selected "$g" || continue
 			drop=()
 			[ "$snap" = family-noindex ] && drop=(--drop-vector-indexes)
 			if compare "$g" "hermes-bytes-$prof" "$n" "$n" --profile "recall-$prof" --snapshot "$snap" ${drop[@]+"${drop[@]}"} --bytes; then
