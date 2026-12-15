@@ -28,6 +28,11 @@ import (
 // harness/pg/postgresql.prod.conf and no preload; requests before the session (the server's startup
 // probes) go to the corpus' _startup fixture. The command after "--" runs with HSRUN_API_URL and
 // HSRUN_DATABASE_URL set and without the upstream key in its env; the server is stopped when it exits.
+// With --go-bin a Go server without a worker also runs on the same database (HSRUN_GO_API_URL), for a
+// client that seeds through Python and reads through both (plan P6.15, DV6-06).
+
+// serveGoWorker is the worker id of serve's Go server; its worker is off, the id only keeps it apart.
+const serveGoWorker = "hsrun-serve-go"
 
 type serveRun struct {
 	Profile   string            `json:"profile"`
@@ -37,6 +42,7 @@ type serveRun struct {
 	Chat      string            `json:"chat"`
 	Overrides map[string]string `json:"overrides,omitempty"`
 	Restore   string            `json:"restore,omitempty"`
+	GoBin     string            `json:"go_bin,omitempty"`
 	Command   []string          `json:"command"`
 	ExitCode  int               `json:"exit_code"`
 	Seconds   float64           `json:"seconds"`
@@ -75,6 +81,7 @@ func serveCmd(args []string) error {
 	ledger := fs.String("budget-ledger", replay.DefaultLedgerPath(), "spend ledger shared by all paid runs")
 	locale := fs.String("pg-locale", "en_US.UTF-8", "initdb locale")
 	restore := fs.String("restore", "", "pg_dump -Fc archive restored into the fresh database before the server starts (hsrun pg-dump)")
+	goBin := fs.String("go-bin", "", "also run this Go server binary on the same database, its worker off (HSRUN_GO_API_URL)")
 	sets := setFlag{}
 	fs.Var(sets, "set", "server env override KEY=VALUE (repeatable; empty value removes the key)")
 	_ = fs.Parse(args)
@@ -133,8 +140,13 @@ func serveCmd(args []string) error {
 	if err != nil {
 		return err
 	}
+	if *goBin != "" {
+		if *goBin, err = filepath.Abs(*goBin); err != nil {
+			return err
+		}
+	}
 	rec := &serveRun{Profile: *profile, Corpus: *corpus, Session: *sessionName, Mode: string(m), Chat: *chat,
-		Overrides: sets, Restore: *restore, Command: command, ExitCode: -1}
+		Overrides: sets, Restore: *restore, GoBin: *goBin, Command: command, ExitCode: -1}
 	start := clock.MonoNow()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -220,6 +232,23 @@ func serveInner(ctx context.Context, tl *tools, prof *proc.Profile, proxy *repla
 		return err
 	}
 	defer func() { _ = srv.Stop() }()
+	extra := []string{}
+	if rec.GoBin != "" {
+		goPort, err := pgctl.FreePort()
+		if err != nil {
+			return err
+		}
+		goSrv, err := proc.StartServer(ctx, proc.ServerSpec{
+			Name: "go", Path: rec.GoBin, Env: append(baseEnv(), serveGoEnv(env, goPort)...),
+			WorkDir: filepath.Join(outDir, "go-cwd"), Port: goPort, LogPath: filepath.Join(outDir, "go.log"),
+		})
+		if err != nil {
+			return err
+		}
+		defer func() { _ = goSrv.Stop() }()
+		extra = append(extra, "HSRUN_GO_API_URL="+goSrv.BaseURL)
+		fmt.Printf("serve: go %s\n", goSrv.BaseURL)
+	}
 	if err := proxy.StartSession(sessionName, m); err != nil {
 		return err
 	}
@@ -228,8 +257,8 @@ func serveInner(ctx context.Context, tl *tools, prof *proc.Profile, proxy *repla
 	cmd := exec.CommandContext(ctx, rec.Command[0], rec.Command[1:]...)
 	cmd.Env = append(slices.DeleteFunc(os.Environ(), func(e string) bool {
 		return strings.HasPrefix(e, keyEnv+"=") || strings.HasPrefix(e, "HSRUN_API_URL=") ||
-			strings.HasPrefix(e, "HSRUN_DATABASE_URL=")
-	}), "HSRUN_API_URL="+srv.BaseURL, "HSRUN_DATABASE_URL="+pg.DatabaseURL())
+			strings.HasPrefix(e, "HSRUN_DATABASE_URL=") || strings.HasPrefix(e, "HSRUN_GO_API_URL=")
+	}), append(extra, "HSRUN_API_URL="+srv.BaseURL, "HSRUN_DATABASE_URL="+pg.DatabaseURL())...)
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
 	cmdErr := cmd.Run()
 	if cmd.ProcessState != nil {
@@ -244,4 +273,13 @@ func serveInner(ctx context.Context, tl *tools, prof *proc.Profile, proxy *repla
 		time.Sleep(100 * time.Millisecond)
 	}
 	return cmdErr
+}
+
+// serveGoEnv is the Go server's env: the Python side's with its own port and no worker, so every task
+// the client queues runs in Python.
+func serveGoEnv(env []string, goPort int) []string {
+	return applyOverrides(append([]string(nil), env...), map[string]string{
+		"HINDSIGHT_API_PORT": strconv.Itoa(goPort), "HINDSIGHT_API_WORKER_ENABLED": "false",
+		"HINDSIGHT_API_WORKER_ID": serveGoWorker,
+	})
 }
