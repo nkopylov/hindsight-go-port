@@ -28,9 +28,15 @@ func invariantsCmd(args []string) error {
 	jsonOut := fs.String("json", "", "also write the report as JSON to this file")
 	violations := fs.Bool("violations", false, "print only FAIL and WARN results, one JSON object per line (systest hook)")
 	install := fs.Bool("install-status-log", false, "install harness._status_log and its trigger (harness databases only), then exit")
+	prod := fs.Bool("prod", false, "the production set (cmd/hsinvariants): read-only session, quiescence taken from the queue; only --url, --out and --wait apply")
+	out := fs.String("out", "", "with --prod: write the report as JSON to this file")
+	wait := fs.Duration("wait", 0, "with --prod: keep trying to connect for this long")
 	_ = fs.Parse(args)
 	if *url == "" {
 		return errors.New("invariants: --url is required")
+	}
+	if *prod {
+		return invariants.ProdCheck(context.Background(), invariants.ProdOptions{URL: *url, Out: *out, Wait: *wait}, os.Stdout)
 	}
 	root, err := repoRoot()
 	if err != nil {

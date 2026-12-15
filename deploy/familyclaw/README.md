@@ -29,6 +29,8 @@ On the server:
 | `/home/openclaw/.hindsight-go/hsfront.env` | `HSFRONT_PYTHON_ROUTES`: routes pinned to Python. The first deploy installs it empty, and later deploys leave it alone. `pin.sh` changes it. |
 | `/etc/tmpfiles.d/hindsight-flashrank.conf` | Keeps `/tmp/ms-marco-MiniLM-L-12-v2` out of the 30-day `/tmp` cleaning. Python does not start when that directory exists without its model |
 | `hindsight-backup.{service,timer}`, `/usr/local/sbin/hindsight-backup` | Daily at 03:00 UTC: `pg_dump -Fc` into `/root/backups/hindsight`, keeps 14 of each kind |
+| `hindsight-invariants{,-alert}.service`, `hindsight-invariants.timer`, `/usr/local/sbin/{hindsight-invariants,hsinvariants}` | Daily at 03:30 UTC, after the backup: the read-only invariants check (below) as `openclaw` |
+| `/var/lib/hindsight-invariants/{results,alerts}/`, `last.json` | Its reports and alerts (files only, 60 of each kept) |
 
 Tests (local, no server, no keys):
 
@@ -38,6 +40,7 @@ deploy/familyclaw/test/dry-run.sh     # no remote call; order of steps and resta
 deploy/familyclaw/test/systemd.sh     # real systemd in a container: install, status, failed-install rollback, rollback
 deploy/familyclaw/test/rehearse.sh    # real binaries on the Mac: hsfront + Go + Python/pg0 + hsfakellm
 deploy/familyclaw/test/handover.sh --dump FILE --old-bin DIR   # P6.2: the consolidation switch on a copy of the bank
+deploy/familyclaw/test/invariants-copy.sh --fetch               # P6.9: the nightly check on a fresh read-only family copy
 ```
 
 To roll back one route without rolling back Go (for example, Go's recall has a bug):
@@ -56,6 +59,30 @@ Operating rules (plan phase 6 §0.7):
 - Go's leftover `processing` rows after a crash: `rollback.sh` prints the `hindsight-admin decommission-worker
   familyclaw-go` command.
 - Restore: stop all three, `pg_restore --clean` from `/root/backups/hindsight`, then start Python.
+
+## Nightly invariants (P6.9)
+
+`hindsight-invariants.timer` runs `hsinvariants` (`cmd/hsinvariants`, a static binary with the SQL of
+`harness/sql/invariants` embedded; `hsrun invariants --prod` is the same check) at 03:30 UTC. It opens a read-only
+session (`default_transaction_read_only=on`) and checks every invariant in one `REPEATABLE READ READ ONLY`
+snapshot. The set and its differences from the harness run are in `docs/deviations.md` H-64. Invariants that only
+hold on an idle queue run only when the snapshot shows no `processing` row and no due `pending` row with a payload;
+otherwise they are `skipped_not_quiescent`. The rule "one semantic self-link per fact" (FC-1) is reported only
+(`info`); the gate is "at most one" (`links_semantic_self_max_one`).
+
+- Report: `/var/lib/hindsight-invariants/results/<time>-prod.json` (`ok`, `summary`, `quiescent`, per invariant
+  `rows` and up to 5 sample rows of ids); `last.json` links the newest one.
+- Exit 1 when a gate invariant has rows, 2 when the check could not run (Postgres down for 2 min, an SQL error). Either
+  fails the unit, and `OnFailure=` writes `/var/lib/hindsight-invariants/alerts/<date>-prod.json`: the service result,
+  the exit status and the report (`null` when there is none). Nothing else is sent.
+- `status.sh` prints `last_invariants` (summary and age) and `invariants_alerts`. A failed unit or a report with
+  `"ok": false` is `last_invariants FAILED: …` and, with `--expect`, a failure of the status.
+- Run it now (for example after a deploy, G6.D3): `ssh familyclaw "systemctl start hindsight-invariants.service"`, then
+  `status.sh`. A green run clears the `FAILED` state; the alert files stay.
+- Known rows that are the original's own state (D12), not a Go defect: a completed batch parent that keeps the
+  error of a retried child (`queue_i6_completed_clean`, FC5-3), and an observation citing a deleted fact
+  (`obs_sources_exist`, FC4-23). Two `processing` rows of one key or bank (`queue_i3`/`queue_i4`) are the claim race
+  FC4-18.
 
 ## Consolidation switch (P6.2)
 

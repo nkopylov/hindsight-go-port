@@ -3,7 +3,7 @@
 # the production hindsight.service and env file shape around a stub server, pg tool stubs and a test drop-in
 # that runs a stub in place of the Go binary (the real hsfront runs). Through FAMILYCLAW_HOST=docker:<name>:
 # systemd-analyze verify, install -> status --expect hybrid -> restart propagation -> backup timer and
-# pruning -> pin.sh pin (bad list refused, status) -> idempotent re-install keeps the pin -> unpin -> failed activation rolls back -> install -> rollback -> status python.
+# pruning -> the invariants check against a real Postgres (pgvector image in the container's network) -> pin.sh pin (bad list refused, status) -> idempotent re-install keeps the pin -> unpin -> failed activation rolls back -> install -> rollback -> status python.
 # Usage: deploy/familyclaw/test/systemd.sh [--keep]
 set -eu
 kit=$(cd "$(dirname "$0")/.." && pwd)
@@ -25,7 +25,7 @@ check() {
 }
 in_c() { docker exec "$name" sh -c "$1"; }
 code() { in_c "curl -s -o /dev/null -w '%{http_code}' --max-time 10 $*" || true; }
-cleanup() { [ -n "$keep" ] || docker rm -f "$name" >/dev/null 2>&1 || true; }
+cleanup() { [ -n "$keep" ] || docker rm -f -v "$name-pg" "$name" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 
 docker build -q -t df3-familyclaw-standin "$kit/test/container" >/dev/null
@@ -50,7 +50,7 @@ in_c "mkdir $model"
 "$kit/install.sh" >"$log/install-1.txt" 2>&1 && r=0 || r=$?
 check "install exits 0" "[ $r = 0 ]"
 check "verify: systemd-analyze verify of the installed units" \
-	"in_c 'systemd-analyze verify /etc/systemd/system/hindsight-go.service /etc/systemd/system/hsfront.service /etc/systemd/system/hindsight-backup.service /etc/systemd/system/hindsight-backup.timer /etc/systemd/system/hindsight.service' >'$log/verify.txt' 2>&1"
+	"in_c 'systemd-analyze verify /etc/systemd/system/hindsight-go.service /etc/systemd/system/hsfront.service /etc/systemd/system/hindsight-backup.service /etc/systemd/system/hindsight-backup.timer /etc/systemd/system/hindsight-invariants.service /etc/systemd/system/hindsight-invariants.timer /etc/systemd/system/hindsight-invariants-alert.service /etc/systemd/system/hindsight.service' >'$log/verify.txt' 2>&1"
 check "drop-in moves Python to :8889 (EnvironmentFile wins over the unit's own)" \
 	"in_c 'grep -q \"\\\"HINDSIGHT_API_PORT\\\": \\\"8889\\\"\" /home/openclaw/python-env.json'"
 check "Python's other settings unchanged" "in_c 'grep -q \"openai/gpt-6-luna\" /home/openclaw/python-env.json'"
@@ -79,6 +79,56 @@ in_c 'for d in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16; do touch -d "202
 in_c 'systemctl start hindsight-backup.service'
 check "daily backup run keeps the 14 newest daily dumps" \
 	"[ \"\$(in_c 'ls /root/backups/hindsight/ | grep -c daily')\" = 14 ] && in_c 'ls /root/backups/hindsight/ | grep -q 20261116T' && ! in_c 'ls /root/backups/hindsight/ | grep -Eq \"202611(01|02|03)T\"' && [ \"\$(in_c 'ls /root/backups/hindsight/ | grep -c pre-')\" -ge 1 ]"
+
+# hindsight-invariants: the real binary; INVARIANTS_WAIT is shortened by a drop-in. state/FILE is under its state directory.
+state=/var/lib/hindsight-invariants
+in_c "mkdir -p /etc/systemd/system/hindsight-invariants.service.d && printf '[Service]\nEnvironment=INVARIANTS_WAIT=2s\n' >/etc/systemd/system/hindsight-invariants.service.d/wait.conf && systemctl daemon-reload"
+inv_run() { # one check; waits for the alert unit
+	in_c "systemctl start hindsight-invariants.service" >/dev/null 2>&1 && r=0 || r=$?
+	in_c 'while systemctl is-active hindsight-invariants-alert.service | grep -q activating; do sleep 0.2; done'
+	"$kit/status.sh" --expect hybrid >"$log/status-invariants.txt" 2>&1 && st=0 || st=$?
+}
+alert_is() { in_c "cat $state/alerts/\$(date -u +%F)-prod.json" | jq -e "$1" >/dev/null; }
+pgsql() { docker exec "$name-pg" psql -U hindsight -d hindsight -X -q -v ON_ERROR_STOP=1 -c "$1"; }
+check "invariants timer: daily, 30 min after the backup's" \
+	"in_c 'systemctl is-enabled --quiet hindsight-invariants.timer' && [ \"\$(in_c 'systemctl show -p NextElapseUSecRealtime --value hindsight-invariants.timer' | grep -o '..:30:00')\" = 03:30:00 ] && in_c 'systemctl show -p After --value hindsight-invariants.service' | grep -q hindsight-backup.service"
+check "status: no invariants report and no alert after the deploy" "grep -qx 'last_invariants	no report' '$log/status-hybrid.txt' && grep -qx 'invariants_alerts	0' '$log/status-hybrid.txt'"
+inv_run
+check "invariants: Postgres down fails the service, writes the alert and fails status" \
+	"[ $r != 0 ] && [ $st = 1 ] && alert_is '.service_result == \"exit-code\" and .exit_status == \"2\" and .report.ok == false and (.report.error | contains(\"refused\"))' && grep -q '^last_invariants	FAILED: could not run (0h ago)' '$log/status-invariants.txt'"
+docker run -d --name "$name-pg" --network "container:$name" -e POSTGRES_USER=hindsight -e POSTGRES_PASSWORD=hindsight \
+	-e POSTGRES_DB=hindsight pgvector/pgvector:0.8.7-pg18-trixie >/dev/null
+i=0
+until docker exec "$name-pg" pg_isready -q -h 127.0.0.1 -U hindsight; do
+	i=$((i + 1))
+	[ "$i" -lt 60 ] || {
+		echo "postgres did not come up" >&2
+		exit 1
+	}
+	sleep 1
+done
+docker exec -i "$name-pg" psql -U hindsight -d hindsight -X -q -v ON_ERROR_STOP=1 \
+	<"$root/docs/research/03-schema-public-1.3.0-dim1536.sql" >"$log/schema.txt" 2>&1
+in_c "touch -d '-2 hours' $state/alerts/*"
+inv_run
+check "invariants: a clean database passes; status shows the result and the old alert" \
+	"[ $r = 0 ] && [ $st = 0 ] && grep -Eq '^last_invariants	[0-9]+ invariants: [0-9]+ pass, 0 fail, 0 warn, 0 info, 0 skipped \(quiescent\) \(0h ago\)' '$log/status-invariants.txt' && grep -q '^invariants_alerts	1 (last ' '$log/status-invariants.txt' && alert_is '.report.ok == false'"
+check "invariants: files are private to openclaw" "[ \"\$(in_c 'stat -L -c %U:%a $state $state/last.json | xargs')\" = 'openclaw:750 openclaw:600' ]"
+pgsql "INSERT INTO banks (bank_id) VALUES ('b'); INSERT INTO async_operations (operation_id, bank_id, operation_type, status, task_payload) VALUES (gen_random_uuid(), 'b', 'retain', 'processing', '{}')"
+inv_run
+check "invariants: a processing row without a worker is named in the alert and in status" \
+	"[ $r != 0 ] && [ $st = 1 ] && alert_is '.exit_status == \"1\" and ([.report.results[] | select(.name == \"queue_i1_processing_owned\") | .rows] == [1]) and .report.quiescent == false' && grep -q '^last_invariants	FAILED: .*queue_i1_processing_owned=1' '$log/status-invariants.txt'"
+in_c 'mv /usr/local/sbin/hsinvariants /usr/local/sbin/hsinvariants.off'
+inv_run
+check "invariants: a check without a report still leaves an alert" \
+	"[ $r != 0 ] && [ $st = 1 ] && alert_is '.report == null and .exit_status == \"127\"' && grep -q '^last_invariants	FAILED: no report' '$log/status-invariants.txt'"
+in_c 'mv /usr/local/sbin/hsinvariants.off /usr/local/sbin/hsinvariants'
+pgsql 'DELETE FROM async_operations; DELETE FROM banks'
+# shellcheck disable=SC2016
+in_c 'cd /var/lib/hindsight-invariants/results && for i in $(seq 10 79); do touch "202601${i}T033000Z-prod.json"; done'
+inv_run
+check "invariants: green again after the repair; the 60 newest results stay" \
+	"[ $r = 0 ] && [ $st = 0 ] && [ \"\$(in_c 'ls $state/results | wc -l')\" = 60 ] && in_c 'ls $state/results' | grep -q 20260179T && ! in_c 'ls $state/results' | grep -q 20260110T"
 
 inv() { in_c "systemctl show -p InvocationID --value $1"; }
 recall_by() {

@@ -30,6 +30,21 @@ if [ -n "$last" ]; then
 else
 	fact last_backup none
 fi
+fact hindsight-invariants.timer "$(state hindsight-invariants.timer)"
+inv=/var/lib/hindsight-invariants
+if [ -f "$inv/last.json" ]; then
+	last=$(sed -n 's/^  "summary": "\(.*\)",$/\1/p' "$inv/last.json")
+	last="$last ($((($(date +%s) - $(stat -L -c %Y "$inv/last.json")) / 3600))h ago)"
+else
+	last="no report"
+fi
+if [ "$(state hindsight-invariants.service)" = failed ] || grep -qs '^  "ok": false' "$inv/last.json"; then
+	fact last_invariants "FAILED: $last"
+	[ -z "$expect" ] || fails=$((fails + 1))
+else
+	fact last_invariants "$last"
+fi
+fact invariants_alerts "$(find "$inv/alerts" -name '*-prod.json' 2>/dev/null | sort | awk -F/ '{ last = $NF } END { print NR (NR ? " (last " last ")" : "") }')"
 for u in hindsight.service hindsight-go.service hsfront.service; do
 	fact "memory_mb_$u" "$(systemctl show -p MemoryCurrent --value "$u" 2>/dev/null | awk '{ if ($1 ~ /^[0-9]+$/) print int($1 / 1048576); else print "-" }')"
 done

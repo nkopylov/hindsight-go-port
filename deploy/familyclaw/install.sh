@@ -36,12 +36,12 @@ cd "$root"
 build=$root/out/deploy/build
 /bin/rm -rf "$build"
 mkdir -p "$build/bin"
-GOOS=linux GOARCH=$GOARCH_TARGET CGO_ENABLED=0 go build -trimpath -o "$build/bin/" ./cmd/hindsight-api ./cmd/hsfront
-(cd "$build/bin" && shasum -a 256 hindsight-api hsfront >SHA256SUMS)
+GOOS=linux GOARCH=$GOARCH_TARGET CGO_ENABLED=0 go build -trimpath -o "$build/bin/" ./cmd/hindsight-api ./cmd/hsfront ./cmd/hsinvariants
+(cd "$build/bin" && shasum -a 256 hindsight-api hsfront hsinvariants >SHA256SUMS)
 commit=$(git rev-parse HEAD)
 stamp=$(git rev-parse --short=12 HEAD)
 dirty=no
-if [ -n "$(git status --porcelain -- cmd internal go.mod go.sum)" ]; then
+if [ -n "$(git status --porcelain -- cmd internal harness/sql go.mod go.sum)" ]; then
 	dirty=yes
 	stamp=$stamp-dirty-$(shasum -a 256 "$build/bin/SHA256SUMS" | cut -c1-8)
 fi
@@ -56,7 +56,7 @@ mkdir -p "$build/units/hindsight.service.d" "$build/env" "$build/remote"
 cp "$kit"/units/*.service "$kit"/units/*.timer "$kit"/units/*.conf "$build/units/"
 cp "$kit"/units/hindsight.service.d/* "$build/units/hindsight.service.d/"
 cp "$kit/env/hindsight-go.env" "$kit/env/hsfront.env" "$build/env/"
-cp "$kit/remote/backup.sh" "$build/remote/"
+cp "$kit/remote/backup.sh" "$kit/remote/invariants.sh" "$build/remote/"
 stage=$root/out/deploy/$stamp
 /bin/rm -rf "$stage"
 mv "$build" "$stage"

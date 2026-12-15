@@ -1,0 +1,20 @@
+[Unit]
+Description=Read-only invariants check of the Hindsight database into /var/lib/hindsight-invariants
+After=hindsight.service hindsight-backup.service
+OnFailure=hindsight-invariants-alert.service
+
+[Service]
+Type=oneshot
+User=openclaw
+Group=openclaw
+ExecStart=/usr/local/sbin/hindsight-invariants run
+TimeoutStartSec=15min
+StateDirectory=hindsight-invariants
+StateDirectoryMode=0750
+MemoryMax=200M
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes

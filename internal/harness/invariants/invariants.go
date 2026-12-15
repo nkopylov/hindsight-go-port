@@ -9,8 +9,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
-	"path/filepath"
+	"path"
 	"sort"
 	"strconv"
 	"strings"
@@ -38,6 +39,16 @@ const (
 	RequireLazyVectorIndexes = "lazy-vector-indexes"
 )
 
+// SkippedNotQuiescent is Result.Skipped of an after-quiescence invariant when DetectQuiescence found work.
+const SkippedNotQuiescent = "skipped_not_quiescent"
+
+// queueIdleSQL ignores rows waiting for a future retry and batch parents: they have no payload, no worker runs them,
+// and a stranded one must not hide itself from queue_i9_parent_terminal.
+const queueIdleSQL = `SELECT NOT EXISTS (
+	SELECT 1 FROM async_operations
+	WHERE status = 'processing'
+	   OR (status = 'pending' AND task_payload IS NOT NULL AND (next_retry_at IS NULL OR next_retry_at <= now())))`
+
 // StatusLogName is the result name of the transition check.
 const StatusLogName = "status_log_transitions"
 
@@ -60,27 +71,20 @@ type Suite struct {
 
 // LoadSuite reads sqlDir (harness/sql).
 func LoadSuite(sqlDir string) (*Suite, error) {
-	files, err := filepath.Glob(filepath.Join(sqlDir, "invariants", "*.sql"))
-	if err != nil {
+	return loadSuite(os.DirFS(sqlDir))
+}
+
+func loadSuite(fsys fs.FS) (*Suite, error) {
+	s := &Suite{}
+	var err error
+	if s.Invariants, err = loadDir(fsys, "invariants"); err != nil {
 		return nil, err
 	}
-	if len(files) == 0 {
-		return nil, fmt.Errorf("no invariants in %s", filepath.Join(sqlDir, "invariants"))
-	}
-	sort.Strings(files)
-	s := &Suite{}
-	for _, f := range files {
-		inv, err := loadFile(f)
-		if err != nil {
-			return nil, err
-		}
-		s.Invariants = append(s.Invariants, inv)
-	}
-	if s.StatusLog, err = loadFile(filepath.Join(sqlDir, "status_log_check.sql")); err != nil {
+	if s.StatusLog, err = loadFile(fsys, "status_log_check.sql"); err != nil {
 		return nil, err
 	}
 	s.StatusLog.Name = StatusLogName
-	install, err := os.ReadFile(filepath.Join(sqlDir, "status_log_trigger.sql"))
+	install, err := fs.ReadFile(fsys, "status_log_trigger.sql")
 	if err != nil {
 		return nil, err
 	}
@@ -88,12 +92,32 @@ func LoadSuite(sqlDir string) (*Suite, error) {
 	return s, nil
 }
 
-func loadFile(path string) (Invariant, error) {
-	b, err := os.ReadFile(path)
+func loadDir(fsys fs.FS, dir string) ([]Invariant, error) {
+	files, err := fs.Glob(fsys, dir+"/*.sql")
+	if err != nil {
+		return nil, err
+	}
+	if len(files) == 0 {
+		return nil, fmt.Errorf("no invariants in %s", dir)
+	}
+	sort.Strings(files)
+	var invs []Invariant
+	for _, f := range files {
+		inv, err := loadFile(fsys, f)
+		if err != nil {
+			return nil, err
+		}
+		invs = append(invs, inv)
+	}
+	return invs, nil
+}
+
+func loadFile(fsys fs.FS, name string) (Invariant, error) {
+	b, err := fs.ReadFile(fsys, name)
 	if err != nil {
 		return Invariant{}, err
 	}
-	inv := Invariant{Name: strings.TrimSuffix(filepath.Base(path), ".sql"), Severity: Gate, SQL: string(b)}
+	inv := Invariant{Name: strings.TrimSuffix(path.Base(name), ".sql"), Severity: Gate, SQL: string(b)}
 	sc := bufio.NewScanner(strings.NewReader(inv.SQL))
 	for sc.Scan() {
 		line, ok := strings.CutPrefix(sc.Text(), "-- ")
@@ -119,14 +143,14 @@ func loadFile(path string) (Invariant, error) {
 	switch inv.Severity {
 	case Gate, VerifyFirst, Info:
 	default:
-		return inv, fmt.Errorf("%s: unknown severity %q", path, inv.Severity)
+		return inv, fmt.Errorf("%s: unknown severity %q", name, inv.Severity)
 	}
 	if inv.Phase != "" && inv.Phase != PhaseAfterQuiescence {
-		return inv, fmt.Errorf("%s: unknown phase %q", path, inv.Phase)
+		return inv, fmt.Errorf("%s: unknown phase %q", name, inv.Phase)
 	}
 	for _, r := range inv.Requires {
 		if r != RequireVectorIndexes && r != RequireLazyVectorIndexes {
-			return inv, fmt.Errorf("%s: unknown requirement %q", path, r)
+			return inv, fmt.Errorf("%s: unknown requirement %q", name, r)
 		}
 	}
 	return inv, nil
@@ -143,6 +167,8 @@ type Options struct {
 	Schemas           []string // empty: every schema holding Hindsight tables
 	HeldOps           []string // harness.held_ops: operation types the harness holds pending (H-37)
 	Samples           int      // rows kept per result; 0 means 5
+	// DetectQuiescence: in each schema, take Phase from the queue as the snapshot shows it.
+	DetectQuiescence bool
 }
 
 func (o Options) withDefaults() Options {
@@ -229,6 +255,16 @@ func Run(ctx context.Context, conn *pgx.Conn, s *Suite, opts Options) (Report, e
 		if err := Configure(ctx, tx, schema, opts); err != nil {
 			return Report{}, err
 		}
+		if opts.DetectQuiescence {
+			var idle bool
+			if err := tx.QueryRow(ctx, queueIdleSQL).Scan(&idle); err != nil {
+				return Report{}, err
+			}
+			opts.Phase = ""
+			if idle {
+				opts.Phase = PhaseAfterQuiescence
+			}
+		}
 		for _, inv := range s.Invariants {
 			res := Result{Schema: schema, Name: inv.Name, Severity: inv.Severity}
 			if why := skipReason(inv, opts); why != "" {
@@ -262,6 +298,9 @@ func (r *Report) add(res Result) {
 
 func skipReason(inv Invariant, opts Options) string {
 	if inv.Phase == PhaseAfterQuiescence && opts.Phase != PhaseAfterQuiescence {
+		if opts.DetectQuiescence {
+			return SkippedNotQuiescent
+		}
 		return "only " + PhaseAfterQuiescence
 	}
 	for _, r := range inv.Requires {

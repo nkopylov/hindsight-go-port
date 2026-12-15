@@ -15,7 +15,7 @@ if (cd "$rel" 2>/dev/null && sha256sum -c --quiet "$stage/bin/SHA256SUMS" >/dev/
 else
 	rm -rf "$rel.tmp"
 	install -d -o openclaw -g openclaw -m 0750 "$rel.tmp"
-	install -o openclaw -g openclaw -m 0755 -t "$rel.tmp" "$stage/bin/hindsight-api" "$stage/bin/hsfront"
+	install -o openclaw -g openclaw -m 0755 -t "$rel.tmp" "$stage/bin/hindsight-api" "$stage/bin/hsfront" "$stage/bin/hsinvariants"
 	install -o openclaw -g openclaw -m 0644 -t "$rel.tmp" "$stage/bin/VERSION" "$stage/bin/SHA256SUMS"
 	(cd "$rel.tmp" && sha256sum -c --quiet SHA256SUMS)
 	rm -rf "$rel"
@@ -26,10 +26,14 @@ fi
 install -o openclaw -g openclaw -m 0600 "$stage/env/hindsight-go.env" "$GO_HOME/env"
 [ -f "$GO_HOME/hsfront.env" ] || install -o openclaw -g openclaw -m 0644 "$stage/env/hsfront.env" "$GO_HOME/hsfront.env"
 install -m 0644 -t "$UNITS" "$stage/units/hindsight-go.service" "$stage/units/hsfront.service" \
-	"$stage/units/hindsight-backup.service" "$stage/units/hindsight-backup.timer"
+	"$stage/units/hindsight-backup.service" "$stage/units/hindsight-backup.timer" \
+	"$stage/units/hindsight-invariants.service" "$stage/units/hindsight-invariants.timer" \
+	"$stage/units/hindsight-invariants-alert.service"
 install -d -m 0755 "$DROPIN"
 install -m 0644 -t "$DROPIN" "$stage/units/hindsight.service.d/hybrid-port.conf" "$stage/units/hindsight.service.d/hybrid-port.env"
 install -m 0755 "$stage/remote/backup.sh" /usr/local/sbin/hindsight-backup
+install -m 0755 "$stage/remote/invariants.sh" /usr/local/sbin/hindsight-invariants
+install -m 0755 "$stage/bin/hsinvariants" /usr/local/sbin/hsinvariants
 install -m 0644 "$stage/units/hindsight-flashrank.conf" /etc/tmpfiles.d/hindsight-flashrank.conf
 model=/tmp/ms-marco-MiniLM-L-12-v2
 if [ -d "$model" ] && [ ! -s "$model/flashrank-MiniLM-L-12-v2_Q.onnx" ]; then
@@ -40,8 +44,8 @@ ln -sfn "releases/$stamp" "$GO_HOME/current.new"
 chown -h openclaw:openclaw "$GO_HOME/current.new"
 mv -T "$GO_HOME/current.new" "$GO_HOME/current"
 systemctl daemon-reload
-systemctl enable hindsight-go.service hsfront.service hindsight-backup.timer
-systemctl start hindsight-backup.timer
+systemctl enable hindsight-go.service hsfront.service hindsight-backup.timer hindsight-invariants.timer
+systemctl start hindsight-backup.timer hindsight-invariants.timer
 
 systemctl stop hsfront.service
 systemctl restart hindsight.service

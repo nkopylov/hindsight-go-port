@@ -41,6 +41,8 @@ check "restart order: Python < Go < hsfront" \
 check "units change only after the backup" "before '### backup before deploy' 'install -m 0644 -t \"\$UNITS\"' '$i'"
 check "health: /healthz and a recall on bank family" "grep -qF '8888/healthz' '$i' && grep -qF '/v1/default/banks/family/memories/recall' '$i'"
 check "health: an MCP initialize through hsfront" "grep -qF 'code=\$(mcp_status 8888)' '$i'"
+check "staged files include the invariants check, its script and its units" \
+	"grep -qF './bin/hsinvariants' '$i' && grep -qF './remote/invariants.sh' '$i' && [ \"\$(grep -c '^  | ./units/hindsight-invariants' '$i')\" = 3 ]"
 check "staged files include both binaries, units and the drop-in" \
 	"grep -qF './bin/hindsight-api' '$i' && grep -qF './bin/hsfront' '$i' && grep -qF './units/hindsight.service.d/hybrid-port.conf' '$i'"
 r=$work/rollback.txt
