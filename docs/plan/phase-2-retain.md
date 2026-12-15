@@ -663,6 +663,10 @@ ME:23777), поэтому golden SQL снимается в рантайме: Pos
 **P2.36b — Replay-гейт G2-full** [P2.30b, P2.33, P2.34, P2.36] [CLOUD-OK, 1]
 - Проверка: G2.1–G2.5 на всём, включая `retain-modes`, memory defense, curation/reprocess и голдены
   Anthropic/Gemini. Триаж как в P2.36.
+- Факт (2026-12-15): зелёный на `db64d939` (`docs/reports/phase-2/P2.36b.md`): G2.1 — `scripts/gate/phase2-goldens.sh`,
+  `anthropic.sh`, `gemini.sh`; G2.2 — новый `scripts/gate/phase2-fuzz.sh` (1e4 и 1e5); G2.3 — `phase2-mock.sh --full`
+  59/59; G2.4/G2.5 — `phase2-replay.sh --full` 112/112 (curation-* записаны против `hsfakellm`). Новое отклонение
+  P2-DV-35.
 
 **P2.37 — Приватный replay (подпись)** [P2.3, P2.36] [MAC-ONLY, 0.5]
 - Проверка: G2.4 на `corpus/private/family`, отчёт без приватного текста (только счётчики и метки). Не блокирует
