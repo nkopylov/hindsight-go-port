@@ -181,4 +181,6 @@ func (s *Store) LoadPriorChunkDates(ctx context.Context, bankID, documentID, new
 }
 
 // OperationsTable is the async_operations table of the request's schema.
-func (s *Store) OperationsTable(ctx context.Context) string { return s.e.Names.Table(ctx, "async_operations") }
+func (s *Store) OperationsTable(ctx context.Context) string {
+	return s.e.Names.Table(ctx, "async_operations")
+}

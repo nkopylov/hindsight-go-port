@@ -19,8 +19,8 @@ import (
 // recordedRows stands in for the queue's terminal statements and keeps the order of the writes
 // and of the wall-timeout notifications.
 type recordedRows struct {
-	mu     sync.Mutex
-	events []string
+	mu       sync.Mutex
+	events   []string
 	messages []string
 }
 
@@ -40,7 +40,10 @@ func (r *recordedRows) failed(_ context.Context, _ string, msg string) error {
 	return nil
 }
 
-func (r *recordedRows) retry(context.Context, string, time.Time, string) error { r.add("retry"); return nil }
+func (r *recordedRows) retry(context.Context, string, time.Time, string) error {
+	r.add("retry")
+	return nil
+}
 
 func (r *recordedRows) deferred(context.Context, string, time.Time, string, *pyjson.OrderedMap) error {
 	r.add("deferred")

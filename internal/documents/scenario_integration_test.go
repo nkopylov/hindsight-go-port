@@ -198,8 +198,8 @@ func (p *pairEnv) indexed(t *testing.T, ctx context.Context) bool {
 const docs = "/v1/default/banks/p1-docs/documents/"
 
 func patch(id, doc, body string) *httpdiff.Entry { return entry(id, "PATCH", docs+doc, body) }
-func get(id, doc string) *httpdiff.Entry        { return entry(id, "GET", docs+doc, "") }
-func del(id, path string) *httpdiff.Entry       { return entry(id, "DELETE", path, "") }
+func get(id, doc string) *httpdiff.Entry         { return entry(id, "GET", docs+doc, "") }
+func del(id, path string) *httpdiff.Entry        { return entry(id, "DELETE", path, "") }
 
 func TestScenarioVsPython(t *testing.T) {
 	p := newPairEnv(t)

@@ -164,7 +164,7 @@ func (f *fakeImpl) Call(ctx context.Context, p llm.CallParams) (llm.Result, erro
 	})
 	return llm.Result{Content: g.response, Usage: g.usage}, nil
 }
-func (f *fakeImpl) VerifyConnection(context.Context) error  { return nil }
+func (f *fakeImpl) VerifyConnection(context.Context) error { return nil }
 func (f *fakeImpl) SupportsAttemptScopedConcurrency() bool { return false }
 func (f *fakeImpl) Cleanup() error                         { return nil }
 
@@ -315,7 +315,7 @@ func genDuration(r *rand.Rand) time.Duration {
 func genScenario(t *testing.T, r *rand.Rand, nSteps int, flushes bool) scenario {
 	sc := scenario{args: map[string]any{
 		"enabled": r.IntN(10) != 0, "max_chars": pick(r, []int{50000, 50000, 0, 40, 200, 1}),
-		"scopes": pick(r, [][]any{{}, {}, {"memory", "embedding_*"}, {"retain*"}}),
+		"scopes":         pick(r, [][]any{{}, {}, {"memory", "embedding_*"}, {"retain*"}}),
 		"exclude_scopes": pick(r, [][]any{{}, {}, {"verification"}, {"decision_*", "rerank"}}),
 	}}
 	traces := genTraces(r, 1+r.IntN(3))
