@@ -1,0 +1,2 @@
+go test fuzz v1
+string("{\"facts\": [{\"what\": \"x\", \"n\": 1E1000}], \"e\": [-1e999]}")

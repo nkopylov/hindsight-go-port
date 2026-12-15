@@ -6,8 +6,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"math"
 	"math/big"
 	"math/rand/v2"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -744,7 +746,30 @@ func pyAnswer(t testing.TB, res oracle.Result) string {
 		}
 		t.Fatalf("oracle: %v", res.Err)
 	}
-	return dumps(t, loads(t, res.Raw))
+	return dumps(t, fromWire(loads(t, res.Raw)))
+}
+
+// fromWire turns the oracle's {"$f64": bits} encoding of non-finite floats back into float64.
+func fromWire(v any) any {
+	switch x := v.(type) {
+	case []any:
+		for i := range x {
+			x[i] = fromWire(x[i])
+		}
+	case *pyjson.OrderedMap:
+		if bits, ok := x.Get("$f64"); ok && x.Len() == 1 {
+			if s, ok := bits.(string); ok {
+				if u, err := strconv.ParseUint(s, 16, 64); err == nil {
+					return math.Float64frombits(u)
+				}
+			}
+		}
+		for _, k := range x.Keys() {
+			e, _ := x.Get(k)
+			x.Set(k, fromWire(e))
+		}
+	}
+	return v
 }
 
 func asOracleErr(err error, out **oracle.Error) bool {

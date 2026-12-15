@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"math"
 	"math/rand/v2"
+	"strconv"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -85,7 +86,30 @@ func pythonValue(t testing.TB, raw json.RawMessage) string {
 	if err != nil {
 		t.Fatalf("oracle result: %v", err)
 	}
-	return dumps(t, v)
+	return dumps(t, fromWire(v))
+}
+
+// fromWire turns the oracle's {"$f64": bits} encoding of non-finite floats back into float64.
+func fromWire(v any) any {
+	switch x := v.(type) {
+	case []any:
+		for i := range x {
+			x[i] = fromWire(x[i])
+		}
+	case *pyjson.OrderedMap:
+		if bits, ok := x.Get("$f64"); ok && x.Len() == 1 {
+			if s, ok := bits.(string); ok {
+				if u, err := strconv.ParseUint(s, 16, 64); err == nil {
+					return math.Float64frombits(u)
+				}
+			}
+		}
+		for _, k := range x.Keys() {
+			e, _ := x.Get(k)
+			x.Set(k, fromWire(e))
+		}
+	}
+	return v
 }
 
 type target struct {
