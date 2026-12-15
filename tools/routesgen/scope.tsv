@@ -42,7 +42,7 @@ POST	/v1/default/banks/{bank_id}/memories/recall	3	implemented
 POST	/v1/default/banks/{bank_id}/reflect	5	implemented
 GET	/v1/default/banks	1	implemented
 GET	/v1/default/banks/{bank_id}/stats	1	implemented
-POST	/v1/default/banks/{bank_id}/health/llm	1	partial
+POST	/v1/default/banks/{bank_id}/health/llm	1	implemented
 GET	/v1/default/banks/{bank_id}/stats/memories-timeseries	1	implemented
 GET	/v1/default/banks/{bank_id}/entities	1	implemented
 GET	/v1/default/banks/{bank_id}/observations/tree	4	implemented

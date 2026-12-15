@@ -223,7 +223,7 @@ var Routes = []Route{
 		Path: "/v1/default/banks/{bank_id}/health/llm", Template: "/v1/default/banks/{bank_id}/health/llm", Regex: "^/v1/default/banks/(?P<bank_id>[^/]+)/health/llm$", InSchema: true, StatusCode: 0,
 		ResponseModel: "BankLlmHealthResponse", BodyModel: "", Query: nil, PathParams: []string{"bank_id"},
 		Body: nil, HasBodyModel: false, ReportsUnknown: true, Admission: "", Precheck: "",
-		Phase: "1", Status: "partial"},
+		Phase: "1", Status: "implemented"},
 	{Index: 44, Kind: "UnknownParamsRoute", Name: "api_memories_timeseries", OperationID: "get_memories_timeseries", Methods: []string{"GET"}, Allow: "GET",
 		Path: "/v1/default/banks/{bank_id}/stats/memories-timeseries", Template: "/v1/default/banks/{bank_id}/stats/memories-timeseries", Regex: "^/v1/default/banks/(?P<bank_id>[^/]+)/stats/memories\\-timeseries$", InSchema: true, StatusCode: 0,
 		ResponseModel: "MemoriesTimeseriesResponse", BodyModel: "", Query: []string{"period", "time_field"}, PathParams: []string{"bank_id"},

@@ -42,7 +42,7 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 40	POST	/v1/default/banks/{bank_id}/reflect	api_reflect	reflect	true	200	ReflectResponse	5	implemented
 41	GET	/v1/default/banks	api_list_banks	list_banks	true	200	BankListResponse	1	implemented
 42	GET	/v1/default/banks/{bank_id}/stats	api_stats	get_agent_stats	true	200	BankStatsResponse	1	implemented
-43	POST	/v1/default/banks/{bank_id}/health/llm	api_bank_llm_health	test_bank_llm	true	200	BankLlmHealthResponse	1	partial
+43	POST	/v1/default/banks/{bank_id}/health/llm	api_bank_llm_health	test_bank_llm	true	200	BankLlmHealthResponse	1	implemented
 44	GET	/v1/default/banks/{bank_id}/stats/memories-timeseries	api_memories_timeseries	get_memories_timeseries	true	200	MemoriesTimeseriesResponse	1	implemented
 45	GET	/v1/default/banks/{bank_id}/entities	api_list_entities	list_entities	true	200	EntityListResponse	1	implemented
 46	GET	/v1/default/banks/{bank_id}/observations/tree	api_get_observation_tree	get_observation_tree	true	200	ObservationTreeFolder	4	implemented

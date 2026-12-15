@@ -1,0 +1,10 @@
+{"id": "hl-version", "method": "GET", "path": "/v1/version"}
+{"id": "hl-missing-bank", "method": "POST", "path": "/v1/default/banks/hl-missing/health/llm", "ignore": ["latency_ms"]}
+{"id": "hl-create-bank", "method": "PUT", "path": "/v1/default/banks/hl-bank", "json": {}}
+{"id": "hl-bank", "method": "POST", "path": "/v1/default/banks/hl-bank/health/llm", "ignore": ["latency_ms"]}
+{"id": "hl-bank-ignored", "method": "POST", "path": "/v1/default/banks/hl-bank/health/llm?x=1", "ignore": ["latency_ms"]}
+{"id": "hl-bank-body", "method": "POST", "path": "/v1/default/banks/hl-bank/health/llm", "json": {"operations": ["retain"]}, "ignore": ["latency_ms"]}
+{"id": "hl-bank-wrongkey", "method": "POST", "path": "/v1/default/banks/hl-bank/health/llm", "headers": {"Authorization": "Bearer wrong-key"}, "ignore": ["latency_ms"]}
+{"id": "hl-alias", "method": "POST", "path": "/v1/default/banks/hl-bank/aliases", "json": {"alias": "hl-alias"}}
+{"id": "hl-by-alias", "method": "POST", "path": "/v1/default/banks/hl-alias/health/llm", "ignore": ["latency_ms"]}
+{"id": "hl-get", "method": "GET", "path": "/v1/default/banks/hl-bank/health/llm"}

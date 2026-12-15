@@ -2672,3 +2672,9 @@ internal/llm/none.LLM	engine/providers/none_llm.py:26	P2.34
 internal/llm/none.NotAvailableError	engine/providers/none_llm.py:20	P2.34
 internal/llm/providers.New	engine/llm_wrapper.py:714	P2.34
 cmd/hindsight-api.findDotenv	config.py:53	P6.0
+internal/llmhealth.ProbeTimeout	engine/memory_engine.py:444	P1.22b
+internal/llmhealth.IsAuthError	engine/memory_engine.py:487	P1.22b
+internal/llmhealth.Result	engine/memory_engine.py:512	P1.22b
+internal/llmhealth.probe	engine/memory_engine.py:17570	P1.22b
+internal/llmhealth.Check	engine/memory_engine.py:17590	P1.22b
+internal/llmhealth.Operations	engine/memory_engine.py:3240	P1.22b

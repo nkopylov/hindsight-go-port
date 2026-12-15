@@ -5,9 +5,14 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi"
+	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/errmap"
+	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/providers"
+	"github.com/nkopylov/hindsight-go-port/internal/llmhealth"
 )
 
 //go:generate sh -c "../../../.venv-ref/bin/python -I assets/gen_template_schema.py > assets/bank-template-schema.json"
@@ -87,10 +92,30 @@ func (s *Server) getAttachment(w http.ResponseWriter, r *http.Request, b *bindin
 	errmap.Write(w, errmap.New(http.StatusNotFound, "Attachment not found"))
 }
 
-func (s *Server) bankLLMHealth(w http.ResponseWriter, _ *http.Request, _ *binding.Bound) {
+func (s *Server) bankLLMHealth(w http.ResponseWriter, r *http.Request, b *binding.Bound) {
 	if !s.d.Config.Static.EnableBankLLMHealth {
 		errmap.Write(w, errmap.New(http.StatusNotFound, "Bank LLM health check is disabled. Set HINDSIGHT_API_ENABLE_BANK_LLM_HEALTH=true to enable."))
 		return
 	}
-	errmap.Write(w, errmap.New(http.StatusNotImplemented, "Not implemented yet"))
+	bankID, _ := b.Values["bank_id"].(string)
+	e := s.d.Engine
+	if _, err := e.Authenticate(r.Context(), RequestContext(r)); err != nil {
+		WriteError(w, err, "POST /v1/default/banks/"+bankID+"/health/llm")
+		return
+	}
+	rec := s.llmTrace()
+	ops := llmhealth.Operations(e.Config, func(c *config.Config, timeout *float64) (llm.Interface, error) {
+		impl, _, _, err := providers.New(c, timeout, e.Clock, rec)
+		return impl, err
+	})
+	resp := apiresp.BankLlmHealthResponse{BankID: bankID, Operations: []apiresp.LlmOperationHealth{}}
+	for _, res := range llmhealth.Check(r.Context(), ops) {
+		op := apiresp.LlmOperationHealth{Operation: res.Operation, Ok: res.OK, Status: res.Status}
+		if res.LatencyMs != nil {
+			ms := apiresp.Float(*res.LatencyMs)
+			op.LatencyMs = &ms
+		}
+		resp.Operations = append(resp.Operations, op)
+	}
+	writeModel(w, resp)
 }
