@@ -1,0 +1,109 @@
+package main
+
+import (
+	"bytes"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func checkConfig(t *testing.T, args ...string) (int, string) {
+	t.Helper()
+	var out bytes.Buffer
+	code := runCheckConfig(args, []string{"HINDSIGHT_API_LLM_PROVIDER=bogus"}, &out, &out)
+	return code, out.String()
+}
+
+func writeFile(t *testing.T, path, body string) string {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+func TestCheckConfigProdEnv(t *testing.T) {
+	prod := filepath.Join("..", "..", "testdata", "prod.env")
+	goEnv := filepath.Join("..", "..", "deploy", "familyclaw", "env", "hindsight-go.env")
+	for _, args := range [][]string{
+		{"--env-file", prod},
+		{"--env-file", prod, "--env-file", goEnv},
+		{"--env-file", prod, "--env-file", goEnv, "--working-dir", t.TempDir()},
+	} {
+		if code, out := checkConfig(t, args...); code != 0 || !strings.Contains(out, "check-config: ok") {
+			t.Errorf("%v: exit %d\n%s", args, code, out)
+		}
+	}
+	if code := run([]string{"check-config", "--env-file", prod}, nil, io.Discard); code != 0 {
+		t.Errorf("run check-config: exit %d", code)
+	}
+}
+
+func TestCheckConfigRefusals(t *testing.T) {
+	dir := t.TempDir()
+	base := "HINDSIGHT_API_LLM_PROVIDER=openrouter\nHINDSIGHT_API_LLM_API_KEY=placeholder\n" +
+		"HINDSIGHT_API_EMBEDDINGS_PROVIDER=openrouter\nHINDSIGHT_API_EMBEDDINGS_OPENROUTER_MODEL=openai/text-embedding-3-small\n" +
+		"HINDSIGHT_API_ENABLE_RERANKING=false\n"
+	for name, c := range map[string]struct {
+		env  string
+		want string
+	}{
+		"flashrank enabled": {base + "HINDSIGHT_API_RERANKER_PROVIDER=flashrank\nHINDSIGHT_API_ENABLE_RERANKING=true\n", "flashrank"},
+		"local reranker":    {"HINDSIGHT_API_LLM_PROVIDER=openrouter\nHINDSIGHT_API_LLM_API_KEY=placeholder\n", "local"},
+		"unknown llm":       {"HINDSIGHT_API_LLM_PROVIDER=nope\n", "nope"},
+		"claim needs id":    {base + "HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY=true\n", "HINDSIGHT_API_WORKER_ID"},
+		"serve mcp":         {base + "HINDSIGHT_GO_SERVE_MCP=maybe\n", "HINDSIGHT_GO_SERVE_MCP"},
+		"bad port":          {base + "HINDSIGHT_API_PORT=x\n", "invalid literal for int()"},
+	} {
+		f := writeFile(t, filepath.Join(dir, strings.ReplaceAll(name, " ", "-")+".env"), c.env)
+		code, out := checkConfig(t, "--env-file", f)
+		if code == 0 || !strings.Contains(out, c.want) {
+			t.Errorf("%s: exit %d, want != 0 and %q in\n%s", name, code, c.want, out)
+		}
+	}
+	if code, _ := checkConfig(t, "--env-file", filepath.Join(dir, "missing.env")); code == 0 {
+		t.Error("missing env file: exit 0")
+	}
+}
+
+func TestCheckConfigDotenv(t *testing.T) {
+	prod := filepath.Join("..", "..", "testdata", "prod.env")
+	root := t.TempDir()
+	wd := filepath.Join(root, "srv", "hindsight")
+	if err := os.MkdirAll(wd, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if code, out := checkConfig(t, "--env-file", prod, "--working-dir", wd); code != 0 {
+		t.Fatalf("no .env: exit %d\n%s", code, out)
+	}
+	writeFile(t, filepath.Join(root, "srv", ".env"),
+		"# comment\nexport HINDSIGHT_API_LLM_MODEL=secret-model-value\nHINDSIGHT_API_PORT = 9999\n\nnot a pair\n")
+	code, out := checkConfig(t, "--env-file", prod, "--working-dir", wd)
+	if code == 0 {
+		t.Fatalf(".env in a parent: exit 0\n%s", out)
+	}
+	for _, want := range []string{filepath.Join(root, "srv", ".env"), "HINDSIGHT_API_LLM_MODEL", "HINDSIGHT_API_PORT"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("output lacks %q:\n%s", want, out)
+		}
+	}
+	if strings.Contains(out, "secret-model-value") || strings.Contains(out, "9999") {
+		t.Errorf("output shows a .env value:\n%s", out)
+	}
+}
+
+func TestParseEnvFile(t *testing.T) {
+	got, err := parseEnvFile([]byte("# c\n; c\nA=1\n B = two words \nC=\"\"\nD='q'\nE=\"x=y\"\nnoeq\nA=3\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"A=1", "B=two words", "C=", "D=q", "E=x=y", "A=3"}
+	if strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}

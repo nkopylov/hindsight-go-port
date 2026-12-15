@@ -2668,3 +2668,4 @@ internal/llm/gemini.apiSchema	google/genai/_transformers.py:658	P2.14
 internal/llm/gemini.settings	google/genai/models.py:1308	P2.14
 internal/llm/gemini.apiError	google/genai/errors.py:62	P2.14
 internal/llm.WithSafetySettings	engine/llm_wrapper.py:2107	P2.14
+cmd/hindsight-api.findDotenv	config.py:53	P6.0

@@ -66,6 +66,9 @@ func run(args, environ []string, stderr io.Writer) int {
 	if len(args) > 0 && args[0] == "worker" {
 		return runWorker(args[1:], environ, os.Stdout, stderr)
 	}
+	if len(args) > 0 && args[0] == "check-config" {
+		return runCheckConfig(args[1:], environ, os.Stdout, stderr)
+	}
 	started := clock.MonoNow()
 	cfg, err := loadConfig(environ)
 	if err != nil {
