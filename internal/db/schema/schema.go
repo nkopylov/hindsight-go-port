@@ -45,6 +45,10 @@ type Options struct {
 	Dim int
 	// RunMigrations is HINDSIGHT_API_RUN_MIGRATIONS_ON_STARTUP; false verifies only (DV-17).
 	RunMigrations bool
+	// Overlay is the migration chain; nil is the embedded one (DefaultOverlay).
+	Overlay *Overlay
+	// OnApply, when set, is called after each migration file is applied.
+	OnApply func(schema, file string)
 }
 
 // OptionsFromConfig is the server's startup: the configured schema at the model's dimension.
@@ -71,25 +75,32 @@ type Action string
 const (
 	Bootstrapped Action = "bootstrap"
 	Verified     Action = "verify"
+	Upgraded     Action = "upgrade"
 )
 
 // RevisionError refuses a schema whose alembic_version is not missing and not the head.
 type RevisionError struct {
 	Schema   string
 	Versions []string
+	// Head is the revision the server expects; empty is the 1.3.0 head.
+	Head string
 }
 
 func (e *RevisionError) Error() string {
+	head := e.Head
+	if head == "" {
+		head = headRevision
+	}
 	switch {
 	case len(e.Versions) == 1 && olderRevisions[e.Versions[0]]:
 		return fmt.Sprintf("schema %q is at alembic revision %s, older than hindsight-api 1.3.0 (%s); run hindsight-api 1.3.0 once to migrate it, then start the Go server",
-			e.Schema, e.Versions[0], headRevision)
+			e.Schema, e.Versions[0], head)
 	case len(e.Versions) == 1:
 		return fmt.Sprintf("schema %q is at alembic revision %s, which hindsight-api 1.3.0 does not know (head %s); refusing to start",
-			e.Schema, e.Versions[0], headRevision)
+			e.Schema, e.Versions[0], head)
 	default:
 		return fmt.Sprintf("schema %q has %d rows in alembic_version (%s); hindsight-api 1.3.0 expects exactly one (%s); refusing to start",
-			e.Schema, len(e.Versions), strings.Join(e.Versions, ", "), headRevision)
+			e.Schema, len(e.Versions), strings.Join(e.Versions, ", "), head)
 	}
 }
 
@@ -121,13 +132,18 @@ func Startup(ctx context.Context, url string, o Options) ([]Action, error) {
 		return nil, err
 	}
 	defer func() { _ = conn.Close(context.WithoutCancel(ctx)) }()
+	if o.Overlay == nil {
+		if o.Overlay, err = DefaultOverlay(); err != nil {
+			return nil, err
+		}
+	}
 	var actions []Action
 	for _, s := range o.Schemas {
 		var a Action
 		if o.RunMigrations {
 			a, err = migrate(ctx, conn, s, o)
 		} else {
-			a, err = verifyOnly(ctx, conn, s, o.Dim)
+			a, err = verifyOnly(ctx, conn, s, o.Dim, o.Overlay.Head())
 		}
 		if err != nil {
 			return actions, err
@@ -151,19 +167,36 @@ func migrate(ctx context.Context, conn *pgx.Conn, schema string, o Options) (a A
 	if err != nil {
 		return "", err
 	}
+	ov := o.Overlay
+	from := headRevision
+	var pending []Migration
 	switch {
 	case !exists:
+		if ov.Base != headRevision {
+			return "", fmt.Errorf("schema %q has no alembic_version; the migration chain starts at %s, so it cannot be bootstrapped at %s", schema, ov.Base, headRevision)
+		}
 		if err := bootstrap(ctx, conn, schema, o); err != nil {
 			return "", err
 		}
-		a = Bootstrapped
-	case len(versions) == 1 && versions[0] == headRevision:
+		pending, a = ov.Migrations, Bootstrapped
+	case len(versions) == 1 && versions[0] == ov.Head():
+		a = Verified
+	case len(versions) == 1:
+		var ok bool
+		if pending, ok = ov.Pending(versions[0]); !ok {
+			return "", &RevisionError{Schema: schema, Versions: versions, Head: ov.Head()}
+		}
+		from, a = versions[0], Upgraded
+	default:
+		return "", &RevisionError{Schema: schema, Versions: versions, Head: ov.Head()}
+	}
+	if err := ov.apply(ctx, conn, schema, from, pending, ddl.Params{Schema: fq.Quote(schema), Dim: bootstrapDim(o.Dim)}, o.OnApply); err != nil {
+		return "", err
+	}
+	if a != Bootstrapped || len(pending) > 0 {
 		if err := verify(ctx, conn, schema); err != nil {
 			return "", err
 		}
-		a = Verified
-	default:
-		return "", &RevisionError{Schema: schema, Versions: versions}
 	}
 	if err := ensureEmbeddingDimension(ctx, conn, schema, o.Dim); err != nil {
 		return "", err
@@ -176,7 +209,7 @@ func migrate(ctx context.Context, conn *pgx.Conn, schema string, o Options) (a A
 
 // verifyOnly is startup without migrations: a schema at head with the 1.3.0 catalog at the
 // model's dimension, nothing to rebuild; no DDL and no lock.
-func verifyOnly(ctx context.Context, conn *pgx.Conn, schema string, dim int) (Action, error) {
+func verifyOnly(ctx context.Context, conn *pgx.Conn, schema string, dim int, head string) (Action, error) {
 	versions, exists, err := revision(ctx, conn, schema)
 	if err != nil {
 		return "", err
@@ -184,8 +217,8 @@ func verifyOnly(ctx context.Context, conn *pgx.Conn, schema string, dim int) (Ac
 	if !exists {
 		return "", &NotMigratedError{Schema: schema}
 	}
-	if len(versions) != 1 || versions[0] != headRevision {
-		return "", &RevisionError{Schema: schema, Versions: versions}
+	if len(versions) != 1 || versions[0] != head {
+		return "", &RevisionError{Schema: schema, Versions: versions, Head: head}
 	}
 	if err := verify(ctx, conn, schema); err != nil {
 		return "", err
@@ -291,8 +324,7 @@ func revision(ctx context.Context, conn *pgx.Conn, schema string) ([]string, boo
 	return versions, true, err
 }
 
-// bootstrap creates the schema from the embedded DDL in one transaction. A dimension over the
-// HNSW limit is created at the migrations' 384 so the dimension step fails as the reference does.
+// bootstrap creates the schema from the embedded DDL in one transaction.
 func bootstrap(ctx context.Context, conn *pgx.Conn, schema string, o Options) error {
 	slog.Info(fmt.Sprintf("Bootstrapping schema '%s' at revision %s (dimension %d)", schema, headRevision, o.Dim))
 	for _, ext := range []string{"pg_trgm", "btree_gin"} {
@@ -304,11 +336,7 @@ func bootstrap(ctx context.Context, conn *pgx.Conn, schema string, o Options) er
 	if err := conn.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'invalidated_mu_document_fkey')").Scan(&fkTaken); err != nil {
 		return err
 	}
-	dim := o.Dim
-	if dim > hnswMaxDim {
-		dim = migrationsDim
-	}
-	p := ddl.Params{Schema: fq.Quote(schema), Dim: dim, DocFK: !fkTaken}
+	p := ddl.Params{Schema: fq.Quote(schema), Dim: bootstrapDim(o.Dim), DocFK: !fkTaken}
 	var sql strings.Builder
 	sql.WriteString("CREATE SCHEMA IF NOT EXISTS " + p.Schema + ";\n")
 	if schema == o.Configured {
@@ -333,4 +361,13 @@ func bootstrap(ctx context.Context, conn *pgx.Conn, schema string, o Options) er
 		return fmt.Errorf("schema %q: bootstrap: %w", schema, err)
 	}
 	return tx.Commit(ctx)
+}
+
+// bootstrapDim is the dimension the DDL is rendered at: one over the HNSW limit is created at the
+// migrations' 384 so the dimension step fails as the reference does.
+func bootstrapDim(dim int) int {
+	if dim > hnswMaxDim {
+		return migrationsDim
+	}
+	return dim
 }

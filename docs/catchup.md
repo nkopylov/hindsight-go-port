@@ -86,10 +86,33 @@ are 0. Mapping rows go into `docs/port-map.tsv`, and accepted mismatches into `d
 
 ## 5. Migrations
 
-Write the SQL by hand: `migrations/<NNNN>_<revision>.sql` (P6.20). Then run the G1.3 matrix against Python of the
-new version. The dumps must be equal, and Python must start on the database Go migrated with 0
-`Running upgrade`. After the first migration Go accepts, Python 1.3.0 can no longer be the rollback target
-(phase-6 Appendix A p.10, DV6-10).
+Each new alembic revision becomes one hand-written file, `internal/db/schema/migrations/<NNNN>_<revision>.sql`
+(P6.20, DV6-10), numbered from 0001 without gaps in the order of the chain (the `upstreamdiff` report lists the
+revisions parents first). The file is a `text/template` of `ddl.Params`: write `{{.Schema}}.<table>` where the
+revision writes `{schema}<table>` (`{{.Dim}}` is the dimension the schema was bootstrapped at). Copy the
+revision's PostgreSQL statements verbatim and in order, including steps whose effect a later revision undoes
+(a column added and then dropped): the catalog keeps the trace and the dump must match.
+
+- At startup Go takes the migration lock, reads `alembic_version` and applies the files after it. Consecutive
+  files share one transaction, as alembic runs them, and each is followed by alembic's `UPDATE alembic_version`.
+  A failure rolls them all back. A fresh schema is bootstrapped at `kbtok1a2b3c4` and then takes the whole chain.
+  A revision outside the chain is still refused (DV-01, DV-02).
+- A revision that uses `CREATE/DROP INDEX CONCURRENTLY` (alembic `autocommit_block`) gets the line
+  `-- hs:no-transaction`. Such a file commits the work before it and runs statement by statement in autocommit,
+  so it must be safe to run again (`IF [NOT] EXISTS`).
+- The bootstrap templates and `ddl.Head` stay at `kbtok1a2b3c4`, the base of the chain. After the chain Go
+  verifies the catalog against `internal/db/schema/expected.fingerprint`, which today describes `kbtok1a2b3c4`.
+  With the first real migration it must describe the chain head: regenerate it from schemas the new reference
+  migrated. `tools/schemasnap` accepts only `kbtok1a2b3c4` today, so extend it in that cycle to write the
+  fingerprint alone for the chain head.
+- Checks: the overlay rehearsal for the new range (see `go run ./tools/schemagate -rehearse-overlay
+  v1.2.1..v1.3.0`, whose files are in `testdata/schema/rehearsal-1.2.1/`): it migrates a database with the old
+  reference, applies the files, and compares the canonical dump with a database the new reference migrated,
+  both dumped by the same `pg_dump`. Then run the G1.3 matrix against Python of the new version. Python must
+  start on the database Go migrated with 0 `Running upgrade`.
+
+After the first migration Go accepts, Python 1.3.0 can no longer be the rollback target (phase-6 Appendix A p.10,
+DV6-10).
 
 ## 6. Gates
 

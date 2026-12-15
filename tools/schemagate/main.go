@@ -15,6 +15,8 @@
 //	    refused.
 //
 //	go run ./tools/schemagate [-matrix full|quick] [-keep] [-run-dir DIR]
+//
+// With -rehearse-overlay FROM..TO it instead rehearses the migration overlay (rehearse.go).
 package main
 
 import (
@@ -60,13 +62,19 @@ func main() {
 	matrix := flag.String("matrix", "full", "full or quick (1536, public, 1 bank; 2 concurrent runs)")
 	keep := flag.Bool("keep", false, "keep the run directory")
 	runDir := flag.String("run-dir", "runs/schemagate", "scratch directory (removed first)")
+	rehearse := flag.String("rehearse-overlay", "", "FROM..TO: rehearse the overlay in testdata/schema/rehearsal-FROM (e.g. v1.2.1..v1.3.0)")
 	flag.Parse()
 	if *matrix != "full" && *matrix != "quick" {
 		fmt.Fprintln(os.Stderr, "schemagate: -matrix must be full or quick")
 		os.Exit(2)
 	}
 	g := &gate{}
-	err := g.run(*matrix == "full", *runDir)
+	var err error
+	if *rehearse != "" {
+		err = g.rehearseOverlay(*rehearse, *runDir)
+	} else {
+		err = g.run(*matrix == "full", *runDir)
+	}
 	if err == nil && !*keep && len(g.failed) == 0 {
 		_ = os.RemoveAll(g.runDir)
 	} else if g.runDir != "" {
@@ -100,30 +108,7 @@ func (g *gate) check(cell string, ok bool, format string, args ...any) {
 
 func (g *gate) run(full bool, runDir string) (err error) {
 	ctx := context.Background()
-	if g.root, err = os.Getwd(); err != nil {
-		return err
-	}
-	if _, err := os.Stat(filepath.Join(g.root, "go.mod")); err != nil {
-		return fmt.Errorf("run from the repository root: %w", err)
-	}
-	if g.pgBin, err = pgctl.FindBinDir(); err != nil {
-		return err
-	}
-	g.runDir = filepath.Join(g.root, runDir)
-	if err := os.RemoveAll(g.runDir); err != nil {
-		return err
-	}
-	g.r = &schemaref.Runner{Py: schemaref.RefPython(g.root), Dir: filepath.Join(g.runDir, "py")}
-	port, err := pgctl.FreePort()
-	if err != nil {
-		return err
-	}
-	cfg := pgctl.Config{BinDir: g.pgBin, DataDir: filepath.Join(g.runDir, "pgdata"), Port: port,
-		ConfFile: filepath.Join(g.root, "harness", "pg", "postgresql.exact.conf"), LogPath: filepath.Join(g.runDir, "postgres.log")}
-	if err := pgctl.Initdb(ctx, cfg); err != nil {
-		return err
-	}
-	if g.srv, err = pgctl.Start(ctx, cfg); err != nil {
+	if err := g.setup(ctx, runDir); err != nil {
 		return err
 	}
 	defer func() { _ = g.srv.Stop() }()
@@ -152,6 +137,35 @@ func (g *gate) run(full bool, runDir string) (err error) {
 		fmt.Printf("== %s: %.1fs\n", s.name, clock.Since(start).Seconds())
 	}
 	return nil
+}
+
+// setup starts a throwaway cluster in a fresh run directory.
+func (g *gate) setup(ctx context.Context, runDir string) (err error) {
+	if g.root, err = os.Getwd(); err != nil {
+		return err
+	}
+	if _, err := os.Stat(filepath.Join(g.root, "go.mod")); err != nil {
+		return fmt.Errorf("run from the repository root: %w", err)
+	}
+	if g.pgBin, err = pgctl.FindBinDir(); err != nil {
+		return err
+	}
+	g.runDir = filepath.Join(g.root, runDir)
+	if err := os.RemoveAll(g.runDir); err != nil {
+		return err
+	}
+	g.r = &schemaref.Runner{Py: schemaref.RefPython(g.root), Dir: filepath.Join(g.runDir, "py")}
+	port, err := pgctl.FreePort()
+	if err != nil {
+		return err
+	}
+	cfg := pgctl.Config{BinDir: g.pgBin, DataDir: filepath.Join(g.runDir, "pgdata"), Port: port,
+		ConfFile: filepath.Join(g.root, "harness", "pg", "postgresql.exact.conf"), LogPath: filepath.Join(g.runDir, "postgres.log")}
+	if err := pgctl.Initdb(ctx, cfg); err != nil {
+		return err
+	}
+	g.srv, err = pgctl.Start(ctx, cfg)
+	return err
 }
 
 var dbSeq struct {

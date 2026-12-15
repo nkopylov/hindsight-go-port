@@ -4,13 +4,15 @@ python -I ref.py migrate URL SCHEMA DIM      run_migrations_for_schemas as Memor
 python -I ref.py create-bank URL SCHEMA BANK the lazy bank create (row + per-bank vector indexes)
 python -I ref.py delete-bank URL SCHEMA BANK the bank row delete, then the per-bank index drop
 
-The server env comes from the caller. Logs go to stderr at INFO; the last stdout line is JSON:
+The server env comes from the caller; HS_REF_SRC, when set, is a source tree whose hindsight_api
+is imported instead of the installed one. Logs go to stderr at INFO; the last stdout line is JSON:
 {"ok": true} or {"error": str(exc), "type": ...}.
 """
 
 import asyncio
 import json
 import logging
+import os
 import sys
 
 
@@ -76,6 +78,8 @@ async def delete_bank(url: str, schema: str, bank: str) -> None:
 def main() -> None:
     logging.basicConfig(level=logging.INFO, stream=sys.stderr, format="%(levelname)s %(name)s: %(message)s")
     cmd, url, schema, arg = sys.argv[1:5]
+    if os.environ.get("HS_REF_SRC"):
+        sys.path.insert(0, os.environ["HS_REF_SRC"])
     try:
         if cmd == "migrate":
             migrate(url, schema, int(arg))

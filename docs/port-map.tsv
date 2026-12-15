@@ -2679,3 +2679,6 @@ internal/llmhealth.Result	engine/memory_engine.py:512	P1.22b
 internal/llmhealth.probe	engine/memory_engine.py:17570	P1.22b
 internal/llmhealth.Check	engine/memory_engine.py:17590	P1.22b
 internal/llmhealth.Operations	engine/memory_engine.py:3240	P1.22b
+internal/db/schema.LoadOverlay	alembic/env.py:162	P6.20
+internal/db/schema.Overlay.Pending	migrations.py:335	P6.20
+internal/db/schema.Overlay.apply	alembic/env.py:202	P6.20
