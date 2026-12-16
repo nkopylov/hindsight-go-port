@@ -3,7 +3,7 @@
 **G2-full is green twice in a row.** `scripts/gate/phase2.sh --full --twice --private --jobs 2` ran all 10 gates in
 both passes with every result cache off, on the committed tree `95dae945` (0 modified tracked files at the start and
 the end), and the two summaries are equal. G2.2 ran at the gate's N of 1e5; the plan's single 1e6 run before the
-closure is reported in `docs/reports/phase-2/P2.39.md`.
+closure has not finished yet (`docs/reports/phase-2/P2.39.md`), so the phase is not closed until it has.
 
 ## Acceptance run
 
@@ -109,6 +109,7 @@ P5.32 closed both.
 
 ## Open issues and assumptions
 
+- **Open:** the single 1e6 G2.2 run, and the evidence for H-66 (RM13). Both are described in `phase-2/P2.39.md`.
 - No pending scenario is left in G2.3 or G2.4: the retain modes, memory defense, curation and reprocess all run.
 - G2.6 leaves out RF07 (H-65) and RM13 (H-66): concurrent child retains race on the real clock in Python too.
 - The Anthropic and Gemini providers have never called the real APIs; they are checked against the installed Python
