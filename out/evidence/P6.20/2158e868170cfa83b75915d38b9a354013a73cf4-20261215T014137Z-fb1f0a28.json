@@ -1,0 +1,41 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.20",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "go",
+    "test",
+    "-tags",
+    "integration",
+    "./internal/db/schema/...",
+    "-count=1"
+  ],
+  "cwd": ".",
+  "head": "2158e868170cfa83b75915d38b9a354013a73cf4",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "bin",
+    "out/"
+  ],
+  "head_end": "2158e868170cfa83b75915d38b9a354013a73cf4",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "bin",
+    "out/"
+  ],
+  "start": "2026-12-15T01:41:37Z",
+  "end": "2026-12-15T01:42:15Z",
+  "duration_s": 38,
+  "exit_code": 0,
+  "output_lines": 4,
+  "output_tail": "ok  \tgithub.com/nkopylov/hindsight-go-port/internal/db/schema\t37.718s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/db/schema/catalog\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/db/schema/ddl\t0.566s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/db/schema/internal/genrevs\t[no test files]\n",
+  "summaries": []
+}

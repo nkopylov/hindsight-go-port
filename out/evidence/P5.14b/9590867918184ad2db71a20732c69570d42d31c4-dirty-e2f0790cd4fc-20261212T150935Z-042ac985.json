@@ -1,0 +1,45 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.14b",
+  "command": [
+    "go",
+    "run",
+    "./tools/specdiff",
+    "-observed",
+    "out/p514b/httpdiff-pg"
+  ],
+  "cwd": ".",
+  "head": "9590867918184ad2db71a20732c69570d42d31c4",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "internal/observationtree/",
+    "out/",
+    "tools/pyoracle/ns_obstree.py",
+    "tools/pyoracle/obstree_server.py"
+  ],
+  "head_end": "9590867918184ad2db71a20732c69570d42d31c4",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "internal/observationtree/",
+    "out/",
+    "tools/pyoracle/ns_obstree.py",
+    "tools/pyoracle/obstree_server.py"
+  ],
+  "start": "2026-12-12T15:09:35Z",
+  "end": "2026-12-12T15:09:35Z",
+  "duration_s": 0,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "specdiff: 0 route-table violations; 300 observations, 300 checked on 8 operations (294 bodies validated, 0 unrouted), 0 violations\n",
+  "summaries": []
+}

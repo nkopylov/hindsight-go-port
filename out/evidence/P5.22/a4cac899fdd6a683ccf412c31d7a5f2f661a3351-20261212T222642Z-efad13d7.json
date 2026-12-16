@@ -1,0 +1,51 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.22",
+  "command": [
+    "scripts/gates/phase5a.sh",
+    "--only",
+    "G5.3"
+  ],
+  "cwd": ".",
+  "head": "a4cac899fdd6a683ccf412c31d7a5f2f661a3351",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "a4cac899fdd6a683ccf412c31d7a5f2f661a3351",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T22:26:42Z",
+  "end": "2026-12-12T22:56:15Z",
+  "duration_s": 1773,
+  "exit_code": 1,
+  "output_lines": 26,
+  "output_tail": "R01-low-observations: green\nR02-mid-fresh-pages: green\nR03-high-expand-read: green\nR04-directives: green\nR05-absent-before-recall: green\nR06-search-first: green\nR07-invented-tool: green\nR08-format-reask: green\nR09-compaction: green\nR10-map-reduce: green\nR11-empty-done: FAILED python replay (log runs/p5/gate-5a/G5.3/python-R11-empty-done.log)\nR12-length-rewrite: green\nR13-structured: green\nR14-iteration-cap: green\nR15-llm-errors: green\nR16-embedding-fails: green\nR17-tags: green\nR18-output-language: green\nR19-mission-disposition: green\nR20-missing-bank: green\nR21-pending-consolidation: green\nS20-reflect: green\nN02-reflect-mm-directives: green\nphase5a: G5.3   fail  failed: R11 (see runs/p5/gate-5a/G5.3/replay.txt)\nrecording cost: $0.022544954999999995 (runs/p5/recording-cost.json)\nphase5a: 0/1 gates green, failed: G5.3 (summary runs/p5/gate-5a/summary.json)\n",
+  "summaries": [
+    {
+      "path": "runs/p5/gate-5a/summary.json",
+      "content": {
+        "gates": [
+          {
+            "gate": "G5.3",
+            "status": "fail",
+            "detail": "failed: R11 (see runs/p5/gate-5a/G5.3/replay.txt)"
+          }
+        ],
+        "passed": 0,
+        "failed": [
+          "G5.3"
+        ],
+        "oracle_n_override": null
+      }
+    }
+  ]
+}

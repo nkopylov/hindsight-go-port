@@ -1,0 +1,41 @@
+{
+  "schema": "evidence/1",
+  "task": "INF.2",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/harness/runcache-selftest.sh"
+  ],
+  "cwd": ".",
+  "head": "3f910783b0ab79ce8a53b1d859e1733bb275e5a9",
+  "dirty": true,
+  "diff_sha256": "537204ea0ff701c04846c4b4d3dd2b43aa9673e3320bfca11a1ca99377bd15f6",
+  "changed_paths": [
+    "docs/reports/phase-4.md",
+    "docs/reports/phase-4/P4.34.md"
+  ],
+  "untracked_paths": [
+    "docs/reports/infra/INF.2.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "3f910783b0ab79ce8a53b1d859e1733bb275e5a9",
+  "dirty_end": true,
+  "diff_sha256_end": "537204ea0ff701c04846c4b4d3dd2b43aa9673e3320bfca11a1ca99377bd15f6",
+  "changed_paths_end": [
+    "docs/reports/phase-4.md",
+    "docs/reports/phase-4/P4.34.md"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/infra/INF.2.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-11T11:40:58Z",
+  "end": "2026-12-11T11:48:26Z",
+  "duration_s": 448,
+  "exit_code": 0,
+  "output_lines": 33,
+  "output_tail": "ok   1 R01-short-en-sync: hit restores 133 files byte for byte (fresh 15 s, hit 1 s)\nok   1 R01-short-en-sync: --cache-verify 1 equal\nok   2 R09-json-dialogue-short-sync: hit restores 134 files byte for byte (fresh 11 s, hit 1 s)\nok   2 R09-json-dialogue-short-sync: --cache-verify 1 equal\nok   3 R02-short-ru: hit restores 127 files byte for byte (fresh 12 s, hit 1 s)\nok   3 R02-short-ru: --cache-verify 1 equal\nok   4 R03-short-de-sync: hit restores 125 files byte for byte (fresh 13 s, hit 1 s)\nok   4 R03-short-de-sync: --cache-verify 1 equal\nok   5 R05-multichunk-de-sync: hit restores 215 files byte for byte (fresh 19 s, hit 3 s)\nok   5 R05-multichunk-de-sync: --cache-verify 1 equal\nok   6 D01-hermes-hybrid-session: hit restores 186 files byte for byte (fresh 56 s, hit 5 s)\nok   6 D01-hermes-hybrid-session: --cache-verify 1 equal\nok   7 S12-en: hit restores 67 files byte for byte (fresh 14 s, hit 1 s)\nok   7 S12-en: --cache-verify 1 equal\nok   8 S20-reflect: hit restores 63 files byte for byte (fresh 11 s, hit 1 s)\nok   8 S20-reflect: --cache-verify 1 equal\nok   9 R01-low-observations: hit restores 63 files byte for byte (fresh 11 s, hit 1 s)\nok   9 R01-low-observations: --cache-verify 1 equal\nok   10 N02-reflect-mm-directives: hit restores 66 files byte for byte (fresh 14 s, hit 1 s)\nok   10 N02-reflect-mm-directives: --cache-verify 1 equal\nok   key of a copy of the inputs equals the repository's (2e22260ebd7704aef756d1d2667389462f58523f072a7c17ebe901db81fd0d96)\nok   a changed scenario byte changes the key; reverted, the key is back\nok   a changed recording byte changes the key; reverted, the key is back\nok   a changed profile variable changes the key; reverted, the key is back\nok   a changed refpatch lock changes the key; reverted, the key is back\nok   --no-cache runs fresh and stores nothing\nok   HS_NO_CACHE=1 runs fresh and stores nothing\nok   a failed run (replay without fixtures: misses) is not stored\nok   an altered entry is served without --cache-verify, fails it and is deleted\nok   11 recall-compare --self: hit restores 13 files byte for byte\nok   11 recall-compare --self: --cache-verify 1 equal\nruncache-selftest: 10 entries, 1.1M in /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/runcache-selftest/cache\nruncache-selftest: all checks passed\n",
+  "summaries": []
+}

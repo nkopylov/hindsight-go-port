@@ -1,0 +1,31 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.2",
+  "command": [
+    "deploy/familyclaw/test/lint.sh"
+  ],
+  "cwd": ".",
+  "head": "bb7f798c79aa83e176c3d38bd2327e9432ab44a0",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "bb7f798c79aa83e176c3d38bd2327e9432ab44a0",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-11T22:08:24Z",
+  "end": "2026-12-11T22:08:25Z",
+  "duration_s": 1,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "lint: shellcheck clean\n",
+  "summaries": []
+}

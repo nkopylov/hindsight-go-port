@@ -1,0 +1,44 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.19b",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hsrun",
+    "run",
+    "--server",
+    "go",
+    "--go-bin",
+    "/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hindsight-api",
+    "--profile",
+    "exact-queue-consol",
+    "--scenario",
+    "testdata/consolidation/scenarios/P422a-stats-cache.yaml",
+    "--out",
+    "out/p519b/go"
+  ],
+  "cwd": ".",
+  "head": "2ad120c739e8365aa587e1b5da379764160c506f",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "2ad120c739e8365aa587e1b5da379764160c506f",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T16:38:48Z",
+  "end": "2026-12-12T16:42:29Z",
+  "duration_s": 221,
+  "exit_code": 0,
+  "output_lines": 43,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 7166, \"since\": \"2026-12-12T17:38:47+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/p5/replay.sh M12\"}\nheavy:   token 1: {\"pid\": 94027, \"since\": \"2026-12-12T17:38:12+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"python3 -I tools/repro/run_all.py --json out/repro.json\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 6915, \"since\": \"2026-12-12T17:39:30+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hsrun repeat --server python --runs 2 --invariants-each-step --profile exact-queue --mode replay --recordings recordings --drop-pgdata --scenario Q01-retry-500 --out /Users/dev/joy/hindsight-go\"}\nheavy:   token 1: {\"pid\": 94027, \"since\": \"2026-12-12T17:38:12+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"python3 -I tools/repro/run_all.py --json out/repro.json\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 6915, \"since\": \"2026-12-12T17:39:30+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hsrun repeat --server python --runs 2 --invariants-each-step --profile exact-queue --mode replay --recordings recordings --drop-pgdata --scenario Q01-retry-500 --out /Users/dev/joy/hindsight-go\"}\nheavy:   token 1: {\"pid\": 8808, \"since\": \"2026-12-12T17:39:35+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/p5/pages-sql.sh\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 6915, \"since\": \"2026-12-12T17:39:30+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hsrun repeat --server python --runs 2 --invariants-each-step --profile exact-queue --mode replay --recordings recordings --drop-pgdata --scenario Q01-retry-500 --out /Users/dev/joy/hindsight-go\"}\nheavy:   token 1: {\"pid\": 9035, \"since\": \"2026-12-12T17:40:17+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"python3 -I tools/repro/run_all.py --json out/repro-k1.json --only consolidation\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 8919, \"since\": \"2026-12-12T17:40:20+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"tools/tla/run.sh --spec ConsolidationTLA --check-expected tla/expected.json\"}\nheavy:   token 1: {\"pid\": 9035, \"since\": \"2026-12-12T17:40:17+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"python3 -I tools/repro/run_all.py --json out/repro-k1.json --only consolidation\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 6761, \"since\": \"2026-12-12T17:40:51+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"tools/tla/run.sh --spec QueueTLA --check-expected tla/expected.json --out /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/cold/tla\"}\nheavy:   token 1: {\"pid\": 9035, \"since\": \"2026-12-12T17:40:17+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"python3 -I tools/repro/run_all.py --json out/repro-k1.json --only consolidation\"}\nheavy: token 1 acquired after 209 s\nhsfakellm (in-process) on http://127.0.0.1:63495/v1\n== /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p519b/go/P422a-stats-cache (P422a-stats-cache, record)\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   01-restart_server\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   02-retain-bike\n     waiting: proxy_quiet=true busy=[]\n   03-retain-library\n     waiting: proxy_quiet=true busy=[]\n   04-stats-before\n   05-sql\n     waiting: proxy_quiet=true busy=[consolidation/pending]\n     waiting: proxy_quiet=false busy=[consolidation/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   06-stats-after\n   07-operations\n   08-dump\n     waiting: proxy_quiet=true busy=[]\n   sql.jsonl: 675 statements\nidentical: true, misses: 0, runs: 1, pairs: 0\nreport: /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p519b/go/report.json\n",
+  "summaries": []
+}

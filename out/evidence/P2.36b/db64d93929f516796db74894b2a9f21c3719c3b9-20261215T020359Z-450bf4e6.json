@@ -1,0 +1,65 @@
+{
+  "schema": "evidence/1",
+  "task": "P2.36b",
+  "command": [
+    "scripts/gate/phase2-goldens.sh"
+  ],
+  "cwd": ".",
+  "head": "db64d93929f516796db74894b2a9f21c3719c3b9",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "harness/systest/.venv"
+  ],
+  "head_end": "db64d93929f516796db74894b2a9f21c3719c3b9",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-15T02:03:59Z",
+  "end": "2026-12-15T02:05:53Z",
+  "duration_s": 114,
+  "exit_code": 0,
+  "output_lines": 3,
+  "output_tail": "phase2-goldens: prompts        pass  ok: 805 cases, 34 builders (21/21 required covered), 103/103 flags in both values, 805 golden files, 0 errors\nphase2-goldens: schemas        pass  check: ok\nphase2-goldens: go             pass  ?   \tgithub.com/nkopylov/hindsight-go-port/internal/operations/submit\t[no test files]\n",
+  "summaries": [
+    {
+      "path": "out/phase2-goldens/summary.json",
+      "content": {
+        "gate": "phase2-goldens",
+        "head": "db64d93929f516796db74894b2a9f21c3719c3b9",
+        "checks": 3,
+        "failed": [],
+        "results": [
+          {
+            "check": "prompts",
+            "status": "pass",
+            "log": "out/phase2-goldens/prompts.log"
+          },
+          {
+            "check": "schemas",
+            "status": "pass",
+            "log": "out/phase2-goldens/schemas.log"
+          },
+          {
+            "check": "go",
+            "status": "pass",
+            "log": "out/phase2-goldens/go.log"
+          }
+        ]
+      }
+    }
+  ]
+}

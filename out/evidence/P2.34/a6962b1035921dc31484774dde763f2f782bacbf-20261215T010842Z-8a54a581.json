@@ -1,0 +1,43 @@
+{
+  "schema": "evidence/1",
+  "task": "P2.34",
+  "command": [
+    "go",
+    "run",
+    "./cmd/hsrun",
+    "lint-corpus",
+    "corpus"
+  ],
+  "cwd": ".",
+  "head": "a6962b1035921dc31484774dde763f2f782bacbf",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "a6962b1035921dc31484774dde763f2f782bacbf",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-15T01:08:42Z",
+  "end": "2026-12-15T01:08:47Z",
+  "duration_s": 5,
+  "exit_code": 0,
+  "output_lines": 14,
+  "output_tail": "209 scenarios, 2180 steps, 49 hermes steps checked against SDK captures, 241 banks\ndogfood/: 2 scenarios\nlocomo/: 1 scenarios\np5/: 41 scenarios\npages/: 1 scenarios\nphase4/: 50 scenarios\nretain/: 59 scenarios\nretain-faults/: 10 scenarios\nretain-modes/: 13 scenarios\nsmoke/: 2 scenarios\nsynthetic/: 30 scenarios\nqueries/locomo.yaml: 61\nqueries/synthetic.yaml: 65\nok\n",
+  "summaries": []
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.21",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/p5/replay.sh",
+    "M14"
+  ],
+  "cwd": ".",
+  "head": "9f4eb990424e5d8f5a2743002b91d8176107e3b4",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "docs/reports/phase-5/P5.21.md",
+    "hindsight-api",
+    "out/",
+    "tla/ConsolidationTLA.tla",
+    "tla/cfg/K1.cfg",
+    "tla/cfg/K2.cfg",
+    "tla/cfg/K3.cfg",
+    "tla/cfg/K3s.cfg",
+    "tla/cfg/K4.cfg",
+    "tla/cfg/K5.cfg"
+  ],
+  "head_end": "9f4eb990424e5d8f5a2743002b91d8176107e3b4",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/phase-5/P5.21.md",
+    "hindsight-api",
+    "out/",
+    "tla/ConsolidationTLA.tla",
+    "tla/cfg/K1.cfg",
+    "tla/cfg/K2.cfg",
+    "tla/cfg/K3.cfg",
+    "tla/cfg/K3s.cfg",
+    "tla/cfg/K4.cfg",
+    "tla/cfg/K5.cfg"
+  ],
+  "start": "2026-12-12T14:44:30Z",
+  "end": "2026-12-12T14:45:18Z",
+  "duration_s": 48,
+  "exit_code": 0,
+  "output_lines": 106,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 37492, \"since\": \"2026-12-12T15:44:29+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hsrun run --server go --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hindsight-api --profile exact-retain-\"}\nheavy:   token 1: {\"pid\": 28130, \"since\": \"2026-12-12T15:36:36+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"tools/tla/run.sh --tla-dir /tmp/p426-w --all --no-cache --out /tmp/p426-w/out\"}\nheavy: token 0 acquired after 6 s\n== /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/replay/python/M14-templates (M14-templates, replay)\n     waiting: proxy_quiet=true busy=[]\n   01-retain-1\n     waiting: proxy_quiet=true busy=[batch_retain/pending retain/pending]\n     waiting: proxy_quiet=false busy=[batch_retain/pending retain/processing]\n     waiting: proxy_quiet=false busy=[consolidation/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   02-import-dry-run\n     waiting: proxy_quiet=true busy=[]\n   03-import-schema-refused\n     waiting: proxy_quiet=true busy=[]\n   04-import-semantic-refused\n     waiting: proxy_quiet=true busy=[]\n   05-import\n     waiting: proxy_quiet=false busy=[refresh_mental_model/pending]\n     waiting: proxy_quiet=false busy=[refresh_mental_model/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   06-import-again\n     waiting: proxy_quiet=true busy=[]\n   07-import-changed\n     waiting: proxy_quiet=false busy=[refresh_mental_model/pending]\n     waiting: proxy_quiet=false busy=[refresh_mental_model/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   08-get-full\n   09-operations\n   10-export\n   11-export-missing\n   12-restart_server\n     waiting: proxy_quiet=true busy=[]\n   13-create-bank-with-default\n     waiting: proxy_quiet=false busy=[refresh_mental_model/pending]\n     waiting: proxy_quiet=true busy=[]\n   14-export-new\n   15-get-default-model\n   16-restart_server\n     waiting: proxy_quiet=true busy=[]\n   17-reflect-missing-bank\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   18-directives-after-reflect\n   19-dump\n   20-invariants\n     waiting: proxy_quiet=true busy=[]\nidentical: true, misses: 0, runs: 1, pairs: 0\nreport: /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/replay/python/report.json\n== /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/replay/go/M14-templates (M14-templates, replay)\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   01-retain-1\n     waiting: proxy_quiet=true busy=[batch_retain/pending retain/pending]\n     waiting: proxy_quiet=false busy=[batch_retain/pending retain/processing]\n     waiting: proxy_quiet=true busy=[batch_retain/pending retain/processing]\n     waiting: proxy_quiet=false busy=[consolidation/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   02-import-dry-run\n     waiting: proxy_quiet=true busy=[]\n   03-import-schema-refused\n     waiting: proxy_quiet=true busy=[]\n   04-import-semantic-refused\n     waiting: proxy_quiet=true busy=[]\n   05-import\n     waiting: proxy_quiet=false busy=[refresh_mental_model/pending]\n     waiting: proxy_quiet=false busy=[refresh_mental_model/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   06-import-again\n     waiting: proxy_quiet=true busy=[]\n   07-import-changed\n     waiting: proxy_quiet=false busy=[refresh_mental_model/pending]\n     waiting: proxy_quiet=false busy=[refresh_mental_model/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   08-get-full\n   09-operations\n   10-export\n   11-export-missing\n   12-restart_server\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   13-create-bank-with-default\n     waiting: proxy_quiet=false busy=[refresh_mental_model/pending]\n     waiting: proxy_quiet=true busy=[]\n   14-export-new\n   15-get-default-model\n   16-restart_server\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   17-reflect-missing-bank\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   18-directives-after-reflect\n   19-dump\n   20-invariants\n     waiting: proxy_quiet=true busy=[]\nidentical: true, misses: 0, runs: 1, pairs: 0\nreport: /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/replay/go/report.json\nidentical: true, misses: 0, runs: 2, pairs: 1\nreplay M14-templates: green\n",
+  "summaries": []
+}

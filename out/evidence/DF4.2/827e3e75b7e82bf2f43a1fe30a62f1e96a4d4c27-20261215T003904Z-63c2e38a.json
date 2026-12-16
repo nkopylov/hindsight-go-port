@@ -1,0 +1,34 @@
+{
+  "schema": "evidence/1",
+  "task": "DF4.2",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/p5/mcp-e2e.sh",
+    "--front",
+    "--out",
+    "runs/df42/e2e-front"
+  ],
+  "cwd": ".",
+  "head": "827e3e75b7e82bf2f43a1fe30a62f1e96a4d4c27",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "out/"
+  ],
+  "head_end": "827e3e75b7e82bf2f43a1fe30a62f1e96a4d4c27",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "out/"
+  ],
+  "start": "2026-12-15T00:39:04Z",
+  "end": "2026-12-15T00:39:30Z",
+  "duration_s": 26,
+  "exit_code": 0,
+  "output_lines": 14,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 74825, \"since\": \"2026-12-15T01:34:23+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"out/bin/9cd055082004678006b00615/hsrun repeat --server python --profile exact-fake --mode replay --runs 2 --recordings runs/p2.34/fx --scenario RM01-verbose-ru,RM02-verbatim-de,RM03-custom-braces,RM04-chunks,RM05-provider-none,RM06-strict-schema,RM07-causal-off,RM08-optional-dims,RM09-labels-values,\"}\nheavy:   token 1: {\"pid\": 80044, \"since\": \"2026-12-15T01:39:04+0100\", \"cwd\": \"/private/tmp/hs-p214v\", \"cmd\": \"harness/scripted/record.sh M16\"}\nheavy: token 0 acquired after 15 s\npair: side A python http://127.0.0.1:62443 (db postgresql://hindsight@127.0.0.1:62434/hindsight)\npair: side B go http://127.0.0.1:62493 (db postgresql://hindsight@127.0.0.1:62482/hindsight)\nmcp-e2e hsfront: ============================== 4 passed in 1.68s ===============================\n{\n  \"side\": \"go\",\n  \"mcp_requests\": 154,\n  \"other\": 0\n}\ntrue\npair: exit 0, 9 s (/private/tmp/df42-827e3e75/runs/df42/e2e-front/pair/pair.json)\n",
+  "summaries": []
+}

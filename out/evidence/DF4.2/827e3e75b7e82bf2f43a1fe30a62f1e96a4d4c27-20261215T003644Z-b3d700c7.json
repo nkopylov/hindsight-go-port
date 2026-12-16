@@ -1,0 +1,33 @@
+{
+  "schema": "evidence/1",
+  "task": "DF4.2",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/p5/mcp-e2e.sh",
+    "--out",
+    "runs/df42/e2e"
+  ],
+  "cwd": ".",
+  "head": "827e3e75b7e82bf2f43a1fe30a62f1e96a4d4c27",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "out/"
+  ],
+  "head_end": "827e3e75b7e82bf2f43a1fe30a62f1e96a4d4c27",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "out/"
+  ],
+  "start": "2026-12-15T00:36:44Z",
+  "end": "2026-12-15T00:39:03Z",
+  "duration_s": 139,
+  "exit_code": 0,
+  "output_lines": 12,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 74825, \"since\": \"2026-12-15T01:34:23+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"out/bin/9cd055082004678006b00615/hsrun repeat --server python --profile exact-fake --mode replay --runs 2 --recordings runs/p2.34/fx --scenario RM01-verbose-ru,RM02-verbatim-de,RM03-custom-braces,RM04-chunks,RM05-provider-none,RM06-strict-schema,RM07-causal-off,RM08-optional-dims,RM09-labels-values,\"}\nheavy:   token 1: {\"pid\": 77050, \"since\": \"2026-12-15T01:36:44+0100\", \"cwd\": \"/private/tmp/hs-p214v\", \"cmd\": \"harness/scripted/record.sh M16\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 74825, \"since\": \"2026-12-15T01:34:23+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"out/bin/9cd055082004678006b00615/hsrun repeat --server python --profile exact-fake --mode replay --runs 2 --recordings runs/p2.34/fx --scenario RM01-verbose-ru,RM02-verbatim-de,RM03-custom-braces,RM04-chunks,RM05-provider-none,RM06-strict-schema,RM07-causal-off,RM08-optional-dims,RM09-labels-values,\"}\nheavy:   token 1: {\"pid\": 79007, \"since\": \"2026-12-15T01:37:49+0100\", \"cwd\": \"/private/tmp/hs-p214v\", \"cmd\": \"/private/tmp/hs-p214v/out/bin/nocache.20261215013548.RcfLEr/hsrun run --server go --go-bin /private/tmp/hs-p214v/out/bin/nocache.20261215013548.RcfLEr/hindsight-api --profile exact-gemini --mode replay --recordings runs/gg-m16-3/scripted/M16-min-interval-and-pause/fixtures --scenario M16-min-interva\"}\nheavy: token 1 acquired after 121 s\npair: side A python http://127.0.0.1:61776 (db postgresql://hindsight@127.0.0.1:61759/hindsight)\npair: side B go http://127.0.0.1:61821 (db postgresql://hindsight@127.0.0.1:61811/hindsight)\nmcp-e2e python: ============================== 4 passed in 3.56s ===============================\nmcp-e2e go: ============================== 4 passed in 1.96s ===============================\npair: exit 0, 14 s (/private/tmp/df42-827e3e75/runs/df42/e2e/pair/pair.json)\n",
+  "summaries": []
+}

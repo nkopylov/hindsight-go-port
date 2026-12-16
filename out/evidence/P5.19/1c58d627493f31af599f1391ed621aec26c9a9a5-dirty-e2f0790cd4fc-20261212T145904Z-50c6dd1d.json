@@ -1,0 +1,43 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.19",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-race",
+    "-tags",
+    "integration",
+    "./internal/mentalmodels/refresh",
+    "-count=1"
+  ],
+  "cwd": ".",
+  "head": "1c58d627493f31af599f1391ed621aec26c9a9a5",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "1c58d627493f31af599f1391ed621aec26c9a9a5",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T14:59:04Z",
+  "end": "2026-12-12T14:59:25Z",
+  "duration_s": 21,
+  "exit_code": 0,
+  "output_lines": 5,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 63239, \"since\": \"2026-12-12T15:58:52+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hsrun repeat --server python --runs 2 --profile exact-retain-mock --drop-pgdata --scenario R42-request-errors --out out/mock/R42-request-errors/py --cache /Users/dev/.cache/hindsi\"}\nheavy:   token 1: {\"pid\": 63408, \"since\": \"2026-12-12T15:59:02+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hsrun repeat --server python --runs 2 --profile exact-retain --mode replay --recordings recordings --drop-pgdata --scenario R45-hermes-fold-de --out out/replay/R45-hermes-fold-de/py --\"}\nheavy: token 0 acquired after 6 s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mentalmodels/refresh\t14.195s\n",
+  "summaries": []
+}

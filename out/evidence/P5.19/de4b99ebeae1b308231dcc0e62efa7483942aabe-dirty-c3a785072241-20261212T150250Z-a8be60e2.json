@@ -1,0 +1,50 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.19",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-tags",
+    "integration",
+    "./internal/httpapi/handlers",
+    "-run",
+    "^TestRouteTableMatchesRegistration$",
+    "-count=1"
+  ],
+  "cwd": ".",
+  "head": "de4b99ebeae1b308231dcc0e62efa7483942aabe",
+  "dirty": true,
+  "diff_sha256": "c3a785072241d82bb2bdd4f79f3a2e2e67b03f8b735dcd2c4ae3c500a8e67156",
+  "changed_paths": [
+    "docs/process/validation.md",
+    "internal/prompts/reflect/system.go"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "internal/prompts/preview/reflect.go",
+    "internal/prompts/preview/reflect_test.go",
+    "out/"
+  ],
+  "head_end": "de4b99ebeae1b308231dcc0e62efa7483942aabe",
+  "dirty_end": true,
+  "diff_sha256_end": "c3a785072241d82bb2bdd4f79f3a2e2e67b03f8b735dcd2c4ae3c500a8e67156",
+  "changed_paths_end": [
+    "docs/process/validation.md",
+    "internal/prompts/reflect/system.go"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "internal/prompts/preview/reflect.go",
+    "internal/prompts/preview/reflect_test.go",
+    "out/"
+  ],
+  "start": "2026-12-12T15:02:50Z",
+  "end": "2026-12-12T15:02:59Z",
+  "duration_s": 9,
+  "exit_code": 0,
+  "output_lines": 5,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 67995, \"since\": \"2026-12-12T16:02:34+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hsrun repeat --server python --runs 2 --profile exact-retain-mock --drop-pgdata --scenario R47-webhook-sync --out out/mock/R47-webhook-sync/py --cache /Users/dev/.cache/hindsight-\"}\nheavy:   token 1: {\"pid\": 68221, \"since\": \"2026-12-12T16:02:50+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hsrun repeat --server python --runs 2 --profile exact-retain --mode replay --recordings recordings --drop-pgdata --scenario R50-carry-tags-sync-ru --out out/replay/R50-carry-tags-sync-\"}\nheavy: token 0 acquired after 5 s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/handlers\t2.330s\n",
+  "summaries": []
+}

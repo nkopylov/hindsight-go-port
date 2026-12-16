@@ -1,0 +1,42 @@
+{
+  "schema": "evidence/1",
+  "task": "P4.13",
+  "command": [
+    "/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/767599746d0fc380f03c148f/hsrun",
+    "compare",
+    "out/p413b/python/M03-cron-refresh",
+    "out/p413b/go/M03-cron-refresh"
+  ],
+  "cwd": ".",
+  "head": "94949a686761714586854f10b14a49e67645c9cd",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "docs/reports/phase-4/P4.13.md",
+    "hindsight-api",
+    "out/",
+    "tools/mcpcapture/"
+  ],
+  "head_end": "94949a686761714586854f10b14a49e67645c9cd",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/phase-4/P4.13.md",
+    "hindsight-api",
+    "out/",
+    "tools/mcpcapture/"
+  ],
+  "start": "2026-12-12T10:36:54Z",
+  "end": "2026-12-12T10:36:55Z",
+  "duration_s": 1,
+  "exit_code": 1,
+  "output_lines": 1,
+  "output_tail": "hsrun: open out/p413b/go/M03-cron-refresh/run.json: no such file or directory\n",
+  "summaries": []
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.5",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "env",
+    "HS_ORACLE=1",
+    "go",
+    "test",
+    "-tags",
+    "oracle",
+    "-p",
+    "3",
+    "-count=1",
+    "-timeout",
+    "90m",
+    "-v",
+    "./internal/doc",
+    "-run",
+    "TestOracle/(ParseDelta|Apply|Correction|Unreachable)",
+    "-oracle.n=1000000"
+  ],
+  "cwd": ".",
+  "head": "6f9f68eed77d43deaf459408be2a85dadc4b4432",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "docs/reports/phase-5/P5.5.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "d39320eff81f24a12c146c4f30180bfb9c700326",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/phase-5/P5.5.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T11:28:00Z",
+  "end": "2026-12-12T11:31:50Z",
+  "duration_s": 230,
+  "exit_code": 0,
+  "output_lines": 36,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 38791, \"since\": \"2026-12-12T12:26:03+0100\", \"cwd\": \"/private/tmp/p56/wt\", \"cmd\": \"go test -tags oracle -p 3 -count=1 ./internal/doc -run TestOracle/(Retract|DropIds) -oracle.n=1000000 -v\"}\nheavy:   token 1: {\"pid\": 27970, \"since\": \"2026-12-12T12:15:16+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/p3/gate.sh public\"}\nheavy: token 0 acquired after 5 s\n=== RUN   TestOracleDelta\n=== RUN   TestOracleDelta/ParseDelta\n    oracle_test.go:268: oracle seed 8324285147298069823 (repeat with -oracle.seed=8324285147298069823)\n    oracle_test.go:319: doc.parse_delta_operation_list: 1000000 cases, 447333 raised, 0 mismatches\n=== RUN   TestOracleDelta/ParseDeltaRejected\n    oracle_test.go:268: oracle seed 9970958621656694485 (repeat with -oracle.seed=9970958621656694485)\n    oracle_test.go:319: doc.delta_rejected: 1000000 cases, 204029 raised, 0 mismatches\n=== RUN   TestOracleDelta/Apply\n    oracle_test.go:268: oracle seed 4033497677652222532 (repeat with -oracle.seed=4033497677652222532)\n    oracle_test.go:319: doc.apply_operations: 1000000 cases, 0 raised, 0 mismatches\n=== RUN   TestOracleDelta/Correction\n    oracle_test.go:268: oracle seed 16384381698000376731 (repeat with -oracle.seed=16384381698000376731)\n    oracle_test.go:319: doc.delta_correction: 1000000 cases, 0 raised, 0 mismatches\n=== RUN   TestOracleDelta/CorrectionPrompt\n    oracle_test.go:268: oracle seed 13056168221613478638 (repeat with -oracle.seed=13056168221613478638)\n    oracle_test.go:319: doc.correction_prompt: 1000000 cases, 0 raised, 0 mismatches\n=== RUN   TestOracleDelta/Unreachable\n    oracle_test.go:268: oracle seed 5600247983185002808 (repeat with -oracle.seed=5600247983185002808)\n    oracle_test.go:319: doc.unreachable_correction_prompt: 1000000 cases, 0 raised, 0 mismatches\n--- PASS: TestOracleDelta (224.76s)\n    --- PASS: TestOracleDelta/ParseDelta (23.13s)\n    --- PASS: TestOracleDelta/ParseDeltaRejected (22.11s)\n    --- PASS: TestOracleDelta/Apply (57.98s)\n    --- PASS: TestOracleDelta/Correction (42.05s)\n    --- PASS: TestOracleDelta/CorrectionPrompt (49.47s)\n    --- PASS: TestOracleDelta/Unreachable (30.04s)\n=== RUN   TestOracle\n--- PASS: TestOracle (0.00s)\n=== RUN   TestOracleRetractions\n--- PASS: TestOracleRetractions (0.00s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/doc\t225.039s\n",
+  "summaries": []
+}

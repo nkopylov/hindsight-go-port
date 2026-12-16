@@ -1,0 +1,63 @@
+{
+  "schema": "evidence/1",
+  "task": "INF.4",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "tools/tla/cache-selftest.sh"
+  ],
+  "cwd": ".",
+  "head": "e880b23393074e563206feb4550cfc14c0715d3a",
+  "dirty": true,
+  "diff_sha256": "b799214007e675cc8ca9a4fedc8d59005692a0f6968971f3015d284cbde81729",
+  "changed_paths": [
+    "cmd/hsrun/runcache.go",
+    "cmd/hsrun/runcache_test.go",
+    "docs/reports/phase-4.md",
+    "docs/reports/phase-4/P4.34.md",
+    "scripts/gate/hybrid.sh",
+    "scripts/gate/phase2-mock.sh",
+    "scripts/gate/phase2-replay.sh",
+    "scripts/gates/phase5a.sh",
+    "scripts/harness/runcache-lib.sh",
+    "scripts/harness/runcache-selftest.sh",
+    "tools/tla/tlcrun.py"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/",
+    "scripts/harness/affected.sh",
+    "tools/tla/cache-selftest.sh",
+    "tools/tla/nightly.txt"
+  ],
+  "head_end": "e880b23393074e563206feb4550cfc14c0715d3a",
+  "dirty_end": true,
+  "diff_sha256_end": "b799214007e675cc8ca9a4fedc8d59005692a0f6968971f3015d284cbde81729",
+  "changed_paths_end": [
+    "cmd/hsrun/runcache.go",
+    "cmd/hsrun/runcache_test.go",
+    "docs/reports/phase-4.md",
+    "docs/reports/phase-4/P4.34.md",
+    "scripts/gate/hybrid.sh",
+    "scripts/gate/phase2-mock.sh",
+    "scripts/gate/phase2-replay.sh",
+    "scripts/gates/phase5a.sh",
+    "scripts/harness/runcache-lib.sh",
+    "scripts/harness/runcache-selftest.sh",
+    "tools/tla/tlcrun.py"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/",
+    "scripts/harness/affected.sh",
+    "tools/tla/cache-selftest.sh",
+    "tools/tla/nightly.txt"
+  ],
+  "start": "2026-12-11T12:48:23Z",
+  "end": "2026-12-11T12:50:39Z",
+  "duration_s": 136,
+  "exit_code": 0,
+  "output_lines": 36,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 29027, \"since\": \"2026-12-11T13:48:13+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/0f3a2949e75f7cab0cb62586/hsrun repeat --server python --runs 2 --profile exact-retain --mode replay --recordings recordings --drop-pgdata --scenario R29-aliases-one-retain-de --out out/replay/R29-aliases-one-retain-de/py --\"}\nheavy:   token 1: {\"pid\": 28881, \"since\": \"2026-12-11T13:48:11+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/0f3a2949e75f7cab0cb62586/hsrun repeat --server python --runs 2 --profile exact-retain-mock --drop-pgdata --scenario R35-dates-relative-ru --out out/mock/R35-dates-relative-ru/py --cache /Users/dev/.cache/hindsight-go-p\"}\nheavy: token 0 acquired after 5 s\nfresh (--no-cache) 33 s exit 0; cold (store) 31 s exit 0; warm (hit) 1 s exit 0\nok   cold run stored 3 entries\nok   check-expected exit code equal (fresh, cold, warm: 0)\nok   warm run served 3 cfgs from the cache\nok   Q1n: hit restores json and log byte for byte\nok   Q1n: cached verdicts equal the fresh run's: {\"AllowedTransitions\":\"holds\",\"BankSerial\":\"holds\",\"KeySerial\":\"violates\",\"NoDoubleExecution\":\"holds\",\"OwnedProcessing\":\"holds\",\"RetryBound\":\"violates\"}\nok   Q8: hit restores json and log byte for byte\nok   Q8: cached verdicts equal the fresh run's: {\"NoStrandedParent\":\"violates\"}\nok   Q9: hit restores json and log byte for byte\nok   Q9: cached verdicts equal the fresh run's: {\"CronNoConcurrent\":\"holds\",\"CronOnePerFire\":\"violates\"}\nok   traces restored byte for byte (4 files)\nok   per-cfg verdict lines equal (timings and cache notes aside)\nok   check-expected lines equal\nok   --cache-verify 3: every fresh run equals its cached one\nok   HS_NO_CACHE=1 and --no-cache run TLC and store nothing\nok   key of a copy of tla/ equals the repository's (5879cf668a2c)\nok   a changed cfg byte changes the key\nok   a changed spec byte (QueueTLA.tla) changes the key\nok   a changed byte of an EXTENDS-included tla/ module changes the key\nok   reverted, the key is back\nok   another worker count changes the key\nok   workers auto changes the key\nok   another timeout changes the key\nok   JAVA_TOOL_OPTIONS changes the key\nok   a changed tlcrun.py changes the key\nok   a damaged entry is deleted, run fresh and stored again\nok   a forged entry is served without --cache-verify, fails it (exit 1) and is deleted\nok   --nightly selects Q1L Q1Lg Q1xL Q1xLg \ntlcrun: NIGHTLY SET SKIPPED: Q1L, Q1Lg, Q1xL, Q1xLg (fix rounds only; the wave-end gate runs every cfg)\ntlcrun: NIGHTLY SET SKIPPED: Q1L, Q1Lg, Q1xL, Q1xLg (fix rounds only; the wave-end gate runs every cfg)\nok   --skip-nightly and HS_TLC_SKIP_NIGHTLY=1 drop exactly the nightly set\ntlc cache-selftest: all checks passed\n",
+  "summaries": []
+}

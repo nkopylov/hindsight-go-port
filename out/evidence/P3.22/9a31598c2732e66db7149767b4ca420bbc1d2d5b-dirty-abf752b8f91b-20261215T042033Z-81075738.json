@@ -1,0 +1,58 @@
+{
+  "schema": "evidence/1",
+  "task": "P3.22",
+  "command": [
+    "scripts/p3/gate.sh",
+    "family",
+    "--only",
+    "G3-E-E2"
+  ],
+  "cwd": ".",
+  "head": "9a31598c2732e66db7149767b4ca420bbc1d2d5b",
+  "dirty": true,
+  "diff_sha256": "abf752b8f91b6229cc64aa4f6f9569ab718d448c57a8e15860adca784ca8ae76",
+  "changed_paths": [
+    "docs/plan/phase-2-retain.md",
+    "scripts/p3/gate.sh",
+    "scripts/p3/gate_linux_container.sh"
+  ],
+  "untracked_paths": [
+    "docs/reports/phase-2/P2.36b.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "9a31598c2732e66db7149767b4ca420bbc1d2d5b",
+  "dirty_end": true,
+  "diff_sha256_end": "abf752b8f91b6229cc64aa4f6f9569ab718d448c57a8e15860adca784ca8ae76",
+  "changed_paths_end": [
+    "docs/plan/phase-2-retain.md",
+    "scripts/p3/gate.sh",
+    "scripts/p3/gate_linux_container.sh"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/phase-2/P2.36b.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-15T04:20:33Z",
+  "end": "2026-12-15T04:21:23Z",
+  "duration_s": 50,
+  "exit_code": 0,
+  "output_lines": 4,
+  "output_tail": "gate: G3-E-E2        pass  python-go recall-E2/family: 440 requests, deviated 0, bytes_diff_raw 0, sql 5305/5305, llm rows 434/434, 38 s\njq: error: Could not open file runs/p3/gate-family/D7.json: No such file or directory\ngate: M3b (family part) not green\ngate: family green\n",
+  "summaries": [
+    {
+      "path": "runs/p3/gate-family/summary.json",
+      "content": {
+        "gates": [
+          {
+            "gate": "G3-E-E2",
+            "status": "pass",
+            "detail": "python-go recall-E2/family: 440 requests, deviated 0, bytes_diff_raw 0, sql 5305/5305, llm rows 434/434, 38 s"
+          }
+        ],
+        "M3b_family": false
+      }
+    }
+  ]
+}

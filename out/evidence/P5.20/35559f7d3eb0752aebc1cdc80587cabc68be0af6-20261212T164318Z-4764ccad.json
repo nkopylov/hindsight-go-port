@@ -1,0 +1,41 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.20",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-count=1",
+    "-p",
+    "3",
+    "./internal/pages/...",
+    "./internal/httpapi/binding",
+    "./internal/httpapi/handlers",
+    "./internal/store/pg"
+  ],
+  "cwd": ".",
+  "head": "35559f7d3eb0752aebc1cdc80587cabc68be0af6",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "35559f7d3eb0752aebc1cdc80587cabc68be0af6",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T16:43:18Z",
+  "end": "2026-12-12T16:44:16Z",
+  "duration_s": 57,
+  "exit_code": 0,
+  "output_lines": 9,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 6761, \"since\": \"2026-12-12T17:40:51+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"tools/tla/run.sh --spec QueueTLA --check-expected tla/expected.json --out /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/cold/tla\"}\nheavy:   token 1: {\"pid\": 9787, \"since\": \"2026-12-12T17:43:18+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hsrun run --server go --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hindsight-api --invariants-each-step --profile exact-queue --mode\"}\nheavy: token 1 acquired after 16 s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/pages\t[no test files]\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/pages/markdown\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/binding\t1.341s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/handlers\t36.067s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/store/pg\t1.357s\n",
+  "summaries": []
+}

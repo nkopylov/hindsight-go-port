@@ -1,0 +1,45 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.14b",
+  "command": [
+    "go",
+    "test",
+    "-count=1",
+    "-v",
+    "-run",
+    "TestReflect|TestConsolidationGolden",
+    "./internal/prompts/preview"
+  ],
+  "cwd": ".",
+  "head": "9590867918184ad2db71a20732c69570d42d31c4",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/",
+    "tools/pyoracle/ns_obstree.py",
+    "tools/pyoracle/obstree_server.py"
+  ],
+  "head_end": "9590867918184ad2db71a20732c69570d42d31c4",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/",
+    "tools/pyoracle/ns_obstree.py",
+    "tools/pyoracle/obstree_server.py"
+  ],
+  "start": "2026-12-12T15:07:49Z",
+  "end": "2026-12-12T15:07:50Z",
+  "duration_s": 1,
+  "exit_code": 0,
+  "output_lines": 10,
+  "output_tail": "=== RUN   TestConsolidationGolden\n    consolidation_test.go:94: 14 consolidation previews\n--- PASS: TestConsolidationGolden (0.01s)\n=== RUN   TestReflectGolden\n    reflect_test.go:150: 28 reflect previews\n--- PASS: TestReflectGolden (0.01s)\n=== RUN   TestReflectDecisionOrchestrated\n--- PASS: TestReflectDecisionOrchestrated (0.00s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/prompts/preview\t0.529s\n",
+  "summaries": []
+}

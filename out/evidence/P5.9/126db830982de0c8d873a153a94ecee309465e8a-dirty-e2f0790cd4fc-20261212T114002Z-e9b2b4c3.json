@@ -1,0 +1,42 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.9",
+  "command": [
+    "go",
+    "test",
+    "./internal/prompts/delta",
+    "./prompts",
+    "-run",
+    "Golden|TestEmbeddedFilesMatchLock",
+    "-count=1",
+    "-v"
+  ],
+  "cwd": ".",
+  "head": "126db830982de0c8d873a153a94ecee309465e8a",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "126db830982de0c8d873a153a94ecee309465e8a",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T11:40:02Z",
+  "end": "2026-12-12T11:40:03Z",
+  "duration_s": 1,
+  "exit_code": 0,
+  "output_lines": 52,
+  "output_tail": "=== RUN   TestGolden\n=== RUN   TestGolden/delta.structured_delta_prompt/0001\n=== RUN   TestGolden/delta.structured_delta_prompt/0002\n=== RUN   TestGolden/delta.structured_delta_prompt/0003\n=== RUN   TestGolden/delta.structured_delta_prompt/0004\n=== RUN   TestGolden/delta.structured_delta_prompt/0005\n=== RUN   TestGolden/delta.structured_delta_prompt/0006\n=== RUN   TestGolden/delta.structured_delta_prompt/0007\n=== RUN   TestGolden/delta.structured_delta_prompt/0008\n=== RUN   TestGolden/delta.structured_delta_prompt/0009\n=== RUN   TestGolden/delta.structured_delta_prompt/0010\n=== RUN   TestGolden/delta.structured_delta_prompt/0011\n=== RUN   TestGolden/delta.structured_delta_prompt/0012\n=== RUN   TestGolden/delta.structured_retraction_prompt/0001\n=== RUN   TestGolden/delta.structured_retraction_prompt/0002\n=== RUN   TestGolden/delta.structured_retraction_prompt/0003\n=== RUN   TestGolden/delta.structured_retraction_prompt/0004\n=== RUN   TestGolden/delta.structured_retraction_prompt/0005\n=== RUN   TestGolden/delta.structured_retraction_prompt/0006\n=== RUN   TestGolden/delta.structured_retraction_prompt/0007\n=== RUN   TestGolden/delta.structured_retraction_prompt/0008\n=== NAME  TestGolden\n    golden_test.go:145: cases: map[delta.structured_delta_prompt:12 delta.structured_delta_prompt/exceeded:3 delta.structured_delta_prompt/near:4 delta.structured_delta_prompt/output:6 delta.structured_delta_prompt/truncated:7 delta.structured_retraction_prompt:8 delta.structured_retraction_prompt/output:4 delta.structured_retraction_prompt/truncated:2]\n--- PASS: TestGolden (0.10s)\n    --- PASS: TestGolden/delta.structured_delta_prompt/0001 (0.03s)\n    --- PASS: TestGolden/delta.structured_delta_prompt/0002 (0.00s)\n    --- PASS: TestGolden/delta.structured_delta_prompt/0003 (0.00s)\n    --- PASS: TestGolden/delta.structured_delta_prompt/0004 (0.00s)\n    --- PASS: TestGolden/delta.structured_delta_prompt/0005 (0.00s)\n    --- PASS: TestGolden/delta.structured_delta_prompt/0006 (0.01s)\n    --- PASS: TestGolden/delta.structured_delta_prompt/0007 (0.00s)\n    --- PASS: TestGolden/delta.structured_delta_prompt/0008 (0.00s)\n    --- PASS: TestGolden/delta.structured_delta_prompt/0009 (0.00s)\n    --- PASS: TestGolden/delta.structured_delta_prompt/0010 (0.00s)\n    --- PASS: TestGolden/delta.structured_delta_prompt/0011 (0.00s)\n    --- PASS: TestGolden/delta.structured_delta_prompt/0012 (0.01s)\n    --- PASS: TestGolden/delta.structured_retraction_prompt/0001 (0.00s)\n    --- PASS: TestGolden/delta.structured_retraction_prompt/0002 (0.01s)\n    --- PASS: TestGolden/delta.structured_retraction_prompt/0003 (0.00s)\n    --- PASS: TestGolden/delta.structured_retraction_prompt/0004 (0.00s)\n    --- PASS: TestGolden/delta.structured_retraction_prompt/0005 (0.01s)\n    --- PASS: TestGolden/delta.structured_retraction_prompt/0006 (0.00s)\n    --- PASS: TestGolden/delta.structured_retraction_prompt/0007 (0.00s)\n    --- PASS: TestGolden/delta.structured_retraction_prompt/0008 (0.00s)\n=== RUN   TestGoldenSystemPrompts\n--- PASS: TestGoldenSystemPrompts (0.00s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/prompts/delta\t0.282s\n=== RUN   TestEmbeddedFilesMatchLock\n--- PASS: TestEmbeddedFilesMatchLock (0.00s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/prompts\t0.292s\n",
+  "summaries": []
+}

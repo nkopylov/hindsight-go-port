@@ -1,0 +1,29 @@
+2026-03-01 09:00:00.000 UTC [99493] LOG:  starting PostgreSQL 18.7 on aarch64-apple-darwin24.6.0, compiled by Apple clang version 17.0.0 (clang-1700.0.13.5), 64-bit
+2026-03-01 09:00:00.000 UTC [99493] LOG:  listening on IPv4 address "127.0.0.1", port 49992
+2026-03-01 09:00:00.000 UTC [99501] LOG:  database system was shut down at 2026-12-14 23:38:23 UTC
+2026-03-01 09:00:00.000 UTC [99493] LOG:  database system is ready to accept connections
+2026-03-01 09:00:00.000 UTC [99493] LOG:  client backend (PID 99614) was terminated by signal 9: Killed: 9
+2026-03-01 09:00:00.000 UTC [99493] DETAIL:  Failed process was running: UPDATE "public".async_operations SET result_metadata = $1::jsonb WHERE operation_id = $2
+2026-03-01 09:00:00.000 UTC [99493] LOG:  terminating any other active server processes
+2026-03-01 09:00:00.000 UTC [99493] LOG:  all server processes terminated; reinitializing
+2026-03-01 09:00:00.000 UTC [99670] LOG:  database system was interrupted; last known up at 2026-03-01 09:00:00 UTC
+2026-03-01 09:00:00.000 UTC [99673] LOG:  PID 99615 in cancel request did not match any process
+2026-03-01 09:00:00.000 UTC [99670] LOG:  database system was not properly shut down; automatic recovery in progress
+2026-03-01 09:00:00.000 UTC [99670] LOG:  redo starts at 0/179F768
+2026-03-01 09:00:00.000 UTC [99670] LOG:  invalid magic number 0000 in WAL segment 000000010000000000000001, LSN 0/1E34000, offset 14893056
+2026-03-01 09:00:00.000 UTC [99670] LOG:  redo done at 0/1E33DB8 system usage: CPU: user: 0.00 s, system: 0.01 s, elapsed: 0.00 s
+2026-03-01 09:00:00.000 UTC [99671] LOG:  checkpoint starting: end-of-recovery immediate wait
+2026-03-01 09:00:00.000 UTC [99671] LOG:  checkpoint complete: wrote 1344 buffers (4.1%), wrote 3 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.000 s, sync=0.000 s, total=0.000 s; sync files=0, longest=0.000 s, average=0.000 s; distance=6738 kB, estimate=6738 kB; lsn=0/1E34048, redo lsn=0/1E34048
+2026-03-01 09:00:00.000 UTC [99493] LOG:  database system is ready to accept connections
+2026-03-01 09:00:00.000 UTC [99676] LOG:  PID 99514 in cancel request did not match any process
+2026-03-01 09:00:00.000 UTC [99677] LOG:  PID 99613 in cancel request did not match any process
+2026-03-01 09:00:00.000 UTC [99678] LOG:  PID 99616 in cancel request did not match any process
+2026-03-01 09:00:00.000 UTC [99680] LOG:  PID 99611 in cancel request did not match any process
+2026-03-01 09:00:00.000 UTC [99682] LOG:  PID 99612 in cancel request did not match any process
+2026-03-01 09:00:00.000 UTC [99493] LOG:  received fast shutdown request
+2026-03-01 09:00:00.000 UTC [99493] LOG:  aborting any active transactions
+2026-03-01 09:00:00.000 UTC [99493] LOG:  background worker "logical replication launcher" (PID 99675) exited with exit code 1
+2026-03-01 09:00:00.000 UTC [99671] LOG:  shutting down
+2026-03-01 09:00:00.000 UTC [99671] LOG:  checkpoint starting: shutdown immediate
+2026-03-01 09:00:00.000 UTC [99671] LOG:  checkpoint complete: wrote 83 buffers (0.3%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.000 s, sync=0.000 s, total=0.000 s; sync files=0, longest=0.000 s, average=0.000 s; distance=6 kB, estimate=6065 kB; lsn=0/1E35AF0, redo lsn=0/1E35AF0
+2026-03-01 09:00:00.000 UTC [99493] LOG:  database system is shut down

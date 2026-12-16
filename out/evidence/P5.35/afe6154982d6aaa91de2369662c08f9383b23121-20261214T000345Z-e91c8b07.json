@@ -1,0 +1,632 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.35",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/gates/phase5.sh",
+    "--twice",
+    "--private",
+    "--jobs",
+    "2",
+    "--out",
+    "out/p535/accept"
+  ],
+  "cwd": ".",
+  "head": "afe6154982d6aaa91de2369662c08f9383b23121",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "afe6154982d6aaa91de2369662c08f9383b23121",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-14T00:03:45Z",
+  "end": "2026-12-14T01:42:52Z",
+  "duration_s": 5946,
+  "exit_code": 143,
+  "output_lines": 29,
+  "output_tail": "phase5: afe6154982d6aaa91de2369662c08f9383b23121 (0 modified tracked files), passes 2, jobs 2, caches off, output out/p535/accept\nphase5: pass 1: G5.10 started 01:03:52\nphase5: pass 1: G5.3 started 01:03:52\nphase5: pass 1: G5.10  pass  golangci-lint 0 issues; go test -race green on 122 packages (341s)\nphase5: pass 1: G5.1 started 01:09:33\nphase5: pass 1: G5.1   pass  11 golden and catalog tests (3s)\nphase5: pass 1: G5.2 started 01:09:36\nphase5: pass 1: G5.3   pass  23 green on Go, 0 pending and green in the hybrid (none); N04-family-reflect-ru-de: Python and Go replays equal, 0 misses (62 chat, 223 embedding requests) (769s)\nphase5: pass 1: G5.4 started 01:16:41\nphase5: pass 1: G5.4   pass  17 scenarios equal on Python and Go, invariants empty after 366 steps of each side, every refresh outcome and delta correction covered (700s)\nphase5: pass 1: G5.5 started 01:28:21\nphase5: pass 1: G5.5   pass  9 httpdiff runs, 0 differing; specdiff over 1356 observations, 0 violations; reflect and preview-reflect: 406 observations, 0 differing (151s)\nphase5: pass 1: G5.6 started 01:30:52\nphase5: pass 1: G5.6   pass  2 Go runs: required 387, passed in every Go run 387, regressions 0 (1875s)\nphase5: pass 1: G5.9 started 02:02:07\nphase5: pass 1: G5.9   pass  38 invariants proven on Python (122 system tests, 366 exact and 243 production-mode checks); concurrent refresh submits fold; system tests on Go: no violation outside the rows accepted on Python (11s)\nphase5: pass 1: G5.7 started 02:02:18\nphase5: pass 1: G5.7   pass  passed on Python and on Go: py 37, ts 23, go 15, rust 1 (91s)\nphase5: pass 1: G5.8 started 02:03:49\nphase5: pass 1: G5.8   pass  mcpdiff 1262 calls, 0 differences; e2e 4/4 on both; test 114 as on Python; ported 338  excluded 36  (test functions 374) (131s)\nphase5: pass 1: G5.11 started 02:06:00\nphase5: pass 1: G5.2   pass  22 oracle runs, 0 mismatches, no ULP allowance (4689s)\nphase5: pass 1: G5.11  pass  36 scenarios: equal operation outcomes and stub steps, invariants empty (1661s)\nphase5: pass 2: G5.10 started 02:33:41\nphase5: pass 2: G5.3 started 02:33:41\nphase5: pass 2: G5.10  fail  failed (log out/p535/accept/pass-2/G5.10.log) (474s)\nphase5: pass 2: G5.1 started 02:41:35\nphase5: pass 2: G5.1   pass  11 golden and catalog tests (4s)\nphase5: pass 2: G5.2 started 02:41:39\n",
+  "summaries": [
+    {
+      "path": "out/p535/accept/pass-1/G5.2/5a/summary.json",
+      "content": {
+        "gates": [
+          {
+            "gate": "G5.2",
+            "status": "pass",
+            "detail": "10 oracle runs, 0 mismatches"
+          }
+        ],
+        "passed": 1,
+        "failed": [],
+        "oracle_n_override": null
+      }
+    },
+    {
+      "path": "out/p535/accept/pass-1/G5.3/5a/summary.json",
+      "content": {
+        "gates": [
+          {
+            "gate": "G5.3",
+            "status": "pass",
+            "detail": "23 green on Go, 0 pending and green in the hybrid (none)"
+          },
+          {
+            "gate": "G5.3p",
+            "status": "pass",
+            "detail": "N04-family-reflect-ru-de: Python and Go replays equal, 0 misses (62 chat, 223 embedding requests)"
+          }
+        ],
+        "passed": 2,
+        "failed": [],
+        "oracle_n_override": null
+      }
+    },
+    {
+      "path": "out/p535/accept/pass-1/G5.4/5b/summary.json",
+      "content": {
+        "gates": [
+          {
+            "gate": "G5.4",
+            "status": "pass",
+            "detail": "17 scenarios equal on Python and Go, invariants empty after 366 steps of each side, every refresh outcome and delta correction covered"
+          }
+        ],
+        "passed": 1,
+        "failed": []
+      }
+    },
+    {
+      "path": "out/p535/accept/pass-1/G5.5/5b/summary.json",
+      "content": {
+        "gates": [
+          {
+            "gate": "G5.5",
+            "status": "pass",
+            "detail": "9 httpdiff runs, 0 differing; specdiff over 1356 observations, 0 violations"
+          }
+        ],
+        "passed": 1,
+        "failed": []
+      }
+    },
+    {
+      "path": "out/p535/accept/pass-1/G5.7/go/summary.json",
+      "content": {
+        "server": "go",
+        "suites": {
+          "py": {
+            "A": {
+              "passed": [
+                "test_main_operations.TestAsyncDeleteBank::test_adelete_bank",
+                "test_main_operations.TestAsyncRecall::test_arecall_full_featured",
+                "test_main_operations.TestAsyncRecall::test_arecall_returns_recall_response",
+                "test_main_operations.TestAsyncRecall::test_arecall_with_include_chunks",
+                "test_main_operations.TestAsyncRecall::test_arecall_with_include_entities",
+                "test_main_operations.TestAsyncRecall::test_arecall_with_trace",
+                "test_main_operations.TestAsyncReflect::test_areflect_with_max_tokens",
+                "test_main_operations.TestAsyncReflect::test_areflect_with_structured_output",
+                "test_main_operations.TestBankStats::test_get_bank_stats",
+                "test_main_operations.TestDeleteBank::test_delete_bank",
+                "test_main_operations.TestDocuments::test_delete_document",
+                "test_main_operations.TestDocuments::test_get_document",
+                "test_main_operations.TestEndToEndWorkflow::test_complete_workflow",
+                "test_main_operations.TestEntities::test_get_entity",
+                "test_main_operations.TestEntities::test_list_entities",
+                "test_main_operations.TestEntities::test_list_entities_with_pagination",
+                "test_main_operations.TestListMemories::test_list_all_memories",
+                "test_main_operations.TestListMemories::test_list_with_pagination",
+                "test_main_operations.TestMission::test_set_mission",
+                "test_main_operations.TestOperations::test_list_operations",
+                "test_main_operations.TestRecall::test_recall_basic",
+                "test_main_operations.TestRecall::test_recall_full_featured",
+                "test_main_operations.TestRecall::test_recall_with_max_tokens",
+                "test_main_operations.TestReflect::test_reflect_basic",
+                "test_main_operations.TestReflect::test_reflect_with_context",
+                "test_main_operations.TestReflect::test_reflect_with_max_tokens",
+                "test_main_operations.TestReflect::test_reflect_with_structured_output",
+                "test_main_operations.TestRetain::test_retain_batch_memories",
+                "test_main_operations.TestRetain::test_retain_memory_with_context",
+                "test_main_operations.TestRetain::test_retain_single_memory",
+                "test_main_operations.TestRetainWithTags::test_retain_batch_with_document_tags",
+                "test_main_operations.TestRetainWithTags::test_retain_with_tags",
+                "test_main_operations.TestTags::test_recall_with_multiple_tags_any",
+                "test_main_operations.TestTags::test_recall_with_tags_all_strict",
+                "test_main_operations.TestTags::test_recall_with_tags_any",
+                "test_main_operations.TestTags::test_recall_with_tags_any_strict",
+                "test_main_operations.TestTags::test_reflect_with_tags"
+              ],
+              "failed": [],
+              "skipped": []
+            },
+            "B": {
+              "passed": [
+                "test_main_operations.TestAsyncDeleteBank::test_adelete_bank",
+                "test_main_operations.TestAsyncRecall::test_arecall_full_featured",
+                "test_main_operations.TestAsyncRecall::test_arecall_returns_recall_response",
+                "test_main_operations.TestAsyncRecall::test_arecall_with_include_chunks",
+                "test_main_operations.TestAsyncRecall::test_arecall_with_include_entities",
+                "test_main_operations.TestAsyncRecall::test_arecall_with_trace",
+                "test_main_operations.TestAsyncReflect::test_areflect_with_max_tokens",
+                "test_main_operations.TestAsyncReflect::test_areflect_with_structured_output",
+                "test_main_operations.TestBankStats::test_get_bank_stats",
+                "test_main_operations.TestDeleteBank::test_delete_bank",
+                "test_main_operations.TestDocuments::test_delete_document",
+                "test_main_operations.TestDocuments::test_get_document",
+                "test_main_operations.TestEndToEndWorkflow::test_complete_workflow",
+                "test_main_operations.TestEntities::test_get_entity",
+                "test_main_operations.TestEntities::test_list_entities",
+                "test_main_operations.TestEntities::test_list_entities_with_pagination",
+                "test_main_operations.TestListMemories::test_list_all_memories",
+                "test_main_operations.TestListMemories::test_list_with_pagination",
+                "test_main_operations.TestMission::test_set_mission",
+                "test_main_operations.TestOperations::test_list_operations",
+                "test_main_operations.TestRecall::test_recall_basic",
+                "test_main_operations.TestRecall::test_recall_full_featured",
+                "test_main_operations.TestRecall::test_recall_with_max_tokens",
+                "test_main_operations.TestReflect::test_reflect_basic",
+                "test_main_operations.TestReflect::test_reflect_with_context",
+                "test_main_operations.TestReflect::test_reflect_with_max_tokens",
+                "test_main_operations.TestReflect::test_reflect_with_structured_output",
+                "test_main_operations.TestRetain::test_retain_batch_memories",
+                "test_main_operations.TestRetain::test_retain_memory_with_context",
+                "test_main_operations.TestRetain::test_retain_single_memory",
+                "test_main_operations.TestRetainWithTags::test_retain_batch_with_document_tags",
+                "test_main_operations.TestRetainWithTags::test_retain_with_tags",
+                "test_main_operations.TestTags::test_recall_with_multiple_tags_any",
+                "test_main_operations.TestTags::test_recall_with_tags_all_strict",
+                "test_main_operations.TestTags::test_recall_with_tags_any",
+                "test_main_operations.TestTags::test_recall_with_tags_any_strict",
+                "test_main_operations.TestTags::test_reflect_with_tags"
+              ],
+              "failed": [],
+              "skipped": []
+            }
+          },
+          "ts": {
+            "A": {
+              "passed": [
+                "TestBankProfile the profile endpoint is gone and the config carries its data",
+                "TestBankStats get bank stats",
+                "TestDeleteBank delete bank",
+                "TestDocuments delete document",
+                "TestDocuments get document",
+                "TestEndToEndWorkflow complete workflow",
+                "TestEntities get entity",
+                "TestEntities list entities",
+                "TestListMemories list all memories",
+                "TestListMemories list with pagination",
+                "TestMission set mission",
+                "TestOperations list operations",
+                "TestRecall recall basic",
+                "TestRecall recall with max tokens",
+                "TestRecall recall with types filter",
+                "TestRecallIncludeOptions entities excluded when includeEntities is false",
+                "TestRecallIncludeOptions entities included by default",
+                "TestRecallIncludeOptions entities included when includeEntities is true",
+                "TestReflect reflect basic",
+                "TestReflect reflect with context",
+                "TestRetain retain batch memories",
+                "TestRetain retain memory with context",
+                "TestRetain retain single memory"
+              ],
+              "failed": [],
+              "skipped": []
+            },
+            "B": {
+              "passed": [
+                "TestBankProfile the profile endpoint is gone and the config carries its data",
+                "TestBankStats get bank stats",
+                "TestDeleteBank delete bank",
+                "TestDocuments delete document",
+                "TestDocuments get document",
+                "TestEndToEndWorkflow complete workflow",
+                "TestEntities get entity",
+                "TestEntities list entities",
+                "TestListMemories list all memories",
+                "TestListMemories list with pagination",
+                "TestMission set mission",
+                "TestOperations list operations",
+                "TestRecall recall basic",
+                "TestRecall recall with max tokens",
+                "TestRecall recall with types filter",
+                "TestRecallIncludeOptions entities excluded when includeEntities is false",
+                "TestRecallIncludeOptions entities included by default",
+                "TestRecallIncludeOptions entities included when includeEntities is true",
+                "TestReflect reflect basic",
+                "TestReflect reflect with context",
+                "TestRetain retain batch memories",
+                "TestRetain retain memory with context",
+                "TestRetain retain single memory"
+              ],
+              "failed": [],
+              "skipped": []
+            }
+          },
+          "go": {
+            "A": {
+              "passed": [
+                "TestCompleteWorkflow",
+                "TestCreateBank",
+                "TestDeleteBank",
+                "TestListBanks",
+                "TestRecallBasic",
+                "TestRecallFullFeatured",
+                "TestRecallWithMaxTokens",
+                "TestReflectBasic",
+                "TestReflectWithMaxTokens",
+                "TestRetainBatch",
+                "TestRetainBatchWithDocumentTags",
+                "TestRetainSingle",
+                "TestRetainWithContext",
+                "TestRetainWithTags",
+                "TestSetMission"
+              ],
+              "failed": [],
+              "skipped": []
+            },
+            "B": {
+              "passed": [
+                "TestCompleteWorkflow",
+                "TestCreateBank",
+                "TestDeleteBank",
+                "TestListBanks",
+                "TestRecallBasic",
+                "TestRecallFullFeatured",
+                "TestRecallWithMaxTokens",
+                "TestReflectBasic",
+                "TestReflectWithMaxTokens",
+                "TestRetainBatch",
+                "TestRetainBatchWithDocumentTags",
+                "TestRetainSingle",
+                "TestRetainWithContext",
+                "TestRetainWithTags",
+                "TestSetMission"
+              ],
+              "failed": [],
+              "skipped": []
+            }
+          },
+          "rust": {
+            "A": {
+              "passed": [
+                "tests::test_memory_lifecycle"
+              ],
+              "failed": [],
+              "skipped": []
+            },
+            "B": {
+              "passed": [
+                "tests::test_memory_lifecycle"
+              ],
+              "failed": [],
+              "skipped": []
+            }
+          }
+        },
+        "chat_calls": 499,
+        "unmatched_calls": 0,
+        "failures": []
+      }
+    },
+    {
+      "path": "out/p535/accept/pass-1/G5.7/python/summary.json",
+      "content": {
+        "server": "python",
+        "suites": {
+          "py": {
+            "A": {
+              "passed": [
+                "test_main_operations.TestAsyncDeleteBank::test_adelete_bank",
+                "test_main_operations.TestAsyncRecall::test_arecall_full_featured",
+                "test_main_operations.TestAsyncRecall::test_arecall_returns_recall_response",
+                "test_main_operations.TestAsyncRecall::test_arecall_with_include_chunks",
+                "test_main_operations.TestAsyncRecall::test_arecall_with_include_entities",
+                "test_main_operations.TestAsyncRecall::test_arecall_with_trace",
+                "test_main_operations.TestAsyncReflect::test_areflect_with_max_tokens",
+                "test_main_operations.TestAsyncReflect::test_areflect_with_structured_output",
+                "test_main_operations.TestBankStats::test_get_bank_stats",
+                "test_main_operations.TestDeleteBank::test_delete_bank",
+                "test_main_operations.TestDocuments::test_delete_document",
+                "test_main_operations.TestDocuments::test_get_document",
+                "test_main_operations.TestEndToEndWorkflow::test_complete_workflow",
+                "test_main_operations.TestEntities::test_get_entity",
+                "test_main_operations.TestEntities::test_list_entities",
+                "test_main_operations.TestEntities::test_list_entities_with_pagination",
+                "test_main_operations.TestListMemories::test_list_all_memories",
+                "test_main_operations.TestListMemories::test_list_with_pagination",
+                "test_main_operations.TestMission::test_set_mission",
+                "test_main_operations.TestOperations::test_list_operations",
+                "test_main_operations.TestRecall::test_recall_basic",
+                "test_main_operations.TestRecall::test_recall_full_featured",
+                "test_main_operations.TestRecall::test_recall_with_max_tokens",
+                "test_main_operations.TestReflect::test_reflect_basic",
+                "test_main_operations.TestReflect::test_reflect_with_context",
+                "test_main_operations.TestReflect::test_reflect_with_max_tokens",
+                "test_main_operations.TestReflect::test_reflect_with_structured_output",
+                "test_main_operations.TestRetain::test_retain_batch_memories",
+                "test_main_operations.TestRetain::test_retain_memory_with_context",
+                "test_main_operations.TestRetain::test_retain_single_memory",
+                "test_main_operations.TestRetainWithTags::test_retain_batch_with_document_tags",
+                "test_main_operations.TestRetainWithTags::test_retain_with_tags",
+                "test_main_operations.TestTags::test_recall_with_multiple_tags_any",
+                "test_main_operations.TestTags::test_recall_with_tags_all_strict",
+                "test_main_operations.TestTags::test_recall_with_tags_any",
+                "test_main_operations.TestTags::test_recall_with_tags_any_strict",
+                "test_main_operations.TestTags::test_reflect_with_tags"
+              ],
+              "failed": [],
+              "skipped": []
+            },
+            "B": {
+              "passed": [
+                "test_main_operations.TestAsyncDeleteBank::test_adelete_bank",
+                "test_main_operations.TestAsyncRecall::test_arecall_full_featured",
+                "test_main_operations.TestAsyncRecall::test_arecall_returns_recall_response",
+                "test_main_operations.TestAsyncRecall::test_arecall_with_include_chunks",
+                "test_main_operations.TestAsyncRecall::test_arecall_with_include_entities",
+                "test_main_operations.TestAsyncRecall::test_arecall_with_trace",
+                "test_main_operations.TestAsyncReflect::test_areflect_with_max_tokens",
+                "test_main_operations.TestAsyncReflect::test_areflect_with_structured_output",
+                "test_main_operations.TestBankStats::test_get_bank_stats",
+                "test_main_operations.TestDeleteBank::test_delete_bank",
+                "test_main_operations.TestDocuments::test_delete_document",
+                "test_main_operations.TestDocuments::test_get_document",
+                "test_main_operations.TestEndToEndWorkflow::test_complete_workflow",
+                "test_main_operations.TestEntities::test_get_entity",
+                "test_main_operations.TestEntities::test_list_entities",
+                "test_main_operations.TestEntities::test_list_entities_with_pagination",
+                "test_main_operations.TestListMemories::test_list_all_memories",
+                "test_main_operations.TestListMemories::test_list_with_pagination",
+                "test_main_operations.TestMission::test_set_mission",
+                "test_main_operations.TestOperations::test_list_operations",
+                "test_main_operations.TestRecall::test_recall_basic",
+                "test_main_operations.TestRecall::test_recall_full_featured",
+                "test_main_operations.TestRecall::test_recall_with_max_tokens",
+                "test_main_operations.TestReflect::test_reflect_basic",
+                "test_main_operations.TestReflect::test_reflect_with_context",
+                "test_main_operations.TestReflect::test_reflect_with_max_tokens",
+                "test_main_operations.TestReflect::test_reflect_with_structured_output",
+                "test_main_operations.TestRetain::test_retain_batch_memories",
+                "test_main_operations.TestRetain::test_retain_memory_with_context",
+                "test_main_operations.TestRetain::test_retain_single_memory",
+                "test_main_operations.TestRetainWithTags::test_retain_batch_with_document_tags",
+                "test_main_operations.TestRetainWithTags::test_retain_with_tags",
+                "test_main_operations.TestTags::test_recall_with_multiple_tags_any",
+                "test_main_operations.TestTags::test_recall_with_tags_all_strict",
+                "test_main_operations.TestTags::test_recall_with_tags_any",
+                "test_main_operations.TestTags::test_recall_with_tags_any_strict",
+                "test_main_operations.TestTags::test_reflect_with_tags"
+              ],
+              "failed": [],
+              "skipped": []
+            }
+          },
+          "ts": {
+            "A": {
+              "passed": [
+                "TestBankProfile the profile endpoint is gone and the config carries its data",
+                "TestBankStats get bank stats",
+                "TestDeleteBank delete bank",
+                "TestDocuments delete document",
+                "TestDocuments get document",
+                "TestEndToEndWorkflow complete workflow",
+                "TestEntities get entity",
+                "TestEntities list entities",
+                "TestListMemories list all memories",
+                "TestListMemories list with pagination",
+                "TestMission set mission",
+                "TestOperations list operations",
+                "TestRecall recall basic",
+                "TestRecall recall with max tokens",
+                "TestRecall recall with types filter",
+                "TestRecallIncludeOptions entities excluded when includeEntities is false",
+                "TestRecallIncludeOptions entities included by default",
+                "TestRecallIncludeOptions entities included when includeEntities is true",
+                "TestReflect reflect basic",
+                "TestReflect reflect with context",
+                "TestRetain retain batch memories",
+                "TestRetain retain memory with context",
+                "TestRetain retain single memory"
+              ],
+              "failed": [],
+              "skipped": []
+            },
+            "B": {
+              "passed": [
+                "TestBankProfile the profile endpoint is gone and the config carries its data",
+                "TestBankStats get bank stats",
+                "TestDeleteBank delete bank",
+                "TestDocuments delete document",
+                "TestDocuments get document",
+                "TestEndToEndWorkflow complete workflow",
+                "TestEntities get entity",
+                "TestEntities list entities",
+                "TestListMemories list all memories",
+                "TestListMemories list with pagination",
+                "TestMission set mission",
+                "TestOperations list operations",
+                "TestRecall recall basic",
+                "TestRecall recall with max tokens",
+                "TestRecall recall with types filter",
+                "TestRecallIncludeOptions entities excluded when includeEntities is false",
+                "TestRecallIncludeOptions entities included by default",
+                "TestRecallIncludeOptions entities included when includeEntities is true",
+                "TestReflect reflect basic",
+                "TestReflect reflect with context",
+                "TestRetain retain batch memories",
+                "TestRetain retain memory with context",
+                "TestRetain retain single memory"
+              ],
+              "failed": [],
+              "skipped": []
+            }
+          },
+          "go": {
+            "A": {
+              "passed": [
+                "TestCompleteWorkflow",
+                "TestCreateBank",
+                "TestDeleteBank",
+                "TestListBanks",
+                "TestRecallBasic",
+                "TestRecallFullFeatured",
+                "TestRecallWithMaxTokens",
+                "TestReflectBasic",
+                "TestReflectWithMaxTokens",
+                "TestRetainBatch",
+                "TestRetainBatchWithDocumentTags",
+                "TestRetainSingle",
+                "TestRetainWithContext",
+                "TestRetainWithTags",
+                "TestSetMission"
+              ],
+              "failed": [],
+              "skipped": []
+            },
+            "B": {
+              "passed": [
+                "TestCompleteWorkflow",
+                "TestCreateBank",
+                "TestDeleteBank",
+                "TestListBanks",
+                "TestRecallBasic",
+                "TestRecallFullFeatured",
+                "TestRecallWithMaxTokens",
+                "TestReflectBasic",
+                "TestReflectWithMaxTokens",
+                "TestRetainBatch",
+                "TestRetainBatchWithDocumentTags",
+                "TestRetainSingle",
+                "TestRetainWithContext",
+                "TestRetainWithTags",
+                "TestSetMission"
+              ],
+              "failed": [],
+              "skipped": []
+            }
+          },
+          "rust": {
+            "A": {
+              "passed": [
+                "tests::test_memory_lifecycle"
+              ],
+              "failed": [],
+              "skipped": []
+            },
+            "B": {
+              "passed": [
+                "tests::test_memory_lifecycle"
+              ],
+              "failed": [],
+              "skipped": []
+            }
+          }
+        },
+        "chat_calls": 501,
+        "unmatched_calls": 0,
+        "failures": []
+      }
+    },
+    {
+      "path": "out/p535/accept/pass-1/G5.9/5b/summary.json",
+      "content": {
+        "gates": [
+          {
+            "gate": "G5.9",
+            "status": "pass",
+            "detail": "38 invariants proven on Python (122 system tests, 366 exact and 243 production-mode checks); concurrent refresh submits fold"
+          }
+        ],
+        "passed": 1,
+        "failed": []
+      }
+    },
+    {
+      "path": "out/p535/accept/pass-1/summary.json",
+      "content": {
+        "started": "2026-12-14T00:03:52Z",
+        "ended": "2026-12-14T01:33:41Z",
+        "seconds": {
+          "G5.1": 3,
+          "G5.2": 4689,
+          "G5.3": 769,
+          "G5.4": 700,
+          "G5.5": 151,
+          "G5.6": 1875,
+          "G5.7": 91,
+          "G5.8": 131,
+          "G5.9": 11,
+          "G5.10": 341,
+          "G5.11": 1661
+        },
+        "gates": [
+          {
+            "gate": "G5.1",
+            "status": "pass",
+            "detail": "11 golden and catalog tests"
+          },
+          {
+            "gate": "G5.2",
+            "status": "pass",
+            "detail": "22 oracle runs, 0 mismatches, no ULP allowance"
+          },
+          {
+            "gate": "G5.3",
+            "status": "pass",
+            "detail": "23 green on Go, 0 pending and green in the hybrid (none); N04-family-reflect-ru-de: Python and Go replays equal, 0 misses (62 chat, 223 embedding requests)"
+          },
+          {
+            "gate": "G5.4",
+            "status": "pass",
+            "detail": "17 scenarios equal on Python and Go, invariants empty after 366 steps of each side, every refresh outcome and delta correction covered"
+          },
+          {
+            "gate": "G5.5",
+            "status": "pass",
+            "detail": "9 httpdiff runs, 0 differing; specdiff over 1356 observations, 0 violations; reflect and preview-reflect: 406 observations, 0 differing"
+          },
+          {
+            "gate": "G5.6",
+            "status": "pass",
+            "detail": "2 Go runs: required 387, passed in every Go run 387, regressions 0"
+          },
+          {
+            "gate": "G5.7",
+            "status": "pass",
+            "detail": "passed on Python and on Go: py 37, ts 23, go 15, rust 1"
+          },
+          {
+            "gate": "G5.8",
+            "status": "pass",
+            "detail": "mcpdiff 1262 calls, 0 differences; e2e 4/4 on both; test 114 as on Python; ported 338  excluded 36  (test functions 374)"
+          },
+          {
+            "gate": "G5.9",
+            "status": "pass",
+            "detail": "38 invariants proven on Python (122 system tests, 366 exact and 243 production-mode checks); concurrent refresh submits fold; system tests on Go: no violation outside the rows accepted on Python"
+          },
+          {
+            "gate": "G5.10",
+            "status": "pass",
+            "detail": "golangci-lint 0 issues; go test -race green on 122 packages"
+          },
+          {
+            "gate": "G5.11",
+            "status": "pass",
+            "detail": "36 scenarios: equal operation outcomes and stub steps, invariants empty"
+          }
+        ]
+      }
+    }
+  ]
+}

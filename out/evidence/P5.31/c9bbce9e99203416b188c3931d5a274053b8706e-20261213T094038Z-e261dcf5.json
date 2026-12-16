@@ -1,0 +1,33 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.31",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/p5/preflight.sh"
+  ],
+  "cwd": ".",
+  "head": "c9bbce9e99203416b188c3931d5a274053b8706e",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "c9bbce9e99203416b188c3931d5a274053b8706e",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-13T09:40:38Z",
+  "end": "2026-12-13T09:41:15Z",
+  "duration_s": 37,
+  "exit_code": 1,
+  "output_lines": 30,
+  "output_tail": "Local ML provider configured for embeddings and reranker, but 'sentence-transformers' is not installed. The API will fail at startup. Either:\n  1. Install local ML deps: pip install hindsight-api[local-ml]\n  2. Use a remote provider instead:\n     HINDSIGHT_API_EMBEDDINGS_PROVIDER=openai (or gemini, tei)\n     HINDSIGHT_API_RERANKER_PROVIDER=none (or tei)\nok    ref-doctor                         [5A,5B,5C] python, prod freeze, refpatches, postgres, pgvector, libfaketime\nok    ref-versions                       [5A,5B,5C] hindsight-api-slim 1.3.0, fastmcp 4.2.6, mcp 2.3.0, pydantic 2.14.4\nok    gate-G1                            [5A,5B,5C] docs/reports/phase-1/P1.34.md: make gate-p1-cloud and gate-p1-mac exit 0 twice\nok    gate-G2-prod                       [5A,5B,5C] phase2-mock 51/53 green 0 failed; phase2-replay 37/40 green 0 failed, 51/53 green 0 failed (docs/reports/phase-2/P2.35.md, P2.36.md)\nok    gate-M3a                           [5A,5B,5C] M3a True, 23 gates, failing: []\nok    gate-G4-prod                       [5B,5C] docs/reports/phase-4/gate-summary.json: gates.G4-prod.status green, per_pass 1x green; have status green, per_pass ['green', 'green']\nok    gate-G4-full                       [5B,5C] docs/reports/phase-4/gate-summary.json: gates.G4-full.status green, per_pass 2x green; have status green, per_pass ['green', 'green']\nok    reflect-tooldefs                   [5A] get_reflect_tools(directive_rules, include_mental_models, include_observations, include_recall, include_expand, answer_as_document, llm_output_language, answer_ready); manifest flags ['include_mental_models', 'include_observations', 'include_recall', 'include_expand', 'answer_as_document', 'llm_output_language', 'answer_ready', 'directive_rules']; 256 files in prompts/reflect/tools, want 256\nok    mcp-kb-off                         [5C] kb-off/multi 39, kb-off/single 36, /instructions/multi 39, /instructions/single 36, /enabled-tools/multi 4, /enabled-tools/single 3\nok    go-build                           [5A,5B,5C] phases 0-3 packages of §2 build\nok    mockllm-call-with-tools            [5A] internal/llm/mock: (*LLM).CallWithTools\nok    recall-reflect-options             [5A] internal/recall/pipeline.ReflectOptions (one connection, quiet)\nok    phase4-hooks-regex                 [5B] phase4 hook selftest: 5 hooks, 13 positives, 23-line negative corpus, 0 problems\nok    phase4-dispatcher-refresh-route    [5B] the worker dispatch table knows refresh_mental_model: the not-ported stub (DV4-13) or a ported entry: found in internal/worker at HEAD\nok    phase4-dispatcher-refresh-iface    [5B] the dispatcher calls refresh_mental_model through an exported interface or func type (DV4-13 stub): found in internal/worker at HEAD\nok    phase4-wall-timeout-callback       [5B] on_task_wall_timeout: an exported per-task-type registration func or callback field: found in internal/worker at HEAD\nok    phase4-consolidation-mm-trigger    [5B] consolidation -> mental-model refresh hook: an exported interface/func type or a field of one: found in internal/consolidation at HEAD\nFAIL  phase4-cron-staleness              [5B] cron discovery asks staleness through an exported interface/func type, method or field: /^type\\s+(?=[A-Z])\\w*Stale\\w*\\s+(interface\\b|func\\()|^\\s+(?=[A-Z])\\w*Stale\\w*\\([^)\\n]*\\)\\s*\\(?bool\\b|^\\s+[A-Z]\\w*\\s+(\\*?[a-z]\\w*\\.)?(?=[A-Z])\\w*Stale\\w*\\s*$/ not in internal/maintenance at HEAD  -> blocks P5.19b\nok    scenario-S20                       [5A] corpus/synthetic/S20-reflect.yaml and recordings/synthetic/S20-reflect\nok    pyoracle                           [5A,5B,5C] tools/pyoracle/server.py answers _ctl.info: 356 functions\nok    systest-baseline                   [5C] harness/systest, systest.json 499 tests (collected_expected 499), systest-requests.jsonl.zst\nok    prompts-extract                    [5A,5B,5C] tools/prompts/extract.py --check: exit 0, 2 s: ok: 84 prompt files, 258 generated JSON, 0 uncovered literals, 11 anchors, 0 errors\nok    prompts-render                     [5A,5B,5C] tools/prompts/render_goldens.py --check: exit 0, 1 s: ok: 805 cases, 34 builders (21/21 required covered), 103/103 flags in both values, 805 golden files, 0 errors\nFAIL  schemas-dump                       [5A,5B,5C] tools/schemas/dump_schemas.py --check: exit 1, 29 s: check: FAIL (27 differences)  -> blocks all\npreflight (all): 2 failures, 0 outside scope; runs/p5/preflight.json\n",
+  "summaries": []
+}

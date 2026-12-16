@@ -1,0 +1,57 @@
+{
+  "schema": "evidence/1",
+  "task": "P2.14-verify",
+  "command": [
+    "scripts/gate/gemini.sh",
+    "--only",
+    "fake",
+    "--scenarios",
+    "S12",
+    "--out",
+    "runs/gg-s12-3"
+  ],
+  "cwd": ".",
+  "head": "d6ef23dc7e0fc159be3051d109fec042a4325097",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "d6ef23dc7e0fc159be3051d109fec042a4325097",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-15T00:42:56Z",
+  "end": "2026-12-15T00:43:39Z",
+  "duration_s": 43,
+  "exit_code": 0,
+  "output_lines": 2,
+  "output_tail": "gemini: fake     S12-en                   pass  10 Gemini calls\ngemini: 1/1 pass, summary runs/gg-s12-3/summary.json\n",
+  "summaries": [
+    {
+      "path": "runs/gg-s12-3/summary.json",
+      "content": {
+        "gate": "gemini",
+        "head": "d6ef23dc7e0fc159be3051d109fec042a4325097",
+        "total": 1,
+        "failed": 0,
+        "results": [
+          {
+            "group": "fake",
+            "name": "S12-en",
+            "status": "pass",
+            "detail": "10 Gemini calls"
+          }
+        ]
+      }
+    }
+  ]
+}

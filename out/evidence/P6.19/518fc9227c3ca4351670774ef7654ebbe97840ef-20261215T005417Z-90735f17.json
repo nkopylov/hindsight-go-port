@@ -1,0 +1,37 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.19",
+  "command": [
+    "go",
+    "run",
+    "./tools/upstreamdiff",
+    "--from",
+    "v1.3.0",
+    "--to",
+    "47831d5",
+    "--out",
+    "out/p6/upstream"
+  ],
+  "cwd": ".",
+  "head": "518fc9227c3ca4351670774ef7654ebbe97840ef",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "out/"
+  ],
+  "head_end": "518fc9227c3ca4351670774ef7654ebbe97840ef",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "out/"
+  ],
+  "start": "2026-12-15T00:54:17Z",
+  "end": "2026-12-15T00:54:23Z",
+  "duration_s": 6,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "upstreamdiff: v1.3.0..47831d5: 23 commits, 13 files, 0 unknown, 0 new revisions (), 2 prompts, 1 openapi ops -> out/p6/upstream/upstream-v1.3.0-47831d5.md\n",
+  "summaries": []
+}

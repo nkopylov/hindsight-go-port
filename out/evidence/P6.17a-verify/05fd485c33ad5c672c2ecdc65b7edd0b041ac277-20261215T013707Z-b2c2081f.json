@@ -1,0 +1,39 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.17a-verify",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "/private/tmp/p617a-extra/extra.sh"
+  ],
+  "cwd": ".",
+  "head": "05fd485c33ad5c672c2ecdc65b7edd0b041ac277",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "corpus/private",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "05fd485c33ad5c672c2ecdc65b7edd0b041ac277",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "corpus/private",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-15T01:37:07Z",
+  "end": "2026-12-15T01:40:39Z",
+  "duration_s": 212,
+  "exit_code": 0,
+  "output_lines": 46,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 81355, \"since\": \"2026-12-15T02:37:00+0100\", \"cwd\": \"/private/tmp/p620-clone\", \"cmd\": \"go test ./internal/db/schema -run TestOverlay -count=1 -v\"}\nheavy:   token 1: {\"pid\": 77467, \"since\": \"2026-12-15T02:35:32+0100\", \"cwd\": \"/private/tmp/hs-p615a\", \"cmd\": \"python3 -I scripts/p6/seed-then-recall.py --selftest\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 80081, \"since\": \"2026-12-15T02:37:10+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/a03d1f9cbc66d15fa0e19337/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/a03d1f9cbc66d15fa0e19337/hindsight-api --queries corpus/private/recall/queries.jsonl --out \"}\nheavy:   token 1: {\"pid\": 77467, \"since\": \"2026-12-15T02:35:32+0100\", \"cwd\": \"/private/tmp/hs-p615a\", \"cmd\": \"python3 -I scripts/p6/seed-then-recall.py --selftest\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 82638, \"since\": \"2026-12-15T02:38:48+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/a03d1f9cbc66d15fa0e19337/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/a03d1f9cbc66d15fa0e19337/hindsight-api --queries corpus/private/recall/queries.jsonl --out \"}\nheavy:   token 1: {\"pid\": 77467, \"since\": \"2026-12-15T02:35:32+0100\", \"cwd\": \"/private/tmp/hs-p615a\", \"cmd\": \"python3 -I scripts/p6/seed-then-recall.py --selftest\"}\nheavy: token 1 acquired after 118 s\ndrill rc 0\ncontainer p617a-drill-82827\n18:ExecStartPre=/bin/false\n19:ExecStart=/home/openclaw/.hindsight-go/current/hindsight-api\nfailing cutover rc 1 (want 1)\nPython stopped and pg0 with it\nRemoved \"/etc/systemd/system/multi-user.target.wants/hindsight.service\".\nRemoved \"/etc/systemd/system/multi-user.target.wants/hsfront.service\".\nJob for hindsight-go.service failed because the control process exited with error code.\nSee \"systemctl status hindsight-go.service\" and \"journalctl -xeu hindsight-go.service\" for details.\ncutover: FAILED: Go did not start\ncutover: returning to the hybrid\nCreated symlink /etc/systemd/system/multi-user.target.wants/hindsight.service → /etc/systemd/system/hindsight.service.\nCreated symlink /etc/systemd/system/multi-user.target.wants/hsfront.service → /etc/systemd/system/hsfront.service.\nhybrid again: Python :8889 owns pg0, Go :8890, hsfront :8888\ncutover: back in the hybrid topology\ncutover: FAILED and returned to the hybrid; deploy/familyclaw/status.sh --expect hybrid\nstatus hybrid rc 0 (want 0)\ntopology\thybrid\npg0_owner\thindsight.service\ntopology\thybrid\ncutover rc 0 (want 0)\nstatus go-only rc 0 (want 0)\nrollback.sh from go-only rc 0 (want 0)\nRemoved \"/etc/systemd/system/multi-user.target.wants/hindsight-go.service\".\nCreated symlink /etc/systemd/system/multi-user.target.wants/hindsight.service → /etc/systemd/system/hindsight.service.\npython serves :8888 again\nprocessing rows still owned by familyclaw-go: 0\nstatus python rc 0 (want 0)\ntopology\thybrid\npg0_owner\thindsight.service\nls: cannot access '/home/openclaw/.hindsight-go/topology': No such file or directory\nenabled\ndisabled\ndisabled\nextra done\n",
+  "summaries": []
+}

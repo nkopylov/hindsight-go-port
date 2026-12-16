@@ -1,0 +1,201 @@
+{
+  "schema": "evidence/1",
+  "task": "P2.14-verify",
+  "command": [
+    "scripts/gate/gemini.sh",
+    "--only",
+    "fake,scripted",
+    "--scenarios",
+    "S12,S13,S17,S19,S21j,RF01,RF04,RF05,RF06,RF08,R01,R03,R08,R10,R13,R14,M01,M03,M05,M06,M09,M10,M15,G01,G02",
+    "--out",
+    "runs/gg-sub"
+  ],
+  "cwd": ".",
+  "head": "d6ef23dc7e0fc159be3051d109fec042a4325097",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "d6ef23dc7e0fc159be3051d109fec042a4325097",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-14T23:34:11Z",
+  "end": "2026-12-15T00:31:31Z",
+  "duration_s": 3440,
+  "exit_code": 1,
+  "output_lines": 26,
+  "output_tail": "gemini: fake     S12-en                   fail  Go replay (log runs/gg-sub/fake/S12-en/go.log)\ngemini: fake     S13-long-document        pass  7 Gemini calls\ngemini: fake     S17-tags-scopes          pass  11 Gemini calls\ngemini: fake     S19-reretain-delta       pass  11 Gemini calls\ngemini: fake     S21j-reprocess           pass  4 Gemini calls\ngemini: fake     RF01-envelope-reask      pass  7 Gemini calls\ngemini: fake     RF04-context-length      pass  1 Gemini calls\ngemini: fake     RF05-auth                pass  2 Gemini calls\ngemini: fake     RF06-unrecoverable       pass  13 Gemini calls\ngemini: fake     RF08-retry-429-5xx       pass  4 Gemini calls\ngemini: scripted R01-low-observations     pass  9 Gemini calls\ngemini: scripted R03-high-expand-read     pass  19 Gemini calls\ngemini: scripted R08-format-reask         pass  15 Gemini calls\ngemini: scripted R10-map-reduce           pass  48 Gemini calls\ngemini: scripted R13-structured           pass  11 Gemini calls\ngemini: scripted R14-iteration-cap        pass  11 Gemini calls\ngemini: scripted M01-create-full          pass  9 Gemini calls\ngemini: scripted M03-delta-new-memory     pass  15 Gemini calls\ngemini: scripted M05-delta-corrections    pass  52 Gemini calls\ngemini: scripted M06-retraction           pass  21 Gemini calls\ngemini: scripted M09-dry-run              pass  36 Gemini calls\ngemini: scripted M10-response-schema      pass  24 Gemini calls\ngemini: scripted M15-refresh-after-consolidation pass  17 Gemini calls\ngemini: scripted G01-gemini-bank-safety   pass  18 Gemini calls\ngemini: scripted G02-gemini-errors        pass  15 Gemini calls\ngemini: 24/25 pass, summary runs/gg-sub/summary.json\n",
+  "summaries": [
+    {
+      "path": "runs/gg-sub/summary.json",
+      "content": {
+        "gate": "gemini",
+        "head": "d6ef23dc7e0fc159be3051d109fec042a4325097",
+        "total": 25,
+        "failed": 1,
+        "results": [
+          {
+            "group": "fake",
+            "name": "S12-en",
+            "status": "fail",
+            "detail": "Go replay (log runs/gg-sub/fake/S12-en/go.log)"
+          },
+          {
+            "group": "fake",
+            "name": "S13-long-document",
+            "status": "pass",
+            "detail": "7 Gemini calls"
+          },
+          {
+            "group": "fake",
+            "name": "S17-tags-scopes",
+            "status": "pass",
+            "detail": "11 Gemini calls"
+          },
+          {
+            "group": "fake",
+            "name": "S19-reretain-delta",
+            "status": "pass",
+            "detail": "11 Gemini calls"
+          },
+          {
+            "group": "fake",
+            "name": "S21j-reprocess",
+            "status": "pass",
+            "detail": "4 Gemini calls"
+          },
+          {
+            "group": "fake",
+            "name": "RF01-envelope-reask",
+            "status": "pass",
+            "detail": "7 Gemini calls"
+          },
+          {
+            "group": "fake",
+            "name": "RF04-context-length",
+            "status": "pass",
+            "detail": "1 Gemini calls"
+          },
+          {
+            "group": "fake",
+            "name": "RF05-auth",
+            "status": "pass",
+            "detail": "2 Gemini calls"
+          },
+          {
+            "group": "fake",
+            "name": "RF06-unrecoverable",
+            "status": "pass",
+            "detail": "13 Gemini calls"
+          },
+          {
+            "group": "fake",
+            "name": "RF08-retry-429-5xx",
+            "status": "pass",
+            "detail": "4 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R01-low-observations",
+            "status": "pass",
+            "detail": "9 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R03-high-expand-read",
+            "status": "pass",
+            "detail": "19 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R08-format-reask",
+            "status": "pass",
+            "detail": "15 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R10-map-reduce",
+            "status": "pass",
+            "detail": "48 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R13-structured",
+            "status": "pass",
+            "detail": "11 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R14-iteration-cap",
+            "status": "pass",
+            "detail": "11 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M01-create-full",
+            "status": "pass",
+            "detail": "9 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M03-delta-new-memory",
+            "status": "pass",
+            "detail": "15 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M05-delta-corrections",
+            "status": "pass",
+            "detail": "52 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M06-retraction",
+            "status": "pass",
+            "detail": "21 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M09-dry-run",
+            "status": "pass",
+            "detail": "36 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M10-response-schema",
+            "status": "pass",
+            "detail": "24 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M15-refresh-after-consolidation",
+            "status": "pass",
+            "detail": "17 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "G01-gemini-bank-safety",
+            "status": "pass",
+            "detail": "18 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "G02-gemini-errors",
+            "status": "pass",
+            "detail": "15 Gemini calls"
+          }
+        ]
+      }
+    }
+  ]
+}

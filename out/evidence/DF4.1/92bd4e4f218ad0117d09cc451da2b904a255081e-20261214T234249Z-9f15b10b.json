@@ -1,0 +1,35 @@
+{
+  "schema": "evidence/1",
+  "task": "DF4.1",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "deploy/familyclaw/test/rehearse.sh"
+  ],
+  "cwd": ".",
+  "head": "92bd4e4f218ad0117d09cc451da2b904a255081e",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "92bd4e4f218ad0117d09cc451da2b904a255081e",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-14T23:42:49Z",
+  "end": "2026-12-14T23:44:14Z",
+  "duration_s": 85,
+  "exit_code": 0,
+  "output_lines": 67,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 76255, \"since\": \"2026-12-15T00:34:57+0100\", \"cwd\": \"/private/tmp/hs-p213v\", \"cmd\": \"scripts/gate/anthropic.sh --only fake,scripted --scenarios S12,S30,RF01,RF05,RF08,R01,R03,R08,R09,R13,M01,M05 --out runs/ga-sub\"}\nheavy:   token 1: {\"pid\": 97043, \"since\": \"2026-12-15T00:42:20+0100\", \"cwd\": \"/private/tmp/hs-p238\", \"cmd\": \"go test -count=1 ./internal/harness/replay ./internal/harness/scenario ./cmd/hsrun\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 76255, \"since\": \"2026-12-15T00:34:57+0100\", \"cwd\": \"/private/tmp/hs-p213v\", \"cmd\": \"scripts/gate/anthropic.sh --only fake,scripted --scenarios S12,S30,RF01,RF05,RF08,R01,R03,R08,R09,R13,M01,M05 --out runs/ga-sub\"}\nheavy:   token 1: {\"pid\": 207, \"since\": \"2026-12-15T00:42:55+0100\", \"cwd\": \"/private/tmp/hs-p214v\", \"cmd\": \"/private/tmp/hs-p214v/out/bin/nocache.20261215003411.gUPbDc/hsrun run --server python --profile exact-gemini --mode record --scenario S17-tags-scopes --out runs/gg-sub/fake/S17-tags-scopes/record --recordings runs/gg-sub/fake/S17-tags-scopes/fixtures --drop-pgdata\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 76255, \"since\": \"2026-12-15T00:34:57+0100\", \"cwd\": \"/private/tmp/hs-p213v\", \"cmd\": \"scripts/gate/anthropic.sh --only fake,scripted --scenarios S12,S30,RF01,RF05,RF08,R01,R03,R08,R09,R13,M01,M05 --out runs/ga-sub\"}\nheavy:   token 1: {\"pid\": 6233, \"since\": \"2026-12-15T00:43:10+0100\", \"cwd\": \"/private/tmp/hs-p238\", \"cmd\": \"/private/tmp/hs-p238/out/bin/e5d2f2cf3604b71229d34733/hsrun repeat --server python --runs 2 --profile exact-retain --mode replay --recordings recordings --drop-pgdata --scenario R01-short-en-sync --out out/replay/R01-short-en-sync/py --cache /Users/dev/.cache/hindsight-go-port/runcache\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 76255, \"since\": \"2026-12-15T00:34:57+0100\", \"cwd\": \"/private/tmp/hs-p213v\", \"cmd\": \"scripts/gate/anthropic.sh --only fake,scripted --scenarios S12,S30,RF01,RF05,RF08,R01,R03,R08,R09,R13,M01,M05 --out runs/ga-sub\"}\nheavy:   token 1: {\"pid\": 6358, \"since\": \"2026-12-15T00:43:22+0100\", \"cwd\": \"/private/tmp/hs-p214v\", \"cmd\": \"/private/tmp/hs-p214v/out/bin/nocache.20261215003411.gUPbDc/hsrun run --server go --go-bin /private/tmp/hs-p214v/out/bin/nocache.20261215003411.gUPbDc/hindsight-api --profile exact-gemini --mode replay --recordings runs/gg-sub/fake/S17-tags-scopes/fixtures --scenario S17-tags-scopes --out runs/gg-su\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 76255, \"since\": \"2026-12-15T00:34:57+0100\", \"cwd\": \"/private/tmp/hs-p213v\", \"cmd\": \"scripts/gate/anthropic.sh --only fake,scripted --scenarios S12,S30,RF01,RF05,RF08,R01,R03,R08,R09,R13,M01,M05 --out runs/ga-sub\"}\nheavy:   token 1: {\"pid\": 6694, \"since\": \"2026-12-15T00:43:36+0100\", \"cwd\": \"/private/tmp/hs-p238\", \"cmd\": \"/private/tmp/hs-p238/out/bin/e5d2f2cf3604b71229d34733/hsrun run --server go --go-bin /private/tmp/hs-p238/out/bin/e5d2f2cf3604b71229d34733/hindsight-api --profile exact-retain --mode replay --recordings recordings --drop-pgdata --scenario R01-short-en-sync --out out/replay/R01-short-en-sync/go --cac\"}\nheavy: token 1 acquired after 53 s\nPASS Python listens on :8889 (hybrid-port.env layered last)\nPASS the pg0 instance started empty\nPASS Go worker id and claim filter from env/hindsight-go.env\nPASS GET /v1/version through hsfront is 200\nrehearse: retain executions by worker: go=6 python=6 \nPASS a retain sent through hsfront was executed by the Go worker (12 retains sent: go=6 python=6 )\nPASS every retain completed\nPASS that retain queued a consolidation row while it ran (Go retain path)\nrehearse: consolidations completed by worker: go=6 python=6 \nPASS every consolidation completed\nPASS consolidation produced observations\nPASS the Go worker claimed only ported types\nPASS recall through hsfront: 200 with results\nPASS recall was served by Go\nrehearse: reflect through hsfront answered 200\nPASS reflect through hsfront: served by Go (phase 5), or replayed to Python after a Go 501\nPASS canary.sh in hs-canary: Go retain, Go consolidation, observation, recall, Go refresh, bank deleted\n  canary  canary_tries\t2\n  canary  canary_retains\tgo 1, python 1\n  canary  canary_consolidations\tgo 1, python 1\n  canary  canary_observations\t1\n  canary  canary_recall\t3 results, 1 observations\n  canary  canary_refreshes\tgo 1, python 0, tries 1\n  canary  canary_model\t343 characters\n  canary  canary_delete\t200\n  status.sql  ops_total_completed\t36\n  status.sql  ops_failed_window\t0\n  status.sql  ops_pending_due\t0\n  status.sql  ops_pending_oldest_s\t0\n  status.sql  ops_done_window_go_consolidation\t6\n  status.sql  ops_done_window_go_retain\t6\n  status.sql  ops_done_window_python_consolidation\t6\n  status.sql  ops_done_window_python_retain\t6\n  status.sql  mental_models_refresh_after_consolidation\t0\n  status.sql  consolidation_last_done_s_family\t4\nPASS status.sql: no failed operation, nothing processing\n  hsfront  requests\t45\n  hsfront  side_go\t45\n  hsfront  status_5xx\t0\n  hsfront  replays\t0\n  hsfront  go /v1/default/banks/{bank_id}\t1\n  hsfront  go /v1/default/banks/{bank_id}/memories\t14\n  hsfront  go /v1/default/banks/{bank_id}/memories/recall\t2\n  hsfront  go /v1/default/banks/{bank_id}/mental-models\t1\n  hsfront  go /v1/default/banks/{bank_id}/operations/{operation_id}\t25\n  hsfront  go /v1/default/banks/{bank_id}/reflect\t1\n  hsfront  go /v1/version\t1\nPASS rollback: Python alone on :8888 serves recall from the hybrid's DB\nPASS reflect through hsfront answered as Python alone does (200)\nPASS rollback: no processing rows left by the Go worker\nrehearse: 0 failed\n",
+  "summaries": []
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.9",
+  "command": [
+    "deploy/familyclaw/test/dry-run.sh"
+  ],
+  "cwd": ".",
+  "head": "410547e596b5540e573b006d4915b8d27b4386a9",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "410547e596b5540e573b006d4915b8d27b4386a9",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-15T00:21:51Z",
+  "end": "2026-12-15T00:21:54Z",
+  "duration_s": 3,
+  "exit_code": 0,
+  "output_lines": 21,
+  "output_tail": "PASS no remote call was made\nPASS build is linux/amd64\nPASS order: preflight < upload < backup < activate\nPASS backup runs pg_dump -Fc and pg_restore --list\nPASS restart order: Python < Go < hsfront\nPASS units change only after the backup\nPASS health: /healthz and a recall on bank family\nPASS health: an MCP initialize through hsfront\nPASS staged files include the invariants check, its script and its units\nPASS staged files include both binaries, units and the drop-in\nPASS rollback: stop hsfront and Go before restarting Python\nPASS rollback: one psql call, read-only, a SELECT\nPASS rollback: hindsight-admin only inside the printed hint\nPASS status: read-only SQL and the hsfront journal\nPASS pin: routes passed in the environment, checked by hsfront -check before the restart\nPASS pin: restarts hsfront only\nPASS pin: refuses a quote in the list\nPASS canary: every psql call is read-only, writes go through hsfront only\nPASS canary: a mental-model refresh that the Go worker must run\nPASS canary: bank hs-canary, deleted at the end\ndry-run: 0 failed\n",
+  "summaries": []
+}

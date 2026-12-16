@@ -1,0 +1,52 @@
+{
+  "schema": "evidence/1",
+  "task": "P4.13",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/767599746d0fc380f03c148f/hsrun",
+    "run",
+    "--server",
+    "go",
+    "--go-bin",
+    "/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/767599746d0fc380f03c148f/hindsight-api",
+    "--profile",
+    "exact-queue",
+    "--scenario",
+    "M03-cron-refresh,M03b-cron-refresh-submits",
+    "--out",
+    "out/p413b/go",
+    "--drop-pgdata"
+  ],
+  "cwd": ".",
+  "head": "94949a686761714586854f10b14a49e67645c9cd",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "docs/reports/phase-4/P4.13.md",
+    "hindsight-api",
+    "out/",
+    "tools/mcpcapture/"
+  ],
+  "head_end": "94949a686761714586854f10b14a49e67645c9cd",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/phase-4/P4.13.md",
+    "hindsight-api",
+    "out/",
+    "tools/mcpcapture/"
+  ],
+  "start": "2026-12-12T10:37:35Z",
+  "end": "2026-12-12T10:39:25Z",
+  "duration_s": 110,
+  "exit_code": 0,
+  "output_lines": 63,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 96785, \"since\": \"2026-12-12T11:37:03+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"env HS_ORACLE=1 HS_ORACLE_CASES=100000 HS_SNAPSHOT=public-noindex go test ./internal/recall/... ./internal/tags/... ./internal/temporal/... ./internal/pyfmt/... -run TestOracle -count=1 -v -timeout 3h\"}\nheavy:   token 1: {\"pid\": 96220, \"since\": \"2026-12-12T11:36:05+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/p3/gate.sh public\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 99457, \"since\": \"2026-12-12T11:39:03+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \".venv-ref/bin/python -I tools/pyoracle/gen_recall_sql.py --grid all --out testdata/recall/sql\"}\nheavy:   token 1: {\"pid\": 96220, \"since\": \"2026-12-12T11:36:05+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/p3/gate.sh public\"}\nheavy: token 0 acquired after 91 s\nhsfakellm (in-process) on http://127.0.0.1:62447/v1\n== /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p413b/go/M03-cron-refresh (M03-cron-refresh, record)\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   01-retain\n     waiting: proxy_quiet=true busy=[batch_retain/pending retain/pending]\n     waiting: proxy_quiet=false busy=[batch_retain/pending retain/processing]\n     waiting: proxy_quiet=true busy=[batch_retain/pending retain/processing]\n     waiting: proxy_quiet=true busy=[]\n   02-advance_clock\n     clock -> 2026-03-01 09:10:00\n     waiting: proxy_quiet=true busy=[]\n   03-sql\n     waiting: proxy_quiet=true busy=[]\n   04-advance_clock\n     clock -> 2026-03-01 10:10:00\n     waiting: proxy_quiet=true busy=[]\n   05-restart_server\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   06-operations\n   07-mental-models\n   08-dump\n   09-invariants\n     waiting: proxy_quiet=true busy=[]\n   sql.jsonl: 413 statements\n== /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p413b/go/M03b-cron-refresh-submits (M03b-cron-refresh-submits, record)\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   01-retain\n     waiting: proxy_quiet=true busy=[batch_retain/pending retain/pending]\n     waiting: proxy_quiet=false busy=[batch_retain/pending retain/processing]\n     waiting: proxy_quiet=true busy=[batch_retain/pending retain/processing]\n     waiting: proxy_quiet=true busy=[]\n   02-advance_clock\n     clock -> 2026-03-01 09:10:00\n     waiting: proxy_quiet=true busy=[]\n   03-restart_server\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   04-sql\n     waiting: proxy_quiet=true busy=[]\n   05-advance_clock\n     clock -> 2026-03-01 10:10:00\n     waiting: proxy_quiet=true busy=[]\n   06-restart_server\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   07-refreshes-queued\n   08-operations\n   09-dump\n   10-invariants\n     waiting: proxy_quiet=true busy=[]\n   sql.jsonl: 434 statements\nidentical: true, misses: 0, runs: 2, pairs: 0\nreport: /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p413b/go/report.json\n",
+  "summaries": []
+}

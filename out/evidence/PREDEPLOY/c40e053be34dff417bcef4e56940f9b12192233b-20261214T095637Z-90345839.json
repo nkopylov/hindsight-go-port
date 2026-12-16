@@ -1,0 +1,65 @@
+{
+  "schema": "evidence/1",
+  "task": "PREDEPLOY",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/gates/phase4.sh",
+    "--full",
+    "--only",
+    "G4.3",
+    "--out",
+    "out/predeploy/g43"
+  ],
+  "cwd": ".",
+  "head": "c40e053be34dff417bcef4e56940f9b12192233b",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "c40e053be34dff417bcef4e56940f9b12192233b",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-14T09:56:37Z",
+  "end": "2026-12-14T10:00:21Z",
+  "duration_s": 224,
+  "exit_code": 0,
+  "output_lines": 4,
+  "output_tail": "phase4: --full on c40e053be34dff417bcef4e56940f9b12192233b (0 modified tracked files), jobs 1, caches on, output /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/predeploy/g43\nphase4: G4.3 started 10:56:37\nphase4: G4.3             pass  phase4: 16 packages ok under -race; OK: 539 rows, 0 errors (224s)\nphase4: --full 1/1 targets green (summary /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/predeploy/g43/summary.json)\n",
+  "summaries": [
+    {
+      "path": "out/predeploy/g43/summary.json",
+      "content": {
+        "mode": "full",
+        "quick": false,
+        "caches": "on",
+        "cache_hybrid": false,
+        "bin": "",
+        "bin_hsstress": "",
+        "commit": "c40e053be34dff417bcef4e56940f9b12192233b",
+        "commit_at_end": "c40e053be34dff417bcef4e56940f9b12192233b",
+        "modified_tracked_files": 0,
+        "started": "2026-12-14T09:56:37Z",
+        "ended": "2026-12-14T10:00:21Z",
+        "passed": 1,
+        "failed": [],
+        "targets": [
+          {
+            "target": "G4.3",
+            "status": "pass",
+            "detail": "phase4: 16 packages ok under -race; OK: 539 rows, 0 errors",
+            "seconds": 224
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.17a",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-tags",
+    "integration",
+    "./cmd/hindsight-api",
+    "-count=1",
+    "-run",
+    "TestServerExitsWhenItsPg0Dies"
+  ],
+  "cwd": ".",
+  "head": "ffbcace40b486c3d6c4390336f9ec19a4bdc1519",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "ffbcace40b486c3d6c4390336f9ec19a4bdc1519",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-15T01:20:06Z",
+  "end": "2026-12-15T01:20:13Z",
+  "duration_s": 7,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "ok  \tgithub.com/nkopylov/hindsight-go-port/cmd/hindsight-api\t5.538s\n",
+  "summaries": []
+}

@@ -1,0 +1,56 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.20",
+  "command": [
+    "harness/systest/.venv/bin/python",
+    "-I",
+    "harness/scripted/check.py",
+    "--runs",
+    "runs/p5/replay-p520/python",
+    "M12"
+  ],
+  "cwd": ".",
+  "head": "ebc41952b558abba5477493c2568ce243230f512",
+  "dirty": true,
+  "diff_sha256": "07129c392d8408a69b9fb13e1e1d12e8a7b0f389cead89f4c1d2fa3c1c21f08e",
+  "changed_paths": [
+    "docs/process/validation.md",
+    "internal/consolidation/job.go",
+    "internal/consolidation/runtime/runtime.go",
+    "internal/consolidation/upstream_consolidation_p422b_integration_test.go"
+  ],
+  "untracked_paths": [
+    "corpus/p5/M15-refresh-after-consolidation.yaml",
+    "harness/scripted/rulebooks/M15.py",
+    "hindsight-api",
+    "internal/consolidation/upstream_mmrefresh_p519b_integration_test.go",
+    "internal/mentalmodels/autorefresh/",
+    "out/",
+    "testdata/cassettes/p5/M15-refresh-after-consolidation/"
+  ],
+  "head_end": "ebc41952b558abba5477493c2568ce243230f512",
+  "dirty_end": true,
+  "diff_sha256_end": "07129c392d8408a69b9fb13e1e1d12e8a7b0f389cead89f4c1d2fa3c1c21f08e",
+  "changed_paths_end": [
+    "docs/process/validation.md",
+    "internal/consolidation/job.go",
+    "internal/consolidation/runtime/runtime.go",
+    "internal/consolidation/upstream_consolidation_p422b_integration_test.go"
+  ],
+  "untracked_paths_end": [
+    "corpus/p5/M15-refresh-after-consolidation.yaml",
+    "harness/scripted/rulebooks/M15.py",
+    "hindsight-api",
+    "internal/consolidation/upstream_mmrefresh_p519b_integration_test.go",
+    "internal/mentalmodels/autorefresh/",
+    "out/",
+    "testdata/cassettes/p5/M15-refresh-after-consolidation/"
+  ],
+  "start": "2026-12-12T15:49:12Z",
+  "end": "2026-12-12T15:49:16Z",
+  "duration_s": 4,
+  "exit_code": 0,
+  "output_lines": 2,
+  "output_tail": "M12: ok\n1/1 ok\n",
+  "summaries": []
+}

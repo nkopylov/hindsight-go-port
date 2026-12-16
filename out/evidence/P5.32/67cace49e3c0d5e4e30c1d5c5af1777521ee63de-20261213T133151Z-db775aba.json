@@ -1,0 +1,51 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.32",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-tags",
+    "integration",
+    "-p",
+    "3",
+    "-count=1",
+    "./internal/llm",
+    "./internal/recall",
+    "./internal/rerank/...",
+    "./internal/memories/...",
+    "./internal/memorydefense",
+    "./internal/retain/...",
+    "./internal/audit",
+    "./internal/webhooks/...",
+    "./internal/mcp/...",
+    "./internal/httpapi/...",
+    "./internal/worker",
+    "./internal/pyre"
+  ],
+  "cwd": ".",
+  "head": "67cace49e3c0d5e4e30c1d5c5af1777521ee63de",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "67cace49e3c0d5e4e30c1d5c5af1777521ee63de",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-13T13:31:51Z",
+  "end": "2026-12-13T13:33:49Z",
+  "duration_s": 118,
+  "exit_code": 0,
+  "output_lines": 42,
+  "output_tail": "ok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm\t0.393s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/recall\t1.245s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/rerank\t1.506s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/rerank/cohere\t0.926s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/memories\t0.607s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/memories/curation\t6.390s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/memorydefense\t0.587s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/retain/chunking\t0.318s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/retain/drivertest\t1.610s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/retain/embed\t0.437s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/retain/entities\t2.077s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/retain/entry\t0.655s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/retain/extract\t0.379s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/retain/fold\t0.331s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/retain/links\t0.950s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/retain/pipeline\t2.112s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/retain/promptpreview\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/retain/runtime\t13.638s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/retain/split\t0.484s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/retain/store\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/audit\t0.636s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/webhooks\t8.470s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/webhooks/crud\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/webhooks/outbox\t1.720s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/args\t0.607s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/backend\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/catalog\t0.419s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/server\t0.779s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/tools\t0.681s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/admission\t0.330s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/apireq\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp\t0.243s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/binding\t1.722s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/binding/g4\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/docs\t0.353s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/errmap\t0.249s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/handlers\t47.240s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/middleware\t0.581s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/router\t0.238s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/worker\t96.200s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/pyre\t0.669s\n",
+  "summaries": []
+}

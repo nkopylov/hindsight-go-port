@@ -1,0 +1,41 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.0b",
+  "command": [
+    "ruff",
+    "check",
+    "tools/mcpcapture/"
+  ],
+  "cwd": ".",
+  "head": "12635521346d9c349204cd37243d4927e56fb148",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "docs/reports/phase-4/P4.13.md",
+    "docs/reports/phase-5/P5.0b.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "12635521346d9c349204cd37243d4927e56fb148",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/phase-4/P4.13.md",
+    "docs/reports/phase-5/P5.0b.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T10:57:08Z",
+  "end": "2026-12-12T10:57:08Z",
+  "duration_s": 0,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "All checks passed!\n",
+  "summaries": []
+}

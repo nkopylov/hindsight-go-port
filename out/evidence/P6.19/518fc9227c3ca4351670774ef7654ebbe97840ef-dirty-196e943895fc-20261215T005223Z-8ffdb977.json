@@ -1,0 +1,108 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.19",
+  "command": [
+    "go",
+    "test",
+    "./tools/upstreamdiff/...",
+    "-count=1"
+  ],
+  "cwd": ".",
+  "head": "518fc9227c3ca4351670774ef7654ebbe97840ef",
+  "dirty": true,
+  "diff_sha256": "196e943895fc5b22acaa8c56e878032b95c371eb5329ed88472a26b836f2346d",
+  "changed_paths": [
+    "corpus/README.md",
+    "docs/port-map.tsv",
+    "internal/configresolver/resolver.go",
+    "internal/harness/fakellm/extract.go",
+    "internal/harness/fakellm/fakellm_test.go",
+    "internal/llm/providers/providers.go",
+    "internal/retain/runtime/runtime.go",
+    "recordings/retain-gate.tsv",
+    "scripts/gate/phase2-replay.accepted.tsv",
+    "scripts/harness/retain_recordings.py",
+    "tools/recallcorpus/gen.py"
+  ],
+  "untracked_paths": [
+    "corpus/retain-modes/",
+    "hindsight-api",
+    "internal/llm/none/",
+    "out/",
+    "recordings/record-runs/RM01-verbose-ru/",
+    "recordings/record-runs/RM02-verbatim-de/",
+    "recordings/record-runs/RM03-custom-braces/",
+    "recordings/record-runs/RM04-chunks/",
+    "recordings/record-runs/RM05-provider-none/",
+    "recordings/record-runs/RM06-strict-schema/",
+    "recordings/record-runs/RM07-causal-off/",
+    "recordings/record-runs/RM08-optional-dims/",
+    "recordings/record-runs/RM09-labels-values/",
+    "recordings/record-runs/RM10-labels-text-map/",
+    "recordings/record-runs/RM11-labels-only/",
+    "recordings/record-runs/RM12-no-document-text/",
+    "recordings/record-runs/RM13-strategies/",
+    "recordings/retain-modes/"
+  ],
+  "head_end": "518fc9227c3ca4351670774ef7654ebbe97840ef",
+  "dirty_end": true,
+  "diff_sha256_end": "80cbe9a4800f196fd23fcc04b8a8c2ae3cf97811c1e1e3f16bfaa97c281bcd6a",
+  "changed_paths_end": [
+    "corpus/README.md",
+    "docs/port-map.tsv",
+    "internal/configresolver/resolver.go",
+    "internal/harness/fakellm/extract.go",
+    "internal/harness/fakellm/fakellm_test.go",
+    "internal/llm/providers/providers.go",
+    "internal/retain/runtime/runtime.go",
+    "recordings/retain-gate.tsv",
+    "scripts/gate/phase2-replay.accepted.tsv",
+    "scripts/harness/retain_recordings.py",
+    "tools/recallcorpus/fixtures.py",
+    "tools/recallcorpus/gen.py"
+  ],
+  "untracked_paths_end": [
+    "corpus/retain-modes/",
+    "hindsight-api",
+    "internal/llm/none/",
+    "out/",
+    "recordings/record-runs/RM01-verbose-ru/",
+    "recordings/record-runs/RM02-verbatim-de/",
+    "recordings/record-runs/RM03-custom-braces/",
+    "recordings/record-runs/RM04-chunks/",
+    "recordings/record-runs/RM05-provider-none/",
+    "recordings/record-runs/RM06-strict-schema/",
+    "recordings/record-runs/RM07-causal-off/",
+    "recordings/record-runs/RM08-optional-dims/",
+    "recordings/record-runs/RM09-labels-values/",
+    "recordings/record-runs/RM10-labels-text-map/",
+    "recordings/record-runs/RM11-labels-only/",
+    "recordings/record-runs/RM12-no-document-text/",
+    "recordings/record-runs/RM13-strategies/",
+    "recordings/retain-modes/"
+  ],
+  "start": "2026-12-15T00:52:23Z",
+  "end": "2026-12-15T00:52:38Z",
+  "duration_s": 15,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "ok  \tgithub.com/nkopylov/hindsight-go-port/tools/upstreamdiff\t14.166s\n",
+  "summaries": [
+    {
+      "path": "out/replay/summary.json",
+      "content": {
+        "scenarios": 1,
+        "passed": 1,
+        "failed": [],
+        "pending": [],
+        "results": [
+          {
+            "scenario": "RM05-provider-none",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted DV-04"
+          }
+        ]
+      }
+    }
+  ]
+}

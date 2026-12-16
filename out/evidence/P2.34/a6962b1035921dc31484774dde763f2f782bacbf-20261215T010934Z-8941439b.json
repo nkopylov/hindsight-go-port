@@ -1,0 +1,122 @@
+{
+  "schema": "evidence/1",
+  "task": "P2.34",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "env",
+    "HS_NO_CACHE=1",
+    "scripts/gate/phase2-replay.sh",
+    "--only",
+    "RM01,RM02,RM03,RM04,RM05,RM06,RM07,RM08,RM09,RM10,RM11,RM12,RM13"
+  ],
+  "cwd": ".",
+  "head": "a6962b1035921dc31484774dde763f2f782bacbf",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "a6962b1035921dc31484774dde763f2f782bacbf",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-15T01:09:34Z",
+  "end": "2026-12-15T01:17:34Z",
+  "duration_s": 480,
+  "exit_code": 0,
+  "output_lines": 14,
+  "output_tail": "phase2-replay: RM01-verbose-ru                    pass  exact-retain; python control identical; go equal except accepted P2-DV-31\nphase2-replay: RM02-verbatim-de                   pass  exact-retain; python control identical; go equal\nphase2-replay: RM03-custom-braces                 pass  exact-retain; python control identical; go equal\nphase2-replay: RM04-chunks                        pass  exact-retain; python control identical; go equal\nphase2-replay: RM05-provider-none                 pass  exact-retain; python control identical; go equal except accepted DV-04\nphase2-replay: RM06-strict-schema                 pass  exact-retain; python control identical; go equal\nphase2-replay: RM07-causal-off                    pass  exact-retain; python control identical; go equal\nphase2-replay: RM08-optional-dims                 pass  exact-retain; python control identical; go equal\nphase2-replay: RM09-labels-values                 pass  exact-retain; python control identical; go equal\nphase2-replay: RM10-labels-text-map               pass  exact-retain; python control identical; go equal\nphase2-replay: RM11-labels-only                   pass  exact-retain; python control identical; go equal\nphase2-replay: RM12-no-document-text              pass  exact-retain; python control identical; go equal except accepted P2-DV-31\nphase2-replay: RM13-strategies                    pass  exact-retain; python control identical; go equal\nphase2-replay: 13/13 scenarios green, 0 failed, 0 pending (summary out/replay/summary.json)\n",
+  "summaries": [
+    {
+      "path": "out/replay/summary.json",
+      "content": {
+        "scenarios": 13,
+        "passed": 13,
+        "failed": [],
+        "pending": [],
+        "results": [
+          {
+            "scenario": "RM01-verbose-ru",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "RM02-verbatim-de",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RM03-custom-braces",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RM04-chunks",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RM05-provider-none",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted DV-04"
+          },
+          {
+            "scenario": "RM06-strict-schema",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RM07-causal-off",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RM08-optional-dims",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RM09-labels-values",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RM10-labels-text-map",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RM11-labels-only",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RM12-no-document-text",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "RM13-strategies",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          }
+        ]
+      }
+    }
+  ]
+}

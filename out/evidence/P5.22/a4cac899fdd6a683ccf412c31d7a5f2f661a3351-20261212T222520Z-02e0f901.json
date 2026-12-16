@@ -1,0 +1,48 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.22",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-race",
+    "-p",
+    "3",
+    "-count=1",
+    "./internal/reflect/...",
+    "./internal/worker/...",
+    "./internal/clock/...",
+    "./internal/llm/...",
+    "./cmd/hindsight-api",
+    "./internal/httpapi/handlers",
+    "./internal/harness/invariants",
+    "./internal/harness/dump",
+    "./internal/retain/runtime",
+    "./internal/consolidation/..."
+  ],
+  "cwd": ".",
+  "head": "a4cac899fdd6a683ccf412c31d7a5f2f661a3351",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "a4cac899fdd6a683ccf412c31d7a5f2f661a3351",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T22:25:20Z",
+  "end": "2026-12-12T22:26:41Z",
+  "duration_s": 81,
+  "exit_code": 0,
+  "output_lines": 25,
+  "output_tail": "ok  \tgithub.com/nkopylov/hindsight-go-port/internal/reflect\t10.961s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/reflect/present\t1.491s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/reflect/tools\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/worker\t7.879s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/worker/pyerrors\t7.444s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/worker/pyerrors/errspec\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/worker/stage\t1.256s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/clock\t1.317s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm\t2.201s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/jsonparse\t1.604s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/llm/jsonparse/internal/gentables\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/jsonschema\t2.309s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/mock\t1.376s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/openaicompat\t2.382s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/permitwait\t1.246s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/semaphore\t1.267s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/toolschema\t2.627s\nok  \tgithub.com/nkopylov/hindsight-go-port/cmd/hindsight-api\t17.530s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/handlers\t56.148s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/harness/invariants\t6.229s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/harness/dump\t49.499s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/retain/runtime\t7.585s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/consolidation\t5.912s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/consolidation/core\t1.274s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/consolidation/runtime\t[no test files]\n",
+  "summaries": []
+}

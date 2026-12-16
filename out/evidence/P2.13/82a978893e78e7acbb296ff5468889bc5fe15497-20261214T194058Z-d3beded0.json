@@ -1,0 +1,40 @@
+{
+  "schema": "evidence/1",
+  "task": "P2.13",
+  "command": [
+    "go",
+    "test",
+    "-race",
+    "-count=1",
+    "./internal/llm/...",
+    "./internal/harness/fakellm",
+    "./internal/harness/replay",
+    "./internal/retain/extract",
+    "./internal/config",
+    "./cmd/hsfakellm"
+  ],
+  "cwd": ".",
+  "head": "82a978893e78e7acbb296ff5468889bc5fe15497",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".venv-ref",
+    "harness/systest/.venv"
+  ],
+  "head_end": "82a978893e78e7acbb296ff5468889bc5fe15497",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".venv-ref",
+    "harness/systest/.venv"
+  ],
+  "start": "2026-12-14T19:40:58Z",
+  "end": "2026-12-14T19:41:51Z",
+  "duration_s": 53,
+  "exit_code": 0,
+  "output_lines": 17,
+  "output_tail": "ok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm\t2.443s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/anthropic\t2.610s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/gemini\t6.564s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/jsonparse\t2.118s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/llm/jsonparse/internal/gentables\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/jsonschema\t2.657s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/mock\t4.185s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/openaicompat\t4.655s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/permitwait\t3.013s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/llm/providers\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/semaphore\t2.013s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/toolschema\t5.782s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/harness/fakellm\t48.340s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/harness/replay\t7.842s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/retain/extract\t4.827s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/config\t2.795s\nok  \tgithub.com/nkopylov/hindsight-go-port/cmd/hsfakellm\t4.210s\n",
+  "summaries": []
+}

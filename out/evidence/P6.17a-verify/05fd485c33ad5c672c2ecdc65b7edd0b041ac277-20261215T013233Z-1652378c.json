@@ -1,0 +1,42 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.17a-verify",
+  "command": [
+    "/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/bin/golangci-lint",
+    "run",
+    "--build-tags",
+    "integration",
+    "./internal/db/pg0/...",
+    "./cmd/hindsight-api/..."
+  ],
+  "cwd": ".",
+  "head": "05fd485c33ad5c672c2ecdc65b7edd0b041ac277",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "corpus/private",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "05fd485c33ad5c672c2ecdc65b7edd0b041ac277",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "corpus/private",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-15T01:32:33Z",
+  "end": "2026-12-15T01:32:39Z",
+  "duration_s": 6,
+  "exit_code": 1,
+  "output_lines": 15,
+  "output_tail": "cmd/hindsight-api/worker_integration_test.go:148:20: Error return value of `r.Body.Close` is not checked (errcheck)\n\tdefer r.Body.Close()\n\t                  ^\ncmd/hindsight-api/pg0lost_integration_test.go:48:18: use of `time.Now` forbidden because \"server code reads time only through internal/clock\" (forbidigo)\n\tfor deadline := time.Now().Add(120 * time.Second); ; {\n\t                ^\ncmd/hindsight-api/pg0lost_integration_test.go:55:6: use of `time.Now` forbidden because \"server code reads time only through internal/clock\" (forbidigo)\n\t\tif time.Now().After(deadline) {\n\t\t   ^\ncmd/hindsight-api/worker_integration_test.go:115:14: use of `time.Now` forbidden because \"server code reads time only through internal/clock\" (forbidigo)\n\tdeadline := time.Now().Add(180 * time.Second)\n\t            ^\n4 issues:\n* errcheck: 1\n* forbidigo: 3\n",
+  "summaries": []
+}

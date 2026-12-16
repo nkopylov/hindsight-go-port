@@ -1,0 +1,54 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.20",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-count=1",
+    "-tags",
+    "oracle",
+    "./internal/pages",
+    "-run",
+    "TestOracle/(RRF|Snippet|Sort|TreeSortKey|PruneRows)",
+    "-oracle.n=100000",
+    "-v"
+  ],
+  "cwd": ".",
+  "head": "7e86a1d51402992dcf18bcf7afd457342834eb4c",
+  "dirty": true,
+  "diff_sha256": "ea89a7cc1a669626ff84c39688b01b533eaaaf41c3034489b702dbdd8ca7da8b",
+  "changed_paths": [
+    "tla/ConsolidationTLA.tla",
+    "tla/MAPPING.md",
+    "tla/expected.json",
+    "tools/repro/run_all.py"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/",
+    "tla/cfg/K3d.cfg",
+    "tla/cfg/K5n.cfg",
+    "tools/repro/consol.py",
+    "tools/repro/k1_lost_source.py",
+    "tools/repro/k4_two_jobs.py",
+    "tools/repro/n4_skipped_update_stamp.py",
+    "tools/repro/n5_dangling_source.py"
+  ],
+  "head_end": "2ad120c739e8365aa587e1b5da379764160c506f",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T16:22:05Z",
+  "end": "2026-12-12T16:33:20Z",
+  "duration_s": 675,
+  "exit_code": 0,
+  "output_lines": 36,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 68006, \"since\": \"2026-12-12T17:15:23+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"tools/tla/run.sh --spec ConsolidationTLA --check-expected tla/expected.json --out /tmp/p427k/tla\"}\nheavy:   token 1: {\"pid\": 84206, \"since\": \"2026-12-12T17:21:12+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/bin/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/bin/hindsight-api --queries testdata/recall/queries/public.jsonl --out out/inf8/conc-b/E2-self --self --profil\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 68006, \"since\": \"2026-12-12T17:15:23+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"tools/tla/run.sh --spec ConsolidationTLA --check-expected tla/expected.json --out /tmp/p427k/tla\"}\nheavy:   token 1: {\"pid\": 84212, \"since\": \"2026-12-12T17:28:35+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/bin/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/bin/hindsight-api --queries testdata/recall/queries/public.jsonl --out out/p3/gate-public/E2-self --self --pro\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 68006, \"since\": \"2026-12-12T17:15:23+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"tools/tla/run.sh --spec ConsolidationTLA --check-expected tla/expected.json --out /tmp/p427k/tla\"}\nheavy:   token 1: {\"pid\": 92527, \"since\": \"2026-12-12T17:28:44+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/bin/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/bin/hindsight-api --queries testdata/recall/queries/public.jsonl --out out/p3/gate-public/E2 --profile recall-\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 89191, \"since\": \"2026-12-12T17:29:42+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"env HINDSIGHT_SYSTEST_SERVER_CMD=/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hindsight-api HINDSIGHT_SYSTEST_WORKER_CMD=/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hindsight-api worker\"}\nheavy:   token 1: {\"pid\": 92527, \"since\": \"2026-12-12T17:28:44+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/bin/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/bin/hindsight-api --queries testdata/recall/queries/public.jsonl --out out/p3/gate-public/E2 --profile recall-\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 92333, \"since\": \"2026-12-12T17:31:28+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/bin/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/bin/hindsight-api --queries testdata/recall/queries/public.jsonl --out out/inf8/conc-b/E2 --profile recall-E2 \"}\nheavy:   token 1: {\"pid\": 92527, \"since\": \"2026-12-12T17:28:44+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/bin/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/bin/hindsight-api --queries testdata/recall/queries/public.jsonl --out out/p3/gate-public/E2 --profile recall-\"}\nheavy: token 1 acquired after 659 s\n=== RUN   TestOracle\n    oracle_test.go:276: oracle seed 15790193697873431727 (repeat with -oracle.seed=15790193697873431727)\n=== RUN   TestOracle/RRF\n    oracle_test.go:294: 100000 cases, 0 mismatches, 0 within the ULP allowance (max 0 ULP)\n=== RUN   TestOracle/Snippet\n    oracle_test.go:294: 100000 cases, 0 mismatches, 0 within the ULP allowance (max 0 ULP)\n=== RUN   TestOracle/Sort\n    oracle_test.go:294: 100000 cases, 0 mismatches, 0 within the ULP allowance (max 0 ULP)\n=== RUN   TestOracle/TreeSortKey\n    oracle_test.go:294: 100000 cases, 0 mismatches, 0 within the ULP allowance (max 0 ULP)\n=== RUN   TestOracle/PruneRows\n    oracle_test.go:294: 100000 cases, 0 mismatches, 0 within the ULP allowance (max 0 ULP)\n--- PASS: TestOracle (11.50s)\n    --- PASS: TestOracle/RRF (0.61s)\n    --- PASS: TestOracle/Snippet (2.38s)\n    --- PASS: TestOracle/Sort (3.40s)\n    --- PASS: TestOracle/TreeSortKey (1.87s)\n    --- PASS: TestOracle/PruneRows (3.07s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/pages\t12.105s\n",
+  "summaries": []
+}

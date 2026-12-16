@@ -1,0 +1,42 @@
+{
+  "schema": "evidence/1",
+  "task": "DF4.1-verify",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "out/bin-after/hsstress",
+    "handover8",
+    "--go-bin",
+    "out/bin-after/hindsight-api",
+    "--only",
+    "M5-go-py,M5-py-go,W3-go-py,W3-py-go,W4-go-py,W4-py-go,X1",
+    "--out",
+    "out/h8-kill-3"
+  ],
+  "cwd": ".",
+  "head": "92bd4e4f218ad0117d09cc451da2b904a255081e",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "92bd4e4f218ad0117d09cc451da2b904a255081e",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-15T00:20:33Z",
+  "end": "2026-12-15T00:25:24Z",
+  "duration_s": 291,
+  "exit_code": 0,
+  "output_lines": 35,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 18031, \"since\": \"2026-12-15T00:50:53+0100\", \"cwd\": \"/private/tmp/hs-vdf41\", \"cmd\": \"scripts/gate/hybrid.sh --out out/hybrid\"}\nheavy:   token 1: {\"pid\": 55497, \"since\": \"2026-12-15T01:20:32+0100\", \"cwd\": \"/private/tmp/hs-p69\", \"cmd\": \"deploy/familyclaw/test/invariants-copy.sh --fetch\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 18031, \"since\": \"2026-12-15T00:50:53+0100\", \"cwd\": \"/private/tmp/hs-vdf41\", \"cmd\": \"scripts/gate/hybrid.sh --out out/hybrid\"}\nheavy:   token 1: {\"pid\": 50911, \"since\": \"2026-12-15T01:20:59+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"bash -c lockrun \\\"$bins/.lock-$k\\\" bash -c build_locked\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 18031, \"since\": \"2026-12-15T00:50:53+0100\", \"cwd\": \"/private/tmp/hs-vdf41\", \"cmd\": \"scripts/gate/hybrid.sh --out out/hybrid\"}\nheavy:   token 1: {\"pid\": 59763, \"since\": \"2026-12-15T01:21:05+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/9cd055082004678006b00615/hsrun run --server python --profile exact-fake --mode record --recordings runs/p2.34/fx --scenario RM05-provider-none,RM12-no-document-text --out runs/p2.34/rec2 --drop-pgdata\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 18031, \"since\": \"2026-12-15T00:50:53+0100\", \"cwd\": \"/private/tmp/hs-vdf41\", \"cmd\": \"scripts/gate/hybrid.sh --out out/hybrid\"}\nheavy:   token 1: {\"pid\": 43731, \"since\": \"2026-12-15T01:21:32+0100\", \"cwd\": \"/private/tmp/hs-p69\", \"cmd\": \"go test -p 3 -count=1 ./internal/harness/invariants/... ./cmd/hsrun/... ./cmd/hsinvariants/...\"}\nheavy: token 1 acquired after 76 s\nhsstress handover8: control M5-py-go\nhsstress handover8: control M5-go-py\nhsstress handover8: control W3-py-go\nhsstress handover8: control W3-go-py\nhsstress handover8: control W4-py-go\nhsstress handover8: control W4-go-py\nhsstress handover8: control X1\nhsstress handover8: mixed   M5-py-go\nhsstress handover8: mixed   M5-go-py\nhsstress handover8: mixed   W3-py-go\nhsstress handover8: mixed   W3-go-py\nhsstress handover8: mixed   W4-py-go\nhsstress handover8: mixed   W4-go-py\nhsstress handover8: mixed   X1\nPASS M5-py-go       ops=map[batch_retain:completed:0:1 consolidation:completed:0:1 refresh_mental_model:completed:1:1 retain:completed:0:1 webhook_delivery:completed:0:1] exec=map[go:refresh_mental_model:1 go:webhook_delivery:1 python:consolidation:1 python:retain:1] facts=1 obs=1 killed_in_refresh_mental_model=python/py-host \nPASS M5-go-py       ops=map[batch_retain:completed:0:1 consolidation:completed:0:1 refresh_mental_model:completed:1:1 retain:completed:0:1 webhook_delivery:completed:0:1] exec=map[python:consolidation:1 python:refresh_mental_model:1 python:retain:1 python:webhook_delivery:1] facts=1 obs=1 killed_in_refresh_mental_model=go/familyclaw-go \nPASS W3-py-go       ops=map[consolidation:completed:0:1 webhook_delivery:completed:1:1] exec=map[go:consolidation:1 go:webhook_delivery:1] facts=1 obs=1 killed_in_webhook_delivery=python/py-host \nPASS W3-go-py       ops=map[consolidation:completed:0:1 webhook_delivery:completed:1:1] exec=map[python:consolidation:1 python:webhook_delivery:1] facts=1 obs=1 killed_in_webhook_delivery=go/familyclaw-go \nPASS W4-py-go       ops=map[consolidation:completed:0:1 webhook_delivery:completed:1:1] exec=map[go:consolidation:1 go:webhook_delivery:1] facts=1 obs=1 killed_in_webhook_delivery=python/py-host \nPASS W4-go-py       ops=map[consolidation:completed:0:1 webhook_delivery:completed:1:1] exec=map[python:consolidation:1 python:webhook_delivery:1] facts=1 obs=1 killed_in_webhook_delivery=go/familyclaw-go \nPASS X1             ops=map[batch_retain:completed:0:6 consolidation:completed:0:2 refresh_mental_model:completed:0:7 refresh_mental_model:completed:1:1 retain:completed:0:6 webhook_delivery:completed:0:14 webhook_delivery:completed:1:1] exec=map[go:refresh_mental_model:1 go:webhook_delivery:2 python:consolidation:2 python:refresh_mental_model:7 python:retain:6 python:webhook_delivery:13] facts=12 obs=6 killed_in_refresh_mental_model=go/familyclaw-go killed_in_webhook_delivery=go/familyclaw-go \nhsstress handover8: PASS (7 scenarios; Go claim retain,graph_maintenance,consolidation,refresh_mental_model,webhook_delivery)\n",
+  "summaries": []
+}

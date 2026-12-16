@@ -1,0 +1,33 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.20",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/p5/pages-sql.sh"
+  ],
+  "cwd": ".",
+  "head": "2ad120c739e8365aa587e1b5da379764160c506f",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "2ad120c739e8365aa587e1b5da379764160c506f",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T16:39:35Z",
+  "end": "2026-12-12T16:40:17Z",
+  "duration_s": 42,
+  "exit_code": 0,
+  "output_lines": 123,
+  "output_tail": "hsfakellm (in-process) on http://127.0.0.1:58637/v1\n== /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/pages-sql/python/PG1-page-sql (PG1-page-sql, record)\n     waiting: proxy_quiet=true busy=[]\n   01-folder\n     waiting: proxy_quiet=true busy=[]\n   02-folder2\n     waiting: proxy_quiet=true busy=[]\n   03-page1\n     waiting: proxy_quiet=false busy=[refresh_mental_model/pending]\n     waiting: proxy_quiet=true busy=[]\n   04-page2\n     waiting: proxy_quiet=false busy=[refresh_mental_model/pending]\n     waiting: proxy_quiet=true busy=[]\n   05-dup\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   06-bad-parent\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   07-page-parent\n     waiting: proxy_quiet=true busy=[]\n   08-tree\n   09-tree-tags\n   10-search-vector-only\n   11-text-search-on\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   12-search-fused\n   13-search-fused-tags\n   14-search-groups\n   15-search-no-tokens\n   16-get\n   17-cycle\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   18-rename-move\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   19-rename-conflict\n     waiting: proxy_quiet=true busy=[]\n   20-folder-options\n     waiting: proxy_quiet=true busy=[]\n   21-rename-folder\n     waiting: proxy_quiet=true busy=[]\n   22-export\n   23-delete\n     waiting: proxy_quiet=true busy=[]\n   24-delete-again\n     waiting: proxy_quiet=true busy=[]\n   25-dump\n   26-invariants\n     waiting: proxy_quiet=true busy=[]\n   sql.jsonl: 1411 statements\nidentical: true, misses: 0, runs: 1, pairs: 0\nreport: /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/pages-sql/python/report.json\nhsfakellm (in-process) on http://127.0.0.1:58955/v1\n== /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/pages-sql/go/PG1-page-sql (PG1-page-sql, record)\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   01-folder\n     waiting: proxy_quiet=true busy=[]\n   02-folder2\n     waiting: proxy_quiet=true busy=[]\n   03-page1\n     waiting: proxy_quiet=false busy=[refresh_mental_model/pending]\n     waiting: proxy_quiet=true busy=[]\n   04-page2\n     waiting: proxy_quiet=false busy=[refresh_mental_model/pending]\n     waiting: proxy_quiet=true busy=[]\n   05-dup\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   06-bad-parent\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   07-page-parent\n     waiting: proxy_quiet=true busy=[]\n   08-tree\n   09-tree-tags\n   10-search-vector-only\n   11-text-search-on\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   12-search-fused\n   13-search-fused-tags\n   14-search-groups\n   15-search-no-tokens\n   16-get\n   17-cycle\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   18-rename-move\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   19-rename-conflict\n     waiting: proxy_quiet=true busy=[]\n   20-folder-options\n     waiting: proxy_quiet=true busy=[]\n   21-rename-folder\n     waiting: proxy_quiet=true busy=[]\n   22-export\n   23-delete\n     waiting: proxy_quiet=true busy=[]\n   24-delete-again\n     waiting: proxy_quiet=true busy=[]\n   25-dump\n   26-invariants\n     waiting: proxy_quiet=true busy=[]\n   sql.jsonl: 765 statements\nidentical: true, misses: 0, runs: 1, pairs: 0\nreport: /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/pages-sql/go/report.json\nruns/p5/pages-sql/python/PG1-page-sql vs runs/p5/pages-sql/go/PG1-page-sql:\n  [sql] 03-page1\n    2 vs 1: SELECT MAX(updated_at) FROM <schema>.memory_units WHERE bank_id = $1\n    2 vs 1: SELECT id, bank_id, name, source_query, content, tags, last_refreshed_at, last_memory_seen_at, last_refresh_failed_at, last_full_refreshed_at, created_at, reflect_response, max_tokens, trigger, structured_content, CASE WHEN EXISTS (SELECT 1 FROM <schema>.knowledge_pages kp WHERE kp.bank_id = mm.bank_id AND kp.mental_model_id = mm.id) THEN 1 ELSE 0 END AS is_page FROM <schema>.mental_models mm WHERE bank_id = $1 AND id = $2\n    0 vs 1: SELECT name FROM <schema>.mental_models WHERE bank_id = $1 AND id = $2\n  [sql] 04-page2\n    2 vs 1: SELECT MAX(updated_at) FROM <schema>.memory_units WHERE bank_id = $1\n    2 vs 1: SELECT id, bank_id, name, source_query, content, tags, last_refreshed_at, last_memory_seen_at, last_refresh_failed_at, last_full_refreshed_at, created_at, reflect_response, max_tokens, trigger, structured_content, CASE WHEN EXISTS (SELECT 1 FROM <schema>.knowledge_pages kp WHERE kp.bank_id = mm.bank_id AND kp.mental_model_id = mm.id) THEN 1 ELSE 0 END AS is_page FROM <schema>.mental_models mm WHERE bank_id = $1 AND id = $2\n    0 vs 1: SELECT name FROM <schema>.mental_models WHERE bank_id = $1 AND id = $2\nidentical: false, misses: 0, runs: 2, pairs: 1\nhsrun: runs differ\npages-sql: green (only the P5-DV-18 reads differ)\n",
+  "summaries": []
+}

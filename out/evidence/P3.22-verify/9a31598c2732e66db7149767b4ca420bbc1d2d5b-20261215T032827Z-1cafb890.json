@@ -1,0 +1,39 @@
+{
+  "schema": "evidence/1",
+  "task": "P3.22-verify",
+  "command": [
+    "/private/tmp/v322-linux/wrap.sh",
+    "--rev",
+    "9a31598c",
+    "--out",
+    "/private/tmp/v322-linux/out"
+  ],
+  "cwd": ".",
+  "head": "9a31598c2732e66db7149767b4ca420bbc1d2d5b",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "9a31598c2732e66db7149767b4ca420bbc1d2d5b",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-15T03:28:27Z",
+  "end": "2026-12-15T03:31:26Z",
+  "duration_s": 179,
+  "exit_code": 141,
+  "output_lines": 1,
+  "output_tail": "p3 gate-linux rc 141 (9a31598c2732e66db7149767b4ca420bbc1d2d5b): /private/tmp/v322-linux/out/summary.json\n",
+  "summaries": []
+}

@@ -1,0 +1,38 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.2",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "env",
+    "FC_FETCH_DUMP=corpus/private/familyclaw-p62.dump",
+    "scripts/gate/familyclaw-copy.sh",
+    "--fetch",
+    "--dump",
+    "corpus/private/familyclaw-p62.dump"
+  ],
+  "cwd": ".",
+  "head": "bb7f798c79aa83e176c3d38bd2327e9432ab44a0",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "bb7f798c79aa83e176c3d38bd2327e9432ab44a0",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-11T22:18:06Z",
+  "end": "2026-12-11T22:18:28Z",
+  "duration_s": 22,
+  "exit_code": 1,
+  "output_lines": 20,
+  "output_tail": "familyclaw-copy: fetched familyclaw-p62.dump (983939 bytes) and the production catalog fingerprint\nfamilyclaw-copy: archive familyclaw-p62.dump\npair: side A python http://127.0.0.1:54223 (db postgresql://hindsight@127.0.0.1:54214/hindsight)\npair: side B go http://127.0.0.1:54252 (db postgresql://hindsight@127.0.0.1:54243/hindsight)\nfamilyclaw-copy: rows: banks 2, memory_units 122, documents 6, chunks 39, entities 95, async_operations 30, llm_requests 3\nfamilyclaw-copy: corpus 312 requests, 30 on async_operations rows\nPASS httpdiff: httpdiff: 312 requests, 0 differing\nPASS hsdump-A: before and after the walk equal\nPASS hsdump-B: before and after the walk equal\nPASS hsdump-AB: the Python and Go copies are equal after the walk\nPASS schema: canonical schema dump of the Go copy equals the restored archive's (1955 lines)\nPASS verify: Go startup took the verify path (no bootstrap) and passed\nFAIL fingerprint: familyclaw-p62.fingerprint missing (run with --fetch) or differs from testdata/schema/familyclaw.fingerprint\nPASS ddl: 0 DDL statements among 2003 logged statements of the Go server\ninfo: 1 DDL statements logged by the Python server\nPASS embedding_model: Go 'openai:openai/text-embedding-3-small:1536', Python 'openai:openai/text-embedding-3-small:1536'\nfamilyclaw-copy: 1 failed\npair: exit 1, 17 s (/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/fc-copy/pair/pair.json)\nhsrun: /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/scripts/gate/familyclaw-copy.sh --inner: exit status 1\nfamilyclaw-copy: exit 1\n",
+  "summaries": []
+}

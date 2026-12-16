@@ -1,0 +1,102 @@
+{
+  "schema": "evidence/1",
+  "task": "P3.22",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/p3/gate-linux.sh",
+    "--rev",
+    "fca17395",
+    "--out",
+    "runs/p322fix/linux-amd64"
+  ],
+  "cwd": ".",
+  "head": "fca17395e31ba9b9b5ade9e779302c99b2cacf98",
+  "dirty": true,
+  "diff_sha256": "a6e2a6fff13589db350badf77413a5368aafbd3fdddde353e948fdf302c0fa97",
+  "changed_paths": [
+    "docs/plan/phase-2-retain.md"
+  ],
+  "untracked_paths": [
+    "docs/reports/phase-2/P2.36b.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "1b93662d02405bcf637d395432370c6c426bb265",
+  "dirty_end": true,
+  "diff_sha256_end": "b874b280aac85f03af9ee3fbd3bd2a1ee44a18b77a098a99b61150c38a712fe8",
+  "changed_paths_end": [
+    "docs/reports/phase-3/P3.22.md",
+    "internal/prompts/delta/oracle_test.go"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-15T04:21:42Z",
+  "end": "2026-12-15T05:44:32Z",
+  "duration_s": 4970,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "p3 gate-linux rc 0 (fca17395e31ba9b9b5ade9e779302c99b2cacf98): /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p322fix/linux-amd64/summary.json\n",
+  "summaries": [
+    {
+      "path": "runs/p322fix/linux-amd64/public-g3e/summary.json",
+      "content": {
+        "gates": [
+          {
+            "gate": "G3-E",
+            "status": "pass",
+            "detail": "python-go recall-E1/public-noindex: 800 requests, deviated 1, bytes_diff_raw 0, sql 8930/8929, llm rows 781/781, 364 s"
+          }
+        ],
+        "M3a": false,
+        "M3b_public": false,
+        "family": "P3.22 (MAC-ONLY)"
+      }
+    },
+    {
+      "path": "runs/p322fix/linux-amd64/summary.json",
+      "content": {
+        "gates": [
+          {
+            "gate": "D7",
+            "status": "pass",
+            "detail": "900 queries, window changes 38 (prod 2)"
+          },
+          {
+            "gate": "G3-D-E1",
+            "status": "pass",
+            "detail": "python-go recall-E1/family-noindex: 1902 requests, deviated 0, bytes_diff_raw 0, sql 22681/22681, llm rows 1866/1866, 547 s"
+          },
+          {
+            "gate": "G3-D-E1-self",
+            "status": "pass",
+            "detail": "self recall-E1/family-noindex: 1902 requests, deviated 0, bytes_diff_raw 0, sql 22681/22681, llm rows 1866/1866, 1060 s"
+          },
+          {
+            "gate": "G3-D-E2",
+            "status": "pass",
+            "detail": "python-go recall-E2/family: 1902 requests, deviated 0, bytes_diff_raw 0, sql 22681/22681, llm rows 1866/1866, 565 s"
+          },
+          {
+            "gate": "G3-D-E2-self",
+            "status": "pass",
+            "detail": "self recall-E2/family: 1902 requests, deviated 0, bytes_diff_raw 0, sql 22681/22681, llm rows 1866/1866, 1096 s"
+          },
+          {
+            "gate": "G3-E",
+            "status": "pass",
+            "detail": "python-go recall-E1/family-noindex: 440 requests, deviated 0, bytes_diff_raw 0, sql 5305/5305, llm rows 434/434, 230 s"
+          },
+          {
+            "gate": "G3-E-E2",
+            "status": "pass",
+            "detail": "python-go recall-E2/family: 440 requests, deviated 0, bytes_diff_raw 0, sql 5305/5305, llm rows 434/434, 228 s"
+          }
+        ],
+        "M3b_family": true
+      }
+    }
+  ]
+}

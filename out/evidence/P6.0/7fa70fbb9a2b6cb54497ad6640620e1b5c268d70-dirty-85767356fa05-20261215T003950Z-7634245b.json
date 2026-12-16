@@ -1,0 +1,60 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.0",
+  "command": [
+    "go",
+    "test",
+    "-count=1",
+    "-run",
+    "TestCheckConfig|TestParseEnvFile",
+    "./cmd/hindsight-api"
+  ],
+  "cwd": ".",
+  "head": "7fa70fbb9a2b6cb54497ad6640620e1b5c268d70",
+  "dirty": true,
+  "diff_sha256": "85767356fa053fe01e72b2b20a5fbc873e5015fd4ada5189022b25d835fcc926",
+  "changed_paths": [
+    "corpus/README.md",
+    "docs/port-map.tsv",
+    "internal/configresolver/resolver.go",
+    "internal/harness/fakellm/extract.go",
+    "internal/harness/fakellm/fakellm_test.go",
+    "internal/llm/providers/providers.go",
+    "internal/retain/runtime/runtime.go",
+    "scripts/harness/retain_recordings.py"
+  ],
+  "untracked_paths": [
+    "corpus/retain-modes/",
+    "docs/reports/phase-6/P6.0.md",
+    "hindsight-api",
+    "internal/llm/none/",
+    "out/"
+  ],
+  "head_end": "7fa70fbb9a2b6cb54497ad6640620e1b5c268d70",
+  "dirty_end": true,
+  "diff_sha256_end": "85767356fa053fe01e72b2b20a5fbc873e5015fd4ada5189022b25d835fcc926",
+  "changed_paths_end": [
+    "corpus/README.md",
+    "docs/port-map.tsv",
+    "internal/configresolver/resolver.go",
+    "internal/harness/fakellm/extract.go",
+    "internal/harness/fakellm/fakellm_test.go",
+    "internal/llm/providers/providers.go",
+    "internal/retain/runtime/runtime.go",
+    "scripts/harness/retain_recordings.py"
+  ],
+  "untracked_paths_end": [
+    "corpus/retain-modes/",
+    "docs/reports/phase-6/P6.0.md",
+    "hindsight-api",
+    "internal/llm/none/",
+    "out/"
+  ],
+  "start": "2026-12-15T00:39:50Z",
+  "end": "2026-12-15T00:39:53Z",
+  "duration_s": 3,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "ok  \tgithub.com/nkopylov/hindsight-go-port/cmd/hindsight-api\t1.344s\n",
+  "summaries": []
+}

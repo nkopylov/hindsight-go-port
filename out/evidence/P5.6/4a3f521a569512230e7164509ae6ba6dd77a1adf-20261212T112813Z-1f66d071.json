@@ -1,0 +1,29 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.6",
+  "command": [
+    "scripts/harness/guard-private.sh"
+  ],
+  "cwd": ".",
+  "head": "4a3f521a569512230e7164509ae6ba6dd77a1adf",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "out/"
+  ],
+  "head_end": "4a3f521a569512230e7164509ae6ba6dd77a1adf",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "out/"
+  ],
+  "start": "2026-12-12T11:28:13Z",
+  "end": "2026-12-12T11:28:14Z",
+  "duration_s": 1,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "guard-private: no corpus/private/.text-hashes, path checks only\n",
+  "summaries": []
+}

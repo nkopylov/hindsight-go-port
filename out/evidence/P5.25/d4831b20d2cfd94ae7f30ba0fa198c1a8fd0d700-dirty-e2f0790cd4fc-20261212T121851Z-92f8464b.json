@@ -1,0 +1,39 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.25",
+  "command": [
+    "go",
+    "test",
+    "./internal/mcp/server",
+    "-count=1",
+    "-v"
+  ],
+  "cwd": ".",
+  "head": "d4831b20d2cfd94ae7f30ba0fa198c1a8fd0d700",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "d4831b20d2cfd94ae7f30ba0fa198c1a8fd0d700",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T12:18:51Z",
+  "end": "2026-12-12T12:18:53Z",
+  "duration_s": 2,
+  "exit_code": 0,
+  "output_lines": 49,
+  "output_tail": "=== RUN   TestWireGolden\n--- PASS: TestWireGolden (0.02s)\n=== RUN   TestPortedContextBank\n2026/12/12 13:18:53 INFO mcp tool=retain bank=context-bank-id status=ok duration_ms=0\n--- PASS: TestPortedContextBank (0.00s)\n=== RUN   TestPortedPathParsing\n--- PASS: TestPortedPathParsing (0.00s)\n=== RUN   TestPortedAPIKeyPropagation\n2026/12/12 13:18:53 INFO mcp tool=retain bank=test-bank status=ok duration_ms=0\n2026/12/12 13:18:53 INFO mcp tool=retain bank=test-bank status=ok duration_ms=0\n2026/12/12 13:18:53 INFO mcp tool=retain bank=test-bank status=ok duration_ms=0\n2026/12/12 13:18:53 INFO mcp tool=retain bank=test-bank status=ok duration_ms=0\n2026/12/12 13:18:53 INFO mcp tool=retain bank=b status=ok duration_ms=0\n--- PASS: TestPortedAPIKeyPropagation (0.01s)\n=== RUN   TestPortedModes\n--- PASS: TestPortedModes (0.01s)\n=== RUN   TestPortedToolSets\n--- PASS: TestPortedToolSets (0.00s)\n=== RUN   TestPortedGlobalAllowlist\n--- PASS: TestPortedGlobalAllowlist (0.01s)\n=== RUN   TestPortedInstructions\n--- PASS: TestPortedInstructions (0.00s)\n=== RUN   TestPortedServerVersion\n--- PASS: TestPortedServerVersion (0.00s)\n=== RUN   TestPortedBankEnabledTools\n--- PASS: TestPortedBankEnabledTools (0.01s)\n=== RUN   TestAuditedCalls\n--- PASS: TestAuditedCalls (0.00s)\n=== RUN   TestAuditTruncatesResult\n--- PASS: TestAuditTruncatesResult (0.00s)\n=== RUN   TestToolError\n--- PASS: TestToolError (0.00s)\n=== RUN   TestMCPAuthDisabled\n--- PASS: TestMCPAuthDisabled (0.00s)\n=== RUN   TestWireReplay\n    wire_test.go:621: accepted (P5-DV-9, message) 04-jsonrpc#4: error message python \"{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":null,\\\"error\\\":{\\\"code\\\":-32700,\\\"message\\\":\\\"Parse error: EOF while parsing a value at line 1 column 33\\\"}}\" go \"{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":null,\\\"error\\\":{\\\"code\\\":-32700,\\\"message\\\":\\\"Parse error: unexpected end of JSON input\\\"}}\"\n    wire_test.go:621: accepted (P5-DV-9, message) 04-jsonrpc#5: error message python \"{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":null,\\\"error\\\":{\\\"code\\\":-32602,\\\"message\\\":\\\"Validation error: 4 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\\\\nJSONRPCRequest\\\\n  Input should be a valid dictionary or instance of JSONRPCRequest [type=model_type, input_value=[{'jsonrpc':…\" go \"{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":null,\\\"error\\\":{\\\"code\\\":-32602,\\\"message\\\":\\\"Validation error: the body is not a JSON-RPC message object\\\"}}\"\n    wire_test.go:621: accepted (P5-DV-9, message) 04-jsonrpc#6: error message python \"{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":null,\\\"error\\\":{\\\"code\\\":-32602,\\\"message\\\":\\\"Validation error: 6 validation errors for union[JSONRPCRequest,JSONRPCNotification,JSONRPCResponse,JSONRPCError]\\\\nJSONRPCRequest.jsonrpc\\\\n  Field required [type=missing, input_value={'id': 9, 'method': 'ping'}, input_type=dict]\\\\n    For fu…\" go \"{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":null,\\\"error\\\":{\\\"code\\\":-32602,\\\"message\\\":\\\"Validation error: \\\\\\\"jsonrpc\\\\\\\" must be \\\\\\\"2.0\\\\\\\"\\\"}}\"\n    wire_test.go:621: accepted (P5-DV-9, fresh-sid) 04-jsonrpc#11: mcp-session-id missing in go (python <sid-2>)\n    wire_test.go:621: accepted (P5-DV-9, fresh-sid) 06-session-lifecycle#2: mcp-session-id missing in go (python <sid-3>)\n    wire_test.go:621: accepted (P5-DV-9, fresh-sid) 06-session-lifecycle#7: mcp-session-id missing in go (python <sid-4>)\n    wire_test.go:621: accepted (P5-DV-9, fresh-sid) 06-session-lifecycle#8: mcp-session-id missing in go (python <sid-5>)\n    wire_test.go:621: accepted (P5-DV-9, fresh-sid) 07-get-probe#7: mcp-session-id missing in go (python <sid-2>)\n    wire_test.go:621: accepted (P5-DV-9, head-body) 07-get-probe#7: body python \"{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":null,\\\"error\\\":{\\\"code\\\":-32600,\\\"message\\\":\\\"Method Not Allowed\\\"}}\" go none (HEAD)\n    wire_test.go:621: accepted (P5-DV-9, fresh-sid) 07-get-probe#8: mcp-session-id missing in go (python <sid-3>)\n    wire_test.go:621: accepted (P5-DV-9, fresh-sid) 08-accept#3: mcp-session-id missing in go (python <sid-3>)\n--- PASS: TestWireReplay (0.05s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/server\t0.649s\n",
+  "summaries": []
+}

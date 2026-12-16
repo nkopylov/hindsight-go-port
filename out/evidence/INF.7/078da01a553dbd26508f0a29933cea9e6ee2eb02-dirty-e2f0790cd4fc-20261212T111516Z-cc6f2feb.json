@@ -1,0 +1,376 @@
+{
+  "schema": "evidence/1",
+  "task": "INF.7",
+  "command": [
+    "env",
+    "HS_BIN_DIR=/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/f0e3858fb7bc7497fb20e1e3",
+    "HS_RUNCACHE_DIR=/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf7/cache-p3",
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/p3/gate.sh",
+    "public"
+  ],
+  "cwd": ".",
+  "head": "078da01a553dbd26508f0a29933cea9e6ee2eb02",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "internal/doc/delta.go",
+    "internal/doc/deltaapply.go",
+    "internal/doc/deltaparse.go",
+    "internal/doc/deltarequest.go",
+    "out/"
+  ],
+  "head_end": "126db830982de0c8d873a153a94ecee309465e8a",
+  "dirty_end": true,
+  "diff_sha256_end": "0c4383e32ecd56131aa360b7d25afaf5d5b1e3e4974859871f99bb70297e823b",
+  "changed_paths_end": [
+    "docs/process/validation.md",
+    "go.mod",
+    "go.sum"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T11:15:16Z",
+  "end": "2026-12-12T11:59:58Z",
+  "duration_s": 2682,
+  "exit_code": 0,
+  "output_lines": 26,
+  "output_tail": "gate: G3-A           pass  20 top-level tests passed\ngate: G3-A ULP counters (P3-D11): 172 floats in 3 functions\ngate: G3-B           pass  goldens regenerated unchanged; grid a: 1200 cases grid b: 1200 cases grid c: 160 cases \ngate: G3-C           pass  1 top-level tests passed\ngate: G3-D-E1-self   pass  self recall-E1/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 220 s\ngate: G3-D-E1        pass  python-go recall-E1/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 170 s\ngate: G3-D-E2-self   pass  self recall-E2/public-hnsw: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 231 s\ngate: G3-D-E2        pass  python-go recall-E2/public-hnsw: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 191 s\ngate: G3-D-E3-self   pass  self recall-E3/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 48613/48613, llm rows 4101/4101, 217 s\ngate: G3-D-E3        pass  python-go recall-E3/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 48613/48595, llm rows 4101/4101, 179 s\ngate: G3-D-E4-self   pass  self recall-E4/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 213 s\ngate: G3-D-E4        pass  python-go recall-E4/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 161 s\ngate: G3-D-E5-self   pass  self recall-E5/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 42404/42404, llm rows 4101/4101, 188 s\ngate: G3-D-E5        pass  python-go recall-E5/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 42404/42386, llm rows 4101/4101, 137 s\ngate: G3-D-E5b-self  pass  self recall-E5b/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 44219/44219, llm rows 4101/4101, 193 s\ngate: G3-D-E5b       pass  python-go recall-E5b/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 44219/44219, llm rows 4101/4101, 151 s\ngate: G3-E           pass  python-go recall-E1/public-noindex: 800 requests, deviated 1, bytes_diff_raw 0, sql 8930/8929, llm rows 781/781, 41 s\ngate: G3-F           pass  4 top-level tests passed\ngate: G3-G           pass  24 top-level tests passed\ngate: G3-H           pass  7 top-level tests passed\ngate: G3-I           pass  go-self recall-E1/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47140/47140, llm rows 4101/4101, 118 s\ngate: G3-J           pass  1 top-level tests passed\ngate: G3-K           pass  sdk-recall: proxy routed 9 requests to Python (retain/reflect), 14 to Go (12 recall), Python recall 0, Go 5xx 0\ngate: M3a-graph-order pass  1 top-level tests passed\ngate: M3a green; M3b (public part) green; family: P3.22 (MAC-ONLY)\ngate: public green\n",
+  "summaries": [
+    {
+      "path": "out/inf8/p4-cold/replay/summary.json",
+      "content": {
+        "scenarios": 38,
+        "passed": 37,
+        "failed": [],
+        "pending": [
+          "WC1-consolidation-completed"
+        ],
+        "results": [
+          {
+            "scenario": "Q01-retry-500",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "Q02-defer-429-reset",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 4 steps"
+          },
+          {
+            "scenario": "Q03-embeddings-unavailable",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 4 steps"
+          },
+          {
+            "scenario": "Q04-non-retryable-auth",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 8 steps"
+          },
+          {
+            "scenario": "Q05-bank-deleted-during-retain",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 6 steps"
+          },
+          {
+            "scenario": "Q06-append-conflict",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal except accepted P2-DV-31; invariants after 8 steps"
+          },
+          {
+            "scenario": "Q07-cancel-pending-processing",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 7 steps"
+          },
+          {
+            "scenario": "Q08-retry-parent",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 8 steps"
+          },
+          {
+            "scenario": "Q09-retries-exhausted",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "Q10-wall-timeout",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "Q11-restart-recovery",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "Q11b-recovery-crash-state",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "Q12-cancel-parked-retry",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 7 steps"
+          },
+          {
+            "scenario": "Q13-pools-priority",
+            "status": "pass",
+            "detail": "exact-queue-pools; python control identical; go equal; invariants after 10 steps"
+          },
+          {
+            "scenario": "Q14-integrity-fk",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 8 steps"
+          },
+          {
+            "scenario": "Q15-cancel-checkpoint",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 8 steps"
+          },
+          {
+            "scenario": "C01-hermes-shared-append",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 7 steps"
+          },
+          {
+            "scenario": "C02-combined-and-no-scopes",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 7 steps"
+          },
+          {
+            "scenario": "C03-per-tag",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 6 steps"
+          },
+          {
+            "scenario": "C04-all-combinations",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "C05-explicit-glob-scopes",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 6 steps"
+          },
+          {
+            "scenario": "C06-strategies",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 8 steps"
+          },
+          {
+            "scenario": "C07-round-limit",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 20 steps"
+          },
+          {
+            "scenario": "C08-momentary",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 6 steps"
+          },
+          {
+            "scenario": "C09-contradiction-earlier-state",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 7 steps"
+          },
+          {
+            "scenario": "C10-dedup-twins",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 7 steps"
+          },
+          {
+            "scenario": "C10b-dedup-probe-merge",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "C11-bisection-invalid-answer",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "C12-no-durable-knowledge-reask",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 6 steps"
+          },
+          {
+            "scenario": "C13-source-deleted-stale",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "C14-bank-deleted-during-task",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "C15-seed-form-overlapping-tags",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "M02-consolidation-reconcile",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 7 steps"
+          },
+          {
+            "scenario": "Q08c-retry-parent-consolidation",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 9 steps"
+          },
+          {
+            "scenario": "Q10c-consolidation-wall-timeout",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 6 steps"
+          },
+          {
+            "scenario": "QC1-consolidation-backoff-supersede",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 7 steps"
+          },
+          {
+            "scenario": "QC2-consolidation-supersede",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 10 steps"
+          },
+          {
+            "scenario": "WC1-consolidation-completed",
+            "status": "pending",
+            "detail": "outside the G4-prod replay set until P4.16 (scripts/gates/phase4-replay.pending.tsv)"
+          }
+        ]
+      }
+    },
+    {
+      "path": "out/p3/gate-public/summary.json",
+      "content": {
+        "gates": [
+          {
+            "gate": "G3-A",
+            "status": "pass",
+            "detail": "20 top-level tests passed"
+          },
+          {
+            "gate": "G3-B",
+            "status": "pass",
+            "detail": "goldens regenerated unchanged; grid a: 1200 cases grid b: 1200 cases grid c: 160 cases "
+          },
+          {
+            "gate": "G3-C",
+            "status": "pass",
+            "detail": "1 top-level tests passed"
+          },
+          {
+            "gate": "G3-D-E1",
+            "status": "pass",
+            "detail": "python-go recall-E1/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 170 s"
+          },
+          {
+            "gate": "G3-D-E1-self",
+            "status": "pass",
+            "detail": "self recall-E1/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 220 s"
+          },
+          {
+            "gate": "G3-D-E2",
+            "status": "pass",
+            "detail": "python-go recall-E2/public-hnsw: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 191 s"
+          },
+          {
+            "gate": "G3-D-E2-self",
+            "status": "pass",
+            "detail": "self recall-E2/public-hnsw: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 231 s"
+          },
+          {
+            "gate": "G3-D-E3",
+            "status": "pass",
+            "detail": "python-go recall-E3/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 48613/48595, llm rows 4101/4101, 179 s"
+          },
+          {
+            "gate": "G3-D-E3-self",
+            "status": "pass",
+            "detail": "self recall-E3/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 48613/48613, llm rows 4101/4101, 217 s"
+          },
+          {
+            "gate": "G3-D-E4",
+            "status": "pass",
+            "detail": "python-go recall-E4/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 161 s"
+          },
+          {
+            "gate": "G3-D-E4-self",
+            "status": "pass",
+            "detail": "self recall-E4/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 213 s"
+          },
+          {
+            "gate": "G3-D-E5",
+            "status": "pass",
+            "detail": "python-go recall-E5/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 42404/42386, llm rows 4101/4101, 137 s"
+          },
+          {
+            "gate": "G3-D-E5-self",
+            "status": "pass",
+            "detail": "self recall-E5/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 42404/42404, llm rows 4101/4101, 188 s"
+          },
+          {
+            "gate": "G3-D-E5b",
+            "status": "pass",
+            "detail": "python-go recall-E5b/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 44219/44219, llm rows 4101/4101, 151 s"
+          },
+          {
+            "gate": "G3-D-E5b-self",
+            "status": "pass",
+            "detail": "self recall-E5b/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 44219/44219, llm rows 4101/4101, 193 s"
+          },
+          {
+            "gate": "G3-E",
+            "status": "pass",
+            "detail": "python-go recall-E1/public-noindex: 800 requests, deviated 1, bytes_diff_raw 0, sql 8930/8929, llm rows 781/781, 41 s"
+          },
+          {
+            "gate": "G3-F",
+            "status": "pass",
+            "detail": "4 top-level tests passed"
+          },
+          {
+            "gate": "G3-G",
+            "status": "pass",
+            "detail": "24 top-level tests passed"
+          },
+          {
+            "gate": "G3-H",
+            "status": "pass",
+            "detail": "7 top-level tests passed"
+          },
+          {
+            "gate": "G3-I",
+            "status": "pass",
+            "detail": "go-self recall-E1/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47140/47140, llm rows 4101/4101, 118 s"
+          },
+          {
+            "gate": "G3-J",
+            "status": "pass",
+            "detail": "1 top-level tests passed"
+          },
+          {
+            "gate": "G3-K",
+            "status": "pass",
+            "detail": "sdk-recall: proxy routed 9 requests to Python (retain/reflect), 14 to Go (12 recall), Python recall 0, Go 5xx 0"
+          },
+          {
+            "gate": "M3a-graph-order",
+            "status": "pass",
+            "detail": "1 top-level tests passed"
+          }
+        ],
+        "M3a": true,
+        "M3b_public": true,
+        "family": "P3.22 (MAC-ONLY)"
+      }
+    }
+  ]
+}

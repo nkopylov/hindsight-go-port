@@ -1,0 +1,44 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.36",
+  "command": [
+    "env",
+    "HS_ORACLE=1",
+    "HS_ORACLE_CASES=100000",
+    "TZ=UTC",
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "./internal/temporal/dateparse",
+    "-run",
+    "TestOracleWords/soup",
+    "-count=1",
+    "-v",
+    "-oracle.seed=10088118550762431413"
+  ],
+  "cwd": ".",
+  "head": "fd4cebd6526c0871d8e8fb7692536aaf29333eca",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "fd4cebd6526c0871d8e8fb7692536aaf29333eca",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-13T17:54:08Z",
+  "end": "2026-12-13T17:54:53Z",
+  "duration_s": 45,
+  "exit_code": 0,
+  "output_lines": 8,
+  "output_tail": "=== RUN   TestOracleWords\n=== RUN   TestOracleWords/soup\n    oracle_test.go:269: oracle seed 10088118550762431413 (repeat with -oracle.seed=10088118550762431413)\n    oracle_test.go:319: 100000 cases, 0 mismatches; paths dateparser=70212 extract_period=12165 no_signal=17623 ; 37834 with a window\n--- PASS: TestOracleWords (41.98s)\n    --- PASS: TestOracleWords/soup (40.13s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/temporal/dateparse\t43.111s\n",
+  "summaries": []
+}

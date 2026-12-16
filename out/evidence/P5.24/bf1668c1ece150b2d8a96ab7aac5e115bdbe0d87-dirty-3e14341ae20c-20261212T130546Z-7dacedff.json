@@ -1,0 +1,41 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.24",
+  "command": [
+    "bin/golangci-lint",
+    "run",
+    "--build-tags",
+    "oracle",
+    "./internal/mcp/args/..."
+  ],
+  "cwd": ".",
+  "head": "bf1668c1ece150b2d8a96ab7aac5e115bdbe0d87",
+  "dirty": true,
+  "diff_sha256": "3e14341ae20cfaa2f157a0eb8593deb79e20a592f1015fa43adb43d45581654f",
+  "changed_paths": [
+    "docs/process/validation.md",
+    "scripts/gates/phase4.sh"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "bf1668c1ece150b2d8a96ab7aac5e115bdbe0d87",
+  "dirty_end": true,
+  "diff_sha256_end": "3e14341ae20cfaa2f157a0eb8593deb79e20a592f1015fa43adb43d45581654f",
+  "changed_paths_end": [
+    "docs/process/validation.md",
+    "scripts/gates/phase4.sh"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T13:05:46Z",
+  "end": "2026-12-12T13:05:47Z",
+  "duration_s": 1,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "0 issues.\n",
+  "summaries": []
+}

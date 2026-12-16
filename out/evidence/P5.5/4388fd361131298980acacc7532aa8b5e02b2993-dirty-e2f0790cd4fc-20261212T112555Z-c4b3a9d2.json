@@ -1,0 +1,35 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.5",
+  "command": [
+    "scripts/p5/correction-classes.sh"
+  ],
+  "cwd": ".",
+  "head": "4388fd361131298980acacc7532aa8b5e02b2993",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "4388fd361131298980acacc7532aa8b5e02b2993",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T11:25:55Z",
+  "end": "2026-12-12T11:25:56Z",
+  "duration_s": 1,
+  "exit_code": 0,
+  "output_lines": 7,
+  "output_tail": "correction-classes: 1 correction turns in 819 files\n=== RUN   TestCorrectionClasses\n    delta_classes_test.go:213:     1  skip unknown section_id\n    delta_classes_test.go:215: 1 correction turns, 1 classes\n--- PASS: TestCorrectionClasses (0.00s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/doc\t0.157s\n",
+  "summaries": []
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "evidence/1",
+  "task": "P2.13",
+  "command": [
+    "go",
+    "test",
+    "-count=1",
+    "-tags",
+    "oracle",
+    "./internal/llm/openaicompat",
+    "./internal/llm",
+    "./internal/llm/toolschema",
+    "./internal/config",
+    "-run",
+    "TestOracle"
+  ],
+  "cwd": ".",
+  "head": "82a978893e78e7acbb296ff5468889bc5fe15497",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "82a978893e78e7acbb296ff5468889bc5fe15497",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-14T19:51:12Z",
+  "end": "2026-12-14T19:51:37Z",
+  "duration_s": 25,
+  "exit_code": 0,
+  "output_lines": 4,
+  "output_tail": "ok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/openaicompat\t21.057s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm\t5.660s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/toolschema\t3.200s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/config\t15.150s\n",
+  "summaries": []
+}

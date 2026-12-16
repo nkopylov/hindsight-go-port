@@ -1,0 +1,346 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.32",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/p5/systest.sh",
+    "--runs",
+    "2",
+    "--label",
+    "p532-g56",
+    "--strict"
+  ],
+  "cwd": ".",
+  "head": "3b5295444bc31aa74d28a1975a6d4289e6c431eb",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "3b5295444bc31aa74d28a1975a6d4289e6c431eb",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-13T12:10:33Z",
+  "end": "2026-12-13T12:51:43Z",
+  "duration_s": 2470,
+  "exit_code": 0,
+  "output_lines": 145,
+  "output_tail": "==> ========================= 499 tests collected in 0.41s =========================\n==> run 1/2\n= 42 failed, 389 passed, 2 skipped, 8 warnings, 66 errors in 1197.14s (0:19:57) =\n==> run 2/2\n= 42 failed, 389 passed, 2 skipped, 8 warnings, 66 errors in 1241.45s (0:20:41) =\nfile                                                            in scope  out of scope  required  passed  regressions\ntests/test_01_retain_and_recall.py                                     1             0         1       1            0\ntests/test_02_retrieval_strategies.py                                  1             0         1       1            0\ntests/test_03_token_budget.py                                          3             0         3       3            0\ntests/test_04_recall_budget.py                                         3             0         3       3            0\ntests/test_05_fact_types.py                                            3             0         3       3            0\ntests/test_06_tag_filtering.py                                         7             0         7       7            0\ntests/test_07_temporal.py                                              5             0         5       5            0\ntests/test_08_extreme_dates.py                                         3             0         3       3            0\ntests/test_09_min_scores.py                                            7             0         7       7            0\ntests/test_100_rollout_hands_back_work.py                              1             0         1       1            0\ntests/test_101_label_tags_outlive_their_group.py                       1             0         1       1            0\ntests/test_102_observation_tree_shows_what_each_scope_learned.py         2             0         2       2            0\ntests/test_10_documents.py                                             5             0         5       5            0\ntests/test_110_knowledge_banks.py                                      0            11         0       0            0\ntests/test_111_knowledge_bank_in_reflect.py                            0             7         0       0            0\ntests/test_112_knowledge_and_memory_banks_stay_apart.py                0             1         0       0            0\ntests/test_113_knowledge_search_reranked.py                            0             3         0       0            0\ntests/test_114_mcp_server_instructions.py                              4             0         2       2            0\ntests/test_115_knowledge_bank_over_mcp.py                              1             2         1       1            0\ntests/test_115_retried_replace_keeps_the_newer_version.py              1             0         1       1            0\ntests/test_116_a_blocked_retain_fails_once.py                          2             0         2       2            0\ntests/test_116_memory_defense_exclude.py                               2             0         2       2            0\ntests/test_116_page_unsays_a_deleted_memory.py                         2             0         2       2            0\ntests/test_117_an_oversized_page_is_trimmed.py                         1             0         1       1            0\ntests/test_11_replace_document.py                                      8             0         8       8            0\ntests/test_12_append_document.py                                      13             0        13      13            0\ntests/test_12b_append_after_failure.py                                 1             0         1       1            0\ntests/test_13_delete_document.py                                       3             0         3       3            0\ntests/test_14_reprocess_document.py                                    5             0         5       5            0\ntests/test_15_memory_curation.py                                       6             0         6       6            0\ntests/test_16_clear_memories.py                                        1             0         1       1            0\ntests/test_17_time_window.py                                           4             0         4       4            0\ntests/test_18_retain_disconnect.py                                     2             0         2       2            0\ntests/test_18_timezones.py                                             3             0         3       3            0\ntests/test_19_append_contention.py                                     1             0         1       1            0\ntests/test_19_over_cap_query.py                                        1             0         1       1            0\ntests/test_19_reranker_failover.py                                     1             0         1       1            0\ntests/test_20_consolidation.py                                         6             0         6       6            0\ntests/test_21_consolidation_failure.py                                 6             0         6       6            0\ntests/test_22_consolidation_safety_nets.py                             8             0         8       8            0\ntests/test_22_consolidation_triage.py                                  2             2         2       2            0\ntests/test_22_observation_merge.py                                     4             0         4       4            0\ntests/test_23_contradiction.py                                         3             0         3       3            0\ntests/test_24_observation_scope_globs.py                               3             0         3       3            0\ntests/test_24_observation_scopes.py                                   11             0        11      11            0\ntests/test_25_observation_lifecycle.py                                 5             0         5       5            0\ntests/test_25b_document_history.py                                     1             0         1       1            0\ntests/test_25c_consolidation_answer_per_fact.py                        2             0         2       2            0\ntests/test_26_trigger_consolidation.py                                 4             0         4       4            0\ntests/test_27_observations_in_recall.py                                5             0         5       5            0\ntests/test_28_consolidation_serialisation.py                           4             0         4       4            0\ntests/test_29_consolidation_strategies.py                             11             0        11      11            0\ntests/test_30_mental_models.py                                         7             0         7       7            0\ntests/test_31_mental_model_staleness.py                                8             0         8       8            0\ntests/test_32_refresh_safety.py                                        6             0         6       6            0\ntests/test_33_refresh_dedupe.py                                        3             0         3       3            0\ntests/test_34_refresh_failure_pause.py                                 3             0         3       3            0\ntests/test_34b_refresh_publication_rules.py                            0             2         0       0            0\ntests/test_35_pages.py                                                10             0        10      10            0\ntests/test_36_page_maintenance.py                                      5             0         5       5            0\ntests/test_37_mental_model_reads.py                                    3             0         3       3            0\ntests/test_38_page_tag_filter.py                                       5             0         5       5            0\ntests/test_39_full_refresh.py                                          2             0         2       2            0\ntests/test_40_reflect.py                                               6             0         6       6            0\ntests/test_41_reflect_failures.py                                      5             0         5       5            0\ntests/test_42_disposition.py                                           6             0         6       6            0\ntests/test_43_directives.py                                            6             0         6       6            0\ntests/test_44_structured_output.py                                     5             0         5       5            0\ntests/test_45_reflect_length_budget.py                                 4             0         4       4            0\ntests/test_45_tag_groups.py                                            6             0         6       6            0\ntests/test_46_source_priority.py                                       2             0         2       2            0\ntests/test_47_decision_orchestrated_reflect.py                         0             5         0       0            0\ntests/test_47_expanded_source_provenance.py                            1             0         1       1            0\ntests/test_47_reflect_disconnect.py                                    1             0         1       1            0\ntests/test_48_delta_gate.py                                            0             3         0       0            0\ntests/test_48_reflect_native_tool_calls.py                             2             0         2       2            0\ntests/test_50_banks_and_config.py                                      9             0         9       9            0\ntests/test_51_client_contract.py                                       1             0         1       1            0\ntests/test_52_transfer.py                                              0             8         0       0            0\ntests/test_53_bank_transfer.py                                         0             9         0       0            0\ntests/test_54_templates_and_preview.py                                11             0        11      11            0\ntests/test_55_bank_aliases.py                                          9             1         9       9            0\ntests/test_56_template_reapply.py                                      1             0         1       1            0\ntests/test_57_reembed.py                                               0             1         0       0            0\ntests/test_60_async_operations.py                                      7             0         7       7            0\ntests/test_62_operation_failures.py                                    4             0         4       4            0\ntests/test_63_file_upload_failures.py                                  0             1         0       0            0\ntests/test_64_webhooks.py                                              8             0         8       8            0\ntests/test_64b_mental_model_refreshed_webhook.py                       1             0         1       1            0\ntests/test_65_provider_auth_rejection.py                               3             0         3       3            0\ntests/test_65_provider_outages.py                                      6             0         6       6            0\ntests/test_65c_logged_out_llm_failover.py                              0             1         0       0            0\ntests/test_65d_unusable_reply_failover.py                              0             1         0       0            0\ntests/test_70_entities_and_graph.py                                    4             0         4       4            0\ntests/test_70_typesafe_reranker.py                                     0             4         0       0            0\ntests/test_71_entity_tag_scope.py                                      6             0         6       6            0\ntests/test_72_entity_resolution.py                                     5             0         5       5            0\ntests/test_73_decision_model_recall.py                                 0            10         0       0            0\ntests/test_74_entity_links.py                                          5             0         5       5            0\ntests/test_75_delete_concurrency.py                                    4             0         4       4            0\ntests/test_76_onnx_embeddings.py                                       0             1         0       0            0\ntests/test_77_onnx_reranker.py                                         0             1         0       0            0\ntests/test_78_split_embeddings.py                                      0             1         0       0            0\ntests/test_80_bank_isolation.py                                        6             0         6       6            0\ntests/test_81_source_text_scope.py                                     6             0         6       6            0\ntests/test_82_tag_scoped_access.py                                     0             6         0       0            0\ntests/test_83_bank_scoped_import.py                                    0             1         0       0            0\ntests/test_84_import_gate.py                                           0             1         0       0            0\ntests/test_85_refused_write_keeps_no_attachment.py                     0             2         0       0            0\ntests/test_86_audit_log_bodies.py                                      1             0         1       1            0\ntests/test_90_multilingual.py                                          5             0         5       5            0\ntests/test_92_chunking.py                                              6             0         6       6            0\ntests/test_92b_concurrent_same_retain.py                               1             0         1       1            0\ntests/test_93_attachments.py                                           0            13         0       0            0\ntests/test_94_attachments_in_answers.py                                0             3         0       0            0\ntests/test_95_model_call_traces.py                                     3             0         2       2            0\ntests/test_95b_model_call_extension.py                                 0             1         0       0            0\ntests/test_95c_document_delete_traces.py                               1             0         1       1            0\ntests/test_95d_memory_review_extension.py                              0             1         0       0            0\ntests/test_96_llm_reasoning_usage.py                                   1             0         1       1            0\ntests/test_97_extraction_shape_recovery.py                             1             0         1       1            0\ntests/test_98_bank_llm_routing.py                                      0             4         0       0            0\ntests/test_99_anthropic_workload_identity.py                           0             1         0       0            0\ntests/test_99b_custom_llm_provider.py                                  0             1         0       0            0\n\nregressions (passed in every Python run, not in every Go run): 0\n\nin scope, not required (not passed in every Python run): 3\n  python failed,failed,failed,failed,failed,failed  tests/test_114_mcp_server_instructions.py::test_a_connecting_client_receives_the_banks_instructions  failed,failed  KeyError: 'instructions'\n  python failed,failed,failed,failed,failed,failed  tests/test_114_mcp_server_instructions.py::test_an_oversized_text_is_refused_and_the_old_one_stays  failed,failed  KeyError: 'instructions'\n  python passed,passed,failed,passed,passed,passed  tests/test_95_model_call_traces.py::test_embedding_and_rerank_calls_are_in_request_history  passed,passed\n\nout of scope, passed in every Go run: 1\n  tests/test_73_decision_model_recall.py::test_with_the_fallback_the_reranker_ranks_it  DV-19\n\n499 elements: 390 in scope, 109 out of scope\n2 Go runs: required 387, passed in every Go run 387, regressions 0\nruns/systest/p532-g56-1.requests.jsonl: 1682 requests in 25 story files, 0 differences from 7 Python runs\nruns/systest/p532-g56-2.requests.jsonl: 1682 requests in 25 story files, 0 differences from 7 Python runs\n",
+  "summaries": [
+    {
+      "path": "out/mock/summary.json",
+      "content": {
+        "profile": "exact-retain-mock",
+        "scenarios": 59,
+        "passed": 59,
+        "failed": [],
+        "pending": [],
+        "results": [
+          {
+            "scenario": "curation-edit-entities",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P5-DV-23"
+          },
+          {
+            "scenario": "curation-edit-fields",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P5-DV-23"
+          },
+          {
+            "scenario": "curation-errors",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P5-DV-23"
+          },
+          {
+            "scenario": "curation-invalidate-revert",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P5-DV-23"
+          },
+          {
+            "scenario": "curation-observations",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P5-DV-23"
+          },
+          {
+            "scenario": "curation-reprocess",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31,P5-DV-23"
+          },
+          {
+            "scenario": "R01-short-en-sync",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R02-short-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R03-short-de-sync",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R04-multichunk-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R05-multichunk-de-sync",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R06-huge-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R07-json-dialogue-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R08-jsonl-de",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R09-json-dialogue-short-sync",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R10-batch-no-ids-de",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R11-batch-mixed-ids-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R12-batch-one-document-sync",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R13-append-x1-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R14-append-new-document",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R15-append-fold-x3-de",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R16-append-fold-x5-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R17-append-json-arrays-de",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R18-append-carry-tags",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R19-append-sync",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R20-reretain-identical-short",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R21-delta-tail-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R22-prefix-insert-de",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R23-shrink-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R24-metadata-only-de",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R25-tags-only-short",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R26-replace-short-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R27-reprocess-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R28-caller-entities-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R29-aliases-one-retain-de",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R30-aliases-across-retains-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R31-similar-names-de",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R32-turkish-i",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R33-long-entity-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R34-entity-tie",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R35-dates-relative-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R36-dates-relative-de",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R37-dates-forms-sync",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R38-dates-absent-null-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R39-observation-scopes",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R40-tags-coercion-sync",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R41-metadata-de",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R42-request-errors",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R43-operation-id",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R44-hermes-session-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R45-hermes-fold-de",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R46-hermes-replace-fallback",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R47-webhook-sync",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R48-webhook-delta",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R49-locomo-sessions-7-10",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R50-carry-tags-sync-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R51-webhook-defense",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R52-async-payload",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R53-replace-prune-en",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          }
+        ]
+      }
+    }
+  ]
+}

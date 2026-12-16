@@ -1,0 +1,43 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.25",
+  "command": [
+    "go",
+    "test",
+    "./internal/mcp/server",
+    "-run",
+    "TestWireReplay",
+    "-count=1",
+    "-v",
+    "-args",
+    "-wire.only=initialize,tools/list,unknown"
+  ],
+  "cwd": ".",
+  "head": "d4831b20d2cfd94ae7f30ba0fa198c1a8fd0d700",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "d4831b20d2cfd94ae7f30ba0fa198c1a8fd0d700",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T12:18:58Z",
+  "end": "2026-12-12T12:19:00Z",
+  "duration_s": 2,
+  "exit_code": 0,
+  "output_lines": 57,
+  "output_tail": "=== RUN   TestWireReplay\n2026/12/12 13:18:59 INFO mcp tool=list_tags bank=default status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=list_tags bank=b1 status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=list_tags bank=kb status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=list_tags bank=k1 status=error duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=list_tags bank=sse status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=list_tags bank=messages status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=list_tags bank=hdr-bank status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=list_tags bank=b1 status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=list_tags bank=real-b status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=list_tags bank=real-b status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=no_such_tool bank=default status=error duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=list_knowledge_banks bank=default status=error duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=search_knowledge_bank bank=default status=error duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=list_banks bank=default status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=get_bank_stats bank=default status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=create_bank bank=nb status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool= bank=default status=error duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=Retain bank=default status=error duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=get_knowledge_base_tree bank=default status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=search_knowledge_base bank=default status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=no_such_tool bank=b1 status=error duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=list_knowledge_banks bank=b1 status=error duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=search_knowledge_bank bank=b1 status=error duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=list_banks bank=b1 status=error duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=get_bank_stats bank=b1 status=error duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=create_bank bank=nb status=error duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool= bank=b1 status=error duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=Retain bank=b1 status=error duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=get_knowledge_base_tree bank=b1 status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=search_knowledge_base bank=b1 status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=recall bank=gated status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=get_knowledge_base_tree bank=gated status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=get_page_tree bank=gated status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=retain bank=gated status=error duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=retain bank=other status=error duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=list_banks bank=gated status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=list_tags bank=other status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=get_page_tree bank=gated status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=recall bank=nonetools status=error duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=delete_directive bank=default status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=recall bank=default status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=list_tags bank=default status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=get_memory bank=default status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=retain bank=b1 status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=retain bank=default status=error duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=get_knowledge_base_tree bank=default status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=recall bank=default status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=retain bank=b1 status=error duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=get_knowledge_base_tree bank=b1 status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=recall bank=b1 status=ok duration_ms=0\n2026/12/12 13:18:59 INFO mcp tool=list_tags bank=b1 status=ok duration_ms=0\n    wire_test.go:621: accepted (P5-DV-9, fresh-sid) 06-session-lifecycle#2: mcp-session-id missing in go (python <sid-3>)\n    wire_test.go:621: accepted (P5-DV-9, fresh-sid) 08-accept#3: mcp-session-id missing in go (python <sid-3>)\n--- PASS: TestWireReplay (0.06s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/server\t0.543s\n",
+  "summaries": []
+}

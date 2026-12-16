@@ -1,0 +1,73 @@
+{
+  "schema": "evidence/1",
+  "task": "INF.8",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "env",
+    "HS_BIN_DIR=/tmp/inf8-src/out/bin/1f6d05b04e586e477945ec5c/",
+    "scripts/harness/runcache-selftest.sh",
+    "--only",
+    "11"
+  ],
+  "cwd": ".",
+  "head": "4c5e5af20faf82877c00822d1fd61493feb851db",
+  "dirty": true,
+  "diff_sha256": "eee0190ab9f80b0d7252f5b867b26ab12b42ba67424cb95e029209369cb0ca2d",
+  "changed_paths": [
+    "deploy/familyclaw/README.md",
+    "docs/deviations.md",
+    "docs/port-map.tsv",
+    "docs/port/upstream-tests-phase4.tsv",
+    "internal/consolidation/job.go",
+    "internal/consolidation/runtime/runtime.go",
+    "internal/consolidation/upstream_consolidation_p422b_integration_test.go",
+    "tla/ConsolidationTLA.tla",
+    "tla/MAPPING.md",
+    "tla/expected.json",
+    "tools/repro/run_all.py"
+  ],
+  "untracked_paths": [
+    "corpus/p5/M15-refresh-after-consolidation.yaml",
+    "harness/scripted/rulebooks/M15.py",
+    "hindsight-api",
+    "internal/consolidation/upstream_mmrefresh_p519b_integration_test.go",
+    "internal/mentalmodels/autorefresh/",
+    "out/",
+    "testdata/cassettes/p5/M15-refresh-after-consolidation/",
+    "tla/cfg/K3d.cfg",
+    "tla/cfg/K5n.cfg",
+    "tools/repro/consol.py",
+    "tools/repro/k1_lost_source.py",
+    "tools/repro/k4_two_jobs.py",
+    "tools/repro/n4_skipped_update_stamp.py",
+    "tools/repro/n5_dangling_source.py"
+  ],
+  "head_end": "4683687cdb4153b36df83bac011363765956cbe6",
+  "dirty_end": true,
+  "diff_sha256_end": "ea89a7cc1a669626ff84c39688b01b533eaaaf41c3034489b702dbdd8ca7da8b",
+  "changed_paths_end": [
+    "tla/ConsolidationTLA.tla",
+    "tla/MAPPING.md",
+    "tla/expected.json",
+    "tools/repro/run_all.py"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/",
+    "tla/cfg/K3d.cfg",
+    "tla/cfg/K5n.cfg",
+    "tools/repro/consol.py",
+    "tools/repro/k1_lost_source.py",
+    "tools/repro/k4_two_jobs.py",
+    "tools/repro/n4_skipped_update_stamp.py",
+    "tools/repro/n5_dangling_source.py"
+  ],
+  "start": "2026-12-12T16:15:24Z",
+  "end": "2026-12-12T16:19:41Z",
+  "duration_s": 257,
+  "exit_code": 0,
+  "output_lines": 22,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 68006, \"since\": \"2026-12-12T17:15:23+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"tools/tla/run.sh --spec ConsolidationTLA --check-expected tla/expected.json --out /tmp/p427k/tla\"}\nheavy:   token 1: {\"pid\": 64175, \"since\": \"2026-12-12T17:14:46+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"env HINDSIGHT_SYSTEST_SERVER_CMD=/tmp/p520/bin/hindsight-api HINDSIGHT_SYSTEST_WORKER_CMD=/tmp/p520/bin/hindsight-api worker scripts/gates/systest.sh --env-patch harness/systest/env-phase4.patch --list /tmp/p520/list.txt --baseline /tmp/p520/systest-p520.json --skip /tmp/p520/empty.tsv --racy /tmp/p\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 68006, \"since\": \"2026-12-12T17:15:23+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"tools/tla/run.sh --spec ConsolidationTLA --check-expected tla/expected.json --out /tmp/p427k/tla\"}\nheavy:   token 1: {\"pid\": 76185, \"since\": \"2026-12-12T17:16:43+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/tmp/p520/bin/hsrun run --server python --go-bin /tmp/p520/bin/hindsight-api --profile ../../../../../../../../../tmp/p520/exact-sql --mode replay --recordings testdata/cassettes --scenario M12-pages --out /tmp/p520/m12sql/python --drop-pgdata\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 68006, \"since\": \"2026-12-12T17:15:23+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"tools/tla/run.sh --spec ConsolidationTLA --check-expected tla/expected.json --out /tmp/p427k/tla\"}\nheavy:   token 1: {\"pid\": 78470, \"since\": \"2026-12-12T17:17:05+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/tmp/p520/bin/hsrun run --server go --go-bin /tmp/p520/bin/hindsight-api --profile ../../../../../../../../../tmp/p520/exact-sql --mode replay --recordings testdata/cassettes --scenario M12-pages --out /tmp/p520/m12sql/go --drop-pgdata\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 68006, \"since\": \"2026-12-12T17:15:23+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"tools/tla/run.sh --spec ConsolidationTLA --check-expected tla/expected.json --out /tmp/p427k/tla\"}\nheavy:   token 1: {\"pid\": 76957, \"since\": \"2026-12-12T17:17:25+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test -count=1 -race -tags integration ./internal/mentalmodels/autorefresh -v\"}\nheavy: token 1 acquired after 199 s\nok   key of a copy of the inputs equals the repository's (0ab0a472833b0e778c5f86df70ed018c3d54547de2decea4f88ae495fba1102b)\nok   a changed scenario byte changes the key; reverted, the key is back\nok   a changed recording byte changes the key; reverted, the key is back\nok   a changed profile variable changes the key; reverted, the key is back\nok   a changed refpatch lock changes the key; reverted, the key is back\nok   11 recall-compare --self: hit restores 13 files byte for byte\nok   11 recall-compare --self: --cache-verify 1 equal\nruncache-selftest: 1 entries,  20K in /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/runcache-selftest/cache\nruncache-selftest: all checks passed\n",
+  "summaries": []
+}

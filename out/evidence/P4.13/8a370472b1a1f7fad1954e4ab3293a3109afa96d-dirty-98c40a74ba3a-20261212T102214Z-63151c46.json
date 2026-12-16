@@ -1,0 +1,67 @@
+{
+  "schema": "evidence/1",
+  "task": "P4.13",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/767599746d0fc380f03c148f/hsrun",
+    "run",
+    "--server",
+    "python",
+    "--profile",
+    "exact-queue",
+    "--scenario",
+    "M03-cron-refresh,M03b-cron-refresh-submits",
+    "--out",
+    "out/p413b/python",
+    "--drop-pgdata"
+  ],
+  "cwd": ".",
+  "head": "8a370472b1a1f7fad1954e4ab3293a3109afa96d",
+  "dirty": true,
+  "diff_sha256": "98c40a74ba3a7705e2f4c2d7c06bb1813289165fd2cd5cf0de945131e0b68748",
+  "changed_paths": [
+    "docs/deviations.md",
+    "docs/port-map.tsv",
+    "docs/port/upstream-tests-phase4.tsv",
+    "docs/process/validation.md",
+    "go.mod",
+    "go.sum",
+    "testdata/oracle/seeds/webhooks.jsonl",
+    "tools/port/check_upstream_tsv.py",
+    "tools/pyoracle/oracle_fns.py"
+  ],
+  "untracked_paths": [
+    "docs/reports/phase-4/P4.13.md",
+    "docs/reports/phase-4/P4.14.md",
+    "hindsight-api",
+    "internal/webhooks/client.go",
+    "internal/webhooks/idna.go",
+    "internal/webhooks/inetaton.go",
+    "internal/webhooks/oracle_test.go",
+    "internal/webhooks/pyip.go",
+    "internal/webhooks/target.go",
+    "internal/webhooks/urlguard.go",
+    "internal/webhooks/urlguard_test.go",
+    "out/",
+    "tools/pyoracle/ns_urlguard.py"
+  ],
+  "head_end": "94949a686761714586854f10b14a49e67645c9cd",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/phase-4/P4.13.md",
+    "hindsight-api",
+    "out/",
+    "tools/mcpcapture/"
+  ],
+  "start": "2026-12-12T10:22:14Z",
+  "end": "2026-12-12T10:36:04Z",
+  "duration_s": 830,
+  "exit_code": 0,
+  "output_lines": 77,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 76892, \"since\": \"2026-12-12T11:21:34+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/gate/hybrid.sh --out out/inf7/hybrid-warm\"}\nheavy:   token 1: {\"pid\": 37457, \"since\": \"2026-12-12T10:33:48+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"tools/tla/run.sh --spec QueueTLA --check-expected tla/expected.json --out /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/p4-cold/tla\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 76892, \"since\": \"2026-12-12T11:21:34+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/gate/hybrid.sh --out out/inf7/hybrid-warm\"}\nheavy:   token 1: {\"pid\": 84331, \"since\": \"2026-12-12T11:28:03+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test -race -count=1 -p 4 -timeout 120m -tags integration ./internal/queue/... ./internal/worker/... ./internal/tasks/... ./internal/maintenance/... ./internal/consolidation/... ./internal/observations/... ./internal/graphmaint/... ./cmd/hindsight-api/... ./internal/webhooks/outbox\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 76892, \"since\": \"2026-12-12T11:21:34+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/gate/hybrid.sh --out out/inf7/hybrid-warm\"}\nheavy:   token 1: {\"pid\": 77983, \"since\": \"2026-12-12T11:31:13+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/767599746d0fc380f03c148f/hsrun repeat --server python --runs 2 --invariants-each-step --profile exact-queue --mode replay --recordings recordings --drop-pgdata --scenario Q03-embeddings-unavailable --out /Users/dev/joy\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 76892, \"since\": \"2026-12-12T11:21:34+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/gate/hybrid.sh --out out/inf7/hybrid-warm\"}\nheavy:   token 1: {\"pid\": 88535, \"since\": \"2026-12-12T11:31:31+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test -count=1 -p 4 -v -tags integration -run GoldenSQL ./internal/queue/... ./internal/worker/... ./internal/maintenance/... ./internal/webhooks/... ./internal/store/pg/... ./internal/consolidation/...\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 76892, \"since\": \"2026-12-12T11:21:34+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/gate/hybrid.sh --out out/inf7/hybrid-warm\"}\nheavy:   token 1: {\"pid\": 88892, \"since\": \"2026-12-12T11:31:36+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/gates/phase4-fuzz.sh\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 76892, \"since\": \"2026-12-12T11:21:34+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/gate/hybrid.sh --out out/inf7/hybrid-warm\"}\nheavy:   token 1: {\"pid\": 88766, \"since\": \"2026-12-12T11:32:53+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/767599746d0fc380f03c148f/hsrun run --server go --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/767599746d0fc380f03c148f/hindsight-api --invariants-each-step --profile exact-queue --mode\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 76892, \"since\": \"2026-12-12T11:21:34+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/gate/hybrid.sh --out out/inf7/hybrid-warm\"}\nheavy:   token 1: {\"pid\": 90459, \"since\": \"2026-12-12T11:33:02+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"python3 -I tools/repro/run_all.py --json /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/p4-cold/repro.json --only queue\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 76892, \"since\": \"2026-12-12T11:21:34+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/gate/hybrid.sh --out out/inf7/hybrid-warm\"}\nheavy:   token 1: {\"pid\": 91542, \"since\": \"2026-12-12T11:33:45+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/gates/phase4-private.sh --fetch --out /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/p4-cold/private\"}\nheavy: token 0 acquired after 806 s\nhsfakellm (in-process) on http://127.0.0.1:61709/v1\n== /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p413b/python/M03-cron-refresh (M03-cron-refresh, record)\n     waiting: proxy_quiet=true busy=[]\n   01-retain\n     waiting: proxy_quiet=true busy=[retain/pending batch_retain/pending]\n     waiting: proxy_quiet=false busy=[retain/processing batch_retain/pending]\n     waiting: proxy_quiet=true busy=[]\n   02-advance_clock\n     clock -> 2026-03-01 09:10:00\n     waiting: proxy_quiet=true busy=[]\n   03-sql\n     waiting: proxy_quiet=true busy=[]\n   04-advance_clock\n     clock -> 2026-03-01 10:10:00\n     waiting: proxy_quiet=true busy=[]\n   05-restart_server\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   06-operations\n   07-mental-models\n   08-dump\n   09-invariants\n     waiting: proxy_quiet=true busy=[]\n   sql.jsonl: 1226 statements\n== /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p413b/python/M03b-cron-refresh-submits (M03b-cron-refresh-submits, record)\n     waiting: proxy_quiet=true busy=[]\n   01-retain\n     waiting: proxy_quiet=true busy=[retain/pending batch_retain/pending]\n     waiting: proxy_quiet=false busy=[retain/processing batch_retain/pending]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   02-advance_clock\n     clock -> 2026-03-01 09:10:00\n     waiting: proxy_quiet=true busy=[]\n   03-restart_server\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   04-sql\n     waiting: proxy_quiet=true busy=[]\n   05-advance_clock\n     clock -> 2026-03-01 10:10:00\n     waiting: proxy_quiet=true busy=[]\n   06-restart_server\n     waiting: proxy_quiet=true busy=[]\n   07-refreshes-queued\n   08-operations\n   09-dump\n   10-invariants\n     waiting: proxy_quiet=true busy=[]\n   sql.jsonl: 1322 statements\nidentical: true, misses: 0, runs: 2, pairs: 0\nreport: /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p413b/python/report.json\n",
+  "summaries": []
+}

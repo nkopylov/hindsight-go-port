@@ -1,0 +1,395 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.22",
+  "command": [
+    "scripts/gates/phase4-replay.sh",
+    "--out",
+    "out/p522/phase4-replay"
+  ],
+  "cwd": ".",
+  "head": "a4cac899fdd6a683ccf412c31d7a5f2f661a3351",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "a4cac899fdd6a683ccf412c31d7a5f2f661a3351",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T22:56:16Z",
+  "end": "2026-12-12T23:42:47Z",
+  "duration_s": 2791,
+  "exit_code": 0,
+  "output_lines": 70,
+  "output_tail": "phase4-replay: Q01-retry-500                        pass  exact-queue; python control identical; go equal; invariants after 5 steps\nphase4-replay: Q02-defer-429-reset                  pass  exact-queue; python control identical; go equal; invariants after 4 steps\nphase4-replay: Q03-embeddings-unavailable           pass  exact-queue; python control identical; go equal; invariants after 4 steps\nphase4-replay: Q04-non-retryable-auth               pass  exact-queue; python control identical; go equal; invariants after 8 steps\nphase4-replay: Q05-bank-deleted-during-retain       pass  exact-queue; python control identical; go equal; invariants after 6 steps\nphase4-replay: Q06-append-conflict                  pass  exact-queue; python control identical; go equal except accepted P2-DV-31; invariants after 8 steps\nphase4-replay: Q07-cancel-pending-processing        pass  exact-queue; python control identical; go equal; invariants after 7 steps\nphase4-replay: Q08-retry-parent                     pass  exact-queue; python control identical; go equal; invariants after 8 steps\nphase4-replay: Q09-retries-exhausted                pass  exact-queue; python control identical; go equal; invariants after 5 steps\nphase4-replay: Q10-wall-timeout                     pass  exact-queue; python control identical; go equal; invariants after 5 steps\nphase4-replay: Q11-restart-recovery                 pass  exact-queue; python control identical; go equal; invariants after 5 steps\nphase4-replay: Q11b-recovery-crash-state            pass  exact-queue; python control identical; go equal; invariants after 5 steps\nphase4-replay: Q12-cancel-parked-retry              pass  exact-queue; python control identical; go equal; invariants after 7 steps\nphase4-replay: Q13-pools-priority                   pass  exact-queue-pools; python control identical; go equal; invariants after 10 steps\nphase4-replay: Q14-integrity-fk                     pass  exact-queue; python control identical; go equal; invariants after 8 steps\nphase4-replay: Q15-cancel-checkpoint                pass  exact-queue; python control identical; go equal; invariants after 8 steps\nphase4-replay: C01-hermes-shared-append             pass  exact-queue-consol; python control identical; go equal; invariants after 7 steps\nphase4-replay: C02-combined-and-no-scopes           pass  exact-queue-consol; python control identical; go equal; invariants after 7 steps\nphase4-replay: C03-per-tag                          pass  exact-queue-consol; python control identical; go equal; invariants after 6 steps\nphase4-replay: C04-all-combinations                 pass  exact-queue-consol; python control identical; go equal; invariants after 5 steps\nphase4-replay: C05-explicit-glob-scopes             pass  exact-queue-consol; python control identical; go equal; invariants after 6 steps\nphase4-replay: C06-strategies                       pass  exact-queue-consol; python control identical; go equal; invariants after 8 steps\nphase4-replay: C07-round-limit                      pass  exact-queue-consol; python control identical; go equal; invariants after 20 steps\nphase4-replay: C08-momentary                        pass  exact-queue-consol; python control identical; go equal; invariants after 6 steps\nphase4-replay: C09-contradiction-earlier-state      pass  exact-queue-consol; python control identical; go equal; invariants after 7 steps\nphase4-replay: C10-dedup-twins                      pass  exact-queue-consol; python control identical; go equal; invariants after 7 steps\nphase4-replay: C10b-dedup-probe-merge               pass  exact-queue-consol; python control identical; go equal; invariants after 5 steps\nphase4-replay: C11-bisection-invalid-answer         pass  exact-queue-consol; python control identical; go equal; invariants after 5 steps\nphase4-replay: C12-no-durable-knowledge-reask       pass  exact-queue-consol; python control identical; go equal; invariants after 6 steps\nphase4-replay: C13-source-deleted-stale             pass  exact-queue-consol; python control identical; go equal; invariants after 5 steps\nphase4-replay: C14-bank-deleted-during-task         pass  exact-queue-consol; python control identical; go equal; invariants after 5 steps\nphase4-replay: C15-seed-form-overlapping-tags       pass  exact-queue-consol; python control identical; go equal; invariants after 5 steps\nphase4-replay: M02-consolidation-reconcile          pass  exact-queue-consol; python control identical; go equal; invariants after 7 steps\nphase4-replay: Q08c-retry-parent-consolidation      pass  exact-queue-consol; python control identical; go equal; invariants after 9 steps\nphase4-replay: Q10c-consolidation-wall-timeout      pass  exact-queue-consol; python control identical; go equal; invariants after 6 steps\nphase4-replay: QC1-consolidation-backoff-supersede  pass  exact-queue-consol; python control identical; go equal; invariants after 7 steps\nphase4-replay: QC2-consolidation-supersede          pass  exact-queue-consol; python control identical; go equal; invariants after 10 steps\nphase4-replay: WC1-consolidation-completed          pending  outside the G4-prod replay set until P4.16 (scripts/gates/phase4-replay.pending.tsv)\nphase4-replay: S10-ru                               pass  exact-queue-consol; python control identical; go equal; invariants after 10 steps\nphase4-replay: S11-de                               pass  exact-queue-consol; python control identical; go equal; invariants after 10 steps\nphase4-replay: S12-en                               pass  exact-queue-consol; python control identical; go equal; invariants after 10 steps\nphase4-replay: S13-long-document                    pass  exact-queue-consol; python control identical; go equal; invariants after 5 steps\nphase4-replay: S14-json-dialogue                    pass  exact-queue-consol; python control identical; go equal; invariants after 4 steps\nphase4-replay: S15a-append                          pass  exact-queue-consol; python control identical; go equal except accepted P2-DV-31; invariants after 8 steps\nphase4-replay: S15b-append-fold                     pass  exact-queue-consol; python control identical; go equal except accepted P2-DV-31; invariants after 7 steps\nphase4-replay: S16-entity-aliases                   pass  exact-queue-consol; python control identical; go equal; invariants after 7 steps\nphase4-replay: S17-tags-scopes                      pass  exact-queue-consol; python control identical; go equal; invariants after 12 steps\nphase4-replay: S18-clock-advance                    pass  exact-queue-consol; python control identical; go equal; invariants after 9 steps\nphase4-replay: S19-reretain-delta                   pass  exact-queue-consol; python control identical; go equal; invariants after 8 steps\nphase4-replay: S20-reflect                          pending  outside the G4-prod replay set until P5.14 (scripts/gates/phase4-replay.pending.tsv)\nphase4-replay: S21a-huge-document                   pass  exact-queue-consol; python control identical; go equal; invariants after 4 steps\nphase4-replay: S21b-jsonl                           pass  exact-queue-consol; python control identical; go equal; invariants after 4 steps\nphase4-replay: S21c-batch-no-ids                    pass  exact-queue-consol; python control identical; go equal; invariants after 5 steps\nphase4-replay: S21d-batch-mixed-ids                 pass  exact-queue-consol; python control identical; go equal; invariants after 6 steps\nphase4-replay: S21e-append-json-array               pass  exact-queue-consol; python control identical; go equal except accepted P2-DV-31; invariants after 7 steps\nphase4-replay: S21f-append-fold-x4                  pass  exact-queue-consol; python control identical; go equal except accepted P2-DV-31; invariants after 6 steps\nphase4-replay: S21g-prefix-insert                   pass  exact-queue-consol; python control identical; go equal; invariants after 6 steps\nphase4-replay: S21h-shrink                          pass  exact-queue-consol; python control identical; go equal; invariants after 6 steps\nphase4-replay: S21i-metadata-only                   pass  exact-queue-consol; python control identical; go equal except accepted P2-DV-31; invariants after 7 steps\nphase4-replay: S21j-reprocess                       pending  outside the G4-prod replay set until P2.30b (scripts/gates/phase4-replay.pending.tsv)\nphase4-replay: S21k-caller-entities                 pass  exact-queue-consol; python control identical; go equal; invariants after 5 steps\nphase4-replay: S21l-smith                           pass  exact-queue-consol; python control identical; go equal; invariants after 6 steps\nphase4-replay: S21m-rooms                           pass  exact-queue-consol; python control identical; go equal; invariants after 6 steps\nphase4-replay: S21n-turkish-i                       pass  exact-queue-consol; python control identical; go equal; invariants after 6 steps\nphase4-replay: S21o-long-entity                     pass  exact-queue-consol; python control identical; go equal; invariants after 5 steps\nphase4-replay: S21p-dates                           pass  exact-queue-consol; python control identical; go equal; invariants after 14 steps\nphase4-replay: S21q-metadata-nonstring              pass  exact-queue-consol; python control identical; go equal; invariants after 4 steps\nphase4-replay: S30-hermes-prod-path                 pending  outside the G4-prod replay set until P5.14 (scripts/gates/phase4-replay.pending.tsv)\nphase4-replay: L01-locomo-sessions-1-6              pass  exact-queue-consol; python control identical; go equal; invariants after 69 steps\nphase4-replay: 65/69 scenarios green, 0 failed, 4 pending (summary out/p522/phase4-replay/summary.json)\n",
+  "summaries": [
+    {
+      "path": "out/p522/phase4-replay/summary.json",
+      "content": {
+        "scenarios": 69,
+        "passed": 65,
+        "failed": [],
+        "pending": [
+          "WC1-consolidation-completed",
+          "S20-reflect",
+          "S21j-reprocess",
+          "S30-hermes-prod-path"
+        ],
+        "results": [
+          {
+            "scenario": "Q01-retry-500",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "Q02-defer-429-reset",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 4 steps"
+          },
+          {
+            "scenario": "Q03-embeddings-unavailable",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 4 steps"
+          },
+          {
+            "scenario": "Q04-non-retryable-auth",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 8 steps"
+          },
+          {
+            "scenario": "Q05-bank-deleted-during-retain",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 6 steps"
+          },
+          {
+            "scenario": "Q06-append-conflict",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal except accepted P2-DV-31; invariants after 8 steps"
+          },
+          {
+            "scenario": "Q07-cancel-pending-processing",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 7 steps"
+          },
+          {
+            "scenario": "Q08-retry-parent",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 8 steps"
+          },
+          {
+            "scenario": "Q09-retries-exhausted",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "Q10-wall-timeout",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "Q11-restart-recovery",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "Q11b-recovery-crash-state",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "Q12-cancel-parked-retry",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 7 steps"
+          },
+          {
+            "scenario": "Q13-pools-priority",
+            "status": "pass",
+            "detail": "exact-queue-pools; python control identical; go equal; invariants after 10 steps"
+          },
+          {
+            "scenario": "Q14-integrity-fk",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 8 steps"
+          },
+          {
+            "scenario": "Q15-cancel-checkpoint",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 8 steps"
+          },
+          {
+            "scenario": "C01-hermes-shared-append",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 7 steps"
+          },
+          {
+            "scenario": "C02-combined-and-no-scopes",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 7 steps"
+          },
+          {
+            "scenario": "C03-per-tag",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 6 steps"
+          },
+          {
+            "scenario": "C04-all-combinations",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "C05-explicit-glob-scopes",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 6 steps"
+          },
+          {
+            "scenario": "C06-strategies",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 8 steps"
+          },
+          {
+            "scenario": "C07-round-limit",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 20 steps"
+          },
+          {
+            "scenario": "C08-momentary",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 6 steps"
+          },
+          {
+            "scenario": "C09-contradiction-earlier-state",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 7 steps"
+          },
+          {
+            "scenario": "C10-dedup-twins",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 7 steps"
+          },
+          {
+            "scenario": "C10b-dedup-probe-merge",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "C11-bisection-invalid-answer",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "C12-no-durable-knowledge-reask",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 6 steps"
+          },
+          {
+            "scenario": "C13-source-deleted-stale",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "C14-bank-deleted-during-task",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "C15-seed-form-overlapping-tags",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "M02-consolidation-reconcile",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 7 steps"
+          },
+          {
+            "scenario": "Q08c-retry-parent-consolidation",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 9 steps"
+          },
+          {
+            "scenario": "Q10c-consolidation-wall-timeout",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 6 steps"
+          },
+          {
+            "scenario": "QC1-consolidation-backoff-supersede",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 7 steps"
+          },
+          {
+            "scenario": "QC2-consolidation-supersede",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 10 steps"
+          },
+          {
+            "scenario": "WC1-consolidation-completed",
+            "status": "pending",
+            "detail": "outside the G4-prod replay set until P4.16 (scripts/gates/phase4-replay.pending.tsv)"
+          },
+          {
+            "scenario": "S10-ru",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 10 steps"
+          },
+          {
+            "scenario": "S11-de",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 10 steps"
+          },
+          {
+            "scenario": "S12-en",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 10 steps"
+          },
+          {
+            "scenario": "S13-long-document",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "S14-json-dialogue",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 4 steps"
+          },
+          {
+            "scenario": "S15a-append",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal except accepted P2-DV-31; invariants after 8 steps"
+          },
+          {
+            "scenario": "S15b-append-fold",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal except accepted P2-DV-31; invariants after 7 steps"
+          },
+          {
+            "scenario": "S16-entity-aliases",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 7 steps"
+          },
+          {
+            "scenario": "S17-tags-scopes",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 12 steps"
+          },
+          {
+            "scenario": "S18-clock-advance",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 9 steps"
+          },
+          {
+            "scenario": "S19-reretain-delta",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 8 steps"
+          },
+          {
+            "scenario": "S20-reflect",
+            "status": "pending",
+            "detail": "outside the G4-prod replay set until P5.14 (scripts/gates/phase4-replay.pending.tsv)"
+          },
+          {
+            "scenario": "S21a-huge-document",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 4 steps"
+          },
+          {
+            "scenario": "S21b-jsonl",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 4 steps"
+          },
+          {
+            "scenario": "S21c-batch-no-ids",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "S21d-batch-mixed-ids",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 6 steps"
+          },
+          {
+            "scenario": "S21e-append-json-array",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal except accepted P2-DV-31; invariants after 7 steps"
+          },
+          {
+            "scenario": "S21f-append-fold-x4",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal except accepted P2-DV-31; invariants after 6 steps"
+          },
+          {
+            "scenario": "S21g-prefix-insert",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 6 steps"
+          },
+          {
+            "scenario": "S21h-shrink",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 6 steps"
+          },
+          {
+            "scenario": "S21i-metadata-only",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal except accepted P2-DV-31; invariants after 7 steps"
+          },
+          {
+            "scenario": "S21j-reprocess",
+            "status": "pending",
+            "detail": "outside the G4-prod replay set until P2.30b (scripts/gates/phase4-replay.pending.tsv)"
+          },
+          {
+            "scenario": "S21k-caller-entities",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "S21l-smith",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 6 steps"
+          },
+          {
+            "scenario": "S21m-rooms",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 6 steps"
+          },
+          {
+            "scenario": "S21n-turkish-i",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 6 steps"
+          },
+          {
+            "scenario": "S21o-long-entity",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "S21p-dates",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 14 steps"
+          },
+          {
+            "scenario": "S21q-metadata-nonstring",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 4 steps"
+          },
+          {
+            "scenario": "S30-hermes-prod-path",
+            "status": "pending",
+            "detail": "outside the G4-prod replay set until P5.14 (scripts/gates/phase4-replay.pending.tsv)"
+          },
+          {
+            "scenario": "L01-locomo-sessions-1-6",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal; invariants after 69 steps"
+          }
+        ]
+      }
+    }
+  ]
+}

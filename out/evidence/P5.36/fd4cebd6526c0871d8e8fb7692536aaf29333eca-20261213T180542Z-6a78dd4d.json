@@ -1,0 +1,102 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.36",
+  "command": [
+    "scripts/gates/phase4-replay.sh",
+    "--sets",
+    "maintenance,webhooks",
+    "--out",
+    "out/p536/replay-full-sets"
+  ],
+  "cwd": ".",
+  "head": "fd4cebd6526c0871d8e8fb7692536aaf29333eca",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "fd4cebd6526c0871d8e8fb7692536aaf29333eca",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-13T18:05:42Z",
+  "end": "2026-12-13T18:12:18Z",
+  "duration_s": 396,
+  "exit_code": 0,
+  "output_lines": 12,
+  "output_tail": "phase4-replay: M01-retention-sweep                  pass  exact-queue; python control identical; go equal; invariants after 8 steps\nphase4-replay: M03-cron-refresh                     pass  exact-queue; python control identical; go equal; invariants after 9 steps\nphase4-replay: M03b-cron-refresh-submits            pass  exact-queue; python control identical; go equal except accepted P5-DV-18; invariants after 10 steps\nphase4-replay: M04-operation-cleanup                pass  exact-queue; python control identical; go equal; invariants after 1 steps\nphase4-replay: M05-jobs-disabled                    pass  exact-queue; python control identical; go equal; invariants after 7 steps\nphase4-replay: W01-retain-completed-signed          pass  exact-queue; python control identical; go equal; invariants after 6 steps\nphase4-replay: W02-env-webhook-sync                 pass  exact-queue; python control identical; go equal; invariants after 6 steps\nphase4-replay: W03-memory-defense                   pass  exact-queue; python control identical; go equal; invariants after 6 steps\nphase4-replay: W04-delivery-retries                 pass  exact-queue; python control identical; go equal; invariants after 5 steps\nphase4-replay: W05-blocked-url                      pass  exact-queue; python control identical; go equal; invariants after 9 steps\nphase4-replay: W06-crud-disabled                    pass  exact-queue; python control identical; go equal; invariants after 11 steps\nphase4-replay: 11/11 scenarios green, 0 failed, 0 pending (summary out/p536/replay-full-sets/summary.json)\n",
+  "summaries": [
+    {
+      "path": "out/p536/replay-full-sets/summary.json",
+      "content": {
+        "scenarios": 11,
+        "passed": 11,
+        "failed": [],
+        "pending": [],
+        "results": [
+          {
+            "scenario": "M01-retention-sweep",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 8 steps"
+          },
+          {
+            "scenario": "M03-cron-refresh",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 9 steps"
+          },
+          {
+            "scenario": "M03b-cron-refresh-submits",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal except accepted P5-DV-18; invariants after 10 steps"
+          },
+          {
+            "scenario": "M04-operation-cleanup",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 1 steps"
+          },
+          {
+            "scenario": "M05-jobs-disabled",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 7 steps"
+          },
+          {
+            "scenario": "W01-retain-completed-signed",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 6 steps"
+          },
+          {
+            "scenario": "W02-env-webhook-sync",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 6 steps"
+          },
+          {
+            "scenario": "W03-memory-defense",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 6 steps"
+          },
+          {
+            "scenario": "W04-delivery-retries",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 5 steps"
+          },
+          {
+            "scenario": "W05-blocked-url",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 9 steps"
+          },
+          {
+            "scenario": "W06-crud-disabled",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 11 steps"
+          }
+        ]
+      }
+    }
+  ]
+}

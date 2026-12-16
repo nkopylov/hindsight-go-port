@@ -1,0 +1,66 @@
+{
+  "schema": "evidence/1",
+  "task": "INF.4",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/harness/runcache-selftest.sh",
+    "--only",
+    "5,g1,g2,g3,h1",
+    "--keep"
+  ],
+  "cwd": ".",
+  "head": "e880b23393074e563206feb4550cfc14c0715d3a",
+  "dirty": true,
+  "diff_sha256": "b799214007e675cc8ca9a4fedc8d59005692a0f6968971f3015d284cbde81729",
+  "changed_paths": [
+    "cmd/hsrun/runcache.go",
+    "cmd/hsrun/runcache_test.go",
+    "docs/reports/phase-4.md",
+    "docs/reports/phase-4/P4.34.md",
+    "scripts/gate/hybrid.sh",
+    "scripts/gate/phase2-mock.sh",
+    "scripts/gate/phase2-replay.sh",
+    "scripts/gates/phase5a.sh",
+    "scripts/harness/runcache-lib.sh",
+    "scripts/harness/runcache-selftest.sh",
+    "tools/tla/tlcrun.py"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/",
+    "scripts/harness/affected.sh",
+    "tools/tla/cache-selftest.sh",
+    "tools/tla/nightly.txt"
+  ],
+  "head_end": "e880b23393074e563206feb4550cfc14c0715d3a",
+  "dirty_end": true,
+  "diff_sha256_end": "b799214007e675cc8ca9a4fedc8d59005692a0f6968971f3015d284cbde81729",
+  "changed_paths_end": [
+    "cmd/hsrun/runcache.go",
+    "cmd/hsrun/runcache_test.go",
+    "docs/reports/phase-4.md",
+    "docs/reports/phase-4/P4.34.md",
+    "scripts/gate/hybrid.sh",
+    "scripts/gate/phase2-mock.sh",
+    "scripts/gate/phase2-replay.sh",
+    "scripts/gates/phase5a.sh",
+    "scripts/harness/runcache-lib.sh",
+    "scripts/harness/runcache-selftest.sh",
+    "tools/tla/tlcrun.py"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/",
+    "scripts/harness/affected.sh",
+    "tools/tla/cache-selftest.sh",
+    "tools/tla/nightly.txt"
+  ],
+  "start": "2026-12-11T12:46:10Z",
+  "end": "2026-12-11T12:48:13Z",
+  "duration_s": 123,
+  "exit_code": 0,
+  "output_lines": 25,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 26017, \"since\": \"2026-12-11T13:45:55+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/0f3a2949e75f7cab0cb62586/hsrun repeat --server python --runs 2 --profile exact-retain-mock --drop-pgdata --scenario R32-turkish-i --out out/mock/R32-turkish-i/py --cache /Users/dev/.cache/hindsight-go-port/runcache\"}\nheavy:   token 1: {\"pid\": 26334, \"since\": \"2026-12-11T13:46:07+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/0f3a2949e75f7cab0cb62586/hsrun repeat --server python --runs 2 --profile exact-retain --mode replay --recordings recordings --drop-pgdata --scenario R25-tags-only-short --out out/replay/R25-tags-only-short/py --cache /Users\"}\nheavy: token 0 acquired after 2 s\nok   5 R05-multichunk-de-sync: hit restores 215 files byte for byte (fresh 17 s, hit 1 s)\nok   5 R05-multichunk-de-sync: --cache-verify 1 equal\nok   key of a copy of the inputs equals the repository's (98737cc172576a11b14b1075d7c7b33ccadfd67a1bad5092d033ad610bb32b67)\nok   a changed scenario byte changes the key; reverted, the key is back\nok   a changed recording byte changes the key; reverted, the key is back\nok   a changed profile variable changes the key; reverted, the key is back\nok   a changed refpatch lock changes the key; reverted, the key is back\nok   g1 R01-short-en-sync: hit restores 71 files byte for byte (fresh 6 s, hit 2 s)\nok   g1 R01-short-en-sync: --cache-verify 1 equal\nok   g2 R02-short-ru: hit restores 64 files byte for byte (fresh 6 s, hit 1 s)\nok   g2 R02-short-ru: --cache-verify 1 equal\nok   g3 R01-low-observations: hit restores 63 files byte for byte (fresh 11 s, hit 1 s)\nok   g3 R01-low-observations: --cache-verify 1 equal\nok   h1 R05-multichunk-de-sync: hit restores 67 files byte for byte (fresh 10 s, hit 1 s)\nok   h1 R05-multichunk-de-sync: --cache-verify 1 equal\nok   go key: a copy of hindsight-api keys like the original (c19d6881f9041fcca8dd8a81fdd34b4e295baca430c4511902f7f1c58b99c381)\nok   go key: a changed hindsight-api byte changes the key; reverted, the key is back\nok   hybrid key: a changed hsfront byte changes the key\nok   a go run without --go-bin is not cached\nruncache-selftest: 5 entries, 368K in /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/runcache-selftest/cache\nruncache-selftest: all checks passed\n",
+  "summaries": []
+}

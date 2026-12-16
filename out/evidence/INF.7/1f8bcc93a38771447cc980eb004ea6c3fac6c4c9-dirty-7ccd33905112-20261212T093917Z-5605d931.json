@@ -1,0 +1,379 @@
+{
+  "schema": "evidence/1",
+  "task": "INF.7",
+  "command": [
+    "env",
+    "HS_BIN_DIR=/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/f0e3858fb7bc7497fb20e1e3",
+    "HS_RUNCACHE_DIR=/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf7/cache",
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/gate/phase2-mock.sh",
+    "--out",
+    "out/inf7/mock-warm"
+  ],
+  "cwd": ".",
+  "head": "1f8bcc93a38771447cc980eb004ea6c3fac6c4c9",
+  "dirty": true,
+  "diff_sha256": "7ccd33905112cc3f796b74c1b086ba8fccd9832067f9f7f140f7aaa693455258",
+  "changed_paths": [
+    "docs/deviations.md",
+    "docs/port-map.tsv",
+    "docs/process/validation.md",
+    "go.mod",
+    "go.sum",
+    "internal/maintenance/golden_sql_test.go",
+    "internal/maintenance/loop.go",
+    "internal/maintenance/refresh.go",
+    "testdata/oracle/seeds/cron.jsonl",
+    "testdata/oracle/seeds/jsonschema.jsonl",
+    "testdata/oracle/seeds/webhooks.jsonl",
+    "tools/pyoracle/ns_phase4.py",
+    "tools/pyoracle/oracle_fns.py"
+  ],
+  "untracked_paths": [
+    "corpus/phase4/maintenance/M03b-cron-refresh-submits.yaml",
+    "hindsight-api",
+    "internal/maintenance/cron.go",
+    "internal/maintenance/cron_oracle_test.go",
+    "internal/maintenance/cron_test.go",
+    "internal/maintenance/refresh_integration_test.go",
+    "internal/webhooks/client.go",
+    "internal/webhooks/idna.go",
+    "internal/webhooks/inetaton.go",
+    "internal/webhooks/oracle_test.go",
+    "internal/webhooks/pyip.go",
+    "internal/webhooks/target.go",
+    "internal/webhooks/urlguard.go",
+    "internal/webhooks/urlguard_test.go",
+    "out/",
+    "testdata/cron/",
+    "tools/oracle/cron_subset.py",
+    "tools/pyoracle/ns_urlguard.py"
+  ],
+  "head_end": "1f8bcc93a38771447cc980eb004ea6c3fac6c4c9",
+  "dirty_end": true,
+  "diff_sha256_end": "7ccd33905112cc3f796b74c1b086ba8fccd9832067f9f7f140f7aaa693455258",
+  "changed_paths_end": [
+    "docs/deviations.md",
+    "docs/port-map.tsv",
+    "docs/process/validation.md",
+    "go.mod",
+    "go.sum",
+    "internal/maintenance/golden_sql_test.go",
+    "internal/maintenance/loop.go",
+    "internal/maintenance/refresh.go",
+    "testdata/oracle/seeds/cron.jsonl",
+    "testdata/oracle/seeds/jsonschema.jsonl",
+    "testdata/oracle/seeds/webhooks.jsonl",
+    "tools/pyoracle/ns_phase4.py",
+    "tools/pyoracle/oracle_fns.py"
+  ],
+  "untracked_paths_end": [
+    "corpus/phase4/maintenance/M03b-cron-refresh-submits.yaml",
+    "hindsight-api",
+    "internal/maintenance/cron.go",
+    "internal/maintenance/cron_oracle_test.go",
+    "internal/maintenance/cron_test.go",
+    "internal/maintenance/refresh_integration_test.go",
+    "internal/webhooks/client.go",
+    "internal/webhooks/idna.go",
+    "internal/webhooks/inetaton.go",
+    "internal/webhooks/oracle_test.go",
+    "internal/webhooks/pyip.go",
+    "internal/webhooks/target.go",
+    "internal/webhooks/urlguard.go",
+    "internal/webhooks/urlguard_test.go",
+    "out/",
+    "testdata/cron/",
+    "tools/oracle/cron_subset.py",
+    "tools/pyoracle/ns_urlguard.py"
+  ],
+  "start": "2026-12-12T09:39:17Z",
+  "end": "2026-12-12T09:43:07Z",
+  "duration_s": 230,
+  "exit_code": 0,
+  "output_lines": 58,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 37550, \"since\": \"2026-12-12T10:39:16+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"bash -c lockrun \\\"$bins/.lock-$k\\\" bash -c build_locked\"}\nheavy:   token 1: {\"pid\": 37457, \"since\": \"2026-12-12T10:33:48+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"tools/tla/run.sh --spec QueueTLA --check-expected tla/expected.json --out /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/p4-cold/tla\"}\nheavy: token 0 acquired after 4 s\nphase2-mock: R01-short-en-sync                  pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R02-short-ru                       pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R03-short-de-sync                  pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R04-multichunk-ru                  pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R05-multichunk-de-sync             pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R06-huge-ru                        pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R07-json-dialogue-ru               pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R08-jsonl-de                       pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R09-json-dialogue-short-sync       pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R10-batch-no-ids-de                pass  python control identical; go equal\nphase2-mock: R11-batch-mixed-ids-ru             pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R12-batch-one-document-sync        pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R13-append-x1-ru                   pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R14-append-new-document            pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R15-append-fold-x3-de              pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R16-append-fold-x5-ru              pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R17-append-json-arrays-de          pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R18-append-carry-tags              pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R19-append-sync                    pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R20-reretain-identical-short       pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R21-delta-tail-ru                  pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R22-prefix-insert-de               pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R23-shrink-ru                      pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R24-metadata-only-de               pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R25-tags-only-short                pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R26-replace-short-ru               pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R27-reprocess-ru                   pending  outside G2-prod until P2.30b (scripts/gate/phase2-mock.pending.tsv)\nphase2-mock: R28-caller-entities-ru             pass  python control identical; go equal\nphase2-mock: R29-aliases-one-retain-de          pass  python control identical; go equal\nphase2-mock: R30-aliases-across-retains-ru      pass  python control identical; go equal\nphase2-mock: R31-similar-names-de               pass  python control identical; go equal\nphase2-mock: R32-turkish-i                      pass  python control identical; go equal\nphase2-mock: R33-long-entity-ru                 pass  python control identical; go equal\nphase2-mock: R34-entity-tie                     pass  python control identical; go equal\nphase2-mock: R35-dates-relative-ru              pass  python control identical; go equal\nphase2-mock: R36-dates-relative-de              pass  python control identical; go equal\nphase2-mock: R37-dates-forms-sync               pass  python control identical; go equal\nphase2-mock: R38-dates-absent-null-ru           pass  python control identical; go equal\nphase2-mock: R39-observation-scopes             pass  python control identical; go equal\nphase2-mock: R40-tags-coercion-sync             pass  python control identical; go equal\nphase2-mock: R41-metadata-de                    pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R42-request-errors                 pass  python control identical; go equal\nphase2-mock: R43-operation-id                   pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R44-hermes-session-ru              pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R45-hermes-fold-de                 pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R46-hermes-replace-fallback        pass  python control identical; go equal\nphase2-mock: R47-webhook-sync                   pass  python control identical; go equal\nphase2-mock: R48-webhook-delta                  pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R49-locomo-sessions-7-10           pass  python control identical; go equal\nphase2-mock: R50-carry-tags-sync-ru             pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R51-webhook-defense                pending  outside G2-prod until P2.33 (scripts/gate/phase2-mock.pending.tsv)\nphase2-mock: R52-async-payload                  pass  python control identical; go equal\nphase2-mock: R53-replace-prune-en               pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: 51/53 scenarios green, 0 failed, 2 pending (summary out/inf7/mock-warm/summary.json)\n",
+  "summaries": [
+    {
+      "path": "out/inf7/mock-warm/summary.json",
+      "content": {
+        "profile": "exact-retain-mock",
+        "scenarios": 53,
+        "passed": 51,
+        "failed": [],
+        "pending": [
+          "R27-reprocess-ru",
+          "R51-webhook-defense"
+        ],
+        "results": [
+          {
+            "scenario": "R01-short-en-sync",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R02-short-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R03-short-de-sync",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R04-multichunk-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R05-multichunk-de-sync",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R06-huge-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R07-json-dialogue-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R08-jsonl-de",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R09-json-dialogue-short-sync",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R10-batch-no-ids-de",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R11-batch-mixed-ids-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R12-batch-one-document-sync",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R13-append-x1-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R14-append-new-document",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R15-append-fold-x3-de",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R16-append-fold-x5-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R17-append-json-arrays-de",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R18-append-carry-tags",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R19-append-sync",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R20-reretain-identical-short",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R21-delta-tail-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R22-prefix-insert-de",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R23-shrink-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R24-metadata-only-de",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R25-tags-only-short",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R26-replace-short-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R27-reprocess-ru",
+            "status": "pending",
+            "detail": "outside G2-prod until P2.30b (scripts/gate/phase2-mock.pending.tsv)"
+          },
+          {
+            "scenario": "R28-caller-entities-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R29-aliases-one-retain-de",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R30-aliases-across-retains-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R31-similar-names-de",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R32-turkish-i",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R33-long-entity-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R34-entity-tie",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R35-dates-relative-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R36-dates-relative-de",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R37-dates-forms-sync",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R38-dates-absent-null-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R39-observation-scopes",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R40-tags-coercion-sync",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R41-metadata-de",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R42-request-errors",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R43-operation-id",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R44-hermes-session-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R45-hermes-fold-de",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R46-hermes-replace-fallback",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R47-webhook-sync",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R48-webhook-delta",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R49-locomo-sessions-7-10",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R50-carry-tags-sync-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R51-webhook-defense",
+            "status": "pending",
+            "detail": "outside G2-prod until P2.33 (scripts/gate/phase2-mock.pending.tsv)"
+          },
+          {
+            "scenario": "R52-async-payload",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          },
+          {
+            "scenario": "R53-replace-prune-en",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          }
+        ]
+      }
+    }
+  ]
+}

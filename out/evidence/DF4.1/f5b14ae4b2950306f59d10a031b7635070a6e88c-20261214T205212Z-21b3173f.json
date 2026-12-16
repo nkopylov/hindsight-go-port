@@ -1,0 +1,41 @@
+{
+  "schema": "evidence/1",
+  "task": "DF4.1",
+  "command": [
+    "go",
+    "test",
+    "-count=1",
+    "./internal/worker/",
+    "./cmd/hindsight-api/",
+    "./cmd/hsstress/",
+    "./cmd/hsfakellm/",
+    "./cmd/hsrun/",
+    "./internal/harness/fakellm/"
+  ],
+  "cwd": ".",
+  "head": "f5b14ae4b2950306f59d10a031b7635070a6e88c",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "f5b14ae4b2950306f59d10a031b7635070a6e88c",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-14T20:52:12Z",
+  "end": "2026-12-14T20:52:20Z",
+  "duration_s": 8,
+  "exit_code": 0,
+  "output_lines": 6,
+  "output_tail": "ok  \tgithub.com/nkopylov/hindsight-go-port/internal/worker\t0.822s\nok  \tgithub.com/nkopylov/hindsight-go-port/cmd/hindsight-api\t2.571s\nok  \tgithub.com/nkopylov/hindsight-go-port/cmd/hsstress\t1.320s\nok  \tgithub.com/nkopylov/hindsight-go-port/cmd/hsfakellm\t1.069s\nok  \tgithub.com/nkopylov/hindsight-go-port/cmd/hsrun\t2.864s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/harness/fakellm\t6.289s\n",
+  "summaries": []
+}

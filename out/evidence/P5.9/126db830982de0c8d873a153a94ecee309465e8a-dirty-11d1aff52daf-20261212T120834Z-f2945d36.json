@@ -1,0 +1,52 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.9",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-tags",
+    "oracle",
+    "./internal/prompts/delta",
+    "-run",
+    "TestOracle/(DeltaPrompt|RetractionPrompt)",
+    "-oracle.n=100000",
+    "-count=1",
+    "-timeout",
+    "90m",
+    "-v"
+  ],
+  "cwd": ".",
+  "head": "126db830982de0c8d873a153a94ecee309465e8a",
+  "dirty": true,
+  "diff_sha256": "11d1aff52dafabe21d8a121bd277b709731b84382b29d3ec22df6204534091e8",
+  "changed_paths": [
+    "docs/process/validation.md",
+    "go.mod",
+    "go.sum"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "internal/mcp/server/",
+    "out/"
+  ],
+  "head_end": "d4831b20d2cfd94ae7f30ba0fa198c1a8fd0d700",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/phase-5/P5.9.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T12:08:34Z",
+  "end": "2026-12-12T12:26:05Z",
+  "duration_s": 1051,
+  "exit_code": 0,
+  "output_lines": 16,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 71713, \"since\": \"2026-12-12T13:08:32+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"bash -c lockrun \\\"$bins/.lock-$k\\\" bash -c build_locked\"}\nheavy:   token 1: {\"pid\": 71321, \"since\": \"2026-12-12T13:00:10+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/p3/gate.sh public\"}\nheavy: token 0 acquired after 5 s\n=== RUN   TestOracle\n=== RUN   TestOracle/DeltaPrompt\n    oracle_test.go:220: oracle seed 1840410451336681305 (repeat with -oracle.seed=1840410451336681305)\n    oracle_test.go:247: 100000 cases, 0 mismatches (go stats {\"exceeded\":23423,\"near\":5598,\"output\":66564,\"truncated\":25704})\n=== RUN   TestOracle/RetractionPrompt\n    oracle_test.go:220: oracle seed 14979584724330680096 (repeat with -oracle.seed=14979584724330680096)\n    oracle_test.go:247: 100000 cases, 0 mismatches (go stats {\"output\":67024,\"truncated\":43309})\n--- PASS: TestOracle (1044.76s)\n    --- PASS: TestOracle/DeltaPrompt (473.22s)\n    --- PASS: TestOracle/RetractionPrompt (569.63s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/prompts/delta\t1045.334s\n",
+  "summaries": []
+}

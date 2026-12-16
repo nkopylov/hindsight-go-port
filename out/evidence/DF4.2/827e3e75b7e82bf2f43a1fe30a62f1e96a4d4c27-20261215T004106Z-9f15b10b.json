@@ -1,0 +1,31 @@
+{
+  "schema": "evidence/1",
+  "task": "DF4.2",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "deploy/familyclaw/test/rehearse.sh"
+  ],
+  "cwd": ".",
+  "head": "827e3e75b7e82bf2f43a1fe30a62f1e96a4d4c27",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "out/"
+  ],
+  "head_end": "827e3e75b7e82bf2f43a1fe30a62f1e96a4d4c27",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "out/"
+  ],
+  "start": "2026-12-15T00:41:06Z",
+  "end": "2026-12-15T00:41:41Z",
+  "duration_s": 35,
+  "exit_code": 0,
+  "output_lines": 53,
+  "output_tail": "PASS Python listens on :8889 (hybrid-port.env layered last)\nPASS the pg0 instance started empty\nPASS Go worker id and claim filter from env/hindsight-go.env\nPASS GET /v1/version through hsfront is 200\nrehearse: retain executions by worker: go=9 python=3 \nPASS a retain sent through hsfront was executed by the Go worker (12 retains sent: go=9 python=3 )\nPASS every retain completed\nPASS that retain queued a consolidation row while it ran (Go retain path)\nrehearse: consolidations completed by worker: go=9 python=3 \nPASS every consolidation completed\nPASS consolidation produced observations\nPASS the Go worker claimed only ported types\nPASS recall through hsfront: 200 with results\nPASS recall was served by Go\nPASS MCP through hsfront: served by Go with the 39 memory tools\nrehearse: reflect through hsfront answered 200\nPASS reflect through hsfront: served by Go (phase 5), or replayed to Python after a Go 501\nPASS canary.sh in hs-canary: Go retain, Go consolidation, observation, recall, Go refresh, bank deleted\n  canary  canary_tries\t2\n  canary  canary_retains\tgo 1, python 1\n  canary  canary_consolidations\tgo 1, python 1\n  canary  canary_observations\t1\n  canary  canary_recall\t3 results, 1 observations\n  canary  canary_refreshes\tgo 1, python 0, tries 1\n  canary  canary_model\t343 characters\n  canary  canary_delete\t200\n  status.sql  ops_total_completed\t36\n  status.sql  ops_failed_window\t0\n  status.sql  ops_pending_due\t0\n  status.sql  ops_pending_oldest_s\t0\n  status.sql  ops_done_window_go_consolidation\t9\n  status.sql  ops_done_window_go_retain\t9\n  status.sql  ops_done_window_python_consolidation\t3\n  status.sql  ops_done_window_python_retain\t3\n  status.sql  mental_models_refresh_after_consolidation\t0\n  status.sql  consolidation_last_done_s_family\t4\nPASS status.sql: no failed operation, nothing processing\n  hsfront  requests\t48\n  hsfront  side_go\t48\n  hsfront  status_5xx\t0\n  hsfront  replays\t0\n  hsfront  go /v1/default/banks/{bank_id}\t1\n  hsfront  go /v1/default/banks/{bank_id}/memories\t14\n  hsfront  go /v1/default/banks/{bank_id}/memories/recall\t2\n  hsfront  go /v1/default/banks/{bank_id}/mental-models\t1\n  hsfront  go /v1/default/banks/{bank_id}/operations/{operation_id}\t25\n  hsfront  go /v1/default/banks/{bank_id}/reflect\t1\n  hsfront  go /v1/version\t1\n  hsfront  go unmatched\t3\nPASS rollback: Python alone on :8888 serves recall from the hybrid's DB\nPASS reflect through hsfront answered as Python alone does (200)\nPASS rollback: no processing rows left by the Go worker\nrehearse: 0 failed\n",
+  "summaries": []
+}

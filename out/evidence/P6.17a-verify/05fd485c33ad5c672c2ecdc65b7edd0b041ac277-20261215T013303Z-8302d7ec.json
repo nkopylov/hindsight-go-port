@@ -1,0 +1,40 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.17a-verify",
+  "command": [
+    "scripts/gate/familyclaw-copy.sh",
+    "--fetch",
+    "--dump",
+    "/private/tmp/p617a-verify/out/p617a-private/familyclaw-copy.dump"
+  ],
+  "cwd": ".",
+  "head": "05fd485c33ad5c672c2ecdc65b7edd0b041ac277",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "corpus/private",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "05fd485c33ad5c672c2ecdc65b7edd0b041ac277",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "corpus/private",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-15T01:33:03Z",
+  "end": "2026-12-15T01:33:27Z",
+  "duration_s": 24,
+  "exit_code": 0,
+  "output_lines": 19,
+  "output_tail": "familyclaw-copy: fetched familyclaw-copy.dump (968878 bytes) and the production catalog fingerprint\nfamilyclaw-copy: archive familyclaw-copy.dump\npair: side A python http://127.0.0.1:61574 (db postgresql://hindsight@127.0.0.1:61556/hindsight)\npair: side B go http://127.0.0.1:61642 (db postgresql://hindsight@127.0.0.1:61625/hindsight)\nfamilyclaw-copy: rows: banks 1, memory_units 119, documents 5, chunks 38, entities 92, async_operations 27, llm_requests 9\nfamilyclaw-copy: corpus 263 requests, 27 on async_operations rows\nPASS httpdiff: httpdiff: 263 requests, 0 differing\nPASS hsdump-A: before and after the walk equal\nPASS hsdump-B: before and after the walk equal\nPASS hsdump-AB: the Python and Go copies are equal after the walk\nPASS schema: canonical schema dump of the Go copy equals the restored archive's (1934 lines)\nPASS verify: Go startup took the verify path (no bootstrap) and passed\nPASS fingerprint: production catalog fingerprint (familyclaw-copy.fingerprint) equals testdata/schema/familyclaw.fingerprint\nPASS ddl: 0 DDL statements among 1587 logged statements of the Go server\ninfo: 1 DDL statements logged by the Python server\nPASS embedding_model: Go 'openai:openai/text-embedding-3-small:1536', Python 'openai:openai/text-embedding-3-small:1536'\nfamilyclaw-copy: 0 failed\npair: exit 0, 18 s (/private/tmp/p617a-verify/runs/fc-copy/pair/pair.json)\nfamilyclaw-copy: exit 0\n",
+  "summaries": []
+}

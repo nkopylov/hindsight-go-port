@@ -1,0 +1,36 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.19b",
+  "command": [
+    "env",
+    "HS_NO_CACHE=1",
+    "P5_REPLAY_OUT=out/p519b-fix/r6",
+    "scripts/harness/heavy.sh",
+    "scripts/p5/replay.sh",
+    "M15"
+  ],
+  "cwd": ".",
+  "head": "d9a3efea7565fd6306181a6bce2ee7d9ba2e79db",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "c12790a17008803af9b23943a3e9feebe5a78d3e",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T18:11:30Z",
+  "end": "2026-12-12T18:12:12Z",
+  "duration_s": 42,
+  "exit_code": 0,
+  "output_lines": 61,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 46864, \"since\": \"2026-12-12T19:11:28+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hsrun repeat --server python --runs 2 --invariants-each-step --profile exact-queue-consol --mode replay --recordings recordings --drop-pgdata --scenario C10-dedup-twins --out /Users/dev/joy/hin\"}\nheavy:   token 1: {\"pid\": 45506, \"since\": \"2026-12-12T19:09:10+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hindsight-api --queries testdata/recall/queries/public.jsonl --out\"}\nheavy: token 0 acquired after 18 s\n== /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p519b-fix/r6/python/M15-refresh-after-consolidation (M15-refresh-after-consolidation, replay)\n     waiting: proxy_quiet=true busy=[]\n   01-webhook\n     waiting: proxy_quiet=true busy=[]\n   02-retain-seed\n     waiting: proxy_quiet=true busy=[retain/pending batch_retain/pending]\n     waiting: proxy_quiet=false busy=[retain/processing batch_retain/pending]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   03-seed-models\n   04-advance_clock\n     clock -> 2026-03-01 09:10:00\n   05-retain-new\n   06-refreshes-done\n   07-drop-parked\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   08-operations\n   09-consolidation-ops\n   10-deliveries\n   11-models\n   12-dump\n   13-invariants\n     waiting: proxy_quiet=true busy=[]\nidentical: true, misses: 0, runs: 1, pairs: 0\nreport: /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p519b-fix/r6/python/report.json\n== /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p519b-fix/r6/go/M15-refresh-after-consolidation (M15-refresh-after-consolidation, replay)\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   01-webhook\n     waiting: proxy_quiet=true busy=[]\n   02-retain-seed\n     waiting: proxy_quiet=true busy=[retain/pending batch_retain/pending]\n     waiting: proxy_quiet=false busy=[retain/processing batch_retain/pending]\n     waiting: proxy_quiet=true busy=[retain/processing batch_retain/pending]\n     waiting: proxy_quiet=false busy=[consolidation/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   03-seed-models\n   04-advance_clock\n     clock -> 2026-03-01 09:10:00\n   05-retain-new\n   06-refreshes-done\n   07-drop-parked\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   08-operations\n   09-consolidation-ops\n   10-deliveries\n   11-models\n   12-dump\n   13-invariants\n     waiting: proxy_quiet=true busy=[]\nidentical: true, misses: 0, runs: 1, pairs: 0\nreport: /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p519b-fix/r6/go/report.json\nidentical: true, misses: 0, runs: 2, pairs: 1\nreplay M15-refresh-after-consolidation: green\n",
+  "summaries": []
+}

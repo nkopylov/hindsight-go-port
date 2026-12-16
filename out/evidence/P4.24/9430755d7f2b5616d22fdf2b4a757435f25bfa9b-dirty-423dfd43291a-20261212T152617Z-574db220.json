@@ -1,0 +1,72 @@
+{
+  "schema": "evidence/1",
+  "task": "P4.24",
+  "command": [
+    "go",
+    "test",
+    "-race",
+    "-count=1",
+    "./internal/observationtree"
+  ],
+  "cwd": ".",
+  "head": "9430755d7f2b5616d22fdf2b4a757435f25bfa9b",
+  "dirty": true,
+  "diff_sha256": "423dfd43291ac5eb326adb6f57c895f47168a6f170798dfec6f8cca6813fbaab",
+  "changed_paths": [
+    "docs/port/upstream-tests-phase4.tsv",
+    "docs/process/validation.md",
+    "docs/routes.tsv",
+    "docs/unstable-orders.tsv",
+    "internal/httpapi/routes.gen.go",
+    "internal/webhooks/urlguard_test.go",
+    "tools/pyoracle/ns_p5.py",
+    "tools/pyoracle/p5gen.py",
+    "tools/routesgen/scope.tsv"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "internal/httpapi/handlers/webhooks.go",
+    "internal/httpapi/handlers/webhooks_integration_test.go",
+    "internal/httpapi/handlers/webhooks_test.go",
+    "internal/pages/oracle_test.go",
+    "internal/pages/tree.go",
+    "internal/webhooks/crud/",
+    "out/",
+    "scripts/p4/",
+    "testdata/http/webhooks.jsonl"
+  ],
+  "head_end": "9430755d7f2b5616d22fdf2b4a757435f25bfa9b",
+  "dirty_end": true,
+  "diff_sha256_end": "46a2fdc11d7e54bf9364c778c05a305e1444d9dff5d4aece22d4dfdd767e5f9d",
+  "changed_paths_end": [
+    "docs/port-map.tsv",
+    "docs/port/upstream-tests-phase4.tsv",
+    "docs/process/validation.md",
+    "docs/routes.tsv",
+    "docs/unstable-orders.tsv",
+    "internal/httpapi/routes.gen.go",
+    "internal/webhooks/urlguard_test.go",
+    "tools/pyoracle/ns_p5.py",
+    "tools/pyoracle/p5gen.py",
+    "tools/routesgen/scope.tsv"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "internal/httpapi/handlers/webhooks.go",
+    "internal/httpapi/handlers/webhooks_integration_test.go",
+    "internal/httpapi/handlers/webhooks_test.go",
+    "internal/pages/oracle_test.go",
+    "internal/pages/tree.go",
+    "internal/webhooks/crud/",
+    "out/",
+    "scripts/p4/",
+    "testdata/http/webhooks.jsonl"
+  ],
+  "start": "2026-12-12T15:26:17Z",
+  "end": "2026-12-12T15:26:40Z",
+  "duration_s": 23,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "ok  \tgithub.com/nkopylov/hindsight-go-port/internal/observationtree\t20.971s\n",
+  "summaries": []
+}

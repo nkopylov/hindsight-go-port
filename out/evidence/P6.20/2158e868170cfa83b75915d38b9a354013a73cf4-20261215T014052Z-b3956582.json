@@ -1,0 +1,40 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.20",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "go",
+    "run",
+    "./tools/schemagate",
+    "-rehearse-overlay",
+    "v1.2.1..v1.3.0"
+  ],
+  "cwd": ".",
+  "head": "2158e868170cfa83b75915d38b9a354013a73cf4",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "bin",
+    "out/"
+  ],
+  "head_end": "2158e868170cfa83b75915d38b9a354013a73cf4",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "bin",
+    "out/"
+  ],
+  "start": "2026-12-15T01:40:52Z",
+  "end": "2026-12-15T01:41:36Z",
+  "duration_s": 44,
+  "exit_code": 0,
+  "output_lines": 19,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 82900, \"since\": \"2026-12-15T02:40:37+0100\", \"cwd\": \"/private/tmp/hs-p615a\", \"cmd\": \"python3 -I scripts/p6/seed-then-recall.py --seeds 5 --baselines\"}\nheavy:   token 1: {\"pid\": 84031, \"since\": \"2026-12-15T02:40:39+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/a03d1f9cbc66d15fa0e19337/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/a03d1f9cbc66d15fa0e19337/hindsight-api --queries runs/p322/mac-gate/hermes.jsonl --out runs\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 82900, \"since\": \"2026-12-15T02:40:37+0100\", \"cwd\": \"/private/tmp/hs-p615a\", \"cmd\": \"python3 -I scripts/p6/seed-then-recall.py --seeds 5 --baselines\"}\nheavy:   token 1: {\"pid\": 84631, \"since\": \"2026-12-15T02:41:03+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \".venv-ref/bin/python -I tools/temporalcorpus/expect.py --d7 runs/p322/mac-gate/d7-impact.json --queries corpus/private/recall/queries.jsonl --t0 2026-12-15 00:49:18\"}\nheavy: token 1 acquired after 36 s\nok   (r1) v1.2.1 snapshot: alembic 05867433a58c; canonical dump equals testdata/schema/rehearsal-1.2.1/py-1.2.1-1536.canon.sql: true (fresh dump: /private/tmp/p620-clone/runs/schemagate/py-1.2.1-1536.canon.sql)\n2026/12/15 02:41:32 INFO Running upgrade 05867433a58c -> k7b1c2d3e4f5 (schema public, 0001_k7b1c2d3e4f5.sql)\n2026/12/15 02:41:32 INFO Running upgrade k7b1c2d3e4f5 -> 300fe58170e9 (schema public, 0002_300fe58170e9.sql)\n2026/12/15 02:41:32 INFO Running upgrade 300fe58170e9 -> kbtok1a2b3c4 (schema public, 0003_kbtok1a2b3c4.sql)\n2026/12/15 02:41:32 INFO Using vector extension: pgvector\nok   (r2) overlay: port start on 05867433a58c: [upgrade], applied [0001_k7b1c2d3e4f5.sql 0002_300fe58170e9.sql 0003_kbtok1a2b3c4.sql] of [0001_k7b1c2d3e4f5.sql 0002_300fe58170e9.sql 0003_kbtok1a2b3c4.sql], err <nil>\nok   (r3) dump after overlay = v1.3.0 snapshot: alembic kbtok1a2b3c4 / kbtok1a2b3c4 / chain head kbtok1a2b3c4; dumps equal: true (60436 bytes)\nok   (r3) v1.3.0 snapshot = testdata/schema/py-1536.canon.sql: equal: true\n2026/12/15 02:41:35 INFO Using vector extension: pgvector\nok   (r4) restart: second port start: [verify], 0 files applied, err <nil>\nok   (r5) v1.3.0 reference on the overlaid database: 0 revisions, no mismatch, dump unchanged\nschemagate: 6 checks passed, 0 failed\n",
+  "summaries": []
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.20",
+  "command": [
+    "bin/golangci-lint",
+    "run",
+    "./internal/db/schema/...",
+    "./tools/schemagate/...",
+    "./internal/harness/schemaref/..."
+  ],
+  "cwd": ".",
+  "head": "2158e868170cfa83b75915d38b9a354013a73cf4",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "bin",
+    "out/"
+  ],
+  "head_end": "2158e868170cfa83b75915d38b9a354013a73cf4",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "bin",
+    "out/"
+  ],
+  "start": "2026-12-15T01:42:23Z",
+  "end": "2026-12-15T01:42:25Z",
+  "duration_s": 2,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "0 issues.\n",
+  "summaries": []
+}

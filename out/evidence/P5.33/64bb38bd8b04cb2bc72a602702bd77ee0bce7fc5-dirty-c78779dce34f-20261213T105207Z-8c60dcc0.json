@@ -1,0 +1,61 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.33",
+  "command": [
+    "python3",
+    "-I",
+    "scripts/p5/sdk_results_test.py"
+  ],
+  "cwd": ".",
+  "head": "64bb38bd8b04cb2bc72a602702bd77ee0bce7fc5",
+  "dirty": true,
+  "diff_sha256": "c78779dce34fcc121c8884f166d13d9e1ac10cbff809f383930e608975ef8a9c",
+  "changed_paths": [
+    "internal/httpapi/handlers/documents.go",
+    "internal/httpapi/handlers/memories.go",
+    "scripts/gate/phase2-mock.pending.tsv"
+  ],
+  "untracked_paths": [
+    "corpus/retain/curation-edit-entities.yaml",
+    "corpus/retain/curation-edit-fields.yaml",
+    "corpus/retain/curation-errors.yaml",
+    "corpus/retain/curation-invalidate-revert.yaml",
+    "corpus/retain/curation-observations.yaml",
+    "corpus/retain/curation-reprocess.yaml",
+    "hindsight-api",
+    "internal/httpapi/binding/curation_validators.go",
+    "internal/memories/curation/",
+    "internal/retain/entry/reprocess.go",
+    "internal/store/pg/archive.go",
+    "out/"
+  ],
+  "head_end": "64bb38bd8b04cb2bc72a602702bd77ee0bce7fc5",
+  "dirty_end": true,
+  "diff_sha256_end": "c78779dce34fcc121c8884f166d13d9e1ac10cbff809f383930e608975ef8a9c",
+  "changed_paths_end": [
+    "internal/httpapi/handlers/documents.go",
+    "internal/httpapi/handlers/memories.go",
+    "scripts/gate/phase2-mock.pending.tsv"
+  ],
+  "untracked_paths_end": [
+    "corpus/retain/curation-edit-entities.yaml",
+    "corpus/retain/curation-edit-fields.yaml",
+    "corpus/retain/curation-errors.yaml",
+    "corpus/retain/curation-invalidate-revert.yaml",
+    "corpus/retain/curation-observations.yaml",
+    "corpus/retain/curation-reprocess.yaml",
+    "hindsight-api",
+    "internal/httpapi/binding/curation_validators.go",
+    "internal/memories/curation/",
+    "internal/retain/entry/reprocess.go",
+    "internal/store/pg/archive.go",
+    "out/"
+  ],
+  "start": "2026-12-13T10:52:07Z",
+  "end": "2026-12-13T10:52:07Z",
+  "duration_s": 0,
+  "exit_code": 0,
+  "output_lines": 5,
+  "output_tail": "........\n----------------------------------------------------------------------\nRan 8 tests in 0.379s\n\nOK\n",
+  "summaries": []
+}

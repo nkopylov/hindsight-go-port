@@ -1,0 +1,47 @@
+{
+  "schema": "evidence/1",
+  "task": "INF.6",
+  "command": [
+    "scripts/harness/prune-caches.sh"
+  ],
+  "cwd": ".",
+  "head": "4173af01fbf347aa138d03c9c24b914494d2254f",
+  "dirty": true,
+  "diff_sha256": "72e0a7010badde4364dc6b2dc8834a158d3db45cc07f92e8ee62db13263b3919",
+  "changed_paths": [
+    "docs/reports/infra/INF.6.md",
+    "docs/reports/phase-4.md",
+    "docs/reports/phase-4/P4.34.md",
+    "scripts/gate/hybrid-live.sh",
+    "scripts/harness/build.sh",
+    "scripts/harness/prune-caches.sh"
+  ],
+  "untracked_paths": [
+    "docs/reports/infra/INF.2.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "4173af01fbf347aa138d03c9c24b914494d2254f",
+  "dirty_end": true,
+  "diff_sha256_end": "72e0a7010badde4364dc6b2dc8834a158d3db45cc07f92e8ee62db13263b3919",
+  "changed_paths_end": [
+    "docs/reports/infra/INF.6.md",
+    "docs/reports/phase-4.md",
+    "docs/reports/phase-4/P4.34.md",
+    "scripts/gate/hybrid-live.sh",
+    "scripts/harness/build.sh",
+    "scripts/harness/prune-caches.sh"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/infra/INF.2.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-11T11:11:15Z",
+  "end": "2026-12-11T11:11:35Z",
+  "duration_s": 20,
+  "exit_code": 0,
+  "output_lines": 64,
+  "output_tail": "keep     recent /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/0f3a2949e75f7cab0cb62586\nkeep     recent /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/79ba65093f4131a5de167177\nkeep     recent /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/4dfb89c88fb1f2e292520f9a\nkeep     recent /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/6fee16e99fac386e62248e22\nkeep     recent /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/a4bcd3df270e2418169d1d5a\nkeep     used within 24 h /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/51df9c8dcf8709aa07bc9a7f\nkeep     used within 24 h /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/800306372321a1390b5e942a\nkeep     go build cache /Users/dev/Library/Caches/go-build (1552 MB <= 20 GB)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/systest-fixupsa-verify.xml (4.0K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p025a-replay-1.log (160K)\nkeep     named in code /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/systest-verify3-2.xml ( 68K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/systest-fixups-a.xml (4.0K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p08-verify.log (4.0K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/pair-2500151159 ( 32K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/verify-p018-lsfiles.txt ( 68K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/verify-p08-cmp.log ( 52K)\nkeep     named in code /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/bin\nkeep     named in code /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p026\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/pair-2445605714 (180K)\nkeep     named in code /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p019b\nkeep     named in code /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/checks\nkeep     named in code /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/gate-linux\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/checks-B-final.log (4.0K)\nkeep     named in code /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/httpdiff\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/systest-verify-2.xml ( 68K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/systest-python.xml ( 68K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/systest-python-2.xml ( 68K)\nkeep     named in code /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/systest\nkeep     named in code /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p427q\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/verify-p018.out (4.0K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/REPRODUCE.md (4.0K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/pair-1903060623 ( 64K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/checks-A-final.log (8.0K)\nkeep     named in code /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/familyclaw\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inv-test.jsonl (4.0K)\nkeep     named in code /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/refpatch-proof\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/systest-fix.xml ( 68K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/systest-verify.xml ( 72K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/systest-smoke.xml (4.0K)\nkeep     named in code /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p023\nkeep     named in code /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p024\nkeep     named in code /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/setup-systest\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/systest-fix-2.xml ( 68K)\nkeep     named in code /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/gate\nkeep     named in code /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/pilot\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/verify-p08.log (4.0K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/systest-fixupsa-verify3.xml (4.0K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/systest-fixups-a-count.xml (4.0K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/pair-1403607420 ( 36K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/systest-baseline.out (4.0K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/systest-fixupsa-verify2.xml (4.0K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p08-s00.log (4.0K)\nkeep     named in code /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/db-p1\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p34-esc.py (4.0K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p320fix (336M)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/verify-p08-s00.log (4.0K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p025a-record-1.log (168K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/verify-p018-commitfiles.txt (8.0K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/verify-p018-inv.jsonl (4.0K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/checks-B-pass1.log (4.0K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/pair-3893268140 ( 40K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/systest-verify3.xml ( 68K)\nprune-caches: dry run; --apply removes the entries above\n",
+  "summaries": []
+}

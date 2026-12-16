@@ -1,0 +1,167 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.25",
+  "command": [
+    "scripts/harness/heavy.sh",
+    ".venv-ref/bin/python",
+    "-I",
+    "tools/mcpcapture/edge_cases.py",
+    "--check"
+  ],
+  "cwd": ".",
+  "head": "d4831b20d2cfd94ae7f30ba0fa198c1a8fd0d700",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "docs/reports/phase-5/P5.9.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "d4831b20d2cfd94ae7f30ba0fa198c1a8fd0d700",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/phase-5/P5.9.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T12:27:05Z",
+  "end": "2026-12-12T12:34:57Z",
+  "duration_s": 472,
+  "exit_code": 0,
+  "output_lines": 426,
+  "output_tail": "  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 3728, in _run\n    result = await memory.get_memory_unit(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/tools/mcpcapture/edge_cases.py\", line 252, in call\n    raise ValueError(\"engine rejected the value\")\nValueError: engine rejected the value\n2026-12-12 12:34:56,894 - ERROR - hindsight_api.mcp_tools - Error listing mental models: relation \"memory_units\" does not exist\nTraceback (most recent call last):\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 517, in _run_tool\n    return _ok(await run(target_bank))\n               ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 1926, in _run\n    page = await memory.list_mental_models(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/tools/mcpcapture/edge_cases.py\", line 250, in call\n    raise RuntimeError('relation \"memory_units\" does not exist')\nRuntimeError: relation \"memory_units\" does not exist\n2026-12-12 12:34:56,895 - ERROR - hindsight_api.mcp_tools - Error listing directives: engine rejected the value\nTraceback (most recent call last):\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 517, in _run_tool\n    return _ok(await run(target_bank))\n               ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 3407, in _run\n    page = await memory.list_directives(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/tools/mcpcapture/edge_cases.py\", line 252, in call\n    raise ValueError(\"engine rejected the value\")\nValueError: engine rejected the value\n2026-12-12 12:34:56,896 - ERROR - hindsight_api.mcp_tools - Error searching: relation \"memory_units\" does not exist\nTraceback (most recent call last):\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 1471, in recall\n    recall_result = await memory.recall_async(**recall_kwargs)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/tools/mcpcapture/edge_cases.py\", line 250, in call\n    raise RuntimeError('relation \"memory_units\" does not exist')\nRuntimeError: relation \"memory_units\" does not exist\n2026-12-12 12:34:56,898 - ERROR - hindsight_api.mcp_tools - Error reflecting: relation \"memory_units\" does not exist\nTraceback (most recent call last):\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 1695, in reflect\n    reflect_result = await memory.reflect_async(**reflect_kwargs)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/tools/mcpcapture/edge_cases.py\", line 250, in call\n    raise RuntimeError('relation \"memory_units\" does not exist')\nRuntimeError: relation \"memory_units\" does not exist\n2026-12-12 12:34:56,899 - ERROR - hindsight_api.mcp_tools - Error storing memory: relation \"memory_units\" does not exist\nTraceback (most recent call last):\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 1136, in retain\n    result = await memory.submit_async_retain(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/tools/mcpcapture/edge_cases.py\", line 250, in call\n    raise RuntimeError('relation \"memory_units\" does not exist')\nRuntimeError: relation \"memory_units\" does not exist\n2026-12-12 12:34:56,900 - ERROR - hindsight_api.mcp_tools - Error in sync retain: relation \"memory_units\" does not exist\nTraceback (most recent call last):\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 1260, in sync_retain\n    result = await memory.retain_batch_async(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/tools/mcpcapture/edge_cases.py\", line 250, in call\n    raise RuntimeError('relation \"memory_units\" does not exist')\nRuntimeError: relation \"memory_units\" does not exist\n2026-12-12 12:34:56,905 - ERROR - hindsight_api.mcp_tools - Error creating page: relation \"memory_units\" does not exist\nTraceback (most recent call last):\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 517, in _run_tool\n    return _ok(await run(target_bank))\n               ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 3084, in _run\n    return await _do_create_page(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 2737, in _do_create_page\n    node = await memory.create_page(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/tools/mcpcapture/edge_cases.py\", line 250, in call\n    raise RuntimeError('relation \"memory_units\" does not exist')\nRuntimeError: relation \"memory_units\" does not exist\n2026-12-12 12:34:56,906 - ERROR - hindsight_api.mcp_tools - Error listing banks: relation \"memory_units\" does not exist\nTraceback (most recent call last):\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 1835, in list_banks\n    data = await memory.list_banks(\n           ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/tools/mcpcapture/edge_cases.py\", line 250, in call\n    raise RuntimeError('relation \"memory_units\" does not exist')\nRuntimeError: relation \"memory_units\" does not exist\n2026-12-12 12:34:56,907 - ERROR - hindsight_api.mcp_tools - Error getting bank stats: relation \"memory_units\" does not exist\nTraceback (most recent call last):\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 4537, in get_bank_stats\n    result = await memory.get_bank_stats(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/tools/mcpcapture/edge_cases.py\", line 250, in call\n    raise RuntimeError('relation \"memory_units\" does not exist')\nRuntimeError: relation \"memory_units\" does not exist\n2026-12-12 12:34:56,908 - ERROR - hindsight_api.mcp_tools - Error creating bank: relation \"memory_units\" does not exist\nTraceback (most recent call last):\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 1878, in create_bank\n    profile = await memory.ensure_bank_profile(bank_id, request_context=request_context)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/tools/mcpcapture/edge_cases.py\", line 250, in call\n    raise RuntimeError('relation \"memory_units\" does not exist')\nRuntimeError: relation \"memory_units\" does not exist\n2026-12-12 12:34:56,909 - ERROR - hindsight_api.mcp_tools - Error getting memory: relation \"memory_units\" does not exist\nTraceback (most recent call last):\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 517, in _run_tool\n    return _ok(await run(target_bank))\n               ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 3728, in _run\n    result = await memory.get_memory_unit(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/tools/mcpcapture/edge_cases.py\", line 250, in call\n    raise RuntimeError('relation \"memory_units\" does not exist')\nRuntimeError: relation \"memory_units\" does not exist\n2026-12-12 12:34:56,910 - ERROR - hindsight_api.mcp_tools - Error getting memory: engine rejected the value\nTraceback (most recent call last):\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 517, in _run_tool\n    return _ok(await run(target_bank))\n               ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 3728, in _run\n    result = await memory.get_memory_unit(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/tools/mcpcapture/edge_cases.py\", line 252, in call\n    raise ValueError(\"engine rejected the value\")\nValueError: engine rejected the value\n2026-12-12 12:34:56,916 - ERROR - hindsight_api.mcp_tools - Error listing mental models: relation \"memory_units\" does not exist\nTraceback (most recent call last):\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 517, in _run_tool\n    return _ok(await run(target_bank))\n               ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 1926, in _run\n    page = await memory.list_mental_models(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/tools/mcpcapture/edge_cases.py\", line 250, in call\n    raise RuntimeError('relation \"memory_units\" does not exist')\nRuntimeError: relation \"memory_units\" does not exist\n2026-12-12 12:34:56,917 - ERROR - hindsight_api.mcp_tools - Error listing directives: engine rejected the value\nTraceback (most recent call last):\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 517, in _run_tool\n    return _ok(await run(target_bank))\n               ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 3407, in _run\n    page = await memory.list_directives(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/tools/mcpcapture/edge_cases.py\", line 252, in call\n    raise ValueError(\"engine rejected the value\")\nValueError: engine rejected the value\n2026-12-12 12:34:56,918 - ERROR - hindsight_api.mcp_tools - Error searching: relation \"memory_units\" does not exist\nTraceback (most recent call last):\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 1607, in recall\n    recall_result = await memory.recall_async(**recall_kwargs)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/tools/mcpcapture/edge_cases.py\", line 250, in call\n    raise RuntimeError('relation \"memory_units\" does not exist')\nRuntimeError: relation \"memory_units\" does not exist\n2026-12-12 12:34:56,920 - ERROR - hindsight_api.mcp_tools - Error reflecting: relation \"memory_units\" does not exist\nTraceback (most recent call last):\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 1789, in reflect\n    reflect_result = await memory.reflect_async(**reflect_kwargs)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/tools/mcpcapture/edge_cases.py\", line 250, in call\n    raise RuntimeError('relation \"memory_units\" does not exist')\nRuntimeError: relation \"memory_units\" does not exist\n2026-12-12 12:34:56,921 - ERROR - hindsight_api.mcp_tools - Error storing memory: relation \"memory_units\" does not exist\nTraceback (most recent call last):\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 1195, in retain\n    result = await memory.submit_async_retain(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/tools/mcpcapture/edge_cases.py\", line 250, in call\n    raise RuntimeError('relation \"memory_units\" does not exist')\nRuntimeError: relation \"memory_units\" does not exist\n2026-12-12 12:34:56,923 - ERROR - hindsight_api.mcp_tools - Error in sync retain: relation \"memory_units\" does not exist\nTraceback (most recent call last):\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 1320, in sync_retain\n    result = await memory.retain_batch_async(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/tools/mcpcapture/edge_cases.py\", line 250, in call\n    raise RuntimeError('relation \"memory_units\" does not exist')\nRuntimeError: relation \"memory_units\" does not exist\n2026-12-12 12:34:56,927 - ERROR - hindsight_api.mcp_tools - Error creating page: relation \"memory_units\" does not exist\nTraceback (most recent call last):\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 517, in _run_tool\n    return _ok(await run(target_bank))\n               ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 3084, in _run\n    return await _do_create_page(\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 2737, in _do_create_page\n    node = await memory.create_page(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/tools/mcpcapture/edge_cases.py\", line 250, in call\n    raise RuntimeError('relation \"memory_units\" does not exist')\nRuntimeError: relation \"memory_units\" does not exist\n2026-12-12 12:34:57,030 - ERROR - hindsight_api.mcp_tools - Error getting memory: relation \"memory_units\" does not exist\nTraceback (most recent call last):\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 517, in _run_tool\n    return _ok(await run(target_bank))\n               ^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.venv-ref/lib/python3.12/site-packages/hindsight_api/mcp_tools.py\", line 3728, in _run\n    result = await memory.get_memory_unit(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/tools/mcpcapture/edge_cases.py\", line 250, in call\n    raise RuntimeError('relation \"memory_units\" does not exist')\nRuntimeError: relation \"memory_units\" does not exist\nedge cases: 25 files equal to /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/testdata/mcp/kb-off/edge-cases\n",
+  "summaries": [
+    {
+      "path": "out/p3/gate-public/summary.json",
+      "content": {
+        "gates": [
+          {
+            "gate": "G3-A",
+            "status": "pass",
+            "detail": "20 top-level tests passed"
+          },
+          {
+            "gate": "G3-B",
+            "status": "pass",
+            "detail": "goldens regenerated unchanged; grid a: 1200 cases grid b: 1200 cases grid c: 160 cases "
+          },
+          {
+            "gate": "G3-C",
+            "status": "pass",
+            "detail": "1 top-level tests passed"
+          },
+          {
+            "gate": "G3-D-E1",
+            "status": "pass",
+            "detail": "python-go recall-E1/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 175 s"
+          },
+          {
+            "gate": "G3-D-E1-self",
+            "status": "pass",
+            "detail": "self recall-E1/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 209 s"
+          },
+          {
+            "gate": "G3-D-E2",
+            "status": "pass",
+            "detail": "python-go recall-E2/public-hnsw: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 180 s"
+          },
+          {
+            "gate": "G3-D-E2-self",
+            "status": "pass",
+            "detail": "self recall-E2/public-hnsw: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 223 s"
+          },
+          {
+            "gate": "G3-D-E3",
+            "status": "pass",
+            "detail": "python-go recall-E3/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 48613/48595, llm rows 4101/4101, 175 s"
+          },
+          {
+            "gate": "G3-D-E3-self",
+            "status": "pass",
+            "detail": "self recall-E3/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 48613/48613, llm rows 4101/4101, 227 s"
+          },
+          {
+            "gate": "G3-D-E4",
+            "status": "pass",
+            "detail": "python-go recall-E4/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 166 s"
+          },
+          {
+            "gate": "G3-D-E4-self",
+            "status": "pass",
+            "detail": "self recall-E4/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 213 s"
+          },
+          {
+            "gate": "G3-D-E5",
+            "status": "pass",
+            "detail": "python-go recall-E5/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 42404/42386, llm rows 4101/4101, 147 s"
+          },
+          {
+            "gate": "G3-D-E5-self",
+            "status": "pass",
+            "detail": "self recall-E5/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 42404/42404, llm rows 4101/4101, 188 s"
+          },
+          {
+            "gate": "G3-D-E5b",
+            "status": "pass",
+            "detail": "python-go recall-E5b/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 44219/44219, llm rows 4101/4101, 148 s"
+          },
+          {
+            "gate": "G3-D-E5b-self",
+            "status": "pass",
+            "detail": "self recall-E5b/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 44219/44219, llm rows 4101/4101, 193 s"
+          },
+          {
+            "gate": "G3-E",
+            "status": "pass",
+            "detail": "python-go recall-E1/public-noindex: 800 requests, deviated 1, bytes_diff_raw 0, sql 8930/8929, llm rows 781/781, 40 s"
+          },
+          {
+            "gate": "G3-F",
+            "status": "pass",
+            "detail": "4 top-level tests passed"
+          },
+          {
+            "gate": "G3-G",
+            "status": "pass",
+            "detail": "24 top-level tests passed"
+          },
+          {
+            "gate": "G3-H",
+            "status": "pass",
+            "detail": "7 top-level tests passed"
+          },
+          {
+            "gate": "G3-I",
+            "status": "pass",
+            "detail": "go-self recall-E1/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47140/47140, llm rows 4101/4101, 110 s"
+          },
+          {
+            "gate": "G3-J",
+            "status": "pass",
+            "detail": "1 top-level tests passed"
+          },
+          {
+            "gate": "G3-K",
+            "status": "pass",
+            "detail": "sdk-recall: proxy routed 9 requests to Python (retain/reflect), 14 to Go (12 recall), Python recall 0, Go 5xx 0"
+          },
+          {
+            "gate": "M3a-graph-order",
+            "status": "pass",
+            "detail": "1 top-level tests passed"
+          }
+        ],
+        "M3a": true,
+        "M3b_public": true,
+        "family": "P3.22 (MAC-ONLY)"
+      }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.19-verify",
+  "command": [
+    "bash",
+    "-c",
+    "cd /tmp/p519-verify && scripts/harness/heavy.sh -- scripts/p5/replay.sh M01 M02 M03 N03 2>&1 | grep -E \"replay |FAIL|differ|mismatch|miss\" | tail -30; exit ${PIPESTATUS[0]}"
+  ],
+  "cwd": ".",
+  "head": "60091003d14134a70b5ca606cbda80cdbfc228df",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "internal/observationtree/",
+    "out/",
+    "testdata/obstree/",
+    "tools/pyoracle/ns_obstree.py",
+    "tools/pyoracle/obstree_goldens.py",
+    "tools/pyoracle/obstree_server.py"
+  ],
+  "head_end": "60091003d14134a70b5ca606cbda80cdbfc228df",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "internal/observationtree/",
+    "out/",
+    "testdata/obstree/",
+    "tools/pyoracle/ns_obstree.py",
+    "tools/pyoracle/obstree_goldens.py",
+    "tools/pyoracle/obstree_server.py"
+  ],
+  "start": "2026-12-12T15:12:34Z",
+  "end": "2026-12-12T15:14:48Z",
+  "duration_s": 134,
+  "exit_code": 0,
+  "output_lines": 17,
+  "output_tail": "heavy:   token 1: {\"pid\": 82438, \"since\": \"2026-12-12T16:12:30+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hsrun repeat --server python --runs 2 --profile exact-retain --mode replay --recordings recordings --drop-pgdata --scenario S21b-jsonl --out out/replay/S21b-jsonl/py --cache /Users/nko\"}\nidentical: true, misses: 0, runs: 1, pairs: 0\nidentical: true, misses: 0, runs: 1, pairs: 0\nidentical: true, misses: 0, runs: 2, pairs: 1\nreplay M01-create-full: green\nidentical: true, misses: 0, runs: 1, pairs: 0\nidentical: true, misses: 0, runs: 1, pairs: 0\nidentical: true, misses: 0, runs: 2, pairs: 1\nreplay M02-repeat-unchanged: green\nidentical: true, misses: 0, runs: 1, pairs: 0\nidentical: true, misses: 0, runs: 1, pairs: 0\nidentical: true, misses: 0, runs: 2, pairs: 1\nreplay M03-delta-new-memory: green\nidentical: true, misses: 0, runs: 1, pairs: 0\nidentical: true, misses: 0, runs: 1, pairs: 0\nidentical: true, misses: 0, runs: 2, pairs: 1\nreplay N03-refresh-full-delta: green\n",
+  "summaries": []
+}

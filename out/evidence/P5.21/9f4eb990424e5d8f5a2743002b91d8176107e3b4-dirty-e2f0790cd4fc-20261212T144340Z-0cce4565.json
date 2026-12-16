@@ -1,0 +1,54 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.21",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/p5/templates-httpdiff.sh",
+    "python,python"
+  ],
+  "cwd": ".",
+  "head": "9f4eb990424e5d8f5a2743002b91d8176107e3b4",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "docs/reports/phase-5/P5.21.md",
+    "hindsight-api",
+    "out/",
+    "tla/ConsolidationTLA.tla",
+    "tla/cfg/K1.cfg",
+    "tla/cfg/K2.cfg",
+    "tla/cfg/K3.cfg",
+    "tla/cfg/K3s.cfg",
+    "tla/cfg/K4.cfg",
+    "tla/cfg/K5.cfg"
+  ],
+  "head_end": "9f4eb990424e5d8f5a2743002b91d8176107e3b4",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/phase-5/P5.21.md",
+    "hindsight-api",
+    "out/",
+    "tla/ConsolidationTLA.tla",
+    "tla/cfg/K1.cfg",
+    "tla/cfg/K2.cfg",
+    "tla/cfg/K3.cfg",
+    "tla/cfg/K3s.cfg",
+    "tla/cfg/K4.cfg",
+    "tla/cfg/K5.cfg"
+  ],
+  "start": "2026-12-12T14:43:40Z",
+  "end": "2026-12-12T14:44:29Z",
+  "duration_s": 48,
+  "exit_code": 0,
+  "output_lines": 22,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 37653, \"since\": \"2026-12-12T15:43:37+0100\", \"cwd\": \"/private/tmp/p519v.R84g\", \"cmd\": \"go test -tags integration -race ./internal/mentalmodels/refresh -run TestHandleTask -count=1 -v\"}\nheavy:   token 1: {\"pid\": 28130, \"since\": \"2026-12-12T15:36:36+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"tools/tla/run.sh --tla-dir /tmp/p426-w --all --no-cache --out /tmp/p426-w/out\"}\nheavy: token 0 acquired after 16 s\n== plain (python,python)\npair: side A python http://127.0.0.1:58578 (db postgresql://hindsight@127.0.0.1:58569/hindsight)\npair: side B python http://127.0.0.1:58611 (db postgresql://hindsight@127.0.0.1:58602/hindsight)\nhttpdiff: 53 requests, 0 differing; 422 msg equal 1/1\nhttpdiff: 1.153s, runs/p5/templates-httpdiff/plain/httpdiff\npair: exit 0, 10 s (/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/templates-httpdiff/plain/pair.json)\n== default (python,python)\npair: side A python http://127.0.0.1:58665 (db postgresql://hindsight@127.0.0.1:58656/hindsight)\npair: side B python http://127.0.0.1:58699 (db postgresql://hindsight@127.0.0.1:58690/hindsight)\nhttpdiff: 23 requests, 0 differing\nhttpdiff: 870ms, runs/p5/templates-httpdiff/default/httpdiff\npair: exit 0, 9 s (/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/templates-httpdiff/default/pair.json)\n== broken-default (python,python)\npair: side A python http://127.0.0.1:58756 (db postgresql://hindsight@127.0.0.1:58747/hindsight)\npair: side B python http://127.0.0.1:58791 (db postgresql://hindsight@127.0.0.1:58780/hindsight)\nhttpdiff: 23 requests, 0 differing\nhttpdiff: 658ms, runs/p5/templates-httpdiff/broken-default/httpdiff\npair: exit 0, 9 s (/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/templates-httpdiff/broken-default/pair.json)\n",
+  "summaries": []
+}

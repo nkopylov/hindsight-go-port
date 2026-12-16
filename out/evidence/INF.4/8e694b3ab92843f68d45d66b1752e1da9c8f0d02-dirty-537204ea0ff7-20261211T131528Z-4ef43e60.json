@@ -1,0 +1,141 @@
+{
+  "schema": "evidence/1",
+  "task": "INF.4",
+  "command": [
+    "scripts/gate/hybrid.sh",
+    "--only",
+    "R01,R02,R03,R04,R05",
+    "--out",
+    "runs/inf4/m/hy-default"
+  ],
+  "cwd": ".",
+  "head": "8e694b3ab92843f68d45d66b1752e1da9c8f0d02",
+  "dirty": true,
+  "diff_sha256": "537204ea0ff701c04846c4b4d3dd2b43aa9673e3320bfca11a1ca99377bd15f6",
+  "changed_paths": [
+    "docs/reports/phase-4.md",
+    "docs/reports/phase-4/P4.34.md"
+  ],
+  "untracked_paths": [
+    "docs/reports/infra/INF.4.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "8e694b3ab92843f68d45d66b1752e1da9c8f0d02",
+  "dirty_end": true,
+  "diff_sha256_end": "537204ea0ff701c04846c4b4d3dd2b43aa9673e3320bfca11a1ca99377bd15f6",
+  "changed_paths_end": [
+    "docs/reports/phase-4.md",
+    "docs/reports/phase-4/P4.34.md"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/infra/INF.4.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-11T13:15:28Z",
+  "end": "2026-12-11T13:17:50Z",
+  "duration_s": 142,
+  "exit_code": 1,
+  "output_lines": 7,
+  "output_tail": "hybrid: R01-short-en-sync                  pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 1 consolidation(s) (go 0), 0/3 requests to python, 0 failed op(s)\nhybrid: R02-short-ru                       pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 1, 1 consolidation(s) (go 0), 0/4 requests to python, 0 failed op(s)\nhybrid: R03-short-de-sync                  pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 1 consolidation(s) (go 0), 0/3 requests to python, 0 failed op(s)\nhybrid: R04-multichunk-ru                  pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 1, 1 consolidation(s) (go 0), 0/4 requests to python, 0 failed op(s)\nhybrid: R05-multichunk-de-sync             pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 1 consolidation(s) (go 0), 0/3 requests to python, 0 failed op(s)\nhybrid: 5/5 scenarios green, 0 failed, 0 pending; retains go 0/python 2, 5 consolidations (go 0), 0/17 requests to python (summary runs/inf4/m/hy-default/summary.json)\nhybrid: no retain ran on the Go worker or no consolidation ran: the gate did not exercise the hybrid\n",
+  "summaries": [
+    {
+      "path": "runs/inf4/m/hy-default/summary.json",
+      "content": {
+        "profile": "hybrid-gate",
+        "go_claim": "ported",
+        "scenarios": 5,
+        "passed": 5,
+        "failed": [],
+        "pending": [],
+        "totals": {
+          "go_retains": 0,
+          "python_retains": 2,
+          "consolidations": 5,
+          "go_consolidations": 0,
+          "fallback": 0,
+          "requests": 17,
+          "fallback_routes": []
+        },
+        "results": [
+          {
+            "scenario": "R01-short-en-sync",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 1 consolidation(s) (go 0), 0/3 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 3,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 0,
+              "consolidations": 1,
+              "go_consolidations": 0,
+              "failed": 0
+            }
+          },
+          {
+            "scenario": "R02-short-ru",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 1, 1 consolidation(s) (go 0), 0/4 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 4,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 1,
+              "consolidations": 1,
+              "go_consolidations": 0,
+              "failed": 0
+            }
+          },
+          {
+            "scenario": "R03-short-de-sync",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 1 consolidation(s) (go 0), 0/3 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 3,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 0,
+              "consolidations": 1,
+              "go_consolidations": 0,
+              "failed": 0
+            }
+          },
+          {
+            "scenario": "R04-multichunk-ru",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 1, 1 consolidation(s) (go 0), 0/4 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 4,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 1,
+              "consolidations": 1,
+              "go_consolidations": 0,
+              "failed": 0
+            }
+          },
+          {
+            "scenario": "R05-multichunk-de-sync",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 1 consolidation(s) (go 0), 0/3 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 3,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 0,
+              "consolidations": 1,
+              "go_consolidations": 0,
+              "failed": 0
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

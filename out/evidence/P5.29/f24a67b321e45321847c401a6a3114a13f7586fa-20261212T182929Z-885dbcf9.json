@@ -1,0 +1,58 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.29",
+  "command": [
+    "env",
+    "HS_NO_CACHE=1",
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-count=1",
+    "./internal/reflect/...",
+    "./internal/mcp/...",
+    "./internal/httpapi/handlers"
+  ],
+  "cwd": ".",
+  "head": "f24a67b321e45321847c401a6a3114a13f7586fa",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "f24a67b321e45321847c401a6a3114a13f7586fa",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T18:29:29Z",
+  "end": "2026-12-12T18:35:07Z",
+  "duration_s": 338,
+  "exit_code": 0,
+  "output_lines": 16,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 73777, \"since\": \"2026-12-12T19:23:00+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/gates/phase5a.sh --only G5.3\"}\nheavy:   token 1: {\"pid\": 82862, \"since\": \"2026-12-12T19:29:28+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hindsight-api --queries testdata/recall/queries/public.jsonl --out\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 73777, \"since\": \"2026-12-12T19:23:00+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/gates/phase5a.sh --only G5.3\"}\nheavy:   token 1: {\"pid\": 86843, \"since\": \"2026-12-12T19:32:26+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hindsight-api --queries testdata/recall/queries/public.jsonl --out\"}\nheavy: token 0 acquired after 296 s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/reflect\t0.978s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/reflect/present\t1.314s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/reflect/tools\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/args\t0.942s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/backend\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/catalog\t1.547s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/server\t1.344s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/tools\t1.445s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/handlers\t37.400s\n",
+  "summaries": [
+    {
+      "path": "runs/p5/gate-5a/summary.json",
+      "content": {
+        "gates": [
+          {
+            "gate": "G5.3",
+            "status": "fail",
+            "detail": "failed: R02 R03 R05 N02 (see runs/p5/gate-5a/G5.3/replay.txt)"
+          }
+        ],
+        "passed": 0,
+        "failed": [
+          "G5.3"
+        ],
+        "oracle_n_override": null
+      }
+    }
+  ]
+}

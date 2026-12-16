@@ -1,0 +1,43 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.22",
+  "command": [
+    "bin/golangci-lint",
+    "run",
+    "--new-from-rev",
+    "0bac1199",
+    "./cmd/hindsight-api/...",
+    "./internal/clock/...",
+    "./internal/llm/...",
+    "./internal/reflect/...",
+    "./internal/worker/...",
+    "./internal/consolidation/runtime/...",
+    "./internal/retain/runtime/...",
+    "./internal/httpapi/handlers/...",
+    "./internal/harness/invariants/..."
+  ],
+  "cwd": ".",
+  "head": "ddf918d3d2a4169eb1ef55e5160382eab040b1a2",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "ddf918d3d2a4169eb1ef55e5160382eab040b1a2",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T23:43:24Z",
+  "end": "2026-12-12T23:43:33Z",
+  "duration_s": 9,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "0 issues.\n",
+  "summaries": []
+}

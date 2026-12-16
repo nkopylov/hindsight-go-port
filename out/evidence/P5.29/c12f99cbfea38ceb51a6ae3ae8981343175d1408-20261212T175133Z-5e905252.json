@@ -1,0 +1,45 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.29",
+  "command": [
+    "env",
+    "HS_NO_CACHE=1",
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-count=1",
+    "./internal/mcp/...",
+    "./internal/httpapi/handlers",
+    "./internal/config",
+    "./internal/banks",
+    "./internal/operations/...",
+    "./cmd/hindsight-api"
+  ],
+  "cwd": ".",
+  "head": "c12f99cbfea38ceb51a6ae3ae8981343175d1408",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "docs/reports/phase-5/P5.30.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "3985e4c0af5af6c50526a214ddc08f90e3533e22",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "docs/reports/phase-5/P5.30.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T17:51:33Z",
+  "end": "2026-12-12T17:54:14Z",
+  "duration_s": 161,
+  "exit_code": 0,
+  "output_lines": 24,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 13187, \"since\": \"2026-12-12T18:51:32+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hsrun run --server go --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hindsight-api --invariants-each-step --profile exact-queue-consol\"}\nheavy:   token 1: {\"pid\": 11991, \"since\": \"2026-12-12T18:49:20+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p530/bin2/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p530/bin2/hindsight-api --queries testdata/recall/queries/public.jsonl --out out/p530/p3-gate/E4 --profile recall-\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 11780, \"since\": \"2026-12-12T18:51:44+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"env HINDSIGHT_SYSTEST_SERVER_CMD=/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/7db8d0cbf9285cd93cd40d11/hindsight-api HINDSIGHT_SYSTEST_WORKER_CMD=/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/7db8d0cbf9285cd93cd40d11/hindsight-api worker\"}\nheavy:   token 1: {\"pid\": 11991, \"since\": \"2026-12-12T18:49:20+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p530/bin2/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p530/bin2/hindsight-api --queries testdata/recall/queries/public.jsonl --out out/p530/p3-gate/E4 --profile recall-\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 11780, \"since\": \"2026-12-12T18:51:44+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"env HINDSIGHT_SYSTEST_SERVER_CMD=/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/7db8d0cbf9285cd93cd40d11/hindsight-api HINDSIGHT_SYSTEST_WORKER_CMD=/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/7db8d0cbf9285cd93cd40d11/hindsight-api worker\"}\nheavy:   token 1: {\"pid\": 5587, \"since\": \"2026-12-12T18:52:30+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test -count=1 -p 4 -v -tags integration -run GoldenSQL ./internal/queue/... ./internal/worker/... ./internal/maintenance/... ./internal/webhooks/... ./internal/store/pg/... ./internal/consolidation/...\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 11780, \"since\": \"2026-12-12T18:51:44+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"env HINDSIGHT_SYSTEST_SERVER_CMD=/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/7db8d0cbf9285cd93cd40d11/hindsight-api HINDSIGHT_SYSTEST_WORKER_CMD=/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/7db8d0cbf9285cd93cd40d11/hindsight-api worker\"}\nheavy:   token 1: {\"pid\": 18250, \"since\": \"2026-12-12T18:52:39+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/gates/phase4-fuzz.sh\"}\nheavy: token 0 acquired after 116 s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/args\t1.371s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/backend\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/catalog\t0.619s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/server\t0.881s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/tools\t1.187s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/handlers\t40.298s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/config\t2.127s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/banks\t1.261s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/operations\t[no test files]\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/operations/submit\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/cmd/hindsight-api\t3.675s\n",
+  "summaries": []
+}

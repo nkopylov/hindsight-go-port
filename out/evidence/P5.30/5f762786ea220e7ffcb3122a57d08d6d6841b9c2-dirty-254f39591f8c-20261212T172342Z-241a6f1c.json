@@ -1,0 +1,696 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.30",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "-C",
+    "out/p530/src2.5E0I",
+    "test",
+    "-tags",
+    "oracle",
+    "./internal/config",
+    "-count=1",
+    "-v"
+  ],
+  "cwd": ".",
+  "head": "5f762786ea220e7ffcb3122a57d08d6d6841b9c2",
+  "dirty": true,
+  "diff_sha256": "254f39591f8ccdc00ad50d32efef0825ef0a9ea05a356618ac90e80011546fcd",
+  "changed_paths": [
+    ".gitignore",
+    "cmd/hindsight-api/main.go",
+    "deploy/familyclaw/env/hindsight-go.env",
+    "internal/banks/update.go",
+    "internal/config/config.go",
+    "internal/config/config_test.go",
+    "internal/httpapi/handlers/handlers_test.go",
+    "internal/mcp/server/audit.go",
+    "internal/operations/admin.go",
+    "internal/operations/pyint.go"
+  ],
+  "untracked_paths": [
+    "harness/integration/",
+    "harness/scripted/rulebooks/mcp.py",
+    "hindsight-api",
+    "internal/httpapi/handlers/mcp.go",
+    "internal/httpapi/handlers/mcp_test.go",
+    "internal/mcp/backend/",
+    "out/",
+    "scripts/p5/mcp-e2e.env",
+    "scripts/p5/mcp-e2e.sh",
+    "scripts/p5/mcp-pair.sh",
+    "scripts/p5/mcpdiff.sh",
+    "testdata/mcp/calls.yaml",
+    "tools/mcpdiff/"
+  ],
+  "head_end": "5f762786ea220e7ffcb3122a57d08d6d6841b9c2",
+  "dirty_end": true,
+  "diff_sha256_end": "9f0295844a6888d81e4570ae3783e5202bd576091623b5366ed6ebce02d7d606",
+  "changed_paths_end": [
+    ".gitignore",
+    "cmd/hindsight-api/main.go",
+    "deploy/familyclaw/README.md",
+    "deploy/familyclaw/env/hindsight-go.env",
+    "docs/deviations.md",
+    "docs/port-map.tsv",
+    "internal/banks/update.go",
+    "internal/config/config.go",
+    "internal/config/config_test.go",
+    "internal/httpapi/handlers/handlers_test.go",
+    "internal/mcp/server/audit.go",
+    "internal/operations/admin.go",
+    "internal/operations/pyint.go",
+    "scripts/gate/hybrid.accepted.tsv"
+  ],
+  "untracked_paths_end": [
+    "harness/integration/",
+    "harness/scripted/rulebooks/mcp.py",
+    "hindsight-api",
+    "internal/httpapi/handlers/mcp.go",
+    "internal/httpapi/handlers/mcp_test.go",
+    "internal/mcp/backend/",
+    "out/",
+    "scripts/p5/mcp-e2e.env",
+    "scripts/p5/mcp-e2e.sh",
+    "scripts/p5/mcp-pair.sh",
+    "scripts/p5/mcpdiff.sh",
+    "testdata/mcp/calls.yaml",
+    "tools/mcpdiff/"
+  ],
+  "start": "2026-12-12T17:23:42Z",
+  "end": "2026-12-12T17:24:35Z",
+  "duration_s": 53,
+  "exit_code": 0,
+  "output_lines": 69,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 6761, \"since\": \"2026-12-12T17:40:51+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"tools/tla/run.sh --spec QueueTLA --check-expected tla/expected.json --out /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/cold/tla\"}\nheavy:   token 1: {\"pid\": 73947, \"since\": \"2026-12-12T18:23:40+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/p520-src/bin/hsrun run --server go --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/p520-src/bin/hindsight-api --profile exact --mode replay --recordings testdata/cassettes --scenario M1\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 6761, \"since\": \"2026-12-12T17:40:51+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"tools/tla/run.sh --spec QueueTLA --check-expected tla/expected.json --out /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/cold/tla\"}\nheavy:   token 1: {\"pid\": 74243, \"since\": \"2026-12-12T18:23:58+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hsrun repeat --server python --runs 2 --invariants-each-step --profile exact-queue-consol --mode replay --recordings recordings --drop-pgdata --scenario C02-combined-and-no-scopes --out /Users/nkopy\"}\nheavy: token 1 acquired after 39 s\n=== RUN   TestLegacyMaxSlotsWarning\n--- PASS: TestLegacyMaxSlotsWarning (0.00s)\n=== RUN   TestParsePyInt\n--- PASS: TestParsePyInt (0.00s)\n=== RUN   TestParsePyFloat\n--- PASS: TestParsePyFloat (0.00s)\n=== RUN   TestPyFloatStr\n--- PASS: TestPyFloatStr (0.00s)\n=== RUN   TestFieldTables\n--- PASS: TestFieldTables (0.00s)\n=== RUN   TestLoadForcesFlagsOff\n--- PASS: TestLoadForcesFlagsOff (0.00s)\n=== RUN   TestLoadRefusals\n--- PASS: TestLoadRefusals (0.00s)\n=== RUN   TestValuesRendering\n--- PASS: TestValuesRendering (0.00s)\n=== RUN   TestOracleProfiles\n    oracle_test.go:217: profile empty            fields 588, mismatches 0\n    oracle_test.go:217: profile prod-17          fields 588, mismatches 0\n    oracle_test.go:217: profile systest-stub     fields 588, mismatches 0\n    oracle_test.go:217: profile exact            fields 588, mismatches 0\n    oracle_test.go:217: profile exact-mock       fields 588, mismatches 0\n    oracle_test.go:217: profile p1-ref           fields 588, mismatches 0\n    oracle_test.go:217: profile p1-ref-noindex   fields 588, mismatches 0\n    oracle_test.go:217: profile prod-flags-on    fields 588, mismatches 0\n    oracle_test.go:217: profile api-key-tenant   fields 588, mismatches 0\n    oracle_test.go:217: profile min-rows-ceiling fields 588, mismatches 0\n    oracle_test.go:250: fields: 588 ported (64 configurable, all compared), 26 dropped, 19 hand-written\n--- PASS: TestOracleProfiles (0.82s)\n=== RUN   TestOracleRefusals\n    oracle_test.go:292: refused [HINDSIGHT_API_VECTOR_EXTENSION=vchord]: unsupported configuration: HINDSIGHT_API_VECTOR_EXTENSION=vchord (only pgvector)\n    oracle_test.go:292: refused [HINDSIGHT_API_VECTOR_EXTENSION=pgvectorscale]: unsupported configuration: HINDSIGHT_API_VECTOR_EXTENSION=pgvectorscale (only pgvector)\n    oracle_test.go:292: refused [HINDSIGHT_API_TEXT_SEARCH_EXTENSION=pg_search]: unsupported configuration: HINDSIGHT_API_TEXT_SEARCH_EXTENSION=pg_search (only native)\n    oracle_test.go:292: refused [HINDSIGHT_API_TEXT_SEARCH_EXTENSION=vchord]: unsupported configuration: HINDSIGHT_API_TEXT_SEARCH_EXTENSION=vchord (only native)\n    oracle_test.go:292: refused [HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS=1]: unsupported configuration: HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS=1 (only 0 or >= 1000000000)\n    oracle_test.go:292: refused [HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS=999999999]: unsupported configuration: HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS=999999999 (only 0 or >= 1000000000)\n    oracle_test.go:292: refused [HINDSIGHT_API_OPERATION_VALIDATOR_EXTENSION=mypkg.validators:MyValidator]: unsupported configuration: HINDSIGHT_API_OPERATION_VALIDATOR_EXTENSION=mypkg.validators:MyValidator (only hindsight_api.extensions.builtin.tenant:ApiKeyTenantExtension)\n    oracle_test.go:292: refused [HINDSIGHT_API_TENANT_EXTENSION=mypkg.tenant:Custom]: unsupported configuration: HINDSIGHT_API_TENANT_EXTENSION=mypkg.tenant:Custom (only hindsight_api.extensions.builtin.tenant:ApiKeyTenantExtension)\n    oracle_test.go:292: refused [HINDSIGHT_API_MEMORY_DEFENSE_EXTENSION=hindsight_api.extensions.builtin.memory_defense_regex:MemoryDefenseRegexExtension]: unsupported configuration: HINDSIGHT_API_MEMORY_DEFENSE_EXTENSION=hindsight_api.extensions.builtin.memory_defense_regex:MemoryDefenseRegexExtension (only hindsight_api.extensions.builtin.tenant:ApiKeyTenantExtension)\n    oracle_test.go:292: refused [HINDSIGHT_API_HTTP_EXTENSION=mypkg.http:Ext]: unsupported configuration: HINDSIGHT_API_HTTP_EXTENSION=mypkg.http:Ext (only hindsight_api.extensions.builtin.tenant:ApiKeyTenantExtension)\n    oracle_test.go:292: refused [HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES=mental_models_with_cron]: unsupported configuration: HINDSIGHT_API_EXTERNALLY_OWNED_ROUTINES=mental_models_with_cron\n    oracle_test.go:292: refused [HINDSIGHT_API_QUERY_EMBEDDINGS_OPENAI_MODEL=other-model]: unsupported configuration: HINDSIGHT_API_QUERY_EMBEDDINGS_OPENAI_MODEL (separate embeddings sides)\n--- PASS: TestOracleRefusals (0.37s)\n=== RUN   TestOracleStartupErrors\n--- PASS: TestOracleStartupErrors (0.55s)\n=== RUN   TestOracleRerankerMembers\n    oracle_test.go:398: reranker members: 1087 of 1500 environments accepted\n--- PASS: TestOracleRerankerMembers (2.69s)\n=== RUN   TestOracleRandomEnv\n    oracle_test.go:440: random env: seed 20261205, cases 2000, mismatches 0, NaN/Infinity JSON refused (DV-20) 2\n--- PASS: TestOracleRandomEnv (2.39s)\n=== RUN   TestOracleSlotReservations\n    reservations_oracle_test.go:93: queue.parse_worker_slot_reservations: 100000 cases, 32442 raised in Python, 0 mismatches\n--- PASS: TestOracleSlotReservations (4.31s)\n=== RUN   TestOracleBankPriority\n    reservations_oracle_test.go:146: queue.parse_bank_priority: 100000 cases, 24219 raised in Python, 0 mismatches\n--- PASS: TestOracleBankPriority (0.61s)\n=== RUN   TestAllOperationTypesHaveSlotReservationConfig\n    slottypes_upstream_test.go:28: open /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p530/src2.5E0I/reference/hindsight-api-slim/hindsight_api/engine/memory_engine.py: no such file or directory\n--- SKIP: TestAllOperationTypesHaveSlotReservationConfig (0.00s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/config\t11.995s\n",
+  "summaries": [
+    {
+      "path": "runs/p5/mcpdiff-audit/multi/summary.json",
+      "content": {
+        "mode": "multi",
+        "servers": [
+          "python",
+          "go"
+        ],
+        "audit": true,
+        "calls": 318,
+        "sessions": 3,
+        "differences": [],
+        "coverage_gaps": [],
+        "pending": [
+          {
+            "id": "nobank:update_memory",
+            "why": "P5-DV-19: waits for P2.30b"
+          },
+          {
+            "id": "nobank:invalidate_memory",
+            "why": "P5-DV-19: waits for P2.30b"
+          },
+          {
+            "id": "memory-update",
+            "why": "P5-DV-19: waits for P2.30b"
+          },
+          {
+            "id": "memory-update-missing",
+            "why": "P5-DV-19: waits for P2.30b"
+          },
+          {
+            "id": "memory-invalidate",
+            "why": "P5-DV-19: waits for P2.30b"
+          },
+          {
+            "id": "memory-restore",
+            "why": "P5-DV-19: waits for P2.30b"
+          },
+          {
+            "id": "memory-invalidate-missing",
+            "why": "P5-DV-19: waits for P2.30b"
+          }
+        ],
+        "audit_rows": 216,
+        "excluded_texts": {
+          "invalid:retain": "P5-D9",
+          "invalid:sync_retain": "P5-D9",
+          "invalid:recall": "P5-D9",
+          "invalid:reflect": "P5-D9",
+          "invalid:list_banks": "P5-D9",
+          "invalid:create_bank": "P5-D9",
+          "invalid:list_mental_models": "P5-D9",
+          "invalid:get_mental_model": "P5-D9",
+          "invalid:create_mental_model": "P5-D9",
+          "invalid:update_mental_model": "P5-D9",
+          "invalid:delete_mental_model": "P5-D9",
+          "invalid:refresh_mental_model": "P5-D9",
+          "invalid:clear_mental_model": "P5-D9",
+          "invalid:list_directives": "P5-D9",
+          "invalid:create_directive": "P5-D9",
+          "invalid:delete_directive": "P5-D9",
+          "invalid:list_memories": "P5-D9",
+          "invalid:get_memory": "P5-D9",
+          "invalid:update_memory": "P5-D9",
+          "invalid:invalidate_memory": "P5-D9",
+          "invalid:list_documents": "P5-D9",
+          "invalid:get_document": "P5-D9",
+          "invalid:delete_document": "P5-D9",
+          "invalid:list_operations": "P5-D9",
+          "invalid:get_operation": "P5-D9",
+          "invalid:cancel_operation": "P5-D9",
+          "invalid:list_tags": "P5-D9",
+          "invalid:get_bank": "P5-D9",
+          "invalid:get_bank_stats": "P5-D9",
+          "invalid:update_bank": "P5-D9",
+          "invalid:delete_bank": "P5-D9",
+          "invalid:clear_memories": "P5-D9",
+          "invalid:get_page_tree": "P5-D9",
+          "invalid:search_pages": "P5-D9",
+          "invalid:get_page": "P5-D9",
+          "invalid:create_page_folder": "P5-D9",
+          "invalid:create_page": "P5-D9",
+          "invalid:update_page_node": "P5-D9",
+          "invalid:delete_page_node": "P5-D9",
+          "banks-db-error": "P5-D5",
+          "recall-bad-group": "P5-DV-14",
+          "recall-window-inverted": "P5-DV-14",
+          "recall-bad-scores": "P5-DV-14"
+        },
+        "coverage": {
+          "cancel_operation": {
+            "invalid": 1,
+            "engine": 4,
+            "notfound": 2,
+            "ok": 1
+          },
+          "clear_memories": {
+            "invalid": 1,
+            "engine": 1,
+            "ok": 5
+          },
+          "clear_mental_model": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 2,
+            "ok": 1
+          },
+          "create_bank": {
+            "invalid": 1,
+            "ok": 4,
+            "engine": 2
+          },
+          "create_directive": {
+            "invalid": 1,
+            "engine": 2,
+            "ok": 3
+          },
+          "create_mental_model": {
+            "invalid": 2,
+            "engine": 7,
+            "ok": 3
+          },
+          "create_page": {
+            "invalid": 1,
+            "engine": 4,
+            "ok": 4,
+            "notfound": 1
+          },
+          "create_page_folder": {
+            "invalid": 1,
+            "engine": 1,
+            "ok": 3,
+            "notfound": 1
+          },
+          "delete_bank": {
+            "invalid": 1,
+            "engine": 1,
+            "ok": 2
+          },
+          "delete_directive": {
+            "invalid": 1,
+            "engine": 2,
+            "notfound": 2,
+            "ok": 1
+          },
+          "delete_document": {
+            "invalid": 1,
+            "engine": 1,
+            "ok": 4
+          },
+          "delete_mental_model": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 2,
+            "ok": 1
+          },
+          "delete_page_node": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 2,
+            "ok": 1
+          },
+          "get_bank": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 2,
+            "ok": 4
+          },
+          "get_bank_stats": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 2
+          },
+          "get_document": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 2,
+            "ok": 3
+          },
+          "get_knowledge_base_tree": {
+            "ok": 1
+          },
+          "get_memory": {
+            "invalid": 1,
+            "engine": 2,
+            "notfound": 2,
+            "ok": 2
+          },
+          "get_mental_model": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 6
+          },
+          "get_operation": {
+            "invalid": 1,
+            "engine": 3,
+            "notfound": 3,
+            "ok": 6
+          },
+          "get_page": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 2,
+            "ok": 1
+          },
+          "get_page_tree": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 2
+          },
+          "invalidate_memory": {
+            "invalid": 1,
+            "engine": 1
+          },
+          "list_banks": {
+            "invalid": 2,
+            "ok": 8,
+            "engine": 1
+          },
+          "list_directives": {
+            "invalid": 2,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 3
+          },
+          "list_documents": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 4
+          },
+          "list_memories": {
+            "invalid": 3,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 7
+          },
+          "list_mental_models": {
+            "invalid": 2,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 4
+          },
+          "list_operations": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 6
+          },
+          "list_tags": {
+            "invalid": 2,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 3
+          },
+          "recall": {
+            "invalid": 1,
+            "engine": 7,
+            "notfound": 1,
+            "ok": 18
+          },
+          "reflect": {
+            "invalid": 1,
+            "engine": 2,
+            "ok": 6
+          },
+          "refresh_mental_model": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 2,
+            "ok": 2
+          },
+          "retain": {
+            "invalid": 1,
+            "engine": 5,
+            "ok": 6
+          },
+          "search_pages": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 3
+          },
+          "sync_retain": {
+            "invalid": 1,
+            "engine": 4,
+            "ok": 9
+          },
+          "update_bank": {
+            "invalid": 1,
+            "engine": 4,
+            "ok": 7
+          },
+          "update_memory": {
+            "invalid": 1,
+            "engine": 1
+          },
+          "update_mental_model": {
+            "invalid": 1,
+            "engine": 2,
+            "notfound": 3,
+            "ok": 3
+          },
+          "update_page_node": {
+            "invalid": 1,
+            "engine": 4,
+            "notfound": 3,
+            "ok": 3
+          }
+        },
+        "ok": true
+      }
+    },
+    {
+      "path": "runs/p5/mcpdiff-audit/single/summary.json",
+      "content": {
+        "mode": "single",
+        "servers": [
+          "python",
+          "go"
+        ],
+        "audit": true,
+        "calls": 289,
+        "sessions": 45,
+        "differences": [],
+        "coverage_gaps": [],
+        "pending": [
+          {
+            "id": "nobank:update_memory",
+            "why": "P5-DV-19: waits for P2.30b"
+          },
+          {
+            "id": "nobank:invalidate_memory",
+            "why": "P5-DV-19: waits for P2.30b"
+          },
+          {
+            "id": "memory-update",
+            "why": "P5-DV-19: waits for P2.30b"
+          },
+          {
+            "id": "memory-update-missing",
+            "why": "P5-DV-19: waits for P2.30b"
+          },
+          {
+            "id": "memory-invalidate",
+            "why": "P5-DV-19: waits for P2.30b"
+          },
+          {
+            "id": "memory-restore",
+            "why": "P5-DV-19: waits for P2.30b"
+          },
+          {
+            "id": "memory-invalidate-missing",
+            "why": "P5-DV-19: waits for P2.30b"
+          }
+        ],
+        "audit_rows": 207,
+        "excluded_texts": {
+          "invalid:retain": "P5-D9",
+          "invalid:sync_retain": "P5-D9",
+          "invalid:recall": "P5-D9",
+          "invalid:reflect": "P5-D9",
+          "invalid:list_mental_models": "P5-D9",
+          "invalid:get_mental_model": "P5-D9",
+          "invalid:create_mental_model": "P5-D9",
+          "invalid:update_mental_model": "P5-D9",
+          "invalid:delete_mental_model": "P5-D9",
+          "invalid:refresh_mental_model": "P5-D9",
+          "invalid:clear_mental_model": "P5-D9",
+          "invalid:list_directives": "P5-D9",
+          "invalid:create_directive": "P5-D9",
+          "invalid:delete_directive": "P5-D9",
+          "invalid:list_memories": "P5-D9",
+          "invalid:get_memory": "P5-D9",
+          "invalid:update_memory": "P5-D9",
+          "invalid:invalidate_memory": "P5-D9",
+          "invalid:list_documents": "P5-D9",
+          "invalid:get_document": "P5-D9",
+          "invalid:delete_document": "P5-D9",
+          "invalid:list_operations": "P5-D9",
+          "invalid:get_operation": "P5-D9",
+          "invalid:cancel_operation": "P5-D9",
+          "invalid:list_tags": "P5-D9",
+          "invalid:update_bank": "P5-D9",
+          "invalid:clear_memories": "P5-D9",
+          "invalid:search_pages": "P5-D9",
+          "invalid:get_page": "P5-D9",
+          "invalid:create_page_folder": "P5-D9",
+          "invalid:create_page": "P5-D9",
+          "invalid:update_page_node": "P5-D9",
+          "invalid:delete_page_node": "P5-D9",
+          "recall-bad-group": "P5-DV-14",
+          "recall-window-inverted": "P5-DV-14",
+          "recall-bad-scores": "P5-DV-14"
+        },
+        "coverage": {
+          "cancel_operation": {
+            "invalid": 1,
+            "engine": 4,
+            "notfound": 2,
+            "ok": 1
+          },
+          "clear_memories": {
+            "invalid": 1,
+            "engine": 1,
+            "ok": 5
+          },
+          "clear_mental_model": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 2,
+            "ok": 1
+          },
+          "create_directive": {
+            "invalid": 1,
+            "engine": 2,
+            "ok": 3
+          },
+          "create_mental_model": {
+            "invalid": 2,
+            "engine": 7,
+            "ok": 3
+          },
+          "create_page": {
+            "invalid": 1,
+            "engine": 4,
+            "ok": 4,
+            "notfound": 1
+          },
+          "create_page_folder": {
+            "invalid": 1,
+            "engine": 1,
+            "ok": 3,
+            "notfound": 1
+          },
+          "delete_bank": {
+            "engine": 1,
+            "ok": 2
+          },
+          "delete_directive": {
+            "invalid": 1,
+            "engine": 2,
+            "notfound": 2,
+            "ok": 1
+          },
+          "delete_document": {
+            "invalid": 1,
+            "engine": 1,
+            "ok": 4
+          },
+          "delete_mental_model": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 2,
+            "ok": 1
+          },
+          "delete_page_node": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 2,
+            "ok": 1
+          },
+          "get_bank": {
+            "engine": 1,
+            "notfound": 2,
+            "ok": 3
+          },
+          "get_document": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 2,
+            "ok": 3
+          },
+          "get_knowledge_base_tree": {
+            "ok": 1
+          },
+          "get_memory": {
+            "invalid": 1,
+            "engine": 2,
+            "notfound": 2,
+            "ok": 2
+          },
+          "get_mental_model": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 6
+          },
+          "get_operation": {
+            "invalid": 1,
+            "engine": 3,
+            "notfound": 3,
+            "ok": 6
+          },
+          "get_page": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 2,
+            "ok": 1
+          },
+          "get_page_tree": {
+            "engine": 1,
+            "notfound": 1,
+            "ok": 2
+          },
+          "invalidate_memory": {
+            "invalid": 1,
+            "engine": 1
+          },
+          "list_directives": {
+            "invalid": 2,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 3
+          },
+          "list_documents": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 4
+          },
+          "list_memories": {
+            "invalid": 3,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 7
+          },
+          "list_mental_models": {
+            "invalid": 2,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 4
+          },
+          "list_operations": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 6
+          },
+          "list_tags": {
+            "invalid": 2,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 3
+          },
+          "recall": {
+            "invalid": 1,
+            "engine": 7,
+            "notfound": 1,
+            "ok": 18
+          },
+          "reflect": {
+            "invalid": 1,
+            "engine": 2,
+            "ok": 6
+          },
+          "refresh_mental_model": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 2,
+            "ok": 2
+          },
+          "retain": {
+            "invalid": 1,
+            "engine": 4,
+            "ok": 6
+          },
+          "search_pages": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 3
+          },
+          "sync_retain": {
+            "invalid": 1,
+            "engine": 4,
+            "ok": 8
+          },
+          "update_bank": {
+            "invalid": 1,
+            "engine": 4,
+            "ok": 7
+          },
+          "update_memory": {
+            "invalid": 1,
+            "engine": 1
+          },
+          "update_mental_model": {
+            "invalid": 1,
+            "engine": 2,
+            "notfound": 3,
+            "ok": 3
+          },
+          "update_page_node": {
+            "invalid": 1,
+            "engine": 4,
+            "notfound": 3,
+            "ok": 3
+          }
+        },
+        "ok": true
+      }
+    }
+  ]
+}

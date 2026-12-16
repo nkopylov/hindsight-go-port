@@ -1,0 +1,40 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.24",
+  "command": [
+    "go",
+    "test",
+    "-count=1",
+    "./internal/mcp/..."
+  ],
+  "cwd": ".",
+  "head": "bf1668c1ece150b2d8a96ab7aac5e115bdbe0d87",
+  "dirty": true,
+  "diff_sha256": "3e14341ae20cfaa2f157a0eb8593deb79e20a592f1015fa43adb43d45581654f",
+  "changed_paths": [
+    "docs/process/validation.md",
+    "scripts/gates/phase4.sh"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "bf1668c1ece150b2d8a96ab7aac5e115bdbe0d87",
+  "dirty_end": true,
+  "diff_sha256_end": "3e14341ae20cfaa2f157a0eb8593deb79e20a592f1015fa43adb43d45581654f",
+  "changed_paths_end": [
+    "docs/process/validation.md",
+    "scripts/gates/phase4.sh"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T13:05:40Z",
+  "end": "2026-12-12T13:05:42Z",
+  "duration_s": 2,
+  "exit_code": 0,
+  "output_lines": 3,
+  "output_tail": "ok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/args\t0.611s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/catalog\t0.487s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/server\t1.206s\n",
+  "summaries": []
+}

@@ -1,0 +1,63 @@
+{
+  "schema": "evidence/1",
+  "task": "INF.8",
+  "command": [
+    "scripts/gates/phase4.sh",
+    "--prod",
+    "--only",
+    "G4.4",
+    "--out",
+    "out/inf8/g44-warm"
+  ],
+  "cwd": ".",
+  "head": "a4cac899fdd6a683ccf412c31d7a5f2f661a3351",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "a4cac899fdd6a683ccf412c31d7a5f2f661a3351",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T21:27:02Z",
+  "end": "2026-12-12T21:27:05Z",
+  "duration_s": 3,
+  "exit_code": 0,
+  "output_lines": 4,
+  "output_tail": "phase4: --prod on a4cac899fdd6a683ccf412c31d7a5f2f661a3351 (0 modified tracked files), jobs 1, caches on, output /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/g44-warm\nphase4: G4.4 started 22:27:02\nphase4: G4.4             pass  check-expected: exit 0; slowest cfg 1418.5s (3s)\nphase4: --prod 1/1 targets green (summary /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/g44-warm/summary.json)\n",
+  "summaries": [
+    {
+      "path": "out/inf8/g44-warm/summary.json",
+      "content": {
+        "mode": "prod",
+        "quick": false,
+        "caches": "on",
+        "cache_hybrid": false,
+        "bin": "",
+        "bin_hsstress": "",
+        "commit": "a4cac899fdd6a683ccf412c31d7a5f2f661a3351",
+        "commit_at_end": "a4cac899fdd6a683ccf412c31d7a5f2f661a3351",
+        "modified_tracked_files": 0,
+        "started": "2026-12-12T21:27:02Z",
+        "ended": "2026-12-12T21:27:05Z",
+        "passed": 1,
+        "failed": [],
+        "targets": [
+          {
+            "target": "G4.4",
+            "status": "pass",
+            "detail": "check-expected: exit 0; slowest cfg 1418.5s",
+            "seconds": 3
+          }
+        ]
+      }
+    }
+  ]
+}

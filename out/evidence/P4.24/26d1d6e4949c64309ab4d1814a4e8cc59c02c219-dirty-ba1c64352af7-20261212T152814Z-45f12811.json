@@ -1,0 +1,49 @@
+{
+  "schema": "evidence/1",
+  "task": "P4.24",
+  "command": [
+    "sh",
+    "-c",
+    ".venv-ref/bin/python -I tools/pyoracle/obstree_goldens.py 2>/dev/null && git diff --exit-code --stat -- testdata/obstree && git status --porcelain -- testdata/obstree | grep -c . ; true"
+  ],
+  "cwd": ".",
+  "head": "26d1d6e4949c64309ab4d1814a4e8cc59c02c219",
+  "dirty": true,
+  "diff_sha256": "ba1c64352af752197d675f0987ebf1234bc9d28ebbe1cc6a910234600d8f9cda",
+  "changed_paths": [
+    "docs/process/validation.md",
+    "internal/store/pg/recall.go",
+    "tools/pyoracle/ns_p5.py",
+    "tools/pyoracle/p5gen.py"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "internal/pages/oracle_test.go",
+    "internal/pages/service.go",
+    "internal/pages/tree.go",
+    "out/"
+  ],
+  "head_end": "26d1d6e4949c64309ab4d1814a4e8cc59c02c219",
+  "dirty_end": true,
+  "diff_sha256_end": "ba1c64352af752197d675f0987ebf1234bc9d28ebbe1cc6a910234600d8f9cda",
+  "changed_paths_end": [
+    "docs/process/validation.md",
+    "internal/store/pg/recall.go",
+    "tools/pyoracle/ns_p5.py",
+    "tools/pyoracle/p5gen.py"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "internal/pages/oracle_test.go",
+    "internal/pages/service.go",
+    "internal/pages/tree.go",
+    "out/"
+  ],
+  "start": "2026-12-12T15:28:14Z",
+  "end": "2026-12-12T15:28:17Z",
+  "duration_s": 3,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "0\n",
+  "summaries": []
+}

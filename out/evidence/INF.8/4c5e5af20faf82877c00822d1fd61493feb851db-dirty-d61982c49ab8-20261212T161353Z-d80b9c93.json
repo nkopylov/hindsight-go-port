@@ -1,0 +1,67 @@
+{
+  "schema": "evidence/1",
+  "task": "INF.8",
+  "command": [
+    "env",
+    "HS_ORACLE=1",
+    "go",
+    "test",
+    "./cmd/hsrun",
+    "-run",
+    "TestRecallOracleKey|TestCheckOracleSources|TestOracleRecallSources",
+    "-count=1",
+    "-v"
+  ],
+  "cwd": ".",
+  "head": "4c5e5af20faf82877c00822d1fd61493feb851db",
+  "dirty": true,
+  "diff_sha256": "d61982c49ab8486ef738cfcb18f186fe3b24bb6f20316d83ebb8f34ae9770133",
+  "changed_paths": [
+    "internal/consolidation/job.go",
+    "internal/consolidation/runtime/runtime.go",
+    "internal/consolidation/upstream_consolidation_p422b_integration_test.go"
+  ],
+  "untracked_paths": [
+    "corpus/p5/M15-refresh-after-consolidation.yaml",
+    "harness/scripted/rulebooks/M15.py",
+    "hindsight-api",
+    "internal/consolidation/upstream_mmrefresh_p519b_integration_test.go",
+    "internal/mentalmodels/autorefresh/",
+    "out/",
+    "testdata/cassettes/p5/M15-refresh-after-consolidation/",
+    "tools/repro/consol.py",
+    "tools/repro/k1_lost_source.py",
+    "tools/repro/k4_two_jobs.py",
+    "tools/repro/n4_skipped_update_stamp.py",
+    "tools/repro/n5_dangling_source.py"
+  ],
+  "head_end": "4c5e5af20faf82877c00822d1fd61493feb851db",
+  "dirty_end": true,
+  "diff_sha256_end": "d61982c49ab8486ef738cfcb18f186fe3b24bb6f20316d83ebb8f34ae9770133",
+  "changed_paths_end": [
+    "internal/consolidation/job.go",
+    "internal/consolidation/runtime/runtime.go",
+    "internal/consolidation/upstream_consolidation_p422b_integration_test.go"
+  ],
+  "untracked_paths_end": [
+    "corpus/p5/M15-refresh-after-consolidation.yaml",
+    "harness/scripted/rulebooks/M15.py",
+    "hindsight-api",
+    "internal/consolidation/upstream_mmrefresh_p519b_integration_test.go",
+    "internal/mentalmodels/autorefresh/",
+    "out/",
+    "testdata/cassettes/p5/M15-refresh-after-consolidation/",
+    "tools/repro/consol.py",
+    "tools/repro/k1_lost_source.py",
+    "tools/repro/k4_two_jobs.py",
+    "tools/repro/n4_skipped_update_stamp.py",
+    "tools/repro/n5_dangling_source.py"
+  ],
+  "start": "2026-12-12T16:13:53Z",
+  "end": "2026-12-12T16:13:56Z",
+  "duration_s": 3,
+  "exit_code": 0,
+  "output_lines": 8,
+  "output_tail": "=== RUN   TestRecallOracleKey\n--- PASS: TestRecallOracleKey (0.05s)\n=== RUN   TestCheckOracleSources\n--- PASS: TestCheckOracleSources (0.00s)\n=== RUN   TestOracleRecallSources\n--- PASS: TestOracleRecallSources (0.80s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/cmd/hsrun\t2.178s\n",
+  "summaries": []
+}

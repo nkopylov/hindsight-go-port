@@ -1,0 +1,37 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.2",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "deploy/familyclaw/test/handover.sh",
+    "--dump",
+    "corpus/private/familyclaw-p62.dump",
+    "--old-bin",
+    "out/p62/bin-before-plain"
+  ],
+  "cwd": ".",
+  "head": "bb7f798c79aa83e176c3d38bd2327e9432ab44a0",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "bb7f798c79aa83e176c3d38bd2327e9432ab44a0",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-11T22:18:29Z",
+  "end": "2026-12-11T22:20:10Z",
+  "duration_s": 101,
+  "exit_code": 0,
+  "output_lines": 32,
+  "output_tail": "handover: control done (62 session operations; mental_models_refresh_after_consolidation 0)\nPASS old release: Go claims retain and graph_maintenance only\nPASS old release: every consolidation so far ran on Python\nPASS at the restart Python holds a claimed consolidation (worker MacBook-Pro-3.local)\nPASS at the restart a second consolidation is pending\nPASS new release: Go claims consolidation\nPASS every row pending or processing at the restart ended completed (2 rows)\nhandover: the held consolidation ended completed retry_count=1 by=python\nPASS the held consolidation completed once, after one recovery\nhandover: consolidations after the switch: go 3, python 3\nPASS after the switch Go completed consolidations\nhandover: Go RSS after each turn of the hybrid, max 108 MB (macOS ps, indicative)\nPASS recall after the switch is served by Go\nhandover: the copy has a leftover hs-canary bank (3 units); deleted first, as the README pre-check says\nPASS canary.sh in hs-canary: Go retain, Go consolidation, observation, recall, bank deleted\n  canary  canary_tries\t1\n  canary  canary_retains\tgo 1, python 0\n  canary  canary_consolidations\tgo 1, python 0\n  canary  canary_observations\t1\n  canary  canary_recall\t2 results, 1 observations\n  canary  canary_delete\t200\nPASS pinned: Go claims retain and graph_maintenance only\nPASS pinned: every consolidation ran on Python\nPASS rollback: no row left processing by familyclaw-go\nPASS rollback: pure Python ran the retains and consolidations of the last turns\nPASS every recall answered 200, with as many results as in the control (16 recalls)\nPASS no operation completed twice, none reopened (status log, both runs)\nPASS status.sql: no failed operation in the window (both runs)\nPASS session operations equal the control (62)\nPASS facts of the bank equal the control (57)\nPASS observations of the bank equal the control (85)\nhandover: 0 failed\n",
+  "summaries": []
+}

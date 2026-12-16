@@ -1,0 +1,45 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.29",
+  "command": [
+    "bin/golangci-lint",
+    "run",
+    "--new-from-rev",
+    "5f762786",
+    "./internal/mcp/backend/...",
+    "./internal/mcp/server/...",
+    "./internal/httpapi/handlers/...",
+    "./internal/banks/...",
+    "./internal/operations/...",
+    "./internal/config/...",
+    "./cmd/hindsight-api/..."
+  ],
+  "cwd": ".",
+  "head": "3985e4c0af5af6c50526a214ddc08f90e3533e22",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "docs/reports/phase-5/P5.30.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "3985e4c0af5af6c50526a214ddc08f90e3533e22",
+  "dirty_end": true,
+  "diff_sha256_end": "7be2e6ac51c31cdcd5014735167fd93629b15db7f4af1208757b6dff99b90568",
+  "changed_paths_end": [
+    "docs/reports/phase-5/P5.20.md"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/phase-5/P5.30.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T18:02:05Z",
+  "end": "2026-12-12T18:02:11Z",
+  "duration_s": 6,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "0 issues.\n",
+  "summaries": []
+}

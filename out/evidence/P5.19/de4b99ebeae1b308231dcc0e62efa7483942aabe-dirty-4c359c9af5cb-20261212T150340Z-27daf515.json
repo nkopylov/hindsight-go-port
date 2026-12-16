@@ -1,0 +1,45 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.19",
+  "command": [
+    "bash",
+    "-c",
+    "cd /tmp/p519-clean && /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/bin/golangci-lint run ./internal/difflib/... ./internal/mentalmodels/... ./internal/httpapi/handlers/... && /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/bin/golangci-lint run --build-tags oracle,integration ./internal/mentalmodels/refresh/..."
+  ],
+  "cwd": ".",
+  "head": "de4b99ebeae1b308231dcc0e62efa7483942aabe",
+  "dirty": true,
+  "diff_sha256": "4c359c9af5cbfc9c8682451c91732afc5f04abb247ab6c0fd6cb5f65eb1fb310",
+  "changed_paths": [
+    "docs/process/validation.md",
+    "internal/httpapi/handlers/preview.go",
+    "internal/prompts/reflect/system.go"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "internal/prompts/preview/reflect.go",
+    "internal/prompts/preview/reflect_test.go",
+    "out/"
+  ],
+  "head_end": "de4b99ebeae1b308231dcc0e62efa7483942aabe",
+  "dirty_end": true,
+  "diff_sha256_end": "4c359c9af5cbfc9c8682451c91732afc5f04abb247ab6c0fd6cb5f65eb1fb310",
+  "changed_paths_end": [
+    "docs/process/validation.md",
+    "internal/httpapi/handlers/preview.go",
+    "internal/prompts/reflect/system.go"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "internal/prompts/preview/reflect.go",
+    "internal/prompts/preview/reflect_test.go",
+    "out/"
+  ],
+  "start": "2026-12-12T15:03:40Z",
+  "end": "2026-12-12T15:03:48Z",
+  "duration_s": 8,
+  "exit_code": 1,
+  "output_lines": 5,
+  "output_tail": "internal/httpapi/handlers/dryrun.go:153:36: QF1008: could remove embedded field \"Config\" from selector (staticcheck)\n\t\txs.Prompt.ExtractCausalLinks, xs.Config.CausalLinks = v, v\n\t\t                                 ^\n1 issues:\n* staticcheck: 1\n",
+  "summaries": []
+}

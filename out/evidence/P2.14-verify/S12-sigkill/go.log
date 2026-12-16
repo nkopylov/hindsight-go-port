@@ -1,0 +1,25 @@
+heavy: all 2 tokens busy, waiting; holders:
+heavy:   token 0: {"pid": 76255, "since": "2026-12-15T00:34:57+0100", "cwd": "/private/tmp/hs-p213v", "cmd": "scripts/gate/anthropic.sh --only fake,scripted --scenarios S12,S30,RF01,RF05,RF08,R01,R03,R08,R09,R13,M01,M05 --out runs/ga-sub"}
+heavy:   token 1: {"pid": 94317, "since": "2026-12-15T00:37:07+0100", "cwd": "/private/tmp/hs-df41", "cmd": "go test -tags integration -count=1 -p 3 ./internal/worker/ ./cmd/hindsight-api/"}
+heavy: token 1 acquired after 74 s
+== /private/tmp/hs-p214v/runs/gg-sub/fake/S12-en/go/S12-en (S12-en, replay)
+     waiting: proxy_quiet=false busy=[]
+     waiting: proxy_quiet=true busy=[]
+   01-retain-greyhound
+     waiting: proxy_quiet=true busy=[retain/pending batch_retain/pending]
+     waiting: proxy_quiet=false busy=[consolidation/processing]
+     waiting: proxy_quiet=false busy=[]
+     waiting: proxy_quiet=true busy=[]
+   02-retain-pottery
+     waiting: proxy_quiet=true busy=[batch_retain/pending retain/pending]
+     waiting: proxy_quiet=false busy=[batch_retain/pending retain/processing]
+     waiting: proxy_quiet=false busy=[]
+     waiting: proxy_quiet=true busy=[]
+   03-retain-council
+     waiting: proxy_quiet=true busy=[batch_retain/pending retain/pending]
+     waiting: proxy_quiet=false busy=[consolidation/processing]
+   FAILED: step 03-retain-council: unexpected EOF
+error: /private/tmp/hs-p214v/runs/gg-sub/fake/S12-en/go/S12-en: step 03-retain-council: unexpected EOF
+identical: false, misses: 0, runs: 1, pairs: 0
+report: /private/tmp/hs-p214v/runs/gg-sub/fake/S12-en/go/report.json
+hsrun: not ok

@@ -1,0 +1,40 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.20",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "go",
+    "test",
+    "./internal/db/schema",
+    "-run",
+    "TestOverlay",
+    "-count=1",
+    "-v"
+  ],
+  "cwd": ".",
+  "head": "2158e868170cfa83b75915d38b9a354013a73cf4",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "bin"
+  ],
+  "head_end": "2158e868170cfa83b75915d38b9a354013a73cf4",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "bin"
+  ],
+  "start": "2026-12-15T01:36:51Z",
+  "end": "2026-12-15T01:37:10Z",
+  "duration_s": 19,
+  "exit_code": 0,
+  "output_lines": 52,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 79533, \"since\": \"2026-12-15T02:35:49+0100\", \"cwd\": \"/private/tmp/p617a-verify\", \"cmd\": \"deploy/familyclaw/test/systemd.sh\"}\nheavy:   token 1: {\"pid\": 77467, \"since\": \"2026-12-15T02:35:32+0100\", \"cwd\": \"/private/tmp/hs-p615a\", \"cmd\": \"python3 -I scripts/p6/seed-then-recall.py --selftest\"}\nheavy: token 0 acquired after 9 s\n=== RUN   TestOverlayLoad\n--- PASS: TestOverlayLoad (0.01s)\n=== RUN   TestOverlaySplitStatements\n--- PASS: TestOverlaySplitStatements (0.00s)\n=== RUN   TestOverlayApply\n2026/12/15 02:37:03 INFO pgvector extension not found, attempting to install...\n2026/12/15 02:37:03 INFO pgvector extension installed in public schema\n2026/12/15 02:37:03 INFO Bootstrapping schema 'public' at revision kbtok1a2b3c4 (dimension 1536)\n2026/12/15 02:37:03 INFO Using vector extension: pgvector\n2026/12/15 02:37:03 INFO Running upgrade kbtok1a2b3c4 -> probe1 (schema public, 0001_probe1.sql)\n2026/12/15 02:37:04 INFO Running upgrade probe1 -> probe2 (schema public, 0002_probe2.sql)\n2026/12/15 02:37:04 INFO Running upgrade probe2 -> probe3 (schema public, 0003_probe3.sql)\n2026/12/15 02:37:04 INFO Using vector extension: pgvector\n2026/12/15 02:37:04 INFO Using vector extension: pgvector\n2026/12/15 02:37:04 INFO Running upgrade probe1 -> probe2 (schema public, 0002_probe2.sql)\n2026/12/15 02:37:04 INFO Running upgrade probe2 -> probe3 (schema public, 0003_probe3.sql)\n2026/12/15 02:37:04 INFO Using vector extension: pgvector\n2026/12/15 02:37:04 INFO pgvector extension not found, attempting to install...\n2026/12/15 02:37:04 INFO pgvector extension installed in public schema\n2026/12/15 02:37:04 INFO Bootstrapping schema 'public' at revision kbtok1a2b3c4 (dimension 1536)\n2026/12/15 02:37:04 INFO Running upgrade kbtok1a2b3c4 -> probe1 (schema public, 0001_probe1.sql)\n2026/12/15 02:37:05 INFO Running upgrade probe1 -> probe2 (schema public, 0002_probe2.sql)\n2026/12/15 02:37:05 INFO Running upgrade probe2 -> probe3 (schema public, 0003_probe3.sql)\n2026/12/15 02:37:05 INFO Using vector extension: pgvector\n2026/12/15 02:37:05 INFO pgvector extension not found, attempting to install...\n2026/12/15 02:37:05 INFO pgvector extension installed in public schema\n2026/12/15 02:37:05 INFO Bootstrapping schema 'public' at revision kbtok1a2b3c4 (dimension 1536)\n2026/12/15 02:37:05 INFO Using vector extension: pgvector\n2026/12/15 02:37:05 INFO Running upgrade kbtok1a2b3c4 -> ok (schema public, 0001_ok.sql)\n2026/12/15 02:37:06 INFO Running upgrade ok -> tx (schema public, 0002_tx.sql)\n--- PASS: TestOverlayApply (4.95s)\n=== RUN   TestOverlayRefusesForeignHead\n2026/12/15 02:37:07 INFO pgvector extension not found, attempting to install...\n2026/12/15 02:37:07 INFO pgvector extension installed in public schema\n2026/12/15 02:37:07 INFO Bootstrapping schema 'public' at revision kbtok1a2b3c4 (dimension 1536)\n2026/12/15 02:37:08 INFO Using vector extension: pgvector\n--- PASS: TestOverlayRefusesForeignHead (1.19s)\n=== RUN   TestOverlayHelperProcess\n    overlay_test.go:286: child process of TestOverlayConcurrentStart\n--- SKIP: TestOverlayHelperProcess (0.00s)\n=== RUN   TestOverlayConcurrentStart\n2026/12/15 02:37:09 INFO pgvector extension not found, attempting to install...\n2026/12/15 02:37:09 INFO pgvector extension installed in public schema\n2026/12/15 02:37:09 INFO Bootstrapping schema 'public' at revision kbtok1a2b3c4 (dimension 1536)\n2026/12/15 02:37:09 INFO Using vector extension: pgvector\n--- PASS: TestOverlayConcurrentStart (2.61s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/db/schema\t9.114s\n",
+  "summaries": []
+}

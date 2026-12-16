@@ -1,0 +1,42 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.23",
+  "command": [
+    "bin/golangci-lint",
+    "run",
+    "./internal/mcp/catalog/..."
+  ],
+  "cwd": ".",
+  "head": "088d8303610104105194c3ae84e6182352d13457",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "internal/doc/delta.go",
+    "internal/doc/deltaparse.go",
+    "out/"
+  ],
+  "head_end": "088d8303610104105194c3ae84e6182352d13457",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "internal/doc/delta.go",
+    "internal/doc/deltaapply.go",
+    "internal/doc/deltaparse.go",
+    "out/"
+  ],
+  "start": "2026-12-12T11:14:36Z",
+  "end": "2026-12-12T11:14:36Z",
+  "duration_s": 0,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "0 issues.\n",
+  "summaries": []
+}

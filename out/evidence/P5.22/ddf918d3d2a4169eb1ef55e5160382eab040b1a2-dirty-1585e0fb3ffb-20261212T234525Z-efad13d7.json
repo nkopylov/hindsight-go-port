@@ -1,0 +1,53 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.22",
+  "command": [
+    "scripts/gates/phase5a.sh",
+    "--only",
+    "G5.3"
+  ],
+  "cwd": ".",
+  "head": "ddf918d3d2a4169eb1ef55e5160382eab040b1a2",
+  "dirty": true,
+  "diff_sha256": "1585e0fb3ffb799211604087892496dc7a70d1c88c2a209520c2e5e1a01b839f",
+  "changed_paths": [
+    "scripts/gates/phase5a.sh"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "ddf918d3d2a4169eb1ef55e5160382eab040b1a2",
+  "dirty_end": true,
+  "diff_sha256_end": "1585e0fb3ffb799211604087892496dc7a70d1c88c2a209520c2e5e1a01b839f",
+  "changed_paths_end": [
+    "scripts/gates/phase5a.sh"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T23:45:25Z",
+  "end": "2026-12-12T23:46:45Z",
+  "duration_s": 80,
+  "exit_code": 0,
+  "output_lines": 26,
+  "output_tail": "R01-low-observations: green\nR02-mid-fresh-pages: green\nR03-high-expand-read: green\nR04-directives: green\nR05-absent-before-recall: green\nR06-search-first: green\nR07-invented-tool: green\nR08-format-reask: green\nR09-compaction: green\nR10-map-reduce: green\nR11-empty-done: green\nR12-length-rewrite: green\nR13-structured: green\nR14-iteration-cap: green\nR15-llm-errors: green\nR16-embedding-fails: green\nR17-tags: green\nR18-output-language: green\nR19-mission-disposition: green\nR20-missing-bank: green\nR21-pending-consolidation: green\nS20-reflect: green\nN02-reflect-mm-directives: green\nphase5a: G5.3   pass  23 green on Go, 0 pending and green in the hybrid (none)\nrecording cost: $0.022544954999999995 (runs/p5/recording-cost.json)\nphase5a: 1/1 gates green (summary runs/p5/gate-5a/summary.json)\n",
+  "summaries": [
+    {
+      "path": "runs/p5/gate-5a/summary.json",
+      "content": {
+        "gates": [
+          {
+            "gate": "G5.3",
+            "status": "pass",
+            "detail": "23 green on Go, 0 pending and green in the hybrid (none)"
+          }
+        ],
+        "passed": 1,
+        "failed": [],
+        "oracle_n_override": null
+      }
+    }
+  ]
+}

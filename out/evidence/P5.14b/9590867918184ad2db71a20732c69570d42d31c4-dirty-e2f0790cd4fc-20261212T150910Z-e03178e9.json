@@ -1,0 +1,57 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.14b",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "run",
+    "./cmd/hsrun",
+    "pair",
+    "--profile",
+    "p1-ref",
+    "--server",
+    "python,go",
+    "--",
+    "go",
+    "run",
+    "./tools/httpdiff",
+    "-corpus",
+    "testdata/http/preview.jsonl,testdata/http/auth.jsonl",
+    "-out",
+    "out/p514b/httpdiff-pv-auth"
+  ],
+  "cwd": ".",
+  "head": "9590867918184ad2db71a20732c69570d42d31c4",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/",
+    "tools/pyoracle/ns_obstree.py",
+    "tools/pyoracle/obstree_server.py"
+  ],
+  "head_end": "9590867918184ad2db71a20732c69570d42d31c4",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "internal/observationtree/",
+    "out/",
+    "tools/pyoracle/ns_obstree.py",
+    "tools/pyoracle/obstree_server.py"
+  ],
+  "start": "2026-12-12T15:09:10Z",
+  "end": "2026-12-12T15:09:34Z",
+  "duration_s": 24,
+  "exit_code": 0,
+  "output_lines": 8,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 77327, \"since\": \"2026-12-12T16:09:06+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hsrun run --server hybrid --hybrid-go-claim ported --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hindsigh\"}\nheavy:   token 1: {\"pid\": 77478, \"since\": \"2026-12-12T16:09:09+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hsrun repeat --server python --runs 2 --profile exact-retain --mode replay --recordings recordings --drop-pgdata --scenario S15b-append-fold --out out/replay/S15b-append-fold/py --cach\"}\nheavy: token 0 acquired after 12 s\npair: side A python http://127.0.0.1:57073 (db postgresql://hindsight@127.0.0.1:57047/hindsight)\npair: side B go http://127.0.0.1:57145 (db postgresql://hindsight@127.0.0.1:57131/hindsight)\nhttpdiff: 423 requests, 0 differing; 422 msg equal 114/114\nhttpdiff: 2.961s, out/p514b/httpdiff-pv-auth\n",
+  "summaries": []
+}

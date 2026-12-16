@@ -1,0 +1,43 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.32",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-tags",
+    "oracle",
+    "./internal/memorydefense",
+    "-run",
+    "TestOracle",
+    "-oracle.n=1000000",
+    "-v",
+    "-timeout",
+    "60m"
+  ],
+  "cwd": ".",
+  "head": "3b5295444bc31aa74d28a1975a6d4289e6c431eb",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "3b5295444bc31aa74d28a1975a6d4289e6c431eb",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-13T11:51:17Z",
+  "end": "2026-12-13T11:51:50Z",
+  "duration_s": 33,
+  "exit_code": 0,
+  "output_lines": 6,
+  "output_tail": "=== RUN   TestOracle\n    oracle_test.go:162: oracle seed 11152610758377121357 (repeat with -oracle.seed=11152610758377121357)\n    oracle_test.go:218: 1000000 cases, matches per label map[anthropic_key:20070 aws_access_key:3886 aws_secret_key:12132 aws_session_token:3855 braintree_token:4053 credit_card:262289 databricks_token:4052 db_url_mongodb:4776 db_url_mysql:2362 db_url_postgres:4801 digitalocean_token:4093 discord_bot:3324 github_app_token:3997 github_fg_pat:19748 github_oauth:3956 github_refresh:4030 github_token:3973 github_user_token:3990 gitlab_pat:20006 google_api_key:4434 google_oauth_token:20088 groq_key:18113 hindsight_key:24943 huggingface_token:18132 jwt:8861 mailgun_key:3841 npm_token:18117 openai_admin_key:20044 openai_key:41603 openai_project_key:19960 perplexity_key:17814 private_key_pem:26454 pypi_token:20015 replicate_token:17917 sendgrid_key:4458 shopify_token:4093 slack_token:14246 slack_webhook:9886 square_token:19748 ssn_us:21642 stripe_restricted:17823 stripe_secret:35482 telegram_bot:2311 twilio_account_sid:4014 twilio_api_key:3968 xai_key:17799]\n--- PASS: TestOracle (30.56s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/memorydefense\t30.807s\n",
+  "summaries": []
+}

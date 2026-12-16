@@ -1,0 +1,163 @@
+{
+  "schema": "evidence/1",
+  "task": "P4.27k",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "python3",
+    "-I",
+    "tools/repro/run_all.py",
+    "--json",
+    "out/repro.json"
+  ],
+  "cwd": ".",
+  "head": "2ad120c739e8365aa587e1b5da379764160c506f",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "2ad120c739e8365aa587e1b5da379764160c506f",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T16:30:15Z",
+  "end": "2026-12-12T16:39:35Z",
+  "duration_s": 560,
+  "exit_code": 0,
+  "output_lines": 44,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 89191, \"since\": \"2026-12-12T17:29:42+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"env HINDSIGHT_SYSTEST_SERVER_CMD=/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hindsight-api HINDSIGHT_SYSTEST_WORKER_CMD=/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hindsight-api worker\"}\nheavy:   token 1: {\"pid\": 92527, \"since\": \"2026-12-12T17:28:44+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/bin/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/bin/hindsight-api --queries testdata/recall/queries/public.jsonl --out out/p3/gate-public/E2 --profile recall-\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 92333, \"since\": \"2026-12-12T17:31:28+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/bin/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/bin/hindsight-api --queries testdata/recall/queries/public.jsonl --out out/inf8/conc-b/E2 --profile recall-E2 \"}\nheavy:   token 1: {\"pid\": 92527, \"since\": \"2026-12-12T17:28:44+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/bin/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/bin/hindsight-api --queries testdata/recall/queries/public.jsonl --out out/p3/gate-public/E2 --profile recall-\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 92333, \"since\": \"2026-12-12T17:31:28+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/bin/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/bin/hindsight-api --queries testdata/recall/queries/public.jsonl --out out/inf8/conc-b/E2 --profile recall-E2 \"}\nheavy:   token 1: {\"pid\": 86239, \"since\": \"2026-12-12T17:33:04+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test -count=1 -tags oracle ./internal/pages -run TestOracle/(RRF|Snippet|Sort|TreeSortKey|PruneRows) -oracle.n=100000 -v\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 92333, \"since\": \"2026-12-12T17:31:28+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/bin/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/bin/hindsight-api --queries testdata/recall/queries/public.jsonl --out out/inf8/conc-b/E2 --profile recall-E2 \"}\nheavy:   token 1: {\"pid\": 95301, \"since\": \"2026-12-12T17:33:20+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test -count=1 -race -tags integration -p 3 ./internal/consolidation/... ./internal/mentalmodels/... ./cmd/hindsight-api ./internal/worker ./internal/maintenance\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 98426, \"since\": \"2026-12-12T17:35:37+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test ./internal/store/pg -run TestRecallUsesPerBankIndex|TestRecallSessionGUCs|TestRecallUnnamedStatements|TestRecallParamOIDs -count=1 -v\"}\nheavy:   token 1: {\"pid\": 95301, \"since\": \"2026-12-12T17:33:20+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test -count=1 -race -tags integration -p 3 ./internal/consolidation/... ./internal/mentalmodels/... ./cmd/hindsight-api ./internal/worker ./internal/maintenance\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 1852, \"since\": \"2026-12-12T17:36:51+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test ./internal/store/pg -run TestRecallUsesPerBankIndex|TestRecallSessionGUCs|TestRecallUnnamedStatements|TestRecallParamOIDs -count=1 -v\"}\nheavy:   token 1: {\"pid\": 95301, \"since\": \"2026-12-12T17:33:20+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test -count=1 -race -tags integration -p 3 ./internal/consolidation/... ./internal/mentalmodels/... ./cmd/hindsight-api ./internal/worker ./internal/maintenance\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 4957, \"since\": \"2026-12-12T17:37:41+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"sh -c go test  ./internal/recall/budget ./internal/recall/fusion ./internal/recall/scoring -run TestProp -count=1 -v -rapid.checks=10000 && go test  ./internal/tags -run TestProp -count=1 -v\"}\nheavy:   token 1: {\"pid\": 95301, \"since\": \"2026-12-12T17:33:20+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test -count=1 -race -tags integration -p 3 ./internal/consolidation/... ./internal/mentalmodels/... ./cmd/hindsight-api ./internal/worker ./internal/maintenance\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 84867, \"since\": \"2026-12-12T17:37:48+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/p5/replay.sh M15\"}\nheavy:   token 1: {\"pid\": 95301, \"since\": \"2026-12-12T17:33:20+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test -count=1 -race -tags integration -p 3 ./internal/consolidation/... ./internal/mentalmodels/... ./cmd/hindsight-api ./internal/worker ./internal/maintenance\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 84867, \"since\": \"2026-12-12T17:37:48+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/p5/replay.sh M15\"}\nheavy:   token 1: {\"pid\": 3153, \"since\": \"2026-12-12T17:38:08+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"sh -c go test  ./internal/recall/budget ./internal/recall/fusion ./internal/recall/scoring -run TestProp -count=1 -v -rapid.checks=10000 && go test  ./internal/tags -run TestProp -count=1 -v\"}\nheavy: token 1 acquired after 478 s\nF2              confirmed         FC4-2     3.5s  Q2.KeySerialRunning, Q2b.BankSerialRunning\nF3              confirmed         FC4-3     3.4s  Q3.KeyFIFO\nF5              confirmed         FC4-5     3.6s  Q5.Liveness\nF6              confirmed         FC4-6     3.7s  Q4.NoDoubleExecution\nF7              confirmed         FC4-7     3.8s  Q9.CronOnePerFire\nF11             confirmed         FC4-9     3.7s  Q8.NoStrandedParent, Q8h.NoStrandedParent\nshutdown-drain  not-reproducible  FC4-15    5.7s  Q7.NoDoubleExecution\nQ6-ETTR         reachable         FC4-16    5.5s  Q6.AllowedTransitions\nN1              confirmed         FC4-17    5.0s  Q1.NoDoubleExecution, Q1.KeySerial, Q1.RetryBound, Q1.AllowedTransitions, Q1c.NoDoubleExecution, Q1c.BankSerial, Q1c.AllowedTransitions, Q1w.NoDoubleExecution, Q1w.RetryBound, Q1w.AllowedTransitions, Q1x.NoDoubleExecution, Q1x.RetryBound, Q1x.AllowedTransitions\nN2              confirmed         FC4-18    6.5s  Q1n.KeySerial, Q1cn.BankSerial, Q1.KeySerial, Q1c.BankSerial\nN3              confirmed         FC4-19    6.4s  Q1n.RetryBound, Q1.RetryBound\nlost-source     confirmed         FC4-11   11.2s  K1.NoLostSource, K3.NoLostSource\nK4-two-jobs     confirmed         FC4-2     5.7s  K4.NoDuplicateCreate, K4.NoLostSource\nN4              confirmed         FC4-22    6.4s  K5n.NoOrphanStamp\nN5              confirmed         FC4-23    8.1s  K3d.NoDanglingSource\nrun_all: 15 repros, 0 problems\n",
+  "summaries": [
+    {
+      "path": "out/p3/gate-public/summary.json",
+      "content": {
+        "gates": [
+          {
+            "gate": "G3-A",
+            "status": "pass",
+            "detail": "20 top-level tests passed"
+          },
+          {
+            "gate": "G3-B",
+            "status": "pass",
+            "detail": "goldens regenerated unchanged; grid a: 1200 cases grid b: 1200 cases grid c: 160 cases "
+          },
+          {
+            "gate": "G3-C",
+            "status": "pass",
+            "detail": "1 top-level tests passed"
+          },
+          {
+            "gate": "G3-D-E1",
+            "status": "pass",
+            "detail": "python-go recall-E1/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 168 s"
+          },
+          {
+            "gate": "G3-D-E1-self",
+            "status": "pass",
+            "detail": "self recall-E1/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 213 s"
+          },
+          {
+            "gate": "G3-D-E2",
+            "status": "pass",
+            "detail": "python-go recall-E2/public-hnsw: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 258 s"
+          },
+          {
+            "gate": "G3-D-E2-self",
+            "status": "pass",
+            "detail": "self recall-E2/public-hnsw: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 411 s"
+          },
+          {
+            "gate": "G3-D-E3",
+            "status": "pass",
+            "detail": "python-go recall-E3/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 48613/48595, llm rows 4101/4101, 180 s"
+          },
+          {
+            "gate": "G3-D-E3-self",
+            "status": "pass",
+            "detail": "self recall-E3/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 48613/48613, llm rows 4101/4101, 243 s"
+          },
+          {
+            "gate": "G3-D-E4",
+            "status": "pass",
+            "detail": "python-go recall-E4/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 168 s"
+          },
+          {
+            "gate": "G3-D-E4-self",
+            "status": "pass",
+            "detail": "self recall-E4/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 219 s"
+          },
+          {
+            "gate": "G3-D-E5",
+            "status": "pass",
+            "detail": "python-go recall-E5/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 42404/42386, llm rows 4101/4101, 149 s"
+          },
+          {
+            "gate": "G3-D-E5-self",
+            "status": "pass",
+            "detail": "self recall-E5/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 42404/42404, llm rows 4101/4101, 184 s"
+          },
+          {
+            "gate": "G3-D-E5b",
+            "status": "pass",
+            "detail": "python-go recall-E5b/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 44219/44219, llm rows 4101/4101, 153 s"
+          },
+          {
+            "gate": "G3-D-E5b-self",
+            "status": "pass",
+            "detail": "self recall-E5b/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 44219/44219, llm rows 4101/4101, 229 s"
+          },
+          {
+            "gate": "G3-E",
+            "status": "pass",
+            "detail": "python-go recall-E1/public-noindex: 800 requests, deviated 1, bytes_diff_raw 0, sql 8930/8929, llm rows 781/781, 42 s"
+          },
+          {
+            "gate": "G3-F",
+            "status": "pass",
+            "detail": "4 top-level tests passed"
+          },
+          {
+            "gate": "G3-G",
+            "status": "pass",
+            "detail": "24 top-level tests passed"
+          },
+          {
+            "gate": "G3-H",
+            "status": "pass",
+            "detail": "7 top-level tests passed"
+          },
+          {
+            "gate": "G3-I",
+            "status": "pass",
+            "detail": "go-self recall-E1/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47140/47140, llm rows 4101/4101, 139 s"
+          },
+          {
+            "gate": "G3-J",
+            "status": "pass",
+            "detail": "1 top-level tests passed"
+          },
+          {
+            "gate": "G3-K",
+            "status": "pass",
+            "detail": "sdk-recall: proxy routed 9 requests to Python (retain/reflect), 14 to Go (12 recall), Python recall 0, Go 5xx 0"
+          },
+          {
+            "gate": "M3a-graph-order",
+            "status": "pass",
+            "detail": "1 top-level tests passed"
+          }
+        ],
+        "M3a": true,
+        "M3b_public": true,
+        "family": "P3.22 (MAC-ONLY)"
+      }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.19-verify",
+  "command": [
+    "bash",
+    "-c",
+    "cd /tmp/p519-verify && scripts/harness/heavy.sh -- go test -tags integration ./internal/httpapi/handlers -run \"^(TestRouteTableMatchesRegistration|TestGolden422)$\" -count=1 -v 2>&1 | grep -E \"^(--- |ok|FAIL|PASS)\" ; exit ${PIPESTATUS[0]}"
+  ],
+  "cwd": ".",
+  "head": "60091003d14134a70b5ca606cbda80cdbfc228df",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "internal/observationtree/",
+    "out/",
+    "testdata/obstree/",
+    "tools/pyoracle/ns_obstree.py",
+    "tools/pyoracle/obstree_goldens.py",
+    "tools/pyoracle/obstree_server.py"
+  ],
+  "head_end": "60091003d14134a70b5ca606cbda80cdbfc228df",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "internal/observationtree/",
+    "out/",
+    "testdata/obstree/",
+    "tools/pyoracle/ns_obstree.py",
+    "tools/pyoracle/obstree_goldens.py",
+    "tools/pyoracle/obstree_server.py"
+  ],
+  "start": "2026-12-12T15:13:23Z",
+  "end": "2026-12-12T15:13:58Z",
+  "duration_s": 35,
+  "exit_code": 0,
+  "output_lines": 3,
+  "output_tail": "--- PASS: TestRouteTableMatchesRegistration (1.09s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/handlers\t2.443s\n",
+  "summaries": []
+}

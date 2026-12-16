@@ -1,0 +1,40 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.17a",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-tags",
+    "integration",
+    "./internal/db/pg0",
+    "-count=1",
+    "-run",
+    "TestRealInstance|TestWatchKilledPostmaster"
+  ],
+  "cwd": ".",
+  "head": "ffbcace40b486c3d6c4390336f9ec19a4bdc1519",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "ffbcace40b486c3d6c4390336f9ec19a4bdc1519",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-15T01:19:56Z",
+  "end": "2026-12-15T01:20:05Z",
+  "duration_s": 9,
+  "exit_code": 0,
+  "output_lines": 5,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 42481, \"since\": \"2026-12-15T02:14:21+0100\", \"cwd\": \"/private/tmp/p122b-clone\", \"cmd\": \"scripts/gate/health-llm.sh --out runs/gate-health-llm\"}\nheavy:   token 1: {\"pid\": 47272, \"since\": \"2026-12-15T02:18:00+0100\", \"cwd\": \"/private/tmp/hs-p234\", \"cmd\": \"scripts/gate/phase2-prod.sh --only RM01,RM02,RM03,RM04,RM05,RM06,RM07,RM08,RM09,RM10,RM11,RM12,RM13\"}\nheavy: token 0 acquired after 6 s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/db/pg0\t3.183s\n",
+  "summaries": []
+}

@@ -1,0 +1,40 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.17a-verify",
+  "command": [
+    "/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/bin/golangci-lint",
+    "run",
+    "./internal/db/pg0/...",
+    "./cmd/hindsight-api/..."
+  ],
+  "cwd": ".",
+  "head": "05fd485c33ad5c672c2ecdc65b7edd0b041ac277",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "corpus/private",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "05fd485c33ad5c672c2ecdc65b7edd0b041ac277",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "corpus/private",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-15T01:32:49Z",
+  "end": "2026-12-15T01:32:52Z",
+  "duration_s": 3,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "0 issues.\n",
+  "summaries": []
+}

@@ -1,0 +1,71 @@
+{
+  "schema": "evidence/1",
+  "task": "P4.14",
+  "command": [
+    ".venv-ref/bin/python",
+    "-I",
+    "tools/pyoracle/selftest.py"
+  ],
+  "cwd": ".",
+  "head": "8be8caf455cd2f3678177a9b9e3644b96e25be80",
+  "dirty": true,
+  "diff_sha256": "98c40a74ba3a7705e2f4c2d7c06bb1813289165fd2cd5cf0de945131e0b68748",
+  "changed_paths": [
+    "docs/deviations.md",
+    "docs/port-map.tsv",
+    "docs/port/upstream-tests-phase4.tsv",
+    "docs/process/validation.md",
+    "go.mod",
+    "go.sum",
+    "testdata/oracle/seeds/webhooks.jsonl",
+    "tools/port/check_upstream_tsv.py",
+    "tools/pyoracle/oracle_fns.py"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "internal/webhooks/client.go",
+    "internal/webhooks/idna.go",
+    "internal/webhooks/inetaton.go",
+    "internal/webhooks/oracle_test.go",
+    "internal/webhooks/pyip.go",
+    "internal/webhooks/target.go",
+    "internal/webhooks/urlguard.go",
+    "internal/webhooks/urlguard_test.go",
+    "out/",
+    "tools/pyoracle/ns_urlguard.py"
+  ],
+  "head_end": "8be8caf455cd2f3678177a9b9e3644b96e25be80",
+  "dirty_end": true,
+  "diff_sha256_end": "98c40a74ba3a7705e2f4c2d7c06bb1813289165fd2cd5cf0de945131e0b68748",
+  "changed_paths_end": [
+    "docs/deviations.md",
+    "docs/port-map.tsv",
+    "docs/port/upstream-tests-phase4.tsv",
+    "docs/process/validation.md",
+    "go.mod",
+    "go.sum",
+    "testdata/oracle/seeds/webhooks.jsonl",
+    "tools/port/check_upstream_tsv.py",
+    "tools/pyoracle/oracle_fns.py"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "internal/webhooks/client.go",
+    "internal/webhooks/idna.go",
+    "internal/webhooks/inetaton.go",
+    "internal/webhooks/oracle_test.go",
+    "internal/webhooks/pyip.go",
+    "internal/webhooks/target.go",
+    "internal/webhooks/urlguard.go",
+    "internal/webhooks/urlguard_test.go",
+    "out/",
+    "tools/pyoracle/ns_urlguard.py"
+  ],
+  "start": "2026-12-12T10:01:40Z",
+  "end": "2026-12-12T10:02:00Z",
+  "duration_s": 20,
+  "exit_code": 1,
+  "output_lines": 18,
+  "output_tail": "Local ML provider configured for embeddings and reranker, but 'sentence-transformers' is not installed. The API will fail at startup. Either:\n  1. Install local ML deps: pip install hindsight-api[local-ml]\n  2. Use a remote provider instead:\n     HINDSIGHT_API_EMBEDDINGS_PROVIDER=openai (or gemini, tei)\n     HINDSIGHT_API_RERANKER_PROVIDER=none (or tei)\nFAIL seed file stale: jsonschema.jsonl (run tools/pyoracle/seeds.py)\nFAIL no successful seed for pyfmt.capitalize\nFAIL no successful seed for recall.consolidation_recall\nFAIL no successful seed for reflectp.agent_user\nFAIL no successful seed for reflectp.claims_prompt\nFAIL no successful seed for reflectp.disposition_line\nFAIL no successful seed for reflectp.done_request\nFAIL no successful seed for reflectp.mm_refresh_context\nFAIL no successful seed for reflectp.reduce_prompt\nFAIL no successful seed for worker.is_append_conflict\nFAIL no successful seed for worker.timedelta_us\nselftest: 11 failures\nC19 strftime year 999: '0999|March 07 0999' (Darwin arm64 libc=-, python 3.12.3, pads_year=True)\n",
+  "summaries": []
+}

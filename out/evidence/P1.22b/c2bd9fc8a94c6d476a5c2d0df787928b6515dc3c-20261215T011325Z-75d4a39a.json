@@ -1,0 +1,37 @@
+{
+  "schema": "evidence/1",
+  "task": "P1.22b",
+  "command": [
+    "go",
+    "test",
+    "-count=1",
+    "./internal/llmhealth",
+    "./internal/httpapi/handlers"
+  ],
+  "cwd": ".",
+  "head": "c2bd9fc8a94c6d476a5c2d0df787928b6515dc3c",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "harness/systest/.venv"
+  ],
+  "head_end": "c2bd9fc8a94c6d476a5c2d0df787928b6515dc3c",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "harness/systest/.venv"
+  ],
+  "start": "2026-12-15T01:13:25Z",
+  "end": "2026-12-15T01:14:08Z",
+  "duration_s": 43,
+  "exit_code": 0,
+  "output_lines": 2,
+  "output_tail": "ok  \tgithub.com/nkopylov/hindsight-go-port/internal/llmhealth\t1.846s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/handlers\t39.997s\n",
+  "summaries": []
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "evidence/1",
+  "task": "DF4.1",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-tags",
+    "integration",
+    "-count=1",
+    "-p",
+    "3",
+    "./internal/worker/",
+    "./cmd/hindsight-api/"
+  ],
+  "cwd": ".",
+  "head": "f5b14ae4b2950306f59d10a031b7635070a6e88c",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "f5b14ae4b2950306f59d10a031b7635070a6e88c",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-14T23:34:58Z",
+  "end": "2026-12-14T23:38:21Z",
+  "duration_s": 203,
+  "exit_code": 0,
+  "output_lines": 9,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 76255, \"since\": \"2026-12-15T00:34:57+0100\", \"cwd\": \"/private/tmp/hs-p213v\", \"cmd\": \"scripts/gate/anthropic.sh --only fake,scripted --scenarios S12,S30,RF01,RF05,RF08,R01,R03,R08,R09,R13,M01,M05 --out runs/ga-sub\"}\nheavy:   token 1: {\"pid\": 80373, \"since\": \"2026-12-15T00:24:51+0100\", \"cwd\": \"/private/tmp/hs-p238\", \"cmd\": \"/private/tmp/hs-p238/out/bin/e5d2f2cf3604b71229d34733/hsrun run --server go --go-bin /private/tmp/hs-p238/out/bin/e5d2f2cf3604b71229d34733/hindsight-api --profile prod-retain --mode replay --recordings recordings --normalize-times --only-explicit-event-date --llm-reply-delay 0 --reply-order perm:5 -\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 76255, \"since\": \"2026-12-15T00:34:57+0100\", \"cwd\": \"/private/tmp/hs-p213v\", \"cmd\": \"scripts/gate/anthropic.sh --only fake,scripted --scenarios S12,S30,RF01,RF05,RF08,R01,R03,R08,R09,R13,M01,M05 --out runs/ga-sub\"}\nheavy:   token 1: {\"pid\": 93034, \"since\": \"2026-12-15T00:36:49+0100\", \"cwd\": \"/private/tmp/hs-p214v\", \"cmd\": \"/private/tmp/hs-p214v/out/bin/nocache.20261215003411.gUPbDc/hsrun run --server python --profile exact-gemini --mode record --scenario S12-en --out runs/gg-sub/fake/S12-en/record --recordings runs/gg-sub/fake/S12-en/fixtures --drop-pgdata\"}\nheavy: token 1 acquired after 129 s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/worker\t69.947s\nok  \tgithub.com/nkopylov/hindsight-go-port/cmd/hindsight-api\t11.155s\n",
+  "summaries": []
+}

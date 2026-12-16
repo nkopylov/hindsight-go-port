@@ -1,0 +1,40 @@
+{
+  "schema": "evidence/1",
+  "task": "P2.38",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-count=1",
+    "./internal/harness/replay",
+    "./internal/harness/scenario",
+    "./cmd/hsrun"
+  ],
+  "cwd": ".",
+  "head": "d6ef23dc7e0fc159be3051d109fec042a4325097",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "d6ef23dc7e0fc159be3051d109fec042a4325097",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-14T23:37:18Z",
+  "end": "2026-12-14T23:42:55Z",
+  "duration_s": 337,
+  "exit_code": 0,
+  "output_lines": 19,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 76255, \"since\": \"2026-12-15T00:34:57+0100\", \"cwd\": \"/private/tmp/hs-p213v\", \"cmd\": \"scripts/gate/anthropic.sh --only fake,scripted --scenarios S12,S30,RF01,RF05,RF08,R01,R03,R08,R09,R13,M01,M05 --out runs/ga-sub\"}\nheavy:   token 1: {\"pid\": 94317, \"since\": \"2026-12-15T00:37:07+0100\", \"cwd\": \"/private/tmp/hs-df41\", \"cmd\": \"go test -tags integration -count=1 -p 3 ./internal/worker/ ./cmd/hindsight-api/\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 76255, \"since\": \"2026-12-15T00:34:57+0100\", \"cwd\": \"/private/tmp/hs-p213v\", \"cmd\": \"scripts/gate/anthropic.sh --only fake,scripted --scenarios S12,S30,RF01,RF05,RF08,R01,R03,R08,R09,R13,M01,M05 --out runs/ga-sub\"}\nheavy:   token 1: {\"pid\": 96673, \"since\": \"2026-12-15T00:38:21+0100\", \"cwd\": \"/private/tmp/hs-p214v\", \"cmd\": \"/private/tmp/hs-p214v/out/bin/nocache.20261215003411.gUPbDc/hsrun run --server go --go-bin /private/tmp/hs-p214v/out/bin/nocache.20261215003411.gUPbDc/hindsight-api --profile exact-gemini --mode replay --recordings runs/gg-sub/fake/S12-en/fixtures --scenario S12-en --out runs/gg-sub/fake/S12-en/go -\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 76255, \"since\": \"2026-12-15T00:34:57+0100\", \"cwd\": \"/private/tmp/hs-p213v\", \"cmd\": \"scripts/gate/anthropic.sh --only fake,scripted --scenarios S12,S30,RF01,RF05,RF08,R01,R03,R08,R09,R13,M01,M05 --out runs/ga-sub\"}\nheavy:   token 1: {\"pid\": 99690, \"since\": \"2026-12-15T00:38:30+0100\", \"cwd\": \"/private/tmp/hs-p214v\", \"cmd\": \"/private/tmp/hs-p214v/out/bin/nocache.20261215003411.gUPbDc/hsrun run --server python --profile exact-gemini --mode record --scenario S13-long-document --out runs/gg-sub/fake/S13-long-document/record --recordings runs/gg-sub/fake/S13-long-document/fixtures --drop-pgdata\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 76255, \"since\": \"2026-12-15T00:34:57+0100\", \"cwd\": \"/private/tmp/hs-p213v\", \"cmd\": \"scripts/gate/anthropic.sh --only fake,scripted --scenarios S12,S30,RF01,RF05,RF08,R01,R03,R08,R09,R13,M01,M05 --out runs/ga-sub\"}\nheavy:   token 1: {\"pid\": 99884, \"since\": \"2026-12-15T00:38:41+0100\", \"cwd\": \"/private/tmp/hs-p214v\", \"cmd\": \"/private/tmp/hs-p214v/out/bin/nocache.20261215003411.gUPbDc/hsrun run --server go --go-bin /private/tmp/hs-p214v/out/bin/nocache.20261215003411.gUPbDc/hindsight-api --profile exact-gemini --mode replay --recordings runs/gg-sub/fake/S13-long-document/fixtures --scenario S13-long-document --out runs/g\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 76255, \"since\": \"2026-12-15T00:34:57+0100\", \"cwd\": \"/private/tmp/hs-p213v\", \"cmd\": \"scripts/gate/anthropic.sh --only fake,scripted --scenarios S12,S30,RF01,RF05,RF08,R01,R03,R08,R09,R13,M01,M05 --out runs/ga-sub\"}\nheavy:   token 1: {\"pid\": 99460, \"since\": \"2026-12-15T00:38:50+0100\", \"cwd\": \"/private/tmp/hs-df41\", \"cmd\": \"out/bin-after/hsstress handover8 --go-bin out/bin-after/hindsight-api --only M5-go-py,M5-py-go,W3-go-py,W3-py-go,W4-go-py,W4-py-go,X1 --out out/h8-kill-3\"}\nheavy: token 1 acquired after 303 s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/harness/replay\t4.425s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/harness/scenario\t32.896s\nok  \tgithub.com/nkopylov/hindsight-go-port/cmd/hsrun\t1.498s\n",
+  "summaries": []
+}

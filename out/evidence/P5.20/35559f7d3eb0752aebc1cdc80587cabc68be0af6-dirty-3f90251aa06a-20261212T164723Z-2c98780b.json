@@ -1,0 +1,66 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.20",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "env",
+    "HINDSIGHT_SYSTEST_SERVER_CMD=/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/cache/bin/hindsight-api",
+    "HINDSIGHT_SYSTEST_WORKER_CMD=/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/cache/bin/hindsight-api worker",
+    "scripts/gates/systest.sh",
+    "--env-patch",
+    "harness/systest/env-phase4.patch",
+    "--list",
+    "harness/systest/p5-pages.txt",
+    "--runs",
+    "2",
+    "--pg0",
+    "hindsight-systest-p520:15520",
+    "--baseline",
+    "runs/systest/p520-baseline.json",
+    "--skip",
+    "harness/systest/p5-pages-skip.tsv",
+    "--racy",
+    "/dev/null",
+    "--label",
+    "p520-go"
+  ],
+  "cwd": ".",
+  "head": "35559f7d3eb0752aebc1cdc80587cabc68be0af6",
+  "dirty": true,
+  "diff_sha256": "3f90251aa06a1fa6705e5225f0e984cb4caa81ad6f685cbbb6e035209ae2d4d5",
+  "changed_paths": [
+    "internal/config/fields.gen.go",
+    "tools/configscan/dropped.tsv",
+    "tools/configscan/scan.py"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "internal/config/reranker.go",
+    "out/"
+  ],
+  "head_end": "35559f7d3eb0752aebc1cdc80587cabc68be0af6",
+  "dirty_end": true,
+  "diff_sha256_end": "aae78ddb034ba6565f83c24997e1fe8c9d1137895d8eb41ee8aeb3a762c2bae7",
+  "changed_paths_end": [
+    "internal/config/fields.gen.go",
+    "internal/config/oracle_test.go",
+    "internal/config/values.go",
+    "tools/configscan/dropped.tsv",
+    "tools/configscan/scan.py",
+    "tools/pyoracle/recall/__init__.py"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "internal/config/reranker.go",
+    "out/",
+    "tools/pyoracle/recall/rerank_remote.py"
+  ],
+  "start": "2026-12-12T16:47:23Z",
+  "end": "2026-12-12T16:49:45Z",
+  "duration_s": 142,
+  "exit_code": 0,
+  "output_lines": 32,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 6761, \"since\": \"2026-12-12T17:40:51+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"tools/tla/run.sh --spec QueueTLA --check-expected tla/expected.json --out /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/cold/tla\"}\nheavy:   token 1: {\"pid\": 15280, \"since\": \"2026-12-12T17:47:22+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hsrun run --server go --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hindsight-api --invariants-each-step --profile exact-queue --mode\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 6761, \"since\": \"2026-12-12T17:40:51+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"tools/tla/run.sh --spec QueueTLA --check-expected tla/expected.json --out /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/cold/tla\"}\nheavy:   token 1: {\"pid\": 17767, \"since\": \"2026-12-12T17:47:31+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test -tags oracle ./internal/config -count=1 -v\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 6761, \"since\": \"2026-12-12T17:40:51+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"tools/tla/run.sh --spec QueueTLA --check-expected tla/expected.json --out /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/cold/tla\"}\nheavy:   token 1: {\"pid\": 17910, \"since\": \"2026-12-12T17:47:32+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hsrun repeat --server python --runs 2 --invariants-each-step --profile exact-queue --mode replay --recordings recordings --drop-pgdata --scenario Q03-embeddings-unavailable --out /Users/dev/joy\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 6761, \"since\": \"2026-12-12T17:40:51+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"tools/tla/run.sh --spec QueueTLA --check-expected tla/expected.json --out /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/cold/tla\"}\nheavy:   token 1: {\"pid\": 17959, \"since\": \"2026-12-12T17:47:53+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test -tags oracle ./internal/config -count=1 -v\"}\nheavy: token 1 acquired after 44 s\n==> ================ 18/20 tests collected (2 deselected) in 0.02s =================\n==> run 1/2\n====================== 18 passed, 2 deselected in 45.81s =======================\n==> run 2/2\n====================== 18 passed, 2 deselected in 44.49s =======================\n{\n \"baseline\": \"runs/systest/p520-baseline.json\",\n \"runs\": 2,\n \"tests\": 20,\n \"skipped\": 2,\n \"passed_all_runs\": 18,\n \"race_failures_tolerated\": [],\n \"baseline_passed_all_runs\": 18,\n \"tests_with_invariant_violations\": {\n  \"go\": 0,\n  \"python\": 0\n },\n \"problems\": []\n}\n",
+  "summaries": []
+}

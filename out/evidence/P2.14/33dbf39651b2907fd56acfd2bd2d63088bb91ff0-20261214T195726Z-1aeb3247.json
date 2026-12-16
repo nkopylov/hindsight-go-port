@@ -1,0 +1,400 @@
+{
+  "schema": "evidence/1",
+  "task": "P2.14",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/gate/gemini.sh",
+    "--out",
+    "runs/gate-gemini"
+  ],
+  "cwd": ".",
+  "head": "33dbf39651b2907fd56acfd2bd2d63088bb91ff0",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".venv-ref",
+    "harness/systest/.venv"
+  ],
+  "head_end": "33dbf39651b2907fd56acfd2bd2d63088bb91ff0",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "out/"
+  ],
+  "start": "2026-12-14T19:57:26Z",
+  "end": "2026-12-14T20:42:40Z",
+  "duration_s": 2714,
+  "exit_code": 1,
+  "output_lines": 73,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 75294, \"since\": \"2026-12-14T20:53:59+0100\", \"cwd\": \"/private/tmp/hs-p238\", \"cmd\": \"/private/tmp/hs-p238/out/bin/2e41db615e8b0e653e78ef1a/hsrun run --server go --go-bin /private/tmp/hs-p238/out/bin/2e41db615e8b0e653e78ef1a/hindsight-api --profile prod-retain --mode replay --recordings recordings --normalize-times --only-explicit-event-date --llm-reply-delay 0 --drop-pgdata --scenar\"}\nheavy:   token 1: {\"pid\": 74630, \"since\": \"2026-12-14T20:53:33+0100\", \"cwd\": \"/private/tmp/hs-p238\", \"cmd\": \"/private/tmp/hs-p238/out/bin/2e41db615e8b0e653e78ef1a/hsrun run --server python --go-bin /private/tmp/hs-p238/out/bin/2e41db615e8b0e653e78ef1a/hindsight-api --profile prod-retain --mode replay --recordings recordings --normalize-times --only-explicit-event-date --llm-reply-delay 0 --drop-pgdata --sc\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 57495, \"since\": \"2026-12-14T21:05:15+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"out/df41/bin-dev/hsstress handover8 --go-bin out/df41/bin-dev/hindsight-api --only M3-py-go,M3-go-py,M4,N1 --out out/df41/h8-dev2\"}\nheavy:   token 1: {\"pid\": 74630, \"since\": \"2026-12-14T20:53:33+0100\", \"cwd\": \"/private/tmp/hs-p238\", \"cmd\": \"/private/tmp/hs-p238/out/bin/2e41db615e8b0e653e78ef1a/hsrun run --server python --go-bin /private/tmp/hs-p238/out/bin/2e41db615e8b0e653e78ef1a/hindsight-api --profile prod-retain --mode replay --recordings recordings --normalize-times --only-explicit-event-date --llm-reply-delay 0 --drop-pgdata --sc\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 57495, \"since\": \"2026-12-14T21:05:15+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"out/df41/bin-dev/hsstress handover8 --go-bin out/df41/bin-dev/hindsight-api --only M3-py-go,M3-go-py,M4,N1 --out out/df41/h8-dev2\"}\nheavy:   token 1: {\"pid\": 93042, \"since\": \"2026-12-14T21:06:16+0100\", \"cwd\": \"/private/tmp/hs-p238\", \"cmd\": \"/private/tmp/hs-p238/out/bin/2e41db615e8b0e653e78ef1a/hsrun run --server python --go-bin /private/tmp/hs-p238/out/bin/2e41db615e8b0e653e78ef1a/hindsight-api --profile prod-retain --mode replay --recordings recordings --normalize-times --only-explicit-event-date --llm-reply-delay 0 --drop-pgdata --sc\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 91593, \"since\": \"2026-12-14T21:07:49+0100\", \"cwd\": \"/private/tmp/hs-p238\", \"cmd\": \"/private/tmp/hs-p238/out/bin/2e41db615e8b0e653e78ef1a/hsrun run --server go --go-bin /private/tmp/hs-p238/out/bin/2e41db615e8b0e653e78ef1a/hindsight-api --profile prod-retain --mode replay --recordings recordings --normalize-times --only-explicit-event-date --llm-reply-delay 0 --drop-pgdata --scenar\"}\nheavy:   token 1: {\"pid\": 93042, \"since\": \"2026-12-14T21:06:16+0100\", \"cwd\": \"/private/tmp/hs-p238\", \"cmd\": \"/private/tmp/hs-p238/out/bin/2e41db615e8b0e653e78ef1a/hsrun run --server python --go-bin /private/tmp/hs-p238/out/bin/2e41db615e8b0e653e78ef1a/hindsight-api --profile prod-retain --mode replay --recordings recordings --normalize-times --only-explicit-event-date --llm-reply-delay 0 --drop-pgdata --sc\"}\nheavy: token 1 acquired after 873 s\ngemini: checks   goldens                  pass  45 goldens, 0 differ\ngemini: checks   request-goldens          pass  check: ok\ngemini: checks   unit                     pass  ok  \tgithub.com/nkopylov/hindsight-go-port/internal/harness/replay\t6.461s\ngemini: checks   oracle                   pass  ok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/gemini\t23.342s\ngemini: fake     S10-ru                   pass  10 Gemini calls\ngemini: fake     S11-de                   pass  10 Gemini calls\ngemini: fake     S12-en                   pass  10 Gemini calls\ngemini: fake     S13-long-document        pass  7 Gemini calls\ngemini: fake     S17-tags-scopes          pass  11 Gemini calls\ngemini: fake     S19-reretain-delta       pass  11 Gemini calls\ngemini: fake     S21j-reprocess           pass  4 Gemini calls\ngemini: fake     S30-hermes-prod-path     fail  Python recording (log runs/gate-gemini/fake/S30-hermes-prod-path/record.log)\ngemini: fake     RF01-envelope-reask      pass  7 Gemini calls\ngemini: fake     RF02-drifted-keys        pass  3 Gemini calls\ngemini: fake     RF03-output-too-long     pass  4 Gemini calls\ngemini: fake     RF04-context-length      pass  1 Gemini calls\ngemini: fake     RF05-auth                pass  2 Gemini calls\ngemini: fake     RF06-unrecoverable       pass  13 Gemini calls\ngemini: fake     RF07-batch-child-fails   pass  7 Gemini calls\ngemini: fake     RF08-retry-429-5xx       pass  4 Gemini calls\ngemini: fake     RF09-sync-failure        pass  5 Gemini calls\ngemini: fake     RF10-multichunk-chunk-fails pass  5 Gemini calls\ngemini: scripted R01-low-observations     pass  9 Gemini calls\ngemini: scripted R02-mid-fresh-pages      pass  14 Gemini calls\ngemini: scripted R03-high-expand-read     pass  19 Gemini calls\ngemini: scripted R04-directives           pass  10 Gemini calls\ngemini: scripted R05-absent-before-recall pass  16 Gemini calls\ngemini: scripted R06-search-first         pass  12 Gemini calls\ngemini: scripted R07-invented-tool        fail  Python recording (log runs/gate-gemini/scripted/R07-invented-tool/record.log)\ngemini: scripted R08-format-reask         pass  15 Gemini calls\ngemini: scripted R09-compaction           pass  8 Gemini calls\ngemini: scripted R10-map-reduce           pass  48 Gemini calls\ngemini: scripted R11-empty-done           pass  12 Gemini calls\ngemini: scripted R12-length-rewrite       pass  11 Gemini calls\ngemini: scripted R13-structured           pass  11 Gemini calls\ngemini: scripted R14-iteration-cap        pass  11 Gemini calls\ngemini: scripted R15-llm-errors           fail  Python recording (log runs/gate-gemini/scripted/R15-llm-errors/record.log)\ngemini: scripted R16-embedding-fails      pass  7 Gemini calls\ngemini: scripted R17-tags                 pass  17 Gemini calls\ngemini: scripted R18-output-language      pass  10 Gemini calls\ngemini: scripted R19-mission-disposition  pass  10 Gemini calls\ngemini: scripted R20-missing-bank         pass  4 Gemini calls\ngemini: scripted R21-pending-consolidation pass  7 Gemini calls\ngemini: scripted M01-create-full          pass  9 Gemini calls\ngemini: scripted M02-repeat-unchanged     pass  14 Gemini calls\ngemini: scripted M03-delta-new-memory     pass  15 Gemini calls\ngemini: scripted M04-delta-all-skipped    pass  22 Gemini calls\ngemini: scripted M05-delta-corrections    pass  52 Gemini calls\ngemini: scripted M06-retraction           pass  21 Gemini calls\ngemini: scripted M07-empty-candidate      pass  31 Gemini calls\ngemini: scripted M08-mode-fallbacks       pass  19 Gemini calls\ngemini: scripted M09-dry-run              pass  36 Gemini calls\ngemini: scripted M10-response-schema      pass  24 Gemini calls\ngemini: scripted M11-history-trim         pass  40 Gemini calls\ngemini: scripted M12-pages                pass  13 Gemini calls\ngemini: scripted M14-templates            pass  16 Gemini calls\ngemini: scripted M15-refresh-after-consolidation pass  17 Gemini calls\ngemini: scripted M16-min-interval-and-pause fail  Go differs from the recording run (log runs/gate-gemini/scripted/M16-min-interval-and-pause/compare.log)\ngemini: scripted G01-gemini-bank-safety   pass  18 Gemini calls\ngemini: 55/59 pass, summary runs/gate-gemini/summary.json\n",
+  "summaries": [
+    {
+      "path": "runs/gate-gemini/summary.json",
+      "content": {
+        "gate": "gemini",
+        "head": "33dbf39651b2907fd56acfd2bd2d63088bb91ff0",
+        "total": 59,
+        "failed": 4,
+        "results": [
+          {
+            "group": "checks",
+            "name": "goldens",
+            "status": "pass",
+            "detail": "45 goldens, 0 differ"
+          },
+          {
+            "group": "checks",
+            "name": "request-goldens",
+            "status": "pass",
+            "detail": "check: ok"
+          },
+          {
+            "group": "checks",
+            "name": "unit",
+            "status": "pass",
+            "detail": "ok  \tgithub.com/nkopylov/hindsight-go-port/internal/harness/replay\t6.461s"
+          },
+          {
+            "group": "checks",
+            "name": "oracle",
+            "status": "pass",
+            "detail": "ok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/gemini\t23.342s"
+          },
+          {
+            "group": "fake",
+            "name": "S10-ru",
+            "status": "pass",
+            "detail": "10 Gemini calls"
+          },
+          {
+            "group": "fake",
+            "name": "S11-de",
+            "status": "pass",
+            "detail": "10 Gemini calls"
+          },
+          {
+            "group": "fake",
+            "name": "S12-en",
+            "status": "pass",
+            "detail": "10 Gemini calls"
+          },
+          {
+            "group": "fake",
+            "name": "S13-long-document",
+            "status": "pass",
+            "detail": "7 Gemini calls"
+          },
+          {
+            "group": "fake",
+            "name": "S17-tags-scopes",
+            "status": "pass",
+            "detail": "11 Gemini calls"
+          },
+          {
+            "group": "fake",
+            "name": "S19-reretain-delta",
+            "status": "pass",
+            "detail": "11 Gemini calls"
+          },
+          {
+            "group": "fake",
+            "name": "S21j-reprocess",
+            "status": "pass",
+            "detail": "4 Gemini calls"
+          },
+          {
+            "group": "fake",
+            "name": "S30-hermes-prod-path",
+            "status": "fail",
+            "detail": "Python recording (log runs/gate-gemini/fake/S30-hermes-prod-path/record.log)"
+          },
+          {
+            "group": "fake",
+            "name": "RF01-envelope-reask",
+            "status": "pass",
+            "detail": "7 Gemini calls"
+          },
+          {
+            "group": "fake",
+            "name": "RF02-drifted-keys",
+            "status": "pass",
+            "detail": "3 Gemini calls"
+          },
+          {
+            "group": "fake",
+            "name": "RF03-output-too-long",
+            "status": "pass",
+            "detail": "4 Gemini calls"
+          },
+          {
+            "group": "fake",
+            "name": "RF04-context-length",
+            "status": "pass",
+            "detail": "1 Gemini calls"
+          },
+          {
+            "group": "fake",
+            "name": "RF05-auth",
+            "status": "pass",
+            "detail": "2 Gemini calls"
+          },
+          {
+            "group": "fake",
+            "name": "RF06-unrecoverable",
+            "status": "pass",
+            "detail": "13 Gemini calls"
+          },
+          {
+            "group": "fake",
+            "name": "RF07-batch-child-fails",
+            "status": "pass",
+            "detail": "7 Gemini calls"
+          },
+          {
+            "group": "fake",
+            "name": "RF08-retry-429-5xx",
+            "status": "pass",
+            "detail": "4 Gemini calls"
+          },
+          {
+            "group": "fake",
+            "name": "RF09-sync-failure",
+            "status": "pass",
+            "detail": "5 Gemini calls"
+          },
+          {
+            "group": "fake",
+            "name": "RF10-multichunk-chunk-fails",
+            "status": "pass",
+            "detail": "5 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R01-low-observations",
+            "status": "pass",
+            "detail": "9 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R02-mid-fresh-pages",
+            "status": "pass",
+            "detail": "14 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R03-high-expand-read",
+            "status": "pass",
+            "detail": "19 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R04-directives",
+            "status": "pass",
+            "detail": "10 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R05-absent-before-recall",
+            "status": "pass",
+            "detail": "16 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R06-search-first",
+            "status": "pass",
+            "detail": "12 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R07-invented-tool",
+            "status": "fail",
+            "detail": "Python recording (log runs/gate-gemini/scripted/R07-invented-tool/record.log)"
+          },
+          {
+            "group": "scripted",
+            "name": "R08-format-reask",
+            "status": "pass",
+            "detail": "15 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R09-compaction",
+            "status": "pass",
+            "detail": "8 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R10-map-reduce",
+            "status": "pass",
+            "detail": "48 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R11-empty-done",
+            "status": "pass",
+            "detail": "12 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R12-length-rewrite",
+            "status": "pass",
+            "detail": "11 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R13-structured",
+            "status": "pass",
+            "detail": "11 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R14-iteration-cap",
+            "status": "pass",
+            "detail": "11 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R15-llm-errors",
+            "status": "fail",
+            "detail": "Python recording (log runs/gate-gemini/scripted/R15-llm-errors/record.log)"
+          },
+          {
+            "group": "scripted",
+            "name": "R16-embedding-fails",
+            "status": "pass",
+            "detail": "7 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R17-tags",
+            "status": "pass",
+            "detail": "17 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R18-output-language",
+            "status": "pass",
+            "detail": "10 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R19-mission-disposition",
+            "status": "pass",
+            "detail": "10 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R20-missing-bank",
+            "status": "pass",
+            "detail": "4 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R21-pending-consolidation",
+            "status": "pass",
+            "detail": "7 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M01-create-full",
+            "status": "pass",
+            "detail": "9 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M02-repeat-unchanged",
+            "status": "pass",
+            "detail": "14 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M03-delta-new-memory",
+            "status": "pass",
+            "detail": "15 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M04-delta-all-skipped",
+            "status": "pass",
+            "detail": "22 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M05-delta-corrections",
+            "status": "pass",
+            "detail": "52 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M06-retraction",
+            "status": "pass",
+            "detail": "21 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M07-empty-candidate",
+            "status": "pass",
+            "detail": "31 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M08-mode-fallbacks",
+            "status": "pass",
+            "detail": "19 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M09-dry-run",
+            "status": "pass",
+            "detail": "36 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M10-response-schema",
+            "status": "pass",
+            "detail": "24 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M11-history-trim",
+            "status": "pass",
+            "detail": "40 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M12-pages",
+            "status": "pass",
+            "detail": "13 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M14-templates",
+            "status": "pass",
+            "detail": "16 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M15-refresh-after-consolidation",
+            "status": "pass",
+            "detail": "17 Gemini calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M16-min-interval-and-pause",
+            "status": "fail",
+            "detail": "Go differs from the recording run (log runs/gate-gemini/scripted/M16-min-interval-and-pause/compare.log)"
+          },
+          {
+            "group": "scripted",
+            "name": "G01-gemini-bank-safety",
+            "status": "pass",
+            "detail": "18 Gemini calls"
+          }
+        ]
+      }
+    }
+  ]
+}

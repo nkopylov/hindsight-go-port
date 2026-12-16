@@ -1,0 +1,51 @@
+{
+  "schema": "evidence/1",
+  "task": "P4.26",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "tools/tla/run.sh",
+    "--spec",
+    "ConsolidationTLA",
+    "--check-expected",
+    "tla/expected.json"
+  ],
+  "cwd": ".",
+  "head": "2f6d0439abc5346e290861f7f56483c6085ddc68",
+  "dirty": true,
+  "diff_sha256": "5f67e61fc6ef19f69043986f0b86ef904840404dc0347be878dee49abb836b60",
+  "changed_paths": [
+    "docs/process/validation.md",
+    "internal/mentalmodels/refresh/oracle_test.go",
+    "internal/mentalmodels/refresh/task.go",
+    "tools/pyoracle/ns_p5.py",
+    "tools/pyoracle/p5gen.py"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "internal/mentalmodels/refresh/due_test.go",
+    "out/"
+  ],
+  "head_end": "2f6d0439abc5346e290861f7f56483c6085ddc68",
+  "dirty_end": true,
+  "diff_sha256_end": "c9e1eb43b16615047058e7f94034e19e3ebbf9365e890460836af3892a25517e",
+  "changed_paths_end": [
+    "docs/process/validation.md",
+    "internal/mentalmodels/refresh/oracle_test.go",
+    "internal/mentalmodels/refresh/task.go",
+    "tools/pyoracle/ns_p5.py",
+    "tools/pyoracle/p5gen.py"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "internal/mentalmodels/refresh/due_test.go",
+    "out/"
+  ],
+  "start": "2026-12-12T14:56:24Z",
+  "end": "2026-12-12T14:56:58Z",
+  "duration_s": 34,
+  "exit_code": 0,
+  "output_lines": 38,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 59459, \"since\": \"2026-12-12T15:56:21+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hsrun repeat --server python --runs 2 --profile exact-retain-mock --drop-pgdata --scenario R38-dates-absent-null-ru --out out/mock/R38-dates-absent-null-ru/py --cache /Users/dev/.\"}\nheavy:   token 1: {\"pid\": 59508, \"since\": \"2026-12-12T15:56:23+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hsrun repeat --server python --runs 2 --profile exact-retain --mode replay --recordings recordings --drop-pgdata --scenario R40-tags-coercion-sync --out out/replay/R40-tags-coercion-sy\"}\nheavy: token 0 acquired after 22 s\ntlcrun: cache off (--no-cache or HS_NO_CACHE=1)\nK1 [ConsolidationTLA] 1.8s: NoDeadlock=holds, NoLostSource=violates, ProofEqualsSources=holds, TypeOK=holds\nK2 [ConsolidationTLA] 0.7s: NoDeadlock=holds, NoLostSource=holds, ProofEqualsSources=holds, TypeOK=holds\nK3 [ConsolidationTLA] 4.1s: NoDeadlock=holds, NoLostSource=violates, ProofEqualsSources=holds, TypeOK=holds\nK3s [ConsolidationTLA] 0.7s: NoDeadlock=holds, NoLostSource=holds, ProofEqualsSources=holds, TypeOK=holds\nK4 [ConsolidationTLA] 2.6s: NoDeadlock=holds, NoDuplicateCreate=violates, NoLostSource=violates, ProofEqualsSources=holds, TypeOK=holds\nK5 [ConsolidationTLA] 1.1s: NoDanglingSource=holds, NoDeadlock=holds, NoLostSource=holds, ProofEqualsSources=holds, TypeOK=holds\nK1.NoDeadlock: holds ok\nK1.NoLostSource: violates ok\nK1.ProofEqualsSources: holds ok\nK1.TypeOK: holds ok\nK2.NoDeadlock: holds ok\nK2.NoLostSource: holds ok\nK2.ProofEqualsSources: holds ok\nK2.TypeOK: holds ok\nK3.NoDeadlock: holds ok\nK3.NoLostSource: violates ok\nK3.ProofEqualsSources: holds ok\nK3.TypeOK: holds ok\nK3s.NoDeadlock: holds ok\nK3s.NoLostSource: holds ok\nK3s.ProofEqualsSources: holds ok\nK3s.TypeOK: holds ok\nK4.NoDeadlock: holds ok\nK4.NoDuplicateCreate: violates ok\nK4.NoLostSource: violates ok\nK4.ProofEqualsSources: holds ok\nK4.TypeOK: holds ok\nK5.NoDanglingSource: holds ok\nK5.NoDeadlock: holds ok\nK5.NoLostSource: holds ok\nK5.ProofEqualsSources: holds ok\nK5.TypeOK: holds ok\ncheck-expected: exit 0; slowest cfg 4.1s\n",
+  "summaries": []
+}

@@ -1,0 +1,40 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.5",
+  "command": [
+    "go",
+    "test",
+    "-count=1",
+    "./internal/doc"
+  ],
+  "cwd": ".",
+  "head": "6f9f68eed77d43deaf459408be2a85dadc4b4432",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "docs/reports/phase-5/P5.5.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "6f9f68eed77d43deaf459408be2a85dadc4b4432",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/phase-5/P5.5.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T11:27:49Z",
+  "end": "2026-12-12T11:27:49Z",
+  "duration_s": 0,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "ok  \tgithub.com/nkopylov/hindsight-go-port/internal/doc\t0.228s\n",
+  "summaries": []
+}

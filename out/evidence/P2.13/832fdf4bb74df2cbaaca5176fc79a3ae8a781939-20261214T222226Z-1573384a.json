@@ -1,0 +1,66 @@
+{
+  "schema": "evidence/1",
+  "task": "P2.13",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/gate/phase2-replay.sh",
+    "--only",
+    "S12,S13,RF01,RF05,RF08"
+  ],
+  "cwd": ".",
+  "head": "832fdf4bb74df2cbaaca5176fc79a3ae8a781939",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [],
+  "head_end": "832fdf4bb74df2cbaaca5176fc79a3ae8a781939",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [],
+  "start": "2026-12-14T22:22:26Z",
+  "end": "2026-12-14T22:28:43Z",
+  "duration_s": 377,
+  "exit_code": 0,
+  "output_lines": 10,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 58479, \"since\": \"2026-12-14T23:00:35+0100\", \"cwd\": \"/private/tmp/hs-p214\", \"cmd\": \"scripts/gate/gemini.sh --out runs/gate-gemini\"}\nheavy:   token 1: {\"pid\": 31863, \"since\": \"2026-12-14T23:22:26+0100\", \"cwd\": \"/private/tmp/hs-df41\", \"cmd\": \"out/bin-after/hsstress handover8 --go-bin out/bin-after/hindsight-api --only M5-go-py,M5-py-go,W3-go-py,W3-py-go,W4-go-py,W4-py-go,X1 --out out/h8-kill-1\"}\nheavy: token 1 acquired after 212 s\nphase2-replay: S12-en                             pass  exact-retain; python control identical; go equal\nphase2-replay: S13-long-document                  pass  exact-retain; python control identical; go equal\nphase2-replay: RF01-envelope-reask                pass  exact-retain; python control identical; go equal\nphase2-replay: RF05-auth                          pass  exact-retain; python control identical; go equal\nphase2-replay: RF08-retry-429-5xx                 pass  exact-retain; python control identical; go equal\nphase2-replay: 5/5 scenarios green, 0 failed, 0 pending (summary out/replay/summary.json)\n",
+  "summaries": [
+    {
+      "path": "out/replay/summary.json",
+      "content": {
+        "scenarios": 5,
+        "passed": 5,
+        "failed": [],
+        "pending": [],
+        "results": [
+          {
+            "scenario": "S12-en",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "S13-long-document",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RF01-envelope-reask",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RF05-auth",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RF08-retry-429-5xx",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.2",
+  "command": [
+    "go",
+    "test",
+    "-count=1",
+    "./internal/worker/",
+    "./cmd/hindsight-api/",
+    "./cmd/hsstress/",
+    "./cmd/hsfakellm/",
+    "./cmd/hsrun/"
+  ],
+  "cwd": ".",
+  "head": "bb7f798c79aa83e176c3d38bd2327e9432ab44a0",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "bb7f798c79aa83e176c3d38bd2327e9432ab44a0",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-11T22:07:09Z",
+  "end": "2026-12-11T22:07:12Z",
+  "duration_s": 3,
+  "exit_code": 0,
+  "output_lines": 5,
+  "output_tail": "ok  \tgithub.com/nkopylov/hindsight-go-port/internal/worker\t0.610s\nok  \tgithub.com/nkopylov/hindsight-go-port/cmd/hindsight-api\t2.442s\nok  \tgithub.com/nkopylov/hindsight-go-port/cmd/hsstress\t0.422s\nok  \tgithub.com/nkopylov/hindsight-go-port/cmd/hsfakellm\t1.164s\nok  \tgithub.com/nkopylov/hindsight-go-port/cmd/hsrun\t1.615s\n",
+  "summaries": []
+}

@@ -1,0 +1,63 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.22",
+  "command": [
+    "scripts/gates/phase5b.sh",
+    "--out",
+    "out/p522/gate"
+  ],
+  "cwd": ".",
+  "head": "a4cac899fdd6a683ccf412c31d7a5f2f661a3351",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "a4cac899fdd6a683ccf412c31d7a5f2f661a3351",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T21:58:01Z",
+  "end": "2026-12-12T22:16:45Z",
+  "duration_s": 1124,
+  "exit_code": 0,
+  "output_lines": 22,
+  "output_tail": "M01-create-full: green, invariants after 9 steps\nM02-repeat-unchanged: green, invariants after 14 steps\nM03-delta-new-memory: green, invariants after 13 steps\nM04-delta-all-skipped: green, invariants after 18 steps\nM05-delta-corrections: green, invariants after 32 steps\nM06-retraction: green, invariants after 27 steps\nM07-empty-candidate: green, invariants after 21 steps\nM08-mode-fallbacks: green, invariants after 18 steps\nM09-dry-run: green, invariants after 20 steps\nM10-response-schema: green, invariants after 19 steps\nM11-history-trim: green, invariants after 26 steps\nM12-pages: green, invariants after 27 steps\nM13-directives: green, invariants after 25 steps\nM14-templates: green, invariants after 20 steps\nM15-refresh-after-consolidation: green, invariants after 9 steps\nM16-min-interval-and-pause: green, invariants after 53 steps\nN03-refresh-full-delta: green, invariants after 15 steps\nphase5b: G5.4  pass  17 scenarios equal on Python and Go, invariants empty after 366 steps of each side, every refresh outcome and delta correction covered\nphase5b: G5.5  pass  9 httpdiff runs, 0 differing; specdiff over 1356 observations, 0 violations\nphase5b: G5.9  pass  38 invariants proven on Python (122 system tests, 366 exact and 243 production-mode checks); concurrent refresh submits fold\nphase5b: race  pass  go test -race (oracle and integration tags) green on 8 packages\nphase5b: 4/4 gates green (summary out/p522/gate/summary.json)\n",
+  "summaries": [
+    {
+      "path": "out/p522/gate/summary.json",
+      "content": {
+        "gates": [
+          {
+            "gate": "G5.4",
+            "status": "pass",
+            "detail": "17 scenarios equal on Python and Go, invariants empty after 366 steps of each side, every refresh outcome and delta correction covered"
+          },
+          {
+            "gate": "G5.5",
+            "status": "pass",
+            "detail": "9 httpdiff runs, 0 differing; specdiff over 1356 observations, 0 violations"
+          },
+          {
+            "gate": "G5.9",
+            "status": "pass",
+            "detail": "38 invariants proven on Python (122 system tests, 366 exact and 243 production-mode checks); concurrent refresh submits fold"
+          },
+          {
+            "gate": "race",
+            "status": "pass",
+            "detail": "go test -race (oracle and integration tags) green on 8 packages"
+          }
+        ],
+        "passed": 4,
+        "failed": []
+      }
+    }
+  ]
+}

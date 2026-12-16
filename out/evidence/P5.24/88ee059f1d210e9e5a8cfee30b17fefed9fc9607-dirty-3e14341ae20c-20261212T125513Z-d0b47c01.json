@@ -1,0 +1,200 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.24",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "go",
+    "test",
+    "-count=1",
+    "-tags",
+    "oracle",
+    "./internal/mcp/args",
+    "-run",
+    "TestOracle",
+    "-oracle.n=200000",
+    "-v"
+  ],
+  "cwd": ".",
+  "head": "88ee059f1d210e9e5a8cfee30b17fefed9fc9607",
+  "dirty": true,
+  "diff_sha256": "3e14341ae20cfaa2f157a0eb8593deb79e20a592f1015fa43adb43d45581654f",
+  "changed_paths": [
+    "docs/process/validation.md",
+    "scripts/gates/phase4.sh"
+  ],
+  "untracked_paths": [
+    "docs/reports/phase-5/P5.9.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "a5872ac431daa00357ed07afa7d96233556ea0ae",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/phase-5/P5.24.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T12:55:13Z",
+  "end": "2026-12-12T13:09:16Z",
+  "duration_s": 843,
+  "exit_code": 0,
+  "output_lines": 49,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 96595, \"since\": \"2026-12-12T13:38:48+0100\", \"cwd\": \"/private/tmp/p59-clean\", \"cmd\": \"go test -tags oracle ./internal/prompts/delta -run TestOracle/(DeltaPrompt|RetractionPrompt) -oracle.n=100000 -count=1 -timeout 90m -v\"}\nheavy:   token 1: {\"pid\": 93939, \"since\": \"2026-12-12T13:35:53+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/p3/gate.sh public\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 96904, \"since\": \"2026-12-12T13:56:26+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/gates/systest.sh --env-patch harness/systest/env-phase4.patch --list harness/systest/phase4-prod.txt --runs 3 --label phase4-prod-p4-g47\"}\nheavy:   token 1: {\"pid\": 93939, \"since\": \"2026-12-12T13:35:53+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/p3/gate.sh public\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 8652, \"since\": \"2026-12-12T14:07:44+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test -tags oracle ./internal/prompts/delta -run TestOracle -oracle.n=2000 -count=1 -v\"}\nheavy:   token 1: {\"pid\": 93939, \"since\": \"2026-12-12T13:35:53+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/p3/gate.sh public\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 13412, \"since\": \"2026-12-12T14:08:20+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src\", \"cmd\": \"bash -c lockrun \\\"$bins/.lock-$k\\\" bash -c build_locked\"}\nheavy:   token 1: {\"pid\": 93939, \"since\": \"2026-12-12T13:35:53+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/p3/gate.sh public\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 94427, \"since\": \"2026-12-12T14:08:26+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/f4e848ef95ed0b828cb34366/hsrun run --server go --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/f4e848ef95ed0b828cb34366/hindsight-api --profile exact-retain --mode replay --recordings r\"}\nheavy:   token 1: {\"pid\": 93939, \"since\": \"2026-12-12T13:35:53+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/p3/gate.sh public\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 97021, \"since\": \"2026-12-12T14:08:34+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/671159cbabdcd2d41fa1489f/hsrun repeat --server python --runs 2 --profile exact-retain-mock --drop-pgdata --scenario R20-reretain-identical-short --out out/mock/R20-reretain-identical-short/py --cache /Users/dev/.cache/\"}\nheavy:   token 1: {\"pid\": 93939, \"since\": \"2026-12-12T13:35:53+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/p3/gate.sh public\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 13996, \"since\": \"2026-12-12T14:08:49+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src\", \"cmd\": \"bash -c lockrun \\\"$bins/.lock-$k\\\" bash -c build_locked\"}\nheavy:   token 1: {\"pid\": 93939, \"since\": \"2026-12-12T13:35:53+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/p3/gate.sh public\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 14656, \"since\": \"2026-12-12T14:08:54+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/671159cbabdcd2d41fa1489f/hsrun run --server go --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/671159cbabdcd2d41fa1489f/hindsight-api --profile exact-retain-mock --drop-pgdata --scenari\"}\nheavy:   token 1: {\"pid\": 93939, \"since\": \"2026-12-12T13:35:53+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/p3/gate.sh public\"}\nheavy: token 0 acquired after 827 s\n=== RUN   TestOracle\n=== RUN   TestOracle/Validate\n    oracle_test.go:505: oracle seed 17631810077448027584 (repeat with -oracle.seed=17631810077448027584)\n    oracle_test.go:552: 200000 cases, 0 mismatches, 1263 accepted under P5-DV-12 (stats {\"Extra inputs are not permitted\":328,\"Input is outside the port's 64-bit integer range (P5-DV-12)\":1863,\"Input should be 'any', 'all', 'any_strict', 'all_strict' or 'exact'\":1142,\"Input should be 'full' or 'delta'\":173,\"Input should be 'low', 'mid' or 'high'\":55,\"Input should be 'world', 'experience' or 'observation'\":59,\"Input should be a valid boolean\":1576,\"Input should be a valid boolean, unable to interpret input\":4497,\"Input should be a valid dictionary\":1891,\"Input should be a valid dictionary or instance of TriggerInput\":1365,\"Input should be a valid integer\":3004,\"Input should be a valid integer, got a number with a fractional part\":551,\"Input should be a valid integer, unable to parse string as an integer\":5752,\"Input should be a valid list\":5227,\"Input should be a valid string\":28642,\"Input should be greater than or equal to 0\":1558,\"Input should be greater than or equal to 1\":938,\"Missing required argument\":4963,\"Unable to parse input string as an integer, exceeded maximum size\":902,\"Value error, fact_types must not be empty; use null to include all fact types\":18,\"Value error, full_refresh_cron is not a valid cron expression: '0 0 1 1 * 2030'\":5,\"Value error, full_refresh_cron is not a valid cron expression: '61 * * * *'\":7,\"Value error, full_refresh_cron is not a valid cron expression: 'F'\":1,\"Value error, full_refresh_cron is not a valid cron expression: 'H * * * *'\":3,\"Value error, full_refresh_cron is not a valid cron expression: 'bad cron'\":3,\"Value error, full_refresh_cron is not a valid cron expression: 'delta'\":1,\"Value error, full_refresh_cron is not a valid cron expression: '{\\\"a\\\": Infinity}'\":1,\"Value error, full_refresh_cron is not a valid cron expression: '{\\\"start\\\":\\\"2024-01-01\\\"}'\":1,\"Value error, refresh_after_consolidation and refresh_cron are mutually exclusive: a mental model refreshes either after consolidation or on a cron schedule, not both.\":4,\"Value error, refresh_cron is not a valid cron expression: '0 0 1 1 * 2030'\":2,\"Value error, refresh_cron is not a valid cron expression: '61 * * * *'\":6,\"Value error, refresh_cron is not a valid cron expression: 'H * * * *'\":5,\"Value error, refresh_cron is not a valid cron expression: 'any'\":1,\"Value error, refresh_cron is not a valid cron expression: 'bad cron'\":4,\"Value error, refresh_cron is not a valid cron expression: 'explanation'\":1,\"Value error, refresh_cron is not a valid cron expression: 'low'\":1,\"Value error, refresh_cron is not a valid cron expression: 'tag'\":1,\"Value error, refresh_cron is not a valid cron expression: 'true'\":1,\"Value error, refresh_cron is not a valid cron expression: '{\\\"min_semantic\\\": 0.3}'\":1,\"Value error, value is not a valid tag group\":22,\"ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 4303 digits; use sys.set_int_max_str_digits() to increase the limit\":1,\"ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 4305 digits; use sys.set_int_max_str_digits() to increase the limit\":1,\"accepted\":136686,\"cases\":200000,\"trigger accepted\":405})\n=== RUN   TestOracle/Trigger\n    oracle_test.go:505: oracle seed 14473388493873004948 (repeat with -oracle.seed=14473388493873004948)\n    oracle_test.go:552: 200000 cases, 0 mismatches, 3312 accepted under P5-DV-12 (stats {\"Input is outside the port's 64-bit integer range (P5-DV-12)\":12553,\"Input should be 'any', 'all', 'any_strict', 'all_strict' or 'exact'\":7433,\"Input should be 'full' or 'delta'\":15416,\"Input should be 'low', 'mid' or 'high'\":4866,\"Input should be 'world', 'experience' or 'observation'\":5523,\"Input should be a valid boolean\":3875,\"Input should be a valid boolean, unable to interpret input\":33072,\"Input should be a valid dictionary\":3216,\"Input should be a valid integer\":2318,\"Input should be a valid integer, got a number with a fractional part\":1270,\"Input should be a valid integer, unable to parse string as an integer\":19168,\"Input should be a valid list\":34791,\"Input should be a valid string\":17475,\"Input should be greater than or equal to 0\":4119,\"Input should be greater than or equal to 1\":2739,\"Unable to parse input string as an integer, exceeded maximum size\":3335,\"Value error, fact_types must not be empty; use null to include all fact types\":1246,\"Value error, full_refresh_cron is not a valid cron expression: '\\\"str\\\"'\":1,\"Value error, full_refresh_cron is not a valid cron expression: '+-'\":1,\"Value error, full_refresh_cron is not a valid cron expression: '-0000000000000000000000576153879373905157264.'\":1,\"Value error, full_refresh_cron is not a valid cron expression: '0 0 1 1 * 2030'\":566,\"Value error, full_refresh_cron is not a valid cron expression: '00'\":1,\"Value error, full_refresh_cron is not a valid cron expression: '1'\":2,\"Value error, full_refresh_cron is not a valid cron expression: '1625999040427013088'\":1,\"Value error, full_refresh_cron is not a valid cron expression: '1_000.00\\\\u180e'\":1,\"Value error, full_refresh_cron is not a valid cron expression: '61 * * * *'\":578,\"Value error, full_refresh_cron is not a valid cron expression: '7'\":2,\"Value error, full_refresh_cron is not a valid cron expression: 'ANY'\":1,\"Value error, full_refresh_cron is not a valid cron expression: 'FALsE'\":1,\"Value error, full_refresh_cron is not a valid cron expression: 'FaLSe'\":1,\"Value error, full_refresh_cron is not a valid cron expression: 'FaLsE'\":1,\"Value error, full_refresh_cron is not a valid cron expression: 'FalSe'\":1,\"Value error, full_refresh_cron is not a valid cron expression: 'H * * * *'\":535,\"Value error, full_refresh_cron is not a valid cron expression: 'LOW'\":1,\"Value error, full_refresh_cron is not a valid cron expression: 'On'\":1,\"Value error, full_refresh_cron is not a valid cron expression: 'Y'\":2,\"Value error, full_refresh_cron is not a valid cron expression: '[\\\"x\\\"]'\":1,\"Value error, full_refresh_cron is not a valid cron expression: '['\":1,\"Value error, full_refresh_cron is not a valid cron expression: '[1e400]'\":1,\"Value error, full_refresh_cron is not a valid cron expression: '[NaN]'\":3,\"Value error, full_refresh_cron is not a valid cron expression: '[[\\\"a\\\"]]'\":3,\"Value error, full_refresh_cron is not a valid cron expression: '[]'\":2,\"Value error, full_refresh_cron is not a valid cron expression: '[{\\\"tags\\\":[\\\"a\\\"]}]'\":2,\"Value error, full_refresh_cron is not a valid cron expression: '\\\\x00off'\":1,\"Value error, full_refresh_cron is not a valid cron expression: 'all'\":1,\"Value error, full_refresh_cron is not a valid cron expression: 'any'\":4,\"Value error, full_refresh_cron is not a valid cron expression: 'any_strict'\":2,\"Value error, full_refresh_cron is not a valid cron expression: 'bad cron'\":502,\"Value error, full_refresh_cron is not a valid cron expression: 'default'\":2,\"Value error, full_refresh_cron is not a valid cron expression: 'delta'\":1,\"Value error, full_refresh_cron is not a valid cron expression: 'exact'\":3,\"Value error, full_refresh_cron is not a valid cron expression: 'experience'\":2,\"Value error, full_refresh_cron is not a valid cron expression: 'explanation'\":1,\"Value error, full_refresh_cron is not a valid cron expression: 'full'\":3,\"Value error, full_refresh_cron is not a valid cron expression: 'fuzzy'\":1,\"Value error, full_refresh_cron is not a valid cron expression: 'general'\":4,\"Value error, full_refresh_cron is not a valid cron expression: 'high'\":2,\"Value error, full_refresh_cron is not a valid cron expression: 'low'\":1,\"Value error, full_refresh_cron is not a valid cron expression: 'maybe'\":4,\"Value error, full_refresh_cron is not a valid cron expression: 'mid'\":1,\"Value error, full_refresh_cron is not a valid cron expression: 'n\\\\u180e'\":1,\"Value error, full_refresh_cron is not a valid cron expression: 'no'\":3,\"Value error, full_refresh_cron is not a valid cron expression: 'null'\":1,\"Value error, full_refresh_cron is not a valid cron expression: 'observation'\":2,\"Value error, full_refresh_cron is not a valid cron expression: 'on'\":1,\"Value error, full_refresh_cron is not a valid cron expression: 'root'\":1,\"Value error, full_refresh_cron is not a valid cron expression: 'tag'\":4,\"Value error, full_refresh_cron is not a valid cron expression: 'true'\":2,\"Value error, full_refresh_cron is not a valid cron expression: 'world'\":4,\"Value error, full_refresh_cron is not a valid cron expression: 'x'\":1,\"Value error, full_refresh_cron is not a valid cron expression: 'y'\":1,\"Value error, full_refresh_cron is not a valid cron expression: '{\\\"a\\\": Infinity}'\":1,\"Value error, full_refresh_cron is not a valid cron expression: '{\\\"k\\\":\\\"v\\\",}'\":2,\"Value error, full_refresh_cron is not a valid cron expression: '{\\\"k\\\":\\\"v\\\"}'\":1,\"Value error, full_refresh_cron is not a valid cron expression: '{\\\"k\\\":1}'\":2,\"Value error, full_refresh_cron is not a valid cron expression: '{\\\"k\\\":{\\\"n\\\":[1,2.5,null]}}'\":1,\"Value error, full_refresh_cron is not a valid cron expression: '{\\\"min_semantic\\\": 0.3}'\":1,\"Value error, full_refresh_cron is not a valid cron expression: '{\\\"mode\\\":\\\"delta\\\",\\\"budget\\\":\\\"high\\\"}'\":2,\"Value error, full_refresh_cron is not a valid cron expression: '{\\\"refresh_cron\\\":\\\"0 3 * * *\\\"}'\":1,\"Value error, full_refresh_cron is not a valid cron expression: '{\\\"start\\\":\\\"2024-01-01\\\"}'\":1,\"Value error, full_refresh_cron is not a valid cron expression: '{\\\"tags\\\":[\\\"a\\\"],\\\"match\\\":\\\"all\\\"}'\":4,\"Value error, full_refresh_cron is not a valid cron expression: '—'\":1,\"Value error, full_refresh_cron is not a valid cron expression: 'K'\":2,\"Value error, full_refresh_cron is not a valid cron expression: '🧠'\":1,\"Value error, refresh_after_consolidation and refresh_cron are mutually exclusive: a mental model refreshes either after consolidation or on a cron schedule, not both.\":488,\"Value error, refresh_cron is not a valid cron expression: '\\\"str\\\"'\":2,\"Value error, refresh_cron is not a valid cron expression: '+064082403854431611'\":1,\"Value error, refresh_cron is not a valid cron expression: '0 0 1 1 * 2030'\":581,\"Value error, refresh_cron is not a valid cron expression: '0'\":1,\"Value error, refresh_cron is not a valid cron expression: '1'\":7,\"Value error, refresh_cron is not a valid cron expression: '1_000'\":5,\"Value error, refresh_cron is not a valid cron expression: '2'\":1,\"Value error, refresh_cron is not a valid cron expression: '2680.5'\":1,\"Value error, refresh_cron is not a valid cron expression: '5413269433\\\\ufeff'\":1,\"Value error, refresh_cron is not a valid cron expression: '61 * * * *'\":591,\"Value error, refresh_cron is not a valid cron expression: '61034917005.000000'\":1,\"Value error, refresh_cron is not a valid cron expression: '6410910428.0'\":1,\"Value error, refresh_cron is not a valid cron expression: '7'\":2,\"Value error, refresh_cron is not a valid cron expression: 'FaLSE'\":1,\"Value error, refresh_cron is not a valid cron expression: 'H * * * *'\":611,\"Value error, refresh_cron is not a valid cron expression: 'LOW'\":1,\"Value error, refresh_cron is not a valid cron expression: 'NO'\":1,\"Value error, refresh_cron is not a valid cron expression: 'OFf'\":1,\"Value error, refresh_cron is not a valid cron expression: 'Yes'\":1,\"Value error, refresh_cron is not a valid cron expression: '[\\\"a\\\"]'\":4,\"Value error, refresh_cron is not a valid cron expression: '[\\\"x\\\"]'\":2,\"Value error, refresh_cron is not a valid cron expression: '[1]'\":3,\"Value error, refresh_cron is not a valid cron expression: '[1e400]'\":1,\"Value error, refresh_cron is not a valid cron expression: '[]'\":3,\"Value error, refresh_cron is not a valid cron expression: '[{\\\"tags\\\":[\\\"a\\\"]}]'\":1,\"Value error, refresh_cron is not a valid cron expression: '\\\\u180e+37696768700444'\":1,\"Value error, refresh_cron is not a valid cron expression: 'all'\":2,\"Value error, refresh_cron is not a valid cron expression: 'all_strict'\":1,\"Value error, refresh_cron is not a valid cron expression: 'any'\":1,\"Value error, refresh_cron is not a valid cron expression: 'any_strict'\":1,\"Value error, refresh_cron is not a valid cron expression: 'bad cron'\":615,\"Value error, refresh_cron is not a valid cron expression: 'default'\":1,\"Value error, refresh_cron is not a valid cron expression: 'delta'\":2,\"Value error, refresh_cron is not a valid cron expression: 'exact'\":2,\"Value error, refresh_cron is not a valid cron expression: 'false'\":1,\"Value error, refresh_cron is not a valid cron expression: 'fuzzy'\":1,\"Value error, refresh_cron is not a valid cron expression: 'general'\":3,\"Value error, refresh_cron is not a valid cron expression: 'high'\":2,\"Value error, refresh_cron is not a valid cron expression: 'low'\":3,\"Value error, refresh_cron is not a valid cron expression: 'mid'\":4,\"Value error, refresh_cron is not a valid cron expression: 'not-json'\":1,\"Value error, refresh_cron is not a valid cron expression: 'null'\":5,\"Value error, refresh_cron is not a valid cron expression: 'observation'\":2,\"Value error, refresh_cron is not a valid cron expression: 'root'\":1,\"Value error, refresh_cron is not a valid cron expression: 't'\":2,\"Value error, refresh_cron is not a valid cron expression: 'tag'\":3,\"Value error, refresh_cron is not a valid cron expression: 'true'\":3,\"Value error, refresh_cron is not a valid cron expression: 'world'\":3,\"Value error, refresh_cron is not a valid cron expression: 'x'\":4,\"Value error, refresh_cron is not a valid cron expression: 'yes'\":1,\"Value error, refresh_cron is not a valid cron expression: '{\\\"k\\\":\\\"v\\\",}'\":2,\"Value error, refresh_cron is not a valid cron expression: '{\\\"k\\\":{\\\"n\\\":[1,2.5,null]}}'\":2,\"Value error, refresh_cron is not a valid cron expression: '{\\\"min_semantic\\\": 0.3}'\":2,\"Value error, refresh_cron is not a valid cron expression: '{\\\"mode\\\":\\\"delta\\\",\\\"budget\\\":\\\"high\\\"}'\":2,\"Value error, refresh_cron is not a valid cron expression: '{\\\"refresh_cron\\\":\\\"0 3 * * *\\\"}'\":3,\"Value error, refresh_cron is not a valid cron expression: '{\\\"start\\\":\\\"2024-01-01\\\"}'\":2,\"Value error, refresh_cron is not a valid cron expression: '{\\\"tags\\\":[\\\"a\\\"],\\\"match\\\":\\\"all\\\"}'\":2,\"Value error, refresh_cron is not a valid cron expression: '{}'\":1,\"Value error, refresh_cron is not a valid cron expression: 'Привет'\":3,\"Value error, refresh_cron is not a valid cron expression: '—'\":3,\"Value error, refresh_cron is not a valid cron expression: 'K'\":1,\"Value error, refresh_cron is not a valid cron expression: '🧠'\":2,\"Value error, value is not a valid tag group\":1930,\"accepted\":23677,\"cases\":200000,\"trigger accepted\":20365})\n=== RUN   TestOracle/BuildContentDict\n    oracle_test.go:505: oracle seed 12903415507826902786 (repeat with -oracle.seed=12903415507826902786)\n    oracle_test.go:552: 200000 cases, 0 mismatches, 0 accepted under P5-DV-12 (stats {})\n=== RUN   TestOracle/ParseTimestamp\n    oracle_test.go:505: oracle seed 16942884631643313073 (repeat with -oracle.seed=16942884631643313073)\n    oracle_test.go:552: 200000 cases, 0 mismatches, 0 accepted under P5-DV-12 (stats {})\n=== RUN   TestOracle/ValidateMentalModelInputs\n    oracle_test.go:505: oracle seed 9317412663162260273 (repeat with -oracle.seed=9317412663162260273)\n    oracle_test.go:552: 200000 cases, 0 mismatches, 0 accepted under P5-DV-12 (stats {})\n--- PASS: TestOracle (14.62s)\n    --- PASS: TestOracle/Validate (2.90s)\n    --- PASS: TestOracle/Trigger (7.33s)\n    --- PASS: TestOracle/BuildContentDict (0.63s)\n    --- PASS: TestOracle/ParseTimestamp (0.47s)\n    --- PASS: TestOracle/ValidateMentalModelInputs (0.25s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/args\t15.249s\n",
+  "summaries": [
+    {
+      "path": "out/inf8/p4-g47/summary.json",
+      "content": {
+        "mode": "prod",
+        "quick": false,
+        "caches": "on",
+        "cache_hybrid": false,
+        "bin": "/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/f4e848ef95ed0b828cb34366",
+        "bin_hsstress": "/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/566d1d4c02190a2ca79bd77f",
+        "commit": "114700bfb46643b173a0d136312729b4b93349de",
+        "commit_at_end": "bf1668c1ece150b2d8a96ab7aac5e115bdbe0d87",
+        "modified_tracked_files": 2,
+        "started": "2026-12-12T12:38:41Z",
+        "ended": "2026-12-12T13:07:44Z",
+        "passed": 1,
+        "failed": [],
+        "targets": [
+          {
+            "target": "G4.7",
+            "status": "pass",
+            "detail": "phase4: 3 runs; tests: 73 passed_all_runs: 72 baseline_passed_all_runs: 72; problems: none",
+            "seconds": 1742
+          }
+        ]
+      }
+    },
+    {
+      "path": "out/p3/gate-public/summary.json",
+      "content": {
+        "gates": [
+          {
+            "gate": "G3-A",
+            "status": "pass",
+            "detail": "20 top-level tests passed"
+          },
+          {
+            "gate": "G3-B",
+            "status": "pass",
+            "detail": "goldens regenerated unchanged; grid a: 1200 cases grid b: 1200 cases grid c: 160 cases "
+          },
+          {
+            "gate": "G3-C",
+            "status": "pass",
+            "detail": "1 top-level tests passed"
+          },
+          {
+            "gate": "G3-D-E1",
+            "status": "pass",
+            "detail": "python-go recall-E1/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 170 s"
+          },
+          {
+            "gate": "G3-D-E1-self",
+            "status": "pass",
+            "detail": "self recall-E1/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 209 s"
+          },
+          {
+            "gate": "G3-D-E2",
+            "status": "pass",
+            "detail": "python-go recall-E2/public-hnsw: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 177 s"
+          },
+          {
+            "gate": "G3-D-E2-self",
+            "status": "pass",
+            "detail": "self recall-E2/public-hnsw: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 223 s"
+          },
+          {
+            "gate": "G3-D-E3",
+            "status": "pass",
+            "detail": "python-go recall-E3/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 48613/48595, llm rows 4101/4101, 175 s"
+          },
+          {
+            "gate": "G3-D-E3-self",
+            "status": "pass",
+            "detail": "self recall-E3/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 48613/48613, llm rows 4101/4101, 227 s"
+          },
+          {
+            "gate": "G3-D-E4",
+            "status": "pass",
+            "detail": "python-go recall-E4/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 180 s"
+          },
+          {
+            "gate": "G3-D-E4-self",
+            "status": "pass",
+            "detail": "self recall-E4/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 226 s"
+          },
+          {
+            "gate": "G3-D-E5",
+            "status": "pass",
+            "detail": "python-go recall-E5/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 42404/42386, llm rows 4101/4101, 138 s"
+          },
+          {
+            "gate": "G3-D-E5-self",
+            "status": "pass",
+            "detail": "self recall-E5/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 42404/42404, llm rows 4101/4101, 188 s"
+          },
+          {
+            "gate": "G3-D-E5b",
+            "status": "pass",
+            "detail": "python-go recall-E5b/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 44219/44219, llm rows 4101/4101, 139 s"
+          },
+          {
+            "gate": "G3-D-E5b-self",
+            "status": "pass",
+            "detail": "self recall-E5b/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 44219/44219, llm rows 4101/4101, 185 s"
+          },
+          {
+            "gate": "G3-E",
+            "status": "pass",
+            "detail": "python-go recall-E1/public-noindex: 800 requests, deviated 1, bytes_diff_raw 0, sql 8930/8929, llm rows 781/781, 37 s"
+          },
+          {
+            "gate": "G3-F",
+            "status": "pass",
+            "detail": "4 top-level tests passed"
+          },
+          {
+            "gate": "G3-G",
+            "status": "pass",
+            "detail": "24 top-level tests passed"
+          },
+          {
+            "gate": "G3-H",
+            "status": "pass",
+            "detail": "7 top-level tests passed"
+          },
+          {
+            "gate": "G3-I",
+            "status": "pass",
+            "detail": "go-self recall-E1/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47140/47140, llm rows 4101/4101, 111 s"
+          },
+          {
+            "gate": "G3-J",
+            "status": "pass",
+            "detail": "1 top-level tests passed"
+          },
+          {
+            "gate": "G3-K",
+            "status": "pass",
+            "detail": "sdk-recall: proxy routed 9 requests to Python (retain/reflect), 14 to Go (12 recall), Python recall 0, Go 5xx 0"
+          },
+          {
+            "gate": "M3a-graph-order",
+            "status": "pass",
+            "detail": "1 top-level tests passed"
+          }
+        ],
+        "M3a": true,
+        "M3b_public": true,
+        "family": "P3.22 (MAC-ONLY)"
+      }
+    }
+  ]
+}

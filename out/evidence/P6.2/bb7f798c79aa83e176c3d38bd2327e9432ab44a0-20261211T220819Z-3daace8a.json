@@ -1,0 +1,36 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.2",
+  "command": [
+    "bin/golangci-lint",
+    "run",
+    "./internal/worker/...",
+    "./cmd/hindsight-api/...",
+    "./cmd/hsstress/...",
+    "./cmd/hsfakellm/..."
+  ],
+  "cwd": ".",
+  "head": "bb7f798c79aa83e176c3d38bd2327e9432ab44a0",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "bb7f798c79aa83e176c3d38bd2327e9432ab44a0",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-11T22:08:19Z",
+  "end": "2026-12-11T22:08:24Z",
+  "duration_s": 5,
+  "exit_code": 1,
+  "output_lines": 18,
+  "output_tail": "cmd/hindsight-api/worker_test.go:325:11: use of `time.Now` forbidden because \"server code reads time only through internal/clock\" (forbidigo)\n\tstart := time.Now()\n\t         ^\ncmd/hindsight-api/worker_test.go:329:10: use of `time.Since` forbidden because \"server code reads time only through internal/clock\" (forbidigo)\n\tif d := time.Since(start); d > 2*time.Second {\n\t        ^\ninternal/worker/worker_upstream_test.go:60:18: use of `time.Now` forbidden because \"server code reads time only through internal/clock\" (forbidigo)\n\tfor deadline := time.Now().Add(5 * time.Second); !p.IsShutdown(); time.Sleep(5 * time.Millisecond) {\n\t                ^\ninternal/worker/worker_upstream_test.go:61:6: use of `time.Now` forbidden because \"server code reads time only through internal/clock\" (forbidigo)\n\t\tif time.Now().After(deadline) {\n\t\t   ^\ninternal/worker/matrix_test.go:21:5: var updateMatrix is unused (unused)\nvar updateMatrix = flag.Bool(\"update-matrix\", false, \"rewrite the dispatch matrix golden from the Python oracle\")\n    ^\n5 issues:\n* forbidigo: 4\n* unused: 1\n",
+  "summaries": []
+}

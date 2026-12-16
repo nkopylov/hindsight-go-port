@@ -1,0 +1,31 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.22",
+  "command": [
+    "scripts/p5/invariants-python.sh"
+  ],
+  "cwd": ".",
+  "head": "a4cac899fdd6a683ccf412c31d7a5f2f661a3351",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "a4cac899fdd6a683ccf412c31d7a5f2f661a3351",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T21:27:39Z",
+  "end": "2026-12-12T21:58:00Z",
+  "duration_s": 1821,
+  "exit_code": 0,
+  "output_lines": 4,
+  "output_tail": "==> ========================= 122 tests collected in 0.55s =========================\n==> run 1/1\n============ 2 failed, 120 passed, 16 warnings in 485.86s (0:08:05) ============\ninvariants-python: 38 invariants, red: none\n",
+  "summaries": []
+}

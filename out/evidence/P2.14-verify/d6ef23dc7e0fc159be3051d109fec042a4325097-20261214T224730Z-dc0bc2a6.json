@@ -1,0 +1,72 @@
+{
+  "schema": "evidence/1",
+  "task": "P2.14-verify",
+  "command": [
+    "scripts/gate/gemini.sh",
+    "--only",
+    "checks",
+    "--out",
+    "runs/gg-checks"
+  ],
+  "cwd": ".",
+  "head": "d6ef23dc7e0fc159be3051d109fec042a4325097",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".venv-ref",
+    "harness/systest/.venv"
+  ],
+  "head_end": "d6ef23dc7e0fc159be3051d109fec042a4325097",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-14T22:47:30Z",
+  "end": "2026-12-14T23:34:10Z",
+  "duration_s": 2800,
+  "exit_code": 0,
+  "output_lines": 5,
+  "output_tail": "gemini: checks   goldens                  pass  45 goldens, 0 differ\ngemini: checks   request-goldens          pass  check: ok\ngemini: checks   unit                     pass  ok  \tgithub.com/nkopylov/hindsight-go-port/internal/harness/replay\t5.670s\ngemini: checks   oracle                   pass  ok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/gemini\t42.559s\ngemini: 4/4 pass, summary runs/gg-checks/summary.json\n",
+  "summaries": [
+    {
+      "path": "runs/gg-checks/summary.json",
+      "content": {
+        "gate": "gemini",
+        "head": "d6ef23dc7e0fc159be3051d109fec042a4325097",
+        "total": 4,
+        "failed": 0,
+        "results": [
+          {
+            "group": "checks",
+            "name": "goldens",
+            "status": "pass",
+            "detail": "45 goldens, 0 differ"
+          },
+          {
+            "group": "checks",
+            "name": "request-goldens",
+            "status": "pass",
+            "detail": "check: ok"
+          },
+          {
+            "group": "checks",
+            "name": "unit",
+            "status": "pass",
+            "detail": "ok  \tgithub.com/nkopylov/hindsight-go-port/internal/harness/replay\t5.670s"
+          },
+          {
+            "group": "checks",
+            "name": "oracle",
+            "status": "pass",
+            "detail": "ok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/gemini\t42.559s"
+          }
+        ]
+      }
+    }
+  ]
+}

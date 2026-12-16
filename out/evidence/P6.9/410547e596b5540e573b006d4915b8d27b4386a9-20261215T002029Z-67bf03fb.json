@@ -1,0 +1,36 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.9",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "deploy/familyclaw/test/invariants-copy.sh",
+    "--fetch"
+  ],
+  "cwd": ".",
+  "head": "410547e596b5540e573b006d4915b8d27b4386a9",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "410547e596b5540e573b006d4915b8d27b4386a9",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-15T00:20:29Z",
+  "end": "2026-12-15T00:20:59Z",
+  "duration_s": 30,
+  "exit_code": 0,
+  "output_lines": 16,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 18031, \"since\": \"2026-12-15T00:50:53+0100\", \"cwd\": \"/private/tmp/hs-vdf41\", \"cmd\": \"scripts/gate/hybrid.sh --out out/hybrid\"}\nheavy:   token 1: {\"pid\": 45670, \"since\": \"2026-12-15T01:17:00+0100\", \"cwd\": \"/private/tmp/hs-vdf41\", \"cmd\": \"out/bin-after/hsstress handover8 --go-bin out/bin-after/hindsight-api --only M5-go-py,M5-py-go,W3-go-py,W3-py-go,W4-go-py,W4-py-go,X1 --out out/h8-kill-2\"}\nheavy: token 1 acquired after 3 s\nfamilyclaw-copy: fetched familyclaw-p69-20261215T002032Z.dump (968878 bytes) and the production catalog fingerprint\nfamilyclaw-copy: rows: banks 1, memory_units 119, documents 5, chunks 38, entities 92, async_operations 27, llm_requests 9\nfamilyclaw-copy: 0 failed\ninvariants-copy: memory_units 119, async_operations 27, active 0\n  hindsight: exit 0, 37 invariants: 37 pass, 0 fail, 0 warn, 0 info, 0 skipped (quiescent)\nPASS copy as restored: exit 0\n  broken_queue: exit 1, 37 invariants: 31 pass, 1 fail, 0 warn, 0 info, 5 skipped (queue busy); rows: queue_i1_processing_owned=1\nPASS a processing row without a worker: exit 1, queue_i1 1 row, the quiescent set skipped\n  broken_links: exit 1, 37 invariants: 35 pass, 1 fail, 0 warn, 1 info, 0 skipped (quiescent); rows: links_semantic_self_max_one=1\nPASS two semantic self-links of one unit: exit 1, links_semantic_self_max_one 1 row\nPASS every session was read-only (no writes in the server log)\ninvariants-copy: 0 failed\n",
+  "summaries": []
+}

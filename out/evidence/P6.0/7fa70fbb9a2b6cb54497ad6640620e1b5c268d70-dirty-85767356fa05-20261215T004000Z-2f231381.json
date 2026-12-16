@@ -1,0 +1,55 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.0",
+  "command": [
+    "scripts/p6/preflight-diff.sh"
+  ],
+  "cwd": ".",
+  "head": "7fa70fbb9a2b6cb54497ad6640620e1b5c268d70",
+  "dirty": true,
+  "diff_sha256": "85767356fa053fe01e72b2b20a5fbc873e5015fd4ada5189022b25d835fcc926",
+  "changed_paths": [
+    "corpus/README.md",
+    "docs/port-map.tsv",
+    "internal/configresolver/resolver.go",
+    "internal/harness/fakellm/extract.go",
+    "internal/harness/fakellm/fakellm_test.go",
+    "internal/llm/providers/providers.go",
+    "internal/retain/runtime/runtime.go",
+    "scripts/harness/retain_recordings.py"
+  ],
+  "untracked_paths": [
+    "corpus/retain-modes/",
+    "docs/reports/phase-6/P6.0.md",
+    "hindsight-api",
+    "internal/llm/none/",
+    "out/"
+  ],
+  "head_end": "7fa70fbb9a2b6cb54497ad6640620e1b5c268d70",
+  "dirty_end": true,
+  "diff_sha256_end": "85767356fa053fe01e72b2b20a5fbc873e5015fd4ada5189022b25d835fcc926",
+  "changed_paths_end": [
+    "corpus/README.md",
+    "docs/port-map.tsv",
+    "internal/configresolver/resolver.go",
+    "internal/harness/fakellm/extract.go",
+    "internal/harness/fakellm/fakellm_test.go",
+    "internal/llm/providers/providers.go",
+    "internal/retain/runtime/runtime.go",
+    "scripts/harness/retain_recordings.py"
+  ],
+  "untracked_paths_end": [
+    "corpus/retain-modes/",
+    "docs/reports/phase-6/P6.0.md",
+    "hindsight-api",
+    "internal/llm/none/",
+    "out/"
+  ],
+  "start": "2026-12-15T00:40:00Z",
+  "end": "2026-12-15T00:40:02Z",
+  "duration_s": 2,
+  "exit_code": 0,
+  "output_lines": 89,
+  "output_tail": "host.arch=x86_64\nhost.os=Ubuntu 24.04.5 LTS\nhost.cpus=2\nhost.mem_total_mb=3814\nhost.swap_total_mb=2047\ninfo.mem_available_mb=2048\ninfo.disk_avail_root=34G\naccess.ssh_user=root\naccess.openclaw_sudo_nopasswd_all=yes\naccess.openclaw_linger=yes\nunit.hindsight.state=enabled/active\nunit.hindsight.user=openclaw\nunit.hindsight.workdir=/home/openclaw/.hindsight-server\nunit.hindsight.memory_max=1677721600\ninfo.unit.hindsight.memory_current=498483200\nunit.hindsight-go.state=enabled/active\nunit.hindsight-go.user=openclaw\nunit.hindsight-go.workdir=/home/openclaw/.hindsight-go\nunit.hindsight-go.memory_max=419430400\ninfo.unit.hindsight-go.memory_current=55754752\nunit.hsfront.state=enabled/active\nunit.hsfront.user=openclaw\nunit.hsfront.workdir=\nunit.hsfront.memory_max=infinity\ninfo.unit.hsfront.memory_current=4440064\nunit.hermes-gateway.state=enabled/active\nunit.hermes-gateway.user=openclaw\nunit.hermes-gateway.workdir=/home/openclaw/.hermes\nunit.hermes-gateway.memory_max=infinity\ninfo.unit.hermes-gateway.memory_current=702914560\nunit.hermes-dashboard.state=enabled/active\nunit.hermes-dashboard.user=openclaw\nunit.hermes-dashboard.workdir=/home/openclaw\nunit.hermes-dashboard.memory_max=infinity\ninfo.unit.hermes-dashboard.memory_current=192020480\nunit.hindsight.exec=/home/openclaw/.hindsight-server/venv/bin/hindsight-api\nunit.hindsight.envfiles=/home/openclaw/.hindsight-server/env,/etc/systemd/system/hindsight.service.d/hybrid-port.env\nunit.hindsight.dropins=/etc/systemd/system/hindsight.service.d/hybrid-port.conf\nunit.hindsight.kill_mode=control-group\nunit.hermes-gateway.user_unit_enabled=disabled\npython.dotenv=absent\npython.env_names=HF_HOME,HINDSIGHT_API_EMBEDDINGS_OPENROUTER_MODEL,HINDSIGHT_API_EMBEDDINGS_PROVIDER,HINDSIGHT_API_ENABLE_RERANKING,HINDSIGHT_API_ENABLE_TEXT_SEARCH,HINDSIGHT_API_HOST,HINDSIGHT_API_LLM_API_KEY,HINDSIGHT_API_LLM_MODEL,HINDSIGHT_API_LLM_PROVIDER,HINDSIGHT_API_PORT,HINDSIGHT_API_QUERY_ANALYZER_LANGUAGES,HINDSIGHT_API_RERANKER_PROVIDER\npython.env.HINDSIGHT_API_HOST=127.0.0.1\npython.env.HINDSIGHT_API_PORT=8888\npython.env.HINDSIGHT_API_LLM_PROVIDER=openrouter\npython.env.HINDSIGHT_API_LLM_MODEL=openai/gpt-6-luna\npython.env.HINDSIGHT_API_EMBEDDINGS_PROVIDER=openrouter\npython.env.HINDSIGHT_API_EMBEDDINGS_OPENROUTER_MODEL=openai/text-embedding-3-small\npython.env.HINDSIGHT_API_RERANKER_PROVIDER=flashrank\npython.env.HINDSIGHT_API_ENABLE_RERANKING=false\npython.env.HINDSIGHT_API_ENABLE_TEXT_SEARCH=false\npython.env.HINDSIGHT_API_QUERY_ANALYZER_LANGUAGES=en,ru,de\npython.env.HINDSIGHT_API_DATABASE_URL=\npython.env.HF_HOME=/home/openclaw/.hindsight-server/hf-cache\ngo.env_names=GOMEMLIMIT,HINDSIGHT_API_DATABASE_URL,HINDSIGHT_API_DB_POOL_MAX_SIZE,HINDSIGHT_API_DB_POOL_MIN_SIZE,HINDSIGHT_API_PORT,HINDSIGHT_API_WORKER_ID,HINDSIGHT_GO_SERVE_MCP,HINDSIGHT_GO_WORKER_CLAIM_PORTED_ONLY\ngo.release=releases/c40e053be34d\ngo.worker_env=absent\npython.version=Python 3.12.3\npython.freeze_count=187\npython.freeze_sha256=6b89b6382fe52da6\npython.hindsight_api_slim=1.3.0\npython.pg0_embedded=0.18.1\npg0.binary=/home/openclaw/.hindsight-server/venv/lib/python3.12/site-packages/pg0/bin/pg0\npg0.binary_version=pg0 0.18.1\npg0.on_path=no\npg0.installation=18.7.0\npg0.instances=hindsight\npg0.instance_port=5432\npg0.postmaster_user=openclaw\npg0.postmaster_ppid=1\npg0.postmaster_cgroup=/system.slice/hindsight.service\npg0.postmaster_fsync_off=yes\ninfo.postgres_rss_kb=296564\ndb.server_version=18.7\ndb.alembic=kbtok1a2b3c4\ndb.schemas=public\ndb.extensions=btree_gin 1.3,pg_trgm 1.6,plpgsql 1.0,vector 0.8.7\ninfo.db.banks=1\ninfo.db.memory_units=119\ninfo.db.mental_models=0\ninfo.db.webhooks=0\nhermes.plugin_version=1.2.4\nhermes.plugin_sha=f14cc1eb5624\nhermes.hindsight_client=1.3.0\nhermes.api_url=http://127.0.0.1:8888\nhermes.config_keys=api_url,bank_id,mode,recall_budget,recall_indicator,recall_types,retain_indicator,timeout\nhermes.plugins_auto_apply=unset\nhermes.hindsight_mcp_server=0\npreflight-diff: every baseline fact unchanged (75 keys)\n",
+  "summaries": []
+}

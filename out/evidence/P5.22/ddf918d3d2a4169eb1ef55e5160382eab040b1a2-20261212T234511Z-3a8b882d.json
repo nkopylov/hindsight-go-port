@@ -1,0 +1,49 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.22",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/p5/scripted.sh"
+  ],
+  "cwd": ".",
+  "head": "ddf918d3d2a4169eb1ef55e5160382eab040b1a2",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "71a99993d5c7da224e15f7e97073c4b8363b8e52",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T23:45:11Z",
+  "end": "2026-12-13T00:05:33Z",
+  "duration_s": 1222,
+  "exit_code": 0,
+  "output_lines": 3173,
+  "output_tail": "== /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/scripted/run-02/R15-llm-errors (R15-llm-errors, replay)\n     waiting: proxy_quiet=true busy=[]\n   01-retain-1\n     waiting: proxy_quiet=true busy=[retain/pending batch_retain/pending]\n     waiting: proxy_quiet=false busy=[retain/processing batch_retain/pending]\n     waiting: proxy_quiet=false busy=[consolidation/processing]\n     waiting: proxy_quiet=true busy=[]\n   02-retain-2\n     waiting: proxy_quiet=true busy=[batch_retain/pending retain/pending]\n     waiting: proxy_quiet=false busy=[consolidation/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   03-retain-3\n     waiting: proxy_quiet=true busy=[batch_retain/pending retain/pending]\n     waiting: proxy_quiet=false busy=[consolidation/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   04-reflect-retry\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   05-reflect-overflow\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   06-dump\n   07-invariants\n     waiting: proxy_quiet=true busy=[]\n== /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/scripted/run-02/R16-embedding-fails (R16-embedding-fails, replay)\n     waiting: proxy_quiet=true busy=[]\n   01-retain-1\n     waiting: proxy_quiet=true busy=[retain/pending batch_retain/pending]\n     waiting: proxy_quiet=false busy=[retain/processing batch_retain/pending]\n     waiting: proxy_quiet=false busy=[consolidation/processing]\n     waiting: proxy_quiet=true busy=[]\n   02-retain-2\n     waiting: proxy_quiet=true busy=[batch_retain/pending retain/pending]\n     waiting: proxy_quiet=false busy=[consolidation/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   03-retain-3\n     waiting: proxy_quiet=true busy=[retain/pending batch_retain/pending]\n     waiting: proxy_quiet=false busy=[consolidation/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   04-reflect-embedding-fails\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   05-dump\n   06-invariants\n     waiting: proxy_quiet=true busy=[]\n== /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/scripted/run-02/R17-tags (R17-tags, replay)\n     waiting: proxy_quiet=true busy=[]\n   01-retain-1\n     waiting: proxy_quiet=true busy=[retain/pending batch_retain/pending]\n     waiting: proxy_quiet=false busy=[retain/processing batch_retain/pending]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   02-retain-2\n     waiting: proxy_quiet=true busy=[batch_retain/pending retain/pending]\n     waiting: proxy_quiet=false busy=[consolidation/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   03-retain-3\n     waiting: proxy_quiet=true busy=[retain/pending batch_retain/pending]\n     waiting: proxy_quiet=false busy=[retain/processing batch_retain/pending]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   04-reflect-tags\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   05-reflect-tag-groups\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   06-reflect-world-only\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   07-dump\n   08-invariants\n     waiting: proxy_quiet=true busy=[]\n== /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/scripted/run-02/R18-output-language (R18-output-language, replay)\n     waiting: proxy_quiet=true busy=[]\n   01-retain-1\n     waiting: proxy_quiet=true busy=[retain/pending batch_retain/pending]\n     waiting: proxy_quiet=false busy=[retain/processing batch_retain/pending]\n     waiting: proxy_quiet=false busy=[consolidation/processing]\n     waiting: proxy_quiet=true busy=[]\n   02-retain-2\n     waiting: proxy_quiet=true busy=[retain/pending batch_retain/pending]\n     waiting: proxy_quiet=false busy=[consolidation/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   03-retain-3\n     waiting: proxy_quiet=true busy=[batch_retain/pending retain/pending]\n     waiting: proxy_quiet=false busy=[consolidation/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   04-restart_server\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   05-reflect-de\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   06-dump\n   07-invariants\n     waiting: proxy_quiet=true busy=[]\n== /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/scripted/run-02/R19-mission-disposition (R19-mission-disposition, replay)\n     waiting: proxy_quiet=true busy=[]\n   01-create-bank\n     waiting: proxy_quiet=true busy=[]\n   02-retain-1\n     waiting: proxy_quiet=true busy=[retain/pending batch_retain/pending]\n     waiting: proxy_quiet=false busy=[retain/processing batch_retain/pending]\n     waiting: proxy_quiet=false busy=[consolidation/processing]\n     waiting: proxy_quiet=true busy=[]\n   03-retain-2\n     waiting: proxy_quiet=true busy=[batch_retain/pending retain/pending]\n     waiting: proxy_quiet=false busy=[consolidation/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   04-retain-3\n     waiting: proxy_quiet=true busy=[batch_retain/pending retain/pending]\n     waiting: proxy_quiet=false busy=[consolidation/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   05-reflect-mission\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   06-dump\n   07-invariants\n     waiting: proxy_quiet=true busy=[]\n== /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/scripted/run-02/R20-missing-bank (R20-missing-bank, replay)\n     waiting: proxy_quiet=true busy=[]\n   01-reflect-missing-bank\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   02-dump\n   03-invariants\n     waiting: proxy_quiet=true busy=[]\n== /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/scripted/run-02/R21-pending-consolidation (R21-pending-consolidation, replay)\n     waiting: proxy_quiet=true busy=[]\n   01-restart_server\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   02-retain-1\n     waiting: proxy_quiet=true busy=[retain/pending batch_retain/pending]\n     waiting: proxy_quiet=false busy=[retain/processing batch_retain/pending]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   03-retain-2\n     waiting: proxy_quiet=true busy=[batch_retain/pending retain/pending]\n     waiting: proxy_quiet=false busy=[batch_retain/pending retain/processing]\n     waiting: proxy_quiet=true busy=[]\n   04-retain-3\n     waiting: proxy_quiet=true busy=[retain/pending batch_retain/pending]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   05-reflect-pending\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   06-dump\n   07-invariants\n     waiting: proxy_quiet=true busy=[]\nidentical: true, misses: 0, runs: 72, pairs: 36\nreport: /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/scripted/report.json\nM01: ok\nM02: ok\nM03: ok\nM04: ok\nM05: ok\nM06: ok\nM07: ok\nM08: ok\nM09: ok\nM10: ok\nM11: ok\nM12: ok\nM14: ok\nM15: ok\nM16: ok\nR01: ok\nR02: ok\nR03: ok\nR04: ok\nR05: ok\nR06: ok\nR07: ok\nR08: ok\nR09: ok\nR10: ok\nR11: ok\nR12: ok\nR13: ok\nR14: ok\nR15: ok\nR16: ok\nR17: ok\nR18: ok\nR19: ok\nR20: ok\nR21: ok\n36/36 ok\n",
+  "summaries": [
+    {
+      "path": "runs/p5/gate-5a/summary.json",
+      "content": {
+        "gates": [
+          {
+            "gate": "G5.3",
+            "status": "pass",
+            "detail": "23 green on Go, 0 pending and green in the hybrid (none)"
+          }
+        ],
+        "passed": 1,
+        "failed": [],
+        "oracle_n_override": null
+      }
+    }
+  ]
+}

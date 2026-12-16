@@ -1,0 +1,53 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.17a",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "deploy/familyclaw/test/drill.sh",
+    "--dump",
+    "out/p617a-private/familyclaw-copy.dump"
+  ],
+  "cwd": ".",
+  "head": "6a4c8bb743f70e7eb9adf5926399c902a8036edf",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "6a4c8bb743f70e7eb9adf5926399c902a8036edf",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-15T01:21:26Z",
+  "end": "2026-12-15T01:22:36Z",
+  "duration_s": 70,
+  "exit_code": 0,
+  "output_lines": 37,
+  "output_tail": "PASS pure Python on :8888 serves the family copy (bank family, 119 memory units)\nPASS install.sh: hybrid\nPASS status.sh --expect hybrid; pg0 in hindsight.service\nPASS the family copy re-embedded with hsfakellm (re-embedded 119 memory units)\nPASS hybrid: 133 recalls answered, 87 with results\nPASS cutover.sh: exit 0 (downtime_s 2.3)\nPASS status.sh --expect go-only: Go on :8888 owns the only postmaster, Python and hsfront disabled\nPASS the Python venv and its unit stay on disk\nPASS go-only: recall answers equal the hybrid's (0 differ)\nPASS kill -9 of Go: a new Go owns pg0 again\nPASS kill -9 of the postmaster: Go saw it, exited and came back with pg0\nPASS the kills lost no row\nPASS after the kills: recall answers equal the hybrid's (0 differ)\nPASS canary.sh in go-only: Go retain, consolidation, refresh; bank deleted\nPASS backup in go-only: hindsight-20261215T012215Z-daily.dump, pg_restore --list ok\nPASS reboot: go-only again, Go started pg0 itself\nPASS reboot: the shutdown stopped Postgres cleanly\nPASS after the reboot: recall answers equal the hybrid's (0 differ)\nPASS restore.sh: exit 0, the old instance kept aside\nPASS status.sh --expect go-only after the restore\nPASS the restored instance has the backup's row counts\nPASS after the restore: recall answers equal the hybrid's (0 differ)\nPASS invariants on the restored database\nPASS rollback-to-hybrid.sh: exit 0\nPASS status.sh --expect hybrid; pg0 in hindsight.service again\nPASS Python after the return: no migration, no dimension mismatch\nPASS back in the hybrid: recall answers equal the hybrid's (0 differ)\nPASS no sample saw two postmasters on the data directory (284 samples)\n  downtime_s  install\t4.1\n  downtime_s  cutover\t1.4\n  downtime_s  kill-go\t6.5\n  downtime_s  kill-postmaster\t6.2\n  downtime_s  reboot\t1.2\n  downtime_s  restore\t3.7\n  downtime_s  to-hybrid\t6.6\nPASS downtime of the cutover and of the return to the hybrid at most 60 s\ndrill: 0 failed of 29 checks (summary /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p617a-drill/summary.json)\n",
+  "summaries": [
+    {
+      "path": "out/p617a-drill/summary.json",
+      "content": {
+        "ok": true,
+        "checks": 29,
+        "failed": 0,
+        "downtime_s": {
+          "install": 4.1,
+          "cutover": 1.4,
+          "kill-go": 6.5,
+          "kill-postmaster": 6.2,
+          "reboot": 1.2,
+          "restore": 3.7,
+          "to-hybrid": 6.6
+        }
+      }
+    }
+  ]
+}

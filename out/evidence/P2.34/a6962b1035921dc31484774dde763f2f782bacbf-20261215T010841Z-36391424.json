@@ -1,0 +1,40 @@
+{
+  "schema": "evidence/1",
+  "task": "P2.34",
+  "command": [
+    "python3",
+    "-I",
+    "scripts/harness/retain_recordings.py",
+    "--check"
+  ],
+  "cwd": ".",
+  "head": "a6962b1035921dc31484774dde763f2f782bacbf",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "harness/systest/.venv"
+  ],
+  "head_end": "a6962b1035921dc31484774dde763f2f782bacbf",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "harness/systest/.venv"
+  ],
+  "start": "2026-12-15T01:08:41Z",
+  "end": "2026-12-15T01:08:41Z",
+  "duration_s": 0,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "106 scenarios up to date\n",
+  "summaries": []
+}

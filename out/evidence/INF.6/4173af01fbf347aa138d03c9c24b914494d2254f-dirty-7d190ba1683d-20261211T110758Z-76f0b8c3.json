@@ -1,0 +1,47 @@
+{
+  "schema": "evidence/1",
+  "task": "INF.6",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "scripts/harness/build.sh",
+    "--verify"
+  ],
+  "cwd": ".",
+  "head": "4173af01fbf347aa138d03c9c24b914494d2254f",
+  "dirty": true,
+  "diff_sha256": "7d190ba1683d942dab4165921305cb537b8f0bbdd3d13156b73b2848e129ca1b",
+  "changed_paths": [
+    "docs/reports/phase-4.md",
+    "docs/reports/phase-4/P4.34.md",
+    "scripts/gate/hybrid-live.sh",
+    "scripts/harness/build.sh",
+    "scripts/harness/prune-caches.sh"
+  ],
+  "untracked_paths": [
+    "docs/reports/infra/INF.2.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "4173af01fbf347aa138d03c9c24b914494d2254f",
+  "dirty_end": true,
+  "diff_sha256_end": "7d190ba1683d942dab4165921305cb537b8f0bbdd3d13156b73b2848e129ca1b",
+  "changed_paths_end": [
+    "docs/reports/phase-4.md",
+    "docs/reports/phase-4/P4.34.md",
+    "scripts/gate/hybrid-live.sh",
+    "scripts/harness/build.sh",
+    "scripts/harness/prune-caches.sh"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/infra/INF.2.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-11T11:07:58Z",
+  "end": "2026-12-11T11:08:06Z",
+  "duration_s": 8,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "build.sh: verify: /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/0f3a2949e75f7cab0cb62586 equals a fresh build (13 binaries)\n",
+  "summaries": []
+}

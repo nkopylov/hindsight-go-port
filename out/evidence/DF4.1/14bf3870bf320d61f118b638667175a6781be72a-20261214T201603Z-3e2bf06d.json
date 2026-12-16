@@ -1,0 +1,33 @@
+{
+  "schema": "evidence/1",
+  "task": "DF4.1",
+  "command": [
+    "deploy/familyclaw/test/lint.sh"
+  ],
+  "cwd": ".",
+  "head": "14bf3870bf320d61f118b638667175a6781be72a",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "14bf3870bf320d61f118b638667175a6781be72a",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-14T20:16:03Z",
+  "end": "2026-12-14T20:16:05Z",
+  "duration_s": 2,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "lint: shellcheck clean\n",
+  "summaries": []
+}

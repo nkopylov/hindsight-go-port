@@ -1,0 +1,73 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.2",
+  "command": [
+    "scripts/gate/phase2-mock.sh",
+    "--only",
+    "R01,R02,R15,R44,R52",
+    "--out",
+    "out/p62/mock"
+  ],
+  "cwd": ".",
+  "head": "bb7f798c79aa83e176c3d38bd2327e9432ab44a0",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "bb7f798c79aa83e176c3d38bd2327e9432ab44a0",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-11T22:20:11Z",
+  "end": "2026-12-11T22:22:32Z",
+  "duration_s": 140,
+  "exit_code": 0,
+  "output_lines": 6,
+  "output_tail": "phase2-mock: R01-short-en-sync                  pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R02-short-ru                       pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R15-append-fold-x3-de              pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R44-hermes-session-ru              pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R52-async-payload                  pass  python control identical; go equal\nphase2-mock: 5/5 scenarios green, 0 failed, 0 pending (summary out/p62/mock/summary.json)\n",
+  "summaries": [
+    {
+      "path": "out/p62/mock/summary.json",
+      "content": {
+        "profile": "exact-retain-mock",
+        "scenarios": 5,
+        "passed": 5,
+        "failed": [],
+        "pending": [],
+        "results": [
+          {
+            "scenario": "R01-short-en-sync",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R02-short-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R15-append-fold-x3-de",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R44-hermes-session-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R52-async-payload",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          }
+        ]
+      }
+    }
+  ]
+}

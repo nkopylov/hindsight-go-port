@@ -1,0 +1,51 @@
+{
+  "schema": "evidence/1",
+  "task": "P4.13",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/767599746d0fc380f03c148f/hsrun",
+    "run",
+    "--server",
+    "go",
+    "--go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/767599746d0fc380f03c148f/hindsight-api",
+    "--profile",
+    "exact-queue",
+    "--scenario",
+    "M03-cron-refresh,M03b-cron-refresh-submits",
+    "--out",
+    "out/p413b/go",
+    "--drop-pgdata"
+  ],
+  "cwd": ".",
+  "head": "94949a686761714586854f10b14a49e67645c9cd",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "docs/reports/phase-4/P4.13.md",
+    "hindsight-api",
+    "out/",
+    "tools/mcpcapture/"
+  ],
+  "head_end": "94949a686761714586854f10b14a49e67645c9cd",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/phase-4/P4.13.md",
+    "hindsight-api",
+    "out/",
+    "tools/mcpcapture/"
+  ],
+  "start": "2026-12-12T10:36:05Z",
+  "end": "2026-12-12T10:36:53Z",
+  "duration_s": 48,
+  "exit_code": 2,
+  "output_lines": 64,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 90734, \"since\": \"2026-12-12T11:36:04+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/767599746d0fc380f03c148f/hsrun repeat --server python --runs 2 --invariants-each-step --profile exact-queue --mode replay --recordings recordings --drop-pgdata --scenario Q04-non-retryable-auth --out /Users/dev/joy/hin\"}\nheavy:   token 1: {\"pid\": 96220, \"since\": \"2026-12-12T11:36:05+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/p3/gate.sh public\"}\nheavy: token 0 acquired after 47 s\nflag provided but not defined: -go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/767599746d0fc380f03c148f/hindsight-api\nUsage of run:\n  -budget-ledger string\n    \tspend ledger shared by all paid runs (default \"/Users/dev/.config/hindsight-go-port/spend.json\")\n  -budget-usd float\n    \trecord modes against a paid (non-loopback) upstream: spend cap in USD, required (default $HSRUN_BUDGET_USD)\n  -cache string\n    \tresult cache directory (INF.2; INF.4: --server go and hybrid with --go-bin and --front-bin), off when empty; the gates pass /Users/dev/.cache/hindsight-go-port/runcache\n  -cache-key\n    \tprint the cache key and its inputs as JSON and exit\n  -cache-verify int\n    \ton a cache hit, also run N randomly chosen scenarios fresh and fail unless each equals its cached run (compare with SQL, 0 misses; record modes: same fixtures)\n  -corpus string\n    \tfixture corpus under the root (default: the scenario's corpus, else smoke)\n  -drop-pgdata\n    \tdelete each run's pgdata/ after its final dump (comparisons read only run.json, steps and dumps)\n  -front-bin string\n    \t--server hybrid: the hsfront binary (default: go build ./cmd/hsfront)\n  -go-bin string\n    \t--server go or hybrid: the server binary (default: go build ./cmd/hindsight-api)\n  -hybrid-go-claim string\n    \t--server hybrid: the Go worker claims worker.PortedOnly (ported) or every type it executes, consolidation included (executable: --go-bin built with -tags hsstress) (default \"ported\")\n  -invariants-each-step\n    \talso run the invariants after every step that ends quiescent (G4.6)\n  -llm-reply-delay duration\n    \thsreplay chat reply delay (H-4) (default 150ms)\n  -mode string\n    \tproxy mode: record | replay | replay-or-record (default: record for a MockLLM or fake-upstream profile, else replay)\n  -no-cache\n    \tbypass the result cache (also HS_NO_CACHE=1)\n  -out string\n    \toutput directory, recreated (required)\n  -permute-insert-order string\n    \trefpatch proof only: reverse | perm:<seed> row order of every memory_units and memory_links insert batch\n  -pg-locale string\n    \tinitdb locale (default \"en_US.UTF-8\")\n  -profile string\n    \tenv profile in harness/profiles (default \"exact-mock\")\n  -python-hash-seed string\n    \trefpatch proof only: PYTHONHASHSEED for the reference instead of the profile's (RP-1)\n  -queries string\n    \trecall query sets (corpus/queries/*.yaml, corpus/private/queries.yaml), comma-separated: their queries of each scenario run as extra steps at its end\n  -quiesce-timeout duration\n    \tlimit of one quiescence wait (monotonic clock) (default 10m0s)\n  -recordings string\n    \tfixture root (default: <out>/fixtures for a MockLLM or fake-upstream profile, else recordings)\n  -reply-order string\n    \thsreplay: reverse | perm:<seed>\n  -reverse-unordered string\n    \trefpatch proof only: comma list of spreading (rows of recall's temporal spreading query) | obs-sources (each observation's source ids as recall reads them), handed to the reference reversed\n  -scenario string\n    \tscenario files or corpus names (S13 or S13-...), comma-separated (required)\n  -seed string\n    \tpg_dump -Fc archive restored into each run's database before the first server start\n  -server string\n    \tserver under test: python | go | hybrid (hsfront -> Go, 501 -> Python; both workers) (default \"python\")\n  -upstream string\n    \tupstream for record modes: fake (in-process hsfakellm), devstub or an OpenAI-compatible base URL (default: the profile's HSRUN_UPSTREAM, devstub for a MockLLM profile, else https://openrouter.ai/api/v1)\n  -upstream-key-env string\n    \tenv var with the upstream API key (default \"OPENROUTER_API_KEY\")\n",
+  "summaries": []
+}

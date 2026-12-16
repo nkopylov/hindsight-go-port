@@ -1,0 +1,35 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.36",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "out/p536/lat.sh",
+    "out/p536/before",
+    "out/p536/before.json"
+  ],
+  "cwd": ".",
+  "head": "fd4cebd6526c0871d8e8fb7692536aaf29333eca",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "fd4cebd6526c0871d8e8fb7692536aaf29333eca",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-13T14:37:05Z",
+  "end": "2026-12-13T14:39:40Z",
+  "duration_s": 155,
+  "exit_code": 0,
+  "output_lines": 5,
+  "output_tail": "pair: side A python http://127.0.0.1:54799 (db postgresql://hindsight@127.0.0.1:54632/hindsight)\npair: side B go http://127.0.0.1:55868 (db postgresql://hindsight@127.0.0.1:55653/hindsight)\n{\"A\": {\"retain\": {\"min\": 90, \"p50\": 145, \"max\": 321}, \"dry-run\": {\"min\": 4, \"p50\": 5, \"max\": 81}, \"reflect\": {\"min\": 123, \"p50\": 444, \"max\": 1101}}, \"B\": {\"retain\": {\"min\": 507, \"p50\": 510, \"max\": 601}, \"dry-run\": {\"min\": 502, \"p50\": 504, \"max\": 506}, \"reflect\": {\"min\": 502, \"p50\": 508, \"max\": 1209}}}\npair: exit 0, 138 s (/var/folders/b6/4bmn1sd13tbdxhj1gk5jbfjc0000gn/T/tmp.zwrXww754L/pair/pair.json)\nout/p536/lat.sh: line 13: 89035 Terminated: 15          \"$py\" -I harness/scripted/run_stub.py --rulebook harness/scripted/rulebooks/sdk.py --port \"$port\" --log-dir \"$d\" > \"$d/stdout.log\" 2>&1\n",
+  "summaries": []
+}

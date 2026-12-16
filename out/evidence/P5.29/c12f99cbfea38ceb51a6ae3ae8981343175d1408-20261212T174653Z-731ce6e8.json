@@ -1,0 +1,37 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.29",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/p5/mcp-systest.sh",
+    "--runs",
+    "2"
+  ],
+  "cwd": ".",
+  "head": "c12f99cbfea38ceb51a6ae3ae8981343175d1408",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "docs/reports/phase-5/P5.30.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "c12f99cbfea38ceb51a6ae3ae8981343175d1408",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "docs/reports/phase-5/P5.30.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T17:46:53Z",
+  "end": "2026-12-12T17:47:59Z",
+  "duration_s": 66,
+  "exit_code": 0,
+  "output_lines": 23,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 94506, \"since\": \"2026-12-12T18:46:52+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"env P5_PAGES_OUT=runs/p5/pages-httpdiff-self scripts/p5/pages-httpdiff.sh python,python\"}\nheavy:   token 1: {\"pid\": 2776, \"since\": \"2026-12-12T18:45:01+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p530/bin2/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p530/bin2/hindsight-api --queries testdata/recall/queries/public.jsonl --out out/p530/p3-gate/E4-self --self --pro\"}\nheavy: token 0 acquired after 27 s\n==> ========================== 4 tests collected in 0.07s ==========================\n==> run 1/2\n========================= 2 failed, 2 passed in 9.40s ==========================\n==> run 2/2\n========================= 2 failed, 2 passed in 6.47s ==========================\n{\n \"baseline\": \"baselines/python-1.3.0/systest.json\",\n \"runs\": 2,\n \"tests\": 4,\n \"skipped\": 0,\n \"passed_all_runs\": 2,\n \"race_failures_tolerated\": [],\n \"baseline_passed_all_runs\": 2,\n \"tests_with_invariant_violations\": {\n  \"go\": 0,\n  \"python\": 0\n },\n \"problems\": []\n}\n",
+  "summaries": []
+}

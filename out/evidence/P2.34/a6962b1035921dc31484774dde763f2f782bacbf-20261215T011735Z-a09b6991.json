@@ -1,0 +1,53 @@
+{
+  "schema": "evidence/1",
+  "task": "P2.34",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/gate/phase2-prod.sh",
+    "--only",
+    "RM01,RM02,RM03,RM04,RM05,RM06,RM07,RM08,RM09,RM10,RM11,RM12,RM13"
+  ],
+  "cwd": ".",
+  "head": "a6962b1035921dc31484774dde763f2f782bacbf",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "a6962b1035921dc31484774dde763f2f782bacbf",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-15T01:17:35Z",
+  "end": "2026-12-15T01:29:11Z",
+  "duration_s": 696,
+  "exit_code": 0,
+  "output_lines": 18,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 42481, \"since\": \"2026-12-15T02:14:21+0100\", \"cwd\": \"/private/tmp/p122b-clone\", \"cmd\": \"scripts/gate/health-llm.sh --out runs/gate-health-llm\"}\nheavy:   token 1: {\"pid\": 46269, \"since\": \"2026-12-15T02:17:34+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"out/bin/a7e39564ad933dbbd2fe18e9/hsrun serve --profile prod --corpus family --session queries --recordings corpus/private/recall/fixtures --mode replay --chat deny --restore corpus/private/recall/family.dump --out runs/p38/replay -- python3 -I tools/recallcorpus/fixtures.py --corpus family drive --o\"}\nheavy: token 1 acquired after 25 s\nphase2-prod: RM01-verbose-ru                    pass  8 facts, 6 entities, links caused_by 2..2 in 2..2, semantic 3..3 in 3..3, temporal 36..36 in 36..36\nphase2-prod: RM02-verbatim-de                   pass  2 facts, 17 entities, links semantic 1..1 in 1..1, temporal 1..1 in 1..1\nphase2-prod: RM03-custom-braces                 pass  3 facts, 5 entities, links semantic 3..3 in 3..3, temporal 2..2 in 2..2\nphase2-prod: RM04-chunks                        pass  6 facts, 2 entities, links semantic 4..4 in 4..4, temporal 18..18 in 18..18\nphase2-prod: RM06-strict-schema                 pass  9 facts, 32 entities, links caused_by 2..2 in 2..2, semantic 9..9 in 9..9, temporal 13..13 in 13..13\nphase2-prod: RM07-causal-off                    pass  9 facts, 8 entities, links caused_by 1..1 in 1..1, semantic 11..11 in 11..11, temporal 18..18 in 18..18\nphase2-prod: RM08-optional-dims                 pass  5 facts, 6 entities, links caused_by 1..1 in 1..1, semantic 5..5 in 5..5, temporal 6..6 in 6..6\nphase2-prod: RM09-labels-values                 pass  4 facts, 13 entities, links semantic 4..4 in 4..4, temporal 6..6 in 6..6\nphase2-prod: RM10-labels-text-map               pass  6 facts, 37 entities, links semantic 6..6 in 6..6, temporal 14..14 in 14..14\nphase2-prod: RM11-labels-only                   pass  4 facts, 9 entities, links semantic 4..4 in 4..4, temporal 2..2 in 2..2\nphase2-prod: RM12-no-document-text              pass  6 facts, 6 entities, links caused_by 1..1 in 1..1, semantic 5..5 in 5..5, temporal 17..17 in 17..17\nphase2-prod: RM13-strategies                    pass  6 facts, 4 entities, links semantic 6..6 in 6..6, temporal 17..17 in 15..17\nphase2-prod: 12/12 scenarios green (5 python and 5 go runs)\nphase2-prod: metrics out/prod/metrics.json, summary out/prod/summary.json\n",
+  "summaries": [
+    {
+      "path": "out/prod/summary.json",
+      "content": {
+        "runs": 5,
+        "scenarios": 12,
+        "passed": 12,
+        "failed": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.19",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-race",
+    "./internal/difflib",
+    "./internal/mentalmodels/...",
+    "./internal/worker/...",
+    "./internal/httpapi/...",
+    "./cmd/hindsight-api",
+    "-count=1"
+  ],
+  "cwd": ".",
+  "head": "de4b99ebeae1b308231dcc0e62efa7483942aabe",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "de4b99ebeae1b308231dcc0e62efa7483942aabe",
+  "dirty_end": true,
+  "diff_sha256_end": "c3a785072241d82bb2bdd4f79f3a2e2e67b03f8b735dcd2c4ae3c500a8e67156",
+  "changed_paths_end": [
+    "docs/process/validation.md",
+    "internal/prompts/reflect/system.go"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "internal/prompts/preview/reflect.go",
+    "internal/prompts/preview/reflect_test.go",
+    "out/"
+  ],
+  "start": "2026-12-12T15:01:44Z",
+  "end": "2026-12-12T15:02:49Z",
+  "duration_s": 65,
+  "exit_code": 0,
+  "output_lines": 24,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 66610, \"since\": \"2026-12-12T16:01:39+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hsrun repeat --server python --runs 2 --profile exact-retain-mock --drop-pgdata --scenario R46-hermes-replace-fallback --out out/mock/R46-hermes-replace-fallback/py --cache /Users/nkop\"}\nheavy:   token 1: {\"pid\": 66617, \"since\": \"2026-12-12T16:01:40+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hsrun run --server go --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hindsight-api --profile exact-retain \"}\nheavy: token 1 acquired after 6 s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/difflib\t1.209s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/mentalmodels\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mentalmodels/refresh\t6.519s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/mentalmodels/refreshtypes\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/worker\t7.766s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/worker/pyerrors\t7.707s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/worker/pyerrors/errspec\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/worker/stage\t1.638s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/admission\t1.860s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/apireq\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp\t1.898s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/binding\t7.512s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/binding/g4\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/docs\t2.631s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/errmap\t2.127s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/handlers\t57.896s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/middleware\t2.642s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/router\t2.800s\nok  \tgithub.com/nkopylov/hindsight-go-port/cmd/hindsight-api\t19.305s\n",
+  "summaries": []
+}

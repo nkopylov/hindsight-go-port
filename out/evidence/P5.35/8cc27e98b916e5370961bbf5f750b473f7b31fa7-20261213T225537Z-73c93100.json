@@ -1,0 +1,117 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.35",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "bash",
+    "out/p535/pyreq.sh",
+    "b",
+    "15496"
+  ],
+  "cwd": ".",
+  "head": "8cc27e98b916e5370961bbf5f750b473f7b31fa7",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "8cc27e98b916e5370961bbf5f750b473f7b31fa7",
+  "dirty_end": true,
+  "diff_sha256_end": "6d251544ee4ac0a64568cb0b959bd8db0441bd75c3727a38d0442eff5a149310",
+  "changed_paths_end": [
+    "scripts/gates/phase5.sh",
+    "scripts/p5/stublog_diff.py"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-13T22:55:37Z",
+  "end": "2026-12-13T23:38:47Z",
+  "duration_s": 2590,
+  "exit_code": 0,
+  "output_lines": 35,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 61878, \"since\": \"2026-12-13T21:14:39+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/gates/phase5.sh --twice --private --jobs 2 --out out/p535/accept\"}\nheavy:   token 1: {\"pid\": 30006, \"since\": \"2026-12-13T23:55:37+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"bash out/p535/pyreq.sh a 15495\"}\nheavy: token 1 acquired after 1279 s\n==> ========================= 116 tests collected in 0.17s =========================\n==> run 1/10\n================== 2 failed, 114 passed in 120.67s (0:02:00) ===================\n==> run 2/10\n================== 2 failed, 114 passed in 130.15s (0:02:10) ===================\n==> run 3/10\n================== 2 failed, 114 passed in 124.39s (0:02:04) ===================\n==> run 4/10\n================== 2 failed, 114 passed in 126.13s (0:02:06) ===================\n==> run 5/10\n================== 2 failed, 114 passed in 130.86s (0:02:10) ===================\n==> run 6/10\n================== 2 failed, 114 passed in 138.87s (0:02:18) ===================\n==> run 7/10\n================== 2 failed, 114 passed in 134.74s (0:02:14) ===================\n==> run 8/10\n================== 2 failed, 114 passed in 141.55s (0:02:21) ===================\n==> run 9/10\n================== 2 failed, 114 passed in 119.45s (0:01:59) ===================\n==> run 10/10\n================== 2 failed, 114 passed in 119.96s (0:01:59) ===================\np535-pyreq-b-1.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pyreq-b-10.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pyreq-b-2.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pyreq-b-3.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pyreq-b-4.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pyreq-b-5.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pyreq-b-6.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pyreq-b-7.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pyreq-b-8.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pyreq-b-9.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\n",
+  "summaries": [
+    {
+      "path": "out/p535/accept/pass-2/summary.json",
+      "content": {
+        "started": "2026-12-13T21:53:19Z",
+        "ended": "2026-12-13T23:27:51Z",
+        "seconds": {
+          "G5.1": 3,
+          "G5.2": 4906,
+          "G5.3": 743,
+          "G5.4": 705,
+          "G5.5": 161,
+          "G5.6": 1967,
+          "G5.7": 139,
+          "G5.8": 193,
+          "G5.9": 13,
+          "G5.10": 343,
+          "G5.11": 1751
+        },
+        "gates": [
+          {
+            "gate": "G5.1",
+            "status": "pass",
+            "detail": "11 golden and catalog tests"
+          },
+          {
+            "gate": "G5.2",
+            "status": "pass",
+            "detail": "22 oracle runs, 0 mismatches, no ULP allowance"
+          },
+          {
+            "gate": "G5.3",
+            "status": "pass",
+            "detail": "23 green on Go, 0 pending and green in the hybrid (none); N04-family-reflect-ru-de: Python and Go replays equal, 0 misses (62 chat, 223 embedding requests)"
+          },
+          {
+            "gate": "G5.4",
+            "status": "pass",
+            "detail": "17 scenarios equal on Python and Go, invariants empty after 366 steps of each side, every refresh outcome and delta correction covered"
+          },
+          {
+            "gate": "G5.5",
+            "status": "pass",
+            "detail": "9 httpdiff runs, 0 differing; specdiff over 1356 observations, 0 violations; reflect and preview-reflect: 406 observations, 0 differing"
+          },
+          {
+            "gate": "G5.6",
+            "status": "fail",
+            "detail": "failed (log out/p535/accept/pass-2/G5.6.log)"
+          },
+          {
+            "gate": "G5.7",
+            "status": "pass",
+            "detail": "passed on Python and on Go: py 37, ts 23, go 15, rust 1"
+          },
+          {
+            "gate": "G5.8",
+            "status": "pass",
+            "detail": "mcpdiff 1262 calls, 0 differences; e2e 4/4 on both; test 114 as on Python; ported 338  excluded 36  (test functions 374)"
+          },
+          {
+            "gate": "G5.9",
+            "status": "fail",
+            "detail": "failed (log out/p535/accept/pass-2/G5.9.log)"
+          },
+          {
+            "gate": "G5.10",
+            "status": "pass",
+            "detail": "golangci-lint 0 issues; go test -race green on 122 packages"
+          },
+          {
+            "gate": "G5.11",
+            "status": "pass",
+            "detail": "36 scenarios: equal operation outcomes and stub steps, invariants empty"
+          }
+        ]
+      }
+    }
+  ]
+}

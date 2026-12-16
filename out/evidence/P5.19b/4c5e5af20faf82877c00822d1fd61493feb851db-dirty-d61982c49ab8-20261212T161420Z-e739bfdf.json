@@ -1,0 +1,69 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.19b",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-count=1",
+    "-tags",
+    "integration",
+    "./internal/consolidation",
+    "-run",
+    "TestMentalModelWithTriggerIsRefreshedAfterConsolidationUpstream|TestMentalModelRefreshAfterConsolidationUpstream",
+    "-v"
+  ],
+  "cwd": ".",
+  "head": "4c5e5af20faf82877c00822d1fd61493feb851db",
+  "dirty": true,
+  "diff_sha256": "d61982c49ab8486ef738cfcb18f186fe3b24bb6f20316d83ebb8f34ae9770133",
+  "changed_paths": [
+    "internal/consolidation/job.go",
+    "internal/consolidation/runtime/runtime.go",
+    "internal/consolidation/upstream_consolidation_p422b_integration_test.go"
+  ],
+  "untracked_paths": [
+    "corpus/p5/M15-refresh-after-consolidation.yaml",
+    "harness/scripted/rulebooks/M15.py",
+    "hindsight-api",
+    "internal/consolidation/upstream_mmrefresh_p519b_integration_test.go",
+    "internal/mentalmodels/autorefresh/",
+    "out/",
+    "testdata/cassettes/p5/M15-refresh-after-consolidation/",
+    "tools/repro/consol.py",
+    "tools/repro/k1_lost_source.py",
+    "tools/repro/k4_two_jobs.py",
+    "tools/repro/n4_skipped_update_stamp.py",
+    "tools/repro/n5_dangling_source.py"
+  ],
+  "head_end": "4c5e5af20faf82877c00822d1fd61493feb851db",
+  "dirty_end": true,
+  "diff_sha256_end": "d61982c49ab8486ef738cfcb18f186fe3b24bb6f20316d83ebb8f34ae9770133",
+  "changed_paths_end": [
+    "internal/consolidation/job.go",
+    "internal/consolidation/runtime/runtime.go",
+    "internal/consolidation/upstream_consolidation_p422b_integration_test.go"
+  ],
+  "untracked_paths_end": [
+    "corpus/p5/M15-refresh-after-consolidation.yaml",
+    "harness/scripted/rulebooks/M15.py",
+    "hindsight-api",
+    "internal/consolidation/upstream_mmrefresh_p519b_integration_test.go",
+    "internal/mentalmodels/autorefresh/",
+    "out/",
+    "testdata/cassettes/p5/M15-refresh-after-consolidation/",
+    "tools/repro/consol.py",
+    "tools/repro/k1_lost_source.py",
+    "tools/repro/k4_two_jobs.py",
+    "tools/repro/n4_skipped_update_stamp.py",
+    "tools/repro/n5_dangling_source.py"
+  ],
+  "start": "2026-12-12T16:14:20Z",
+  "end": "2026-12-12T16:14:31Z",
+  "duration_s": 11,
+  "exit_code": 0,
+  "output_lines": 74,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 61877, \"since\": \"2026-12-12T17:14:18+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"bash -c lockrun \\\"$bins/.lock-$k\\\" bash -c build_locked\"}\nheavy:   token 1: {\"pid\": 60624, \"since\": \"2026-12-12T17:13:03+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/gates/systest.sh --record --env-patch harness/systest/env-phase4.patch --list /tmp/p520/list.txt --baseline /tmp/p520/systest-p520.json --runs 2 --label p520-py --pg0 hindsight-systest-p520:15520\"}\nheavy: token 0 acquired after 3 s\n=== RUN   TestMentalModelRefreshAfterConsolidationUpstream\n2026/12/12 17:14:27 INFO pgvector extension not found, attempting to install...\n2026/12/12 17:14:27 INFO pgvector extension installed in public schema\n2026/12/12 17:14:27 INFO Bootstrapping schema 'consolidation_p422b_it' at revision kbtok1a2b3c4 (dimension 1536)\n2026/12/12 17:14:27 INFO Using vector extension: pgvector\n2026/12/12 17:14:27 INFO PostgreSQL pool created (min=1, max=12, cmd_timeout=60s, acquire_timeout=30s, session_setup_on_acquire=True)\n=== RUN   TestMentalModelRefreshAfterConsolidationUpstream/MentalModelWithoutTriggerIsNotRefreshed\n2026/12/12 17:14:27 INFO [MENTAL_MODELS] Created pinned mental model 'Static Knowledge' for bank test-mm-no-refresh-d9fcb27f\n2026/12/12 17:14:28 INFO consolidation task queued for bank_id=test-mm-no-refresh-d9fcb27f, operation_id=ae9073ec-331a-44bd-890c-02c8a9948640\n2026/12/12 17:14:28 INFO [CONSOLIDATION] bank=test-mm-no-refresh-d9fcb27f total_unconsolidated=5\n2026/12/12 17:14:28 INFO [CONSOLIDATION] bank=test-mm-no-refresh-d9fcb27f llm_batch #1 (5 memories, 1 llm calls) | processed=5/5 | recall=0.033s, llm=0.000s, embedding=0.001s, db_write=0.005s | created=5 updated=0 skipped=0 | input_tokens=~3506 | avg=0.010s/memory\n2026/12/12 17:14:28 INFO \n============================================================\nCONSOLIDATION for bank test-mm-no-refresh-d9fcb27f\n[1] Found 5 pending memories to consolidate\n[3] Results: 5 memories -> 5 actions (5 created, 0 updated, 0 merged, 0 skipped)\n[4] Timing breakdown: recall=0.033s, llm=0.000s, embedding=0.001s, db_write=0.005s (5 calls, avg=1ms), avg_obs=0.0, avg_prompt_tokens=~3506\n============================================================\nCONSOLIDATION COMPLETE: 0.060s total\n============================================================\n=== RUN   TestMentalModelRefreshAfterConsolidationUpstream/GraphEndpointObservationsInheritLinksAndEntities\n2026/12/12 17:14:28 INFO consolidation task queued for bank_id=test-graph-obs-8a6ac183, operation_id=531080ab-c8b3-4ea4-8bf8-e58c5aebec93\n2026/12/12 17:14:28 INFO [CONSOLIDATION] bank=test-graph-obs-8a6ac183 total_unconsolidated=5\n2026/12/12 17:14:28 INFO [CONSOLIDATION] bank=test-graph-obs-8a6ac183 llm_batch #1 (5 memories, 1 llm calls) | processed=5/5 | recall=0.005s, llm=0.000s, embedding=0.001s, db_write=0.004s | created=5 updated=0 skipped=0 | input_tokens=~3507 | avg=0.003s/memory\n2026/12/12 17:14:28 INFO \n============================================================\nCONSOLIDATION for bank test-graph-obs-8a6ac183\n[1] Found 5 pending memories to consolidate\n[3] Results: 5 memories -> 5 actions (5 created, 0 updated, 0 merged, 0 skipped)\n[4] Timing breakdown: recall=0.005s, llm=0.000s, embedding=0.001s, db_write=0.004s (5 calls, avg=1ms), avg_obs=0.0, avg_prompt_tokens=~3508\n============================================================\nCONSOLIDATION COMPLETE: 0.023s total\n============================================================\n2026/12/12 17:14:29 INFO consolidation task queued for bank_id=test-graph-obs-8a6ac183, operation_id=430c9989-77da-4480-9502-54c569a5c7c5\n2026/12/12 17:14:29 INFO [CONSOLIDATION] bank=test-graph-obs-8a6ac183 total_unconsolidated=5\n2026/12/12 17:14:29 WARN [CONSOLIDATION] dropped duplicate observation CREATE — verbatim match of shown observation 6f1e3eba; llm_reason=\"about ''\"\n2026/12/12 17:14:29 WARN [CONSOLIDATION] dropped duplicate observation CREATE — verbatim match of shown observation a4063139; llm_reason=\"about ''\"\n2026/12/12 17:14:29 WARN [CONSOLIDATION] dropped duplicate observation CREATE — verbatim match of shown observation 62da3a99; llm_reason=\"about ''\"\n2026/12/12 17:14:29 INFO [CONSOLIDATION] bank=test-graph-obs-8a6ac183 response left 3/5 facts unaddressed; re-asking them\n2026/12/12 17:14:29 WARN [CONSOLIDATION] dropped duplicate observation CREATE — verbatim match of shown observation 6f1e3eba; llm_reason=\"about ''\"\n2026/12/12 17:14:29 WARN [CONSOLIDATION] dropped duplicate observation CREATE — verbatim match of shown observation a4063139; llm_reason=\"about ''\"\n2026/12/12 17:14:29 WARN [CONSOLIDATION] dropped duplicate observation CREATE — verbatim match of shown observation 62da3a99; llm_reason=\"about ''\"\n2026/12/12 17:14:29 INFO [CONSOLIDATION] bank=test-graph-obs-8a6ac183 response left 3/3 facts unaddressed; re-asking them\n2026/12/12 17:14:29 WARN [CONSOLIDATION] dropped duplicate observation CREATE — verbatim match of shown observation 6f1e3eba; llm_reason=\"about ''\"\n2026/12/12 17:14:29 WARN [CONSOLIDATION] dropped duplicate observation CREATE — verbatim match of shown observation a4063139; llm_reason=\"about ''\"\n2026/12/12 17:14:29 WARN [CONSOLIDATION] dropped duplicate observation CREATE — verbatim match of shown observation 62da3a99; llm_reason=\"about ''\"\n2026/12/12 17:14:29 INFO [CONSOLIDATION] bank=test-graph-obs-8a6ac183 llm_batch #1 (5 memories, 5 llm calls) | processed=5/5 | recall=0.030s, llm=0.001s, embedding=0.001s, db_write=0.001s | created=2 updated=0 skipped=3 | input_tokens=~18504 | avg=0.010s/memory\n2026/12/12 17:14:29 INFO \n============================================================\nCONSOLIDATION for bank test-graph-obs-8a6ac183\n[1] Found 5 pending memories to consolidate\n[3] Results: 5 memories -> 2 actions (2 created, 0 updated, 0 merged, 3 skipped)\n[4] Timing breakdown: recall=0.030s (5 calls, avg=6ms), llm=0.001s (5 calls, avg=0ms), embedding=0.001s, db_write=0.001s (2 calls, avg=1ms), avg_obs=3.4, avg_prompt_tokens=~3701\n============================================================\nCONSOLIDATION COMPLETE: 0.052s total\n============================================================\n--- PASS: TestMentalModelRefreshAfterConsolidationUpstream (3.26s)\n    --- PASS: TestMentalModelRefreshAfterConsolidationUpstream/MentalModelWithoutTriggerIsNotRefreshed (0.58s)\n    --- PASS: TestMentalModelRefreshAfterConsolidationUpstream/GraphEndpointObservationsInheritLinksAndEntities (1.02s)\n=== RUN   TestMentalModelWithTriggerIsRefreshedAfterConsolidationUpstream\n2026/12/12 17:14:29 WARN LLM trace memory_id attach failed for trace=dda052b7-98dc-4cdc-8f79-3e30a7469554: closed pool\n2026/12/12 17:14:30 INFO pgvector extension not found, attempting to install...\n2026/12/12 17:14:30 INFO pgvector extension installed in public schema\n2026/12/12 17:14:30 INFO Bootstrapping schema 'consolidation_p422b_it' at revision kbtok1a2b3c4 (dimension 1536)\n2026/12/12 17:14:30 INFO Using vector extension: pgvector\n2026/12/12 17:14:30 INFO PostgreSQL pool created (min=1, max=12, cmd_timeout=60s, acquire_timeout=30s, session_setup_on_acquire=True)\n2026/12/12 17:14:30 INFO [MENTAL_MODELS] Created pinned mental model 'User Preferences' for bank test-mm-refresh-trigger-84609b46\n--- PASS: TestMentalModelWithTriggerIsRefreshedAfterConsolidationUpstream (2.37s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/consolidation\t7.090s\n",
+  "summaries": []
+}

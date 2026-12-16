@@ -1,0 +1,42 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.31",
+  "command": [
+    "go",
+    "test",
+    "-count=1",
+    "./tools/systestcmp"
+  ],
+  "cwd": ".",
+  "head": "27d0ffcdfa7ba723075fd40ac6e5be5d8fc8c347",
+  "dirty": true,
+  "diff_sha256": "b9ed65b23950b4fabf33ddaad724f57fad1448720f50b16ce9d5992bf4cc7e43",
+  "changed_paths": [
+    "docs/plan/phase-5-reflect-mm-pages-mcp.md"
+  ],
+  "untracked_paths": [
+    "docs/reports/phase-5/P5.31-systest-triage.md",
+    "docs/reports/phase-5/P5.31.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "27d0ffcdfa7ba723075fd40ac6e5be5d8fc8c347",
+  "dirty_end": true,
+  "diff_sha256_end": "b9ed65b23950b4fabf33ddaad724f57fad1448720f50b16ce9d5992bf4cc7e43",
+  "changed_paths_end": [
+    "docs/plan/phase-5-reflect-mm-pages-mcp.md"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/phase-5/P5.31-systest-triage.md",
+    "docs/reports/phase-5/P5.31.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-13T10:39:06Z",
+  "end": "2026-12-13T10:39:09Z",
+  "duration_s": 3,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "ok  \tgithub.com/nkopylov/hindsight-go-port/tools/systestcmp\t0.422s\n",
+  "summaries": []
+}

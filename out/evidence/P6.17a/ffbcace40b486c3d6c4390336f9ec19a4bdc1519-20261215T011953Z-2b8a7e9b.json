@@ -1,0 +1,31 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.17a",
+  "command": [
+    "deploy/familyclaw/test/dry-run.sh"
+  ],
+  "cwd": ".",
+  "head": "ffbcace40b486c3d6c4390336f9ec19a4bdc1519",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "ffbcace40b486c3d6c4390336f9ec19a4bdc1519",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-15T01:19:53Z",
+  "end": "2026-12-15T01:19:55Z",
+  "duration_s": 2,
+  "exit_code": 0,
+  "output_lines": 34,
+  "output_tail": "PASS no remote call was made\nPASS build is linux/amd64\nPASS order: preflight < upload < backup < activate\nPASS backup runs pg_dump -Fc and pg_restore --list\nPASS restart order in the hybrid: Python < Go < hsfront\nPASS go-only activation restarts Go only, and checks that Go holds :8888 and pg0\nPASS units change only after the backup\nPASS health: /healthz and a recall on bank family\nPASS health: an MCP initialize through hsfront, served by the expected side\nPASS Go serves MCP: the staged env file does not set HINDSIGHT_GO_SERVE_MCP\nPASS staged files include the invariants check, its script and its units\nPASS staged files include both binaries, units and the drop-in\nPASS rollback: stop hsfront and Go before restarting Python\nPASS rollback: one psql call, read-only, a SELECT\nPASS rollback: hindsight-admin only inside the printed hint\nPASS status: read-only SQL and the hsfront journal\nPASS pin: routes passed in the environment, checked by hsfront -check before the restart\nPASS pin: restarts hsfront only\nPASS pin: refuses a quote in the list\nPASS canary: every psql call is read-only, writes go through hsfront only\nPASS canary: a mental-model refresh that the Go worker must run\nPASS canary: bank hs-canary, deleted at the end\nPASS cutover: read-only pre-checks first, with a 14-day window, then the switch as a transient unit\nPASS cutover pre-checks: no unit change, every psql session read-only\nPASS cutover: snapshot and backup before hsfront stops; drain before Go and Python stop; Go starts after\nPASS cutover: a failure after the stop returns to the hybrid\nPASS cutover: refuses a query path with shell characters\nPASS go-only unit: no Python dependency, conflicts with it, no DB URL in its env\nPASS to-hybrid: transient unit; Go stops before Python starts; Python before Go before hsfront\nPASS restore: services stop before the instance moves; pg0 creates it on 5432; old instance kept\nPASS restore: refuses to run without --yes\nPASS install: staged kit has both topologies and the query file\nPASS install: a failed activation in go-only goes back to the hybrid\ndry-run: 0 failed\n",
+  "summaries": []
+}

@@ -1,0 +1,56 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.21",
+  "command": [
+    "harness/systest/.venv/bin/python",
+    "-I",
+    "harness/scripted/check.py",
+    "--runs",
+    "runs/p5/replay/python",
+    "M14"
+  ],
+  "cwd": ".",
+  "head": "9f4eb990424e5d8f5a2743002b91d8176107e3b4",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "docs/reports/phase-5/P5.21.md",
+    "hindsight-api",
+    "out/",
+    "tla/ConsolidationTLA.tla",
+    "tla/cfg/K1.cfg",
+    "tla/cfg/K2.cfg",
+    "tla/cfg/K3.cfg",
+    "tla/cfg/K3s.cfg",
+    "tla/cfg/K4.cfg",
+    "tla/cfg/K5.cfg"
+  ],
+  "head_end": "9f4eb990424e5d8f5a2743002b91d8176107e3b4",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/phase-5/P5.21.md",
+    "hindsight-api",
+    "out/",
+    "tla/ConsolidationTLA.tla",
+    "tla/cfg/K1.cfg",
+    "tla/cfg/K2.cfg",
+    "tla/cfg/K3.cfg",
+    "tla/cfg/K3s.cfg",
+    "tla/cfg/K4.cfg",
+    "tla/cfg/K5.cfg"
+  ],
+  "start": "2026-12-12T14:45:19Z",
+  "end": "2026-12-12T14:45:21Z",
+  "duration_s": 2,
+  "exit_code": 0,
+  "output_lines": 2,
+  "output_tail": "M14: ok\n1/1 ok\n",
+  "summaries": []
+}

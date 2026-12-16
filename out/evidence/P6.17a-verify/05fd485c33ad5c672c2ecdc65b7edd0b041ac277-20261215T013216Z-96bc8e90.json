@@ -1,0 +1,47 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.17a-verify",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-tags",
+    "integration",
+    "-count=1",
+    "./internal/db/pg0",
+    "-run",
+    "TestRealInstance|TestWatchKilledPostmaster",
+    "-v"
+  ],
+  "cwd": ".",
+  "head": "05fd485c33ad5c672c2ecdc65b7edd0b041ac277",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "corpus/private",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "05fd485c33ad5c672c2ecdc65b7edd0b041ac277",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "corpus/private",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-15T01:32:16Z",
+  "end": "2026-12-15T01:32:20Z",
+  "duration_s": 4,
+  "exit_code": 0,
+  "output_lines": 20,
+  "output_tail": "=== RUN   TestRealInstance\n2026/12/15 02:32:17 INFO Starting embedded PostgreSQL (name=hs-go-test, port=55499)...\n2026/12/15 02:32:18 INFO PostgreSQL started: postgresql://hindsight:hindsight@127.0.0.1:55499/hindsight\n2026/12/15 02:32:18 WARN Created a NEW, EMPTY embedded PostgreSQL instance 'hs-go-test'. If you meant to use an existing database, set HINDSIGHT_API_DATABASE_URL (or HINDSIGHT_EMBED_API_DATABASE_URL for hindsight-embed) and restart.\n2026/12/15 02:32:18 INFO Stopping embedded PostgreSQL (name: hs-go-test)...\n2026/12/15 02:32:18 INFO Embedded PostgreSQL stopped\n2026/12/15 02:32:18 INFO Stopping embedded PostgreSQL (name: hs-go-test)...\n2026/12/15 02:32:18 INFO Embedded PostgreSQL stopped\n--- PASS: TestRealInstance (1.23s)\n=== RUN   TestWatchKilledPostmaster\n2026/12/15 02:32:18 INFO Starting embedded PostgreSQL (name=hs-go-watch, port=55498)...\n2026/12/15 02:32:19 INFO PostgreSQL started: postgresql://hindsight:hindsight@127.0.0.1:55498/hindsight\n2026/12/15 02:32:19 WARN Created a NEW, EMPTY embedded PostgreSQL instance 'hs-go-watch'. If you meant to use an existing database, set HINDSIGHT_API_DATABASE_URL (or HINDSIGHT_EMBED_API_DATABASE_URL for hindsight-embed) and restart.\n2026/12/15 02:32:19 INFO Starting embedded PostgreSQL (name=hs-go-watch, port=55498)...\n2026/12/15 02:32:19 INFO PostgreSQL started: postgresql://hindsight:hindsight@127.0.0.1:55498/hindsight\n2026/12/15 02:32:19 INFO Stopping embedded PostgreSQL (name: hs-go-watch)...\n2026/12/15 02:32:19 INFO Embedded PostgreSQL stopped\n--- PASS: TestWatchKilledPostmaster (1.39s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/db/pg0\t2.958s\n",
+  "summaries": []
+}

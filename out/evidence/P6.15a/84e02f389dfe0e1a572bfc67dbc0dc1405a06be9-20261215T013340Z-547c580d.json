@@ -1,0 +1,48 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.15a",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "python3",
+    "-I",
+    "scripts/p6/seed-then-recall.py",
+    "--selftest"
+  ],
+  "cwd": ".",
+  "head": "84e02f389dfe0e1a572bfc67dbc0dc1405a06be9",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "harness/systest/.venv"
+  ],
+  "head_end": "84e02f389dfe0e1a572bfc67dbc0dc1405a06be9",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-15T01:33:40Z",
+  "end": "2026-12-15T01:39:05Z",
+  "duration_s": 325,
+  "exit_code": 0,
+  "output_lines": 17,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 73060, \"since\": \"2026-12-15T02:32:29+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/a03d1f9cbc66d15fa0e19337/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/a03d1f9cbc66d15fa0e19337/hindsight-api --queries corpus/private/recall/queries.jsonl --out \"}\nheavy:   token 1: {\"pid\": 77034, \"since\": \"2026-12-15T02:33:27+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test -tags integration ./internal/db/schema/... -count=1\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 73060, \"since\": \"2026-12-15T02:32:29+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/a03d1f9cbc66d15fa0e19337/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/a03d1f9cbc66d15fa0e19337/hindsight-api --queries corpus/private/recall/queries.jsonl --out \"}\nheavy:   token 1: {\"pid\": 77264, \"since\": \"2026-12-15T02:34:15+0100\", \"cwd\": \"/private/tmp/p617a-verify\", \"cmd\": \"deploy/familyclaw/test/drill.sh --dump /private/tmp/p617a-verify/out/p617a-private/familyclaw-copy.dump\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 78316, \"since\": \"2026-12-15T02:34:17+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/a03d1f9cbc66d15fa0e19337/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/a03d1f9cbc66d15fa0e19337/hindsight-api --queries corpus/private/recall/queries.jsonl --out \"}\nheavy:   token 1: {\"pid\": 77264, \"since\": \"2026-12-15T02:34:15+0100\", \"cwd\": \"/private/tmp/p617a-verify\", \"cmd\": \"deploy/familyclaw/test/drill.sh --dump /private/tmp/p617a-verify/out/p617a-private/familyclaw-copy.dump\"}\nheavy: token 1 acquired after 112 s\n==> seed 1 scifact\n==> seed 1 recall-cases\n{\n \"go_bin\": \"/private/tmp/hs-p615a/out/bin/05f5d5ba117ac8157a44bd2e/hindsight-api\",\n \"problems\": [],\n \"selftest\": true\n}\n",
+  "summaries": [
+    {
+      "path": "runs/p6/seed-then-recall-selftest/summary.json",
+      "content": {
+        "go_bin": "/private/tmp/hs-p615a/out/bin/05f5d5ba117ac8157a44bd2e/hindsight-api",
+        "problems": [],
+        "selftest": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.23",
+  "command": [
+    "go",
+    "test",
+    "./internal/mcp/catalog",
+    "-count=1",
+    "-v"
+  ],
+  "cwd": ".",
+  "head": "088d8303610104105194c3ae84e6182352d13457",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "internal/doc/delta.go",
+    "internal/doc/deltaparse.go",
+    "out/"
+  ],
+  "head_end": "088d8303610104105194c3ae84e6182352d13457",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "internal/doc/delta.go",
+    "internal/doc/deltaparse.go",
+    "out/"
+  ],
+  "start": "2026-12-12T11:14:32Z",
+  "end": "2026-12-12T11:14:33Z",
+  "duration_s": 1,
+  "exit_code": 0,
+  "output_lines": 24,
+  "output_tail": "=== RUN   TestCatalogStatic\n--- PASS: TestCatalogStatic (0.00s)\n=== RUN   TestCatalogGolden\n=== RUN   TestCatalogGolden/default/multi\n=== RUN   TestCatalogGolden/default/single\n=== RUN   TestCatalogGolden/default/instructions/multi\n=== RUN   TestCatalogGolden/default/instructions/single\n=== RUN   TestCatalogGolden/default/enabled-tools/multi\n=== RUN   TestCatalogGolden/default/enabled-tools/single\n--- PASS: TestCatalogGolden (0.01s)\n    --- PASS: TestCatalogGolden/default/multi (0.00s)\n    --- PASS: TestCatalogGolden/default/single (0.00s)\n    --- PASS: TestCatalogGolden/default/instructions/multi (0.00s)\n    --- PASS: TestCatalogGolden/default/instructions/single (0.00s)\n    --- PASS: TestCatalogGolden/default/enabled-tools/multi (0.00s)\n    --- PASS: TestCatalogGolden/default/enabled-tools/single (0.00s)\n=== RUN   TestCatalogEmptyAllowlist\n--- PASS: TestCatalogEmptyAllowlist (0.00s)\n=== RUN   TestCatalogOrderAndSets\n--- PASS: TestCatalogOrderAndSets (0.00s)\n=== RUN   TestCatalogCoverage\n--- PASS: TestCatalogCoverage (0.00s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/catalog\t0.147s\n",
+  "summaries": []
+}

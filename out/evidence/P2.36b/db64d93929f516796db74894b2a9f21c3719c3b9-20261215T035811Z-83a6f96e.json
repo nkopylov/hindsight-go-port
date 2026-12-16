@@ -1,0 +1,475 @@
+{
+  "schema": "evidence/1",
+  "task": "P2.36b",
+  "command": [
+    "scripts/gate/phase2-fuzz.sh",
+    "--execs",
+    "100000"
+  ],
+  "cwd": ".",
+  "head": "db64d93929f516796db74894b2a9f21c3719c3b9",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "db64d93929f516796db74894b2a9f21c3719c3b9",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-15T03:58:11Z",
+  "end": "2026-12-15T04:51:19Z",
+  "duration_s": 3188,
+  "exit_code": 0,
+  "output_lines": 61,
+  "output_tail": "phase2-fuzz: llm            oracle                               pass n=100000 (log out/phase2-fuzz/llm-oracle.log)\nphase2-fuzz: llm            FuzzDiffSanitizeValue                pass n=100000 (log out/phase2-fuzz/llm-FuzzDiffSanitizeValue.log)\nphase2-fuzz: jsonparse      oracle                               pass n=100000 (log out/phase2-fuzz/jsonparse-oracle.log)\nphase2-fuzz: jsonschema     oracle                               pass n=100000 (log out/phase2-fuzz/jsonschema-oracle.log)\nphase2-fuzz: mock           oracle                               pass n=100000 (log out/phase2-fuzz/mock-oracle.log)\nphase2-fuzz: openaicompat   oracle                               pass n=2000 (log out/phase2-fuzz/openaicompat-oracle.log)\nphase2-fuzz: anthropic      oracle                               pass n=2000 (log out/phase2-fuzz/anthropic-oracle.log)\nphase2-fuzz: gemini         oracle                               pass n=2000 (log out/phase2-fuzz/gemini-oracle.log)\nphase2-fuzz: difflib        oracle                               pass n=100000 (log out/phase2-fuzz/difflib-oracle.log)\nphase2-fuzz: difflib        FuzzDiffRatio                        pass n=100000 (log out/phase2-fuzz/difflib-FuzzDiffRatio.log)\nphase2-fuzz: embeddings     oracle                               pass n=100000 (log out/phase2-fuzz/embeddings-oracle.log)\nphase2-fuzz: memorydefense  oracle                               pass n=100000 (log out/phase2-fuzz/memorydefense-oracle.log)\nphase2-fuzz: pyiso          oracle                               pass n=100000 (log out/phase2-fuzz/pyiso-oracle.log)\nphase2-fuzz: prompts-retain oracle                               pass n=100000 (log out/phase2-fuzz/prompts-retain-oracle.log)\nphase2-fuzz: prompts-delta  oracle                               pass n=100000 (log out/phase2-fuzz/prompts-delta-oracle.log)\nphase2-fuzz: chunking       oracle                               pass n=100000 (log out/phase2-fuzz/chunking-oracle.log)\nphase2-fuzz: chunking       FuzzDiffIterChunks                   pass n=100000 (log out/phase2-fuzz/chunking-FuzzDiffIterChunks.log)\nphase2-fuzz: embed          oracle                               pass n=100000 (log out/phase2-fuzz/embed-oracle.log)\nphase2-fuzz: embed          FuzzDiffAugmentTextsWithDates        pass n=100000 (log out/phase2-fuzz/embed-FuzzDiffAugmentTextsWithDates.log)\nphase2-fuzz: embed          FuzzDiffTextSignals                  pass n=100000 (log out/phase2-fuzz/embed-FuzzDiffTextSignals.log)\nphase2-fuzz: embed          FuzzDiffEmbeddingToPgvector          pass n=100000 (log out/phase2-fuzz/embed-FuzzDiffEmbeddingToPgvector.log)\nphase2-fuzz: entities       oracle                               pass n=100000 (log out/phase2-fuzz/entities-oracle.log)\nphase2-fuzz: entities       FuzzDiffNormalizeEntityName          pass n=100000 (log out/phase2-fuzz/entities-FuzzDiffNormalizeEntityName.log)\nphase2-fuzz: entities       FuzzDiffPrepareEntitiesForResolution pass n=100000 (log out/phase2-fuzz/entities-FuzzDiffPrepareEntitiesForResolution.log)\nphase2-fuzz: entities       FuzzDiffTrigramSetSimilarity         pass n=100000 (log out/phase2-fuzz/entities-FuzzDiffTrigramSetSimilarity.log)\nphase2-fuzz: entities       FuzzDiffTokensAreCompatible          pass n=100000 (log out/phase2-fuzz/entities-FuzzDiffTokensAreCompatible.log)\nphase2-fuzz: entities       FuzzDiffFindIntrabatchSimilarPairs   pass n=100000 (log out/phase2-fuzz/entities-FuzzDiffFindIntrabatchSimilarPairs.log)\nphase2-fuzz: entities       FuzzDiffClusterNewEntityNames        pass n=100000 (log out/phase2-fuzz/entities-FuzzDiffClusterNewEntityNames.log)\nphase2-fuzz: entities       FuzzDiffResolveFromCandidates        pass n=100000 (log out/phase2-fuzz/entities-FuzzDiffResolveFromCandidates.log)\nphase2-fuzz: extract        oracle                               pass n=10000 (log out/phase2-fuzz/extract-oracle.log)\nphase2-fuzz: extract        FuzzDiffParseFacts                   pass n=100000 (log out/phase2-fuzz/extract-FuzzDiffParseFacts.log)\nphase2-fuzz: extract        FuzzDiffCoerceFactResponse           pass n=100000 (log out/phase2-fuzz/extract-FuzzDiffCoerceFactResponse.log)\nphase2-fuzz: extract        FuzzDiffCoerceEntityStrings          pass n=100000 (log out/phase2-fuzz/extract-FuzzDiffCoerceEntityStrings.log)\nphase2-fuzz: extract        FuzzDiffInferTemporalDate            pass n=100000 (log out/phase2-fuzz/extract-FuzzDiffInferTemporalDate.log)\nphase2-fuzz: extract        FuzzDiffIsoparse                     pass n=100000 (log out/phase2-fuzz/extract-FuzzDiffIsoparse.log)\nphase2-fuzz: extract        FuzzDiffFromISOFormat                pass n=100000 (log out/phase2-fuzz/extract-FuzzDiffFromISOFormat.log)\nphase2-fuzz: extract        FuzzDiffAddTemporalOffsets           pass n=100000 (log out/phase2-fuzz/extract-FuzzDiffAddTemporalOffsets.log)\nphase2-fuzz: extract        FuzzDiffConvertCausalRelations       pass n=100000 (log out/phase2-fuzz/extract-FuzzDiffConvertCausalRelations.log)\nphase2-fuzz: extract        FuzzDiffAssemble                     pass n=100000 (log out/phase2-fuzz/extract-FuzzDiffAssemble.log)\nphase2-fuzz: extract        FuzzDiffExtractChunks                pass n=100000 (log out/phase2-fuzz/extract-FuzzDiffExtractChunks.log)\nphase2-fuzz: fold           oracle                               pass n=100000 (log out/phase2-fuzz/fold-oracle.log)\nphase2-fuzz: fold           FuzzDiffPlanRetainFold               pass n=100000 (log out/phase2-fuzz/fold-FuzzDiffPlanRetainFold.log)\nphase2-fuzz: fold           FuzzDiffMaxFoldPeersForRetry         pass n=100000 (log out/phase2-fuzz/fold-FuzzDiffMaxFoldPeersForRetry.log)\nphase2-fuzz: fold           FuzzDiffMergeFoldContents            pass n=100000 (log out/phase2-fuzz/fold-FuzzDiffMergeFoldContents.log)\nphase2-fuzz: links          oracle                               pass n=100000 (log out/phase2-fuzz/links-oracle.log)\nphase2-fuzz: pipeline       oracle                               pass n=100000 (log out/phase2-fuzz/pipeline-oracle.log)\nphase2-fuzz: pipeline       FuzzDiffBuildRetainParams            pass n=100000 (log out/phase2-fuzz/pipeline-FuzzDiffBuildRetainParams.log)\nphase2-fuzz: pipeline       FuzzDiffBuildContents                pass n=100000 (log out/phase2-fuzz/pipeline-FuzzDiffBuildContents.log)\nphase2-fuzz: pipeline       FuzzDiffAssertAppendExtends          pass n=100000 (log out/phase2-fuzz/pipeline-FuzzDiffAssertAppendExtends.log)\nphase2-fuzz: pipeline       FuzzDiffSameFieldsButContent         pass n=100000 (log out/phase2-fuzz/pipeline-FuzzDiffSameFieldsButContent.log)\nphase2-fuzz: pipeline       FuzzDiffDeltaBatches                 pass n=100000 (log out/phase2-fuzz/pipeline-FuzzDiffDeltaBatches.log)\nphase2-fuzz: pipeline       FuzzDiffChunksMovedSincePlan         pass n=100000 (log out/phase2-fuzz/pipeline-FuzzDiffChunksMovedSincePlan.log)\nphase2-fuzz: split          oracle                               pass n=100000 (log out/phase2-fuzz/split-oracle.log)\nphase2-fuzz: split          FuzzDiffIterRawSubBatches            pass n=100000 (log out/phase2-fuzz/split-FuzzDiffIterRawSubBatches.log)\nphase2-fuzz: split          FuzzDiffIterSubBatches               pass n=100000 (log out/phase2-fuzz/split-FuzzDiffIterSubBatches.log)\nphase2-fuzz: split          FuzzDiffSplitContentsIntoAsyncChildren pass n=100000 (log out/phase2-fuzz/split-FuzzDiffSplitContentsIntoAsyncChildren.log)\nphase2-fuzz: split          FuzzDiffPackNativeChunks             pass n=100000 (log out/phase2-fuzz/split-FuzzDiffPackNativeChunks.log)\nphase2-fuzz: split          FuzzDiffSpanOfNativeChunks           pass n=100000 (log out/phase2-fuzz/split-FuzzDiffSpanOfNativeChunks.log)\nphase2-fuzz: split          FuzzDiffRejoinNativeChunks           pass n=100000 (log out/phase2-fuzz/split-FuzzDiffRejoinNativeChunks.log)\nphase2-fuzz: prop           rapid                                pass n=10000 (log out/phase2-fuzz/prop.log)\nphase2-fuzz: 60/60 green, failed: none (summary out/phase2-fuzz/summary.json)\n",
+  "summaries": [
+    {
+      "path": "out/phase2-fuzz/summary.json",
+      "content": {
+        "gate": "phase2-fuzz",
+        "head": "db64d93929f516796db74894b2a9f21c3719c3b9",
+        "execs": 100000,
+        "cases": 100000,
+        "runs": 60,
+        "failed": [],
+        "results": [
+          {
+            "area": "llm",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/llm-oracle.log"
+          },
+          {
+            "area": "llm",
+            "step": "FuzzDiffSanitizeValue",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/llm-FuzzDiffSanitizeValue.log"
+          },
+          {
+            "area": "jsonparse",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/jsonparse-oracle.log"
+          },
+          {
+            "area": "jsonschema",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/jsonschema-oracle.log"
+          },
+          {
+            "area": "mock",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/mock-oracle.log"
+          },
+          {
+            "area": "openaicompat",
+            "step": "oracle",
+            "n": 2000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/openaicompat-oracle.log"
+          },
+          {
+            "area": "anthropic",
+            "step": "oracle",
+            "n": 2000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/anthropic-oracle.log"
+          },
+          {
+            "area": "gemini",
+            "step": "oracle",
+            "n": 2000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/gemini-oracle.log"
+          },
+          {
+            "area": "difflib",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/difflib-oracle.log"
+          },
+          {
+            "area": "difflib",
+            "step": "FuzzDiffRatio",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/difflib-FuzzDiffRatio.log"
+          },
+          {
+            "area": "embeddings",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/embeddings-oracle.log"
+          },
+          {
+            "area": "memorydefense",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/memorydefense-oracle.log"
+          },
+          {
+            "area": "pyiso",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/pyiso-oracle.log"
+          },
+          {
+            "area": "prompts-retain",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/prompts-retain-oracle.log"
+          },
+          {
+            "area": "prompts-delta",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/prompts-delta-oracle.log"
+          },
+          {
+            "area": "chunking",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/chunking-oracle.log"
+          },
+          {
+            "area": "chunking",
+            "step": "FuzzDiffIterChunks",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/chunking-FuzzDiffIterChunks.log"
+          },
+          {
+            "area": "embed",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/embed-oracle.log"
+          },
+          {
+            "area": "embed",
+            "step": "FuzzDiffAugmentTextsWithDates",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/embed-FuzzDiffAugmentTextsWithDates.log"
+          },
+          {
+            "area": "embed",
+            "step": "FuzzDiffTextSignals",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/embed-FuzzDiffTextSignals.log"
+          },
+          {
+            "area": "embed",
+            "step": "FuzzDiffEmbeddingToPgvector",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/embed-FuzzDiffEmbeddingToPgvector.log"
+          },
+          {
+            "area": "entities",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/entities-oracle.log"
+          },
+          {
+            "area": "entities",
+            "step": "FuzzDiffNormalizeEntityName",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/entities-FuzzDiffNormalizeEntityName.log"
+          },
+          {
+            "area": "entities",
+            "step": "FuzzDiffPrepareEntitiesForResolution",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/entities-FuzzDiffPrepareEntitiesForResolution.log"
+          },
+          {
+            "area": "entities",
+            "step": "FuzzDiffTrigramSetSimilarity",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/entities-FuzzDiffTrigramSetSimilarity.log"
+          },
+          {
+            "area": "entities",
+            "step": "FuzzDiffTokensAreCompatible",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/entities-FuzzDiffTokensAreCompatible.log"
+          },
+          {
+            "area": "entities",
+            "step": "FuzzDiffFindIntrabatchSimilarPairs",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/entities-FuzzDiffFindIntrabatchSimilarPairs.log"
+          },
+          {
+            "area": "entities",
+            "step": "FuzzDiffClusterNewEntityNames",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/entities-FuzzDiffClusterNewEntityNames.log"
+          },
+          {
+            "area": "entities",
+            "step": "FuzzDiffResolveFromCandidates",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/entities-FuzzDiffResolveFromCandidates.log"
+          },
+          {
+            "area": "extract",
+            "step": "oracle",
+            "n": 10000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/extract-oracle.log"
+          },
+          {
+            "area": "extract",
+            "step": "FuzzDiffParseFacts",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/extract-FuzzDiffParseFacts.log"
+          },
+          {
+            "area": "extract",
+            "step": "FuzzDiffCoerceFactResponse",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/extract-FuzzDiffCoerceFactResponse.log"
+          },
+          {
+            "area": "extract",
+            "step": "FuzzDiffCoerceEntityStrings",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/extract-FuzzDiffCoerceEntityStrings.log"
+          },
+          {
+            "area": "extract",
+            "step": "FuzzDiffInferTemporalDate",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/extract-FuzzDiffInferTemporalDate.log"
+          },
+          {
+            "area": "extract",
+            "step": "FuzzDiffIsoparse",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/extract-FuzzDiffIsoparse.log"
+          },
+          {
+            "area": "extract",
+            "step": "FuzzDiffFromISOFormat",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/extract-FuzzDiffFromISOFormat.log"
+          },
+          {
+            "area": "extract",
+            "step": "FuzzDiffAddTemporalOffsets",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/extract-FuzzDiffAddTemporalOffsets.log"
+          },
+          {
+            "area": "extract",
+            "step": "FuzzDiffConvertCausalRelations",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/extract-FuzzDiffConvertCausalRelations.log"
+          },
+          {
+            "area": "extract",
+            "step": "FuzzDiffAssemble",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/extract-FuzzDiffAssemble.log"
+          },
+          {
+            "area": "extract",
+            "step": "FuzzDiffExtractChunks",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/extract-FuzzDiffExtractChunks.log"
+          },
+          {
+            "area": "fold",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/fold-oracle.log"
+          },
+          {
+            "area": "fold",
+            "step": "FuzzDiffPlanRetainFold",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/fold-FuzzDiffPlanRetainFold.log"
+          },
+          {
+            "area": "fold",
+            "step": "FuzzDiffMaxFoldPeersForRetry",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/fold-FuzzDiffMaxFoldPeersForRetry.log"
+          },
+          {
+            "area": "fold",
+            "step": "FuzzDiffMergeFoldContents",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/fold-FuzzDiffMergeFoldContents.log"
+          },
+          {
+            "area": "links",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/links-oracle.log"
+          },
+          {
+            "area": "pipeline",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/pipeline-oracle.log"
+          },
+          {
+            "area": "pipeline",
+            "step": "FuzzDiffBuildRetainParams",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/pipeline-FuzzDiffBuildRetainParams.log"
+          },
+          {
+            "area": "pipeline",
+            "step": "FuzzDiffBuildContents",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/pipeline-FuzzDiffBuildContents.log"
+          },
+          {
+            "area": "pipeline",
+            "step": "FuzzDiffAssertAppendExtends",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/pipeline-FuzzDiffAssertAppendExtends.log"
+          },
+          {
+            "area": "pipeline",
+            "step": "FuzzDiffSameFieldsButContent",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/pipeline-FuzzDiffSameFieldsButContent.log"
+          },
+          {
+            "area": "pipeline",
+            "step": "FuzzDiffDeltaBatches",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/pipeline-FuzzDiffDeltaBatches.log"
+          },
+          {
+            "area": "pipeline",
+            "step": "FuzzDiffChunksMovedSincePlan",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/pipeline-FuzzDiffChunksMovedSincePlan.log"
+          },
+          {
+            "area": "split",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/split-oracle.log"
+          },
+          {
+            "area": "split",
+            "step": "FuzzDiffIterRawSubBatches",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/split-FuzzDiffIterRawSubBatches.log"
+          },
+          {
+            "area": "split",
+            "step": "FuzzDiffIterSubBatches",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/split-FuzzDiffIterSubBatches.log"
+          },
+          {
+            "area": "split",
+            "step": "FuzzDiffSplitContentsIntoAsyncChildren",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/split-FuzzDiffSplitContentsIntoAsyncChildren.log"
+          },
+          {
+            "area": "split",
+            "step": "FuzzDiffPackNativeChunks",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/split-FuzzDiffPackNativeChunks.log"
+          },
+          {
+            "area": "split",
+            "step": "FuzzDiffSpanOfNativeChunks",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/split-FuzzDiffSpanOfNativeChunks.log"
+          },
+          {
+            "area": "split",
+            "step": "FuzzDiffRejoinNativeChunks",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/split-FuzzDiffRejoinNativeChunks.log"
+          },
+          {
+            "area": "prop",
+            "step": "rapid",
+            "n": 10000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/prop.log"
+          }
+        ]
+      }
+    }
+  ]
+}

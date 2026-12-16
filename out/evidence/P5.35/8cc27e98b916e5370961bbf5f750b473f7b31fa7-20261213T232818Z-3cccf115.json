@@ -1,0 +1,37 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.35",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "bash",
+    "out/p535/pypoll.sh"
+  ],
+  "cwd": ".",
+  "head": "8cc27e98b916e5370961bbf5f750b473f7b31fa7",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "8cc27e98b916e5370961bbf5f750b473f7b31fa7",
+  "dirty_end": true,
+  "diff_sha256_end": "6d251544ee4ac0a64568cb0b959bd8db0441bd75c3727a38d0442eff5a149310",
+  "changed_paths_end": [
+    "scripts/gates/phase5.sh",
+    "scripts/p5/stublog_diff.py"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-13T23:28:18Z",
+  "end": "2026-12-13T23:51:23Z",
+  "duration_s": 1385,
+  "exit_code": 0,
+  "output_lines": 40,
+  "output_tail": "==> ========================= 116 tests collected in 0.06s =========================\n==> run 1/3\n================== 2 failed, 114 passed in 116.98s (0:01:56) ===================\n==> run 2/3\n================== 2 failed, 114 passed in 105.46s (0:01:45) ===================\n==> run 3/3\n================== 2 failed, 114 passed in 131.38s (0:02:11) ===================\n==> ========================= 116 tests collected in 0.12s =========================\n==> run 1/3\n================== 2 failed, 114 passed in 112.27s (0:01:52) ===================\n==> run 2/3\n================== 2 failed, 114 passed in 112.45s (0:01:52) ===================\n==> run 3/3\n================== 2 failed, 114 passed in 105.53s (0:01:45) ===================\n==> ========================= 116 tests collected in 0.06s =========================\n==> run 1/3\n================== 2 failed, 114 passed in 104.58s (0:01:44) ===================\n==> run 2/3\n================== 2 failed, 114 passed in 104.09s (0:01:44) ===================\n==> run 3/3\n================== 2 failed, 114 passed in 103.06s (0:01:43) ===================\n==> ========================= 116 tests collected in 0.13s =========================\n==> run 1/3\n================== 2 failed, 114 passed in 119.88s (0:01:59) ===================\n==> run 2/3\n================== 2 failed, 114 passed in 125.13s (0:02:05) ===================\n==> run 3/3\n================== 2 failed, 114 passed in 116.48s (0:01:56) ===================\np535-pypoll-120-1.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pypoll-120-2.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pypoll-120-3.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pypoll-20-1.requests.jsonl {(None, 'one'): 2}\np535-pypoll-20-2.requests.jsonl {(None, 'one'): 2}\np535-pypoll-20-3.requests.jsonl {(None, 'one'): 2}\np535-pypoll-250-1.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pypoll-250-2.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pypoll-250-3.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pypoll-60-1.requests.jsonl {(None, 'one'): 2}\np535-pypoll-60-2.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pypoll-60-3.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\n",
+  "summaries": []
+}

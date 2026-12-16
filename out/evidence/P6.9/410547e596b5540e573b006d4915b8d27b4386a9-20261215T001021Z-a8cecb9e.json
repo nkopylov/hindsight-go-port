@@ -1,0 +1,42 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.9",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-p",
+    "3",
+    "-count=1",
+    "./internal/harness/invariants/...",
+    "./cmd/hsrun/...",
+    "./cmd/hsinvariants/..."
+  ],
+  "cwd": ".",
+  "head": "410547e596b5540e573b006d4915b8d27b4386a9",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "410547e596b5540e573b006d4915b8d27b4386a9",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-15T00:10:21Z",
+  "end": "2026-12-15T00:21:49Z",
+  "duration_s": 688,
+  "exit_code": 0,
+  "output_lines": 37,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 18031, \"since\": \"2026-12-15T00:50:53+0100\", \"cwd\": \"/private/tmp/hs-vdf41\", \"cmd\": \"scripts/gate/hybrid.sh --out out/hybrid\"}\nheavy:   token 1: {\"pid\": 41299, \"since\": \"2026-12-15T01:08:38+0100\", \"cwd\": \"/private/tmp/hs-vdf41\", \"cmd\": \"out/bin-after/hsstress handover8 --go-bin out/bin-after/hindsight-api --only M5-go-py,M5-py-go,W3-go-py,W3-py-go,W4-go-py,W4-py-go,X1 --out out/h8-kill-1\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 18031, \"since\": \"2026-12-15T00:50:53+0100\", \"cwd\": \"/private/tmp/hs-vdf41\", \"cmd\": \"scripts/gate/hybrid.sh --out out/hybrid\"}\nheavy:   token 1: {\"pid\": 20446, \"since\": \"2026-12-15T01:12:12+0100\", \"cwd\": \"/private/tmp/hs-vdf41\", \"cmd\": \"go test -tags integration -count=1 -p 3 ./internal/worker/ ./cmd/hindsight-api/\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 18031, \"since\": \"2026-12-15T00:50:53+0100\", \"cwd\": \"/private/tmp/hs-vdf41\", \"cmd\": \"scripts/gate/hybrid.sh --out out/hybrid\"}\nheavy:   token 1: {\"pid\": 36321, \"since\": \"2026-12-15T01:13:26+0100\", \"cwd\": \"/private/tmp/hs-p214v\", \"cmd\": \"harness/scripted/record.sh R14\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 18031, \"since\": \"2026-12-15T00:50:53+0100\", \"cwd\": \"/private/tmp/hs-vdf41\", \"cmd\": \"scripts/gate/hybrid.sh --out out/hybrid\"}\nheavy:   token 1: {\"pid\": 48378, \"since\": \"2026-12-15T01:13:41+0100\", \"cwd\": \"/private/tmp/hs-p214v\", \"cmd\": \"/private/tmp/hs-p214v/out/bin/nocache.20261215003411.gUPbDc/hsrun run --server go --go-bin /private/tmp/hs-p214v/out/bin/nocache.20261215003411.gUPbDc/hindsight-api --profile exact-gemini --mode replay --recordings runs/gg-sub/scripted/R14-iteration-cap/fixtures --scenario R14-iteration-cap --out ru\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 18031, \"since\": \"2026-12-15T00:50:53+0100\", \"cwd\": \"/private/tmp/hs-vdf41\", \"cmd\": \"scripts/gate/hybrid.sh --out out/hybrid\"}\nheavy:   token 1: {\"pid\": 41510, \"since\": \"2026-12-15T01:13:51+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/3c4dc66f607b49161fdf6b43/hsrun run --server python --profile exact-fake --mode record --recordings runs/p2.34/fx --scenario RM01-verbose-ru,RM02-verbatim-de,RM03-custom-braces,RM04-chunks,RM05-provider-none,RM06-strict-sche\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 18031, \"since\": \"2026-12-15T00:50:53+0100\", \"cwd\": \"/private/tmp/hs-vdf41\", \"cmd\": \"scripts/gate/hybrid.sh --out out/hybrid\"}\nheavy:   token 1: {\"pid\": 48547, \"since\": \"2026-12-15T01:16:06+0100\", \"cwd\": \"/private/tmp/hs-p214v\", \"cmd\": \"harness/scripted/record.sh M01\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 18031, \"since\": \"2026-12-15T00:50:53+0100\", \"cwd\": \"/private/tmp/hs-vdf41\", \"cmd\": \"scripts/gate/hybrid.sh --out out/hybrid\"}\nheavy:   token 1: {\"pid\": 48164, \"since\": \"2026-12-15T01:16:20+0100\", \"cwd\": \"/private/tmp/hs-vdf41\", \"cmd\": \"deploy/familyclaw/test/rehearse.sh\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 18031, \"since\": \"2026-12-15T00:50:53+0100\", \"cwd\": \"/private/tmp/hs-vdf41\", \"cmd\": \"scripts/gate/hybrid.sh --out out/hybrid\"}\nheavy:   token 1: {\"pid\": 45670, \"since\": \"2026-12-15T01:17:00+0100\", \"cwd\": \"/private/tmp/hs-vdf41\", \"cmd\": \"out/bin-after/hsstress handover8 --go-bin out/bin-after/hindsight-api --only M5-go-py,M5-py-go,W3-go-py,W3-py-go,W4-go-py,W4-py-go,X1 --out out/h8-kill-2\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 18031, \"since\": \"2026-12-15T00:50:53+0100\", \"cwd\": \"/private/tmp/hs-vdf41\", \"cmd\": \"scripts/gate/hybrid.sh --out out/hybrid\"}\nheavy:   token 1: {\"pid\": 55497, \"since\": \"2026-12-15T01:20:32+0100\", \"cwd\": \"/private/tmp/hs-p69\", \"cmd\": \"deploy/familyclaw/test/invariants-copy.sh --fetch\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 18031, \"since\": \"2026-12-15T00:50:53+0100\", \"cwd\": \"/private/tmp/hs-vdf41\", \"cmd\": \"scripts/gate/hybrid.sh --out out/hybrid\"}\nheavy:   token 1: {\"pid\": 50911, \"since\": \"2026-12-15T01:20:59+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"bash -c lockrun \\\"$bins/.lock-$k\\\" bash -c build_locked\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 18031, \"since\": \"2026-12-15T00:50:53+0100\", \"cwd\": \"/private/tmp/hs-vdf41\", \"cmd\": \"scripts/gate/hybrid.sh --out out/hybrid\"}\nheavy:   token 1: {\"pid\": 59763, \"since\": \"2026-12-15T01:21:05+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/9cd055082004678006b00615/hsrun run --server python --profile exact-fake --mode record --recordings runs/p2.34/fx --scenario RM05-provider-none,RM12-no-document-text --out runs/p2.34/rec2 --drop-pgdata\"}\nheavy: token 1 acquired after 670 s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/harness/invariants\t15.548s\nok  \tgithub.com/nkopylov/hindsight-go-port/cmd/hsrun\t1.522s\n?   \tgithub.com/nkopylov/hindsight-go-port/cmd/hsinvariants\t[no test files]\n",
+  "summaries": []
+}

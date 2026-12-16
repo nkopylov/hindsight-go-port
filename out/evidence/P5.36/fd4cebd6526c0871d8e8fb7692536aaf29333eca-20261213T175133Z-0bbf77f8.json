@@ -1,0 +1,49 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.36",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-race",
+    "-p",
+    "3",
+    "-tags",
+    "integration",
+    "-count=1",
+    "-timeout",
+    "30m",
+    "./internal/llmtrace",
+    "./internal/httpapi/handlers",
+    "./internal/documents/...",
+    "./internal/retain/runtime",
+    "./internal/mentalmodels/...",
+    "./internal/mcp/...",
+    "./internal/consolidation/..."
+  ],
+  "cwd": ".",
+  "head": "fd4cebd6526c0871d8e8fb7692536aaf29333eca",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "fd4cebd6526c0871d8e8fb7692536aaf29333eca",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-13T17:51:33Z",
+  "end": "2026-12-13T17:53:36Z",
+  "duration_s": 123,
+  "exit_code": 0,
+  "output_lines": 17,
+  "output_tail": "ok  \tgithub.com/nkopylov/hindsight-go-port/internal/llmtrace\t9.456s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/handlers\t67.155s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/documents\t5.997s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/documents/history\t1.405s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/retain/runtime\t16.116s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mentalmodels\t8.693s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mentalmodels/autorefresh\t27.656s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mentalmodels/refresh\t17.767s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/mentalmodels/refreshtypes\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/args\t5.963s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/backend\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/catalog\t1.416s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/server\t6.880s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/tools\t6.395s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/consolidation\t60.679s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/consolidation/core\t1.726s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/consolidation/runtime\t[no test files]\n",
+  "summaries": []
+}

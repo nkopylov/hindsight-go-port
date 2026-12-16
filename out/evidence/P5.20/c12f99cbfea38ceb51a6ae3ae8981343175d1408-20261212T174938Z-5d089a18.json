@@ -1,0 +1,36 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.20",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/p5/replay.sh",
+    "M12"
+  ],
+  "cwd": ".",
+  "head": "c12f99cbfea38ceb51a6ae3ae8981343175d1408",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "docs/reports/phase-5/P5.30.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "c12f99cbfea38ceb51a6ae3ae8981343175d1408",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "docs/reports/phase-5/P5.30.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T17:49:38Z",
+  "end": "2026-12-12T17:50:33Z",
+  "duration_s": 55,
+  "exit_code": 0,
+  "output_lines": 132,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 91844, \"since\": \"2026-12-12T18:49:37+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hsrun repeat --server python --runs 2 --invariants-each-step --profile exact-queue-consol --mode replay --recordings recordings --drop-pgdata --scenario C05-explicit-glob-scopes --out /Users/nkopylo\"}\nheavy:   token 1: {\"pid\": 11991, \"since\": \"2026-12-12T18:49:20+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p530/bin2/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p530/bin2/hindsight-api --queries testdata/recall/queries/public.jsonl --out out/p530/p3-gate/E4 --profile recall-\"}\nheavy: token 0 acquired after 17 s\n== /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/replay/python/M12-pages (M12-pages, replay)\n     waiting: proxy_quiet=true busy=[]\n   01-retain-1\n     waiting: proxy_quiet=true busy=[retain/pending batch_retain/pending]\n     waiting: proxy_quiet=false busy=[retain/processing batch_retain/pending]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   02-retain-2\n     waiting: proxy_quiet=true busy=[retain/pending batch_retain/pending]\n     waiting: proxy_quiet=false busy=[consolidation/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   03-create-folder\n     waiting: proxy_quiet=true busy=[]\n   04-create-page-garden\n     waiting: proxy_quiet=false busy=[refresh_mental_model/pending]\n     waiting: proxy_quiet=false busy=[refresh_mental_model/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   05-create-page-library\n     waiting: proxy_quiet=false busy=[refresh_mental_model/pending]\n     waiting: proxy_quiet=false busy=[refresh_mental_model/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   06-create-page-duplicate\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   07-tree\n   08-get-garden\n   09-get-library\n   10-search-garden\n   11-search-library\n   12-operations\n   13-advance_clock\n     clock -> 2026-03-01 09:10:00\n     waiting: proxy_quiet=true busy=[]\n   14-rename-and-requery\n     waiting: proxy_quiet=false busy=[refresh_mental_model/pending]\n     waiting: proxy_quiet=false busy=[refresh_mental_model/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   15-get-renamed\n   16-mm-history\n   17-move-to-root\n     waiting: proxy_quiet=true busy=[]\n   18-move-library-into-folder\n     waiting: proxy_quiet=true busy=[]\n   19-tree-after-moves\n   20-export\n   21-delete-folder\n     waiting: proxy_quiet=true busy=[]\n   22-library-mm-gone\n   23-tree-after-delete\n   24-export-after-delete\n   25-operations-final\n   26-dump\n   27-invariants\n     waiting: proxy_quiet=true busy=[]\nidentical: true, misses: 0, runs: 1, pairs: 0\nreport: /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/replay/python/report.json\n== /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/replay/go/M12-pages (M12-pages, replay)\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   01-retain-1\n     waiting: proxy_quiet=true busy=[batch_retain/pending retain/pending]\n     waiting: proxy_quiet=false busy=[batch_retain/pending retain/processing]\n     waiting: proxy_quiet=true busy=[batch_retain/pending retain/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   02-retain-2\n     waiting: proxy_quiet=true busy=[batch_retain/pending retain/pending]\n     waiting: proxy_quiet=false busy=[batch_retain/pending retain/processing]\n     waiting: proxy_quiet=true busy=[batch_retain/pending retain/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   03-create-folder\n     waiting: proxy_quiet=true busy=[]\n   04-create-page-garden\n     waiting: proxy_quiet=false busy=[refresh_mental_model/pending]\n     waiting: proxy_quiet=false busy=[refresh_mental_model/processing]\n     waiting: proxy_quiet=true busy=[refresh_mental_model/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   05-create-page-library\n     waiting: proxy_quiet=false busy=[refresh_mental_model/pending]\n     waiting: proxy_quiet=false busy=[refresh_mental_model/processing]\n     waiting: proxy_quiet=true busy=[refresh_mental_model/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   06-create-page-duplicate\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   07-tree\n   08-get-garden\n   09-get-library\n   10-search-garden\n   11-search-library\n   12-operations\n   13-advance_clock\n     clock -> 2026-03-01 09:10:00\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   14-rename-and-requery\n     waiting: proxy_quiet=false busy=[refresh_mental_model/pending]\n     waiting: proxy_quiet=false busy=[refresh_mental_model/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   15-get-renamed\n   16-mm-history\n   17-move-to-root\n     waiting: proxy_quiet=true busy=[]\n   18-move-library-into-folder\n     waiting: proxy_quiet=true busy=[]\n   19-tree-after-moves\n   20-export\n   21-delete-folder\n     waiting: proxy_quiet=true busy=[]\n   22-library-mm-gone\n   23-tree-after-delete\n   24-export-after-delete\n   25-operations-final\n   26-dump\n   27-invariants\n     waiting: proxy_quiet=true busy=[]\nidentical: true, misses: 0, runs: 1, pairs: 0\nreport: /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/replay/go/report.json\nidentical: true, misses: 0, runs: 2, pairs: 1\nreplay M12-pages: green\n",
+  "summaries": []
+}

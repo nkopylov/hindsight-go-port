@@ -1,0 +1,41 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.25",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "go",
+    "test",
+    "-race",
+    "./internal/mcp/...",
+    "-count=1"
+  ],
+  "cwd": ".",
+  "head": "d4831b20d2cfd94ae7f30ba0fa198c1a8fd0d700",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "d4831b20d2cfd94ae7f30ba0fa198c1a8fd0d700",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/phase-5/P5.9.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T12:19:01Z",
+  "end": "2026-12-12T12:26:49Z",
+  "duration_s": 468,
+  "exit_code": 0,
+  "output_lines": 12,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 77435, \"since\": \"2026-12-12T13:08:39+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test -tags oracle ./internal/prompts/delta -run TestOracle/(DeltaPrompt|RetractionPrompt) -oracle.n=100000 -count=1 -timeout 90m -v\"}\nheavy:   token 1: {\"pid\": 71321, \"since\": \"2026-12-12T13:00:10+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/p3/gate.sh public\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 77624, \"since\": \"2026-12-12T13:26:05+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"bash -c lockrun \\\"$bins/.lock-$k\\\" bash -c build_locked\"}\nheavy:   token 1: {\"pid\": 71321, \"since\": \"2026-12-12T13:00:10+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/p3/gate.sh public\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 71524, \"since\": \"2026-12-12T13:26:10+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/671159cbabdcd2d41fa1489f/hsrun repeat --server python --runs 2 --profile exact-retain-mock --drop-pgdata --scenario R16-append-fold-x5-ru --out out/mock/R16-append-fold-x5-ru/py --cache /Users/dev/.cache/hindsight-go-p\"}\nheavy:   token 1: {\"pid\": 71321, \"since\": \"2026-12-12T13:00:10+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/p3/gate.sh public\"}\nheavy: token 0 acquired after 460 s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/catalog\t1.371s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/server\t6.515s\n",
+  "summaries": []
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.20",
+  "command": [
+    "go",
+    "run",
+    "./tools/specdiff",
+    "-spec",
+    "testdata/openapi/served.json",
+    "-routes",
+    "docs/routes.tsv",
+    "-observed",
+    "runs/p5/pages-httpdiff/httpdiff"
+  ],
+  "cwd": ".",
+  "head": "2ad120c739e8365aa587e1b5da379764160c506f",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "2ad120c739e8365aa587e1b5da379764160c506f",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T16:38:35Z",
+  "end": "2026-12-12T16:38:36Z",
+  "duration_s": 1,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "specdiff: 0 route-table violations; 304 observations, 304 checked on 23 operations (222 bodies validated, 0 unrouted), 0 violations\n",
+  "summaries": []
+}

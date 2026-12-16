@@ -1,0 +1,43 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.35",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "bash",
+    "out/p535/pyinv.sh"
+  ],
+  "cwd": ".",
+  "head": "8649a9a4365afe25e224ce034fac3dcbc5867a89",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "harness/profiles/prod-webhooks.env",
+    "hindsight-api",
+    "out/",
+    "scripts/p5/prodmode.sh",
+    "scripts/p5/prodmode_compare.py",
+    "scripts/p5/prodmode_compare_test.py"
+  ],
+  "head_end": "8649a9a4365afe25e224ce034fac3dcbc5867a89",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "harness/profiles/prod-webhooks.env",
+    "hindsight-api",
+    "out/",
+    "scripts/p5/oracle.sh",
+    "scripts/p5/prodmode.sh",
+    "scripts/p5/prodmode_compare.py",
+    "scripts/p5/prodmode_compare_test.py"
+  ],
+  "start": "2026-12-13T19:31:40Z",
+  "end": "2026-12-13T19:33:46Z",
+  "duration_s": 126,
+  "exit_code": 0,
+  "output_lines": 7,
+  "output_tail": "==> ========================= 17 tests collected in 0.07s ==========================\n==> run 1/3\n============================= 17 passed in 40.87s ==============================\n==> run 2/3\n============================= 17 passed in 38.62s ==============================\n==> run 3/3\n============================= 17 passed in 41.55s ==============================\n",
+  "summaries": []
+}

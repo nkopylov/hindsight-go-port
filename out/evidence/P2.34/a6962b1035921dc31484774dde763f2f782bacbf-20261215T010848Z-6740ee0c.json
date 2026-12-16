@@ -1,0 +1,45 @@
+{
+  "schema": "evidence/1",
+  "task": "P2.34",
+  "command": [
+    "bin/golangci-lint",
+    "run",
+    "./internal/harness/fakellm/...",
+    "./internal/configresolver/...",
+    "./internal/retain/runtime/...",
+    "./internal/llm/none/...",
+    "./internal/llm/providers/..."
+  ],
+  "cwd": ".",
+  "head": "a6962b1035921dc31484774dde763f2f782bacbf",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "a6962b1035921dc31484774dde763f2f782bacbf",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-15T01:08:48Z",
+  "end": "2026-12-15T01:08:49Z",
+  "duration_s": 1,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "0 issues.\n",
+  "summaries": []
+}

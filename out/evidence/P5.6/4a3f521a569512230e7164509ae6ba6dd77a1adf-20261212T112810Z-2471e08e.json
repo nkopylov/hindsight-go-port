@@ -1,0 +1,36 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.6",
+  "command": [
+    "go",
+    "test",
+    "-p",
+    "3",
+    "-count=1",
+    "./internal/doc",
+    "-run",
+    "TestBasedOn|TestPartition|TestPrune|TestDropInline|TestSplit|TestIDs|TestPromote|TestDocumentFromSections|TestFromStored|TestModelDumpJSON|TestRoundTripProperty"
+  ],
+  "cwd": ".",
+  "head": "4a3f521a569512230e7164509ae6ba6dd77a1adf",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "out/"
+  ],
+  "head_end": "4a3f521a569512230e7164509ae6ba6dd77a1adf",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "out/"
+  ],
+  "start": "2026-12-12T11:28:10Z",
+  "end": "2026-12-12T11:28:11Z",
+  "duration_s": 1,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "ok  \tgithub.com/nkopylov/hindsight-go-port/internal/doc\t0.282s\n",
+  "summaries": []
+}

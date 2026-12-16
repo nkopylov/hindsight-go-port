@@ -1,0 +1,36 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.35",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "bash",
+    "out/p535/rep47.sh",
+    "go",
+    "40"
+  ],
+  "cwd": ".",
+  "head": "8cc27e98b916e5370961bbf5f750b473f7b31fa7",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "8cc27e98b916e5370961bbf5f750b473f7b31fa7",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-13T22:54:43Z",
+  "end": "2026-12-13T22:55:22Z",
+  "duration_s": 39,
+  "exit_code": 0,
+  "output_lines": 4,
+  "output_tail": "==> ========================= 40 tests collected in 0.23s ==========================\n==> run 1/1\n============================= 40 passed in 27.62s ==============================\np535-rep47-go-1.requests.jsonl {(None, 'both'): 78, (None, 'one'): 80}\n",
+  "summaries": []
+}

@@ -1,0 +1,119 @@
+{
+  "schema": "evidence/1",
+  "task": "P1.22b",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/gate/health-llm.sh",
+    "--out",
+    "runs/gate-health-llm"
+  ],
+  "cwd": ".",
+  "head": "c2bd9fc8a94c6d476a5c2d0df787928b6515dc3c",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "c2bd9fc8a94c6d476a5c2d0df787928b6515dc3c",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-15T01:14:21Z",
+  "end": "2026-12-15T01:20:01Z",
+  "duration_s": 340,
+  "exit_code": 0,
+  "output_lines": 14,
+  "output_tail": "health-llm: mock             pass  httpdiff: 10 requests, 0 differing httpdiff: 84ms, /private/tmp/p122b-clone/runs/gate-health-llm/mock/httpdiff llm_requests rows equal: 0 \nhealth-llm: none             pass  httpdiff: 10 requests, 0 differing httpdiff: 93ms, /private/tmp/p122b-clone/runs/gate-health-llm/none/httpdiff llm_requests rows equal: 0 \nhealth-llm: openai-ok        pass  httpdiff: 10 requests, 0 differing httpdiff: 87ms, /private/tmp/p122b-clone/runs/gate-health-llm/openai-ok/httpdiff llm_requests rows equal: 6 \nhealth-llm: openai-401       pass  httpdiff: 10 requests, 0 differing httpdiff: 113ms, /private/tmp/p122b-clone/runs/gate-health-llm/openai-401/httpdiff llm_requests rows equal: 0 \nhealth-llm: openai-400       pass  httpdiff: 10 requests, 0 differing httpdiff: 17.452s, /private/tmp/p122b-clone/runs/gate-health-llm/openai-400/httpdiff llm_requests rows equal: 0 \nhealth-llm: openai-timeout   pass  httpdiff: 10 requests, 0 differing httpdiff: 2m0.132s, /private/tmp/p122b-clone/runs/gate-health-llm/openai-timeout/httpdiff llm_requests rows equal: 0 \nhealth-llm: anthropic-ok     pass  httpdiff: 10 requests, 0 differing httpdiff: 94ms, /private/tmp/p122b-clone/runs/gate-health-llm/anthropic-ok/httpdiff llm_requests rows equal: 6 \nhealth-llm: anthropic-401    pass  httpdiff: 10 requests, 0 differing httpdiff: 133ms, /private/tmp/p122b-clone/runs/gate-health-llm/anthropic-401/httpdiff llm_requests rows equal: 0 \nhealth-llm: anthropic-400    pass  httpdiff: 10 requests, 0 differing httpdiff: 89ms, /private/tmp/p122b-clone/runs/gate-health-llm/anthropic-400/httpdiff llm_requests rows equal: 0 \nhealth-llm: gemini-ok        pass  httpdiff: 10 requests, 0 differing httpdiff: 93ms, /private/tmp/p122b-clone/runs/gate-health-llm/gemini-ok/httpdiff llm_requests rows equal: 6 \nhealth-llm: gemini-403       pass  httpdiff: 10 requests, 0 differing httpdiff: 90ms, /private/tmp/p122b-clone/runs/gate-health-llm/gemini-403/httpdiff llm_requests rows equal: 0 \nhealth-llm: gemini-400       pass  httpdiff: 10 requests, 0 differing httpdiff: 93ms, /private/tmp/p122b-clone/runs/gate-health-llm/gemini-400/httpdiff llm_requests rows equal: 0 \nhealth-llm: split            pass  httpdiff: 10 requests, 0 differing httpdiff: 123ms, /private/tmp/p122b-clone/runs/gate-health-llm/split/httpdiff llm_requests rows equal: 6 \nhealth-llm: apikey           pass  httpdiff: 10 requests, 0 differing httpdiff: 18ms, /private/tmp/p122b-clone/runs/gate-health-llm/apikey/httpdiff llm_requests rows equal: 0 \n",
+  "summaries": [
+    {
+      "path": "runs/gate-health-llm/summary.json",
+      "content": {
+        "gate": "health-llm",
+        "pass": true,
+        "cases": [
+          {
+            "name": "mock",
+            "status": "pass",
+            "detail": "httpdiff: 10 requests, 0 differing httpdiff: 84ms, /private/tmp/p122b-clone/runs/gate-health-llm/mock/httpdiff llm_requests rows equal: 0 "
+          },
+          {
+            "name": "none",
+            "status": "pass",
+            "detail": "httpdiff: 10 requests, 0 differing httpdiff: 93ms, /private/tmp/p122b-clone/runs/gate-health-llm/none/httpdiff llm_requests rows equal: 0 "
+          },
+          {
+            "name": "openai-ok",
+            "status": "pass",
+            "detail": "httpdiff: 10 requests, 0 differing httpdiff: 87ms, /private/tmp/p122b-clone/runs/gate-health-llm/openai-ok/httpdiff llm_requests rows equal: 6 "
+          },
+          {
+            "name": "openai-401",
+            "status": "pass",
+            "detail": "httpdiff: 10 requests, 0 differing httpdiff: 113ms, /private/tmp/p122b-clone/runs/gate-health-llm/openai-401/httpdiff llm_requests rows equal: 0 "
+          },
+          {
+            "name": "openai-400",
+            "status": "pass",
+            "detail": "httpdiff: 10 requests, 0 differing httpdiff: 17.452s, /private/tmp/p122b-clone/runs/gate-health-llm/openai-400/httpdiff llm_requests rows equal: 0 "
+          },
+          {
+            "name": "openai-timeout",
+            "status": "pass",
+            "detail": "httpdiff: 10 requests, 0 differing httpdiff: 2m0.132s, /private/tmp/p122b-clone/runs/gate-health-llm/openai-timeout/httpdiff llm_requests rows equal: 0 "
+          },
+          {
+            "name": "anthropic-ok",
+            "status": "pass",
+            "detail": "httpdiff: 10 requests, 0 differing httpdiff: 94ms, /private/tmp/p122b-clone/runs/gate-health-llm/anthropic-ok/httpdiff llm_requests rows equal: 6 "
+          },
+          {
+            "name": "anthropic-401",
+            "status": "pass",
+            "detail": "httpdiff: 10 requests, 0 differing httpdiff: 133ms, /private/tmp/p122b-clone/runs/gate-health-llm/anthropic-401/httpdiff llm_requests rows equal: 0 "
+          },
+          {
+            "name": "anthropic-400",
+            "status": "pass",
+            "detail": "httpdiff: 10 requests, 0 differing httpdiff: 89ms, /private/tmp/p122b-clone/runs/gate-health-llm/anthropic-400/httpdiff llm_requests rows equal: 0 "
+          },
+          {
+            "name": "gemini-ok",
+            "status": "pass",
+            "detail": "httpdiff: 10 requests, 0 differing httpdiff: 93ms, /private/tmp/p122b-clone/runs/gate-health-llm/gemini-ok/httpdiff llm_requests rows equal: 6 "
+          },
+          {
+            "name": "gemini-403",
+            "status": "pass",
+            "detail": "httpdiff: 10 requests, 0 differing httpdiff: 90ms, /private/tmp/p122b-clone/runs/gate-health-llm/gemini-403/httpdiff llm_requests rows equal: 0 "
+          },
+          {
+            "name": "gemini-400",
+            "status": "pass",
+            "detail": "httpdiff: 10 requests, 0 differing httpdiff: 93ms, /private/tmp/p122b-clone/runs/gate-health-llm/gemini-400/httpdiff llm_requests rows equal: 0 "
+          },
+          {
+            "name": "split",
+            "status": "pass",
+            "detail": "httpdiff: 10 requests, 0 differing httpdiff: 123ms, /private/tmp/p122b-clone/runs/gate-health-llm/split/httpdiff llm_requests rows equal: 6 "
+          },
+          {
+            "name": "apikey",
+            "status": "pass",
+            "detail": "httpdiff: 10 requests, 0 differing httpdiff: 18ms, /private/tmp/p122b-clone/runs/gate-health-llm/apikey/httpdiff llm_requests rows equal: 0 "
+          }
+        ]
+      }
+    }
+  ]
+}

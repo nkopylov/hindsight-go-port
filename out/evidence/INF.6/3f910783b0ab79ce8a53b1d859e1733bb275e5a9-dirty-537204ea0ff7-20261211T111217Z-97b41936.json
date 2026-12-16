@@ -1,0 +1,41 @@
+{
+  "schema": "evidence/1",
+  "task": "INF.6",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "scripts/harness/build.sh",
+    "--selftest"
+  ],
+  "cwd": ".",
+  "head": "3f910783b0ab79ce8a53b1d859e1733bb275e5a9",
+  "dirty": true,
+  "diff_sha256": "537204ea0ff701c04846c4b4d3dd2b43aa9673e3320bfca11a1ca99377bd15f6",
+  "changed_paths": [
+    "docs/reports/phase-4.md",
+    "docs/reports/phase-4/P4.34.md"
+  ],
+  "untracked_paths": [
+    "docs/reports/infra/INF.2.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "3f910783b0ab79ce8a53b1d859e1733bb275e5a9",
+  "dirty_end": true,
+  "diff_sha256_end": "537204ea0ff701c04846c4b4d3dd2b43aa9673e3320bfca11a1ca99377bd15f6",
+  "changed_paths_end": [
+    "docs/reports/phase-4.md",
+    "docs/reports/phase-4/P4.34.md"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/infra/INF.2.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-11T11:12:17Z",
+  "end": "2026-12-11T11:13:39Z",
+  "duration_s": 82,
+  "exit_code": 0,
+  "output_lines": 3,
+  "output_tail": "build.sh: selftest: key covers edits, untracked, deleted and renamed files, embedded prompts/ and internal/ files, go.sum, tools/, tags, go env (GOFIPS140, CGO_*FLAGS, GOARM64), C toolchain env; refuses go.work; a build whose sources change returns 75 (copied: cmd internal prompts tools )\nbuild.sh: selftest: a binary changed in place after the build is detected\nbuild.sh: verify: /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/0f3a2949e75f7cab0cb62586 equals a fresh build (13 binaries)\n",
+  "summaries": []
+}

@@ -1,0 +1,46 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.19",
+  "command": [
+    "bin/golangci-lint",
+    "run",
+    "--build-tags",
+    "oracle,integration",
+    "./internal/mentalmodels/refresh/..."
+  ],
+  "cwd": ".",
+  "head": "de4b99ebeae1b308231dcc0e62efa7483942aabe",
+  "dirty": true,
+  "diff_sha256": "c3a785072241d82bb2bdd4f79f3a2e2e67b03f8b735dcd2c4ae3c500a8e67156",
+  "changed_paths": [
+    "docs/process/validation.md",
+    "internal/prompts/reflect/system.go"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "internal/prompts/preview/reflect.go",
+    "internal/prompts/preview/reflect_test.go",
+    "out/"
+  ],
+  "head_end": "de4b99ebeae1b308231dcc0e62efa7483942aabe",
+  "dirty_end": true,
+  "diff_sha256_end": "4c359c9af5cbfc9c8682451c91732afc5f04abb247ab6c0fd6cb5f65eb1fb310",
+  "changed_paths_end": [
+    "docs/process/validation.md",
+    "internal/httpapi/handlers/preview.go",
+    "internal/prompts/reflect/system.go"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "internal/prompts/preview/reflect.go",
+    "internal/prompts/preview/reflect_test.go",
+    "out/"
+  ],
+  "start": "2026-12-12T15:03:07Z",
+  "end": "2026-12-12T15:03:10Z",
+  "duration_s": 3,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "0 issues.\n",
+  "summaries": []
+}

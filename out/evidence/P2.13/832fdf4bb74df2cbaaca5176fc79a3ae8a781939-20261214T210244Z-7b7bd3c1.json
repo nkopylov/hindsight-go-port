@@ -1,0 +1,401 @@
+{
+  "schema": "evidence/1",
+  "task": "P2.13",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/gate/anthropic.sh",
+    "--out",
+    "runs/gate-anthropic"
+  ],
+  "cwd": ".",
+  "head": "832fdf4bb74df2cbaaca5176fc79a3ae8a781939",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [],
+  "head_end": "832fdf4bb74df2cbaaca5176fc79a3ae8a781939",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [],
+  "start": "2026-12-14T21:02:44Z",
+  "end": "2026-12-14T22:00:35Z",
+  "duration_s": 3471,
+  "exit_code": 0,
+  "output_lines": 65,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 66405, \"since\": \"2026-12-14T21:59:01+0100\", \"cwd\": \"/private/tmp/hs-df41\", \"cmd\": \"out/bin-after/hsstress handover8 --go-bin out/bin-after/hindsight-api --out out/h8-after\"}\nheavy:   token 1: {\"pid\": 50692, \"since\": \"2026-12-14T21:45:40+0100\", \"cwd\": \"/private/tmp/hs-p213\", \"cmd\": \"scripts/gate/anthropic.sh --out runs/gate-anthropic\"}\nheavy: token 0 acquired after 731 s\nanthropic: checks   error-classes            pass  ok: 150 classes\nanthropic: checks   tool-turn-goldens        pass  ok: 11 goldens in testdata/llm/callwithtools-anthropic\nanthropic: checks   request-goldens          pass  check: ok\nanthropic: checks   unit                     pass  ok  \tgithub.com/nkopylov/hindsight-go-port/internal/harness/replay\t5.166s\nanthropic: checks   oracle                   pass  ok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/anthropic\t32.117s\nanthropic: soft     S12-en                   pass  10 Anthropic calls\nanthropic: soft     S13-long-document        pass  7 Anthropic calls\nanthropic: soft     S17-tags-scopes          pass  11 Anthropic calls\nanthropic: soft     S19-reretain-delta       pass  11 Anthropic calls\nanthropic: soft     S21j-reprocess           pass  4 Anthropic calls\nanthropic: soft     S30-hermes-prod-path     pass  13 Anthropic calls\nanthropic: soft     RF01-envelope-reask      pass  7 Anthropic calls\nanthropic: soft     RF02-drifted-keys        pass  3 Anthropic calls\nanthropic: soft     RF03-output-too-long     pass  2 Anthropic calls\nanthropic: soft     RF04-context-length      pass  1 Anthropic calls\nanthropic: soft     RF05-auth                pass  2 Anthropic calls\nanthropic: soft     RF06-unrecoverable       pass  9 Anthropic calls\nanthropic: soft     RF07-batch-child-fails   pass  7 Anthropic calls\nanthropic: soft     RF08-retry-429-5xx       pass  7 Anthropic calls\nanthropic: soft     RF09-sync-failure        pass  5 Anthropic calls\nanthropic: soft     RF10-multichunk-chunk-fails pass  5 Anthropic calls\nanthropic: strict   S12-en                   pass  10 Anthropic calls\nanthropic: strict   S17-tags-scopes          pass  11 Anthropic calls\nanthropic: strict   RF01-envelope-reask      pass  7 Anthropic calls\nanthropic: strict   RF02-drifted-keys        pass  3 Anthropic calls\nanthropic: scripted R01-low-observations     pass  9 Anthropic calls\nanthropic: scripted R02-mid-fresh-pages      pass  14 Anthropic calls\nanthropic: scripted R03-high-expand-read     pass  19 Anthropic calls\nanthropic: scripted R04-directives           pass  10 Anthropic calls\nanthropic: scripted R05-absent-before-recall pass  16 Anthropic calls\nanthropic: scripted R06-search-first         pass  12 Anthropic calls\nanthropic: scripted R07-invented-tool        pass  11 Anthropic calls\nanthropic: scripted R08-format-reask         pass  15 Anthropic calls\nanthropic: scripted R09-compaction           pass  8 Anthropic calls\nanthropic: scripted R10-map-reduce           pass  48 Anthropic calls\nanthropic: scripted R11-empty-done           pass  12 Anthropic calls\nanthropic: scripted R12-length-rewrite       pass  11 Anthropic calls\nanthropic: scripted R13-structured           pass  11 Anthropic calls\nanthropic: scripted R14-iteration-cap        pass  11 Anthropic calls\nanthropic: scripted R16-embedding-fails      pass  7 Anthropic calls\nanthropic: scripted R17-tags                 pass  17 Anthropic calls\nanthropic: scripted R18-output-language      pass  10 Anthropic calls\nanthropic: scripted R19-mission-disposition  pass  10 Anthropic calls\nanthropic: scripted R20-missing-bank         pass  4 Anthropic calls\nanthropic: scripted R21-pending-consolidation pass  7 Anthropic calls\nanthropic: scripted M01-create-full          pass  9 Anthropic calls\nanthropic: scripted M02-repeat-unchanged     pass  14 Anthropic calls\nanthropic: scripted M03-delta-new-memory     pass  15 Anthropic calls\nanthropic: scripted M04-delta-all-skipped    pass  22 Anthropic calls\nanthropic: scripted M05-delta-corrections    pass  52 Anthropic calls\nanthropic: scripted M06-retraction           pass  21 Anthropic calls\nanthropic: scripted M07-empty-candidate      pass  31 Anthropic calls\nanthropic: scripted M08-mode-fallbacks       pass  19 Anthropic calls\nanthropic: scripted M09-dry-run              pass  36 Anthropic calls\nanthropic: scripted M10-response-schema      pass  24 Anthropic calls\nanthropic: scripted M11-history-trim         pass  40 Anthropic calls\nanthropic: scripted M12-pages                pass  13 Anthropic calls\nanthropic: scripted M14-templates            pass  16 Anthropic calls\nanthropic: scripted M15-refresh-after-consolidation pass  17 Anthropic calls\nanthropic: scripted M16-min-interval-and-pause pass  60 Anthropic calls\nanthropic: 60/60 pass, summary runs/gate-anthropic/summary.json\n",
+  "summaries": [
+    {
+      "path": "runs/gate-anthropic/summary.json",
+      "content": {
+        "gate": "anthropic",
+        "head": "832fdf4bb74df2cbaaca5176fc79a3ae8a781939",
+        "total": 60,
+        "failed": 0,
+        "results": [
+          {
+            "group": "checks",
+            "name": "error-classes",
+            "status": "pass",
+            "detail": "ok: 150 classes"
+          },
+          {
+            "group": "checks",
+            "name": "tool-turn-goldens",
+            "status": "pass",
+            "detail": "ok: 11 goldens in testdata/llm/callwithtools-anthropic"
+          },
+          {
+            "group": "checks",
+            "name": "request-goldens",
+            "status": "pass",
+            "detail": "check: ok"
+          },
+          {
+            "group": "checks",
+            "name": "unit",
+            "status": "pass",
+            "detail": "ok  \tgithub.com/nkopylov/hindsight-go-port/internal/harness/replay\t5.166s"
+          },
+          {
+            "group": "checks",
+            "name": "oracle",
+            "status": "pass",
+            "detail": "ok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/anthropic\t32.117s"
+          },
+          {
+            "group": "soft",
+            "name": "S12-en",
+            "status": "pass",
+            "detail": "10 Anthropic calls"
+          },
+          {
+            "group": "soft",
+            "name": "S13-long-document",
+            "status": "pass",
+            "detail": "7 Anthropic calls"
+          },
+          {
+            "group": "soft",
+            "name": "S17-tags-scopes",
+            "status": "pass",
+            "detail": "11 Anthropic calls"
+          },
+          {
+            "group": "soft",
+            "name": "S19-reretain-delta",
+            "status": "pass",
+            "detail": "11 Anthropic calls"
+          },
+          {
+            "group": "soft",
+            "name": "S21j-reprocess",
+            "status": "pass",
+            "detail": "4 Anthropic calls"
+          },
+          {
+            "group": "soft",
+            "name": "S30-hermes-prod-path",
+            "status": "pass",
+            "detail": "13 Anthropic calls"
+          },
+          {
+            "group": "soft",
+            "name": "RF01-envelope-reask",
+            "status": "pass",
+            "detail": "7 Anthropic calls"
+          },
+          {
+            "group": "soft",
+            "name": "RF02-drifted-keys",
+            "status": "pass",
+            "detail": "3 Anthropic calls"
+          },
+          {
+            "group": "soft",
+            "name": "RF03-output-too-long",
+            "status": "pass",
+            "detail": "2 Anthropic calls"
+          },
+          {
+            "group": "soft",
+            "name": "RF04-context-length",
+            "status": "pass",
+            "detail": "1 Anthropic calls"
+          },
+          {
+            "group": "soft",
+            "name": "RF05-auth",
+            "status": "pass",
+            "detail": "2 Anthropic calls"
+          },
+          {
+            "group": "soft",
+            "name": "RF06-unrecoverable",
+            "status": "pass",
+            "detail": "9 Anthropic calls"
+          },
+          {
+            "group": "soft",
+            "name": "RF07-batch-child-fails",
+            "status": "pass",
+            "detail": "7 Anthropic calls"
+          },
+          {
+            "group": "soft",
+            "name": "RF08-retry-429-5xx",
+            "status": "pass",
+            "detail": "7 Anthropic calls"
+          },
+          {
+            "group": "soft",
+            "name": "RF09-sync-failure",
+            "status": "pass",
+            "detail": "5 Anthropic calls"
+          },
+          {
+            "group": "soft",
+            "name": "RF10-multichunk-chunk-fails",
+            "status": "pass",
+            "detail": "5 Anthropic calls"
+          },
+          {
+            "group": "strict",
+            "name": "S12-en",
+            "status": "pass",
+            "detail": "10 Anthropic calls"
+          },
+          {
+            "group": "strict",
+            "name": "S17-tags-scopes",
+            "status": "pass",
+            "detail": "11 Anthropic calls"
+          },
+          {
+            "group": "strict",
+            "name": "RF01-envelope-reask",
+            "status": "pass",
+            "detail": "7 Anthropic calls"
+          },
+          {
+            "group": "strict",
+            "name": "RF02-drifted-keys",
+            "status": "pass",
+            "detail": "3 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R01-low-observations",
+            "status": "pass",
+            "detail": "9 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R02-mid-fresh-pages",
+            "status": "pass",
+            "detail": "14 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R03-high-expand-read",
+            "status": "pass",
+            "detail": "19 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R04-directives",
+            "status": "pass",
+            "detail": "10 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R05-absent-before-recall",
+            "status": "pass",
+            "detail": "16 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R06-search-first",
+            "status": "pass",
+            "detail": "12 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R07-invented-tool",
+            "status": "pass",
+            "detail": "11 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R08-format-reask",
+            "status": "pass",
+            "detail": "15 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R09-compaction",
+            "status": "pass",
+            "detail": "8 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R10-map-reduce",
+            "status": "pass",
+            "detail": "48 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R11-empty-done",
+            "status": "pass",
+            "detail": "12 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R12-length-rewrite",
+            "status": "pass",
+            "detail": "11 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R13-structured",
+            "status": "pass",
+            "detail": "11 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R14-iteration-cap",
+            "status": "pass",
+            "detail": "11 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R16-embedding-fails",
+            "status": "pass",
+            "detail": "7 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R17-tags",
+            "status": "pass",
+            "detail": "17 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R18-output-language",
+            "status": "pass",
+            "detail": "10 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R19-mission-disposition",
+            "status": "pass",
+            "detail": "10 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R20-missing-bank",
+            "status": "pass",
+            "detail": "4 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "R21-pending-consolidation",
+            "status": "pass",
+            "detail": "7 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M01-create-full",
+            "status": "pass",
+            "detail": "9 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M02-repeat-unchanged",
+            "status": "pass",
+            "detail": "14 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M03-delta-new-memory",
+            "status": "pass",
+            "detail": "15 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M04-delta-all-skipped",
+            "status": "pass",
+            "detail": "22 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M05-delta-corrections",
+            "status": "pass",
+            "detail": "52 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M06-retraction",
+            "status": "pass",
+            "detail": "21 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M07-empty-candidate",
+            "status": "pass",
+            "detail": "31 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M08-mode-fallbacks",
+            "status": "pass",
+            "detail": "19 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M09-dry-run",
+            "status": "pass",
+            "detail": "36 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M10-response-schema",
+            "status": "pass",
+            "detail": "24 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M11-history-trim",
+            "status": "pass",
+            "detail": "40 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M12-pages",
+            "status": "pass",
+            "detail": "13 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M14-templates",
+            "status": "pass",
+            "detail": "16 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M15-refresh-after-consolidation",
+            "status": "pass",
+            "detail": "17 Anthropic calls"
+          },
+          {
+            "group": "scripted",
+            "name": "M16-min-interval-and-pause",
+            "status": "pass",
+            "detail": "60 Anthropic calls"
+          }
+        ]
+      }
+    }
+  ]
+}

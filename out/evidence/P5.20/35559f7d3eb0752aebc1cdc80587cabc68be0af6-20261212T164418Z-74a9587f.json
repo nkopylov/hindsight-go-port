@@ -1,0 +1,39 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.20",
+  "command": [
+    "bin/golangci-lint",
+    "run",
+    "--new-from-rev",
+    "ebc41952~1",
+    "--build-tags",
+    "oracle",
+    "./internal/pages/...",
+    "./internal/httpapi/handlers/...",
+    "./internal/store/pg/..."
+  ],
+  "cwd": ".",
+  "head": "35559f7d3eb0752aebc1cdc80587cabc68be0af6",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "35559f7d3eb0752aebc1cdc80587cabc68be0af6",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T16:44:18Z",
+  "end": "2026-12-12T16:44:31Z",
+  "duration_s": 13,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "0 issues.\n",
+  "summaries": []
+}

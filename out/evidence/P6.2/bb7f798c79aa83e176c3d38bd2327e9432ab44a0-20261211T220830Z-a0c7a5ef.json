@@ -1,0 +1,38 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.2",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "out/p62/bin-new/hsstress",
+    "handover8",
+    "--go-bin",
+    "out/p62/bin-new/hindsight-api",
+    "--out",
+    "out/p62/h8-after"
+  ],
+  "cwd": ".",
+  "head": "bb7f798c79aa83e176c3d38bd2327e9432ab44a0",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "bb7f798c79aa83e176c3d38bd2327e9432ab44a0",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-11T22:08:30Z",
+  "end": "2026-12-11T22:13:19Z",
+  "duration_s": 289,
+  "exit_code": 0,
+  "output_lines": 46,
+  "output_tail": "hsstress handover8: control H1\nhsstress handover8: control H2\nhsstress handover8: control H3-py-go\nhsstress handover8: control H3-go-py\nhsstress handover8: control H4-py-go\nhsstress handover8: control H4-go-py\nhsstress handover8: control H5-go-py\nhsstress handover8: control H5-py-go\nhsstress handover8: control H5c-py-go\nhsstress handover8: control H5x-go-py\nhsstress handover8: control H6-py-go\nhsstress handover8: control H6-go-py\nhsstress handover8: control H7-py-go\nhsstress handover8: control H7-go-py\nhsstress handover8: control H8\nhsstress handover8: mixed   H1\nhsstress handover8: mixed   H2\nhsstress handover8: mixed   H3-py-go\nhsstress handover8: mixed   H3-go-py\nhsstress handover8: mixed   H4-py-go\nhsstress handover8: mixed   H4-go-py\nhsstress handover8: mixed   H5-go-py\nhsstress handover8: mixed   H5-py-go\nhsstress handover8: mixed   H5c-py-go\nhsstress handover8: mixed   H5x-go-py\nhsstress handover8: mixed   H6-py-go\nhsstress handover8: mixed   H6-go-py\nhsstress handover8: mixed   H7-py-go\nhsstress handover8: mixed   H7-go-py\nhsstress handover8: mixed   H8\nPASS H1             ops=map[batch_retain:completed:0:3 consolidation:completed:0:1 retain:completed:0:3] exec=map[go:consolidation:1 go:retain:3] facts=3 obs=3  \nPASS H2             ops=map[batch_retain:completed:0:3 consolidation:completed:0:1 retain:completed:0:3] exec=map[python:consolidation:1 python:retain:3] facts=3 obs=3  \nPASS H3-py-go       ops=map[batch_retain:completed:0:3 consolidation:completed:0:1 retain:completed:0:3] exec=map[go:consolidation:1 go:retain:1] facts=3 obs=3  \nPASS H3-go-py       ops=map[batch_retain:completed:0:3 consolidation:completed:0:1 retain:completed:0:3] exec=map[python:consolidation:1 python:retain:1] facts=3 obs=3  \nPASS H4-py-go       ops=map[batch_retain:completed:0:1 consolidation:completed:0:1 retain:completed:1:1] exec=map[go:consolidation:1 go:retain:1] facts=1 obs=1 parked=retain retry_count=1 \nPASS H4-go-py       ops=map[batch_retain:completed:0:1 consolidation:completed:0:1 retain:completed:1:1] exec=map[python:consolidation:1 python:retain:1] facts=1 obs=1 parked=retain retry_count=1 \nPASS H5-go-py       ops=map[batch_retain:completed:0:1 consolidation:completed:0:1 retain:completed:1:1] exec=map[python:consolidation:1 python:retain:1] facts=1 obs=1 killed_in=retain \nPASS H5-py-go       ops=map[batch_retain:completed:0:1 consolidation:completed:0:1 retain:completed:1:1] exec=map[go:consolidation:1 go:retain:1] facts=1 obs=1 killed_in=retain \nPASS H5c-py-go      ops=map[batch_retain:completed:0:1 consolidation:completed:1:1 retain:completed:0:1] exec=map[go:consolidation:1 python:retain:1] facts=1 obs=1 killed_in=consolidation \nPASS H5x-go-py      ops=map[batch_retain:completed:0:1 consolidation:completed:0:1 retain:completed:0:1] exec=map[python:consolidation:1 python:retain:1] facts=1 obs=1 killed_in=retain released_by_decommission=1 stuck_before_decommission=1 \nPASS H6-py-go       ops=map[batch_retain:completed:0:3 consolidation:completed:0:2 graph_maintenance:completed:0:1 retain:completed:0:3] exec=map[go:consolidation:1 go:graph_maintenance:1 go:retain:1 python:consolidation:1 python:retain:2] facts=2 obs=2  \nPASS H6-go-py       ops=map[batch_retain:completed:0:3 consolidation:completed:0:2 graph_maintenance:completed:0:1 retain:completed:0:3] exec=map[go:consolidation:1 go:retain:2 python:consolidation:1 python:graph_maintenance:1 python:retain:1] facts=2 obs=2  \nPASS H7-py-go       ops=map[batch_retain:completed:0:1 consolidation:completed:0:1 retain:completed:0:1] exec=map[go:consolidation:1 go:retain:1] facts=3 obs=3 read_equal_batch-parent=yes \nPASS H7-go-py       ops=map[batch_retain:completed:0:1 consolidation:completed:0:1 retain:completed:0:1] exec=map[python:consolidation:1 python:retain:1] facts=3 obs=3 read_equal_batch-parent=yes \nPASS H8             ops=map[batch_retain:completed:0:2 consolidation:completed:0:1 retain:completed:0:2] exec=map[go:consolidation:1 go:retain:2] facts=2 obs=2 read_equal_llm-requests=yes read_equal_stats=yes \nhsstress handover8: PASS (15 scenarios; Go claim retain,graph_maintenance,consolidation)\n",
+  "summaries": []
+}

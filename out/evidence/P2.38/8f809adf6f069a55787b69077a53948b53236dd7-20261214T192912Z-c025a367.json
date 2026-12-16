@@ -1,0 +1,47 @@
+{
+  "schema": "evidence/1",
+  "task": "P2.38",
+  "command": [
+    "scripts/gate/phase2-prod.sh"
+  ],
+  "cwd": ".",
+  "head": "8f809adf6f069a55787b69077a53948b53236dd7",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "8f809adf6f069a55787b69077a53948b53236dd7",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-14T19:29:12Z",
+  "end": "2026-12-14T20:11:58Z",
+  "duration_s": 2566,
+  "exit_code": 143,
+  "output_lines": 0,
+  "output_tail": "",
+  "summaries": [
+    {
+      "path": "out/peek/summary.json",
+      "content": {
+        "runs": 2,
+        "scenarios": 88,
+        "passed": 85,
+        "failed": [
+          "R05-multichunk-de-sync",
+          "R06-huge-ru",
+          "RF07-batch-child-fails"
+        ]
+      }
+    }
+  ]
+}

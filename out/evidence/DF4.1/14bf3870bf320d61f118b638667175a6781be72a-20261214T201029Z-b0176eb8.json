@@ -1,0 +1,43 @@
+{
+  "schema": "evidence/1",
+  "task": "DF4.1",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-tags",
+    "integration",
+    "-count=1",
+    "-p",
+    "3",
+    "./internal/worker/",
+    "./cmd/hindsight-api/"
+  ],
+  "cwd": ".",
+  "head": "14bf3870bf320d61f118b638667175a6781be72a",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "14bf3870bf320d61f118b638667175a6781be72a",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-14T20:10:29Z",
+  "end": "2026-12-14T20:16:02Z",
+  "duration_s": 333,
+  "exit_code": 0,
+  "output_lines": 12,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 91593, \"since\": \"2026-12-14T21:07:49+0100\", \"cwd\": \"/private/tmp/hs-p238\", \"cmd\": \"/private/tmp/hs-p238/out/bin/2e41db615e8b0e653e78ef1a/hsrun run --server go --go-bin /private/tmp/hs-p238/out/bin/2e41db615e8b0e653e78ef1a/hindsight-api --profile prod-retain --mode replay --recordings recordings --normalize-times --only-explicit-event-date --llm-reply-delay 0 --drop-pgdata --scenar\"}\nheavy:   token 1: {\"pid\": 93042, \"since\": \"2026-12-14T21:06:16+0100\", \"cwd\": \"/private/tmp/hs-p238\", \"cmd\": \"/private/tmp/hs-p238/out/bin/2e41db615e8b0e653e78ef1a/hsrun run --server python --go-bin /private/tmp/hs-p238/out/bin/2e41db615e8b0e653e78ef1a/hindsight-api --profile prod-retain --mode replay --recordings recordings --normalize-times --only-explicit-event-date --llm-reply-delay 0 --drop-pgdata --sc\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 23568, \"since\": \"2026-12-14T21:11:59+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"harness/scripted/record.sh R01\"}\nheavy:   token 1: {\"pid\": 80592, \"since\": \"2026-12-14T21:11:59+0100\", \"cwd\": \"/private/tmp/hs-p214\", \"cmd\": \"scripts/gate/gemini.sh --out runs/gate-gemini\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 73776, \"since\": \"2026-12-14T21:12:17+0100\", \"cwd\": \"/private/tmp/hs-p213\", \"cmd\": \"bash -c lockrun \\\"$bins/.lock-$k\\\" bash -c build_locked\"}\nheavy:   token 1: {\"pid\": 80592, \"since\": \"2026-12-14T21:11:59+0100\", \"cwd\": \"/private/tmp/hs-p214\", \"cmd\": \"scripts/gate/gemini.sh --out runs/gate-gemini\"}\nheavy: token 0 acquired after 119 s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/worker\t204.047s\nok  \tgithub.com/nkopylov/hindsight-go-port/cmd/hindsight-api\t23.968s\n",
+  "summaries": []
+}

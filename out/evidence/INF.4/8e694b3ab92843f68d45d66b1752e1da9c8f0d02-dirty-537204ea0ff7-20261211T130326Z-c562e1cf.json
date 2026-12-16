@@ -1,0 +1,106 @@
+{
+  "schema": "evidence/1",
+  "task": "INF.4",
+  "command": [
+    "scripts/gate/phase2-mock.sh",
+    "--only",
+    "R01,R02,R03,R04,R05,R06,R07,R08,R09,R10",
+    "--out",
+    "runs/inf4/m/mock-warm"
+  ],
+  "cwd": ".",
+  "head": "8e694b3ab92843f68d45d66b1752e1da9c8f0d02",
+  "dirty": true,
+  "diff_sha256": "537204ea0ff701c04846c4b4d3dd2b43aa9673e3320bfca11a1ca99377bd15f6",
+  "changed_paths": [
+    "docs/reports/phase-4.md",
+    "docs/reports/phase-4/P4.34.md"
+  ],
+  "untracked_paths": [
+    "docs/reports/infra/INF.4.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "8e694b3ab92843f68d45d66b1752e1da9c8f0d02",
+  "dirty_end": true,
+  "diff_sha256_end": "537204ea0ff701c04846c4b4d3dd2b43aa9673e3320bfca11a1ca99377bd15f6",
+  "changed_paths_end": [
+    "docs/reports/phase-4.md",
+    "docs/reports/phase-4/P4.34.md"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/infra/INF.4.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-11T13:03:26Z",
+  "end": "2026-12-11T13:06:47Z",
+  "duration_s": 201,
+  "exit_code": 0,
+  "output_lines": 11,
+  "output_tail": "phase2-mock: R01-short-en-sync                  pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R02-short-ru                       pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R03-short-de-sync                  pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R04-multichunk-ru                  pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R05-multichunk-de-sync             pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R06-huge-ru                        pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R07-json-dialogue-ru               pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R08-jsonl-de                       pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R09-json-dialogue-short-sync       pass  python control identical; go equal except accepted P2-DV-31\nphase2-mock: R10-batch-no-ids-de                pass  python control identical; go equal\nphase2-mock: 10/10 scenarios green, 0 failed, 0 pending (summary runs/inf4/m/mock-warm/summary.json)\n",
+  "summaries": [
+    {
+      "path": "runs/inf4/m/mock-warm/summary.json",
+      "content": {
+        "profile": "exact-retain-mock",
+        "scenarios": 10,
+        "passed": 10,
+        "failed": [],
+        "pending": [],
+        "results": [
+          {
+            "scenario": "R01-short-en-sync",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R02-short-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R03-short-de-sync",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R04-multichunk-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R05-multichunk-de-sync",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R06-huge-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R07-json-dialogue-ru",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R08-jsonl-de",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R09-json-dialogue-short-sync",
+            "status": "pass",
+            "detail": "python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R10-batch-no-ids-de",
+            "status": "pass",
+            "detail": "python control identical; go equal"
+          }
+        ]
+      }
+    }
+  ]
+}

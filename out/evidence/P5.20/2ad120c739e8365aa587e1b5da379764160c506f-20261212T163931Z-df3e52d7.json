@@ -1,0 +1,36 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.20",
+  "command": [
+    "harness/systest/.venv/bin/python",
+    "-I",
+    "harness/scripted/check.py",
+    "--runs",
+    "runs/p5/replay/python",
+    "M12"
+  ],
+  "cwd": ".",
+  "head": "2ad120c739e8365aa587e1b5da379764160c506f",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "2ad120c739e8365aa587e1b5da379764160c506f",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T16:39:31Z",
+  "end": "2026-12-12T16:39:34Z",
+  "duration_s": 3,
+  "exit_code": 0,
+  "output_lines": 2,
+  "output_tail": "M12: ok\n1/1 ok\n",
+  "summaries": []
+}

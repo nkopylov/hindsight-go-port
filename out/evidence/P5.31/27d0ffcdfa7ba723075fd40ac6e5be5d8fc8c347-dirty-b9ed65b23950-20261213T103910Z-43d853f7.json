@@ -1,0 +1,41 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.31",
+  "command": [
+    "bin/golangci-lint",
+    "run",
+    "./tools/systestcmp/..."
+  ],
+  "cwd": ".",
+  "head": "27d0ffcdfa7ba723075fd40ac6e5be5d8fc8c347",
+  "dirty": true,
+  "diff_sha256": "b9ed65b23950b4fabf33ddaad724f57fad1448720f50b16ce9d5992bf4cc7e43",
+  "changed_paths": [
+    "docs/plan/phase-5-reflect-mm-pages-mcp.md"
+  ],
+  "untracked_paths": [
+    "docs/reports/phase-5/P5.31-systest-triage.md",
+    "docs/reports/phase-5/P5.31.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "27d0ffcdfa7ba723075fd40ac6e5be5d8fc8c347",
+  "dirty_end": true,
+  "diff_sha256_end": "b9ed65b23950b4fabf33ddaad724f57fad1448720f50b16ce9d5992bf4cc7e43",
+  "changed_paths_end": [
+    "docs/plan/phase-5-reflect-mm-pages-mcp.md"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/phase-5/P5.31-systest-triage.md",
+    "docs/reports/phase-5/P5.31.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-13T10:39:10Z",
+  "end": "2026-12-13T10:39:12Z",
+  "duration_s": 2,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "0 issues.\n",
+  "summaries": []
+}

@@ -1,0 +1,50 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.30",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p530/bin2/hsrun",
+    "recall-compare",
+    "--go-bin",
+    "/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p530/bin2/hindsight-api",
+    "--profile",
+    "recall-E1",
+    "--snapshot",
+    "public-noindex",
+    "--queries",
+    "testdata/recall/queries/public.jsonl",
+    "--filter",
+    "trace=true",
+    "--out",
+    "out/p530/trace-E1"
+  ],
+  "cwd": ".",
+  "head": "116b55db3d701714b24a47028d721ab8c26bccad",
+  "dirty": true,
+  "diff_sha256": "04b4409ac509e113795d1a473d393025373e463e94075874f7fbd88e729da432",
+  "changed_paths": [
+    "internal/httpapi/binding/compare_test.go"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "116b55db3d701714b24a47028d721ab8c26bccad",
+  "dirty_end": true,
+  "diff_sha256_end": "04b4409ac509e113795d1a473d393025373e463e94075874f7fbd88e729da432",
+  "changed_paths_end": [
+    "internal/httpapi/binding/compare_test.go"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T17:31:57Z",
+  "end": "2026-12-12T17:32:38Z",
+  "duration_s": 41,
+  "exit_code": 0,
+  "output_lines": 13,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 6761, \"since\": \"2026-12-12T17:40:51+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"tools/tla/run.sh --spec QueueTLA --check-expected tla/expected.json --out /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/cold/tla\"}\nheavy:   token 1: {\"pid\": 77433, \"since\": \"2026-12-12T18:31:55+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hsrun run --server go --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hindsight-api --invariants-each-step --profile exact-queue-consol\"}\nheavy: token 1 acquired after 11 s\nrecall-compare: analyzer windows of 4300 rows (oracle, 4 procs)\nrecall-compare: hs-py (python) on http://127.0.0.1:57573\nrecall-compare: hs-go (go) on http://127.0.0.1:57991\nrecall-compare python-go (hs-py vs hs-go): 194 requests, statuses {200/200:183 422/422:11}\n  status_diff 0, order_diff 0, score_diff 0, field_diff 0, sqllog_diff 0\n  temporal_diff 0, deviated_requests 1, deviated_mismatch 0, llmtrace_diff 0, bytes_diff_raw 0, bytes_diff 0\n  sql statements 2048 / 2040, llm_requests rows 181 / 181, analyzer paths {dateparser:55 extract_period:10 no_signal:90 none:39}\n  deviated_requests uc-017.v1741: windows [2026-02-28T00:00:00+01:00 2026-02-28T23:59:59.999999+01:00] vs []\nreport: /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/p530/trace-E1/report.json\n",
+  "summaries": []
+}

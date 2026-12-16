@@ -1,0 +1,36 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.35",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "bash",
+    "out/p535/pyreq.sh",
+    "a",
+    "15495"
+  ],
+  "cwd": ".",
+  "head": "8cc27e98b916e5370961bbf5f750b473f7b31fa7",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "8cc27e98b916e5370961bbf5f750b473f7b31fa7",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-13T22:55:37Z",
+  "end": "2026-12-13T23:16:56Z",
+  "duration_s": 1279,
+  "exit_code": 0,
+  "output_lines": 31,
+  "output_tail": "==> ========================= 116 tests collected in 0.18s =========================\n==> run 1/10\n================== 2 failed, 114 passed in 128.81s (0:02:08) ===================\n==> run 2/10\n================== 2 failed, 114 passed in 122.75s (0:02:02) ===================\n==> run 3/10\n================== 2 failed, 114 passed in 132.00s (0:02:11) ===================\n==> run 4/10\n================== 2 failed, 114 passed in 128.67s (0:02:08) ===================\n==> run 5/10\n================== 2 failed, 114 passed in 124.16s (0:02:04) ===================\n==> run 6/10\n================== 2 failed, 114 passed in 133.06s (0:02:13) ===================\n==> run 7/10\n================== 2 failed, 114 passed in 130.79s (0:02:10) ===================\n==> run 8/10\n================== 2 failed, 114 passed in 120.90s (0:02:00) ===================\n==> run 9/10\n================== 2 failed, 114 passed in 120.71s (0:02:00) ===================\n==> run 10/10\n================== 2 failed, 114 passed in 119.99s (0:01:59) ===================\np535-pyreq-a-1.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pyreq-a-10.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pyreq-a-2.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pyreq-a-3.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pyreq-a-4.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pyreq-a-5.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pyreq-a-6.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pyreq-a-7.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pyreq-a-8.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\np535-pyreq-a-9.requests.jsonl {(None, 'both'): 2, (None, 'one'): 2}\n",
+  "summaries": []
+}

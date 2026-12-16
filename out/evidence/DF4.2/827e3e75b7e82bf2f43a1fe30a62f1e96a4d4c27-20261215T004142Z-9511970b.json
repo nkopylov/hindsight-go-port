@@ -1,0 +1,37 @@
+{
+  "schema": "evidence/1",
+  "task": "DF4.2",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-p",
+    "3",
+    "./internal/mcp/...",
+    "./internal/httpapi/handlers/",
+    "./cmd/hsfront/"
+  ],
+  "cwd": ".",
+  "head": "827e3e75b7e82bf2f43a1fe30a62f1e96a4d4c27",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "out/"
+  ],
+  "head_end": "827e3e75b7e82bf2f43a1fe30a62f1e96a4d4c27",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "out/"
+  ],
+  "start": "2026-12-15T00:41:42Z",
+  "end": "2026-12-15T00:42:25Z",
+  "duration_s": 43,
+  "exit_code": 0,
+  "output_lines": 7,
+  "output_tail": "ok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/args\t0.593s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/backend\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/catalog\t0.301s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/server\t0.726s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/tools\t0.779s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/handlers\t37.731s\nok  \tgithub.com/nkopylov/hindsight-go-port/cmd/hsfront\t0.831s\n",
+  "summaries": []
+}

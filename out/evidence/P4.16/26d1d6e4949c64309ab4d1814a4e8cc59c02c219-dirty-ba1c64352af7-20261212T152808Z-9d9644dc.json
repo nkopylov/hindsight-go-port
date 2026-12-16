@@ -1,0 +1,49 @@
+{
+  "schema": "evidence/1",
+  "task": "P4.16",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/p4/webhooks-httpdiff.sh",
+    "python,go"
+  ],
+  "cwd": ".",
+  "head": "26d1d6e4949c64309ab4d1814a4e8cc59c02c219",
+  "dirty": true,
+  "diff_sha256": "ba1c64352af752197d675f0987ebf1234bc9d28ebbe1cc6a910234600d8f9cda",
+  "changed_paths": [
+    "docs/process/validation.md",
+    "internal/store/pg/recall.go",
+    "tools/pyoracle/ns_p5.py",
+    "tools/pyoracle/p5gen.py"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "internal/pages/oracle_test.go",
+    "internal/pages/tree.go",
+    "out/"
+  ],
+  "head_end": "26d1d6e4949c64309ab4d1814a4e8cc59c02c219",
+  "dirty_end": true,
+  "diff_sha256_end": "ba1c64352af752197d675f0987ebf1234bc9d28ebbe1cc6a910234600d8f9cda",
+  "changed_paths_end": [
+    "docs/process/validation.md",
+    "internal/store/pg/recall.go",
+    "tools/pyoracle/ns_p5.py",
+    "tools/pyoracle/p5gen.py"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "internal/pages/oracle_test.go",
+    "internal/pages/service.go",
+    "internal/pages/tree.go",
+    "out/"
+  ],
+  "start": "2026-12-12T15:28:08Z",
+  "end": "2026-12-12T15:28:26Z",
+  "duration_s": 18,
+  "exit_code": 0,
+  "output_lines": 10,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 2890, \"since\": \"2026-12-12T16:27:53+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hsrun repeat --server python --runs 2 --profile hybrid-gate --drop-pgdata --scenario R35-dates-relative-ru --out /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/ou\"}\nheavy:   token 1: {\"pid\": 2914, \"since\": \"2026-12-12T16:28:03+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hsrun run --server go --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hindsight-api --profile exact-retain \"}\nheavy: token 1 acquired after 3 s\npair: side A python http://127.0.0.1:52153 (db postgresql://hindsight@127.0.0.1:52139/hindsight)\npair: side B go http://127.0.0.1:52203 (db postgresql://hindsight@127.0.0.1:52194/hindsight)\nhttpdiff: 143 requests, 0 differing; 422 msg equal 19/19\nhttpdiff: 2.248s, runs/p4/webhooks-httpdiff/python-go/httpdiff\npair: exit 0, 9 s (/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p4/webhooks-httpdiff/python-go/pair/pair.json)\nspecdiff: 0 route-table violations; 286 observations, 284 checked on 11 operations (190 bodies validated, 0 unrouted), 0 violations\n",
+  "summaries": []
+}

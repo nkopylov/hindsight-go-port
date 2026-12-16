@@ -1,0 +1,37 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.15a",
+  "command": [
+    "scripts/p6/quality-gate.sh",
+    "--parts",
+    "scifact,recall-cases"
+  ],
+  "cwd": ".",
+  "head": "7286b04d57bf316eafb454de9552d3c7a36ae4d9",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "7286b04d57bf316eafb454de9552d3c7a36ae4d9",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-15T01:59:10Z",
+  "end": "2026-12-15T01:59:10Z",
+  "duration_s": 0,
+  "exit_code": 0,
+  "output_lines": 3,
+  "output_tail": "G6.9 scifact: pass\nG6.9 recall-cases: pass\nG6.9: pass (/private/tmp/hs-p615a/out/p6/quality/report.json)\n",
+  "summaries": []
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "evidence/1",
+  "task": "P4.16",
+  "command": [
+    "go",
+    "run",
+    "./tools/routesgen",
+    "--check"
+  ],
+  "cwd": ".",
+  "head": "1027cea0e33c352e772c987db5636dce13026463",
+  "dirty": true,
+  "diff_sha256": "ba1c64352af752197d675f0987ebf1234bc9d28ebbe1cc6a910234600d8f9cda",
+  "changed_paths": [
+    "docs/process/validation.md",
+    "internal/store/pg/recall.go",
+    "tools/pyoracle/ns_p5.py",
+    "tools/pyoracle/p5gen.py"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "internal/httpapi/handlers/pages.go",
+    "internal/pages/oracle_test.go",
+    "internal/pages/service.go",
+    "internal/pages/tree.go",
+    "out/"
+  ],
+  "head_end": "1027cea0e33c352e772c987db5636dce13026463",
+  "dirty_end": true,
+  "diff_sha256_end": "ba1c64352af752197d675f0987ebf1234bc9d28ebbe1cc6a910234600d8f9cda",
+  "changed_paths_end": [
+    "docs/process/validation.md",
+    "internal/store/pg/recall.go",
+    "tools/pyoracle/ns_p5.py",
+    "tools/pyoracle/p5gen.py"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "internal/httpapi/handlers/pages.go",
+    "internal/pages/oracle_test.go",
+    "internal/pages/service.go",
+    "internal/pages/tree.go",
+    "out/"
+  ],
+  "start": "2026-12-12T15:29:55Z",
+  "end": "2026-12-12T15:29:57Z",
+  "duration_s": 2,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "routesgen: 137 routes ok\n",
+  "summaries": []
+}

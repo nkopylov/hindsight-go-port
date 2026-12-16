@@ -1,0 +1,44 @@
+{
+  "schema": "evidence/1",
+  "task": "INF.7",
+  "command": [
+    "env",
+    "HS_BIN_DIR=/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/f0e3858fb7bc7497fb20e1e3",
+    "HS_RUNCACHE_DIR=/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf7/cache",
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/p3/gate.sh",
+    "public"
+  ],
+  "cwd": ".",
+  "head": "94949a686761714586854f10b14a49e67645c9cd",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "docs/reports/phase-4/P4.13.md",
+    "hindsight-api",
+    "out/",
+    "tools/mcpcapture/"
+  ],
+  "head_end": "8cc89ada17a2f20a74d7a0e34feb75e403f496d3",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/phase-4/P4.13.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T10:35:41Z",
+  "end": "2026-12-12T10:58:01Z",
+  "duration_s": 1340,
+  "exit_code": 143,
+  "output_lines": 19,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 78841, \"since\": \"2026-12-12T11:35:40+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/767599746d0fc380f03c148f/hsrun run --server python --profile exact-queue --scenario M03-cron-refresh,M03b-cron-refresh-submits --out out/p413b/python --drop-pgdata\"}\nheavy:   token 1: {\"pid\": 91542, \"since\": \"2026-12-12T11:33:45+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/gates/phase4-private.sh --fetch --out /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/p4-cold/private\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 90734, \"since\": \"2026-12-12T11:36:04+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/767599746d0fc380f03c148f/hsrun repeat --server python --runs 2 --invariants-each-step --profile exact-queue --mode replay --recordings recordings --drop-pgdata --scenario Q04-non-retryable-auth --out /Users/dev/joy/hin\"}\nheavy:   token 1: {\"pid\": 91542, \"since\": \"2026-12-12T11:33:45+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/gates/phase4-private.sh --fetch --out /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/p4-cold/private\"}\nheavy: token 1 acquired after 24 s\ngate: G3-A           pass  23 top-level tests passed\ngate: G3-A ULP counters (P3-D11): 183 floats in 3 functions\ngate: G3-B           pass  goldens regenerated unchanged; grid a: 1200 cases grid b: 1200 cases grid c: 160 cases \ngate: G3-C           pass  1 top-level tests passed\ngate: G3-D-E1-self   fail  exit 1, error: recall sql log: no end marker, requests 0 != 4300, requests 0 < 3000 (log out/p3/gate-public/E1-self.log)\ngate: G3-D-E1        fail  skipped: python_self_diff run failed\ngate: G3-D-E2-self   fail  exit 1, error: recall sql log: no end marker, requests 0 != 4300, requests 0 < 600 (log out/p3/gate-public/E2-self.log)\ngate: G3-D-E2        fail  skipped: python_self_diff run failed\ngate: G3-D-E3-self   fail  exit 1, error: recall sql log: no end marker, requests 0 != 4300, requests 0 < 600 (log out/p3/gate-public/E3-self.log)\ngate: G3-D-E3        fail  skipped: python_self_diff run failed\ngate: G3-D-E4-self   fail  exit 1, error: recall sql log: no end marker, requests 0 != 4300, requests 0 < 600 (log out/p3/gate-public/E4-self.log)\ngate: G3-D-E4        fail  skipped: python_self_diff run failed\n",
+  "summaries": []
+}

@@ -1,0 +1,216 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.32",
+  "command": [
+    "scripts/gate/hybrid.sh",
+    "--only",
+    "curation-edit-fields,curation-edit-entities,curation-invalidate-revert,curation-errors,curation-observations,curation-reprocess,R27,R51"
+  ],
+  "cwd": ".",
+  "head": "67cace49e3c0d5e4e30c1d5c5af1777521ee63de",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "67cace49e3c0d5e4e30c1d5c5af1777521ee63de",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-13T13:36:25Z",
+  "end": "2026-12-13T13:39:21Z",
+  "duration_s": 176,
+  "exit_code": 0,
+  "output_lines": 9,
+  "output_tail": "hybrid: curation-edit-fields               pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 1, 7 consolidation(s) (go 2), 0/13 requests to python, 0 failed op(s)\nhybrid: curation-edit-entities             pass  python control identical; hybrid equal except accepted H-38; retains go 2/python 0, 6 consolidation(s) (go 3), 0/12 requests to python, 0 failed op(s)\nhybrid: curation-invalidate-revert         pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 0, 6 consolidation(s) (go 2), 0/17 requests to python, 0 failed op(s)\nhybrid: curation-errors                    pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 1, 1 consolidation(s) (go 0), 0/16 requests to python, 0 failed op(s)\nhybrid: curation-observations              pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 1, 4 consolidation(s) (go 1), 0/9 requests to python, 0 failed op(s)\nhybrid: curation-reprocess                 pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 2, 3 consolidation(s) (go 1), 0/8 requests to python, 0 failed op(s)\nhybrid: R27-reprocess-ru                   pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 1, 2 consolidation(s) (go 1), 0/5 requests to python, 0 failed op(s)\nhybrid: R51-webhook-defense                pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 0 consolidation(s) (go 0), 0/11 requests to python, 0 failed op(s)\nhybrid: 8/8 scenarios green, 0 failed, 0 pending; retains go 5/python 6, 29 consolidations (go 10), 0/91 requests to python (summary out/hybrid/summary.json)\n",
+  "summaries": [
+    {
+      "path": "out/hybrid/summary.json",
+      "content": {
+        "profile": "hybrid-gate",
+        "go_claim": "ported",
+        "scenarios": 8,
+        "passed": 8,
+        "failed": [],
+        "pending": [],
+        "totals": {
+          "go_retains": 5,
+          "python_retains": 6,
+          "consolidations": 29,
+          "go_consolidations": 10,
+          "fallback": 0,
+          "requests": 91,
+          "fallback_routes": []
+        },
+        "results": [
+          {
+            "scenario": "curation-edit-fields",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 1, 7 consolidation(s) (go 2), 0/13 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 13,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 1,
+              "consolidations": 7,
+              "go_consolidations": 2,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation"
+              ]
+            }
+          },
+          {
+            "scenario": "curation-edit-entities",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 2/python 0, 6 consolidation(s) (go 3), 0/12 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 12,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 2,
+              "python_retains": 0,
+              "consolidations": 6,
+              "go_consolidations": 3,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation"
+              ]
+            }
+          },
+          {
+            "scenario": "curation-invalidate-revert",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 0, 6 consolidation(s) (go 2), 0/17 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 17,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 0,
+              "consolidations": 6,
+              "go_consolidations": 2,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation"
+              ]
+            }
+          },
+          {
+            "scenario": "curation-errors",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 1, 1 consolidation(s) (go 0), 0/16 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 16,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 1,
+              "consolidations": 1,
+              "go_consolidations": 0,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation"
+              ]
+            }
+          },
+          {
+            "scenario": "curation-observations",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 1, 4 consolidation(s) (go 1), 0/9 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 9,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 1,
+              "consolidations": 4,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation"
+              ]
+            }
+          },
+          {
+            "scenario": "curation-reprocess",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 2, 3 consolidation(s) (go 1), 0/8 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 8,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 2,
+              "consolidations": 3,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation"
+              ]
+            }
+          },
+          {
+            "scenario": "R27-reprocess-ru",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 1, 2 consolidation(s) (go 1), 0/5 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 5,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 1,
+              "consolidations": 2,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation"
+              ]
+            }
+          },
+          {
+            "scenario": "R51-webhook-defense",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 0 consolidation(s) (go 0), 0/11 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 11,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 0,
+              "consolidations": 0,
+              "go_consolidations": 0,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1379 @@
+{
+  "schema": "evidence/1",
+  "task": "P2.39",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "env",
+    "HS_NO_CACHE=1",
+    "scripts/gate/phase2.sh",
+    "--full",
+    "--twice",
+    "--private",
+    "--jobs",
+    "2"
+  ],
+  "cwd": ".",
+  "head": "95dae9455b846d600e0794419643c056ca209dcc",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "corpus/private",
+    "harness/systest/.venv",
+    "recordings/private"
+  ],
+  "head_end": "95dae9455b846d600e0794419643c056ca209dcc",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "corpus/private",
+    "harness/systest/.venv",
+    "out/",
+    "recordings/private"
+  ],
+  "start": "2026-12-16T00:14:51Z",
+  "end": "2026-12-16T07:13:52Z",
+  "duration_s": 25141,
+  "exit_code": 0,
+  "output_lines": 42,
+  "output_tail": "phase2: 95dae9455b846d600e0794419643c056ca209dcc (0 modified tracked files), G2-full, passes 2, jobs 2, caches off, output /private/tmp/hs-p239a/runs/phase2/gate\nphase2: pass 1: G2.2 started 01:14:57\nphase2: pass 1: build started 01:14:57\nphase2: pass 1: build          pass  gofmt clean on 1170 files; go vet green under 6 tag sets (18s)\nphase2: pass 1: G2.1 started 01:15:15\nphase2: pass 1: G2.1           pass  3/3 checks green (prompts, schemas, go) (88s)\nphase2: pass 1: G2.4 started 01:16:43\nphase2: pass 1: G2.2           pass  60/60 green: 21 oracle runs, 38 FuzzDiff targets, rapid; 100000 executions per target (3343s)\nphase2: pass 1: G2.1-anthropic started 02:10:40\nphase2: pass 1: G2.4           pass  112/112 scenarios green, 0 pending (4098s)\nphase2: pass 1: G2.3 started 02:25:01\nphase2: pass 1: G2.3           pass  59/59 scenarios green, 0 pending (1710s)\nphase2: pass 1: G2.1-gemini started 02:53:31\nphase2: pass 1: G2.1-anthropic pass  60/60 checks and scenarios green (2982s)\nphase2: pass 1: G2.4-private started 03:00:22\nphase2: pass 1: G2.4-private   pass  2/2 scenarios green, 0 pending (146s)\nphase2: pass 1: G2.1-gemini    pass  57/57 checks and scenarios green (1680s)\nphase2: pass 1: G2.6 started 03:21:31\nphase2: pass 1: G2.6           pass  104 scenarios green over 5 Python and 5 Go runs (5140s)\nphase2: pass 1: G2.5 started 04:47:11\nphase2: pass 1: G2.5           pass  277 scenario runs over 4 gates ended their invariants steps with 0 violations (0s)\nphase2: pass 2: build started 04:47:11\nphase2: pass 2: G2.2 started 04:47:11\nphase2: pass 2: build          pass  gofmt clean on 1170 files; go vet green under 6 tag sets (17s)\nphase2: pass 2: G2.1 started 04:47:28\nphase2: pass 2: G2.1           pass  3/3 checks green (prompts, schemas, go) (70s)\nphase2: pass 2: G2.4 started 04:48:38\nphase2: pass 2: G2.2           pass  60/60 green: 21 oracle runs, 38 FuzzDiff targets, rapid; 100000 executions per target (3146s)\nphase2: pass 2: G2.1-anthropic started 05:39:37\nphase2: pass 2: G2.4           pass  112/112 scenarios green, 0 pending (3799s)\nphase2: pass 2: G2.3 started 05:51:57\nphase2: pass 2: G2.3           pass  59/59 scenarios green, 0 pending (1614s)\nphase2: pass 2: G2.1-gemini started 06:18:51\nphase2: pass 2: G2.1-anthropic pass  60/60 checks and scenarios green (2778s)\nphase2: pass 2: G2.4-private started 06:25:55\nphase2: pass 2: G2.4-private   pass  2/2 scenarios green, 0 pending (147s)\nphase2: pass 2: G2.1-gemini    pass  57/57 checks and scenarios green (1688s)\nphase2: pass 2: G2.6 started 06:46:59\nphase2: pass 2: G2.6           pass  104 scenarios green over 5 Python and 5 Go runs (5213s)\nphase2: pass 2: G2.5 started 08:13:52\nphase2: pass 2: G2.5           pass  277 scenario runs over 4 gates ended their invariants steps with 0 violations (0s)\nphase2: 2 pass(es) of 10 gates, failed: none; summaries equal: true (summary /private/tmp/hs-p239a/runs/phase2/gate/summary.json)\n",
+  "summaries": [
+    {
+      "path": "out/phase2-fuzz/summary.json",
+      "content": {
+        "gate": "phase2-fuzz",
+        "head": "95dae9455b846d600e0794419643c056ca209dcc",
+        "execs": 100000,
+        "cases": 100000,
+        "runs": 60,
+        "failed": [],
+        "results": [
+          {
+            "area": "llm",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/llm-oracle.log"
+          },
+          {
+            "area": "llm",
+            "step": "FuzzDiffSanitizeValue",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/llm-FuzzDiffSanitizeValue.log"
+          },
+          {
+            "area": "jsonparse",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/jsonparse-oracle.log"
+          },
+          {
+            "area": "jsonschema",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/jsonschema-oracle.log"
+          },
+          {
+            "area": "mock",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/mock-oracle.log"
+          },
+          {
+            "area": "openaicompat",
+            "step": "oracle",
+            "n": 2000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/openaicompat-oracle.log"
+          },
+          {
+            "area": "anthropic",
+            "step": "oracle",
+            "n": 2000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/anthropic-oracle.log"
+          },
+          {
+            "area": "gemini",
+            "step": "oracle",
+            "n": 2000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/gemini-oracle.log"
+          },
+          {
+            "area": "difflib",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/difflib-oracle.log"
+          },
+          {
+            "area": "difflib",
+            "step": "FuzzDiffRatio",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/difflib-FuzzDiffRatio.log"
+          },
+          {
+            "area": "embeddings",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/embeddings-oracle.log"
+          },
+          {
+            "area": "memorydefense",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/memorydefense-oracle.log"
+          },
+          {
+            "area": "pyiso",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/pyiso-oracle.log"
+          },
+          {
+            "area": "prompts-retain",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/prompts-retain-oracle.log"
+          },
+          {
+            "area": "prompts-delta",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/prompts-delta-oracle.log"
+          },
+          {
+            "area": "chunking",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/chunking-oracle.log"
+          },
+          {
+            "area": "chunking",
+            "step": "FuzzDiffIterChunks",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/chunking-FuzzDiffIterChunks.log"
+          },
+          {
+            "area": "embed",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/embed-oracle.log"
+          },
+          {
+            "area": "embed",
+            "step": "FuzzDiffAugmentTextsWithDates",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/embed-FuzzDiffAugmentTextsWithDates.log"
+          },
+          {
+            "area": "embed",
+            "step": "FuzzDiffTextSignals",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/embed-FuzzDiffTextSignals.log"
+          },
+          {
+            "area": "embed",
+            "step": "FuzzDiffEmbeddingToPgvector",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/embed-FuzzDiffEmbeddingToPgvector.log"
+          },
+          {
+            "area": "entities",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/entities-oracle.log"
+          },
+          {
+            "area": "entities",
+            "step": "FuzzDiffNormalizeEntityName",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/entities-FuzzDiffNormalizeEntityName.log"
+          },
+          {
+            "area": "entities",
+            "step": "FuzzDiffPrepareEntitiesForResolution",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/entities-FuzzDiffPrepareEntitiesForResolution.log"
+          },
+          {
+            "area": "entities",
+            "step": "FuzzDiffTrigramSetSimilarity",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/entities-FuzzDiffTrigramSetSimilarity.log"
+          },
+          {
+            "area": "entities",
+            "step": "FuzzDiffTokensAreCompatible",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/entities-FuzzDiffTokensAreCompatible.log"
+          },
+          {
+            "area": "entities",
+            "step": "FuzzDiffFindIntrabatchSimilarPairs",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/entities-FuzzDiffFindIntrabatchSimilarPairs.log"
+          },
+          {
+            "area": "entities",
+            "step": "FuzzDiffClusterNewEntityNames",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/entities-FuzzDiffClusterNewEntityNames.log"
+          },
+          {
+            "area": "entities",
+            "step": "FuzzDiffResolveFromCandidates",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/entities-FuzzDiffResolveFromCandidates.log"
+          },
+          {
+            "area": "extract",
+            "step": "oracle",
+            "n": 10000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/extract-oracle.log"
+          },
+          {
+            "area": "extract",
+            "step": "FuzzDiffParseFacts",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/extract-FuzzDiffParseFacts.log"
+          },
+          {
+            "area": "extract",
+            "step": "FuzzDiffCoerceFactResponse",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/extract-FuzzDiffCoerceFactResponse.log"
+          },
+          {
+            "area": "extract",
+            "step": "FuzzDiffCoerceEntityStrings",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/extract-FuzzDiffCoerceEntityStrings.log"
+          },
+          {
+            "area": "extract",
+            "step": "FuzzDiffInferTemporalDate",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/extract-FuzzDiffInferTemporalDate.log"
+          },
+          {
+            "area": "extract",
+            "step": "FuzzDiffIsoparse",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/extract-FuzzDiffIsoparse.log"
+          },
+          {
+            "area": "extract",
+            "step": "FuzzDiffFromISOFormat",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/extract-FuzzDiffFromISOFormat.log"
+          },
+          {
+            "area": "extract",
+            "step": "FuzzDiffAddTemporalOffsets",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/extract-FuzzDiffAddTemporalOffsets.log"
+          },
+          {
+            "area": "extract",
+            "step": "FuzzDiffConvertCausalRelations",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/extract-FuzzDiffConvertCausalRelations.log"
+          },
+          {
+            "area": "extract",
+            "step": "FuzzDiffAssemble",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/extract-FuzzDiffAssemble.log"
+          },
+          {
+            "area": "extract",
+            "step": "FuzzDiffExtractChunks",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/extract-FuzzDiffExtractChunks.log"
+          },
+          {
+            "area": "fold",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/fold-oracle.log"
+          },
+          {
+            "area": "fold",
+            "step": "FuzzDiffPlanRetainFold",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/fold-FuzzDiffPlanRetainFold.log"
+          },
+          {
+            "area": "fold",
+            "step": "FuzzDiffMaxFoldPeersForRetry",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/fold-FuzzDiffMaxFoldPeersForRetry.log"
+          },
+          {
+            "area": "fold",
+            "step": "FuzzDiffMergeFoldContents",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/fold-FuzzDiffMergeFoldContents.log"
+          },
+          {
+            "area": "links",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/links-oracle.log"
+          },
+          {
+            "area": "pipeline",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/pipeline-oracle.log"
+          },
+          {
+            "area": "pipeline",
+            "step": "FuzzDiffBuildRetainParams",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/pipeline-FuzzDiffBuildRetainParams.log"
+          },
+          {
+            "area": "pipeline",
+            "step": "FuzzDiffBuildContents",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/pipeline-FuzzDiffBuildContents.log"
+          },
+          {
+            "area": "pipeline",
+            "step": "FuzzDiffAssertAppendExtends",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/pipeline-FuzzDiffAssertAppendExtends.log"
+          },
+          {
+            "area": "pipeline",
+            "step": "FuzzDiffSameFieldsButContent",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/pipeline-FuzzDiffSameFieldsButContent.log"
+          },
+          {
+            "area": "pipeline",
+            "step": "FuzzDiffDeltaBatches",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/pipeline-FuzzDiffDeltaBatches.log"
+          },
+          {
+            "area": "pipeline",
+            "step": "FuzzDiffChunksMovedSincePlan",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/pipeline-FuzzDiffChunksMovedSincePlan.log"
+          },
+          {
+            "area": "split",
+            "step": "oracle",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/split-oracle.log"
+          },
+          {
+            "area": "split",
+            "step": "FuzzDiffIterRawSubBatches",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/split-FuzzDiffIterRawSubBatches.log"
+          },
+          {
+            "area": "split",
+            "step": "FuzzDiffIterSubBatches",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/split-FuzzDiffIterSubBatches.log"
+          },
+          {
+            "area": "split",
+            "step": "FuzzDiffSplitContentsIntoAsyncChildren",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/split-FuzzDiffSplitContentsIntoAsyncChildren.log"
+          },
+          {
+            "area": "split",
+            "step": "FuzzDiffPackNativeChunks",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/split-FuzzDiffPackNativeChunks.log"
+          },
+          {
+            "area": "split",
+            "step": "FuzzDiffSpanOfNativeChunks",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/split-FuzzDiffSpanOfNativeChunks.log"
+          },
+          {
+            "area": "split",
+            "step": "FuzzDiffRejoinNativeChunks",
+            "n": 100000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/split-FuzzDiffRejoinNativeChunks.log"
+          },
+          {
+            "area": "prop",
+            "step": "rapid",
+            "n": 10000,
+            "status": "pass",
+            "log": "out/phase2-fuzz/prop.log"
+          }
+        ]
+      }
+    },
+    {
+      "path": "out/phase2-goldens/summary.json",
+      "content": {
+        "gate": "phase2-goldens",
+        "head": "95dae9455b846d600e0794419643c056ca209dcc",
+        "checks": 3,
+        "failed": [],
+        "results": [
+          {
+            "check": "prompts",
+            "status": "pass",
+            "log": "out/phase2-goldens/prompts.log"
+          },
+          {
+            "check": "schemas",
+            "status": "pass",
+            "log": "out/phase2-goldens/schemas.log"
+          },
+          {
+            "check": "go",
+            "status": "pass",
+            "log": "out/phase2-goldens/go.log"
+          }
+        ]
+      }
+    },
+    {
+      "path": "out/replay/summary.json",
+      "content": {
+        "scenarios": 112,
+        "passed": 112,
+        "failed": [],
+        "pending": [],
+        "results": [
+          {
+            "scenario": "R01-short-en-sync",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R02-short-ru",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R03-short-de-sync",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R04-multichunk-ru",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R05-multichunk-de-sync",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R06-huge-ru",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R07-json-dialogue-ru",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R08-jsonl-de",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R09-json-dialogue-short-sync",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R10-batch-no-ids-de",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "R11-batch-mixed-ids-ru",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R12-batch-one-document-sync",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R13-append-x1-ru",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R14-append-new-document",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R15-append-fold-x3-de",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R16-append-fold-x5-ru",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R17-append-json-arrays-de",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R18-append-carry-tags",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R19-append-sync",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R20-reretain-identical-short",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R21-delta-tail-ru",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R22-prefix-insert-de",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R23-shrink-ru",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R24-metadata-only-de",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R25-tags-only-short",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R26-replace-short-ru",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R27-reprocess-ru",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R28-caller-entities-ru",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "R29-aliases-one-retain-de",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "R30-aliases-across-retains-ru",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "R31-similar-names-de",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "R32-turkish-i",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "R33-long-entity-ru",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "R34-entity-tie",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "R35-dates-relative-ru",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "R36-dates-relative-de",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "R37-dates-forms-sync",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "R38-dates-absent-null-ru",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "R39-observation-scopes",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "R40-tags-coercion-sync",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "R41-metadata-de",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R42-request-errors",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "R43-operation-id",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R44-hermes-session-ru",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R45-hermes-fold-de",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R46-hermes-replace-fallback",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "R47-webhook-sync",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "R48-webhook-delta",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R49-locomo-sessions-7-10",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "R50-carry-tags-sync-ru",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R51-webhook-defense",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "R52-async-payload",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "R53-replace-prune-en",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "curation-edit-entities",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P5-DV-23"
+          },
+          {
+            "scenario": "curation-edit-fields",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P5-DV-23"
+          },
+          {
+            "scenario": "curation-errors",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P5-DV-23"
+          },
+          {
+            "scenario": "curation-invalidate-revert",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P5-DV-23"
+          },
+          {
+            "scenario": "curation-observations",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P5-DV-23"
+          },
+          {
+            "scenario": "curation-reprocess",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "S10-ru",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "S11-de",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "S12-en",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "S13-long-document",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "S14-json-dialogue",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "S15a-append",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "S15b-append-fold",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "S16-entity-aliases",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "S17-tags-scopes",
+            "status": "pass",
+            "detail": "exact; python control identical; go equal"
+          },
+          {
+            "scenario": "S18-clock-advance",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "S19-reretain-delta",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "S21a-huge-document",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "S21b-jsonl",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "S21c-batch-no-ids",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "S21d-batch-mixed-ids",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "S21e-append-json-array",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "S21f-append-fold-x4",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "S21g-prefix-insert",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "S21h-shrink",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "S21i-metadata-only",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "S21j-reprocess",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "S21k-caller-entities",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "S21l-smith",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "S21m-rooms",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "S21n-turkish-i",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "S21o-long-entity",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "S21p-dates",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "S21q-metadata-nonstring",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "S30-hermes-prod-path",
+            "status": "pass",
+            "detail": "exact; python control identical; go equal except accepted DV-04"
+          },
+          {
+            "scenario": "L01-locomo-sessions-1-6",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RF01-envelope-reask",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RF02-drifted-keys",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RF03-output-too-long",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RF04-context-length",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RF05-auth",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RF06-unrecoverable",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RF07-batch-child-fails",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RF08-retry-429-5xx",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RF09-sync-failure",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RF10-multichunk-chunk-fails",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RM01-verbose-ru",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "RM02-verbatim-de",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RM03-custom-braces",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RM04-chunks",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RM05-provider-none",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted DV-04"
+          },
+          {
+            "scenario": "RM06-strict-schema",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RM07-causal-off",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RM08-optional-dims",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RM09-labels-values",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RM10-labels-text-map",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RM11-labels-only",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          },
+          {
+            "scenario": "RM12-no-document-text",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal except accepted P2-DV-31"
+          },
+          {
+            "scenario": "RM13-strategies",
+            "status": "pass",
+            "detail": "exact-retain; python control identical; go equal"
+          }
+        ]
+      }
+    },
+    {
+      "path": "runs/phase2/gate/pass-1/summary.json",
+      "content": {
+        "started": "2026-12-16T00:14:57Z",
+        "ended": "2026-12-16T03:47:11Z",
+        "seconds": {
+          "build": 18,
+          "G2.1": 88,
+          "G2.1-anthropic": 2982,
+          "G2.1-gemini": 1680,
+          "G2.2": 3343,
+          "G2.3": 1710,
+          "G2.4": 4098,
+          "G2.4-private": 146,
+          "G2.6": 5140,
+          "G2.5": 0
+        },
+        "gates": [
+          {
+            "gate": "build",
+            "status": "pass",
+            "detail": "gofmt clean on 1170 files; go vet green under 6 tag sets"
+          },
+          {
+            "gate": "G2.1",
+            "status": "pass",
+            "detail": "3/3 checks green (prompts, schemas, go)"
+          },
+          {
+            "gate": "G2.1-anthropic",
+            "status": "pass",
+            "detail": "60/60 checks and scenarios green"
+          },
+          {
+            "gate": "G2.1-gemini",
+            "status": "pass",
+            "detail": "57/57 checks and scenarios green"
+          },
+          {
+            "gate": "G2.2",
+            "status": "pass",
+            "detail": "60/60 green: 21 oracle runs, 38 FuzzDiff targets, rapid; 100000 executions per target"
+          },
+          {
+            "gate": "G2.3",
+            "status": "pass",
+            "detail": "59/59 scenarios green, 0 pending"
+          },
+          {
+            "gate": "G2.4",
+            "status": "pass",
+            "detail": "112/112 scenarios green, 0 pending"
+          },
+          {
+            "gate": "G2.4-private",
+            "status": "pass",
+            "detail": "2/2 scenarios green, 0 pending"
+          },
+          {
+            "gate": "G2.6",
+            "status": "pass",
+            "detail": "104 scenarios green over 5 Python and 5 Go runs"
+          },
+          {
+            "gate": "G2.5",
+            "status": "pass",
+            "detail": "277 scenario runs over 4 gates ended their invariants steps with 0 violations"
+          }
+        ]
+      }
+    },
+    {
+      "path": "runs/phase2/gate/pass-2/summary.json",
+      "content": {
+        "started": "2026-12-16T03:47:11Z",
+        "ended": "2026-12-16T07:13:52Z",
+        "seconds": {
+          "build": 17,
+          "G2.1": 70,
+          "G2.1-anthropic": 2778,
+          "G2.1-gemini": 1688,
+          "G2.2": 3146,
+          "G2.3": 1614,
+          "G2.4": 3799,
+          "G2.4-private": 147,
+          "G2.6": 5213,
+          "G2.5": 0
+        },
+        "gates": [
+          {
+            "gate": "build",
+            "status": "pass",
+            "detail": "gofmt clean on 1170 files; go vet green under 6 tag sets"
+          },
+          {
+            "gate": "G2.1",
+            "status": "pass",
+            "detail": "3/3 checks green (prompts, schemas, go)"
+          },
+          {
+            "gate": "G2.1-anthropic",
+            "status": "pass",
+            "detail": "60/60 checks and scenarios green"
+          },
+          {
+            "gate": "G2.1-gemini",
+            "status": "pass",
+            "detail": "57/57 checks and scenarios green"
+          },
+          {
+            "gate": "G2.2",
+            "status": "pass",
+            "detail": "60/60 green: 21 oracle runs, 38 FuzzDiff targets, rapid; 100000 executions per target"
+          },
+          {
+            "gate": "G2.3",
+            "status": "pass",
+            "detail": "59/59 scenarios green, 0 pending"
+          },
+          {
+            "gate": "G2.4",
+            "status": "pass",
+            "detail": "112/112 scenarios green, 0 pending"
+          },
+          {
+            "gate": "G2.4-private",
+            "status": "pass",
+            "detail": "2/2 scenarios green, 0 pending"
+          },
+          {
+            "gate": "G2.6",
+            "status": "pass",
+            "detail": "104 scenarios green over 5 Python and 5 Go runs"
+          },
+          {
+            "gate": "G2.5",
+            "status": "pass",
+            "detail": "277 scenario runs over 4 gates ended their invariants steps with 0 violations"
+          }
+        ]
+      }
+    },
+    {
+      "path": "runs/phase2/gate/summary.json",
+      "content": {
+        "gate": "phase2",
+        "commit": "95dae9455b846d600e0794419643c056ca209dcc",
+        "commit_at_end": "95dae9455b846d600e0794419643c056ca209dcc",
+        "modified_tracked_files": 0,
+        "modified_tracked_files_at_end": 0,
+        "caches": "off",
+        "full": true,
+        "private": true,
+        "fuzz_execs": 100000,
+        "only": null,
+        "passes": [
+          {
+            "started": "2026-12-16T00:14:57Z",
+            "ended": "2026-12-16T03:47:11Z",
+            "seconds": {
+              "build": 18,
+              "G2.1": 88,
+              "G2.1-anthropic": 2982,
+              "G2.1-gemini": 1680,
+              "G2.2": 3343,
+              "G2.3": 1710,
+              "G2.4": 4098,
+              "G2.4-private": 146,
+              "G2.6": 5140,
+              "G2.5": 0
+            },
+            "gates": [
+              {
+                "gate": "build",
+                "status": "pass",
+                "detail": "gofmt clean on 1170 files; go vet green under 6 tag sets"
+              },
+              {
+                "gate": "G2.1",
+                "status": "pass",
+                "detail": "3/3 checks green (prompts, schemas, go)"
+              },
+              {
+                "gate": "G2.1-anthropic",
+                "status": "pass",
+                "detail": "60/60 checks and scenarios green"
+              },
+              {
+                "gate": "G2.1-gemini",
+                "status": "pass",
+                "detail": "57/57 checks and scenarios green"
+              },
+              {
+                "gate": "G2.2",
+                "status": "pass",
+                "detail": "60/60 green: 21 oracle runs, 38 FuzzDiff targets, rapid; 100000 executions per target"
+              },
+              {
+                "gate": "G2.3",
+                "status": "pass",
+                "detail": "59/59 scenarios green, 0 pending"
+              },
+              {
+                "gate": "G2.4",
+                "status": "pass",
+                "detail": "112/112 scenarios green, 0 pending"
+              },
+              {
+                "gate": "G2.4-private",
+                "status": "pass",
+                "detail": "2/2 scenarios green, 0 pending"
+              },
+              {
+                "gate": "G2.6",
+                "status": "pass",
+                "detail": "104 scenarios green over 5 Python and 5 Go runs"
+              },
+              {
+                "gate": "G2.5",
+                "status": "pass",
+                "detail": "277 scenario runs over 4 gates ended their invariants steps with 0 violations"
+              }
+            ]
+          },
+          {
+            "started": "2026-12-16T03:47:11Z",
+            "ended": "2026-12-16T07:13:52Z",
+            "seconds": {
+              "build": 17,
+              "G2.1": 70,
+              "G2.1-anthropic": 2778,
+              "G2.1-gemini": 1688,
+              "G2.2": 3146,
+              "G2.3": 1614,
+              "G2.4": 3799,
+              "G2.4-private": 147,
+              "G2.6": 5213,
+              "G2.5": 0
+            },
+            "gates": [
+              {
+                "gate": "build",
+                "status": "pass",
+                "detail": "gofmt clean on 1170 files; go vet green under 6 tag sets"
+              },
+              {
+                "gate": "G2.1",
+                "status": "pass",
+                "detail": "3/3 checks green (prompts, schemas, go)"
+              },
+              {
+                "gate": "G2.1-anthropic",
+                "status": "pass",
+                "detail": "60/60 checks and scenarios green"
+              },
+              {
+                "gate": "G2.1-gemini",
+                "status": "pass",
+                "detail": "57/57 checks and scenarios green"
+              },
+              {
+                "gate": "G2.2",
+                "status": "pass",
+                "detail": "60/60 green: 21 oracle runs, 38 FuzzDiff targets, rapid; 100000 executions per target"
+              },
+              {
+                "gate": "G2.3",
+                "status": "pass",
+                "detail": "59/59 scenarios green, 0 pending"
+              },
+              {
+                "gate": "G2.4",
+                "status": "pass",
+                "detail": "112/112 scenarios green, 0 pending"
+              },
+              {
+                "gate": "G2.4-private",
+                "status": "pass",
+                "detail": "2/2 scenarios green, 0 pending"
+              },
+              {
+                "gate": "G2.6",
+                "status": "pass",
+                "detail": "104 scenarios green over 5 Python and 5 Go runs"
+              },
+              {
+                "gate": "G2.5",
+                "status": "pass",
+                "detail": "277 scenario runs over 4 gates ended their invariants steps with 0 violations"
+              }
+            ]
+          }
+        ],
+        "failed": [],
+        "equal": true
+      }
+    }
+  ]
+}

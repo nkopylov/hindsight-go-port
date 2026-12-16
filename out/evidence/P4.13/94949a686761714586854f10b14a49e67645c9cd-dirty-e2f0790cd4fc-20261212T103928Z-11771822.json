@@ -1,0 +1,42 @@
+{
+  "schema": "evidence/1",
+  "task": "P4.13",
+  "command": [
+    "/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/767599746d0fc380f03c148f/hsrun",
+    "compare",
+    "out/p413b/python/M03b-cron-refresh-submits",
+    "out/p413b/go/M03b-cron-refresh-submits"
+  ],
+  "cwd": ".",
+  "head": "94949a686761714586854f10b14a49e67645c9cd",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "docs/reports/phase-4/P4.13.md",
+    "hindsight-api",
+    "out/",
+    "tools/mcpcapture/"
+  ],
+  "head_end": "94949a686761714586854f10b14a49e67645c9cd",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/phase-4/P4.13.md",
+    "hindsight-api",
+    "out/",
+    "tools/mcpcapture/"
+  ],
+  "start": "2026-12-12T10:39:28Z",
+  "end": "2026-12-12T10:39:29Z",
+  "duration_s": 1,
+  "exit_code": 1,
+  "output_lines": 8,
+  "output_tail": "out/p413b/python/M03b-cron-refresh-submits vs out/p413b/go/M03b-cron-refresh-submits:\n  [sql] 06-restart_server\n    7 vs 3: SELECT 1 FROM <schema>.memory_units WHERE bank_id = $1 AND updated_at > $2 LIMIT 1\n    8 vs 3: SELECT MAX(updated_at) FROM <schema>.memory_units WHERE bank_id = $1\n    5 vs 0: SELECT id, bank_id, name, source_query, content, tags, last_refreshed_at, last_memory_seen_at, last_refresh_failed_at, last_full_refreshed_at, created_at, reflect_response, max_tokens, trigger, structured_content, CASE WHEN EXISTS (SELECT 1 FROM <schema>.knowledge_pages kp WHERE kp.bank_id = mm.bank_id AND kp.mental_model_id = mm.id) THEN 1 ELSE 0 END AS is_page FROM <schema>.mental_models mm WHERE bank_id = $1 AND id = $2\n    0 vs 5: SELECT name FROM <schema>.mental_models WHERE bank_id = $1 AND id = $2\nidentical: false, misses: 0, runs: 2, pairs: 1\nhsrun: runs differ\n",
+  "summaries": []
+}

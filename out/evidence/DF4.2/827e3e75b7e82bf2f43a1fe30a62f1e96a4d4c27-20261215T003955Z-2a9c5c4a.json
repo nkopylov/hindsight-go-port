@@ -1,0 +1,31 @@
+{
+  "schema": "evidence/1",
+  "task": "DF4.2",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "deploy/familyclaw/test/systemd.sh"
+  ],
+  "cwd": ".",
+  "head": "827e3e75b7e82bf2f43a1fe30a62f1e96a4d4c27",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "out/"
+  ],
+  "head_end": "827e3e75b7e82bf2f43a1fe30a62f1e96a4d4c27",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "out/"
+  ],
+  "start": "2026-12-15T00:39:55Z",
+  "end": "2026-12-15T00:41:05Z",
+  "duration_s": 70,
+  "exit_code": 1,
+  "output_lines": 41,
+  "output_tail": "PASS stand-in Python serves :8888 before the deploy\nPASS install exits 0\nPASS verify: systemd-analyze verify of the installed units\nPASS drop-in moves Python to :8889 (EnvironmentFile wins over the unit's own)\nPASS Python's other settings unchanged\nPASS Go env: Python env plus the Go delta (port, DB, worker id, claim filter)\nPASS Go unit: MemoryMax 400M, runs as openclaw\nPASS hsfront: recall served by Go, reflect replayed to Python\nPASS an emptied reranker model directory is removed by the activation\nPASS the model directory is out of the age cleaning of /tmp\nPASS status.sh --expect hybrid exits 0\nPASS MCP through hsfront is served by Go (activation and status)\nPASS status fails while Go serves MCP against its env file\nPASS HINDSIGHT_GO_SERVE_MCP=false and a Go restart send MCP to Python\nPASS restarting Python restarts Go (Requires=)\nPASS pre-deploy dump exists\nPASS backup timer enabled and waiting\nPASS daily backup run keeps the 14 newest daily dumps\nPASS invariants timer: daily, 30 min after the backup's\nPASS status: no invariants report and no alert after the deploy\nPASS invariants: Postgres down fails the service, writes the alert and fails status\nPASS invariants: a clean database passes; status shows the result and the old alert\nPASS invariants: files are private to openclaw\nPASS invariants: a processing row without a worker is named in the alert and in status\nFAIL invariants: a check without a report still leaves an alert\nPASS invariants: green again after the repair; the 60 newest results stay\nPASS hsfront.env installed with no pinned route\nPASS pin.sh recall: Python serves it, log side=python reason=pinned, only hsfront restarted\nPASS pin.sh rejects an unknown route before touching hsfront\nPASS status.sh shows the pinned route and its requests\nPASS re-install of the same build is idempotent\nPASS a deploy installs the env file again: MCP back on Go\nPASS a deploy keeps the pin; activation accepts a pinned recall\nPASS pin.sh '': recall back on Go\nPASS a failed activation exits 1 and rolls back\nPASS after the failed activation: status --expect python exits 0\nPASS install again after a rollback\nPASS rollback.sh exits 0\nPASS status --expect python exits 0; Python back on :8888\nPASS status --expect hybrid fails after the rollback\nsystemd: 1 failed (logs in /private/tmp/df42-827e3e75/out/df3-systemd)\n",
+  "summaries": []
+}

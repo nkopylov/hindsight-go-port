@@ -1,0 +1,55 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.32",
+  "command": [
+    "scripts/gates/phase4-replay.sh",
+    "--only",
+    "W03,S21j"
+  ],
+  "cwd": ".",
+  "head": "3b5295444bc31aa74d28a1975a6d4289e6c431eb",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "3b5295444bc31aa74d28a1975a6d4289e6c431eb",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-13T12:56:08Z",
+  "end": "2026-12-13T12:56:21Z",
+  "duration_s": 13,
+  "exit_code": 0,
+  "output_lines": 3,
+  "output_tail": "phase4-replay: W03-memory-defense                   pass  exact-queue; python control identical; go equal; invariants after 6 steps\nphase4-replay: S21j-reprocess                       pass  exact-queue-consol; python control identical; go equal except accepted P2-DV-31; invariants after 6 steps\nphase4-replay: 2/2 scenarios green, 0 failed, 0 pending (summary out/phase4-replay/summary.json)\n",
+  "summaries": [
+    {
+      "path": "out/phase4-replay/summary.json",
+      "content": {
+        "scenarios": 2,
+        "passed": 2,
+        "failed": [],
+        "pending": [],
+        "results": [
+          {
+            "scenario": "W03-memory-defense",
+            "status": "pass",
+            "detail": "exact-queue; python control identical; go equal; invariants after 6 steps"
+          },
+          {
+            "scenario": "S21j-reprocess",
+            "status": "pass",
+            "detail": "exact-queue-consol; python control identical; go equal except accepted P2-DV-31; invariants after 6 steps"
+          }
+        ]
+      }
+    }
+  ]
+}

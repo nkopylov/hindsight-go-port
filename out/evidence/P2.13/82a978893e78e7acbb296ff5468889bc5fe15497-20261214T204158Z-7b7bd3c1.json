@@ -1,0 +1,29 @@
+{
+  "schema": "evidence/1",
+  "task": "P2.13",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/gate/anthropic.sh",
+    "--out",
+    "runs/gate-anthropic"
+  ],
+  "cwd": ".",
+  "head": "82a978893e78e7acbb296ff5468889bc5fe15497",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [],
+  "head_end": "82a978893e78e7acbb296ff5468889bc5fe15497",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [],
+  "start": "2026-12-14T20:41:58Z",
+  "end": "2026-12-14T21:15:01Z",
+  "duration_s": 1983,
+  "exit_code": 143,
+  "output_lines": 51,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 37559, \"since\": \"2026-12-14T21:35:00+0100\", \"cwd\": \"/private/tmp/hs-df41\", \"cmd\": \"out/bin-after/hsstress handover8 --go-bin out/bin-before/hindsight-api --out out/h8-before\"}\nheavy:   token 1: {\"pid\": 80592, \"since\": \"2026-12-14T21:11:59+0100\", \"cwd\": \"/private/tmp/hs-p214\", \"cmd\": \"scripts/gate/gemini.sh --out runs/gate-gemini\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 37559, \"since\": \"2026-12-14T21:35:00+0100\", \"cwd\": \"/private/tmp/hs-df41\", \"cmd\": \"out/bin-after/hsstress handover8 --go-bin out/bin-before/hindsight-api --out out/h8-before\"}\nheavy:   token 1: {\"pid\": 41638, \"since\": \"2026-12-14T21:42:40+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/b7cb87cf7d4dbffa0740c086/hsrun run --server python --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/b7cb87cf7d4dbffa0740c086/hindsight-api --profile prod-retain --mode replay --recording\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 37559, \"since\": \"2026-12-14T21:35:00+0100\", \"cwd\": \"/private/tmp/hs-df41\", \"cmd\": \"out/bin-after/hsstress handover8 --go-bin out/bin-before/hindsight-api --out out/h8-before\"}\nheavy:   token 1: {\"pid\": 51883, \"since\": \"2026-12-14T21:44:55+0100\", \"cwd\": \"/private/tmp/hs-p214\", \"cmd\": \"scripts/gate/gemini.sh --only scripted --scenarios G02 --out runs/g02\"}\nheavy: token 1 acquired after 222 s\nanthropic: checks   error-classes            pass  ok: 150 classes\nanthropic: checks   tool-turn-goldens        pass  ok: 11 goldens in testdata/llm/callwithtools-anthropic\nanthropic: checks   request-goldens          pass  check: ok\nanthropic: checks   unit                     pass  ok  \tgithub.com/nkopylov/hindsight-go-port/internal/harness/replay\t6.122s\nanthropic: checks   oracle                   pass  ok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/anthropic\t29.918s\nanthropic: soft     S12-en                   pass  10 Anthropic calls\nanthropic: soft     S13-long-document        pass  7 Anthropic calls\nanthropic: soft     S17-tags-scopes          pass  11 Anthropic calls\nanthropic: soft     S19-reretain-delta       pass  11 Anthropic calls\nanthropic: soft     S21j-reprocess           pass  4 Anthropic calls\nanthropic: soft     S30-hermes-prod-path     fail  go differs from the recording run (log runs/gate-anthropic/soft/S30-hermes-prod-path/compare-go.log)\nanthropic: soft     RF01-envelope-reask      pass  7 Anthropic calls\nanthropic: soft     RF02-drifted-keys        pass  3 Anthropic calls\nanthropic: soft     RF03-output-too-long     pass  2 Anthropic calls\nanthropic: soft     RF04-context-length      pass  1 Anthropic calls\nanthropic: soft     RF05-auth                pass  2 Anthropic calls\nanthropic: soft     RF06-unrecoverable       pass  9 Anthropic calls\nanthropic: soft     RF07-batch-child-fails   pass  7 Anthropic calls\nanthropic: soft     RF08-retry-429-5xx       pass  7 Anthropic calls\nanthropic: soft     RF09-sync-failure        pass  5 Anthropic calls\nanthropic: soft     RF10-multichunk-chunk-fails pass  5 Anthropic calls\nanthropic: strict   S12-en                   pass  10 Anthropic calls\nanthropic: strict   S17-tags-scopes          pass  11 Anthropic calls\nanthropic: strict   RF01-envelope-reask      pass  7 Anthropic calls\nanthropic: strict   RF02-drifted-keys        pass  3 Anthropic calls\nanthropic: scripted R01-low-observations     pass  9 Anthropic calls\nanthropic: scripted R02-mid-fresh-pages      pass  14 Anthropic calls\nanthropic: scripted R03-high-expand-read     pass  19 Anthropic calls\nanthropic: scripted R04-directives           pass  10 Anthropic calls\nanthropic: scripted R05-absent-before-recall pass  16 Anthropic calls\nanthropic: scripted R06-search-first         pass  12 Anthropic calls\nanthropic: scripted R07-invented-tool        pass  11 Anthropic calls\nanthropic: scripted R08-format-reask         pass  15 Anthropic calls\nanthropic: scripted R09-compaction           pass  8 Anthropic calls\nanthropic: scripted R10-map-reduce           pass  48 Anthropic calls\nanthropic: scripted R11-empty-done           pass  12 Anthropic calls\nanthropic: scripted R12-length-rewrite       pass  11 Anthropic calls\nanthropic: scripted R13-structured           pass  11 Anthropic calls\nanthropic: scripted R14-iteration-cap        pass  11 Anthropic calls\nanthropic: scripted R16-embedding-fails      pass  7 Anthropic calls\nanthropic: scripted R17-tags                 pass  17 Anthropic calls\n",
+  "summaries": []
+}

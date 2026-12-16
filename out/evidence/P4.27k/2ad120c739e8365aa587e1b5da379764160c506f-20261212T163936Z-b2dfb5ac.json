@@ -1,0 +1,37 @@
+{
+  "schema": "evidence/1",
+  "task": "P4.27k",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "tools/tla/run.sh",
+    "--spec",
+    "ConsolidationTLA",
+    "--check-expected",
+    "tla/expected.json"
+  ],
+  "cwd": ".",
+  "head": "2ad120c739e8365aa587e1b5da379764160c506f",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "2ad120c739e8365aa587e1b5da379764160c506f",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T16:39:36Z",
+  "end": "2026-12-12T16:40:51Z",
+  "duration_s": 75,
+  "exit_code": 0,
+  "output_lines": 46,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 6915, \"since\": \"2026-12-12T17:39:30+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hsrun repeat --server python --runs 2 --invariants-each-step --profile exact-queue --mode replay --recordings recordings --drop-pgdata --scenario Q01-retry-500 --out /Users/dev/joy/hindsight-go\"}\nheavy:   token 1: {\"pid\": 8808, \"since\": \"2026-12-12T17:39:35+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/p5/pages-sql.sh\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 6915, \"since\": \"2026-12-12T17:39:30+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hsrun repeat --server python --runs 2 --invariants-each-step --profile exact-queue --mode replay --recordings recordings --drop-pgdata --scenario Q01-retry-500 --out /Users/dev/joy/hindsight-go\"}\nheavy:   token 1: {\"pid\": 9035, \"since\": \"2026-12-12T17:40:17+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"python3 -I tools/repro/run_all.py --json out/repro-k1.json --only consolidation\"}\nheavy: token 0 acquired after 44 s\ntlcrun: cache off (--no-cache or HS_NO_CACHE=1)\nK1 [ConsolidationTLA] 2.4s: NoDeadlock=holds, NoLostSource=violates, ProofEqualsSources=holds, TypeOK=holds\nK2 [ConsolidationTLA] 0.8s: NoDeadlock=holds, NoLostSource=holds, ProofEqualsSources=holds, TypeOK=holds\nK3 [ConsolidationTLA] 5.3s: NoDeadlock=holds, NoLostSource=violates, ProofEqualsSources=holds, TypeOK=holds\nK3d [ConsolidationTLA] 12.8s: NoDanglingSource=violates\nK3s [ConsolidationTLA] 1.0s: NoDeadlock=holds, NoLostSource=holds, ProofEqualsSources=holds, TypeOK=holds\nK4 [ConsolidationTLA] 3.8s: NoDeadlock=holds, NoDuplicateCreate=violates, NoLostSource=violates, ProofEqualsSources=holds, TypeOK=holds\nK5 [ConsolidationTLA] 1.6s: NoDanglingSource=holds, NoDeadlock=holds, NoLostSource=holds, ProofEqualsSources=holds, TypeOK=holds\nK5n [ConsolidationTLA] 2.1s: NoOrphanStamp=violates, TypeOK=holds\nK1.NoDeadlock: holds ok\nK1.NoLostSource: violates ok\nK1.ProofEqualsSources: holds ok\nK1.TypeOK: holds ok\nK2.NoDeadlock: holds ok\nK2.NoLostSource: holds ok\nK2.ProofEqualsSources: holds ok\nK2.TypeOK: holds ok\nK3.NoDeadlock: holds ok\nK3.NoLostSource: violates ok\nK3.ProofEqualsSources: holds ok\nK3.TypeOK: holds ok\nK3d.NoDanglingSource: violates ok\nK3s.NoDeadlock: holds ok\nK3s.NoLostSource: holds ok\nK3s.ProofEqualsSources: holds ok\nK3s.TypeOK: holds ok\nK4.NoDeadlock: holds ok\nK4.NoDuplicateCreate: violates ok\nK4.NoLostSource: violates ok\nK4.ProofEqualsSources: holds ok\nK4.TypeOK: holds ok\nK5.NoDanglingSource: holds ok\nK5.NoDeadlock: holds ok\nK5.NoLostSource: holds ok\nK5.ProofEqualsSources: holds ok\nK5.TypeOK: holds ok\nK5n.NoOrphanStamp: violates ok\nK5n.TypeOK: holds ok\ncheck-expected: exit 0; slowest cfg 12.8s\n",
+  "summaries": []
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "evidence/1",
+  "task": "INF.6",
+  "command": [
+    "scripts/harness/prune-caches.sh"
+  ],
+  "cwd": ".",
+  "head": "4173af01fbf347aa138d03c9c24b914494d2254f",
+  "dirty": true,
+  "diff_sha256": "7d190ba1683d942dab4165921305cb537b8f0bbdd3d13156b73b2848e129ca1b",
+  "changed_paths": [
+    "docs/reports/phase-4.md",
+    "docs/reports/phase-4/P4.34.md",
+    "scripts/gate/hybrid-live.sh",
+    "scripts/harness/build.sh",
+    "scripts/harness/prune-caches.sh"
+  ],
+  "untracked_paths": [
+    "docs/reports/infra/INF.2.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "4173af01fbf347aa138d03c9c24b914494d2254f",
+  "dirty_end": true,
+  "diff_sha256_end": "7d190ba1683d942dab4165921305cb537b8f0bbdd3d13156b73b2848e129ca1b",
+  "changed_paths_end": [
+    "docs/reports/phase-4.md",
+    "docs/reports/phase-4/P4.34.md",
+    "scripts/gate/hybrid-live.sh",
+    "scripts/harness/build.sh",
+    "scripts/harness/prune-caches.sh"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/infra/INF.2.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-11T11:10:20Z",
+  "end": "2026-12-11T11:10:31Z",
+  "duration_s": 11,
+  "exit_code": 141,
+  "output_lines": 10,
+  "output_tail": "keep     recent /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/79ba65093f4131a5de167177\nkeep     recent /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/0f3a2949e75f7cab0cb62586\nkeep     recent /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/4dfb89c88fb1f2e292520f9a\nkeep     recent /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/6fee16e99fac386e62248e22\nkeep     recent /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/a4bcd3df270e2418169d1d5a\nkeep     used within 24 h /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/51df9c8dcf8709aa07bc9a7f\nkeep     used within 24 h /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/800306372321a1390b5e942a\nkeep     go build cache /Users/dev/Library/Caches/go-build (1552 MB <= 20 GB)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/systest-fixupsa-verify.xml (4.0K)\nwould rm scratch /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p025a-replay-1.log (160K)\n",
+  "summaries": []
+}

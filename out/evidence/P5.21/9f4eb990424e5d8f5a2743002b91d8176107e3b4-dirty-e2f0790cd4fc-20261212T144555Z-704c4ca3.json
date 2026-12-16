@@ -1,0 +1,66 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.21",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/gates/systest.sh",
+    "--record",
+    "--env-patch",
+    "harness/systest/env-phase4.patch",
+    "--list",
+    "/tmp/p521/list.txt",
+    "--baseline",
+    "/tmp/p521/systest-p521.json",
+    "--runs",
+    "2",
+    "--label",
+    "p521-py",
+    "--pg0",
+    "hindsight-systest-p521:15521"
+  ],
+  "cwd": ".",
+  "head": "9f4eb990424e5d8f5a2743002b91d8176107e3b4",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "docs/reports/phase-5/P5.21.md",
+    "hindsight-api",
+    "out/",
+    "tla/ConsolidationTLA.tla",
+    "tla/cfg/K1.cfg",
+    "tla/cfg/K2.cfg",
+    "tla/cfg/K3.cfg",
+    "tla/cfg/K3s.cfg",
+    "tla/cfg/K4.cfg",
+    "tla/cfg/K5.cfg"
+  ],
+  "head_end": "9f4eb990424e5d8f5a2743002b91d8176107e3b4",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/phase-5/P5.21.md",
+    "hindsight-api",
+    "out/",
+    "tla/ConsolidationTLA.tla",
+    "tla/cfg/K1.cfg",
+    "tla/cfg/K2.cfg",
+    "tla/cfg/K3.cfg",
+    "tla/cfg/K3s.cfg",
+    "tla/cfg/K4.cfg",
+    "tla/cfg/K5.cfg"
+  ],
+  "start": "2026-12-12T14:45:55Z",
+  "end": "2026-12-12T14:46:40Z",
+  "duration_s": 45,
+  "exit_code": 0,
+  "output_lines": 6,
+  "output_tail": "==> ========================= 12 tests collected in 0.04s ==========================\n==> run 1/2\n============================= 12 passed in 21.01s ==============================\n==> run 2/2\n============================= 12 passed in 20.46s ==============================\n{\"collected_expected\": 12, \"runs\": [{\"collected\": 12, \"wall_seconds\": 21.0, \"passed\": 12}, {\"collected\": 12, \"wall_seconds\": 20.4, \"passed\": 12}], \"same_passed_set\": true, \"same_passed_set_except_flaky\": true}\n",
+  "summaries": []
+}

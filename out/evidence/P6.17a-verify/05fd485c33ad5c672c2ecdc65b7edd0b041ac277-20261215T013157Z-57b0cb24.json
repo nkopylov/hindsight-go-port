@@ -1,0 +1,39 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.17a-verify",
+  "command": [
+    "go",
+    "test",
+    "-count=1",
+    "./internal/db/pg0",
+    "./cmd/hindsight-api"
+  ],
+  "cwd": ".",
+  "head": "05fd485c33ad5c672c2ecdc65b7edd0b041ac277",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "corpus/private",
+    "harness/systest/.venv"
+  ],
+  "head_end": "05fd485c33ad5c672c2ecdc65b7edd0b041ac277",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "corpus/private",
+    "harness/systest/.venv"
+  ],
+  "start": "2026-12-15T01:31:57Z",
+  "end": "2026-12-15T01:32:03Z",
+  "duration_s": 6,
+  "exit_code": 0,
+  "output_lines": 2,
+  "output_tail": "ok  \tgithub.com/nkopylov/hindsight-go-port/internal/db/pg0\t1.529s\nok  \tgithub.com/nkopylov/hindsight-go-port/cmd/hindsight-api\t2.668s\n",
+  "summaries": []
+}

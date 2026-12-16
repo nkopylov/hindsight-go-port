@@ -1,0 +1,33 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.2",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "deploy/familyclaw/test/systemd.sh"
+  ],
+  "cwd": ".",
+  "head": "bb7f798c79aa83e176c3d38bd2327e9432ab44a0",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "bb7f798c79aa83e176c3d38bd2327e9432ab44a0",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-11T22:23:06Z",
+  "end": "2026-12-11T22:23:56Z",
+  "duration_s": 50,
+  "exit_code": 0,
+  "output_lines": 27,
+  "output_tail": "PASS stand-in Python serves :8888 before the deploy\nPASS install exits 0\nPASS verify: systemd-analyze verify of the installed units\nPASS drop-in moves Python to :8889 (EnvironmentFile wins over the unit's own)\nPASS Python's other settings unchanged\nPASS Go env: Python env plus the Go delta (port, DB, worker id, claim filter)\nPASS Go unit: MemoryMax 400M, runs as openclaw\nPASS hsfront: recall served by Go, reflect replayed to Python\nPASS status.sh --expect hybrid exits 0\nPASS restarting Python restarts Go (Requires=)\nPASS pre-deploy dump exists\nPASS backup timer enabled and waiting\nPASS daily backup run keeps the 14 newest daily dumps\nPASS hsfront.env installed with no pinned route\nPASS pin.sh recall: Python serves it, log side=python reason=pinned, only hsfront restarted\nPASS pin.sh rejects an unknown route before touching hsfront\nPASS status.sh shows the pinned route and its requests\nPASS re-install of the same build is idempotent\nPASS a deploy keeps the pin; activation accepts a pinned recall\nPASS pin.sh '': recall back on Go\nPASS a failed activation exits 1 and rolls back\nPASS after the failed activation: status --expect python exits 0\nPASS install again after a rollback\nPASS rollback.sh exits 0\nPASS status --expect python exits 0; Python back on :8888\nPASS status --expect hybrid fails after the rollback\nsystemd: 0 failed (logs in /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/df3-systemd)\n",
+  "summaries": []
+}

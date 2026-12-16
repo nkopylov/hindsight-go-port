@@ -1,0 +1,52 @@
+{
+  "schema": "evidence/1",
+  "task": "P2.13",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/gates/phase5a.sh",
+    "--only",
+    "G5.1,G5.3",
+    "--out",
+    "runs/p5a"
+  ],
+  "cwd": ".",
+  "head": "832fdf4bb74df2cbaaca5176fc79a3ae8a781939",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [],
+  "head_end": "832fdf4bb74df2cbaaca5176fc79a3ae8a781939",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [],
+  "start": "2026-12-14T22:00:48Z",
+  "end": "2026-12-14T22:22:26Z",
+  "duration_s": 1298,
+  "exit_code": 0,
+  "output_lines": 31,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 58479, \"since\": \"2026-12-14T23:00:35+0100\", \"cwd\": \"/private/tmp/hs-p214\", \"cmd\": \"scripts/gate/gemini.sh --out runs/gate-gemini\"}\nheavy:   token 1: {\"pid\": 65730, \"since\": \"2026-12-14T22:57:47+0100\", \"cwd\": \"/private/tmp/hs-p238\", \"cmd\": \"/private/tmp/hs-p238/out/bin/e5d2f2cf3604b71229d34733/hsrun run --server python --go-bin /private/tmp/hs-p238/out/bin/e5d2f2cf3604b71229d34733/hindsight-api --profile prod-retain --mode replay --recordings recordings --normalize-times --only-explicit-event-date --llm-reply-delay 0 --reply-order perm\"}\nheavy: token 1 acquired after 646 s\nphase5a: G5.1   pass  4 golden tests (reflect prompts, tool definitions, CallWithTools bodies)\nR01-low-observations: green\nR02-mid-fresh-pages: green\nR03-high-expand-read: green\nR04-directives: green\nR05-absent-before-recall: green\nR06-search-first: green\nR07-invented-tool: green\nR08-format-reask: green\nR09-compaction: green\nR10-map-reduce: green\nR11-empty-done: green\nR12-length-rewrite: green\nR13-structured: green\nR14-iteration-cap: green\nR15-llm-errors: green\nR16-embedding-fails: green\nR17-tags: green\nR18-output-language: green\nR19-mission-disposition: green\nR20-missing-bank: green\nR21-pending-consolidation: green\nS20-reflect: green\nN02-reflect-mm-directives: green\nphase5a: G5.3   pass  23 green on Go, 0 pending and green in the hybrid (none)\nrecording cost: $0.022544954999999995 (runs/p5/recording-cost.json)\nphase5a: 2/2 gates green (summary runs/p5a/summary.json)\n",
+  "summaries": [
+    {
+      "path": "runs/p5a/summary.json",
+      "content": {
+        "gates": [
+          {
+            "gate": "G5.1",
+            "status": "pass",
+            "detail": "4 golden tests (reflect prompts, tool definitions, CallWithTools bodies)"
+          },
+          {
+            "gate": "G5.3",
+            "status": "pass",
+            "detail": "23 green on Go, 0 pending and green in the hybrid (none)"
+          }
+        ],
+        "passed": 2,
+        "failed": [],
+        "oracle_n_override": null
+      }
+    }
+  ]
+}

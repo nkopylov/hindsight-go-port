@@ -1,0 +1,58 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.21",
+  "command": [
+    "go",
+    "test",
+    "-tags",
+    "oracle",
+    "./internal/banktemplate",
+    "-run",
+    "TestOracle/Validate",
+    "-oracle.n=50000",
+    "-count=1",
+    "-v"
+  ],
+  "cwd": ".",
+  "head": "9f4eb990424e5d8f5a2743002b91d8176107e3b4",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/",
+    "tla/ConsolidationTLA.tla",
+    "tla/cfg/K1.cfg",
+    "tla/cfg/K2.cfg",
+    "tla/cfg/K3.cfg",
+    "tla/cfg/K3s.cfg",
+    "tla/cfg/K4.cfg",
+    "tla/cfg/K5.cfg"
+  ],
+  "head_end": "9f4eb990424e5d8f5a2743002b91d8176107e3b4",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/",
+    "tla/ConsolidationTLA.tla",
+    "tla/cfg/K1.cfg",
+    "tla/cfg/K2.cfg",
+    "tla/cfg/K3.cfg",
+    "tla/cfg/K3s.cfg",
+    "tla/cfg/K4.cfg",
+    "tla/cfg/K5.cfg"
+  ],
+  "start": "2026-12-12T14:40:56Z",
+  "end": "2026-12-12T14:41:03Z",
+  "duration_s": 7,
+  "exit_code": 0,
+  "output_lines": 9,
+  "output_tail": "=== RUN   TestOracle\n=== RUN   TestOracle/Validate\n    oracle_test.go:295: oracle seed 4340909040986718493 (repeat with -oracle.seed=4340909040986718493)\n    oracle_test.go:305: answers: map[json:1833 schema:42777 semantic:508 valid:4882]\n    oracle_test.go:306: 50000 cases, 0 mismatches, 0 within the ULP allowance (max 0 ULP)\n--- PASS: TestOracle (4.39s)\n    --- PASS: TestOracle/Validate (2.57s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/banktemplate\t5.034s\n",
+  "summaries": []
+}

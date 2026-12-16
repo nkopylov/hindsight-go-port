@@ -1,0 +1,73 @@
+{
+  "schema": "evidence/1",
+  "task": "P2.37",
+  "command": [
+    "scripts/gate/phase2-private.sh",
+    "--keep"
+  ],
+  "cwd": ".",
+  "head": "92ed011336ed94cb82fec2fe1553ab32b98c16a8",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [],
+  "head_end": "92ed011336ed94cb82fec2fe1553ab32b98c16a8",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [],
+  "start": "2026-12-14T19:05:20Z",
+  "end": "2026-12-14T19:10:03Z",
+  "duration_s": 283,
+  "exit_code": 0,
+  "output_lines": 3,
+  "output_tail": "phase2-private: F02-family-rebuild   pass  python control identical; go equal; 0 recorded requests not sent; {\"requests\":{\"chat\":42,\"embeddings\":77},\"documents\":5,\"chunks\":38,\"memory_units\":55,\"entities\":85,\"unit_entities\":135,\"memory_links\":1015,\"async_operations\":19}\nphase2-private: F01-family-rebuild   pass  python control identical; go equal; 183 recorded requests not sent; {\"requests\":{\"chat\":42,\"embeddings\":52},\"documents\":5,\"chunks\":38,\"memory_units\":45,\"entities\":95,\"unit_entities\":176,\"memory_links\":925,\"async_operations\":19}\nphase2-private: 2/2 scenarios green, 0 failed (summary runs/phase2-private/summary.json)\n",
+  "summaries": [
+    {
+      "path": "runs/phase2-private/summary.json",
+      "content": {
+        "scenarios": 2,
+        "passed": 2,
+        "failed": [],
+        "results": [
+          {
+            "scenario": "F02-family-rebuild",
+            "status": "pass",
+            "detail": "python control identical; go equal; 0 recorded requests not sent; {\"requests\":{\"chat\":42,\"embeddings\":77},\"documents\":5,\"chunks\":38,\"memory_units\":55,\"entities\":85,\"unit_entities\":135,\"memory_links\":1015,\"async_operations\":19}",
+            "counts": {
+              "requests": {
+                "chat": 42,
+                "embeddings": 77
+              },
+              "documents": 5,
+              "chunks": 38,
+              "memory_units": 55,
+              "entities": 85,
+              "unit_entities": 135,
+              "memory_links": 1015,
+              "async_operations": 19
+            }
+          },
+          {
+            "scenario": "F01-family-rebuild",
+            "status": "pass",
+            "detail": "python control identical; go equal; 183 recorded requests not sent; {\"requests\":{\"chat\":42,\"embeddings\":52},\"documents\":5,\"chunks\":38,\"memory_units\":45,\"entities\":95,\"unit_entities\":176,\"memory_links\":925,\"async_operations\":19}",
+            "counts": {
+              "requests": {
+                "chat": 42,
+                "embeddings": 52
+              },
+              "documents": 5,
+              "chunks": 38,
+              "memory_units": 45,
+              "entities": 95,
+              "unit_entities": 176,
+              "memory_links": 925,
+              "async_operations": 19
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

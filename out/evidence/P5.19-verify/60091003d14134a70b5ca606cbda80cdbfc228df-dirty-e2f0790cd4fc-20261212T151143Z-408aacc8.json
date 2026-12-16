@@ -1,0 +1,43 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.19-verify",
+  "command": [
+    "bash",
+    "-c",
+    "cd /tmp/p519-verify && scripts/harness/heavy.sh -- go test -tags oracle ./internal/mentalmodels/refresh -run \"TestOracle/(RefreshDueAt|MinRefreshInterval)$\" -oracle.n=100000 -count=1 -v 2>&1 | grep -vE \"^=== RUN\" | tail -20 && scripts/harness/heavy.sh -- go test -tags oracle ./internal/difflib -run \"TestOracle$/UnifiedDiff\" -oracle.n=100000 -count=1 -v 2>&1 | tail -8; exit ${PIPESTATUS[0]}"
+  ],
+  "cwd": ".",
+  "head": "60091003d14134a70b5ca606cbda80cdbfc228df",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "internal/observationtree/",
+    "out/",
+    "tools/pyoracle/ns_obstree.py",
+    "tools/pyoracle/obstree_server.py"
+  ],
+  "head_end": "60091003d14134a70b5ca606cbda80cdbfc228df",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "internal/observationtree/",
+    "out/",
+    "tools/pyoracle/ns_obstree.py",
+    "tools/pyoracle/obstree_server.py"
+  ],
+  "start": "2026-12-12T15:11:43Z",
+  "end": "2026-12-12T15:12:18Z",
+  "duration_s": 35,
+  "exit_code": 0,
+  "output_lines": 28,
+  "output_tail": "2026/12/12 16:12:12 WARN Ignoring non-numeric trigger.min_refresh_interval_seconds=''; falling back to the bank setting\n2026/12/12 16:12:12 WARN Ignoring non-numeric trigger.min_refresh_interval_seconds=[1]; falling back to the bank setting\n2026/12/12 16:12:12 WARN Ignoring non-numeric trigger.min_refresh_interval_seconds='abc'; falling back to the bank setting\n2026/12/12 16:12:12 WARN Ignoring non-numeric trigger.min_refresh_interval_seconds=''; falling back to the bank setting\n2026/12/12 16:12:12 WARN Ignoring non-numeric trigger.min_refresh_interval_seconds=''; falling back to the bank setting\n2026/12/12 16:12:12 WARN Ignoring non-numeric trigger.min_refresh_interval_seconds='1.5'; falling back to the bank setting\n2026/12/12 16:12:12 WARN Ignoring non-numeric mental_model_min_refresh_interval_seconds='x'; no minimum refresh interval will be applied\n2026/12/12 16:12:12 WARN Ignoring non-numeric trigger.min_refresh_interval_seconds='1.5'; falling back to the bank setting\n2026/12/12 16:12:12 WARN Ignoring non-numeric trigger.min_refresh_interval_seconds=''; falling back to the bank setting\n2026/12/12 16:12:12 WARN Ignoring non-numeric trigger.min_refresh_interval_seconds=''; falling back to the bank setting\n2026/12/12 16:12:12 WARN Ignoring non-numeric trigger.min_refresh_interval_seconds='1.5'; falling back to the bank setting\n2026/12/12 16:12:12 WARN Ignoring non-numeric trigger.min_refresh_interval_seconds={}; falling back to the bank setting\n2026/12/12 16:12:12 WARN Ignoring non-numeric trigger.min_refresh_interval_seconds=[1]; falling back to the bank setting\n    oracle_test.go:478: 100000 cases, 0 mismatches, 0 within the ULP allowance (max 0 ULP)\n    oracle_test.go:478: 100000 cases, 0 mismatches, 0 within the ULP allowance (max 0 ULP)\n--- PASS: TestOracle (2.47s)\n    --- PASS: TestOracle/MinRefreshInterval (1.87s)\n    --- PASS: TestOracle/RefreshDueAt (0.42s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mentalmodels/refresh\t3.156s\n=== RUN   TestOracle\n    oracle_unified_test.go:91: oracle seed 13786101396571163213 (repeat with -oracle.seed=13786101396571163213)\n=== RUN   TestOracle/UnifiedDiff\n    oracle_unified_test.go:98: 100000 cases, 0 mismatches, 0 within the ULP allowance (max 0 ULP)\n--- PASS: TestOracle (4.55s)\n    --- PASS: TestOracle/UnifiedDiff (4.49s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/difflib\t4.821s\n",
+  "summaries": []
+}

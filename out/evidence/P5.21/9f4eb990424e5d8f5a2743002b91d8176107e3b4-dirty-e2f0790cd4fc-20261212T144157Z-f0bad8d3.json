@@ -1,0 +1,54 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.21",
+  "command": [
+    "bin/golangci-lint",
+    "run",
+    "--build-tags",
+    "oracle,integration",
+    "./internal/banktemplate/...",
+    "./internal/httpapi/handlers/templates.go"
+  ],
+  "cwd": ".",
+  "head": "9f4eb990424e5d8f5a2743002b91d8176107e3b4",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/",
+    "tla/ConsolidationTLA.tla",
+    "tla/cfg/K1.cfg",
+    "tla/cfg/K2.cfg",
+    "tla/cfg/K3.cfg",
+    "tla/cfg/K3s.cfg",
+    "tla/cfg/K4.cfg",
+    "tla/cfg/K5.cfg"
+  ],
+  "head_end": "9f4eb990424e5d8f5a2743002b91d8176107e3b4",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/",
+    "tla/ConsolidationTLA.tla",
+    "tla/cfg/K1.cfg",
+    "tla/cfg/K2.cfg",
+    "tla/cfg/K3.cfg",
+    "tla/cfg/K3s.cfg",
+    "tla/cfg/K4.cfg",
+    "tla/cfg/K5.cfg"
+  ],
+  "start": "2026-12-12T14:41:57Z",
+  "end": "2026-12-12T14:41:58Z",
+  "duration_s": 1,
+  "exit_code": 3,
+  "output_lines": 1,
+  "output_tail": "level=error msg=\"Running error: context loading failed: failed to load packages: failed to load packages: failed to load with go/packages: -: named files must be .go files: ./internal/banktemplate/...\"\n",
+  "summaries": []
+}

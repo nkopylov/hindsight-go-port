@@ -1,0 +1,1380 @@
+{
+  "schema": "evidence/1",
+  "task": "DF4.1-verify",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/gate/hybrid.sh",
+    "--out",
+    "out/hybrid"
+  ],
+  "cwd": ".",
+  "head": "92bd4e4f218ad0117d09cc451da2b904a255081e",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "92bd4e4f218ad0117d09cc451da2b904a255081e",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-14T23:50:12Z",
+  "end": "2026-12-15T00:26:17Z",
+  "duration_s": 2165,
+  "exit_code": 0,
+  "output_lines": 68,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 17131, \"since\": \"2026-12-15T00:49:40+0100\", \"cwd\": \"/private/tmp/hs-p214v\", \"cmd\": \"harness/scripted/record.sh R10\"}\nheavy:   token 1: {\"pid\": 18032, \"since\": \"2026-12-15T00:50:12+0100\", \"cwd\": \"/private/tmp/hs-vdf41\", \"cmd\": \"out/bin-after/hsstress handover8 --go-bin out/bin-after/hindsight-api --out out/h8-after\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 18163, \"since\": \"2026-12-15T00:50:18+0100\", \"cwd\": \"/private/tmp/hs-p214v\", \"cmd\": \"/private/tmp/hs-p214v/out/bin/nocache.20261215003411.gUPbDc/hsrun run --server go --go-bin /private/tmp/hs-p214v/out/bin/nocache.20261215003411.gUPbDc/hindsight-api --profile exact-gemini --mode replay --recordings runs/gg-sub/scripted/R10-map-reduce/fixtures --scenario R10-map-reduce --out runs/gg-\"}\nheavy:   token 1: {\"pid\": 18032, \"since\": \"2026-12-15T00:50:12+0100\", \"cwd\": \"/private/tmp/hs-vdf41\", \"cmd\": \"out/bin-after/hsstress handover8 --go-bin out/bin-after/hindsight-api --out out/h8-after\"}\nheavy: token 0 acquired after 41 s\nhybrid: curation-edit-entities             pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 1, 6 consolidation(s) (go 3), 0/12 requests to python, 0 failed op(s)\nhybrid: curation-edit-fields               pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 0, 7 consolidation(s) (go 4), 0/13 requests to python, 0 failed op(s)\nhybrid: curation-errors                    pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 0, 1 consolidation(s) (go 1), 0/16 requests to python, 0 failed op(s)\nhybrid: curation-invalidate-revert         pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 1, 6 consolidation(s) (go 2), 0/17 requests to python, 0 failed op(s)\nhybrid: curation-observations              pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 0, 4 consolidation(s) (go 3), 0/9 requests to python, 0 failed op(s)\nhybrid: curation-reprocess                 pass  python control identical; hybrid equal except accepted H-38; retains go 2/python 1, 3 consolidation(s) (go 2), 0/8 requests to python, 0 failed op(s)\nhybrid: R01-short-en-sync                  pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 1 consolidation(s) (go 0), 0/3 requests to python, 0 failed op(s)\nhybrid: R02-short-ru                       pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 1, 1 consolidation(s) (go 0), 0/4 requests to python, 0 failed op(s)\nhybrid: R03-short-de-sync                  pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 1 consolidation(s) (go 1), 0/3 requests to python, 0 failed op(s)\nhybrid: R04-multichunk-ru                  pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 1, 1 consolidation(s) (go 0), 0/4 requests to python, 0 failed op(s)\nhybrid: R05-multichunk-de-sync             pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 1 consolidation(s) (go 1), 0/3 requests to python, 0 failed op(s)\nhybrid: R06-huge-ru                        pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 0, 2 consolidation(s) (go 1), 0/4 requests to python, 0 failed op(s)\nhybrid: R07-json-dialogue-ru               pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 1, 1 consolidation(s) (go 0), 0/4 requests to python, 0 failed op(s)\nhybrid: R08-jsonl-de                       pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 0, 1 consolidation(s) (go 1), 0/4 requests to python, 0 failed op(s)\nhybrid: R09-json-dialogue-short-sync       pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 1 consolidation(s) (go 1), 0/3 requests to python, 0 failed op(s)\nhybrid: R10-batch-no-ids-de                pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 1, 1 consolidation(s) (go 0), 0/3 requests to python, 0 failed op(s)\nhybrid: R11-batch-mixed-ids-ru             pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 1 consolidation(s) (go 1), 0/5 requests to python, 0 failed op(s)\nhybrid: R12-batch-one-document-sync        pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 1 consolidation(s) (go 1), 0/3 requests to python, 0 failed op(s)\nhybrid: R13-append-x1-ru                   pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 1, 2 consolidation(s) (go 2), 0/5 requests to python, 0 failed op(s)\nhybrid: R14-append-new-document            pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 0, 1 consolidation(s) (go 1), 0/4 requests to python, 0 failed op(s)\nhybrid: R15-append-fold-x3-de              pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 3, 1 consolidation(s) (go 0), 0/9 requests to python, 0 failed op(s)\nhybrid: R16-append-fold-x5-ru              pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 5, 1 consolidation(s) (go 0), 0/10 requests to python, 0 failed op(s)\nhybrid: R17-append-json-arrays-de          pass  python control identical; hybrid equal except accepted H-38; retains go 2/python 1, 3 consolidation(s) (go 1), 0/6 requests to python, 0 failed op(s)\nhybrid: R18-append-carry-tags              pass  python control identical; hybrid equal except accepted H-38; retains go 2/python 1, 3 consolidation(s) (go 2), 0/6 requests to python, 0 failed op(s)\nhybrid: R19-append-sync                    pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 2 consolidation(s) (go 2), 0/4 requests to python, 0 failed op(s)\nhybrid: R20-reretain-identical-short       pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 1, 2 consolidation(s) (go 1), 0/5 requests to python, 0 failed op(s)\nhybrid: R21-delta-tail-ru                  pass  python control identical; hybrid equal except accepted H-38; retains go 2/python 0, 2 consolidation(s) (go 2), 0/5 requests to python, 0 failed op(s)\nhybrid: R22-prefix-insert-de               pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 2, 2 consolidation(s) (go 0), 0/5 requests to python, 0 failed op(s)\nhybrid: R23-shrink-ru                      pass  python control identical; hybrid equal except accepted H-38; retains go 2/python 0, 2 consolidation(s) (go 1), 0/5 requests to python, 0 failed op(s)\nhybrid: R24-metadata-only-de               pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 1, 2 consolidation(s) (go 1), 0/5 requests to python, 0 failed op(s)\nhybrid: R25-tags-only-short                pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 1, 2 consolidation(s) (go 2), 0/5 requests to python, 0 failed op(s)\nhybrid: R26-replace-short-ru               pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 2, 2 consolidation(s) (go 1), 0/5 requests to python, 0 failed op(s)\nhybrid: R27-reprocess-ru                   pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 1, 2 consolidation(s) (go 2), 0/5 requests to python, 0 failed op(s)\nhybrid: R28-caller-entities-ru             pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 1, 2 consolidation(s) (go 1), 0/5 requests to python, 0 failed op(s)\nhybrid: R29-aliases-one-retain-de          pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 0, 1 consolidation(s) (go 0), 0/4 requests to python, 0 failed op(s)\nhybrid: R30-aliases-across-retains-ru      pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 3, 3 consolidation(s) (go 1), 0/6 requests to python, 0 failed op(s)\nhybrid: R31-similar-names-de               pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 1, 2 consolidation(s) (go 1), 0/5 requests to python, 0 failed op(s)\nhybrid: R32-turkish-i                      pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 1, 2 consolidation(s) (go 0), 0/5 requests to python, 0 failed op(s)\nhybrid: R33-long-entity-ru                 pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 0, 1 consolidation(s) (go 1), 0/4 requests to python, 0 failed op(s)\nhybrid: R34-entity-tie                     pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 1, 2 consolidation(s) (go 1), 0/5 requests to python, 0 failed op(s)\nhybrid: R35-dates-relative-ru              pass  python control identical; hybrid equal except accepted H-38; retains go 2/python 1, 3 consolidation(s) (go 1), 0/5 requests to python, 0 failed op(s)\nhybrid: R36-dates-relative-de              pass  python control identical; hybrid equal except accepted H-38; retains go 2/python 1, 3 consolidation(s) (go 2), 0/5 requests to python, 0 failed op(s)\nhybrid: R37-dates-forms-sync               pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 6 consolidation(s) (go 4), 0/7 requests to python, 0 failed op(s)\nhybrid: R38-dates-absent-null-ru           pass  python control identical; hybrid equal except accepted H-38; retains go 4/python 0, 4 consolidation(s) (go 4), 0/6 requests to python, 0 failed op(s)\nhybrid: R39-observation-scopes             pass  python control identical; hybrid equal except accepted H-38; retains go 4/python 1, 5 consolidation(s) (go 4), 0/8 requests to python, 0 failed op(s)\nhybrid: R40-tags-coercion-sync             pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 4 consolidation(s) (go 2), 0/6 requests to python, 0 failed op(s)\nhybrid: R41-metadata-de                    pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 1, 2 consolidation(s) (go 1), 0/6 requests to python, 0 failed op(s)\nhybrid: R42-request-errors                 pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 0, 1 consolidation(s) (go 1), 0/9 requests to python, 0 failed op(s)\nhybrid: R43-operation-id                   pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 0, 1 consolidation(s) (go 0), 0/6 requests to python, 0 failed op(s)\nhybrid: R44-hermes-session-ru              pass  python control identical; hybrid equal except accepted H-38; retains go 2/python 1, 3 consolidation(s) (go 1), 0/9 requests to python, 0 failed op(s)\nhybrid: R45-hermes-fold-de                 pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 3, 1 consolidation(s) (go 0), 0/8 requests to python, 0 failed op(s)\nhybrid: R46-hermes-replace-fallback        pass  python control identical; hybrid equal except accepted H-38; retains go 2/python 0, 2 consolidation(s) (go 2), 0/4 requests to python, 0 failed op(s)\nhybrid: R47-webhook-sync                   pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 0 consolidation(s) (go 0), 0/4 requests to python, 0 failed op(s)\nhybrid: R48-webhook-delta                  pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 0 consolidation(s) (go 0), 0/5 requests to python, 0 failed op(s)\nhybrid: R49-locomo-sessions-7-10           pass  python control identical; hybrid equal except accepted H-38; retains go 3/python 1, 4 consolidation(s) (go 2), 0/6 requests to python, 0 failed op(s)\nhybrid: R50-carry-tags-sync-ru             pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 3 consolidation(s) (go 1), 0/5 requests to python, 0 failed op(s)\nhybrid: R51-webhook-defense                pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 0 consolidation(s) (go 0), 0/11 requests to python, 0 failed op(s)\nhybrid: R52-async-payload                  pass  python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 0 consolidation(s) (go 0), 0/8 requests to python, 0 failed op(s)\nhybrid: R53-replace-prune-en               pass  python control identical; hybrid equal except accepted H-38; retains go 1/python 2, 3 consolidation(s) (go 2), 0/6 requests to python, 0 failed op(s)\nhybrid: D01-hermes-hybrid-session          pass  python control identical; hybrid equal except accepted DV-04,H-38; retains go 3/python 0, 3 consolidation(s) (go 2), 0/15 requests to python, 0 failed op(s)\nhybrid: 60/60 scenarios green, 0 failed, 0 pending; retains go 54/python 44, 130 consolidations (go 74), 0/375 requests to python (summary out/hybrid/summary.json)\n",
+  "summaries": [
+    {
+      "path": "out/hybrid/summary.json",
+      "content": {
+        "profile": "hybrid-gate",
+        "go_claim": "ported",
+        "scenarios": 60,
+        "passed": 60,
+        "failed": [],
+        "pending": [],
+        "totals": {
+          "go_retains": 54,
+          "python_retains": 44,
+          "consolidations": 130,
+          "go_consolidations": 74,
+          "fallback": 0,
+          "requests": 375,
+          "fallback_routes": []
+        },
+        "results": [
+          {
+            "scenario": "curation-edit-entities",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 1, 6 consolidation(s) (go 3), 0/12 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 12,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 1,
+              "consolidations": 6,
+              "go_consolidations": 3,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "curation-edit-fields",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 0, 7 consolidation(s) (go 4), 0/13 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 13,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 0,
+              "consolidations": 7,
+              "go_consolidations": 4,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "curation-errors",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 0, 1 consolidation(s) (go 1), 0/16 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 16,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 0,
+              "consolidations": 1,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "curation-invalidate-revert",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 1, 6 consolidation(s) (go 2), 0/17 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 17,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 1,
+              "consolidations": 6,
+              "go_consolidations": 2,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "curation-observations",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 0, 4 consolidation(s) (go 3), 0/9 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 9,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 0,
+              "consolidations": 4,
+              "go_consolidations": 3,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "curation-reprocess",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 2/python 1, 3 consolidation(s) (go 2), 0/8 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 8,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 2,
+              "python_retains": 1,
+              "consolidations": 3,
+              "go_consolidations": 2,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R01-short-en-sync",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 1 consolidation(s) (go 0), 0/3 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 3,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 0,
+              "consolidations": 1,
+              "go_consolidations": 0,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R02-short-ru",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 1, 1 consolidation(s) (go 0), 0/4 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 4,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 1,
+              "consolidations": 1,
+              "go_consolidations": 0,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R03-short-de-sync",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 1 consolidation(s) (go 1), 0/3 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 3,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 0,
+              "consolidations": 1,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R04-multichunk-ru",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 1, 1 consolidation(s) (go 0), 0/4 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 4,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 1,
+              "consolidations": 1,
+              "go_consolidations": 0,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R05-multichunk-de-sync",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 1 consolidation(s) (go 1), 0/3 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 3,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 0,
+              "consolidations": 1,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R06-huge-ru",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 0, 2 consolidation(s) (go 1), 0/4 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 4,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 0,
+              "consolidations": 2,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R07-json-dialogue-ru",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 1, 1 consolidation(s) (go 0), 0/4 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 4,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 1,
+              "consolidations": 1,
+              "go_consolidations": 0,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R08-jsonl-de",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 0, 1 consolidation(s) (go 1), 0/4 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 4,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 0,
+              "consolidations": 1,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R09-json-dialogue-short-sync",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 1 consolidation(s) (go 1), 0/3 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 3,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 0,
+              "consolidations": 1,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R10-batch-no-ids-de",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 1, 1 consolidation(s) (go 0), 0/3 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 3,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 1,
+              "consolidations": 1,
+              "go_consolidations": 0,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R11-batch-mixed-ids-ru",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 1 consolidation(s) (go 1), 0/5 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 5,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 0,
+              "consolidations": 1,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R12-batch-one-document-sync",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 1 consolidation(s) (go 1), 0/3 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 3,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 0,
+              "consolidations": 1,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R13-append-x1-ru",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 1, 2 consolidation(s) (go 2), 0/5 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 5,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 1,
+              "consolidations": 2,
+              "go_consolidations": 2,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R14-append-new-document",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 0, 1 consolidation(s) (go 1), 0/4 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 4,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 0,
+              "consolidations": 1,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R15-append-fold-x3-de",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 3, 1 consolidation(s) (go 0), 0/9 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 9,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 3,
+              "consolidations": 1,
+              "go_consolidations": 0,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R16-append-fold-x5-ru",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 5, 1 consolidation(s) (go 0), 0/10 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 10,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 5,
+              "consolidations": 1,
+              "go_consolidations": 0,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R17-append-json-arrays-de",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 2/python 1, 3 consolidation(s) (go 1), 0/6 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 6,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 2,
+              "python_retains": 1,
+              "consolidations": 3,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R18-append-carry-tags",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 2/python 1, 3 consolidation(s) (go 2), 0/6 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 6,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 2,
+              "python_retains": 1,
+              "consolidations": 3,
+              "go_consolidations": 2,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R19-append-sync",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 2 consolidation(s) (go 2), 0/4 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 4,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 0,
+              "consolidations": 2,
+              "go_consolidations": 2,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R20-reretain-identical-short",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 1, 2 consolidation(s) (go 1), 0/5 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 5,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 1,
+              "consolidations": 2,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R21-delta-tail-ru",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 2/python 0, 2 consolidation(s) (go 2), 0/5 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 5,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 2,
+              "python_retains": 0,
+              "consolidations": 2,
+              "go_consolidations": 2,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R22-prefix-insert-de",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 2, 2 consolidation(s) (go 0), 0/5 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 5,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 2,
+              "consolidations": 2,
+              "go_consolidations": 0,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R23-shrink-ru",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 2/python 0, 2 consolidation(s) (go 1), 0/5 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 5,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 2,
+              "python_retains": 0,
+              "consolidations": 2,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R24-metadata-only-de",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 1, 2 consolidation(s) (go 1), 0/5 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 5,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 1,
+              "consolidations": 2,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R25-tags-only-short",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 1, 2 consolidation(s) (go 2), 0/5 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 5,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 1,
+              "consolidations": 2,
+              "go_consolidations": 2,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R26-replace-short-ru",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 2, 2 consolidation(s) (go 1), 0/5 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 5,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 2,
+              "consolidations": 2,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R27-reprocess-ru",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 1, 2 consolidation(s) (go 2), 0/5 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 5,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 1,
+              "consolidations": 2,
+              "go_consolidations": 2,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R28-caller-entities-ru",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 1, 2 consolidation(s) (go 1), 0/5 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 5,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 1,
+              "consolidations": 2,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R29-aliases-one-retain-de",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 0, 1 consolidation(s) (go 0), 0/4 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 4,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 0,
+              "consolidations": 1,
+              "go_consolidations": 0,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R30-aliases-across-retains-ru",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 3, 3 consolidation(s) (go 1), 0/6 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 6,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 3,
+              "consolidations": 3,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R31-similar-names-de",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 1, 2 consolidation(s) (go 1), 0/5 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 5,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 1,
+              "consolidations": 2,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R32-turkish-i",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 1, 2 consolidation(s) (go 0), 0/5 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 5,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 1,
+              "consolidations": 2,
+              "go_consolidations": 0,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R33-long-entity-ru",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 0, 1 consolidation(s) (go 1), 0/4 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 4,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 0,
+              "consolidations": 1,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R34-entity-tie",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 1, 2 consolidation(s) (go 1), 0/5 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 5,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 1,
+              "consolidations": 2,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R35-dates-relative-ru",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 2/python 1, 3 consolidation(s) (go 1), 0/5 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 5,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 2,
+              "python_retains": 1,
+              "consolidations": 3,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R36-dates-relative-de",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 2/python 1, 3 consolidation(s) (go 2), 0/5 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 5,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 2,
+              "python_retains": 1,
+              "consolidations": 3,
+              "go_consolidations": 2,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R37-dates-forms-sync",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 6 consolidation(s) (go 4), 0/7 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 7,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 0,
+              "consolidations": 6,
+              "go_consolidations": 4,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R38-dates-absent-null-ru",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 4/python 0, 4 consolidation(s) (go 4), 0/6 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 6,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 4,
+              "python_retains": 0,
+              "consolidations": 4,
+              "go_consolidations": 4,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R39-observation-scopes",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 4/python 1, 5 consolidation(s) (go 4), 0/8 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 8,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 4,
+              "python_retains": 1,
+              "consolidations": 5,
+              "go_consolidations": 4,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R40-tags-coercion-sync",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 4 consolidation(s) (go 2), 0/6 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 6,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 0,
+              "consolidations": 4,
+              "go_consolidations": 2,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R41-metadata-de",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 1, 2 consolidation(s) (go 1), 0/6 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 6,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 1,
+              "consolidations": 2,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R42-request-errors",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 0, 1 consolidation(s) (go 1), 0/9 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 9,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 0,
+              "consolidations": 1,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R43-operation-id",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 0, 1 consolidation(s) (go 0), 0/6 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 6,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 0,
+              "consolidations": 1,
+              "go_consolidations": 0,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R44-hermes-session-ru",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 2/python 1, 3 consolidation(s) (go 1), 0/9 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 9,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 2,
+              "python_retains": 1,
+              "consolidations": 3,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R45-hermes-fold-de",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 3, 1 consolidation(s) (go 0), 0/8 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 8,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 3,
+              "consolidations": 1,
+              "go_consolidations": 0,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R46-hermes-replace-fallback",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 2/python 0, 2 consolidation(s) (go 2), 0/4 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 4,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 2,
+              "python_retains": 0,
+              "consolidations": 2,
+              "go_consolidations": 2,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R47-webhook-sync",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 0 consolidation(s) (go 0), 0/4 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 4,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 0,
+              "consolidations": 0,
+              "go_consolidations": 0,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R48-webhook-delta",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 0 consolidation(s) (go 0), 0/5 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 5,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 0,
+              "consolidations": 0,
+              "go_consolidations": 0,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R49-locomo-sessions-7-10",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 3/python 1, 4 consolidation(s) (go 2), 0/6 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 6,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 3,
+              "python_retains": 1,
+              "consolidations": 4,
+              "go_consolidations": 2,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R50-carry-tags-sync-ru",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 3 consolidation(s) (go 1), 0/5 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 5,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 0,
+              "consolidations": 3,
+              "go_consolidations": 1,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R51-webhook-defense",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 0 consolidation(s) (go 0), 0/11 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 11,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 0,
+              "consolidations": 0,
+              "go_consolidations": 0,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R52-async-payload",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 0/python 0, 0 consolidation(s) (go 0), 0/8 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 8,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 0,
+              "python_retains": 0,
+              "consolidations": 0,
+              "go_consolidations": 0,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "R53-replace-prune-en",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted H-38; retains go 1/python 2, 3 consolidation(s) (go 2), 0/6 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 6,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 1,
+              "python_retains": 2,
+              "consolidations": 3,
+              "go_consolidations": 2,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          },
+          {
+            "scenario": "D01-hermes-hybrid-session",
+            "status": "pass",
+            "detail": "python control identical; hybrid equal except accepted DV-04,H-38; retains go 3/python 0, 3 consolidation(s) (go 2), 0/15 requests to python, 0 failed op(s)",
+            "stats": {
+              "requests": 15,
+              "fallback": 0,
+              "fallback_routes": [],
+              "go_retains": 3,
+              "python_retains": 0,
+              "consolidations": 3,
+              "go_consolidations": 2,
+              "failed": 0,
+              "go_claims": [
+                "retain",
+                "graph_maintenance",
+                "consolidation",
+                "refresh_mental_model",
+                "webhook_delivery"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

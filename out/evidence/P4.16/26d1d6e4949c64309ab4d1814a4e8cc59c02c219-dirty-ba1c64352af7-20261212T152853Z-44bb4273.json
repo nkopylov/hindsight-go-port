@@ -1,0 +1,58 @@
+{
+  "schema": "evidence/1",
+  "task": "P4.16",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-p",
+    "3",
+    "-tags",
+    "integration",
+    "-run",
+    "TestWebhookHTTPAPI|TestWebhookSchemaIsolation|TestRouteTableMatchesRegistration",
+    "./internal/httpapi/handlers"
+  ],
+  "cwd": ".",
+  "head": "26d1d6e4949c64309ab4d1814a4e8cc59c02c219",
+  "dirty": true,
+  "diff_sha256": "ba1c64352af752197d675f0987ebf1234bc9d28ebbe1cc6a910234600d8f9cda",
+  "changed_paths": [
+    "docs/process/validation.md",
+    "internal/store/pg/recall.go",
+    "tools/pyoracle/ns_p5.py",
+    "tools/pyoracle/p5gen.py"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "internal/pages/oracle_test.go",
+    "internal/pages/service.go",
+    "internal/pages/tree.go",
+    "out/"
+  ],
+  "head_end": "26d1d6e4949c64309ab4d1814a4e8cc59c02c219",
+  "dirty_end": true,
+  "diff_sha256_end": "ba1c64352af752197d675f0987ebf1234bc9d28ebbe1cc6a910234600d8f9cda",
+  "changed_paths_end": [
+    "docs/process/validation.md",
+    "internal/store/pg/recall.go",
+    "tools/pyoracle/ns_p5.py",
+    "tools/pyoracle/p5gen.py"
+  ],
+  "untracked_paths_end": [
+    "docs/reports/phase-4/P4.24.md",
+    "hindsight-api",
+    "internal/pages/oracle_test.go",
+    "internal/pages/service.go",
+    "internal/pages/tree.go",
+    "out/"
+  ],
+  "start": "2026-12-12T15:28:53Z",
+  "end": "2026-12-12T15:29:08Z",
+  "duration_s": 15,
+  "exit_code": 0,
+  "output_lines": 5,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 4409, \"since\": \"2026-12-12T16:28:41+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hsrun repeat --server python --runs 2 --profile hybrid-gate --drop-pgdata --scenario R36-dates-relative-de --out /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/ou\"}\nheavy:   token 1: {\"pid\": 4414, \"since\": \"2026-12-12T16:28:52+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hsrun run --server go --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hindsight-api --profile exact-retain \"}\nheavy: token 0 acquired after 9 s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/handlers\t5.065s\n",
+  "summaries": []
+}

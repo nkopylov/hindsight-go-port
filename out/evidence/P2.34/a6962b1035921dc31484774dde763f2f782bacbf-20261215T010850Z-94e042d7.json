@@ -1,0 +1,52 @@
+{
+  "schema": "evidence/1",
+  "task": "P2.34",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-count=1",
+    "-p",
+    "3",
+    "./internal/harness/fakellm/",
+    "./internal/configresolver/",
+    "./internal/retain/runtime/",
+    "./internal/llm/...",
+    "./internal/retain/extract/",
+    "./cmd/hindsight-api/",
+    "./internal/harness/scenario/"
+  ],
+  "cwd": ".",
+  "head": "a6962b1035921dc31484774dde763f2f782bacbf",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "a6962b1035921dc31484774dde763f2f782bacbf",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-15T01:08:50Z",
+  "end": "2026-12-15T01:09:33Z",
+  "duration_s": 43,
+  "exit_code": 0,
+  "output_lines": 19,
+  "output_tail": "ok  \tgithub.com/nkopylov/hindsight-go-port/internal/harness/fakellm\t6.397s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/configresolver\t0.325s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/retain/runtime\t0.792s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm\t0.497s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/anthropic\t0.457s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/gemini\t1.076s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/jsonparse\t0.419s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/llm/jsonparse/internal/gentables\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/jsonschema\t0.348s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/mock\t0.704s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/llm/none\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/openaicompat\t0.826s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/permitwait\t0.280s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/llm/providers\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/semaphore\t0.313s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/llm/toolschema\t1.685s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/retain/extract\t0.422s\nok  \tgithub.com/nkopylov/hindsight-go-port/cmd/hindsight-api\t2.718s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/harness/scenario\t33.421s\n",
+  "summaries": []
+}

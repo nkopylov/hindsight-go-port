@@ -1,0 +1,38 @@
+{
+  "schema": "evidence/1",
+  "task": "P1.22b",
+  "command": [
+    "/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/bin/golangci-lint",
+    "run",
+    "./internal/llmhealth/...",
+    "./internal/httpapi/handlers/..."
+  ],
+  "cwd": ".",
+  "head": "c2bd9fc8a94c6d476a5c2d0df787928b6515dc3c",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "c2bd9fc8a94c6d476a5c2d0df787928b6515dc3c",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-15T01:14:09Z",
+  "end": "2026-12-15T01:14:13Z",
+  "duration_s": 4,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "0 issues.\n",
+  "summaries": []
+}

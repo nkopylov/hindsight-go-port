@@ -1,0 +1,34 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.32",
+  "command": [
+    ".venv-ref/bin/python",
+    "-I",
+    "scripts/p5/stublog_diff.py",
+    "self-test"
+  ],
+  "cwd": ".",
+  "head": "67cace49e3c0d5e4e30c1d5c5af1777521ee63de",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "67cace49e3c0d5e4e30c1d5c5af1777521ee63de",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-13T13:35:58Z",
+  "end": "2026-12-13T13:35:58Z",
+  "duration_s": 0,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "stublog_diff self-test: 8/8\n",
+  "summaries": []
+}

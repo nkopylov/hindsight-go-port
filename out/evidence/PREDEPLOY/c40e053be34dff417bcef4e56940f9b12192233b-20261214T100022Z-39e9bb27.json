@@ -1,0 +1,54 @@
+{
+  "schema": "evidence/1",
+  "task": "PREDEPLOY",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/p3/gate.sh",
+    "public",
+    "--only",
+    "G3-A",
+    "--out",
+    "out/predeploy/g3a"
+  ],
+  "cwd": ".",
+  "head": "c40e053be34dff417bcef4e56940f9b12192233b",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "c40e053be34dff417bcef4e56940f9b12192233b",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-14T10:00:22Z",
+  "end": "2026-12-14T10:02:36Z",
+  "duration_s": 134,
+  "exit_code": 0,
+  "output_lines": 4,
+  "output_tail": "gate: G3-A           pass  20 top-level tests passed\ngate: G3-A ULP counters (P3-D11): 189 floats in 3 functions\ngate: M3a not green; M3b (public part) not green; family: P3.22 (MAC-ONLY)\ngate: public green\n",
+  "summaries": [
+    {
+      "path": "out/predeploy/g3a/summary.json",
+      "content": {
+        "gates": [
+          {
+            "gate": "G3-A",
+            "status": "pass",
+            "detail": "20 top-level tests passed"
+          }
+        ],
+        "M3a": false,
+        "M3b_public": false,
+        "family": "P3.22 (MAC-ONLY)"
+      }
+    }
+  ]
+}

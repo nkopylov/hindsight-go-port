@@ -1,0 +1,224 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.15a",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "python3",
+    "-I",
+    "scripts/p6/seed-then-recall.py",
+    "--seeds",
+    "5",
+    "--baselines"
+  ],
+  "cwd": ".",
+  "head": "84e02f389dfe0e1a572bfc67dbc0dc1405a06be9",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "84e02f389dfe0e1a572bfc67dbc0dc1405a06be9",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "baselines/go/",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-15T01:39:06Z",
+  "end": "2026-12-15T01:58:21Z",
+  "duration_s": 1155,
+  "exit_code": 0,
+  "output_lines": 199,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 82638, \"since\": \"2026-12-15T02:38:48+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/a03d1f9cbc66d15fa0e19337/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/a03d1f9cbc66d15fa0e19337/hindsight-api --queries corpus/private/recall/queries.jsonl --out \"}\nheavy:   token 1: {\"pid\": 81638, \"since\": \"2026-12-15T02:39:05+0100\", \"cwd\": \"/private/tmp/p617a-verify\", \"cmd\": \"/private/tmp/p617a-extra/extra.sh\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 83699, \"since\": \"2026-12-15T02:40:10+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/a03d1f9cbc66d15fa0e19337/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/a03d1f9cbc66d15fa0e19337/hindsight-api --queries runs/p322/mac-gate/hermes.jsonl --out runs\"}\nheavy:   token 1: {\"pid\": 81638, \"since\": \"2026-12-15T02:39:05+0100\", \"cwd\": \"/private/tmp/p617a-verify\", \"cmd\": \"/private/tmp/p617a-extra/extra.sh\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 81810, \"since\": \"2026-12-15T02:40:35+0100\", \"cwd\": \"/private/tmp/p620-clone\", \"cmd\": \"go run ./tools/schemagate -rehearse-overlay v1.2.1..v1.3.0\"}\nheavy:   token 1: {\"pid\": 81638, \"since\": \"2026-12-15T02:39:05+0100\", \"cwd\": \"/private/tmp/p617a-verify\", \"cmd\": \"/private/tmp/p617a-extra/extra.sh\"}\nheavy: token 0 acquired after 91 s\n==> seed 1 scifact\n==> seed 1 recall-cases\n==> seed 2 scifact\n==> seed 2 recall-cases\n==> seed 3 scifact\n==> seed 3 recall-cases\n==> seed 4 scifact\n==> seed 4 recall-cases\n==> seed 5 scifact\n==> seed 5 recall-cases\nwrote baselines/go/scifact.json\nwrote baselines/go/recall-cases.json\n{\n \"go_bin\": \"/private/tmp/hs-p615a/out/bin/05f5d5ba117ac8157a44bd2e/hindsight-api\",\n \"problems\": [],\n \"recall-cases\": {\n  \"go\": {\n   \"always_fail\": [\n    \"chinese-last-week\",\n    \"employer-headquarters\",\n    \"error-code\",\n    \"intent-over-keywords\",\n    \"last-month\",\n    \"latest-decision\",\n    \"named-week\",\n    \"number-among-numbers\",\n    \"order-id\",\n    \"relative-and-pet\",\n    \"year-only-event\"\n   ],\n   \"always_pass\": [\n    \"cause-chain\",\n    \"current-job\",\n    \"italian\",\n    \"negation-kept\",\n    \"no-shared-words\",\n    \"paraphrase-dislike\",\n    \"rare-surname\",\n    \"yesterday\"\n   ],\n   \"correct\": {\n    \"distinct\": 1,\n    \"max\": 8,\n    \"median\": 8,\n    \"min\": 8\n   },\n   \"flaky\": {},\n   \"seeds\": 5\n  },\n  \"python\": {\n   \"always_fail\": [\n    \"chinese-last-week\",\n    \"employer-headquarters\",\n    \"error-code\",\n    \"intent-over-keywords\",\n    \"last-month\",\n    \"latest-decision\",\n    \"named-week\",\n    \"number-among-numbers\",\n    \"order-id\",\n    \"relative-and-pet\",\n    \"year-only-event\"\n   ],\n   \"always_pass\": [\n    \"cause-chain\",\n    \"current-job\",\n    \"italian\",\n    \"negation-kept\",\n    \"no-shared-words\",\n    \"paraphrase-dislike\",\n    \"rare-surname\",\n    \"yesterday\"\n   ],\n   \"correct\": {\n    \"distinct\": 1,\n    \"max\": 8,\n    \"median\": 8,\n    \"min\": 8\n   },\n   \"flaky\": {},\n   \"seeds\": 5\n  }\n },\n \"scifact\": {\n  \"go\": {\n   \"hit@10\": {\n    \"distinct\": 1,\n    \"max\": 0.68,\n    \"median\": 0.68,\n    \"min\": 0.68\n   },\n   \"map@10\": {\n    \"distinct\": 1,\n    \"max\": 0.4743888888888889,\n    \"median\": 0.4743888888888889,\n    \"min\": 0.4743888888888889\n   },\n   \"mean_retrieved\": {\n    \"distinct\": 1,\n    \"max\": 107.38,\n    \"median\": 107.38,\n    \"min\": 107.38\n   },\n   \"mrr\": {\n    \"distinct\": 1,\n    \"max\": 0.5189093455564043,\n    \"median\": 0.5189093455564043,\n    \"min\": 0.5189093455564043\n   },\n   \"ndcg@1\": {\n    \"distinct\": 1,\n    \"max\": 0.42,\n    \"median\": 0.42,\n    \"min\": 0.42\n   },\n   \"ndcg@10\": {\n    \"distinct\": 1,\n    \"max\": 0.5229344370170689,\n    \"median\": 0.5229344370170689,\n    \"min\": 0.5229344370170689\n   },\n   \"r_precision\": {\n    \"distinct\": 1,\n    \"max\": 0.40299999999999997,\n    \"median\": 0.40299999999999997,\n    \"min\": 0.40299999999999997\n   },\n   \"recall@10\": {\n    \"distinct\": 1,\n    \"max\": 0.653,\n    \"median\": 0.653,\n    \"min\": 0.653\n   },\n   \"seeds\": 5\n  },\n  \"python\": {\n   \"hit@10\": {\n    \"distinct\": 1,\n    \"max\": 0.68,\n    \"median\": 0.68,\n    \"min\": 0.68\n   },\n   \"map@10\": {\n    \"distinct\": 1,\n    \"max\": 0.4743888888888889,\n    \"median\": 0.4743888888888889,\n    \"min\": 0.4743888888888889\n   },\n   \"mean_retrieved\": {\n    \"distinct\": 1,\n    \"max\": 107.38,\n    \"median\": 107.38,\n    \"min\": 107.38\n   },\n   \"mrr\": {\n    \"distinct\": 1,\n    \"max\": 0.5189093455564043,\n    \"median\": 0.5189093455564043,\n    \"min\": 0.5189093455564043\n   },\n   \"ndcg@1\": {\n    \"distinct\": 1,\n    \"max\": 0.42,\n    \"median\": 0.42,\n    \"min\": 0.42\n   },\n   \"ndcg@10\": {\n    \"distinct\": 1,\n    \"max\": 0.5229344370170689,\n    \"median\": 0.5229344370170689,\n    \"min\": 0.5229344370170689\n   },\n   \"r_precision\": {\n    \"distinct\": 1,\n    \"max\": 0.40299999999999997,\n    \"median\": 0.40299999999999997,\n    \"min\": 0.40299999999999997\n   },\n   \"recall@10\": {\n    \"distinct\": 1,\n    \"max\": 0.653,\n    \"median\": 0.653,\n    \"min\": 0.653\n   },\n   \"seeds\": 5\n  }\n },\n \"selftest\": false\n}\n",
+  "summaries": [
+    {
+      "path": "runs/p6/seed-then-recall/summary.json",
+      "content": {
+        "go_bin": "/private/tmp/hs-p615a/out/bin/05f5d5ba117ac8157a44bd2e/hindsight-api",
+        "problems": [],
+        "recall-cases": {
+          "go": {
+            "always_fail": [
+              "chinese-last-week",
+              "employer-headquarters",
+              "error-code",
+              "intent-over-keywords",
+              "last-month",
+              "latest-decision",
+              "named-week",
+              "number-among-numbers",
+              "order-id",
+              "relative-and-pet",
+              "year-only-event"
+            ],
+            "always_pass": [
+              "cause-chain",
+              "current-job",
+              "italian",
+              "negation-kept",
+              "no-shared-words",
+              "paraphrase-dislike",
+              "rare-surname",
+              "yesterday"
+            ],
+            "correct": {
+              "distinct": 1,
+              "max": 8,
+              "median": 8,
+              "min": 8
+            },
+            "flaky": {},
+            "seeds": 5
+          },
+          "python": {
+            "always_fail": [
+              "chinese-last-week",
+              "employer-headquarters",
+              "error-code",
+              "intent-over-keywords",
+              "last-month",
+              "latest-decision",
+              "named-week",
+              "number-among-numbers",
+              "order-id",
+              "relative-and-pet",
+              "year-only-event"
+            ],
+            "always_pass": [
+              "cause-chain",
+              "current-job",
+              "italian",
+              "negation-kept",
+              "no-shared-words",
+              "paraphrase-dislike",
+              "rare-surname",
+              "yesterday"
+            ],
+            "correct": {
+              "distinct": 1,
+              "max": 8,
+              "median": 8,
+              "min": 8
+            },
+            "flaky": {},
+            "seeds": 5
+          }
+        },
+        "scifact": {
+          "go": {
+            "hit@10": {
+              "distinct": 1,
+              "max": 0.68,
+              "median": 0.68,
+              "min": 0.68
+            },
+            "map@10": {
+              "distinct": 1,
+              "max": 0.4743888888888889,
+              "median": 0.4743888888888889,
+              "min": 0.4743888888888889
+            },
+            "mean_retrieved": {
+              "distinct": 1,
+              "max": 107.38,
+              "median": 107.38,
+              "min": 107.38
+            },
+            "mrr": {
+              "distinct": 1,
+              "max": 0.5189093455564043,
+              "median": 0.5189093455564043,
+              "min": 0.5189093455564043
+            },
+            "ndcg@1": {
+              "distinct": 1,
+              "max": 0.42,
+              "median": 0.42,
+              "min": 0.42
+            },
+            "ndcg@10": {
+              "distinct": 1,
+              "max": 0.5229344370170689,
+              "median": 0.5229344370170689,
+              "min": 0.5229344370170689
+            },
+            "r_precision": {
+              "distinct": 1,
+              "max": 0.40299999999999997,
+              "median": 0.40299999999999997,
+              "min": 0.40299999999999997
+            },
+            "recall@10": {
+              "distinct": 1,
+              "max": 0.653,
+              "median": 0.653,
+              "min": 0.653
+            },
+            "seeds": 5
+          },
+          "python": {
+            "hit@10": {
+              "distinct": 1,
+              "max": 0.68,
+              "median": 0.68,
+              "min": 0.68
+            },
+            "map@10": {
+              "distinct": 1,
+              "max": 0.4743888888888889,
+              "median": 0.4743888888888889,
+              "min": 0.4743888888888889
+            },
+            "mean_retrieved": {
+              "distinct": 1,
+              "max": 107.38,
+              "median": 107.38,
+              "min": 107.38
+            },
+            "mrr": {
+              "distinct": 1,
+              "max": 0.5189093455564043,
+              "median": 0.5189093455564043,
+              "min": 0.5189093455564043
+            },
+            "ndcg@1": {
+              "distinct": 1,
+              "max": 0.42,
+              "median": 0.42,
+              "min": 0.42
+            },
+            "ndcg@10": {
+              "distinct": 1,
+              "max": 0.5229344370170689,
+              "median": 0.5229344370170689,
+              "min": 0.5229344370170689
+            },
+            "r_precision": {
+              "distinct": 1,
+              "max": 0.40299999999999997,
+              "median": 0.40299999999999997,
+              "min": 0.40299999999999997
+            },
+            "recall@10": {
+              "distinct": 1,
+              "max": 0.653,
+              "median": 0.653,
+              "min": 0.653
+            },
+            "seeds": 5
+          }
+        },
+        "selftest": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.20",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-count=1",
+    "-tags",
+    "oracle",
+    "./internal/httpapi/binding",
+    "-v",
+    "-run",
+    "TestOracle|TestGolden422$",
+    "-oracle.n=30000"
+  ],
+  "cwd": ".",
+  "head": "c12f99cbfea38ceb51a6ae3ae8981343175d1408",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "docs/reports/phase-5/P5.30.md",
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "d9a3efea7565fd6306181a6bce2ee7d9ba2e79db",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T17:50:34Z",
+  "end": "2026-12-12T18:07:10Z",
+  "duration_s": 996,
+  "exit_code": 0,
+  "output_lines": 308,
+  "output_tail": "=== RUN   TestGolden422/055-api_dry_run_refresh_mental_model\n=== RUN   TestGolden422/056-api_clear_mental_model\n=== RUN   TestGolden422/057-api_update_mental_model\n=== RUN   TestGolden422/058-api_delete_mental_model\n=== RUN   TestGolden422/059-api_page_tree\n=== RUN   TestGolden422/060-api_page_tree\n=== RUN   TestGolden422/061-api_create_page_folder\n=== RUN   TestGolden422/062-api_create_page_folder\n=== RUN   TestGolden422/063-api_create_page\n=== RUN   TestGolden422/064-api_create_page\n=== RUN   TestGolden422/065-api_export_pages\n=== RUN   TestGolden422/066-api_export_pages\n=== RUN   TestGolden422/067-api_search_pages\n=== RUN   TestGolden422/068-api_search_pages\n=== RUN   TestGolden422/069-api_get_page\n=== RUN   TestGolden422/070-api_get_page\n=== RUN   TestGolden422/071-api_update_page_node\n=== RUN   TestGolden422/072-api_update_page_node\n=== RUN   TestGolden422/073-api_delete_page_node\n=== RUN   TestGolden422/074-api_delete_page_node\n=== RUN   TestGolden422/075-api_list_directives\n=== RUN   TestGolden422/076-api_get_directive\n=== RUN   TestGolden422/077-api_create_directive\n=== RUN   TestGolden422/078-api_update_directive\n=== RUN   TestGolden422/079-api_delete_directive\n=== RUN   TestGolden422/080-api_list_documents\n=== RUN   TestGolden422/081-api_list_document_chunks\n=== RUN   TestGolden422/082-api_get_document_history\n=== RUN   TestGolden422/084-api_get_document\n=== RUN   TestGolden422/085-api_list_tags\n=== RUN   TestGolden422/086-api_get_chunk\n=== RUN   TestGolden422/087-api_update_document\n=== RUN   TestGolden422/088-api_delete_document\n=== RUN   TestGolden422/089-api_list_operations\n=== RUN   TestGolden422/090-api_get_operation_status\n=== RUN   TestGolden422/091-api_cancel_operation\n=== RUN   TestGolden422/092-api_retry_operation\n=== RUN   TestGolden422/093-api_delete_operation\n=== RUN   TestGolden422/094-api_get_bank_profile\n=== RUN   TestGolden422/095-api_update_bank_disposition\n=== RUN   TestGolden422/096-api_add_bank_background\n=== RUN   TestGolden422/097-api_list_bank_aliases\n=== RUN   TestGolden422/098-api_create_bank_alias\n=== RUN   TestGolden422/099-api_set_bank_alias_primary\n=== RUN   TestGolden422/100-api_delete_bank_alias\n=== RUN   TestGolden422/101-api_create_or_update_bank\n=== RUN   TestGolden422/102-api_update_bank\n=== RUN   TestGolden422/103-api_delete_bank\n=== RUN   TestGolden422/104-api_import_bank_template\n=== RUN   TestGolden422/105-api_export_bank_template\n=== RUN   TestGolden422/106-api_export_documents_removed\n=== RUN   TestGolden422/107-api_export_documents\n=== RUN   TestGolden422/108-api_import_documents\n=== RUN   TestGolden422/109-api_bank_transfer_export\n=== RUN   TestGolden422/110-api_bank_transfer_import\n=== RUN   TestGolden422/111-api_clone_bank\n=== RUN   TestGolden422/113-api_download_file\n=== RUN   TestGolden422/114-api_get_bank_template_schema\n=== RUN   TestGolden422/115-api_clear_observations\n=== RUN   TestGolden422/116-api_list_observation_scopes\n=== RUN   TestGolden422/117-api_preview_consolidation_strategies\n=== RUN   TestGolden422/118-api_recover_consolidation\n=== RUN   TestGolden422/119-api_clear_memory_observations\n=== RUN   TestGolden422/120-api_get_bank_config\n=== RUN   TestGolden422/121-api_update_bank_config\n=== RUN   TestGolden422/122-api_reset_bank_config\n=== RUN   TestGolden422/123-api_trigger_consolidation\n=== RUN   TestGolden422/124-api_create_webhook\n=== RUN   TestGolden422/125-api_list_webhooks\n=== RUN   TestGolden422/126-api_delete_webhook\n=== RUN   TestGolden422/127-api_update_webhook\n=== RUN   TestGolden422/128-api_list_webhook_deliveries\n=== RUN   TestGolden422/129-api_retain\n=== RUN   TestGolden422/131-api_clear_bank_memories\n=== RUN   TestGolden422/132-api_list_audit_logs\n=== RUN   TestGolden422/133-api_audit_log_stats\n=== RUN   TestGolden422/134-api_get_audit_log\n=== RUN   TestGolden422/135-api_list_llm_requests\n=== RUN   TestGolden422/136-api_llm_request_stats\n=== NAME  TestGolden422\n    golden_test.go:104: 107 routes, 2315 cases: 946 reached the endpoint (non-2xx from the reference's handlers by status: map[400:97 404:193 409:16 410:34 422:37 500:13]), 1025 list-detail 422s (1025 byte-equal), 0 mismatches\n    golden_test.go:106: msg equal 1125/1125 (100.0%) over 16 error types: bool_parsing 109/109, bool_type 48/48, dict_type 16/16, greater_than_equal 51/51, int_from_float 26/26, int_parsing 187/187, int_type 41/41, json_invalid 56/56, less_than_equal 36/36, list_type 44/44, literal_error 91/91, missing 64/64, model_attributes_type 189/189, string_too_short 2/2, string_type 160/160, value_error 5/5\n--- PASS: TestGolden422 (0.07s)\n    --- PASS: TestGolden422/026-health_endpoint (0.00s)\n    --- PASS: TestGolden422/027-readiness_endpoint (0.00s)\n    --- PASS: TestGolden422/028-liveness_endpoint (0.00s)\n    --- PASS: TestGolden422/029-version_endpoint (0.00s)\n    --- PASS: TestGolden422/030-version_endpoint (0.00s)\n    --- PASS: TestGolden422/031-metrics_endpoint (0.00s)\n    --- PASS: TestGolden422/032-api_graph (0.00s)\n    --- PASS: TestGolden422/033-api_list (0.00s)\n    --- PASS: TestGolden422/034-api_dry_run_extract (0.00s)\n    --- PASS: TestGolden422/035-api_preview_prompt (0.00s)\n    --- PASS: TestGolden422/036-api_get_memory (0.00s)\n    --- PASS: TestGolden422/038-api_get_observation_history (0.00s)\n    --- PASS: TestGolden422/039-api_recall (0.00s)\n    --- PASS: TestGolden422/040-api_reflect (0.00s)\n    --- PASS: TestGolden422/041-api_list_banks (0.00s)\n    --- PASS: TestGolden422/042-api_stats (0.00s)\n    --- PASS: TestGolden422/043-api_bank_llm_health (0.00s)\n    --- PASS: TestGolden422/044-api_memories_timeseries (0.00s)\n    --- PASS: TestGolden422/045-api_list_entities (0.00s)\n    --- PASS: TestGolden422/046-api_get_observation_tree (0.00s)\n    --- PASS: TestGolden422/047-api_entity_graph (0.00s)\n    --- PASS: TestGolden422/048-api_get_entity (0.00s)\n    --- PASS: TestGolden422/049-api_regenerate_entity_observations (0.00s)\n    --- PASS: TestGolden422/050-api_list_mental_models (0.00s)\n    --- PASS: TestGolden422/051-api_get_mental_model (0.00s)\n    --- PASS: TestGolden422/052-api_get_mental_model_history (0.00s)\n    --- PASS: TestGolden422/053-api_create_mental_model (0.00s)\n    --- PASS: TestGolden422/054-api_refresh_mental_model (0.00s)\n    --- PASS: TestGolden422/055-api_dry_run_refresh_mental_model (0.00s)\n    --- PASS: TestGolden422/056-api_clear_mental_model (0.00s)\n    --- PASS: TestGolden422/057-api_update_mental_model (0.00s)\n    --- PASS: TestGolden422/058-api_delete_mental_model (0.00s)\n    --- PASS: TestGolden422/059-api_page_tree (0.00s)\n    --- PASS: TestGolden422/060-api_page_tree (0.00s)\n    --- PASS: TestGolden422/061-api_create_page_folder (0.00s)\n    --- PASS: TestGolden422/062-api_create_page_folder (0.00s)\n    --- PASS: TestGolden422/063-api_create_page (0.00s)\n    --- PASS: TestGolden422/064-api_create_page (0.00s)\n    --- PASS: TestGolden422/065-api_export_pages (0.00s)\n    --- PASS: TestGolden422/066-api_export_pages (0.00s)\n    --- PASS: TestGolden422/067-api_search_pages (0.00s)\n    --- PASS: TestGolden422/068-api_search_pages (0.00s)\n    --- PASS: TestGolden422/069-api_get_page (0.00s)\n    --- PASS: TestGolden422/070-api_get_page (0.00s)\n    --- PASS: TestGolden422/071-api_update_page_node (0.00s)\n    --- PASS: TestGolden422/072-api_update_page_node (0.00s)\n    --- PASS: TestGolden422/073-api_delete_page_node (0.00s)\n    --- PASS: TestGolden422/074-api_delete_page_node (0.00s)\n    --- PASS: TestGolden422/075-api_list_directives (0.00s)\n    --- PASS: TestGolden422/076-api_get_directive (0.00s)\n    --- PASS: TestGolden422/077-api_create_directive (0.00s)\n    --- PASS: TestGolden422/078-api_update_directive (0.00s)\n    --- PASS: TestGolden422/079-api_delete_directive (0.00s)\n    --- PASS: TestGolden422/080-api_list_documents (0.00s)\n    --- PASS: TestGolden422/081-api_list_document_chunks (0.00s)\n    --- PASS: TestGolden422/082-api_get_document_history (0.00s)\n    --- PASS: TestGolden422/084-api_get_document (0.00s)\n    --- PASS: TestGolden422/085-api_list_tags (0.00s)\n    --- PASS: TestGolden422/086-api_get_chunk (0.00s)\n    --- PASS: TestGolden422/087-api_update_document (0.00s)\n    --- PASS: TestGolden422/088-api_delete_document (0.00s)\n    --- PASS: TestGolden422/089-api_list_operations (0.00s)\n    --- PASS: TestGolden422/090-api_get_operation_status (0.00s)\n    --- PASS: TestGolden422/091-api_cancel_operation (0.00s)\n    --- PASS: TestGolden422/092-api_retry_operation (0.00s)\n    --- PASS: TestGolden422/093-api_delete_operation (0.00s)\n    --- PASS: TestGolden422/094-api_get_bank_profile (0.00s)\n    --- PASS: TestGolden422/095-api_update_bank_disposition (0.00s)\n    --- PASS: TestGolden422/096-api_add_bank_background (0.00s)\n    --- PASS: TestGolden422/097-api_list_bank_aliases (0.00s)\n    --- PASS: TestGolden422/098-api_create_bank_alias (0.00s)\n    --- PASS: TestGolden422/099-api_set_bank_alias_primary (0.00s)\n    --- PASS: TestGolden422/100-api_delete_bank_alias (0.00s)\n    --- PASS: TestGolden422/101-api_create_or_update_bank (0.00s)\n    --- PASS: TestGolden422/102-api_update_bank (0.00s)\n    --- PASS: TestGolden422/103-api_delete_bank (0.00s)\n    --- PASS: TestGolden422/104-api_import_bank_template (0.00s)\n    --- PASS: TestGolden422/105-api_export_bank_template (0.00s)\n    --- PASS: TestGolden422/106-api_export_documents_removed (0.00s)\n    --- PASS: TestGolden422/107-api_export_documents (0.00s)\n    --- PASS: TestGolden422/108-api_import_documents (0.00s)\n    --- PASS: TestGolden422/109-api_bank_transfer_export (0.00s)\n    --- PASS: TestGolden422/110-api_bank_transfer_import (0.00s)\n    --- PASS: TestGolden422/111-api_clone_bank (0.00s)\n    --- PASS: TestGolden422/113-api_download_file (0.00s)\n    --- PASS: TestGolden422/114-api_get_bank_template_schema (0.00s)\n    --- PASS: TestGolden422/115-api_clear_observations (0.00s)\n    --- PASS: TestGolden422/116-api_list_observation_scopes (0.00s)\n    --- PASS: TestGolden422/117-api_preview_consolidation_strategies (0.00s)\n    --- PASS: TestGolden422/118-api_recover_consolidation (0.00s)\n    --- PASS: TestGolden422/119-api_clear_memory_observations (0.00s)\n    --- PASS: TestGolden422/120-api_get_bank_config (0.00s)\n    --- PASS: TestGolden422/121-api_update_bank_config (0.00s)\n    --- PASS: TestGolden422/122-api_reset_bank_config (0.00s)\n    --- PASS: TestGolden422/123-api_trigger_consolidation (0.00s)\n    --- PASS: TestGolden422/124-api_create_webhook (0.00s)\n    --- PASS: TestGolden422/125-api_list_webhooks (0.00s)\n    --- PASS: TestGolden422/126-api_delete_webhook (0.00s)\n    --- PASS: TestGolden422/127-api_update_webhook (0.00s)\n    --- PASS: TestGolden422/128-api_list_webhook_deliveries (0.00s)\n    --- PASS: TestGolden422/129-api_retain (0.00s)\n    --- PASS: TestGolden422/131-api_clear_bank_memories (0.00s)\n    --- PASS: TestGolden422/132-api_list_audit_logs (0.00s)\n    --- PASS: TestGolden422/133-api_audit_log_stats (0.00s)\n    --- PASS: TestGolden422/134-api_get_audit_log (0.00s)\n    --- PASS: TestGolden422/135-api_list_llm_requests (0.00s)\n    --- PASS: TestGolden422/136-api_llm_request_stats (0.00s)\n=== RUN   TestOracleBinding\n    oracle_test.go:105: oracle seed 7658417067863657063 (repeat with -oracle.seed=7658417067863657063)\n    oracle_test.go:166: 30527 cases (2101 G4, 30000 fuzzed): 0 mismatches; 22616 list-detail 422s, 37190/37190 msgs equal, 22616 bodies byte-equal; error types map[bool_parsing:5231 bool_type:1499 datetime_from_date_parsing:2 datetime_type:4 dict_type:232 enum:22 greater_than_equal:817 int_from_float:415 int_parsing:8139 int_type:1070 json_invalid:875 less_than_equal:552 list_type:1860 literal_error:5720 missing:1296 model_attributes_type:4001 string_too_short:7 string_type:5352 value_error:96]\n--- PASS: TestOracleBinding (8.09s)\n=== RUN   TestOracleRecallBinding\n    recall_oracle_test.go:91: oracle seed 16776862971496542677 (repeat with -oracle.seed=16776862971496542677)\n    recall_oracle_test.go:174: 30170 recall cases: 1003 bound, 29166 list-detail 422s, 0 mismatches (status, body or any msg/input/ctx); error types map[bool_parsing:5989 bool_type:3985 datetime_from_date_parsing:9396 datetime_parsing:1358 datetime_type:2702 enum:11498 float_parsing:2235 int_from_float:2165 int_type:3331 json_invalid:2 list_type:8345 literal_error:6799 missing:22985 model_attributes_type:19787 string_type:12847 value_error:2880]\n--- PASS: TestOracleRecallBinding (10.38s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/binding\t19.930s\n",
+  "summaries": [
+    {
+      "path": "out/p530/p3-gate/summary.json",
+      "content": {
+        "gates": [
+          {
+            "gate": "G3-C",
+            "status": "pass",
+            "detail": "1 top-level tests passed"
+          },
+          {
+            "gate": "G3-D-E1",
+            "status": "pass",
+            "detail": "python-go recall-E1/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 198 s"
+          },
+          {
+            "gate": "G3-D-E1-self",
+            "status": "pass",
+            "detail": "self recall-E1/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 265 s"
+          },
+          {
+            "gate": "G3-D-E4",
+            "status": "pass",
+            "detail": "python-go recall-E4/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 188 s"
+          },
+          {
+            "gate": "G3-D-E4-self",
+            "status": "pass",
+            "detail": "self recall-E4/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 255 s"
+          },
+          {
+            "gate": "G3-D-E5",
+            "status": "pass",
+            "detail": "python-go recall-E5/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 42404/42386, llm rows 4101/4101, 219 s"
+          },
+          {
+            "gate": "G3-D-E5-self",
+            "status": "pass",
+            "detail": "self recall-E5/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 42404/42404, llm rows 4101/4101, 299 s"
+          },
+          {
+            "gate": "G3-E",
+            "status": "pass",
+            "detail": "python-go recall-E1/public-noindex: 800 requests, deviated 1, bytes_diff_raw 0, sql 8930/8929, llm rows 781/781, 39 s"
+          },
+          {
+            "gate": "G3-G",
+            "status": "pass",
+            "detail": "24 top-level tests passed"
+          },
+          {
+            "gate": "G3-J",
+            "status": "pass",
+            "detail": "1 top-level tests passed"
+          }
+        ],
+        "M3a": false,
+        "M3b_public": false,
+        "family": "P3.22 (MAC-ONLY)"
+      }
+    }
+  ]
+}

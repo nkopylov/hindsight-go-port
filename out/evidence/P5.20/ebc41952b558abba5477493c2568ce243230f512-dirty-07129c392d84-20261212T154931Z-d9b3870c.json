@@ -1,0 +1,66 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.20",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-count=1",
+    "-p",
+    "3",
+    "./internal/pages/...",
+    "./internal/httpapi/binding",
+    "./internal/httpapi/handlers",
+    "./internal/store/pg",
+    "./internal/mentalmodels"
+  ],
+  "cwd": ".",
+  "head": "ebc41952b558abba5477493c2568ce243230f512",
+  "dirty": true,
+  "diff_sha256": "07129c392d8408a69b9fb13e1e1d12e8a7b0f389cead89f4c1d2fa3c1c21f08e",
+  "changed_paths": [
+    "docs/process/validation.md",
+    "internal/consolidation/job.go",
+    "internal/consolidation/runtime/runtime.go",
+    "internal/consolidation/upstream_consolidation_p422b_integration_test.go"
+  ],
+  "untracked_paths": [
+    "corpus/p5/M15-refresh-after-consolidation.yaml",
+    "harness/scripted/rulebooks/M15.py",
+    "hindsight-api",
+    "internal/consolidation/upstream_mmrefresh_p519b_integration_test.go",
+    "internal/mentalmodels/autorefresh/",
+    "out/",
+    "testdata/cassettes/p5/M15-refresh-after-consolidation/"
+  ],
+  "head_end": "ebc41952b558abba5477493c2568ce243230f512",
+  "dirty_end": true,
+  "diff_sha256_end": "07129c392d8408a69b9fb13e1e1d12e8a7b0f389cead89f4c1d2fa3c1c21f08e",
+  "changed_paths_end": [
+    "docs/process/validation.md",
+    "internal/consolidation/job.go",
+    "internal/consolidation/runtime/runtime.go",
+    "internal/consolidation/upstream_consolidation_p422b_integration_test.go"
+  ],
+  "untracked_paths_end": [
+    "corpus/p5/M15-refresh-after-consolidation.yaml",
+    "harness/scripted/rulebooks/M15.py",
+    "hindsight-api",
+    "internal/consolidation/upstream_mmrefresh_p519b_integration_test.go",
+    "internal/mentalmodels/autorefresh/",
+    "out/",
+    "testdata/cassettes/p5/M15-refresh-after-consolidation/",
+    "tools/repro/consol.py",
+    "tools/repro/k1_lost_source.py",
+    "tools/repro/k4_two_jobs.py",
+    "tools/repro/n4_skipped_update_stamp.py"
+  ],
+  "start": "2026-12-12T15:49:31Z",
+  "end": "2026-12-12T15:54:01Z",
+  "duration_s": 270,
+  "exit_code": 0,
+  "output_lines": 31,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 30248, \"since\": \"2026-12-12T16:46:31+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test -race -count=1 -p 4 -timeout 120m -tags integration ./internal/queue/... ./internal/worker/... ./internal/tasks/... ./internal/maintenance/... ./internal/consolidation/... ./internal/observations/... ./internal/graphmaint/... ./cmd/hindsight-api/... ./internal/webhooks/outbox\"}\nheavy:   token 1: {\"pid\": 34387, \"since\": \"2026-12-12T16:48:48+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test -count=1 -race -tags integration -p 4 ./internal/consolidation/... ./internal/mentalmodels/... ./cmd/hindsight-api ./internal/worker\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 35105, \"since\": \"2026-12-12T16:50:57+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hsrun repeat --server python --runs 2 --invariants-each-step --profile exact-queue --mode replay --recordings recordings --drop-pgdata --scenario Q04-non-retryable-auth --out /Users/nk\"}\nheavy:   token 1: {\"pid\": 34387, \"since\": \"2026-12-12T16:48:48+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test -count=1 -race -tags integration -p 4 ./internal/consolidation/... ./internal/mentalmodels/... ./cmd/hindsight-api ./internal/worker\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 38784, \"since\": \"2026-12-12T16:50:58+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test -count=1 -p 4 -v -tags integration -run GoldenSQL ./internal/queue/... ./internal/worker/... ./internal/maintenance/... ./internal/webhooks/... ./internal/store/pg/... ./internal/consolidation/...\"}\nheavy:   token 1: {\"pid\": 34387, \"since\": \"2026-12-12T16:48:48+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test -count=1 -race -tags integration -p 4 ./internal/consolidation/... ./internal/mentalmodels/... ./cmd/hindsight-api ./internal/worker\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 38992, \"since\": \"2026-12-12T16:51:08+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/gates/phase4-fuzz.sh\"}\nheavy:   token 1: {\"pid\": 34387, \"since\": \"2026-12-12T16:48:48+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test -count=1 -race -tags integration -p 4 ./internal/consolidation/... ./internal/mentalmodels/... ./cmd/hindsight-api ./internal/worker\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 38805, \"since\": \"2026-12-12T16:52:29+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hsrun run --server go --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hindsight-api --invariants-each-step \"}\nheavy:   token 1: {\"pid\": 34387, \"since\": \"2026-12-12T16:48:48+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test -count=1 -race -tags integration -p 4 ./internal/consolidation/... ./internal/mentalmodels/... ./cmd/hindsight-api ./internal/worker\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 40775, \"since\": \"2026-12-12T16:52:31+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"python3 -I tools/repro/run_all.py --json /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/p4-run2/repro.json --only queue\"}\nheavy:   token 1: {\"pid\": 34387, \"since\": \"2026-12-12T16:48:48+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test -count=1 -race -tags integration -p 4 ./internal/consolidation/... ./internal/mentalmodels/... ./cmd/hindsight-api ./internal/worker\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 42402, \"since\": \"2026-12-12T16:53:19+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/gates/phase4-private.sh --fetch --out /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/p4-run2/private\"}\nheavy:   token 1: {\"pid\": 34387, \"since\": \"2026-12-12T16:48:48+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"go test -count=1 -race -tags integration -p 4 ./internal/consolidation/... ./internal/mentalmodels/... ./cmd/hindsight-api ./internal/worker\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 42402, \"since\": \"2026-12-12T16:53:19+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/gates/phase4-private.sh --fetch --out /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/p4-run2/private\"}\nheavy:   token 1: {\"pid\": 40993, \"since\": \"2026-12-12T16:53:21+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/inf8/src/out/bin/b5379768728bd54e24e04383/hsrun repeat --server python --runs 2 --invariants-each-step --profile exact-queue --mode replay --recordings recordings --drop-pgdata --scenario Q05-bank-deleted-during-retain --out /\"}\nheavy: token 1 acquired after 231 s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/pages\t[no test files]\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/pages/markdown\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/binding\t0.876s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/handlers\t37.809s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/store/pg\t1.353s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/mentalmodels\t[no test files]\n",
+  "summaries": []
+}

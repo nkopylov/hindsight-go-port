@@ -1,0 +1,38 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.15a",
+  "command": [
+    "go",
+    "test",
+    "./cmd/hsrun",
+    "-count=1"
+  ],
+  "cwd": ".",
+  "head": "7286b04d57bf316eafb454de9552d3c7a36ae4d9",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "head_end": "7286b04d57bf316eafb454de9552d3c7a36ae4d9",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-ref",
+    "harness/systest/.venv",
+    "out/"
+  ],
+  "start": "2026-12-15T01:59:11Z",
+  "end": "2026-12-15T01:59:15Z",
+  "duration_s": 4,
+  "exit_code": 0,
+  "output_lines": 1,
+  "output_tail": "ok  \tgithub.com/nkopylov/hindsight-go-port/cmd/hsrun\t1.790s\n",
+  "summaries": []
+}

@@ -1,0 +1,35 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.9",
+  "command": [
+    "scripts/harness/guard-private.sh"
+  ],
+  "cwd": ".",
+  "head": "126db830982de0c8d873a153a94ecee309465e8a",
+  "dirty": true,
+  "diff_sha256": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "126db830982de0c8d873a153a94ecee309465e8a",
+  "dirty_end": true,
+  "diff_sha256_end": "e2f0790cd4fcb2ba91f5b021eb93984db3ca0d94ea55d14cc9d4115352ff2b7f",
+  "changed_paths_end": [
+    "docs/process/validation.md"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T11:40:23Z",
+  "end": "2026-12-12T11:40:23Z",
+  "duration_s": 0,
+  "exit_code": 0,
+  "output_lines": 0,
+  "output_tail": "",
+  "summaries": []
+}

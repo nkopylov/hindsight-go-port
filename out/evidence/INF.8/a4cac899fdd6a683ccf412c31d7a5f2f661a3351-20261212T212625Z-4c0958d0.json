@@ -1,0 +1,41 @@
+{
+  "schema": "evidence/1",
+  "task": "INF.8",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "env",
+    "HS_ORACLE=1",
+    "go",
+    "test",
+    "./cmd/hsrun",
+    "-run",
+    "TestRecallOracleKey|TestCheckOracleSources|TestOracleRecallSources",
+    "-count=1",
+    "-v"
+  ],
+  "cwd": ".",
+  "head": "a4cac899fdd6a683ccf412c31d7a5f2f661a3351",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "a4cac899fdd6a683ccf412c31d7a5f2f661a3351",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T21:26:25Z",
+  "end": "2026-12-12T21:26:59Z",
+  "duration_s": 34,
+  "exit_code": 0,
+  "output_lines": 8,
+  "output_tail": "=== RUN   TestRecallOracleKey\n--- PASS: TestRecallOracleKey (0.08s)\n=== RUN   TestCheckOracleSources\n--- PASS: TestCheckOracleSources (0.00s)\n=== RUN   TestOracleRecallSources\n--- PASS: TestOracleRecallSources (25.48s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/cmd/hsrun\t26.904s\n",
+  "summaries": []
+}

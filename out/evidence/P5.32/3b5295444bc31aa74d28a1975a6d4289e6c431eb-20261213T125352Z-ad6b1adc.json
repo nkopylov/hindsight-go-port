@@ -1,0 +1,40 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.32",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-tags",
+    "oracle",
+    "./internal/httpapi/binding",
+    "-run",
+    "TestOracleBinding$",
+    "-oracle.n=100000"
+  ],
+  "cwd": ".",
+  "head": "3b5295444bc31aa74d28a1975a6d4289e6c431eb",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "3b5295444bc31aa74d28a1975a6d4289e6c431eb",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-13T12:53:52Z",
+  "end": "2026-12-13T12:54:06Z",
+  "duration_s": 14,
+  "exit_code": 1,
+  "output_lines": 10,
+  "output_tail": "--- FAIL: TestOracleBinding (10.11s)\n    oracle_test.go:105: oracle seed 17363267841871013979 (repeat with -oracle.seed=17363267841871013979)\n    oracle_test.go:162: fuzz:valid POST /v1/default/banks/g4bank/memories/dry-run-extract? body=\"{\\\"content\\\": \\\"g4\\\", \\\"retain_custom_instructions\\\": 2.5, \\\"zz_unknown\\\": \\\"off\\\", \\\"entities_allow_free_form\\\": 1, \\\"timestamp\\\": 123456789012345678901234567890}\":\n          detail[0] type/loc:\n            python {\"detail\":[{\"type\":\"datetime_parsing\",\"loc\":[\"body\",\"timestamp\"],\"msg\":\"Input should be a valid datetime, dates after 9999 are not supported as unix timestamps\",\"input\":123456789012345678901234567890,\"ctx\":{\"error\":\"dates after 9999 are not supported as unix timestamps\"}},{\"type\":\"string_type\",\"loc\":[\"body\",\"retain_custom_instructions\"],\"msg\":\"Input should be a valid string\",\"input\":2.5}]}\n            go     {\"detail\":[{\"type\":\"datetime_type\",\"loc\":[\"body\",\"timestamp\"],\"msg\":\"Input should be a valid datetime\",\"input\":123456789012345678901234567890},{\"type\":\"string_type\",\"loc\":[\"body\",\"retain_custom_instructions\"],\"msg\":\"Input should be a valid string\",\"input\":2.5}]}\n    oracle_test.go:166: 96967 cases (2169 G4, 100000 fuzzed): 1 mismatches; 72741 list-detail 422s, 121949/121949 msgs equal, 72741 bodies byte-equal; error types map[bool_parsing:16784 bool_type:4940 datetime_from_date_parsing:9 datetime_parsing:1 datetime_type:12 dict_type:799 enum:61 greater_than_equal:2522 int_from_float:1408 int_parsing:25562 int_type:3542 json_invalid:2760 less_than_equal:1748 list_type:6340 literal_error:18297 missing:4057 model_attributes_type:12411 string_too_short:25 string_type:20153 value_error:520]\nFAIL\nFAIL\tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/binding\t11.430s\nFAIL\n",
+  "summaries": []
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.19b",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/p5/replay.sh",
+    "M15"
+  ],
+  "cwd": ".",
+  "head": "35559f7d3eb0752aebc1cdc80587cabc68be0af6",
+  "dirty": true,
+  "diff_sha256": "42ab0d55d0f294495ad511999327112ccfedfd527c934fb8f5f1a313079be121",
+  "changed_paths": [
+    "internal/config/fields.gen.go",
+    "internal/config/oracle_test.go",
+    "internal/config/values.go",
+    "internal/rerank/oracle_test.go",
+    "internal/rerank/rerank.go",
+    "internal/rerank/wrapper.go",
+    "tools/configscan/dropped.tsv",
+    "tools/configscan/scan.py",
+    "tools/pyoracle/recall/__init__.py"
+  ],
+  "untracked_paths": [
+    "docs/reports/phase-5/P5.20.md",
+    "hindsight-api",
+    "internal/config/reranker.go",
+    "internal/rerank/cohere/",
+    "internal/rerank/failover.go",
+    "internal/rerank/member.go",
+    "internal/rerank/remote_test.go",
+    "out/",
+    "tools/pyoracle/recall/rerank_remote.py"
+  ],
+  "head_end": "31567e88af0f386c49b54d2fa97e7f3ff97f0dc0",
+  "dirty_end": true,
+  "diff_sha256_end": "42ab0d55d0f294495ad511999327112ccfedfd527c934fb8f5f1a313079be121",
+  "changed_paths_end": [
+    "internal/config/fields.gen.go",
+    "internal/config/oracle_test.go",
+    "internal/config/values.go",
+    "internal/rerank/oracle_test.go",
+    "internal/rerank/rerank.go",
+    "internal/rerank/wrapper.go",
+    "tools/configscan/dropped.tsv",
+    "tools/configscan/scan.py",
+    "tools/pyoracle/recall/__init__.py"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "internal/config/reranker.go",
+    "internal/rerank/cohere/",
+    "internal/rerank/failover.go",
+    "internal/rerank/member.go",
+    "internal/rerank/remote_test.go",
+    "out/",
+    "testdata/recall/rerank_remote.json",
+    "tools/pyoracle/recall/rerank_remote.py"
+  ],
+  "start": "2026-12-12T16:53:01Z",
+  "end": "2026-12-12T16:53:48Z",
+  "duration_s": 47,
+  "exit_code": 0,
+  "output_lines": 61,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 6761, \"since\": \"2026-12-12T17:40:51+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"tools/tla/run.sh --spec QueueTLA --check-expected tla/expected.json --out /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/cold/tla\"}\nheavy:   token 1: {\"pid\": 24290, \"since\": \"2026-12-12T17:53:00+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hsrun run --server go --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hindsight-api --invariants-each-step --profile exact-queue --mode\"}\nheavy: token 1 acquired after 8 s\n== /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/replay/python/M15-refresh-after-consolidation (M15-refresh-after-consolidation, replay)\n     waiting: proxy_quiet=true busy=[]\n   01-webhook\n     waiting: proxy_quiet=true busy=[]\n   02-retain-seed\n     waiting: proxy_quiet=true busy=[batch_retain/pending retain/pending]\n     waiting: proxy_quiet=true busy=[batch_retain/pending retain/processing]\n     waiting: proxy_quiet=false busy=[batch_retain/pending retain/processing]\n     waiting: proxy_quiet=false busy=[consolidation/processing]\n     waiting: proxy_quiet=true busy=[]\n   03-seed-models\n   04-advance_clock\n     clock -> 2026-03-01 09:10:00\n   05-retain-new\n   06-refreshes-done\n   07-drop-parked\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   08-operations\n   09-consolidation-ops\n   10-models\n   11-dump\n   12-invariants\n     waiting: proxy_quiet=true busy=[]\nidentical: true, misses: 0, runs: 1, pairs: 0\nreport: /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/replay/python/report.json\n== /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/replay/go/M15-refresh-after-consolidation (M15-refresh-after-consolidation, replay)\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   01-webhook\n     waiting: proxy_quiet=true busy=[]\n   02-retain-seed\n     waiting: proxy_quiet=true busy=[retain/pending batch_retain/pending]\n     waiting: proxy_quiet=false busy=[retain/processing batch_retain/pending]\n     waiting: proxy_quiet=true busy=[retain/processing batch_retain/pending]\n     waiting: proxy_quiet=true busy=[retain/processing consolidation/pending batch_retain/pending]\n     waiting: proxy_quiet=false busy=[consolidation/processing]\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   03-seed-models\n   04-advance_clock\n     clock -> 2026-03-01 09:10:00\n   05-retain-new\n   06-refreshes-done\n   07-drop-parked\n     waiting: proxy_quiet=false busy=[]\n     waiting: proxy_quiet=true busy=[]\n   08-operations\n   09-consolidation-ops\n   10-models\n   11-dump\n   12-invariants\n     waiting: proxy_quiet=true busy=[]\nidentical: true, misses: 0, runs: 1, pairs: 0\nreport: /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/replay/go/report.json\nidentical: true, misses: 0, runs: 2, pairs: 1\nreplay M15-refresh-after-consolidation: green\n",
+  "summaries": []
+}

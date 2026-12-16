@@ -1,0 +1,43 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.24",
+  "command": [
+    "go",
+    "test",
+    "-count=1",
+    "./internal/mcp/args",
+    "-run",
+    "TestCollectCoercibleTypes|TestCoerceStringJSON|TestMakeToolsTolerantIntegration",
+    "-v"
+  ],
+  "cwd": ".",
+  "head": "bf1668c1ece150b2d8a96ab7aac5e115bdbe0d87",
+  "dirty": true,
+  "diff_sha256": "3e14341ae20cfaa2f157a0eb8593deb79e20a592f1015fa43adb43d45581654f",
+  "changed_paths": [
+    "docs/process/validation.md",
+    "scripts/gates/phase4.sh"
+  ],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "bf1668c1ece150b2d8a96ab7aac5e115bdbe0d87",
+  "dirty_end": true,
+  "diff_sha256_end": "3e14341ae20cfaa2f157a0eb8593deb79e20a592f1015fa43adb43d45581654f",
+  "changed_paths_end": [
+    "docs/process/validation.md",
+    "scripts/gates/phase4.sh"
+  ],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T13:05:44Z",
+  "end": "2026-12-12T13:05:45Z",
+  "duration_s": 1,
+  "exit_code": 0,
+  "output_lines": 78,
+  "output_tail": "=== RUN   TestCollectCoercibleTypes\n=== RUN   TestCollectCoercibleTypes/direct_array_type\n=== RUN   TestCollectCoercibleTypes/anyof_nullable_array\n=== RUN   TestCollectCoercibleTypes/oneof_nullable_array\n=== RUN   TestCollectCoercibleTypes/direct_object_type\n=== RUN   TestCollectCoercibleTypes/anyof_nullable_object\n=== RUN   TestCollectCoercibleTypes/oneof_nullable_object\n=== RUN   TestCollectCoercibleTypes/string_type_ignored\n=== RUN   TestCollectCoercibleTypes/integer_type_ignored\n=== RUN   TestCollectCoercibleTypes/number_type_ignored\n=== RUN   TestCollectCoercibleTypes/boolean_type_ignored\n=== RUN   TestCollectCoercibleTypes/null_type_ignored\n=== RUN   TestCollectCoercibleTypes/anyof_string_or_null_ignored\n=== RUN   TestCollectCoercibleTypes/anyof_integer_or_null_ignored\n--- PASS: TestCollectCoercibleTypes (0.00s)\n    --- PASS: TestCollectCoercibleTypes/direct_array_type (0.00s)\n    --- PASS: TestCollectCoercibleTypes/anyof_nullable_array (0.00s)\n    --- PASS: TestCollectCoercibleTypes/oneof_nullable_array (0.00s)\n    --- PASS: TestCollectCoercibleTypes/direct_object_type (0.00s)\n    --- PASS: TestCollectCoercibleTypes/anyof_nullable_object (0.00s)\n    --- PASS: TestCollectCoercibleTypes/oneof_nullable_object (0.00s)\n    --- PASS: TestCollectCoercibleTypes/string_type_ignored (0.00s)\n    --- PASS: TestCollectCoercibleTypes/integer_type_ignored (0.00s)\n    --- PASS: TestCollectCoercibleTypes/number_type_ignored (0.00s)\n    --- PASS: TestCollectCoercibleTypes/boolean_type_ignored (0.00s)\n    --- PASS: TestCollectCoercibleTypes/null_type_ignored (0.00s)\n    --- PASS: TestCollectCoercibleTypes/anyof_string_or_null_ignored (0.00s)\n    --- PASS: TestCollectCoercibleTypes/anyof_integer_or_null_ignored (0.00s)\n=== RUN   TestCoerceStringJSON\n=== RUN   TestCoerceStringJSON/coerce_string_to_list\n=== RUN   TestCoerceStringJSON/coerce_empty_list_string\n=== RUN   TestCoerceStringJSON/native_list_passthrough\n=== RUN   TestCoerceStringJSON/coerce_string_to_dict\n=== RUN   TestCoerceStringJSON/coerce_empty_dict_string\n=== RUN   TestCoerceStringJSON/native_dict_passthrough\n=== RUN   TestCoerceStringJSON/none_passthrough\n=== RUN   TestCoerceStringJSON/invalid_json_string_passthrough\n=== RUN   TestCoerceStringJSON/wrong_json_type_not_coerced_list\n=== RUN   TestCoerceStringJSON/wrong_json_type_not_coerced_dict\n=== RUN   TestCoerceStringJSON/string_param_not_touched\n=== RUN   TestCoerceStringJSON/integer_param_not_touched\n=== RUN   TestCoerceStringJSON/boolean_param_not_touched\n=== RUN   TestCoerceStringJSON/missing_param_no_error\n=== RUN   TestCoerceStringJSON/multiple_params_coerced\n--- PASS: TestCoerceStringJSON (0.00s)\n    --- PASS: TestCoerceStringJSON/coerce_string_to_list (0.00s)\n    --- PASS: TestCoerceStringJSON/coerce_empty_list_string (0.00s)\n    --- PASS: TestCoerceStringJSON/native_list_passthrough (0.00s)\n    --- PASS: TestCoerceStringJSON/coerce_string_to_dict (0.00s)\n    --- PASS: TestCoerceStringJSON/coerce_empty_dict_string (0.00s)\n    --- PASS: TestCoerceStringJSON/native_dict_passthrough (0.00s)\n    --- PASS: TestCoerceStringJSON/none_passthrough (0.00s)\n    --- PASS: TestCoerceStringJSON/invalid_json_string_passthrough (0.00s)\n    --- PASS: TestCoerceStringJSON/wrong_json_type_not_coerced_list (0.00s)\n    --- PASS: TestCoerceStringJSON/wrong_json_type_not_coerced_dict (0.00s)\n    --- PASS: TestCoerceStringJSON/string_param_not_touched (0.00s)\n    --- PASS: TestCoerceStringJSON/integer_param_not_touched (0.00s)\n    --- PASS: TestCoerceStringJSON/boolean_param_not_touched (0.00s)\n    --- PASS: TestCoerceStringJSON/missing_param_no_error (0.00s)\n    --- PASS: TestCoerceStringJSON/multiple_params_coerced (0.00s)\n=== RUN   TestMakeToolsTolerantIntegration\n=== RUN   TestMakeToolsTolerantIntegration/coerces_string_encoded_list\n=== RUN   TestMakeToolsTolerantIntegration/coerces_string_encoded_dict\n=== RUN   TestMakeToolsTolerantIntegration/native_types_pass_through\n=== RUN   TestMakeToolsTolerantIntegration/strips_extra_args_and_coerces\n=== RUN   TestMakeToolsTolerantIntegration/string_param_not_coerced\n=== RUN   TestMakeToolsTolerantIntegration/integer_param_not_coerced\n=== RUN   TestMakeToolsTolerantIntegration/boolean_param_not_coerced\n--- PASS: TestMakeToolsTolerantIntegration (0.00s)\n    --- PASS: TestMakeToolsTolerantIntegration/coerces_string_encoded_list (0.00s)\n    --- PASS: TestMakeToolsTolerantIntegration/coerces_string_encoded_dict (0.00s)\n    --- PASS: TestMakeToolsTolerantIntegration/native_types_pass_through (0.00s)\n    --- PASS: TestMakeToolsTolerantIntegration/strips_extra_args_and_coerces (0.00s)\n    --- PASS: TestMakeToolsTolerantIntegration/string_param_not_coerced (0.00s)\n    --- PASS: TestMakeToolsTolerantIntegration/integer_param_not_coerced (0.00s)\n    --- PASS: TestMakeToolsTolerantIntegration/boolean_param_not_coerced (0.00s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/mcp/args\t0.457s\n",
+  "summaries": []
+}

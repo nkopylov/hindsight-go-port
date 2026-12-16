@@ -1,0 +1,378 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.20",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "-C",
+    "/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/p520-src",
+    "test",
+    "-count=1",
+    "-p",
+    "3",
+    "./internal/pages/...",
+    "./internal/httpapi/...",
+    "./internal/store/pg"
+  ],
+  "cwd": ".",
+  "head": "b50c69cd3e1ece0d41dedfc60dc046c095d05529",
+  "dirty": true,
+  "diff_sha256": "816da4a27b11cfec5dc62484408bd49f5137c68edb5fb21fb53c4abb41c4052a",
+  "changed_paths": [
+    ".gitignore",
+    "cmd/hindsight-api/main.go",
+    "internal/banks/update.go",
+    "internal/config/config.go",
+    "internal/config/config_test.go",
+    "internal/httpapi/handlers/handlers_test.go",
+    "internal/operations/admin.go",
+    "internal/operations/pyint.go"
+  ],
+  "untracked_paths": [
+    "harness/integration/",
+    "harness/scripted/rulebooks/mcp.py",
+    "hindsight-api",
+    "internal/httpapi/handlers/mcp.go",
+    "internal/mcp/backend/",
+    "out/",
+    "scripts/p5/mcp-e2e.env",
+    "scripts/p5/mcp-e2e.sh",
+    "scripts/p5/mcp-pair.sh",
+    "scripts/p5/mcpdiff.sh",
+    "testdata/mcp/calls.yaml",
+    "tools/mcpdiff/"
+  ],
+  "head_end": "b50c69cd3e1ece0d41dedfc60dc046c095d05529",
+  "dirty_end": true,
+  "diff_sha256_end": "10f37a1f54c7a55fdf62a7f1ace3083b42608cb7044d5a785477e034987f7079",
+  "changed_paths_end": [
+    ".gitignore",
+    "cmd/hindsight-api/main.go",
+    "deploy/familyclaw/env/hindsight-go.env",
+    "internal/banks/update.go",
+    "internal/config/config.go",
+    "internal/config/config_test.go",
+    "internal/httpapi/handlers/handlers_test.go",
+    "internal/mcp/server/audit.go",
+    "internal/operations/admin.go",
+    "internal/operations/pyint.go",
+    "internal/rerank/remote_test.go",
+    "scripts/gates/systest.sh",
+    "scripts/gates/systest_gate.py"
+  ],
+  "untracked_paths_end": [
+    "harness/integration/",
+    "harness/scripted/rulebooks/mcp.py",
+    "hindsight-api",
+    "internal/httpapi/handlers/mcp.go",
+    "internal/httpapi/handlers/mcp_test.go",
+    "internal/mcp/backend/",
+    "internal/rerank/failover_test.go",
+    "out/",
+    "scripts/p5/mcp-e2e.env",
+    "scripts/p5/mcp-e2e.sh",
+    "scripts/p5/mcp-pair.sh",
+    "scripts/p5/mcpdiff.sh",
+    "testdata/mcp/calls.yaml",
+    "tools/mcpdiff/"
+  ],
+  "start": "2026-12-12T17:19:17Z",
+  "end": "2026-12-12T17:22:02Z",
+  "duration_s": 165,
+  "exit_code": 0,
+  "output_lines": 21,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 6761, \"since\": \"2026-12-12T17:40:51+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"tools/tla/run.sh --spec QueueTLA --check-expected tla/expected.json --out /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/cold/tla\"}\nheavy:   token 1: {\"pid\": 65295, \"since\": \"2026-12-12T18:19:07+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"out/p530/systest.sh --runs 1\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 6761, \"since\": \"2026-12-12T17:40:51+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"tools/tla/run.sh --spec QueueTLA --check-expected tla/expected.json --out /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/inf8/cold/tla\"}\nheavy:   token 1: {\"pid\": 63961, \"since\": \"2026-12-12T18:21:37+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hsrun run --server go --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hindsight-api --invariants-each-step --profile exact-queue --mode\"}\nheavy: token 1 acquired after 153 s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/pages\t[no test files]\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/pages/markdown\t[no test files]\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/admission\t0.328s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/apireq\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp\t0.277s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/binding\t1.235s\n?   \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/binding/g4\t[no test files]\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/docs\t0.322s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/errmap\t0.468s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/handlers\t2.318s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/middleware\t0.624s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/httpapi/router\t0.716s\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/store/pg\t1.206s\n",
+  "summaries": [
+    {
+      "path": "runs/p5/mcpdiff-audit/single/summary.json",
+      "content": {
+        "mode": "single",
+        "servers": [
+          "python",
+          "go"
+        ],
+        "audit": true,
+        "calls": 289,
+        "sessions": 45,
+        "differences": [],
+        "coverage_gaps": [],
+        "pending": [
+          {
+            "id": "nobank:update_memory",
+            "why": "P5-DV-19: waits for P2.30b"
+          },
+          {
+            "id": "nobank:invalidate_memory",
+            "why": "P5-DV-19: waits for P2.30b"
+          },
+          {
+            "id": "memory-update",
+            "why": "P5-DV-19: waits for P2.30b"
+          },
+          {
+            "id": "memory-update-missing",
+            "why": "P5-DV-19: waits for P2.30b"
+          },
+          {
+            "id": "memory-invalidate",
+            "why": "P5-DV-19: waits for P2.30b"
+          },
+          {
+            "id": "memory-restore",
+            "why": "P5-DV-19: waits for P2.30b"
+          },
+          {
+            "id": "memory-invalidate-missing",
+            "why": "P5-DV-19: waits for P2.30b"
+          }
+        ],
+        "audit_rows": 207,
+        "excluded_texts": {
+          "invalid:retain": "P5-D9",
+          "invalid:sync_retain": "P5-D9",
+          "invalid:recall": "P5-D9",
+          "invalid:reflect": "P5-D9",
+          "invalid:list_mental_models": "P5-D9",
+          "invalid:get_mental_model": "P5-D9",
+          "invalid:create_mental_model": "P5-D9",
+          "invalid:update_mental_model": "P5-D9",
+          "invalid:delete_mental_model": "P5-D9",
+          "invalid:refresh_mental_model": "P5-D9",
+          "invalid:clear_mental_model": "P5-D9",
+          "invalid:list_directives": "P5-D9",
+          "invalid:create_directive": "P5-D9",
+          "invalid:delete_directive": "P5-D9",
+          "invalid:list_memories": "P5-D9",
+          "invalid:get_memory": "P5-D9",
+          "invalid:update_memory": "P5-D9",
+          "invalid:invalidate_memory": "P5-D9",
+          "invalid:list_documents": "P5-D9",
+          "invalid:get_document": "P5-D9",
+          "invalid:delete_document": "P5-D9",
+          "invalid:list_operations": "P5-D9",
+          "invalid:get_operation": "P5-D9",
+          "invalid:cancel_operation": "P5-D9",
+          "invalid:list_tags": "P5-D9",
+          "invalid:update_bank": "P5-D9",
+          "invalid:clear_memories": "P5-D9",
+          "invalid:search_pages": "P5-D9",
+          "invalid:get_page": "P5-D9",
+          "invalid:create_page_folder": "P5-D9",
+          "invalid:create_page": "P5-D9",
+          "invalid:update_page_node": "P5-D9",
+          "invalid:delete_page_node": "P5-D9",
+          "recall-bad-group": "P5-DV-14",
+          "recall-window-inverted": "P5-DV-14",
+          "recall-bad-scores": "P5-DV-14"
+        },
+        "coverage": {
+          "cancel_operation": {
+            "invalid": 1,
+            "engine": 4,
+            "notfound": 2,
+            "ok": 1
+          },
+          "clear_memories": {
+            "invalid": 1,
+            "engine": 1,
+            "ok": 5
+          },
+          "clear_mental_model": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 2,
+            "ok": 1
+          },
+          "create_directive": {
+            "invalid": 1,
+            "engine": 2,
+            "ok": 3
+          },
+          "create_mental_model": {
+            "invalid": 2,
+            "engine": 7,
+            "ok": 3
+          },
+          "create_page": {
+            "invalid": 1,
+            "engine": 4,
+            "ok": 4,
+            "notfound": 1
+          },
+          "create_page_folder": {
+            "invalid": 1,
+            "engine": 1,
+            "ok": 3,
+            "notfound": 1
+          },
+          "delete_bank": {
+            "engine": 1,
+            "ok": 2
+          },
+          "delete_directive": {
+            "invalid": 1,
+            "engine": 2,
+            "notfound": 2,
+            "ok": 1
+          },
+          "delete_document": {
+            "invalid": 1,
+            "engine": 1,
+            "ok": 4
+          },
+          "delete_mental_model": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 2,
+            "ok": 1
+          },
+          "delete_page_node": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 2,
+            "ok": 1
+          },
+          "get_bank": {
+            "engine": 1,
+            "notfound": 2,
+            "ok": 3
+          },
+          "get_document": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 2,
+            "ok": 3
+          },
+          "get_knowledge_base_tree": {
+            "ok": 1
+          },
+          "get_memory": {
+            "invalid": 1,
+            "engine": 2,
+            "notfound": 2,
+            "ok": 2
+          },
+          "get_mental_model": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 6
+          },
+          "get_operation": {
+            "invalid": 1,
+            "engine": 3,
+            "notfound": 3,
+            "ok": 6
+          },
+          "get_page": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 2,
+            "ok": 1
+          },
+          "get_page_tree": {
+            "engine": 1,
+            "notfound": 1,
+            "ok": 2
+          },
+          "invalidate_memory": {
+            "invalid": 1,
+            "engine": 1
+          },
+          "list_directives": {
+            "invalid": 2,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 3
+          },
+          "list_documents": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 4
+          },
+          "list_memories": {
+            "invalid": 3,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 7
+          },
+          "list_mental_models": {
+            "invalid": 2,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 4
+          },
+          "list_operations": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 6
+          },
+          "list_tags": {
+            "invalid": 2,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 3
+          },
+          "recall": {
+            "invalid": 1,
+            "engine": 7,
+            "notfound": 1,
+            "ok": 18
+          },
+          "reflect": {
+            "invalid": 1,
+            "engine": 2,
+            "ok": 6
+          },
+          "refresh_mental_model": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 2,
+            "ok": 2
+          },
+          "retain": {
+            "invalid": 1,
+            "engine": 4,
+            "ok": 6
+          },
+          "search_pages": {
+            "invalid": 1,
+            "engine": 1,
+            "notfound": 1,
+            "ok": 3
+          },
+          "sync_retain": {
+            "invalid": 1,
+            "engine": 4,
+            "ok": 8
+          },
+          "update_bank": {
+            "invalid": 1,
+            "engine": 4,
+            "ok": 7
+          },
+          "update_memory": {
+            "invalid": 1,
+            "engine": 1
+          },
+          "update_mental_model": {
+            "invalid": 1,
+            "engine": 2,
+            "notfound": 3,
+            "ok": 3
+          },
+          "update_page_node": {
+            "invalid": 1,
+            "engine": 4,
+            "notfound": 3,
+            "ok": 3
+          }
+        },
+        "ok": true
+      }
+    }
+  ]
+}

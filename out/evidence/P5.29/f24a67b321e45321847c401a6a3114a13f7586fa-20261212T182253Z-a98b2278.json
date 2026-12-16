@@ -1,0 +1,36 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.29",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/p5/mcp-e2e.sh",
+    "--front",
+    "--out",
+    "runs/p5/mcp-e2e-front"
+  ],
+  "cwd": ".",
+  "head": "f24a67b321e45321847c401a6a3114a13f7586fa",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "hindsight-api",
+    "out/"
+  ],
+  "head_end": "f24a67b321e45321847c401a6a3114a13f7586fa",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "hindsight-api",
+    "out/"
+  ],
+  "start": "2026-12-12T18:22:53Z",
+  "end": "2026-12-12T18:29:28Z",
+  "duration_s": 395,
+  "exit_code": 0,
+  "output_lines": 19,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 73944, \"since\": \"2026-12-12T19:22:52+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hsrun run --server go --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hindsight-api --invariants-each-step --profile exact-queue-consol\"}\nheavy:   token 1: {\"pid\": 75457, \"since\": \"2026-12-12T19:22:24+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hindsight-api --queries testdata/recall/queries/public.jsonl --out\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 73777, \"since\": \"2026-12-12T19:23:00+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/gates/phase5a.sh --only G5.3\"}\nheavy:   token 1: {\"pid\": 75457, \"since\": \"2026-12-12T19:22:24+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hindsight-api --queries testdata/recall/queries/public.jsonl --out\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 73777, \"since\": \"2026-12-12T19:23:00+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/gates/phase5a.sh --only G5.3\"}\nheavy:   token 1: {\"pid\": 79132, \"since\": \"2026-12-12T19:25:32+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hsrun recall-compare --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/c1acd598c8bf8c0541891234/hindsight-api --queries testdata/recall/queries/public.jsonl --out\"}\nheavy: token 1 acquired after 376 s\npair: side A python http://127.0.0.1:53750 (db postgresql://hindsight@127.0.0.1:53728/hindsight)\npair: side B go http://127.0.0.1:53808 (db postgresql://hindsight@127.0.0.1:53799/hindsight)\nmcp-e2e hsfront: ============================== 4 passed in 3.77s ===============================\n{\n  \"mcp_requests\": 137,\n  \"not_replayed\": 0\n}\ntrue\npair: exit 0, 12 s (/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/runs/p5/mcp-e2e-front/pair/pair.json)\n",
+  "summaries": []
+}

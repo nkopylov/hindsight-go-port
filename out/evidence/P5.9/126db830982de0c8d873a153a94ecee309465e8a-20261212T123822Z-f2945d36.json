@@ -1,0 +1,42 @@
+{
+  "schema": "evidence/1",
+  "task": "P5.9",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "go",
+    "test",
+    "-tags",
+    "oracle",
+    "./internal/prompts/delta",
+    "-run",
+    "TestOracle/(DeltaPrompt|RetractionPrompt)",
+    "-oracle.n=100000",
+    "-count=1",
+    "-timeout",
+    "90m",
+    "-v"
+  ],
+  "cwd": ".",
+  "head": "126db830982de0c8d873a153a94ecee309465e8a",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    "out/"
+  ],
+  "head_end": "126db830982de0c8d873a153a94ecee309465e8a",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    "out/"
+  ],
+  "start": "2026-12-12T12:38:22Z",
+  "end": "2026-12-12T12:56:26Z",
+  "duration_s": 1084,
+  "exit_code": 0,
+  "output_lines": 22,
+  "output_tail": "heavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 94555, \"since\": \"2026-12-12T13:38:21+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/671159cbabdcd2d41fa1489f/hsrun repeat --server python --runs 2 --profile exact-retain-mock --drop-pgdata --scenario R19-append-sync --out out/mock/R19-append-sync/py --cache /Users/dev/.cache/hindsight-go-port/runcache\"}\nheavy:   token 1: {\"pid\": 93939, \"since\": \"2026-12-12T13:35:53+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/p3/gate.sh public\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 95323, \"since\": \"2026-12-12T13:38:36+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"bash -c lockrun \\\"$bins/.lock-$k\\\" bash -c build_locked\"}\nheavy:   token 1: {\"pid\": 93939, \"since\": \"2026-12-12T13:35:53+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/p3/gate.sh public\"}\nheavy: all 2 tokens busy, waiting; holders:\nheavy:   token 0: {\"pid\": 96779, \"since\": \"2026-12-12T13:38:41+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/671159cbabdcd2d41fa1489f/hsrun run --server go --go-bin /Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/out/bin/671159cbabdcd2d41fa1489f/hindsight-api --profile exact-retain-mock --drop-pgdata --scenari\"}\nheavy:   token 1: {\"pid\": 93939, \"since\": \"2026-12-12T13:35:53+0100\", \"cwd\": \"/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial\", \"cmd\": \"scripts/p3/gate.sh public\"}\nheavy: token 0 acquired after 26 s\n=== RUN   TestOracle\n=== RUN   TestOracle/DeltaPrompt\n    oracle_test.go:220: oracle seed 12814994300405355139 (repeat with -oracle.seed=12814994300405355139)\n    oracle_test.go:247: 100000 cases, 0 mismatches (go stats {\"exceeded\":23270,\"near\":5543,\"output\":66525,\"truncated\":26134})\n=== RUN   TestOracle/RetractionPrompt\n    oracle_test.go:220: oracle seed 8403083288082141851 (repeat with -oracle.seed=8403083288082141851)\n    oracle_test.go:247: 100000 cases, 0 mismatches (go stats {\"output\":66547,\"truncated\":43533})\n--- PASS: TestOracle (1057.45s)\n    --- PASS: TestOracle/DeltaPrompt (473.03s)\n    --- PASS: TestOracle/RetractionPrompt (582.34s)\nPASS\nok  \tgithub.com/nkopylov/hindsight-go-port/internal/prompts/delta\t1058.098s\n",
+  "summaries": []
+}
