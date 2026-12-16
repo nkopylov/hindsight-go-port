@@ -17,7 +17,8 @@
 #                          [--out DIR] [--keep]
 #
 # --twice runs every gate a second time and compares the two summaries. HS_NO_CACHE=1 turns the result caches off
-# (acceptance runs). --jobs 2 runs two lanes at once. One phase2.sh per checkout at a time: G2.2 and G2.4 write the
+# (acceptance runs). --jobs 2 runs two lanes at once; G2.6 runs alone after them, as its runs are timed on the real
+# clock. One phase2.sh per checkout at a time: G2.2 and G2.4 write the
 # fixed directories out/phase2-fuzz, out/phase2-goldens and out/replay.
 # Output: DIR/pass-<n>/<gate>.{log,json,detail} and <gate>/ (default DIR runs/phase2/gate), DIR/summary.json.
 # Exit 0 only if every selected gate is green in every pass, the summaries are equal and HEAD did not move.
@@ -41,9 +42,9 @@ while [ $# -gt 0 ]; do
 	shift
 done
 case $jobs in 1 | 2) ;; *) echo "phase2: --jobs is 1 or 2" >&2; exit 2 ;; esac
-lane1=(build G2.1 G2.6 G2.3)
-lane2=(G2.4 G2.2)
-[ "$full" -eq 0 ] || lane2+=(G2.1-anthropic G2.1-gemini)
+lane1=(build G2.1 G2.4 G2.3)
+lane2=(G2.2)
+[ "$full" -eq 0 ] || { lane1+=(G2.1-gemini); lane2+=(G2.1-anthropic); }
 [ "$private" -eq 0 ] || lane2+=(G2.4-private)
 order=(build G2.1 G2.1-anthropic G2.1-gemini G2.2 G2.3 G2.4 G2.4-private G2.6 G2.5)
 /bin/rm -rf "$out"
@@ -169,6 +170,7 @@ for n in $(seq $passes); do
 	else
 		lane "${lane1[@]}" "${lane2[@]}"
 	fi
+	run_gate G2.6
 	run_gate G2.5
 	results=()
 	for g in "${order[@]}"; do [ ! -f "$pass/$g.json" ] || results+=("$pass/$g.json"); done
