@@ -25,8 +25,8 @@ bank=family
 pids=()
 
 cleanup() {
-	for p in "${pids[@]}"; do kill "$p" 2>/dev/null || true; done
-	for p in "${pids[@]}"; do wait "$p" 2>/dev/null || true; done
+	for p in ${pids[@]+"${pids[@]}"}; do kill "$p" 2>/dev/null || true; done
+	for p in ${pids[@]+"${pids[@]}"}; do wait "$p" 2>/dev/null || true; done
 	if [ -n "$keep" ]; then
 		echo "rehearse: kept $out and pg0 instance $instance (drop it: $pg0cli drop --force --name $instance)"
 	else
