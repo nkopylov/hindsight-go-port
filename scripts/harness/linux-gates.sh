@@ -2,7 +2,8 @@
 # Later-phase gates (phase5.sh, phase4.sh, scripts/p3/gate.sh) in one long-lived ubuntu:24.04 container on this
 # Mac (OrbStack), with the server's platform facts where they matter: glibc, UTC, Ubuntu's own CPython 3.12.3 for
 # .venv-ref (prod's venv interpreter; uv's aarch64 3.12.3 hashes str with fnv, P3.22), PG 18.7/pgvector 0.8.7 from
-# pg0. linux/arm64 by default: Rosetta is off in OrbStack, so linux/amd64 runs under qemu at about 1/10 speed.
+# pg0. --init reaps the postmasters pg0 daemonizes (pg0 stop waits for their pid). linux/arm64 by default: Rosetta is
+# off in OrbStack, so linux/amd64 runs under qemu at about 1/10 speed.
 #   linux-gates.sh up [--rev REV] [--platform linux/arm64|linux/amd64]  clean clone of REV, container, toolchains
 #   linux-gates.sh run --out DIR -- <command...>  runs <command> in the container's work tree as user hs with
 #                                                 HS_NO_CACHE=1; copies its gate records (no pgdata) into DIR
@@ -14,7 +15,7 @@ src=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$src"
 name=${HS_LINUX_CONTAINER:-hs-linux-gates}
 base=$src/runs/linux-gates
-usage() { sed -n '2,11p' "$0" >&2; exit 2; }
+usage() { sed -n '2,12p' "$0" >&2; exit 2; }
 [ $# -gt 0 ] || usage
 cmd=$1
 shift
@@ -43,7 +44,7 @@ up)
 	/bin/rm -f "$(git -C "$base/clone/reference" rev-parse --path-format=absolute --git-path objects/info/alternates)"
 	echo "$sha" >"$base/rev"
 	docker rm -f "$name" >/dev/null 2>&1 || true
-	docker run -d --name "$name" --platform "$platform" --shm-size 2g \
+	docker run -d --init --name "$name" --platform "$platform" --shm-size 2g \
 		-v "$base/clone:/src:ro" -v "$base:/out" \
 		-v "$src/runs/cache/flashrank:/cache/flashrank:ro" -v "$src/runs/cache/snapshots:/cache/snapshots:ro" \
 		ubuntu:24.04 sleep infinity >/dev/null
