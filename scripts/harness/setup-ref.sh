@@ -70,6 +70,12 @@ fi
 log "reference patches"
 scripts/harness/apply-refpatches.sh
 
+# 2c. Bytecode compiled at PYTHONHASHSEED=0: a set literal is marshalled in the compiling process's iteration
+# order, and that order decides the set's own order when the module loads (H-69).
+log "bytecode (PYTHONHASHSEED=0)"
+PYTHONHASHSEED=0 "$py" -s -P -m compileall -q -f -j 0 "$site" >"$scratch/compileall.log" 2>&1 ||
+	log "compileall: some files did not compile (see $scratch/compileall.log)"
+
 # 3. Postgres 18.7 + pgvector 0.8.7: let pg0 unpack its bundle once, the harness runs bin/postgres itself.
 pgbin=$HOME/.pg0/installation/18.7.0/bin
 if [ -n "${HSREF_PG_BIN:-}" ]; then

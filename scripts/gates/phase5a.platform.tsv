@@ -1,0 +1,7 @@
+# Phase-5A replay scenarios (scripts/gates/phase5a.sh, G5.3) whose Mac cassette does not replay on another platform.
+# On that platform G5.3 first records the scenario again with Python against its scripted stub
+# (harness/scripted/record.sh, into the gate's directory; harness/scripted/check.py must confirm the scripted
+# branch), then replays Python and Go strictly against that cassette and compares them. Only scripted scenarios.
+# Tab-separated.
+# id	platform (uname -s, lower case)	deviation	reason
+R10	linux	H-68	the map batches follow the order of near-tied semantic scores, and pgvector's float32 last bits differ on Linux (H-31)

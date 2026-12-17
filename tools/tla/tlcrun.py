@@ -463,7 +463,8 @@ def main():
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--check-expected")
     ap.add_argument("--workers", default=os.environ.get("TLC_WORKERS", "auto"))
-    ap.add_argument("--timeout-min", type=float, default=30)
+    ap.add_argument("--timeout-min", type=float, default=float(os.environ.get("TLC_TIMEOUT_MIN") or 30),
+                    help="per-cfg limit unless the cfg sets its own (also TLC_TIMEOUT_MIN)")
     ap.add_argument("--out", default=os.path.join(ROOT, "out", "tla"))
     ap.add_argument("--nightly", action="store_true", help="the cfgs of tools/tla/nightly.txt")
     ap.add_argument("--skip-nightly", action="store_true", default=os.environ.get("HS_TLC_SKIP_NIGHTLY") == "1",

@@ -6,7 +6,9 @@
 #   G5.3  strict replay R01..R21 S20 N02, Python and Go, hsrun compare green, invariants after every step. A scenario listed in
 #         scripts/gates/phase5a.pending.tsv waits for a later task; it must instead pass in the D14 hybrid
 #         topology (hsrun --server hybrid) with no difference from Python but the doubled startup probes (H-38).
-#         A pending scenario whose Go replay turns green fails the gate until its row is removed.
+#         A pending scenario whose Go replay turns green fails the gate until its row is removed. A scenario listed
+#         for this platform in scripts/gates/phase5a.platform.tsv is first recorded again with Python against its
+#         scripted stub, and both servers replay that cassette.
 #   G5.10 golangci-lint and go test -race on the narrowed package set
 #   G5.3p (--private, P5.15m, MAC-ONLY) strict replay of the private cassette N04 (reflect ru/de on bank family,
 #         recorded by scripts/p5/record-private.sh, never committed), Python and Go: hsrun compare green, 0 misses.
@@ -43,6 +45,8 @@ want() { [[ ",$only," == *",$1,"* ]]; }
 
 bin=$out/bin
 pending=scripts/gates/phase5a.pending.tsv
+platform=scripts/gates/phase5a.platform.tsv
+os=$(uname -s | tr '[:upper:]' '[:lower:]')
 heavy=scripts/harness/heavy.sh
 gotest=("$heavy" -- go test -p 3 -count=1)
 mkdir -p "$out" "$bin"
@@ -122,6 +126,7 @@ if want G5.3; then
   runcache_pick "${ids[@]}"
   failed=()
   pend=()
+  rerec=()
   for id in "${ids[@]}"; do
     if ls corpus/p5/"$id"-*.yaml >/dev/null 2>&1; then
       scen=$(basename "$(ls corpus/p5/"$id"-*.yaml)" .yaml)
@@ -129,6 +134,17 @@ if want G5.3; then
     else
       scen=$(basename "$(ls corpus/synthetic/"$id"-*.yaml)" .yaml)
       rec=recordings
+    fi
+    row=$(awk -F'\t' -v s="$id" -v o="$os" '!/^#/ && $1 == s && $2 == o {print $3}' "$platform")
+    if [ -n "$row" ]; then
+      rec=$d/cassettes
+      if ! HSRUN=$hsrun P5_RECORDINGS=$rec P5_RECORD_OUT=$d/record "$heavy" -- harness/scripted/record.sh "$id" >"$d/record-$scen.log" 2>&1 ||
+        ! harness/systest/.venv/bin/python -I harness/scripted/check.py --runs "$d/record/$scen" "$id" >>"$d/record-$scen.log" 2>&1; then
+        failed+=("$id")
+        echo "$scen: FAILED the $os recording of $row (log $d/record-$scen.log)" >>"$d/replay.txt"
+        continue
+      fi
+      rerec+=("$id")
     fi
     reason=$(awk -F'\t' -v s="$id" '!/^#/ && $1 == s {print $2 ": " $3}' "$pending")
     run() { rc_flags=(); case $1 in python | go) runcache_flags "$id" ;; hybrid) runcache_hybrid_flags "$id" ;; esac; "$heavy" -- "$hsrun" run --server "$1" --go-bin "$bin/hindsight-api" --front-bin "$bin/hsfront" --profile exact \
@@ -138,7 +154,7 @@ if want G5.3; then
     run go && "$hsrun" compare "$d/python/$scen" "$d/go/$scen" >"$d/compare-go-$scen.log" 2>&1 && go_green=1
     if [ -z "$reason" ]; then
       if [ $go_green = 1 ]; then
-        echo "$scen: green" >>"$d/replay.txt"
+        echo "$scen: green${row:+ on the cassette recorded on $os ($row)}" >>"$d/replay.txt"
       else
         failed+=("$id")
         echo "$scen: FAILED go replay or compare (logs $d/go-$scen.log, $d/compare-go-$scen.log)" >>"$d/replay.txt"
@@ -170,11 +186,11 @@ if want G5.3; then
   done
   cat "$d/replay.txt"
   if [ ${#failed[@]} -eq 0 ]; then
-    result G5.3 pass "$((${#ids[@]} - ${#pend[@]})) green on Go, ${#pend[@]} pending and green in the hybrid (${pend[*]-none})"
+    result G5.3 pass "$((${#ids[@]} - ${#pend[@]})) green on Go, ${#pend[@]} pending and green in the hybrid (${pend[*]-none})$([ ${#rerec[@]} -eq 0 ] || echo "; recorded again on $os: ${rerec[*]}")"
   else
     result G5.3 fail "failed: ${failed[*]} (see $d/replay.txt)"
   fi
-  [ "$keep" -eq 1 ] || /bin/rm -rf "$d/python" "$d/go" "$d/hybrid"
+  [ "$keep" -eq 1 ] || /bin/rm -rf "$d/python" "$d/go" "$d/hybrid" "$d/cassettes" "$d/record"
 fi
 
 if want G5.3p; then
