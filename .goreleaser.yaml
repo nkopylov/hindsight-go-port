@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+version: 2
+
+project_name: hindsight-go-port
+
+before:
+  hooks:
+    - go mod download
+
+builds:
+  - &server
+    id: hindsight-api
+    main: ./cmd/hindsight-api
+    binary: hindsight-api
+    env:
+      - CGO_ENABLED=0
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X github.com/nkopylov/hindsight-go-port/internal/version.Build={{ .Version }}
+    goos: [linux, darwin]
+    goarch: [amd64, arm64]
+  - <<: *server
+    id: hindsight-admin
+    main: ./cmd/hindsight-admin
+    binary: hindsight-admin
+  - <<: *server
+    id: hsfront
+    main: ./cmd/hsfront
+    binary: hsfront
+  # The fake LLM goes into the container image only, for `docker compose --profile demo`.
+  - <<: *server
+    id: hsfakellm
+    main: ./cmd/hsfakellm
+    binary: hsfakellm
+    goos: [linux]
+
+archives:
+  - ids: [hindsight-api, hindsight-admin, hsfront]
+    formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - NOTICE.md
+      - README.md
+
+checksum:
+  name_template: checksums.txt
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-next"
+
+changelog:
+  use: git
+  sort: asc
+  filters:
+    exclude:
+      - "^Merge "
+
+dockers_v2:
+  - images:
+      - ghcr.io/nkopylov/hindsight-go-port
+    ids: [hindsight-api, hindsight-admin, hsfakellm]
+    tags:
+      - "{{ .Version }}"
+      - "v{{ .Major }}.{{ .Minor }}"
+      - "{{ if not .Prerelease }}latest{{ end }}"
+    platforms:
+      - linux/amd64
+      - linux/arm64
+    labels:
+      org.opencontainers.image.title: hindsight-go-port
+      org.opencontainers.image.description: Unofficial Go port of the Hindsight agent memory server (HTTP API and MCP)
+      org.opencontainers.image.source: https://github.com/nkopylov/hindsight-go-port
+      org.opencontainers.image.url: https://github.com/nkopylov/hindsight-go-port
+      org.opencontainers.image.licenses: MIT
+      org.opencontainers.image.version: "{{ .Version }}"
+      org.opencontainers.image.revision: "{{ .FullCommit }}"
+      org.opencontainers.image.created: "{{ .Date }}"
+    annotations:
+      org.opencontainers.image.description: Unofficial Go port of the Hindsight agent memory server (HTTP API and MCP)
+      org.opencontainers.image.source: https://github.com/nkopylov/hindsight-go-port
+      org.opencontainers.image.licenses: MIT
+
+release:
+  github:
+    owner: nkopylov
+    name: hindsight-go-port

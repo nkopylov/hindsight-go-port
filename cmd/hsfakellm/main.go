@@ -16,6 +16,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -24,7 +25,8 @@ import (
 )
 
 func main() {
-	port := flag.Int("port", 0, "port on 127.0.0.1 (0 picks a free one)")
+	host := flag.String("host", "127.0.0.1", "address to listen on")
+	port := flag.Int("port", 0, "port (0 picks a free one)")
 	fault := flag.String("fault", "", "fault for every chat request without its own: <mode>[:always|:N|:<ms> for slow] (modes: malformed truncated wrong_schema drifted_keys empty prose context_length slow timeout 429 http<code>)")
 	slow := flag.Duration("slow-delay", 2*time.Second, "delay of the slow fault without a param")
 	hang := flag.Duration("max-hang", 10*time.Minute, "longest a timeout fault holds a request")
@@ -45,7 +47,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("hsfakellm: %v", err)
 	}
-	ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", *port))
+	ln, err := net.Listen("tcp", net.JoinHostPort(*host, strconv.Itoa(*port)))
 	if err != nil {
 		log.Fatalf("hsfakellm: %v", err)
 	}

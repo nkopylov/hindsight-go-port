@@ -5,6 +5,7 @@
 coverage.*
 .env
 .env.*
+!.env.example
 /.venv/
 __pycache__/
 # personal data never goes into git: real-bank corpus, its recordings and dumps
