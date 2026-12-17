@@ -2,7 +2,7 @@
 
 ## Hindsight
 
-This project is a port of Hindsight (https://github.com/vectorize-io/hindsight),
+This project is a port of Hindsight (https://github.com/hindsightai/hindsight),
 `hindsight-api-slim` 1.3.0, commit 47831d5c39010a5c30e9ac2aa16145f7048e930f.
 LLM prompts, schema and API contract are taken from it unchanged.
 

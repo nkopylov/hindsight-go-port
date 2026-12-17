@@ -10,7 +10,7 @@ impact. Leave out real memory content and keys.
 You get an answer within 7 days. A fix is released before the advisory is published.
 
 If the same problem exists in the Python original, report it to
-[Hindsight](https://github.com/vectorize-io/hindsight/security) as well: the port follows its
+[Hindsight](https://github.com/hindsightai/hindsight/security) as well: the port follows its
 behaviour, and both should be fixed together.
 
 ## Supported versions

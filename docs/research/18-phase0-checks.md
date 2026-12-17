@@ -58,7 +58,7 @@ Claims in notes 01–16 that the delta changes:
    47831d5 bytes are the same, so prod prompts are unaffected, but Go must **not** implement or read the knob and
    the golden matrix has no "neighbours" axis.
 3. **OpenRouter headers (08 §3.1; 14 §7.3 key note).** **Changed.** 1.3.0 `openai_compatible_headers.py` has only
-   `with_openai_compatible_user_agent`; no `HTTP-Referer: https://github.com/vectorize-io/hindsight` /
+   `with_openai_compatible_user_agent`; no `HTTP-Referer: https://github.com/hindsightai/hindsight` /
    `X-OpenRouter-Title: Hindsight` are added. Prod (provider `openrouter`) sends `User-Agent` +
    `LLM_DEFAULT_HEADERS` + SDK headers only. Headers are not part of the replay key (14 §7.3), so recordings are
    unaffected; a Go wire-header golden must not include them.
