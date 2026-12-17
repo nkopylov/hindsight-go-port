@@ -39,6 +39,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/queue"
 	retainruntime "github.com/nkopylov/hindsight-go-port/internal/retain/runtime"
 	storepg "github.com/nkopylov/hindsight-go-port/internal/store/pg"
+	"github.com/nkopylov/hindsight-go-port/internal/version"
 	"github.com/nkopylov/hindsight-go-port/internal/webhooks"
 	"github.com/nkopylov/hindsight-go-port/internal/worker"
 )
@@ -96,6 +97,7 @@ func run(args, environ []string, stderr io.Writer) int {
 		return 2
 	}
 	slog.SetDefault(slog.New(slog.NewTextHandler(stderr, &slog.HandlerOptions{Level: slogLevel(o.logLevel)})))
+	slog.Info(fmt.Sprintf("hindsight-go-port %s (Hindsight API %s)", version.Build, version.API))
 	_, stopDebug, err := startDebug(environ)
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %s: %v\n", envDebugAddr, err)

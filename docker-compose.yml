@@ -1,0 +1,62 @@
+# Real provider: cp .env.example .env, fill it in, then `docker compose up -d`.
+# No key: `docker compose --profile demo up -d` answers with the deterministic fake LLM (no .env needed).
+name: hindsight-go-port
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.7-pg18
+    environment:
+      POSTGRES_USER: hindsight
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hindsight}
+      POSTGRES_DB: hindsight
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U hindsight -d hindsight"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  hindsight:
+    image: ghcr.io/nkopylov/hindsight-go-port:${HINDSIGHT_VERSION:-latest}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HINDSIGHT_API_DATABASE_URL: postgresql://hindsight:${POSTGRES_PASSWORD:-hindsight}@db:5432/hindsight?sslmode=disable
+      HINDSIGHT_API_WORKER_ID: hindsight
+      HINDSIGHT_API_LLM_PROVIDER: ${HINDSIGHT_API_LLM_PROVIDER:-openai}
+      HINDSIGHT_API_LLM_BASE_URL: ${HINDSIGHT_API_LLM_BASE_URL:-http://fakellm:18080/v1}
+      HINDSIGHT_API_LLM_API_KEY: ${HINDSIGHT_API_LLM_API_KEY:-demo}
+      HINDSIGHT_API_EMBEDDINGS_PROVIDER: ${HINDSIGHT_API_EMBEDDINGS_PROVIDER:-openai}
+      HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL: ${HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL:-http://fakellm:18080/v1}
+      HINDSIGHT_API_RERANKER_PROVIDER: ${HINDSIGHT_API_RERANKER_PROVIDER:-rrf}
+    ports:
+      - "${HINDSIGHT_PORT:-8888}:8888"
+    depends_on:
+      db:
+        condition: service_healthy
+      fakellm:
+        condition: service_healthy
+        required: false
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8888/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 10s
+    restart: unless-stopped
+
+  fakellm:
+    profiles: [demo]
+    image: ghcr.io/nkopylov/hindsight-go-port:${HINDSIGHT_VERSION:-latest}
+    entrypoint: ["/usr/local/bin/hsfakellm", "-host", "0.0.0.0", "-port", "18080", "-reflect"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "--post-data", '{"model":"m","input":"ping"}', "http://127.0.0.1:18080/v1/embeddings"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  pgdata:

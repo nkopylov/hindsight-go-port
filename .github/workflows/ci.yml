@@ -32,6 +32,10 @@ jobs:
           version: v2.15.0
       - name: shellcheck (deploy kit)
         run: shellcheck -S warning $(git ls-files 'deploy/*.sh' 'deploy/**/*.sh')
+      - uses: goreleaser/goreleaser-action@v7
+        with:
+          version: "~> v2"
+          args: check
 
   test:
     runs-on: ubuntu-latest
