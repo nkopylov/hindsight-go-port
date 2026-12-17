@@ -6,8 +6,9 @@ scifact: baselines/go/scifact.json (seed-then-recall.py, 5 seedings): the median
     least the minimum of Python over the same seedings for nDCG@10, MAP@10 and Recall@10; every seeding clean.
 recall-cases: baselines/go/recall-cases.json: on every seeding Go passes every case that Python passed in all
     runs (the prod runs of P0.25b and the Python side of every P6.15 seeding).
-amb-locomo, amb-longmemeval, evals-retain, evals-consolidation: pending until their baselines/go file exists
-    (paid runs, P6.15b).
+amb-locomo, amb-longmemeval: baselines/go/<part>.json against the Python rerun baselines/python-1.3.0/<part>-p6.json
+    (same AMB sha, models and units, both within 48 h): Go accuracy is at least the lower bound of Python's 95% CI.
+evals-retain, evals-consolidation: pending until their baselines/go file exists (paid runs, P6.15b).
 Writes DIR/report.json (default out/p6/quality); --go-dir and --py-dir replace baselines/go and
 baselines/python-1.3.0. Exit 0: every selected part passes; 1: a part fails; 3: no failure, a part pending.
 """
@@ -18,6 +19,7 @@ import argparse
 import json
 import statistics
 import sys
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,7 +27,9 @@ GO = ROOT / "baselines" / "go"
 PY = ROOT / "baselines" / "python-1.3.0"
 SEEDS = 5
 SCIFACT_METRICS = {"ndcg@10": ("ndcg", "10"), "map@10": ("map", "10"), "recall@10": ("recall", "10")}
-PAID = ("amb-locomo", "amb-longmemeval", "evals-retain", "evals-consolidation")
+AMB = ("amb-locomo", "amb-longmemeval")
+PAID = (*AMB, "evals-retain", "evals-consolidation")
+AMB_WINDOW_HOURS = 48
 PARTS = ("scifact", "recall-cases", *PAID)
 
 
@@ -74,6 +78,32 @@ def recall_cases(go_dir: Path, py_dir: Path) -> dict:
             "python_runs": {"p0.25b_prod": len(p0), "p6.15": len(doc["seeds"])}, "per_seed": per_seed}
 
 
+def amb(part: str, go_dir: Path, py_dir: Path) -> dict:
+    if not (go_dir / f"{part}.json").exists():
+        return paid(part, go_dir)
+    go, py = load(go_dir / f"{part}.json"), load(py_dir / f"{part}-p6.json")
+    failed = [f"{k} differs: Go {go[k]!r}, Python {py[k]!r}" for k in ("amb_sha", "models", "units", "dataset", "split")
+              if go[k] != py[k]]
+    times = [t for d in (go, py) for t in (d.get("window_utc") or [])]
+    if len(times) != 4:
+        failed.append("window_utc missing")
+    else:
+        hours = (max(map(datetime.fromisoformat, times)) - min(map(datetime.fromisoformat, times))).total_seconds() / 3600
+        if hours > AMB_WINDOW_HOURS:
+            failed.append(f"Go and Python runs span {hours:.1f} h > {AMB_WINDOW_HOURS} h")
+    g, p = go["overall"], py["overall"]
+    lower = p["ci95_bootstrap"][0]
+    if g["questions"] != p["questions"]:
+        failed.append(f"{g['questions']} Go questions, {p['questions']} Python")
+    if g["accuracy"] < lower:
+        failed.append(f"Go accuracy {g['accuracy']:.4f} < Python CI95 lower bound {lower:.4f}")
+    py_q = {q["id"]: q["correct"] for q in py["questions"]}
+    agree = sum(1 for q in go["questions"] if py_q.get(q["id"]) == q["correct"])
+    return {"status": "fail" if failed else "pass", "failures": failed,
+            "go": g, "python": p, "python_ci95_lower": lower,
+            "agreement": {"questions": len(go["questions"]), "same_verdict": agree}}
+
+
 def paid(part: str, go_dir: Path) -> dict:
     if not (go_dir / f"{part}.json").exists():
         return {"status": "pending", "failures": [], "reason": f"baselines/go/{part}.json missing: a paid run that "
@@ -95,7 +125,9 @@ def main() -> int:
     report = {}
     for part in parts:
         try:
-            if part in PAID:
+            if part in AMB:
+                report[part] = amb(part, go, py)
+            elif part in PAID:
                 report[part] = paid(part, go)
             else:
                 report[part] = {"scifact": scifact, "recall-cases": recall_cases}[part](go, py)

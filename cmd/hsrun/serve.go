@@ -29,7 +29,8 @@ import (
 // probes) go to the corpus' _startup fixture. The command after "--" runs with HSRUN_API_URL and
 // HSRUN_DATABASE_URL set and without the upstream key in its env; the server is stopped when it exits.
 // With --go-bin a Go server without a worker also runs on the same database (HSRUN_GO_API_URL), for a
-// client that seeds through Python and reads through both (plan P6.15, DV6-06).
+// client that seeds through Python and reads through both (plan P6.15, DV6-06). With --server go the Go
+// binary is the only server, worker on (plan P6.15 AMB).
 
 // serveGoWorker is the worker id of serve's Go server; its worker is off, the id only keeps it apart.
 const serveGoWorker = "hsrun-serve-go"
@@ -43,6 +44,7 @@ type serveRun struct {
 	Overrides map[string]string `json:"overrides,omitempty"`
 	Restore   string            `json:"restore,omitempty"`
 	GoBin     string            `json:"go_bin,omitempty"`
+	Server    string            `json:"server,omitempty"`
 	Command   []string          `json:"command"`
 	ExitCode  int               `json:"exit_code"`
 	Seconds   float64           `json:"seconds"`
@@ -82,6 +84,7 @@ func serveCmd(args []string) error {
 	locale := fs.String("pg-locale", "en_US.UTF-8", "initdb locale")
 	restore := fs.String("restore", "", "pg_dump -Fc archive restored into the fresh database before the server starts (hsrun pg-dump)")
 	goBin := fs.String("go-bin", "", "also run this Go server binary on the same database, its worker off (HSRUN_GO_API_URL)")
+	server := fs.String("server", kindPython, "python | go: the server at HSRUN_API_URL (go: --go-bin alone, worker on)")
 	sets := setFlag{}
 	fs.Var(sets, "set", "server env override KEY=VALUE (repeatable; empty value removes the key)")
 	_ = fs.Parse(args)
@@ -91,6 +94,12 @@ func serveCmd(args []string) error {
 	}
 	if *chat != "allow" && *chat != "deny" {
 		return fmt.Errorf("--chat must be allow or deny, got %q", *chat)
+	}
+	if err := checkKind(*server); err != nil {
+		return err
+	}
+	if *server == kindGo && *goBin == "" {
+		return errors.New("--server go needs --go-bin")
 	}
 	m, err := replay.ParseMode(*mode)
 	if err != nil {
@@ -146,7 +155,7 @@ func serveCmd(args []string) error {
 		}
 	}
 	rec := &serveRun{Profile: *profile, Corpus: *corpus, Session: *sessionName, Mode: string(m), Chat: *chat,
-		Overrides: sets, Restore: *restore, GoBin: *goBin, Command: command, ExitCode: -1}
+		Overrides: sets, Restore: *restore, GoBin: *goBin, Server: *server, Command: command, ExitCode: -1}
 	start := clock.MonoNow()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -223,17 +232,22 @@ func serveInner(ctx context.Context, tl *tools, prof *proc.Profile, proxy *repla
 	}
 	env = applyOverrides(env, sets)
 	proxy.ServerStart()
-	srv, err := proc.StartServer(ctx, proc.ServerSpec{
+	spec := proc.ServerSpec{
 		Name: "python", Path: tl.RefPy, Args: []string{"-m", "hindsight_api.main"},
 		Env: append(baseEnv(), env...), WorkDir: filepath.Join(outDir, "python-cwd"), Port: port,
 		LogPath: filepath.Join(outDir, "python.log"),
-	})
+	}
+	if rec.Server == kindGo {
+		spec = proc.ServerSpec{Name: "go", Path: rec.GoBin, Env: append(baseEnv(), env...),
+			WorkDir: filepath.Join(outDir, "go-cwd"), Port: port, LogPath: filepath.Join(outDir, "go.log")}
+	}
+	srv, err := proc.StartServer(ctx, spec)
 	if err != nil {
 		return err
 	}
 	defer func() { _ = srv.Stop() }()
 	extra := []string{}
-	if rec.GoBin != "" {
+	if rec.GoBin != "" && rec.Server != kindGo {
 		goPort, err := pgctl.FreePort()
 		if err != nil {
 			return err

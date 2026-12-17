@@ -60,6 +60,9 @@ def main() -> int:
     ap.add_argument("--scope", required=True, help="human description of the scope that ran")
     ap.add_argument("--estimate", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--task", default="P0.26")
+    ap.add_argument("--server", default="hindsight-api-slim 1.3.0 reference, harness/profiles/prod.env "
+                                        "(+ H-22 embeddings batch 16 in record)")
     ap.add_argument("runs", nargs="+", type=Path)
     a = ap.parse_args()
 
@@ -68,7 +71,7 @@ def main() -> int:
     est_units = {u["unit"]: u for u in split_est["units"]}
     ledger = json.loads(Path(LEDGER).read_text()).get("runs", {}) if Path(LEDGER).exists() else {}
 
-    questions, runs, units_seen = [], [], []
+    questions, runs, units_seen, times = [], [], [], []
     manifest, seen = {}, set()
     for run in a.runs:
         session = run.name
@@ -82,6 +85,9 @@ def main() -> int:
             manifest.setdefault(k, res.get(k))
         led = {lbl: ledger.get(lbl, {}).get("usd", 0.0) for lbl in
                (f"hsrun/serve/amb-{a.dataset}/{session}", f"hsreplay/amb-qa/{a.dataset}/{session}")}
+        for log in (run / "server" / "session.jsonl", run / "qa" / "session.jsonl"):
+            times += [t for line in log.open(encoding="utf-8") for e in [json.loads(line)]
+                      for t in (e.get("t_start"), e.get("t_end")) if t]
         answered = defaultdict(int)
         for r in results:
             answered[str(r.get("meta", {}).get("sample_id") or r["query_id"])] += 1
@@ -111,13 +117,14 @@ def main() -> int:
     spend = round(sum(sum(r["ledger_usd"].values()) for r in runs), 6)
     estimate = round(sum(r["estimate_usd"] for r in runs), 6)
     doc = {
-        "task": "P0.26",
+        "task": a.task,
         "dataset": a.dataset,
         "split": a.split,
         "scope": a.scope,
         "amb_sha": est["amb_sha"],
         "amb_runtime_fix": "H-29: cli.py imports get_answer_llm (NameError at 8e44b881 otherwise)",
-        "server": "hindsight-api-slim 1.3.0 reference, harness/profiles/prod.env (+ H-22 embeddings batch 16 in record)",
+        "server": a.server,
+        "window_utc": [min(times), max(times)] if times else None,
         "models": est["models"] | {k: manifest.get(k) for k in ("answer_llm", "judge_llm")},
         "memory_provider": manifest.get("memory_provider"),
         "mode": manifest.get("mode"),

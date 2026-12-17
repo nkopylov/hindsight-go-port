@@ -32,15 +32,18 @@ and take over task types one by one.
 | Reflect (median of 30, stub LLM) | 296 ms | 207 ms | P5.36 |
 | Recall p50 / p99 at 2 rps (8,683 memories) | not measured | 15.6 / 36.8 ms | P6.1 |
 | Retrieval quality (SciFact nDCG@10, 5 seeds) | 0.5229 | 0.5229 | [P6.15a](docs/reports/phase-6/P6.15a.md) |
+| LongMemEval, 20 questions (same window, same judge) | 15/20 | 13/20, same verdict on 18 | [P6.15b](docs/reports/phase-6/P6.15b.md) |
 
 Notes on these numbers:
 - The latencies exclude LLM time: a stub answers instantly. With a real LLM, the model call dominates retain and
   reflect, and both servers spend the same time waiting for it.
 - The Go server's memory floor is about 80 MB of live heap: the multilingual date parser's locale tables and the
   tokenizer.
-- Not measured yet: startup time, CPU per request, and long-context QA benchmarks (LongMemEval, LoCoMo) on the Go
-  side. Those benchmarks need paid LLM calls; Python's numbers are in
-  [`reports/phase0`](reports/phase0/PHASE0-REPORT.md).
+- LongMemEval on 20 questions is a small sample: the 95% intervals are [0.55, 0.90] and [0.45, 0.85].
+  - On the two questions where the verdicts differ, Go's answer contains the right answer with extra detail.
+  - On one of them, both servers recalled byte-identical context.
+- Not measured yet: startup time, CPU per request, and LoCoMo on the Go side (it needs paid LLM calls; Python's
+  number is in [`reports/phase0`](reports/phase0/PHASE0-REPORT.md)).
 
 ## What is ported
 

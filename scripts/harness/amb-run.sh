@@ -8,6 +8,7 @@
 # --prior FILE (relative to the repo root) seeds AMB's result file, so `-- ... --skip-ingested` keeps its units.
 # --budget-usd defaults to $HSRUN_BUDGET_USD, else 10.
 # --mode replay-or-record (default record) reuses a session's fixtures and pays only for requests not in them.
+# --server go (default python) serves the Go port (./cmd/hindsight-api, worker on) instead of the reference.
 #
 # - Server: `hsrun serve --profile prod --mode record`, fixtures in recordings/private/amb/amb-<dataset>/<session>
 #   (private only because of size), ledger label hsrun/serve/amb-<dataset>/<session>.
@@ -27,7 +28,7 @@ amb_ref=${AMB_REF_SHA:-8e44b88173ed4d88868a11f1ae3567b9b9c7747e}
 checkout=$root/runs/p026/amb
 qa_model=${AMB_QA_MODEL:-google/gemini-2.5-flash-lite}
 budget=${HSRUN_BUDGET_USD:-10}
-stop_usd= prior= mode=record
+stop_usd= prior= mode=record server=python
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--dataset) dataset=$2; shift 2 ;;
@@ -38,6 +39,7 @@ while [ $# -gt 0 ]; do
 	--stop-usd) stop_usd=$2; shift 2 ;;
 	--prior) prior=$2; shift 2 ;;
 	--mode) mode=$2; shift 2 ;;
+	--server) server=$2; shift 2 ;;
 	--) shift; break ;;
 	*) echo "amb-run.sh: unknown argument $1" >&2; exit 2 ;;
 	esac
@@ -73,6 +75,11 @@ mkdir -p "$out" runs/bin
 out=$(cd "$out" && pwd)
 go build -o runs/bin/hsrun ./cmd/hsrun
 go build -o runs/bin/hsreplay ./cmd/hsreplay
+server_args=(--server "$server")
+if [ "$server" = go ]; then
+	go build -o runs/bin/hindsight-api ./cmd/hindsight-api
+	server_args+=(--go-bin runs/bin/hindsight-api)
+fi
 recs=$root/recordings/private/amb
 
 rm -rf "$out/qa" "$out/amb"
@@ -120,7 +127,7 @@ if [ -n "$stop_usd" ]; then
 	watch_pid=$!
 	trap 'kill "$qa_pid" "$watch_pid" 2>/dev/null || true; wait "$qa_pid" 2>/dev/null || true' EXIT
 fi
-runs/bin/hsrun serve --profile prod --corpus "amb-$dataset" --session "$session" --mode "$mode" \
+runs/bin/hsrun serve --profile prod --corpus "amb-$dataset" --session "$session" --mode "$mode" "${server_args[@]}" \
 	--recordings "$recs" --out "$out/server" --budget-usd "$budget" \
 	--set HINDSIGHT_API_EMBEDDINGS_OPENAI_BATCH_SIZE=16 -- \
 	env -u OPENROUTER_API_KEY OPENAI_BASE_URL="$qa_url/v1" OPENAI_API_KEY=dummy GEMINI_API_KEY=dummy \

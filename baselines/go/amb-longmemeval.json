@@ -1,0 +1,275 @@
+{
+  "task": "P6.15",
+  "dataset": "longmemeval",
+  "split": "s",
+  "scope": "plan P6.15 / G6.9: LongMemEval s, category single-session-user, first 20 questions in AMB order (--query-limit 20), one run; server retain and embeddings replayed from the P0.26 recordings (ssu-q10 + ssu-q20 merged, replay-or-record), answer and judge live in the window",
+  "amb_sha": "8e44b88173ed4d88868a11f1ae3567b9b9c7747e",
+  "amb_runtime_fix": "H-29: cli.py imports get_answer_llm (NameError at 8e44b881 otherwise)",
+  "server": "Go port ./cmd/hindsight-api at 005a81b5 alone (worker on), harness/profiles/prod.env (+ H-22 embeddings batch 16)",
+  "window_utc": [
+    "2026-12-17T21:06:21.065771Z",
+    "2026-12-17T21:13:17.099679Z"
+  ],
+  "models": {
+    "retain": "openai/gpt-6-luna",
+    "embeddings": "openai/text-embedding-3-small",
+    "answer": "google/gemini-2.5-flash-lite",
+    "judge": "google/gemini-2.5-flash-lite",
+    "answer_llm": "openai:google/gemini-2.5-flash-lite",
+    "judge_llm": "openai:google/gemini-2.5-flash-lite"
+  },
+  "memory_provider": "hindsight-http",
+  "mode": "rag",
+  "units": [
+    "118b2229",
+    "1e043500",
+    "3b6f954b",
+    "51a45a95",
+    "58bf7951",
+    "58ef2f1c",
+    "5d3d2817",
+    "66f24dbb",
+    "6ade9755",
+    "6f9b354f",
+    "726462e0",
+    "7527f7e2",
+    "94f70d80",
+    "ad7109d1",
+    "af8d2e46",
+    "c5e8278d",
+    "c960da58",
+    "dccbc061",
+    "e47becba",
+    "f8c5f88b"
+  ],
+  "overall": {
+    "questions": 20,
+    "correct": 13,
+    "accuracy": 0.65,
+    "ci95_bootstrap": [
+      0.45,
+      0.85
+    ]
+  },
+  "by_category": {
+    "single-session-user": {
+      "questions": 20,
+      "correct": 13,
+      "accuracy": 0.65,
+      "ci95_bootstrap": [
+        0.45,
+        0.85
+      ]
+    }
+  },
+  "spend": {
+    "ledger_usd": 0.201973,
+    "estimate_usd": 3.169606,
+    "ratio_to_estimate": 0.064
+  },
+  "runs": [
+    {
+      "session": "p615-go",
+      "units": [
+        "118b2229",
+        "1e043500",
+        "3b6f954b",
+        "51a45a95",
+        "58bf7951",
+        "58ef2f1c",
+        "5d3d2817",
+        "66f24dbb",
+        "6ade9755",
+        "6f9b354f",
+        "726462e0",
+        "7527f7e2",
+        "94f70d80",
+        "ad7109d1",
+        "af8d2e46",
+        "c5e8278d",
+        "c960da58",
+        "dccbc061",
+        "e47becba",
+        "f8c5f88b"
+      ],
+      "queries": 20,
+      "correct": 13,
+      "accuracy": 0.65,
+      "ingested_docs": 980,
+      "ingestion_time_ms": 309071.0,
+      "avg_context_tokens_cl100k": 37975.8,
+      "server_exit": 0,
+      "server_seconds": 426.8,
+      "server_misses": {},
+      "server_chat_requests": {
+        "": 1,
+        "p615-go": 5166
+      },
+      "usage_server": {
+        "embeddings": {
+          "prompt_tokens": 178,
+          "completion_tokens": 0,
+          "reasoning_tokens": 0,
+          "cost": 4e-06,
+          "calls": 2
+        }
+      },
+      "usage_qa": {
+        "chat": {
+          "prompt_tokens": 2005845,
+          "completion_tokens": 3461,
+          "reasoning_tokens": 0,
+          "cost": 0.201969,
+          "calls": 39
+        }
+      },
+      "ledger_usd": {
+        "hsrun/serve/amb-longmemeval/p615-go": 4e-06,
+        "hsreplay/amb-qa/longmemeval/p615-go": 0.201969
+      },
+      "estimate_usd": 3.169606
+    }
+  ],
+  "questions": [
+    {
+      "id": "118b2229",
+      "unit": "118b2229",
+      "category": "single-session-user",
+      "correct": 1,
+      "context_tokens_cl100k": 37378
+    },
+    {
+      "id": "1e043500",
+      "unit": "1e043500",
+      "category": "single-session-user",
+      "correct": 1,
+      "context_tokens_cl100k": 40153
+    },
+    {
+      "id": "3b6f954b",
+      "unit": "3b6f954b",
+      "category": "single-session-user",
+      "correct": 0,
+      "context_tokens_cl100k": 40763
+    },
+    {
+      "id": "51a45a95",
+      "unit": "51a45a95",
+      "category": "single-session-user",
+      "correct": 0,
+      "context_tokens_cl100k": 40293
+    },
+    {
+      "id": "58bf7951",
+      "unit": "58bf7951",
+      "category": "single-session-user",
+      "correct": 1,
+      "context_tokens_cl100k": 38468
+    },
+    {
+      "id": "58ef2f1c",
+      "unit": "58ef2f1c",
+      "category": "single-session-user",
+      "correct": 1,
+      "context_tokens_cl100k": 41354
+    },
+    {
+      "id": "5d3d2817",
+      "unit": "5d3d2817",
+      "category": "single-session-user",
+      "correct": 0,
+      "context_tokens_cl100k": 0
+    },
+    {
+      "id": "66f24dbb",
+      "unit": "66f24dbb",
+      "category": "single-session-user",
+      "correct": 0,
+      "context_tokens_cl100k": 42164
+    },
+    {
+      "id": "6ade9755",
+      "unit": "6ade9755",
+      "category": "single-session-user",
+      "correct": 1,
+      "context_tokens_cl100k": 37869
+    },
+    {
+      "id": "6f9b354f",
+      "unit": "6f9b354f",
+      "category": "single-session-user",
+      "correct": 1,
+      "context_tokens_cl100k": 38925
+    },
+    {
+      "id": "726462e0",
+      "unit": "726462e0",
+      "category": "single-session-user",
+      "correct": 0,
+      "context_tokens_cl100k": 39624
+    },
+    {
+      "id": "7527f7e2",
+      "unit": "7527f7e2",
+      "category": "single-session-user",
+      "correct": 1,
+      "context_tokens_cl100k": 40580
+    },
+    {
+      "id": "94f70d80",
+      "unit": "94f70d80",
+      "category": "single-session-user",
+      "correct": 0,
+      "context_tokens_cl100k": 39508
+    },
+    {
+      "id": "ad7109d1",
+      "unit": "ad7109d1",
+      "category": "single-session-user",
+      "correct": 1,
+      "context_tokens_cl100k": 40138
+    },
+    {
+      "id": "af8d2e46",
+      "unit": "af8d2e46",
+      "category": "single-session-user",
+      "correct": 1,
+      "context_tokens_cl100k": 40569
+    },
+    {
+      "id": "c5e8278d",
+      "unit": "c5e8278d",
+      "category": "single-session-user",
+      "correct": 1,
+      "context_tokens_cl100k": 39583
+    },
+    {
+      "id": "c960da58",
+      "unit": "c960da58",
+      "category": "single-session-user",
+      "correct": 1,
+      "context_tokens_cl100k": 39710
+    },
+    {
+      "id": "dccbc061",
+      "unit": "dccbc061",
+      "category": "single-session-user",
+      "correct": 0,
+      "context_tokens_cl100k": 42615
+    },
+    {
+      "id": "e47becba",
+      "unit": "e47becba",
+      "category": "single-session-user",
+      "correct": 1,
+      "context_tokens_cl100k": 39367
+    },
+    {
+      "id": "f8c5f88b",
+      "unit": "f8c5f88b",
+      "category": "single-session-user",
+      "correct": 1,
+      "context_tokens_cl100k": 40454
+    }
+  ]
+}

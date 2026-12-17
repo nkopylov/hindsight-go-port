@@ -1,0 +1,66 @@
+{
+  "schema": "evidence/1",
+  "task": "P6.15b-lme-go-pilot",
+  "command": [
+    "scripts/harness/amb-run.sh",
+    "--dataset",
+    "longmemeval",
+    "--split",
+    "s",
+    "--session",
+    "p615-go-pilot",
+    "--out",
+    "out/lme/go-pilot",
+    "--mode",
+    "replay-or-record",
+    "--server",
+    "go",
+    "--budget-usd",
+    "16.35",
+    "--stop-usd",
+    "0.30",
+    "--",
+    "--category",
+    "single-session-user",
+    "--query-limit",
+    "1"
+  ],
+  "cwd": ".",
+  "head": "005a81b578b2c08405d3ca7cb572f9e34d4b7049",
+  "dirty": true,
+  "diff_sha256": "fa301266fad47f7d95e309400b780e7a346311b23b13d28fbf76df5dd2383607",
+  "changed_paths": [
+    "cmd/hsrun/serve.go",
+    "scripts/harness/amb-run.sh"
+  ],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "harness/systest/.venv",
+    "out/lme/"
+  ],
+  "head_end": "005a81b578b2c08405d3ca7cb572f9e34d4b7049",
+  "dirty_end": true,
+  "diff_sha256_end": "fa301266fad47f7d95e309400b780e7a346311b23b13d28fbf76df5dd2383607",
+  "changed_paths_end": [
+    "cmd/hsrun/serve.go",
+    "scripts/harness/amb-run.sh"
+  ],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "harness/systest/.venv",
+    "out/lme/"
+  ],
+  "start": "2026-12-17T20:50:35Z",
+  "end": "2026-12-17T20:54:25Z",
+  "duration_s": 230,
+  "exit_code": 0,
+  "output_lines": 57,
+  "output_tail": "spend cap $16.35, ledger /Users/dev/.config/hindsight-go-port/spend.json, run hsrun/serve/amb-longmemeval/p615-go-pilot\nserve: http://127.0.0.1:50985 (proxy http://127.0.0.1:50972, session p615-go-pilot, replay-or-record)\nUninstalled 1 package in 36ms\nInstalled 1 package in 78ms\nFrom https://github.com/vectorize-io/agent-memory-benchmark\n * branch            8e44b88173ed4d88868a11f1ae3567b9b9c7747e -> FETCH_HEAD\nHEAD is now at 8e44b88 feat: per-benchmark metrics and charts, section diagrams, and a restyle (#104)\nM\tsrc/memory_bench/cli.py\nM\tsrc/memory_bench/modes/rag.py\nAMB longmemeval @ 8e44b88173ed4d88868a11f1ae3567b9b9c7747e (8e44b881) → http://127.0.0.1:50985 (remote)\nwarning: `VIRTUAL_ENV=/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/.ref-v1.3.0/hindsight-system-evals/.venv` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead\nUsing CPython 3.12.11\nCreating virtual environment at: .venv\n   Building amb @ file:///private/tmp/hs-lme/runs/p026/amb\nDownloading litellm (14.6MiB)\n Downloaded litellm\n      Built amb @ file:///private/tmp/hs-lme/runs/p026/amb\nInstalled 267 packages in 2.14s\n\nDataset: longmemeval  Split: s  Category: single-session-user  Memory: \nhindsight-http  Run: p615-go-pilot  Mode: rag\n\nLoading queries...\n  1 queries loaded\nLoading documents...\n  53 documents loaded\nIngesting 1 units into hindsight-http (1 at a time)...\n2026-12-17 21:53:59,609 [INFO] Bank longmemeval-s-ue47becba: 17 ops in flight (0s elapsed)\n2026-12-17 21:54:14,668 [INFO] Bank longmemeval-s-ue47becba: ingestion complete (17 ops, 15s)\n2026-12-17 21:54:14,669 [INFO] [query:e47becba] start — What degree did I graduate with?\n2026-12-17 21:54:20,065 [INFO] [query:e47becba] answer done in 5.4s (retrieve=163ms)\n2026-12-17 21:54:20,910 [INFO] [query:e47becba] done in 6.2s — correct=True score=None\n\nSaved → \n/private/tmp/hs-lme/out/lme/go-pilot/amb/longmemeval/p615-go-pilot/rag/s.json\n  Evaluating ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:21\n\nSaved → \n/private/tmp/hs-lme/out/lme/go-pilot/amb/longmemeval/p615-go-pilot/rag/s.json\n2026-12-17 21:54:20,950 [ERROR] Unclosed client session\nclient_session: <aiohttp.client.ClientSession object at 0x127d1f230>\n2026-12-17 21:54:20,950 [ERROR] Unclosed connector\nconnections: ['deque([(<aiohttp.client_proto.ResponseHandler object at 0x127dd04d0>, 1288557.089923375)])']\nconnector: <aiohttp.connector.TCPConnector object at 0x127d1f290>\n        Results —         \nlongmemeval/s/single-sessi\non-user | hindsight-http |\n           rag            \n┏━━━━━━━━━━━━━━━┳━━━━━━━━┓\n┃ Metric        ┃  Value ┃\n┡━━━━━━━━━━━━━━━╇━━━━━━━━┩\n│ Total queries │      1 │\n│ Correct       │      1 │\n│ Accuracy      │ 100.0% │\n└───────────────┴────────┘\nserve: exit 0, chat requests map[:1 p615-go-pilot:254], misses map[], 208 s (/private/tmp/hs-lme/out/lme/go-pilot/server/run.json)\namb-run.sh: longmemeval/p615-go-pilot exit 0, run spend $0.010207\n",
+  "summaries": []
+}
