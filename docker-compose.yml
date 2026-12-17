@@ -41,22 +41,32 @@ services:
         condition: service_healthy
         required: false
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8888/health"]
+      test: ["CMD", "/usr/local/bin/hshealth"]
       interval: 5s
       timeout: 5s
       retries: 24
       start_period: 10s
+    read_only: true
+    # writable scratch for `hindsight-admin backup /tmp/...`; the server writes no files
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
 
   fakellm:
     profiles: [demo]
-    image: ghcr.io/nkopylov/hindsight-go-port:${HINDSIGHT_VERSION:-latest}
-    entrypoint: ["/usr/local/bin/hsfakellm", "-host", "0.0.0.0", "-port", "18080", "-reflect"]
+    image: ghcr.io/nkopylov/hindsight-go-port-fakellm:${HINDSIGHT_VERSION:-latest}
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "--post-data", '{"model":"m","input":"ping"}', "http://127.0.0.1:18080/v1/embeddings"]
+      test: ["CMD", "/usr/local/bin/hshealth", "-post", '{"model":"m","input":"ping"}', "http://127.0.0.1:18080/v1/embeddings"]
       interval: 2s
       timeout: 5s
       retries: 15
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
 
 volumes:
   pgdata:

@@ -28,11 +28,16 @@ builds:
     id: hsfront
     main: ./cmd/hsfront
     binary: hsfront
-  # The fake LLM goes into the container image only, for `docker compose --profile demo`.
+  # Container images only: the fake LLM for `docker compose --profile demo`, the healthcheck for both.
   - <<: *server
     id: hsfakellm
     main: ./cmd/hsfakellm
     binary: hsfakellm
+    goos: [linux]
+  - <<: *server
+    id: hshealth
+    main: ./cmd/hshealth
+    binary: hshealth
     goos: [linux]
 
 archives:
@@ -58,9 +63,10 @@ changelog:
       - "^Merge "
 
 dockers_v2:
-  - images:
+  - id: server
+    images:
       - ghcr.io/nkopylov/hindsight-go-port
-    ids: [hindsight-api, hindsight-admin, hsfakellm]
+    ids: [hindsight-api, hindsight-admin, hshealth]
     tags:
       - "{{ .Version }}"
       - "{{ .Major }}.{{ .Minor }}"
@@ -79,6 +85,31 @@ dockers_v2:
       org.opencontainers.image.created: "{{ .Date }}"
     annotations:
       org.opencontainers.image.description: Unofficial Go port of the Hindsight agent memory server (HTTP API and MCP)
+      org.opencontainers.image.source: https://github.com/nkopylov/hindsight-go-port
+      org.opencontainers.image.licenses: MIT
+  - id: fakellm
+    dockerfile: fakellm.Dockerfile
+    images:
+      - ghcr.io/nkopylov/hindsight-go-port-fakellm
+    ids: [hsfakellm, hshealth]
+    tags:
+      - "{{ .Version }}"
+      - "{{ .Major }}.{{ .Minor }}"
+      - "{{ if not .Prerelease }}latest{{ end }}"
+    platforms:
+      - linux/amd64
+      - linux/arm64
+    labels:
+      org.opencontainers.image.title: hindsight-go-port-fakellm
+      org.opencontainers.image.description: Deterministic fake LLM and embeddings server for the hindsight-go-port demo (not a model)
+      org.opencontainers.image.source: https://github.com/nkopylov/hindsight-go-port
+      org.opencontainers.image.url: https://github.com/nkopylov/hindsight-go-port
+      org.opencontainers.image.licenses: MIT
+      org.opencontainers.image.version: "{{ .Version }}"
+      org.opencontainers.image.revision: "{{ .FullCommit }}"
+      org.opencontainers.image.created: "{{ .Date }}"
+    annotations:
+      org.opencontainers.image.description: Deterministic fake LLM and embeddings server for the hindsight-go-port demo (not a model)
       org.opencontainers.image.source: https://github.com/nkopylov/hindsight-go-port
       org.opencontainers.image.licenses: MIT
 
