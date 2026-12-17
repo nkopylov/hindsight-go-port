@@ -590,48 +590,53 @@ var splitStats struct{ split, multi, cut int }
 
 var pool *oracle.Pool
 
+// runChunk bounds the cases held in memory at once (1e5 prompts do not fit a small host).
+const runChunk = 5000
+
 func run(t *testing.T, gen func(r *rand.Rand) tcase) {
 	r, n := oracletest.Rand(t), oracletest.N()
-	cases := make([]tcase, n)
-	calls := make([]oracle.BatchCall, n)
-	for i := range cases {
-		cases[i] = gen(r)
-		calls[i] = oracle.BatchCall{Fn: cases[i].fn, Args: rawArgs{cases[i].args}}
-	}
-	res, err := pool.CallMany(context.Background(), calls, 200)
-	if err != nil {
-		t.Fatal(err)
-	}
 	mismatches, raised := 0, 0
 	perFn := map[string]int{}
-	for i, py := range res {
-		c := cases[i]
-		perFn[c.fn]++
-		gv, gerr := c.run()
-		var want, got string
-		var oe *oracle.Error
-		switch {
-		case py.Err != nil && errors.As(py.Err, &oe):
-			raised++
-			want = "raise " + oe.Class + ": " + oe.Msg
-		case py.Err != nil:
-			t.Fatalf("case %d: %v", i, py.Err)
-		default:
-			want = dumps(must(pyjson.Loads(py.Raw)))
+	for base := 0; base < n; base += runChunk {
+		cases := make([]tcase, min(runChunk, n-base))
+		calls := make([]oracle.BatchCall, len(cases))
+		for i := range cases {
+			cases[i] = gen(r)
+			calls[i] = oracle.BatchCall{Fn: cases[i].fn, Args: rawArgs{cases[i].args}}
 		}
-		if gerr != nil {
-			var e *Error
-			if !errors.As(gerr, &e) {
-				t.Fatalf("case %d: unclassed error %v", i, gerr)
+		res, err := pool.CallMany(context.Background(), calls, 200)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for j, py := range res {
+			i, c := base+j, cases[j]
+			perFn[c.fn]++
+			gv, gerr := c.run()
+			var want, got string
+			var oe *oracle.Error
+			switch {
+			case py.Err != nil && errors.As(py.Err, &oe):
+				raised++
+				want = "raise " + oe.Class + ": " + oe.Msg
+			case py.Err != nil:
+				t.Fatalf("case %d: %v", i, py.Err)
+			default:
+				want = dumps(must(pyjson.Loads(py.Raw)))
 			}
-			got = "raise " + e.Class + ": " + e.Msg
-		} else {
-			got = dumps(gv)
-		}
-		if want != got {
-			mismatches++
-			if mismatches <= 5 {
-				t.Errorf("case %d %s\nargs   %.1500s\n%s", i, c.fn, dumps(c.args), firstDiff([]byte(want), []byte(got)))
+			if gerr != nil {
+				var e *Error
+				if !errors.As(gerr, &e) {
+					t.Fatalf("case %d: unclassed error %v", i, gerr)
+				}
+				got = "raise " + e.Class + ": " + e.Msg
+			} else {
+				got = dumps(gv)
+			}
+			if want != got {
+				mismatches++
+				if mismatches <= 5 {
+					t.Errorf("case %d %s\nargs   %.1500s\n%s", i, c.fn, dumps(c.args), firstDiff([]byte(want), []byte(got)))
+				}
 			}
 		}
 	}
