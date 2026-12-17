@@ -1,0 +1,210 @@
+{
+  "schema": "evidence/1",
+  "task": "REG",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/p3/gate.sh",
+    "public"
+  ],
+  "cwd": ".",
+  "head": "66291096432c508858e64377723e9a9b17221406",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "corpus/private",
+    "harness/systest/.venv",
+    "out/bin/",
+    "out/evidence/REG/",
+    "out/fuzz/",
+    "out/hybrid/",
+    "out/mock/",
+    "out/p3/",
+    "out/phase4-full/",
+    "out/replay/",
+    "recordings/private",
+    "reg-deploy-dry-run.log",
+    "reg-deploy-lint.log",
+    "reg-deploy-rehearse.log",
+    "reg-deploy-systemd.log",
+    "reg-hybrid.log",
+    "reg-p1-cloud-rerun.log",
+    "reg-p1-cloud.log",
+    "reg-p3-public-rerun.log",
+    "reg-p3-public.log",
+    "reg-phase4-full.log",
+    "reg-phase5.log",
+    "reg.results"
+  ],
+  "head_end": "66291096432c508858e64377723e9a9b17221406",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "corpus/private",
+    "harness/systest/.venv",
+    "out/bin/",
+    "out/evidence/REG/",
+    "out/fuzz/",
+    "out/hybrid/",
+    "out/mock/",
+    "out/p3/",
+    "out/phase4-full/",
+    "out/replay/",
+    "recordings/private",
+    "reg-deploy-dry-run.log",
+    "reg-deploy-lint.log",
+    "reg-deploy-rehearse.log",
+    "reg-deploy-systemd.log",
+    "reg-hybrid.log",
+    "reg-p1-cloud-rerun.log",
+    "reg-p1-cloud.log",
+    "reg-p3-public-rerun.log",
+    "reg-p3-public.log",
+    "reg-phase4-full.log",
+    "reg-phase5.log",
+    "reg.results"
+  ],
+  "start": "2026-12-16T17:47:02Z",
+  "end": "2026-12-16T18:29:06Z",
+  "duration_s": 2524,
+  "exit_code": 0,
+  "output_lines": 26,
+  "output_tail": "gate: G3-A           pass  20 top-level tests passed\ngate: G3-A ULP counters (P3-D11): 137 floats in 3 functions\ngate: G3-B           pass  goldens regenerated unchanged; grid a: 1200 cases grid b: 1200 cases grid c: 160 cases \ngate: G3-C           pass  1 top-level tests passed\ngate: G3-D-E1-self   pass  self recall-E1/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 192 s\ngate: G3-D-E1        pass  python-go recall-E1/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 164 s\ngate: G3-D-E2-self   pass  self recall-E2/public-hnsw: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 210 s\ngate: G3-D-E2        pass  python-go recall-E2/public-hnsw: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 161 s\ngate: G3-D-E3-self   pass  self recall-E3/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 48613/48613, llm rows 4101/4101, 195 s\ngate: G3-D-E3        pass  python-go recall-E3/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 48613/48595, llm rows 4101/4101, 165 s\ngate: G3-D-E4-self   pass  self recall-E4/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 196 s\ngate: G3-D-E4        pass  python-go recall-E4/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 150 s\ngate: G3-D-E5-self   pass  self recall-E5/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 42404/42404, llm rows 4101/4101, 168 s\ngate: G3-D-E5        pass  python-go recall-E5/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 42404/42386, llm rows 4101/4101, 148 s\ngate: G3-D-E5b-self  pass  self recall-E5b/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 44219/44219, llm rows 4101/4101, 189 s\ngate: G3-D-E5b       pass  python-go recall-E5b/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 44219/44219, llm rows 4101/4101, 137 s\ngate: G3-E           pass  python-go recall-E1/public-noindex: 800 requests, deviated 1, bytes_diff_raw 0, sql 8930/8929, llm rows 781/781, 39 s\ngate: G3-F           pass  4 top-level tests passed\ngate: G3-G           pass  24 top-level tests passed\ngate: G3-H           pass  7 top-level tests passed\ngate: G3-I           pass  go-self recall-E1/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47140/47140, llm rows 4101/4101, 118 s\ngate: G3-J           pass  1 top-level tests passed\ngate: G3-K           pass  sdk-recall: proxy routed 9 requests to Python (retain/reflect), 14 to Go (12 recall), Python recall 0, Go 5xx 0\ngate: M3a-graph-order pass  1 top-level tests passed\ngate: M3a green; M3b (public part) green; family: P3.22 (MAC-ONLY)\ngate: public green\n",
+  "summaries": [
+    {
+      "path": "out/p3/gate-public/summary.json",
+      "content": {
+        "gates": [
+          {
+            "gate": "G3-A",
+            "status": "pass",
+            "detail": "20 top-level tests passed"
+          },
+          {
+            "gate": "G3-B",
+            "status": "pass",
+            "detail": "goldens regenerated unchanged; grid a: 1200 cases grid b: 1200 cases grid c: 160 cases "
+          },
+          {
+            "gate": "G3-C",
+            "status": "pass",
+            "detail": "1 top-level tests passed"
+          },
+          {
+            "gate": "G3-D-E1",
+            "status": "pass",
+            "detail": "python-go recall-E1/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 164 s"
+          },
+          {
+            "gate": "G3-D-E1-self",
+            "status": "pass",
+            "detail": "self recall-E1/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 192 s"
+          },
+          {
+            "gate": "G3-D-E2",
+            "status": "pass",
+            "detail": "python-go recall-E2/public-hnsw: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 161 s"
+          },
+          {
+            "gate": "G3-D-E2-self",
+            "status": "pass",
+            "detail": "self recall-E2/public-hnsw: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 210 s"
+          },
+          {
+            "gate": "G3-D-E3",
+            "status": "pass",
+            "detail": "python-go recall-E3/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 48613/48595, llm rows 4101/4101, 165 s"
+          },
+          {
+            "gate": "G3-D-E3-self",
+            "status": "pass",
+            "detail": "self recall-E3/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 48613/48613, llm rows 4101/4101, 195 s"
+          },
+          {
+            "gate": "G3-D-E4",
+            "status": "pass",
+            "detail": "python-go recall-E4/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 150 s"
+          },
+          {
+            "gate": "G3-D-E4-self",
+            "status": "pass",
+            "detail": "self recall-E4/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 196 s"
+          },
+          {
+            "gate": "G3-D-E5",
+            "status": "pass",
+            "detail": "python-go recall-E5/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 42404/42386, llm rows 4101/4101, 148 s"
+          },
+          {
+            "gate": "G3-D-E5-self",
+            "status": "pass",
+            "detail": "self recall-E5/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 42404/42404, llm rows 4101/4101, 168 s"
+          },
+          {
+            "gate": "G3-D-E5b",
+            "status": "pass",
+            "detail": "python-go recall-E5b/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 44219/44219, llm rows 4101/4101, 137 s"
+          },
+          {
+            "gate": "G3-D-E5b-self",
+            "status": "pass",
+            "detail": "self recall-E5b/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 44219/44219, llm rows 4101/4101, 189 s"
+          },
+          {
+            "gate": "G3-E",
+            "status": "pass",
+            "detail": "python-go recall-E1/public-noindex: 800 requests, deviated 1, bytes_diff_raw 0, sql 8930/8929, llm rows 781/781, 39 s"
+          },
+          {
+            "gate": "G3-F",
+            "status": "pass",
+            "detail": "4 top-level tests passed"
+          },
+          {
+            "gate": "G3-G",
+            "status": "pass",
+            "detail": "24 top-level tests passed"
+          },
+          {
+            "gate": "G3-H",
+            "status": "pass",
+            "detail": "7 top-level tests passed"
+          },
+          {
+            "gate": "G3-I",
+            "status": "pass",
+            "detail": "go-self recall-E1/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47140/47140, llm rows 4101/4101, 118 s"
+          },
+          {
+            "gate": "G3-J",
+            "status": "pass",
+            "detail": "1 top-level tests passed"
+          },
+          {
+            "gate": "G3-K",
+            "status": "pass",
+            "detail": "sdk-recall: proxy routed 9 requests to Python (retain/reflect), 14 to Go (12 recall), Python recall 0, Go 5xx 0"
+          },
+          {
+            "gate": "M3a-graph-order",
+            "status": "pass",
+            "detail": "1 top-level tests passed"
+          }
+        ],
+        "M3a": true,
+        "M3b_public": true,
+        "family": "P3.22 (MAC-ONLY)"
+      }
+    }
+  ]
+}

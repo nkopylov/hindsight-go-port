@@ -1,0 +1,257 @@
+{
+  "schema": "evidence/1",
+  "task": "REG",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/gates/phase4.sh",
+    "--full",
+    "--only",
+    "G4.3,G4.4,R-p3",
+    "--jobs",
+    "1",
+    "--out",
+    "out/phase4-rerun"
+  ],
+  "cwd": ".",
+  "head": "66291096432c508858e64377723e9a9b17221406",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "corpus/private",
+    "harness/systest/.venv",
+    "out/bin/",
+    "out/evidence/REG/",
+    "out/fuzz/",
+    "out/hybrid/",
+    "out/mock/",
+    "out/p3/",
+    "out/phase4-full/",
+    "out/replay/",
+    "recordings/private",
+    "reg-deploy-dry-run.log",
+    "reg-deploy-lint.log",
+    "reg-deploy-rehearse.log",
+    "reg-deploy-systemd.log",
+    "reg-hybrid.log",
+    "reg-p1-cloud-rerun.log",
+    "reg-p1-cloud.log",
+    "reg-p3-public-rerun.log",
+    "reg-p3-public.log",
+    "reg-phase4-full.log",
+    "reg-phase4-rerun.log",
+    "reg-phase5.log",
+    "reg.results"
+  ],
+  "head_end": "66291096432c508858e64377723e9a9b17221406",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "corpus/private",
+    "harness/systest/.venv",
+    "out/bin/",
+    "out/evidence/REG/",
+    "out/fuzz/",
+    "out/hybrid/",
+    "out/mock/",
+    "out/p3/",
+    "out/phase4-full/",
+    "out/phase4-rerun/",
+    "out/replay/",
+    "recordings/private",
+    "reg-deploy-dry-run.log",
+    "reg-deploy-lint.log",
+    "reg-deploy-rehearse.log",
+    "reg-deploy-systemd.log",
+    "reg-hybrid.log",
+    "reg-p1-cloud-rerun.log",
+    "reg-p1-cloud.log",
+    "reg-p3-public-rerun.log",
+    "reg-p3-public.log",
+    "reg-phase4-full.log",
+    "reg-phase4-rerun.log",
+    "reg-phase5.log",
+    "reg.results"
+  ],
+  "start": "2026-12-16T18:29:07Z",
+  "end": "2026-12-16T20:09:21Z",
+  "duration_s": 6014,
+  "exit_code": 0,
+  "output_lines": 8,
+  "output_tail": "phase4: --full on 66291096432c508858e64377723e9a9b17221406 (0 modified tracked files), jobs 1, caches off, output /private/tmp/hs-reg/out/phase4-rerun\nphase4: G4.4 started 19:29:14\nphase4: G4.4             pass  check-expected: exit 0; slowest cfg 1276.9s (3254s)\nphase4: G4.3 started 20:23:28\nphase4: G4.3             pass  phase4: 16 packages ok under -race; OK: 539 rows, 0 errors (219s)\nphase4: R-p3 started 20:27:07\nphase4: R-p3             pass  gate: public green (2534s)\nphase4: --full 3/3 targets green (summary /private/tmp/hs-reg/out/phase4-rerun/summary.json)\n",
+  "summaries": [
+    {
+      "path": "out/phase4-rerun/p3/summary.json",
+      "content": {
+        "gates": [
+          {
+            "gate": "G3-A",
+            "status": "pass",
+            "detail": "20 top-level tests passed"
+          },
+          {
+            "gate": "G3-B",
+            "status": "pass",
+            "detail": "goldens regenerated unchanged; grid a: 1200 cases grid b: 1200 cases grid c: 160 cases "
+          },
+          {
+            "gate": "G3-C",
+            "status": "pass",
+            "detail": "1 top-level tests passed"
+          },
+          {
+            "gate": "G3-D-E1",
+            "status": "pass",
+            "detail": "python-go recall-E1/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 154 s"
+          },
+          {
+            "gate": "G3-D-E1-self",
+            "status": "pass",
+            "detail": "self recall-E1/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 199 s"
+          },
+          {
+            "gate": "G3-D-E2",
+            "status": "pass",
+            "detail": "python-go recall-E2/public-hnsw: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 165 s"
+          },
+          {
+            "gate": "G3-D-E2-self",
+            "status": "pass",
+            "detail": "self recall-E2/public-hnsw: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 212 s"
+          },
+          {
+            "gate": "G3-D-E3",
+            "status": "pass",
+            "detail": "python-go recall-E3/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 48613/48595, llm rows 4101/4101, 166 s"
+          },
+          {
+            "gate": "G3-D-E3-self",
+            "status": "pass",
+            "detail": "self recall-E3/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 48613/48613, llm rows 4101/4101, 200 s"
+          },
+          {
+            "gate": "G3-D-E4",
+            "status": "pass",
+            "detail": "python-go recall-E4/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 47158/47140, llm rows 4101/4101, 170 s"
+          },
+          {
+            "gate": "G3-D-E4-self",
+            "status": "pass",
+            "detail": "self recall-E4/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47158/47158, llm rows 4101/4101, 197 s"
+          },
+          {
+            "gate": "G3-D-E5",
+            "status": "pass",
+            "detail": "python-go recall-E5/public-noindex: 4300 requests, deviated 4, bytes_diff_raw 0, sql 42404/42386, llm rows 4101/4101, 130 s"
+          },
+          {
+            "gate": "G3-D-E5-self",
+            "status": "pass",
+            "detail": "self recall-E5/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 42404/42404, llm rows 4101/4101, 175 s"
+          },
+          {
+            "gate": "G3-D-E5b",
+            "status": "pass",
+            "detail": "python-go recall-E5b/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 44219/44219, llm rows 4101/4101, 138 s"
+          },
+          {
+            "gate": "G3-D-E5b-self",
+            "status": "pass",
+            "detail": "self recall-E5b/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 44219/44219, llm rows 4101/4101, 176 s"
+          },
+          {
+            "gate": "G3-E",
+            "status": "pass",
+            "detail": "python-go recall-E1/public-noindex: 800 requests, deviated 1, bytes_diff_raw 0, sql 8930/8929, llm rows 781/781, 39 s"
+          },
+          {
+            "gate": "G3-F",
+            "status": "pass",
+            "detail": "4 top-level tests passed"
+          },
+          {
+            "gate": "G3-G",
+            "status": "pass",
+            "detail": "24 top-level tests passed"
+          },
+          {
+            "gate": "G3-H",
+            "status": "pass",
+            "detail": "7 top-level tests passed"
+          },
+          {
+            "gate": "G3-I",
+            "status": "pass",
+            "detail": "go-self recall-E1/public-noindex: 4300 requests, deviated 0, bytes_diff_raw 0, sql 47140/47140, llm rows 4101/4101, 118 s"
+          },
+          {
+            "gate": "G3-J",
+            "status": "pass",
+            "detail": "1 top-level tests passed"
+          },
+          {
+            "gate": "G3-K",
+            "status": "pass",
+            "detail": "sdk-recall: proxy routed 9 requests to Python (retain/reflect), 14 to Go (12 recall), Python recall 0, Go 5xx 0"
+          },
+          {
+            "gate": "M3a-graph-order",
+            "status": "pass",
+            "detail": "1 top-level tests passed"
+          }
+        ],
+        "M3a": true,
+        "M3b_public": true,
+        "family": "P3.22 (MAC-ONLY)"
+      }
+    },
+    {
+      "path": "out/phase4-rerun/summary.json",
+      "content": {
+        "mode": "full",
+        "quick": false,
+        "caches": "off",
+        "cache_hybrid": false,
+        "bin": "/private/tmp/hs-reg/out/bin/nocache.20261216192907.GRBg4g",
+        "bin_hsstress": "/private/tmp/hs-reg/out/bin/nocache.20261216192911.SnWlMN",
+        "commit": "66291096432c508858e64377723e9a9b17221406",
+        "commit_at_end": "66291096432c508858e64377723e9a9b17221406",
+        "modified_tracked_files": 0,
+        "started": "2026-12-16T18:29:14Z",
+        "ended": "2026-12-16T20:09:21Z",
+        "passed": 3,
+        "failed": [],
+        "targets": [
+          {
+            "target": "G4.4",
+            "status": "pass",
+            "detail": "check-expected: exit 0; slowest cfg 1276.9s",
+            "seconds": 3254
+          },
+          {
+            "target": "G4.3",
+            "status": "pass",
+            "detail": "phase4: 16 packages ok under -race; OK: 539 rows, 0 errors",
+            "seconds": 219
+          },
+          {
+            "target": "R-p3",
+            "status": "pass",
+            "detail": "gate: public green",
+            "seconds": 2534
+          }
+        ]
+      }
+    }
+  ]
+}

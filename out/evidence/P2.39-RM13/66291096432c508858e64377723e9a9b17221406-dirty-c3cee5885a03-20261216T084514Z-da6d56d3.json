@@ -1,0 +1,64 @@
+{
+  "schema": "evidence/1",
+  "task": "P2.39-RM13",
+  "command": [
+    "scripts/gate/phase2-prod.sh",
+    "--runs",
+    "25",
+    "--only",
+    "RM13-strategies",
+    "--keep",
+    "--out",
+    "out/rm13"
+  ],
+  "cwd": ".",
+  "head": "66291096432c508858e64377723e9a9b17221406",
+  "dirty": true,
+  "diff_sha256": "c3cee5885a039fa736569be5a1582a3316ea0232c1d834b78d17fd13b472757a",
+  "changed_paths": [
+    "scripts/gate/phase2-prod.excluded.tsv"
+  ],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "corpus/private",
+    "harness/systest/.venv",
+    "recordings/private"
+  ],
+  "head_end": "66291096432c508858e64377723e9a9b17221406",
+  "dirty_end": true,
+  "diff_sha256_end": "c3cee5885a039fa736569be5a1582a3316ea0232c1d834b78d17fd13b472757a",
+  "changed_paths_end": [
+    "scripts/gate/phase2-prod.excluded.tsv"
+  ],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "corpus/private",
+    "harness/systest/.venv",
+    "out/bin/",
+    "out/rm13/",
+    "recordings/private"
+  ],
+  "start": "2026-12-16T08:45:14Z",
+  "end": "2026-12-16T09:07:31Z",
+  "duration_s": 1337,
+  "exit_code": 0,
+  "output_lines": 3,
+  "output_tail": "phase2-prod: RM13-strategies                    pass  6 facts, 4 entities, links semantic 6..6 in 6..6, temporal 12..17 in 12..17\nphase2-prod: 1/1 scenarios green (25 python and 25 go runs)\nphase2-prod: metrics out/rm13/metrics.json, summary out/rm13/summary.json\n",
+  "summaries": [
+    {
+      "path": "out/rm13/summary.json",
+      "content": {
+        "runs": 25,
+        "scenarios": 1,
+        "passed": 1,
+        "failed": []
+      }
+    }
+  ]
+}

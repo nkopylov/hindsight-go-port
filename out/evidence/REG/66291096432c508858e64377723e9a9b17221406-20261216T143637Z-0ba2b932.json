@@ -1,0 +1,147 @@
+{
+  "schema": "evidence/1",
+  "task": "REG",
+  "command": [
+    "scripts/harness/heavy.sh",
+    "--",
+    "scripts/gates/phase5.sh",
+    "--jobs",
+    "2"
+  ],
+  "cwd": ".",
+  "head": "66291096432c508858e64377723e9a9b17221406",
+  "dirty": false,
+  "diff_sha256": null,
+  "changed_paths": [],
+  "untracked_paths": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "corpus/private",
+    "harness/systest/.venv",
+    "out/bin/",
+    "out/evidence/REG/",
+    "out/fuzz/",
+    "out/mock/",
+    "out/p3/",
+    "out/phase4-full/",
+    "out/replay/",
+    "recordings/private",
+    "reg-p1-cloud.log",
+    "reg-p3-public.log",
+    "reg-phase4-full.log",
+    "reg-phase5.log",
+    "reg.results"
+  ],
+  "head_end": "66291096432c508858e64377723e9a9b17221406",
+  "dirty_end": false,
+  "diff_sha256_end": null,
+  "changed_paths_end": [],
+  "untracked_paths_end": [
+    ".ref-v1.3.0",
+    ".venv-client",
+    ".venv-ref",
+    "bin",
+    "corpus/private",
+    "harness/systest/.venv",
+    "out/bin/",
+    "out/evidence/REG/",
+    "out/fuzz/",
+    "out/mock/",
+    "out/p3/",
+    "out/phase4-full/",
+    "out/replay/",
+    "recordings/private",
+    "reg-p1-cloud.log",
+    "reg-p3-public.log",
+    "reg-phase4-full.log",
+    "reg-phase5.log",
+    "reg.results"
+  ],
+  "start": "2026-12-16T14:36:37Z",
+  "end": "2026-12-16T16:51:48Z",
+  "duration_s": 8111,
+  "exit_code": 0,
+  "output_lines": 24,
+  "output_tail": "phase5: 66291096432c508858e64377723e9a9b17221406 (0 modified tracked files), passes 1, jobs 2, caches off, output runs/p5/gate\nphase5: pass 1: G5.10 started 15:36:46\nphase5: pass 1: G5.3 started 15:36:46\nphase5: pass 1: G5.10  pass  golangci-lint 0 issues; go test -race green on 126 packages (485s)\nphase5: pass 1: G5.1 started 15:44:51\nphase5: pass 1: G5.1   pass  11 golden and catalog tests (7s)\nphase5: pass 1: G5.2 started 15:44:58\nphase5: pass 1: G5.3   pass  23 green on Go, 0 pending and green in the hybrid (none) (822s)\nphase5: pass 1: G5.4 started 15:50:29\nphase5: pass 1: G5.4   pass  17 scenarios equal on Python and Go, invariants empty after 366 steps of each side, every refresh outcome and delta correction covered (917s)\nphase5: pass 1: G5.5 started 16:05:47\nphase5: pass 1: G5.5   pass  9 httpdiff runs, 0 differing; specdiff over 1356 observations, 0 violations; reflect and preview-reflect: 406 observations, 0 differing (364s)\nphase5: pass 1: G5.6 started 16:11:50\nphase5: pass 1: G5.6   pass  2 Go runs: required 387, passed in every Go run 387, regressions 0 (1963s)\nphase5: pass 1: G5.9 started 16:44:33\nphase5: pass 1: G5.9   pass  38 invariants proven on Python (122 system tests, 366 exact and 243 production-mode checks); concurrent refresh submits fold; system tests on Go: no violation outside the rows accepted on Python (1971s)\nphase5: pass 1: G5.7 started 17:17:24\nphase5: pass 1: G5.2   pass  22 oracle runs, 0 mismatches, no ULP allowance (5642s)\nphase5: pass 1: G5.7   pass  passed on Python and on Go: py 37, ts 23, go 15, rust 1 (151s)\nphase5: pass 1: G5.8 started 17:19:55\nphase5: pass 1: G5.8   pass  mcpdiff 1262 calls, 0 differences; e2e 4/4 on both; test 114 as on Python; ported 338  excluded 36  (test functions 374) (178s)\nphase5: pass 1: G5.11 started 17:22:53\nphase5: pass 1: G5.11  pass  36 scenarios: equal operation outcomes and stub steps, invariants empty (1735s)\nphase5: 1 pass(es) of 11 gates, failed: none; summaries equal: true (summary runs/p5/gate-summary.json)\n",
+  "summaries": [
+    {
+      "path": "runs/p5/gate/pass-1/summary.json",
+      "content": {
+        "started": "2026-12-16T14:36:46Z",
+        "ended": "2026-12-16T16:51:48Z",
+        "seconds": {
+          "G5.1": 7,
+          "G5.2": 5642,
+          "G5.3": 822,
+          "G5.4": 917,
+          "G5.5": 364,
+          "G5.6": 1963,
+          "G5.7": 151,
+          "G5.8": 178,
+          "G5.9": 1971,
+          "G5.10": 485,
+          "G5.11": 1735
+        },
+        "gates": [
+          {
+            "gate": "G5.1",
+            "status": "pass",
+            "detail": "11 golden and catalog tests"
+          },
+          {
+            "gate": "G5.2",
+            "status": "pass",
+            "detail": "22 oracle runs, 0 mismatches, no ULP allowance"
+          },
+          {
+            "gate": "G5.3",
+            "status": "pass",
+            "detail": "23 green on Go, 0 pending and green in the hybrid (none)"
+          },
+          {
+            "gate": "G5.4",
+            "status": "pass",
+            "detail": "17 scenarios equal on Python and Go, invariants empty after 366 steps of each side, every refresh outcome and delta correction covered"
+          },
+          {
+            "gate": "G5.5",
+            "status": "pass",
+            "detail": "9 httpdiff runs, 0 differing; specdiff over 1356 observations, 0 violations; reflect and preview-reflect: 406 observations, 0 differing"
+          },
+          {
+            "gate": "G5.6",
+            "status": "pass",
+            "detail": "2 Go runs: required 387, passed in every Go run 387, regressions 0"
+          },
+          {
+            "gate": "G5.7",
+            "status": "pass",
+            "detail": "passed on Python and on Go: py 37, ts 23, go 15, rust 1"
+          },
+          {
+            "gate": "G5.8",
+            "status": "pass",
+            "detail": "mcpdiff 1262 calls, 0 differences; e2e 4/4 on both; test 114 as on Python; ported 338  excluded 36  (test functions 374)"
+          },
+          {
+            "gate": "G5.9",
+            "status": "pass",
+            "detail": "38 invariants proven on Python (122 system tests, 366 exact and 243 production-mode checks); concurrent refresh submits fold; system tests on Go: no violation outside the rows accepted on Python"
+          },
+          {
+            "gate": "G5.10",
+            "status": "pass",
+            "detail": "golangci-lint 0 issues; go test -race green on 126 packages"
+          },
+          {
+            "gate": "G5.11",
+            "status": "pass",
+            "detail": "36 scenarios: equal operation outcomes and stub steps, invariants empty"
+          }
+        ]
+      }
+    }
+  ]
+}
