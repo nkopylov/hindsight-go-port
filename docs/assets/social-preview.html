@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!-- Render: chrome --headless --hide-scrollbars --window-size=1280,640 --screenshot=social-preview.png social-preview.html -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1280px; height: 640px; }
+  body {
+    background: #f7f7f4; color: #1d2329;
+    font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
+    box-sizing: border-box; padding: 72px 88px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  h1 { font: 600 76px/1 ui-monospace, "SF Mono", Menlo, monospace; margin: 0; letter-spacing: -1px; }
+  p.sub { font-size: 34px; margin: 22px 0 0; color: #3d4650; }
+  .stats { display: flex; gap: 36px; }
+  .stat:first-child { flex-grow: 1.25; }
+  .stat { flex: 1 1 0; border-top: 4px solid #1d2329; padding-top: 18px; }
+  .num { font-size: 46px; font-weight: 700; }
+  .num small { font-size: 28px; font-weight: 500; color: #5b6570; }
+  .lbl { font-size: 23px; color: #3d4650; margin-top: 8px; line-height: 1.3; }
+  .foot { font: 24px ui-monospace, "SF Mono", Menlo, monospace; color: #5b6570; }
+</style>
+</head>
+<body>
+  <div>
+    <h1>hindsight-go-port</h1>
+    <p class="sub">Unofficial Go port of the Hindsight agent memory server</p>
+  </div>
+  <div class="stats">
+    <div class="stat">
+      <div class="num">59–83 MB <small>vs 429–484</small></div>
+      <div class="lbl">server RSS in production,<br>Go vs Python 1.3.0</div>
+    </div>
+    <div class="stat">
+      <div class="num">51 MB <small>vs 1.6 GB</small></div>
+      <div class="lbl">one static binary<br>vs the Python virtualenv</div>
+    </div>
+    <div class="stat">
+      <div class="num">387 / 387</div>
+      <div class="lbl">upstream system-test checks<br>pass against the Go server</div>
+    </div>
+  </div>
+  <div class="foot">github.com/nkopylov/hindsight-go-port · MIT</div>
+</body>
+</html>

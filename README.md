@@ -1,5 +1,11 @@
 # hindsight-go-port
 
+[![CI](https://github.com/nkopylov/hindsight-go-port/actions/workflows/ci.yml/badge.svg)](https://github.com/nkopylov/hindsight-go-port/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/nkopylov/hindsight-go-port)](https://github.com/nkopylov/hindsight-go-port/releases/latest)
+[![Go Report Card](https://goreportcard.com/badge/github.com/nkopylov/hindsight-go-port)](https://goreportcard.com/report/github.com/nkopylov/hindsight-go-port)
+[![Go version](https://img.shields.io/github/go-mod/go-version/nkopylov/hindsight-go-port)](go.mod)
+[![License: MIT](https://img.shields.io/github/license/nkopylov/hindsight-go-port)](LICENSE)
+
 An unofficial Go port of [Hindsight](https://github.com/vectorize-io/hindsight), the agent memory server by
 Vectorize. It ports `hindsight-api-slim` **1.3.0** (upstream commit `47831d5`).
 
@@ -86,27 +92,101 @@ The most noticeable intentional differences (all in [`docs/deviations.md`](docs/
 
 ## Quick start
 
-Requirements:
-- Go 1.26.
+### Docker Compose
+
+The compose file runs Postgres 18 with pgvector and the server; the server creates the schema on first start.
+To try it without an API key, the `demo` profile adds `hsfakellm`, the test harness's deterministic fake LLM
+and embeddings server. Its answers are mechanical, not a model's.
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/nkopylov/hindsight-go-port/main/docker-compose.yml
+docker compose --profile demo up -d --wait
+
+curl -X PUT localhost:8888/v1/default/banks/demo -H 'Content-Type: application/json' -d '{"name":"Demo"}'
+curl -X POST localhost:8888/v1/default/banks/demo/memories -H 'Content-Type: application/json' \
+  -d '{"items":[{"content":"Alice moved to Berlin in March 2026 and works as a nurse."}]}'
+curl -X POST localhost:8888/v1/default/banks/demo/memories/recall -H 'Content-Type: application/json' \
+  -d '{"query":"Where does Alice live?"}'
+```
+
+With a real provider, put the settings in `.env` next to the compose file:
+
+```sh
+curl -fsSL -o .env https://raw.githubusercontent.com/nkopylov/hindsight-go-port/main/.env.example
+# set HINDSIGHT_API_LLM_API_KEY; change the base URLs and models for a provider other than OpenAI
+docker compose down -v   # drop the demo data: its embeddings come from the fake
+docker compose up -d --wait
+```
+
+The data lives in the `pgdata` volume; `docker compose down -v` deletes it.
+
+### Binary from Releases
+
+[Releases](https://github.com/nkopylov/hindsight-go-port/releases) have archives for Linux and macOS (amd64 and
+arm64) with `hindsight-api`, `hindsight-admin` and `hsfront`, and `checksums.txt`. They need:
 - Postgres 18 with `vector` (pgvector 0.8), `pg_trgm` and `btree_gin`. This is the tested combination.
 - An LLM and an embeddings endpoint.
 
 ```sh
-git clone --recurse-submodules https://github.com/nkopylov/hindsight-go-port
-cd hindsight-go-port
-CGO_ENABLED=0 go build -trimpath -o bin/ ./cmd/hindsight-api ./cmd/hsfront ./cmd/hindsight-admin
-
 export HINDSIGHT_API_DATABASE_URL=postgresql://hindsight:secret@localhost:5432/hindsight
 export HINDSIGHT_API_LLM_PROVIDER=openrouter
 export HINDSIGHT_API_LLM_MODEL=openai/gpt-4o-mini
 export HINDSIGHT_API_LLM_API_KEY=...
 export HINDSIGHT_API_EMBEDDINGS_PROVIDER=openrouter
 export HINDSIGHT_API_EMBEDDINGS_OPENROUTER_MODEL=openai/text-embedding-3-small
-bin/hindsight-api            # listens on :8888, like the original
+export HINDSIGHT_API_RERANKER_PROVIDER=rrf
+./hindsight-api            # listens on :8888, like the original
 ```
+
+`hindsight-api check-config --env-file FILE` checks a configuration without starting the server.
+
+### Build from source
+
+With Go 1.26:
+
+```sh
+git clone https://github.com/nkopylov/hindsight-go-port
+cd hindsight-go-port
+CGO_ENABLED=0 go build -trimpath -o bin/ ./cmd/hindsight-api ./cmd/hsfront ./cmd/hindsight-admin
+```
+
+The `reference/` submodule is needed only for the tests; see [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 Configuration uses the original's `HINDSIGHT_API_*` variables. Go-only switches start with `HINDSIGHT_GO_`. The
 API is open by default, as in the original; see [`SECURITY.md`](SECURITY.md) to require a key.
+
+## Use as an MCP server
+
+The server speaks MCP over streamable HTTP on the same port as the API:
+- `http://localhost:8888/mcp/`: 39 tools; each tool takes a `bank_id`.
+- `http://localhost:8888/mcp/{bank_id}/`: 36 tools bound to one bank.
+
+Start it with the compose file above, or with `docker run` against a Postgres you already have:
+
+```sh
+docker run -d -p 8888:8888 \
+  -e HINDSIGHT_API_DATABASE_URL=postgresql://hindsight:secret@host.docker.internal:5432/hindsight \
+  -e HINDSIGHT_API_LLM_API_KEY=... \
+  -e HINDSIGHT_API_EMBEDDINGS_PROVIDER=openai \
+  -e HINDSIGHT_API_RERANKER_PROVIDER=rrf \
+  ghcr.io/nkopylov/hindsight-go-port:0.1.0
+```
+
+Client configuration (the `mcpServers` format most clients read):
+
+```json
+{
+  "mcpServers": {
+    "hindsight": {
+      "type": "http",
+      "url": "http://localhost:8888/mcp/"
+    }
+  }
+}
+```
+
+With `HINDSIGHT_API_MCP_AUTH_TOKEN` set, clients must send `Authorization: Bearer <token>`. In Claude Code:
+`claude mcp add --transport http hindsight http://localhost:8888/mcp/`.
 
 ## Running next to Python
 
