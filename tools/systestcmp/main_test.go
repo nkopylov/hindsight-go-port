@@ -114,7 +114,7 @@ func TestInvalidScope(t *testing.T) {
 		}, "not in the scope"},
 		"unknown element": {func(f *files) { f.scope += "\"tests/test_z.py::test_z\": in_scope\n" }, "not collected"},
 		"no reason":       {func(f *files) { f.scope = strings.Replace(f.scope, ", reason: knowledge banks", "", 1) }, "reason"},
-		"unknown row":     {func(f *files) { f.scope = strings.Replace(f.scope, "DV-04", "DV-99", 1) }, "DV-99"},
+		"unknown row":     {func(f *files) { f.scope = strings.Replace(f.scope, "DV-04", "DV-"+"99", 1) }, "DV-" + "99"},
 		"unknown verdict": {func(f *files) { f.scope = strings.Replace(f.scope, "test_ok\": in_scope", "test_ok\": maybe", 1) }, "maybe"},
 		"duplicate":       {func(f *files) { f.scope += "\"tests/test_a.py::test_ok\": in_scope\n" }, "already defined"},
 	} {

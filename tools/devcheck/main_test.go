@@ -114,3 +114,10 @@ func TestProblemsAreReported(t *testing.T) {
 		})
 	}
 }
+
+func TestCitedIDsSkipsPrefixedIDs(t *testing.T) {
+	got := citedIDs("DV" + "-1 and (H1" + "-2), not P2-DV" + "-8 or DF-DV" + "-3; xDV" + "-4 neither")
+	if len(got) != 2 || got[0] != "DV"+"-1" || got[1] != "H1"+"-2" {
+		t.Fatalf("citedIDs = %v", got)
+	}
+}

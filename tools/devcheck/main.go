@@ -25,8 +25,8 @@ type result struct {
 }
 
 var (
-	devIDRe   = regexp.MustCompile(`^(DV|H1|H|RP|P3|DF-DV)-[0-9A-Z]+[a-z]?$`)
-	citedIDRe = regexp.MustCompile(`\b(?:DV|H1)-[0-9]+`)
+	devIDRe   = regexp.MustCompile(`^(DV[46]?|H[12]?|RP4?|P3|DF-DV|P2-DV|P2-FC|P5-DV|FC[45])-[0-9A-Z]+[a-z]?$`)
+	citedIDRe = regexp.MustCompile(`(?:^|[^\w-])((?:DV|H1)-[0-9]+)`)
 	planRowRe = regexp.MustCompile(`^\|\s*((?:DV|H1)-[0-9]+)\s*\|`)
 	defRe     = regexp.MustCompile(`^\s*(?:async\s+)?def\s`)
 	cellSepRe = regexp.MustCompile(`(^|[^\\])\|`)
@@ -146,7 +146,7 @@ func checkCited(roots []string, ids map[string]bool, r *result, fail func(string
 			if err != nil {
 				return err
 			}
-			for _, m := range citedIDRe.FindAllString(string(data), -1) {
+			for _, m := range citedIDs(string(data)) {
 				if _, ok := where[m]; !ok {
 					where[m] = p
 				}
@@ -170,13 +170,22 @@ func checkCited(roots []string, ids map[string]bool, r *result, fail func(string
 	r.referenced = len(cited)
 }
 
+// citedIDs returns the DV-n and H1-n ids cited in s; an id with a prefix (P2-DV-n, DF-DV-n) is not one of them.
+func citedIDs(s string) []string {
+	var ids []string
+	for _, m := range citedIDRe.FindAllStringSubmatch(s, -1) {
+		ids = append(ids, m[1])
+	}
+	return ids
+}
+
 func checkUnstable(path string, ids map[string]bool, r *result, fail func(string, ...any)) {
 	for n, line := range readLines(path, fail) {
 		if n == 0 || line == "" {
 			continue
 		}
 		cs := strings.Split(line, "\t")
-		cited := citedIDRe.FindAllString(cs[len(cs)-1], -1)
+		cited := citedIDs(cs[len(cs)-1])
 		ok := len(cited) > 0
 		for _, k := range cited {
 			ok = ok && ids[k]
