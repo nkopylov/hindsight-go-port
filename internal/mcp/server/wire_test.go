@@ -247,6 +247,18 @@ type replayer struct {
 }
 
 func (r *replayer) send(method, path string, hs [][2]string, body []byte, open bool) (int, http.Header, []byte) {
+	// The server drops a closed GET stream asynchronously; until then a new GET on the session gets 409.
+	for i := 0; open && method == http.MethodGet && i < 40; i++ {
+		st, h, b := r.send1(method, path, hs, body, open)
+		if st != http.StatusConflict {
+			return st, h, b
+		}
+		time.Sleep(25 * time.Millisecond)
+	}
+	return r.send1(method, path, hs, body, open)
+}
+
+func (r *replayer) send1(method, path string, hs [][2]string, body []byte, open bool) (int, http.Header, []byte) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, method, r.base+path, bytes.NewReader(body))
