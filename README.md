@@ -180,6 +180,8 @@ direction. It took about three weeks, from 2026-11-27 to 2026-12-17: 518 commits
 which 104,000 are tests. Agents wrote the code and the checks; independent agents verified each task before it
 was accepted. The plan, the decisions and every report are in the repository.
 
+The method, with its numbers and limits: [`docs/HOW-WE-PORTED.md`](docs/HOW-WE-PORTED.md).
+
 The approach, in order:
 1. **Research** ([`docs/research/`](docs/research)): maps of every subsystem of the original, with file and line
    references.
