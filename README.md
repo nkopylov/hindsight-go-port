@@ -140,7 +140,7 @@ The Python original runs next to the Go code in the test harness; recorded answe
 - **Recorded LLM traffic.** Scenarios replay recorded LLM answers (`recordings/`, `testdata/cassettes`), or use a
   deterministic fake LLM (`cmd/hsfakellm`). The resulting databases are dumped and compared row by row.
   - The harness itself is deterministic: 1,395 of 1,395 repeated runs gave identical dumps.
-  - The whole project spent about $12.50 on real LLM calls, all for recording.
+  - The whole project spent about $12.94 on real LLM calls: recordings, plus $0.44 for the LongMemEval comparison.
 - **Upstream tests.**
   - 392 of the original's queue and consolidation tests and 338 of its MCP tests are ported.
   - The upstream system tests pass: 387 of 387 required checks.
@@ -176,7 +176,7 @@ environment and run locally; see [`CONTRIBUTING.md`](CONTRIBUTING.md).
 ## How it was built
 
 The port was written by AI coding agents (Claude Code, many agents working in parallel) under one human's
-direction. It took about three weeks, from 2026-11-27 to 2026-12-17: 518 commits, about 295,000 lines of Go, of
+direction. It took about three weeks, from 2026-11-27 to 2026-12-17: 525 commits, about 295,000 lines of Go, of
 which 104,000 are tests. Agents wrote the code and the checks; independent agents verified each task before it
 was accepted. The plan, the decisions and every report are in the repository.
 

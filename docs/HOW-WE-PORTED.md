@@ -15,7 +15,7 @@ port, and each check leaves a file that someone else can inspect.
 
 The `reference/` submodule pins upstream commit `47831d5`, because the research notes cite its line numbers. The
 behaviour reference is different: the PyPI wheel `hindsight-api-slim==1.3.0`, installed from the production
-`pip freeze` ([plan](plan/README.md) §1 and §3; the plan is in Russian).
+`pip freeze` ([plan](plan/README.md) §1 and §3).
 
 This mattered at once. Production was not running the `uv.lock` pins: FastAPI 0.165.0 instead of 0.136.3, and
 fastmcp 4.2.6 instead of 3.4.11 ([17-prod-facts](research/17-prod-facts.md) F1). Goldens built from the lock
