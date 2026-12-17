@@ -1,0 +1,23 @@
+name: Bug
+description: A crash, an error or wrong behaviour that is not a difference from Hindsight.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Steps, the request, logs. Leave out keys and private memory content.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit, Postgres and pgvector versions
+    validations:
+      required: true

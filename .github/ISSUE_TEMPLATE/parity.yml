@@ -1,0 +1,33 @@
+name: Differs from Hindsight
+description: The Go server answers or stores something differently from Hindsight 1.3.0.
+labels: [parity]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check `docs/deviations.md` first: intentional differences are listed there.
+  - type: textarea
+    id: request
+    attributes:
+      label: Request or operation
+      description: Endpoint, MCP tool or task type, with the request body (no private data).
+    validations:
+      required: true
+  - type: textarea
+    id: python
+    attributes:
+      label: What Hindsight 1.3.0 returns or stores
+    validations:
+      required: true
+  - type: textarea
+    id: go
+    attributes:
+      label: What the Go server returns or stores
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Go server version or commit
+    validations:
+      required: true
