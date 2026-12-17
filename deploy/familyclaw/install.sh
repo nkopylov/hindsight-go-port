@@ -2,7 +2,7 @@
 # Deploys the Go port to familyclaw in the topology the server is in (plan phase 6 §0.2, D14):
 #   hybrid:  hsfront :8888 -> Go :8890, 501 -> Python :8889; pg0 started by Python; Go worker claims ported types only;
 #   go-only: Go :8888 starts and stops pg0 (after cutover.sh).
-# Usage: deploy/familyclaw/install.sh [--dry-run]
+# Usage: deploy/familyclaw/install.sh [--dry-run] [--release vX.Y.Z]
 # Steps: cross-build (GOOS=linux GOARCH=amd64 CGO_ENABLED=0) into out/deploy/<stamp>, read-only preflight,
 # upload of the stage to /root/hindsight-df/<stamp>, pg_dump -Fc backup (checked by pg_restore --list),
 # then activation: release in /home/openclaw/.hindsight-go/releases/<stamp>, units, Python port drop-in,
@@ -10,6 +10,8 @@
 # activation rolls back to pure Python on :8888 (rollback.sh), in go-only to the hybrid with the previous release
 # (to-hybrid.sh). Re-running with the same tree is idempotent.
 # --dry-run builds locally and prints every remote command and script instead of running it.
+# --release takes hindsight-api, hsfront and hindsight-admin from that GitHub release (checksums verified);
+# hsinvariants, which the release does not ship, is built from this tree.
 set -eu
 kit=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=deploy/familyclaw/lib.sh
@@ -18,8 +20,12 @@ kit=$(cd "$(dirname "$0")" && pwd)
 while [ $# -gt 0 ]; do
 	case $1 in
 	--dry-run) dry=1 ;;
+	--release)
+		release=${2:?--release needs a tag}
+		shift
+		;;
 	*)
-		echo "usage: $0 [--dry-run]" >&2
+		echo "usage: $0 [--dry-run] [--release vX.Y.Z]" >&2
 		exit 2
 		;;
 	esac
@@ -38,17 +44,31 @@ cd "$root"
 build=$root/out/deploy/build
 /bin/rm -rf "$build"
 mkdir -p "$build/bin"
-GOOS=linux GOARCH=$GOARCH_TARGET CGO_ENABLED=0 go build -trimpath -o "$build/bin/" ./cmd/hindsight-api ./cmd/hsfront ./cmd/hsinvariants ./cmd/hindsight-admin
+if [ -n "${release:-}" ]; then
+	dl=$build/dl
+	mkdir -p "$dl"
+	archive=hindsight-go-port_${release#v}_linux_$GOARCH_TARGET.tar.gz
+	url=https://github.com/nkopylov/hindsight-go-port/releases/download/$release
+	curl -fsSL -o "$dl/$archive" "$url/$archive"
+	curl -fsSL -o "$dl/checksums.txt" "$url/checksums.txt"
+	(cd "$dl" && grep " $archive\$" checksums.txt | shasum -a 256 -c -)
+	tar -xzf "$dl/$archive" -C "$build/bin" hindsight-api hsfront hindsight-admin
+	/bin/rm -rf "${dl:?}"
+	GOOS=linux GOARCH=$GOARCH_TARGET CGO_ENABLED=0 go build -trimpath -o "$build/bin/" ./cmd/hsinvariants
+else
+	GOOS=linux GOARCH=$GOARCH_TARGET CGO_ENABLED=0 go build -trimpath -o "$build/bin/" ./cmd/hindsight-api ./cmd/hsfront ./cmd/hsinvariants ./cmd/hindsight-admin
+fi
 (cd "$build/bin" && shasum -a 256 hindsight-api hsfront hsinvariants hindsight-admin >SHA256SUMS)
 commit=$(git rev-parse HEAD)
-stamp=$(git rev-parse --short=12 HEAD)
+stamp=${release:-$(git rev-parse --short=12 HEAD)}
 dirty=no
-if [ -n "$(git status --porcelain -- cmd internal harness/sql go.mod go.sum)" ]; then
+if [ -z "${release:-}" ] && [ -n "$(git status --porcelain -- cmd internal harness/sql go.mod go.sum)" ]; then
 	dirty=yes
 	stamp=$stamp-dirty-$(shasum -a 256 "$build/bin/SHA256SUMS" | cut -c1-8)
 fi
 cat >"$build/bin/VERSION" <<EOF
 stamp=$stamp
+release=${release:-}
 commit=$commit
 dirty=$dirty
 built_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
