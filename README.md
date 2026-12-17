@@ -6,16 +6,16 @@
 [![Go version](https://img.shields.io/github/go-mod/go-version/nkopylov/hindsight-go-port)](go.mod)
 [![License: MIT](https://img.shields.io/github/license/nkopylov/hindsight-go-port)](LICENSE)
 
-An unofficial Go port of [Hindsight](https://github.com/vectorize-io/hindsight), the agent memory server by
-Vectorize. It ports `hindsight-api-slim` **1.3.0** (upstream commit `47831d5`).
+An unofficial Go port of [Hindsight](https://github.com/hindsightai/hindsight), the agent memory server by
+Hindsight AI (formerly Vectorize). It ports `hindsight-api-slim` **1.3.0** (upstream commit `47831d5`).
 
 The Go server serves the same HTTP API and MCP tools as the original, on the same Postgres schema. Clients and
 SDKs written for Hindsight work against it unchanged. It can share one database with a running Python server
 and take over task types one by one.
 
 > **This is a port, not a fork or a rewrite.** The Python code is the specification, and every known
-> difference is listed in [`docs/deviations.md`](docs/deviations.md). It is not affiliated with Vectorize. For
-> Hindsight itself (features, docs, cloud), go to the [original](https://github.com/vectorize-io/hindsight).
+> difference is listed in [`docs/deviations.md`](docs/deviations.md). It is not affiliated with Hindsight AI (formerly Vectorize). For
+> Hindsight itself (features, docs, cloud), go to the [original](https://github.com/hindsightai/hindsight).
 
 **Status (December 2026).**
 - All six phases of the [plan](docs/plan/README.md) passed their gates.

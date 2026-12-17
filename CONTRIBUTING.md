@@ -1,11 +1,11 @@
 # Contributing
 
-This is a port: the Python server [Hindsight](https://github.com/vectorize-io/hindsight) 1.3.0 is the
+This is a port: the Python server [Hindsight](https://github.com/hindsightai/hindsight) 1.3.0 is the
 specification. A change is correct when the Go server does what the original does, or when the
 difference is deliberate and written down in [`docs/deviations.md`](docs/deviations.md).
 
 Behaviour that is the same in the original is not a bug here: report it
-[upstream](https://github.com/vectorize-io/hindsight/issues).
+[upstream](https://github.com/hindsightai/hindsight/issues).
 
 Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 

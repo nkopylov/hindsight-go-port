@@ -45,7 +45,12 @@ jobs:
         with:
           submodules: true
       - name: reference tag
-        run: git -C reference fetch --depth=1 origin tag v1.3.0
+        run: |
+          for i in 1 2 3; do
+            git -C reference fetch --depth=1 origin tag v1.3.0 && exit 0
+            sleep 10
+          done
+          exit 1
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod

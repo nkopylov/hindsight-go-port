@@ -122,7 +122,7 @@ initial_backoff, max_backoff resolved per-op → global).
 * SDK `AsyncOpenAI(api_key, base_url, max_retries=0, timeout=build_sdk_timeout(llm_timeout) [connect=min(10,total)],
   default_headers, default_query)`. Query params on `base_url` are split into `default_query`.
 * Headers: `User-Agent: hindsight/openai-compatible/{version}`; OpenRouter attribution
-  (`openai_compatible_headers.py`): `HTTP-Referer: https://github.com/vectorize-io/hindsight`,
+  (`openai_compatible_headers.py`): `HTTP-Referer: https://github.com/hindsightai/hindsight`,
   `X-OpenRouter-Title: Hindsight`; plus `LLM_DEFAULT_HEADERS`. SDK adds `X-Stainless-*`, `x-stainless-retry-count`.
 * Model predicates: `_supports_reasoning_model` (name contains `gpt-5`, `gpt-6`, `o1`, `o3`; DeepSeek only v4-pro /
   reasoner / r1 / thinking) → **`openai/gpt-6-luna` is a reasoning model**. `_rejects_reasoning_effort`: gpt-4o,

@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/nkopylov/hindsight-go-port/security/advisories/new
     about: Report privately, see SECURITY.md.
   - name: Hindsight itself (the Python original)
-    url: https://github.com/vectorize-io/hindsight/issues
+    url: https://github.com/hindsightai/hindsight/issues
     about: Behaviour that is the same in the original belongs upstream.
