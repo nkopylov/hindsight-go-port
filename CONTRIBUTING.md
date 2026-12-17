@@ -7,6 +7,8 @@ difference is deliberate and written down in [`docs/deviations.md`](docs/deviati
 Behaviour that is the same in the original is not a bug here: report it
 [upstream](https://github.com/vectorize-io/hindsight/issues).
 
+Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Setup
 
 - Go: the version in `go.mod`.
