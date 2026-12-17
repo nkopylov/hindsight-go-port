@@ -92,7 +92,12 @@ func TestRecallHTTPGolden(t *testing.T) {
 	for _, f := range files {
 		t.Run(filepath.Base(f), func(t *testing.T) {
 			out := filepath.Join(root, "runs", "recall-golden", filepath.Base(f))
-			cmd := exec.Command(bin, "recall-compare", "--golden", f, "--out", out)
+			args := []string{"recall-compare", "--golden", f, "--out", out}
+			// The goldens were recorded on the Mac.
+			if runtime.GOOS != "darwin" {
+				args = append(args, "--cross-platform")
+			}
+			cmd := exec.Command(bin, args...)
 			cmd.Dir = root
 			msg, err := cmd.CombinedOutput()
 			if err != nil {

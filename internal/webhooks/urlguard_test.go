@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -29,13 +30,21 @@ func (f *fakeDNS) LookupNetIP(_ context.Context, _, host string) ([]netip.Addr, 
 	f.lookups = append(f.lookups, host)
 	ips, ok := f.table[host]
 	if !ok {
-		return nil, errors.New("[Errno 8] not found")
+		return nil, fmt.Errorf("[Errno %d] not found", eaiNoName())
 	}
 	out := make([]netip.Addr, len(ips))
 	for i, s := range ips {
 		out[i] = netip.MustParseAddr(s)
 	}
 	return out, nil
+}
+
+// eaiNoName is socket.EAI_NONAME on the oracle's platform.
+func eaiNoName() int {
+	if runtime.GOOS == "darwin" {
+		return 8
+	}
+	return -2
 }
 
 func (f *fakeDNS) set(host string, ips ...string) {

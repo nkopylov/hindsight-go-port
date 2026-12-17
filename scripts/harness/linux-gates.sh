@@ -5,8 +5,10 @@
 # pg0. --init reaps the postmasters pg0 daemonizes (pg0 stop waits for their pid). linux/arm64 by default: Rosetta is
 # off in OrbStack, so linux/amd64 runs under qemu at about 1/10 speed.
 #   linux-gates.sh up [--rev REV] [--platform linux/arm64|linux/amd64]  clean clone of REV, container, toolchains
-#   linux-gates.sh run --out DIR -- <command...>  runs <command> in the container's work tree as user hs with
-#                                                 HS_NO_CACHE=1; copies its gate records (no pgdata) into DIR
+#   linux-gates.sh run --out DIR [--collect PATH] -- <command...>
+#                                                 runs <command> in the container's work tree as user hs with
+#                                                 HS_NO_CACHE=1; copies the gate records under PATH (a work tree
+#                                                 path, default runs/p5/gate; no pgdata) into DIR
 #   linux-gates.sh down                           removes the container and the clone
 # The work tree lives in the container; <command> sees /out = runs/linux-gates on the host. Needs docker and network
 # (go.dev, nodejs.org, static.rust-lang.org, astral.sh, PyPI, npm, crates.io). No key, no upstream LLM.
@@ -15,7 +17,7 @@ src=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$src"
 name=${HS_LINUX_CONTAINER:-hs-linux-gates}
 base=$src/runs/linux-gates
-usage() { sed -n '2,12p' "$0" >&2; exit 2; }
+usage() { sed -n '2,14p' "$0" >&2; exit 2; }
 [ $# -gt 0 ] || usage
 cmd=$1
 shift
@@ -56,10 +58,11 @@ up)
 	exit $rc
 	;;
 run)
-	out=''
+	out='' collect=runs/p5/gate
 	while [ $# -gt 0 ]; do
 		case $1 in
 		--out) out=$2; shift 2 ;;
+		--collect) collect=$2; shift 2 ;;
 		--) shift; break ;;
 		*) usage ;;
 		esac
@@ -70,8 +73,8 @@ run)
 	case $out in "$base"/*) ;; *) echo "linux-gates: --out must be under $base" >&2; exit 2 ;; esac
 	rel=${out#"$base"/}
 	rc=0
-	docker exec -u hs -w /home/hs/work -e HS_NO_CACHE=1 -e OUT="/out/$rel" "$name" \
-		bash -lc '"$@" > "$OUT/command.log" 2>&1; rc=$?; scripts/harness/linux_gates_container.sh collect "$OUT"; exit $rc' \
+	docker exec -u hs -w /home/hs/work -e HS_NO_CACHE=1 -e OUT="/out/$rel" -e COLLECT="$collect" "$name" \
+		bash -lc '"$@" > "$OUT/command.log" 2>&1; rc=$?; scripts/harness/linux_gates_container.sh collect "$OUT" "$COLLECT"; exit $rc' \
 		linux-gates "$@" || rc=$?
 	echo "linux-gates run rc $rc: $out/command.log"
 	exit $rc

@@ -30,6 +30,9 @@ const (
 // ScoreTol is the tolerance of float fields (plan phase 3 §5.3 G3-D).
 const ScoreTol = 1e-9
 
+// CrossPlatformTol bounds the pgvector differences of scores.* between platforms (deviations H-31).
+const CrossPlatformTol = 1e-6
+
 // Response is one server's answer.
 type Response struct {
 	Status int    `json:"status"`
@@ -46,6 +49,8 @@ type Side struct {
 type Options struct {
 	Volatile *Volatile
 	Bytes    bool
+	// CrossPlatform compares scores.* within CrossPlatformTol: the sides ran on different platforms (H-31).
+	CrossPlatform bool
 }
 
 // Finding is one difference of one request.
@@ -66,7 +71,11 @@ func CompareRequest(a, b *Side, deviated bool, opts Options) []Finding {
 	}
 	if opts.Bytes && !bytes.Equal(a.Resp.Body, b.Resp.Body) {
 		add(KindBytesRaw, "bodies differ (%d vs %d bytes)", len(a.Resp.Body), len(b.Resp.Body))
-		if !BytesEqualNormalized(a.Resp.Body, b.Resp.Body, ScoreTol, opts.Volatile.Leaves()) {
+		wide := 0.0
+		if opts.CrossPlatform {
+			wide = CrossPlatformTol
+		}
+		if !bytesEqualNormalized(a.Resp.Body, b.Resp.Body, ScoreTol, wide, opts.Volatile.Leaves()) {
 			add(KindBytes, "bodies differ after float normalisation: %s", firstByteDiff(a.Resp.Body, b.Resp.Body))
 		}
 	}
@@ -74,7 +83,7 @@ func CompareRequest(a, b *Side, deviated bool, opts Options) []Finding {
 		return out
 	}
 	if a.Resp.Status == b.Resp.Status {
-		out = append(out, compareBodies(a.Resp.Body, b.Resp.Body, opts.Volatile)...)
+		out = append(out, compareBodies(a.Resp.Body, b.Resp.Body, opts.Volatile, opts.CrossPlatform)...)
 	}
 	if d := multisetDiff(a.SQL, b.SQL); d != "" {
 		add(KindSQL, "%s", d)
@@ -120,7 +129,7 @@ func resultIDs(v any) ([]string, bool) {
 	return ids, true
 }
 
-func compareBodies(a, b []byte, vol *Volatile) []Finding {
+func compareBodies(a, b []byte, vol *Volatile, cross bool) []Finding {
 	va, errA := decodeJSON(a)
 	vb, errB := decodeJSON(b)
 	if errA != nil || errB != nil {
@@ -129,7 +138,7 @@ func compareBodies(a, b []byte, vol *Volatile) []Finding {
 		}
 		return nil
 	}
-	w := &walker{vol: vol}
+	w := &walker{vol: vol, cross: cross}
 	idsA, okA := resultIDs(va)
 	idsB, okB := resultIDs(vb)
 	if okA && okB && !slices.Equal(idsA, idsB) {
@@ -149,6 +158,7 @@ func shortList(ids []string) string {
 
 type walker struct {
 	vol         *Volatile
+	cross       bool
 	skipResults bool
 	out         []Finding
 	seen        map[Kind]bool
@@ -252,7 +262,7 @@ func (w *walker) walk(path []string, a, b any) {
 		switch {
 		case err1 != nil || err2 != nil || !isFloatLiteral(string(x)) && !isFloatLiteral(string(y)):
 			w.add(KindField, "%s: %s vs %s", pathString(path), x, y)
-		case math.Abs(fx-fy) > ScoreTol:
+		case math.Abs(fx-fy) > ScoreTol && !(w.cross && slices.Contains(path, "scores") && math.Abs(fx-fy) <= CrossPlatformTol):
 			w.add(KindScore, "%s: %s vs %s", pathString(path), x, y)
 		}
 	default:

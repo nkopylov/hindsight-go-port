@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 # Inside the container of scripts/harness/linux-gates.sh.
 #   (no argument, as root)  toolchains as on the Mac (Go, uv, Node, Rust from the env versions; OpenJDK 21 for TLC;
-#                           libfaketime 0.9.13 MT as gate_linux_container.sh), user hs, a clone of /src in ~/work,
-#                           .venv-ref on Ubuntu's /usr/bin/python3.12, setup-ref.sh, setup-systest.sh, the FlashRank
-#                           model and the public snapshots from /cache, then /out/platform.txt
-#   collect OUT (as hs)     the gate records of /home/hs/g/<OUT's name> and runs/p5/gate-summary.json into OUT,
+#                           libfaketime 0.9.13 MT as gate_linux_container.sh); CPython 3.12.3 built from the
+#                           python.org source into /opt/cpython-3.12.3; user hs, a clone of /src in ~/work, .venv-ref
+#                           on that interpreter, setup-ref.sh, setup-systest.sh, the FlashRank model and the public
+#                           snapshots from /cache; then /out/platform.txt and /out/ubuntu-stdlib-diff.txt
+#   collect OUT DIR (as hs) the gate records under DIR (work tree path) and runs/p5/gate-summary.json into OUT,
 #                           without database directories
+# .venv-ref is the reference of the Mac (vanilla 3.12.3, siphash13): uv's aarch64 build hashes str with fnv (P3.22),
+# and Ubuntu's python3.12 carries security backports that change stdlib behaviour (ubuntu-stdlib-diff.txt).
 set -euo pipefail
 
 if [ "${1:-}" = collect ]; then
-	out=$2
-	g=/home/hs/g/${out#/out/}
+	out=$2 g=$3
 	[ ! -d "$g" ] || rsync -a --prune-empty-dirs --max-size=20m --exclude 'pgdata/' --exclude 'pg/' --exclude 'data/' \
 		--include '*/' --include '*.json' --include '*.log' --include '*.txt' --include '*.detail' --include '*.tsv' \
 		--include '*.xml' --exclude '*' "$g/" "$out/records/"
@@ -21,7 +23,15 @@ fi
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq >/dev/null
 apt-get install -y -qq git curl ca-certificates build-essential locales xz-utils python3 python3.12 jq zstd rsync perl \
-	procps psmisc lsof iproute2 unzip pkg-config libssl-dev openjdk-21-jre-headless >/dev/null
+	procps psmisc lsof iproute2 unzip pkg-config libssl-dev openjdk-21-jre-headless \
+	zlib1g-dev libbz2-dev libffi-dev libsqlite3-dev liblzma-dev libreadline-dev uuid-dev libncurses-dev libgdbm-dev >/dev/null
+py=3.12.3 py_sha=56bfef1fdfc1221ce6720e43a661e3eb41785dd914ce99698d8c7896af4bdaa1
+curl -fsSL -o /tmp/py.txz "https://www.python.org/ftp/python/$py/Python-$py.tar.xz"
+echo "$py_sha  /tmp/py.txz" | sha256sum -c - >/dev/null
+mkdir -p /tmp/py && tar -xJf /tmp/py.txz -C /tmp/py --strip-components=1
+(cd /tmp/py && ./configure -q --prefix=/opt/cpython-$py --with-ensurepip=no >/dev/null && make -s -j"$(nproc)" >/dev/null 2>&1 &&
+	make -s altinstall >/dev/null 2>&1)
+/bin/rm -rf /tmp/py /tmp/py.txz
 lft=v0.9.13 lft_sha=8e56deeb805682b025107e095f1d94a6ea677472f05824cd475f5c5e6e1a5ddf
 curl -fsSL -o /tmp/lft.tgz "https://github.com/wolfcw/libfaketime/archive/refs/tags/$lft.tar.gz"
 echo "$lft_sha  /tmp/lft.tgz" | sha256sum -c - >/dev/null
@@ -51,8 +61,8 @@ cd ~/work
 git submodule init -q
 git config submodule.reference.url /src/reference
 git -c protocol.file.allow=always submodule update -q reference
-# setup-ref.sh keeps a .venv-ref whose interpreter is 3.12.3: Ubuntu's, as prod's venv (P6.0).
-uv venv --no-config --python /usr/bin/python3.12 --seed .venv-ref
+# setup-ref.sh keeps a .venv-ref whose interpreter is 3.12.3.
+uv venv --no-config --python /opt/cpython-3.12.3/bin/python3.12 --seed .venv-ref
 scripts/harness/setup-ref.sh >/out/setup-ref.log 2>&1
 scripts/harness/setup-systest.sh >/out/setup-systest.log 2>&1
 mkdir -p runs/cache/snapshots
@@ -67,4 +77,6 @@ make "$PWD/bin/golangci-lint" >/out/golangci-lint.log 2>&1
 	~/.pg0/installation/18.7.0/bin/postgres --version
 	echo "libfaketime $HSRUN_FAKETIME_LIB"; git rev-parse HEAD
 } >/out/platform.txt 2>&1
+diff -rq -x __pycache__ -x test -x idlelib -x tkinter -x turtledemo -x lib-dynload -x site-packages -x 'config-*' \
+	-x ensurepip -x lib2to3 /opt/cpython-3.12.3/lib/python3.12 /usr/lib/python3.12 | grep -v '^Only in' >/out/ubuntu-stdlib-diff.txt || true
 INNER

@@ -10,8 +10,15 @@ import (
 // number of a then stands in for it), or when it is the value of a key in anyNumber (the last
 // segment of a volatile path). Key order, string bytes and every other token must be equal.
 func BytesEqualNormalized(a, b []byte, tol float64, anyNumber map[string]bool) bool {
+	return bytesEqualNormalized(a, b, tol, 0, anyNumber)
+}
+
+// bytesEqualNormalized is BytesEqualNormalized that also accepts numbers within scoresTol when they are
+// members of an object under the key "scores".
+func bytesEqualNormalized(a, b []byte, tol, scoresTol float64, anyNumber map[string]bool) bool {
 	i, j := 0, 0
 	lastKey := ""
+	var parents []string
 	for i < len(a) && j < len(b) {
 		switch {
 		case a[i] == '"' && b[j] == '"':
@@ -24,13 +31,22 @@ func BytesEqualNormalized(a, b []byte, tol float64, anyNumber map[string]bool) b
 		case isNumStart(a[i]) && isNumStart(b[j]):
 			ei, ej := numberEnd(a, i), numberEnd(b, j)
 			ta, tb := string(a[i:ei]), string(b[j:ej])
-			if ta != tb && !anyNumber[lastKey] && !floatsClose(ta, tb, tol) {
+			inScores := len(parents) > 0 && parents[len(parents)-1] == "scores"
+			if ta != tb && !anyNumber[lastKey] && !floatsClose(ta, tb, tol) && !(inScores && floatsClose(ta, tb, scoresTol)) {
 				return false
 			}
 			i, j = ei, ej
 		default:
 			if a[i] != b[j] {
 				return false
+			}
+			switch a[i] {
+			case '{':
+				parents = append(parents, lastKey)
+			case '}':
+				if len(parents) > 0 {
+					parents = parents[:len(parents)-1]
+				}
 			}
 			i++
 			j++

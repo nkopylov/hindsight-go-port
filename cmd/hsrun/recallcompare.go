@@ -65,6 +65,7 @@ func recallCompareCmd(args []string) error {
 	t0 := fs.String("t0", "", "clock-file time (default: the snapshot's t0)")
 	dropIdx := fs.Bool("drop-vector-indexes", false, "drop the per-bank idx_mu_emb_* indexes after the restore (*-noindex variants)")
 	bytesMode := fs.Bool("bytes", false, "also compare the response bytes, after float normalisation (G3-E)")
+	cross := fs.Bool("cross-platform", false, "the sides ran on different platforms: scores.* within 1e-6 absolute (H-31)")
 	record := fs.String("record-http", "", "write side A's answers as recall HTTP goldens to this file")
 	golden := fs.String("golden", "", "replay a recall HTTP golden file against the Go server (its profile, snapshot, t0 and env)")
 	limit := fs.Int("limit", 0, "send only the first N selected rows")
@@ -243,8 +244,11 @@ func recallCompareCmd(args []string) error {
 	rep.Profile, rep.Snapshot, rep.Queries = *profile, *snapshot, *queries
 	rep.Extra["t0"] = clock.Format(start)
 	rep.Extra["filters"] = map[string][]string{"filter": include, "exclude": exclude}
+	if *cross {
+		rep.Extra["cross_platform"] = true
+	}
 	runErr := recallCompareInner(ctx, tl, prof, rep, sides, sel, temps, archive, outDir, start, *goBin,
-		*recordings, *corpus, *session, *locale, *dropIdx, sets, recallcmp.Options{Volatile: vol, Bytes: *bytesMode}, *record, gold)
+		*recordings, *corpus, *session, *locale, *dropIdx, sets, recallcmp.Options{Volatile: vol, Bytes: *bytesMode, CrossPlatform: *cross}, *record, gold)
 	rep.Extra["seconds"] = clock.Since(began).Seconds()
 	if runErr != nil {
 		rep.Extra["error"] = runErr.Error()

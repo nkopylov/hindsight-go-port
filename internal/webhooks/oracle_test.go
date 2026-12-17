@@ -10,6 +10,7 @@ import (
 	"net/netip"
 	"os"
 	"os/exec"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -392,6 +393,10 @@ func checkGlibcAton(t *testing.T, hosts []string) {
 	t.Helper()
 	if os.Getenv("HS_GLIBC_ATON") == "0" {
 		t.Log("glibc inet_aton check skipped (HS_GLIBC_ATON=0)")
+		return
+	}
+	if runtime.GOOS == "linux" {
+		t.Log("glibc inet_aton check skipped: the oracle's inet_aton is glibc's")
 		return
 	}
 	if _, err := exec.LookPath("docker"); err != nil {

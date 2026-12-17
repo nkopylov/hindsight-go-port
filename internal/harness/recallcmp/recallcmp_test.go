@@ -304,3 +304,19 @@ func TestReportLockedRowSkipsSQL(t *testing.T) {
 		t.Fatalf("sql diff %d, statements %v", r.SQLLogDiff, r.SQLStatements)
 	}
 }
+
+func TestCrossPlatformScores(t *testing.T) {
+	mk := func(sem, other string) *Side {
+		return side(`{"results": [{"id": "u1", "scores": {"semantic": ` + sem + `, "keyword": null}, "weight": ` + other + `}]}`)
+	}
+	near := mk("0.4495011148383288", "0.5")
+	far := mk("0.44950119213705486", "0.5")
+	bytesOnly := Options{Bytes: true}
+	cross := Options{Bytes: true, CrossPlatform: true}
+	wantOnly(t, "same platform", CompareRequest(near, far, false, bytesOnly), KindScore, KindBytesRaw, KindBytes)
+	wantOnly(t, "cross-platform scores", CompareRequest(near, far, false, cross), KindBytesRaw)
+	wantOnly(t, "cross-platform beyond 1e-6", CompareRequest(near, mk("0.4495031148383288", "0.5"), false, cross),
+		KindScore, KindBytesRaw, KindBytes)
+	wantOnly(t, "cross-platform outside scores", CompareRequest(mk("0.5", "0.4495011148383288"), mk("0.5", "0.44950119213705486"), false, cross),
+		KindScore, KindBytesRaw, KindBytes)
+}
