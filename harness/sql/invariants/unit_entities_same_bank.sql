@@ -1,4 +1,4 @@
--- source: 04 §13 п.4
+-- source: 04 §13 item 4
 SELECT ue.unit_id, ue.entity_id
 FROM unit_entities ue
 JOIN memory_units u ON u.id = ue.unit_id

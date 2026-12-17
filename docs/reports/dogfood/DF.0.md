@@ -31,8 +31,8 @@
     - 0.6: gates G6.D1 (hybrid parity), G6.D2 (budgeted live smoke), G6.D3 (deploy) and G6.D4 (Python removal);
     - 0.7: risks D-R1..D-R10;
     - 0.8: the expected DF-DV rows.
-  - The headings of superseded tasks, gates, appendix sections and other sections are marked "снято D14" or
-    "переосмыслена D14". Nothing is deleted.
+  - The headings of superseded tasks, gates, appendix sections and other sections are marked "dropped D14" or
+    "rethought D14". Nothing is deleted.
 
 ## Agent-day arithmetic (phase 6)
 
@@ -47,10 +47,10 @@
 ## Verification
 
 ```
-grep -n -E "^### (P6|B)\.|снято D14\) \|" docs/plan/phase-6-shadow-cutover.md
+grep -n -E "^### (P6|B)\.|dropped D14\) \|" docs/plan/phase-6-shadow-cutover.md
 ```
 
-Every P6.0–P6.20 heading carries its D14 status. G6.6, G6.7, G6.8, G6.10 and G6.11 are marked "снято D14". B.1
+Every P6.0–P6.20 heading carries its D14 status. G6.6, G6.7, G6.8, G6.10 and G6.11 are marked "dropped D14". B.1
 and B.2 are marked superseded, and B.3 is replaced by `rollback.sh`. Each sum in §0.3 and §0.4 was checked by
 hand: 19.75 kept, plus 14.25 superseded, plus 0.75 cut, equals 34.75. Nothing else needs running, since this is a
 docs-only change.

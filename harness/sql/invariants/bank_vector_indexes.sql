@@ -1,4 +1,4 @@
--- source: 03 §2.2, §11 п.10; eager per-bank indexes exist only with VECTOR_INDEX_MIN_ROWS=0
+-- source: 03 §2.2, §11 item 10; eager per-bank indexes exist only with VECTOR_INDEX_MIN_ROWS=0
 -- requires: vector-indexes
 WITH want AS (
     SELECT b.bank_id, k.fact_type,

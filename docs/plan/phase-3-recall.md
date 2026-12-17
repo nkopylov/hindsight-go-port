@@ -1,884 +1,884 @@
-# Фаза 3 — Recall (Hindsight 1.3.0 → Go)
+# Phase 3 — Recall (Hindsight 1.3.0 → Go)
 
-Статус: план планировщика, 2026-12-03. Вход: inputs/estimate-brief.md, inputs/planning-defaults.md (D1–D12), inputs/research-digest.md, заметки
-`docs/research/01–17`. Ссылки вида `05 §3.3` означают `docs/research/05-recall-search.md`, раздел 3.3;
-`17 F6` — факт F6 из `docs/research/17-prod-facts.md`.
+Status: planner's plan, 2026-12-03. Input: inputs/estimate-brief.md, inputs/planning-defaults.md (D1–D12), inputs/research-digest.md, notes
+`docs/research/01–17`. References like `05 §3.3` mean `docs/research/05-recall-search.md`, section 3.3;
+`17 F6` is fact F6 from `docs/research/17-prod-facts.md`.
 
-## 1. Цель и граница фазы
+## 1. Goal and scope of the phase
 
-Цель: Go-сервер отвечает на `POST /v1/default/banks/{bank_id}/memories/recall` так же, как Python 1.3.0:
-на одном и том же снапшоте БД и одних и тех же эмбеддингах запроса — тот же список фактов в том же порядке,
-те же оценки (допуск 1e-9), тот же JSON ответа, и тот же текст SQL, отправленный в Postgres. Recall — часть
-прод-пути Hermes 1.2.4 (D10; 15 §6 строка 6), а его внутренний API нужен консолидации (фаза 4) и reflect
-(фаза 5) (05 §1).
+Goal: the Go server answers `POST /v1/default/banks/{bank_id}/memories/recall` the same way Python 1.3.0 does:
+on the same DB snapshot and the same query embeddings, the same list of facts in the same order,
+the same scores (tolerance 1e-9), the same response JSON, and the same SQL text sent to Postgres. Recall is part
+of the Hermes 1.2.4 prod path (D10; 15 §6 row 6), and its internal API is needed by consolidation (phase 4) and reflect
+(phase 5) (05 §1).
 
-Прод-конфигурация, которую фаза обязана воспроизвести в первую очередь (17 §1, §3.3; 05 §0):
+The prod configuration the phase must reproduce first (17 §1, §3.3; 05 §0):
 `types=[observation, world]`, `budget=mid` (thinking budget 300), `max_tokens=4096`,
-`include={entities:null, chunks:null, source_facts:null}` (сущности выключены явным `null`, 01 §5),
-BM25 выключен (`ENABLE_TEXT_SEARCH=false` убирает BM25-ветки из SQL и сдвигает нумерацию параметров, 05 §3.1),
-реранкер выключен через `ENABLE_RERANKING=false` при `RERANKER_PROVIDER=flashrank` (журнал: `Reranking
-[rrf-passthrough]`, 17 §1), то есть итоговый порядок = RRF по {semantic, graph, temporal} → оценка из ранга
-`1 - 0.9·i/(n-1)` × бусты recency/temporal/proof → стабильная сортировка → бюджет токенов (05 §0, §5.3).
+`include={entities:null, chunks:null, source_facts:null}` (entities are turned off by an explicit `null`, 01 §5),
+BM25 off (`ENABLE_TEXT_SEARCH=false` removes the BM25 branches from the SQL and shifts the parameter numbering, 05 §3.1),
+reranker off via `ENABLE_RERANKING=false` with `RERANKER_PROVIDER=flashrank` (log: `Reranking
+[rrf-passthrough]`, 17 §1), so the final order = RRF over {semantic, graph, temporal} → score from rank
+`1 - 0.9·i/(n-1)` × recency/temporal/proof boosts → stable sort → token budget (05 §0, §5.3).
 
-### 1.1 Входит
+### 1.1 In scope
 
-| Блок | Что именно | Заметки |
+| Block | What exactly | Notes |
 |---|---|---|
-| Вход recall | `recall_async`: `sanitize_text`, обрезка запроса до 500 токенов, умолчание/валидация `types`, разрешение thinking budget (fixed 100/300/1000, adaptive с банковским округлением), `reranker_max_candidates`, флаги банка, `reranking` → `rrf` при выключенном реранкере, семафор, 3 повтора при ошибках соединения, 404 на несуществующий банк, повторная проверка удаления банка на пустом результате | 05 §2; 11 §2.2 |
-| Арм semantic (+BM25) | SQL `UNION ALL` по типам фактов с инлайном `fact_type` и `min_similarity` (Python `str(float)`), BM25 native (`ts_rank_cd`, `to_tsquery('english')`, обёртка порога), `tokenize_query` (Unicode `\w`), IDF-отбор термов через `pg_stats`, группировка строк по `source`, graph seeds | 05 §3.1; 16 §7 (`retrieval.py`) |
-| Арм temporal | пул 60 по окну, выбор с покрытием 10/8 корзин, близость по времени с арифметикой `timedelta` в микросекундах, BFS-распространение по связям с бустами причинности и затуханием 0.7 | 05 §3.2 |
-| Арм graph | `LinkExpansionRetriever`: combined CTE (entity/semantic/causal) для world/experience, fused CTE для observation, фолбэк по таймауту, слияние `tanh`/max, фильтр тегов после бюджета | 05 §3.3 |
-| Слияние и обрезка | RRF k=60, interleave (нужен консолидации), `cap_per_source`, `trim_merged_candidates` с бустами стратегий, `HINDSIGHT_API_RECALL_STRATEGY_BOOSTS` | 05 §4 |
-| Реранк | passthrough: `ENABLE_RERANKING=false` → `reranking="rrf"`; `RERANKER_PROVIDER=rrf` → путь `cross_encoder` через обёртку `CrossEncoderReranker._rerank` (текст документа `"{context}: {text}"` с префиксом `[Date: %B %d, %Y (%Y-%m-%d)]`, усечение `max_tokens_per_candidate` через toktok, contextvar `_served_provider`, определение «все в [0,1]» vs sigmoid, неоценённые → 0.0, стабильная сортировка; ветки prune/dedup decision-model — нет) с `RRFPassthroughCrossEncoder` (0.5, `served_provider="rrf"`); `min_scores.reranker` для `rrf` не отбрасывается (`rrf` ∉ `RANK_SCORE_PROVIDERS`) | 05 §5.1, §5.2, §5.4; 11 §2.2 |
-| Комбинированная оценка | `apply_combined_scoring` (ранговое зерно, recency с календарными периодами, temporal, proof), `apply_post_rerank_boost`, пороги `min_scores` (включительно), `prefer_observations` | 05 §5.3, §8; 11 §2.2 |
-| Бюджеты и обогащение | бюджет фактов (с правилом «пола»), чанки (порядок слотов, усечение по токенам, `break`), source facts, сущности (словарь по `canonical_name`), чтения `recall_chunks`, `recall_observation_chunk_ids`, `recall_observation_sources`, `recall_source_facts`, `entity_map_for_units` | 05 §3.5, §8; 11 §2.2 |
-| Теги | SQL-билдеры, `TagsMatch`, `TagGroup` и fuzzy-разрешение уже сделаны в фазе 1 (`internal/tags`, P1.13, P1.28) — фаза 3 их только вызывает; своё: Python-зеркальные фильтры для graph (`filter_results_by_tags`, `filter_results_by_tag_groups`, `_match_group`) и проверка «SQL = зеркало» | 05 §7 |
-| Анализатор запроса | `extract_period` (en/ru/de + слова es/it/fr; китайские правила удаляются), `_query_can_score`, `_date_match_score`, CJK-заглушка, определение языка для {en, ru, de}, замена dateparser для поиска дат, окно дня `00:00:00`–`23:59:59.999999` | 05 §6; 15 §2 |
-| Trace | `SearchTracer` всегда (phase metrics для строки лога), полный payload при `trace=true` с тем же набором ключей, что в OpenAPI-схеме | 16 §7 (`trace.py`, `tracer.py`) |
-| БД-слой recall | исполнение в `QueryExecModeDescribeExec` (безымянное выражение, типы параметров выводит сервер, бинарный bind — как asyncpg describe-then-bind при `statement_cache_size=0`; кастомные планы), проверка сеансовых GUC (`hnsw.ef_search=200`, `hnsw.iterative_scan=strict_order`, `hnsw.max_scan_tuples=4000`), EXPLAIN-тест на использование per-bank HNSW | 03 §6.2, §8 п.5–6; 05 §3 |
-| HTTP | хендлер `POST …/memories/recall`, тело с тремя состояниями (`absent/null/value`) для `include.*`, умолчания, валидаторы (422/400), поля `rerank.{prune,dedup}` (present/null/absent, умолчания из конфига банка), 504 «Request timed out while searching memories…» на `TimeoutError`, 499 при разрыве клиента, правило `metadata: dict[str,str]` → 500, `RecallResponse` в порядке полей pydantic с `null`; переключение маршрута recall в `splitproxy` фазы 1 на Go и SDK-тесты recall | 01 §1.3, §4.1, §4.5, §5; 05 §1, §2 шаг 11 |
-| Внутренний API | `recall.Recall(ctx, Request, Options)` с точной формой вызова консолидации (`consolidator.py:3766-3810`: `fact_type=[observation]`, `tags` исходного факта с `tags_match="all_strict"` либо пустые теги с `any`, `budget=consolidation_recall_budget`, `max_tokens=consolidation_max_tokens`, `include_source_facts=True`, `max_source_facts_tokens`/`_per_observation` из конфига банка (прод 4096/256), `reranking="interleave"`, `_connection_budget=1`, `_quiet`, `_query_embedding`) и reflect (`_connection_budget=1`, `_quiet`) | 05 §1; 17 §3.2, §3.3 |
-| Стенд | `hsrun recall-compare` (два сервера на одной БД), корпус запросов, снапшоты, захват SQL-журнала Postgres, Python-оракул для чистых функций | 14 §8.4, §9; 05 §11 |
+| Recall input | `recall_async`: `sanitize_text`, query truncation to 500 tokens, `types` default/validation, thinking budget resolution (fixed 100/300/1000, adaptive with banker's rounding), `reranker_max_candidates`, bank flags, `reranking` → `rrf` with the reranker off, semaphore, 3 retries on connection errors, 404 on a nonexistent bank, re-check of bank deletion on an empty result | 05 §2; 11 §2.2 |
+| Semantic arm (+BM25) | SQL `UNION ALL` over fact types with inlined `fact_type` and `min_similarity` (Python `str(float)`), native BM25 (`ts_rank_cd`, `to_tsquery('english')`, threshold wrapper), `tokenize_query` (Unicode `\w`), IDF term selection via `pg_stats`, grouping rows by `source`, graph seeds | 05 §3.1; 16 §7 (`retrieval.py`) |
+| Temporal arm | pool of 60 by window, selection with 10/8 bucket coverage, time proximity with `timedelta` arithmetic in microseconds, BFS spreading over links with causality boosts and 0.7 decay | 05 §3.2 |
+| Graph arm | `LinkExpansionRetriever`: combined CTE (entity/semantic/causal) for world/experience, fused CTE for observation, timeout fallback, `tanh`/max merge, tag filter after the budget | 05 §3.3 |
+| Merge and trim | RRF k=60, interleave (needed by consolidation), `cap_per_source`, `trim_merged_candidates` with strategy boosts, `HINDSIGHT_API_RECALL_STRATEGY_BOOSTS` | 05 §4 |
+| Rerank | passthrough: `ENABLE_RERANKING=false` → `reranking="rrf"`; `RERANKER_PROVIDER=rrf` → the `cross_encoder` path through the `CrossEncoderReranker._rerank` wrapper (document text `"{context}: {text}"` with the prefix `[Date: %B %d, %Y (%Y-%m-%d)]`, `max_tokens_per_candidate` truncation via toktok, contextvar `_served_provider`, "all in [0,1]" vs sigmoid detection, unscored → 0.0, stable sort; no decision-model prune/dedup branches) with `RRFPassthroughCrossEncoder` (0.5, `served_provider="rrf"`); `min_scores.reranker` is not dropped for `rrf` (`rrf` ∉ `RANK_SCORE_PROVIDERS`) | 05 §5.1, §5.2, §5.4; 11 §2.2 |
+| Combined score | `apply_combined_scoring` (rank seed, recency with calendar periods, temporal, proof), `apply_post_rerank_boost`, `min_scores` thresholds (inclusive), `prefer_observations` | 05 §5.3, §8; 11 §2.2 |
+| Budgets and enrichment | fact budget (with the "floor" rule), chunks (slot order, token truncation, `break`), source facts, entities (dict by `canonical_name`), reads `recall_chunks`, `recall_observation_chunk_ids`, `recall_observation_sources`, `recall_source_facts`, `entity_map_for_units` | 05 §3.5, §8; 11 §2.2 |
+| Tags | SQL builders, `TagsMatch`, `TagGroup` and fuzzy resolution are already done in phase 1 (`internal/tags`, P1.13, P1.28); phase 3 only calls them; its own: Python-mirror filters for graph (`filter_results_by_tags`, `filter_results_by_tag_groups`, `_match_group`) and the "SQL = mirror" check | 05 §7 |
+| Query analyzer | `extract_period` (en/ru/de + es/it/fr words; Chinese rules are removed), `_query_can_score`, `_date_match_score`, CJK stub, language detection for {en, ru, de}, dateparser replacement for date search, day window `00:00:00`–`23:59:59.999999` | 05 §6; 15 §2 |
+| Trace | `SearchTracer` always (phase metrics for the log line), full payload with `trace=true` with the same key set as in the OpenAPI schema | 16 §7 (`trace.py`, `tracer.py`) |
+| Recall DB layer | execution in `QueryExecModeDescribeExec` (unnamed statement, the server infers parameter types, binary bind, like asyncpg describe-then-bind with `statement_cache_size=0`; custom plans), check of session GUCs (`hnsw.ef_search=200`, `hnsw.iterative_scan=strict_order`, `hnsw.max_scan_tuples=4000`), EXPLAIN test for per-bank HNSW use | 03 §6.2, §8 items 5–6; 05 §3 |
+| HTTP | handler `POST …/memories/recall`, body with three states (`absent/null/value`) for `include.*`, defaults, validators (422/400), fields `rerank.{prune,dedup}` (present/null/absent, defaults from the bank config), 504 "Request timed out while searching memories…" on `TimeoutError`, 499 on client disconnect, the `metadata: dict[str,str]` → 500 rule, `RecallResponse` in pydantic field order with `null`; switching the recall route in phase 1's `splitproxy` to Go, and the recall SDK tests | 01 §1.3, §4.1, §4.5, §5; 05 §1, §2 step 11 |
+| Internal API | `recall.Recall(ctx, Request, Options)` with the exact call shape of consolidation (`consolidator.py:3766-3810`: `fact_type=[observation]`, the source fact's `tags` with `tags_match="all_strict"` or empty tags with `any`, `budget=consolidation_recall_budget`, `max_tokens=consolidation_max_tokens`, `include_source_facts=True`, `max_source_facts_tokens`/`_per_observation` from the bank config (prod 4096/256), `reranking="interleave"`, `_connection_budget=1`, `_quiet`, `_query_embedding`) and reflect (`_connection_budget=1`, `_quiet`) | 05 §1; 17 §3.2, §3.3 |
+| Harness | `hsrun recall-compare` (two servers on one DB), query corpus, snapshots, capture of the Postgres SQL log, Python oracle for pure functions | 14 §8.4, §9; 05 §11 |
 
-### 1.2 Не входит
+### 1.2 Out of scope
 
-- Реальные реранкеры: Cohere-совместимый клиент (`siliconflow`/`cohere`/`openrouter`), цепочка
-  `MultiCrossEncoder`, `typesafe`/`decision_model` (05 §5.4). Они нужны только system-тестам (13 §1); решение —
-  в фазе 5 (Приложение A, A7). `local`/`onnx`/`flashrank`/`jina-mlx`/`tei` и прочие удаляются (05 §5.4).
-- `store.full_recall` и расширение memories (на Postgres возвращает `None`), ветка knowledge-bank
-  `documents_task`, `_candidate_embeddings` для decision-model дедупа (11 §2.2; D9).
-- Альтернативные BM25/векторные бэкенды, Oracle-фолбэк DRG-10599 (05 §3.1; D9).
-- `TransformerQueryAnalyzer` (T5) и `chinese_temporal_periods.py` (1845 строк), кроме
+- Real rerankers: the Cohere-compatible client (`siliconflow`/`cohere`/`openrouter`), the
+  `MultiCrossEncoder` chain, `typesafe`/`decision_model` (05 §5.4). Only system tests need them (13 §1); the decision
+  is in phase 5 (Appendix A, A7). `local`/`onnx`/`flashrank`/`jina-mlx`/`tei` and the rest are removed (05 §5.4).
+- `store.full_recall` and the memories extension (returns `None` on Postgres), the knowledge-bank branch
+  `documents_task`, `_candidate_embeddings` for decision-model dedup (11 §2.2; D9).
+- Alternative BM25/vector backends, the Oracle fallback DRG-10599 (05 §3.1; D9).
+- `TransformerQueryAnalyzer` (T5) and `chinese_temporal_periods.py` (1845 lines), except
   `is_embedded_cjk_dateparser_match` (05 §6.4).
-- MCP-инструменты recall (фаза 5), recall-инструменты reflect (фаза 5) — они используют внутренний API этой фазы.
-- Эмбеддинг-клиент и запись `llm_requests` — делает фаза 2 (`internal/embeddings`, `internal/llmtrace`,
-  phase-2-retain.md §3). Фаза 3 только вызывает `EmbedQuery` с `input_type="query"` (11 §2.2), но **сравнивает**
-  строки `llm_requests`, которые пишет recall (`operation=recall`, scope `embedding_query`; единственная таблица,
-  которую прод ещё наполняет, 17 §3.9), — счётчик `llmtrace_diff` в G3-D.
-- Ленивое построение per-bank индексов (`VECTOR_INDEX_MIN_ROWS>0`, операция `vector_index_maintenance`) —
-  вне фазы (03 §2.2); recall лишь читает то, что есть.
-- Оценки качества (BEIR, LoCoMo/AMB) — фаза 6; на одном снапшоте с точным совпадением ответов они дали бы
-  те же числа по построению.
+- Recall MCP tools (phase 5), reflect's recall tools (phase 5); they use this phase's internal API.
+- The embedding client and writing `llm_requests` are done by phase 2 (`internal/embeddings`, `internal/llmtrace`,
+  phase-2-retain.md §3). Phase 3 only calls `EmbedQuery` with `input_type="query"` (11 §2.2), but **compares**
+  the `llm_requests` rows recall writes (`operation=recall`, scope `embedding_query`; the only table
+  prod still fills, 17 §3.9): the `llmtrace_diff` counter in G3-D.
+- Lazy building of per-bank indexes (`VECTOR_INDEX_MIN_ROWS>0`, operation `vector_index_maintenance`) is
+  out of the phase (03 §2.2); recall only reads what exists.
+- Quality evaluations (BEIR, LoCoMo/AMB) are phase 6; on one snapshot with exactly matching answers they would give
+  the same numbers by construction.
 
-### 1.3 Политика hash seed и тай-брейков (обязательна до любого сравнения порядка)
+### 1.3 Hash seed and tie-break policy (required before any order comparison)
 
-Без неё ворота «тот же порядок» бессмысленны: Python сам недетерминирован (05 §9).
+Without it the "same order" gates are meaningless: Python itself is nondeterministic (05 §9).
 
-1. Все запуски Python — с `PYTHONHASHSEED=0` (14 §9).
-2. **Патч эталона RP-3 фазы 0, часть graph (D5; phase-0-harness.md, строка RP-3).** Отдельного id патча
-   фаза 3 не вводит. Арм graph строит `seed_ids = list({…})` и `score_map` по `set` строковых id
-   (`pg/link_expansion.py:203`, `:262-268`); порядок равных оценок зависит от hash seed (воспроизведено с
-   `PYTHONHASHSEED=1,2,3`, 05 §9 п.1). Ключ тай-брейка — **контентный, стабильный между БД**, а не id: id —
-   случайные UUID (14 §0, §5), а фазы 2 и 4 сравнивают Python и Go на разных БД, где recall внутри консолидации
-   попадает в промпты (05 §1). Ключ `graph_tie_key = (text, fact_type, occurred_start ISO | "", mentioned_at
-   ISO | "", id)`; `id` — последний резерв, в корпусе до него не доходит (в банке нет дублей текстов, 14 §9).
-   Патч (только стенд, `harness/pyref/patches/recall_ties.py`, подключается через `sitecustomize`,
-   `reference/` не меняется) заменяет метод ретривера копией, в которой seeds упорядочены по `graph_tie_key`
-   строки seed, а `score_map` строится по `sorted(all_ids, key=graph_tie_key(row_map[id]))`. Go делает то же:
-   контентный ключ по возрастанию, затем стабильная сортировка по убыванию оценки. Если фаза 0 оформила RP-3
-   иначе, P3.0 приводит строку RP-3 в `docs/deviations.md` к этому ключу (одна запись на все фазы).
-   Прод-последствие: прод-Python запускается без `PYTHONHASHSEED` (17 §1), порядок равных там случаен в каждом
-   процессе; порядок Go — один из возможных, наблюдаемой регрессии нет.
-3. Порядок типов фактов при отсутствии `types` (`list(VALID_RECALL_FACT_TYPES)`, frozenset,
-   `response_models.py:22`; 05 §9 п.2; 11 §2.2): Go использует порядок, который даёт CPython 3.12.3 при
-   `PYTHONHASHSEED=0`; он измеряется в P3.0 и фиксируется константой с тестом. Hermes всегда шлёт `types`
-   (15 §6), так что прод-путь от этого не зависит.
-4. **SQL-тай-брейки recall — по правилу RP-3h (`docs/deviations.md`, строка RP-3h; патч эталона
-   `harness/refpatch/08-rp3-recall-sql-ties.patch`).** Ворота фазы 0 на Mac показали, что без него `LIMIT`
-   четырёх CTE расширения графа (`entity_expanded` и `semantic_expanded` в `_expand_combined`,
-   `observation_entity_expanded` и `semantic_expanded` в `expand_observations`) и LATERAL temporal spreading
-   `ORDER BY ml.weight DESC LIMIT 10` оставляют подмножество равных кандидатов в порядке кучи/плана (S21a, L01;
-   доказательство патча 08 в `phase0-gate.sh --proof`, P0.27). Go реализует правило RP-3h всегда (фаза 3,
-   консолидация фаз 2/4, прод), без режима «как 1.3.0»: CTE — `ORDER BY score DESC, text COLLATE "C",
-   occurred_start NULLS FIRST, mentioned_at NULLS FIRST, id`; LATERAL — join `memory_units mt` и `ORDER BY
+1. All Python runs use `PYTHONHASHSEED=0` (14 §9).
+2. **Phase 0 reference patch RP-3, graph part (D5; phase-0-harness.md, row RP-3).** Phase 3 introduces no separate
+   patch id. The graph arm builds `seed_ids = list({…})` and `score_map` over a `set` of string ids
+   (`pg/link_expansion.py:203`, `:262-268`); the order of equal scores depends on the hash seed (reproduced with
+   `PYTHONHASHSEED=1,2,3`, 05 §9 item 1). The tie-break key is **content-based and stable across DBs**, not the id: ids
+   are random UUIDs (14 §0, §5), and phases 2 and 4 compare Python and Go on different DBs, where recall inside consolidation
+   ends up in prompts (05 §1). The key is `graph_tie_key = (text, fact_type, occurred_start ISO | "", mentioned_at
+   ISO | "", id)`; `id` is the last resort, the corpus never reaches it (the bank has no duplicate texts, 14 §9).
+   The patch (harness only, `harness/pyref/patches/recall_ties.py`, loaded through `sitecustomize`,
+   `reference/` is not changed) replaces the retriever method with a copy in which seeds are ordered by the seed row's
+   `graph_tie_key`, and `score_map` is built from `sorted(all_ids, key=graph_tie_key(row_map[id]))`. Go does the same:
+   content key ascending, then a stable sort by descending score. If phase 0 framed RP-3
+   differently, P3.0 brings the RP-3 row in `docs/deviations.md` to this key (one entry for all phases).
+   Prod consequence: prod Python runs without `PYTHONHASHSEED` (17 §1), so the order of equal scores there is random in every
+   process; Go's order is one of the possible ones, no observable regression.
+3. The order of fact types when `types` is absent (`list(VALID_RECALL_FACT_TYPES)`, frozenset,
+   `response_models.py:22`; 05 §9 item 2; 11 §2.2): Go uses the order CPython 3.12.3 gives with
+   `PYTHONHASHSEED=0`; it is measured in P3.0 and fixed as a constant with a test. Hermes always sends `types`
+   (15 §6), so the prod path does not depend on this.
+4. **Recall SQL tie-breaks follow rule RP-3h (`docs/deviations.md`, row RP-3h; reference patch
+   `harness/refpatch/08-rp3-recall-sql-ties.patch`).** The phase 0 gates on the Mac showed that without it the `LIMIT`
+   of four graph expansion CTEs (`entity_expanded` and `semantic_expanded` in `_expand_combined`,
+   `observation_entity_expanded` and `semantic_expanded` in `expand_observations`) and the LATERAL temporal spreading
+   `ORDER BY ml.weight DESC LIMIT 10` leave a subset of equal candidates in heap/plan order (S21a, L01;
+   evidence for patch 08 in `phase0-gate.sh --proof`, P0.27). Go implements rule RP-3h always (phase 3,
+   consolidation in phases 2/4, prod), with no "as in 1.3.0" mode: CTE: `ORDER BY score DESC, text COLLATE "C",
+   occurred_start NULLS FIRST, mentioned_at NULLS FIRST, id`; LATERAL: join `memory_units mt` and `ORDER BY
    ml.weight DESC, mt.text COLLATE "C", mt.fact_type, mt.occurred_start NULLS FIRST, mt.mentioned_at NULLS FIRST,
-   ml.link_type, ml.to_unit_id`. Эталон фазы 3 работает с полным набором патчей фазы 0 (01–08, `applied.lock`),
-   без `--without 08`; голдены SQL P3.4/P3.5 генерируются на нём, так что текст SQL Go сравнивается с
-   патченным. Остальные `ORDER BY … LIMIT` без тай-брейка (semantic-арм `ORDER BY embedding <=> $1 LIMIT n` —
-   RP-3f упорядочивает уже выбранное, temporal pool, каузальные CTE `DISTINCT ON … ORDER BY mu.id`, кап
-   `ORDER BY ue_target.unit_id DESC LIMIT 200`) не патчатся: их детерминирует то, что Python и Go обращаются к
-   **одному экземпляру Postgres с одними данными**, одинаковым текстом SQL и кастомными планами (§5, G3-D).
-   Прод-последствие (строка RP-3h): Go в проде оставляет контентно-первое подмножество равных кандидатов, а не
-   порядок кучи; лишние ключи сортировки стоят инкрементальной сортировки по группам равных.
-5. Все сортировки в Go — `slices.SortStableFunc` с тем же ключом; Python `sorted(..., reverse=True)` сохраняет
-   исходный порядок равных, Go-компаратор пишется как `cmp.Compare(b.k, a.k)` без инверсии стабильности
-   (14 §11 правило 1). Словари Python с порядком вставки — упорядоченный срез рядом с map (14 §11 правило 2).
-6. Время: в корпусе почти всегда передаётся `query_timestamp`; остальные запросы идут под замороженными часами
-   (`internal/clock` читает файл часов стенда, 14 §11). `_recall_scoring_now` в Go вычисляется один раз на
-   запрос (в Python — четыре раза, разница ≪1e-9; 11 §2.2, §4).
-7. Сумма RRF считается в порядке армов (05 §4); трансцендентные функции (`tanh`, `log`, `exp`, `pow`) могут
-   расходиться с libm на 1 ULP (05 §9 п.12) — измеряется в G3-A. Эталон для всех побайтных сравнений —
-   Python на **Linux/glibc** (как прод); macOS libm в эталон не берётся.
-8. Кэши банка. Кэши `bank_info` (30 с) и `bank_aliases` (10 с) живут на `time.monotonic()`
-   (`bank_stats_cache.py:63`), который libfaketime не замораживает (14 §0): без TTL=0 наличие чтений `banks`/
-   `bank_aliases` в журнале SQL зависит от реального времени между запросами. Все профили `recall-E*` задают
+   ml.link_type, ml.to_unit_id`. The phase 3 reference runs with the full set of phase 0 patches (01–08, `applied.lock`),
+   without `--without 08`; the P3.4/P3.5 SQL goldens are generated on it, so Go's SQL text is compared with the
+   patched one. The other `ORDER BY … LIMIT` without a tie-break (semantic arm `ORDER BY embedding <=> $1 LIMIT n`:
+   RP-3f orders what is already selected; the temporal pool; causal CTEs `DISTINCT ON … ORDER BY mu.id`; the cap
+   `ORDER BY ue_target.unit_id DESC LIMIT 200`) are not patched: they are made deterministic by Python and Go querying
+   **one Postgres instance with the same data**, with the same SQL text and custom plans (§5, G3-D).
+   Prod consequence (row RP-3h): Go in prod keeps the content-first subset of equal candidates, not the
+   heap order; the extra sort keys cost an incremental sort over groups of equal values.
+5. All sorts in Go are `slices.SortStableFunc` with the same key; Python `sorted(..., reverse=True)` keeps
+   the original order of equal values, the Go comparator is written as `cmp.Compare(b.k, a.k)` without inverting stability
+   (14 §11 rule 1). Python dicts with insertion order become an ordered slice next to a map (14 §11 rule 2).
+6. Time: the corpus almost always passes `query_timestamp`; the other queries run under a frozen clock
+   (`internal/clock` reads the harness clock file, 14 §11). `_recall_scoring_now` in Go is computed once per
+   request (in Python four times, difference ≪1e-9; 11 §2.2, §4).
+7. The RRF sum is computed in arm order (05 §4); transcendental functions (`tanh`, `log`, `exp`, `pow`) may
+   differ from libm by 1 ULP (05 §9 item 12); measured in G3-A. The reference for all byte comparisons is
+   Python on **Linux/glibc** (as in prod); macOS libm is not taken as the reference.
+8. Bank caches. The `bank_info` (30 s) and `bank_aliases` (10 s) caches live on `time.monotonic()`
+   (`bank_stats_cache.py:63`), which libfaketime does not freeze (14 §0): without TTL=0, whether `banks`/
+   `bank_aliases` reads appear in the SQL log depends on the real time between requests. All `recall-E*` profiles set
    `HINDSIGHT_API_BANK_INFO_CACHE_TTL_SECONDS=0`, `HINDSIGHT_API_BANK_ALIAS_CACHE_TTL_SECONDS=0`,
-   `HINDSIGHT_API_BANK_STATS_CACHE_TTL_SECONDS=0`; Go читает те же ключи (кэши `internal/banks` фазы 1).
+   `HINDSIGHT_API_BANK_STATS_CACHE_TTL_SECONDS=0`; Go reads the same keys (phase 1's `internal/banks` caches).
 
-## 2. Предусловия
+## 2. Prerequisites
 
-Из фазы 0 (phase-0-harness.md §1):
-1. Эталонный venv Python 1.3.0 из прод-фриза (17 F1, Appendix A): Python 3.12.3, **dateparser 1.5.1,
-   regex 2026.11.25**, toktok-rs 0.5.0, openai 3.60.0. Оракул проверяет версии при старте. Postgres 18.7 +
-   pgvector 0.8.7, как на familyclaw (17 §2).
-2. `hsreplay` (эмбеддинги по тексту, base64 как есть, 14 §7.4), `hsrun`, файл часов, профили env
-   `exact`/`prod` (14 §9), ворота H1–H8 зелёные.
-3. `tools/pyoracle` с расширяемым реестром функций (phase-0-harness.md §1.1); фаза 3 добавляет в него свои
-   функции.
-4. Корпус фазы 0: синтетика ru/de/en, срез LoCoMo, приватная копия `family` вне git (`corpus/private/`).
-   Для фазы 3 нужны записи **с включённой консолидацией** (recall читает `observation`); если фаза 0 записала
-   без неё — P3.7 дописывает (ключ OpenRouter, живые вызовы `gpt-6-luna`; подшаг P3.7b с отдельным бюджетом токенов).
-4a. `harness/pg/postgresql.exact.conf` фазы 0 (P0.3: `synchronize_seqscans=off`,
-   `max_parallel_workers_per_gather=0`, `autovacuum=off`, `jit=off`, таймауты 0) и инструмент перестановки UUID
-   из H4 фазы 0 (14 §12).
+From phase 0 (phase-0-harness.md §1):
+1. The reference Python 1.3.0 venv from the prod freeze (17 F1, Appendix A): Python 3.12.3, **dateparser 1.5.1,
+   regex 2026.11.25**, toktok-rs 0.5.0, openai 3.60.0. The oracle checks the versions at startup. Postgres 18.7 +
+   pgvector 0.8.7, as on familyclaw (17 §2).
+2. `hsreplay` (embeddings by text, base64 as is, 14 §7.4), `hsrun`, the clock file, env profiles
+   `exact`/`prod` (14 §9), gates H1–H8 green.
+3. `tools/pyoracle` with an extensible function registry (phase-0-harness.md §1.1); phase 3 adds its own
+   functions to it.
+4. The phase 0 corpus: ru/de/en synthetic data, a LoCoMo slice, a private copy of `family` outside git (`corpus/private/`).
+   Phase 3 needs recordings **with consolidation enabled** (recall reads `observation`); if phase 0 recorded
+   without it, P3.7 adds them (OpenRouter key, live `gpt-6-luna` calls; substep P3.7b with its own token budget).
+4a. Phase 0's `harness/pg/postgresql.exact.conf` (P0.3: `synchronize_seqscans=off`,
+   `max_parallel_workers_per_gather=0`, `autovacuum=off`, `jit=off`, timeouts 0) and the UUID permutation tool
+   from phase 0's H4 (14 §12).
 
-Из фазы 1 (D2 и фундамент):
-5. `internal/pyfmt` (`repr` float, `isoformat`, банковское округление, срезы по кодовым точкам),
-   `internal/pyre` (Unicode `\w`/`\b`/`\d`, `lower`, `casefold`, **`SubNonWord` для `tokenize_query`**, P1.7),
-   `internal/pyiso` (`datetime.fromisoformat` 3.12.3 и три обработки `Z`, P1.8), `internal/pyjson`,
-   `internal/tokenizer` (o200k_base, `Count`/`Truncate` как toktok, 15 §1), **`internal/tags`** (SQL-билдеры,
-   `TagsMatch`, `TagGroup`, fuzzy-разрешение и триграммы, P1.13, P1.28) — с нулевым дифференциальным
-   расхождением (G1.1). Фаза 3 их не переписывает; найденный в них дефект чинится в пакете фазы 1 с повторным
-   прогоном G1.1.
-6. Бутстрап схемы; пул pgx с сеансовыми GUC (03 §6.2) и **без кэша именованных выражений**; HTTP-каркас
-   (роутер, биндер с `absent/null/value`, 422 в форме FastAPI, кодировщик ответов с `null`); банки
-   (`_require_bank_exists`, резолвер конфигурации банка с env-умолчаниями `enable_text_search`,
-   `enable_reranking`, `enable_graph_retrieval`, `enable_temporal_retrieval`, `recall_*`; кэши `bank_info`/
-   `bank_aliases` с ключами TTL); `list_tags` (нужен fuzzy-разрешению тегов, 05 §2 шаг 8); `tools/splitproxy`
-   (P1.32), где recall пока идёт в Python. Текст SQL этих выражений в фазе 1 воротами не сверялся — это делает
-   сетка C (P3.5).
+From phase 1 (D2 and the foundation):
+5. `internal/pyfmt` (float `repr`, `isoformat`, banker's rounding, code point slices),
+   `internal/pyre` (Unicode `\w`/`\b`/`\d`, `lower`, `casefold`, **`SubNonWord` for `tokenize_query`**, P1.7),
+   `internal/pyiso` (3.12.3 `datetime.fromisoformat` and the three `Z` handlings, P1.8), `internal/pyjson`,
+   `internal/tokenizer` (o200k_base, `Count`/`Truncate` like toktok, 15 §1), **`internal/tags`** (SQL builders,
+   `TagsMatch`, `TagGroup`, fuzzy resolution and trigrams, P1.13, P1.28), with zero differential
+   mismatch (G1.1). Phase 3 does not rewrite them; a defect found in them is fixed in the phase 1 package with a
+   G1.1 rerun.
+6. Schema bootstrap; a pgx pool with session GUCs (03 §6.2) and **no named statement cache**; the HTTP skeleton
+   (router, binder with `absent/null/value`, 422 in FastAPI form, response encoder with `null`); banks
+   (`_require_bank_exists`, the bank config resolver with env defaults `enable_text_search`,
+   `enable_reranking`, `enable_graph_retrieval`, `enable_temporal_retrieval`, `recall_*`; `bank_info`/
+   `bank_aliases` caches with TTL keys); `list_tags` (needed by fuzzy tag resolution, 05 §2 step 8); `tools/splitproxy`
+   (P1.32), where recall still goes to Python. The SQL text of these statements was not checked by gates in phase 1; grid C
+   (P3.5) does that.
 
-Из фазы 2 (только трек провайдеров, не весь retain):
-7. `internal/embeddings` (openai/openrouter, `encoding_format:"base64"`, float32 → float64, 08 §9) и
-   `internal/llmtrace` (строка `llm_requests` со scope `embedding_query`, 17 §3.9). Если фаза 3 стартует раньше
-   (Приложение A, A1), эти два пакета берутся первой задачей трека B фазы 2.
+From phase 2 (only the providers track, not all of retain):
+7. `internal/embeddings` (openai/openrouter, `encoding_format:"base64"`, float32 → float64, 08 §9) and
+   `internal/llmtrace` (the `llm_requests` row with scope `embedding_query`, 17 §3.9). If phase 3 starts earlier
+   (Appendix A, A1), these two packages become the first task of phase 2's track B.
 
-Внешние ресурсы: ключ OpenRouter — только для записи эмбеддингов новых запросов корпуса (P3.7, P3.8); копия
-банка `family` и SSH до familyclaw — только для MAC-ONLY задач.
+External resources: the OpenRouter key, only to record embeddings of new corpus queries (P3.7, P3.8); a copy of
+the `family` bank and SSH to familyclaw, only for MAC-ONLY tasks.
 
-## 3. Пакеты Go и оценка строк
+## 3. Go packages and line estimate
 
-Production Go без тестов. Общие пакеты фаз 0–2 (`pyfmt`, `pyre`, `pyjson`, `tokenizer`, `clock`,
-`embeddings`, `llmtrace`) не учтены, кроме явных добавлений.
+Production Go without tests. The shared packages of phases 0–2 (`pyfmt`, `pyre`, `pyjson`, `tokenizer`, `clock`,
+`embeddings`, `llmtrace`) are not counted, except explicit additions.
 
-| Пакет | Ответственность | Python-источники | Go LOC | Основание |
+| Package | Responsibility | Python sources | Go LOC | Basis |
 |---|---|---|---|---|
-| `internal/recall` | `Recall` (вход, валидация, бюджет, флаги, семафор, повторы), стадии 1–9 `_search_with_retries`, типы `RetrievalResult`/`MergedCandidate`/`ScoredResult`/`ArmScores`, опции для консолидации/reflect | `memory_engine.py:9727-11714`, ME 1706-1980, `search/retrieval.py`, `search/types.py` | 1 400 | 05 §10 (1 300); 16 §7 (`types.py` ~120) |
-| `internal/recall/fusion` | RRF, interleave, cap, boosted trim, stage-2 additive, разбор бустов | `search/fusion.py`, `search/recall_boost.py`, `config._parse_strategy_boosts` | 300 | 05 §10 |
-| `internal/recall/scoring` | combined scoring, recency (календарные периоды), proof norm, ранговое зерно passthrough | `search/reranking.py:1-334` | 250 | 05 §10 |
-| `internal/recall/budget` | бюджет фактов, source facts, цикл чанков | `fact_budget.py`, `source_facts.py`, ME 11190-11300 | 200 | 05 §10 |
-| `internal/recall/trace` | `SearchTracer` (phases_only и полный), модели trace | `search/tracer.py`, `search/trace.py` | 480 | 16 §7 (30 + 450) |
-| `internal/tags` (добавления) | Python-зеркальные фильтры `filter_results_by_tags`/`filter_results_by_tag_groups`/`_match_group`; билдеры, `TagGroup` и fuzzy — фаза 1 (P1.13, P1.28) | `search/tags.py` (часть) | 200 | 05 §10 (700) минус пакет фазы 1 |
-| `internal/store/pg` (`recall.go`, `recall_temporal.go`, `link_expansion.go`, `recall_reads.go`, `bm25_terms.go`) | SQL армов и чтений recall, дословно; исполнение в режиме без кэша выражений | `pg/recall.py`, `pg/link_expansion.py`, `sql/postgresql.py`, `db/ops_postgresql.py:1070-1357`, recall-части `pg/documents.py`, `pg/graph.py` | 1 500 | 05 §10 |
-| `internal/temporal` | `ExtractPeriod`, `QueryCanScore`, `DateMatchScore`, CJK-заглушка, `Analyze`, `BestLanguage` для {en, ru, de} | `temporal_periods.py`, `query_analyzer.py`, `temporal_language_detection.py`, `search/temporal_extraction.py` | 850 | 05 §10 (часть 1 500–2 300); 15 §2 (~150 на `best_language`) |
-| `internal/temporal/dateparse` | поиск и разбор дат en/ru/de с `PREFER_DATES_FROM=past` (обёртка go-dateparser + патчи 1.5.x **или** собственный код — решает P3.14) | dateparser 1.5.1 `search`, `freshness_date_parser` | 400–1 500 | 15 §7 |
-| `internal/rerank` | интерфейс, passthrough `rrf`, обёртка `CrossEncoderReranker._rerank` без prune/dedup decision-model (текст документа с датой, усечение toktok, `served_provider`, нормализация [0,1]/sigmoid, неоценённые → 0.0), приём отключённых провайдеров в конфиге | `cross_encoder.py:1189-1224`, `search/reranking.py:323-599`, ME 1858-1867 | 320 | 05 §5.1, §5.2 (подмножество 700 из 05 §10) |
-| `internal/pyfmt` (добавления) | арифметика `timedelta` в мкс с округлением half-even, `ReprFloatList` (`str(list[float])` для `$1::vector`), инлайн `str(float)` в SQL, если его ещё нет; `fromisoformat` берётся из `internal/pyiso`, `tokenize_query` — из `pyre.SubNonWord` (фаза 1) | — | 100 | 05 §1, §3.1, §3.2; `memory_engine.py:10505` |
-| `internal/httpapi/handlers` (recall) | `POST …/memories/recall`, `RecallRequest` с тремя состояниями (вкл. `rerank.{prune,dedup}`), умолчания, валидаторы, 504/499/500, `RecallResponse`/`MemoryFact`/trace-модели в порядке pydantic | `api/http.py:611-724`, `:5547-5640`, `response_models.py:357-490` | 450 | 01 §4.1, §4.5 |
-| **Итого production** | | | **≈ 6 450–7 550** | |
-| Тесты Go | перенесённые таблицы, фазз-драйверы, SQL-голдены, rapid, интеграция с PG | | ≈ 3 500 | 05 §10 (3 000+) + голдены |
-| Инструменты | `hsrun recall-compare` (Go, ≈1 000: два Python-процесса в `--self`, `--go-self`, счётчики `deviated_requests`/`llmtrace_diff`, сравнение байтов с нормализацией float), функции `tools/pyoracle` и генераторы голденов SQL (сетки A–C)/корпуса (Python, ≈900) | | ≈ 1 900 | 14 §11; 05 §11 |
+| `internal/recall` | `Recall` (input, validation, budget, flags, semaphore, retries), stages 1–9 of `_search_with_retries`, types `RetrievalResult`/`MergedCandidate`/`ScoredResult`/`ArmScores`, options for consolidation/reflect | `memory_engine.py:9727-11714`, ME 1706-1980, `search/retrieval.py`, `search/types.py` | 1 400 | 05 §10 (1 300); 16 §7 (`types.py` ~120) |
+| `internal/recall/fusion` | RRF, interleave, cap, boosted trim, stage-2 additive, boost parsing | `search/fusion.py`, `search/recall_boost.py`, `config._parse_strategy_boosts` | 300 | 05 §10 |
+| `internal/recall/scoring` | combined scoring, recency (calendar periods), proof norm, passthrough rank seed | `search/reranking.py:1-334` | 250 | 05 §10 |
+| `internal/recall/budget` | fact budget, source facts, chunk loop | `fact_budget.py`, `source_facts.py`, ME 11190-11300 | 200 | 05 §10 |
+| `internal/recall/trace` | `SearchTracer` (phases_only and full), trace models | `search/tracer.py`, `search/trace.py` | 480 | 16 §7 (30 + 450) |
+| `internal/tags` (additions) | Python-mirror filters `filter_results_by_tags`/`filter_results_by_tag_groups`/`_match_group`; builders, `TagGroup` and fuzzy are phase 1 (P1.13, P1.28) | `search/tags.py` (part) | 200 | 05 §10 (700) minus the phase 1 package |
+| `internal/store/pg` (`recall.go`, `recall_temporal.go`, `link_expansion.go`, `recall_reads.go`, `bm25_terms.go`) | SQL of the arms and recall reads, verbatim; execution in the mode without a statement cache | `pg/recall.py`, `pg/link_expansion.py`, `sql/postgresql.py`, `db/ops_postgresql.py:1070-1357`, recall parts of `pg/documents.py`, `pg/graph.py` | 1 500 | 05 §10 |
+| `internal/temporal` | `ExtractPeriod`, `QueryCanScore`, `DateMatchScore`, CJK stub, `Analyze`, `BestLanguage` for {en, ru, de} | `temporal_periods.py`, `query_analyzer.py`, `temporal_language_detection.py`, `search/temporal_extraction.py` | 850 | 05 §10 (part of 1 500–2 300); 15 §2 (~150 for `best_language`) |
+| `internal/temporal/dateparse` | en/ru/de date search and parsing with `PREFER_DATES_FROM=past` (a go-dateparser wrapper + 1.5.x patches **or** own code; P3.14 decides) | dateparser 1.5.1 `search`, `freshness_date_parser` | 400–1 500 | 15 §7 |
+| `internal/rerank` | interface, `rrf` passthrough, the `CrossEncoderReranker._rerank` wrapper without decision-model prune/dedup (document text with date, toktok truncation, `served_provider`, [0,1]/sigmoid normalization, unscored → 0.0), accepting disabled providers in the config | `cross_encoder.py:1189-1224`, `search/reranking.py:323-599`, ME 1858-1867 | 320 | 05 §5.1, §5.2 (a subset of the 700 in 05 §10) |
+| `internal/pyfmt` (additions) | `timedelta` arithmetic in µs with half-even rounding, `ReprFloatList` (`str(list[float])` for `$1::vector`), inline `str(float)` in SQL if not there yet; `fromisoformat` comes from `internal/pyiso`, `tokenize_query` from `pyre.SubNonWord` (phase 1) | — | 100 | 05 §1, §3.1, §3.2; `memory_engine.py:10505` |
+| `internal/httpapi/handlers` (recall) | `POST …/memories/recall`, `RecallRequest` with three states (incl. `rerank.{prune,dedup}`), defaults, validators, 504/499/500, `RecallResponse`/`MemoryFact`/trace models in pydantic order | `api/http.py:611-724`, `:5547-5640`, `response_models.py:357-490` | 450 | 01 §4.1, §4.5 |
+| **Total production** | | | **≈ 6 450–7 550** | |
+| Go tests | ported tables, fuzz drivers, SQL goldens, rapid, PG integration | | ≈ 3 500 | 05 §10 (3 000+) + goldens |
+| Tools | `hsrun recall-compare` (Go, ≈1 000: two Python processes in `--self`, `--go-self`, counters `deviated_requests`/`llmtrace_diff`, byte comparison with float normalization), `tools/pyoracle` functions and generators of SQL goldens (grids A–C)/corpus (Python, ≈900) | | ≈ 1 900 | 14 §11; 05 §11 |
 
-### 3.1 Переоценка трудозатрат
+### 3.1 Effort re-estimate
 
-Исходный документ: фаза 3 = 0.5–1 неделя, отдельной оценки строк нет. По заметкам это занижено: по трудозатратам
-в 6–12 раз (≈30 агент-дней против 2.5–5), по календарю в 3–6 раз (≈3 недели при трёх сессиях, ≈6 недель в одну
-сессию). Причины:
+The source document: phase 3 = 0.5–1 week, no separate line estimate. Per the notes this is too low: in effort
+by 6–12× (≈30 agent-days versus 2.5–5), in calendar time by 3–6× (≈3 weeks with three sessions, ≈6 weeks with one
+session). Reasons:
 
-- Объём кода: 05 §10 даёт 7.5–8.5k строк production только на recall; после выноса реальных реранкеров
-  (−580), пересчёта trace по 16 §7, переноса тегов/`fromisoformat`/`tokenize_query` в пакеты фазы 1 (−600) и
-  добавления обёртки `_rerank` для E4 (+200) остаётся ≈6.5–7.6k плюс ≈3.5k тестов и ≈1.9k инструментов.
-- Замена dateparser — неизвестная величина: go-dateparser следует dateparser 1.4.3, а прод работает на 1.5.1,
-  где `search_dates` сильно изменился (15 §2; 17 §2); собственный поиск — 1.2–2k строк плюс таблицы (05 §6.4),
-  полный порт — 3–5k (15 §2). P3.14 ограничен по времени (1 агент-день); P3.15+P3.16 планируются по пути B —
-  **≥5 агент-дней** (путь A — 3).
-- Python-эталон недетерминирован (hash seed в graph-арме и frozenset типов, LIMIT без тай-брейков, кэши банка
-  на реальном monotonic; 05 §9, 14 §0) — нужны патч эталона, проверка Python×2 в двух процессах и стенд «два
-  сервера на одной БД» (P3.0, P3.9). В исходной оценке этого нет.
-- Ворота требуют дифференциального корпуса дат 5k запросов (15 §7 п.3), SQL-голденов (05 §11 п.2) и
-  EXPLAIN-теста (03 §12) — это отдельные задачи, не «проверка в конце».
-- Первый сквозной прогон с нулевыми расхождениями на ≥600 запросах вскрывает дефекты всех предыдущих
-  компонентов: под это заложен отдельный буфер P3.24 (2 агент-дня) между P3.17–P3.23 и P3.21.
+- Code volume: 05 §10 gives 7.5–8.5k lines of production code for recall alone; after moving out the real rerankers
+  (−580), recounting trace per 16 §7, moving tags/`fromisoformat`/`tokenize_query` into phase 1 packages (−600) and
+  adding the `_rerank` wrapper for E4 (+200), ≈6.5–7.6k remain, plus ≈3.5k of tests and ≈1.9k of tools.
+- Replacing dateparser is an unknown: go-dateparser follows dateparser 1.4.3, while prod runs 1.5.1,
+  where `search_dates` changed a lot (15 §2; 17 §2); our own search is 1.2–2k lines plus tables (05 §6.4),
+  a full port 3–5k (15 §2). P3.14 is time-boxed (1 agent-day); P3.15+P3.16 are planned along path B:
+  **≥5 agent-days** (path A: 3).
+- The Python reference is nondeterministic (hash seed in the graph arm and the frozenset of types, LIMIT without tie-breaks, bank caches
+  on the real monotonic clock; 05 §9, 14 §0): it needs a reference patch, a Python×2 check in two processes and a "two
+  servers on one DB" harness (P3.0, P3.9). The original estimate does not have this.
+- The gates require a differential date corpus of 5k queries (15 §7 item 3), SQL goldens (05 §11 item 2) and an
+  EXPLAIN test (03 §12); these are separate tasks, not a "check at the end".
+- The first end-to-end run with zero mismatches on ≥600 queries exposes defects in all the earlier
+  components: a separate buffer P3.24 (2 agent-days) is reserved for that between P3.17–P3.23 and P3.21.
 
-Сумма задач §4: **≈ 30.5 агент-дня последовательно** по пути B (≈ 28.5 по пути A); 25 задач по 0.5–2.5 дня.
-Это тот же темп, что в плане фазы 2 (≈600 строк кода+тестов в агент-день). Треки P (чистые функции P3.1–P3.3),
-S (SQL и армы P3.4–P3.6, P3.10–P3.11), T (даты P3.12–P3.16) и H (корпус и стенд P3.7–P3.9) не зависят друг от
-друга до P3.17; P3.17 проверяется без строк пути dateparser, поэтому трек T нужен только к P3.24. При трёх
-параллельных сессиях критический путь — P3.0 → P3.4 → P3.5 → P3.10 → P3.11 → P3.17 → P3.18 → P3.23 →
-P3.24 → P3.21 → P3.22 ≈ 14 агент-дней; трек T (P3.0 → P3.12 → … → P3.16 ≈ 9 агент-дней по пути B) идёт
-параллельно и заканчивается раньше P3.24. Итого **≈ 3 календарные недели при трёх сессиях**. Веха прод-пути
-M3a (§5.2) экономит ≈3 агент-дня: BM25-вариант (E3), trace (P3.20) и обёртка `_rerank` для E4 (P3.23)
-переходят в M3b; теги остаются в M3a (консолидация вызывает recall с `all_strict`).
+Sum of the §4 tasks: **≈ 30.5 agent-days sequentially** on path B (≈ 28.5 on path A); 25 tasks of 0.5–2.5 days.
+This is the same pace as in the phase 2 plan (≈600 lines of code+tests per agent-day). Tracks P (pure functions P3.1–P3.3),
+S (SQL and arms P3.4–P3.6, P3.10–P3.11), T (dates P3.12–P3.16) and H (corpus and harness P3.7–P3.9) are independent of each
+other until P3.17; P3.17 is checked without the dateparser-path rows, so track T is only needed by P3.24. With three
+parallel sessions the critical path is P3.0 → P3.4 → P3.5 → P3.10 → P3.11 → P3.17 → P3.18 → P3.23 →
+P3.24 → P3.21 → P3.22 ≈ 14 agent-days; track T (P3.0 → P3.12 → … → P3.16 ≈ 9 agent-days on path B) runs
+in parallel and finishes before P3.24. Total **≈ 3 calendar weeks with three sessions**. The prod-path milestone
+M3a (§5.2) saves ≈3 agent-days: the BM25 variant (E3), trace (P3.20) and the `_rerank` wrapper for E4 (P3.23)
+move to M3b; tags stay in M3a (consolidation calls recall with `all_strict`).
 
-Итого по фазе: **≈7.0k строк Go (диапазон 6.5–7.6k) + ≈3.5k строк тестов + ≈1.9k строк инструментов;
-≈30 агент-дней (28.5–30.5); ≈3 календарные недели при трёх сессиях** против исходных 0.5–1 недели.
+Phase total: **≈7.0k lines of Go (range 6.5–7.6k) + ≈3.5k lines of tests + ≈1.9k lines of tools;
+≈30 agent-days (28.5–30.5); ≈3 calendar weeks with three sessions** versus the original 0.5–1 week.
 
-## 4. Задачи
+## 4. Tasks
 
-Соглашения для команд проверки:
-- `HS_ORACLE=1` включает тесты против `tools/pyoracle` в эталонном venv (phase-0-harness.md §1.1);
-  `HS_ORACLE_CASES` — число случайных случаев на функцию (по умолчанию в воротах 100000).
-- `HS_PG_URL` — Postgres стенда (PG 18.7 + pgvector 0.8.7); `HS_SNAPSHOT=<имя>` — снапшот из P3.7/P3.8.
-- Сравнение float в чистых функциях — по битам (`math.Float64bits`); допуск 1e-12 (отн.) только для функций
-  из `internal/recall/scoring/ulp_allow.txt` (вызывающих `tanh`/`log`/`exp`/`pow`), с подсчётом случаев.
-- Каждая задача добавляет свои строки в `docs/deviations.md` до того, как её проверка примет расхождение (D12).
-- Проверки `recall-compare` в P3.17–P3.20 и P3.23 запускаются с `--exclude analyzer_path=dateparser` (стадия
-  анализатора Python из оракула P3.12): до P3.16 Go не даёт окна на этих строках. Полный корпус без исключения —
-  P3.24 и ворота (P3.21).
+Conventions for the check commands:
+- `HS_ORACLE=1` enables tests against `tools/pyoracle` in the reference venv (phase-0-harness.md §1.1);
+  `HS_ORACLE_CASES` is the number of random cases per function (100000 by default in the gates).
+- `HS_PG_URL` is the harness Postgres (PG 18.7 + pgvector 0.8.7); `HS_SNAPSHOT=<name>` is a snapshot from P3.7/P3.8.
+- Floats in pure functions are compared bit by bit (`math.Float64bits`); a tolerance of 1e-12 (relative) only for functions
+  from `internal/recall/scoring/ulp_allow.txt` (those calling `tanh`/`log`/`exp`/`pow`), with a case count.
+- Each task adds its rows to `docs/deviations.md` before its check accepts a mismatch (D12).
+- The `recall-compare` checks in P3.17–P3.20 and P3.23 run with `--exclude analyzer_path=dateparser` (the Python
+  analyzer stage from the P3.12 oracle): until P3.16 Go gives no window on these rows. The full corpus without the exclusion is
+  P3.24 and the gates (P3.21).
 
-Зависимости: P3.0 → всё остальное. Теговые SQL-билдеры, нужные сетке A (P3.4), приходят из фазы 1 (P1.13),
-поэтому P3.4 от P3.3 не зависит. Трек P: P3.1 → P3.2; P3.3 независима. Трек S: P3.4 → P3.5 → P3.6;
-P3.10 ← {P3.4, P3.7}; P3.11 ← {P3.3, P3.5, P3.10} (зеркальные фильтры тегов в graph). Трек H: P3.7 → P3.7b →
-P3.9; P3.8 ← P3.7. Трек T: P3.12 → P3.13 → P3.14 → P3.15 → P3.16. Сходятся: P3.17 ← {P3.1, P3.2, P3.5 (сетка C),
-P3.9, P3.11, P3.12, P3.13} (проверка P3.17 исключает строки пути dateparser, поэтому P3.14–P3.16 ей не нужны);
+Dependencies: P3.0 → everything else. The tag SQL builders grid A (P3.4) needs come from phase 1 (P1.13),
+so P3.4 does not depend on P3.3. Track P: P3.1 → P3.2; P3.3 is independent. Track S: P3.4 → P3.5 → P3.6;
+P3.10 ← {P3.4, P3.7}; P3.11 ← {P3.3, P3.5, P3.10} (mirror tag filters in graph). Track H: P3.7 → P3.7b →
+P3.9; P3.8 ← P3.7. Track T: P3.12 → P3.13 → P3.14 → P3.15 → P3.16. They converge: P3.17 ← {P3.1, P3.2, P3.5 (grid C),
+P3.9, P3.11, P3.12, P3.13} (P3.17's check excludes the dateparser-path rows, so it does not need P3.14–P3.16);
 P3.18 ← {P3.3, P3.17}; P3.19 ← P3.17; P3.20 ← P3.17; P3.23 ← P3.17; P3.24 ← {P3.16, P3.18, P3.19, P3.20, P3.23};
-P3.21 ← P3.24 (и всё, кроме P3.8); P3.22 ← {P3.8, P3.21}.
+P3.21 ← P3.24 (and everything except P3.8); P3.22 ← {P3.8, P3.21}.
 
-### P3.0 Предполётная проверка, патч тай-брейков, реестр оракула — CLOUD-OK, 1 агент-день
-- Что: (1) `scripts/p3/preflight.sh`: версии venv (Python 3.12.3, dateparser 1.5.1, regex 2026.11.25,
-  toktok-rs 0.5.0), PG 18.7/pgvector 0.8.7, платформа эталона Linux/glibc, наличие пакетов из §2;
-  (2) graph-часть патча RP-3 с контентным ключом (§1.3 п.2) и его тест; (3) замер `list(VALID_RECALL_FACT_TYPES)`
-  при `PYTHONHASHSEED=0` → константа `internal/recall/facttypes.go`; (4) регистрация в `tools/pyoracle` функций
-  из 05 §11 п.1 (скелеты; тела добавляют задачи P3.1–P3.13); (5) строки P3-D4, P3-D5 в `docs/deviations.md`
-  (строка RP-3 раздела «Reference patches» приводится к контентному ключу); (6) предзагрузка модели FlashRank
-  (`ms-marco-MiniLM-L-12-v2`) в закреплённый каталог `$HS_CACHE/flashrank`: профили `recall-E1/E2/E3/E5` задают
-  `HINDSIGHT_API_RERANKER_FLASHRANK_CACHE_DIR` на него, preflight падает, если модели нет (иначе Python-сервер E1
-  при старте качает модель — в песочнице без выхода в сеть он не поднимется, 17 F10, §6; `cross_encoder.py:1286-1300`);
-  если песочница вообще не может получить модель — E1/E2/E3/E5 Python-стороны идут MAC-ONLY, это пишется в отчёт.
-- Вход: 05 §9, §11; 14 §9; D5; phase-0-harness.md §1.1.
-- Выход: `harness/pyref/patches/recall_ties.py`, `harness/pyref/patches/test_recall_ties.py`,
+### P3.0 Preflight check, tie-break patch, oracle registry — CLOUD-OK, 1 agent-day
+- What: (1) `scripts/p3/preflight.sh`: venv versions (Python 3.12.3, dateparser 1.5.1, regex 2026.11.25,
+  toktok-rs 0.5.0), PG 18.7/pgvector 0.8.7, reference platform Linux/glibc, presence of the packages from §2;
+  (2) the graph part of patch RP-3 with the content key (§1.3 item 2) and its test; (3) measuring `list(VALID_RECALL_FACT_TYPES)`
+  with `PYTHONHASHSEED=0` → constant `internal/recall/facttypes.go`; (4) registering in `tools/pyoracle` the functions
+  from 05 §11 item 1 (skeletons; tasks P3.1–P3.13 add the bodies); (5) rows P3-D4, P3-D5 in `docs/deviations.md`
+  (the RP-3 row of the "Reference patches" section is brought to the content key); (6) preloading the FlashRank model
+  (`ms-marco-MiniLM-L-12-v2`) into a pinned directory `$HS_CACHE/flashrank`: the `recall-E1/E2/E3/E5` profiles point
+  `HINDSIGHT_API_RERANKER_FLASHRANK_CACHE_DIR` at it, preflight fails if the model is missing (otherwise the E1 Python server
+  downloads the model at startup; in a sandbox without network access it will not come up, 17 F10, §6; `cross_encoder.py:1286-1300`);
+  if the sandbox cannot get the model at all, the Python side of E1/E2/E3/E5 goes MAC-ONLY, and this is written in the report.
+- Input: 05 §9, §11; 14 §9; D5; phase-0-harness.md §1.1.
+- Output: `harness/pyref/patches/recall_ties.py`, `harness/pyref/patches/test_recall_ties.py`,
   `tools/pyoracle/recall/__init__.py`, `internal/recall/facttypes.go`, `scripts/p3/fetch-flashrank.sh`.
-- Проверка: `scripts/p3/preflight.sh` → код 0; `python -I harness/pyref/patches/test_recall_ties.py
-  --snapshot <любая БД корпуса фазы 0 с семантическими связями>` запускает graph-арм на ≥100 запросах при
-  `PYTHONHASHSEED=0,1,2,3` с патчем и на копии той же БД с переставленными UUID (инструмент H4) — выходы,
-  переведённые в контентные метки, идентичны (без патча тот же тест обязан найти ≥1 расхождение, иначе тест не
-  чувствителен); `HS_ORACLE=1 go test ./internal/recall -run TestDefaultFactTypeOrder -count=1` зелёный.
+- Check: `scripts/p3/preflight.sh` → exit code 0; `python -I harness/pyref/patches/test_recall_ties.py
+  --snapshot <any phase 0 corpus DB with semantic links>` runs the graph arm on ≥100 queries with
+  `PYTHONHASHSEED=0,1,2,3` with the patch and on a copy of the same DB with permuted UUIDs (the H4 tool); the outputs,
+  translated into content labels, are identical (without the patch the same test must find ≥1 mismatch, otherwise the test is not
+  sensitive); `HS_ORACLE=1 go test ./internal/recall -run TestDefaultFactTypeOrder -count=1` is green.
 
-### P3.1 Типы recall и слияние — CLOUD-OK, 0.75 агент-дня
-- Что: структуры `RetrievalResult`, `ArmScores`, `MergedCandidate`, `ScoredResult` с нейтральными 0.5
-  (16 §7 `types.py`); RRF k=60 с позиционными именами армов и перезаписью ранга дубликата; interleave
-  (`rrf_score = n - pos`); `cap_per_source`; `trim_merged_candidates` (identity при `len <= cap`, иначе
-  стабильная сортировка на месте); `boosted_rrf_score`, `additive_strategy_boost`, разбор
+### P3.1 Recall types and merging — CLOUD-OK, 0.75 agent-day
+- What: structs `RetrievalResult`, `ArmScores`, `MergedCandidate`, `ScoredResult` with neutral 0.5
+  (16 §7 `types.py`); RRF k=60 with positional arm names and the rank of a duplicate overwritten; interleave
+  (`rrf_score = n - pos`); `cap_per_source`; `trim_merged_candidates` (identity when `len <= cap`, otherwise
+  a stable in-place sort); `boosted_rrf_score`, `additive_strategy_boost`, parsing of
   `RECALL_STRATEGY_BOOSTS` (05 §4).
-- Вход: 05 §4; 16 §7.
-- Выход: `internal/recall/types.go`, `internal/recall/fusion/*.go`.
-- Проверка: `HS_ORACLE=1 go test ./internal/recall/fusion -run 'TestOracle|TestPorted|TestProp' -count=1` —
-  0 расхождений (id, ранги, `*_rank`, биты float64); перенесены таблицы `tests/test_fusion_cap.py` (6),
-  `test_interleave_fusion.py` (5), `test_recall_boost.py`, чистая часть `test_recall_boost_pipeline.py`;
-  rapid: мультимножество RRF-оценок не зависит от перестановки армов (|Δ| ≤ 1e-15), trim — тождество при
+- Input: 05 §4; 16 §7.
+- Output: `internal/recall/types.go`, `internal/recall/fusion/*.go`.
+- Check: `HS_ORACLE=1 go test ./internal/recall/fusion -run 'TestOracle|TestPorted|TestProp' -count=1`:
+  0 mismatches (ids, ranks, `*_rank`, float64 bits); ported tables `tests/test_fusion_cap.py` (6),
+  `test_interleave_fusion.py` (5), `test_recall_boost.py`, the pure part of `test_recall_boost_pipeline.py`;
+  rapid: the multiset of RRF scores does not depend on arm permutation (|Δ| ≤ 1e-15), trim is the identity when
   `len <= cap`.
 
-### P3.2 Оценки, бюджеты, время — CLOUD-OK, 0.75 агент-дня
-- Что: `apply_combined_scoring` (ранговое зерно `1 - 0.9·i/max(1,n-1)`, recency с календарными периодами,
-  `compute_recency_decay` linear/exponential/none, proof norm, порядок умножения), `apply_post_rerank_boost`,
-  фильтры `min_scores` (включительно), `_resolve_thinking_budget` (fixed/adaptive с банковским округлением,
-  clamp [20, 2000]), `_resolve_reranker_max_candidates`, `select_facts_within_budget` (пропуск, пол),
-  `select_source_facts_within_budget`, цикл чанков как чистая функция, `_recall_scoring_now` (разбор времени —
-  `internal/pyiso` фазы 1); добавления `pyfmt`: `timedelta` в микросекундах (`total_seconds = float64(us)/1e6`, деление на 2
-  с half-even на мкс), `ReprFloatList` для `$1::vector` (`str(query_embedding)`, `memory_engine.py:10505`).
-- Вход: 05 §2 шаги 9–10, §3.2 (арифметика времени), §5.3, §8; 11 §2.2.
-- Выход: `internal/recall/scoring`, `internal/recall/budget`, `internal/pyfmt/{timedelta,reprlist}.go`.
-- Проверка: `HS_ORACLE=1 go test ./internal/recall/scoring ./internal/recall/budget ./internal/pyfmt -run
-  'TestOracle|TestPorted|TestProp' -count=1` — 0 расхождений; случаи из `ulp_allow.txt` выводятся счётчиком
-  (если >0 — строка P3-D11); перенесены `test_combined_scoring.py` (41), `test_recall_budget_config.py` (26),
-  `test_fact_budget_selection.py` (10), `test_recall_scoring_time.py` (6), чистые части
-  `test_recall_min_score.py` (14) и `test_reranker_score_normalization.py` (9) (13 §7); rapid: бюджет
-  превышается только когда выбран ровно один факт (05 §8), `combined/ce_norm` в пределах 05 §11 п.6.
+### P3.2 Scores, budgets, time — CLOUD-OK, 0.75 agent-day
+- What: `apply_combined_scoring` (rank seed `1 - 0.9·i/max(1,n-1)`, recency with calendar periods,
+  `compute_recency_decay` linear/exponential/none, proof norm, multiplication order), `apply_post_rerank_boost`,
+  `min_scores` filters (inclusive), `_resolve_thinking_budget` (fixed/adaptive with banker's rounding,
+  clamp [20, 2000]), `_resolve_reranker_max_candidates`, `select_facts_within_budget` (skip, floor),
+  `select_source_facts_within_budget`, the chunk loop as a pure function, `_recall_scoring_now` (time parsing is
+  phase 1's `internal/pyiso`); `pyfmt` additions: `timedelta` in microseconds (`total_seconds = float64(us)/1e6`, division by 2
+  with half-even on µs), `ReprFloatList` for `$1::vector` (`str(query_embedding)`, `memory_engine.py:10505`).
+- Input: 05 §2 steps 9–10, §3.2 (time arithmetic), §5.3, §8; 11 §2.2.
+- Output: `internal/recall/scoring`, `internal/recall/budget`, `internal/pyfmt/{timedelta,reprlist}.go`.
+- Check: `HS_ORACLE=1 go test ./internal/recall/scoring ./internal/recall/budget ./internal/pyfmt -run
+  'TestOracle|TestPorted|TestProp' -count=1`: 0 mismatches; cases from `ulp_allow.txt` are printed as a counter
+  (if >0, row P3-D11); ported `test_combined_scoring.py` (41), `test_recall_budget_config.py` (26),
+  `test_fact_budget_selection.py` (10), `test_recall_scoring_time.py` (6), the pure parts of
+  `test_recall_min_score.py` (14) and `test_reranker_score_normalization.py` (9) (13 §7); rapid: the budget
+  is exceeded only when exactly one fact is selected (05 §8), `combined/ce_norm` within 05 §11 item 6.
 
-### P3.3 Теги: зеркальные фильтры — CLOUD-OK, 0.5 агент-дня
-- Что: `filter_results_by_tags`, `filter_results_by_tag_groups`, `_match_group` поверх типов `internal/tags`
-  фазы 1 (`TagsMatch`, `TagGroup`, билдеры и fuzzy-разрешение уже там — P1.13, P1.28; здесь не переписываются).
-- Вход: 05 §7; 16 §7 (`retrieval.py`: Unicode `\w`).
-- Выход: `internal/tags/mirror.go`.
-- Проверка: `HS_ORACLE=1 go test ./internal/tags -run 'TestOracleMirror|TestPorted' -count=1` — 0 расхождений на
-  100k случаях (результаты фильтров для всех 5 режимов и деревьев групп); 
-  `HS_PG_URL=… go test ./internal/tags -run TestPropSQLMatchesMirror -count=1` — на 10k случайных наборов
-  тегов SQL-предикат в Postgres и Go-зеркало дают одно и то же множество (05 §11 п.6).
+### P3.3 Tags: mirror filters — CLOUD-OK, 0.5 agent-day
+- What: `filter_results_by_tags`, `filter_results_by_tag_groups`, `_match_group` on top of phase 1's `internal/tags`
+  types (`TagsMatch`, `TagGroup`, builders and fuzzy resolution are already there: P1.13, P1.28; not rewritten here).
+- Input: 05 §7; 16 §7 (`retrieval.py`: Unicode `\w`).
+- Output: `internal/tags/mirror.go`.
+- Check: `HS_ORACLE=1 go test ./internal/tags -run 'TestOracleMirror|TestPorted' -count=1`: 0 mismatches on
+  100k cases (filter results for all 5 modes and group trees);
+  `HS_PG_URL=… go test ./internal/tags -run TestPropSQLMatchesMirror -count=1`: on 10k random tag
+  sets the SQL predicate in Postgres and the Go mirror give the same set (05 §11 item 6).
 
-### P3.4 SQL-билдеры A и генератор SQL-голденов — CLOUD-OK, 1 агент-день
-- Что: Python-генератор `tools/pyoracle/gen_recall_sql.py`: вызывает настоящие функции recall с
-  **поддельным соединением asyncpg**, которое записывает `(sql, args)` и отдаёт заготовленные строки; так
-  захватываются и чистые билдеры (`build_semantic_arm`, `build_bm25_arm`), и f-строки внутри `pg/recall.py`.
-  Сетка A ≥1 000 комбинаций: подмножества типов фактов × `tags`/`tags_match` × `tag_groups` × окно
-  `created_after/before` × `min_scores.semantic/keyword` × text search on/off × graph on/off (влияет на
-  `semantic_fetch`). Go: билдеры semantic и BM25 (+обёртка порога; теговые части — билдеры `internal/tags`
-  фазы 1), раскладка параметров с BM25 и без (`$3` limit vs `$3` tags), `tokenize_query` через
-  `pyre.SubNonWord` фазы 1 (своей реализации нет), текст tsquery `" | ".join(tokens[:16])`, SQL отбора термов по
-  `pg_stats`, SQL temporal pool и соседей BFS.
-- Вход: 05 §3.1, §3.2; 03 §6.2 (BM25 native).
-- Выход: `tools/pyoracle/gen_recall_sql.py`, `testdata/recall/sql/a/*.json`, `internal/store/pg/recall.go`,
-  `internal/store/pg/recall_temporal.go` (только текст SQL), `internal/store/pg/bm25_terms.go`.
-- Проверка: `python -I tools/pyoracle/gen_recall_sql.py --grid a --out testdata/recall/sql/a && git diff
-  --exit-code testdata/recall/sql/a` (голдены воспроизводимы); `go test ./internal/store/pg -run
-  TestRecallSQLGolden/a -count=1` — побайтное равенство текста и JSON параметров на всех комбинациях;
-  `HS_ORACLE=1 go test ./internal/store/pg -run TestOracleTokenizeQuery -count=1` — вызывает функцию фазы 1
-  (`pyre.SubNonWord` + split), 0 расхождений на 100k случайных Unicode-строк (кириллица, умлауты,
-  комбинирующие знаки, emoji); голдены генерируются с активным набором патчей эталона и без него — равны
-  (§1.3 п.4).
+### P3.4 SQL builders A and the SQL golden generator — CLOUD-OK, 1 agent-day
+- What: a Python generator `tools/pyoracle/gen_recall_sql.py`: it calls the real recall functions with
+  a **fake asyncpg connection** that records `(sql, args)` and returns canned rows; this way
+  both the pure builders (`build_semantic_arm`, `build_bm25_arm`) and the f-strings inside `pg/recall.py` are captured.
+  Grid A, ≥1 000 combinations: fact type subsets × `tags`/`tags_match` × `tag_groups` × window
+  `created_after/before` × `min_scores.semantic/keyword` × text search on/off × graph on/off (affects
+  `semantic_fetch`). Go: semantic and BM25 builders (+threshold wrapper; the tag parts are phase 1's `internal/tags`
+  builders), the parameter layout with and without BM25 (`$3` limit vs `$3` tags), `tokenize_query` via
+  phase 1's `pyre.SubNonWord` (no implementation of its own), tsquery text `" | ".join(tokens[:16])`, the term selection SQL over
+  `pg_stats`, the SQL of the temporal pool and BFS neighbours.
+- Input: 05 §3.1, §3.2; 03 §6.2 (native BM25).
+- Output: `tools/pyoracle/gen_recall_sql.py`, `testdata/recall/sql/a/*.json`, `internal/store/pg/recall.go`,
+  `internal/store/pg/recall_temporal.go` (SQL text only), `internal/store/pg/bm25_terms.go`.
+- Check: `python -I tools/pyoracle/gen_recall_sql.py --grid a --out testdata/recall/sql/a && git diff
+  --exit-code testdata/recall/sql/a` (goldens are reproducible); `go test ./internal/store/pg -run
+  TestRecallSQLGolden/a -count=1`: byte equality of the text and the parameter JSON on all combinations;
+  `HS_ORACLE=1 go test ./internal/store/pg -run TestOracleTokenizeQuery -count=1` calls the phase 1 function
+  (`pyre.SubNonWord` + split), 0 mismatches on 100k random Unicode strings (Cyrillic, umlauts,
+  combining marks, emoji); goldens generated with and without the active set of reference patches are equal
+  (§1.3 item 4).
 
-### P3.5 SQL-билдеры B и C: graph, чтения обогащения, выражения банка — CLOUD-OK, 1.5 агент-дня
-- Что: `_expand_combined` (entity/semantic/causal CTE, `per_entity_limit=200` инлайном, фолбэк без entity CTE
-  по таймауту), fused CTE для observation (комментарии в SQL переносятся дословно — от них зависит план,
-  05 §3.3 п.4), `_find_semantic_seeds`; чтения `recall_chunks`, `recall_observation_chunk_ids`,
+### P3.5 SQL builders B and C: graph, enrichment reads, bank statements — CLOUD-OK, 1.5 agent-days
+- What: `_expand_combined` (entity/semantic/causal CTE, `per_entity_limit=200` inlined, fallback without the entity CTE
+  on timeout), fused CTE for observation (comments in the SQL are carried over verbatim: the plan depends on them,
+  05 §3.3 item 4), `_find_semantic_seeds`; reads `recall_chunks`, `recall_observation_chunk_ids`,
   `recall_observation_sources`, `recall_source_facts`, `entity_map_for_units`, `get_memories`,
-  `visible_document_ids`. Сетка B ≥1 000 комбинаций (тип факта × окно × бюджет × фолбэк × набор seeds).
-  Сетка C (≥100 комбинаций) — выражения, которые recall выполняет, но код которых написан в фазе 1:
-  `_require_bank_exists`, разрешение конфига банка, `_raise_if_bank_deleted`, alias-проба
-  (`get_bank_profile_if_exists`), `list_tags(limit=5000)` для fuzzy-тегов (05 §2 шаги 7, 8, 13; 16 §2). Правка
-  SQL в пакетах фазы 1 разрешена при условии повторного прогона ворот фазы 1 (`make gate-p1-cloud`).
-- Вход: 05 §2, §3.3, §3.5; 16 §2.
-- Выход: `testdata/recall/sql/{b,c}/*.json`, `internal/store/pg/link_expansion.go`, `internal/store/pg/recall_reads.go`,
-  при необходимости правки `internal/banks`/`internal/store/pg/banks.go`.
-- Проверка: как в P3.4 с `--grid b`, `--grid c` и `TestRecallSQLGolden/{b,c}`; при правках кода фазы 1 —
-  `make gate-p1-cloud` зелёный.
+  `visible_document_ids`. Grid B, ≥1 000 combinations (fact type × window × budget × fallback × seed set).
+  Grid C (≥100 combinations): statements recall executes but whose code was written in phase 1:
+  `_require_bank_exists`, bank config resolution, `_raise_if_bank_deleted`, the alias probe
+  (`get_bank_profile_if_exists`), `list_tags(limit=5000)` for fuzzy tags (05 §2 steps 7, 8, 13; 16 §2). Editing
+  SQL in phase 1 packages is allowed provided the phase 1 gates are rerun (`make gate-p1-cloud`).
+- Input: 05 §2, §3.3, §3.5; 16 §2.
+- Output: `testdata/recall/sql/{b,c}/*.json`, `internal/store/pg/link_expansion.go`, `internal/store/pg/recall_reads.go`,
+  if needed, edits to `internal/banks`/`internal/store/pg/banks.go`.
+- Check: as in P3.4 with `--grid b`, `--grid c` and `TestRecallSQLGolden/{b,c}`; with edits to phase 1 code,
+  `make gate-p1-cloud` green.
 
-### P3.6 Режим исполнения pgx, сеансовые GUC, EXPLAIN-тест — CLOUD-OK, 0.75 агент-дня
-- Что: recall-запросы идут через общий пул фазы 1, но с режимом `QueryExecModeDescribeExec`, переданным
-  аргументом запроса: безымянное выражение, Parse без типов → Describe → Bind с типами, выведенными сервером
-  (бинарный формат для известных типов), кастомный план с привязанным `bank_id` — так же, как asyncpg при
-  `statement_cache_size=0` (03 §6.2). `QueryExecModeExec` фазы 1 не годится: он шлёт параметры текстом без
-  describe, и в журнале `parameters:` оказывается клиентская строка, а не вывод функции типа (поломка
-  сравнения `(текст, параметры)` в G3-D). Тест режима; тест OID типов параметров; тест сеансовых GUC;
-  EXPLAIN-тест с отрицательным контролем.
-- Вход: 03 §2.2, §6.2, §8 п.5–6, §12; 05 §3.
-- Выход: `internal/store/pg/recall_exec.go`, `internal/store/pg/recall_plan_test.go`.
-- Проверка: `HS_PG_URL=… go test ./internal/store/pg -run
+### P3.6 pgx execution mode, session GUCs, EXPLAIN test — CLOUD-OK, 0.75 agent-day
+- What: recall queries go through phase 1's shared pool, but with the `QueryExecModeDescribeExec` mode passed
+  as a query argument: unnamed statement, Parse without types → Describe → Bind with the types the server inferred
+  (binary format for known types), a custom plan with `bank_id` bound, the same as asyncpg with
+  `statement_cache_size=0` (03 §6.2). Phase 1's `QueryExecModeExec` does not fit: it sends parameters as text without
+  describe, and the log's `parameters:` then holds the client string, not the output of the type's function (this breaks the
+  `(text, parameters)` comparison in G3-D). A mode test; a parameter type OID test; a session GUC test;
+  an EXPLAIN test with a negative control.
+- Input: 03 §2.2, §6.2, §8 items 5–6, §12; 05 §3.
+- Output: `internal/store/pg/recall_exec.go`, `internal/store/pg/recall_plan_test.go`.
+- Check: `HS_PG_URL=… go test ./internal/store/pg -run
   'TestRecallUsesPerBankIndex|TestRecallSessionGUCs|TestRecallUnnamedStatements|TestRecallParamOIDs' -count=1`:
-  (a) банк с per-bank HNSW (`VECTOR_INDEX_MIN_ROWS=0`), 5 000 строк в нём и 20 000 в других банках,
-  `EXPLAIN (FORMAT JSON)` semantic-арма через пул в рабочем режиме содержит `idx_mu_emb_worl_<uid>`;
-  тот же запрос как `PREPARE` + `SET plan_cache_mode=force_generic_plan` индекс **не** использует (иначе тест
-  не чувствителен — падает); (b) `SHOW` на соединении пула: `hnsw.ef_search=200`,
-  `hnsw.iterative_scan=strict_order`, `hnsw.max_scan_tuples=4000`, `jit=off`; (c) при `log_statement=all`
-  выражения Go-recall в журнале — `execute <unnamed>`, ни одного именованного; (d)
-  `TestRecallParamOIDs`: для каждого выражения из голденов A–C OID типов параметров из `pgconn.Prepare("")`
-  равны OID, которые видит asyncpg (`(await conn.prepare(sql)).get_parameters()` через оракул).
+  (a) a bank with per-bank HNSW (`VECTOR_INDEX_MIN_ROWS=0`), 5 000 rows in it and 20 000 in other banks:
+  `EXPLAIN (FORMAT JSON)` of the semantic arm through the pool in working mode contains `idx_mu_emb_worl_<uid>`;
+  the same query as `PREPARE` + `SET plan_cache_mode=force_generic_plan` does **not** use the index (otherwise the test
+  is not sensitive, and it fails); (b) `SHOW` on a pool connection: `hnsw.ef_search=200`,
+  `hnsw.iterative_scan=strict_order`, `hnsw.max_scan_tuples=4000`, `jit=off`; (c) with `log_statement=all`
+  the Go recall statements in the log are `execute <unnamed>`, not a single named one; (d)
+  `TestRecallParamOIDs`: for every statement from goldens A–C the parameter type OIDs from `pgconn.Prepare("")`
+  equal the OIDs asyncpg sees (`(await conn.prepare(sql)).get_parameters()` via the oracle).
 
-### P3.7 Публичный корпус запросов и снапшоты — CLOUD-OK (D13: P3.7b без ключа; настоящие эмбеддинги новых текстов — только в пределах бюджета), 1 + 0.5 агент-дня
-- Что: генератор `tools/recallcorpus/gen.py` (фиксированное зерно) → `testdata/recall/queries/public.jsonl`:
-  ≥600 базовых запросов (вопросы LoCoMo к срезу; синтетика ru/de/en, из них ≥200 с датами, ≥50 длиннее 500
-  токенов, ≥20 с краевыми Unicode/управляющими символами, ≥10 без словесных символов → 422, ≥5 к
-  несуществующему банку → 404); матрица вариантов: профиль `hermes` (тело 15 §6 строка 6) для всех,
-  профиль `sdk-default` (без `include` и `types`) для всех, выборка ≥1 500 вариантов: `budget` low/high,
+### P3.7 Public query corpus and snapshots — CLOUD-OK (D13: P3.7b without a key; real embeddings of new texts only within the budget), 1 + 0.5 agent-days
+- What: the generator `tools/recallcorpus/gen.py` (fixed seed) → `testdata/recall/queries/public.jsonl`:
+  ≥600 base queries (LoCoMo questions on the slice; ru/de/en synthetic data, of which ≥200 with dates, ≥50 longer than 500
+  tokens, ≥20 with edge Unicode/control characters, ≥10 without word characters → 422, ≥5 to a
+  nonexistent bank → 404); a variant matrix: profile `hermes` (body from 15 §6 row 6) for all,
+  profile `sdk-default` (without `include` and `types`) for all, a sample of ≥1 500 variants: `budget` low/high,
   `max_tokens` ∈ {1, 50, 300, 4096}, `include.entities/chunks/source_facts`, `prefer_observations`,
-  `min_scores`, все 5 `tags_match`, `tag_groups` (в т.ч. fuzzy), `temporal_window`, `query_timestamp`
+  `min_scores`, all 5 `tags_match`, `tag_groups` (incl. fuzzy), `temporal_window`, `query_timestamp`
   naive/aware/`Z`, `trace=true` (~10%), `rerank.{prune,dedup}` present/null/absent, `min_scores.reranker`
-  (для среза E4). Снапшоты строятся **один раз** Python-прогоном сценариев корпуса фазы 0 **с консолидацией**
-  (`public-noindex` при `VECTOR_INDEX_MIN_ROWS=1000000000`, `public-hnsw` при 0): фазе 3 снапшот нужен только
-  как общая фикстура обоих серверов, повторяемость построения (детерминизм консолидации) — задача фазы 4.
-  `pg_dump -Fc` каждого снапшота публикуется вне git (release-артефакт или кэш стенда), его sha256 и sha256
-  канонического `hsdump` — в `testdata/recall/fixtures/snapshots.lock` (в git). В git также сценарий
-  `testdata/recall/scenarios/public-build.yaml` и фикстуры. Эмбеддинги всех текстов запросов записываются
-  Python-прогоном через `hsreplay` в режиме `record` (D13): векторы уже записанных текстов — replay; для новых
-  текстов запросов — devstub (`hsfakellm`/`harness/devstub`), если точные ворота не требуют настоящих векторов;
-  настоящие `text-embedding-3-small` — только с `--budget-usd 12.50` на общем журнале (остаток ≈$0.10), ключ
-  загружается только в оболочку `hsreplay`. Снапшот и его запросы должны быть записаны одним источником
-  эмбеддингов (devstub или настоящие), смешивать нельзя.
-- P3.7b (подшаг, D13: без ключа, CLOUD-OK): консолидация при построении снапшота берётся из записей фазы 0
-  (`recordings/{synthetic,locomo}`, записаны с консолидацией и настоящими ответами `gpt-6-luna`); чего там нет —
-  записывается против `hsfakellm` профилем `exact-fake-consolidation` (= `exact` + `HSRUN_UPSTREAM=fake`).
-  Платных вызовов LLM нет; живая запись консолидации `gpt-6-luna` — отложенный необязательный шаг (бюджет решает
-  пользователь), отчёт фазы отмечает её как отложенную. P3.9 ждёт P3.7b. Записи кладутся в
-  `recordings/phase4/consolidation/`: владелец этого каталога — P4.3, которая в режиме `replay-or-record`
-  дописывает только промахи, а не пишет заново.
-- Вход: 14 §7.4, §9 (правила корпуса: всегда `types` в точных воротах, без дублей текстов); 13 §4; 15 §6.
-- Выход: `tools/recallcorpus/gen.py`, `testdata/recall/queries/public.jsonl`, `testdata/recall/scenarios/`,
+  (for the E4 slice). Snapshots are built **once** by a Python run of the phase 0 corpus scenarios **with consolidation**
+  (`public-noindex` with `VECTOR_INDEX_MIN_ROWS=1000000000`, `public-hnsw` with 0): phase 3 needs the snapshot only
+  as a shared fixture for both servers; repeatability of the build (consolidation determinism) is phase 4's task.
+  The `pg_dump -Fc` of each snapshot is published outside git (a release artifact or the harness cache); its sha256 and the sha256
+  of the canonical `hsdump` go into `testdata/recall/fixtures/snapshots.lock` (in git). Also in git: the scenario
+  `testdata/recall/scenarios/public-build.yaml` and the fixtures. Embeddings of all query texts are recorded
+  by a Python run through `hsreplay` in `record` mode (D13): vectors of already recorded texts are replayed; for new
+  query texts, devstub (`hsfakellm`/`harness/devstub`) if the exact gates do not need real vectors;
+  real `text-embedding-3-small` only with `--budget-usd 12.50` on the shared log (≈$0.10 left), the key
+  is loaded only into the `hsreplay` wrapper. A snapshot and its queries must be recorded with one embedding
+  source (devstub or real); mixing is not allowed.
+- P3.7b (substep, D13: no key, CLOUD-OK): consolidation for the snapshot build is taken from the phase 0 recordings
+  (`recordings/{synthetic,locomo}`, recorded with consolidation and real `gpt-6-luna` answers); what is missing there
+  is recorded against `hsfakellm` with the profile `exact-fake-consolidation` (= `exact` + `HSRUN_UPSTREAM=fake`).
+  There are no paid LLM calls; a live `gpt-6-luna` recording of consolidation is a deferred optional step (the user
+  decides the budget), and the phase report marks it as deferred. P3.9 waits for P3.7b. The recordings go to
+  `recordings/phase4/consolidation/`: the owner of this directory is P4.3, which in `replay-or-record` mode
+  only appends misses and does not rewrite.
+- Input: 14 §7.4, §9 (corpus rules: always `types` in the exact gates, no duplicate texts); 13 §4; 15 §6.
+- Output: `tools/recallcorpus/gen.py`, `testdata/recall/queries/public.jsonl`, `testdata/recall/scenarios/`,
   `testdata/recall/fixtures/public/`.
-- Проверка: `python -I tools/recallcorpus/gen.py --check` — минимумы по категориям выполнены;
+- Check: `python -I tools/recallcorpus/gen.py --check`: the per-category minimums are met;
   `go run ./cmd/hsrun snapshot restore --name public-noindex --verify testdata/recall/fixtures/snapshots.lock`
-  (и `public-hnsw`) — sha256 файла дампа и sha256 канонического `hsdump` восстановленной БД равны записанным;
+  (and `public-hnsw`): the sha256 of the dump file and the sha256 of the canonical `hsdump` of the restored DB equal the recorded ones;
   `go run ./cmd/hsreplay verify --fixtures testdata/recall/fixtures/public --texts
-  testdata/recall/queries/public.jsonl` — 0 отсутствующих эмбеддингов.
+  testdata/recall/queries/public.jsonl`: 0 missing embeddings.
 
-### P3.8 Приватный корпус `family` — MAC-ONLY, 0.5 агент-дня
-- Что: read-only снапшот БД familyclaw (префиксы `$SSH`/`$PSQL` и `BEGIN READ ONLY` из 17 §0;
-  `pg_dump -Fc`) → `corpus/private/recall/family.dump` (анонимизация — по политике корпуса фазы 0);
-  запросы: восстановимые прод-запросы (журнал, `llm_requests` за сутки, 17 §3.9, §6) + ≥200 синтетических
-  ru/de/en запросов по фактам банка (с датами вокруг дат фактов) + длинные cron-подобные промпты (17 F6);
-  запись эмбеддингов через `hsreplay` (D13): векторы фактов в снапшоте настоящие (из прода), поэтому запросы к
-  нему тоже нужны с настоящими векторами — `text-embedding-3-small` через OpenRouter только с `--budget-usd 12.50`
-  на общем журнале (≈$0.02 за 1M токенов; 200 коротких запросов — доли цента); если остатка не хватает, набор
-  запросов урезается до бюджета, а не выходит за него.
-- Вход: 17 §0, §3, §6, F6; 14 §13.1 (приватные фикстуры).
-- Выход: `corpus/private/recall/{family.dump,queries.jsonl,fixtures/}` (вне git).
-- Проверка: `git check-ignore -q corpus/private/recall/family.dump` (код 0); `python -I
-  tools/recallcorpus/gen.py --check --private`; `hsreplay verify` — 0 отсутствующих.
+### P3.8 Private `family` corpus — MAC-ONLY, 0.5 agent-day
+- What: a read-only snapshot of the familyclaw DB (the `$SSH`/`$PSQL` prefixes and `BEGIN READ ONLY` from 17 §0;
+  `pg_dump -Fc`) → `corpus/private/recall/family.dump` (anonymization per the phase 0 corpus policy);
+  queries: recoverable prod queries (the log, `llm_requests` for one day, 17 §3.9, §6) + ≥200 synthetic
+  ru/de/en queries about the bank's facts (with dates around the facts' dates) + long cron-like prompts (17 F6);
+  embeddings recorded through `hsreplay` (D13): the fact vectors in the snapshot are real (from prod), so queries against
+  it need real vectors too: `text-embedding-3-small` via OpenRouter only with `--budget-usd 12.50`
+  on the shared log (≈$0.02 per 1M tokens; 200 short queries cost a fraction of a cent); if the remainder is not enough, the
+  query set is cut to fit the budget rather than exceeding it.
+- Input: 17 §0, §3, §6, F6; 14 §13.1 (private fixtures).
+- Output: `corpus/private/recall/{family.dump,queries.jsonl,fixtures/}` (outside git).
+- Check: `git check-ignore -q corpus/private/recall/family.dump` (exit code 0); `python -I
+  tools/recallcorpus/gen.py --check --private`; `hsreplay verify`: 0 missing.
 
-### P3.9 Стенд `hsrun recall-compare` — CLOUD-OK, 1.75 агент-дня
-- Что: подкоманда, которая (1) восстанавливает снапшот в свежую БД с конфигом `harness/pg/postgresql.exact.conf`
-  фазы 0 (`synchronize_seqscans=off` — у части чтений recall нет `ORDER BY`: `entity_map_for_units`,
-  `recall_observation_chunk_ids`, соседи temporal, 14 §5, 05 §9 п.5, 7, 8; `max_parallel_workers_per_gather=0`,
-  `autovacuum=off`) и пишет `SHOW` этих настроек в отчёт; `--drop-vector-indexes` для вариантов `*-noindex`,
-  один `ANALYZE` до запуска серверов; (2) поднимает `hsreplay` (replay), **оба сервера одновременно на одной
-  БД** с одинаковым профилем env (`WORKER_ENABLED=false`, интервалы обслуживания 1e9, `LINK_EXPANSION_TIMEOUT=60`,
-  TTL кэшей банка 0, 14 §9, §1.3 п.8) и общим файлом часов; разные `application_name` (`hs-py`, `hs-go`);
-  (3) для каждого запроса шлёт маркер `SELECT 'hsrun:<req-id>'` своим соединением, затем запрос в Python,
-  затем в Go. В режиме `--self` вместо Go поднимается **второй отдельный Python-процесс** (`hs-py-b`), и каждый
-  запрос идёт в оба процесса — сравниваются два одинаковых состояния, а не холодный и тёплый кэш одного
-  процесса; в режиме `--go-self` так же сравниваются два Go-процесса (`hs-go-a`, `hs-go-b`; рандомизация
-  итерации map в Go своя в каждом процессе); (4) захватывает журнал Postgres (`log_statement=all`, `log_parameter_max_length=-1`,
-  `log_line_prefix='%m [%p] %a '`) и относит выражения к запросу по маркерам и `application_name`, оставляя
-  только выражения к таблицам recall (`memory_units`, `memory_links`, `unit_entities`, `entities`, `chunks`,
-  `documents`, `banks`, `bank_aliases`, `pg_stats`); (5) сравнивает: статус; список `results[].id` — точная
-  последовательность; поля-оценки — |Δ| ≤ 1e-9; остальное JSON — точно, кроме ключей из
-  `harness/recall/volatile.yaml` (каждый с причиной; изначально только длительности trace); SQL — мультимножество
-  `(текст, параметры)` на запрос, точно; с `--bytes` — байты тела после нормализации float (§5.3 G3-E);
-  (5a) **классификация временных отклонений**: для каждого запроса берёт окно анализатора Python из оракула
-  (`analyze_staged`, P3.12, тот же `ref`) и окно Go; если они различаются и пара `(query, ref)` есть в
-  `testdata/temporal/accepted.jsonl` или запрос подпадает под предикат CJK P3-D2 — запрос считается
-  `deviated` и исключается из `order/score/field/sqllog`; иное различие окон — `temporal_diff`. Ожидаемый
-  список `deviated` вычисляется заранее (`out/p3/deviated-expected.jsonl` = корпус ∩ принятые классы), фактический
-  обязан совпасть с ним точно; (5b) **`llm_requests`**: выражения `INSERT INTO llm_requests` (пишутся буфером
-  с задержкой, к маркерам запроса не привязываются) относятся к серверу по `application_name` и сравниваются
-  по всему прогону мультимножеством редуцированных кортежей фазы 2 `(bank, operation, scope, status, provider,
-  model, токены)` (phase-2-retain.md §5 G2.4); перед сравнением серверы останавливаются штатно
-  (`flush_on_shutdown`); (6) пишет `report.json` со счётчиками `requests`, `status_diff`, `order_diff`,
+### P3.9 The `hsrun recall-compare` harness — CLOUD-OK, 1.75 agent-days
+- What: a subcommand that (1) restores a snapshot into a fresh DB with phase 0's `harness/pg/postgresql.exact.conf` config
+  (`synchronize_seqscans=off`: some recall reads have no `ORDER BY`: `entity_map_for_units`,
+  `recall_observation_chunk_ids`, temporal neighbours, 14 §5, 05 §9 items 5, 7, 8; `max_parallel_workers_per_gather=0`,
+  `autovacuum=off`) and writes `SHOW` of these settings to the report; `--drop-vector-indexes` for the `*-noindex` variants,
+  one `ANALYZE` before the servers start; (2) brings up `hsreplay` (replay), **both servers at the same time on one
+  DB** with the same env profile (`WORKER_ENABLED=false`, maintenance intervals 1e9, `LINK_EXPANSION_TIMEOUT=60`,
+  bank cache TTL 0, 14 §9, §1.3 item 8) and a shared clock file; different `application_name` (`hs-py`, `hs-go`);
+  (3) for each query sends a marker `SELECT 'hsrun:<req-id>'` over its own connection, then the request to Python,
+  then to Go. In `--self` mode, instead of Go a **second separate Python process** (`hs-py-b`) is started, and each
+  request goes to both processes: two identical states are compared, not a cold and a warm cache of one
+  process; in `--go-self` mode two Go processes are compared the same way (`hs-go-a`, `hs-go-b`; Go's map iteration
+  randomization is different in each process); (4) captures the Postgres log (`log_statement=all`, `log_parameter_max_length=-1`,
+  `log_line_prefix='%m [%p] %a '`) and assigns statements to requests by markers and `application_name`, keeping
+  only statements on the recall tables (`memory_units`, `memory_links`, `unit_entities`, `entities`, `chunks`,
+  `documents`, `banks`, `bank_aliases`, `pg_stats`); (5) compares: status; the list `results[].id` as an exact
+  sequence; score fields with |Δ| ≤ 1e-9; the rest of the JSON exactly, except keys from
+  `harness/recall/volatile.yaml` (each with a reason; initially only trace durations); SQL as a multiset of
+  `(text, parameters)` per request, exactly; with `--bytes`, the body bytes after float normalization (§5.3 G3-E);
+  (5a) **classification of temporal deviations**: for each request it takes Python's analyzer window from the oracle
+  (`analyze_staged`, P3.12, the same `ref`) and Go's window; if they differ and the pair `(query, ref)` is in
+  `testdata/temporal/accepted.jsonl` or the query falls under the CJK predicate P3-D2, the request counts as
+  `deviated` and is excluded from `order/score/field/sqllog`; any other window difference is `temporal_diff`. The expected
+  `deviated` list is computed in advance (`out/p3/deviated-expected.jsonl` = corpus ∩ accepted classes), and the actual one
+  must match it exactly; (5b) **`llm_requests`**: the `INSERT INTO llm_requests` statements (written by a buffer
+  with a delay, not tied to the request markers) are assigned to a server by `application_name` and compared
+  over the whole run as a multiset of phase 2's reduced tuples `(bank, operation, scope, status, provider,
+  model, tokens)` (phase-2-retain.md §5 G2.4); before the comparison the servers are stopped normally
+  (`flush_on_shutdown`); (6) writes `report.json` with the counters `requests`, `status_diff`, `order_diff`,
   `score_diff`, `field_diff`, `sqllog_diff`, `temporal_diff`, `deviated_requests`, `deviated_mismatch`,
-  `llmtrace_diff`, `bytes_diff_raw`, `bytes_diff`, `python_self_diff`, `go_self_diff` и примерами. Фильтры
-  `--filter`/`--exclude` по полям корпуса и по `analyzer_path` (стадия анализатора Python из оракула:
+  `llmtrace_diff`, `bytes_diff_raw`, `bytes_diff`, `python_self_diff`, `go_self_diff` and examples. Filters
+  `--filter`/`--exclude` by corpus fields and by `analyzer_path` (the Python analyzer stage from the oracle:
   `extract_period` / `dateparser` / `none`).
-- Вход: 14 §7.7, §8.4, §9, §11; 03 §8; 05 §9.
-- Выход: `cmd/hsrun` (подкоманда), `internal/harness/recallcmp`, `harness/recall/volatile.yaml`,
+- Input: 14 §7.7, §8.4, §9, §11; 03 §8; 05 §9.
+- Output: `cmd/hsrun` (subcommand), `internal/harness/recallcmp`, `harness/recall/volatile.yaml`,
   `harness/profiles/recall-E{1..5}.env`.
-- Проверка: `go test ./internal/harness/recallcmp -count=1` (сравниватель ловит подстроенные дефекты:
-  перестановку двух результатов, оценку +2e-9, лишнее/пропавшее SQL-выражение, другой параметр, **лишнее чтение
-  `banks` у одной стороны (кэш vs без кэша)**, `deviated`-запрос вне ожидаемого списка, лишнюю строку
-  `llm_requests`, различие байтов не во float);
+- Check: `go test ./internal/harness/recallcmp -count=1` (the comparator catches planted defects:
+  a swap of two results, a score +2e-9, an extra/missing SQL statement, a different parameter, **an extra `banks`
+  read on one side (cache vs no cache)**, a `deviated` request outside the expected list, an extra
+  `llm_requests` row, a byte difference outside floats);
   `go run ./cmd/hsrun recall-compare --self --profile recall-E1 --snapshot public-noindex --queries
-  testdata/recall/queries/public.jsonl --out out/p3/self-E1` → `python_self_diff == 0`. Если не 0 —
-  до любой Go-работы политика §1.3 расширяется (новый патч D5 + строка deviations.md).
+  testdata/recall/queries/public.jsonl --out out/p3/self-E1` → `python_self_diff == 0`. If not 0,
+  the §1.3 policy is extended before any Go work (a new D5 patch + a deviations.md row).
 
-### P3.10 Армы A: semantic, BM25, temporal — CLOUD-OK, 1.25 агент-дня
-- Что: исполнение UNION-запроса, группировка по `source`, `semantic_fetch = max(limit, 20 если seeds)`,
-  `semantic = candidates[:limit]`, graph seeds (порог 0.3, ≤20); отбор термов BM25 по `pg_stats` (фолбэк на
-  первые 16 при любой ошибке); temporal: пул 60, `_select_with_temporal_coverage` (10/8 корзин, порядок
-  вставки корзин), близость, кварк `node_scores[id] = (similarity, 1.0)`, BFS (пакеты 20, ≤10 на источник,
-  ≤5 итераций, без даты → 0.3, порог 0.2); `retrieve_all_fact_types_parallel` (graph по типам параллельно,
-  результаты в порядке типов); конкатенация по `request.fact_type` и стабильные сортировки армов; бюджет
-  соединений 4.
-- Вход: 05 §2 (стадии 2–2c, бюджет соединений `recall_connection_budget=4`), §3.1, §3.2.
-- Выход: `internal/store/pg/recall.go`, `recall_temporal.go` (исполнение), `internal/recall/arms.go`.
-- Проверка: `HS_ORACLE=1 HS_SNAPSHOT=public-noindex go test ./internal/store/pg -run
-  'TestArmsOracle/(semantic|bm25|temporal)' -count=1` — оракул вызывает настоящий `recall_unified` Python на
-  той же БД; ≥500 случаев (запрос × параметры) из корпуса; id в точном порядке, оценки |Δ| ≤ 1e-9,
-  0 расхождений.
+### P3.10 Arms A: semantic, BM25, temporal — CLOUD-OK, 1.25 agent-days
+- What: executing the UNION query, grouping by `source`, `semantic_fetch = max(limit, 20 if seeds)`,
+  `semantic = candidates[:limit]`, graph seeds (threshold 0.3, ≤20); BM25 term selection via `pg_stats` (fallback to
+  the first 16 on any error); temporal: pool of 60, `_select_with_temporal_coverage` (10/8 buckets, bucket insertion
+  order), proximity, the quirk `node_scores[id] = (similarity, 1.0)`, BFS (batches of 20, ≤10 per source,
+  ≤5 iterations, no date → 0.3, threshold 0.2); `retrieve_all_fact_types_parallel` (graph per type in parallel,
+  results in type order); concatenation by `request.fact_type` and stable sorts of the arms; connection
+  budget 4.
+- Input: 05 §2 (stages 2–2c, connection budget `recall_connection_budget=4`), §3.1, §3.2.
+- Output: `internal/store/pg/recall.go`, `recall_temporal.go` (execution), `internal/recall/arms.go`.
+- Check: `HS_ORACLE=1 HS_SNAPSHOT=public-noindex go test ./internal/store/pg -run
+  'TestArmsOracle/(semantic|bm25|temporal)' -count=1`: the oracle calls the real Python `recall_unified` on
+  the same DB; ≥500 cases (query × parameters) from the corpus; ids in exact order, scores |Δ| ≤ 1e-9,
+  0 mismatches.
 
-### P3.11 Арм B: graph — CLOUD-OK, 1.25 агент-дня
-- Что: `LinkExpansionRetriever`: seeds из P3.10 или собственный ANN (`min_scores.semantic > 0.3`), seeds
-  по `graph_tie_key` (RP-3, §1.3 п.2), combined/observation CTE, слияние `entity = tanh(0.5·count)`, max для
-  semantic/causal, сумма, порядок кандидатов по `graph_tie_key` + стабильная сортировка по убыванию, срез по
-  бюджету, `activation`; Python-фильтры тегов после среза (P3.3); таймаут: для world/experience — фолбэк без
-  entity CTE, для observation — пустой результат (`link_expansion.py:347-363`, `:437-441`); точка инъекции
-  таймаута для тестов.
-- Вход: 05 §3.3; §1.3 п.2.
-- Выход: `internal/store/pg/link_expansion.go` (исполнение), `internal/recall/graph.go`.
-- Проверка: `HS_ORACLE=1 HS_SNAPSHOT=public-noindex go test ./internal/store/pg -run 'TestArmsOracle/graph'
-  -count=1` — ≥500 случаев, 0 расхождений; `TestGraphTimeoutFallback`: таймаут вводится детерминированно —
-  тестовый хук на обеих сторонах заставляет основной fetch сразу вернуть `TimeoutError` (Python — подмена через
-  оракул, Go — точка инъекции), без реального 1 мс и гонки с отменой; сравниваются только текст и параметры
-  выражения фолбэка и результат; отдельно проверяется, что для `observation` таймаут даёт `[]` без фолбэка;
-  `TestGraphOrderAcrossUUIDs`: Go-арм на снапшоте и на его копии с переставленными UUID (инструмент H4) даёт
-  одинаковый порядок в контентных метках на тех же ≥500 случаях.
+### P3.11 Arm B: graph — CLOUD-OK, 1.25 agent-days
+- What: `LinkExpansionRetriever`: seeds from P3.10 or its own ANN (`min_scores.semantic > 0.3`), seeds
+  by `graph_tie_key` (RP-3, §1.3 item 2), combined/observation CTE, merge `entity = tanh(0.5·count)`, max for
+  semantic/causal, sum, candidate order by `graph_tie_key` + stable sort descending, cut by
+  budget, `activation`; Python tag filters after the cut (P3.3); timeout: for world/experience a fallback without
+  the entity CTE, for observation an empty result (`link_expansion.py:347-363`, `:437-441`); a timeout injection point
+  for tests.
+- Input: 05 §3.3; §1.3 item 2.
+- Output: `internal/store/pg/link_expansion.go` (execution), `internal/recall/graph.go`.
+- Check: `HS_ORACLE=1 HS_SNAPSHOT=public-noindex go test ./internal/store/pg -run 'TestArmsOracle/graph'
+  -count=1`: ≥500 cases, 0 mismatches; `TestGraphTimeoutFallback`: the timeout is introduced deterministically:
+  a test hook on both sides makes the main fetch return `TimeoutError` at once (Python: a substitution via
+  the oracle, Go: the injection point), with no real 1 ms and no race with cancellation; only the text and parameters
+  of the fallback statement and the result are compared; separately it is checked that for `observation` the timeout gives `[]` without a fallback;
+  `TestGraphOrderAcrossUUIDs`: the Go arm on the snapshot and on its copy with permuted UUIDs (the H4 tool) gives
+  the same order in content labels on the same ≥500 cases.
 
-### P3.12 Корпус дат и оракул анализатора — CLOUD-OK, 1 агент-день
-- Что: `tools/temporalcorpus/gen.py` → `testdata/temporal/corpus.jsonl`, ≥5 000 строк: (a) все не-китайские
-  ключи `tests/data/query_analyzer_golden.json` (2 538 ключей, из них 402 zh; 6 опорных дат; 13 §7);
-  (b) входы `tests/query_analyzer_corpus.py` по всем категориям; (c) шаблоны en/ru/de × 20 опорных дат (концы
-  месяцев и лет, 29 февраля, воскресенье/понедельник, около полуночи, naive и aware со смещениями +01:00/−05:00):
-  числовые даты DMY/MDY/ISO, ru месяцы в родительном и именительном, de «5. März», «N дней назад»/«vor N
-  Tagen»/«N days ago», дни недели с last/next/this, время «в 15:30»/«10am», числительные словами, периоды;
-  (d) нетемпоральный текст и длинные cron-подобные промпты; (e) zh-подмножество — только для отчёта.
-  Оракул `analyze_staged(q, ref)` отдаёт стадии: результат `extract_period`, `can_score`, `best_language`,
-  сырые совпадения dateparser `(span, date)`, их оценки, итоговое окно — дважды: с языками `[en, ru, de]` и со
-  всеми локалями (замер влияния D7). Тот же `analyze_staged` использует `recall-compare` (P3.9): стадия даёт
-  фильтр `analyzer_path`, итоговое окно — классификацию `deviated` (§5.3).
-- Вход: 05 §6; 15 §2, §7 п.3; 13 §7; 17 §2 (dateparser 1.5.1).
-- Выход: `tools/temporalcorpus/gen.py`, `tools/pyoracle/temporal.py`, `testdata/temporal/{corpus,expected.en-ru-de,expected.all-locales}.jsonl`,
-  `out/p3/d7-impact.json` (число и примеры запросов, где выбор языков меняет окно).
-- Проверка: `python -I tools/temporalcorpus/gen.py --check` (≥5 000 строк, ≥1 000 на каждый язык, ≥1 500 на
-  пути dateparser); два прогона оракула → `cmp` ожидаемых файлов без различий.
+### P3.12 Date corpus and analyzer oracle — CLOUD-OK, 1 agent-day
+- What: `tools/temporalcorpus/gen.py` → `testdata/temporal/corpus.jsonl`, ≥5 000 rows: (a) all non-Chinese
+  keys of `tests/data/query_analyzer_golden.json` (2 538 keys, of which 402 are zh; 6 reference dates; 13 §7);
+  (b) the inputs of `tests/query_analyzer_corpus.py` across all categories; (c) en/ru/de templates × 20 reference dates (ends
+  of months and years, February 29, Sunday/Monday, around midnight, naive and aware with offsets +01:00/−05:00):
+  numeric DMY/MDY/ISO dates, ru months in the genitive and nominative, de "5. März", "N days ago" in Russian/"vor N
+  Tagen"/"N days ago", weekdays with last/next/this, times like "at 15:30" in Russian/"10am", numerals as words, periods;
+  (d) non-temporal text and long cron-like prompts; (e) a zh subset, for the report only.
+  The oracle `analyze_staged(q, ref)` returns the stages: the result of `extract_period`, `can_score`, `best_language`,
+  the raw dateparser matches `(span, date)`, their scores, the final window, twice: with languages `[en, ru, de]` and with
+  all locales (measuring the impact of D7). `recall-compare` (P3.9) uses the same `analyze_staged`: the stage gives
+  the `analyzer_path` filter, the final window gives the `deviated` classification (§5.3).
+- Input: 05 §6; 15 §2, §7 item 3; 13 §7; 17 §2 (dateparser 1.5.1).
+- Output: `tools/temporalcorpus/gen.py`, `tools/pyoracle/temporal.py`, `testdata/temporal/{corpus,expected.en-ru-de,expected.all-locales}.jsonl`,
+  `out/p3/d7-impact.json` (number and examples of queries where the language choice changes the window).
+- Check: `python -I tools/temporalcorpus/gen.py --check` (≥5 000 rows, ≥1 000 per language, ≥1 500 on
+  the dateparser path); two oracle runs → `cmp` of the expected files shows no differences.
 
-### P3.13 `extract_period`, скоринг, определение языка — CLOUD-OK, 1 агент-день
-- Что: порт 1:1 правил `temporal_periods.py` в порядке «первое совпадение» (`lower()` до NFKC, Unicode `\b`
-  через `pyre`/regexp2, субботняя логика, месяц+год, год-только в `[max(1, y−120), y+20]`, год 0 →
-  `NO_TEMPORAL_CONSTRAINT`); китайские правила не переносятся (P3-D2); `_query_can_score`,
-  `_date_match_score` (ASCII-цифры +100 с исключением одиночного 4-значного числа, месяц +50, относительные
-  +50, день недели +30, период +20; токены `[a-z0-9]+`), `is_embedded_cjk_dateparser_match`, выбор
-  `max((score, len))` с первым максимумом; `BestLanguage` для {en, ru, de} (`_character_check`, счёт
-  применимости, тай-брейк по native-счётам, 15 §2); окно дня; каркас `Analyze` с интерфейсом поиска дат.
-- Вход: 05 §6.2–6.4; 15 §2.
-- Выход: `internal/temporal/*.go`.
-- Проверка: `go test ./internal/temporal -run 'TestCorpus/(period|nosignal|language)' -count=1` — 100%
-  совпадение на строках, где у Python сработал `extract_period` или `can_score=false`, и для `best_language`
-  на всех строках; `HS_ORACLE=1 go test ./internal/temporal -run TestOracle -count=1` — 0 расхождений на 100k
-  случайных Unicode-строк для `extract_period`, `_query_can_score`, `_date_match_score`.
+### P3.13 `extract_period`, scoring, language detection — CLOUD-OK, 1 agent-day
+- What: a 1:1 port of the `temporal_periods.py` rules in "first match" order (`lower()` before NFKC, Unicode `\b`
+  via `pyre`/regexp2, the Saturday logic, month+year, year-only in `[max(1, y−120), y+20]`, year 0 →
+  `NO_TEMPORAL_CONSTRAINT`); the Chinese rules are not ported (P3-D2); `_query_can_score`,
+  `_date_match_score` (ASCII digits +100 with the exception of a single 4-digit number, month +50, relative
+  +50, weekday +30, period +20; tokens `[a-z0-9]+`), `is_embedded_cjk_dateparser_match`, choice by
+  `max((score, len))` with the first maximum; `BestLanguage` for {en, ru, de} (`_character_check`, applicability
+  count, tie-break by native counts, 15 §2); the day window; the `Analyze` skeleton with a date search interface.
+- Input: 05 §6.2–6.4; 15 §2.
+- Output: `internal/temporal/*.go`.
+- Check: `go test ./internal/temporal -run 'TestCorpus/(period|nosignal|language)' -count=1`: 100%
+  match on the rows where Python's `extract_period` fired or `can_score=false`, and for `best_language`
+  on all rows; `HS_ORACLE=1 go test ./internal/temporal -run TestOracle -count=1`: 0 mismatches on 100k
+  random Unicode strings for `extract_period`, `_query_can_score`, `_date_match_score`.
 
-### P3.14 Спайк замены dateparser и решение — CLOUD-OK, 1 агент-день (жёсткий лимит: по истечении — решение по собранным данным, при неполных данных — путь B)
-- Что: адаптер к `github.com/markusmobius/go-dateparser` v1.4.8 (языки en/ru/de, `CurrentTime=ref`,
-  `PreferredDateSource=past`, отбрасывание location для naive); прогон строк пути dateparser; классификация
-  расхождений (разбиение спанов, DMY/MDY, относительные слова, числительные, время, изменения 1.5.0/1.5.1 из
-  15 §2); проверка графа зависимостей; латентность p99.
-- Правило решения (механическое): **путь A** — вендорить урезанный до en/ru/de форк в `third_party/go-dateparser`
-  (BSD-3) и патчить дельту 1.5.x, если совпадение итогового окна на строках пути dateparser ≥ 95% и все
-  расхождения укладываются в ≤ 10 классов; **путь B** — собственный поиск en/ru/de в объёме 05 §6.4 (go-dateparser
-  только как справочник) в остальных случаях. При любом пути `go list -deps ./cmd/hindsight-api | grep -E
-  'go-git|cobra'` должен быть пуст.
-- Вход: 15 §2, §3, §7; 05 §6.4.
-- Выход: `internal/temporal/dateparse/spike_test.go`, `out/p3/dateparse-spike.json` (доля совпадений, классы,
-  p99), запись решения в Приложение B этого файла.
-- Проверка: `go test ./internal/temporal/dateparse -run TestSpikeReport -count=1` создаёт отчёт с полями
-  `match_rate`, `classes[]`, `p99_ms`; решение и числа записаны в Приложение B.
+### P3.14 Dateparser replacement spike and decision — CLOUD-OK, 1 agent-day (hard limit: when it runs out, decide on the data collected; with incomplete data, path B)
+- What: an adapter to `github.com/markusmobius/go-dateparser` v1.4.8 (languages en/ru/de, `CurrentTime=ref`,
+  `PreferredDateSource=past`, dropping the location for naive); a run of the dateparser-path rows; classification
+  of mismatches (span splitting, DMY/MDY, relative words, numerals, time, the 1.5.0/1.5.1 changes from
+  15 §2); a dependency graph check; p99 latency.
+- Decision rule (mechanical): **path A**: vendor a fork trimmed to en/ru/de into `third_party/go-dateparser`
+  (BSD-3) and patch the 1.5.x delta, if the final window matches on ≥ 95% of the dateparser-path rows and all
+  mismatches fit into ≤ 10 classes; **path B**: our own en/ru/de search in the scope of 05 §6.4 (go-dateparser
+  only as a reference) in all other cases. On either path `go list -deps ./cmd/hindsight-api | grep -E
+  'go-git|cobra'` must be empty.
+- Input: 15 §2, §3, §7; 05 §6.4.
+- Output: `internal/temporal/dateparse/spike_test.go`, `out/p3/dateparse-spike.json` (match rate, classes,
+  p99), the decision recorded in Appendix B of this file.
+- Check: `go test ./internal/temporal/dateparse -run TestSpikeReport -count=1` creates a report with the fields
+  `match_rate`, `classes[]`, `p99_ms`; the decision and numbers are recorded in Appendix B.
 
-### P3.15 Поиск дат, часть 1: спаны с цифрами — CLOUD-OK, 1.5 агент-дня (путь A) / 2.5 (путь B, по нему планируется календарь)
-- Что: ISO и числовые даты с порядком локали (ru/de DMY, en MDY, правило YMD 1.5.0), месяцы словами
-  (ru именительный/родительный, de с «5.»), годы, время, «N единиц назад»/«vor N …»/«N … назад», лимиты 1.5.1
-  (16 слов / 8 дат, точки внутри дат), `PREFER_DATES_FROM=past`.
-- Вход: 05 §6.4; 15 §2; Приложение B (решение P3.14).
-- Выход: `internal/temporal/dateparse/*.go` (или `third_party/go-dateparser` + патчи).
-- Проверка: `go test ./internal/temporal/... -run 'TestCorpus/dateparser/digits' -count=1` — совпадение ≥ 99%
-  на строках с цифрами в выбранном спане; остаток — в черновике `testdata/temporal/accepted.jsonl` с классом.
+### P3.15 Date search, part 1: spans with digits — CLOUD-OK, 1.5 agent-days (path A) / 2.5 (path B, the calendar is planned on it)
+- What: ISO and numeric dates with locale order (ru/de DMY, en MDY, the 1.5.0 YMD rule), months as words
+  (ru nominative/genitive, de with "5."), years, times, "N units ago"/"vor N …"/the Russian "N … ago" form, the 1.5.1 limits
+  (16 words / 8 dates, dots inside dates), `PREFER_DATES_FROM=past`.
+- Input: 05 §6.4; 15 §2; Appendix B (the P3.14 decision).
+- Output: `internal/temporal/dateparse/*.go` (or `third_party/go-dateparser` + patches).
+- Check: `go test ./internal/temporal/... -run 'TestCorpus/dateparser/digits' -count=1`: match ≥ 99%
+  on the rows with digits in the chosen span; the rest goes into the draft `testdata/temporal/accepted.jsonl` with a class.
 
-### P3.16 Поиск дат, часть 2: английские слова, выбор спана, ворота дат — CLOUD-OK, 1.5 агент-дня (путь A) / 2.5 (путь B)
-- Что: английские выражения без цифр, которые проходят скоринг (yesterday/today/tomorrow-типа, last/next/this
-  + день недели с правилом 1.5.0, «two weeks ago», числительные 13–99, fortnight/century, this morning),
-  эвристики разбиения/склейки спанов, чтобы `(score, len)` выбирал тот же спан; финализация
-  `accepted.jsonl` и строк P3-D3; файлы лицензий `third_party/dateparser/LICENSE` (BSD-3, Scrapinghub) и
-  уведомление CLDR, если перенесены данные локалей (15 §2).
-- Вход: 05 §6.4; 15 §2.
-- Выход: `internal/temporal/dateparse/*.go`, `testdata/temporal/accepted.jsonl`, `third_party/…`.
-- Проверка: ворота G3-C (§5) целиком.
+### P3.16 Date search, part 2: English words, span choice, date gates — CLOUD-OK, 1.5 agent-days (path A) / 2.5 (path B)
+- What: English expressions without digits that pass scoring (yesterday/today/tomorrow-like, last/next/this
+  + weekday with the 1.5.0 rule, "two weeks ago", numerals 13–99, fortnight/century, this morning),
+  span splitting/joining heuristics so that `(score, len)` picks the same span; finalizing
+  `accepted.jsonl` and the P3-D3 rows; license files `third_party/dateparser/LICENSE` (BSD-3, Scrapinghub) and
+  a CLDR notice if locale data is carried over (15 §2).
+- Input: 05 §6.4; 15 §2.
+- Output: `internal/temporal/dateparse/*.go`, `testdata/temporal/accepted.jsonl`, `third_party/…`.
+- Check: gate G3-C (§5) in full.
 
-### P3.17 Оркестрация recall: вход и стадии 1–6 — CLOUD-OK, 1.5 агент-дня
-- Что: `recall.Recall`: `sanitize_text`, обрезка до 500 токенов (`len(query) <= 500` символов — пропуск),
-  `types` (умолчание из P3.0, удаление `opinion`, 422 с отсортированными именами), флаги банка, бюджет,
-  `reranking` (`cross_encoder` → `rrf` при `enable_reranking=false`; `RERANKER_PROVIDER=rrf` → путь
-  `cross_encoder` с обёрткой из P3.23; отключённый `flashrank` в конфиге принимается без загрузки, включённый
-  удалённый провайдер → ошибка старта, P3-D8), параллельно эмбеддинг запроса и анализатор (errgroup, результаты
-  не зависят от порядка, 11 §2.2), армы, слияние, trim, passthrough, combined scoring, `min_scores`,
-  `top_scored = scored[:2·budget]`, бюджет фактов, `MemoryFact` (isoformat), `RecallScores.reranker = null`
-  для passthrough; семафор `recall_max_concurrent=32`; повторы при ошибках соединения (`0.5·2^attempt`,
-  4 попытки, текст ошибки); пустой результат → повторная проверка удаления банка; обёртка 500. Минимальная
-  проводка HTTP-хендлера для тела профиля `hermes` (полная поверхность — P3.19).
-- Вход: 05 §2; 11 §2.2; 17 §1.
-- Выход: `internal/recall/recall.go`, `internal/rerank/*.go`, хендлер-заготовка.
-- Проверка: `go test ./internal/recall ./internal/rerank -run 'TestPorted|TestPipeline' -count=1` (перенесены
+### P3.17 Recall orchestration: input and stages 1–6 — CLOUD-OK, 1.5 agent-days
+- What: `recall.Recall`: `sanitize_text`, truncation to 500 tokens (`len(query) <= 500` characters: skip),
+  `types` (default from P3.0, removal of `opinion`, 422 with sorted names), bank flags, budget,
+  `reranking` (`cross_encoder` → `rrf` with `enable_reranking=false`; `RERANKER_PROVIDER=rrf` → the
+  `cross_encoder` path with the wrapper from P3.23; a disabled `flashrank` in the config is accepted without loading, an enabled
+  remote provider → startup error, P3-D8), the query embedding and the analyzer in parallel (errgroup, results
+  do not depend on the order, 11 §2.2), arms, merge, trim, passthrough, combined scoring, `min_scores`,
+  `top_scored = scored[:2·budget]`, fact budget, `MemoryFact` (isoformat), `RecallScores.reranker = null`
+  for passthrough; semaphore `recall_max_concurrent=32`; retries on connection errors (`0.5·2^attempt`,
+  4 attempts, error text); empty result → re-check of bank deletion; the 500 wrapper. Minimal
+  wiring of the HTTP handler for the `hermes` profile body (the full surface is P3.19).
+- Input: 05 §2; 11 §2.2; 17 §1.
+- Output: `internal/recall/recall.go`, `internal/rerank/*.go`, a handler stub.
+- Check: `go test ./internal/recall ./internal/rerank -run 'TestPorted|TestPipeline' -count=1` (ported
   `test_recall_pipeline_toggles.py`, `test_recall_invalid_fact_types.py`, `test_recall_query_token_cap.py`,
   `test_recall_error_propagation.py`, `test_recall_config.py`); `go run ./cmd/hsrun recall-compare --profile
   recall-E1 --snapshot public-noindex --queries testdata/recall/queries/public.jsonl --filter profile=hermes
-  --exclude analyzer_path=dateparser --out out/p3/E1-hermes` → все счётчики расхождений 0, кроме
-  `deviated_requests`: в нём допускаются только CJK-запросы P3-D2 (как в G3-D), `deviated_mismatch = 0`
-  (поправка 2026-12-07: проверка требовала `deviated_requests = 0`, хотя P3-D2 делает такие запросы
-  `deviated` и без пути dateparser).
+  --exclude analyzer_path=dateparser --out out/p3/E1-hermes` → all mismatch counters 0, except
+  `deviated_requests`: only the P3-D2 CJK queries are allowed in it (as in G3-D), `deviated_mismatch = 0`
+  (amendment 2026-12-07: the check required `deviated_requests = 0`, although P3-D2 makes such queries
+  `deviated` even without the dateparser path).
 
-### P3.18 Обогащение и внутренние опции — CLOUD-OK, 1.5 агент-дня
-- Что: `prefer_observations` (только `scored[:2·budget]`, перечитывание `source_memory_ids`, удаление из всего
-  `scored`, затем срез), чанки (порядок слотов, раскрытие observation на месте, фильтр
-  `visible_document_ids`, усечение и `break`), source facts (бюджеты на observation/общий, `truncated`,
-  порядок из SQL при перечитывании), сущности (список на факт, словарь по `canonical_name`, последний
-  выигрывает); опции консолидации — точная форма вызова `consolidator.py:3766-3810`: `fact_type=[observation]`,
-  `tags` исходного факта с `tags_match="all_strict"` (непустые теги) или `any` (пустые), `budget` из
+### P3.18 Enrichment and internal options — CLOUD-OK, 1.5 agent-days
+- What: `prefer_observations` (only `scored[:2·budget]`, re-reading `source_memory_ids`, removal from the whole
+  `scored`, then the cut), chunks (slot order, expanding observation in place, the
+  `visible_document_ids` filter, truncation and `break`), source facts (per-observation/total budgets, `truncated`,
+  order from the SQL on re-read), entities (a list per fact, a dict by `canonical_name`, the last one
+  wins); consolidation options, the exact call shape of `consolidator.py:3766-3810`: `fact_type=[observation]`,
+  the source fact's `tags` with `tags_match="all_strict"` (non-empty tags) or `any` (empty), `budget` from
   `consolidation_recall_budget` (low), `max_tokens=consolidation_max_tokens` (512),
-  `include_source_facts=True`, `max_source_facts_tokens`/`max_source_facts_tokens_per_observation` из конфига
-  банка (прод 4096/256, 17 §3.3), `reranking="interleave"` → `weight=rrf_score` без пересортировки,
-  `_connection_budget=1`, `_quiet`, `_query_embedding`; опции reflect (`_connection_budget=1`, `_quiet`).
-  В проде все world-факты с тегами (17 §3.2), поэтому прод-консолидация идёт через `all_strict`, зеркальный
-  фильтр graph-арма и бюджет source facts на observation.
-- Вход: 05 §1, §3.5, §8; 11 §2.2; 17 §3.2, §3.3; `consolidation/consolidator.py:3766-3810`.
-- Выход: `internal/recall/enrich.go`, `internal/recall/options.go`.
-- Проверка: `recall-compare --profile recall-E1 --filter 'include|prefer'` → 0 расхождений;
+  `include_source_facts=True`, `max_source_facts_tokens`/`max_source_facts_tokens_per_observation` from the bank
+  config (prod 4096/256, 17 §3.3), `reranking="interleave"` → `weight=rrf_score` without re-sorting,
+  `_connection_budget=1`, `_quiet`, `_query_embedding`; reflect options (`_connection_budget=1`, `_quiet`).
+  In prod all world facts have tags (17 §3.2), so prod consolidation goes through `all_strict`, the graph arm's mirror
+  filter and the per-observation source facts budget.
+- Input: 05 §1, §3.5, §8; 11 §2.2; 17 §3.2, §3.3; `consolidation/consolidator.py:3766-3810`.
+- Output: `internal/recall/enrich.go`, `internal/recall/options.go`.
+- Check: `recall-compare --profile recall-E1 --filter 'include|prefer'` → 0 mismatches;
   `HS_ORACLE=1 HS_SNAPSHOT=public-noindex go test ./internal/recall -run TestOracleConsolidationRecall
-  -count=1` — вызовы точной формы консолидации (запрос и вектор — из фактов снапшота, теги — теги этих фактов):
-  ≥100 случаев с непустыми тегами (`all_strict`) и ≥100 с пустыми (`any`), `budget=low`, `max_tokens=512`,
-  source facts 4096/256, `_connection_budget=1`; Python `recall_async(...)` с теми же аргументами совпадает с
-  Go точно (id, порядок, source facts, `source_facts_truncated`, 1e-9); тест также сверяет список аргументов
-  с вызовом в `consolidator.py` (AST-проверка имён ключевых аргументов), чтобы форма не разошлась молча.
-- Поправка (2026-12-08, исправление P3.18): в `public-noindex` всего 10 world/experience-фактов с тегами
-  в банках с observations, поэтому теговые случаи — эти 10 фактов со своими тегами плюс заимствованные:
-  каждая пара (банк, теги) тегированной единицы — область, в которой текст и вектор других единиц снапшота
-  (сначала своего банка) идут с тегами области (`all_strict`); всего ≥100 теговых случаев. Тест печатает,
-  сколько случаев со своими тегами. Проверка `recall-compare`, по общему правилу §4 для P3.17–P3.20, идёт с
+  -count=1`: calls in the exact consolidation shape (query and vector from the snapshot's facts, tags are those facts' tags):
+  ≥100 cases with non-empty tags (`all_strict`) and ≥100 with empty ones (`any`), `budget=low`, `max_tokens=512`,
+  source facts 4096/256, `_connection_budget=1`; Python `recall_async(...)` with the same arguments matches
+  Go exactly (ids, order, source facts, `source_facts_truncated`, 1e-9); the test also checks the argument list
+  against the call in `consolidator.py` (an AST check of the keyword argument names), so the shape does not drift silently.
+- Amendment (2026-12-08, fix of P3.18): `public-noindex` has only 10 world/experience facts with tags
+  in banks with observations, so the tagged cases are these 10 facts with their own tags plus borrowed ones:
+  each (bank, tags) pair of a tagged unit is a scope in which the text and vector of other snapshot units
+  (own bank first) go with the scope's tags (`all_strict`); ≥100 tagged cases in total. The test prints
+  how many cases have their own tags. The `recall-compare` check, by the general §4 rule for P3.17–P3.20, runs with
   `--exclude analyzer_path=dateparser`.
 
-### P3.19 HTTP-поверхность recall и переключение splitproxy — CLOUD-OK, 1.25 агент-дня
-- Что: `RecallRequest` с `absent/null/value` для `include.*` и умолчаниями (`budget=mid`, `max_tokens=4096`,
-  `include.entities.max_tokens=500`, chunks 8192, source facts 4096/−1), валидаторы (пустой `tokenize_query` →
-  422 «Value error, query must contain at least one word character after normalization»; `tags`+`tag_groups` →
-  422; `temporal_window` end<start → 422, naive → UTC; `query_timestamp` не парсится → 400), 404 для
-  несуществующего банка, `rerank.{prune,dedup}` (present/null/absent, умолчания из конфига банка), 504
-  «Request timed out while searching memories. Try a shorter or more specific query.» на `TimeoutError`, 499 при
-  разрыве клиента (recall — отслеживаемый путь, 01 §1.3), `metadata` не `dict[str,str]` → 500, `RecallResponse`
-  в порядке полей pydantic с `null` (`trace: null`), словарь `entities`. Маршрут `…/memories/recall` в
-  `tools/splitproxy` фазы 1 переключается на Go (retain и reflect остаются на Python).
-- Вход: 01 §1.3, §4.1 (`RecallRequest`, absent vs null), §4.5, §5; 05 §1, §2 шаг 11; phase-1 P1.32.
-- Выход: `internal/httpapi/handlers/recall.go`, модели ответа, `testdata/recall/http/*.json`, правка
-  маршрутов `tools/splitproxy`, `scripts/p3/sdk-recall.sh` (+ список `scripts/p3/sdk-recall.lst`).
-- Проверка: `go test ./internal/httpapi/handlers -run TestRecallHTTPGolden -count=1` — ≥150 случаев тела
-  запроса (в т.ч. ошибочных; среди них 504 через инъекцию таймаута на обеих сторонах, 499 через ранний разрыв
-  соединения клиентом, `rerank.prune/dedup` present/null/absent), записанных с Python
-  (`tools/pyoracle/record_http.py`): статус и тело побайтно равны (для общих 422 pydantic — по политике фазы 1);
-  затем `recall-compare --profile recall-E1` на публичном корпусе с `--exclude analyzer_path=dateparser`;
-  `scripts/p3/sdk-recall.sh` (G3-K) — 0 failed.
+### P3.19 Recall HTTP surface and the splitproxy switch — CLOUD-OK, 1.25 agent-days
+- What: `RecallRequest` with `absent/null/value` for `include.*` and defaults (`budget=mid`, `max_tokens=4096`,
+  `include.entities.max_tokens=500`, chunks 8192, source facts 4096/−1), validators (empty `tokenize_query` →
+  422 "Value error, query must contain at least one word character after normalization"; `tags`+`tag_groups` →
+  422; `temporal_window` end<start → 422, naive → UTC; `query_timestamp` does not parse → 400), 404 for
+  a nonexistent bank, `rerank.{prune,dedup}` (present/null/absent, defaults from the bank config), 504
+  "Request timed out while searching memories. Try a shorter or more specific query." on `TimeoutError`, 499 on
+  client disconnect (recall is a tracked path, 01 §1.3), `metadata` not `dict[str,str]` → 500, `RecallResponse`
+  in pydantic field order with `null` (`trace: null`), the `entities` dict. The `…/memories/recall` route in
+  phase 1's `tools/splitproxy` is switched to Go (retain and reflect stay on Python).
+- Input: 01 §1.3, §4.1 (`RecallRequest`, absent vs null), §4.5, §5; 05 §1, §2 step 11; phase-1 P1.32.
+- Output: `internal/httpapi/handlers/recall.go`, response models, `testdata/recall/http/*.json`, an edit of the
+  `tools/splitproxy` routes, `scripts/p3/sdk-recall.sh` (+ the list `scripts/p3/sdk-recall.lst`).
+- Check: `go test ./internal/httpapi/handlers -run TestRecallHTTPGolden -count=1`: ≥150 request body
+  cases (incl. erroneous ones; among them 504 via timeout injection on both sides, 499 via an early disconnect
+  by the client, `rerank.prune/dedup` present/null/absent), recorded from Python
+  (`tools/pyoracle/record_http.py`): status and body equal byte for byte (for generic pydantic 422s, per the phase 1 policy);
+  then `recall-compare --profile recall-E1` on the public corpus with `--exclude analyzer_path=dateparser`;
+  `scripts/p3/sdk-recall.sh` (G3-K): 0 failed.
 
-### P3.20 Trace — CLOUD-OK, 0.75 агент-дня
-- Что: `SearchTracer` всегда (phase metrics для строки лога), полный payload при `trace=true`: query (в т.ч.
-  `timestamp = _recall_scoring_now`), entry points, visits, `retrieval_results` по армам, `rrf_merged`,
-  `reranked`, `phase_metrics`, `summary`; ключи как в OpenAPI-схеме.
-- Вход: 16 §7 (`trace.py`, `tracer.py`); 05 §9 п.13.
-- Выход: `internal/recall/trace/*.go`.
-- Проверка: `recall-compare --profile recall-E1 --filter trace=true` → 0 расхождений с учётом
-  `volatile.yaml` (только длительности; каждое добавление — с причиной и строкой P3-D10).
-- Поправка (2026-12-07, ответ пользователя на Q4): payload перенесён в фазу 5 (P3-D15, §«Из фазы 3» плана фазы 5).
-  В фазе 3 задача — трейсер фаз для каждого recall и строки лога (`Query`, `[phases]`, `[phases:subsets]`,
-  `Complete`); `trace=true` отвечает `trace: null`. Ключ `trace` (P3-D15) в `volatile.yaml` — единственное
-  исключение из «только длительности»; снимается вместе с P3-D15 в фазе 5.
+### P3.20 Trace — CLOUD-OK, 0.75 agent-day
+- What: `SearchTracer` always (phase metrics for the log line), the full payload with `trace=true`: query (incl.
+  `timestamp = _recall_scoring_now`), entry points, visits, `retrieval_results` per arm, `rrf_merged`,
+  `reranked`, `phase_metrics`, `summary`; keys as in the OpenAPI schema.
+- Input: 16 §7 (`trace.py`, `tracer.py`); 05 §9 item 13.
+- Output: `internal/recall/trace/*.go`.
+- Check: `recall-compare --profile recall-E1 --filter trace=true` → 0 mismatches given
+  `volatile.yaml` (durations only; each addition comes with a reason and a P3-D10 row).
+- Amendment (2026-12-07, the user's answer to Q4): the payload moved to phase 5 (P3-D15, §"From phase 3" of the phase 5 plan).
+  In phase 3 the task is the phase tracer for every recall and the log lines (`Query`, `[phases]`, `[phases:subsets]`,
+  `Complete`); `trace=true` answers `trace: null`. The `trace` key (P3-D15) in `volatile.yaml` is the only
+  exception to "durations only"; it is removed together with P3-D15 in phase 5.
 
-### P3.23 Обёртка `CrossEncoderReranker._rerank` для E4 — CLOUD-OK, 1 агент-день
-- Что: порт `search/reranking.py:323-599` без веток decision-model (prune/dedup отключаются так же, как в
-  Python при `is_decision_model=false`): текст документа `"{context}: {text}"` и префикс `[Date: %B %d, %Y
-  (%Y-%m-%d)]` (английские имена месяцев независимо от локали), усечение `max_tokens_per_candidate` через
-  `internal/tokenizer` (05 §5.4), установка/сброс `served_provider`, выбор «все в [0,1]» против sigmoid,
-  неоценённые → 0.0, стабильная сортировка; `min_scores.reranker` применяется для `rrf` (не входит в
+### P3.23 The `CrossEncoderReranker._rerank` wrapper for E4 — CLOUD-OK, 1 agent-day
+- What: a port of `search/reranking.py:323-599` without the decision-model branches (prune/dedup are turned off the same way as in
+  Python with `is_decision_model=false`): document text `"{context}: {text}"` and the prefix `[Date: %B %d, %Y
+  (%Y-%m-%d)]` (English month names regardless of locale), `max_tokens_per_candidate` truncation via
+  `internal/tokenizer` (05 §5.4), setting/resetting `served_provider`, the "all in [0,1]" versus sigmoid choice,
+  unscored → 0.0, stable sort; `min_scores.reranker` is applied for `rrf` (it is not in
   `RANK_SCORE_PROVIDERS`, 11 §2.2).
-- Вход: 05 §5.1, §5.2, §5.4; 11 §2.2.
-- Выход: `internal/rerank/wrapper.go`.
-- Проверка: `HS_ORACLE=1 go test ./internal/rerank -run 'TestOracleRerankDocText|TestOracleRerankNormalize' -count=1`
-  — 0 расхождений на 20k случаях (тексты документов с датами/без, длинные кандидаты под усечение, наборы оценок
-  в [0,1] и вне); `recall-compare --profile recall-E4 --filter 'min_scores.reranker|profile=hermes' --exclude
-  analyzer_path=dateparser` → 0 расхождений.
+- Input: 05 §5.1, §5.2, §5.4; 11 §2.2.
+- Output: `internal/rerank/wrapper.go`.
+- Check: `HS_ORACLE=1 go test ./internal/rerank -run 'TestOracleRerankDocText|TestOracleRerankNormalize' -count=1`:
+  0 mismatches on 20k cases (document texts with/without dates, long candidates subject to truncation, score sets
+  inside and outside [0,1]); `recall-compare --profile recall-E4 --filter 'min_scores.reranker|profile=hermes' --exclude
+  analyzer_path=dateparser` → 0 mismatches.
 
-### P3.24 Первый сквозной разбор на полном корпусе — CLOUD-OK, 2 агент-дня
-- Что: первый прогон `recall-compare` E1 на всём публичном корпусе (вкл. путь dateparser после P3.16) и
-  `--self`/`--go-self`; разбор расхождений, которые вскрываются только сквозь все компоненты, исправление в
-  пакетах-владельцах с повторной проверкой их задач; классификация `deviated` по `accepted.jsonl`.
-- Выход: исправления, `out/p3/triage-E1/report.json`, при необходимости новые строки P3-Dn.
-- Проверка: `recall-compare --profile recall-E1 --snapshot public-noindex --queries
-  testdata/recall/queries/public.jsonl` — все счётчики расхождений 0, `deviated_mismatch = 0`.
+### P3.24 First end-to-end triage on the full corpus — CLOUD-OK, 2 agent-days
+- What: the first E1 `recall-compare` run on the whole public corpus (incl. the dateparser path after P3.16) and
+  `--self`/`--go-self`; triage of mismatches that only show up across all components, fixes in the
+  owning packages with their tasks' checks rerun; `deviated` classification by `accepted.jsonl`.
+- Output: fixes, `out/p3/triage-E1/report.json`, new P3-Dn rows if needed.
+- Check: `recall-compare --profile recall-E1 --snapshot public-noindex --queries
+  testdata/recall/queries/public.jsonl`: all mismatch counters 0, `deviated_mismatch = 0`.
 
-### P3.21 Прогон ворот на публичном корпусе — CLOUD-OK, 1.25 агент-дня
-- Что: G3-A…G3-K (§5) на `public-noindex`/`public-hnsw`, профили E1–E5; разбор и исправление расхождений;
-  проверка, что каждый принятый класс имеет строку в `docs/deviations.md`.
-- Выход: `scripts/p3/gate.sh` (выполняет команды §5.3 и проверяет пороги по `report.json`), `out/p3/gate-public/*.json`,
-  обновлённый `docs/deviations.md`.
-- Проверка: `scripts/p3/gate.sh public` → код 0 (скрипт выполняет команды §5 и проверяет пороги).
+### P3.21 Gate run on the public corpus — CLOUD-OK, 1.25 agent-days
+- What: G3-A…G3-K (§5) on `public-noindex`/`public-hnsw`, profiles E1–E5; triage and fixing of mismatches;
+  a check that every accepted class has a row in `docs/deviations.md`.
+- Output: `scripts/p3/gate.sh` (runs the §5.3 commands and checks the thresholds in `report.json`), `out/p3/gate-public/*.json`,
+  the updated `docs/deviations.md`.
+- Check: `scripts/p3/gate.sh public` → exit code 0 (the script runs the §5 commands and checks the thresholds).
 
-### P3.22 Прогон ворот на `family` и тело Hermes — MAC-ONLY, 0.75 агент-дня
-- Что: G3-D на `family` (E1, E2), G3-E (тело Hermes 1.2.4, байты после нормализации float), сводка
-  `out/p3/d7-impact.json` по реальным запросам для вопроса Q1. Эталон — Linux/glibc (§1.3 п.7): оба сервера и
-  PG работают в Linux-VM на Mac (lima/OrbStack — выбор исполнителя), приватный дамп копируется в VM и не
-  покидает Mac; familyclaw для прогона не используется (4 GB RAM под продом, 17 F10).
-- Проверка: `scripts/p3/gate.sh family` → код 0.
+### P3.22 Gate run on `family` and the Hermes body — MAC-ONLY, 0.75 agent-day
+- What: G3-D on `family` (E1, E2), G3-E (the Hermes 1.2.4 body, bytes after float normalization), a summary
+  `out/p3/d7-impact.json` over real queries for question Q1. The reference is Linux/glibc (§1.3 item 7): both servers and
+  PG run in a Linux VM on the Mac (lima/OrbStack, the implementer's choice), the private dump is copied into the VM and does not
+  leave the Mac; familyclaw is not used for the run (4 GB RAM under prod, 17 F10).
+- Check: `scripts/p3/gate.sh family` → exit code 0.
 
-## 5. Ворота фазы
+## 5. Phase gates
 
-Фаза закрыта, когда `scripts/p3/gate.sh public` (CLOUD-OK) и `scripts/p3/gate.sh family` (MAC-ONLY)
-завершаются с кодом 0. Скрипт выполняет команды ниже и проверяет пороги по `report.json`; любое принятое
-расхождение должно ссылаться на строку `docs/deviations.md` (проверяет G3-J).
+The phase is closed when `scripts/p3/gate.sh public` (CLOUD-OK) and `scripts/p3/gate.sh family` (MAC-ONLY)
+exit with code 0. The script runs the commands below and checks the thresholds in `report.json`; every accepted
+mismatch must reference a row in `docs/deviations.md` (G3-J checks this).
 
-### 5.1 Профили окружения для G3-D
+### 5.1 Environment profiles for G3-D
 
-Общее для всех (`harness/profiles/recall-E*.env`, обе стороны одинаково): `PYTHONHASHSEED=0` (только Python),
-graph-часть RP-3 (§1.3 п.2), `TZ=UTC`, файл часов стенда, `HINDSIGHT_API_QUERY_ANALYZER_LANGUAGES=en,ru,de` (D7),
-`WORKER_ENABLED=false`, интервалы обслуживания 1e9, `LINK_EXPANSION_TIMEOUT=60`,
+Common to all (`harness/profiles/recall-E*.env`, both sides the same): `PYTHONHASHSEED=0` (Python only),
+the graph part of RP-3 (§1.3 item 2), `TZ=UTC`, the harness clock file, `HINDSIGHT_API_QUERY_ANALYZER_LANGUAGES=en,ru,de` (D7),
+`WORKER_ENABLED=false`, maintenance intervals 1e9, `LINK_EXPANSION_TIMEOUT=60`,
 `HINDSIGHT_API_BANK_INFO_CACHE_TTL_SECONDS=0`, `HINDSIGHT_API_BANK_ALIAS_CACHE_TTL_SECONDS=0`,
-`HINDSIGHT_API_BANK_STATS_CACHE_TTL_SECONDS=0` (§1.3 п.8), `HINDSIGHT_API_RERANKER_FLASHRANK_CACHE_DIR=$HS_CACHE/flashrank`
+`HINDSIGHT_API_BANK_STATS_CACHE_TTL_SECONDS=0` (§1.3 item 8), `HINDSIGHT_API_RERANKER_FLASHRANK_CACHE_DIR=$HS_CACHE/flashrank`
 (Python, P3.0), `DB_MAX_PARALLEL_WORKERS_PER_GATHER=0`, `DB_STATEMENT_TIMEOUT=0`, `LLM_TRACE_ENABLED=true`
-(прод-умолчание, 17 §1), эмбеддинги через `openai` + base URL `hsreplay` (14 §7.1, §9). PG стенда —
-`postgresql.exact.conf` фазы 0. Эталон Python — Linux/glibc.
+(prod default, 17 §1), embeddings via `openai` + the `hsreplay` base URL (14 §7.1, §9). The harness PG is
+phase 0's `postgresql.exact.conf`. The Python reference is Linux/glibc.
 
-| Профиль | Отличия | Снапшоты | Что проверяет |
+| Profile | Differences | Snapshots | What it checks |
 |---|---|---|---|
-| E1 prod-exact | `ENABLE_TEXT_SEARCH=false`, `ENABLE_RERANKING=false`, `RERANKER_PROVIDER=flashrank` (как прод, 17 §1), `VECTOR_INDEX_MIN_ROWS=1000000000` | `public-noindex`, `family-noindex` (после восстановления `idx_mu_emb_*` удаляются) | основной прод-путь, точный top-k |
-| E2 prod-hnsw | как E1, но `VECTOR_INDEX_MIN_ROWS=0` (прод-умолчание) | `public-hnsw`, `family` (с 3 per-bank HNSW, как в проде, 03 §2.2; 17 §1) | кастомные планы и тот же HNSW-индекс у обоих серверов |
-| E3 bm25-on | `ENABLE_TEXT_SEARCH=true`, `BM25_SELECTIVE_TERMS` по умолчанию | `public-noindex` | BM25-ветки, отбор термов по `pg_stats` (одна и та же статистика у обоих) |
-| E4 rrf-provider | `ENABLE_RERANKING=true`, `RERANKER_PROVIDER=rrf` | `public-noindex` | путь `cross_encoder` через обёртку `_rerank` с passthrough (05 §5.1, §5.2; P3.23), срез `min_scores.reranker` |
-| E5 toggles | `enable_graph_retrieval=false` и отдельно `enable_temporal_retrieval=false` (env-умолчания) | `public-noindex` | выключение армов, сдвиг RRF-позиций |
+| E1 prod-exact | `ENABLE_TEXT_SEARCH=false`, `ENABLE_RERANKING=false`, `RERANKER_PROVIDER=flashrank` (as in prod, 17 §1), `VECTOR_INDEX_MIN_ROWS=1000000000` | `public-noindex`, `family-noindex` (`idx_mu_emb_*` are dropped after the restore) | the main prod path, exact top-k |
+| E2 prod-hnsw | as E1, but `VECTOR_INDEX_MIN_ROWS=0` (prod default) | `public-hnsw`, `family` (with 3 per-bank HNSW, as in prod, 03 §2.2; 17 §1) | custom plans and the same HNSW index for both servers |
+| E3 bm25-on | `ENABLE_TEXT_SEARCH=true`, `BM25_SELECTIVE_TERMS` by default | `public-noindex` | BM25 branches, term selection via `pg_stats` (the same statistics for both) |
+| E4 rrf-provider | `ENABLE_RERANKING=true`, `RERANKER_PROVIDER=rrf` | `public-noindex` | the `cross_encoder` path through the `_rerank` wrapper with passthrough (05 §5.1, §5.2; P3.23), the `min_scores.reranker` slice |
+| E5 toggles | `enable_graph_retrieval=false` and separately `enable_temporal_retrieval=false` (env defaults) | `public-noindex` | arms turned off, shifted RRF positions |
 
-### 5.2 Вехи
+### 5.2 Milestones
 
-- **M3a (прод-путь, разблокирует тень фазы 6 и консолидацию фазы 4):** G3-A (функции P3.1–P3.3), G3-B,
-  G3-C, G3-D на E1/E2 с профилями запросов `hermes`, `TestOracleConsolidationRecall` (P3.18: точная форма
-  вызова консолидации, ≥100 случаев `all_strict` и ≥100 `any`), G3-E, G3-F, `TestGraphOrderAcrossUUIDs` (P3.11).
-- **M3b (полная фаза):** все ворота ниже на всех профилях и вариантах запросов.
+- **M3a (prod path, unblocks the phase 6 shadow and phase 4 consolidation):** G3-A (functions P3.1–P3.3), G3-B,
+  G3-C, G3-D on E1/E2 with the `hermes` query profiles, `TestOracleConsolidationRecall` (P3.18: the exact
+  consolidation call shape, ≥100 `all_strict` cases and ≥100 `any`), G3-E, G3-F, `TestGraphOrderAcrossUUIDs` (P3.11).
+- **M3b (full phase):** all gates below on all profiles and query variants.
 
-### 5.3 Ворота
+### 5.3 Gates
 
-| Id | Команда | Вход | Зелёное, если | Как сравнивается |
+| Id | Command | Input | Green if | How it is compared |
 |---|---|---|---|---|
-| G3-A чистые функции (уровень 4) | `HS_ORACLE=1 HS_ORACLE_CASES=100000 go test ./internal/recall/... ./internal/tags/... ./internal/temporal/... ./internal/pyfmt/... -run TestOracle -count=1` | генераторы случаев из семян корпуса + случайный Unicode | 0 расхождений; для функций из `ulp_allow.txt` расхождения ≤1e-12 (отн.) выводятся счётчиком и покрыты строкой P3-D11 | точно (биты float64); исключение — список ULP |
-| G3-B SQL-голдены | `python -I tools/pyoracle/gen_recall_sql.py --grid all --out testdata/recall/sql && git diff --exit-code testdata/recall/sql && go test ./internal/store/pg -run TestRecallSQLGolden -count=1` | ≥2 100 комбинаций (сетки a+b+c) | все тексты SQL и JSON параметров побайтно равны | точно |
-| G3-C даты | `go test ./internal/temporal/... -run TestAnalyzerCorpus -count=1` | `testdata/temporal/corpus.jsonl` (≥5 000) и `expected.en-ru-de.jsonl` | (1) путь `extract_period` и путь «нет сигнала»: 100%; (2) путь dateparser: совпадение или строка в `accepted.jsonl` с классом, покрытым строкой P3-D3; принятых ≤ 1.0% строк пути dateparser; (3) zh-строки только в отчёте | точно (`[start,end]` ISO или `null`) |
-| G3-D recall на одной БД | `go run ./cmd/hsrun recall-compare --profile recall-E{1..5} --snapshot <снапшот> --queries <корпус> --out out/p3/<профиль>`; перед этим тот же запуск с `--self` (два отдельных Python-процесса) | публичный корпус (≥600 базовых, ≥3 000 запросов в E1, ≥600 в каждом из E2–E5); `family` (все базовые, E1 и E2) | `python_self_diff = 0`, `status_diff = 0`, `temporal_diff = 0`, `deviated_mismatch = 0` (фактический список `deviated` = ожидаемому из `accepted.jsonl` и P3-D2), `order_diff = score_diff = field_diff = sqllog_diff = 0` на всех запросах, кроме `deviated`, `llmtrace_diff = 0`, `requests` = ожидаемому числу; в отчёт — настройки PG (`synchronize_seqscans=off`, `max_parallel_workers_per_gather=0`) и `n_mod_since_analyze` до/после только по таблицам, которые recall читает (не `llm_requests`) | порядок `results` — точно; оценки — \|Δ\| ≤ 1e-9; остальной JSON — точно, кроме `volatile.yaml`; SQL — мультимножество `(текст, параметры)` на запрос, точно; `llm_requests` — мультимножество редуцированных кортежей по прогону |
-| G3-E тело Hermes | `go run ./cmd/hsrun recall-compare --profile recall-E1 --snapshot family --queries corpus/private/recall/queries.jsonl --filter profile=hermes --bytes` и то же на `public-noindex` (CLOUD-OK часть); эталон Python — Linux/glibc | тело 15 §6 строка 6 + запрос к несуществующему банку | `bytes_diff = 0`: тела равны побайтно после нормализации float — тот же порядок ключей, те же байты строк и чисел, кроме float, отличающихся не более чем на 1e-9 (такое число подставляется из ответа Python); `bytes_diff_raw` (сырые байты) — в отчёт, каждый случай должен быть float-only и покрыт P3-D11; 404 на несуществующий банк у обоих | точно (байты) с нормализацией float |
-| G3-F план и режим pgx | `HS_PG_URL=… go test ./internal/store/pg -run 'TestRecallUsesPerBankIndex\|TestRecallSessionGUCs\|TestRecallUnnamedStatements\|TestRecallParamOIDs' -count=1` | синтетический банк P3.6; голдены A–C | per-bank индекс в плане; отрицательный контроль срабатывает; GUC равны; только `<unnamed>`; OID типов параметров равны Python | точно |
-| G3-G перенесённые тесты | `go test ./internal/recall/... ./internal/tags/... ./internal/temporal/... ./internal/rerank/... -run TestPorted -count=1` | таблицы из файлов, перечисленных в P3.1–P3.3, P3.17 | все зелёные; число перенесённых случаев ≥ суммы, указанной в задачах (тест `TestPortedCount`) | точно |
-| G3-H свойства | `go test ./internal/recall/... ./internal/tags/... -run TestProp -count=1 -rapid.checks=10000` | rapid | RRF-мультимножество инвариантно к перестановке армов (≤1e-15); бюджет превышается только при одном выбранном факте; trim — тождество при `len <= cap`; ранговое зерно монотонно; SQL тегов = зеркало | свойства |
-| G3-I статический контроль и Go×2 | `golangci-lint run ./internal/recall/... ./internal/tags/... ./internal/temporal/... ./internal/store/pg/...`; `go run ./cmd/hsrun recall-compare --go-self --profile recall-E1 --snapshot public-noindex --queries testdata/recall/queries/public.jsonl --out out/p3/goself-E1` | правила `forbidigo` из фазы 0/1; публичный корпус | нет `time.Now`/`time.Since` вне `internal/clock`, нет `sort.Slice`/`slices.SortFunc` (только стабильные); `go_self_diff = 0` — два Go-процесса (своя рандомизация итерации map в каждом) дают одинаковые ответы и SQL-журналы; это исполняемая замена правила «нет итерации по map в выводе», которое линтер проверить не может | точно |
-| G3-J учёт отклонений | `go test ./internal/harness/recallcmp -run TestAcceptedHaveDeviation -count=1` | `accepted.jsonl`, `volatile.yaml`, `ulp_allow.txt`, `docs/deviations.md` | каждый класс/ключ ссылается на существующий id строки P3-Dn | точно |
-| G3-K SDK recall (уровень 2) | `scripts/p3/sdk-recall.sh` (splitproxy: recall → Go, retain/reflect → Python; подмножества recall-тестов SDK py/ts/go из `scripts/p3/sdk-recall.lst`) | `reference/hindsight-clients/{python,typescript,go}` | 0 failed, 0 error; число skipped равно зафиксированному в `.lst` | pass/fail |
+| G3-A pure functions (level 4) | `HS_ORACLE=1 HS_ORACLE_CASES=100000 go test ./internal/recall/... ./internal/tags/... ./internal/temporal/... ./internal/pyfmt/... -run TestOracle -count=1` | case generators from corpus seeds + random Unicode | 0 mismatches; for functions in `ulp_allow.txt`, mismatches ≤1e-12 (relative) are printed as a counter and covered by row P3-D11 | exact (float64 bits); exception: the ULP list |
+| G3-B SQL goldens | `python -I tools/pyoracle/gen_recall_sql.py --grid all --out testdata/recall/sql && git diff --exit-code testdata/recall/sql && go test ./internal/store/pg -run TestRecallSQLGolden -count=1` | ≥2 100 combinations (grids a+b+c) | all SQL texts and parameter JSON equal byte for byte | exact |
+| G3-C dates | `go test ./internal/temporal/... -run TestAnalyzerCorpus -count=1` | `testdata/temporal/corpus.jsonl` (≥5 000) and `expected.en-ru-de.jsonl` | (1) the `extract_period` path and the "no signal" path: 100%; (2) the dateparser path: a match, or a row in `accepted.jsonl` with a class covered by a P3-D3 row; accepted ≤ 1.0% of the dateparser-path rows; (3) zh rows only in the report | exact (`[start,end]` ISO or `null`) |
+| G3-D recall on one DB | `go run ./cmd/hsrun recall-compare --profile recall-E{1..5} --snapshot <snapshot> --queries <corpus> --out out/p3/<profile>`; before it, the same run with `--self` (two separate Python processes) | public corpus (≥600 base, ≥3 000 queries in E1, ≥600 in each of E2–E5); `family` (all base queries, E1 and E2) | `python_self_diff = 0`, `status_diff = 0`, `temporal_diff = 0`, `deviated_mismatch = 0` (the actual `deviated` list = the expected one from `accepted.jsonl` and P3-D2), `order_diff = score_diff = field_diff = sqllog_diff = 0` on all queries except `deviated`, `llmtrace_diff = 0`, `requests` = the expected number; in the report: PG settings (`synchronize_seqscans=off`, `max_parallel_workers_per_gather=0`) and `n_mod_since_analyze` before/after, only for the tables recall reads (not `llm_requests`) | `results` order exact; scores \|Δ\| ≤ 1e-9; the rest of the JSON exact, except `volatile.yaml`; SQL as a multiset of `(text, parameters)` per request, exact; `llm_requests` as a multiset of reduced tuples over the run |
+| G3-E Hermes body | `go run ./cmd/hsrun recall-compare --profile recall-E1 --snapshot family --queries corpus/private/recall/queries.jsonl --filter profile=hermes --bytes` and the same on `public-noindex` (the CLOUD-OK part); the Python reference is Linux/glibc | the body from 15 §6 row 6 + a request to a nonexistent bank | `bytes_diff = 0`: bodies equal byte for byte after float normalization: the same key order, the same bytes of strings and numbers, except floats differing by at most 1e-9 (such a number is taken from Python's response); `bytes_diff_raw` (raw bytes) goes into the report, each case must be float-only and covered by P3-D11; 404 on the nonexistent bank for both | exact (bytes) with float normalization |
+| G3-F plan and pgx mode | `HS_PG_URL=… go test ./internal/store/pg -run 'TestRecallUsesPerBankIndex\|TestRecallSessionGUCs\|TestRecallUnnamedStatements\|TestRecallParamOIDs' -count=1` | the P3.6 synthetic bank; goldens A–C | the per-bank index is in the plan; the negative control fires; GUCs equal; only `<unnamed>`; parameter type OIDs equal Python's | exact |
+| G3-G ported tests | `go test ./internal/recall/... ./internal/tags/... ./internal/temporal/... ./internal/rerank/... -run TestPorted -count=1` | tables from the files listed in P3.1–P3.3, P3.17 | all green; the number of ported cases ≥ the sum given in the tasks (test `TestPortedCount`) | exact |
+| G3-H properties | `go test ./internal/recall/... ./internal/tags/... -run TestProp -count=1 -rapid.checks=10000` | rapid | the RRF multiset is invariant to arm permutation (≤1e-15); the budget is exceeded only with one selected fact; trim is the identity when `len <= cap`; the rank seed is monotonic; tag SQL = mirror | properties |
+| G3-I static checks and Go×2 | `golangci-lint run ./internal/recall/... ./internal/tags/... ./internal/temporal/... ./internal/store/pg/...`; `go run ./cmd/hsrun recall-compare --go-self --profile recall-E1 --snapshot public-noindex --queries testdata/recall/queries/public.jsonl --out out/p3/goself-E1` | `forbidigo` rules from phase 0/1; public corpus | no `time.Now`/`time.Since` outside `internal/clock`, no `sort.Slice`/`slices.SortFunc` (stable ones only); `go_self_diff = 0`: two Go processes (each with its own map iteration randomization) give the same answers and SQL logs; this is the executable substitute for the "no map iteration in output" rule, which the linter cannot check | exact |
+| G3-J deviation accounting | `go test ./internal/harness/recallcmp -run TestAcceptedHaveDeviation -count=1` | `accepted.jsonl`, `volatile.yaml`, `ulp_allow.txt`, `docs/deviations.md` | every class/key references an existing P3-Dn row id | exact |
+| G3-K SDK recall (level 2) | `scripts/p3/sdk-recall.sh` (splitproxy: recall → Go, retain/reflect → Python; subsets of the py/ts/go SDK recall tests from `scripts/p3/sdk-recall.lst`) | `reference/hindsight-clients/{python,typescript,go}` | 0 failed, 0 error; the number skipped equals the one fixed in `.lst` | pass/fail |
 
-Что сравнивается как множество: только SQL-выражения внутри одного запроса (graph-армы по типам фактов идут
-параллельно на разных соединениях, 05 §3) и строки `llm_requests` за прогон (пишутся буфером, 17 §3.9).
-Связь G3-C и G3-D механическая: принятое в G3-C расхождение окна (или CJK-запрос по P3-D2) делает recall-запрос
-`deviated`, и G3-D требует, чтобы множество таких запросов в точности равнялось ожидаемому; остальные запросы
-сравниваются с нулём расхождений. Статистических сравнений в воротах фазы 3 нет: на одной БД ответы
-обязаны совпадать точно; статистика качества — фаза 6.
+What is compared as a set: only the SQL statements within one request (the graph arms per fact type run
+in parallel on different connections, 05 §3) and the `llm_requests` rows over a run (written by a buffer, 17 §3.9).
+The link between G3-C and G3-D is mechanical: a window mismatch accepted in G3-C (or a CJK query under P3-D2) makes the recall request
+`deviated`, and G3-D requires the set of such requests to equal the expected one exactly; the other requests
+are compared with zero mismatches. There are no statistical comparisons in the phase 3 gates: on one DB the answers
+must match exactly; quality statistics are phase 6.
 
-## 6. Отклонения, которые фаза ожидает записать
+## 6. Deviations the phase expects to record
 
-Строки `docs/deviations.md` с id `P3-Dn`. Каждая — до того, как ворота примут соответствующее расхождение.
+Rows of `docs/deviations.md` with id `P3-Dn`. Each one before the gates accept the corresponding mismatch.
 
-| Id | Оригинал | Порт | Основание | Чем закреплено |
+| Id | Original | Port | Basis | Pinned by |
 |---|---|---|---|---|
-| P3-D1 | анализатор выбирает язык среди ~205 локалей dateparser (прод: `QUERY_ANALYZER_LANGUAGES` не задан, 17 §1) | только en/ru/de; эталонные записи тоже с `en,ru,de` | D7; 15 §2 | G3-C; `out/p3/d7-impact.json` |
-| P3-D2 | при CJK в запросе — китайские правила периодов | китайские правила удалены; CJK-запрос не проходит правила периодов | brief «drop Chinese rules»; 05 §6.4 | G3-C (zh-строки в отчёте) |
-| P3-D3 | dateparser 1.5.1 | собственный/вендорный поиск en/ru/de; классы оставшихся расхождений из `accepted.jsonl` | 15 §2, §7 | G3-C, G3-J |
-| P3-D4 | порядок равных в graph-арме по `set` (hash seed) | контентный ключ `graph_tie_key` по возрастанию; эталон с graph-частью патча RP-3 фазы 0 (раздел «Reference patches»), SQL-часть RP-3 в recall не применяется | D5; 05 §9 п.1; 14 §5 | P3.0, P3.11 (`TestGraphOrderAcrossUUIDs`), G3-D |
-| P3-D5 | порядок типов при отсутствии `types` — порядок frozenset (случаен в каждом прод-процессе) | фиксированный порядок CPython 3.12.3 при `PYTHONHASHSEED=0` | 05 §9 п.2; 11 §2.2 | `TestDefaultFactTypeOrder` |
-| P3-D6 | `_recall_scoring_now` вычисляется 4 раза за запрос | один раз | 11 §2.2, §4, §5 п.9 | G3-D (разница ≪1e-9) |
-| P3-D7 | 500: `Failed to search memories (<PyClass>): <repr>` | статус и префикс совпадают, хвост — Go-текст | 11 §2.2, §5 п.3 | тест хендлера |
-| P3-D8 | при старте загружается настроенный реранкер даже при `ENABLE_RERANKING=false` (прод грузит flashrank/onnxruntime, 17 F10; без пакета — падение старта, 17 §6) | выключенный провайдер из удалённого списка принимается без загрузки; включённый удалённый провайдер → ошибка старта | 05 §5.4; D9 | тест конфигурации |
-| P3-D9 | `full_recall`, расширение memories, `documents_task` knowledge-bank, `_candidate_embeddings` | отсутствуют | 11 §2.2; D9 | — |
-| P3-D10 | trace: длительности и тайминги фаз | не сравниваются (ключи в `volatile.yaml`) | 05 §9 п.13; 16 §7 | G3-D, G3-J |
-| P3-D11 | `tanh`/`log`/`exp`/`pow` из glibc libm (эталон — Linux, как прод) | Go `math` (возможна разница в 1 ULP; на observation через `ln(proof_count)` в `proof_norm`, 05 §5.3) — только если G3-A её найдёт | 05 §9 п.12 | G3-A счётчик; G3-E `bytes_diff_raw` |
-| P3-D12 | `recall_id` из времени и uuid4 (только логи) | любой уникальный id | 11 §2.2 | — |
+| P3-D1 | the analyzer picks a language among ~205 dateparser locales (prod: `QUERY_ANALYZER_LANGUAGES` is not set, 17 §1) | only en/ru/de; the reference recordings also use `en,ru,de` | D7; 15 §2 | G3-C; `out/p3/d7-impact.json` |
+| P3-D2 | with CJK in the query: Chinese period rules | Chinese rules removed; a CJK query does not go through the period rules | brief "drop Chinese rules"; 05 §6.4 | G3-C (zh rows in the report) |
+| P3-D3 | dateparser 1.5.1 | own/vendored en/ru/de search; classes of remaining mismatches from `accepted.jsonl` | 15 §2, §7 | G3-C, G3-J |
+| P3-D4 | order of equal scores in the graph arm by `set` (hash seed) | content key `graph_tie_key` ascending; the reference with the graph part of phase 0's RP-3 patch ("Reference patches" section), the SQL part of RP-3 is not applied in recall | D5; 05 §9 item 1; 14 §5 | P3.0, P3.11 (`TestGraphOrderAcrossUUIDs`), G3-D |
+| P3-D5 | type order when `types` is absent: frozenset order (random in every prod process) | the fixed CPython 3.12.3 order with `PYTHONHASHSEED=0` | 05 §9 item 2; 11 §2.2 | `TestDefaultFactTypeOrder` |
+| P3-D6 | `_recall_scoring_now` is computed 4 times per request | once | 11 §2.2, §4, §5 item 9 | G3-D (difference ≪1e-9) |
+| P3-D7 | 500: `Failed to search memories (<PyClass>): <repr>` | status and prefix match, the tail is Go text | 11 §2.2, §5 item 3 | handler test |
+| P3-D8 | at startup the configured reranker is loaded even with `ENABLE_RERANKING=false` (prod loads flashrank/onnxruntime, 17 F10; without the package startup fails, 17 §6) | a disabled provider from the removed list is accepted without loading; an enabled removed provider → startup error | 05 §5.4; D9 | config test |
+| P3-D9 | `full_recall`, the memories extension, knowledge-bank `documents_task`, `_candidate_embeddings` | absent | 11 §2.2; D9 | — |
+| P3-D10 | trace: durations and phase timings | not compared (keys in `volatile.yaml`) | 05 §9 item 13; 16 §7 | G3-D, G3-J |
+| P3-D11 | `tanh`/`log`/`exp`/`pow` from glibc libm (the reference is Linux, as in prod) | Go `math` (a 1 ULP difference is possible; on observation via `ln(proof_count)` in `proof_norm`, 05 §5.3), only if G3-A finds it | 05 §9 item 12 | G3-A counter; G3-E `bytes_diff_raw` |
+| P3-D12 | `recall_id` from time and uuid4 (logs only) | any unique id | 11 §2.2 | — |
 
-Кандидаты на исправление (D12: воспроизводятся как есть, список для пользователя):
-1. `causal_expanded` режет `LIMIT $3` по порядку uuid, а не по весу (05 §3.3 п.3).
-2. Точка входа temporal-арма распространяет temporal 1.0, а не свою близость (05 §3.2 п.4).
-3. В expansion-SQL графа нет предиката `bank_id` (полагается на seeds из банка) (05 §3.3 п.3).
-4. Словарь `entities` ответа по `canonical_name`: две сущности с одним именем затирают друг друга (05 §8; 11 §2.2).
-5. Бюджет токенов может быть превышен «полом» — первый факт целиком (05 §8).
-6. Отбор термов BM25 зависит от состояния `ANALYZE` (05 §3.1) — в проде BM25 выключен.
-7. Длинные cron-промпты Hermes всегда дают 0 результатов из-за `semantic_min_similarity=0.3` (17 F6) —
-   это конфигурация, а не код; фиксируется для тени фазы 6.
+Fix candidates (D12: reproduced as is, a list for the user):
+1. `causal_expanded` cuts `LIMIT $3` by uuid order, not by weight (05 §3.3 item 3).
+2. The temporal arm's entry point propagates temporal 1.0, not its own proximity (05 §3.2 item 4).
+3. The graph expansion SQL has no `bank_id` predicate (it relies on seeds from the bank) (05 §3.3 item 3).
+4. The response's `entities` dict is keyed by `canonical_name`: two entities with the same name overwrite each other (05 §8; 11 §2.2).
+5. The token budget can be exceeded by the "floor": the first fact in full (05 §8).
+6. BM25 term selection depends on the `ANALYZE` state (05 §3.1); in prod BM25 is off.
+7. Hermes's long cron prompts always give 0 results because of `semantic_min_similarity=0.3` (17 F6);
+   this is configuration, not code; recorded for the phase 6 shadow.
 
-## 7. Риски и запасные пути
+## 7. Risks and fallbacks
 
-| Риск | Серьёзность | Мера | Запасной путь |
+| Risk | Severity | Mitigation | Fallback |
 |---|---|---|---|
-| Замена dateparser не доходит до порога G3-C: go-dateparser следует 1.4.3, а `search_dates` в 1.5.0/1.5.1 заметно изменился (15 §2) | высокая | спайк P3.14 с механическим правилом выбора; корпус ≥5 000 со стадиями оракула, чтобы видеть, где именно расходится | сузить объём до спанов, которые реально влияют на результат (цифры и английские слова, 05 §6.4) и поднять вопрос Q2 о пороге; не переходить к Python-сайдкару |
-| Python нестабилен сам с собой и после graph-части RP-3 (`python_self_diff > 0`) | средняя | P3.9 `--self` до любой Go-работы; 05 §9 перечисляет 13 источников | новый патч эталона по D5 + строка deviations.md; сравнение такой группы как множества с явным счётчиком |
-| Предпосылка «одна БД» нарушается: autovacuum/ANALYZE между запросами меняет `pg_stats` или планы; синхронизированный seq scan начинает чтение с середины heap и меняет порядок строк без `ORDER BY` | средняя | `postgresql.exact.conf` фазы 0 (`autovacuum=off`, `synchronize_seqscans=off`, `max_parallel_workers_per_gather=0`), `SHOW` в отчёте; один `ANALYZE` до старта, запросы к обоим серверам подряд по одному; `n_mod_since_analyze` проверяется до и после прогона по таблицам, которые recall читает (`llm_requests` пишется каждым recall и исключён) | перезапуск прогона с восстановлением снапшота на каждый профиль |
-| Кэши банка на реальном `time.monotonic()` делают наличие чтений `banks`/`bank_aliases` зависимым от времени (14 §0) | высокая | TTL=0 в профилях с обеих сторон (§1.3 п.8); `--self` на двух процессах; тест сравнивателя на лишнее чтение | — |
-| Go на arm64 сливает `x*y+z` в FMA (спецификация Go это разрешает), Python — нет: расхождение битов в скоринге между Mac-VM (arm64) и облаком (amd64) | средняя | в `scoring`/`fusion` промежуточные произведения явно приводятся `float64(…)` (запрещает слияние); G3-A прогоняется на обеих архитектурах, где они доступны | — |
-| pgx строит generic-план и не использует per-bank HNSW (03 §6.2, §12) | высокая | `QueryExecModeDescribeExec` (безымянное выражение — всегда кастомный план); G3-F с отрицательным контролем и сверкой OID параметров; E2 сравнивает результаты на HNSW-снапшоте | `QueryExecModeSimpleProtocol` как запасной путь **не** используется: он подставляет литералы в текст SQL (в журнале `statement:` вместо `execute <unnamed>` + `parameters:`), и G3-D/G3-F ломаются по построению; если понадобится — только со строкой отклонения и отдельным сравнивателем журнала |
-| Unicode-семантика `\w`/`\b`/`lower`/`casefold` в Go RE2 отличается (05 §0, §7) | высокая | только `pyre`/regexp2 и `x/text/cases`; фазз 100k случайных Unicode-строк (G3-A) | ручные токенизаторы с явной проверкой границ (05 §10) |
-| Арифметика `timedelta` (мкс, half-even) и `fromisoformat` расходятся с Go `time` (05 §3.2) | средняя | функции в `pyfmt`, фазз против CPython | — |
-| В корпусе фазы 0 нет снапшотов с консолидацией (recall читает `observation`) | средняя | P3.7 строит их replay'ем; запись нужна один раз | MAC-ONLY запись на Mac пользователя |
-| Органических запросов `family` мало и они пустые (66 за неделю, cron-промпты, 17 F6) | низкая | синтетические запросы по фактам банка (P3.8) | только публичный корпус + Hermes-тело на `family` |
-| Порядок завершения graph-армов по типам (параллельно) влияет на журнал SQL | низкая | SQL сравнивается мультимножеством в пределах запроса | — |
-| Trace даёт много мелких расхождений при малой ценности (Hermes не шлёт `trace=true`) | низкая | только ключи длительностей в `volatile.yaml` | перенос payload в фазу 5 (Q4) |
-| Версии Python-библиотек эталона расходятся с продом (17 F1) | средняя | preflight P3.0 и проверка версий оракулом при старте | пересобрать venv из фриза |
+| The dateparser replacement does not reach the G3-C threshold: go-dateparser follows 1.4.3, and `search_dates` changed noticeably in 1.5.0/1.5.1 (15 §2) | high | spike P3.14 with a mechanical choice rule; a corpus of ≥5 000 with the oracle's stages, to see exactly where it diverges | narrow the scope to the spans that actually affect the result (digits and English words, 05 §6.4) and raise question Q2 about the threshold; do not move to a Python sidecar |
+| Python is unstable against itself even after the graph part of RP-3 (`python_self_diff > 0`) | medium | P3.9 `--self` before any Go work; 05 §9 lists 13 sources | a new reference patch per D5 + a deviations.md row; comparing such a group as a set with an explicit counter |
+| The "one DB" premise breaks: autovacuum/ANALYZE between requests changes `pg_stats` or plans; a synchronized seq scan starts reading from the middle of the heap and changes the order of rows without `ORDER BY` | medium | phase 0's `postgresql.exact.conf` (`autovacuum=off`, `synchronize_seqscans=off`, `max_parallel_workers_per_gather=0`), `SHOW` in the report; one `ANALYZE` before the start, requests to both servers back to back one at a time; `n_mod_since_analyze` is checked before and after the run for the tables recall reads (`llm_requests` is written by every recall and is excluded) | rerun with the snapshot restored for each profile |
+| Bank caches on the real `time.monotonic()` make the presence of `banks`/`bank_aliases` reads time-dependent (14 §0) | high | TTL=0 in the profiles on both sides (§1.3 item 8); `--self` on two processes; a comparator test for an extra read | — |
+| Go on arm64 fuses `x*y+z` into FMA (the Go spec allows this), Python does not: a bit mismatch in scoring between the Mac VM (arm64) and the cloud (amd64) | medium | in `scoring`/`fusion` intermediate products are explicitly converted with `float64(…)` (this forbids fusion); G3-A runs on both architectures where they are available | — |
+| pgx builds a generic plan and does not use the per-bank HNSW (03 §6.2, §12) | high | `QueryExecModeDescribeExec` (an unnamed statement always gets a custom plan); G3-F with a negative control and a parameter OID check; E2 compares results on the HNSW snapshot | `QueryExecModeSimpleProtocol` is **not** used as a fallback: it substitutes literals into the SQL text (the log has `statement:` instead of `execute <unnamed>` + `parameters:`), and G3-D/G3-F break by construction; if it is ever needed, only with a deviation row and a separate log comparator |
+| Unicode semantics of `\w`/`\b`/`lower`/`casefold` differ in Go RE2 (05 §0, §7) | high | only `pyre`/regexp2 and `x/text/cases`; a fuzz of 100k random Unicode strings (G3-A) | hand-written tokenizers with explicit boundary checks (05 §10) |
+| `timedelta` arithmetic (µs, half-even) and `fromisoformat` differ from Go `time` (05 §3.2) | medium | functions in `pyfmt`, fuzzed against CPython | — |
+| The phase 0 corpus has no snapshots with consolidation (recall reads `observation`) | medium | P3.7 builds them by replay; the recording is needed once | MAC-ONLY recording on the user's Mac |
+| There are few organic `family` queries and they are empty (66 per week, cron prompts, 17 F6) | low | synthetic queries about the bank's facts (P3.8) | only the public corpus + the Hermes body on `family` |
+| The completion order of the graph arms per type (parallel) affects the SQL log | low | SQL is compared as a multiset within a request | — |
+| Trace gives many small mismatches for little value (Hermes does not send `trace=true`) | low | only duration keys in `volatile.yaml` | move the payload to phase 5 (Q4) |
+| The reference's Python library versions differ from prod (17 F1) | medium | the P3.0 preflight and the oracle's version check at startup | rebuild the venv from the freeze |
 
-## 8. Вопросы к пользователю
+## 8. Questions for the user
 
-Только то, что меняет работу.
+Only what changes the work.
 
-1. **Q1 (D7).** Менять ли прод-конфиг familyclaw на `HINDSIGHT_API_QUERY_ANALYZER_LANGUAGES=en,ru,de`? Без этого
-   Go будет отличаться от прод-Python на запросах, где dateparser выбирает другую локаль (uk/bg/nl и т.п.).
-   P3.12/P3.22 дадут число таких запросов на корпусе и на реальных запросах `family` до решения.
-   **Ответ: да, сделано 2026-12-04** (17 §1; H-2): прод совпадает с эталоном.
-2. **Q2.** Порог для пути dateparser: допустимо ли ≤1% задокументированных расхождений (план по умолчанию), или
-   нужен 0? Ноль может добавить 1–2 недели на дотягивание редких форм. Принятые строки не ослабляют G3-D: такие
-   recall-запросы учитываются отдельным счётчиком `deviated_requests` (§5.3).
-3. **Q3.** Согласны ли с graph-частью патча эталона RP-3 (контентный тай-брейк в graph-арме) и фиксированным
-   порядком `types` по умолчанию? Без патча точные ворота на graph-арме невозможны: равные оценки меняют ранги graph
-   и через RRF — итоговый порядок; останется сравнение множествами, это слабее.
-4. **Q4.** Нужен ли полный payload `trace=true` в фазе 3 (≈480 строк, 0.75 агент-дня)? Hermes его не шлёт;
-   можно отложить до фазы 5 (тогда до неё `trace` = `null` при `trace=true` — отклонение).
-5. **Q5.** Реранкеры для system-тестов (`siliconflow` по умолчанию в их окружении, failover на `rrf`,
-   `typesafe` в 26 историях; 05 §5.4, 13 §1): переносить Cohere-совместимый клиент и цепочку (~300–400 строк,
-   фаза 5) или менять окружение system-тестов и записать отклонение? D9 сейчас удаляет `typesafe`.
+1. **Q1 (D7).** Should the familyclaw prod config be changed to `HINDSIGHT_API_QUERY_ANALYZER_LANGUAGES=en,ru,de`? Without this
+   Go will differ from prod Python on queries where dateparser picks another locale (uk/bg/nl and so on).
+   P3.12/P3.22 will give the number of such queries on the corpus and on real `family` queries before the decision.
+   **Answer: yes, done 2026-12-04** (17 §1; H-2): prod matches the reference.
+2. **Q2.** The threshold for the dateparser path: are ≤1% documented mismatches acceptable (the default plan), or
+   is 0 needed? Zero can add 1–2 weeks of chasing rare forms. Accepted rows do not weaken G3-D: such
+   recall requests are counted by a separate counter `deviated_requests` (§5.3).
+3. **Q3.** Do you agree with the graph part of reference patch RP-3 (a content tie-break in the graph arm) and the fixed
+   default order of `types`? Without the patch exact gates on the graph arm are impossible: equal scores change the graph ranks
+   and, through RRF, the final order; only a set comparison would remain, which is weaker.
+4. **Q4.** Is the full `trace=true` payload needed in phase 3 (≈480 lines, 0.75 agent-day)? Hermes does not send it;
+   it can be deferred to phase 5 (then until then `trace` = `null` with `trace=true`, a deviation).
+5. **Q5.** Rerankers for the system tests (`siliconflow` by default in their environment, failover to `rrf`,
+   `typesafe` in 26 stories; 05 §5.4, 13 §1): port the Cohere-compatible client and the chain (~300–400 lines,
+   phase 5), or change the system test environment and record a deviation? D9 currently removes `typesafe`.
 
-## 9. Стартовый промпт для автономной сессии
+## 9. Starter prompt for an autonomous session
 
 ```
-Ты выполняешь фазу 3 (Recall) порта Hindsight 1.3.0 на Go. План: docs/plan/phase-3-recall.md — прочитай
-целиком, затем заметки, на которые ссылается задача (docs/research/05, 11, 14, 15, 16, 03, 17).
-Правила: reference/ только читать; все сортировки стабильные; время только через internal/clock;
-SQL recall дословно как в Python (ворота G3-B); любое принятое расхождение — сначала строка в
-docs/deviations.md (P3-Dn), потом ворота. Начни с P3.0 и P3.9 --self: пока python_self_diff != 0,
-Go-код сравнения не пишется. Задачи бери по порядку зависимостей (§4, треки P/S/T/H; P3.23 и P3.24 идут перед
-P3.21); каждую закрывай её командой проверки. MAC-ONLY задачи (P3.8, P3.22) не выполняй без доступа — оставь их и сообщи. По D13 платных вызовов LLM нет: P3.7b —
-записи фазы 0 и hsfakellm; настоящие эмбеддинги — только в пределах --budget-usd 12.50. Решение по dateparser (P3.14) запиши в Приложение B. Фаза закрыта только когда
-scripts/p3/gate.sh public и family дают код 0. В конце: отчёт (ворота, счётчики report.json,
-отклонения, расход токенов) и стоп.
+You are doing phase 3 (Recall) of the Hindsight 1.3.0 port to Go. Plan: docs/plan/phase-3-recall.md. Read it
+in full, then the notes the task references (docs/research/05, 11, 14, 15, 16, 03, 17).
+Rules: reference/ is read-only; all sorts are stable; time only through internal/clock;
+recall SQL verbatim as in Python (gate G3-B); any accepted mismatch first gets a row in
+docs/deviations.md (P3-Dn), then the gates. Start with P3.0 and P3.9 --self: while python_self_diff != 0,
+do not write Go comparison code. Take tasks in dependency order (§4, tracks P/S/T/H; P3.23 and P3.24 come before
+P3.21); close each one with its check command. Do not do MAC-ONLY tasks (P3.8, P3.22) without access: leave them and report. Per D13 there are no paid LLM calls: P3.7b uses
+phase 0 recordings and hsfakellm; real embeddings only within --budget-usd 12.50. Record the dateparser decision (P3.14) in Appendix B. The phase is closed only when
+scripts/p3/gate.sh public and family exit with code 0. At the end: a report (gates, report.json counters,
+deviations, token spend) and stop.
 ```
 
-## Приложение A. Решения к пересмотру (Decisions to revisit)
+## Appendix A. Decisions to revisit
 
-- **A1 (D10, порядок фаз).** Recall можно начинать сразу после фазы 1, параллельно фазе 2: ворота фазы 3
-  сравнивают Python и Go на снапшотах, построенных Python, поэтому паритет retain для них не нужен. Нужны только
-  `internal/embeddings` и `internal/llmtrace` из трека провайдеров фазы 2 — их стоит поставить первыми в фазе 2.
-  Это приближает тень фазы 6 (recall + retain — основной трафик Hermes, 17 F6).
-- **A2 (D8).** «pgx без кэша именованных выражений для recall SQL» стоит распространить на весь пул: asyncpg в
-  Python работает с `statement_cache_size=0` для всех запросов (03 §6.2, §8 п.6), а план фазы 2 уже
-  предполагает это для пула целиком. Режим при этом — `QueryExecModeDescribeExec`, а не `QueryExecModeExec`
-  фазы 1 (P3.6: типы параметров выводит сервер, как у asyncpg). Пока фаза 1 не сменила режим пула, recall
-  передаёт `DescribeExec` аргументом запроса; второй пул не вводится.
-- **A3 (D5), пересмотрено после фазы 0.** Recall-SQL эталона несёт тай-брейки RP-3h (патч 08): без них ворота
-  фазы 0 красные (S21a, L01). Go выдаёт тот же текст SQL, голдены P3.4/P3.5 генерируются на эталоне с патчами
-  01–08 (§1.3 п.4). Остальные `LIMIT` без тай-брейка детерминирует сравнение на одной БД.
-- **A4 (D6).** «Точный режим без HNSW» для recall не обязателен: на одной БД оба сервера читают один и тот же
-  HNSW-индекс, поэтому E2 (с индексами, как в проде) тоже сравнивается точно и сильнее ловит ошибки планов.
-  `VECTOR_INDEX_MIN_ROWS=1e9` остаётся для E1 и для фаз 2/4, где БД у серверов разные.
-- **A5 (D7).** Решение о прод-конфиге принимать по данным P3.12/P3.22 (сколько запросов меняют окно при
-  сужении языков), а не заранее.
-- **A6 (свойства из брифа).** «Token-budget selection never exceeds budget» и «RRF independent of arm order»
-  ложны в формулировке брифа (05 §8, §4, §12); в G3-H они заменены на точные формулировки.
-- **A7 (D9).** Удаление `typesafe` и реальных реранкеров противоречит окружению system-тестов (13 §1;
-  05 §5.4) — решить до фазы 5 (Q5). *Решение README:* Cohere-совместимый реранкер — P5.30 фазы 5; фаза 4 гоняет
-  system-tests на `RERANKER_PROVIDER=rrf` (DV4-15).
+- **A1 (D10, phase order).** Recall can start right after phase 1, in parallel with phase 2: the phase 3 gates
+  compare Python and Go on snapshots built by Python, so they do not need retain parity. Only
+  `internal/embeddings` and `internal/llmtrace` from phase 2's providers track are needed; they should go first in phase 2.
+  This brings the phase 6 shadow closer (recall + retain are the main Hermes traffic, 17 F6).
+- **A2 (D8).** "pgx without a named statement cache for recall SQL" should be extended to the whole pool: asyncpg in
+  Python runs with `statement_cache_size=0` for all queries (03 §6.2, §8 item 6), and the phase 2 plan already
+  assumes this for the whole pool. The mode is `QueryExecModeDescribeExec`, not phase 1's `QueryExecModeExec`
+  (P3.6: the server infers parameter types, as with asyncpg). Until phase 1 changes the pool mode, recall
+  passes `DescribeExec` as a query argument; no second pool is introduced.
+- **A3 (D5), revised after phase 0.** The reference's recall SQL carries the RP-3h tie-breaks (patch 08): without them the phase 0
+  gates are red (S21a, L01). Go produces the same SQL text, the P3.4/P3.5 goldens are generated on the reference with patches
+  01–08 (§1.3 item 4). The other `LIMIT`s without a tie-break are made deterministic by comparing on one DB.
+- **A4 (D6).** An "exact mode without HNSW" is not required for recall: on one DB both servers read the same
+  HNSW index, so E2 (with indexes, as in prod) is also compared exactly and catches plan errors better.
+  `VECTOR_INDEX_MIN_ROWS=1e9` stays for E1 and for phases 2/4, where the servers have different DBs.
+- **A5 (D7).** Decide on the prod config from the P3.12/P3.22 data (how many queries change their window when
+  the languages are narrowed), not in advance.
+- **A6 (properties from the brief).** "Token-budget selection never exceeds budget" and "RRF independent of arm order"
+  are false as the brief states them (05 §8, §4, §12); in G3-H they are replaced by exact statements.
+- **A7 (D9).** Removing `typesafe` and the real rerankers contradicts the system test environment (13 §1;
+  05 §5.4); decide before phase 5 (Q5). *README decision:* the Cohere-compatible reranker is phase 5's P5.30; phase 4 runs the
+  system tests with `RERANKER_PROVIDER=rrf` (DV4-15).
 
-## Приложение B. Журнал решений фазы
+## Appendix B. Phase decision log
 
-(заполняется исполнителем: решение P3.14 с `match_rate`, классами и выбранным путём A/B.)
+(filled in by the implementer: the P3.14 decision with `match_rate`, the classes and the chosen path A/B.)
 
-**B1. P3.14, 2026-12-07: путь B.** Адаптер к `github.com/markusmobius/go-dateparser` v1.4.8 (один язык из
-`BestLanguage` P3.13, `CurrentTime` = стенные часы `ref`, `PreferredDateSource=Past`, результат — naive) на 3 022
-строках пути dateparser из `testdata/temporal/expected.en-ru-de.jsonl`: `match_rate` итогового окна **0.8746**
-(2 643 / 3 022; en 0.815, ru 0.944, de 0.990), списки совпадений равны на 2 588 строках. Порог пути A (≥ 0.95)
-не достигнут, поэтому решение B не зависит от числа классов (их 10). Классы расхождений (строк):
-`dotted-numeric-date` 168 (точки внутри дат, 1.5.1: `15.01.2024` → только `2024`; `DD.MM.YY` не находится),
-`day-part-words` 44 (`this morning`, `tonight`), `this-next-weekday` 40 (1.5.0: this/next + день недели без
-PREFER past), `am-pm-time` 35 (`at 11am` → месяц 11), `dates-joined-by-words` 28 (1.5.0: `between X and Y`),
-`number-words-13-99` 24 (1.5.0), `fortnight-century` 20 (1.5.0), `extra-match-not-a-date` 9 (1.5.0: числа, не
-дающие даты, → None; `year` в одиночку), `span-split` 8 (`31 february 2020`), `time-of-day-past` 3 (время с aware
-`ref`). Даже полный патч крупнейшего класса даёт 0.930 < 0.95. p50 0.14 мс, p99 4.1 мс, max 23 мс (Apple M5 Pro, один
-поток). Граф зависимостей: `go list -deps ./cmd/hindsight-api | grep -E 'go-git|cobra'` пуст; пакеты
-go-dateparser тянут только `go-dateutil/v2/relativedelta` (не go-git, cobra, go-re2, wazero). Дальше: P3.15 и
-P3.16 пишут собственный поиск en/ru/de в объёме 05 §6.4 (go-dateparser — справочник), классы выше — их чек-лист;
-go-dateparser остаётся тестовой зависимостью `spike_test.go` и в бинарь не попадает. Отчёт:
+**B1. P3.14, 2026-12-07: path B.** The adapter to `github.com/markusmobius/go-dateparser` v1.4.8 (one language from
+P3.13's `BestLanguage`, `CurrentTime` = the wall clock of `ref`, `PreferredDateSource=Past`, the result is naive) on 3 022
+dateparser-path rows from `testdata/temporal/expected.en-ru-de.jsonl`: `match_rate` of the final window **0.8746**
+(2 643 / 3 022; en 0.815, ru 0.944, de 0.990), the match lists are equal on 2 588 rows. The path A threshold (≥ 0.95)
+is not reached, so decision B does not depend on the number of classes (there are 10). Mismatch classes (rows):
+`dotted-numeric-date` 168 (dots inside dates, 1.5.1: `15.01.2024` → only `2024`; `DD.MM.YY` is not found),
+`day-part-words` 44 (`this morning`, `tonight`), `this-next-weekday` 40 (1.5.0: this/next + weekday without
+PREFER past), `am-pm-time` 35 (`at 11am` → month 11), `dates-joined-by-words` 28 (1.5.0: `between X and Y`),
+`number-words-13-99` 24 (1.5.0), `fortnight-century` 20 (1.5.0), `extra-match-not-a-date` 9 (1.5.0: numbers that
+do not give a date → None; `year` alone), `span-split` 8 (`31 february 2020`), `time-of-day-past` 3 (time with an aware
+`ref`). Even a full patch of the largest class gives 0.930 < 0.95. p50 0.14 ms, p99 4.1 ms, max 23 ms (Apple M5 Pro, one
+thread). Dependency graph: `go list -deps ./cmd/hindsight-api | grep -E 'go-git|cobra'` is empty; the
+go-dateparser packages pull in only `go-dateutil/v2/relativedelta` (not go-git, cobra, go-re2, wazero). Next: P3.15 and
+P3.16 write our own en/ru/de search in the scope of 05 §6.4 (go-dateparser as a reference), the classes above are their checklist;
+go-dateparser stays a test dependency of `spike_test.go` and does not get into the binary. Report:
 `docs/reports/phase-3/P3.14.md`, `docs/reports/phase-3/P3.14-dateparse-spike.json`.
 
-## Ревью: принятые и отклонённые замечания
+## Review: accepted and rejected findings
 
-Источник: состязательное ревью плана фазы 3, 2026-12-03. Номера — порядок замечаний в ревью (F1–F19).
+Source: adversarial review of the phase 3 plan, 2026-12-03. Numbers are the order of the findings in the review (F1–F19).
 
-| Id | Суть | Решение | Причина / где исправлено |
+| Id | Gist | Decision | Reason / where fixed |
 |---|---|---|---|
-| F1 (blocker) | кэши `bank_info`/`bank_aliases` на реальном monotonic | принято | подтверждено: `bank_stats_cache.py:63` (`time.monotonic()`), TTL 30/10 с (`config.py:2033`, `:2043`); фаза 1 уже ставит эти TTL=0. §1.3 п.8, §5.1, P3.9 (`--self` = два процесса, тест на лишнее чтение `banks`), риск в §7 |
-| F2 (blocker) | G3-C допускает принятые расхождения, а G3-D требует нулей | принято | связь сделана механической: `deviated_requests`/`deviated_mismatch`/`temporal_diff` в P3.9 (5a), G3-D, текст под §5.3, Q2 |
-| F3 (major) | P3.17 проверяется на полном корпусе без трека T | принято, вариант (a) | проверки P3.17–P3.20, P3.23 — с `--exclude analyzer_path=dateparser`, полный корпус — P3.24 и P3.21; зависимости §4 и критический путь §3.1 пересчитаны |
-| F4 (major) | тай-брейк по UUID не переносится между БД, конфликт с RP-3 фазы 0 | принято | подтверждено 14 §0, §5 и строкой RP-3 фазы 0. Контентный `graph_tie_key`, один id патча (RP-3, graph-часть), SQL-часть RP-3 не трогает recall-SQL (проверка в P3.0/P3.4); тесты на копии с переставленными UUID в P3.0 и P3.11 (`TestGraphOrderAcrossUUIDs`); P3-D4, A3 |
-| F5 (major) | SimpleProtocol ломает G3-D/G3-F; `Exec` шлёт параметры текстом | принято | P3.6: `QueryExecModeDescribeExec` аргументом запроса, `TestRecallParamOIDs` (через `pgconn.Prepare` и asyncpg `get_parameters()`, т.к. безымянные выражения не видны в `pg_prepared_statements`); SimpleProtocol убран из запасных путей; A2 |
-| F6 (major) | G3-E «байты» против допуска 1 ULP; эталон на macOS | принято, вариант нормализации | G3-E = байты после нормализации float (≤1e-9), сырые байты — счётчик `bytes_diff_raw` под P3-D11; эталон Linux/glibc (§1.3 п.7, P3.0, P3.22 в Linux-VM на Mac). Порт glibc-`log`/`tanh` отклонён как несоразмерный |
-| F7 (major) | журнал SQL покрывает выражения фазы 1 без голденов | принято | сетка C в P3.5 (банк/конфиг/удаление/alias/`list_tags`; `get_memories` и `visible_document_ids` уже в сетке B), P3.17 ← сетка C, правки фазы 1 — с `make gate-p1-cloud`; G3-B |
-| F8 (major) | неполная форма вызова консолидации | принято | подтверждено `consolidator.py:3766-3810` и 17 §3.2–3.3. §1.1, P3.18 (≥100 `all_strict` + ≥100 `any`, AST-сверка аргументов), M3a |
-| F9 (major) | E4 идёт через `CrossEncoderReranker._rerank`, который не портируется | принято | подтверждено `reranking.py:394-599`, `RANK_SCORE_PROVIDERS={typesafe,decision_model}`. Новая задача P3.23, срез `min_scores.reranker` в корпусе (P3.7), `internal/rerank` 120 → 320 строк, E4 в §5.1 |
-| F10 (major) | оценки занижены | принято | P3.14 с жёстким лимитом, P3.15+P3.16 = 5 агент-дней по пути B, буфер P3.24 (2 дня); итог ≈30 агент-дней, ≈3 недели при трёх сессиях (§3.1) |
-| F11 (minor) | P3.4 зависит от теговых билдеров P3.3 | принято в изменённом виде | билдеры уже в фазе 1 (P1.13), поэтому P3.4 зависит от предусловия фазы 1, а не от P3.3; P3.11 ← P3.3 (зеркальные фильтры) |
-| F12 (minor) | P3.7 требует двух одинаковых построений снапшота | принято | снапшот строится один раз, sha256 дампа и канонического `hsdump` в `snapshots.lock`; запись консолидации — подшаг P3.7b (секрет или MAC-ONLY, свой бюджет токенов), P3.9 ← P3.7b. Проверку «replay с 0 промахов» не добавлял: она снова требовала бы детерминизма консолидации |
-| F13 (minor) | нет `synchronize_seqscans=off`; `n_mod_since_analyze` ловит `llm_requests` | принято | P3.9 (1) использует `postgresql.exact.conf` фазы 0 и пишет `SHOW` в отчёт; проверка `n_mod_since_analyze` только по таблицам, которые читает recall; §2 п.4a, §7 |
-| F14 (minor) | FlashRank качает модель при старте Python E1 | принято | подтверждено `cross_encoder.py:1286-1300`, `config.py:1697`, 17 F10/§6. P3.0 (6): предзагрузка в `$HS_CACHE/flashrank`, ключ cache dir в профилях, preflight падает без модели; MAC-ONLY как запасной путь |
-| F15 (minor) | строки `llm_requests` от recall не сравниваются | принято в изменённом виде | записи буферизуются (`llm_trace.py:866-900`), поэтому сравнение идёт по всему прогону, а не по запросу: INSERT из журнала по `application_name`, кортежи фазы 2, счётчик `llmtrace_diff` (P3.9 (5b), G3-D, §1.2) |
-| F16 (minor) | тест таймаута graph на 1 мс нестабилен | принято | подтверждено `link_expansion.py:347-363`, `:437-441`. P3.11: детерминированный хук `TimeoutError`, сравнение только выражения фолбэка, отдельная проверка `[]` для observation |
-| F17 (minor) | повторная реализация `fromisoformat`/`tokenize_query` из фазы 1 | принято и расширено | подтверждено phase-1 P1.7, P1.8. Кроме `pyiso` и `pyre.SubNonWord` фаза 1 уже делает `internal/tags` (билдеры P1.13, fuzzy P1.28) — P3.3 сокращена до зеркальных фильтров; `pyfmt` 200 → 100, `tags` 700 → 200 строк; §2, §3, P3.2, P3.3, P3.4 |
-| F18 (minor) | нет 504/499/`rerank.{prune,dedup}`/`metadata` и SDK-прогона recall | принято | подтверждено 01 §4.5 (504), §1.3. P3.19 (случаи в голденах, переключение splitproxy), G3-K |
-| F19 (minor) | «нет итерации по map в выводе» линтером не проверить | принято | G3-I: `recall-compare --go-self` (два Go-процесса), `go_self_diff = 0`; пункт убран из критериев линтера |
+| F1 (blocker) | `bank_info`/`bank_aliases` caches on the real monotonic clock | accepted | confirmed: `bank_stats_cache.py:63` (`time.monotonic()`), TTL 30/10 s (`config.py:2033`, `:2043`); phase 1 already sets these TTL=0. §1.3 item 8, §5.1, P3.9 (`--self` = two processes, a test for an extra `banks` read), risk in §7 |
+| F2 (blocker) | G3-C allows accepted mismatches, while G3-D requires zeros | accepted | the link is made mechanical: `deviated_requests`/`deviated_mismatch`/`temporal_diff` in P3.9 (5a), G3-D, the text under §5.3, Q2 |
+| F3 (major) | P3.17 is checked on the full corpus without track T | accepted, option (a) | the P3.17–P3.20, P3.23 checks run with `--exclude analyzer_path=dateparser`, the full corpus is P3.24 and P3.21; the §4 dependencies and the §3.1 critical path are recomputed |
+| F4 (major) | a UUID tie-break does not carry over between DBs, conflict with phase 0's RP-3 | accepted | confirmed by 14 §0, §5 and phase 0's RP-3 row. Content-based `graph_tie_key`, one patch id (RP-3, graph part), the SQL part of RP-3 does not touch the recall SQL (checked in P3.0/P3.4); tests on a copy with permuted UUIDs in P3.0 and P3.11 (`TestGraphOrderAcrossUUIDs`); P3-D4, A3 |
+| F5 (major) | SimpleProtocol breaks G3-D/G3-F; `Exec` sends parameters as text | accepted | P3.6: `QueryExecModeDescribeExec` as a query argument, `TestRecallParamOIDs` (via `pgconn.Prepare` and asyncpg `get_parameters()`, since unnamed statements are not visible in `pg_prepared_statements`); SimpleProtocol removed from the fallbacks; A2 |
+| F6 (major) | G3-E "bytes" versus a 1 ULP tolerance; the reference on macOS | accepted, the normalization option | G3-E = bytes after float normalization (≤1e-9), raw bytes as the `bytes_diff_raw` counter under P3-D11; the reference is Linux/glibc (§1.3 item 7, P3.0, P3.22 in a Linux VM on the Mac). Porting glibc `log`/`tanh` was rejected as disproportionate |
+| F7 (major) | the SQL log covers phase 1 statements without goldens | accepted | grid C in P3.5 (bank/config/deletion/alias/`list_tags`; `get_memories` and `visible_document_ids` are already in grid B), P3.17 ← grid C, phase 1 edits come with `make gate-p1-cloud`; G3-B |
+| F8 (major) | incomplete consolidation call shape | accepted | confirmed by `consolidator.py:3766-3810` and 17 §3.2–3.3. §1.1, P3.18 (≥100 `all_strict` + ≥100 `any`, AST check of the arguments), M3a |
+| F9 (major) | E4 goes through `CrossEncoderReranker._rerank`, which is not ported | accepted | confirmed by `reranking.py:394-599`, `RANK_SCORE_PROVIDERS={typesafe,decision_model}`. New task P3.23, a `min_scores.reranker` slice in the corpus (P3.7), `internal/rerank` 120 → 320 lines, E4 in §5.1 |
+| F10 (major) | the estimates are too low | accepted | P3.14 with a hard limit, P3.15+P3.16 = 5 agent-days on path B, buffer P3.24 (2 days); total ≈30 agent-days, ≈3 weeks with three sessions (§3.1) |
+| F11 (minor) | P3.4 depends on P3.3's tag builders | accepted in modified form | the builders are already in phase 1 (P1.13), so P3.4 depends on the phase 1 prerequisite, not on P3.3; P3.11 ← P3.3 (mirror filters) |
+| F12 (minor) | P3.7 requires two identical snapshot builds | accepted | the snapshot is built once, the sha256 of the dump and of the canonical `hsdump` in `snapshots.lock`; the consolidation recording is substep P3.7b (a secret or MAC-ONLY, its own token budget), P3.9 ← P3.7b. I did not add a "replay with 0 misses" check: it would again require consolidation determinism |
+| F13 (minor) | no `synchronize_seqscans=off`; `n_mod_since_analyze` catches `llm_requests` | accepted | P3.9 (1) uses phase 0's `postgresql.exact.conf` and writes `SHOW` to the report; the `n_mod_since_analyze` check only for the tables recall reads; §2 item 4a, §7 |
+| F14 (minor) | FlashRank downloads the model at the start of Python E1 | accepted | confirmed by `cross_encoder.py:1286-1300`, `config.py:1697`, 17 F10/§6. P3.0 (6): preloading into `$HS_CACHE/flashrank`, the cache dir key in the profiles, preflight fails without the model; MAC-ONLY as the fallback |
+| F15 (minor) | `llm_requests` rows from recall are not compared | accepted in modified form | the records are buffered (`llm_trace.py:866-900`), so the comparison is over the whole run, not per request: INSERTs from the log by `application_name`, phase 2 tuples, the `llmtrace_diff` counter (P3.9 (5b), G3-D, §1.2) |
+| F16 (minor) | the 1 ms graph timeout test is flaky | accepted | confirmed by `link_expansion.py:347-363`, `:437-441`. P3.11: a deterministic `TimeoutError` hook, comparing only the fallback statement, a separate `[]` check for observation |
+| F17 (minor) | reimplementing `fromisoformat`/`tokenize_query` from phase 1 | accepted and extended | confirmed by phase-1 P1.7, P1.8. Besides `pyiso` and `pyre.SubNonWord`, phase 1 already does `internal/tags` (builders P1.13, fuzzy P1.28), so P3.3 is cut down to the mirror filters; `pyfmt` 200 → 100, `tags` 700 → 200 lines; §2, §3, P3.2, P3.3, P3.4 |
+| F18 (minor) | no 504/499/`rerank.{prune,dedup}`/`metadata` and no recall SDK run | accepted | confirmed by 01 §4.5 (504), §1.3. P3.19 (cases in the goldens, the splitproxy switch), G3-K |
+| F19 (minor) | "no map iteration in output" cannot be checked by a linter | accepted | G3-I: `recall-compare --go-self` (two Go processes), `go_self_diff = 0`; the item is removed from the linter criteria |
 
-Дополнительно в ходе правки (не из ревью): риск FMA-слияния на arm64 (§7), так как P3.22 гоняет Go в
-Linux-VM на Mac (arm64), а облако — amd64.
+Added during the revision (not from the review): the FMA fusion risk on arm64 (§7), since P3.22 runs Go in a
+Linux VM on the Mac (arm64), while the cloud is amd64.
 
-Допущения, принятые при правке: Linux-VM на Mac (lima/OrbStack) доступна для P3.22; модель FlashRank
-можно один раз скачать в песочницу или принести как кэш; строка RP-3 в `docs/deviations.md` фазы 0 будет
-приведена к контентному ключу задачей P3.0, если фаза 0 оформила её иначе.
+Assumptions made during the revision: a Linux VM on the Mac (lima/OrbStack) is available for P3.22; the FlashRank model
+can be downloaded once into the sandbox or brought in as a cache; the RP-3 row in phase 0's `docs/deviations.md` will be
+brought to the content key by task P3.0 if phase 0 framed it differently.

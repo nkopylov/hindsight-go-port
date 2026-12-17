@@ -16,7 +16,7 @@ tag can be quoted wherever the wheel is meant. The check against prod site-packa
 `pip freeze` of `.venv-ref` equals Appendix A byte for byte (187 lines, macOS arm64, 2026-12-04); `pip check`:
 "No broken requirements found"; pip 26.3 as on prod. Not yet run on Linux.
 
-### Дельта v1.3.0..47831d5
+### Delta v1.3.0..47831d5
 
 `git -C reference log v1.3.0..47831d5 -- hindsight-api-slim` = 12 commits. Notes 01–16 quote 47831d5; their line
 numbers stay as they are. A claim below marked **changed** is wrong for the reference (1.3.0 / prod) and the

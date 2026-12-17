@@ -1,5 +1,5 @@
 // Package invariants runs the harness SQL invariants (harness/sql/invariants/*.sql; 07 §12, 04 §13
-// п.4, 06 §4.3, 03 §11 п.10) in one read-only snapshot, per Hindsight schema, and checks the
+// item 4, 06 §4.3, 03 §11 item 10) in one read-only snapshot, per Hindsight schema, and checks the
 // status transition journal (harness/sql/status_log_*.sql; 07 §6). Green means zero rows.
 package invariants
 

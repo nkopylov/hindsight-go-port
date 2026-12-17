@@ -1,1001 +1,1011 @@
-# Фаза 0 — Стенд проверки (harness)
+# Phase 0 — Verification harness
 
-Статус: план (черновик планировщика, 2026-12-03; ревизия после состязательного ревью — раздел в конце). Вход: inputs/estimate-brief.md, inputs/planning-defaults.md (D1–D12), inputs/research-digest.md, заметки docs/research/01–17.
+Status: plan (planner draft, 2026-12-03; revision after the adversarial review — section at the end). Input: inputs/estimate-brief.md, inputs/planning-defaults.md (D1–D12), inputs/research-digest.md, notes docs/research/01–17.
 
-## 1. Цель и граница фазы
+## 1. Goal and scope of the phase
 
-Цель: собрать стенд, на котором Python 1.3.0 (колесо PyPI `hindsight-api-slim==1.3.0`, как на проде; **не**
-исходники сабмодуля на 47831d5 — он на 12 коммитов api-slim впереди тега v1.3.0, см. P0.2) в конфигурации,
-совпадающей с продом, прогоняется
-детерминированно, а каждое его поведение (запросы к LLM/эмбеддингам, строки БД, ответы API, промпты, JSON-схемы)
-записано в виде, с которым потом сравнивается Go. Серверного кода Go в фазе нет (стартовое правило брифа:
-«no server code until the harness passes on Python twice in a row with identical results»).
+Goal: build a harness on which Python 1.3.0 (the PyPI wheel `hindsight-api-slim==1.3.0`, as in prod; **not** the
+submodule sources at 47831d5 — they are 12 api-slim commits ahead of tag v1.3.0, see P0.2) in a configuration
+that matches prod runs
+deterministically, and every behaviour of it (LLM/embedding requests, DB rows, API responses, prompts, JSON schemas)
+is recorded in a form that Go is later compared against. There is no Go server code in this phase (the brief's
+starting rule: "no server code until the harness passes on Python twice in a row with identical results").
 
-Входит:
+In scope:
 
-1. Эталонная установка Python 1.3.0 из **прод-фриза**, а не из `uv.lock` (17 F1, Appendix A; 15 §«Version pin
-   hazard»): сам сервер — колесо `hindsight-api-slim==1.3.0` с PyPI, сверенное по sha256 с site-packages
-   familyclaw; список утверждений заметок, которые меняет дельта `v1.3.0..47831d5`; прод-конфиг из 11 переменных (17 §1) и Postgres той же версии, что на familyclaw
-   (PG 18.7 / pgvector 0.8.7 из pg0-embedded 0.18.1; 03 §4 последний пункт, 17 §2).
-2. Заморозка времени: libfaketime с общим файлом часов для CPython и Postgres, прямой exec на macOS
-   (14 §6.1–6.2); Go-сторона часов — `internal/clock` (`File`/`Fixed`/`Real`), потому что формат файла часов —
-   это контракт стенда (14 §11).
-3. `hsreplay` — прокси записи/воспроизведения LLM и эмбеддингов (14 §7, 08 §14).
-4. `hsdump` — канонический дамп всех 30 таблиц и сравнитель (14 §8).
-5. `hsrun` — запуск Postgres/сервера/прокси, сценарии YAML, тишина (quiescence), сравнение двух прогонов
+1. Reference install of Python 1.3.0 from the **prod freeze**, not from `uv.lock` (17 F1, Appendix A; 15 §"Version pin
+   hazard"): the server itself is the `hindsight-api-slim==1.3.0` wheel from PyPI, checked by sha256 against the
+   familyclaw site-packages; a list of note statements that the `v1.3.0..47831d5` delta changes; the prod config of 11 variables (17 §1) and Postgres of the same version as on familyclaw
+   (PG 18.7 / pgvector 0.8.7 from pg0-embedded 0.18.1; 03 §4 last item, 17 §2).
+2. Frozen time: libfaketime with a shared clock file for CPython and Postgres, direct exec on macOS
+   (14 §6.1–6.2); the Go side of the clock is `internal/clock` (`File`/`Fixed`/`Real`), because the clock file
+   format is a harness contract (14 §11).
+3. `hsreplay` — a recording/replay proxy for LLM and embeddings (14 §7, 08 §14).
+4. `hsdump` — a canonical dump of all 30 tables and a comparator (14 §8).
+5. `hsrun` — runs Postgres/server/proxy, YAML scenarios, quiescence, comparison of two runs
    (14 §7.7, §11).
-6. Набор SQL-инвариантов БД и триггер журнала переходов статусов (07 §6, §12; 03 §11 п.10; 04 §13 п.4;
+6. A set of SQL DB invariants and a status-transition log trigger (07 §6, §12; 03 §11 item 10; 04 §13 item 4;
    06 §4.3; 17 §3.7).
-7. Извлечение промптов (вычисленные значения, sha256-lock, AST-проверка полноты), матрица golden-рендеров
-   ~400 случаев, golden'ы Pydantic-схем и схем инструментов, MCP `tools/list` и OpenAPI с прод-версий
-   библиотек (09 §5; 08 §8, §14.3; 02; 17 F1).
-8. Python-оракул для дифференциального фаззинга (`tools/pyoracle`): сервер JSON-lines в эталонном venv и
-   тонкий Go-клиент. Решение по вопросу брифа — см. §1.1.
-9. Корпус: синтетика ru/de/en с краевыми случаями (все строки 04 §13 п.3), прод-путь D10 (проба версии,
-   async retain, статус и retry операции), срез LoCoMo, приватная копия банка `family` вне git
-   (бриф «Corpus»; 04 §13 п.3; 14 §7.8; 17 §2, §3.5, F5). Тела запросов Hermes-пути сняты с настоящего
-   `hindsight-client` 1.3.0, а не написаны руками (01, дайджест: явные null внутри `include`).
-   Сценарии фаз 4–5 (удаления, курирование, обновление mental models, страницы, директивы, вебхуки, конфиг
-   банка, списки) записывают **сами эти фазы** тем же стендом; бюджет MAC-ONLY записи — по ~0.5 агент-дня
-   на фазу (§3.1). Фаза 0 даёт для них приёмник вебхуков в `hsrun`.
-10. Ворота детерминизма Python-vs-Python: H1–H8 из 14 §12 (две и десять одинаковых записей, контроль без
-    задержки), калибровка списка volatile-полей, эталонные патчи D5 только по результатам измерений.
-11. Базовые замеры качества в прод-конфиге (reranker off, BM25 off): BEIR SciFact, 19 no-LLM recall-кейсов,
-    AMB LoCoMo/LongMemEval; калибровка «прод-режима» (H9) для порога фазы 6 (13 §4; 14 §12 H9; 17 F6).
-12. Эмпирические проверки, оставленные заметками на фазу 0 (вывод null, самоссылки, версии библиотек,
-    `encoding_format`, приём `1e9` в интервалах и т.д.; полный список — задачи P0.16–P0.17).
-13. Прогон `hindsight-system-tests` **с тега v1.3.0** на эталоне (базовый список прошедших/упавших и время;
-    13 §1, §11).
-14. Ночной read-only прогон инвариантов против familyclaw (бриф, уровень 6) — скрипт и launchd-задание на Mac.
+7. Prompt extraction (computed values, sha256 lock, AST completeness check), a golden-render matrix of
+   ~400 cases, goldens of Pydantic schemas and tool schemas, MCP `tools/list` and OpenAPI from the prod versions
+   of the libraries (09 §5; 08 §8, §14.3; 02; 17 F1).
+8. A Python oracle for differential fuzzing (`tools/pyoracle`): a JSON-lines server in the reference venv and a
+   thin Go client. The decision on the brief's question — see §1.1.
+9. Corpus: ru/de/en synthetics with edge cases (all rows of 04 §13 item 3), the D10 prod path (version probe,
+   async retain, operation status and retry), a LoCoMo slice, a private copy of the `family` bank outside git
+   (brief "Corpus"; 04 §13 item 3; 14 §7.8; 17 §2, §3.5, F5). The Hermes-path request bodies are captured from the
+   real `hindsight-client` 1.3.0, not written by hand (01, digest: explicit nulls inside `include`).
+   The phase 4–5 scenarios (deletions, curation, mental model refresh, pages, directives, webhooks, bank
+   config, lists) are recorded **by those phases themselves** with the same harness; the MAC-ONLY recording budget
+   is ~0.5 agent-day per phase (§3.1). Phase 0 gives them a webhook receiver in `hsrun`.
+10. Python-vs-Python determinism gates: H1–H8 from 14 §12 (two and ten identical recordings, a no-delay control),
+    calibration of the volatile-field list, D5 reference patches only based on measurements.
+11. Baseline quality measurements in the prod config (reranker off, BM25 off): BEIR SciFact, 19 no-LLM recall
+    cases, AMB LoCoMo/LongMemEval; "prod mode" calibration (H9) for the phase 6 threshold (13 §4; 14 §12 H9; 17 F6).
+12. Empirical checks the notes left for phase 0 (null output, self-links, library versions,
+    `encoding_format`, accepting `1e9` in intervals, etc.; full list — tasks P0.16–P0.17).
+13. A run of `hindsight-system-tests` **from tag v1.3.0** on the reference (baseline list of passed/failed and
+    timing; 13 §1, §11).
+14. A nightly read-only invariant run against familyclaw (brief, level 6) — a script and a launchd job on the Mac.
 
-Не входит (и куда уходит):
+Out of scope (and where it goes):
 
-* Go-пакеты `internal/pyfmt`, `internal/pyjson`, `internal/pyre`, `internal/tokenizer`, `internal/ids` и их
-  фазз-цели — фаза 1 (D2; фаза 1 называется «Фундамент…»). Фаза 0 даёт им оракул и семена корпуса.
-* Структурный дифф OpenAPI (`cmd/hsopenapi`, ворота уровня 1), golden'ы 422 (G4 из 01 §8), shared-DB
-  «upgrade»-тест — фаза 1 (13 §5.1–5.2; 01 §8). Фаза 0 лишь фиксирует, какой `openapi.json` отдаёт эталон
-  с прод-версией FastAPI (P0.16, C3).
-* TLA+-модель очереди — фаза 4 (07 §13).
-* Зеркалирующий прокси для тени на familyclaw — фаза 6 (17 F6, F7).
-* Изменение прод-конфига familyclaw (D7) — только решение пользователя (§8).
+* The Go packages `internal/pyfmt`, `internal/pyjson`, `internal/pyre`, `internal/tokenizer`, `internal/ids` and
+  their fuzz targets — phase 1 (D2; phase 1 is called "Foundation…"). Phase 0 gives them the oracle and corpus seeds.
+* The structural OpenAPI diff (`cmd/hsopenapi`, level 1 gate), 422 goldens (G4 from 01 §8), the shared-DB
+  "upgrade" test — phase 1 (13 §5.1–5.2; 01 §8). Phase 0 only records which `openapi.json` the reference serves
+  with the prod FastAPI version (P0.16, C3).
+* The TLA+ queue model — phase 4 (07 §13).
+* The mirroring proxy for the shadow on familyclaw — phase 6 (17 F6, F7).
+* Changing the familyclaw prod config (D7) — the user's decision only (§8).
 
-### 1.1 Решение: серверы дифференциального фаззинга (Python-сторона) — в фазе 0
+### 1.1 Decision: differential fuzzing servers (Python side) — in phase 0
 
-Python-сторона (`tools/pyoracle`) входит в фазу 0, Go-цели фаззинга — в фазу 1. Причины:
+The Python side (`tools/pyoracle`) is part of phase 0, the Go fuzz targets are part of phase 1. Reasons:
 
-1. Оракул обязан работать в том же venv, что и эталон (Python 3.12.3, pydantic 2.14.4, regex 2026.11.25,
-   dateparser 1.5.1, toktok-rs 0.5.0; 17 §2), а этот venv собирается здесь (P0.2). Иначе фаззинг сравнивает
-   Go не с продом, а с `uv.lock`-окружением (17 F1).
-2. Ворота D2 («zero diffs») в фазе 1 нужны с первого дня; если оракул пишется там же, первая неделя фазы 1
-   уходит на Python-инструменты, а не на Go.
-3. Тот же процесс отдаёт рендер промптов для фаззинга свободных слотов (09 §5.2, `render_server.py`) и таблицы
-   MockLLM (08 §14.3 п.3) — это Python-эталон, а не код сервера; стартовое правило брифа не нарушается.
-4. Стоимость мала (~600 строк Python + ~250 строк Go-клиента), реестр функций расширяемый: фазы 2–3 добавят
-   chunker, difflib, trigram, `analyze()` (04 §11, 05 §11) без изменения протокола.
+1. The oracle must run in the same venv as the reference (Python 3.12.3, pydantic 2.14.4, regex 2026.11.25,
+   dateparser 1.5.1, toktok-rs 0.5.0; 17 §2), and that venv is built here (P0.2). Otherwise fuzzing compares
+   Go not with prod but with the `uv.lock` environment (17 F1).
+2. The D2 gates ("zero diffs") in phase 1 are needed from day one; if the oracle were written there, the first week
+   of phase 1 would go to Python tooling, not to Go.
+3. The same process serves prompt rendering for free-slot fuzzing (09 §5.2, `render_server.py`) and the MockLLM
+   tables (08 §14.3 item 3) — this is the Python reference, not server code; the brief's starting rule is not
+   broken.
+4. The cost is small (~600 lines of Python + ~250 lines of Go client), the function registry is extensible: phases
+   2–3 will add chunker, difflib, trigram, `analyze()` (04 §11, 05 §11) without changing the protocol.
 
-## 2. Предусловия
+## 2. Preconditions
 
-Прошлых фаз нет. Нужно:
+There are no previous phases. Needed:
 
-| Что | Где | Для каких задач |
+| What | Where | For which tasks |
 |---|---|---|
-| Сабмодуль `reference/` на 47831d5 (только чтение; на нём цитаты заметок). Поведенческий эталон — тег `v1.3.0` того же репозитория и колесо PyPI; файлы с тега берутся `git -C reference archive v1.3.0 …` в `/.ref-v1.3.0/` (gitignored), сабмодуль не перепинивается | репозиторий | все |
-| Заметки 01–17 в `docs/research/` | репозиторий | все |
-| Linux-песочница: Go ≥ 1.25 c `GOTOOLCHAIN=auto` (подтянет 1.26, D1), `uv`, `faketime`/libfaketime, сеть до PyPI и GitHub | облако | CLOUD-OK задачи |
-| Тулчейны SDK и TLC для следующих фаз: Node.js ≥ 20 + npm (сеть до registry.npmjs.org; TS SDK — `jest`), Rust stable + cargo (сеть до crates.io; Rust SDK с `build.rs`), Java 17+ (TLC, фаза 4). Проверяет `doctor.sh` (P0.2) и записывает версии; нет сети до реестров — вендорить зависимости в `/.sdk-cache/` (gitignored) на Mac и переносить архивом | облако и Mac | G1.7, G3-K, G5.7 (SDK py/ts/go/rust), G4.4 |
-| Mac пользователя: libfaketime 0.9.13 (Homebrew; 14 §6.1, 15), OrbStack (необязательно), SSH-агент 1Password до familyclaw | Mac | MAC-ONLY задачи |
-| Ключ OpenRouter (запись), ключ Gemini (судья AMB) | Mac или секреты облака (вопрос Q2) | P0.19a/b, P0.24, P0.25a, P0.26 |
-| Бюджет на запись и оценки (вопрос Q3) | пользователь | P0.19a/b, P0.24, P0.26 |
+| Submodule `reference/` at 47831d5 (read-only; the notes quote it). The behavioural reference is tag `v1.3.0` of the same repository and the PyPI wheel; files from the tag are taken with `git -C reference archive v1.3.0 …` into `/.ref-v1.3.0/` (gitignored), the submodule is not re-pinned | repository | all |
+| Notes 01–17 in `docs/research/` | repository | all |
+| Linux sandbox: Go ≥ 1.25 with `GOTOOLCHAIN=auto` (pulls 1.26, D1), `uv`, `faketime`/libfaketime, network to PyPI and GitHub | cloud | CLOUD-OK tasks |
+| SDK and TLC toolchains for the following phases: Node.js ≥ 20 + npm (network to registry.npmjs.org; TS SDK — `jest`), Rust stable + cargo (network to crates.io; Rust SDK with `build.rs`), Java 17+ (TLC, phase 4). `doctor.sh` (P0.2) checks them and records the versions; with no network to the registries, vendor the dependencies into `/.sdk-cache/` (gitignored) on the Mac and carry them over as an archive | cloud and Mac | G1.7, G3-K, G5.7 (SDK py/ts/go/rust), G4.4 |
+| The user's Mac: libfaketime 0.9.13 (Homebrew; 14 §6.1, 15), OrbStack (optional), 1Password SSH agent to familyclaw | Mac | MAC-ONLY tasks |
+| OpenRouter key (recording), Gemini key (AMB judge) | Mac or cloud secrets (question Q2) | P0.19a/b, P0.24, P0.25a, P0.26 |
+| Budget for recording and evaluations (question Q3) | user | P0.19a/b, P0.24, P0.26 |
 
-## 3. Пакеты Go и оценка строк
+## 3. Go packages and line estimate
 
-| Пакет / каталог | Назначение | Источник дизайна | Go, строк | Тесты Go, строк |
+| Package / directory | Purpose | Design source | Go, lines | Go tests, lines |
 |---|---|---|---|---|
-| `internal/clock` | `Clock`, `Real`, `Fixed`, `File` (формат `FAKETIME_TIMESTAMP_FILE`, UTC, перечитывание по mtime); правило линтера против `time.Now` вне пакета | 14 §11, §6.2 п.3 | 150 | 150 |
-| `internal/harness/jcs` | RFC 8785 (или вендор библиотеки после проверки на тест-векторах RFC) | 14 §11 | 200 | 150 |
-| `cmd/hsreplay` + `internal/harness/replay` | прокси: режимы, канонизация чата, метки UUID, эмбеддинги по тексту с base64 как есть, очередь ответов по вхождениям, 403 + diff ближайшей записи, задержка ответа LLM и режим перестановки порядка ответов, псевдошаг `startup`, отказ записи при обрыве клиентом, режим `--chat=deny`, `/_ctl/*`, журнал сессии, учёт токенов | 14 §7, 08 §14.1–14.2 | 1 850 | 900 |
-| `cmd/hsdump` + `internal/harness/dump` | `tables.yaml` на 30 таблиц, метки по содержимому, преобразования колонок, JSONL, сравнитель с допусками и группами равных, нормализатор ответов API | 14 §8, 03 §7, 07 F9 | 1 400 | 700 |
-| `cmd/hsrun` + `internal/harness/{scenario,pgctl,proc}` | initdb/запуск PG под preload, файл часов, профили env, запуск Python-эталона (позже Go), шаги сценария, тишина (автоматическая после мутирующих шагов, быстрый отказ на `next_retry_at` в будущем), приёмник вебхуков, захват тел SDK, отчёт сравнения двух прогонов, `check-clock` (H1/H2) | 14 §7.1, §7.7, §11, §12 | 1 850 | 750 |
-| `internal/harness/invariants` (+ `harness/sql/*.sql`) | запуск SQL-инвариантов в read-only транзакции, установка триггера `_status_log` в схеме `harness`, проверка допустимых переходов, межсхемные ссылки | 07 §6, §12; 03 §11 п.10 | 350 (+~400 SQL) | 250 |
-| `internal/harness/oracle` | Go-клиент JSON-lines к `tools/pyoracle` (пул процессов, таймауты, классы ошибок Python) | 09 §5.2, 04 §11 | 250 | 150 |
-| **Итого Go** | | | **≈6 050** | **≈3 100** |
+| `internal/clock` | `Clock`, `Real`, `Fixed`, `File` (`FAKETIME_TIMESTAMP_FILE` format, UTC, reread on mtime); a linter rule against `time.Now` outside the package | 14 §11, §6.2 item 3 | 150 | 150 |
+| `internal/harness/jcs` | RFC 8785 (or a vendored library after checking it on the RFC test vectors) | 14 §11 | 200 | 150 |
+| `cmd/hsreplay` + `internal/harness/replay` | proxy: modes, chat canonicalization, UUID labels, embeddings per text with base64 as is, response queue by occurrence, 403 + diff of the nearest recording, LLM reply delay and a reply-order permutation mode, `startup` pseudo-step, refusing a recording when the client drops, `--chat=deny` mode, `/_ctl/*`, session log, token accounting | 14 §7, 08 §14.1–14.2 | 1 850 | 900 |
+| `cmd/hsdump` + `internal/harness/dump` | `tables.yaml` for 30 tables, content labels, column transforms, JSONL, comparator with tolerances and groups of equals, API response normalizer | 14 §8, 03 §7, 07 F9 | 1 400 | 700 |
+| `cmd/hsrun` + `internal/harness/{scenario,pgctl,proc}` | initdb/PG start under preload, clock file, env profiles, starting the Python reference (later Go), scenario steps, quiescence (automatic after mutating steps, fast failure on `next_retry_at` in the future), webhook receiver, SDK body capture, two-run comparison report, `check-clock` (H1/H2) | 14 §7.1, §7.7, §11, §12 | 1 850 | 750 |
+| `internal/harness/invariants` (+ `harness/sql/*.sql`) | running SQL invariants in a read-only transaction, installing the `_status_log` trigger in the `harness` schema, checking allowed transitions, cross-schema references | 07 §6, §12; 03 §11 item 10 | 350 (+~400 SQL) | 250 |
+| `internal/harness/oracle` | JSON-lines Go client to `tools/pyoracle` (process pool, timeouts, Python error classes) | 09 §5.2, 04 §11 | 250 | 150 |
+| **Total Go** | | | **≈6 050** | **≈3 100** |
 
-Не-Go артефакты фазы: `tools/prompts/{extract,render_goldens}.py` ~700 строк (09 §7), `tools/schemas/dump_schemas.py`
-~250, `tools/pyoracle/` ~600, копия system-tests с шимом запуска ~150 изменённых строк (13 §1.5, §10),
-обёртки оценок `harness/evals/` ~250 (13 §10), захват тел SDK `tools/sdkcapture/` ~150, оценка стоимости AMB
-~100, скрипты `scripts/harness/*.sh` ~350, SQL ~400; данные: ~45 файлов
-промптов ≈106 KB (09 §2.6), ~400 golden-случаев, golden'ы схем, записи корпуса.
+Non-Go artifacts of the phase: `tools/prompts/{extract,render_goldens}.py` ~700 lines (09 §7), `tools/schemas/dump_schemas.py`
+~250, `tools/pyoracle/` ~600, a copy of system-tests with a launch shim ~150 changed lines (13 §1.5, §10),
+evaluation wrappers `harness/evals/` ~250 (13 §10), SDK body capture `tools/sdkcapture/` ~150, AMB cost estimate
+~100, scripts `scripts/harness/*.sh` ~350, SQL ~400; data: ~45 prompt
+files ≈106 KB (09 §2.6), ~400 golden cases, schema goldens, corpus recordings.
 
-### 3.1 Переоценка трудоёмкости и объёма
+### 3.1 Re-estimate of effort and size
 
-Исходный документ: «0 harness (1 wk)», отдельной оценки строк для фазы 0 нет. По заметкам это занижено
-примерно втрое:
+Source document: "0 harness (1 wk)", no separate line estimate for phase 0. By the notes this is about three times
+too low:
 
-* Только стенд (`hsreplay`+`hsdump`+`hsrun`+`clock`+`jcs`) — 4.9k строк Go без тестов (14 §11); с тестами,
-  инвариантами и Go-клиентом оракула ≈8.1k.
-* Промпты: ~45 фрагментов вместо «25–30», ~400 golden-случаев, AST-проверка полноты, ~0.7k Python (09 §2.6, §5, §7).
-* Прод-зависимости расходятся с `uv.lock` на мажорные версии fastmcp/mcp/openai (17 F1): golden'ы MCP из
-  02-mcp-goldens и всё, что снято с lock-окружения, нужно переснять — работа, которой в исходной оценке нет.
-* Базовые замеры BEIR в репозитории сняты на локальных моделях с BM25 и реранкером, к тому же бимодальны —
-  их нужно переснять в прод-конфиге N≥5 раз (13 §4.1); AMB не закреплён (13 §4.3).
-* Ворота детерминизма — не «два прогона», а 10 прогонов + контроль без задержки + калибровка volatile-списка
-  (14 §12 H6–H8) и разбор расхождений с возможными патчами эталона (04 §10, §13 п.5; D5).
-* Калибровка прод-режима (H9) нужна потому, что органического трафика для тени почти нет (17 F6).
+* The harness alone (`hsreplay`+`hsdump`+`hsrun`+`clock`+`jcs`) is 4.9k lines of Go without tests (14 §11); with
+  tests, invariants and the Go oracle client ≈8.1k.
+* Prompts: ~45 fragments instead of "25–30", ~400 golden cases, AST completeness check, ~0.7k Python (09 §2.6, §5, §7).
+* Prod dependencies differ from `uv.lock` by major versions of fastmcp/mcp/openai (17 F1): the MCP goldens from
+  02-mcp-goldens and everything captured from the lock environment must be recaptured — work that the source
+  estimate does not have.
+* The BEIR baselines in the repository were taken on local models with BM25 and a reranker, and are bimodal on top
+  of that — they must be retaken in the prod config N≥5 times (13 §4.1); AMB is not pinned (13 §4.3).
+* The determinism gates are not "two runs" but 10 runs + a no-delay control + calibration of the volatile list
+  (14 §12 H6–H8) and analysis of mismatches with possible reference patches (04 §10, §13 item 5; D5).
+* Prod-mode calibration (H9) is needed because there is almost no organic traffic for the shadow (17 F6).
 
-* Корпус расширен до всех строк 04 §13 п.3 и прод-пути D10, тела Hermes-пути сняты с SDK; запись идёт
-  дважды — пилотная (только для H6/H7) и финальная после патчей D5.
+* The corpus is extended to all rows of 04 §13 item 3 and the D10 prod path, the Hermes-path bodies are captured
+  from the SDK; recording happens twice — a pilot (only for H6/H7) and a final one after the D5 patches.
 
-Оценка: **≈34.25 агент-дня последовательно** (сумма задач §4), критический путь по таблице зависимостей
-≈16.5 агент-дня (P0.1→P0.2→P0.3→P0.6→P0.7→P0.8→P0.14→P0.19a→P0.20→P0.21→P0.19b→P0.22→P0.27; ветка
-P0.1→P0.4→P0.5 короче и в P0.8 не задерживает). Ветки P0.9–P0.13 (инварианты, промпты, схемы, оракул),
-P0.16–P0.18 (проверки, system-tests) и P0.25a/b идут параллельно. При 2–3 параллельных сессиях —
-**≈3.5 календарные недели**, плюс ожидание пользователя для MAC-ONLY задач (P0.15, P0.19a, P0.19b, P0.22,
-P0.24, P0.25a, P0.26: ≈5.5 агент-дня). Объём: **≈6.05k строк Go + 3.1k строк тестов Go + ~2.7k строк
-Python/SQL/sh**. Вне этой оценки: фазы 4–5 записывают свои сценарии (≈0.5 MAC-ONLY агент-дня на фазу, §1 п.9).
+Estimate: **≈34.25 agent-days sequentially** (sum of the §4 tasks), the critical path by the dependency table is
+≈16.5 agent-days (P0.1→P0.2→P0.3→P0.6→P0.7→P0.8→P0.14→P0.19a→P0.20→P0.21→P0.19b→P0.22→P0.27; the branch
+P0.1→P0.4→P0.5 is shorter and does not delay P0.8). The branches P0.9–P0.13 (invariants, prompts, schemas, oracle),
+P0.16–P0.18 (checks, system-tests) and P0.25a/b run in parallel. With 2–3 parallel sessions —
+**≈3.5 calendar weeks**, plus waiting for the user on MAC-ONLY tasks (P0.15, P0.19a, P0.19b, P0.22,
+P0.24, P0.25a, P0.26: ≈5.5 agent-days). Size: **≈6.05k lines of Go + 3.1k lines of Go tests + ~2.7k lines of
+Python/SQL/sh**. Outside this estimate: phases 4–5 record their own scenarios (≈0.5 MAC-ONLY agent-day per phase,
+§1 item 9).
 
-## 4. Задачи
+## 4. Tasks
 
-Условные обозначения. «Оценка» — агент-дни цикла (1 д ≈ одна автономная сессия полного дня). Все команды
-запускаются из корня репозитория. `$REF_PY` = `.venv-ref/bin/python` (прямой exec, не `uv run`; 14 §6.2 п.1).
-Профили env лежат в `harness/profiles/`:
+Notation. "Estimate" is cycle agent-days (1 d ≈ one autonomous full-day session). All commands
+run from the repository root. `$REF_PY` = `.venv-ref/bin/python` (direct exec, not `uv run`; 14 §6.2 item 1).
+Env profiles live in `harness/profiles/`:
 
-* `exact.env` — прод-конфиг из 17 §1 (LLM `openrouter` + `openai/gpt-6-luna`; эмбеддинги
+* `exact.env` — the prod config from 17 §1 (LLM `openrouter` + `openai/gpt-6-luna`; embeddings
   `openai/text-embedding-3-small`; `ENABLE_RERANKING=false`, `RERANKER_PROVIDER=flashrank`,
-  `ENABLE_TEXT_SEARCH=false`; остальное по умолчанию) плюс перенаправление на прокси и ручки точного режима
-  из 14 §9 (`LLM_MAX_CONCURRENT=1` и пооперационные `*_LLM_MAX_CONCURRENT=1`,
+  `ENABLE_TEXT_SEARCH=false`; the rest default) plus redirection to the proxy and the exact-mode knobs
+  from 14 §9 (`LLM_MAX_CONCURRENT=1` and the per-operation `*_LLM_MAX_CONCURRENT=1`,
   `EMBEDDINGS_MAX_CONCURRENT_REQUESTS=1`, `RETAIN_MAX_CONCURRENT=1`, `RETAIN_STORE_MAX_CONCURRENT=1`,
   `CONSOLIDATION_LLM_PARALLELISM=1`, `WORKER_MAX_SLOTS=1`, **`WORKER_CONSOLIDATION_RESERVED_SLOTS=0`**
-  (резерв по умолчанию `{consolidation: 2}` иначе даёт `shared_pool = max(0, 1−2) = 0`, и retain никогда не
-  берётся; 07 §3.1, §3.3; остальные `*_RESERVED_SLOTS` по умолчанию 0 — проверяет C8), `WORKER_POLL_INTERVAL_MS=50`,
+  (otherwise the default reserve `{consolidation: 2}` gives `shared_pool = max(0, 1−2) = 0`, and retain is never
+  claimed; 07 §3.1, §3.3; the other `*_RESERVED_SLOTS` default to 0 — C8 checks this), `WORKER_POLL_INTERVAL_MS=50`,
   `VECTOR_INDEX_MIN_ROWS=1000000000`, `DB_MAX_PARALLEL_WORKERS_PER_GATHER=0`, `DB_STATEMENT_TIMEOUT=0`,
-  `LINK_EXPANSION_TIMEOUT=60`, `MAINTENANCE_START_JITTER_SECONDS=0`, интервалы обслуживания `1000000000`,
+  `LINK_EXPANSION_TIMEOUT=60`, `MAINTENANCE_START_JITTER_SECONDS=0`, maintenance intervals `1000000000`,
   `BANK_STATS_CACHE_TTL_SECONDS=0`), `QUERY_ANALYZER_LANGUAGES=en,ru,de` (D7), `PYTHONHASHSEED=0`, `TZ=UTC`,
-  переменные libfaketime. Ретраи чата (`LLM_MAX_RETRIES` и пооперационные) — **прод-значения по умолчанию**
-  (3): ответ 200 с пустым или битым JSON в проде ретраится, а путь JSON-repair идёт только на последней
-  попытке (08 §3.3); промах replay — 403, он падает сразу и без `retries=0` (14 §7.5). `WORKER_MAX_RETRIES=0`
-  (ретрай задачи переносит `next_retry_at` в будущее, под замороженными часами это зависание; P0.8);
+  libfaketime variables. Chat retries (`LLM_MAX_RETRIES` and the per-operation ones) — **prod defaults**
+  (3): a 200 answer with empty or broken JSON is retried in prod, and the JSON-repair path runs only on the last
+  attempt (08 §3.3); a replay miss is a 403, it fails immediately even without `retries=0` (14 §7.5). `WORKER_MAX_RETRIES=0`
+  (a task retry moves `next_retry_at` into the future, which under a frozen clock is a hang; P0.8);
   `EMBEDDINGS_MAX_RETRIES=0`
-  (в `record` повторы к апстриму делает сам `hsreplay`, ответ эмбеддинга от числа попыток не зависит).
-  Таймауты с запасом: `LLM_TIMEOUT=900`, `REFLECT_LLM_TIMEOUT=900`, `RETAIN_WALL_TIMEOUT`,
-  `CONSOLIDATION_WALL_TIMEOUT`, `REFLECT_WALL_TIMEOUT` = `3600` (по умолчанию reflect — 30 с на запрос и 300 с
-  на всё, а gpt-6-luna с `max_completion_tokens` ≥ 16000 может не уложиться; 08 §11.3, 07 §4.1, 14 §4.3);
-  в тело запроса ни одна из этих ручек не попадает (отклонение H-3). Эмбеддинги — провайдер `openai` +
-  `EMBEDDINGS_OPENAI_BASE_URL` на прокси (провайдер `openrouter` не перенаправляется; 14 §7.1).
-* `prod.env` — для H9 (P0.23–P0.24) и замеров качества (P0.25–P0.26), по переменным:
-  * как в проде (17 §1): все 11 прод-переменных, все ручки конкурентности, ретраев, таймаутов, слотов,
-    `VECTOR_INDEX_MIN_ROWS`, интервалы обслуживания и `DB_*` — по умолчанию; реальные часы, без libfaketime;
-  * сохраняет отклонения стенда: H-1 (эмбеддинги `openai` + base URL прокси — иначе нечего записывать и
-    воспроизводить), H-2 (`QUERY_ANALYZER_LANGUAGES=en,ru,de` — это конфигурация, которую воспроизводит Go),
-    RP-1 (`PYTHONHASHSEED=0`) и `TZ=UTC` (TZ хоста прода проверяет P0.15);
-  * `prod-py.env` = `prod.env` без H-2 (анализатор как в проде) — только если ответ на Q1 «нет»: тогда P0.23 и
-    P0.25 пишутся в двух вариантах, чтобы тень фазы 6 знала разброс и против прод-Python, и против варианта стенда.
-* `exact-mock.env` — `exact.env`, но `LLM_PROVIDER=mock` (встроенный MockLLM, 08 §7) и эмбеддинги через прокси
-  с апстримом `harness/devstub`. Devstub — **не** стаб system-tests: алгоритм `lexical.py`, но токенизатор
-  Unicode-aware (`\w+` по code point, `casefold`) и дополнительные измерения из хэша полного текста, ширина 1536,
-  детерминирован; иначе кириллица и умлауты падают на одну ось, у S10/S11 одинаковые векторы и массовые ничьи
-  (13 §1.3, 14 §9, 05 §9 #3). Не требует ключей: нужен, чтобы отлаживать стенд в облаке до записи.
+  (in `record`, `hsreplay` itself retries against the upstream, and the embedding answer does not depend on the
+  number of attempts).
+  Generous timeouts: `LLM_TIMEOUT=900`, `REFLECT_LLM_TIMEOUT=900`, `RETAIN_WALL_TIMEOUT`,
+  `CONSOLIDATION_WALL_TIMEOUT`, `REFLECT_WALL_TIMEOUT` = `3600` (by default reflect has 30 s per request and 300 s
+  overall, and gpt-6-luna with `max_completion_tokens` ≥ 16000 may not fit; 08 §11.3, 07 §4.1, 14 §4.3);
+  none of these knobs reaches the request body (deviation H-3). Embeddings — provider `openai` +
+  `EMBEDDINGS_OPENAI_BASE_URL` pointing at the proxy (the `openrouter` provider cannot be redirected; 14 §7.1).
+* `prod.env` — for H9 (P0.23–P0.24) and quality measurements (P0.25–P0.26), by variable:
+  * as in prod (17 §1): all 11 prod variables; all concurrency, retry, timeout and slot knobs,
+    `VECTOR_INDEX_MIN_ROWS`, maintenance intervals and `DB_*` — default; real clock, no libfaketime;
+  * keeps the harness deviations: H-1 (embeddings `openai` + proxy base URL — otherwise there is nothing to record and
+    replay), H-2 (`QUERY_ANALYZER_LANGUAGES=en,ru,de` — this is the configuration Go reproduces),
+    RP-1 (`PYTHONHASHSEED=0`) and `TZ=UTC` (P0.15 checks the prod host TZ);
+  * `prod-py.env` = `prod.env` without H-2 (analyzer as in prod) — only if the answer to Q1 is "no": then P0.23 and
+    P0.25 are written in two variants, so that the phase 6 shadow knows the spread both against prod Python and
+    against the harness variant.
+* `exact-mock.env` — `exact.env`, but `LLM_PROVIDER=mock` (the built-in MockLLM, 08 §7) and embeddings through the
+  proxy with the `harness/devstub` upstream. Devstub is **not** the system-tests stub: the `lexical.py` algorithm, but
+  with a Unicode-aware tokenizer (`\w+` per code point, `casefold`) and extra dimensions from a hash of the full text,
+  width 1536, deterministic; otherwise Cyrillic and umlauts fall onto one axis, S10/S11 get identical vectors and mass
+  ties (13 §1.3, 14 §9, 05 §9 #3). Needs no keys: it exists to debug the harness in the cloud before recording.
 
-Зависимости (задача начинается, когда готовы перечисленные):
+Dependencies (a task starts when the listed ones are done):
 
-| Задача | Зависит от | Задача | Зависит от |
+| Task | Depends on | Task | Depends on |
 |---|---|---|---|
 | P0.1 | — | P0.15 | P0.2, P0.9 |
 | P0.2 | P0.1 | P0.16 | P0.8, P0.12 |
 | P0.3 | P0.2 | P0.17 | P0.3, P0.13 |
 | P0.4 | P0.1 | P0.18 | P0.2 |
-| P0.5 | P0.4 | P0.19a | P0.8, P0.9, P0.14 (+P0.15 для приватной части) |
+| P0.5 | P0.4 | P0.19a | P0.8, P0.9, P0.14 (+P0.15 for the private part) |
 | P0.6 | P0.3 | P0.20 | P0.19a |
 | P0.7 | P0.6 | P0.21 | P0.20 |
 | P0.8 | P0.3, P0.5, P0.7 | P0.19b | P0.21 (+P0.15) |
 | P0.9 | P0.3 | P0.22 | P0.19b, P0.15 |
 | P0.10 | P0.2 | P0.23 | P0.19b |
 | P0.11 | P0.10 | P0.24 | P0.19b |
-| P0.12 | P0.3 | P0.25a / P0.25b | P0.8, C24 из P0.16 / P0.25a |
-| P0.13 | P0.2 | P0.26 | P0.8, P0.19a (стоимость) |
-| P0.14 | P0.8 | P0.27 | все |
+| P0.12 | P0.3 | P0.25a / P0.25b | P0.8, C24 from P0.16 / P0.25a |
+| P0.13 | P0.2 | P0.26 | P0.8, P0.19a (cost) |
+| P0.14 | P0.8 | P0.27 | all |
 
-### P0.1 Каркас репозитория — CLOUD-OK, 0.5 д
+### P0.1 Repository skeleton — CLOUD-OK, 0.5 d
 
-* Что: `go.mod` (`github.com/nkopylov/hindsight-go-port`, `go 1.26`, D1), каталоги `cmd/`, `internal/`,
+* What: `go.mod` (`github.com/nkopylov/hindsight-go-port`, `go 1.26`, D1), directories `cmd/`, `internal/`,
   `tools/`, `harness/`, `scripts/harness/`, `testdata/`, `prompts/`, `corpus/`, `recordings/`, `baselines/`;
-  `Makefile` с целями `test`, `lint`, `phase0-gate`; `.golangci.yml` с `forbidigo` на `time.Now|time.Since|time.Until`
-  только для серверных пакетов: исключены `internal/clock`, `cmd/hs*`, `internal/harness/**` (стенду нужны
-  реальные часы: `t_start/t_end` журнала прокси, «LLM idle», монотонные таймауты прогона R5; 14 §11 правило
-  написано для сервера); `.gitattributes`: `prompts/** -text`,
-  `testdata/**/golden/** -text` (09 §6 п.15). `.gitignore` дополняется: `/runs/`, `/.venv-ref/`, `/.venv-client/`,
-  `/.ref-v1.3.0/`, `baselines/**/private*`, `!testdata/prompts/golden/**` (в нём уже есть `*.out`, а golden'ы
-  P0.11 называются `.out`). `scripts/harness/guard-private.sh` — pre-commit-проверка: в индексе нет
-  `corpus/private/`, `recordings/private/`, `*.dump`, **любого файла под `runs/`**, и в добавляемом содержимом нет
-  строк, чьи хэши есть в `corpus/private/.text-hashes` (sha256 нормализованных предложений приватного корпуса,
-  пишет P0.15; 14 §13.1). Раздел «Reference patches» и «Harness» в `docs/deviations.md`.
-* Вход: D1, D11; 14 §11, §13.1; 09 §6 п.15; `.gitignore` (там уже `/corpus/private/`, `/recordings/private/`,
-  поэтому приватные записи лежат в `recordings/private/`, а не в `testdata/private/` из 14 §7.8).
-* Выход: файлы выше.
-* Проверка: `go build ./... && go vet ./... && golangci-lint run && scripts/harness/guard-private.sh --self-test`
-  (самотест создаёт временные файлы в `corpus/private/` и `runs/`, делает `git add -n` и ожидает отказ; файл с
-  «приватной» строкой из фикстуры хэшей тоже отклоняется) — всё с кодом 0;
-  `! git check-ignore -q testdata/prompts/golden/x/1.out` (golden не игнорируется); самотест линтера:
-  `time.Now()` в фиктивном серверном пакете `internal/linttest` → `golangci-lint` отказывает, тот же вызов в
-  `internal/harness/` проходит.
+  a `Makefile` with targets `test`, `lint`, `phase0-gate`; `.golangci.yml` with `forbidigo` on `time.Now|time.Since|time.Until`
+  for server packages only: excluded are `internal/clock`, `cmd/hs*`, `internal/harness/**` (the harness needs
+  the real clock: `t_start/t_end` of the proxy log, "LLM idle", the monotonic run timeouts of R5; the 14 §11 rule is
+  written for the server); `.gitattributes`: `prompts/** -text`,
+  `testdata/**/golden/** -text` (09 §6 item 15). `.gitignore` is extended with: `/runs/`, `/.venv-ref/`, `/.venv-client/`,
+  `/.ref-v1.3.0/`, `baselines/**/private*`, `!testdata/prompts/golden/**` (it already has `*.out`, and the P0.11
+  goldens are named `.out`). `scripts/harness/guard-private.sh` — a pre-commit check: the index has no
+  `corpus/private/`, `recordings/private/`, `*.dump`, **any file under `runs/`**, and the added content has no
+  lines whose hashes are in `corpus/private/.text-hashes` (sha256 of normalized sentences of the private corpus,
+  written by P0.15; 14 §13.1). Sections "Reference patches" and "Harness" in `docs/deviations.md`.
+* Input: D1, D11; 14 §11, §13.1; 09 §6 item 15; `.gitignore` (it already has `/corpus/private/`, `/recordings/private/`,
+  so the private recordings live in `recordings/private/`, not in `testdata/private/` from 14 §7.8).
+* Output: the files above.
+* Check: `go build ./... && go vet ./... && golangci-lint run && scripts/harness/guard-private.sh --self-test`
+  (the self-test creates temporary files in `corpus/private/` and `runs/`, runs `git add -n` and expects a refusal; a
+  file with a "private" line from the hash fixture is refused too) — all with exit code 0;
+  `! git check-ignore -q testdata/prompts/golden/x/1.out` (the golden is not ignored); linter self-test:
+  `time.Now()` in a dummy server package `internal/linttest` → `golangci-lint` refuses, the same call in
+  `internal/harness/` passes.
 
-### P0.2 Эталонное окружение Python и Postgres — CLOUD-OK, 1.5 д
+### P0.2 Python and Postgres reference environment — CLOUD-OK, 1.5 d
 
-* Что: `scripts/harness/setup-ref.sh`:
+* What: `scripts/harness/setup-ref.sh`:
   1. `uv python install 3.12.3`; `uv venv --python 3.12.3 .venv-ref`;
-  2. `harness/ref/requirements-prod.txt` = Appendix A из 17 (187 пакетов) без строки `hindsight-api-slim`;
+  2. `harness/ref/requirements-prod.txt` = Appendix A from 17 (187 packages) without the `hindsight-api-slim` line;
      `uv pip install --python .venv-ref --no-deps -r harness/ref/requirements-prod.txt`;
-     `uv pip install --python .venv-ref --no-deps hindsight-api-slim==1.3.0` — **колесо PyPI, как на проде**
-     (17 F1, Appendix A), а не `./reference/hindsight-api-slim`: сабмодуль на 47831d5 =
-     `v1.3.0` + 12 коммитов api-slim (в т.ч. 00c9d19e2 — новая строка в concise-промпте извлечения, 40d0a89f7 —
-     контекст соседних чанков и ручка `RETAIN_CHUNK_CONTEXT_TOKENS`, e5f2b5e16 — заголовки OpenRouter);
-     `harness/ref/hindsight_api.sha256` — sha256 каждого установленного файла `hindsight_api/**`;
-     сверка с `git -C reference archive v1.3.0 hindsight-api-slim/hindsight_api` (расхождения — в отчёт; сверка с
-     прод site-packages — MAC-ONLY, в P0.15);
-  2a. дельта-аудит: `git -C reference diff v1.3.0 47831d5 -- hindsight-api-slim` → раздел «Дельта v1.3.0..47831d5»
-     в `docs/research/18-phase0-checks.md`: каждое утверждение заметок 01–16 (номера строк, тексты промптов,
-     ручки конфига, поведение), которое дельта меняет, с поправкой; номера строк в заметках остаются от 47831d5;
-  3. Postgres: бинарники из pg0-embedded 0.18.1 (`pg0 start` один раз для распаковки в
-     `~/.pg0/installation/18.7.0/`, затем `pg0 stop`; дальше стенд запускает `bin/postgres` сам; 03 §4);
-     запасной путь — `apt install postgresql-18 postgresql-18-pgvector` из PGDG (14 §10) с записью версий;
+     `uv pip install --python .venv-ref --no-deps hindsight-api-slim==1.3.0` — **the PyPI wheel, as in prod**
+     (17 F1, Appendix A), not `./reference/hindsight-api-slim`: the submodule at 47831d5 =
+     `v1.3.0` + 12 api-slim commits (including 00c9d19e2 — a new line in the concise extraction prompt, 40d0a89f7 —
+     context of neighbouring chunks and the `RETAIN_CHUNK_CONTEXT_TOKENS` knob, e5f2b5e16 — OpenRouter headers);
+     `harness/ref/hindsight_api.sha256` — sha256 of every installed file of `hindsight_api/**`;
+     compared with `git -C reference archive v1.3.0 hindsight-api-slim/hindsight_api` (differences go to the report;
+     the comparison with prod site-packages is MAC-ONLY, in P0.15);
+  2a. delta audit: `git -C reference diff v1.3.0 47831d5 -- hindsight-api-slim` → section "Delta v1.3.0..47831d5"
+     in `docs/research/18-phase0-checks.md`: every statement of notes 01–16 (line numbers, prompt texts,
+     config knobs, behaviour) that the delta changes, with a correction; line numbers in the notes stay from 47831d5;
+  3. Postgres: binaries from pg0-embedded 0.18.1 (`pg0 start` once to unpack into
+     `~/.pg0/installation/18.7.0/`, then `pg0 stop`; after that the harness starts `bin/postgres` itself; 03 §4);
+     fallback — `apt install postgresql-18 postgresql-18-pgvector` from PGDG (14 §10) with the versions recorded;
   4. libfaketime: `apt install faketime` (Linux) / Homebrew (Mac);
-  5. `scripts/harness/doctor.sh` печатает JSON: версии Python, `hindsight_api.__version__`, `pip freeze` diff
-     против `requirements-prod.txt`, `postgres --version`, версия `vector`, путь и версия libfaketime.
-* Вход: 17 §2, Appendix A, F1; 03 §4; 14 §10; 15 «Version pin hazard».
-* Выход: `scripts/harness/setup-ref.sh`, `scripts/harness/doctor.sh`, `harness/ref/requirements-prod.txt`,
-  `harness/ref/doctor.expected.json`, `harness/ref/hindsight_api.sha256`, раздел «Дельта» в 18.
-* Проверка: `scripts/harness/setup-ref.sh && scripts/harness/doctor.sh > /tmp/doctor.json &&
-  $REF_PY -I -m pip check` — `freeze_diff` пуст (кроме платформенных пакетов, перечисленных в
-  `doctor.expected.json` с причиной), `hindsight_api` = `1.3.0` из колеса PyPI (не editable, не путь), PG `18.7`,
-  `vector` `0.8.7`; diff установленного пакета против `git archive v1.3.0` пуст или каждое отличие объяснено;
-  раздел «Дельта» перечисляет все 12 коммитов `git log v1.3.0..47831d5 -- hindsight-api-slim`; если PG взят из
-  PGDG — версия записывается в отклонения «Harness».
+  5. `scripts/harness/doctor.sh` prints JSON: Python versions, `hindsight_api.__version__`, `pip freeze` diff
+     against `requirements-prod.txt`, `postgres --version`, `vector` version, libfaketime path and version.
+* Input: 17 §2, Appendix A, F1; 03 §4; 14 §10; 15 "Version pin hazard".
+* Output: `scripts/harness/setup-ref.sh`, `scripts/harness/doctor.sh`, `harness/ref/requirements-prod.txt`,
+  `harness/ref/doctor.expected.json`, `harness/ref/hindsight_api.sha256`, the "Delta" section in 18.
+* Check: `scripts/harness/setup-ref.sh && scripts/harness/doctor.sh > /tmp/doctor.json &&
+  $REF_PY -I -m pip check` — `freeze_diff` is empty (except platform packages listed in
+  `doctor.expected.json` with a reason), `hindsight_api` = `1.3.0` from the PyPI wheel (not editable, not a path), PG `18.7`,
+  `vector` `0.8.7`; the diff of the installed package against `git archive v1.3.0` is empty or every difference is explained;
+  the "Delta" section lists all 12 commits of `git log v1.3.0..47831d5 -- hindsight-api-slim`; if PG is taken from
+  PGDG, the version is recorded in the "Harness" deviations.
 
-### P0.3 Часы и ядро `hsrun` (H1, H2) — CLOUD-OK, 1.5 д
+### P0.3 Clock and the `hsrun` core (H1, H2) — CLOUD-OK, 1.5 d
 
-* Что: `internal/clock` (`Real`, `Fixed`, `File`; 14 §11) и `cmd/hsclockprobe` (печатает `clock.File.Now()`
-  — заменитель «Go stub server» из H1, пока Go-сервера нет). `cmd/hsrun`:
-  `internal/harness/pgctl` (initdb, `postgresql.exact.conf` из 14 §5: `timezone=UTC`, `autovacuum=off`,
-  `synchronize_seqscans=off`, `max_parallel_workers_per_gather=0`, `jit=off`, все таймауты 0, `fsync=off`;
-  без `ALTER DATABASE … SET hnsw.ef_search` — сервер на каждом соединении сам ставит `ef_search=200`,
-  `iterative_scan=strict_order`, `max_scan_tuples=4000`, а в retain — `SET LOCAL ef_search=60, iterative_scan=off`,
-  так что настройка БД не действует; 05 §3, 03 §5), `internal/harness/proc` (прямой exec с `LD_PRELOAD` или
+* What: `internal/clock` (`Real`, `Fixed`, `File`; 14 §11) and `cmd/hsclockprobe` (prints `clock.File.Now()`
+  — a stand-in for the "Go stub server" from H1 while there is no Go server). `cmd/hsrun`:
+  `internal/harness/pgctl` (initdb, `postgresql.exact.conf` from 14 §5: `timezone=UTC`, `autovacuum=off`,
+  `synchronize_seqscans=off`, `max_parallel_workers_per_gather=0`, `jit=off`, all timeouts 0, `fsync=off`;
+  no `ALTER DATABASE … SET hnsw.ef_search` — the server itself sets `ef_search=200`,
+  `iterative_scan=strict_order`, `max_scan_tuples=4000` on every connection, and in retain `SET LOCAL ef_search=60, iterative_scan=off`,
+  so a DB setting has no effect; 05 §3, 03 §5), `internal/harness/proc` (direct exec with `LD_PRELOAD` or
   `DYLD_INSERT_LIBRARIES`+`DYLD_FORCE_FLAT_NAMESPACE=1`, `FAKETIME_TIMESTAMP_FILE`, `FAKETIME_NO_CACHE=1`,
-  `FAKETIME_DONT_FAKE_MONOTONIC=1`; никакого `/bin/sh`, `pg_ctl`, `uv run`; 14 §6.1 #4, §6.2), запуск эталона
-  `$REF_PY -m hindsight_api.main` из пустого каталога с пустым `.env` (13 §8: `load_dotenv(override=True)`),
-  ожидание `GET /health`. Подкоманды `hsrun doctor`, `hsrun check-clock`.
-* Вход: 14 §5, §6, §11, §12 H1–H2; 13 §1.2, §8.
-* Выход: `internal/clock`, `cmd/hsclockprobe`, `cmd/hsrun` (ядро), `internal/harness/{pgctl,proc}`,
+  `FAKETIME_DONT_FAKE_MONOTONIC=1`; no `/bin/sh`, `pg_ctl`, `uv run`; 14 §6.1 #4, §6.2), starting the reference
+  `$REF_PY -m hindsight_api.main` from an empty directory with an empty `.env` (13 §8: `load_dotenv(override=True)`),
+  waiting for `GET /health`. Subcommands `hsrun doctor`, `hsrun check-clock`.
+* Input: 14 §5, §6, §11, §12 H1–H2; 13 §1.2, §8.
+* Output: `internal/clock`, `cmd/hsclockprobe`, `cmd/hsrun` (core), `internal/harness/{pgctl,proc}`,
   `harness/pg/postgresql.exact.conf`, `harness/profiles/{exact,prod,exact-mock}.env`.
-* Проверка: `go test ./internal/clock/... ./internal/harness/pgctl/... ./internal/harness/proc/...` и
-  `go run ./cmd/hsrun check-clock --profile exact-mock --server python` → код 0 и отчёт: `SELECT now()` = T0,
-  `banks.created_at` первого банка = T0, после `advance 1d` второй банк = T0+1d ровно; время, записанное
-  Python (поле `event_date` по умолчанию у retain без даты), = время, записанное БД, в пределах шага;
-  `hsclockprobe` = T0 и T0+1d. Негативный тест H2: запуск через `/bin/sh -c` на macOS (или подмена preload
-  пустым путём на Linux) → `hsrun` отказывается стартовать.
+* Check: `go test ./internal/clock/... ./internal/harness/pgctl/... ./internal/harness/proc/...` and
+  `go run ./cmd/hsrun check-clock --profile exact-mock --server python` → exit code 0 and a report: `SELECT now()` = T0,
+  `banks.created_at` of the first bank = T0, after `advance 1d` the second bank = exactly T0+1d; the time written by
+  Python (the default `event_date` field of a retain without a date) = the time written by the DB, within the step;
+  `hsclockprobe` = T0 and T0+1d. H2 negative test: launching through `/bin/sh -c` on macOS (or replacing the preload
+  with an empty path on Linux) → `hsrun` refuses to start.
 
-### P0.4 `hsreplay`, часть A: ключи, хранилище, режимы — CLOUD-OK, 1.5 д
+### P0.4 `hsreplay`, part A: keys, storage, modes — CLOUD-OK, 1.5 d
 
-* Что: `internal/harness/jcs`; канонизация чата по 14 §7.3 (удалить `prompt_cache_key`, `stream_options`,
-  `metadata`; заголовки не входят; метки UUID и `mm-|kp-|kf-<hex32>` по первому появлению; ключ =
-  sha256(JCS)); переписывание UUID в ответе при записи и обратная подстановка при воспроизведении,
-  счётчик `hallucinated_ids`; хранилище `recordings/<corpus>/<scenario>/chat/<key>.json`,
-  `emb/<k>.json`, `session.jsonl` (14 §7.8; тексты приватного корпуса в `emb/` не пишутся); режимы `record`,
-  `replay`, `replay-or-record`; список ответов на ключ, n-е вхождение → n-й ответ, лишнее → промах
-  `extra_call` (14 §7.5). Последовательность ретраев (тот же ключ после пустого/битого ответа) — это просто
-  следующие вхождения. Псевдошаг `startup`: запросы до `/_ctl/session` и во время `restart_server` (пробы
-  `"Say 'ok'"` и эмбеддингов `input:["test"]`; 09 §2 P.PROBE, 10 §1032–1074, 05 §12) хранятся в общей фикстуре
-  `recordings/<corpus>/_startup/`, счётчик вхождений сбрасывается на каждом старте сервера (`/_ctl/server-start`
-  от `hsrun`); промах пробы — такой же промах, хотя сервер его только логирует.
-* Вход: 14 §7.3, §7.5, §7.8; 08 §14.2.
-* Выход: `internal/harness/jcs`, `internal/harness/replay` (ключи, хранилище, режимы), `cmd/hsreplay` (сервер
-  `/v1/chat/completions`).
-* Проверка: `go test ./internal/harness/jcs/... ./internal/harness/replay/... -run 'JCS|Key|Label|Store|Occurrence'`:
-  тест-векторы RFC 8785; одинаковый шаблон равенства UUID с разными значениями → один ключ; другой шаблон →
-  другой ключ; `1` и `1.0` → один ключ; разный текст промпта (даже `", "` против `","`) → разные ключи;
-  повтор ключа три раза → ответы 1,2,3, четвёртый → `extra_call`; `TestStartupPseudoStep`: проба до сессии и
-  после двух рестартов отвечает из `_startup/` без промахов, в журнале шаг `startup`.
+* What: `internal/harness/jcs`; chat canonicalization per 14 §7.3 (remove `prompt_cache_key`, `stream_options`,
+  `metadata`; headers are not included; labels for UUIDs and `mm-|kp-|kf-<hex32>` by first appearance; key =
+  sha256(JCS)); rewriting UUIDs in the response when recording and substituting them back when replaying,
+  a `hallucinated_ids` counter; storage `recordings/<corpus>/<scenario>/chat/<key>.json`,
+  `emb/<k>.json`, `session.jsonl` (14 §7.8; texts of the private corpus are not written to `emb/`); modes `record`,
+  `replay`, `replay-or-record`; a list of responses per key, n-th occurrence → n-th response, an extra one → a
+  `extra_call` miss (14 §7.5). A retry sequence (the same key after an empty/broken answer) is simply the
+  next occurrences. The `startup` pseudo-step: requests before `/_ctl/session` and during `restart_server` (the
+  `"Say 'ok'"` and embedding `input:["test"]` probes; 09 §2 P.PROBE, 10 §1032–1074, 05 §12) are stored in a shared
+  fixture `recordings/<corpus>/_startup/`, the occurrence counter resets on every server start (`/_ctl/server-start`
+  from `hsrun`); a probe miss is a miss like any other, even though the server only logs it.
+* Input: 14 §7.3, §7.5, §7.8; 08 §14.2.
+* Output: `internal/harness/jcs`, `internal/harness/replay` (keys, storage, modes), `cmd/hsreplay` (the
+  `/v1/chat/completions` server).
+* Check: `go test ./internal/harness/jcs/... ./internal/harness/replay/... -run 'JCS|Key|Label|Store|Occurrence'`:
+  RFC 8785 test vectors; the same UUID equality pattern with different values → one key; another pattern →
+  another key; `1` and `1.0` → one key; different prompt text (even `", "` vs `","`) → different keys;
+  a key repeated three times → responses 1,2,3, the fourth → `extra_call`; `TestStartupPseudoStep`: the probe before
+  the session and after two restarts answers from `_startup/` without misses, with a `startup` step in the log.
 
-### P0.5 `hsreplay`, часть B: эмбеддинги, промахи, задержка, управление — CLOUD-OK, 2 д
+### P0.5 `hsreplay`, part B: embeddings, misses, delay, control — CLOUD-OK, 2 d
 
-* Что: `/v1/embeddings` с ключом на каждый текст и сборкой ответа по 14 §7.4 (base64 float32 как есть;
-  при записи — один текст на запрос к апстриму; флаг, если апстрим вернул десятичные числа); промах в
-  `replay` → **HTTP 403** `{"error":{"type":"replay_miss",…}}` (400 провайдер повторяет; 14 §7.5) +
-  `misses.jsonl`; ближайшая запись по отпечатку `(endpoint, model, первые 120 символов system)` и
-  унифицированный diff (14 §7.6); `--llm-reply-delay` (только чат); `--reply-order=reverse|perm:<seed>` —
-  детерминированное возмущение: ответы чата внутри окна одновременных запросов отдаются в обратном порядке
-  поступления (или по фиксированной перестановке), для доказательства патчей D5 (P0.21); `--chat=deny` —
-  любой запрос чата → 403 и счётчик (для P0.25); в `record` обрыв соединения клиентом до ответа (таймаут
-  сервера) помечает запись битой и валит прогон, ответ не сохраняется; `/_ctl/session`, `/_ctl/step`,
-  `/_ctl/log`, `/_ctl/misses`, «LLM idle» для тишины (14 §7.2, §7.7); журнал
-  `seq, session, step, endpoint, key, occurrence, t_start, t_end, usage`; суммирование токенов для отчёта о
-  расходе; апстрим задаётся флагом (`https://openrouter.ai/api/v1`, ключ только в env прокси, никогда в
-  записи) или `harness/devstub`.
-* Вход: 14 §7.2, §7.4–7.7; 08 §14.2.
-* Выход: `internal/harness/replay` (эмбеддинги, промахи, управление), `harness/devstub/` (~80 строк Python:
-  `/v1/embeddings` по алгоритму `lexical.py` с Unicode-токенизатором и хэш-измерениями, ширина 1536;
-  `README.md`: это не стаб system-tests). Тест devstub: ru- и de-тексты S10/S11 дают разные векторы, повтор —
-  побайтно тот же.
-* Проверка: `go test ./internal/harness/replay/... && go test ./internal/harness/replay -run '^$'
-  -fuzz=FuzzEmbeddingRebatch -fuzztime=60s` (любое разбиение одних и тех же текстов на запросы даёт побитно
-  те же векторы); golden-тест текста diff промаха; тест «промах → 403, сервер не ретраит» с фейковым клиентом
-  (с `max_retries=3`); тест «клиент оборвал запрос в `record`» → прогон помечен битым, ответа в хранилище нет;
-  тест `--reply-order=reverse` на трёх одновременных запросах → порядок ответов 3,2,1.
+* What: `/v1/embeddings` with a key per text and response assembly per 14 §7.4 (base64 float32 as is;
+  when recording — one text per upstream request; a flag if the upstream returned decimal numbers); a miss in
+  `replay` → **HTTP 403** `{"error":{"type":"replay_miss",…}}` (the provider retries a 400; 14 §7.5) +
+  `misses.jsonl`; the nearest recording by the fingerprint `(endpoint, model, first 120 characters of system)` and
+  a unified diff (14 §7.6); `--llm-reply-delay` (chat only); `--reply-order=reverse|perm:<seed>` —
+  a deterministic perturbation: chat answers within a window of concurrent requests are returned in reverse arrival
+  order (or by a fixed permutation), to prove the D5 patches (P0.21); `--chat=deny` —
+  any chat request → 403 and a counter (for P0.25); in `record`, a client dropping the connection before the answer
+  (server timeout) marks the recording broken and fails the run, the answer is not stored; `/_ctl/session`,
+  `/_ctl/step`, `/_ctl/log`, `/_ctl/misses`, "LLM idle" for quiescence (14 §7.2, §7.7); a log
+  `seq, session, step, endpoint, key, occurrence, t_start, t_end, usage`; token totals for the spend
+  report; the upstream is set by a flag (`https://openrouter.ai/api/v1`, the key only in the proxy env, never in
+  recordings) or `harness/devstub`.
+* Input: 14 §7.2, §7.4–7.7; 08 §14.2.
+* Output: `internal/harness/replay` (embeddings, misses, control), `harness/devstub/` (~80 lines of Python:
+  `/v1/embeddings` with the `lexical.py` algorithm, a Unicode tokenizer and hash dimensions, width 1536;
+  `README.md`: this is not the system-tests stub). Devstub test: the ru and de texts of S10/S11 give different
+  vectors, a repeat gives byte-identical ones.
+* Check: `go test ./internal/harness/replay/... && go test ./internal/harness/replay -run '^$'
+  -fuzz=FuzzEmbeddingRebatch -fuzztime=60s` (any split of the same texts into requests gives bit-identical
+  vectors); a golden test of the miss diff text; a test "miss → 403, the server does not retry" with a fake client
+  (with `max_retries=3`); a test "client dropped the request in `record`" → the run is marked broken, no answer in
+  storage; a `--reply-order=reverse` test on three concurrent requests → answer order 3,2,1.
 
-### P0.6 `hsdump`, часть A: политика таблиц, метки, преобразования — CLOUD-OK, 1.5 д
+### P0.6 `hsdump`, part A: table policy, labels, transforms — CLOUD-OK, 1.5 d
 
-* Что: `harness/dump/tables.yaml` на все 30 таблиц 1.3.0 (неперечисленная таблица → ошибка) с политиками
-  exact / drained-empty / multiset / excluded (14 §8.1); извлечение через `pgx` в read-only транзакции;
-  уточнение меток по содержимому, префиксы `BK DOC E MU OBS MM PG DIR WH OP H`, `U?<n>` для чужих UUID
-  (14 §8.2); преобразования колонок (14 §8.3): `timestamptz` → `T0+<s>.<6>`, векторы → `vec<n>:<sha256 LE f32>`,
-  `jsonb` → JCS с метками внутри строк, `tsvector::text`, `worker_id` → `W`; `async_operations.error_message`
-  нормализуется до класса ошибки (07 F9: трассировки Python не воспроизводимы); `chunks.chunk_id` и id
-  документов с `retain_|file_` метятся; имена индексов `idx_mu_emb_*_<uid>` → метка банка (03 §7).
-* Вход: 14 §8.1–8.3; 03 §2, §7, §8; 07 F9; схема `docs/research/03-schema-public-1.3.0-dim1536.sql`.
-* Выход: `cmd/hsdump dump`, `internal/harness/dump`, `harness/dump/tables.yaml`.
-* Проверка: `go test ./internal/harness/dump/... -run 'Policy|Label|Transform'` на БД, созданной эталоном
-  (тест поднимает PG через `pgctl`, применяет схему из 03): тест полноты (`SELECT tablename FROM pg_tables
-  WHERE schemaname = <схема профиля>` = ключи `tables.yaml`; схема `harness` из P0.9 не дампится), golden-дамп
-  маленькой фикстуры.
+* What: `harness/dump/tables.yaml` for all 30 tables of 1.3.0 (an unlisted table → error) with the policies
+  exact / drained-empty / multiset / excluded (14 §8.1); extraction via `pgx` in a read-only transaction;
+  label refinement by content, prefixes `BK DOC E MU OBS MM PG DIR WH OP H`, `U?<n>` for foreign UUIDs
+  (14 §8.2); column transforms (14 §8.3): `timestamptz` → `T0+<s>.<6>`, vectors → `vec<n>:<sha256 LE f32>`,
+  `jsonb` → JCS with labels inside strings, `tsvector::text`, `worker_id` → `W`; `async_operations.error_message`
+  is normalized to the error class (07 F9: Python tracebacks are not reproducible); `chunks.chunk_id` and the ids
+  of documents with `retain_|file_` are labelled; index names `idx_mu_emb_*_<uid>` → bank label (03 §7).
+* Input: 14 §8.1–8.3; 03 §2, §7, §8; 07 F9; schema `docs/research/03-schema-public-1.3.0-dim1536.sql`.
+* Output: `cmd/hsdump dump`, `internal/harness/dump`, `harness/dump/tables.yaml`.
+* Check: `go test ./internal/harness/dump/... -run 'Policy|Label|Transform'` on a DB created by the reference
+  (the test starts PG via `pgctl` and applies the schema from 03): a completeness test (`SELECT tablename FROM pg_tables
+  WHERE schemaname = <profile schema>` = the keys of `tables.yaml`; the `harness` schema from P0.9 is not dumped),
+  a golden dump of a small fixture.
 
-### P0.7 `hsdump`, часть B: сравнитель и нормализатор ответов (H4) — CLOUD-OK, 1 д
+### P0.7 `hsdump`, part B: comparator and response normalizer (H4) — CLOUD-OK, 1 d
 
-* Что: `hsdump diff A B` — построчный diff JSONL по таблицам; `float_tol` (`|a-b| ≤ 1e-12·max(1,|a|)`) только
-  для перечисленных колонок; группы взаимозаменяемых строк сравниваются как мультимножества; вывод первых
-  8 различающихся компонент вектора; нормализатор ответов API (14 §8.4): списки по score — одинаковая длина и
-  порядок меток, score ≤ 1e-9, группы равных score (≤1e-12) как мультимножества; списки по времени с `id` —
-  последовательность групп; остальное точно. У каждой записи в `volatile`/`float_tol`/`excluded` обязательное
-  поле `reason`. **`hsdump diff` с откалиброванными политиками — единственный критерий равенства дампов** во
-  всех воротах (P0.19b, P0.21, G0.8, G0.9, G0.13): метки строк из групп взаимозаменяемых, равные по score
-  группы и колонки `float_tol` могут различаться в байтах при равенстве по сравнителю, поэтому sha256
-  `<table>.jsonl` воротами не служит. sha256 остаётся только для побайтно детерминированных артефактов
-  (промпты, golden'ы, схемы).
-* Вход: 14 §8.3–8.4, §12 H4; 05 §9 п.1, п.12.
-* Выход: `cmd/hsdump diff`, `internal/harness/dump/{differ,normalize}`.
-* Проверка: `go test ./internal/harness/dump -run TestDumpInvariance -count=1` — 1000 случайных перестановок
-  всех UUID + сдвиг всех времён на константу с переносом T0 → `hsdump diff` пуст, а для фикстуры без групп
-  взаимозаменяемых строк вывод побайтно тот же (H4);
-  `go test ./internal/harness/dump -run TestReasonsPresent` — пустой `reason` валит тест.
+* What: `hsdump diff A B` — a row-by-row JSONL diff per table; `float_tol` (`|a-b| ≤ 1e-12·max(1,|a|)`) only
+  for listed columns; groups of interchangeable rows are compared as multisets; output of the first
+  8 differing vector components; the API response normalizer (14 §8.4): lists by score — the same length and
+  label order, score ≤ 1e-9, groups of equal score (≤1e-12) as multisets; lists by time with `id` —
+  a sequence of groups; the rest exact. Every entry in `volatile`/`float_tol`/`excluded` has a mandatory
+  `reason` field. **`hsdump diff` with calibrated policies is the only equality criterion for dumps** in
+  all gates (P0.19b, P0.21, G0.8, G0.9, G0.13): row labels from groups of interchangeable rows, equal-score
+  groups and `float_tol` columns may differ in bytes while equal under the comparator, so the sha256 of
+  `<table>.jsonl` does not serve as a gate. sha256 remains only for byte-deterministic artifacts
+  (prompts, goldens, schemas).
+* Input: 14 §8.3–8.4, §12 H4; 05 §9 item 1, item 12.
+* Output: `cmd/hsdump diff`, `internal/harness/dump/{differ,normalize}`.
+* Check: `go test ./internal/harness/dump -run TestDumpInvariance -count=1` — 1000 random permutations of
+  all UUIDs + a shift of all times by a constant with T0 moved → `hsdump diff` is empty, and for a fixture without
+  groups of interchangeable rows the output is byte-identical (H4);
+  `go test ./internal/harness/dump -run TestReasonsPresent` — an empty `reason` fails the test.
 
-### P0.8 Сценарии, тишина, сравнение прогонов — CLOUD-OK, 2 д
+### P0.8 Scenarios, quiescence, run comparison — CLOUD-OK, 2 d
 
-* Что: формат сценария YAML (шаги `http`, `advance_clock`, `advance_clock_past_retry`, `wait_quiescent`,
-  `restart_server` (с переопределением env, напр. `WORKER_ENABLED=false`), `analyze`, `dump`, `invariants`;
-  14 §11); тишина = нет запросов в прокси 300 мс **и** нет `pending/processing` в `async_operations` **и**
-  счётчики строк всех таблиц не менялись два опроса подряд (14 §7.7). Семантика точного режима:
-  * после **каждого мутирующего** `http`-шага (`POST/PUT/PATCH/DELETE`) `hsrun` сам ждёт тишину, иначе recall
-    следующего шага гонится с фоновым retain/консолидацией, а два append к одному документу сворачиваются или
-    нет в зависимости от 50-мс опроса (07 §3.2, §3.7; 04 §9.2, §10 #16); отключается только явным
-    `quiesce: false` у шага (для сценариев свёртки, см. P0.14 S15b);
-  * строка `pending` с `next_retry_at` > времени файла часов — немедленный отказ с `operation`, `error_message`,
-    `retry_count` (под замороженными часами она не созреет никогда: `RetryTaskAt` консолидации без потолка,
-    defer append-конфликта и backpressure, ретраи поллера без `WORKER_MAX_RETRIES`; 07 §3.5, §4.2–4.3, F8);
-    сценарий, проверяющий ретраи, делает `advance_clock_past_retry` — сдвиг часов до `max(next_retry_at)+1 с`;
-  * приёмник вебхуков: `hsrun` слушает `127.0.0.1:<port>`, профиль ставит
-    `WEBHOOK_ALLOWED_HOSTS=127.0.0.1`, доставленные тела пишутся в `webhooks.jsonl` шага и сравниваются как
-    ответы (14 §7.1);
-  сохранение `{request,status,body}` каждого шага; `hsrun run`, `hsrun repeat --runs N`, `hsrun compare` с отчётом
-  (промахи, мультимножество запросов по шагам, `hsdump diff`, diff ответов и вебхуков). Первый сквозной прогон
-  на профиле `exact-mock` с двумя игрушечными сценариями.
-* Вход: 14 §7.1, §7.7, §11, §12 H5–H6; 07 §3.2, §3.5, §3.7, §4.2–4.3; 13 §1.3 («settling»).
-* Выход: `internal/harness/scenario`, подкоманды `hsrun`, `corpus/smoke/{S00-bank,S01-retain-recall}.yaml`.
-* Проверка: `go run ./cmd/hsrun repeat --runs 3 --profile exact-mock --scenario corpus/smoke/S01-retain-recall.yaml
-  --out runs/smoke` → код 0, `runs/smoke/report.json` содержит `identical: true`, `misses: 0` (S01 содержит шаг
-  `restart_server`, чтобы путь стартовых проб был пройден до записи); тест «строка с будущим `next_retry_at`» →
-  `hsrun` падает за < 5 с с именем операции; тест приёмника вебхуков на фейковой доставке.
+* What: a YAML scenario format (steps `http`, `advance_clock`, `advance_clock_past_retry`, `wait_quiescent`,
+  `restart_server` (with an env override, e.g. `WORKER_ENABLED=false`), `analyze`, `dump`, `invariants`;
+  14 §11); quiescence = no requests in the proxy for 300 ms **and** no `pending/processing` in `async_operations` **and**
+  the row counts of all tables unchanged for two polls in a row (14 §7.7). Exact-mode semantics:
+  * after **every mutating** `http` step (`POST/PUT/PATCH/DELETE`) `hsrun` waits for quiescence itself; otherwise the
+    next step's recall races with background retain/consolidation, and two appends to one document are merged or
+    not depending on the 50 ms poll (07 §3.2, §3.7; 04 §9.2, §10 #16); disabled only by an explicit
+    `quiesce: false` on the step (for merge scenarios, see P0.14 S15b);
+  * a `pending` row with `next_retry_at` > the clock file time — immediate failure with `operation`, `error_message`,
+    `retry_count` (under a frozen clock it never matures: consolidation `RetryTaskAt` without a ceiling,
+    append-conflict defer and backpressure, poller retries without `WORKER_MAX_RETRIES`; 07 §3.5, §4.2–4.3, F8);
+    a scenario that checks retries uses `advance_clock_past_retry` — moving the clock to `max(next_retry_at)+1 s`;
+  * webhook receiver: `hsrun` listens on `127.0.0.1:<port>`, the profile sets
+    `WEBHOOK_ALLOWED_HOSTS=127.0.0.1`, delivered bodies are written to the step's `webhooks.jsonl` and compared like
+    responses (14 §7.1);
+  saving `{request,status,body}` of every step; `hsrun run`, `hsrun repeat --runs N`, `hsrun compare` with a report
+  (misses, multiset of requests per step, `hsdump diff`, diff of responses and webhooks). The first end-to-end run
+  on the `exact-mock` profile with two toy scenarios.
+* Input: 14 §7.1, §7.7, §11, §12 H5–H6; 07 §3.2, §3.5, §3.7, §4.2–4.3; 13 §1.3 ("settling").
+* Output: `internal/harness/scenario`, `hsrun` subcommands, `corpus/smoke/{S00-bank,S01-retain-recall}.yaml`.
+* Check: `go run ./cmd/hsrun repeat --runs 3 --profile exact-mock --scenario corpus/smoke/S01-retain-recall.yaml
+  --out runs/smoke` → exit code 0, `runs/smoke/report.json` contains `identical: true`, `misses: 0` (S01 contains a
+  `restart_server` step, so that the startup probe path is exercised before recording); a test "row with a future
+  `next_retry_at`" → `hsrun` fails in < 5 s with the operation name; a webhook receiver test on a fake delivery.
 
-### P0.9 SQL-инварианты и журнал переходов — CLOUD-OK, 1.5 д
+### P0.9 SQL invariants and the transition log — CLOUD-OK, 1.5 d
 
-* Что: `harness/sql/invariants/*.sql`, каждый файл — один запрос, «зелёный» = 0 строк; раннер
-  `hsrun invariants --url … [--phase after-quiescence]` в `BEGIN READ ONLY … ROLLBACK`. Набор:
-  * очередь I1–I9 (07 §12; I2 только для `pending`, 17 F9; I9 только после тишины);
-  * концы связей существуют и в том же банке; временные веса ∈ [0.3,1]; семантические ∈ [0.7,1];
-    `caused_by` = 1.0 (04 §13 п.4; 03 §13);
-  * самоссылки: нет для `temporal`/`causal`/`entity`; для `semantic` — **ровно одна на каждую не-observation
-    единицу** (поведение оригинала, 17 F4, 04 §8.3; D12 — повторяем, кандидат на исправление);
-  * источники наблюдений существуют и в том же банке; `proof_count = cardinality(DISTINCT source_memory_ids)`,
-    без дублей (06 §4.3, 17 §3.7);
-  * `vector_dims(embedding)` = размерность профиля (1536); `chunk_index` документа = 0..n−1; `chunk_id` единицы
-    указывает на чанк того же документа; `unit_entities` → сущности того же банка (04 §13 п.4);
-  * у каждого банка ровно 3 индекса `idx_mu_emb_*` с верным предикатом, если `VECTOR_INDEX_MIN_ROWS=0`
-    (03 §11 п.10); наличие FK `invalidated_mu_document_fkey` только в первой схеме (03 §5.3) — информационный;
-  * `documents.content_hash = sha256(_sanitize_text(original_text))` — помечен `verify-first` (04 §13 п.4);
-  * нет межсхемных ссылок (бриф, уровень 6; system-tests используют несколько `DATABASE_SCHEMA`, 13 §1.5 п.2):
-    id в `uuid`/`uuid[]`/`jsonb`-колонках схемы A (`source_memory_ids`, `result_metadata.document_ids` и т.п.)
-    разрешаются внутри A; запускается для каждой схемы с таблицами Hindsight;
-  * только для точных прогонов после тишины: нет `pending` с `next_retry_at` в будущем относительно файла часов.
-  `harness/sql/status_log_trigger.sql` — в отдельной схеме `harness`: таблица `harness._status_log`, функция и
-  триггер `AFTER UPDATE OF status OR DELETE` на `async_operations` пишут
-  `(operation_id, old.status, new.status, task_payload IS NULL)`, только в БД стенда; схема `harness`
-  исключена из `hsdump` и из сравнений `pg_dump --schema-only` (C23 снимает схему до установки триггера или
-  с `--exclude-schema=harness`; сам триггер на таблице исключается из сравнения по имени `harness_*`);
-  проверка допустимого множества переходов из 07 §6 (звёздочные — только для родителей без payload).
-* Вход: 07 §6, §12; 03 §11 п.10, §13; 04 §13 п.4; 06 §4.3; 13 §1.5; 17 F4, F9, §3.7.
-* Выход: `harness/sql/**`, `internal/harness/invariants`, шаг `invariants` в сценариях.
-* Проверка: `go test ./internal/harness/invariants/...` — для каждого инварианта есть позитивная и
-  негативная фикстура (вставка нарушающей строки → ровно 1 строка в результате; для межсхемного — две схемы
-  со ссылкой из одной в другую); триггер ловит запрещённый переход `cancelled→processing`; `hsdump` на БД с
-  установленным триггером проходит тест полноты.
+* What: `harness/sql/invariants/*.sql`, each file is one query, "green" = 0 rows; the runner
+  `hsrun invariants --url … [--phase after-quiescence]` in `BEGIN READ ONLY … ROLLBACK`. The set:
+  * queue I1–I9 (07 §12; I2 only for `pending`, 17 F9; I9 only after quiescence);
+  * link ends exist and are in the same bank; temporal weights ∈ [0.3,1]; semantic ∈ [0.7,1];
+    `caused_by` = 1.0 (04 §13 item 4; 03 §13);
+  * self-links: none for `temporal`/`causal`/`entity`; for `semantic` — **exactly one per non-observation
+    unit** (behaviour of the original, 17 F4, 04 §8.3; D12 — reproduce, fix candidate);
+  * observation sources exist and are in the same bank; `proof_count = cardinality(DISTINCT source_memory_ids)`,
+    no duplicates (06 §4.3, 17 §3.7);
+  * `vector_dims(embedding)` = the profile dimension (1536); a document's `chunk_index` = 0..n−1; a unit's `chunk_id`
+    points to a chunk of the same document; `unit_entities` → entities of the same bank (04 §13 item 4);
+  * every bank has exactly 3 `idx_mu_emb_*` indexes with the correct predicate if `VECTOR_INDEX_MIN_ROWS=0`
+    (03 §11 item 10); the FK `invalidated_mu_document_fkey` present only in the first schema (03 §5.3) — informational;
+  * `documents.content_hash = sha256(_sanitize_text(original_text))` — marked `verify-first` (04 §13 item 4);
+  * no cross-schema references (brief, level 6; system-tests use several `DATABASE_SCHEMA`, 13 §1.5 item 2):
+    ids in `uuid`/`uuid[]`/`jsonb` columns of schema A (`source_memory_ids`, `result_metadata.document_ids`, etc.)
+    resolve within A; runs for every schema with Hindsight tables;
+  * only for exact runs after quiescence: no `pending` with `next_retry_at` in the future relative to the clock file.
+  `harness/sql/status_log_trigger.sql` — in a separate `harness` schema: the table `harness._status_log`, a function and
+  a trigger `AFTER UPDATE OF status OR DELETE` on `async_operations` write
+  `(operation_id, old.status, new.status, task_payload IS NULL)`, only in the harness DB; the `harness` schema
+  is excluded from `hsdump` and from the `pg_dump --schema-only` comparisons (C23 captures the schema before the
+  trigger is installed or with `--exclude-schema=harness`; the trigger on the table itself is excluded from the
+  comparison by the name `harness_*`); a check of the allowed set of transitions from 07 §6 (the starred ones —
+  only for parents without a payload).
+* Input: 07 §6, §12; 03 §11 item 10, §13; 04 §13 item 4; 06 §4.3; 13 §1.5; 17 F4, F9, §3.7.
+* Output: `harness/sql/**`, `internal/harness/invariants`, the `invariants` step in scenarios.
+* Check: `go test ./internal/harness/invariants/...` — every invariant has a positive and a
+  negative fixture (inserting a violating row → exactly 1 row in the result; for the cross-schema one — two schemas
+  with a reference from one into the other); the trigger catches the forbidden transition `cancelled→processing`;
+  `hsdump` on a DB with the trigger installed passes the completeness test.
 
-### P0.10 Извлечение промптов — CLOUD-OK, 1 д
+### P0.10 Prompt extraction — CLOUD-OK, 1 d
 
-* Что: `tools/prompts/extract.py` (в `$REF_PY`): ручной `prompts/manifest.yaml` (`id`, `python`, `kind`
-  ∈ literal | pyformat-template | fragment, `slots`, `source`); вычисление значений (не копирование исходника:
-  продолжения строк, `\\n`, f-строки уровня модуля, `.replace`; 09 §6 п.1) → `prompts/<area>/<id>.txt` без
-  добавочного перевода строки; `prompts/manifest.lock.json` (sha256, длина, слоты); AST-проверка полноты по
-  модулям из 09 §5.1 п.4 (строковые константы и литералы ≥ 200 байт вне манифеста и вне `ignore`-списка с
-  причиной → ошибка); дампы `get_reflect_tools(...)` по всем комбинациям флагов → `prompts/reflect/tools/*.json`
-  (`indent=1`, `ensure_ascii=False`; 09 §5.1 п.5). MCP-тексты (описания инструментов, `_EDIT_DOC`,
-  `_INVALIDATE_DOC`) — тот же манифест, область `mcp` (09 §2.5).
-* Вход: 09 §2, §3, §5.1, §6; 02.
-* Выход: `tools/prompts/extract.py`, `prompts/**`.
-* Проверка: `$REF_PY -I tools/prompts/extract.py --check` → код 0 (lock совпадает с файлами, 0 непокрытых
-  литералов); повторный запуск `extract.py` не меняет ни байта (`git diff --exit-code prompts/`); в
-  `prompts/` есть 11 якорных фраз system-tests (09 §4) — `grep -rF` по списку из `steps.py`.
+* What: `tools/prompts/extract.py` (in `$REF_PY`): a hand-written `prompts/manifest.yaml` (`id`, `python`, `kind`
+  ∈ literal | pyformat-template | fragment, `slots`, `source`); computing the values (not copying the source:
+  line continuations, `\\n`, module-level f-strings, `.replace`; 09 §6 item 1) → `prompts/<area>/<id>.txt` without
+  an added trailing newline; `prompts/manifest.lock.json` (sha256, length, slots); an AST completeness check over the
+  modules from 09 §5.1 item 4 (string constants and literals ≥ 200 bytes outside the manifest and outside the
+  `ignore` list with a reason → error); dumps of `get_reflect_tools(...)` for all flag combinations →
+  `prompts/reflect/tools/*.json` (`indent=1`, `ensure_ascii=False`; 09 §5.1 item 5). MCP texts (tool descriptions,
+  `_EDIT_DOC`, `_INVALIDATE_DOC`) — the same manifest, area `mcp` (09 §2.5).
+* Input: 09 §2, §3, §5.1, §6; 02.
+* Output: `tools/prompts/extract.py`, `prompts/**`.
+* Check: `$REF_PY -I tools/prompts/extract.py --check` → exit code 0 (the lock matches the files, 0 uncovered
+  literals); rerunning `extract.py` changes not a single byte (`git diff --exit-code prompts/`);
+  `prompts/` contains the 11 system-tests anchor phrases (09 §4) — `grep -rF` over the list from `steps.py`.
 
-### P0.11 Матрица golden-рендеров — CLOUD-OK, 1.5 д
+### P0.11 Golden-render matrix — CLOUD-OK, 1.5 d
 
-* Что: `testdata/prompts/cases.jsonl` (~400 случаев по матрице 09 §5.2: retain-режимы × causal × optional
-  dims × labels × язык × миссия со скобками/юникодом/пробелами × event_date × metadata × context ×
-  соседи; consolidation 0/1/n наблюдений, ёмкость, часовые пояса; reflect F.TOOLS все флаги × бюджеты ×
-  директивы × диспозиция; delta с обрезкой реальным токенайзером; re-ask, `tools_via_schema`
-  `as_text_messages`/`turn_request`); `tools/prompts/render_goldens.py` рендерит реальными билдерами, часы
-  закреплены подменой `reflect.prompts.datetime` (не libfaketime; 09 §5.2) → `testdata/prompts/golden/<builder>/<n>.out`
-  (сырые байты; списки сообщений — канонический JSON); ожидаемые исключения (`KeyError` у `{{{c}}}`, 09 §6 п.2)
-  записываются как `{"error_class": …}`.
-* Вход: 09 §3, §5.2, §6 (все пункты); 08 §2.6, §14.3 п.4.
-* Выход: `tools/prompts/render_goldens.py`, `testdata/prompts/**`.
-* Проверка: `$REF_PY -I tools/prompts/render_goldens.py --check` дважды подряд → код 0, файлы побайтно те же;
-  `jq -s length testdata/prompts/cases.jsonl` ≥ 380; отчёт покрытия: каждый билдер из 09 §5.2 имеет ≥ 1 случай,
-  каждый флаг матрицы встречается в обоих значениях.
+* What: `testdata/prompts/cases.jsonl` (~400 cases over the 09 §5.2 matrix: retain modes × causal × optional
+  dims × labels × language × mission with braces/Unicode/spaces × event_date × metadata × context ×
+  neighbours; consolidation with 0/1/n observations, capacity, time zones; reflect F.TOOLS all flags × budgets ×
+  directives × disposition; delta with truncation by the real tokenizer; re-ask, `tools_via_schema`
+  `as_text_messages`/`turn_request`); `tools/prompts/render_goldens.py` renders with the real builders, the clock
+  pinned by substituting `reflect.prompts.datetime` (not libfaketime; 09 §5.2) → `testdata/prompts/golden/<builder>/<n>.out`
+  (raw bytes; message lists — canonical JSON); expected exceptions (`KeyError` for `{{{c}}}`, 09 §6 item 2)
+  are written as `{"error_class": …}`.
+* Input: 09 §3, §5.2, §6 (all items); 08 §2.6, §14.3 item 4.
+* Output: `tools/prompts/render_goldens.py`, `testdata/prompts/**`.
+* Check: `$REF_PY -I tools/prompts/render_goldens.py --check` twice in a row → exit code 0, files byte-identical;
+  `jq -s length testdata/prompts/cases.jsonl` ≥ 380; a coverage report: every builder from 09 §5.2 has ≥ 1 case,
+  every matrix flag occurs with both values.
 
-### P0.12 Golden'ы схем, инструментов, MCP — CLOUD-OK, 1 д
+### P0.12 Goldens of schemas, tools, MCP — CLOUD-OK, 1 d
 
-* Что: `tools/schemas/dump_schemas.py`: для каждой модели ответа LLM и её варианта (схема извлечения retain
-  по режиму/causal/pattern/optional dims/labels; consolidation; reflect `done` с алиасами; delta/retraction ops;
-  structured output) — `strict_json_schema`, `provider_json_schema` и текст `indent=2` мягкого пути
-  (08 §8, §14.3 п.1; 04 §13 п.2) → `testdata/schemas/**`; MCP `tools/list` (multi/single/kb) и `initialize` с
-  прод-версиями fastmcp 4.2.6 / mcp 2.3.0 на работающем эталоне (нужен сервер из P0.3) в **двух вариантах**:
-  прод по умолчанию (knowledge banks включены, 49 инструментов на multi; 17 §1) → `testdata/mcp/prod/*.wire.json`
-  и `ENABLE_KB=false` → `testdata/mcp/kb-off/*.wire.json`; diff обоих против `docs/research/02-mcp-goldens/`
-  (сняты на 3.4.11/1.30.0; 17 F1). Контрактом Go вариант `kb-off` становится только вместе со строкой H-11
-  («KB-инструменты MCP скрыты в Go»).
-* Вход: 08 §8, §14.3; 04 §13 п.2; 02; 17 F1.
-* Выход: `tools/schemas/dump_schemas.py`, `testdata/schemas/**`, `testdata/mcp/**`, раздел MCP в
+* What: `tools/schemas/dump_schemas.py`: for each LLM response model and its variant (retain extraction schema
+  by mode/causal/pattern/optional dims/labels; consolidation; reflect `done` with aliases; delta/retraction ops;
+  structured output) — `strict_json_schema`, `provider_json_schema` and the `indent=2` text of the soft path
+  (08 §8, §14.3 item 1; 04 §13 item 2) → `testdata/schemas/**`; MCP `tools/list` (multi/single/kb) and `initialize` with
+  the prod versions fastmcp 4.2.6 / mcp 2.3.0 on the running reference (needs the server from P0.3) in **two variants**:
+  the prod default (knowledge banks on, 49 tools on multi; 17 §1) → `testdata/mcp/prod/*.wire.json`
+  and `ENABLE_KB=false` → `testdata/mcp/kb-off/*.wire.json`; a diff of both against `docs/research/02-mcp-goldens/`
+  (captured on 3.4.11/1.30.0; 17 F1). The `kb-off` variant becomes a Go contract only together with row H-11
+  ("MCP KB tools hidden in Go").
+* Input: 08 §8, §14.3; 04 §13 item 2; 02; 17 F1.
+* Output: `tools/schemas/dump_schemas.py`, `testdata/schemas/**`, `testdata/mcp/**`, the MCP section in
   `docs/research/18-phase0-checks.md` (C4).
-* Проверка: `$REF_PY -I tools/schemas/dump_schemas.py --check` дважды → побайтно то же; число вариантов
-  схем извлечения = произведение осей матрицы из 04 §13 п.2 (скрипт печатает и сверяет).
+* Check: `$REF_PY -I tools/schemas/dump_schemas.py --check` twice → byte-identical; the number of extraction schema
+  variants = the product of the matrix axes from 04 §13 item 2 (the script prints and checks it).
 
-### P0.13 Python-оракул `pyoracle` и Go-клиент — CLOUD-OK, 1.5 д
+### P0.13 The Python oracle `pyoracle` and the Go client — CLOUD-OK, 1.5 d
 
-* Что: `tools/pyoracle/server.py` (запуск `$REF_PY -I tools/pyoracle/server.py`, протокол JSON-lines:
-  `{"id","fn","args"}` → `{"id","ok","result"}` | `{"id","ok":false,"error_class","error_msg"}`), реестр
-  функций для D2: **pyfmt** (`str.format` с классами ошибок, `escape_for_prompt`, `repr`, `strip`/`isspace`,
-  `splitlines`, срез по code point, `isoformat` варианты, `fromisoformat`, подмножество `strftime`, `round`,
-  `str(float)`, `title`), **pyjson** (`json.dumps` во всех режимах из 09 §6 п.4, `default=str`,
-  `model_dump_json` для `StructuredDocument`), **pyre** (`re`/`regex` match/findall/sub, классы `\w \b \d \s`
-  по code point, `lower`/`casefold`), **tokenizer** (toktok `count`/`truncate` o200k_base), **render**
-  (билдеры промптов по имени, 09 §5.2), **mock** (`_build_mock_facts`, `_build_mock_consolidation`,
-  `_compliant_tool_call`; 08 §14.3 п.3). Генератор семян `tools/pyoracle/seeds.py` → `testdata/oracle/seeds/*.jsonl`
-  (CJK, emoji/ZWJ, комбинирующие, `İ ß ς`, NBSP, `\x1c-\x1f`, `\x85`, U+2028/2029, фигурные скобки; без
-  одиночных суррогатов — 09 §5.2, отклонение). `internal/harness/oracle`: пул процессов, таймаут, проброс
-  классов ошибок.
-* Вход: 09 §5.2, §6; 04 §11; 05 §11 п.1; 08 §14.3; D2.
-* Выход: `tools/pyoracle/**`, `internal/harness/oracle`, `testdata/oracle/seeds/**`.
-* Проверка: `$REF_PY -I tools/pyoracle/selftest.py` (каждая функция реестра отвечает на свои семена,
-  включая ожидаемые ошибки) и `go test ./internal/harness/oracle -run TestRoundTrip` (10 000 вызовов,
-  0 сбоев протокола, перезапуск упавшего процесса). Сюда же проверка C19: `strftime('%Y')`/`'%B %d %Y'` для
-  года < 1000 — результат пишется в `18-phase0-checks.md` (04 §14 вопрос 7).
+* What: `tools/pyoracle/server.py` (run as `$REF_PY -I tools/pyoracle/server.py`, JSON-lines protocol:
+  `{"id","fn","args"}` → `{"id","ok","result"}` | `{"id","ok":false,"error_class","error_msg"}`), a function
+  registry for D2: **pyfmt** (`str.format` with error classes, `escape_for_prompt`, `repr`, `strip`/`isspace`,
+  `splitlines`, slicing by code point, `isoformat` variants, `fromisoformat`, a subset of `strftime`, `round`,
+  `str(float)`, `title`), **pyjson** (`json.dumps` in all modes from 09 §6 item 4, `default=str`,
+  `model_dump_json` for `StructuredDocument`), **pyre** (`re`/`regex` match/findall/sub, classes `\w \b \d \s`
+  per code point, `lower`/`casefold`), **tokenizer** (toktok `count`/`truncate` o200k_base), **render**
+  (prompt builders by name, 09 §5.2), **mock** (`_build_mock_facts`, `_build_mock_consolidation`,
+  `_compliant_tool_call`; 08 §14.3 item 3). A seed generator `tools/pyoracle/seeds.py` → `testdata/oracle/seeds/*.jsonl`
+  (CJK, emoji/ZWJ, combining marks, `İ ß ς`, NBSP, `\x1c-\x1f`, `\x85`, U+2028/2029, curly braces; no
+  lone surrogates — 09 §5.2, a deviation). `internal/harness/oracle`: process pool, timeout, propagation of
+  error classes.
+* Input: 09 §5.2, §6; 04 §11; 05 §11 item 1; 08 §14.3; D2.
+* Output: `tools/pyoracle/**`, `internal/harness/oracle`, `testdata/oracle/seeds/**`.
+* Check: `$REF_PY -I tools/pyoracle/selftest.py` (every registry function answers its seeds,
+  including the expected errors) and `go test ./internal/harness/oracle -run TestRoundTrip` (10,000 calls,
+  0 protocol failures, restart of a crashed process). Check C19 belongs here too: `strftime('%Y')`/`'%B %d %Y'` for
+  a year < 1000 — the result is written to `18-phase0-checks.md` (04 §14 question 7).
 
-### P0.14 Корпус: синтетика ru/de/en, прод-путь D10 и срез LoCoMo — CLOUD-OK, 3 д
+### P0.14 Corpus: ru/de/en synthetics, the D10 prod path and a LoCoMo slice — CLOUD-OK, 3 d
 
-* Что: сценарии YAML в `corpus/synthetic/` и `corpus/locomo/` (тексты вымышленные, без реальных имён).
-  Правила точного режима (14 §9): один документ на вызов retain (кроме сценариев, которые проверяют именно
-  пакет); всегда `event_date` и `query_timestamp`, кроме строк про отсутствующую дату; всегда `types` в recall;
-  нет повторяющихся текстов в банке. Форма запросов как у Hermes 1.2.4 (17 §2, F5): retain async +
-  `update_mode` `replace|append`, `observation_scopes:"shared"`, `event_date` со сдвигом `+01:00`, строковые
-  `metadata`, теги `kind:id`; recall `types=observation,world`, `budget=mid`, `max_tokens=4096`; reflect
+* What: YAML scenarios in `corpus/synthetic/` and `corpus/locomo/` (fictional texts, no real names).
+  Exact-mode rules (14 §9): one document per retain call (except scenarios that test a batch
+  specifically); always `event_date` and `query_timestamp`, except rows about a missing date; always `types` in recall;
+  no repeated texts in a bank. Request shape as in Hermes 1.2.4 (17 §2, F5): retain async +
+  `update_mode` `replace|append`, `observation_scopes:"shared"`, `event_date` with a `+01:00` offset, string
+  `metadata`, tags `kind:id`; recall `types=observation,world`, `budget=mid`, `max_tokens=4096`; reflect
   `budget=mid`.
-  **Тела шагов Hermes-пути не пишутся руками.** `tools/sdkcapture/` в отдельном `.venv-client` с
-  `hindsight-client==1.3.0` (PyPI, как у Hermes; 17 §2) вызывает `aretain_batch`/`arecall`/`areflect`/
-  `get_operation_status`/`retry_operation` с аргументами плагина 1.2.4 (исходник с коммита f14cc1eb5; 15) против
-  `hsrun capture` (записывает метод, путь, заголовки без авторизации, сырые байты тела) → `corpus/sdk-bodies/*.json`;
-  шаги с тегом `hermes: true` ссылаются на эти тела (с подстановкой текста/даты в заранее отмеченные поля),
-  потому что SDK шлёт явные `null` внутри `include`, а отсутствие vs `null` меняет умолчания сервера (01,
-  дайджест HIGH RISK).
-  Сценарии:
-  * S10 ru, S11 de, S12 en — короткие документы с относительными датами в тексте («позавчера», «letzten
-    Dienstag»), умлауты, кириллица в именах сущностей (05 §9; 13 §1.3 — system-tests ru/de не покрывают);
-  * S13 документ > 3000 code points (3+ чанка, 04 §9.1); S14 JSON-массив реплик (как seed-документ прода:
-    34 чанка по репликам, 17 §3.5);
-  * S15a append ×2 к одному документу с тишиной между ними (без свёртки; 17 F5); S15b детерминированная
-    свёртка: `restart_server` с `WORKER_ENABLED=false`, два append (`quiesce: false`), `restart_server` с
-    воркером → оба `pending` сворачиваются при захвате (07 §3.7, `fold.py`); S16 одна сущность под несколькими
-    именами в одном и в разных retain (04 §13 п.3); S17 теги и области консолидации, явный запуск консолидации;
-  * S18 продвижение часов на 3 дня между retain и recall (рекенси, окна времени); S19 повторный retain того же
-    тела (no-op) и правка хвоста (delta; 04 §9.3); S20 reflect ×2 (D10; в проде 0 вызовов — 17 F6);
-  * S21+ — остальные строки 04 §13 п.3: документ > 10 000 токенов (под-пакеты, `full_document_body`); JSONL;
-    пакет из нескольких элементов без `document_id` и со смешанными id; append JSON-массива; append ×N со
-    свёрткой (как S15b, N=4); вставка в начало (все чанки меняются); усечение (чанки удаляются); правка только
-    metadata/тегов; `reprocess_document`; сущности вызывающего при `resolve_entities=false`; «John Smith»/«Jane
-    Smith»; «Room 101»/«Room 102»; турецкая `İ`; имя > 512 символов; `event_date` отсутствует / `null` / наивная /
-    с поясом; факты без дат; `metadata` с нестроковыми значениями;
-  * S30 прод-путь D10 целиком: проба версии (`/v1/version` → `/version` → `/api/version`, как плагин; 15, 17 §2),
-    async retain, опрос статуса операции, принудительный сбой — `hsreplay` по директиве шага отдаёт на один
-    ключ чата ошибку 500 нужное число раз (запись `injected_error` в хранилище, воспроизводится так же),
-    операция падает → `retry_operation` → успех; затем recall и reflect;
-  * `corpus/queries/synthetic.yaml` — ≥ 60 recall-запросов ru/de/en, часть с датами.
-  * LoCoMo: `reference/hindsight-api-slim/tests/fixtures/locomo_conversation_sample.json` (13 §7; один
-    разговор, 218 KB) → срез: первые 6 сессий, одна сессия = один документ с датой сессии как `event_date`,
-    вопросы `qa`, относящиеся к этим сессиям, → recall-запросы; атрибуция CC BY-NC 4.0 в `NOTICE.md` (15).
-* Вход: бриф «Corpus»; 01 (null в `include`); 04 §9, §10 #16, §13 п.3; 05 §9; 07 §3.7; 13 §1.3, §7; 14 §9;
-  15 (лицензии, плагин 1.2.4); 17 §2, F5, F6, §3.5.
-* Выход: `corpus/{synthetic,locomo,queries,sdk-bodies}/**`, `tools/sdkcapture/`, `corpus/README.md` (правила
-  корпуса, семантика автотишины, S15a/S15b).
-* Проверка: `go run ./cmd/hsrun lint-corpus corpus/` (схема YAML, правила точного режима, отсутствие
-  дублей текста, наличие `types`/`event_date`/`query_timestamp` там, где строка их не исключает; шаги
-  `hermes: true` побайтно равны захваченному телу SDK после подстановки) → код 0; таблица покрытия: каждая
-  строка 04 §13 п.3, кроме «concurrent append conflict» (только прод-режим), имеет сценарий; прогон всех
-  сценариев на `exact-mock` → `hsrun repeat --runs 2` даёт пустой `hsdump diff`; в S15b свёртка
-  подтверждена (одна задача retain на два append).
+  **The Hermes-path step bodies are not written by hand.** `tools/sdkcapture/` in a separate `.venv-client` with
+  `hindsight-client==1.3.0` (PyPI, as Hermes uses; 17 §2) calls `aretain_batch`/`arecall`/`areflect`/
+  `get_operation_status`/`retry_operation` with the arguments of plugin 1.2.4 (source from commit f14cc1eb5; 15) against
+  `hsrun capture` (records the method, path, headers without authorization, raw body bytes) → `corpus/sdk-bodies/*.json`;
+  steps tagged `hermes: true` refer to these bodies (with text/date substituted into pre-marked fields),
+  because the SDK sends explicit `null` inside `include`, and absent vs `null` changes the server defaults (01,
+  digest HIGH RISK).
+  Scenarios:
+  * S10 ru, S11 de, S12 en — short documents with relative dates in the text (`позавчера`, `letzten
+    Dienstag`), umlauts, Cyrillic in entity names (05 §9; 13 §1.3 — system-tests do not cover ru/de);
+  * S13 a document > 3000 code points (3+ chunks, 04 §9.1); S14 a JSON array of utterances (like the prod seed document:
+    34 chunks by utterance, 17 §3.5);
+  * S15a append ×2 to one document with quiescence between them (no merging; 17 F5); S15b deterministic
+    merging: `restart_server` with `WORKER_ENABLED=false`, two appends (`quiesce: false`), `restart_server` with the
+    worker → both `pending` are merged on claim (07 §3.7, `fold.py`); S16 one entity under several
+    names in one retain and in different retains (04 §13 item 3); S17 tags and consolidation scopes, an explicit
+    consolidation run;
+  * S18 moving the clock 3 days between retain and recall (recency, time windows); S19 repeated retain of the same
+    body (no-op) and an edit of the tail (delta; 04 §9.3); S20 reflect ×2 (D10; 0 calls in prod — 17 F6);
+  * S21+ — the remaining rows of 04 §13 item 3: a document > 10,000 tokens (sub-batches, `full_document_body`); JSONL;
+    a batch of several items without `document_id` and with mixed ids; append of a JSON array; append ×N with
+    merging (like S15b, N=4); an insertion at the start (all chunks change); truncation (chunks are deleted); an edit of
+    metadata/tags only; `reprocess_document`; caller-supplied entities with `resolve_entities=false`; "John Smith"/"Jane
+    Smith"; "Room 101"/"Room 102"; Turkish `İ`; a name > 512 characters; `event_date` absent / `null` / naive /
+    with a zone; facts without dates; `metadata` with non-string values;
+  * S30 the whole D10 prod path: version probe (`/v1/version` → `/version` → `/api/version`, as the plugin does; 15, 17 §2),
+    async retain, polling the operation status, a forced failure — on a step directive `hsreplay` returns a 500 error
+    for one chat key the required number of times (an `injected_error` record in storage, replayed the same way),
+    the operation fails → `retry_operation` → success; then recall and reflect;
+  * `corpus/queries/synthetic.yaml` — ≥ 60 ru/de/en recall queries, some with dates.
+  * LoCoMo: `reference/hindsight-api-slim/tests/fixtures/locomo_conversation_sample.json` (13 §7; one
+    conversation, 218 KB) → slice: the first 6 sessions, one session = one document with the session date as
+    `event_date`, the `qa` questions belonging to these sessions → recall queries; CC BY-NC 4.0 attribution in
+    `NOTICE.md` (15).
+* Input: brief "Corpus"; 01 (null in `include`); 04 §9, §10 #16, §13 item 3; 05 §9; 07 §3.7; 13 §1.3, §7; 14 §9;
+  15 (licenses, plugin 1.2.4); 17 §2, F5, F6, §3.5.
+* Output: `corpus/{synthetic,locomo,queries,sdk-bodies}/**`, `tools/sdkcapture/`, `corpus/README.md` (corpus
+  rules, auto-quiescence semantics, S15a/S15b).
+* Check: `go run ./cmd/hsrun lint-corpus corpus/` (YAML schema, exact-mode rules, no
+  duplicate texts, `types`/`event_date`/`query_timestamp` present where the row does not exclude them; steps
+  `hermes: true` are byte-equal to the captured SDK body after substitution) → exit code 0; a coverage table: every
+  row of 04 §13 item 3, except "concurrent append conflict" (prod mode only), has a scenario; running all
+  scenarios on `exact-mock` → `hsrun repeat --runs 2` gives an empty `hsdump diff`; in S15b the merge is
+  confirmed (one retain task for two appends).
 
-### P0.15 familyclaw: приватный корпус, сверка эталона, read-only инварианты — MAC-ONLY, 1 д
+### P0.15 familyclaw: private corpus, reference check, read-only invariants — MAC-ONLY, 1 d
 
-* Что: по SSH (`IdentityAgent` launchd, 17 преамбула) в режиме только чтения (`BEGIN READ ONLY`,
-  `default_transaction_read_only=on`): `pg_dump -Fc` банка в `corpus/private/familyclaw-<date>.dump`
-  (нужен и фазе 1 для ворот «opens DB as is», 03 §11 п.3); выгрузка 5 документов с `retain_params`,
-  `event_date`, порядком и временем создания (17 §3.5) в `corpus/private/family/*.yaml` — сценарий
-  «пересоздать банк теми же retain»; набор запросов `corpus/private/queries.yaml`: тексты cron-промптов из
-  журнала + ~100 вопросов по фактам банка (тень на органическом трафике бессмысленна, 17 F6);
-  `hsrun invariants` против прода через туннель → сравнить с 17 §3.7 (ожидание: всё 0, кроме семантических
-  самоссылок, которые новый инвариант принимает); заодно `systemctl cat hindsight` → `WorkingDirectory` и
-  наличие `.env` (13 §8, вопрос про `override=True`); часовой пояс хоста и процесса (`timedatectl`, `date +%Z`,
-  `TZ` из окружения юнита, `time.tzname` в venv hindsight) — стенд держит `TZ=UTC`, а 14 §2 насчитывает 83 вызова
-  `datetime.now`, часть может быть наивной. **Сверка эталона**: `sha256sum` всех файлов `hindsight_api/**` в
-  прод site-packages против `harness/ref/hindsight_api.sha256` из P0.2 — должно совпасть (иначе эталон
-  переустанавливается из прод-файлов и это строка H-5). `corpus/private/.text-hashes` для `guard-private.sh`.
-  Ночной прогон: `scripts/harness/nightly-familyclaw.sh` (туннель, `hsrun invariants` read-only, отчёт только
-  счётчиками в `~/Library/Logs/hindsight-harness/`) и launchd-задание `harness/launchd/*.plist`, устанавливаемое
-  на Mac пользователя (бриф, уровень 6). Тот же ночной прогон проверяет **дрейф эталона**: `alembic_version` =
-  `kbtok1a2b3c4`, sha256 `hindsight_api/**` прода = `harness/ref/hindsight_api.sha256`, `pip freeze` прод-venv =
-  17 Appendix A, версия плагина Hermes = 1.2.4; любое отличие — отдельная строка `drift` в отчёте (обновление
-  прода посреди проекта обесценивает записи и отпечаток схемы, README §4 в.34). Ночь, когда Mac спал или
-  1Password-агент не дал ключ, пишется как `skipped`, а не как зелёная. Анонимизация — по ответу на Q4 (по умолчанию нет:
-  пользователь разрешил реальные данные вне git).
-* Вход: 17 (весь); 03 §4, §11 п.3; 07 §12; 13 §8; 14 §2.
-* Выход: `corpus/private/**` (gitignored), `scripts/harness/nightly-familyclaw.sh`, `harness/launchd/*.plist`,
-  строка в `18-phase0-checks.md` (только счётчики, версии и хэш-сверка, без данных).
-* Проверка: `scripts/harness/guard-private.sh` → код 0; `git status --porcelain corpus/private` пуст;
-  отчёт инвариантов: все 0, семантические самоссылки = числу world+experience единиц; хэш-сверка эталона
-  с продом: 0 различий; `launchctl print` показывает задание, первый ночной отчёт существует.
+* What: over SSH (`IdentityAgent` launchd, 17 preamble) in read-only mode (`BEGIN READ ONLY`,
+  `default_transaction_read_only=on`): `pg_dump -Fc` of the bank into `corpus/private/familyclaw-<date>.dump`
+  (phase 1 needs it too, for the "opens DB as is" gates, 03 §11 item 3); an export of 5 documents with `retain_params`,
+  `event_date`, order and creation time (17 §3.5) into `corpus/private/family/*.yaml` — a scenario
+  "recreate the bank with the same retains"; a query set `corpus/private/queries.yaml`: cron prompt texts from
+  the log + ~100 questions about the bank's facts (a shadow on organic traffic is pointless, 17 F6);
+  `hsrun invariants` against prod through a tunnel → compare with 17 §3.7 (expected: all 0, except semantic
+  self-links, which the new invariant accepts); along the way `systemctl cat hindsight` → `WorkingDirectory` and
+  whether `.env` exists (13 §8, the question about `override=True`); host and process time zone (`timedatectl`, `date +%Z`,
+  `TZ` from the unit environment, `time.tzname` in the hindsight venv) — the harness keeps `TZ=UTC`, and 14 §2 counts
+  83 `datetime.now` calls, some of which may be naive. **Reference check**: `sha256sum` of all `hindsight_api/**` files
+  in prod site-packages against `harness/ref/hindsight_api.sha256` from P0.2 — they must match (otherwise the reference
+  is reinstalled from the prod files and this is row H-5). `corpus/private/.text-hashes` for `guard-private.sh`.
+  Nightly run: `scripts/harness/nightly-familyclaw.sh` (tunnel, read-only `hsrun invariants`, a report with counters
+  only in `~/Library/Logs/hindsight-harness/`) and a launchd job `harness/launchd/*.plist`, installed
+  on the user's Mac (brief, level 6). The same nightly run checks **reference drift**: `alembic_version` =
+  `kbtok1a2b3c4`, sha256 of prod `hindsight_api/**` = `harness/ref/hindsight_api.sha256`, `pip freeze` of the prod
+  venv = 17 Appendix A, Hermes plugin version = 1.2.4; any difference is a separate `drift` row in the report
+  (upgrading prod mid-project devalues the recordings and the schema fingerprint, README §4 q.34). A night when the
+  Mac slept or the 1Password agent did not give the key is written as `skipped`, not as green. Anonymization — per
+  the answer to Q4 (default no: the user allowed real data outside git).
+* Input: 17 (all of it); 03 §4, §11 item 3; 07 §12; 13 §8; 14 §2.
+* Output: `corpus/private/**` (gitignored), `scripts/harness/nightly-familyclaw.sh`, `harness/launchd/*.plist`,
+  a row in `18-phase0-checks.md` (counters, versions and the hash check only, no data).
+* Check: `scripts/harness/guard-private.sh` → exit code 0; `git status --porcelain corpus/private` is empty;
+  invariant report: all 0, semantic self-links = the number of world+experience units; reference hash check
+  against prod: 0 differences; `launchctl print` shows the job, the first nightly report exists.
 
-### P0.16 Эмпирические проверки A: API и провод — CLOUD-OK, 1 д
+### P0.16 Empirical checks A: API and wire — CLOUD-OK, 1 d
 
-Каждая проверка — скрипт `harness/checks/Cn-*.sh` (или шаг сценария) с машинно проверяемым ожиданием;
-результат и вывод — строка в `docs/research/18-phase0-checks.md` и, если нужно, строка в `docs/deviations.md`.
+Each check is a script `harness/checks/Cn-*.sh` (or a scenario step) with a machine-checkable expectation;
+the result and the conclusion are a row in `docs/research/18-phase0-checks.md` and, if needed, a row in
+`docs/deviations.md`.
 
-| id | Проверка | Ожидание / что делать при ином результате | Источник |
+| id | Check | Expectation / what to do on a different result | Source |
 |---|---|---|---|
-| C1 | `POST /v1/default/banks/{b}/memories/recall` с `trace:false` на `exact-mock` | в теле есть `"trace": null` (и другие null-поля); если нет — фаза 1 строит `apiresp` с exclude-none по маршрутам | 01 §4.4, §8 G2 |
-| C2 | retain на `exact-mock` → `SELECT count(*) FROM memory_links WHERE from_unit_id=to_unit_id AND link_type='semantic'` | = числу world+experience единиц | 04 §8.3, 17 F4 |
-| C3 | `GET /openapi.json` эталона с FastAPI 0.165.0 против `reference/hindsight-docs/static/openapi.json` (оба через JCS) | одинаковы, иначе diff в `testdata/openapi/served-vs-committed.diff` и пункт в «Решения к пересмотру» (что считать контрактом) | 13 §5.1, 17 F1, D3 |
-| C4 | MCP `tools/list`/`initialize` на fastmcp 4.2.6 (прод по умолчанию и `ENABLE_KB=false`) против `02-mcp-goldens` | расхождения перечислены; новые golden'ы — в `testdata/mcp/{prod,kb-off}/` (P0.12); на multi в прод-варианте 49 инструментов | 02, 17 §1, F1 |
-| C5 | журнал прокси при старте и retain: тело `/embeddings` | `encoding_format:"base64"`, нет `dimensions`; есть стартовый пробный вызов `input:["test"]`; клиент openai 3.60.0 декодирует base64 через numpy | 05 §12, 14 §7.4, §13.1 |
-| C6 | `embedding_model_id()` и `SHOW hindsight.embedding_model` для провайдера `openai`+base URL и для `openrouter` | одинаковые значения; иначе отклонение стенда с последствием для фазы 1 (GUC) | 12 (reembed GUC), 14 §7.1, 17 §3.9 |
-| C8 | старт с `exact.env` и `exact-mock.env`, вывод разрешённого конфига (`GET …/banks/{b}/config` + дамп `HindsightConfig`) и стартовая строка `[WORKER_STATS]` | все ручки 14 §9 приняты (в т.ч. `1e9` в интервалах); воркер: `max_slots=1`, ΣR=0, `shared_pool=1` (`slots=0/1 shared=0/1`, без `reserved`); ретраи чата = 3, `LLM_TIMEOUT`/`REFLECT_LLM_TIMEOUT`/`*_WALL_TIMEOUT` = значениям профиля; иначе отключать задания их флагами | 07 §3.1, §3.3; 08 §3.3, §11.3; 14 §13.1; 17 §1 |
-| C24 | импорт банка (`/transfer/import`, архив SciFact) на `exact-mock` с наблюдениями по умолчанию | ставится ли в очередь консолидация и есть ли чат-вызовы (`hsreplay --chat=deny` считает их); результат решает настройку P0.25 | 12 (import), 13 §4.1, 17 §3.3 |
-| C14 | recall по никогда не писавшемуся банку; один `operation_id` в двух банках | коды ответа записаны (ожидание по комментариям плагина: 404 и 409) | 15 Q, 01 §5 |
-| C17 | живые тесты Python-клиента (`test_main_operations.py`) против эталона на `exact-mock` | число прошедших/упавших; решает, годится ли `mock` для уровня 2 в фазе 1 | 13 §2 |
+| C1 | `POST /v1/default/banks/{b}/memories/recall` with `trace:false` on `exact-mock` | the body has `"trace": null` (and other null fields); if not, phase 1 builds `apiresp` with exclude-none per route | 01 §4.4, §8 G2 |
+| C2 | retain on `exact-mock` → `SELECT count(*) FROM memory_links WHERE from_unit_id=to_unit_id AND link_type='semantic'` | = the number of world+experience units | 04 §8.3, 17 F4 |
+| C3 | `GET /openapi.json` of the reference with FastAPI 0.165.0 against `reference/hindsight-docs/static/openapi.json` (both through JCS) | identical; otherwise a diff in `testdata/openapi/served-vs-committed.diff` and an item in "Decisions to revisit" (what counts as the contract) | 13 §5.1, 17 F1, D3 |
+| C4 | MCP `tools/list`/`initialize` on fastmcp 4.2.6 (prod default and `ENABLE_KB=false`) against `02-mcp-goldens` | differences listed; new goldens go to `testdata/mcp/{prod,kb-off}/` (P0.12); 49 tools on multi in the prod variant | 02, 17 §1, F1 |
+| C5 | proxy log at startup and retain: the `/embeddings` body | `encoding_format:"base64"`, no `dimensions`; there is a startup probe call `input:["test"]`; the openai 3.60.0 client decodes base64 via numpy | 05 §12, 14 §7.4, §13.1 |
+| C6 | `embedding_model_id()` and `SHOW hindsight.embedding_model` for the `openai`+base URL provider and for `openrouter` | identical values; otherwise a harness deviation with a consequence for phase 1 (GUC) | 12 (reembed GUC), 14 §7.1, 17 §3.9 |
+| C8 | start with `exact.env` and `exact-mock.env`, output of the resolved config (`GET …/banks/{b}/config` + a dump of `HindsightConfig`) and the startup `[WORKER_STATS]` line | all 14 §9 knobs accepted (including `1e9` in intervals); worker: `max_slots=1`, ΣR=0, `shared_pool=1` (`slots=0/1 shared=0/1`, no `reserved`); chat retries = 3, `LLM_TIMEOUT`/`REFLECT_LLM_TIMEOUT`/`*_WALL_TIMEOUT` = the profile values; otherwise disable the jobs with their flags | 07 §3.1, §3.3; 08 §3.3, §11.3; 14 §13.1; 17 §1 |
+| C24 | bank import (`/transfer/import`, SciFact archive) on `exact-mock` with default observations | whether consolidation is enqueued and whether there are chat calls (`hsreplay --chat=deny` counts them); the result decides the P0.25 setup | 12 (import), 13 §4.1, 17 §3.3 |
+| C14 | recall on a never-written bank; one `operation_id` in two banks | response codes recorded (expected from the plugin's comments: 404 and 409) | 15 Q, 01 §5 |
+| C17 | live Python client tests (`test_main_operations.py`) against the reference on `exact-mock` | number passed/failed; decides whether `mock` is good enough for level 2 in phase 1 | 13 §2 |
 
-* Выход: `harness/checks/**`, `docs/research/18-phase0-checks.md` (разделы C1–C17, C24).
-* Проверка: `scripts/harness/run-checks.sh A` → код 0 (скрипт падает, если у проверки нет записанного
-  результата; «неожиданный» результат не валит задачу, а требует строки в 18 и в §«Решения к пересмотру»).
+* Output: `harness/checks/**`, `docs/research/18-phase0-checks.md` (sections C1–C17, C24).
+* Check: `scripts/harness/run-checks.sh A` → exit code 0 (the script fails if a check has no recorded
+  result; an "unexpected" result does not fail the task but requires a row in 18 and in §"Decisions to revisit").
 
-### P0.17 Эмпирические проверки B: даты, Postgres, точный поиск — CLOUD-OK, 1 д
+### P0.17 Empirical checks B: dates, Postgres, exact search — CLOUD-OK, 1 d
 
-| id | Проверка | Ожидание / последствие | Источник |
+| id | Check | Expectation / consequence | Source |
 |---|---|---|---|
-| C9 | `DateparserQueryAnalyzer.analyze()` по `tests/data/query_analyzer_golden.json` без 402 zh-ключей + запросы корпуса, `QUERY_ANALYZER_LANGUAGES` = None против `en,ru,de` | число отличающихся результатов и примеры → данные к Q1 (D7) | 15 §риски, 05 §6, 13 §7 |
-| C10 | postgres из pg0 0.18.1 запущен напрямую под preload на Linux | `now()` = файл часов, переход по файлу на следующей транзакции; `vector`, `gen_random_uuid()` работают | 03 §14, 14 §6.1 #8 |
-| C20 | точность HNSW `idx_mental_models_embedding*` для < 1000 строк **под реальными сессионными GUC сервера** (`ef_search=200`, `iterative_scan=strict_order`, `max_scan_tuples=4000`; и `ef_search=60`, `iterative_scan=off` для пути retain) | 200 случайных запросов: top-k по индексу = top-k seqscan; иначе в БД точного режима индекс удаляется (отклонение H-3) | 05 §3, 03 §5, 14 §9, §13.1 |
-| C22 | `SHOW` всех настроек `postgresql.exact.conf` и сессионных GUC эталона (`jit`, `pg_trgm.similarity_threshold`, `hindsight.embedding_model`) | совпадают с ожидаемыми; таблица идёт в фазу 1 (03 §11 п.8) | 03 §6.2, §11 п.8; 14 §5 |
-| C23 | старт эталона на пустой БД под `exact.env`: последовательность DDL (`log_statement=ddl`) и итоговый `pg_dump --schema-only --exclude-schema=harness` (до установки триггера `_status_log`) против `03-schema-public-1.3.0-dim1536.sql` (канонизация 03 §7) | побайтно равны; иначе фиксируем расхождение прод-фриза и lock | 03 §7, 17 F1 |
+| C9 | `DateparserQueryAnalyzer.analyze()` over `tests/data/query_analyzer_golden.json` without the 402 zh keys + corpus queries, `QUERY_ANALYZER_LANGUAGES` = None vs `en,ru,de` | number of differing results and examples → data for Q1 (D7) | 15 §risks, 05 §6, 13 §7 |
+| C10 | postgres from pg0 0.18.1 started directly under preload on Linux | `now()` = the clock file, the change follows the file on the next transaction; `vector`, `gen_random_uuid()` work | 03 §14, 14 §6.1 #8 |
+| C20 | accuracy of HNSW `idx_mental_models_embedding*` for < 1000 rows **under the server's real session GUCs** (`ef_search=200`, `iterative_scan=strict_order`, `max_scan_tuples=4000`; and `ef_search=60`, `iterative_scan=off` for the retain path) | 200 random queries: top-k by index = top-k by seqscan; otherwise the index is dropped in the exact-mode DB (deviation H-3) | 05 §3, 03 §5, 14 §9, §13.1 |
+| C22 | `SHOW` of all `postgresql.exact.conf` settings and the reference's session GUCs (`jit`, `pg_trgm.similarity_threshold`, `hindsight.embedding_model`) | match the expected ones; the table goes to phase 1 (03 §11 item 8) | 03 §6.2, §11 item 8; 14 §5 |
+| C23 | reference start on an empty DB under `exact.env`: the DDL sequence (`log_statement=ddl`) and the resulting `pg_dump --schema-only --exclude-schema=harness` (before the `_status_log` trigger is installed) against `03-schema-public-1.3.0-dim1536.sql` (canonicalization 03 §7) | byte-equal; otherwise we record the difference between the prod freeze and the lock | 03 §7, 17 F1 |
 
-* Выход: `harness/checks/**`, разделы C9–C23 в `18-phase0-checks.md`.
-* Проверка: `scripts/harness/run-checks.sh B` → код 0.
+* Output: `harness/checks/**`, sections C9–C23 in `18-phase0-checks.md`.
+* Check: `scripts/harness/run-checks.sh B` → exit code 0.
 
-### P0.18 System-tests на эталоне — CLOUD-OK, 1 д
+### P0.18 System-tests on the reference — CLOUD-OK, 1 d
 
-* Что: копия `hindsight-system-tests` **с тега v1.3.0** (`git -C reference archive v1.3.0
-  hindsight-system-tests`; на 47831d5 есть истории под исправления после 1.3.0 — #6926 страницы 409, #6645
-  контекст соседних чанков) в `harness/systest/`; в её `pyproject.toml` путь `[tool.uv.sources]`
-  `../hindsight-clients/python` (editable; 13 §1.1) переписан на `../../.ref-v1.3.0/hindsight-clients/python`
-  (клиент с того же тега); шим запуска:
-  `server.py` читает `HINDSIGHT_SYSTEST_{SERVER,WORKER,ADMIN}_CMD` вместо `uv run --project …` (13 §1.5 п.1);
-  для эталона команда — прямой запуск прод-фриз venv; логгер тел запросов стаба в JSONL (13 §1.6); autouse-фикстура
-  в `conftest.py`: если задан `HINDSIGHT_SYSTEST_INVARIANTS_CMD`, после **каждого теста** она запускает набор `always`
-  инвариантов P0.9 (размерность из конфига прогона — 384, не 1536) против БД теста и пишет строки нарушений в
-  `runs/systest-invariants.jsonl` с id теста (бриф, уровень 6 «after each test»; фазы 4–5 включают её в G4.7, G5.6); прогон
-  всего набора; базовый список `baselines/python-1.3.0/systest.json` (`{test_id: passed|failed|skipped, duration}`)
-  и время прогона.
-* Вход: 13 §1, §9, §10; 17 F1 (прод-зависимости ≠ lock — часть историй может упасть уже на Python).
-* Выход: `harness/systest/**`, `baselines/python-1.3.0/systest.json`, `baselines/python-1.3.0/systest-requests.jsonl.zst`.
-* Проверка: `cd harness/systest && HINDSIGHT_SYSTEST_SERVER_CMD="…/.venv-ref/bin/python -m hindsight_api.main"
-  uv run pytest tests -q --junitxml=../../runs/systest-python.xml` завершён; число собранных элементов
-  пересчитано на теге v1.3.0 (`pytest --collect-only -q | tail -1`; 501 у 13 §12 снято на 47831d5) и записано в
-  `systest.json` как ожидаемое для G0.12; каждый элемент имеет статус; второй прогон даёт тот же набор `passed`
-  (флейки помечаются с причиной, 13 §1.6).
+* What: a copy of `hindsight-system-tests` **from tag v1.3.0** (`git -C reference archive v1.3.0
+  hindsight-system-tests`; 47831d5 has stories for fixes after 1.3.0 — #6926 pages 409, #6645
+  neighbouring chunk context) in `harness/systest/`; in its `pyproject.toml` the `[tool.uv.sources]` path
+  `../hindsight-clients/python` (editable; 13 §1.1) is rewritten to `../../.ref-v1.3.0/hindsight-clients/python`
+  (the client from the same tag); a launch shim:
+  `server.py` reads `HINDSIGHT_SYSTEST_{SERVER,WORKER,ADMIN}_CMD` instead of `uv run --project …` (13 §1.5 item 1);
+  for the reference the command is a direct launch of the prod-freeze venv; a logger of the stub's request bodies
+  in JSONL (13 §1.6); an autouse fixture in `conftest.py`: if `HINDSIGHT_SYSTEST_INVARIANTS_CMD` is set, after
+  **every test** it runs the `always` set of P0.9 invariants (dimension from the run config — 384, not 1536) against
+  the test DB and writes violation rows to `runs/systest-invariants.jsonl` with the test id (brief, level 6 "after
+  each test"; phases 4–5 include it in G4.7, G5.6); a run of
+  the whole suite; a baseline list `baselines/python-1.3.0/systest.json` (`{test_id: passed|failed|skipped, duration}`)
+  and the run time.
+* Input: 13 §1, §9, §10; 17 F1 (prod dependencies ≠ lock — some stories may fail already on Python).
+* Output: `harness/systest/**`, `baselines/python-1.3.0/systest.json`, `baselines/python-1.3.0/systest-requests.jsonl.zst`.
+* Check: `cd harness/systest && HINDSIGHT_SYSTEST_SERVER_CMD="…/.venv-ref/bin/python -m hindsight_api.main"
+  uv run pytest tests -q --junitxml=../../runs/systest-python.xml` completes; the number of collected items is
+  recounted at tag v1.3.0 (`pytest --collect-only -q | tail -1`; the 501 in 13 §12 was taken at 47831d5) and written to
+  `systest.json` as the expected value for G0.12; every item has a status; a second run gives the same `passed` set
+  (flakes are marked with a reason, 13 §1.6).
 
-### P0.19a Пилотная запись эталона (для H6/H7) — MAC-ONLY (CLOUD-OK, если ключ дан секретом), 0.5 д
+### P0.19a Pilot recording of the reference (for H6/H7) — MAC-ONLY (CLOUD-OK if the key is given as a secret), 0.5 d
 
-* Что: H2 на Mac (`hsrun check-clock --profile exact --server python`); запись каждого публичного сценария
-  `corpus/{synthetic,locomo}` **без патчей D5** в режиме `record` против OpenRouter (`hsrun run --mode record
-  --upstream https://openrouter.ai/api/v1`) в `recordings/pilot/` (коммитится, чтобы CLOUD-OK задачи P0.20–P0.21
-  могли его воспроизводить; удаляется коммитом после P0.19b), затем одна попытка `replay` на свежей БД. Пилот служит только входом P0.20: без патчей
-  RP-2/RP-3 эталон может сам давать промахи и разные дампы (R1), а в `record` порядок завершения чанков
-  задаёт реальная задержка OpenRouter, а не 150 мс прокси (14 §7.7). Проверка C7 на пилоте: в теле чата нет
-  `temperature` и `seed`, `max_completion_tokens` ≥ 16000, `provider.require_parameters:true`, `response_format`
-  `json_object` и схема в system (мягкий путь) для retain/consolidation, `json_schema` для шагов reflect
-  (08 §2.5, §3.2; дайджест «gpt-6-luna»). Отчёт расхода токенов из журнала прокси — основа оценки стоимости
-  P0.19b и P0.26.
-* Вход: 14 §7, §10, §12 H5; 08 §3.2, §14; Q2, Q3.
-* Выход: `recordings/pilot/**`, `baselines/python-1.3.0/recording-cost.json` (пилот), раздел C7 в 18.
-* Проверка: запись существует для каждого сценария; промахи и расхождения replay посчитаны и записаны в
-  отчёт (ворот record = replay здесь нет); ни одна запись не помечена битой (обрыв клиентом, P0.5).
+* What: H2 on the Mac (`hsrun check-clock --profile exact --server python`); recording of every public scenario
+  `corpus/{synthetic,locomo}` **without the D5 patches** in `record` mode against OpenRouter (`hsrun run --mode record
+  --upstream https://openrouter.ai/api/v1`) into `recordings/pilot/` (committed, so that the CLOUD-OK tasks P0.20–P0.21
+  can replay it; deleted by a commit after P0.19b), then one `replay` attempt on a fresh DB. The pilot serves only as input to P0.20: without the patches
+  RP-2/RP-3 the reference may itself produce misses and different dumps (R1), and in `record` the chunk completion
+  order is set by the real OpenRouter latency, not by the proxy's 150 ms (14 §7.7). Check C7 on the pilot: the chat
+  body has no `temperature` and `seed`, `max_completion_tokens` ≥ 16000, `provider.require_parameters:true`,
+  `response_format` `json_object` and the schema in system (soft path) for retain/consolidation, `json_schema` for
+  the reflect steps (08 §2.5, §3.2; digest "gpt-6-luna"). The token spend report from the proxy log is the basis for
+  the cost estimate of P0.19b and P0.26.
+* Input: 14 §7, §10, §12 H5; 08 §3.2, §14; Q2, Q3.
+* Output: `recordings/pilot/**`, `baselines/python-1.3.0/recording-cost.json` (pilot), section C7 in 18.
+* Check: a recording exists for every scenario; replay misses and mismatches are counted and written to the
+  report (there is no record = replay gate here); no recording is marked broken (client drop, P0.5).
 
-### P0.20 Измерение детерминизма без патчей (H6, H7) — CLOUD-OK, 1 д
+### P0.20 Measuring determinism without patches (H6, H7) — CLOUD-OK, 1 d
 
-* Что: на пилотных записях P0.19a: `hsrun repeat --runs 10 --profile exact --mode replay --llm-reply-delay 150ms`
-  по каждому сценарию (H6) и `--runs 5 --llm-reply-delay 0` на S13/S14 (H7); разбор каждого расхождения в
-  один из классов: (a) дефект стенда — исправить; (b) настоящая недетерминированность значения без
-  смыслового эффекта → `volatile` с причиной; (c) недетерминированность эталона, влияющая на данные или
-  запросы к LLM → кандидат в патч D5. Ожидаемые кандидаты (c): порядок коммита чанков (04 §10 #1, 14 §4.1 #1),
-  порядок ничьих графового плеча (`sorted(score_map)` по множеству случайных UUID, 05 §9 #1) — он меняет
-  RRF и, через recall внутри консолидации и reflect, тела запросов к LLM (то есть даёт промахи replay
-  у самого Python); SQL временных соседей `ORDER BY … LIMIT 20` без разрыва ничьих — решает, какие связи
-  веса 0.3 записываются, а под замороженными часами равные `mentioned_at` внутри документа часты (04 §10 #5,
-  §14); `document_unit_ids … ORDER BY created_at` на пути возобновления — порядок единиц для финального ANN
+* What: on the P0.19a pilot recordings: `hsrun repeat --runs 10 --profile exact --mode replay --llm-reply-delay 150ms`
+  for every scenario (H6) and `--runs 5 --llm-reply-delay 0` on S13/S14 (H7); every mismatch is sorted into
+  one of the classes: (a) a harness defect — fix it; (b) real nondeterminism of a value without a
+  semantic effect → `volatile` with a reason; (c) nondeterminism of the reference that affects data or
+  LLM requests → a D5 patch candidate. Expected (c) candidates: chunk commit order (04 §10 #1, 14 §4.1 #1),
+  tie order of the graph arm (`sorted(score_map)` over a set of random UUIDs, 05 §9 #1) — it changes
+  RRF and, through recall inside consolidation and reflect, the LLM request bodies (i.e. it produces replay misses
+  in Python itself); the temporal-neighbour SQL `ORDER BY … LIMIT 20` without tie-breaking — it decides which links
+  of weight 0.3 are written, and under a frozen clock equal `mentioned_at` within a document are common (04 §10 #5,
+  §14); `document_unit_ids … ORDER BY created_at` on the resume path — the unit order for the final ANN
   (04 §10 #14).
-* Вход: 14 §4, §5, §12 H6–H7; 04 §10, §14; 05 §9.
-* Выход: `runs/h6/report.json`, `runs/h7/report.json`, раздел «Детерминизм» в 18 с классификацией.
-* Проверка: отчёты существуют; у каждого расхождения есть класс; H7 явно отвечает «задержка нужна / не нужна».
+* Input: 14 §4, §5, §12 H6–H7; 04 §10, §14; 05 §9.
+* Output: `runs/h6/report.json`, `runs/h7/report.json`, a "Determinism" section in 18 with the classification.
+* Check: the reports exist; every mismatch has a class; H7 explicitly answers "delay needed / not needed".
 
-### P0.21 Патчи эталона (D5), калибровка volatile, H6 зелёный — CLOUD-OK, 2 д
+### P0.21 Reference patches (D5), volatile calibration, H6 green — CLOUD-OK, 2 d
 
-* Что: `harness/refpatch/NN-<slug>.patch` применяются `scripts/harness/apply-refpatches.sh` к
-  установленному `site-packages/hindsight_api` в `.venv-ref` (**не** к `reference/`), хэши пропатченных
-  файлов — в `harness/refpatch/applied.lock`; флаг `--without NN` для повторного измерения. Патч вводится,
-  только если P0.20 показал класс (c) и тест воспроизводит расхождение без него. Кандидаты (D5): RP1
-  `PYTHONHASHSEED=0` (env, уже в профиле); RP2 коммит чанков по `global_idx`; RP3 детерминированные разрывы
-  ничьих — **по ключу, стабильному между прогонами** (не по UUID: 14 §5 — UUID-разрыв сам случаен; см.
-  «Решения к пересмотру»), в том числе для SQL временных соседей и пути возобновления (04 §10 #5, #14) — ключ
-  общий для патча и Go; если стабильного ключа нет, вместо патча — политика «множество» для связей
-  `temporal` веса 0.3 в `tables.yaml` с причиной; RP4 последовательные группы многодокументного retain
-  (04 §10 #2) — S21+ теперь содержит пакет без `document_id`, патч по результату P0.20. Для каждого патча —
-  строка в `docs/deviations.md` «Reference patches» с последствием для прода. Калибровка
-  `volatile`/`float_tol`/`excluded` (H8) с причинами.
-  Доказательство нужности патча — **детерминированное возмущение, а не случай**: RP-2 — `hsreplay
-  --reply-order=reverse` (и `perm:<seed>`) на retain-шагах S13/S14 пилотной записи (запросы извлечения от
-  порядка коммита не зависят, промахов нет); RP-3 и ничьи SQL — два прогона с разными `PYTHONHASHSEED` и с
-  перестановкой порядка вставки (`hsrun --permute-insert-order`, только для этой проверки) на `exact-mock`.
-  Критерий: без патча под возмущением `hsdump diff` (или мультимножество запросов) не пуст, с патчем под тем
-  же возмущением — пуст.
-* Вход: D5; 04 §10, §14 вопрос 3; 05 §9; 14 §4.1, §7.7, §8.3, §12 H6–H8, §13.1, §13.2 п.4.
-* Выход: `harness/refpatch/**`, `scripts/harness/apply-refpatches.sh`, обновлённый `harness/dump/tables.yaml`,
+* What: `harness/refpatch/NN-<slug>.patch` are applied by `scripts/harness/apply-refpatches.sh` to the
+  installed `site-packages/hindsight_api` in `.venv-ref` (**not** to `reference/`), the hashes of the patched
+  files go to `harness/refpatch/applied.lock`; a `--without NN` flag for re-measuring. A patch is introduced
+  only if P0.20 showed class (c) and a test reproduces the mismatch without it. Candidates (D5): RP1
+  `PYTHONHASHSEED=0` (env, already in the profile); RP2 chunk commit by `global_idx`; RP3 deterministic tie
+  breaking — **by a key that is stable between runs** (not by UUID: 14 §5 — a UUID tie-break is itself random; see
+  "Decisions to revisit"), including for the temporal-neighbour SQL and the resume path (04 §10 #5, #14) — the key
+  is shared by the patch and Go; if there is no stable key, instead of a patch — a "multiset" policy for
+  `temporal` links of weight 0.3 in `tables.yaml` with a reason; RP4 sequential groups of a multi-document retain
+  (04 §10 #2) — S21+ now contains a batch without `document_id`, the patch depends on the P0.20 result. For every
+  patch — a row in `docs/deviations.md` "Reference patches" with its consequence for prod. Calibration of
+  `volatile`/`float_tol`/`excluded` (H8) with reasons.
+  Evidence that a patch is needed is **a deterministic perturbation, not chance**: RP-2 — `hsreplay
+  --reply-order=reverse` (and `perm:<seed>`) on the retain steps of S13/S14 of the pilot recording (extraction
+  requests do not depend on the commit order, there are no misses); RP-3 and SQL ties — two runs with different
+  `PYTHONHASHSEED` and with a permuted insertion order (`hsrun --permute-insert-order`, only for this check) on
+  `exact-mock`. Criterion: without the patch, under the perturbation `hsdump diff` (or the request multiset) is not
+  empty; with the patch, under the same perturbation — empty.
+* Input: D5; 04 §10, §14 question 3; 05 §9; 14 §4.1, §7.7, §8.3, §12 H6–H8, §13.1, §13.2 item 4.
+* Output: `harness/refpatch/**`, `scripts/harness/apply-refpatches.sh`, an updated `harness/dump/tables.yaml`,
   `runs/refpatch-proof/report.json`.
-* Проверка: для каждого патча отчёт возмущения: без патча — красный, с патчем — зелёный; H6 с патчами на
-  `exact-mock`: `hsrun repeat --runs 10` по всем сценариям — `hsdump diff` пуст, мультимножества запросов по
-  шагам и нормализованные ответы равны; на пилотной записи с патчами каждый промах объяснён тем, что патч
-  меняет тело запроса (такие сценарии перезаписывает P0.19b); `go test ./internal/harness/dump -run TestReasonsPresent`.
+* Check: a perturbation report for every patch: without the patch — red, with the patch — green; H6 with patches on
+  `exact-mock`: `hsrun repeat --runs 10` over all scenarios — `hsdump diff` is empty, the request multisets per
+  step and the normalized responses are equal; on the pilot recording with patches every miss is explained by the
+  patch changing the request body (P0.19b re-records such scenarios); `go test ./internal/harness/dump -run TestReasonsPresent`.
 
-### P0.19b Финальная запись с патчами и H5/H6 на ней — MAC-ONLY для записи (CLOUD-OK для повторов), 1 д
+### P0.19b Final recording with patches and H5/H6 on it — MAC-ONLY for recording (CLOUD-OK for repeats), 1 d
 
-* Что: после P0.21 (патчи D5 применены, `applied.lock` зафиксирован) — запись всех публичных сценариев в
-  `recordings/{synthetic,locomo}/**` (коммитятся; пилот удаляется), приватного — в `recordings/private/family/`
-  (P0.22); затем `replay` на свежей БД (H5) и `hsrun repeat --runs 10 --llm-reply-delay 150ms` (H6) по каждому
-  сценарию. Отчёт расхода токенов дополняет `recording-cost.json`.
-* Вход: P0.19a, P0.21; 14 §12 H5–H6; Q3 (бюджет на вторую запись).
-* Выход: `recordings/{synthetic,locomo}/**`, `baselines/python-1.3.0/recording-cost.json` (пилот + финал).
-* Проверка: для каждого сценария `hsrun compare runs/<s>-record runs/<s>-replay` → `misses: 0`, `hsdump diff`
-  пуст, `responses: equal`, вебхуки равны; `hallucinated_ids` = 0 или каждый случай разобран; H6: 10 прогонов —
-  `hsdump diff` попарно пуст, мультимножества `(endpoint,key)` по шагам равны; ни одной битой записи.
+* What: after P0.21 (D5 patches applied, `applied.lock` fixed) — recording of all public scenarios into
+  `recordings/{synthetic,locomo}/**` (committed; the pilot is deleted), of the private one — into
+  `recordings/private/family/` (P0.22); then `replay` on a fresh DB (H5) and `hsrun repeat --runs 10 --llm-reply-delay 150ms` (H6) for every
+  scenario. The token spend report extends `recording-cost.json`.
+* Input: P0.19a, P0.21; 14 §12 H5–H6; Q3 (budget for the second recording).
+* Output: `recordings/{synthetic,locomo}/**`, `baselines/python-1.3.0/recording-cost.json` (pilot + final).
+* Check: for every scenario `hsrun compare runs/<s>-record runs/<s>-replay` → `misses: 0`, `hsdump diff`
+  empty, `responses: equal`, webhooks equal; `hallucinated_ids` = 0 or every case analyzed; H6: 10 runs —
+  `hsdump diff` pairwise empty, the `(endpoint,key)` multisets per step equal; not a single broken recording.
 
-### P0.22 Детерминизм на приватном корпусе — MAC-ONLY, 0.5 д
+### P0.22 Determinism on the private corpus — MAC-ONLY, 0.5 d
 
-* Что: H5 и H6 (10 прогонов) на `recordings/private/family` с теми же патчами и списками.
-* Проверка: как в P0.19b; отчёт без текста данных (только счётчики и хэши).
+* What: H5 and H6 (10 runs) on `recordings/private/family` with the same patches and lists.
+* Check: as in P0.19b; the report has no data text (counters and hashes only).
 
-### P0.23 Калибровка прод-режима, часть 1: разброс recall на одной БД — CLOUD-OK (приватная часть MAC-ONLY), 0.5 д
+### P0.23 Prod-mode calibration, part 1: recall spread on one DB — CLOUD-OK (private part MAC-ONLY), 0.5 d
 
-* Что: в тени фазы 6 Go и Python читают копии одной БД, поэтому порог «top-10 ≥ 95%» калибруется разбросом
-  recall на одинаковых данных. Исходная БД строится **под прод-настройками индексов**: replay финальной записи
-  корпуса с `exact.env`, но `VECTOR_INDEX_MIN_ROWS=0` (per-bank partial HNSW создаются при создании банка, а не
-  при старте инстанса; 05 §3.4, 14 §5, 03; у прода их 3 на банк, 17 §1) → `pg_dump` → 5 свежих инстансов с
-  профилем `prod` (реальные часы, обычная конкурентность, сессионные GUC сервера `ef_search=200` и т.д.),
-  все запросы `corpus/queries/*` (эмбеддинги запросов — replay) → попарное перекрытие top-10 (|A∩B|/10)
-  и совпадение порядка. Перед замером `hsrun invariants` подтверждает ровно 3 индекса `idx_mu_emb_*` на
-  каждый банк. Если Q1 = «нет», то же ещё раз с `prod-py.env`.
-* Вход: 14 §5, §9 «Production mode», §12 H9; 03 §8 п.5; 05 §3; 17 §1, F6.
-* Выход: `baselines/python-1.3.0/prodmode-recall-variance.json` (распределение, p1/p5/min, предлагаемый порог).
-* Проверка: файл есть, ≥ 10 пар прогонов × все запросы; инвариант индексов зелёный в исходной БД; порог =
-  min(p5 попарного перекрытия, 0.95) записан с формулой.
+* What: in the phase 6 shadow Go and Python read copies of one DB, so the "top-10 ≥ 95%" threshold is calibrated by
+  the recall spread on identical data. The source DB is built **under prod index settings**: replay of the final
+  corpus recording with `exact.env`, but `VECTOR_INDEX_MIN_ROWS=0` (per-bank partial HNSW indexes are created when a
+  bank is created, not at instance start; 05 §3.4, 14 §5, 03; prod has 3 per bank, 17 §1) → `pg_dump` → 5 fresh
+  instances with the `prod` profile (real clock, normal concurrency, the server's session GUCs `ef_search=200` etc.),
+  all `corpus/queries/*` queries (query embeddings — replay) → pairwise top-10 overlap (|A∩B|/10)
+  and order agreement. Before the measurement `hsrun invariants` confirms exactly 3 `idx_mu_emb_*` indexes per
+  bank. If Q1 = "no", the same again with `prod-py.env`.
+* Input: 14 §5, §9 "Production mode", §12 H9; 03 §8 item 5; 05 §3; 17 §1, F6.
+* Output: `baselines/python-1.3.0/prodmode-recall-variance.json` (distribution, p1/p5/min, proposed threshold).
+* Check: the file exists, ≥ 10 run pairs × all queries; the index invariant is green in the source DB; threshold =
+  min(p5 of the pairwise overlap, 0.95) recorded with the formula.
 
-### P0.24 Калибровка прод-режима, часть 2: разброс с живым LLM — MAC-ONLY, 1 д
+### P0.24 Prod-mode calibration, part 2: spread with a live LLM — MAC-ONLY, 1 d
 
-* Что: 3 (по Q3 — до 5) живых прогона корпуса `synthetic` и приватного с `prod.env` (каждый в режиме
-  `record` в `recordings/prodmode/run-k/`, приватный — в `recordings/private/prodmode/`): число фактов на
-  документ, Жаккар имён сущностей, число наблюдений, перекрытие top-10 по запросам, инварианты.
-* Вход: 14 §9, §12 H9; 04 §10 «Production mode»; 06 (консолидация недетерминирована при живой модели).
-* Выход: `baselines/python-1.3.0/prodmode-e2e-variance.json`.
-* Проверка: файл есть, по каждой метрике min/median/max и предложенный допуск; инварианты 0 во всех прогонах.
+* What: 3 (per Q3 — up to 5) live runs of the `synthetic` corpus and the private one with `prod.env` (each in
+  `record` mode into `recordings/prodmode/run-k/`, the private one — into `recordings/private/prodmode/`): facts per
+  document, Jaccard of entity names, number of observations, top-10 overlap per query, invariants.
+* Input: 14 §9, §12 H9; 04 §10 "Production mode"; 06 (consolidation is nondeterministic with a live model).
+* Output: `baselines/python-1.3.0/prodmode-e2e-variance.json`.
+* Check: the file exists, min/median/max and a proposed tolerance for every metric; invariants 0 in all runs.
 
-### P0.25a SciFact и recall-кейсы: запись эмбеддингов — MAC-ONLY (CLOUD-OK, если ключ дан секретом), 0.25 д
+### P0.25a SciFact and recall cases: embeddings recording — MAC-ONLY (CLOUD-OK if the key is given as a secret), 0.25 d
 
-* Что: эталон с `prod.env` без часов, эмбеддинги через прокси в `record`, чат — `hsreplay --chat=deny`
-  (любой вызов чата → 403 и счётчик): импорт SciFact (1 812 фактов) и 19 архивов recall-кейсов + 50 запросов
-  SciFact один раз → `recordings/evals/emb/**` (коммитятся: публичные данные). Если C24 показал, что импорт
-  ставит консолидацию: для eval-банков перед импортом `PATCH …/config` с `enable_observations=false`
-  (переопределение банка, строка в «Harness» H-12), иначе платные вызовы gpt-6-luna в записи и промахи с
-  ретраями в replay (13 §4.1, 12 import, 17 §3.3).
-* Проверка: число чат-вызовов = 0; запись существует; `recording-cost.json` дополнен.
+* What: the reference with `prod.env` without the clock, embeddings through the proxy in `record`, chat — `hsreplay --chat=deny`
+  (any chat call → 403 and a counter): import of SciFact (1,812 facts) and the 19 recall-case archives + 50 SciFact
+  queries once → `recordings/evals/emb/**` (committed: public data). If C24 showed that import
+  enqueues consolidation: for the eval banks, before import, `PATCH …/config` with `enable_observations=false`
+  (a bank override, row H-12 in "Harness"); otherwise paid gpt-6-luna calls during recording and misses with
+  retries in replay (13 §4.1, 12 import, 17 §3.3).
+* Check: number of chat calls = 0; the recording exists; `recording-cost.json` extended.
 
-### P0.25b Качество: BEIR SciFact и 19 recall-кейсов в прод-конфиге — CLOUD-OK, 0.75 д
+### P0.25b Quality: BEIR SciFact and 19 recall cases in the prod config — CLOUD-OK, 0.75 d
 
-* Что: тот же эталон и та же настройка банка, `hsreplay --mode replay --chat=deny`, 5 прогонов:
+* What: the same reference and the same bank setting, `hsreplay --mode replay --chat=deny`, 5 runs:
   `cd reference/hindsight-system-evals && HINDSIGHT_EVAL_LLM_PROVIDER=none HINDSIGHT_EVAL_LLM_MODEL=none
-  uv run pytest tests evals/recall -k benchmark_beir --api-url $URL --retrieval-output out-k.json` и
-  `… uv run pytest evals/recall --full -k test_recall --api-url $URL` (13 §4.1, §9). Плюс 2 прогона с
-  `VECTOR_INDEX_MIN_ROWS=1000000000`, чтобы проверить, объясняет ли HNSW бимодальность (13 §4.1).
-  (Evals запускаются из своего `uv.lock` с тега v1.3.0 — это клиент, не эталон.) Если Q1 = «нет», 5 прогонов
-  повторяются с `prod-py.env`.
-* Вход: 13 §4.1, §9; 17 §1 (reranker off, BM25 off); C24.
-* Выход: `baselines/python-1.3.0/scifact.json` (все метрики × 7 прогонов), `recall-cases.json`.
-* Проверка: файлы есть; для SciFact записаны min/max nDCG@10, MAP@10, Recall@10 по 5 прогонам; число
-  чат-вызовов и промахов = 0 во всех прогонах; пороги upstream (nDCG@10 ≥ 0.83 и т.п.) **не** являются
-  воротами — лишь записываются.
+  uv run pytest tests evals/recall -k benchmark_beir --api-url $URL --retrieval-output out-k.json` and
+  `… uv run pytest evals/recall --full -k test_recall --api-url $URL` (13 §4.1, §9). Plus 2 runs with
+  `VECTOR_INDEX_MIN_ROWS=1000000000`, to check whether HNSW explains the bimodality (13 §4.1).
+  (The evals run from their own `uv.lock` at tag v1.3.0 — this is the client, not the reference.) If Q1 = "no", the
+  5 runs are repeated with `prod-py.env`.
+* Input: 13 §4.1, §9; 17 §1 (reranker off, BM25 off); C24.
+* Output: `baselines/python-1.3.0/scifact.json` (all metrics × 7 runs), `recall-cases.json`.
+* Check: the files exist; for SciFact min/max nDCG@10, MAP@10, Recall@10 over 5 runs are recorded; the number of
+  chat calls and misses = 0 in all runs; the upstream thresholds (nDCG@10 ≥ 0.83 etc.) are **not**
+  gates — they are only recorded.
 
-### P0.26 Качество: AMB LoCoMo и LongMemEval — MAC-ONLY, 1.25 д
+### P0.26 Quality: AMB LoCoMo and LongMemEval — MAC-ONLY, 1.25 d
 
-* Что: сначала **оценка стоимости** без вызовов модели: `tools/evals/amb_cost.py` считает токены датасетов по
-  сплитам (o200k_base) и умножает на измеренные в P0.19a токены на чанк retain (вход+рассуждение+выход) и на
-  консолидацию → `baselines/python-1.3.0/amb-cost-estimate.json` с долларовой суммой; сумма идёт в Q3, и
-  запуск ждёт согласия (до него — объём по умолчанию: LoCoMo10 + одна категория LongMemEval
-  `--query-limit 20`). Затем: закрепить коммит AMB (`--amb-ref <sha>`, 13 §4.3); эталон с `prod.env`,
-  LLM/эмбеддинги через прокси в `record` (`recordings/private/amb/` — из-за объёма, не из-за приватности);
-  `uv run run-amb --dataset locomo --split locomo10 --api-url $URL --amb-ref <sha>` и `uv run run-amb --dataset
+* What: first a **cost estimate** without model calls: `tools/evals/amb_cost.py` counts the dataset tokens per
+  split (o200k_base) and multiplies by the tokens per retain chunk measured in P0.19a (input+reasoning+output) and by
+  consolidation → `baselines/python-1.3.0/amb-cost-estimate.json` with a dollar sum; the sum goes to Q3, and
+  the launch waits for consent (until then — the default size: LoCoMo10 + one LongMemEval category
+  `--query-limit 20`). Then: pin the AMB commit (`--amb-ref <sha>`, 13 §4.3); the reference with `prod.env`,
+  LLM/embeddings through the proxy in `record` (`recordings/private/amb/` — because of size, not privacy);
+  `uv run run-amb --dataset locomo --split locomo10 --api-url $URL --amb-ref <sha>` and `uv run run-amb --dataset
   longmemeval --split s --api-url $URL --amb-ref <sha> -- --category single-session-user --query-limit 20`
-  (больше — только по Q3); судья Gemini. Стоп с отчётом, если расход превысил оценку вдвое.
-* Вход: 13 §4.3; 15 (лицензии: LoCoMo CC BY-NC 4.0, AMB без лицензии — не вендорить); P0.19a (токены).
-* Выход: `amb-cost-estimate.json`, `baselines/python-1.3.0/amb-locomo.json`, `amb-longmemeval.json` (точность
-  по вопросам, bootstrap 95% CI, sha AMB, расход токенов).
-* Проверка: оценка стоимости существует до первого платного вызова; файлы есть, содержат sha AMB, число
-  вопросов, долю верных и CI; фактический расход ≤ 2× оценки.
+  (more — only per Q3); Gemini judge. Stop with a report if the spend exceeds the estimate twofold.
+* Input: 13 §4.3; 15 (licenses: LoCoMo CC BY-NC 4.0, AMB without a license — do not vendor); P0.19a (tokens).
+* Output: `amb-cost-estimate.json`, `baselines/python-1.3.0/amb-locomo.json`, `amb-longmemeval.json` (per-question
+  accuracy, bootstrap 95% CI, AMB sha, token spend).
+* Check: the cost estimate exists before the first paid call; the files exist and contain the AMB sha, the number of
+  questions, the share correct and the CI; actual spend ≤ 2× the estimate.
 
-### P0.27 Ворота фазы: двойной чистый прогон и отчёт — CLOUD-OK (приватная часть MAC-ONLY), 0.5 д
+### P0.27 Phase gate: double clean run and report — CLOUD-OK (private part MAC-ONLY), 0.5 d
 
-* Что: `scripts/harness/phase0-gate.sh` выполняет §5 целиком на чистом клоне и пишет
-  `runs/gate/<ts>/gate-summary.json`; запускается дважды; отчёт фазы (ворота, расход токенов, отклонения,
-  открытые вопросы) — в описании PR.
-* Проверка: `scripts/harness/phase0-gate.sh --twice` → код 0 (см. §5, G0.13).
+* What: `scripts/harness/phase0-gate.sh` runs all of §5 on a clean clone and writes
+  `runs/gate/<ts>/gate-summary.json`; it is run twice; the phase report (gates, token spend, deviations,
+  open questions) goes into the PR description.
+* Check: `scripts/harness/phase0-gate.sh --twice` → exit code 0 (see §5, G0.13).
 
-## 5. Ворота фазы
+## 5. Phase gates
 
-Фаза закрыта, когда `scripts/harness/phase0-gate.sh --twice` завершается с кодом 0 на чистом клоне в
-Linux-песочнице (публичный корпус) и на Mac (приватный корпус, флаг `--private`). Скрипт выполняет пункты
-G0.1–G0.12, пишет `gate-summary.json`, затем повторяет всё с нуля (новый каталог БД, новый venv не нужен) и
-сравнивает (G0.13).
+The phase is closed when `scripts/harness/phase0-gate.sh --twice` exits with code 0 on a clean clone in the
+Linux sandbox (public corpus) and on the Mac (private corpus, `--private` flag). The script runs items
+G0.1–G0.12, writes `gate-summary.json`, then repeats everything from scratch (a new DB directory; a new venv is not
+needed) and compares (G0.13).
 
-| # | Что | Команда | Зелёный, если | Тип сравнения |
+| # | What | Command | Green if | Comparison type |
 |---|---|---|---|---|
-| G0.1 | Модульные/свойства стенда (H3, H4) | `go test ./internal/clock/... ./internal/harness/... ./cmd/...` и `go test ./internal/harness/replay -run '^$' -fuzz=FuzzEmbeddingRebatch -fuzztime=60s` | все тесты зелёные; H4: 1000 перестановок UUID + сдвиг времени → `hsdump diff` пуст (для фикстуры без групп взаимозаменяемых строк — побайтно) | точно |
-| G0.2 | Часы (H1, H2) | `hsrun check-clock --profile exact --server python` (Linux; на Mac — тоже) | `now()` PG = файл = Python = `hsclockprobe`; сдвиг на 1 д виден всеми ровно; запуск через `/bin/sh` отклоняется | точно |
-| G0.3 | Окружение эталона | `scripts/harness/doctor.sh` против `harness/ref/doctor.expected.json` | freeze = прод-фриз (17 Appendix A) с перечисленными исключениями; `hindsight-api-slim` 1.3.0 из колеса PyPI, sha256 файлов = `harness/ref/hindsight_api.sha256` (= прод по P0.15) плюс `applied.lock` патчей; PG 18.7, vector 0.8.7 | точно |
-| G0.4 | Промпты | `$REF_PY -I tools/prompts/extract.py --check` | lock sha256 = файлы; 0 непокрытых литералов ≥ 200 байт; 11 якорей из `steps.py` присутствуют | точно (байты) |
-| G0.5 | Golden-рендеры | `$REF_PY -I tools/prompts/render_goldens.py --check` | ≥ 380 случаев; повторная генерация побайтно та же; покрытие флагов полное | точно (байты) |
-| G0.6 | Схемы, инструменты, MCP | `$REF_PY -I tools/schemas/dump_schemas.py --check` | повторная генерация побайтно та же; число вариантов = ожидаемому | точно (байты) |
-| G0.7 | Оракул | `$REF_PY -I tools/pyoracle/selftest.py && go test ./internal/harness/oracle` | все функции реестра отвечают; 10 000 вызовов без сбоя протокола | точно |
-| G0.8 | Запись = воспроизведение (H5) | `hsrun run --mode replay` по каждому сценарию и `hsrun compare` с запуском записи | на финальных записях P0.19b: `misses.jsonl` пуст (включая псевдошаг `startup`); `hsdump diff` пуст; ответы и вебхуки равны | дампы — `hsdump diff` с политиками `tables.yaml`; ответы по §8.4 из 14 |
-| G0.9 | 10 одинаковых прогонов (H6) | `hsrun repeat --runs 10 --profile exact --mode replay --llm-reply-delay 150ms` по каждому сценарию | `hsdump diff` попарно пуст во всех 10 (критерий только он, не sha256 файлов); мультимножество `(endpoint,key)` по каждому шагу одинаково; ответы равны | дампы и мультимножества запросов — точно; `memory_links`, `llm_requests` (сокращённые кортежи), группы взаимозаменяемых строк — как мультимножества; score в ответах — допуск 1e-9, группы равных score — мультимножества; колонки `float_tol` — 1e-12 отн. |
-| G0.10 | Задержка (H7) и список volatile (H8) | `hsrun repeat --runs 5 --llm-reply-delay 0 --scenario S13,S14`; `go test ./internal/harness/dump -run TestReasonsPresent` | отчёт H7 содержит вывод «нужна/не нужна»; у каждой записи `volatile`/`float_tol`/`excluded` есть причина; `runs/refpatch-proof/report.json`: каждый патч D5 под детерминированным возмущением (`--reply-order`, разные `PYTHONHASHSEED`, перестановка вставки) без патча — красный, с патчем — зелёный | отчёт; точно |
-| G0.11 | Инварианты | шаг `invariants` после каждого сценария всех прогонов G0.8–G0.9 + проверка `_status_log` | 0 строк по каждому инварианту (семантические самоссылки — ровно одна на не-observation единицу; нет межсхемных ссылок; нет `pending` с будущим `next_retry_at`); только допустимые переходы статусов | точно |
-| G0.12 | Базовые замеры и проверки записаны | `scripts/harness/check-baselines.sh` | существуют и проходят JSON-схему: `systest.json` (число элементов = пересчитанному на теге v1.3.0 в P0.18), `scifact.json` (≥ 5 прогонов), `recall-cases.json`, `amb-cost-estimate.json`, `amb-locomo.json`, `amb-longmemeval.json`, `prodmode-recall-variance.json`, `prodmode-e2e-variance.json`, `recording-cost.json`; в `18-phase0-checks.md` есть результат для C1–C24 и раздел «Дельта v1.3.0..47831d5»; для каждого «неожиданного» результата есть строка в `docs/deviations.md` или в «Решениях к пересмотру» | наличие + схема; сами числа — статистические, не пороги |
-| G0.13 | Дважды подряд | `phase0-gate.sh --twice` | `hsdump diff` между дампами двух прогонов по каждому сценарию пуст; число промахов (0) и счётчики инвариантов (0) равны; sha256 побайтно детерминированных артефактов равны: `prompts/manifest.lock.json`, `testdata/prompts/golden/**`, `testdata/schemas/**`, `testdata/mcp/**` | дампы — `hsdump diff`; артефакты — точно (байты) |
+| G0.1 | Harness unit/property tests (H3, H4) | `go test ./internal/clock/... ./internal/harness/... ./cmd/...` and `go test ./internal/harness/replay -run '^$' -fuzz=FuzzEmbeddingRebatch -fuzztime=60s` | all tests green; H4: 1000 UUID permutations + a time shift → `hsdump diff` is empty (for a fixture without groups of interchangeable rows — byte for byte) | exact |
+| G0.2 | Clock (H1, H2) | `hsrun check-clock --profile exact --server python` (Linux; on the Mac too) | PG `now()` = file = Python = `hsclockprobe`; a 1 d shift is seen exactly by all; launching through `/bin/sh` is refused | exact |
+| G0.3 | Reference environment | `scripts/harness/doctor.sh` against `harness/ref/doctor.expected.json` | freeze = prod freeze (17 Appendix A) with the listed exceptions; `hindsight-api-slim` 1.3.0 from the PyPI wheel, file sha256 = `harness/ref/hindsight_api.sha256` (= prod per P0.15) plus the patches' `applied.lock`; PG 18.7, vector 0.8.7 | exact |
+| G0.4 | Prompts | `$REF_PY -I tools/prompts/extract.py --check` | lock sha256 = files; 0 uncovered literals ≥ 200 bytes; the 11 anchors from `steps.py` are present | exact (bytes) |
+| G0.5 | Golden renders | `$REF_PY -I tools/prompts/render_goldens.py --check` | ≥ 380 cases; regeneration is byte-identical; flag coverage is complete | exact (bytes) |
+| G0.6 | Schemas, tools, MCP | `$REF_PY -I tools/schemas/dump_schemas.py --check` | regeneration is byte-identical; number of variants = expected | exact (bytes) |
+| G0.7 | Oracle | `$REF_PY -I tools/pyoracle/selftest.py && go test ./internal/harness/oracle` | all registry functions answer; 10,000 calls without a protocol failure | exact |
+| G0.8 | Recording = replay (H5) | `hsrun run --mode replay` for every scenario and `hsrun compare` with the recording run | on the P0.19b final recordings: `misses.jsonl` is empty (including the `startup` pseudo-step); `hsdump diff` is empty; responses and webhooks are equal | dumps — `hsdump diff` with the `tables.yaml` policies; responses per 14 §8.4 |
+| G0.9 | 10 identical runs (H6) | `hsrun repeat --runs 10 --profile exact --mode replay --llm-reply-delay 150ms` for every scenario | `hsdump diff` pairwise empty in all 10 (this is the only criterion, not the sha256 of files); the `(endpoint,key)` multiset is the same for every step; responses are equal | dumps and request multisets — exact; `memory_links`, `llm_requests` (shortened tuples), groups of interchangeable rows — as multisets; score in responses — tolerance 1e-9, groups of equal score — multisets; `float_tol` columns — 1e-12 rel. |
+| G0.10 | Delay (H7) and volatile list (H8) | `hsrun repeat --runs 5 --llm-reply-delay 0 --scenario S13,S14`; `go test ./internal/harness/dump -run TestReasonsPresent` | the H7 report contains the conclusion "needed/not needed"; every `volatile`/`float_tol`/`excluded` entry has a reason; `runs/refpatch-proof/report.json`: every D5 patch under a deterministic perturbation (`--reply-order`, different `PYTHONHASHSEED`, insertion permutation) is red without the patch and green with it | report; exact |
+| G0.11 | Invariants | the `invariants` step after every scenario of all G0.8–G0.9 runs + the `_status_log` check | 0 rows for every invariant (semantic self-links — exactly one per non-observation unit; no cross-schema references; no `pending` with a future `next_retry_at`); only allowed status transitions | exact |
+| G0.12 | Baselines and checks recorded | `scripts/harness/check-baselines.sh` | exist and pass the JSON schema: `systest.json` (number of items = the count recounted at tag v1.3.0 in P0.18), `scifact.json` (≥ 5 runs), `recall-cases.json`, `amb-cost-estimate.json`, `amb-locomo.json`, `amb-longmemeval.json`, `prodmode-recall-variance.json`, `prodmode-e2e-variance.json`, `recording-cost.json`; `18-phase0-checks.md` has a result for C1–C24 and the "Delta v1.3.0..47831d5" section; every "unexpected" result has a row in `docs/deviations.md` or in "Decisions to revisit" | presence + schema; the numbers themselves are statistical, not thresholds |
+| G0.13 | Twice in a row | `phase0-gate.sh --twice` | `hsdump diff` between the dumps of the two runs is empty for every scenario; the number of misses (0) and invariant counters (0) are equal; the sha256 of byte-deterministic artifacts are equal: `prompts/manifest.lock.json`, `testdata/prompts/golden/**`, `testdata/schemas/**`, `testdata/mcp/**` | dumps — `hsdump diff`; artifacts — exact (bytes) |
 
-Что **не** является воротами фазы 0, хотя записывается: абсолютные значения SciFact/AMB (сравнение
-«не хуже» — в фазах 3 и 6), пороги upstream для BEIR (13 §4.1), процент прохождения system-tests (это базовая
-линия, с которой фаза 4–5 сравнивает Go), результаты прод-режима (это вход для порогов фазы 6).
+What is **not** a phase 0 gate, although it is recorded: absolute SciFact/AMB values (the "no worse"
+comparison is in phases 3 and 6), upstream thresholds for BEIR (13 §4.1), the system-tests pass rate (this is the
+baseline that phases 4–5 compare Go against), prod-mode results (these are input for the phase 6 thresholds).
 
-Статистические величины, которые фаза 0 передаёт дальше:
+Statistical values that phase 0 passes on:
 
-* порог тени фазы 6 по top-10 = `min(p5 попарного перекрытия top-10 из P0.23, 0.95)`;
-* допуски прод-режима (факты/сущности/наблюдения) — `min` попарного значения из P0.24 минус 0.05;
-* «не хуже» для SciFact: метрика Go ≥ `min` Python по 5 прогонам; для AMB: доля верных Go ≥ нижней границы
-  95% CI Python.
+* the phase 6 shadow threshold for top-10 = `min(p5 of the pairwise top-10 overlap from P0.23, 0.95)`;
+* prod-mode tolerances (facts/entities/observations) — the pairwise `min` from P0.24 minus 0.05;
+* "no worse" for SciFact: Go metric ≥ Python `min` over 5 runs; for AMB: Go share correct ≥ the lower bound of
+  Python's 95% CI.
 
-## 6. Отклонения, которые фаза ожидает записать
+## 6. Deviations the phase expects to record
 
-В `docs/deviations.md`, разделы «Harness» (только стенд, на прод и на Go-сервер не влияют) и «Reference
-patches» (D5). Строки появляются до того, как ворота их принимают (D12).
+In `docs/deviations.md`, the sections "Harness" (harness only, no effect on prod or the Go server) and "Reference
+patches" (D5). Rows appear before the gates accept them (D12).
 
-| # | Раздел | Оригинал / прод | На стенде | Причина | Чем закреплено |
+| # | Section | Original / prod | In the harness | Reason | What pins it |
 |---|---|---|---|---|---|
-| H-1 | Harness | эмбеддинги через провайдер `openrouter` (жёсткий URL) | провайдер `openai` + `EMBEDDINGS_OPENAI_BASE_URL` на прокси | `openrouter` нельзя перенаправить (14 §7.1) | C5, C6 |
-| H-2 | Harness | `QUERY_ANALYZER_LANGUAGES` не задан (все ~205 локалей, 17 F2) | `en,ru,de` в эталонных записях | D7; Go портирует только ru/en/de | C9 (число изменившихся ответов) |
-| H-3 | Harness | прод-конкурентность и таймауты | ручки точного режима 14 §9 (конкурентность 1, `WORKER_MAX_SLOTS=1` и `WORKER_CONSOLIDATION_RESERVED_SLOTS=0`, ретраи эмбеддингов и воркера 0 — ретраи чата как в проде, `VECTOR_INDEX_MIN_ROWS=1e9`, интервалы `1e9`, таймауты PG 0; `LLM_TIMEOUT`/`REFLECT_LLM_TIMEOUT` 900 с и `*_WALL_TIMEOUT` 3600 с; если C20 провалится — без `idx_mental_models_embedding*`) | детерминизм; в тела запросов ни одна ручка не попадает | `exact.env`, C8, C20 |
-| H-4 | Harness | — | задержка ответа LLM в прокси 150 мс | порядок завершения чанков (14 §4.1 #1) | H7 |
-| H-5 | Harness | venv из `pip` без lock | venv из прод-фриза; `hindsight-api-slim==1.3.0` из PyPI (не сабмодуль 47831d5), sha256 = прод; Python 3.12.3; PG 18.7 из pg0 0.18.1 (или PGDG — тогда версия) | эталон = прод, не `uv.lock` и не HEAD (17 F1, Appendix A) | G0.3, P0.15 |
-| H-6 | Harness | — | таблицы `audit_log`, `bank_stats_cache`, `file_storage`, `attachments`, `kb_*` вне точного дампа; `llm_requests` — мультимножество; `error_message` — класс ошибки | отложенные функции, TTL-кэш, трассировки Python (14 §8.1; 07 F9) | `tables.yaml` с причинами |
-| H-7 | Harness | Python принимает одиночные суррогаты | оракул и фаззинг их не передают | JSON-протокол и строки Go (09 §5.2; 04 §11) | семена оракула |
-| H-8 | Harness | часы в рендере промптов — реальные | golden'ы промптов закрепляют часы подменой `reflect.prompts.datetime` | независимость golden'ов от хоста (09 §5.2) | G0.5 |
-| H-9 | Harness | golden'ы MCP в `02-mcp-goldens` сняты на fastmcp 3.4.11 | контракт — снятые на прод-версии 4.2.6 | 17 F1 | C4, G0.6 |
-| H-10 | Harness | 402 zh-ключа в `query_analyzer_golden.json` | исключены из проверок | китайские правила вне объёма (бриф) | C9 |
-| H-11 | Deviation (Go, фаза 5) | MCP прода отдаёт 49 инструментов, включая 10 KB (17 §1) | Go скрывает KB-инструменты; контракт — golden `testdata/mcp/kb-off/` | knowledge banks вне объёма (D9) | C4, P0.12 |
-| H-12 | Harness (если C24 покажет консолидацию при импорте) | eval-банки с `enable_observations` по умолчанию | для eval-банков SciFact/recall-кейсов `enable_observations=false` | без платных и невоспроизводимых вызовов чата в замерах recall | C24, P0.25a |
-| H-13 | Harness | системные тесты 47831d5 | копия с тега v1.3.0, путь клиента переписан | эталон = 1.3.0 | P0.18 |
-| RP-1 | Reference patches | хэш-сид Python случаен | `PYTHONHASHSEED=0` | порядок `set`/`frozenset` (05 §9 #1–2) | профиль; влияние на прод: нет (только порядок ничьих) |
-| RP-2 | Reference patches (если P0.20 покажет) | коммит чанков в порядке завершения | в порядке `global_idx` | 04 §10 #1; Go так делает всегда | под `--reply-order=reverse` без патча красный, с патчем зелёный |
-| RP-3 | Reference patches (если покажет) | ничьи графового плеча, SQL временных соседей `LIMIT 20`, `document_unit_ids ORDER BY created_at` и прочие `LIMIT` без разрыва | разрыв по стабильному между прогонами ключу, общему с Go (или политика «множество» для `temporal` веса 0.3) | 04 §10 #5, #14; 05 §9 #1, #3–4; 14 §5 | при двух `PYTHONHASHSEED` / перестановке вставки без патча красный, с патчем зелёный |
-| RP-4 | Reference patches (если понадобится) | группы многодокументного retain параллельно (`Semaphore(8)`) | последовательно | 04 §10 #2 | возмущение `--reply-order` на пакете S21 без патча красный, с патчем зелёный |
-| FC-1 | Кандидаты на исправление (D12, по умолчанию повторяем) | семантическая самоссылка у каждой world/experience единицы | повторяется; инвариант «одна на единицу» | 17 F4, 04 §8.3 | G0.11 |
-| FC-2 | Кандидаты на исправление | находки очереди F1–F12 | повторяются; в фазе 0 только перечислены со ссылкой на 07 §11 | D12 | — |
+| H-1 | Harness | embeddings via the `openrouter` provider (hard-coded URL) | provider `openai` + `EMBEDDINGS_OPENAI_BASE_URL` pointing at the proxy | `openrouter` cannot be redirected (14 §7.1) | C5, C6 |
+| H-2 | Harness | `QUERY_ANALYZER_LANGUAGES` not set (all ~205 locales, 17 F2) | `en,ru,de` in the reference recordings | D7; Go ports only ru/en/de | C9 (number of changed answers) |
+| H-3 | Harness | prod concurrency and timeouts | the exact-mode knobs of 14 §9 (concurrency 1, `WORKER_MAX_SLOTS=1` and `WORKER_CONSOLIDATION_RESERVED_SLOTS=0`, embedding and worker retries 0 — chat retries as in prod, `VECTOR_INDEX_MIN_ROWS=1e9`, intervals `1e9`, PG timeouts 0; `LLM_TIMEOUT`/`REFLECT_LLM_TIMEOUT` 900 s and `*_WALL_TIMEOUT` 3600 s; if C20 fails — without `idx_mental_models_embedding*`) | determinism; none of the knobs reaches the request bodies | `exact.env`, C8, C20 |
+| H-4 | Harness | — | LLM reply delay of 150 ms in the proxy | chunk completion order (14 §4.1 #1) | H7 |
+| H-5 | Harness | venv from `pip` without a lock | venv from the prod freeze; `hindsight-api-slim==1.3.0` from PyPI (not the 47831d5 submodule), sha256 = prod; Python 3.12.3; PG 18.7 from pg0 0.18.1 (or PGDG — then the version) | reference = prod, not `uv.lock` and not HEAD (17 F1, Appendix A) | G0.3, P0.15 |
+| H-6 | Harness | — | tables `audit_log`, `bank_stats_cache`, `file_storage`, `attachments`, `kb_*` outside the exact dump; `llm_requests` — multiset; `error_message` — error class | deferred features, TTL cache, Python tracebacks (14 §8.1; 07 F9) | `tables.yaml` with reasons |
+| H-7 | Harness | Python accepts lone surrogates | the oracle and fuzzing do not send them | JSON protocol and Go strings (09 §5.2; 04 §11) | oracle seeds |
+| H-8 | Harness | the clock in prompt rendering is real | the prompt goldens pin the clock by substituting `reflect.prompts.datetime` | goldens independent of the host (09 §5.2) | G0.5 |
+| H-9 | Harness | the MCP goldens in `02-mcp-goldens` were captured on fastmcp 3.4.11 | the contract is the ones captured on the prod version 4.2.6 | 17 F1 | C4, G0.6 |
+| H-10 | Harness | 402 zh keys in `query_analyzer_golden.json` | excluded from the checks | Chinese rules are out of scope (brief) | C9 |
+| H-11 | Deviation (Go, phase 5) | prod MCP serves 49 tools, including 10 KB tools (17 §1) | Go hides the KB tools; the contract is the golden `testdata/mcp/kb-off/` | knowledge banks are out of scope (D9) | C4, P0.12 |
+| H-12 | Harness (if C24 shows consolidation on import) | eval banks with the default `enable_observations` | `enable_observations=false` for the SciFact/recall-case eval banks | no paid and non-reproducible chat calls in the recall measurements | C24, P0.25a |
+| H-13 | Harness | system tests at 47831d5 | a copy from tag v1.3.0, client path rewritten | reference = 1.3.0 | P0.18 |
+| RP-1 | Reference patches | the Python hash seed is random | `PYTHONHASHSEED=0` | `set`/`frozenset` order (05 §9 #1–2) | profile; effect on prod: none (tie order only) |
+| RP-2 | Reference patches (if P0.20 shows it) | chunk commit in completion order | in `global_idx` order | 04 §10 #1; Go always does this | under `--reply-order=reverse` red without the patch, green with it |
+| RP-3 | Reference patches (if shown) | ties of the graph arm, temporal-neighbour SQL `LIMIT 20`, `document_unit_ids ORDER BY created_at` and other `LIMIT`s without a tie-break | tie-break by a key stable between runs, shared with Go (or a "multiset" policy for `temporal` of weight 0.3) | 04 §10 #5, #14; 05 §9 #1, #3–4; 14 §5 | with two `PYTHONHASHSEED` values / insertion permutation red without the patch, green with it |
+| RP-4 | Reference patches (if needed) | groups of a multi-document retain in parallel (`Semaphore(8)`) | sequentially | 04 §10 #2 | `--reply-order` perturbation on the S21 batch red without the patch, green with it |
+| FC-1 | Fix candidates (D12, reproduce by default) | a semantic self-link on every world/experience unit | reproduced; invariant "one per unit" | 17 F4, 04 §8.3 | G0.11 |
+| FC-2 | Fix candidates | queue findings F1–F12 | reproduced; in phase 0 only listed with a reference to 07 §11 | D12 | — |
 
-Если C1, C3, C23 или C17 дадут неожиданный результат, каждая такая находка тоже становится строкой (с
-указанием, какая фаза меняет план).
+If C1, C3, C23 or C17 give an unexpected result, each such finding becomes a row too (stating
+which phase changes the plan).
 
-## 7. Риски и запасные пути
+## 7. Risks and fallbacks
 
-| # | Риск | Вероятность / вес | Запасной путь |
+| # | Risk | Probability / weight | Fallback |
 |---|---|---|---|
-| R1 | Python сам не воспроизводим: коммит чанков в порядке завершения (04 §10 #1, 14 §4.1 #1) и ничьи графового плеча по случайным UUID (05 §9 #1) дают разные дампы и даже промахи replay у Python (recall внутри консолидации и reflect меняет тело запроса). Задержка 150 мс может не помочь на загруженной VM (14 §13.2 п.4) | высокая / блокирует ворота | пилотная запись P0.19a только для измерения, ворота record = replay — на финальной записи P0.19b после патчей; патчи RP-2/RP-3 на копии в venv (D5); если патч RP-2 неустойчив — точные ворота только на одночанковых документах, многочанковые сравниваются множествами (14 §13.1); задержка — параметр, H7 меряет |
-| R2 | Прод-фриз не ставится на Linux/aarch64 или macOS (платформенные колёса: onnxruntime 1.32.0, pg0-embedded, uvloop) или противоречит сам себе | средняя | ставить с `--no-deps` всё, что ставится; недостающее — ближайшая версия с записью в H-5; критичные для поведения пакеты (fastapi, starlette, pydantic, pydantic_core, openai, dateparser, regex, toktok-rs, asyncpg, fastmcp, mcp) — только точные версии, иначе задача красная |
-| R3 | В облачной песочнице нет сети до PGDG/OpenRouter или libfaketime не работает (seccomp, статические бинарники) | средняя | PG из колеса pg0; запись только на Mac, в облако — закоммиченные записи; запасной путь без libfaketime из 14 §6.2 п.5 (`time-machine` + `harness.now()`), с записью отклонения |
-| R4 | Стоимость: gpt-6-luna — модель с рассуждениями (`max_completion_tokens` ≥ 16000), две записи корпуса (пилот + финал), AMB и H9 с живой моделью | средняя | лимит бюджета (Q3); сначала синтетика (грубо ~2–5 млн токенов на одну запись расширенного корпуса — S21+ и S30 добавляют ~40% к прежним ~140 извлечениям, ~60 консолидациям, ~10 reflect; запись дважды); AMB — только после оценки стоимости P0.26 по токенам пилота; H9 — 3 прогона вместо 5, LongMemEval одна категория с `--query-limit 20` |
-| R5 | Под замороженными часами не срабатывают таймауты PG; зависший запрос вешает прогон (14 §6.2 п.4) | средняя | таймауты прогона в `hsrun` по монотонным часам; сценарии без ожиданий блокировок |
-| R6 | Утечка приватных данных в git (тексты в фикстурах эмбеддингов, дампы, `runs/**` приватных прогонов) | низкая / тяжёлая | `.gitignore` (`/runs/`, `/.venv-ref/`, `baselines/**/private*`), pre-commit `guard-private.sh` (любой файл под `runs/`, хэши предложений приватного корпуса), `emb/*.json` без текста для приватного корпуса (14 §7.8); отчёты только со счётчиками |
-| R7 | Метки UUID по запросу ломаются, если модель цитирует id, которых не было в запросе (14 §13.1) | низкая | счётчик `hallucinated_ids`; разбор каждого случая в P0.19a/b |
-| R8 | Точность HNSW `idx_mental_models_embedding*` при сессионных GUC сервера (`ef_search=200`/`60`) не гарантирована | низкая | C20 под реальными GUC; при провале индекс удаляется в БД стенда для точных сценариев (H-3) |
-| R13 | Колесо PyPI `hindsight-api-slim==1.3.0` не совпадает по sha256 с файлами на familyclaw | низкая | эталон собирается из прод-файлов (rsync site-packages read-only), строка H-5 |
-| R14 | Под замороженными часами задача с `next_retry_at` в будущем не созреет никогда | средняя | быстрый отказ `hsrun` с именем операции; `advance_clock_past_retry` в сценариях ретраев; инвариант G0.11 |
-| R9 | Прод-версии библиотек меняют то, что заметки сняли с lock: OpenAPI (FastAPI 0.165), MCP (fastmcp 4.2.6), 422, схемы Pydantic 2.14.4 | высокая, что что-то поменяется | всё переснимается на прод-фризе (P0.12, C3, C4, C23); расхождения — вход фазы 1 и «Решения к пересмотру» |
-| R10 | System-tests частично падают уже на Python с прод-фризом (их CI ставит lock) | средняя | это базовая линия, а не ворота; Go в фазах 4–5 сравнивается с ней по множеству `passed` |
-| R11 | Бимодальность SciFact не объясняется HNSW и остаётся в replay | средняя | 5+2 прогона; «не хуже» формулируется через диапазон (13 §4.1) |
-| R12 | AMB `main` уходит вперёд (13 §4.3) | высокая без пина | `--amb-ref <sha>` в каждом прогоне; sha в baselines |
+| R1 | Python itself is not reproducible: chunk commit in completion order (04 §10 #1, 14 §4.1 #1) and graph-arm ties by random UUIDs (05 §9 #1) give different dumps and even replay misses in Python (recall inside consolidation and reflect changes the request body). A 150 ms delay may not help on a loaded VM (14 §13.2 item 4) | high / blocks the gates | the pilot recording P0.19a is for measurement only, the record = replay gate runs on the final recording P0.19b after the patches; patches RP-2/RP-3 on the copy in the venv (D5); if the RP-2 patch is unstable — exact gates only on single-chunk documents, multi-chunk ones compared as sets (14 §13.1); the delay is a parameter, H7 measures it |
+| R2 | The prod freeze does not install on Linux/aarch64 or macOS (platform wheels: onnxruntime 1.32.0, pg0-embedded, uvloop) or contradicts itself | medium | install with `--no-deps` everything that installs; for missing ones — the nearest version, recorded in H-5; packages critical for behaviour (fastapi, starlette, pydantic, pydantic_core, openai, dateparser, regex, toktok-rs, asyncpg, fastmcp, mcp) — exact versions only, otherwise the task is red |
+| R3 | The cloud sandbox has no network to PGDG/OpenRouter, or libfaketime does not work (seccomp, static binaries) | medium | PG from the pg0 wheel; recording only on the Mac, committed recordings go to the cloud; the fallback without libfaketime from 14 §6.2 item 5 (`time-machine` + `harness.now()`), with a deviation recorded |
+| R4 | Cost: gpt-6-luna is a reasoning model (`max_completion_tokens` ≥ 16000), two corpus recordings (pilot + final), AMB and H9 with a live model | medium | budget limit (Q3); synthetics first (roughly ~2–5 M tokens per recording of the extended corpus — S21+ and S30 add ~40% to the former ~140 extractions, ~60 consolidations, ~10 reflects; recorded twice); AMB — only after the P0.26 cost estimate from the pilot tokens; H9 — 3 runs instead of 5, LongMemEval one category with `--query-limit 20` |
+| R5 | Under a frozen clock PG timeouts do not fire; a hung query hangs the run (14 §6.2 item 4) | medium | run timeouts in `hsrun` on the monotonic clock; scenarios without lock waits |
+| R6 | Private data leaking into git (texts in embedding fixtures, dumps, `runs/**` of private runs) | low / severe | `.gitignore` (`/runs/`, `/.venv-ref/`, `baselines/**/private*`), pre-commit `guard-private.sh` (any file under `runs/`, sentence hashes of the private corpus), `emb/*.json` without text for the private corpus (14 §7.8); reports with counters only |
+| R7 | Per-request UUID labels break if the model quotes ids that were not in the request (14 §13.1) | low | `hallucinated_ids` counter; every case analyzed in P0.19a/b |
+| R8 | The accuracy of HNSW `idx_mental_models_embedding*` under the server's session GUCs (`ef_search=200`/`60`) is not guaranteed | low | C20 under the real GUCs; on failure the index is dropped in the harness DB for exact scenarios (H-3) |
+| R13 | The PyPI wheel `hindsight-api-slim==1.3.0` does not match the files on familyclaw by sha256 | low | the reference is built from the prod files (read-only rsync of site-packages), row H-5 |
+| R14 | Under a frozen clock a task with `next_retry_at` in the future never matures | medium | fast failure of `hsrun` with the operation name; `advance_clock_past_retry` in retry scenarios; invariant G0.11 |
+| R9 | The prod library versions change what the notes captured from the lock: OpenAPI (FastAPI 0.165), MCP (fastmcp 4.2.6), 422, Pydantic 2.14.4 schemas | high that something changes | everything is recaptured on the prod freeze (P0.12, C3, C4, C23); differences are input for phase 1 and "Decisions to revisit" |
+| R10 | System-tests partly fail already on Python with the prod freeze (their CI installs the lock) | medium | this is a baseline, not a gate; Go in phases 4–5 is compared with it by the `passed` set |
+| R11 | The SciFact bimodality is not explained by HNSW and remains in replay | medium | 5+2 runs; "no worse" is phrased as a range (13 §4.1) |
+| R12 | AMB `main` moves ahead (13 §4.3) | high without a pin | `--amb-ref <sha>` in every run; sha in the baselines |
 
-## 8. Вопросы к пользователю
+## 8. Questions for the user
 
-Только то, что меняет работу. До ответа план идёт по умолчаниям, указанным в каждом пункте.
+Only what changes the work. Until an answer, the plan follows the defaults stated in each item.
 
-1. **Q1 (D7). Менять ли прод familyclaw на `HINDSIGHT_API_QUERY_ANALYZER_LANGUAGES=en,ru,de` сейчас?**
-   Если да — прод совпадает с тем, что воспроизводит Go, и тень фазы 6 честная. Если нет — записи эталона идут
-   с `en,ru,de` (H-2), а тень сравнивает Go с прод-Python, у которого другой разбор дат. Данные для решения даст
-   C9 (сколько ответов меняется). По умолчанию: прод не трогаем, эталон — `en,ru,de`.
-   **Ответ: да, сделано.** С 2026-12-04 16:31 UTC familyclaw работает с
-   `HINDSIGHT_API_QUERY_ANALYZER_LANGUAGES=en,ru,de` (17 §1); прод совпадает с эталоном, H-2 остаётся в
-   `docs/deviations.md` только для истории.
-2. **Q2. Давать ли ключи OpenRouter и Gemini облачной песочнице как секреты (и разрешён ли выход на
-   `openrouter.ai`)?** Да — P0.19a/b, P0.25a (запись эмбеддингов), P0.26 и P0.24 (без приватного корпуса) становятся
-   CLOUD-OK, участие Mac — только приватный корпус. Нет — эти задачи ждут сессии на Mac. По умолчанию: нет.
-   **Ответ: нет; записи — на Mac с прод-ключом OpenRouter.** Ключа Gemini нет: судья AMB — Gemini через
-   OpenRouter, только публичные данные (пользователь согласен, P0.26).
-3. **Q3. Бюджет на запись и оценки.** Нужен потолок в долларах (или токенах) на: две записи корпуса
-   (пилот P0.19a и финал P0.19b), H9 (3 или 5 живых прогонов), AMB LoCoMo10 целиком или срез, LongMemEval.
-   Долларовая оценка AMB появится в P0.26 (по токенам пилота) до первого платного вызова.
-   По умолчанию: две записи корпуса + 3 прогона H9 + LoCoMo10 + одна категория LongMemEval
-   (`single-session-user`, `--query-limit 20`); больше — только после ответа; стоп с отчётом, если расход
-   превысит оценку вдвое.
-   **Ответ: $10 на всю фазу 0; 2026-12-05 поднят до $14 (жёсткий, выше не поднимать).** AMB: LongMemEval —
-   объём по умолчанию (20 вопросов), LoCoMo — 6 из 10 бесед (P0.26, H-29); это принятая базовая линия фазы 0.
-4. **Q4. Анонимизировать ли приватную копию банка `family`?** Бриф говорит «anonymized copy», а 17 — что
-   реальные данные разрешены вне git. Анонимизация (замена имён с сохранением морфологии ru/de) — отдельный
-   день работы и меняет поведение разбора сущностей. По умолчанию: без анонимизации, только вне git.
-5. **Q5 (D9). Портировать ли `/transfer/import` в Go раньше фазы 3?** Ворота SciFact и 19 recall-кейсов грузят
-   данные через импорт, а импорт гоняет факты через retain-конвейер (12, 13 §4.1). Варианты: (а) импорт в Go
-   после фазы 2 — тогда ворота SciFact в фазе 3 проверяют и импорт; (б) банк для Go засевает Python на общей
-   БД — проверяется только recall. Фаза 0 от ответа не зависит (базовые замеры — на Python), меняется план
-   фаз 2–3. По умолчанию: (б) для фазы 3, импорт — вместе с transfer позже.
+1. **Q1 (D7). Switch the familyclaw prod to `HINDSIGHT_API_QUERY_ANALYZER_LANGUAGES=en,ru,de` now?**
+   If yes — prod matches what Go reproduces, and the phase 6 shadow is fair. If no — the reference recordings run
+   with `en,ru,de` (H-2), and the shadow compares Go with prod Python, which parses dates differently. C9 gives the
+   data for the decision (how many answers change). Default: leave prod alone, reference — `en,ru,de`.
+   **Answer: yes, done.** Since 2026-12-04 16:31 UTC familyclaw runs with
+   `HINDSIGHT_API_QUERY_ANALYZER_LANGUAGES=en,ru,de` (17 §1); prod matches the reference, H-2 stays in
+   `docs/deviations.md` for history only.
+2. **Q2. Give the OpenRouter and Gemini keys to the cloud sandbox as secrets (and is egress to
+   `openrouter.ai` allowed)?** Yes — P0.19a/b, P0.25a (embeddings recording), P0.26 and P0.24 (without the private
+   corpus) become CLOUD-OK, the Mac is involved only for the private corpus. No — these tasks wait for a session on
+   the Mac. Default: no.
+   **Answer: no; recordings run on the Mac with the prod OpenRouter key.** There is no Gemini key: the AMB judge is
+   Gemini via OpenRouter, public data only (the user agreed, P0.26).
+3. **Q3. Budget for recording and evaluations.** A ceiling in dollars (or tokens) is needed for: two corpus
+   recordings (pilot P0.19a and final P0.19b), H9 (3 or 5 live runs), AMB LoCoMo10 in full or a slice, LongMemEval.
+   The dollar estimate for AMB will appear in P0.26 (from the pilot tokens) before the first paid call.
+   Default: two corpus recordings + 3 H9 runs + LoCoMo10 + one LongMemEval category
+   (`single-session-user`, `--query-limit 20`); more — only after an answer; stop with a report if the spend
+   exceeds the estimate twofold.
+   **Answer: $10 for all of phase 0; raised to $14 on 2026-12-05 (hard, do not raise further).** AMB: LongMemEval —
+   default size (20 questions), LoCoMo — 6 of 10 conversations (P0.26, H-29); this is the accepted phase 0 baseline.
+4. **Q4. Anonymize the private copy of the `family` bank?** The brief says "anonymized copy", and 17 says that
+   real data is allowed outside git. Anonymization (replacing names while keeping ru/de morphology) is a separate
+   day of work and changes entity-resolution behaviour. Default: no anonymization, only outside git.
+5. **Q5 (D9). Port `/transfer/import` to Go before phase 3?** The SciFact and 19 recall-case gates load
+   data through import, and import runs the facts through the retain pipeline (12, 13 §4.1). Options: (a) import in
+   Go after phase 2 — then the phase 3 SciFact gates check import too; (b) Python seeds the bank for Go on a shared
+   DB — only recall is checked. Phase 0 does not depend on the answer (the baselines are on Python); the plan of
+   phases 2–3 changes. Default: (b) for phase 3, import — together with transfer later.
 
-## 9. Стартовый промпт для автономной сессии
+## 9. Starter prompt for an autonomous session
 
 ```
-Ты выполняешь фазу 0 порта Hindsight 1.3.0 на Go. План: docs/plan/phase-0-harness.md — читай его целиком,
-затем заметки, на которые ссылается текущая задача (docs/research/NN-*.md, указанные §).
-Правила:
-- Только фаза 0. Серверного кода Go не писать: допустимы только cmd/hs*, internal/clock, internal/harness/**,
-  tools/**, harness/**, scripts/harness/**, corpus/**, testdata/**, prompts/**, recordings/**, baselines/**.
-- reference/ не менять никогда; патчи эталона — только harness/refpatch/*.patch к копии в .venv-ref.
-- Бери следующую задачу P0.k, у которой готовы зависимости; задачу с пометкой MAC-ONLY в облаке не начинай.
-- Задача закрыта, только когда её «Проверка» прошла; вывод команды приложи к коммиту.
-- Промпты — побайтно; все сортировки стабильные; время — только через internal/clock.
-- Любое расхождение принимается только после строки в docs/deviations.md; результаты проверок C* —
-  в docs/research/18-phase0-checks.md.
-- Приватные данные (corpus/private, recordings/private, *.dump) не коммитить; перед коммитом
-  scripts/harness/guard-private.sh.
-- Эталон — колесо PyPI hindsight-api-slim==1.3.0 и тег v1.3.0, не HEAD сабмодуля (47831d5).
-- Равенство дампов — только `hsdump diff`; ворота record = replay — только на финальной записи P0.19b.
-- Предположения записывай в описание PR; вопросы Q1–Q5 из §8 не блокируют — иди по умолчаниям.
-- Конец фазы: scripts/harness/phase0-gate.sh --twice зелёный; отчёт (ворота G0.1–G0.13, расход токенов,
-  отклонения, открытые вопросы) — и стоп.
+You are executing phase 0 of the Hindsight 1.3.0 port to Go. Plan: docs/plan/phase-0-harness.md — read it in full,
+then the notes the current task refers to (docs/research/NN-*.md, the § given).
+Rules:
+- Phase 0 only. Do not write Go server code: only cmd/hs*, internal/clock, internal/harness/**,
+  tools/**, harness/**, scripts/harness/**, corpus/**, testdata/**, prompts/**, recordings/**, baselines/** are allowed.
+- Never change reference/; reference patches only as harness/refpatch/*.patch applied to the copy in .venv-ref.
+- Take the next task P0.k whose dependencies are done; do not start a task marked MAC-ONLY in the cloud.
+- A task is closed only when its "Check" has passed; attach the command output to the commit.
+- Prompts byte for byte; all sorts stable; time only through internal/clock.
+- Any difference is accepted only after a row in docs/deviations.md; the results of the C* checks go to
+  docs/research/18-phase0-checks.md.
+- Do not commit private data (corpus/private, recordings/private, *.dump); run
+  scripts/harness/guard-private.sh before committing.
+- The reference is the PyPI wheel hindsight-api-slim==1.3.0 and tag v1.3.0, not the submodule HEAD (47831d5).
+- Dump equality only through `hsdump diff`; the record = replay gate only on the final recording P0.19b.
+- Write assumptions into the PR description; questions Q1–Q5 from §8 do not block — follow the defaults.
+- End of phase: scripts/harness/phase0-gate.sh --twice green; a report (gates G0.1–G0.13, token spend,
+  deviations, open questions) — and stop.
 ```
 
-## Приложение A. Решения к пересмотру (Decisions to revisit)
+## Appendix A. Decisions to revisit
 
-1. **D5: «id tie-breakers on LIMIT queries» недостаточно.** Разрыв ничьих по `id` сам случаен между прогонами,
-   потому что id — `gen_random_uuid()`/`uuid4` (14 §5: «an id tiebreak is itself random (UUIDs) across runs»).
-   Для ничьих, которые влияют на данные (графовое плечо → RRF → recall внутри консолидации/reflect → тело
-   запроса к LLM; 05 §9 #1), нужен ключ, стабильный между прогонами (например, `(score, created_at, text)` или
-   хэш текста), одинаковый в патче Python и в Go. Для ничьих, которые влияют только на порядок вывода
-   (`ORDER BY created_at, id` в списках), патч не нужен — сравнение групп равных (14 §8.4). Предлагаю
-   переформулировать D5: «детерминированные разрывы ничьих по ключу, стабильному между прогонами, и только там,
-   где P0.20 показал влияние на данные или запросы».
-2. **D5: патч порядка коммита чанков — по измерению, а не заранее.** 14 §13.1 предпочитает задержку в прокси
-   (патч вложенного замыкания требует правки исходника эталона), 04 §10 #1 — патч. План: сначала H6/H7 без
-   патча, патч RP-2 — только если H6 красный; любой патч доказывается детерминированным возмущением (без
-   патча красный, с патчем зелёный; P0.21), а не случайным повтором `--without`.
-3. **D6: Postgres из колеса pg0 0.18.1, а не apt PGDG.** Те же бинарники, что в проде (PG 18.7, pgvector
-   0.8.7; 03 §4, 17 §2), на Linux и Mac, без доступа к PGDG; PGDG — запасной путь. Запуск по-прежнему прямой,
-   без `pg0://` и `pg_ctl` (14 §6.2 п.1).
-4. **D3 «Serve upstream openapi.json verbatim» — пересмотреть по итогам C3.** Прод работает на FastAPI 0.165.0
-   и pydantic 2.14.4, а закоммиченный `openapi.json` сгенерирован lock-окружением (FastAPI 0.136.3). Если
-   C3 покажет разницу, контрактом для фазы 1 должен стать `openapi.json`, который отдаёт эталон с прод-фризом
-   (именно его видит Hermes), а не файл из `hindsight-docs`.
-5. **D7 и тень фазы 6.** Пока прод не переведён на `en,ru,de` (Q1), тень сравнивает Go с Python в другой
-   конфигурации; при этом органического трафика почти нет (17 F6: 3–5 recall в день, в основном пустые; 0
-   reflect). Предлагаю, чтобы тень фазы 6 гоняла набор запросов из P0.15/P0.23 против двух копий БД, а не
-   только зеркалила трафик; порог — из P0.23, а не фиксированные 95%.
-6. **D10: reflect не наблюдается на проде** (17 F6: 0 вызовов за всё время). В фазе 0 он записывается (S20),
-   но для порядка «prod-path first» в следующих фазах reflect можно сдвинуть после консолидации и тени
-   recall — решение за планировщиками фаз 4–6.
-7. **D2: `internal/clock` переносится в фазу 0** (остальные пакеты D2 — фаза 1): формат файла часов — контракт
-   стенда, и H1 должен проверить Go-сторону уже сейчас (14 §12 H1). Объём ~150 строк.
-8. **Бриф: «Phase 0 — 1 wk»** — по заметкам ≈34.25 агент-дня (≈3.5 календарные недели при 2–3 параллельных
-   сессиях); обоснование — §3.1.
-9. **Бриф: «reference … pinned at 47831d5 … v1.3.0».** 47831d5 — это `v1.3.0` + 12 коммитов api-slim, прод
-   работает на колесе 1.3.0. Сабмодуль оставлен на 47831d5 (на нём номера строк заметок), поведенческий
-   эталон — колесо PyPI и тег v1.3.0; поправки к заметкам — раздел «Дельта» в 18 (P0.2).
-10. **H-C3: какие байты Go отдаёт на `/openapi.json` (итог C3 к п.4).** C3 показал разницу: прод (FastAPI
-    0.165.0) описывает четыре multipart-поля загрузки как `"contentMediaType": "application/octet-stream"`, а
-    закоммиченный `hindsight-docs/static/openapi.json` — как `"format": "binary"`; остальное, включая порядок
-    ключей, совпадает (18 §C3, `testdata/openapi/served-vs-committed.diff`). Предлагаю контрактом фазы 1 (G1)
-    сделать документ, который отдаёт эталон с прод-фризом (его видят клиенты прода), а не файл из
-    `hindsight-docs`; D3 переформулировать соответственно. Решение — за планировщиком фазы 1.
-11. **H-C17: живые тесты клиента как уровень 2 лестницы фазы 1 — только под MockLLM.** Upstream гоняет
-    `hindsight-clients/python/tests/test_main_operations.py` с настоящими LLM и эмбеддером; на `exact-mock`
-    проходят 27 из 42 (18 §C17): 10 recall-тестов падают на лексических векторах devstub под порогом 0.3, 2
-    теста structured reflect — на `{"mock": true}` MockLLM, 3 теста knowledge banks — без локального эмбеддера
-    (`torch`, D9). Предлагаю: 27 — ворота уровня 2; 10 recall — с `SEMANTIC_MIN_SIMILARITY=0` на обоих серверах
-    или на записанных эмбеддингах; structured reflect — на записанных фикстурах; knowledge banks — вне объёма.
-    Решение — за планировщиком фазы 1.
+1. **D5: "id tie-breakers on LIMIT queries" is not enough.** Breaking ties by `id` is itself random between runs,
+   because ids are `gen_random_uuid()`/`uuid4` (14 §5: "an id tiebreak is itself random (UUIDs) across runs").
+   Ties that affect data (graph arm → RRF → recall inside consolidation/reflect → LLM request body; 05 §9 #1) need a
+   key that is stable between runs (for example `(score, created_at, text)` or a hash of the text), the same in the
+   Python patch and in Go. Ties that affect only output order (`ORDER BY created_at, id` in lists) need no patch —
+   groups of equals are compared (14 §8.4). I propose rephrasing D5: "deterministic tie-breaks by a key stable
+   between runs, and only where P0.20 showed an effect on data or requests".
+2. **D5: the chunk commit order patch — by measurement, not up front.** 14 §13.1 prefers a delay in the proxy
+   (patching a nested closure requires editing the reference source), 04 §10 #1 prefers a patch. Plan: first H6/H7
+   without a patch, the RP-2 patch only if H6 is red; any patch is proven by a deterministic perturbation (red
+   without the patch, green with it; P0.21), not by a random `--without` repeat.
+3. **D6: Postgres from the pg0 0.18.1 wheel, not apt PGDG.** The same binaries as in prod (PG 18.7, pgvector
+   0.8.7; 03 §4, 17 §2), on Linux and Mac, without access to PGDG; PGDG is the fallback. The launch is still direct,
+   without `pg0://` and `pg_ctl` (14 §6.2 item 1).
+4. **D3 "Serve upstream openapi.json verbatim" — revisit after C3.** Prod runs on FastAPI 0.165.0
+   and pydantic 2.14.4, while the committed `openapi.json` was generated by the lock environment (FastAPI 0.136.3).
+   If C3 shows a difference, the contract for phase 1 should be the `openapi.json` served by the reference with the
+   prod freeze (that is what Hermes sees), not the file from `hindsight-docs`.
+5. **D7 and the phase 6 shadow.** Until prod is switched to `en,ru,de` (Q1), the shadow compares Go with Python in a
+   different configuration; moreover there is almost no organic traffic (17 F6: 3–5 recalls a day, mostly empty; 0
+   reflects). I propose that the phase 6 shadow runs the query set from P0.15/P0.23 against two DB copies, not
+   only mirrors traffic; the threshold comes from P0.23, not a fixed 95%.
+6. **D10: reflect is not observed in prod** (17 F6: 0 calls ever). In phase 0 it is recorded (S20),
+   but for the "prod-path first" order in the following phases reflect can be moved after consolidation and the
+   recall shadow — the decision is up to the planners of phases 4–6.
+7. **D2: `internal/clock` moves to phase 0** (the other D2 packages — phase 1): the clock file format is a harness
+   contract, and H1 must check the Go side already now (14 §12 H1). Size ~150 lines.
+8. **Brief: "Phase 0 — 1 wk"** — by the notes ≈34.25 agent-days (≈3.5 calendar weeks with 2–3 parallel
+   sessions); rationale — §3.1.
+9. **Brief: "reference … pinned at 47831d5 … v1.3.0".** 47831d5 is `v1.3.0` + 12 api-slim commits, prod
+   runs on the 1.3.0 wheel. The submodule stays at 47831d5 (the notes' line numbers refer to it), the behavioural
+   reference is the PyPI wheel and tag v1.3.0; corrections to the notes — the "Delta" section in 18 (P0.2).
+10. **H-C3: which bytes Go serves on `/openapi.json` (C3 outcome for item 4).** C3 showed a difference: prod (FastAPI
+    0.165.0) describes four multipart upload fields as `"contentMediaType": "application/octet-stream"`, while the
+    committed `hindsight-docs/static/openapi.json` describes them as `"format": "binary"`; the rest, including key
+    order, matches (18 §C3, `testdata/openapi/served-vs-committed.diff`). I propose making the phase 1 (G1) contract
+    the document served by the reference with the prod freeze (the one prod clients see), not the file from
+    `hindsight-docs`; rephrase D3 accordingly. The decision is up to the phase 1 planner.
+11. **H-C17: live client tests as level 2 of the phase 1 ladder — only under MockLLM.** Upstream runs
+    `hindsight-clients/python/tests/test_main_operations.py` with a real LLM and embedder; on `exact-mock`
+    27 of 42 pass (18 §C17): 10 recall tests fail on the devstub lexical vectors under the 0.3 threshold, 2
+    structured reflect tests — on MockLLM's `{"mock": true}`, 3 knowledge bank tests — without a local embedder
+    (`torch`, D9). I propose: the 27 are the level 2 gate; the 10 recall tests — with `SEMANTIC_MIN_SIMILARITY=0` on
+    both servers or on recorded embeddings; structured reflect — on recorded fixtures; knowledge banks — out of scope.
+    The decision is up to the phase 1 planner.
 
-## Ревью: принятые и отклонённые замечания
+## Review: accepted and rejected comments
 
-Номера R-n — порядок замечаний во входном списке ревью. Каждое сверено с указанными заметками (и, где можно,
-с `git -C reference` и `.gitignore`).
+The R-n numbers are the order of comments in the input review list. Each one was checked against the cited notes
+(and, where possible, against `git -C reference` and `.gitignore`).
 
-| id | Где | Решение | Причина (одна строка) |
+| id | Where | Decision | Reason (one line) |
 |---|---|---|---|
-| R-1 (blocker) | P0.2, §1 п.1, H-5 | принято | `git describe` = `…v2.0.0-1-g47831d5c3`, `git log v1.3.0..HEAD -- hindsight-api-slim` = 12 коммитов (в т.ч. промпт 00c9d19e2); эталон — колесо PyPI 1.3.0 с sha256-сверкой против прода (P0.15), дельта-аудит заметок (P0.2 п.2a), system-tests с тега; сабмодуль не перепиниваем, чтобы не сломать цитаты заметок. |
-| R-2 (blocker) | P0.19–P0.21, G0.8 | принято | Без патчей R1 даёт промахи у самого Python, а патчи меняют тела запросов; запись разделена на пилот P0.19a (только измерение) и финал P0.19b после P0.21 с воротами record = replay и H6. |
-| R-3 | `exact.env` | принято | 07 §3.1/§3.3: резерв `{consolidation: 2}` при `max_slots=1` даёт `shared_pool=0`; добавлен `WORKER_CONSOLIDATION_RESERVED_SLOTS=0`, C8 проверяет `[WORKER_STATS]`, H-3 обновлена. |
-| R-4 | P0.8, G0.11 | принято | 07 §4.2–4.3, F8: `next_retry_at = now+Δ` под замороженными часами не созревает; быстрый отказ `hsrun`, шаг `advance_clock_past_retry`, инвариант после тишины, `WORKER_MAX_RETRIES=0`. |
-| R-5 | P0.8, P0.14 S15 | принято | 07 §3.2/§3.7: свёртка append зависит от 50-мс опроса; автотишина после мутирующих шагов, S15a без свёртки, S15b с детерминированной свёрткой через `WORKER_ENABLED=false` + рестарт. |
-| R-6 | P0.21, G0.9, G0.13 | принято | Политики 14 §8.2–8.4 допускают байтовые различия при равенстве по сравнителю; единственный критерий дампов — `hsdump diff`, sha256 только для побайтно детерминированных артефактов (выбран первый вариант исправления, канонизация групп не нужна). |
-| R-7 | P0.1, R6 | принято | `.gitignore` содержит `*.out` и не содержит `/runs/`, `/.venv-ref/`; добавлены исключение для golden'ов, новые игноры, запрет `runs/` и хэш-проверка приватных строк в `guard-private.sh`, самотест `git check-ignore`. |
-| R-8 | P0.4/P0.5, P0.8, C5 | принято | 10 §1032–1074 и 05 §12: пробы `"Say 'ok'"` и `input:["test"]` на каждом старте; псевдошаг `startup` с отдельной фикстурой и сбросом счётчика, тест, `restart_server` в смоук-сценарии. |
-| R-9 | `exact.env`, P0.5 | принято | 08 §3.3, §11.3; 14 §4.3, §7.5: ретраи чата возвращены к прод-умолчанию (403 и так падает сразу), таймауты LLM/wall подняты (H-3), обрыв клиентом в `record` валит запись; эмбеддинги и воркер остаются с 0 ретраев. |
-| R-10 | P0.14, §1 | принято частично | Все строки 04 §13 п.3 и прод-путь D10 (S30 с инъекцией ошибки и `retry_operation`) и приёмник вебхуков добавлены в фазу 0; сценарии MM/страниц/директив/удалений/курирования/конфига/списков записывают фазы 4–5 (≈0.5 MAC-ONLY дня на фазу, §1 п.9, §3.1). |
-| R-11 | P0.14 | принято | 01 и дайджест: SDK шлёт явные `null` в `include`; тела Hermes-пути снимаются с `hindsight-client` 1.3.0 через `hsrun capture`, `lint-corpus` сверяет байты. |
-| R-12 | P0.21, G0.10 | принято | 14 §7.7, §13.2 п.4: задержка делает порядок вероятным, а не гарантированным; доказательство патчей — детерминированное возмущение (`--reply-order`, разные `PYTHONHASHSEED`, перестановка вставки). |
-| R-13 | P0.23 | принято | 05 §3.4, 14 §5: per-bank HNSW создаются при создании банка; исходная БД строится с `VECTOR_INDEX_MIN_ROWS=0`, инвариант «3 индекса на банк» до замера, сессионные GUC сервера. |
-| R-14 | P0.3, C20, H-3 | принято | 05 §3, 03 §5: сервер ставит `ef_search=200`/`60` на каждом соединении; `ALTER DATABASE … ef_search=1000` убран, C20 под реальными GUC, при провале — удаление индекса как отклонение. |
-| R-15 | P0.9, P0.6, C23 | принято | Триггер и `_status_log` перенесены в схему `harness`, исключённую из `hsdump` и `pg_dump`-сравнения; тест полноты фильтрует `schemaname`. |
-| R-16 | P0.20, RP-3 | принято | 04 §10 #5, #14 и §14: ничьи SQL временных соседей и пути возобновления добавлены в ожидаемые кандидаты и в RP-3 (стабильный ключ, общий с Go, или политика «множество»). |
-| R-17 | `exact-mock.env`, devstub | принято | 13 §1.3: токенизатор `[a-z0-9]` сводит кириллицу/умлауты на одну ось; devstub с Unicode-токенизатором и хэш-измерениями, отдельный от стаба system-tests, с тестом S10≠S11. |
-| R-18 | P0.25, §8 | принято | 17 §3.3 (авто-консолидация включена), 12 (импорт через retain-конвейер): проверка C24, `--chat=deny`, при необходимости `enable_observations=false` для eval-банков (H-12), P0.25 разделена на MAC-ONLY запись и CLOUD-OK замеры, Q5 про импорт. |
-| R-19 | P0.18 | принято | `[tool.uv.sources]` в `pyproject.toml` указывает на `../hindsight-clients/python`, а `git log v1.3.0..HEAD -- hindsight-system-tests` содержит #6926; копия с тега, путь переписан, число элементов пересчитывается. |
-| R-20 | §3.1, таблица зависимостей | принято | Сумма заголовков была 29.0, путь не следовал таблице; путь и MAC-ONLY пересчитаны по новой таблице (16.5 и 5.5 агент-дня), P0.12 зависит от P0.3. |
-| R-21 | P0.1 `.golangci.yml` | принято | Стенду нужны реальные часы (журнал прокси, R5); `forbidigo` ограничен серверными пакетами, добавлен самотест линтера. |
-| R-22 | P0.9, §1 | принято | Бриф (уровень 6) требует межсхемный инвариант и ночной read-only прогон; добавлены инвариант и launchd-задание в P0.15 (не откладываем — это скрипт и plist). |
-| R-23 | §4 `prod.env`, P0.15 | принято | `prod.env` расписан по переменным (держит H-1, H-2, RP-1, `TZ=UTC`), вариант `prod-py.env` при Q1 = «нет», проверка часового пояса прода в P0.15. |
-| R-24 | P0.12, C4 | принято | 17 §1: прод отдаёт KB-инструменты; golden'ы в двух вариантах, строка H-11 до того, как `kb-off` станет контрактом Go. |
+| R-1 (blocker) | P0.2, §1 item 1, H-5 | accepted | `git describe` = `…v2.0.0-1-g47831d5c3`, `git log v1.3.0..HEAD -- hindsight-api-slim` = 12 commits (including prompt 00c9d19e2); the reference is the PyPI 1.3.0 wheel with a sha256 check against prod (P0.15), a delta audit of the notes (P0.2 item 2a), system-tests from the tag; we do not re-pin the submodule, so as not to break the notes' quotes. |
+| R-2 (blocker) | P0.19–P0.21, G0.8 | accepted | Without patches R1 produces misses in Python itself, and the patches change request bodies; the recording is split into the pilot P0.19a (measurement only) and the final P0.19b after P0.21 with the record = replay and H6 gates. |
+| R-3 | `exact.env` | accepted | 07 §3.1/§3.3: the reserve `{consolidation: 2}` with `max_slots=1` gives `shared_pool=0`; added `WORKER_CONSOLIDATION_RESERVED_SLOTS=0`, C8 checks `[WORKER_STATS]`, H-3 updated. |
+| R-4 | P0.8, G0.11 | accepted | 07 §4.2–4.3, F8: `next_retry_at = now+Δ` never matures under a frozen clock; fast failure of `hsrun`, the `advance_clock_past_retry` step, an invariant after quiescence, `WORKER_MAX_RETRIES=0`. |
+| R-5 | P0.8, P0.14 S15 | accepted | 07 §3.2/§3.7: append merging depends on the 50 ms poll; auto-quiescence after mutating steps, S15a without merging, S15b with deterministic merging via `WORKER_ENABLED=false` + restart. |
+| R-6 | P0.21, G0.9, G0.13 | accepted | The 14 §8.2–8.4 policies allow byte differences with equality under the comparator; the only dump criterion is `hsdump diff`, sha256 only for byte-deterministic artifacts (the first fix option was chosen, group canonicalization is not needed). |
+| R-7 | P0.1, R6 | accepted | `.gitignore` contains `*.out` and does not contain `/runs/`, `/.venv-ref/`; added an exception for goldens, new ignores, a ban on `runs/` and a hash check of private lines in `guard-private.sh`, a `git check-ignore` self-test. |
+| R-8 | P0.4/P0.5, P0.8, C5 | accepted | 10 §1032–1074 and 05 §12: the `"Say 'ok'"` and `input:["test"]` probes on every start; a `startup` pseudo-step with a separate fixture and a counter reset, a test, `restart_server` in the smoke scenario. |
+| R-9 | `exact.env`, P0.5 | accepted | 08 §3.3, §11.3; 14 §4.3, §7.5: chat retries returned to the prod default (a 403 fails immediately anyway), LLM/wall timeouts raised (H-3), a client drop in `record` fails the recording; embeddings and the worker stay at 0 retries. |
+| R-10 | P0.14, §1 | partly accepted | All rows of 04 §13 item 3, the D10 prod path (S30 with error injection and `retry_operation`) and the webhook receiver were added to phase 0; the MM/pages/directives/deletions/curation/config/lists scenarios are recorded by phases 4–5 (≈0.5 MAC-ONLY day per phase, §1 item 9, §3.1). |
+| R-11 | P0.14 | accepted | 01 and the digest: the SDK sends explicit `null` in `include`; the Hermes-path bodies are captured from `hindsight-client` 1.3.0 via `hsrun capture`, `lint-corpus` compares the bytes. |
+| R-12 | P0.21, G0.10 | accepted | 14 §7.7, §13.2 item 4: the delay makes the order likely, not guaranteed; the patches are proven by a deterministic perturbation (`--reply-order`, different `PYTHONHASHSEED`, insertion permutation). |
+| R-13 | P0.23 | accepted | 05 §3.4, 14 §5: per-bank HNSW indexes are created when a bank is created; the source DB is built with `VECTOR_INDEX_MIN_ROWS=0`, the "3 indexes per bank" invariant before the measurement, the server's session GUCs. |
+| R-14 | P0.3, C20, H-3 | accepted | 05 §3, 03 §5: the server sets `ef_search=200`/`60` on every connection; `ALTER DATABASE … ef_search=1000` removed, C20 under the real GUCs, on failure the index is dropped as a deviation. |
+| R-15 | P0.9, P0.6, C23 | accepted | The trigger and `_status_log` moved to the `harness` schema, excluded from `hsdump` and from the `pg_dump` comparison; the completeness test filters `schemaname`. |
+| R-16 | P0.20, RP-3 | accepted | 04 §10 #5, #14 and §14: the ties of the temporal-neighbour SQL and the resume path added to the expected candidates and to RP-3 (a stable key shared with Go, or a "multiset" policy). |
+| R-17 | `exact-mock.env`, devstub | accepted | 13 §1.3: the `[a-z0-9]` tokenizer collapses Cyrillic/umlauts onto one axis; a devstub with a Unicode tokenizer and hash dimensions, separate from the system-tests stub, with an S10≠S11 test. |
+| R-18 | P0.25, §8 | accepted | 17 §3.3 (auto-consolidation on), 12 (import through the retain pipeline): check C24, `--chat=deny`, if needed `enable_observations=false` for the eval banks (H-12), P0.25 split into a MAC-ONLY recording and CLOUD-OK measurements, Q5 about import. |
+| R-19 | P0.18 | accepted | `[tool.uv.sources]` in `pyproject.toml` points to `../hindsight-clients/python`, and `git log v1.3.0..HEAD -- hindsight-system-tests` contains #6926; a copy from the tag, path rewritten, the number of items recounted. |
+| R-20 | §3.1, dependency table | accepted | The sum of the headings was 29.0, the path did not follow the table; the path and MAC-ONLY recomputed from the new table (16.5 and 5.5 agent-days), P0.12 depends on P0.3. |
+| R-21 | P0.1 `.golangci.yml` | accepted | The harness needs the real clock (proxy log, R5); `forbidigo` limited to server packages, a linter self-test added. |
+| R-22 | P0.9, §1 | accepted | The brief (level 6) requires a cross-schema invariant and a nightly read-only run; the invariant and the launchd job in P0.15 were added (not deferred — it is a script and a plist). |
+| R-23 | §4 `prod.env`, P0.15 | accepted | `prod.env` spelled out by variable (keeps H-1, H-2, RP-1, `TZ=UTC`), a `prod-py.env` variant if Q1 = "no", a check of the prod time zone in P0.15. |
+| R-24 | P0.12, C4 | accepted | 17 §1: prod serves the KB tools; goldens in two variants, row H-11 before `kb-off` becomes a Go contract. |
 
-Итог: 24 принято (одно — частично, R-10), 0 отклонено. Новая оценка фазы: ≈34.25 агент-дня последовательно,
-критический путь ≈16.5, MAC-ONLY ≈5.5; ≈6.05k строк Go + ≈3.1k строк тестов Go + ~2.7k строк Python/SQL/sh.
+Result: 24 accepted (one partly, R-10), 0 rejected. New phase estimate: ≈34.25 agent-days sequentially,
+critical path ≈16.5, MAC-ONLY ≈5.5; ≈6.05k lines of Go + ≈3.1k lines of Go tests + ~2.7k lines of Python/SQL/sh.

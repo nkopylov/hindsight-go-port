@@ -18,12 +18,12 @@ D12 Every intentional mismatch → docs/deviations.md row before its gate may ac
 
 ## Plan document format (Russian prose, English identifiers/commands)
 Each docs/plan/phase-N-<slug>.md contains:
-1. Цель и граница фазы (что входит / не входит, ссылки на заметки).
-2. Предусловия (что должно быть готово из прошлых фаз).
-3. Пакеты Go и оценка строк (таблица).
-4. Задачи — упорядоченный список. Каждая: id (PN.k), что сделать, входные данные (заметка §), выход (файлы/пакеты), проверка (команда + критерий), CLOUD-OK/MAC-ONLY, оценка (часы цикла агента или строки).
-5. Ворота фазы — точные команды, пороги, что считается зелёным; что сравнивается точно / как множество / статистически.
-6. Отклонения, которые фаза ожидает записать.
-7. Риски и запасные пути.
-8. Вопросы к пользователю (только то, что меняет работу).
-9. Стартовый промпт для автономной сессии этой фазы (короткий, ссылается на этот файл).
+1. Goal and boundary of the phase (what is in / out, links to notes).
+2. Preconditions (what must be ready from earlier phases).
+3. Go packages and a line estimate (table).
+4. Tasks — an ordered list. Each: id (PN.k), what to do, inputs (note §), output (files/packages), check (command + criterion), CLOUD-OK/MAC-ONLY, estimate (agent-loop hours or lines).
+5. Phase gates — exact commands, thresholds, what counts as green; what is compared exactly / as a set / statistically.
+6. Deviations the phase expects to record.
+7. Risks and fallbacks.
+8. Questions for the user (only those that change the work).
+9. Starter prompt for an autonomous session of this phase (short, refers to this file).

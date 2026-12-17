@@ -232,7 +232,7 @@ The plan's §6 rows, mapped to `docs/deviations.md`:
 
 ## Decisions waiting for the user
 
-1. **§8 В1: fix or replicate.** The candidates are:
+1. **§8 Q1: fix or replicate.** The candidates are:
    - FC4-2: cancel frees the slot;
    - FC4-11: lost observation source, reachable in prod for facts without `observation_scopes`;
    - the new FC4-15–FC4-23. FC4-22 (a skipped update still stamps its fact) and FC4-23 (a dangling source after FC4-11

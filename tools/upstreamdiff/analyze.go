@@ -24,7 +24,7 @@ func stronger(a, b string) string {
 }
 
 // noteD9Schema marks a new revision of an out-of-scope area: Go must still carry its schema.
-const noteD9Schema = "вне объёма D9, но схема обязательна"
+const noteD9Schema = "out of scope (D9), but the schema is required"
 
 // Ref is a resolved ref.
 type Ref struct {
@@ -97,7 +97,7 @@ func classify(m *AreaMap, c Change) FileChange {
 	pl := m.Place(c.Path)
 	switch {
 	case !pl.Known:
-		fc.Area, fc.Proposal, fc.Why = "?", proposalDefer, "файл не отнесён к области: добавить в area-map.yaml"
+		fc.Area, fc.Proposal, fc.Why = "?", proposalDefer, "file has no area: add it to area-map.yaml"
 		return fc
 	case pl.Area == "":
 		fc.Area, fc.Unmapped, fc.Proposal, fc.Why = "unmapped", pl.Reason, proposalSkip, "unmapped: "+pl.Reason
@@ -108,20 +108,20 @@ func classify(m *AreaMap, c Change) FileChange {
 	fc.Go = append(fc.Go, a.Go...)
 	switch {
 	case isVersionFile(m, c.Path):
-		fc.Proposal, fc.Why = proposalPort, "ревизия alembic: SQL наложения (P6.20)"
+		fc.Proposal, fc.Why = proposalPort, "alembic revision: overlay SQL (P6.20)"
 		if a.Scope == "d9" {
 			fc.Why = noteD9Schema
 		}
 	case a.Scope == "d9":
-		fc.Proposal, fc.Why = proposalSkip, "вне объёма (D9)"
+		fc.Proposal, fc.Why = proposalSkip, "out of scope (D9)"
 	case a.Scope == "python-only":
-		fc.Proposal, fc.Why = proposalSkip, "только Python-рантайм"
+		fc.Proposal, fc.Why = proposalSkip, "Python runtime only"
 	case a.Scope == "client":
-		fc.Proposal, fc.Why = proposalDefer, "клиент: сверить вызовы плагина с маршрутами Go (D-R9)"
+		fc.Proposal, fc.Why = proposalDefer, "client: check the plugin's calls against the Go routes (D-R9)"
 	case a.Prod:
-		fc.Proposal, fc.Why = proposalPort, "прод-путь"
+		fc.Proposal, fc.Why = proposalPort, "prod path"
 	default:
-		fc.Proposal, fc.Why = proposalDefer, "в объёме, не на прод-пути"
+		fc.Proposal, fc.Why = proposalDefer, "in scope, not on the prod path"
 	}
 	return fc
 }
@@ -244,7 +244,7 @@ func Analyze(o Options) (*Analysis, error) {
 		for i := range a.Files {
 			if a.Files[i].Path == specFile {
 				a.Files[i].Proposal = a.OpenAPI.Proposal
-				a.Files[i].Why = "по операциям openapi.json и docs/routes.tsv"
+				a.Files[i].Why = "by openapi.json operations and docs/routes.tsv"
 			}
 		}
 	}

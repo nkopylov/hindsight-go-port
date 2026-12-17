@@ -21,7 +21,7 @@ A verifier found two failures that occur only on some runs. Each one made a whol
     0 mismatches after the change.
   - Then 30 random seeds at 100 000 cases each: 30/30 green, plus the two gate runs (seeds 7718047301810260667 and
     2442954284995085690).
-- **G1.3 (д) concurrent start, about 1 failure in 30** (owner P1.12 `internal/db/schema`, fixed). Go failed with
+- **G1.3 (e) concurrent start, about 1 failure in 30** (owner P1.12 `internal/db/schema`, fixed). Go failed with
   `cache lookup failed for attribute 1 of relation N (SQLSTATE XX000)` while reading `pg_indexes`. The cause: the
   reference runs `ensure_embedding_dimension` **after** it releases the migration advisory lock (research 03 §3.1
   steps 2-4). At 1536 dimensions that step drops `idx_mental_models_embedding` and creates `…_hnsw`. Go, holding
@@ -123,7 +123,7 @@ No task package needed a fix. Every gate was green on its first run against the 
 |---|---|---|
 | G1.1 pyfmt/pyjson/pyiso | `make test-oracle ORACLE_PKGS="pyfmt pyjson pyiso"` (`-oracle.n=100000`) | `ok` ×3. 36 targets, each ≥ 100 000 cases (Unicode primitives 1 112 067), 0 mismatches, 28 seeds printed; Format also 30/30 extra random seeds |
 | G1.2 config | `make gate-config` | `internal/config` ok, `internal/configresolver` ok, no skips |
-| G1.3 schema | `make gate-schema` (`schemagate -matrix full`) | `schemagate: 42 checks passed, 0 failed`. (а) 24 cells, (б) 12, (в)(г)(и) 13 tests, (д) 10/10 (5 bootstrapped by Go, 5 by Python; 90/90 over 9 extra runs), (е), (ж), (з) |
+| G1.3 schema | `make gate-schema` (`schemagate -matrix full`) | `schemagate: 42 checks passed, 0 failed`. (a) 24 cells, (b) 12, (c)(d)(i) 13 tests, (e) 10/10 (5 bootstrapped by Go, 5 by Python; 90/90 over 9 extra runs), (f), (g), (h) |
 | G1.6 HTTP | `hsrun pair --profile p1-ref -- httpdiff` over 6 corpora | `631 requests, 0 differing; 422 msg equal 57/57` (incl. `GET /metrics` status + content type) |
 | G1.5 OpenAPI | `specdiff` on the G1.6 observations | `0 route-table violations; 1262 observations, 856 checked on 23 operations (536 bodies validated, 62 unrouted), 0 violations` |
 | G1.5 BASE_PATH `/hs` | `make gate-http-hs` | `httpdiff: 11 requests, 0 differing`; `specdiff … 0 violations` |

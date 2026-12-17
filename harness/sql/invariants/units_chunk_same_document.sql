@@ -1,4 +1,4 @@
--- source: 04 §13 п.4
+-- source: 04 §13 item 4
 SELECT u.id, u.chunk_id
 FROM memory_units u
 WHERE u.chunk_id IS NOT NULL
