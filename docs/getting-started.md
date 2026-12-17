@@ -1,0 +1,257 @@
+# Getting started
+
+This page takes you from nothing to an agent with long-term memory. It covers the models to configure, how
+to connect MCP clients and SDKs, and how to run the server. The examples were run against v0.1.0 on macOS
+(arm64). The README's [quick start](../README.md#quick-start) has the shortest path to a running server.
+
+## What you need
+
+- **Postgres 18 with pgvector 0.8**, plus the `pg_trgm` and `btree_gin` extensions. This is the tested
+  combination; the compose file uses the `pgvector/pgvector:0.8.7-pg18` image. On first start the server runs
+  `CREATE EXTENSION` for all three. If its database role may not do that, create them once as a superuser:
+  `CREATE EXTENSION vector; CREATE EXTENSION pg_trgm; CREATE EXTENSION btree_gin;`
+- **A chat model** for fact extraction and reflect.
+- **An embeddings endpoint.** The port has no built-in embedding model. Upstream Hindsight's default
+  (`local`) is refused at startup. Use any OpenAI-compatible `/embeddings` endpoint: OpenAI, OpenRouter, or
+  a model on your own machine through Ollama or LM Studio.
+- **Linux or macOS**, amd64 or arm64. There is no Windows build, and Windows is not tested.
+
+Set `HINDSIGHT_API_DATABASE_URL`. Without it the server tries to start an embedded Postgres (`pg0`, as
+upstream does), retries for about a minute, and exits if `pg0` is not installed.
+
+## Configure the models
+
+The server reads the original's `HINDSIGHT_API_*` variables from the process environment. It does not read a
+`.env` file itself; `docker compose` does. The main ones:
+
+| Variable | What | Values |
+|---|---|---|
+| `HINDSIGHT_API_LLM_PROVIDER` | chat model API | `openai` (default), `openrouter`, `anthropic`, `gemini`, `ollama`, `lmstudio`, `groq`, `deepseek` and other OpenAI-compatible ones |
+| `HINDSIGHT_API_LLM_BASE_URL` | chat API base URL | for example `https://api.openai.com/v1`, `https://openrouter.ai/api/v1`, `https://api.anthropic.com` (no `/v1`), `http://localhost:11434/v1` |
+| `HINDSIGHT_API_LLM_API_KEY` | chat API key | not needed for `ollama` and `lmstudio` |
+| `HINDSIGHT_API_LLM_MODEL` | chat model | default per provider, `gpt-5-nano` for `openai` |
+| `HINDSIGHT_API_EMBEDDINGS_PROVIDER` | embeddings API | `openai` (any OpenAI-compatible endpoint) or `openrouter` |
+| `HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL`, `_MODEL`, `_API_KEY` | for `openai` | default `https://api.openai.com/v1`, `text-embedding-3-small`; the key defaults to `HINDSIGHT_API_LLM_API_KEY` |
+| `HINDSIGHT_API_EMBEDDINGS_OPENROUTER_MODEL`, `_API_KEY` | for `openrouter` | the key defaults to `HINDSIGHT_API_LLM_API_KEY` |
+| `HINDSIGHT_API_RERANKER_PROVIDER` | reranker | `rrf` (no model), `cohere`, `siliconflow`, `openrouter`, `zeroentropy`. The original's default (`local`) is refused |
+
+Pick the embedding model before you store anything. The first start fixes the vector dimension in the schema
+(1536 for `text-embedding-3-small`, 768 for `nomic-embed-text`). A later start with a model of another
+dimension is refused while memories exist. Changing the model also means starting from an empty database.
+
+`hindsight-api check-config --env-file FILE` checks a configuration without starting the server. A wrong chat
+key does not stop the server: it logs `LLM connection verification failed` and starts, and retain fails later.
+Look for that line in the log after the first start.
+
+The examples below are `.env` files for the compose setup. For the binary, `export` the same variables and
+use `localhost` instead of `host.docker.internal`. With compose, always set both base URLs: the compose file
+points them at the demo's fake LLM when they are unset.
+
+**Everything on your machine, with [Ollama](https://ollama.com).** Run `ollama pull qwen3:1.7b` and
+`ollama pull nomic-embed-text` first. This example was run end to end: retain, recall and reflect. Retain of
+one sentence took 13 s and reflect 28 s on an Apple silicon Mac. A small model extracts fewer and plainer facts
+than a hosted one.
+
+```sh
+HINDSIGHT_API_LLM_PROVIDER=ollama
+HINDSIGHT_API_LLM_BASE_URL=http://host.docker.internal:11434/v1
+HINDSIGHT_API_LLM_MODEL=qwen3:1.7b
+HINDSIGHT_API_EMBEDDINGS_PROVIDER=openai
+HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL=http://host.docker.internal:11434/v1
+HINDSIGHT_API_EMBEDDINGS_OPENAI_MODEL=nomic-embed-text
+HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY=ollama
+HINDSIGHT_API_RERANKER_PROVIDER=rrf
+```
+
+The embeddings key is required by the `openai` embeddings provider; Ollama ignores its value.
+
+The hosted examples below were checked with `check-config` and a server start against the real API with a
+placeholder key. No paid calls were made in testing.
+
+**OpenAI** for both: [`.env.example`](../.env.example) as it is, with your key.
+
+**OpenRouter** for both:
+
+```sh
+HINDSIGHT_API_LLM_PROVIDER=openrouter
+HINDSIGHT_API_LLM_BASE_URL=https://openrouter.ai/api/v1
+HINDSIGHT_API_LLM_API_KEY=sk-or-...
+HINDSIGHT_API_LLM_MODEL=openai/gpt-4o-mini
+HINDSIGHT_API_EMBEDDINGS_PROVIDER=openrouter
+HINDSIGHT_API_EMBEDDINGS_OPENROUTER_MODEL=openai/text-embedding-3-small
+HINDSIGHT_API_RERANKER_PROVIDER=rrf
+```
+
+The server asks the embeddings endpoint for the vector size at startup when it does not know the model. It
+does not start if that request fails.
+
+**Anthropic** for chat, OpenAI for embeddings. Anthropic has no embeddings API, so the embeddings key must be
+set on its own:
+
+```sh
+HINDSIGHT_API_LLM_PROVIDER=anthropic
+HINDSIGHT_API_LLM_BASE_URL=https://api.anthropic.com
+HINDSIGHT_API_LLM_API_KEY=sk-ant-...
+HINDSIGHT_API_LLM_MODEL=claude-haiku-5-5
+HINDSIGHT_API_EMBEDDINGS_PROVIDER=openai
+HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL=https://api.openai.com/v1
+HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY=sk-...
+HINDSIGHT_API_EMBEDDINGS_OPENAI_MODEL=text-embedding-3-small
+HINDSIGHT_API_RERANKER_PROVIDER=rrf
+```
+
+For a llama.cpp server, use `HINDSIGHT_API_LLM_PROVIDER=openai` with its URL; the `llamacpp` provider name is
+refused in v0.1.0.
+
+## Require an API key
+
+The API is open by default. On any server others can reach, set:
+
+```sh
+HINDSIGHT_API_TENANT_EXTENSION=hindsight_api.extensions.builtin.tenant:ApiKeyTenantExtension
+HINDSIGHT_API_TENANT_API_KEY=choose-a-long-random-key
+```
+
+Then every request to `/v1/...` and `/mcp/...` needs `Authorization: Bearer <key>`; without it the answer is
+401. `/health` stays open, so the compose healthcheck keeps working.
+
+`HINDSIGHT_API_MCP_AUTH_TOKEN` is a different, older switch. It protects only `/mcp/`; the HTTP API stays
+open.
+
+## Connect an agent over MCP
+
+The server speaks MCP over streamable HTTP on its own port:
+
+| Endpoint | Tools | Bank |
+|---|---|---|
+| `http://localhost:8888/mcp/{bank_id}/` | 36 | fixed by the URL; use this for one agent |
+| `http://localhost:8888/mcp/` | 39 | the tool's `bank_id` argument, else the `X-Bank-Id` header, else the bank `default` |
+
+A bank is one agent's or one user's memory. The first retain into a bank creates it.
+
+**Claude Code:**
+
+```sh
+claude mcp add --transport http hindsight http://localhost:8888/mcp/my-agent/
+# with an API key:
+claude mcp add --transport http hindsight http://localhost:8888/mcp/my-agent/ \
+  --header "Authorization: Bearer YOUR_KEY"
+```
+
+`claude mcp get hindsight` should report `Connected`. If the server needs a key and none is sent, Claude Code
+tries OAuth instead and reports `Dynamic Client Registration rejected (HTTP 404)`.
+
+**Clients that read an `mcpServers` file with HTTP servers.** This is the `.mcp.json` that Claude Code writes.
+Other clients, such as Cursor, use the same `url`, but their file and key names vary (not tested here):
+
+```json
+{
+  "mcpServers": {
+    "hindsight": {
+      "type": "http",
+      "url": "http://localhost:8888/mcp/my-agent/",
+      "headers": { "Authorization": "Bearer YOUR_KEY" }
+    }
+  }
+}
+```
+
+Leave out `headers` when the server has no key.
+
+**Claude Desktop and other clients that start only local (stdio) servers.** Bridge with
+[`mcp-remote`](https://github.com/punkpeye/mcp-remote) (needs Node.js). The bridge was tested with
+`initialize` and `tools/list`; Claude Desktop itself was not:
+
+```json
+{
+  "mcpServers": {
+    "hindsight": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "http://localhost:8888/mcp/my-agent/",
+               "--header", "Authorization:${AUTH_HEADER}"],
+      "env": { "AUTH_HEADER": "Bearer YOUR_KEY" }
+    }
+  }
+}
+```
+
+Leave out the `--header` pair and `env` when the server has no key.
+
+The tools an agent uses most:
+- `retain`: store something to remember. It returns at once and is processed in the background, so a
+  `recall` right after may not see it for a few seconds. `sync_retain` waits until it is stored.
+- `recall`: search memories for a query.
+- `reflect`: answer a question from memory with the chat model.
+
+The other tools manage banks, mental models, directives, documents and pages.
+
+## Use the official SDKs
+
+The HTTP API is the original's, so the official clients work unchanged. The base URL is the server root,
+without `/v1`. These were run against v0.1.0: retain, recall and reflect, with and without an API key.
+
+Python, `pip install hindsight-client` (1.3.2 tested):
+
+```python
+from hindsight_client import Hindsight
+
+client = Hindsight(base_url="http://localhost:8888", api_key=None)  # or api_key="YOUR_KEY"
+client.retain(bank_id="my-agent", content="The user prefers short answers and lives in Lisbon.")
+print([r.text for r in client.recall(bank_id="my-agent", query="Where does the user live?").results])
+print(client.reflect(bank_id="my-agent", query="How should I answer this user?").text)
+client.close()
+```
+
+TypeScript, `npm install @vectorize-io/hindsight-client` (1.3.2 tested):
+
+```js
+import { HindsightClient } from '@vectorize-io/hindsight-client';
+
+const client = new HindsightClient({ baseUrl: 'http://localhost:8888' }); // apiKey: 'YOUR_KEY'
+await client.retain('my-agent', 'The user works on a Rust compiler.');
+console.log((await client.recall('my-agent', 'What does the user work on?')).results.map((r) => r.text));
+console.log((await client.reflect('my-agent', 'What does the user do?')).text);
+```
+
+For everything else, see the [Hindsight documentation](https://github.com/hindsightai/hindsight). Routes
+the port does not serve are listed in [`routes.tsv`](routes.tsv) and in the README's
+[What is not ported](../README.md#what-is-not-ported).
+
+## Run it
+
+**Data.** With compose, everything is in the Postgres volume `pgdata`. `docker compose down` keeps it;
+`docker compose down -v` deletes it. With the binary, everything is in the database you point it at.
+
+**Backup and restore.** Either use `pg_dump`. With compose:
+
+```sh
+docker compose exec -T db pg_dump -U hindsight -Fc hindsight > hindsight.dump
+# restore into an empty volume:
+docker compose down -v && docker compose up -d --wait db
+docker compose exec -T db pg_restore -U hindsight -d hindsight --clean --if-exists < hindsight.dump
+docker compose up -d --wait
+```
+
+Or use `hindsight-admin backup FILE.zip` and `hindsight-admin restore FILE.zip`, with
+`HINDSIGHT_API_DATABASE_URL` set. Their files are interchangeable with the Python original's.
+
+**Upgrade.** The compose file runs the `latest` image unless `HINDSIGHT_VERSION` is set in `.env`. To control
+upgrades, pin a version (`HINDSIGHT_VERSION=0.1.1`). Then back up, change the version, and run
+`docker compose pull && docker compose up -d --wait`. The server applies schema changes at startup. Release
+notes are on the [Releases](https://github.com/nkopylov/hindsight-go-port/releases) page.
+
+From 0.1.0 to 0.1.1, also download the new `docker-compose.yml`: the 0.1.1 image has no shell, so the old
+file's `wget` healthchecks fail, and the demo fake LLM moved to its own image.
+
+**Resources.** Measured idle in the compose setup: about 64 MB for the server and 46–60 MB for Postgres. The
+README has [memory numbers](../README.md#go-vs-python-at-a-glance) under load and in production.
+
+**Health.** `GET /health` returns `{"status":"healthy","database":"connected",...}`.
+
+## What is different from Hindsight
+
+The port serves the same API but leaves out some features: local embedding and reranker models, file upload,
+knowledge banks, export and import, and non-Postgres backends. The list is in the README's
+[What is not ported](../README.md#what-is-not-ported), and every behaviour difference is in
+[`deviations.md`](deviations.md). If you find a difference that is not listed there, open an issue with the
+"Differs from Hindsight" template.
