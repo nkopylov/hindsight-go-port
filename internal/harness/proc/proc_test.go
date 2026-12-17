@@ -88,10 +88,14 @@ func TestPreloadEnv(t *testing.T) {
 	p := Preload{Lib: "/l/libfaketime", Shim: "/s/shim.dylib", ClockFile: "/c/clock.txt"}
 	linux := p.Env("linux")
 	if !slices.Contains(linux, "LD_PRELOAD=/l/libfaketime") || !slices.Contains(linux, "FAKETIME_TIMESTAMP_FILE=/c/clock.txt") ||
-		!slices.Contains(linux, "FAKETIME_NO_CACHE=1") || !slices.Contains(linux, "FAKETIME_DONT_FAKE_MONOTONIC=1") {
+		!slices.Contains(linux, "FAKETIME_NO_CACHE=1") || !slices.Contains(linux, "FAKETIME_DONT_FAKE_MONOTONIC=1") ||
+		!slices.Contains(linux, "NO_FAKE_STAT=1") {
 		t.Errorf("linux env %q", linux)
 	}
 	darwin := p.Env("darwin")
+	if !slices.Contains(darwin, "NO_FAKE_STAT=1") {
+		t.Errorf("darwin env %q", darwin)
+	}
 	if !slices.Contains(darwin, "DYLD_INSERT_LIBRARIES=/l/libfaketime:/s/shim.dylib") || !slices.Contains(darwin, "DYLD_FORCE_FLAT_NAMESPACE=1") {
 		t.Errorf("darwin env %q", darwin)
 	}

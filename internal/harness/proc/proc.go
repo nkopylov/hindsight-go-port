@@ -60,6 +60,8 @@ func (p Preload) Env(goos string) []string {
 		"FAKETIME_TIMESTAMP_FILE=" + p.ClockFile,
 		"FAKETIME_NO_CACHE=1",
 		"FAKETIME_DONT_FAKE_MONOTONIC=1",
+		// Real file times: on Linux a faked mtime makes Python treat every .pyc as stale (H-71).
+		"NO_FAKE_STAT=1",
 		"TZ=UTC",
 	}
 	if goos != "darwin" {
