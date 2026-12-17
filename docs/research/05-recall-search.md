@@ -457,11 +457,11 @@ computed in the reference date's own tz; naive windows are stamped UTC in the te
 
 `unicodedata.normalize("NFKC", q)`; CJK present → Chinese rules (drop) → else non-Chinese
 rules in this exact order (first hit wins), all `re.IGNORECASE`, Unicode `\b`:
-yesterday/ayer/ieri/hier/gestern/вчера (−1d) · позавчера (−2d) · today/hoy/oggi/aujourd'hui/
-heute/сегодня · couple/few days|weeks|months ago (en, ru `пару|пары|пару дней/недель/месяцев
+yesterday/ayer/ieri/hier/gestern/`вчера` (−1d) · `позавчера` (−2d) · today/hoy/oggi/aujourd'hui/
+heute/`сегодня` · couple/few days|weeks|months ago (en, ru `пару|пары|пару дней/недель/месяцев
 назад`, `несколько ... назад`) with fixed ranges (days 3..1 / 5..2; weeks 3..1 / 5..2;
 months 90..30 / 150..60 days) · last week / la semana pasada / ... / letzte woche /
-(на) прошлой неделе / прошлая неделя (Monday-based previous week) · last month (prev calendar
+`(на) прошлой неделе` / `прошлая неделя` (Monday-based previous week) · last month (prev calendar
 month) · last year · last weekend (Saturday logic `(weekday+2)%7`, ≤1 → +7) · month-name +
 4-digit year for en/es/it/fr/de/ru (skipped when a 1–2 digit day precedes the month; year 0 →
 `NO_TEMPORAL_CONSTRAINT`) · `_YEAR_ONLY_RE` (`in|during|...|im|während|jahr|в` + 4 digits not
@@ -474,11 +474,11 @@ Note the query is lowered **before** NFKC (`query_analyzer.py:410` then `:229`).
 Because `_query_can_score` and `_date_match_score` only reward **ASCII digits** and
 **English** words, a dateparser match contributes only if its span contains a digit or an
 English scoreable word:
-* ru/de word-only expressions ("вчера", "gestern", "letzte Woche", "в прошлом месяце") are
+* ru/de word-only expressions (`вчера`, "gestern", "letzte Woche", `в прошлом месяце`) are
   either handled by `extract_period` or score 0 and are discarded — dateparser's ru/de
   vocabulary is irrelevant for them. ru/de expressions dateparser *does* matter for are those
-  with digits: "5 марта", "5. März 2024", "15.03.2024", "3 дня назад", "vor 3 Tagen",
-  "в 15:30", "2024-06-10".
+  with digits: `5 марта`, "5. März 2024", "15.03.2024", `3 дня назад`, "vor 3 Tagen",
+  `в 15:30`, "2024-06-10".
 * English: weekday/relative/period phrases without digits do score: "last friday",
   "next week" (PREFER past), "this morning", "two weeks ago" (if dateparser parses number
   words), "tomorrow", "March 5th", "on the 21st", "10am".
@@ -490,7 +490,7 @@ English scoreable word:
 Go replacement (estimate, UNVERIFIED until a corpus diff exists): a search-and-parse over
 en/ru/de covering ISO/numeric dates with locale date order, month names (ru genitive/
 nominative, de with "5." ordinal), English weekday + last/next/this, "N unit(s) ago" /
-"N ... назад" / "vor N ...", times of day, today/tomorrow/yesterday-type words for the
+`N ... назад` / "vor N ...", times of day, today/tomorrow/yesterday-type words for the
 English scorer, PREFER_DATES_FROM=past semantics, and span selection matching dateparser's
 split points closely enough that `(score, len)` picks the same date. ~1.2–2k Go LOC plus a
 few hundred lines of tables. Worth evaluating first: the Go port

@@ -1,4 +1,4 @@
--- source: brief level 6; 13 §1.5 п.2. Ids in columns without a schema-local FK must not resolve
+-- source: brief level 6; 13 §1.5 item 2. Ids in columns without a schema-local FK must not resolve
 -- only in another Hindsight schema. query_to_xml is the read-only way to look into a schema by name.
 WITH refs(kind, src, ref, target_table, target_col) AS (
     SELECT 'memory_units.source_memory_ids', u.id::text, s.ref::text, 'memory_units', 'id'

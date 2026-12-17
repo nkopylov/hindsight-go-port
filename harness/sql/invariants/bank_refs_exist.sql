@@ -1,4 +1,4 @@
--- source: 03 §11 п.10; these tables have no FK to banks
+-- source: 03 §11 item 10; these tables have no FK to banks
 SELECT 'memory_units' AS tbl, x.id::text, x.bank_id FROM memory_units x
 WHERE NOT EXISTS (SELECT 1 FROM banks b WHERE b.bank_id = x.bank_id)
 UNION ALL

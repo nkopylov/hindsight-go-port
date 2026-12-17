@@ -1,16 +1,16 @@
 // Command schemagate is the schema gate G1.3 (plan phase 1 §5) on a throwaway PG 18.7 cluster:
 //
-//	(а) {py, go} × {384, 1536} × {public, public then tenant_a} × {no bank, 1 bank, bank created
+//	(a) {py, go} × {384, 1536} × {public, public then tenant_a} × {no bank, 1 bank, bank created
 //	    and deleted}: canonical dumps of the two sides are equal;
-//	(б) the reference started on every port-built database applies no revision, reports no
+//	(b) the reference started on every port-built database applies no revision, reports no
 //	    dimension or text-search mismatch and leaves the dump unchanged;
-//	(в), (г), (и), familyclaw fingerprint: the internal/db/schema integration tests;
-//	(д) reference and port started together on an empty database, 10 runs: both succeed, exactly
+//	(c), (d), (i), familyclaw fingerprint: the internal/db/schema integration tests;
+//	(e) reference and port started together on an empty database, 10 runs: both succeed, exactly
 //	    one creates the schema, the result is the reference schema;
-//	(е) 50 banks created and deleted in parallel by the port: no error escapes, no index is left;
+//	(f) 50 banks created and deleted in parallel by the port: no error escapes, no index is left;
 //	    per-bank index definitions equal the reference's;
-//	(ж) the session settings test of internal/db/pool;
-//	(з) exact, exact-mock and p1-ref-noindex profiles: the port starts, a new bank gets no index
+//	(g) the session settings test of internal/db/pool;
+//	(h) exact, exact-mock and p1-ref-noindex profiles: the port starts, a new bank gets no index
 //	    and no vector_index_maintenance row, as in the reference; VECTOR_INDEX_MIN_ROWS=1000 is
 //	    refused.
 //
@@ -121,12 +121,12 @@ func (g *gate) run(full bool, runDir string) (err error) {
 		name string
 		fn   func(context.Context) error
 	}{
-		{"(а)(б) dump matrix and rollback", func(ctx context.Context) error { return g.matrix(ctx, dims, cells, banks) }},
-		{"(в)(г)(и) schema package tests", g.packageTests},
-		{"(д) concurrent start", func(ctx context.Context) error { return g.concurrent(ctx, runs) }},
-		{"(е) parallel bank create/delete", g.parallelBanks},
-		{"(ж) session settings", g.sessionSettings},
-		{"(з) profiles without per-bank indexes", g.noIndexProfiles},
+		{"(a)(b) dump matrix and rollback", func(ctx context.Context) error { return g.matrix(ctx, dims, cells, banks) }},
+		{"(c)(d)(i) schema package tests", g.packageTests},
+		{"(e) concurrent start", func(ctx context.Context) error { return g.concurrent(ctx, runs) }},
+		{"(f) parallel bank create/delete", g.parallelBanks},
+		{"(g) session settings", g.sessionSettings},
+		{"(h) profiles without per-bank indexes", g.noIndexProfiles},
 	}
 	for _, s := range steps {
 		fmt.Println("==", s.name)
@@ -302,9 +302,9 @@ func (g *gate) matrixCell(ctx context.Context, dim int, schemas []string, bank s
 	same := dumps[schemaref.Py] == dumps[schemaref.Go]
 	if !same {
 		tag := strings.NewReplacer("/", "_", "+", "_").Replace(cell)
-		g.check("(а) "+cell, false, "dumps differ: diff -u %s %s", g.save("py-"+tag+".sql", dumps[schemaref.Py]), g.save("go-"+tag+".sql", dumps[schemaref.Go]))
+		g.check("(a) "+cell, false, "dumps differ: diff -u %s %s", g.save("py-"+tag+".sql", dumps[schemaref.Py]), g.save("go-"+tag+".sql", dumps[schemaref.Go]))
 	} else {
-		g.check("(а) "+cell, true, "py and go dumps equal (%d bytes)", len(dumps[schemaref.Go]))
+		g.check("(a) "+cell, true, "py and go dumps equal (%d bytes)", len(dumps[schemaref.Go]))
 	}
 	env, err := g.env(urls[schemaref.Go], profile)
 	if err != nil {
@@ -329,7 +329,7 @@ func (g *gate) matrixCell(ctx context.Context, dim int, schemas []string, bank s
 	if after != dumps[schemaref.Go] {
 		bad = append(bad, "dump changed")
 	}
-	g.check("(б) "+cell, len(bad) == 0, "reference on the port's database: %s", orNone(bad))
+	g.check("(b) "+cell, len(bad) == 0, "reference on the port's database: %s", orNone(bad))
 	return nil
 }
 
@@ -359,12 +359,12 @@ func (g *gate) goTest(ctx context.Context, cell, pkg, run string) {
 }
 
 func (g *gate) packageTests(ctx context.Context) error {
-	g.goTest(ctx, "(в)(г)(и) schema", "./internal/db/schema", "TestRevisionGuard|TestDimReconcile|TestVerifyOnly|TestVerifyRebuildsIndexes|TestFamilyclawFingerprint")
+	g.goTest(ctx, "(c)(d)(i) schema", "./internal/db/schema", "TestRevisionGuard|TestDimReconcile|TestVerifyOnly|TestVerifyRebuildsIndexes|TestFamilyclawFingerprint")
 	return nil
 }
 
 func (g *gate) sessionSettings(ctx context.Context) error {
-	g.goTest(ctx, "(ж) GUCs", "./internal/db/pool", "TestSessionSettingsVsPython")
+	g.goTest(ctx, "(g) GUCs", "./internal/db/pool", "TestSessionSettingsVsPython")
 	return nil
 }
 
@@ -413,10 +413,10 @@ func (g *gate) concurrent(ctx context.Context, runs int) error {
 		if err != nil {
 			return err
 		}
-		g.check(fmt.Sprintf("(д) run %d (go +%v)", i+1, delay), pyErr == nil && goErr == nil && goBoot != pyMigrated && got == string(want),
+		g.check(fmt.Sprintf("(e) run %d (go +%v)", i+1, delay), pyErr == nil && goErr == nil && goBoot != pyMigrated && got == string(want),
 			"py err=%v, go err=%v, created by go=%v py=%v, schema equals py-1536=%v", pyErr, goErr, goBoot, pyMigrated, got == string(want))
 	}
-	fmt.Printf("     (д) schema created by the port in %d runs, by the reference in %d\n", byGo, byPy)
+	fmt.Printf("     (e) schema created by the port in %d runs, by the reference in %d\n", byGo, byPy)
 	return nil
 }
 
@@ -451,7 +451,7 @@ func (g *gate) parallelBanks(ctx context.Context) error {
 			return err
 		}
 	}
-	g.check("(е) pg_get_indexdef", len(defs[schemaref.Go]) == 3 && slices.Equal(defs[schemaref.Py], defs[schemaref.Go]),
+	g.check("(f) pg_get_indexdef", len(defs[schemaref.Go]) == 3 && slices.Equal(defs[schemaref.Py], defs[schemaref.Go]),
 		"py %d / go %d per-bank index definitions, equal=%v", len(defs[schemaref.Py]), len(defs[schemaref.Go]), slices.Equal(defs[schemaref.Py], defs[schemaref.Go]))
 
 	u, err := g.db(ctx, "e_parallel")
@@ -494,7 +494,7 @@ func (g *gate) parallelBanks(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	g.check("(е) 50 parallel create+delete", len(failed) == 0 && len(left) == 0 && len(rows) == 0,
+	g.check("(f) 50 parallel create+delete", len(failed) == 0 && len(left) == 0 && len(rows) == 0,
 		"%d errors escaped %v, %d per-bank indexes and %d banks left", len(failed), failed, len(left), len(rows))
 	return nil
 }
@@ -517,11 +517,11 @@ func (g *gate) noIndexProfiles(ctx context.Context) error {
 			if side == schemaref.Go {
 				cfg, err := schemaref.GoConfig(env, "public")
 				if err != nil {
-					g.check("(з) "+prof, false, "the port refuses the profile: %v", err)
+					g.check("(h) "+prof, false, "the port refuses the profile: %v", err)
 					continue
 				}
 				if schema.PerBankIndexesEager(cfg.Static.VectorIndexMinRows) {
-					g.check("(з) "+prof, false, "VECTOR_INDEX_MIN_ROWS=%d is eager", cfg.Static.VectorIndexMinRows)
+					g.check("(h) "+prof, false, "VECTOR_INDEX_MIN_ROWS=%d is eager", cfg.Static.VectorIndexMinRows)
 				}
 			}
 			if _, err := g.r.Start(ctx, side, env, u, "public", 1536); err != nil {
@@ -537,7 +537,7 @@ func (g *gate) noIndexProfiles(ctx context.Context) error {
 			got[side] = c[0]
 		}
 		want := "0 indexes, 0 vector_index_maintenance rows"
-		g.check("(з) "+prof, got[schemaref.Py] == want && got[schemaref.Go] == want, "py: %s; go: %s", got[schemaref.Py], got[schemaref.Go])
+		g.check("(h) "+prof, got[schemaref.Py] == want && got[schemaref.Go] == want, "py: %s; go: %s", got[schemaref.Py], got[schemaref.Go])
 	}
 	u, err := g.db(ctx, "z_lazy")
 	if err != nil {
@@ -549,6 +549,6 @@ func (g *gate) noIndexProfiles(ctx context.Context) error {
 	}
 	_, err = schemaref.GoConfig(env.With("HINDSIGHT_API_VECTOR_INDEX_MIN_ROWS=1000"), "public")
 	var unsupported *config.UnsupportedError
-	g.check("(з) VECTOR_INDEX_MIN_ROWS=1000", errors.As(err, &unsupported), "port startup: %v", err)
+	g.check("(h) VECTOR_INDEX_MIN_ROWS=1000", errors.As(err, &unsupported), "port startup: %v", err)
 	return nil
 }

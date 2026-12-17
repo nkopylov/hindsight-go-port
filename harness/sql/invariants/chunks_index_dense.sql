@@ -1,4 +1,4 @@
--- source: 04 §13 п.4
+-- source: 04 §13 item 4
 SELECT bank_id, document_id, count(*) AS chunks, min(chunk_index) AS lo, max(chunk_index) AS hi
 FROM chunks
 GROUP BY bank_id, document_id

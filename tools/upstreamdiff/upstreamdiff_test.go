@@ -354,8 +354,8 @@ func TestSyntheticRange(t *testing.T) {
 				w.proposal)
 		}
 	}
-	for _, s := range []string{"| `bbb` | aaa |", noteD9Schema, "| `retain/p` |", "| `GET /v1/x` | schemas | A | implemented | перенести |",
-		"- новые env: HS_B", "`DEFAULT_A`: `1` → `2`", "- M `plugins/hermes/plugin.py`", "| нет | пропустить | вне объёма (D9) |"} {
+	for _, s := range []string{"| `bbb` | aaa |", noteD9Schema, "| `retain/p` |", "| `GET /v1/x` | schemas | A | implemented | port |",
+		"- new env: HS_B", "`DEFAULT_A`: `1` → `2`", "- M `plugins/hermes/plugin.py`", "| no | skip | out of scope (D9) |"} {
 		if !strings.Contains(string(md), s) {
 			t.Errorf("report lacks %q", s)
 		}

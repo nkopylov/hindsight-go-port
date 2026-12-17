@@ -1,4 +1,4 @@
--- source: 04 §13 п.4; _sanitize_text drops C0 controls except tab, LF, CR, and DEL (text holds no NUL or surrogates)
+-- source: 04 §13 item 4; _sanitize_text drops C0 controls except tab, LF, CR, and DEL (text holds no NUL or surrogates)
 -- severity: verify-first
 SELECT bank_id, id, content_hash
 FROM documents

@@ -22,7 +22,7 @@ go run ./tools/upstreamdiff --from v1.3.0 --to <release> --out out/p6/upstream
 
 - **Exit 1 with "files outside harness/upstream/area-map.yaml"**: upstream added files. Give each one an area
   under `files` in `harness/upstream/area-map.yaml`, or list it under `unmapped` with a reason. Then rerun. The
-  report is written either way and lists the files under "Неизвестные файлы".
+  report is written either way and lists the files under "Unknown files".
 - The area map gives each area its Go packages, whether it is on the familyclaw path (`prod`, from
   `docs/research/17-prod-facts.md`) and its scope: `port`, `d9` (out of scope by D9), `python-only` (Python
   process plumbing) or `client` (the Hermes plugin). The first matching glob wins, so put D9 globs first.
@@ -33,7 +33,7 @@ What the report flags:
 
 | Flag | Meaning | Source |
 |---|---|---|
-| `migration` | an alembic revision was added or edited; the "Ревизии alembic" table lists new revisions parents first, with the head before and after | `alembic/versions/*.py`, `revision`/`down_revision` |
+| `migration` | an alembic revision was added or edited; the "Alembic revisions" table lists new revisions parents first, with the head before and after | `alembic/versions/*.py`, `revision`/`down_revision` |
 | `prompt:<id>` | the text the prompt `<id>` was extracted from at the pin is at one end of the change and not at the other | `prompts/manifest.lock.json` source line ranges, read at the pin tag |
 | `prompt-module` | a file in the manifest's `check_modules`, or one with function-sourced prompts, changed; it can hold new prompt text that is not in the lock | `prompts/manifest.yaml` |
 | `openapi` | `hindsight-docs/static/openapi.json` changed; the "openapi.json" table lists each operation that was added, removed or changed, or that reaches a changed component schema, with its `docs/routes.tsv` status | structural JSON diff |
@@ -45,9 +45,9 @@ Proposals (one per file, and the strongest one per commit):
 
 | Proposal | When |
 |---|---|
-| перенести (port) | a file on the prod path; every new or edited alembic revision, including D9 ones ("вне объёма D9, но схема обязательна": Go must open the schema Python leaves, and the overlay needs every revision, P6.20); an `openapi.json` operation whose route is `implemented`, `partial`, `flag-off` or `status` |
-| отложить (defer) | in scope but not on the prod path; the Hermes plugin; an operation that is not in `docs/routes.tsv`; a file a commit changed but that is equal at both ends of the range |
-| пропустить (skip) | `d9` and `python-only` areas; operations that are `deferred-404` or `gone-410` |
+| port | a file on the prod path; every new or edited alembic revision, including D9 ones ("out of scope (D9), but the schema is required": Go must open the schema Python leaves, and the overlay needs every revision, P6.20); an `openapi.json` operation whose route is `implemented`, `partial`, `flag-off` or `status` |
+| defer | in scope but not on the prod path; the Hermes plugin; an operation that is not in `docs/routes.tsv`; a file a commit changed but that is equal at both ends of the range |
+| skip | `d9` and `python-only` areas; operations that are `deferred-404` or `gone-410` |
 
 The prompt check compares source lines and is a heuristic. A change outside the locked line ranges, such as a
 new prompt string, shows up only as `prompt-module`. The authoritative check is `extract.py --check` in step 3.

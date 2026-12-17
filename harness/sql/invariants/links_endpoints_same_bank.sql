@@ -1,4 +1,4 @@
--- source: 04 §13 п.4; 03 §13
+-- source: 04 §13 item 4; 03 §13
 SELECT l.from_unit_id, l.to_unit_id, l.link_type, l.entity_id, l.bank_id
 FROM memory_links l
 LEFT JOIN memory_units f ON f.id = l.from_unit_id

@@ -17,7 +17,7 @@ to skip every test, and now really runs them under both profiles. `tools/devchec
 |---|---|---|
 | G1.1 foundation | `make test-oracle` (`-oracle.n=100000`, 7 packages) | `ok` for pyfmt, pyjson, pyre, pyiso, tokenizer, tags, graphview. 66 targets report `0 mismatches`, each at ≥ 100 000 cases (Unicode primitives 1 112 067). Seeds are printed with `-v` |
 | G1.2 config | `make gate-config` | `internal/config` ok, `internal/configresolver` ok |
-| G1.3 schema | `make gate-schema` | `schemagate: 42 checks passed, 0 failed`: (а) 24 cells, (б) rollback, (в)(г)(и), (д) 10/10 concurrent starts, (е), (ж), (з) |
+| G1.3 schema | `make gate-schema` | `schemagate: 42 checks passed, 0 failed`: (a) 24 cells, (b) rollback, (c)(d)(i), (e) 10/10 concurrent starts, (f), (g), (h) |
 | G1.4 familyclaw (Mac) | `make gate-p1-mac` | 10 PASS, 0 failed. `httpdiff` 263 requests (27 on `async_operations` rows), 0 differing. hsdump A, B and A↔B equal. Schema equal (1 934 lines). Verify path taken. Production fingerprint equals the asset. 0 DDL among 1 587 Go statements. `hindsight.embedding_model` equal (`openai:openai/text-embedding-3-small:1536`) |
 | G1.5 OpenAPI | `make gate-spec`, `make gate-http-hs` | `0 route-table violations; 2880 observations, 2406 checked on 43 operations (1702 bodies validated, 94 unrouted), 0 violations`. BASE_PATH `/hs`: 11 requests, 0 differing; specdiff 0 violations |
 | G1.6 HTTP differential | `make gate-http` | `TestGolden422` ok (G4 set, 1 369 golden cases). 13 corpora on the seed, one pair each: 1 440 requests, 0 differing |
@@ -87,7 +87,7 @@ routes or workers land.
 ## Data handling
 
 - The G1.4 dump `corpus/private/familyclaw-2026-12-06.dump` and its catalog fingerprint
-  `familyclaw-2026-12-06.fingerprint` were deleted after the two `gate-p1-mac` runs (В1). The older
+  `familyclaw-2026-12-06.fingerprint` were deleted after the two `gate-p1-mac` runs (Q1). The older
   `familyclaw-2026-12-04.dump` belongs to P0.15 and stays.
 - `familyclaw-copy.sh` removes `runs/fc-copy` after each green run. Nothing private was committed:
   `guard-private.sh` passed before each commit.

@@ -1,4 +1,4 @@
--- source: 06 §4.3, §11 п.3; plan phase 4 G4.6
+-- source: 06 §4.3, §11 item 3; plan phase 4 G4.6
 SELECT id, bank_id
 FROM memory_units
 WHERE fact_type = 'observation'

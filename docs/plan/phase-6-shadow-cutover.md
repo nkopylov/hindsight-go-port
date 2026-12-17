@@ -1,1277 +1,1277 @@
-# Фаза 6 — Тень на familyclaw, переключение, откат, догоняние upstream
+# Phase 6 — Shadow on familyclaw, cutover, rollback, upstream catch-up
 
-Статус: план (черновик планировщика, 2026-12-03). Вход: inputs/estimate-brief.md, inputs/planning-defaults.md (D1–D12), inputs/research-digest.md, заметки
-docs/research/01–17, планы фаз 0–3 (docs/plan/phase-0…3-*.md).
+Status: plan (planner's draft, 2026-12-03). Inputs: inputs/estimate-brief.md, inputs/planning-defaults.md (D1–D12), inputs/research-digest.md, notes
+docs/research/01–17, the plans of phases 0–3 (docs/plan/phase-0…3-*.md).
 
-**Редакция D14 (2026-12-09): тень снята, вместо неё — синтетические параллельные прогоны и dogfood на familyclaw.**
-Действующий план фазы — §0. Разделы §1–§9 и приложения ниже — прежняя редакция; снятые части помечены «снято
-D14» и оставлены для истории и для ссылок из других файлов.
+**Revision D14 (2026-12-09): the shadow is dropped; it is replaced by synthetic parallel runs and dogfooding on familyclaw.**
+The current plan of the phase is §0. Sections §1–§9 and the appendices below are the previous revision; the dropped parts are marked "dropped
+D14" and kept for history and for links from other files.
 
-## 0. Редакция D14: dogfood вместо тени
+## 0. Revision D14: dogfood instead of shadow
 
-### 0.1 Решение и причины
+### 0.1 Decision and reasons
 
-Пользователь 2026-12-09: «Ставь. Это домашний помощник, давай делать dogfooding по полной? И параллельно
-дорабатывать и обновлять там… У меня трафика на проде раз-два и обчёлся, я не уверен что именно прод шэдоуинг тут
-будет полезен. Синтетика и параллельные прогоны синтетические — да. Прод — там два запроса в неделю».
+The user on 2026-12-09: "Go ahead. It's a home assistant, let's dogfood it all the way? And keep improving and updating it
+there in parallel… My prod traffic is next to nothing, I'm not sure prod shadowing in particular will be useful here.
+Synthetic data and synthetic parallel runs — yes. Prod — there are two requests a week there".
 
-Это подтверждают факты прода (§1, 17 F6): 66 recall за неделю (почти все — пустые cron-промпты), 0 reflect,
-8 retain-операций за всё время. Тень ≥ 14 суток держалась на синтетике, Python-двойнике, `tee`, калибровке и
-судье (P6.4–P6.8, P6.11, наблюдение P6.14 ≈ 12 агент-дней), а не на проде. Качество кода проверяют точные ворота
-фаз: под `hsreplay`/`hsfakellm` (D13) они строже статистических порогов тени. Остаётся вопрос, работает ли Go в
-настоящем окружении. На него отвечает сам семейный помощник, если Go обслуживает его прямо сейчас.
+The prod facts confirm this (§1, 17 F6): 66 recalls a week (almost all of them empty cron prompts), 0 reflects,
+8 retain operations of all time. The ≥ 14-day shadow rested on synthetic data, a Python twin, `tee`, calibration and
+a judge (P6.4–P6.8, P6.11, the P6.14 observation ≈ 12 agent-days), not on prod. Code quality is checked by the exact gates
+of the phases: under `hsreplay`/`hsfakellm` (D13) they are stricter than the shadow's statistical thresholds. What remains is the question of whether Go works in
+the real environment. The family assistant itself answers it, if Go serves it right now.
 
-Решение D14:
-1. **Синтетические параллельные прогоны на каждой волне.** Это точные ворота фаз (Python против Go на одном
-   входе) плюс новые гибридные ворота паритета G6.D1 (DF.4).
-2. **Dogfood на familyclaw в гибридной топологии §0.2 с релизным поездом.** Влитая волна → ворота зелёные →
-   выкат → ещё маршруты и типы задач переходят из Python в Go.
-3. **Удаление Python.** Когда фазы 4–5 портированы и журнал фолбэка 14 суток подряд не содержит запросов,
-   обслуженных Python (G6.D4).
+Decision D14:
+1. **Synthetic parallel runs on every wave.** These are the exact phase gates (Python against Go on the same
+   input) plus the new hybrid parity gate G6.D1 (DF.4).
+2. **Dogfood on familyclaw in the §0.2 hybrid topology with a release train.** Merged wave → gates green →
+   rollout → more routes and task types move from Python to Go.
+3. **Removing Python.** When phases 4–5 are ported and the fallback log for 14 days in a row contains no requests
+   served by Python (G6.D4).
 
-Из фазы 6 сохраняются: комплект выката (теперь DF.3), бэкапы и учение backup/restore, откат одной командой,
-мониторинг и ежедневный отчёт, handover (теперь — смешанный парк), офлайн-качество P6.15, догоняние P6.19–P6.20.
+What phase 6 keeps: the rollout kit (now DF.3), backups and the backup/restore drill, one-command rollback,
+monitoring and the daily report, handover (now a mixed fleet), offline quality P6.15, catch-up P6.19–P6.20.
 
-### 0.2 Гибридная топология на familyclaw
+### 0.2 Hybrid topology on familyclaw
 
 ```
 Hermes 1.2.4 ──► hsfront 127.0.0.1:8888 ──► Go hindsight-api 127.0.0.1:8890 ──────────────┐
-  (api_url не меняется)  │  Go ответил 501 (маршрут не портирован, DV-15)                 │ пул pgx
-                         └─► тот же буферизованный запрос ──► Python 1.3.0 127.0.0.1:8889 │
-                                                                │ запускает pg0           ▼
+  (api_url unchanged)    │  Go answered 501 (route not ported, DV-15)                     │ pgx pool
+                         └─► the same buffered request ──► Python 1.3.0 127.0.0.1:8889    │
+                                                                │ starts pg0              ▼
                                                                 └──────────► pg0 "hindsight" 127.0.0.1:5432
-LLM и эмбеддинги у обоих: OpenRouter, openai/gpt-6-luna и text-embedding-3-small
+LLM and embeddings for both: OpenRouter, openai/gpt-6-luna and text-embedding-3-small
 ```
 
-Правила:
-- **`hsfront`** (DF.2) буферизует тело и пересылает запрос в Go. Если Go ответил 501, тот же запрос побайтно
-  (метод, путь, query, тело, заголовки кроме hop-by-hop) повторяется в Python, и клиент получает ответ Python.
-  Любой другой ответ Go отдаётся как есть. Повтор безопасен, потому что 501 отдаёт роутер до биндинга,
-  аутентификации и обработчика (H1-05, DV-15), то есть до любого побочного эффекта. DF.2 проверяет это по коду
-  роутера и закрепляет тестом. Журнал (JSONL, без тел): время, метод, шаблон маршрута, статус Go, кто обслужил
-  (`go`/`python`), задержки. По этому журналу работают ежедневный отчёт и G6.D4.
-- **Go** подключается к pg0 по `postgresql://hindsight:hindsight@127.0.0.1:5432/hindsight` и pg0 не управляет.
-  Воркер Go включён и берёт только типы задач, которые Go исполняет. Список выводится из
-  `internal/worker/execute.go`, а не задаётся руками; на 2026-12-09 это `batch_retain` и `graph_maintenance`.
-  Worker id Go отличается от hostname, чтобы восстановление при старте каждой стороны трогало только свои строки
+Rules:
+- **`hsfront`** (DF.2) buffers the body and forwards the request to Go. If Go answered 501, the same request byte for byte
+  (method, path, query, body, headers except hop-by-hop) is repeated to Python, and the client gets Python's response.
+  Any other Go response is returned as is. The retry is safe because the router returns 501 before binding,
+  authentication and the handler (H1-05, DV-15), i.e. before any side effect. DF.2 checks this against the router
+  code and pins it with a test. Log (JSONL, without bodies): time, method, route template, Go status, who served it
+  (`go`/`python`), latencies. The daily report and G6.D4 work off this log.
+- **Go** connects to pg0 at `postgresql://hindsight:hindsight@127.0.0.1:5432/hindsight` and does not manage pg0.
+  The Go worker is on and takes only the task types Go executes. The list is derived from
+  `internal/worker/execute.go`, not set by hand; as of 2026-12-09 it is `batch_retain` and `graph_maintenance`.
+  Go's worker id differs from the hostname, so that recovery at the start of each side touches only its own rows
   (07 §5, F6).
-- **Python 1.3.0** работает из того же замороженного venv (вопрос 34), меняется только порт (`:8889`). Воркер
-  включён, worker id — hostname. Python запускает pg0, обслуживает маршруты фолбэка и исполняет консолидацию и
-  все типы, которых Go не берёт. `batch_retain` может брать и Python: это смешанный парк на `SKIP LOCKED`, строки
-  одинаковые.
-- **Прод-конфиг** у обоих один: `ENABLE_RERANKING=false`, `ENABLE_TEXT_SEARCH=false`,
-  `QUERY_ANALYZER_LANGUAGES=en,ru,de`, автоконсолидация включена (по умолчанию). Hermes делает recall с
-  `types: observation,world` в банк `family`.
-- **Функции только для dogfood** (`hsfront`, allowlist маршрутов Go) по умолчанию выключены: ворота фаз 0–5 идут
-  без изменений.
-- **Память:** Python ≈ 459 MB, pg0 ≈ 230 MB, свободно ≈ 2.0 GB из 3.8 GB (17 F10). Go с пределом P6.1
-  (VmHWM ≤ 256 MB) и `hsfront` помещаются; `MemoryMax` у Go задаёт DF.3.
+- **Python 1.3.0** runs from the same frozen venv (question 34), only the port changes (`:8889`). The worker
+  is on, worker id — hostname. Python starts pg0, serves the fallback routes and executes consolidation and
+  all types Go does not take. Python can take `batch_retain` too: this is a mixed fleet on `SKIP LOCKED`, the rows
+  are the same.
+- **Prod config** is the same for both: `ENABLE_RERANKING=false`, `ENABLE_TEXT_SEARCH=false`,
+  `QUERY_ANALYZER_LANGUAGES=en,ru,de`, auto consolidation on (the default). Hermes does recall with
+  `types: observation,world` against the `family` bank.
+- **Dogfood-only features** (`hsfront`, the Go route allowlist) are off by default: the gates of phases 0–5 run
+  unchanged.
+- **Memory:** Python ≈ 459 MB, pg0 ≈ 230 MB, free ≈ 2.0 GB of 3.8 GB (17 F10). Go with the P6.1 limit
+  (VmHWM ≤ 256 MB) and `hsfront` fit; Go's `MemoryMax` is set by DF.3.
 
-### 0.3 Статус задач прежней редакции
+### 0.3 Status of the previous revision's tasks
 
-| Задача | Было, агент-дни | D14 | Чем заменено или что меняется |
+| Task | Was, agent-days | D14 | Replaced by or what changes |
 |---|---|---|---|
-| P6.0 предполётная проверка | 0.75 | сохранена | вход DF.3 (прод-env, права, pg0, `.env`) |
-| P6.1 память Go | 1 | сохранена | лимиты для юнита DF.3; в проде RSS в ежедневном отчёте |
-| P6.2 handover | 2.5 | сохранена, переосмыслена | не поочерёдно, а смешанный парк одновременно; H1–H8 обязательны до того, как Go возьмёт новый тип задачи (вместе с phase-4 P4.31) |
-| P6.3 `hindsight-admin` в Go | 2 | сохранена | нужна к удалению Python; до этого работает Python CLI из venv |
-| P6.4 `hsshadow proxy` | 2 | **снята** | `hsfront` (DF.2): без зеркала, очередей, `hold` и опроса операций |
-| P6.5 режим `tee` | 1 | **снята** | живых параллельных прогонов нет; синтетика идёт под replay/fake (D13) |
-| P6.6 синтетический драйвер | 1 | **снята** | сессия формы Hermes внутри G6.D1 (DF.4) |
-| P6.7 `hsshadow report` | 1.75 | **снята** | точное сравнение дампов в G6.D1; ежедневный отчёт в DF.3 |
-| P6.8 судья reflect | 1 | **снята** | качество reflect — точные ворота фазы 5 (5A) и P6.15; вопрос 33 снят |
-| P6.9 ночные инварианты и бэкап | 1 | сохранена | таймер `pg_dump` переходит в DF.3 (до первого выката); инварианты прода — здесь |
-| P6.10 комплект тени | 1.75 | **снята** | DF.3: три сервиса гибрида вместо семи юнитов тени |
-| P6.11 калибровка | 1.75 | **снята** | порогов тени нет |
-| P6.12 репетиция на Mac | 1.75 | сокращена до 1 | учение backup/restore и отката на копии familyclaw: `rollback.sh`, `pg_restore`, `backup-xcompat --source familyclaw-copy` |
-| P6.13 подъём тени | 0.5 | **снята** | DF.5 — первый выкат |
-| P6.14 наблюдение 14 суток | 3.5 + 4 резерв | наблюдение **снято**, резерв 4 сохранён | резерв — на исправления, которые найдёт dogfood и G6.D1 |
-| P6.15 офлайн-качество | 2.75 | сохранена | синтетика, без изменений |
-| P6.16 решение о переключении | 0.5 | переосмыслена | решение об удалении Python: G6.D4 и регрессия точных ворот на коммите выкаченного бинаря |
-| P6.17 переключение | 0.75 | переосмыслена | удаление Python: владение pg0 (вопрос 10: Go через `PG0_EXECUTABLE` или юнит systemd), стоп и отключение Python, `hsfront` убирается или остаётся прозрачным |
-| P6.18 обратная тень | 1 | переосмыслена | 7 суток наблюдения после удаления по ежедневному отчёту; окно отката — вопрос Q5 |
-| P6.19–P6.20 догоняние | 2.5 | сохранены | без изменений |
+| P6.0 preflight check | 0.75 | kept | input of DF.3 (prod env, permissions, pg0, `.env`) |
+| P6.1 Go memory | 1 | kept | limits for the DF.3 unit; in prod, RSS in the daily report |
+| P6.2 handover | 2.5 | kept, rethought | not in turns but a mixed fleet at the same time; H1–H8 are mandatory before Go takes a new task type (together with phase-4 P4.31) |
+| P6.3 `hindsight-admin` in Go | 2 | kept | needed for removing Python; until then the Python CLI from the venv works |
+| P6.4 `hsshadow proxy` | 2 | **dropped** | `hsfront` (DF.2): no mirror, queues, `hold` or operation polling |
+| P6.5 `tee` mode | 1 | **dropped** | there are no live parallel runs; synthetic data runs under replay/fake (D13) |
+| P6.6 synthetic driver | 1 | **dropped** | a Hermes-shaped session inside G6.D1 (DF.4) |
+| P6.7 `hsshadow report` | 1.75 | **dropped** | exact dump comparison in G6.D1; the daily report in DF.3 |
+| P6.8 reflect judge | 1 | **dropped** | reflect quality — the exact gates of phase 5 (5A) and P6.15; question 33 dropped |
+| P6.9 nightly invariants and backup | 1 | kept | the `pg_dump` timer moves to DF.3 (before the first rollout); prod invariants — here |
+| P6.10 shadow kit | 1.75 | **dropped** | DF.3: three hybrid services instead of seven shadow units |
+| P6.11 calibration | 1.75 | **dropped** | there are no shadow thresholds |
+| P6.12 rehearsal on the Mac | 1.75 | cut to 1 | backup/restore and rollback drill on a familyclaw copy: `rollback.sh`, `pg_restore`, `backup-xcompat --source familyclaw-copy` |
+| P6.13 bringing up the shadow | 0.5 | **dropped** | DF.5 — the first rollout |
+| P6.14 14-day observation | 3.5 + 4 reserve | observation **dropped**, reserve of 4 kept | reserve — for the fixes dogfood and G6.D1 will find |
+| P6.15 offline quality | 2.75 | kept | synthetic, unchanged |
+| P6.16 cutover decision | 0.5 | rethought | the decision to remove Python: G6.D4 and a regression of the exact gates on the commit of the deployed binary |
+| P6.17 cutover | 0.75 | rethought | removing Python: pg0 ownership (question 10: Go via `PG0_EXECUTABLE` or a systemd unit), stopping and disabling Python, `hsfront` is removed or stays transparent |
+| P6.18 reverse shadow | 1 | rethought | 7 days of observation after removal via the daily report; the rollback window — question Q5 |
+| P6.19–P6.20 catch-up | 2.5 | kept | unchanged |
 
-### 0.4 DF-волна и релизный поезд
+### 0.4 DF wave and release train
 
-Номера DF.1–DF.5 — план этой правки. Если координатор волны раздал задачам другие номера, верны его номера.
-Отчёты пишутся в `docs/reports/dogfood/<id>.md`, строки отклонений — с id `DF-DV-n`.
+The numbers DF.1–DF.5 are this edit's plan. If the wave coordinator gave the tasks other numbers, the coordinator's numbers are correct.
+Reports are written to `docs/reports/dogfood/<id>.md`, deviation rows with id `DF-DV-n`.
 
-| Id | Что | Проверка (кратко) | Агент-дни |
+| Id | What | Check (short) | Agent-days |
 |---|---|---|---|
-| DF.0 | эта правка плана | — | 0.25 |
-| DF.1 | Go после retain ставит консолидацию так же, как Python: при `enable_observations` и `enable_auto_consolidation` банка, рядом с уже портированной постановкой `graph_maintenance` (P2.32), с тем же payload и порядком строк. Воркер Go перестаёт брать консолидацию и прочие непортированные типы (сейчас берёт и отказывает `NotPortedError`) | точные ворота фазы 2 с автоконсолидацией: строки `async_operations` = Python; тест «Go не берёт непортированный тип, Python его исполняет» | 1 |
-| DF.2 | `hsfront`: буфер, повтор на 501, журнал без тел; allowlist маршрутов Go (выключен по умолчанию) | ответ клиенту побайтно равен ответу обслужившей стороны; повтор побайтно равен исходному запросу; 501 до побочных эффектов — тест по роутеру | 1 |
-| DF.3 | комплект выката `deploy/familyclaw/`: юниты Go и `hsfront`, оверлей порта Python, `install.sh` (кросс-сборка, `--dry-run`), ежедневный `pg_dump -Fc` с `pg_restore --list` (14 суток) и дамп перед каждым выкатом, `status.sh --expect hybrid`, ежедневный отчёт, `rollback.sh` одной командой | `shellcheck`, `systemd-analyze verify`, прогон в контейнере с фейковым `systemctl` (`install` → `status` → `rollback`) | 1.75 |
-| DF.4 | гибридные ворота паритета G6.D1 на каждой волне; бюджетный живой смоук G6.D2; прогон на копии familyclaw (`scripts/gate/familyclaw-copy.sh`, только чтение, MAC-ONLY) | §0.6 | 1.5 |
-| DF.5 | первый выкат на familyclaw (координатор): бэкап → `install.sh` → смоук → dogfood | G6.D3 | 0.5 |
-| поезд | выкат каждой следующей волны: G2-full, M3b, G4-prod, G4-full, 5A, 5B/5C (≈ 6 × 0.25) | G6.D1 + ворота волны + G6.D3 | 1.5 |
+| DF.0 | this plan edit | — | 0.25 |
+| DF.1 | after retain, Go queues consolidation the same way Python does: with the bank's `enable_observations` and `enable_auto_consolidation`, next to the already ported queuing of `graph_maintenance` (P2.32), with the same payload and row order. The Go worker stops taking consolidation and other unported types (right now it takes them and fails with `NotPortedError`) | exact phase-2 gates with auto consolidation: `async_operations` rows = Python; the test "Go does not take an unported type, Python executes it" | 1 |
+| DF.2 | `hsfront`: buffer, retry on 501, log without bodies; a Go route allowlist (off by default) | the response to the client is byte-equal to the response of the side that served it; the retry is byte-equal to the original request; 501 before side effects — a test against the router | 1 |
+| DF.3 | rollout kit `deploy/familyclaw/`: Go and `hsfront` units, a Python port overlay, `install.sh` (cross-build, `--dry-run`), daily `pg_dump -Fc` with `pg_restore --list` (14 days) and a dump before every rollout, `status.sh --expect hybrid`, the daily report, one-command `rollback.sh` | `shellcheck`, `systemd-analyze verify`, a run in a container with a fake `systemctl` (`install` → `status` → `rollback`) | 1.75 |
+| DF.4 | hybrid parity gate G6.D1 on every wave; budgeted live smoke test G6.D2; a run on a familyclaw copy (`scripts/gate/familyclaw-copy.sh`, read-only, MAC-ONLY) | §0.6 | 1.5 |
+| DF.5 | the first rollout on familyclaw (coordinator): backup → `install.sh` → smoke test → dogfood | G6.D3 | 0.5 |
+| train | rollout of every following wave: G2-full, M3b, G4-prod, G4-full, 5A, 5B/5C (≈ 6 × 0.25) | G6.D1 + the wave's gates + G6.D3 | 1.5 |
 
-Поезд. Каждая влитая волна проходит ворота своей фазы и G6.D1, затем выкатывается по G6.D3. Маршрут переходит в
-Go сам, когда у него появляется обработчик: 501 больше нет, и фолбэк не срабатывает. Тип задачи переходит, когда
-попадает в список исполняемых в `execute.go`. Для консолидации (фаза 4) сначала нужны P6.2 и P4.31 (смешанный
-парк). Частичный откат маршрута — allowlist DF.2, типа задачи — откат выката.
+The train. Every merged wave passes its phase gates and G6.D1, then rolls out per G6.D3. A route moves to
+Go on its own once it has a handler: there is no 501 any more, and the fallback does not fire. A task type moves when
+it gets into the list of executed types in `execute.go`. For consolidation (phase 4), P6.2 and P4.31 (mixed
+fleet) are needed first. Partial rollback of a route — the DF.2 allowlist; of a task type — rolling back the rollout.
 
-Итог по трудоёмкости фазы 6:
-- сохранено и переосмыслено — 19.75 агент-дня (таблица §0.3);
-- снято — 14.25: P6.4 2, P6.5 1, P6.6 1, P6.7 1.75, P6.8 1, P6.10 1.75, P6.11 1.75, P6.13 0.5, наблюдение P6.14
+Phase 6 effort summary:
+- kept and rethought — 19.75 agent-days (table §0.3);
+- dropped — 14.25: P6.4 2, P6.5 1, P6.6 1, P6.7 1.75, P6.8 1, P6.10 1.75, P6.11 1.75, P6.13 0.5, the P6.14 observation
   3.5;
-- сокращение P6.12 — 0.75;
-- новое — 7.5 (DF.0–DF.5 — 6, поезд — 1.5).
+- the P6.12 cut — 0.75;
+- new — 7.5 (DF.0–DF.5 — 6, train — 1.5).
 
-Фаза 6 теперь ≈ 27.25 агент-дня вместо 34.75 ≈ 35, экономия ≈ 7.5. Объём: Go ≈ 1.1k в сервере и ≈ 2.4k в
-инструментах вместо 4.2k (минус прокси, драйвер, сравнение и `tee`; плюс `hsfront` и G6.D1), ≈ 1.75k тестов вместо
-2.45k, ≈ 1.0k sh/SQL/Py вместо 1.7k (минус судья и юниты тени). Отпадают и деньги на синтетику тени, калибровку и
-судью Gemini. Календарь до удаления Python не короче: окно 14 суток стоит после фазы 5, а не параллельно ей
-(README §1). Главный выигрыш — Go обслуживает семью с DF.5, а не с P6.17.
+Phase 6 is now ≈ 27.25 agent-days instead of 34.75 ≈ 35, savings ≈ 7.5. Size: Go ≈ 1.1k in the server and ≈ 2.4k in
+tools instead of 4.2k (minus the proxy, the driver, the comparison and `tee`; plus `hsfront` and G6.D1), ≈ 1.75k of tests instead of
+2.45k, ≈ 1.0k of sh/SQL/Py instead of 1.7k (minus the judge and the shadow units). The money for shadow synthetic data, calibration and
+the Gemini judge also falls away. The calendar until Python is removed is not shorter: the 14-day window comes after phase 5, not in parallel with it
+(README §1). The main gain — Go serves the family from DF.5, not from P6.17.
 
-### 0.5 Зависимости
+### 0.5 Dependencies
 
 ```
-G2-prod + M3a ─► DF.1 ─┬─► DF.4 ─┬─► DF.5 ─► поезд (G2-full, M3b, G4-prod*, G4-full, 5A, 5B/5C) ─► P6.16 ─► P6.17 ─► P6.18
-                 DF.2 ─┘         │             * консолидация в Go — только после P6.2 + P4.31
+G2-prod + M3a ─► DF.1 ─┬─► DF.4 ─┬─► DF.5 ─► train (G2-full, M3b, G4-prod*, G4-full, 5A, 5B/5C) ─► P6.16 ─► P6.17 ─► P6.18
+                 DF.2 ─┘         │             * consolidation in Go — only after P6.2 + P4.31
         P6.0 ─► DF.3 ────────────┘
-P6.9, P6.1, P6.3, P6.12, P6.15, P6.19─P6.20 — параллельно поезду, все до P6.16
+P6.9, P6.1, P6.3, P6.12, P6.15, P6.19─P6.20 — in parallel with the train, all before P6.16
 ```
 
-Критический путь до первого выката: (DF.1 ∥ DF.2) → DF.4 → DF.5 ≈ 1 + 1.5 + 0.5 ≈ 3 агент-дня; DF.3 (1.75) идёт
-параллельно. При трёх сессиях это ≈ 1 неделя.
+Critical path to the first rollout: (DF.1 ∥ DF.2) → DF.4 → DF.5 ≈ 1 + 1.5 + 0.5 ≈ 3 agent-days; DF.3 (1.75) runs
+in parallel. With three sessions this is ≈ 1 week.
 
-### 0.6 Ворота в редакции D14
+### 0.6 Gates in revision D14
 
-Действуют G6.1 (инструменты, без снятых), G6.2, G6.3, G6.4 (только нагрузочная часть P6.1), G6.5 (как учение
-P6.12), G6.9, G6.12. Сняты G6.6, G6.7, G6.8, G6.10, G6.11. Новые:
+In force: G6.1 (tools, without the dropped ones), G6.2, G6.3, G6.4 (only the load part of P6.1), G6.5 (as the P6.12
+drill), G6.9, G6.12. Dropped: G6.6, G6.7, G6.8, G6.10, G6.11. New:
 
-| Id | Когда | Зелёное, если |
+| Id | When | Green if |
 |---|---|---|
-| **G6.D1** гибридный паритет (DF.4) | каждая волна, CLOUD-OK; плюс прогон на копии familyclaw (MAC-ONLY) | Сессия формы Hermes 1.2.4 (async append-retain, опрос операции, recall `observation,world`, reflect, хотя бы один вызов ещё не портированного маршрута) идёт через `hsfront` в гибрид (Go и Python, оба воркера, одна БД) и отдельно в один Python, под `hsfakellm`/`hsreplay`. Должно быть: `hsdump` обоих итогов равны с точностью до строк `docs/deviations.md`; ответы равны по нормализации `httpdiff`; число обращений к фолбэку = число вызовов маршрутов со статусом `stub-501` в `docs/routes.tsv`; 0 операций `failed`; воркер Go брал только типы из списка `execute.go`. Плюс `scripts/gate/phase2-mock.sh --only` на 5 сценариях без изменений (dogfood-функции выключены по умолчанию) |
-| **G6.D2** живой смоук (DF.4) | один раз в DF.4 и в каждой волне, которая меняет LLM-путь | Go с настоящими `gpt-6-luna` и `text-embedding-3-small` через `hsreplay --budget-usd 12.90` на общем журнале расходов: retain → `completed`, recall непустой, консолидация (Python) создаёт observations, 0 ошибок разбора ответа LLM. Ключ — только в оболочке `hsreplay` |
-| **G6.D3** выкат | DF.5 и каждый выкат поезда | Дамп перед выкатом читается `pg_restore --list`; `status.sh --expect hybrid` = 0 (сервисы активны, `/v1/version` через `:8888` = 200, Go видит БД); канареечный retain в `hs-canary` → `completed`, банк удалён после пустой очереди; инварианты прода = 0; `rollback.sh --dry-run` = 0 |
-| **G6.D4** удаление Python (P6.16) | один раз | Фазы 4–5 портированы: в `docs/routes.tsv` 0 маршрутов `stub-501` в объёме D9, у воркера Go нет непортированных типов. Журнал `hsfront` 14 суток подряд содержит 0 запросов, обслуженных Python. Регрессия точных ворот на коммите выкаченного бинаря зелёная (P6.16). P6.2, P6.3, P6.15 зелёные. При двух сессиях в неделю окно само по себе слабое, поэтому решает первый пункт, а окно его подтверждает |
+| **G6.D1** hybrid parity (DF.4) | every wave, CLOUD-OK; plus a run on a familyclaw copy (MAC-ONLY) | A Hermes 1.2.4-shaped session (async append-retain, operation polling, recall `observation,world`, reflect, at least one call to a not-yet-ported route) goes through `hsfront` into the hybrid (Go and Python, both workers, one DB) and separately into Python alone, under `hsfakellm`/`hsreplay`. Required: the `hsdump` of both results are equal up to the `docs/deviations.md` rows; responses are equal under `httpdiff` normalization; the number of fallback hits = the number of calls to routes with status `stub-501` in `docs/routes.tsv`; 0 `failed` operations; the Go worker took only types from the `execute.go` list. Plus `scripts/gate/phase2-mock.sh --only` on 5 scenarios unchanged (dogfood features are off by default) |
+| **G6.D2** live smoke test (DF.4) | once in DF.4 and in every wave that changes the LLM path | Go with real `gpt-6-luna` and `text-embedding-3-small` via `hsreplay --budget-usd 12.90` on the shared spend ledger: retain → `completed`, recall non-empty, consolidation (Python) creates observations, 0 LLM response parse errors. The key lives only in the `hsreplay` wrapper |
+| **G6.D3** rollout | DF.5 and every train rollout | The pre-rollout dump is readable by `pg_restore --list`; `status.sh --expect hybrid` = 0 (services active, `/v1/version` via `:8888` = 200, Go sees the DB); a canary retain in `hs-canary` → `completed`, the bank is deleted after the queue is empty; prod invariants = 0; `rollback.sh --dry-run` = 0 |
+| **G6.D4** removing Python (P6.16) | once | Phases 4–5 are ported: `docs/routes.tsv` has 0 `stub-501` routes within D9 scope, the Go worker has no unported types. The `hsfront` log for 14 days in a row contains 0 requests served by Python. A regression of the exact gates on the commit of the deployed binary is green (P6.16). P6.2, P6.3, P6.15 are green. With two sessions a week the window by itself is weak, so the first item decides and the window confirms it |
 
-### 0.7 Риски D14
+### 0.7 D14 risks
 
-| # | Риск | Защита |
+| # | Risk | Protection |
 |---|---|---|
-| D-R1 | баг Go портит память семьи | ежедневный `pg_dump -Fc` (14 суток) и дамп перед каждым выкатом, оба проверены `pg_restore --list`; откат одной командой `rollback.sh`: Python снова на `:8888`, Go и `hsfront` остановлены, строки `processing` Go освобождает Python-`hindsight-admin decommission-worker <go-id>`; строки Go идентичны строкам Python (G2-prod, M3a, G6.D1), поэтому Python перенимает работу в любой момент; крайний случай — `pg_restore --clean` из последнего дампа (теряется ≤ 1 сутки, Hermes заново шлёт только текущую сессию) |
-| D-R2 | Python и Go одновременно на одной БД (прежде запрещено, A.6; 03 §4; 07 F6) | разные worker id; Go берёт только исполняемые типы; P6.2 и P4.31 до того, как Go возьмёт консолидацию; кэши конфигурации банка Python живут до TTL после записи конфигурации через Go — изменения конфигурации банков в dogfood делаются через Python или с рестартом |
-| D-R3 | pg0 принадлежит Python: рестарт Python останавливает pg0 (03 §4) | пул Go переподключается; юнит Go упорядочен после Python (DF.3); ошибки соединения видны в ежедневном отчёте |
-| D-R4 | `hsfront` — новая точка отказа в пути Hermes | без логики, кроме повтора на 501; `Restart=always`; `rollback.sh` убирает его из пути |
-| D-R5 | повтор на 501 удваивает побочный эффект | 501 отдаёт роутер до биндинга и аутентификации (H1-05); DF.2 закрепляет это тестом; тело буферизуется, повтор побайтный |
-| D-R6 | retain через Go без консолидации: Hermes читает `observation,world`, новые observations не появляются | DF.1 обязателен до DF.5 |
-| D-R7 | Go ни разу не ходил в настоящую LLM | G6.D2 до DF.5 |
-| D-R8 | трафика мало, dogfood находит мало | основной сигнал — синтетика (точные ворота, G6.D1); пользователь пользуется помощником сознательно |
-| D-R9 | автообновление плагина Hermes (R7) | `User-Agent` в журнале `hsfront`; смена — стоп поезда и вопрос Q7 |
-| D-R10 | смена порта Python (`:8888` → `:8889`) — изменение прод-конфига | меняется только оверлей юнита, venv не трогается; `rollback.sh` возвращает порт |
+| D-R1 | a Go bug corrupts the family's memory | daily `pg_dump -Fc` (14 days) and a dump before every rollout, both checked with `pg_restore --list`; one-command rollback `rollback.sh`: Python back on `:8888`, Go and `hsfront` stopped, Go's `processing` rows are released by Python's `hindsight-admin decommission-worker <go-id>`; Go's rows are identical to Python's (G2-prod, M3a, G6.D1), so Python can take over the work at any moment; the extreme case — `pg_restore --clean` from the last dump (≤ 1 day is lost, Hermes resends only the current session) |
+| D-R2 | Python and Go at the same time on one DB (previously forbidden, A.6; 03 §4; 07 F6) | different worker ids; Go takes only the types it executes; P6.2 and P4.31 before Go takes consolidation; Python's bank config caches live until TTL after a config write through Go — bank config changes in dogfood are made through Python or with a restart |
+| D-R3 | pg0 belongs to Python: restarting Python stops pg0 (03 §4) | the Go pool reconnects; the Go unit is ordered after Python (DF.3); connection errors are visible in the daily report |
+| D-R4 | `hsfront` is a new point of failure in the Hermes path | no logic except the retry on 501; `Restart=always`; `rollback.sh` takes it out of the path |
+| D-R5 | the retry on 501 doubles a side effect | the router returns 501 before binding and authentication (H1-05); DF.2 pins this with a test; the body is buffered, the retry is byte-exact |
+| D-R6 | retain through Go without consolidation: Hermes reads `observation,world`, new observations do not appear | DF.1 is mandatory before DF.5 |
+| D-R7 | Go has never talked to a real LLM | G6.D2 before DF.5 |
+| D-R8 | little traffic, dogfood finds little | the main signal is synthetic data (exact gates, G6.D1); the user uses the assistant deliberately |
+| D-R9 | Hermes plugin auto-update (R7) | `User-Agent` in the `hsfront` log; a change stops the train and raises question Q7 |
+| D-R10 | changing the Python port (`:8888` → `:8889`) is a prod config change | only the unit overlay changes, the venv is not touched; `rollback.sh` restores the port |
 
-### 0.8 Ожидаемые отклонения (строки пишут задачи DF)
+### 0.8 Expected deviations (the DF tasks write the rows)
 
-- *Operations, DF.2:* Hermes ходит в `hsfront`, а не прямо в сервер; на 501 запрос повторяется в Python.
-- *Operations, DF.3:* два воркера на одной БД; worker id Go ≠ hostname. Это заменяет DV6-07.
-- *Server, DF.1:* воркер Go берёт подмножество типов задач, а Python — все.
-- *Operations, DF.3:* Go не управляет pg0, его запускает Python. Это заменяет DV6-11 до P6.17.
+- *Operations, DF.2:* Hermes talks to `hsfront`, not directly to the server; on 501 the request is repeated to Python.
+- *Operations, DF.3:* two workers on one DB; Go's worker id ≠ hostname. This replaces DV6-07.
+- *Server, DF.1:* the Go worker takes a subset of task types, and Python takes all of them.
+- *Operations, DF.3:* Go does not manage pg0, Python starts it. This replaces DV6-11 until P6.17.
 
-DV6-01…DV6-05, DV6-14, DV6-15 сняты вместе с тенью.
+DV6-01…DV6-05, DV6-14, DV6-15 are dropped together with the shadow.
 
-### 0.9 Как читать остальной файл
+### 0.9 How to read the rest of the file
 
-§1.3, §3 (строки тени), задачи со статусом «снята» в §0.3, §5.1, G6.6–G6.8, G6.10–G6.11, строки DV6 выше, риски
-R1, R4, R10, R11, R13, R16, вопросы Q1, Q2 (в части тени), Q4 и Приложение B §B.1–B.2 описывают снятую тень. B.3
-(откат) заменён `rollback.sh` (§0.7 D-R1), B.4 (догоняние) действует. Стартовый промпт §9 действует с поправкой: часть B
-— это DF-волна и поезд, а не тень.
+§1.3, §3 (shadow rows), the tasks with status "dropped" in §0.3, §5.1, G6.6–G6.8, G6.10–G6.11, the DV6 rows above, risks
+R1, R4, R10, R11, R13, R16, questions Q1, Q2 (the shadow part), Q4 and Appendix B §B.1–B.2 describe the dropped shadow. B.3
+(rollback) is replaced by `rollback.sh` (§0.7 D-R1), B.4 (catch-up) is in force. The §9 starter prompt is in force with a correction: part B
+is the DF wave and the train, not the shadow.
 
-## 1. Цель и граница фазы
+## 1. Goal and scope of the phase
 
-Цель: доказать на реальной машине (familyclaw: 4 GB RAM, systemd, pg0 PG 18.7 / pgvector 0.8.7; 17 §1–§5), что
-Go-сервер может заменить hindsight-api-slim 1.3.0 для Hermes-плагина 1.2.4 без потери качества; переключить
-плагин на Go; держать Python готовым к откату; запустить ежемесячный цикл догоняния upstream.
+Goal: prove on the real machine (familyclaw: 4 GB RAM, systemd, pg0 PG 18.7 / pgvector 0.8.7; 17 §1–§5) that
+the Go server can replace hindsight-api-slim 1.3.0 for the Hermes plugin 1.2.4 without a loss of quality; switch
+the plugin to Go; keep Python ready for rollback; start the monthly upstream catch-up cycle.
 
-Ключевые факты, которые определяют форму фазы:
+The key facts that define the shape of the phase:
 
-* Органического трафика почти нет: 66 recall за неделю (после первого дня 3–5 в день, это cron-промпты с
-  **пустым** результатом из-за `semantic_min_similarity=0.3`), **0 reflect** за всё время, последний retain
-  2026-11-28, всего 8 retain-операций (17 F6, §3.6, §6). Тень «только на зеркале трафика» за 1–2 недели не даст
-  выборки для порога top-10. Поэтому тень = зеркало органики (совместимость) **плюс** синтетическая нагрузка в
-  форме Hermes против двух теневых серверов (качество).
-* Prod-Python и Go с разными БД расходятся по двум причинам: живая LLM при ненулевой температуре и разные
-  моменты обработки. Сравнивать Go с prod-Python напрямую бессмысленно; сравниваем Go с **Python-двойником**
-  (тот же venv, тот же снапшот, тот же вход), а расхождение двойника с самим собой калибруем (P6.11).
-* Go и Python не должны работать **одновременно** на одной БД (03 §4; совпадение worker id по hostname, 07 F6),
-  но обязаны **поочерёдно** работать на одной БД: переключение и откат (13 §5.2 — шаблон upgrade_tests; 03 §11
-  п.2). Это проверяется до прода (P6.2).
-* Прод-Python занимает 459 MB RSS, pg0 ≈ 230 MB, свободно ≈ 2.0 GB из 3.8 GB (17 F10, §5). Тень на той же
-  машине помещается, но с лимитами памяти и аварийным выключателем.
-* `/metrics` никто не читает, журнала запросов нет (17 F7): тень пишет собственный журнал через прокси.
+* There is almost no organic traffic: 66 recalls a week (after the first day 3–5 a day, these are cron prompts with
+  an **empty** result because of `semantic_min_similarity=0.3`), **0 reflects** of all time, the last retain
+  2026-11-28, 8 retain operations in total (17 F6, §3.6, §6). A shadow "on the traffic mirror only" over 1–2 weeks will not give
+  a sample for the top-10 threshold. So shadow = mirror of organic traffic (compatibility) **plus** synthetic load in
+  Hermes shape against two shadow servers (quality).
+* Prod-Python and Go with different DBs diverge for two reasons: a live LLM at non-zero temperature and different
+  processing moments. Comparing Go with prod-Python directly is pointless; we compare Go with a **Python twin**
+  (same venv, same snapshot, same input), and calibrate the twin's divergence from itself (P6.11).
+* Go and Python must not run **at the same time** on one DB (03 §4; worker id collision via hostname, 07 F6),
+  but must work **in turns** on one DB: cutover and rollback (13 §5.2 — the upgrade_tests template; 03 §11
+  item 2). This is checked before prod (P6.2).
+* Prod-Python takes 459 MB RSS, pg0 ≈ 230 MB, free ≈ 2.0 GB of 3.8 GB (17 F10, §5). A shadow on the same
+  machine fits, but with memory limits and a kill switch.
+* Nobody reads `/metrics`, there is no request log (17 F7): the shadow writes its own log through the proxy.
 
-### 1.1 Входит
+### 1.1 In scope
 
-1. Предполётная проверка: прод-env (11 переменных, 17 §1) принимается Go без правок (`RERANKER_PROVIDER=flashrank`
-   при выключенном реранкере, `EMBEDDINGS_PROVIDER=openrouter`, `HF_HOME`), архитектура и версии на familyclaw
-   не изменились (17 §2), плагин всё ещё 1.2.4 (15 §6).
-2. Замер памяти Go (RSS, VmHWM, утечки) на нагрузке формы Hermes; выбор `GOMEMLIMIT` и `MemoryMax`.
-3. Набор «передачи эстафеты» (handover): Python → Go и Go → Python на одной БД для всех типов операций
-   прод-пути (07 §1–§5, §3.6–§3.7; 12 §11 п.7), включая падение с `processing`-строками.
-4. `admin backup` / `restore` / `decommission-worker(s)` / `worker-status` в Go и кросс-совместимость
-   бэкапов в 4 направлениях (12 §8.1, §8.2, §11 п.5).
-5. Зеркалирующий прокси `cmd/hsshadow` перед prod-Python (15 §6, §7; 17 F7) и режим `tee` в `hsreplay`
-   (общий кэш LLM для двойника и Go; 14 §7.3–§7.5).
-6. Синтетический драйвер в форме Hermes 1.2.4 (тело retain/recall/reflect из 15 §6, 17 F5), сравнение и
-   отчёт с воротами (`hsshadow report`), попарный LLM-судья для reflect (06 §11 п.6, R2; 13 §4.2).
-7. Ночные read-only инварианты на проде и на теневых БД (07 §12; 03 §11 п.10; 17 §3.7, F4, F9) и ночной
-   `pg_dump` прода (03 §12: `fsync=off`, бэкапов нет).
-8. Комплект развёртывания: systemd-юниты, env-оверлеи, скрипты `shadow-up/down`, `cutover`, `rollback`,
-   `status`, аварийный выключатель; репетиция на Mac на копии familyclaw.
-9. Калибровка порогов Python-vs-Python в режиме тени (`tee`) и контроль судьи.
-10. Тень на familyclaw ≥ 14 суток, ворота, переключение, 7 суток обратной тени, закрытие.
-11. Офлайн-качество: BEIR SciFact, 19 recall-кейсов, AMB LoCoMo/LongMemEval, судимые evals (13 §4.1–§4.3)
-    против базовых линий фазы 0 (phase-0 G0.12).
-12. Комплект догоняния upstream: классификатор диффа, механизм ручных SQL-миграций поверх снапшота 1.3.0
-    с проверкой равенства дампа Python той же версии (03 §9), ранбук, репетиция на реальном диффе.
+1. Preflight check: the prod env (11 variables, 17 §1) is accepted by Go without edits (`RERANKER_PROVIDER=flashrank`
+   with the reranker off, `EMBEDDINGS_PROVIDER=openrouter`, `HF_HOME`), the architecture and versions on familyclaw
+   have not changed (17 §2), the plugin is still 1.2.4 (15 §6).
+2. Measuring Go memory (RSS, VmHWM, leaks) under a Hermes-shaped load; choosing `GOMEMLIMIT` and `MemoryMax`.
+3. The handover suite: Python → Go and Go → Python on one DB for all operation types of
+   the prod path (07 §1–§5, §3.6–§3.7; 12 §11 item 7), including a crash with `processing` rows.
+4. `admin backup` / `restore` / `decommission-worker(s)` / `worker-status` in Go and cross-compatibility of
+   backups in 4 directions (12 §8.1, §8.2, §11 item 5).
+5. A mirroring proxy `cmd/hsshadow` in front of prod-Python (15 §6, §7; 17 F7) and a `tee` mode in `hsreplay`
+   (a shared LLM cache for the twin and Go; 14 §7.3–§7.5).
+6. A synthetic driver shaped like Hermes 1.2.4 (retain/recall/reflect bodies from 15 §6, 17 F5), comparison and
+   a report with gates (`hsshadow report`), a pairwise LLM judge for reflect (06 §11 item 6, R2; 13 §4.2).
+7. Nightly read-only invariants on prod and on the shadow DBs (07 §12; 03 §11 item 10; 17 §3.7, F4, F9) and a nightly
+   `pg_dump` of prod (03 §12: `fsync=off`, no backups).
+8. The deployment kit: systemd units, env overlays, scripts `shadow-up/down`, `cutover`, `rollback`,
+   `status`, a kill switch; a rehearsal on the Mac on a familyclaw copy.
+9. Calibration of Python-vs-Python thresholds in shadow mode (`tee`) and judge control.
+10. Shadow on familyclaw ≥ 14 days, gates, cutover, 7 days of reverse shadow, closing.
+11. Offline quality: BEIR SciFact, 19 recall cases, AMB LoCoMo/LongMemEval, judged evals (13 §4.1–§4.3)
+    against the phase-0 baselines (phase-0 G0.12).
+12. The upstream catch-up kit: a diff classifier, a mechanism of hand-written SQL migrations on top of the 1.3.0 snapshot
+    with a check of equality with the dump of Python of the same version (03 §9), a runbook, a rehearsal on a real diff.
 
-### 1.2 Не входит
+### 1.2 Out of scope
 
-* Новые функции сервера. Найденные тенью расхождения чинятся в коде фаз 1–5 (резерв времени — P6.14), но
-  объём этих фаз здесь не планируется.
-* `reembed`, transfer (export/import банков), knowledge banks, attachments (D9; 12 §7–§9). Исключение: если
-  Go к началу фазы не умеет `/transfer/import`, SciFact засевается через Python на общей БД (13 §4.1).
-* Изменение прод-конфига Python (D7, языки анализатора) — только решение пользователя (§8, Q3).
-* Порт `/transfer/import`. Без него судимый eval `reflect` (банки грузятся импортом) из ворот G6.9 исключён
-  (DV6-13); качество reflect закрывает G6.8.
-* Переход Hermes на плагин 2.0.0 (вышел 2026-11-26, `integrations/hermes/v2.0.0`): его поверхность не
-  исследована (06 §12 open questions). Тень и переключение — для 1.2.4.
-* Сам ежемесячный цикл догоняния после закрытия фазы — это эксплуатация; фаза поставляет инструменты, ранбук и
-  одну репетицию.
+* New server features. Mismatches found by the shadow are fixed in the code of phases 1–5 (time reserve — P6.14), but
+  the scope of those phases is not planned here.
+* `reembed`, transfer (bank export/import), knowledge banks, attachments (D9; 12 §7–§9). Exception: if
+  Go cannot do `/transfer/import` by the start of the phase, SciFact is seeded through Python on the shared DB (13 §4.1).
+* Changing the Python prod config (D7, analyzer languages) — only by the user's decision (§8, Q3).
+* Porting `/transfer/import`. Without it the judged `reflect` eval (banks are loaded by import) is excluded from gate G6.9
+  (DV6-13); reflect quality is covered by G6.8.
+* Moving Hermes to plugin 2.0.0 (released 2026-11-26, `integrations/hermes/v2.0.0`): its surface has not been
+  researched (06 §12 open questions). The shadow and the cutover are for 1.2.4.
+* The monthly catch-up cycle itself after the phase is closed — that is operations; the phase delivers the tools, the runbook and
+  one rehearsal.
 
-### 1.3 Топология тени (решение по вопросу «как дублировать трафик») — снято D14
+### 1.3 Shadow topology (decision on "how to duplicate traffic") — dropped D14
 
-Заменено гибридной топологией §0.2.
+Replaced by the §0.2 hybrid topology.
 
-Выбран **HTTP-прокси с зеркалированием**, а не изменение плагина:
+Chosen: an **HTTP proxy with mirroring**, not a plugin change:
 
-* Плагин — код upstream в окружении Hermes, он обновляется независимо (2.0.0 уже вышел), у него свои ретраи,
-  проба версии и кэш (15 §6 строки 1–2): двойной вызов изнутри плагина пришлось бы поддерживать форком.
-* Прокси меняет одну строку конфигурации Hermes (`api_url` в `~/.hermes/hindsight/config.json`, 17 §2) и не
-  трогает prod-Python. Откат тени — вернуть строку.
-* Тот же прокси становится «рубильником» при переключении: его основной адрес `127.0.0.1:8888` сначала занимает
-  Python, после переключения — Go; Hermes при переключении не трогаем.
+* The plugin is upstream code in the Hermes environment; it updates independently (2.0.0 is already out), it has its own retries,
+  version probe and cache (15 §6 rows 1–2): a double call from inside the plugin would have to be maintained as a fork.
+* The proxy changes one line of the Hermes config (`api_url` in `~/.hermes/hindsight/config.json`, 17 §2) and does not
+  touch prod-Python. Rolling back the shadow — restore the line.
+* The same proxy becomes the "switch" at cutover: its main address `127.0.0.1:8888` is first taken by
+  Python, after the cutover by Go; Hermes is not touched at cutover.
 
 ```
-Hermes 1.2.4 ──► hsshadow :8890 ──(синхронно, ответ отдаётся Hermes)──► primary :8888 (prod-Python → потом Go)
-                     │                                                    └─ pg0 "hindsight" :5432 (prod БД)
-                     ├─(асинхронно, зеркало)──► hindsight-go-shadow :8891 ─┐
-                     └─(асинхронно, зеркало)──► hindsight-py-twin   :8892 ─┴─ pg0 "hindsight-shadow" :5433
-                                                                             БД hs_go и hs_py (снапшот T0)
-hsshadow drive (таймер) ──► :8891 и :8892 одновременно (синтетика, банк shadow-synth и копия family)
-:8891 и :8892 ──LLM/эмбеддинги──► hsreplay --mode tee :8893 ──► OpenRouter   (prod-Python ходит напрямую)
+Hermes 1.2.4 ──► hsshadow :8890 ──(synchronous, response returned to Hermes)──► primary :8888 (prod-Python → later Go)
+                     │                                                    └─ pg0 "hindsight" :5432 (prod DB)
+                     ├─(asynchronous, mirror)──► hindsight-go-shadow :8891 ─┐
+                     └─(asynchronous, mirror)──► hindsight-py-twin   :8892 ─┴─ pg0 "hindsight-shadow" :5433
+                                                                             DBs hs_go and hs_py (snapshot T0)
+hsshadow drive (timer) ──► :8891 and :8892 at the same time (synthetic, bank shadow-synth and a copy of family)
+:8891 and :8892 ──LLM/embeddings──► hsreplay --mode tee :8893 ──► OpenRouter   (prod-Python goes direct)
 ```
 
-Правила зеркала (из 15 §6 «Shadow design consequences», с поправкой фазы 1 о `/v1/version`):
+Mirror rules (from 15 §6 "Shadow design consequences", with the phase-1 correction about `/v1/version`):
 
-| Маршрут Hermes (15 §6) | Primary | Зеркало в Go и двойника | Сравнение |
+| Hermes route (15 §6) | Primary | Mirror to Go and the twin | Comparison |
 |---|---|---|---|
-| `GET /v1/version` (→ `/version`, `/api/version`) | да | раз в час, отдельной пробой | статус и тело (кроме версии сборки) |
-| `POST …/banks/{b}/memories` (retain, async, `operation_id`, `update_mode=append`) | да | да, тем же телом (и тем же `operation_id`, если он есть); порядок по банку сохраняется | статус, ключи ответа; затем итоговый статус операции и ключи `result_metadata` (без `document_id`/`document_ids`) |
-| `GET …/operations/{id}` | да | нет (прокси сам опрашивает теневые серверы до терминального статуса) | терминальный статус, `error_message IS NULL` |
-| `POST …/operations/{id}/retry` | да | **нет** (у теневых серверов операция могла не упасть) | — |
-| `POST …/memories/recall` | да | да, после синхронизации банка (ниже) | top-10 `results[].text`/`type` (§5 G6.7) |
-| `POST …/reflect` | да | да, после синхронизации банка (ниже) | судья (§5 G6.8) |
-| прочее (мастер настройки: export/import) | да | нет | — |
+| `GET /v1/version` (→ `/version`, `/api/version`) | yes | once an hour, as a separate probe | status and body (except the build version) |
+| `POST …/banks/{b}/memories` (retain, async, `operation_id`, `update_mode=append`) | yes | yes, with the same body (and the same `operation_id`, if present); per-bank order is preserved | status, response keys; then the final operation status and the `result_metadata` keys (without `document_id`/`document_ids`) |
+| `GET …/operations/{id}` | yes | no (the proxy itself polls the shadow servers until a terminal status) | terminal status, `error_message IS NULL` |
+| `POST …/operations/{id}/retry` | yes | **no** (on the shadow servers the operation may not have failed) | — |
+| `POST …/memories/recall` | yes | yes, after bank synchronization (below) | top-10 `results[].text`/`type` (§5 G6.7) |
+| `POST …/reflect` | yes | yes, after bank synchronization (below) | judge (§5 G6.8) |
+| other (setup wizard: export/import) | yes | no | — |
 
-Два уточнения к 15 §6:
+Two clarifications to 15 §6:
 
-* **Синхронизация банка перед recall/reflect.** Hermes ждёт завершения своих retain только у primary (15 §6
-  строка 4). Прокси перед отправкой recall/reflect в цель ждёт, пока все более ранние зеркалированные retain
-  этого банка у **этой** цели не станут терминальными (предел 120 с). По таймауту пара помечается `unsynced`,
-  в журнал попадает, в R1 (G6.7) и G6.8 не входит; доля `unsynced` — отчётная метрика M1.
-* **Tool-retain без `operation_id` и `document_id`** (15 §6 строка 3): каждый сервер сам выдаёт id. Прокси
-  опрашивает каждую цель по `operation_id` из **её** ответа; `document_id`/`document_ids` и id операций в ключи
-  сравнения не входят.
+* **Bank synchronization before recall/reflect.** Hermes waits for its retains to finish only on the primary (15 §6
+  row 4). Before sending a recall/reflect to a target, the proxy waits until all earlier mirrored retains
+  of this bank on **this** target are terminal (limit 120 s). On timeout the pair is marked `unsynced`;
+  it goes into the log, but not into R1 (G6.7) and G6.8; the `unsynced` share is report metric M1.
+* **Tool-retain without `operation_id` and `document_id`** (15 §6 row 3): each server issues its own ids. The proxy
+  polls each target by the `operation_id` from **its** response; `document_id`/`document_ids` and operation ids are not part of the
+  comparison keys.
 
-Почему двойник, а не prod-Python, — эталон сравнения: (1) синтетику нельзя лить в prod-банк `family`;
-(2) prod-Python и Go получают разные ответы живой LLM; (3) prod-Python работает со всеми ~205 локалями
-dateparser, а Go — с en/ru/de (D7; 17 F2): двойник запускается с той же настройкой, что Go. Эффект D7 для Q3
-меряется не тенью (БД prod-Python и двойника расходятся), а на одном снапшоте: `out/p3/d7-impact.json` фазы 3 плюс
-прогон P6.11 п.5. Разница prod-Python ↔ двойник на органике (M9) — только отчётная.
+Why the twin, not prod-Python, is the comparison reference: (1) synthetic data cannot be poured into the prod bank `family`;
+(2) prod-Python and Go get different live LLM answers; (3) prod-Python works with all ~205 dateparser locales,
+and Go with en/ru/de (D7; 17 F2): the twin runs with the same setting as Go. The D7 effect for Q3
+is measured not by the shadow (the prod-Python and twin DBs diverge), but on one snapshot: phase 3's `out/p3/d7-impact.json` plus
+the P6.11 item 5 run. The prod-Python ↔ twin difference on organic traffic (M9) is report-only.
 
-Двойник, `py-a`/`py-b` калибровки (P6.11) — **непатченный** прод-Python: без патчей эталона D5 (RP-1 `PYTHONHASHSEED`,
-RP-3, порядок коммита чанков), `PYTHONHASHSEED` не задан, как в проде (строка DV6-14). Go детерминирован сам по
-себе; шум порядка равных у Python одинаково входит и в калибровку, и в сравнение.
+The twin and the calibration's `py-a`/`py-b` (P6.11) are **unpatched** prod-Python: without the D5 reference patches (RP-1 `PYTHONHASHSEED`,
+RP-3, chunk commit order), `PYTHONHASHSEED` not set, as in prod (row DV6-14). Go is deterministic by
+itself; Python's noise in the order of equals enters both the calibration and the comparison equally.
 
-Почему `tee`: двойник и Go ходят к LLM через общий `hsreplay` в режиме «записать первым, отдать вторым».
-Если промпт Go побайтно равен промпту двойника, Go получает тот же ответ LLM, и их БД расходятся только из-за
-настоящих различий кода и порядка обработки. Доля попаданий ключей — сама по себе метрика паритета промптов
-(14 §7.6 даёт дифф ближайшей записи для каждого промаха).
+Why `tee`: the twin and Go talk to the LLM through a shared `hsreplay` in "record the first, serve the second" mode.
+If Go's prompt is byte-equal to the twin's prompt, Go gets the same LLM answer, and their DBs diverge only because of
+real code differences and processing order. The key hit rate is itself a prompt-parity metric
+(14 §7.6 gives the diff of the nearest record for every miss).
 
-## 2. Предусловия
+## 2. Preconditions
 
-Фаза делится на часть **A** (подготовка, почти вся CLOUD-OK), **B** (тень и переключение, MAC-ONLY) и **C**
-(догоняние, CLOUD-OK). A и C начинаются, как только есть Go-бинарь фазы 1; B — по вехам ниже.
+The phase is split into part **A** (preparation, almost all CLOUD-OK), **B** (shadow and cutover, MAC-ONLY) and **C**
+(catch-up, CLOUD-OK). A and C start as soon as there is a phase-1 Go binary; B — by the milestones below.
 
-| Что | Откуда | Нужно для |
+| What | From | Needed for |
 |---|---|---|
-| Стенд фазы 0: `hsreplay`, `hsdump`, `hsrun`, `hsrun invariants` + `harness/sql/invariants/*.sql`, эталонный venv из прод-фриза, корпус (синтетика, LoCoMo, `corpus/private/**`, `corpus/private/queries.yaml`) | phase-0 P0.3–P0.15 | все задачи |
-| Базовые линии Python: `prodmode-recall-variance.json` (P0.23), `prodmode-e2e-variance.json` (P0.24), `scifact.json`, `recall-cases.json` (P0.25), `amb-*.json` (P0.26) | phase-0 G0.12 | P6.11, P6.15, ворота G6.7, G6.9 |
-| Фаза 1 закрыта, в т.ч. G1.3 (откат схемы), G1.4 (familyclaw открывается как есть), `/version` и `/v1/version` | phase-1 §5 | P6.0, P6.2 |
-| `httpdiff`, `splitproxy` | phase-1 P1.19, P1.32 | P6.4 (нормализация ответов), P6.7 |
-| Фаза 2 — подворота **G2-prod** (retain concise, async, append, минимальный воркер, `graph_maintenance`) | phase-2 §5 | старт тени (P6.13) |
-| Фаза 3 — веха **M3a** (recall прод-пути точно на одной БД, тело Hermes побайтно) | phase-3 §5.2 | старт тени |
-| Фаза 4 — подворота **G4-prod** (консолидация, очередь, ретраи/defer/восстановление после падения, retention, TLC `QueueTLA`; `scripts/gates/phase4.sh --prod`) и задача **P4.2** (инъекция сбоев `faults.yaml`, барьеры `hold`) | phase-4 §5, P4.2 | старт тени; P6.2 (P4.2) |
-| Фаза 5 — веха **5A** (reflect прод-пути; `scripts/gates/phase5a.sh`) | phase-5 §1 (таблица вех), P5.15/P5.15m | старт тени |
-| Фаза 5 полностью (MCP, mental models, pages) | план фазы 5 | **только** переключение, если на Q6 ответ «MCP используется» |
-| Доступ к familyclaw по SSH (1Password-агент, префиксы `$SSH`/`$PSQL` из 17), ключи OpenRouter (отдельный, Q2) и Gemini (судья) | пользователь | MAC-ONLY задачи |
+| The phase-0 harness: `hsreplay`, `hsdump`, `hsrun`, `hsrun invariants` + `harness/sql/invariants/*.sql`, the reference venv from the prod freeze, the corpus (synthetic, LoCoMo, `corpus/private/**`, `corpus/private/queries.yaml`) | phase-0 P0.3–P0.15 | all tasks |
+| Python baselines: `prodmode-recall-variance.json` (P0.23), `prodmode-e2e-variance.json` (P0.24), `scifact.json`, `recall-cases.json` (P0.25), `amb-*.json` (P0.26) | phase-0 G0.12 | P6.11, P6.15, gates G6.7, G6.9 |
+| Phase 1 closed, incl. G1.3 (schema rollback), G1.4 (familyclaw opens as is), `/version` and `/v1/version` | phase-1 §5 | P6.0, P6.2 |
+| `httpdiff`, `splitproxy` | phase-1 P1.19, P1.32 | P6.4 (response normalization), P6.7 |
+| Phase 2 — sub-gate **G2-prod** (retain concise, async, append, minimal worker, `graph_maintenance`) | phase-2 §5 | shadow start (P6.13) |
+| Phase 3 — milestone **M3a** (prod-path recall exact on one DB, Hermes body byte for byte) | phase-3 §5.2 | shadow start |
+| Phase 4 — sub-gate **G4-prod** (consolidation, queue, retries/defer/recovery after a crash, retention, TLC `QueueTLA`; `scripts/gates/phase4.sh --prod`) and task **P4.2** (fault injection `faults.yaml`, `hold` barriers) | phase-4 §5, P4.2 | shadow start; P6.2 (P4.2) |
+| Phase 5 — milestone **5A** (prod-path reflect; `scripts/gates/phase5a.sh`) | phase-5 §1 (milestone table), P5.15/P5.15m | shadow start |
+| Phase 5 in full (MCP, mental models, pages) | phase-5 plan | **only** the cutover, if the answer to Q6 is "MCP is used" |
+| SSH access to familyclaw (1Password agent, the `$SSH`/`$PSQL` prefixes from 17), OpenRouter keys (separate, Q2) and Gemini (judge) | user | MAC-ONLY tasks |
 
-**Снято D14:** тени нет; первый выкат — после G2-prod + M3a и DF-волны (§0.5). Прежний текст:
-**Условие открытия тени (единственное место, где оно задано):** G2-prod + M3a + G4-prod + 5A. Приложение A п.1
-фазы 4 требует полную G3; расхождение снимается так: фаза 6 требует M3a, а то, что трек C фазы 4 (консолидация)
-стартует только после G3 (phase-4 R3), — внутреннее правило фазы 4, которое G4-prod уже учитывает. P6.0 сверяет
-список с отчётами фаз и правит этот раздел до начала части B.
+**Dropped D14:** there is no shadow; the first rollout comes after G2-prod + M3a and the DF wave (§0.5). Previous text:
+**Condition for opening the shadow (the only place where it is defined):** G2-prod + M3a + G4-prod + 5A. Appendix A item 1
+of phase 4 requires the full G3; the mismatch is resolved this way: phase 6 requires M3a, and the fact that track C of phase 4 (consolidation)
+starts only after G3 (phase-4 R3) is an internal rule of phase 4 that G4-prod already accounts for. P6.0 checks the
+list against the phase reports and fixes this section before part B starts.
 
-## 3. Пакеты Go и оценка строк
+## 3. Go packages and line estimate
 
-| Пакет / каталог | Назначение | Источник дизайна | Go, строк | Тесты Go, строк |
+| Package / directory | Purpose | Design source | Go, lines | Go tests, lines |
 |---|---|---|---|---|
-| `cmd/hsshadow` + `internal/shadow/proxy` | обратный прокси: синхронная пересылка в primary без изменения байтов, зеркало по таблице §1.3, очередь на цель с порядком по банку, опрос операций у теневых серверов, синхронизация банка перед recall/reflect, режим `hold`, журнал JSONL (тела, статусы, UA, задержки), `/healthz`, лимиты очереди | 15 §6, §7 (`cmd/shadowproxy` 400/150); 17 F7 | 950 | 450 |
-| `internal/shadow/drive` (`hsshadow drive`) | синтетика в форме Hermes: сессии из корпуса → retain (JSON-массив сообщений, строковые `metadata`, `observation_scopes:"shared"`, `update_mode:"append"`, `timestamp` с `+01:00`), recall (тело 15 §6 строка 6), reflect; расписание; одновременная отправка в оба теневых сервера | 15 §6; 17 F5, §3.5 | 450 | 150 |
-| `internal/shadow/compare` + `gates` (`hsshadow report`) | метрики M1–M9 (§5), перекрытие top-10, страты «retain с момента снапшота», бутстрэп-интервалы, расчёт мощности, окна от выкатов и `resolved.yaml`, оценка ворот по `harness/shadow/gates.yaml`, отчёт без приватного текста | 14 §9 «Production mode»; phase-0 §5 (формула порога) | 900 | 400 |
-| `internal/harness/replay` (расширение) | режим `tee`: singleflight по ключу, счётчик вхождений на клиента (по заголовку ключа API), маска времени в ключе, журнал попаданий по scope | 14 §7.3, §7.5 | 250 | 150 |
-| `tools/hsload` | нагрузка формы Hermes + семплер `/proc/<pid>/status` (VmRSS, VmHWM) + снятие `pprof` | 17 §5 (метод замера) | 300 | 50 |
-| `tools/hshandover` | сценарии передачи Python↔Go на одной БД в точном режиме, запись эталона Python→Python с той же остановкой, сравнение | 07 §5, §15 п.5–6; 13 §5.2; 12 §11 п.7; phase-4 P4.2 | 700 | 300 |
-| `internal/admin` + подкоманды `hindsight-api admin …` | `backup`/`restore` (manifest v2, binary COPY, отбрасывание лишних колонок, синхронизация identity-последовательностей), `decommission-worker(s)`, `worker-status` | 12 §8.1, §8.2 | 750 | 450 |
-| `internal/db/schema` (расширение) | наложение ручных SQL-миграций поверх снапшота 1.3.0: список ревизий, ожидаемая голова, применение под той же advisory-блокировкой | 03 §5, §9; D8 | 300 | 250 |
-| `tools/upstreamdiff` | классификация диффа upstream по областям и Go-пакетам; флаги «промпт», «миграция», «openapi», «config», «Hermes-плагин» | 03 §9; 09 §7 (lock промптов) | 450 | 150 |
-| `hsrun invariants` (расширение) | режим `--prod`: только чтение, JSON, коды выхода, прод-набор (самоссылки, 3 per-bank индекса на банк), наборы `always`/`quiescent` | 07 §12; 03 §11 п.10; 17 §3.7, F4 | 180 (+120 SQL) | 100 |
-| сервер: `HINDSIGHT_GO_PPROF_ADDR` | `net/http/pprof` на отдельном loopback-порту, выключен по умолчанию | — | 60 | — |
-| **Итого Go** | | | **≈5 300** | **≈2 450** |
+| `cmd/hsshadow` + `internal/shadow/proxy` | reverse proxy: synchronous forwarding to the primary without changing bytes, mirroring per the §1.3 table, a per-target queue with per-bank order, polling operations on the shadow servers, bank synchronization before recall/reflect, `hold` mode, JSONL log (bodies, statuses, UA, latencies), `/healthz`, queue limits | 15 §6, §7 (`cmd/shadowproxy` 400/150); 17 F7 | 950 | 450 |
+| `internal/shadow/drive` (`hsshadow drive`) | Hermes-shaped synthetic load: sessions from the corpus → retain (JSON array of messages, string `metadata`, `observation_scopes:"shared"`, `update_mode:"append"`, `timestamp` with `+01:00`), recall (body 15 §6 row 6), reflect; schedule; sending to both shadow servers at the same time | 15 §6; 17 F5, §3.5 | 450 | 150 |
+| `internal/shadow/compare` + `gates` (`hsshadow report`) | metrics M1–M9 (§5), top-10 overlap, "retained since the snapshot" strata, bootstrap intervals, power calculation, windows from rollouts and `resolved.yaml`, gate evaluation per `harness/shadow/gates.yaml`, a report without private text | 14 §9 "Production mode"; phase-0 §5 (threshold formula) | 900 | 400 |
+| `internal/harness/replay` (extension) | `tee` mode: singleflight per key, a per-client occurrence counter (by the API key header), a time mask in the key, a hit log per scope | 14 §7.3, §7.5 | 250 | 150 |
+| `tools/hsload` | Hermes-shaped load + a sampler of `/proc/<pid>/status` (VmRSS, VmHWM) + `pprof` capture | 17 §5 (measurement method) | 300 | 50 |
+| `tools/hshandover` | Python↔Go handover scenarios on one DB in exact mode, recording a Python→Python reference with the same stop, comparison | 07 §5, §15 items 5–6; 13 §5.2; 12 §11 item 7; phase-4 P4.2 | 700 | 300 |
+| `internal/admin` + subcommands `hindsight-api admin …` | `backup`/`restore` (manifest v2, binary COPY, dropping extra columns, syncing identity sequences), `decommission-worker(s)`, `worker-status` | 12 §8.1, §8.2 | 750 | 450 |
+| `internal/db/schema` (extension) | applying hand-written SQL migrations on top of the 1.3.0 snapshot: revision list, expected head, applying under the same advisory lock | 03 §5, §9; D8 | 300 | 250 |
+| `tools/upstreamdiff` | classifying the upstream diff by area and Go package; flags "prompt", "migration", "openapi", "config", "Hermes plugin" | 03 §9; 09 §7 (prompt lock) | 450 | 150 |
+| `hsrun invariants` (extension) | `--prod` mode: read-only, JSON, exit codes, the prod set (self-links, 3 per-bank indexes per bank), the `always`/`quiescent` sets | 07 §12; 03 §11 item 10; 17 §3.7, F4 | 180 (+120 SQL) | 100 |
+| server: `HINDSIGHT_GO_PPROF_ADDR` | `net/http/pprof` on a separate loopback port, off by default | — | 60 | — |
+| **Total Go** | | | **≈5 300** | **≈2 450** |
 
-В бинарь сервера из этого попадает ≈1.1k строк (`internal/admin`, наложение миграций, pprof); остальное —
-инструменты. Не-Go: `tools/judge/pairwise.py` ~350 строк Python, `scripts/p6/seed-then-recall.py` ~250,
-`deploy/familyclaw/**` (systemd-юниты, env-оверлеи, скрипты, `install-root.sh`) ~1 000 строк, SQL ~120,
+Of this, ≈1.1k lines go into the server binary (`internal/admin`, migration overlay, pprof); the rest are
+tools. Non-Go: `tools/judge/pairwise.py` ~350 lines of Python, `scripts/p6/seed-then-recall.py` ~250,
+`deploy/familyclaw/**` (systemd units, env overlays, scripts, `install-root.sh`) ~1 000 lines, SQL ~120,
 `harness/shadow/*.yaml`.
 
-### 3.1 Переоценка трудоёмкости и объёма
+### 3.1 Re-estimate of effort and size
 
-Исходный документ: «6 shadow on familyclaw (1–2 wk)», строк не указано. По заметкам это занижено:
+The source document: "6 shadow on familyclaw (1–2 wk)", no line count given. Per the notes this is underestimated:
 
-* 1–2 недели — это только настенное время тени. Чтобы оно что-то доказало, нужна синтетика и двойник
-  (17 F6: органика пустая и редкая; 0 reflect), калибровка порогов именно для режима тени (порог фазы 0 из
-  P0.23 снят на одной БД и к разошедшимся БД неприменим, см. Приложение A п.2), репетиция переключения и отката
-  на копии (17 §1: pg0 запускается Python-обёрткой и останавливается вместе с ней, 03 §4), набор handover
-  (07 F5, F6; 12 §11 п.7), бэкапы (03 §12).
-* Прокси оценён в 15 §7 как 400/150 строк; с журналом, порядком по банку, опросом операций, синхронизацией банка,
-  режимом `hold` и аварийным выключателем — ≈950/450.
-* Бэкап/восстановление (12 §8.1) брифом отнесены к «later/partial», но фокус фазы требует кросс-совместимости;
-  это ≈1.2k строк с тестами.
-* Ежемесячное догоняние: бриф — «1–3 дня в месяц». Замер (`git log --since=2026-10-27 --until=2026-11-27
-  --shortstat -- hindsight-api-slim/hindsight_api`, только чтение): **233 коммита, +29.4k/−12.6k строк** в
-  серверном коде; из них в областях порта (retain, search, consolidation, reflect, `memory_engine.py`, worker,
-  api) **138 коммитов, +7.5k/−3.6k**; 8 коммитов в `alembic/versions` (03 §13 насчитала 6 новых файлов);
-  ~9 коммитов в файлах промптов; 4 серверных релиза за 3 недели (v1.2.1 11-10, v1.2.2/v1.2.3 11-19, v1.3.0 11-24).
-  При темпе плана фазы 2 (≈21k строк за 56 агент-дней, ≈375 строк/день) полный паритет с каждым месяцем upstream
-  стоит **≈10–20 агент-дней в месяц**, а не 1–3. Реалистичная политика — триаж (0.5–1 день в месяц) плюс
-  перенос только отобранного (Приложение A п.5, вопрос Q8).
+* 1–2 weeks is only the wall-clock time of the shadow. For it to prove anything, it needs synthetic data and a twin
+  (17 F6: organic traffic is empty and rare; 0 reflects), threshold calibration specifically for shadow mode (the phase-0 threshold from
+  P0.23 was captured on one DB and does not apply to diverged DBs, see Appendix A item 2), a cutover and rollback rehearsal
+  on a copy (17 §1: pg0 is started by the Python wrapper and stops together with it, 03 §4), the handover suite
+  (07 F5, F6; 12 §11 item 7), backups (03 §12).
+* The proxy is estimated in 15 §7 at 400/150 lines; with the log, per-bank order, operation polling, bank synchronization,
+  `hold` mode and the kill switch — ≈950/450.
+* Backup/restore (12 §8.1) is put by the brief under "later/partial", but the phase's focus requires cross-compatibility;
+  that is ≈1.2k lines with tests.
+* The monthly catch-up: the brief says "1–3 days a month". Measurement (`git log --since=2026-10-27 --until=2026-11-27
+  --shortstat -- hindsight-api-slim/hindsight_api`, read-only): **233 commits, +29.4k/−12.6k lines** in
+  server code; of them in the port's areas (retain, search, consolidation, reflect, `memory_engine.py`, worker,
+  api) **138 commits, +7.5k/−3.6k**; 8 commits in `alembic/versions` (03 §13 counted 6 new files);
+  ~9 commits in prompt files; 4 server releases in 3 weeks (v1.2.1 11-10, v1.2.2/v1.2.3 11-19, v1.3.0 11-24).
+  At the pace of the phase-2 plan (≈21k lines in 56 agent-days, ≈375 lines/day) full parity with every month of upstream
+  costs **≈10–20 agent-days a month**, not 1–3. A realistic policy is triage (0.5–1 day a month) plus
+  porting only what is selected (Appendix A item 5, question Q8).
 
-Оценка фазы (сумма §4, после ревью): **≈35 агент-дней**, из них 4 — начальный резерв на исправления по итогам
-тени (P6.14; пересчитывается после первых 3 суток) и ≈8 — MAC-ONLY (ещё ≈4.5, если ключи не даны облаку
-секретами: P6.11, P6.15). Часть A (≈19 агент-дней) при трёх параллельных сессиях занимает ≈2 календарные недели
-(критический путь P6.0 → P6.4 → P6.6 → P6.7 → P6.11 → P6.12 ≈ 9 агент-дней плюс ≈ 48 ч настенного прогона
-калибровки); часть B — **≥ 3 недели настенного времени** (14 суток тени + переключение + 7 суток обратной тени) при
-≈13 агент-днях работы с резервом; часть C (≈2.5 дня) идёт параллельно A. Итого **≈6–7 календарных недель** против
-1–2 в исходной оценке. Объём: **≈5.3k строк Go + 2.45k строк тестов + ~1.7k строк Python/sh/SQL**.
+Phase estimate (the sum of §4, after the review): **≈35 agent-days**, of them 4 are the initial reserve for fixes following
+the shadow (P6.14; recomputed after the first 3 days) and ≈8 are MAC-ONLY (another ≈4.5 if the keys are not given to the cloud as
+secrets: P6.11, P6.15). Part A (≈19 agent-days) with three parallel sessions takes ≈2 calendar weeks
+(critical path P6.0 → P6.4 → P6.6 → P6.7 → P6.11 → P6.12 ≈ 9 agent-days plus ≈ 48 h of wall-clock calibration
+run); part B — **≥ 3 weeks of wall-clock time** (14 days of shadow + cutover + 7 days of reverse shadow) with
+≈13 agent-days of work including the reserve; part C (≈2.5 days) runs in parallel with A. In total **≈6–7 calendar weeks** against
+1–2 in the source estimate. Size: **≈5.3k lines of Go + 2.45k lines of tests + ~1.7k lines of Python/sh/SQL**.
 
-## 4. Задачи
+## 4. Tasks
 
-Формат: `### P6.k Название — CLOUD-OK|MAC-ONLY, оценка`; зависимости в квадратных скобках. Все приватные данные
-(тела запросов, журналы прокси, записи `tee`, дампы `family`) живут только на familyclaw или в gitignored
-`corpus/private/`; в репозиторий попадают только счётчики и метки. Обозначения: `$SSH`, `$PSQL` — префиксы из
-17 (вступление); `$FC` = `/home/openclaw`; `$GO_BIN` = собранный `hindsight-api` для архитектуры familyclaw.
+Format: `### P6.k Title — CLOUD-OK|MAC-ONLY, estimate`; dependencies in square brackets. All private data
+(request bodies, proxy logs, `tee` records, `family` dumps) lives only on familyclaw or in the gitignored
+`corpus/private/`; only counters and labels go into the repository. Notation: `$SSH`, `$PSQL` — prefixes from
+17 (introduction); `$FC` = `/home/openclaw`; `$GO_BIN` = the built `hindsight-api` for the familyclaw architecture.
 
-### Часть A — подготовка
+### Part A — preparation
 
-### P6.0 Предполётная проверка и обновление фактов прода — MAC-ONLY (п. 1, 2, 4 CLOUD-OK), 0.75 агент-дня [фаза 1] — сохранена (D14, §0.3)
+### P6.0 Preflight check and refresh of the prod facts — MAC-ONLY (items 1, 2, 4 CLOUD-OK), 0.75 agent-days [phase 1] — kept (D14, §0.3)
 
-* Что:
-  1. `testdata/prod.env` — 11 переменных из 17 §1 с заглушками вместо секретов (это не приватные данные:
-     только имена и не-секретные значения). Подкоманда `hindsight-api check-config --env-file testdata/prod.env`
-     (если её нет в фазе 1 — добавить, ~80 строк: загрузить конфиг как при старте, не открывать БД) должна
-     принять `RERANKER_PROVIDER=flashrank` при `ENABLE_RERANKING=false`, `EMBEDDINGS_PROVIDER=openrouter`,
-     лишний `HF_HOME`. Если Go отвергает `flashrank` (D9 убрал локальные модели) — это блокер переключения:
-     либо принимать и игнорировать (отклонение DV6-08), либо менять прод-env (решение пользователя).
-  2. Сверка готовности прод-пути по отчётам фаз 1–5 (`docs/reports/phase-*.md`): список §2; правка §2 этого файла.
-  3. По SSH, только чтение: `uname -m` (архитектура для кросс-сборки), `free -m`, `systemctl cat hindsight`,
-     env-имена (как в 17 §1), `pip freeze` прод-venv и сравнение с 17 Appendix A, версия плагина
-     (`plugin.yaml`), `hindsight-client` в venv Hermes, `config.json` Hermes (ключи без значений секретов),
-     `SELECT version_num FROM public.alembic_version`, путь к `pg0` в venv
-     (`$FC/.hindsight-server/venv/lib/python3.12/site-packages/pg0/bin/pg0`), кто владеет pg0 (родитель postmaster —
-     процесс hindsight или нет; от этого зависит, остановится ли pg0 вместе с Python, 03 §4), как Hermes
-     перечитывает `config.json` (нужен ли его рестарт), наличие автообновления плагинов Hermes (если есть — где).
-     Права: `sudo -n true; echo $?` (есть ли sudo без пароля у `openclaw`; 17 работала без sudo), как запущен
-     Hermes (`systemctl status` системный юнит / `systemctl --user` / иное) и `loginctl show-user openclaw -p Linger`.
-     Файл `.env`: `systemctl show -p WorkingDirectory hindsight` и `test -f <wd>/.env` (Python читает его с
-     `override=True`, 13 §8; результат phase-0 P0.15 переиспользуется, если он свежий).
-  4. `check-config` получает флаг `--working-dir <wd>`: если там есть `.env`, а Go его не читает, — код ≠ 0 с
-     перечнем ключей (Go-юнит тогда получает их явным `EnvironmentFile=`).
-* Вход: 17 §1–§2, §5; 15 §6; 03 §4; phase-1 §5.
-* Выход: `testdata/prod.env`, `docs/reports/phase-6-preflight.md` (только факты без секретов и персональных данных).
-* Проверка: `go run ./cmd/hindsight-api check-config --env-file testdata/prod.env; echo $?` → `0`;
-  `scripts/p6/preflight-diff.sh` (сравнивает свежие факты с 17 по списку ключей) → код 0 или каждый
-  изменившийся факт перечислен в отчёте с последствием для плана. В отчёте явно: есть ли root/sudo (вход для
-  Q10) и найден ли `.env`.
+* What:
+  1. `testdata/prod.env` — the 11 variables from 17 §1 with placeholders instead of secrets (this is not private data:
+     only names and non-secret values). The subcommand `hindsight-api check-config --env-file testdata/prod.env`
+     (if phase 1 does not have it — add it, ~80 lines: load the config as at startup, do not open the DB) must
+     accept `RERANKER_PROVIDER=flashrank` with `ENABLE_RERANKING=false`, `EMBEDDINGS_PROVIDER=openrouter`,
+     an extra `HF_HOME`. If Go rejects `flashrank` (D9 removed local models), that is a cutover blocker:
+     either accept and ignore it (deviation DV6-08), or change the prod env (the user's decision).
+  2. Checking prod-path readiness against the reports of phases 1–5 (`docs/reports/phase-*.md`): the §2 list; edit §2 of this file.
+  3. Over SSH, read-only: `uname -m` (architecture for the cross-build), `free -m`, `systemctl cat hindsight`,
+     env names (as in 17 §1), `pip freeze` of the prod venv and comparison with 17 Appendix A, the plugin version
+     (`plugin.yaml`), `hindsight-client` in the Hermes venv, Hermes's `config.json` (keys without secret values),
+     `SELECT version_num FROM public.alembic_version`, the path to `pg0` in the venv
+     (`$FC/.hindsight-server/venv/lib/python3.12/site-packages/pg0/bin/pg0`), who owns pg0 (whether the postmaster's parent is
+     the hindsight process or not; this decides whether pg0 stops together with Python, 03 §4), how Hermes
+     re-reads `config.json` (whether it needs a restart), whether Hermes plugins auto-update (if so — where).
+     Permissions: `sudo -n true; echo $?` (whether `openclaw` has passwordless sudo; 17 worked without sudo), how
+     Hermes is started (`systemctl status` system unit / `systemctl --user` / other) and `loginctl show-user openclaw -p Linger`.
+     The `.env` file: `systemctl show -p WorkingDirectory hindsight` and `test -f <wd>/.env` (Python reads it with
+     `override=True`, 13 §8; the phase-0 P0.15 result is reused if it is fresh).
+  4. `check-config` gets a `--working-dir <wd>` flag: if there is a `.env` there and Go does not read it — exit ≠ 0 with
+     the list of keys (the Go unit then gets them via an explicit `EnvironmentFile=`).
+* Input: 17 §1–§2, §5; 15 §6; 03 §4; phase-1 §5.
+* Output: `testdata/prod.env`, `docs/reports/phase-6-preflight.md` (only facts, without secrets and personal data).
+* Check: `go run ./cmd/hindsight-api check-config --env-file testdata/prod.env; echo $?` → `0`;
+  `scripts/p6/preflight-diff.sh` (compares fresh facts with 17 by a list of keys) → exit 0, or every
+  changed fact is listed in the report with its consequence for the plan. The report states explicitly whether there is root/sudo (input for
+  Q10) and whether a `.env` was found.
 
-### P6.1 Память Go: замер и лимиты — CLOUD-OK, 1 агент-день [фаза 3 M3a, фаза 4 прод-путь] — сохранена (D14)
+### P6.1 Go memory: measurement and limits — CLOUD-OK, 1 agent-day [phase 3 M3a, phase 4 prod path] — kept (D14)
 
-* Что: `tools/hsload` — нагрузка формы Hermes против Go на банке размера `family` ×10 (≈1.2k единиц,
-  17 §3.1) в профиле `exact-mock` фазы 0 без часов и с прод-конкурентностью: LLM — встроенный провайдер `mock`
-  (MockLLM, 08 §7), эмбеддинги — `harness/devstub` (детерминированный, без записей). Режим `replay` не годится:
-  незаписанные запросы получают 403 (14 §7.5), и замер упал бы на промахах, а не на памяти. (а) простой 30 мин;
-  (б) recall 2 rps × 30 мин; (в) пачка 50 retain в append-режиме + консолидация; (г) 6 ч смешанной нагрузки для
-  оценки утечек. Семплер каждые 5 с пишет `VmRSS`, `VmHWM`, `RssAnon`, `RssFile`, число горутин, `GOGC`-статистику
-  в CSV; в конце — `pprof` heap и `inuse_space` топ-20. Отдельно `go test -run TestTokenizerFootprint`: прирост
-  heap после загрузки `o200k_base` (pkoukk/tiktoken-go держит словарь в памяти; 15 §1) — главный кандидат на
-  «не помещаемся в 30–60 MB».
-* Вход: 17 §5 (метод замера, 459 MB у Python), 15 §1, §3.
-* Выход: `tools/hsload`, `out/p6/mem/{idle,recall,retain,soak}.csv`, `docs/reports/phase-6-memory.md` с выбором
-  `GOMEMLIMIT` (по умолчанию 200MiB) и `MemoryMax` (по умолчанию 512M) для юнитов.
-* Проверка: `go run ./tools/hsload --suite all --out out/p6/mem && go run ./tools/hsload check out/p6/mem`
-  → код 0, если: VmHWM ≤ 256 MB во всех сценариях; RSS простоя после 30 мин ≤ 100 MB; наклон RSS в soak
-  (линейная регрессия по последним 4 ч) ≤ 2 MB/ч. Значение RSS простоя относительно цели 30–60 MB записывается,
-  но не является условием (§5 G6.4).
+* What: `tools/hsload` — a Hermes-shaped load against Go on a bank of `family` size ×10 (≈1.2k units,
+  17 §3.1) in the phase-0 `exact-mock` profile without clocks and with prod concurrency: LLM — the built-in `mock` provider
+  (MockLLM, 08 §7), embeddings — `harness/devstub` (deterministic, no recordings). `replay` mode does not fit:
+  unrecorded requests get 403 (14 §7.5), and the measurement would fail on misses, not on memory. (a) idle 30 min;
+  (b) recall 2 rps × 30 min; (c) a batch of 50 retains in append mode + consolidation; (d) 6 h of mixed load to
+  estimate leaks. Every 5 s the sampler writes `VmRSS`, `VmHWM`, `RssAnon`, `RssFile`, goroutine count, `GOGC` statistics
+  to CSV; at the end — a `pprof` heap and the `inuse_space` top 20. Separately `go test -run TestTokenizerFootprint`: heap growth
+  after loading `o200k_base` (pkoukk/tiktoken-go keeps the dictionary in memory; 15 §1) — the main candidate for
+  "we do not fit into 30–60 MB".
+* Input: 17 §5 (measurement method, 459 MB for Python), 15 §1, §3.
+* Output: `tools/hsload`, `out/p6/mem/{idle,recall,retain,soak}.csv`, `docs/reports/phase-6-memory.md` with the choice of
+  `GOMEMLIMIT` (default 200MiB) and `MemoryMax` (default 512M) for the units.
+* Check: `go run ./tools/hsload --suite all --out out/p6/mem && go run ./tools/hsload check out/p6/mem`
+  → exit 0 if: VmHWM ≤ 256 MB in all scenarios; idle RSS after 30 min ≤ 100 MB; RSS slope in the soak
+  (linear regression over the last 4 h) ≤ 2 MB/h. The idle RSS value relative to the 30–60 MB target is recorded,
+  but is not a condition (§5 G6.4).
 
-### P6.2 Передача эстафеты Python ↔ Go на одной БД — CLOUD-OK, 2.5 агент-дня [G4-prod, phase-4 P4.2, P6.3] — сохранена, смешанный парк (D14, §0.3)
+### P6.2 Python ↔ Go handover on one DB — CLOUD-OK, 2.5 agent-days [G4-prod, phase-4 P4.2, P6.3] — kept, mixed fleet (D14, §0.3)
 
-* Что: `tools/hshandover` на стенде фазы 0 (точный режим, общий файл часов, `hsreplay`).
-  * Шаг 0 — запись. Каждый сценарий сначала записывается **Python → Python**: та же точка смены, тот же способ
-    остановки (SIGTERM или `kill -9`), тот же сдвиг часов, `hsreplay --mode replay-or-record` с правилами
-    `faults.yaml` и барьерами `hold` фазы 4 (P4.2): H4 — ответ 500 из `faults.yaml`, H5 — барьер держит ответ LLM
-    до `kill -9`, повторный запрос после восстановления записывается как второе вхождение ключа. Записи —
-    `harness/handover/rec/H*/` (без ключей).
-  * Эталон сценария — дамп **Python → Python с той же остановкой/падением** (у H5 он тоже содержит
-    `retry_count+1`, 07 §5), а не «только Python без остановки». Прогон «со сменой» (Python → Go, Go → Python)
-    идёт в `replay` по этим записям; дамп `hsdump` должен совпасть с эталоном.
-  * Сервер в момент смены останавливается штатно (SIGTERM, ожидание дренажа 07 §5) или `kill -9`. Worker id
-    обоих процессов — hostname (как Python по умолчанию, 07 §0).
-  * H1 Python принимает 3 async retain (`WORKER_ENABLED=false` → строки `pending`), стоп; Go с воркером доводит.
-  * H2 обратный H1.
-  * H3 три append-retain одного документа в `pending` (свёртка при захвате, 07 §3.7) — передача в обе стороны.
-  * H4 операция с запланированным ретраем (`next_retry_at` в будущем; ошибка 500 из записанной последовательности
-    `hsreplay`, 14 §7.5) — передача, сдвиг часов, ретрай выполняет другая сторона.
-  * H5 падение: `kill -9` во время `processing` (прокси держит ответ LLM), старт другой стороны с тем же worker id →
-    восстановление при старте возвращает строку в `pending` с `retry_count+1` (07 §5) и доводит. Контроль H5′:
-    другой worker id → строка остаётся `processing` (07 F5) → `hindsight-admin decommission-worker <id>` (P6.3)
-    её освобождает. Вывод H5′ — правило ранбука «тот же worker id» (Приложение B).
-  * H6 `pending` консолидация и очередь `graph_maintenance` — передача в обе стороны.
-  * H7 родитель `batch_retain` создан Python, дети завершены Go (и наоборот) → родитель терминален (07 §4.5, I9);
-    `GET /operations/{id}` после передачи (самоисцеление родителя, 12 §11 п.7) у обоих одинаково.
-  * H8 строки `llm_requests` и `bank_stats_cache`, записанные одной стороной, читаются API другой (`httpdiff`
-    фазы 1 на `GET …/llm-requests`, `…/stats`).
-* Вход: 07 §3.6–§3.7, §4.5, §5, §6, F5, F6; 12 §11 п.7; 13 §5.2; 03 §11 п.2.
-* Выход: `tools/hshandover`, `harness/handover/H*.yaml`, `out/p6/handover/report.json`.
-* Проверка: `go run ./tools/hshandover --all --profile exact --out out/p6/handover` → код 0, если для каждого
-  сценария H1–H8 (обе стороны): дамп «со сменой» = дамп эталона Python→Python с той же остановкой (точно, политика `hsdump`
-  фазы 0); `hsrun invariants` = 0 строк; журнал `_status_log` содержит только переходы из 07 §6; H5′ даёт
-  ожидаемую застрявшую строку до `decommission-worker` и 0 после.
-* Факт (2026-12-11, D14): вместо `tools/hshandover` — смешанный парк `hsstress handover8` (H1–H8, плюс H5c —
-  удержанная консолидация, и H5′; 15 сценариев на одной БД, воркеры Python и Go по очереди, эталон — те же шаги на
-  Python-контроле), до и после переключения; репетиция переключения на копии `family` —
-  `deploy/familyclaw/test/handover.sh`. Переключение — `consolidation` в `worker.PortedOnly()`, пин типа задачи без
-  отката — `HINDSIGHT_GO_WORKER_SKIP_TYPES` (DF-DV-35), отличия харнесса от текста выше — H-52, ранбук —
-  `deploy/familyclaw/README.md`, отчёт — `docs/reports/phase-6/P6.2.md`.
+* What: `tools/hshandover` on the phase-0 harness (exact mode, shared clock file, `hsreplay`).
+  * Step 0 — recording. Every scenario is first recorded **Python → Python**: the same switch point, the same way of
+    stopping (SIGTERM or `kill -9`), the same clock shift, `hsreplay --mode replay-or-record` with the phase-4
+    `faults.yaml` rules and `hold` barriers (P4.2): H4 — a 500 response from `faults.yaml`, H5 — a barrier holds the LLM response
+    until `kill -9`, the repeated request after recovery is recorded as the second occurrence of the key. Recordings —
+    `harness/handover/rec/H*/` (without keys).
+  * The scenario reference is the dump of **Python → Python with the same stop/crash** (for H5 it also contains
+    `retry_count+1`, 07 §5), not "Python only without a stop". The run "with a switch" (Python → Go, Go → Python)
+    runs in `replay` against these recordings; the `hsdump` dump must match the reference.
+  * At the switch moment the server stops gracefully (SIGTERM, waiting for the drain 07 §5) or with `kill -9`. The worker id
+    of both processes is the hostname (as Python by default, 07 §0).
+  * H1 Python accepts 3 async retains (`WORKER_ENABLED=false` → `pending` rows), stop; Go with the worker finishes them.
+  * H2 the reverse of H1.
+  * H3 three append-retains of one document in `pending` (folding at claim, 07 §3.7) — handover in both directions.
+  * H4 an operation with a scheduled retry (`next_retry_at` in the future; a 500 error from a recorded
+    `hsreplay` sequence, 14 §7.5) — handover, clock shift, the other side performs the retry.
+  * H5 crash: `kill -9` during `processing` (the proxy holds the LLM response), the other side starts with the same worker id →
+    recovery at startup returns the row to `pending` with `retry_count+1` (07 §5) and finishes it. Control H5′:
+    a different worker id → the row stays `processing` (07 F5) → `hindsight-admin decommission-worker <id>` (P6.3)
+    releases it. The conclusion of H5′ is the runbook rule "the same worker id" (Appendix B).
+  * H6 a `pending` consolidation and a `graph_maintenance` queue — handover in both directions.
+  * H7 a `batch_retain` parent created by Python, children completed by Go (and vice versa) → the parent is terminal (07 §4.5, I9);
+    `GET /operations/{id}` after the handover (parent self-healing, 12 §11 item 7) is the same on both.
+  * H8 `llm_requests` and `bank_stats_cache` rows written by one side are read by the other's API (phase-1 `httpdiff`
+    on `GET …/llm-requests`, `…/stats`).
+* Input: 07 §3.6–§3.7, §4.5, §5, §6, F5, F6; 12 §11 item 7; 13 §5.2; 03 §11 item 2.
+* Output: `tools/hshandover`, `harness/handover/H*.yaml`, `out/p6/handover/report.json`.
+* Check: `go run ./tools/hshandover --all --profile exact --out out/p6/handover` → exit 0 if for every
+  scenario H1–H8 (both sides): the "with a switch" dump = the dump of the Python→Python reference with the same stop (exact, the phase-0 `hsdump`
+  policy); `hsrun invariants` = 0 rows; the `_status_log` journal contains only transitions from 07 §6; H5′ gives
+  the expected stuck row before `decommission-worker` and 0 after.
+* Fact (2026-12-11, D14): instead of `tools/hshandover` — the mixed fleet `hsstress handover8` (H1–H8, plus H5c —
+  a held consolidation, and H5′; 15 scenarios on one DB, Python and Go workers in turns, the reference — the same steps on
+  the Python control), before and after the switch; the switch rehearsal on a copy of `family` —
+  `deploy/familyclaw/test/handover.sh`. The switch is `consolidation` in `worker.PortedOnly()`, pinning a task type without
+  a rollback — `HINDSIGHT_GO_WORKER_SKIP_TYPES` (DF-DV-35), the harness's differences from the text above — H-52, runbook —
+  `deploy/familyclaw/README.md`, report — `docs/reports/phase-6/P6.2.md`.
 
-### P6.3 `hindsight-admin` в Go: backup/restore/decommission и кросс-совместимость — CLOUD-OK, 2 агент-дня [фаза 1] — сохранена, к удалению Python (D14)
+### P6.3 `hindsight-admin` in Go: backup/restore/decommission and cross-compatibility — CLOUD-OK, 2 agent-days [phase 1] — kept, for removing Python (D14)
 
-* Что: `internal/admin` и `cmd/hindsight-admin` (имя как у Python, `pyproject.toml:183`) с командами
+* What: `internal/admin` and `cmd/hindsight-admin` (the same name as Python's, `pyproject.toml:183`) with the commands
   `backup <file.zip> [--schema]`, `restore <file.zip> [--schema] [--yes]`, `decommission-worker <id>`,
-  `decommission-workers`, `worker-status`. Семантика 12 §8.1–§8.2 дословно: 28 таблиц `BACKUP_TABLES` в порядке FK,
-  одна транзакция `REPEATABLE READ`, колонки из `pg_attribute` без generated, `COPY … (FORMAT binary)` с явным
-  списком колонок, zip `ZIP_DEFLATED`, манифест `{version:"2", created_at, schema, tables{rows,size_bytes,
-  columns[{name,type_name}]}}`; restore: проверка версии манифеста, точное сравнение `format_type` (иначе
-  фатальная ошибка с текстом Python), отбрасывание колонок, которых нет в цели (`_strip_binary_copy_fields`),
-  `TRUNCATE … CASCADE` в обратном порядке, `COPY FROM` в прямом, синхронизация identity-последовательностей
-  (`setval(max, true)` или рестарт с `seqstart` на пустой таблице). Точный SQL `admin_truncate_tables` 12 помечает
-  как непроверенный — снять с Python перед реализацией.
-* Вход: 12 §8.1, §8.2, §11 п.5; 07 §5 (decommission); `reference/hindsight-api-slim/hindsight_api/admin/cli.py:63, 130-180, 505-640, 1599-1680`.
-* Выход: `internal/admin/**`, `cmd/hindsight-admin`, `scripts/p6/backup-xcompat.sh`.
-* Проверка: `go test ./internal/admin/... -count=1` (фазз стриппера binary COPY против Python-оракула фазы 0:
-  0 расхождений на 10 000 случаев) и `scripts/p6/backup-xcompat.sh --source synthetic` → код 0, если для каждого
-  направления {py→py, py→go, go→py, go→go}: `hsdump` восстановленной БД = `hsdump` источника (точно);
-  `last_value` обеих identity-последовательностей равны; манифесты равны как JSON, кроме `created_at`; restore
-  бэкапа с лишней колонкой (подмешанной в манифест и поток) проходит у обоих, а с изменённым типом — падает у
-  обоих с одинаковым текстом. Прогон `--source familyclaw-copy` — в P6.12.
+  `decommission-workers`, `worker-status`. The semantics of 12 §8.1–§8.2 verbatim: 28 `BACKUP_TABLES` tables in FK order,
+  one `REPEATABLE READ` transaction, columns from `pg_attribute` without generated ones, `COPY … (FORMAT binary)` with an explicit
+  column list, zip `ZIP_DEFLATED`, manifest `{version:"2", created_at, schema, tables{rows,size_bytes,
+  columns[{name,type_name}]}}`; restore: manifest version check, exact `format_type` comparison (otherwise
+  a fatal error with Python's text), dropping columns that the target does not have (`_strip_binary_copy_fields`),
+  `TRUNCATE … CASCADE` in reverse order, `COPY FROM` in forward order, syncing identity sequences
+  (`setval(max, true)` or a restart with `seqstart` on an empty table). 12 marks the exact SQL of `admin_truncate_tables`
+  as unchecked — capture it from Python before implementing.
+* Input: 12 §8.1, §8.2, §11 item 5; 07 §5 (decommission); `reference/hindsight-api-slim/hindsight_api/admin/cli.py:63, 130-180, 505-640, 1599-1680`.
+* Output: `internal/admin/**`, `cmd/hindsight-admin`, `scripts/p6/backup-xcompat.sh`.
+* Check: `go test ./internal/admin/... -count=1` (fuzzing of the binary COPY stripper against the phase-0 Python oracle:
+  0 mismatches on 10 000 cases) and `scripts/p6/backup-xcompat.sh --source synthetic` → exit 0 if for every
+  direction {py→py, py→go, go→py, go→go}: the `hsdump` of the restored DB = the `hsdump` of the source (exact);
+  the `last_value` of both identity sequences are equal; the manifests are equal as JSON, except `created_at`; restoring
+  a backup with an extra column (mixed into the manifest and the stream) succeeds on both, and with a changed type it fails on
+  both with the same text. The `--source familyclaw-copy` run is in P6.12.
 
-### P6.4 Зеркалирующий прокси `hsshadow proxy` — CLOUD-OK, 2 агент-дня [фаза 1 (`httpdiff`)] — **снято D14** → DF.2 `hsfront`
+### P6.4 Mirroring proxy `hsshadow proxy` — CLOUD-OK, 2 agent-days [phase 1 (`httpdiff`)] — **dropped D14** → DF.2 `hsfront`
 
-* Что: Go-прокси по таблице §1.3. Требования:
-  1. Primary: пересылка байт в байт (метод, путь, query, тело, заголовки кроме hop-by-hop), ответ Hermes без
-     изменений; таймаут primary = 65 с (у Hermes 60 с, 17 §2). Ошибка, порождённая самим прокси (не primary),
-     отдаёт 502 и считается в `proxy_errors`.
-  2. Зеркало: после получения ответа primary запрос ставится в очередь каждой цели; одна горутина на (цель, банк)
-     сохраняет порядок retain (append зависит от порядка, 07 F3); очередь ограничена (1 000), переполнение
-     считается в `mirror_dropped`, prod не ждёт.
-  3. Для зеркалированного retain прокси опрашивает `GET …/operations/{id}` у каждой теневой цели (1 с, затем
-     экспоненциально до 30 с, предел 30 мин) и пишет терминальный статус, `error_message`, ключи
-     `result_metadata`. `operation_id` берётся из ответа **этой** цели (у tool-retain его нет в запросе, §1.3).
-     Recall/reflect в цель уходит только после терминального статуса всех более ранних retain банка у этой цели
-     (предел 120 с → пара `unsynced`, §1.3).
-  4. Проба версии: раз в час `GET /v1/version`, `/version` у всех целей.
-  5. Журнал: `$STATE/log/YYYY-MM-DD.jsonl` — одна запись на запрос: id, время, маршрут, банк, `User-Agent`,
-     тело запроса, для каждой цели статус/тело/задержка; хранение 30 дней. Флаг `--redact-bodies` для
-     прогонов вне familyclaw.
-  6. `GET /healthz` прокси (без проксирования), `SIGHUP` — перечитать список целей (переключение без рестарта).
-  7. Аварийный выключатель: файл `$STATE/mirror.off` или `MemAvailable < --min-mem-available` (по умолчанию
-     500 MB, `/proc/meminfo`) — зеркало выключается, пересылка в primary продолжается.
-  8. Режим обслуживания `hsshadow hold on|off` (через управляющий сокет `$STATE/ctl.sock`): входящие запросы
-     Hermes удерживаются в очереди до `--hold-max` (по умолчанию 50 с — меньше таймаута Hermes 60 с, 17 §2) и
-     после `off` уходят в primary в порядке прихода; по пределу — 503 с `Retry-After: 5`
-     (клиент повторяет 429/503 с Retry-After, 15 §6 строка 6). Пока `hold` включён, primary не получает ни одного
-     запроса. Используется в `cutover.sh` и `rollback.sh` (Приложение B).
-* Вход: 15 §6 (маршруты и тела, «Do not mirror retry»), §7; 17 F7; phase-1 P1.19 (нормализация `httpdiff`),
-  P1 Приложение A п.5 (`/v1/version` отвечает 200).
-* Выход: `cmd/hsshadow`, `internal/shadow/proxy`.
-* Проверка: `go test ./internal/shadow/proxy/... -count=1 -race` (ответ Hermes побайтно равен ответу primary на
-  корпусе тел из 15 §6; порядок зеркала по банку сохраняется при 100 параллельных клиентах; `retry` не
-  зеркалируется; выключатель срабатывает; при недоступных тенях задержка primary растёт ≤ 2 мс на p99;
-  recall после медленного retain у цели ждёт его терминального статуса, по таймауту — `unsynced`; tool-retain без
-  `operation_id` опрашивается по id из ответа цели; в `hold` primary получает 0 запросов, после `off` — все в
-  порядке прихода, по пределу — 503 с `Retry-After`) и
-  `scripts/p6/proxy-e2e.sh` — Python-клиент `hindsight-client` 1.3.0 (как у Hermes, 17 §2) прогоняет сессию
-  из 15 §6 (проба версии, 5 retain async+append, опрос, recall, reflect) через прокси к Python primary и двум
-  теневым серверам: код 0, `proxy_errors=0`, `mirror_dropped=0`.
+* What: a Go proxy per the §1.3 table. Requirements:
+  1. Primary: byte-for-byte forwarding (method, path, query, body, headers except hop-by-hop), the response to Hermes
+     unchanged; primary timeout = 65 s (Hermes has 60 s, 17 §2). An error produced by the proxy itself (not the primary)
+     returns 502 and is counted in `proxy_errors`.
+  2. Mirror: after the primary's response arrives, the request is queued for each target; one goroutine per (target, bank)
+     preserves retain order (append depends on order, 07 F3); the queue is bounded (1 000), overflow
+     is counted in `mirror_dropped`, prod does not wait.
+  3. For a mirrored retain, the proxy polls `GET …/operations/{id}` on every shadow target (1 s, then
+     exponentially up to 30 s, limit 30 min) and records the terminal status, `error_message`, the
+     `result_metadata` keys. The `operation_id` is taken from **this** target's response (tool-retain does not have it in the request, §1.3).
+     A recall/reflect goes to the target only after all earlier retains of the bank on this target are terminal
+     (limit 120 s → the pair is `unsynced`, §1.3).
+  4. Version probe: once an hour `GET /v1/version`, `/version` on all targets.
+  5. Log: `$STATE/log/YYYY-MM-DD.jsonl` — one record per request: id, time, route, bank, `User-Agent`,
+     request body, and for each target status/body/latency; retention 30 days. A `--redact-bodies` flag for
+     runs outside familyclaw.
+  6. The proxy's `GET /healthz` (not proxied), `SIGHUP` — re-read the target list (switching without a restart).
+  7. Kill switch: the file `$STATE/mirror.off` or `MemAvailable < --min-mem-available` (default
+     500 MB, `/proc/meminfo`) — the mirror turns off, forwarding to the primary continues.
+  8. Maintenance mode `hsshadow hold on|off` (via the control socket `$STATE/ctl.sock`): incoming Hermes requests
+     are held in a queue up to `--hold-max` (default 50 s — less than the Hermes timeout of 60 s, 17 §2) and
+     after `off` go to the primary in arrival order; at the limit — 503 with `Retry-After: 5`
+     (the client retries 429/503 with Retry-After, 15 §6 row 6). While `hold` is on, the primary receives not a single
+     request. Used in `cutover.sh` and `rollback.sh` (Appendix B).
+* Input: 15 §6 (routes and bodies, "Do not mirror retry"), §7; 17 F7; phase-1 P1.19 (`httpdiff` normalization),
+  P1 Appendix A item 5 (`/v1/version` answers 200).
+* Output: `cmd/hsshadow`, `internal/shadow/proxy`.
+* Check: `go test ./internal/shadow/proxy/... -count=1 -race` (the response to Hermes is byte-equal to the primary's response on
+  the corpus of bodies from 15 §6; per-bank mirror order is preserved with 100 parallel clients; `retry` is not
+  mirrored; the switch fires; with the shadows unavailable, the primary's latency grows by ≤ 2 ms at p99;
+  a recall after a slow retain on a target waits for its terminal status, on timeout — `unsynced`; a tool-retain without
+  `operation_id` is polled by the id from the target's response; in `hold` the primary receives 0 requests, after `off` — all of them in
+  arrival order, at the limit — 503 with `Retry-After`) and
+  `scripts/p6/proxy-e2e.sh` — the Python client `hindsight-client` 1.3.0 (as Hermes uses, 17 §2) runs the session
+  from 15 §6 (version probe, 5 retains async+append, polling, recall, reflect) through the proxy to the Python primary and two
+  shadow servers: exit 0, `proxy_errors=0`, `mirror_dropped=0`.
 
-### P6.5 Режим `tee` в `hsreplay` — CLOUD-OK, 1 агент-день [фаза 0 `hsreplay`] — **снято D14**
+### P6.5 `tee` mode in `hsreplay` — CLOUD-OK, 1 agent-day [phase 0 `hsreplay`] — **dropped D14**
 
-* Что: новый режим поверх `replay-or-record` (14 §7.5): (1) singleflight — второй запрос с тем же ключом ждёт
-  первый, а не идёт к LLM; (2) счётчик вхождений ключа **на клиента** (клиент = значение заглушки ключа API:
-  `dummy-go`, `dummy-py`), n-е вхождение у любого клиента получает n-й записанный ответ; (3) `--mask-times` —
-  ISO-8601 и `YYYY-MM-DD HH:MM` заменяются меткой только в ключе (в запрос к LLM уходит исходное тело; 14 §7.3
-  «--normalize-times»); (4) журнал попаданий по `scope` (из тела/шага: retain-extraction, consolidation, reflect,
-  embeddings); (5) хранилище записей — на диске familyclaw, срок жизни = длительность тени.
-* Вход: 14 §7.3–§7.6.
-* Выход: расширение `internal/harness/replay`, флаги `cmd/hsreplay`.
-* Проверка: `go test ./internal/harness/replay/... -run 'TestTee' -count=1 -race` → два клиента с одинаковыми
-  телами: 1 запрос к фейковому upstream на ключ, оба получают одинаковый ответ; разные тела: 2 запроса;
-  тела, отличающиеся только временем, при `--mask-times` дают один ключ; 3-е вхождение у клиента при 2 записях
-  уходит в upstream и дописывается.
+* What: a new mode on top of `replay-or-record` (14 §7.5): (1) singleflight — a second request with the same key waits for
+  the first one instead of going to the LLM; (2) a key occurrence counter **per client** (client = the value of the API key placeholder:
+  `dummy-go`, `dummy-py`), the n-th occurrence for any client gets the n-th recorded response; (3) `--mask-times` —
+  ISO-8601 and `YYYY-MM-DD HH:MM` are replaced by a label in the key only (the original body goes to the LLM; 14 §7.3
+  "--normalize-times"); (4) a hit log per `scope` (from the body/step: retain-extraction, consolidation, reflect,
+  embeddings); (5) the record store is on the familyclaw disk, lifetime = the duration of the shadow.
+* Input: 14 §7.3–§7.6.
+* Output: an extension of `internal/harness/replay`, flags of `cmd/hsreplay`.
+* Check: `go test ./internal/harness/replay/... -run 'TestTee' -count=1 -race` → two clients with identical
+  bodies: 1 request to the fake upstream per key, both get the same response; different bodies: 2 requests;
+  bodies differing only in time give one key with `--mask-times`; the 3rd occurrence for a client with 2 records
+  goes to the upstream and is appended.
 
-### P6.6 Синтетический драйвер в форме Hermes — CLOUD-OK, 1 агент-день [P6.4] — **снято D14** → G6.D1 (DF.4)
+### P6.6 Hermes-shaped synthetic driver — CLOUD-OK, 1 agent-day [P6.4] — **dropped D14** → G6.D1 (DF.4)
 
-* Что: `hsshadow drive`:
-  1. Конвертер корпуса фазы 0 (синтетика ru/de/en, срез LoCoMo; P0.14) в сессии Hermes 1.2.4: `content` —
-     `json.dumps` массива `[{"role","content"}]` с `ensure_ascii=False` (15 §6 строка 2), `metadata` — строки
-     (`retained_at`, `message_count`, `turn_index`), `timestamp` с `+01:00`, `document_id` = id сессии,
+* What: `hsshadow drive`:
+  1. A converter of the phase-0 corpus (synthetic ru/de/en, a LoCoMo slice; P0.14) into Hermes 1.2.4 sessions: `content` —
+     `json.dumps` of the array `[{"role","content"}]` with `ensure_ascii=False` (15 §6 row 2), `metadata` — strings
+     (`retained_at`, `message_count`, `turn_index`), `timestamp` with `+01:00`, `document_id` = session id,
      `update_mode:"append"`, `tags:["session:<id>"]`, `observation_scopes:"shared"` (17 F5), `async:true`,
-     `operation_id` = uuid4 (одинаковый для обеих целей).
-  2. Наборы запросов: recall — корпусные запросы фазы 0 и `corpus/private/queries.yaml` для копии `family`
-     (P0.15); тело — 15 §6 строка 6 (`types:["observation","world"]`, `budget:"mid"`, `max_tokens:4096`).
-     Reflect — ≥ 150 вопросов (те же источники + генерация шаблоном «что известно о <сущность>» по сущностям
-     корпуса), тело 15 §6 строка 7; у каждого синтетического вопроса хранится список сессий-источников (для
-     контекста судьи P6.8). Объём выборки G6.8 набирается парами (вопрос, сутки): ≥ 150 вопросов × ≥ 2 суток;
-     точное n задаёт P6.11 по дисперсии `J0`.
-  3. Расписание (`harness/shadow/schedule.yaml`): ежечасно пачка сессий, затем запросы recall через 10 мин после
-     затишья очереди обеих целей; reflect — раз в сутки весь набор. Темп retain не берётся из прода (там 8
-     retain-операций за всё время, 17 §3.6; 33 в первый день — это recall, 17 §6): P6.11 выводит его из нужного
-     объёма R1/G6.8 и пересчитывает стоимость по `recording-cost.json` фазы 0 (вход Q2); до этого — 24 сессии/сутки
-     как заглушка. Каждый запрос уходит в обе цели одновременно (разница отправки ≤ 50 мс).
-  4. Банк синтетики `shadow-synth` создаётся первым retain (как у Hermes; 15 §6 «Not called by 1.2.4»).
-* Вход: 15 §6; 17 F5, F6, §3.5, §6; phase-0 P0.14, P0.15.
-* Выход: `internal/shadow/drive`, `harness/shadow/schedule.yaml`, `testdata/shadow/sessions/*.jsonl`
-  (публичная часть), `corpus/private/shadow/` (часть `family`).
-* Проверка: `go test ./internal/shadow/drive/... -count=1` (тела совпадают побайтно с телами, которые формирует
-  `hindsight-client` 1.3.0 для тех же аргументов — генерация эталона Python-скриптом
-  `tools/shadow/client_bodies.py` в venv клиента) и `hsshadow drive --once --targets <py>,<py>` на стенде →
-  все операции `completed` у обеих целей.
+     `operation_id` = uuid4 (the same for both targets).
+  2. Query sets: recall — the phase-0 corpus queries and `corpus/private/queries.yaml` for the `family` copy
+     (P0.15); body — 15 §6 row 6 (`types:["observation","world"]`, `budget:"mid"`, `max_tokens:4096`).
+     Reflect — ≥ 150 questions (the same sources + generation from the template "what is known about <entity>" over the corpus
+     entities), body 15 §6 row 7; each synthetic question keeps a list of source sessions (for
+     the P6.8 judge context). The G6.8 sample size is collected as (question, day) pairs: ≥ 150 questions × ≥ 2 days;
+     P6.11 sets the exact n from the variance of `J0`.
+  3. Schedule (`harness/shadow/schedule.yaml`): hourly a batch of sessions, then recall queries 10 min after
+     both targets' queues go quiet; reflect — the whole set once a day. The retain rate is not taken from prod (there are 8
+     retain operations of all time, 17 §3.6; the 33 on the first day are recalls, 17 §6): P6.11 derives it from the required
+     R1/G6.8 size and recomputes the cost from phase 0's `recording-cost.json` (input to Q2); until then — 24 sessions/day
+     as a placeholder. Every request goes to both targets at the same time (send difference ≤ 50 ms).
+  4. The synthetic bank `shadow-synth` is created by the first retain (as with Hermes; 15 §6 "Not called by 1.2.4").
+* Input: 15 §6; 17 F5, F6, §3.5, §6; phase-0 P0.14, P0.15.
+* Output: `internal/shadow/drive`, `harness/shadow/schedule.yaml`, `testdata/shadow/sessions/*.jsonl`
+  (public part), `corpus/private/shadow/` (the `family` part).
+* Check: `go test ./internal/shadow/drive/... -count=1` (the bodies match byte for byte the bodies that
+  `hindsight-client` 1.3.0 builds for the same arguments — the reference is generated by the Python script
+  `tools/shadow/client_bodies.py` in the client's venv) and `hsshadow drive --once --targets <py>,<py>` on the harness →
+  all operations `completed` on both targets.
 
-### P6.7 Сравнение и ворота `hsshadow report` — CLOUD-OK, 1.75 агент-дня [P6.4, P6.6] — **снято D14** → G6.D1, ежедневный отчёт DF.3
+### P6.7 Comparison and gates `hsshadow report` — CLOUD-OK, 1.75 agent-days [P6.4, P6.6] — **dropped D14** → G6.D1, daily report DF.3
 
-* Что: чтение журналов прокси и драйвера, журнала `tee`, CSV памяти и отчётов инвариантов; расчёт метрик §5
-  (M1–M9) и вердикта ворот по `harness/shadow/gates.yaml` (пороги и минимальные объёмы выборки; значения порогов
-  записывает P6.11). Нормализация ответов — правила `httpdiff` фазы 1 (UUID → метки, время). Перекрытие top-10:
-  ключ факта = (`type`, NFC + `strip` + схлопнутые пробелы `text`); `overlap = |A∩B| / max(|A|,|B|)`, при обоих
-  пустых — отдельный счётчик `both_empty` (в метрику ворот не входит, 17 F6: пустые ответы надували бы
-  совпадение). Эта формула — **единственная** для M5, C0, C1 и R0: калибраторы пересчитываются из сырых top-10
-  (P6.11), числа-пороги P0.23 (`|A∩B|/10`) напрямую не используются. Каждая пара помечается стратой «retain с
-  момента снапшота» (0, 1–50, 51–150, 151–300, > 300 retain-операций в банке), R1 сравнивается с C1 по стратам.
-  Пары `unsynced` (§1.3) в R1 не входят. Порядок — RBO(p=0.9) и Kendall τ на пересечении (отчётные). Интервалы — бутстрэп по запросам,
-  10 000 повторов, фиксированный seed. Отчёт `report.json` + `report.md` — только счётчики, id запросов и метки,
-  без текстов фактов.
-* Вход: 14 §9 «Production mode»; phase-0 §5 (формула порога); 13 §4.1 (статистика «не хуже»).
-* Выход: `internal/shadow/compare`, `internal/shadow/gates`, `harness/shadow/gates.yaml`.
-* Проверка: `go test ./internal/shadow/... -run 'TestCompare|TestGates' -count=1` на сгенерированных журналах
-  с известным ответом (идентичные цели → все ворота зелёные; цель с удалённым фактом из каждого top-10 → G6.7
-  красное; лишний ключ в ответе → G6.6 красное; пустые ответы не меняют `overlap_mean`) и
-  `hsshadow report --check-determinism` — два прогона по одним журналам дают побайтно одинаковый `report.json`.
+* What: reading the proxy and driver logs, the `tee` log, the memory CSVs and the invariant reports; computing the §5 metrics
+  (M1–M9) and the gate verdict per `harness/shadow/gates.yaml` (thresholds and minimum sample sizes; the threshold values
+  are written by P6.11). Response normalization — the phase-1 `httpdiff` rules (UUID → labels, time). Top-10 overlap:
+  fact key = (`type`, NFC + `strip` + collapsed whitespace of `text`); `overlap = |A∩B| / max(|A|,|B|)`, when both
+  are empty — a separate counter `both_empty` (not part of the gate metric, 17 F6: empty responses would inflate
+  the match). This formula is the **only** one for M5, C0, C1 and R0: the calibrators are recomputed from the raw top-10s
+  (P6.11), the P0.23 threshold numbers (`|A∩B|/10`) are not used directly. Every pair is tagged with a "retained since
+  the snapshot" stratum (0, 1–50, 51–150, 151–300, > 300 retain operations in the bank), R1 is compared with C1 per stratum.
+  `unsynced` pairs (§1.3) are not part of R1. Order — RBO(p=0.9) and Kendall τ on the intersection (report-only). Intervals — bootstrap over queries,
+  10 000 resamples, fixed seed. The report `report.json` + `report.md` — only counters, query ids and labels,
+  without fact texts.
+* Input: 14 §9 "Production mode"; phase-0 §5 (threshold formula); 13 §4.1 ("not worse" statistics).
+* Output: `internal/shadow/compare`, `internal/shadow/gates`, `harness/shadow/gates.yaml`.
+* Check: `go test ./internal/shadow/... -run 'TestCompare|TestGates' -count=1` on generated logs
+  with a known answer (identical targets → all gates green; a target with one fact removed from every top-10 → G6.7
+  red; an extra key in a response → G6.6 red; empty responses do not change `overlap_mean`) and
+  `hsshadow report --check-determinism` — two runs over the same logs give a byte-identical `report.json`.
 
-### P6.8 Попарный судья reflect — CLOUD-OK (код и selftest на кэше; живые прогоны с ключом Gemini — в P6.11/P6.14), 1 агент-день [P6.6] — **снято D14**
+### P6.8 Pairwise reflect judge — CLOUD-OK (code and selftest on the cache; live runs with a Gemini key — in P6.11/P6.14), 1 agent-day [P6.6] — **dropped D14**
 
-* Что: `tools/judge/pairwise.py` (в отдельном venv, `google-genai`): для каждого вопроса — два ответа
-  (Go и двойник) и контекст «известные факты» = объединение top-20 recall **обоих** серверов по тому же вопросу
-  (по ключу факта P6.7, отсортировано по ключу) плюс, для синтетических вопросов, текст сессий-источников (P6.6 п.2);
-  контекст одного сервера смещал бы вердикт в его пользу. `J0` строится по тому же правилу; судья
-  `gemini-2.5-flash` (как `HINDSIGHT_EVAL_JUDGE_MODEL` по умолчанию, 13 §4), температура 0, два порядка (A/B и
-  B/A); вердикт по вопросу: победа, если оба порядка за один ответ; иначе ничья. Шкала в промпте: точность
-  относительно фактов, полнота, отсутствие выдумок; ответ строго JSON. Режим контроля: двойник против двойника
-  (два вызова reflect одного сервера) — шум судьи. Кэш вердиктов по sha256(промпт судьи).
-  **Приватность.** Пары банка `family` (копия прода, `corpus/private/queries.yaml`, зеркало Hermes) несут факты
-  семьи; в проде эти данные уходят только в OpenRouter → OpenAI, а судья отправил бы их в Google. До согласия
-  пользователя (README §4 в.33) судья получает только пары `shadow-synth` и публичных корпусов, пары `family`
-  считаются в отчёте как `unjudged`, а G6.8 набирает объём на синтетике (P6.11 п.4 пересчитывает n). Кэш вердиктов
-  с приватными парами — в `corpus/private/shadow/`, не в git.
-* Вход: 06 §11 п.6, §12 R2; 13 §4, §4.2.
-* Выход: `tools/judge/**`, `out/p6/judge/*.jsonl`.
-* Проверка: `python -I tools/judge/pairwise.py --selftest` — без сети, на закоммиченном кэше вердиктов и
-  мок-судье (на 20 вшитых парах: идентичные ответы → ничья в 100%; разбор JSON, правило двух порядков, кэш по
-  sha256, перестановка A/B меняет только поля порядка) → код 0. Живая проверка судьи («ответ с выдуманным фактом
-  проигрывает ≥ 90%» на тех же 20 парах, `--live`) — часть P6.11 (нужен ключ Gemini).
+* What: `tools/judge/pairwise.py` (in a separate venv, `google-genai`): for every question — two answers
+  (Go and the twin) and a "known facts" context = the union of the top-20 recall of **both** servers for the same question
+  (by the P6.7 fact key, sorted by key) plus, for synthetic questions, the text of the source sessions (P6.6 item 2);
+  one server's context would bias the verdict in its favour. `J0` is built by the same rule; the judge is
+  `gemini-2.5-flash` (as the default `HINDSIGHT_EVAL_JUDGE_MODEL`, 13 §4), temperature 0, two orders (A/B and
+  B/A); verdict per question: a win if both orders favour one answer; otherwise a tie. The scale in the prompt: accuracy
+  against the facts, completeness, no fabrication; the answer is strict JSON. Control mode: twin against twin
+  (two reflect calls of the same server) — the judge's noise. Verdict cache by sha256(judge prompt).
+  **Privacy.** Pairs from the `family` bank (prod copy, `corpus/private/queries.yaml`, Hermes mirror) carry the family's
+  facts; in prod this data goes only to OpenRouter → OpenAI, while the judge would send it to Google. Until the user
+  agrees (README §4 q.33) the judge gets only `shadow-synth` and public corpus pairs, `family` pairs
+  are counted in the report as `unjudged`, and G6.8 collects its sample on synthetic data (P6.11 item 4 recomputes n). The verdict cache
+  with private pairs lives in `corpus/private/shadow/`, not in git.
+* Input: 06 §11 item 6, §12 R2; 13 §4, §4.2.
+* Output: `tools/judge/**`, `out/p6/judge/*.jsonl`.
+* Check: `python -I tools/judge/pairwise.py --selftest` — without network, on the committed verdict cache and
+  a mock judge (on 20 built-in pairs: identical answers → a tie in 100%; JSON parsing, the two-orders rule, the sha256
+  cache, swapping A/B changes only the order fields) → exit 0. The live judge check ("an answer with a made-up fact
+  loses ≥ 90%" on the same 20 pairs, `--live`) is part of P6.11 (needs a Gemini key).
 
-### P6.9 Ночные инварианты и бэкап прода — CLOUD-OK, 1 агент-день [фаза 0 `hsrun invariants`] — сохранена; бэкап — в DF.3 (D14)
+### P6.9 Nightly invariants and prod backup — CLOUD-OK, 1 agent-day [phase 0 `hsrun invariants`] — kept; backup — in DF.3 (D14)
 
-* Что: (1) `hsrun invariants --prod --url … --out <json>`: только чтение (`PGOPTIONS=-c
-  default_transaction_read_only=on`, `BEGIN READ ONLY … ROLLBACK`, как 17 вступление), набор 07 §12 I1–I9 +
-  данные из 17 §3.7 (источники observation существуют и в том же банке; концы ссылок существуют, тот же банк;
-  temporal weight в [0.3, 1]; `vector_dims = 1536`; `proof_count = cardinality(source_memory_ids)`) + 03 §11 п.10
-  (ровно 3 `idx_mu_emb_*` на банк с верным предикатом; ссылки на существующий банк). Правило FC-1 (семантическая
-  самоссылка ровно одна на world/experience единицу, 17 F4) — пока **только отчётное**: это наблюдение на 45
-  единицах, а не свойство кода (link probing идёт по HNSW с `ef_search=60`, `iterative_scan=off`, 05 §3, и может
-  не найти собственный вектор). В ворота оно входит, только если держится на всех БД P0.24 и калибровки P6.11
-  (P6.11 п.6); иначе в воротах остаётся «самоссылки только `semantic` и не больше одной на единицу».
-  Набор делится на `always` (I1, I2, I5–I8 и данные 17 §3.7) и `quiescent` (I3, I4 — снимки; I9 — только после
-  затишья, 07 §12).
-  (2) `deploy/familyclaw/units/hs-invariants@.{service,timer}` — 03:30 Europe/Berlin для `prod`, `hs_go`, `hs_py`.
-  Для теневых БД юнит сначала ставит драйвер на паузу (`$STATE/drive.pause`) и ждёт затишья очереди обеих целей
-  по правилу 14 §7.7 (нет `pending`/`processing`, кроме строк с будущим `next_retry_at`; предел 30 мин); не
-  дождался — `quiescent` пропускается с пометкой `skipped_not_quiescent` (не ошибка), `always` выполняется. Для
-  `prod` `quiescent` выполняется, только если очередь пуста. При ненулевом результате — `OnFailure=` пишет
-  `$STATE/alerts/<date>-<db>.json` (куда ещё сообщать — Q9).
-  (3) `hs-backup.{service,timer}` — 03:00, `pg_dump -Fc` прод-БД в `$FC/.hindsight-backups/`, хранение 14 дней,
-  проверка `pg_restore --list` после записи.
-* Вход: 07 §12; 03 §11 п.10, §12; 17 §3.7, F4, F9; phase-0 P0.9–P0.10.
-* Выход: расширение `internal/harness/invariants`, `harness/sql/invariants/prod/*.sql`, юниты в `deploy/familyclaw/units/`.
-* Проверка: `go test ./internal/harness/invariants/... -run TestProdSet -count=1` (позитивный и негативный
-  случай на каждый инвариант; сессия действительно read-only: попытка `INSERT` внутри падает с 25006; при
-  непустой очереди `quiescent` даёт `skipped_not_quiescent`, а не строки) и
-  `systemd-analyze verify deploy/familyclaw/units/*` → код 0.
+* What: (1) `hsrun invariants --prod --url … --out <json>`: read-only (`PGOPTIONS=-c
+  default_transaction_read_only=on`, `BEGIN READ ONLY … ROLLBACK`, as in the 17 introduction), the set 07 §12 I1–I9 +
+  the data from 17 §3.7 (observation sources exist and are in the same bank; link ends exist, same bank;
+  temporal weight in [0.3, 1]; `vector_dims = 1536`; `proof_count = cardinality(source_memory_ids)`) + 03 §11 item 10
+  (exactly 3 `idx_mu_emb_*` per bank with the right predicate; references to an existing bank). Rule FC-1 (exactly one semantic
+  self-link per world/experience unit, 17 F4) is **report-only** for now: it is an observation on 45
+  units, not a property of the code (link probing goes through HNSW with `ef_search=60`, `iterative_scan=off`, 05 §3, and may
+  not find its own vector). It enters the gate only if it holds on all P0.24 DBs and the P6.11 calibration
+  (P6.11 item 6); otherwise the gate keeps "self-links only `semantic` and at most one per unit".
+  The set is split into `always` (I1, I2, I5–I8 and the 17 §3.7 data) and `quiescent` (I3, I4 — snapshots; I9 — only after
+  quiet, 07 §12).
+  (2) `deploy/familyclaw/units/hs-invariants@.{service,timer}` — 03:30 Europe/Berlin for `prod`, `hs_go`, `hs_py`.
+  For the shadow DBs the unit first pauses the driver (`$STATE/drive.pause`) and waits for both targets' queues to go quiet
+  per the 14 §7.7 rule (no `pending`/`processing`, except rows with a future `next_retry_at`; limit 30 min); if it does
+  not get there — `quiescent` is skipped with the mark `skipped_not_quiescent` (not an error), `always` runs. For
+  `prod`, `quiescent` runs only if the queue is empty. On a non-zero result — `OnFailure=` writes
+  `$STATE/alerts/<date>-<db>.json` (where else to report — Q9).
+  (3) `hs-backup.{service,timer}` — 03:00, `pg_dump -Fc` of the prod DB into `$FC/.hindsight-backups/`, 14-day retention,
+  a `pg_restore --list` check after writing.
+* Input: 07 §12; 03 §11 item 10, §12; 17 §3.7, F4, F9; phase-0 P0.9–P0.10.
+* Output: an extension of `internal/harness/invariants`, `harness/sql/invariants/prod/*.sql`, units in `deploy/familyclaw/units/`.
+* Check: `go test ./internal/harness/invariants/... -run TestProdSet -count=1` (a positive and a negative
+  case per invariant; the session is really read-only: an `INSERT` attempt inside fails with 25006; with
+  a non-empty queue `quiescent` gives `skipped_not_quiescent`, not rows) and
+  `systemd-analyze verify deploy/familyclaw/units/*` → exit 0.
 
-### P6.10 Комплект развёртывания familyclaw — CLOUD-OK (кроме теста в настоящем systemd — MAC-ONLY), 1.75 агент-дня [P6.1, P6.4, P6.5, P6.9] — **снято D14** → DF.3
+### P6.10 familyclaw deployment kit — CLOUD-OK (except the test in real systemd — MAC-ONLY), 1.75 agent-days [P6.1, P6.4, P6.5, P6.9] — **dropped D14** → DF.3
 
-* Что: `deploy/familyclaw/`:
-  * Юниты (`User=openclaw`, `Restart=on-failure`):
-    `hindsight-go.service` (prod Go: `127.0.0.1:8888`, `EnvironmentFile=$FC/.hindsight-server/env` — тот же файл,
-    что у Python, + `EnvironmentFile=$FC/.hindsight-go/env.override` с `GOMEMLIMIT`, `PG0_EXECUTABLE`, worker id;
-    `Conflicts=hindsight.service`, `MemoryMax` из P6.1);
-    `hindsight-go-shadow.service` (`:8891`, БД `hs_go` на pg0 `hindsight-shadow:5433`, LLM/эмбеддинги → `:8893`
-    с ключом-заглушкой `dummy-go`, `OOMScoreAdjust=500`);
-    `hindsight-py-twin.service` (тот же venv, `:8892`, БД `hs_py`, эмбеддинги провайдером `openai` + base URL
-    `:8893` — `openrouter` не перенаправляется (14 §7.1), ключ-заглушка `dummy-py`, `MemoryMax=800M`,
-    `OOMScoreAdjust=500`); `hsreplay-tee.service` (`:8893`, реальный ключ OpenRouter из `EnvironmentFile` 0600);
+* What: `deploy/familyclaw/`:
+  * Units (`User=openclaw`, `Restart=on-failure`):
+    `hindsight-go.service` (prod Go: `127.0.0.1:8888`, `EnvironmentFile=$FC/.hindsight-server/env` — the same file
+    as Python's, + `EnvironmentFile=$FC/.hindsight-go/env.override` with `GOMEMLIMIT`, `PG0_EXECUTABLE`, worker id;
+    `Conflicts=hindsight.service`, `MemoryMax` from P6.1);
+    `hindsight-go-shadow.service` (`:8891`, DB `hs_go` on pg0 `hindsight-shadow:5433`, LLM/embeddings → `:8893`
+    with the placeholder key `dummy-go`, `OOMScoreAdjust=500`);
+    `hindsight-py-twin.service` (the same venv, `:8892`, DB `hs_py`, embeddings via the `openai` provider + base URL
+    `:8893` — `openrouter` is not redirected (14 §7.1), placeholder key `dummy-py`, `MemoryMax=800M`,
+    `OOMScoreAdjust=500`); `hsreplay-tee.service` (`:8893`, the real OpenRouter key from an `EnvironmentFile` 0600);
     `hsshadow.service` (`:8890`); `hs-shadow-pg0.service` (`Type=oneshot`, `RemainAfterExit=yes`, `ExecStart=pg0
     start --name hindsight-shadow --port 5433 -c shared_buffers=64MB`, `ExecStop=pg0 stop --name hindsight-shadow`;
-    без `RemainAfterExit` systemd убьёт демонизированный postgres вместе с cgroup юнита, 03 §4); таймеры P6.9 и
-    `hsshadow-drive.timer`, `hsshadow-report.timer` (ежедневно 07:00).
-  * Env-оверлеи двойника и теневого Go ограничивают пулы БД: `HINDSIGHT_API_DB_POOL_MIN_SIZE=1`,
-    `HINDSIGHT_API_DB_POOL_MAX_SIZE=8`, `HINDSIGHT_API_READ_DB_POOL_MAX_SIZE=4` (умолчание 100, `config.py:2297`;
-    бэкенд pg0 — 18–29 MB, 17 §5) и тот же предел у Go; `max_connections=30` у теневого pg0.
-  * Права (по ответу P6.0 и Q10): вариант **root** — системные юниты в `/etc/systemd/system`, ставит
-    `deploy/familyclaw/install-root.sh` (только копирование юнитов, `daemon-reload`, `enable`; пользователь запускает
-    его сам через `sudo`, если у `openclaw` нет sudo); вариант **user** — юниты `systemctl --user` и `loginctl
-    enable-linger openclaw` (тоже root один раз). В варианте user `Conflicts=hindsight.service` и остановка
-    системного `hindsight.service` не работают, а `MemoryMax`/`OOMScoreAdjust` действуют, только если включено
-    делегирование контроллера памяти пользователю; тогда `cutover.sh`/`rollback.sh` останавливают
-    `hindsight.service` через `install-root.sh stop-python|start-python` (одна команда sudo от пользователя).
-    Все скрипты проверяют права в начале (`sudo -n true` или `systemctl --user`) и выходят с кодом 3 и текстом
-    «нужен root: запустите …», а не падают посередине.
-  * Скрипты (все с `--dry-run`, печатают каждую команду; идемпотентны): `install.sh` (кросс-сборка под `uname -m`
-    из P6.0, раскладка в `$FC/.hindsight-go/`, копия `pg0` из venv в `$FC/.hindsight-go/bin/pg0`), `shadow-up.sh`
-    (бэкап → `pg_dump -Fc` прода → `createdb hs_go`, `hs_py` → `pg_restore` в оба → проверка, что теневые юниты
-    смотрят в порт 5433 (`SELECT inet_server_port(), current_database()`) → старт тени → смена `api_url` Hermes на
-    `:8890` с бэкапом `config.json`), `shadow-down.sh` (обратное), `cutover.sh`, `rollback.sh` (Приложение B),
-    `status.sh` (состояние юнитов, очередь, последние алерты, RSS).
-  * Порог выключателя: `MemAvailable < 500 MB` → `hsshadow` перестаёт зеркалить, а `shadow-guard.timer` (раз в
-    минуту) останавливает `hindsight-py-twin` и `hindsight-go-shadow`.
-* Вход: 17 §1, §2, §5; 03 §4 (pg0, «only if it started it»); 07 §0 (worker id = hostname), F6; 14 §7.1.
-* Выход: `deploy/familyclaw/**`.
-* Проверка: `systemd-analyze verify deploy/familyclaw/units/*` → код 0; `shellcheck deploy/familyclaw/*.sh` → 0
-  замечаний; `deploy/familyclaw/test/run-in-container.sh --fake-systemctl` (CLOUD-OK) — все скрипты в `--dry-run` и
-  в «живом» режиме с фейковым `systemctl`, pg0 0.18.1, эталонным Python и Go: `shadow-up` → `drive --once` →
-  `report` → `cutover` → `rollback` → `shadow-down` → код 0. Вариант с настоящим systemd (`--systemd`: VM OrbStack
-  на Mac, MAC-ONLY) — часть P6.12: после выхода `hs-shadow-pg0` его postgres жив, `systemctl stop` его гасит.
+    without `RemainAfterExit` systemd would kill the daemonized postgres together with the unit's cgroup, 03 §4); the P6.9 timers and
+    `hsshadow-drive.timer`, `hsshadow-report.timer` (daily 07:00).
+  * The env overlays of the twin and the shadow Go limit the DB pools: `HINDSIGHT_API_DB_POOL_MIN_SIZE=1`,
+    `HINDSIGHT_API_DB_POOL_MAX_SIZE=8`, `HINDSIGHT_API_READ_DB_POOL_MAX_SIZE=4` (default 100, `config.py:2297`;
+    a pg0 backend is 18–29 MB, 17 §5) and the same limit for Go; `max_connections=30` on the shadow pg0.
+  * Permissions (per the answer of P6.0 and Q10): the **root** variant — system units in `/etc/systemd/system`, installed by
+    `deploy/familyclaw/install-root.sh` (only copying units, `daemon-reload`, `enable`; the user runs
+    it themselves via `sudo` if `openclaw` has no sudo); the **user** variant — `systemctl --user` units and `loginctl
+    enable-linger openclaw` (also root once). In the user variant `Conflicts=hindsight.service` and stopping
+    the system `hindsight.service` do not work, and `MemoryMax`/`OOMScoreAdjust` apply only if memory controller
+    delegation to the user is enabled; then `cutover.sh`/`rollback.sh` stop
+    `hindsight.service` via `install-root.sh stop-python|start-python` (one sudo command from the user).
+    All scripts check permissions at the start (`sudo -n true` or `systemctl --user`) and exit with code 3 and the text
+    "root needed: run …", instead of failing halfway.
+  * Scripts (all with `--dry-run`, print every command; idempotent): `install.sh` (cross-build for the `uname -m`
+    from P6.0, layout in `$FC/.hindsight-go/`, a copy of `pg0` from the venv into `$FC/.hindsight-go/bin/pg0`), `shadow-up.sh`
+    (backup → `pg_dump -Fc` of prod → `createdb hs_go`, `hs_py` → `pg_restore` into both → check that the shadow units
+    point at port 5433 (`SELECT inet_server_port(), current_database()`) → start the shadow → change Hermes's `api_url` to
+    `:8890` with a backup of `config.json`), `shadow-down.sh` (the reverse), `cutover.sh`, `rollback.sh` (Appendix B),
+    `status.sh` (unit state, queue, latest alerts, RSS).
+  * Switch threshold: `MemAvailable < 500 MB` → `hsshadow` stops mirroring, and `shadow-guard.timer` (once a
+    minute) stops `hindsight-py-twin` and `hindsight-go-shadow`.
+* Input: 17 §1, §2, §5; 03 §4 (pg0, "only if it started it"); 07 §0 (worker id = hostname), F6; 14 §7.1.
+* Output: `deploy/familyclaw/**`.
+* Check: `systemd-analyze verify deploy/familyclaw/units/*` → exit 0; `shellcheck deploy/familyclaw/*.sh` → 0
+  findings; `deploy/familyclaw/test/run-in-container.sh --fake-systemctl` (CLOUD-OK) — all scripts in `--dry-run` and
+  in "live" mode with a fake `systemctl`, pg0 0.18.1, the reference Python and Go: `shadow-up` → `drive --once` →
+  `report` → `cutover` → `rollback` → `shadow-down` → exit 0. The variant with real systemd (`--systemd`: an OrbStack VM
+  on the Mac, MAC-ONLY) is part of P6.12: after `hs-shadow-pg0` exits its postgres is alive, `systemctl stop` shuts it down.
 
-### P6.11 Калибровка порогов в режиме тени — CLOUD-OK при ключах-секретах, иначе MAC-ONLY, 1.75 агент-дня [P6.5, P6.6, P6.7, P6.8] — **снято D14**
+### P6.11 Threshold calibration in shadow mode — CLOUD-OK with secret keys, otherwise MAC-ONLY, 1.75 agent-days [P6.5, P6.6, P6.7, P6.8] — **dropped D14**
 
-* Что:
-  1. Та же топология, что на familyclaw, но обе цели — **непатченный прод-Python** (`py-a`, `py-b`; `PYTHONHASHSEED`
-     не задан, без патчей D5, §1.3, DV6-14), обе на копиях одного снапшота (синтетический банк + копия `family`,
-     если MAC-ONLY), `tee` через `hsreplay`, профиль `prod` (реальные часы, прод-конкурентность, HNSW).
-  2. **Объём как у окна ворот.** Расписание P6.6 с тем же числом retain-операций и консолидаций, что тень наберёт
-     за 14 суток (сжатие только по времени, ≈ 48 ч), чтобы `C1` покрыл все страты «retain с момента снапшота»
-     (P6.7). `C1` хранится по стратам; R1 сравнивается с ним по стратам.
-  3. `C0`: пара «same snapshot» без retain (только запросы) в топологии тени и пересчёт сырых top-10 P0.23
-     (`prodmode-recall-variance.json` должен хранить списки; если хранит только числа — P0.23 перезапускается)
-     формулой P6.7. Число-порог P0.23 (`|A∩B|/10`) не используется.
-  4. **Мощность.** По калибровке оценить дисперсии и вывести минимальные объёмы для `gates.yaml`:
-     G6.8 — sd вердикта `{−1,0,1}` из `J0` (с поправкой на кластеризацию по вопросу), n такое, что при истинном
-     `d = 0` верхняя 95%-граница ≤ 0.10 с мощностью 80%: `n ≥ ((1.96 + 0.84)·sd / 0.10)²` (при sd ≈ 0.63 — ≈ 310
-     пар «вопрос × сутки»); G6.7 R1 — то же для `mean(S) − mean(C1)` с отступом 0.02 по sd перекрытия в `C1`
-     (обе выборки дают дисперсию). Если требуемое n не набирается за 14 суток при допустимой стоимости (Q2) —
-     расширить отступ до значения, достижимого при n окна, и записать это в `gates.yaml` и отчёт для P6.16
-     (решение пользователя), а не молча.
-  5. **Эффект D7 для Q3** (на одном снапшоте, без тени): Python со всеми локалями против Python с `en,ru,de`
-     на `corpus/private/queries.yaml` по дампу T0 (или свежему дампу familyclaw до T0), формула P6.7; вместе с
-     `out/p3/d7-impact.json` фазы 3 → `out/p6/d7-same-snapshot.json`.
-  6. FC-1: проверить «ровно одна семантическая самоссылка» на всех БД калибровки и P0.24; результат решает, входит
-     ли FC-1 в ворота (P6.9).
-  7. Контроль судьи `J0` (двойник против двойника) на полном наборе reflect и живой selftest судьи
+* What:
+  1. The same topology as on familyclaw, but both targets are **unpatched prod-Python** (`py-a`, `py-b`; `PYTHONHASHSEED`
+     not set, without the D5 patches, §1.3, DV6-14), both on copies of one snapshot (synthetic bank + a copy of `family`,
+     if MAC-ONLY), `tee` through `hsreplay`, the `prod` profile (real clocks, prod concurrency, HNSW).
+  2. **Volume as in the gate window.** The P6.6 schedule with the same number of retain operations and consolidations that the shadow will collect
+     in 14 days (compressed in time only, ≈ 48 h), so that `C1` covers all "retained since the snapshot" strata
+     (P6.7). `C1` is stored per stratum; R1 is compared with it per stratum.
+  3. `C0`: a "same snapshot" pair without retain (queries only) in the shadow topology and recomputing the raw P0.23 top-10s
+     (`prodmode-recall-variance.json` must store the lists; if it stores only numbers, P0.23 is rerun)
+     with the P6.7 formula. The P0.23 threshold number (`|A∩B|/10`) is not used.
+  4. **Power.** From the calibration, estimate the variances and derive the minimum sample sizes for `gates.yaml`:
+     G6.8 — the sd of the verdict `{−1,0,1}` from `J0` (corrected for clustering by question), n such that with a true
+     `d = 0` the upper 95% bound is ≤ 0.10 with 80% power: `n ≥ ((1.96 + 0.84)·sd / 0.10)²` (with sd ≈ 0.63 — ≈ 310
+     "question × day" pairs); G6.7 R1 — the same for `mean(S) − mean(C1)` with a margin of 0.02 by the overlap sd in `C1`
+     (both samples contribute variance). If the required n cannot be collected in 14 days at an acceptable cost (Q2) —
+     widen the margin to a value reachable with the window's n, and write this into `gates.yaml` and the report for P6.16
+     (the user's decision), not silently.
+  5. **The D7 effect for Q3** (on one snapshot, without the shadow): Python with all locales against Python with `en,ru,de`
+     on `corpus/private/queries.yaml` over the T0 dump (or a fresh familyclaw dump before T0), the P6.7 formula; together with
+     phase 3's `out/p3/d7-impact.json` → `out/p6/d7-same-snapshot.json`.
+  6. FC-1: check "exactly one semantic self-link" on all calibration DBs and P0.24; the result decides whether
+     FC-1 enters the gate (P6.9).
+  7. Judge control `J0` (twin against twin) on the full reflect set and a live judge selftest
      (`pairwise.py --selftest --live`, P6.8).
-* Вход: phase-0 P0.23, P0.24, §5 (формула `min(p5, 0.95)`); 14 §9 «Calibrate its thresholds from
-  Python-vs-Python runs»; 06 §12 R2 (reflect при температуре 0.9); phase-3 P3.x (`d7-impact.json`).
-* Выход: `baselines/python-1.3.0/shadow-calibration.json` (C0, C1 по стратам, H, J0, дисперсии, выведенные n),
-  заполненный `harness/shadow/gates.yaml` (каждое значение со ссылкой на поле калибровки),
+* Input: phase-0 P0.23, P0.24, §5 (formula `min(p5, 0.95)`); 14 §9 "Calibrate its thresholds from
+  Python-vs-Python runs"; 06 §12 R2 (reflect at temperature 0.9); phase-3 P3.x (`d7-impact.json`).
+* Output: `baselines/python-1.3.0/shadow-calibration.json` (C0, C1 per stratum, H, J0, variances, derived n),
+  a filled-in `harness/shadow/gates.yaml` (every value with a reference to the calibration field),
   `out/p6/d7-same-snapshot.json`.
-* Проверка: `hsshadow report --calibrate out/p6/calib --write harness/shadow/gates.yaml && go test
-  ./internal/shadow/gates -run TestGatesFromCalibration` → код 0; в калибровке ≥ выведенного n recall-пар
-  «не оба пустые» и пар reflect; каждая страта R1 имеет ≥ 30 пар в `C1`; у контроля судьи 95%-интервал
-  `(losses−wins)/n` содержит 0; живой selftest судьи: выдуманный факт проигрывает ≥ 90%;
-  `TestGatesFromCalibration` проверяет, что при `d = 0` и sd из `J0` моделирование 1 000 выборок размера n даёт
-  зелёный G6.8 в ≥ 80% случаев (то же для R1).
+* Check: `hsshadow report --calibrate out/p6/calib --write harness/shadow/gates.yaml && go test
+  ./internal/shadow/gates -run TestGatesFromCalibration` → exit 0; the calibration has ≥ the derived n of recall pairs
+  "not both empty" and of reflect pairs; every R1 stratum has ≥ 30 pairs in `C1`; the judge control's 95% interval of
+  `(losses−wins)/n` contains 0; live judge selftest: a made-up fact loses ≥ 90%;
+  `TestGatesFromCalibration` checks that with `d = 0` and the sd from `J0`, simulating 1 000 samples of size n gives
+  a green G6.8 in ≥ 80% of cases (the same for R1).
 
-### P6.12 Репетиция на Mac на копии familyclaw — MAC-ONLY, 1.75 агент-дня [P6.2, P6.3, P6.10, P6.11] — сокращена до учения backup/restore и отката, 1 агент-день (D14)
+### P6.12 Rehearsal on the Mac on a familyclaw copy — MAC-ONLY, 1.75 agent-days [P6.2, P6.3, P6.10, P6.11] — cut to a backup/restore and rollback drill, 1 agent-day (D14)
 
-* Что: свежий read-only `pg_dump -Fc` familyclaw (как phase-1 P1.33) → Linux-VM на Mac (OrbStack, **настоящий
-  systemd**, не контейнер с заглушкой) с той же раскладкой `$FC`, тем же прод-venv (из фриза 17 Appendix A), тем же
-  вариантом прав (root/user, P6.10) и юнитами P6.10. Прогон:
-  `install` → `shadow-up` → 2 ч синтетики → `report` → `cutover` → 1 ч синтетики на Go → `rollback` → 1 ч на
-  Python → повторный `cutover` → `shadow-down`. Плюс `scripts/p6/backup-xcompat.sh --source familyclaw-copy`
-  (P6.3). Замер простоя переключения/отката (время между последним ответом старого и первым ответом нового
-  сервера на пробу `/v1/version` раз в 200 мс).
-* Вход: Приложение B; 03 §4, §11 п.2–3; phase-1 P1.33.
-* Выход: `docs/reports/phase-6-rehearsal.md` (тайминги, отклонения от ранбука, исправления скриптов).
-* Проверка: `deploy/familyclaw/rehearse.sh` → код 0, если: каждый шаг ранбука завершён; после каждого
-  переключения в обе стороны набор запросов `corpus/private/queries.yaml` к новому серверу даёт top-10, совпадающие
-  **как множества** с ответами старого сервера за минуту до остановки: `p5(overlap) ≥ min(p5(C0), 0.95)` (формула
-  P6.7); если Q3 ≠ «да» — без запросов, помеченных в `out/p3/d7-impact.json`. Точный порядок здесь не требуется:
-  непатченный прод-Python без `PYTHONHASHSEED`, с живыми эмбеддингами запроса, `utcnow` в recency и всеми локалями
-  (05 §9 п.1, §5.3; 17 F2) не воспроизводит порядок даже сам с собой. Точный порядок проверяется отдельно, офлайн:
-  `go run ./cmd/hsrun recall-compare --profile recall-E2 --snapshot <дамп копии> --queries
-  corpus/private/recall/queries.jsonl --out out/p6/rehearsal-E2` (стенд фазы 3: патченный эталон, `PYTHONHASHSEED=0`,
-  замороженные часы, записанные эмбеддинги) → все счётчики расхождений 0. Далее: `hsrun invariants --prod` = 0
-  после каждого шага; в журнале Python после отката 0 строк `Running upgrade` и нет `dimension mismatch`
-  (03 §11 п.2); простой ≤ 60 с на каждое переключение (запросы Hermes в это время удерживает `hsshadow hold`, ни
-  один не получает 502); `hs-shadow-pg0` переживает выход `ExecStart` и гасится `systemctl stop`;
-  `backup-xcompat` на копии зелёный.
+* What: a fresh read-only `pg_dump -Fc` of familyclaw (as phase-1 P1.33) → a Linux VM on the Mac (OrbStack, **real
+  systemd**, not a container with a stub) with the same `$FC` layout, the same prod venv (from the 17 Appendix A freeze), the same
+  permissions variant (root/user, P6.10) and the P6.10 units. Run:
+  `install` → `shadow-up` → 2 h of synthetic load → `report` → `cutover` → 1 h of synthetic load on Go → `rollback` → 1 h on
+  Python → a second `cutover` → `shadow-down`. Plus `scripts/p6/backup-xcompat.sh --source familyclaw-copy`
+  (P6.3). Measuring cutover/rollback downtime (the time between the last response of the old server and the first response of the new
+  server to a `/v1/version` probe every 200 ms).
+* Input: Appendix B; 03 §4, §11 items 2–3; phase-1 P1.33.
+* Output: `docs/reports/phase-6-rehearsal.md` (timings, deviations from the runbook, script fixes).
+* Check: `deploy/familyclaw/rehearse.sh` → exit 0 if: every runbook step completed; after every
+  switch in both directions the `corpus/private/queries.yaml` query set against the new server gives top-10s that match
+  **as sets** the responses of the old server a minute before the stop: `p5(overlap) ≥ min(p5(C0), 0.95)` (the P6.7
+  formula); if Q3 ≠ "yes" — without the queries flagged in `out/p3/d7-impact.json`. Exact order is not required here:
+  unpatched prod-Python without `PYTHONHASHSEED`, with live query embeddings, `utcnow` in recency and all locales
+  (05 §9 item 1, §5.3; 17 F2) does not reproduce the order even against itself. Exact order is checked separately, offline:
+  `go run ./cmd/hsrun recall-compare --profile recall-E2 --snapshot <copy dump> --queries
+  corpus/private/recall/queries.jsonl --out out/p6/rehearsal-E2` (the phase-3 harness: patched reference, `PYTHONHASHSEED=0`,
+  frozen clocks, recorded embeddings) → all mismatch counters 0. Further: `hsrun invariants --prod` = 0
+  after every step; the Python log after rollback has 0 `Running upgrade` lines and no `dimension mismatch`
+  (03 §11 item 2); downtime ≤ 60 s per switch (Hermes requests during this time are held by `hsshadow hold`, not
+  one gets a 502); `hs-shadow-pg0` survives the exit of `ExecStart` and is shut down by `systemctl stop`;
+  `backup-xcompat` on the copy is green.
 
-### Часть B — тень, переключение, наблюдение (снято D14; вместо неё — DF-волна и поезд, §0.4)
+### Part B — shadow, cutover, observation (dropped D14; replaced by the DF wave and the train, §0.4)
 
-### P6.13 Подъём тени на familyclaw — MAC-ONLY, 0.5 агент-дня [P6.12, вехи §2, ответы Q1, Q2, Q10] — **снято D14** → DF.5
+### P6.13 Bringing up the shadow on familyclaw — MAC-ONLY, 0.5 agent-days [P6.12, §2 milestones, answers to Q1, Q2, Q10] — **dropped D14** → DF.5
 
-* Что: `install.sh` → `hs-backup` вручную (первый бэкап) → `shadow-up.sh`. Hermes перечитывает `config.json`
-  (как именно — выяснено в P6.0; если нужен рестарт Hermes, он делается в тот же заход). Смоук: одна реальная
-  сессия Hermes (или ручной вызов `hindsight-client` через `:8890`), `status.sh`.
-* Вход: Приложение B §B.1.
-* Выход: работающая тень, запись в `docs/reports/phase-6-shadow.md` (время T0, sha256 снапшота, версии).
-* Проверка: `deploy/familyclaw/status.sh --expect shadow` → код 0, если все 7 юнитов `active`, `/healthz` прокси
-  200, `GET /v1/version` через `:8890` = ответ `:8888` побайтно, `hsshadow drive --once` завершил операции у обеих
-  теней, `hsrun invariants --prod` для `prod`, `hs_go`, `hs_py` = 0, `MemAvailable ≥ 900 MB` (с пулами БД P6.10;
-  если меньше — тень не поднимается, вариант B из R2).
+* What: `install.sh` → `hs-backup` by hand (the first backup) → `shadow-up.sh`. Hermes re-reads `config.json`
+  (how exactly — found out in P6.0; if a Hermes restart is needed, it is done in the same go). Smoke test: one real
+  Hermes session (or a manual `hindsight-client` call through `:8890`), `status.sh`.
+* Input: Appendix B §B.1.
+* Output: a running shadow, an entry in `docs/reports/phase-6-shadow.md` (time T0, snapshot sha256, versions).
+* Check: `deploy/familyclaw/status.sh --expect shadow` → exit 0 if all 7 units are `active`, the proxy's `/healthz` is
+  200, `GET /v1/version` through `:8890` = the `:8888` response byte for byte, `hsshadow drive --once` completed operations on both
+  shadows, `hsrun invariants --prod` for `prod`, `hs_go`, `hs_py` = 0, `MemAvailable ≥ 900 MB` (with the P6.10 DB pools;
+  if less — the shadow is not brought up, variant B from R2).
 
-### P6.14 Тень ≥ 14 суток: наблюдение, разбор, исправления — MAC-ONLY (исправления CLOUD-OK), 3.5 + 4 резерв агент-дня [P6.13] — наблюдение **снято D14**, резерв 4 — на исправления dogfood
+### P6.14 Shadow ≥ 14 days: observation, analysis, fixes — MAC-ONLY (fixes CLOUD-OK), 3.5 + 4 reserve agent-days [P6.13] — observation **dropped D14**, the reserve of 4 goes to dogfood fixes
 
-* Что: ежедневно — `hsshadow report` (таймер), просмотр алертов и `status.sh`. Каждое расхождение:
-  класс (баг Go / недетерминизм / D7 / отклонение) → исправление в Go с регрессионным тестом в фазе-источнике
-  (CLOUD-OK) или строка `docs/deviations.md`. После выката исправления в тень: часы тени **не** обнуляются, но
-  каждое окно ворот считается от своего последнего выката: совместимость (G6.6) — от последнего выката, задевшего
-  HTTP-слой, очередь или воркер; качество (G6.7, G6.8) — от последнего выката, задевшего retain, recall,
-  консолидацию или reflect; оба окна должны заново набрать минимальный объём. Расхождение совместимости до
-  исправляющего выката считается **разрешённым**, если в журнале разбора оно ссылается на коммит с регрессионным
-  тестом или на строку `docs/deviations.md` (`harness/shadow/resolved.yaml`: id запроса → коммит/строка).
-  Проверяется постоянство `User-Agent: hindsight-hermes/1.2.4` (обновление плагина в середине тени — стоп и
-  решение, R7). Ежедневно счётчиковый `report.json` (без тел и текстов) копируется в `out/p6/shadow/` на Mac — это
-  вход `gate.sh` (P6.16).
-  Оценка: разбор ≈ 0.25 агент-дня на сутки тени (≈ 3.5 на 14 суток). Резерв 4 агент-дня — начальный; после первых
-  3 суток он пересчитывается как «число красных классов расхождений × 1–2 агент-дня» и записывается в отчёт
-  (рост резерва сдвигает P6.16, R13).
-* Вход: §5; 07 §11 (находки F1–F12 — повторяются, не «чинятся» в ходе тени); D12.
-* Выход: `docs/reports/phase-6-shadow.md` (ежедневная строка счётчиков), исправления, строки отклонений.
-* Проверка: `hsshadow report --gate shadow --since T0 --resolved harness/shadow/resolved.yaml` → код 0 (это
-  ворота G6.6–G6.8, §5; каждое окно берётся от своего выката).
+* What: daily — `hsshadow report` (timer), reviewing alerts and `status.sh`. Every mismatch:
+  class (Go bug / non-determinism / D7 / deviation) → a fix in Go with a regression test in the source phase
+  (CLOUD-OK) or a `docs/deviations.md` row. After a fix is rolled out to the shadow: the shadow clock is **not** reset, but
+  every gate window counts from its last rollout: compatibility (G6.6) — from the last rollout that touched
+  the HTTP layer, the queue or the worker; quality (G6.7, G6.8) — from the last rollout that touched retain, recall,
+  consolidation or reflect; both windows must collect the minimum sample again. A compatibility mismatch before
+  the fixing rollout counts as **resolved** if in the analysis log it refers to a commit with a regression
+  test or to a `docs/deviations.md` row (`harness/shadow/resolved.yaml`: request id → commit/row).
+  The constancy of `User-Agent: hindsight-hermes/1.2.4` is checked (a plugin update in the middle of the shadow — stop and
+  decide, R7). Daily, the counters-only `report.json` (without bodies and texts) is copied to `out/p6/shadow/` on the Mac — this is
+  the input of `gate.sh` (P6.16).
+  Estimate: analysis ≈ 0.25 agent-days per shadow day (≈ 3.5 for 14 days). The reserve of 4 agent-days is the initial one; after the first
+  3 days it is recomputed as "number of red mismatch classes × 1–2 agent-days" and written into the report
+  (growth of the reserve moves P6.16, R13).
+* Input: §5; 07 §11 (findings F1–F12 — reproduced, not "fixed" during the shadow); D12.
+* Output: `docs/reports/phase-6-shadow.md` (a daily row of counters), fixes, deviation rows.
+* Check: `hsshadow report --gate shadow --since T0 --resolved harness/shadow/resolved.yaml` → exit 0 (this is
+  gates G6.6–G6.8, §5; every window is taken from its own rollout).
 
-### P6.15 Офлайн-качество Go против базовых линий Python — CLOUD-OK при ключах-секретах, иначе MAC-ONLY, 2.75 агент-дня [фазы 3–5] — сохранена (D14)
+### P6.15 Offline quality of Go against the Python baselines — CLOUD-OK with secret keys, otherwise MAC-ONLY, 2.75 agent-days [phases 3–5] — kept (D14)
 
-* Что: в прод-конфиге (reranker off, BM25 off, 17 §1), эмбеддинги через `hsreplay` (записи фазы 0, где есть).
-  Evals грузят банки **внутри** тестовой функции (`retrieval.py:209-226` `restore_bank` → `aimport_bank`;
-  `evals/reflect/test_reflect.py:410-412`), а удалённые прогоны удаляют банки после теста без `--keep-banks`
-  (`evals/conftest.py:90`). Поэтому «засеять Python, отдать recall Go» флагами не сделать — нужен свой раннер:
-  1. `scripts/p6/seed-then-recall.py` (≈250 строк Python, в venv evals): для k = 1…5 — **отдельный** засев
-     Python с `--keep-banks` (5 независимых импортов; бимодальность SciFact связывают с импортом и перестройкой
-     ссылок, 13 §4.1), затем recall-часть теста (запросы и метрики из `hindsight_system_evals.retrieval`, без
-     `restore_bank`) против Python и против Go **на том же засеянном банке** (Python остановлен, Go на той же БД,
-     поочерёдно, G6.2); сравнение парами по k. Если к началу P6.15 в Go есть `/transfer/import`, раннер не нужен
-     для SciFact — Go засевает сам (5 прогонов, как phase-0 P0.25b).
-  2. BEIR SciFact и 19 recall-кейсов `--full` — через раннер п.1 (DV6-06).
-  3. AMB LoCoMo (locomo10) и LongMemEval (`--query-limit 20`) на закреплённом `--amb-ref` из P0.26, судья Gemini:
-     **Go и Python заново в одном окне** (≤ 2 суток), чтобы дрейф OpenRouter-модели и судьи не входил в сравнение;
-     P0.26 — только справочно. Стоимость — Q2.
-  4. Судимые evals `retain`, `consolidation` — 3 прогона Go и 3 прогона Python в один день (`uv run pytest
-     evals/<op> --api-url $URL --output run-k.json`; 13 §4.2), сравнение `eval-table`. Требует LLM-trace API в Go
-     (phase-1 P1.30). `evals/reflect` — только если Go умеет `/transfer/import` (банки грузятся импортом), иначе
-     исключён (DV6-13; качество reflect — G6.8). `evals/hermes` из ворот исключён: он запускает настоящий
-     `hermes` с плагином из checkout (2.0.0 на 47831d5, не 1.2.4; 15 §6), требует логин Hermes и Docker
-     (`evals/hermes/test_hermes.py:1-24`). По желанию — MAC-ONLY прогон с плагином, закреплённым на `f14cc1eb5`
-     (1.2.4), только в отчёт.
-* Вход: 13 §4.1–§4.3, §9; phase-0 P0.25, P0.26, §5; файлы evals выше.
-* Выход: `scripts/p6/seed-then-recall.py`, `baselines/go/{scifact,recall-cases,amb-locomo,amb-longmemeval,evals-*}.json`,
-  `baselines/python-1.3.0/{amb-*,evals-*}-p6.json` (повтор Python), `out/p6/quality/report.json`.
-* Проверка: `python -I scripts/p6/seed-then-recall.py --selftest` (Python против Python на одном засеве даёт
-  одинаковые метрики) и `scripts/p6/quality-gate.sh` → код 0 (ворота G6.9, §5).
+* What: in the prod config (reranker off, BM25 off, 17 §1), embeddings through `hsreplay` (phase-0 recordings where available).
+  The evals load banks **inside** the test function (`retrieval.py:209-226` `restore_bank` → `aimport_bank`;
+  `evals/reflect/test_reflect.py:410-412`), and remote runs delete banks after the test without `--keep-banks`
+  (`evals/conftest.py:90`). So "seed with Python, hand recall to Go" cannot be done with flags — we need our own runner:
+  1. `scripts/p6/seed-then-recall.py` (≈250 lines of Python, in the evals venv): for k = 1…5 — a **separate** Python
+     seeding with `--keep-banks` (5 independent imports; SciFact's bimodality is linked to the import and to link
+     rebuilding, 13 §4.1), then the recall part of the test (queries and metrics from `hindsight_system_evals.retrieval`, without
+     `restore_bank`) against Python and against Go **on the same seeded bank** (Python stopped, Go on the same DB,
+     in turns, G6.2); paired comparison by k. If by the start of P6.15 Go has `/transfer/import`, the runner is not needed
+     for SciFact — Go seeds itself (5 runs, as phase-0 P0.25b).
+  2. BEIR SciFact and the 19 recall cases `--full` — through the item-1 runner (DV6-06).
+  3. AMB LoCoMo (locomo10) and LongMemEval (`--query-limit 20`) at the `--amb-ref` pinned in P0.26, Gemini judge:
+     **Go and Python anew in one window** (≤ 2 days), so that drift of the OpenRouter model and the judge does not enter the comparison;
+     P0.26 is for reference only. Cost — Q2.
+  4. Judged evals `retain`, `consolidation` — 3 Go runs and 3 Python runs on the same day (`uv run pytest
+     evals/<op> --api-url $URL --output run-k.json`; 13 §4.2), comparison by `eval-table`. Needs the LLM-trace API in Go
+     (phase-1 P1.30). `evals/reflect` — only if Go can do `/transfer/import` (banks are loaded by import), otherwise
+     excluded (DV6-13; reflect quality — G6.8). `evals/hermes` is excluded from the gate: it runs the real
+     `hermes` with the plugin from the checkout (2.0.0 at 47831d5, not 1.2.4; 15 §6), requires a Hermes login and Docker
+     (`evals/hermes/test_hermes.py:1-24`). Optionally — a MAC-ONLY run with the plugin pinned at `f14cc1eb5`
+     (1.2.4), report only.
+* Input: 13 §4.1–§4.3, §9; phase-0 P0.25, P0.26, §5; the evals files above.
+* Output: `scripts/p6/seed-then-recall.py`, `baselines/go/{scifact,recall-cases,amb-locomo,amb-longmemeval,evals-*}.json`,
+  `baselines/python-1.3.0/{amb-*,evals-*}-p6.json` (Python rerun), `out/p6/quality/report.json`.
+* Check: `python -I scripts/p6/seed-then-recall.py --selftest` (Python against Python on one seeding gives
+  identical metrics) and `scripts/p6/quality-gate.sh` → exit 0 (gate G6.9, §5).
 
-### P6.16 Решение о переключении — CLOUD-OK на экспортированных счётчиках (сборка входов — MAC-ONLY), 0.5 агент-дня [P6.14, P6.15, P6.1, P6.12] — переосмыслена D14: решение об удалении Python (G6.D4)
+### P6.16 Cutover decision — CLOUD-OK on exported counters (collecting the inputs — MAC-ONLY), 0.5 agent-days [P6.14, P6.15, P6.1, P6.12] — rethought D14: the decision to remove Python (G6.D4)
 
-* Что: `scripts/p6/gate.sh pre-cutover --inputs out/p6/` собирает G6.1–G6.9 **из файлов**, а не перезапуском:
-  G6.5 — `report.json` репетиции P6.12, G6.6–G6.8 — счётчиковые `report.json` тени (P6.14), G6.4 — CSV P6.1 и
-  отчёт M8; приватные журналы прокси и `tee` с familyclaw не выходят. CLOUD-OK части (G6.1–G6.3) скрипт может
-  перезапустить сам (`--rerun-cloud`). Проверяет, что каждое принятое расхождение имеет строку в
-  `docs/deviations.md`, пишет `docs/reports/phase-6-cutover-decision.md` (зелёные/красные ворота, открытые
-  отклонения, кандидаты на исправление, ответы на Q3/Q6/Q10, отступы, расширенные в P6.11 п.4). Переключение
-  выполняется только после явного «да» пользователя на этот отчёт.
-  **Регрессия точных ворот на выкатываемом коммите.** Исправления P6.14 меняют пакеты фаз 1–5, а их ворота
-  закрывались на более ранних коммитах. `gate.sh pre-cutover` требует `out/p6/regression-<sha>.json` — результат
+* What: `scripts/p6/gate.sh pre-cutover --inputs out/p6/` assembles G6.1–G6.9 **from files**, not by rerunning:
+  G6.5 — the `report.json` of the P6.12 rehearsal, G6.6–G6.8 — the shadow's counters-only `report.json` (P6.14), G6.4 — the P6.1 CSVs and
+  the M8 report; the private proxy and `tee` logs do not leave familyclaw. The script can rerun the CLOUD-OK parts (G6.1–G6.3)
+  itself (`--rerun-cloud`). It checks that every accepted mismatch has a row in
+  `docs/deviations.md`, writes `docs/reports/phase-6-cutover-decision.md` (green/red gates, open
+  deviations, fix candidates, answers to Q3/Q6/Q10, margins widened in P6.11 item 4). The cutover
+  happens only after an explicit "yes" from the user on this report.
+  **Regression of the exact gates on the commit being rolled out.** The P6.14 fixes change packages of phases 1–5, and their gates
+  were closed on earlier commits. `gate.sh pre-cutover` requires `out/p6/regression-<sha>.json` — the result of
   `make gate-p1-cloud`, `scripts/gates/phase2.sh --full`, `scripts/p3/gate.sh public`,
-  `scripts/gates/phase4.sh --full`, `scripts/gates/phase5.sh` (или `phase5a.sh`, если по Q6 переключение идёт без
-  5B/5C) на коммите, из которого собран бинарь тени; `<sha>` = `hindsight-api --version` на familyclaw. Приватные
-  части (`gate-p1-mac`, `p3/gate.sh family`, `phase5a.sh --private`) — MAC-ONLY, тем же коммитом.
-* Проверка: `scripts/p6/gate.sh pre-cutover --inputs out/p6/` → код 0; отсутствующий или устаревший (старше
-  48 ч для тени) `report.json` — код ≠ 0 с именем файла; `regression-<sha>.json` отсутствует, красный или его
-  `<sha>` ≠ версии бинаря на familyclaw — код ≠ 0.
+  `scripts/gates/phase4.sh --full`, `scripts/gates/phase5.sh` (or `phase5a.sh`, if per Q6 the cutover goes without
+  5B/5C) on the commit the shadow binary was built from; `<sha>` = `hindsight-api --version` on familyclaw. The private
+  parts (`gate-p1-mac`, `p3/gate.sh family`, `phase5a.sh --private`) — MAC-ONLY, on the same commit.
+* Check: `scripts/p6/gate.sh pre-cutover --inputs out/p6/` → exit 0; a missing or stale (older than
+  48 h for the shadow) `report.json` — exit ≠ 0 with the file name; `regression-<sha>.json` missing, red, or its
+  `<sha>` ≠ the binary version on familyclaw — exit ≠ 0.
 
-### P6.17 Переключение на Go — MAC-ONLY, 0.75 агент-дня [P6.16 + согласие пользователя] — переосмыслена D14: удаление Python и владение pg0
+### P6.17 Cutover to Go — MAC-ONLY, 0.75 agent-days [P6.16 + the user's consent] — rethought D14: removing Python and pg0 ownership
 
-* Что: в день переключения — офлайн-проверка точного порядка (B.2 п.0: свежий дамп → Mac → `recall-compare`
-  E2), затем `deploy/familyclaw/cutover.sh` по Приложению B §B.2 (`hsshadow hold`, бэкапы, дренаж очереди,
-  «снимок ответов» Python на наборе запросов, стоп Python, старт Go на той же БД, сверка ответов как множеств,
-  снятие `hold`, смоук Hermes). Прокси остаётся в пути, его primary теперь Go; зеркало в двойника продолжается
-  (обратная тень).
-* Проверка: ворота G6.10 (§5): `deploy/familyclaw/cutover.sh` завершился кодом 0 и
-  `deploy/familyclaw/status.sh --expect go-primary` → код 0.
+* What: on cutover day — an offline check of exact order (B.2 item 0: fresh dump → Mac → `recall-compare`
+  E2), then `deploy/familyclaw/cutover.sh` per Appendix B §B.2 (`hsshadow hold`, backups, queue drain,
+  a "response snapshot" of Python on the query set, stop Python, start Go on the same DB, compare responses as sets,
+  release `hold`, Hermes smoke test). The proxy stays in the path, its primary is now Go; mirroring to the twin continues
+  (reverse shadow).
+* Check: gate G6.10 (§5): `deploy/familyclaw/cutover.sh` finished with exit 0 and
+  `deploy/familyclaw/status.sh --expect go-primary` → exit 0.
 
-### P6.18 Обратная тень 7 суток и закрытие — MAC-ONLY, 1 агент-день [P6.17] — переосмыслена D14: 7 суток наблюдения после удаления Python
+### P6.18 Reverse shadow for 7 days and closing — MAC-ONLY, 1 agent-day [P6.17] — rethought D14: 7 days of observation after removing Python
 
-* Что: 7 суток Go — primary, Python-двойник — зеркало; ежедневный отчёт, ночные инварианты, RSS. Критерии отката
-  (Приложение B §B.3) проверяются автоматически `status.sh` ежечасно (только сигнал, не автоматический откат).
-  В конце: `shadow-down.sh --keep-rollback` — Hermes `api_url` обратно на `:8888` (Go), тень и прокси
-  остановлены и отключены, прод-Python (`hindsight.service`) **отключён, но не удалён** (venv, юнит, env на месте —
-  окно отката, Q5), записи `tee` и журналы прокси удалены по сроку.
-* Проверка: ворота G6.11 (§5): `scripts/p6/gate.sh post-cutover` → код 0; `deploy/familyclaw/status.sh --expect
-  go-only` → код 0.
+* What: 7 days with Go as primary and the Python twin as the mirror; daily report, nightly invariants, RSS. The rollback criteria
+  (Appendix B §B.3) are checked automatically by `status.sh` hourly (a signal only, not an automatic rollback).
+  At the end: `shadow-down.sh --keep-rollback` — Hermes `api_url` back to `:8888` (Go), the shadow and the proxy
+  stopped and disabled, prod-Python (`hindsight.service`) **disabled but not removed** (venv, unit, env in place —
+  the rollback window, Q5), `tee` records and proxy logs deleted on schedule.
+* Check: gate G6.11 (§5): `scripts/p6/gate.sh post-cutover` → exit 0; `deploy/familyclaw/status.sh --expect
+  go-only` → exit 0.
 
-### Часть C — догоняние upstream
+### Part C — upstream catch-up
 
-### P6.19 Классификатор диффа и ранбук догоняния — CLOUD-OK, 1 агент-день [—] — сохранена (D14)
+### P6.19 Diff classifier and catch-up runbook — CLOUD-OK, 1 agent-day [—] — kept (D14)
 
-* Что: `tools/upstreamdiff --from <ref> --to <ref>` (только чтение git): список коммитов и файлов
-  `hindsight-api-slim/hindsight_api/**`, отображение файлов на Go-пакеты (`harness/upstream/area-map.yaml`,
-  построенный из заметок 01–16: какой Python-файл в каком пакете), флаги: изменён промпт (sha256 lock фазы 0
-  не совпадает после `tools/prompts/extract.py` на новой версии; 09 §7), новая ревизия alembic (03 §9),
-  изменение `openapi.json` (структурный дифф `tools/specdiff` фазы 1), новые/изменённые ключи `config.py`,
-  изменения плагина Hermes (`hindsight-integrations/hermes/**`), изменения в вне-объёмных областях (D9 —
-  помечаются «пропустить»). Вывод: `upstream-<from>-<to>.md` — таблица «коммит → область → прод-путь да/нет →
-  предложение (перенести / пропустить / отложить)». Ранбук `docs/catchup.md` (Приложение B §B.4).
-* Вход: 03 §9; 09 §7; 13 §5.1; D9; замер §3.1.
-* Выход: `tools/upstreamdiff`, `harness/upstream/area-map.yaml`, `docs/catchup.md`.
-* Проверка: `go run ./tools/upstreamdiff --from v1.2.1 --to v1.3.0 --out out/p6/upstream` → код 0; отчёт
-  перечисляет ровно 3 новые ревизии alembic (`300fe58170e9`, `k7b1c2d3e4f5`, `kbtok1a2b3c4` — все про knowledge
-  banks, помечены «вне объёма D9, но схема обязательна»); каждый изменённый файл `hindsight_api/**` отнесён к
-  области (0 «неизвестно» или они перечислены в `area-map.yaml` как `unmapped` с причиной);
+* What: `tools/upstreamdiff --from <ref> --to <ref>` (read-only git): the list of commits and files of
+  `hindsight-api-slim/hindsight_api/**`, a map of files to Go packages (`harness/upstream/area-map.yaml`,
+  built from notes 01–16: which Python file lives in which package), flags: prompt changed (the phase-0 sha256 lock
+  does not match after `tools/prompts/extract.py` on the new version; 09 §7), new alembic revision (03 §9),
+  `openapi.json` change (structural diff by the phase-1 `tools/specdiff`), new/changed `config.py` keys,
+  Hermes plugin changes (`hindsight-integrations/hermes/**`), changes in out-of-scope areas (D9 —
+  marked "skip"). Output: `upstream-<from>-<to>.md` — a table "commit → area → prod path yes/no →
+  proposal (port / skip / defer)". Runbook `docs/catchup.md` (Appendix B §B.4).
+* Input: 03 §9; 09 §7; 13 §5.1; D9; the §3.1 measurement.
+* Output: `tools/upstreamdiff`, `harness/upstream/area-map.yaml`, `docs/catchup.md`.
+* Check: `go run ./tools/upstreamdiff --from v1.2.1 --to v1.3.0 --out out/p6/upstream` → exit 0; the report
+  lists exactly 3 new alembic revisions (`300fe58170e9`, `k7b1c2d3e4f5`, `kbtok1a2b3c4` — all about knowledge
+  banks, marked "outside D9 scope, but the schema is mandatory"); every changed file of `hindsight_api/**` is assigned to
+  an area (0 "unknown", or they are listed in `area-map.yaml` as `unmapped` with a reason);
   `go test ./tools/upstreamdiff/... -count=1`.
 
-### P6.20 Наложение SQL-миграций и репетиция цикла — CLOUD-OK, 1.5 агент-дня [P6.19, фаза 1 G1.3] — сохранена (D14)
+### P6.20 SQL migration overlay and cycle rehearsal — CLOUD-OK, 1.5 agent-days [P6.19, phase 1 G1.3] — kept (D14)
 
-* Что: (1) механизм в `internal/db/schema`: `migrations/<NNNN>_<revision>.sql` (ручной SQL, транзакционный или
-  помеченный `-- hs:no-transaction` для `CONCURRENTLY`), цепочка ожидаемых ревизий над `kbtok1a2b3c4`; Go при старте
-  под той же advisory-блокировкой (03 §3.1, id 1466012922 для `public`) применяет недостающие файлы и пишет
-  `alembic_version`; голова вне цепочки → отказ, как в D8. Это меняет D8 («в Go нет миграций») — Приложение A
-  п.10. (2) Репетиция механизма: снапшот схемы Python **v1.2.1** + ручной SQL трёх ревизий v1.2.1→v1.3.0 → дамп
-  равен снапшоту 1.3.0. Обе стороны сравнения снимаются **заново одним и тем же `pg_dump` pg0 0.18.1 (PG 18.7)**:
-  закоммиченный `03-schema-public-1.3.0-dim1536.sql` снят PG 18.1 (03 §9), и сырое сравнение с ним дало бы шум
-  версии (03 §7: сравнивать одной версией `pg_dump`).
-  Это проверка инструмента на реальных миграциях upstream, а не изменение поведения сервера (Go по-прежнему
-  открывает только 1.3.0). (3) Репетиция триажа на реальном диффе `v1.3.0..47831d5` (56 коммитов, 12 серверных
-  файлов, +333/−118, 0 миграций): отчёт P6.19 и решение «что переносить» в `docs/catchup-log.md` — без переноса.
-* Вход: 03 §5, §7, §9, §11 п.1–2; D8.
-* Выход: расширение `internal/db/schema`, `testdata/schema/rehearsal-1.2.1/`, `docs/catchup-log.md`.
-* Проверка: `go run ./tools/schemagate -rehearse-overlay v1.2.1..v1.3.0` → канонический дамп (03 §7) после
-  наложения = снапшот 1.3.0, `diff` пуст; повторный старт применяет 0 файлов; `go test ./internal/db/schema
-  -run 'TestOverlay' -count=1` (порядок, отказ на чужой голове, `no-transaction`, конкурентный старт двух
-  процессов — миграция применена один раз).
+* What: (1) a mechanism in `internal/db/schema`: `migrations/<NNNN>_<revision>.sql` (hand-written SQL, transactional or
+  marked `-- hs:no-transaction` for `CONCURRENTLY`), a chain of expected revisions on top of `kbtok1a2b3c4`; at startup Go,
+  under the same advisory lock (03 §3.1, id 1466012922 for `public`), applies the missing files and writes
+  `alembic_version`; a head outside the chain → refusal, as in D8. This changes D8 ("Go has no migrations") — Appendix A
+  item 10. (2) A rehearsal of the mechanism: the Python **v1.2.1** schema snapshot + hand-written SQL of the three revisions v1.2.1→v1.3.0 → the dump
+  equals the 1.3.0 snapshot. Both sides of the comparison are captured **anew by the same `pg_dump` of pg0 0.18.1 (PG 18.7)**:
+  the committed `03-schema-public-1.3.0-dim1536.sql` was captured by PG 18.1 (03 §9), and a raw comparison with it would give version
+  noise (03 §7: compare with a single `pg_dump` version).
+  This checks the tool on real upstream migrations; it does not change server behaviour (Go still
+  opens only 1.3.0). (3) A triage rehearsal on the real diff `v1.3.0..47831d5` (56 commits, 12 server
+  files, +333/−118, 0 migrations): the P6.19 report and the "what to port" decision in `docs/catchup-log.md` — without porting.
+* Input: 03 §5, §7, §9, §11 items 1–2; D8.
+* Output: an extension of `internal/db/schema`, `testdata/schema/rehearsal-1.2.1/`, `docs/catchup-log.md`.
+* Check: `go run ./tools/schemagate -rehearse-overlay v1.2.1..v1.3.0` → the canonical dump (03 §7) after
+  the overlay = the 1.3.0 snapshot, `diff` is empty; a repeated start applies 0 files; `go test ./internal/db/schema
+  -run 'TestOverlay' -count=1` (order, refusal on a foreign head, `no-transaction`, concurrent start of two
+  processes — the migration is applied once).
 
-### 4.1 Зависимости и критический путь (прежняя редакция; действующая — §0.5)
+### 4.1 Dependencies and critical path (previous revision; the current one is §0.5)
 
 ```
-P6.0 ─┬─ P6.1 ───────────────────┐ (лимиты памяти → P6.10)
-      ├─ P6.3 ─ P6.2 ────────────┤ (H5′ нужен decommission-worker; P6.2 ждёт и phase-4 P4.2)
+P6.0 ─┬─ P6.1 ───────────────────┐ (memory limits → P6.10)
+      ├─ P6.3 ─ P6.2 ────────────┤ (H5′ needs decommission-worker; P6.2 also waits for phase-4 P4.2)
       └─ P6.4 ─ P6.6 ─ P6.7 ─ P6.10 ─ P6.12 ─ P6.13 ─ P6.14 ─┐
 P6.5 ─────────────────────┘ (tee → P6.10)     │               ├─ P6.16 ─ P6.17 ─ P6.18
 P6.9 ─────────────────────┘                   │               │
-P6.5 + P6.6 + P6.7 + P6.8 ─ P6.11 (пороги, C0) ┴───────────────┤
-P6.15 (офлайн-качество, после фаз 3–5) ───────────────────────┘
-P6.19 ─ P6.20   (параллельно, не блокирует B)
+P6.5 + P6.6 + P6.7 + P6.8 ─ P6.11 (thresholds, C0) ┴───────────┤
+P6.15 (offline quality, after phases 3–5) ────────────────────┘
+P6.19 ─ P6.20   (in parallel, does not block B)
 ```
 
-Критический путь части A: P6.0 → P6.4 → P6.6 → P6.7 → P6.11 → P6.12 ≈ 9 агент-дней (+ ≈ 48 ч прогона
-калибровки); часть B — настенное время (14 + 7 суток). Сумма задач: A 19.25, B 9 + 4 резерв, C 2.5 →
-**≈ 35 агент-дней**.
+Critical path of part A: P6.0 → P6.4 → P6.6 → P6.7 → P6.11 → P6.12 ≈ 9 agent-days (+ ≈ 48 h of calibration
+run); part B — wall-clock time (14 + 7 days). Sum of tasks: A 19.25, B 9 + 4 reserve, C 2.5 →
+**≈ 35 agent-days**.
 
-## 5. Ворота фазы
+## 5. Phase gate
 
-**D14:** действующий набор ворот — §0.6. G6.6–G6.8, G6.10, G6.11 и метрики §5.1 сняты вместе с тенью.
+**D14:** the current set of gates is §0.6. G6.6–G6.8, G6.10, G6.11 and the §5.1 metrics are dropped together with the shadow.
 
-Фаза закрыта, когда `scripts/p6/gate.sh all` возвращает 0. Скрипт запускает команды ниже, читает `report.json`
-каждого шага, сверяет пороги с `harness/shadow/gates.yaml` (значения из P6.11, у каждого — ссылка на поле
-калибровки) и проверяет, что каждое принятое расхождение ссылается на строку `docs/deviations.md`. Ступени:
+The phase is closed when `scripts/p6/gate.sh all` returns 0. The script runs the commands below, reads the `report.json`
+of every step, checks thresholds against `harness/shadow/gates.yaml` (values from P6.11, each with a reference to the calibration
+field) and checks that every accepted mismatch refers to a `docs/deviations.md` row. Stages:
 `pre-shadow` (G6.1–G6.5), `pre-cutover` (G6.1–G6.9), `post-cutover` (G6.10–G6.11), `catchup` (G6.12).
 
-### 5.1 Метрики тени (`hsshadow report`)
+### 5.1 Shadow metrics (`hsshadow report`)
 
-| Id | Метрика | Как считается |
+| Id | Metric | How it is computed |
 |---|---|---|
-| M1 | доступность прокси | `proxy_errors` (ответы, порождённые самим прокси), `mirror_dropped`, время с выключенным зеркалом, доля пар `unsynced` (отчётная), запросы, удержанные `hold` |
-| M2 | совместимость ответов | для каждого зеркалированного запроса: статус Go = статус двойника; множество путей ключей JSON (массивы — по типам элементов) равно, кроме ключей `harness/shadow/volatile.yaml` (у каждого причина); число 5xx и таймаутов Go |
-| M3 | жизненный цикл операций | для зеркалированных retain: терминальный статус Go = двойника; множество ключей `result_metadata` равно (без id документов и операций); время до терминального статуса (отчётное) |
-| M4 | попадания `tee` | по scope (`retain-extraction`, `consolidation`, `reflect`, `embeddings`): доля запросов Go, ключ которых уже был у двойника или совпал во время полёта; каждый промах — дифф ближайшей записи (14 §7.6) |
-| M5 | recall top-10 | `overlap = \|A∩B\| / max(\|A\|,\|B\|)` по ключу (`type`, нормализованный `text`) — одна формула для M5, C0, C1, R0 и переключения; пары «оба пустые» и `unsynced` — отдельно; страта «retain с момента снапшота» (P6.7); RBO(0.9), Kendall τ — отчётные |
-| M6 | reflect, судья | на пару (вопрос, сутки): победа Go / победа двойника / ничья (два порядка, P6.8); `d = (поражения − победы)/n`; бутстрэп кластерный по вопросу |
-| M7 | инварианты | число строк каждого инварианта P6.9 по каждой БД за каждую ночь; набор `quiescent` — только при затишье (иначе `skipped_not_quiescent`); FC-1 — отчётный, пока P6.11 п.6 не подтвердит |
-| M8 | память Go | `VmRSS`, `VmHWM` раз в 5 мин; медиана, максимум, наклон |
-| M9 | prod-Python ↔ двойник (отчётная) | M5 между prod-Python и двойником на органических recall. Смешивает D7 с дрейфом БД (синтетика, разные ответы LLM), поэтому Q3 решается не по ней, а по `out/p6/d7-same-snapshot.json` (P6.11 п.5) и `out/p3/d7-impact.json` |
+| M1 | proxy availability | `proxy_errors` (responses produced by the proxy itself), `mirror_dropped`, time with the mirror switched off, share of `unsynced` pairs (report-only), requests held by `hold` |
+| M2 | response compatibility | for every mirrored request: Go status = twin status; the set of JSON key paths (arrays — by element types) is equal, except the keys in `harness/shadow/volatile.yaml` (each with a reason); number of Go 5xx and timeouts |
+| M3 | operation life cycle | for mirrored retains: Go's terminal status = the twin's; the set of `result_metadata` keys is equal (without document and operation ids); time to terminal status (report-only) |
+| M4 | `tee` hits | per scope (`retain-extraction`, `consolidation`, `reflect`, `embeddings`): the share of Go requests whose key the twin already had or that matched in flight; every miss — the diff of the nearest record (14 §7.6) |
+| M5 | recall top-10 | `overlap = \|A∩B\| / max(\|A\|,\|B\|)` by key (`type`, normalized `text`) — one formula for M5, C0, C1, R0 and the cutover; "both empty" and `unsynced` pairs — separately; the "retained since the snapshot" stratum (P6.7); RBO(0.9), Kendall τ — report-only |
+| M6 | reflect, judge | per (question, day) pair: Go win / twin win / tie (two orders, P6.8); `d = (losses − wins)/n`; bootstrap clustered by question |
+| M7 | invariants | number of rows of every P6.9 invariant per DB per night; the `quiescent` set — only when quiet (otherwise `skipped_not_quiescent`); FC-1 — report-only until P6.11 item 6 confirms it |
+| M8 | Go memory | `VmRSS`, `VmHWM` every 5 min; median, maximum, slope |
+| M9 | prod-Python ↔ twin (report-only) | M5 between prod-Python and the twin on organic recalls. It mixes D7 with DB drift (synthetic data, different LLM answers), so Q3 is decided not by it but by `out/p6/d7-same-snapshot.json` (P6.11 item 5) and `out/p3/d7-impact.json` |
 
-Обозначения калибровки (P6.11; везде непатченный прод-Python): `C0` — распределение `overlap` Python-vs-Python на
-одном снапшоте (из сырых top-10 этой калибровки и P0.23, формулой P6.7); `C1` — то же после синтетики в режиме
-`tee`, по стратам «retain с момента снапшота»; `H` — доли попаданий `tee` Python-vs-Python по scope; `J0` —
-контроль судьи; `n_R1`, `n_G68` — минимальные объёмы из расчёта мощности (P6.11 п.4).
+Calibration notation (P6.11; unpatched prod-Python everywhere): `C0` — the `overlap` distribution of Python-vs-Python on
+one snapshot (from the raw top-10s of this calibration and P0.23, with the P6.7 formula); `C1` — the same after synthetic load in
+`tee` mode, per "retained since the snapshot" stratum; `H` — the `tee` hit shares Python-vs-Python per scope; `J0` —
+judge control; `n_R1`, `n_G68` — minimum sample sizes from the power calculation (P6.11 item 4).
 
-### 5.2 Ворота
+### 5.2 Gates
 
-| Id | Команда | Вход | Зелёное, если | Как сравнивается |
+| Id | Command | Input | Green if | How it is compared |
 |---|---|---|---|---|
-| **G6.1** инструменты | `make gate-p6-tools` (= `go test ./cmd/hsshadow/... ./internal/shadow/... ./internal/admin/... ./internal/harness/... ./tools/... -count=1 -race`; `python -I tools/judge/pairwise.py --selftest`; `systemd-analyze verify deploy/familyclaw/units/*`; `shellcheck deploy/familyclaw/*.sh`; `deploy/familyclaw/test/run-in-container.sh --fake-systemctl`) — всё CLOUD-OK, без сети и ключей (судья — на кэше) | код и юниты | все команды — код 0 | точно |
-| **G6.2** handover | `go run ./tools/hshandover --all --profile exact --out out/p6/handover` | сценарии H1–H8, корпус фазы 0, записи `hsreplay` | дамп «со сменой процесса» = дамп эталона Python→Python с той же остановкой/падением для каждого сценария в обе стороны; 0 промахов `replay`; инварианты 0; переходы статусов ⊆ 07 §6; H5′ разрешается `decommission-worker` | дампы — точно (политика `hsdump`); переходы — как множество |
-| **G6.3** бэкапы | `scripts/p6/backup-xcompat.sh --source synthetic` (CLOUD-OK) и `--source familyclaw-copy` (MAC-ONLY, в P6.12) | синтетическая БД, копия familyclaw | 4 направления: `hsdump` восстановленной = источника; `last_value` последовательностей равны; манифесты равны как JSON без `created_at`; лишняя колонка — пропуск у обоих, сменённый тип — одинаковая ошибка | точно; манифест — как JSON |
-| **G6.4** память | `go run ./tools/hsload check out/p6/mem` и `hsshadow report --metric M8 --since T0` | P6.1; семплер тени | нагрузка: VmHWM ≤ 256 MB, RSS простоя ≤ 100 MB, наклон soak ≤ 2 MB/ч; тень: VmHWM Go ≤ 256 MB, медиана RSS ≤ 100 MB, наклон ≤ 5 MB/сутки. RSS простоя против цели 30–60 MB — в отчёте (не условие) | пороги |
-| **G6.5** репетиция | `deploy/familyclaw/rehearse.sh` (MAC-ONLY, VM с настоящим systemd) и `hsrun recall-compare --profile recall-E2` на дампе копии | копия familyclaw | все шаги Приложения B; после каждого переключения top-10 старого и нового сервера на наборе запросов: `p5(overlap) ≥ min(p5(C0), 0.95)` (без запросов `d7-impact.json`, если Q3 ≠ «да»); офлайн E2 — все счётчики расхождений 0; инварианты 0; Python после отката — 0 `Running upgrade`; простой ≤ 60 с, 0 ответов 502 Hermes | живые ответы — как множества top-10; E2 — точно (патченный эталон фазы 3); простой — порог |
-| **G6.6** совместимость тени (снято D14) | `hsshadow report --gate compat --since T0 --resolved harness/shadow/resolved.yaml` | журналы ≥ 14 суток с T0; окно «чистоты» — от последнего выката, задевшего HTTP-слой, очередь или воркер | M1: `proxy_errors = 0`, `mirror_dropped = 0` вне периодов выключателя, выключатель ≤ 5% времени; M2/M3 за всё время с T0: каждое расхождение статуса, множества ключей, 5xx или таймаут Go либо отсутствует, либо разрешено (`resolved.yaml` → коммит с регрессионным тестом или строка `docs/deviations.md`); M2/M3 в окне чистоты: 100% совпадение статусов, множеств ключей и терминальных статусов, 0 ответов 5xx и 0 таймаутов у Go, окно ≥ 7 суток и ≥ 50 зеркалированных запросов Hermes + ≥ 500 синтетических; M4: `retain-extraction` и `embeddings` ≥ `min(0.99, H − 0.01)`, каждый промах классифицирован (баг исправлен или строка отклонения); M7: `hs_go` — 0 строк каждую ночь в наборе `always` и в `quiescent`, когда он выполнен, ≥ 10 ночей с выполненным `quiescent`; `User-Agent` всех запросов Hermes = `hindsight-hermes/1.2.4` | статусы и ключи — точно; ключи — как множества; доли — пороги |
-| **G6.7** recall top-10 (снято D14) | `hsshadow report --gate recall --since <последний выкат recall/retain/консолидации>` | R0: весь набор запросов на `hs_go`/`hs_py` в момент T0 до записи; R1: все сравнения после T0 (зеркало органики с непустым ответом хотя бы у одной стороны + синтетика) | R0: `p5(overlap) ≥ min(p5(C0), 0.95)` и `mean ≥ mean(C0) − 0.01`, n ≥ 100. R1 (без `unsynced`): n ≥ max(300, `n_R1`) пар «не оба пустые»; по каждой страте «retain с момента снапшота» `p5(overlap) ≥ min(p5(C1_страта), 0.95)`; нижняя граница 95% бутстрэп-интервала `mean(S) − mean(C1)`, взвешенного по стратам, ≥ −0.02 (или отступ, выведенный в P6.11 п.4 и принятый пользователем в P6.16); доля «у одного пусто, у другого нет» ≤ доле в `C1` + 0.01 | статистически (квантили, бутстрэп 10 000, seed фиксирован); факты — как множества top-10 |
-| **G6.8** reflect (снято D14) | `hsshadow report --gate reflect` (вердикты P6.8) | ≥ max(300, `n_G68`) пар (вопрос, сутки) из ≥ 150 вопросов после последнего выката reflect/recall, без `unsynced` | верхняя граница 95% кластерного бутстрэп-интервала `d` ≤ 0.10 (или отступ из P6.11 п.4, принятый пользователем); интервал контроля `J0` содержит 0; ответы Go не-200 = 0 | статистически (non-inferiority; мощность ≥ 80% при `d = 0` проверена в P6.11) |
-| **G6.9** офлайн-качество | `scripts/p6/quality-gate.sh` | P6.15, базовые линии фазы 0 | SciFact (раннер `seed-then-recall`, 5 отдельных засевов): медиана Go по 5 ≥ min Python по 5 на тех же засевах (nDCG@10, MAP@10, Recall@10 — каждая); recall-кейсы: множество пройденных Go ⊇ множеству кейсов, пройденных Python **во всех** прогонах (P0.25b и P6.15); AMB LoCoMo и LongMemEval (Go и Python заново в одном окне): точность Go ≥ нижней границы 95% CI Python этого окна; судимые evals `retain`, `consolidation` (и `reflect`, только если в Go есть `/transfer/import`): среднее Go по 3 ≥ min Python по 3 в тот же день; `evals/hermes` не входит (DV6-13) | статистически; recall-кейсы — как множество |
-| **G6.10** переключение (снято D14) | `deploy/familyclaw/cutover.sh` (MAC-ONLY) | прод | все проверки §B.2: офлайн `recall-compare --profile recall-E2` на дампе дня переключения — все счётчики 0 (B.2 п.0); `hold` включён до дренажа и снят после п.7; бэкапы читаются; очередь пуста до стопа Python; `GET /v1/version` и `/version` Go = 200 с `api_version` "1.3.0"; набор запросов — top-10 Go и Python (за минуту до остановки): `p5(overlap) ≥ min(p5(C0), 0.95)`, без запросов `d7-impact.json`, если Q3 ≠ «да»; канонический дамп схемы до и после = `schema-pre.sql` (в т.ч. после удаления канарейки); канареечный retain формы Hermes → `completed` ≤ 120 с, очередь банка `hs-canary` пуста до `DELETE`; инварианты 0 | E2 — точно (одна БД, патченный эталон); живые ответы — как множества top-10; остальное — пороги |
-| **G6.11** обратная тень (снято D14) | `scripts/p6/gate.sh post-cutover` | 7 суток после G6.10 | у Go-primary 0 ответов 5xx; инварианты прода 0 строк каждую ночь; M2/M3 как G6.6 (Go — primary, двойник — зеркало); M8 как G6.4; ни один критерий отката §B.3 не сработал; 7 успешных ночных бэкапов | точно и пороги |
-| **G6.12** догоняние | `go run ./tools/upstreamdiff --from v1.2.1 --to v1.3.0 --out out/p6/upstream` и `go run ./tools/schemagate -rehearse-overlay v1.2.1..v1.3.0` | upstream в `reference/` | 3 ревизии найдены и классифицированы, 0 неотнесённых файлов (или в `unmapped` с причиной); дамп после наложения = снапшот 1.3.0; повторный старт — 0 файлов | точно |
+| **G6.1** tools | `make gate-p6-tools` (= `go test ./cmd/hsshadow/... ./internal/shadow/... ./internal/admin/... ./internal/harness/... ./tools/... -count=1 -race`; `python -I tools/judge/pairwise.py --selftest`; `systemd-analyze verify deploy/familyclaw/units/*`; `shellcheck deploy/familyclaw/*.sh`; `deploy/familyclaw/test/run-in-container.sh --fake-systemctl`) — all CLOUD-OK, without network and keys (the judge — on the cache) | code and units | all commands — exit 0 | exact |
+| **G6.2** handover | `go run ./tools/hshandover --all --profile exact --out out/p6/handover` | scenarios H1–H8, the phase-0 corpus, `hsreplay` recordings | the "with a process switch" dump = the dump of the Python→Python reference with the same stop/crash for every scenario in both directions; 0 `replay` misses; invariants 0; status transitions ⊆ 07 §6; H5′ is resolved by `decommission-worker` | dumps — exact (`hsdump` policy); transitions — as a set |
+| **G6.3** backups | `scripts/p6/backup-xcompat.sh --source synthetic` (CLOUD-OK) and `--source familyclaw-copy` (MAC-ONLY, in P6.12) | synthetic DB, familyclaw copy | 4 directions: `hsdump` of the restored DB = of the source; the sequences' `last_value` are equal; manifests are equal as JSON without `created_at`; an extra column — skipped by both, a changed type — the same error | exact; manifest — as JSON |
+| **G6.4** memory | `go run ./tools/hsload check out/p6/mem` and `hsshadow report --metric M8 --since T0` | P6.1; the shadow sampler | load: VmHWM ≤ 256 MB, idle RSS ≤ 100 MB, soak slope ≤ 2 MB/h; shadow: Go VmHWM ≤ 256 MB, median RSS ≤ 100 MB, slope ≤ 5 MB/day. Idle RSS against the 30–60 MB target — in the report (not a condition) | thresholds |
+| **G6.5** rehearsal | `deploy/familyclaw/rehearse.sh` (MAC-ONLY, a VM with real systemd) and `hsrun recall-compare --profile recall-E2` on the copy's dump | familyclaw copy | all steps of Appendix B; after every switch, the top-10 of the old and new server on the query set: `p5(overlap) ≥ min(p5(C0), 0.95)` (without the `d7-impact.json` queries, if Q3 ≠ "yes"); offline E2 — all mismatch counters 0; invariants 0; Python after rollback — 0 `Running upgrade`; downtime ≤ 60 s, 0 Hermes 502 responses | live responses — as top-10 sets; E2 — exact (the patched phase-3 reference); downtime — threshold |
+| **G6.6** shadow compatibility (dropped D14) | `hsshadow report --gate compat --since T0 --resolved harness/shadow/resolved.yaml` | logs ≥ 14 days from T0; the "clean" window — from the last rollout that touched the HTTP layer, the queue or the worker | M1: `proxy_errors = 0`, `mirror_dropped = 0` outside kill-switch periods, switch ≤ 5% of the time; M2/M3 over the whole time since T0: every mismatch of status, key set, Go 5xx or timeout is either absent or resolved (`resolved.yaml` → a commit with a regression test or a `docs/deviations.md` row); M2/M3 in the clean window: 100% match of statuses, key sets and terminal statuses, 0 5xx responses and 0 timeouts from Go, window ≥ 7 days and ≥ 50 mirrored Hermes requests + ≥ 500 synthetic; M4: `retain-extraction` and `embeddings` ≥ `min(0.99, H − 0.01)`, every miss classified (bug fixed or a deviation row); M7: `hs_go` — 0 rows every night in the `always` set and in `quiescent` when it ran, ≥ 10 nights with `quiescent` run; the `User-Agent` of all Hermes requests = `hindsight-hermes/1.2.4` | statuses and keys — exact; keys — as sets; shares — thresholds |
+| **G6.7** recall top-10 (dropped D14) | `hsshadow report --gate recall --since <last rollout of recall/retain/consolidation>` | R0: the whole query set on `hs_go`/`hs_py` at T0 before any write; R1: all comparisons after T0 (mirror of organic traffic with a non-empty response from at least one side + synthetic) | R0: `p5(overlap) ≥ min(p5(C0), 0.95)` and `mean ≥ mean(C0) − 0.01`, n ≥ 100. R1 (without `unsynced`): n ≥ max(300, `n_R1`) "not both empty" pairs; for every "retained since the snapshot" stratum `p5(overlap) ≥ min(p5(C1_stratum), 0.95)`; the lower bound of the 95% bootstrap interval of `mean(S) − mean(C1)`, weighted by strata, ≥ −0.02 (or the margin derived in P6.11 item 4 and accepted by the user in P6.16); the share of "one empty, the other not" ≤ the share in `C1` + 0.01 | statistical (quantiles, bootstrap 10 000, fixed seed); facts — as top-10 sets |
+| **G6.8** reflect (dropped D14) | `hsshadow report --gate reflect` (P6.8 verdicts) | ≥ max(300, `n_G68`) (question, day) pairs from ≥ 150 questions after the last reflect/recall rollout, without `unsynced` | the upper bound of the 95% clustered bootstrap interval of `d` ≤ 0.10 (or the margin from P6.11 item 4 accepted by the user); the `J0` control interval contains 0; non-200 Go responses = 0 | statistical (non-inferiority; power ≥ 80% at `d = 0` checked in P6.11) |
+| **G6.9** offline quality | `scripts/p6/quality-gate.sh` | P6.15, phase-0 baselines | SciFact (the `seed-then-recall` runner, 5 separate seedings): Go's median over 5 ≥ Python's min over 5 on the same seedings (nDCG@10, MAP@10, Recall@10 — each); recall cases: the set passed by Go ⊇ the set of cases passed by Python **in all** runs (P0.25b and P6.15); AMB LoCoMo and LongMemEval (Go and Python anew in one window): Go's accuracy ≥ the lower bound of Python's 95% CI for this window; judged evals `retain`, `consolidation` (and `reflect`, only if Go has `/transfer/import`): Go's mean over 3 ≥ Python's min over 3 on the same day; `evals/hermes` is not included (DV6-13) | statistical; recall cases — as a set |
+| **G6.10** cutover (dropped D14) | `deploy/familyclaw/cutover.sh` (MAC-ONLY) | prod | all §B.2 checks: offline `recall-compare --profile recall-E2` on the cutover day's dump — all counters 0 (B.2 item 0); `hold` on before the drain and released after item 7; backups readable; queue empty before Python stops; Go's `GET /v1/version` and `/version` = 200 with `api_version` "1.3.0"; query set — top-10 of Go and Python (a minute before the stop): `p5(overlap) ≥ min(p5(C0), 0.95)`, without the `d7-impact.json` queries if Q3 ≠ "yes"; the canonical schema dump before and after = `schema-pre.sql` (including after the canary is deleted); a Hermes-shaped canary retain → `completed` ≤ 120 s, the `hs-canary` bank's queue is empty before `DELETE`; invariants 0 | E2 — exact (one DB, patched reference); live responses — as top-10 sets; the rest — thresholds |
+| **G6.11** reverse shadow (dropped D14) | `scripts/p6/gate.sh post-cutover` | 7 days after G6.10 | Go primary has 0 5xx responses; prod invariants 0 rows every night; M2/M3 as G6.6 (Go — primary, twin — mirror); M8 as G6.4; not a single §B.3 rollback criterion fired; 7 successful nightly backups | exact and thresholds |
+| **G6.12** catch-up | `go run ./tools/upstreamdiff --from v1.2.1 --to v1.3.0 --out out/p6/upstream` and `go run ./tools/schemagate -rehearse-overlay v1.2.1..v1.3.0` | upstream in `reference/` | 3 revisions found and classified, 0 unassigned files (or in `unmapped` with a reason); the dump after the overlay = the 1.3.0 snapshot; a repeated start — 0 files | exact |
 
-Что **не** является воротами: абсолютные пороги upstream для BEIR (13 §4.1), RSS ≤ 60 MB (цель брифа, не
-подтверждена замером), время до терминального статуса операций, RBO/τ, M9, доля пар `unsynced`, правило FC-1
-(пока P6.11 п.6 его не подтвердит).
+What is **not** a gate: the absolute upstream thresholds for BEIR (13 §4.1), RSS ≤ 60 MB (the brief's target, not
+confirmed by measurement), time to terminal operation status, RBO/τ, M9, the share of `unsynced` pairs, the FC-1 rule
+(until P6.11 item 6 confirms it).
 
-## 6. Отклонения, которые фаза ожидает записать
+## 6. Deviations the phase expects to record
 
-**D14:** DV6-01…DV6-05, DV6-14, DV6-15 сняты вместе с тенью; DV6-07 и DV6-11 до удаления Python заменяются
-строками DF-DV (§0.8).
+**D14:** DV6-01…DV6-05, DV6-14, DV6-15 are dropped together with the shadow; DV6-07 and DV6-11 are replaced until Python is removed by
+DF-DV rows (§0.8).
 
-Строки в `docs/deviations.md` появляются до того, как ворота их принимают (D12). Разделы: «Shadow» (только
-стенд тени, на поведение сервера не влияют), «Operations» (развёртывание), «Server» (поведение Go).
+Rows appear in `docs/deviations.md` before the gates accept them (D12). Sections: "Shadow" (shadow
+harness only, they do not affect server behaviour), "Operations" (deployment), "Server" (Go behaviour).
 
-| # | Раздел | Оригинал / прод | В фазе 6 | Причина | Чем закреплено |
+| # | Section | Original / prod | In phase 6 | Reason | Pinned by |
 |---|---|---|---|---|---|
-| DV6-01 | Shadow | Hermes ходит в `127.0.0.1:8888` | `api_url` → прокси `:8890` на время тени и обратной тени | зеркалирование без форка плагина (§1.3) | G6.6 M1 |
-| DV6-02 | Shadow | эмбеддинги провайдером `openrouter` | у двойника и теневого Go — `openai` + base URL `hsreplay` (как H-1 фазы 0) | `openrouter` не перенаправляется (14 §7.1) | P6.10, G6.6 M4 |
-| DV6-03 | Shadow | ключ LLM-запроса без нормализации | в режиме `tee` время замаскировано в ключе | двойник и Go берут время независимо (14 §7.3) | P6.5 |
-| DV6-04 | Shadow | — | теневые Go и двойник на копиях БД (`hs_go`, `hs_py`), а не на прод-БД | одновременная работа на одной БД запрещена (03 §4; 07 F6) | `shadow-up.sh` проверка порта 5433 |
-| DV6-05 | Shadow | prod-Python: все ~205 локалей dateparser | двойник и Go: `QUERY_ANALYZER_LANGUAGES=en,ru,de` (пока нет ответа на Q3) | D7; сравнение «яблоки с яблоками»; эффект меряется на одном снапшоте (P6.11 п.5) | G6.7, `d7-same-snapshot.json` |
-| DV6-06 | Shadow (если нужно) | SciFact и recall-кейсы грузятся через `/transfer/import` внутри теста | свой раннер `seed-then-recall.py`: 5 отдельных засевов Python с `--keep-banks`, recall-часть против Python и Go на одном засеве | transfer вне объёма (D9; 13 §4.1); evals импортируют банк внутри теста | G6.9 |
-| DV6-07 | Operations | один процесс, worker id = hostname (07 §0) | Go-prod использует тот же worker id; `Conflicts=hindsight.service` исключает одновременную работу | откат после падения: восстановление при старте возвращает «свои» строки (07 §5, H5) | G6.2 H5/H5′ |
-| DV6-08 | Server (если P6.0 найдёт) | Python принимает `RERANKER_PROVIDER=flashrank` и игнорирует при выключенном реранкере | Go принимает значение и игнорирует; включение реранкера с `flashrank` — ошибка старта | локальные модели вне объёма (D9), прод-env не меняем | P6.0 `check-config` |
-| DV6-09 | Server | `hindsight-admin backup`: zip и манифест Python | Go пишет тот же формат; байты zip (время записей, сжатие) и `created_at` различаются | совместимость определена содержимым (12 §8.1) | G6.3 |
-| DV6-10 | Server | только ревизии alembic до `kbtok1a2b3c4` (D8) | после догоняния Go применяет ручной SQL поверх снапшота и принимает новую голову (пересмотр D8 — Приложение A п.10) | цикл догоняния (03 §9) | G6.12, затем дамп-равенство с Python той же версии |
-| DV6-11 | Operations | pg0 стартует и останавливается вместе с Python (03 §4) | Go делает то же через `PG0_EXECUTABLE` (копия бинаря из venv); при откате Python снова владеет pg0 | непрерывность при переключении | G6.5, G6.10 |
-| DV6-12 | Server (если найдётся) | память процесса и семейства `/metrics` Python (`python_*`, `process_*`, 17 §4) | у Go свои | никто не читает `/metrics` (17 F7) | — |
-| DV6-13 | Shadow | ворота качества включают все судимые evals | `evals/reflect` — только при `/transfer/import` в Go; `evals/hermes` исключён (гонит плагин 2.0.0 из checkout, нужен логин Hermes и Docker) | банки reflect-evals грузятся импортом; плагин прода — 1.2.4 | G6.9; качество reflect — G6.8 |
-| DV6-14 | Shadow | эталон записей фаз 0–5 — с патчами D5 (`PYTHONHASHSEED=0`, RP-3 и др.) | двойник, `py-a`/`py-b` и Python в живых сверках переключения — непатченный прод-Python без `PYTHONHASHSEED` | калибровка и сравнение должны отражать прод; точный порядок проверяется офлайн E2 (фаза 3) | P6.11, G6.5, G6.10 |
-| DV6-15 | Operations | Hermes ходит в сервер без посредника | при переключении и откате прокси держит запросы (`hsshadow hold`, ≤ 50 с, затем 503 + `Retry-After`) | заморозка входа: дренаж и снимок ответов не должны меняться до сверки (B.2) | G6.5, G6.10 |
+| DV6-01 | Shadow | Hermes talks to `127.0.0.1:8888` | `api_url` → proxy `:8890` for the duration of the shadow and the reverse shadow | mirroring without forking the plugin (§1.3) | G6.6 M1 |
+| DV6-02 | Shadow | embeddings via the `openrouter` provider | the twin and the shadow Go use `openai` + the `hsreplay` base URL (as phase-0 H-1) | `openrouter` is not redirected (14 §7.1) | P6.10, G6.6 M4 |
+| DV6-03 | Shadow | the LLM request key without normalization | in `tee` mode time is masked in the key | the twin and Go take time independently (14 §7.3) | P6.5 |
+| DV6-04 | Shadow | — | the shadow Go and the twin run on DB copies (`hs_go`, `hs_py`), not on the prod DB | running at the same time on one DB is forbidden (03 §4; 07 F6) | `shadow-up.sh` port 5433 check |
+| DV6-05 | Shadow | prod-Python: all ~205 dateparser locales | twin and Go: `QUERY_ANALYZER_LANGUAGES=en,ru,de` (until Q3 is answered) | D7; an apples-to-apples comparison; the effect is measured on one snapshot (P6.11 item 5) | G6.7, `d7-same-snapshot.json` |
+| DV6-06 | Shadow (if needed) | SciFact and recall cases are loaded via `/transfer/import` inside the test | our own runner `seed-then-recall.py`: 5 separate Python seedings with `--keep-banks`, the recall part against Python and Go on the same seeding | transfer is out of scope (D9; 13 §4.1); the evals import the bank inside the test | G6.9 |
+| DV6-07 | Operations | one process, worker id = hostname (07 §0) | Go-prod uses the same worker id; `Conflicts=hindsight.service` rules out running at the same time | rollback after a crash: recovery at startup returns "its own" rows (07 §5, H5) | G6.2 H5/H5′ |
+| DV6-08 | Server (if P6.0 finds it) | Python accepts `RERANKER_PROVIDER=flashrank` and ignores it with the reranker off | Go accepts the value and ignores it; enabling the reranker with `flashrank` is a startup error | local models are out of scope (D9), we do not change the prod env | P6.0 `check-config` |
+| DV6-09 | Server | `hindsight-admin backup`: Python's zip and manifest | Go writes the same format; the zip bytes (entry times, compression) and `created_at` differ | compatibility is defined by content (12 §8.1) | G6.3 |
+| DV6-10 | Server | only alembic revisions up to `kbtok1a2b3c4` (D8) | after catch-up Go applies hand-written SQL on top of the snapshot and accepts the new head (revision of D8 — Appendix A item 10) | catch-up cycle (03 §9) | G6.12, then dump equality with Python of the same version |
+| DV6-11 | Operations | pg0 starts and stops together with Python (03 §4) | Go does the same via `PG0_EXECUTABLE` (a copy of the binary from the venv); on rollback Python owns pg0 again | continuity across the cutover | G6.5, G6.10 |
+| DV6-12 | Server (if found) | process memory and Python's `/metrics` families (`python_*`, `process_*`, 17 §4) | Go has its own | nobody reads `/metrics` (17 F7) | — |
+| DV6-13 | Shadow | the quality gate includes all judged evals | `evals/reflect` — only with `/transfer/import` in Go; `evals/hermes` excluded (runs plugin 2.0.0 from the checkout, needs a Hermes login and Docker) | the reflect-eval banks are loaded by import; the prod plugin is 1.2.4 | G6.9; reflect quality — G6.8 |
+| DV6-14 | Shadow | the reference for the phase 0–5 recordings is with the D5 patches (`PYTHONHASHSEED=0`, RP-3 etc.) | the twin, `py-a`/`py-b` and Python in the live cutover checks are unpatched prod-Python without `PYTHONHASHSEED` | calibration and comparison must reflect prod; exact order is checked offline by E2 (phase 3) | P6.11, G6.5, G6.10 |
+| DV6-15 | Operations | Hermes talks to the server without an intermediary | during cutover and rollback the proxy holds requests (`hsshadow hold`, ≤ 50 s, then 503 + `Retry-After`) | input freeze: the drain and the response snapshot must not change before the comparison (B.2) | G6.5, G6.10 |
 
-Кандидаты на исправление (D12; по умолчанию повторяем, пользователь решает после переключения): FC-1
-семантические самоссылки (17 F4), находки очереди F1–F12 (07 §11), lost-source гонка консолидации (06 §12 R4).
-Тень их не «чинит»; если Go их уже исправил по решению прошлых фаз, расхождение видно в M3/M7 и должно ссылаться
-на соответствующую строку.
+Fix candidates (D12; by default we reproduce, the user decides after the cutover): FC-1
+semantic self-links (17 F4), queue findings F1–F12 (07 §11), the consolidation lost-source race (06 §12 R4).
+The shadow does not "fix" them; if Go has already fixed them by a decision of earlier phases, the mismatch shows in M3/M7 and must refer
+to the corresponding row.
 
-## 7. Риски и запасные пути
+## 7. Risks and fallbacks
 
-**D14:** риски гибрида — §0.7. R1, R4, R10, R11, R13, R16 относились к тени и сняты.
+**D14:** hybrid risks — §0.7. R1, R4, R10, R11, R13, R16 concerned the shadow and are dropped.
 
-| # | Риск | Вероятность / влияние | Признак | Запасной путь |
+| # | Risk | Probability / impact | Sign | Fallback |
 |---|---|---|---|---|
-| R1 | Органика не даёт выборки (17 F6: пустые cron-recall, 0 reflect, retain раз в несколько дней) | высокая / ворота недостижимы | счётчики G6.7/G6.8 не растут | заложено: синтетика P6.6 и двойник; при нехватке — увеличить темп в `schedule.yaml` (стоимость LLM, Q2) |
-| R2 | Память хоста 4 GB: двойник (≈460 MB) + pg0 тени + Go + прокси рядом с prod-Python и pg0 (17 F10) | средняя / OOM задевает прод | `MemAvailable < 500 MB`, `oom-kill` в журнале | `MemoryMax`, `OOMScoreAdjust=500` у теневых юнитов, пулы БД ≤ 8 соединений, выключатель P6.10; вариант B — двойник и теневой Go на Mac/облаке, прокси зеркалит по tailscale (Mac не всегда включён — тень с пропусками) |
-| R3 | Прокси — новая точка отказа в пути Hermes | низкая / Hermes без памяти | `/healthz` не отвечает, рост `proxy_errors` | `Restart=always`; `shadow-down.sh --bypass` возвращает `api_url` за один шаг; прокси не содержит логики сравнения на горячем пути |
-| R4 | Живая LLM делает расхождения неинформативными | средняя / слабые ворота | `C1` широкое, M4 низкое у самого Python | режим `tee` (P6.5); если `H` для retain-extraction у Python < 0.9 — искать источник недетерминизма в промпте (время, порядок) и добавить маску; крайний случай — ворота R1 только на «same snapshot» + офлайн-качество |
-| R5 | pg0 при переключении: Python, запустивший pg0, останавливает его при выходе (03 §4) | средняя / Go не стартует | `CannotConnectNowError`/connection refused после стопа Python | Go стартует pg0 сам (`pg0` URL, phase-1 P1.11, `PG0_EXECUTABLE`); репетиция G6.5; запасной путь — отдельный юнит `hindsight-pg0.service` (вопрос phase-1 В4) |
-| R6 | Прод-env не принимается Go (`flashrank`, `openrouter`-эмбеддинги, неизвестные ключи) | средняя / переключение невозможно | P6.0 `check-config` ≠ 0 | принять-и-игнорировать (DV6-08) или правка env по решению пользователя |
-| R7 | Hermes обновит плагин до 2.0.0 посреди тени (вышел 2026-11-26) | неизвестна / другая поверхность | `User-Agent` ≠ `hindsight-hermes/1.2.4` | стоп тени, вопрос Q7; поверхность 2.0.0 не исследована |
-| R8 | Откат ломается на строках, записанных Go (payload очереди, `result_metadata`, `retain_params`) | низкая после G6.2 / потеря данных | Python-воркер падает на задаче после отката | G6.2 до прода; ранбук: дренаж очереди перед каждой сменой; `pg_dump` до переключения |
-| R9 | `fsync=off` у pg0 и нет бэкапов (03 §12, 17 §1) | низкая / потеря БД | — | P6.9 ночной `pg_dump` с проверкой — **до** подъёма тени |
-| R10 | Судья шумит или предвзят к позиции | средняя / ложный вердикт | интервал `J0` не содержит 0 | два порядка, температура 0, кэш; при провале контроля — другая модель судьи или 3 судьи большинством |
-| R11 | Теневой сервер по ошибке подключён к прод-БД | низкая / запись в прод | `inet_server_port() = 5432` у теневого юнита | проверка в `shadow-up.sh` и в `status.sh`; отдельные БД `hs_go`/`hs_py` на порту 5433 |
-| R12 | Стоимость догоняния выше брифа в 5–10 раз (§3.1) | высокая / порт отстаёт от upstream | очередь «перенести» растёт | политика триажа (Приложение A п.5, Q8); прод остаётся на 1.3.0-паритете, пока перенос не нужен |
-| R13 | Исправления по итогам тени затрагивают фазы 2–5 и сбрасывают выборку качества | средняя / удлинение тени | частые выкаты | резерв 4 агент-дня; выкаты пачками раз в 3–4 дня |
-| R14 | Архитектура familyclaw не та, под которую собирали | низкая | `uname -m` в P6.0 | `GOOS=linux GOARCH=<arch>` в `install.sh` |
-| R15 | У `openclaw` нет root/sudo: системные юниты не поставить, `hindsight.service` не остановить | средняя / тень и переключение невозможны | P6.0 `sudo -n true` ≠ 0 | Q10: пользователь запускает `install-root.sh` сам; вариант user-юнитов с linger (без `Conflicts=` против системного юнита и, возможно, без лимитов памяти) |
-| R16 | Ворота качества недостижимы по мощности: шум reflect (температура 0.9) и перекрытия шире отступов | средняя / ложный красный | P6.11 п.4: выведенное n не набирается за 14 суток | больше суток тени, больше вопросов (стоимость, Q2) или более широкий отступ — решение пользователя в P6.16 |
+| R1 | Organic traffic gives no sample (17 F6: empty cron recalls, 0 reflects, a retain every few days) | high / gates unreachable | the G6.7/G6.8 counters do not grow | built in: P6.6 synthetic load and the twin; if not enough — raise the rate in `schedule.yaml` (LLM cost, Q2) |
+| R2 | Host memory 4 GB: the twin (≈460 MB) + shadow pg0 + Go + proxy next to prod-Python and pg0 (17 F10) | medium / OOM hits prod | `MemAvailable < 500 MB`, `oom-kill` in the log | `MemoryMax`, `OOMScoreAdjust=500` on the shadow units, DB pools ≤ 8 connections, the P6.10 switch; variant B — the twin and shadow Go on the Mac/cloud, the proxy mirrors over tailscale (the Mac is not always on — a shadow with gaps) |
+| R3 | The proxy is a new point of failure in the Hermes path | low / Hermes without memory | `/healthz` does not answer, `proxy_errors` grows | `Restart=always`; `shadow-down.sh --bypass` restores `api_url` in one step; the proxy has no comparison logic on the hot path |
+| R4 | A live LLM makes mismatches uninformative | medium / weak gates | `C1` wide, M4 low for Python itself | `tee` mode (P6.5); if `H` for retain-extraction on Python is < 0.9 — look for the source of non-determinism in the prompt (time, order) and add a mask; the extreme case — gate R1 only on "same snapshot" + offline quality |
+| R5 | pg0 at cutover: the Python that started pg0 stops it on exit (03 §4) | medium / Go does not start | `CannotConnectNowError`/connection refused after Python stops | Go starts pg0 itself (`pg0` URL, phase-1 P1.11, `PG0_EXECUTABLE`); rehearsal G6.5; fallback — a separate `hindsight-pg0.service` unit (phase-1 question Q4) |
+| R6 | Go does not accept the prod env (`flashrank`, `openrouter` embeddings, unknown keys) | medium / cutover impossible | P6.0 `check-config` ≠ 0 | accept-and-ignore (DV6-08) or an env edit by the user's decision |
+| R7 | Hermes updates the plugin to 2.0.0 in the middle of the shadow (released 2026-11-26) | unknown / a different surface | `User-Agent` ≠ `hindsight-hermes/1.2.4` | stop the shadow, question Q7; the 2.0.0 surface has not been researched |
+| R8 | Rollback breaks on rows written by Go (queue payload, `result_metadata`, `retain_params`) | low after G6.2 / data loss | the Python worker fails on a task after rollback | G6.2 before prod; runbook: drain the queue before every switch; `pg_dump` before the cutover |
+| R9 | `fsync=off` on pg0 and no backups (03 §12, 17 §1) | low / DB loss | — | P6.9 nightly `pg_dump` with a check — **before** the shadow is brought up |
+| R10 | The judge is noisy or biased by position | medium / false verdict | the `J0` interval does not contain 0 | two orders, temperature 0, cache; if the control fails — another judge model or 3 judges by majority |
+| R11 | A shadow server is connected to the prod DB by mistake | low / writes to prod | `inet_server_port() = 5432` on a shadow unit | check in `shadow-up.sh` and in `status.sh`; separate DBs `hs_go`/`hs_py` on port 5433 |
+| R12 | Catch-up costs 5–10 times more than the brief (§3.1) | high / the port lags upstream | the "port" queue grows | triage policy (Appendix A item 5, Q8); prod stays at 1.3.0 parity until porting is needed |
+| R13 | Fixes following the shadow touch phases 2–5 and reset the quality sample | medium / a longer shadow | frequent rollouts | reserve of 4 agent-days; rollouts in batches every 3–4 days |
+| R14 | The familyclaw architecture is not the one we built for | low | `uname -m` in P6.0 | `GOOS=linux GOARCH=<arch>` in `install.sh` |
+| R15 | `openclaw` has no root/sudo: system units cannot be installed, `hindsight.service` cannot be stopped | medium / shadow and cutover impossible | P6.0 `sudo -n true` ≠ 0 | Q10: the user runs `install-root.sh` themselves; the user-unit variant with linger (without `Conflicts=` against the system unit and possibly without memory limits) |
+| R16 | The quality gates are unreachable by power: reflect noise (temperature 0.9) and overlaps wider than the margins | medium / false red | P6.11 item 4: the derived n cannot be collected in 14 days | more shadow days, more questions (cost, Q2) or a wider margin — the user's decision in P6.16 |
 
-## 8. Вопросы к пользователю
+## 8. Questions for the user
 
-**D14:** Q1 снят (тени нет, гибрид на familyclaw одобрен 2026-12-09); Q2 — только живой смоук G6.D2 в общем
-бюджете и офлайн-evals P6.15; Q4 — окно каждого выката поезда; Q6 для выката не важен (фолбэк).
+**D14:** Q1 dropped (no shadow, the hybrid on familyclaw approved 2026-12-09); Q2 — only the G6.D2 live smoke test within the shared
+budget and the P6.15 offline evals; Q4 — the window of every train rollout; Q6 does not matter for the rollout (fallback).
 
-Только то, что меняет работу. До ответа сессия идёт по умолчанию в скобках.
+Only what changes the work. Until an answer, the session follows the default in brackets.
 
-1. **Q1. Тень на самом familyclaw.** Можно ли поставить прокси в путь Hermes (смена `api_url` в
-   `~/.hermes/hindsight/config.json` и, если нужно, рестарт Hermes) и запустить рядом двойник Python, теневой Go и
-   второй экземпляр pg0 (+≈0.8–1 GB RAM из свободных ≈2 GB, с выключателем)? (По умолчанию: да. Иначе — вариант B
-   из R2: тень на Mac, только пока он включён.)
-2. **Q2. Расходы и ключи.** Отдельный ключ OpenRouter для тени и бюджет на синтетику (темп retain и объём
-   reflect выводит P6.11 из расчёта мощности — ≥ 300 пар reflect и ≥ 300 recall-пар за окно; с `tee` — примерно
-   одна оплата на двоих; сумму P6.11 считает по `recording-cost.json` фазы 0), на 48-часовую калибровку P6.11 и на
-   офлайн-evals (AMB заново для Go **и** Python в одном окне, судимые evals: десятки долларов); ключ Gemini для судьи. Можно ли дать
-   ключи облачной сессии секретами (тогда P6.11, P6.15 — CLOUD-OK)? (По умолчанию: отдельный ключ с лимитом, ключи
-   только на Mac.)
-3. **Q3 (D7, из фазы 3 Q1).** Переводить ли прод на `QUERY_ANALYZER_LANGUAGES=en,ru,de` до переключения? Число
-   запросов, где это меняет ответ, покажут `out/p3/d7-impact.json` и прогон на одном снапшоте
-   `out/p6/d7-same-snapshot.json` (P6.11 п.5); M9 — только справочно. Без перевода переключение — тоже смена
-   поведения на этих запросах. (По умолчанию: решение после P6.11, до P6.16.)
-   **Ответ: да, сделано 2026-12-04** (familyclaw с 16:31 UTC работает с `en,ru,de`, 17 §1; H-2): прод-Python,
-   двойник и Go разбирают даты одинаково, условия «если Q3 ≠ «да»» ниже не срабатывают.
-4. **Q4. Окно и согласие на переключение.** Переключение (P6.17) — только после «да» на отчёт P6.16. Допустим ли
-   простой ≈1 мин и канареечный retain в отдельный банк `hs-canary` в прод-БД (банк удаляется сразу)? (По
-   умолчанию: да на оба, окно — днём по Берлину.)
-5. **Q5. Окно отката.** Сколько держать прод-Python (venv, юнит, env) отключённым, но готовым? (По умолчанию:
-   30 дней и до первого цикла догоняния, меняющего схему.)
-6. **Q6. Кто ещё ходит в сервер.** Используется ли MCP на `/mcp` (включён, без токена, 17 F2) или другие клиенты,
-   кроме Hermes? Если нет — переключение можно делать после прод-пути фаз 4–5, не дожидаясь MCP/mental models/pages.
-   (По умолчанию: ждём фазу 5 целиком.)
-7. **Q7. Плагин Hermes.** Зафиксировать 1.2.4 на время тени (отключить автообновление, если оно есть)? Планируется
-   ли переход на 2.0.0? (По умолчанию: зафиксировать; 2.0.0 — отдельная задача после фазы.)
-8. **Q8. Политика догоняния.** Полный паритет каждый месяц (по замеру ≈10–20 агент-дней/месяц) или триаж
-   (0.5–1 день/месяц) с переносом только исправлений прод-пути, промптов и обязательных миграций? Обновлять ли
-   Python для отката синхронно с Go? (По умолчанию: триаж; Python отката обновляется вместе с любой миграцией схемы.)
-9. **Q9. Куда сообщать о сбоях.** Ночные инварианты/бэкапы и критерии отката пишут в журнал и `$STATE/alerts/`.
-   Нужна ли доставка (например, сообщение через cron Hermes)? (По умолчанию: только файлы + ежедневный отчёт.)
-10. **Q10. Права root на familyclaw.** Для системных юнитов, остановки/отключения `hindsight.service`,
-   `MemoryMax`/`OOMScoreAdjust` и рестарта Hermes нужен root. Дать ли `openclaw` sudo (можно ограниченный
-   `systemctl` для перечисленных юнитов), или вы сами запускаете подготовленный `deploy/familyclaw/install-root.sh`
-   (установка юнитов, `stop-python`/`start-python` при переключении и откате)? Вариант без root — user-юниты с
-   linger, но тогда `Conflicts=` против системного `hindsight.service` и лимиты памяти могут не работать. (По
-   умолчанию: вы запускаете `install-root.sh`; ответ P6.0 решает, нужен ли он.)
+1. **Q1. Shadow on familyclaw itself.** May the proxy be put in the Hermes path (changing `api_url` in
+   `~/.hermes/hindsight/config.json` and, if needed, restarting Hermes) and a Python twin, a shadow Go and
+   a second pg0 instance be run next to it (+≈0.8–1 GB RAM out of the free ≈2 GB, with a kill switch)? (Default: yes. Otherwise — variant B
+   from R2: shadow on the Mac, only while it is on.)
+2. **Q2. Costs and keys.** A separate OpenRouter key for the shadow and a budget for synthetic load (the retain rate and the reflect
+   volume are derived by P6.11 from the power calculation — ≥ 300 reflect pairs and ≥ 300 recall pairs per window; with `tee` — roughly
+   one payment for the two; P6.11 computes the sum from phase 0's `recording-cost.json`), for the 48-hour P6.11 calibration and for
+   the offline evals (AMB anew for Go **and** Python in one window, judged evals: tens of dollars); a Gemini key for the judge. May
+   the keys be given to a cloud session as secrets (then P6.11, P6.15 are CLOUD-OK)? (Default: a separate key with a limit, keys
+   only on the Mac.)
+3. **Q3 (D7, from phase 3 Q1).** Should prod be switched to `QUERY_ANALYZER_LANGUAGES=en,ru,de` before the cutover? The number of
+   queries where this changes the response will be shown by `out/p3/d7-impact.json` and the single-snapshot run
+   `out/p6/d7-same-snapshot.json` (P6.11 item 5); M9 is for reference only. Without the switch, the cutover is also a change of
+   behaviour on these queries. (Default: decide after P6.11, before P6.16.)
+   **Answer: yes, done 2026-12-04** (familyclaw has run with `en,ru,de` since 16:31 UTC, 17 §1; H-2): prod-Python,
+   the twin and Go parse dates the same way, the "if Q3 ≠ "yes"" conditions below do not fire.
+4. **Q4. Window and consent for the cutover.** The cutover (P6.17) happens only after a "yes" on the P6.16 report. Is
+   ≈1 min of downtime and a canary retain into a separate bank `hs-canary` in the prod DB acceptable (the bank is deleted right away)? (Default:
+   yes to both, the window — daytime Berlin time.)
+5. **Q5. Rollback window.** How long to keep prod-Python (venv, unit, env) disabled but ready? (Default:
+   30 days and until the first catch-up cycle that changes the schema.)
+6. **Q6. Who else talks to the server.** Is MCP on `/mcp` used (enabled, without a token, 17 F2), or other clients
+   besides Hermes? If not — the cutover can be done after the prod path of phases 4–5, without waiting for MCP/mental models/pages.
+   (Default: we wait for all of phase 5.)
+7. **Q7. Hermes plugin.** Pin 1.2.4 for the duration of the shadow (disable auto-update, if there is one)? Is a move to
+   2.0.0 planned? (Default: pin; 2.0.0 is a separate task after the phase.)
+8. **Q8. Catch-up policy.** Full parity every month (≈10–20 agent-days/month per the measurement) or triage
+   (0.5–1 day/month) porting only prod-path fixes, prompts and mandatory migrations? Should
+   the rollback Python be updated in sync with Go? (Default: triage; the rollback Python is updated together with any schema migration.)
+9. **Q9. Where to report failures.** Nightly invariants/backups and rollback criteria write to the log and `$STATE/alerts/`.
+   Is delivery needed (for example, a message via Hermes cron)? (Default: files only + the daily report.)
+10. **Q10. Root permissions on familyclaw.** System units, stopping/disabling `hindsight.service`,
+   `MemoryMax`/`OOMScoreAdjust` and restarting Hermes need root. Should `openclaw` get sudo (a restricted
+   `systemctl` for the listed units is possible), or do you run the prepared `deploy/familyclaw/install-root.sh` yourself
+   (installing units, `stop-python`/`start-python` at cutover and rollback)? The variant without root is user units with
+   linger, but then `Conflicts=` against the system `hindsight.service` and memory limits may not work. (Default:
+   you run `install-root.sh`; the P6.0 answer decides whether it is needed.)
 
-## 9. Стартовый промпт для автономной сессии
+## 9. Starter prompt for an autonomous session
 
-**D14:** промпт ниже — для прежней редакции. Часть B теперь — DF-волна, поезд и удаление Python (§0); задачи со
-статусом «снята» в §0.3 не выполняются.
+**D14:** the prompt below is for the previous revision. Part B is now the DF wave, the train and removing Python (§0); the tasks with
+status "dropped" in §0.3 are not executed.
 
 ```
-Ты исполняешь фазу 6 порта Hindsight 1.3.0 на Go: тень на familyclaw, переключение, откат, догоняние upstream.
-План: docs/plan/phase-6-shadow-cutover.md (читай целиком, включая Приложения A и B), решения D1–D12:
-docs/plan/README.md §3, заметки docs/research/NN-*.md (ссылки вида "NN §x"),
-факты прода: docs/research/17-prod-facts.md.
-Порядок: задачи P6.k по графу §4.1; часть A и C — сразу, часть B — только когда вехи §2 закрыты и есть ответы
-на Q1, Q2 и Q10. Для каждой задачи: прочитай указанные разделы, напиши проверку из задачи, затем код, пока проверка
-не зелёная. reference/ не изменяй. Любое принятое расхождение — сначала строка в docs/deviations.md.
-MAC-ONLY задачи (P6.0 п.3, P6.10 тест в systemd, P6.12, P6.13, P6.14, сборка входов P6.16, P6.17, P6.18;
-P6.11/P6.15 без ключей) без доступа к familyclaw
-и ключам не выполняй — отметь в отчёте. На familyclaw: до P6.13 только чтение; P6.17 (переключение) — только после
-явного «да» пользователя на отчёт P6.16. Приватные данные (тела, журналы прокси, записи tee, дампы family) не
-выносить с familyclaw и не коммитить; в отчётах только счётчики и метки.
-Закончив задачу, обнови docs/reports/phase-6.md (задача, команда проверки, результат, строки кода, расход токенов).
-Фаза закрыта, когда scripts/p6/gate.sh all даёт exit 0. В конце — отчёт и стоп.
+You execute phase 6 of the Hindsight 1.3.0 port to Go: shadow on familyclaw, cutover, rollback, upstream catch-up.
+Plan: docs/plan/phase-6-shadow-cutover.md (read it in full, including Appendices A and B), decisions D1–D12:
+docs/plan/README.md §3, notes docs/research/NN-*.md (references like "NN §x"),
+prod facts: docs/research/17-prod-facts.md.
+Order: tasks P6.k per the §4.1 graph; parts A and C — right away, part B — only when the §2 milestones are closed and there are answers
+to Q1, Q2 and Q10. For every task: read the listed sections, write the check from the task, then code until the check
+is green. Do not modify reference/. Any accepted mismatch — first a row in docs/deviations.md.
+MAC-ONLY tasks (P6.0 item 3, P6.10 test in systemd, P6.12, P6.13, P6.14, collecting the P6.16 inputs, P6.17, P6.18;
+P6.11/P6.15 without keys) — do not execute them without access to familyclaw
+and the keys; note it in the report. On familyclaw: read-only until P6.13; P6.17 (cutover) — only after
+an explicit "yes" from the user on the P6.16 report. Private data (bodies, proxy logs, tee records, family dumps) must not
+leave familyclaw and must not be committed; reports contain only counters and labels.
+When a task is done, update docs/reports/phase-6.md (task, check command, result, lines of code, token spend).
+The phase is closed when scripts/p6/gate.sh all gives exit 0. At the end — report and stop.
 ```
 
-## Приложение A. Решения к пересмотру (Decisions to revisit)
+## Appendix A. Decisions to revisit
 
-1. **Бриф, уровень 9: «plugin traffic duplicated to Go, compare recall top-10».** На органике это не работает
-   (17 F6). Предлагаю: зеркало органики — только ворота совместимости (G6.6), качество — синтетика в форме Hermes
-   против Python-двойника (G6.7, G6.8) и офлайн-оценки (G6.9). Двойник обязателен: синтетику нельзя лить в
-   prod-банк, а prod-Python расходится с Go из-за живой LLM и D7.
-2. **Бриф: «recall top-10 match ≥ 95%» и формула фазы 0 `min(p5(P0.23), 0.95)`.** P0.23 калибрует разброс на
-   **одном** снапшоте (HNSW, конкурентность) — это ворота R0. Для разошедшихся БД (после retain и консолидации)
-   разброс Python-vs-Python иной и зависит от `tee`; нужен второй калибратор `C1` (P6.11) и сравнение «не хуже»
-   с отступом, а не фиксированные 95%. Пары «оба пустые» из метрики исключаются, иначе пустые cron-recall (17 F6)
-   надувают совпадение.
-3. **D10, порядок фаз.** Тень можно поднимать после прод-пути фаз 2–5 (G2-prod, M3a, консолидация и ретраи
-   фазы 4, агентный reflect фазы 5), а не после всех ворот фаз 4–5. Переключение ждёт полной фазы 5 только если
-   MCP или другие маршруты кто-то использует (Q6). Это сдвигает начало 3-недельного настенного окна на 2–4 недели
-   раньше.
-4. **D9: «Admin backup/restore/reembed later».** Предлагаю перенести `backup`/`restore`/`decommission-worker(s)`/
-   `worker-status` в фазу 6 (≈1.2k строк, 12 §8.1–§8.2): кросс-совместимость бэкапов и снятие застрявших claim
-   (07 F5) — часть безопасности отката. `reembed` и transfer остаются вне объёма. Альтернатива — пользоваться
-   Python `hindsight-admin` из venv отката, пока он жив (тогда G6.3 сводится к Python→Python, и после удаления
-   venv бэкапов «родным» форматом нет; `pg_dump` остаётся основным бэкапом в любом случае).
-5. **Бриф: «monthly catch-up 1–3 days/month».** Замер §3.1 (233 коммита и +29.4k/−12.6k строк серверного кода за
-   30 дней; 138 коммитов в областях порта; 4 серверных релиза за 3 недели) даёт ≈10–20 агент-дней в месяц на полный
-   паритет. Предлагаю политику триажа: ежемесячно `upstreamdiff` + решение (0.5–1 день), перенос только
-   исправлений прод-пути, изменений промптов (качество) и миграций, без которых нельзя обновить Python отката;
-   полная синхронизация с релизом — по решению пользователя (Q8). Пока Go не принял ни одной миграции, откат на
-   Python 1.3.0 остаётся возможным; любая принятая миграция обязывает обновить Python отката до той же версии и
-   повторить G1.3 (откат схемы) с ней.
-6. **03 §4: «Go and Python must not share one DB unless Go writes nothing».** Уточнение: они не должны работать
-   **одновременно** (совпадение worker id, кэши банков, двойной планировщик), но поочерёдная работа на одной БД —
-   основа переключения и отката и доказывается G6.2. Для одновременной работы (если когда-нибудь понадобится)
-   нужен разный worker id, и тогда «осиротевшие» `processing`-строки снимает только `decommission-worker` (07 F5).
-7. **15 §6: «`/v1/version` → 404».** Неверно (phase-1 Приложение A п.5: prod отвечает 200 на `/v1/version`).
-   Прокси сравнивает пробу версии целиком, поэтому любое расхождение будет видно в G6.6.
-8. **D11 и MAC-ONLY.** Тень по природе MAC-ONLY (SSH и прод), но ≈80% работы фазы (инструменты, handover,
-   бэкапы, калибровка, офлайн-оценки при ключах-секретах) идёт в облаке. Репетиция P6.12 тоже может уйти в облако,
-   если пользователь разрешит вынести туда копию `family` (сейчас — нет: данные вне git и вне Mac/familyclaw).
-9. **Бриф: RSS Go ≈30–60 MB.** Замера нет ни в одной заметке; словарь `o200k_base` в pkoukk/tiktoken-go
-   хранится в памяти (15 §1) и может один занять десятки МБ. Воротами сделан безопасный для хоста предел
-   (VmHWM ≤ 256 MB, простой ≤ 100 MB, без утечек), а 30–60 MB — отчётная цель (P6.1).
-10. **D8: «в Go нет миграций; более старые ревизии — отказ».** P6.20 вводит наложение ручных SQL-миграций: Go при
-   старте применяет недостающие файлы цепочки над `kbtok1a2b3c4` и, значит, принимает БД с более старой ревизией
-   **из цепочки** (вне цепочки — по-прежнему отказ). Пока цепочка пуста (Go открывает только 1.3.0), поведение
-   D8 не меняется; первая же принятая миграция меняет его (DV6-10). Альтернатива, сохраняющая D8: миграции
-   применяет отдельная команда `hindsight-admin migrate` в ранбуке B.4 п.5, а сервер по-прежнему отказывается
-   стартовать на чужой ревизии. Решение — пользователя при первом цикле догоняния с миграцией (Q8).
-11. **Phase-3 G3-D «тот же порядок на одной БД» в проде.** Точный порядок держится только на стенде фазы 3
-   (`PYTHONHASHSEED=0`, патч RP-3, замороженные часы, `en,ru,de`, записанные эмбеддинги; phase-3 §1.3, §5.1).
-   Прод-Python ничего из этого не имеет (17 F2; 05 §9 п.1, §5.3), поэтому сверки при переключении и откате
-   (G6.5, G6.10) — множества top-10 с порогом `C0`, а точный порядок проверяется офлайн (E2) на дампе того же дня.
+1. **Brief, level 9: "plugin traffic duplicated to Go, compare recall top-10".** On organic traffic this does not work
+   (17 F6). Proposal: the organic mirror is only the compatibility gate (G6.6); quality is Hermes-shaped synthetic load
+   against a Python twin (G6.7, G6.8) and offline evaluations (G6.9). The twin is mandatory: synthetic data cannot be poured into the
+   prod bank, and prod-Python diverges from Go because of the live LLM and D7.
+2. **Brief: "recall top-10 match ≥ 95%" and the phase-0 formula `min(p5(P0.23), 0.95)`.** P0.23 calibrates the spread on
+   **one** snapshot (HNSW, concurrency) — that is gate R0. For diverged DBs (after retain and consolidation)
+   the Python-vs-Python spread is different and depends on `tee`; a second calibrator `C1` (P6.11) and a "not worse" comparison
+   with a margin are needed, not a fixed 95%. "Both empty" pairs are excluded from the metric, otherwise the empty cron recalls (17 F6)
+   inflate the match.
+3. **D10, phase order.** The shadow can be brought up after the prod path of phases 2–5 (G2-prod, M3a, phase-4 consolidation and retries,
+   the phase-5 agent reflect), not after all the gates of phases 4–5. The cutover waits for the full phase 5 only if
+   someone uses MCP or other routes (Q6). This moves the start of the 3-week wall-clock window 2–4 weeks
+   earlier.
+4. **D9: "Admin backup/restore/reembed later".** Proposal: move `backup`/`restore`/`decommission-worker(s)`/
+   `worker-status` into phase 6 (≈1.2k lines, 12 §8.1–§8.2): backup cross-compatibility and releasing stuck claims
+   (07 F5) are part of rollback safety. `reembed` and transfer stay out of scope. The alternative is to use
+   the Python `hindsight-admin` from the rollback venv while it is alive (then G6.3 reduces to Python→Python, and after the venv
+   is removed there are no backups in the "native" format; `pg_dump` stays the main backup in any case).
+5. **Brief: "monthly catch-up 1–3 days/month".** The §3.1 measurement (233 commits and +29.4k/−12.6k lines of server code in
+   30 days; 138 commits in the port's areas; 4 server releases in 3 weeks) gives ≈10–20 agent-days a month for full
+   parity. Proposal: a triage policy: monthly `upstreamdiff` + a decision (0.5–1 day), porting only
+   prod-path fixes, prompt changes (quality) and the migrations without which the rollback Python cannot be updated;
+   full sync with a release — by the user's decision (Q8). As long as Go has not accepted a single migration, rollback to
+   Python 1.3.0 stays possible; any accepted migration obliges updating the rollback Python to the same version and
+   repeating G1.3 (schema rollback) with it.
+6. **03 §4: "Go and Python must not share one DB unless Go writes nothing".** Clarification: they must not run
+   **at the same time** (worker id collision, bank caches, a double scheduler), but working in turns on one DB is
+   the basis of cutover and rollback and is proven by G6.2. Running at the same time (if it is ever needed)
+   requires different worker ids, and then "orphaned" `processing` rows are released only by `decommission-worker` (07 F5).
+7. **15 §6: "`/v1/version` → 404".** Wrong (phase-1 Appendix A item 5: prod answers 200 on `/v1/version`).
+   The proxy compares the version probe in full, so any mismatch will be visible in G6.6.
+8. **D11 and MAC-ONLY.** The shadow is MAC-ONLY by nature (SSH and prod), but ≈80% of the phase's work (tools, handover,
+   backups, calibration, offline evaluations with secret keys) runs in the cloud. The P6.12 rehearsal could also move to the cloud
+   if the user allows taking a copy of `family` there (currently not: the data is outside git and outside the Mac/familyclaw).
+9. **Brief: Go RSS ≈30–60 MB.** No note has a measurement; the `o200k_base` dictionary in pkoukk/tiktoken-go
+   is kept in memory (15 §1) and alone may take tens of MB. The gate is a host-safe limit
+   (VmHWM ≤ 256 MB, idle ≤ 100 MB, no leaks), and 30–60 MB is a report-only target (P6.1).
+10. **D8: "Go has no migrations; older revisions are refused".** P6.20 introduces an overlay of hand-written SQL migrations: at
+   startup Go applies the missing files of the chain on top of `kbtok1a2b3c4` and so accepts a DB with an older revision
+   **from the chain** (outside the chain — still a refusal). While the chain is empty (Go opens only 1.3.0), D8's behaviour
+   does not change; the very first accepted migration changes it (DV6-10). An alternative that keeps D8: migrations
+   are applied by a separate command `hindsight-admin migrate` in runbook B.4 item 5, and the server still refuses to
+   start on a foreign revision. The decision is the user's, at the first catch-up cycle with a migration (Q8).
+11. **Phase-3 G3-D "the same order on one DB" in prod.** Exact order holds only on the phase-3 harness
+   (`PYTHONHASHSEED=0`, patch RP-3, frozen clocks, `en,ru,de`, recorded embeddings; phase-3 §1.3, §5.1).
+   Prod-Python has none of this (17 F2; 05 §9 item 1, §5.3), so the checks at cutover and rollback
+   (G6.5, G6.10) are top-10 sets with the `C0` threshold, and exact order is checked offline (E2) on the same day's dump.
 
-## Приложение B. Ранбуки (переключение, откат, догоняние)
+## Appendix B. Runbooks (cutover, rollback, catch-up)
 
-Все шаги реализованы в `deploy/familyclaw/*.sh` с `--dry-run`; здесь — порядок и проверки, которые скрипты
-обязаны делать. `$STATE` = `$FC/.hindsight-shadow`. SQL — через `$PSQL` (только чтение), кроме явно указанных
-действий сервера. `systemctl` над системными юнитами (`hindsight`, `hindsight-go`) требует root: скрипт вызывает
-`sudo -n systemctl …` или, без sudo, останавливается и просит пользователя выполнить `install-root.sh
-stop-python|start-python|start-go|stop-go` (P6.10, Q10), затем продолжает с того же шага (`--resume <шаг>`).
+All steps are implemented in `deploy/familyclaw/*.sh` with `--dry-run`; here are the order and the checks the scripts
+must perform. `$STATE` = `$FC/.hindsight-shadow`. SQL — via `$PSQL` (read-only), except explicitly named
+server actions. `systemctl` on system units (`hindsight`, `hindsight-go`) needs root: the script calls
+`sudo -n systemctl …` or, without sudo, stops and asks the user to run `install-root.sh
+stop-python|start-python|start-go|stop-go` (P6.10, Q10), then continues from the same step (`--resume <step>`).
 
-### B.1 Подъём тени (`shadow-up.sh`) — снято D14
+### B.1 Bringing up the shadow (`shadow-up.sh`) — dropped D14
 
-1. `systemctl start hs-backup` → новый `pg_dump -Fc` прода читается `pg_restore --list` (R9).
-2. `hs-shadow-pg0` → `createdb hs_go`, `createdb hs_py` → `pg_restore` одного и того же свежего дампа (T0) в обе.
-   Проверка: `SELECT inet_server_port(), current_database()` у каждого теневого DSN = (5433, `hs_*`).
-3. Старт `hsreplay-tee`, `hindsight-go-shadow`, `hindsight-py-twin`; у обоих `/health/ready` 200; у Go в журнале
-   0 DDL после старта (как G1.4).
-4. Ворота R0: набор запросов на обеих тенях до любых записей (`hsshadow report --gate recall-r0`).
-5. Старт `hsshadow` (primary `:8888`, тени `:8891`, `:8892`); `GET :8890/v1/version` = `GET :8888/v1/version`.
-6. Бэкап `~/.hermes/hindsight/config.json` → `api_url` = `http://127.0.0.1:8890` → перечитать конфиг Hermes
-   (способ из P6.0). Проверка: первый же запрос Hermes виден в журнале прокси с `User-Agent: hindsight-hermes/1.2.4`.
-7. Включить таймеры `hsshadow-drive`, `hsshadow-report`, `hs-invariants@{prod,hs_go,hs_py}`, `shadow-guard`.
+1. `systemctl start hs-backup` → the new `pg_dump -Fc` of prod is readable by `pg_restore --list` (R9).
+2. `hs-shadow-pg0` → `createdb hs_go`, `createdb hs_py` → `pg_restore` of one and the same fresh dump (T0) into both.
+   Check: `SELECT inet_server_port(), current_database()` on each shadow DSN = (5433, `hs_*`).
+3. Start `hsreplay-tee`, `hindsight-go-shadow`, `hindsight-py-twin`; both have `/health/ready` 200; Go's log has
+   0 DDL after startup (as G1.4).
+4. Gate R0: the query set on both shadows before any writes (`hsshadow report --gate recall-r0`).
+5. Start `hsshadow` (primary `:8888`, shadows `:8891`, `:8892`); `GET :8890/v1/version` = `GET :8888/v1/version`.
+6. Back up `~/.hermes/hindsight/config.json` → `api_url` = `http://127.0.0.1:8890` → have Hermes re-read its config
+   (the method from P6.0). Check: the very first Hermes request is visible in the proxy log with `User-Agent: hindsight-hermes/1.2.4`.
+7. Enable the timers `hsshadow-drive`, `hsshadow-report`, `hs-invariants@{prod,hs_go,hs_py}`, `shadow-guard`.
 
-`shadow-down.sh` — обратный порядок; `--bypass` выполняет только шаг 6 наоборот (аварийный обход прокси).
+`shadow-down.sh` — the reverse order; `--bypass` performs only step 6 in reverse (emergency bypass of the proxy).
 
-### B.2 Переключение (`cutover.sh`) — снято D14 (удаление Python — P6.17 в редакции D14)
+### B.2 Cutover (`cutover.sh`) — dropped D14 (removing Python is P6.17 in revision D14)
 
-Предусловия: `scripts/p6/gate.sh pre-cutover` = 0, «да» пользователя (Q4), `status.sh --expect shadow` = 0.
+Preconditions: `scripts/p6/gate.sh pre-cutover` = 0, the user's "yes" (Q4), `status.sh --expect shadow` = 0.
 
-0. В тот же день, до шага 1 (MAC-ONLY): свежий read-only `pg_dump -Fc` прода → Mac → `go run ./cmd/hsrun
-   recall-compare --profile recall-E2 --snapshot <дамп> --queries corpus/private/recall/queries.jsonl --out
-   out/p6/cutover-E2` (патченный эталон фазы 3 против того же Go-бинаря) → все счётчики расхождений 0. Путь к
-   `report.json` передаётся `cutover.sh --exact-report …`; без него скрипт не стартует.
-1. Бэкапы: `pg_dump -Fc` прода и `hindsight-admin backup $STATE/cutover/pre.zip` (Python CLI из venv);
-   оба проверяются (`pg_restore --list`; `unzip -t`).
-2. Канонический дамп схемы (03 §7) → `$STATE/cutover/schema-pre.sql`.
-3. Дренаж: ждать `SELECT count(*) FROM async_operations WHERE status IN ('pending','processing')` = 0
-   (опрос 5 с, предел 10 мин; иначе — стоп с кодом 2, повторить позже; G6.2 разрешает передачу и с непустой
-   очередью, но ранбук выбирает консервативный путь). Затем `hsshadow hold on` (заморозка входа, P6.4 п.8) и
-   повторная проверка очереди = 0 (если за время до `hold` пришёл retain — снова ждать, `hold` держится). С этого
-   момента до шага 7 ни один запрос Hermes не доходит до primary, и БД не меняется между снимком и сверкой.
-4. Снимок ответов Python: `hsshadow snapshot --target http://127.0.0.1:8888 --queries corpus/private/queries.yaml
-   --out $STATE/cutover/py.jsonl` (только recall, тело Hermes).
-5. `systemctl stop hindsight` (SIGTERM, дренаж до 20 с, 07 §5) → убедиться, что процесса нет и pg0 остановлен
-   (Python его запускал, 03 §4) → `systemctl disable hindsight`.
-6. `systemctl enable --now hindsight-go` (`Conflicts=hindsight.service`; pg0 стартует Go через `PG0_EXECUTABLE`) →
-   `/health/ready` 200 ≤ 60 с.
-7. Проверки (G6.10): `/v1/version`, `/version` → 200, `api_version` "1.3.0"; `hsshadow snapshot … --compare
-   $STATE/cutover/py.jsonl --mode set --threshold-from harness/shadow/gates.yaml` → top-10 как множества:
-   `p5(overlap) ≥ min(p5(C0), 0.95)` (формула P6.7; если Q3 ≠ «да» — без запросов из `out/p3/d7-impact.json`;
-   точный порядок уже проверен в п.0); `hsrun invariants --prod` = 0; канонический дамп схемы = `schema-pre.sql`.
-   Затем `hsshadow hold off` — удержанные запросы уходят в Go в порядке прихода. Провал любой проверки → `hold`
-   остаётся включённым, и сразу выполняется B.3 (откат), после которого `hold off`.
-8. Канарейка: retain формы Hermes в банк `hs-canary` через `:8888` → `completed` ≤ 120 с → recall находит факт →
-   ждать, пока у банка `hs-canary` нет `pending`/`processing` операций (консолидация и `graph_maintenance`
-   ставятся каждым retain, 17 §3.6; предел 10 мин) → `DELETE /v1/default/banks/hs-canary` → дамп схемы снова =
-   `schema-pre.sql` (per-bank индексы канарейки удалены). Журнал DDL pg0 не используется: прод-pg0 работает без
-   `log_statement=ddl` (17 §1), а включать его — менять прод-конфиг.
-9. Прокси: primary остаётся `127.0.0.1:8888` (теперь Go), зеркало только в двойника (`SIGHUP` с новым списком
-   целей; теневой Go останавливается — его роль выполнена). Запись в `docs/reports/phase-6-shadow.md`.
+0. On the same day, before step 1 (MAC-ONLY): a fresh read-only `pg_dump -Fc` of prod → Mac → `go run ./cmd/hsrun
+   recall-compare --profile recall-E2 --snapshot <dump> --queries corpus/private/recall/queries.jsonl --out
+   out/p6/cutover-E2` (the patched phase-3 reference against the same Go binary) → all mismatch counters 0. The path to
+   `report.json` is passed as `cutover.sh --exact-report …`; without it the script does not start.
+1. Backups: `pg_dump -Fc` of prod and `hindsight-admin backup $STATE/cutover/pre.zip` (the Python CLI from the venv);
+   both are checked (`pg_restore --list`; `unzip -t`).
+2. Canonical schema dump (03 §7) → `$STATE/cutover/schema-pre.sql`.
+3. Drain: wait until `SELECT count(*) FROM async_operations WHERE status IN ('pending','processing')` = 0
+   (poll every 5 s, limit 10 min; otherwise — stop with exit 2, retry later; G6.2 allows a handover with a non-empty
+   queue too, but the runbook takes the conservative path). Then `hsshadow hold on` (input freeze, P6.4 item 8) and
+   a repeated queue check = 0 (if a retain arrived before `hold` — wait again, `hold` stays on). From this
+   moment until step 7 not a single Hermes request reaches the primary, and the DB does not change between the snapshot and the comparison.
+4. Python response snapshot: `hsshadow snapshot --target http://127.0.0.1:8888 --queries corpus/private/queries.yaml
+   --out $STATE/cutover/py.jsonl` (recall only, Hermes body).
+5. `systemctl stop hindsight` (SIGTERM, drain up to 20 s, 07 §5) → make sure the process is gone and pg0 is stopped
+   (Python started it, 03 §4) → `systemctl disable hindsight`.
+6. `systemctl enable --now hindsight-go` (`Conflicts=hindsight.service`; Go starts pg0 via `PG0_EXECUTABLE`) →
+   `/health/ready` 200 within ≤ 60 s.
+7. Checks (G6.10): `/v1/version`, `/version` → 200, `api_version` "1.3.0"; `hsshadow snapshot … --compare
+   $STATE/cutover/py.jsonl --mode set --threshold-from harness/shadow/gates.yaml` → top-10 as sets:
+   `p5(overlap) ≥ min(p5(C0), 0.95)` (the P6.7 formula; if Q3 ≠ "yes" — without the queries from `out/p3/d7-impact.json`;
+   exact order was already checked in item 0); `hsrun invariants --prod` = 0; canonical schema dump = `schema-pre.sql`.
+   Then `hsshadow hold off` — the held requests go to Go in arrival order. Failure of any check → `hold`
+   stays on, and B.3 (rollback) runs immediately, after which `hold off`.
+8. Canary: a Hermes-shaped retain into the `hs-canary` bank via `:8888` → `completed` within ≤ 120 s → recall finds the fact →
+   wait until the `hs-canary` bank has no `pending`/`processing` operations (consolidation and `graph_maintenance`
+   are queued by every retain, 17 §3.6; limit 10 min) → `DELETE /v1/default/banks/hs-canary` → the schema dump again =
+   `schema-pre.sql` (the canary's per-bank indexes are dropped). The pg0 DDL log is not used: prod pg0 runs without
+   `log_statement=ddl` (17 §1), and turning it on means changing the prod config.
+9. Proxy: the primary stays `127.0.0.1:8888` (now Go), the mirror goes only to the twin (`SIGHUP` with a new target
+   list; the shadow Go is stopped — its role is done). An entry in `docs/reports/phase-6-shadow.md`.
 
-Запросы Hermes между шагами 3 и 7 удерживает `hold`. Цель — окно `hold` ≤ 120 с (снимок, стоп, старт, сверка;
-замер G6.5). Запрос, ждущий дольше 50 с, получает 503 с `Retry-After` (клиент повторяет, 15 §6 строка 6); retain,
-который так и не прошёл, плагин держит в своём хвосте и пересылает со следующим retain тем же `operation_id`
-(до 5 попыток, `_RETAIN_MAX_ATTEMPTS`, Hermes 1.2.4 `_run_retains`). 502 от прокси в этом окне не ожидается.
+Hermes requests between steps 3 and 7 are held by `hold`. The target is a `hold` window ≤ 120 s (snapshot, stop, start, comparison;
+measured in G6.5). A request waiting longer than 50 s gets 503 with `Retry-After` (the client retries, 15 §6 row 6); a retain
+that never got through is kept by the plugin in its tail and resent with the next retain under the same `operation_id`
+(up to 5 attempts, `_RETAIN_MAX_ATTEMPTS`, Hermes 1.2.4 `_run_retains`). No 502 from the proxy is expected in this window.
 
-### B.3 Откат (`rollback.sh`) — заменён D14: `deploy/familyclaw/rollback.sh` одной командой (§0.7 D-R1, DF.3)
+### B.3 Rollback (`rollback.sh`) — replaced D14: one-command `deploy/familyclaw/rollback.sh` (§0.7 D-R1, DF.3)
 
-Критерии (любой; `status.sh` проверяет ежечасно и пишет алерт, откат запускает человек или сессия по его слову):
-ответы 5xx Go-primary ≥ 3 за сутки; ночные инварианты прода > 0 (набор `always`; `quiescent` — только если
-выполнен при пустой очереди, P6.9); операция `failed` у Go при `completed` у
-двойника на том же входе; рестарты `hindsight-go` ≥ 3 за сутки; VmHWM ≥ 90% `MemoryMax`; расхождение статусов M2
-в обратной тени; жалоба пользователя на поведение Hermes.
+Criteria (any one; `status.sh` checks hourly and writes an alert; the rollback is started by a human or by a session at their word):
+Go-primary 5xx responses ≥ 3 per day; nightly prod invariants > 0 (the `always` set; `quiescent` — only if
+it ran with an empty queue, P6.9); an operation `failed` on Go while `completed` on
+the twin for the same input; `hindsight-go` restarts ≥ 3 per day; VmHWM ≥ 90% of `MemoryMax`; an M2 status mismatch
+in the reverse shadow; a user complaint about Hermes's behaviour.
 
-1. `hsshadow hold on`, затем бэкап: `pg_dump -Fc` прода (состояние после Go).
-2. `systemctl stop hindsight-go` (дренаж до 20 с; через 120 с — `kill`).
-3. `SELECT operation_id, worker_id FROM async_operations WHERE status='processing'`: строки с worker id = hostname
-   вернёт в очередь восстановление Python при старте (07 §5, G6.2 H5); строки с чужим id —
+1. `hsshadow hold on`, then a backup: `pg_dump -Fc` of prod (the state after Go).
+2. `systemctl stop hindsight-go` (drain up to 20 s; after 120 s — `kill`).
+3. `SELECT operation_id, worker_id FROM async_operations WHERE status='processing'`: rows with worker id = hostname
+   are returned to the queue by Python's recovery at startup (07 §5, G6.2 H5); rows with a foreign id —
    `hindsight-admin decommission-worker <id> --yes` (07 F5).
-4. `systemctl disable hindsight-go && systemctl enable --now hindsight` → `/health/ready` 200; в журнале Python
-   0 строк `Running upgrade`, нет `Embedding dimension mismatch` и `Text search mismatch` (03 §11 п.2).
-5. `hsrun invariants --prod` = 0; прокси — primary тот же адрес (теперь Python); `hsshadow hold off`; канарейка
-   как B.2 п.8 (с ожиданием пустой очереди банка перед удалением).
-6. Запись причины в `docs/reports/phase-6-shadow.md`; повторное переключение — только после нового прогона
-   G6.6–G6.8 на исправленной версии (тень ≥ 3 суток, если правка не затрагивает retain).
+4. `systemctl disable hindsight-go && systemctl enable --now hindsight` → `/health/ready` 200; the Python log has
+   0 `Running upgrade` lines, no `Embedding dimension mismatch` and no `Text search mismatch` (03 §11 item 2).
+5. `hsrun invariants --prod` = 0; proxy — the primary is the same address (now Python); `hsshadow hold off`; canary
+   as in B.2 item 8 (waiting for the bank's queue to be empty before deleting).
+6. Record the reason in `docs/reports/phase-6-shadow.md`; a repeated cutover — only after a new run of
+   G6.6–G6.8 on the fixed version (shadow ≥ 3 days, if the fix does not touch retain).
 
-Крайний случай (повреждение данных): остановить сервер, `pg_restore --clean` из бэкапа B.2 п.1 в pg0 (теряются
-записи после переключения; Hermes заново отправит только текущую сессию).
+The extreme case (data corruption): stop the server, `pg_restore --clean` from the B.2 item 1 backup into pg0 (the
+writes after the cutover are lost; Hermes resends only the current session).
 
-Откат на Python 1.3.0 возможен, пока Go не применил ни одной миграции сверх `kbtok1a2b3c4`. После первой миграции
-(B.4) Python отката обязан быть той же версии upstream.
+Rollback to Python 1.3.0 is possible as long as Go has not applied a single migration beyond `kbtok1a2b3c4`. After the first migration
+(B.4) the rollback Python must be the same upstream version.
 
-### B.4 Ежемесячное догоняние (`docs/catchup.md`)
+### B.4 Monthly catch-up (`docs/catchup.md`)
 
-1. Сессия догоняния в отдельной ветке: обновить `reference/` до выбранного релиза (state-changing git — только в
-   этой сессии), `go run ./tools/upstreamdiff --from <текущий пин> --to <релиз>`.
-2. Триаж (Q8): таблица «коммит → область → прод-путь → перенести/пропустить/отложить» в `docs/catchup-log.md`;
-   миграции и изменения промптов на прод-пути — всегда «перенести» или явное «отложить» с последствием.
-3. Эталон: собрать venv новой версии с ограничениями прод-фриза (как phase-0 P0.2); если меняются промпты —
-   `tools/prompts/extract.py` → новый lock; перезапись затронутых сценариев `hsreplay --mode replay-or-record`;
-   ворота детерминизма фазы 0 (H6) на новом эталоне дважды.
-4. Перенос: для каждого отобранного изменения — Go-код и перенесённые upstream-тесты; промахи replay — до 0.
-5. Миграции: `migrations/<NNNN>_<rev>.sql` руками; матрица G1.3 против Python новой версии (дамп-равенство; Python
-   новой версии стартует на БД после Go с 0 `Running upgrade`).
-6. Ворота: `make gate-p1-cloud`, скрипты ворот фаз 2–5, `scripts/p6/gate.sh pre-shadow`; если изменения задели retain,
-   recall, консолидацию или reflect — короткая тень (3–7 суток, B.1) с порогами из `gates.yaml`.
-7. Выкат: как B.2, но Go → Go; Python отката заранее обновлён до той же версии (pip с ограничениями фриза).
-8. Итог в `docs/catchup-log.md`: что перенесено и пропущено, затраты агент-дней, отклонения.
+1. A catch-up session in a separate branch: update `reference/` to the chosen release (state-changing git — only in
+   this session), `go run ./tools/upstreamdiff --from <current pin> --to <release>`.
+2. Triage (Q8): a table "commit → area → prod path → port/skip/defer" in `docs/catchup-log.md`;
+   migrations and prompt changes on the prod path — always "port" or an explicit "defer" with its consequence.
+3. Reference: build a venv of the new version with the prod-freeze constraints (as phase-0 P0.2); if prompts change —
+   `tools/prompts/extract.py` → a new lock; re-record the affected scenarios with `hsreplay --mode replay-or-record`;
+   the phase-0 determinism gate (H6) on the new reference twice.
+4. Porting: for every selected change — Go code and ported upstream tests; replay misses — down to 0.
+5. Migrations: `migrations/<NNNN>_<rev>.sql` by hand; the G1.3 matrix against Python of the new version (dump equality; Python
+   of the new version starts on the DB after Go with 0 `Running upgrade`).
+6. Gates: `make gate-p1-cloud`, the gate scripts of phases 2–5, `scripts/p6/gate.sh pre-shadow`; if the changes touched retain,
+   recall, consolidation or reflect — a short shadow (3–7 days, B.1) with the thresholds from `gates.yaml`.
+7. Rollout: as B.2, but Go → Go; the rollback Python is updated in advance to the same version (pip with the freeze constraints).
+8. Summary in `docs/catchup-log.md`: what was ported and skipped, agent-days spent, deviations.
 
-## Ревью: принятые и отклонённые замечания
+## Review: accepted and rejected comments
 
-Состязательное ревью 2026-12-03, 22 замечания; каждое проверено по указанным заметкам и файлам. Принято 22,
-отклонено 0. Порядок — как в ревью (1 — blocker, 2–12 — major, 13–22 — minor).
+Adversarial review 2026-12-03, 22 comments; each was checked against the cited notes and files. Accepted 22,
+rejected 0. Order — as in the review (1 — blocker, 2–12 — major, 13–22 — minor).
 
-| # | Где | Решение | Причина (одна строка) |
+| # | Where | Decision | Reason (one line) |
 |---|---|---|---|
-| 1 | G6.10, B.2 п.7, G6.5/P6.12 | принято | Точный порядок phase-3 E2 держится на `PYTHONHASHSEED=0`, RP-3, часах и `en,ru,de` (phase-3 §1.3, §5.1); у прод-Python этого нет (17 F2) → живые сверки — множества с порогом `C0`, точный порядок — офлайн E2 (B.2 п.0). |
-| 2 | P6.0, P6.10, B, §8 | принято | `hindsight.service` — системный юнит (17 §1), 17 работала без sudo; добавлены проверка `sudo -n`, `install-root.sh`, вариант user-юнитов, Q10, R15. |
-| 3 | G6.6 / P6.14 | принято | Один исправленный баг держал бы G6.6 красным навсегда; добавлены `resolved.yaml` и окно чистоты ≥ 7 суток от последнего выката HTTP/очереди. |
-| 4 | P6.2, G6.2 | принято | В `replay` повтор после `kill -9` — `extra_call` (14 §7.5), H4 требует инъекции 500, у H5 эталон с `retry_count+1` (07 §5) → шаг 0 записи Python→Python с `faults.yaml` P4.2, зависимость от P4.2. |
-| 5 | P6.15, G6.9, DV6-06 | принято | Evals импортируют банк внутри теста и удаляют его (`retrieval.py:209-226`, `test_reflect.py:410-412`, `conftest.py:90`), `evals/hermes` гонит плагин 2.0.0 и нужен Docker → раннер `seed-then-recall.py`, `evals/reflect` только при transfer, `evals/hermes` исключён (DV6-13). |
-| 6 | G6.8, P6.11 | принято | При sd ≈ 0.63 и n = 100 полуширина ≈ 0.12 > 0.10 (06 §12 R2: температура 0.9) → расчёт мощности в P6.11 п.4, пары (вопрос, сутки) ≥ max(300, n), то же для R1. |
-| 7 | P6.7/M5 vs P0.23 | принято | P0.23 делит пересечение на 10, P6.7 — на размер большего списка (phase-0 P0.23) → одна формула, `C0` пересчитывается из сырых списков. |
-| 8 | P6.11 vs G6.7 R1 | принято | Калибровка за 24 ч покрывала ≈ половину объёма окна; добавлены объём как у окна, страты «retain с момента снапшота» и явное «двойник и калибровка — непатченный Python» (DV6-14). |
-| 9 | B.2 п.3–6, P6.4 | принято | Retain между дренажом/снимком и стопом меняет БД, а 502 плагин пересылает только со следующим retain (`_run_retains`, `_RETAIN_MAX_ATTEMPTS = 5`) → режим `hsshadow hold` в переключении и откате (DV6-15). |
-| 10 | §1.3, P6.4 | принято | Hermes ждёт retain только у primary (15 §6 строка 4), tool-retain без `operation_id`/`document_id` (строка 3) → синхронизация банка у цели, `unsynced`, опрос по id из ответа цели, id документов вне ключей. |
-| 11 | P6.16, G6.1, P6.10 | принято | `gate.sh pre-cutover` читал MAC-ONLY данные, selftest судьи требовал живой Gemini, nspawn в песочнице без Docker сомнителен → входы-счётчики, selftest на кэше (живой — в P6.11), настоящий systemd — MAC-ONLY в P6.12. |
-| 12 | P6.9, M7, G6.11, B.3 | принято | I9 — только после затишья, I3/I4 — снимки (07 §12), link probing на HNSW `ef_search=60` (05 §3) → наборы `always`/`quiescent` с паузой драйвера, FC-1 только отчётный до проверки в P6.11 п.6. |
-| 13 | P6.8 | принято | Контекст из recall одного двойника смещает вердикт → объединение top-20 обоих серверов + тексты сессий-источников, то же для `J0`. |
-| 14 | M9 / Q3 | принято | БД prod-Python и двойника расходятся (синтетика, разные ответы LLM), органика почти пустая (17 F6) → Q3 по `d7-impact.json` и прогону на одном снапшоте (P6.11 п.5), M9 справочная. |
-| 15 | P6.1 | принято | `replay` отвечает 403 на незаписанное (14 §7.5) → профиль `exact-mock` (MockLLM + devstub). |
-| 16 | §2, §4.1 | принято | План фазы 4 существует (G4-prod, P4.2), у фазы 5 есть веха 5A, условие открытия тени сведено в одно место; добавлено ребро P6.3 → P6.2. |
-| 17 | G6.10, B.2 п.8 | принято | У прод-pg0 нет `log_statement=ddl` (17 §1), включать — менять прод → проверка журнала DDL убрана (остаётся равенство дампа схемы), удаление канарейки — после пустой очереди банка. |
-| 18 | P6.10, P6.13 | принято | Oneshot без `RemainAfterExit` теряет демонизированный postgres; добавлены `RemainAfterExit=yes`/`ExecStop`, пределы пулов БД (умолчание 100, `config.py:2297`), тест в настоящем systemd в P6.12. |
-| 19 | P6.14, P6.6 | принято | 17 §6 считает recall (33 в первый день), retain всего 8 (17 §3.6); разбор пересчитан как 0.25 агент-дня на сутки тени, резерв пересчитывается после 3 суток, темп синтетики выводится из мощности. |
-| 20 | P6.20, DV6-10, D8 | принято | Наложение миграций меняет D8, а снапшот 1.3.0 снят PG 18.1 (03 §9) → Приложение A п.10, обе стороны дампа одним `pg_dump` 18.7. |
-| 21 | P6.0 | принято | Python читает `.env` с `override=True` (13 §8), Go — только `EnvironmentFile` → проверка `WorkingDirectory`/`.env` и отказ `check-config`. |
-| 22 | G6.9 | принято | AMB P0.26 — один прогон недели назад, дрейф модели и судьи входит в сравнение → Python AMB заново в одном окне с Go; набор Python для recall-кейсов — пройденные во всех прогонах. |
+| 1 | G6.10, B.2 item 7, G6.5/P6.12 | accepted | The exact order of phase-3 E2 rests on `PYTHONHASHSEED=0`, RP-3, clocks and `en,ru,de` (phase-3 §1.3, §5.1); prod-Python has none of this (17 F2) → live checks are sets with the `C0` threshold, exact order — offline E2 (B.2 item 0). |
+| 2 | P6.0, P6.10, B, §8 | accepted | `hindsight.service` is a system unit (17 §1), 17 worked without sudo; added the `sudo -n` check, `install-root.sh`, the user-unit variant, Q10, R15. |
+| 3 | G6.6 / P6.14 | accepted | A single fixed bug would keep G6.6 red forever; added `resolved.yaml` and a clean window of ≥ 7 days from the last HTTP/queue rollout. |
+| 4 | P6.2, G6.2 | accepted | In `replay` the repeat after `kill -9` is an `extra_call` (14 §7.5), H4 needs a 500 injection, H5's reference has `retry_count+1` (07 §5) → step 0 recording Python→Python with the P4.2 `faults.yaml`, a dependency on P4.2. |
+| 5 | P6.15, G6.9, DV6-06 | accepted | The evals import the bank inside the test and delete it (`retrieval.py:209-226`, `test_reflect.py:410-412`, `conftest.py:90`), `evals/hermes` runs plugin 2.0.0 and needs Docker → the `seed-then-recall.py` runner, `evals/reflect` only with transfer, `evals/hermes` excluded (DV6-13). |
+| 6 | G6.8, P6.11 | accepted | With sd ≈ 0.63 and n = 100 the half-width is ≈ 0.12 > 0.10 (06 §12 R2: temperature 0.9) → a power calculation in P6.11 item 4, (question, day) pairs ≥ max(300, n), the same for R1. |
+| 7 | P6.7/M5 vs P0.23 | accepted | P0.23 divides the intersection by 10, P6.7 by the size of the larger list (phase-0 P0.23) → one formula, `C0` is recomputed from the raw lists. |
+| 8 | P6.11 vs G6.7 R1 | accepted | A 24 h calibration covered ≈ half of the window's volume; added volume as in the window, the "retained since the snapshot" strata and an explicit "the twin and the calibration are unpatched Python" (DV6-14). |
+| 9 | B.2 items 3–6, P6.4 | accepted | A retain between the drain/snapshot and the stop changes the DB, and the plugin resends a 502 only with the next retain (`_run_retains`, `_RETAIN_MAX_ATTEMPTS = 5`) → the `hsshadow hold` mode during cutover and rollback (DV6-15). |
+| 10 | §1.3, P6.4 | accepted | Hermes waits for retains only on the primary (15 §6 row 4), tool-retain without `operation_id`/`document_id` (row 3) → bank synchronization per target, `unsynced`, polling by the id from the target's response, document ids out of the keys. |
+| 11 | P6.16, G6.1, P6.10 | accepted | `gate.sh pre-cutover` read MAC-ONLY data, the judge selftest required live Gemini, nspawn in a sandbox without Docker is doubtful → counter inputs, selftest on the cache (live — in P6.11), real systemd — MAC-ONLY in P6.12. |
+| 12 | P6.9, M7, G6.11, B.3 | accepted | I9 — only after quiet, I3/I4 are snapshots (07 §12), link probing on HNSW `ef_search=60` (05 §3) → `always`/`quiescent` sets with a driver pause, FC-1 report-only until checked in P6.11 item 6. |
+| 13 | P6.8 | accepted | A context from the recall of only the twin biases the verdict → the union of both servers' top-20 + source session texts, the same for `J0`. |
+| 14 | M9 / Q3 | accepted | The prod-Python and twin DBs diverge (synthetic data, different LLM answers), organic traffic is almost empty (17 F6) → Q3 by `d7-impact.json` and the single-snapshot run (P6.11 item 5), M9 for reference. |
+| 15 | P6.1 | accepted | `replay` answers 403 to unrecorded requests (14 §7.5) → the `exact-mock` profile (MockLLM + devstub). |
+| 16 | §2, §4.1 | accepted | The phase-4 plan exists (G4-prod, P4.2), phase 5 has milestone 5A, the shadow-opening condition is put in one place; added the edge P6.3 → P6.2. |
+| 17 | G6.10, B.2 item 8 | accepted | Prod pg0 has no `log_statement=ddl` (17 §1), turning it on means changing prod → the DDL log check is removed (schema dump equality remains), the canary is deleted after the bank's queue is empty. |
+| 18 | P6.10, P6.13 | accepted | A oneshot without `RemainAfterExit` loses the daemonized postgres; added `RemainAfterExit=yes`/`ExecStop`, DB pool limits (default 100, `config.py:2297`), a test in real systemd in P6.12. |
+| 19 | P6.14, P6.6 | accepted | 17 §6 counts recalls (33 on the first day), there are only 8 retains (17 §3.6); analysis recomputed as 0.25 agent-days per shadow day, the reserve is recomputed after 3 days, the synthetic rate is derived from power. |
+| 20 | P6.20, DV6-10, D8 | accepted | The migration overlay changes D8, and the 1.3.0 snapshot was captured by PG 18.1 (03 §9) → Appendix A item 10, both sides of the dump by one `pg_dump` 18.7. |
+| 21 | P6.0 | accepted | Python reads `.env` with `override=True` (13 §8), Go only `EnvironmentFile` → a `WorkingDirectory`/`.env` check and a `check-config` refusal. |
+| 22 | G6.9 | accepted | AMB P0.26 is a single run from weeks ago, model and judge drift enter the comparison → Python AMB anew in one window with Go; the Python set for recall cases — those passed in all runs. |
 
-Итог переоценки после ревью: ≈35 агент-дней (было ≈29), ≈6–7 календарных недель; ≈5.3k строк Go + 2.45k строк
-тестов + ~1.7k строк Python/sh/SQL (было 4.9k + 2.35k + 1.4k).
+Result of the re-estimate after the review: ≈35 agent-days (was ≈29), ≈6–7 calendar weeks; ≈5.3k lines of Go + 2.45k lines of
+tests + ~1.7k lines of Python/sh/SQL (was 4.9k + 2.35k + 1.4k).

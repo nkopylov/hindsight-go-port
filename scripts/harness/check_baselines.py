@@ -7,9 +7,9 @@ Checks, from the repository root:
   - every baseline file exists and has its required keys (the "schema" is the key list in BASELINES plus the
     per-file rules below); the numbers themselves are statistics, not thresholds;
   - docs/research/18-phase0-checks.md has a result for every check id the plan defines (C1-C10, C14, C17, C19,
-    C20, C22-C24; the plan defines no C11-C13, C15, C16, C18, C21) and the "Дельта v1.3.0..47831d5" section;
+    C20, C22-C24; the plan defines no C11-C13, C15, C16, C18, C21) and the "Delta v1.3.0..47831d5" section;
   - every check result in FILE (default baselines/python-1.3.0/check-results.json, committed) with expected=false
-    is named in docs/deviations.md or in the plan's Appendix A ("Решения к пересмотру"); a missing or empty FILE
+    is named in docs/deviations.md or in the plan's Appendix A ("Decisions to revisit"); a missing or empty FILE
     fails.
 --export-checks DIR writes FILE from DIR/*/result.json (id, expected, platform, summary; no details, and no
 summary for a "-private" directory). run-checks.sh calls it after every run.
@@ -93,8 +93,8 @@ def main() -> int:
     for cid in CHECK_IDS:
         if not re.search(rf"\b{cid}\b", notes_md):
             fails.append(f"18-phase0-checks.md: no result for {cid}")
-    if "Дельта v1.3.0..47831d5" not in notes_md:
-        fails.append("18-phase0-checks.md: no section 'Дельта v1.3.0..47831d5'")
+    if "Delta v1.3.0..47831d5" not in notes_md:
+        fails.append("18-phase0-checks.md: no section 'Delta v1.3.0..47831d5'")
     unexpected: dict[str, str] = {}
     try:
         results = json.loads(a.checks.read_text())
@@ -106,7 +106,7 @@ def main() -> int:
     elif results:
         devs = (ROOT / "docs" / "deviations.md").read_text()
         plan = (ROOT / "docs" / "plan" / "phase-0-harness.md").read_text()
-        appendix = plan.split("## Приложение A", 1)[-1]
+        appendix = plan.split("## Appendix A", 1)[-1]
         for r in results:
             if r.get("expected") is False:
                 cid = r["id"]
