@@ -11,3 +11,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  # the distroless base images are pinned by digest in Dockerfile and fakellm.Dockerfile
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly

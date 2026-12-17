@@ -95,8 +95,9 @@ The most noticeable intentional differences (all in [`docs/deviations.md`](docs/
 ### Docker Compose
 
 The compose file runs Postgres 18 with pgvector and the server; the server creates the schema on first start.
-To try it without an API key, the `demo` profile adds `hsfakellm`, the test harness's deterministic fake LLM
-and embeddings server. Its answers are mechanical, not a model's.
+To try it without an API key, the `demo` profile adds `hsfakellm` (image
+`ghcr.io/nkopylov/hindsight-go-port-fakellm`), the test harness's deterministic fake LLM and embeddings server.
+Its answers are mechanical, not a model's.
 
 ```sh
 curl -fsSLO https://raw.githubusercontent.com/nkopylov/hindsight-go-port/main/docker-compose.yml
