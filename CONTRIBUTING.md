@@ -28,14 +28,14 @@ listed in `docs/deviations.md` (H-67 to H-71).
 
 | What | Command | Needs |
 |---|---|---|
-| Unit tests, race detector | `go test -race ./...` | Go |
+| Unit tests, race detector | `go test -race ./...` | `.venv-ref` (it also brings Postgres 18.7 with pgvector) |
 | Lint (also bans `time.Now` and `uuid.New` outside `internal/clock`, `internal/ids`) | `make lint` | Go |
 | Deviations table and function inventory | `make gate-hygiene` | submodule |
 | Go function vs the Python original, fuzzed | `make test-oracle` | `.venv-ref` |
 | Integration tests | `go test -tags integration ./...` | `.venv-ref`, Postgres |
 | A phase gate | `scripts/gates/phase5.sh`, `scripts/gate/phase2.sh`, ... | `.venv-ref` |
 
-CI runs the first three on every pull request. Run the oracle tests and the gate of the area you
+CI runs the first three on every pull request, with `.venv-ref` built by `setup-ref.sh`. Run the oracle tests and the gate of the area you
 changed before you ask for review, and say in the pull request which ones you ran.
 
 No check calls a paid LLM: scenarios replay recorded LLM answers, or use the deterministic fake
