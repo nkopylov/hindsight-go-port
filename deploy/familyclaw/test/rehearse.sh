@@ -20,7 +20,9 @@ bin=$out/bin
 pgbin=${HS_PG_BIN:-$HOME/.pg0/installation/18.7.0/bin}
 pg0cli=$root/.venv-ref/lib/python3.12/site-packages/pg0/bin/pg0
 instance=df3-rehearsal
-front=127.0.0.1:8888 py=127.0.0.1:8889 gosrv=127.0.0.1:8890
+# HS_REHEARSE_PORT_BASE moves the three listeners (front, Python, Go) off 8888-8890 when another program holds them.
+base=${HS_REHEARSE_PORT_BASE:-8888}
+front=127.0.0.1:$base py=127.0.0.1:$((base + 1)) gosrv=127.0.0.1:$((base + 2))
 bank=family
 pids=()
 
@@ -55,7 +57,7 @@ wait_http() { # URL SECONDS
 		sleep 1
 	done
 }
-for p in 8888 8889 8890; do
+for p in "$base" $((base + 1)) $((base + 2)); do
 	! lsof -nP -iTCP:$p -sTCP:LISTEN >/dev/null 2>&1 || die "port $p is busy"
 done
 /bin/rm -rf "$out"
@@ -84,6 +86,9 @@ HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL=$fake
 HINDSIGHT_API_DATABASE_URL=pg0://$instance:$pgport
 EOF
 printf 'HINDSIGHT_API_DATABASE_URL=%s\n' "$db" >"$out/go-rehearsal.env"
+printf 'HINDSIGHT_API_PORT=%s\n' "$base" >"$out/port-front.env"
+printf 'HINDSIGHT_API_PORT=%s\n' $((base + 1)) >"$out/port-python.env"
+printf 'HINDSIGHT_API_PORT=%s\n' $((base + 2)) >>"$out/go-rehearsal.env"
 
 # start LOG ENVFILE... -- CMD [ARG...]: runs CMD with only the layered env files (later files win); sets lastpid
 start() {
@@ -96,7 +101,7 @@ start() {
 	pids+=("$lastpid")
 }
 pyenv=("$kit/test/container/python.env" "$out/rehearsal.env")
-start "$out/python.log" "${pyenv[@]}" "$kit/units/hindsight.service.d/hybrid-port.env" -- "$root/.venv-ref/bin/hindsight-api"
+start "$out/python.log" "${pyenv[@]}" "$kit/units/hindsight.service.d/hybrid-port.env" "$out/port-python.env" -- "$root/.venv-ref/bin/hindsight-api"
 pypid=$lastpid
 wait_http "http://$py/health" 240 || die "Python did not come up on $py (log $out/python.log)"
 start "$out/go.log" "${pyenv[@]}" "$kit/env/hindsight-go.env" "$out/go-rehearsal.env" -- "$bin/hindsight-api"
@@ -106,7 +111,7 @@ start "$out/hsfront.err" -- "$bin/hsfront" -listen "$front" -go "http://$gosrv" 
 frontpid=$lastpid
 wait_http "http://$front/healthz" 30 || die "hsfront did not come up on $front"
 
-check "Python listens on :8889 (hybrid-port.env layered last)" "curl -sf -o /dev/null http://$py/health"
+check "Python listens on its hybrid port (hybrid-port.env layered last)" "curl -sf -o /dev/null http://$py/health"
 check "the pg0 instance started empty" "[ \"\$(q 'SELECT count(*) FROM async_operations')\" = 0 ]"
 check "Go worker id and claim filter from env/hindsight-go.env" \
 	"grep -q 'Worker id: familyclaw-go' '$out/go.log' && grep -q 'Worker claims only operation types' '$out/go.log'"
@@ -197,10 +202,10 @@ wait "$frontpid" 2>/dev/null || true
 wait "$gopid" 2>/dev/null || true
 kill "$pypid"
 wait "$pypid" 2>/dev/null || true
-start "$out/python-rollback.log" "${pyenv[@]}" -- "$root/.venv-ref/bin/hindsight-api"
+start "$out/python-rollback.log" "${pyenv[@]}" "$out/port-front.env" -- "$root/.venv-ref/bin/hindsight-api"
 wait_http "http://$front/health" 240 || die "Python did not come back on $front"
 code=$(curl -s -o "$out/recall-python.json" -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d "$recall" "http://$front/v1/default/banks/$bank/memories/recall")
-check "rollback: Python alone on :8888 serves recall from the hybrid's DB" "[ '$code' = 200 ] && [ \"\$(jq '.results | length' '$out/recall-python.json')\" -ge 1 ]"
+check "rollback: Python alone on the front port serves recall from the hybrid's DB" "[ '$code' = 200 ] && [ \"\$(jq '.results | length' '$out/recall-python.json')\" -ge 1 ]"
 code=$(curl -s -o "$out/reflect-python.json" -w '%{http_code}' -X POST -H 'Content-Type: application/json' \
 	-d '{"query":"What flowers does Mira like?","budget":"low"}' "http://$front/v1/default/banks/$bank/reflect")
 check "reflect through hsfront answered as Python alone does ($reflect_code)" \
