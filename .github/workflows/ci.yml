@@ -57,5 +57,8 @@ jobs:
           go-version-file: go.mod
       - name: deviations table (docs/deviations.md)
         run: go run ./tools/devcheck
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
       - name: function inventory (docs/plan/phase-1-functions.tsv)
-        run: go run ./tools/funcscan --check
+        run: HS_REF_PY=python3 go run ./tools/funcscan --check
