@@ -243,7 +243,7 @@ var Routes = []Route{
 		Path: "/v1/default/banks/{bank_id}/stats/summary", Template: "/v1/default/banks/{bank_id}/stats/summary", Regex: "^/v1/default/banks/(?P<bank_id>[^/]+)/stats/summary$", InSchema: true, StatusCode: 0,
 		ResponseModel: "StatsSummaryResponse", BodyModel: "", Query: []string{"end_date", "start_date"}, PathParams: []string{"bank_id"},
 		Body: nil, HasBodyModel: false, ReportsUnknown: true, Admission: "", Precheck: "",
-		Phase: "1.3.3", Status: "stub-501"},
+		Phase: "1.3.3", Status: "implemented"},
 	{Index: 48, Kind: "UnknownParamsRoute", Name: "api_list_entities", OperationID: "list_entities", Methods: []string{"GET"}, Allow: "GET",
 		Path: "/v1/default/banks/{bank_id}/entities", Template: "/v1/default/banks/{bank_id}/entities", Regex: "^/v1/default/banks/(?P<bank_id>[^/]+)/entities$", InSchema: true, StatusCode: 0,
 		ResponseModel: "EntityListResponse", BodyModel: "", Query: []string{"limit", "offset", "tag_groups", "tags", "tags_match"}, PathParams: []string{"bank_id"},
