@@ -342,6 +342,27 @@ Rollback (D-3): the first Go release with this chain migrates familyclaw's schem
 rollback is the pre-deploy dump plus v0.2.1. v0.2.1 refuses `987888d4c7fa`, and Python 1.3.0 is no longer a
 target (DV6-10).
 
+### L5: routes and schemas
+
+The route table, request models, response models and served spec come from the 1.3.3 openapi
+(`tools/routesgen`, oapi-codegen, `tools/bindgen`, `tools/genresp`, `hscheck c3served`). A new route is
+`stub-501` in `tools/routesgen/scope.tsv` until its handler lands. The seven session routes have the `L6`
+phase. `genresp` maps a `oneOf` to `Any`; only `SessionTurnsResponse` uses it.
+
+Ported:
+
+- Operations report `started_at` (the earliest child `claimed_at` for a parent) and `completed_at`, over HTTP and MCP (`651d57f60`).
+- Documents: `next_cursor` and `cursor` (urlsafe base64 JSON with `served`, `total`, `total_is_estimate`, `after`) and `tag_groups` (`f913d3434`, `a8778f4a7`).
+- `POST memories/get`: up to 100 ids, `items` keyed by id and `missing` (`d567b4207`, `4125649a1`).
+- The memory scan is paged by keyset `(created_at, id)` and no longer by offset (`368d402da`).
+- `GET stats/summary` (`9686205b1`). The `created_at` timeseries also bounds `updated_at` (`11684f727`).
+- `GET mental-models/search` shares one body with page search (`c7a5d560e`).
+- A client disconnect cancels page search (both prefixes), mental-model search and the observation tree. The two searches answer 499 (`919ed3ef3`).
+- Page create, update and delete routes write the audit log (`014ab790f`).
+
+Not ported as tests: upstream `test_memories_timeseries_counts_every_row_in_the_window` needs retain and
+consolidation with an LLM. The stats corpus covers the summary instead (19 cases, all equal to Python).
+
 ## v1.3.0..47831d5, 2026-12-15 (rehearsal, P6.20)
 
 A triage rehearsal on a real range. Nothing was ported. `47831d5` is upstream `main`, not a release: no tag
