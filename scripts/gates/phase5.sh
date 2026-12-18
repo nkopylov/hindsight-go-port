@@ -44,7 +44,7 @@ summary=runs/p5/gate-summary.json
 lane1=(G5.10 G5.1 G5.2)
 lane2=(G5.3 G5.4 G5.5 G5.6 G5.9 G5.7 G5.8 G5.11)
 /bin/rm -rf "$out" "$summary"
-mkdir -p "$out"
+mkdir -p "$out" "$(dirname "$summary")"
 HS_BIN_DIR=$(scripts/harness/build.sh 2>"$out/build.log") || { echo "phase5: go build failed (log $out/build.log)" >&2; exit 1; }
 export HS_BIN_DIR
 bin=$HS_BIN_DIR
