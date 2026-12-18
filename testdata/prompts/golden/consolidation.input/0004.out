@@ -1,6 +1,6 @@
 ## MISSION
 
-Use {x} and {y} literally; JSON like {"a": 1}.
+Use {x} and {{y}} literally; JSON like {"a": 1}.
 
 ## TIMEZONE
 

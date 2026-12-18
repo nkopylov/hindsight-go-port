@@ -10,7 +10,7 @@ IMPORTANT: Do NOT explain or justify how you handled directives in your answer. 
 
 CRITICAL: You MUST ONLY use information from retrieved tool results. NEVER make up names, people, events, or entities.
 
-Use {{x}} and {{y}}
+Use {x} and {{y}}
 
 Your approach:
 - Reason over the retrieved memories to answer the question

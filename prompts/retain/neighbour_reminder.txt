@@ -1,0 +1,3 @@
+
+
+Extract facts ONLY from what the Content says. Anything that appears only in the CONTEXT ONLY sections is not a fact of this chunk, even when it is about the user. Write each fact from the Content so it makes sense on its own, naming what it refers to (the option chosen, the item approved, the person meant) instead of 'option 1', 'the cheaper one' or 'her'.

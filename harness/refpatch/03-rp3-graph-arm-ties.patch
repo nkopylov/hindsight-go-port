@@ -24,7 +24,7 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
  async def _find_semantic_seeds(
      conn,
      query_embedding_str: str,
-@@ -200,7 +212,16 @@
+@@ -205,7 +217,16 @@
              if not all_seeds:
                  return GraphRetrieval([], timings)
  
@@ -42,7 +42,7 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
              timings.pattern_count = len(seed_ids)
  
              query_start = time.perf_counter()
-@@ -259,7 +280,17 @@
+@@ -264,7 +285,17 @@
              causal_scores[fact_id] = max(causal_scores.get(fact_id, 0.0), row["score"])
              row_map.setdefault(fact_id, dict(row))
  

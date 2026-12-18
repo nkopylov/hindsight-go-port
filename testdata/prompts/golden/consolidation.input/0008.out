@@ -1,1 +1,20 @@
-{"error_class":"KeyError"}
+## MISSION
+
+{{{c}}}
+
+## TIMEZONE
+
+Every time below is local time in Europe/Berlin, offset included. When the text states a date or a time of day, write that local one as shown.
+
+## INPUT
+
+### New facts
+
+[F1] text with {facts_text} and {{braces}}
+  closest existing observations: O1, O2 (stated after this fact)
+
+### Existing observations
+
+[
+{"id": "O1", "text": "Anna lives in Munich", "proof_count": 2}
+]

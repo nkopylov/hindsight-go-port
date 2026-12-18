@@ -3,7 +3,7 @@
   "type": "function",
   "function": {
    "name": "search_observations",
-   "description": "Search consolidated observations (auto-generated knowledge). These are automatically synthesized from memories. Returns observations with freshness info (updated_at, is_stale). If an observation is STALE, you should ALSO use recall() to verify with current facts. IMPORTANT: If search_mental_models is available, you MUST call it FIRST before using this tool.",
+   "description": "Search consolidated observations (auto-generated knowledge). These are automatically synthesized from memories. Returns observations with freshness info (updated_at, is_stale). IMPORTANT: If search_mental_models is available, you MUST call it FIRST before using this tool.",
    "parameters": {
     "type": "object",
     "properties": {
@@ -31,7 +31,7 @@
   "type": "function",
   "function": {
    "name": "expand",
-   "description": "Get more context for one or more memories. Memory hierarchy: memory -> chunk -> document.",
+   "description": "Get the text a memory was extracted from (its chunk), for one or more memories.",
    "parameters": {
     "type": "object",
     "properties": {
@@ -44,21 +44,12 @@
       "items": {
        "type": "string"
       },
-      "description": "Array of memory IDs from recall results (batch multiple for efficiency)"
-     },
-     "depth": {
-      "type": "string",
-      "enum": [
-       "chunk",
-       "document"
-      ],
-      "description": "chunk: surrounding text chunk, document: full source document"
+      "description": "Array of memory IDs (batch multiple for efficiency)"
      }
     },
     "required": [
      "reason",
-     "memory_ids",
-     "depth"
+     "memory_ids"
     ]
    }
   }
@@ -67,7 +58,7 @@
   "type": "function",
   "function": {
    "name": "done",
-   "description": "Signal completion with your final answer, as a markdown document. Use this when you have gathered enough information to answer the question. You have NOT gathered enough while the levels you searched do not STATE the answer: a result that only shares the question's topic is not an answer, so search the next level (search_observations, then recall) instead of answering around it. Never call done to report that nothing is known unless recall has already run on the question's key terms.",
+   "description": "Signal completion with your final answer, as a markdown document. Use this when you have gathered enough information to answer the question. You have NOT gathered enough while the levels you searched do not STATE the answer: a result that only shares the question's topic is not an answer.",
    "parameters": {
     "type": "object",
     "properties": {

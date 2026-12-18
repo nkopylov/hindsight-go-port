@@ -3,7 +3,7 @@
   "type": "function",
   "function": {
    "name": "done",
-   "description": "Signal completion with your final answer. Use this when you have gathered enough information to answer the question. You have NOT gathered enough while the levels you searched do not STATE the answer: a result that only shares the question's topic is not an answer, so search the next level (search_observations, then recall) instead of answering around it. Never call done to report that nothing is known unless recall has already run on the question's key terms. LANGUAGE: Write the answer exclusively in German, whatever language the question and the retrieved memories are in.",
+   "description": "Signal completion with your final answer. Use this when you have gathered enough information to answer the question. You have NOT gathered enough while the levels you searched do not STATE the answer: a result that only shares the question's topic is not an answer. LANGUAGE: Write the answer exclusively in German, whatever language the question and the retrieved memories are in.",
    "parameters": {
     "type": "object",
     "properties": {

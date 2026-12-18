@@ -6,11 +6,10 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
 
 --- a/hindsight_api/engine/memory_engine.py
 +++ b/hindsight_api/engine/memory_engine.py
-@@ -11437,6 +11437,27 @@
-                         if source_ids_ordered:
+@@ -11817,6 +11817,27 @@
                              source_row_by_id = await store.recall_source_facts(
                                  conn=sf_conn, fq_table=fq_table, bank_id=request.bank_id, unit_ids=source_ids_ordered
-+                            )
+                             )
 +                            # RP-3 (harness patch): each observation's sources in content order, not the
 +                            # random-UUID order of array_agg(DISTINCT); unresolved ids keep their place at the end.
 +                            def _source_tie_key(sid: str) -> tuple:
@@ -31,6 +30,7 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
 +                                sids.sort(key=_source_tie_key)
 +                            source_ids_ordered = list(
 +                                dict.fromkeys(sid for sids in source_fact_ids_by_obs.values() for sid in sids)
-                             )
++                            )
  
                              def _make_source_fact(sid: str, r: "StoredMemory") -> MemoryFact:
+                                 return MemoryFact(

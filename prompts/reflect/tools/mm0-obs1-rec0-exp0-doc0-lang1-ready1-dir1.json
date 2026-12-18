@@ -3,7 +3,7 @@
   "type": "function",
   "function": {
    "name": "search_observations",
-   "description": "Search consolidated observations (auto-generated knowledge). These are automatically synthesized from memories. Returns observations with freshness info (updated_at, is_stale). If an observation is STALE, you should ALSO use recall() to verify with current facts. IMPORTANT: If search_mental_models is available, you MUST call it FIRST before using this tool.",
+   "description": "Search consolidated observations (auto-generated knowledge). These are automatically synthesized from memories. Returns observations with freshness info (updated_at, is_stale). IMPORTANT: If search_mental_models is available, you MUST call it FIRST before using this tool.",
    "parameters": {
     "type": "object",
     "properties": {
@@ -31,7 +31,7 @@
   "type": "function",
   "function": {
    "name": "answer_ready",
-   "description": "Call this when what you retrieved is enough to answer. You will then be asked for the answer through done. Do not write the answer before you are asked for it. You have NOT gathered enough while the levels you searched do not STATE the answer: a result that only shares the question's topic is not an answer, so search the next level (search_observations, then recall) instead of answering around it. Never call answer_ready to report that nothing is known unless recall has already run on the question's key terms.",
+   "description": "Call this when what you retrieved is enough to answer. You will then be asked for the answer through done. Do not write the answer before you are asked for it. You have NOT gathered enough while the levels you searched do not STATE the answer: a result that only shares the question's topic is not an answer.",
    "parameters": {
     "type": "object",
     "properties": {
@@ -50,7 +50,7 @@
   "type": "function",
   "function": {
    "name": "done",
-   "description": "Your final answer. Call this only when you are asked for the answer; until then, call answer_ready once you have enough. You have NOT gathered enough while the levels you searched do not STATE the answer: a result that only shares the question's topic is not an answer, so search the next level (search_observations, then recall) instead of answering around it. Never call done to report that nothing is known unless recall has already run on the question's key terms. LANGUAGE: Write the answer exclusively in German, whatever language the question and the retrieved memories are in.",
+   "description": "Your final answer. Call this only when you are asked for the answer; until then, call answer_ready once you have enough. You have NOT gathered enough while the levels you searched do not STATE the answer: a result that only shares the question's topic is not an answer. LANGUAGE: Write the answer exclusively in German, whatever language the question and the retrieved memories are in.",
    "parameters": {
     "type": "object",
     "properties": {

@@ -7,12 +7,12 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
 
 --- a/hindsight_api/engine/retain/orchestrator.py
 +++ b/hindsight_api/engine/retain/orchestrator.py
-@@ -1773,7 +1773,7 @@
+@@ -1869,7 +1869,7 @@
              # store-owned one: a token-cut sub-batch of short documents holds dozens of groups, and
              # on SQL each in-flight group holds a pool connection while acquiring another, so an
              # unbounded fan-out wider than the pool deadlocks it (#5442).
 -            _GROUP_CONCURRENCY = 8
 +            _GROUP_CONCURRENCY = 1
              _group_sem = asyncio.Semaphore(_GROUP_CONCURRENCY)
-
+ 
              async def _run_group(doc_key, group_dicts, group_contents):

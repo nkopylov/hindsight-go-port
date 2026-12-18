@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Builds the reference environment (plan P0.2): Python 3.12.3 venv from the prod freeze with the
-# PyPI wheel hindsight-api-slim==1.3.0, PG 18.7 / pgvector 0.8.7 from pg0-embedded 0.18.1, libfaketime.
+# Builds the reference environment (plan P0.2): Python 3.12.3 venv from the prod freeze plus
+# harness/ref/requirements-added.txt with the PyPI wheel hindsight-api-slim==1.3.3, PG 18.7 / pgvector 0.8.7
+# from pg0-embedded 0.18.1, libfaketime.
 # Idempotent. Flags: --clean (recreate .venv-ref), --update-lock (rewrite harness/ref/hindsight_api.sha256).
 set -euo pipefail
 
@@ -18,7 +19,8 @@ done
 
 PY_VERSION=3.12.3
 PIP_VERSION=26.3
-API_VERSION=1.3.0
+API_VERSION=1.3.3
+TAG=v$API_VERSION
 INDEX=https://pypi.org/simple
 venv=.venv-ref
 py=$venv/bin/python
@@ -38,6 +40,7 @@ log "packages (prod freeze, --no-deps)"
 uvpip() { uv pip install --no-config --python "$venv" --default-index "$INDEX" --no-deps "$@"; }
 uvpip "pip==$PIP_VERSION"
 uvpip -r harness/ref/requirements-prod.txt
+uvpip -r harness/ref/requirements-added.txt
 uvpip --only-binary hindsight-api-slim "hindsight-api-slim==$API_VERSION"
 
 site=$("$py" -I -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')
@@ -54,16 +57,16 @@ elif ! cmp -s "$lock" "$scratch/installed.sha256"; then
 	exit 1
 fi
 
-# Installed wheel vs the v1.3.0 tag source (reference/ stays read-only: export via git archive).
-log "wheel vs git archive v1.3.0"
-rm -rf .ref-v1.3.0/hindsight-api-slim
-mkdir -p .ref-v1.3.0
-git -C reference archive v1.3.0 hindsight-api-slim | tar -x -C .ref-v1.3.0
-"$py" -I scripts/harness/refenv.py manifest .ref-v1.3.0/hindsight-api-slim > "$scratch/tag-v1.3.0.sha256"
-if diff "$scratch/tag-v1.3.0.sha256" "$scratch/installed.sha256" > "$scratch/archive-diff.txt"; then
-	log "wheel == v1.3.0 tag ($(wc -l < "$scratch/installed.sha256" | tr -d ' ') files)"
+# Installed wheel vs the tag source (reference/ stays read-only: export via git archive).
+log "wheel vs git archive $TAG"
+rm -rf ".ref-$TAG/hindsight-api-slim"
+mkdir -p ".ref-$TAG"
+git -C reference archive "$TAG" hindsight-api-slim | tar -x -C ".ref-$TAG"
+"$py" -I scripts/harness/refenv.py manifest ".ref-$TAG/hindsight-api-slim" > "$scratch/tag-$TAG.sha256"
+if diff "$scratch/tag-$TAG.sha256" "$scratch/installed.sha256" > "$scratch/archive-diff.txt"; then
+	log "wheel == $TAG tag ($(wc -l < "$scratch/installed.sha256" | tr -d ' ') files)"
 else
-	log "wheel differs from v1.3.0 tag; see $scratch/archive-diff.txt"
+	log "wheel differs from $TAG tag; see $scratch/archive-diff.txt"
 fi
 
 # 2b. Reference patches (D5, P0.21) on the installed copy only; must equal harness/refpatch/applied.lock.
