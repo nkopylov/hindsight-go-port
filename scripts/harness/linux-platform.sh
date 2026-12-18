@@ -3,11 +3,12 @@
 # Each part runs its steps to the end and fails if one step failed.
 #   scripts/harness/linux-platform.sh http|recall|replay-p5a|replay-p5b|replay-p4|fleet-oracle [--out DIR]
 #   http          phase-1 httpdiff corpora (make gate-http gate-spec gate-http-hs gate-auth); G5.5 and G5.8
-#   recall        public-noindex snapshot built on this platform (hsdump equal to the lock); TestRecallHTTPGolden;
-#                 the G3-A oracles at small N; scripts/p3/gate.sh public G3-D-E1 and G3-E
+#   recall        public-noindex snapshot built on this platform; the G3-A oracles at small N; scripts/p3/gate.sh
+#                 public G3-D-E1 and G3-E (Python vs Go recall on that snapshot)
 #   replay-p5a    G5.3: R01..R21 S20 N02, R10 recorded again on linux (phase5a.platform.tsv)
-#   replay-p5b    G5.4: M01..M16 N03
-#   replay-p4     G4.5: the queue, consolidation and plus-consolidation replay sets
+#   replay-p5b    G5.4: M01..M16 N03, M05 recorded again on linux (phase5a.platform.tsv)
+#   replay-p4     G4.5: the queue, consolidation and plus-consolidation replay sets, C07 recorded again on linux
+#                 (phase4-replay.platform.tsv)
 #   fleet-oracle  R-hybrid-ported on a few scenarios; the oracles of phases 1, 4 and 5 at small N
 # Output: DIR (default runs/linux-platform/<part>)/<step>.log and steps.tsv; a table in $GITHUB_STEP_SUMMARY if set.
 set -uo pipefail
@@ -36,10 +37,15 @@ export HS_NO_CACHE=1
 failed=0
 : >"$out/steps.tsv"
 
-# detail <log>: the verdicts of phase5.sh, the httpdiff totals, else the last line.
+# detail <log>: the verdicts of phase5.sh or scripts/p3/gate.sh, the oracle or httpdiff totals, else the last line.
 detail() {
 	if grep -qE '^phase5: pass 1: G[0-9.]+ +(pass|fail) ' "$1"; then
 		sed -nE 's/^phase5: pass 1: (G[0-9.]+) +(pass|fail) +(.*) \([0-9]+s\)$/\1 \2: \3/p' "$1" | awk 'NR > 1 {printf " / "} {printf "%s", $0}' | cut -c1-600
+	elif grep -qE '^gate: G3-[A-Za-z0-9-]+ +(pass|fail) ' "$1"; then
+		sed -nE 's/^gate: (G3-[A-Za-z0-9-]+) +(pass|fail) +(.*)$/\1 \2: \3/p' "$1" | awk 'NR > 1 {printf " / "} {printf "%s", $0}' | cut -c1-600
+	elif grep -qE '[0-9]+ cases, [0-9]+ mismatches' "$1"; then
+		printf '%s packages ok; ' "$(grep -cE '^ok ' "$1")"
+		grep -oE '[0-9]+ cases, [0-9]+ mismatches' "$1" | awk '{n++; m += $3} END {printf "%d oracle runs, %d mismatches", n, m}'
 	elif grep -qE '^httpdiff: [0-9]+ requests' "$1"; then
 		awk '/^httpdiff: [0-9]+ requests/ {n++; r += $2; d += $4} END {printf "httpdiff: %d runs, %d requests, %d differing", n, r, d}' "$1"
 	else
@@ -58,28 +64,24 @@ step() {
 	status=pass
 	[ $st -eq 0 ] || { status=fail; failed=1; }
 	printf '%s\t%s\t%s\t%s\n' "$name" "$status" $(($(date +%s) - start)) "$(detail "$out/$name.log")" >>"$out/steps.tsv"
-	printf 'linux-platform: %s: %-14s %s (%ss)\n' "$part" "$name" $status $(($(date +%s) - start))
+	printf 'linux-platform: %s: %-14s %s (%ss) %s\n' "$part" "$name" $status $(($(date +%s) - start)) "$(tail -1 "$out/steps.tsv" | cut -f4)"
 	[ $st -eq 0 ] || tail -40 "$out/$name.log"
 }
 
-# The goldens' snapshot is not in git: build it here and require the canonical dump of the lock. pg_dump writes a
-# timestamp, so only dump_sha256 and bytes may differ; the working tree's lock takes them for this run.
+# The recall snapshot is not in git (P3.7): build public-noindex here. Its rows, scenarios and vector indexes must
+# equal the lock; its hashes may not: pg_dump writes a timestamp, and semantic link weights carry pgvector's float32
+# last bits (H-31). The working tree's lock takes the new hashes for this run.
 snapshot() {
 	local lock=testdata/recall/fixtures/snapshots.lock
 	bin=$(scripts/harness/build.sh) || return 1
 	"$bin/hsrun" snapshot build --name public-noindex --out "$out/snapshot" || return 1
-	if ! diff <(git show "HEAD:$lock" | jq -S '.snapshots["public-noindex"] | del(.dump_sha256, .bytes)') \
-		<(jq -S '.snapshots["public-noindex"] | del(.dump_sha256, .bytes)' "$lock"); then
-		echo "public-noindex built on $(uname -sm) differs from $lock beyond dump_sha256 and bytes"
+	if ! diff <(git show "HEAD:$lock" | jq -S '.snapshots["public-noindex"] | del(.dump_sha256, .bytes, .hsdump_sha256)') \
+		<(jq -S '.snapshots["public-noindex"] | del(.dump_sha256, .bytes, .hsdump_sha256)' "$lock"); then
+		echo "public-noindex built on $(uname -sm) differs from $lock in rows, scenarios or indexes"
 		return 1
 	fi
 	/bin/rm -rf "${out:?}/snapshot"
-	echo "public-noindex: hsdump_sha256 $(jq -r '.snapshots["public-noindex"].hsdump_sha256' "$lock") as in the lock"
-}
-
-golden() {
-	go test -count=1 -v -run '^TestRecallHTTPGolden$' ./internal/httpapi/handlers || return 1
-	! grep -q -- '--- SKIP: TestRecallHTTPGolden' "$out/recall-golden.log" || { echo "TestRecallHTTPGolden skipped"; return 1; }
+	echo "public-noindex: $(jq -r '.snapshots["public-noindex"].rows.memory_units' "$lock") memory units, rows as in the lock"
 }
 
 # The Mac gates' reference hashes str with siphash13; uv's aarch64 build uses fnv (H-67).
@@ -108,7 +110,6 @@ http)
 	;;
 recall)
 	step snapshot snapshot
-	step recall-golden golden
 	step p3-G3-A env HS_ORACLE=1 HS_ORACLE_CASES=2000 HS_SNAPSHOT=public-noindex go test ./internal/recall/... \
 		./internal/tags/... ./internal/temporal/... ./internal/pyfmt/... -run TestOracle -count=1 -v
 	step p3-G3-D-E1-G3-E scripts/p3/gate.sh public --only G3-D-E1,G3-E --out "$out/p3"

@@ -41,9 +41,9 @@ CI runs the first three on every pull request, with `.venv-ref` built by `setup-
 changed before you ask for review, and say in the pull request which ones you ran.
 
 A weekly workflow (`.github/workflows/linux-platform.yml`) runs the platform-sensitive part of the gates on
-linux/amd64: HTTP and MCP diffs, recall goldens, scenario replays, a short hybrid run and the oracles at small N
-(`scripts/harness/linux-platform.sh`). TLA+, the large oracle runs and the private gates are not in it; they run
-locally.
+linux/amd64: HTTP and MCP diffs, Python-vs-Go recall, scenario replays, a short hybrid run and the oracles at
+small N (`scripts/harness/linux-platform.sh`). TLA+, the large oracle runs and the private gates are not in it;
+they run locally.
 
 No check calls a paid LLM: scenarios replay recorded LLM answers, or use the deterministic fake
 (`cmd/hsfakellm`).
