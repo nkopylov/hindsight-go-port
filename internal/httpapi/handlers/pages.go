@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"slices"
 	"time"
@@ -418,6 +419,11 @@ func (p pageRoutes) search(w http.ResponseWriter, r *http.Request, b *binding.Bo
 	}
 	hits, err := p.pages.Search(r.Context(), RequestContext(r), bankID, q, limit.Int64(), f)
 	if err != nil {
+		if r.Context().Err() != nil {
+			slog.Info("[SEARCH_PAGES CANCELLED] bank=" + bankID + " reason=client disconnected")
+			errmap.Write(w, errmap.New(499, "client disconnected"))
+			return
+		}
 		writeCaughtError(w, err, where)
 		return
 	}
@@ -454,6 +460,11 @@ func (p pageRoutes) searchMentalModels(w http.ResponseWriter, r *http.Request, b
 	}
 	hits, err := p.pages.SearchMentalModels(r.Context(), RequestContext(r), bankID, q, limit.Int64(), f)
 	if err != nil {
+		if r.Context().Err() != nil {
+			slog.Info("[SEARCH_MENTAL_MODELS CANCELLED] bank=" + bankID + " reason=client disconnected")
+			errmap.Write(w, errmap.New(499, "client disconnected"))
+			return
+		}
 		writeCaughtError(w, err, where)
 		return
 	}
