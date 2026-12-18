@@ -92,6 +92,9 @@ The most noticeable intentional differences (all in [`docs/deviations.md`](docs/
 
 ## Quick start
 
+[`docs/getting-started.md`](docs/getting-started.md) has the rest: model settings for OpenAI, OpenRouter,
+Anthropic and a local Ollama, MCP client configs, the SDKs, API keys, backup and upgrade.
+
 ### Docker Compose
 
 The compose file runs Postgres 18 with pgvector and the server; the server creates the schema on first start.
@@ -114,7 +117,7 @@ With a real provider, put the settings in `.env` next to the compose file:
 
 ```sh
 curl -fsSL -o .env https://raw.githubusercontent.com/nkopylov/hindsight-go-port/main/.env.example
-# set HINDSIGHT_API_LLM_API_KEY; change the base URLs and models for a provider other than OpenAI
+# set HINDSIGHT_API_LLM_API_KEY; for other providers see docs/getting-started.md
 docker compose down -v   # drop the demo data: its embeddings come from the fake
 docker compose up -d --wait
 ```
@@ -126,7 +129,11 @@ The data lives in the `pgdata` volume; `docker compose down -v` deletes it.
 [Releases](https://github.com/nkopylov/hindsight-go-port/releases) have archives for Linux and macOS (amd64 and
 arm64) with `hindsight-api`, `hindsight-admin` and `hsfront`, and `checksums.txt`. They need:
 - Postgres 18 with `vector` (pgvector 0.8), `pg_trgm` and `btree_gin`. This is the tested combination.
-- An LLM and an embeddings endpoint.
+- An LLM and an embeddings endpoint. There is no built-in embedding model.
+- `HINDSIGHT_API_DATABASE_URL`. Without it the server looks for the embedded `pg0` Postgres and exits after
+  about a minute if it is missing.
+
+There is no Windows build.
 
 ```sh
 export HINDSIGHT_API_DATABASE_URL=postgresql://hindsight:secret@localhost:5432/hindsight
@@ -159,7 +166,7 @@ API is open by default, as in the original; see [`SECURITY.md`](SECURITY.md) to 
 ## Use as an MCP server
 
 The server speaks MCP over streamable HTTP on the same port as the API:
-- `http://localhost:8888/mcp/`: 39 tools; each tool takes a `bank_id`.
+- `http://localhost:8888/mcp/`: 39 tools; each tool takes an optional `bank_id` (default: the bank `default`).
 - `http://localhost:8888/mcp/{bank_id}/`: 36 tools bound to one bank.
 
 Start it with the compose file above, or with `docker run` against a Postgres you already have:
@@ -170,10 +177,11 @@ docker run -d -p 8888:8888 \
   -e HINDSIGHT_API_LLM_API_KEY=... \
   -e HINDSIGHT_API_EMBEDDINGS_PROVIDER=openai \
   -e HINDSIGHT_API_RERANKER_PROVIDER=rrf \
-  ghcr.io/nkopylov/hindsight-go-port:0.1.0
+  ghcr.io/nkopylov/hindsight-go-port:0.1.1
 ```
 
-Client configuration (the `mcpServers` format most clients read):
+Client configuration (Claude Code's `.mcp.json`; clients that start only local servers need a bridge, see
+below):
 
 ```json
 {
@@ -186,8 +194,9 @@ Client configuration (the `mcpServers` format most clients read):
 }
 ```
 
-With `HINDSIGHT_API_MCP_AUTH_TOKEN` set, clients must send `Authorization: Bearer <token>`. In Claude Code:
-`claude mcp add --transport http hindsight http://localhost:8888/mcp/`.
+In Claude Code: `claude mcp add --transport http hindsight http://localhost:8888/mcp/`. With an API key set
+(see [`SECURITY.md`](SECURITY.md)), clients send `Authorization: Bearer <key>`. Configs for other clients,
+with and without a key: [`docs/getting-started.md`](docs/getting-started.md#connect-an-agent-over-mcp).
 
 ## Running next to Python
 
