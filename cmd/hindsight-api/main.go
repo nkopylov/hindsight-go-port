@@ -402,7 +402,8 @@ func startEngine(ctx context.Context, cfg *config.Config, environ []string, auth
 	wg.Add(3)
 	go func() {
 		defer wg.Done()
-		uri, started, pgErr = pg0.Resolve(ictx, s.DatabaseURL)
+		// Not under the init timeout: a start cut off halfway could leave a postmaster nobody stops.
+		uri, started, pgErr = pg0.Resolve(ctx, s.DatabaseURL)
 	}()
 	go func() {
 		defer wg.Done()
@@ -415,7 +416,7 @@ func startEngine(ctx context.Context, cfg *config.Config, environ []string, auth
 		}
 	}()
 	wg.Wait()
-	if err := errors.Join(pgErr, dimErr, ceErr); err != nil {
+	if err := errors.Join(pgErr, dimErr, ceErr, ictx.Err()); err != nil {
 		stopPg0(started)
 		if errors.Is(ictx.Err(), context.DeadlineExceeded) {
 			return nil, nil, nil, nil, &startupError{msg: fmt.Sprintf("Model/connection initialization did not complete within %gs. "+
