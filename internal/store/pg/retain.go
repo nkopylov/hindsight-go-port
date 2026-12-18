@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
+	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 )
 
@@ -566,13 +567,31 @@ func (s *Store) InsertFactsBatch(ctx context.Context, c *tx.Conn, bankID string,
 }
 
 // ScanQuery is the subset of a memories scan retain uses: one bank, optional fact types and
-// document, a page of Limit rows from the offset PageToken.
+// document, a page of Limit rows after the keyset PageToken.
 type ScanQuery struct {
 	BankID     string
 	FactTypes  []string
 	DocumentID *string
 	Limit      int
 	PageToken  string
+}
+
+// decodeScanToken reads a keyset token "<created_at iso>|<id>"; empty or malformed means start.
+func decodeScanToken(token string) (time.Time, string, bool) {
+	at, id, found := strings.Cut(token, "|")
+	if !found {
+		return time.Time{}, "", false
+	}
+	d, err := pyiso.FromISOFormat(at)
+	u, uerr := uuid.Parse(id)
+	if err != nil || uerr != nil {
+		return time.Time{}, "", false
+	}
+	t := d.Time()
+	if !d.Aware {
+		t = time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute(), t.Second(), t.Nanosecond(), time.UTC)
+	}
+	return t, u.String(), true
 }
 
 // ScanMemories is one page of the bank's stored memories in (created_at, id) order, and the
@@ -591,11 +610,12 @@ func (s *Store) ScanMemories(ctx context.Context, c *tx.Conn, q ScanQuery) ([]Re
 		params = append(params, *q.DocumentID)
 		where = append(where, "document_id = $"+strconv.Itoa(len(params)))
 	}
-	offset := 0
-	if n, err := strconv.Atoi(q.PageToken); err == nil && n > 0 {
-		offset = n
+	if at, id, ok := decodeScanToken(q.PageToken); ok {
+		params = append(params, at, id)
+		a, u := strconv.Itoa(len(params)-1), strconv.Itoa(len(params))
+		where = append(where, "(created_at > $"+a+" OR (created_at = $"+a+" AND id > $"+u+"))")
 	}
-	params = append(params, q.Limit, offset)
+	params = append(params, q.Limit, 0)
 	rows, err := c.Query(ctx, `
         SELECT `+storedMemoryColumns+`
         FROM `+s.Table(ctx, "memory_units")+`
@@ -612,7 +632,8 @@ func (s *Store) ScanMemories(ctx context.Context, c *tx.Conn, q ScanQuery) ([]Re
 	}
 	next := ""
 	if len(recs) == q.Limit {
-		next = fmt.Sprint(offset + len(recs))
+		last := recs[len(recs)-1]
+		next = IsoOrEmpty(last.Get("created_at")) + "|" + fmt.Sprint(last.Get("id"))
 	}
 	return recs, next, nil
 }
