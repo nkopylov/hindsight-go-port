@@ -139,7 +139,7 @@ if want G5.3; then
     if [ -n "$row" ]; then
       rec=$d/cassettes
       if ! HSRUN=$hsrun P5_RECORDINGS=$rec P5_RECORD_OUT=$d/record "$heavy" -- harness/scripted/record.sh "$id" >"$d/record-$scen.log" 2>&1 ||
-        ! harness/systest/.venv/bin/python -I harness/scripted/check.py --runs "$d/record/$scen" "$id" >>"$d/record-$scen.log" 2>&1; then
+        ! harness/systest/.venv/bin/python -I harness/scripted/check.py --cassettes "$rec/p5" --runs "$d/record/$scen" "$id" >>"$d/record-$scen.log" 2>&1; then
         failed+=("$id")
         echo "$scen: FAILED the $os recording of $row (log $d/record-$scen.log)" >>"$d/replay.txt"
         continue
