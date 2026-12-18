@@ -2,7 +2,6 @@ package admin
 
 import (
 	"archive/zip"
-	"bytes"
 	"context"
 	"fmt"
 	"io"
@@ -85,6 +84,18 @@ func copySQL(schema, table string, columns []string, direction string) string {
 	return "COPY " + tab + cols + " FROM STDIN (FORMAT 'binary') "
 }
 
+// countingWriter counts what passes into a zip member: its uncompressed size.
+type countingWriter struct {
+	w io.Writer
+	n int64
+}
+
+func (c *countingWriter) Write(p []byte) (int, error) {
+	n, err := c.w.Write(p)
+	c.n += int64(n)
+	return n, err
+}
+
 // Backup writes every table of o.Tables to a zip at path, from one REPEATABLE READ snapshot, and
 // returns the manifest.
 func Backup(ctx context.Context, conn *pgx.Conn, path string, o Options) (_ *pyjson.OrderedMap, err error) {
@@ -129,15 +140,12 @@ func Backup(ctx context.Context, conn *pgx.Conn, path string, o Options) (_ *pyj
 		for j, c := range columns {
 			names[j] = c.Name
 		}
-		var buf bytes.Buffer
-		if _, err := conn.PgConn().CopyTo(ctx, &buf, copySQL(o.Schema, table, names, "out")); err != nil {
-			return nil, err
-		}
 		w, err := zw.CreateHeader(&zip.FileHeader{Name: table + ".bin", Method: zip.Deflate, Modified: o.Clock.Now()})
 		if err != nil {
 			return nil, err
 		}
-		if _, err := w.Write(buf.Bytes()); err != nil {
+		member := &countingWriter{w: w}
+		if _, err := conn.PgConn().CopyTo(ctx, member, copySQL(o.Schema, table, names, "out")); err != nil {
 			return nil, err
 		}
 		var rows int64
@@ -153,7 +161,7 @@ func Backup(ctx context.Context, conn *pgx.Conn, path string, o Options) (_ *pyj
 		}
 		entry := pyjson.NewOrderedMap()
 		entry.Set("rows", rows)
-		entry.Set("size_bytes", buf.Len())
+		entry.Set("size_bytes", member.n)
 		entry.Set("columns", cols)
 		tables.Set(table, entry)
 		o.echo(" %d rows\n", rows)

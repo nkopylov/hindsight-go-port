@@ -2,7 +2,6 @@ package admin
 
 import (
 	"archive/zip"
-	"bytes"
 	"context"
 	"fmt"
 	"io"
@@ -52,6 +51,25 @@ func readZipFile(zr *zip.Reader, name string) ([]byte, error) {
 	}
 	defer func() { _ = f.Close() }()
 	return io.ReadAll(f)
+}
+
+// restoreTable streams one zip member into COPY FROM STDIN, never holding it whole; the fields
+// of columns the target lacks are stripped on the way.
+func restoreTable(ctx context.Context, conn *pgx.Conn, zr *zip.Reader, filename, sql string, plan RestorePlan) error {
+	member, err := zr.Open(filename)
+	if err != nil {
+		return &KeyError{Key: "There is no item named '" + filename + "' in the archive"}
+	}
+	defer func() { _ = member.Close() }()
+	var src io.Reader = member
+	if len(plan.DroppedFieldIndices) > 0 {
+		pr, pw := io.Pipe()
+		go func() { pw.CloseWithError(WriteStrippedCopy(pw, member, plan, 1<<20)) }()
+		defer func() { _ = pr.Close() }()
+		src = pr
+	}
+	_, err = conn.PgConn().CopyFrom(ctx, src, sql)
+	return err
 }
 
 func manifestColumns(entry any) ([]Column, error) {
@@ -204,15 +222,7 @@ func Restore(ctx context.Context, conn *pgx.Conn, path string, o Options) (_ *py
 		if !ok {
 			return nil, &KeyError{Key: table}
 		}
-		data, err := readZipFile(&zf.Reader, filename)
-		if err != nil {
-			return nil, err
-		}
-		stream, err := StripBinaryCopyFields(data, plan)
-		if err != nil {
-			return nil, err
-		}
-		if _, err := conn.PgConn().CopyFrom(ctx, bytes.NewReader(stream), copySQL(o.Schema, table, plan.Columns, "in")); err != nil {
+		if err := restoreTable(ctx, conn, &zf.Reader, filename, copySQL(o.Schema, table, plan.Columns, "in"), plan); err != nil {
 			return nil, err
 		}
 	}
