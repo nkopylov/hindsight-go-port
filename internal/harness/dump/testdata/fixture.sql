@@ -12,7 +12,6 @@ CREATE FUNCTION pg_temp.hex(n text) RETURNS text LANGUAGE sql STABLE AS $$ SELEC
 CREATE FUNCTION pg_temp.doc(n text) RETURNS text LANGUAGE sql STABLE AS $$ SELECT 'retain_' || pg_temp.u(n)::text $$;
 CREATE FUNCTION pg_temp.vec(x real) RETURNS public.vector LANGUAGE sql IMMUTABLE AS $$ SELECT array_fill(x, ARRAY[1536])::public.vector $$;
 
-INSERT INTO public.alembic_version VALUES ('kbtok1a2b3c4');
 
 INSERT INTO public.banks (bank_id, name, created_at, updated_at, internal_id, config, mission) VALUES
   ('alpha', 'Alpha', pg_temp.t(0), pg_temp.t(0), pg_temp.u('bk1'), '{"retain_mission": "family facts"}', 'remember'),

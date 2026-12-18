@@ -193,7 +193,7 @@ func TestVerifyOnly(t *testing.T) {
 }
 
 // Missing reconcilable indexes are rebuilt, and an existing database restored from the
-// committed 1.3.0 dump verifies.
+// committed 1.3.0 dump takes the migration chain and verifies.
 func TestVerifyRebuildsIndexes(t *testing.T) {
 	f := newFixture(t, false)
 	u := f.db("schema_verify_rebuild")
@@ -215,7 +215,7 @@ func TestVerifyRebuildsIndexes(t *testing.T) {
 	}
 	f.exec(fc, string(dump))
 	f.exec(fc, "INSERT INTO public.alembic_version VALUES ('kbtok1a2b3c4')")
-	if a, err := goStart(fc, 1536); err != nil || fmt.Sprint(a) != "[verify]" {
+	if a, err := goStart(fc, 1536); err != nil || fmt.Sprint(a) != "[upgrade]" {
 		var ve *schema.VerifyError
 		if errors.As(err, &ve) {
 			t.Log(strings.Join(ve.Diff, "\n"))
@@ -224,7 +224,7 @@ func TestVerifyRebuildsIndexes(t *testing.T) {
 	}
 }
 
-var updateFamilyclaw = flag.Bool("update-familyclaw", false, "rewrite testdata/schema/familyclaw.fingerprint from the 03 dump")
+var updateFamilyclaw = flag.Bool("update-familyclaw", false, "rewrite testdata/schema/familyclaw.fingerprint from the 03 dump migrated by the port")
 
 // familyclawIndexes are the per-bank indexes of the production schema (03 §3.4).
 var familyclawIndexes = []string{
@@ -249,8 +249,8 @@ func (f *fixture) fingerprintWithBanks(dbURL string) string {
 	return fmt.Sprintf("%ssha256\t%x\n", text, sha256.Sum256([]byte(text)))
 }
 
-// The bootstrap schema with bank "family" has the catalog fingerprint (restore folded) of familyclaw: the 03 dump
-// plus its three per-bank indexes, named after the bank.
+// The bootstrap schema with bank "family" has the catalog fingerprint (restore folded) of familyclaw after the
+// port's migration chain: the 03 dump plus its three per-bank indexes, named after the bank, then the chain.
 func TestFamilyclawFingerprint(t *testing.T) {
 	f := newFixture(t, false)
 	path := filepath.Join(dbtest.RepoRoot(), "testdata", "schema", "familyclaw.fingerprint")
@@ -263,6 +263,10 @@ func TestFamilyclawFingerprint(t *testing.T) {
 		f.exec(fc, string(dump))
 		f.exec(fc, "INSERT INTO public.banks (bank_id, internal_id) VALUES ('family', 'e6fe8661-1516-4bbc-8000-000000000000')")
 		f.exec(fc, strings.Join(familyclawIndexes, ";\n"))
+		f.exec(fc, "INSERT INTO public.alembic_version VALUES ('kbtok1a2b3c4')")
+		if a, err := goStart(fc, 1536); err != nil || fmt.Sprint(a) != "[upgrade]" {
+			t.Fatalf("migrating the 03 dump: %v %v", a, err)
+		}
 		if err := os.WriteFile(path, []byte(f.fingerprintWithBanks(fc)), 0o644); err != nil {
 			t.Fatal(err)
 		}

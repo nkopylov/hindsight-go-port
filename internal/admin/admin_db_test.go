@@ -194,7 +194,7 @@ func TestDBBackupRestoreRoundTrip(t *testing.T) {
 	if rows, tables := TotalRows(manifest); rows != 6 || tables != len(BackupTables) {
 		t.Errorf("TotalRows %d %d", rows, tables)
 	}
-	if !strings.Contains(out.String(), "  [1/28] Backing up banks... 2 rows\n") {
+	if !strings.Contains(out.String(), "  [1/31] Backing up banks... 2 rows\n") {
 		t.Errorf("progress output:\n%s", out.String())
 	}
 
@@ -211,7 +211,7 @@ func TestDBBackupRestoreRoundTrip(t *testing.T) {
 	if got := scalar[int64](t, conn, `INSERT INTO public.mental_model_history (mental_model_id, bank_id, content) VALUES ('m1', 'b1', '{}') RETURNING id`); got != 3 {
 		t.Fatalf("next history id %d, want 3", got)
 	}
-	for _, want := range []string{"  Clearing existing data...\n", "  [1/28] Restoring banks... 2 rows\n", "  Synchronizing identity sequences...\n"} {
+	for _, want := range []string{"  Clearing existing data...\n", "  [1/31] Restoring banks... 2 rows\n", "  Synchronizing identity sequences...\n"} {
 		if !strings.Contains(out.String(), want) {
 			t.Errorf("restore output lacks %q:\n%s", want, out.String())
 		}

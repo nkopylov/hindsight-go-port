@@ -12,7 +12,6 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
-	"github.com/nkopylov/hindsight-go-port/internal/db/schema/ddl"
 	"github.com/nkopylov/hindsight-go-port/internal/harness/schemaref"
 )
 
@@ -22,7 +21,8 @@ const rehearsalDim = 1536
 //
 //	(r1) the FROM reference migrates an empty database; its canonical dump equals the committed
 //	     snapshot testdata/schema/rehearsal-<FROM>/py-<FROM>-1536.canon.sql;
-//	(r2) the port starts on it with the overlay in migrations/ of that directory and applies every file;
+//	(r2) the port starts on it with the overlay in migrations/ of that directory, or with the embedded
+//	     chain when the directory has none, and applies every file;
 //	(r3) the canonical dump and alembic_version then equal those of the TO reference migrating an
 //	     empty database (both dumps taken now by the same pg_dump);
 //	(r4) a second port start applies 0 files;
@@ -69,9 +69,17 @@ func (g *gate) rehearseOverlay(spec, runDir string) error {
 	g.check("(r1) "+from+" snapshot", string(committed) == snapshot, "alembic %s; canonical dump equals %s: %v (fresh dump: %s)",
 		base, filepath.Join("testdata", "schema", filepath.Base(dir), snapName), string(committed) == snapshot, g.save(snapName, snapshot))
 
-	ov, err := schema.LoadOverlay(os.DirFS(dir), "migrations", base)
+	def, err := schema.DefaultOverlay()
 	if err != nil {
 		return err
+	}
+	ov := def
+	if _, err := os.Stat(filepath.Join(dir, "migrations")); err == nil {
+		if ov, err = schema.LoadOverlay(os.DirFS(dir), "migrations", base); err != nil {
+			return err
+		}
+	} else if def.Base != base {
+		return fmt.Errorf("%s has no migrations/ and the embedded chain starts at %s, not %s", dir, def.Base, base)
 	}
 	var files []string
 	for _, m := range ov.Migrations {
@@ -111,7 +119,7 @@ func (g *gate) rehearseOverlay(spec, runDir string) error {
 	}
 	g.check("(r3) dump after overlay = "+to+" snapshot", same, "alembic %s / %s / chain head %s; dumps equal: %v (%s)",
 		overlaid, head, ov.Head(), after == want, detail)
-	if head == ddl.Head {
+	if head == def.Head() {
 		golden, err := os.ReadFile(filepath.Join(g.root, "testdata", "schema", "py-1536.canon.sql"))
 		if err != nil {
 			return err

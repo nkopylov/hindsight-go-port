@@ -155,6 +155,9 @@ The multi mode then stops at the dump: `hsdump: table "session_moments" is not l
 
 (f), (g) and (h) pass.
 
+After stage 1 (`docs/catchup-log.md`, "Stage 1: schema"): 42 of 42, and the S1 row is green. G3-K passes, the
+overlay rehearsal `v1.3.0..v1.3.3` passes 6 of 6, and `hsdump` lists the three session tables.
+
 ### p3 public gate
 
 | Gate | Result | Cause | Lane |

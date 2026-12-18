@@ -1,7 +1,8 @@
-// Package schema brings each configured schema to the Hindsight 1.3.0 layout at startup: a
-// missing schema is bootstrapped from the embedded DDL, a schema at the head revision is
-// verified against the expected catalog fingerprint, and the embedding dimension and native
-// text-search indexes are reconciled. It also builds and drops the per-bank HNSW indexes.
+// Package schema brings each configured schema to the layout of the embedded migration chain's
+// head at startup: a missing schema is bootstrapped from the embedded 1.3.0 DDL and takes the
+// chain, a schema at a revision of the chain takes the rest of it, the result is verified against
+// the expected catalog fingerprint, and the embedding dimension and native text-search indexes
+// are reconciled. It also builds and drops the per-bank HNSW indexes.
 //
 //go:generate go run ./internal/genrevs
 package schema
@@ -82,8 +83,10 @@ const (
 type RevisionError struct {
 	Schema   string
 	Versions []string
-	// Head is the revision the server expects; empty is the 1.3.0 head.
+	// Head is the revision the server expects; empty is the bootstrap revision.
 	Head string
+	// Pending is a revision of the chain below Head, refused because migrations are off.
+	Pending bool
 }
 
 func (e *RevisionError) Error() string {
@@ -94,12 +97,15 @@ func (e *RevisionError) Error() string {
 	switch {
 	case len(e.Versions) == 1 && olderRevisions[e.Versions[0]]:
 		return fmt.Sprintf("schema %q is at alembic revision %s, older than hindsight-api 1.3.0 (%s); run hindsight-api 1.3.0 once to migrate it, then start the Go server",
+			e.Schema, e.Versions[0], headRevision)
+	case len(e.Versions) == 1 && e.Pending:
+		return fmt.Sprintf("schema %q is at alembic revision %s, below the head %s, and HINDSIGHT_API_RUN_MIGRATIONS_ON_STARTUP=false; start once with it true to migrate it",
 			e.Schema, e.Versions[0], head)
 	case len(e.Versions) == 1:
-		return fmt.Sprintf("schema %q is at alembic revision %s, which hindsight-api 1.3.0 does not know (head %s); refusing to start",
+		return fmt.Sprintf("schema %q is at alembic revision %s, which this server does not know (head %s); refusing to start",
 			e.Schema, e.Versions[0], head)
 	default:
-		return fmt.Sprintf("schema %q has %d rows in alembic_version (%s); hindsight-api 1.3.0 expects exactly one (%s); refusing to start",
+		return fmt.Sprintf("schema %q has %d rows in alembic_version (%s); this server expects exactly one (%s); refusing to start",
 			e.Schema, len(e.Versions), strings.Join(e.Versions, ", "), head)
 	}
 }
@@ -111,7 +117,7 @@ func (e *RevisionError) Older() bool { return len(e.Versions) == 1 && olderRevis
 type NotMigratedError struct{ Schema string }
 
 func (e *NotMigratedError) Error() string {
-	return fmt.Sprintf("schema %q has no Hindsight tables (no alembic_version) and HINDSIGHT_API_RUN_MIGRATIONS_ON_STARTUP=false; start once with it true (or run hindsight-api 1.3.0) to create the schema", e.Schema)
+	return fmt.Sprintf("schema %q has no Hindsight tables (no alembic_version) and HINDSIGHT_API_RUN_MIGRATIONS_ON_STARTUP=false; start once with it true to create the schema", e.Schema)
 }
 
 // LockID is the migration advisory lock of a schema, shared with the reference so the two never
@@ -143,7 +149,7 @@ func Startup(ctx context.Context, url string, o Options) ([]Action, error) {
 		if o.RunMigrations {
 			a, err = migrate(ctx, conn, s, o)
 		} else {
-			a, err = verifyOnly(ctx, conn, s, o.Dim, o.Overlay.Head())
+			a, err = verifyOnly(ctx, conn, s, o.Dim, o.Overlay)
 		}
 		if err != nil {
 			return actions, err
@@ -194,7 +200,7 @@ func migrate(ctx context.Context, conn *pgx.Conn, schema string, o Options) (a A
 		return "", err
 	}
 	if a != Bootstrapped || len(pending) > 0 {
-		if err := verify(ctx, conn, schema); err != nil {
+		if err := verify(ctx, conn, schema, ov.Head()); err != nil {
 			return "", err
 		}
 	}
@@ -207,9 +213,9 @@ func migrate(ctx context.Context, conn *pgx.Conn, schema string, o Options) (a A
 	return a, nil
 }
 
-// verifyOnly is startup without migrations: a schema at head with the 1.3.0 catalog at the
+// verifyOnly is startup without migrations: a schema at the chain head with its catalog at the
 // model's dimension, nothing to rebuild; no DDL and no lock.
-func verifyOnly(ctx context.Context, conn *pgx.Conn, schema string, dim int, head string) (Action, error) {
+func verifyOnly(ctx context.Context, conn *pgx.Conn, schema string, dim int, ov *Overlay) (Action, error) {
 	versions, exists, err := revision(ctx, conn, schema)
 	if err != nil {
 		return "", err
@@ -217,10 +223,15 @@ func verifyOnly(ctx context.Context, conn *pgx.Conn, schema string, dim int, hea
 	if !exists {
 		return "", &NotMigratedError{Schema: schema}
 	}
+	head := ov.Head()
 	if len(versions) != 1 || versions[0] != head {
-		return "", &RevisionError{Schema: schema, Versions: versions, Head: head}
+		re := &RevisionError{Schema: schema, Versions: versions, Head: head}
+		if len(versions) == 1 {
+			_, re.Pending = ov.Pending(versions[0])
+		}
+		return "", re
 	}
-	if err := verify(ctx, conn, schema); err != nil {
+	if err := verify(ctx, conn, schema, head); err != nil {
 		return "", err
 	}
 	if err := checkReconciled(ctx, conn, schema, dim); err != nil {
@@ -332,11 +343,7 @@ func bootstrap(ctx context.Context, conn *pgx.Conn, schema string, o Options) er
 			return fmt.Errorf("schema %q: extension %s is required: %w", schema, ext, err)
 		}
 	}
-	var fkTaken bool
-	if err := conn.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'invalidated_mu_document_fkey')").Scan(&fkTaken); err != nil {
-		return err
-	}
-	p := ddl.Params{Schema: fq.Quote(schema), Dim: bootstrapDim(o.Dim), DocFK: !fkTaken}
+	p := ddl.Params{Schema: fq.Quote(schema), Dim: bootstrapDim(o.Dim)}
 	var sql strings.Builder
 	sql.WriteString("CREATE SCHEMA IF NOT EXISTS " + p.Schema + ";\n")
 	if schema == o.Configured {
