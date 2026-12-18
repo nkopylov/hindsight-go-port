@@ -9,7 +9,9 @@
 # scripts/gates/phase4-replay.accepted.tsv. A replay miss or extra call fails the run itself, and so does an
 # invariant violation (G4.6: after every step that ends quiescent, --invariants-each-step; a row with "final" in
 # its invariants column only where the scenario itself checks them, H-57). Scenarios of
-# scripts/gates/phase4-replay.pending.tsv are reported as pending; --full runs them.
+# scripts/gates/phase4-replay.pending.tsv are reported as pending; --full runs them. A scenario listed for this
+# platform in scripts/gates/phase4-replay.platform.tsv is first recorded again with Python against the in-process
+# hsfakellm, from a copy of its fixtures, and every run replays that copy.
 #
 #   scripts/gates/phase4-replay.sh [--full] [--sets queue,maintenance,webhooks,consolidation,plus-consolidation,synthetic,locomo]
 #                                  [--only C01,S13-long-document,...] [--out DIR] [--keep]
@@ -43,6 +45,8 @@ done
 registry=scripts/gates/phase4-replay.tsv
 accepted=scripts/gates/phase4-replay.accepted.tsv
 pending=scripts/gates/phase4-replay.pending.tsv
+platform=scripts/gates/phase4-replay.platform.tsv
+os=$(uname -s | tr '[:upper:]' '[:lower:]')
 heavy=scripts/harness/heavy.sh
 mkdir -p "$out"
 
@@ -144,8 +148,21 @@ gate() {
 	profile=$(profile_of "$s")
 	local inv=(--invariants-each-step)
 	[ "$(invariants_of "$s")" != final ] || inv=()
+	local rec=recordings row corpus
+	row=$(awk -F'\t' -v s="$s" -v o="$os" '!/^#/ && $1 == s && $2 == o {print $3}' "$platform")
+	if [ -n "$row" ]; then
+		rec=$d/recordings
+		corpus=$(sed -n 's/^corpus: *//p' "$(find corpus -path corpus/private -prune -o -name "$s.yaml" -print | head -1)")
+		mkdir -p "$rec/$corpus"
+		cp -R "recordings/$corpus/_startup" "recordings/$corpus/$s" "$rec/$corpus/"
+		if ! "$heavy" -- "$hsrun" run --server python --profile "$profile" --mode replay-or-record --upstream fake \
+			--recordings "$rec" --drop-pgdata --scenario "$s" --out "$d/record" >"$d/record.log" 2>&1; then
+			result "$s" fail "the $os recording against hsfakellm failed (log $d/record.log)"
+			return 1
+		fi
+	fi
 	runcache_flags "$s"
-	if ! "$heavy" -- "$hsrun" repeat --server python --runs 2 ${inv[@]+"${inv[@]}"} --profile "$profile" --mode replay --recordings recordings --drop-pgdata --scenario "$s" --out "$d/py" "${rc_flags[@]}" >"$d/py.log" 2>&1; then
+	if ! "$heavy" -- "$hsrun" repeat --server python --runs 2 ${inv[@]+"${inv[@]}"} --profile "$profile" --mode replay --recordings "$rec" --drop-pgdata --scenario "$s" --out "$d/py" "${rc_flags[@]}" >"$d/py.log" 2>&1; then
 		result "$s" fail "python control: runs differ, missed or failed (log $d/py.log)"
 		return 1
 	fi
@@ -154,7 +171,7 @@ gate() {
 		result "$s" fail "python control: run-01 and run-02 differ (log $d/control.log)"
 		return 1
 	fi
-	if ! "$heavy" -- "$hsrun" run --server go --go-bin "$bin/hindsight-api" ${inv[@]+"${inv[@]}"} --profile "$profile" --mode replay --recordings recordings --drop-pgdata --scenario "$s" --out "$d/go" "${rc_flags[@]}" >"$d/go.log" 2>&1; then
+	if ! "$heavy" -- "$hsrun" run --server go --go-bin "$bin/hindsight-api" ${inv[@]+"${inv[@]}"} --profile "$profile" --mode replay --recordings "$rec" --drop-pgdata --scenario "$s" --out "$d/go" "${rc_flags[@]}" >"$d/go.log" 2>&1; then
 		result "$s" fail "go run failed or missed (log $d/go.log)"
 		return 1
 	fi
@@ -177,8 +194,8 @@ gate() {
 	fi
 	checked=$(find "$d/go/$s/steps" -name invariants.json | wc -l | tr -d ' ')
 	warned=$(verify_first "$d" "$s")
-	result "$s" pass "$profile; python control identical; go equal${ids:+ except accepted $ids}; invariants after $checked steps${warned:+; verify-first rows: $warned}"
-	[ "$keep" -eq 1 ] || /bin/rm -rf "$d/py" "$d/go"
+	result "$s" pass "$profile${row:+; recorded again on $os ($row)}; python control identical; go equal${ids:+ except accepted $ids}; invariants after $checked steps${warned:+; verify-first rows: $warned}"
+	[ "$keep" -eq 1 ] || /bin/rm -rf "$d/py" "$d/go" "$d/record" "$d/recordings"
 }
 
 failed=0

@@ -117,7 +117,7 @@ func snapshotBuild(args []string) error {
 	}
 	f := runFlags{profile: snap.Profile, server: kindPython, scenarios: strings.Join(spec.Scenarios, ","),
 		out: *out, mode: string(replay.ModeReplay), recordings: filepath.Join(root, spec.Recordings),
-		locale: "en_US.UTF-8", timeout: 10 * time.Minute, delay: 150 * time.Millisecond}
+		locale: "en_US.UTF-8", timeout: 10 * time.Minute, delay: 150 * time.Millisecond, hybridClaim: claimPorted}
 	s, err := newSession(f)
 	if err != nil {
 		return err

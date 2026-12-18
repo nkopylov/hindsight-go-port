@@ -1,0 +1,6 @@
+# G4.5 replay scenarios (scripts/gates/phase4-replay.sh) whose committed fixtures do not replay on another platform.
+# On that platform the gate first records the scenario again with Python against the in-process hsfakellm, from a
+# copy of its fixtures in the gate's directory, then runs the Python control and the Go replay strictly against that
+# copy. Only scenarios recorded against hsfakellm. Tab-separated.
+# scenario	platform (uname -s, lower case)	deviation	reason
+C07-round-limit	linux	H-69	the consolidation prompt of step 16 lists observations in the order of near-tied recall scores, which pgvector's float32 last bits change on linux/amd64 (H-31)

@@ -2,6 +2,8 @@
 # Milestone-5B gate (plan phase 5 §5, task P5.22): mental models, refresh, pages, directives, bank templates.
 #   G5.4  strict replay M01..M16 N03, Python and Go, hsrun compare green (dumps with async_operations and their
 #         result_metadata, answers, LLM and embedding requests), harness invariants after every step of both sides;
+#         a scenario listed for this platform in scripts/gates/phase5a.platform.tsv is first recorded again with
+#         Python against its scripted stub, as in phase5a.sh G5.3;
 #         the refresh outcomes and failure reasons of these runs (refresh-coverage.sh); the recorded delta
 #         corrections quote only failures internal/doc produces (correction-classes.sh)
 #   G5.5  httpdiff of mental-models, mm-refresh, pages, directives, templates (and templates-default), 0 differing;
@@ -35,6 +37,8 @@ done
 want() { [[ ",$only," == *",$1,"* ]]; }
 
 heavy=scripts/harness/heavy.sh
+platform=scripts/gates/phase5a.platform.tsv
+os=$(uname -s | tr '[:upper:]' '[:lower:]')
 mkdir -p "$out"
 results=()
 
@@ -58,15 +62,28 @@ if want G5.4; then
   ids=(M01 M02 M03 M04 M05 M06 M07 M08 M09 M10 M11 M12 M13 M14 M15 M16 N03)
   runcache_pick "${ids[@]}"
   failed=()
+  rerec=()
   steps=0
   : >"$d/replay.txt"
   for id in "${ids[@]}"; do
     scen=$(basename "$(ls corpus/p5/"$id"-*.yaml)" .yaml)
+    rec=testdata/cassettes
+    row=$(awk -F'\t' -v s="$id" -v o="$os" '!/^#/ && $1 == s && $2 == o {print $3}' "$platform")
+    if [ -n "$row" ]; then
+      rec=$d/cassettes
+      if ! HSRUN=$hsrun P5_RECORDINGS=$rec P5_RECORD_OUT=$d/record "$heavy" -- harness/scripted/record.sh "$id" >"$d/record-$scen.log" 2>&1 ||
+        ! harness/systest/.venv/bin/python -I harness/scripted/check.py --cassettes "$rec/p5" --runs "$d/record/$scen" "$id" >>"$d/record-$scen.log" 2>&1; then
+        failed+=("$id")
+        echo "$scen: FAILED the $os recording of $row (log $d/record-$scen.log)" >>"$d/replay.txt"
+        continue
+      fi
+      rerec+=("$id")
+    fi
     runcache_flags "$id"
     ok=1
     for server in python go; do
       if ! "$heavy" -- "$hsrun" run --server "$server" --go-bin "$bin/hindsight-api" --profile exact --mode replay \
-        --recordings testdata/cassettes --invariants-each-step --scenario "$scen" --out "$d/$server" --drop-pgdata \
+        --recordings "$rec" --invariants-each-step --scenario "$scen" --out "$d/$server" --drop-pgdata \
         "${rc_flags[@]}" >"$d/$server-$scen.log" 2>&1; then
         ok=0
         echo "$scen: FAILED $server replay (log $d/$server-$scen.log)" >>"$d/replay.txt"
@@ -83,7 +100,7 @@ if want G5.4; then
       echo "$scen: FAILED compare (log $d/compare-$scen.log)" >>"$d/replay.txt"
     fi
     if [ $ok = 1 ]; then
-      echo "$scen: green, invariants after $n steps" >>"$d/replay.txt"
+      echo "$scen: green, invariants after $n steps${row:+ on the cassette recorded on $os ($row)}" >>"$d/replay.txt"
     else
       failed+=("$id")
     fi
@@ -92,7 +109,7 @@ if want G5.4; then
   P5_COVERAGE_RUNS=$d/runs scripts/p5/refresh-coverage.sh >"$d/refresh-coverage.log" 2>&1 || failed+=("refresh-coverage (log $d/refresh-coverage.log)")
   "$heavy" -- scripts/p5/correction-classes.sh >"$d/correction-classes.log" 2>&1 || failed+=("correction-classes (log $d/correction-classes.log)")
   if [ ${#failed[@]} -eq 0 ]; then
-    result G5.4 pass "${#ids[@]} scenarios equal on Python and Go, invariants empty after $steps steps of each side, every refresh outcome and delta correction covered"
+    result G5.4 pass "${#ids[@]} scenarios equal on Python and Go, invariants empty after $steps steps of each side, every refresh outcome and delta correction covered$([ ${#rerec[@]} -eq 0 ] || echo "; recorded again on $os: ${rerec[*]}")"
   else
     result G5.4 fail "failed: ${failed[*]} (see $d/replay.txt)"
   fi
