@@ -13,6 +13,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
+	"github.com/nkopylov/hindsight-go-port/internal/db/schema"
+
 	"github.com/nkopylov/hindsight-go-port/internal/harness/pgctl"
 )
 
@@ -59,7 +61,8 @@ func runMain(m *testing.M) int {
 	return m.Run()
 }
 
-// newDB creates a database with the 1.3.0 schema from research note 03 and returns a connection to it.
+// newDB creates a database with the 1.3.0 schema from research note 03, migrates it with the
+// port's chain and returns a connection to it.
 func newDB(t *testing.T) *pgx.Conn {
 	t.Helper()
 	if pg == nil {
@@ -76,7 +79,7 @@ func newDB(t *testing.T) *pgx.Conn {
 	if _, err := admin.Exec(ctx, "CREATE DATABASE "+name); err != nil {
 		t.Fatal(err)
 	}
-	schema, err := os.ReadFile(schemaFile)
+	ddl, err := os.ReadFile(schemaFile)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,10 +87,13 @@ func newDB(t *testing.T) *pgx.Conn {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := conn.Exec(ctx, string(schema)); err != nil {
+	if _, err := conn.Exec(ctx, string(ddl)+";\nINSERT INTO public.alembic_version VALUES ('kbtok1a2b3c4')"); err != nil {
 		t.Fatal(err)
 	}
 	_ = conn.Close(ctx)
+	if _, err := schema.Startup(ctx, pg.URL(name), schema.Options{Schemas: []string{"public"}, Configured: "public", Dim: 1536, RunMigrations: true}); err != nil {
+		t.Fatal(err)
+	}
 	if conn, err = pgx.Connect(ctx, pg.URL(name)); err != nil {
 		t.Fatal(err)
 	}

@@ -700,10 +700,10 @@ ALTER TABLE ONLY {{.Schema}}.unit_entities
 ALTER TABLE ONLY {{.Schema}}.webhooks
     ADD CONSTRAINT fk_webhooks_bank_id FOREIGN KEY (bank_id) REFERENCES {{.Schema}}.banks(bank_id) ON DELETE CASCADE;
 
-{{if .DocFK}}ALTER TABLE ONLY {{.Schema}}.invalidated_memory_units
+ALTER TABLE ONLY {{.Schema}}.invalidated_memory_units
     ADD CONSTRAINT invalidated_mu_document_fkey FOREIGN KEY (document_id, bank_id) REFERENCES {{.Schema}}.documents(id, bank_id) ON DELETE CASCADE;
 
-{{end}}ALTER TABLE ONLY {{.Schema}}.kb_documents
+ALTER TABLE ONLY {{.Schema}}.kb_documents
     ADD CONSTRAINT kb_documents_bank_id_fkey FOREIGN KEY (bank_id) REFERENCES {{.Schema}}.banks(bank_id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY {{.Schema}}.kb_passage_vectors

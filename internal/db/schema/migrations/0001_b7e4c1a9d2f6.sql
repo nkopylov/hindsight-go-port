@@ -1,0 +1,1 @@
+UPDATE {{.Schema}}.async_operations SET result_metadata = result_metadata || '{"is_parent": true}'::jsonb WHERE operation_type = 'knowledge_ingest' AND result_metadata ? 'num_sub_batches' AND NOT result_metadata ? 'is_parent';

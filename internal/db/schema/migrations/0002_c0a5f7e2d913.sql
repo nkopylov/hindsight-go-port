@@ -1,0 +1,1 @@
+UPDATE {{.Schema}}.async_operations SET status = 'cancelled', error_message = 'Cancelled: queued without a task, so no worker could run it (#7017). The next consolidation picks up its work.', completed_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE operation_type = 'consolidation' AND status = 'pending' AND task_payload IS NULL;

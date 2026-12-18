@@ -44,6 +44,16 @@ func probeOverlay(t testing.TB) *schema.Overlay {
 	return o
 }
 
+// baseOverlay is an empty chain: a start with it leaves a schema at the bootstrap revision.
+func baseOverlay(t testing.TB) *schema.Overlay {
+	t.Helper()
+	o, err := schema.LoadOverlay(fstest.MapFS{"m/README.md": {}}, "m", ddl.Head)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return o
+}
+
 func TestOverlayLoad(t *testing.T) {
 	o := probeOverlay(t)
 	var files []string
@@ -77,8 +87,14 @@ func TestOverlayLoad(t *testing.T) {
 		}
 	}
 	def, err := schema.DefaultOverlay()
-	if err != nil || def.Head() != ddl.Head || len(def.Migrations) != 0 {
-		t.Errorf("embedded chain: %v, %v", def, err)
+	if err != nil || def.Head() != "987888d4c7fa" || len(def.Migrations) != 8 {
+		t.Fatalf("embedded chain: %v, %v", def, err)
+	}
+	for _, m := range def.Migrations {
+		if sql, err := ddl.Render(m.Text, ddl.Params{Schema: `"Tenant B"`, Dim: 384}); err != nil || m.NoTransaction ||
+			strings.Count(sql, `"Tenant B".`) == 0 || strings.Contains(sql, "{{") {
+			t.Errorf("%s: transaction %v, render error %v", m.File, !m.NoTransaction, err)
+		}
 	}
 	reh, err := schema.LoadOverlay(os.DirFS(filepath.Join(dbtest.RepoRoot(), "testdata", "schema", "rehearsal-1.2.1")), "migrations", "05867433a58c")
 	if err != nil || reh.Head() != ddl.Head || len(reh.Migrations) != 3 {
@@ -191,7 +207,7 @@ func TestOverlayApply(t *testing.T) {
 	}
 
 	u := d.create("overlay_apply")
-	if _, _, err := startOverlay(u, nil); err != nil {
+	if _, _, err := startOverlay(u, baseOverlay(t)); err != nil {
 		t.Fatal(err)
 	}
 	baseFP := fingerprint(t, u)
@@ -221,7 +237,7 @@ func TestOverlayApply(t *testing.T) {
 		"m/0002_tx.sql": {Data: []byte("CREATE INDEX CONCURRENTLY idx_overlay_tx ON {{.Schema}}.chunks (bank_id);\n")},
 	}
 	bad := d.create("overlay_failure")
-	if _, _, err := startOverlay(bad, nil); err != nil {
+	if _, _, err := startOverlay(bad, baseOverlay(t)); err != nil {
 		t.Fatal(err)
 	}
 	ov, err := schema.LoadOverlay(inTx, "m", ddl.Head)
@@ -253,7 +269,7 @@ func TestOverlayRefusesForeignHead(t *testing.T) {
 	d := overlayDB{t, dbtest.URL(t)}
 	o := probeOverlay(t)
 	u := d.create("overlay_foreign")
-	if _, _, err := startOverlay(u, nil); err != nil {
+	if _, _, err := startOverlay(u, baseOverlay(t)); err != nil {
 		t.Fatal(err)
 	}
 	for _, c := range []struct {
@@ -272,8 +288,9 @@ func TestOverlayRefusesForeignHead(t *testing.T) {
 		}
 	}
 	execSQL(t, u, "UPDATE public.alembic_version SET version_num = 'probe2'")
-	if _, err := schema.Startup(context.Background(), u, schema.Options{Schemas: []string{"public"}, Configured: "public", Dim: 1536, Overlay: o}); err == nil {
-		t.Error("verify-only start applied or accepted a pending chain revision")
+	var re *schema.RevisionError
+	if _, err := schema.Startup(context.Background(), u, schema.Options{Schemas: []string{"public"}, Configured: "public", Dim: 1536, Overlay: o}); !errors.As(err, &re) || !re.Pending {
+		t.Errorf("verify-only start on a pending chain revision: %v, want a RevisionError marked pending", err)
 	}
 }
 
@@ -296,7 +313,7 @@ func TestOverlayHelperProcess(t *testing.T) {
 func TestOverlayConcurrentStart(t *testing.T) {
 	d := overlayDB{t, dbtest.URL(t)}
 	u := d.create("overlay_concurrent")
-	if _, _, err := startOverlay(u, nil); err != nil {
+	if _, _, err := startOverlay(u, baseOverlay(t)); err != nil {
 		t.Fatal(err)
 	}
 	type result struct {

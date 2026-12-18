@@ -1,0 +1,30 @@
+CREATE TABLE IF NOT EXISTS {{.Schema}}.sessions (
+    bank_id          TEXT NOT NULL,
+    session_id       TEXT NOT NULL,
+    document_id      TEXT NOT NULL,
+    settings         JSONB NOT NULL DEFAULT '{}'::jsonb,
+    metadata         JSONB NOT NULL DEFAULT '{}'::jsonb,
+    watch_state      JSONB NOT NULL DEFAULT '{}'::jsonb,
+    request_file     TEXT,
+    seen_ids         JSONB NOT NULL DEFAULT '[]'::jsonb,
+    outcomes         JSONB NOT NULL DEFAULT '{}'::jsonb,
+    message_count    INTEGER NOT NULL DEFAULT 0,
+    last_seq         BIGINT NOT NULL DEFAULT 0,
+    saved_seq        BIGINT NOT NULL DEFAULT 0,
+    turns_since_save INTEGER NOT NULL DEFAULT 0,
+    last_turn_end    TEXT,
+    acked_thought       INTEGER NOT NULL DEFAULT 0,
+    last_thought_number INTEGER NOT NULL DEFAULT 0,
+    thought_count    INTEGER NOT NULL DEFAULT 0,
+    verdicts         JSONB NOT NULL DEFAULT '{}'::jsonb,
+    checking_since   TIMESTAMPTZ,
+    pending_since    TIMESTAMPTZ,
+    last_event_at    TIMESTAMPTZ,
+    save_plan        JSONB,
+    created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (bank_id, session_id),
+    FOREIGN KEY (bank_id) REFERENCES {{.Schema}}.banks(bank_id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_sessions_bank_updated ON {{.Schema}}.sessions (bank_id, updated_at DESC);

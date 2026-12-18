@@ -279,6 +279,69 @@ Two commits whose subject says "test" change reflect prompt text (`a70a6b22d`, `
 `docs/reports/catchup/drift-1.3.3.md`: every failing check with Go unchanged, mapped to commits and lanes.
 It moved `691880e5f` from skip to port (L3).
 
+### Stage 1: schema
+
+The 8 new revisions are the overlay `internal/db/schema/migrations/0001`…`0008`, parents first:
+`b7e4c1a9d2f6`, `c0a5f7e2d913`, `d4f8b2e6a1c9`, `f3a9c2d7e4b1`, `b5d1e8a3c7f2`, `c7e2a9d4f1b3`, `d8f3b1a6c2e9`,
+`987888d4c7fa`. Each file copies the PostgreSQL statements of its revision in order. None uses
+`CONCURRENTLY`, so all 8 run in one transaction. `0005` writes the `btree_gin` form of the session-turn text
+index. Go requires `btree_gin` at bootstrap (DV-27 b), so the fallback without it is not ported.
+
+The edited revision `c9a1b2d3e4f5` (`157ad86da`, the archive → documents FK in every tenant schema) gets no
+overlay file. It is below the bootstrap revision `kbtok1a2b3c4`, and alembic never runs a revision again on a
+schema past it. So the edit changes only schemas created from now on, and upstream says that schemas which ran
+the old text are not repaired. The port does the same:
+
+- `tools/schemasnap` (default mode) now migrates to `kbtok1a2b3c4` with the 1.3.3 revisions. `tenant_a` then has
+  the FK, so the bootstrap template adds it in every schema, and the `DocFK` switch is gone (DV-03).
+- No file repairs existing schemas. `verify` still accepts a schema without the FK. familyclaw has one schema
+  (`public`), and that schema already has the FK.
+- If upstream adds a repair later, it will be a new revision and get its own file. The rule is in
+  `docs/catchup.md` §5.
+
+Fingerprints and snapshots:
+
+- `go run ./tools/schemasnap -head` migrates to the reference's head, checks that it equals the chain head
+  `987888d4c7fa`, and writes `testdata/schema/py-*.canon.sql` and `internal/db/schema/expected.fingerprint`.
+  The fingerprint now starts with `# revision <rev>`.
+- The `kbtok1a2b3c4` fingerprint moved to `base.fingerprint`. Go checks it only for a chain whose head is not
+  the embedded one (overlay tests, the 1.2.1 rehearsal).
+- `testdata/schema/familyclaw.fingerprint` now describes the 03 dump after Go's chain. `TestFamilyclawFingerprint`
+  checks that a fresh Go schema with bank `family` gives the same fingerprint.
+
+Go changes that come with the migrations:
+
+- `harness/dump/tables.yaml` lists `sessions`, `session_turns` and `session_moments` as `exact`. No current
+  scenario writes them (only the session routes do), so they dump empty on both sides; L6 adds rules if the
+  session corpus needs any.
+- 1.3.0 dumps are no longer supported. Every gate dumps a database after a server has started on it, and both
+  sides then migrate to the head. The dump and scenario unit tests restore the 03 dump and let Go migrate it.
+- `internal/admin.BackupTables` gains the three session tables at the end, in the order of 1.3.3 `admin/cli.py`
+  (from `40a2d6948`). Restoring an older backup truncates them and leaves them empty, as before.
+- Startup errors: a schema at a revision of the chain with `RUN_MIGRATIONS_ON_STARTUP=false` names the pending
+  migration. An older revision still points to 1.3.0 and the bootstrap revision. The texts no longer name
+  1.3.0 as the head.
+- Left to L6 (`40a2d6948`): the 1.3.3 text-search reconcile also rebuilds a missing `idx_session_turns_text_search`
+  (and `kb_passages`, D9). Go's verify refuses a schema without that index instead. Only a manual `DROP INDEX`
+  reaches this.
+
+Checks, run on this branch (no LLM calls):
+
+| Check | Result |
+|---|---|
+| `go run ./tools/schemagate -rehearse-overlay v1.3.0..v1.3.3` (`testdata/schema/rehearsal-1.3.0/`, embedded chain) | 6/6. r1: the 1.3.0 snapshot is equal. r2: 8 files applied. r3: the dump equals the 1.3.3 one (65,058 bytes) and equals `py-1536.canon.sql`, at `987888d4c7fa` on both sides. r4: 0 files. r5: Python 1.3.3 runs 0 revisions on the Go-migrated database |
+| `go run ./tools/schemagate -rehearse-overlay v1.2.1..v1.3.0` (regression) | 5/5 |
+| Negative control: `0005` without `WITH (fastupdate = off)` | r2, r3 and r4 fail (2 catalog lines, dump diff); not committed |
+| `go run ./tools/schemagate -matrix full` (G1.3, Python 1.3.3) | 42/42. Drift map: 7 of 42 |
+| p3 G3-K `scripts/p3/sdk-recall.sh` (Python 1.3.3 and Go on one database, `sync/unblock` fix applied locally) | green: SDK counts as listed on both sides, 12 recalls answered by Go, 0 Go 5xx |
+| `go test -tags integration ./internal/db/schema/...` | ok. The ddl build test checks bootstrap + chain against the four 1.3.3 dumps |
+| `go test ./internal/harness/dump ./internal/harness/scenario ./internal/harness/invariants ./internal/admin` (DB parts) | ok |
+| `go test ./...` | the remaining failures are all drift-map items: init panics, prompt goldens, pyoracle bindings. With the `sync/unblock` fix applied locally (not committed), the DB-using packages (`cmd/...`, `httpapi`, `worker`, `store`, `operations`, `queue`, `documents`, `banks`, …) pass, except prompt-only tests in `reflect` and `consolidation` (L4, L2) |
+
+Rollback (D-3): the first Go release with this chain migrates familyclaw's schema in place. From then on, the
+rollback is the pre-deploy dump plus v0.2.1. v0.2.1 refuses `987888d4c7fa`, and Python 1.3.0 is no longer a
+target (DV6-10).
+
 ## v1.3.0..47831d5, 2026-12-15 (rehearsal, P6.20)
 
 A triage rehearsal on a real range. Nothing was ported. `47831d5` is upstream `main`, not a release: no tag
