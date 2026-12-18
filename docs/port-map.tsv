@@ -2706,3 +2706,8 @@ internal/rerank.TEI.Initialize	engine/cross_encoder.py:668	TEI
 internal/rerank.TEI.rerank	engine/cross_encoder.py:691	TEI
 internal/rerank.TEI.Predict	engine/cross_encoder.py:715	TEI
 internal/rerank.CrossEncoder.Initialize	engine/cross_encoder.py:2334	TEI
+internal/config.parser.customQueryAnalyzer	config.py:2974	L6
+internal/config.parser.customDecisionModelMaxQuestions	config.py:6011	L6
+internal/config.parser.customRetainChunking	config.py:2942	L6
+internal/config.parser.customReflectMaxContextTokens	config.py:6568	L6
+internal/configresolver.validateRetainChunking	config_resolver.py:1059	L6
