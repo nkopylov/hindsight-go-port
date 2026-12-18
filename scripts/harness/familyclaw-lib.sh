@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Sourced by familyclaw-export.sh and nightly-familyclaw.sh. Read-only access to prod familyclaw (17 preamble).
 # FAMILYCLAW_HOST: ssh alias (default familyclaw). FAMILYCLAW_SSH_AGENT: agent socket; default $SSH_AUTH_SOCK,
 # the launchd agent, because ~/.ssh/config points Host * at the 1Password agent, which a batch shell cannot use.

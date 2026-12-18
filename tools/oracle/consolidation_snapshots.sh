@@ -28,7 +28,7 @@ for f in "$work"/snap/*/*/*.csv; do
   [ "$(wc -l <"$f")" -le 1 ] && /bin/rm -f "$f"
 done
 for bank in "$work"/snap/*; do
-  /bin/rm -rf "$dest/$(basename "$bank")"
+  /bin/rm -rf "${dest:?}/$(basename "$bank")"
   mkdir -p "$dest"
   cp -R "$bank" "$dest/"
 done

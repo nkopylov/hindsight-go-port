@@ -20,7 +20,8 @@ mkdir -p "$out"
 bad=0
 # oracle <task> <N> <run pattern> <package>
 oracle() {
-  local log=$out/$1-$(tr / - <<<"$4").log n=${override:-$2}
+  local log n=${override:-$2}
+  log=$out/$1-$(tr / - <<<"$4").log
   if HS_ORACLE=1 scripts/harness/heavy.sh -- go test -p 3 -count=1 -tags oracle -timeout 6h -v -run "$3" "./internal/$4" -oracle.n="$n" >"$log" 2>&1 &&
     grep -q -- '^--- PASS: TestOracle' "$log" && ! grep -q -- '--- SKIP: TestOracle' "$log" && ! grep -qE ' [1-9][0-9]* mismatches' "$log"; then
     echo "$1 $4 $3 (N $n): ok" | tee -a "$out/oracle.txt"

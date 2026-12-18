@@ -87,7 +87,7 @@ if [ "$rc" -eq 0 ] && [ "$keep" -eq 0 ]; then
 		read -r name _ <<<"$spec"
 		(cd "$out/$name" && /bin/rm -rf logs ./*-cwd hsfront-cwd ops.json documents.json units.json exec_log.json proxy.jsonl webhook.jsonl hsfront.jsonl postgres.log)
 	done
-	/bin/rm -rf "$out/handover/logs" "$out/handover/"*-cwd "$out"/repro-*/logs "$out"/repro-*/*-cwd "$out/bin"
+	/bin/rm -rf "$out/handover/logs" "$out/handover/"*-cwd "$out"/repro-*/logs "$out"/repro-*/*-cwd "${out:?}/bin"
 fi
 echo "phase4-stress: verify $out/verify.json"
 exit "$rc"

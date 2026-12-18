@@ -5,7 +5,7 @@ SPEC=/Users/dev/joy/hindsight-go-port/.claude/worktrees/plan-initial/reference/h
 W=tools/spikes/openapi-codegen/work
 rm -rf "$W"; mkdir -p "$W/oapi" "$W/ogen"
 export GOTOOLCHAIN=auto GOFLAGS=-mod=mod
-cd "$W/oapi"
+cd "$W/oapi" || exit 1
 go mod init spike/oapi >/dev/null 2>&1
 cat > cfg.yaml <<EOF
 package: api
@@ -23,7 +23,7 @@ if [ -f api.gen.go ]; then
   echo "== oapi build"; go build ./... 2>&1 | head -20; echo "build exit=$?"
   echo "== sample RecallRequest"; awk '/^type RecallRequest struct/,/^}/' api.gen.go | head -60
 fi
-cd "$W/ogen"
+cd "$W/ogen" || exit 1
 go mod init spike/ogen >/dev/null 2>&1
 echo "== ogen generate"
 go run github.com/ogen-go/ogen/cmd/ogen@v1.27.0 --target api --package api --clean "$SPEC" > gen.log 2>&1; echo "exit=$?"; tail -25 gen.log

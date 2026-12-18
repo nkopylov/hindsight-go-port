@@ -37,7 +37,8 @@ listed in `docs/deviations.md` (H-67 to H-71).
 | Integration tests | `go test -tags integration ./...` | `.venv-ref`, Postgres |
 | A phase gate | `scripts/gates/phase5.sh`, `scripts/gate/phase2.sh`, ... | `.venv-ref` |
 
-CI runs the first three on every pull request, with `.venv-ref` built by `setup-ref.sh`. Run the oracle tests and the gate of the area you
+CI runs the first three on every pull request, with `.venv-ref` built by `setup-ref.sh`, plus gofmt, `go vet`, govulncheck, shellcheck
+and actionlint. Run the oracle tests and the gate of the area you
 changed before you ask for review, and say in the pull request which ones you ran.
 
 A weekly workflow (`.github/workflows/linux-platform.yml`) runs the platform-sensitive part of the gates on

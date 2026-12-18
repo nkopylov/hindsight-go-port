@@ -12,7 +12,7 @@ set -euo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
-limit= rf= qf= out=runs/p026/locomo
+limit='' rf='' qf='' out=runs/p026/locomo
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--limit-usd) limit=$2; shift 2 ;;
