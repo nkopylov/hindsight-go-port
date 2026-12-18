@@ -94,6 +94,9 @@ func (r *Resolver) Validate(ctx context.Context, bankID string, updates, project
 	if err := validateValueTypes(norm); err != nil {
 		return nil, err
 	}
+	if err := validateRetainChunking(norm); err != nil {
+		return nil, err
+	}
 	if v, _ := norm.Get("entity_labels"); v != nil {
 		if err := parseEntityLabels(v); err != nil {
 			return nil, pyval.ValueError("Invalid entity_labels format: " + err.Error())
@@ -256,6 +259,9 @@ func validateRetainStrategies(strategies *pyjson.OrderedMap) error {
 		}
 		norm := normalizeDict(m)
 		err := validateValueTypes(norm)
+		if err == nil {
+			err = validateRetainChunking(norm)
+		}
 		if v, _ := norm.Get("default_observation_scopes"); err == nil && v != nil {
 			err = validateObservationScopes(v, "default_observation_scopes")
 		}
@@ -264,6 +270,14 @@ func validateRetainStrategies(strategies *pyjson.OrderedMap) error {
 		}
 	}
 	return nil
+}
+
+func validateRetainChunking(m *pyjson.OrderedMap) error {
+	v, _ := m.Get("retain_chunking")
+	if v == nil || v == "fixed" || v == "scan" {
+		return nil
+	}
+	return pyval.ValueError("Invalid retain_chunking " + pyval.Repr(v) + ": must be one of ('fixed', 'scan')")
 }
 
 func validateConsolidationStrategies(value any) error {

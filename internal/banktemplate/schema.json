@@ -385,6 +385,20 @@
         "type": "model-field"
        },
        {
+        "name": "retain_chunking",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
         "name": "retain_custom_instructions",
         "schema": {
          "default": null,
@@ -1426,6 +1440,62 @@
         "type": "model-field"
        },
        {
+        "name": "session_document",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "bool"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "session_thoughts",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "bool"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "session_drop_saved_turns",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "bool"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
+        "name": "session_index_tool_output",
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "bool"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "type": "model-field"
+       },
+       {
         "name": "store_document_text",
         "schema": {
          "default": null,
@@ -1761,6 +1831,20 @@
              },
              {
               "name": "retain_extraction_mode",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "str"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "retain_chunking",
               "schema": {
                "default": null,
                "schema": {
@@ -2802,6 +2886,62 @@
              },
              {
               "name": "audit_log_enabled",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "bool"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "session_document",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "bool"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "session_thoughts",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "bool"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "session_drop_saved_turns",
+              "schema": {
+               "default": null,
+               "schema": {
+                "schema": {
+                 "type": "bool"
+                },
+                "type": "nullable"
+               },
+               "type": "default"
+              },
+              "type": "model-field"
+             },
+             {
+              "name": "session_index_tool_output",
               "schema": {
                "default": null,
                "schema": {
