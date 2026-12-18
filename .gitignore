@@ -19,6 +19,7 @@ __pycache__/
 /.venv-ref/
 /.venv-client/
 /.ref-v1.3.0/
+/.ref-v1.3.3/
 /.sdk-cache/
 baselines/**/private*
 # prompt goldens are named *.out

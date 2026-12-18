@@ -5,9 +5,9 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
 
 --- a/hindsight_api/engine/memories/pg/graph.py
 +++ b/hindsight_api/engine/memories/pg/graph.py
-@@ -504,6 +504,9 @@
-         bucket = by_unit.setdefault(unit_key, [])
-         if not any(existing["entity_id"] == entity_id for existing in bucket):
+@@ -547,6 +547,9 @@
+         if (unit_key, entity_id) not in seen:
+             seen.add((unit_key, entity_id))
              bucket.append({"entity_id": entity_id, "canonical_name": row["canonical_name"]})
 +    # RP-3 (harness patch): the UNION returns rows in random-UUID hash order; name order is content.
 +    for bucket in by_unit.values():
