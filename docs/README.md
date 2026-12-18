@@ -7,7 +7,7 @@ For users:
 
 For contributors and readers of the method:
 - [`HOW-WE-PORTED.md`](HOW-WE-PORTED.md): how the port was built and checked, with numbers.
-- [`plan/`](plan/README.md): the six phases, their tasks, gates and decisions (in Russian).
+- [`plan/`](plan/README.md): the six phases, their tasks, gates and decisions.
 - [`research/`](research): maps of the original's subsystems.
 - [`reports/`](reports): phase and task reports, the evidence behind the README's numbers.
 - [`catchup.md`](catchup.md) and [`catchup-log.md`](catchup-log.md): following upstream releases.

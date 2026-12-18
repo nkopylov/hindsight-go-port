@@ -275,7 +275,7 @@ The method, with its numbers and limits: [`docs/HOW-WE-PORTED.md`](docs/HOW-WE-P
 The approach, in order:
 1. **Research** ([`docs/research/`](docs/research)): maps of every subsystem of the original, with file and line
    references.
-2. **Plan** ([`docs/plan/`](docs/plan/README.md), in Russian): six phases. Each has tasks with acceptance checks
+2. **Plan** ([`docs/plan/`](docs/plan/README.md)): six phases. Each has tasks with acceptance checks
    and closes on a gate that must pass twice. The plan also records the decisions D1–D14: what not to port, how to
    test without paying for an LLM, dogfooding instead of shadow traffic.
 3. **Phase 0, harness.**
