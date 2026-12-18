@@ -67,7 +67,7 @@ Exit: triage table complete, drift map written, H6 green twice.
 
 Exit: Go migrates a 1.3.0 database to the head, and the canonical dump equals Python's.
 
-### Stage 1b. Re-recording (≈ 3 ad plus LLM spend, D-4)
+### Stage 1b. Re-recording (≈ 3 ad; local model, D-4)
 
 `hsreplay --mode replay-or-record` with Python 1.3.3: retain (`recordings/retain`, `retain-modes`,
 `retain-faults`), phase 4 (`recordings/phase4`, `prodmode`), phase 5 (`testdata/cassettes/p5`), recall goldens
@@ -120,15 +120,15 @@ migrations on start, `status.sh --expect go-only`, canary. Rollback after the mi
 Calendar: about 3 weeks with 4 slots. Critical path: stage 0 → stage 1 → L6 (sessions) → stage 3.
 Without sessions: ≈ 35 ad, about 2 weeks (the longest lane becomes L5).
 
-## Decisions
+## Decisions (user, 2026-12-18)
 
-| | Question | Proposal |
+| | Question | Decision |
 |---|---|---|
 | D-1 | `text2date` or keep dateparser | port (2.5 ad); upstream measures German 48% → 98%, Russian 53% → 95% |
-| D-2 | sessions | port (full parity; on by default upstream, Hermes 2.x saves through it) |
-| D-3 | rollback after the first Go migration | dump plus v0.2.1; remove the Python 1.3.0 venv from familyclaw at rollout instead of upgrading it |
-| D-4 | LLM spend for re-recording and `hybrid-live` | a new cap of $30 in the ledger, reported per stage |
-| D-5 | per-operation LLM config (Go refuses to start with it today) | include in L5 (1 ad) |
+| D-2 | sessions | port |
+| D-3 | rollback after the first Go migration | the pre-deploy dump plus v0.2.1; the Python 1.3.0 venv is removed from familyclaw at rollout |
+| D-4 | LLM spend for re-recording and `hybrid-live` | $10 more on OpenRouter (ledger cap: the total at the decision, $12.94, plus $10); bulk re-recording on a local model (llama.cpp `qwen4-35b-a3b`, or Ollama `gemma4` if re-pulled) at no cost; OpenRouter for `hybrid-live` and the prod-model samples |
+| D-5 | per-operation LLM config | in L5 (1 ad) |
 
 ## Risks
 
