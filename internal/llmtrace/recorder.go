@@ -213,6 +213,9 @@ func (r *Recorder) record(ctx context.Context, c llm.CallRecord, inputCount *int
 			metadata.Set(k, v)
 		}
 	}
+	if op := llm.BackgroundOperationFrom(ctx); op != "" {
+		metadata.Set("operation_id", op)
+	}
 	info := pyjson.NewOrderedMap()
 	if req := llm.RequestParamsFrom(ctx); req != nil && req.Len() > 0 {
 		info.Set("request", req)

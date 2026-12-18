@@ -126,6 +126,20 @@ func CallMetadataFrom(ctx context.Context) *pyjson.OrderedMap {
 	return m
 }
 
+type backgroundOperationKey struct{}
+
+// WithBackgroundOperation binds the async operation whose task runs: every traced call inside records it as
+// metadata.operation_id, over any per-call metadata.
+func WithBackgroundOperation(ctx context.Context, operationID string) context.Context {
+	return context.WithValue(ctx, backgroundOperationKey{}, operationID)
+}
+
+// BackgroundOperationFrom is the bound operation id, or "".
+func BackgroundOperationFrom(ctx context.Context) string {
+	id, _ := ctx.Value(backgroundOperationKey{}).(string)
+	return id
+}
+
 type bankIDKey struct{}
 
 // WithBankID binds the bank of the bank-scoped operation running in ctx (nil: none).

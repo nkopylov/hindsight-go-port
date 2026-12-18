@@ -163,3 +163,22 @@ func TestFlushWaitsForTheRowsOfAnotherFlush(t *testing.T) {
 	close(release)
 	<-done
 }
+
+// test_background_operation_stamps_calls_through_nested_call_metadata (1b19d8e1a).
+func TestBackgroundOperationStampsCalls(t *testing.T) {
+	r := NewRecorder(&config.StaticConfig{LLMTraceEnabled: true}, func() *pool.Pool { return nil }, fq.Names{Configured: "public"},
+		clock.NewFixed(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)))
+	doc := pyjson.NewOrderedMap()
+	doc.Set("document_id", "doc-1")
+	ctx := llm.WithCallMetadata(llm.WithBackgroundOperation(context.Background(), "op-1"), doc)
+	r.RecordLLMCall(ctx, llm.CallRecord{Scope: "retain_extract_facts"})
+	r.RecordLLMCall(context.Background(), llm.CallRecord{Scope: "retain_extract_facts"})
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if got := *SafeJSON(r.buffer[0].rec.metadata, 0); got != `{"document_id": "doc-1", "operation_id": "op-1"}` {
+		t.Errorf("stamped: %s", got)
+	}
+	if _, ok := r.buffer[1].rec.metadata.Get("operation_id"); ok {
+		t.Error("a call outside a background operation carries an operation_id")
+	}
+}
