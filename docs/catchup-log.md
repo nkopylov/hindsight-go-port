@@ -2,6 +2,283 @@
 
 One section per catch-up cycle (`docs/catchup.md`, step 2 and step 8).
 
+## v1.3.0..v1.3.3, 2026-12-18
+
+The first full sync (plan `docs/plan/catchup-1.3.3.md`, stage 0). The `reference` submodule moves to `v1.3.3`
+(`b4d423257`). Go is unchanged in this stage: the checks that now fail are the work list,
+`docs/reports/catchup/drift-1.3.3.md`.
+
+Input: `go run ./tools/upstreamdiff --from v1.3.0 --to v1.3.3 --out out/p6/upstream`. 199 commits (147 port,
+41 defer, 11 skip proposed), 132 server files +17,265/−3,914, 7 unknown files before the area-map change, 8 new
+alembic revisions (head `kbtok1a2b3c4` → `987888d4c7fa`) and one edited (`c9a1b2d3e4f5`), 30 prompts with
+changed pin text, 36 openapi operations, 25 new config keys and one changed default (`DEFAULT_LLM_MODEL`
+`gpt-5-nano` → `gpt-6-luna`), 21 Hermes plugin files.
+
+Area map: `engine/sessions/**` is a new area `sessions` (scope port, lane L6). Its `go` list stays empty until
+`internal/sessions` exists, because `TestAreaMapCoversReleases` checks that every listed Go package exists.
+`engine/shared_models.py` goes to `local-models` and `engine/azure_entra.py` to `multi-llm` (both D9).
+
+User decisions applied (plan, D-1..D-5): `text2date` is ported (D-1, lane L3), sessions are ported (D-2, L6),
+per-operation LLM config is ported (D-5, L5; it is not an upstream commit of this range). Reflect, mental models
+and MCP are in scope: commits the tool proposes to defer because those areas are `prod: false` are ported. D9
+areas are skipped, but every migration is ported.
+
+Lanes (plan, stage 2): L1 retain, L2 consolidation and observations, L3 recall, L4 reflect, mental models and
+pages, L5 API, MCP, LLM, worker and admin, L6 sessions. S1 marks a commit whose only port is a migration
+(stage 1). A commit that also adds a migration names its lane, and its migration goes to S1 as well.
+
+### Decisions
+
+| Commit | Subject | Proposal | Decision | Lane | Why |
+|---|---|---|---|---|---|
+| `966089d23` | feat(hermes): recall_max_tokens_mode=split shares the token budget across recall banks | defer | defer | — | plugin; familyclaw runs 1.2.4 (D-R9) |
+| `2a6131085` | fix(hermes): batch of small fixes from issue triage | defer | defer | — | plugin; familyclaw runs 1.2.4 (D-R9) |
+| `4bf1fdaa0` | feat(mcp): let search_knowledge_bank ask for the rerank (enable_reranking) | defer | skip | — | the tool belongs to knowledge banks (D9) |
+| `ab6304542` | feat(hermes): dated recall lines, recall_query_strip_patterns, session_context | defer | defer | — | plugin; familyclaw runs 1.2.4 (D-R9) |
+| `ada0d95ba` | test(admin): export-bank missing-bank test no longer depends on the local-ml extra | port | skip | — | a test; the config change is a local-ml warning Go does not print |
+| `0d4c55773` | feat(hermes): mirror_builtin_memory: false keeps built-in memory writes out of the bank | defer | defer | — | plugin; familyclaw runs 1.2.4 (D-R9) |
+| `e20ee1eef` | feat(hermes): support Hermes' strict pre-compress checkpoint (API v2) | defer | defer | — | plugin; familyclaw runs 1.2.4 (D-R9) |
+| `2a06f0558` | fix(hermes): label turns written by another agent; exclude tags from recall (#5374, #5375) | defer | defer | — | plugin; familyclaw runs 1.2.4 (D-R9) |
+| `bfd9c57a3` | feat(hermes): page tools (search, read, list; create opt-in) | defer | defer | — | plugin; familyclaw runs 1.2.4 (D-R9) |
+| `7b027d5b0` | feat(hermes): per-chat settings with a chats map, {chat}/{thread} placeholders | defer | defer | — | plugin; familyclaw runs 1.2.4 (D-R9) |
+| `bd816192f` | feat(hermes): tell the model to store corrections when a memory is wrong | defer | defer | — | plugin; familyclaw runs 1.2.4 (D-R9) |
+| `c494ba4d2` | fix(dry-run): ignore the deprecated agent_name so the dry run builds the real retain prompt | port | port | L1 | dry-run builds the real retain prompt; `dry-run-extract` is implemented |
+| `61c01ecbe` | fix(pg0): an instance another process already started is used, not a startup failure | port | port | L5 | Go owns pg0 in go-only (DF-DV-38) |
+| `6636f4f8a` | docs(memories): list_banks_by_write may name banks of any kind | port | skip | — | a docstring |
+| `40d0a89f7` | fix(retain): extract a chunk with its neighbouring chunks as context | port | port | L1 | prod path; inert at the default 0, prompt lock gains the new strings |
+| `e5f2b5e16` | fix(llm): send Hindsight attribution headers to OpenRouter by default | port | port | L5 | prod calls OpenRouter; request headers only |
+| `27cf37f56` | fix(hermes): a reply that relays a page or video is not stored as the agent's or user's own experience | defer | defer | — | plugin; familyclaw runs 1.2.4 (D-R9) |
+| `00c9d19e2` | fix(retain): an order for the task at hand is stored as a decision, not a standing preference | port | port | L1 | prompt change on the prod path (`retain/concise_guidelines`) |
+| `151ed2f10` | fix(hermes): keep retains unsent at exit on disk and send them next session | defer | defer | — | plugin; familyclaw runs 1.2.4 (D-R9) |
+| `5184b14b5` | fix(pages): renaming or moving a page onto a taken name answers 409, not 500 | port | port | L4 | pages are ported; Go answers 500 like 1.3.0 |
+| `bc2e5ff2e` | feat(hermes): the first message of a session recalls its own memories | defer | defer | — | plugin; familyclaw runs 1.2.4 (D-R9) |
+| `720ba3454` | fix(knowledge): audio/video ingest works with PyAV 19 | skip | skip | — | D9 (knowledge banks) |
+| `0aca9f80e` | release(hermes): v2.0.0 | defer | defer | — | plugin; familyclaw runs 1.2.4 (D-R9) |
+| `24ceb27dc` | feat(recall): return proof_count on observations, and show it on injected memory | port | port | L3 | `proof_count` is in every recall result |
+| `9686205b1` | feat(api): stats summary, a bank's window summed up by the server | port | port | L5 | new route `stats/summary`; the Oracle part is D9 |
+| `8a4563fde` | feat(recall): text2date finds the dates in a recall query by default; dateparser stays as an option | port | port | L3 | D-1: text2date is the default date finder |
+| `3e2fd7cfd` | feat(api): detail=basic skips the staleness check on page tree and mental model list | port | port | L4 | `detail=basic` on page tree and mental-model list |
+| `b96249ee0` | fix(reflect): read a Claude call sent as a JSON string, so the closing done is kept | port | port | L4 | reflect tool-call parsing |
+| `a5c7feca3` | fix: knowledge tests stop re-pinning the vector column, and text2date 0.1.2 stays fast under load | port | port | L3 | text2date runs in a child process; D-1 (the KB test part is D9) |
+| `dd746618c` | fix(llm): a tool turn with no call and no text moves to the fallback model | skip | skip | — | D9 (multi-LLM fallback) |
+| `10dbdc474` | fix(mcp): legacy static-token 401s carry a WWW-Authenticate Bearer challenge | defer | port | L5 | MCP is ported; 401 header |
+| `96745927a` | fix(recall): fusion keeps every arm's score on the merged fact, so a date in the query reaches the rerank | port | port | L3 | recall fusion on the prod path |
+| `39b1d3ad1` | fix(api): a failed retain no longer logs the memory text | port | port | L5 | failed retain log line |
+| `0d8e4017a` | fix(knowledge-banks): an embedder 429 spends a retry like a retain's instead of deferring forever | port | skip | — | removes a knowledge-ingest-only 429 deferral Go never had (D9) |
+| `31c52125f` | fix(retain): a turn too long for one chunk keeps its role and timestamp in every chunk | port | port | L1 | retain chunking on the prod path |
+| `9fda87c69` | fix(llm): read the call from Groq's tool_use_failed 400 instead of retrying it | port | port | L5 | Groq is an OpenAI-compatible provider in Go |
+| `cc0d35cae` | fix(vchord): keep extension schemas we cannot relocate on the runtime search_path | port | skip | — | vchord extension (D9 backends) |
+| `b46dfa705` | feat(recall): opt-in document-frequency ceiling prunes common terms from short native BM25 queries | port | port | L3 | opt-in setting; default off |
+| `1b19d8e1a` | feat(tracing): link background operations and their model calls both ways | port | port | L5 | llm-requests and operations link fields |
+| `b073c1f7f` | fix(litellmrouter): record the deployment that answered, not 'default' | skip | skip | — | D9 (LiteLLM router) |
+| `aac54f7f1` | fix(pg0): stop the embedded pg0 we started when startup fails | port | port | L5 | Go owns pg0 startup |
+| `111be3e4c` | fix(llm): build OpenAI client timeouts with openai.Timeout so openai 3.x starts | port | skip | — | openai Python SDK 3.x only |
+| `4dc5e8379` | feat(knowledge): knowledge banks honour the text-search and vector extensions | port | skip | — | knowledge banks with text-search extensions (D9) |
+| `7e66cef14` | fix(kb): mark async knowledge-ingest parent operations as parents | port | port | S1 | migration `b7e4c1a9d2f6` (D9 data, schema required) |
+| `42301f766` | fix(knowledge-banks): document routes accept ids containing '/' | port | skip | — | knowledge-bank routes are deferred-404 (D9) |
+| `23f493be6` | fix(llm): failover defers to the earliest member reset, not the last one tried | skip | skip | — | D9 (multi-LLM failover) |
+| `d4d825b55` | fix(llm): send prompt-injected response schemas as compact JSON | port | port | L5 | request bytes for prompt-schema providers |
+| `651d57f60` | feat(operations): show when an operation started, ended and how long it ran | port | port | L5 | operation started/ended/duration in responses |
+| `9c40e7861` | fix: per-model vision flags, stuck consolidations, observation tree on large banks | port | port | L2 | stuck consolidations (migration `c0a5f7e2d913` in S1), vision flags (L5), observation tree on large banks |
+| `10521d596` | chore: reference container images as images.hindsight.ai | skip | skip | — | container image names |
+| `28bce11df` | fix(worker): a clean stop no longer spends a task's retry budget | port | port | L5 | worker retry budget |
+| `b39c4871d` | fix(transfer): a restore's retry deletes only its own bank, and its refusals are not retried | port | skip | — | D9 (transfer restore) |
+| `f07e00275` | perf(transfer): don't hold a pool connection while import decodes and prepares rows | skip | skip | — | D9 (transfer) |
+| `26c4f842e` | fix(knowledge): a backend switch over stored passages refuses to start, as memory banks do | port | skip | — | knowledge-bank backend switch (D9); the BM25 helper change is shared, recheck in L3 |
+| `14d512b0f` | fix(retain): a re-retain keeps the tags filter_retain_facts gave a memory | port | port | L1 | re-retain tags |
+| `966363819` | feat(llm-traces): a model call records the distributed trace it ran in | port | port | L5 | trace id on llm-requests |
+| `11684f727` | perf(stats): let the Memories ingested chart use the updated_at index | port | port | L5 | stats query plan |
+| `268d862d9` | Move web addresses to hindsight.ai (merge at Dec 1 cutover) | port | skip | — | URLs of D9 providers and the plugin |
+| `1d7bfdc9c` | fix(consolidation): date an observation's earlier-state note in the bank's time zone | port | port | L2 | prod path |
+| `ddd9317cc` | fix(consolidation): liveness preflight reads without row locks | port | port | L2 | prod path |
+| `e88bb71c0` | fix(consolidation): dedup verdict keys follow Ollama's alphabetical order, so consolidation stops stalling | port | port | L2 | prompt change on the prod path (`consolidation/dedup`) |
+| `f1af22707` | fix(consolidation): recover clears failed facts in short batches instead of one bank-wide update | port | port | L2 | prod path |
+| `2536b1ac7` | feat(llm-requests): chart time spent in calls and failed calls, overall and per model or operation | port | port | L5 | llm-requests stats schema |
+| `d7ed512f1` | fix(consolidation): a newer fact's change with no new text is asked again, not written with the old text | port | port | L2 | prompt change on the prod path (`consolidation/reask`) |
+| `85f5e34be` | fix(consolidation): a page citing a memory deleted while consolidation was pending gets refreshed, whatever tags the run had | port | port | L2 | prod path |
+| `da27ef6c5` | fix(consolidation): a provider outage retries the operation later instead of marking facts failed | port | port | L2 | prod path: an OpenRouter outage must not fail facts |
+| `f3eecc0f5` | fix(consolidation): a fact left for a re-ask is stamped by the re-ask, not by the response that skipped it | port | port | L2 | prod path |
+| `8f2d43853` | fix(reflect): with the decision model, reflect stops searching once it has the answer | defer | skip | — | D9 (decision model) |
+| `393f9e37b` | fix(observation-tree): one build per bank at a time, and an abandoned build stops its thread | port | port | L2 | observation tree |
+| `efc7e7b17` | fix(import): state how a store tells a chunkless document from missing chunks | port | skip | — | D9 (import); a docstring in memories/base.py |
+| `9ea72760e` | fix(consolidation): a null trigger.tag_groups no longer makes a tagged mental model a refresh candidate | port | port | L2 | mental-model refresh candidates after consolidation |
+| `91525810c` | fix(api): type the 200 response of GET and PATCH /memories/{memory_id} | port | port | L5 | response schema |
+| `3f87ebc95` | fix(tracing): queued consolidation opens its hindsight.consolidation span | port | skip | — | Python OpenTelemetry span; Go has none |
+| `cef0e155e` | fix(llm): read an array or object field a model sent as a JSON string | port | port | L5 | LLM output repair on the prod path |
+| `3b7c5fa0e` | fix(consolidation): top up a short fair round across groups instead of returning it short | port | port | L2 | prod path |
+| `16c8de46f` | fix(api): derive request contexts without dropping extension-set attributes | port | skip | — | Python extension attributes on RequestContext |
+| `de093996c` | fix(consolidation): bound the outage retry per fact | port | port | L2 | outage retry bound (migration `d4f8b2e6a1c9` in S1); the Oracle part is D9 |
+| `cc6e62cd4` | fix(llm): retry chatgpt server_is_overloaded stream failures | skip | skip | — | D9 (chatgpt provider) |
+| `f964e8428` | fix(mcp): send bank mcp_server_instructions on fastmcp 4 / MCP SDK 2; cap fastmcp<4 | defer | port | L5 | MCP instructions under fastmcp 4, which the reference and prod run |
+| `b19995fd6` | test: fix 8 flaky CI tests | skip | skip | — | tests only |
+| `931ace5ed` | Release v1.3.1 | port | port | L5 | release: version 1.3.1 |
+| `368d402da` | perf(memories): page the memory scan by keyset, not offset | port | port | L5 | memory list paging |
+| `f913d3434` | perf(documents): walk the document list with a cursor, not offset | port | port | L5 | document list cursor |
+| `d8d03e044` | fix(retain): an append keeps the stored chunks and re-cuts only the last one | port | port | L1 | append re-cuts the last chunk |
+| `4b8dfb644` | fix(reflect): leave recall out of the prompt when the call does not offer it | defer | port | L4 | reflect prompt (tool offers) |
+| `9f3ab14b8` | perf(transfer): write a store-owned restore one document batch at a time | port | skip | — | D9 (transfer restore) |
+| `8d2fd7d0b` | fix(llm): default the openai model to gpt-6-luna before gpt-5-nano shuts down | port | port | L5 | default model; the plugin part is deferred |
+| `c7a5d560e` | feat(mental-models): hybrid search over mental models | port | port | L5 | new route `mental-models/search` (plan: L5 owns new routes) |
+| `3685ffa08` | fix(recall): score temporal proximity by distance to the window, not its midpoint | port | port | L3 | prod path |
+| `8c3486b26` | fix(admin): stream backup and restore instead of holding each table in memory | defer | port | L5 | admin backup and restore stay interchangeable (zip64) |
+| `dcfd4b767` | fix(retain): take shared rows in id order so concurrent retains stop deadlocking | port | port | L1 | deadlock fix on the prod path |
+| `2701666b0` | fix(mental-models): an emptied page with a response_schema refreshes instead of failing forever | port | port | L4 | mental-model refresh |
+| `410035a1f` | fix(reflect): treat Ollama's context overflow as an overflow; size the reflect budget from num_ctx | port | port | L4 | reflect budget |
+| `d9e87067e` | fix(knowledge): repair-knowledge-bank moves stored passages onto the configured backends | port | skip | — | D9 (knowledge repair) |
+| `cedce9774` | fix(reflect): cap done's cited-id maxItems at 256 for grammar-compiling servers | defer | port | L4 | reflect tool schema |
+| `9d94be480` | feat(mcp): search_mental_models tool | defer | port | L5 | MCP tool `search_mental_models` |
+| `2a8c23f06` | fix(reflect): stop the closing prompt contradicting the call it is in | defer | port | L4 | 5 reflect prompts change |
+| `f8d9915d1` | fix(llm): send images to Ollama's native API in its own shape | port | port | L5 | Ollama is an LLM provider in Go |
+| `aa615783d` | fix(reflect): a search that matched only already-shown items no longer reads as empty | defer | port | L4 | reflect prompt |
+| `f0c89ac28` | fix(banks): apply the default bank template whatever write creates the bank | port | port | L5 | bank template on any write |
+| `e82ed1eec` | fix(recall): a query with no words finds nothing instead of failing | port | port | L3 | empty query |
+| `fd1d0a5c6` | fix(mcp): send each recall context once instead of on every fact | defer | port | L5 | MCP recall output |
+| `8dfee9fbc` | fix(reflect): offer expand only when some id has a chunk or document behind it | port | port | L4 | reflect tool offers |
+| `0bf8178a2` | fix(recall): cap each memory's context before reranking | port | port | L3 | prod path |
+| `e046e8165` | perf(entities): resolve known names by exact lookup before fuzzy matching | port | port | L1 | entity resolution during retain |
+| `101264a2d` | fix(retain): an event placed only by its order gets no date of its own | port | port | L1 | prompt change on the prod path |
+| `fb48894f1` | perf(consolidation): under strict schema, ask each verdict only for the fields it uses | port | port | L2 | prompt change under strict schema |
+| `cb97c9ebc` | fix(reflect): give the length rewrite the question, so it keeps what was asked | defer | port | L4 | 4 reflect prompts change |
+| `cda8717ea` | fix(retain): label each chunk with its place in its document, not 1/1 | port | port | L1 | chunk label in the retain prompt |
+| `7c9b4a8dc` | fix(decision-model): stop asking an endpoint that is down for 30s | skip | skip | — | D9 (decision model) |
+| `e88c9942f` | fix(consolidation): one person named two ways is one subject; report merges | port | port | L2 | prod path |
+| `5e470a87c` | fix(knowledge): no title for a file named by a hex ID that holds a run of letters | skip | skip | — | D9 (knowledge) |
+| `e1f043f10` | fix(recall): a date range covering the asked day scores as on time | port | port | L3 | prod path |
+| `bff870f88` | fix(retain): a deadlocked write runs again without paying for extraction again | port | port | L1 | deadlock retry on the prod path |
+| `3ecff919d` | fix(reflect): an unusable page edit or closing done fails over to the next chain member | port | port | L4 | only the single-model part; chains are D9 |
+| `9d58fe9a8` | fix(server): run on winloop on Windows instead of uvicorn's Proactor loop | port | skip | — | Windows event loop |
+| `55ac52f90` | fix(reflect): a timed-out reflect logs where its time went | port | port | L4 | reflect timeout log |
+| `6e15d9121` | docs: move examples off retired models (gpt-4o-mini, gpt-4.1-mini, claude-3.x, gemini-2.0-flash, groq llama-3.1) | defer | skip | — | docstrings of D9 providers |
+| `919d6ff35` | fix(retain): the extraction prompt no longer asks for two things at once | port | port | L1 | 5 retain prompts change |
+| `c6087e251` | perf(recall): rank link expansion on ids, fetch wide columns for the kept rows only | port | port | L3 | link expansion query |
+| `a8778f4a7` | feat(documents): accept tag_groups on the document list | port | port | L5 | `tag_groups` on the document list |
+| `d567b4207` | feat(api): fetch several memory units by ID in one request | port | port | L5 | new route `memories/get` |
+| `08ee81773` | perf(consolidation): dedup probe skips the keyword arm it never reads | port | port | L2 | dedup probe |
+| `705c34aa0` | fix(mental-models): drop the delta refresh's time rule that contradicts the system prompt | port | port | L4 | delta refresh prompt |
+| `bfee3a376` | fix(mental-models): a full refresh empties a page whose source is gone | port | port | L4 | page refresh |
+| `919ed3ef3` | fix(api): cancel page and mental-model search when the client disconnects | port | port | L5 | cancel on disconnect |
+| `fd955188b` | fix(consolidation): "stated after" means said later, not a later event date | port | port | L2 | prompt text on the prod path |
+| `ba61e60bf` | fix(retain): every extracted fact names who said it | port | port | L1 | prompt change on the prod path (`retain/concise_examples`) |
+| `4125649a1` | perf(memories): read a by-id batch of memory units in one store call | port | port | L5 | by-id batch read |
+| `bef849030` | fix(llm): keep reflect's cached prompt across tool turns on prompt-schema providers | port | port | L5 | reflect prompt caching on prompt-schema providers |
+| `a37f1f3bc` | Release v1.3.2 | port | port | L5 | release: version 1.3.2 |
+| `440c158da` | fix(hermes): recall and tool calls survive a reranker failover, a hung server and a dropped connection | defer | defer | — | plugin; familyclaw runs 1.2.4 (D-R9) |
+| `ee7510a60` | fix(hermes): keep injected recall, attachment bodies and agent paths out of retains; one document per Kanban task (#7265, #7249, #7211) | defer | defer | — | plugin; familyclaw runs 1.2.4 (D-R9) |
+| `10a1d6233` | fix(api): recall and reflect no longer log the user's query or answer at INFO | port | port | L5 | log lines |
+| `afa7cb684` | fix(hermes): gateway sessions use their project folder's bank; cheap availability check | defer | defer | — | plugin; familyclaw runs 1.2.4 (D-R9) |
+| `a7a8c628d` | feat(api): configurable OpenCode gateway hosts for the x-opencode-session header | port | port | L5 | Go sends `x-opencode-session` |
+| `dc5905d35` | feat(reranker): send operator JSON with OpenRouter rerank requests (provider routing, ZDR) | port | port | L5 | the OpenRouter reranker is ported |
+| `556ba98f8` | fix(tracing): every retried attempt leaves a span with its own usage | port | port | L5 | one span per retried attempt in llm-requests; the D9 providers are skipped |
+| `f31d0d5b5` | fix(gemini): pin the Gemini API client to v1beta so context caching works on google-genai 3.x | defer | port | L5 | check the API version Go's Gemini client uses |
+| `f90ee71c0` | feat(reranker): Alibaba reranker takes a configurable URL, native DashScope format and instruct | port | skip | — | Go has no Alibaba reranker |
+| `0481ae722` | feat(decision-model): ship hs-decide-1-flash as an image, and refuse vLLM's own /v1/systemone | port | skip | — | D9 (decision model) |
+| `e34faa3d2` | fix(hermes): saves that fail on a wrong endpoint are kept, found again and reported | defer | defer | — | plugin; familyclaw runs 1.2.4 (D-R9) |
+| `1e7c24a7d` | fix(codex): long replies no longer hit the stream size limit; system prompt sent where the backend caches it | skip | skip | — | D9 (codex provider) |
+| `ed466f937` | fix(llm): every provider repairs small JSON slips before retrying | port | port | L5 | JSON repair before retry; the D9 providers are skipped |
+| `ef871e9bf` | fix(decision-model): recall uses the global decision model; the recall setting is only an override | port | skip | — | D9 (decision model config) |
+| `3be733c5f` | fix(decision-model): every decision request names its bank when attribution is on | port | skip | — | D9 (decision model) |
+| `babef1f73` | fix(retain): a queued append that runs again adds its text once | port | port | L1 | queued append runs once |
+| `49085270b` | fix(decision-model): split requests at the endpoint's question cap, 64 for Clef | port | skip | — | D9 (decision model) |
+| `0f6f5c64c` | feat(decision-model): Gemini Decisions API provider, for every operation | port | skip | — | D9 (decision model) |
+| `40a2d6948` | feat(sessions): live thoughts — a memory watcher beside coding agents (hidden by default) | port | port | L6 | D-2: sessions (migration `f3a9c2d7e4b1` in S1); the D9 parts are skipped |
+| `a047b408e` | fix(retain): redact only the new tail of an oversized append | port | port | L1 | redaction of an oversized append |
+| `385cf0266` | feat(llm-trace): metadata-only mode for request history | port | port | L5 | metadata-only trace mode |
+| `014ab790f` | fix(api): audit page create, update and delete routes | port | port | L5 | audit rows for page routes |
+| `8120aa7d8` | fix(observations): inherit entities only from sources inside the observation's scope | port | port | L2 | observation entities |
+| `f459ff68d` | fix(webhooks): retain.completed carries the operation id the async retain returned | port | port | L5 | webhook payload |
+| `daa7c3c30` | feat(decision-model): reflect and pages run on OpenAI and Cloudflare decision models too | port | skip | — | D9 (decision model) |
+| `4e8166c42` | feat(mcp): bank-timezone recall dates, observation_scopes on retain, update_document tool | defer | port | L5 | MCP: bank-timezone dates, observation_scopes, `update_document` |
+| `29ef9d922` | feat(sessions): let the memories store keep a bank's session turns | port | port | L6 | D-2: sessions in the memories store (the transfer part is D9) |
+| `81382cc6c` | fix(api): lock a memory before deleting its links so removing it can't deadlock graph maintenance | port | port | L5 | memory delete lock order |
+| `0e62a9a3a` | fix(admin): repair-bank works with vchord outside the vchord-suite image | defer | skip | — | vchord (D9 backends) |
+| `c2aac0584` | fix(mental-models): a refresh in flight no longer undoes a clear or edit | port | port | L4 | mental-model refresh race |
+| `063e396f1` | fix(mental-model): keep the delta watermark below still-open writes | port | port | L4 | delta watermark |
+| `9da82330b` | fix(mental-models): a blank delta reply no longer advances the refresh watermark | defer | port | L4 | delta watermark |
+| `8fcc7d992` | fix(mental-models): pause automatic refresh only once retries run out | port | port | L4 | refresh pause |
+| `d61be0d44` | fix(retain): queued appends land in arrival order — a cancel or a retry never drops or reorders a turn | port | port | L1 | queued appends in arrival order; the Oracle part is D9 |
+| `f8ce494de` | fix(api): llm-requests list returns previews; add GET for one request | port | port | L5 | llm-requests previews and new route `llm-requests/{id}` |
+| `75e6af0c0` | feat(documents): bulk document delete as one batched async operation | port | port | L5 | new route: bulk document delete |
+| `d2e5e416e` | fix(reflect): rank pages by keyword + vector, like the page search API | port | port | L4 | page ranking in reflect |
+| `3f0792309` | fix(pages): show fact dates to the delta edit, fix opening-summary wording and same-anchor section order | port | port | L4 | 2 delta prompts change |
+| `39803fb54` | feat(dev): isolate local checkouts — own databases and ports per worktree, optional shared local models | port | skip | — | dev-checkout isolation and shared local models (D9) |
+| `6793f4b37` | fix(consolidation): log a capped pending count as a floor, not a total | port | port | L2 | log line |
+| `f61278adf` | fix(retain): a re-run append adds its text once on banks whose store owns the documents | port | port | L1 | re-run append |
+| `6eb213c93` | fix(sessions): date a session save by its first turn, under the key retain reads | defer | port | L6 | D-2: sessions |
+| `97d3722b7` | fix(hermes): date live-session messages with Hermes' event time | defer | defer | — | plugin; familyclaw runs 1.2.4 (D-R9) |
+| `f9ab2f2d8` | feat(knowledge): one search result for views an ingest extension marks as one thing | port | port | S1 | migration `987888d4c7fa` (D9 table, schema required) |
+| `cf1536c47` | fix(recall): keep the observation candidates CTE materialized so scoring stays a hash join | port | port | L3 | recall SQL |
+| `66a1d4d7f` | fix(observations): re-read citing observations under the lock so a racing consolidation can't orphan one | port | port | L2 | observation lock |
+| `3056f383e` | fix(consolidation): the model judges what a fact says, the code judges when | port | port | L2 | 2 consolidation prompts change |
+| `e06ec7614` | feat(pages): min_scores floors on page and mental-model search | port | port | L4 | `min_scores` on page and mental-model search (MCP part in L5) |
+| `9965684c9` | fix(consolidation): a scope only finds and rewrites its own observations | port | port | L2 | scope-local observations |
+| `5a1f659e4` | feat(sessions): sessions on by default; Hermes and coding agents save through them, thoughts stay opt-in | port | port | L6 | D-2: sessions on by default |
+| `ecde418f2` | fix(llm): apply cache affinity on the openai-responses and chatgpt providers | port | skip | — | D9 providers (openai-responses, chatgpt) |
+| `691880e5f` | fix(recall): bound vchord, pgroonga and pg_search searches on large tables | port | port | L3 | the similarity floor moves out of the ANN scan on every vector backend (recall arm, graph seeds, temporal pool; found by the drift map, G3-B); the vchord, pgroonga and pg_search parts are D9; the one-line sessions part is in L6 |
+| `a70a6b22d` | test: fix the nine open flaky-test issues | defer | port | L4 | a reflect prompt changes (the subject says test) |
+| `dbc78b46d` | fix(search): treat % and _ in search text as literal text everywhere | port | port | L3 | literal `%` and `_` in search text; attachments and KB parts are D9 |
+| `89c47b2c5` | fix(config): compare retain chunk size to the token budget in tokens, not characters | port | port | L1 | chunk-size check in tokens |
+| `111c24e53` | feat(reflect): abstain is a flag on ordinary reflect, and thoughts read like reflect | port | port | L4 | abstain as a flag; the decision-model part is D9 |
+| `ba941e30c` | refactor: rename the old "live session note" wording to "thought" | defer | port | L6 | thought wording in sessions; the plugin part is deferred |
+| `f7b90153f` | fix(hermes): require hindsight-client/embed 1.3.2 so old installs leave the broken daemon | defer | defer | — | plugin; familyclaw runs 1.2.4 (D-R9) |
+| `c059205af` | fix(hermes): one cleanup for every way a turn is saved; Hermes notices are not the user's words | defer | defer | — | plugin; familyclaw runs 1.2.4 (D-R9) |
+| `939cb51cc` | test: fix the open flaky-test issues (#7615, #7645) | defer | port | L4 | a reflect prompt changes (the subject says test) |
+| `7ff344e46` | fix(retain): a reprocess resumed after a worker restart skips the sub-batches it already committed | port | port | L1 | reprocess resume |
+| `6038a52c4` | feat(memories): bulk invalidate endpoint for many memories in one call | port | port | L5 | new route: bulk invalidate |
+| `fa38f77f7` | feat(api): sign in to Azure OpenAI / Foundry with Microsoft Entra ID | port | skip | — | Azure Entra sign-in (D9) |
+| `8c67c156b` | feat(retain): scan chunking for conversations, and a concise prompt that keeps threads whole | port | port | L1 | scan chunking and a concise prompt |
+| `2c4fa7689` | fix(prompts): bank text with braces reaches the model as written | port | port | L1 | bank text with braces in retain, consolidation and reflect prompts |
+| `157ad86da` | fix(migrations): add the archive -> documents cascade in every tenant schema | port | port | S1 | edits revision `c9a1b2d3e4f5` and adds the tenant cascade |
+| `d88fb250d` | fix(consolidation): an older fact adds no raw note to an observation under a mission | port | port | L2 | consolidation under a mission |
+| `b4d423257` | Release v1.3.3 | port | port | L5 | release: version 1.3.3 |
+
+Summary: port 138, defer 20 (all Hermes plugin), skip 41.
+
+| Lane | Port commits |
+|---|---|
+| L1 retain | 21 |
+| L2 consolidation | 23 |
+| L3 recall | 13 |
+| L4 reflect, mental models, pages | 25 |
+| L5 API and platform | 48 |
+| L6 sessions | 5 |
+| S1 migration only | 3 |
+
+Migrations (stage 1, all port): `b7e4c1a9d2f6`, `c0a5f7e2d913`, `d4f8b2e6a1c9`, `f3a9c2d7e4b1`,
+`b5d1e8a3c7f2`, `c7e2a9d4f1b3`, `d8f3b1a6c2e9`, `987888d4c7fa`, plus the edit of `c9a1b2d3e4f5` by `157ad86da`
+(the archive → documents cascade in every tenant schema).
+
+Two commits whose subject says "test" change reflect prompt text (`a70a6b22d`, `939cb51cc`); they are ports.
+
+### Reference
+
+- `reference` at `v1.3.3`. `.venv-ref` keeps the prod freeze and adds `harness/ref/requirements-added.txt`
+  (the 7 packages 1.3.3 needs beyond it: `text2date`, `azure-identity` and their dependencies). fastmcp stays
+  at 4.2.6 as on prod, while 1.3.3 caps `fastmcp<4` (`f964e8428`); `pip check` reports that one line, which
+  `harness/ref/doctor.expected.json` allows. `doctor.sh` is green.
+- Reference patches: 1.3.3 shifts lines in every patched file. 05 (entity order) and 08 (recall SQL ties) are
+  rewritten for the new code: since `c6087e251` the expansion arms rank ids in `*_scored` CTEs with an `id`
+  tie-break, so 08 puts the content key before that `id`. The others only move.
+- Prompts (`extract.py --check`, then a new lock): 26 prompt texts change, 10 are new (retain entity and source
+  sections, the neighbouring-chunk headers and reminder, reflect synthesis and done instructions, the tools
+  language rule for banks with directives), 1 is removed (`reflect/mm_refresh_context_delta`, `705c34aa0`),
+  226 of 256 reflect tool variants and both MCP tool-description dumps change. `render_goldens.py` follows
+  three changed signatures (`_shape_repair_message`, `build_system_prompt_for_tools` without `tz`,
+  `_rewrite_to_length_budget` with `question`) and four brace cases that no longer raise (`2c4fa7689`);
+  597 of 805 goldens change.
+- Go is unchanged. With the new prompts, Go built from this branch panics at init in 12 packages: it embeds
+  `reflect/mm_refresh_context_delta` (`705c34aa0`, L4) and the old `retain/user_message` slots (`cda8717ea`,
+  `40d0a89f7`, L1). These two ports go first, as one small PR, before the other lanes.
+- Function inventory: `docs/plan/phase-1-functions.tsv` is regenerated from 1.3.3 (330 functions).
+  `docs/port-map.tsv` and `phase-1-functions.exclude.tsv` are re-keyed from the 47831d5 lines to the 1.3.3 lines
+  by qualified name. 30 port-map rows name a function 1.3.3 removed and keep their old location until their lane
+  ports the commit. Six new phase-1 functions are excluded as pending, with their lane and commit
+  (`f8ce494de`, `8120aa7d8`, `dcfd4b767`).
+
+### Drift map
+
+`docs/reports/catchup/drift-1.3.3.md`: every failing check with Go unchanged, mapped to commits and lanes.
+It moved `691880e5f` from skip to port (L3).
+
 ## v1.3.0..47831d5, 2026-12-15 (rehearsal, P6.20)
 
 A triage rehearsal on a real range. Nothing was ported. `47831d5` is upstream `main`, not a release: no tag
