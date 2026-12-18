@@ -2708,3 +2708,6 @@ internal/rerank.TEI.Predict	engine/cross_encoder.py:715	TEI
 internal/rerank.CrossEncoder.Initialize	engine/cross_encoder.py:2334	TEI
 cmd/hindsight-api.startEngine (stop the pg0 a timed-out startup started)	engine/memory_engine.py:6732	1.3.3 catch-up
 internal/db/pg0.Instance.Start (already running)	pg0.py:108	1.3.3 catch-up
+internal/queue.ReleaseOwnProcessingTasks	worker/poller.py:1585	1.3.3 catch-up
+internal/worker.Poller.exitSelf	worker/poller.py:1549	1.3.3 catch-up
+internal/worker.Poller.releaseOwnTasks (spend_retry)	worker/poller.py:1747	1.3.3 catch-up
