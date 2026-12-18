@@ -26,10 +26,12 @@ type Member struct {
 	MaxTokensPerCandidate *int
 	Encoding              *tokenizer.Encoding
 
-	remote    bool
-	modelName string
-	retry     retry
-	recorder  llm.ModelCallRecorder
+	remote bool
+	// ownRetries: the model retries by itself (tei), the member adds no retry policy.
+	ownRetries bool
+	modelName  string
+	retry      retry
+	recorder   llm.ModelCallRecorder
 }
 
 func (m *Member) Predict(ctx context.Context, pairs [][2]string) ([]float64, error) {
@@ -50,6 +52,9 @@ func (m *Member) Predict(ctx context.Context, pairs [][2]string) ([]float64, err
 	}
 	return llm.TraceModelCall(ctx, m.recorder, llm.ModelOwner{Provider: m.ProviderName(), Model: m.modelName}, traceScope,
 		len(pairs), traceInput(pairs, docs), func(ctx context.Context) ([]float64, error) {
+			if m.ownRetries {
+				return m.Model.Predict(ctx, pairs)
+			}
 			return m.retry.call(ctx, m.ProviderName(), func() ([]float64, error) { return m.Model.Predict(ctx, pairs) })
 		}, traceOutput)
 }

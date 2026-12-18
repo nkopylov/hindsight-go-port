@@ -1,5 +1,8 @@
 # Real provider: cp .env.example .env, fill it in, then `docker compose up -d`.
 # No key: `docker compose --profile demo up -d` answers with the deterministic fake LLM (no .env needed).
+# Local models: `--profile local` starts Text Embeddings Inference with the original's default models;
+# select them with HINDSIGHT_API_EMBEDDINGS_PROVIDER=tei and HINDSIGHT_API_RERANKER_PROVIDER=tei
+# (docs/getting-started.md, "Local models (TEI)").
 name: hindsight-go-port
 
 services:
@@ -31,13 +34,21 @@ services:
       HINDSIGHT_API_LLM_API_KEY: ${HINDSIGHT_API_LLM_API_KEY:-demo}
       HINDSIGHT_API_EMBEDDINGS_PROVIDER: ${HINDSIGHT_API_EMBEDDINGS_PROVIDER:-openai}
       HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL: ${HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL:-http://fakellm:18080/v1}
+      HINDSIGHT_API_EMBEDDINGS_TEI_URL: ${HINDSIGHT_API_EMBEDDINGS_TEI_URL:-http://tei-embed}
       HINDSIGHT_API_RERANKER_PROVIDER: ${HINDSIGHT_API_RERANKER_PROVIDER:-rrf}
+      HINDSIGHT_API_RERANKER_TEI_URL: ${HINDSIGHT_API_RERANKER_TEI_URL:-http://tei-rerank}
     ports:
       - "${HINDSIGHT_PORT:-8888}:8888"
     depends_on:
       db:
         condition: service_healthy
       fakellm:
+        condition: service_healthy
+        required: false
+      tei-embed:
+        condition: service_healthy
+        required: false
+      tei-rerank:
         condition: service_healthy
         required: false
     healthcheck:
@@ -68,5 +79,36 @@ services:
     security_opt:
       - no-new-privileges:true
 
+  tei-embed: &tei
+    profiles: [local]
+    # The original's docs use cpu-1.9.3, which is published for linux/amd64 only. On arm64 hosts set
+    # HINDSIGHT_TEI_IMAGE=ghcr.io/huggingface/text-embeddings-inference:cpu-arm64-1.9.4 and HINDSIGHT_TEI_PLATFORM=linux/arm64.
+    image: ${HINDSIGHT_TEI_IMAGE:-ghcr.io/huggingface/text-embeddings-inference:cpu-1.9.3}
+    platform: ${HINDSIGHT_TEI_PLATFORM:-linux/amd64}
+    command: ["--model-id", "BAAI/bge-small-en-v1.5", "--auto-truncate"]
+    volumes:
+      - tei-models:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:80/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      # the first start downloads the model into the tei-models volume
+      start_period: 10m
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  tei-rerank:
+    <<: *tei
+    # the server sends up to 128 documents per request (RERANKER_TEI_BATCH_SIZE); TEI accepts 32 by default.
+    # --max-batch-tokens 2048 equals the model's input limit and keeps RAM near 0.6 GB (6 GB with the default).
+    command: ["--model-id", "hindsight-ai/hs-rerank-1", "--auto-truncate", "--max-batch-tokens", "2048", "--max-client-batch-size", "128"]
+
 volumes:
   pgdata:
+  tei-models:

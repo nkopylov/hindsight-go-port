@@ -12,6 +12,10 @@ type RerankMember struct {
 	Index                 int     `json:"index"`
 	Provider              string  `json:"provider"`
 	MaxTokensPerCandidate *int    `json:"max_tokens_per_candidate"`
+	TeiURL                *string `json:"tei_url"`
+	TeiBatchSize          int     `json:"tei_batch_size"`
+	TeiMaxConcurrent      int     `json:"tei_max_concurrent"`
+	TeiHTTPTimeout        float64 `json:"tei_http_timeout"`
 	CohereAPIKey          *string `json:"cohere_api_key"`
 	CohereModel           string  `json:"cohere_model"`
 	CohereBaseURL         *string `json:"cohere_base_url"`
@@ -43,7 +47,9 @@ func (m RerankMember) EnvName(suffix string) string {
 func (s *StaticConfig) RerankerChain() []RerankMember {
 	return append([]RerankMember{{
 		Provider: s.RerankerProvider, MaxTokensPerCandidate: s.RerankerMaxTokensPerCandidate,
-		CohereAPIKey: s.RerankerCohereAPIKey, CohereModel: s.RerankerCohereModel, CohereBaseURL: s.RerankerCohereBaseURL,
+		TeiURL: s.RerankerTeiURL, TeiBatchSize: s.RerankerTeiBatchSize, TeiMaxConcurrent: s.RerankerTeiMaxConcurrent,
+		TeiHTTPTimeout: s.RerankerTeiHTTPTimeout,
+		CohereAPIKey:   s.RerankerCohereAPIKey, CohereModel: s.RerankerCohereModel, CohereBaseURL: s.RerankerCohereBaseURL,
 		CohereTimeout: s.RerankerCohereTimeout, CohereMaxConcurrent: s.RerankerCohereMaxConcurrent,
 		OpenrouterAPIKey: s.RerankerOpenrouterAPIKey, OpenrouterModel: s.RerankerOpenrouterModel,
 		OpenrouterBaseURL: s.RerankerOpenrouterBaseURL, OpenrouterTimeout: s.RerankerOpenrouterTimeout,
@@ -92,6 +98,10 @@ func (p *parser) customRerankerMembers() []RerankMember {
 		const timeout = 60.0
 		m.MaxTokensPerCandidate = p.memberOptInt(m.EnvName("MAX_TOKENS_PER_CANDIDATE"),
 			p.memberOptInt(m.EnvName("LITELLM_MAX_TOKENS_PER_DOC"), nil))
+		m.TeiURL = env("TEI_URL")
+		m.TeiBatchSize = *p.memberOptInt(m.EnvName("TEI_BATCH_SIZE"), ptr(128))
+		m.TeiMaxConcurrent = *p.memberOptInt(m.EnvName("TEI_MAX_CONCURRENT"), ptr(8))
+		m.TeiHTTPTimeout = p.memberFloat(m.EnvName("TEI_HTTP_TIMEOUT"), 30.0)
 		m.CohereAPIKey = env("COHERE_API_KEY")
 		m.CohereModel = str("COHERE_MODEL", "rerank-english-v3.0")
 		m.CohereBaseURL = env("COHERE_BASE_URL")

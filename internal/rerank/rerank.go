@@ -76,6 +76,13 @@ func FromConfig(s *config.StaticConfig, enableReranking bool) (*CrossEncoder, er
 	return &CrossEncoder{Model: &Failover{Members: members, now: clock.MonoNow, until: make([]time.Time, len(members))}}, nil
 }
 
+func bankFromTrace(ctx context.Context) string {
+	if tc := llm.TraceContextFrom(ctx); tc != nil && tc.BankID != nil {
+		return *tc.BankID
+	}
+	return ""
+}
+
 func newMember(s *config.StaticConfig, c config.RerankMember, enableReranking bool) (*Member, error) {
 	p := strings.ToLower(c.Provider)
 	m := &Member{MaxTokensPerCandidate: c.MaxTokensPerCandidate}
@@ -103,6 +110,16 @@ func newMember(s *config.StaticConfig, c config.RerankMember, enableReranking bo
 	switch p {
 	case "rrf":
 		m.Model = RRF{}
+		return m, nil
+	case "tei":
+		if deref(c.TeiURL) == "" {
+			return nil, fmt.Errorf("%s is required when %s is 'tei'", c.EnvName("TEI_URL"), c.EnvName("PROVIDER"))
+		}
+		t := newTEI(*c.TeiURL, c.TeiHTTPTimeout, c.TeiBatchSize, c.TeiMaxConcurrent)
+		if s.RerankerSendBankAsHeader {
+			t.bankID = bankFromTrace
+		}
+		m.Model, m.remote, m.ownRetries = t, true, true
 		return m, nil
 	case "cohere":
 		url := deref(c.CohereBaseURL)
@@ -145,7 +162,7 @@ func newMember(s *config.StaticConfig, c config.RerankMember, enableReranking bo
 			return nil, errors.New("Unknown reranker provider: " + p + ". Supported: " + strings.Join(quoted, ", "))
 		}
 		if enableReranking {
-			return nil, fmt.Errorf("reranker provider '%s' is not available in this build; set %s to rrf, siliconflow, cohere, "+
+			return nil, fmt.Errorf("reranker provider '%s' is not available in this build; set %s to rrf, tei, siliconflow, cohere, "+
 				"openrouter or zeroentropy, or HINDSIGHT_API_ENABLE_RERANKING=false", p, c.EnvName("PROVIDER"))
 		}
 		m.Model = unloaded{p}
@@ -156,12 +173,7 @@ func newMember(s *config.StaticConfig, c config.RerankMember, enableReranking bo
 	}
 	cl := client(*key)
 	if s.RerankerSendBankAsHeader {
-		cl.BankID = func(ctx context.Context) string {
-			if tc := llm.TraceContextFrom(ctx); tc != nil {
-				return deref(tc.BankID)
-			}
-			return ""
-		}
+		cl.BankID = bankFromTrace
 	}
 	r := &remote{name: name, client: cl}
 	if slots != 0 {

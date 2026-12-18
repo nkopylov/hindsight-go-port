@@ -1,9 +1,10 @@
 """recall.rerank_remote: the configured reranker chain of 1.3.0 against a scripted /rerank server (plan phase 5 P5.30).
 
 create_cross_encoder_from_env builds the chain from {"env": {...}}; "{url}" in a value is the scripted server.
-replies are its answers in order (the last one repeats): {"status", "body"}, {"close": true} (the connection is
-dropped) or {"hang": true} (no answer until the client gives up). Backoff sleeps are recorded instead of slept,
-jitter is 1.0 and the monotonic clock stands still between calls unless "advance" moves it.
+replies are its answers in order (the last one repeats): {"status", "body"[, "headers"]}, {"close": true} (the
+connection is dropped) or {"hang": true} (no answer until the client gives up). Backoff sleeps are recorded instead
+of slept, jitter is 1.0 (TEI's random.uniform the middle of its range) and the monotonic clock stands still between
+calls unless "advance" moves it. A tei member asks /info in initialize(); a failure there is "init_error".
 """
 
 import asyncio
@@ -31,7 +32,7 @@ def _error(e):
     return [type(e).__name__, str(e)]
 
 
-async def _run(a, ce, retry, trace, schema):
+async def _run(a, ce, retry, trace, schema, tei_retry):
     from aiohttp import web
 
     replies = _arg(a, "replies", list)
@@ -54,7 +55,9 @@ async def _run(a, ce, retry, trace, schema):
         if reply.get("close"):
             request.transport.close()
             return web.Response()
-        return web.Response(status=reply.get("status", 200), text=reply["body"], content_type="application/json")
+        return web.Response(
+            status=reply.get("status", 200), text=reply["body"], content_type="application/json", headers=reply.get("headers")
+        )
 
     async def sleep(seconds):
         sleeps.append(round(seconds, 6))
@@ -75,7 +78,11 @@ async def _run(a, ce, retry, trace, schema):
             )
 
     clock = types.SimpleNamespace(monotonic=lambda: now[0])
+    ce_asyncio = types.SimpleNamespace(**{k: getattr(asyncio, k) for k in dir(asyncio) if not k.startswith("__")})
+    ce_asyncio.sleep = sleep
     patches = [
+        (ce, "asyncio", ce_asyncio),
+        (tei_retry, "random", types.SimpleNamespace(uniform=lambda lo, hi: lo + (hi - lo) * 0.5)),
         (retry, "asyncio", types.SimpleNamespace(sleep=sleep)),
         (retry, "random", types.SimpleNamespace(uniform=lambda lo, hi: lo + (hi - lo) * 0.5)),
         (retry, "time", clock),
@@ -101,9 +108,14 @@ async def _run(a, ce, retry, trace, schema):
             encoder = ce.create_cross_encoder_from_env()
         except ValueError as e:
             return {"create_error": _error(e)}
-        await encoder.initialize()
         out["primary"] = encoder.primary_provider_name
-        for call in _arg(a, "calls", list):
+        calls = _arg(a, "calls", list)
+        try:
+            await encoder.initialize()
+        except Exception as e:
+            out["init_error"] = [c.replace(url, "{url}") for c in _error(e)]
+            calls = []
+        for call in calls:
             now[0] += call.get("advance", 0)
             token = ce._served_provider.set(None)
             try:
@@ -132,7 +144,10 @@ def _rerank_remote(a):
     env = _arg(a, "env", dict)
     if not all(isinstance(k, str) and isinstance(v, str) for k, v in env.items()):
         raise OracleArgError("env must map str to str")
-    mods = [_hs(m) for m in ("engine.cross_encoder", "engine.remote_retry", "engine.llm_trace", "schema_context")]
+    mods = [
+        _hs(m)
+        for m in ("engine.cross_encoder", "engine.remote_retry", "engine.llm_trace", "schema_context", "engine.tei_retry")
+    ]
     return asyncio.run(_run(a, *mods))
 
 

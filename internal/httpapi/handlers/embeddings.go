@@ -48,10 +48,13 @@ func (s *Server) embeddings() (*embeddings.Client, error) {
 // shared by every route that recalls.
 func (s *Server) crossEncoder() (*rerank.CrossEncoder, error) {
 	if s.reranker == nil {
-		c := s.d.Engine.Config
-		ce, err := rerank.FromConfig(&c.Static, c.Bank.EnableReranking)
-		if err != nil {
-			return nil, err
+		ce := s.d.Reranker
+		if ce == nil {
+			c := s.d.Engine.Config
+			var err error
+			if ce, err = rerank.FromConfig(&c.Static, c.Bank.EnableReranking); err != nil {
+				return nil, err
+			}
 		}
 		ce.SetRecorder(s.llmTrace())
 		s.reranker = ce

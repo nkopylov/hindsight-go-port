@@ -324,7 +324,7 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 	}()
 
 	cfg.Static.RunMigrationsOnStartup = false
-	eng, emb, started0, err := startEngine(ctx, cfg, environ, auth, clk)
+	eng, emb, ce, started0, err := startEngine(ctx, cfg, environ, auth, clk)
 	if err != nil {
 		slog.Error("Worker startup failed", "error", err)
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
@@ -352,7 +352,7 @@ func runWorker(args, environ []string, stdout, stderr io.Writer) int {
 	_, _ = fmt.Fprintf(stdout, "Database connected: %s\n", cfg.Static.DatabaseURL)
 	_, _ = fmt.Fprintf(stdout, "No tenant extension configured, using schema: %s\n", cfg.Static.DatabaseSchema)
 
-	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: metrics.New(), Started: started, Embeddings: emb})
+	srv, err := handlers.New(handlers.Deps{Engine: eng, Config: cfg, Metrics: metrics.New(), Started: started, Embeddings: emb, Reranker: ce})
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "Error: %v\n", err)
 		return exitStartup

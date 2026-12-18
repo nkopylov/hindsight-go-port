@@ -363,7 +363,8 @@ var randomValues = []string{
 func TestOracleRerankerMembers(t *testing.T) {
 	o := startOracle(t)
 	r := rand.New(rand.NewPCG(20261212, 1))
-	suffixes := []string{"MAX_TOKENS_PER_CANDIDATE", "LITELLM_MAX_TOKENS_PER_DOC", "COHERE_MAX_CONCURRENT"}
+	suffixes := []string{"MAX_TOKENS_PER_CANDIDATE", "LITELLM_MAX_TOKENS_PER_DOC", "COHERE_MAX_CONCURRENT",
+		"TEI_URL", "TEI_BATCH_SIZE", "TEI_MAX_CONCURRENT", "TEI_HTTP_TIMEOUT"}
 	for _, p := range []string{"COHERE", "OPENROUTER", "ZEROENTROPY", "SILICONFLOW"} {
 		suffixes = append(suffixes, p+"_API_KEY", p+"_MODEL", p+"_BASE_URL", p+"_TIMEOUT")
 	}
@@ -372,7 +373,7 @@ func TestOracleRerankerMembers(t *testing.T) {
 		var extra []string
 		for _, n := range []string{"1", "2", "3"} {
 			if r.IntN(5) > 0 {
-				extra = append(extra, "HINDSIGHT_API_RERANKER_"+n+"_PROVIDER="+[]string{"rrf", "cohere", "SiliconFlow", "", "x"}[r.IntN(5)])
+				extra = append(extra, "HINDSIGHT_API_RERANKER_"+n+"_PROVIDER="+[]string{"rrf", "cohere", "SiliconFlow", "", "x", "tei"}[r.IntN(6)])
 			}
 			for range r.IntN(3) {
 				extra = append(extra, "HINDSIGHT_API_RERANKER_"+n+"_"+suffixes[r.IntN(len(suffixes))]+"="+randomValues[r.IntN(len(randomValues))])

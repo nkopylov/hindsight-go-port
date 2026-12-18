@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
+	"sync"
 
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
@@ -59,6 +61,46 @@ func (c *CrossEncoder) SetRecorder(rec llm.ModelCallRecorder) {
 	for _, m := range c.members() {
 		m.recorder = rec
 	}
+}
+
+// initializer is a model that checks its server at startup (tei).
+type initializer interface {
+	Initialize(ctx context.Context) error
+}
+
+// Initialize is the startup check of the configured reranker. A single model's failure is returned;
+// a failed failover member is logged and benched for the cooldown.
+func (c *CrossEncoder) Initialize(ctx context.Context) error {
+	f, ok := c.Model.(*Failover)
+	if !ok {
+		return initMember(ctx, c.Model)
+	}
+	errs := make([]error, len(f.Members))
+	var wg sync.WaitGroup
+	for i, m := range f.Members {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			errs[i] = initMember(ctx, m)
+		}()
+	}
+	wg.Wait()
+	ready := false
+	for i, err := range errs {
+		if err == nil {
+			ready = true
+			continue
+		}
+		f.mu.Lock()
+		f.until[i] = f.now().Add(cooldown)
+		f.mu.Unlock()
+		slog.Warn(fmt.Sprintf("Reranker member %d (%s) failed to initialize: %s; it will be retried on use after %.0fs",
+			i, f.Members[i].ProviderName(), err, cooldown.Seconds()))
+	}
+	if !ready {
+		slog.Error("Reranker: no member of the failover chain initialized; recall will retry them per request")
+	}
+	return nil
 }
 
 func (c *CrossEncoder) members() []*Member {

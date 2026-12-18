@@ -64,7 +64,11 @@ func (f *Failover) Predict(ctx context.Context, pairs [][2]string) ([]float64, e
 	var last error
 	for pos, i := range order {
 		m := f.Members[i]
-		scores, err := m.Predict(ctx, pairs)
+		var scores []float64
+		err := initMember(ctx, m)
+		if err == nil {
+			scores, err = m.Predict(ctx, pairs)
+		}
 		if err == nil && len(scores) != len(pairs) {
 			err = fmt.Errorf("returned %d scores for %d pairs", len(scores), len(pairs))
 		}
@@ -95,4 +99,14 @@ func (f *Failover) Predict(ctx context.Context, pairs [][2]string) ([]float64, e
 		return scores, nil
 	}
 	return nil, last
+}
+
+// initMember initializes a member that is not ready yet, outside its traced call.
+func initMember(ctx context.Context, m Model) error {
+	if mm, ok := m.(*Member); ok {
+		if in, ok := mm.Model.(initializer); ok {
+			return in.Initialize(ctx)
+		}
+	}
+	return nil
 }

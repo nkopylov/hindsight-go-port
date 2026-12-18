@@ -39,12 +39,18 @@ type Client struct {
 
 // New is a client whose timeout bounds the connect and each wait for data, not the whole request.
 func New(apiKey, model, url string, timeout time.Duration, sendTopN bool) *Client {
+	return &Client{APIKey: apiKey, Model: model, URL: url, SendTopN: sendTopN, timeout: timeout, http: &http.Client{Transport: Transport(timeout)}}
+}
+
+// Transport bounds the connect and the wait for the response headers by timeout (aiohttp's
+// per-phase timeout); ReadBody bounds each wait for body data.
+func Transport(timeout time.Duration) *http.Transport {
 	tr := http.DefaultTransport.(*http.Transport).Clone()
 	tr.DialContext = (&net.Dialer{Timeout: timeout, KeepAlive: 30 * time.Second}).DialContext
 	tr.TLSHandshakeTimeout = timeout
 	tr.ResponseHeaderTimeout = timeout
 	tr.MaxIdleConnsPerHost = tr.MaxIdleConns
-	return &Client{APIKey: apiKey, Model: model, URL: url, SendTopN: sendTopN, timeout: timeout, http: &http.Client{Transport: tr}}
+	return tr
 }
 
 // StatusError is an answer of status 400 or above, with its body.
@@ -146,10 +152,10 @@ func (c *Client) scores(ctx context.Context, query string, docs []string) ([]flo
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
-		return nil, transportError(req.URL, err)
+		return nil, TransportErrorFor(req.URL, err)
 	}
 	defer func() { _ = resp.Body.Close() }()
-	data, err := c.read(resp.Body, cancel)
+	data, err := ReadBody(resp.Body, c.timeout, cancel)
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
 	}
@@ -165,14 +171,15 @@ func (c *Client) scores(ctx context.Context, query string, docs []string) ([]flo
 	return parse(data, len(docs))
 }
 
-// read is the whole body; a wait for data longer than the timeout cancels the request.
-func (c *Client) read(body io.Reader, cancel func()) ([]byte, error) {
+// ReadBody is the whole body; a wait for data longer than timeout calls cancel, which must end
+// the request.
+func ReadBody(body io.Reader, timeout time.Duration, cancel func()) ([]byte, error) {
 	var out bytes.Buffer
 	buf := make([]byte, 32<<10)
 	for {
 		expired := func() bool { return false }
-		if c.timeout > 0 {
-			timer := time.AfterFunc(c.timeout, cancel)
+		if timeout > 0 {
+			timer := time.AfterFunc(timeout, cancel)
 			expired = func() bool { return !timer.Stop() }
 		}
 		n, err := body.Read(buf)
@@ -193,7 +200,8 @@ func readTimeout(err error) error {
 	return &TransportError{Class: "SocketTimeoutError", Msg: "Timeout on reading data from socket", Err: err}
 }
 
-func transportError(u *url.URL, err error) error {
+// TransportErrorFor is the aiohttp exception a request to u that got no answer raises.
+func TransportErrorFor(u *url.URL, err error) error {
 	var ue *url.Error
 	if errors.As(err, &ue) {
 		err = ue.Err

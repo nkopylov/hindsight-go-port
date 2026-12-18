@@ -45,6 +45,8 @@ type Deps struct {
 	BankBefore func(r *http.Request, params map[string]string, memoryBankRoute bool) error
 	// Embeddings is the process's initialized client; nil builds one from the config.
 	Embeddings *embeddings.Client
+	// Reranker is the process's initialized reranker; nil builds one from the config.
+	Reranker *rerank.CrossEncoder
 }
 
 // Server is the router with every implemented route registered.
