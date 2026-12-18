@@ -6,9 +6,9 @@
   self-test
 
 A request is its path and body with run-bound values masked: UUIDs and generated bank names become <id>, dates
-within 45 days of the run become <dayN> relative to it, every other date stays. Models a search found equally relevant
-are put in name order: that search has no tie-break. Python orders other ties by random ids, so one run is only one of
-its possible answers; F holds several. Per story file and for each Go run:
+within 45 days of the day its story file ran become <dayN> relative to that day, every other date stays. Models a
+search found equally relevant are put in name order: that search has no tie-break. Python orders other ties by random
+ids, so one run is only one of its possible answers; F holds several. Per story file and for each Go run:
   - a Go request no Python run sent is an error;
   - a request sent by every Python run must be sent as often as in one of them (min..max);
   - the number of requests per path must lie in Python's min..max.
@@ -111,11 +111,16 @@ def order_ties(v):
 
 def calls(rows: list[dict]) -> dict[str, collections.Counter]:
     """Per story file, how often each masked (path, body) was sent in one run."""
-    bodies = [json.dumps(order_ties(r["body"]), ensure_ascii=False, sort_keys=True) for r in rows]
-    day = run_day(bodies)
+    stories: dict[str, list[tuple[str, str]]] = collections.defaultdict(list)
+    for r in rows:
+        stories[r["test"].split("::")[0]].append((r["path"], json.dumps(order_ties(r["body"]), ensure_ascii=False, sort_keys=True)))
+    run = run_day([b for sent in stories.values() for _, b in sent])
     out: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
-    for r, b in zip(rows, bodies):
-        out[r["test"].split("::")[0]][(r["path"], mask(b, day))] += 1
+    for story, sent in stories.items():
+        # Each story's own day: a run can cross midnight between two stories.
+        bodies = [b for _, b in sent]
+        day = run_day(bodies) if any("." in t for b in bodies for _, t in ISO.findall(b)) else run
+        out[story].update((p, mask(b, day)) for p, b in sent)
     return out
 
 
@@ -184,7 +189,13 @@ def self_test() -> int:
         if len(got) != want:
             bad += 1
             print(f"self-test: {name}: {len(got)} problems, want {want}: {got}", file=sys.stderr)
-    print(f"stublog_diff self-test: {len(cases) + 2 - bad}/{len(cases) + 2}")
+    other = "tests/test_31_y.py::a"
+    late = [row("x Friday, December 04, 2026"), row("y", test=other), row("z", test=other)]
+    crossed = [row("x Friday, December 11, 2026", "2026-12-11"), row("y", "2026-12-12", other), row("z", "2026-12-12", other)]
+    if got := compare([calls(late)], calls(crossed)):
+        bad += 1
+        print(f"self-test: run across midnight between two stories: {len(got)} problems, want 0: {got}", file=sys.stderr)
+    print(f"stublog_diff self-test: {len(cases) + 3 - bad}/{len(cases) + 3}")
     return 1 if bad else 0
 
 

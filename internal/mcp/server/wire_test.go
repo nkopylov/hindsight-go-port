@@ -248,7 +248,8 @@ type replayer struct {
 
 func (r *replayer) send(method, path string, hs [][2]string, body []byte, open bool) (int, http.Header, []byte) {
 	// The server drops a closed GET stream asynchronously; until then a new GET on the session gets 409.
-	for i := 0; open && method == http.MethodGet && i < 40; i++ {
+	// Up to 5 s: a loaded runner can take that long (06-session-lifecycle#4).
+	for i := 0; open && method == http.MethodGet && i < 200; i++ {
 		st, h, b := r.send1(method, path, hs, body, open)
 		if st != http.StatusConflict {
 			return st, h, b
