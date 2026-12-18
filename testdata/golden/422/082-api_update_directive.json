@@ -1,0 +1,921 @@
+{
+ "route": 82,
+ "name": "api_update_directive",
+ "methods": [
+  "PATCH"
+ ],
+ "path": "/v1/default/banks/{bank_id}/directives/{directive_id}",
+ "cases": [
+  {
+   "name": "valid",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{}",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Invalid directive_id: 'x' is not a valid UUID\"}"
+   }
+  },
+  {
+   "name": "unknown-query",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "query": "zz_unknown=1\u0026zz_unknown=2\u0026zz_other",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{}",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json",
+     "x-ignored-params": "zz_unknown, zz_other"
+    },
+    "body": "{\"detail\":\"Invalid directive_id: 'x' is not a valid UUID\"}"
+   }
+  },
+  {
+   "name": "body:unknown-key",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"zz_unknown\": 1}",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json",
+     "x-ignored-params": "zz_unknown"
+    },
+    "body": "{\"detail\":\"Invalid directive_id: 'x' is not a valid UUID\"}"
+   }
+  },
+  {
+   "name": "body:malformed",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"a\": ",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"json_invalid\",\"loc\":[\"body\",6],\"msg\":\"JSON decode error\",\"input\":{},\"ctx\":{\"error\":\"Expecting value\"}}]}"
+   }
+  },
+  {
+   "name": "body:trailing-data",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{} x",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"json_invalid\",\"loc\":[\"body\",3],\"msg\":\"JSON decode error\",\"input\":{},\"ctx\":{\"error\":\"Extra data\"}}]}"
+   }
+  },
+  {
+   "name": "body:empty",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\"],\"msg\":\"Field required\",\"input\":null}]}"
+   }
+  },
+  {
+   "name": "body:no-content-type",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "body": "{}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"{}\"}]}"
+   }
+  },
+  {
+   "name": "body:text-plain",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "text/plain"
+    ]
+   ],
+   "body": "{}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"{}\"}]}"
+   }
+  },
+  {
+   "name": "body:vnd-json",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/vnd.api+json"
+    ]
+   ],
+   "body": "{}",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Invalid directive_id: 'x' is not a valid UUID\"}"
+   }
+  },
+  {
+   "name": "body:json-charset",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json; charset=utf-8"
+    ]
+   ],
+   "body": "{}",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Invalid directive_id: 'x' is not a valid UUID\"}"
+   }
+  },
+  {
+   "name": "body:array",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "[]",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":[]}]}"
+   }
+  },
+  {
+   "name": "body:string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "\"x\"",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"x\"}]}"
+   }
+  },
+  {
+   "name": "body:null",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "null",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":null}]}"
+   }
+  },
+  {
+   "name": "body:number",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "5",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"model_attributes_type\",\"loc\":[\"body\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":5}]}"
+   }
+  },
+  {
+   "name": "body:invalid-utf8",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body_b64": "eyJhIjogIv8ifQ==",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"There was an error parsing the body\"}"
+   }
+  },
+  {
+   "name": "body:name=int",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"name\": 5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"name\"],\"msg\":\"Input should be a valid string\",\"input\":5}]}"
+   }
+  },
+  {
+   "name": "body:name=bool",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"name\": true}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"name\"],\"msg\":\"Input should be a valid string\",\"input\":true}]}"
+   }
+  },
+  {
+   "name": "body:name=list",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"name\": [\"a\"]}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"name\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"]}]}"
+   }
+  },
+  {
+   "name": "body:name=empty",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"name\": \"\"}",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Invalid directive_id: 'x' is not a valid UUID\"}"
+   }
+  },
+  {
+   "name": "body:content=int",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"content\": 5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"content\"],\"msg\":\"Input should be a valid string\",\"input\":5}]}"
+   }
+  },
+  {
+   "name": "body:content=bool",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"content\": true}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"content\"],\"msg\":\"Input should be a valid string\",\"input\":true}]}"
+   }
+  },
+  {
+   "name": "body:content=list",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"content\": [\"a\"]}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"content\"],\"msg\":\"Input should be a valid string\",\"input\":[\"a\"]}]}"
+   }
+  },
+  {
+   "name": "body:content=empty",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"content\": \"\"}",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Invalid directive_id: 'x' is not a valid UUID\"}"
+   }
+  },
+  {
+   "name": "body:priority=numeric-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"priority\": \"5\"}",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Invalid directive_id: 'x' is not a valid UUID\"}"
+   }
+  },
+  {
+   "name": "body:priority=float",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"priority\": 5.5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_from_float\",\"loc\":[\"body\",\"priority\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":5.5}]}"
+   }
+  },
+  {
+   "name": "body:priority=float-zero",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"priority\": 3.0}",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Invalid directive_id: 'x' is not a valid UUID\"}"
+   }
+  },
+  {
+   "name": "body:priority=bool",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"priority\": true}",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Invalid directive_id: 'x' is not a valid UUID\"}"
+   }
+  },
+  {
+   "name": "body:priority=not-int",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"priority\": \"abc\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"priority\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
+   }
+  },
+  {
+   "name": "body:priority=exp-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"priority\": \"1e0\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"body\",\"priority\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"1e0\"}]}"
+   }
+  },
+  {
+   "name": "body:priority=list",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"priority\": []}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_type\",\"loc\":[\"body\",\"priority\"],\"msg\":\"Input should be a valid integer\",\"input\":[]}]}"
+   }
+  },
+  {
+   "name": "body:priority=below-ge",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"priority\": -2147483649}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"body\",\"priority\"],\"msg\":\"Input should be greater than or equal to -2147483648\",\"input\":-2147483649,\"ctx\":{\"ge\":-2147483648}}]}"
+   }
+  },
+  {
+   "name": "body:priority=above-le",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"priority\": 2147483648}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"priority\"],\"msg\":\"Input should be less than or equal to 2147483647\",\"input\":2147483648,\"ctx\":{\"le\":2147483647}}]}"
+   }
+  },
+  {
+   "name": "body:priority=above-le-string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"priority\": \"2147483648\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"less_than_equal\",\"loc\":[\"body\",\"priority\"],\"msg\":\"Input should be less than or equal to 2147483647\",\"input\":\"2147483648\",\"ctx\":{\"le\":2147483647}}]}"
+   }
+  },
+  {
+   "name": "body:is_active=string-yes",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"is_active\": \"yes\"}",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Invalid directive_id: 'x' is not a valid UUID\"}"
+   }
+  },
+  {
+   "name": "body:is_active=string-bad",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"is_active\": \"maybe\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"body\",\"is_active\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"maybe\"}]}"
+   }
+  },
+  {
+   "name": "body:is_active=int-one",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"is_active\": 1}",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Invalid directive_id: 'x' is not a valid UUID\"}"
+   }
+  },
+  {
+   "name": "body:is_active=int-two",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"is_active\": 2}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"body\",\"is_active\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":2}]}"
+   }
+  },
+  {
+   "name": "body:is_active=float-half",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"is_active\": 0.5}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_type\",\"loc\":[\"body\",\"is_active\"],\"msg\":\"Input should be a valid boolean\",\"input\":0.5}]}"
+   }
+  },
+  {
+   "name": "body:is_active=dict",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"is_active\": {}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_type\",\"loc\":[\"body\",\"is_active\"],\"msg\":\"Input should be a valid boolean\",\"input\":{}}]}"
+   }
+  },
+  {
+   "name": "body:tags=string",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"tags\": \"x\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"list_type\",\"loc\":[\"body\",\"tags\"],\"msg\":\"Input should be a valid list\",\"input\":\"x\"}]}"
+   }
+  },
+  {
+   "name": "body:tags=item-int",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"tags\": [1]}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"tags\",0],\"msg\":\"Input should be a valid string\",\"input\":1}]}"
+   }
+  },
+  {
+   "name": "body:tags=item-null",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"tags\": [\"a\", null]}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"tags\",1],\"msg\":\"Input should be a valid string\",\"input\":null}]}"
+   }
+  },
+  {
+   "name": "body:tags=dict",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"tags\": {}}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"list_type\",\"loc\":[\"body\",\"tags\"],\"msg\":\"Input should be a valid list\",\"input\":{}}]}"
+   }
+  },
+  {
+   "name": "body:all-invalid",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{\"name\": 5, \"content\": 5, \"priority\": \"5\", \"is_active\": \"yes\", \"tags\": \"x\"}",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"string_type\",\"loc\":[\"body\",\"name\"],\"msg\":\"Input should be a valid string\",\"input\":5},{\"type\":\"string_type\",\"loc\":[\"body\",\"content\"],\"msg\":\"Input should be a valid string\",\"input\":5},{\"type\":\"list_type\",\"loc\":[\"body\",\"tags\"],\"msg\":\"Input should be a valid list\",\"input\":\"x\"}]}"
+   }
+  },
+  {
+   "name": "path:bank_id=missing-bank",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4-missing/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{}",
+   "response": {
+    "status": 400,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Invalid directive_id: 'x' is not a valid UUID\"}"
+   }
+  },
+  {
+   "name": "path:bank_id=encoded-slash",
+   "method": "PATCH",
+   "path": "/v1/default/banks/a%2Fb/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{}",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Not Found\"}"
+   }
+  },
+  {
+   "name": "routing:trailing-slash",
+   "method": "PATCH",
+   "path": "/v1/default/banks/g4bank/directives/x/",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{}",
+   "routing": true,
+   "response": {
+    "status": 307,
+    "headers": {
+     "location": "http://testserver/v1/default/banks/g4bank/directives/x"
+    },
+    "body": ""
+   }
+  },
+  {
+   "name": "routing:wrong-method",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/directives/x",
+   "headers": [
+    [
+     "Content-Type",
+     "application/json"
+    ]
+   ],
+   "body": "{}",
+   "routing": true,
+   "response": {
+    "status": 405,
+    "headers": {
+     "allow": "GET",
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Method Not Allowed\"}"
+   }
+  }
+ ]
+}

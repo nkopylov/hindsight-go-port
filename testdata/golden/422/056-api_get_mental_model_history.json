@@ -1,0 +1,87 @@
+{
+ "route": 56,
+ "name": "api_get_mental_model_history",
+ "methods": [
+  "GET"
+ ],
+ "path": "/v1/default/banks/{bank_id}/mental-models/{mental_model_id}/history",
+ "cases": [
+  {
+   "name": "valid",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/mental-models/x/history",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Mental model 'x' not found\"}"
+   }
+  },
+  {
+   "name": "unknown-query",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/mental-models/x/history",
+   "query": "zz_unknown=1\u0026zz_unknown=2\u0026zz_other",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json",
+     "x-ignored-params": "zz_unknown, zz_other"
+    },
+    "body": "{\"detail\":\"Mental model 'x' not found\"}"
+   }
+  },
+  {
+   "name": "path:bank_id=missing-bank",
+   "method": "GET",
+   "path": "/v1/default/banks/g4-missing/mental-models/x/history",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Mental model 'x' not found\"}"
+   }
+  },
+  {
+   "name": "path:bank_id=encoded-slash",
+   "method": "GET",
+   "path": "/v1/default/banks/a%2Fb/mental-models/x/history",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Not Found\"}"
+   }
+  },
+  {
+   "name": "routing:trailing-slash",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/mental-models/x/history/",
+   "routing": true,
+   "response": {
+    "status": 307,
+    "headers": {
+     "location": "http://testserver/v1/default/banks/g4bank/mental-models/x/history"
+    },
+    "body": ""
+   }
+  },
+  {
+   "name": "routing:wrong-method",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/mental-models/x/history",
+   "routing": true,
+   "response": {
+    "status": 405,
+    "headers": {
+     "allow": "GET",
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Method Not Allowed\"}"
+   }
+  }
+ ]
+}

@@ -1,0 +1,256 @@
+{
+ "route": 119,
+ "name": "api_export_documents",
+ "methods": [
+  "POST"
+ ],
+ "path": "/v1/default/banks/{bank_id}/document-transfer/export",
+ "cases": [
+  {
+   "name": "valid",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/document-transfer/export",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Document export API is disabled. Set HINDSIGHT_API_ENABLE_DOCUMENT_EXPORT_API=true to enable.\"}"
+   }
+  },
+  {
+   "name": "unknown-query",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/document-transfer/export",
+   "query": "zz_unknown=1\u0026zz_unknown=2\u0026zz_other",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json",
+     "x-ignored-params": "zz_unknown, zz_other"
+    },
+    "body": "{\"detail\":\"Document export API is disabled. Set HINDSIGHT_API_ENABLE_DOCUMENT_EXPORT_API=true to enable.\"}"
+   }
+  },
+  {
+   "name": "query:document_id=repeated",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/document-transfer/export",
+   "query": "document_id=a\u0026document_id=b",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Document export API is disabled. Set HINDSIGHT_API_ENABLE_DOCUMENT_EXPORT_API=true to enable.\"}"
+   }
+  },
+  {
+   "name": "query:document_id=empty",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/document-transfer/export",
+   "query": "document_id=",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Document export API is disabled. Set HINDSIGHT_API_ENABLE_DOCUMENT_EXPORT_API=true to enable.\"}"
+   }
+  },
+  {
+   "name": "query:include_observations=not-bool",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/document-transfer/export",
+   "query": "include_observations=maybe",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"query\",\"include_observations\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"maybe\"}]}"
+   }
+  },
+  {
+   "name": "query:include_observations=yes",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/document-transfer/export",
+   "query": "include_observations=YES",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Document export API is disabled. Set HINDSIGHT_API_ENABLE_DOCUMENT_EXPORT_API=true to enable.\"}"
+   }
+  },
+  {
+   "name": "query:include_observations=zero",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/document-transfer/export",
+   "query": "include_observations=0",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Document export API is disabled. Set HINDSIGHT_API_ENABLE_DOCUMENT_EXPORT_API=true to enable.\"}"
+   }
+  },
+  {
+   "name": "query:include_observations=two",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/document-transfer/export",
+   "query": "include_observations=2",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"query\",\"include_observations\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"2\"}]}"
+   }
+  },
+  {
+   "name": "query:include_observations=empty",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/document-transfer/export",
+   "query": "include_observations=",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"query\",\"include_observations\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"\"}]}"
+   }
+  },
+  {
+   "name": "query:include_knowledge_base=not-bool",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/document-transfer/export",
+   "query": "include_knowledge_base=maybe",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"query\",\"include_knowledge_base\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"maybe\"}]}"
+   }
+  },
+  {
+   "name": "query:include_knowledge_base=yes",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/document-transfer/export",
+   "query": "include_knowledge_base=YES",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Document export API is disabled. Set HINDSIGHT_API_ENABLE_DOCUMENT_EXPORT_API=true to enable.\"}"
+   }
+  },
+  {
+   "name": "query:include_knowledge_base=zero",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/document-transfer/export",
+   "query": "include_knowledge_base=0",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Document export API is disabled. Set HINDSIGHT_API_ENABLE_DOCUMENT_EXPORT_API=true to enable.\"}"
+   }
+  },
+  {
+   "name": "query:include_knowledge_base=two",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/document-transfer/export",
+   "query": "include_knowledge_base=2",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"query\",\"include_knowledge_base\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"2\"}]}"
+   }
+  },
+  {
+   "name": "query:include_knowledge_base=empty",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/document-transfer/export",
+   "query": "include_knowledge_base=",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"query\",\"include_knowledge_base\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"\"}]}"
+   }
+  },
+  {
+   "name": "query:all-invalid",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/document-transfer/export",
+   "query": "include_observations=maybe\u0026include_knowledge_base=maybe",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"bool_parsing\",\"loc\":[\"query\",\"include_observations\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"maybe\"},{\"type\":\"bool_parsing\",\"loc\":[\"query\",\"include_knowledge_base\"],\"msg\":\"Input should be a valid boolean, unable to interpret input\",\"input\":\"maybe\"}]}"
+   }
+  },
+  {
+   "name": "path:bank_id=missing-bank",
+   "method": "POST",
+   "path": "/v1/default/banks/g4-missing/document-transfer/export",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Document export API is disabled. Set HINDSIGHT_API_ENABLE_DOCUMENT_EXPORT_API=true to enable.\"}"
+   }
+  },
+  {
+   "name": "path:bank_id=encoded-slash",
+   "method": "POST",
+   "path": "/v1/default/banks/a%2Fb/document-transfer/export",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Not Found\"}"
+   }
+  },
+  {
+   "name": "routing:trailing-slash",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/document-transfer/export/",
+   "routing": true,
+   "response": {
+    "status": 307,
+    "headers": {
+     "location": "http://testserver/v1/default/banks/g4bank/document-transfer/export"
+    },
+    "body": ""
+   }
+  },
+  {
+   "name": "routing:wrong-method",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/document-transfer/export",
+   "routing": true,
+   "response": {
+    "status": 405,
+    "headers": {
+     "allow": "POST",
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Method Not Allowed\"}"
+   }
+  }
+ ]
+}
