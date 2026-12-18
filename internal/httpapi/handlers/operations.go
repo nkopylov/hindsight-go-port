@@ -103,7 +103,7 @@ func (s *Server) listOperations(w http.ResponseWriter, r *http.Request, b *bindi
 		resp.Operations[i] = apiresp.OperationResponse{
 			ID: id, TaskType: typ, OperationID: &id, OperationType: &typ, ItemsCount: int(x.ItemsCount),
 			DocumentID: x.DocumentID, Filename: x.Filename, MentalModelID: x.MentalModelID, Details: detailsResp(x.Details),
-			CreatedAt: x.CreatedAt, UpdatedAt: x.UpdatedAt, Status: x.Status, ErrorMessage: x.ErrorMessage,
+			CreatedAt: x.CreatedAt, UpdatedAt: x.UpdatedAt, StartedAt: x.StartedAt, CompletedAt: x.CompletedAt, Status: x.Status, ErrorMessage: x.ErrorMessage,
 			RetryCount: &retries, NextRetryAt: x.NextRetryAt, Progress: progressResp(x.Progress),
 		}
 	}
@@ -146,7 +146,7 @@ func (s *Server) getOperation(w http.ResponseWriter, r *http.Request, b *binding
 	if st.Type != nil {
 		resp.OperationType, resp.TaskType = st.Type, st.Type
 		resp.MentalModelID = st.MentalModelID
-		resp.CreatedAt, resp.UpdatedAt, resp.CompletedAt = st.CreatedAt, st.UpdatedAt, st.CompletedAt
+		resp.CreatedAt, resp.UpdatedAt, resp.StartedAt, resp.CompletedAt = st.CreatedAt, st.UpdatedAt, st.StartedAt, st.CompletedAt
 		resp.ErrorMessage, resp.RetryCount, resp.NextRetryAt = st.ErrorMessage, ptrInt(st.RetryCount), st.NextRetryAt
 		resp.Progress, resp.Details = progressResp(st.Progress), detailsResp(st.Details)
 		resp.ResultMetadata, resp.TaskPayload = objectPtr(st.ResultMetadata), objectPtr(st.TaskPayload)
