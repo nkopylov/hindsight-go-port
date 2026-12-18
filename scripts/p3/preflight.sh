@@ -10,7 +10,7 @@
 # (embeddings client, llmtrace).
 set -u
 root=$(cd "$(dirname "$0")/../.." && pwd)
-cd "$root"
+cd "$root" || exit 1
 strict=0
 [ "${1:-}" = --strict ] && strict=1
 py=.venv-ref/bin/python

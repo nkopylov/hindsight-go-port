@@ -127,6 +127,7 @@ url="postgresql://hindsight@127.0.0.1:$port/hindsight"
 	"$pgbin/pg_ctl" -D "$pgdata" -o "-p $port -c listen_addresses=127.0.0.1 -c unix_socket_directories=''" -l "$out/pg.log" -w start >/dev/null &&
 	"$pgbin/createdb" -h 127.0.0.1 -p "$port" -U hindsight hindsight &&
 	"$pgbin/pg_restore" --no-owner --no-privileges --exit-on-error -d "$url" "$dump"
+# shellcheck disable=SC2034 # read by the check expression
 rc=$?
 check restore '[ $rc = 0 ]' "archive restored into a scratch PG 18.7 cluster (log $out/pg.log)"
 active=$("$pgbin/psql" -X -At -d "$url" -c "SELECT count(*) FROM async_operations WHERE status IN ('pending', 'processing')" 2>/dev/null)

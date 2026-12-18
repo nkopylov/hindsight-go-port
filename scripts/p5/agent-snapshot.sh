@@ -16,7 +16,7 @@ scenarios=("$@")
   R18-output-language R19-mission-disposition)
 mkdir -p "$out"
 for scen in "${scenarios[@]}"; do
-  /bin/rm -rf "$out/replay" "$out/$scen" "$out/$scen.dump"
+  /bin/rm -rf "${out:?}/replay" "${out:?}/$scen" "${out:?}/$scen.dump"
   "$hsrun" run --server python --profile exact --mode replay --recordings testdata/cassettes \
     --scenario "$scen" --out "$out/replay" >"$out/replay-$scen.log" 2>&1
   grep -q '^identical: true, misses: 0' "$out/replay-$scen.log" || { echo "$scen: python replay not clean" >&2; exit 1; }

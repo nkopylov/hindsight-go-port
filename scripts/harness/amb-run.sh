@@ -23,12 +23,12 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
 
-dataset= split= session= out=
+dataset='' split='' session='' out=''
 amb_ref=${AMB_REF_SHA:-8e44b88173ed4d88868a11f1ae3567b9b9c7747e}
 checkout=$root/runs/p026/amb
 qa_model=${AMB_QA_MODEL:-google/gemini-2.5-flash-lite}
 budget=${HSRUN_BUDGET_USD:-10}
-stop_usd= prior= mode=record server=python
+stop_usd='' prior='' mode=record server=python
 while [ $# -gt 0 ]; do
 	case "$1" in
 	--dataset) dataset=$2; shift 2 ;;
