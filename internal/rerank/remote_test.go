@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"flag"
 	"io"
+	"maps"
 	"math/rand/v2"
 	"net/http"
 	"net/http/httptest"
@@ -30,10 +31,11 @@ var goldenPath = filepath.Join("..", "..", "testdata", "recall", "rerank_remote.
 
 // remoteReply is one scripted answer; see tools/pyoracle/recall/rerank_remote.py.
 type remoteReply struct {
-	Status int    `json:"status,omitempty"`
-	Body   string `json:"body"`
-	Close  bool   `json:"close,omitempty"`
-	Hang   bool   `json:"hang,omitempty"`
+	Status  int               `json:"status,omitempty"`
+	Body    string            `json:"body"`
+	Headers map[string]string `json:"headers,omitempty"`
+	Close   bool              `json:"close,omitempty"`
+	Hang    bool              `json:"hang,omitempty"`
 }
 
 type remoteCall struct {
@@ -108,6 +110,9 @@ func (a remoteArgs) run(t testing.TB) any {
 			}
 		default:
 			w.Header().Set("Content-Type", "application/json")
+			for k, v := range reply.Headers {
+				w.Header().Set(k, v)
+			}
 			if reply.Status != 0 {
 				w.WriteHeader(reply.Status)
 			}
@@ -134,21 +139,30 @@ func (a remoteArgs) run(t testing.TB) any {
 	sleeps := []float64{}
 	traces := &traceRows{rows: []any{}}
 	ce.SetRecorder(traces)
+	record := func(_ context.Context, d time.Duration) error {
+		sleeps = append(sleeps, d.Round(time.Microsecond).Seconds())
+		return nil
+	}
 	for _, m := range ce.members() {
 		m.retry.now, m.retry.jitter = clk, func() float64 { return 1 }
-		m.retry.sleep = func(_ context.Context, d time.Duration) error {
-			sleeps = append(sleeps, d.Round(time.Microsecond).Seconds())
-			return nil
+		m.retry.sleep = record
+		if t, ok := m.Model.(*TEI); ok {
+			t.client.Sleep = record
+			t.client.Uniform = func(lo, hi float64) float64 { return lo + (hi-lo)*0.5 }
 		}
 	}
 	if f, ok := ce.Model.(*Failover); ok {
 		f.now = clk
 	}
 	ctx := context.Background()
+	calls := []any{}
+	initErr := ce.Initialize(ctx)
+	if initErr != nil {
+		a.Calls = nil
+	}
 	if a.BankID != nil {
 		ctx = llm.WithTraceContext(ctx, llm.NewTraceContext(a.BankID, nil, nil))
 	}
-	calls := []any{}
 	for _, c := range a.Calls {
 		now = now.Add(time.Duration(c.Advance * float64(time.Second)))
 		var served string
@@ -170,7 +184,11 @@ func (a remoteArgs) run(t testing.TB) any {
 	}
 	mu.Lock()
 	defer mu.Unlock()
-	return map[string]any{"primary": ce.ProviderName(), "calls": calls, "requests": requests, "sleeps": sleeps, "traces": traces.rows}
+	out := map[string]any{"primary": ce.ProviderName(), "calls": calls, "requests": requests, "sleeps": sleeps, "traces": traces.rows}
+	if initErr != nil {
+		out["init_error"] = []string{errorClass(initErr), strings.ReplaceAll(initErr.Error(), srv.URL, "{url}")}
+	}
+	return out
 }
 
 func siliconflowEnv(extra ...string) map[string]string {
@@ -192,6 +210,65 @@ func pairs(query string, docs ...string) [][2]string {
 
 const twoScores = `{"results": [{"index": 1, "relevance_score": 0.25}, {"index": 0, "relevance_score": 1}]}`
 
+func teiEnv(extra ...string) map[string]string {
+	env := map[string]string{"HINDSIGHT_API_RERANKER_PROVIDER": "tei", "HINDSIGHT_API_RERANKER_TEI_URL": "{url}"}
+	for i := 0; i < len(extra); i += 2 {
+		env["HINDSIGHT_API_RERANKER_"+extra[i]] = extra[i+1]
+	}
+	return env
+}
+
+// teiArgs are the TEI cases: /info answers first, then the scripted /rerank answers.
+func teiArgs(two []remoteCall) map[string]remoteArgs {
+	info := remoteReply{Body: `{"model_id": "hindsight-ai/hs-rerank-1", "model_type": {"reranker": {}}}`}
+	scores := remoteReply{Body: `[{"index": 1, "score": 0.25}, {"index": 0, "score": 0.9990234375}]`}
+	with := func(rs ...remoteReply) []remoteReply { return append([]remoteReply{info}, rs...) }
+	body := func(b string) []remoteReply { return with(remoteReply{Body: b}) }
+	bank := "family"
+	return map[string]remoteArgs{
+		"tei":                {Env: teiEnv(), Replies: with(scores), Calls: two},
+		"tei_trailing_url":   {Env: teiEnv("TEI_URL", "{url}/"), Replies: with(scores), Calls: two},
+		"tei_bank":           {Env: teiEnv("SEND_BANK_AS_HEADER", "true"), Replies: with(scores), Calls: two, BankID: &bank},
+		"tei_truncate":       {Env: teiEnv("MAX_TOKENS_PER_CANDIDATE", "3"), Replies: with(scores), Calls: two},
+		"tei_no_pairs":       {Env: teiEnv(), Replies: with(scores), Calls: []remoteCall{{Pairs: [][2]string{}}}},
+		"tei_batch_zero":     {Env: teiEnv("TEI_BATCH_SIZE", "0"), Replies: with(scores), Calls: two},
+		"tei_batch_negative": {Env: teiEnv("TEI_BATCH_SIZE", "-1"), Replies: with(scores), Calls: two},
+		"tei_batches": {Env: teiEnv("TEI_BATCH_SIZE", "2", "TEI_MAX_CONCURRENT", "1"), Replies: body(`[{"index": 0, "score": 0.5}, {"index": -1, "score": 0.125}]`),
+			Calls: []remoteCall{{Pairs: append(append(pairs("a", "1", "2", "3"), pairs("b", "4")...), pairs("a", "5", "6")...)}}},
+		"tei_retry_after": {Env: teiEnv(), Replies: with(remoteReply{Status: 429, Body: `{"error": "Model is overloaded"}`, Headers: map[string]string{"Retry-After": "2"}},
+			remoteReply{Status: 503, Body: "busy"}, remoteReply{Status: 429, Body: "x", Headers: map[string]string{"Retry-After": "1000"}}, scores), Calls: two},
+		"tei_retries_exhausted":  {Env: teiEnv(), Replies: with(remoteReply{Status: 500, Body: strings.Repeat("ü", 600)}), Calls: two},
+		"tei_short_timeout_cap":  {Env: teiEnv("TEI_HTTP_TIMEOUT", "0.8"), Replies: with(remoteReply{Status: 502, Body: "x"}), Calls: two},
+		"tei_permanent":          {Env: teiEnv(), Replies: with(remoteReply{Status: 413, Body: `{"error": "batch too large"}`}), Calls: two},
+		"tei_408_not_retried":    {Env: teiEnv(), Replies: with(remoteReply{Status: 408, Body: "slow"}), Calls: two},
+		"tei_disconnected":       {Env: teiEnv(), Replies: with(remoteReply{Close: true}), Calls: two},
+		"tei_read_timeout":       {Env: teiEnv("TEI_HTTP_TIMEOUT", "0.2"), Replies: with(remoteReply{Hang: true}), Calls: two},
+		"tei_blank_body":         {Env: teiEnv(), Replies: body(" "), Calls: two},
+		"tei_bad_json":           {Env: teiEnv(), Replies: body(`[{"index": 0,`), Calls: two},
+		"tei_object_body":        {Env: teiEnv(), Replies: body(`{"error": "x"}`), Calls: two},
+		"tei_string_body":        {Env: teiEnv(), Replies: body(`"ab"`), Calls: two},
+		"tei_number_body":        {Env: teiEnv(), Replies: body(`3`), Calls: two},
+		"tei_list_item":          {Env: teiEnv(), Replies: body(`[[0, 1]]`), Calls: two},
+		"tei_no_score":           {Env: teiEnv(), Replies: body(`[{"index": 0}]`), Calls: two},
+		"tei_no_index":           {Env: teiEnv(), Replies: body(`[{"score": 1}]`), Calls: two},
+		"tei_index_too_big":      {Env: teiEnv(), Replies: body(`[{"index": 2, "score": 1}]`), Calls: two},
+		"tei_index_from_end":     {Env: teiEnv(), Replies: body(`[{"index": -2, "score": -3.5}, {"index": -1, "score": 7}]`), Calls: two},
+		"tei_partial":            {Env: teiEnv(), Replies: body(`[{"index": 1, "score": 0.5}]`), Calls: two},
+		"tei_init_down":          {Env: teiEnv(), Replies: []remoteReply{{Status: 500, Body: "down"}}, Calls: two},
+		"tei_init_404":           {Env: teiEnv(), Replies: []remoteReply{{Status: 404, Body: ""}}, Calls: two},
+		"tei_init_not_object":    {Env: teiEnv(), Replies: []remoteReply{{Body: "[]"}}, Calls: two},
+		"tei_init_no_model_id":   {Env: teiEnv(), Replies: []remoteReply{{Body: "{}"}, scores}, Calls: two},
+		"tei_init_disconnected":  {Env: teiEnv(), Replies: []remoteReply{{Close: true}}, Calls: two},
+		"tei_missing_url":        {Env: map[string]string{"HINDSIGHT_API_RERANKER_PROVIDER": "TEI"}, Replies: with(scores), Calls: two},
+		"tei_missing_url_member": {Env: siliconflowEnv("1_PROVIDER", "tei"), Replies: with(scores), Calls: two},
+		"tei_failover_rrf":       {Env: teiEnv("1_PROVIDER", "rrf"), Replies: with(remoteReply{Status: 500, Body: "down"}), Calls: two},
+		"tei_failover_init_down": {Env: teiEnv("1_PROVIDER", "rrf"), Replies: []remoteReply{{Status: 503, Body: "loading"}, {Status: 400, Body: "no"}, info, scores},
+			Calls: []remoteCall{two[0], {Pairs: two[0].Pairs, Advance: 31}, {Pairs: two[0].Pairs, Advance: 31}}},
+		"tei_member": {Env: siliconflowEnv("1_PROVIDER", "tei", "1_TEI_URL", "{url}/tei", "MAX_RETRIES", "0"),
+			Replies: []remoteReply{info, {Status: 500, Body: "one"}, scores}, Calls: two},
+	}
+}
+
 func goldenArgs() map[string]remoteArgs {
 	two := []remoteCall{{Pairs: pairs("Where does Alice live?", "[Date: May 08, 2023 (2023-05-08)] chat: Berlin", "Привет 🧠 \"x\"\n")}}
 	ok := []remoteReply{{Body: twoScores}}
@@ -205,7 +282,8 @@ func goldenArgs() map[string]remoteArgs {
 	body := func(s string) []remoteReply { return []remoteReply{{Body: s}} }
 	rrf := siliconflowEnv("1_PROVIDER", "rrf", "MAX_RETRIES", "0")
 	bank := "family"
-	return map[string]remoteArgs{
+	cases := teiArgs(two)
+	maps.Copy(cases, map[string]remoteArgs{
 		"siliconflow":          {Env: siliconflowEnv(), Replies: ok, Calls: two},
 		"siliconflow_bank":     {Env: siliconflowEnv("SEND_BANK_AS_HEADER", "true"), Replies: ok, Calls: two, BankID: &bank},
 		"siliconflow_truncate": {Env: siliconflowEnv("MAX_TOKENS_PER_CANDIDATE", "3"), Replies: ok, Calls: two},
@@ -248,7 +326,8 @@ func goldenArgs() map[string]remoteArgs {
 			Replies: ok, Calls: two},
 		"missing_key_zeroentropy": {Env: map[string]string{"HINDSIGHT_API_RERANKER_PROVIDER": "zeroentropy"}, Replies: ok, Calls: two},
 		"unknown_provider":        {Env: map[string]string{"HINDSIGHT_API_RERANKER_PROVIDER": "Nope"}, Replies: ok, Calls: two},
-	}
+	})
+	return cases
 }
 
 func normalize(t testing.TB, v any) any {
@@ -309,8 +388,9 @@ func TestGoldenRemote(t *testing.T) {
 }
 
 func genRemote(r *rand.Rand) remoteArgs {
-	providers := []string{"siliconflow", "cohere", "zeroentropy", "openrouter", "rrf"}
+	providers := []string{"siliconflow", "cohere", "zeroentropy", "openrouter", "rrf", "tei"}
 	env := map[string]string{"HINDSIGHT_API_RERANKER_MAX_RETRIES": strconv.Itoa(r.IntN(4))}
+	teiUsed := false
 	if r.IntN(3) == 0 {
 		env["HINDSIGHT_API_RERANKER_RETRY_BUDGET"] = []string{"0", "0.4", "2", "3.3"}[r.IntN(4)]
 	}
@@ -320,8 +400,19 @@ func genRemote(r *rand.Rand) remoteArgs {
 			base += strconv.Itoa(i) + "_"
 		}
 		p := providers[r.IntN(len(providers))]
+		// One tei member at most: members initialize concurrently, so two /info requests would race.
+		for p == "tei" && teiUsed {
+			p = providers[r.IntN(len(providers))]
+		}
 		env[base+"PROVIDER"] = p
-		if p != "rrf" {
+		switch {
+		case p == "tei":
+			teiUsed = true
+			env[base+"TEI_URL"] = "{url}/m" + strconv.Itoa(i) + []string{"", "/"}[r.IntN(2)]
+			if r.IntN(3) == 0 {
+				env[base+"TEI_HTTP_TIMEOUT"] = []string{"0.5", "2", "30"}[r.IntN(3)]
+			}
+		case p != "rrf":
 			up := strings.ToUpper(p)
 			env[base+up+"_API_KEY"] = "k" + strconv.Itoa(i)
 			env[base+up+"_BASE_URL"] = "{url}/m" + strconv.Itoa(i) + []string{"", "/"}[r.IntN(2)]
@@ -342,9 +433,23 @@ func genRemote(r *rand.Rand) remoteArgs {
 		a.Calls = append(a.Calls, remoteCall{Pairs: pairs(genText(r), ds...), Advance: []float64{0, 10, 29.5, 31}[r.IntN(4)]})
 	}
 	for range 1 + r.IntN(8) {
-		switch r.IntN(7) {
+		switch r.IntN(9) {
+		case 7:
+			a.Replies = append(a.Replies, remoteReply{Body: []string{`{"model_id": "m"}`, "{}", "[]", `"x"`}[r.IntN(4)]})
+		case 8:
+			items := []string{}
+			for i := range r.IntN(docs + 2) {
+				items = append(items, `{"index": `+strconv.Itoa(i-r.IntN(2))+`, "score": `+strconv.FormatFloat(genScore(r, true), 'g', -1, 64)+`}`)
+			}
+			body := strings.NewReplacer("+Inf", "Infinity", "-Inf", "-Infinity").Replace(`[` + strings.Join(items, ", ") + `]`)
+			reply := remoteReply{Body: body}
+			if r.IntN(4) == 0 {
+				reply.Status = []int{429, 500, 503}[r.IntN(3)]
+				reply.Headers = map[string]string{"Retry-After": []string{"0", "1", "2.5", "9", "x"}[r.IntN(5)]}
+			}
+			a.Replies = append(a.Replies, reply)
 		case 0, 1:
-			code := []int{400, 401, 404, 408, 409, 422, 425, 429, 500, 502, 503, 529}[r.IntN(12)]
+			code := []int{400, 401, 404, 408, 409, 413, 422, 425, 429, 500, 502, 503, 529}[r.IntN(13)]
 			a.Replies = append(a.Replies, remoteReply{Status: code, Body: genText(r)})
 		case 2:
 			a.Replies = append(a.Replies, remoteReply{Body: []string{"", "null", "x", `{"results": {}}`, `{"results": [[1]]}`, `{"results": {"a": 1}}`}[r.IntN(6)]})

@@ -1,5 +1,5 @@
-// Package embeddings embeds texts with the configured OpenAI-compatible backend (providers openai
-// and openrouter): input-token cap, provider-sized batches with bounded fan-out, base64 float32
+// Package embeddings embeds texts with the configured backend (providers openai and openrouter,
+// OpenAI-compatible, and tei, a Text Embeddings Inference server): input-token cap, provider-sized batches with bounded fan-out, base64 float32
 // answers, validation of every vector, the trace of each call and the backend health note that
 // gates a retain before it spends LLM tokens.
 package embeddings
@@ -24,6 +24,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/tei"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
 
@@ -82,7 +83,9 @@ func (e *UnavailableError) PyClass() string { return "EmbeddingsUnavailableError
 
 // Client is the process-wide embeddings backend.
 type Client struct {
+	// Backend is the OpenAI-compatible endpoint; nil when TEI serves.
 	Backend        *dimension.Backend
+	TEI            *TEIBackend
 	BatchSize      int
 	MaxConcurrent  int
 	MaxInputTokens *int
@@ -106,6 +109,9 @@ type Client struct {
 // FromConfig builds the client of HINDSIGHT_API_EMBEDDINGS_PROVIDER; Initialize settles the
 // dimension before the first Embed.
 func FromConfig(s *config.StaticConfig, environ []string) (*Client, error) {
+	if pyfmt.Lower(s.EmbeddingsProvider) == "tei" {
+		return teiFromConfig(s)
+	}
 	b, err := dimension.FromConfig(s, environ)
 	if err != nil {
 		return nil, err
@@ -131,6 +137,26 @@ func FromConfig(s *config.StaticConfig, environ []string) (*Client, error) {
 	}, nil
 }
 
+func teiFromConfig(s *config.StaticConfig) (*Client, error) {
+	if s.EmbeddingsTeiURL == nil || *s.EmbeddingsTeiURL == "" {
+		return nil, &config.Error{Msg: "HINDSIGHT_API_EMBEDDINGS_TEI_URL is required when HINDSIGHT_API_EMBEDDINGS_PROVIDER is 'tei'"}
+	}
+	enc, err := tokenizer.Get(s.TokenizerEncoding)
+	if err != nil {
+		return nil, err
+	}
+	return &Client{
+		TEI:            NewTEIBackend(*s.EmbeddingsTeiURL),
+		BatchSize:      s.EmbeddingsTeiBatchSize,
+		MaxConcurrent:  s.EmbeddingsMaxConcurrentRequests,
+		MaxInputTokens: s.EmbeddingsMaxInputTokens,
+		QueryPrefix:    s.EmbeddingsQueryPrefix,
+		PassagePrefix:  s.EmbeddingsPassagePrefix,
+		Encoding:       enc,
+		Clock:          clock.Real{},
+	}, nil
+}
+
 // Open is FromConfig followed by Initialize.
 func Open(ctx context.Context, s *config.StaticConfig, environ []string) (*Client, error) {
 	c, err := FromConfig(s, environ)
@@ -148,12 +174,37 @@ func (c *Client) Initialize(ctx context.Context) error {
 	if c.dim != 0 {
 		return nil
 	}
-	d, err := c.Backend.Dimension(ctx)
+	var d int
+	var err error
+	if c.TEI != nil {
+		d, err = c.TEI.Dimension(ctx)
+	} else {
+		d, err = c.Backend.Dimension(ctx)
+	}
 	if err != nil {
 		return err
 	}
+	if d == 0 {
+		return errors.New("Embeddings not initialized. Call initialize() first.") //nolint:staticcheck // ST1005: the text reaches callers
+	}
 	c.dim = d
 	return nil
+}
+
+// ProviderName is the provider part of the model id: "openai" (openrouter too) or "tei".
+func (c *Client) ProviderName() string {
+	if c.TEI != nil {
+		return "tei"
+	}
+	return c.Backend.ProviderName()
+}
+
+// Model is the configured model name; "" for tei, which serves whatever the server loaded.
+func (c *Client) Model() string {
+	if c.TEI != nil {
+		return ""
+	}
+	return c.Backend.Model
 }
 
 // Dimension is the length of every vector the client returns.
@@ -161,7 +212,7 @@ func (c *Client) Dimension() int { return c.dim }
 
 // ModelID is the value of the session setting hindsight.embedding_model.
 func (c *Client) ModelID() string {
-	return dimension.ModelID(c.Backend.ProviderName(), c.Backend.Model, c.dim)
+	return dimension.ModelID(c.ProviderName(), c.Model(), c.dim)
 }
 
 // Down reports the health note: the last real call failed with a transient error.
@@ -178,7 +229,7 @@ func (c *Client) Embed(ctx context.Context, texts []string, inputType InputType)
 	vecs, err := c.encode(ctx, texts, c.prefix(inputType), &tokens)
 	if c.Recorder != nil {
 		c.Recorder.RecordEmbeddingCall(ctx, CallRecord{
-			Provider: c.Backend.ProviderName(), Model: c.Backend.Model, Scope: ScopePrefix + string(inputType),
+			Provider: c.ProviderName(), Model: c.Model(), Scope: ScopePrefix + string(inputType),
 			Texts: texts, InputCount: len(texts), InputTokens: int(tokens.Load()), Duration: clock.Since(started), Err: err,
 		})
 	}
@@ -189,7 +240,7 @@ func (c *Client) Embed(ctx context.Context, texts []string, inputType InputType)
 		if ctx.Err() != nil && errors.Is(err, ctx.Err()) {
 			return nil, err
 		}
-		if dimension.IsTransient(err) {
+		if isTransient(err) {
 			c.down.Store(true)
 		}
 		return nil, &BatchError{Err: err}
@@ -217,13 +268,15 @@ func (c *Client) EnsureReachable(ctx context.Context) error {
 			return err
 		}
 		var quota *llm.RateLimitResetError
-		if dimension.IsTransient(err) || errors.As(err, &quota) {
+		if isTransient(err) || errors.As(err, &quota) {
 			return &UnavailableError{Err: err}
 		}
 		c.down.Store(false)
 	}
 	return nil
 }
+
+func isTransient(err error) bool { return dimension.IsTransient(err) || tei.IsTransient(err) }
 
 func (c *Client) prefix(t InputType) string {
 	if t == Query {
@@ -376,6 +429,9 @@ func (c *Client) RequestBody(ctx context.Context, input []string) ([]byte, error
 }
 
 func (c *Client) embedBatch(ctx context.Context, batch []string, tokens *atomic.Int64) ([][]float64, error) {
+	if c.TEI != nil {
+		return c.TEI.Embed(ctx, batch)
+	}
 	body, err := c.RequestBody(ctx, batch)
 	if err != nil {
 		return nil, err

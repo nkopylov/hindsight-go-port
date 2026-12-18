@@ -1,0 +1,1688 @@
+{
+ "tei": {
+  "calls": [
+   {
+    "vectors": [
+     [
+      0.5,
+      -0.25,
+      1
+     ]
+    ],
+    "down": false
+   }
+  ],
+  "model_id": "tei::3",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"test\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"Anna started at Siemens in Munich.\"]}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "embedding_document",
+    "input": {
+     "texts": [
+      "Anna started at Siemens in Munich."
+     ]
+    },
+    "input_count": 1,
+    "input_tokens": 0,
+    "error": null
+   }
+  ]
+ },
+ "tei_batches": {
+  "calls": [
+   {
+    "vectors": [
+     [
+      1,
+      2,
+      3
+     ],
+     [
+      4,
+      5,
+      6
+     ],
+     [
+      7,
+      8,
+      9
+     ]
+    ],
+    "down": false
+   }
+  ],
+  "model_id": "tei::3",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"test\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"a\", \"b\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"c\"]}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "embedding_document",
+    "input": {
+     "texts": [
+      "a",
+      "b",
+      "c"
+     ]
+    },
+    "input_count": 3,
+    "input_tokens": 0,
+    "error": null
+   }
+  ]
+ },
+ "tei_disconnected": {
+  "calls": [
+   {
+    "error": [
+     "Exception",
+     "Failed to generate batch embeddings: TEI embedding request failed: Server disconnected"
+    ],
+    "down": true
+   }
+  ],
+  "model_id": "tei::3",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"test\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"Anna started at Siemens in Munich.\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"Anna started at Siemens in Munich.\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"Anna started at Siemens in Munich.\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"Anna started at Siemens in Munich.\"]}"
+   }
+  ],
+  "sleeps": [
+   0.5,
+   1.0,
+   2.0
+  ],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "embedding_document",
+    "input": {
+     "texts": [
+      "Anna started at Siemens in Munich."
+     ]
+    },
+    "input_count": 1,
+    "input_tokens": 0,
+    "error": "RuntimeError"
+   }
+  ]
+ },
+ "tei_down_then_ensure": {
+  "calls": [
+   {
+    "error": [
+     "Exception",
+     "Failed to generate batch embeddings: TEI embedding request failed: HTTP 503 from {url}/embed: d"
+    ],
+    "down": true
+   },
+   {
+    "error": [
+     "EmbeddingsUnavailableError",
+     "embeddings backend is unreachable: Failed to generate batch embeddings: TEI embedding request failed: HTTP 503 from {url}/embed: h"
+    ],
+    "down": true
+   },
+   {
+    "ok": true,
+    "down": false
+   },
+   {
+    "vectors": [
+     [
+      0.5,
+      -0.25,
+      1
+     ]
+    ],
+    "down": false
+   }
+  ],
+  "model_id": "tei::3",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"test\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"x\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"x\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"x\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"x\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"ping\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"ping\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"ping\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"ping\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"ping\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"y\"]}"
+   }
+  ],
+  "sleeps": [
+   0.625,
+   1.25,
+   2.5,
+   0.625,
+   1.25,
+   2.5
+  ],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "embedding_document",
+    "input": {
+     "texts": [
+      "x"
+     ]
+    },
+    "input_count": 1,
+    "input_tokens": 0,
+    "error": "RuntimeError"
+   },
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "embedding_document",
+    "input": {
+     "texts": [
+      "ping"
+     ]
+    },
+    "input_count": 1,
+    "input_tokens": 0,
+    "error": "RuntimeError"
+   },
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "embedding_document",
+    "input": {
+     "texts": [
+      "ping"
+     ]
+    },
+    "input_count": 1,
+    "input_tokens": 0,
+    "error": null
+   },
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "embedding_document",
+    "input": {
+     "texts": [
+      "y"
+     ]
+    },
+    "input_count": 1,
+    "input_tokens": 0,
+    "error": null
+   }
+  ]
+ },
+ "tei_empty_texts": {
+  "calls": [
+   {
+    "vectors": [],
+    "down": false
+   }
+  ],
+  "model_id": "tei::3",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"test\"]}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "embedding_document",
+    "input": {
+     "texts": []
+    },
+    "input_count": 0,
+    "input_tokens": 0,
+    "error": null
+   }
+  ]
+ },
+ "tei_empty_url": {
+  "create_error": [
+   "ValueError",
+   "HINDSIGHT_API_EMBEDDINGS_TEI_URL is required when HINDSIGHT_API_EMBEDDINGS_PROVIDER is 'tei'"
+  ]
+ },
+ "tei_empty_vector": {
+  "calls": [
+   {
+    "error": [
+     "RuntimeError",
+     "embedding 0 has dimension 0; expected 3"
+    ],
+    "down": false
+   }
+  ],
+  "model_id": "tei::3",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"test\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"Anna started at Siemens in Munich.\"]}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "embedding_document",
+    "input": {
+     "texts": [
+      "Anna started at Siemens in Munich."
+     ]
+    },
+    "input_count": 1,
+    "input_tokens": 0,
+    "error": null
+   }
+  ]
+ },
+ "tei_ensure_healthy": {
+  "calls": [
+   {
+    "ok": true,
+    "down": false
+   }
+  ],
+  "model_id": "tei::3",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"test\"]}"
+   }
+  ],
+  "sleeps": [],
+  "traces": []
+ },
+ "tei_ensure_permanent": {
+  "calls": [
+   {
+    "error": [
+     "Exception",
+     "Failed to generate batch embeddings: TEI embedding request failed: HTTP 500 from {url}/embed: d"
+    ],
+    "down": true
+   },
+   {
+    "ok": true,
+    "down": false
+   },
+   {
+    "ok": true,
+    "down": false
+   }
+  ],
+  "model_id": "tei::3",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"test\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"x\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"x\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"x\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"x\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"ping\"]}"
+   }
+  ],
+  "sleeps": [
+   0.625,
+   1.25,
+   2.5
+  ],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "embedding_document",
+    "input": {
+     "texts": [
+      "x"
+     ]
+    },
+    "input_count": 1,
+    "input_tokens": 0,
+    "error": "RuntimeError"
+   },
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "embedding_document",
+    "input": {
+     "texts": [
+      "ping"
+     ]
+    },
+    "input_count": 1,
+    "input_tokens": 0,
+    "error": "RuntimeError"
+   }
+  ]
+ },
+ "tei_init_403": {
+  "calls": [],
+  "init_error": [
+   "RuntimeError",
+   "Failed to connect to TEI server at {url}: HTTP 403 from {url}/info: {\"error\": \"forbidden\"}"
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   }
+  ],
+  "sleeps": [],
+  "traces": []
+ },
+ "tei_init_disconnected": {
+  "calls": [],
+  "init_error": [
+   "RuntimeError",
+   "Failed to connect to TEI server at {url}: Server disconnected"
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   }
+  ],
+  "sleeps": [
+   0.5,
+   1.0,
+   2.0
+  ],
+  "traces": []
+ },
+ "tei_init_down": {
+  "calls": [],
+  "init_error": [
+   "RuntimeError",
+   "Failed to connect to TEI server at {url}: HTTP 502 from {url}/info: down"
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   }
+  ],
+  "sleeps": [
+   0.625,
+   1.25,
+   2.5
+  ],
+  "traces": []
+ },
+ "tei_init_no_model_id": {
+  "calls": [
+   {
+    "vectors": [
+     [
+      0.5,
+      -0.25,
+      1
+     ]
+    ],
+    "down": false
+   }
+  ],
+  "model_id": "tei::3",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"test\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"Anna started at Siemens in Munich.\"]}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "embedding_document",
+    "input": {
+     "texts": [
+      "Anna started at Siemens in Munich."
+     ]
+    },
+    "input_count": 1,
+    "input_tokens": 0,
+    "error": null
+   }
+  ]
+ },
+ "tei_init_no_vectors": {
+  "calls": [],
+  "init_error": [
+   "RuntimeError",
+   "Embeddings not initialized. Call initialize() first."
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"test\"]}"
+   }
+  ],
+  "sleeps": [],
+  "traces": []
+ },
+ "tei_init_not_object": {
+  "calls": [],
+  "init_error": [
+   "AttributeError",
+   "'list' object has no attribute 'get'"
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   }
+  ],
+  "sleeps": [],
+  "traces": []
+ },
+ "tei_init_probe_fails": {
+  "calls": [],
+  "init_error": [
+   "RuntimeError",
+   "Failed to connect to TEI server at {url}: HTTP 422 from {url}/embed: probe"
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"test\"]}"
+   }
+  ],
+  "sleeps": [],
+  "traces": []
+ },
+ "tei_missing_url": {
+  "create_error": [
+   "ValueError",
+   "HINDSIGHT_API_EMBEDDINGS_TEI_URL is required when HINDSIGHT_API_EMBEDDINGS_PROVIDER is 'tei'"
+  ]
+ },
+ "tei_permanent": {
+  "calls": [
+   {
+    "error": [
+     "Exception",
+     "Failed to generate batch embeddings: TEI embedding request failed: HTTP 413 from {url}/embed: {\"error\": \"batch too large\"}"
+    ],
+    "down": false
+   }
+  ],
+  "model_id": "tei::3",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"test\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"Anna started at Siemens in Munich.\"]}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "embedding_document",
+    "input": {
+     "texts": [
+      "Anna started at Siemens in Munich."
+     ]
+    },
+    "input_count": 1,
+    "input_tokens": 0,
+    "error": "RuntimeError"
+   }
+  ]
+ },
+ "tei_prefixes": {
+  "calls": [
+   {
+    "vectors": [
+     [
+      0.5,
+      -0.25,
+      1
+     ]
+    ],
+    "down": false
+   },
+   {
+    "vectors": [
+     [
+      0.5,
+      -0.25,
+      1
+     ]
+    ],
+    "down": false
+   }
+  ],
+  "model_id": "tei::3",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"test\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"query: where?\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"passage: there\"]}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "embedding_query",
+    "input": {
+     "texts": [
+      "where?"
+     ]
+    },
+    "input_count": 1,
+    "input_tokens": 0,
+    "error": null
+   },
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "embedding_document",
+    "input": {
+     "texts": [
+      "there"
+     ]
+    },
+    "input_count": 1,
+    "input_tokens": 0,
+    "error": null
+   }
+  ]
+ },
+ "tei_retries_exhausted": {
+  "calls": [
+   {
+    "error": [
+     "Exception",
+     "Failed to generate batch embeddings: TEI embedding request failed: HTTP 500 from {url}/embed: üüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüü"
+    ],
+    "down": true
+   }
+  ],
+  "model_id": "tei::3",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"test\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"Anna started at Siemens in Munich.\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"Anna started at Siemens in Munich.\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"Anna started at Siemens in Munich.\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"Anna started at Siemens in Munich.\"]}"
+   }
+  ],
+  "sleeps": [
+   0.625,
+   1.25,
+   2.5
+  ],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "embedding_document",
+    "input": {
+     "texts": [
+      "Anna started at Siemens in Munich."
+     ]
+    },
+    "input_count": 1,
+    "input_tokens": 0,
+    "error": "RuntimeError"
+   }
+  ]
+ },
+ "tei_retry_after": {
+  "calls": [
+   {
+    "vectors": [
+     [
+      0.5,
+      -0.25,
+      1
+     ]
+    ],
+    "down": false
+   }
+  ],
+  "model_id": "tei::3",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"test\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"Anna started at Siemens in Munich.\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"Anna started at Siemens in Munich.\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"Anna started at Siemens in Munich.\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"Anna started at Siemens in Munich.\"]}"
+   }
+  ],
+  "sleeps": [
+   2.5,
+   1.25,
+   3.75
+  ],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "embedding_document",
+    "input": {
+     "texts": [
+      "Anna started at Siemens in Munich."
+     ]
+    },
+    "input_count": 1,
+    "input_tokens": 0,
+    "error": null
+   }
+  ]
+ },
+ "tei_short": {
+  "calls": [
+   {
+    "error": [
+     "RuntimeError",
+     "Embeddings backend returned 1 vectors for 2 input texts; expected exact 1:1 alignment"
+    ],
+    "down": false
+   }
+  ],
+  "model_id": "tei::3",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"test\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"a\", \"b\"]}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "embedding_document",
+    "input": {
+     "texts": [
+      "a",
+      "b"
+     ]
+    },
+    "input_count": 2,
+    "input_tokens": 0,
+    "error": null
+   }
+  ]
+ },
+ "tei_truncate": {
+  "calls": [
+   {
+    "vectors": [
+     [
+      0.5,
+      -0.25,
+      1
+     ]
+    ],
+    "down": false
+   }
+  ],
+  "model_id": "tei::3",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"test\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"query: one\"]}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "embedding_query",
+    "input": {
+     "texts": [
+      "one"
+     ]
+    },
+    "input_count": 1,
+    "input_tokens": 0,
+    "error": null
+   }
+  ]
+ },
+ "tei_unicode": {
+  "calls": [
+   {
+    "vectors": [
+     [
+      0.5,
+      -0.25,
+      1
+     ],
+     [
+      0,
+      0,
+      0.125
+     ],
+     [
+      0.001,
+      2,
+      -3
+     ]
+    ],
+    "down": false
+   }
+  ],
+  "model_id": "tei::3",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"test\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\", \"\", \"\\u65e5\\u672c\\u8a9e\"]}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "embedding_document",
+    "input": {
+     "texts": [
+      "Привет 🧠 \"x\"\n",
+      "",
+      "日本語"
+     ]
+    },
+    "input_count": 3,
+    "input_tokens": 0,
+    "error": null
+   }
+  ]
+ },
+ "tei_upper": {
+  "calls": [
+   {
+    "vectors": [
+     [
+      0.5,
+      -0.25,
+      1
+     ]
+    ],
+    "down": false
+   }
+  ],
+  "model_id": "tei::3",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"test\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"Anna started at Siemens in Munich.\"]}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "embedding_document",
+    "input": {
+     "texts": [
+      "Anna started at Siemens in Munich."
+     ]
+    },
+    "input_count": 1,
+    "input_tokens": 0,
+    "error": null
+   }
+  ]
+ },
+ "tei_wrong_dimension": {
+  "calls": [
+   {
+    "error": [
+     "RuntimeError",
+     "embedding 0 has dimension 2; expected 3"
+    ],
+    "down": false
+   }
+  ],
+  "model_id": "tei::3",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"test\"]}"
+   },
+   {
+    "method": "POST",
+    "path": "/embed",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "accept": "*/*"
+    },
+    "body": "{\"inputs\": [\"Anna started at Siemens in Munich.\"]}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "embedding_document",
+    "input": {
+     "texts": [
+      "Anna started at Siemens in Munich."
+     ]
+    },
+    "input_count": 1,
+    "input_tokens": 0,
+    "error": null
+   }
+  ]
+ }
+}

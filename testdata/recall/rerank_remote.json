@@ -1655,6 +1655,2220 @@
    }
   ]
  },
+ "tei": {
+  "calls": [
+   {
+    "scores": [
+     {
+      "f64": "3feff80000000000"
+     },
+     {
+      "f64": "3fd0000000000000"
+     }
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": {
+     "scores": [
+      {
+       "f64": "3feff80000000000"
+      },
+      {
+       "f64": "3fd0000000000000"
+      }
+     ]
+    },
+    "input_count": 2,
+    "error": null
+   }
+  ]
+ },
+ "tei_408_not_retried": {
+  "calls": [
+   {
+    "error": [
+     "RuntimeError",
+     "TEI rerank request failed: HTTP 408 from {url}/rerank: slow"
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": null,
+    "input_count": 2,
+    "error": "RuntimeError"
+   }
+  ]
+ },
+ "tei_bad_json": {
+  "calls": [
+   {
+    "error": [
+     "JSONDecodeError",
+     "Expecting property name enclosed in double quotes: line 1 column 14 (char 13)"
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": null,
+    "input_count": 2,
+    "error": "JSONDecodeError"
+   }
+  ]
+ },
+ "tei_bank": {
+  "calls": [
+   {
+    "scores": [
+     {
+      "f64": "3feff80000000000"
+     },
+     {
+      "f64": "3fd0000000000000"
+     }
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0",
+     "x-hindsight-bank-id": "family"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": {
+     "scores": [
+      {
+       "f64": "3feff80000000000"
+      },
+      {
+       "f64": "3fd0000000000000"
+      }
+     ]
+    },
+    "input_count": 2,
+    "error": null
+   }
+  ]
+ },
+ "tei_batch_negative": {
+  "calls": [
+   {
+    "scores": [
+     {
+      "f64": "0000000000000000"
+     },
+     {
+      "f64": "0000000000000000"
+     }
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": {
+     "scores": [
+      {
+       "f64": "0000000000000000"
+      },
+      {
+       "f64": "0000000000000000"
+      }
+     ]
+    },
+    "input_count": 2,
+    "error": null
+   }
+  ]
+ },
+ "tei_batch_zero": {
+  "calls": [
+   {
+    "error": [
+     "ValueError",
+     "range() arg 3 must not be zero"
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": null,
+    "input_count": 2,
+    "error": "ValueError"
+   }
+  ]
+ },
+ "tei_batches": {
+  "calls": [
+   {
+    "scores": [
+     {
+      "f64": "3fe0000000000000"
+     },
+     {
+      "f64": "3fc0000000000000"
+     },
+     {
+      "f64": "3fe0000000000000"
+     },
+     {
+      "f64": "3fc0000000000000"
+     },
+     {
+      "f64": "3fc0000000000000"
+     },
+     {
+      "f64": "3fc0000000000000"
+     }
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"a\", \"texts\": [\"1\", \"2\"], \"return_text\": false}"
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"a\", \"texts\": [\"3\", \"5\"], \"return_text\": false}"
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"a\", \"texts\": [\"6\"], \"return_text\": false}"
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"b\", \"texts\": [\"4\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "a",
+      "b"
+     ],
+     "documents": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+     ]
+    },
+    "output": {
+     "scores": [
+      {
+       "f64": "3fe0000000000000"
+      },
+      {
+       "f64": "3fc0000000000000"
+      },
+      {
+       "f64": "3fe0000000000000"
+      },
+      {
+       "f64": "3fc0000000000000"
+      },
+      {
+       "f64": "3fc0000000000000"
+      },
+      {
+       "f64": "3fc0000000000000"
+      }
+     ]
+    },
+    "input_count": 6,
+    "error": null
+   }
+  ]
+ },
+ "tei_blank_body": {
+  "calls": [
+   {
+    "error": [
+     "TypeError",
+     "'NoneType' object is not iterable"
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": null,
+    "input_count": 2,
+    "error": "TypeError"
+   }
+  ]
+ },
+ "tei_disconnected": {
+  "calls": [
+   {
+    "error": [
+     "RuntimeError",
+     "TEI rerank request failed: Server disconnected"
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [
+   0.5,
+   1.0,
+   2.0
+  ],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": null,
+    "input_count": 2,
+    "error": "RuntimeError"
+   }
+  ]
+ },
+ "tei_failover_init_down": {
+  "calls": [
+   {
+    "scores": [
+     {
+      "f64": "3fe0000000000000"
+     },
+     {
+      "f64": "3fe0000000000000"
+     }
+    ],
+    "served": "rrf",
+    "provider": "rrf"
+   },
+   {
+    "scores": [
+     {
+      "f64": "3feff80000000000"
+     },
+     {
+      "f64": "3fd0000000000000"
+     }
+    ],
+    "served": "tei",
+    "provider": "tei"
+   },
+   {
+    "scores": [
+     {
+      "f64": "3feff80000000000"
+     },
+     {
+      "f64": "3fd0000000000000"
+     }
+    ],
+    "served": "tei",
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [
+   0.625
+  ],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": {
+     "scores": [
+      {
+       "f64": "3feff80000000000"
+      },
+      {
+       "f64": "3fd0000000000000"
+      }
+     ]
+    },
+    "input_count": 2,
+    "error": null
+   },
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": {
+     "scores": [
+      {
+       "f64": "3feff80000000000"
+      },
+      {
+       "f64": "3fd0000000000000"
+      }
+     ]
+    },
+    "input_count": 2,
+    "error": null
+   }
+  ]
+ },
+ "tei_failover_rrf": {
+  "calls": [
+   {
+    "scores": [
+     {
+      "f64": "3fe0000000000000"
+     },
+     {
+      "f64": "3fe0000000000000"
+     }
+    ],
+    "served": "rrf",
+    "provider": "rrf"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [
+   0.625,
+   1.25,
+   2.5
+  ],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": null,
+    "input_count": 2,
+    "error": "RuntimeError"
+   }
+  ]
+ },
+ "tei_index_from_end": {
+  "calls": [
+   {
+    "scores": [
+     {
+      "f64": "c00c000000000000"
+     },
+     {
+      "f64": "401c000000000000"
+     }
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": {
+     "scores": [
+      {
+       "f64": "c00c000000000000"
+      },
+      {
+       "f64": "401c000000000000"
+      }
+     ]
+    },
+    "input_count": 2,
+    "error": null
+   }
+  ]
+ },
+ "tei_index_too_big": {
+  "calls": [
+   {
+    "error": [
+     "IndexError",
+     "list index out of range"
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": null,
+    "input_count": 2,
+    "error": "IndexError"
+   }
+  ]
+ },
+ "tei_init_404": {
+  "calls": [],
+  "primary": "tei",
+  "init_error": [
+   "RuntimeError",
+   "Failed to connect to TEI server at {url}: HTTP 404 from {url}/info: "
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   }
+  ],
+  "sleeps": [],
+  "traces": []
+ },
+ "tei_init_disconnected": {
+  "calls": [],
+  "primary": "tei",
+  "init_error": [
+   "RuntimeError",
+   "Failed to connect to TEI server at {url}: Server disconnected"
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   }
+  ],
+  "sleeps": [
+   0.5,
+   1.0,
+   2.0
+  ],
+  "traces": []
+ },
+ "tei_init_down": {
+  "calls": [],
+  "primary": "tei",
+  "init_error": [
+   "RuntimeError",
+   "Failed to connect to TEI server at {url}: HTTP 500 from {url}/info: down"
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   }
+  ],
+  "sleeps": [
+   0.625,
+   1.25,
+   2.5
+  ],
+  "traces": []
+ },
+ "tei_init_no_model_id": {
+  "calls": [
+   {
+    "scores": [
+     {
+      "f64": "3feff80000000000"
+     },
+     {
+      "f64": "3fd0000000000000"
+     }
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": {
+     "scores": [
+      {
+       "f64": "3feff80000000000"
+      },
+      {
+       "f64": "3fd0000000000000"
+      }
+     ]
+    },
+    "input_count": 2,
+    "error": null
+   }
+  ]
+ },
+ "tei_init_not_object": {
+  "calls": [],
+  "primary": "tei",
+  "init_error": [
+   "AttributeError",
+   "'list' object has no attribute 'get'"
+  ],
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   }
+  ],
+  "sleeps": [],
+  "traces": []
+ },
+ "tei_list_item": {
+  "calls": [
+   {
+    "error": [
+     "TypeError",
+     "list indices must be integers or slices, not str"
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": null,
+    "input_count": 2,
+    "error": "TypeError"
+   }
+  ]
+ },
+ "tei_member": {
+  "calls": [
+   {
+    "scores": [
+     {
+      "f64": "3feff80000000000"
+     },
+     {
+      "f64": "3fd0000000000000"
+     }
+    ],
+    "served": "tei",
+    "provider": "tei"
+   }
+  ],
+  "primary": "siliconflow",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/tei/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "authorization": "Bearer stub-key",
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"model\": \"stub-rerank\", \"query\": \"Where does Alice live?\", \"documents\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_documents\": false, \"top_n\": 2}"
+   },
+   {
+    "method": "POST",
+    "path": "/tei/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "siliconflow",
+    "model": "stub-rerank",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": null,
+    "input_count": 2,
+    "error": "UpstreamHTTPError"
+   },
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": {
+     "scores": [
+      {
+       "f64": "3feff80000000000"
+      },
+      {
+       "f64": "3fd0000000000000"
+      }
+     ]
+    },
+    "input_count": 2,
+    "error": null
+   }
+  ]
+ },
+ "tei_missing_url": {
+  "create_error": [
+   "ValueError",
+   "HINDSIGHT_API_RERANKER_TEI_URL is required when HINDSIGHT_API_RERANKER_PROVIDER is 'tei'"
+  ]
+ },
+ "tei_missing_url_member": {
+  "create_error": [
+   "ValueError",
+   "HINDSIGHT_API_RERANKER_1_TEI_URL is required when HINDSIGHT_API_RERANKER_1_PROVIDER is 'tei'"
+  ]
+ },
+ "tei_no_index": {
+  "calls": [
+   {
+    "error": [
+     "KeyError",
+     "'index'"
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": null,
+    "input_count": 2,
+    "error": "KeyError"
+   }
+  ]
+ },
+ "tei_no_pairs": {
+  "calls": [
+   {
+    "scores": [],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [],
+     "documents": []
+    },
+    "output": {
+     "scores": []
+    },
+    "input_count": 0,
+    "error": null
+   }
+  ]
+ },
+ "tei_no_score": {
+  "calls": [
+   {
+    "error": [
+     "KeyError",
+     "'score'"
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": null,
+    "input_count": 2,
+    "error": "KeyError"
+   }
+  ]
+ },
+ "tei_number_body": {
+  "calls": [
+   {
+    "error": [
+     "TypeError",
+     "'int' object is not iterable"
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": null,
+    "input_count": 2,
+    "error": "TypeError"
+   }
+  ]
+ },
+ "tei_object_body": {
+  "calls": [
+   {
+    "error": [
+     "TypeError",
+     "string indices must be integers, not 'str'"
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": null,
+    "input_count": 2,
+    "error": "TypeError"
+   }
+  ]
+ },
+ "tei_partial": {
+  "calls": [
+   {
+    "scores": [
+     {
+      "f64": "0000000000000000"
+     },
+     {
+      "f64": "3fe0000000000000"
+     }
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": {
+     "scores": [
+      {
+       "f64": "0000000000000000"
+      },
+      {
+       "f64": "3fe0000000000000"
+      }
+     ]
+    },
+    "input_count": 2,
+    "error": null
+   }
+  ]
+ },
+ "tei_permanent": {
+  "calls": [
+   {
+    "error": [
+     "RuntimeError",
+     "TEI rerank request failed: HTTP 413 from {url}/rerank: {\"error\": \"batch too large\"}"
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": null,
+    "input_count": 2,
+    "error": "RuntimeError"
+   }
+  ]
+ },
+ "tei_read_timeout": {
+  "calls": [
+   {
+    "error": [
+     "RuntimeError",
+     "TEI rerank request failed: Timeout on reading data from socket"
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [
+   0.5,
+   1.0,
+   2.0
+  ],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": null,
+    "input_count": 2,
+    "error": "RuntimeError"
+   }
+  ]
+ },
+ "tei_retries_exhausted": {
+  "calls": [
+   {
+    "error": [
+     "RuntimeError",
+     "TEI rerank request failed: HTTP 500 from {url}/rerank: üüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüü"
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [
+   0.625,
+   1.25,
+   2.5
+  ],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": null,
+    "input_count": 2,
+    "error": "RuntimeError"
+   }
+  ]
+ },
+ "tei_retry_after": {
+  "calls": [
+   {
+    "scores": [
+     {
+      "f64": "3feff80000000000"
+     },
+     {
+      "f64": "3fd0000000000000"
+     }
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [
+   2.5,
+   1.25,
+   3.75
+  ],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": {
+     "scores": [
+      {
+       "f64": "3feff80000000000"
+      },
+      {
+       "f64": "3fd0000000000000"
+      }
+     ]
+    },
+    "input_count": 2,
+    "error": null
+   }
+  ]
+ },
+ "tei_short_timeout_cap": {
+  "calls": [
+   {
+    "error": [
+     "RuntimeError",
+     "TEI rerank request failed: HTTP 502 from {url}/rerank: x"
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [
+   0.625,
+   0.6,
+   0.6
+  ],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": null,
+    "input_count": 2,
+    "error": "RuntimeError"
+   }
+  ]
+ },
+ "tei_string_body": {
+  "calls": [
+   {
+    "error": [
+     "TypeError",
+     "string indices must be integers, not 'str'"
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": null,
+    "input_count": 2,
+    "error": "TypeError"
+   }
+  ]
+ },
+ "tei_trailing_url": {
+  "calls": [
+   {
+    "scores": [
+     {
+      "f64": "3feff80000000000"
+     },
+     {
+      "f64": "3fd0000000000000"
+     }
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date: May 08, 2023 (2023-05-08)] chat: Berlin\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \\ud83e\\udde0 \\\"x\\\"\\n\"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date: May 08, 2023 (2023-05-08)] chat: Berlin",
+      "Привет 🧠 \"x\"\n"
+     ]
+    },
+    "output": {
+     "scores": [
+      {
+       "f64": "3feff80000000000"
+      },
+      {
+       "f64": "3fd0000000000000"
+      }
+     ]
+    },
+    "input_count": 2,
+    "error": null
+   }
+  ]
+ },
+ "tei_truncate": {
+  "calls": [
+   {
+    "scores": [
+     {
+      "f64": "3feff80000000000"
+     },
+     {
+      "f64": "3fd0000000000000"
+     }
+    ],
+    "served": null,
+    "provider": "tei"
+   }
+  ],
+  "primary": "tei",
+  "requests": [
+   {
+    "method": "GET",
+    "path": "/info",
+    "headers": {
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": ""
+   },
+   {
+    "method": "POST",
+    "path": "/rerank",
+    "headers": {
+     "content-type": "application/json",
+     "user-agent": "hindsight/1.3.0"
+    },
+    "body": "{\"query\": \"Where does Alice live?\", \"texts\": [\"[Date:\", \"\\u041f\\u0440\\u0438\\u0432\\u0435\\u0442 \"], \"return_text\": false}"
+   }
+  ],
+  "sleeps": [],
+  "traces": [
+   {
+    "provider": "tei",
+    "model": "",
+    "scope": "rerank",
+    "input": {
+     "queries": [
+      "Where does Alice live?"
+     ],
+     "documents": [
+      "[Date:",
+      "Привет "
+     ]
+    },
+    "output": {
+     "scores": [
+      {
+       "f64": "3feff80000000000"
+      },
+      {
+       "f64": "3fd0000000000000"
+      }
+     ]
+    },
+    "input_count": 2,
+    "error": null
+   }
+  ]
+ },
  "text_index": {
   "calls": [
    {

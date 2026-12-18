@@ -129,7 +129,7 @@ func FromConfig(s *config.StaticConfig, environ []string) (*Backend, error) {
 		b.APIKey, b.Model, baseURL = *s.EmbeddingsOpenrouterAPIKey, s.EmbeddingsOpenrouterModel, openRouterBaseURL
 	default:
 		if slices.Contains(droppedProviders, provider) {
-			return nil, &config.UnsupportedError{Msg: fmt.Sprintf("HINDSIGHT_API_EMBEDDINGS_PROVIDER=%s (only openai, openrouter)", s.EmbeddingsProvider)}
+			return nil, &config.UnsupportedError{Msg: fmt.Sprintf("HINDSIGHT_API_EMBEDDINGS_PROVIDER=%s (only openai, openrouter, tei)", s.EmbeddingsProvider)}
 		}
 		return nil, &config.Error{Msg: fmt.Sprintf("Unknown embeddings provider: %s. Supported: 'local', 'onnx', 'tei', 'openai', 'openai-codex', 'openrouter', 'requesty', 'cohere', 'google', 'zeroentropy', 'hindsight', 'nvidia', 'litellm', 'litellm-sdk'", provider)}
 	}
