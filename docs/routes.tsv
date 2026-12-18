@@ -35,7 +35,7 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 33	GET	/v1/default/banks/{bank_id}/memories/list	api_list	list_memories	true	200	ListMemoryUnitsResponse	1	implemented
 34	POST	/v1/default/banks/{bank_id}/memories/dry-run-extract	api_dry_run_extract	dry_run_extract_memories	true	200	DryRunExtractionResult	2	implemented
 35	POST	/v1/default/banks/{bank_id}/prompts/preview	api_preview_prompt	preview_prompt	true	200	PromptPreviewResponse	1	implemented
-36	POST	/v1/default/banks/{bank_id}/memories/get	api_get_memories	get_memories	true	200	GetMemoryUnitsResponse	1.3.3	stub-501
+36	POST	/v1/default/banks/{bank_id}/memories/get	api_get_memories	get_memories	true	200	GetMemoryUnitsResponse	1.3.3	implemented
 37	POST	/v1/default/banks/{bank_id}/memories/invalidate	api_invalidate_memories	invalidate_memories	true	200	InvalidateMemoriesResponse	1.3.3	stub-501
 38	GET	/v1/default/banks/{bank_id}/memories/{memory_id}	api_get_memory	get_memory	true	200	MemoryUnitResponse	1	implemented
 39	PATCH	/v1/default/banks/{bank_id}/memories/{memory_id}	api_update_memory	update_memory	true	200	MemoryUnitResponse	2	implemented

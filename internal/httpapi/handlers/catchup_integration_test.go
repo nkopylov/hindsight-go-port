@@ -231,3 +231,52 @@ func TestListDocumentsTagGroups(t *testing.T) {
 		t.Errorf("not json: %d %v", st, body)
 	}
 }
+
+func (r *webhookRig) insertFact(bank, text string) string {
+	r.t.Helper()
+	id := ids.NewUUID()
+	r.exec(`INSERT INTO `+fq.StoreTableExplicit("memory_units", webhookTenant)+` (id, bank_id, text, fact_type, event_date)
+		VALUES ($1, $2, $3, 'world', now())`, id, bank, text)
+	return id.String()
+}
+
+// Upstream test_curation_http.py::test_get_memories_by_id_over_http (d567b4207).
+func TestGetMemoriesByIDOverHTTP(t *testing.T) {
+	r, bank := newCatchupRig(t)
+	first := r.insertFact(bank, "srv-04 runs PostgreSQL 14.")
+	second := r.insertFact(bank, "srv-05 runs Redis 7.")
+	absent := ids.NewUUID().String()
+	path := "/v1/default/banks/" + bank + "/memories/get"
+
+	st, body := r.do("POST", path, map[string]any{"ids": []string{first, absent, second, first}})
+	if st != 200 {
+		t.Fatalf("%d %v", st, body)
+	}
+	items := body["items"].(map[string]any)
+	if len(items) != 2 || items[first] == nil || items[second] == nil {
+		t.Errorf("items %v", items)
+	}
+	if m := body["missing"].([]any); len(m) != 1 || m[0] != absent {
+		t.Errorf("missing %v", m)
+	}
+	_, single := r.do("GET", "/v1/default/banks/"+bank+"/memories/"+first, nil)
+	if fmt.Sprint(items[first]) != fmt.Sprint(single) {
+		t.Errorf("batch item %v, single %v", items[first], single)
+	}
+	if st, _ := r.do("POST", path, map[string]any{"ids": []string{first, "not-a-uuid"}}); st != 400 {
+		t.Errorf("malformed id: %d", st)
+	}
+	many := make([]string, 101)
+	for i := range many {
+		many[i] = ids.NewUUID().String()
+	}
+	if st, _ := r.do("POST", path, map[string]any{"ids": many}); st != 422 {
+		t.Errorf("101 ids: %d", st)
+	}
+	if st, _ := r.do("POST", path, map[string]any{"ids": []string{}}); st != 422 {
+		t.Errorf("no ids: %d", st)
+	}
+	if st, _ := r.do("POST", "/v1/default/banks/no-such-"+bank+"/memories/get", map[string]any{"ids": []string{first}}); st != 404 {
+		t.Errorf("unknown bank: %d", st)
+	}
+}

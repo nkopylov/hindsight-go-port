@@ -188,7 +188,7 @@ var Routes = []Route{
 		Path: "/v1/default/banks/{bank_id}/memories/get", Template: "/v1/default/banks/{bank_id}/memories/get", Regex: "^/v1/default/banks/(?P<bank_id>[^/]+)/memories/get$", InSchema: true, StatusCode: 0,
 		ResponseModel: "GetMemoryUnitsResponse", BodyModel: "GetMemoryUnitsRequest", Query: nil, PathParams: []string{"bank_id"},
 		Body: []string{"ids"}, HasBodyModel: true, ReportsUnknown: true, Admission: "", Precheck: "",
-		Phase: "1.3.3", Status: "stub-501"},
+		Phase: "1.3.3", Status: "implemented"},
 	{Index: 37, Kind: "UnknownParamsRoute", Name: "api_invalidate_memories", OperationID: "invalidate_memories", Methods: []string{"POST"}, Allow: "POST",
 		Path: "/v1/default/banks/{bank_id}/memories/invalidate", Template: "/v1/default/banks/{bank_id}/memories/invalidate", Regex: "^/v1/default/banks/(?P<bank_id>[^/]+)/memories/invalidate$", InSchema: true, StatusCode: 0,
 		ResponseModel: "InvalidateMemoriesResponse", BodyModel: "InvalidateMemoriesRequest", Query: nil, PathParams: []string{"bank_id"},
