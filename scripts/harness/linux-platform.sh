@@ -36,6 +36,17 @@ export HS_NO_CACHE=1
 failed=0
 : >"$out/steps.tsv"
 
+# detail <log>: the verdicts of phase5.sh, the httpdiff totals, else the last line.
+detail() {
+	if grep -qE '^phase5: pass 1: G[0-9.]+ +(pass|fail) ' "$1"; then
+		sed -nE 's/^phase5: pass 1: (G[0-9.]+) +(pass|fail) +(.*) \([0-9]+s\)$/\1 \2: \3/p' "$1" | awk 'NR > 1 {printf " / "} {printf "%s", $0}' | cut -c1-600
+	elif grep -qE '^httpdiff: [0-9]+ requests' "$1"; then
+		awk '/^httpdiff: [0-9]+ requests/ {n++; r += $2; d += $4} END {printf "httpdiff: %d runs, %d requests, %d differing", n, r, d}' "$1"
+	else
+		grep -v '^[[:space:]]*$' "$1" | tail -1 | tr '\t' ' ' | cut -c1-300
+	fi
+}
+
 # step <name> <command...>: the command's output goes to <name>.log; one row per step in steps.tsv.
 step() {
 	local name=$1 start st status
@@ -46,8 +57,7 @@ step() {
 	st=$?
 	status=pass
 	[ $st -eq 0 ] || { status=fail; failed=1; }
-	printf '%s\t%s\t%s\t%s\n' "$name" "$status" $(($(date +%s) - start)) \
-		"$(grep -v '^[[:space:]]*$' "$out/$name.log" | tail -1 | tr '\t' ' ' | cut -c1-300)" >>"$out/steps.tsv"
+	printf '%s\t%s\t%s\t%s\n' "$name" "$status" $(($(date +%s) - start)) "$(detail "$out/$name.log")" >>"$out/steps.tsv"
 	printf 'linux-platform: %s: %-14s %s (%ss)\n' "$part" "$name" $status $(($(date +%s) - start))
 	[ $st -eq 0 ] || tail -40 "$out/$name.log"
 }
@@ -103,7 +113,7 @@ recall)
 		./internal/tags/... ./internal/temporal/... ./internal/pyfmt/... -run TestOracle -count=1 -v
 	step p3-G3-D-E1-G3-E scripts/p3/gate.sh public --only G3-D-E1,G3-E --out "$out/p3"
 	;;
-replay-p5a) step p5-G5.3 scripts/gates/phase5.sh --only G5.3 --out "$out/p5" ;;
+replay-p5a) step p5-G5.3 scripts/gates/phase5.sh --only G5.3 --keep --out "$out/p5" ;;
 replay-p5b) step p5-G5.4 scripts/gates/phase5.sh --only G5.4 --out "$out/p5" ;;
 replay-p4) step p4-G4.5 scripts/gates/phase4-replay.sh --sets queue,consolidation,plus-consolidation --out "$out/replay" ;;
 fleet-oracle)
