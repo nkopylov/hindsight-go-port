@@ -39,15 +39,31 @@ jobs:
         run: scripts/harness/setup-systest.sh
       - name: ${{ matrix.part }}
         run: scripts/harness/linux-platform.sh ${{ matrix.part }}
-      - name: logs
+      - name: summaries
         if: always()
         uses: actions/upload-artifact@v6
         with:
           name: linux-platform-${{ matrix.part }}
           path: |
+            runs/linux-platform/${{ matrix.part }}/*.log
+            runs/linux-platform/${{ matrix.part }}/steps.tsv
+            runs/linux-platform/${{ matrix.part }}/**/summary.json
+            runs/linux-platform/${{ matrix.part }}/**/report.json
+            runs/linux-platform/${{ matrix.part }}/**/*.txt
+          retention-days: 30
+          if-no-files-found: ignore
+      - name: run directories
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: linux-platform-${{ matrix.part }}-runs
+          path: |
             runs/linux-platform/${{ matrix.part }}
             !**/pgdata/**
             !**/pg/**
             !**/*.dump
+            !**/postgres-sql.json
+            !**/hs-py*.log
+            !**/observations.jsonl
           retention-days: 14
           if-no-files-found: ignore
