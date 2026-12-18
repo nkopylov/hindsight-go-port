@@ -26,7 +26,6 @@ var (
 	doneRequestStop           = prompts.Text("reflect/done_request_stop")
 	doneRequestAnswer         = prompts.Text("reflect/done_request_answer")
 	mmRefreshContext          = prompts.Text("reflect/mm_refresh_context")
-	mmRefreshContextDelta     = prompts.Text("reflect/mm_refresh_context_delta")
 	mmRefreshContextTime      = prompts.Text("reflect/mm_refresh_context_time")
 
 	// ClaimsSystemPrompt is the system prompt of a split-synthesis map call.
@@ -380,7 +379,7 @@ func MentalModelRefreshContext(name string, delta bool) string {
 		panic(err)
 	}
 	if delta {
-		return head + mmRefreshContextDelta
+		return head
 	}
 	return head + mmRefreshContextTime
 }
