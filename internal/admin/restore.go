@@ -64,8 +64,13 @@ func restoreTable(ctx context.Context, conn *pgx.Conn, zr *zip.Reader, filename,
 	var src io.Reader = member
 	if len(plan.DroppedFieldIndices) > 0 {
 		pr, pw := io.Pipe()
-		go func() { pw.CloseWithError(WriteStrippedCopy(pw, member, plan, 1<<20)) }()
-		defer func() { _ = pr.Close() }()
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			pw.CloseWithError(WriteStrippedCopy(pw, member, plan, 1<<20))
+		}()
+		// The writer must be gone before the member closes under it.
+		defer func() { _ = pr.Close(); <-done }()
 		src = pr
 	}
 	_, err = conn.PgConn().CopyFrom(ctx, src, sql)

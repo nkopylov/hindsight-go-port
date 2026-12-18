@@ -298,14 +298,14 @@ func TestDBBackupRestoreMemoryDoesNotGrowWithTableSize(t *testing.T) {
 	}
 	path := filepath.Join(t.TempDir(), "big.zip")
 	o := Options{Schema: "public", Clock: clock.Real{}}
-	if n := allocated(func() error { _, err := Backup(ctx, conn, path, o); return err }); n >= tableBytes/4 {
+	if n := allocated(func() error { _, err := Backup(ctx, conn, path, o); return err }); !raceEnabled && n >= tableBytes/4 {
 		t.Errorf("backup allocated %d bytes for a %d-byte table", n, tableBytes)
 	}
-	if n := allocated(func() error { _, err := Restore(ctx, conn, path, o); return err }); n >= tableBytes/4 {
+	if n := allocated(func() error { _, err := Restore(ctx, conn, path, o); return err }); !raceEnabled && n >= tableBytes/4 {
 		t.Errorf("restore allocated %d bytes for a %d-byte table", n, tableBytes)
 	}
 	exec(t, conn, `ALTER TABLE public.documents DROP COLUMN legacy_dropped`)
-	if n := allocated(func() error { _, err := Restore(ctx, conn, path, o); return err }); n >= tableBytes/4 {
+	if n := allocated(func() error { _, err := Restore(ctx, conn, path, o); return err }); !raceEnabled && n >= tableBytes/4 {
 		t.Errorf("stripping restore allocated %d bytes for a %d-byte table", n, tableBytes)
 	}
 	lengths := scalar[[]int32](t, conn, `SELECT array_agg(length(original_text)) FROM public.documents WHERE bank_id = 'mem-bank'`)
