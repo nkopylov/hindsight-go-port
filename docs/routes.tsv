@@ -53,7 +53,7 @@ index	method	path	handler	operation_id	in_schema	status_code	response_model	phas
 51	GET	/v1/default/banks/{bank_id}/entities/{entity_id}	api_get_entity	get_entity	true	200	EntityDetailResponse	1	implemented
 52	POST	/v1/default/banks/{bank_id}/entities/{entity_id}/regenerate	api_regenerate_entity_observations	regenerate_entity_observations	true	200	EntityDetailResponse	1	gone-410
 53	GET	/v1/default/banks/{bank_id}/mental-models	api_list_mental_models	list_mental_models	true	200	MentalModelListResponse	5	implemented
-54	GET	/v1/default/banks/{bank_id}/mental-models/search	api_search_mental_models	search_mental_models	true	200	MentalModelSearchResponse	1.3.3	stub-501
+54	GET	/v1/default/banks/{bank_id}/mental-models/search	api_search_mental_models	search_mental_models	true	200	MentalModelSearchResponse	1.3.3	implemented
 55	GET	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}	api_get_mental_model	get_mental_model	true	200	MentalModelResponse	5	implemented
 56	GET	/v1/default/banks/{bank_id}/mental-models/{mental_model_id}/history	api_get_mental_model_history	get_mental_model_history	true	200		5	implemented
 57	POST	/v1/default/banks/{bank_id}/mental-models	api_create_mental_model	create_mental_model	true	200	CreateMentalModelResponse	5	implemented

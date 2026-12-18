@@ -364,6 +364,18 @@ type Hit struct {
 // Search ranks the bank's pages for query: vector similarity on the backing models, fused by
 // reciprocal rank with a BM25 arm when the bank has text search on.
 func (s *Service) Search(ctx context.Context, rc *engine.RequestContext, bankID, query string, limit int64, f TagFilter) ([]Hit, error) {
+	return s.hybridSearch(ctx, rc, bankID, query, limit, f, true)
+}
+
+// SearchMentalModels is Search over every mental model of the bank, standalone ones included;
+// a hit's ID is the mental model's.
+func (s *Service) SearchMentalModels(ctx context.Context, rc *engine.RequestContext, bankID, query string, limit int64, f TagFilter) ([]Hit, error) {
+	return s.hybridSearch(ctx, rc, bankID, query, limit, f, false)
+}
+
+// hybridSearch ranks pages through the page tree (pagesOnly) or mental models straight off
+// mental_models.
+func (s *Service) hybridSearch(ctx context.Context, rc *engine.RequestContext, bankID, query string, limit int64, f TagFilter, pagesOnly bool) ([]Hit, error) {
 	ctx, err := s.e.Authenticate(ctx, rc)
 	if err != nil {
 		return nil, err
@@ -411,40 +423,49 @@ func (s *Service) Search(ctx context.Context, rc *engine.RequestContext, bankID,
 	if err != nil {
 		return nil, err
 	}
-	join := s.join(ctx)
+	src, key, cols := s.join(ctx), "kp.id", "kp.id, kp.name, kp.mental_model_id"
+	scope := func(n int) string { return fmt.Sprintf("kp.bank_id = $%d AND kp.kind = 'page'", n) }
+	hydrate := fmt.Sprintf("JOIN %s kp ON kp.id = f.page_id AND kp.bank_id = $2 "+
+		"LEFT JOIN %s mm ON mm.id = kp.mental_model_id AND mm.bank_id = kp.bank_id",
+		s.table(ctx, "knowledge_pages"), s.table(ctx, "mental_models"))
+	if !pagesOnly {
+		src, key, cols = s.table(ctx, "mental_models")+" mm", "mm.id", "mm.id, mm.name, mm.id AS mental_model_id"
+		scope = func(n int) string { return fmt.Sprintf("mm.bank_id = $%d", n) }
+		hydrate = fmt.Sprintf("JOIN %s mm ON mm.id = f.page_id AND mm.bank_id = $2", s.table(ctx, "mental_models"))
+	}
 	var sql string
 	var args []any
 	switch {
 	case emb != nil && !withBM25:
 		sql = fmt.Sprintf(`
-                    SELECT kp.id, kp.name, kp.mental_model_id,
+                    SELECT %s,
                            mm.content, mm.source_query, mm.last_refreshed_at AS updated_at,
                            %s / (%s + ROW_NUMBER() OVER (ORDER BY mm.embedding <=> $1::vector)) AS score
                     FROM %s
-                    WHERE kp.bank_id = $2 AND kp.kind = 'page' AND mm.embedding IS NOT NULL
+                    WHERE %s AND mm.embedding IS NOT NULL
                           %s
                     ORDER BY mm.embedding <=> $1::vector
                     LIMIT %d
-                `, rrfNorm, rrfK, join, tc.SQL, limit)
+                `, cols, rrfNorm, rrfK, src, scope(2), tc.SQL, limit)
 		args = append([]any{*emb, bankID}, tc.Params...)
 	case emb != nil:
 		text := s.store.BM25Text(ctx, c.Conn, &s.e.Config.Static, tokens, "mental_models", "english")
 		orderBy, match := bm25Arm("$3")
 		sql = fmt.Sprintf(`
                         WITH vec AS (
-                            SELECT kp.id AS page_id,
+                            SELECT %[11]s AS page_id,
                                    ROW_NUMBER() OVER (ORDER BY mm.embedding <=> $1::vector) AS rnk
                             FROM %[1]s
-                            WHERE kp.bank_id = $2 AND kp.kind = 'page' AND mm.embedding IS NOT NULL
+                            WHERE %[12]s AND mm.embedding IS NOT NULL
                                   %[2]s
                             ORDER BY mm.embedding <=> $1::vector
                             LIMIT %[3]d
                         ),
                         bm AS (
-                            SELECT kp.id AS page_id,
+                            SELECT %[11]s AS page_id,
                                    ROW_NUMBER() OVER (ORDER BY %[4]s) AS rnk
                             FROM %[1]s
-                            WHERE kp.bank_id = $2 AND kp.kind = 'page'
+                            WHERE %[12]s
                                   %[5]s
                                   %[2]s
                             ORDER BY %[4]s
@@ -456,30 +477,28 @@ func (s *Service) Search(ctx context.Context, rc *engine.RequestContext, bankID,
                                                                 + COALESCE(1.0 / (%[7]s + bm.rnk), 0)) AS score
                             FROM vec FULL OUTER JOIN bm ON vec.page_id = bm.page_id
                         )
-                        SELECT kp.id, kp.name, kp.mental_model_id,
+                        SELECT %[13]s,
                                mm.content, mm.source_query, mm.last_refreshed_at AS updated_at, f.score
                         FROM fused f
-                        JOIN %[8]s kp ON kp.id = f.page_id AND kp.bank_id = $2
-                        LEFT JOIN %[9]s mm ON mm.id = kp.mental_model_id AND mm.bank_id = kp.bank_id
+                        %[8]s
                         ORDER BY f.score DESC
                         LIMIT %[10]d
-                    `, join, tc.SQL, fetch, orderBy, match, rrfNorm, rrfK, s.table(ctx, "knowledge_pages"),
-			s.table(ctx, "mental_models"), limit)
+                    `, src, tc.SQL, fetch, orderBy, match, rrfNorm, rrfK, hydrate, "", limit, key, scope(2), cols)
 		args = append([]any{*emb, bankID, text}, tc.Params...)
 	default:
 		text := s.store.BM25Text(ctx, c.Conn, &s.e.Config.Static, tokens, "mental_models", "english")
 		orderBy, match := bm25Arm("$2")
 		sql = fmt.Sprintf(`
-                        SELECT kp.id, kp.name, kp.mental_model_id,
+                        SELECT %s,
                                mm.content, mm.source_query, mm.last_refreshed_at AS updated_at,
                                %s / (%s + ROW_NUMBER() OVER (ORDER BY %s)) AS score
                         FROM %s
-                        WHERE kp.bank_id = $1 AND kp.kind = 'page'
+                        WHERE %s
                               %s
                               %s
                         ORDER BY %s
                         LIMIT %d
-                    `, rrfNorm, rrfK, orderBy, join, match, tc.SQL, orderBy, limit)
+                    `, cols, rrfNorm, rrfK, orderBy, src, scope(1), match, tc.SQL, orderBy, limit)
 		args = append([]any{bankID, text}, tc.Params...)
 	}
 	q, err := c.Query(ctx, sql, args...)

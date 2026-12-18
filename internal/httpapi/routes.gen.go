@@ -278,7 +278,7 @@ var Routes = []Route{
 		Path: "/v1/default/banks/{bank_id}/mental-models/search", Template: "/v1/default/banks/{bank_id}/mental-models/search", Regex: "^/v1/default/banks/(?P<bank_id>[^/]+)/mental\\-models/search$", InSchema: true, StatusCode: 0,
 		ResponseModel: "MentalModelSearchResponse", BodyModel: "", Query: []string{"limit", "min_scores", "q", "tag_groups", "tags", "tags_match"}, PathParams: []string{"bank_id"},
 		Body: nil, HasBodyModel: false, ReportsUnknown: true, Admission: "", Precheck: "",
-		Phase: "1.3.3", Status: "stub-501"},
+		Phase: "1.3.3", Status: "implemented"},
 	{Index: 55, Kind: "UnknownParamsRoute", Name: "api_get_mental_model", OperationID: "get_mental_model", Methods: []string{"GET"}, Allow: "GET",
 		Path: "/v1/default/banks/{bank_id}/mental-models/{mental_model_id}", Template: "/v1/default/banks/{bank_id}/mental-models/{mental_model_id}", Regex: "^/v1/default/banks/(?P<bank_id>[^/]+)/mental\\-models/(?P<mental_model_id>[^/]+)$", InSchema: true, StatusCode: 0,
 		ResponseModel: "MentalModelResponse", BodyModel: "", Query: []string{"detail"}, PathParams: []string{"bank_id", "mental_model_id"},
