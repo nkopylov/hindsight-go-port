@@ -2,6 +2,8 @@ module github.com/nkopylov/hindsight-go-port
 
 go 1.26.0
 
+toolchain go1.26.12
+
 ignore (
 	./reference
 	./runs
