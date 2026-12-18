@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "41 4 * * 1"
 
 permissions:
   contents: read
@@ -15,6 +17,7 @@ concurrency:
 jobs:
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7
@@ -22,7 +25,7 @@ jobs:
           go-version-file: go.mod
       - name: gofmt
         run: |
-          out=$(gofmt -l $(git ls-files '*.go'))
+          out=$(git ls-files -z '*.go' | xargs -0 gofmt -l)
           [ -z "$out" ] || { echo "gofmt needed:"; echo "$out"; exit 1; }
       - name: go mod tidy
         run: go mod tidy -diff
@@ -30,26 +33,64 @@ jobs:
       - uses: golangci/golangci-lint-action@v9
         with:
           version: v2.15.0
-      - name: shellcheck (deploy kit)
-        run: shellcheck -S warning $(git ls-files 'deploy/*.sh' 'deploy/**/*.sh')
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+      - name: shellcheck
+        run: git ls-files -z '*.sh' | xargs -0 shellcheck -S warning
+      - name: actionlint
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
       - uses: goreleaser/goreleaser-action@v7
         with:
           version: "~> v2"
           args: check
 
-  test:
+  test-shard:
+    name: test ${{ matrix.shard }}/3
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
     steps:
       - uses: actions/checkout@v7
         with:
           submodules: true
       - uses: ./.github/actions/setup-ref
-      - run: go build ./...
-      - run: go test -race -count=1 ./...
+        with:
+          go-cache: false
+      # The race build cache of each shard; setup-go's own cache is saved by whichever job ends first.
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: go-race-${{ runner.os }}-${{ hashFiles('go.sum') }}-${{ matrix.shard }}-${{ github.sha }}
+          restore-keys: go-race-${{ runner.os }}-${{ hashFiles('go.sum') }}-${{ matrix.shard }}-
+      - name: go test -race
+        run: |
+          mapfile -t pkgs < <(scripts/ci/test-shard.sh ${{ matrix.shard }} 3)
+          [ ${#pkgs[@]} -gt 0 ]
+          go test -race -count=1 "${pkgs[@]}"
+      - if: github.event_name == 'push'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: go-race-${{ runner.os }}-${{ hashFiles('go.sum') }}-${{ matrix.shard }}-${{ github.sha }}
+
+  # The required check: every shard passed.
+  test:
+    if: always()
+    needs: test-shard
+    runs-on: ubuntu-latest
+    steps:
+      - run: '[ "${{ needs.test-shard.result }}" = success ]'
 
   docs:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:

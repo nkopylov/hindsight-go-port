@@ -254,7 +254,8 @@ The Python original runs next to the Go code in the test harness; recorded answe
 - **Gates.** Each phase closes on a gate script that runs all of the above twice from a clean tree and writes an
   evidence bundle (`out/evidence/`). Reports: [`docs/reports/`](docs/reports).
 
-CI runs lint, unit tests with the race detector, and the documentation checks. The gates need the Python reference
+CI runs lint (gofmt, vet, golangci-lint, govulncheck, shellcheck, actionlint), unit tests with the race detector, and the
+documentation checks. The gates need the Python reference
 environment and run locally; see [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## How parity will be kept
