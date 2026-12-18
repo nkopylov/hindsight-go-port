@@ -3,6 +3,10 @@
 package handlers
 
 import (
+	"fmt"
+	"net/url"
+	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -78,5 +82,152 @@ func TestOperationsReportStartAndEnd(t *testing.T) {
 	_, one = r.do("GET", "/v1/default/banks/"+bank+"/operations/"+parent.String(), nil)
 	if !at(one["started_at"]).Equal(claimed.Add(2 * time.Minute)) {
 		t.Errorf("parent single read: %v", one)
+	}
+}
+
+// bankWithTies is test_document_list_cursor.py's fixture: nine documents in groups of three that
+// share both timestamps, so only id orders a group.
+func bankWithTies(t *testing.T) (*webhookRig, string) {
+	r, bank := newCatchupRig(t)
+	base := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	for i := range 9 {
+		at := base.Add(-time.Duration(i/3) * time.Minute)
+		r.exec(`INSERT INTO `+fq.StoreTableExplicit("documents", webhookTenant)+` (id, bank_id, original_text, content_hash, created_at, updated_at)
+			VALUES ($1, $2, 'text', $1, $3, $3)`, fmt.Sprintf("doc-%d", i), bank, at)
+	}
+	return r, bank
+}
+
+func docWalk(t *testing.T, r *webhookRig, bank string, params url.Values, between func()) []map[string]any {
+	t.Helper()
+	var pages []map[string]any
+	cursor := ""
+	for {
+		q := url.Values{"limit": {"2"}}
+		for k, v := range params {
+			q[k] = v
+		}
+		if cursor != "" {
+			q.Set("cursor", cursor)
+		}
+		st, body := r.do("GET", "/v1/default/banks/"+bank+"/documents?"+q.Encode(), nil)
+		if st != 200 {
+			t.Fatalf("page %d: %d %v", len(pages), st, body)
+		}
+		pages = append(pages, body)
+		next, _ := body["next_cursor"].(string)
+		if next == "" {
+			return pages
+		}
+		cursor = next
+		if between != nil {
+			between()
+		}
+	}
+}
+
+func docOrder(t *testing.T, r *webhookRig, bank string, params url.Values) []string {
+	t.Helper()
+	q := url.Values{"limit": {"100"}}
+	for k, v := range params {
+		q[k] = v
+	}
+	_, body := r.do("GET", "/v1/default/banks/"+bank+"/documents?"+q.Encode(), nil)
+	return itemIDs(body)
+}
+
+func walkIDs(pages []map[string]any) []string {
+	var out []string
+	for _, p := range pages {
+		out = append(out, itemIDs(p)...)
+	}
+	return out
+}
+
+// Upstream test_document_list_cursor.py (f913d3434).
+func TestDocumentListCursor(t *testing.T) {
+	r, bank := bankWithTies(t)
+	t.Run("walk returns every document once in listing order", func(t *testing.T) {
+		pages := docWalk(t, r, bank, nil, nil)
+		ids := walkIDs(pages)
+		if !slices.Equal(ids, docOrder(t, r, bank, nil)) || len(ids) != 9 {
+			t.Fatalf("walk %v", ids)
+		}
+		for _, p := range pages {
+			if p["total"] != float64(9) {
+				t.Errorf("total %v", p["total"])
+			}
+		}
+		if pages[len(pages)-1]["next_cursor"] != nil {
+			t.Errorf("last page cursor %v", pages[len(pages)-1]["next_cursor"])
+		}
+	})
+	t.Run("walk follows a time window", func(t *testing.T) {
+		w := url.Values{"time_field": {"created_at"}, "start_date": {"2025-01-01T00:00:00Z"}}
+		if got, want := walkIDs(docWalk(t, r, bank, w, nil)), docOrder(t, r, bank, w); !slices.Equal(got, want) {
+			t.Fatalf("walk %v, offset order %v", got, want)
+		}
+	})
+	t.Run("cursor we did not issue is a 400", func(t *testing.T) {
+		for _, c := range []string{"not-a-cursor", "eyJzZXJ2ZWQiOiAxfQ==",
+			"eyJzZXJ2ZWQiOiAtNSwgInRvdGFsIjogOSwgImFmdGVyIjogWyIyMDI2LTAxLTAxVDAwOjAwOjAwKzAwOjAwIiwgIjIwMjYtMDEtMDFUMDA6MDA6MDArMDA6MDAiLCAiZG9jLTAiXX0="} {
+			st, body := r.do("GET", "/v1/default/banks/"+bank+"/documents?"+url.Values{"cursor": {c}}.Encode(), nil)
+			if d, _ := body["detail"].(string); st != 400 || !strings.Contains(d, "cursor") {
+				t.Errorf("%s: %d %v", c, st, body)
+			}
+		}
+	})
+	t.Run("cursor and offset together is a 400", func(t *testing.T) {
+		_, first := r.do("GET", "/v1/default/banks/"+bank+"/documents?limit=2", nil)
+		q := url.Values{"limit": {"2"}, "offset": {"2"}, "cursor": {first["next_cursor"].(string)}}
+		if st, body := r.do("GET", "/v1/default/banks/"+bank+"/documents?"+q.Encode(), nil); st != 400 {
+			t.Errorf("%d %v", st, body)
+		}
+	})
+	t.Run("cursor from another ordering is a 400", func(t *testing.T) {
+		_, windowed := r.do("GET", "/v1/default/banks/"+bank+"/documents?limit=2&time_field=created_at", nil)
+		q := url.Values{"limit": {"2"}, "cursor": {windowed["next_cursor"].(string)}}
+		st, body := r.do("GET", "/v1/default/banks/"+bank+"/documents?"+q.Encode(), nil)
+		if d, _ := body["detail"].(string); st != 400 || !strings.Contains(d, "time_field") {
+			t.Errorf("%d %v", st, body)
+		}
+	})
+	t.Run("a document deleted behind the cursor does not skip a live one", func(t *testing.T) {
+		r, bank := bankWithTies(t)
+		expected := docOrder(t, r, bank, nil)
+		deleted := false
+		pages := docWalk(t, r, bank, nil, func() {
+			if !deleted {
+				deleted = true
+				r.exec(`DELETE FROM `+fq.StoreTableExplicit("documents", webhookTenant)+` WHERE bank_id = $1 AND id = $2`, bank, expected[0])
+			}
+		})
+		if got := walkIDs(pages); !slices.Equal(got, expected) {
+			t.Fatalf("walk %v, want %v", got, expected)
+		}
+	})
+}
+
+// Upstream test_list_documents.py::test_list_documents_tag_groups (a8778f4a7).
+func TestListDocumentsTagGroups(t *testing.T) {
+	r, bank := newCatchupRig(t)
+	for id, tags := range map[string]string{"reviewed-a": "{reviewed,user:x,topic:a}", "mine-b": "{user:me,topic:b}",
+		"reviewed-c": "{reviewed,topic:c}", "other-a": "{user:x,topic:a}"} {
+		r.exec(`INSERT INTO `+fq.StoreTableExplicit("documents", webhookTenant)+` (id, bank_id, original_text, content_hash, tags)
+			VALUES ($1, $2, 'text', $1, $3::varchar[])`, id, bank, tags)
+	}
+	groups := `[{"tags": ["reviewed", "user:me"], "match": "any_strict"}, {"tags": ["topic:a", "topic:b"], "match": "any_strict"}]`
+	path := "/v1/default/banks/" + bank + "/documents?"
+	st, body := r.do("GET", path+url.Values{"tag_groups": {groups}}.Encode(), nil)
+	got := itemIDs(body)
+	slices.Sort(got)
+	if st != 200 || !slices.Equal(got, []string{"mine-b", "reviewed-a"}) || body["total"] != float64(2) {
+		t.Fatalf("%d %v", st, body)
+	}
+	if st, body := r.do("GET", path+url.Values{"tag_groups": {groups}, "tags": {"reviewed"}}.Encode(), nil); st != 400 {
+		t.Errorf("with tags: %d %v", st, body)
+	}
+	if st, body := r.do("GET", path+url.Values{"tag_groups": {"not json"}}.Encode(), nil); st != 400 {
+		t.Errorf("not json: %d %v", st, body)
 	}
 }

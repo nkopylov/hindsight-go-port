@@ -23,6 +23,8 @@ type Service struct {
 	store *pg.Store
 	// FlushTraces, when set, writes the process's buffered llm_requests rows.
 	FlushTraces func()
+	// ResolveTagGroups, when set, resolves the fuzzy leaves of a list's tag_groups.
+	ResolveTagGroups func(ctx context.Context, bankID string, groups []tags.Group) ([]tags.Group, error)
 }
 
 func New(e *engine.Engine, b *banks.Service) *Service {
@@ -100,10 +102,12 @@ type ListQuery struct {
 	SearchQuery *string
 	Tags        []string
 	TagsMatch   tags.Match
+	Groups      []tags.Group
 	TimeField   *string
 	Start, End  *time.Time
 	Limit       int64
 	Offset      *big.Int
+	Cursor      *string
 }
 
 // ListItem is one row of the documents list.
@@ -121,6 +125,7 @@ type List struct {
 	Items           []ListItem
 	Total           int64
 	TotalIsEstimate bool
+	NextCursor      *string
 }
 
 // List is a page of the bank's documents, most recently written first.
@@ -132,8 +137,23 @@ func (s *Service) List(ctx context.Context, rc *engine.RequestContext, q ListQue
 	if err := s.banks.RequireBankExists(ctx, q.BankID); err != nil {
 		return nil, err
 	}
+	groups := q.Groups
+	if s.ResolveTagGroups != nil {
+		if groups, err = s.ResolveTagGroups(ctx, q.BankID, groups); err != nil {
+			return nil, asEngineError(err)
+		}
+	}
 	if err := pg.ValidateTimeWindow(q.TimeField, q.Start, q.End, pg.DocumentTimeFields); err != nil {
 		return nil, asEngineError(err)
+	}
+	var cursor *pg.DocumentCursor
+	if q.Cursor != nil && *q.Cursor != "" {
+		if q.Offset != nil && q.Offset.Sign() != 0 {
+			return nil, &engine.ErrValue{Msg: "Pass either cursor or offset, not both"}
+		}
+		if cursor, err = pg.DecodeDocumentCursor(*q.Cursor); err != nil {
+			return nil, asEngineError(err)
+		}
 	}
 	c, err := s.acquire(ctx)
 	if err != nil {
@@ -141,7 +161,7 @@ func (s *Service) List(ctx context.Context, rc *engine.RequestContext, q ListQue
 	}
 	defer c.Release()
 	pq := pg.DocumentsPageQuery{BankID: q.BankID, SearchQuery: q.SearchQuery, Tags: q.Tags, TagsMatch: q.TagsMatch,
-		TimeField: q.TimeField, Start: q.Start, End: q.End, Limit: q.Limit}
+		Groups: groups, TimeField: q.TimeField, Start: q.Start, End: q.End, Limit: q.Limit, Cursor: cursor}
 	if q.Offset != nil && q.Offset.IsInt64() {
 		pq.Offset = q.Offset.Int64()
 	} else if q.Offset != nil {
@@ -151,7 +171,7 @@ func (s *Service) List(ctx context.Context, rc *engine.RequestContext, q ListQue
 	if err != nil {
 		return nil, asEngineError(err)
 	}
-	out := &List{Total: page.Total, TotalIsEstimate: page.TotalIsEstimate, Items: make([]ListItem, 0, len(page.Rows))}
+	out := &List{Total: page.Total, TotalIsEstimate: page.TotalIsEstimate, NextCursor: page.NextCursor, Items: make([]ListItem, 0, len(page.Rows))}
 	for _, r := range page.Rows {
 		rp, err := retainParams(r.Get("retain_params"))
 		if err != nil {

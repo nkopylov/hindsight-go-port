@@ -65,7 +65,7 @@ func (b *Engine) ListDocuments(ctx context.Context, rc *engine.RequestContext, b
 			"retain_params", object(d.RetainParams), "document_metadata", object(d.DocumentMetadata),
 			"tags", list(d.Tags), "matched_fields", list(d.MatchedFields))
 	}
-	return om("items", items, "total", l.Total, "limit", limit, "offset", offset, "total_is_estimate", l.TotalIsEstimate), nil
+	return om("items", items, "total", l.Total, "limit", limit, "offset", offset, "total_is_estimate", l.TotalIsEstimate, "next_cursor", opt(l.NextCursor)), nil
 }
 
 func (b *Engine) GetDocument(ctx context.Context, rc *engine.RequestContext, documentID, bankID string) (*pyjson.OrderedMap, error) {
