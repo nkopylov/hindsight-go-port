@@ -1,0 +1,53 @@
+name: Linux platform
+
+# The platform-sensitive part of the gates on linux/amd64, the production platform, with public inputs only.
+# TLA+, the large oracle runs and the private gates run locally (CONTRIBUTING.md).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"
+  pull_request:
+    paths:
+      - .github/workflows/linux-platform.yml
+      - .github/actions/setup-ref/**
+      - scripts/harness/linux-platform.sh
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-platform-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [http, recall, replay-p5a, replay-p5b, replay-p4, fleet-oracle]
+    env:
+      TZ: UTC
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup-ref
+      - name: system-test suite venv
+        run: scripts/harness/setup-systest.sh
+      - name: ${{ matrix.part }}
+        run: scripts/harness/linux-platform.sh ${{ matrix.part }}
+      - name: logs
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: linux-platform-${{ matrix.part }}
+          path: |
+            runs/linux-platform/${{ matrix.part }}
+            !**/pgdata/**
+            !**/pg/**
+            !**/*.dump
+          retention-days: 14
+          if-no-files-found: ignore
