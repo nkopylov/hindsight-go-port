@@ -1795,7 +1795,7 @@
   {
    "body_form": false,
    "dependant": {
-    "call": "hindsight_api.knowledge.routes.build_router.<locals>.get_document",
+    "call": "hindsight_api.knowledge.routes.build_router.<locals>.get_file",
     "deps": [
      {
       "call": "hindsight_api.knowledge.routes._require_enabled",
@@ -1887,8 +1887,228 @@
    "methods": [
     "GET"
    ],
+   "name": "get_file",
+   "path": "/v1/default/knowledge-banks/{bank_id}/documents/{document_id:path}/file",
+   "path_params": [],
+   "reports_unknown": false
+  },
+  {
+   "body_form": false,
+   "dependant": {
+    "call": "hindsight_api.knowledge.routes.build_router.<locals>.get_passage_media",
+    "deps": [
+     {
+      "call": "hindsight_api.knowledge.routes._require_enabled",
+      "deps": [],
+      "params": []
+     },
+     {
+      "call": "hindsight_api.api.http._register_routes.<locals>.get_request_context",
+      "deps": [],
+      "params": [
+       {
+        "aliases": [
+         [
+          "authorization",
+          "authorization"
+         ]
+        ],
+        "default": null,
+        "embed": false,
+        "file": false,
+        "form": false,
+        "in": "header",
+        "name": "authorization",
+        "required": false,
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "sequence": false,
+        "validate_default": false
+       }
+      ]
+     }
+    ],
+    "params": [
+     {
+      "aliases": [
+       [
+        "bank_id",
+        "bank_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "bank_id",
+      "required": true,
+      "schema": {
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "document_id",
+        "document_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "document_id",
+      "required": true,
+      "schema": {
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "index",
+        "index"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "index",
+      "required": true,
+      "schema": {
+       "type": "int"
+      },
+      "sequence": false,
+      "validate_default": false
+     }
+    ]
+   },
+   "embed_body": false,
+   "has_body": false,
+   "index": 16,
+   "known_body": null,
+   "known_query": [],
+   "methods": [
+    "GET"
+   ],
+   "name": "get_passage_media",
+   "path": "/v1/default/knowledge-banks/{bank_id}/documents/{document_id:path}/passages/{index}/media",
+   "path_params": [],
+   "reports_unknown": false
+  },
+  {
+   "body_form": false,
+   "dependant": {
+    "call": "hindsight_api.knowledge.routes.build_router.<locals>.get_document",
+    "deps": [
+     {
+      "call": "hindsight_api.knowledge.routes._require_enabled",
+      "deps": [],
+      "params": []
+     },
+     {
+      "call": "hindsight_api.api.http._register_routes.<locals>.get_request_context",
+      "deps": [],
+      "params": [
+       {
+        "aliases": [
+         [
+          "authorization",
+          "authorization"
+         ]
+        ],
+        "default": null,
+        "embed": false,
+        "file": false,
+        "form": false,
+        "in": "header",
+        "name": "authorization",
+        "required": false,
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "sequence": false,
+        "validate_default": false
+       }
+      ]
+     }
+    ],
+    "params": [
+     {
+      "aliases": [
+       [
+        "bank_id",
+        "bank_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "bank_id",
+      "required": true,
+      "schema": {
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "document_id",
+        "document_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "document_id",
+      "required": true,
+      "schema": {
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     }
+    ]
+   },
+   "embed_body": false,
+   "has_body": false,
+   "index": 17,
+   "known_body": null,
+   "known_query": [],
+   "methods": [
+    "GET"
+   ],
    "name": "get_document",
-   "path": "/v1/default/knowledge-banks/{bank_id}/documents/{document_id}",
+   "path": "/v1/default/knowledge-banks/{bank_id}/documents/{document_id:path}",
    "path_params": [],
    "reports_unknown": false
   },
@@ -1981,14 +2201,14 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 16,
+   "index": 18,
    "known_body": null,
    "known_query": [],
    "methods": [
     "DELETE"
    ],
    "name": "delete_document",
-   "path": "/v1/default/knowledge-banks/{bank_id}/documents/{document_id}",
+   "path": "/v1/default/knowledge-banks/{bank_id}/documents/{document_id:path}",
    "path_params": [],
    "reports_unknown": false
   },
@@ -2197,7 +2417,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 17,
+   "index": 19,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -2321,7 +2541,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 18,
+   "index": 20,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -2421,7 +2641,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 19,
+   "index": 21,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -2521,7 +2741,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 20,
+   "index": 22,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -2621,7 +2841,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 21,
+   "index": 23,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -2786,7 +3006,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 22,
+   "index": 24,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -2794,226 +3014,6 @@
    ],
    "name": "list_tags",
    "path": "/v1/default/knowledge-banks/{bank_id}/tags",
-   "path_params": [],
-   "reports_unknown": false
-  },
-  {
-   "body_form": false,
-   "dependant": {
-    "call": "hindsight_api.knowledge.routes.build_router.<locals>.get_file",
-    "deps": [
-     {
-      "call": "hindsight_api.knowledge.routes._require_enabled",
-      "deps": [],
-      "params": []
-     },
-     {
-      "call": "hindsight_api.api.http._register_routes.<locals>.get_request_context",
-      "deps": [],
-      "params": [
-       {
-        "aliases": [
-         [
-          "authorization",
-          "authorization"
-         ]
-        ],
-        "default": null,
-        "embed": false,
-        "file": false,
-        "form": false,
-        "in": "header",
-        "name": "authorization",
-        "required": false,
-        "schema": {
-         "default": null,
-         "schema": {
-          "schema": {
-           "type": "str"
-          },
-          "type": "nullable"
-         },
-         "type": "default"
-        },
-        "sequence": false,
-        "validate_default": false
-       }
-      ]
-     }
-    ],
-    "params": [
-     {
-      "aliases": [
-       [
-        "bank_id",
-        "bank_id"
-       ]
-      ],
-      "default": null,
-      "embed": false,
-      "file": false,
-      "form": false,
-      "in": "path",
-      "name": "bank_id",
-      "required": true,
-      "schema": {
-       "type": "str"
-      },
-      "sequence": false,
-      "validate_default": false
-     },
-     {
-      "aliases": [
-       [
-        "document_id",
-        "document_id"
-       ]
-      ],
-      "default": null,
-      "embed": false,
-      "file": false,
-      "form": false,
-      "in": "path",
-      "name": "document_id",
-      "required": true,
-      "schema": {
-       "type": "str"
-      },
-      "sequence": false,
-      "validate_default": false
-     }
-    ]
-   },
-   "embed_body": false,
-   "has_body": false,
-   "index": 23,
-   "known_body": null,
-   "known_query": [],
-   "methods": [
-    "GET"
-   ],
-   "name": "get_file",
-   "path": "/v1/default/knowledge-banks/{bank_id}/documents/{document_id}/file",
-   "path_params": [],
-   "reports_unknown": false
-  },
-  {
-   "body_form": false,
-   "dependant": {
-    "call": "hindsight_api.knowledge.routes.build_router.<locals>.get_passage_media",
-    "deps": [
-     {
-      "call": "hindsight_api.knowledge.routes._require_enabled",
-      "deps": [],
-      "params": []
-     },
-     {
-      "call": "hindsight_api.api.http._register_routes.<locals>.get_request_context",
-      "deps": [],
-      "params": [
-       {
-        "aliases": [
-         [
-          "authorization",
-          "authorization"
-         ]
-        ],
-        "default": null,
-        "embed": false,
-        "file": false,
-        "form": false,
-        "in": "header",
-        "name": "authorization",
-        "required": false,
-        "schema": {
-         "default": null,
-         "schema": {
-          "schema": {
-           "type": "str"
-          },
-          "type": "nullable"
-         },
-         "type": "default"
-        },
-        "sequence": false,
-        "validate_default": false
-       }
-      ]
-     }
-    ],
-    "params": [
-     {
-      "aliases": [
-       [
-        "bank_id",
-        "bank_id"
-       ]
-      ],
-      "default": null,
-      "embed": false,
-      "file": false,
-      "form": false,
-      "in": "path",
-      "name": "bank_id",
-      "required": true,
-      "schema": {
-       "type": "str"
-      },
-      "sequence": false,
-      "validate_default": false
-     },
-     {
-      "aliases": [
-       [
-        "document_id",
-        "document_id"
-       ]
-      ],
-      "default": null,
-      "embed": false,
-      "file": false,
-      "form": false,
-      "in": "path",
-      "name": "document_id",
-      "required": true,
-      "schema": {
-       "type": "str"
-      },
-      "sequence": false,
-      "validate_default": false
-     },
-     {
-      "aliases": [
-       [
-        "index",
-        "index"
-       ]
-      ],
-      "default": null,
-      "embed": false,
-      "file": false,
-      "form": false,
-      "in": "path",
-      "name": "index",
-      "required": true,
-      "schema": {
-       "type": "int"
-      },
-      "sequence": false,
-      "validate_default": false
-     }
-    ]
-   },
-   "embed_body": false,
-   "has_body": false,
-   "index": 24,
-   "known_body": null,
-   "known_query": [],
-   "methods": [
-    "GET"
-   ],
-   "name": "get_passage_media",
-   "path": "/v1/default/knowledge-banks/{bank_id}/documents/{document_id}/passages/{index}/media",
    "path_params": [],
    "reports_unknown": false
   },
@@ -5127,6 +5127,273 @@
   {
    "body_form": false,
    "dependant": {
+    "body": [
+     {
+      "aliases": [
+       [
+        "request",
+        "request"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "body",
+      "name": "request",
+      "param_model": true,
+      "required": true,
+      "schema": {
+       "cls": "GetMemoryUnitsRequest",
+       "config": {
+        "title": "GetMemoryUnitsRequest"
+       },
+       "ref": "hindsight_api.api.http.GetMemoryUnitsRequest",
+       "schema": {
+        "fields": [
+         {
+          "name": "ids",
+          "schema": {
+           "items_schema": {
+            "type": "str"
+           },
+           "max_length": 100,
+           "min_length": 1,
+           "type": "list"
+          },
+          "type": "model-field"
+         }
+        ],
+        "model_name": "GetMemoryUnitsRequest",
+        "type": "model-fields"
+       },
+       "type": "model"
+      },
+      "sequence": false,
+      "validate_default": false
+     }
+    ],
+    "call": "hindsight_api.api.http._register_routes.<locals>.api_get_memories",
+    "deps": [
+     {
+      "call": "hindsight_api.api.http._register_routes.<locals>.get_request_context",
+      "deps": [],
+      "params": [
+       {
+        "aliases": [
+         [
+          "authorization",
+          "authorization"
+         ]
+        ],
+        "default": null,
+        "embed": false,
+        "file": false,
+        "form": false,
+        "in": "header",
+        "name": "authorization",
+        "required": false,
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "sequence": false,
+        "validate_default": false
+       }
+      ]
+     }
+    ],
+    "params": [
+     {
+      "aliases": [
+       [
+        "bank_id",
+        "bank_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "bank_id",
+      "required": true,
+      "schema": {
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     }
+    ],
+    "single_body": true
+   },
+   "embed_body": false,
+   "has_body": true,
+   "index": 36,
+   "known_body": [
+    "ids"
+   ],
+   "known_query": [],
+   "methods": [
+    "POST"
+   ],
+   "name": "api_get_memories",
+   "path": "/v1/default/banks/{bank_id}/memories/get",
+   "path_params": [
+    "bank_id"
+   ],
+   "reports_unknown": true
+  },
+  {
+   "body_form": false,
+   "dependant": {
+    "body": [
+     {
+      "aliases": [
+       [
+        "request",
+        "request"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "body",
+      "name": "request",
+      "param_model": true,
+      "required": true,
+      "schema": {
+       "cls": "InvalidateMemoriesRequest",
+       "config": {
+        "title": "InvalidateMemoriesRequest"
+       },
+       "ref": "hindsight_api.api.http.InvalidateMemoriesRequest",
+       "schema": {
+        "fields": [
+         {
+          "name": "memory_ids",
+          "schema": {
+           "items_schema": {
+            "type": "str"
+           },
+           "max_length": 1000,
+           "min_length": 1,
+           "type": "list"
+          },
+          "type": "model-field"
+         },
+         {
+          "name": "reason",
+          "schema": {
+           "default": null,
+           "schema": {
+            "schema": {
+             "type": "str"
+            },
+            "type": "nullable"
+           },
+           "type": "default"
+          },
+          "type": "model-field"
+         }
+        ],
+        "model_name": "InvalidateMemoriesRequest",
+        "type": "model-fields"
+       },
+       "type": "model"
+      },
+      "sequence": false,
+      "validate_default": false
+     }
+    ],
+    "call": "hindsight_api.api.http._register_routes.<locals>.api_invalidate_memories",
+    "deps": [
+     {
+      "call": "hindsight_api.api.http._register_routes.<locals>.get_request_context",
+      "deps": [],
+      "params": [
+       {
+        "aliases": [
+         [
+          "authorization",
+          "authorization"
+         ]
+        ],
+        "default": null,
+        "embed": false,
+        "file": false,
+        "form": false,
+        "in": "header",
+        "name": "authorization",
+        "required": false,
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "sequence": false,
+        "validate_default": false
+       }
+      ]
+     }
+    ],
+    "params": [
+     {
+      "aliases": [
+       [
+        "bank_id",
+        "bank_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "bank_id",
+      "required": true,
+      "schema": {
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     }
+    ],
+    "single_body": true
+   },
+   "embed_body": false,
+   "has_body": true,
+   "index": 37,
+   "known_body": [
+    "memory_ids",
+    "reason"
+   ],
+   "known_query": [],
+   "methods": [
+    "POST"
+   ],
+   "name": "api_invalidate_memories",
+   "path": "/v1/default/banks/{bank_id}/memories/invalidate",
+   "path_params": [
+    "bank_id"
+   ],
+   "reports_unknown": true
+  },
+  {
+   "body_form": false,
+   "dependant": {
     "call": "hindsight_api.api.http._register_routes.<locals>.api_get_memory",
     "deps": [
      {
@@ -5208,7 +5475,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 36,
+   "index": 38,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -5488,7 +5755,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 37,
+   "index": 39,
    "known_body": [
     "context",
     "entities",
@@ -5597,7 +5864,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 38,
+   "index": 40,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -6304,7 +6571,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 39,
+   "index": 41,
    "known_body": [
     "budget",
     "include",
@@ -6721,6 +6988,17 @@
               "type": "default"
              },
              "type": "model-field"
+            },
+            {
+             "name": "abstain",
+             "schema": {
+              "default": false,
+              "schema": {
+               "type": "bool"
+              },
+              "type": "default"
+             },
+             "type": "model-field"
             }
            ],
            "model_name": "ReflectRequest",
@@ -6865,8 +7143,9 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 40,
+   "index": 42,
    "known_body": [
+    "abstain",
     "apply_all_directives",
     "budget",
     "context",
@@ -7024,7 +7303,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 41,
+   "index": 43,
    "known_body": null,
    "known_query": [
     "limit",
@@ -7127,7 +7406,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 42,
+   "index": 44,
    "known_body": null,
    "known_query": [
     "refresh"
@@ -7206,7 +7485,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 43,
+   "index": 45,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -7331,7 +7610,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 44,
+   "index": 46,
    "known_body": null,
    "known_query": [
     "period",
@@ -7342,6 +7621,128 @@
    ],
    "name": "api_memories_timeseries",
    "path": "/v1/default/banks/{bank_id}/stats/memories-timeseries",
+   "path_params": [
+    "bank_id"
+   ],
+   "reports_unknown": true
+  },
+  {
+   "body_form": false,
+   "dependant": {
+    "call": "hindsight_api.api.http._register_routes.<locals>.api_stats_summary",
+    "deps": [
+     {
+      "call": "hindsight_api.api.http._register_routes.<locals>.get_request_context",
+      "deps": [],
+      "params": [
+       {
+        "aliases": [
+         [
+          "authorization",
+          "authorization"
+         ]
+        ],
+        "default": null,
+        "embed": false,
+        "file": false,
+        "form": false,
+        "in": "header",
+        "name": "authorization",
+        "required": false,
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "sequence": false,
+        "validate_default": false
+       }
+      ]
+     }
+    ],
+    "params": [
+     {
+      "aliases": [
+       [
+        "bank_id",
+        "bank_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "bank_id",
+      "required": true,
+      "schema": {
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "start_date",
+        "start_date"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "start_date",
+      "required": true,
+      "schema": {
+       "microseconds_precision": "truncate",
+       "type": "datetime"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "end_date",
+        "end_date"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "end_date",
+      "required": true,
+      "schema": {
+       "microseconds_precision": "truncate",
+       "type": "datetime"
+      },
+      "sequence": false,
+      "validate_default": false
+     }
+    ]
+   },
+   "embed_body": false,
+   "has_body": false,
+   "index": 47,
+   "known_body": null,
+   "known_query": [
+    "end_date",
+    "start_date"
+   ],
+   "methods": [
+    "GET"
+   ],
+   "name": "api_stats_summary",
+   "path": "/v1/default/banks/{bank_id}/stats/summary",
    "path_params": [
     "bank_id"
    ],
@@ -7557,7 +7958,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 45,
+   "index": 48,
    "known_body": null,
    "known_query": [
     "limit",
@@ -7728,7 +8129,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 46,
+   "index": 49,
    "known_body": null,
    "known_query": [
     "tag_groups",
@@ -7954,7 +8355,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 47,
+   "index": 50,
    "known_body": null,
    "known_query": [
     "limit",
@@ -8145,7 +8546,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 48,
+   "index": 51,
    "known_body": null,
    "known_query": [
     "tag_groups",
@@ -8247,7 +8648,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 49,
+   "index": 52,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -8398,6 +8799,7 @@
        "default": "metadata",
        "schema": {
         "expected": [
+         "basic",
          "metadata",
          "content",
          "full"
@@ -8519,7 +8921,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 50,
+   "index": 53,
    "known_body": null,
    "known_query": [
     "detail",
@@ -8536,6 +8938,271 @@
    ],
    "name": "api_list_mental_models",
    "path": "/v1/default/banks/{bank_id}/mental-models",
+   "path_params": [
+    "bank_id"
+   ],
+   "reports_unknown": true
+  },
+  {
+   "body_form": false,
+   "dependant": {
+    "call": "hindsight_api.api.http._register_routes.<locals>.api_search_mental_models",
+    "deps": [
+     {
+      "call": "hindsight_api.api.http._page_tag_filter",
+      "deps": [],
+      "params": [
+       {
+        "aliases": [
+         [
+          "tags",
+          "tags"
+         ]
+        ],
+        "default": null,
+        "embed": false,
+        "file": false,
+        "form": false,
+        "in": "query",
+        "name": "tags",
+        "required": false,
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "items_schema": {
+            "type": "str"
+           },
+           "type": "list"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "sequence": true,
+        "validate_default": false
+       },
+       {
+        "aliases": [
+         [
+          "tags_match",
+          "tags_match"
+         ]
+        ],
+        "default": "any",
+        "embed": false,
+        "file": false,
+        "form": false,
+        "in": "query",
+        "name": "tags_match",
+        "required": false,
+        "schema": {
+         "default": "any",
+         "schema": {
+          "expected": [
+           "any",
+           "all",
+           "any_strict",
+           "all_strict",
+           "exact"
+          ],
+          "type": "literal"
+         },
+         "type": "default"
+        },
+        "sequence": false,
+        "validate_default": false
+       },
+       {
+        "aliases": [
+         [
+          "tag_groups",
+          "tag_groups"
+         ]
+        ],
+        "default": null,
+        "embed": false,
+        "file": false,
+        "form": false,
+        "in": "query",
+        "name": "tag_groups",
+        "required": false,
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "sequence": false,
+        "validate_default": false
+       }
+      ]
+     },
+     {
+      "call": "hindsight_api.api.http._page_min_scores",
+      "deps": [],
+      "params": [
+       {
+        "aliases": [
+         [
+          "min_scores",
+          "min_scores"
+         ]
+        ],
+        "default": null,
+        "embed": false,
+        "file": false,
+        "form": false,
+        "in": "query",
+        "name": "min_scores",
+        "required": false,
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "sequence": false,
+        "validate_default": false
+       }
+      ]
+     },
+     {
+      "call": "hindsight_api.api.http._register_routes.<locals>.get_request_context",
+      "deps": [],
+      "params": [
+       {
+        "aliases": [
+         [
+          "authorization",
+          "authorization"
+         ]
+        ],
+        "default": null,
+        "embed": false,
+        "file": false,
+        "form": false,
+        "in": "header",
+        "name": "authorization",
+        "required": false,
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "sequence": false,
+        "validate_default": false
+       }
+      ]
+     }
+    ],
+    "params": [
+     {
+      "aliases": [
+       [
+        "bank_id",
+        "bank_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "bank_id",
+      "required": true,
+      "schema": {
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "q",
+        "q"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "q",
+      "required": true,
+      "schema": {
+       "min_length": 1,
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "limit",
+        "limit"
+       ]
+      ],
+      "default": 10,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 10,
+       "schema": {
+        "function": {
+         "cap": 50,
+         "name": "hindsight_api.pagination.trim_to.<locals>.<lambda>",
+         "type": "no-info"
+        },
+        "schema": {
+         "ge": 1,
+         "type": "int"
+        },
+        "type": "function-after"
+       },
+       "type": "default"
+      },
+      "sequence": false,
+      "validate_default": false
+     }
+    ]
+   },
+   "embed_body": false,
+   "has_body": false,
+   "index": 54,
+   "known_body": null,
+   "known_query": [
+    "limit",
+    "min_scores",
+    "q",
+    "tag_groups",
+    "tags",
+    "tags_match"
+   ],
+   "methods": [
+    "GET"
+   ],
+   "name": "api_search_mental_models",
+   "path": "/v1/default/banks/{bank_id}/mental-models/search",
    "path_params": [
     "bank_id"
    ],
@@ -8639,6 +9306,7 @@
        "default": "full",
        "schema": {
         "expected": [
+         "basic",
          "metadata",
          "content",
          "full"
@@ -8654,7 +9322,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 51,
+   "index": 55,
    "known_body": null,
    "known_query": [
     "detail"
@@ -8754,7 +9422,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 52,
+   "index": 56,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -9366,7 +10034,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 53,
+   "index": 57,
    "known_body": [
     "id",
     "max_tokens",
@@ -9588,7 +10256,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 54,
+   "index": 58,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -9746,7 +10414,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 55,
+   "index": 59,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -9844,7 +10512,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 56,
+   "index": 60,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -10416,7 +11084,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 57,
+   "index": 61,
    "known_body": [
     "max_tokens",
     "name",
@@ -10520,7 +11188,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 58,
+   "index": 62,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -10687,14 +11355,43 @@
       },
       "sequence": false,
       "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "detail",
+        "detail"
+       ]
+      ],
+      "default": "metadata",
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "default": "metadata",
+       "schema": {
+        "expected": [
+         "basic",
+         "metadata"
+        ],
+        "type": "literal"
+       },
+       "type": "default"
+      },
+      "sequence": false,
+      "validate_default": false
      }
     ]
    },
    "embed_body": false,
    "has_body": false,
-   "index": 59,
+   "index": 63,
    "known_body": null,
    "known_query": [
+    "detail",
     "tag_groups",
     "tags",
     "tags_match"
@@ -10862,14 +11559,43 @@
       },
       "sequence": false,
       "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "detail",
+        "detail"
+       ]
+      ],
+      "default": "metadata",
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "detail",
+      "required": false,
+      "schema": {
+       "default": "metadata",
+       "schema": {
+        "expected": [
+         "basic",
+         "metadata"
+        ],
+        "type": "literal"
+       },
+       "type": "default"
+      },
+      "sequence": false,
+      "validate_default": false
      }
     ]
    },
    "embed_body": false,
    "has_body": false,
-   "index": 60,
+   "index": 64,
    "known_body": null,
    "known_query": [
+    "detail",
     "tag_groups",
     "tags",
     "tags_match"
@@ -11004,7 +11730,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 61,
+   "index": 65,
    "known_body": [
     "name",
     "parent_id"
@@ -11140,7 +11866,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 62,
+   "index": 66,
    "known_body": [
     "name",
     "parent_id"
@@ -11694,7 +12420,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 63,
+   "index": 67,
    "known_body": [
     "max_tokens",
     "name",
@@ -12252,7 +12978,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 64,
+   "index": 68,
    "known_body": [
     "max_tokens",
     "name",
@@ -12336,7 +13062,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 65,
+   "index": 69,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -12413,7 +13139,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 66,
+   "index": 70,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -12509,6 +13235,39 @@
         "form": false,
         "in": "query",
         "name": "tag_groups",
+        "required": false,
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "sequence": false,
+        "validate_default": false
+       }
+      ]
+     },
+     {
+      "call": "hindsight_api.api.http._page_min_scores",
+      "deps": [],
+      "params": [
+       {
+        "aliases": [
+         [
+          "min_scores",
+          "min_scores"
+         ]
+        ],
+        "default": null,
+        "embed": false,
+        "file": false,
+        "form": false,
+        "in": "query",
+        "name": "min_scores",
         "required": false,
         "schema": {
          "default": null,
@@ -12638,10 +13397,11 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 67,
+   "index": 71,
    "known_body": null,
    "known_query": [
     "limit",
+    "min_scores",
     "q",
     "tag_groups",
     "tags",
@@ -12757,6 +13517,39 @@
       ]
      },
      {
+      "call": "hindsight_api.api.http._page_min_scores",
+      "deps": [],
+      "params": [
+       {
+        "aliases": [
+         [
+          "min_scores",
+          "min_scores"
+         ]
+        ],
+        "default": null,
+        "embed": false,
+        "file": false,
+        "form": false,
+        "in": "query",
+        "name": "min_scores",
+        "required": false,
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "sequence": false,
+        "validate_default": false
+       }
+      ]
+     },
+     {
       "call": "hindsight_api.api.http._register_routes.<locals>.get_request_context",
       "deps": [],
       "params": [
@@ -12869,10 +13662,11 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 68,
+   "index": 72,
    "known_body": null,
    "known_query": [
     "limit",
+    "min_scores",
     "q",
     "tag_groups",
     "tags",
@@ -12972,7 +13766,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 69,
+   "index": 73,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -13070,7 +13864,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 70,
+   "index": 74,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -13656,7 +14450,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 71,
+   "index": 75,
    "known_body": [
     "max_tokens",
     "name",
@@ -14249,7 +15043,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 72,
+   "index": 76,
    "known_body": [
     "max_tokens",
     "name",
@@ -14354,7 +15148,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 73,
+   "index": 77,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -14452,7 +15246,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 74,
+   "index": 78,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -14671,7 +15465,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 75,
+   "index": 79,
    "known_body": null,
    "known_query": [
     "active_only",
@@ -14775,7 +15569,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 76,
+   "index": 80,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -14941,7 +15735,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 77,
+   "index": 81,
    "known_body": [
     "content",
     "is_active",
@@ -15154,7 +15948,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 78,
+   "index": 82,
    "known_body": [
     "content",
     "is_active",
@@ -15258,7 +16052,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 79,
+   "index": 83,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -15423,6 +16217,33 @@
      {
       "aliases": [
        [
+        "tag_groups",
+        "tag_groups"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "tag_groups",
+      "required": false,
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "type": "str"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
         "time_field",
         "time_field"
        ]
@@ -15562,19 +16383,48 @@
       },
       "sequence": false,
       "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "cursor",
+        "cursor"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "type": "str"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "sequence": false,
+      "validate_default": false
      }
     ]
    },
    "embed_body": false,
    "has_body": false,
-   "index": 80,
+   "index": 84,
    "known_body": null,
    "known_query": [
+    "cursor",
     "end_date",
     "limit",
     "offset",
     "q",
     "start_date",
+    "tag_groups",
     "tags",
     "tags_match",
     "time_field"
@@ -15731,7 +16581,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 81,
+   "index": 85,
    "known_body": null,
    "known_query": [
     "limit",
@@ -15745,6 +16595,1930 @@
    "path_params": [
     "bank_id",
     "document_id"
+   ],
+   "reports_unknown": true
+  },
+  {
+   "body_form": false,
+   "dependant": {
+    "body": [
+     {
+      "aliases": [
+       [
+        "request",
+        "request"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "body",
+      "name": "request",
+      "param_model": true,
+      "required": true,
+      "schema": {
+       "cls": "SessionAppendRequest",
+       "config": {
+        "title": "SessionAppendRequest"
+       },
+       "ref": "hindsight_api.engine.sessions.models.SessionAppendRequest",
+       "schema": {
+        "fields": [
+         {
+          "name": "messages",
+          "schema": {
+           "default_factory": "builtins.list",
+           "default_factory_takes_data": false,
+           "schema": {
+            "items_schema": {
+             "cls": "SessionMessage",
+             "config": {
+              "title": "SessionMessage"
+             },
+             "ref": "hindsight_api.engine.sessions.models.SessionMessage",
+             "schema": {
+              "fields": [
+               {
+                "name": "id",
+                "schema": {
+                 "max_length": 256,
+                 "min_length": 1,
+                 "type": "str"
+                },
+                "type": "model-field"
+               },
+               {
+                "name": "role",
+                "schema": {
+                 "expected": [
+                  "user",
+                  "assistant",
+                  "tool",
+                  "system"
+                 ],
+                 "type": "literal"
+                },
+                "type": "model-field"
+               },
+               {
+                "name": "content",
+                "schema": {
+                 "default": null,
+                 "schema": {
+                  "schema": {
+                   "choices": [
+                    {
+                     "schema": {
+                      "type": "str"
+                     }
+                    },
+                    {
+                     "schema": {
+                      "items_schema": {
+                       "cls": "ContentPart",
+                       "config": {
+                        "title": "ContentPart"
+                       },
+                       "ref": "hindsight_api.engine.sessions.models.ContentPart",
+                       "schema": {
+                        "fields": [
+                         {
+                          "name": "type",
+                          "schema": {
+                           "type": "str"
+                          },
+                          "type": "model-field"
+                         },
+                         {
+                          "name": "text",
+                          "schema": {
+                           "default": null,
+                           "schema": {
+                            "schema": {
+                             "type": "str"
+                            },
+                            "type": "nullable"
+                           },
+                           "type": "default"
+                          },
+                          "type": "model-field"
+                         }
+                        ],
+                        "model_name": "ContentPart",
+                        "type": "model-fields"
+                       },
+                       "type": "model"
+                      },
+                      "type": "list"
+                     }
+                    }
+                   ],
+                   "type": "union"
+                  },
+                  "type": "nullable"
+                 },
+                 "type": "default"
+                },
+                "type": "model-field"
+               },
+               {
+                "name": "tool_calls",
+                "schema": {
+                 "default": null,
+                 "schema": {
+                  "schema": {
+                   "items_schema": {
+                    "cls": "ToolCall",
+                    "config": {
+                     "title": "ToolCall"
+                    },
+                    "ref": "hindsight_api.engine.sessions.models.ToolCall",
+                    "schema": {
+                     "fields": [
+                      {
+                       "name": "id",
+                       "schema": {
+                        "max_length": 256,
+                        "min_length": 1,
+                        "type": "str"
+                       },
+                       "type": "model-field"
+                      },
+                      {
+                       "name": "type",
+                       "schema": {
+                        "default": "function",
+                        "schema": {
+                         "expected": [
+                          "function"
+                         ],
+                         "type": "literal"
+                        },
+                        "type": "default"
+                       },
+                       "type": "model-field"
+                      },
+                      {
+                       "name": "function",
+                       "schema": {
+                        "cls": "ToolCallFunction",
+                        "config": {
+                         "title": "ToolCallFunction"
+                        },
+                        "ref": "hindsight_api.engine.sessions.models.ToolCallFunction",
+                        "schema": {
+                         "fields": [
+                          {
+                           "name": "name",
+                           "schema": {
+                            "max_length": 256,
+                            "type": "str"
+                           },
+                           "type": "model-field"
+                          },
+                          {
+                           "name": "arguments",
+                           "schema": {
+                            "choices": [
+                             {
+                              "schema": {
+                               "type": "str"
+                              }
+                             },
+                             {
+                              "schema": {
+                               "keys_schema": {
+                                "type": "str"
+                               },
+                               "type": "dict",
+                               "values_schema": {
+                                "type": "any"
+                               }
+                              }
+                             }
+                            ],
+                            "type": "union"
+                           },
+                           "type": "model-field"
+                          }
+                         ],
+                         "model_name": "ToolCallFunction",
+                         "type": "model-fields"
+                        },
+                        "type": "model"
+                       },
+                       "type": "model-field"
+                      }
+                     ],
+                     "model_name": "ToolCall",
+                     "type": "model-fields"
+                    },
+                    "type": "model"
+                   },
+                   "type": "list"
+                  },
+                  "type": "nullable"
+                 },
+                 "type": "default"
+                },
+                "type": "model-field"
+               },
+               {
+                "name": "tool_call_id",
+                "schema": {
+                 "default": null,
+                 "schema": {
+                  "schema": {
+                   "max_length": 256,
+                   "type": "str"
+                  },
+                  "type": "nullable"
+                 },
+                 "type": "default"
+                },
+                "type": "model-field"
+               },
+               {
+                "name": "is_error",
+                "schema": {
+                 "default": false,
+                 "schema": {
+                  "type": "bool"
+                 },
+                 "type": "default"
+                },
+                "type": "model-field"
+               },
+               {
+                "name": "model_call",
+                "schema": {
+                 "default": null,
+                 "schema": {
+                  "schema": {
+                   "cls": "ModelCall",
+                   "config": {
+                    "title": "SessionModelCall"
+                   },
+                   "ref": "hindsight_api.engine.sessions.models.ModelCall",
+                   "schema": {
+                    "fields": [
+                     {
+                      "name": "id",
+                      "schema": {
+                       "default": null,
+                       "schema": {
+                        "schema": {
+                         "max_length": 256,
+                         "type": "str"
+                        },
+                        "type": "nullable"
+                       },
+                       "type": "default"
+                      },
+                      "type": "model-field"
+                     },
+                     {
+                      "name": "model",
+                      "schema": {
+                       "default": null,
+                       "schema": {
+                        "schema": {
+                         "max_length": 256,
+                         "type": "str"
+                        },
+                        "type": "nullable"
+                       },
+                       "type": "default"
+                      },
+                      "type": "model-field"
+                     },
+                     {
+                      "name": "input_tokens",
+                      "schema": {
+                       "default": 0,
+                       "schema": {
+                        "ge": 0,
+                        "type": "int"
+                       },
+                       "type": "default"
+                      },
+                      "type": "model-field"
+                     },
+                     {
+                      "name": "output_tokens",
+                      "schema": {
+                       "default": 0,
+                       "schema": {
+                        "ge": 0,
+                        "type": "int"
+                       },
+                       "type": "default"
+                      },
+                      "type": "model-field"
+                     },
+                     {
+                      "name": "cache_read_tokens",
+                      "schema": {
+                       "default": 0,
+                       "schema": {
+                        "ge": 0,
+                        "type": "int"
+                       },
+                       "type": "default"
+                      },
+                      "type": "model-field"
+                     },
+                     {
+                      "name": "cache_write_tokens",
+                      "schema": {
+                       "default": 0,
+                       "schema": {
+                        "ge": 0,
+                        "type": "int"
+                       },
+                       "type": "default"
+                      },
+                      "type": "model-field"
+                     }
+                    ],
+                    "model_name": "ModelCall",
+                    "type": "model-fields"
+                   },
+                   "type": "model"
+                  },
+                  "type": "nullable"
+                 },
+                 "type": "default"
+                },
+                "type": "model-field"
+               },
+               {
+                "name": "timestamp",
+                "schema": {
+                 "default": null,
+                 "schema": {
+                  "function": {
+                   "name": "hindsight_api.engine.sessions.models.SessionMessage._aware",
+                   "type": "no-info"
+                  },
+                  "schema": {
+                   "schema": {
+                    "microseconds_precision": "truncate",
+                    "type": "datetime"
+                   },
+                   "type": "nullable"
+                  },
+                  "type": "function-after"
+                 },
+                 "type": "default"
+                },
+                "type": "model-field"
+               }
+              ],
+              "model_name": "SessionMessage",
+              "type": "model-fields"
+             },
+             "type": "model"
+            },
+            "max_length": 500,
+            "type": "list"
+           },
+           "type": "default"
+          },
+          "type": "model-field"
+         },
+         {
+          "name": "state",
+          "schema": {
+           "default": null,
+           "schema": {
+            "schema": {
+             "cls": "SessionState",
+             "config": {
+              "title": "SessionState"
+             },
+             "ref": "hindsight_api.engine.sessions.models.SessionState",
+             "schema": {
+              "fields": [
+               {
+                "name": "files",
+                "schema": {
+                 "default": null,
+                 "schema": {
+                  "schema": {
+                   "items_schema": {
+                    "cls": "FileChange",
+                    "config": {
+                     "title": "FileChange"
+                    },
+                    "ref": "hindsight_api.engine.sessions.models.FileChange",
+                    "schema": {
+                     "fields": [
+                      {
+                       "name": "path",
+                       "schema": {
+                        "max_length": 1024,
+                        "min_length": 1,
+                        "type": "str"
+                       },
+                       "type": "model-field"
+                      },
+                      {
+                       "name": "added",
+                       "schema": {
+                        "default": 0,
+                        "schema": {
+                         "ge": 0,
+                         "type": "int"
+                        },
+                        "type": "default"
+                       },
+                       "type": "model-field"
+                      },
+                      {
+                       "name": "removed",
+                       "schema": {
+                        "default": 0,
+                        "schema": {
+                         "ge": 0,
+                         "type": "int"
+                        },
+                        "type": "default"
+                       },
+                       "type": "model-field"
+                      }
+                     ],
+                     "model_name": "FileChange",
+                     "type": "model-fields"
+                    },
+                    "type": "model"
+                   },
+                   "max_length": 500,
+                   "type": "list"
+                  },
+                  "type": "nullable"
+                 },
+                 "type": "default"
+                },
+                "type": "model-field"
+               },
+               {
+                "name": "thought_query",
+                "schema": {
+                 "default": null,
+                 "schema": {
+                  "schema": {
+                   "max_length": 1000,
+                   "type": "str"
+                  },
+                  "type": "nullable"
+                 },
+                 "type": "default"
+                },
+                "type": "model-field"
+               }
+              ],
+              "model_name": "SessionState",
+              "type": "model-fields"
+             },
+             "type": "model"
+            },
+            "type": "nullable"
+           },
+           "type": "default"
+          },
+          "type": "model-field"
+         },
+         {
+          "name": "turn_end",
+          "schema": {
+           "default": false,
+           "schema": {
+            "type": "bool"
+           },
+           "type": "default"
+          },
+          "type": "model-field"
+         },
+         {
+          "name": "acked_thought",
+          "schema": {
+           "default": null,
+           "schema": {
+            "schema": {
+             "ge": 0,
+             "type": "int"
+            },
+            "type": "nullable"
+           },
+           "type": "default"
+          },
+          "type": "model-field"
+         },
+         {
+          "name": "session",
+          "schema": {
+           "default": null,
+           "schema": {
+            "schema": {
+             "cls": "SessionOptions",
+             "config": {
+              "title": "SessionOptions"
+             },
+             "ref": "hindsight_api.engine.sessions.models.SessionOptions",
+             "schema": {
+              "fields": [
+               {
+                "name": "document_id",
+                "schema": {
+                 "default": null,
+                 "schema": {
+                  "schema": {
+                   "max_length": 512,
+                   "type": "str"
+                  },
+                  "type": "nullable"
+                 },
+                 "type": "default"
+                },
+                "type": "model-field"
+               },
+               {
+                "name": "document",
+                "schema": {
+                 "default": null,
+                 "schema": {
+                  "schema": {
+                   "type": "bool"
+                  },
+                  "type": "nullable"
+                 },
+                 "type": "default"
+                },
+                "type": "model-field"
+               },
+               {
+                "name": "thoughts",
+                "schema": {
+                 "default": null,
+                 "schema": {
+                  "schema": {
+                   "type": "bool"
+                  },
+                  "type": "nullable"
+                 },
+                 "type": "default"
+                },
+                "type": "model-field"
+               },
+               {
+                "name": "drop_saved_turns",
+                "schema": {
+                 "default": null,
+                 "schema": {
+                  "schema": {
+                   "type": "bool"
+                  },
+                  "type": "nullable"
+                 },
+                 "type": "default"
+                },
+                "type": "model-field"
+               },
+               {
+                "name": "index_tool_output",
+                "schema": {
+                 "default": null,
+                 "schema": {
+                  "schema": {
+                   "type": "bool"
+                  },
+                  "type": "nullable"
+                 },
+                 "type": "default"
+                },
+                "type": "model-field"
+               },
+               {
+                "name": "tags",
+                "schema": {
+                 "default": null,
+                 "schema": {
+                  "schema": {
+                   "items_schema": {
+                    "type": "str"
+                   },
+                   "type": "list"
+                  },
+                  "type": "nullable"
+                 },
+                 "type": "default"
+                },
+                "type": "model-field"
+               },
+               {
+                "name": "context",
+                "schema": {
+                 "default": null,
+                 "schema": {
+                  "schema": {
+                   "max_length": 2000,
+                   "type": "str"
+                  },
+                  "type": "nullable"
+                 },
+                 "type": "default"
+                },
+                "type": "model-field"
+               },
+               {
+                "name": "strategy",
+                "schema": {
+                 "default": null,
+                 "schema": {
+                  "schema": {
+                   "max_length": 256,
+                   "type": "str"
+                  },
+                  "type": "nullable"
+                 },
+                 "type": "default"
+                },
+                "type": "model-field"
+               },
+               {
+                "name": "observation_scopes",
+                "schema": {
+                 "default": null,
+                 "schema": {
+                  "schema": {
+                   "choices": [
+                    {
+                     "schema": {
+                      "expected": [
+                       "per_tag",
+                       "combined",
+                       "all_combinations",
+                       "shared"
+                      ],
+                      "type": "literal"
+                     }
+                    },
+                    {
+                     "schema": {
+                      "items_schema": {
+                       "items_schema": {
+                        "type": "str"
+                       },
+                       "type": "list"
+                      },
+                      "type": "list"
+                     }
+                    }
+                   ],
+                   "type": "union"
+                  },
+                  "type": "nullable"
+                 },
+                 "type": "default"
+                },
+                "type": "model-field"
+               },
+               {
+                "name": "metadata",
+                "schema": {
+                 "default": null,
+                 "schema": {
+                  "schema": {
+                   "keys_schema": {
+                    "type": "str"
+                   },
+                   "type": "dict",
+                   "values_schema": {
+                    "type": "str"
+                   }
+                  },
+                  "type": "nullable"
+                 },
+                 "type": "default"
+                },
+                "type": "model-field"
+               }
+              ],
+              "model_name": "SessionOptions",
+              "type": "model-fields"
+             },
+             "type": "model"
+            },
+            "type": "nullable"
+           },
+           "type": "default"
+          },
+          "type": "model-field"
+         }
+        ],
+        "model_name": "SessionAppendRequest",
+        "type": "model-fields"
+       },
+       "type": "model"
+      },
+      "sequence": false,
+      "validate_default": false
+     }
+    ],
+    "call": "hindsight_api.api.http._register_routes.<locals>.api_append_session",
+    "deps": [
+     {
+      "call": "hindsight_api.api.http._require_sessions",
+      "deps": [],
+      "params": []
+     },
+     {
+      "call": "hindsight_api.api.http._register_routes.<locals>.get_request_context",
+      "deps": [],
+      "params": [
+       {
+        "aliases": [
+         [
+          "authorization",
+          "authorization"
+         ]
+        ],
+        "default": null,
+        "embed": false,
+        "file": false,
+        "form": false,
+        "in": "header",
+        "name": "authorization",
+        "required": false,
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "sequence": false,
+        "validate_default": false
+       }
+      ]
+     }
+    ],
+    "params": [
+     {
+      "aliases": [
+       [
+        "bank_id",
+        "bank_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "bank_id",
+      "required": true,
+      "schema": {
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "session_id",
+        "session_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "max_length": 256,
+       "min_length": 1,
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     }
+    ],
+    "single_body": true
+   },
+   "embed_body": false,
+   "has_body": true,
+   "index": 86,
+   "known_body": [
+    "acked_thought",
+    "messages",
+    "session",
+    "state",
+    "turn_end"
+   ],
+   "known_query": [],
+   "methods": [
+    "POST"
+   ],
+   "name": "api_append_session",
+   "path": "/v1/default/banks/{bank_id}/sessions/{session_id}",
+   "path_params": [
+    "bank_id",
+    "session_id"
+   ],
+   "reports_unknown": true
+  },
+  {
+   "body_form": false,
+   "dependant": {
+    "call": "hindsight_api.api.http._register_routes.<locals>.api_list_sessions",
+    "deps": [
+     {
+      "call": "hindsight_api.api.http._require_sessions",
+      "deps": [],
+      "params": []
+     },
+     {
+      "call": "hindsight_api.api.http._register_routes.<locals>.get_request_context",
+      "deps": [],
+      "params": [
+       {
+        "aliases": [
+         [
+          "authorization",
+          "authorization"
+         ]
+        ],
+        "default": null,
+        "embed": false,
+        "file": false,
+        "form": false,
+        "in": "header",
+        "name": "authorization",
+        "required": false,
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "sequence": false,
+        "validate_default": false
+       }
+      ]
+     }
+    ],
+    "params": [
+     {
+      "aliases": [
+       [
+        "bank_id",
+        "bank_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "bank_id",
+      "required": true,
+      "schema": {
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "q",
+        "q"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "type": "str"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "limit",
+        "limit"
+       ]
+      ],
+      "default": 50,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "schema": {
+        "function": {
+         "cap": 500,
+         "name": "hindsight_api.pagination.trim_to.<locals>.<lambda>",
+         "type": "no-info"
+        },
+        "schema": {
+         "ge": 0,
+         "type": "int"
+        },
+        "type": "function-after"
+       },
+       "type": "default"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "offset",
+        "offset"
+       ]
+      ],
+      "default": 0,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "schema": {
+        "ge": 0,
+        "type": "int"
+       },
+       "type": "default"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "start_date",
+        "start_date"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "start_date",
+      "required": false,
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "type": "str"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "end_date",
+        "end_date"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "end_date",
+      "required": false,
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "type": "str"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "sequence": false,
+      "validate_default": false
+     }
+    ]
+   },
+   "embed_body": false,
+   "has_body": false,
+   "index": 87,
+   "known_body": null,
+   "known_query": [
+    "end_date",
+    "limit",
+    "offset",
+    "q",
+    "start_date"
+   ],
+   "methods": [
+    "GET"
+   ],
+   "name": "api_list_sessions",
+   "path": "/v1/default/banks/{bank_id}/sessions",
+   "path_params": [
+    "bank_id"
+   ],
+   "reports_unknown": true
+  },
+  {
+   "body_form": false,
+   "dependant": {
+    "call": "hindsight_api.api.http._register_routes.<locals>.api_search_sessions",
+    "deps": [
+     {
+      "call": "hindsight_api.api.http._require_sessions",
+      "deps": [],
+      "params": []
+     },
+     {
+      "call": "hindsight_api.api.http._register_routes.<locals>.get_request_context",
+      "deps": [],
+      "params": [
+       {
+        "aliases": [
+         [
+          "authorization",
+          "authorization"
+         ]
+        ],
+        "default": null,
+        "embed": false,
+        "file": false,
+        "form": false,
+        "in": "header",
+        "name": "authorization",
+        "required": false,
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "sequence": false,
+        "validate_default": false
+       }
+      ]
+     }
+    ],
+    "params": [
+     {
+      "aliases": [
+       [
+        "bank_id",
+        "bank_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "bank_id",
+      "required": true,
+      "schema": {
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "q",
+        "q"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "q",
+      "required": true,
+      "schema": {
+       "max_length": 2000,
+       "min_length": 1,
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "session_ids",
+        "session_ids"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "session_ids",
+      "required": false,
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "items_schema": {
+          "type": "str"
+         },
+         "type": "list"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "sequence": true,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "start_date",
+        "start_date"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "start_date",
+      "required": false,
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "microseconds_precision": "truncate",
+         "type": "datetime"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "end_date",
+        "end_date"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "end_date",
+      "required": false,
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "microseconds_precision": "truncate",
+         "type": "datetime"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "role",
+        "role"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "role",
+      "required": false,
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "expected": [
+          "user",
+          "assistant"
+         ],
+         "type": "literal"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "limit",
+        "limit"
+       ]
+      ],
+      "default": 25,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 25,
+       "schema": {
+        "function": {
+         "cap": 100,
+         "name": "hindsight_api.pagination.trim_to.<locals>.<lambda>",
+         "type": "no-info"
+        },
+        "schema": {
+         "ge": 1,
+         "type": "int"
+        },
+        "type": "function-after"
+       },
+       "type": "default"
+      },
+      "sequence": false,
+      "validate_default": false
+     }
+    ]
+   },
+   "embed_body": false,
+   "has_body": false,
+   "index": 88,
+   "known_body": null,
+   "known_query": [
+    "end_date",
+    "limit",
+    "q",
+    "role",
+    "session_ids",
+    "start_date"
+   ],
+   "methods": [
+    "GET"
+   ],
+   "name": "api_search_sessions",
+   "path": "/v1/default/banks/{bank_id}/sessions/search",
+   "path_params": [
+    "bank_id"
+   ],
+   "reports_unknown": true
+  },
+  {
+   "body_form": false,
+   "dependant": {
+    "call": "hindsight_api.api.http._register_routes.<locals>.api_get_session",
+    "deps": [
+     {
+      "call": "hindsight_api.api.http._require_sessions",
+      "deps": [],
+      "params": []
+     },
+     {
+      "call": "hindsight_api.api.http._register_routes.<locals>.get_request_context",
+      "deps": [],
+      "params": [
+       {
+        "aliases": [
+         [
+          "authorization",
+          "authorization"
+         ]
+        ],
+        "default": null,
+        "embed": false,
+        "file": false,
+        "form": false,
+        "in": "header",
+        "name": "authorization",
+        "required": false,
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "sequence": false,
+        "validate_default": false
+       }
+      ]
+     }
+    ],
+    "params": [
+     {
+      "aliases": [
+       [
+        "bank_id",
+        "bank_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "bank_id",
+      "required": true,
+      "schema": {
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "session_id",
+        "session_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     }
+    ]
+   },
+   "embed_body": false,
+   "has_body": false,
+   "index": 89,
+   "known_body": null,
+   "known_query": [],
+   "methods": [
+    "GET"
+   ],
+   "name": "api_get_session",
+   "path": "/v1/default/banks/{bank_id}/sessions/{session_id}",
+   "path_params": [
+    "bank_id",
+    "session_id"
+   ],
+   "reports_unknown": true
+  },
+  {
+   "body_form": false,
+   "dependant": {
+    "call": "hindsight_api.api.http._register_routes.<locals>.api_list_session_turns",
+    "deps": [
+     {
+      "call": "hindsight_api.api.http._require_sessions",
+      "deps": [],
+      "params": []
+     },
+     {
+      "call": "hindsight_api.api.http._register_routes.<locals>.get_request_context",
+      "deps": [],
+      "params": [
+       {
+        "aliases": [
+         [
+          "authorization",
+          "authorization"
+         ]
+        ],
+        "default": null,
+        "embed": false,
+        "file": false,
+        "form": false,
+        "in": "header",
+        "name": "authorization",
+        "required": false,
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "sequence": false,
+        "validate_default": false
+       }
+      ]
+     }
+    ],
+    "params": [
+     {
+      "aliases": [
+       [
+        "bank_id",
+        "bank_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "bank_id",
+      "required": true,
+      "schema": {
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "session_id",
+        "session_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "from_seq",
+        "from_seq"
+       ]
+      ],
+      "default": 1,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "from_seq",
+      "required": false,
+      "schema": {
+       "default": 1,
+       "schema": {
+        "ge": 1,
+        "type": "int"
+       },
+       "type": "default"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "to_seq",
+        "to_seq"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "to_seq",
+      "required": false,
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "ge": 1,
+         "type": "int"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "limit",
+        "limit"
+       ]
+      ],
+      "default": 100,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 100,
+       "schema": {
+        "function": {
+         "cap": 1000,
+         "name": "hindsight_api.pagination.trim_to.<locals>.<lambda>",
+         "type": "no-info"
+        },
+        "schema": {
+         "ge": 1,
+         "type": "int"
+        },
+        "type": "function-after"
+       },
+       "type": "default"
+      },
+      "sequence": false,
+      "validate_default": false
+     }
+    ]
+   },
+   "embed_body": false,
+   "has_body": false,
+   "index": 90,
+   "known_body": null,
+   "known_query": [
+    "from_seq",
+    "limit",
+    "to_seq"
+   ],
+   "methods": [
+    "GET"
+   ],
+   "name": "api_list_session_turns",
+   "path": "/v1/default/banks/{bank_id}/sessions/{session_id}/turns",
+   "path_params": [
+    "bank_id",
+    "session_id"
+   ],
+   "reports_unknown": true
+  },
+  {
+   "body_form": false,
+   "dependant": {
+    "body": [
+     {
+      "aliases": [
+       [
+        "request",
+        "request"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "body",
+      "name": "request",
+      "param_model": true,
+      "required": true,
+      "schema": {
+       "cls": "SessionUpdateRequest",
+       "config": {
+        "title": "SessionUpdateRequest"
+       },
+       "ref": "hindsight_api.engine.sessions.models.SessionUpdateRequest",
+       "schema": {
+        "fields": [
+         {
+          "name": "document",
+          "schema": {
+           "default": null,
+           "schema": {
+            "schema": {
+             "type": "bool"
+            },
+            "type": "nullable"
+           },
+           "type": "default"
+          },
+          "type": "model-field"
+         },
+         {
+          "name": "thoughts",
+          "schema": {
+           "default": null,
+           "schema": {
+            "schema": {
+             "type": "bool"
+            },
+            "type": "nullable"
+           },
+           "type": "default"
+          },
+          "type": "model-field"
+         },
+         {
+          "name": "drop_saved_turns",
+          "schema": {
+           "default": null,
+           "schema": {
+            "schema": {
+             "type": "bool"
+            },
+            "type": "nullable"
+           },
+           "type": "default"
+          },
+          "type": "model-field"
+         },
+         {
+          "name": "index_tool_output",
+          "schema": {
+           "default": null,
+           "schema": {
+            "schema": {
+             "type": "bool"
+            },
+            "type": "nullable"
+           },
+           "type": "default"
+          },
+          "type": "model-field"
+         }
+        ],
+        "model_name": "SessionUpdateRequest",
+        "type": "model-fields"
+       },
+       "type": "model"
+      },
+      "sequence": false,
+      "validate_default": false
+     }
+    ],
+    "call": "hindsight_api.api.http._register_routes.<locals>.api_update_session",
+    "deps": [
+     {
+      "call": "hindsight_api.api.http._require_sessions",
+      "deps": [],
+      "params": []
+     },
+     {
+      "call": "hindsight_api.api.http._register_routes.<locals>.get_request_context",
+      "deps": [],
+      "params": [
+       {
+        "aliases": [
+         [
+          "authorization",
+          "authorization"
+         ]
+        ],
+        "default": null,
+        "embed": false,
+        "file": false,
+        "form": false,
+        "in": "header",
+        "name": "authorization",
+        "required": false,
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "sequence": false,
+        "validate_default": false
+       }
+      ]
+     }
+    ],
+    "params": [
+     {
+      "aliases": [
+       [
+        "bank_id",
+        "bank_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "bank_id",
+      "required": true,
+      "schema": {
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "session_id",
+        "session_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     }
+    ],
+    "single_body": true
+   },
+   "embed_body": false,
+   "has_body": true,
+   "index": 91,
+   "known_body": [
+    "document",
+    "drop_saved_turns",
+    "index_tool_output",
+    "thoughts"
+   ],
+   "known_query": [],
+   "methods": [
+    "PATCH"
+   ],
+   "name": "api_update_session",
+   "path": "/v1/default/banks/{bank_id}/sessions/{session_id}",
+   "path_params": [
+    "bank_id",
+    "session_id"
+   ],
+   "reports_unknown": true
+  },
+  {
+   "body_form": false,
+   "dependant": {
+    "call": "hindsight_api.api.http._register_routes.<locals>.api_delete_session",
+    "deps": [
+     {
+      "call": "hindsight_api.api.http._require_sessions",
+      "deps": [],
+      "params": []
+     },
+     {
+      "call": "hindsight_api.api.http._register_routes.<locals>.get_request_context",
+      "deps": [],
+      "params": [
+       {
+        "aliases": [
+         [
+          "authorization",
+          "authorization"
+         ]
+        ],
+        "default": null,
+        "embed": false,
+        "file": false,
+        "form": false,
+        "in": "header",
+        "name": "authorization",
+        "required": false,
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "sequence": false,
+        "validate_default": false
+       }
+      ]
+     }
+    ],
+    "params": [
+     {
+      "aliases": [
+       [
+        "bank_id",
+        "bank_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "bank_id",
+      "required": true,
+      "schema": {
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "session_id",
+        "session_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     }
+    ]
+   },
+   "embed_body": false,
+   "has_body": false,
+   "index": 92,
+   "known_body": null,
+   "known_query": [],
+   "methods": [
+    "DELETE"
+   ],
+   "name": "api_delete_session",
+   "path": "/v1/default/banks/{bank_id}/sessions/{session_id}",
+   "path_params": [
+    "bank_id",
+    "session_id"
    ],
    "reports_unknown": true
   },
@@ -15890,7 +18664,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 82,
+   "index": 93,
    "known_body": null,
    "known_query": [
     "limit",
@@ -15991,7 +18765,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 83,
+   "index": 94,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -16089,7 +18863,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 84,
+   "index": 95,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -16280,7 +19054,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 85,
+   "index": 96,
    "known_body": null,
    "known_query": [
     "limit",
@@ -16362,7 +19136,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 86,
+   "index": 97,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -16583,7 +19357,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 87,
+   "index": 98,
    "known_body": [
     "add_tags",
     "observation_scopes",
@@ -16599,6 +19373,223 @@
    "path_params": [
     "bank_id",
     "document_id"
+   ],
+   "reports_unknown": true
+  },
+  {
+   "body_form": false,
+   "dependant": {
+    "body": [
+     {
+      "aliases": [
+       [
+        "body",
+        "body"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "body",
+      "name": "body",
+      "param_model": true,
+      "required": true,
+      "schema": {
+       "cls": "DeleteDocumentsRequest",
+       "config": {
+        "title": "DeleteDocumentsRequest"
+       },
+       "ref": "hindsight_api.api.http.DeleteDocumentsRequest",
+       "schema": {
+        "fields": [
+         {
+          "name": "document_ids",
+          "schema": {
+           "default": null,
+           "schema": {
+            "schema": {
+             "items_schema": {
+              "type": "str"
+             },
+             "type": "list"
+            },
+            "type": "nullable"
+           },
+           "type": "default"
+          },
+          "type": "model-field"
+         },
+         {
+          "name": "id_prefix",
+          "schema": {
+           "default": null,
+           "schema": {
+            "schema": {
+             "min_length": 1,
+             "type": "str"
+            },
+            "type": "nullable"
+           },
+           "type": "default"
+          },
+          "type": "model-field"
+         },
+         {
+          "name": "tags",
+          "schema": {
+           "default": null,
+           "schema": {
+            "schema": {
+             "items_schema": {
+              "type": "str"
+             },
+             "type": "list"
+            },
+            "type": "nullable"
+           },
+           "type": "default"
+          },
+          "type": "model-field"
+         },
+         {
+          "name": "tags_match",
+          "schema": {
+           "default": "any_strict",
+           "schema": {
+            "expected": [
+             "any",
+             "all",
+             "any_strict",
+             "all_strict",
+             "exact"
+            ],
+            "type": "literal"
+           },
+           "type": "default"
+          },
+          "type": "model-field"
+         },
+         {
+          "name": "metadata",
+          "schema": {
+           "default": null,
+           "schema": {
+            "schema": {
+             "keys_schema": {
+              "type": "str"
+             },
+             "type": "dict",
+             "values_schema": {
+              "type": "str"
+             }
+            },
+            "type": "nullable"
+           },
+           "type": "default"
+          },
+          "type": "model-field"
+         },
+         {
+          "name": "dry_run",
+          "schema": {
+           "default": false,
+           "schema": {
+            "type": "bool"
+           },
+           "type": "default"
+          },
+          "type": "model-field"
+         }
+        ],
+        "model_name": "DeleteDocumentsRequest",
+        "type": "model-fields"
+       },
+       "type": "model"
+      },
+      "sequence": false,
+      "validate_default": false
+     }
+    ],
+    "call": "hindsight_api.api.http._register_routes.<locals>.api_delete_documents",
+    "deps": [
+     {
+      "call": "hindsight_api.api.http._register_routes.<locals>.get_request_context",
+      "deps": [],
+      "params": [
+       {
+        "aliases": [
+         [
+          "authorization",
+          "authorization"
+         ]
+        ],
+        "default": null,
+        "embed": false,
+        "file": false,
+        "form": false,
+        "in": "header",
+        "name": "authorization",
+        "required": false,
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "sequence": false,
+        "validate_default": false
+       }
+      ]
+     }
+    ],
+    "params": [
+     {
+      "aliases": [
+       [
+        "bank_id",
+        "bank_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "bank_id",
+      "required": true,
+      "schema": {
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     }
+    ],
+    "single_body": true
+   },
+   "embed_body": false,
+   "has_body": true,
+   "index": 99,
+   "known_body": [
+    "document_ids",
+    "dry_run",
+    "id_prefix",
+    "metadata",
+    "tags",
+    "tags_match"
+   ],
+   "known_query": [],
+   "methods": [
+    "POST"
+   ],
+   "name": "api_delete_documents",
+   "path": "/v1/default/banks/{bank_id}/documents/delete",
+   "path_params": [
+    "bank_id"
    ],
    "reports_unknown": true
   },
@@ -16686,7 +19677,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 88,
+   "index": 100,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -16900,7 +19891,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 89,
+   "index": 101,
    "known_body": null,
    "known_query": [
     "exclude_parents",
@@ -17027,7 +20018,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 90,
+   "index": 102,
    "known_body": null,
    "known_query": [
     "include_payload"
@@ -17127,7 +20118,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 91,
+   "index": 103,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -17225,7 +20216,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 92,
+   "index": 104,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -17323,7 +20314,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 93,
+   "index": 105,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -17401,7 +20392,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 94,
+   "index": 106,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -17558,7 +20549,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 95,
+   "index": 107,
    "known_body": [
     "disposition"
    ],
@@ -17690,7 +20681,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 96,
+   "index": 108,
    "known_body": [
     "content",
     "update_disposition"
@@ -17770,7 +20761,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 97,
+   "index": 109,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -17900,7 +20891,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 98,
+   "index": 110,
    "known_body": [
     "alias",
     "primary"
@@ -18042,7 +21033,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 99,
+   "index": 111,
    "known_body": [
     "primary"
    ],
@@ -18142,7 +21133,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 100,
+   "index": 112,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -18579,7 +21570,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 101,
+   "index": 113,
    "known_body": [
     "background",
     "disposition",
@@ -19036,7 +22027,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 102,
+   "index": 114,
    "known_body": [
     "background",
     "disposition",
@@ -19134,7 +22125,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 103,
+   "index": 115,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -19235,7 +22226,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 104,
+   "index": 116,
    "known_body": null,
    "known_query": [
     "dry_run"
@@ -19314,7 +22305,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 105,
+   "index": 117,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -19391,7 +22382,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 106,
+   "index": 118,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -19546,7 +22537,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 107,
+   "index": 119,
    "known_body": null,
    "known_query": [
     "document_id",
@@ -19678,7 +22669,7 @@
    },
    "embed_body": true,
    "has_body": true,
-   "index": 108,
+   "index": 120,
    "known_body": [
     "file"
    ],
@@ -19861,7 +22852,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 109,
+   "index": 121,
    "known_body": null,
    "known_query": [
     "document_id",
@@ -20126,7 +23117,7 @@
    },
    "embed_body": true,
    "has_body": true,
-   "index": 110,
+   "index": 122,
    "known_body": [
     "file"
    ],
@@ -20304,7 +23295,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 111,
+   "index": 123,
    "known_body": null,
    "known_query": [
     "include_bank_config",
@@ -20406,7 +23397,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 112,
+   "index": 124,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -20484,7 +23475,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 113,
+   "index": 125,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -20506,7 +23497,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 114,
+   "index": 126,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -20581,7 +23572,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 115,
+   "index": 127,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -20716,7 +23707,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 116,
+   "index": 128,
    "known_body": null,
    "known_query": [
     "limit",
@@ -20983,7 +23974,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 117,
+   "index": 129,
    "known_body": [
     "sample_limit",
     "strategies"
@@ -21063,7 +24054,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 118,
+   "index": 130,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -21160,7 +24151,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 119,
+   "index": 131,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -21238,7 +24229,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 120,
+   "index": 132,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -21363,7 +24354,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 121,
+   "index": 133,
    "known_body": [
     "updates"
    ],
@@ -21442,7 +24433,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 122,
+   "index": 134,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -21580,7 +24571,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 123,
+   "index": 135,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -21821,7 +24812,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 124,
+   "index": 136,
    "known_body": [
     "enabled",
     "event_types",
@@ -21962,7 +24953,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 125,
+   "index": 137,
    "known_body": null,
    "known_query": [
     "limit",
@@ -22062,7 +25053,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 126,
+   "index": 138,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -22337,7 +25328,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 127,
+   "index": 139,
    "known_body": [
     "enabled",
     "event_types",
@@ -22501,7 +25492,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 128,
+   "index": 140,
    "known_body": null,
    "known_query": [
     "cursor",
@@ -23233,7 +26224,7 @@
    },
    "embed_body": false,
    "has_body": true,
-   "index": 129,
+   "index": 141,
    "known_body": [
     "async",
     "async_",
@@ -23426,7 +26417,7 @@
    },
    "embed_body": true,
    "has_body": true,
-   "index": 130,
+   "index": 142,
    "known_body": [
     "files",
     "request"
@@ -23533,7 +26524,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 131,
+   "index": 143,
    "known_body": null,
    "known_query": [
     "type"
@@ -23778,7 +26769,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 132,
+   "index": 144,
    "known_body": null,
    "known_query": [
     "action",
@@ -23913,7 +26904,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 133,
+   "index": 145,
    "known_body": null,
    "known_query": [
     "action",
@@ -24013,7 +27004,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 134,
+   "index": 146,
    "known_body": null,
    "known_query": [],
    "methods": [
@@ -24312,6 +27303,60 @@
      {
       "aliases": [
        [
+        "operation_id",
+        "operation_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "operation_id",
+      "required": false,
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "type": "str"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "otel_trace_id",
+        "otel_trace_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "query",
+      "name": "otel_trace_id",
+      "required": false,
+      "schema": {
+       "default": null,
+       "schema": {
+        "schema": {
+         "type": "str"
+        },
+        "type": "nullable"
+       },
+       "type": "default"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
         "group",
         "group"
        ]
@@ -24449,7 +27494,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 135,
+   "index": 147,
    "known_body": null,
    "known_query": [
     "call_type",
@@ -24460,6 +27505,8 @@
     "memory_id",
     "offset",
     "operation",
+    "operation_id",
+    "otel_trace_id",
     "provider",
     "scope",
     "start_date",
@@ -24655,7 +27702,7 @@
    },
    "embed_body": false,
    "has_body": false,
-   "index": 136,
+   "index": 148,
    "known_body": null,
    "known_query": [
     "call_type",
@@ -24670,6 +27717,104 @@
    "path": "/v1/default/banks/{bank_id}/llm-requests/stats",
    "path_params": [
     "bank_id"
+   ],
+   "reports_unknown": true
+  },
+  {
+   "body_form": false,
+   "dependant": {
+    "call": "hindsight_api.api.http._register_routes.<locals>.api_get_llm_request",
+    "deps": [
+     {
+      "call": "hindsight_api.api.http._register_routes.<locals>.get_request_context",
+      "deps": [],
+      "params": [
+       {
+        "aliases": [
+         [
+          "authorization",
+          "authorization"
+         ]
+        ],
+        "default": null,
+        "embed": false,
+        "file": false,
+        "form": false,
+        "in": "header",
+        "name": "authorization",
+        "required": false,
+        "schema": {
+         "default": null,
+         "schema": {
+          "schema": {
+           "type": "str"
+          },
+          "type": "nullable"
+         },
+         "type": "default"
+        },
+        "sequence": false,
+        "validate_default": false
+       }
+      ]
+     }
+    ],
+    "params": [
+     {
+      "aliases": [
+       [
+        "bank_id",
+        "bank_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "bank_id",
+      "required": true,
+      "schema": {
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     },
+     {
+      "aliases": [
+       [
+        "request_id",
+        "request_id"
+       ]
+      ],
+      "default": null,
+      "embed": false,
+      "file": false,
+      "form": false,
+      "in": "path",
+      "name": "request_id",
+      "required": true,
+      "schema": {
+       "type": "str"
+      },
+      "sequence": false,
+      "validate_default": false
+     }
+    ]
+   },
+   "embed_body": false,
+   "has_body": false,
+   "index": 149,
+   "known_body": null,
+   "known_query": [],
+   "methods": [
+    "GET"
+   ],
+   "name": "api_get_llm_request",
+   "path": "/v1/default/banks/{bank_id}/llm-requests/{request_id}",
+   "path_params": [
+    "bank_id",
+    "request_id"
    ],
    "reports_unknown": true
   }
