@@ -30,10 +30,12 @@ The server reads the original's `HINDSIGHT_API_*` variables from the process env
 | `HINDSIGHT_API_LLM_BASE_URL` | chat API base URL | for example `https://api.openai.com/v1`, `https://openrouter.ai/api/v1`, `https://api.anthropic.com` (no `/v1`), `http://localhost:11434/v1` |
 | `HINDSIGHT_API_LLM_API_KEY` | chat API key | not needed for `ollama` and `lmstudio` |
 | `HINDSIGHT_API_LLM_MODEL` | chat model | default per provider, `gpt-5-nano` for `openai` |
-| `HINDSIGHT_API_EMBEDDINGS_PROVIDER` | embeddings API | `openai` (any OpenAI-compatible endpoint) or `openrouter` |
+| `HINDSIGHT_API_EMBEDDINGS_PROVIDER` | embeddings API | `openai` (any OpenAI-compatible endpoint), `openrouter` or `tei` |
 | `HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL`, `_MODEL`, `_API_KEY` | for `openai` | default `https://api.openai.com/v1`, `text-embedding-3-small`; the key defaults to `HINDSIGHT_API_LLM_API_KEY` |
 | `HINDSIGHT_API_EMBEDDINGS_OPENROUTER_MODEL`, `_API_KEY` | for `openrouter` | the key defaults to `HINDSIGHT_API_LLM_API_KEY` |
-| `HINDSIGHT_API_RERANKER_PROVIDER` | reranker | `rrf` (no model), `cohere`, `siliconflow`, `openrouter`, `zeroentropy`. The original's default (`local`) is refused |
+| `HINDSIGHT_API_EMBEDDINGS_TEI_URL` | for `tei` | the TEI server, for example `http://tei-embed` in compose |
+| `HINDSIGHT_API_RERANKER_PROVIDER` | reranker | `rrf` (no model), `tei`, `cohere`, `siliconflow`, `openrouter`, `zeroentropy`. The original's default (`local`) is refused |
+| `HINDSIGHT_API_RERANKER_TEI_URL` | for `tei` | the TEI server, for example `http://tei-rerank` in compose |
 
 Pick the embedding model before you store anything. The first start fixes the vector dimension in the schema
 (1536 for `text-embedding-3-small`, 768 for `nomic-embed-text`). A later start with a model of another
@@ -102,6 +104,66 @@ HINDSIGHT_API_RERANKER_PROVIDER=rrf
 
 For a llama.cpp server, use `HINDSIGHT_API_LLM_PROVIDER=openai` with its URL; the `llamacpp` provider name is
 refused in v0.1.0.
+
+### Local models (TEI)
+
+The original runs its default models in the server process. The port does not; it calls them through
+[Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference) (TEI) with the original's
+`tei` providers. The compose `local` profile starts two TEI containers: `tei-embed` with `BAAI/bge-small-en-v1.5`
+(384 dimensions) and `tei-rerank` with `hindsight-ai/hs-rerank-1`, the original's default local models. The
+models are downloaded into the `tei-models` volume on the first start.
+
+Select them in `.env` or in the shell:
+
+```sh
+HINDSIGHT_API_EMBEDDINGS_PROVIDER=tei
+HINDSIGHT_API_RERANKER_PROVIDER=tei
+```
+
+Then add `--profile local`. With the fake LLM, and no `.env`:
+
+```sh
+HINDSIGHT_API_EMBEDDINGS_PROVIDER=tei HINDSIGHT_API_RERANKER_PROVIDER=tei \
+  docker compose --profile demo --profile local up -d --wait
+```
+
+With a real LLM, keep its settings in `.env`, add the two lines above, and run
+`docker compose --profile local up -d --wait`. The compose file points `HINDSIGHT_API_EMBEDDINGS_TEI_URL` and
+`HINDSIGHT_API_RERANKER_TEI_URL` at the two containers when they are unset. A TEI server elsewhere works too:
+set those URLs and leave out the profile.
+
+The image is `ghcr.io/huggingface/text-embeddings-inference:cpu-1.9.3`, the tag in the original's docs. It is
+published for linux/amd64 only. On arm64 hosts (Apple silicon, Graviton) use the arm64 build of the next patch
+release:
+
+```sh
+HINDSIGHT_TEI_IMAGE=ghcr.io/huggingface/text-embeddings-inference:cpu-arm64-1.9.4
+HINDSIGHT_TEI_PLATFORM=linux/arm64
+```
+
+Measured on Docker Desktop on Apple silicon (2 CPUs, 16 GB for the VM), arm64 image, images already pulled:
+
+| | `tei-embed` | `tei-rerank` |
+|---|---|---|
+| first start to ready, model download included | 12 s (download 1.4 s) | 61 s (download 4.2 s) |
+| RAM after a retain and a recall | 299 MiB | 6.0 GiB |
+| RAM after a restart | 267 MiB | 4.6 GiB |
+
+`docker compose up --wait` returned after 71 s on the first start and 27 s on a restart. The models take 329 MB
+in the volume; the arm64 image is 343 MB, the amd64 one 686 MB. The amd64 image under emulation on the same
+machine served the embeddings model after 154 s, but the reranker was not ready after 9 minutes of warm-up,
+so use the arm64 image there.
+
+Other settings, with the original's defaults: `HINDSIGHT_API_EMBEDDINGS_TEI_BATCH_SIZE` (32),
+`HINDSIGHT_API_EMBEDDINGS_MAX_CONCURRENT_REQUESTS` (8), `HINDSIGHT_API_RERANKER_TEI_BATCH_SIZE` (128),
+`HINDSIGHT_API_RERANKER_TEI_MAX_CONCURRENT` (8) and `HINDSIGHT_API_RERANKER_TEI_HTTP_TIMEOUT` (30 s). A reranker
+failover member takes the same settings as `HINDSIGHT_API_RERANKER_<n>_TEI_URL` and so on.
+
+A database that Hindsight 1.3.0 filled with its default `local` embeddings (`BAAI/bge-small-en-v1.5`, 384
+dimensions) works with `tei` and the same model: the dimension matches, so the server starts on it. TEI's
+vectors are not byte-equal to the original's sentence-transformers ones. On 7 test texts the largest difference
+was 1.7e-7 and the lowest cosine similarity 0.99999998. In one test, the port with TEI recalled from such a
+database in the same order as 1.3.0 for 6 of 6 queries ([report](reports/tei-providers.md)).
 
 ## Require an API key
 
@@ -250,7 +312,8 @@ README has [memory numbers](../README.md#go-vs-python-at-a-glance) under load an
 
 ## What is different from Hindsight
 
-The port serves the same API but leaves out some features: local embedding and reranker models, file upload,
+The port serves the same API but leaves out some features: in-process embedding and reranker models (TEI serves
+them, see [Local models (TEI)](#local-models-tei)), file upload,
 knowledge banks, export and import, and non-Postgres backends. The list is in the README's
 [What is not ported](../README.md#what-is-not-ported), and every behaviour difference is in
 [`deviations.md`](deviations.md). If you find a difference that is not listed there, open an issue with the

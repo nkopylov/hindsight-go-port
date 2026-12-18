@@ -57,13 +57,13 @@ Notes on these numbers:
 | HTTP API | 102 of 137 upstream routes. Another 6 answer exactly as Python does with their feature flag off, 5 are retired upstream too (410), and 24 are not ported (404). List: [`docs/routes.tsv`](docs/routes.tsv) |
 | MCP | 39 tools on `/mcp/`, 36 on `/mcp/{bank}/`, same JSON-RPC content |
 | Retain | fact extraction (all modes), entities, links, chunking, delta retain, curation, reprocess, memory defense |
-| Recall | semantic, text, graph and temporal retrieval, RRF, rerankers (`rrf`, `cohere`, `siliconflow`, `openrouter`, `zeroentropy`), tag groups, temporal windows, budgets |
+| Recall | semantic, text, graph and temporal retrieval, RRF, rerankers (`rrf`, `tei`, `cohere`, `siliconflow`, `openrouter`, `zeroentropy`), tag groups, temporal windows, budgets |
 | Reflect | the agent loop with its tools, directives, response schemas |
 | Consolidation | observations, the observation tree, scheduled and auto consolidation |
 | Mental models, pages, bank templates, webhooks | all routes and tasks |
 | Worker | 5 of 13 task types: `batch_retain`, `graph_maintenance`, `consolidation`, `refresh_mental_model`, `webhook_delivery` |
 | LLM providers | OpenAI-compatible (`openai`, `openrouter`, `groq`, `ollama`, `lmstudio`, `deepseek`, and others), Anthropic, Gemini |
-| Embeddings | `openai`, `openrouter` (any OpenAI-compatible endpoint) |
+| Embeddings | `openai`, `openrouter` (any OpenAI-compatible endpoint), `tei` (Text Embeddings Inference) |
 | Schema | the same Postgres schema at the 1.3.0 head. Go creates a fresh database; it does not run Python's migrations on an older one |
 | Admin CLI | `backup`, `restore`, `decommission-worker(s)`, `worker-status`; backups are interchangeable with Python's |
 
@@ -73,7 +73,8 @@ These are out of scope by decision (D9 in the [plan](docs/plan/README.md)):
 - knowledge banks;
 - file upload, conversion and attachments;
 - document and bank export, import and clone;
-- local embedding and reranker models;
+- local embedding and reranker models in the server process (serve them with Text Embeddings Inference and the `tei`
+  providers instead);
 - Oracle and other non-Postgres backends;
 - per-operation LLM routing;
 - the Batch API.
@@ -82,9 +83,10 @@ Go answers these routes 404, or exactly what Python answers with the feature fla
 can still serve them (see [Running next to Python](#running-next-to-python)).
 
 The most noticeable intentional differences (all in [`docs/deviations.md`](docs/deviations.md)):
-- `HINDSIGHT_API_EMBEDDINGS_PROVIDER=local`, the upstream default, is refused at startup; use `openai` or
-  `openrouter`.
-- Local rerankers such as flashrank are accepted only with reranking off.
+- `HINDSIGHT_API_EMBEDDINGS_PROVIDER=local`, the upstream default, is refused at startup; use `tei`, `openai` or
+  `openrouter`. The compose `local` profile runs the original's default models in TEI.
+- In-process rerankers (`local`, flashrank and others) are accepted only with reranking off; `tei` serves the
+  same default model.
 - No `.env` file is read; configuration comes from the process environment.
 - A database below schema 1.3.0 is refused. Run Hindsight 1.3.0 once to migrate it.
 - MCP error texts and SSE framing come from the Go MCP SDK.
@@ -121,6 +123,12 @@ docker compose down -v   # drop the demo data: its embeddings come from the fake
 docker compose up -d --wait
 ```
 
+The `local` profile adds two [Text Embeddings Inference](https://github.com/huggingface/text-embeddings-inference)
+containers with the original's default models, `BAAI/bge-small-en-v1.5` and `hindsight-ai/hs-rerank-1`. Set
+`HINDSIGHT_API_EMBEDDINGS_PROVIDER=tei` and `HINDSIGHT_API_RERANKER_PROVIDER=tei` and add `--profile local`; it
+combines with `demo` or with a real LLM in `.env`. The reranker needs several GB of RAM. Details and the arm64
+image are in [Local models (TEI)](docs/getting-started.md#local-models-tei).
+
 The data lives in the `pgdata` volume; `docker compose down -v` deletes it.
 
 ### Binary from Releases
@@ -128,7 +136,8 @@ The data lives in the `pgdata` volume; `docker compose down -v` deletes it.
 [Releases](https://github.com/nkopylov/hindsight-go-port/releases) have archives for Linux and macOS (amd64 and
 arm64) with `hindsight-api`, `hindsight-admin` and `hsfront`, and `checksums.txt`. They need:
 - Postgres 18 with `vector` (pgvector 0.8), `pg_trgm` and `btree_gin`. This is the tested combination.
-- An LLM and an embeddings endpoint. There is no built-in embedding model.
+- An LLM and an embeddings endpoint (OpenAI-compatible, or Text Embeddings Inference). There is no built-in
+  embedding model.
 - `HINDSIGHT_API_DATABASE_URL`. Without it the server looks for the embedded `pg0` Postgres and exits after
   about a minute if it is missing.
 
