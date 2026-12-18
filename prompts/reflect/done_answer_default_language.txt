@@ -1,1 +1,1 @@
- LANGUAGE: By default, write in the SAME language as the user's question. However, if a language directive in the system prompt specifies a different language, follow that directive instead.
+ LANGUAGE: Write in the SAME language as the user's question.

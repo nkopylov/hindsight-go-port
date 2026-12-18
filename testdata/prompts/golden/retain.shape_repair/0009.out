@@ -1,1 +1,1 @@
-null
+"Your previous answer was discarded. All 3 facts in it had no \"what\" key, so they could not be read.\nValid keys for each fact: what, when, where, who, why, fact_kind, occurred_start, occurred_end, fact_type, entities, causal_relations, from_attachments\nAnswer again with the SAME facts and the SAME content, shaped as {\"facts\": [{...}, {...}]}, using only the key names above. The statement itself goes in \"what\", which every fact must have."

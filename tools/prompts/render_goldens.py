@@ -1,4 +1,4 @@
-"""Render the golden outputs of the hindsight-api-slim 1.3.0 prompt builders over a fixed case matrix.
+"""Render the golden outputs of the hindsight-api-slim prompt builders (the reference version) over a fixed case matrix.
 
 Run with the reference interpreter from the repository root:
 
@@ -204,7 +204,7 @@ def b_retain_chunk_parts(a: dict) -> list[dict]:
 
 def b_retain_shape_repair(a: dict) -> str | None:
     schema = fe._build_extraction_prompt_and_schema(_retain_config(a["config"])).response_schema
-    return fe._shape_repair_message(a["observed_keys"], fe._expected_fact_keys(schema))
+    return fe._shape_repair_message(a["unreadable"], a["total"], a["foreign_keys"], fe._expected_fact_keys(schema))
 
 
 def b_reask_messages(a: dict) -> list[dict]:
@@ -365,7 +365,6 @@ def b_reflect_system_for_tools(a: dict) -> str:
         answer_as_document=a["answer_as_document"],
         llm_output_language=a["llm_output_language"],
         answer_ready=a["answer_ready"],
-        tz=tzinfo_of(a["tz"]),
     )
 
 
@@ -434,7 +433,8 @@ def b_reflect_structured_output(a: dict) -> list[dict]:
 def b_reflect_length_rewrite(a: dict) -> list[dict]:
     doc = StructuredDocument.model_validate(a["document"]) if a["document"] is not None else None
     return _capture(
-        lambda llm: ragent._rewrite_to_length_budget(a["answer"], doc, a["max_tokens"], llm), a["replies"]
+        lambda llm: ragent._rewrite_to_length_budget(a["answer"], doc, a["max_tokens"], llm, question=a["question"]),
+        a["replies"],
     )
 
 
@@ -878,7 +878,9 @@ def gen_retain_shape_repair() -> list[dict]:
         {"entity_labels": LABELS_CLASSIFICATION, "entities_allow_free_form": False},
     ]
     observed = [["fact", "when", "who"], ["Text", "text", "ü", "Ä"], []]
-    cases = [{"config": cfgs[i % len(cfgs)], "observed_keys": observed[i % len(observed)]} for i in range(10)]
+    unreadable = [3, 1, 0, 2]
+    cases = [{"config": cfgs[i % len(cfgs)], "unreadable": unreadable[i % len(unreadable)], "total": 3,
+              "foreign_keys": observed[i % len(observed)]} for i in range(10)]
     p2_cfgs = [
         {"entity_labels": LABELS_ENUM},
         {"entity_labels": LABELS_TEXT, "entities_allow_free_form": False},
@@ -890,7 +892,8 @@ def gen_retain_shape_repair() -> list[dict]:
         {"retain_extraction_mode": "chunks"},
     ]
     p2_observed = [["what", "when", "fact"], ["facts"], ["Who", "who", "z", "a", "_x"]]
-    cases += [{"config": c, "observed_keys": p2_observed[i % len(p2_observed)]} for i, c in enumerate(p2_cfgs)]
+    cases += [{"config": c, "unreadable": 1 + i % 2, "total": 2, "foreign_keys": p2_observed[i % len(p2_observed)]}
+              for i, c in enumerate(p2_cfgs)]
     return cases
 
 
@@ -920,10 +923,7 @@ def gen_reask_messages() -> list[dict]:
 
 def gen_consolidation_system() -> list[dict]:
     langs = [None, "German", "Русский", "{{x}}", "{x}", "{", "}", "a}b"]
-    errors = {"{x}": "KeyError", "{": "ValueError", "}": "ValueError", "a}b": "ValueError"}
-    return [
-        {"llm_output_language": lang, **({"expect_error": errors[lang]} if lang in errors else {})} for lang in langs
-    ]
+    return [{"llm_output_language": lang} for lang in langs]
 
 
 def gen_consolidation_input() -> list[dict]:
@@ -945,8 +945,6 @@ def gen_consolidation_input() -> list[dict]:
             "observation_capacity_note": notes[i % len(notes)],
             "timezone_name": tzs[i % len(tzs)],
         }
-        if m == "{{{c}}}":
-            c["expect_error"] = "KeyError"
         cases.append(c)
     return cases
 
@@ -1275,11 +1273,12 @@ def gen_reflect_length_rewrite() -> list[dict]:
     long = "Anna works at Siemens in Munich and commutes by S-Bahn every day. " * 20
     doc = {"version": 2, "sections": [{"id": "s1", "heading": "Work", "level": 2, "blocks": [{"id": "b1", "text": long}]}]}
     return [
-        {"answer": long, "document": None, "max_tokens": 40, "replies": []},
-        {"answer": long, "document": doc, "max_tokens": 40, "replies": []},
-        {"answer": long, "document": doc, "max_tokens": 40, "replies": ["just prose, not a document"]},
-        {"answer": long, "document": doc, "max_tokens": 40, "replies": ['{"sections": []}']},
-        {"answer": "Маша " * 200, "document": None, "max_tokens": 10, "replies": []},
+        {"answer": long, "document": None, "max_tokens": 40, "replies": [], "question": "Where does Anna work?"},
+        {"answer": long, "document": doc, "max_tokens": 40, "replies": [], "question": "Where does Anna work?"},
+        {"answer": long, "document": doc, "max_tokens": 40, "replies": ["just prose, not a document"],
+         "question": "How does Anna get to work?"},
+        {"answer": long, "document": doc, "max_tokens": 40, "replies": ['{"sections": []}'], "question": ""},
+        {"answer": "Маша " * 200, "document": None, "max_tokens": 10, "replies": [], "question": "Кто такая Маша?"},
     ]
 
 
@@ -1717,7 +1716,8 @@ FLAGS: dict[str, dict[str, Callable[[dict], bool]]] = {
         "metadata.empty_dict": lambda a: a["metadata"] == {},
     },
     "retain.shape_repair": {
-        "observed_keys": lambda a: _truthy(a["observed_keys"]),
+        "foreign_keys": lambda a: _truthy(a["foreign_keys"]),
+        "unreadable": lambda a: _truthy(a["unreadable"]),
         "labels": lambda a: _truthy(_cfg(a, "entity_labels")),
         "free_form_entities": lambda a: _cfg(a, "entities_allow_free_form", True),
     },

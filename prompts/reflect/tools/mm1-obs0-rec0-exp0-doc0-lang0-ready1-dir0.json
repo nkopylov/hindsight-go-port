@@ -3,7 +3,7 @@
   "type": "function",
   "function": {
    "name": "search_mental_models",
-   "description": "Search user-curated mental models (stored reflect responses). These are high-quality, manually created summaries about specific topics. Use FIRST when the question might be covered by an existing mental model. Returns the best-matching pages IN FULL (`content`) as far as a token budget allows, and only a SNIPPET (`snippet`, the page opening) of each other hit with its size and last refresh time — call read_mental_models to read in full any of those that look like they answer the question.",
+   "description": "Search user-curated mental models (stored reflect responses). These are high-quality, manually created summaries about specific topics. Use FIRST when the question might be covered by an existing mental model. Returns the best-matching pages IN FULL (`content`) as far as a token budget allows, and only a SNIPPET (`snippet`, the page opening) of each other hit with its size and last refresh time — call read_mental_models to read in full any of those that look like they answer the question. Hits come best first; `relevance` is where a page ranked, not how well it matches, so judge a page by its text.",
    "parameters": {
     "type": "object",
     "properties": {
@@ -62,7 +62,7 @@
   "type": "function",
   "function": {
    "name": "answer_ready",
-   "description": "Call this when what you retrieved is enough to answer. You will then be asked for the answer through done. Do not write the answer before you are asked for it. You have NOT gathered enough while the levels you searched do not STATE the answer: a result that only shares the question's topic is not an answer, so search the next level (search_observations, then recall) instead of answering around it. Never call answer_ready to report that nothing is known unless recall has already run on the question's key terms.",
+   "description": "Call this when what you retrieved is enough to answer. You will then be asked for the answer through done. Do not write the answer before you are asked for it. You have NOT gathered enough while the levels you searched do not STATE the answer: a result that only shares the question's topic is not an answer.",
    "parameters": {
     "type": "object",
     "properties": {
@@ -81,13 +81,13 @@
   "type": "function",
   "function": {
    "name": "done",
-   "description": "Your final answer. Call this only when you are asked for the answer; until then, call answer_ready once you have enough. You have NOT gathered enough while the levels you searched do not STATE the answer: a result that only shares the question's topic is not an answer, so search the next level (search_observations, then recall) instead of answering around it. Never call done to report that nothing is known unless recall has already run on the question's key terms.",
+   "description": "Your final answer. Call this only when you are asked for the answer; until then, call answer_ready once you have enough. You have NOT gathered enough while the levels you searched do not STATE the answer: a result that only shares the question's topic is not an answer.",
    "parameters": {
     "type": "object",
     "properties": {
      "answer": {
       "type": "string",
-      "description": "Your response as well-formatted markdown. Use headers, lists, bold/italic, and code blocks for clarity. NEVER include memory IDs, UUIDs, or 'Memory references' in this text - put IDs only in memory_ids array. LANGUAGE: By default, write in the SAME language as the user's question. However, if a language directive in the system prompt specifies a different language, follow that directive instead."
+      "description": "Your response as well-formatted markdown. Use headers, lists, bold/italic, and code blocks for clarity. NEVER include memory IDs, UUIDs, or 'Memory references' in this text - put IDs only in memory_ids array. LANGUAGE: Write in the SAME language as the user's question."
      },
      "memory_ids": {
       "type": "array",

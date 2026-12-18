@@ -1,3 +1,2 @@
 
 ## Length
-Aim for a complete, self-contained answer of approximately {max_tokens} tokens. Finishing cleanly matters more than length: end on a complete sentence and NEVER stop mid-word, mid-list, or mid-code-fence. If you near the budget, wrap up gracefully rather than cutting off.

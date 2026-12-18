@@ -16,4 +16,4 @@ Provide a thoughtful answer by synthesizing and reasoning from the retrieved dat
 IMPORTANT: Output ONLY the final answer. Do NOT include meta-commentary like "I'll search..." or "Let me analyze...". Do NOT explain your reasoning process. Just provide the direct synthesized answer.
 
 ## Length
-Aim for a complete, self-contained answer of approximately 700 tokens. Finishing cleanly matters more than length: end on a complete sentence and NEVER stop mid-word, mid-list, or mid-code-fence. If you near the budget, wrap up gracefully rather than cutting off.
+Keep the answer under 700 tokens. Write only as much as the question needs: a simple question gets a short answer. Finishing cleanly matters more than length: end on a complete sentence and NEVER stop mid-word, mid-list, or mid-code-fence. If you near the budget, wrap up gracefully rather than cutting off.

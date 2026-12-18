@@ -5,12 +5,12 @@
    "form": "value",
    "id": "consolidation/dedup",
    "kind": "pyformat-template",
-   "sha256": "43b1538146e216f19857c204ccd5e61b6f266c8285cf5fdb7a9203e7e6ff623d",
+   "sha256": "5c25406eef1cdae4b559dc9995ca05b61ccedf687125cb75f87c2717c33de141",
    "slots": [
     "new",
     "existing"
    ],
-   "source": "engine/consolidation/consolidator.py:204-223"
+   "source": "engine/consolidation/consolidator.py:211-230"
   },
   "prompts/consolidation/default_language_rule.txt": {
    "bytes": 559,
@@ -19,7 +19,7 @@
    "kind": "pyformat-template",
    "sha256": "c04c97432e47140e30fcabf82a91082cda516cb66cef57960da33b573e6760c6",
    "slots": [],
-   "source": "engine/consolidation/prompts.py:26-30"
+   "source": "engine/consolidation/prompts.py:25-29"
   },
   "prompts/consolidation/default_mission.txt": {
    "bytes": 140,
@@ -28,16 +28,16 @@
    "kind": "fragment",
    "sha256": "297a053a9509cad0c8a7504767c340298588e596b3d32149622f2a74f72d3cc1",
    "slots": [],
-   "source": "engine/consolidation/prompts.py:14-17"
+   "source": "engine/consolidation/prompts.py:13-16"
   },
   "prompts/consolidation/input_format.txt": {
-   "bytes": 1712,
+   "bytes": 1649,
    "form": "value",
    "id": "consolidation/input_format",
    "kind": "pyformat-template",
-   "sha256": "aa6bc26970e6193de9ee8ed05f4b89ff46529844490afab6e7ff664f99bc0d68",
+   "sha256": "96087d8a367041f74778d64fd4937cf96a7337cfd40066a04935029fe4aa2679",
    "slots": [],
-   "source": "engine/consolidation/prompts.py:220-235"
+   "source": "engine/consolidation/prompts.py:221-236"
   },
   "prompts/consolidation/mission_section.txt": {
    "bytes": 21,
@@ -48,7 +48,7 @@
    "slots": [
     "mission"
    ],
-   "source": "engine/consolidation/prompts.py:61-61"
+   "source": "engine/consolidation/prompts.py:60-60"
   },
   "prompts/consolidation/observation_fields.txt": {
    "bytes": 885,
@@ -57,36 +57,37 @@
    "kind": "fragment",
    "sha256": "042d3dab632aabb9761d263e23e81d95ca09715cb7f3198a1e41bd95c5c58f9d",
    "slots": [],
-   "source": "engine/consolidation/prompts.py:32-37"
+   "source": "engine/consolidation/prompts.py:31-36"
   },
   "prompts/consolidation/output_section.txt": {
-   "bytes": 3980,
+   "bytes": 3778,
    "form": "value",
    "id": "consolidation/output_section",
    "kind": "pyformat-template",
-   "sha256": "07a055d875294ef80913d9560412792244f77b81aa318c275472059567a7cacd",
+   "sha256": "55d299e1f67cb25b6261b2d3dc87d4ddcde7bfb6bdf582b0c9045f28223d4659",
    "slots": [],
-   "source": "engine/consolidation/prompts.py:164-217"
+   "source": "engine/consolidation/prompts.py:166-219"
   },
   "prompts/consolidation/reask.txt": {
-   "bytes": 239,
+   "bytes": 217,
    "form": "fstring",
    "id": "consolidation/reask",
    "kind": "fragment",
-   "sha256": "f03124b0bee2698ef9bc4ed34fd9a25866e43f18fb2739aba8acf544da33b857",
+   "sha256": "9cc56fb25c1a95d3ae06cc672866b2c4d0266b2fc709f95b781fbb7ade622b6b",
    "slots": [
+    "why",
     "errors"
    ],
-   "source": "engine/consolidation/consolidator.py:3949-3951"
+   "source": "engine/consolidation/consolidator.py:4148-4150"
   },
   "prompts/consolidation/rules.txt": {
-   "bytes": 5727,
+   "bytes": 5660,
    "form": "value",
    "id": "consolidation/rules",
    "kind": "pyformat-template",
-   "sha256": "887c3150e4998c4044dcb021bd91dbb59f0ff491bd8e1b93ccea06b839dc89a3",
+   "sha256": "70e6e32b37b13eb45bd16f93cc83a9c3075d6c20a4fcc11aa38921ebdefddedb",
    "slots": [],
-   "source": "engine/consolidation/prompts.py:112-150"
+   "source": "engine/consolidation/prompts.py:119-154"
   },
   "prompts/consolidation/split_input_section.txt": {
    "bytes": 85,
@@ -98,7 +99,7 @@
     "facts_text",
     "observations_text"
    ],
-   "source": "engine/consolidation/prompts.py:42-50"
+   "source": "engine/consolidation/prompts.py:41-49"
   },
   "prompts/consolidation/system_head.txt": {
    "bytes": 330,
@@ -113,16 +114,16 @@
     "_INPUT_FORMAT",
     "_OUTPUT_SECTION"
    ],
-   "source": "engine/consolidation/prompts.py:248-255"
+   "source": "engine/consolidation/prompts.py:249-256"
   },
   "prompts/consolidation/time_rule.txt": {
-   "bytes": 1136,
+   "bytes": 773,
    "form": "value",
    "id": "consolidation/time_rule",
    "kind": "pyformat-template",
-   "sha256": "b3db7c8c8e75c559c2e4b488e9b5a5b3ab5677928383242d84e1a5fe18f76897",
+   "sha256": "dd776b67c5b9d58af8c3850bd2bf9bb89486fc0d51297f14b3bc1a9ed3e05afa",
    "slots": [],
-   "source": "engine/consolidation/prompts.py:156-162"
+   "source": "engine/consolidation/prompts.py:160-164"
   },
   "prompts/consolidation/timezone_section.txt": {
    "bytes": 152,
@@ -133,7 +134,7 @@
    "slots": [
     "timezone"
    ],
-   "source": "engine/consolidation/prompts.py:71-72"
+   "source": "engine/consolidation/prompts.py:70-71"
   },
   "prompts/delta/correction_resend.txt": {
    "bytes": 390,
@@ -142,7 +143,7 @@
    "kind": "fragment",
    "sha256": "71cab0fa285c7ab6c8f0cdc8ef894467a73f06964cd8b848795f3bed5d5d0229",
    "slots": [],
-   "source": "engine/reflect/delta_ops.py:435-440"
+   "source": "engine/reflect/delta_ops.py:445-450"
   },
   "prompts/delta/document_budget.txt": {
    "bytes": 250,
@@ -154,7 +155,7 @@
     "document_tokens",
     "document_budget"
    ],
-   "source": "engine/reflect/prompts.py:1611-1614"
+   "source": "engine/reflect/prompts.py:1733-1736"
   },
   "prompts/delta/document_budget_exceeded.txt": {
    "bytes": 474,
@@ -166,7 +167,7 @@
     "document_tokens",
     "document_budget"
    ],
-   "source": "engine/reflect/prompts.py:1601-1607"
+   "source": "engine/reflect/prompts.py:1723-1729"
   },
   "prompts/delta/fit_current_document.txt": {
    "bytes": 322,
@@ -179,7 +180,7 @@
     "budget_hint",
     "task_footer"
    ],
-   "source": "engine/reflect/prompts.py:1468-1474"
+   "source": "engine/reflect/prompts.py:1557-1563"
   },
   "prompts/delta/output_budget.txt": {
    "bytes": 306,
@@ -190,7 +191,7 @@
    "slots": [
     "max_output_tokens"
    ],
-   "source": "engine/reflect/prompts.py:1582-1586"
+   "source": "engine/reflect/prompts.py:1704-1708"
   },
   "prompts/delta/prompt_head.txt": {
    "bytes": 323,
@@ -207,7 +208,7 @@
     "truncation_note",
     "task_footer"
    ],
-   "source": "engine/reflect/prompts.py:1662-1667"
+   "source": "engine/reflect/prompts.py:1784-1789"
   },
   "prompts/delta/retraction_head.txt": {
    "bytes": 387,
@@ -224,7 +225,7 @@
     "truncation_note",
     "task_footer"
    ],
-   "source": "engine/reflect/prompts.py:1818-1826"
+   "source": "engine/reflect/prompts.py:1940-1948"
   },
   "prompts/delta/retraction_output_budget.txt": {
    "bytes": 259,
@@ -235,7 +236,7 @@
    "slots": [
     "max_output_tokens"
    ],
-   "source": "engine/reflect/prompts.py:1782-1786"
+   "source": "engine/reflect/prompts.py:1904-1908"
   },
   "prompts/delta/retraction_task.txt": {
    "bytes": 215,
@@ -244,16 +245,16 @@
    "kind": "fragment",
    "sha256": "ad5ae1cd2f7830bf577c06d9363245c5c80654bfef868158d271f5449f6cf348",
    "slots": [],
-   "source": "engine/reflect/prompts.py:1790-1793"
+   "source": "engine/reflect/prompts.py:1912-1915"
   },
   "prompts/delta/structured_delta_system.txt": {
-   "bytes": 13419,
+   "bytes": 13830,
    "form": "value",
    "id": "delta/structured_delta_system",
    "kind": "literal",
-   "sha256": "d1de2bc4c20d3dd9f8394516109bafbd0e636b2b2ed85452de49277689c6c62a",
+   "sha256": "be88dcf35382337c4e4a192967fec61f21dee26f79f7bc75619185ddef7c74ec",
    "slots": [],
-   "source": "engine/reflect/prompts.py:1217-1417"
+   "source": "engine/reflect/prompts.py:1299-1506"
   },
   "prompts/delta/structured_retraction_system.txt": {
    "bytes": 4292,
@@ -262,16 +263,16 @@
    "kind": "literal",
    "sha256": "16ac92ee1df3bac783343859d1eca84b423130507e65f6709c92a0757528b5de",
    "slots": [],
-   "source": "engine/reflect/prompts.py:1671-1744"
+   "source": "engine/reflect/prompts.py:1793-1866"
   },
   "prompts/delta/task.txt": {
-   "bytes": 1135,
+   "bytes": 1163,
    "form": "constant",
    "id": "delta/task",
    "kind": "fragment",
-   "sha256": "be89b9ba0b4e4ae369e5a45aab1de9401d1d2d6485b945972b23eb93b51fc767",
+   "sha256": "2c7055e1ac1e35c968a92d526bcf2530bb79718120ca2e726e8fe955041f501a",
    "slots": [],
-   "source": "engine/reflect/prompts.py:1626-1642"
+   "source": "engine/reflect/prompts.py:1748-1764"
   },
   "prompts/delta/unreachable_resend.txt": {
    "bytes": 197,
@@ -280,7 +281,7 @@
    "kind": "fragment",
    "sha256": "0821d2114c2c98b2fcb4cb7819e61d5eb4c1c8a6e85896cbf8e2b34d97b9c086",
    "slots": [],
-   "source": "engine/reflect/delta_ops.py:494-496"
+   "source": "engine/reflect/delta_ops.py:504-506"
   },
   "prompts/mcp/edit_doc.txt": {
    "bytes": 1127,
@@ -289,7 +290,7 @@
    "kind": "literal",
    "sha256": "8ee6c2b871a412c40c0fbb5d2bb460926a0cdbb07819c1f62e024a97094e485a",
    "slots": [],
-   "source": "mcp_tools.py:3787-3805"
+   "source": "mcp_tools.py:4081-4099"
   },
   "prompts/mcp/invalidate_doc.txt": {
    "bytes": 506,
@@ -298,7 +299,7 @@
    "kind": "literal",
    "sha256": "2971aa156a2f948595f2b60cda63b0a880d4218926fe9b6d588b7955ae3d172c",
    "slots": [],
-   "source": "mcp_tools.py:3918-3927"
+   "source": "mcp_tools.py:4212-4221"
   },
   "prompts/mcp/recall_description.txt": {
    "bytes": 282,
@@ -307,7 +308,7 @@
    "kind": "literal",
    "sha256": "c1e6fe6e504b2b491d3d479923a0f47c6a90ad8be224fecb05169b500d232350",
    "slots": [],
-   "source": "config.py:2597-2603"
+   "source": "config.py:2704-2710"
   },
   "prompts/mcp/retain_description.txt": {
    "bytes": 385,
@@ -316,20 +317,20 @@
    "kind": "literal",
    "sha256": "5f9e3c65ba91c6adeb827fdb6d5f56e6473b4f5ba771845aa54f1f210049ccac",
    "slots": [],
-   "source": "config.py:2586-2595"
+   "source": "config.py:2693-2702"
   },
   "prompts/mcp/tool-descriptions/multi.json": {
-   "bytes": 13773,
+   "bytes": 15141,
    "id": "mcp/tool-descriptions/multi",
    "kind": "mcp-descriptions",
-   "sha256": "3a1a9491887cc5c69bce66de8e22ce25ff27ea2c38f45be066a0501646f38303",
+   "sha256": "1e5f5172b6469239d4d5acf9e1d31de4b7bd360b4e99aa5b695e1e278f646d6b",
    "source": "api/mcp.py:create_mcp_server(multi_bank=True)"
   },
   "prompts/mcp/tool-descriptions/single.json": {
-   "bytes": 11403,
+   "bytes": 12771,
    "id": "mcp/tool-descriptions/single",
    "kind": "mcp-descriptions",
-   "sha256": "7e193d54ac34985a86cc3ab120f73a2101c15bed270bb2ead153d1f3432e9934",
+   "sha256": "0f75cde15024ef07dca0fe37bfeb221e1a1c048a40e250cd97b8f91bd7212fa1",
    "source": "api/mcp.py:create_mcp_server(multi_bank=False)"
   },
   "prompts/other/probe.txt": {
@@ -339,7 +340,7 @@
    "kind": "literal",
    "sha256": "d1b9c113ce569899c1d734fac3f9dcf0e61ec6d05749f4db5c10a8c01dbd4de3",
    "slots": [],
-   "source": "engine/providers/openai_compatible_llm.py:1136-1136"
+   "source": "engine/providers/openai_compatible_llm.py:1230-1230"
   },
   "prompts/reflect/claims_instructions.txt": {
    "bytes": 209,
@@ -348,7 +349,7 @@
    "kind": "fragment",
    "sha256": "9d26a76c942bbb77089037d99a8b093bd73582917d0cad638bd25ca26e3d4cb0",
    "slots": [],
-   "source": "engine/reflect/prompts.py:1061-1064"
+   "source": "engine/reflect/prompts.py:1135-1138"
   },
   "prompts/reflect/claims_system.txt": {
    "bytes": 862,
@@ -357,7 +358,7 @@
    "kind": "literal",
    "sha256": "8644e06149ff442722426a6a9f70ed202be6f4f0bb968490e324cc42be72a606",
    "slots": [],
-   "source": "engine/reflect/prompts.py:1038-1051"
+   "source": "engine/reflect/prompts.py:1112-1125"
   },
   "prompts/reflect/compacted_tool_result.txt": {
    "bytes": 89,
@@ -366,7 +367,7 @@
    "kind": "literal",
    "sha256": "215fb7dbb96537353958aa94e6c13b58489a083f94b4c2710364c58399607339",
    "slots": [],
-   "source": "engine/reflect/agent.py:173-173"
+   "source": "engine/reflect/agent.py:192-192"
   },
   "prompts/reflect/default_final_role.txt": {
    "bytes": 80,
@@ -393,16 +394,25 @@
    "kind": "fragment",
    "sha256": "d35d79bc037147a42c731b1a865886b58a3b9ee1e5779362cef20af02cbed4f2",
    "slots": [],
-   "source": "engine/reflect/prompts.py:973-981"
+   "source": "engine/reflect/prompts.py:1047-1055"
   },
   "prompts/reflect/done_answer_default_language.txt": {
-   "bytes": 190,
+   "bytes": 61,
    "form": "value",
    "id": "reflect/done_answer_default_language",
    "kind": "fragment",
-   "sha256": "efd49bb44645dce9ccdce8f1c645e77cbd9d8922bc4778cb1a7e32dfb2c57518",
+   "sha256": "99a40aeaa4441f99f7162809579e0cbc2835105b699867322d9ce9e167817d32",
    "slots": [],
-   "source": "engine/reflect/tools_schema.py:184-187"
+   "source": "engine/reflect/tools_schema.py:182-182"
+  },
+  "prompts/reflect/done_instructions.txt": {
+   "bytes": 609,
+   "form": "value",
+   "id": "reflect/done_instructions",
+   "kind": "fragment",
+   "sha256": "acf85538d2de36f8b4e8f144f652ec97b95ce6232b12f7b4827f27e74bc144ee",
+   "slots": [],
+   "source": "engine/reflect/prompts.py:765-768"
   },
   "prompts/reflect/done_request_answer.txt": {
    "bytes": 179,
@@ -411,7 +421,7 @@
    "kind": "fragment",
    "sha256": "c29a56f2099a19186d4ec5ebbfd75143c2f6d37a1c98b6f528820f07db96443c",
    "slots": [],
-   "source": "engine/reflect/prompts.py:1001-1002"
+   "source": "engine/reflect/prompts.py:1075-1076"
   },
   "prompts/reflect/done_request_stop.txt": {
    "bytes": 96,
@@ -420,7 +430,7 @@
    "kind": "fragment",
    "sha256": "4abd738bfc59aff243e09a53d4233cc812d24f282cade52bbc77a5e72146d1bf",
    "slots": [],
-   "source": "engine/reflect/prompts.py:1000-1000"
+   "source": "engine/reflect/prompts.py:1074-1074"
   },
   "prompts/reflect/done_sufficiency_gate.txt": {
    "bytes": 348,
@@ -429,7 +439,7 @@
    "kind": "fragment",
    "sha256": "c841b675b6bbfa5662ee61f9465c9b2d879a11eef8d819a1e53f04ceae1215c6",
    "slots": [],
-   "source": "engine/reflect/tools_schema.py:198-203"
+   "source": "engine/reflect/tools_schema.py:193-198"
   },
   "prompts/reflect/final_instructions.txt": {
    "bytes": 524,
@@ -438,16 +448,16 @@
    "kind": "fragment",
    "sha256": "46529a2c09c4b0221711d82dd62406700341a7702dd78be141929ee2ddf16198",
    "slots": [],
-   "source": "engine/reflect/prompts.py:700-708"
+   "source": "engine/reflect/prompts.py:758-760"
   },
   "prompts/reflect/final_language_rule.txt": {
-   "bytes": 258,
+   "bytes": 140,
    "form": "value",
    "id": "reflect/final_language_rule",
    "kind": "fragment",
-   "sha256": "e2f678eb597afa24d3962b582377f645c1a499ba9826a0e94eb0f9772baaa9cd",
+   "sha256": "d17c119343d9b9c3b0c5c7359006388e7ee5d61e7107c506fdfe751649d05ad0",
    "slots": [],
-   "source": "engine/reflect/prompts.py:1162-1168"
+   "source": "engine/reflect/prompts.py:1239-1243"
   },
   "prompts/reflect/final_system_base.txt": {
    "bytes": 1494,
@@ -460,7 +470,7 @@
     "grounding_boundary",
     "no_ids_rule"
    ],
-   "source": "engine/reflect/prompts.py:1117-1147"
+   "source": "engine/reflect/prompts.py:1193-1223"
   },
   "prompts/reflect/fresh_pages_guidance.txt": {
    "bytes": 146,
@@ -469,7 +479,7 @@
    "kind": "literal",
    "sha256": "d98f19965d7ad2414c0a656da57c8701bd05164c4493ecc8e9ac435bae58cf96",
    "slots": [],
-   "source": "engine/reflect/agent.py:490-493"
+   "source": "engine/reflect/agent.py:514-517"
   },
   "prompts/reflect/grounding_boundary.txt": {
    "bytes": 617,
@@ -478,18 +488,16 @@
    "kind": "fragment",
    "sha256": "145aafa5bea468cd802f960cefe3d3cee96a0758195e0ab4a23900f05ef751e0",
    "slots": [],
-   "source": "engine/reflect/prompts.py:674-683"
+   "source": "engine/reflect/prompts.py:722-731"
   },
   "prompts/reflect/length_directive.txt": {
-   "bytes": 283,
-   "form": "fstring",
+   "bytes": 11,
+   "form": "constant",
    "id": "reflect/length_directive",
    "kind": "fragment",
-   "sha256": "90db61a4d9938ca683c233b423942d6a37adfc6edd37aaac0a89c42c93c20b54",
-   "slots": [
-    "max_tokens"
-   ],
-   "source": "engine/reflect/prompts.py:896-900"
+   "sha256": "5e7b69049847876208458d588184129efca1b49c73a9d2251c4e02f84e241fea",
+   "slots": [],
+   "source": "engine/reflect/prompts.py:968-968"
   },
   "prompts/reflect/mm_refresh_context.txt": {
    "bytes": 591,
@@ -500,16 +508,7 @@
    "slots": [
     "name"
    ],
-   "source": "engine/reflect/prompts.py:1515-1524"
-  },
-  "prompts/reflect/mm_refresh_context_delta.txt": {
-   "bytes": 338,
-   "form": "constant",
-   "id": "reflect/mm_refresh_context_delta",
-   "kind": "fragment",
-   "sha256": "e8955500902e5fa9957bd85a67777ae4a95149f49960c325faf926389ba6a8a5",
-   "slots": [],
-   "source": "engine/reflect/prompts.py:1528-1532"
+   "source": "engine/reflect/prompts.py:1604-1613"
   },
   "prompts/reflect/mm_refresh_context_time.txt": {
    "bytes": 250,
@@ -518,7 +517,7 @@
    "kind": "fragment",
    "sha256": "4a7438546346943bbfc7f1494080d9f75de49c3f79ae05658845d0a9162cc25b",
    "slots": [],
-   "source": "engine/reflect/prompts.py:1535-1538"
+   "source": "engine/reflect/prompts.py:1618-1621"
   },
   "prompts/reflect/no_ids_in_text_rule.txt": {
    "bytes": 200,
@@ -527,7 +526,7 @@
    "kind": "fragment",
    "sha256": "aeba876033acbe63b6180cacdee35752495fe86ba2b61f4d172b8e2221a4c3c7",
    "slots": [],
-   "source": "engine/reflect/prompts.py:693-697"
+   "source": "engine/reflect/prompts.py:741-745"
   },
   "prompts/reflect/pictures_note.txt": {
    "bytes": 154,
@@ -536,7 +535,7 @@
    "kind": "fragment",
    "sha256": "f7e56d71f6f9f9e268f3d8c47579bf7dbba26c79ac8a6d6dc792edb76ecdee77",
    "slots": [],
-   "source": "engine/reflect/agent.py:1961-1964"
+   "source": "engine/reflect/agent.py:2105-2108"
   },
   "prompts/reflect/ready_sufficiency_gate.txt": {
    "bytes": 356,
@@ -545,7 +544,7 @@
    "kind": "fragment",
    "sha256": "782152be0174d3646aa076c5ccff887fdac5dee61dae7809bf5beb841f0352cf",
    "slots": [],
-   "source": "engine/reflect/tools_schema.py:380-380"
+   "source": "engine/reflect/tools_schema.py:375-375"
   },
   "prompts/reflect/reduce_evidence.txt": {
    "bytes": 314,
@@ -554,7 +553,7 @@
    "kind": "fragment",
    "sha256": "b071d158604918dd8c26963293b0032e4159d60436182bc5a021221bf9f6908e",
    "slots": [],
-   "source": "engine/reflect/prompts.py:1092-1095"
+   "source": "engine/reflect/prompts.py:1168-1171"
   },
   "prompts/reflect/reduce_instructions.txt": {
    "bytes": 314,
@@ -563,7 +562,7 @@
    "kind": "fragment",
    "sha256": "c20a02ab0508c0c8ad14a658078dc04263c5f2e0226c5daa4c728dea9d1dee67",
    "slots": [],
-   "source": "engine/reflect/prompts.py:1103-1107"
+   "source": "engine/reflect/prompts.py:1179-1183"
   },
   "prompts/reflect/round_search_query_system.txt": {
    "bytes": 649,
@@ -572,7 +571,7 @@
    "kind": "literal",
    "sha256": "29b8ff962de195a5090b601b958236cb565c749b95fab071907af82b530c054b",
    "slots": [],
-   "source": "engine/reflect/prompts.py:1021-1029"
+   "source": "engine/reflect/prompts.py:1095-1103"
   },
   "prompts/reflect/search_first_error.txt": {
    "bytes": 137,
@@ -581,7 +580,7 @@
    "kind": "literal",
    "sha256": "8e0a741c7024ef809052787f033be8a66dc174a937a24568e19fc2ccd9d9e9bf",
    "slots": [],
-   "source": "engine/reflect/agent.py:2381-2384"
+   "source": "engine/reflect/agent.py:2565-2568"
   },
   "prompts/reflect/structured_output_system.txt": {
    "bytes": 240,
@@ -590,7 +589,7 @@
    "kind": "literal",
    "sha256": "8947a83ae3a8b93b6d65ecd661a19484882c732af35791f1b6e849cecb1a90b6",
    "slots": [],
-   "source": "engine/reflect/agent.py:407-407"
+   "source": "engine/reflect/agent.py:427-427"
   },
   "prompts/reflect/structured_output_user.txt": {
    "bytes": 748,
@@ -603,13 +602,22 @@
     "fields_text",
     "schema_str"
    ],
-   "source": "engine/reflect/agent.py:378-401"
+   "source": "engine/reflect/agent.py:398-421"
+  },
+  "prompts/reflect/synthesis_instructions.txt": {
+   "bytes": 442,
+   "form": "value",
+   "id": "reflect/synthesis_instructions",
+   "kind": "fragment",
+   "sha256": "a1a28ed6a1636c15d89b0e8a7e2ad685985db8f20bb9f04049480a0e0685c387",
+   "slots": [],
+   "source": "engine/reflect/prompts.py:748-755"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp0-doc0-lang0-ready0-dir0.json": {
-   "bytes": 1941,
+   "bytes": 1613,
    "id": "reflect/tools/mm0-obs0-rec0-exp0-doc0-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "39973381580b30fa618c1c628671931dabd486b06d8c8615f9ecbb395121a92b",
+   "sha256": "bedb13b595b447d248e5a5ab924ed9c58cc3f75ed370b6747ea0b2bb0522ceb9",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp0-doc0-lang0-ready0-dir1.json": {
@@ -620,24 +628,24 @@
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp0-doc0-lang0-ready1-dir0.json": {
-   "bytes": 2890,
+   "bytes": 2355,
    "id": "reflect/tools/mm0-obs0-rec0-exp0-doc0-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "0507446299bbd6b8b676b15b2e66f2ed3a45975b3d0e9045a174bee3a281471f",
+   "sha256": "fdf18fd054527d48d2b42dda99599db60f9a5f005fa8d47108ac4e5c2e806178",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp0-doc0-lang0-ready1-dir1.json": {
-   "bytes": 3380,
+   "bytes": 2974,
    "id": "reflect/tools/mm0-obs0-rec0-exp0-doc0-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "7bf36a8086cfb8f0cc4314a33ce8e8bfb0a17642176ac1f5d434979ece6515c4",
+   "sha256": "1c1248c4b813d5712f25b31fbe0c291c781e25fec32b58f76a2f88c5c1435f88",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp0-doc0-lang1-ready0-dir0.json": {
-   "bytes": 1867,
+   "bytes": 1668,
    "id": "reflect/tools/mm0-obs0-rec0-exp0-doc0-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "33c13a7803fa5962674419a5a98c17dea0e9ee74649cd61660d2dc4301e501ab",
+   "sha256": "bbe4a56b3e6a07817a35e2e47f7869bc9241546987d706e3568d7f1940ca2ad3",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp0-doc0-lang1-ready0-dir1.json": {
@@ -648,192 +656,192 @@
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp0-doc0-lang1-ready1-dir0.json": {
-   "bytes": 2816,
+   "bytes": 2410,
    "id": "reflect/tools/mm0-obs0-rec0-exp0-doc0-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "743b8da3242a76dacad8b811f834010c35ae55db2a24243e8bbc8c6953384b81",
+   "sha256": "50991914ea72a235457aa03e5e0ccda4725a33001ee0f1a38fcd159068d831f7",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp0-doc0-lang1-ready1-dir1.json": {
-   "bytes": 3496,
+   "bytes": 3090,
    "id": "reflect/tools/mm0-obs0-rec0-exp0-doc0-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "75ad73f216e878234ad1ee85c90621edaaa61b346086bff66d27bb768d34e226",
+   "sha256": "e5b30921a7de85a2d0c2bc95e1dbbb39c9cbaa2f58d5215cb7a1d58fdd0365ab",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp0-doc1-lang0-ready0-dir0.json": {
-   "bytes": 1957,
+   "bytes": 1758,
    "id": "reflect/tools/mm0-obs0-rec0-exp0-doc1-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "e4b4dbdddcec5809fe73518ef934726dbcabb3d50fdbf5bef07aa892462b2199",
+   "sha256": "293816023512ba774e56d85a98047714771828fc52f2d4b83782387792c9b4fd",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp0-doc1-lang0-ready0-dir1.json": {
-   "bytes": 2426,
+   "bytes": 2227,
    "id": "reflect/tools/mm0-obs0-rec0-exp0-doc1-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "11b0dbae8e8f0b074196f532556751464a48644092e74cf20a88578b5cf9646b",
+   "sha256": "24910c16fb65dd86abfd7d6cb45089be43f831d1af1dc96c3d4a60ade628e819",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp0-doc1-lang0-ready1-dir0.json": {
-   "bytes": 2906,
+   "bytes": 2500,
    "id": "reflect/tools/mm0-obs0-rec0-exp0-doc1-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "50435884dfcfc6b7dad2899948f01334838bc7986e4dbe195d08b19e18c5eb89",
+   "sha256": "8b5e4d4bfe6502c3967a8018749a11af22864474f11ab65f711f7d727fe9d9ba",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp0-doc1-lang0-ready1-dir1.json": {
-   "bytes": 3375,
+   "bytes": 2969,
    "id": "reflect/tools/mm0-obs0-rec0-exp0-doc1-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "e956e68a82dc1812fdcb74415bb220ae774bcb83248720ac3df5c3860404105c",
+   "sha256": "f2845fda54ca3d76d1d03a368edff83e89db249a64a152886d5d36989664dbeb",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp0-doc1-lang1-ready0-dir0.json": {
-   "bytes": 2073,
+   "bytes": 1874,
    "id": "reflect/tools/mm0-obs0-rec0-exp0-doc1-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "91dab53b6e581830ff5ef67342fd2361e71a144396e1c420b7e8496a6cf6fbc1",
+   "sha256": "65e07553b1f17e6fb2ff22946d7f0b0a11165c13ea026c2f6c77c6059c9e8b57",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp0-doc1-lang1-ready0-dir1.json": {
-   "bytes": 2542,
+   "bytes": 2343,
    "id": "reflect/tools/mm0-obs0-rec0-exp0-doc1-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "a1651c6160b3d4815951585c6a9ac6fb8f20f24ab16924636917c874da060a49",
+   "sha256": "0628cd92acf00bf9fc20c2b75153c0bf999a6a3ed7e78131d9738dcc2b29c4ca",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp0-doc1-lang1-ready1-dir0.json": {
-   "bytes": 3022,
+   "bytes": 2616,
    "id": "reflect/tools/mm0-obs0-rec0-exp0-doc1-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "b183c008967ac4c06e58929434b5c786ef387fcbb55dd368548d26f5a9327fec",
+   "sha256": "75c2d292d9956a47922e43e00552b7b9a1b4fc59c58d58747410b5c330f15aaa",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp0-doc1-lang1-ready1-dir1.json": {
-   "bytes": 3491,
+   "bytes": 3085,
    "id": "reflect/tools/mm0-obs0-rec0-exp0-doc1-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "bb8ed66f6032d68756acd797d9e91af08550e925b3962954ee9db1e1f746897e",
+   "sha256": "5ff0e92f38eaf5e788c55b6b3902d24db05fe6028caf4ee677aec5d655faf984",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp1-doc0-lang0-ready0-dir0.json": {
-   "bytes": 2789,
+   "bytes": 2225,
    "id": "reflect/tools/mm0-obs0-rec0-exp1-doc0-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "ad023be232a0cacc9dbc9bef317b42caeb67460a4d105930e4728f2246fae5c7",
+   "sha256": "6d2e003eea8eea65a8d914e600d48238b8820e8eb6fdf4a4e5177d3efda6f24a",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp1-doc0-lang0-ready0-dir1.json": {
-   "bytes": 2983,
+   "bytes": 2747,
    "id": "reflect/tools/mm0-obs0-rec0-exp1-doc0-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "7056f0feb6e5694ee84f1413b4b0ec738687ccec8eb49915b7bcaf0f302a36de",
+   "sha256": "995e319214b28cd8d3b6436638d9e48ed0ac2ae3c1d37f340ba9f10ff80e5f6a",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp1-doc0-lang0-ready1-dir0.json": {
-   "bytes": 3738,
+   "bytes": 2967,
    "id": "reflect/tools/mm0-obs0-rec0-exp1-doc0-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "20ad6e38fb1570350a24c26822047f1e68a90fe38310ffe60f281cbd77fdddad",
+   "sha256": "fae19080eaa3057bd700ad03b2ed16cf7e2eafe1d1e33394638a53dd32fdde52",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp1-doc0-lang0-ready1-dir1.json": {
-   "bytes": 4228,
+   "bytes": 3586,
    "id": "reflect/tools/mm0-obs0-rec0-exp1-doc0-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "f33bce2305f3af303bd182bed2ba50dd0446924edd7e113add0856f9ddd3b2e8",
+   "sha256": "6ce9b7dbaa5f70cb89a9203bf38295177dfc7f932dd0571ba38b7c98335e259b",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp1-doc0-lang1-ready0-dir0.json": {
-   "bytes": 2715,
+   "bytes": 2280,
    "id": "reflect/tools/mm0-obs0-rec0-exp1-doc0-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "b5bf0d9f46b60b9577cbe85c1abd0d59546e5197c4860f9e04a869b3d23be8f6",
+   "sha256": "2e4ff80babba412d3557667a54b7324535d355f9e1f851c110304e04a01cd871",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp1-doc0-lang1-ready0-dir1.json": {
-   "bytes": 3099,
+   "bytes": 2863,
    "id": "reflect/tools/mm0-obs0-rec0-exp1-doc0-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "ca073057e93c8992c10fa2d58fb85dbc12ee4cecff828531f74f2b0c51c44f66",
+   "sha256": "c11ab71dee05ebdf557c6de53845309c57ad47ee1b6d760a205a5486dfedc706",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp1-doc0-lang1-ready1-dir0.json": {
-   "bytes": 3664,
+   "bytes": 3022,
    "id": "reflect/tools/mm0-obs0-rec0-exp1-doc0-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "ade5ba1c5734a5f1f9d1cb6dd6d152ea5e9535e0a0969d34457bb07a178dd5e4",
+   "sha256": "b0e92c11d86d83e0c2f2fb0d26ee628945f258d17c35c4f512703f7fa0b154d3",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp1-doc0-lang1-ready1-dir1.json": {
-   "bytes": 4344,
+   "bytes": 3702,
    "id": "reflect/tools/mm0-obs0-rec0-exp1-doc0-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "eba927029b04fb1f50504f661e99a1b9527f47c4b325aec37364cd0767b23ee3",
+   "sha256": "c33244c80a021fa386831a854f76ff99092b95da1ae51d458f54668f8737b61b",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp1-doc1-lang0-ready0-dir0.json": {
-   "bytes": 2805,
+   "bytes": 2370,
    "id": "reflect/tools/mm0-obs0-rec0-exp1-doc1-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "35c59e59c464f245540774ad64838f2d2fee9dc3a458c0e1cae272a36d1c946f",
+   "sha256": "2685370e3cdcc6279a5d5040e0f175d681f746efa2658dbb1870ffbe7fefc38d",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp1-doc1-lang0-ready0-dir1.json": {
-   "bytes": 3274,
+   "bytes": 2839,
    "id": "reflect/tools/mm0-obs0-rec0-exp1-doc1-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "ec813f4ae19c0dd32739d43085b364d994bb53dd1ced8503b7638742f32b5bf9",
+   "sha256": "46138bceb5ac12d6733289e8d4681097161937267ad86468a33fc4f317c9b0e3",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp1-doc1-lang0-ready1-dir0.json": {
-   "bytes": 3754,
+   "bytes": 3112,
    "id": "reflect/tools/mm0-obs0-rec0-exp1-doc1-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "09f6d458235fecff623653830a5ab54131237518ad20aa911b780feaea065460",
+   "sha256": "494eb8186988f59373d098e4747b003c6013ed966d39e2886eda99953072f994",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp1-doc1-lang0-ready1-dir1.json": {
-   "bytes": 4223,
+   "bytes": 3581,
    "id": "reflect/tools/mm0-obs0-rec0-exp1-doc1-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "af5186a1ffc9f8ebe09b32d9ca17def7ea6e2844d2cab82b4f603c035ecf633c",
+   "sha256": "dce19b866398770037426d10813f8e0f1623bb9f64c3a3a513b488d5658985f9",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp1-doc1-lang1-ready0-dir0.json": {
-   "bytes": 2921,
+   "bytes": 2486,
    "id": "reflect/tools/mm0-obs0-rec0-exp1-doc1-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "1112795764f174de6b4f0f7af54fe1a7771c23d06e6681f3e5a3af3a277b5b55",
+   "sha256": "da4a59f1740ea1dcb303e3e626e3fe89b92b332a2faf52b17b148ebe61ffa8b0",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp1-doc1-lang1-ready0-dir1.json": {
-   "bytes": 3390,
+   "bytes": 2955,
    "id": "reflect/tools/mm0-obs0-rec0-exp1-doc1-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "91152181822404ab1a7a9f59411cb54741a2a5345a278feaa406f0a4de037a76",
+   "sha256": "a88e98d8363c0c8412ed20e660a527ec0b2e83d76accdcbcbee7cbaec93ec27c",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp1-doc1-lang1-ready1-dir0.json": {
-   "bytes": 3870,
+   "bytes": 3228,
    "id": "reflect/tools/mm0-obs0-rec0-exp1-doc1-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "378b4397506eb654fa052d13648716361b3783560dd2d509a55ccf34e6201623",
+   "sha256": "bd0608351899572334bcc6b952b1dc7fa794c3c7aba6f3434f912ae85b708fd5",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec0-exp1-doc1-lang1-ready1-dir1.json": {
-   "bytes": 4339,
+   "bytes": 3697,
    "id": "reflect/tools/mm0-obs0-rec0-exp1-doc1-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "a1ab9ffd89b20de30977ff4f7e7bfcdc66965ace652155d7e830cf8d24b9a2a3",
+   "sha256": "01f7369a99382b74d75ea4e0f337b5c825a7778784ecebf0cbf92ae2a52000ac",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec1-exp0-doc0-lang0-ready0-dir0.json": {
-   "bytes": 3103,
+   "bytes": 2974,
    "id": "reflect/tools/mm0-obs0-rec1-exp0-doc0-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "f77662c08552d94b4f4ec6a230b4a1f8bfb1457f64f562b17d4be3a4bfa4129f",
+   "sha256": "314ec6b04b33e8b89cf5c4f4ec9042927eb0f43cbb5e2e6f6e15bee54db844ec",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec1-exp0-doc0-lang0-ready0-dir1.json": {
@@ -844,10 +852,10 @@
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec1-exp0-doc0-lang0-ready1-dir0.json": {
-   "bytes": 4052,
+   "bytes": 3923,
    "id": "reflect/tools/mm0-obs0-rec1-exp0-doc0-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "f7a90b6babee546c34b760ed8e384ab0dbb8f7b882da25e4ac7b4158f4d52e8e",
+   "sha256": "2d8bc726e3a565be9c8b491b6aa86eae8ed2e78624f68d88112ef0bc04ace8f4",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec1-exp0-doc0-lang0-ready1-dir1.json": {
@@ -942,346 +950,346 @@
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec1-exp1-doc0-lang0-ready0-dir0.json": {
-   "bytes": 3951,
+   "bytes": 3606,
    "id": "reflect/tools/mm0-obs0-rec1-exp1-doc0-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "9944e1ce6cc5bc113957dda87c6b379af988d5a22c976f021f55007a82080295",
+   "sha256": "577594fe78c02174496dbd2658052b4315ec38fa08464930f970b2ec55208c31",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec1-exp1-doc0-lang0-ready0-dir1.json": {
-   "bytes": 4145,
+   "bytes": 3929,
    "id": "reflect/tools/mm0-obs0-rec1-exp1-doc0-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "5147cd2c5d9cca8c0617528b38ca5378bfed3b60d3dbcb79265521d78ebc6170",
+   "sha256": "35f635b54fd2e16a5cf26d26116f8ba8065d2944e5dc493d46f805f0a06acdbb",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec1-exp1-doc0-lang0-ready1-dir0.json": {
-   "bytes": 4900,
+   "bytes": 4555,
    "id": "reflect/tools/mm0-obs0-rec1-exp1-doc0-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "47009f96d1acd1c674865c7c0dda817a5570b73131dd3a8f4c190274fa344c6e",
+   "sha256": "bd4a9fdf40502bc480251eea40a3f7a9a0d3f021c02b8c57a94b614f8a639701",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec1-exp1-doc0-lang0-ready1-dir1.json": {
-   "bytes": 5390,
+   "bytes": 5174,
    "id": "reflect/tools/mm0-obs0-rec1-exp1-doc0-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "40c71486121ae69bf4fe2b9a9e5dc8a4b77b4c73a39ff68c0b8a66c393ebef48",
+   "sha256": "230573a8af829dc24b9eb7785a5e0c6f5fecddae5200aa0e247c840ab0a33aa0",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec1-exp1-doc0-lang1-ready0-dir0.json": {
-   "bytes": 3877,
+   "bytes": 3661,
    "id": "reflect/tools/mm0-obs0-rec1-exp1-doc0-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "d217a498a959b6ba2db2614367a97d6baf8956048c0b0a90c4c8cd452cf322d9",
+   "sha256": "18e1742ade763ca96bd3725e28f48d53fc64e181b98dd85271319aa62108e905",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec1-exp1-doc0-lang1-ready0-dir1.json": {
-   "bytes": 4261,
+   "bytes": 4045,
    "id": "reflect/tools/mm0-obs0-rec1-exp1-doc0-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "1df81361d6260fafd224ebfe417c1763574add3b9c62ff8a91d8855bfa311216",
+   "sha256": "c0062f00f9eda6117eb4b9a983195ed02d762de77cc9daf5250c3d929c93082b",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec1-exp1-doc0-lang1-ready1-dir0.json": {
-   "bytes": 4826,
+   "bytes": 4610,
    "id": "reflect/tools/mm0-obs0-rec1-exp1-doc0-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "ab84d2bb134c9d01670fac569fc266a5bd34dd986140cc36227ab76c49ec519c",
+   "sha256": "4e62d75755cf7584a47dc4f4f3957114d34380d38fd1a48663bff584236348ec",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec1-exp1-doc0-lang1-ready1-dir1.json": {
-   "bytes": 5506,
+   "bytes": 5290,
    "id": "reflect/tools/mm0-obs0-rec1-exp1-doc0-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "c784890800633ad2738852be3693cb6fefb1cb7d493e386fe69d5ea7574e47fc",
+   "sha256": "b2f03596ba5a04e921720f85427d29e602a82e6cc16f247af86b209d61eeb4ae",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec1-exp1-doc1-lang0-ready0-dir0.json": {
-   "bytes": 3967,
+   "bytes": 3751,
    "id": "reflect/tools/mm0-obs0-rec1-exp1-doc1-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "389581f95e23bd4512128d775c57ba09ea5a3aa190cb9aa20fc60e734fc0e547",
+   "sha256": "ecdb6c80f7d16ca72d5a4cecd32ce7be72b3144fc42c775dab571bc9b4ba0fe9",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec1-exp1-doc1-lang0-ready0-dir1.json": {
-   "bytes": 4436,
+   "bytes": 4220,
    "id": "reflect/tools/mm0-obs0-rec1-exp1-doc1-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "0846e3d6946b6142b3d9548f7cb0ed0e39a74c970f8034ebcd7f2b64e098be44",
+   "sha256": "55a0514d4bb1dc8b2a29347ceed7fb9cc752e6e8a8579cfba92ab9a8d3499133",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec1-exp1-doc1-lang0-ready1-dir0.json": {
-   "bytes": 4916,
+   "bytes": 4700,
    "id": "reflect/tools/mm0-obs0-rec1-exp1-doc1-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "cec6d193a46127243b6b417f3b9df54f39884fc0ff120d1051ef100d6ad83776",
+   "sha256": "52c1bbf3fda99c83024a755eaa6935e5d8896e5d90e963550384e88d60b73253",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec1-exp1-doc1-lang0-ready1-dir1.json": {
-   "bytes": 5385,
+   "bytes": 5169,
    "id": "reflect/tools/mm0-obs0-rec1-exp1-doc1-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "3f106098c6a90cb955e427860462b7d3fe09d01e1c36302a54800c7261b57ed2",
+   "sha256": "cc9c129a1e1b4fc42b2d354d9058c85ad905ecf5e033b8898cc95f4959aca046",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec1-exp1-doc1-lang1-ready0-dir0.json": {
-   "bytes": 4083,
+   "bytes": 3867,
    "id": "reflect/tools/mm0-obs0-rec1-exp1-doc1-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "11c3473b3dadcef81147d69fd779449bd5625dbb16f1bd2e4866e2f20799f663",
+   "sha256": "4333891c4f5ae62c2395cede0e41743c6c0b35e1bc5580578ebb506e0ca41853",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec1-exp1-doc1-lang1-ready0-dir1.json": {
-   "bytes": 4552,
+   "bytes": 4336,
    "id": "reflect/tools/mm0-obs0-rec1-exp1-doc1-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "f05c0b3ae2f4bc60d95d12f5c26252e77c82c706333fa72c882e3fb1b26e4145",
+   "sha256": "d3427b59c4f854c0fb6aade27aa0815a38463d749b6775c05fc6d2537db7112a",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec1-exp1-doc1-lang1-ready1-dir0.json": {
-   "bytes": 5032,
+   "bytes": 4816,
    "id": "reflect/tools/mm0-obs0-rec1-exp1-doc1-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "38c2f6e931d24d7436cdded68bd8bd76ccd6e2313cacea044df10f8c61364062",
+   "sha256": "57856dc316bbdd5f5d65a38fe86bff24a03467e9f9e6fd1c009ad56637bffb12",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs0-rec1-exp1-doc1-lang1-ready1-dir1.json": {
-   "bytes": 5501,
+   "bytes": 5285,
    "id": "reflect/tools/mm0-obs0-rec1-exp1-doc1-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "77deb9344ed2bcc257a87dafe8b0eeb14a79bf5260adc985e00b6bff45032545",
+   "sha256": "438a3852048417f79d27153090e8f70e496c57a4fe6ca301c53362cd96a81332",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp0-doc0-lang0-ready0-dir0.json": {
-   "bytes": 2942,
+   "bytes": 2527,
    "id": "reflect/tools/mm0-obs1-rec0-exp0-doc0-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "0aa5906acbd96d3d12ae3998a76f7073c203b9d8b71ace99c5c17bfc3215d8f4",
+   "sha256": "cfcd746a0cd0a49e5312fc9a872d6f7b7a7a59e49b434c7c4ef8fecd334d6515",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp0-doc0-lang0-ready0-dir1.json": {
-   "bytes": 3136,
+   "bytes": 3049,
    "id": "reflect/tools/mm0-obs1-rec0-exp0-doc0-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "69b236f9b0926460342254f4e0ddbefbf7cb98eb3b3fb671decd3726b8c98d3d",
+   "sha256": "a09367b0c592a90087f02668f615eb5b04003255ccb9c6ea1c81ac8218811d94",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp0-doc0-lang0-ready1-dir0.json": {
-   "bytes": 3891,
+   "bytes": 3269,
    "id": "reflect/tools/mm0-obs1-rec0-exp0-doc0-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "f6680794b3aa9a2abb9a408872852041f44b8bd978322d7d85d0d0e61652ba30",
+   "sha256": "fd99aa132aaf24d5ed879a89cf55fd6dc0a96e654b571e7b750b33cf9c7ca88d",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp0-doc0-lang0-ready1-dir1.json": {
-   "bytes": 4381,
+   "bytes": 3888,
    "id": "reflect/tools/mm0-obs1-rec0-exp0-doc0-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "7ae513d7eb55f26b2e34253b086abe9eed142bfa087b588d63847ef16b2326fb",
+   "sha256": "cf8ea439a8f5ecf81a3445274ae7b5a730f20cfe7591f91c858c5713a7653f57",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp0-doc0-lang1-ready0-dir0.json": {
-   "bytes": 2868,
+   "bytes": 2582,
    "id": "reflect/tools/mm0-obs1-rec0-exp0-doc0-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "8a467c84108fb66ea70034539e37664c22f3e9025239b80a3634cb098e75f7fb",
+   "sha256": "89fae26dfa5911a3daecdd7866263e64bb189c7793d366d7a023cefe46742d98",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp0-doc0-lang1-ready0-dir1.json": {
-   "bytes": 3252,
+   "bytes": 3165,
    "id": "reflect/tools/mm0-obs1-rec0-exp0-doc0-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "c983d6ef60bde491d88be7bbff466d167936365db33574e20ed8eb47ee3932b0",
+   "sha256": "114d383df1ffdc117afe725616206f91e75a3fa9b99467c5f6ea5410bb970d6c",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp0-doc0-lang1-ready1-dir0.json": {
-   "bytes": 3817,
+   "bytes": 3324,
    "id": "reflect/tools/mm0-obs1-rec0-exp0-doc0-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "b66595d52ae24ee3ed6682a84c3c9856470427b3e47f722f92fc010f4712a412",
+   "sha256": "201c1d0ddb85b0dc52b359fe79549fe49cdce17d12ffae2b34990ada1c51b847",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp0-doc0-lang1-ready1-dir1.json": {
-   "bytes": 4497,
+   "bytes": 4004,
    "id": "reflect/tools/mm0-obs1-rec0-exp0-doc0-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "c76075274e7691ed8ad2d8c277a0df98bf3284ed0acb4ee228eec1649c8be317",
+   "sha256": "574a3d1883dc9046f13bd0f6f5e4bdc8fb20b86557debdd666402a7acb19cc0b",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp0-doc1-lang0-ready0-dir0.json": {
-   "bytes": 2958,
+   "bytes": 2672,
    "id": "reflect/tools/mm0-obs1-rec0-exp0-doc1-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "094d7da28d8e2ad8cb511c631f67e4bd5c5cdd7af13f11d8debe49f83a5b2964",
+   "sha256": "e8a6aa71e6cfe85db58284f4f3d8eef959009666d61203b135dacff22911d7ca",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp0-doc1-lang0-ready0-dir1.json": {
-   "bytes": 3427,
+   "bytes": 3141,
    "id": "reflect/tools/mm0-obs1-rec0-exp0-doc1-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "ba062259f5763b8cd15559131e22b7d4313a5613e212eee28159313ee30f388c",
+   "sha256": "4ec017634e5980b56446874df22a40138acaff5f2e21357c2608f76a83060f8c",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp0-doc1-lang0-ready1-dir0.json": {
-   "bytes": 3907,
+   "bytes": 3414,
    "id": "reflect/tools/mm0-obs1-rec0-exp0-doc1-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "e0820a44780295cbeb45344cdddf746aa72e9e571d47d80cebdd8d5d8abbefd9",
+   "sha256": "f9564ed7693ab8b113d3ca3e9236d9a501b249262d80df620808faf7561746c6",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp0-doc1-lang0-ready1-dir1.json": {
-   "bytes": 4376,
+   "bytes": 3883,
    "id": "reflect/tools/mm0-obs1-rec0-exp0-doc1-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "d843da64de41ab9db2b5ba34b2970358fc930258d3579b4b37173faa22af7a9b",
+   "sha256": "5efb097df55c09403fca48f3bbb870a87869b0d22e18a8258dae05fc731594e7",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp0-doc1-lang1-ready0-dir0.json": {
-   "bytes": 3074,
+   "bytes": 2788,
    "id": "reflect/tools/mm0-obs1-rec0-exp0-doc1-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "c7e4495988fbe6fbacb738c9d145dca24572ca62937fc3c0e5bd5170bc5699d4",
+   "sha256": "1aeb67ff41a580f0d6710c3ab773e20baa73d3a99ada5ffcb2d099dd8692f97e",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp0-doc1-lang1-ready0-dir1.json": {
-   "bytes": 3543,
+   "bytes": 3257,
    "id": "reflect/tools/mm0-obs1-rec0-exp0-doc1-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "1982d54576d1cfbf8d1a0ed8e5208238d8bdb2ea60097f8831667cb7e7b0604c",
+   "sha256": "50d82a8409ad89968d0bcc45d37f6c3efd08a3059a56c380c665a3000cec872e",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp0-doc1-lang1-ready1-dir0.json": {
-   "bytes": 4023,
+   "bytes": 3530,
    "id": "reflect/tools/mm0-obs1-rec0-exp0-doc1-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "f01c19977282c82896236f8db8dfe48e24d9512442bd5dc6df9bd10593ca4b08",
+   "sha256": "b69d9671e0a742d943d1dbe5020b9f1751bc60da0b8d1c829113db7042537872",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp0-doc1-lang1-ready1-dir1.json": {
-   "bytes": 4492,
+   "bytes": 3999,
    "id": "reflect/tools/mm0-obs1-rec0-exp0-doc1-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "c4263ee0a4ad29f05830acb14a4a817cd6cf67fbf835c052652da9205aa1a210",
+   "sha256": "280f7c058b6c4aef25ff28b3e7880596a0460775cd0f1dd4e0b2521e7bcf7f4e",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp1-doc0-lang0-ready0-dir0.json": {
-   "bytes": 3790,
+   "bytes": 3139,
    "id": "reflect/tools/mm0-obs1-rec0-exp1-doc0-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "584c827f7ec77dbcd79e03997cf9b74d6aa281bba4cf0f3ebde66f44020fbc31",
+   "sha256": "3ba76f20caeb361f1dcc2fe5ce3fa7f693fbdf3d3795f8a7ad5a2f55d8d04f54",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp1-doc0-lang0-ready0-dir1.json": {
-   "bytes": 3984,
+   "bytes": 3661,
    "id": "reflect/tools/mm0-obs1-rec0-exp1-doc0-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "3038d25f48dcfa3236b681c8d1219cab3685156d0a7b1f528cf07d905ad266e0",
+   "sha256": "9a775b18f2d822c4bf429ec28e802f06e62bda01e6906dba58e508c26e4ecc34",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp1-doc0-lang0-ready1-dir0.json": {
-   "bytes": 4739,
+   "bytes": 3881,
    "id": "reflect/tools/mm0-obs1-rec0-exp1-doc0-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "04cf519a3a42985d1685f467496547da41db6810104a46c7420e57980ac2a7a4",
+   "sha256": "8206203a13d7a1c9205257cffe5b761ed325e4c6b1c92e99c3075cf13a71dc4d",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp1-doc0-lang0-ready1-dir1.json": {
-   "bytes": 5229,
+   "bytes": 4500,
    "id": "reflect/tools/mm0-obs1-rec0-exp1-doc0-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "9567673a064b76de8b8406dd7eb5c3dcb09736958fbe8cfa3f9b21421a4aa58c",
+   "sha256": "c7439e33fdd8c39fa1fede513a9f16417a0e3e052d89385f749ddb72e7a234f1",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp1-doc0-lang1-ready0-dir0.json": {
-   "bytes": 3716,
+   "bytes": 3194,
    "id": "reflect/tools/mm0-obs1-rec0-exp1-doc0-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "c6e072d15bb668c6e5fc759b3610dfdbcde05b1e247aecf1f4397d76975647f0",
+   "sha256": "f10d903cd7fe6a959a32c19b726d6f56a46a2df2164d2715420cea34db88cd92",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp1-doc0-lang1-ready0-dir1.json": {
-   "bytes": 4100,
+   "bytes": 3777,
    "id": "reflect/tools/mm0-obs1-rec0-exp1-doc0-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "2f686459507f547b3d1f433910638f738a37e3d7b04d10f9b18815a3f56f35f8",
+   "sha256": "92d15279e0da08a12834f1df3a3ac16b533d0de0dc7690531ac1a139e3e0dbcf",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp1-doc0-lang1-ready1-dir0.json": {
-   "bytes": 4665,
+   "bytes": 3936,
    "id": "reflect/tools/mm0-obs1-rec0-exp1-doc0-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "16e4b8586f34e65828c74023870e79b12975a5dfead4d7a95662f97dfded8c1d",
+   "sha256": "08b79a508856b6e6b0551fa4ae2f6af10a24b85244dcbaa3e35ca5bc1504fca3",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp1-doc0-lang1-ready1-dir1.json": {
-   "bytes": 5345,
+   "bytes": 4616,
    "id": "reflect/tools/mm0-obs1-rec0-exp1-doc0-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "c8a336d3224afa1a566dc09e035dc1084ba0b45127d10efd3b1900f9983a14d9",
+   "sha256": "87b55e8778e56a2064e397346e23388b8e87dd97fda7d623ecda5b9d009829e0",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp1-doc1-lang0-ready0-dir0.json": {
-   "bytes": 3806,
+   "bytes": 3284,
    "id": "reflect/tools/mm0-obs1-rec0-exp1-doc1-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "0ccbd9a474b18049e9b836573be4ff0bb0e81cf320b83420cbb7a427d90a5a24",
+   "sha256": "047abbbde95479b61ecb5eccf7914d22133a8ab29d35adacc0c93d61f3d39659",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp1-doc1-lang0-ready0-dir1.json": {
-   "bytes": 4275,
+   "bytes": 3753,
    "id": "reflect/tools/mm0-obs1-rec0-exp1-doc1-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "d48137a5779ac9b01e758ce4773eff3dc004a84a8e62f89d34b45468ffeb20e3",
+   "sha256": "3aeb214360589de9e5dee570a24673927331c8f1a6ef8a27a09b2731c66ac432",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp1-doc1-lang0-ready1-dir0.json": {
-   "bytes": 4755,
+   "bytes": 4026,
    "id": "reflect/tools/mm0-obs1-rec0-exp1-doc1-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "f562696308d0ed33e6ca48dbf291cf3f0a6f82c99ddd709b96a9ecef7c1ef360",
+   "sha256": "e76d99a39fa5245ba8e9ec21bd239e63280265b685c05bec4ce5e7cd6d6279e1",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp1-doc1-lang0-ready1-dir1.json": {
-   "bytes": 5224,
+   "bytes": 4495,
    "id": "reflect/tools/mm0-obs1-rec0-exp1-doc1-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "6b1af29f64f5f71c35f3ca1bd87640b325dbc88db74baf449b9582e8e835d21e",
+   "sha256": "fdfb7adaad273885d7ab6c020fbba6e9b7535bc253d26650a5638ba0052b3f6a",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp1-doc1-lang1-ready0-dir0.json": {
-   "bytes": 3922,
+   "bytes": 3400,
    "id": "reflect/tools/mm0-obs1-rec0-exp1-doc1-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "18ebffd40095a1f4e00081fcd526cd32ab61d63612951f06729cee5e5a92a773",
+   "sha256": "fa71271739d8423e6628dbbe7880bfdb5199008f24e71b1f63f6dbfd348f173e",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp1-doc1-lang1-ready0-dir1.json": {
-   "bytes": 4391,
+   "bytes": 3869,
    "id": "reflect/tools/mm0-obs1-rec0-exp1-doc1-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "680e43a7d818081c513da00e8cc50c8802071350677cc8c5bd0a0cffd14f27df",
+   "sha256": "452db9c21514cde093b876e0632024e36c3874cc9575a068097f2c0bf229380d",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp1-doc1-lang1-ready1-dir0.json": {
-   "bytes": 4871,
+   "bytes": 4142,
    "id": "reflect/tools/mm0-obs1-rec0-exp1-doc1-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "3b3b86a2a0df9e30ae3b2d277520fd9d74f47deefc036a03b5ecaff3189e8c25",
+   "sha256": "dcb64b1fbdf9a0676b8bca0b8cc5c8aa9900b39096f3ca20fa4ce2492ee9a86d",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec0-exp1-doc1-lang1-ready1-dir1.json": {
-   "bytes": 5340,
+   "bytes": 4611,
    "id": "reflect/tools/mm0-obs1-rec0-exp1-doc1-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "7246ed404e5f587bb4c51ab6459fd3826ebaeed8df83b347d9ebc901fb09e243",
+   "sha256": "ce38baceb419ac6ccb30df3d8eb4476d4d1c4ecea60c468db4c7a97fcb6112f3",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec1-exp0-doc0-lang0-ready0-dir0.json": {
-   "bytes": 4104,
+   "bytes": 3975,
    "id": "reflect/tools/mm0-obs1-rec1-exp0-doc0-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "739c65d02d6d406568a02a3d33923b0bdde36d6d48739bfabdd0361a8e322532",
+   "sha256": "fea6857ae54dc0808e6fdf494bae7c5ec9dafd74530f44cb67acd1ed8a1120cc",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec1-exp0-doc0-lang0-ready0-dir1.json": {
@@ -1292,10 +1300,10 @@
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec1-exp0-doc0-lang0-ready1-dir0.json": {
-   "bytes": 5053,
+   "bytes": 4924,
    "id": "reflect/tools/mm0-obs1-rec1-exp0-doc0-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "c881d28825dbb4a1451b374108d2cf1ed17b59b23897a3fb45b274b3f455b3e1",
+   "sha256": "4b9393bff85b3e66ad091260121c916d7d6a3756a68581810ad9179a110aa433",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec1-exp0-doc0-lang0-ready1-dir1.json": {
@@ -1390,1063 +1398,1074 @@
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec1-exp1-doc0-lang0-ready0-dir0.json": {
-   "bytes": 4952,
+   "bytes": 4607,
    "id": "reflect/tools/mm0-obs1-rec1-exp1-doc0-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "1880a1fe6f5fcf90f4752f9c4e2844cf17da9c7c8ff99618f3dec069d39fe876",
+   "sha256": "d924d8b3c3d110dded4f14ef6e550b9cf4794e10ce133ce23b891c5679024598",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec1-exp1-doc0-lang0-ready0-dir1.json": {
-   "bytes": 5146,
+   "bytes": 4930,
    "id": "reflect/tools/mm0-obs1-rec1-exp1-doc0-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "252b88223283a279be11810eccf1585bb968d20d4f6b5631776732ba34862701",
+   "sha256": "2e02685426df8998d3332a846673f2011b4d2af859381481a20f6532d98a3b34",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec1-exp1-doc0-lang0-ready1-dir0.json": {
-   "bytes": 5901,
+   "bytes": 5556,
    "id": "reflect/tools/mm0-obs1-rec1-exp1-doc0-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "3638fa486166a80dfd75d47ed68e39da870c8ae9429b23899d83ef21b9818db3",
+   "sha256": "6df9c5dec76c269552fd40223d0051d818bd7f5312aec4ee6061501973bde263",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec1-exp1-doc0-lang0-ready1-dir1.json": {
-   "bytes": 6391,
+   "bytes": 6175,
    "id": "reflect/tools/mm0-obs1-rec1-exp1-doc0-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "739e98a7f17fd782513c6a9c1a393361069b4dacf53f403fa574245767049c15",
+   "sha256": "48c284cae2f7f4eaebe9e7ee5268a9b2675144e36a342988f9ae02abbee86d71",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec1-exp1-doc0-lang1-ready0-dir0.json": {
-   "bytes": 4878,
+   "bytes": 4662,
    "id": "reflect/tools/mm0-obs1-rec1-exp1-doc0-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "c9ea379675d338c7d2f29ce48f8ffe0662d368d0fb2cbf33b062b8507b2f9220",
+   "sha256": "de86d375b87608ac6b32ec3a1779f79bc57ad962b09e1c5dd8f1aa6da3ba834d",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec1-exp1-doc0-lang1-ready0-dir1.json": {
-   "bytes": 5262,
+   "bytes": 5046,
    "id": "reflect/tools/mm0-obs1-rec1-exp1-doc0-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "25a2e0a6de3acd487c9f9dc53143546710e8c853bd98166b3ddeb9500d7f0227",
+   "sha256": "a92c281b909f6ef52db167552eb6e7a005a70148ba0ef606ab605bebb2a450d0",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec1-exp1-doc0-lang1-ready1-dir0.json": {
-   "bytes": 5827,
+   "bytes": 5611,
    "id": "reflect/tools/mm0-obs1-rec1-exp1-doc0-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "fbd196a688114de66e15fa81928d5d1afd664fecd84715dca6551f71d06dcfaf",
+   "sha256": "903de2f852dbae90e4d4f5982cab68df18b4c35871a4553a0dc52d990ddddcc4",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec1-exp1-doc0-lang1-ready1-dir1.json": {
-   "bytes": 6507,
+   "bytes": 6291,
    "id": "reflect/tools/mm0-obs1-rec1-exp1-doc0-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "b8b391d978d5512b4c0106c70e22cb67e8272b1683afc238faa172768270246b",
+   "sha256": "0e023af6703f6e0930523debee09891d4c5b90e679daf1709626100f0e205f48",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec1-exp1-doc1-lang0-ready0-dir0.json": {
-   "bytes": 4968,
+   "bytes": 4752,
    "id": "reflect/tools/mm0-obs1-rec1-exp1-doc1-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "3018a72ed9fd89ab21db0be47f53456f6beca7b8dd10625ac4b7863c6d91bdff",
+   "sha256": "033d5d34337d182316108578a1532504e6fd2acebdf78ef68ba648cb4ccedfe3",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec1-exp1-doc1-lang0-ready0-dir1.json": {
-   "bytes": 5437,
+   "bytes": 5221,
    "id": "reflect/tools/mm0-obs1-rec1-exp1-doc1-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "d0d03e3c3278e82b9e5a0eedca606025dd83af803e832bfa644cdb3ede02e936",
+   "sha256": "ba42b9727ceabaee3972d391245f51cade87e418019f9e5e40ad16cdc5c4718c",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec1-exp1-doc1-lang0-ready1-dir0.json": {
-   "bytes": 5917,
+   "bytes": 5701,
    "id": "reflect/tools/mm0-obs1-rec1-exp1-doc1-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "e5c86368446f97ada6ba9ae46242053617690abaa25ecdc10be7406278ef1c97",
+   "sha256": "283ba94a48a5138d27268bb3afb173b6fa62d0208e44bddf09fb11027108fac3",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec1-exp1-doc1-lang0-ready1-dir1.json": {
-   "bytes": 6386,
+   "bytes": 6170,
    "id": "reflect/tools/mm0-obs1-rec1-exp1-doc1-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "c5538fb98a33b4356c4aa9d5edbc1a4aac30c24481c05ede2890adc69ad54f6b",
+   "sha256": "4e6de9d38a90c19fcd076ac3449bc3219dc362b7967bd83cf28b776f5761a52d",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec1-exp1-doc1-lang1-ready0-dir0.json": {
-   "bytes": 5084,
+   "bytes": 4868,
    "id": "reflect/tools/mm0-obs1-rec1-exp1-doc1-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "7c267dd81ac2861a71be211bbeb3e5a08df9e921df42f36ad5f4107d82000bcf",
+   "sha256": "51c00a4bc6904427ec658f67b86a7ecf87534f8f5a6beb9d7323c0dc9f3dc03f",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec1-exp1-doc1-lang1-ready0-dir1.json": {
-   "bytes": 5553,
+   "bytes": 5337,
    "id": "reflect/tools/mm0-obs1-rec1-exp1-doc1-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "1645caea52925c4b4bdd4e58279f50079a19fc85f7f9502b99e3bc72359e433b",
+   "sha256": "f902b9c048ec09b16aa0ce57c2065567be9ce97b2727df267f13450055244444",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec1-exp1-doc1-lang1-ready1-dir0.json": {
-   "bytes": 6033,
+   "bytes": 5817,
    "id": "reflect/tools/mm0-obs1-rec1-exp1-doc1-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "a46e50bac5a754135426fc115f03b3a576d838603db7bc5f75f13074f10af6ea",
+   "sha256": "eac3c4206cf7f159b00b51ffe7dee6e9386d8a0b83ec24f7281137294d02deac",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm0-obs1-rec1-exp1-doc1-lang1-ready1-dir1.json": {
-   "bytes": 6502,
+   "bytes": 6286,
    "id": "reflect/tools/mm0-obs1-rec1-exp1-doc1-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "1ba848a7bb58e35436d2c2cc357bfc8a9744963e724464af8f00586ee57a2a4f",
+   "sha256": "6ee745a26233bd7a3e8dc2e5695814c5e3e1bec14340bb0176fd66d5a52e95bc",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp0-doc0-lang0-ready0-dir0.json": {
-   "bytes": 4098,
+   "bytes": 3882,
    "id": "reflect/tools/mm1-obs0-rec0-exp0-doc0-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "a4a56580a3c43cce7f786826a2ce35652d76a9ffce8c4b5dd22bc469667c8a9b",
+   "sha256": "14172405808d8756738f176493b92a5a7cd81f3fc9b505f301bb89c5b55bb6ba",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp0-doc0-lang0-ready0-dir1.json": {
-   "bytes": 4292,
+   "bytes": 4404,
    "id": "reflect/tools/mm1-obs0-rec0-exp0-doc0-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "720ff28394cb46df6837b1f953a9c04c64fdf5379837a6b0505c069b57f03552",
+   "sha256": "7255e4b487c4fce43bbd005fec965da2a6e62ef7c37920bebe14750c9757f0c0",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp0-doc0-lang0-ready1-dir0.json": {
-   "bytes": 5047,
+   "bytes": 4624,
    "id": "reflect/tools/mm1-obs0-rec0-exp0-doc0-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "3747227b8d16432b1064c7f47db1ad78dda1d2577cd145d5ebc2f334680a919f",
+   "sha256": "3988b6ae06febd0664ac91887dcdd6f091758443074c3b852626457d7171bec0",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp0-doc0-lang0-ready1-dir1.json": {
-   "bytes": 5537,
+   "bytes": 5243,
    "id": "reflect/tools/mm1-obs0-rec0-exp0-doc0-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "1dabf31df9b549c0dd92193161b8ffd393593ac7211a03e0dca5250b440700a2",
+   "sha256": "387652a4e81b788e007547dd935cc45a654a38f72f5023bb7b85bf6a8afaf524",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp0-doc0-lang1-ready0-dir0.json": {
-   "bytes": 4024,
+   "bytes": 3937,
    "id": "reflect/tools/mm1-obs0-rec0-exp0-doc0-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "bf694f26c0f1e0a36e2d9280fe95c93a1460849a4d16ebb72e29e115576fc94c",
+   "sha256": "791c68b01fb20066894771728c803d54fec28ff8d9abb14d99aeb7f0c05d1654",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp0-doc0-lang1-ready0-dir1.json": {
-   "bytes": 4408,
+   "bytes": 4520,
    "id": "reflect/tools/mm1-obs0-rec0-exp0-doc0-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "4985bb5a01313408bbc2f8c64ec25c4d80cecc8f4220bee5ef26c801c47f3cd3",
+   "sha256": "233678a21ec4978438927b2cea652d9dd7995a23f07f681403dc09fae7f2cbdc",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp0-doc0-lang1-ready1-dir0.json": {
-   "bytes": 4973,
+   "bytes": 4679,
    "id": "reflect/tools/mm1-obs0-rec0-exp0-doc0-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "2dc59f8831a162b1a4ca26c0bd21f0fb4429081709aeaef5ff8518bba1ee333c",
+   "sha256": "9013ddbc9f7bf5f9d17c2971190425297c390d02de3fac1037c3f3cc6cd2e5db",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp0-doc0-lang1-ready1-dir1.json": {
-   "bytes": 5653,
+   "bytes": 5359,
    "id": "reflect/tools/mm1-obs0-rec0-exp0-doc0-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "3d1372df6efdbcf3f9ec36bf70088e4f84a67449739714eccbc12eb9993bcbf1",
+   "sha256": "756a52a08e7b43ab5dae9c99fc7cc8cf7a869d3426b0cb0c95181eff271b3390",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp0-doc1-lang0-ready0-dir0.json": {
-   "bytes": 4114,
+   "bytes": 4027,
    "id": "reflect/tools/mm1-obs0-rec0-exp0-doc1-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "871d850103b69c20899f02f82833b586bc5d147557d0281d0a70e91db62a3961",
+   "sha256": "0f72151546a4c433307d77395566b75a4effd553d05a99e0202942d692e39f4b",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp0-doc1-lang0-ready0-dir1.json": {
-   "bytes": 4583,
+   "bytes": 4496,
    "id": "reflect/tools/mm1-obs0-rec0-exp0-doc1-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "6e61f0e1fd58564efbf427e2c46e02c4413f537306f0a0c9f1404b8029d09a84",
+   "sha256": "6c54ba7752ee6a5cd13269e4fab94a3561988015d29e5528a9651df3a9ca2ffa",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp0-doc1-lang0-ready1-dir0.json": {
-   "bytes": 5063,
+   "bytes": 4769,
    "id": "reflect/tools/mm1-obs0-rec0-exp0-doc1-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "95a9813639bbbd8c7f83edbbcb2d49c783643bf18220e44051fdc46c94bb0af8",
+   "sha256": "d6d38c1f5c03ad35143e432a29c04ef9f5e5b03c1ce5020a084b5f8ff3351973",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp0-doc1-lang0-ready1-dir1.json": {
-   "bytes": 5532,
+   "bytes": 5238,
    "id": "reflect/tools/mm1-obs0-rec0-exp0-doc1-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "9f2dc8e70b38dce59a93e386f3ecdc6df278f1e320f8ea4110cdd234612bbf41",
+   "sha256": "f6cfa40297ecd76c88ae8874092d9071c65fe4e4741c6a7b5d1b8f59da1e7930",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp0-doc1-lang1-ready0-dir0.json": {
-   "bytes": 4230,
+   "bytes": 4143,
    "id": "reflect/tools/mm1-obs0-rec0-exp0-doc1-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "e9c018c19eeea52d9f849f00817f157a799779f75caf203c6b5dadf10ae1c266",
+   "sha256": "81d84531aa91ace912c7048d91f6cb2060a5e3ecc2911e25c86ed86750b39a0f",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp0-doc1-lang1-ready0-dir1.json": {
-   "bytes": 4699,
+   "bytes": 4612,
    "id": "reflect/tools/mm1-obs0-rec0-exp0-doc1-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "0ab96b9d57e0f0893d4673d4ea02483a9ffe06ae7cf3d018620b4692ac9ecd52",
+   "sha256": "15c86223488de4ffc0345cda8bd079c301a61f3ac598177413661cbdc1a2f5e3",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp0-doc1-lang1-ready1-dir0.json": {
-   "bytes": 5179,
+   "bytes": 4885,
    "id": "reflect/tools/mm1-obs0-rec0-exp0-doc1-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "a9b6fce940fc30f9528bea4b1035b5f3d9d7490e44bbd7c75210f58e772a069e",
+   "sha256": "bca77ae19bb7008e10ca0ff956a925d7b1e918c89eb8723d6ede3887a8ba019b",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp0-doc1-lang1-ready1-dir1.json": {
-   "bytes": 5648,
+   "bytes": 5354,
    "id": "reflect/tools/mm1-obs0-rec0-exp0-doc1-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "15dc6d2971ccf869e3f3df041639b6273abb67202e184ac93c22bdc668d3f4f5",
+   "sha256": "459605f11cf74c0cb1efa6c7be10111e2e8e6bd4c6d483847d195902a5e7ea6c",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp1-doc0-lang0-ready0-dir0.json": {
-   "bytes": 4946,
+   "bytes": 4494,
    "id": "reflect/tools/mm1-obs0-rec0-exp1-doc0-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "0d99f966539ca25136d4c27acb299fe515122c28280d8dbe09f7d0c95e424198",
+   "sha256": "f7a7c455dc805b6eae0f1fd996787682252414e23b9498cc5bf07054c36ff6ee",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp1-doc0-lang0-ready0-dir1.json": {
-   "bytes": 5140,
+   "bytes": 5016,
    "id": "reflect/tools/mm1-obs0-rec0-exp1-doc0-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "ab5577ad4bee14acc42c498bf9f2f8e23119217414a92174c7e99fb8c041ebd1",
+   "sha256": "c79acd16d6b1e3479a7059a369322c512975cacc7c5f7beb55cb634711151417",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp1-doc0-lang0-ready1-dir0.json": {
-   "bytes": 5895,
+   "bytes": 5236,
    "id": "reflect/tools/mm1-obs0-rec0-exp1-doc0-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "368252123d48133f474535c6b470111f429918eb68c18cf8e27034ad9e197912",
+   "sha256": "f438cc93c0b1c119a95b02daab3eab15ec948c1a62d9507c78401434b1656b55",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp1-doc0-lang0-ready1-dir1.json": {
-   "bytes": 6385,
+   "bytes": 5855,
    "id": "reflect/tools/mm1-obs0-rec0-exp1-doc0-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "e7b38845f5030dad8366d168e76995f3109055e0d3b79fd972fddb58430db608",
+   "sha256": "4731896647e891f92d1b7ca22dfbaef6c033831599ef56f49ef12b51c8dfee78",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp1-doc0-lang1-ready0-dir0.json": {
-   "bytes": 4872,
+   "bytes": 4549,
    "id": "reflect/tools/mm1-obs0-rec0-exp1-doc0-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "efbe90f72ba0995f663876da02804940ab6c6715d4f35aa24ca5af16d51ab653",
+   "sha256": "0f0e7b936a5f4ea3e63c6f9fc44d88409ac3e3735d87ab3b23f722e2281a5ea0",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp1-doc0-lang1-ready0-dir1.json": {
-   "bytes": 5256,
+   "bytes": 5132,
    "id": "reflect/tools/mm1-obs0-rec0-exp1-doc0-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "500c73a51d97b2508606b980333826efb6151c07aee89e6c75921ca0dfe984bb",
+   "sha256": "6010b6ac811a7572fec254974849fc91ae9d55a2674f104f54dbf45dc67f0e6d",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp1-doc0-lang1-ready1-dir0.json": {
-   "bytes": 5821,
+   "bytes": 5291,
    "id": "reflect/tools/mm1-obs0-rec0-exp1-doc0-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "72ff7d22c267e493d83487cb1aafeda56bc48cd5086c21fd98628c8bc56d2d3b",
+   "sha256": "bc4b2db1313b37bf45158f66b771e64250adbb9c9bd4fc394979764eb26a75af",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp1-doc0-lang1-ready1-dir1.json": {
-   "bytes": 6501,
+   "bytes": 5971,
    "id": "reflect/tools/mm1-obs0-rec0-exp1-doc0-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "4703a75ae6c879e5945559cd8387fad1de960291720f64ceb7e76ea55ff73689",
+   "sha256": "e7403661211d183a21e4cbfbb92b83c4e3579df06561e7b06a25981653de1b5d",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp1-doc1-lang0-ready0-dir0.json": {
-   "bytes": 4962,
+   "bytes": 4639,
    "id": "reflect/tools/mm1-obs0-rec0-exp1-doc1-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "a581d435f9f004cd60e3d4fb136c7e47d240414252a8d6c6da7a98436a01f3a7",
+   "sha256": "b3974ebdda632ee30840f613fc8cefb74f24fa76cb13a80c1ffa1f68d21feeb1",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp1-doc1-lang0-ready0-dir1.json": {
-   "bytes": 5431,
+   "bytes": 5108,
    "id": "reflect/tools/mm1-obs0-rec0-exp1-doc1-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "565dab144cc7d5058d59ff6126424faacddd3807b8a755e20bc2315a3d4a84b9",
+   "sha256": "b75f575bf1093474c7e150fc504cfa15315c814d6d270f1be31121dacd799fde",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp1-doc1-lang0-ready1-dir0.json": {
-   "bytes": 5911,
+   "bytes": 5381,
    "id": "reflect/tools/mm1-obs0-rec0-exp1-doc1-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "60b6bd5654ccc6a1fe4bf61d2257eca5345d5f89b32da015d7750305390c36e5",
+   "sha256": "d22340f99338a569dfb94fd9e07f65de9509d35652e454e98ca0a50c9bf53596",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp1-doc1-lang0-ready1-dir1.json": {
-   "bytes": 6380,
+   "bytes": 5850,
    "id": "reflect/tools/mm1-obs0-rec0-exp1-doc1-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "8fd28fbe134fb3975824c234ad8ea208f21816804e4aad386e8c13eb4b635a33",
+   "sha256": "dd9ddcf9df1e42a80420e0518fb0cc56e790fa5d0ca6fbdb398c8652a5261025",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp1-doc1-lang1-ready0-dir0.json": {
-   "bytes": 5078,
+   "bytes": 4755,
    "id": "reflect/tools/mm1-obs0-rec0-exp1-doc1-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "f278b11a07c562004bc146f0412353806d08ddfa8485ce37db202dce2ea4628b",
+   "sha256": "b7e8bff0eb5073b074bb632c7ecdbef54935617c3c034e96700a14635426b817",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp1-doc1-lang1-ready0-dir1.json": {
-   "bytes": 5547,
+   "bytes": 5224,
    "id": "reflect/tools/mm1-obs0-rec0-exp1-doc1-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "1705736f72051d704cc2d630318a29050f7c509eda00d7e908c2900e11942be9",
+   "sha256": "9ae47bb9a91f2269ca800f07fe4e3f9472b513ceecdf793b2400079b0c115d1f",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp1-doc1-lang1-ready1-dir0.json": {
-   "bytes": 6027,
+   "bytes": 5497,
    "id": "reflect/tools/mm1-obs0-rec0-exp1-doc1-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "9c56683731d9340c26a48ac6646c2123cb118bdc92f468b609ee083014fcb8b8",
+   "sha256": "577b6001e31ca88f94cd4097a7e2d3d78e0b825bd1a21c925b4a8fa7694a80de",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec0-exp1-doc1-lang1-ready1-dir1.json": {
-   "bytes": 6496,
+   "bytes": 5966,
    "id": "reflect/tools/mm1-obs0-rec0-exp1-doc1-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "6f804b07916eb45a12d1df2caa52796f99b1ac41eee3a2bf92488ea6c3fce7be",
+   "sha256": "64fc0e42a7dc737d4a76ecf93ac4167babea72b73410cd6a67aa3724ae76e068",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp0-doc0-lang0-ready0-dir0.json": {
-   "bytes": 5260,
+   "bytes": 5243,
    "id": "reflect/tools/mm1-obs0-rec1-exp0-doc0-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "15e394edc7298d5895d79f3dc30cddc9ebef4e2ca43e08d6841e85c49e405d11",
+   "sha256": "aeee5ea3ff356dd249f454d5448f45ca25b9e42e7f8b5d8607d007347d4b4714",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp0-doc0-lang0-ready0-dir1.json": {
-   "bytes": 5454,
+   "bytes": 5566,
    "id": "reflect/tools/mm1-obs0-rec1-exp0-doc0-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "52606e3aa9773aeb2bdb80cbc1e9f14617dae3642ddcdc83b6eecc34909992fc",
+   "sha256": "0047d154cc0978edab8caf58cc8995ca59c0f69b25da900e114c8c14b692420d",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp0-doc0-lang0-ready1-dir0.json": {
-   "bytes": 6209,
+   "bytes": 6192,
    "id": "reflect/tools/mm1-obs0-rec1-exp0-doc0-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "0514314c9d675b82d1deaf041d3f18f937b21ded552abe4306305348183899dd",
+   "sha256": "5a26b17d09e50d64c952d8b4e59f1930908aadcb988c7f3e4dbe77a3c7242ac8",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp0-doc0-lang0-ready1-dir1.json": {
-   "bytes": 6699,
+   "bytes": 6811,
    "id": "reflect/tools/mm1-obs0-rec1-exp0-doc0-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "3eed968b93233689662520945547cad81b7685b45141041be121e1fde3a261bf",
+   "sha256": "69f3dbe2aedaf579d81b1f658a588418a76033a60d169dc37cbf0067c918b237",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp0-doc0-lang1-ready0-dir0.json": {
-   "bytes": 5186,
+   "bytes": 5298,
    "id": "reflect/tools/mm1-obs0-rec1-exp0-doc0-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "39f51570305181b06e1595b5d49e826a590d2da84961cb22aa71a11e42011418",
+   "sha256": "2e5802d43be0df2b294c156809a479d1c61624e5f4fe1ec4d93d5b9c60e8e119",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp0-doc0-lang1-ready0-dir1.json": {
-   "bytes": 5570,
+   "bytes": 5682,
    "id": "reflect/tools/mm1-obs0-rec1-exp0-doc0-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "906c1ffd99e578d1196343991fc770f8091a83c35bca4e0d257c65a55c5a0fd3",
+   "sha256": "13d26b3e4932ecf85c8e72fae6dabf5b6b3fd9c61a7ec6d30c1de4b5c8b386f4",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp0-doc0-lang1-ready1-dir0.json": {
-   "bytes": 6135,
+   "bytes": 6247,
    "id": "reflect/tools/mm1-obs0-rec1-exp0-doc0-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "9416b2588c431ed5eeba22e2df4eee7b8a622eb4a5cf7b44e8cf25f97faa2d47",
+   "sha256": "dd72d843b11c474e5263f9e4ecf69d59d2519aea4ef161bcdd0337b8400c5889",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp0-doc0-lang1-ready1-dir1.json": {
-   "bytes": 6815,
+   "bytes": 6927,
    "id": "reflect/tools/mm1-obs0-rec1-exp0-doc0-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "8e64b47e3ef17e476608486c4b90dca1c57c654e2249d806e78b40c60f025b67",
+   "sha256": "bab1067d2f34a89ba9057c41168397589f18cc9c106832de8ab5c9b44e845c2b",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp0-doc1-lang0-ready0-dir0.json": {
-   "bytes": 5276,
+   "bytes": 5388,
    "id": "reflect/tools/mm1-obs0-rec1-exp0-doc1-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "b0cafb2cc2e9ba52397f3fef85cecfcf9e1d4ebb3f5ecf116a9d31416a401fc7",
+   "sha256": "ac09df25bd630d101003ac27fbd31745a0d511b832951d7d88e43cd1d601d822",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp0-doc1-lang0-ready0-dir1.json": {
-   "bytes": 5745,
+   "bytes": 5857,
    "id": "reflect/tools/mm1-obs0-rec1-exp0-doc1-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "fd6b5aba516fc27174e777c0959edfb5d8b3514ecd559104e08ec9cf57f5481a",
+   "sha256": "b35b66441e98e9a6025b23b2bf41d8e9d94dfd35e4e07b86b69fc58d44f990c0",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp0-doc1-lang0-ready1-dir0.json": {
-   "bytes": 6225,
+   "bytes": 6337,
    "id": "reflect/tools/mm1-obs0-rec1-exp0-doc1-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "8c64e8a01ba319fb261f350425e0966f504e6d6ca1b945e7f2ca4286f76ffa13",
+   "sha256": "3ea6cd6d4e748e57aa3aca46ef52c5896a8df49e1a03bf0c52289da4d8913274",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp0-doc1-lang0-ready1-dir1.json": {
-   "bytes": 6694,
+   "bytes": 6806,
    "id": "reflect/tools/mm1-obs0-rec1-exp0-doc1-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "39808f12b41d097916e39b7a4bcb526eee1dda88d8ef8b88be797993dc262e84",
+   "sha256": "702834bb5c2b0409f190458e24454c042f1220495553e011a7206bed7a911c1c",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp0-doc1-lang1-ready0-dir0.json": {
-   "bytes": 5392,
+   "bytes": 5504,
    "id": "reflect/tools/mm1-obs0-rec1-exp0-doc1-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "f349f5242a25b7a5608dab0edb88e789c2657d41d689fabd46dd9653dcf8790c",
+   "sha256": "7e131768821fa7f9050db2667cb59780136f31676f2b9bcad3f9dce8eeb595ee",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp0-doc1-lang1-ready0-dir1.json": {
-   "bytes": 5861,
+   "bytes": 5973,
    "id": "reflect/tools/mm1-obs0-rec1-exp0-doc1-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "ecf9f11b19d657188c11214fcf01b8238ae9119bd010ab3ed0ad4ea931c75564",
+   "sha256": "c7835e98e7d016cb13ddcf145eda220e4bd5c76eda3847b4fcf6cb4c20e07c9a",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp0-doc1-lang1-ready1-dir0.json": {
-   "bytes": 6341,
+   "bytes": 6453,
    "id": "reflect/tools/mm1-obs0-rec1-exp0-doc1-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "8e65a150afe29633e0e2de17444f0cd15f90b8ead6807005856367e329f78048",
+   "sha256": "281c419385a396c5717ec242f7df4e1d175fecf68d8f91a33646198ca53f7251",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp0-doc1-lang1-ready1-dir1.json": {
-   "bytes": 6810,
+   "bytes": 6922,
    "id": "reflect/tools/mm1-obs0-rec1-exp0-doc1-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "47d195e92b507e2aece528c08c19afd5ac6297b2c7dcb06002bf5a168e920d10",
+   "sha256": "7f2f8f49f02ae2741f6b0a338c003a7ed88a492168460c956e2e76be209e1814",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp1-doc0-lang0-ready0-dir0.json": {
-   "bytes": 6108,
+   "bytes": 5875,
    "id": "reflect/tools/mm1-obs0-rec1-exp1-doc0-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "ed59498cf69b1572bd1e232a19f8bc9c54a630af27d5ac1b32dca6aa018f7b53",
+   "sha256": "7902f54ee68914c529a9b436a5535a053278cc81f6caf75881bee43115d4e387",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp1-doc0-lang0-ready0-dir1.json": {
-   "bytes": 6302,
+   "bytes": 6198,
    "id": "reflect/tools/mm1-obs0-rec1-exp1-doc0-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "696bdf35990bcaf2116e2ab56d6abd901ee1291f46b6a6ca987207c78f6e6289",
+   "sha256": "1ae6c88f94cd49c294050563cf126f4108155cb761ee09c9e6f68015b691e40f",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp1-doc0-lang0-ready1-dir0.json": {
-   "bytes": 7057,
+   "bytes": 6824,
    "id": "reflect/tools/mm1-obs0-rec1-exp1-doc0-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "10658d53a72ecdcf2b79229fed208353f1d00cd4f0f22f9a5e1dd2b147d84c67",
+   "sha256": "d7009f1b7a05074208058f0afea071f81c37facb41fe3c58e7bec75fc96a93f3",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp1-doc0-lang0-ready1-dir1.json": {
-   "bytes": 7547,
+   "bytes": 7443,
    "id": "reflect/tools/mm1-obs0-rec1-exp1-doc0-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "843fcdb215984f24b1b781f23356214eb4a9f6323bc2b42897cc316de962f027",
+   "sha256": "be662eb0967e531f7f1e7c8e9fb1946f1c5c255a11005245c0ba1eb5c085f3e7",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp1-doc0-lang1-ready0-dir0.json": {
-   "bytes": 6034,
+   "bytes": 5930,
    "id": "reflect/tools/mm1-obs0-rec1-exp1-doc0-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "3abb5ddc79df5c308ff3751b638c3bbbc74b9345a7fe8f2441d0c2007c5aecd9",
+   "sha256": "3f9c593f90eb2e2a39f43c055a5e84afaa6a3e21be73a1110805048cb442c019",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp1-doc0-lang1-ready0-dir1.json": {
-   "bytes": 6418,
+   "bytes": 6314,
    "id": "reflect/tools/mm1-obs0-rec1-exp1-doc0-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "aa3cd246e7f80c636c97e0d852df67bc96f952a290b688a7b74ae6b5907244b5",
+   "sha256": "a531b98e430032958ec0b131b58ba1a31bd336a68af7cbac454a26bcfc76c038",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp1-doc0-lang1-ready1-dir0.json": {
-   "bytes": 6983,
+   "bytes": 6879,
    "id": "reflect/tools/mm1-obs0-rec1-exp1-doc0-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "45e8f180aff6a86037c101395bebe7d47be8f8844cb8f16d06a85a68e4d3f18f",
+   "sha256": "7aae422648c4646c0307ecef05dd23bd39018e8d2439b12d9dfea11b70489232",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp1-doc0-lang1-ready1-dir1.json": {
-   "bytes": 7663,
+   "bytes": 7559,
    "id": "reflect/tools/mm1-obs0-rec1-exp1-doc0-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "63c3bf4b74a8433da2a6bb0ed0dfdce699878467d991991d0595da41556e4768",
+   "sha256": "a8dc333c8488e73cab1491252b1b70061c9a962444bf1925825e9d510790e402",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp1-doc1-lang0-ready0-dir0.json": {
-   "bytes": 6124,
+   "bytes": 6020,
    "id": "reflect/tools/mm1-obs0-rec1-exp1-doc1-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "18090fbd3bbef55debabd7dbc857353dbc0333bf6002fd2789a4a381477e14fa",
+   "sha256": "777a125f0ef38a87717e20b4f0fddc16b0497b925277bfe6a164701674bac25b",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp1-doc1-lang0-ready0-dir1.json": {
-   "bytes": 6593,
+   "bytes": 6489,
    "id": "reflect/tools/mm1-obs0-rec1-exp1-doc1-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "f53188bac45ab14d1a30ac7e82ad679e64d38930bd951353bd52e3ab0d7d2466",
+   "sha256": "d1bcd3098385db63b0fb4614927ad5a779d012cf7d54f729419873aa1de6eecf",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp1-doc1-lang0-ready1-dir0.json": {
-   "bytes": 7073,
+   "bytes": 6969,
    "id": "reflect/tools/mm1-obs0-rec1-exp1-doc1-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "b394b3de59cab2d8c79979021ea4233f593d25cff79692b3ce13c112e8486241",
+   "sha256": "1e9db4cd5b1139f5f6d338c2531d08ee48138e5f8888135423812f7c4a10faf6",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp1-doc1-lang0-ready1-dir1.json": {
-   "bytes": 7542,
+   "bytes": 7438,
    "id": "reflect/tools/mm1-obs0-rec1-exp1-doc1-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "998afcc33172d7aa624100bb8209fee9cd1915ddc133262fd61586aa8f8e5226",
+   "sha256": "78df713c4089075754cb3382c2ece5d3d864343f08782c9f5d3823a69d29b480",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp1-doc1-lang1-ready0-dir0.json": {
-   "bytes": 6240,
+   "bytes": 6136,
    "id": "reflect/tools/mm1-obs0-rec1-exp1-doc1-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "d57cd63a978eec49e674634be933f59ece81ec975d274f8ee16e7953cdeae7da",
+   "sha256": "e3055a071b58caee302b3ee75a929d1268c42fcdd56f49c27db278cd13dfcb97",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp1-doc1-lang1-ready0-dir1.json": {
-   "bytes": 6709,
+   "bytes": 6605,
    "id": "reflect/tools/mm1-obs0-rec1-exp1-doc1-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "6a6d3fbd36152d47da38fccf3f9759c402265f3f38c5fc45cdc9a98346c5a0da",
+   "sha256": "ca8b5fd4de9bb19811773859bd7dbfd5f2347d74694cc214310f05aef87f7977",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp1-doc1-lang1-ready1-dir0.json": {
-   "bytes": 7189,
+   "bytes": 7085,
    "id": "reflect/tools/mm1-obs0-rec1-exp1-doc1-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "33c4d759e34fe74babf2cd238d407780b1bfcd9b96db758a0c08f87e33d98d0d",
+   "sha256": "02b5394455f10c03c8bc50a3a2dd4cec3c27b38bdd5f67ab648fce5c2370d302",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs0-rec1-exp1-doc1-lang1-ready1-dir1.json": {
-   "bytes": 7658,
+   "bytes": 7554,
    "id": "reflect/tools/mm1-obs0-rec1-exp1-doc1-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "08eb97c59a1c7a16c53bf45b8698fcd1418e866d2c1c6ebabf0633febc28b1d5",
+   "sha256": "978477275c6eae3f3d08df105d6104dca046f291763ec7a7757497ad2a8e1e21",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp0-doc0-lang0-ready0-dir0.json": {
-   "bytes": 5099,
+   "bytes": 4796,
    "id": "reflect/tools/mm1-obs1-rec0-exp0-doc0-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "71bd73830e4132b7ed63e6851c87dee093a6738a1f9a6a6930cedcce8f012bae",
+   "sha256": "113d3960179771b37bb4b407ebf2bee2a8212ec746b448fe8b33796a35c459fe",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp0-doc0-lang0-ready0-dir1.json": {
-   "bytes": 5293,
+   "bytes": 5318,
    "id": "reflect/tools/mm1-obs1-rec0-exp0-doc0-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "3530422f870557c76c2fc836eb8c38133e6dba302abd3e9017696b2da29be3cf",
+   "sha256": "d45fed1c5ccfb35dc59318c7772bb7821be685088d55c7d64f678db322d0ef11",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp0-doc0-lang0-ready1-dir0.json": {
-   "bytes": 6048,
+   "bytes": 5538,
    "id": "reflect/tools/mm1-obs1-rec0-exp0-doc0-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "d5e34cde6fd322ccb1a5c105727db520e4a1446be4cba86c702c88bf54089da3",
+   "sha256": "fb9c251fe5a12b6cab6830c15af30946a24f726b406164c9c930d17382f0c29b",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp0-doc0-lang0-ready1-dir1.json": {
-   "bytes": 6538,
+   "bytes": 6157,
    "id": "reflect/tools/mm1-obs1-rec0-exp0-doc0-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "79bfb30a21eda87ad67c89ff3efb101c2b980811ab0b5d0589fda4d66debb30c",
+   "sha256": "cdfd2e05157431dec84d05444771d6a9d9268e9ded37aff244149ebf67d43253",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp0-doc0-lang1-ready0-dir0.json": {
-   "bytes": 5025,
+   "bytes": 4851,
    "id": "reflect/tools/mm1-obs1-rec0-exp0-doc0-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "988165a410518d0ae9b7f3e35b21fc06c5e7eadb7d971d16fd797d674ecc190a",
+   "sha256": "747a080b0fbd75655b4beadd84aa20c830b44ef09166cce60e471c2aa4bf96c7",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp0-doc0-lang1-ready0-dir1.json": {
-   "bytes": 5409,
+   "bytes": 5434,
    "id": "reflect/tools/mm1-obs1-rec0-exp0-doc0-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "c0a7d3350b7d1aed91937843a53a4dee74aafcd3f17bb775a557992417196e10",
+   "sha256": "7965f483134ee9f0a6495d0780ecc7cd1b7729a5066863e3fddbd5ee8f8f1a59",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp0-doc0-lang1-ready1-dir0.json": {
-   "bytes": 5974,
+   "bytes": 5593,
    "id": "reflect/tools/mm1-obs1-rec0-exp0-doc0-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "ba8aab8696b147438aa8a6e714108bda9399fae3080e32970319474187382610",
+   "sha256": "f845aca95f7d1b660f2b2ca4b91bd7b8e375f6fff2f09b05a623ec1fab87a1f9",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp0-doc0-lang1-ready1-dir1.json": {
-   "bytes": 6654,
+   "bytes": 6273,
    "id": "reflect/tools/mm1-obs1-rec0-exp0-doc0-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "630d128c73894af38c91d3ac510bc2a2e863e61f81f76271d6de7a91a847fb10",
+   "sha256": "c495eab38121849da24a990e204302613fff555498b681dce2cef3c959bf1261",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp0-doc1-lang0-ready0-dir0.json": {
-   "bytes": 5115,
+   "bytes": 4941,
    "id": "reflect/tools/mm1-obs1-rec0-exp0-doc1-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "1ba0df91681efb99c7381aea2b86f3a8f32040dccc87d4db8d9bcbb02e1234a3",
+   "sha256": "f3049963e3025682efc36ea22cab4e8366fc86bb873697af84242aa109bc1397",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp0-doc1-lang0-ready0-dir1.json": {
-   "bytes": 5584,
+   "bytes": 5410,
    "id": "reflect/tools/mm1-obs1-rec0-exp0-doc1-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "5b207e6add6ae93e75f75d71384c8a6ee66626e7ac9eb320a2cbdbf6050aa215",
+   "sha256": "782d0e5c8e3147c473fa2c6c4e2b25e1dfd2dd43adb14e32a6eb7e9383b77d63",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp0-doc1-lang0-ready1-dir0.json": {
-   "bytes": 6064,
+   "bytes": 5683,
    "id": "reflect/tools/mm1-obs1-rec0-exp0-doc1-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "910fc38ef90f1708c3d80919f0510da5fad89da22e794940d8a35d024764c818",
+   "sha256": "db1428b4f7251e2aaee22e392122c9e6bd11a09c032d78dce00396e7cc5a9318",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp0-doc1-lang0-ready1-dir1.json": {
-   "bytes": 6533,
+   "bytes": 6152,
    "id": "reflect/tools/mm1-obs1-rec0-exp0-doc1-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "0164a593b8aeb3fe881530add2e9e046737887285d4646261d5bd8684566577f",
+   "sha256": "d65f6ed096a98d588a47229ea158cabbc15b5b0d73253f307e9e0f3830ad9471",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp0-doc1-lang1-ready0-dir0.json": {
-   "bytes": 5231,
+   "bytes": 5057,
    "id": "reflect/tools/mm1-obs1-rec0-exp0-doc1-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "c3e4c5d178b2f501ef675c2e6ef1005e427f9cd37a2761477c31da5adc72cb13",
+   "sha256": "37a684826d134a88516e96c0d22270d7b01bc996d817331d4ba32311e8633724",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp0-doc1-lang1-ready0-dir1.json": {
-   "bytes": 5700,
+   "bytes": 5526,
    "id": "reflect/tools/mm1-obs1-rec0-exp0-doc1-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "955adc87e1ca817e8a6fd2681270ed6605dda5be63d4e34681bceb9a91bbbce5",
+   "sha256": "b75b8964ddd0a0f4ea5a9cc7455e3b23b289294951e823fe9e274e02c62e54c8",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp0-doc1-lang1-ready1-dir0.json": {
-   "bytes": 6180,
+   "bytes": 5799,
    "id": "reflect/tools/mm1-obs1-rec0-exp0-doc1-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "b267040f6702ced59a175ff685e8fa982a0fc0e90bf4215f027454c7359402fa",
+   "sha256": "fb8a1f05892f8b66381bbc273e4ecfafbaa5ef9f6ffb3cdf88cf1eee3db274ec",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp0-doc1-lang1-ready1-dir1.json": {
-   "bytes": 6649,
+   "bytes": 6268,
    "id": "reflect/tools/mm1-obs1-rec0-exp0-doc1-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "b70fc5ddb2bdf35e6d59835d11e6e3da05841d6926fa81d22fbee9b8327aa0e1",
+   "sha256": "ed8ef0228965fd66899fb8ee476d6dfbdada3a8e98bbe1a010a01c83523bc7a5",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp1-doc0-lang0-ready0-dir0.json": {
-   "bytes": 5947,
+   "bytes": 5408,
    "id": "reflect/tools/mm1-obs1-rec0-exp1-doc0-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "cefead77f571d3ff506cde123d0913deff40416cb7a58f85385f47c6777686e1",
+   "sha256": "bebfaae06b93c2bf21bddd1f8103187b98ec88e46af3064295ab7ca32ec58958",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp1-doc0-lang0-ready0-dir1.json": {
-   "bytes": 6141,
+   "bytes": 5930,
    "id": "reflect/tools/mm1-obs1-rec0-exp1-doc0-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "7a18ab9b957a04c8cded06c4a81436e9eff819499a91be21ee4d0108e847ad35",
+   "sha256": "8859ac0a731cfe976b7c68dfe1338d9eedabbfa1fcb82fa494d0691b3c269003",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp1-doc0-lang0-ready1-dir0.json": {
-   "bytes": 6896,
+   "bytes": 6150,
    "id": "reflect/tools/mm1-obs1-rec0-exp1-doc0-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "ed73c3149177cd8773b3f2ee9fe47c26e150a8b8815917b45e720409fd077d3c",
+   "sha256": "34c7f96cb509eb96a800bb550763b7c2d948f7cc049d7fde616730a6b35676b5",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp1-doc0-lang0-ready1-dir1.json": {
-   "bytes": 7386,
+   "bytes": 6769,
    "id": "reflect/tools/mm1-obs1-rec0-exp1-doc0-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "fb3d8d682be36b5ede145ab5f36e57a2808477d664c1b8c1f4197488dc928653",
+   "sha256": "3f355766dc66de4302dfc1b2204ed2ebcdb34ad423f274e12ad85877cd9e2ef8",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp1-doc0-lang1-ready0-dir0.json": {
-   "bytes": 5873,
+   "bytes": 5463,
    "id": "reflect/tools/mm1-obs1-rec0-exp1-doc0-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "76f5a3e9236747b6dec1410545607f4ce338c0f93f9509514e5ab0eb48cd0bdb",
+   "sha256": "a96bb73743cd78fb07c2f3095255e90b1391925b7f74ae1bf18d9bdbe30c20ad",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp1-doc0-lang1-ready0-dir1.json": {
-   "bytes": 6257,
+   "bytes": 6046,
    "id": "reflect/tools/mm1-obs1-rec0-exp1-doc0-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "c32b007e90f3cc430028059a7fbeb750cf474b96d06131d29be21c080da85bb4",
+   "sha256": "1631e0dc2fae8f3a3ff21bf2f40c4ba2a3cec1a62904e15cb4c73fa71f8cb061",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp1-doc0-lang1-ready1-dir0.json": {
-   "bytes": 6822,
+   "bytes": 6205,
    "id": "reflect/tools/mm1-obs1-rec0-exp1-doc0-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "1aff4fffd4de5bd746ea3d90b200269534c9728c77a1642cd1707b3a9f9605f2",
+   "sha256": "d002afe19aefb8caffd4f9060e60f46481f34b47de8c5c61ef2416b8a680587f",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp1-doc0-lang1-ready1-dir1.json": {
-   "bytes": 7502,
+   "bytes": 6885,
    "id": "reflect/tools/mm1-obs1-rec0-exp1-doc0-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "d03ca18bedc3442a5348fa627cf15d29f573272c30aa70a6a832acaaaff5ffef",
+   "sha256": "3de62efc98e9c34ab416b8dd6ea392ac2d2b2a2363cf86292e45db1f6119e286",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp1-doc1-lang0-ready0-dir0.json": {
-   "bytes": 5963,
+   "bytes": 5553,
    "id": "reflect/tools/mm1-obs1-rec0-exp1-doc1-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "f3b1cabbb559c8f62e5785567117b4ab46375bc2bb2f03036b33e6c2d7c47f0f",
+   "sha256": "28e242e022100489a8336a020169a99f1ae1552858385fb203b115eee1f26a4c",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp1-doc1-lang0-ready0-dir1.json": {
-   "bytes": 6432,
+   "bytes": 6022,
    "id": "reflect/tools/mm1-obs1-rec0-exp1-doc1-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "35d815edb7e3cd976ba3e1bcc5ac855a729d6c948cfe8a8aca75df843f449790",
+   "sha256": "8bcd6d8d93f5785d58dbcbbce8f625a6c0f9be55e6960f15679bce6efa0efdf6",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp1-doc1-lang0-ready1-dir0.json": {
-   "bytes": 6912,
+   "bytes": 6295,
    "id": "reflect/tools/mm1-obs1-rec0-exp1-doc1-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "094f13621f374ddbbe3cd74206b5fead8dd7dc5fac7f823ecded0739fc13962e",
+   "sha256": "bdeb6043a567d4c05d361f34876b7329c6551baf9b0aeb2251397e9f6a1450eb",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp1-doc1-lang0-ready1-dir1.json": {
-   "bytes": 7381,
+   "bytes": 6764,
    "id": "reflect/tools/mm1-obs1-rec0-exp1-doc1-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "798236132cb6117d445f5a7ee5067eb1b576146e49939f186f9153aa098fe2a0",
+   "sha256": "5f1016fb64d40549928b1dc13fe6d33916a846fd1763725e4bfa1b9544544edf",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp1-doc1-lang1-ready0-dir0.json": {
-   "bytes": 6079,
+   "bytes": 5669,
    "id": "reflect/tools/mm1-obs1-rec0-exp1-doc1-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "3c7da88f25c5cba4094fc712f13563faa35d742d5fc82ea91080223163d12a4c",
+   "sha256": "83809b82f0bb8f73099bf21aabb7b3b6c2aba9345a5d878451e1ea34ae8e31c5",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp1-doc1-lang1-ready0-dir1.json": {
-   "bytes": 6548,
+   "bytes": 6138,
    "id": "reflect/tools/mm1-obs1-rec0-exp1-doc1-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "bfc62ecf6be10ffaac0395a45242a9aa66ee1d600e32a539d16b6c1edd2bc5db",
+   "sha256": "bde184c28db04876bf1ed60529bb6efe10a0e7afdaa0a554fb0f6d085890d7ea",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp1-doc1-lang1-ready1-dir0.json": {
-   "bytes": 7028,
+   "bytes": 6411,
    "id": "reflect/tools/mm1-obs1-rec0-exp1-doc1-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "b9fcc824f93e9fec36896931c3f0b2603de088face0dfe1e7d8b435e6ce963f9",
+   "sha256": "44136f846792972c1f4e2df2fa5094b54807bfcb35a8cf9983922c16c11fc8a6",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec0-exp1-doc1-lang1-ready1-dir1.json": {
-   "bytes": 7497,
+   "bytes": 6880,
    "id": "reflect/tools/mm1-obs1-rec0-exp1-doc1-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "76c1509e31b1578be13ae13c2df68155ce2f62b14b2df0800a3ea41e5c7252b5",
+   "sha256": "a8693090b908e130d3c217a37d29841d694508a575b81ffbc2c0c26d1aae156d",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp0-doc0-lang0-ready0-dir0.json": {
-   "bytes": 6261,
+   "bytes": 6244,
    "id": "reflect/tools/mm1-obs1-rec1-exp0-doc0-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "8c89c68bfcf471b97759038ceee687504ca8faac66f83f8be5d18afed24c642b",
+   "sha256": "2433935222f3c1cd12ac2938e2580e4a4bec9b5f6122ee9a2d1ae71e73415af2",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp0-doc0-lang0-ready0-dir1.json": {
-   "bytes": 6455,
+   "bytes": 6567,
    "id": "reflect/tools/mm1-obs1-rec1-exp0-doc0-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "84b68bac6c033024a015cf8d9905826c3f38909366d7988804c826cdccf77e13",
+   "sha256": "52992f2ba005489c1a73f8200473bbd630fe89b63b4997c949f19b73ff9c1252",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp0-doc0-lang0-ready1-dir0.json": {
-   "bytes": 7210,
+   "bytes": 7193,
    "id": "reflect/tools/mm1-obs1-rec1-exp0-doc0-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "d052ef8fd210296ffc28bc8b75f9a014ddf63d251f7ef5d5b3ae90689a54d034",
+   "sha256": "1aa589d15b4c8ed0bfa1e1d48b055300f769be505713aee6a2043531b2f165c6",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp0-doc0-lang0-ready1-dir1.json": {
-   "bytes": 7700,
+   "bytes": 7812,
    "id": "reflect/tools/mm1-obs1-rec1-exp0-doc0-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "1276e2642f9fba69cf025bd1ee08404dc971c9931834e396a92424b873e8cc89",
+   "sha256": "b6757c48ec3102a273950001422549b466735a28d2cac81fa58f4a17bfa938b8",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp0-doc0-lang1-ready0-dir0.json": {
-   "bytes": 6187,
+   "bytes": 6299,
    "id": "reflect/tools/mm1-obs1-rec1-exp0-doc0-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "7c37970408284123fc7c5060a966a5ea4a5fcbc493263e2b1ffb57252e77183b",
+   "sha256": "9dd347256b5304d845900fba113174bdaa65e2eec7c505dd0f058c215b5f82db",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp0-doc0-lang1-ready0-dir1.json": {
-   "bytes": 6571,
+   "bytes": 6683,
    "id": "reflect/tools/mm1-obs1-rec1-exp0-doc0-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "764d598fc3fca2825fe00ff71b2afec26c0703511f8b0e7d1f94f5d7598058d8",
+   "sha256": "bbe9c06e458c9249332bbffd68834e7a2666dc316797ee4c8b918319b7afc83d",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp0-doc0-lang1-ready1-dir0.json": {
-   "bytes": 7136,
+   "bytes": 7248,
    "id": "reflect/tools/mm1-obs1-rec1-exp0-doc0-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "1f316764dba4aa6f432683a9fdd6feb0a81e81c9c417e41e2f5187ac31d04bb9",
+   "sha256": "98754690aa6914b43dcba407d79c413bae3cd576a52c34801c4ab228da68711a",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp0-doc0-lang1-ready1-dir1.json": {
-   "bytes": 7816,
+   "bytes": 7928,
    "id": "reflect/tools/mm1-obs1-rec1-exp0-doc0-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "14251ac3eac079ab0598193a27dad3cf7e43bef0afe1e21224f6352201a4c249",
+   "sha256": "aa8678802084c47db763af084aacd72128267d860de878590d35e20f7a1d1a04",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp0-doc1-lang0-ready0-dir0.json": {
-   "bytes": 6277,
+   "bytes": 6389,
    "id": "reflect/tools/mm1-obs1-rec1-exp0-doc1-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "3f544162a8e7f1a22e527a4525469409d03db4ee4ce2b6ce7e4e29dc08daf99b",
+   "sha256": "de2d8aba43a1d2af71f1d4ecc509369837055ddfdc57a82c5f51cc32c69d80d5",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp0-doc1-lang0-ready0-dir1.json": {
-   "bytes": 6746,
+   "bytes": 6858,
    "id": "reflect/tools/mm1-obs1-rec1-exp0-doc1-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "1f42aeedae91a279d326dcc7336ebb641c1b1522c443cfdcdb449c4df57c28e4",
+   "sha256": "f1805b997d2793213d319ab4a257d2b67c7cf60ac839629c720a413b3b2dff3c",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp0-doc1-lang0-ready1-dir0.json": {
-   "bytes": 7226,
+   "bytes": 7338,
    "id": "reflect/tools/mm1-obs1-rec1-exp0-doc1-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "36ce218f76358a85bc4eeac5e32b96e7db36d94cc96fa70375098712de65c5b3",
+   "sha256": "15d9fdf4593aa330a0bacfe8b1a8c2e92c71ac1eeb4ff87e003843757b31b34a",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp0-doc1-lang0-ready1-dir1.json": {
-   "bytes": 7695,
+   "bytes": 7807,
    "id": "reflect/tools/mm1-obs1-rec1-exp0-doc1-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "89a55427a6123f51b154e1ffa491267163ec24d4621866dc0976ad235c6a18b1",
+   "sha256": "f29a73f54bd0a1ed236bb1d963859437bb3fa2894b40f96f551222ac741c1355",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp0-doc1-lang1-ready0-dir0.json": {
-   "bytes": 6393,
+   "bytes": 6505,
    "id": "reflect/tools/mm1-obs1-rec1-exp0-doc1-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "a69971ff2f6ac3ac5c4e7b43a7545aa71511617485b00176b51f7788c6767ad8",
+   "sha256": "01fe14bc252687c349c48b79d43f0c96e7f6d9b3e07f0d1dae2c46d9c6f6984a",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp0-doc1-lang1-ready0-dir1.json": {
-   "bytes": 6862,
+   "bytes": 6974,
    "id": "reflect/tools/mm1-obs1-rec1-exp0-doc1-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "6f20960b97622419ebc48838ce64b8fa4366582b705a59ce8b1b47217ea034f9",
+   "sha256": "69fb4323039109029549a27ceee3604c8620b35927ba76734fcacf276816ed33",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp0-doc1-lang1-ready1-dir0.json": {
-   "bytes": 7342,
+   "bytes": 7454,
    "id": "reflect/tools/mm1-obs1-rec1-exp0-doc1-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "4618b73dbc10d62887a6d62bd76aa0bb71e26c25181dfd543a48873bd27c78ee",
+   "sha256": "a3f229cc55544e221fc0a40076ce5ee470c84759cf1d40b85c69246a8f6df119",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp0-doc1-lang1-ready1-dir1.json": {
-   "bytes": 7811,
+   "bytes": 7923,
    "id": "reflect/tools/mm1-obs1-rec1-exp0-doc1-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "e1a2b1962a4c67304aa3fe39cb79c26fa60afcd2d3a5714b65591ca46b22b57a",
+   "sha256": "f8c0612fba87ec9d58cc077b00f2af3abdc561ba520fa031eeb0d8d1dea9daa4",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp1-doc0-lang0-ready0-dir0.json": {
-   "bytes": 7109,
+   "bytes": 6876,
    "id": "reflect/tools/mm1-obs1-rec1-exp1-doc0-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "490f1020dbe5344c66242184f6b73734111f81090e334791a4d88de552e533ab",
+   "sha256": "debcef8490e4de40bb053afd87100d8b6a91d7de91857ff5d16b6529622f8e91",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp1-doc0-lang0-ready0-dir1.json": {
-   "bytes": 7303,
+   "bytes": 7199,
    "id": "reflect/tools/mm1-obs1-rec1-exp1-doc0-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "ffbf9f9e660a9054395a24e2ea9bf8250696afa84532962e7b5c2eb6fd7bca54",
+   "sha256": "ec92e5f0e7ed81cef27ac7b520b36819e33966249bdabb6e8f0ed790039a5dd7",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp1-doc0-lang0-ready1-dir0.json": {
-   "bytes": 8058,
+   "bytes": 7825,
    "id": "reflect/tools/mm1-obs1-rec1-exp1-doc0-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "61d4df6634f337607547cd4b4d2310367b021831610181d65773b8a724fab9db",
+   "sha256": "a0c5041c26fc832be8bbd461a35714e2e738aac25bf6b3dfce7bfb4aa02e1458",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp1-doc0-lang0-ready1-dir1.json": {
-   "bytes": 8548,
+   "bytes": 8444,
    "id": "reflect/tools/mm1-obs1-rec1-exp1-doc0-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "babe0e4e3f601fa25d43276c84ed7969b4e648fa6f85950ab2271a77baea517f",
+   "sha256": "1e7d80750b150d4de6862c67a7d780248a6152dfda6ae151a6aa75cad60d63c6",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp1-doc0-lang1-ready0-dir0.json": {
-   "bytes": 7035,
+   "bytes": 6931,
    "id": "reflect/tools/mm1-obs1-rec1-exp1-doc0-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "b9b2f471fc6d28eea1fe01c8d7ff3e1a6640e90feaeff15eee39b5eaf2b28a88",
+   "sha256": "d7da3ac55363f11575d7edc2a05dd877c1d0231b7d9696c4ffbd7eed42ec2c8d",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp1-doc0-lang1-ready0-dir1.json": {
-   "bytes": 7419,
+   "bytes": 7315,
    "id": "reflect/tools/mm1-obs1-rec1-exp1-doc0-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "7ef52b740d7ff0b54382a55a45ae851e1d672b10ef2a6afecfdc88842bebac60",
+   "sha256": "bd455a42ad5d62cff3264e8adaa8c21c99b6beb28e5af5d3bbee240b7c660084",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp1-doc0-lang1-ready1-dir0.json": {
-   "bytes": 7984,
+   "bytes": 7880,
    "id": "reflect/tools/mm1-obs1-rec1-exp1-doc0-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "b3c12164fad30e3378c281669045640e3f85d65af4b19769aa3e4e40b37f23b6",
+   "sha256": "b7e68edc6c99a0d82d40cc8c8639267925c8c2bf0de617066674cd36e1e95735",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp1-doc0-lang1-ready1-dir1.json": {
-   "bytes": 8664,
+   "bytes": 8560,
    "id": "reflect/tools/mm1-obs1-rec1-exp1-doc0-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "5c4819ae59c6305277359ab99d1b47fd630af767085f3aedf6646013379aedce",
+   "sha256": "f030ced60a4b15147d66a6032a81d304847ad6632ea5346c56f5932a79efcb0e",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp1-doc1-lang0-ready0-dir0.json": {
-   "bytes": 7125,
+   "bytes": 7021,
    "id": "reflect/tools/mm1-obs1-rec1-exp1-doc1-lang0-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "a1c546f1ddc4a6596c3a75d1e395fec46f08f02de81caf635fa712f434e7ba55",
+   "sha256": "2f81b79570eef40062cc2e15d6eb3b986a6376ad9be3f04355e2d744fac4e2cc",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp1-doc1-lang0-ready0-dir1.json": {
-   "bytes": 7594,
+   "bytes": 7490,
    "id": "reflect/tools/mm1-obs1-rec1-exp1-doc1-lang0-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "663d994720e544f1fdef08a69824fa7b609aac1879423d68c649e2f96ca0d562",
+   "sha256": "e728d268db75bfe7a4331154d3bcc5ed38700b6a6f066017e2a651def53754ed",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp1-doc1-lang0-ready1-dir0.json": {
-   "bytes": 8074,
+   "bytes": 7970,
    "id": "reflect/tools/mm1-obs1-rec1-exp1-doc1-lang0-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "8ed51c0538c7988093458b2cb944ffb5e188e345b0448a6a05689ffc14c2ccd7",
+   "sha256": "51d70b60c46c274e2c84390faa1fb11c1c12c2209599b9fc1cfa8f8bbd89e7fc",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp1-doc1-lang0-ready1-dir1.json": {
-   "bytes": 8543,
+   "bytes": 8439,
    "id": "reflect/tools/mm1-obs1-rec1-exp1-doc1-lang0-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "415ee584656ee49b3561d089a73104849d3f8fa3c6e60af6d465ef80af89cd06",
+   "sha256": "e59eb40f6ea83c1931fa4be94dc030e7b53e6699887f3da836afb4511d259692",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp1-doc1-lang1-ready0-dir0.json": {
-   "bytes": 7241,
+   "bytes": 7137,
    "id": "reflect/tools/mm1-obs1-rec1-exp1-doc1-lang1-ready0-dir0",
    "kind": "reflect-tools",
-   "sha256": "6781b11bde69b03e943a32370bf4ff4ffbaa73fc1b1793f4a3e2bcde90124505",
+   "sha256": "29cd897e383e43e20e2ece8eb2c4c47cf5905b088034a0bd80dac479b801e0d3",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp1-doc1-lang1-ready0-dir1.json": {
-   "bytes": 7710,
+   "bytes": 7606,
    "id": "reflect/tools/mm1-obs1-rec1-exp1-doc1-lang1-ready0-dir1",
    "kind": "reflect-tools",
-   "sha256": "b4eda3be445a3c6ce5998f763b4fb45c254b190c4ccef901cd8bf82fb0d30ac4",
+   "sha256": "097064dd7884e3a57ab6007346dc9ee9e241db21bbc5cff317da6cc5730f0b48",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp1-doc1-lang1-ready1-dir0.json": {
-   "bytes": 8190,
+   "bytes": 8086,
    "id": "reflect/tools/mm1-obs1-rec1-exp1-doc1-lang1-ready1-dir0",
    "kind": "reflect-tools",
-   "sha256": "ff3565e0f539f06b2c67a106b6e6739662692fdbe0a4fdd882866a5492dbb1d9",
+   "sha256": "3d1cefb9f94979ab919641a7bec73415db6e2e1d758e8651d760db41ccd6743f",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools/mm1-obs1-rec1-exp1-doc1-lang1-ready1-dir1.json": {
-   "bytes": 8659,
+   "bytes": 8555,
    "id": "reflect/tools/mm1-obs1-rec1-exp1-doc1-lang1-ready1-dir1",
    "kind": "reflect-tools",
-   "sha256": "f7c1351c7cb451178b17874f96d7a45bc7aa4a4ba5386a2980a6c6d7c108dc33",
+   "sha256": "498a3b6d6d67ae8ab42f185a64b6093c8100229e15da0e7f27695f27abc84b79",
    "source": "engine/reflect/tools_schema.py:get_reflect_tools"
   },
   "prompts/reflect/tools_language_rule.txt": {
-   "bytes": 410,
+   "bytes": 198,
    "form": "value",
    "id": "reflect/tools_language_rule",
    "kind": "fragment",
+   "sha256": "7b08fa9d14269739d448083b238ec2345f129f270edd3279d922a21caad89d18",
+   "slots": [],
+   "source": "engine/reflect/prompts.py:138-142"
+  },
+  "prompts/reflect/tools_language_rule_with_directives.txt": {
+   "bytes": 410,
+   "form": "value",
+   "id": "reflect/tools_language_rule_with_directives",
+   "kind": "fragment",
    "sha256": "cde9ab813102d594e7a43693ddd93670aaec51fba679aa70f3f4eb594699603b",
    "slots": [],
-   "source": "engine/reflect/prompts.py:137-143"
+   "source": "engine/reflect/prompts.py:146-152"
   },
   "prompts/reflect/trim_document_system.txt": {
-   "bytes": 338,
+   "bytes": 358,
    "form": "constant",
    "id": "reflect/trim_document_system",
    "kind": "literal",
-   "sha256": "cbe8db87311195bf683319c2898ae4ab0e0fa86eaf1c12476b3735a5c77b076a",
+   "sha256": "96e240ad5faacd3b3a32d5c0d463c2f669110d1acd50be3eb35e1c29698b4862",
    "slots": [],
-   "source": "engine/reflect/agent.py:2263-2267"
+   "source": "engine/reflect/agent.py:2447-2451"
   },
   "prompts/reflect/trim_document_user.txt": {
-   "bytes": 66,
+   "bytes": 88,
    "form": "fstring",
    "id": "reflect/trim_document_user",
    "kind": "fragment",
-   "sha256": "39b09ea583a8f72f99f1f282858dac29479fe10a27e39756fe93eaaf3c761e1b",
+   "sha256": "e2763570c15eadfe5962430b34495b02c375441b872740f4dd11bb13dbe4c708",
    "slots": [
     "max_tokens",
+    "question",
     "answer"
    ],
-   "source": "engine/reflect/agent.py:2269-2269"
+   "source": "engine/reflect/agent.py:2453-2453"
   },
   "prompts/reflect/trim_text_system.txt": {
-   "bytes": 186,
+   "bytes": 217,
    "form": "constant",
    "id": "reflect/trim_text_system",
    "kind": "literal",
-   "sha256": "e1f18acdd4d931816cb8f869cf2da6b51f371c193238aa624dd8ff5bde2b5b08",
+   "sha256": "94cda3c61cea18f125cec236c92e665e55f27a99aecf735c31121a1007c5077a",
    "slots": [],
-   "source": "engine/reflect/agent.py:2272-2274"
+   "source": "engine/reflect/agent.py:2456-2458"
   },
   "prompts/reflect/trim_text_user.txt": {
-   "bytes": 62,
+   "bytes": 84,
    "form": "fstring",
    "id": "reflect/trim_text_user",
    "kind": "fragment",
-   "sha256": "b567ff08ea83a729d83f611c0f62b2a90c7896bcb0ed9962abe7a27dc6dae407",
+   "sha256": "cd6c0cc53ea113f39aceadf73e488af142cd7a6991508e3a2da904001a5022a2",
    "slots": [
     "max_tokens",
+    "question",
     "answer"
    ],
-   "source": "engine/reflect/agent.py:2276-2276"
+   "source": "engine/reflect/agent.py:2460-2460"
   },
   "prompts/retain/attachments.txt": {
    "bytes": 1687,
@@ -2457,21 +2476,22 @@
    "slots": [
     "numbering"
    ],
-   "source": "engine/retain/fact_extraction.py:1925-1946"
+   "source": "engine/retain/fact_extraction.py:2227-2248"
   },
   "prompts/retain/base_fact_extraction.txt": {
-   "bytes": 5025,
+   "bytes": 6439,
    "form": "value",
    "id": "retain/base_fact_extraction",
    "kind": "pyformat-template",
-   "sha256": "a39f3968a0447ef3e4a0e9b5806b9f4eec3ce7b5e881af0b9fda5980b5d37739",
+   "sha256": "48f846973782af3935360587597d9b44c866b45ff0f3751a7ace7120fa4ed312",
    "slots": [
     "language_section",
     "retain_mission_section",
     "extraction_guidelines",
+    "entities_section",
     "examples"
    ],
-   "source": "engine/retain/fact_extraction.py:1089-1149"
+   "source": "engine/retain/fact_extraction.py:1263-1321"
   },
   "prompts/retain/causal_relationships_section.txt": {
    "bytes": 916,
@@ -2480,50 +2500,50 @@
    "kind": "fragment",
    "sha256": "f2f8b08404abb3b423c295c3c0023208d2cfc356034ab1f8972268ad9026355d",
    "slots": [],
-   "source": "engine/retain/fact_extraction.py:1370-1382"
+   "source": "engine/retain/fact_extraction.py:1573-1585"
   },
   "prompts/retain/concise.txt": {
-   "bytes": 9113,
+   "bytes": 12740,
    "form": "value",
    "id": "retain/concise",
    "kind": "pyformat-template",
-   "sha256": "746e5ccb02d5420c36194a73d72c71de7838f27f844f05652aee8bf12f90e194",
+   "sha256": "a37f957c23ca84cadc65421cb62b6f5d216f223579b0ad76208fe85048b50686",
    "slots": [
     "language_section",
     "retain_mission_section"
    ],
-   "source": "engine/retain/fact_extraction.py:1211-1216"
+   "source": "engine/retain/fact_extraction.py:1397-1403"
   },
   "prompts/retain/concise_examples.txt": {
-   "bytes": 2688,
+   "bytes": 3202,
    "form": "value",
    "id": "retain/concise_examples",
    "kind": "fragment",
-   "sha256": "9df17be93ff11e0398bce979229a07deb0753feb020cfddedebe1928df15530a",
+   "sha256": "00a6d622acbc923dafe365a1d6c0bac9b002cbfccb7adf30c57f91bc5848a590",
    "slots": [],
-   "source": "engine/retain/fact_extraction.py:1175-1208"
+   "source": "engine/retain/fact_extraction.py:1354-1394"
   },
   "prompts/retain/concise_guidelines.txt": {
-   "bytes": 1433,
+   "bytes": 2258,
    "form": "value",
    "id": "retain/concise_guidelines",
    "kind": "fragment",
-   "sha256": "7ba8a2f9f2ca5620b1471d3f9d93fd1371d336ed2248267b950887ea20cd6e5f",
+   "sha256": "d70bddd9e44f38b822ab054a453642e23eb7180b8e8c610416b13058bd82db96",
    "slots": [],
-   "source": "engine/retain/fact_extraction.py:1152-1172"
+   "source": "engine/retain/fact_extraction.py:1324-1351"
   },
   "prompts/retain/custom.txt": {
-   "bytes": 5013,
+   "bytes": 7301,
    "form": "value",
    "id": "retain/custom",
    "kind": "pyformat-template",
-   "sha256": "25a597f9440c3b1b58ddc1a0de7db345822f0a570ccc1f6428ab51d02cb8a81b",
+   "sha256": "8680f21d34567b34f2455ed42986dc3da002212f45e99f10c361d78bf49fdb3f",
    "slots": [
     "language_section",
     "retain_mission_section",
     "custom_instructions"
    ],
-   "source": "engine/retain/fact_extraction.py:1219-1224"
+   "source": "engine/retain/fact_extraction.py:1406-1412"
   },
   "prompts/retain/custom_instructions_reminder.txt": {
    "bytes": 108,
@@ -2532,7 +2552,7 @@
    "kind": "fragment",
    "sha256": "a1d1f0ab90a1977228e3badd7cf8466c24331b9d001ac64dd4400b52b68fc981",
    "slots": [],
-   "source": "engine/retain/fact_extraction.py:1082-1084"
+   "source": "engine/retain/fact_extraction.py:1209-1211"
   },
   "prompts/retain/default_language_rule.txt": {
    "bytes": 151,
@@ -2541,7 +2561,16 @@
    "kind": "fragment",
    "sha256": "8990671f44773042a04efd9894303ddfdfcae6bf68d4078ba90beda9b9287a18",
    "slots": [],
-   "source": "engine/retain/fact_extraction.py:1068-1068"
+   "source": "engine/retain/fact_extraction.py:1195-1195"
+  },
+  "prompts/retain/entities_section.txt": {
+   "bytes": 892,
+   "form": "value",
+   "id": "retain/entities_section",
+   "kind": "fragment",
+   "sha256": "df176687865f670377cecf46756444a90e6b5667f49da79c6b332d22f6e032a7",
+   "slots": [],
+   "source": "engine/retain/fact_extraction.py:1217-1229"
   },
   "prompts/retain/envelope_correction.txt": {
    "bytes": 211,
@@ -2550,7 +2579,7 @@
    "kind": "literal",
    "sha256": "c08f0fa65a413dbcf9f3b70eab2cd8b66b0fc7c7845e7a31db8dae4c69fbcdd0",
    "slots": [],
-   "source": "engine/retain/fact_extraction.py:2061-2065"
+   "source": "engine/retain/fact_extraction.py:2373-2377"
   },
   "prompts/retain/language_reminder.txt": {
    "bytes": 64,
@@ -2559,7 +2588,7 @@
    "kind": "fragment",
    "sha256": "e5507034f1cc404f90b3ff3e903753bd50d135c4b5a7caf1794c7b5b1ca2dd5c",
    "slots": [],
-   "source": "engine/retain/fact_extraction.py:1076-1076"
+   "source": "engine/retain/fact_extraction.py:1203-1203"
   },
   "prompts/retain/mission_preamble.txt": {
    "bytes": 549,
@@ -2570,7 +2599,7 @@
    "slots": [
     "retain_mission"
    ],
-   "source": "engine/retain/fact_extraction.py:1832-1835"
+   "source": "engine/retain/fact_extraction.py:2055-2058"
   },
   "prompts/retain/narrator.txt": {
    "bytes": 171,
@@ -2581,7 +2610,7 @@
    "slots": [
     "agent_name"
    ],
-   "source": "engine/retain/fact_extraction.py:1901-1903"
+   "source": "engine/retain/fact_extraction.py:2203-2205"
   },
   "prompts/retain/narrator_context_precedence.txt": {
    "bytes": 223,
@@ -2590,7 +2619,43 @@
    "kind": "fragment",
    "sha256": "9e1df38ca3969d87f4d71097ee171ddf71311ca602d94acd12b7fea1e92514ac",
    "slots": [],
-   "source": "engine/retain/fact_extraction.py:1909-1911"
+   "source": "engine/retain/fact_extraction.py:2211-2213"
+  },
+  "prompts/retain/neighbour_after_header.txt": {
+   "bytes": 330,
+   "form": "value",
+   "id": "retain/neighbour_after_header",
+   "kind": "fragment",
+   "sha256": "7e01f22f2e8aaedd5299f20fa6f87949e59018d8fab92bef00d98f742034835a",
+   "slots": [],
+   "source": "engine/retain/fact_extraction.py:2101-2101"
+  },
+  "prompts/retain/neighbour_before_header.txt": {
+   "bytes": 333,
+   "form": "value",
+   "id": "retain/neighbour_before_header",
+   "kind": "fragment",
+   "sha256": "9196b6dedeb99a725dbdca64a4534604034c73ef239ffcbfdfff0bcad57227d2",
+   "slots": [],
+   "source": "engine/retain/fact_extraction.py:2100-2100"
+  },
+  "prompts/retain/neighbour_reminder.txt": {
+   "bytes": 361,
+   "form": "value",
+   "id": "retain/neighbour_reminder",
+   "kind": "fragment",
+   "sha256": "9b6eda42ff33fc09ef73043803bc87c15a0424ddbbc643d5840c99d4d1f2db9f",
+   "slots": [],
+   "source": "engine/retain/fact_extraction.py:2094-2099"
+  },
+  "prompts/retain/neighbour_rule.txt": {
+   "bytes": 261,
+   "form": "value",
+   "id": "retain/neighbour_rule",
+   "kind": "fragment",
+   "sha256": "5e1eff5b89c631cbb3c744f91e54eb8309cf580f04f4ee01d4ce46db31677203",
+   "slots": [],
+   "source": "engine/retain/fact_extraction.py:2087-2091"
   },
   "prompts/retain/optional_dimensions_section.txt": {
    "bytes": 672,
@@ -2599,78 +2664,99 @@
    "kind": "fragment",
    "sha256": "2c720e1668ed50360220912c0e1dfbdfc329ec8b05f9a82436b117e6a2b22162",
    "slots": [],
-   "source": "engine/retain/fact_extraction.py:1536-1545"
+   "source": "engine/retain/fact_extraction.py:1740-1749"
   },
   "prompts/retain/shape_repair.txt": {
-   "bytes": 401,
+   "bytes": 347,
    "form": "fstring",
    "id": "retain/shape_repair",
    "kind": "fragment",
-   "sha256": "8cb4244bce7e57150eb842adf3db24f83aa372d3e9b594e628af153829fa4de7",
+   "sha256": "a1e48623b74f2cf66b49aa059beceb4f7dd4eeb5fc2179410b87f5f6638194c2",
    "slots": [
-    "observed_keys",
+    "which",
+    "foreign",
     "expected_keys"
    ],
-   "source": "engine/retain/fact_extraction.py:2049-2057"
+   "source": "engine/retain/fact_extraction.py:2361-2369"
+  },
+  "prompts/retain/source_section.txt": {
+   "bytes": 1767,
+   "form": "value",
+   "id": "retain/source_section",
+   "kind": "fragment",
+   "sha256": "61b926bb3421308ef25daad333ba7f8119444adb2524d93f072da85b3c84b0e2",
+   "slots": [],
+   "source": "engine/retain/fact_extraction.py:1239-1258"
   },
   "prompts/retain/user_message.txt": {
-   "bytes": 232,
+   "bytes": 265,
    "form": "fstring",
    "id": "retain/user_message",
    "kind": "fragment",
-   "sha256": "dd966206ad5617f673d30aa081451be4fb96ef17d8b6adf878f6a77bf6092062",
+   "sha256": "0af9d9a40eeb1a0e932823530ef45b578fb01f4d5207f01c4fea727dc4e4d136",
    "slots": [
     "mission_preamble",
-    "chunk_number",
-    "total_chunks",
+    "chunk_place",
     "event_date",
     "context",
     "metadata_section",
     "narrator_section",
     "attachment_section",
+    "before_section",
     "chunk",
+    "after_section",
+    "reminder_section",
     "reminders_section"
    ],
-   "source": "engine/retain/fact_extraction.py:1955-1962"
+   "source": "engine/retain/fact_extraction.py:2263-2270"
   },
   "prompts/retain/verbatim.txt": {
-   "bytes": 6143,
+   "bytes": 8431,
    "form": "value",
    "id": "retain/verbatim",
    "kind": "pyformat-template",
-   "sha256": "8b94fd41bd4ccc2c2f55bfaaf720b11f15b107ceaa1e0a3b428f70be6f2a6847",
+   "sha256": "9fa79f05221b7e524b23a43133b7b13e683bbff8bff1bf6c9c5ca8871621a33e",
    "slots": [
     "language_section",
     "retain_mission_section"
    ],
-   "source": "engine/retain/fact_extraction.py:1241-1246"
+   "source": "engine/retain/fact_extraction.py:1428-1434"
   },
   "prompts/retain/verbatim_guidelines.txt": {
-   "bytes": 1151,
+   "bytes": 1100,
    "form": "value",
    "id": "retain/verbatim_guidelines",
    "kind": "fragment",
-   "sha256": "369b0eb777ec728736f7d8ce068ca2b955bc6d1074d4343f93313e20ef8d9aed",
+   "sha256": "3919cbc6266390542c01b21e305dafeff91521119987e3d449356bac2c23d590",
    "slots": [],
-   "source": "engine/retain/fact_extraction.py:1227-1239"
+   "source": "engine/retain/fact_extraction.py:1415-1426"
   },
   "prompts/retain/verbose.txt": {
-   "bytes": 8643,
+   "bytes": 11202,
    "form": "value",
    "id": "retain/verbose",
    "kind": "pyformat-template",
-   "sha256": "80a646cde533ae9cf3ea1e252b426795afa092117b1390b61bf1db44dfeebed6",
+   "sha256": "38720ff0cb6a0500d1ce8338dea426d29acf0aa2c26c334bf11864c49247cd4e",
    "slots": [
     "language_section",
     "retain_mission_section"
    ],
-   "source": "engine/retain/fact_extraction.py:1250-1366"
+   "source": "engine/retain/fact_extraction.py:1455-1569"
+  },
+  "prompts/retain/verbose_entities_section.txt": {
+   "bytes": 913,
+   "form": "value",
+   "id": "retain/verbose_entities_section",
+   "kind": "fragment",
+   "sha256": "b127f9f2dfd0f150d5e7ccb24a2789dc94558fff464381f66a658f4d6056ddf6",
+   "slots": [],
+   "source": "engine/retain/fact_extraction.py:1437-1451"
   }
  },
- "hindsight_api_version": "1.3.0",
- "manifest_sha256": "ca15374d3b45131adb27c5fa9b19399d7c1411e7fbb4f6edf2ae58c005897ade",
+ "hindsight_api_version": "1.3.3",
+ "manifest_sha256": "eaf1757792c4ae6a60c77f426a344a0fb0b0b9c50aae5f2cab08b1eec3f7d759",
  "package": {
   "name": "hindsight-api-slim",
-  "version": "1.3.0"
+  "version": "1.3.3"
  }
 }

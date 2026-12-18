@@ -223,14 +223,6 @@
           },
           "description": "Array of memory IDs from recall results (batch multiple for efficiency)"
          },
-         "depth": {
-          "type": "string",
-          "enum": [
-           "chunk",
-           "document"
-          ],
-          "description": "chunk: surrounding text chunk, document: full source document"
-         },
          "reason": {
           "type": "string",
           "description": "Brief explanation of why you need more context (for debugging)"
@@ -238,7 +230,6 @@
         },
         "required": [
          "memory_ids",
-         "depth",
          "reason"
         ],
         "additionalProperties": false

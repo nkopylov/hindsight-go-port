@@ -3,7 +3,7 @@
   "type": "function",
   "function": {
    "name": "search_mental_models",
-   "description": "Search user-curated mental models (stored reflect responses). These are high-quality, manually created summaries about specific topics. Use FIRST when the question might be covered by an existing mental model. Returns the best-matching pages IN FULL (`content`) as far as a token budget allows, and only a SNIPPET (`snippet`, the page opening) of each other hit with its size and last refresh time — call read_mental_models to read in full any of those that look like they answer the question.",
+   "description": "Search user-curated mental models (stored reflect responses). These are high-quality, manually created summaries about specific topics. Use FIRST when the question might be covered by an existing mental model. Returns the best-matching pages IN FULL (`content`) as far as a token budget allows, and only a SNIPPET (`snippet`, the page opening) of each other hit with its size and last refresh time — call read_mental_models to read in full any of those that look like they answer the question. Hits come best first; `relevance` is where a page ranked, not how well it matches, so judge a page by its text.",
    "parameters": {
     "type": "object",
     "properties": {
@@ -128,7 +128,7 @@
     "properties": {
      "answer": {
       "type": "string",
-      "description": "Your response as well-formatted markdown. Use headers, lists, bold/italic, and code blocks for clarity. NEVER include memory IDs, UUIDs, or 'Memory references' in this text - put IDs only in memory_ids array. LANGUAGE: By default, write in the SAME language as the user's question. However, if a language directive in the system prompt specifies a different language, follow that directive instead."
+      "description": "Your response as well-formatted markdown. Use headers, lists, bold/italic, and code blocks for clarity. NEVER include memory IDs, UUIDs, or 'Memory references' in this text - put IDs only in memory_ids array. LANGUAGE: Write in the SAME language as the user's question."
      },
      "memory_ids": {
       "type": "array",
