@@ -105,7 +105,9 @@ services:
 
   tei-rerank:
     <<: *tei
-    command: ["--model-id", "hindsight-ai/hs-rerank-1", "--auto-truncate"]
+    # the server sends up to 128 documents per request (RERANKER_TEI_BATCH_SIZE); TEI accepts 32 by default.
+    # --max-batch-tokens 2048 equals the model's input limit and keeps RAM near 0.6 GB (6 GB with the default).
+    command: ["--model-id", "hindsight-ai/hs-rerank-1", "--auto-truncate", "--max-batch-tokens", "2048", "--max-client-batch-size", "128"]
 
 volumes:
   pgdata:

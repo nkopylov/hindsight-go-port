@@ -107,8 +107,16 @@ Docker Desktop on Apple silicon, 2 CPUs and 16 GB for the VM, empty `tei-models`
 | | `tei-embed` | `tei-rerank` |
 |---|---|---|
 | start to ready, first start | 12 s (download 1.4 s) | 61 s (download 4.2 s, warm-up 46 s) |
-| RAM after the smoke test | 299 MiB | 6.0 GiB |
-| RAM after a restart | 267 MiB | 4.6 GiB |
+| RAM after the smoke test | 299 MiB | 6.0 GiB (TEI defaults) |
+| RAM after a restart | 267 MiB | 4.6 GiB (TEI defaults) |
+
+With `--max-batch-tokens 2048 --max-client-batch-size 128` (now in the compose file), a standalone `tei-rerank`
+(`cpu-arm64-1.9.4`) was ready in about 10 s and stayed at 578–608 MiB: after 3 short reranks, after one request
+with 128 short documents (200 in 1.4 s) and after one with 32 documents of 6,000 words each (200 in 57 s,
+truncated to 2,048 tokens). `/info` reports `max_input_length` 2048 for hs-rerank-1. Without
+`--max-client-batch-size 128`, 128 documents got 422 `batch size 128 > maximum allowed batch size 32`; the
+server's `RERANKER_TEI_BATCH_SIZE` default is 128, as in the original. `--max-batch-tokens 512` brought RAM to
+312 MiB but is below the model's input limit, so it is not used.
 
 `up --wait` returned after 71 s on the first start and 27 s on a restart of the TEI containers. The models
 take 329 MB in the volume. The arm64 image is 343 MB and the amd64 one 686 MB.
@@ -120,4 +128,3 @@ take 329 MB in the volume. The arm64 image is 343 MB and the amd64 one 686 MB.
 - The amd64 image was not run on an amd64 host.
 - `cmd/hsfakellm` has no `/embed` or `/rerank`: the oracle tests use scripted `httptest` servers, so CI does not
   need TEI.
-- The TEI reranker's RAM was not tuned. TEI flags such as `--max-batch-tokens` may lower it; this was not measured.

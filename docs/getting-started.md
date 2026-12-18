@@ -145,14 +145,19 @@ Measured on Docker Desktop on Apple silicon (2 CPUs, 16 GB for the VM), arm64 im
 
 | | `tei-embed` | `tei-rerank` |
 |---|---|---|
-| first start to ready, model download included | 12 s (download 1.4 s) | 61 s (download 4.2 s) |
-| RAM after a retain and a recall | 299 MiB | 6.0 GiB |
-| RAM after a restart | 267 MiB | 4.6 GiB |
+| first start to ready, model download included | 12 s (download 1.4 s) | about 10 s |
+| RAM after a retain and a recall | 299 MiB | 578–608 MiB |
 
-`docker compose up --wait` returned after 71 s on the first start and 27 s on a restart. The models take 329 MB
+The models take 329 MB
 in the volume; the arm64 image is 343 MB, the amd64 one 686 MB. The amd64 image under emulation on the same
 machine served the embeddings model after 154 s, but the reranker was not ready after 9 minutes of warm-up,
 so use the arm64 image there.
+
+The compose file starts the reranker with `--max-batch-tokens 2048` (the model's input limit; TEI's default
+of 16384 made it take 6 GiB of RAM and 60 s to warm up) and `--max-client-batch-size 128`. The second flag is
+needed on any TEI you run yourself: the server sends up to 128 documents per rerank request, and TEI's default
+limit of 32 answers 422 `batch size 128 > maximum allowed batch size 32`. The `docker run` example in the
+original's docs has the same gap.
 
 Other settings, with the original's defaults: `HINDSIGHT_API_EMBEDDINGS_TEI_BATCH_SIZE` (32),
 `HINDSIGHT_API_EMBEDDINGS_MAX_CONCURRENT_REQUESTS` (8), `HINDSIGHT_API_RERANKER_TEI_BATCH_SIZE` (128),
