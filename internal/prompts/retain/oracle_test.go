@@ -235,6 +235,8 @@ type fuzzCase struct {
 	context   string
 	metadata  any
 	agent     any
+	before    string
+	after     string
 }
 
 func genCase(r *rand.Rand) fuzzCase {
@@ -248,6 +250,8 @@ func genCase(r *rand.Rand) fuzzCase {
 		context:   maybeText(r, 8),
 		metadata:  genMetadata(r),
 		agent:     nullable(r, genText(r, 4)),
+		before:    maybeText(r, 8),
+		after:     maybeText(r, 8),
 	}
 }
 
@@ -277,6 +281,8 @@ func (c fuzzCase) call(t testing.TB) oracle.BatchCall {
 	kw.Set("context", c.context)
 	kw.Set("metadata", c.metadata)
 	kw.Set("agent_name", c.agent)
+	kw.Set("context_before", c.before)
+	kw.Set("context_after", c.after)
 	return oracle.BatchCall{Fn: "render.call", Args: map[string]any{
 		"builder": "retain.build_chunk_prompt_parts",
 		"kwargs":  rawJSON(t, kw),
@@ -302,7 +308,8 @@ func outcome(system, user, schema string) string {
 
 func (c fuzzCase) local(t testing.TB) string {
 	cfg := configFrom(t, c.config)
-	ch := Chunk{Text: c.chunk, Index: c.index, Total: c.total, Context: c.context}
+	ch := Chunk{Text: c.chunk, Index: c.index, Total: c.total, Context: c.context, ContextBefore: c.before,
+		ContextAfter: c.after}
 	if s, ok := c.agent.(string); ok {
 		ch.AgentName = s
 	}

@@ -22,6 +22,9 @@ var (
 	narratorContextPrecedence = prompts.Text("retain/narrator_context_precedence")
 	attachmentsTemplate       = prompts.Text("retain/attachments")
 	shapeRepairTemplate       = prompts.Text("retain/shape_repair")
+	neighbourBeforeHeader     = prompts.Text("retain/neighbour_before_header")
+	neighbourAfterHeader      = prompts.Text("retain/neighbour_after_header")
+	neighbourReminder         = prompts.Text("retain/neighbour_reminder")
 
 	placeholderRE = regexp.MustCompile(`⟦hs-att:[0-9a-f]{12}⟧`)
 )
@@ -40,6 +43,8 @@ type Chunk struct {
 	Context   string
 	Metadata  []MetadataItem
 	AgentName string
+	// ContextBefore and ContextAfter are the neighbouring text shown as CONTEXT ONLY; "" shows none.
+	ContextBefore, ContextAfter string
 }
 
 // ChunkPromptParts is exactly what one extraction call sends.
@@ -137,16 +142,28 @@ func BuildUserMessage(ch Chunk, missionPreamble, outputLanguage string, customIn
 	if customInstructions {
 		reminders.WriteString("\n\n" + customInstructionsReminder)
 	}
+	before, after, neighbours := "", "", ""
+	if ch.ContextBefore != "" {
+		before = "\n\n" + neighbourBeforeHeader + "\n<<<\n" + llm.SanitizeText(ch.ContextBefore) + "\n>>>"
+	}
+	if ch.ContextAfter != "" {
+		after = "\n\n" + neighbourAfterHeader + "\n<<<\n" + llm.SanitizeText(ch.ContextAfter) + "\n>>>"
+	}
+	if ch.ContextBefore != "" || ch.ContextAfter != "" {
+		neighbours = neighbourReminder
+	}
 	return mustFormat(userMessageTemplate, map[string]any{
 		"mission_preamble":   missionPreamble,
-		"chunk_number":       strconv.Itoa(ch.Index + 1),
-		"total_chunks":       strconv.Itoa(ch.Total),
+		"chunk_place":        strconv.Itoa(ch.Index+1) + "/" + strconv.Itoa(ch.Total),
 		"event_date":         eventDate,
 		"context":            context,
 		"metadata_section":   metadata,
 		"narrator_section":   narrator,
 		"attachment_section": attachments,
+		"before_section":     before,
 		"chunk":              chunk,
+		"after_section":      after,
+		"reminder_section":   neighbours,
 		"reminders_section":  reminders.String(),
 	}), nil
 }
