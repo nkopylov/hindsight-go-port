@@ -13,8 +13,8 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
-	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
+	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 )
 
 // DocumentBase is the stored body and content hash an append concatenates onto.

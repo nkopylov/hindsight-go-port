@@ -10,8 +10,8 @@ import (
 	"github.com/oapi-codegen/nullable"
 
 	"github.com/nkopylov/hindsight-go-port/internal/documents"
-	"github.com/nkopylov/hindsight-go-port/internal/entities"
 	"github.com/nkopylov/hindsight-go-port/internal/engine"
+	"github.com/nkopylov/hindsight-go-port/internal/entities"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apireq"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/apiresp"
 	"github.com/nkopylov/hindsight-go-port/internal/httpapi/binding"
