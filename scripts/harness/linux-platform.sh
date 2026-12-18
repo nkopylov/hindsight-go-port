@@ -45,7 +45,8 @@ detail() {
 		sed -nE 's/^gate: (G3-[A-Za-z0-9-]+) +(pass|fail) +(.*)$/\1 \2: \3/p' "$1" | awk 'NR > 1 {printf " / "} {printf "%s", $0}' | cut -c1-600
 	elif grep -qE '[0-9]+ cases, [0-9]+ mismatches' "$1"; then
 		printf '%s packages ok; ' "$(grep -cE '^ok ' "$1")"
-		grep -oE '[0-9]+ cases, [0-9]+ mismatches' "$1" | awk '{n++; m += $3} END {printf "%d oracle runs, %d mismatches", n, m}'
+		grep -E '[0-9]+ cases, [0-9]+ mismatches' "$1" | sed -E 's/.*(deviation).*[^0-9]([0-9]+) cases, ([0-9]+) mismatches.*/D \2 \3/; s/^[^D].*[^0-9]([0-9]+) cases, ([0-9]+) mismatches.*/S \1 \2/' |
+			awk '{n++; if ($1 == "D") d += $3; else m += $3} END {printf "%d oracle runs, %d mismatches", n, m; if (d) printf " (%d more in buckets a deviation row accepts)", d}'
 	elif grep -qE '^httpdiff: [0-9]+ requests' "$1"; then
 		awk '/^httpdiff: [0-9]+ requests/ {n++; r += $2; d += $4} END {printf "httpdiff: %d runs, %d requests, %d differing", n, r, d}' "$1"
 	else

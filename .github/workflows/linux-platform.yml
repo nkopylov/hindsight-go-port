@@ -40,7 +40,7 @@ jobs:
       - name: ${{ matrix.part }}
         run: scripts/harness/linux-platform.sh ${{ matrix.part }}
       - name: logs
-        if: failure()
+        if: always()
         uses: actions/upload-artifact@v6
         with:
           name: linux-platform-${{ matrix.part }}
