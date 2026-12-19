@@ -491,6 +491,16 @@ tools and arguments, 11 are equal; the four searches with hits differ only on `s
 
 Agent-days: 1. New deviation rows: DV-M1.
 
+### L4: reflect, mental models and pages
+
+- `cb97c9ebc` (length rewrite): an answer over its `max_tokens` budget made Go panic with
+  `KeyError: 'question'`. The 1.3.3 trim prompts (`reflect/trim_text_user`, `reflect/trim_document_user`) have
+  a `{question}` slot, and `LengthRewriteMessages` did not fill it. Python 1.3.3 does not crash: its f-strings
+  pass the query (`_rewrite_to_length_budget(..., question=query)` on the done path and after the forced final
+  synthesis). Go now passes `Params.Query` on both paths. Ported tests: the three `Question:\n…` asserts of
+  `test_reflect_agent.py` (text rewrite after the synthesis, document trim); `reflect.length_rewrite`
+  goldens 5/5. No deviation.
+
 ## v1.3.0..47831d5, 2026-12-15 (rehearsal, P6.20)
 
 A triage rehearsal on a real range. Nothing was ported. `47831d5` is upstream `main`, not a release: no tag

@@ -164,8 +164,11 @@ func TestAnswerStep(t *testing.T) {
 				if r.Text != "Pumpkins." || strings.Join(plainScopes(r), ",") != "agent_1,agent_2,agent_3,final,final_rewrite" {
 					t.Fatalf("text %q scopes %v", r.Text, plainScopes(r))
 				}
-				if want := reflectp.LengthRewriteMessages(pyStrip(longText), false, 10); s.calls[1].Messages[1].Content != want[1].Content {
+				if want := reflectp.LengthRewriteMessages(pyStrip(longText), "What does Ilse grow?", false, 10); s.calls[1].Messages[1].Content != want[1].Content {
 					t.Fatalf("rewrite request %q", s.calls[1].Messages[1].Content)
+				}
+				if !strings.Contains(s.calls[1].Messages[1].Content, "Question:\nWhat does Ilse grow?\n\nText to rewrite:") {
+					t.Fatalf("rewrite request without the question %q", s.calls[1].Messages[1].Content)
 				}
 			},
 		},
@@ -207,9 +210,12 @@ func TestAnswerStep(t *testing.T) {
 			},
 			turns: withClosing(turn{calls: []llm.ToolCall{call("d", "done", "markdown", "## Crops\n\n"+longText)}}),
 			plain: []any{"[]", `{"sections": []}`},
-			check: func(t *testing.T, r *Result, _ *scripted) {
+			check: func(t *testing.T, r *Result, s *scripted) {
 				if !strings.HasPrefix(r.Text, "## Crops\n\nIlse grows") || r.LLMTrace[len(r.LLMTrace)-1].Scope != "final_rewrite" {
 					t.Fatalf("text %q", r.Text)
+				}
+				if !strings.Contains(s.calls[0].Messages[1].Content, "Question:\nWhat does Ilse grow?\n\nDocument to shorten:") {
+					t.Fatalf("trim request without the question %q", s.calls[0].Messages[1].Content)
 				}
 			},
 		},

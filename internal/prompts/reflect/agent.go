@@ -157,14 +157,14 @@ func StructuredOutputMessages(answer string, schema *pyjson.OrderedMap) ([]llm.M
 	return []llm.Message{{Role: "system", Content: structuredOutputSystem}, {Role: "user", Content: user}}, nil
 }
 
-// LengthRewriteMessages asks to shorten the answer to maxTokens tokens, as text or, for a
-// document answer, as sections.
-func LengthRewriteMessages(answer string, document bool, maxTokens int) []llm.Message {
+// LengthRewriteMessages asks to shorten the answer to maxTokens tokens, keeping what answers the
+// question, as text or, for a document answer, as sections.
+func LengthRewriteMessages(answer, question string, document bool, maxTokens int) []llm.Message {
 	system, user := trimTextSystem, trimTextUser
 	if document {
 		system, user = trimDocumentSystem, trimDocumentUser
 	}
-	content, err := pyfmt.Format(user, nil, map[string]any{"max_tokens": maxTokens, "answer": answer})
+	content, err := pyfmt.Format(user, nil, map[string]any{"max_tokens": maxTokens, "question": question, "answer": answer})
 	if err != nil {
 		panic(err)
 	}
