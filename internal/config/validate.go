@@ -107,7 +107,14 @@ func (c *Config) validate() error {
 			return cfgErr("%s must be >= 1, got %d", f.name, f.v)
 		}
 	}
-	if s.LLMProvider != "none" && s.RetainMaxCompletionTokens <= b.RetainChunkSize {
+	// Python's -(-size // 4): the char-sized chunk rounded up to tokens at ~4 chars per token.
+	neg := -b.RetainChunkSize
+	chunkTokens := neg / 4
+	if neg%4 != 0 && neg < 0 {
+		chunkTokens--
+	}
+	chunkTokens = -chunkTokens
+	if s.LLMProvider != "none" && s.RetainMaxCompletionTokens <= chunkTokens {
 		model := s.LLMModel
 		if s.RetainLLMModel != nil && *s.RetainLLMModel != "" {
 			model = *s.RetainLLMModel
@@ -116,8 +123,8 @@ func (c *Config) validate() error {
 		if s.RetainLLMProvider != nil && *s.RetainLLMProvider != "" {
 			provider = *s.RetainLLMProvider
 		}
-		return cfgErr("Invalid configuration: HINDSIGHT_API_RETAIN_MAX_COMPLETION_TOKENS (%d) must be greater than HINDSIGHT_API_RETAIN_CHUNK_SIZE (%d). \n\nYou have two options to fix this:\n  1. Increase HINDSIGHT_API_RETAIN_MAX_COMPLETION_TOKENS to a value > %d\n  2. Use a model that supports at least %d output tokens\n     (current model: %s, provider: %s)",
-			s.RetainMaxCompletionTokens, b.RetainChunkSize, b.RetainChunkSize, s.RetainMaxCompletionTokens, model, provider)
+		return cfgErr("Invalid configuration: HINDSIGHT_API_RETAIN_MAX_COMPLETION_TOKENS (%d) must be greater than HINDSIGHT_API_RETAIN_CHUNK_SIZE (%d chars ≈ %d tokens). \n\nYou have two options to fix this:\n  1. Increase HINDSIGHT_API_RETAIN_MAX_COMPLETION_TOKENS to a value > %d\n  2. Use a model that supports at least %d output tokens\n     (current model: %s, provider: %s)",
+			s.RetainMaxCompletionTokens, b.RetainChunkSize, chunkTokens, chunkTokens, s.RetainMaxCompletionTokens, model, provider)
 	}
 	total := 0
 	var details []string

@@ -378,6 +378,14 @@ target (DV6-10).
   `retry_if=is_deadlock` cases of `test_db_utils.py`. `phase2-replay --only R01` is green.
 - Not ported: `test_retain_lock_order_deadlocks.py` (concurrent-writer timing tests), the Oracle paths.
 
+### L1: chunk size in tokens, scan split prompt (PR 3)
+
+- `89c47b2c5`: `RETAIN_MAX_COMPLETION_TOKENS` is compared to the chunk size converted at ~4 chars per token
+  (rounded up), and the startup message names both (`3000 chars ≈ 750 tokens`). `TestOracleStartupErrors` is green.
+- `8c67c156b` (start only): `engine/retain/scan.py` joins the prompt check modules and `SPLIT_PROMPT` is extracted
+  as `retain/scan_split`. The scan chunker itself (outline, split call, pieces, extractor and sub-batch hooks, the
+  `Split` response schema) is not ported yet.
+
 ### L5 LLM layer
 
 Branch `sync/l5-llm`. Ported: 8d2fd7d0b (default model `gpt-6-luna`), the version bump 931ace5ed/a37f1f3bc/b4d423257
