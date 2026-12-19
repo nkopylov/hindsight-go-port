@@ -3,6 +3,7 @@ package pg
 import (
 	"context"
 	"fmt"
+	"github.com/nkopylov/hindsight-go-port/internal/db/like"
 	"slices"
 	"strings"
 
@@ -143,8 +144,8 @@ func (s *Store) graphUnits(ctx context.Context, c *tx.Conn, q GraphQuery) ([]Rec
 		conditions = append(conditions, fmt.Sprintf("(%s = $%d OR (fact_type = 'observation' AND %s))", src.column, len(params), obs))
 	}
 	if q.SearchQuery != "" {
-		params = append(params, "%"+q.SearchQuery+"%")
-		conditions = append(conditions, fmt.Sprintf("(text ILIKE $%d OR context ILIKE $%d)", len(params), len(params)))
+		params = append(params, "%"+like.Escape(q.SearchQuery)+"%")
+		conditions = append(conditions, fmt.Sprintf("(text ILIKE $%d ESCAPE '!' OR context ILIKE $%d ESCAPE '!')", len(params), len(params)))
 	}
 	if len(q.Tags) > 0 {
 		clause, err := tags.WhereClauseSimple(q.Tags, len(params)+1, "", q.TagsMatch)
