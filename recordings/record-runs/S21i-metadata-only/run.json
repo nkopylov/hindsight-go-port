@@ -58,29 +58,24 @@
     "usage": {
       "chat": {
         "replay": {
-          "prompt_tokens": 10,
-          "completion_tokens": 5,
-          "total_tokens": 15,
-          "cost": 0.0000035
+          "prompt_tokens": 27,
+          "completion_tokens": 2,
+          "total_tokens": 29
         },
         "upstream": {
-          "prompt_tokens": 16946,
-          "completion_tokens": 1485,
-          "total_tokens": 18431,
-          "reasoning_tokens": 994,
-          "cost": 0.00146159
+          "prompt_tokens": 16484,
+          "completion_tokens": 488,
+          "total_tokens": 16972
         }
       },
       "embeddings": {
         "replay": {
-          "prompt_tokens": 225,
-          "total_tokens": 225,
-          "cost": 0.000004499999999999999
+          "prompt_tokens": 113,
+          "total_tokens": 113
         },
         "upstream": {
-          "prompt_tokens": 190,
-          "total_tokens": 190,
-          "cost": 0.0000038
+          "prompt_tokens": 88,
+          "total_tokens": 88
         }
       }
     }

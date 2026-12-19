@@ -353,7 +353,7 @@ func FinalSystemPrompt(mission, language string, directives []Directive, tz *tim
 	}
 	role := defaultFinalRole
 	if mission != "" {
-		role = pyfmt.EscapeForPrompt(pyfmt.Strip(mission))
+		role = pyfmt.Strip(mission)
 	}
 	base, err := pyfmt.Format(finalSystemBase, nil, map[string]any{
 		"role_section": role, "grounding_boundary": groundingBoundary, "no_ids_rule": noIDsInTextRule,

@@ -36,8 +36,9 @@ type MetadataItem struct {
 
 // Chunk is what one extraction call knows about its chunk.
 type Chunk struct {
-	Text      string
-	Index     int
+	Text  string
+	Index int
+	// Total is the document's chunk count; 0 when it is not known (a slice of an oversized document).
 	Total     int
 	EventDate *pyiso.DateTime
 	Context   string
@@ -154,7 +155,7 @@ func BuildUserMessage(ch Chunk, missionPreamble, outputLanguage string, customIn
 	}
 	return mustFormat(userMessageTemplate, map[string]any{
 		"mission_preamble":   missionPreamble,
-		"chunk_place":        strconv.Itoa(ch.Index+1) + "/" + strconv.Itoa(ch.Total),
+		"chunk_place":        ChunkPlace(ch.Index, ch.Total),
 		"event_date":         eventDate,
 		"context":            context,
 		"metadata_section":   metadata,
@@ -168,16 +169,35 @@ func BuildUserMessage(ch Chunk, missionPreamble, outputLanguage string, customIn
 	}), nil
 }
 
-// ShapeRepairMessage is the re-ask turn for facts that used none of the schema's keys; false when
-// either key list is empty.
-func ShapeRepairMessage(observedKeys, expectedKeys []string) (string, bool) {
-	if len(observedKeys) == 0 || len(expectedKeys) == 0 {
+// ChunkPlace is the chunk's place as the prompt shows it: "3/5", or "3 of a longer document" when
+// total is 0 (unknown).
+func ChunkPlace(index, total int) string {
+	if total == 0 {
+		return strconv.Itoa(index+1) + " of a longer document"
+	}
+	return strconv.Itoa(index+1) + "/" + strconv.Itoa(total)
+}
+
+// ShapeRepairMessage is the re-ask turn for unreadable of total facts that had no text key;
+// foreignKeys are the keys they used outside the schema. False when no fact was unreadable or
+// expectedKeys is empty.
+func ShapeRepairMessage(unreadable, total int, foreignKeys, expectedKeys []string) (string, bool) {
+	if unreadable == 0 || len(expectedKeys) == 0 {
 		return "", false
 	}
-	observed := append([]string(nil), observedKeys...)
-	sort.Strings(observed)
+	which := strconv.Itoa(unreadable) + " of the " + strconv.Itoa(total)
+	if unreadable == total {
+		which = "All " + strconv.Itoa(total)
+	}
+	foreign := ""
+	if len(foreignKeys) > 0 {
+		sorted := append([]string(nil), foreignKeys...)
+		sort.Strings(sorted)
+		foreign = "Keys you used that are not in the schema: " + strings.Join(sorted, ", ") + "\n"
+	}
 	return mustFormat(shapeRepairTemplate, map[string]any{
-		"observed_keys": strings.Join(observed, ", "),
+		"which":         which,
+		"foreign":       foreign,
 		"expected_keys": strings.Join(expectedKeys, ", "),
 	}), true
 }

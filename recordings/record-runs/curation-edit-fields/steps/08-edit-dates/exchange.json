@@ -1,13 +1,13 @@
 {
   "method": "PATCH",
-  "path": "/v1/default/banks/cu-fields/memories/6a105db4-7cfe-4db4-8204-a2e782778a33",
+  "path": "/v1/default/banks/cu-fields/memories/979f3600-4ffc-4e5e-92ea-3ea41188201b",
   "request": {
     "occurred_start": "2025-12-31T23:30:00-03:00",
     "occurred_end": "2026-01-04"
   },
   "status": 200,
   "body": {
-    "id": "6a105db4-7cfe-4db4-8204-a2e782778a33",
+    "id": "979f3600-4ffc-4e5e-92ea-3ea41188201b",
     "text": "Marta Lindqvist plays the double bass on Sundays.",
     "context": "music",
     "date": "2026-01-01T02:30:00+00:00",

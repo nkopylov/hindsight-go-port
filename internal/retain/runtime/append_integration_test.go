@@ -39,7 +39,7 @@ type appendEnv struct {
 	entry *entry.Service
 }
 
-func openAppendEnv(t *testing.T) *appendEnv {
+func openAppendEnv(t *testing.T, extraEnv ...string) *appendEnv {
 	t.Helper()
 	ctx := context.Background()
 	fake, err := fakellm.New(fakellm.Options{})
@@ -56,6 +56,7 @@ func openAppendEnv(t *testing.T) *appendEnv {
 		"HINDSIGHT_API_EMBEDDINGS_OPENAI_API_KEY=test",
 		"HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION=false",
 	}
+	environ = append(environ, extraEnv...)
 	cfg, err := config.Load(environ)
 	if err != nil {
 		t.Fatal(err)

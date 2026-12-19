@@ -3,6 +3,7 @@
 package retain
 
 import (
+	"regexp"
 	"strings"
 
 	"github.com/nkopylov/hindsight-go-port/internal/pyfmt"
@@ -98,6 +99,10 @@ var (
 	verbatimTemplate           = prompts.Text("retain/verbatim")
 	verboseTemplate            = prompts.Text("retain/verbose")
 	causalSection              = prompts.Text("retain/causal_relationships_section")
+	entitiesSection            = prompts.Text("retain/entities_section")
+	verboseEntitiesSection     = prompts.Text("retain/verbose_entities_section")
+	verbatimEntitiesRule       = prompts.Text("retain/verbatim_entities_rule")
+	examplesEntitiesRE         = regexp.MustCompile(`, entities=\[[^\]]*\]`)
 	optionalDimensionsSection  = prompts.Text("retain/optional_dimensions_section")
 	// EnvelopeCorrection is the re-ask turn for a reply without a top-level "facts" list.
 	EnvelopeCorrection = prompts.Text("retain/envelope_correction")
@@ -139,7 +144,7 @@ func BuildExtractionPrompt(c Config) (ExtractionPrompt, error) {
 	switch {
 	case usesCustomInstructions(c):
 		tmpl = customTemplate
-		custom = pyfmt.EscapeForPrompt(c.CustomInstructions)
+		custom = c.CustomInstructions
 	case c.ExtractionMode == "verbose":
 		tmpl = verboseTemplate
 	case c.ExtractionMode == "verbatim":
@@ -175,7 +180,12 @@ func BuildExtractionPrompt(c Config) (ExtractionPrompt, error) {
 	if err != nil {
 		return ExtractionPrompt{}, err
 	}
-	prompt += labelsSection(labels, c.EntitiesAllowFreeForm)
+	if section := labelsSection(labels, c.EntitiesAllowFreeForm); section != "" {
+		if !c.EntitiesAllowFreeForm {
+			prompt = withoutFreeFormEntityRules(prompt)
+		}
+		prompt += section
+	}
 	prompt += OutputLanguageDirective(c.OutputLanguage)
 	s.Labels = labels
 	s.FreeFormEntities = c.EntitiesAllowFreeForm
@@ -185,4 +195,13 @@ func BuildExtractionPrompt(c Config) (ExtractionPrompt, error) {
 		}
 	}
 	return ExtractionPrompt{SystemPrompt: prompt, Schema: s}, nil
+}
+
+// withoutFreeFormEntityRules drops the free-form entity rules and the examples' entities for a
+// labels-only bank.
+func withoutFreeFormEntityRules(prompt string) string {
+	for _, block := range []string{entitiesSection, verboseEntitiesSection, verbatimEntitiesRule} {
+		prompt = strings.ReplaceAll(prompt, block, "")
+	}
+	return examplesEntitiesRE.ReplaceAllString(prompt, "")
 }

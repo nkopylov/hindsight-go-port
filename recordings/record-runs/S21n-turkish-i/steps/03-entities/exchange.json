@@ -5,15 +5,7 @@
   "body": {
     "items": [
       {
-        "id": "316ffb67-396a-4fc6-b52e-8c047c81cb25",
-        "canonical_name": "Ilgın Iğdırlı",
-        "mention_count": 1,
-        "first_seen": "2026-02-27T09:00:00+00:00",
-        "last_seen": "2026-02-27T09:00:00+00:00",
-        "metadata": {}
-      },
-      {
-        "id": "5a044350-efea-4df1-87b4-f616e31267af",
+        "id": "c38b43c3-cca0-4019-adbf-95e586269a19",
         "canonical_name": "ILKAY IŞIKLAR",
         "mention_count": 1,
         "first_seen": "2026-02-27T09:00:00+00:00",
@@ -21,23 +13,15 @@
         "metadata": {}
       },
       {
-        "id": "ca444761-3330-4fa4-9903-715ca2b44fe8",
-        "canonical_name": "dükkân tabelası",
+        "id": "ca5126ed-94e0-43b2-af13-32d18a7b1525",
+        "canonical_name": "Ilgın Iğdırlı",
         "mention_count": 1,
         "first_seen": "2026-02-27T09:00:00+00:00",
         "last_seen": "2026-02-27T09:00:00+00:00",
         "metadata": {}
       },
       {
-        "id": "1ddf21cf-8712-415e-b162-e841dbc95bcb",
-        "canonical_name": "han",
-        "mention_count": 1,
-        "first_seen": "2025-12-31T23:00:00+00:00",
-        "last_seen": "2025-12-31T23:00:00+00:00",
-        "metadata": {}
-      },
-      {
-        "id": "2cc4950d-d914-4239-b5fc-0c0a33196a72",
+        "id": "344ebbac-d353-4bcb-a89c-12c58adddd82",
         "canonical_name": "İlkay Işıklar",
         "mention_count": 1,
         "first_seen": "2025-12-31T23:00:00+00:00",
@@ -45,15 +29,7 @@
         "metadata": {}
       },
       {
-        "id": "5df2d89c-5f2f-43fd-8362-52c36e7e5553",
-        "canonical_name": "terzi dükkânı",
-        "mention_count": 1,
-        "first_seen": "2025-12-31T23:00:00+00:00",
-        "last_seen": "2025-12-31T23:00:00+00:00",
-        "metadata": {}
-      },
-      {
-        "id": "b86e2160-0437-41db-b50f-e02d4b0c0504",
+        "id": "3fb1632b-a3ef-42a2-9130-bbd89d74c102",
         "canonical_name": "İzmir",
         "mention_count": 1,
         "first_seen": "2025-12-31T23:00:00+00:00",
@@ -61,28 +37,28 @@
         "metadata": {}
       },
       {
-        "id": "d1048c3f-93cd-4460-a6b8-19c7cc65f3a0",
-        "canonical_name": "köy",
+        "id": "45c393ba-1a24-4d1a-9e64-686e880d0a61",
+        "canonical_name": "han",
+        "mention_count": 1,
+        "first_seen": "2025-12-31T23:00:00+00:00",
+        "last_seen": "2025-12-31T23:00:00+00:00",
+        "metadata": {}
+      },
+      {
+        "id": "9694b8dc-583a-4471-8e16-d49d9d2da347",
+        "canonical_name": "terzi dükkânı",
         "mention_count": 1,
         "first_seen": "2025-12-31T23:00:00+00:00",
         "last_seen": "2025-12-31T23:00:00+00:00",
         "metadata": {}
       }
     ],
-    "total": 8,
+    "total": 6,
     "limit": 100,
     "offset": 0
   },
   "normalized_body": {
     "items": [
-      {
-        "canonical_name": "Ilgın Iğdırlı",
-        "first_seen": "T0-172800.000000",
-        "id": "E2",
-        "last_seen": "T0-172800.000000",
-        "mention_count": 1,
-        "metadata": {}
-      },
       {
         "canonical_name": "ILKAY IŞIKLAR",
         "first_seen": "T0-172800.000000",
@@ -92,33 +68,17 @@
         "metadata": {}
       },
       {
-        "canonical_name": "dükkân tabelası",
+        "canonical_name": "Ilgın Iğdırlı",
         "first_seen": "T0-172800.000000",
-        "id": "E3",
+        "id": "E2",
         "last_seen": "T0-172800.000000",
-        "mention_count": 1,
-        "metadata": {}
-      },
-      {
-        "canonical_name": "han",
-        "first_seen": "T0-5133600.000000",
-        "id": "E4",
-        "last_seen": "T0-5133600.000000",
         "mention_count": 1,
         "metadata": {}
       },
       {
         "canonical_name": "İlkay Işıklar",
         "first_seen": "T0-5133600.000000",
-        "id": "E7",
-        "last_seen": "T0-5133600.000000",
-        "mention_count": 1,
-        "metadata": {}
-      },
-      {
-        "canonical_name": "terzi dükkânı",
-        "first_seen": "T0-5133600.000000",
-        "id": "E6",
+        "id": "E5",
         "last_seen": "T0-5133600.000000",
         "mention_count": 1,
         "metadata": {}
@@ -126,15 +86,23 @@
       {
         "canonical_name": "İzmir",
         "first_seen": "T0-5133600.000000",
-        "id": "E8",
+        "id": "E6",
         "last_seen": "T0-5133600.000000",
         "mention_count": 1,
         "metadata": {}
       },
       {
-        "canonical_name": "köy",
+        "canonical_name": "han",
         "first_seen": "T0-5133600.000000",
-        "id": "E5",
+        "id": "E3",
+        "last_seen": "T0-5133600.000000",
+        "mention_count": 1,
+        "metadata": {}
+      },
+      {
+        "canonical_name": "terzi dükkânı",
+        "first_seen": "T0-5133600.000000",
+        "id": "E4",
         "last_seen": "T0-5133600.000000",
         "mention_count": 1,
         "metadata": {}
@@ -142,6 +110,6 @@
     ],
     "limit": 100,
     "offset": 0,
-    "total": 8
+    "total": 6
   }
 }

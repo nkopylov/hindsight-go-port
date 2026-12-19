@@ -290,7 +290,7 @@ func render(t testing.TB, builder string, a *pyjson.OrderedMap) ([]byte, error) 
 			t.Fatal("answer within budget: no rewrite call")
 		}
 		document := get(a, "document") != nil
-		msgs := LengthRewriteMessages(answer, document, maxTokens)
+		msgs := LengthRewriteMessages(answer, str(get(a, "question")), document, maxTokens)
 		for _, r := range get(a, "replies").([]any) {
 			errs := rewriteErrors(r.(string))
 			if errs == nil {

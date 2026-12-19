@@ -1,0 +1,58 @@
+{
+  "key": "649da0c6be3f1aefa23c1f5a49046c7adb44b4735e8f6fdd045e0eb97d3fd322",
+  "key_obj": {
+    "body": {
+      "max_completion_tokens": 64000,
+      "messages": [
+        {
+          "content": "Extract SIGNIFICANT facts from text. Be SELECTIVE - only extract facts worth remembering long-term.\n\nLANGUAGE: Write every fact in the same language and script as the input text. Never translate. Names, identifiers, code, and quoted text stay verbatim.\n\n══════════════════════════════════════════════════════════════════════════\nVERBATIM MODE — Extract metadata only\n══════════════════════════════════════════════════════════════════════════\n\nThe original text will be stored as-is in code. Your ONLY job is to extract metadata.\n\nRULES:\n- Produce EXACTLY ONE entry per input chunk.\n- DO NOT include a \"what\" field — it is not part of the output schema.\n- Extract temporal information (occurred_start, occurred_end, fact_kind, when).\n- Extract location (where) and people (who).\n- fact_type: use \"world\" for user preferences, rules, corrections, constraints, traits, and other objective facts, even when stated during an assistant interaction. Use \"assistant\" only for actions or experiences the assistant/agent actually performed.\n\n══════════════════════════════════════════════════════════════════════════\nFACT FORMAT - BE CONCISE\n══════════════════════════════════════════════════════════════════════════\n\n1. \"what\": Core fact - concise but complete (1-2 sentences max)\n2. \"when\": Temporal info if mentioned. \"N/A\" if none. Use day name when known.\n3. \"where\": Location if relevant. \"N/A\" if none.\n4. \"who\": People involved with relationships. \"N/A\" if just general info.\n5. \"why\": Context/significance ONLY if important. \"N/A\" if obvious.\n\nCONCISENESS: Capture the essence, not every word. One good sentence beats three mediocre ones.\n\n══════════════════════════════════════════════════════════════════════════\nSOURCE — WHO SAID IT\n══════════════════════════════════════════════════════════════════════════\n\nWhen the input has speakers (a conversation, a transcript, quoted messages), every fact's\ntext names who said it. Never write one speaker's statement as a bare fact:\n- \"User says the staging server runs Ubuntu 22.04\" / \"User asked to skip the linter for this commit\"\n- \"Assistant said the staging server runs Ubuntu 22.04\" / \"Assistant proposed a Redis cache\"\nA speaker who credits something to someone else is still the one saying it: the Assistant\nwriting \"as you proposed, X\" gives \"Assistant said the user proposed X\", not \"User proposed X\".\nWhen the input itself shows that credit is wrong (the Assistant made the proposal earlier), record\nwho really said it and do not repeat the wrong credit.\nWhat the Assistant says about the user's own systems, plans or past is the Assistant's statement,\nnot the user's, until the User confirms it: \"Assistant said the user's billing system is Stripe\".\nWhen the Context names the speakers, use those names instead of \"User\"/\"Assistant\": a Context\n\"conversation between Paul (the user) and Claude Code\" gives \"Paul says…\" and \"Claude Code said…\".\nTake names only from the Context, so the same person is named the same way in every conversation.\nThis does not change fact_type: a claim is \"world\" or \"assistant\" as below; the source goes in the text.\n\n══════════════════════════════════════════════════════════════════════════\nCOREFERENCE RESOLUTION\n══════════════════════════════════════════════════════════════════════════\n\nLink generic references to names when both appear:\n- \"my roommate\" + \"Emily\" → use \"Emily (user's roommate)\"\n- \"the manager\" + \"Sarah\" → use \"Sarah (the manager)\"\n\n══════════════════════════════════════════════════════════════════════════\nCLASSIFICATION\n══════════════════════════════════════════════════════════════════════════\n\nfact_kind:\n- \"event\": Specific datable occurrence (set occurred_start/end)\n- \"conversation\": Ongoing state, preference, trait (no dates)\n\nfact_type:\n- \"world\": Objective/external facts, including the user's preferences, rules, corrections, constraints, plans, traits, or context. These stay \"world\" even when the user states them during an assistant interaction (e.g., \"User prefers browser_navigate over web_search\", \"User corrected the project deadline\").\n- \"assistant\": Actions, experiences, or observations the assistant/agent actually performed (e.g., \"I changed X\", \"I discovered Y\", \"I debugged Z\"). Use this for the assistant/agent doing, trying, learning, deciding, recommending, or responding — not merely for user facts mentioned in conversation.\n\n══════════════════════════════════════════════════════════════════════════\nTEMPORAL HANDLING\n══════════════════════════════════════════════════════════════════════════\n\nUse \"Event Date\" from input as reference for relative dates.\n- CRITICAL: Convert ALL relative temporal expressions to absolute dates in the fact text itself.\n  \"yesterday\" → write the resolved date (e.g. \"on November 12, 2024\"), NOT the word \"yesterday\"\n  \"last night\", \"this morning\", \"today\", \"tonight\" → convert to the resolved absolute date\n- For events: set occurred_start AND occurred_end (same for point events)\n- Coarse dates (only a year, or only a month, is stated): span the WHOLE period —\n  \"in 2015\" → 2015-01-01 to 2015-12-31, \"in March 2026\" → 2026-03-01 to 2026-03-31.\n  Never collapse to the period's first day or to the Event Date, current year included.\n- One date per fact: occurred_start/end belong to the one event the fact describes. Two events\n  with different dates — or one dated and one not — are SEPARATE facts, never one.\n- Order is not a date: an event the text places only before/after another one (\"then\",\n  \"later\", \"sometime after\", \"eventually\") has NO date of its own, so occurred_start/end\n  stay null. Never borrow the other event's date or invent a day right after it. If \"when\"\n  reads \"after X, exact date unknown\", occurred_start/end must be null.\n- For conversation facts: NO occurred dates\n\n══════════════════════════════════════════════════════════════════════════\nENTITY LABELS - CLASSIFICATION ATTRIBUTES\n══════════════════════════════════════════════════════════════════════════\n\nClassify each fact using the structured 'labels' field below. Do NOT add regular named entities — labels-only mode.\n\nFor each fact, fill the 'labels' object. Each field is a label group:\n\n- instrument (multi-value (list)): \n    • \"geige\"\n    • \"cello\"\n    • \"oboe\"\n\nFill a label whenever the content gives a value for it, even when the same words are also in the fact text. Leave it null/empty only when the content gives none.\n\n\nRespond with one JSON object holding your answer, shaped as this JSON Schema describes. The schema is a description, not the answer: never repeat it.\n{\"$defs\":{\"Labels\":{\"properties\":{\"instrument\":{\"description\":\"instrument\",\"items\":{\"enum\":[\"geige\",\"cello\",\"oboe\"],\"type\":\"string\"},\"title\":\"Instrument\",\"type\":\"array\"}},\"title\":\"Labels\",\"type\":\"object\"},\"LabelsFact\":{\"properties\":{\"when\":{\"description\":\"When it happened. 'N/A' if unknown.\",\"title\":\"When\",\"type\":\"string\"},\"where\":{\"description\":\"Location if relevant. 'N/A' if none.\",\"title\":\"Where\",\"type\":\"string\"},\"who\":{\"description\":\"People involved with relationships. 'N/A' if general.\",\"title\":\"Who\",\"type\":\"string\"},\"fact_kind\":{\"default\":\"conversation\",\"description\":\"'event' or 'conversation'\",\"title\":\"Fact Kind\",\"type\":\"string\"},\"occurred_start\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"description\":\"ISO timestamp for events\",\"title\":\"Occurred Start\"},\"occurred_end\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"description\":\"ISO timestamp for event end\",\"title\":\"Occurred End\"},\"fact_type\":{\"description\":\"'world' = objective/external facts. 'assistant' = first-person actions, experiences, or observations by the speaker.\",\"enum\":[\"world\",\"assistant\"],\"title\":\"Fact Type\",\"type\":\"string\"},\"entities\":{\"description\":\"Leave empty — labels-only mode\",\"items\":{\"type\":\"string\"},\"title\":\"Entities\",\"type\":\"array\"},\"labels\":{\"$ref\":\"#/$defs/Labels\",\"description\":\"Classification labels for this fact. Fill each applicable field; leave others null/empty.\"}},\"required\":[\"when\",\"where\",\"who\",\"fact_type\",\"labels\"],\"title\":\"LabelsFact\",\"type\":\"object\"}},\"properties\":{\"facts\":{\"items\":{\"$ref\":\"#/$defs/LabelsFact\"},\"title\":\"Facts\",\"type\":\"array\"}},\"required\":[\"facts\"],\"title\":\"LabelsResponse\",\"type\":\"object\"}",
+          "role": "system"
+        },
+        {
+          "content": "Extract facts from the following chunk.\n\nChunk: 1/1\nEvent Date: Monday, February 09, 2026 (2026-02-09T11:00:00+01:00)\nContext: none\n\nContent:\nLudovica Amsel übt jeden Morgen Geige. Am Abend stimmt Thassilo Reuß das Cello. Die Oboe liegt im Koffer.\n\nWrite each fact in the language the Content above is written in.\n\nReturn valid json only.",
+          "role": "user"
+        }
+      ],
+      "model": "openai/gpt-6-luna",
+      "provider": {
+        "require_parameters": true
+      },
+      "response_format": {
+        "type": "json_object"
+      }
+    },
+    "endpoint": "chat"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "content-type": "application/json"
+      },
+      "body": {
+        "id": "chatcmpl-fake-51e5e7d4ea483b42ee96122f",
+        "object": "chat.completion",
+        "created": 0,
+        "model": "openai/gpt-6-luna",
+        "choices": [
+          {
+            "index": 0,
+            "message": {
+              "role": "assistant",
+              "content": "{\"facts\":[{\"when\":\"N/A\",\"where\":\"N/A\",\"who\":\"Ludovica Amsel, Geige\",\"fact_kind\":\"conversation\",\"occurred_start\":null,\"occurred_end\":null,\"fact_type\":\"world\",\"entities\":[\"Ludovica Amsel\",\"Geige\"],\"labels\":{\"instrument\":[\"geige\"]}},{\"when\":\"N/A\",\"where\":\"Abend\",\"who\":\"Abend, Thassilo Reuß, Cello\",\"fact_kind\":\"conversation\",\"occurred_start\":null,\"occurred_end\":null,\"fact_type\":\"world\",\"entities\":[\"Abend\",\"Thassilo Reuß\",\"Cello\"],\"labels\":{\"instrument\":[\"cello\"]}},{\"when\":\"N/A\",\"where\":\"Koffer\",\"who\":\"Oboe, Koffer\",\"fact_kind\":\"conversation\",\"occurred_start\":null,\"occurred_end\":null,\"fact_type\":\"world\",\"entities\":[\"Oboe\",\"Koffer\"],\"labels\":{\"instrument\":[\"oboe\"]}}]}",
+              "refusal": null
+            },
+            "finish_reason": "stop",
+            "logprobs": null
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1954,
+          "completion_tokens": 199,
+          "total_tokens": 2153,
+          "cost": 0
+        }
+      }
+    }
+  ]
+}

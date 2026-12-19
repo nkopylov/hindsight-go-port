@@ -78,7 +78,6 @@ internal/pyfmt.RoundDigits	engine/memory_engine.py:7283	P1.5
 internal/pyfmt.FloatRepr	engine/memory_engine.py:7283	P1.5
 internal/pyfmt.Repr	engine/memory_engine.py:7292	P1.5
 internal/pyfmt.Format	engine/consolidation/prompts.py:257	P1.4
-internal/pyfmt.EscapeForPrompt	engine/prompt_utils.py:14	P1.4
 internal/pyiso.FromISOFormat	engine/memory_engine.py:14074	P1.8
 internal/pyiso.ParseISODatetime	api/http.py:449	P1.8
 internal/pyiso.FromISOFormatReplaceZ	engine/retain/orchestrator.py:600	P1.8
@@ -931,10 +930,11 @@ internal/prompts/retain.usesCustomInstructions	engine/retain/fact_extraction.py:
 internal/prompts/retain.MissionPreamble	engine/retain/fact_extraction.py:2036	P2.18
 internal/prompts/retain.NumberingPhrase	engine/retain/fact_extraction.py:2076	P2.18
 internal/prompts/retain.BuildUserMessage	engine/retain/fact_extraction.py:2164	P2.18
-pending: chunk labels per document (L1, cda8717ea)	engine/retain/fact_extraction.py:2141	1.3.3 catch-up
-pending: "N of a longer document" chunk place (L1, cda8717ea)	engine/retain/fact_extraction.py:2153	1.3.3 catch-up
-pending: neighbour context trim (L1, 40d0a89f7)	engine/retain/fact_extraction.py:2110	1.3.3 catch-up
-pending: neighbours per chunk, RETAIN_CHUNK_CONTEXT_TOKENS (L1, 40d0a89f7)	engine/retain/fact_extraction.py:2123	1.3.3 catch-up
+internal/retain/extract.Extractor.fromText	engine/retain/fact_extraction.py:2141	1.3.3 L1
+internal/prompts/retain.ChunkPlace	engine/retain/fact_extraction.py:2153	1.3.3 L1
+internal/retain/extract.Extractor.neighbourContext	engine/retain/fact_extraction.py:2110	1.3.3 L1
+internal/retain/extract.Extractor.chunkNeighbours	engine/retain/fact_extraction.py:2123	1.3.3 L1
+internal/prompts/retain.withoutFreeFormEntityRules	engine/retain/fact_extraction.py:1807	1.3.3 L1
 internal/prompts/retain.FormatEventDate	engine/retain/fact_extraction.py:2106	P2.18
 internal/prompts/retain.ShapeRepairMessage	engine/retain/fact_extraction.py:2278	P2.18
 internal/prompts/retain.EnvelopeCorrection	engine/retain/fact_extraction.py:2307	P2.18

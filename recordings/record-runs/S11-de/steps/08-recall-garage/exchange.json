@@ -14,101 +14,41 @@
   "body": {
     "results": [
       {
-        "id": "26b70670-95d6-4e1c-8933-36ead23d0bd9",
-        "text": "Die Werkstatt Häußler repariert den Transporter bis Mittwoch, dem 4. März 2026.",
+        "id": "66388d55-898b-4cc5-b276-cdab4295f8ea",
+        "text": "Die Werkstatt Häußler repariert Jürgen Weißgerbers Transporter bis Mittwoch, 4. März 2026.",
         "type": "observation",
         "entities": [
-          "B31",
-          "Friedrichshafen",
           "Jürgen Weißgerber",
-          "Keilriemen",
           "Transporter",
           "Werkstatt Häußler"
         ],
         "context": null,
-        "occurred_start": "2026-02-27T23:00:00+00:00",
-        "occurred_end": "2026-02-27T23:00:00+00:00",
-        "mentioned_at": "2026-03-01T08:50:00+00:00",
+        "occurred_start": "2026-02-28T23:00:00.010000+00:00",
+        "occurred_end": "2026-03-03T23:00:00.010000+00:00",
+        "mentioned_at": "2026-03-01T08:50:00.010000+00:00",
         "document_id": null,
         "metadata": {},
         "chunk_id": null,
         "tags": [],
         "source_fact_ids": null,
+        "proof_count": 1,
         "scores": {
-          "final": 1.0992237442922375,
+          "final": 1.0997716895611365,
           "reranker": null,
-          "semantic": 0.7709877099456721,
+          "semantic": 0.37665146589279175,
           "keyword": null
         },
         "attachments": null
       },
       {
-        "id": "11a975fb-8dc6-44d0-af89-6ef8cfe1fb63",
-        "text": "Jürgen Weißgerber säte drei Reihen Möhren im Gemüsegarten hinter der Mühle; seine Nachbarin Hildegard Größl half ihm beim Gießen. | When: Dienstag, 24. Februar 2026 | Where: Gemüsegarten hinter der Mühle | Involving: Jürgen Weißgerber und seine Nachbarin Hildegard Größl",
-        "type": "world",
-        "entities": [
-          "Gemüsegarten",
-          "Hildegard Größl",
-          "Jürgen Weißgerber",
-          "Möhren",
-          "Mühle"
-        ],
-        "context": "Familienchat",
-        "occurred_start": "2026-02-23T23:00:00+00:00",
-        "occurred_end": "2026-02-23T23:00:00+00:00",
-        "mentioned_at": "2026-03-01T08:30:00+00:00",
-        "document_id": "de-garten",
-        "metadata": null,
-        "chunk_id": "s11-de_de-garten_0",
-        "tags": [],
-        "source_fact_ids": null,
-        "scores": {
-          "final": 0.9873287671232877,
-          "reranker": null,
-          "semantic": null,
-          "keyword": null
-        },
-        "attachments": null
-      },
-      {
-        "id": "a842ac10-4900-4807-8fff-3c30bf7a4a00",
-        "text": "Bei Jürgen Weißgerbers Transporter riss der Keilriemen; die Werkstatt Häußler repariert ihn bis Mittwoch, dem 4. März 2026. | When: Am Nachmittag des 28. Februar 2026; Reparatur bis zum 4. März 2026 geplant | Where: B31 bei Friedrichshafen | Involving: Jürgen Weißgerber; Werkstatt Häußler",
-        "type": "world",
-        "entities": [
-          "B31",
-          "Friedrichshafen",
-          "Jürgen Weißgerber",
-          "Keilriemen",
-          "Transporter",
-          "Werkstatt Häußler"
-        ],
-        "context": "",
-        "occurred_start": "2026-02-27T23:00:00+00:00",
-        "occurred_end": "2026-02-27T23:00:00+00:00",
-        "mentioned_at": "2026-03-01T08:50:00+00:00",
-        "document_id": "de-auto",
-        "metadata": {},
-        "chunk_id": "s11-de_de-auto_0",
-        "tags": [],
-        "source_fact_ids": null,
-        "scores": {
-          "final": 0.8793789954337901,
-          "reranker": null,
-          "semantic": 0.6220096150365869,
-          "keyword": null
-        },
-        "attachments": null
-      },
-      {
-        "id": "45f96ef0-33ca-48c0-b1e3-bcdac544c65e",
-        "text": "Am Dienstag, 24. Februar 2026, säte Jürgen Weißgerber drei Reihen Möhren im Gemüsegarten hinter der Mühle.",
+        "id": "e1f60430-4849-46d5-ba96-bcdbd5810f03",
+        "text": "Hildegard Größl hat Jürgen Weißgerber beim Gießen der Möhren am 24. Februar 2026 geholfen.",
         "type": "observation",
         "entities": [
           "Gemüsegarten",
           "Hildegard Größl",
           "Jürgen Weißgerber",
-          "Möhren",
-          "Mühle"
+          "die Mühle"
         ],
         "context": null,
         "occurred_start": "2026-02-23T23:00:00+00:00",
@@ -119,8 +59,9 @@
         "chunk_id": null,
         "tags": [],
         "source_fact_ids": null,
+        "proof_count": 1,
         "scores": {
-          "final": 0.7679223744292237,
+          "final": 0.8501997716894977,
           "reranker": null,
           "semantic": null,
           "keyword": null
@@ -128,44 +69,14 @@
         "attachments": null
       },
       {
-        "id": "fd5f0228-d948-4e68-835d-a1ac9cbb8aca",
-        "text": "Am Nachmittag des 28. Februar 2026 riss bei Jürgen Weißgerbers Transporter der Keilriemen.",
-        "type": "observation",
-        "entities": [
-          "B31",
-          "Friedrichshafen",
-          "Jürgen Weißgerber",
-          "Keilriemen",
-          "Transporter",
-          "Werkstatt Häußler"
-        ],
-        "context": null,
-        "occurred_start": "2026-02-27T23:00:00+00:00",
-        "occurred_end": "2026-02-27T23:00:00+00:00",
-        "mentioned_at": "2026-03-01T08:50:00+00:00",
-        "document_id": null,
-        "metadata": {},
-        "chunk_id": null,
-        "tags": [],
-        "source_fact_ids": null,
-        "scores": {
-          "final": 0.6595342465753424,
-          "reranker": null,
-          "semantic": 0.46181843260324906,
-          "keyword": null
-        },
-        "attachments": null
-      },
-      {
-        "id": "bdd97dfc-934e-4229-8ef6-cb3693b6b26c",
-        "text": "Hildegard Größl half Jürgen Weißgerber an diesem Tag beim Gießen.",
+        "id": "8a80f355-8899-4339-993a-2b58b3842e3d",
+        "text": "Hildegard Größl ist die Nachbarin von Jürgen Weißgerber.",
         "type": "observation",
         "entities": [
           "Gemüsegarten",
           "Hildegard Größl",
           "Jürgen Weißgerber",
-          "Möhren",
-          "Mühle"
+          "die Mühle"
         ],
         "context": null,
         "occurred_start": "2026-02-23T23:00:00+00:00",
@@ -176,8 +87,9 @@
         "chunk_id": null,
         "tags": [],
         "source_fact_ids": null,
+        "proof_count": 1,
         "scores": {
-          "final": 0.5485159817351598,
+          "final": 0.6033675799086758,
           "reranker": null,
           "semantic": null,
           "keyword": null
@@ -185,43 +97,14 @@
         "attachments": null
       },
       {
-        "id": "f9c9a84f-1743-4a8f-8eb1-0281ab5a3f91",
-        "text": "Ömer Schätzle fährt mit dem Zug nach Lörrach, um seinen Bruder Günther vom Flughafen Basel abzuholen. | When: Dienstag, 3. März 2026 | Where: Lörrach und Flughafen Basel | Involving: Ömer Schätzle; Günther (Ömer Schätzles Bruder) | Ömer holt seinen Bruder Günther ab.",
-        "type": "world",
-        "entities": [
-          "Flughafen Basel",
-          "Günther",
-          "Lörrach",
-          "Zug",
-          "Ömer Schätzle"
-        ],
-        "context": "",
-        "occurred_start": "2026-03-02T23:00:00+00:00",
-        "occurred_end": "2026-03-02T23:00:00+00:00",
-        "mentioned_at": "2026-03-01T08:40:00+00:00",
-        "document_id": "de-zug",
-        "metadata": {},
-        "chunk_id": "s11-de_de-zug_0",
-        "tags": [],
-        "source_fact_ids": null,
-        "scores": {
-          "final": 0.43999999999999995,
-          "reranker": null,
-          "semantic": 0.33543890937605836,
-          "keyword": null
-        },
-        "attachments": null
-      },
-      {
-        "id": "4d4712f4-224a-471d-b82c-be6d3ceb9a55",
-        "text": "Hildegard Größl ist Jürgen Weißgerbers Nachbarin.",
+        "id": "d0cb5919-e68a-47cf-b87a-3a40f018fefd",
+        "text": "Jürgen Weißgerber hat am 24. Februar 2026 drei Reihen Möhren im Gemüsegarten hinter der Mühle gesät.",
         "type": "observation",
         "entities": [
           "Gemüsegarten",
           "Hildegard Größl",
           "Jürgen Weißgerber",
-          "Möhren",
-          "Mühle"
+          "die Mühle"
         ],
         "context": null,
         "occurred_start": "2026-02-23T23:00:00+00:00",
@@ -232,8 +115,9 @@
         "chunk_id": null,
         "tags": [],
         "source_fact_ids": null,
+        "proof_count": 1,
         "scores": {
-          "final": 0.32910958904109594,
+          "final": 0.35653538812785385,
           "reranker": null,
           "semantic": null,
           "keyword": null
@@ -241,58 +125,30 @@
         "attachments": null
       },
       {
-        "id": "be703736-5aaa-4eea-adcb-e7c4925d2eec",
-        "text": "Der Vorfall ereignete sich auf der B31 bei Friedrichshafen.",
+        "id": "9b4c7ed9-b438-494a-ae9d-6f77d9cc71bd",
+        "text": "Jürgen Weißgerbers Transporter ist am Samstag, 28. Februar 2026 auf der B31 bei Friedrichshafen liegen geblieben, weil der Keilriemen gerissen ist.",
         "type": "observation",
         "entities": [
           "B31",
           "Friedrichshafen",
           "Jürgen Weißgerber",
           "Keilriemen",
-          "Transporter",
-          "Werkstatt Häußler"
+          "Transporter"
         ],
         "context": null,
         "occurred_start": "2026-02-27T23:00:00+00:00",
         "occurred_end": "2026-02-27T23:00:00+00:00",
         "mentioned_at": "2026-03-01T08:50:00+00:00",
         "document_id": null,
-        "metadata": {},
+        "metadata": null,
         "chunk_id": null,
         "tags": [],
         "source_fact_ids": null,
+        "proof_count": 1,
         "scores": {
-          "final": 0.21984474885844743,
+          "final": 0.10992237442922372,
           "reranker": null,
-          "semantic": 0.32854651117776235,
-          "keyword": null
-        },
-        "attachments": null
-      },
-      {
-        "id": "c406cbcf-7d22-4fa3-b015-cd98f2609107",
-        "text": "Ömer Schätzle fährt am Dienstag, 3. März 2026, mit dem Zug nach Lörrach.",
-        "type": "observation",
-        "entities": [
-          "Flughafen Basel",
-          "Günther",
-          "Lörrach",
-          "Zug",
-          "Ömer Schätzle"
-        ],
-        "context": null,
-        "occurred_start": "2026-03-02T23:00:00+00:00",
-        "occurred_end": "2026-03-02T23:00:00+00:00",
-        "mentioned_at": "2026-03-01T08:40:00+00:00",
-        "document_id": null,
-        "metadata": {},
-        "chunk_id": null,
-        "tags": [],
-        "source_fact_ids": null,
-        "scores": {
-          "final": 0.11000000000000011,
-          "reranker": null,
-          "semantic": 0.3254508265068725,
+          "semantic": null,
           "keyword": null
         },
         "attachments": null
@@ -300,79 +156,49 @@
     ],
     "trace": null,
     "entities": {
-      "B31": {
-        "entity_id": "5380c662-7c6a-47d2-b7e4-265cef076a25",
-        "canonical_name": "B31",
-        "observations": []
-      },
-      "Friedrichshafen": {
-        "entity_id": "a8359f8e-4b73-4616-96cd-e02e47b66a30",
-        "canonical_name": "Friedrichshafen",
-        "observations": []
-      },
       "Jürgen Weißgerber": {
-        "entity_id": "bbf02212-fcdf-477b-8fbf-66ed912237e5",
+        "entity_id": "3218a974-99e9-4dfb-8550-5df28438072d",
         "canonical_name": "Jürgen Weißgerber",
         "observations": []
       },
-      "Keilriemen": {
-        "entity_id": "466cfe32-858f-4348-af74-9ea17469d2fe",
-        "canonical_name": "Keilriemen",
-        "observations": []
-      },
       "Transporter": {
-        "entity_id": "73091698-3bf0-4974-b50a-fe91700fe6b6",
+        "entity_id": "d1f846c5-4fcc-4a31-820e-906fb1cae310",
         "canonical_name": "Transporter",
         "observations": []
       },
       "Werkstatt Häußler": {
-        "entity_id": "5ad4864a-7834-4e66-ae68-d0af7f9b2cdf",
+        "entity_id": "ba4759dc-b1e5-43f4-9571-e64501370e37",
         "canonical_name": "Werkstatt Häußler",
         "observations": []
       },
       "Gemüsegarten": {
-        "entity_id": "2bf1cceb-da3d-4766-afb4-ee8a537b36b8",
+        "entity_id": "4a7c355c-c751-4e1a-90eb-9d0d935f4a44",
         "canonical_name": "Gemüsegarten",
         "observations": []
       },
       "Hildegard Größl": {
-        "entity_id": "0ec94069-c3f7-40a8-873f-1ce07066b369",
+        "entity_id": "a8b61be7-93a8-447b-a202-bf4ce6783ea4",
         "canonical_name": "Hildegard Größl",
         "observations": []
       },
-      "Möhren": {
-        "entity_id": "b7f3ce15-ef06-4787-a676-2ef4225d1aad",
-        "canonical_name": "Möhren",
+      "die Mühle": {
+        "entity_id": "41ae1ec3-9f43-496c-aef3-ca0bf7f14463",
+        "canonical_name": "die Mühle",
         "observations": []
       },
-      "Mühle": {
-        "entity_id": "a5318173-3c5a-49ba-8c0a-8d76ad19f83f",
-        "canonical_name": "Mühle",
+      "B31": {
+        "entity_id": "33e69284-80bd-44ab-9aa2-66f799e78b15",
+        "canonical_name": "B31",
         "observations": []
       },
-      "Flughafen Basel": {
-        "entity_id": "eccd29d0-29e4-4454-bde5-5664ce2e02f2",
-        "canonical_name": "Flughafen Basel",
+      "Friedrichshafen": {
+        "entity_id": "8e1fff1c-f392-4867-bc06-014206f1d7a7",
+        "canonical_name": "Friedrichshafen",
         "observations": []
       },
-      "Günther": {
-        "entity_id": "bcbe98c4-78bc-4c4a-9631-f2b5f90f04ea",
-        "canonical_name": "Günther",
-        "observations": []
-      },
-      "Lörrach": {
-        "entity_id": "ca051426-5959-467d-ae9e-727a9538d3e3",
-        "canonical_name": "Lörrach",
-        "observations": []
-      },
-      "Zug": {
-        "entity_id": "2b10a8be-7359-45c7-a91b-045d6bc7bbdc",
-        "canonical_name": "Zug",
-        "observations": []
-      },
-      "Ömer Schätzle": {
-        "entity_id": "66427dda-f36f-453c-a8fa-8000221d78af",
-        "canonical_name": "Ömer Schätzle",
+      "Keilriemen": {
+        "entity_id": "5ab7e477-4b63-4fcf-82d7-bed7da239528",
+        "canonical_name": "Keilriemen",
         "observations": []
       }
     },
@@ -394,77 +220,47 @@
     "entities": {
       "B31": {
         "canonical_name": "B31",
-        "entity_id": "E3",
-        "observations": []
-      },
-      "Flughafen Basel": {
-        "canonical_name": "Flughafen Basel",
-        "entity_id": "E5",
+        "entity_id": "E1",
         "observations": []
       },
       "Friedrichshafen": {
         "canonical_name": "Friedrichshafen",
-        "entity_id": "E6",
+        "entity_id": "E4",
         "observations": []
       },
       "Gemüsegarten": {
         "canonical_name": "Gemüsegarten",
-        "entity_id": "E8",
-        "observations": []
-      },
-      "Günther": {
-        "canonical_name": "Günther",
-        "entity_id": "E9",
+        "entity_id": "E6",
         "observations": []
       },
       "Hildegard Größl": {
         "canonical_name": "Hildegard Größl",
-        "entity_id": "E10",
+        "entity_id": "E8",
         "observations": []
       },
       "Jürgen Weißgerber": {
         "canonical_name": "Jürgen Weißgerber",
-        "entity_id": "E11",
+        "entity_id": "E9",
         "observations": []
       },
       "Keilriemen": {
         "canonical_name": "Keilriemen",
-        "entity_id": "E12",
-        "observations": []
-      },
-      "Lörrach": {
-        "canonical_name": "Lörrach",
-        "entity_id": "E15",
-        "observations": []
-      },
-      "Möhren": {
-        "canonical_name": "Möhren",
-        "entity_id": "E16",
-        "observations": []
-      },
-      "Mühle": {
-        "canonical_name": "Mühle",
-        "entity_id": "E17",
+        "entity_id": "E10",
         "observations": []
       },
       "Transporter": {
         "canonical_name": "Transporter",
-        "entity_id": "E19",
+        "entity_id": "E14",
         "observations": []
       },
       "Werkstatt Häußler": {
         "canonical_name": "Werkstatt Häußler",
-        "entity_id": "E20",
+        "entity_id": "E15",
         "observations": []
       },
-      "Zug": {
-        "canonical_name": "Zug",
-        "entity_id": "E21",
-        "observations": []
-      },
-      "Ömer Schätzle": {
-        "canonical_name": "Ömer Schätzle",
-        "entity_id": "E22",
+      "die Mühle": {
+        "canonical_name": "die Mühle",
+        "entity_id": "E16",
         "observations": []
       }
     },
@@ -475,141 +271,53 @@
         "context": null,
         "document_id": null,
         "entities": [
-          "B31",
-          "Friedrichshafen",
           "Jürgen Weißgerber",
-          "Keilriemen",
           "Transporter",
           "Werkstatt Häußler"
         ],
-        "id": "OBS2",
-        "mentioned_at": "T0-600.000000",
+        "id": "OBS4",
+        "mentioned_at": "T0-599.990000",
         "metadata": {},
-        "occurred_end": "T0-122400.000000",
-        "occurred_start": "T0-122400.000000",
+        "occurred_end": "T0+223200.010000",
+        "occurred_start": "T0-35999.990000",
+        "proof_count": 1,
         "scores": {
-          "final": 1.0992237442922375,
+          "final": 1.0997716895611365,
           "keyword": null,
           "reranker": null,
-          "semantic": 0.7709877099456721
+          "semantic": 0.37665146589279175
         },
         "source_fact_ids": null,
         "tags": [],
-        "text": "Die Werkstatt Häußler repariert den Transporter bis Mittwoch, dem 4. März 2026.",
+        "text": "Die Werkstatt Häußler repariert Jürgen Weißgerbers Transporter bis Mittwoch, 4. März 2026.",
         "type": "observation"
       },
       {
         "attachments": null,
-        "chunk_id": "s11-de_de-garten_0",
-        "context": "Familienchat",
-        "document_id": "de-garten",
+        "chunk_id": null,
+        "context": null,
+        "document_id": null,
         "entities": [
           "Gemüsegarten",
           "Hildegard Größl",
           "Jürgen Weißgerber",
-          "Möhren",
-          "Mühle"
+          "die Mühle"
         ],
-        "id": "MU3",
+        "id": "OBS7",
         "mentioned_at": "T0-1800.000000",
         "metadata": null,
         "occurred_end": "T0-468000.000000",
         "occurred_start": "T0-468000.000000",
+        "proof_count": 1,
         "scores": {
-          "final": 0.9873287671232877,
+          "final": 0.8501997716894977,
           "keyword": null,
           "reranker": null,
           "semantic": null
         },
         "source_fact_ids": null,
         "tags": [],
-        "text": "Jürgen Weißgerber säte drei Reihen Möhren im Gemüsegarten hinter der Mühle; seine Nachbarin Hildegard Größl half ihm beim Gießen. | When: Dienstag, 24. Februar 2026 | Where: Gemüsegarten hinter der Mühle | Involving: Jürgen Weißgerber und seine Nachbarin Hildegard Größl",
-        "type": "world"
-      },
-      {
-        "attachments": null,
-        "chunk_id": "s11-de_de-auto_0",
-        "context": "",
-        "document_id": "de-auto",
-        "entities": [
-          "B31",
-          "Friedrichshafen",
-          "Jürgen Weißgerber",
-          "Keilriemen",
-          "Transporter",
-          "Werkstatt Häußler"
-        ],
-        "id": "MU1",
-        "mentioned_at": "T0-600.000000",
-        "metadata": {},
-        "occurred_end": "T0-122400.000000",
-        "occurred_start": "T0-122400.000000",
-        "scores": {
-          "final": 0.8793789954337901,
-          "keyword": null,
-          "reranker": null,
-          "semantic": 0.6220096150365869
-        },
-        "source_fact_ids": null,
-        "tags": [],
-        "text": "Bei Jürgen Weißgerbers Transporter riss der Keilriemen; die Werkstatt Häußler repariert ihn bis Mittwoch, dem 4. März 2026. | When: Am Nachmittag des 28. Februar 2026; Reparatur bis zum 4. März 2026 geplant | Where: B31 bei Friedrichshafen | Involving: Jürgen Weißgerber; Werkstatt Häußler",
-        "type": "world"
-      },
-      {
-        "attachments": null,
-        "chunk_id": null,
-        "context": null,
-        "document_id": null,
-        "entities": [
-          "Gemüsegarten",
-          "Hildegard Größl",
-          "Jürgen Weißgerber",
-          "Möhren",
-          "Mühle"
-        ],
-        "id": "OBS12",
-        "mentioned_at": "T0-1800.000000",
-        "metadata": null,
-        "occurred_end": "T0-468000.000000",
-        "occurred_start": "T0-468000.000000",
-        "scores": {
-          "final": 0.7679223744292237,
-          "keyword": null,
-          "reranker": null,
-          "semantic": null
-        },
-        "source_fact_ids": null,
-        "tags": [],
-        "text": "Am Dienstag, 24. Februar 2026, säte Jürgen Weißgerber drei Reihen Möhren im Gemüsegarten hinter der Mühle.",
-        "type": "observation"
-      },
-      {
-        "attachments": null,
-        "chunk_id": null,
-        "context": null,
-        "document_id": null,
-        "entities": [
-          "B31",
-          "Friedrichshafen",
-          "Jürgen Weißgerber",
-          "Keilriemen",
-          "Transporter",
-          "Werkstatt Häußler"
-        ],
-        "id": "OBS9",
-        "mentioned_at": "T0-600.000000",
-        "metadata": {},
-        "occurred_end": "T0-122400.000000",
-        "occurred_start": "T0-122400.000000",
-        "scores": {
-          "final": 0.6595342465753424,
-          "keyword": null,
-          "reranker": null,
-          "semantic": 0.46181843260324906
-        },
-        "source_fact_ids": null,
-        "tags": [],
-        "text": "Am Nachmittag des 28. Februar 2026 riss bei Jürgen Weißgerbers Transporter der Keilriemen.",
+        "text": "Hildegard Größl hat Jürgen Weißgerber beim Gießen der Möhren am 24. Februar 2026 geholfen.",
         "type": "observation"
       },
       {
@@ -621,52 +329,24 @@
           "Gemüsegarten",
           "Hildegard Größl",
           "Jürgen Weißgerber",
-          "Möhren",
-          "Mühle"
+          "die Mühle"
         ],
         "id": "OBS6",
         "mentioned_at": "T0-1800.000000",
         "metadata": null,
         "occurred_end": "T0-468000.000000",
         "occurred_start": "T0-468000.000000",
+        "proof_count": 1,
         "scores": {
-          "final": 0.5485159817351598,
+          "final": 0.6033675799086758,
           "keyword": null,
           "reranker": null,
           "semantic": null
         },
         "source_fact_ids": null,
         "tags": [],
-        "text": "Hildegard Größl half Jürgen Weißgerber an diesem Tag beim Gießen.",
+        "text": "Hildegard Größl ist die Nachbarin von Jürgen Weißgerber.",
         "type": "observation"
-      },
-      {
-        "attachments": null,
-        "chunk_id": "s11-de_de-zug_0",
-        "context": "",
-        "document_id": "de-zug",
-        "entities": [
-          "Flughafen Basel",
-          "Günther",
-          "Lörrach",
-          "Zug",
-          "Ömer Schätzle"
-        ],
-        "id": "MU5",
-        "mentioned_at": "T0-1200.000000",
-        "metadata": {},
-        "occurred_end": "T0+136800.000000",
-        "occurred_start": "T0+136800.000000",
-        "scores": {
-          "final": 0.43999999999999995,
-          "keyword": null,
-          "reranker": null,
-          "semantic": 0.33543890937605836
-        },
-        "source_fact_ids": null,
-        "tags": [],
-        "text": "Ömer Schätzle fährt mit dem Zug nach Lörrach, um seinen Bruder Günther vom Flughafen Basel abzuholen. | When: Dienstag, 3. März 2026 | Where: Lörrach und Flughafen Basel | Involving: Ömer Schätzle; Günther (Ömer Schätzles Bruder) | Ömer holt seinen Bruder Günther ab.",
-        "type": "world"
       },
       {
         "attachments": null,
@@ -677,23 +357,23 @@
           "Gemüsegarten",
           "Hildegard Größl",
           "Jürgen Weißgerber",
-          "Möhren",
-          "Mühle"
+          "die Mühle"
         ],
-        "id": "OBS13",
+        "id": "OBS3",
         "mentioned_at": "T0-1800.000000",
         "metadata": null,
         "occurred_end": "T0-468000.000000",
         "occurred_start": "T0-468000.000000",
+        "proof_count": 1,
         "scores": {
-          "final": 0.32910958904109594,
+          "final": 0.35653538812785385,
           "keyword": null,
           "reranker": null,
           "semantic": null
         },
         "source_fact_ids": null,
         "tags": [],
-        "text": "Hildegard Größl ist Jürgen Weißgerbers Nachbarin.",
+        "text": "Jürgen Weißgerber hat am 24. Februar 2026 drei Reihen Möhren im Gemüsegarten hinter der Mühle gesät.",
         "type": "observation"
       },
       {
@@ -706,51 +386,23 @@
           "Friedrichshafen",
           "Jürgen Weißgerber",
           "Keilriemen",
-          "Transporter",
-          "Werkstatt Häußler"
+          "Transporter"
         ],
-        "id": "OBS1",
+        "id": "OBS2",
         "mentioned_at": "T0-600.000000",
-        "metadata": {},
+        "metadata": null,
         "occurred_end": "T0-122400.000000",
         "occurred_start": "T0-122400.000000",
+        "proof_count": 1,
         "scores": {
-          "final": 0.21984474885844743,
+          "final": 0.10992237442922372,
           "keyword": null,
           "reranker": null,
-          "semantic": 0.32854651117776235
+          "semantic": null
         },
         "source_fact_ids": null,
         "tags": [],
-        "text": "Der Vorfall ereignete sich auf der B31 bei Friedrichshafen.",
-        "type": "observation"
-      },
-      {
-        "attachments": null,
-        "chunk_id": null,
-        "context": null,
-        "document_id": null,
-        "entities": [
-          "Flughafen Basel",
-          "Günther",
-          "Lörrach",
-          "Zug",
-          "Ömer Schätzle"
-        ],
-        "id": "OBS7",
-        "mentioned_at": "T0-1200.000000",
-        "metadata": {},
-        "occurred_end": "T0+136800.000000",
-        "occurred_start": "T0+136800.000000",
-        "scores": {
-          "final": 0.11000000000000011,
-          "keyword": null,
-          "reranker": null,
-          "semantic": 0.3254508265068725
-        },
-        "source_fact_ids": null,
-        "tags": [],
-        "text": "Ömer Schätzle fährt am Dienstag, 3. März 2026, mit dem Zug nach Lörrach.",
+        "text": "Jürgen Weißgerbers Transporter ist am Samstag, 28. Februar 2026 auf der B31 bei Friedrichshafen liegen geblieben, weil der Keilriemen gerissen ist.",
         "type": "observation"
       }
     ],

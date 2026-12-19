@@ -187,7 +187,15 @@ func contentJSON(c Content) any {
 	return om("content", c.Content, "context", c.Context, "event_date", dtOut(c.EventDate), "metadata", c.Metadata,
 		"entities", c.Entities, "resolve_entities", c.ResolveEntities, "tags", tags,
 		"attachment_filenames", c.AttachmentFilenames, "observation_scopes", c.ObservationScopes,
-		"event_date_defaulted", c.EventDateDefaulted)
+		"event_date_defaulted", c.EventDateDefaulted, "context_before", c.ContextBefore, "context_after", c.ContextAfter,
+		"document_chunk_index", optInt(c.DocumentChunkIndex), "document_chunk_count", optInt(c.DocumentChunkCount))
+}
+
+func optInt(p *int) any {
+	if p == nil {
+		return nil
+	}
+	return int64(*p)
 }
 
 func nowOf(a *pyjson.OrderedMap) time.Time {
@@ -672,7 +680,8 @@ var targets = []target{
 			out, m := BuildDeltaContents(contents, chunks, intsOf(arg(a, "to_process")))
 			items := []any{}
 			for _, c := range out {
-				items = append(items, []any{c.Content, c.Context})
+				items = append(items, []any{c.Content, c.Context, c.ContextBefore, c.ContextAfter,
+					int64(*c.DocumentChunkIndex), int64(*c.DocumentChunkCount)})
 			}
 			pairs := []any{}
 			for i := range len(out) {

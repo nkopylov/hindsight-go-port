@@ -661,7 +661,10 @@ def _build_delta_contents(a):
     contents = [RetainContent(content=c[0], context=c[1]) for c in _arg(a, "contents", list)]
     chunks = dict(enumerate(_arg(a, "chunks", list)))
     out, m = _orc()._build_delta_contents(contents, chunks, _arg(a, "to_process", list))
-    return [[[c.content, c.context] for c in out], sorted(m.items())]
+    return [
+        [[c.content, c.context, c.context_before, c.context_after, c.document_chunk_index, c.document_chunk_count] for c in out],
+        sorted(m.items()),
+    ]
 
 
 @fn("retain.assert_append_extends_stored_body")

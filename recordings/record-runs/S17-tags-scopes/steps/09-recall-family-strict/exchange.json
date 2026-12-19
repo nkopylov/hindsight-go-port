@@ -17,75 +17,14 @@
   "body": {
     "results": [
       {
-        "id": "0c8935f2-2e0a-4286-a466-366e3e0405a9",
-        "text": "The reservation was for the Ambry family's Easter trip.",
+        "id": "42bc7266-7bc4-40f6-8eb1-4e2a42c98f2d",
+        "text": "The Ambry family reserved two rooms at the guesthouse Seeblick in Lindau for the Easter trip.",
         "type": "observation",
         "entities": [
           "Ambry family",
-          "Easter trip",
+          "Easter",
           "Lindau",
-          "guesthouse Seeblick"
-        ],
-        "context": null,
-        "occurred_start": null,
-        "occurred_end": null,
-        "mentioned_at": "2026-02-28T19:00:00+00:00",
-        "document_id": null,
-        "metadata": {},
-        "chunk_id": null,
-        "tags": [
-          "family",
-          "travel"
-        ],
-        "source_fact_ids": null,
-        "scores": {
-          "final": 1.0996803652968037,
-          "reranker": null,
-          "semantic": 0.5390697988548231,
-          "keyword": null
-        },
-        "attachments": null
-      },
-      {
-        "id": "86ea7f4a-9b81-43e4-ba3e-87e9c272b0f9",
-        "text": "Marit Ambry preguntó si el violín podía viajar con ellos a Lindau en Pascua. | When: 1 de marzo de 2026 | Where: Lindau | Involving: Marit Ambry",
-        "type": "world",
-        "entities": [
-          "Lindau",
-          "Marit Ambry",
-          "Pascua",
-          "violín"
-        ],
-        "context": "",
-        "occurred_start": "2026-02-28T23:00:00+00:00",
-        "occurred_end": "2026-02-28T23:00:00+00:00",
-        "mentioned_at": "2026-03-01T07:00:00+00:00",
-        "document_id": "tags-4",
-        "metadata": null,
-        "chunk_id": "s17-tags_tags-4_0",
-        "tags": [
-          "family",
-          "music",
-          "travel"
-        ],
-        "source_fact_ids": null,
-        "scores": {
-          "final": 0.7698401826484018,
-          "reranker": null,
-          "semantic": null,
-          "keyword": null
-        },
-        "attachments": null
-      },
-      {
-        "id": "07cbc70a-2f73-4089-abf4-4103a49c58e3",
-        "text": "The Ambry family reserved two rooms at Guesthouse Seeblick in Lindau for their Easter trip.",
-        "type": "observation",
-        "entities": [
-          "Ambry family",
-          "Easter trip",
-          "Lindau",
-          "guesthouse Seeblick"
+          "Seeblick"
         ],
         "context": null,
         "occurred_start": null,
@@ -98,23 +37,87 @@
           "family"
         ],
         "source_fact_ids": null,
+        "proof_count": 1,
         "scores": {
-          "final": 0.4398721461187215,
+          "final": 1.0996803652968037,
           "reranker": null,
-          "semantic": 0.4414207673452599,
+          "semantic": 0.5210233926773071,
           "keyword": null
         },
         "attachments": null
       },
       {
-        "id": "e3392289-a0bf-4ccb-9679-70fcffc48b05",
-        "text": "The Ambry family reserved two rooms at the guesthouse Seeblick in Lindau for their Easter trip. | Where: Guesthouse Seeblick, Lindau | Involving: The Ambry family | For their Easter trip.",
+        "id": "530ea270-d441-4f6c-9424-f22d6e86b76c",
+        "text": "Marit Ambry asked whether the violin can travel with them to Lindau at Easter. | Where: Lindau | Involving: Marit Ambry",
+        "type": "world",
+        "entities": [
+          "Easter",
+          "Lindau",
+          "Marit Ambry",
+          "violin"
+        ],
+        "context": "",
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-03-01T07:00:00+00:00",
+        "document_id": "tags-4",
+        "metadata": null,
+        "chunk_id": "s17-tags_tags-4_0",
+        "tags": [
+          "family",
+          "music",
+          "travel"
+        ],
+        "source_fact_ids": null,
+        "proof_count": null,
+        "scores": {
+          "final": 0.7699680365296803,
+          "reranker": null,
+          "semantic": null,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "9f4068d5-7874-44d6-9e6c-686626c838fb",
+        "text": "The Ambry family reserved two rooms at the guesthouse Seeblick in Lindau for the Easter trip.",
+        "type": "observation",
+        "entities": [
+          "Ambry family",
+          "Easter",
+          "Lindau",
+          "Seeblick"
+        ],
+        "context": null,
+        "occurred_start": null,
+        "occurred_end": null,
+        "mentioned_at": "2026-02-28T19:00:00+00:00",
+        "document_id": null,
+        "metadata": {},
+        "chunk_id": null,
+        "tags": [
+          "family",
+          "travel"
+        ],
+        "source_fact_ids": null,
+        "proof_count": 1,
+        "scores": {
+          "final": 0.4398721461187215,
+          "reranker": null,
+          "semantic": 0.5210233926773071,
+          "keyword": null
+        },
+        "attachments": null
+      },
+      {
+        "id": "ded383f8-c862-4bc1-8e35-46ce3704be4c",
+        "text": "The Ambry family reserved two rooms at the guesthouse Seeblick in Lindau for the Easter trip | Where: Lindau | Involving: Ambry family | Easter trip",
         "type": "world",
         "entities": [
           "Ambry family",
-          "Easter trip",
+          "Easter",
           "Lindau",
-          "guesthouse Seeblick"
+          "Seeblick"
         ],
         "context": "",
         "occurred_start": null,
@@ -129,10 +132,11 @@
           "travel"
         ],
         "source_fact_ids": null,
+        "proof_count": null,
         "scores": {
           "final": 0.10996803652968035,
           "reranker": null,
-          "semantic": 0.4395108131328054,
+          "semantic": 0.4720604419708252,
           "keyword": null
         },
         "attachments": null
@@ -141,38 +145,33 @@
     "trace": null,
     "entities": {
       "Ambry family": {
-        "entity_id": "b15bee78-320f-4de2-a60d-3fc8423267b0",
+        "entity_id": "8b949944-2dbf-476c-9bd5-a452fa91042e",
         "canonical_name": "Ambry family",
         "observations": []
       },
-      "Easter trip": {
-        "entity_id": "ad7dffc7-aefc-4a55-b05b-1f74d867e400",
-        "canonical_name": "Easter trip",
+      "Easter": {
+        "entity_id": "12dd76df-6500-487a-b2b8-8b94cdfbc443",
+        "canonical_name": "Easter",
         "observations": []
       },
       "Lindau": {
-        "entity_id": "fe076f96-2cfa-4cc4-a3d8-ffc91723a490",
+        "entity_id": "3f97b257-6a21-4332-a641-dd2370ef7707",
         "canonical_name": "Lindau",
         "observations": []
       },
-      "guesthouse Seeblick": {
-        "entity_id": "e4a1da1b-4853-46cf-8b83-efcf3dee3921",
-        "canonical_name": "guesthouse Seeblick",
+      "Seeblick": {
+        "entity_id": "93591e28-d542-4d73-9f32-9b36ae7f4d29",
+        "canonical_name": "Seeblick",
         "observations": []
       },
       "Marit Ambry": {
-        "entity_id": "cba537bc-0f38-4a7d-8dbd-7bce9d8b6855",
+        "entity_id": "3473c6d8-3170-4764-9791-f4785a235483",
         "canonical_name": "Marit Ambry",
         "observations": []
       },
-      "Pascua": {
-        "entity_id": "a792de54-d8f0-46d2-b722-af12c415317b",
-        "canonical_name": "Pascua",
-        "observations": []
-      },
-      "violín": {
-        "entity_id": "22b2223f-70b5-435c-9e84-ff224bdda765",
-        "canonical_name": "violín",
+      "violin": {
+        "entity_id": "107fa595-2a70-4d2e-ad38-040651e5214c",
+        "canonical_name": "violin",
         "observations": []
       }
     },
@@ -200,8 +199,8 @@
         "entity_id": "E1",
         "observations": []
       },
-      "Easter trip": {
-        "canonical_name": "Easter trip",
+      "Easter": {
+        "canonical_name": "Easter",
         "entity_id": "E3",
         "observations": []
       },
@@ -215,19 +214,14 @@
         "entity_id": "E6",
         "observations": []
       },
-      "Pascua": {
-        "canonical_name": "Pascua",
+      "Seeblick": {
+        "canonical_name": "Seeblick",
         "entity_id": "E8",
         "observations": []
       },
-      "guesthouse Seeblick": {
-        "canonical_name": "guesthouse Seeblick",
-        "entity_id": "E9",
-        "observations": []
-      },
-      "violín": {
-        "canonical_name": "violín",
-        "entity_id": "E13",
+      "violin": {
+        "canonical_name": "violin",
+        "entity_id": "E10",
         "observations": []
       }
     },
@@ -239,27 +233,27 @@
         "document_id": null,
         "entities": [
           "Ambry family",
-          "Easter trip",
+          "Easter",
           "Lindau",
-          "guesthouse Seeblick"
+          "Seeblick"
         ],
-        "id": "OBS10",
+        "id": "OBS5",
         "mentioned_at": "T0-50400.000000",
         "metadata": {},
         "occurred_end": null,
         "occurred_start": null,
+        "proof_count": 1,
         "scores": {
           "final": 1.0996803652968037,
           "keyword": null,
           "reranker": null,
-          "semantic": 0.5390697988548231
+          "semantic": 0.5210233926773071
         },
         "source_fact_ids": null,
         "tags": [
-          "family",
-          "travel"
+          "family"
         ],
-        "text": "The reservation was for the Ambry family's Easter trip.",
+        "text": "The Ambry family reserved two rooms at the guesthouse Seeblick in Lindau for the Easter trip.",
         "type": "observation"
       },
       {
@@ -268,18 +262,19 @@
         "context": "",
         "document_id": "tags-4",
         "entities": [
+          "Easter",
           "Lindau",
           "Marit Ambry",
-          "Pascua",
-          "violín"
+          "violin"
         ],
         "id": "MU4",
         "mentioned_at": "T0-7200.000000",
         "metadata": null,
-        "occurred_end": "T0-36000.000000",
-        "occurred_start": "T0-36000.000000",
+        "occurred_end": null,
+        "occurred_start": null,
+        "proof_count": null,
         "scores": {
-          "final": 0.7698401826484018,
+          "final": 0.7699680365296803,
           "keyword": null,
           "reranker": null,
           "semantic": null
@@ -290,7 +285,7 @@
           "music",
           "travel"
         ],
-        "text": "Marit Ambry preguntó si el violín podía viajar con ellos a Lindau en Pascua. | When: 1 de marzo de 2026 | Where: Lindau | Involving: Marit Ambry",
+        "text": "Marit Ambry asked whether the violin can travel with them to Lindau at Easter. | Where: Lindau | Involving: Marit Ambry",
         "type": "world"
       },
       {
@@ -300,26 +295,28 @@
         "document_id": null,
         "entities": [
           "Ambry family",
-          "Easter trip",
+          "Easter",
           "Lindau",
-          "guesthouse Seeblick"
+          "Seeblick"
         ],
-        "id": "OBS7",
+        "id": "OBS4",
         "mentioned_at": "T0-50400.000000",
         "metadata": {},
         "occurred_end": null,
         "occurred_start": null,
+        "proof_count": 1,
         "scores": {
           "final": 0.4398721461187215,
           "keyword": null,
           "reranker": null,
-          "semantic": 0.4414207673452599
+          "semantic": 0.5210233926773071
         },
         "source_fact_ids": null,
         "tags": [
-          "family"
+          "family",
+          "travel"
         ],
-        "text": "The Ambry family reserved two rooms at Guesthouse Seeblick in Lindau for their Easter trip.",
+        "text": "The Ambry family reserved two rooms at the guesthouse Seeblick in Lindau for the Easter trip.",
         "type": "observation"
       },
       {
@@ -329,20 +326,21 @@
         "document_id": "tags-3",
         "entities": [
           "Ambry family",
-          "Easter trip",
+          "Easter",
           "Lindau",
-          "guesthouse Seeblick"
+          "Seeblick"
         ],
         "id": "MU3",
         "mentioned_at": "T0-50400.000000",
         "metadata": {},
         "occurred_end": null,
         "occurred_start": null,
+        "proof_count": null,
         "scores": {
           "final": 0.10996803652968035,
           "keyword": null,
           "reranker": null,
-          "semantic": 0.4395108131328054
+          "semantic": 0.4720604419708252
         },
         "source_fact_ids": null,
         "tags": [
@@ -350,7 +348,7 @@
           "source:chat",
           "travel"
         ],
-        "text": "The Ambry family reserved two rooms at the guesthouse Seeblick in Lindau for their Easter trip. | Where: Guesthouse Seeblick, Lindau | Involving: The Ambry family | For their Easter trip.",
+        "text": "The Ambry family reserved two rooms at the guesthouse Seeblick in Lindau for the Easter trip | Where: Lindau | Involving: Ambry family | Easter trip",
         "type": "world"
       }
     ],

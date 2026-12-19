@@ -81,7 +81,7 @@
   "proxy": {
     "requests": {
       "chat": 12,
-      "embeddings": 26
+      "embeddings": 23
     },
     "misses": {},
     "hallucinated_ids": 0,
@@ -90,29 +90,24 @@
     "usage": {
       "chat": {
         "replay": {
-          "prompt_tokens": 10,
-          "completion_tokens": 5,
-          "total_tokens": 15,
-          "cost": 0.0000035
+          "prompt_tokens": 27,
+          "completion_tokens": 2,
+          "total_tokens": 29
         },
         "upstream": {
-          "prompt_tokens": 46153,
-          "completion_tokens": 4170,
-          "total_tokens": 50323,
-          "reasoning_tokens": 2933,
-          "cost": 0.002905195
+          "prompt_tokens": 44269,
+          "completion_tokens": 1046,
+          "total_tokens": 45315
         }
       },
       "embeddings": {
         "replay": {
-          "prompt_tokens": 195,
-          "total_tokens": 195,
-          "cost": 0.0000039
+          "prompt_tokens": 128,
+          "total_tokens": 128
         },
         "upstream": {
-          "prompt_tokens": 719,
-          "total_tokens": 719,
-          "cost": 0.00001438
+          "prompt_tokens": 309,
+          "total_tokens": 309
         }
       }
     }

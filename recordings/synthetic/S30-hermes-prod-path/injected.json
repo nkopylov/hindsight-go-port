@@ -4,7 +4,8 @@
     "endpoint": "embeddings",
     "ordinal": 1,
     "keys": [
-      "2230eb61a9771e11d44920d60b77e4da16343ef74498703f973edba6a4118f5b"
+      "253cfc42f5723e51d78d52799411ab490b90cc2c8b979e71495239460bea1bef",
+      "d5281a53bff7a15becfcfef75b74a37866899dc28641d9c79db30464153bd2c1"
     ],
     "status": 500,
     "body": {

@@ -9,9 +9,9 @@
     "offset": 0,
     "operations": [
       {
-        "id": "28126497-4bd1-4d59-8ae0-1de9ad22eb2f",
+        "id": "c79177b4-6dc2-4eaf-80fe-7f9c7fbbf685",
         "task_type": "retain",
-        "operation_id": "28126497-4bd1-4d59-8ae0-1de9ad22eb2f",
+        "operation_id": "c79177b4-6dc2-4eaf-80fe-7f9c7fbbf685",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "honey-3",
@@ -20,6 +20,8 @@
         "details": null,
         "created_at": "2026-03-01T09:02:00+00:00",
         "updated_at": "2026-03-01T09:02:00+00:00",
+        "started_at": "2026-03-01T09:02:00+00:00",
+        "completed_at": "2026-03-01T09:02:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -35,9 +37,9 @@
         }
       },
       {
-        "id": "eb2729a9-f432-49b8-946f-2171e1098dda",
+        "id": "59e0dcee-4792-43b7-b2d6-942b84e3c43c",
         "task_type": "batch_retain",
-        "operation_id": "eb2729a9-f432-49b8-946f-2171e1098dda",
+        "operation_id": "59e0dcee-4792-43b7-b2d6-942b84e3c43c",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "honey-3",
@@ -46,6 +48,8 @@
         "details": null,
         "created_at": "2026-03-01T09:02:00+00:00",
         "updated_at": "2026-03-01T09:02:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:02:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -53,9 +57,9 @@
         "progress": null
       },
       {
-        "id": "b563a4a9-35d5-496d-88f4-37d80d5296d0",
+        "id": "bf72e69c-2adb-41c8-a6bb-f7eab34e6146",
         "task_type": "retain",
-        "operation_id": "b563a4a9-35d5-496d-88f4-37d80d5296d0",
+        "operation_id": "bf72e69c-2adb-41c8-a6bb-f7eab34e6146",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "honey-2",
@@ -64,6 +68,8 @@
         "details": null,
         "created_at": "2026-03-01T09:01:00+00:00",
         "updated_at": "2026-03-01T09:01:00+00:00",
+        "started_at": "2026-03-01T09:01:00+00:00",
+        "completed_at": "2026-03-01T09:01:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -79,9 +85,9 @@
         }
       },
       {
-        "id": "20fee4fd-2a13-4340-8acb-243dd26fd3ec",
+        "id": "5d8f48bf-c392-4aac-bdc1-d9300368c6dc",
         "task_type": "batch_retain",
-        "operation_id": "20fee4fd-2a13-4340-8acb-243dd26fd3ec",
+        "operation_id": "5d8f48bf-c392-4aac-bdc1-d9300368c6dc",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "honey-2",
@@ -90,6 +96,8 @@
         "details": null,
         "created_at": "2026-03-01T09:01:00+00:00",
         "updated_at": "2026-03-01T09:01:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:01:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -97,9 +105,9 @@
         "progress": null
       },
       {
-        "id": "2f7656a1-82f7-42e9-bef5-224fc2c623c2",
+        "id": "7f2b3b0e-6ed4-4092-b659-7422473695f1",
         "task_type": "batch_retain",
-        "operation_id": "2f7656a1-82f7-42e9-bef5-224fc2c623c2",
+        "operation_id": "7f2b3b0e-6ed4-4092-b659-7422473695f1",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "honey-1",
@@ -108,6 +116,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -115,9 +125,9 @@
         "progress": null
       },
       {
-        "id": "1b7edaa4-af28-4452-95fc-50f6e0b56872",
+        "id": "fcd02bf1-0429-4415-bdf0-f8ee6c2d1456",
         "task_type": "retain",
-        "operation_id": "1b7edaa4-af28-4452-95fc-50f6e0b56872",
+        "operation_id": "fcd02bf1-0429-4415-bdf0-f8ee6c2d1456",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "honey-1",
@@ -126,6 +136,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -148,6 +160,7 @@
     "offset": 0,
     "operations": [
       {
+        "completed_at": "T0+120.000000",
         "created_at": "T0+120.000000",
         "details": null,
         "document_id": "honey-3",
@@ -169,11 +182,13 @@
           "total": 1
         },
         "retry_count": 0,
+        "started_at": "T0+120.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+120.000000"
       },
       {
+        "completed_at": "T0+120.000000",
         "created_at": "T0+120.000000",
         "details": null,
         "document_id": "honey-3",
@@ -187,11 +202,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+120.000000"
       },
       {
+        "completed_at": "T0+60.000000",
         "created_at": "T0+60.000000",
         "details": null,
         "document_id": "honey-2",
@@ -213,11 +230,13 @@
           "total": 1
         },
         "retry_count": 0,
+        "started_at": "T0+60.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+60.000000"
       },
       {
+        "completed_at": "T0+60.000000",
         "created_at": "T0+60.000000",
         "details": null,
         "document_id": "honey-2",
@@ -231,11 +250,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+60.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "honey-1",
@@ -249,11 +270,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "honey-1",
@@ -275,6 +298,7 @@
           "total": 1
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"
