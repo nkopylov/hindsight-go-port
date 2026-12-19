@@ -2,12 +2,12 @@
 
     python3 -I scripts/harness/retain_recordings.py           # write the registry
     python3 -I scripts/harness/retain_recordings.py --check   # exit 1 if it is stale or a recording is missing
-    python3 -I scripts/harness/retain_recordings.py --list [--source gpt-6-luna|hsfakellm] [--profile P]
+    python3 -I scripts/harness/retain_recordings.py --list [--source qwen4-35b-a3b|hsfakellm] [--profile P]
                                                        # comma list for hsrun --scenario
 
 One row per gate scenario: corpus/retain R* and curation-*, corpus/retain-faults RF* and corpus/retain-modes RM*
-(recorded against hsfakellm) and the phase-0 scenarios of corpus/synthetic and corpus/locomo (recorded live with
-gpt-6-luna in P0.19), without S20-reflect. Each row
+(recorded against hsfakellm) and the phase-0 scenarios of corpus/synthetic and corpus/locomo (recorded with the local
+qwen4-35b-a3b under the prod model's name at the 1.3.3 catch-up, D-4), without S20-reflect. Each row
 names the fixture directory recordings/<corpus>/<scenario>, the record run recordings/record-runs/<scenario>
 it was taken from, the profile it replays under and the chat and embedding fixture counts. Gates run hsrun
 without --corpus, so every scenario reads its own corpus' fixtures. Rows replay under exact-retain except the
@@ -24,7 +24,7 @@ OUT = ROOT / "recordings" / "retain-gate.tsv"
 CORPORA = ("retain", "synthetic", "locomo", "retain-faults", "retain-modes")
 EXCLUDED = {"S20-reflect"}
 NEEDS_CONSOLIDATION = {"S17-tags-scopes", "S30-hermes-prod-path"}
-SOURCES = {"exact": "gpt-6-luna", "exact-fake": "hsfakellm"}
+SOURCES = {"exact": "qwen4-35b-a3b", "exact-fake": "hsfakellm"}
 HEADER = ("scenario", "corpus", "source", "record_profile", "replay_profile", "fixtures", "record_run", "chat", "emb")
 
 
