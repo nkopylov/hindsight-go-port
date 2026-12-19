@@ -31,7 +31,7 @@ var ErrmapCodes = []int{400, 401, 403, 404, 409, 410, 499, 500, 503}
 var OpenRows = []string{
 	"DocumentListItem", "EntityGraphEdge", "EntityGraphEdgeData", "EntityGraphNode", "EntityGraphNodeData",
 	"MemoryGraphEdge", "MemoryGraphEdgeData", "MemoryGraphNode", "MemoryGraphNodeData", "MemoryGraphTableRow",
-	"MemoryUnitListItem",
+	"MemoryUnitListItem", "MemoryUnitResponse", "MemoryUnitSourceMemory",
 }
 
 // hiddenRoutes are served but not in the spec.
