@@ -68,6 +68,7 @@ func (c *Config) validate() error {
 		{"graph_seed_min_similarity", s.GraphSeedMinSimilarity},
 		{"temporal_semantic_min_similarity", s.TemporalSemanticMinSimilarity},
 		{"semantic_link_min_similarity", s.SemanticLinkMinSimilarity},
+		{"text_search_extension_native_max_term_doc_freq", s.TextSearchExtensionNativeMaxTermDocFreq},
 	} {
 		if !(f.v >= 0 && f.v <= 1) {
 			return cfgErr("Invalid %s: %s. Must be between 0.0 and 1.0", f.name, pyFloatStr(f.v))
