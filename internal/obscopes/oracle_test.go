@@ -133,8 +133,11 @@ var targets = map[string]func(r *rand.Rand) tcase{
 		return tcase{oracle.BatchCall{Fn: "obscopes.renamed", Args: args},
 			func() answer { return goAnswer(obscopes.Renamed(scopes, oldS, strs(nw))) }}
 	},
-	"carried_label_tags": func(r *rand.Rand) tcase {
-		existing, doc := genTags(r), genTags(r)
+	"relabelled_unit_tags": func(r *rand.Rand) tcase {
+		existing, newTags, prev := genTags(r), genTags(r), genTags(r)
+		if r.IntN(3) == 0 && len(existing) > 0 {
+			prev = append(slices.Clone(existing[1:]), pick(r, vocab))
+		}
 		keys := map[string]bool{}
 		keyList := []any{}
 		for range r.IntN(3) {
@@ -142,18 +145,14 @@ var targets = map[string]func(r *rand.Rand) tcase{
 			keys[k] = true
 			keyList = append(keyList, k)
 		}
-		args := map[string]any{"existing": existing, "keys": keyList, "document_tags": doc}
-		docS := strs(doc)
+		args := map[string]any{"existing": existing, "new_document_tags": newTags, "previous_document_tags": prev, "keys": keyList}
+		prevS := strs(prev)
 		if r.IntN(4) == 0 {
-			args["document_tags"], docS = nil, nil
+			args["previous_document_tags"], prevS = nil, nil
 		}
-		return tcase{oracle.BatchCall{Fn: "obscopes.carried_label_tags", Args: args},
+		return tcase{oracle.BatchCall{Fn: "obscopes.relabelled_unit_tags", Args: args},
 			func() answer {
-				got := entitylabels.CarriedLabelTags(strs(existing), keys, docS)
-				if got == nil {
-					got = []string{}
-				}
-				return goAnswer(got, nil)
+				return goAnswer(entitylabels.RelabelledUnitTags(strs(existing), strs(newTags), prevS, keys), nil)
 			}}
 	},
 	"label_tag_keys": func(r *rand.Rand) tcase {

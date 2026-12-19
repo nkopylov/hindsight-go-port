@@ -22,6 +22,8 @@ type DocumentBase struct {
 	OriginalText        *string           `json:"original_text"`
 	ContentHash         *string           `json:"content_hash"`
 	AttachmentFilenames map[string]string `json:"attachment_filenames"`
+	// AppliedAppendOperationIDs is always empty on Postgres: the marks live on the operations.
+	AppliedAppendOperationIDs []string `json:"applied_append_operation_ids"`
 }
 
 // ExistingChunk is a stored chunk of a document: its id, position and content hash.
@@ -72,7 +74,7 @@ func (s *Store) ReadDocumentBase(ctx context.Context, c *tx.Conn, bankID, docume
 	if err != nil {
 		return nil, err
 	}
-	b.AttachmentFilenames = map[string]string{}
+	b.AttachmentFilenames, b.AppliedAppendOperationIDs = map[string]string{}, []string{}
 	return &b, nil
 }
 
@@ -123,7 +125,8 @@ func (s *Store) LoadExistingChunks(ctx context.Context, c *tx.Conn, bankID, docu
 
 // RecoveryChunkHashes are the hashes of the chunks a crashed retain of this exact content
 // committed, in chunk order without repeats; none unless the row carries contentHash.
-func (s *Store) RecoveryChunkHashes(ctx context.Context, c *tx.Conn, bankID, documentID, contentHash string) ([]string, error) {
+// chunkIndices (non-nil) limits the read to those positions.
+func (s *Store) RecoveryChunkHashes(ctx context.Context, c *tx.Conn, bankID, documentID, contentHash string, chunkIndices []int) ([]string, error) {
 	var stored *string
 	err := c.QueryRow(ctx, "SELECT content_hash FROM "+s.Table(ctx, "documents")+" WHERE id = $1 AND bank_id = $2",
 		documentID, bankID).Scan(&stored)
@@ -133,7 +136,7 @@ func (s *Store) RecoveryChunkHashes(ctx context.Context, c *tx.Conn, bankID, doc
 	if err != nil {
 		return nil, err
 	}
-	chunks, err := s.LoadExistingChunks(ctx, c, bankID, documentID, nil)
+	chunks, err := s.LoadExistingChunks(ctx, c, bankID, documentID, chunkIndices)
 	if err != nil {
 		return nil, err
 	}

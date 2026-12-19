@@ -269,8 +269,21 @@ func (p *Pipeline) streamRetain(ctx context.Context, req Request, prep *Prep, ch
 	}
 
 	existing := map[string]bool{}
-	if !prep.ForceReextract {
-		if hashes, err := p.recoveryChunkHashes(ctx, s); err == nil && len(hashes) > 0 {
+	// A re-extraction run again by the operation that already committed the document's first
+	// sub-batch resumes from the chunks at its own positions only.
+	resumed := false
+	if prep.ForceReextract && req.OperationID != "" {
+		resumed, _ = p.Store.FactsAlreadyCommitted(ctx, req.OperationID, s.docID)
+	}
+	if !prep.ForceReextract || resumed {
+		var only []int
+		if resumed {
+			only = make([]int, 0, len(preChunks))
+			for i := range preChunks {
+				only = append(only, req.ChunkIndexOffset+i)
+			}
+		}
+		if hashes, err := p.recoveryChunkHashes(ctx, s, only); err == nil && len(hashes) > 0 {
 			for _, h := range hashes {
 				existing[h] = true
 			}
@@ -463,13 +476,13 @@ func (p *Pipeline) assemble(req Request, items []extracted) (*batch, llm.TokenUs
 	return b, usage
 }
 
-func (p *Pipeline) recoveryChunkHashes(ctx context.Context, s *stream) ([]string, error) {
+func (p *Pipeline) recoveryChunkHashes(ctx context.Context, s *stream, chunkIndices []int) ([]string, error) {
 	c, err := p.Store.Acquire(ctx)
 	if err != nil {
 		return nil, err
 	}
 	defer c.Release()
-	return p.Store.PG.RecoveryChunkHashes(ctx, c.Conn, s.bankID, s.docID, s.contentHash)
+	return p.Store.PG.RecoveryChunkHashes(ctx, c.Conn, s.bankID, s.docID, s.contentHash, chunkIndices)
 }
 
 func (p *Pipeline) persistCheckpoint(ctx context.Context, operationID string, s *stream) error {

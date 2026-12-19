@@ -50,7 +50,7 @@ func init() {
 		return s.PG.LoadExistingChunks(ctx, c, a.str("bank_id"), a.str("document_id"), a.ints("chunk_indices"))
 	})
 	poolOp(pgRetain+"recovery_chunk_hashes", func(ctx context.Context, s *store.Store, c *tx.Conn, a args) (any, error) {
-		h, err := s.PG.RecoveryChunkHashes(ctx, c, a.str("bank_id"), a.str("document_id"), a.str("content_hash"))
+		h, err := s.PG.RecoveryChunkHashes(ctx, c, a.str("bank_id"), a.str("document_id"), a.str("content_hash"), a.ints("chunk_indices"))
 		out := append([]string{}, h...)
 		slices.Sort(out)
 		return out, err

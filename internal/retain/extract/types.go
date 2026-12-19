@@ -34,7 +34,7 @@ type Content struct {
 	Metadata          *pyjson.OrderedMap
 	Tags              []string
 	ObservationScopes any
-	// AgentName primes a narrator; retain never sets it, the dry run's deprecated field does.
+	// AgentName primes a narrator; neither retain nor the dry run sets it.
 	AgentName string
 	// ContextBefore and ContextAfter are the neighbouring chunks of the same document, shown as
 	// read-only context and trimmed to ChunkContextTokens.
