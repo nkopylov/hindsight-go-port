@@ -267,9 +267,12 @@ func (s *Store) DeleteDocumentUnits(ctx context.Context, c *tx.Conn, bankID, doc
 	return err
 }
 
-// DeleteDocumentForReplace drops the outgoing units' links in lock order, the document's units,
-// then its row; the row's created_at (nil without a row).
+// DeleteDocumentForReplace locks the document's units in id order, drops the outgoing units'
+// links in lock order, deletes the units, then the row; the row's created_at (nil without a row).
 func (s *Store) DeleteDocumentForReplace(ctx context.Context, c *tx.Conn, bankID, documentID string, outgoingUnitIDs []uuid.UUID) (*time.Time, error) {
+	if err := s.lockMemoriesForDelete(ctx, c, bankID, "document_id = $2", documentID); err != nil {
+		return nil, err
+	}
 	if err := s.DeleteUnitLinks(ctx, c, bankID, outgoingUnitIDs, nil); err != nil {
 		return nil, err
 	}
