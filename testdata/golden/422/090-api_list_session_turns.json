@@ -1,0 +1,412 @@
+{
+ "route": 90,
+ "name": "api_list_session_turns",
+ "methods": [
+  "GET"
+ ],
+ "path": "/v1/default/banks/{bank_id}/sessions/{session_id}/turns",
+ "cases": [
+  {
+   "name": "valid",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "unknown-query",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "zz_unknown=1\u0026zz_unknown=2\u0026zz_other",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json",
+     "x-ignored-params": "zz_unknown, zz_other"
+    }
+   }
+  },
+  {
+   "name": "query:from_seq=not-int",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "from_seq=abc",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"from_seq\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
+   }
+  },
+  {
+   "name": "query:from_seq=float",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "from_seq=1.5",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"from_seq\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"1.5\"}]}"
+   }
+  },
+  {
+   "name": "query:from_seq=float-zero",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "from_seq=5.0",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:from_seq=spaces",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "from_seq=+7+",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:from_seq=empty",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "from_seq=",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"from_seq\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"\"}]}"
+   }
+  },
+  {
+   "name": "query:from_seq=huge",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "from_seq=99999999999999999999999",
+   "response": {
+    "status": 500,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"invalid input for query argument $3: 99999999999999999999999 (value out of int64 range)\"}"
+   }
+  },
+  {
+   "name": "query:from_seq=repeated",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "from_seq=abc\u0026from_seq=3",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:from_seq=below-ge",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "from_seq=0",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"from_seq\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":\"0\",\"ctx\":{\"ge\":1}}]}"
+   }
+  },
+  {
+   "name": "query:to_seq=not-int",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "to_seq=abc",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"to_seq\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
+   }
+  },
+  {
+   "name": "query:to_seq=float",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "to_seq=1.5",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"to_seq\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"1.5\"}]}"
+   }
+  },
+  {
+   "name": "query:to_seq=float-zero",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "to_seq=5.0",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:to_seq=spaces",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "to_seq=+7+",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:to_seq=empty",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "to_seq=",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"to_seq\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"\"}]}"
+   }
+  },
+  {
+   "name": "query:to_seq=huge",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "to_seq=99999999999999999999999",
+   "response": {
+    "status": 500,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"invalid input for query argument $4: 99999999999999999999999 (value out of int64 range)\"}"
+   }
+  },
+  {
+   "name": "query:to_seq=repeated",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "to_seq=abc\u0026to_seq=3",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:to_seq=below-ge",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "to_seq=0",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"to_seq\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":\"0\",\"ctx\":{\"ge\":1}}]}"
+   }
+  },
+  {
+   "name": "query:limit=not-int",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "limit=abc",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
+   }
+  },
+  {
+   "name": "query:limit=float",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "limit=1.5",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"1.5\"}]}"
+   }
+  },
+  {
+   "name": "query:limit=float-zero",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "limit=5.0",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:limit=spaces",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "limit=+7+",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:limit=empty",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "limit=",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"\"}]}"
+   }
+  },
+  {
+   "name": "query:limit=huge",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "limit=99999999999999999999999",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:limit=repeated",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "limit=abc\u0026limit=3",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:limit=below-ge",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "limit=0",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"greater_than_equal\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be greater than or equal to 1\",\"input\":\"0\",\"ctx\":{\"ge\":1}}]}"
+   }
+  },
+  {
+   "name": "query:limit=above-cap",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "limit=100000",
+   "response": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/json"
+    }
+   }
+  },
+  {
+   "name": "query:all-invalid",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "query": "from_seq=abc\u0026to_seq=abc\u0026limit=abc",
+   "response": {
+    "status": 422,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":[{\"type\":\"int_parsing\",\"loc\":[\"query\",\"from_seq\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"},{\"type\":\"int_parsing\",\"loc\":[\"query\",\"to_seq\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"},{\"type\":\"int_parsing\",\"loc\":[\"query\",\"limit\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"abc\"}]}"
+   }
+  },
+  {
+   "name": "path:bank_id=missing-bank",
+   "method": "GET",
+   "path": "/v1/default/banks/g4-missing/sessions/x/turns",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Session not found\"}"
+   }
+  },
+  {
+   "name": "path:bank_id=encoded-slash",
+   "method": "GET",
+   "path": "/v1/default/banks/a%2Fb/sessions/x/turns",
+   "response": {
+    "status": 404,
+    "headers": {
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Not Found\"}"
+   }
+  },
+  {
+   "name": "routing:trailing-slash",
+   "method": "GET",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns/",
+   "routing": true,
+   "response": {
+    "status": 307,
+    "headers": {
+     "location": "http://testserver/v1/default/banks/g4bank/sessions/x/turns"
+    },
+    "body": ""
+   }
+  },
+  {
+   "name": "routing:wrong-method",
+   "method": "POST",
+   "path": "/v1/default/banks/g4bank/sessions/x/turns",
+   "routing": true,
+   "response": {
+    "status": 405,
+    "headers": {
+     "allow": "GET",
+     "content-type": "application/json"
+    },
+    "body": "{\"detail\":\"Method Not Allowed\"}"
+   }
+  }
+ ]
+}
