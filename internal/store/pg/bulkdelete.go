@@ -237,7 +237,7 @@ func (s *Store) lockMemoriesForDelete(ctx context.Context, c *tx.Conn, bankID, w
 // LockMemoryIDsForDelete locks unitIDs in id order, in ascending groups, before their links go.
 func (s *Store) LockMemoryIDsForDelete(ctx context.Context, c *tx.Conn, bankID string, unitIDs []uuid.UUID) error {
 	ids := slices.Clone(unitIDs)
-	slices.SortFunc(ids, compareUUID)
+	slices.SortStableFunc(ids, compareUUID)
 	ids = slices.Compact(ids)
 	for start := 0; start < len(ids); start += idGroup {
 		if err := s.lockMemoriesForDelete(ctx, c, bankID, "id = ANY($2::uuid[])", uuidTexts(ids[start:min(start+idGroup, len(ids))])); err != nil {
