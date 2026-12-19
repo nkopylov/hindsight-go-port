@@ -609,6 +609,50 @@ regenerated. The consolidation prompt-preview goldens are recaptured (`scripts/g
 variant, both Python servers equal). The retain and reflect preview goldens also differ at 1.3.3 and are left to L1
 and L4.
 
+### L4: pages and page search
+
+Ported:
+
+- Reflect's `search_mental_models` ranks with the page search ranking: BM25 over the whole page text fused
+  with the page vector, the tag scope and `exclude_ids` pushed into each arm, `max_results` held to 1-50, and
+  the bank's `enable_text_search` reaching the ranking. `pages.Ranker` is the shared body of
+  `_rank_mental_models`; reflect calls it on the connection it holds (`d2e5e416e`). The tool-schema text of
+  that commit is the L4 lead's.
+- `min_scores` on page and mental-model search: `semantic` gates the vector arm and `keyword` the BM25 arm,
+  each only its own arm, on the fused, vector-only and BM25-only paths; `reranker` or `final` is a 400. Each
+  hit carries `scores` (`final`, `semantic`, `keyword`) instead of `score`. Over HTTP the floors arrive as a
+  JSON-encoded query parameter, checked before the route's own parameters as `_page_min_scores` is; the MCP
+  tools hand them on, which closes DV-M1 (`e06ec7614`).
+- Renaming or moving a page onto a taken name answers 409 `A page named '<name>' already exists in this
+  folder`, and the whole patch rolls back (`5184b14b5`).
+- `detail=basic` on the page tree and the mental-model list skips the staleness check; on a single mental
+  model it reads as `metadata` (`3e2fd7cfd`).
+
+Ported tests: of `test_pages.py`, `TestSearchMinScores` (5 tests),
+`test_move_onto_a_taken_page_name_is_a_conflict`, `test_rename_onto_a_taken_page_name_is_a_conflict` and
+`test_detail_basic_skips_the_staleness_check`, in `internal/httpapi/handlers/pages_catchup_integration_test.go`
+with a bag-of-words embeddings endpoint; of `test_reflect_tools.py`,
+`test_tool_search_mental_models_finds_an_answer_deep_in_a_long_page`,
+`test_tool_search_mental_models_honours_the_keyword_switch_and_clamps_the_limit` and the reworked
+`test_tool_search_mental_models_exact_empty_scope_selects_global_models`, in
+`internal/reflect/tools/search_integration_test.go`. The `test_mcp_tools.py` tests of these commits were
+already ported by L5 (`TestPortedSearchMinScores`, `test_update_onto_a_taken_name_is_a_tool_error`); their
+fixtures now carry `scores`. Not ported: the SQL-text tests of `test_page_search_text_search_disabled.py`
+(the httpdiff entries below run each path), `test_store_owned_bank_refuses_floors` and
+`test_rank_mental_models_hands_the_tag_scope_to_an_external_store` (extensions are refused at
+startup, DV-09), `test_reflect_ranks_pages_like_the_page_search_does` and the other system tests (they need LLM
+recordings), and the client, CLI and docs parts.
+
+Checks: `TestOracleOnSnapshot` (`internal/reflect/tools`, snapshots rebuilt on 1.3.3 with
+`scripts/p5/tools-snapshot.sh`): `search_mental_models` 0 of 600 cases differ, against 495 before this
+change; the `expand` and `search_observations` mismatches there are other L4 work. httpdiff
+`testdata/http/pages.jsonl`: 252 requests, 0 differing (41 new: floors on each path, refusals, bad input,
+`detail=basic`, conflicts); `testdata/http/mental-models.jsonl`: 101, 0 differing. mcpdiff on the page and
+search tools (`--only`, both modes): 0 differences, with four new calls. The `search_pages` `scores` row of
+the drift map is green.
+
+New deviation rows: DV-L4P1 (the bad-JSON text of `min_scores`). DV-M1 is closed.
+
 ## v1.3.0..47831d5, 2026-12-15 (rehearsal, P6.20)
 
 A triage rehearsal on a real range. Nothing was ported. `47831d5` is upstream `main`, not a release: no tag

@@ -2930,3 +2930,17 @@ internal/consolidation/core.TestAnOlderChangeNeverOverwritesALaterObservation	te
 internal/consolidation.TestANewerChangeWithNoTextIsAskedAgain	tests/test_consolidation_fact_format.py:680	L2
 internal/consolidation.TestDedupKeyOrderSurvivesOllamaAlphabeticalSort	tests/test_consolidation_dedup.py:938	L2
 internal/consolidation.TestFmtPendingMarksTheCap	tests/test_consolidation_round_limit.py:149	L2
+internal/pages.Ranker.Rank	engine/memory_engine.py:22568	L4
+internal/pages.Ranker.filters	engine/memory_engine.py:22595	L4
+internal/pages.Service.Ranker	engine/memory_engine.py:22568	L4
+internal/pages.floorGate	engine/memory_engine.py:22724	L4
+internal/pages.CheckMinScores	engine/memory_engine.py:22532	L4
+internal/pages.MinScores	engine/response_models.py:425	L4
+internal/pages.Scores	engine/response_models.py:381	L4
+internal/pages.Scores.Dump	engine/response_models.py:381	L4
+internal/pages.optFloat	engine/response_models.py:381	L4
+internal/httpapi/handlers.pageMinScoresQuery	api/http.py:4068	L4
+internal/httpapi/handlers.modelFloat	api/http.py:4068	L4
+internal/httpapi/handlers.jsonErrorsRepr	api/http.py:4085	L4
+internal/httpapi/handlers.basicAsMetadata	api/http.py:6929	L4
+internal/mcp/backend.pageFloors	mcp_tools.py:2859	L4
