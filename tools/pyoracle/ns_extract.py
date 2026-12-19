@@ -273,4 +273,7 @@ def seeds():
     add("extract.extract_chunks", {"contents": contents + [{"content": "x " * 40 + "⟦hs-att:0123456789ab⟧ y", "event_date": ed}], "chunk_size": 30})
     for nums in ([1, 2, 3], [2, 2, 0, -1, True], []):
         add("extract.attachment_ids_for", {"from_attachments": nums, "chunk_text": "⟦hs-att:0123456789ab⟧ ⟦hs-att:ba9876543210⟧"})
+    chunks = ["Alice moved to Berlin last year.", "She works at a bakery.", "Bob visited in May."]
+    add("extract.chunk_neighbours", {"limit": 3, "chunks": chunks, "before": "Earlier text.", "after": ""})
+    add("extract.chunk_neighbours", {"limit": 0, "chunks": chunks[:1], "before": "", "after": "Later."})
     return out

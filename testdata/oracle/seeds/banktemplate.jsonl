@@ -1,0 +1,4 @@
+{"fn": "banktemplate.parse", "args": {"body": "{\"version\": \"1\", \"bank\": {\"retain_chunk_size\": 900, \"retain_mission\": \"Track the family\"}, \"mental_models\": [{\"id\": \"team\", \"name\": \"Team\", \"source_query\": \"Who is on the team?\", \"tags\": [\"ops\"]}], \"directives\": [{\"name\": \"Tone\", \"content\": \"Be brief.\"}]}"}, "expect": "ok"}
+{"fn": "banktemplate.parse", "args": {"body": "{\"version\": \"1\"}"}, "expect": "ok"}
+{"fn": "banktemplate.parse", "args": {"body": "{\"version\": \"2\"}"}, "expect": "ok"}
+{"fn": "banktemplate.parse", "args": {"body": "{"}, "expect": "ok"}

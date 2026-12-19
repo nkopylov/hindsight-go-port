@@ -131,6 +131,7 @@ def seeds():
         add("pyfmt", "pyfmt.slice", {"text": s, "stop": 5})
         add("pyfmt", "pyfmt.len", {"text": s})
         add("pyfmt", "pyfmt.title", {"text": s})
+        add("pyfmt", "pyfmt.capitalize", {"text": s})
         add("pyfmt", "pyfmt.format", {"template": s.replace("{", "{{").replace("}", "}}") + "{v}", "kwargs": {"v": s}})
     for side in ("left", "right"):
         add("pyfmt", "pyfmt.strip", {"text": " \x1c\x85x\u3000 ", "side": side})
@@ -254,8 +255,8 @@ def seeds():
     for s in STRINGS[:8] + STRINGS[13:21]:
         add("render", "render.call", {"builder": "consolidation.build_consolidation_system_prompt", "args": [s or None]})
         add("render", "render.call", {"builder": "consolidation.build_mission_section", "args": [s]})
-        add("render", "render.call", {"builder": "reflect.build_final_system_prompt", "args": [s, None, None]})
-        add("render", "render.call", {"builder": "reflect.build_agent_user_prompt", "args": [s, None, s]})
+        add("render", "render.call", {"builder": "reflect.build_final_system_prompt", "args": [s, None, None], "now": now})
+        add("render", "render.call", {"builder": "reflect.build_agent_user_prompt", "args": [s, None, s], "now": now})
         add("render", "render.call", {"builder": "reflect.build_done_request_prompt", "args": [s, None, None]})
         add("render", "render.call", {"builder": "prompt_utils.output_language_directive", "args": [s]})
         prof = {"name": s, "mission": s, "disposition": disp}

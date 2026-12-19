@@ -1,0 +1,6 @@
+{"fn": "mcptools.trigger_patch", "args": {"tool": "create_mental_model", "arguments": {"name": "n", "source_query": "q", "trigger": {"mode": "delta"}, "trigger_refresh_after_consolidation": true}}, "expect": "ok"}
+{"fn": "mcptools.trigger_patch", "args": {"tool": "update_mental_model", "arguments": {"mental_model_id": "mm-1", "trigger": {"refresh_after_consolidation": true, "refresh_cron": "0 3 * * *"}}}, "expect": "ok"}
+{"fn": "mcptools.trigger_patch", "args": {"tool": "update_page_node", "arguments": {"node_id": "kp-1", "refresh_after_consolidation": false}}, "expect": "ok"}
+{"fn": "mcptools.trigger_patch", "args": {"tool": "create_page", "arguments": {"name": "n", "source_query": "q", "trigger": {"fact_types": ["bad"]}}}, "expect": "ok"}
+{"fn": "mcptools.page_tree", "args": {"nodes": [{"id": "k0", "kind": "folder", "name": "Ops", "parent_id": null}, {"id": "k1", "kind": "page", "name": "Deploys", "parent_id": "k0", "mental_model_id": "mm-1", "tags": ["ops"], "trigger": {"refresh_after_consolidation": true}, "is_stale": false}, {"id": "k2", "kind": "page", "name": "\u041f\u0440\u0438\u0432\u0435\u0442", "parent_id": "missing"}]}, "expect": "ok"}
+{"fn": "mcptools.page_tree", "args": {"nodes": []}, "expect": "ok"}

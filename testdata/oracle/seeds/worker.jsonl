@@ -1,15 +1,22 @@
 {"fn": "worker.format_task_error", "args": {"error": {"cls": "ValueError", "msg": "bad"}}, "expect": "ok"}
 {"fn": "worker.is_store_backpressure", "args": {"error": {"cls": "ValueError", "msg": "bad"}}, "expect": "ok"}
 {"fn": "worker.is_non_retryable", "args": {"error": {"cls": "ValueError", "msg": "bad"}}, "expect": "ok"}
+{"fn": "worker.is_append_conflict", "args": {"error": {"cls": "ValueError", "msg": "bad"}}, "expect": "ok"}
 {"fn": "worker.format_task_error", "args": {"error": {"cls": "pg", "code": "23505", "msg": "duplicate key", "detail": "Key (id)=(1) already exists."}}, "expect": "ok"}
 {"fn": "worker.is_store_backpressure", "args": {"error": {"cls": "pg", "code": "23505", "msg": "duplicate key", "detail": "Key (id)=(1) already exists."}}, "expect": "ok"}
 {"fn": "worker.is_non_retryable", "args": {"error": {"cls": "pg", "code": "23505", "msg": "duplicate key", "detail": "Key (id)=(1) already exists."}}, "expect": "ok"}
+{"fn": "worker.is_append_conflict", "args": {"error": {"cls": "pg", "code": "23505", "msg": "duplicate key", "detail": "Key (id)=(1) already exists."}}, "expect": "ok"}
 {"fn": "worker.format_task_error", "args": {"error": {"cls": "RateLimitError", "status": 429, "msg": "Error code: 429 - slow down"}}, "expect": "ok"}
 {"fn": "worker.is_store_backpressure", "args": {"error": {"cls": "RateLimitError", "status": 429, "msg": "Error code: 429 - slow down"}}, "expect": "ok"}
 {"fn": "worker.is_non_retryable", "args": {"error": {"cls": "RateLimitError", "status": 429, "msg": "Error code: 429 - slow down"}}, "expect": "ok"}
+{"fn": "worker.is_append_conflict", "args": {"error": {"cls": "RateLimitError", "status": 429, "msg": "Error code: 429 - slow down"}}, "expect": "ok"}
 {"fn": "worker.format_task_error", "args": {"error": {"cls": "RuntimeError", "msg": "x", "cause": {"cls": "Exception", "msg": "fold behind by 3"}}}, "expect": "ok"}
 {"fn": "worker.is_store_backpressure", "args": {"error": {"cls": "RuntimeError", "msg": "x", "cause": {"cls": "Exception", "msg": "fold behind by 3"}}}, "expect": "ok"}
 {"fn": "worker.is_non_retryable", "args": {"error": {"cls": "RuntimeError", "msg": "x", "cause": {"cls": "Exception", "msg": "fold behind by 3"}}}, "expect": "ok"}
+{"fn": "worker.is_append_conflict", "args": {"error": {"cls": "RuntimeError", "msg": "x", "cause": {"cls": "Exception", "msg": "fold behind by 3"}}}, "expect": "ok"}
+{"fn": "worker.is_append_conflict", "args": {"error": {"cls": "RuntimeError", "msg": "x", "cause": {"cls": "ConcurrentAppendConflict", "msg": "moved"}}}, "expect": "ok"}
+{"fn": "worker.timedelta_us", "args": {"seconds": 1.5}, "expect": "ok"}
+{"fn": "worker.timedelta_us", "args": {"seconds": {"f64": "3fb999999999999a"}}, "expect": "ok"}
 {"fn": "worker.consolidation_backoff", "args": {"retry_count": 9}, "expect": "ok"}
 {"fn": "worker.append_conflict_defer_seconds", "args": {"defer_count": 3, "uniform": 0.75}, "expect": "ok"}
 {"fn": "worker.dispatch", "args": {"task_type": "consolidation", "error": {"cls": "RuntimeError", "msg": "boom"}, "retry_count": 2, "has_operation": true}, "expect": "ok"}

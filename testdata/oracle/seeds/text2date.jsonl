@@ -1,0 +1,15 @@
+{"fn": "text2date.chunks", "args": {"text": "What did I do last week? Notes from May 2025."}, "expect": "ok"}
+{"fn": "text2date.encode_code", "args": {"code": "week -1"}, "expect": "ok"}
+{"fn": "text2date.decode_code", "args": {"ids": [9, 156]}, "expect": "ok"}
+{"fn": "text2date.resolve", "args": {"code": "week -1", "anchor": "2026-03-12T10:00:00", "tz": "Europe/Rome"}, "expect": "ok"}
+{"fn": "text2date.resolve", "args": {"code": "none", "anchor": "2026-03-12T10:00:00"}, "expect": "ok"}
+{"fn": "text2date.parse", "args": {"text": "gestern", "anchor": "2026-03-12T10:00:00+00:00", "tz": "Europe/Rome", "min_confidence": 0.0}, "expect": "ok"}
+{"fn": "text2date.code", "args": {"text": "what did I do last week"}, "expect": "ok"}
+{"fn": "text2date.parse", "args": {"text": "what did I do last week", "anchor": "2026-03-12T10:00:00"}, "expect": "ok"}
+{"fn": "text2date.analyze", "args": {"query": "what did I do last week", "ref": "2026-03-12T10:00:00+00:00"}, "expect": "ok"}
+{"fn": "text2date.code", "args": {"text": "wifi password"}, "expect": "ok"}
+{"fn": "text2date.parse", "args": {"text": "wifi password", "anchor": "2026-03-12T10:00:00"}, "expect": "ok"}
+{"fn": "text2date.analyze", "args": {"query": "wifi password", "ref": "2026-03-12T10:00:00+00:00"}, "expect": "ok"}
+{"fn": "text2date.code", "args": {"text": "\u0432 \u043f\u0440\u043e\u0448\u043b\u043e\u043c \u0433\u043e\u0434\u0443"}, "expect": "ok"}
+{"fn": "text2date.parse", "args": {"text": "\u0432 \u043f\u0440\u043e\u0448\u043b\u043e\u043c \u0433\u043e\u0434\u0443", "anchor": "2026-03-12T10:00:00"}, "expect": "ok"}
+{"fn": "text2date.analyze", "args": {"query": "\u0432 \u043f\u0440\u043e\u0448\u043b\u043e\u043c \u0433\u043e\u0434\u0443", "ref": "2026-03-12T10:00:00+00:00"}, "expect": "ok"}

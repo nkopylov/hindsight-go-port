@@ -47,3 +47,22 @@ def _page_tree(a):
     nodes = _arg(a, "nodes", list)
     return _wrap(lambda: {"ok": json.dumps(_hs("mcp_tools")._page_tree_json(nodes))})
 
+
+def seeds():
+    nodes = [
+        {"id": "k0", "kind": "folder", "name": "Ops", "parent_id": None},
+        {"id": "k1", "kind": "page", "name": "Deploys", "parent_id": "k0", "mental_model_id": "mm-1", "tags": ["ops"],
+         "trigger": {"refresh_after_consolidation": True}, "is_stale": False},
+        {"id": "k2", "kind": "page", "name": "Привет", "parent_id": "missing"},
+    ]
+    return [
+        ("mcptools.trigger_patch", {"tool": "create_mental_model", "arguments": {"name": "n", "source_query": "q",
+                                    "trigger": {"mode": "delta"}, "trigger_refresh_after_consolidation": True}}, "ok"),
+        ("mcptools.trigger_patch", {"tool": "update_mental_model", "arguments": {"mental_model_id": "mm-1",
+                                    "trigger": {"refresh_after_consolidation": True, "refresh_cron": "0 3 * * *"}}}, "ok"),
+        ("mcptools.trigger_patch", {"tool": "update_page_node", "arguments": {"node_id": "kp-1", "refresh_after_consolidation": False}}, "ok"),
+        ("mcptools.trigger_patch", {"tool": "create_page", "arguments": {"name": "n", "source_query": "q", "trigger": {"fact_types": ["bad"]}}}, "ok"),
+        ("mcptools.page_tree", {"nodes": nodes}, "ok"),
+        ("mcptools.page_tree", {"nodes": []}, "ok"),
+    ]
+
