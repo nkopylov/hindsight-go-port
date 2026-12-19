@@ -20,13 +20,17 @@ type ParseOptions struct {
 	EventDate     *pyiso.Zoned
 	EntityLabels  any
 	AllowFreeForm bool
+	// ExpectedKeys are the schema's fact keys; DriftedKeys leaves them out.
+	ExpectedKeys []string
 }
 
 // ParseResult is one reply's facts. Malformed reports dropped entries that a re-ask could fix;
-// DriftedKeys are the sorted keys of facts that had none of the text keys.
+// Unreadable counts the facts that had none of the text keys, and DriftedKeys are their sorted
+// keys outside ExpectedKeys.
 type ParseResult struct {
 	Facts       []Fact
 	Malformed   bool
+	Unreadable  int
 	DriftedKeys []string
 }
 
@@ -57,8 +61,11 @@ func ParseFacts(rawFacts []any, o ParseOptions) (ParseResult, error) {
 		case f == nil && valid:
 			if o.Mode != "verbatim" && !hasAny(m, "what", "factual_core", "text") {
 				res.Malformed = true
+				res.Unreadable++
 				for _, k := range m.Keys() {
-					drifted[k] = true
+					if !slices.Contains(o.ExpectedKeys, k) {
+						drifted[k] = true
+					}
 				}
 			}
 		case !valid:

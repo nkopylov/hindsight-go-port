@@ -3,6 +3,7 @@ package pg
 import (
 	"context"
 	"fmt"
+	"github.com/nkopylov/hindsight-go-port/internal/db/like"
 	"math/big"
 	"strings"
 
@@ -166,8 +167,8 @@ func (s *Store) ListEntities(ctx context.Context, c *tx.Conn, bankID, search str
 	conditions := []string{"bank_id = $1"}
 	params := []any{bankID}
 	if search != "" {
-		params = append(params, "%"+search+"%")
-		conditions = append(conditions, fmt.Sprintf("canonical_name ILIKE $%d", len(params)))
+		params = append(params, "%"+like.Escape(search)+"%")
+		conditions = append(conditions, fmt.Sprintf("canonical_name ILIKE $%d ESCAPE '!'", len(params)))
 	}
 	where := strings.Join(conditions, " AND ")
 	table := s.Table(ctx, "entities")
@@ -216,8 +217,8 @@ func (s *Store) listEntitiesTagFiltered(ctx context.Context, c *tx.Conn, bankID,
 	params := append([]any{bankID}, built.Params...)
 	searchClause, matchingIDs := "", ""
 	if search != "" {
-		params = append(params, "%"+search+"%")
-		searchClause = fmt.Sprintf("AND canonical_name ILIKE $%d", len(params))
+		params = append(params, "%"+like.Escape(search)+"%")
+		searchClause = fmt.Sprintf("AND canonical_name ILIKE $%d ESCAPE '!'", len(params))
 		matchingIDs = fmt.Sprintf("SELECT id FROM %s WHERE bank_id = $1 %s", s.Table(ctx, "entities"), searchClause)
 	}
 	from := fmt.Sprintf(`

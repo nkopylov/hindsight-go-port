@@ -236,7 +236,7 @@ func newHarness(t *testing.T, ctx context.Context, dsn string, environ []string,
 	embedDocs := func(ctx context.Context, texts []string) ([][]float64, error) {
 		return emb.Embed(ctx, texts, embeddings.Document)
 	}
-	h.tools = &tools.Tools{Names: e.Names, Store: store, MentalModels: mentalmodels.New(e, b, embedDocs), Recaller: svc, Encoding: enc}
+	h.tools = &tools.Tools{Names: e.Names, Store: store, MentalModels: mentalmodels.New(e, b, embedDocs), Recaller: svc, Encoding: enc, Static: st}
 	return h
 }
 

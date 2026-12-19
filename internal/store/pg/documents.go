@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	sqllike "github.com/nkopylov/hindsight-go-port/internal/db/like"
 	"strings"
 	"time"
 
@@ -107,8 +108,7 @@ func (s *Store) ListDocumentsPage(ctx context.Context, c *tx.Conn, q DocumentsPa
 		paramCount++
 		like := fmt.Sprintf("ILIKE $%d ESCAPE '!'", paramCount)
 		conditions = append(conditions, fmt.Sprintf("(id %s OR original_text %s)", like, like))
-		literal := strings.NewReplacer("!", "!!", "%", "!%", "_", "!_").Replace(*q.SearchQuery)
-		params = append(params, "%"+literal+"%")
+		params = append(params, "%"+sqllike.Escape(*q.SearchQuery)+"%")
 		matchColumns = fmt.Sprintf("CASE WHEN id %s THEN 1 ELSE 0 END AS id_matched, "+
 			"CASE WHEN original_text %s THEN 1 ELSE 0 END AS text_matched", like, like)
 	}

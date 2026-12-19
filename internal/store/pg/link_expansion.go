@@ -52,26 +52,29 @@ type GraphSeedsQuery struct {
 	RecallFilter
 }
 
-// GraphSeedsSQL ranks the fact type's embedded units above the threshold by distance.
+// GraphSeedsSQL is the fact type's nearest embedded units that clear the threshold, by similarity.
 func (s *Store) GraphSeedsSQL(ctx context.Context, q GraphSeedsQuery) (Statement, error) {
 	tagsClause, groupsClause, window, filterArgs, err := q.filterSQL(6, "")
 	if err != nil {
 		return Statement{}, err
 	}
 	sql := `
-        SELECT id, text, context, event_date, occurred_start, occurred_end,
-               mentioned_at, fact_type, document_id, chunk_id, tags, proof_count,
-               1 - (embedding <=> $1::vector) AS similarity
-        FROM ` + s.Table(ctx, "memory_units") + `
-        WHERE bank_id = $2
-          AND embedding IS NOT NULL
-          AND fact_type = $3
-          AND (1 - (embedding <=> $1::vector)) >= $4
-          ` + tagsClause + `
-          ` + groupsClause + `
-          ` + window + `
-        ORDER BY embedding <=> $1::vector
-        LIMIT $5
+        SELECT * FROM (
+            SELECT id, text, context, event_date, occurred_start, occurred_end,
+                   mentioned_at, fact_type, document_id, chunk_id, tags, proof_count,
+                   1 - (embedding <=> $1::vector) AS similarity
+            FROM ` + s.Table(ctx, "memory_units") + `
+            WHERE bank_id = $2
+              AND embedding IS NOT NULL
+              AND fact_type = $3
+              ` + tagsClause + `
+              ` + groupsClause + `
+              ` + window + `
+            ORDER BY embedding <=> $1::vector
+            LIMIT $5
+        ) nearest
+        WHERE similarity >= $4
+        ORDER BY similarity DESC
         `
 	args := append([]any{q.QueryEmbedding, q.BankID, q.FactType, q.Threshold, q.Limit}, filterArgs...)
 	return Statement{SQL: sql, Args: args}, nil
@@ -134,10 +137,9 @@ func (s *Store) entityExpansionCTE(ctx context.Context, q GraphExpansionQuery) s
                 FROM ` + ue + ` ue
                 WHERE ue.unit_id = ANY($1::uuid[])
             ),
-            entity_expanded AS (
-                SELECT ` + memoryUnitColumns("mu", 23) + `,
-                       COUNT(DISTINCT se.entity_id)::float AS score,
-                       'entity'::text AS source
+            entity_scored AS (
+                SELECT t.unit_id AS id,
+                       COUNT(DISTINCT se.entity_id)::float AS score
                 FROM seed_entities se
                 CROSS JOIN LATERAL (
                     SELECT ue_target.unit_id
@@ -157,10 +159,16 @@ func (s *Store) entityExpansionCTE(ctx context.Context, q GraphExpansionQuery) s
                     ORDER BY ue_target.unit_id DESC
                     LIMIT ` + strconv.Itoa(q.PerEntityLimit) + `
                 ) t
-                JOIN ` + mu + ` mu ON mu.id = t.unit_id
-                GROUP BY mu.id
-                ORDER BY score DESC, mu.text COLLATE "C", mu.occurred_start NULLS FIRST, mu.mentioned_at NULLS FIRST, mu.id
+                JOIN ` + mu + ` mk ON mk.id = t.unit_id
+                GROUP BY t.unit_id, mk.text, mk.occurred_start, mk.mentioned_at
+                ORDER BY score DESC, mk.text COLLATE "C", mk.occurred_start NULLS FIRST, mk.mentioned_at NULLS FIRST, id
                 LIMIT $3
+            ),
+            entity_expanded AS (
+                SELECT ` + memoryUnitColumns("mu", 23) + `,
+                       es.score, 'entity'::text AS source
+                FROM entity_scored es JOIN ` + mu + ` mu ON mu.id = es.id
+                ORDER BY es.score DESC, mu.text COLLATE "C", mu.occurred_start NULLS FIRST, mu.mentioned_at NULLS FIRST, es.id
             )`
 }
 
@@ -168,15 +176,10 @@ func (s *Store) semanticCausalCTE(ctx context.Context, q GraphExpansionQuery) st
 	ml, mu := s.Table(ctx, "memory_links"), s.Table(ctx, "memory_units")
 	window := q.window().windowClause(4, "mu")
 	return `
-            semantic_expanded AS (
-                SELECT
-                    ` + memoryUnitColumns("", 20) + `,
-                    MAX(weight) AS score,
-                    'semantic'::text AS source
+            semantic_scored AS (
+                SELECT sem_raw.id, MAX(sem_raw.weight) AS score
                 FROM (
-                    SELECT
-                        ` + memoryUnitColumns("mu", 24) + `,
-                        ml.weight
+                    SELECT mu.id, ml.weight
                     FROM ` + ml + ` ml
                     JOIN ` + mu + ` mu ON mu.id = ml.to_unit_id
                     WHERE ml.from_unit_id = ANY($1::uuid[])
@@ -185,9 +188,7 @@ func (s *Store) semanticCausalCTE(ctx context.Context, q GraphExpansionQuery) st
                       AND mu.id != ALL($1::uuid[])
                       ` + window + `
                     UNION ALL
-                    SELECT
-                        ` + memoryUnitColumns("mu", 24) + `,
-                        ml.weight
+                    SELECT mu.id, ml.weight
                     FROM ` + ml + ` ml
                     JOIN ` + mu + ` mu ON mu.id = ml.from_unit_id
                     WHERE ml.to_unit_id = ANY($1::uuid[])
@@ -196,15 +197,19 @@ func (s *Store) semanticCausalCTE(ctx context.Context, q GraphExpansionQuery) st
                       AND mu.id != ALL($1::uuid[])
                       ` + window + `
                 ) sem_raw
-                GROUP BY ` + memoryUnitColumns("", 25) + `
-                ORDER BY score DESC, text COLLATE "C", occurred_start NULLS FIRST, mentioned_at NULLS FIRST, id
+                JOIN ` + mu + ` mk ON mk.id = sem_raw.id
+                GROUP BY sem_raw.id, mk.text, mk.occurred_start, mk.mentioned_at
+                ORDER BY score DESC, mk.text COLLATE "C", mk.occurred_start NULLS FIRST, mk.mentioned_at NULLS FIRST, id
                 LIMIT $3
             ),
-            causal_expanded AS (
-                SELECT DISTINCT ON (mu.id)
-                    ` + memoryUnitColumns("mu", 20) + `,
-                    ml.weight AS score,
-                    'causal'::text AS source
+            semantic_expanded AS (
+                SELECT ` + memoryUnitColumns("mu", 23) + `,
+                       ss.score, 'semantic'::text AS source
+                FROM semantic_scored ss JOIN ` + mu + ` mu ON mu.id = ss.id
+                ORDER BY ss.score DESC, mu.text COLLATE "C", mu.occurred_start NULLS FIRST, mu.mentioned_at NULLS FIRST, ss.id
+            ),
+            causal_scored AS (
+                SELECT DISTINCT ON (mu.id) mu.id, ml.weight AS score
                 FROM ` + ml + ` ml
                 JOIN ` + mu + ` mu ON ml.to_unit_id = mu.id
                 WHERE ml.from_unit_id = ANY($1::uuid[])
@@ -213,6 +218,12 @@ func (s *Store) semanticCausalCTE(ctx context.Context, q GraphExpansionQuery) st
                   ` + window + `
                 ORDER BY mu.id, ml.weight DESC
                 LIMIT $3
+            ),
+            causal_expanded AS (
+                SELECT ` + memoryUnitColumns("mu", 23) + `,
+                       cs.score, 'causal'::text AS source
+                FROM causal_scored cs JOIN ` + mu + ` mu ON mu.id = cs.id
+                ORDER BY mu.id
             )`
 }
 
@@ -258,10 +269,8 @@ func (s *Store) observationExpansionSQL(ctx context.Context, q GraphExpansionQue
                     OFFSET 0
                 ) o
             ),
-            candidates AS (
-                SELECT
-                    ` + memoryUnitColumns("mu", 20) + `,
-                    mu.source_memory_ids
+            candidates AS MATERIALIZED (
+                SELECT mu.id, mu.source_memory_ids
                 FROM ` + mu + ` mu
                 JOIN candidate_ids ci ON ci.id = mu.id
                 WHERE mu.fact_type = 'observation'
@@ -273,55 +282,63 @@ func (s *Store) observationExpansionSQL(ctx context.Context, q GraphExpansionQue
                 FROM candidates c
                 CROSS JOIN LATERAL unnest(c.source_memory_ids) AS s(source_id)
                 JOIN connected_sources cs ON cs.source_id = s.source_id
-                GROUP BY c.id
+                JOIN ` + mu + ` mk ON mk.id = c.id
+                GROUP BY c.id, mk.text, mk.occurred_start, mk.mentioned_at
+                ORDER BY score DESC, mk.text COLLATE "C", mk.occurred_start NULLS FIRST, mk.mentioned_at NULLS FIRST, c.id
+                LIMIT $2
             ),
             observation_entity_expanded AS (
                 SELECT
-                    ` + memoryUnitColumns("c", 20) + `,
+                    ` + memoryUnitColumns("mu", 20) + `,
                     sc.score,
                     'entity'::text AS source
-                FROM candidates c
-                JOIN scored sc ON sc.id = c.id
-                ORDER BY sc.score DESC, c.text COLLATE "C", c.occurred_start NULLS FIRST, c.mentioned_at NULLS FIRST, c.id
-                LIMIT $2
+                FROM scored sc
+                JOIN ` + mu + ` mu ON mu.id = sc.id
+                ORDER BY sc.score DESC, mu.text COLLATE "C", mu.occurred_start NULLS FIRST, mu.mentioned_at NULLS FIRST, sc.id
             ),
-            -- Exact v0.5.6 query shape: GROUP BY + MAX(weight) for semantic,
-            -- DISTINCT ON for causal, hardcoded to fact_type='observation'.
-            semantic_expanded AS (
-                SELECT
-                    ` + memoryUnitColumns("", 20) + `,
-                    MAX(weight) AS score,
-                    'semantic'::text AS source
+            -- GROUP BY + MAX(weight) for semantic, DISTINCT ON for causal,
+            -- hardcoded to fact_type='observation', ids first and columns after.
+            semantic_scored AS (
+                SELECT sem_raw.id, MAX(sem_raw.weight) AS score
                 FROM (
-                    SELECT ` + memoryUnitColumns("mu", 27) + `,
-                           ml.weight
+                    SELECT mu.id, ml.weight
                     FROM ` + ml + ` ml JOIN ` + mu + ` mu ON mu.id = ml.to_unit_id
                     WHERE ml.from_unit_id = ANY($1::uuid[])
                       AND ml.link_type = 'semantic' AND mu.fact_type = 'observation'
                       AND mu.id != ALL($1::uuid[])
                       ` + window + `
                     UNION ALL
-                    SELECT ` + memoryUnitColumns("mu", 27) + `,
-                           ml.weight
+                    SELECT mu.id, ml.weight
                     FROM ` + ml + ` ml JOIN ` + mu + ` mu ON mu.id = ml.from_unit_id
                     WHERE ml.to_unit_id = ANY($1::uuid[])
                       AND ml.link_type = 'semantic' AND mu.fact_type = 'observation'
                       AND mu.id != ALL($1::uuid[])
                       ` + window + `
                 ) sem_raw
-                GROUP BY ` + memoryUnitColumns("", 25) + `
-                ORDER BY score DESC, text COLLATE "C", occurred_start NULLS FIRST, mentioned_at NULLS FIRST, id LIMIT $2
+                JOIN ` + mu + ` mk ON mk.id = sem_raw.id
+                GROUP BY sem_raw.id, mk.text, mk.occurred_start, mk.mentioned_at
+                ORDER BY score DESC, mk.text COLLATE "C", mk.occurred_start NULLS FIRST, mk.mentioned_at NULLS FIRST, id LIMIT $2
             ),
-            causal_expanded AS (
-                SELECT DISTINCT ON (mu.id)
-                    ` + memoryUnitColumns("mu", 20) + `,
-                    ml.weight AS score, 'causal'::text AS source
+            semantic_expanded AS (
+                SELECT ` + memoryUnitColumns("mu", 23) + `,
+                       ss.score, 'semantic'::text AS source
+                FROM semantic_scored ss JOIN ` + mu + ` mu ON mu.id = ss.id
+                ORDER BY ss.score DESC, mu.text COLLATE "C", mu.occurred_start NULLS FIRST, mu.mentioned_at NULLS FIRST, ss.id
+            ),
+            causal_scored AS (
+                SELECT DISTINCT ON (mu.id) mu.id, ml.weight AS score
                 FROM ` + ml + ` ml JOIN ` + mu + ` mu ON ml.to_unit_id = mu.id
                 WHERE ml.from_unit_id = ANY($1::uuid[])
                   AND ml.link_type IN ('causes', 'caused_by', 'enables', 'prevents')
                   AND mu.fact_type = 'observation'
                   ` + window + `
                 ORDER BY mu.id, ml.weight DESC LIMIT $2
+            ),
+            causal_expanded AS (
+                SELECT ` + memoryUnitColumns("mu", 23) + `,
+                       cs.score, 'causal'::text AS source
+                FROM causal_scored cs JOIN ` + mu + ` mu ON mu.id = cs.id
+                ORDER BY mu.id
             )
             SELECT * FROM observation_entity_expanded
             UNION ALL

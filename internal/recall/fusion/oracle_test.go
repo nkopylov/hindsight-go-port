@@ -81,6 +81,8 @@ type row struct {
 	ID         string `json:"id"`
 	Similarity any    `json:"similarity,omitempty"`
 	BM25Score  any    `json:"bm25_score,omitempty"`
+	Activation any    `json:"activation,omitempty"`
+	Proximity  any    `json:"temporal_proximity,omitempty"`
 }
 
 func genLists(r *rand.Rand) ([][]row, [][]*recall.RetrievalResult) {
@@ -103,6 +105,14 @@ func genLists(r *rand.Rand) ([][]row, [][]*recall.RetrievalResult) {
 				x := genFloat(r, true)
 				rr.BM25Score, jr.BM25Score = &x, bits(x)
 			}
+			if r.IntN(3) == 0 {
+				x := genFloat(r, true)
+				rr.Activation, jr.Activation = &x, bits(x)
+			}
+			if r.IntN(3) == 0 {
+				x := genFloat(r, true)
+				rr.TemporalProximity, jr.Proximity = &x, bits(x)
+			}
 			js[a][i], gos[a][i] = jr, rr
 		}
 	}
@@ -119,6 +129,8 @@ func mergedJSON(mcs []*recall.MergedCandidate) []any {
 		out[i] = map[string]any{
 			"id": mc.ID(), "text": mc.Retrieval.Text, "rrf_score": bits(mc.RRFScore), "rrf_rank": mc.RRFRank,
 			"source_ranks": ranks, "semantic": bitsPtr(mc.ArmScores.Semantic), "keyword": bitsPtr(mc.ArmScores.Keyword),
+			"fields": []any{bitsPtr(mc.Retrieval.Similarity), bitsPtr(mc.Retrieval.BM25Score), bitsPtr(mc.Retrieval.Activation),
+				bitsPtr(mc.Retrieval.TemporalProximity)},
 		}
 	}
 	return out

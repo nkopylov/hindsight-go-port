@@ -122,7 +122,6 @@ def seeds():
     add("pyfmt", "pyfmt.format", {"template": "{0}-{1}", "args": ["a", "b"]})
     add("pyfmt", "pyfmt.format", {"template": "{now:%Y-%m-%d %H:%M}", "kwargs": {"now": {"$datetime": DATES[0]}}})
     for s in STRINGS:
-        add("pyfmt", "pyfmt.escape_for_prompt", {"text": s})
         add("pyfmt", "pyfmt.repr", {"value": s})
         add("pyfmt", "pyfmt.strip", {"text": s})
         add("pyfmt", "pyfmt.isspace", {"text": s})

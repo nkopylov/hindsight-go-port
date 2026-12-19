@@ -3,6 +3,7 @@ package pg
 import (
 	"context"
 	"fmt"
+	"github.com/nkopylov/hindsight-go-port/internal/db/like"
 	"slices"
 	"strings"
 
@@ -63,8 +64,7 @@ func (s *Store) SelectDocumentIDs(ctx context.Context, c *tx.Conn, bankID string
 	where := []string{"bank_id = $1"}
 	params := []any{bankID}
 	if sel.IDPrefix != nil {
-		literal := strings.NewReplacer("!", "!!", "%", "!%", "_", "!_").Replace(*sel.IDPrefix)
-		params = append(params, literal+"%")
+		params = append(params, like.Escape(*sel.IDPrefix)+"%")
 		where = append(where, fmt.Sprintf("id LIKE $%d ESCAPE '!'", len(params)))
 	}
 	clause, err := tags.WhereClause(sel.Tags, len(params)+1, "", sel.TagsMatch)

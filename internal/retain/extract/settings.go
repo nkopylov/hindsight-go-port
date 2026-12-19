@@ -5,6 +5,7 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	prompts "github.com/nkopylov/hindsight-go-port/internal/prompts/retain"
+	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
 
 func resolvedInt(get func(string) any, name string) (*int, error) {
@@ -56,6 +57,12 @@ func SettingsFrom(s *config.StaticConfig, get func(name string) any) (Settings, 
 	if s.LLMOutputLanguage != nil {
 		outputLanguage = *s.LLMOutputLanguage
 	}
+	var enc *tokenizer.Encoding
+	if s.RetainChunkContextTokens > 0 {
+		if enc, err = tokenizer.Get(s.TokenizerEncoding); err != nil {
+			return Settings{}, err
+		}
+	}
 	retries := s.LLMMaxRetries
 	if s.RetainLLMMaxRetries != nil {
 		retries = *s.RetainLLMMaxRetries
@@ -90,5 +97,7 @@ func SettingsFrom(s *config.StaticConfig, get func(name string) any) (Settings, 
 		StrictSchema:           s.LLMStrictSchemaRetain,
 		MaxCompletionTokens:    s.RetainMaxCompletionTokens,
 		BatchEnabled:           s.RetainBatchEnabled,
+		ChunkContextTokens:     s.RetainChunkContextTokens,
+		Tokens:                 enc,
 	}, nil
 }

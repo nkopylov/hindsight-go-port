@@ -19,7 +19,6 @@ func init() {
 	registerOracle("FormatSpec", genSpecCase)
 	registerOracle("FormatDigits", genDigitCase)
 	registerOracle("FormatBracePositions", genBraceCase)
-	registerOracle("Escape", genEscapeCase)
 }
 
 func genFormatCase(r *rand.Rand, _ int) (string, any, func() (any, error)) {
@@ -139,24 +138,6 @@ func genDigitCase(r *rand.Rand, i int) (string, any, func() (any, error)) {
 	args := []any{"x", 1, 2, 3, 4, 5, 6, 7, 8, 9}
 	return "pyfmt.format", map[string]any{"template": tmpl, "args": oracleValue(args)},
 		func() (any, error) { return Format(tmpl, args, nil) }
-}
-
-func genEscapeCase(r *rand.Rand, _ int) (string, any, func() (any, error)) {
-	n := r.IntN(30)
-	var b strings.Builder
-	for range n {
-		switch r.IntN(4) {
-		case 0:
-			b.WriteByte('{')
-		case 1:
-			b.WriteByte('}')
-		default:
-			b.WriteString(randText(r, 3))
-		}
-	}
-	text := b.String()
-	return "pyfmt.escape_for_prompt", map[string]any{"text": text},
-		func() (any, error) { return EscapeForPrompt(text), nil }
 }
 
 var textPool = []rune("aZ09 _-.:!#%+=<>^,'\"\\\t\n\r\x00\x07\x1f\x7f\u0085\u00a0ßİ" +

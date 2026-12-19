@@ -167,14 +167,21 @@ func (b *Engine) ListPageNodes(ctx context.Context, rc *engine.RequestContext, b
 	return out, nil
 }
 
-// SearchPages does not apply minScores yet: pages.Service has no score floors.
-func (b *Engine) SearchPages(ctx context.Context, rc *engine.RequestContext, bankID, query string, limit int, _ *tools.MinScores) ([]any, error) {
-	return searchHits(b.Pages.Search(ctx, rc, bankID, query, int64(limit), pages.TagFilter{Match: tags.Any}))
+// SearchPages is search_pages with the tool's min_scores floors.
+func (b *Engine) SearchPages(ctx context.Context, rc *engine.RequestContext, bankID, query string, limit int, ms *tools.MinScores) ([]any, error) {
+	return searchHits(b.Pages.Search(ctx, rc, bankID, query, int64(limit), pages.TagFilter{Match: tags.Any}, pageFloors(ms)))
 }
 
-// SearchMentalModels does not apply minScores yet, as SearchPages.
-func (b *Engine) SearchMentalModels(ctx context.Context, rc *engine.RequestContext, bankID, query string, limit int, _ *tools.MinScores) ([]any, error) {
-	return searchHits(b.Pages.SearchMentalModels(ctx, rc, bankID, query, int64(limit), pages.TagFilter{Match: tags.Any}))
+// SearchMentalModels is SearchPages over every mental model of the bank.
+func (b *Engine) SearchMentalModels(ctx context.Context, rc *engine.RequestContext, bankID, query string, limit int, ms *tools.MinScores) ([]any, error) {
+	return searchHits(b.Pages.SearchMentalModels(ctx, rc, bankID, query, int64(limit), pages.TagFilter{Match: tags.Any}, pageFloors(ms)))
+}
+
+func pageFloors(ms *tools.MinScores) *pages.MinScores {
+	if ms == nil {
+		return nil
+	}
+	return &pages.MinScores{Semantic: ms.Semantic, Keyword: ms.Keyword, Reranker: ms.Reranker, Final: ms.Final}
 }
 
 func searchHits(hits []pages.Hit, err error) ([]any, error) {
@@ -184,7 +191,7 @@ func searchHits(hits []pages.Hit, err error) ([]any, error) {
 	out := make([]any, len(hits))
 	for i, h := range hits {
 		out[i] = om("id", h.ID, "name", h.Name, "mental_model_id", opt(h.MentalModelID), "source_query", opt(h.SourceQuery),
-			"snippet", h.Snippet, "score", h.Score, "updated_at", iso(h.UpdatedAt))
+			"snippet", h.Snippet, "scores", h.Scores.Dump(), "updated_at", iso(h.UpdatedAt))
 	}
 	return out, nil
 }
