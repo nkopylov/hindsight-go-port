@@ -1862,6 +1862,7 @@ internal/maintenance.Loop.timed	engine/maintenance.py:299	P4.12
 internal/maintenance.Loop.runRetention	engine/maintenance.py:313	P4.12
 internal/maintenance.Loop.purgeExpired	engine/maintenance.py:328	P4.12
 internal/maintenance.Loop.purgeTableInBatches	engine/maintenance.py:364	P4.12
+internal/maintenance.retentionChunkSQL	engine/maintenance.py:364	L6
 internal/maintenance.Loop.runOperationCleanup	engine/maintenance.py:431	P4.12
 internal/maintenance.Loop.runAttachmentSweep	engine/maintenance.py:504	P4.12
 internal/maintenance.Loop.runReconcile	engine/maintenance.py:563	P4.12

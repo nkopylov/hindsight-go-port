@@ -189,11 +189,17 @@ func ensureTextSearch(ctx context.Context, conn *pgx.Conn, schema string) error 
 	}
 	for _, table := range missing {
 		slog.Info(fmt.Sprintf("Text search index missing on %s; rebuilding it", table))
-		if _, err := conn.Exec(ctx, fmt.Sprintf(`
+		sql := fmt.Sprintf(`
                 CREATE INDEX IF NOT EXISTS idx_%s_text_search
                 ON %s.%s
                 USING gin(search_vector)
-            `, table, fq.Quote(schema), table)); err != nil {
+            `, table, fq.Quote(schema), table)
+		if table == "session_turns" {
+			// create_session_turns_native_index; btree_gin is required at bootstrap (DV-27 b).
+			sql = "CREATE INDEX IF NOT EXISTS idx_session_turns_text_search ON " + fq.Quote(schema) +
+				".session_turns USING GIN (bank_id, search_vector) WITH (fastupdate = off)"
+		}
+		if _, err := conn.Exec(ctx, sql); err != nil {
 			return err
 		}
 	}
@@ -202,10 +208,10 @@ func ensureTextSearch(ctx context.Context, conn *pgx.Conn, schema string) error 
 
 func missingTextSearchIndexes(ctx context.Context, conn *pgx.Conn, schema string) ([]string, error) {
 	var missing []string
-	for _, table := range []string{"memory_units", "mental_models"} {
+	for _, table := range []string{"memory_units", "mental_models", "session_turns"} {
 		var found bool
 		if err := conn.QueryRow(ctx, `
-                    SELECT EXISTS (SELECT 1
+                    SELECT to_regclass(format('%I.%I', $1::text, $2::text)) IS NULL OR EXISTS (SELECT 1
                     FROM pg_class t
                     JOIN pg_namespace n ON n.oid = t.relnamespace
                     JOIN pg_index x ON x.indrelid = t.oid
