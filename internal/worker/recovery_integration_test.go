@@ -267,22 +267,52 @@ func (c *shutdownCase) stopClaiming(t *testing.T) {
 }
 
 // TestShutdownReleasesCancelledTask: a task still running when the drain ends is cancelled and
-// its row goes back to pending, charged one retry.
+// its row goes back to pending; a signalled stop spends no retry (upstream #7060).
 func TestShutdownReleasesCancelledTask(t *testing.T) {
 	c := startBlocked(t, "worker_shutdown_release_it", 0, false)
 	c.stopClaiming(t)
 	c.p.Shutdown(100 * time.Millisecond)
-	if r := c.e.row(c.id); r.status != "pending" || r.worker != "" || r.retries != 1 {
+	if r := c.e.row(c.id); r.status != "pending" || r.worker != "" || r.retries != 0 {
+		t.Fatalf("after shutdown the row is %+v, want pending with retry_count 0", r)
+	}
+}
+
+// stopAtRetryCount stops a worker running one blocked task at retries, on a signal or, with
+// selfExit, the way a terminal write that never landed stops it.
+func stopAtRetryCount(t *testing.T, schemaName string, retries int, selfExit bool) *shutdownCase {
+	t.Helper()
+	c := startBlocked(t, schemaName, retries, false)
+	c.p.SetMaxRetries(2)
+	if selfExit {
+		c.p.exitProcess = func() {}
+		c.p.exitSelf()
+	}
+	c.stopClaiming(t)
+	c.p.Shutdown(100 * time.Millisecond)
+	return c
+}
+
+// TestShutdownSignalledStopHandsBackRowAtRetryBudget: an ordinary restart never fails work, even
+// a row already at the retry limit.
+func TestShutdownSignalledStopHandsBackRowAtRetryBudget(t *testing.T) {
+	c := stopAtRetryCount(t, "worker_shutdown_signal_it", 2, false)
+	if r := c.e.row(c.id); r.status != "pending" || r.worker != "" || r.retries != 2 {
+		t.Fatalf("after shutdown the row is %+v, want pending with retry_count 2", r)
+	}
+}
+
+// TestShutdownSelfExitCountsAgainstRetryBudget: a worker that stops itself over a task still
+// charges it, as a crash would.
+func TestShutdownSelfExitCountsAgainstRetryBudget(t *testing.T) {
+	c := stopAtRetryCount(t, "worker_shutdown_selfexit_it", 0, true)
+	if r := c.e.row(c.id); r.status != "pending" || r.retries != 1 {
 		t.Fatalf("after shutdown the row is %+v, want pending with retry_count 1", r)
 	}
 }
 
-// TestShutdownFailsRowOverRetryBudget: a released row already at the cap is failed.
+// TestShutdownFailsRowOverRetryBudget: on a self-exit, a released row already at the cap is failed.
 func TestShutdownFailsRowOverRetryBudget(t *testing.T) {
-	c := startBlocked(t, "worker_shutdown_budget_it", 2, false)
-	c.p.SetMaxRetries(2)
-	c.stopClaiming(t)
-	c.p.Shutdown(100 * time.Millisecond)
+	c := stopAtRetryCount(t, "worker_shutdown_budget_it", 2, true)
 	if r := c.e.row(c.id); r.status != "failed" || r.worker != "" {
 		t.Fatalf("after shutdown the row is %+v, want failed", r)
 	}
@@ -320,8 +350,8 @@ func TestShutdownCancelWaitIsBounded(t *testing.T) {
 	if d := time.Since(t0); d < cancelDrainTimeout || d > cancelDrainTimeout+3*time.Second {
 		t.Fatalf("Shutdown took %s, want about 100ms + %s", d, cancelDrainTimeout)
 	}
-	if r := c.e.row(c.id); r.status != "pending" || r.retries != 1 {
-		t.Fatalf("after shutdown the row is %+v, want pending with retry_count 1", r)
+	if r := c.e.row(c.id); r.status != "pending" || r.retries != 0 {
+		t.Fatalf("after shutdown the row is %+v, want pending with retry_count 0", r)
 	}
 }
 

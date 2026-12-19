@@ -50,8 +50,8 @@
         },
         {
           "name": "HINDSIGHT_API_LLM_MODEL",
-          "description": "Model used for fact extraction and reflect; the default for openai is gpt-5-nano",
-          "placeholder": "gpt-5-nano"
+          "description": "Model used for fact extraction and reflect; the default for openai is gpt-6-luna",
+          "placeholder": "gpt-6-luna"
         },
         {
           "name": "HINDSIGHT_API_LLM_API_KEY",

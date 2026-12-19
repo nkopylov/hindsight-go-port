@@ -5,6 +5,7 @@ Run with the reference interpreter from the repository root:
     .venv-ref/bin/python -I tools/schemas/dump_schemas.py            # (re)write testdata/schemas, testdata/mcp
     .venv-ref/bin/python -I tools/schemas/dump_schemas.py --check    # regenerate in a temp dir, compare bytes
     .venv-ref/bin/python -I tools/schemas/dump_schemas.py --only schemas|mcp|requests
+    .venv-ref/bin/python -I tools/schemas/dump_schemas.py --only requests --stale-prompts  # recordings not yet re-recorded
 
 Schemas (research notes 08 §8, §14.3 p.1; 04 §13 p.2): for every response model and variant,
 ``strict_json_schema`` and ``provider_json_schema`` written as ``json.dumps(s, indent=2, ensure_ascii=False)``
@@ -777,7 +778,7 @@ def _embeddings_case(up: _Upstream, name: str, env: dict[str, str]) -> tuple[lis
     return _with_env(env, run)
 
 
-def _check_against_recordings(out: Path) -> str:
+def _check_against_recordings(out: Path, stale_prompts: bool = False) -> str:
     """The ``harness`` goldens against the real phase-0 recordings (gpt-6-luna through hsreplay): every recorded
     extraction body carries the same non-message fields, the startup probes are the same requests, and the
     default-config extractions share the system message byte for byte."""
@@ -805,12 +806,12 @@ def _check_against_recordings(out: Path) -> str:
             if {**rec["params"], "input": [rec["text"]]} != emb_probe:
                 raise Fail(f"{f.relative_to(REPO)}: embeddings probe differs from embeddings/harness/01-startup-probe.json")
             emb_probes += 1
-    if not (n and same_system and probes and emb_probes):
+    if not (n and (same_system or stale_prompts) and probes and emb_probes):
         raise Fail("recordings cross-check found nothing to compare")
     return f"{n} recorded extractions (fields equal, {same_system} with the same system message), {probes} chat and {emb_probes} embeddings startup probes"
 
 
-def build_requests(out: Path) -> int:
+def build_requests(out: Path, stale_prompts: bool = False) -> int:
     up = _Upstream()
     restore = _install(up)
     index: list[dict] = []
@@ -840,7 +841,7 @@ def build_requests(out: Path) -> int:
     (out / "index.json").write_bytes(json.dumps(index, ensure_ascii=False, indent=1).encode("utf-8") + b"\n")
     (out / "README.md").write_text(REQUESTS_README, encoding="utf-8")
     print(f"request goldens: {len(CHAT_CASES)} chat cases, {len(EMB_CASES)} embeddings cases, {files} requests")
-    print(f"vs phase-0 recordings: {_check_against_recordings(out)}")
+    print(f"vs phase-0 recordings: {_check_against_recordings(out, stale_prompts)}")
     return files
 
 
@@ -1184,6 +1185,11 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="regenerate in a temp dir and compare, write nothing")
     ap.add_argument("--only", choices=("schemas", "mcp", "requests"))
+    ap.add_argument(
+        "--stale-prompts",
+        action="store_true",
+        help="accept recordings whose extraction system message predates the reference prompts (until re-recorded)",
+    )
     args = ap.parse_args()
 
     _prepare_env()
@@ -1202,7 +1208,7 @@ def main() -> int:
             targets.append((SCHEMAS, got))
         if args.only in (None, "requests"):
             got = tmp / "requests"
-            build_requests(got)
+            build_requests(got, args.stale_prompts)
             targets.append((REQUESTS, got))
         if args.only in (None, "mcp"):
             got = tmp / "mcp"

@@ -1582,7 +1582,7 @@ internal/worker.Executor.graphMaintenance	engine/memory_engine.py:5146	P2.32
 internal/retain/runtime.VerifyStartupLLM	engine/memory_engine.py:1059	P2.34b
 internal/retain/entry.autoConsolidates	engine/memory_engine.py:7963	DF.1
 internal/admin.BackupTables	admin/cli.py:69	P6.3
-internal/admin.StripBinaryCopyFields	admin/cli.py:130	P6.3
+internal/admin.WriteStrippedCopy	admin/cli.py:146	1.3.3 catch-up
 internal/admin.tableColumns	admin/cli.py:202	P6.3
 internal/admin.validateRestoreSchema	admin/cli.py:219	P6.3
 internal/admin.quoteIdent	admin/cli.py:269	P6.3
@@ -2706,6 +2706,19 @@ internal/rerank.TEI.Initialize	engine/cross_encoder.py:668	TEI
 internal/rerank.TEI.rerank	engine/cross_encoder.py:691	TEI
 internal/rerank.TEI.Predict	engine/cross_encoder.py:715	TEI
 internal/rerank.CrossEncoder.Initialize	engine/cross_encoder.py:2334	TEI
+cmd/hindsight-api.startEngine (stop the pg0 a timed-out startup started)	engine/memory_engine.py:6732	1.3.3 catch-up
+internal/db/pg0.Instance.Start (already running)	pg0.py:108	1.3.3 catch-up
+internal/queue.ReleaseOwnProcessingTasks	worker/poller.py:1585	1.3.3 catch-up
+internal/worker.Poller.exitSelf	worker/poller.py:1549	1.3.3 catch-up
+internal/worker.Poller.releaseOwnTasks (spend_retry)	worker/poller.py:1747	1.3.3 catch-up
+internal/admin.copyExact	admin/cli.py:139	1.3.3 catch-up
+internal/admin.restoreTable	admin/cli.py:500	1.3.3 catch-up
+internal/admin.countingWriter	admin/cli.py:423	1.3.3 catch-up
+internal/recall/trace.QueryPreviewLine	engine/memory_engine.py:10382	1.3.3 catch-up
+internal/worker.Executor.submittedOperationIDs	engine/memory_engine.py:4732	1.3.3 catch-up
+internal/worker.itemOperationIDs	engine/memory_engine.py:4817	1.3.3 catch-up
+internal/retain/entry.Service.retainOutbox	engine/memory_engine.py:5879	1.3.3 catch-up
+internal/retain/entry.Service.RetainOutboxFactoryItems	engine/memory_engine.py:5950	1.3.3 catch-up
 internal/operations.Service.List	engine/memory_engine.py:24106	L5
 internal/operations.Service.Get	engine/memory_engine.py:24238	L5
 internal/store/pg.DocumentCursor	engine/memories/base.py:544	L5
@@ -2802,6 +2815,44 @@ internal/httpapi/handlers.Server.sessionTurns	api/http.py:8296	L6
 internal/httpapi/handlers.Server.updateSession	api/http.py:8329	L6
 internal/httpapi/handlers.Server.deleteSession	api/http.py:8356	L6
 internal/worker.Executor.sessionSync	engine/memory_engine.py:5559	L6
+internal/llmtrace.Service.Get	engine/memory_engine.py:15899	L5
+internal/llmtrace.Service.operationAndChildren	engine/memory_engine.py:15715	L5
+internal/llmtrace.payload	engine/memory_engine.py:15639	L5
+internal/llmtrace.errorClass	engine/llm_trace.py:928	L5
+internal/httpapi/handlers.traceAuditRoutes.getLLMRequest	api/http.py:11405	L5
+internal/httpapi/handlers.llmRequestEntry	api/http.py:11405	L5
+internal/llm.WithBackgroundOperation	engine/llm_trace.py:383	L5
+internal/llm.BackgroundOperationFrom	engine/llm_trace.py:379	L5
+internal/llm.WithRetriedAttempt	engine/llm_trace.py:237	L5
+internal/llm.RecordRetriedAttempt	engine/llm_trace.py:208	L5
+internal/llm/providers.ForOperation	engine/memory_engine.py:1003	L5
+internal/llm/providers.RefreshOverride	config.py:6808	L5
+internal/rerank/cohere.Client.body	engine/cross_encoder.py:855	L5
+internal/llm/openaicompat.withOpenRouterAttribution	engine/providers/openai_compatible_headers.py:30	L5
+internal/llm/openaicompat.toolUseFailed	engine/providers/openai_compatible_llm.py:1736	L5
+internal/llm.ValidateReply	engine/llm_wrapper.py:484	L5
+internal/llm.decodeStringified	engine/llm_wrapper.py:510	L5
+internal/llm/openaicompat.ParseJSONReply	engine/providers/openai_compatible_llm.py:212	L5
+internal/llm/anthropic.LLM.recordRetried	engine/providers/openai_compatible_llm.py:442	L5
+internal/llm/gemini.LLM.recordRetried	engine/providers/openai_compatible_llm.py:442	L5
+internal/llm/gemini.New	engine/providers/gemini_llm.py:254	L5
+internal/llm/toolschema.WithSchemaOnTurn	engine/providers/tools_via_schema.py:332	L5
+internal/llm/openaicompat.ensureJSONWord	engine/providers/openai_compatible_llm.py:731	L5
+internal/llm/openaicompat.isOpencodeHost	engine/cache_affinity.py:175	L5
+internal/mcp/tools.searchMentalModelsTool	mcp_tools.py:2884	L5
+internal/mcp/tools.searchResults	mcp_tools.py:2859	L5
+internal/mcp/tools.minScores	mcp_tools.py:1637	L5
+internal/mcp/tools.updateDocumentTool	mcp_tools.py:4430	L5
+internal/mcp/tools.MCPRecall	mcp_tools.py:1480	L5
+internal/mcp/tools.inZone	mcp_tools.py:1443	L5
+internal/mcp/tools.bankZone	engine/stored_dates.py:32	L5
+internal/mcp/args.assignScopes	mcp_tools.py:597	L5
+internal/mcp/args.describeScopes	mcp_tools.py:597	L5
+internal/mcp/backend.Engine.UpdateDocument	engine/memory_engine.py:12641	L5
+internal/mcp/backend.Engine.SearchMentalModels	engine/memory_engine.py:22493	L5
+internal/mcp/backend.Engine.BankTimezone	engine/stored_dates.py:32	L5
+internal/mcp/server.Handler.bankInstructions	mcp_tools.py:921	L5
+internal/mcp/server.EngineBackend.ServerInstructions	mcp_tools.py:957	L5
 internal/httpapi/handlers.documentRoutes.deleteMany	api/http.py:8694	L5
 internal/httpapi/handlers.memoryRoutes.invalidateMany	api/http.py:5819	L5
 internal/documents.Service.PreviewDelete	engine/memory_engine.py:12380	L5

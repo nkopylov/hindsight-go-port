@@ -2,6 +2,7 @@ package entry
 
 import (
 	"context"
+	"slices"
 
 	"github.com/nkopylov/hindsight-go-port/internal/db/tx"
 	"github.com/nkopylov/hindsight-go-port/internal/ids"
@@ -16,14 +17,24 @@ import (
 // document's unit count as that transaction sees it. An empty operationID gets a random event
 // operation id. Nil without a webhook manager.
 func (s *Service) RetainOutbox(bankID string, items []pipeline.Item, operationID string) pipeline.OutboxFunc {
+	return s.retainOutbox(bankID, items, operationID, nil)
+}
+
+// retainOutbox is RetainOutbox where itemOperationIDs, when it names one operation per item,
+// gives each item's event its own operation id (a folded execution).
+func (s *Service) retainOutbox(bankID string, items []pipeline.Item, operationID string, itemOperationIDs []string) pipeline.OutboxFunc {
 	m := s.Webhooks
 	if m == nil {
 		return nil
 	}
 	now := m.Clock.Now().UTC()
-	opID := operationID
-	if opID == "" {
-		opID = ids.NewHex()
+	eventOpIDs := itemOperationIDs
+	if len(eventOpIDs) == 0 || len(eventOpIDs) != len(items) {
+		opID := operationID
+		if opID == "" {
+			opID = ids.NewHex()
+		}
+		eventOpIDs = slices.Repeat([]string{opID}, len(items))
 	}
 	type data struct {
 		documentID *string
@@ -40,7 +51,7 @@ func (s *Service) RetainOutbox(bankID string, items []pipeline.Item, operationID
 	}
 	store := pg.New(s.Engine.Names)
 	return func(ctx context.Context, c *tx.Conn) error {
-		for _, d := range events {
+		for i, d := range events {
 			m2 := pyjson.NewOrderedMap()
 			if d.documentID != nil {
 				m2.Set("document_id", *d.documentID)
@@ -55,7 +66,7 @@ func (s *Service) RetainOutbox(bankID string, items []pipeline.Item, operationID
 				}
 				m2.Set("memory_unit_count", n)
 			}
-			ev := outbox.NewEvent(outbox.EventRetainCompleted, bankID, opID, "completed", now, m2)
+			ev := outbox.NewEvent(outbox.EventRetainCompleted, bankID, eventOpIDs[i], "completed", now, m2)
 			if err := m.FireEventWithConn(ctx, c, ev); err != nil {
 				return err
 			}
@@ -67,6 +78,12 @@ func (s *Service) RetainOutbox(bankID string, items []pipeline.Item, operationID
 // RetainOutboxFactory builds RetainOutbox callbacks that share one event operation id: the
 // operation's, or one random id for the whole call. Nil without a webhook manager.
 func (s *Service) RetainOutboxFactory(bankID, operationID string) func([]pipeline.Item) pipeline.OutboxFunc {
+	return s.RetainOutboxFactoryItems(bankID, operationID, nil)
+}
+
+// RetainOutboxFactoryItems is RetainOutboxFactory for a folded execution: itemOperationIDs names
+// the operation of each item, since its items came from several.
+func (s *Service) RetainOutboxFactoryItems(bankID, operationID string, itemOperationIDs []string) func([]pipeline.Item) pipeline.OutboxFunc {
 	if s.Webhooks == nil {
 		return nil
 	}
@@ -75,6 +92,6 @@ func (s *Service) RetainOutboxFactory(bankID, operationID string) func([]pipelin
 		opID = ids.NewHex()
 	}
 	return func(items []pipeline.Item) pipeline.OutboxFunc {
-		return s.RetainOutbox(bankID, items, opID)
+		return s.retainOutbox(bankID, items, opID, itemOperationIDs)
 	}
 }

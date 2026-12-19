@@ -1,8 +1,6 @@
 package reflect
 
 import (
-	"errors"
-
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
@@ -13,18 +11,16 @@ import (
 // the permits and rec (nil: untraced). Provider "none" gives nil.
 func NewLLM(c *config.Config, clk clock.Clock, rec llm.Recorder) (*llm.Provider, error) {
 	s := &c.Static
-	if s.LLMProvider == "none" {
+	oc := providers.ForOperation(c, providers.Reflect)
+	if oc.Static.LLMProvider == "none" {
 		return nil, nil
-	}
-	if s.ReflectLLMProvider != nil || s.ReflectLLMModel != nil || s.ReflectLLMBaseURL != nil || s.ReflectLLMAPIKey != nil {
-		return nil, errors.New("a separate reflect LLM (HINDSIGHT_API_REFLECT_LLM_PROVIDER/MODEL/BASE_URL/API_KEY) is not wired")
 	}
 	permits, err := llm.SharedPermits(s)
 	if err != nil {
 		return nil, err
 	}
 	defaults := llm.ResolveOperationDefaults(s).Reflect
-	impl, name, model, err := providers.New(c, defaults.Timeout, clk, rec)
+	impl, name, model, err := providers.New(oc, defaults.Timeout, clk, rec)
 	if err != nil {
 		return nil, err
 	}

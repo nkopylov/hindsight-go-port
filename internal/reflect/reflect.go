@@ -230,7 +230,8 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 	if len(req.Tags) > 0 {
 		tagsInfo = fmt.Sprintf(", tags=%s (%s)", pyval.ReprStrings(req.Tags), string(matchOr(req.TagsMatch)))
 	}
-	slog.Info(fmt.Sprintf("[REFLECT %s] Starting agentic reflect for query: %s...%s", reflectID, pyfmt.Slice(query, 0, 50), tagsInfo))
+	slog.Info(fmt.Sprintf("[REFLECT %s] Starting agentic reflect, query_length=%d%s", reflectID, pyfmt.Len(query), tagsInfo))
+	slog.Debug(fmt.Sprintf("[REFLECT %s] query preview: %s", reflectID, pyval.Repr(pyfmt.Slice(query, 0, 50))))
 
 	profile, err := s.Banks.EnsureProfile(ctx, req.RC, bankID)
 	if err != nil {
@@ -383,8 +384,8 @@ func (s *Service) Reflect(ctx context.Context, req Request) (*ReflectResult, err
 		func(ctx context.Context) (*Result, error) { return Run(ctx, p) })
 	if err != nil {
 		if timedOut {
-			slog.Error(fmt.Sprintf("[REFLECT %s] Wall-clock timeout after %.1fs (limit: %ds) for query: %s...", reflectID,
-				clock.Since(start).Seconds(), wallTimeout, pyfmt.Slice(query, 0, 50)))
+			slog.Error(fmt.Sprintf("[REFLECT %s] Wall-clock timeout after %.1fs (limit: %ds) | query_length=%d", reflectID,
+				clock.Since(start).Seconds(), wallTimeout, pyfmt.Len(query)))
 			return nil, &TimeoutError{Msg: fmt.Sprintf("Reflect operation timed out after %d seconds. "+
 				"Consider reducing the budget or simplifying the query.", wallTimeout)}
 		}

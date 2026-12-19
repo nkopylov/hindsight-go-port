@@ -372,6 +372,7 @@ func (s *Service) Recall(ctx context.Context, req Request) (*Result, error) {
 	ctx = rerank.WithRecallID(ctx, st.recallID)
 	if !req.Quiet {
 		slog.InfoContext(ctx, trace.StartLine(st.recallID, req.Query, req.Tags, string(req.TagsMatch)))
+		slog.DebugContext(ctx, trace.QueryPreviewLine(st.recallID, req.Query))
 	}
 
 	semStart := clock.MonoNow()

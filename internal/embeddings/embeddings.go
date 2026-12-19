@@ -226,7 +226,16 @@ func (c *Client) Embed(ctx context.Context, texts []string, inputType InputType)
 	texts = c.truncate(texts, inputType)
 	started := clock.MonoNow()
 	var tokens atomic.Int64
-	vecs, err := c.encode(ctx, texts, c.prefix(inputType), &tokens)
+	ectx := ctx
+	if c.Recorder != nil {
+		ectx = llm.WithRetriedAttempt(ctx, func(_ context.Context, err error, d time.Duration) {
+			c.Recorder.RecordEmbeddingCall(ctx, CallRecord{
+				Provider: c.ProviderName(), Model: c.Model(), Scope: ScopePrefix + string(inputType),
+				Texts: texts, InputCount: len(texts), Duration: d, Err: err,
+			})
+		})
+	}
+	vecs, err := c.encode(ectx, texts, c.prefix(inputType), &tokens)
 	if c.Recorder != nil {
 		c.Recorder.RecordEmbeddingCall(ctx, CallRecord{
 			Provider: c.ProviderName(), Model: c.Model(), Scope: ScopePrefix + string(inputType),

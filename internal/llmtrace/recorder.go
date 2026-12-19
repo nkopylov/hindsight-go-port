@@ -81,11 +81,13 @@ type Recorder struct {
 	FlushInterval time.Duration
 	MaxRows       int
 
-	enabled  bool
-	oracle   bool
-	allowed  []string
-	excluded []string
-	maxChars int
+	enabled bool
+	oracle  bool
+	// metadataOnly (LLM_TRACE_DETAIL=metadata) keeps no prompt, reply, request details, tool names or error text.
+	metadataOnly bool
+	allowed      []string
+	excluded     []string
+	maxChars     int
 
 	mu             sync.Mutex
 	buffer         []bufferedRow
@@ -101,7 +103,7 @@ type Recorder struct {
 func NewRecorder(s *config.StaticConfig, p func() *pool.Pool, names fq.Names, clk clock.Clock) *Recorder {
 	return &Recorder{
 		Pool: p, Names: names, Clock: clk, FlushInterval: defaultInterval, MaxRows: defaultMaxRows,
-		enabled: s.LLMTraceEnabled, oracle: s.DatabaseBackend == "oracle",
+		enabled: s.LLMTraceEnabled, oracle: s.DatabaseBackend == "oracle", metadataOnly: s.LLMTraceDetail == "metadata",
 		allowed: s.LLMTraceScopes, excluded: s.LLMTraceExcludeScopes, maxChars: s.LLMTraceMaxChars,
 		written: map[string]*list.Element{}, writtenOrder: list.New(),
 	}
@@ -194,6 +196,17 @@ func ErrorText(err error) string {
 	return "Exception: " + err.Error()
 }
 
+// errorClass is the Python class ErrorText names.
+func errorClass(err error) string {
+	var c llm.PyClasser
+	if errors.As(err, &c) {
+		if _, ok := c.(error); ok {
+			return c.PyClass()
+		}
+	}
+	return "Exception"
+}
+
 func (r *Recorder) record(ctx context.Context, c llm.CallRecord, inputCount *int, structured any) {
 	if !r.IsEnabled(c.Scope) {
 		return
@@ -213,14 +226,17 @@ func (r *Recorder) record(ctx context.Context, c llm.CallRecord, inputCount *int
 			metadata.Set(k, v)
 		}
 	}
+	if op := llm.BackgroundOperationFrom(ctx); op != "" {
+		metadata.Set("operation_id", op)
+	}
 	info := pyjson.NewOrderedMap()
-	if req := llm.RequestParamsFrom(ctx); req != nil && req.Len() > 0 {
+	if req := llm.RequestParamsFrom(ctx); req != nil && req.Len() > 0 && !r.metadataOnly {
 		info.Set("request", req)
 	}
 	if c.FinishReason != "" {
 		info.Set("finish_reason", c.FinishReason)
 	}
-	if len(c.ToolCalls) > 0 {
+	if len(c.ToolCalls) > 0 && !r.metadataOnly {
 		names := make([]any, len(c.ToolCalls))
 		for i, t := range c.ToolCalls {
 			names[i] = t.Name
@@ -254,17 +270,23 @@ func (r *Recorder) record(ctx context.Context, c llm.CallRecord, inputCount *int
 	}
 	span := r.newUUID().String()
 	rec.spanID = &span
-	if structured != nil {
-		rec.input = structured
-	} else {
-		rec.input = messagesValue(c.Messages)
-	}
 	if c.Err != nil {
 		rec.status = "error"
-		e := ErrorText(c.Err)
+		e := errorClass(c.Err)
+		if !r.metadataOnly {
+			e = ErrorText(c.Err)
+		}
 		rec.err = &e
-	} else {
-		rec.output = c.ResponseContent
+	}
+	if !r.metadataOnly {
+		if structured != nil {
+			rec.input = structured
+		} else {
+			rec.input = messagesValue(c.Messages)
+		}
+		if c.Err == nil {
+			rec.output = c.ResponseContent
+		}
 	}
 	r.buffer1(r.Names.Schema(ctx), rec)
 }

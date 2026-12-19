@@ -6,13 +6,18 @@ import (
 
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/llm/jsonparse"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
+	"github.com/nkopylov/hindsight-go-port/internal/worker/pyerrors"
 )
 
 // Helpers the other provider implementations share.
 
 // StripCodeFences is the JSON text of a reply that may wrap it in a markdown fence or prose.
 func StripCodeFences(content string) string { return stripCodeFences(content) }
+
+// CompactJSON is json.dumps(v, separators=(",", ":"), ensure_ascii=False).
+func CompactJSON(v any) string { return compact(v) }
 
 // SpanText is a result as the trace records it.
 func SpanText(v any) string { return spanText(v) }
@@ -29,23 +34,49 @@ func JSONObject(raw config.JSON) (*pyjson.OrderedMap, error) { return jsonObject
 // HeaderList is a configured JSON object of headers as name-value pairs.
 func HeaderList(raw config.JSON) ([][2]string, error) { return headerList(raw) }
 
-// OpencodeSession is the x-opencode-session value of a request to an opencode.ai base URL.
-func OpencodeSession(ctx context.Context, base string, messages []any) (string, bool) {
-	if !hostMatches(hostname(base), "opencode.ai") {
+// OpencodeSession is the x-opencode-session value of a request to an opencode.ai base URL or one
+// on a configured gateway domain.
+func OpencodeSession(ctx context.Context, base string, domains []string, messages []any) (string, bool) {
+	if !isOpencodeHost(base, domains) {
 		return "", false
 	}
 	return affinityID(ctx, messages)
 }
 
-// Validated is value as p's response model, unless validation is skipped or the format has none.
+// Validated is value as p's response model (llm.ValidateReply), unless validation is skipped or
+// the format has none.
 func Validated(p llm.CallParams, value any) (any, error) {
 	if p.SkipValidation {
 		return value, nil
 	}
 	if m, ok := p.ResponseFormat.(Model); ok {
-		return m.Validate(value)
+		return llm.ValidateReply(m, value)
 	}
 	return value, nil
+}
+
+// ParseJSONReply is a structured reply decoded and validated: the fenced or outermost JSON of
+// content parsed strictly, else, for a complete generation only, repaired with jsonparse.Parse. A
+// repaired reply that fails the schema is a JSONDecodeError, so the caller retries it; strict JSON
+// that fails the schema keeps its ValidationError.
+func ParseJSONReply(content string, p llm.CallParams, complete bool) (any, error) {
+	text := stripCodeFences(content)
+	data, err := pyjson.LoadsString(text)
+	if err == nil {
+		return Validated(p, data)
+	}
+	if !isDecodeError(err) || !complete {
+		return nil, classed(err)
+	}
+	if data, err = jsonparse.Parse(text); err != nil {
+		return nil, classed(err)
+	}
+	result, err := Validated(p, data)
+	var ve *pyerrors.ValidationError
+	if errors.As(err, &ve) {
+		return nil, classed(&pyjson.DecodeError{Msg: "repaired reply does not fit the schema: " + ve.Error(), Lineno: 1, Colno: 1})
+	}
+	return result, err
 }
 
 // PyError is an exception of the Python class class with message msg.

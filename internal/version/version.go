@@ -2,7 +2,7 @@
 package version
 
 // API is the version /version, /health/live and the user agent report.
-const API = "1.3.0"
+const API = "1.3.3"
 
 // Build is the port's own release, set at link time with -X; source builds report "dev".
 var Build = "dev"

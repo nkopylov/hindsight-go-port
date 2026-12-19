@@ -14,6 +14,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/clock"
 	"github.com/nkopylov/hindsight-go-port/internal/config"
 	"github.com/nkopylov/hindsight-go-port/internal/llm"
+	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/rerank/cohere"
 	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
@@ -137,7 +138,13 @@ func newMember(s *config.StaticConfig, c config.RerankMember, enableReranking bo
 			keyEnv += ", HINDSIGHT_API_OPENROUTER_API_KEY, or HINDSIGHT_API_LLM_API_KEY"
 		}
 		client = func(k string) *cohere.Client {
-			return cohere.New(k, c.OpenrouterModel, c.OpenrouterBaseURL, seconds(c.OpenrouterTimeout), false)
+			cl := cohere.New(k, c.OpenrouterModel, c.OpenrouterBaseURL, seconds(c.OpenrouterTimeout), false)
+			if extra, err := pyjson.Loads(c.OpenrouterExtraBody); err == nil {
+				if m, ok := extra.(*pyjson.OrderedMap); ok && m.Len() > 0 {
+					cl.ExtraBody = m
+				}
+			}
+			return cl
 		}
 	case "zeroentropy":
 		base := deref(c.ZeroentropyBaseURL)
