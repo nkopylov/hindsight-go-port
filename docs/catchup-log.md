@@ -363,6 +363,33 @@ Ported:
 Not ported as tests: upstream `test_memories_timeseries_counts_every_row_in_the_window` needs retain and
 consolidation with an LLM. The stats corpus covers the summary instead (19 cases, all equal to Python).
 
+### L5: MCP
+
+The catalogue follows 1.3.3: 44 tools on `/mcp/` and 41 on `/mcp/{bank}/`. The three session tools are
+listed here; their bodies are L6's. The tools-list goldens and the edge-case corpus
+(`tools/mcpcapture/edge_cases.py`) are recorded on 1.3.3. The 12 initialize goldens stay at 1.3.0 until
+the version bump.
+
+Ported:
+
+- `search_mental_models`, over the same search as `GET mental-models/search` (`9d94be480`).
+- `update_document`, destructive, over `documents.Service.Update` (`4e8166c42`).
+- `observation_scopes` on `retain` and `sync_retain`, on the item only when given (`4e8166c42`).
+- MCP recall shows the fact dates in the bank's `default_timezone`; HTTP recall stays UTC (`4e8166c42`).
+- MCP recall sends each context once, in `contexts`, and a fact names it by `context_ref` (`fd1d0a5c6`).
+- `/mcp/{bank}/` `initialize` carries the bank's `mcp_server_instructions` again (`f964e8428`, H-ST1).
+- A legacy static-token 401 carries `WWW-Authenticate` (`10dbdc474`).
+- `min_scores` on `search_pages` and `search_mental_models` is validated but not applied (`e06ec7614`,
+  DV-M1; the engine side is L4's).
+
+mcpdiff (both profiles): 25 of the 1.3.0 corpus's calls differ per mode, down from 43. The recall
+`contexts` differences are gone. What is left belongs to other lanes: `proof_count` (L3), reflect
+`abstained` and prompt token counts (L4), `search_pages` `scores` (L4), the empty-query recall and two
+temporal recalls (engine), and `llm_requests` token counts in the dump. Of the 15 new calls for the new
+tools and arguments, 11 are equal; the four searches with hits differ only on `scores` (L4).
+
+Agent-days: 1. New deviation rows: DV-M1.
+
 ## v1.3.0..47831d5, 2026-12-15 (rehearsal, P6.20)
 
 A triage rehearsal on a real range. Nothing was ported. `47831d5` is upstream `main`, not a release: no tag
