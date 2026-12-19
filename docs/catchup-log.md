@@ -351,7 +351,8 @@ Branch `sync/l5-llm`. Ported: 8d2fd7d0b (default model `gpt-6-luna`), the versio
 `operation_id`; the filter matches its child operations), 385cf0266 (`LLM_TRACE_DETAIL=metadata`), 556ba98f8 for
 embeddings and rerankers (one row per retried attempt), dc5905d35 (OpenRouter rerank extra body, DV-L5B), and
 the provider commits e5f2b5e16, 9fda87c69, d4d825b55, cef0e155e, ed466f937, bef849030, f31d0d5b5,
-a7a8c628d and the provider side of 556ba98f8.
+a7a8c628d and the provider side of 556ba98f8. f8d9915d1 (Ollama native images) is not ported (DV-L5C).
+Gemini calls `/v1beta`; `harness/fakellm` and the replay proxy accept that path.
 
 D-5: `HINDSIGHT_API_{RETAIN,REFLECT,CONSOLIDATION,MENTAL_MODEL_REFRESH}_LLM_*` no longer refuse startup.
 `providers.ForOperation` builds each operation's settings as `MemoryEngine` does; they are static env, not bank
