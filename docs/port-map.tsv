@@ -2722,3 +2722,8 @@ internal/pages.Service.SearchMentalModels	engine/memory_engine.py:22493	L5
 internal/pages.Service.hybridSearch	engine/memory_engine.py:22517	L5
 internal/httpapi/handlers.pageRoutes.searchMentalModels	api/http.py:6962	L5
 internal/httpapi/middleware.monitored	api/disconnect.py:52	L5
+internal/config.parser.customQueryAnalyzer	config.py:2974	L6
+internal/config.parser.customDecisionModelMaxQuestions	config.py:6011	L6
+internal/config.parser.customRetainChunking	config.py:2942	L6
+internal/config.parser.customReflectMaxContextTokens	config.py:6568	L6
+internal/configresolver.validateRetainChunking	config_resolver.py:1059	L6

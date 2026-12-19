@@ -8,530 +8,550 @@ var _ = math.Inf
 
 // StaticConfig holds the server-level fields: everything outside the configurable set.
 type StaticConfig struct {
-	DatabaseBackend                           string         `py:"database_backend"`
-	DatabaseURL                               string         `py:"database_url"`
-	ReadDatabaseURL                           *string        `py:"read_database_url"`
-	ReadDBPoolMinSize                         int            `py:"read_db_pool_min_size"`
-	ReadDBPoolMaxSize                         int            `py:"read_db_pool_max_size"`
-	MigrationDatabaseURL                      *string        `py:"migration_database_url"`
-	DatabaseConnectHook                       *string        `py:"database_connect_hook"`
-	DatabaseSchema                            string         `py:"database_schema"`
-	VectorExtension                           string         `py:"vector_extension"`
-	AnnIterativeScan                          bool           `py:"ann_iterative_scan"`
-	AnnMaxScanTuples                          int            `py:"ann_max_scan_tuples"`
-	TextSearchExtension                       string         `py:"text_search_extension"`
-	TextSearchExtensionNativeLanguage         string         `py:"text_search_extension_native_language"`
-	TextSearchExtensionPgSearchTokenizer      string         `py:"text_search_extension_pg_search_tokenizer"`
-	TextSearchExtensionPgSearchFunctionSchema string         `py:"text_search_extension_pg_search_function_schema"`
-	QueryAnalyzerLanguages                    *[]string      `py:"query_analyzer_languages"`
-	LLMOutputLanguage                         *string        `py:"llm_output_language"`
-	LLMProvider                               string         `py:"llm_provider"`
-	LLMAPIKey                                 *string        `py:"llm_api_key"`
-	LLMModel                                  string         `py:"llm_model"`
-	LLMBaseURL                                *string        `py:"llm_base_url"`
-	LLMMaxConcurrent                          int            `py:"llm_max_concurrent"`
-	LLMMaxRetries                             int            `py:"llm_max_retries"`
-	LLMInitialBackoff                         float64        `py:"llm_initial_backoff"`
-	LLMMaxBackoff                             float64        `py:"llm_max_backoff"`
-	LLMTimeout                                float64        `py:"llm_timeout"`
-	LLMConnectTimeout                         float64        `py:"llm_connect_timeout"`
-	LLMHTTPLogLevel                           string         `py:"llm_http_log_level"`
-	LLMReasoningEffort                        *string        `py:"llm_reasoning_effort"`
-	LLMGroqServiceTier                        string         `py:"llm_groq_service_tier"`
-	LLMOpenaiServiceTier                      *string        `py:"llm_openai_service_tier"`
-	LLMBedrockServiceTier                     *string        `py:"llm_bedrock_service_tier"`
-	LLMGeminiServiceTier                      *string        `py:"llm_gemini_service_tier"`
-	LLMExtraBody                              JSON           `py:"llm_extra_body"`
-	LLMDefaultHeaders                         JSON           `py:"llm_default_headers"`
-	LLMCacheAffinity                          *string        `py:"llm_cache_affinity"`
-	LLMStrictSchema                           bool           `py:"llm_strict_schema"`
-	LLMStrictSchemaRetain                     bool           `py:"llm_strict_schema_retain"`
-	LLMStrictSchemaReflect                    bool           `py:"llm_strict_schema_reflect"`
-	LLMStrictSchemaConsolidation              bool           `py:"llm_strict_schema_consolidation"`
-	LLMStrictSchemaReflectToolTurns           bool           `py:"llm_strict_schema_reflect_tool_turns"`
-	LLMSupportsStringPattern                  bool           `py:"llm_supports_string_pattern"`
-	LLMStructuredOutputInPrompt               bool           `py:"llm_structured_output_in_prompt"`
-	LLMSendBankAsUser                         bool           `py:"llm_send_bank_as_user"`
-	LLMVision                                 *bool          `py:"llm_vision"`
-	LLMLitellmPromptCache                     *bool          `py:"llm_litellm_prompt_cache"`
-	LLMOpenaiCompatibleJSONMode               *bool          `py:"llm_openai_compatible_json_mode"`
-	LLMOpenaiCompatibleEnforceSchema          bool           `py:"llm_openai_compatible_enforce_schema"`
-	RetainLLMOpenaiCompatibleJSONMode         *bool          `py:"retain_llm_openai_compatible_json_mode"`
-	LLMOllamaNumCtx                           *int           `py:"llm_ollama_num_ctx"`
-	LLMTemperatureVerification                *float64       `py:"llm_temperature_verification"`
-	LLMTemperatureRetain                      *float64       `py:"llm_temperature_retain"`
-	LLMTemperatureReflect                     *float64       `py:"llm_temperature_reflect"`
-	LLMTemperatureConsolidation               *float64       `py:"llm_temperature_consolidation"`
-	LLMTemperatureMentalModelRefresh          *float64       `py:"llm_temperature_mental_model_refresh"`
-	LLMCodexHome                              *string        `py:"llm_codex_home"`
-	LLMChatgptHome                            *string        `py:"llm_chatgpt_home"`
-	LLMClaudeCodeSettings                     *string        `py:"llm_claude_code_settings"`
-	LLMVertexaiProjectID                      *string        `py:"llm_vertexai_project_id"`
-	LLMVertexaiRegion                         string         `py:"llm_vertexai_region"`
-	LLMVertexaiServiceAccountKey              *string        `py:"llm_vertexai_service_account_key"`
-	LLMPromptCacheEnabled                     bool           `py:"llm_prompt_cache_enabled"`
-	LLMDebugDump4xx                           bool           `py:"llm_debug_dump_4xx"`
-	LlamacppModelPath                         *string        `py:"llamacpp_model_path"`
-	LlamacppGpuLayers                         int            `py:"llamacpp_gpu_layers"`
-	LlamacppContextSize                       int            `py:"llamacpp_context_size"`
-	LlamacppChatFormat                        *string        `py:"llamacpp_chat_format"`
-	LlamacppNoGrammar                         bool           `py:"llamacpp_no_grammar"`
-	LlamacppExtraArgs                         *string        `py:"llamacpp_extra_args"`
-	RetainLLMProvider                         *string        `py:"retain_llm_provider"`
-	RetainLLMAPIKey                           *string        `py:"retain_llm_api_key"`
-	RetainLLMModel                            *string        `py:"retain_llm_model"`
-	RetainLLMBaseURL                          *string        `py:"retain_llm_base_url"`
-	VLMProvider                               *string        `py:"vlm_provider"`
-	VLMAPIKey                                 *string        `py:"vlm_api_key"`
-	VLMModel                                  *string        `py:"vlm_model"`
-	VLMBaseURL                                *string        `py:"vlm_base_url"`
-	VLMReasoningEffort                        *string        `py:"vlm_reasoning_effort"`
-	VLMExtraBody                              JSON           `py:"vlm_extra_body"`
-	VLMCacheAffinity                          *string        `py:"vlm_cache_affinity"`
-	VLMTimeout                                *float64       `py:"vlm_timeout"`
-	VLMMaxRetries                             *int           `py:"vlm_max_retries"`
-	VLMInitialBackoff                         *float64       `py:"vlm_initial_backoff"`
-	VLMMaxBackoff                             *float64       `py:"vlm_max_backoff"`
-	FireworksAccountID                        *string        `py:"fireworks_account_id"`
-	FireworksBatchBaseURL                     string         `py:"fireworks_batch_base_url"`
-	FireworksBatchMaxWaitSeconds              int            `py:"fireworks_batch_max_wait_seconds"`
-	RetainLLMMaxConcurrent                    *int           `py:"retain_llm_max_concurrent"`
-	RetainLLMMaxRetries                       *int           `py:"retain_llm_max_retries"`
-	RetainLLMInitialBackoff                   *float64       `py:"retain_llm_initial_backoff"`
-	RetainLLMMaxBackoff                       *float64       `py:"retain_llm_max_backoff"`
-	RetainLLMTimeout                          *float64       `py:"retain_llm_timeout"`
-	RetainLLMReasoningEffort                  *string        `py:"retain_llm_reasoning_effort"`
-	RetainLLMExtraBody                        JSON           `py:"retain_llm_extra_body"`
-	RetainLLMCacheAffinity                    *string        `py:"retain_llm_cache_affinity"`
-	ReflectLLMProvider                        *string        `py:"reflect_llm_provider"`
-	ReflectLLMAPIKey                          *string        `py:"reflect_llm_api_key"`
-	ReflectLLMModel                           *string        `py:"reflect_llm_model"`
-	ReflectLLMBaseURL                         *string        `py:"reflect_llm_base_url"`
-	ReflectLLMMaxConcurrent                   *int           `py:"reflect_llm_max_concurrent"`
-	ReflectLLMMaxRetries                      *int           `py:"reflect_llm_max_retries"`
-	ReflectLLMInitialBackoff                  *float64       `py:"reflect_llm_initial_backoff"`
-	ReflectLLMMaxBackoff                      *float64       `py:"reflect_llm_max_backoff"`
-	ReflectLLMTimeout                         *float64       `py:"reflect_llm_timeout"`
-	ReflectLLMReasoningEffort                 *string        `py:"reflect_llm_reasoning_effort"`
-	ReflectLLMExtraBody                       JSON           `py:"reflect_llm_extra_body"`
-	ReflectLLMCacheAffinity                   *string        `py:"reflect_llm_cache_affinity"`
-	ConsolidationLLMProvider                  *string        `py:"consolidation_llm_provider"`
-	ConsolidationLLMAPIKey                    *string        `py:"consolidation_llm_api_key"`
-	ConsolidationLLMModel                     *string        `py:"consolidation_llm_model"`
-	ConsolidationLLMBaseURL                   *string        `py:"consolidation_llm_base_url"`
-	ConsolidationLLMMaxConcurrent             *int           `py:"consolidation_llm_max_concurrent"`
-	ConsolidationLLMMaxRetries                *int           `py:"consolidation_llm_max_retries"`
-	ConsolidationLLMInitialBackoff            *float64       `py:"consolidation_llm_initial_backoff"`
-	ConsolidationLLMMaxBackoff                *float64       `py:"consolidation_llm_max_backoff"`
-	ConsolidationLLMTimeout                   *float64       `py:"consolidation_llm_timeout"`
-	ConsolidationLLMReasoningEffort           *string        `py:"consolidation_llm_reasoning_effort"`
-	ConsolidationLLMExtraBody                 JSON           `py:"consolidation_llm_extra_body"`
-	ConsolidationLLMCacheAffinity             *string        `py:"consolidation_llm_cache_affinity"`
-	MentalModelRefreshLLMProvider             *string        `py:"mental_model_refresh_llm_provider"`
-	MentalModelRefreshLLMAPIKey               *string        `py:"mental_model_refresh_llm_api_key"`
-	MentalModelRefreshLLMModel                *string        `py:"mental_model_refresh_llm_model"`
-	MentalModelRefreshLLMBaseURL              *string        `py:"mental_model_refresh_llm_base_url"`
-	MentalModelRefreshLLMMaxConcurrent        *int           `py:"mental_model_refresh_llm_max_concurrent"`
-	MentalModelRefreshLLMMaxRetries           *int           `py:"mental_model_refresh_llm_max_retries"`
-	MentalModelRefreshLLMInitialBackoff       *float64       `py:"mental_model_refresh_llm_initial_backoff"`
-	MentalModelRefreshLLMMaxBackoff           *float64       `py:"mental_model_refresh_llm_max_backoff"`
-	MentalModelRefreshLLMTimeout              *float64       `py:"mental_model_refresh_llm_timeout"`
-	MentalModelRefreshLLMReasoningEffort      *string        `py:"mental_model_refresh_llm_reasoning_effort"`
-	MentalModelRefreshLLMExtraBody            JSON           `py:"mental_model_refresh_llm_extra_body"`
-	MentalModelRefreshLLMCacheAffinity        *string        `py:"mental_model_refresh_llm_cache_affinity"`
-	EmbeddingsProvider                        string         `py:"embeddings_provider"`
-	EmbeddingsMaxInputTokens                  *int           `py:"embeddings_max_input_tokens"`
-	EmbeddingsLocalModel                      string         `py:"embeddings_local_model"`
-	EmbeddingsLocalForceCpu                   bool           `py:"embeddings_local_force_cpu"`
-	EmbeddingsLocalTrustRemoteCode            bool           `py:"embeddings_local_trust_remote_code"`
-	EmbeddingsLocalMaxConcurrent              int            `py:"embeddings_local_max_concurrent"`
-	EmbeddingsOnnxModelID                     string         `py:"embeddings_onnx_model_id"`
-	EmbeddingsOnnxModelPath                   *string        `py:"embeddings_onnx_model_path"`
-	EmbeddingsOnnxTokenizerNameOrPath         *string        `py:"embeddings_onnx_tokenizer_name_or_path"`
-	EmbeddingsOnnxFile                        string         `py:"embeddings_onnx_file"`
-	EmbeddingsOnnxDimensions                  *int           `py:"embeddings_onnx_dimensions"`
-	EmbeddingsOnnxMaxTokens                   int            `py:"embeddings_onnx_max_tokens"`
-	EmbeddingsOnnxPooling                     string         `py:"embeddings_onnx_pooling"`
-	EmbeddingsOnnxNormalize                   bool           `py:"embeddings_onnx_normalize"`
-	EmbeddingsOnnxQueryPrefix                 string         `py:"embeddings_onnx_query_prefix"`
-	EmbeddingsOnnxPassagePrefix               string         `py:"embeddings_onnx_passage_prefix"`
-	EmbeddingsOnnxOutputName                  *string        `py:"embeddings_onnx_output_name"`
-	EmbeddingsOnnxBatchSize                   int            `py:"embeddings_onnx_batch_size"`
-	EmbeddingsOnnxCpuMemArena                 bool           `py:"embeddings_onnx_cpu_mem_arena"`
-	EmbeddingsOnnxDevice                      string         `py:"embeddings_onnx_device"`
-	EmbeddingsOnnxCudaDeviceID                int            `py:"embeddings_onnx_cuda_device_id"`
-	EmbeddingsTeiURL                          *string        `py:"embeddings_tei_url"`
-	EmbeddingsOpenaiAPIKey                    *string        `py:"embeddings_openai_api_key"`
-	EmbeddingsOpenaiModel                     string         `py:"embeddings_openai_model"`
-	EmbeddingsOpenaiBaseURL                   *string        `py:"embeddings_openai_base_url"`
-	EmbeddingsOpenaiBatchSize                 int            `py:"embeddings_openai_batch_size"`
-	EmbeddingsTeiBatchSize                    int            `py:"embeddings_tei_batch_size"`
-	EmbeddingsMaxConcurrentRequests           int            `py:"embeddings_max_concurrent_requests"`
-	EmbeddingsOpenaiDimensions                *int           `py:"embeddings_openai_dimensions"`
-	EmbeddingsOpenaiExtraBody                 JSON           `py:"embeddings_openai_extra_body"`
-	EmbeddingsQueryPrefix                     string         `py:"embeddings_query_prefix"`
-	EmbeddingsPassagePrefix                   string         `py:"embeddings_passage_prefix"`
-	EmbeddingsMaxRetries                      int            `py:"embeddings_max_retries"`
-	EmbeddingsInitialBackoff                  float64        `py:"embeddings_initial_backoff"`
-	EmbeddingsMaxBackoff                      float64        `py:"embeddings_max_backoff"`
-	EmbeddingsRetryBudget                     float64        `py:"embeddings_retry_budget"`
-	RerankerMaxRetries                        int            `py:"reranker_max_retries"`
-	RerankerInitialBackoff                    float64        `py:"reranker_initial_backoff"`
-	RerankerMaxBackoff                        float64        `py:"reranker_max_backoff"`
-	RerankerRetryBudget                       float64        `py:"reranker_retry_budget"`
-	EmbeddingsCohereAPIKey                    *string        `py:"embeddings_cohere_api_key"`
-	EmbeddingsCohereModel                     string         `py:"embeddings_cohere_model"`
-	EmbeddingsCohereBaseURL                   *string        `py:"embeddings_cohere_base_url"`
-	EmbeddingsOpenrouterAPIKey                *string        `py:"embeddings_openrouter_api_key"`
-	EmbeddingsOpenrouterModel                 string         `py:"embeddings_openrouter_model"`
-	EmbeddingsRequestyAPIKey                  *string        `py:"embeddings_requesty_api_key"`
-	EmbeddingsRequestyModel                   string         `py:"embeddings_requesty_model"`
-	EmbeddingsZeroentropyAPIKey               *string        `py:"embeddings_zeroentropy_api_key"`
-	EmbeddingsZeroentropyModel                string         `py:"embeddings_zeroentropy_model"`
-	EmbeddingsZeroentropyBaseURL              string         `py:"embeddings_zeroentropy_base_url"`
-	EmbeddingsZeroentropyDimensions           int            `py:"embeddings_zeroentropy_dimensions"`
-	EmbeddingsZeroentropyEncodingFormat       string         `py:"embeddings_zeroentropy_encoding_format"`
-	EmbeddingsZeroentropyLatency              *string        `py:"embeddings_zeroentropy_latency"`
-	EmbeddingsZeroentropyBatchSize            int            `py:"embeddings_zeroentropy_batch_size"`
-	EmbeddingsNvidiaAPIKey                    *string        `py:"embeddings_nvidia_api_key"`
-	EmbeddingsNvidiaModel                     string         `py:"embeddings_nvidia_model"`
-	EmbeddingsNvidiaBaseURL                   string         `py:"embeddings_nvidia_base_url"`
-	EmbeddingsNvidiaDimensions                int            `py:"embeddings_nvidia_dimensions"`
-	EmbeddingsNvidiaBatchSize                 int            `py:"embeddings_nvidia_batch_size"`
-	EmbeddingsLitellmAPIBase                  string         `py:"embeddings_litellm_api_base"`
-	EmbeddingsLitellmAPIKey                   *string        `py:"embeddings_litellm_api_key"`
-	EmbeddingsLitellmModel                    string         `py:"embeddings_litellm_model"`
-	EmbeddingsLitellmDimensions               *int           `py:"embeddings_litellm_dimensions"`
-	EmbeddingsLitellmSdkAPIKey                *string        `py:"embeddings_litellm_sdk_api_key"`
-	EmbeddingsLitellmSdkModel                 string         `py:"embeddings_litellm_sdk_model"`
-	EmbeddingsLitellmSdkModelID               *string        `py:"embeddings_litellm_sdk_model_id"`
-	EmbeddingsLitellmSdkAPIBase               *string        `py:"embeddings_litellm_sdk_api_base"`
-	EmbeddingsLitellmSdkEncodingFormat        *string        `py:"embeddings_litellm_sdk_encoding_format"`
-	EmbeddingsGeminiAPIKey                    *string        `py:"embeddings_gemini_api_key"`
-	EmbeddingsGeminiModel                     string         `py:"embeddings_gemini_model"`
-	EmbeddingsGeminiOutputDimensionality      *int           `py:"embeddings_gemini_output_dimensionality"`
-	EmbeddingsGeminiForceIpv4                 bool           `py:"embeddings_gemini_force_ipv4"`
-	EmbeddingsGeminiBatchSize                 int            `py:"embeddings_gemini_batch_size"`
-	EmbeddingsVertexaiProjectID               *string        `py:"embeddings_vertexai_project_id"`
-	EmbeddingsVertexaiRegion                  *string        `py:"embeddings_vertexai_region"`
-	EmbeddingsVertexaiServiceAccountKey       *string        `py:"embeddings_vertexai_service_account_key"`
-	RerankerProvider                          string         `py:"reranker_provider"`
-	RerankerMaxTokensPerCandidate             *int           `py:"reranker_max_tokens_per_candidate"`
-	RerankerSendBankAsHeader                  bool           `py:"reranker_send_bank_as_header"`
-	RerankerLocalModel                        string         `py:"reranker_local_model"`
-	RerankerLocalForceCpu                     bool           `py:"reranker_local_force_cpu"`
-	RerankerLocalMaxConcurrent                int            `py:"reranker_local_max_concurrent"`
-	RerankerLocalTrustRemoteCode              bool           `py:"reranker_local_trust_remote_code"`
-	RerankerLocalFp16                         bool           `py:"reranker_local_fp16"`
-	RerankerLocalBucketBatching               bool           `py:"reranker_local_bucket_batching"`
-	RerankerLocalBatchSize                    int            `py:"reranker_local_batch_size"`
-	RerankerLocalTimeout                      float64        `py:"reranker_local_timeout"`
-	RerankerTeiURL                            *string        `py:"reranker_tei_url"`
-	RerankerTeiBatchSize                      int            `py:"reranker_tei_batch_size"`
-	RerankerTeiMaxConcurrent                  int            `py:"reranker_tei_max_concurrent"`
-	RerankerTeiHTTPTimeout                    float64        `py:"reranker_tei_http_timeout"`
-	RerankerMaxCandidates                     int            `py:"reranker_max_candidates"`
-	RerankerMaxCandidatesLow                  int            `py:"reranker_max_candidates_low"`
-	RerankerMaxCandidatesMid                  int            `py:"reranker_max_candidates_mid"`
-	RerankerMaxCandidatesHigh                 int            `py:"reranker_max_candidates_high"`
-	SemanticMinSimilarity                     float64        `py:"semantic_min_similarity"`
-	GraphSeedMinSimilarity                    float64        `py:"graph_seed_min_similarity"`
-	TemporalSemanticMinSimilarity             float64        `py:"temporal_semantic_min_similarity"`
-	SemanticLinkMinSimilarity                 float64        `py:"semantic_link_min_similarity"`
-	Bm25MinScore                              float64        `py:"bm25_min_score"`
-	Bm25MaxQueryTerms                         int            `py:"bm25_max_query_terms"`
-	Bm25SelectiveTerms                        bool           `py:"bm25_selective_terms"`
-	RecallMaxCandidatesPerSource              int            `py:"recall_max_candidates_per_source"`
-	RecallStrategyBoosts                      JSON           `py:"recall_strategy_boosts"`
-	RecencyDecayFunction                      string         `py:"recency_decay_function"`
-	RecencyDecayLinearWindowDays              float64        `py:"recency_decay_linear_window_days"`
-	RecencyDecayHalflifeDays                  float64        `py:"recency_decay_halflife_days"`
-	RecencyAlpha                              float64        `py:"recency_alpha"`
-	RerankerCohereAPIKey                      *string        `py:"reranker_cohere_api_key"`
-	RerankerCohereModel                       string         `py:"reranker_cohere_model"`
-	RerankerCohereBaseURL                     *string        `py:"reranker_cohere_base_url"`
-	RerankerCohereTimeout                     float64        `py:"reranker_cohere_timeout"`
-	RerankerCohereMaxConcurrent               int            `py:"reranker_cohere_max_concurrent"`
-	RerankerOpenrouterAPIKey                  *string        `py:"reranker_openrouter_api_key"`
-	RerankerOpenrouterModel                   string         `py:"reranker_openrouter_model"`
-	RerankerOpenrouterBaseURL                 string         `py:"reranker_openrouter_base_url"`
-	RerankerOpenrouterTimeout                 float64        `py:"reranker_openrouter_timeout"`
-	RerankerLitellmAPIBase                    string         `py:"reranker_litellm_api_base"`
-	RerankerLitellmAPIKey                     *string        `py:"reranker_litellm_api_key"`
-	RerankerLitellmModel                      string         `py:"reranker_litellm_model"`
-	RerankerLitellmTimeout                    float64        `py:"reranker_litellm_timeout"`
-	RerankerLitellmSdkAPIKey                  *string        `py:"reranker_litellm_sdk_api_key"`
-	RerankerLitellmSdkModel                   string         `py:"reranker_litellm_sdk_model"`
-	RerankerLitellmSdkAPIBase                 *string        `py:"reranker_litellm_sdk_api_base"`
-	RerankerLitellmSdkTimeout                 float64        `py:"reranker_litellm_sdk_timeout"`
-	RerankerZeroentropyAPIKey                 *string        `py:"reranker_zeroentropy_api_key"`
-	RerankerZeroentropyModel                  string         `py:"reranker_zeroentropy_model"`
-	RerankerZeroentropyBaseURL                *string        `py:"reranker_zeroentropy_base_url"`
-	RerankerZeroentropyTimeout                float64        `py:"reranker_zeroentropy_timeout"`
-	RerankerSiliconflowAPIKey                 *string        `py:"reranker_siliconflow_api_key"`
-	RerankerSiliconflowModel                  string         `py:"reranker_siliconflow_model"`
-	RerankerSiliconflowBaseURL                string         `py:"reranker_siliconflow_base_url"`
-	RerankerSiliconflowTimeout                float64        `py:"reranker_siliconflow_timeout"`
-	RerankerNvidiaAPIKey                      *string        `py:"reranker_nvidia_api_key"`
-	RerankerNvidiaModel                       string         `py:"reranker_nvidia_model"`
-	RerankerNvidiaBaseURL                     string         `py:"reranker_nvidia_base_url"`
-	RerankerNvidiaTimeout                     float64        `py:"reranker_nvidia_timeout"`
-	RerankerNvidiaBatchSize                   int            `py:"reranker_nvidia_batch_size"`
-	RerankerNvidiaMaxConcurrent               int            `py:"reranker_nvidia_max_concurrent"`
-	RerankerTypesafeAPIKey                    *string        `py:"reranker_typesafe_api_key"`
-	RerankerHindsightAPIKey                   *string        `py:"reranker_hindsight_api_key"`
-	EmbeddingsHindsightAPIKey                 *string        `py:"embeddings_hindsight_api_key"`
-	RerankerTypesafeModel                     string         `py:"reranker_typesafe_model"`
-	RerankerTypesafeBaseURL                   string         `py:"reranker_typesafe_base_url"`
-	RerankerTypesafeTimeout                   float64        `py:"reranker_typesafe_timeout"`
-	RerankerTypesafePruneCandidates           bool           `py:"reranker_typesafe_prune_candidates"`
-	RerankerAlibabaAPIKey                     *string        `py:"reranker_alibaba_api_key"`
-	RerankerAlibabaModel                      string         `py:"reranker_alibaba_model"`
-	RerankerAlibabaTimeout                    float64        `py:"reranker_alibaba_timeout"`
-	RerankerGoogleModel                       string         `py:"reranker_google_model"`
-	RerankerGoogleProjectID                   *string        `py:"reranker_google_project_id"`
-	RerankerGoogleServiceAccountKey           *string        `py:"reranker_google_service_account_key"`
-	RerankerGoogleTimeout                     float64        `py:"reranker_google_timeout"`
-	RerankerMembers                           []RerankMember `py:"reranker_members"`
-	DecisionModelProvider                     string         `py:"decision_model_provider"`
-	DecisionModelAPIKey                       *string        `py:"decision_model_api_key"`
-	DecisionModelModel                        *string        `py:"decision_model_model"`
-	DecisionModelBaseURL                      *string        `py:"decision_model_base_url"`
-	DecisionModelTimeout                      float64        `py:"decision_model_timeout"`
-	DecisionModelMaxConcurrent                int            `py:"decision_model_max_concurrent"`
-	DecisionModelMaxRequestTokens             *int           `py:"decision_model_max_request_tokens"`
-	DecisionModelTokenizer                    *string        `py:"decision_model_tokenizer"`
-	DecisionModelVision                       bool           `py:"decision_model_vision"`
-	RecallDecisionModelProvider               *string        `py:"recall_decision_model_provider"`
-	RecallDecisionModelAPIKey                 *string        `py:"recall_decision_model_api_key"`
-	RecallDecisionModelModel                  *string        `py:"recall_decision_model_model"`
-	RecallDecisionModelBaseURL                *string        `py:"recall_decision_model_base_url"`
-	ReflectDecisionModelProvider              *string        `py:"reflect_decision_model_provider"`
-	ReflectDecisionModelAPIKey                *string        `py:"reflect_decision_model_api_key"`
-	ReflectDecisionModelModel                 *string        `py:"reflect_decision_model_model"`
-	ReflectDecisionModelBaseURL               *string        `py:"reflect_decision_model_base_url"`
-	ConsolidationDecisionModelProvider        *string        `py:"consolidation_decision_model_provider"`
-	ConsolidationDecisionModelAPIKey          *string        `py:"consolidation_decision_model_api_key"`
-	ConsolidationDecisionModelModel           *string        `py:"consolidation_decision_model_model"`
-	ConsolidationDecisionModelBaseURL         *string        `py:"consolidation_decision_model_base_url"`
-	RecallDecisionModelFallback               bool           `py:"recall_decision_model_fallback"`
-	Host                                      *string        `py:"host"`
-	Port                                      int            `py:"port"`
-	BasePath                                  string         `py:"base_path"`
-	LogLevel                                  string         `py:"log_level"`
-	Workers                                   int            `py:"workers"`
-	AccessLog                                 bool           `py:"access_log"`
-	DaemonLog                                 *string        `py:"daemon_log"`
-	Profile                                   *string        `py:"profile"`
-	MCPAuthToken                              *string        `py:"mcp_auth_token"`
-	FileStorageExtension                      *string        `py:"file_storage_extension"`
-	BackpressureDeferSeconds                  int            `py:"backpressure_defer_seconds"`
-	XaiOauthTokenPath                         *string        `py:"xai_oauth_token_path"`
-	XaiOauthClientID                          string         `py:"xai_oauth_client_id"`
-	XaiOauthScope                             string         `py:"xai_oauth_scope"`
-	XaiOauthRefreshTimeoutSeconds             float64        `py:"xai_oauth_refresh_timeout_seconds"`
-	XaiOauthRefreshSkewSeconds                float64        `py:"xai_oauth_refresh_skew_seconds"`
-	XaiOauthBaseURL                           *string        `py:"xai_oauth_base_url"`
-	XaiOauthDebugHeaders                      bool           `py:"xai_oauth_debug_headers"`
-	LogFormat                                 string         `py:"log_format"`
-	LogJSONFields                             *[]string      `py:"log_json_fields"`
-	MCPEnabled                                bool           `py:"mcp_enabled"`
-	MCPStateless                              bool           `py:"mcp_stateless"`
-	MCPInstructions                           *string        `py:"mcp_instructions"`
-	EnableBankLLMHealth                       bool           `py:"enable_bank_llm_health"`
-	EnableBankConfigAPI                       bool           `py:"enable_bank_config_api"`
-	EnableDryRunExtract                       bool           `py:"enable_dry_run_extract"`
-	DefaultBankTemplate                       JSON           `py:"default_bank_template"`
-	TokenizerEncoding                         string         `py:"tokenizer_encoding"`
-	GraphRetriever                            string         `py:"graph_retriever"`
-	RecallMaxConcurrent                       int            `py:"recall_max_concurrent"`
-	AdmissionRecallMaxInFlight                int            `py:"admission_recall_max_in_flight"`
-	AdmissionRecallMaxWaitSeconds             float64        `py:"admission_recall_max_wait_seconds"`
-	AdmissionReflectMaxInFlight               int            `py:"admission_reflect_max_in_flight"`
-	AdmissionReflectMaxWaitSeconds            float64        `py:"admission_reflect_max_wait_seconds"`
-	AdmissionRetainMaxInFlight                int            `py:"admission_retain_max_in_flight"`
-	AdmissionRetainMaxWaitSeconds             float64        `py:"admission_retain_max_wait_seconds"`
-	AdmissionKBSearchMaxInFlight              int            `py:"admission_kb_search_max_in_flight"`
-	AdmissionKBSearchMaxWaitSeconds           float64        `py:"admission_kb_search_max_wait_seconds"`
-	RecallConnectionBudget                    int            `py:"recall_connection_budget"`
-	RecallMaxQueryTokens                      int            `py:"recall_max_query_tokens"`
-	RecallDiagnosticPhases                    bool           `py:"recall_diagnostic_phases"`
-	RecallTraceRerankerProvider               bool           `py:"recall_trace_reranker_provider"`
-	RecallPhaseSampleEvery                    int            `py:"recall_phase_sample_every"`
-	GzipMinSize                               int            `py:"gzip_min_size"`
-	LoopLagReportSeconds                      float64        `py:"loop_lag_report_seconds"`
-	LoopLagMetric                             bool           `py:"loop_lag_metric"`
-	MetricsWorkerLabel                        bool           `py:"metrics_worker_label"`
-	LinkExpansionPerEntityLimit               int            `py:"link_expansion_per_entity_limit"`
-	LinkExpansionTimeout                      float64        `py:"link_expansion_timeout"`
-	RetainBatchDocumentWrites                 bool           `py:"retain_batch_document_writes"`
-	BankInfoCacheTTLSeconds                   float64        `py:"bank_info_cache_ttl_seconds"`
-	BankInfoCacheMaxEntries                   int            `py:"bank_info_cache_max_entries"`
-	BankAliasCacheTTLSeconds                  float64        `py:"bank_alias_cache_ttl_seconds"`
-	BankAliasCacheMaxEntries                  int            `py:"bank_alias_cache_max_entries"`
-	BankStatsCacheTTLSeconds                  float64        `py:"bank_stats_cache_ttl_seconds"`
-	BankStatsCacheMaxEntries                  int            `py:"bank_stats_cache_max_entries"`
-	SkipLLMVerification                       bool           `py:"skip_llm_verification"`
-	RetainMaxCompletionTokens                 int            `py:"retain_max_completion_tokens"`
-	RetainExtractCausalLinks                  bool           `py:"retain_extract_causal_links"`
-	RetainOptionalFactDimensions              bool           `py:"retain_optional_fact_dimensions"`
-	RetainBatchTokens                         int            `py:"retain_batch_tokens"`
-	RetainEntityLookup                        string         `py:"retain_entity_lookup"`
-	RetainEntityResolutionBatchSize           int            `py:"retain_entity_resolution_batch_size"`
-	RetainEntityResolutionMaxCandidates       int            `py:"retain_entity_resolution_max_candidates"`
-	RetainBatchEnabled                        bool           `py:"retain_batch_enabled"`
-	RetainBatchPollIntervalSeconds            int            `py:"retain_batch_poll_interval_seconds"`
-	RetainMemoryBudgetMb                      int            `py:"retain_memory_budget_mb"`
-	RetainAttachmentMaxSizeMb                 int            `py:"retain_attachment_max_size_mb"`
-	RetainAttachmentMaxCount                  int            `py:"retain_attachment_max_count"`
-	FileStorageType                           string         `py:"file_storage_type"`
-	FileStorageS3Bucket                       *string        `py:"file_storage_s3_bucket"`
-	FileStorageS3Region                       *string        `py:"file_storage_s3_region"`
-	FileStorageS3Endpoint                     *string        `py:"file_storage_s3_endpoint"`
-	FileStorageS3AccessKeyID                  *string        `py:"file_storage_s3_access_key_id"`
-	FileStorageS3SecretAccessKey              *string        `py:"file_storage_s3_secret_access_key"`
-	FileStorageGcsBucket                      *string        `py:"file_storage_gcs_bucket"`
-	FileStorageGcsServiceAccountKey           *string        `py:"file_storage_gcs_service_account_key"`
-	FileStorageAzureContainer                 *string        `py:"file_storage_azure_container"`
-	FileStorageAzureAccountName               *string        `py:"file_storage_azure_account_name"`
-	FileStorageAzureAccountKey                *string        `py:"file_storage_azure_account_key"`
-	FileParser                                []string       `py:"file_parser"`
-	FileParserAllowlist                       *[]string      `py:"file_parser_allowlist"`
-	FileParserMarkitdownOcrEnabled            bool           `py:"file_parser_markitdown_ocr_enabled"`
-	FileParserMarkitdownOcrAPIKey             *string        `py:"file_parser_markitdown_ocr_api_key"`
-	FileParserMarkitdownOcrBaseURL            *string        `py:"file_parser_markitdown_ocr_base_url"`
-	FileParserMarkitdownOcrModel              *string        `py:"file_parser_markitdown_ocr_model"`
-	FileParserMarkitdownOcrPrompt             string         `py:"file_parser_markitdown_ocr_prompt"`
-	FileParserMarkitdownOcrDefaultHeaders     JSON           `py:"file_parser_markitdown_ocr_default_headers"`
-	FileParserIrisToken                       *string        `py:"file_parser_iris_token"`
-	FileParserIrisOrgID                       *string        `py:"file_parser_iris_org_id"`
-	FileParserLlamaParseAPIKey                *string        `py:"file_parser_llama_parse_api_key"`
-	FileConversionMaxBatchSizeMb              int            `py:"file_conversion_max_batch_size_mb"`
-	FileConversionMaxBatchSize                int            `py:"file_conversion_max_batch_size"`
-	KBEmbeddingsProvider                      string         `py:"kb_embeddings_provider"`
-	KBEmbeddingsModel                         *string        `py:"kb_embeddings_model"`
-	KBEmbeddingsAPIKey                        *string        `py:"kb_embeddings_api_key"`
-	KBEmbeddingsDevice                        *string        `py:"kb_embeddings_device"`
-	KBEmbeddingsBaseURL                       *string        `py:"kb_embeddings_base_url"`
-	KBEmbeddingsModalities                    string         `py:"kb_embeddings_modalities"`
-	KBEmbeddingsBatchSize                     int            `py:"kb_embeddings_batch_size"`
-	KBEmbeddingsMaxInFlight                   int            `py:"kb_embeddings_max_in_flight"`
-	KBRerankerURL                             *string        `py:"kb_reranker_url"`
-	KBRerankerAPIKey                          *string        `py:"kb_reranker_api_key"`
-	KBRerankerModel                           *string        `py:"kb_reranker_model"`
-	KBRerankerMaxTokens                       int            `py:"kb_reranker_max_tokens"`
-	KBRerankerTokenizer                       *string        `py:"kb_reranker_tokenizer"`
-	KBRerankerImages                          bool           `py:"kb_reranker_images"`
-	KBRerankerQueryImages                     bool           `py:"kb_reranker_query_images"`
-	KBEnableReranking                         bool           `py:"kb_enable_reranking"`
-	KBImageTokens                             int            `py:"kb_image_tokens"`
-	KBMaxFileMb                               int            `py:"kb_max_file_mb"`
-	KBMaxImageMegapixels                      int            `py:"kb_max_image_megapixels"`
-	KBWorkerMemoryMb                          int            `py:"kb_worker_memory_mb"`
-	KBMaxMediaSeconds                         int            `py:"kb_max_media_seconds"`
-	KBMaxVideoWorkSeconds                     int            `py:"kb_max_video_work_seconds"`
-	KBMaxPdfPages                             int            `py:"kb_max_pdf_pages"`
-	KBAudioWindowSeconds                      int            `py:"kb_audio_window_seconds"`
-	KBVideoWindowSeconds                      int            `py:"kb_video_window_seconds"`
-	KBMediaOverlapSeconds                     int            `py:"kb_media_overlap_seconds"`
-	KBPdfPagePixels                           int            `py:"kb_pdf_page_pixels"`
-	KBKeywordWeight                           float64        `py:"kb_keyword_weight"`
-	KBPdfBands                                bool           `py:"kb_pdf_bands"`
-	KBPdfTextWeight                           float64        `py:"kb_pdf_text_weight"`
-	KBTextPassageTokens                       int            `py:"kb_text_passage_tokens"`
-	KBIngestChildBytes                        int            `py:"kb_ingest_child_bytes"`
-	KBIngestMemoryBudgetMb                    int            `py:"kb_ingest_memory_budget_mb"`
-	KBStoreExtension                          *string        `py:"kb_store_extension"`
-	KBIngestDefaultStrategy                   *string        `py:"kb_ingest_default_strategy"`
-	ReflectKBSearchImages                     bool           `py:"reflect_kb_search_images"`
-	ReflectKBSearchMaxImages                  int            `py:"reflect_kb_search_max_images"`
-	EnableFileUploadAPI                       bool           `py:"enable_file_upload_api"`
-	FileDeleteAfterRetain                     bool           `py:"file_delete_after_retain"`
-	EnableDocumentExportAPI                   bool           `py:"enable_document_export_api"`
-	EnableDocumentImportAPI                   bool           `py:"enable_document_import_api"`
-	EnableKB                                  bool           `py:"enable_kb"`
-	EnableObservationHistory                  bool           `py:"enable_observation_history"`
-	ObservationHistoryMaxEntries              int            `py:"observation_history_max_entries"`
-	EnableMentalModelHistory                  bool           `py:"enable_mental_model_history"`
-	MentalModelHistoryMaxEntries              int            `py:"mental_model_history_max_entries"`
-	ConsolidationBatchSize                    int            `py:"consolidation_batch_size"`
-	ConsolidationDedupThreshold               float64        `py:"consolidation_dedup_threshold"`
-	ConsolidationMaxTokens                    int            `py:"consolidation_max_tokens"`
-	ConsolidationMaxCompletionTokens          *int           `py:"consolidation_max_completion_tokens"`
-	ConsolidationRecallBudget                 string         `py:"consolidation_recall_budget"`
-	ConsolidationMaxAttempts                  int            `py:"consolidation_max_attempts"`
-	RunMigrationsOnStartup                    bool           `py:"run_migrations_on_startup"`
-	MigrationIsolation                        string         `py:"migration_isolation"`
-	MigrationConcurrency                      int            `py:"migration_concurrency"`
-	DBPoolMinSize                             int            `py:"db_pool_min_size"`
-	DBPoolMaxSize                             int            `py:"db_pool_max_size"`
-	DBCommandTimeout                          int            `py:"db_command_timeout"`
-	DBAcquireTimeout                          int            `py:"db_acquire_timeout"`
-	DBPoolSlowAcquireThresholdSeconds         float64        `py:"db_pool_slow_acquire_threshold_seconds"`
-	DBStatementTimeout                        int            `py:"db_statement_timeout"`
-	DBMaxParallelWorkersPerGather             *int           `py:"db_max_parallel_workers_per_gather"`
-	DBSessionSetupOnAcquire                   bool           `py:"db_session_setup_on_acquire"`
-	EntityTrgmSimilarityThreshold             float64        `py:"entity_trgm_similarity_threshold"`
-	EntityIntrabatchMergeSimilarity           float64        `py:"entity_intrabatch_merge_similarity"`
-	EntityMergeMinSimilarity                  float64        `py:"entity_merge_min_similarity"`
-	ModelInitTimeout                          float64        `py:"model_init_timeout"`
-	WorkerEnabled                             bool           `py:"worker_enabled"`
-	WorkerID                                  *string        `py:"worker_id"`
-	WorkerPollIntervalMs                      int            `py:"worker_poll_interval_ms"`
-	WorkerMaxRetries                          int            `py:"worker_max_retries"`
-	WorkerTaskRetryBackoffSeconds             int            `py:"worker_task_retry_backoff_seconds"`
-	WorkerHTTPPort                            int            `py:"worker_http_port"`
-	WorkerMaxSlots                            int            `py:"worker_max_slots"`
-	WorkerShutdownDrainSeconds                float64        `py:"worker_shutdown_drain_seconds"`
-	WorkerSlotReservations                    map[string]int `py:"worker_slot_reservations"`
-	WorkerConsolidationBankPriority           BankPriority   `py:"worker_consolidation_bank_priority"`
-	OperationRetentionDays                    int            `py:"operation_retention_days"`
-	OperationCleanupBatchSize                 int            `py:"operation_cleanup_batch_size"`
-	RetainMaxConcurrent                       int            `py:"retain_max_concurrent"`
-	RetainSubbatchConcurrency                 int            `py:"retain_subbatch_concurrency"`
-	RetainStoreMaxConcurrent                  int            `py:"retain_store_max_concurrent"`
-	RetainWallTimeout                         int            `py:"retain_wall_timeout"`
-	ConsolidationWallTimeout                  int            `py:"consolidation_wall_timeout"`
-	ReflectMaxIterations                      int            `py:"reflect_max_iterations"`
-	MentalModelDeltaGateMaxMemories           int            `py:"mental_model_delta_gate_max_memories"`
-	ReflectMaxContextTokens                   int            `py:"reflect_max_context_tokens"`
-	ReflectWallTimeout                        int            `py:"reflect_wall_timeout"`
-	ReflectMaxCompletionTokens                *int           `py:"reflect_max_completion_tokens"`
-	OtelTracesEnabled                         bool           `py:"otel_traces_enabled"`
-	OtelExporterOtlpEndpoint                  *string        `py:"otel_exporter_otlp_endpoint"`
-	OtelExporterOtlpHeaders                   *string        `py:"otel_exporter_otlp_headers"`
-	OtelServiceName                           *string        `py:"otel_service_name"`
-	OtelDeploymentEnvironment                 string         `py:"otel_deployment_environment"`
-	MetricsIncludeBankID                      bool           `py:"metrics_include_bank_id"`
-	MetricsBacklogEnabled                     bool           `py:"metrics_backlog_enabled"`
-	MetricsIncludeTenant                      bool           `py:"metrics_include_tenant"`
-	LoopWatchdogEnabled                       bool           `py:"loop_watchdog_enabled"`
-	LoopWatchdogStallThresholdMs              int            `py:"loop_watchdog_stall_threshold_ms"`
-	LoopWatchdogPollIntervalMs                int            `py:"loop_watchdog_poll_interval_ms"`
-	DBAcquireWarnThresholdMs                  int            `py:"db_acquire_warn_threshold_ms"`
-	AuditLogActions                           []string       `py:"audit_log_actions"`
-	AuditLogRetentionDays                     int            `py:"audit_log_retention_days"`
-	FailOnExtractionErrors                    bool           `py:"fail_on_extraction_errors"`
-	LLMTraceEnabled                           bool           `py:"llm_trace_enabled"`
-	LLMTraceScopes                            []string       `py:"llm_trace_scopes"`
-	LLMTraceExcludeScopes                     []string       `py:"llm_trace_exclude_scopes"`
-	LLMTraceRetentionDays                     int            `py:"llm_trace_retention_days"`
-	LLMTraceMaxChars                          int            `py:"llm_trace_max_chars"`
-	LLMTraceDeleteWithDocument                bool           `py:"llm_trace_delete_with_document"`
-	ConsolidationReconcileIntervalSeconds     int            `py:"consolidation_reconcile_interval_seconds"`
-	MentalModelRefreshTickSeconds             int            `py:"mental_model_refresh_tick_seconds"`
-	RetentionSweepIntervalSeconds             int            `py:"retention_sweep_interval_seconds"`
-	VectorIndexMinRows                        int            `py:"vector_index_min_rows"`
-	VectorIndexMaintenanceMinIntervalSeconds  int            `py:"vector_index_maintenance_min_interval_seconds"`
-	OperationCleanupIntervalSeconds           int            `py:"operation_cleanup_interval_seconds"`
-	AttachmentSweepIntervalSeconds            int            `py:"attachment_sweep_interval_seconds"`
-	MaintenanceStartJitterSeconds             int            `py:"maintenance_start_jitter_seconds"`
-	WebhookURL                                *string        `py:"webhook_url"`
-	WebhookSecret                             *string        `py:"webhook_secret"`
-	WebhookEventTypes                         []string       `py:"webhook_event_types"`
-	WebhookAllowedHosts                       []string       `py:"webhook_allowed_hosts"`
-	WebhookExposeResponseBody                 bool           `py:"webhook_expose_response_body"`
-	ExtensionPassthroughHeaders               []string       `py:"extension_passthrough_headers"`
+	DatabaseBackend                            string         `py:"database_backend"`
+	DatabaseURL                                string         `py:"database_url"`
+	ReadDatabaseURL                            *string        `py:"read_database_url"`
+	ReadDBPoolMinSize                          int            `py:"read_db_pool_min_size"`
+	ReadDBPoolMaxSize                          int            `py:"read_db_pool_max_size"`
+	MigrationDatabaseURL                       *string        `py:"migration_database_url"`
+	DatabaseConnectHook                        *string        `py:"database_connect_hook"`
+	DatabaseSchema                             string         `py:"database_schema"`
+	VectorExtension                            string         `py:"vector_extension"`
+	AnnIterativeScan                           bool           `py:"ann_iterative_scan"`
+	AnnMaxScanTuples                           int            `py:"ann_max_scan_tuples"`
+	TextSearchExtension                        string         `py:"text_search_extension"`
+	TextSearchExtensionNativeLanguage          string         `py:"text_search_extension_native_language"`
+	TextSearchExtensionPgSearchTokenizer       string         `py:"text_search_extension_pg_search_tokenizer"`
+	TextSearchExtensionPgSearchFunctionSchema  string         `py:"text_search_extension_pg_search_function_schema"`
+	QueryAnalyzer                              string         `py:"query_analyzer"`
+	QueryAnalyzerLanguages                     *[]string      `py:"query_analyzer_languages"`
+	LLMOutputLanguage                          *string        `py:"llm_output_language"`
+	LLMProvider                                string         `py:"llm_provider"`
+	LLMAPIKey                                  *string        `py:"llm_api_key"`
+	LLMModel                                   string         `py:"llm_model"`
+	LLMBaseURL                                 *string        `py:"llm_base_url"`
+	LLMMaxConcurrent                           int            `py:"llm_max_concurrent"`
+	LLMMaxRetries                              int            `py:"llm_max_retries"`
+	LLMInitialBackoff                          float64        `py:"llm_initial_backoff"`
+	LLMMaxBackoff                              float64        `py:"llm_max_backoff"`
+	LLMTimeout                                 float64        `py:"llm_timeout"`
+	LLMConnectTimeout                          float64        `py:"llm_connect_timeout"`
+	LLMHTTPLogLevel                            string         `py:"llm_http_log_level"`
+	LLMReasoningEffort                         *string        `py:"llm_reasoning_effort"`
+	LLMGroqServiceTier                         string         `py:"llm_groq_service_tier"`
+	LLMOpenaiServiceTier                       *string        `py:"llm_openai_service_tier"`
+	LLMBedrockServiceTier                      *string        `py:"llm_bedrock_service_tier"`
+	LLMGeminiServiceTier                       *string        `py:"llm_gemini_service_tier"`
+	LLMExtraBody                               JSON           `py:"llm_extra_body"`
+	LLMDefaultHeaders                          JSON           `py:"llm_default_headers"`
+	LLMCacheAffinity                           *string        `py:"llm_cache_affinity"`
+	LLMStrictSchema                            bool           `py:"llm_strict_schema"`
+	LLMStrictSchemaRetain                      bool           `py:"llm_strict_schema_retain"`
+	LLMStrictSchemaReflect                     bool           `py:"llm_strict_schema_reflect"`
+	LLMStrictSchemaConsolidation               bool           `py:"llm_strict_schema_consolidation"`
+	LLMStrictSchemaReflectToolTurns            bool           `py:"llm_strict_schema_reflect_tool_turns"`
+	LLMSupportsStringPattern                   bool           `py:"llm_supports_string_pattern"`
+	LLMStructuredOutputInPrompt                bool           `py:"llm_structured_output_in_prompt"`
+	LLMSendBankAsUser                          bool           `py:"llm_send_bank_as_user"`
+	LLMVision                                  *bool          `py:"llm_vision"`
+	VLMVision                                  *bool          `py:"vlm_vision"`
+	ReflectLLMVision                           *bool          `py:"reflect_llm_vision"`
+	LLMLitellmPromptCache                      *bool          `py:"llm_litellm_prompt_cache"`
+	LLMOpenaiCompatibleJSONMode                *bool          `py:"llm_openai_compatible_json_mode"`
+	LLMOpenaiCompatibleEnforceSchema           bool           `py:"llm_openai_compatible_enforce_schema"`
+	RetainLLMOpenaiCompatibleJSONMode          *bool          `py:"retain_llm_openai_compatible_json_mode"`
+	LLMOllamaNumCtx                            *int           `py:"llm_ollama_num_ctx"`
+	LLMTemperatureVerification                 *float64       `py:"llm_temperature_verification"`
+	LLMTemperatureRetain                       *float64       `py:"llm_temperature_retain"`
+	LLMTemperatureReflect                      *float64       `py:"llm_temperature_reflect"`
+	LLMTemperatureConsolidation                *float64       `py:"llm_temperature_consolidation"`
+	LLMTemperatureMentalModelRefresh           *float64       `py:"llm_temperature_mental_model_refresh"`
+	LLMCodexHome                               *string        `py:"llm_codex_home"`
+	LLMChatgptHome                             *string        `py:"llm_chatgpt_home"`
+	LLMClaudeCodeSettings                      *string        `py:"llm_claude_code_settings"`
+	LLMVertexaiProjectID                       *string        `py:"llm_vertexai_project_id"`
+	LLMVertexaiRegion                          string         `py:"llm_vertexai_region"`
+	LLMVertexaiServiceAccountKey               *string        `py:"llm_vertexai_service_account_key"`
+	LLMPromptCacheEnabled                      bool           `py:"llm_prompt_cache_enabled"`
+	LLMDebugDump4xx                            bool           `py:"llm_debug_dump_4xx"`
+	LlamacppModelPath                          *string        `py:"llamacpp_model_path"`
+	LlamacppGpuLayers                          int            `py:"llamacpp_gpu_layers"`
+	LlamacppContextSize                        int            `py:"llamacpp_context_size"`
+	LlamacppChatFormat                         *string        `py:"llamacpp_chat_format"`
+	LlamacppNoGrammar                          bool           `py:"llamacpp_no_grammar"`
+	LlamacppExtraArgs                          *string        `py:"llamacpp_extra_args"`
+	RetainLLMProvider                          *string        `py:"retain_llm_provider"`
+	RetainLLMAPIKey                            *string        `py:"retain_llm_api_key"`
+	RetainLLMModel                             *string        `py:"retain_llm_model"`
+	RetainLLMBaseURL                           *string        `py:"retain_llm_base_url"`
+	VLMProvider                                *string        `py:"vlm_provider"`
+	VLMAPIKey                                  *string        `py:"vlm_api_key"`
+	VLMModel                                   *string        `py:"vlm_model"`
+	VLMBaseURL                                 *string        `py:"vlm_base_url"`
+	VLMReasoningEffort                         *string        `py:"vlm_reasoning_effort"`
+	VLMExtraBody                               JSON           `py:"vlm_extra_body"`
+	VLMCacheAffinity                           *string        `py:"vlm_cache_affinity"`
+	VLMTimeout                                 *float64       `py:"vlm_timeout"`
+	VLMMaxRetries                              *int           `py:"vlm_max_retries"`
+	VLMInitialBackoff                          *float64       `py:"vlm_initial_backoff"`
+	VLMMaxBackoff                              *float64       `py:"vlm_max_backoff"`
+	FireworksAccountID                         *string        `py:"fireworks_account_id"`
+	FireworksBatchBaseURL                      string         `py:"fireworks_batch_base_url"`
+	FireworksBatchMaxWaitSeconds               int            `py:"fireworks_batch_max_wait_seconds"`
+	RetainLLMMaxConcurrent                     *int           `py:"retain_llm_max_concurrent"`
+	RetainLLMMaxRetries                        *int           `py:"retain_llm_max_retries"`
+	RetainLLMInitialBackoff                    *float64       `py:"retain_llm_initial_backoff"`
+	RetainLLMMaxBackoff                        *float64       `py:"retain_llm_max_backoff"`
+	RetainLLMTimeout                           *float64       `py:"retain_llm_timeout"`
+	RetainLLMReasoningEffort                   *string        `py:"retain_llm_reasoning_effort"`
+	RetainLLMExtraBody                         JSON           `py:"retain_llm_extra_body"`
+	RetainLLMCacheAffinity                     *string        `py:"retain_llm_cache_affinity"`
+	ReflectLLMProvider                         *string        `py:"reflect_llm_provider"`
+	ReflectLLMAPIKey                           *string        `py:"reflect_llm_api_key"`
+	ReflectLLMModel                            *string        `py:"reflect_llm_model"`
+	ReflectLLMBaseURL                          *string        `py:"reflect_llm_base_url"`
+	ReflectLLMMaxConcurrent                    *int           `py:"reflect_llm_max_concurrent"`
+	ReflectLLMMaxRetries                       *int           `py:"reflect_llm_max_retries"`
+	ReflectLLMInitialBackoff                   *float64       `py:"reflect_llm_initial_backoff"`
+	ReflectLLMMaxBackoff                       *float64       `py:"reflect_llm_max_backoff"`
+	ReflectLLMTimeout                          *float64       `py:"reflect_llm_timeout"`
+	ReflectLLMReasoningEffort                  *string        `py:"reflect_llm_reasoning_effort"`
+	ReflectLLMExtraBody                        JSON           `py:"reflect_llm_extra_body"`
+	ReflectLLMCacheAffinity                    *string        `py:"reflect_llm_cache_affinity"`
+	ConsolidationLLMProvider                   *string        `py:"consolidation_llm_provider"`
+	ConsolidationLLMAPIKey                     *string        `py:"consolidation_llm_api_key"`
+	ConsolidationLLMModel                      *string        `py:"consolidation_llm_model"`
+	ConsolidationLLMBaseURL                    *string        `py:"consolidation_llm_base_url"`
+	ConsolidationLLMMaxConcurrent              *int           `py:"consolidation_llm_max_concurrent"`
+	ConsolidationLLMMaxRetries                 *int           `py:"consolidation_llm_max_retries"`
+	ConsolidationLLMInitialBackoff             *float64       `py:"consolidation_llm_initial_backoff"`
+	ConsolidationLLMMaxBackoff                 *float64       `py:"consolidation_llm_max_backoff"`
+	ConsolidationLLMTimeout                    *float64       `py:"consolidation_llm_timeout"`
+	ConsolidationLLMReasoningEffort            *string        `py:"consolidation_llm_reasoning_effort"`
+	ConsolidationLLMExtraBody                  JSON           `py:"consolidation_llm_extra_body"`
+	ConsolidationLLMCacheAffinity              *string        `py:"consolidation_llm_cache_affinity"`
+	MentalModelRefreshLLMProvider              *string        `py:"mental_model_refresh_llm_provider"`
+	MentalModelRefreshLLMAPIKey                *string        `py:"mental_model_refresh_llm_api_key"`
+	MentalModelRefreshLLMModel                 *string        `py:"mental_model_refresh_llm_model"`
+	MentalModelRefreshLLMBaseURL               *string        `py:"mental_model_refresh_llm_base_url"`
+	MentalModelRefreshLLMMaxConcurrent         *int           `py:"mental_model_refresh_llm_max_concurrent"`
+	MentalModelRefreshLLMMaxRetries            *int           `py:"mental_model_refresh_llm_max_retries"`
+	MentalModelRefreshLLMInitialBackoff        *float64       `py:"mental_model_refresh_llm_initial_backoff"`
+	MentalModelRefreshLLMMaxBackoff            *float64       `py:"mental_model_refresh_llm_max_backoff"`
+	MentalModelRefreshLLMTimeout               *float64       `py:"mental_model_refresh_llm_timeout"`
+	MentalModelRefreshLLMReasoningEffort       *string        `py:"mental_model_refresh_llm_reasoning_effort"`
+	MentalModelRefreshLLMExtraBody             JSON           `py:"mental_model_refresh_llm_extra_body"`
+	MentalModelRefreshLLMCacheAffinity         *string        `py:"mental_model_refresh_llm_cache_affinity"`
+	EmbeddingsProvider                         string         `py:"embeddings_provider"`
+	EmbeddingsMaxInputTokens                   *int           `py:"embeddings_max_input_tokens"`
+	EmbeddingsLocalModel                       string         `py:"embeddings_local_model"`
+	EmbeddingsLocalForceCpu                    bool           `py:"embeddings_local_force_cpu"`
+	EmbeddingsLocalTrustRemoteCode             bool           `py:"embeddings_local_trust_remote_code"`
+	EmbeddingsLocalMaxConcurrent               int            `py:"embeddings_local_max_concurrent"`
+	LocalModelsShared                          bool           `py:"local_models_shared"`
+	EmbeddingsOnnxModelID                      string         `py:"embeddings_onnx_model_id"`
+	EmbeddingsOnnxModelPath                    *string        `py:"embeddings_onnx_model_path"`
+	EmbeddingsOnnxTokenizerNameOrPath          *string        `py:"embeddings_onnx_tokenizer_name_or_path"`
+	EmbeddingsOnnxFile                         string         `py:"embeddings_onnx_file"`
+	EmbeddingsOnnxDimensions                   *int           `py:"embeddings_onnx_dimensions"`
+	EmbeddingsOnnxMaxTokens                    int            `py:"embeddings_onnx_max_tokens"`
+	EmbeddingsOnnxPooling                      string         `py:"embeddings_onnx_pooling"`
+	EmbeddingsOnnxNormalize                    bool           `py:"embeddings_onnx_normalize"`
+	EmbeddingsOnnxQueryPrefix                  string         `py:"embeddings_onnx_query_prefix"`
+	EmbeddingsOnnxPassagePrefix                string         `py:"embeddings_onnx_passage_prefix"`
+	EmbeddingsOnnxOutputName                   *string        `py:"embeddings_onnx_output_name"`
+	EmbeddingsOnnxBatchSize                    int            `py:"embeddings_onnx_batch_size"`
+	EmbeddingsOnnxCpuMemArena                  bool           `py:"embeddings_onnx_cpu_mem_arena"`
+	EmbeddingsOnnxDevice                       string         `py:"embeddings_onnx_device"`
+	EmbeddingsOnnxCudaDeviceID                 int            `py:"embeddings_onnx_cuda_device_id"`
+	EmbeddingsTeiURL                           *string        `py:"embeddings_tei_url"`
+	EmbeddingsOpenaiAPIKey                     *string        `py:"embeddings_openai_api_key"`
+	EmbeddingsOpenaiModel                      string         `py:"embeddings_openai_model"`
+	EmbeddingsOpenaiBaseURL                    *string        `py:"embeddings_openai_base_url"`
+	EmbeddingsOpenaiBatchSize                  int            `py:"embeddings_openai_batch_size"`
+	EmbeddingsTeiBatchSize                     int            `py:"embeddings_tei_batch_size"`
+	EmbeddingsMaxConcurrentRequests            int            `py:"embeddings_max_concurrent_requests"`
+	EmbeddingsOpenaiDimensions                 *int           `py:"embeddings_openai_dimensions"`
+	EmbeddingsOpenaiExtraBody                  JSON           `py:"embeddings_openai_extra_body"`
+	EmbeddingsQueryPrefix                      string         `py:"embeddings_query_prefix"`
+	EmbeddingsPassagePrefix                    string         `py:"embeddings_passage_prefix"`
+	EmbeddingsMaxRetries                       int            `py:"embeddings_max_retries"`
+	EmbeddingsInitialBackoff                   float64        `py:"embeddings_initial_backoff"`
+	EmbeddingsMaxBackoff                       float64        `py:"embeddings_max_backoff"`
+	EmbeddingsRetryBudget                      float64        `py:"embeddings_retry_budget"`
+	RerankerMaxRetries                         int            `py:"reranker_max_retries"`
+	RerankerInitialBackoff                     float64        `py:"reranker_initial_backoff"`
+	RerankerMaxBackoff                         float64        `py:"reranker_max_backoff"`
+	RerankerRetryBudget                        float64        `py:"reranker_retry_budget"`
+	EmbeddingsCohereAPIKey                     *string        `py:"embeddings_cohere_api_key"`
+	EmbeddingsCohereModel                      string         `py:"embeddings_cohere_model"`
+	EmbeddingsCohereBaseURL                    *string        `py:"embeddings_cohere_base_url"`
+	EmbeddingsOpenrouterAPIKey                 *string        `py:"embeddings_openrouter_api_key"`
+	EmbeddingsOpenrouterModel                  string         `py:"embeddings_openrouter_model"`
+	EmbeddingsRequestyAPIKey                   *string        `py:"embeddings_requesty_api_key"`
+	EmbeddingsRequestyModel                    string         `py:"embeddings_requesty_model"`
+	EmbeddingsZeroentropyAPIKey                *string        `py:"embeddings_zeroentropy_api_key"`
+	EmbeddingsZeroentropyModel                 string         `py:"embeddings_zeroentropy_model"`
+	EmbeddingsZeroentropyBaseURL               string         `py:"embeddings_zeroentropy_base_url"`
+	EmbeddingsZeroentropyDimensions            int            `py:"embeddings_zeroentropy_dimensions"`
+	EmbeddingsZeroentropyEncodingFormat        string         `py:"embeddings_zeroentropy_encoding_format"`
+	EmbeddingsZeroentropyLatency               *string        `py:"embeddings_zeroentropy_latency"`
+	EmbeddingsZeroentropyBatchSize             int            `py:"embeddings_zeroentropy_batch_size"`
+	EmbeddingsNvidiaAPIKey                     *string        `py:"embeddings_nvidia_api_key"`
+	EmbeddingsNvidiaModel                      string         `py:"embeddings_nvidia_model"`
+	EmbeddingsNvidiaBaseURL                    string         `py:"embeddings_nvidia_base_url"`
+	EmbeddingsNvidiaDimensions                 int            `py:"embeddings_nvidia_dimensions"`
+	EmbeddingsNvidiaBatchSize                  int            `py:"embeddings_nvidia_batch_size"`
+	EmbeddingsLitellmAPIBase                   string         `py:"embeddings_litellm_api_base"`
+	EmbeddingsLitellmAPIKey                    *string        `py:"embeddings_litellm_api_key"`
+	EmbeddingsLitellmModel                     string         `py:"embeddings_litellm_model"`
+	EmbeddingsLitellmDimensions                *int           `py:"embeddings_litellm_dimensions"`
+	EmbeddingsLitellmSdkAPIKey                 *string        `py:"embeddings_litellm_sdk_api_key"`
+	EmbeddingsLitellmSdkModel                  string         `py:"embeddings_litellm_sdk_model"`
+	EmbeddingsLitellmSdkModelID                *string        `py:"embeddings_litellm_sdk_model_id"`
+	EmbeddingsLitellmSdkAPIBase                *string        `py:"embeddings_litellm_sdk_api_base"`
+	EmbeddingsLitellmSdkEncodingFormat         *string        `py:"embeddings_litellm_sdk_encoding_format"`
+	EmbeddingsGeminiAPIKey                     *string        `py:"embeddings_gemini_api_key"`
+	EmbeddingsGeminiModel                      string         `py:"embeddings_gemini_model"`
+	EmbeddingsGeminiOutputDimensionality       *int           `py:"embeddings_gemini_output_dimensionality"`
+	EmbeddingsGeminiForceIpv4                  bool           `py:"embeddings_gemini_force_ipv4"`
+	EmbeddingsGeminiBatchSize                  int            `py:"embeddings_gemini_batch_size"`
+	EmbeddingsVertexaiProjectID                *string        `py:"embeddings_vertexai_project_id"`
+	EmbeddingsVertexaiRegion                   *string        `py:"embeddings_vertexai_region"`
+	EmbeddingsVertexaiServiceAccountKey        *string        `py:"embeddings_vertexai_service_account_key"`
+	RerankerProvider                           string         `py:"reranker_provider"`
+	RerankerMaxTokensPerCandidate              *int           `py:"reranker_max_tokens_per_candidate"`
+	RerankerSendBankAsHeader                   bool           `py:"reranker_send_bank_as_header"`
+	RerankerLocalModel                         string         `py:"reranker_local_model"`
+	RerankerLocalForceCpu                      bool           `py:"reranker_local_force_cpu"`
+	RerankerLocalMaxConcurrent                 int            `py:"reranker_local_max_concurrent"`
+	RerankerLocalTrustRemoteCode               bool           `py:"reranker_local_trust_remote_code"`
+	RerankerLocalFp16                          bool           `py:"reranker_local_fp16"`
+	RerankerLocalBucketBatching                bool           `py:"reranker_local_bucket_batching"`
+	RerankerLocalBatchSize                     int            `py:"reranker_local_batch_size"`
+	RerankerLocalTimeout                       float64        `py:"reranker_local_timeout"`
+	RerankerTeiURL                             *string        `py:"reranker_tei_url"`
+	RerankerTeiBatchSize                       int            `py:"reranker_tei_batch_size"`
+	RerankerTeiMaxConcurrent                   int            `py:"reranker_tei_max_concurrent"`
+	RerankerTeiHTTPTimeout                     float64        `py:"reranker_tei_http_timeout"`
+	RerankerMaxCandidates                      int            `py:"reranker_max_candidates"`
+	RerankerMaxCandidatesLow                   int            `py:"reranker_max_candidates_low"`
+	RerankerMaxCandidatesMid                   int            `py:"reranker_max_candidates_mid"`
+	RerankerMaxCandidatesHigh                  int            `py:"reranker_max_candidates_high"`
+	SemanticMinSimilarity                      float64        `py:"semantic_min_similarity"`
+	GraphSeedMinSimilarity                     float64        `py:"graph_seed_min_similarity"`
+	TemporalSemanticMinSimilarity              float64        `py:"temporal_semantic_min_similarity"`
+	SemanticLinkMinSimilarity                  float64        `py:"semantic_link_min_similarity"`
+	Bm25MinScore                               float64        `py:"bm25_min_score"`
+	Bm25MaxQueryTerms                          int            `py:"bm25_max_query_terms"`
+	Bm25SelectiveTerms                         bool           `py:"bm25_selective_terms"`
+	TextSearchExtensionNativeMaxTermDocFreq    float64        `py:"text_search_extension_native_max_term_doc_freq"`
+	TextSearchExtensionPgroongaMaxQueryMatches int            `py:"text_search_extension_pgroonga_max_query_matches"`
+	RecallMaxCandidatesPerSource               int            `py:"recall_max_candidates_per_source"`
+	RecallStrategyBoosts                       JSON           `py:"recall_strategy_boosts"`
+	RecencyDecayFunction                       string         `py:"recency_decay_function"`
+	RecencyDecayLinearWindowDays               float64        `py:"recency_decay_linear_window_days"`
+	RecencyDecayHalflifeDays                   float64        `py:"recency_decay_halflife_days"`
+	RecencyAlpha                               float64        `py:"recency_alpha"`
+	RerankerCohereAPIKey                       *string        `py:"reranker_cohere_api_key"`
+	RerankerCohereModel                        string         `py:"reranker_cohere_model"`
+	RerankerCohereBaseURL                      *string        `py:"reranker_cohere_base_url"`
+	RerankerCohereTimeout                      float64        `py:"reranker_cohere_timeout"`
+	RerankerCohereMaxConcurrent                int            `py:"reranker_cohere_max_concurrent"`
+	RerankerOpenrouterAPIKey                   *string        `py:"reranker_openrouter_api_key"`
+	RerankerOpenrouterModel                    string         `py:"reranker_openrouter_model"`
+	RerankerOpenrouterBaseURL                  string         `py:"reranker_openrouter_base_url"`
+	RerankerOpenrouterTimeout                  float64        `py:"reranker_openrouter_timeout"`
+	RerankerOpenrouterExtraBody                JSON           `py:"reranker_openrouter_extra_body"`
+	RerankerLitellmAPIBase                     string         `py:"reranker_litellm_api_base"`
+	RerankerLitellmAPIKey                      *string        `py:"reranker_litellm_api_key"`
+	RerankerLitellmModel                       string         `py:"reranker_litellm_model"`
+	RerankerLitellmTimeout                     float64        `py:"reranker_litellm_timeout"`
+	RerankerLitellmSdkAPIKey                   *string        `py:"reranker_litellm_sdk_api_key"`
+	RerankerLitellmSdkModel                    string         `py:"reranker_litellm_sdk_model"`
+	RerankerLitellmSdkAPIBase                  *string        `py:"reranker_litellm_sdk_api_base"`
+	RerankerLitellmSdkTimeout                  float64        `py:"reranker_litellm_sdk_timeout"`
+	RerankerZeroentropyAPIKey                  *string        `py:"reranker_zeroentropy_api_key"`
+	RerankerZeroentropyModel                   string         `py:"reranker_zeroentropy_model"`
+	RerankerZeroentropyBaseURL                 *string        `py:"reranker_zeroentropy_base_url"`
+	RerankerZeroentropyTimeout                 float64        `py:"reranker_zeroentropy_timeout"`
+	RerankerSiliconflowAPIKey                  *string        `py:"reranker_siliconflow_api_key"`
+	RerankerSiliconflowModel                   string         `py:"reranker_siliconflow_model"`
+	RerankerSiliconflowBaseURL                 string         `py:"reranker_siliconflow_base_url"`
+	RerankerSiliconflowTimeout                 float64        `py:"reranker_siliconflow_timeout"`
+	RerankerNvidiaAPIKey                       *string        `py:"reranker_nvidia_api_key"`
+	RerankerNvidiaModel                        string         `py:"reranker_nvidia_model"`
+	RerankerNvidiaBaseURL                      string         `py:"reranker_nvidia_base_url"`
+	RerankerNvidiaTimeout                      float64        `py:"reranker_nvidia_timeout"`
+	RerankerNvidiaBatchSize                    int            `py:"reranker_nvidia_batch_size"`
+	RerankerNvidiaMaxConcurrent                int            `py:"reranker_nvidia_max_concurrent"`
+	RerankerTypesafeAPIKey                     *string        `py:"reranker_typesafe_api_key"`
+	RerankerHindsightAPIKey                    *string        `py:"reranker_hindsight_api_key"`
+	EmbeddingsHindsightAPIKey                  *string        `py:"embeddings_hindsight_api_key"`
+	RerankerTypesafeModel                      string         `py:"reranker_typesafe_model"`
+	RerankerTypesafeBaseURL                    string         `py:"reranker_typesafe_base_url"`
+	RerankerTypesafeTimeout                    float64        `py:"reranker_typesafe_timeout"`
+	RerankerTypesafePruneCandidates            bool           `py:"reranker_typesafe_prune_candidates"`
+	RerankerAlibabaAPIKey                      *string        `py:"reranker_alibaba_api_key"`
+	RerankerAlibabaModel                       string         `py:"reranker_alibaba_model"`
+	RerankerAlibabaTimeout                     float64        `py:"reranker_alibaba_timeout"`
+	RerankerAlibabaBaseURL                     string         `py:"reranker_alibaba_base_url"`
+	RerankerAlibabaInstruct                    *string        `py:"reranker_alibaba_instruct"`
+	RerankerGoogleModel                        string         `py:"reranker_google_model"`
+	RerankerGoogleProjectID                    *string        `py:"reranker_google_project_id"`
+	RerankerGoogleServiceAccountKey            *string        `py:"reranker_google_service_account_key"`
+	RerankerGoogleTimeout                      float64        `py:"reranker_google_timeout"`
+	RerankerMembers                            []RerankMember `py:"reranker_members"`
+	DecisionModelProvider                      string         `py:"decision_model_provider"`
+	DecisionModelAPIKey                        *string        `py:"decision_model_api_key"`
+	DecisionModelModel                         *string        `py:"decision_model_model"`
+	DecisionModelBaseURL                       *string        `py:"decision_model_base_url"`
+	DecisionModelTimeout                       float64        `py:"decision_model_timeout"`
+	DecisionModelMaxConcurrent                 int            `py:"decision_model_max_concurrent"`
+	DecisionModelMaxRequestTokens              *int           `py:"decision_model_max_request_tokens"`
+	DecisionModelMaxQuestions                  *int           `py:"decision_model_max_questions"`
+	DecisionModelTokenizer                     *string        `py:"decision_model_tokenizer"`
+	DecisionModelVision                        bool           `py:"decision_model_vision"`
+	RecallDecisionModelProvider                *string        `py:"recall_decision_model_provider"`
+	RecallDecisionModelAPIKey                  *string        `py:"recall_decision_model_api_key"`
+	RecallDecisionModelModel                   *string        `py:"recall_decision_model_model"`
+	RecallDecisionModelBaseURL                 *string        `py:"recall_decision_model_base_url"`
+	ReflectDecisionModelProvider               *string        `py:"reflect_decision_model_provider"`
+	ReflectDecisionModelAPIKey                 *string        `py:"reflect_decision_model_api_key"`
+	ReflectDecisionModelModel                  *string        `py:"reflect_decision_model_model"`
+	ReflectDecisionModelBaseURL                *string        `py:"reflect_decision_model_base_url"`
+	ConsolidationDecisionModelProvider         *string        `py:"consolidation_decision_model_provider"`
+	ConsolidationDecisionModelAPIKey           *string        `py:"consolidation_decision_model_api_key"`
+	ConsolidationDecisionModelModel            *string        `py:"consolidation_decision_model_model"`
+	ConsolidationDecisionModelBaseURL          *string        `py:"consolidation_decision_model_base_url"`
+	RecallDecisionModelFallback                bool           `py:"recall_decision_model_fallback"`
+	Host                                       *string        `py:"host"`
+	Port                                       int            `py:"port"`
+	BasePath                                   string         `py:"base_path"`
+	LogLevel                                   string         `py:"log_level"`
+	Workers                                    int            `py:"workers"`
+	AccessLog                                  bool           `py:"access_log"`
+	DaemonLog                                  *string        `py:"daemon_log"`
+	Profile                                    *string        `py:"profile"`
+	MCPAuthToken                               *string        `py:"mcp_auth_token"`
+	FileStorageExtension                       *string        `py:"file_storage_extension"`
+	BackpressureDeferSeconds                   int            `py:"backpressure_defer_seconds"`
+	XaiOauthTokenPath                          *string        `py:"xai_oauth_token_path"`
+	XaiOauthClientID                           string         `py:"xai_oauth_client_id"`
+	XaiOauthScope                              string         `py:"xai_oauth_scope"`
+	XaiOauthRefreshTimeoutSeconds              float64        `py:"xai_oauth_refresh_timeout_seconds"`
+	XaiOauthRefreshSkewSeconds                 float64        `py:"xai_oauth_refresh_skew_seconds"`
+	XaiOauthBaseURL                            *string        `py:"xai_oauth_base_url"`
+	XaiOauthDebugHeaders                       bool           `py:"xai_oauth_debug_headers"`
+	LogFormat                                  string         `py:"log_format"`
+	LogJSONFields                              *[]string      `py:"log_json_fields"`
+	MCPEnabled                                 bool           `py:"mcp_enabled"`
+	MCPStateless                               bool           `py:"mcp_stateless"`
+	MCPInstructions                            *string        `py:"mcp_instructions"`
+	EnableBankLLMHealth                        bool           `py:"enable_bank_llm_health"`
+	EnableBankConfigAPI                        bool           `py:"enable_bank_config_api"`
+	EnableDryRunExtract                        bool           `py:"enable_dry_run_extract"`
+	DefaultBankTemplate                        JSON           `py:"default_bank_template"`
+	TokenizerEncoding                          string         `py:"tokenizer_encoding"`
+	GraphRetriever                             string         `py:"graph_retriever"`
+	RecallMaxConcurrent                        int            `py:"recall_max_concurrent"`
+	AdmissionRecallMaxInFlight                 int            `py:"admission_recall_max_in_flight"`
+	AdmissionRecallMaxWaitSeconds              float64        `py:"admission_recall_max_wait_seconds"`
+	AdmissionReflectMaxInFlight                int            `py:"admission_reflect_max_in_flight"`
+	AdmissionReflectMaxWaitSeconds             float64        `py:"admission_reflect_max_wait_seconds"`
+	AdmissionRetainMaxInFlight                 int            `py:"admission_retain_max_in_flight"`
+	AdmissionRetainMaxWaitSeconds              float64        `py:"admission_retain_max_wait_seconds"`
+	AdmissionKBSearchMaxInFlight               int            `py:"admission_kb_search_max_in_flight"`
+	AdmissionKBSearchMaxWaitSeconds            float64        `py:"admission_kb_search_max_wait_seconds"`
+	RecallConnectionBudget                     int            `py:"recall_connection_budget"`
+	RecallMaxQueryTokens                       int            `py:"recall_max_query_tokens"`
+	RecallDiagnosticPhases                     bool           `py:"recall_diagnostic_phases"`
+	RecallTraceRerankerProvider                bool           `py:"recall_trace_reranker_provider"`
+	RecallPhaseSampleEvery                     int            `py:"recall_phase_sample_every"`
+	GzipMinSize                                int            `py:"gzip_min_size"`
+	LoopLagReportSeconds                       float64        `py:"loop_lag_report_seconds"`
+	LoopLagMetric                              bool           `py:"loop_lag_metric"`
+	MetricsWorkerLabel                         bool           `py:"metrics_worker_label"`
+	LinkExpansionPerEntityLimit                int            `py:"link_expansion_per_entity_limit"`
+	LinkExpansionTimeout                       float64        `py:"link_expansion_timeout"`
+	RetainBatchDocumentWrites                  bool           `py:"retain_batch_document_writes"`
+	BankInfoCacheTTLSeconds                    float64        `py:"bank_info_cache_ttl_seconds"`
+	BankInfoCacheMaxEntries                    int            `py:"bank_info_cache_max_entries"`
+	BankAliasCacheTTLSeconds                   float64        `py:"bank_alias_cache_ttl_seconds"`
+	BankAliasCacheMaxEntries                   int            `py:"bank_alias_cache_max_entries"`
+	BankStatsCacheTTLSeconds                   float64        `py:"bank_stats_cache_ttl_seconds"`
+	BankStatsCacheMaxEntries                   int            `py:"bank_stats_cache_max_entries"`
+	SkipLLMVerification                        bool           `py:"skip_llm_verification"`
+	RetainMaxCompletionTokens                  int            `py:"retain_max_completion_tokens"`
+	RetainChunkContextTokens                   int            `py:"retain_chunk_context_tokens"`
+	RetainExtractCausalLinks                   bool           `py:"retain_extract_causal_links"`
+	RetainOptionalFactDimensions               bool           `py:"retain_optional_fact_dimensions"`
+	RetainBatchTokens                          int            `py:"retain_batch_tokens"`
+	RetainEntityLookup                         string         `py:"retain_entity_lookup"`
+	RetainEntityResolutionBatchSize            int            `py:"retain_entity_resolution_batch_size"`
+	RetainEntityResolutionMaxCandidates        int            `py:"retain_entity_resolution_max_candidates"`
+	RetainBatchEnabled                         bool           `py:"retain_batch_enabled"`
+	RetainBatchPollIntervalSeconds             int            `py:"retain_batch_poll_interval_seconds"`
+	RetainMemoryBudgetMb                       int            `py:"retain_memory_budget_mb"`
+	RetainAttachmentMaxSizeMb                  int            `py:"retain_attachment_max_size_mb"`
+	RetainAttachmentMaxCount                   int            `py:"retain_attachment_max_count"`
+	FileStorageType                            string         `py:"file_storage_type"`
+	FileStorageS3Bucket                        *string        `py:"file_storage_s3_bucket"`
+	FileStorageS3Region                        *string        `py:"file_storage_s3_region"`
+	FileStorageS3Endpoint                      *string        `py:"file_storage_s3_endpoint"`
+	FileStorageS3AccessKeyID                   *string        `py:"file_storage_s3_access_key_id"`
+	FileStorageS3SecretAccessKey               *string        `py:"file_storage_s3_secret_access_key"`
+	FileStorageGcsBucket                       *string        `py:"file_storage_gcs_bucket"`
+	FileStorageGcsServiceAccountKey            *string        `py:"file_storage_gcs_service_account_key"`
+	FileStorageAzureContainer                  *string        `py:"file_storage_azure_container"`
+	FileStorageAzureAccountName                *string        `py:"file_storage_azure_account_name"`
+	FileStorageAzureAccountKey                 *string        `py:"file_storage_azure_account_key"`
+	FileParser                                 []string       `py:"file_parser"`
+	FileParserAllowlist                        *[]string      `py:"file_parser_allowlist"`
+	FileParserMarkitdownOcrEnabled             bool           `py:"file_parser_markitdown_ocr_enabled"`
+	FileParserMarkitdownOcrAPIKey              *string        `py:"file_parser_markitdown_ocr_api_key"`
+	FileParserMarkitdownOcrBaseURL             *string        `py:"file_parser_markitdown_ocr_base_url"`
+	FileParserMarkitdownOcrModel               *string        `py:"file_parser_markitdown_ocr_model"`
+	FileParserMarkitdownOcrPrompt              string         `py:"file_parser_markitdown_ocr_prompt"`
+	FileParserMarkitdownOcrDefaultHeaders      JSON           `py:"file_parser_markitdown_ocr_default_headers"`
+	FileParserIrisToken                        *string        `py:"file_parser_iris_token"`
+	FileParserIrisOrgID                        *string        `py:"file_parser_iris_org_id"`
+	FileParserLlamaParseAPIKey                 *string        `py:"file_parser_llama_parse_api_key"`
+	FileConversionMaxBatchSizeMb               int            `py:"file_conversion_max_batch_size_mb"`
+	FileConversionMaxBatchSize                 int            `py:"file_conversion_max_batch_size"`
+	KBEmbeddingsProvider                       string         `py:"kb_embeddings_provider"`
+	KBEmbeddingsModel                          *string        `py:"kb_embeddings_model"`
+	KBEmbeddingsAPIKey                         *string        `py:"kb_embeddings_api_key"`
+	KBEmbeddingsDevice                         *string        `py:"kb_embeddings_device"`
+	KBEmbeddingsBaseURL                        *string        `py:"kb_embeddings_base_url"`
+	KBEmbeddingsModalities                     string         `py:"kb_embeddings_modalities"`
+	KBEmbeddingsBatchSize                      int            `py:"kb_embeddings_batch_size"`
+	KBEmbeddingsMaxInFlight                    int            `py:"kb_embeddings_max_in_flight"`
+	KBRerankerURL                              *string        `py:"kb_reranker_url"`
+	KBRerankerAPIKey                           *string        `py:"kb_reranker_api_key"`
+	KBRerankerModel                            *string        `py:"kb_reranker_model"`
+	KBRerankerMaxTokens                        int            `py:"kb_reranker_max_tokens"`
+	KBRerankerTokenizer                        *string        `py:"kb_reranker_tokenizer"`
+	KBRerankerImages                           bool           `py:"kb_reranker_images"`
+	KBRerankerQueryImages                      bool           `py:"kb_reranker_query_images"`
+	KBEnableReranking                          bool           `py:"kb_enable_reranking"`
+	KBImageTokens                              int            `py:"kb_image_tokens"`
+	KBMaxFileMb                                int            `py:"kb_max_file_mb"`
+	KBMaxImageMegapixels                       int            `py:"kb_max_image_megapixels"`
+	KBWorkerMemoryMb                           int            `py:"kb_worker_memory_mb"`
+	KBMaxMediaSeconds                          int            `py:"kb_max_media_seconds"`
+	KBMaxVideoWorkSeconds                      int            `py:"kb_max_video_work_seconds"`
+	KBMaxPdfPages                              int            `py:"kb_max_pdf_pages"`
+	KBAudioWindowSeconds                       int            `py:"kb_audio_window_seconds"`
+	KBVideoWindowSeconds                       int            `py:"kb_video_window_seconds"`
+	KBMediaOverlapSeconds                      int            `py:"kb_media_overlap_seconds"`
+	KBPdfPagePixels                            int            `py:"kb_pdf_page_pixels"`
+	KBKeywordWeight                            float64        `py:"kb_keyword_weight"`
+	KBPdfBands                                 bool           `py:"kb_pdf_bands"`
+	KBPdfTextWeight                            float64        `py:"kb_pdf_text_weight"`
+	KBTextPassageTokens                        int            `py:"kb_text_passage_tokens"`
+	KBIngestChildBytes                         int            `py:"kb_ingest_child_bytes"`
+	KBIngestMemoryBudgetMb                     int            `py:"kb_ingest_memory_budget_mb"`
+	KBStoreExtension                           *string        `py:"kb_store_extension"`
+	KBIngestDefaultStrategy                    *string        `py:"kb_ingest_default_strategy"`
+	ReflectKBSearchImages                      bool           `py:"reflect_kb_search_images"`
+	ReflectKBSearchMaxImages                   int            `py:"reflect_kb_search_max_images"`
+	EnableFileUploadAPI                        bool           `py:"enable_file_upload_api"`
+	FileDeleteAfterRetain                      bool           `py:"file_delete_after_retain"`
+	EnableDocumentExportAPI                    bool           `py:"enable_document_export_api"`
+	EnableDocumentImportAPI                    bool           `py:"enable_document_import_api"`
+	EnableKB                                   bool           `py:"enable_kb"`
+	EnableSessions                             bool           `py:"enable_sessions"`
+	EnableObservationHistory                   bool           `py:"enable_observation_history"`
+	ObservationHistoryMaxEntries               int            `py:"observation_history_max_entries"`
+	EnableMentalModelHistory                   bool           `py:"enable_mental_model_history"`
+	MentalModelHistoryMaxEntries               int            `py:"mental_model_history_max_entries"`
+	ConsolidationBatchSize                     int            `py:"consolidation_batch_size"`
+	ConsolidationDedupThreshold                float64        `py:"consolidation_dedup_threshold"`
+	ConsolidationMaxTokens                     int            `py:"consolidation_max_tokens"`
+	ConsolidationMaxCompletionTokens           *int           `py:"consolidation_max_completion_tokens"`
+	ConsolidationRecallBudget                  string         `py:"consolidation_recall_budget"`
+	ConsolidationMaxAttempts                   int            `py:"consolidation_max_attempts"`
+	ConsolidationMaxOutageRetries              int            `py:"consolidation_max_outage_retries"`
+	RunMigrationsOnStartup                     bool           `py:"run_migrations_on_startup"`
+	MigrationIsolation                         string         `py:"migration_isolation"`
+	MigrationConcurrency                       int            `py:"migration_concurrency"`
+	DBPoolMinSize                              int            `py:"db_pool_min_size"`
+	DBPoolMaxSize                              int            `py:"db_pool_max_size"`
+	DBCommandTimeout                           int            `py:"db_command_timeout"`
+	DBAcquireTimeout                           int            `py:"db_acquire_timeout"`
+	DBPoolSlowAcquireThresholdSeconds          float64        `py:"db_pool_slow_acquire_threshold_seconds"`
+	DBStatementTimeout                         int            `py:"db_statement_timeout"`
+	DBMaxParallelWorkersPerGather              *int           `py:"db_max_parallel_workers_per_gather"`
+	DBSessionSetupOnAcquire                    bool           `py:"db_session_setup_on_acquire"`
+	EntityTrgmSimilarityThreshold              float64        `py:"entity_trgm_similarity_threshold"`
+	EntityIntrabatchMergeSimilarity            float64        `py:"entity_intrabatch_merge_similarity"`
+	EntityMergeMinSimilarity                   float64        `py:"entity_merge_min_similarity"`
+	ModelInitTimeout                           float64        `py:"model_init_timeout"`
+	WorkerEnabled                              bool           `py:"worker_enabled"`
+	WorkerID                                   *string        `py:"worker_id"`
+	WorkerPollIntervalMs                       int            `py:"worker_poll_interval_ms"`
+	SessionCheckQuietMs                        int            `py:"session_check_quiet_ms"`
+	SessionCheckMaxWaitMs                      int            `py:"session_check_max_wait_ms"`
+	SessionIdleMs                              int            `py:"session_idle_ms"`
+	SessionSaveEveryTurns                      int            `py:"session_save_every_turns"`
+	SessionRetentionDays                       int            `py:"session_retention_days"`
+	WorkerMaxRetries                           int            `py:"worker_max_retries"`
+	WorkerTaskRetryBackoffSeconds              int            `py:"worker_task_retry_backoff_seconds"`
+	WorkerHTTPPort                             int            `py:"worker_http_port"`
+	WorkerMaxSlots                             int            `py:"worker_max_slots"`
+	WorkerShutdownDrainSeconds                 float64        `py:"worker_shutdown_drain_seconds"`
+	WorkerSlotReservations                     map[string]int `py:"worker_slot_reservations"`
+	WorkerConsolidationBankPriority            BankPriority   `py:"worker_consolidation_bank_priority"`
+	OperationRetentionDays                     int            `py:"operation_retention_days"`
+	OperationCleanupBatchSize                  int            `py:"operation_cleanup_batch_size"`
+	RetainMaxConcurrent                        int            `py:"retain_max_concurrent"`
+	RetainSubbatchConcurrency                  int            `py:"retain_subbatch_concurrency"`
+	RetainStoreMaxConcurrent                   int            `py:"retain_store_max_concurrent"`
+	RetainWallTimeout                          int            `py:"retain_wall_timeout"`
+	ConsolidationWallTimeout                   int            `py:"consolidation_wall_timeout"`
+	ReflectMaxIterations                       int            `py:"reflect_max_iterations"`
+	MentalModelDeltaGateMaxMemories            int            `py:"mental_model_delta_gate_max_memories"`
+	ReflectMaxContextTokens                    int            `py:"reflect_max_context_tokens"`
+	ReflectWallTimeout                         int            `py:"reflect_wall_timeout"`
+	ReflectMaxCompletionTokens                 *int           `py:"reflect_max_completion_tokens"`
+	OtelTracesEnabled                          bool           `py:"otel_traces_enabled"`
+	OtelExporterOtlpEndpoint                   *string        `py:"otel_exporter_otlp_endpoint"`
+	OtelExporterOtlpHeaders                    *string        `py:"otel_exporter_otlp_headers"`
+	OtelServiceName                            *string        `py:"otel_service_name"`
+	OtelDeploymentEnvironment                  string         `py:"otel_deployment_environment"`
+	MetricsIncludeBankID                       bool           `py:"metrics_include_bank_id"`
+	MetricsBacklogEnabled                      bool           `py:"metrics_backlog_enabled"`
+	MetricsIncludeTenant                       bool           `py:"metrics_include_tenant"`
+	LoopWatchdogEnabled                        bool           `py:"loop_watchdog_enabled"`
+	LoopWatchdogStallThresholdMs               int            `py:"loop_watchdog_stall_threshold_ms"`
+	LoopWatchdogPollIntervalMs                 int            `py:"loop_watchdog_poll_interval_ms"`
+	DBAcquireWarnThresholdMs                   int            `py:"db_acquire_warn_threshold_ms"`
+	AuditLogActions                            []string       `py:"audit_log_actions"`
+	AuditLogRetentionDays                      int            `py:"audit_log_retention_days"`
+	FailOnExtractionErrors                     bool           `py:"fail_on_extraction_errors"`
+	LLMTraceEnabled                            bool           `py:"llm_trace_enabled"`
+	LLMTraceDetail                             string         `py:"llm_trace_detail"`
+	LLMTraceScopes                             []string       `py:"llm_trace_scopes"`
+	LLMTraceExcludeScopes                      []string       `py:"llm_trace_exclude_scopes"`
+	LLMTraceRetentionDays                      int            `py:"llm_trace_retention_days"`
+	LLMTraceMaxChars                           int            `py:"llm_trace_max_chars"`
+	LLMTraceDeleteWithDocument                 bool           `py:"llm_trace_delete_with_document"`
+	ConsolidationReconcileIntervalSeconds      int            `py:"consolidation_reconcile_interval_seconds"`
+	MentalModelRefreshTickSeconds              int            `py:"mental_model_refresh_tick_seconds"`
+	RetentionSweepIntervalSeconds              int            `py:"retention_sweep_interval_seconds"`
+	VectorIndexMinRows                         int            `py:"vector_index_min_rows"`
+	VectorIndexMaintenanceMinIntervalSeconds   int            `py:"vector_index_maintenance_min_interval_seconds"`
+	OperationCleanupIntervalSeconds            int            `py:"operation_cleanup_interval_seconds"`
+	AttachmentSweepIntervalSeconds             int            `py:"attachment_sweep_interval_seconds"`
+	MaintenanceStartJitterSeconds              int            `py:"maintenance_start_jitter_seconds"`
+	WebhookURL                                 *string        `py:"webhook_url"`
+	WebhookSecret                              *string        `py:"webhook_secret"`
+	WebhookEventTypes                          []string       `py:"webhook_event_types"`
+	WebhookAllowedHosts                        []string       `py:"webhook_allowed_hosts"`
+	LLMOpencodeDomains                         []string       `py:"llm_opencode_domains"`
+	WebhookExposeResponseBody                  bool           `py:"webhook_expose_response_body"`
+	ExtensionPassthroughHeaders                []string       `py:"extension_passthrough_headers"`
 }
 
 // BankConfig holds the bank-overridable fields with their env-derived global values.
@@ -543,6 +563,7 @@ type BankConfig struct {
 	RetainChunkSize                                 int       `py:"retain_chunk_size"`
 	RetainStructuredChunkSize                       *int      `py:"retain_structured_chunk_size"`
 	RetainExtractionMode                            string    `py:"retain_extraction_mode"`
+	RetainChunking                                  string    `py:"retain_chunking"`
 	RetainMission                                   *string   `py:"retain_mission"`
 	RetainCustomInstructions                        *string   `py:"retain_custom_instructions"`
 	RetainDefaultStrategy                           *string   `py:"retain_default_strategy"`
@@ -573,6 +594,10 @@ type BankConfig struct {
 	EntityLabels                                    JSON      `py:"entity_labels"`
 	EntitiesAllowFreeForm                           bool      `py:"entities_allow_free_form"`
 	MemoryDefense                                   JSON      `py:"memory_defense"`
+	SessionDocument                                 bool      `py:"session_document"`
+	SessionThoughts                                 bool      `py:"session_thoughts"`
+	SessionDropSavedTurns                           bool      `py:"session_drop_saved_turns"`
+	SessionIndexToolOutput                          bool      `py:"session_index_tool_output"`
 	ReflectUseDecisionModel                         bool      `py:"reflect_use_decision_model"`
 	MentalModelRefreshUseDecisionModel              bool      `py:"mental_model_refresh_use_decision_model"`
 	MentalModelDeltaUseDecisionModel                bool      `py:"mental_model_delta_use_decision_model"`
@@ -618,6 +643,7 @@ func (p *parser) readFields(c *Config) {
 	c.Static.TextSearchExtensionNativeLanguage = pyLower(p.envOr("HINDSIGHT_API_TEXT_SEARCH_EXTENSION_NATIVE_LANGUAGE", "english"))
 	c.Static.TextSearchExtensionPgSearchTokenizer = p.envOr("HINDSIGHT_API_TEXT_SEARCH_EXTENSION_PG_SEARCH_TOKENIZER", "")
 	c.Static.TextSearchExtensionPgSearchFunctionSchema = p.envOr("HINDSIGHT_API_TEXT_SEARCH_EXTENSION_PG_SEARCH_FUNCTION_SCHEMA", "paradedb")
+	c.Static.QueryAnalyzer = p.customQueryAnalyzer()
 	c.Static.QueryAnalyzerLanguages = p.customQueryAnalyzerLanguages()
 	c.Static.LLMOutputLanguage = orNone(p.env("HINDSIGHT_API_LLM_OUTPUT_LANGUAGE"))
 	c.Static.LLMProvider = p.customLLMProvider()
@@ -648,6 +674,8 @@ func (p *parser) readFields(c *Config) {
 	c.Static.LLMStructuredOutputInPrompt = p.parseBooleanEnv("HINDSIGHT_API_LLM_STRUCTURED_OUTPUT_IN_PROMPT", false)
 	c.Static.LLMSendBankAsUser = inStrs(pyLower(p.envOr("HINDSIGHT_API_LLM_SEND_BANK_AS_USER", "False")), "true", "1")
 	c.Static.LLMVision = p.parseTristateBool("HINDSIGHT_API_LLM_VISION", p.env("HINDSIGHT_API_LLM_VISION"))
+	c.Static.VLMVision = p.parseTristateBool("HINDSIGHT_API_VLM_VISION", p.env("HINDSIGHT_API_VLM_VISION"))
+	c.Static.ReflectLLMVision = p.parseTristateBool("HINDSIGHT_API_REFLECT_LLM_VISION", p.env("HINDSIGHT_API_REFLECT_LLM_VISION"))
 	c.Static.LLMLitellmPromptCache = p.parseTristateBool("HINDSIGHT_API_LLM_LITELLM_PROMPT_CACHE", p.env("HINDSIGHT_API_LLM_LITELLM_PROMPT_CACHE"))
 	c.Static.LLMOpenaiCompatibleJSONMode = p.parseTristateBool("HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_JSON_MODE", p.env("HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_JSON_MODE"))
 	c.Static.LLMOpenaiCompatibleEnforceSchema = inStrs(pyLower(p.envOr("HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_ENFORCE_SCHEMA", "false")), "true", "1")
@@ -741,6 +769,7 @@ func (p *parser) readFields(c *Config) {
 	c.Static.EmbeddingsLocalForceCpu = inStrs(pyLower(p.envOr("HINDSIGHT_API_EMBEDDINGS_LOCAL_FORCE_CPU", "False")), "true", "1")
 	c.Static.EmbeddingsLocalTrustRemoteCode = inStrs(pyLower(p.envOr("HINDSIGHT_API_EMBEDDINGS_LOCAL_TRUST_REMOTE_CODE", "False")), "true", "1")
 	c.Static.EmbeddingsLocalMaxConcurrent = p.intEnv("HINDSIGHT_API_EMBEDDINGS_LOCAL_MAX_CONCURRENT", 4)
+	c.Static.LocalModelsShared = p.parseBooleanEnv("HINDSIGHT_API_LOCAL_MODELS_SHARED", false)
 	c.Static.EmbeddingsOnnxModelID = p.envOr("HINDSIGHT_API_EMBEDDINGS_ONNX_MODEL_ID", "intfloat/multilingual-e5-small")
 	c.Static.EmbeddingsOnnxModelPath = orNone(p.env("HINDSIGHT_API_EMBEDDINGS_ONNX_MODEL_PATH"))
 	c.Static.EmbeddingsOnnxTokenizerNameOrPath = orNone(p.env("HINDSIGHT_API_EMBEDDINGS_ONNX_TOKENIZER_NAME_OR_PATH"))
@@ -837,6 +866,8 @@ func (p *parser) readFields(c *Config) {
 	c.Static.Bm25MinScore = p.floatEnv("HINDSIGHT_API_BM25_MIN_SCORE", 0.0)
 	c.Static.Bm25MaxQueryTerms = p.parseNonNegativeInt("HINDSIGHT_API_BM25_MAX_QUERY_TERMS", p.env("HINDSIGHT_API_BM25_MAX_QUERY_TERMS"), 16)
 	c.Static.Bm25SelectiveTerms = p.parseBooleanEnv("HINDSIGHT_API_BM25_SELECTIVE_TERMS", true)
+	c.Static.TextSearchExtensionNativeMaxTermDocFreq = p.parseNonNegativeFloat("HINDSIGHT_API_TEXT_SEARCH_EXTENSION_NATIVE_MAX_TERM_DOC_FREQ", p.env("HINDSIGHT_API_TEXT_SEARCH_EXTENSION_NATIVE_MAX_TERM_DOC_FREQ"), 1.0)
+	c.Static.TextSearchExtensionPgroongaMaxQueryMatches = p.parseNonNegativeInt("HINDSIGHT_API_TEXT_SEARCH_EXTENSION_PGROONGA_MAX_QUERY_MATCHES", p.env("HINDSIGHT_API_TEXT_SEARCH_EXTENSION_PGROONGA_MAX_QUERY_MATCHES"), 3000)
 	c.Static.RecallMaxCandidatesPerSource = p.intEnv("HINDSIGHT_API_RECALL_MAX_CANDIDATES_PER_SOURCE", 0)
 	c.Static.RecallStrategyBoosts = p.customRecallStrategyBoosts()
 	c.Static.RecencyDecayFunction = p.validateRecencyDecayFunction(p.envOr("HINDSIGHT_API_RECENCY_DECAY_FUNCTION", "linear"))
@@ -852,6 +883,7 @@ func (p *parser) readFields(c *Config) {
 	c.Static.RerankerOpenrouterModel = p.envOr("HINDSIGHT_API_RERANKER_OPENROUTER_MODEL", "cohere/rerank-v3.5")
 	c.Static.RerankerOpenrouterBaseURL = p.envOr("HINDSIGHT_API_RERANKER_OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1/rerank")
 	c.Static.RerankerOpenrouterTimeout = p.floatEnv("HINDSIGHT_API_RERANKER_OPENROUTER_TIMEOUT", 60.0)
+	c.Static.RerankerOpenrouterExtraBody = p.jsonLoads(p.envOr("HINDSIGHT_API_RERANKER_OPENROUTER_EXTRA_BODY", "null"))
 	c.Static.RerankerLitellmAPIBase = orStr(p.env("HINDSIGHT_API_RERANKER_LITELLM_API_BASE"), p.envOr("HINDSIGHT_API_LITELLM_API_BASE", "http://localhost:4000"))
 	c.Static.RerankerLitellmAPIKey = orOptStr(p.env("HINDSIGHT_API_RERANKER_LITELLM_API_KEY"), p.env("HINDSIGHT_API_LITELLM_API_KEY"))
 	c.Static.RerankerLitellmModel = p.envOr("HINDSIGHT_API_RERANKER_LITELLM_MODEL", "cohere/rerank-english-v3.0")
@@ -884,6 +916,8 @@ func (p *parser) readFields(c *Config) {
 	c.Static.RerankerAlibabaAPIKey = p.env("HINDSIGHT_API_RERANKER_ALIBABA_API_KEY")
 	c.Static.RerankerAlibabaModel = p.envOr("HINDSIGHT_API_RERANKER_ALIBABA_MODEL", "qwen3-rerank")
 	c.Static.RerankerAlibabaTimeout = p.floatEnv("HINDSIGHT_API_RERANKER_ALIBABA_TIMEOUT", 60.0)
+	c.Static.RerankerAlibabaBaseURL = orStr(p.env("HINDSIGHT_API_RERANKER_ALIBABA_BASE_URL"), "https://dashscope.aliyuncs.com/compatible-api/v1/reranks")
+	c.Static.RerankerAlibabaInstruct = orNone(p.env("HINDSIGHT_API_RERANKER_ALIBABA_INSTRUCT"))
 	c.Static.RerankerGoogleModel = p.envOr("HINDSIGHT_API_RERANKER_GOOGLE_MODEL", "semantic-ranker-default-004")
 	c.Static.RerankerGoogleProjectID = orOptStr(p.env("HINDSIGHT_API_RERANKER_GOOGLE_PROJECT_ID"), p.env("HINDSIGHT_API_LLM_VERTEXAI_PROJECT_ID"))
 	c.Static.RerankerGoogleServiceAccountKey = orOptStr(p.env("HINDSIGHT_API_RERANKER_GOOGLE_SERVICE_ACCOUNT_KEY"), p.env("HINDSIGHT_API_LLM_VERTEXAI_SERVICE_ACCOUNT_KEY"))
@@ -896,6 +930,7 @@ func (p *parser) readFields(c *Config) {
 	c.Static.DecisionModelTimeout = p.customDecisionModelTimeout()
 	c.Static.DecisionModelMaxConcurrent = p.customDecisionModelMaxConcurrent()
 	c.Static.DecisionModelMaxRequestTokens = p.customDecisionModelMaxRequestTokens()
+	c.Static.DecisionModelMaxQuestions = p.customDecisionModelMaxQuestions()
 	c.Static.DecisionModelTokenizer = orNone(p.env("HINDSIGHT_API_DECISION_MODEL_TOKENIZER"))
 	c.Static.DecisionModelVision = (pyLower(p.envOr("HINDSIGHT_API_DECISION_MODEL_VISION", "False")) == "true")
 	c.Static.RecallDecisionModelProvider = orNone(p.env("HINDSIGHT_API_RECALL_DECISION_MODEL_PROVIDER"))
@@ -974,9 +1009,11 @@ func (p *parser) readFields(c *Config) {
 	c.Static.RetainMaxCompletionTokens = p.intEnv("HINDSIGHT_API_RETAIN_MAX_COMPLETION_TOKENS", 64000)
 	c.Bank.RetainChunkSize = p.intEnv("HINDSIGHT_API_RETAIN_CHUNK_SIZE", 3000)
 	c.Bank.RetainStructuredChunkSize = p.parseOptionalPositiveInt("HINDSIGHT_API_RETAIN_STRUCTURED_CHUNK_SIZE", p.env("HINDSIGHT_API_RETAIN_STRUCTURED_CHUNK_SIZE"))
+	c.Static.RetainChunkContextTokens = p.intEnv("HINDSIGHT_API_RETAIN_CHUNK_CONTEXT_TOKENS", 0)
 	c.Static.RetainExtractCausalLinks = (pyLower(p.envOr("HINDSIGHT_API_RETAIN_EXTRACT_CAUSAL_LINKS", "True")) == "true")
 	c.Static.RetainOptionalFactDimensions = p.parseBooleanEnv("HINDSIGHT_API_RETAIN_OPTIONAL_FACT_DIMENSIONS", false)
 	c.Bank.RetainExtractionMode = p.validateExtractionMode(p.envOr("HINDSIGHT_API_RETAIN_EXTRACTION_MODE", "concise"))
+	c.Bank.RetainChunking = p.customRetainChunking()
 	c.Bank.RetainMission = orNone(p.env("HINDSIGHT_API_RETAIN_MISSION"))
 	c.Bank.RetainCustomInstructions = orNone(p.env("HINDSIGHT_API_RETAIN_CUSTOM_INSTRUCTIONS"))
 	c.Bank.RetainDefaultStrategy = orNone(p.env("HINDSIGHT_API_RETAIN_DEFAULT_STRATEGY"))
@@ -1064,6 +1101,7 @@ func (p *parser) readFields(c *Config) {
 	c.Static.EnableDocumentExportAPI = (pyLower(p.envOr("HINDSIGHT_API_ENABLE_DOCUMENT_EXPORT_API", "True")) == "true")
 	c.Static.EnableDocumentImportAPI = (pyLower(p.envOr("HINDSIGHT_API_ENABLE_DOCUMENT_IMPORT_API", "True")) == "true")
 	c.Static.EnableKB = (pyLower(p.envOr("HINDSIGHT_API_ENABLE_KB", "True")) == "true")
+	c.Static.EnableSessions = p.parseBooleanEnv("HINDSIGHT_API_ENABLE_SESSIONS", true)
 	c.Bank.EnableObservations = (pyLower(p.envOr("HINDSIGHT_API_ENABLE_OBSERVATIONS", "True")) == "true")
 	c.Bank.EnableAutoConsolidation = (pyLower(p.envOr("HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION", "True")) == "true")
 	c.Bank.ConsolidationUseDecisionModel = (pyLower(p.envOr("HINDSIGHT_API_CONSOLIDATION_USE_DECISION_MODEL", "True")) == "true")
@@ -1084,6 +1122,7 @@ func (p *parser) readFields(c *Config) {
 	c.Bank.ConsolidationSourceFactsMaxTokens = p.intEnv("HINDSIGHT_API_CONSOLIDATION_SOURCE_FACTS_MAX_TOKENS", 4096)
 	c.Bank.ConsolidationSourceFactsMaxTokensPerObservation = p.intEnv("HINDSIGHT_API_CONSOLIDATION_SOURCE_FACTS_MAX_TOKENS_PER_OBSERVATION", 256)
 	c.Static.ConsolidationMaxAttempts = p.intEnv("HINDSIGHT_API_CONSOLIDATION_MAX_ATTEMPTS", 3)
+	c.Static.ConsolidationMaxOutageRetries = max(1, p.intEnv("HINDSIGHT_API_CONSOLIDATION_MAX_OUTAGE_RETRIES", 5))
 	c.Bank.ObservationsMission = orNone(p.env("HINDSIGHT_API_OBSERVATIONS_MISSION"))
 	c.Bank.MaxObservationsPerScope = p.intEnv("HINDSIGHT_API_MAX_OBSERVATIONS_PER_SCOPE", -1)
 	c.Bank.ObservationScopeLimits = orJSON(p.jsonLoads(p.envOr("HINDSIGHT_API_OBSERVATION_SCOPE_LIMITS", "null")), nil)
@@ -1110,6 +1149,15 @@ func (p *parser) readFields(c *Config) {
 	c.Static.WorkerEnabled = (pyLower(p.envOr("HINDSIGHT_API_WORKER_ENABLED", "True")) == "true")
 	c.Static.WorkerID = orNone(p.env("HINDSIGHT_API_WORKER_ID"))
 	c.Static.WorkerPollIntervalMs = p.intEnv("HINDSIGHT_API_WORKER_POLL_INTERVAL_MS", 500)
+	c.Static.SessionCheckQuietMs = p.intEnv("HINDSIGHT_API_SESSION_CHECK_QUIET_MS", 1000)
+	c.Static.SessionCheckMaxWaitMs = p.intEnv("HINDSIGHT_API_SESSION_CHECK_MAX_WAIT_MS", 3000)
+	c.Static.SessionIdleMs = p.intEnv("HINDSIGHT_API_SESSION_IDLE_MS", 600000)
+	c.Static.SessionSaveEveryTurns = max(1, p.intEnv("HINDSIGHT_API_SESSION_SAVE_EVERY_TURNS", 10))
+	c.Bank.SessionDocument = p.parseBooleanEnv("HINDSIGHT_API_SESSION_DOCUMENT", true)
+	c.Bank.SessionThoughts = p.parseBooleanEnv("HINDSIGHT_API_SESSION_THOUGHTS", false)
+	c.Bank.SessionDropSavedTurns = p.parseBooleanEnv("HINDSIGHT_API_SESSION_DROP_SAVED_TURNS", false)
+	c.Static.SessionRetentionDays = p.parseNonNegativeInt("HINDSIGHT_API_SESSION_RETENTION_DAYS", p.env("HINDSIGHT_API_SESSION_RETENTION_DAYS"), 7)
+	c.Bank.SessionIndexToolOutput = p.parseBooleanEnv("HINDSIGHT_API_SESSION_INDEX_TOOL_OUTPUT", true)
 	c.Static.WorkerMaxRetries = p.intEnv("HINDSIGHT_API_WORKER_MAX_RETRIES", 3)
 	c.Static.WorkerTaskRetryBackoffSeconds = p.intEnv("HINDSIGHT_API_WORKER_TASK_RETRY_BACKOFF_SECONDS", 60)
 	c.Static.WorkerHTTPPort = p.intEnv("HINDSIGHT_API_WORKER_HTTP_PORT", 8889)
@@ -1129,7 +1177,7 @@ func (p *parser) readFields(c *Config) {
 	c.Bank.MentalModelRefreshUseDecisionModel = (pyLower(p.envOr("HINDSIGHT_API_MENTAL_MODEL_REFRESH_USE_DECISION_MODEL", "True")) == "true")
 	c.Bank.MentalModelDeltaUseDecisionModel = (pyLower(p.envOr("HINDSIGHT_API_MENTAL_MODEL_DELTA_USE_DECISION_MODEL", "True")) == "true")
 	c.Static.MentalModelDeltaGateMaxMemories = p.parsePositiveInt("HINDSIGHT_API_MENTAL_MODEL_DELTA_GATE_MAX_MEMORIES", p.env("HINDSIGHT_API_MENTAL_MODEL_DELTA_GATE_MAX_MEMORIES"), 200)
-	c.Static.ReflectMaxContextTokens = p.intEnv("HINDSIGHT_API_REFLECT_MAX_CONTEXT_TOKENS", 100000)
+	c.Static.ReflectMaxContextTokens = p.customReflectMaxContextTokens()
 	c.Static.ReflectWallTimeout = p.intEnv("HINDSIGHT_API_REFLECT_WALL_TIMEOUT", 300)
 	c.Bank.ReflectMission = orNone(p.env("HINDSIGHT_API_REFLECT_MISSION"))
 	c.Bank.ReflectSourceFactsMaxTokens = p.intEnv("HINDSIGHT_API_REFLECT_SOURCE_FACTS_MAX_TOKENS", -1)
@@ -1172,6 +1220,7 @@ func (p *parser) readFields(c *Config) {
 	c.Static.AuditLogRetentionDays = p.intEnv("HINDSIGHT_API_AUDIT_LOG_RETENTION_DAYS", -1)
 	c.Static.FailOnExtractionErrors = (pyLower(p.envOr("HINDSIGHT_API_FAIL_ON_EXTRACTION_ERRORS", "False")) == "true")
 	c.Static.LLMTraceEnabled = (pyLower(p.envOr("HINDSIGHT_API_LLM_TRACE_ENABLED", "True")) == "true")
+	c.Static.LLMTraceDetail = orStr(p.parseOptionalChoice("HINDSIGHT_API_LLM_TRACE_DETAIL", ptr(pyStrip(p.envOr("HINDSIGHT_API_LLM_TRACE_DETAIL", ""))), "full", "metadata"), "full")
 	c.Static.LLMTraceScopes = splitStrip(p.envOr("HINDSIGHT_API_LLM_TRACE_SCOPES", ""), ",")
 	c.Static.LLMTraceExcludeScopes = splitStrip(p.envOr("HINDSIGHT_API_LLM_TRACE_EXCLUDE_SCOPES", ""), ",")
 	c.Static.LLMTraceRetentionDays = p.intEnv("HINDSIGHT_API_LLM_TRACE_RETENTION_DAYS", 1)
@@ -1189,6 +1238,7 @@ func (p *parser) readFields(c *Config) {
 	c.Static.WebhookSecret = orNone(p.env("HINDSIGHT_API_WEBHOOK_SECRET"))
 	c.Static.WebhookEventTypes = splitStrip(p.envOr("HINDSIGHT_API_WEBHOOK_EVENT_TYPES", "consolidation.completed"), ",")
 	c.Static.WebhookAllowedHosts = splitStrip(p.envOr("HINDSIGHT_API_WEBHOOK_ALLOWED_HOSTS", ""), ",")
+	c.Static.LLMOpencodeDomains = splitStripLower(p.envOr("HINDSIGHT_API_LLM_OPENCODE_DOMAINS", ""), ",")
 	c.Static.WebhookExposeResponseBody = p.parseBooleanEnv("HINDSIGHT_API_WEBHOOK_EXPOSE_RESPONSE_BODY", false)
 	c.Static.ExtensionPassthroughHeaders = lowerAll(p.parseStrList(p.envOr("HINDSIGHT_API_EXTENSION_PASSTHROUGH_HEADERS", "")))
 }
@@ -1210,6 +1260,7 @@ var Fields = []Field{
 	{Name: "text_search_extension_native_language", Env: "HINDSIGHT_API_TEXT_SEARCH_EXTENSION_NATIVE_LANGUAGE", Configurable: false, Credential: false},
 	{Name: "text_search_extension_pg_search_tokenizer", Env: "HINDSIGHT_API_TEXT_SEARCH_EXTENSION_PG_SEARCH_TOKENIZER", Configurable: false, Credential: false},
 	{Name: "text_search_extension_pg_search_function_schema", Env: "HINDSIGHT_API_TEXT_SEARCH_EXTENSION_PG_SEARCH_FUNCTION_SCHEMA", Configurable: false, Credential: false},
+	{Name: "query_analyzer", Env: "", Configurable: false, Credential: false},
 	{Name: "query_analyzer_languages", Env: "", Configurable: false, Credential: false},
 	{Name: "llm_output_language", Env: "HINDSIGHT_API_LLM_OUTPUT_LANGUAGE", Configurable: false, Credential: false},
 	{Name: "llm_provider", Env: "", Configurable: false, Credential: false},
@@ -1241,6 +1292,8 @@ var Fields = []Field{
 	{Name: "llm_send_bank_as_user", Env: "HINDSIGHT_API_LLM_SEND_BANK_AS_USER", Configurable: false, Credential: false},
 	{Name: "llm_ollama_num_ctx", Env: "HINDSIGHT_API_LLM_OLLAMA_NUM_CTX", Configurable: false, Credential: false},
 	{Name: "llm_vision", Env: "HINDSIGHT_API_LLM_VISION", Configurable: false, Credential: false},
+	{Name: "vlm_vision", Env: "HINDSIGHT_API_VLM_VISION", Configurable: false, Credential: false},
+	{Name: "reflect_llm_vision", Env: "HINDSIGHT_API_REFLECT_LLM_VISION", Configurable: false, Credential: false},
 	{Name: "llm_litellm_prompt_cache", Env: "HINDSIGHT_API_LLM_LITELLM_PROMPT_CACHE", Configurable: false, Credential: false},
 	{Name: "llm_openai_compatible_json_mode", Env: "HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_JSON_MODE", Configurable: false, Credential: false},
 	{Name: "llm_openai_compatible_enforce_schema", Env: "HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_ENFORCE_SCHEMA", Configurable: false, Credential: false},
@@ -1333,6 +1386,7 @@ var Fields = []Field{
 	{Name: "embeddings_local_force_cpu", Env: "HINDSIGHT_API_EMBEDDINGS_LOCAL_FORCE_CPU", Configurable: false, Credential: false},
 	{Name: "embeddings_local_trust_remote_code", Env: "HINDSIGHT_API_EMBEDDINGS_LOCAL_TRUST_REMOTE_CODE", Configurable: false, Credential: false},
 	{Name: "embeddings_local_max_concurrent", Env: "HINDSIGHT_API_EMBEDDINGS_LOCAL_MAX_CONCURRENT", Configurable: false, Credential: false},
+	{Name: "local_models_shared", Env: "HINDSIGHT_API_LOCAL_MODELS_SHARED", Configurable: false, Credential: false},
 	{Name: "embeddings_onnx_model_id", Env: "HINDSIGHT_API_EMBEDDINGS_ONNX_MODEL_ID", Configurable: false, Credential: false},
 	{Name: "embeddings_onnx_model_path", Env: "HINDSIGHT_API_EMBEDDINGS_ONNX_MODEL_PATH", Configurable: false, Credential: false},
 	{Name: "embeddings_onnx_tokenizer_name_or_path", Env: "HINDSIGHT_API_EMBEDDINGS_ONNX_TOKENIZER_NAME_OR_PATH", Configurable: false, Credential: false},
@@ -1444,6 +1498,8 @@ var Fields = []Field{
 	{Name: "reranker_alibaba_api_key", Env: "HINDSIGHT_API_RERANKER_ALIBABA_API_KEY", Configurable: false, Credential: false},
 	{Name: "reranker_alibaba_model", Env: "HINDSIGHT_API_RERANKER_ALIBABA_MODEL", Configurable: false, Credential: false},
 	{Name: "reranker_alibaba_timeout", Env: "HINDSIGHT_API_RERANKER_ALIBABA_TIMEOUT", Configurable: false, Credential: false},
+	{Name: "reranker_alibaba_base_url", Env: "HINDSIGHT_API_RERANKER_ALIBABA_BASE_URL", Configurable: false, Credential: false},
+	{Name: "reranker_alibaba_instruct", Env: "HINDSIGHT_API_RERANKER_ALIBABA_INSTRUCT", Configurable: false, Credential: false},
 	{Name: "reranker_google_model", Env: "HINDSIGHT_API_RERANKER_GOOGLE_MODEL", Configurable: false, Credential: false},
 	{Name: "reranker_google_project_id", Env: "HINDSIGHT_API_RERANKER_GOOGLE_PROJECT_ID", Configurable: false, Credential: false},
 	{Name: "reranker_google_service_account_key", Env: "HINDSIGHT_API_RERANKER_GOOGLE_SERVICE_ACCOUNT_KEY", Configurable: false, Credential: true},
@@ -1508,9 +1564,11 @@ var Fields = []Field{
 	{Name: "retain_max_completion_tokens", Env: "HINDSIGHT_API_RETAIN_MAX_COMPLETION_TOKENS", Configurable: false, Credential: false},
 	{Name: "retain_chunk_size", Env: "HINDSIGHT_API_RETAIN_CHUNK_SIZE", Configurable: true, Credential: false},
 	{Name: "retain_structured_chunk_size", Env: "HINDSIGHT_API_RETAIN_STRUCTURED_CHUNK_SIZE", Configurable: true, Credential: false},
+	{Name: "retain_chunk_context_tokens", Env: "HINDSIGHT_API_RETAIN_CHUNK_CONTEXT_TOKENS", Configurable: false, Credential: false},
 	{Name: "retain_extract_causal_links", Env: "HINDSIGHT_API_RETAIN_EXTRACT_CAUSAL_LINKS", Configurable: false, Credential: false},
 	{Name: "retain_optional_fact_dimensions", Env: "HINDSIGHT_API_RETAIN_OPTIONAL_FACT_DIMENSIONS", Configurable: false, Credential: false},
 	{Name: "retain_extraction_mode", Env: "HINDSIGHT_API_RETAIN_EXTRACTION_MODE", Configurable: true, Credential: false},
+	{Name: "retain_chunking", Env: "", Configurable: true, Credential: false},
 	{Name: "retain_mission", Env: "HINDSIGHT_API_RETAIN_MISSION", Configurable: true, Credential: false},
 	{Name: "retain_custom_instructions", Env: "HINDSIGHT_API_RETAIN_CUSTOM_INSTRUCTIONS", Configurable: true, Credential: false},
 	{Name: "retain_default_strategy", Env: "HINDSIGHT_API_RETAIN_DEFAULT_STRATEGY", Configurable: true, Credential: false},
@@ -1551,6 +1609,7 @@ var Fields = []Field{
 	{Name: "enable_document_export_api", Env: "HINDSIGHT_API_ENABLE_DOCUMENT_EXPORT_API", Configurable: false, Credential: false},
 	{Name: "enable_document_import_api", Env: "HINDSIGHT_API_ENABLE_DOCUMENT_IMPORT_API", Configurable: false, Credential: false},
 	{Name: "enable_kb", Env: "HINDSIGHT_API_ENABLE_KB", Configurable: false, Credential: false},
+	{Name: "enable_sessions", Env: "HINDSIGHT_API_ENABLE_SESSIONS", Configurable: false, Credential: false},
 	{Name: "enable_observations", Env: "HINDSIGHT_API_ENABLE_OBSERVATIONS", Configurable: true, Credential: false},
 	{Name: "enable_auto_consolidation", Env: "HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION", Configurable: true, Credential: false},
 	{Name: "consolidation_use_decision_model", Env: "HINDSIGHT_API_CONSOLIDATION_USE_DECISION_MODEL", Configurable: true, Credential: false},
@@ -1571,6 +1630,7 @@ var Fields = []Field{
 	{Name: "consolidation_source_facts_max_tokens", Env: "HINDSIGHT_API_CONSOLIDATION_SOURCE_FACTS_MAX_TOKENS", Configurable: true, Credential: false},
 	{Name: "consolidation_source_facts_max_tokens_per_observation", Env: "HINDSIGHT_API_CONSOLIDATION_SOURCE_FACTS_MAX_TOKENS_PER_OBSERVATION", Configurable: true, Credential: false},
 	{Name: "consolidation_max_attempts", Env: "HINDSIGHT_API_CONSOLIDATION_MAX_ATTEMPTS", Configurable: false, Credential: false},
+	{Name: "consolidation_max_outage_retries", Env: "HINDSIGHT_API_CONSOLIDATION_MAX_OUTAGE_RETRIES", Configurable: false, Credential: false},
 	{Name: "observations_mission", Env: "HINDSIGHT_API_OBSERVATIONS_MISSION", Configurable: true, Credential: false},
 	{Name: "max_observations_per_scope", Env: "HINDSIGHT_API_MAX_OBSERVATIONS_PER_SCOPE", Configurable: true, Credential: false},
 	{Name: "observation_scope_limits", Env: "HINDSIGHT_API_OBSERVATION_SCOPE_LIMITS", Configurable: true, Credential: false},
@@ -1621,6 +1681,15 @@ var Fields = []Field{
 	{Name: "worker_enabled", Env: "HINDSIGHT_API_WORKER_ENABLED", Configurable: false, Credential: false},
 	{Name: "worker_id", Env: "HINDSIGHT_API_WORKER_ID", Configurable: false, Credential: false},
 	{Name: "worker_poll_interval_ms", Env: "HINDSIGHT_API_WORKER_POLL_INTERVAL_MS", Configurable: false, Credential: false},
+	{Name: "session_check_quiet_ms", Env: "HINDSIGHT_API_SESSION_CHECK_QUIET_MS", Configurable: false, Credential: false},
+	{Name: "session_check_max_wait_ms", Env: "HINDSIGHT_API_SESSION_CHECK_MAX_WAIT_MS", Configurable: false, Credential: false},
+	{Name: "session_idle_ms", Env: "HINDSIGHT_API_SESSION_IDLE_MS", Configurable: false, Credential: false},
+	{Name: "session_save_every_turns", Env: "HINDSIGHT_API_SESSION_SAVE_EVERY_TURNS", Configurable: false, Credential: false},
+	{Name: "session_document", Env: "HINDSIGHT_API_SESSION_DOCUMENT", Configurable: true, Credential: false},
+	{Name: "session_thoughts", Env: "HINDSIGHT_API_SESSION_THOUGHTS", Configurable: true, Credential: false},
+	{Name: "session_drop_saved_turns", Env: "HINDSIGHT_API_SESSION_DROP_SAVED_TURNS", Configurable: true, Credential: false},
+	{Name: "session_retention_days", Env: "HINDSIGHT_API_SESSION_RETENTION_DAYS", Configurable: false, Credential: false},
+	{Name: "session_index_tool_output", Env: "HINDSIGHT_API_SESSION_INDEX_TOOL_OUTPUT", Configurable: true, Credential: false},
 	{Name: "worker_max_retries", Env: "HINDSIGHT_API_WORKER_MAX_RETRIES", Configurable: false, Credential: false},
 	{Name: "worker_task_retry_backoff_seconds", Env: "HINDSIGHT_API_WORKER_TASK_RETRY_BACKOFF_SECONDS", Configurable: false, Credential: false},
 	{Name: "worker_http_port", Env: "HINDSIGHT_API_WORKER_HTTP_PORT", Configurable: false, Credential: false},
@@ -1640,7 +1709,7 @@ var Fields = []Field{
 	{Name: "mental_model_refresh_use_decision_model", Env: "HINDSIGHT_API_MENTAL_MODEL_REFRESH_USE_DECISION_MODEL", Configurable: true, Credential: false},
 	{Name: "mental_model_delta_use_decision_model", Env: "HINDSIGHT_API_MENTAL_MODEL_DELTA_USE_DECISION_MODEL", Configurable: true, Credential: false},
 	{Name: "mental_model_delta_gate_max_memories", Env: "HINDSIGHT_API_MENTAL_MODEL_DELTA_GATE_MAX_MEMORIES", Configurable: false, Credential: false},
-	{Name: "reflect_max_context_tokens", Env: "HINDSIGHT_API_REFLECT_MAX_CONTEXT_TOKENS", Configurable: false, Credential: false},
+	{Name: "reflect_max_context_tokens", Env: "", Configurable: false, Credential: false},
 	{Name: "reflect_wall_timeout", Env: "HINDSIGHT_API_REFLECT_WALL_TIMEOUT", Configurable: false, Credential: false},
 	{Name: "reflect_max_completion_tokens", Env: "HINDSIGHT_API_REFLECT_MAX_COMPLETION_TOKENS", Configurable: false, Credential: false},
 	{Name: "otel_traces_enabled", Env: "HINDSIGHT_API_OTEL_TRACES_ENABLED", Configurable: false, Credential: false},
@@ -1660,6 +1729,7 @@ var Fields = []Field{
 	{Name: "audit_log_retention_days", Env: "HINDSIGHT_API_AUDIT_LOG_RETENTION_DAYS", Configurable: false, Credential: false},
 	{Name: "fail_on_extraction_errors", Env: "HINDSIGHT_API_FAIL_ON_EXTRACTION_ERRORS", Configurable: false, Credential: false},
 	{Name: "llm_trace_enabled", Env: "HINDSIGHT_API_LLM_TRACE_ENABLED", Configurable: false, Credential: false},
+	{Name: "llm_trace_detail", Env: "HINDSIGHT_API_LLM_TRACE_DETAIL", Configurable: false, Credential: false},
 	{Name: "llm_trace_scopes", Env: "HINDSIGHT_API_LLM_TRACE_SCOPES", Configurable: false, Credential: false},
 	{Name: "llm_trace_exclude_scopes", Env: "HINDSIGHT_API_LLM_TRACE_EXCLUDE_SCOPES", Configurable: false, Credential: false},
 	{Name: "llm_trace_retention_days", Env: "HINDSIGHT_API_LLM_TRACE_RETENTION_DAYS", Configurable: false, Credential: false},
@@ -1678,6 +1748,7 @@ var Fields = []Field{
 	{Name: "embeddings_gemini_batch_size", Env: "HINDSIGHT_API_EMBEDDINGS_GEMINI_BATCH_SIZE", Configurable: false, Credential: false},
 	{Name: "embeddings_openai_dimensions", Env: "HINDSIGHT_API_EMBEDDINGS_OPENAI_DIMENSIONS", Configurable: false, Credential: false},
 	{Name: "embeddings_openai_extra_body", Env: "HINDSIGHT_API_EMBEDDINGS_OPENAI_EXTRA_BODY", Configurable: false, Credential: false},
+	{Name: "reranker_openrouter_extra_body", Env: "HINDSIGHT_API_RERANKER_OPENROUTER_EXTRA_BODY", Configurable: false, Credential: false},
 	{Name: "embeddings_query_prefix", Env: "HINDSIGHT_API_EMBEDDINGS_QUERY_PREFIX", Configurable: false, Credential: false},
 	{Name: "embeddings_passage_prefix", Env: "HINDSIGHT_API_EMBEDDINGS_PASSAGE_PREFIX", Configurable: false, Credential: false},
 	{Name: "embeddings_zeroentropy_api_key", Env: "HINDSIGHT_API_EMBEDDINGS_ZEROENTROPY_API_KEY", Configurable: false, Credential: true},
@@ -1703,8 +1774,11 @@ var Fields = []Field{
 	{Name: "reranker_members", Env: "", Configurable: false, Credential: true},
 	{Name: "bm25_max_query_terms", Env: "HINDSIGHT_API_BM25_MAX_QUERY_TERMS", Configurable: false, Credential: false},
 	{Name: "bm25_selective_terms", Env: "HINDSIGHT_API_BM25_SELECTIVE_TERMS", Configurable: false, Credential: false},
+	{Name: "text_search_extension_native_max_term_doc_freq", Env: "HINDSIGHT_API_TEXT_SEARCH_EXTENSION_NATIVE_MAX_TERM_DOC_FREQ", Configurable: false, Credential: false},
+	{Name: "text_search_extension_pgroonga_max_query_matches", Env: "HINDSIGHT_API_TEXT_SEARCH_EXTENSION_PGROONGA_MAX_QUERY_MATCHES", Configurable: false, Credential: false},
 	{Name: "webhook_allowed_hosts", Env: "HINDSIGHT_API_WEBHOOK_ALLOWED_HOSTS", Configurable: false, Credential: false},
 	{Name: "webhook_expose_response_body", Env: "HINDSIGHT_API_WEBHOOK_EXPOSE_RESPONSE_BODY", Configurable: false, Credential: false},
+	{Name: "llm_opencode_domains", Env: "HINDSIGHT_API_LLM_OPENCODE_DOMAINS", Configurable: false, Credential: false},
 	{Name: "extension_passthrough_headers", Env: "HINDSIGHT_API_EXTENSION_PASSTHROUGH_HEADERS", Configurable: false, Credential: false},
 	{Name: "retention_sweep_interval_seconds", Env: "HINDSIGHT_API_RETENTION_SWEEP_INTERVAL_SECONDS", Configurable: false, Credential: false},
 	{Name: "operation_cleanup_interval_seconds", Env: "HINDSIGHT_API_OPERATION_CLEANUP_INTERVAL_SECONDS", Configurable: false, Credential: false},
@@ -1725,6 +1799,7 @@ var Fields = []Field{
 	{Name: "decision_model_timeout", Env: "", Configurable: false, Credential: false},
 	{Name: "decision_model_max_concurrent", Env: "", Configurable: false, Credential: false},
 	{Name: "decision_model_max_request_tokens", Env: "", Configurable: false, Credential: false},
+	{Name: "decision_model_max_questions", Env: "", Configurable: false, Credential: false},
 	{Name: "decision_model_vision", Env: "HINDSIGHT_API_DECISION_MODEL_VISION", Configurable: false, Credential: false},
 	{Name: "decision_model_tokenizer", Env: "HINDSIGHT_API_DECISION_MODEL_TOKENIZER", Configurable: false, Credential: false},
 	{Name: "recall_decision_model_provider", Env: "HINDSIGHT_API_RECALL_DECISION_MODEL_PROVIDER", Configurable: false, Credential: false},
@@ -1887,7 +1962,7 @@ var CredentialFields = []string{
 
 // Constants the hand-written parsers use.
 const pyDefaultLLMProvider = "openai"
-const pyDefaultLLMModel = "gpt-5-nano"
+const pyDefaultLLMModel = "gpt-6-luna"
 
 var pyProviderDefaultModels = map[string]string{
 	"anthropic":        "claude-haiku-5-5",
@@ -1902,7 +1977,7 @@ var pyProviderDefaultModels = map[string]string{
 	"gemini":           "gemini-3.8-flash",
 	"github-copilot":   "gpt-5.6-terra",
 	"groq":             "openai/gpt-oss-120b",
-	"litellm":          "gpt-5-nano",
+	"litellm":          "gpt-6-luna",
 	"llamacpp":         "gemma-4-e2b-it",
 	"lmstudio":         "local-model",
 	"meta":             "muse-spark-1.3",
@@ -1912,12 +1987,12 @@ var pyProviderDefaultModels = map[string]string{
 	"nous":             "deepseek/deepseek-v4-flash",
 	"ollama":           "gemma3:12b",
 	"ollama-cloud":     "gemma3:12b",
-	"openai":           "gpt-5-nano",
+	"openai":           "gpt-6-luna",
 	"openai-codex":     "gpt-5.6-luna",
 	"openai-responses": "gpt-5.6",
 	"opencode-go":      "deepseek-v4-flash",
 	"openrouter":       "qwen/qwen3.5-9b",
-	"requesty":         "openai/gpt-5-nano",
+	"requesty":         "openai/gpt-6-luna",
 	"vertexai":         "google/gemini-3.1-flash-lite",
 	"volcano":          "doubao-pro-32k",
 	"xai-oauth":        "grok-4.5",
@@ -1956,7 +2031,7 @@ const pyDefaultDecisionModelMaxRequestTokens = 26000
 const pyMinDecisionModelMaxRequestTokens = 1000
 
 var pyDecisionModelOperations = []string{"recall", "reflect", "consolidation"}
-var pyDecisionModelProviders = []string{"none", "hindsight", "typesafe", "cloudflare", "openai"}
+var pyDecisionModelProviders = []string{"none", "hindsight", "typesafe", "cloudflare", "openai", "gemini"}
 
 const pyDefaultMentalModelMinRefreshIntervalSeconds = 0
 const pyDefaultMigrationIsolation = "false"
@@ -1984,10 +2059,11 @@ const pyDefaultTextSearchExtensionPgSearchFunctionSchema = "paradedb"
 var pyConfigurableExtensions = []string{"pgvector", "pgvectorscale", "vchord", "scann"}
 
 var pyDecisionModelProviderDefaults = map[string]decisionProviderDefaults{
-	"hindsight":  {Model: "hs-decide-1-flash", BaseURL: ptr("https://inference.hindsight.vectorize.io"), Tokenizer: nil, MaxRequestTokens: ptr(54000), DefaultURLFitsRequests: true},
+	"hindsight":  {Model: "hs-decide-1-flash", BaseURL: ptr("https://inference.hindsight.ai"), Tokenizer: nil, MaxRequestTokens: ptr(54000), DefaultURLFitsRequests: true},
 	"typesafe":   {Model: "jev-latest", BaseURL: ptr("https://api.typesafe.ai"), Tokenizer: ptr("jev"), MaxRequestTokens: nil, DefaultURLFitsRequests: false},
 	"cloudflare": {Model: "clef", BaseURL: nil, Tokenizer: nil, MaxRequestTokens: nil, DefaultURLFitsRequests: false},
 	"openai":     {Model: "gpt-6-luna", BaseURL: ptr("https://api.openai.com"), Tokenizer: nil, MaxRequestTokens: nil, DefaultURLFitsRequests: false},
+	"gemini":     {Model: "gemini-decision-1", BaseURL: ptr("https://generativelanguage.googleapis.com"), Tokenizer: nil, MaxRequestTokens: ptr(220000), DefaultURLFitsRequests: false},
 }
 
 // Env variable names.
@@ -2040,6 +2116,7 @@ const (
 	envConsolidationMaxAttempts                        = "HINDSIGHT_API_CONSOLIDATION_MAX_ATTEMPTS"
 	envConsolidationMaxCompletionTokens                = "HINDSIGHT_API_CONSOLIDATION_MAX_COMPLETION_TOKENS"
 	envConsolidationMaxMemoriesPerRound                = "HINDSIGHT_API_CONSOLIDATION_MAX_MEMORIES_PER_ROUND"
+	envConsolidationMaxOutageRetries                   = "HINDSIGHT_API_CONSOLIDATION_MAX_OUTAGE_RETRIES"
 	envConsolidationMaxTokens                          = "HINDSIGHT_API_CONSOLIDATION_MAX_TOKENS"
 	envConsolidationRecallBudget                       = "HINDSIGHT_API_CONSOLIDATION_RECALL_BUDGET"
 	envConsolidationReconcileIntervalSeconds           = "HINDSIGHT_API_CONSOLIDATION_RECONCILE_INTERVAL_SECONDS"
@@ -2065,6 +2142,7 @@ const (
 	envDecisionModelAPIKey                             = "HINDSIGHT_API_DECISION_MODEL_API_KEY"
 	envDecisionModelBaseURL                            = "HINDSIGHT_API_DECISION_MODEL_BASE_URL"
 	envDecisionModelMaxConcurrent                      = "HINDSIGHT_API_DECISION_MODEL_MAX_CONCURRENT"
+	envDecisionModelMaxQuestions                       = "HINDSIGHT_API_DECISION_MODEL_MAX_QUESTIONS"
 	envDecisionModelMaxRequestTokens                   = "HINDSIGHT_API_DECISION_MODEL_MAX_REQUEST_TOKENS"
 	envDecisionModelModel                              = "HINDSIGHT_API_DECISION_MODEL_MODEL"
 	envDecisionModelProvider                           = "HINDSIGHT_API_DECISION_MODEL_PROVIDER"
@@ -2166,6 +2244,7 @@ const (
 	envEnableObservations                              = "HINDSIGHT_API_ENABLE_OBSERVATIONS"
 	envEnableObservationHistory                        = "HINDSIGHT_API_ENABLE_OBSERVATION_HISTORY"
 	envEnableReranking                                 = "HINDSIGHT_API_ENABLE_RERANKING"
+	envEnableSessions                                  = "HINDSIGHT_API_ENABLE_SESSIONS"
 	envEnableTemporalRetrieval                         = "HINDSIGHT_API_ENABLE_TEMPORAL_RETRIEVAL"
 	envEnableTextSearch                                = "HINDSIGHT_API_ENABLE_TEXT_SEARCH"
 	envEntityIntrabatchMergeSimilarity                 = "HINDSIGHT_API_ENTITY_INTRABATCH_MERGE_SIMILARITY"
@@ -2281,6 +2360,7 @@ const (
 	envLLMOpenaiCompatibleEnforceSchema                = "HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_ENFORCE_SCHEMA"
 	envLLMOpenaiCompatibleJSONMode                     = "HINDSIGHT_API_LLM_OPENAI_COMPATIBLE_JSON_MODE"
 	envLLMOpenaiServiceTier                            = "HINDSIGHT_API_LLM_OPENAI_SERVICE_TIER"
+	envLLMOpencodeDomains                              = "HINDSIGHT_API_LLM_OPENCODE_DOMAINS"
 	envLLMOutputLanguage                               = "HINDSIGHT_API_LLM_OUTPUT_LANGUAGE"
 	envLLMPromptCacheEnabled                           = "HINDSIGHT_API_LLM_PROMPT_CACHE_ENABLED"
 	envLLMProvider                                     = "HINDSIGHT_API_LLM_PROVIDER"
@@ -2301,6 +2381,7 @@ const (
 	envLLMTemperatureVerification                      = "HINDSIGHT_API_LLM_TEMPERATURE_VERIFICATION"
 	envLLMTimeout                                      = "HINDSIGHT_API_LLM_TIMEOUT"
 	envLLMTraceDeleteWithDocument                      = "HINDSIGHT_API_LLM_TRACE_DELETE_WITH_DOCUMENT"
+	envLLMTraceDetail                                  = "HINDSIGHT_API_LLM_TRACE_DETAIL"
 	envLLMTraceEnabled                                 = "HINDSIGHT_API_LLM_TRACE_ENABLED"
 	envLLMTraceExcludeScopes                           = "HINDSIGHT_API_LLM_TRACE_EXCLUDE_SCOPES"
 	envLLMTraceMaxChars                                = "HINDSIGHT_API_LLM_TRACE_MAX_CHARS"
@@ -2310,6 +2391,7 @@ const (
 	envLLMVertexaiRegion                               = "HINDSIGHT_API_LLM_VERTEXAI_REGION"
 	envLLMVertexaiServiceAccountKey                    = "HINDSIGHT_API_LLM_VERTEXAI_SERVICE_ACCOUNT_KEY"
 	envLLMVision                                       = "HINDSIGHT_API_LLM_VISION"
+	envLocalModelsShared                               = "HINDSIGHT_API_LOCAL_MODELS_SHARED"
 	envLogFormat                                       = "HINDSIGHT_API_LOG_FORMAT"
 	envLogJSONFields                                   = "HINDSIGHT_API_LOG_JSON_FIELDS"
 	envLogLevel                                        = "HINDSIGHT_API_LOG_LEVEL"
@@ -2370,6 +2452,7 @@ const (
 	envPageDefaultTriggerDeprecated                    = "HINDSIGHT_API_KNOWLEDGE_PAGE_DEFAULT_TRIGGER"
 	envPort                                            = "HINDSIGHT_API_PORT"
 	envProfile                                         = "HINDSIGHT_API_PROFILE"
+	envQueryAnalyzer                                   = "HINDSIGHT_API_QUERY_ANALYZER"
 	envQueryAnalyzerLanguages                          = "HINDSIGHT_API_QUERY_ANALYZER_LANGUAGES"
 	envReadDatabaseURL                                 = "HINDSIGHT_API_READ_DATABASE_URL"
 	envReadDBPoolMaxSize                               = "HINDSIGHT_API_READ_DB_POOL_MAX_SIZE"
@@ -2422,6 +2505,7 @@ const (
 	envReflectLLMReasoningEffort                       = "HINDSIGHT_API_REFLECT_LLM_REASONING_EFFORT"
 	envReflectLLMStrategy                              = "HINDSIGHT_API_REFLECT_LLM_STRATEGY"
 	envReflectLLMTimeout                               = "HINDSIGHT_API_REFLECT_LLM_TIMEOUT"
+	envReflectLLMVision                                = "HINDSIGHT_API_REFLECT_LLM_VISION"
 	envReflectMaxCompletionTokens                      = "HINDSIGHT_API_REFLECT_MAX_COMPLETION_TOKENS"
 	envReflectMaxContextTokens                         = "HINDSIGHT_API_REFLECT_MAX_CONTEXT_TOKENS"
 	envReflectMaxIterations                            = "HINDSIGHT_API_REFLECT_MAX_ITERATIONS"
@@ -2431,6 +2515,8 @@ const (
 	envReflectWallTimeout                              = "HINDSIGHT_API_REFLECT_WALL_TIMEOUT"
 	envRequestyAPIKey                                  = "HINDSIGHT_API_REQUESTY_API_KEY"
 	envRerankerAlibabaAPIKey                           = "HINDSIGHT_API_RERANKER_ALIBABA_API_KEY"
+	envRerankerAlibabaBaseURL                          = "HINDSIGHT_API_RERANKER_ALIBABA_BASE_URL"
+	envRerankerAlibabaInstruct                         = "HINDSIGHT_API_RERANKER_ALIBABA_INSTRUCT"
 	envRerankerAlibabaModel                            = "HINDSIGHT_API_RERANKER_ALIBABA_MODEL"
 	envRerankerAlibabaTimeout                          = "HINDSIGHT_API_RERANKER_ALIBABA_TIMEOUT"
 	envRerankerCohereAPIKey                            = "HINDSIGHT_API_RERANKER_COHERE_API_KEY"
@@ -2480,6 +2566,7 @@ const (
 	envRerankerNvidiaTimeout                           = "HINDSIGHT_API_RERANKER_NVIDIA_TIMEOUT"
 	envRerankerOpenrouterAPIKey                        = "HINDSIGHT_API_RERANKER_OPENROUTER_API_KEY"
 	envRerankerOpenrouterBaseURL                       = "HINDSIGHT_API_RERANKER_OPENROUTER_BASE_URL"
+	envRerankerOpenrouterExtraBody                     = "HINDSIGHT_API_RERANKER_OPENROUTER_EXTRA_BODY"
 	envRerankerOpenrouterModel                         = "HINDSIGHT_API_RERANKER_OPENROUTER_MODEL"
 	envRerankerOpenrouterTimeout                       = "HINDSIGHT_API_RERANKER_OPENROUTER_TIMEOUT"
 	envRerankerProvider                                = "HINDSIGHT_API_RERANKER_PROVIDER"
@@ -2509,7 +2596,9 @@ const (
 	envRetainBatchEnabled                              = "HINDSIGHT_API_RETAIN_BATCH_ENABLED"
 	envRetainBatchPollIntervalSeconds                  = "HINDSIGHT_API_RETAIN_BATCH_POLL_INTERVAL_SECONDS"
 	envRetainBatchTokens                               = "HINDSIGHT_API_RETAIN_BATCH_TOKENS"
+	envRetainChunking                                  = "HINDSIGHT_API_RETAIN_CHUNKING"
 	envRetainChunkBatchSize                            = "HINDSIGHT_API_RETAIN_CHUNK_BATCH_SIZE"
+	envRetainChunkContextTokens                        = "HINDSIGHT_API_RETAIN_CHUNK_CONTEXT_TOKENS"
 	envRetainChunkSize                                 = "HINDSIGHT_API_RETAIN_CHUNK_SIZE"
 	envRetainCustomInstructions                        = "HINDSIGHT_API_RETAIN_CUSTOM_INSTRUCTIONS"
 	envRetainDefaultStrategy                           = "HINDSIGHT_API_RETAIN_DEFAULT_STRATEGY"
@@ -2547,11 +2636,22 @@ const (
 	envRunMigrationsOnStartup                          = "HINDSIGHT_API_RUN_MIGRATIONS_ON_STARTUP"
 	envSemanticLinkMinSimilarity                       = "HINDSIGHT_API_SEMANTIC_LINK_MIN_SIMILARITY"
 	envSemanticMinSimilarity                           = "HINDSIGHT_API_SEMANTIC_MIN_SIMILARITY"
+	envSessionCheckMaxWaitMs                           = "HINDSIGHT_API_SESSION_CHECK_MAX_WAIT_MS"
+	envSessionCheckQuietMs                             = "HINDSIGHT_API_SESSION_CHECK_QUIET_MS"
+	envSessionDocument                                 = "HINDSIGHT_API_SESSION_DOCUMENT"
+	envSessionDropSavedTurns                           = "HINDSIGHT_API_SESSION_DROP_SAVED_TURNS"
+	envSessionIdleMs                                   = "HINDSIGHT_API_SESSION_IDLE_MS"
+	envSessionIndexToolOutput                          = "HINDSIGHT_API_SESSION_INDEX_TOOL_OUTPUT"
+	envSessionRetentionDays                            = "HINDSIGHT_API_SESSION_RETENTION_DAYS"
+	envSessionSaveEveryTurns                           = "HINDSIGHT_API_SESSION_SAVE_EVERY_TURNS"
+	envSessionThoughts                                 = "HINDSIGHT_API_SESSION_THOUGHTS"
 	envSkipLLMVerification                             = "HINDSIGHT_API_SKIP_LLM_VERIFICATION"
 	envStoreDocumentText                               = "HINDSIGHT_API_STORE_DOCUMENT_TEXT"
 	envTemporalSemanticMinSimilarity                   = "HINDSIGHT_API_TEMPORAL_SEMANTIC_MIN_SIMILARITY"
 	envTextSearchExtension                             = "HINDSIGHT_API_TEXT_SEARCH_EXTENSION"
 	envTextSearchExtensionNativeLanguage               = "HINDSIGHT_API_TEXT_SEARCH_EXTENSION_NATIVE_LANGUAGE"
+	envTextSearchExtensionNativeMaxTermDocFreq         = "HINDSIGHT_API_TEXT_SEARCH_EXTENSION_NATIVE_MAX_TERM_DOC_FREQ"
+	envTextSearchExtensionPgroongaMaxQueryMatches      = "HINDSIGHT_API_TEXT_SEARCH_EXTENSION_PGROONGA_MAX_QUERY_MATCHES"
 	envTextSearchExtensionPgSearchFunctionSchema       = "HINDSIGHT_API_TEXT_SEARCH_EXTENSION_PG_SEARCH_FUNCTION_SCHEMA"
 	envTextSearchExtensionPgSearchTokenizer            = "HINDSIGHT_API_TEXT_SEARCH_EXTENSION_PG_SEARCH_TOKENIZER"
 	envTokenizerEncoding                               = "HINDSIGHT_API_TOKENIZER_ENCODING"
@@ -2569,6 +2669,7 @@ const (
 	envVLMProvider                                     = "HINDSIGHT_API_VLM_PROVIDER"
 	envVLMReasoningEffort                              = "HINDSIGHT_API_VLM_REASONING_EFFORT"
 	envVLMTimeout                                      = "HINDSIGHT_API_VLM_TIMEOUT"
+	envVLMVision                                       = "HINDSIGHT_API_VLM_VISION"
 	envWebhookAllowedHosts                             = "HINDSIGHT_API_WEBHOOK_ALLOWED_HOSTS"
 	envWebhookEventTypes                               = "HINDSIGHT_API_WEBHOOK_EVENT_TYPES"
 	envWebhookExposeResponseBody                       = "HINDSIGHT_API_WEBHOOK_EXPOSE_RESPONSE_BODY"
@@ -2595,6 +2696,7 @@ const (
 
 // CustomFields are parsed by hand-written custom<Field> methods.
 var CustomFields = []string{
+	"query_analyzer",
 	"query_analyzer_languages",
 	"llm_provider",
 	"llm_model",
@@ -2609,9 +2711,12 @@ var CustomFields = []string{
 	"decision_model_timeout",
 	"decision_model_max_concurrent",
 	"decision_model_max_request_tokens",
+	"decision_model_max_questions",
 	"mcp_enabled_tools",
+	"retain_chunking",
 	"reflect_kb_search_media_types",
 	"mental_model_min_refresh_interval_seconds",
 	"migration_isolation",
 	"worker_slot_reservations",
+	"reflect_max_context_tokens",
 }
