@@ -1,0 +1,6 @@
+{"fn": "anthropic.call", "args": {"model": "claude-haiku-5-5", "messages": [{"role": "system", "content": "s"}, {"role": "user", "content": "hi"}], "max_retries": 2, "replies": [{"content": "ok"}]}, "expect": "ok"}
+{"fn": "anthropic.call", "args": {"model": "claude-haiku-5-5", "messages": [{"role": "system", "content": "s"}, {"role": "user", "content": "hi"}], "max_retries": 2, "schema": {"type": "object", "properties": {"a": {"type": "string", "maxLength": 3}}}, "strict": true, "calls": 2, "replies": [{"status": 400, "body": "{\"type\": \"error\", \"error\": {\"message\": \"output_config: extra\"}}"}, {"content": "{\"a\": 1}"}]}, "expect": "ok"}
+{"fn": "anthropic.call", "args": {"model": "claude-haiku-5-5", "messages": [{"role": "system", "content": "s"}, {"role": "user", "content": "hi"}], "max_retries": 2, "replies": [{"fail": "conn"}, {"content": "ok"}]}, "expect": "ok"}
+{"fn": "anthropic.call", "args": {"model": "claude-haiku-5-5", "messages": [{"role": "system", "content": "s"}, {"role": "user", "content": "hi"}], "max_retries": 2, "replies": []}, "expect": "OracleArgError"}
+{"fn": "anthropic.native_schema", "args": {"schema": {"type": "array", "minItems": 2, "maxItems": 3}}, "expect": "ok"}
+{"fn": "anthropic.error_class", "args": {"status": 529, "body": "{}"}, "expect": "ok"}

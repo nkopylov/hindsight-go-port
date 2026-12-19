@@ -1,0 +1,6 @@
+{"fn": "mcpargs.validate", "args": {"mode": "multi", "tool": "list_tags", "arguments": {"limit": "5000", "explanation": "x"}}, "expect": "ok"}
+{"fn": "mcpargs.validate", "args": {"mode": "single", "tool": "retain", "arguments": {"content": "c", "tags": "[\"a\",\"b\"]", "bank_id": "b"}}, "expect": "ok"}
+{"fn": "mcpargs.validate", "args": {"mode": "multi", "tool": "create_mental_model", "arguments": {"name": "n", "source_query": "q", "trigger": {"refresh_cron": " 0 3 * * * ", "budget": "low"}}}, "expect": "ok"}
+{"fn": "mcpargs.build_content_dict", "args": {"content": "c", "context": "general", "timestamp": "2024-W03-1"}, "expect": "ok"}
+{"fn": "mcpargs.parse_timestamp", "args": {"timestamp": "20240115T1030Z"}, "expect": "ok"}
+{"fn": "mcpargs.validate_mm_inputs", "args": {"name": " ", "max_tokens": 9000}, "expect": "ok"}

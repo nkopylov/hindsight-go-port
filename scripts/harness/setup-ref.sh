@@ -108,5 +108,7 @@ elif [ -z "${HSRUN_FAKETIME_LIB:-}" ] && ! ls /usr/lib/*/faketime/libfaketime.so
 	sudo=$([ "$(id -u)" = 0 ] || echo sudo)
 	$sudo apt-get install -y faketime
 fi
+# hsrun runs only the thread-safe build (H-73).
+[ -n "${HSRUN_FAKETIME_LIB:-}" ] || scripts/harness/build-faketime.sh >/dev/null
 
 log "done; run scripts/harness/doctor.sh"

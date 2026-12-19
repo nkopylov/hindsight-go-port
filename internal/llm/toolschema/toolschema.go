@@ -368,6 +368,20 @@ func CallsFromReply(content *string, tools []Tool, choice ToolChoice) ([]ToolCal
 	if err != nil {
 		return nil, err
 	}
+	if m, ok := reply.(*pyjson.OrderedMap); ok {
+		if s, ok := get(m, "call").(string); ok {
+			decoded, err := decodedCall(s)
+			if err != nil {
+				return nil, err
+			}
+			copied := pyjson.NewOrderedMap()
+			for k, v := range m.All() {
+				copied.Set(k, v)
+			}
+			copied.Set("call", decoded)
+			reply = copied
+		}
+	}
 	var name, arguments any
 	if choice.Mode == ToolChoiceNamed {
 		t, err := ForcedTool(tools, choice)
@@ -405,6 +419,22 @@ func CallsFromReply(content *string, tools []Tool, choice ToolChoice) ([]ToolCal
 		args.Set("_raw", raw)
 	}
 	return []ToolCall{{ID: "call_" + s + "_" + ids.NewHex()[:12], Name: s, Arguments: args}}, nil
+}
+
+// decodedCall is a call the model wrote as a JSON string, as the object it stands for: the first
+// object of the stripped string, whatever trails it (#6956). Anything else stays the string.
+func decodedCall(call string) (any, error) {
+	decoded, _, err := pyjson.RawDecodeString(pyfmt.Strip(call))
+	if err != nil {
+		if _, ok := err.(*pyjson.DecodeError); ok {
+			return call, nil
+		}
+		return nil, err
+	}
+	if _, ok := decoded.(*pyjson.OrderedMap); ok {
+		return decoded, nil
+	}
+	return call, nil
 }
 
 func unwrapped(reply any, name any) any {

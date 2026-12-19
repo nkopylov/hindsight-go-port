@@ -3007,3 +3007,8 @@ internal/consolidation.TestConsolidateBatchReportsAnOutageOnOneFact	tests/test_c
 internal/consolidation_test.TestProviderOutageDefersUpstream	tests/test_consolidation_failure_recovery.py:567	L2
 internal/consolidation_test.TestAFactThatAlwaysFailsOnAnOutageGivesUpAfterTheBound	tests/test_consolidation_failure_recovery.py:637	L2
 internal/consolidation_test.TestOutageCountsAtMostOncePerIntervalAndResetsWhenTheFactConsolidates	tests/test_consolidation_failure_recovery.py:687	L2
+internal/llm/toolschema.decodedCall	engine/providers/tools_via_schema.py:235	L5
+internal/pyjson.RawDecodeString	json/decoder.py:343	L5
+internal/config.parser.sizeReflectBudget	config.py:5258	L5
+internal/config.parser.memberProviders	config.py:3302	L5
+internal/config.reflectContextBudgetFor	config.py:3082	L5
