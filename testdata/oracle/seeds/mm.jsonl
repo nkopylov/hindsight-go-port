@@ -25,6 +25,10 @@
 {"fn": "mm.operation_details", "args": {"operation_type": "retain", "result_metadata": {"outcome": "refresh_failed_empty_candidate", "failure_reason": "unexpected_error"}}, "expect": "ok"}
 {"fn": "mm.operation_details", "args": {"operation_type": "consolidation", "result_metadata": {"outcome": "refresh_failed_delta_not_applied", "failure_reason": "candidate_rejected"}}, "expect": "ok"}
 {"fn": "mm.operation_details", "args": {"operation_type": "retain", "result_metadata": {"outcome": "refresh_failed_delta_not_applied", "failure_reason": "candidate_rejected"}}, "expect": "ok"}
+{"fn": "mm.refresh_due_at", "args": {"last": "2026-12-01T00:00:00+00:00", "interval": 300000000000}, "expect": "ok"}
+{"fn": "mm.refresh_due_at", "args": {"last": "2026-12-01T10:20:30.000123+00:00", "interval": 300000000000}, "expect": "ok"}
+{"fn": "mm.refresh_due_at", "args": {"last": "2026-12-01T00:00:00+00:00", "interval": 1000000000000000}, "expect": "ok"}
+{"fn": "mm.refresh_due_at", "args": {"last": "2026-12-01T10:20:30.000123+00:00", "interval": 86399999999999}, "expect": "ok"}
 {"fn": "mm.refresh_model_dump", "args": {"cls": "MentalModelRefreshWindow", "value": {"created_after": null, "created_before": {"$datetime": "2026-03-07T12:00:00+00:00"}, "watermark": {"$datetime": "2026-03-07T12:00:00"}}}, "expect": "ok"}
 {"fn": "mm.refresh_model_dump", "args": {"cls": "MentalModelRetraction", "value": {"fact_ids": ["3f2c1a9e-8b7d-4c6e-9a1b-2d3e4f5a6b7c"], "fact_texts": ["DEADBEEF-0000-4000-8000-0000000000AA p1 e\u0301"], "applied": false, "deferred_reason": "[o1] <b>"}}, "expect": "ok"}
 {"fn": "mm.refresh_model_dump", "args": {"cls": "MentalModelRetraction", "value": {"fact_ids": ["11111111-2222-4333-8444-555555555555", "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d"], "fact_texts": [""], "applied": true, "deferred_reason": ""}}, "expect": "ok"}
@@ -41,6 +45,10 @@
 {"fn": "mm.scope_mental_model_trigger", "args": {"trigger": {}, "tag_scope": []}, "expect": "ok"}
 {"fn": "mm.scope_mental_model_trigger", "args": {"trigger": {"mode": "full", "tags_match": "any", "exclude_mental_models": false, "min_refresh_interval_seconds": null, "refresh_after_consolidation": false}, "tag_scope": [{"tags": ["\u0422\u0435\u0433", "user:dan", "a"], "match": "all"}]}, "expect": "ok"}
 {"fn": "mm.scope_mental_model_trigger", "args": {"trigger": {"exclude_mental_models": true, "fact_types": ["experience", "opinion"], "mode": null, "scope_tag_groups": [{"not": {"tags": ["user:kate", "a"], "match": "all_strict"}}]}, "tag_scope": null}, "expect": "ok"}
+{"fn": "mm.scope_watermark", "args": {"newest": "2026-03-07T12:00:00+00:00", "current": null, "floor": null}, "expect": "ok"}
+{"fn": "mm.scope_watermark", "args": {"newest": "2026-03-07T12:00:00+00:00", "current": null, "floor": "2026-01-01T00:00:00-05:00"}, "expect": "ok"}
+{"fn": "mm.scope_watermark", "args": {"newest": "2026-03-07T12:00:00.000001+00:00", "current": null, "floor": "2026-01-01T00:00:00-05:00"}, "expect": "ok"}
+{"fn": "mm.scope_watermark", "args": {"newest": "2026-03-07T13:00:00+01:00", "current": "2026-03-07T12:00:00.000001+00:00", "floor": "2026-03-07T13:00:00+01:00"}, "expect": "ok"}
 {"fn": "mm.summarize_refresh_tool_calls", "args": {"tool_trace": [], "created_after": "2026-03-07T12:00:00+00:00"}, "expect": "ok"}
 {"fn": "mm.summarize_refresh_tool_calls", "args": {"tool_trace": [{"tool": "expand", "reason": null, "input": {"query": "\u007f \ud83e\udde0"}, "output": {"results": []}, "duration_ms": 1225, "iteration": 1, "started_at_ms": 2173699674012}], "created_after": "2026-03-07T12:00:00+00:00"}, "expect": "ok"}
 {"fn": "mm.summarize_refresh_tool_calls", "args": {"tool_trace": [], "created_after": null}, "expect": "ok"}

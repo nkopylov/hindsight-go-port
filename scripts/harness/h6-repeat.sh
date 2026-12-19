@@ -71,6 +71,8 @@ for p in merged["pairs"]:
     s["identical"] += p["identical"]
     for d in p.get("diffs") or []:
         s["kinds"][d["what"]] = s["kinds"].get(d["what"], 0) + 1
+    if p.get("accepted"):
+        s["accepted"] = s.get("accepted", 0) + 1
 misses: dict = {}
 for run in merged["runs"]:
     f = Path(run) / "misses.jsonl"

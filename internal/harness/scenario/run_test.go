@@ -463,6 +463,48 @@ steps:
 	}
 }
 
+// TestCompareAcceptedStep: a step listed in accepted_steps is reported as accepted; other steps still differ.
+func TestCompareAcceptedStep(t *testing.T) {
+	doc := `
+name: tie
+steps:
+  - name: get
+    http: {method: GET, path: /v}
+  - name: other
+    http: {method: GET, path: /w}
+`
+	run := func(v, w string) string {
+		dir, err := runFake(t, doc, func(*pgx.Conn, *Receiver, string) http.Handler {
+			return http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+				if r.URL.Path == "/w" {
+					v = w
+				}
+				_, _ = fmt.Fprintf(rw, `{"v": %q}`, v)
+			})
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return dir
+	}
+	cfg := repoDumpConfig(t)
+	cfg.AcceptedSteps = []dump.AcceptedStep{{Scenario: "tie", Step: "01-get", What: "response", Reason: "test"}}
+	rep, err := Compare(run("x", "same"), run("y", "same"), cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !rep.Identical || len(rep.Accepted) != 1 || rep.Accepted[0].Step != "01-get" {
+		t.Errorf("identical %v, diffs %+v, accepted %+v", rep.Identical, rep.Diffs, rep.Accepted)
+	}
+	rep, err = Compare(run("x", "w1"), run("y", "w2"), cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rep.Identical || len(rep.Diffs) != 1 || rep.Diffs[0].Step != "02-other" {
+		t.Errorf("identical %v, diffs %+v", rep.Identical, rep.Diffs)
+	}
+}
+
 func TestCheckInvariants(t *testing.T) {
 	rep := invariants.Report{Results: []invariants.Result{
 		{Name: "links_semantic_self_once", Severity: invariants.Gate, Rows: 10},

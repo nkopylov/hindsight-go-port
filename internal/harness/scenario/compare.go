@@ -52,6 +52,7 @@ type PairReport struct {
 	B         string `json:"b"`
 	Identical bool   `json:"identical"`
 	Diffs     []Diff `json:"diffs,omitempty"`
+	Accepted  []Diff `json:"accepted,omitempty"` // known differences (tables.yaml accepted_steps)
 }
 
 func (p *PairReport) add(step, what string, lines ...string) {
@@ -110,6 +111,17 @@ func Compare(a, b string, cfg *dump.Config) (*PairReport, error) {
 		if err := compareDumps(rep, "final", filepath.Join(a, ra.FinalDump), filepath.Join(b, rb.FinalDump), ra.FinalDump != "" && rb.FinalDump != "", cfg); err != nil {
 			return nil, err
 		}
+	}
+	if ra.Scenario == rb.Scenario {
+		kept := rep.Diffs[:0]
+		for _, d := range rep.Diffs {
+			if cfg.Accepted(ra.Scenario, d.Step, d.What) {
+				rep.Accepted = append(rep.Accepted, d)
+			} else {
+				kept = append(kept, d)
+			}
+		}
+		rep.Diffs = kept
 	}
 	rep.Identical = len(rep.Diffs) == 0
 	return rep, nil

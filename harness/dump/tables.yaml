@@ -117,3 +117,10 @@ responses:
     order: time
     by: [mention_count, last_seen]
     reason: "ORDER BY mention_count DESC, last_seen DESC, id (pg/curation.list_entities); the id tiebreak is a random UUID and last_seen ties under the frozen clock (P0.20: S16, S21k-o)"
+
+# Steps whose differences between two runs are a known tie (deviations H-72); reported as accepted.
+accepted_steps:
+  - scenario: L01-locomo-sessions-1-6
+    step: 29-locomo-q033
+    what: response
+    reason: "H-72: OBS33 and OBS34 are built from twin facts and equal in every RP-3 tie-key field (text, times, tags, NULL chunk_id); only their source facts differ, so the id tie decides their order and the graph expansion below rank 53"
