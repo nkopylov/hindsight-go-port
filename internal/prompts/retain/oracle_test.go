@@ -354,8 +354,9 @@ func pythonOutcome(t testing.TB, res oracle.Result) string {
 }
 
 type shapeCase struct {
-	observed []string
-	expected []string
+	unreadable, total int
+	foreign           []string
+	expected          []string
 }
 
 func genShapeCase(r *rand.Rand) shapeCase {
@@ -371,17 +372,18 @@ func genShapeCase(r *rand.Rand) shapeCase {
 		}
 		return out
 	}
-	return shapeCase{observed: pick(), expected: pick()}
+	total := 1 + r.IntN(4)
+	return shapeCase{unreadable: r.IntN(total + 1), total: total, foreign: pick(), expected: pick()}
 }
 
 func (c shapeCase) call() oracle.BatchCall {
 	return oracle.BatchCall{Fn: "render.call", Args: map[string]any{
-		"builder": "retain._shape_repair_message", "args": []any{c.observed, c.expected},
+		"builder": "retain._shape_repair_message", "args": []any{c.unreadable, c.total, c.foreign, c.expected},
 	}}
 }
 
 func (c shapeCase) local() string {
-	msg, ok := ShapeRepairMessage(c.observed, c.expected)
+	msg, ok := ShapeRepairMessage(c.unreadable, c.total, c.foreign, c.expected)
 	if !ok {
 		return "null"
 	}
@@ -447,7 +449,7 @@ func TestOracle(t *testing.T) {
 			if w, g := shapeOutcome(t, res[n+i]), c.local(); w != g {
 				mismatches++
 				if mismatches <= 10 {
-					t.Errorf("shape %q / %q\npython %s\n    go %s", c.observed, c.expected, w, g)
+					t.Errorf("shape %d/%d %q / %q\npython %s\n    go %s", c.unreadable, c.total, c.foreign, c.expected, w, g)
 				}
 			}
 		}

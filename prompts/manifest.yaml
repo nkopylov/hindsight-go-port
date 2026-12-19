@@ -117,6 +117,10 @@ entries:
     python: hindsight_api.engine.retain.fact_extraction._VERBATIM_GUIDELINES
     kind: fragment
     source: engine/retain/fact_extraction.py:1415-1426
+  - id: retain/verbatim_entities_rule
+    python: hindsight_api.engine.retain.fact_extraction._VERBATIM_ENTITIES_RULE
+    kind: fragment
+    source: engine/retain/fact_extraction.py:1231-1231
   - id: retain/verbatim
     python: hindsight_api.engine.retain.fact_extraction.VERBATIM_FACT_EXTRACTION_PROMPT
     kind: pyformat-template

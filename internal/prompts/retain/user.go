@@ -168,16 +168,26 @@ func BuildUserMessage(ch Chunk, missionPreamble, outputLanguage string, customIn
 	}), nil
 }
 
-// ShapeRepairMessage is the re-ask turn for facts that used none of the schema's keys; false when
-// either key list is empty.
-func ShapeRepairMessage(observedKeys, expectedKeys []string) (string, bool) {
-	if len(observedKeys) == 0 || len(expectedKeys) == 0 {
+// ShapeRepairMessage is the re-ask turn for unreadable of total facts that had no text key;
+// foreignKeys are the keys they used outside the schema. False when no fact was unreadable or
+// expectedKeys is empty.
+func ShapeRepairMessage(unreadable, total int, foreignKeys, expectedKeys []string) (string, bool) {
+	if unreadable == 0 || len(expectedKeys) == 0 {
 		return "", false
 	}
-	observed := append([]string(nil), observedKeys...)
-	sort.Strings(observed)
+	which := strconv.Itoa(unreadable) + " of the " + strconv.Itoa(total)
+	if unreadable == total {
+		which = "All " + strconv.Itoa(total)
+	}
+	foreign := ""
+	if len(foreignKeys) > 0 {
+		sorted := append([]string(nil), foreignKeys...)
+		sort.Strings(sorted)
+		foreign = "Keys you used that are not in the schema: " + strings.Join(sorted, ", ") + "\n"
+	}
 	return mustFormat(shapeRepairTemplate, map[string]any{
-		"observed_keys": strings.Join(observed, ", "),
+		"which":         which,
+		"foreign":       foreign,
 		"expected_keys": strings.Join(expectedKeys, ", "),
 	}), true
 }

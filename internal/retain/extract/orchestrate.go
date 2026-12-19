@@ -204,14 +204,14 @@ func (x *Extractor) fromChunk(ctx context.Context, p *prepared, text string, in 
 		raw, _ := rawValue.([]any)
 		pr, err := ParseFacts(raw, ParseOptions{
 			Mode: s.Mode, Causal: s.CausalLinks, EventDate: in.content.EventDate,
-			EntityLabels: s.EntityLabels, AllowFreeForm: s.EntitiesAllowFreeForm,
+			EntityLabels: s.EntityLabels, AllowFreeForm: s.EntitiesAllowFreeForm, ExpectedKeys: expected,
 		})
 		if err != nil {
 			return nil, usage, err
 		}
 		if pr.Malformed && float64(len(pr.Facts)) < float64(len(raw))*0.8 && attempt < outer-1 {
 			hint = nil
-			if h, ok := prompts.ShapeRepairMessage(pr.DriftedKeys, expected); ok {
+			if h, ok := prompts.ShapeRepairMessage(pr.Unreadable, len(raw), pr.DriftedKeys, expected); ok {
 				hint = &h
 			}
 			refused = envelope
@@ -220,7 +220,7 @@ func (x *Extractor) fromChunk(ctx context.Context, p *prepared, text string, in 
 		if pr.Malformed && len(pr.Facts) == 0 {
 			observed, required := "", ""
 			if len(pr.DriftedKeys) > 0 {
-				observed = " The model's facts used these keys instead: " + strings.Join(pr.DriftedKeys, ", ") + "."
+				observed = " The model's facts used these keys outside the schema: " + strings.Join(pr.DriftedKeys, ", ") + "."
 			}
 			if len(expected) > 0 {
 				required = " The schema allows: " + strings.Join(expected, ", ") + "."

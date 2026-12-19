@@ -485,8 +485,14 @@ func genParseCase(r *rand.Rand) (oracle.BatchCall, parseCase) {
 		opts: ParseOptions{Mode: pick(r, "concise", "concise", "verbose", "verbatim", "custom"), Causal: r.IntN(4) > 0,
 			EventDate: ed.z, AllowFreeForm: r.IntN(3) > 0},
 	}
+	pc.opts.ExpectedKeys = []string{}
+	for _, k := range []string{"what", "when", "who", "fact_type", "entities", "junk", "text"} {
+		if r.IntN(2) == 0 {
+			pc.opts.ExpectedKeys = append(pc.opts.ExpectedKeys, k)
+		}
+	}
 	args := map[string]any{"raw_facts_json": pc.text, "mode": pc.opts.Mode, "causal": pc.opts.Causal, "event_date": ed.arg,
-		"entity_labels": json.RawMessage(labels), "free_form": pc.opts.AllowFreeForm}
+		"entity_labels": json.RawMessage(labels), "free_form": pc.opts.AllowFreeForm, "expected_keys": strs(pc.opts.ExpectedKeys)}
 	return oracle.BatchCall{Fn: "extract.parse_facts", Args: args}, pc
 }
 
@@ -514,7 +520,7 @@ func localParse(t testing.TB, pc parseCase) string {
 	if drifted == nil {
 		drifted = []any{}
 	}
-	return dumps(t, om("facts", facts, "malformed", res.Malformed, "drifted", drifted))
+	return dumps(t, om("facts", facts, "malformed", res.Malformed, "drifted", drifted, "unreadable", res.Unreadable))
 }
 
 // ---- assemble -----------------------------------------------------------------------------

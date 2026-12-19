@@ -123,12 +123,12 @@ func render(t testing.TB, builder string, a *pyjson.OrderedMap) []byte {
 		if err != nil {
 			t.Fatal(err)
 		}
-		var observed []string
-		for _, k := range get(a, "observed_keys").([]any) {
-			observed = append(observed, k.(string))
+		var foreign []string
+		for _, k := range get(a, "foreign_keys").([]any) {
+			foreign = append(foreign, k.(string))
 		}
 		var v any
-		if msg, ok := ShapeRepairMessage(observed, ep.Schema.FactKeys()); ok {
+		if msg, ok := ShapeRepairMessage(toInt(get(a, "unreadable")), toInt(get(a, "total")), foreign, ep.Schema.FactKeys()); ok {
 			v = msg
 		}
 		s, err := pyjson.Dumps(v, pyjson.Options{Indent: pyjson.Spaces(1)})
@@ -197,12 +197,15 @@ func firstDiff(want, got []byte) string {
 		i, len(want), len(got), want[lo:min(len(want), i+80)], got[lo:min(len(got), i+80)])
 }
 
-func TestShapeRepairNeedsBothKeyLists(t *testing.T) {
-	if _, ok := ShapeRepairMessage(nil, []string{"what"}); ok {
-		t.Error("empty observed keys gave a message")
+func TestShapeRepairNeedsUnreadableFactsAndExpectedKeys(t *testing.T) {
+	if _, ok := ShapeRepairMessage(0, 3, []string{"x"}, []string{"what"}); ok {
+		t.Error("no unreadable fact gave a message")
 	}
-	if _, ok := ShapeRepairMessage([]string{"x"}, nil); ok {
+	if _, ok := ShapeRepairMessage(2, 3, []string{"x"}, nil); ok {
 		t.Error("empty expected keys gave a message")
+	}
+	if msg, ok := ShapeRepairMessage(2, 3, nil, []string{"what"}); !ok || strings.Contains(msg, "not in the schema") {
+		t.Errorf("no foreign keys: %q, %v", msg, ok)
 	}
 }
 
