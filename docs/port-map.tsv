@@ -2795,3 +2795,4 @@ internal/llm.decodeStringified	engine/llm_wrapper.py:510	L5
 internal/llm/openaicompat.ParseJSONReply	engine/providers/openai_compatible_llm.py:212	L5
 internal/llm/anthropic.LLM.recordRetried	engine/providers/openai_compatible_llm.py:442	L5
 internal/llm/gemini.LLM.recordRetried	engine/providers/openai_compatible_llm.py:442	L5
+internal/llm/gemini.New	engine/providers/gemini_llm.py:254	L5
