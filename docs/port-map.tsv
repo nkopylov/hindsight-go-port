@@ -1139,7 +1139,8 @@ internal/store/pg.Store.bm25Text	engine/search/bm25_term_selection.py:133	P3.10
 internal/recall.CompareTieKey	harness/refpatch/03-rp3-graph-arm-ties.patch (RP-3c tie key)	P3.11
 internal/store/pg.retrievalFromRecord	engine/search/types.py:110	P3.10
 internal/store/pg.coalesceDate	engine/memories/pg/recall.py:331	P3.10
-internal/store/pg.bestDate	engine/memories/pg/recall.py:321	P3.10
+internal/store/pg.rowProximity	engine/memories/pg/recall.py:354	L3
+internal/store/pg.windowProximity	engine/memories/pg/recall.py:336	L3
 internal/store/pg.SelectWithTemporalCoverage	engine/memories/pg/recall.py:370	P3.10
 internal/store/pg.Store.searchTemporal	engine/memories/pg/recall.py:417	P3.10
 internal/store/pg.Store.spreadTemporal	engine/memories/pg/recall.py:609	P3.10
@@ -2882,3 +2883,4 @@ internal/store/pg.Store.snapshotCausalLinks	engine/memories/pg/links.py:951	L5
 internal/banks.Service.WriteInBank	engine/memory_engine.py:16512	L5
 internal/db/like.Escape	engine/db_utils.py:18	L3
 internal/recall.RetrievalResult.ObservationProofCount	engine/memory_engine.py:11949	L3
+internal/recall/fusion.mergeRetrieval	engine/search/fusion.py:10	L3
