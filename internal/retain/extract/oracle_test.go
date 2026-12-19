@@ -18,6 +18,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyiso"
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
+	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
 
 func pick[T any](r *rand.Rand, xs ...T) T { return xs[r.IntN(len(xs))] }
@@ -805,7 +806,29 @@ func zIso(z *pyiso.Zoned) string {
 }
 
 func targets() []target {
+	enc, err := tokenizer.Get("o200k_base")
+	if err != nil {
+		panic(err)
+	}
 	return []target{
+		{"ChunkNeighbours", func(r *rand.Rand) (oracle.BatchCall, func(testing.TB, oracle.Result) (string, string)) {
+			limit := r.IntN(8) - 1
+			chunks := []string{}
+			for range r.IntN(4) + 1 {
+				chunks = append(chunks, genChunkText(r))
+			}
+			before, after := pick(r, "", genChunkText(r)), pick(r, "", genChunkText(r))
+			return oracle.BatchCall{Fn: "extract.chunk_neighbours", Args: map[string]any{"limit": limit, "chunks": chunks,
+					"before": before, "after": after}},
+				func(t testing.TB, py oracle.Result) (string, string) {
+					x := &Extractor{Settings: Settings{ChunkContextTokens: limit, Tokens: enc}}
+					out := []any{}
+					for _, n := range x.chunkNeighbours(chunks, before, after) {
+						out = append(out, []any{n[0], n[1]})
+					}
+					return pyAnswer(t, py), dumps(t, out)
+				}
+		}},
 		{"CoerceFactResponse", func(r *rand.Rand) (oracle.BatchCall, func(testing.TB, oracle.Result) (string, string)) {
 			var v any
 			switch r.IntN(4) {

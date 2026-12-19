@@ -36,8 +36,9 @@ type MetadataItem struct {
 
 // Chunk is what one extraction call knows about its chunk.
 type Chunk struct {
-	Text      string
-	Index     int
+	Text  string
+	Index int
+	// Total is the document's chunk count; 0 when it is not known (a slice of an oversized document).
 	Total     int
 	EventDate *pyiso.DateTime
 	Context   string
@@ -154,7 +155,7 @@ func BuildUserMessage(ch Chunk, missionPreamble, outputLanguage string, customIn
 	}
 	return mustFormat(userMessageTemplate, map[string]any{
 		"mission_preamble":   missionPreamble,
-		"chunk_place":        strconv.Itoa(ch.Index+1) + "/" + strconv.Itoa(ch.Total),
+		"chunk_place":        ChunkPlace(ch.Index, ch.Total),
 		"event_date":         eventDate,
 		"context":            context,
 		"metadata_section":   metadata,
@@ -166,6 +167,15 @@ func BuildUserMessage(ch Chunk, missionPreamble, outputLanguage string, customIn
 		"reminder_section":   neighbours,
 		"reminders_section":  reminders.String(),
 	}), nil
+}
+
+// ChunkPlace is the chunk's place as the prompt shows it: "3/5", or "3 of a longer document" when
+// total is 0 (unknown).
+func ChunkPlace(index, total int) string {
+	if total == 0 {
+		return strconv.Itoa(index+1) + " of a longer document"
+	}
+	return strconv.Itoa(index+1) + "/" + strconv.Itoa(total)
 }
 
 // ShapeRepairMessage is the re-ask turn for unreadable of total facts that had no text key;

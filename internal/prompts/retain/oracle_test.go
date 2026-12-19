@@ -241,10 +241,14 @@ type fuzzCase struct {
 
 func genCase(r *rand.Rand) fuzzCase {
 	total := 1 + r.IntN(6)
+	index := r.IntN(total)
+	if r.IntN(5) == 0 {
+		total = 0
+	}
 	return fuzzCase{
 		config:    genConfig(r),
 		chunk:     genText(r, 30),
-		index:     r.IntN(total),
+		index:     index,
 		total:     total,
 		eventDate: genEventDate(r),
 		context:   maybeText(r, 8),
@@ -276,7 +280,11 @@ func (c fuzzCase) call(t testing.TB) oracle.BatchCall {
 	kw.Set("config", ns)
 	kw.Set("chunk", c.chunk)
 	kw.Set("chunk_index", int64(c.index))
-	kw.Set("total_chunks", int64(c.total))
+	if c.total == 0 {
+		kw.Set("total_chunks", nil)
+	} else {
+		kw.Set("total_chunks", int64(c.total))
+	}
 	kw.Set("event_date", ed)
 	kw.Set("context", c.context)
 	kw.Set("metadata", c.metadata)

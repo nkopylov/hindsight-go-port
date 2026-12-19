@@ -211,6 +211,42 @@ func (p *Pipeline) streamRetain(ctx context.Context, req Request, prep *Prep, ch
 			chunkToContent = append(chunkToContent, ci)
 		}
 	}
+	isSlice := req.FullDocumentBody != nil
+	contentChunkCount := map[int]int{}
+	for _, ci := range chunkToContent {
+		contentChunkCount[ci]++
+	}
+	chunkPosition := make([]int, len(chunkToContent))
+	seenPerContent := map[int]int{}
+	for i, ci := range chunkToContent {
+		chunkPosition[i] = seenPerContent[ci]
+		if isSlice {
+			chunkPosition[i] += req.ChunkIndexOffset
+		}
+		seenPerContent[ci]++
+	}
+	// chunkSource is the content pre-chunk i is extracted as part of: its neighbours in the same
+	// item and its place in the document.
+	chunkSource := func(i int) Content {
+		c := sourceOf(contents, chunkToContent, i)
+		if x.Settings.ChunkContextTokens > 0 {
+			if i > 0 && chunkToContent[i-1] == chunkToContent[i] {
+				c.ContextBefore = preChunks[i-1]
+			}
+			if i+1 < len(preChunks) && chunkToContent[i+1] == chunkToContent[i] {
+				c.ContextAfter = preChunks[i+1]
+			}
+		}
+		if len(chunkToContent) > 0 {
+			pos := chunkPosition[i]
+			c.DocumentChunkIndex = &pos
+			if !isSlice {
+				n := contentChunkCount[chunkToContent[i]]
+				c.DocumentChunkCount = &n
+			}
+		}
+		return c
+	}
 
 	s := &stream{bankID: req.BankID, docID: prep.DocumentID, isFirstBatch: req.IsFirstBatch, set: set,
 		appendBaseHash: prep.AppendBaseHash, outbox: req.Outbox, changes: changes,
@@ -282,7 +318,7 @@ func (p *Pipeline) streamRetain(ctx context.Context, req Request, prep *Prep, ch
 			budget:    newMemoryBudget(set.MemoryBudgetBytes),
 			extract: func(ctx context.Context, j int) (extracted, error) {
 				i := jobs[j]
-				return p.extractChunk(ctx, s, req, x, i, preChunks[i], sourceOf(contents, chunkToContent, i), prior)
+				return p.extractChunk(ctx, s, req, x, i, preChunks[i], chunkSource(i), prior)
 			},
 			aborted: func() bool { return s.aborted },
 			write: func(ctx context.Context, items []extracted, isLast bool) error {

@@ -194,6 +194,13 @@ def _extract_chunks(a):
     return _result(asyncio.run(_fx().extract_facts_from_contents(contents, None, cfg)))
 
 
+@fn("extract.chunk_neighbours")
+def _chunk_neighbours(a):
+    """_chunk_neighbours under o200k_base: [before, after] per chunk."""
+    out = _fx()._chunk_neighbours(_arg(a, "limit", int), _arg(a, "chunks", list), _arg(a, "before", str), _arg(a, "after", str))
+    return [[n.before, n.after] for n in out]
+
+
 @fn("extract.attachment_ids_for")
 def _attachment_ids_for(a):
     fx = _fx()

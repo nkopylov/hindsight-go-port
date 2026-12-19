@@ -103,8 +103,9 @@ func eqHash(a, b *string) bool {
 }
 
 // BuildDeltaContents turns the chunks to process (in index order, empty chunks skipped) into
-// contents carrying the first content's context, date, metadata, entities, tags and scopes, and
-// maps each delta content's position to its document chunk index.
+// contents carrying the first content's context, date, metadata, entities, tags and scopes, the
+// neighbouring chunks and the chunk's place in the document, and maps each delta content's
+// position to its document chunk index.
 func BuildDeltaContents(contents []Content, chunks []string, toProcess []int) ([]Content, map[int]int) {
 	out := []Content{}
 	m := map[int]int{}
@@ -119,8 +120,17 @@ func BuildDeltaContents(contents []Content, chunks []string, toProcess []int) ([
 			continue
 		}
 		m[len(out)] = i
-		out = append(out, Content{Content: chunks[i], Context: t.Context, EventDate: t.EventDate, Metadata: t.Metadata,
-			Entities: t.Entities, ResolveEntities: t.ResolveEntities, Tags: t.Tags, ObservationScopes: t.ObservationScopes})
+		c := Content{Content: chunks[i], Context: t.Context, EventDate: t.EventDate, Metadata: t.Metadata,
+			Entities: t.Entities, ResolveEntities: t.ResolveEntities, Tags: t.Tags, ObservationScopes: t.ObservationScopes}
+		if i > 0 {
+			c.ContextBefore = chunks[i-1]
+		}
+		if i+1 < len(chunks) {
+			c.ContextAfter = chunks[i+1]
+		}
+		index, count := i, len(chunks)
+		c.DocumentChunkIndex, c.DocumentChunkCount = &index, &count
+		out = append(out, c)
 	}
 	return out, m
 }

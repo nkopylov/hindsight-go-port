@@ -15,6 +15,7 @@ import (
 	"github.com/nkopylov/hindsight-go-port/internal/pyjson"
 	"github.com/nkopylov/hindsight-go-port/internal/pyval"
 	"github.com/nkopylov/hindsight-go-port/internal/retain/chunking"
+	"github.com/nkopylov/hindsight-go-port/internal/tokenizer"
 )
 
 // Caller is the retain LLM as extraction calls it (*llm.Provider).
@@ -37,6 +38,9 @@ type Settings struct {
 	StrictSchema        bool
 	MaxCompletionTokens int
 	BatchEnabled        bool
+	// ChunkContextTokens is retain_chunk_context_tokens: the neighbours' share, 0 for none.
+	ChunkContextTokens int
+	Tokens             *tokenizer.Encoding
 }
 
 // Extractor runs fact extraction against one retain LLM. Provider and Model name it in error texts.
@@ -122,11 +126,12 @@ func (x *Extractor) prepare() (*prepared, error) {
 	return &prepared{prompt: ep, schema: schema}, nil
 }
 
-// chunkInput is what one chunk's extraction call knows besides its text.
+// chunkInput is what one chunk's extraction call knows besides its text; total 0 is unknown.
 type chunkInput struct {
-	index, total int
-	content      Content
-	metadata     []prompts.MetadataItem
+	index, total  int
+	content       Content
+	metadata      []prompts.MetadataItem
+	before, after string
 }
 
 var tokenLimitKeywords = []string{"max_tokens", "max_completion_tokens", "maximum context", "token limit", "context length"}
@@ -158,7 +163,7 @@ func (x *Extractor) badRequest(err error) error {
 func (x *Extractor) fromChunk(ctx context.Context, p *prepared, text string, in chunkInput) ([]Fact, llm.TokenUsage, error) {
 	var usage llm.TokenUsage
 	ch := prompts.Chunk{Text: text, Index: in.index, Total: in.total, Context: in.content.Context, Metadata: in.metadata,
-		AgentName: in.content.AgentName}
+		AgentName: in.content.AgentName, ContextBefore: in.before, ContextAfter: in.after}
 	if in.content.EventDate != nil {
 		ch.EventDate = &in.content.EventDate.DateTime
 	}
@@ -254,9 +259,9 @@ func (x *Extractor) withAutoSplit(ctx context.Context, p *prepared, text string,
 	}
 	first, second, ok := chunking.SplitChunkForOutputRetry(text)
 	if !ok {
-		return nil, llm.TokenUsage{}, runtimeError(fmt.Sprintf("Fact extraction failed: the LLM reply for chunk %d/%d "+
+		return nil, llm.TokenUsage{}, runtimeError(fmt.Sprintf("Fact extraction failed: the LLM reply for chunk %s "+
 			"(%d chars) exceeded the output token limit and the chunk is too small "+
-			"to split further. The model may be producing a runaway reply.", in.index+1, in.total, pyfmt.Len(text)))
+			"to split further. The model may be producing a runaway reply.", prompts.ChunkPlace(in.index, in.total), pyfmt.Len(text)))
 	}
 	halves := [2]chunkOutcome{}
 	failed := make(chan error, 2)
@@ -310,12 +315,21 @@ func (x *Extractor) fromText(ctx context.Context, p *prepared, c Content) (Conte
 	chunks := x.chunkText(c.Content)
 	meta := metadataItems(c.Metadata)
 	out := make([]chunkOutcome, len(chunks))
+	neighbours := x.chunkNeighbours(chunks, c.ContextBefore, c.ContextAfter)
 	var wg sync.WaitGroup
 	for i, text := range chunks {
+		in := chunkInput{index: i, total: len(chunks), content: c, metadata: meta}
+		if c.DocumentChunkIndex != nil {
+			in.index, in.total = *c.DocumentChunkIndex, 0
+			if c.DocumentChunkCount != nil {
+				in.total = *c.DocumentChunkCount
+			}
+		}
+		in.before, in.after = neighbours[i][0], neighbours[i][1]
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			f, u, err := x.withAutoSplit(ctx, p, text, chunkInput{index: i, total: len(chunks), content: c, metadata: meta})
+			f, u, err := x.withAutoSplit(ctx, p, text, in)
 			out[i] = chunkOutcome{f, u, err}
 		}()
 	}
@@ -429,4 +443,36 @@ func (x *Extractor) FromContents(ctx context.Context, contents []Content) (Resul
 		return Result{}, err
 	}
 	return Result{Facts: facts, Chunks: chunks, Usage: usage}, nil
+}
+
+// chunkNeighbours are each chunk's trimmed neighbours: the text's own chunks, and at the ends
+// before and after, what surrounds the text.
+func (x *Extractor) chunkNeighbours(chunks []string, before, after string) [][2]string {
+	out := make([][2]string, len(chunks))
+	for i := range chunks {
+		b, a := before, after
+		if i > 0 {
+			b = chunks[i-1]
+		}
+		if i+1 < len(chunks) {
+			a = chunks[i+1]
+		}
+		out[i][0], out[i][1] = x.neighbourContext(b, a)
+	}
+	return out
+}
+
+// neighbourContext trims the neighbours to ChunkContextTokens each: the end of before and the
+// start of after.
+func (x *Extractor) neighbourContext(before, after string) (string, string) {
+	limit := x.Settings.ChunkContextTokens
+	if limit <= 0 {
+		return "", ""
+	}
+	enc := x.Settings.Tokens
+	head := ""
+	if total := enc.Count(before); total > limit {
+		head = enc.Truncate(before, total-limit).Text
+	}
+	return pyfmt.Slice(before, pyfmt.Len(head), pyfmt.Len(before)), enc.Truncate(after, limit).Text
 }
