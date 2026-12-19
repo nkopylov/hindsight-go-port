@@ -1,8 +1,7 @@
-{"bank_id":"hermes-s30","canonical_name":"Gleis 27","entity_kind":"regular","first_seen":"T0+600.000000","id":"E1","last_seen":"T0+600.000000","mention_count":1,"metadata":{}}
-{"bank_id":"hermes-s30","canonical_name":"München Hbf","entity_kind":"regular","first_seen":"T0+600.000000","id":"E2","last_seen":"T0+600.000000","mention_count":1,"metadata":{}}
-{"bank_id":"hermes-s30","canonical_name":"Ostern 2026","entity_kind":"regular","first_seen":"T0+0.000000","id":"E3","last_seen":"T0+600.000000","mention_count":1,"metadata":{}}
-{"bank_id":"hermes-s30","canonical_name":"Regionalzug","entity_kind":"regular","first_seen":"T0+600.000000","id":"E4","last_seen":"T0+600.000000","mention_count":1,"metadata":{}}
-{"bank_id":"hermes-s30","canonical_name":"Tegernsee","entity_kind":"regular","first_seen":"T0+0.000000","id":"E5","last_seen":"T0+600.000000","mention_count":1,"metadata":{}}
-{"bank_id":"hermes-s30","canonical_name":"user","entity_kind":"regular","first_seen":"T0+0.000000","id":"E6","last_seen":"T0+482400.000000","mention_count":2,"metadata":{}}
-{"bank_id":"hermes-s30","canonical_name":"Алёна","entity_kind":"regular","first_seen":"T0+482400.000000","id":"E7","last_seen":"T0+482400.000000","mention_count":1,"metadata":{}}
-{"bank_id":"hermes-s30","canonical_name":"Тбилиси","entity_kind":"regular","first_seen":"T0+482400.000000","id":"E8","last_seen":"T0+482400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"hermes-s30","canonical_name":"München Hbf","entity_kind":"regular","first_seen":"T0+600.010000","id":"E1","last_seen":"T0+600.010000","mention_count":1,"metadata":{}}
+{"bank_id":"hermes-s30","canonical_name":"Ostern","entity_kind":"regular","first_seen":"T0+2988000.000000","id":"E2","last_seen":"T0+2988000.000000","mention_count":1,"metadata":{}}
+{"bank_id":"hermes-s30","canonical_name":"Regionalzug","entity_kind":"regular","first_seen":"T0+600.010000","id":"E3","last_seen":"T0+600.010000","mention_count":1,"metadata":{}}
+{"bank_id":"hermes-s30","canonical_name":"Tegernsee","entity_kind":"regular","first_seen":"T0+2988000.000000","id":"E4","last_seen":"T0+2988000.000000","mention_count":2,"metadata":{}}
+{"bank_id":"hermes-s30","canonical_name":"user","entity_kind":"regular","first_seen":"T0+2988000.000000","id":"E5","last_seen":"T0+2988000.000000","mention_count":3,"metadata":{}}
+{"bank_id":"hermes-s30","canonical_name":"Алёна","entity_kind":"regular","first_seen":"T0+482400.000000","id":"E6","last_seen":"T0+482400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"hermes-s30","canonical_name":"Тбилиси","entity_kind":"regular","first_seen":"T0+482400.000000","id":"E7","last_seen":"T0+482400.000000","mention_count":1,"metadata":{}}

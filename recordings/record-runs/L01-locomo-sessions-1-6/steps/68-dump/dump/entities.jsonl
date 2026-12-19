@@ -1,60 +1,42 @@
-{"bank_id":"locomo-1","canonical_name":"Caroline","entity_kind":"regular","first_seen":"T0-88938000.000000","id":"E1","last_seen":"T0-83680919.960000","mention_count":18,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"Caroline","entity_kind":"regular","first_seen":"T0-88938000.000000","id":"E1","last_seen":"T0-83680919.950000","mention_count":31,"metadata":{}}
 {"bank_id":"locomo-1","canonical_name":"Charlotte's Web","entity_kind":"regular","first_seen":"T0-83680919.970000","id":"E2","last_seen":"T0-83680919.970000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"LGBTQ community","entity_kind":"regular","first_seen":"T0-86691600.000000","id":"E3","last_seen":"T0-86691600.000000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"LGBTQ support group","entity_kind":"regular","first_seen":"T0-88938000.000000","id":"E4","last_seen":"T0-88938000.000000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"LGBTQ+ counseling workshop","entity_kind":"regular","first_seen":"T0-84877199.960000","id":"E5","last_seen":"T0-84877199.960000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"LGBTQ+","entity_kind":"regular","first_seen":"T0-87335159.980000","id":"E6","last_seen":"T0-84618000.000000","mention_count":2,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"Melanie","entity_kind":"regular","first_seen":"T0-131360399.980000","id":"E7","last_seen":"T0-83680919.950000","mention_count":14,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"LGBTQ support group","entity_kind":"regular","first_seen":"T0-88938000.000000","id":"E3","last_seen":"T0-88938000.000000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"LGBTQ+ pride parade","entity_kind":"regular","first_seen":"T0-84790800.000000","id":"E4","last_seen":"T0-84790800.000000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"LGBTQ+","entity_kind":"regular","first_seen":"T0-87335159.960000","id":"E5","last_seen":"T0-84877199.950000","mention_count":3,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"Melanie","entity_kind":"regular","first_seen":"T0-88801439.980000","id":"E6","last_seen":"T0-83680919.940000","mention_count":21,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"Melanie's kids","entity_kind":"regular","first_seen":"T0-87335159.980000","id":"E7","last_seen":"T0-87335159.980000","mention_count":1,"metadata":{}}
 {"bank_id":"locomo-1","canonical_name":"Sweden","entity_kind":"regular","first_seen":"T0-84493380.000000","id":"E8","last_seen":"T0-84493380.000000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"adoption","entity_kind":"regular","first_seen":"T0-87335159.980000","id":"E9","last_seen":"T0-87335159.980000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"advocacy","entity_kind":"regular","first_seen":"T0-83964239.950000","id":"E10","last_seen":"T0-83964239.950000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"art","entity_kind":"regular","first_seen":"T0-84493379.990000","id":"E11","last_seen":"T0-84493379.990000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"beach","entity_kind":"regular","first_seen":"T0-83680919.950000","id":"E12","last_seen":"T0-83680919.950000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"books","entity_kind":"regular","first_seen":"T0-83680919.980000","id":"E13","last_seen":"T0-83680919.980000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"bowl","entity_kind":"regular","first_seen":"T0-83964239.960000","id":"E14","last_seen":"T0-83964239.960000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"breakup","entity_kind":"regular","first_seen":"T0-86015100.000000","id":"E15","last_seen":"T0-86015100.000000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"camping","entity_kind":"regular","first_seen":"T0-85222799.980000","id":"E16","last_seen":"T0-83680919.950000","mention_count":2,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"charity race","entity_kind":"regular","first_seen":"T0-87814800.000000","id":"E17","last_seen":"T0-87814800.000000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"children","entity_kind":"regular","first_seen":"T0-87335159.980000","id":"E18","last_seen":"T0-83680919.980000","mention_count":4,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"community","entity_kind":"regular","first_seen":"T0-84618000.000000","id":"E19","last_seen":"T0-84618000.000000","mention_count":3,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"compassion","entity_kind":"regular","first_seen":"T0-83680919.970000","id":"E20","last_seen":"T0-83680919.970000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"counseling","entity_kind":"regular","first_seen":"T0-88801439.990000","id":"E21","last_seen":"T0-83680920.000000","mention_count":4,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"dinosaur exhibit","entity_kind":"regular","first_seen":"T0-83840399.990000","id":"E22","last_seen":"T0-83840399.990000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"education","entity_kind":"regular","first_seen":"T0-88801439.990000","id":"E23","last_seen":"T0-88801439.990000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"family","entity_kind":"regular","first_seen":"T0-87335159.990000","id":"E24","last_seen":"T0-83680919.950000","mention_count":8,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"friend","entity_kind":"regular","first_seen":"T0-84493379.990000","id":"E25","last_seen":"T0-84493379.990000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"friends","entity_kind":"regular","first_seen":"T0-86015100.000000","id":"E26","last_seen":"T0-83680919.960000","mention_count":2,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"friendship","entity_kind":"regular","first_seen":"T0-83680919.970000","id":"E27","last_seen":"T0-83680919.970000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"grandmother","entity_kind":"regular","first_seen":"T0-84493380.000000","id":"E28","last_seen":"T0-84493380.000000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"hand-painted bowl","entity_kind":"regular","first_seen":"T0-84493379.990000","id":"E29","last_seen":"T0-84493379.990000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"helping others","entity_kind":"regular","first_seen":"T0-84493380.000000","id":"E30","last_seen":"T0-84493380.000000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"home country","entity_kind":"regular","first_seen":"T0-86015100.000000","id":"E31","last_seen":"T0-86015100.000000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"husband","entity_kind":"regular","first_seen":"T0-86015099.990000","id":"E32","last_seen":"T0-86015099.990000","mention_count":2,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"lake sunrise painting","entity_kind":"regular","first_seen":"T0-131360399.980000","id":"E33","last_seen":"T0-131360399.980000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"library","entity_kind":"regular","first_seen":"T0-83680919.980000","id":"E34","last_seen":"T0-83680919.980000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"marriage","entity_kind":"regular","first_seen":"T0-86015099.980000","id":"E35","last_seen":"T0-86015099.980000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"mental health","entity_kind":"regular","first_seen":"T0-88801439.990000","id":"E36","last_seen":"T0-83680920.000000","mention_count":5,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"mentors","entity_kind":"regular","first_seen":"T0-86015100.000000","id":"E37","last_seen":"T0-86015100.000000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"mountains","entity_kind":"regular","first_seen":"T0-85222799.980000","id":"E38","last_seen":"T0-85222799.980000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"museum","entity_kind":"regular","first_seen":"T0-83840399.990000","id":"E39","last_seen":"T0-83840399.990000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"nature","entity_kind":"regular","first_seen":"T0-85222799.980000","id":"E40","last_seen":"T0-85222799.980000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"necklace","entity_kind":"regular","first_seen":"T0-84493380.000000","id":"E41","last_seen":"T0-84493380.000000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"painting","entity_kind":"regular","first_seen":"T0-88801439.970000","id":"E42","last_seen":"T0-88801439.970000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"personal experience","entity_kind":"regular","first_seen":"T0-84493380.000000","id":"E43","last_seen":"T0-84493380.000000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"piano","entity_kind":"regular","first_seen":"T0-83964239.980000","id":"E44","last_seen":"T0-83964239.980000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"pottery","entity_kind":"regular","first_seen":"T0-84099599.970000","id":"E45","last_seen":"T0-84099599.970000","mention_count":3,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"pride parade","entity_kind":"regular","first_seen":"T0-84618000.000000","id":"E46","last_seen":"T0-84618000.000000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"reading","entity_kind":"regular","first_seen":"T0-87335159.990000","id":"E47","last_seen":"T0-87335159.990000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"running","entity_kind":"regular","first_seen":"T0-87335159.990000","id":"E48","last_seen":"T0-87335159.990000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"school event","entity_kind":"regular","first_seen":"T0-86691600.000000","id":"E49","last_seen":"T0-86691600.000000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"self-care","entity_kind":"regular","first_seen":"T0-87335159.990000","id":"E50","last_seen":"T0-87335159.990000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"self-expression","entity_kind":"regular","first_seen":"T0-84493379.990000","id":"E51","last_seen":"T0-84493379.990000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"single parent","entity_kind":"regular","first_seen":"T0-87335159.980000","id":"E52","last_seen":"T0-87335159.980000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"support groups","entity_kind":"regular","first_seen":"T0-84493379.970000","id":"E53","last_seen":"T0-84493379.970000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"trans community","entity_kind":"regular","first_seen":"T0-86691600.000000","id":"E54","last_seen":"T0-86691600.000000","mention_count":2,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"trans people","entity_kind":"regular","first_seen":"T0-84877199.960000","id":"E55","last_seen":"T0-84877199.960000","mention_count":2,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"transgender conference","entity_kind":"regular","first_seen":"T0-83964239.950000","id":"E56","last_seen":"T0-83964239.950000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"transgender","entity_kind":"regular","first_seen":"T0-88938000.000000","id":"E57","last_seen":"T0-88938000.000000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"transition","entity_kind":"regular","first_seen":"T0-83680919.960000","id":"E58","last_seen":"T0-83680919.960000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"transitioning","entity_kind":"regular","first_seen":"T0-86015099.990000","id":"E59","last_seen":"T0-86015099.990000","mention_count":1,"metadata":{}}
-{"bank_id":"locomo-1","canonical_name":"violin","entity_kind":"regular","first_seen":"T0-87335159.990000","id":"E60","last_seen":"T0-87335159.990000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"adoption","entity_kind":"regular","first_seen":"T0-87335159.970000","id":"E9","last_seen":"T0-87335159.970000","mention_count":3,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"advocacy","entity_kind":"regular","first_seen":"T0-84185999.940000","id":"E10","last_seen":"T0-84185999.940000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"beach","entity_kind":"regular","first_seen":"T0-83680919.940000","id":"E11","last_seen":"T0-83680919.940000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"bowl","entity_kind":"regular","first_seen":"T0-415357199.990000","id":"E12","last_seen":"T0-83964239.960000","mention_count":2,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"camping","entity_kind":"regular","first_seen":"T0-87335159.980000","id":"E13","last_seen":"T0-83680919.940000","mention_count":3,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"charity race","entity_kind":"regular","first_seen":"T0-87814800.000000","id":"E14","last_seen":"T0-87814800.000000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"children's library","entity_kind":"regular","first_seen":"T0-83680919.980000","id":"E15","last_seen":"T0-83680919.980000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"clay","entity_kind":"regular","first_seen":"T0-83964239.970000","id":"E16","last_seen":"T0-83964239.970000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"counseling","entity_kind":"regular","first_seen":"T0-84877199.950000","id":"E17","last_seen":"T0-83680920.000000","mention_count":5,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"counselor","entity_kind":"regular","first_seen":"T0-88801439.990000","id":"E18","last_seen":"T0-88801439.990000","mention_count":2,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"dinosaur exhibit","entity_kind":"regular","first_seen":"T0-83840399.990000","id":"E19","last_seen":"T0-83840399.990000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"family","entity_kind":"regular","first_seen":"T0-86015100.000000","id":"E20","last_seen":"T0-84493379.970000","mention_count":5,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"friend","entity_kind":"regular","first_seen":"T0-415357199.990000","id":"E21","last_seen":"T0-415357199.990000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"friends","entity_kind":"regular","first_seen":"T0-86015100.000000","id":"E22","last_seen":"T0-86015100.000000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"grandma","entity_kind":"regular","first_seen":"T0-84493380.000000","id":"E23","last_seen":"T0-84493380.000000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"husband","entity_kind":"regular","first_seen":"T0-86015099.960000","id":"E24","last_seen":"T0-86015099.960000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"kids","entity_kind":"regular","first_seen":"T0-86015099.960000","id":"E25","last_seen":"T0-86015099.960000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"mental health","entity_kind":"regular","first_seen":"T0-88801439.990000","id":"E26","last_seen":"T0-83680920.000000","mention_count":6,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"mentors","entity_kind":"regular","first_seen":"T0-86015100.000000","id":"E27","last_seen":"T0-86015100.000000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"museum","entity_kind":"regular","first_seen":"T0-83840399.990000","id":"E28","last_seen":"T0-83840399.990000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"necklace","entity_kind":"regular","first_seen":"T0-84493380.000000","id":"E29","last_seen":"T0-84493380.000000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"painting","entity_kind":"regular","first_seen":"T0-88801439.980000","id":"E30","last_seen":"T0-88801439.980000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"piano","entity_kind":"regular","first_seen":"T0-83964239.950000","id":"E31","last_seen":"T0-83964239.950000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"picnic","entity_kind":"regular","first_seen":"T0-83680919.950000","id":"E32","last_seen":"T0-83680919.950000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"pottery","entity_kind":"regular","first_seen":"T0-84099599.980000","id":"E33","last_seen":"T0-84099599.980000","mention_count":3,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"reading","entity_kind":"regular","first_seen":"T0-87335159.990000","id":"E34","last_seen":"T0-87335159.990000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"running","entity_kind":"regular","first_seen":"T0-87335159.990000","id":"E35","last_seen":"T0-87335159.990000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"support groups","entity_kind":"regular","first_seen":"T0-84493379.940000","id":"E36","last_seen":"T0-84493379.940000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"support network","entity_kind":"regular","first_seen":"T0-83680919.960000","id":"E37","last_seen":"T0-83680919.960000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"trans people","entity_kind":"regular","first_seen":"T0-84493379.960000","id":"E38","last_seen":"T0-84493379.960000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"transgender conference","entity_kind":"regular","first_seen":"T0-84185999.940000","id":"E39","last_seen":"T0-84185999.940000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"transgender","entity_kind":"regular","first_seen":"T0-86777999.990000","id":"E40","last_seen":"T0-86777999.990000","mention_count":2,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"transition","entity_kind":"regular","first_seen":"T0-83680919.960000","id":"E41","last_seen":"T0-83680919.960000","mention_count":1,"metadata":{}}
+{"bank_id":"locomo-1","canonical_name":"violin","entity_kind":"regular","first_seen":"T0-87335159.990000","id":"E42","last_seen":"T0-87335159.990000","mention_count":1,"metadata":{}}

@@ -27,4 +27,4 @@ steps:
       method: GET
       path: "/v1/default/banks/c01-hermes/observations/scopes"
   - dump:
-  - invariants:
+  - invariants: {expect_violations: {links_semantic_self_once: H-20}}

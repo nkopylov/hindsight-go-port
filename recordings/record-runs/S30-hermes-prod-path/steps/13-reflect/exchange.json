@@ -17,16 +17,17 @@
   },
   "status": 200,
   "body": {
-    "text": "Für Ostern 2026 ist ein Ausflug an den Tegernsee geplant. Die Fahrt soll mit dem Regionalzug um 8:12 Uhr ab München Hauptbahnhof, Gleis 27, starten.",
+    "text": "Es sind leider **keine Informationen über Ostern-Planungen** in den gespeicherten Daten vorhanden. Ich habe mehrfach mit verschiedenen Suchbegriffen gesucht (Ostern, Feiertage, Reisen, Aktivitäten, geplante Unternehmungen), aber es wurden keine entsprechenden Einträge gefunden.\n\nMöglicherweise wurden die Ostern-Planungen noch nicht festgehalten oder fallen in einen Zeitraum, der nicht in den Memories erfasst ist.",
+    "abstained": false,
     "based_on": null,
     "structured_output": null,
     "structured_output_error": null,
     "usage": {
-      "input_tokens": 19496,
-      "output_tokens": 242,
-      "total_tokens": 19738,
+      "input_tokens": 30732,
+      "output_tokens": 453,
+      "total_tokens": 31185,
       "cached_tokens": 0,
-      "thoughts_tokens": 169
+      "thoughts_tokens": 0
     },
     "trace": null
   },
@@ -45,17 +46,18 @@
     "tags_match": "any"
   },
   "normalized_body": {
+    "abstained": false,
     "based_on": null,
     "structured_output": null,
     "structured_output_error": null,
-    "text": "Für Ostern 2026 ist ein Ausflug an den Tegernsee geplant. Die Fahrt soll mit dem Regionalzug um 8:12 Uhr ab München Hauptbahnhof, Gleis 27, starten.",
+    "text": "Es sind leider **keine Informationen über Ostern-Planungen** in den gespeicherten Daten vorhanden. Ich habe mehrfach mit verschiedenen Suchbegriffen gesucht (Ostern, Feiertage, Reisen, Aktivitäten, geplante Unternehmungen), aber es wurden keine entsprechenden Einträge gefunden.\n\nMöglicherweise wurden die Ostern-Planungen noch nicht festgehalten oder fallen in einen Zeitraum, der nicht in den Memories erfasst ist.",
     "trace": null,
     "usage": {
       "cached_tokens": 0,
-      "input_tokens": 19496,
-      "output_tokens": 242,
-      "thoughts_tokens": 169,
-      "total_tokens": 19738
+      "input_tokens": 30732,
+      "output_tokens": 453,
+      "thoughts_tokens": 0,
+      "total_tokens": 31185
     }
   }
 }

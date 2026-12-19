@@ -1,5 +1,5 @@
 # G4.5/G4.6 replay registry (scripts/gates/phase4-replay.sh, P4.29, P4.34): consolidation set, "+consolidation" set,
-# and the phase-0 synthetic and LoCoMo recordings (real gpt-6-luna, consolidation on) on the phase-4 profile.
+# and the phase-0 synthetic and LoCoMo recordings (local Qwen4-35B-A3B, consolidation on) on the phase-4 profile.
 # The queue (P4.28), maintenance and webhooks sets are the base Q/M/W set recorded against hsfakellm (P4.1).
 # Columns are tab-separated.
 # scenario	set	profile	[invariants: "final" checks them only at the scenario's own invariants step]

@@ -9,9 +9,9 @@
     "offset": 0,
     "operations": [
       {
-        "id": "0976159b-69ca-44a4-bb50-37e2e5e4ccad",
+        "id": "07c9d87f-f61a-4c26-a2d3-2a04ca333fd2",
         "task_type": "retain",
-        "operation_id": "0976159b-69ca-44a4-bb50-37e2e5e4ccad",
+        "operation_id": "07c9d87f-f61a-4c26-a2d3-2a04ca333fd2",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "ladder",
@@ -20,6 +20,8 @@
         "details": null,
         "created_at": "2026-03-01T10:00:00+00:00",
         "updated_at": "2026-03-01T10:00:00+00:00",
+        "started_at": "2026-03-01T10:00:00+00:00",
+        "completed_at": "2026-03-01T10:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -27,9 +29,9 @@
         "progress": null
       },
       {
-        "id": "72c62ecc-cbb0-4d87-8141-b3d1991427a2",
+        "id": "9e4f4943-1edc-4f10-a682-7973aaa0a0cd",
         "task_type": "batch_retain",
-        "operation_id": "72c62ecc-cbb0-4d87-8141-b3d1991427a2",
+        "operation_id": "9e4f4943-1edc-4f10-a682-7973aaa0a0cd",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "ladder",
@@ -38,6 +40,8 @@
         "details": null,
         "created_at": "2026-03-01T10:00:00+00:00",
         "updated_at": "2026-03-01T10:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T10:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -45,9 +49,9 @@
         "progress": null
       },
       {
-        "id": "320dacda-fb62-4f6d-be3d-35446f857689",
+        "id": "9e30bc18-bb20-4b16-95ea-5a86f0e7aeb4",
         "task_type": "batch_retain",
-        "operation_id": "320dacda-fb62-4f6d-be3d-35446f857689",
+        "operation_id": "9e30bc18-bb20-4b16-95ea-5a86f0e7aeb4",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "ladder",
@@ -56,6 +60,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -63,9 +69,9 @@
         "progress": null
       },
       {
-        "id": "ebf81835-293b-41bc-992b-518562693bb0",
+        "id": "708919b2-2475-4b25-9226-148855fb196d",
         "task_type": "retain",
-        "operation_id": "ebf81835-293b-41bc-992b-518562693bb0",
+        "operation_id": "708919b2-2475-4b25-9226-148855fb196d",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "ladder",
@@ -74,6 +80,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -96,6 +104,7 @@
     "offset": 0,
     "operations": [
       {
+        "completed_at": "T0+3600.000000",
         "created_at": "T0+3600.000000",
         "details": null,
         "document_id": "ladder",
@@ -109,11 +118,13 @@
         "operation_type": "retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+3600.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+3600.000000"
       },
       {
+        "completed_at": "T0+3600.000000",
         "created_at": "T0+3600.000000",
         "details": null,
         "document_id": "ladder",
@@ -127,11 +138,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+3600.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "ladder",
@@ -145,11 +158,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "ladder",
@@ -171,6 +186,7 @@
           "total": 1
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"

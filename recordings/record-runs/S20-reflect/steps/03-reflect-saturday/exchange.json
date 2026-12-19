@@ -7,16 +7,17 @@
   },
   "status": 200,
   "body": {
-    "text": "Yes—going early is a good idea. Fenna’s rye loaf usually sells out by 10 on Saturdays, and as of February 28 she was baking only half her usual amount while waiting for a replacement oven part, so there may be even less available this Saturday.",
+    "text": "# Yes — Go Early, and Even Earlier Than Usual\n\n**Absolutely, you should go early this Saturday.** Here's why, and why you should be extra motivated about it:\n\n- **Normally**, Fenna's rye loaf at the east gate bakery **sells out by 10:00 every Saturday**, so early arrival is already essential.\n- **This Saturday is even more critical**: Her second oven failed on **Thursday, February 26**, and she's been baking **only half the usual amount of rye** since then. The replacement part hasn't arrived yet as of February 28.\n\nWith **half the normal supply** and the same sell-out time, the rye bread will be gone in a flash — possibly even sooner than 10:00, since fewer loaves means faster turnover. If you can get there right at opening, that's your best shot.\n\n**One caveat:** If the replacement oven part arrives before Saturday, production could return to normal. But based on the latest information (February 28), it hadn't arrived yet, so plan for the reduced supply.",
+    "abstained": false,
     "based_on": null,
     "structured_output": null,
     "structured_output_error": null,
     "usage": {
-      "input_tokens": 18992,
-      "output_tokens": 235,
-      "total_tokens": 19227,
+      "input_tokens": 22965,
+      "output_tokens": 453,
+      "total_tokens": 23418,
       "cached_tokens": 0,
-      "thoughts_tokens": 254
+      "thoughts_tokens": 0
     },
     "trace": null
   },
@@ -25,17 +26,18 @@
     "query": "Should I go early to Fenna's bakery this Saturday to get rye bread?"
   },
   "normalized_body": {
+    "abstained": false,
     "based_on": null,
     "structured_output": null,
     "structured_output_error": null,
-    "text": "Yes—going early is a good idea. Fenna’s rye loaf usually sells out by 10 on Saturdays, and as of February 28 she was baking only half her usual amount while waiting for a replacement oven part, so there may be even less available this Saturday.",
+    "text": "# Yes — Go Early, and Even Earlier Than Usual\n\n**Absolutely, you should go early this Saturday.** Here's why, and why you should be extra motivated about it:\n\n- **Normally**, Fenna's rye loaf at the east gate bakery **sells out by 10:00 every Saturday**, so early arrival is already essential.\n- **This Saturday is even more critical**: Her second oven failed on **Thursday, February 26**, and she's been baking **only half the usual amount of rye** since then. The replacement part hasn't arrived yet as of February 28.\n\nWith **half the normal supply** and the same sell-out time, the rye bread will be gone in a flash — possibly even sooner than 10:00, since fewer loaves means faster turnover. If you can get there right at opening, that's your best shot.\n\n**One caveat:** If the replacement oven part arrives before Saturday, production could return to normal. But based on the latest information (February 28), it hadn't arrived yet, so plan for the reduced supply.",
     "trace": null,
     "usage": {
       "cached_tokens": 0,
-      "input_tokens": 18992,
-      "output_tokens": 235,
-      "thoughts_tokens": 254,
-      "total_tokens": 19227
+      "input_tokens": 22965,
+      "output_tokens": 453,
+      "thoughts_tokens": 0,
+      "total_tokens": 23418
     }
   }
 }

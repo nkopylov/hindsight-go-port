@@ -1,23 +1,18 @@
-{"bank_id":"s11-de","canonical_name":"60. Geburtstag","entity_kind":"regular","first_seen":"T0-208800.000000","id":"E1","last_seen":"T0-208800.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s11-de","canonical_name":"Apfelstrudel","entity_kind":"regular","first_seen":"T0-208800.000000","id":"E2","last_seen":"T0-208800.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s11-de","canonical_name":"B31","entity_kind":"regular","first_seen":"T0-122400.000000","id":"E3","last_seen":"T0-122400.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s11-de","canonical_name":"Bärbel Kühnapfel","entity_kind":"regular","first_seen":"T0-208800.000000","id":"E4","last_seen":"T0-208800.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s11-de","canonical_name":"Flughafen Basel","entity_kind":"regular","first_seen":"T0+136800.000000","id":"E5","last_seen":"T0+136800.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s11-de","canonical_name":"Friedrichshafen","entity_kind":"regular","first_seen":"T0-122400.000000","id":"E6","last_seen":"T0-122400.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s11-de","canonical_name":"Gasthaus „Zur Grünen Aue“","entity_kind":"regular","first_seen":"T0-208800.000000","id":"E7","last_seen":"T0-208800.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s11-de","canonical_name":"Gemüsegarten","entity_kind":"regular","first_seen":"T0-468000.000000","id":"E8","last_seen":"T0-468000.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s11-de","canonical_name":"Günther","entity_kind":"regular","first_seen":"T0+136800.000000","id":"E9","last_seen":"T0+136800.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s11-de","canonical_name":"Hildegard Größl","entity_kind":"regular","first_seen":"T0-468000.000000","id":"E10","last_seen":"T0-900.000000","mention_count":2,"metadata":{}}
-{"bank_id":"s11-de","canonical_name":"Jürgen Weißgerber","entity_kind":"regular","first_seen":"T0-468000.000000","id":"E11","last_seen":"T0-122400.000000","mention_count":2,"metadata":{}}
-{"bank_id":"s11-de","canonical_name":"Keilriemen","entity_kind":"regular","first_seen":"T0-122400.000000","id":"E12","last_seen":"T0-122400.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s11-de","canonical_name":"Kirchenchor","entity_kind":"regular","first_seen":"T0-900.000000","id":"E13","last_seen":"T0-900.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s11-de","canonical_name":"Käsespätzle","entity_kind":"regular","first_seen":"T0-208800.000000","id":"E14","last_seen":"T0-208800.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s11-de","canonical_name":"Lörrach","entity_kind":"regular","first_seen":"T0+136800.000000","id":"E15","last_seen":"T0+136800.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s11-de","canonical_name":"Möhren","entity_kind":"regular","first_seen":"T0-468000.000000","id":"E16","last_seen":"T0-468000.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s11-de","canonical_name":"Mühle","entity_kind":"regular","first_seen":"T0-468000.000000","id":"E17","last_seen":"T0-468000.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s11-de","canonical_name":"St. Märgen","entity_kind":"regular","first_seen":"T0-900.000000","id":"E18","last_seen":"T0-900.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s11-de","canonical_name":"Transporter","entity_kind":"regular","first_seen":"T0-122400.000000","id":"E19","last_seen":"T0-122400.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s11-de","canonical_name":"Werkstatt Häußler","entity_kind":"regular","first_seen":"T0-122400.000000","id":"E20","last_seen":"T0-122400.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s11-de","canonical_name":"Zug","entity_kind":"regular","first_seen":"T0+136800.000000","id":"E21","last_seen":"T0+136800.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s11-de","canonical_name":"Ömer Schätzle","entity_kind":"regular","first_seen":"T0+136800.000000","id":"E22","last_seen":"T0+136800.000000","mention_count":1,"metadata":{}}
-{"bank_id":"s11-de","canonical_name":"Überlingen","entity_kind":"regular","first_seen":"T0-208800.000000","id":"E23","last_seen":"T0-208800.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s11-de","canonical_name":"B31","entity_kind":"regular","first_seen":"T0-122400.000000","id":"E1","last_seen":"T0-122400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s11-de","canonical_name":"Bärbel Kühnapfel","entity_kind":"regular","first_seen":"T0-122400.000000","id":"E2","last_seen":"T0-122400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s11-de","canonical_name":"Flughafen Basel","entity_kind":"regular","first_seen":"T0+136800.000000","id":"E3","last_seen":"T0+136800.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s11-de","canonical_name":"Friedrichshafen","entity_kind":"regular","first_seen":"T0-122400.000000","id":"E4","last_seen":"T0-122400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s11-de","canonical_name":"Gasthaus „Zur Grünen Aue\"","entity_kind":"regular","first_seen":"T0-122400.000000","id":"E5","last_seen":"T0-122400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s11-de","canonical_name":"Gemüsegarten","entity_kind":"regular","first_seen":"T0-468000.000000","id":"E6","last_seen":"T0-468000.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s11-de","canonical_name":"Günther Schätzle","entity_kind":"regular","first_seen":"T0+136800.000000","id":"E7","last_seen":"T0+136800.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s11-de","canonical_name":"Hildegard Größl","entity_kind":"regular","first_seen":"T0-468000.000000","id":"E8","last_seen":"T0-468000.000000","mention_count":2,"metadata":{}}
+{"bank_id":"s11-de","canonical_name":"Jürgen Weißgerber","entity_kind":"regular","first_seen":"T0-468000.000000","id":"E9","last_seen":"T0-35999.990000","mention_count":3,"metadata":{}}
+{"bank_id":"s11-de","canonical_name":"Keilriemen","entity_kind":"regular","first_seen":"T0-122400.000000","id":"E10","last_seen":"T0-122400.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s11-de","canonical_name":"Kirchenchor","entity_kind":"regular","first_seen":"T0-2455200.000000","id":"E11","last_seen":"T0-2455200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s11-de","canonical_name":"Lörrach","entity_kind":"regular","first_seen":"T0+136800.000000","id":"E12","last_seen":"T0+136800.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s11-de","canonical_name":"St. Märgen","entity_kind":"regular","first_seen":"T0-2455200.000000","id":"E13","last_seen":"T0-2455200.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s11-de","canonical_name":"Transporter","entity_kind":"regular","first_seen":"T0-122400.000000","id":"E14","last_seen":"T0-122400.000000","mention_count":2,"metadata":{}}
+{"bank_id":"s11-de","canonical_name":"Werkstatt Häußler","entity_kind":"regular","first_seen":"T0-35999.990000","id":"E15","last_seen":"T0-35999.990000","mention_count":1,"metadata":{}}
+{"bank_id":"s11-de","canonical_name":"die Mühle","entity_kind":"regular","first_seen":"T0-468000.000000","id":"E16","last_seen":"T0-468000.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s11-de","canonical_name":"Ömer Schätzle","entity_kind":"regular","first_seen":"T0+136800.000000","id":"E17","last_seen":"T0+136800.000000","mention_count":1,"metadata":{}}
+{"bank_id":"s11-de","canonical_name":"Überlingen","entity_kind":"regular","first_seen":"T0-122400.000000","id":"E18","last_seen":"T0-122400.000000","mention_count":1,"metadata":{}}

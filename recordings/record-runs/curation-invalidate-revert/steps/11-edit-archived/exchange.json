@@ -1,6 +1,6 @@
 {
   "method": "PATCH",
-  "path": "/v1/default/banks/cu-archive/memories/d77496ec-5b81-4690-b7b0-8cf867e31351",
+  "path": "/v1/default/banks/cu-archive/memories/3576f853-1256-482c-bebf-88f6c1ba8747",
   "request": {
     "text": "Storm Alva broke the levee."
   },

@@ -1,16 +1,27 @@
-{"bank_id":"s14-dialogue","canonical_name":"Hollis Ivers","entity_kind":"regular","first_seen":"T0-50399.990000","id":"E1","last_seen":"T0-50399.990000","mention_count":1,"metadata":{}}
-{"bank_id":"s14-dialogue","canonical_name":"Wenna","entity_kind":"regular","first_seen":"T0-36669599.990000","id":"E2","last_seen":"T0-36669599.990000","mention_count":8,"metadata":{}}
-{"bank_id":"s14-dialogue","canonical_name":"allotment","entity_kind":"regular","first_seen":"T0-50400.000000","id":"E3","last_seen":"T0-50400.000000","mention_count":2,"metadata":{}}
-{"bank_id":"s14-dialogue","canonical_name":"apple tree","entity_kind":"regular","first_seen":"T0-50400.000000","id":"E4","last_seen":"T0-50400.000000","mention_count":2,"metadata":{}}
-{"bank_id":"s14-dialogue","canonical_name":"assistant","entity_kind":"regular","first_seen":"T0-50399.990000","id":"E5","last_seen":"T0-50399.990000","mention_count":1,"metadata":{}}
-{"bank_id":"s14-dialogue","canonical_name":"bird feeder","entity_kind":"regular","first_seen":"T0-10403999.980000","id":"E6","last_seen":"T0-10403999.980000","mention_count":2,"metadata":{}}
-{"bank_id":"s14-dialogue","canonical_name":"compost heap","entity_kind":"regular","first_seen":"T0-21031199.960000","id":"E7","last_seen":"T0-21031199.960000","mention_count":3,"metadata":{}}
-{"bank_id":"s14-dialogue","canonical_name":"gate hinge","entity_kind":"regular","first_seen":"T0-31572000.000000","id":"E8","last_seen":"T0-31572000.000000","mention_count":2,"metadata":{}}
-{"bank_id":"s14-dialogue","canonical_name":"greenhouse door","entity_kind":"regular","first_seen":"T0-50400.000000","id":"E9","last_seen":"T0-50400.000000","mention_count":2,"metadata":{}}
-{"bank_id":"s14-dialogue","canonical_name":"hedge","entity_kind":"regular","first_seen":"T0-50400.000000","id":"E10","last_seen":"T0-50400.000000","mention_count":2,"metadata":{}}
-{"bank_id":"s14-dialogue","canonical_name":"market","entity_kind":"regular","first_seen":"T0-50400.000000","id":"E11","last_seen":"T0-50400.000000","mention_count":3,"metadata":{}}
-{"bank_id":"s14-dialogue","canonical_name":"pond","entity_kind":"regular","first_seen":"T0-50400.000000","id":"E12","last_seen":"T0-50400.000000","mention_count":2,"metadata":{}}
-{"bank_id":"s14-dialogue","canonical_name":"shed roof","entity_kind":"regular","first_seen":"T0-50400.000000","id":"E13","last_seen":"T0-50400.000000","mention_count":2,"metadata":{}}
-{"bank_id":"s14-dialogue","canonical_name":"tomatoes","entity_kind":"regular","first_seen":"T0-15674399.970000","id":"E14","last_seen":"T0-15674399.970000","mention_count":3,"metadata":{}}
-{"bank_id":"s14-dialogue","canonical_name":"user","entity_kind":"regular","first_seen":"T0-36669599.990000","id":"E15","last_seen":"T0-36669599.990000","mention_count":6,"metadata":{}}
-{"bank_id":"s14-dialogue","canonical_name":"water butt","entity_kind":"regular","first_seen":"T0-36669599.990000","id":"E16","last_seen":"T0-36669599.990000","mention_count":2,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"Assistant","entity_kind":"regular","first_seen":"T0-50399.980000","id":"E1","last_seen":"T0-50399.980000","mention_count":1,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"Hollis Ivers","entity_kind":"regular","first_seen":"T0-50400.000000","id":"E2","last_seen":"T0-50400.000000","mention_count":5,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"Tuesday market","entity_kind":"regular","first_seen":"T0-50399.980000","id":"E3","last_seen":"T0-50399.980000","mention_count":2,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"Wenna","entity_kind":"regular","first_seen":"T0-50400.000000","id":"E4","last_seen":"T0-50400.000000","mention_count":13,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"allotment","entity_kind":"regular","first_seen":"T0-50400.000000","id":"E5","last_seen":"T0-50400.000000","mention_count":5,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"apple tree","entity_kind":"regular","first_seen":"T0-50399.980000","id":"E6","last_seen":"T0-50399.980000","mention_count":2,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"bird feeder","entity_kind":"regular","first_seen":"T0-50399.980000","id":"E7","last_seen":"T0-50399.980000","mention_count":2,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"compost heap","entity_kind":"regular","first_seen":"T0-50399.980000","id":"E8","last_seen":"T0-50399.980000","mention_count":3,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"gate hinge","entity_kind":"regular","first_seen":"T0-50399.990000","id":"E9","last_seen":"T0-50399.990000","mention_count":2,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"greenhouse door","entity_kind":"regular","first_seen":"T0-50399.980000","id":"E10","last_seen":"T0-50399.980000","mention_count":2,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"hedge","entity_kind":"regular","first_seen":"T0-50399.980000","id":"E11","last_seen":"T0-50399.980000","mention_count":2,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"kale","entity_kind":"regular","first_seen":"T0-50399.970000","id":"E12","last_seen":"T0-50399.970000","mention_count":1,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"lavender","entity_kind":"regular","first_seen":"T0-50399.990000","id":"E13","last_seen":"T0-50399.990000","mention_count":1,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"market","entity_kind":"regular","first_seen":"T0-50400.000000","id":"E14","last_seen":"T0-50400.000000","mention_count":5,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"plot 12","entity_kind":"regular","first_seen":"T0-50399.990000","id":"E15","last_seen":"T0-50399.990000","mention_count":1,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"plot 2","entity_kind":"regular","first_seen":"T0-50399.980000","id":"E16","last_seen":"T0-50399.980000","mention_count":1,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"plot 4","entity_kind":"regular","first_seen":"T0-50399.970000","id":"E17","last_seen":"T0-50399.970000","mention_count":1,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"plot 6","entity_kind":"regular","first_seen":"T0-50399.960000","id":"E18","last_seen":"T0-50399.960000","mention_count":1,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"plot 8","entity_kind":"regular","first_seen":"T0-50399.950000","id":"E19","last_seen":"T0-50399.950000","mention_count":1,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"pond","entity_kind":"regular","first_seen":"T0-50399.980000","id":"E20","last_seen":"T0-50399.980000","mention_count":2,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"pumpkins","entity_kind":"regular","first_seen":"T0-50399.980000","id":"E21","last_seen":"T0-50399.980000","mention_count":1,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"rain barrel","entity_kind":"regular","first_seen":"T0-50399.960000","id":"E22","last_seen":"T0-50399.960000","mention_count":1,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"seed potatoes","entity_kind":"regular","first_seen":"T0-50399.950000","id":"E23","last_seen":"T0-50399.950000","mention_count":1,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"shed roof","entity_kind":"regular","first_seen":"T0-50399.980000","id":"E24","last_seen":"T0-50399.980000","mention_count":2,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"tomatoes","entity_kind":"regular","first_seen":"T0-50399.980000","id":"E25","last_seen":"T0-50399.980000","mention_count":3,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"tools","entity_kind":"regular","first_seen":"T0-50399.990000","id":"E26","last_seen":"T0-50399.990000","mention_count":2,"metadata":{}}
+{"bank_id":"s14-dialogue","canonical_name":"water butt","entity_kind":"regular","first_seen":"T0-50399.980000","id":"E27","last_seen":"T0-50399.980000","mention_count":1,"metadata":{}}

@@ -35,11 +35,11 @@
     "bank_id": "r52-payload",
     "items_count": 4,
     "async": true,
-    "operation_id": "84e2d36c-001f-4978-9041-a0b49a31f468",
+    "operation_id": "15312f26-82f0-4749-bcaf-fe43dac416a0",
     "operation_ids": [
-      "84e2d36c-001f-4978-9041-a0b49a31f468",
-      "257a6472-d93f-4692-a799-329c3ea6ff6a",
-      "c0741d2b-da0e-4a73-9834-96af62403368"
+      "15312f26-82f0-4749-bcaf-fe43dac416a0",
+      "7a56fdee-54b5-42d2-ac37-606d18e1922c",
+      "86081b7e-351a-4948-8f06-6de76af8b93c"
     ],
     "usage": null
   },

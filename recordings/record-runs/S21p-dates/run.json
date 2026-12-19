@@ -92,29 +92,24 @@
     "usage": {
       "chat": {
         "replay": {
-          "prompt_tokens": 10,
-          "completion_tokens": 5,
-          "total_tokens": 15,
-          "cost": 0.0000035
+          "prompt_tokens": 27,
+          "completion_tokens": 2,
+          "total_tokens": 29
         },
         "upstream": {
-          "prompt_tokens": 45657,
-          "completion_tokens": 2616,
-          "total_tokens": 48273,
-          "reasoning_tokens": 1486,
-          "cost": 0.001966185
+          "prompt_tokens": 47889,
+          "completion_tokens": 1147,
+          "total_tokens": 49036
         }
       },
       "embeddings": {
         "replay": {
-          "prompt_tokens": 21,
-          "total_tokens": 21,
-          "cost": 4.2e-7
+          "prompt_tokens": 1,
+          "total_tokens": 1
         },
         "upstream": {
-          "prompt_tokens": 644,
-          "total_tokens": 644,
-          "cost": 0.000012879999999999999
+          "prompt_tokens": 375,
+          "total_tokens": 375
         }
       }
     }

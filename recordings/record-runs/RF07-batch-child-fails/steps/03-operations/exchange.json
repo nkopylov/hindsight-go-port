@@ -9,9 +9,9 @@
     "offset": 0,
     "operations": [
       {
-        "id": "e5508c51-9e1d-462c-bf51-4cbbb1096705",
+        "id": "2e1a9e31-1118-4574-afcb-4ef421436ce0",
         "task_type": "retain",
-        "operation_id": "e5508c51-9e1d-462c-bf51-4cbbb1096705",
+        "operation_id": "2e1a9e31-1118-4574-afcb-4ef421436ce0",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "campsite",
@@ -20,6 +20,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "failed",
         "error_message": "RuntimeError: Fact extraction failed: 1/1 chunks failed. First failures: chunk 0: RuntimeError: Fact extraction failed: LLM reply had no top-level 'facts' list after 4 attempts (dict). Raw: {'items': [{'statement': 'fake: wrong envelope'}]}",
         "retry_count": 0,
@@ -27,9 +29,9 @@
         "progress": null
       },
       {
-        "id": "802afc6c-1f41-4353-9a21-ede88f2a3a27",
+        "id": "5c1bafad-2335-4611-a1b2-0d2a56c38c06",
         "task_type": "retain",
-        "operation_id": "802afc6c-1f41-4353-9a21-ede88f2a3a27",
+        "operation_id": "5c1bafad-2335-4611-a1b2-0d2a56c38c06",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "nephews",
@@ -38,6 +40,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -53,9 +57,9 @@
         }
       },
       {
-        "id": "f166fb2e-57fb-4f8f-b1a5-6f24d0725638",
+        "id": "ff3c9268-7213-4720-aa59-015f3016e001",
         "task_type": "batch_retain",
-        "operation_id": "f166fb2e-57fb-4f8f-b1a5-6f24d0725638",
+        "operation_id": "ff3c9268-7213-4720-aa59-015f3016e001",
         "operation_type": "batch_retain",
         "items_count": 3,
         "document_id": null,
@@ -64,6 +68,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": null,
         "status": "failed",
         "error_message": "RuntimeError: Fact extraction failed: 1/1 chunks failed. First failures: chunk 0: RuntimeError: Fact extraction failed: LLM reply had no top-level 'facts' list after 4 attempts (dict). Raw: {'items': [{'statement': 'fake: wrong envelope'}]}",
         "retry_count": 0,
@@ -71,9 +77,9 @@
         "progress": null
       },
       {
-        "id": "db698b4a-7e61-455b-9b60-d73b21a282e9",
+        "id": "69161bcd-d249-4c07-85d9-4cc5a8e109b3",
         "task_type": "retain",
-        "operation_id": "db698b4a-7e61-455b-9b60-d73b21a282e9",
+        "operation_id": "69161bcd-d249-4c07-85d9-4cc5a8e109b3",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "canoe",
@@ -82,6 +88,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -104,6 +112,7 @@
     "offset": 0,
     "operations": [
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "campsite",
@@ -117,11 +126,13 @@
         "operation_type": "retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "failed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "nephews",
@@ -143,11 +154,13 @@
           "total": 1
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": null,
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": null,
@@ -161,11 +174,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "failed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "canoe",
@@ -187,6 +202,7 @@
           "total": 1
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"

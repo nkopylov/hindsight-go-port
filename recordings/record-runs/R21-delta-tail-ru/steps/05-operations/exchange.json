@@ -9,9 +9,9 @@
     "offset": 0,
     "operations": [
       {
-        "id": "47236c6c-557e-426d-9f4a-6db2c0d0bda0",
+        "id": "bf578eb5-cca0-481f-9157-e44ff9606379",
         "task_type": "retain",
-        "operation_id": "47236c6c-557e-426d-9f4a-6db2c0d0bda0",
+        "operation_id": "bf578eb5-cca0-481f-9157-e44ff9606379",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "kamenka-chronicle",
@@ -20,6 +20,8 @@
         "details": null,
         "created_at": "2026-03-01T10:00:00+00:00",
         "updated_at": "2026-03-01T10:00:00+00:00",
+        "started_at": "2026-03-01T10:00:00+00:00",
+        "completed_at": "2026-03-01T10:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -27,9 +29,9 @@
         "progress": null
       },
       {
-        "id": "8a32dbbb-5284-4730-b0f8-e553d537ff69",
+        "id": "e709b5b1-12f4-49ef-80f3-f92edc8f1427",
         "task_type": "batch_retain",
-        "operation_id": "8a32dbbb-5284-4730-b0f8-e553d537ff69",
+        "operation_id": "e709b5b1-12f4-49ef-80f3-f92edc8f1427",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "kamenka-chronicle",
@@ -38,6 +40,8 @@
         "details": null,
         "created_at": "2026-03-01T10:00:00+00:00",
         "updated_at": "2026-03-01T10:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T10:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -45,9 +49,9 @@
         "progress": null
       },
       {
-        "id": "ea496a90-0c5e-4923-aa0d-47f4c85a930c",
+        "id": "61a1c879-ecc2-41a1-8578-71bd370d1565",
         "task_type": "graph_maintenance",
-        "operation_id": "ea496a90-0c5e-4923-aa0d-47f4c85a930c",
+        "operation_id": "61a1c879-ecc2-41a1-8578-71bd370d1565",
         "operation_type": "graph_maintenance",
         "items_count": 0,
         "document_id": null,
@@ -56,6 +60,8 @@
         "details": null,
         "created_at": "2026-03-01T10:00:00+00:00",
         "updated_at": "2026-03-01T10:00:00+00:00",
+        "started_at": "2026-03-01T10:00:00+00:00",
+        "completed_at": "2026-03-01T10:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -63,9 +69,9 @@
         "progress": null
       },
       {
-        "id": "1821360a-2a23-4339-93f7-a04eec33f683",
+        "id": "5834e685-66c9-4f2e-b215-d2f18d5ae942",
         "task_type": "retain",
-        "operation_id": "1821360a-2a23-4339-93f7-a04eec33f683",
+        "operation_id": "5834e685-66c9-4f2e-b215-d2f18d5ae942",
         "operation_type": "retain",
         "items_count": 1,
         "document_id": "kamenka-chronicle",
@@ -74,6 +80,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": "2026-03-01T09:00:00+00:00",
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -89,9 +97,9 @@
         }
       },
       {
-        "id": "21a2e732-aeb3-491f-a1d7-c6586b46fe9d",
+        "id": "bd156555-ec3a-4cb8-a6e9-e7289528285e",
         "task_type": "batch_retain",
-        "operation_id": "21a2e732-aeb3-491f-a1d7-c6586b46fe9d",
+        "operation_id": "bd156555-ec3a-4cb8-a6e9-e7289528285e",
         "operation_type": "batch_retain",
         "items_count": 1,
         "document_id": "kamenka-chronicle",
@@ -100,6 +108,8 @@
         "details": null,
         "created_at": "2026-03-01T09:00:00+00:00",
         "updated_at": "2026-03-01T09:00:00+00:00",
+        "started_at": null,
+        "completed_at": "2026-03-01T09:00:00+00:00",
         "status": "completed",
         "error_message": null,
         "retry_count": 0,
@@ -114,6 +124,7 @@
     "offset": 0,
     "operations": [
       {
+        "completed_at": "T0+3600.000000",
         "created_at": "T0+3600.000000",
         "details": null,
         "document_id": "kamenka-chronicle",
@@ -127,11 +138,13 @@
         "operation_type": "retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+3600.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+3600.000000"
       },
       {
+        "completed_at": "T0+3600.000000",
         "created_at": "T0+3600.000000",
         "details": null,
         "document_id": "kamenka-chronicle",
@@ -145,11 +158,13 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+3600.000000"
       },
       {
+        "completed_at": "T0+3600.000000",
         "created_at": "T0+3600.000000",
         "details": null,
         "document_id": null,
@@ -163,11 +178,13 @@
         "operation_type": "graph_maintenance",
         "progress": null,
         "retry_count": 0,
+        "started_at": "T0+3600.000000",
         "status": "completed",
         "task_type": "graph_maintenance",
         "updated_at": "T0+3600.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "kamenka-chronicle",
@@ -189,11 +206,13 @@
           "total": 3
         },
         "retry_count": 0,
+        "started_at": "T0+0.000000",
         "status": "completed",
         "task_type": "retain",
         "updated_at": "T0+0.000000"
       },
       {
+        "completed_at": "T0+0.000000",
         "created_at": "T0+0.000000",
         "details": null,
         "document_id": "kamenka-chronicle",
@@ -207,6 +226,7 @@
         "operation_type": "batch_retain",
         "progress": null,
         "retry_count": 0,
+        "started_at": null,
         "status": "completed",
         "task_type": "batch_retain",
         "updated_at": "T0+0.000000"
