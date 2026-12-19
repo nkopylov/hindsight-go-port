@@ -126,7 +126,7 @@ func (s *Store) TemporalNeighborsSQL(ctx context.Context, q TemporalQuery, factT
                       AND ml.link_type IN ('temporal', 'causes', 'caused_by', 'enables', 'prevents')
                       AND ml.weight >= 0.1
                     ORDER BY ml.weight DESC, mt.text COLLATE "C", mt.fact_type, mt.occurred_start NULLS FIRST,
-                             mt.mentioned_at NULLS FIRST, ml.link_type, ml.to_unit_id
+                             mt.mentioned_at NULLS FIRST, mt.chunk_id COLLATE "C" NULLS FIRST, ml.link_type, ml.to_unit_id
                     LIMIT $5
                 ) l
                 JOIN ` + units + ` mu ON mu.id = l.to_unit_id

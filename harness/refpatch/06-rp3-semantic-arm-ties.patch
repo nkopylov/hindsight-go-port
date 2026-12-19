@@ -5,7 +5,7 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
 
 --- a/hindsight_api/engine/memories/pg/recall.py
 +++ b/hindsight_api/engine/memories/pg/recall.py
-@@ -305,6 +305,18 @@
+@@ -305,6 +305,19 @@
              result_dict[ft].bm25.append(RetrievalResult.from_db_row(row))
  
      for ft, candidates in semantic_candidates.items():
@@ -17,6 +17,7 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
 +                c.occurred_start.isoformat() if c.occurred_start else "",
 +                c.mentioned_at.isoformat() if c.mentioned_at else "",
 +                tuple(sorted(c.tags or ())),
++                c.chunk_id or "",
 +                c.id,
 +            )
 +        )

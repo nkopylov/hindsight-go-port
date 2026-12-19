@@ -6,7 +6,7 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
 
 --- a/hindsight_api/engine/memory_engine.py
 +++ b/hindsight_api/engine/memory_engine.py
-@@ -11817,6 +11817,27 @@
+@@ -11817,6 +11817,28 @@
                              source_row_by_id = await store.recall_source_facts(
                                  conn=sf_conn, fq_table=fq_table, bank_id=request.bank_id, unit_ids=source_ids_ordered
                              )
@@ -23,6 +23,7 @@ Applied by scripts/harness/apply-refpatches.sh to .venv-ref site-packages only, 
 +                                    r.occurred_start.isoformat() if r.occurred_start else "",
 +                                    r.mentioned_at.isoformat() if r.mentioned_at else "",
 +                                    tuple(sorted(r.tags or ())),
++                                    r.chunk_id or "",
 +                                    sid,
 +                                )
 +
